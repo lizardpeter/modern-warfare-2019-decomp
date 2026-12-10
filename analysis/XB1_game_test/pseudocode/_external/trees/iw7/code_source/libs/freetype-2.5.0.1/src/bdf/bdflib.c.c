@@ -4,15 +4,15 @@
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl bdf_cmap_init(FT_CMapRec_ *param_1,void *param_2)
+int __cdecl bdf_cmap_init(FT_CMapRec_ *bdfcmap,void *init_data)
 
 {
   FT_FaceRec_ *pFVar1;
   
-  pFVar1 = (param_1->charmap).face;
-  *(undefined4 *)&param_1[1].charmap.face =
+  pFVar1 = (bdfcmap->charmap).face;
+  *(undefined4 *)&bdfcmap[1].charmap.face =
        *(undefined4 *)(*(longlong *)&pFVar1[1].num_glyphs + 0x38);
-  *(char **)&param_1[1].charmap.encoding = pFVar1[1].family_name;
+  *(char **)&bdfcmap[1].charmap.encoding = pFVar1[1].family_name;
   return 0;
 }
 
@@ -21,13 +21,13 @@ int __cdecl bdf_cmap_init(FT_CMapRec_ *param_1,void *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl bdf_cmap_done(FT_CMapRec_ *param_1)
+void __cdecl bdf_cmap_done(FT_CMapRec_ *bdfcmap)
 
 {
-  param_1[1].charmap.encoding = FT_ENCODING_NONE;
-  param_1[1].charmap.platform_id = 0;
-  param_1[1].charmap.encoding_id = 0;
-  *(undefined4 *)&param_1[1].charmap.face = 0;
+  bdfcmap[1].charmap.encoding = FT_ENCODING_NONE;
+  bdfcmap[1].charmap.platform_id = 0;
+  bdfcmap[1].charmap.encoding_id = 0;
+  *(undefined4 *)&bdfcmap[1].charmap.face = 0;
   return;
 }
 
@@ -36,7 +36,7 @@ void __cdecl bdf_cmap_done(FT_CMapRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl bdf_cmap_char_index(FT_CMapRec_ *param_1,uint param_2)
+uint __cdecl bdf_cmap_char_index(FT_CMapRec_ *bdfcmap,uint charcode)
 
 {
   uint uVar1;
@@ -45,17 +45,17 @@ uint __cdecl bdf_cmap_char_index(FT_CMapRec_ *param_1,uint param_2)
   uint uVar4;
   uint uVar5;
   
-  uVar4 = *(uint *)&param_1[1].charmap.face;
-  lVar2 = *(longlong *)&param_1[1].charmap.encoding;
+  uVar4 = *(uint *)&bdfcmap[1].charmap.face;
+  lVar2 = *(longlong *)&bdfcmap[1].charmap.encoding;
   uVar5 = 0;
   if (uVar4 != 0) {
     do {
       uVar3 = uVar4 + uVar5 >> 1;
       uVar1 = *(uint *)(lVar2 + (ulonglong)uVar3 * 8);
-      if (param_2 == uVar1) {
+      if (charcode == uVar1) {
         return (uint)(ushort)(*(short *)(lVar2 + 4 + (ulonglong)uVar3 * 8) + 1);
       }
-      if (uVar1 <= param_2) {
+      if (uVar1 <= charcode) {
         uVar5 = uVar3 + 1;
         uVar3 = uVar4;
       }
@@ -71,7 +71,7 @@ uint __cdecl bdf_cmap_char_index(FT_CMapRec_ *param_1,uint param_2)
 /* WARNING: Removing unreachable block (ram,0x0001430f80fd) */
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl bdf_cmap_char_next(FT_CMapRec_ *param_1,uint *param_2)
+uint __cdecl bdf_cmap_char_next(FT_CMapRec_ *bdfcmap,uint *acharcode)
 
 {
   uint uVar1;
@@ -85,10 +85,10 @@ uint __cdecl bdf_cmap_char_next(FT_CMapRec_ *param_1,uint *param_2)
   ushort uVar9;
   short sVar10;
   
-  uVar1 = *(uint *)&param_1[1].charmap.face;
+  uVar1 = *(uint *)&bdfcmap[1].charmap.face;
   uVar6 = 0;
-  lVar3 = *(longlong *)&param_1[1].charmap.encoding;
-  uVar7 = *param_2 + 1;
+  lVar3 = *(longlong *)&bdfcmap[1].charmap.encoding;
+  uVar7 = *acharcode + 1;
   uVar9 = 0;
   uVar5 = 0;
   uVar8 = uVar1;
@@ -116,7 +116,7 @@ uint __cdecl bdf_cmap_char_next(FT_CMapRec_ *param_1,uint *param_2)
 LAB_1430f80f3:
     uVar9 = sVar10 + 1;
   }
-  *param_2 = uVar7;
+  *acharcode = uVar7;
   return (uint)uVar9;
 }
 
@@ -125,119 +125,119 @@ LAB_1430f80f3:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl bdf_interpret_style(BDF_FaceRec_ *param_1)
+int __cdecl bdf_interpret_style(BDF_FaceRec_ *bdf)
 
 {
   long *plVar1;
   char cVar2;
-  bdf_font_t_ *pbVar3;
+  bdf_font_t_ *font;
   void *_Src;
   size_t _Size;
-  size_t sVar4;
-  bdf_property_t_ *pbVar5;
+  size_t sVar3;
+  bdf_property_t_ *pbVar4;
+  char *pcVar5;
   char *pcVar6;
-  char *pcVar7;
-  longlong lVar8;
-  byte bVar9;
+  longlong lVar7;
+  byte bVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
   int local_res8 [2];
   undefined1 local_48 [16];
   char *pcStack_38;
   char *pcStack_30;
   size_t local_28 [4];
   
-  pbVar3 = param_1->bdffont;
-  uVar11 = 0;
+  font = bdf->bdffont;
+  uVar10 = 0;
   _local_48 = ZEXT1232(ZEXT812(0));
-  (param_1->root).style_flags = 0;
+  (bdf->root).style_flags = 0;
   local_res8[0] = 0;
-  pbVar5 = bdf_get_font_property(pbVar3,"SLANT");
-  if ((((pbVar5 != (bdf_property_t_ *)0x0) && (pbVar5->format == 1)) &&
-      ((pbVar5->value).atom != (char *)0x0)) &&
-     ((bVar9 = *(pbVar5->value).atom + 0xb7, bVar9 < 0x27 &&
-      ((0x4100000041U >> ((ulonglong)bVar9 & 0x3f) & 1) != 0)))) {
-    (param_1->root).style_flags = 1;
-    pcVar6 = "Italic";
-    if ((*(pbVar5->value).atom + 0xb1U & 0xdf) == 0) {
-      pcVar6 = "Oblique";
+  pbVar4 = bdf_get_font_property(font,"SLANT");
+  if ((((pbVar4 != (bdf_property_t_ *)0x0) && (pbVar4->format == 1)) &&
+      ((pbVar4->value).atom != (char *)0x0)) &&
+     ((bVar8 = *(pbVar4->value).atom + 0xb7, bVar8 < 0x27 &&
+      ((0x4100000041U >> ((ulonglong)bVar8 & 0x3f) & 1) != 0)))) {
+    (bdf->root).style_flags = 1;
+    pcVar5 = "Italic";
+    if ((*(pbVar4->value).atom + 0xb1U & 0xdf) == 0) {
+      pcVar5 = "Oblique";
     }
-    pcStack_38 = pcVar6;
+    pcStack_38 = pcVar5;
   }
-  pbVar5 = bdf_get_font_property(pbVar3,"WEIGHT_NAME");
-  if (((pbVar5 != (bdf_property_t_ *)0x0) && (pbVar5->format == 1)) &&
-     (((pbVar5->value).atom != (char *)0x0 && ((*(pbVar5->value).atom + 0xbeU & 0xdf) == 0)))) {
-    plVar1 = &(param_1->root).style_flags;
+  pbVar4 = bdf_get_font_property(font,"WEIGHT_NAME");
+  if (((pbVar4 != (bdf_property_t_ *)0x0) && (pbVar4->format == 1)) &&
+     (((pbVar4->value).atom != (char *)0x0 && ((*(pbVar4->value).atom + 0xbeU & 0xdf) == 0)))) {
+    plVar1 = &(bdf->root).style_flags;
     *plVar1 = *plVar1 | 2;
     local_48._8_8_ = &s_Bold;
   }
-  pbVar5 = bdf_get_font_property(pbVar3,"SETWIDTH_NAME");
-  if ((((pbVar5 != (bdf_property_t_ *)0x0) && (pbVar5->format == 1)) &&
-      (pcVar6 = (pbVar5->value).atom, pcVar6 != (char *)0x0)) &&
-     ((cVar2 = *pcVar6, cVar2 != '\0' && (cVar2 != 'N')))) {
-    pcVar7 = pcStack_30;
+  pbVar4 = bdf_get_font_property(font,"SETWIDTH_NAME");
+  if ((((pbVar4 != (bdf_property_t_ *)0x0) && (pbVar4->format == 1)) &&
+      (pcVar5 = (pbVar4->value).atom, pcVar5 != (char *)0x0)) &&
+     ((cVar2 = *pcVar5, cVar2 != '\0' && (cVar2 != 'N')))) {
+    pcVar6 = pcStack_30;
     if (cVar2 != 'n') {
-      pcVar7 = pcVar6;
+      pcVar6 = pcVar5;
     }
-    pcStack_30 = pcVar7;
+    pcStack_30 = pcVar6;
   }
-  pbVar5 = bdf_get_font_property(pbVar3,"ADD_STYLE_NAME");
-  uVar10 = uVar11;
-  uVar12 = uVar11;
-  if (((pbVar5 != (bdf_property_t_ *)0x0) && (pbVar5->format == 1)) &&
-     ((pcVar6 = (pbVar5->value).atom, pcVar6 != (char *)0x0 &&
-      ((cVar2 = *pcVar6, cVar2 != '\0' && (cVar2 != 'N')))))) {
-    pcVar7 = (char *)local_48._0_8_;
+  pbVar4 = bdf_get_font_property(font,"ADD_STYLE_NAME");
+  uVar9 = uVar10;
+  uVar11 = uVar10;
+  if (((pbVar4 != (bdf_property_t_ *)0x0) && (pbVar4->format == 1)) &&
+     ((pcVar5 = (pbVar4->value).atom, pcVar5 != (char *)0x0 &&
+      ((cVar2 = *pcVar5, cVar2 != '\0' && (cVar2 != 'N')))))) {
+    pcVar6 = (char *)local_48._0_8_;
     if (cVar2 != 'n') {
-      pcVar7 = pcVar6;
+      pcVar6 = pcVar5;
     }
-    local_48._0_8_ = pcVar7;
+    local_48._0_8_ = pcVar6;
   }
   do {
-    *(undefined8 *)((longlong)local_28 + uVar10) = 0;
-    if (*(longlong *)(local_48 + uVar10) != 0) {
-      lVar8 = -1;
+    *(undefined8 *)((longlong)local_28 + uVar9) = 0;
+    if (*(longlong *)(local_48 + uVar9) != 0) {
+      lVar7 = -1;
       do {
-        lVar8 = lVar8 + 1;
-      } while (*(char *)(*(longlong *)(local_48 + uVar10) + lVar8) != '\0');
-      *(longlong *)((longlong)local_28 + uVar10) = lVar8;
-      uVar12 = uVar12 + 1 + lVar8;
+        lVar7 = lVar7 + 1;
+      } while (*(char *)(*(longlong *)(local_48 + uVar9) + lVar7) != '\0');
+      *(longlong *)((longlong)local_28 + uVar9) = lVar7;
+      uVar11 = uVar11 + 1 + lVar7;
     }
-    uVar10 = uVar10 + 8;
-  } while (uVar10 < 0x20);
-  if (uVar12 == 0) {
+    uVar9 = uVar9 + 8;
+  } while (uVar9 < 0x20);
+  if (uVar11 == 0) {
     local_28[0] = 7;
     local_48._0_8_ = "Regular";
-    uVar12 = 8;
+    uVar11 = 8;
   }
-  pcVar6 = ft_mem_alloc((param_1->root).memory,(long)uVar12,local_res8);
-  (param_1->root).style_name = pcVar6;
+  pcVar5 = ft_mem_alloc((bdf->root).memory,(long)uVar11,local_res8);
+  (bdf->root).style_name = pcVar5;
   if (local_res8[0] == 0) {
     do {
-      _Src = *(void **)(local_48 + uVar11 * 8);
-      _Size = local_28[uVar11];
+      _Src = *(void **)(local_48 + uVar10 * 8);
+      _Size = local_28[uVar10];
       if (_Src != (void *)0x0) {
-        if (pcVar6 != (param_1->root).style_name) {
-          *pcVar6 = ' ';
-          pcVar6 = pcVar6 + 1;
+        if (pcVar5 != (bdf->root).style_name) {
+          *pcVar5 = ' ';
+          pcVar5 = pcVar5 + 1;
         }
-        memcpy(pcVar6,_Src,_Size);
-        sVar4 = _Size;
-        pcVar7 = pcVar6;
-        if ((uVar11 == 0) || (uVar11 == 3)) {
-          for (; sVar4 != 0; sVar4 = sVar4 - 1) {
-            if (*pcVar7 == ' ') {
-              *pcVar7 = '-';
+        memcpy(pcVar5,_Src,_Size);
+        sVar3 = _Size;
+        pcVar6 = pcVar5;
+        if ((uVar10 == 0) || (uVar10 == 3)) {
+          for (; sVar3 != 0; sVar3 = sVar3 - 1) {
+            if (*pcVar6 == ' ') {
+              *pcVar6 = '-';
             }
-            pcVar7 = pcVar7 + 1;
+            pcVar6 = pcVar6 + 1;
           }
         }
-        pcVar6 = pcVar6 + _Size;
+        pcVar5 = pcVar5 + _Size;
       }
-      uVar11 = uVar11 + 1;
-    } while (uVar11 < 4);
-    *pcVar6 = '\0';
+      uVar10 = uVar10 + 1;
+    } while (uVar10 < 4);
+    *pcVar5 = '\0';
   }
   return local_res8[0];
 }
@@ -245,7 +245,7 @@ int __cdecl bdf_interpret_style(BDF_FaceRec_ *param_1)
 
 // 1430FC750  hash_bucket  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:226)
 
-_hashnode_ ** __cdecl hash_bucket(char *param_1,hashtable_ *param_2)
+_hashnode_ ** __cdecl hash_bucket(char *key,hashtable_ *ht)
 
 {
   char cVar1;
@@ -259,15 +259,15 @@ _hashnode_ ** __cdecl hash_bucket(char *param_1,hashtable_ *param_2)
   longlong lVar9;
   
   uVar6 = 0;
-  pp_Var3 = param_2->table;
-  cVar1 = *param_1;
-  pcVar7 = param_1;
+  pp_Var3 = ht->table;
+  cVar1 = *key;
+  pcVar7 = key;
   while (cVar1 != '\0') {
     pcVar7 = pcVar7 + 1;
     uVar6 = uVar6 * 0x1f + (int)cVar1;
     cVar1 = *pcVar7;
   }
-  uVar5 = (ulonglong)uVar6 % (ulonglong)(uint)param_2->size;
+  uVar5 = (ulonglong)uVar6 % (ulonglong)(uint)ht->size;
   p_Var4 = pp_Var3[uVar5];
   pp_Var8 = pp_Var3 + uVar5;
   do {
@@ -275,8 +275,8 @@ _hashnode_ ** __cdecl hash_bucket(char *param_1,hashtable_ *param_2)
       return pp_Var8;
     }
     pcVar7 = p_Var4->key;
-    if (*pcVar7 == *param_1) {
-      lVar9 = (longlong)param_1 - (longlong)pcVar7;
+    if (*pcVar7 == *key) {
+      lVar9 = (longlong)key - (longlong)pcVar7;
       do {
         cVar1 = *pcVar7;
         cVar2 = pcVar7[lVar9];
@@ -289,7 +289,7 @@ _hashnode_ ** __cdecl hash_bucket(char *param_1,hashtable_ *param_2)
     }
     pp_Var8 = pp_Var8 + -1;
     if (pp_Var8 < pp_Var3) {
-      pp_Var8 = pp_Var3 + (int)(param_2->size - 1);
+      pp_Var8 = pp_Var3 + (int)(ht->size - 1);
     }
     p_Var4 = *pp_Var8;
   } while( true );
@@ -298,43 +298,43 @@ _hashnode_ ** __cdecl hash_bucket(char *param_1,hashtable_ *param_2)
 
 // 1430FCA40  hash_rehash  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:254)
 
-int __cdecl hash_rehash(hashtable_ *param_1,FT_MemoryRec_ *param_2)
+int __cdecl hash_rehash(hashtable_ *ht,FT_MemoryRec_ *memory)
 
 {
   uint uVar1;
-  _hashnode_ **pp_Var2;
-  _hashnode_ *p_Var3;
-  int iVar4;
-  _hashnode_ **pp_Var5;
-  _hashnode_ **pp_Var6;
-  ulonglong uVar7;
+  _hashnode_ **P;
+  _hashnode_ *p_Var2;
+  int new_count;
+  _hashnode_ **pp_Var3;
+  _hashnode_ **pp_Var4;
+  ulonglong uVar5;
   int local_res8 [2];
   
-  uVar1 = param_1->size;
-  pp_Var2 = param_1->table;
+  uVar1 = ht->size;
+  P = ht->table;
   local_res8[0] = 0;
-  iVar4 = uVar1 * 2;
-  param_1->size = iVar4;
-  param_1->limit =
-       iVar4 / 3 + (iVar4 >> 0x1f) +
-       (int)(((longlong)iVar4 / 3 + ((longlong)iVar4 >> 0x3f) & 0xffffffffU) >> 0x1f);
-  pp_Var5 = ft_mem_realloc(param_2,8,0,iVar4,(void *)0x0,local_res8);
-  param_1->table = pp_Var5;
+  new_count = uVar1 * 2;
+  ht->size = new_count;
+  ht->limit = new_count / 3 + (new_count >> 0x1f) +
+              (int)(((longlong)new_count / 3 + ((longlong)new_count >> 0x3f) & 0xffffffffU) >> 0x1f)
+  ;
+  pp_Var3 = ft_mem_realloc(memory,8,0,new_count,(void *)0x0,local_res8);
+  ht->table = pp_Var3;
   if (local_res8[0] == 0) {
     if (0 < (int)uVar1) {
-      uVar7 = (ulonglong)uVar1;
-      pp_Var5 = pp_Var2;
+      uVar5 = (ulonglong)uVar1;
+      pp_Var3 = P;
       do {
-        p_Var3 = *pp_Var5;
-        if (p_Var3 != (_hashnode_ *)0x0) {
-          pp_Var6 = hash_bucket(p_Var3->key,param_1);
-          *pp_Var6 = p_Var3;
+        p_Var2 = *pp_Var3;
+        if (p_Var2 != (_hashnode_ *)0x0) {
+          pp_Var4 = hash_bucket(p_Var2->key,ht);
+          *pp_Var4 = p_Var2;
         }
-        pp_Var5 = pp_Var5 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        pp_Var3 = pp_Var3 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    ft_mem_free(param_2,pp_Var2);
+    ft_mem_free(memory,P);
   }
   return local_res8[0];
 }
@@ -342,43 +342,43 @@ int __cdecl hash_rehash(hashtable_ *param_1,FT_MemoryRec_ *param_2)
 
 // 1430FC8D0  hash_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:284)
 
-int __cdecl hash_init(hashtable_ *param_1,FT_MemoryRec_ *param_2)
+int __cdecl hash_init(hashtable_ *ht,FT_MemoryRec_ *memory)
 
 {
   _hashnode_ **pp_Var1;
   int local_res8 [8];
   
-  param_1->size = 0xf1;
-  param_1->limit = 0x50;
-  param_1->used = 0;
+  ht->size = 0xf1;
+  ht->limit = 0x50;
+  ht->used = 0;
   local_res8[0] = 0;
-  pp_Var1 = ft_mem_realloc(param_2,8,0,0xf1,(void *)0x0,local_res8);
-  param_1->table = pp_Var1;
+  pp_Var1 = ft_mem_realloc(memory,8,0,0xf1,(void *)0x0,local_res8);
+  ht->table = pp_Var1;
   return local_res8[0];
 }
 
 
 // 1430FC830  hash_free  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:304)
 
-void __cdecl hash_free(hashtable_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl hash_free(hashtable_ *ht,FT_MemoryRec_ *memory)
 
 {
   _hashnode_ **pp_Var1;
   ulonglong uVar2;
   
-  if (param_1 != (hashtable_ *)0x0) {
-    pp_Var1 = param_1->table;
-    if (0 < param_1->size) {
-      uVar2 = (ulonglong)(uint)param_1->size;
+  if (ht != (hashtable_ *)0x0) {
+    pp_Var1 = ht->table;
+    if (0 < ht->size) {
+      uVar2 = (ulonglong)(uint)ht->size;
       do {
-        ft_mem_free(param_2,*pp_Var1);
+        ft_mem_free(memory,*pp_Var1);
         *pp_Var1 = (_hashnode_ *)0x0;
         pp_Var1 = pp_Var1 + 1;
         uVar2 = uVar2 - 1;
       } while (uVar2 != 0);
     }
-    ft_mem_free(param_2,param_1->table);
-    param_1->table = (_hashnode_ **)0x0;
+    ft_mem_free(memory,ht->table);
+    ht->table = (_hashnode_ **)0x0;
   }
   return;
 }
@@ -388,35 +388,35 @@ void __cdecl hash_free(hashtable_ *param_1,FT_MemoryRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl BDF_Face_Done(FT_FaceRec_ *param_1)
+void __cdecl BDF_Face_Done(FT_FaceRec_ *bdfface)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  void *pvVar2;
-  char *pcVar3;
+  FT_MemoryRec_ *memory;
+  void *pvVar1;
+  char *P;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    pFVar1 = param_1->memory;
-    bdf_free_font(*(bdf_font_t_ **)&param_1[1].num_glyphs);
-    ft_mem_free(pFVar1,param_1[1].family_name);
-    pvVar2 = *(void **)(param_1 + 1);
-    param_1[1].family_name = (char *)0x0;
-    ft_mem_free(pFVar1,pvVar2);
-    param_1[1].num_faces = 0;
-    param_1[1].face_index = 0;
-    ft_mem_free(pFVar1,*(void **)&param_1[1].face_flags);
-    pcVar3 = param_1->family_name;
-    param_1[1].face_flags = 0;
-    param_1[1].style_flags = 0;
-    ft_mem_free(pFVar1,pcVar3);
-    param_1->family_name = (char *)0x0;
-    ft_mem_free(pFVar1,param_1->style_name);
-    param_1->style_name = (char *)0x0;
-    ft_mem_free(pFVar1,param_1->available_sizes);
-    pvVar2 = *(void **)&param_1[1].num_glyphs;
-    param_1->available_sizes = (FT_Bitmap_Size_ *)0x0;
-    ft_mem_free(pFVar1,pvVar2);
-    *(undefined8 *)&param_1[1].num_glyphs = 0;
+  if (bdfface != (FT_FaceRec_ *)0x0) {
+    memory = bdfface->memory;
+    bdf_free_font(*(bdf_font_t_ **)&bdfface[1].num_glyphs);
+    ft_mem_free(memory,bdfface[1].family_name);
+    pvVar1 = *(void **)(bdfface + 1);
+    bdfface[1].family_name = (char *)0x0;
+    ft_mem_free(memory,pvVar1);
+    bdfface[1].num_faces = 0;
+    bdfface[1].face_index = 0;
+    ft_mem_free(memory,*(void **)&bdfface[1].face_flags);
+    P = bdfface->family_name;
+    bdfface[1].face_flags = 0;
+    bdfface[1].style_flags = 0;
+    ft_mem_free(memory,P);
+    bdfface->family_name = (char *)0x0;
+    ft_mem_free(memory,bdfface->style_name);
+    bdfface->style_name = (char *)0x0;
+    ft_mem_free(memory,bdfface->available_sizes);
+    pvVar1 = *(void **)&bdfface[1].num_glyphs;
+    bdfface->available_sizes = (FT_Bitmap_Size_ *)0x0;
+    ft_mem_free(memory,pvVar1);
+    *(undefined8 *)&bdfface[1].num_glyphs = 0;
   }
   return;
 }
@@ -424,29 +424,28 @@ void __cdecl BDF_Face_Done(FT_FaceRec_ *param_1)
 
 // 1430FC940  hash_insert  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:324)
 
-int __cdecl hash_insert(char *param_1,ulong64 param_2,hashtable_ *param_3,FT_MemoryRec_ *param_4)
+int __cdecl hash_insert(char *key,ulong64 data,hashtable_ *ht,FT_MemoryRec_ *memory)
 
 {
   _hashnode_ **pp_Var1;
   _hashnode_ *p_Var2;
   int local_18 [4];
   
-  pp_Var1 = hash_bucket(param_1,param_3);
+  pp_Var1 = hash_bucket(key,ht);
   local_18[0] = 0;
   if (*pp_Var1 == (_hashnode_ *)0x0) {
-    p_Var2 = ft_mem_alloc(param_4,0x10,local_18);
+    p_Var2 = ft_mem_alloc(memory,0x10,local_18);
     if (local_18[0] == 0) {
       *pp_Var1 = p_Var2;
-      p_Var2->key = param_1;
-      p_Var2->data = param_2;
-      if ((param_3->used < param_3->limit) ||
-         (local_18[0] = hash_rehash(param_3,param_4), local_18[0] == 0)) {
-        param_3->used = param_3->used + 1;
+      p_Var2->key = key;
+      p_Var2->data = data;
+      if ((ht->used < ht->limit) || (local_18[0] = hash_rehash(ht,memory), local_18[0] == 0)) {
+        ht->used = ht->used + 1;
       }
     }
   }
   else {
-    (*pp_Var1)->data = param_2;
+    (*pp_Var1)->data = data;
     local_18[0] = 0;
   }
   return local_18[0];
@@ -458,39 +457,39 @@ int __cdecl hash_insert(char *param_1,ulong64 param_2,hashtable_ *param_3,FT_Mem
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-BDF_Face_Init(FT_StreamRec_ *param_1,FT_FaceRec_ *param_2,int param_3,int param_4,
-             FT_Parameter_ *param_5)
+BDF_Face_Init(FT_StreamRec_ *stream,FT_FaceRec_ *bdfface,int face_index,int num_params,
+             FT_Parameter_ *params)
 
 {
   ulong uVar1;
-  FT_MemoryRec_ *pFVar2;
-  bdf_glyph_t_ *pbVar3;
-  bool bVar4;
-  bdf_font_t_ *pbVar5;
-  byte bVar6;
-  int iVar7;
-  bdf_property_t_ *pbVar8;
-  char *pcVar9;
-  FT_Bitmap_Size_ *pFVar10;
-  bdf_property_t_ *pbVar11;
-  void *pvVar12;
-  int iVar13;
+  FT_MemoryRec_ *extmemory;
+  bdf_glyph_t_ *pbVar2;
+  bool bVar3;
+  bdf_font_t_ *font;
+  byte bVar4;
+  int iVar5;
+  bdf_property_t_ *pbVar6;
+  char *pcVar7;
+  FT_Bitmap_Size_ *pFVar8;
+  bdf_property_t_ *pbVar9;
+  void *pvVar10;
+  int iVar11;
+  ulonglong uVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
-  ulonglong uVar16;
+  short sVar15;
+  short sVar16;
   short sVar17;
-  short sVar18;
-  short sVar19;
   bdf_font_t_ *local_res10 [2];
   int local_res20 [2];
   FT_CharMapRec_ local_58;
   bdf_options_t_ local_48;
   
-  pFVar2 = param_2->memory;
-  sVar18 = 0;
+  extmemory = bdfface->memory;
+  sVar16 = 0;
   local_res20[0] = 0;
   local_res10[0] = (bdf_font_t_ *)0x0;
-  local_res20[0] = FT_Stream_Seek(param_1,0);
+  local_res20[0] = FT_Stream_Seek(stream,0);
   if (local_res20[0] != 0) {
     return local_res20[0];
   }
@@ -498,219 +497,219 @@ BDF_Face_Init(FT_StreamRec_ *param_1,FT_FaceRec_ *param_2,int param_3,int param_
   local_48.keep_unencoded = 1;
   local_48.keep_comments = 0;
   local_48.font_spacing = 8;
-  local_res20[0] = bdf_load_font(param_1,pFVar2,&local_48,local_res10);
-  pbVar5 = local_res10[0];
+  local_res20[0] = bdf_load_font(stream,extmemory,&local_48,local_res10);
+  font = local_res10[0];
   if ((char)local_res20[0] == -0x50) {
-    BDF_Face_Done(param_2);
+    BDF_Face_Done(bdfface);
     return 2;
   }
   if (local_res20[0] != 0) {
     return local_res20[0];
   }
-  *(bdf_font_t_ **)&param_2[1].num_glyphs = local_res10[0];
-  param_2->num_faces = 1;
-  param_2->face_index = 0;
-  param_2->face_flags = 0x92;
-  pbVar8 = bdf_get_font_property(local_res10[0],"SPACING");
-  if ((((pbVar8 != (bdf_property_t_ *)0x0) && (pbVar8->format == 1)) &&
-      ((pbVar8->value).atom != (char *)0x0)) &&
-     ((bVar6 = *(pbVar8->value).atom + 0xbd, bVar6 < 0x2b &&
-      ((0x40100000401U >> ((ulonglong)bVar6 & 0x3f) & 1) != 0)))) {
-    param_2->face_flags = 0x96;
+  *(bdf_font_t_ **)&bdfface[1].num_glyphs = local_res10[0];
+  bdfface->num_faces = 1;
+  bdfface->face_index = 0;
+  bdfface->face_flags = 0x92;
+  pbVar6 = bdf_get_font_property(local_res10[0],"SPACING");
+  if ((((pbVar6 != (bdf_property_t_ *)0x0) && (pbVar6->format == 1)) &&
+      ((pbVar6->value).atom != (char *)0x0)) &&
+     ((bVar4 = *(pbVar6->value).atom + 0xbd, bVar4 < 0x2b &&
+      ((0x40100000401U >> ((ulonglong)bVar4 & 0x3f) & 1) != 0)))) {
+    bdfface->face_flags = 0x96;
   }
-  pbVar8 = bdf_get_font_property(pbVar5,"FAMILY_NAME");
-  if ((pbVar8 == (bdf_property_t_ *)0x0) || ((pbVar8->value).atom == (char *)0x0)) {
-    param_2->family_name = (char *)0x0;
+  pbVar6 = bdf_get_font_property(font,"FAMILY_NAME");
+  if ((pbVar6 == (bdf_property_t_ *)0x0) || ((pbVar6->value).atom == (char *)0x0)) {
+    bdfface->family_name = (char *)0x0;
   }
   else {
-    pcVar9 = ft_mem_strdup(pFVar2,(pbVar8->value).atom,local_res20);
-    param_2->family_name = pcVar9;
+    pcVar7 = ft_mem_strdup(extmemory,(pbVar6->value).atom,local_res20);
+    bdfface->family_name = pcVar7;
     if (local_res20[0] != 0) {
       return local_res20[0];
     }
   }
-  local_res20[0] = bdf_interpret_style((BDF_FaceRec_ *)param_2);
+  local_res20[0] = bdf_interpret_style((BDF_FaceRec_ *)bdfface);
   if (local_res20[0] != 0) {
     return local_res20[0];
   }
-  uVar1 = pbVar5->glyphs_size;
-  param_2->num_fixed_sizes = 1;
-  param_2->num_glyphs = uVar1 + 1;
-  pFVar10 = ft_mem_realloc(pFVar2,0x10,0,1,(void *)0x0,local_res20);
-  param_2->available_sizes = pFVar10;
+  uVar1 = font->glyphs_size;
+  bdfface->num_fixed_sizes = 1;
+  bdfface->num_glyphs = uVar1 + 1;
+  pFVar8 = ft_mem_realloc(extmemory,0x10,0,1,(void *)0x0,local_res20);
+  bdfface->available_sizes = pFVar8;
   if (local_res20[0] != 0) {
     return local_res20[0];
   }
-  pFVar10->height = 0;
-  pFVar10->width = 0;
-  pFVar10->size = 0;
-  pFVar10->x_ppem = 0;
-  pFVar10->y_ppem = 0;
-  sVar17 = 0;
-  sVar19 = (short)pbVar5->font_descent + (short)pbVar5->font_ascent;
-  pFVar10->height = sVar19;
-  pbVar8 = bdf_get_font_property(pbVar5,"AVERAGE_WIDTH");
-  if (pbVar8 == (bdf_property_t_ *)0x0) {
-    iVar13 = sVar19 * 2;
-    iVar13 = iVar13 / 3 + (iVar13 >> 0x1f);
+  pFVar8->height = 0;
+  pFVar8->width = 0;
+  pFVar8->size = 0;
+  pFVar8->x_ppem = 0;
+  pFVar8->y_ppem = 0;
+  sVar15 = 0;
+  sVar17 = (short)font->font_descent + (short)font->font_ascent;
+  pFVar8->height = sVar17;
+  pbVar6 = bdf_get_font_property(font,"AVERAGE_WIDTH");
+  if (pbVar6 == (bdf_property_t_ *)0x0) {
+    iVar11 = sVar17 * 2;
+    iVar11 = iVar11 / 3 + (iVar11 >> 0x1f);
   }
   else {
-    iVar13 = (pbVar8->value).l + 5;
-    iVar13 = iVar13 / 10 + (iVar13 >> 0x1f);
+    iVar11 = (pbVar6->value).l + 5;
+    iVar11 = iVar11 / 10 + (iVar11 >> 0x1f);
   }
-  pFVar10->width = (short)iVar13 - (short)(iVar13 >> 0x1f);
-  pbVar8 = bdf_get_font_property(pbVar5,"POINT_SIZE");
-  if (pbVar8 == (bdf_property_t_ *)0x0) {
-    pFVar10->size = (int)pFVar10->width << 6;
+  pFVar8->width = (short)iVar11 - (short)(iVar11 >> 0x1f);
+  pbVar6 = bdf_get_font_property(font,"POINT_SIZE");
+  if (pbVar6 == (bdf_property_t_ *)0x0) {
+    pFVar8->size = (int)pFVar8->width << 6;
   }
   else {
-    pFVar10->size = ((pbVar8->value).l * 0x70800 + 0x8d27) / 0x11a4e;
+    pFVar8->size = ((pbVar6->value).l * 0x70800 + 0x8d27) / 0x11a4e;
   }
-  pbVar8 = bdf_get_font_property(pbVar5,"PIXEL_SIZE");
-  if (pbVar8 != (bdf_property_t_ *)0x0) {
-    pFVar10->y_ppem = (int)*(short *)&pbVar8->value << 6;
+  pbVar6 = bdf_get_font_property(font,"PIXEL_SIZE");
+  if (pbVar6 != (bdf_property_t_ *)0x0) {
+    pFVar8->y_ppem = (int)*(short *)&pbVar6->value << 6;
   }
-  pbVar8 = bdf_get_font_property(pbVar5,"RESOLUTION_X");
-  if (pbVar8 != (bdf_property_t_ *)0x0) {
-    sVar17 = *(short *)&pbVar8->value;
+  pbVar6 = bdf_get_font_property(font,"RESOLUTION_X");
+  if (pbVar6 != (bdf_property_t_ *)0x0) {
+    sVar15 = *(short *)&pbVar6->value;
   }
-  pbVar8 = bdf_get_font_property(pbVar5,"RESOLUTION_Y");
-  if (pbVar8 != (bdf_property_t_ *)0x0) {
-    sVar18 = *(short *)&pbVar8->value;
+  pbVar6 = bdf_get_font_property(font,"RESOLUTION_Y");
+  if (pbVar6 != (bdf_property_t_ *)0x0) {
+    sVar16 = *(short *)&pbVar6->value;
   }
-  if (pFVar10->y_ppem == 0) {
-    pFVar10->y_ppem = pFVar10->size;
-    if (sVar18 != 0) {
-      pFVar10->y_ppem = ((int)sVar18 * pFVar10->size) / 0x48;
+  if (pFVar8->y_ppem == 0) {
+    pFVar8->y_ppem = pFVar8->size;
+    if (sVar16 != 0) {
+      pFVar8->y_ppem = ((int)sVar16 * pFVar8->size) / 0x48;
     }
   }
-  if ((sVar17 == 0) || (sVar18 == 0)) {
-    iVar13 = pFVar10->y_ppem;
+  if ((sVar15 == 0) || (sVar16 == 0)) {
+    iVar11 = pFVar8->y_ppem;
   }
   else {
-    iVar13 = ((int)sVar17 * pFVar10->y_ppem) / (int)sVar18;
+    iVar11 = ((int)sVar15 * pFVar8->y_ppem) / (int)sVar16;
   }
-  pFVar10->x_ppem = iVar13;
-  uVar15 = 0;
-  pbVar3 = pbVar5->glyphs;
-  pcVar9 = ft_mem_realloc(pFVar2,8,0,pbVar5->glyphs_size,(void *)0x0,local_res20);
-  param_2[1].family_name = pcVar9;
+  pFVar8->x_ppem = iVar11;
+  uVar13 = 0;
+  pbVar2 = font->glyphs;
+  pcVar7 = ft_mem_realloc(extmemory,8,0,font->glyphs_size,(void *)0x0,local_res20);
+  bdfface[1].family_name = pcVar7;
   if (local_res20[0] != 0) {
     return local_res20[0];
   }
-  param_2[1].num_charmaps = 0;
-  uVar16 = uVar15;
-  if (pbVar5->glyphs_size != 0) {
+  bdfface[1].num_charmaps = 0;
+  uVar14 = uVar13;
+  if (font->glyphs_size != 0) {
     do {
-      iVar13 = (int)uVar16;
-      *(long *)(param_2[1].family_name + uVar16 * 8) = pbVar3[uVar16].encoding;
-      *(short *)(param_2[1].family_name + uVar16 * 8 + 4) = (short)uVar16;
-      if (pbVar3[uVar16].encoding == pbVar5->default_char) {
-        iVar7 = param_2[1].num_charmaps;
-        if (iVar13 != -1) {
-          iVar7 = iVar13;
+      iVar11 = (int)uVar14;
+      *(long *)(bdfface[1].family_name + uVar14 * 8) = pbVar2[uVar14].encoding;
+      *(short *)(bdfface[1].family_name + uVar14 * 8 + 4) = (short)uVar14;
+      if (pbVar2[uVar14].encoding == font->default_char) {
+        iVar5 = bdfface[1].num_charmaps;
+        if (iVar11 != -1) {
+          iVar5 = iVar11;
         }
-        param_2[1].num_charmaps = iVar7;
+        bdfface[1].num_charmaps = iVar5;
       }
-      uVar16 = (ulonglong)(iVar13 + 1U);
-    } while (iVar13 + 1U < pbVar5->glyphs_size);
+      uVar14 = (ulonglong)(iVar11 + 1U);
+    } while (iVar11 + 1U < font->glyphs_size);
   }
-  bVar4 = false;
-  pbVar8 = bdf_get_font_property(pbVar5,"CHARSET_REGISTRY");
-  pbVar11 = bdf_get_font_property(pbVar5,"CHARSET_ENCODING");
-  local_58.face = param_2;
-  if ((((pbVar8 == (bdf_property_t_ *)0x0) || (pbVar11 == (bdf_property_t_ *)0x0)) ||
-      (pbVar8->format != 1)) ||
-     (((pbVar11->format != 1 || ((pbVar8->value).atom == (char *)0x0)) ||
-      ((pbVar11->value).atom == (char *)0x0)))) {
+  bVar3 = false;
+  pbVar6 = bdf_get_font_property(font,"CHARSET_REGISTRY");
+  pbVar9 = bdf_get_font_property(font,"CHARSET_ENCODING");
+  local_58.face = bdfface;
+  if ((((pbVar6 == (bdf_property_t_ *)0x0) || (pbVar9 == (bdf_property_t_ *)0x0)) ||
+      (pbVar6->format != 1)) ||
+     (((pbVar9->format != 1 || ((pbVar6->value).atom == (char *)0x0)) ||
+      ((pbVar9->value).atom == (char *)0x0)))) {
     local_58.encoding = FT_ENCODING_ADOBE_STANDARD;
     local_58.platform_id = 7;
     local_58.encoding_id = 0;
-    iVar13 = FT_CMap_New(&bdf_cmap_class,(void *)0x0,&local_58,(FT_CMapRec_ **)0x0);
-    if (param_2->num_charmaps == 0) {
-      return iVar13;
+    iVar11 = FT_CMap_New(&bdf_cmap_class,(void *)0x0,&local_58,(FT_CMapRec_ **)0x0);
+    if (bdfface->num_charmaps == 0) {
+      return iVar11;
     }
-    param_2->charmap = *param_2->charmaps;
-    return iVar13;
+    bdfface->charmap = *bdfface->charmaps;
+    return iVar11;
   }
-  pvVar12 = ft_mem_strdup(pFVar2,(pbVar11->value).atom,local_res20);
-  *(void **)(param_2 + 1) = pvVar12;
+  pvVar10 = ft_mem_strdup(extmemory,(pbVar9->value).atom,local_res20);
+  *(void **)(bdfface + 1) = pvVar10;
   if (local_res20[0] != 0) {
     return local_res20[0];
   }
-  pcVar9 = ft_mem_strdup(pFVar2,(pbVar8->value).atom,local_res20);
-  *(char **)&param_2[1].face_flags = pcVar9;
+  pcVar7 = ft_mem_strdup(extmemory,(pbVar6->value).atom,local_res20);
+  *(char **)&bdfface[1].face_flags = pcVar7;
   if (local_res20[0] != 0) {
     return local_res20[0];
   }
-  if ((((*pcVar9 + 0xb7U & 0xdf) != 0) || ((pcVar9[1] + 0xadU & 0xdf) != 0)) ||
-     (uVar16 = uVar15, (pcVar9[2] + 0xb1U & 0xdf) != 0)) goto LAB_1430f86e7;
+  if ((((*pcVar7 + 0xb7U & 0xdf) != 0) || ((pcVar7[1] + 0xadU & 0xdf) != 0)) ||
+     (uVar14 = uVar13, (pcVar7[2] + 0xb1U & 0xdf) != 0)) goto LAB_1430f86e7;
   do {
-    uVar14 = uVar16 + 1;
-    if (pcVar9[uVar16 + 3] != (&s_10646)[uVar16]) goto LAB_1430f86b1;
-    uVar16 = uVar14;
-  } while (uVar14 != 6);
+    uVar12 = uVar14 + 1;
+    if (pcVar7[uVar14 + 3] != (&s_10646)[uVar14]) goto LAB_1430f86b1;
+    uVar14 = uVar12;
+  } while (uVar12 != 6);
   goto LAB_1430f86e4;
-  while (uVar15 = uVar16, uVar16 != 5) {
+  while (uVar13 = uVar14, uVar14 != 5) {
 LAB_1430f86b1:
-    uVar16 = uVar15 + 1;
-    if (pcVar9[uVar15 + 3] != (&s_8859)[uVar15]) goto LAB_1430f86e7;
+    uVar14 = uVar13 + 1;
+    if (pcVar7[uVar13 + 3] != (&s_8859)[uVar13]) goto LAB_1430f86e7;
   }
-  if ((**(char **)(param_2 + 1) != '1') || ((*(char **)(param_2 + 1))[1] != '\0'))
+  if ((**(char **)(bdfface + 1) != '1') || ((*(char **)(bdfface + 1))[1] != '\0'))
   goto LAB_1430f86e7;
 LAB_1430f86e4:
-  bVar4 = true;
+  bVar3 = true;
 LAB_1430f86e7:
   local_58.encoding = FT_ENCODING_NONE;
   local_58.platform_id = 0;
   local_58.encoding_id = 0;
-  if (bVar4) {
+  if (bVar3) {
     local_58.encoding = FT_ENCODING_UNICODE;
     local_58.platform_id = 3;
     local_58.encoding_id = 1;
   }
-  iVar13 = FT_CMap_New(&bdf_cmap_class,(void *)0x0,&local_58,(FT_CMapRec_ **)0x0);
-  return iVar13;
+  iVar11 = FT_CMap_New(&bdf_cmap_class,(void *)0x0,&local_58,(FT_CMapRec_ **)0x0);
+  return iVar11;
 }
 
 
 // 1430FCA20  hash_lookup  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:359)
 
-_hashnode_ * __cdecl hash_lookup(char *param_1,hashtable_ *param_2)
+_hashnode_ * __cdecl hash_lookup(char *key,hashtable_ *ht)
 
 {
   _hashnode_ **pp_Var1;
   
-  pp_Var1 = hash_bucket(param_1,param_2);
+  pp_Var1 = hash_bucket(key,ht);
   return *pp_Var1;
 }
 
 
 // 1430F98C0  _bdf_list_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:436)
 
-void __cdecl _bdf_list_init(_bdf_list_t_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl _bdf_list_init(_bdf_list_t_ *list,FT_MemoryRec_ *memory)
 
 {
-  param_1->field = (char **)0x0;
-  param_1->size = 0;
-  param_1->used = 0;
-  param_1->memory = param_2;
+  list->field = (char **)0x0;
+  list->size = 0;
+  list->used = 0;
+  list->memory = memory;
   return;
 }
 
 
 // 1430F97B0  _bdf_list_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:444)
 
-void __cdecl _bdf_list_done(_bdf_list_t_ *param_1)
+void __cdecl _bdf_list_done(_bdf_list_t_ *list)
 
 {
-  if (param_1->memory != (FT_MemoryRec_ *)0x0) {
-    ft_mem_free(param_1->memory,param_1->field);
-    param_1->field = (char **)0x0;
-    param_1->field = (char **)0x0;
-    param_1->size = 0;
-    param_1->used = 0;
-    param_1->memory = (FT_MemoryRec_ *)0x0;
+  if (list->memory != (FT_MemoryRec_ *)0x0) {
+    ft_mem_free(list->memory,list->field);
+    list->field = (char **)0x0;
+    list->field = (char **)0x0;
+    list->size = 0;
+    list->used = 0;
+    list->memory = (FT_MemoryRec_ *)0x0;
   }
   return;
 }
@@ -718,31 +717,31 @@ void __cdecl _bdf_list_done(_bdf_list_t_ *param_1)
 
 // 1430F9800  _bdf_list_ensure  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:459)
 
-int __cdecl _bdf_list_ensure(_bdf_list_t_ *param_1,ulong param_2)
+int __cdecl _bdf_list_ensure(_bdf_list_t_ *list,ulong num_items)
 
 {
-  uint uVar1;
-  char **ppcVar2;
-  ulong uVar3;
+  uint cur_count;
+  char **ppcVar1;
+  ulong new_count;
   int local_res10 [6];
   
-  uVar1 = param_1->size;
+  cur_count = list->size;
   local_res10[0] = 0;
-  if (param_2 <= uVar1) {
+  if (num_items <= cur_count) {
     return 0;
   }
-  uVar3 = uVar1 + 5 + (uVar1 >> 1);
-  if (uVar1 == 0xfffffff) {
+  new_count = cur_count + 5 + (cur_count >> 1);
+  if (cur_count == 0xfffffff) {
     local_res10[0] = 0x40;
   }
   else {
-    if ((uVar3 < uVar1) || (0xfffffff < uVar3)) {
-      uVar3 = 0xfffffff;
+    if ((new_count < cur_count) || (0xfffffff < new_count)) {
+      new_count = 0xfffffff;
     }
-    ppcVar2 = ft_mem_realloc(param_1->memory,8,uVar1,uVar3,param_1->field,local_res10);
-    param_1->field = ppcVar2;
+    ppcVar1 = ft_mem_realloc(list->memory,8,cur_count,new_count,list->field,local_res10);
+    list->field = ppcVar1;
     if (local_res10[0] == 0) {
-      param_1->size = uVar3;
+      list->size = new_count;
       return 0;
     }
   }
@@ -752,26 +751,26 @@ int __cdecl _bdf_list_ensure(_bdf_list_t_ *param_1,ulong param_2)
 
 // 1430F99B0  _bdf_list_shift  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:493)
 
-void __cdecl _bdf_list_shift(_bdf_list_t_ *param_1,ulong param_2)
+void __cdecl _bdf_list_shift(_bdf_list_t_ *list,ulong n)
 
 {
   uint uVar1;
   ulonglong uVar2;
   ulong uVar3;
   
-  if (((param_1 != (_bdf_list_t_ *)0x0) && (param_1->used != 0)) && (param_2 != 0)) {
-    if (param_1->used <= param_2) {
-      param_1->used = 0;
+  if (((list != (_bdf_list_t_ *)0x0) && (list->used != 0)) && (n != 0)) {
+    if (list->used <= n) {
+      list->used = 0;
       return;
     }
-    uVar3 = param_2;
+    uVar3 = n;
     do {
-      uVar1 = uVar3 - param_2;
+      uVar1 = uVar3 - n;
       uVar2 = (ulonglong)uVar3;
       uVar3 = uVar3 + 1;
-      param_1->field[uVar1] = param_1->field[uVar2];
-    } while (uVar3 < param_1->used);
-    param_1->used = param_1->used - param_2;
+      list->field[uVar1] = list->field[uVar2];
+    } while (uVar3 < list->used);
+    list->used = list->used - n;
   }
   return;
 }
@@ -779,7 +778,7 @@ void __cdecl _bdf_list_shift(_bdf_list_t_ *param_1,ulong param_2)
 
 // 1430F98E0  _bdf_list_join  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:521)
 
-char * __cdecl _bdf_list_join(_bdf_list_t_ *param_1,int param_2,ulong *param_3)
+char * __cdecl _bdf_list_join(_bdf_list_t_ *list,int c,ulong *alen)
 
 {
   char cVar1;
@@ -790,14 +789,14 @@ char * __cdecl _bdf_list_join(_bdf_list_t_ *param_1,int param_2,ulong *param_3)
   ulonglong uVar6;
   
   uVar4 = 0;
-  *param_3 = 0;
-  if ((param_1 == (_bdf_list_t_ *)0x0) || (param_1->used == 0)) {
+  *alen = 0;
+  if ((list == (_bdf_list_t_ *)0x0) || (list->used == 0)) {
     return (char *)0x0;
   }
-  pcVar2 = *param_1->field;
+  pcVar2 = *list->field;
   uVar6 = uVar4;
   do {
-    pcVar3 = param_1->field[uVar6];
+    pcVar3 = list->field[uVar6];
     cVar1 = *pcVar3;
     while (cVar1 != '\0') {
       pcVar2[uVar4] = cVar1;
@@ -807,21 +806,21 @@ char * __cdecl _bdf_list_join(_bdf_list_t_ *param_1,int param_2,ulong *param_3)
     }
     uVar5 = (int)uVar6 + 1;
     uVar6 = (ulonglong)uVar5;
-    if (param_1->used <= uVar5) break;
-    pcVar2[uVar4] = (char)param_2;
+    if (list->used <= uVar5) break;
+    pcVar2[uVar4] = (char)c;
     uVar4 = (ulonglong)((int)uVar4 + 1);
-  } while (uVar5 < param_1->used);
+  } while (uVar5 < list->used);
   if (pcVar2 != "") {
     pcVar2[uVar4] = '\0';
   }
-  *param_3 = (ulong)uVar4;
+  *alen = (ulong)uVar4;
   return pcVar2;
 }
 
 
 // 1430F9A40  _bdf_list_split  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:560)
 
-int __cdecl _bdf_list_split(_bdf_list_t_ *param_1,char *param_2,char *param_3,ulong param_4)
+int __cdecl _bdf_list_split(_bdf_list_t_ *list,char *separators,char *line,ulong linelen)
 
 {
   byte bVar1;
@@ -839,18 +838,18 @@ int __cdecl _bdf_list_split(_bdf_list_t_ *param_1,char *param_2,char *param_3,ul
   undefined8 local_20;
   
   iVar4 = 0;
-  param_1->used = 0;
-  if (param_1->size != 0) {
-    *param_1->field = "";
-    param_1->field[1] = "";
-    param_1->field[2] = "";
-    param_1->field[3] = "";
-    param_1->field[4] = "";
+  list->used = 0;
+  if (list->size != 0) {
+    *list->field = "";
+    list->field[1] = "";
+    list->field[2] = "";
+    list->field[3] = "";
+    list->field[4] = "";
   }
-  if ((param_4 == 0) || (*param_3 == '\0')) {
+  if ((linelen == 0) || (*line == '\0')) {
     return 0;
   }
-  if ((param_2 == (char *)0x0) || (*param_2 == '\0')) {
+  if ((separators == (char *)0x0) || (*separators == '\0')) {
     return 6;
   }
   bVar3 = false;
@@ -859,29 +858,29 @@ int __cdecl _bdf_list_split(_bdf_list_t_ *param_1,char *param_2,char *param_3,ul
   local_28 = 0;
   local_20 = 0;
   do {
-    bVar1 = *param_2;
+    bVar1 = *separators;
     if (bVar1 == 0) break;
-    if ((bVar1 == 0x2b) && (param_2[1] == 0)) {
+    if ((bVar1 == 0x2b) && (separators[1] == 0)) {
       bVar3 = true;
     }
     else {
       pbVar7 = (byte *)((longlong)&local_38 + (ulonglong)(bVar1 >> 3));
       *pbVar7 = *pbVar7 | (byte)(1 << ((int)(char)bVar1 & 7U));
     }
-    param_2 = param_2 + 1;
-  } while ((byte *)param_2 != (byte *)0x0);
+    separators = separators + 1;
+  } while ((byte *)separators != (byte *)0x0);
   iVar8 = 0;
-  pbVar7 = (byte *)param_3;
+  pbVar7 = (byte *)line;
   do {
     while( true ) {
-      if ((param_3 + param_4 <= pbVar7) || (*pbVar7 == 0)) {
-        uVar5 = param_1->used + iVar8;
-        if ((uVar5 < param_1->size) || (iVar4 = _bdf_list_ensure(param_1,uVar5 + 1), iVar4 == 0)) {
+      if ((line + linelen <= pbVar7) || (*pbVar7 == 0)) {
+        uVar5 = list->used + iVar8;
+        if ((uVar5 < list->size) || (iVar4 = _bdf_list_ensure(list,uVar5 + 1), iVar4 == 0)) {
           if (iVar8 != 0) {
-            param_1->field[param_1->used] = "";
-            param_1->used = param_1->used + 1;
+            list->field[list->used] = "";
+            list->used = list->used + 1;
           }
-          param_1->field[param_1->used] = (char *)0x0;
+          list->field[list->used] = (char *)0x0;
         }
         return iVar4;
       }
@@ -893,16 +892,16 @@ int __cdecl _bdf_list_split(_bdf_list_t_ *param_1,char *param_2,char *param_3,ul
         pbVar6 = pbVar6 + 1;
         bVar1 = *pbVar6;
       }
-      if ((param_1->used == param_1->size) &&
-         (iVar4 = _bdf_list_ensure(param_1,param_1->used + 1), iVar4 != 0)) {
+      if ((list->used == list->size) && (iVar4 = _bdf_list_ensure(list,list->used + 1), iVar4 != 0))
+      {
         return iVar4;
       }
       pbVar9 = (byte *)"";
       if (pbVar7 < pbVar6) {
         pbVar9 = pbVar7;
       }
-      param_1->field[param_1->used] = (char *)pbVar9;
-      param_1->used = param_1->used + 1;
+      list->field[list->used] = (char *)pbVar9;
+      list->used = list->used + 1;
       if (bVar3) break;
       if (*pbVar6 != 0) {
         *pbVar6 = 0;
@@ -934,16 +933,16 @@ LAB_1430f9bef:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl BDF_Size_Select(FT_SizeRec_ *param_1,ulong param_2)
+int __cdecl BDF_Size_Select(FT_SizeRec_ *size,ulong strike_index)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->face[1].num_glyphs;
-  FT_Select_Metrics(param_1->face,param_2);
-  (param_1->metrics).ascender = *(int *)(lVar1 + 0x2c) << 6;
-  (param_1->metrics).descender = *(int *)(lVar1 + 0x30) * -0x40;
-  (param_1->metrics).max_advance = (uint)*(ushort *)(lVar1 + 8) << 6;
+  lVar1 = *(longlong *)&size->face[1].num_glyphs;
+  FT_Select_Metrics(size->face,strike_index);
+  (size->metrics).ascender = *(int *)(lVar1 + 0x2c) << 6;
+  (size->metrics).descender = *(int *)(lVar1 + 0x30) * -0x40;
+  (size->metrics).max_advance = (uint)*(ushort *)(lVar1 + 8) << 6;
   return 0;
 }
 
@@ -952,31 +951,31 @@ int __cdecl BDF_Size_Select(FT_SizeRec_ *param_1,ulong param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl BDF_Size_Request(FT_SizeRec_ *param_1,FT_Size_RequestRec_ *param_2)
+int __cdecl BDF_Size_Request(FT_SizeRec_ *size,FT_Size_RequestRec_ *req)
 
 {
   longlong lVar1;
   int iVar2;
   int iVar3;
   
-  lVar1 = *(longlong *)&param_1->face[1].num_glyphs;
-  if (param_2->vertResolution == 0) {
-    iVar3 = param_2->height;
+  lVar1 = *(longlong *)&size->face[1].num_glyphs;
+  if (req->vertResolution == 0) {
+    iVar3 = req->height;
   }
   else {
-    iVar3 = (int)(param_2->height * param_2->vertResolution + 0x24) / 0x48;
+    iVar3 = (int)(req->height * req->vertResolution + 0x24) / 0x48;
   }
-  if (param_2->type == FT_SIZE_REQUEST_TYPE_NOMINAL) {
-    iVar2 = param_1->face->available_sizes->y_ppem + 0x20 >> 6;
+  if (req->type == FT_SIZE_REQUEST_TYPE_NOMINAL) {
+    iVar2 = size->face->available_sizes->y_ppem + 0x20 >> 6;
   }
   else {
-    if (param_2->type != FT_SIZE_REQUEST_TYPE_REAL_DIM) {
+    if (req->type != FT_SIZE_REQUEST_TYPE_REAL_DIM) {
       return 7;
     }
     iVar2 = *(int *)(lVar1 + 0x30) + *(int *)(lVar1 + 0x2c);
   }
   if (iVar3 + 0x20 >> 6 == iVar2) {
-    iVar3 = BDF_Size_Select(param_1,0);
+    iVar3 = BDF_Size_Select(size,0);
     return iVar3;
   }
   return 0x17;
@@ -984,15 +983,15 @@ int __cdecl BDF_Size_Request(FT_SizeRec_ *param_1,FT_Size_RequestRec_ *param_2)
 
 
 // 1430F89F0  BDF_Glyph_Load  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdfdrivr.c:660)
-// decompile failed: Exception while decompiling 1430f89f0: Decompiler process died
-
+// decompile failed: 
+Low-level Error: Free varnode has multiple descendants
 
 // 1430FB590  _bdf_readstream  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:668)
 
 int __cdecl
-_bdf_readstream(FT_StreamRec_ *param_1,
-               _func___cdecl_int_char_ptr_ulong_ulong_void_ptr_void_ptr *param_2,void *param_3,
-               ulong *param_4)
+_bdf_readstream(FT_StreamRec_ *stream,
+               _func___cdecl_int_char_ptr_ulong_ulong_void_ptr_void_ptr *callback,void *client_data,
+               ulong *lno)
 
 {
   char *pcVar1;
@@ -1018,12 +1017,12 @@ _bdf_readstream(FT_StreamRec_ *param_1,
   _func___cdecl_int_char_ptr_ulong_ulong_void_ptr_void_ptr *local_60;
   FT_MemoryRec_ *local_58;
   
-  local_58 = param_1->memory;
+  local_58 = stream->memory;
   _Dst = (undefined1 *)0x0;
   local_res10[0] = 0;
-  local_res18 = param_3;
-  local_res20 = param_4;
-  if (param_2 == (_func___cdecl_int_char_ptr_ulong_ulong_void_ptr_void_ptr *)0x0) {
+  local_res18 = client_data;
+  local_res20 = lno;
+  if (callback == (_func___cdecl_int_char_ptr_ulong_ulong_void_ptr_void_ptr *)0x0) {
     local_res10[0] = 6;
   }
   else {
@@ -1039,13 +1038,13 @@ _bdf_readstream(FT_StreamRec_ *param_1,
       local_68 = 0;
       local_78 = 1;
       bVar3 = true;
-      local_60 = param_2;
+      local_60 = callback;
       do {
         iVar12 = 0x100;
 LAB_1430fb661:
         sVar5 = local_68;
         if (bVar3) {
-          uVar6 = FT_Stream_TryRead(param_1,_Dst + local_68,uVar10 - (int)local_68);
+          uVar6 = FT_Stream_TryRead(stream,_Dst + local_68,uVar10 - (int)local_68);
           _Size = (ulonglong)uVar6;
           local_68 = 0;
           bVar3 = false;
@@ -1135,28 +1134,28 @@ LAB_1430fb868:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl bdf_get_bdf_property(BDF_FaceRec_ *param_1,char *param_2,BDF_PropertyRec_ *param_3)
+int __cdecl bdf_get_bdf_property(BDF_FaceRec_ *face,char *prop_name,BDF_PropertyRec_ *aproperty)
 
 {
   int iVar1;
   bdf_property_t_ *pbVar2;
   
-  pbVar2 = bdf_get_font_property(param_1->bdffont,param_2);
+  pbVar2 = bdf_get_font_property(face->bdffont,prop_name);
   if (pbVar2 != (bdf_property_t_ *)0x0) {
     iVar1 = pbVar2->format;
     if (iVar1 == 1) {
-      param_3->type = BDF_PROPERTY_TYPE_ATOM;
-      param_3->u = *(<unnamed_tag_000F1AB9> *)&pbVar2->value;
+      aproperty->type = BDF_PROPERTY_TYPE_ATOM;
+      aproperty->u = *(<unnamed_tag_000F1AB9> *)&pbVar2->value;
       return 0;
     }
     if (iVar1 == 2) {
-      param_3->type = BDF_PROPERTY_TYPE_INTEGER;
-      (param_3->u).integer = (pbVar2->value).l;
+      aproperty->type = BDF_PROPERTY_TYPE_INTEGER;
+      (aproperty->u).integer = (pbVar2->value).l;
       return 0;
     }
     if (iVar1 == 3) {
-      param_3->type = BDF_PROPERTY_TYPE_CARDINAL;
-      (param_3->u).integer = (pbVar2->value).l;
+      aproperty->type = BDF_PROPERTY_TYPE_CARDINAL;
+      (aproperty->u).integer = (pbVar2->value).l;
       return 0;
     }
   }
@@ -1168,11 +1167,11 @@ int __cdecl bdf_get_bdf_property(BDF_FaceRec_ *param_1,char *param_2,BDF_Propert
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl bdf_get_charset_id(BDF_FaceRec_ *param_1,char **param_2,char **param_3)
+int __cdecl bdf_get_charset_id(BDF_FaceRec_ *face,char **acharset_encoding,char **acharset_registry)
 
 {
-  *param_2 = param_1->charset_encoding;
-  *param_3 = param_1->charset_registry;
+  *acharset_encoding = face->charset_encoding;
+  *acharset_registry = face->charset_registry;
   return 0;
 }
 
@@ -1181,19 +1180,19 @@ int __cdecl bdf_get_charset_id(BDF_FaceRec_ *param_1,char **param_2,char **param
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void * __cdecl bdf_driver_requester(FT_ModuleRec_ *param_1,char *param_2)
+void * __cdecl bdf_driver_requester(FT_ModuleRec_ *module,char *name)
 
 {
   void *pvVar1;
   
-  pvVar1 = ft_service_list_lookup(bdf_services,param_2);
+  pvVar1 = ft_service_list_lookup(bdf_services,name);
   return pvVar1;
 }
 
 
 // 1430F9520  _bdf_atoul  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:853)
 
-ulong __cdecl _bdf_atoul(char *param_1,char **param_2,int param_3)
+ulong __cdecl _bdf_atoul(char *s,char **end,int base)
 
 {
   byte bVar1;
@@ -1202,34 +1201,34 @@ ulong __cdecl _bdf_atoul(char *param_1,char **param_2,int param_3)
   ulong uVar4;
   uchar *puVar5;
   
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
-    if (param_3 == 8) {
+  if ((s != (char *)0x0) && (*s != '\0')) {
+    if (base == 8) {
       puVar5 = "";
     }
-    else if (param_3 == 0x10) {
+    else if (base == 0x10) {
       puVar5 = "";
     }
     else {
-      param_3 = 10;
+      base = 10;
       puVar5 = "";
     }
-    if ((*param_1 == '0') && ((param_1[1] + 0xa8U & 0xdf) == 0)) {
-      param_3 = 0x10;
+    if ((*s == '0') && ((s[1] + 0xa8U & 0xdf) == 0)) {
+      base = 0x10;
       puVar5 = "";
-      param_1 = param_1 + 2;
+      s = s + 2;
     }
-    bVar1 = *param_1;
+    bVar1 = *s;
     uVar4 = 0;
     bVar2 = puVar5[bVar1 >> 3] & (byte)(1 << (bVar1 & 7));
     while (bVar2 != 0) {
       lVar3 = (longlong)(char)bVar1;
-      param_1 = param_1 + 1;
-      bVar1 = *param_1;
-      uVar4 = uVar4 * param_3 + (uint)""[lVar3];
+      s = s + 1;
+      bVar1 = *s;
+      uVar4 = uVar4 * base + (uint)""[lVar3];
       bVar2 = puVar5[bVar1 >> 3] & (byte)(1 << (bVar1 & 7));
     }
-    if (param_2 != (char **)0x0) {
-      *param_2 = param_1;
+    if (end != (char **)0x0) {
+      *end = s;
     }
     return uVar4;
   }
@@ -1239,7 +1238,7 @@ ulong __cdecl _bdf_atoul(char *param_1,char **param_2,int param_3)
 
 // 1430F9270  _bdf_atol  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:900)
 
-long __cdecl _bdf_atol(char *param_1,char **param_2,int param_3)
+long __cdecl _bdf_atol(char *s,char **end,int base)
 
 {
   char cVar1;
@@ -1249,37 +1248,37 @@ long __cdecl _bdf_atol(char *param_1,char **param_2,int param_3)
   int iVar5;
   uchar *puVar6;
   
-  if ((param_1 != (char *)0x0) && (cVar1 = *param_1, cVar1 != '\0')) {
-    if (param_3 == 8) {
+  if ((s != (char *)0x0) && (cVar1 = *s, cVar1 != '\0')) {
+    if (base == 8) {
       puVar6 = "";
     }
-    else if (param_3 == 0x10) {
+    else if (base == 0x10) {
       puVar6 = "";
     }
     else {
-      param_3 = 10;
+      base = 10;
       puVar6 = "";
     }
     iVar5 = 0;
     if (cVar1 == '-') {
-      param_1 = param_1 + 1;
+      s = s + 1;
     }
-    if ((*param_1 == 0x30) && ((param_1[1] + 0xa8U & 0xdf) == 0)) {
-      param_3 = 0x10;
+    if ((*s == 0x30) && ((s[1] + 0xa8U & 0xdf) == 0)) {
+      base = 0x10;
       puVar6 = "";
-      param_1 = param_1 + 2;
+      s = s + 2;
     }
-    bVar2 = *param_1;
+    bVar2 = *s;
     bVar3 = puVar6[bVar2 >> 3] & (byte)(1 << (bVar2 & 7));
     while (bVar3 != 0) {
       lVar4 = (longlong)(char)bVar2;
-      param_1 = param_1 + 1;
-      bVar2 = *param_1;
-      iVar5 = iVar5 * param_3 + (uint)""[lVar4];
+      s = s + 1;
+      bVar2 = *s;
+      iVar5 = iVar5 * base + (uint)""[lVar4];
       bVar3 = puVar6[bVar2 >> 3] & (byte)(1 << (bVar2 & 7));
     }
-    if (param_2 != (char **)0x0) {
-      *param_2 = param_1;
+    if (end != (char **)0x0) {
+      *end = s;
     }
     if (cVar1 == '-') {
       iVar5 = -iVar5;
@@ -1292,7 +1291,7 @@ long __cdecl _bdf_atol(char *param_1,char **param_2,int param_3)
 
 // 1430F93C0  _bdf_atos  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:955)
 
-short __cdecl _bdf_atos(char *param_1,char **param_2,int param_3)
+short __cdecl _bdf_atos(char *s,char **end,int base)
 
 {
   char cVar1;
@@ -1303,41 +1302,41 @@ short __cdecl _bdf_atos(char *param_1,char **param_2,int param_3)
   short sVar6;
   uchar *puVar7;
   
-  if ((param_1 == (char *)0x0) || (cVar1 = *param_1, cVar1 == '\0')) {
+  if ((s == (char *)0x0) || (cVar1 = *s, cVar1 == '\0')) {
     sVar5 = 0;
   }
   else {
-    if (param_3 == 8) {
+    if (base == 8) {
       puVar7 = "";
     }
-    else if (param_3 == 0x10) {
+    else if (base == 0x10) {
       puVar7 = "";
     }
     else {
-      param_3 = 10;
+      base = 10;
       puVar7 = "";
     }
-    sVar6 = (short)param_3;
+    sVar6 = (short)base;
     sVar5 = 0;
     if (cVar1 == '-') {
-      param_1 = param_1 + 1;
+      s = s + 1;
     }
-    if ((*param_1 == 0x30) && ((param_1[1] + 0xa8U & 0xdf) == 0)) {
+    if ((*s == 0x30) && ((s[1] + 0xa8U & 0xdf) == 0)) {
       sVar6 = 0x10;
       puVar7 = "";
-      param_1 = param_1 + 2;
+      s = s + 2;
     }
-    bVar2 = *param_1;
+    bVar2 = *s;
     bVar3 = puVar7[bVar2 >> 3] & (byte)(1 << (bVar2 & 7));
     while (bVar3 != 0) {
       lVar4 = (longlong)(char)bVar2;
-      param_1 = param_1 + 1;
-      bVar2 = *param_1;
+      s = s + 1;
+      bVar2 = *s;
       sVar5 = sVar6 * sVar5 + (ushort)""[lVar4];
       bVar3 = puVar7[bVar2 >> 3] & (byte)(1 << (bVar2 & 7));
     }
-    if (param_2 != (char **)0x0) {
-      *param_2 = param_1;
+    if (end != (char **)0x0) {
+      *end = s;
     }
     if (cVar1 == '-') {
       return -sVar5;
@@ -1349,90 +1348,90 @@ short __cdecl _bdf_atos(char *param_1,char **param_2,int param_3)
 
 // 1430FC730  by_encoding  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1009)
 
-int __cdecl by_encoding(void *param_1,void *param_2)
+int __cdecl by_encoding(void *a,void *b)
 
 {
-  if (*(int *)((longlong)param_1 + 8) < *(int *)((longlong)param_2 + 8)) {
+  if (*(int *)((longlong)a + 8) < *(int *)((longlong)b + 8)) {
     return -1;
   }
-  return (int)(*(int *)((longlong)param_2 + 8) < *(int *)((longlong)param_1 + 8));
+  return (int)(*(int *)((longlong)b + 8) < *(int *)((longlong)a + 8));
 }
 
 
 // 1430FBB90  bdf_create_property  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1030)
 
-int __cdecl bdf_create_property(char *param_1,int param_2,bdf_font_t_ *param_3)
+int __cdecl bdf_create_property(char *name,int format,bdf_font_t_ *font)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
-  _hashnode_ *p_Var3;
-  bdf_property_t_ *pbVar4;
+  FT_MemoryRec_ *memory;
+  int iVar1;
+  _hashnode_ *p_Var2;
+  bdf_property_t_ *pbVar3;
   char *_Dst;
-  longlong lVar5;
+  longlong lVar4;
   ulonglong _Size;
   int local_res18 [2];
-  longlong lVar6;
+  longlong lVar5;
   
-  pFVar1 = param_3->memory;
+  memory = font->memory;
   local_res18[0] = 0;
-  p_Var3 = hash_lookup(param_1,&param_3->proptbl);
-  iVar2 = 0;
-  if (p_Var3 == (_hashnode_ *)0x0) {
-    pbVar4 = ft_mem_realloc(pFVar1,0x18,param_3->nuser_props,param_3->nuser_props + 1,
-                            param_3->user_props,local_res18);
-    param_3->user_props = pbVar4;
-    iVar2 = local_res18[0];
+  p_Var2 = hash_lookup(name,&font->proptbl);
+  iVar1 = 0;
+  if (p_Var2 == (_hashnode_ *)0x0) {
+    pbVar3 = ft_mem_realloc(memory,0x18,font->nuser_props,font->nuser_props + 1,font->user_props,
+                            local_res18);
+    font->user_props = pbVar3;
+    iVar1 = local_res18[0];
     if (local_res18[0] == 0) {
-      pbVar4 = pbVar4 + param_3->nuser_props;
-      pbVar4->name = (char *)0x0;
-      pbVar4->format = 0;
-      pbVar4->builtin = 0;
-      (pbVar4->value).atom = (char *)0x0;
-      lVar5 = -1;
+      pbVar3 = pbVar3 + font->nuser_props;
+      pbVar3->name = (char *)0x0;
+      pbVar3->format = 0;
+      pbVar3->builtin = 0;
+      (pbVar3->value).atom = (char *)0x0;
+      lVar4 = -1;
       do {
-        lVar6 = lVar5;
-        lVar5 = lVar6 + 1;
-      } while (param_1[lVar5] != '\0');
-      _Size = lVar6 + 2;
+        lVar5 = lVar4;
+        lVar4 = lVar5 + 1;
+      } while (name[lVar4] != '\0');
+      _Size = lVar5 + 2;
       if (_Size < 0x100000000) {
-        _Dst = ft_mem_realloc(pFVar1,1,0,(long)_Size,(void *)0x0,local_res18);
-        pbVar4->name = _Dst;
-        iVar2 = local_res18[0];
+        _Dst = ft_mem_realloc(memory,1,0,(long)_Size,(void *)0x0,local_res18);
+        pbVar3->name = _Dst;
+        iVar1 = local_res18[0];
         if (local_res18[0] == 0) {
-          memcpy(_Dst,param_1,_Size);
-          pbVar4->format = param_2;
-          pbVar4->builtin = 0;
-          iVar2 = hash_insert(pbVar4->name,(ulonglong)(param_3->nuser_props + 0x53),
-                              &param_3->proptbl,pFVar1);
-          if (iVar2 == 0) {
-            param_3->nuser_props = param_3->nuser_props + 1;
+          memcpy(_Dst,name,_Size);
+          pbVar3->format = format;
+          pbVar3->builtin = 0;
+          iVar1 = hash_insert(pbVar3->name,(ulonglong)(font->nuser_props + 0x53),&font->proptbl,
+                              memory);
+          if (iVar1 == 0) {
+            font->nuser_props = font->nuser_props + 1;
           }
         }
       }
       else {
-        iVar2 = 6;
+        iVar1 = 6;
       }
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
 // 1430FC070  bdf_get_property  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1079)
 
-bdf_property_t_ * __cdecl bdf_get_property(char *param_1,bdf_font_t_ *param_2)
+bdf_property_t_ * __cdecl bdf_get_property(char *name,bdf_font_t_ *font)
 
 {
   ulonglong uVar1;
   _hashnode_ *p_Var2;
   
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
-    p_Var2 = hash_lookup(param_1,&param_2->proptbl);
+  if ((name != (char *)0x0) && (*name != '\0')) {
+    p_Var2 = hash_lookup(name,&font->proptbl);
     if (p_Var2 != (_hashnode_ *)0x0) {
       uVar1 = p_Var2->data;
       if (0x52 < uVar1) {
-        return param_2->user_props + (uVar1 - 0x53);
+        return font->user_props + (uVar1 - 0x53);
       }
       return _bdf_properties + uVar1;
     }
@@ -1443,7 +1442,7 @@ bdf_property_t_ * __cdecl bdf_get_property(char *param_1,bdf_font_t_ *param_2)
 
 // 1430F8D30  _bdf_add_comment  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1137)
 
-int __cdecl _bdf_add_comment(bdf_font_t_ *param_1,char *param_2,ulong param_3)
+int __cdecl _bdf_add_comment(bdf_font_t_ *font,char *comment,ulong len)
 
 {
   uint uVar1;
@@ -1451,14 +1450,14 @@ int __cdecl _bdf_add_comment(bdf_font_t_ *param_1,char *param_2,ulong param_3)
   int local_res18 [4];
   
   local_res18[0] = 0;
-  pcVar2 = ft_mem_realloc(param_1->memory,1,param_1->comments_len,
-                          param_3 + 1 + param_1->comments_len,param_1->comments,local_res18);
-  param_1->comments = pcVar2;
+  pcVar2 = ft_mem_realloc(font->memory,1,font->comments_len,len + 1 + font->comments_len,
+                          font->comments,local_res18);
+  font->comments = pcVar2;
   if (local_res18[0] == 0) {
-    uVar1 = param_1->comments_len;
-    memcpy(pcVar2 + uVar1,param_2,(ulonglong)param_3);
-    (pcVar2 + uVar1)[param_3] = '\n';
-    param_1->comments_len = param_1->comments_len + param_3 + 1;
+    uVar1 = font->comments_len;
+    memcpy(pcVar2 + uVar1,comment,(ulonglong)len);
+    (pcVar2 + uVar1)[len] = '\n';
+    font->comments_len = font->comments_len + len + 1;
   }
   return local_res18[0];
 }
@@ -1466,7 +1465,7 @@ int __cdecl _bdf_add_comment(bdf_font_t_ *param_1,char *param_2,ulong param_3)
 
 // 1430FB980  _bdf_set_default_spacing  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1166)
 
-int __cdecl _bdf_set_default_spacing(bdf_font_t_ *param_1,bdf_options_t_ *param_2,ulong param_3)
+int __cdecl _bdf_set_default_spacing(bdf_font_t_ *font,bdf_options_t_ *opts,ulong lineno)
 
 {
   int iVar1;
@@ -1476,38 +1475,37 @@ int __cdecl _bdf_set_default_spacing(bdf_font_t_ *param_1,bdf_options_t_ *param_
   char local_108 [256];
   longlong lVar3;
   
-  if (((param_1 == (bdf_font_t_ *)0x0) || (param_1->name == (char *)0x0)) ||
-     (*param_1->name == '\0')) {
+  if (((font == (bdf_font_t_ *)0x0) || (font->name == (char *)0x0)) || (*font->name == '\0')) {
     return 6;
   }
-  _bdf_list_init(&local_128,param_1->memory);
-  param_1->spacing = param_2->font_spacing;
+  _bdf_list_init(&local_128,font->memory);
+  font->spacing = opts->font_spacing;
   lVar2 = -1;
   do {
     lVar3 = lVar2;
     lVar2 = lVar3 + 1;
-  } while (param_1->name[lVar2] != '\0');
+  } while (font->name[lVar2] != '\0');
   _Size = lVar3 + 2;
   if (0xff < _Size) {
     return 6;
   }
-  memcpy(local_108,param_1->name,_Size);
+  memcpy(local_108,font->name,_Size);
   iVar1 = _bdf_list_split(&local_128,"-",local_108,(ulong)_Size);
   if ((iVar1 == 0) && (local_128.used == 0xf)) {
     switch(*local_128.field[0xb]) {
     case 'C':
     case 'c':
-      param_1->spacing = 0x20;
+      font->spacing = 0x20;
       _bdf_list_done(&local_128);
       return 0;
     case 'M':
     case 'm':
-      param_1->spacing = 0x10;
+      font->spacing = 0x10;
       _bdf_list_done(&local_128);
       return 0;
     case 'P':
     case 'p':
-      param_1->spacing = 8;
+      font->spacing = 8;
     }
   }
   _bdf_list_done(&local_128);
@@ -1517,8 +1515,7 @@ int __cdecl _bdf_set_default_spacing(bdf_font_t_ *param_1,bdf_options_t_ *param_
 
 // 1430F9650  _bdf_is_atom  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1238)
 
-int __cdecl
-_bdf_is_atom(char *param_1,ulong param_2,char **param_3,char **param_4,bdf_font_t_ *param_5)
+int __cdecl _bdf_is_atom(char *line,ulong linelen,char **name,char **value,bdf_font_t_ *font)
 
 {
   char *pcVar1;
@@ -1528,9 +1525,9 @@ _bdf_is_atom(char *param_1,ulong param_2,char **param_3,char **param_4,bdf_font_
   char *pcVar5;
   char cVar6;
   
-  *param_3 = param_1;
-  cVar2 = *param_1;
-  pcVar5 = param_1;
+  *name = line;
+  cVar2 = *line;
+  pcVar5 = line;
   while (((cVar2 != '\0' && (*pcVar5 != ' ')) && (*pcVar5 != '\t'))) {
     pcVar5 = pcVar5 + 1;
     cVar2 = *pcVar5;
@@ -1541,7 +1538,7 @@ _bdf_is_atom(char *param_1,ulong param_2,char **param_3,char **param_4,bdf_font_
     *pcVar5 = '\0';
     cVar6 = cVar2;
   }
-  pbVar4 = bdf_get_property(param_1,param_5);
+  pbVar4 = bdf_get_property(line,font);
   if (cVar6 != -1) {
     *pcVar5 = cVar6;
   }
@@ -1559,8 +1556,8 @@ _bdf_is_atom(char *param_1,ulong param_2,char **param_3,char **param_4,bdf_font_
     if (*pcVar5 == '\"') {
       pcVar5 = pcVar5 + 1;
     }
-    *param_4 = pcVar5;
-    pcVar1 = param_1 + param_2;
+    *value = pcVar5;
+    pcVar1 = line + linelen;
     while (pcVar5 < pcVar1) {
       if ((pcVar1[-1] != ' ') && (pcVar1[-1] != '\t')) {
         if ((pcVar5 < pcVar1) && (pcVar1[-1] == '\"')) {
@@ -1582,145 +1579,142 @@ _bdf_is_atom(char *param_1,ulong param_2,char **param_3,char **param_4,bdf_font_
 
 // 1430F8DF0  _bdf_add_property  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1301)
 
-int __cdecl _bdf_add_property(bdf_font_t_ *param_1,char *param_2,char *param_3,ulong param_4)
+int __cdecl _bdf_add_property(bdf_font_t_ *font,char *name,char *value,ulong lineno)
 
 {
   bdf_property_t_ *pbVar1;
   char cVar2;
   int iVar3;
   uint uVar4;
-  FT_MemoryRec_ *pFVar5;
-  ulong64 uVar6;
-  ulonglong uVar7;
-  ulong uVar8;
-  long lVar9;
-  _hashnode_ *p_Var10;
-  char *pcVar11;
+  FT_MemoryRec_ *memory;
+  ulong64 uVar5;
+  ulonglong uVar6;
+  ulong uVar7;
+  long lVar8;
+  _hashnode_ *p_Var9;
+  char *pcVar10;
   int local_res20 [2];
-  bdf_property_t_ *pbVar12;
+  bdf_property_t_ *pbVar11;
   
-  pFVar5 = param_1->memory;
+  memory = font->memory;
   local_res20[0] = 0;
-  p_Var10 = hash_lookup(param_2,param_1->internal);
-  if (p_Var10 == (_hashnode_ *)0x0) {
-    p_Var10 = hash_lookup(param_2,&param_1->proptbl);
-    if (p_Var10 == (_hashnode_ *)0x0) {
-      local_res20[0] = bdf_create_property(param_2,1,param_1);
+  p_Var9 = hash_lookup(name,font->internal);
+  if (p_Var9 == (_hashnode_ *)0x0) {
+    p_Var9 = hash_lookup(name,&font->proptbl);
+    if (p_Var9 == (_hashnode_ *)0x0) {
+      local_res20[0] = bdf_create_property(name,1,font);
       if (local_res20[0] != 0) {
         return local_res20[0];
       }
-      p_Var10 = hash_lookup(param_2,&param_1->proptbl);
+      p_Var9 = hash_lookup(name,&font->proptbl);
     }
-    uVar8 = param_1->props_size;
-    if (param_1->props_used == uVar8) {
-      if (uVar8 == 0) {
-        pbVar12 = (bdf_property_t_ *)0x0;
+    uVar7 = font->props_size;
+    if (font->props_used == uVar7) {
+      if (uVar7 == 0) {
+        pbVar11 = (bdf_property_t_ *)0x0;
       }
       else {
-        pbVar12 = param_1->props;
+        pbVar11 = font->props;
       }
-      pbVar12 = ft_mem_realloc(pFVar5,0x18,uVar8,uVar8 + 1,pbVar12,local_res20);
-      param_1->props = pbVar12;
+      pbVar11 = ft_mem_realloc(memory,0x18,uVar7,uVar7 + 1,pbVar11,local_res20);
+      font->props = pbVar11;
       if (local_res20[0] != 0) {
         return local_res20[0];
       }
-      uVar4 = param_1->props_size;
-      pbVar12 = param_1->props;
-      pbVar12[uVar4].name = (char *)0x0;
-      pbVar12[uVar4].format = 0;
-      pbVar12[uVar4].builtin = 0;
-      pbVar12[uVar4].value.atom = (char *)0x0;
-      param_1->props_size = param_1->props_size + 1;
+      uVar4 = font->props_size;
+      pbVar11 = font->props;
+      pbVar11[uVar4].name = (char *)0x0;
+      pbVar11[uVar4].format = 0;
+      pbVar11[uVar4].builtin = 0;
+      pbVar11[uVar4].value.atom = (char *)0x0;
+      font->props_size = font->props_size + 1;
     }
-    uVar7 = p_Var10->data;
-    if (uVar7 < 0x53) {
-      pbVar12 = _bdf_properties + uVar7;
+    uVar6 = p_Var9->data;
+    if (uVar6 < 0x53) {
+      pbVar11 = _bdf_properties + uVar6;
     }
     else {
-      pbVar12 = param_1->user_props + (uVar7 - 0x53);
+      pbVar11 = font->user_props + (uVar6 - 0x53);
     }
-    pbVar1 = param_1->props + param_1->props_used;
-    pbVar1->name = pbVar12->name;
-    pbVar1->format = pbVar12->format;
-    pbVar1->builtin = pbVar12->builtin;
-    iVar3 = pbVar12->format;
+    pbVar1 = font->props + font->props_used;
+    pbVar1->name = pbVar11->name;
+    pbVar1->format = pbVar11->format;
+    pbVar1->builtin = pbVar11->builtin;
+    iVar3 = pbVar11->format;
     if (iVar3 == 1) {
       (pbVar1->value).atom = (char *)0x0;
-      if ((param_3 != (char *)0x0) && (*param_3 != '\0')) {
-        pcVar11 = ft_mem_strdup(pFVar5,param_3,local_res20);
-        (pbVar1->value).atom = pcVar11;
+      if ((value != (char *)0x0) && (*value != '\0')) {
+        pcVar10 = ft_mem_strdup(memory,value,local_res20);
+        (pbVar1->value).atom = pcVar10;
         if (local_res20[0] != 0) {
           return local_res20[0];
         }
       }
     }
     else if (iVar3 == 2) {
-      lVar9 = _bdf_atol(param_3,(char **)0x0,10);
-      (pbVar1->value).l = lVar9;
+      lVar8 = _bdf_atol(value,(char **)0x0,10);
+      (pbVar1->value).l = lVar8;
     }
     else if (iVar3 == 3) {
-      uVar8 = _bdf_atoul(param_3,(char **)0x0,10);
-      (pbVar1->value).ul = uVar8;
+      uVar7 = _bdf_atoul(value,(char **)0x0,10);
+      (pbVar1->value).ul = uVar7;
     }
-    if ((((*(int *)param_2 == 0x4d4d4f43) && (*(short *)(param_2 + 4) == 0x4e45)) &&
-        (param_2[6] == 'T')) ||
-       (local_res20[0] =
-             hash_insert(pbVar1->name,(ulonglong)param_1->props_used,param_1->internal,pFVar5),
-       local_res20[0] == 0)) {
-      param_1->props_used = param_1->props_used + 1;
-      if ((*(longlong *)param_2 == 0x5f544c5541464544) && (*(int *)(param_2 + 8) == 0x52414843)) {
-        param_1->default_char = (pbVar1->value).l;
+    if ((((*(int *)name == 0x4d4d4f43) && (*(short *)(name + 4) == 0x4e45)) && (name[6] == 'T')) ||
+       (local_res20[0] = hash_insert(pbVar1->name,(ulonglong)font->props_used,font->internal,memory)
+       , local_res20[0] == 0)) {
+      font->props_used = font->props_used + 1;
+      if ((*(longlong *)name == 0x5f544c5541464544) && (*(int *)(name + 8) == 0x52414843)) {
+        font->default_char = (pbVar1->value).l;
       }
-      else if ((*(longlong *)param_2 == 0x4353415f544e4f46) &&
-              ((*(short *)(param_2 + 8) == 0x4e45 && (param_2[10] == 'T')))) {
-        param_1->font_ascent = (pbVar1->value).l;
+      else if ((*(longlong *)name == 0x4353415f544e4f46) &&
+              ((*(short *)(name + 8) == 0x4e45 && (name[10] == 'T')))) {
+        font->font_ascent = (pbVar1->value).l;
       }
-      else if ((*(longlong *)param_2 == 0x5345445f544e4f46) && (*(int *)(param_2 + 8) == 0x544e4543)
-              ) {
-        param_1->font_descent = (pbVar1->value).l;
+      else if ((*(longlong *)name == 0x5345445f544e4f46) && (*(int *)(name + 8) == 0x544e4543)) {
+        font->font_descent = (pbVar1->value).l;
       }
-      else if (((*(int *)param_2 == 0x43415053) && (*(short *)(param_2 + 4) == 0x4e49)) &&
-              (param_2[6] == 'G')) {
+      else if (((*(int *)name == 0x43415053) && (*(short *)(name + 4) == 0x4e49)) &&
+              (name[6] == 'G')) {
         if ((pbVar1->value).atom == (char *)0x0) {
           local_res20[0] = 3;
         }
         else {
           cVar2 = *(pbVar1->value).atom;
           if ((cVar2 + 0xb0U & 0xdf) == 0) {
-            param_1->spacing = 8;
+            font->spacing = 8;
           }
           else if ((cVar2 + 0xb3U & 0xdf) == 0) {
-            param_1->spacing = 0x10;
+            font->spacing = 0x10;
           }
           else if ((cVar2 + 0xbdU & 0xdf) == 0) {
-            param_1->spacing = 0x20;
+            font->spacing = 0x20;
           }
         }
       }
     }
   }
   else {
-    uVar6 = p_Var10->data;
-    pbVar12 = param_1->props;
-    iVar3 = pbVar12[uVar6].format;
+    uVar5 = p_Var9->data;
+    pbVar11 = font->props;
+    iVar3 = pbVar11[uVar5].format;
     if (iVar3 == 1) {
-      ft_mem_free(pFVar5,pbVar12[uVar6].value.atom);
-      pbVar12[uVar6].value.atom = (char *)0x0;
-      if ((param_3 != (char *)0x0) && (*param_3 != '\0')) {
-        pcVar11 = ft_mem_strdup(pFVar5,param_3,local_res20);
-        pbVar12[uVar6].value.atom = pcVar11;
+      ft_mem_free(memory,pbVar11[uVar5].value.atom);
+      pbVar11[uVar5].value.atom = (char *)0x0;
+      if ((value != (char *)0x0) && (*value != '\0')) {
+        pcVar10 = ft_mem_strdup(memory,value,local_res20);
+        pbVar11[uVar5].value.atom = pcVar10;
         return local_res20[0];
       }
     }
     else {
       if (iVar3 == 2) {
-        lVar9 = _bdf_atol(param_3,(char **)0x0,10);
-        pbVar12[uVar6].value.l = lVar9;
+        lVar8 = _bdf_atol(value,(char **)0x0,10);
+        pbVar11[uVar5].value.l = lVar8;
         return local_res20[0];
       }
       if (iVar3 == 3) {
-        uVar8 = _bdf_atoul(param_3,(char **)0x0,10);
-        pbVar12[uVar6].value.ul = uVar8;
+        uVar7 = _bdf_atoul(value,(char **)0x0,10);
+        pbVar11[uVar5].value.ul = uVar7;
         return local_res20[0];
       }
     }
@@ -1731,66 +1725,66 @@ int __cdecl _bdf_add_property(bdf_font_t_ *param_1,char *param_2,char *param_3,u
 
 // 1430F9D30  _bdf_parse_glyphs  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1471)
 
-int __cdecl _bdf_parse_glyphs(char *param_1,ulong param_2,ulong param_3,void *param_4,void *param_5)
+int __cdecl
+_bdf_parse_glyphs(char *line,ulong linelen,ulong lineno,void *call_data,void *client_data)
 
 {
   byte bVar1;
   int iVar2;
-  bdf_font_t_ *pbVar3;
-  FT_MemoryRec_ *pFVar4;
-  ushort uVar5;
-  short sVar6;
-  long lVar7;
-  bdf_glyph_t_ *pbVar8;
+  bdf_font_t_ *font;
+  FT_MemoryRec_ *memory;
+  ushort uVar3;
+  short sVar4;
+  long lVar5;
+  bdf_glyph_t_ *pbVar6;
   void *_Dst;
-  longlong lVar9;
-  uchar *puVar10;
-  char cVar11;
-  short sVar12;
-  char *pcVar13;
-  uint uVar14;
+  longlong lVar7;
+  uchar *puVar8;
+  char cVar9;
+  short sVar10;
+  char *pcVar11;
+  uint uVar12;
+  uint uVar13;
+  byte *pbVar14;
   uint uVar15;
   byte *pbVar16;
-  uint uVar17;
-  byte *pbVar18;
-  ulong uVar19;
+  ulong uVar17;
   int local_res18 [2];
   void *local_res20;
   
   local_res18[0] = 0;
-  pbVar3 = *(bdf_font_t_ **)((longlong)param_5 + 0x28);
-  pFVar4 = pbVar3->memory;
-  local_res20 = param_4;
-  if (((*(int *)param_1 == 0x4d4d4f43) && (*(short *)(param_1 + 4) == 0x4e45)) &&
-     (param_1[6] == 'T')) {
-    uVar19 = param_2 - 7;
-    pcVar13 = param_1 + 7;
-    if (*pcVar13 != '\0') {
-      pcVar13 = param_1 + 8;
-      uVar19 = param_2 - 8;
+  font = *(bdf_font_t_ **)((longlong)client_data + 0x28);
+  memory = font->memory;
+  local_res20 = call_data;
+  if (((*(int *)line == 0x4d4d4f43) && (*(short *)(line + 4) == 0x4e45)) && (line[6] == 'T')) {
+    uVar17 = linelen - 7;
+    pcVar11 = line + 7;
+    if (*pcVar11 != '\0') {
+      pcVar11 = line + 8;
+      uVar17 = linelen - 8;
     }
-    local_res18[0] = _bdf_add_comment(pbVar3,pcVar13,uVar19);
+    local_res18[0] = _bdf_add_comment(font,pcVar11,uVar17);
   }
   else {
-    uVar14 = *(uint *)param_5;
-    cVar11 = (char)uVar14;
-    if ((uVar14 & 0x20) == 0) {
-      if ((*(int *)param_1 == 0x52414843) && (param_1[4] == 'S')) {
+    uVar12 = *(uint *)client_data;
+    cVar9 = (char)uVar12;
+    if ((uVar12 & 0x20) == 0) {
+      if ((*(int *)line == 0x52414843) && (line[4] == 'S')) {
         local_res18[0] =
-             _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2);
+             _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,linelen);
         if (local_res18[0] == 0) {
-          uVar19 = _bdf_atoul(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),
+          uVar17 = _bdf_atoul(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),
                               (char **)0x0,10);
-          pbVar3->glyphs_size = uVar19;
-          *(ulong *)((longlong)param_5 + 4) = uVar19;
-          if (uVar19 == 0) {
-            pbVar3->glyphs_size = 0x40;
+          font->glyphs_size = uVar17;
+          *(ulong *)((longlong)client_data + 4) = uVar17;
+          if (uVar17 == 0) {
+            font->glyphs_size = 0x40;
           }
-          if (*(uint *)((longlong)param_5 + 4) < 0x110000) {
-            pbVar8 = ft_mem_realloc(pFVar4,0x30,0,pbVar3->glyphs_size,(void *)0x0,local_res18);
-            pbVar3->glyphs = pbVar8;
+          if (*(uint *)((longlong)client_data + 4) < 0x110000) {
+            pbVar6 = ft_mem_realloc(memory,0x30,0,font->glyphs_size,(void *)0x0,local_res18);
+            font->glyphs = pbVar6;
             if (local_res18[0] == 0) {
-              *(uint *)param_5 = *(uint *)param_5 | 0x20;
+              *(uint *)client_data = *(uint *)client_data | 0x20;
               return 0;
             }
           }
@@ -1804,176 +1798,174 @@ int __cdecl _bdf_parse_glyphs(char *param_1,ulong param_2,ulong param_3,void *pa
       }
       goto LAB_1430fa73e;
     }
-    if (((*(int *)param_1 == 0x46444e45) && (*(short *)(param_1 + 4) == 0x4e4f)) &&
-       (param_1[6] == 'T')) {
-      qsort(pbVar3->glyphs,(ulonglong)pbVar3->glyphs_used,0x30,by_encoding);
-      *(uint *)param_5 = *(uint *)param_5 & 0xfffffffe;
+    if (((*(int *)line == 0x46444e45) && (*(short *)(line + 4) == 0x4e4f)) && (line[6] == 'T')) {
+      qsort(font->glyphs,(ulonglong)font->glyphs_used,0x30,by_encoding);
+      *(uint *)client_data = *(uint *)client_data & 0xfffffffe;
     }
     else {
-      if (((*(int *)param_1 == 0x43444e45) && (*(short *)(param_1 + 4) == 0x4148)) &&
-         (param_1[6] == 'R')) {
-        *(undefined4 *)((longlong)param_5 + 0x20) = 0;
-        *(uint *)param_5 = uVar14 & 0xfffff03f;
+      if (((*(int *)line == 0x43444e45) && (*(short *)(line + 4) == 0x4148)) && (line[6] == 'R')) {
+        *(undefined4 *)((longlong)client_data + 0x20) = 0;
+        *(uint *)client_data = uVar12 & 0xfffff03f;
         return 0;
       }
-      if ((((uVar14 & 0x40) != 0) && (*(int *)((longlong)param_5 + 0x20) == -1)) &&
-         (*(int *)(*(longlong *)((longlong)param_5 + 0x30) + 4) == 0)) {
+      if ((((uVar12 & 0x40) != 0) && (*(int *)((longlong)client_data + 0x20) == -1)) &&
+         (*(int *)(*(longlong *)((longlong)client_data + 0x30) + 4) == 0)) {
         return 0;
       }
-      if ((*(longlong *)param_1 == 0x4148435452415453) && (param_1[8] == 'R')) {
-        ft_mem_free(pFVar4,*(void **)((longlong)param_5 + 0x18));
-        *(undefined8 *)((longlong)param_5 + 0x18) = 0;
+      if ((*(longlong *)line == 0x4148435452415453) && (line[8] == 'R')) {
+        ft_mem_free(memory,*(void **)((longlong)client_data + 0x18));
+        *(undefined8 *)((longlong)client_data + 0x18) = 0;
         local_res18[0] =
-             _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2);
+             _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,linelen);
         if (local_res18[0] != 0) goto LAB_1430fa73e;
-        _bdf_list_shift((_bdf_list_t_ *)((longlong)param_5 + 0x22038),1);
-        pcVar13 = _bdf_list_join((_bdf_list_t_ *)((longlong)param_5 + 0x22038),0x20,
+        _bdf_list_shift((_bdf_list_t_ *)((longlong)client_data + 0x22038),1);
+        pcVar11 = _bdf_list_join((_bdf_list_t_ *)((longlong)client_data + 0x22038),0x20,
                                  (ulong *)&local_res20);
-        if (pcVar13 == (char *)0x0) {
+        if (pcVar11 == (char *)0x0) {
 LAB_1430fa734:
           local_res18[0] = 3;
           goto LAB_1430fa73e;
         }
-        uVar14 = (int)local_res20 + 1;
-        _Dst = ft_mem_realloc(pFVar4,1,0,uVar14,(void *)0x0,local_res18);
-        *(void **)((longlong)param_5 + 0x18) = _Dst;
+        uVar12 = (int)local_res20 + 1;
+        _Dst = ft_mem_realloc(memory,1,0,uVar12,(void *)0x0,local_res18);
+        *(void **)((longlong)client_data + 0x18) = _Dst;
         if (local_res18[0] != 0) goto LAB_1430fa73e;
-        memcpy(_Dst,pcVar13,(ulonglong)uVar14);
-        *(uint *)param_5 = *(uint *)param_5 | 0x40;
+        memcpy(_Dst,pcVar11,(ulonglong)uVar12);
+        *(uint *)client_data = *(uint *)client_data | 0x40;
       }
-      else if (*(longlong *)param_1 == 0x474e49444f434e45) {
-        if ((uVar14 & 0x40) == 0) {
+      else if (*(longlong *)line == 0x474e49444f434e45) {
+        if ((uVar12 & 0x40) == 0) {
           local_res18[0] = 0xb5;
           goto LAB_1430fa73e;
         }
         local_res18[0] =
-             _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2);
+             _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,linelen);
         if (local_res18[0] != 0) goto LAB_1430fa73e;
-        lVar7 = _bdf_atol(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),(char **)0x0,10
-                         );
-        *(long *)((longlong)param_5 + 0x20) = lVar7;
-        if (lVar7 < -1) {
-          *(undefined4 *)((longlong)param_5 + 0x20) = 0xffffffff;
+        lVar5 = _bdf_atol(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),
+                          (char **)0x0,10);
+        *(long *)((longlong)client_data + 0x20) = lVar5;
+        if (lVar5 < -1) {
+          *(undefined4 *)((longlong)client_data + 0x20) = 0xffffffff;
         }
-        iVar2 = *(int *)((longlong)param_5 + 0x20);
+        iVar2 = *(int *)((longlong)client_data + 0x20);
         if (iVar2 == -1) {
-          if (2 < *(uint *)((longlong)param_5 + 0x22044)) {
-            lVar7 = _bdf_atol(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x10),
+          if (2 < *(uint *)((longlong)client_data + 0x22044)) {
+            lVar5 = _bdf_atol(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x10),
                               (char **)0x0,10);
-            *(long *)((longlong)param_5 + 0x20) = lVar7;
+            *(long *)((longlong)client_data + 0x20) = lVar5;
           }
-          iVar2 = *(int *)((longlong)param_5 + 0x20);
+          iVar2 = *(int *)((longlong)client_data + 0x20);
         }
         if (iVar2 < -1) {
-          *(undefined4 *)((longlong)param_5 + 0x20) = 0xffffffff;
+          *(undefined4 *)((longlong)client_data + 0x20) = 0xffffffff;
         }
-        iVar2 = *(int *)((longlong)param_5 + 0x20);
+        iVar2 = *(int *)((longlong)client_data + 0x20);
         if ((0 < iVar2) && (0x10ffff < (ulonglong)(longlong)iVar2)) goto LAB_1430fa734;
         if (-1 < iVar2) {
-          lVar9 = (longlong)iVar2 >> 5;
-          uVar15 = 1 << ((byte)iVar2 & 0x1f);
-          uVar14 = *(uint *)((longlong)param_5 + lVar9 * 4 + 0x38);
-          if ((uVar15 & uVar14) == 0) {
-            *(uint *)((longlong)param_5 + lVar9 * 4 + 0x38) = uVar14 | uVar15;
+          lVar7 = (longlong)iVar2 >> 5;
+          uVar13 = 1 << ((byte)iVar2 & 0x1f);
+          uVar12 = *(uint *)((longlong)client_data + lVar7 * 4 + 0x38);
+          if ((uVar13 & uVar12) == 0) {
+            *(uint *)((longlong)client_data + lVar7 * 4 + 0x38) = uVar12 | uVar13;
           }
           else {
-            *(undefined4 *)((longlong)param_5 + 0x20) = 0xffffffff;
-            pbVar3->modified = 1;
+            *(undefined4 *)((longlong)client_data + 0x20) = 0xffffffff;
+            font->modified = 1;
           }
         }
-        if (*(int *)((longlong)param_5 + 0x20) < 0) {
-          if (*(int *)(*(longlong *)((longlong)param_5 + 0x30) + 4) == 0) {
-            ft_mem_free(pFVar4,*(void **)((longlong)param_5 + 0x18));
-            *(undefined8 *)((longlong)param_5 + 0x18) = 0;
+        if (*(int *)((longlong)client_data + 0x20) < 0) {
+          if (*(int *)(*(longlong *)((longlong)client_data + 0x30) + 4) == 0) {
+            ft_mem_free(memory,*(void **)((longlong)client_data + 0x18));
+            *(undefined8 *)((longlong)client_data + 0x18) = 0;
           }
           else {
-            uVar19 = pbVar3->unencoded_size;
-            if (pbVar3->unencoded_used == uVar19) {
-              pbVar8 = ft_mem_realloc(pFVar4,0x30,uVar19,uVar19 + 4,pbVar3->unencoded,local_res18);
-              pbVar3->unencoded = pbVar8;
+            uVar17 = font->unencoded_size;
+            if (font->unencoded_used == uVar17) {
+              pbVar6 = ft_mem_realloc(memory,0x30,uVar17,uVar17 + 4,font->unencoded,local_res18);
+              font->unencoded = pbVar6;
               if (local_res18[0] != 0) goto LAB_1430fa73e;
-              pbVar3->unencoded_size = pbVar3->unencoded_size + 4;
+              font->unencoded_size = font->unencoded_size + 4;
             }
-            uVar14 = pbVar3->unencoded_used;
-            pbVar8 = pbVar3->unencoded;
-            pbVar8[uVar14].name = *(char **)((longlong)param_5 + 0x18);
-            pbVar8[uVar14].encoding = pbVar3->unencoded_used;
-            pbVar3->unencoded_used = pbVar3->unencoded_used + 1;
+            uVar12 = font->unencoded_used;
+            pbVar6 = font->unencoded;
+            pbVar6[uVar12].name = *(char **)((longlong)client_data + 0x18);
+            pbVar6[uVar12].encoding = font->unencoded_used;
+            font->unencoded_used = font->unencoded_used + 1;
           }
         }
         else {
-          uVar19 = pbVar3->glyphs_size;
-          if (pbVar3->glyphs_used == uVar19) {
-            pbVar8 = ft_mem_realloc(pFVar4,0x30,uVar19,uVar19 + 0x40,pbVar3->glyphs,local_res18);
-            pbVar3->glyphs = pbVar8;
+          uVar17 = font->glyphs_size;
+          if (font->glyphs_used == uVar17) {
+            pbVar6 = ft_mem_realloc(memory,0x30,uVar17,uVar17 + 0x40,font->glyphs,local_res18);
+            font->glyphs = pbVar6;
             if (local_res18[0] != 0) goto LAB_1430fa73e;
-            pbVar3->glyphs_size = pbVar3->glyphs_size + 0x40;
+            font->glyphs_size = font->glyphs_size + 0x40;
           }
-          uVar14 = pbVar3->glyphs_used;
-          pbVar8 = pbVar3->glyphs;
-          pbVar3->glyphs_used = uVar14 + 1;
-          pbVar8[uVar14].name = *(char **)((longlong)param_5 + 0x18);
-          pbVar8[uVar14].encoding = *(long *)((longlong)param_5 + 0x20);
+          uVar12 = font->glyphs_used;
+          pbVar6 = font->glyphs;
+          font->glyphs_used = uVar12 + 1;
+          pbVar6[uVar12].name = *(char **)((longlong)client_data + 0x18);
+          pbVar6[uVar12].encoding = *(long *)((longlong)client_data + 0x20);
         }
-        *(uint *)param_5 = *(uint *)param_5 & 0x3fffff7f;
-        *(uint *)param_5 = *(uint *)param_5 | 0x80;
-        *(undefined8 *)((longlong)param_5 + 0x18) = 0;
+        *(uint *)client_data = *(uint *)client_data & 0x3fffff7f;
+        *(uint *)client_data = *(uint *)client_data | 0x80;
+        *(undefined8 *)((longlong)client_data + 0x18) = 0;
       }
       else {
-        if (*(int *)((longlong)param_5 + 0x20) == -1) {
-          pbVar8 = pbVar3->unencoded + (pbVar3->unencoded_used - 1);
+        if (*(int *)((longlong)client_data + 0x20) == -1) {
+          pbVar6 = font->unencoded + (font->unencoded_used - 1);
         }
         else {
-          pbVar8 = pbVar3->glyphs + (pbVar3->glyphs_used - 1);
+          pbVar6 = font->glyphs + (font->glyphs_used - 1);
         }
-        if ((uVar14 >> 0xb & 1) == 0) {
-          if ((*(int *)param_1 == 0x44495753) && (*(short *)(param_1 + 4) == 0x4854)) {
-            if (-1 < cVar11) {
+        if ((uVar12 >> 0xb & 1) == 0) {
+          if ((*(int *)line == 0x44495753) && (*(short *)(line + 4) == 0x4854)) {
+            if (-1 < cVar9) {
 LAB_1430fa4b2:
               local_res18[0] = 0xb6;
               goto LAB_1430fa73e;
             }
             local_res18[0] =
-                 _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2)
-            ;
+                 _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,linelen
+                                );
             if (local_res18[0] != 0) goto LAB_1430fa73e;
-            uVar19 = _bdf_atoul(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),
+            uVar17 = _bdf_atoul(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),
                                 (char **)0x0,10);
-            pbVar8->swidth = (ushort)uVar19;
-            *(uint *)param_5 = *(uint *)param_5 | 0x100;
+            pbVar6->swidth = (ushort)uVar17;
+            *(uint *)client_data = *(uint *)client_data | 0x100;
           }
-          else if ((*(int *)param_1 == 0x44495744) && (*(short *)(param_1 + 4) == 0x4854)) {
-            if (-1 < cVar11) goto LAB_1430fa4b2;
+          else if ((*(int *)line == 0x44495744) && (*(short *)(line + 4) == 0x4854)) {
+            if (-1 < cVar9) goto LAB_1430fa4b2;
             local_res18[0] =
-                 _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2)
-            ;
+                 _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,linelen
+                                );
             if (local_res18[0] != 0) goto LAB_1430fa73e;
-            uVar19 = _bdf_atoul(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),
+            uVar17 = _bdf_atoul(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),
                                 (char **)0x0,10);
-            pbVar8->dwidth = (ushort)uVar19;
-            if ((*(uint *)param_5 & 0x100) == 0) {
-              lVar7 = FT_MulDiv(uVar19 & 0xffff,72000,pbVar3->resolution_x * pbVar3->point_size);
-              pbVar8->swidth = (ushort)lVar7;
+            pbVar6->dwidth = (ushort)uVar17;
+            if ((*(uint *)client_data & 0x100) == 0) {
+              lVar5 = FT_MulDiv(uVar17 & 0xffff,72000,font->resolution_x * font->point_size);
+              pbVar6->swidth = (ushort)lVar5;
             }
-            *(uint *)param_5 = *(uint *)param_5 | 0x200;
+            *(uint *)client_data = *(uint *)client_data | 0x200;
           }
           else {
-            if ((*(short *)param_1 != 0x4242) || (param_1[2] != 'X')) {
-              if ((*(int *)param_1 == 0x4d544942) && (*(short *)(param_1 + 4) == 0x5041)) {
-                if ((uVar14 >> 10 & 1) == 0) {
+            if ((*(short *)line != 0x4242) || (line[2] != 'X')) {
+              if ((*(int *)line == 0x4d544942) && (*(short *)(line + 4) == 0x5041)) {
+                if ((uVar12 >> 10 & 1) == 0) {
                   local_res18[0] = 0xb7;
                 }
                 else {
-                  uVar15 = (int)((uint)pbVar3->bpp * (uint)(pbVar8->bbx).width + 7) >> 3;
-                  uVar14 = (pbVar8->bbx).height * uVar15;
-                  pbVar8->bpr = uVar15;
-                  if ((uVar15 < 0x10000) && (uVar14 < 0x10000)) {
-                    pbVar8->bytes = (ushort)uVar14;
-                    puVar10 = ft_mem_realloc(pFVar4,1,0,uVar14 & 0xffff,(void *)0x0,local_res18);
-                    pbVar8->bitmap = puVar10;
+                  uVar13 = (int)((uint)font->bpp * (uint)(pbVar6->bbx).width + 7) >> 3;
+                  uVar12 = (pbVar6->bbx).height * uVar13;
+                  pbVar6->bpr = uVar13;
+                  if ((uVar13 < 0x10000) && (uVar12 < 0x10000)) {
+                    pbVar6->bytes = (ushort)uVar12;
+                    puVar8 = ft_mem_realloc(memory,1,0,uVar12 & 0xffff,(void *)0x0,local_res18);
+                    pbVar6->bitmap = puVar8;
                     if (local_res18[0] == 0) {
-                      *(uint *)param_5 = *(uint *)param_5 | 0x800;
-                      *(undefined4 *)((longlong)param_5 + 8) = 0;
+                      *(uint *)client_data = *(uint *)client_data | 0x800;
+                      *(undefined4 *)((longlong)client_data + 8) = 0;
                       return 0;
                     }
                   }
@@ -1985,126 +1977,124 @@ LAB_1430fa4b2:
               }
               goto LAB_1430fa734;
             }
-            if (-1 < cVar11) goto LAB_1430fa4b2;
+            if (-1 < cVar9) goto LAB_1430fa4b2;
             local_res18[0] =
-                 _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2)
-            ;
+                 _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,linelen
+                                );
             if (local_res18[0] != 0) goto LAB_1430fa73e;
-            uVar5 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),
+            uVar3 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),
                               (char **)0x0,10);
-            (pbVar8->bbx).width = uVar5;
-            uVar5 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x10),
+            (pbVar6->bbx).width = uVar3;
+            uVar3 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x10),
                               (char **)0x0,10);
-            (pbVar8->bbx).height = uVar5;
-            sVar6 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x18),
+            (pbVar6->bbx).height = uVar3;
+            sVar4 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x18),
                               (char **)0x0,10);
-            (pbVar8->bbx).x_offset = sVar6;
-            sVar6 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x20),
+            (pbVar6->bbx).x_offset = sVar4;
+            sVar4 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x20),
                               (char **)0x0,10);
-            (pbVar8->bbx).y_offset = sVar6;
-            sVar12 = sVar6 + (pbVar8->bbx).height;
-            (pbVar8->bbx).ascent = sVar12;
-            (pbVar8->bbx).descent = -sVar6;
-            sVar6 = *(short *)((longlong)param_5 + 0x12);
-            if (sVar6 < sVar12) {
-              sVar6 = sVar12;
+            (pbVar6->bbx).y_offset = sVar4;
+            sVar10 = sVar4 + (pbVar6->bbx).height;
+            (pbVar6->bbx).ascent = sVar10;
+            (pbVar6->bbx).descent = -sVar4;
+            sVar4 = *(short *)((longlong)client_data + 0x12);
+            if (sVar4 < sVar10) {
+              sVar4 = sVar10;
             }
-            *(short *)((longlong)param_5 + 0x12) = sVar6;
-            sVar6 = (pbVar8->bbx).descent;
-            if (sVar6 <= *(short *)((longlong)param_5 + 0x14)) {
-              sVar6 = *(short *)((longlong)param_5 + 0x14);
+            *(short *)((longlong)client_data + 0x12) = sVar4;
+            sVar4 = (pbVar6->bbx).descent;
+            if (sVar4 <= *(short *)((longlong)client_data + 0x14)) {
+              sVar4 = *(short *)((longlong)client_data + 0x14);
             }
-            sVar12 = *(short *)((longlong)param_5 + 0x10);
-            *(short *)((longlong)param_5 + 0x14) = sVar6;
-            sVar6 = (pbVar8->bbx).width + (pbVar8->bbx).x_offset;
-            *(short *)((longlong)param_5 + 0x16) = sVar6;
-            if (sVar12 < sVar6) {
-              sVar12 = sVar6;
+            sVar10 = *(short *)((longlong)client_data + 0x10);
+            *(short *)((longlong)client_data + 0x14) = sVar4;
+            sVar4 = (pbVar6->bbx).width + (pbVar6->bbx).x_offset;
+            *(short *)((longlong)client_data + 0x16) = sVar4;
+            if (sVar10 < sVar4) {
+              sVar10 = sVar4;
             }
-            *(short *)((longlong)param_5 + 0x10) = sVar12;
-            sVar6 = (pbVar8->bbx).x_offset;
-            if (*(short *)((longlong)param_5 + 0xc) <= sVar6) {
-              sVar6 = *(short *)((longlong)param_5 + 0xc);
+            *(short *)((longlong)client_data + 0x10) = sVar10;
+            sVar4 = (pbVar6->bbx).x_offset;
+            if (*(short *)((longlong)client_data + 0xc) <= sVar4) {
+              sVar4 = *(short *)((longlong)client_data + 0xc);
             }
-            *(short *)((longlong)param_5 + 0xc) = sVar6;
-            sVar6 = (pbVar8->bbx).x_offset;
-            if (sVar6 <= *(short *)((longlong)param_5 + 0xe)) {
-              sVar6 = *(short *)((longlong)param_5 + 0xe);
+            *(short *)((longlong)client_data + 0xc) = sVar4;
+            sVar4 = (pbVar6->bbx).x_offset;
+            if (sVar4 <= *(short *)((longlong)client_data + 0xe)) {
+              sVar4 = *(short *)((longlong)client_data + 0xe);
             }
-            *(short *)((longlong)param_5 + 0xe) = sVar6;
-            if ((*(uint *)param_5 & 0x200) == 0) {
-              pbVar8->dwidth = (pbVar8->bbx).width;
+            *(short *)((longlong)client_data + 0xe) = sVar4;
+            if ((*(uint *)client_data & 0x200) == 0) {
+              pbVar6->dwidth = (pbVar6->bbx).width;
             }
-            if (**(int **)((longlong)param_5 + 0x30) != 0) {
-              lVar7 = FT_MulDiv((uint)pbVar8->dwidth,72000,pbVar3->resolution_x * pbVar3->point_size
-                               );
-              if ((ushort)lVar7 != pbVar8->swidth) {
-                pbVar8->swidth = (ushort)lVar7;
-                if (*(int *)((longlong)param_5 + 0x20) == -1) {
-                  uVar14 = pbVar3->unencoded_used - 1;
-                  pbVar3->umod[uVar14 >> 5] = pbVar3->umod[uVar14 >> 5] | 1 << ((byte)uVar14 & 0x1f)
-                  ;
+            if (**(int **)((longlong)client_data + 0x30) != 0) {
+              lVar5 = FT_MulDiv((uint)pbVar6->dwidth,72000,font->resolution_x * font->point_size);
+              if ((ushort)lVar5 != pbVar6->swidth) {
+                pbVar6->swidth = (ushort)lVar5;
+                if (*(int *)((longlong)client_data + 0x20) == -1) {
+                  uVar12 = font->unencoded_used - 1;
+                  font->umod[uVar12 >> 5] = font->umod[uVar12 >> 5] | 1 << ((byte)uVar12 & 0x1f);
                 }
                 else {
-                  pbVar3->nmod[(longlong)pbVar8->encoding >> 5] =
-                       pbVar3->nmod[(longlong)pbVar8->encoding >> 5] |
-                       1 << ((byte)pbVar8->encoding & 0x1f);
+                  font->nmod[(longlong)pbVar6->encoding >> 5] =
+                       font->nmod[(longlong)pbVar6->encoding >> 5] |
+                       1 << ((byte)pbVar6->encoding & 0x1f);
                 }
-                *(uint *)param_5 = *(uint *)param_5 | 0x1000;
-                pbVar3->modified = 1;
+                *(uint *)client_data = *(uint *)client_data | 0x1000;
+                font->modified = 1;
               }
             }
-            *(uint *)param_5 = *(uint *)param_5 | 0x400;
+            *(uint *)client_data = *(uint *)client_data | 0x400;
           }
         }
-        else if (*(uint *)((longlong)param_5 + 8) < (uint)(pbVar8->bbx).height) {
-          uVar17 = 0;
-          uVar15 = pbVar8->bpr * 2;
-          pbVar16 = pbVar8->bitmap + *(uint *)((longlong)param_5 + 8) * pbVar8->bpr;
-          pbVar18 = (byte *)param_1;
-          uVar14 = uVar17;
-          if (uVar15 != 0) {
+        else if (*(uint *)((longlong)client_data + 8) < (uint)(pbVar6->bbx).height) {
+          uVar15 = 0;
+          uVar13 = pbVar6->bpr * 2;
+          pbVar14 = pbVar6->bitmap + *(uint *)((longlong)client_data + 8) * pbVar6->bpr;
+          pbVar16 = (byte *)line;
+          uVar12 = uVar15;
+          if (uVar13 != 0) {
             do {
-              bVar1 = *pbVar18;
+              bVar1 = *pbVar16;
               if ((""[bVar1 >> 3] & (byte)(1 << (bVar1 & 7))) == 0) {
-                uVar14 = uVar17;
-                if ((uVar17 < uVar15) && ((*(uint *)param_5 >> 0x1e & 1) == 0)) {
-                  *(uint *)param_5 = *(uint *)param_5 | 0x40000000;
-                  pbVar3->modified = 1;
+                uVar12 = uVar15;
+                if ((uVar15 < uVar13) && ((*(uint *)client_data >> 0x1e & 1) == 0)) {
+                  *(uint *)client_data = *(uint *)client_data | 0x40000000;
+                  font->modified = 1;
                 }
                 break;
               }
-              *pbVar16 = ""[(char)bVar1] + *pbVar16 * '\x10';
-              uVar14 = uVar17 + 1;
-              if ((uVar14 < uVar15) && ((uVar17 & 1) != 0)) {
-                pbVar16 = pbVar16 + 1;
-                *pbVar16 = 0;
+              *pbVar14 = ""[(char)bVar1] + *pbVar14 * '\x10';
+              uVar12 = uVar15 + 1;
+              if ((uVar12 < uVar13) && ((uVar15 & 1) != 0)) {
+                pbVar14 = pbVar14 + 1;
+                *pbVar14 = 0;
               }
-              pbVar18 = pbVar18 + 1;
-              uVar17 = uVar14;
-            } while (uVar14 < uVar15);
+              pbVar16 = pbVar16 + 1;
+              uVar15 = uVar12;
+            } while (uVar12 < uVar13);
           }
-          uVar5 = (pbVar8->bbx).width;
-          if (uVar5 != 0) {
-            *pbVar16 = *pbVar16 &
+          uVar3 = (pbVar6->bbx).width;
+          if (uVar3 != 0) {
+            *pbVar14 = *pbVar14 &
                        nibble_mask
-                       [(uint)*(ushort *)(*(longlong *)((longlong)param_5 + 0x28) + 0x440b2) *
-                        (uint)uVar5 & 7];
+                       [(uint)*(ushort *)(*(longlong *)((longlong)client_data + 0x28) + 0x440b2) *
+                        (uint)uVar3 & 7];
           }
-          if (((uVar14 == uVar15) &&
-              ((""[(byte)param_1[uVar15] >> 3] & (byte)(1 << (param_1[uVar15] & 7U))) != 0)) &&
-             ((*(uint *)param_5 >> 0x1e & 1) == 0)) {
-            *(uint *)param_5 = *(uint *)param_5 | 0x40000000;
-            pbVar3->modified = 1;
+          if (((uVar12 == uVar13) &&
+              ((""[(byte)line[uVar13] >> 3] & (byte)(1 << (line[uVar13] & 7U))) != 0)) &&
+             ((*(uint *)client_data >> 0x1e & 1) == 0)) {
+            *(uint *)client_data = *(uint *)client_data | 0x40000000;
+            font->modified = 1;
           }
-          *(int *)((longlong)param_5 + 8) = *(int *)((longlong)param_5 + 8) + 1;
+          *(int *)((longlong)client_data + 8) = *(int *)((longlong)client_data + 8) + 1;
         }
         else {
-          if ((int)uVar14 < 0) {
+          if ((int)uVar12 < 0) {
             return 0;
           }
-          *(uint *)param_5 = uVar14 | 0x80000000;
-          pbVar3->modified = 1;
+          *(uint *)client_data = uVar12 | 0x80000000;
+          font->modified = 1;
         }
       }
     }
@@ -2113,9 +2103,9 @@ LAB_1430fa4b2:
     return 0;
   }
 LAB_1430fa73e:
-  if ((*(byte *)param_5 & 0x40) != 0) {
-    ft_mem_free(pFVar4,*(void **)((longlong)param_5 + 0x18));
-    *(undefined8 *)((longlong)param_5 + 0x18) = 0;
+  if ((*(byte *)client_data & 0x40) != 0) {
+    ft_mem_free(memory,*(void **)((longlong)client_data + 0x18));
+    *(undefined8 *)((longlong)client_data + 0x18) = 0;
   }
   return local_res18[0];
 }
@@ -2124,7 +2114,7 @@ LAB_1430fa73e:
 // 1430FA9F0  _bdf_parse_properties  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:1966)
 
 int __cdecl
-_bdf_parse_properties(char *param_1,ulong param_2,ulong param_3,void *param_4,void *param_5)
+_bdf_parse_properties(char *line,ulong linelen,ulong lineno,void *call_data,void *client_data)
 
 {
   bdf_font_t_ *pbVar1;
@@ -2132,23 +2122,23 @@ _bdf_parse_properties(char *param_1,ulong param_2,ulong param_3,void *param_4,vo
   int iVar3;
   int iVar4;
   bdf_property_t_ *pbVar5;
+  char *value;
   char *pcVar6;
-  char *pcVar7;
   ulong local_res18 [2];
   char *local_res20;
   char local_a8 [128];
   
-  pvVar2 = param_5;
+  pvVar2 = client_data;
   iVar3 = 0;
-  if (((*(longlong *)param_1 == 0x45504f5250444e45) && (*(int *)(param_1 + 8) == 0x45495452)) &&
-     (param_1[0xc] == 'S')) {
-    pbVar1 = *(bdf_font_t_ **)((longlong)param_5 + 0x28);
+  if (((*(longlong *)line == 0x45504f5250444e45) && (*(int *)(line + 8) == 0x45495452)) &&
+     (line[0xc] == 'S')) {
+    pbVar1 = *(bdf_font_t_ **)((longlong)client_data + 0x28);
     pbVar5 = bdf_get_font_property(pbVar1,"FONT_ASCENT");
     if (pbVar5 == (bdf_property_t_ *)0x0) {
       pbVar1->font_ascent = (int)(pbVar1->bbx).ascent;
       sprintf(local_a8,"%hd");
       iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)pvVar2 + 0x28),"FONT_ASCENT",local_a8,
-                                param_3);
+                                lineno);
       if (iVar3 != 0) {
         return iVar3;
       }
@@ -2160,7 +2150,7 @@ _bdf_parse_properties(char *param_1,ulong param_2,ulong param_3,void *param_4,vo
       pbVar1->font_descent = (int)(pbVar1->bbx).descent;
       sprintf(local_a8,"%hd");
       iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)pvVar2 + 0x28),"FONT_DESCENT",local_a8,
-                                param_3);
+                                lineno);
       if (iVar3 != 0) {
         return iVar3;
       }
@@ -2168,39 +2158,37 @@ _bdf_parse_properties(char *param_1,ulong param_2,ulong param_3,void *param_4,vo
     }
     iVar3 = 0;
     *(uint *)pvVar2 = *(uint *)pvVar2 & 0xffffffef;
-    *(code **)param_4 = _bdf_parse_glyphs;
+    *(code **)call_data = _bdf_parse_glyphs;
   }
   else {
-    iVar4 = memcmp(param_1,"_XFREE86_GLYPH_RANGES",0x15);
-    pvVar2 = param_5;
+    iVar4 = memcmp(line,"_XFREE86_GLYPH_RANGES",0x15);
+    pvVar2 = client_data;
     if (iVar4 != 0) {
-      if (((*(int *)param_1 == 0x4d4d4f43) && (*(short *)(param_1 + 4) == 0x4e45)) &&
-         (param_1[6] == 'T')) {
-        pcVar7 = param_1 + 7;
-        if (param_1[7] != '\0') {
-          *pcVar7 = '\0';
-          pcVar7 = param_1 + 8;
+      if (((*(int *)line == 0x4d4d4f43) && (*(short *)(line + 4) == 0x4e45)) && (line[6] == 'T')) {
+        pcVar6 = line + 7;
+        if (line[7] != '\0') {
+          *pcVar6 = '\0';
+          pcVar6 = line + 8;
         }
-        iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)param_5 + 0x28),param_1,pcVar7,param_3
+        iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)client_data + 0x28),line,pcVar6,lineno
                                  );
       }
       else {
-        iVar3 = _bdf_is_atom(param_1,param_2,&local_res20,&param_5,
-                             *(bdf_font_t_ **)((longlong)param_5 + 0x28));
+        iVar3 = _bdf_is_atom(line,linelen,&local_res20,&client_data,
+                             *(bdf_font_t_ **)((longlong)client_data + 0x28));
         if (iVar3 == 0) {
-          iVar3 = _bdf_list_split((_bdf_list_t_ *)((longlong)pvVar2 + 0x22038)," +",param_1,param_2)
-          ;
+          iVar3 = _bdf_list_split((_bdf_list_t_ *)((longlong)pvVar2 + 0x22038)," +",line,linelen);
           if (iVar3 == 0) {
-            pcVar7 = (char *)**(undefined8 **)((longlong)pvVar2 + 0x22038);
+            pcVar6 = (char *)**(undefined8 **)((longlong)pvVar2 + 0x22038);
             _bdf_list_shift((_bdf_list_t_ *)((longlong)pvVar2 + 0x22038),1);
-            pcVar6 = _bdf_list_join((_bdf_list_t_ *)((longlong)pvVar2 + 0x22038),0x20,local_res18);
-            iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)pvVar2 + 0x28),pcVar7,pcVar6,
-                                      param_3);
+            value = _bdf_list_join((_bdf_list_t_ *)((longlong)pvVar2 + 0x22038),0x20,local_res18);
+            iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)pvVar2 + 0x28),pcVar6,value,lineno
+                                     );
           }
         }
         else {
-          iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)pvVar2 + 0x28),local_res20,param_5,
-                                    param_3);
+          iVar3 = _bdf_add_property(*(bdf_font_t_ **)((longlong)pvVar2 + 0x28),local_res20,
+                                    client_data,lineno);
         }
       }
     }
@@ -2211,254 +2199,259 @@ _bdf_parse_properties(char *param_1,ulong param_2,ulong param_3,void *param_4,vo
 
 // 1430FACF0  _bdf_parse_start  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:2071)
 
-int __cdecl _bdf_parse_start(char *param_1,ulong param_2,ulong param_3,void *param_4,void *param_5)
+int __cdecl
+_bdf_parse_start(char *line,ulong linelen,ulong lineno,void *call_data,void *client_data)
 
 {
   ushort uVar1;
-  bdf_font_t_ *pbVar2;
-  longlong lVar3;
-  short sVar4;
-  int iVar5;
-  void *pvVar6;
+  bdf_font_t_ *font;
+  longlong lVar2;
+  short sVar3;
+  int iVar4;
+  void *pvVar5;
+  ushort uVar6;
   ushort uVar7;
-  ushort uVar8;
-  char *pcVar9;
+  char *pcVar8;
+  FT_MemoryRec_ *data;
+  bdf_property_t_ *pbVar9;
   FT_MemoryRec_ *pFVar10;
-  bdf_property_t_ *pbVar11;
-  FT_MemoryRec_ *pFVar12;
-  ulong uVar13;
-  uint uVar14;
+  ulong uVar11;
+  uint uVar12;
   undefined8 *local_res20;
   int local_c8 [4];
   char local_b8 [128];
   
-  pFVar10 = (FT_MemoryRec_ *)0x0;
+  data = (FT_MemoryRec_ *)0x0;
   local_c8[0] = 0;
-  pbVar2 = *(bdf_font_t_ **)((longlong)param_5 + 0x28);
-  pFVar12 = pFVar10;
-  if (pbVar2 != (bdf_font_t_ *)0x0) {
-    pFVar12 = pbVar2->memory;
+  font = *(bdf_font_t_ **)((longlong)client_data + 0x28);
+  pFVar10 = data;
+  if (font != (bdf_font_t_ *)0x0) {
+    pFVar10 = font->memory;
   }
-  local_res20 = param_4;
-  if (((*(int *)param_1 == 0x4d4d4f43) && (*(short *)(param_1 + 4) == 0x4e45)) &&
-     (param_1[6] == 'T')) {
-    if (*(int *)(*(longlong *)((longlong)param_5 + 0x30) + 8) == 0) {
+  local_res20 = call_data;
+  if (((*(int *)line == 0x4d4d4f43) && (*(short *)(line + 4) == 0x4e45)) && (line[6] == 'T')) {
+    if (*(int *)(*(longlong *)((longlong)client_data + 0x30) + 8) == 0) {
       return 0;
     }
-    if (pbVar2 != (bdf_font_t_ *)0x0) {
-      uVar13 = param_2 - 7;
-      pcVar9 = param_1 + 7;
-      if (*pcVar9 != '\0') {
-        pcVar9 = param_1 + 8;
-        uVar13 = param_2 - 8;
+    if (font != (bdf_font_t_ *)0x0) {
+      uVar11 = linelen - 7;
+      pcVar8 = line + 7;
+      if (*pcVar8 != '\0') {
+        pcVar8 = line + 8;
+        uVar11 = linelen - 8;
       }
-      iVar5 = _bdf_add_comment(pbVar2,pcVar9,uVar13);
-      return iVar5;
+      iVar4 = _bdf_add_comment(font,pcVar8,uVar11);
+      return iVar4;
     }
     return 0;
   }
-  uVar14 = *(uint *)param_5;
-  if ((uVar14 & 1) == 0) {
-    pFVar12 = *(FT_MemoryRec_ **)((longlong)param_5 + 0x22050);
-    if ((*(longlong *)param_1 != 0x4e4f465452415453) || (param_1[8] != 'T')) {
+  uVar12 = *(uint *)client_data;
+  if ((uVar12 & 1) == 0) {
+    pFVar10 = *(FT_MemoryRec_ **)((longlong)client_data + 0x22050);
+    if ((*(longlong *)line != 0x4e4f465452415453) || (line[8] != 'T')) {
       return 0xb0;
     }
-    *(undefined8 *)((longlong)param_5 + 0x28) = 0;
-    *(undefined4 *)param_5 = 1;
-    pvVar6 = ft_mem_alloc(pFVar12,0x440e8,local_c8);
+    *(undefined8 *)((longlong)client_data + 0x28) = 0;
+    *(undefined4 *)client_data = 1;
+    pvVar5 = ft_mem_alloc(pFVar10,0x440e8,local_c8);
     if (local_c8[0] != 0) {
       return local_c8[0];
     }
-    *(void **)((longlong)param_5 + 0x28) = pvVar6;
-    *(undefined8 *)((longlong)pvVar6 + 0x440b8) = *(undefined8 *)((longlong)param_5 + 0x22050);
-    *(undefined8 *)((longlong)param_5 + 0x22050) = 0;
-    iVar5 = hash_init((hashtable_ *)((longlong)pvVar6 + 0x440d0),pFVar12);
-    if (iVar5 == 0) {
-      pbVar11 = _bdf_properties;
+    *(void **)((longlong)client_data + 0x28) = pvVar5;
+    *(undefined8 *)((longlong)pvVar5 + 0x440b8) = *(undefined8 *)((longlong)client_data + 0x22050);
+    *(undefined8 *)((longlong)client_data + 0x22050) = 0;
+    iVar4 = hash_init((hashtable_ *)((longlong)pvVar5 + 0x440d0),pFVar10);
+    if (iVar4 == 0) {
+      pbVar9 = _bdf_properties;
       do {
         local_c8[0] = 0;
-        local_c8[0] = hash_insert(pbVar11->name,(ulong64)pFVar10,
-                                  (hashtable_ *)((longlong)pvVar6 + 0x440d0),pFVar12);
+        local_c8[0] = hash_insert(pbVar9->name,(ulong64)data,
+                                  (hashtable_ *)((longlong)pvVar5 + 0x440d0),pFVar10);
         if (local_c8[0] != 0) {
           return local_c8[0];
         }
-        pFVar10 = (FT_MemoryRec_ *)((longlong)&pFVar10->user + 1);
-        pbVar11 = pbVar11 + 1;
-      } while (pFVar10 < (FT_MemoryRec_ *)0x53);
-      pvVar6 = ft_mem_alloc(pFVar12,0x18,local_c8);
-      *(void **)(*(longlong *)((longlong)param_5 + 0x28) + 0xa8) = pvVar6;
+        data = (FT_MemoryRec_ *)((longlong)&data->user + 1);
+        pbVar9 = pbVar9 + 1;
+      } while (data < (FT_MemoryRec_ *)0x53);
+      pvVar5 = ft_mem_alloc(pFVar10,0x18,local_c8);
+      *(void **)(*(longlong *)((longlong)client_data + 0x28) + 0xa8) = pvVar5;
       if (local_c8[0] == 0) {
-        iVar5 = hash_init(*(hashtable_ **)(*(longlong *)((longlong)param_5 + 0x28) + 0xa8),pFVar12);
-        if (iVar5 == 0) {
-          *(undefined4 *)(*(longlong *)((longlong)param_5 + 0x28) + 0x20) =
-               *(undefined4 *)(*(longlong *)((longlong)param_5 + 0x30) + 0xc);
-          *(undefined4 *)(*(longlong *)((longlong)param_5 + 0x28) + 0x28) = 0xffffffff;
+        iVar4 = hash_init(*(hashtable_ **)(*(longlong *)((longlong)client_data + 0x28) + 0xa8),
+                          pFVar10);
+        if (iVar4 == 0) {
+          *(undefined4 *)(*(longlong *)((longlong)client_data + 0x28) + 0x20) =
+               *(undefined4 *)(*(longlong *)((longlong)client_data + 0x30) + 0xc);
+          *(undefined4 *)(*(longlong *)((longlong)client_data + 0x28) + 0x28) = 0xffffffff;
           return 0;
         }
-        return iVar5;
+        return iVar4;
       }
       return local_c8[0];
     }
-    return iVar5;
+    return iVar4;
   }
-  iVar5 = memcmp(param_1,"STARTPROPERTIES",0xf);
-  if (iVar5 == 0) {
-    if ((uVar14 & 8) == 0) {
+  iVar4 = memcmp(line,"STARTPROPERTIES",0xf);
+  if (iVar4 == 0) {
+    if ((uVar12 & 8) == 0) {
       return 0xb3;
     }
-    local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2
-                                 );
+    local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,
+                                  linelen);
     if (local_c8[0] == 0) {
-      uVar13 = _bdf_atoul(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),(char **)0x0,10
-                         );
-      *(ulong *)(*(longlong *)((longlong)param_5 + 0x28) + 0x58) = uVar13;
-      *(ulong *)((longlong)param_5 + 4) = uVar13;
-      pvVar6 = ft_mem_realloc(pFVar12,0x18,0,uVar13,(void *)0x0,local_c8);
-      *(void **)(*(longlong *)((longlong)param_5 + 0x28) + 0x60) = pvVar6;
+      uVar11 = _bdf_atoul(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),
+                          (char **)0x0,10);
+      *(ulong *)(*(longlong *)((longlong)client_data + 0x28) + 0x58) = uVar11;
+      *(ulong *)((longlong)client_data + 4) = uVar11;
+      pvVar5 = ft_mem_realloc(pFVar10,0x18,0,uVar11,(void *)0x0,local_c8);
+      *(void **)(*(longlong *)((longlong)client_data + 0x28) + 0x60) = pvVar5;
       if (local_c8[0] == 0) {
-        *(uint *)param_5 = *(uint *)param_5 | 0x10;
+        *(uint *)client_data = *(uint *)client_data | 0x10;
         *local_res20 = _bdf_parse_properties;
         return 0;
       }
-      *(undefined4 *)(*(longlong *)((longlong)param_5 + 0x28) + 0x58) = 0;
+      *(undefined4 *)(*(longlong *)((longlong)client_data + 0x28) + 0x58) = 0;
       return local_c8[0];
     }
     return local_c8[0];
   }
-  iVar5 = memcmp(param_1,"FONTBOUNDINGBOX",0xf);
-  if (iVar5 == 0) {
-    if ((uVar14 & 4) == 0) {
+  iVar4 = memcmp(line,"FONTBOUNDINGBOX",0xf);
+  if (iVar4 == 0) {
+    if ((uVar12 & 4) == 0) {
       return 0xb2;
     }
-    local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2
-                                 );
+    local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,
+                                  linelen);
     if (local_c8[0] == 0) {
-      sVar4 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),(char **)0x0,10);
-      *(short *)(*(longlong *)((longlong)param_5 + 0x28) + 8) = sVar4;
-      sVar4 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x10),(char **)0x0,
+      sVar3 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),(char **)0x0,
                         10);
-      *(short *)(*(longlong *)((longlong)param_5 + 0x28) + 10) = sVar4;
-      sVar4 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x18),(char **)0x0,
-                        10);
-      *(short *)(*(longlong *)((longlong)param_5 + 0x28) + 0xc) = sVar4;
-      sVar4 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x20),(char **)0x0,
-                        10);
-      *(short *)(*(longlong *)((longlong)param_5 + 0x28) + 0xe) = sVar4;
-      lVar3 = *(longlong *)((longlong)param_5 + 0x28);
-      *(short *)(lVar3 + 0x10) = *(short *)(lVar3 + 0xe) + *(short *)(lVar3 + 10);
-      *(short *)(*(longlong *)((longlong)param_5 + 0x28) + 0x12) =
-           -*(short *)(*(longlong *)((longlong)param_5 + 0x28) + 0xe);
-      *(uint *)param_5 = *(uint *)param_5 | 8;
+      *(short *)(*(longlong *)((longlong)client_data + 0x28) + 8) = sVar3;
+      sVar3 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x10),
+                        (char **)0x0,10);
+      *(short *)(*(longlong *)((longlong)client_data + 0x28) + 10) = sVar3;
+      sVar3 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x18),
+                        (char **)0x0,10);
+      *(short *)(*(longlong *)((longlong)client_data + 0x28) + 0xc) = sVar3;
+      sVar3 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x20),
+                        (char **)0x0,10);
+      *(short *)(*(longlong *)((longlong)client_data + 0x28) + 0xe) = sVar3;
+      lVar2 = *(longlong *)((longlong)client_data + 0x28);
+      *(short *)(lVar2 + 0x10) = *(short *)(lVar2 + 0xe) + *(short *)(lVar2 + 10);
+      *(short *)(*(longlong *)((longlong)client_data + 0x28) + 0x12) =
+           -*(short *)(*(longlong *)((longlong)client_data + 0x28) + 0xe);
+      *(uint *)client_data = *(uint *)client_data | 8;
       return local_c8[0];
     }
     return local_c8[0];
   }
-  iVar5 = *(int *)param_1;
-  if (iVar5 == 0x544e4f46) {
-    local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2
-                                 );
+  iVar4 = *(int *)line;
+  if (iVar4 == 0x544e4f46) {
+    local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,
+                                  linelen);
     if (local_c8[0] != 0) {
       return local_c8[0];
     }
-    _bdf_list_shift((_bdf_list_t_ *)((longlong)param_5 + 0x22038),1);
-    pcVar9 = _bdf_list_join((_bdf_list_t_ *)((longlong)param_5 + 0x22038),0x20,(ulong *)&local_res20
-                           );
-    if (pcVar9 == (char *)0x0) {
+    _bdf_list_shift((_bdf_list_t_ *)((longlong)client_data + 0x22038),1);
+    pcVar8 = _bdf_list_join((_bdf_list_t_ *)((longlong)client_data + 0x22038),0x20,
+                            (ulong *)&local_res20);
+    if (pcVar8 == (char *)0x0) {
       return 3;
     }
-    ft_mem_free(pFVar12,(void *)**(undefined8 **)((longlong)param_5 + 0x28));
-    uVar14 = (int)local_res20 + 1;
-    **(undefined8 **)((longlong)param_5 + 0x28) = 0;
-    pvVar6 = ft_mem_realloc(pFVar12,1,0,uVar14,(void *)0x0,local_c8);
-    **(undefined8 **)((longlong)param_5 + 0x28) = pvVar6;
+    ft_mem_free(pFVar10,(void *)**(undefined8 **)((longlong)client_data + 0x28));
+    uVar12 = (int)local_res20 + 1;
+    **(undefined8 **)((longlong)client_data + 0x28) = 0;
+    pvVar5 = ft_mem_realloc(pFVar10,1,0,uVar12,(void *)0x0,local_c8);
+    **(undefined8 **)((longlong)client_data + 0x28) = pvVar5;
     if (local_c8[0] != 0) {
       return local_c8[0];
     }
-    memcpy((void *)**(undefined8 **)((longlong)param_5 + 0x28),pcVar9,(ulonglong)uVar14);
-    iVar5 = _bdf_set_default_spacing
-                      (*(bdf_font_t_ **)((longlong)param_5 + 0x28),
-                       *(bdf_options_t_ **)((longlong)param_5 + 0x30),param_3);
-    if (iVar5 == 0) {
-      *(uint *)param_5 = *(uint *)param_5 | 2;
+    memcpy((void *)**(undefined8 **)((longlong)client_data + 0x28),pcVar8,(ulonglong)uVar12);
+    iVar4 = _bdf_set_default_spacing
+                      (*(bdf_font_t_ **)((longlong)client_data + 0x28),
+                       *(bdf_options_t_ **)((longlong)client_data + 0x30),lineno);
+    if (iVar4 == 0) {
+      *(uint *)client_data = *(uint *)client_data | 2;
       return 0;
     }
-    return iVar5;
+    return iVar4;
   }
-  if (iVar5 != 0x455a4953) {
-    if (iVar5 != 0x52414843) {
+  if (iVar4 != 0x455a4953) {
+    if (iVar4 != 0x52414843) {
       return 3;
     }
-    if (param_1[4] != 'S') {
+    if (line[4] != 'S') {
       return 3;
     }
-    if ((uVar14 & 8) == 0) {
+    if ((uVar12 & 8) == 0) {
       return 0xb3;
     }
-    pbVar2->font_ascent = (int)(pbVar2->bbx).ascent;
+    font->font_ascent = (int)(font->bbx).ascent;
     sprintf(local_b8,"%hd");
-    local_c8[0] = _bdf_add_property(*(bdf_font_t_ **)((longlong)param_5 + 0x28),"FONT_ASCENT",
-                                    local_b8,param_3);
+    local_c8[0] = _bdf_add_property(*(bdf_font_t_ **)((longlong)client_data + 0x28),"FONT_ASCENT",
+                                    local_b8,lineno);
     if (local_c8[0] == 0) {
-      *(int *)(*(longlong *)((longlong)param_5 + 0x28) + 0x30) =
-           (int)*(short *)(*(longlong *)((longlong)param_5 + 0x28) + 0x12);
+      *(int *)(*(longlong *)((longlong)client_data + 0x28) + 0x30) =
+           (int)*(short *)(*(longlong *)((longlong)client_data + 0x28) + 0x12);
       sprintf(local_b8,"%hd");
-      iVar5 = _bdf_add_property(*(bdf_font_t_ **)((longlong)param_5 + 0x28),"FONT_DESCENT",local_b8,
-                                param_3);
-      if (iVar5 == 0) {
-        *(undefined2 *)(*(longlong *)((longlong)param_5 + 0x28) + 0x440b0) = 1;
+      iVar4 = _bdf_add_property(*(bdf_font_t_ **)((longlong)client_data + 0x28),"FONT_DESCENT",
+                                local_b8,lineno);
+      if (iVar4 == 0) {
+        *(undefined2 *)(*(longlong *)((longlong)client_data + 0x28) + 0x440b0) = 1;
         *local_res20 = _bdf_parse_glyphs;
         return -1;
       }
-      return iVar5;
+      return iVar4;
     }
     return local_c8[0];
   }
-  if ((uVar14 & 2) == 0) {
+  if ((uVar12 & 2) == 0) {
     return 0xb1;
   }
-  local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)param_5 + 0x22038)," +",param_1,param_2);
+  local_c8[0] = _bdf_list_split((_bdf_list_t_ *)((longlong)client_data + 0x22038)," +",line,linelen)
+  ;
   if (local_c8[0] != 0) {
     return local_c8[0];
   }
-  uVar13 = _bdf_atoul(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 8),(char **)0x0,10);
-  *(ulong *)(*(longlong *)((longlong)param_5 + 0x28) + 0x14) = uVar13;
-  uVar13 = _bdf_atoul(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x10),(char **)0x0,10)
-  ;
-  *(ulong *)(*(longlong *)((longlong)param_5 + 0x28) + 0x18) = uVar13;
-  uVar13 = _bdf_atoul(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x18),(char **)0x0,10)
-  ;
-  *(ulong *)(*(longlong *)((longlong)param_5 + 0x28) + 0x1c) = uVar13;
-  if (*(int *)((longlong)param_5 + 0x22044) != 5) {
-    *(undefined2 *)(*(longlong *)((longlong)param_5 + 0x28) + 0x440b2) = 1;
+  uVar11 = _bdf_atoul(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 8),(char **)0x0,10
+                     );
+  *(ulong *)(*(longlong *)((longlong)client_data + 0x28) + 0x14) = uVar11;
+  uVar11 = _bdf_atoul(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x10),(char **)0x0
+                      ,10);
+  *(ulong *)(*(longlong *)((longlong)client_data + 0x28) + 0x18) = uVar11;
+  uVar11 = _bdf_atoul(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x18),(char **)0x0
+                      ,10);
+  *(ulong *)(*(longlong *)((longlong)client_data + 0x28) + 0x1c) = uVar11;
+  if (*(int *)((longlong)client_data + 0x22044) != 5) {
+    *(undefined2 *)(*(longlong *)((longlong)client_data + 0x28) + 0x440b2) = 1;
     goto LAB_1430fb2c8;
   }
-  sVar4 = _bdf_atos(*(char **)(*(longlong *)((longlong)param_5 + 0x22038) + 0x20),(char **)0x0,10);
-  uVar8 = 0;
-  *(short *)(*(longlong *)((longlong)param_5 + 0x28) + 0x440b2) = sVar4;
-  uVar1 = *(ushort *)(*(longlong *)((longlong)param_5 + 0x28) + 0x440b2);
-  uVar7 = uVar1;
+  sVar3 = _bdf_atos(*(char **)(*(longlong *)((longlong)client_data + 0x22038) + 0x20),(char **)0x0,
+                    10);
+  uVar7 = 0;
+  *(short *)(*(longlong *)((longlong)client_data + 0x28) + 0x440b2) = sVar3;
+  uVar1 = *(ushort *)(*(longlong *)((longlong)client_data + 0x28) + 0x440b2);
+  uVar6 = uVar1;
   if (uVar1 == 0) {
 LAB_1430fb28e:
-    uVar7 = 1 << ((byte)pFVar10 & 0x1f);
+    uVar6 = 1 << ((byte)data & 0x1f);
   }
   else {
     do {
-      if ((uVar7 & 1) != 0) {
-        pFVar10 = (FT_MemoryRec_ *)(ulonglong)uVar8;
+      if ((uVar6 & 1) != 0) {
+        data = (FT_MemoryRec_ *)(ulonglong)uVar7;
       }
-      uVar8 = uVar8 + 1;
-      uVar7 = uVar7 >> 1;
-    } while (uVar7 != 0);
-    if ((ushort)pFVar10 < 4) goto LAB_1430fb28e;
-    uVar7 = 8;
+      uVar7 = uVar7 + 1;
+      uVar6 = uVar6 >> 1;
+    } while (uVar6 != 0);
+    if ((ushort)data < 4) goto LAB_1430fb28e;
+    uVar6 = 8;
   }
-  if ((uVar7 < uVar1) || (uVar1 != uVar7)) {
-    *(ushort *)(*(longlong *)((longlong)param_5 + 0x28) + 0x440b2) = uVar7 * 2;
-    *(uint *)param_5 = *(uint *)param_5 | 4;
+  if ((uVar6 < uVar1) || (uVar1 != uVar6)) {
+    *(ushort *)(*(longlong *)((longlong)client_data + 0x28) + 0x440b2) = uVar6 * 2;
+    *(uint *)client_data = *(uint *)client_data | 4;
     return local_c8[0];
   }
 LAB_1430fb2c8:
-  *(uint *)param_5 = *(uint *)param_5 | 4;
+  *(uint *)client_data = *(uint *)client_data | 4;
   return local_c8[0];
 }
 
@@ -2466,104 +2459,107 @@ LAB_1430fb2c8:
 // 1430FC3F0  bdf_load_font  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:2375)
 
 int __cdecl
-bdf_load_font(FT_StreamRec_ *param_1,FT_MemoryRec_ *param_2,bdf_options_t_ *param_3,
-             bdf_font_t_ **param_4)
+bdf_load_font(FT_StreamRec_ *stream,FT_MemoryRec_ *extmemory,bdf_options_t_ *opts,bdf_font_t_ **font
+             )
 
 {
-  int iVar1;
-  longlong lVar2;
-  uint *puVar3;
-  void *pvVar4;
-  bdf_options_t_ *pbVar5;
+  int cur_count;
+  longlong lVar1;
+  uint *client_data;
+  void *pvVar2;
+  bdf_options_t_ *pbVar3;
   int local_res10 [2];
   ulong local_28 [4];
   
   local_res10[0] = 0;
-  puVar3 = ft_mem_alloc(param_2,0x22058,local_res10);
+  client_data = ft_mem_alloc(extmemory,0x22058,local_res10);
   if (local_res10[0] != 0) goto LAB_1430fc648;
-  *(FT_MemoryRec_ **)(puVar3 + 0x8814) = param_2;
-  pbVar5 = &_bdf_opts;
-  if (param_3 != (bdf_options_t_ *)0x0) {
-    pbVar5 = param_3;
+  *(FT_MemoryRec_ **)(client_data + 0x8814) = extmemory;
+  pbVar3 = &_bdf_opts;
+  if (opts != (bdf_options_t_ *)0x0) {
+    pbVar3 = opts;
   }
-  *(bdf_options_t_ **)(puVar3 + 0xc) = pbVar5;
-  *(undefined2 *)(puVar3 + 3) = 0x7fff;
-  _bdf_list_init((_bdf_list_t_ *)(puVar3 + 0x880e),param_2);
-  local_res10[0] = _bdf_readstream(param_1,_bdf_parse_start,puVar3,local_28);
+  *(bdf_options_t_ **)(client_data + 0xc) = pbVar3;
+  *(undefined2 *)(client_data + 3) = 0x7fff;
+  _bdf_list_init((_bdf_list_t_ *)(client_data + 0x880e),extmemory);
+  local_res10[0] = _bdf_readstream(stream,_bdf_parse_start,client_data,local_28);
   if (local_res10[0] == 0) {
-    lVar2 = *(longlong *)(puVar3 + 10);
-    if (lVar2 != 0) {
-      if (*(int *)(lVar2 + 0x20) != 8) {
-        *(undefined2 *)(lVar2 + 0x24) = *(undefined2 *)(lVar2 + 8);
+    lVar1 = *(longlong *)(client_data + 10);
+    if (lVar1 != 0) {
+      if (*(int *)(lVar1 + 0x20) != 8) {
+        *(undefined2 *)(lVar1 + 0x24) = *(undefined2 *)(lVar1 + 8);
       }
-      lVar2 = *(longlong *)(puVar3 + 10);
-      if (puVar3[1] != *(int *)(lVar2 + 0x4c) + *(int *)(lVar2 + 0x38)) {
-        *(undefined2 *)(lVar2 + 0x440b0) = 1;
+      lVar1 = *(longlong *)(client_data + 10);
+      if (client_data[1] != *(int *)(lVar1 + 0x4c) + *(int *)(lVar1 + 0x38)) {
+        *(undefined2 *)(lVar1 + 0x440b0) = 1;
       }
-      if ((**(int **)(puVar3 + 0xc) != 0) &&
-         ((lVar2 = *(longlong *)(puVar3 + 10), *(int *)(lVar2 + 0x38) != 0 ||
-          (*(int *)(lVar2 + 0x4c) != 0)))) {
-        if ((int)(short)puVar3[4] - (int)(short)puVar3[3] != (uint)*(ushort *)(lVar2 + 8)) {
-          *(short *)(lVar2 + 8) = (short)puVar3[4] - (short)puVar3[3];
-          *(undefined2 *)(*(longlong *)(puVar3 + 10) + 0x440b0) = 1;
+      if ((**(int **)(client_data + 0xc) != 0) &&
+         ((lVar1 = *(longlong *)(client_data + 10), *(int *)(lVar1 + 0x38) != 0 ||
+          (*(int *)(lVar1 + 0x4c) != 0)))) {
+        if ((int)(short)client_data[4] - (int)(short)client_data[3] != (uint)*(ushort *)(lVar1 + 8))
+        {
+          *(short *)(lVar1 + 8) = (short)client_data[4] - (short)client_data[3];
+          *(undefined2 *)(*(longlong *)(client_data + 10) + 0x440b0) = 1;
         }
-        if (*(short *)(*(longlong *)(puVar3 + 10) + 0xc) != (short)puVar3[3]) {
-          *(short *)(*(longlong *)(puVar3 + 10) + 0xc) = (short)puVar3[3];
-          *(undefined2 *)(*(longlong *)(puVar3 + 10) + 0x440b0) = 1;
+        if (*(short *)(*(longlong *)(client_data + 10) + 0xc) != (short)client_data[3]) {
+          *(short *)(*(longlong *)(client_data + 10) + 0xc) = (short)client_data[3];
+          *(undefined2 *)(*(longlong *)(client_data + 10) + 0x440b0) = 1;
         }
-        if (*(short *)(*(longlong *)(puVar3 + 10) + 0x10) != *(short *)((longlong)puVar3 + 0x12)) {
-          *(short *)(*(longlong *)(puVar3 + 10) + 0x10) = *(short *)((longlong)puVar3 + 0x12);
-          *(undefined2 *)(*(longlong *)(puVar3 + 10) + 0x440b0) = 1;
+        if (*(short *)(*(longlong *)(client_data + 10) + 0x10) !=
+            *(short *)((longlong)client_data + 0x12)) {
+          *(short *)(*(longlong *)(client_data + 10) + 0x10) =
+               *(short *)((longlong)client_data + 0x12);
+          *(undefined2 *)(*(longlong *)(client_data + 10) + 0x440b0) = 1;
         }
-        if (*(short *)(*(longlong *)(puVar3 + 10) + 0x12) != (short)puVar3[5]) {
-          *(short *)(*(longlong *)(puVar3 + 10) + 0x12) = (short)puVar3[5];
-          *(short *)(*(longlong *)(puVar3 + 10) + 0xe) = -(short)puVar3[5];
-          *(undefined2 *)(*(longlong *)(puVar3 + 10) + 0x440b0) = 1;
+        if (*(short *)(*(longlong *)(client_data + 10) + 0x12) != (short)client_data[5]) {
+          *(short *)(*(longlong *)(client_data + 10) + 0x12) = (short)client_data[5];
+          *(short *)(*(longlong *)(client_data + 10) + 0xe) = -(short)client_data[5];
+          *(undefined2 *)(*(longlong *)(client_data + 10) + 0x440b0) = 1;
         }
-        if ((int)*(short *)((longlong)puVar3 + 0x12) + (int)(short)puVar3[5] !=
-            (uint)*(ushort *)(*(longlong *)(puVar3 + 10) + 10)) {
-          *(short *)(*(longlong *)(puVar3 + 10) + 10) =
-               (short)puVar3[5] + *(short *)((longlong)puVar3 + 0x12);
+        if ((int)*(short *)((longlong)client_data + 0x12) + (int)(short)client_data[5] !=
+            (uint)*(ushort *)(*(longlong *)(client_data + 10) + 10)) {
+          *(short *)(*(longlong *)(client_data + 10) + 10) =
+               (short)client_data[5] + *(short *)((longlong)client_data + 0x12);
         }
       }
     }
-    if ((*puVar3 & 1) != 0) {
-      local_res10[0] = ((*puVar3 & 0x20) != 0) + 0xb9;
+    if ((*client_data & 1) != 0) {
+      local_res10[0] = ((*client_data & 0x20) != 0) + 0xb9;
       goto LAB_1430fc648;
     }
-    lVar2 = *(longlong *)(puVar3 + 10);
-    if (lVar2 == 0) {
+    lVar1 = *(longlong *)(client_data + 10);
+    if (lVar1 == 0) {
       local_res10[0] = 3;
     }
     else {
-      iVar1 = *(int *)(lVar2 + 0x70);
-      if (iVar1 != 0) {
-        pvVar4 = ft_mem_realloc(*(FT_MemoryRec_ **)(lVar2 + 0x440b8),1,iVar1,iVar1 + 1,
-                                *(void **)(lVar2 + 0x68),local_res10);
-        *(void **)(*(longlong *)(puVar3 + 10) + 0x68) = pvVar4;
+      cur_count = *(int *)(lVar1 + 0x70);
+      if (cur_count != 0) {
+        pvVar2 = ft_mem_realloc(*(FT_MemoryRec_ **)(lVar1 + 0x440b8),1,cur_count,cur_count + 1,
+                                *(void **)(lVar1 + 0x68),local_res10);
+        *(void **)(*(longlong *)(client_data + 10) + 0x68) = pvVar2;
         if (local_res10[0] == 0) {
           *(undefined1 *)
-           ((ulonglong)*(uint *)(*(longlong *)(puVar3 + 10) + 0x70) +
-           *(longlong *)(*(longlong *)(puVar3 + 10) + 0x68)) = 0;
-          *param_4 = *(bdf_font_t_ **)(puVar3 + 10);
+           ((ulonglong)*(uint *)(*(longlong *)(client_data + 10) + 0x70) +
+           *(longlong *)(*(longlong *)(client_data + 10) + 0x68)) = 0;
+          *font = *(bdf_font_t_ **)(client_data + 10);
           goto LAB_1430fc648;
         }
         goto LAB_1430fc62f;
       }
     }
-    *param_4 = *(bdf_font_t_ **)(puVar3 + 10);
+    *font = *(bdf_font_t_ **)(client_data + 10);
   }
   else {
 LAB_1430fc62f:
-    bdf_free_font(*(bdf_font_t_ **)(puVar3 + 10));
-    ft_mem_free(param_2,*(void **)(puVar3 + 10));
-    puVar3[10] = 0;
-    puVar3[0xb] = 0;
+    bdf_free_font(*(bdf_font_t_ **)(client_data + 10));
+    ft_mem_free(extmemory,*(void **)(client_data + 10));
+    client_data[10] = 0;
+    client_data[0xb] = 0;
   }
 LAB_1430fc648:
-  if (puVar3 != (uint *)0x0) {
-    _bdf_list_done((_bdf_list_t_ *)(puVar3 + 0x880e));
-    ft_mem_free(param_2,puVar3);
+  if (client_data != (uint *)0x0) {
+    _bdf_list_done((_bdf_list_t_ *)(client_data + 0x880e));
+    ft_mem_free(extmemory,client_data);
   }
   return local_res10[0];
 }
@@ -2571,103 +2567,103 @@ LAB_1430fc648:
 
 // 1430FBD30  bdf_free_font  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:2530)
 
-void __cdecl bdf_free_font(bdf_font_t_ *param_1)
+void __cdecl bdf_free_font(bdf_font_t_ *font)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
+  ulonglong uVar1;
   ulonglong uVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  bdf_glyph_t_ *pbVar5;
-  bdf_property_t_ *pbVar6;
+  uint uVar3;
+  bdf_glyph_t_ *pbVar4;
+  bdf_property_t_ *pbVar5;
   
-  if (param_1 != (bdf_font_t_ *)0x0) {
-    pFVar1 = param_1->memory;
-    ft_mem_free(pFVar1,param_1->name);
-    uVar3 = 0;
-    param_1->name = (char *)0x0;
-    if (param_1->internal != (hashtable_ *)0x0) {
-      hash_free(param_1->internal,pFVar1);
-      ft_mem_free(pFVar1,param_1->internal);
-      param_1->internal = (void *)0x0;
+  if (font != (bdf_font_t_ *)0x0) {
+    memory = font->memory;
+    ft_mem_free(memory,font->name);
+    uVar2 = 0;
+    font->name = (char *)0x0;
+    if (font->internal != (hashtable_ *)0x0) {
+      hash_free(font->internal,memory);
+      ft_mem_free(memory,font->internal);
+      font->internal = (void *)0x0;
     }
-    ft_mem_free(pFVar1,param_1->comments);
-    param_1->comments = (char *)0x0;
-    uVar2 = uVar3;
-    if (param_1->props_size != 0) {
+    ft_mem_free(memory,font->comments);
+    font->comments = (char *)0x0;
+    uVar1 = uVar2;
+    if (font->props_size != 0) {
       do {
-        if (param_1->props[uVar2].format == 1) {
-          ft_mem_free(pFVar1,param_1->props[uVar2].value.atom);
-          param_1->props[uVar2].value.atom = (char *)0x0;
+        if (font->props[uVar1].format == 1) {
+          ft_mem_free(memory,font->props[uVar1].value.atom);
+          font->props[uVar1].value.atom = (char *)0x0;
         }
-        uVar4 = (int)uVar2 + 1;
-        uVar2 = (ulonglong)uVar4;
-      } while (uVar4 < param_1->props_size);
+        uVar3 = (int)uVar1 + 1;
+        uVar1 = (ulonglong)uVar3;
+      } while (uVar3 < font->props_size);
     }
-    ft_mem_free(pFVar1,param_1->props);
-    pbVar5 = param_1->glyphs;
-    param_1->props = (bdf_property_t_ *)0x0;
-    uVar2 = uVar3;
-    if (param_1->glyphs_used != 0) {
+    ft_mem_free(memory,font->props);
+    pbVar4 = font->glyphs;
+    font->props = (bdf_property_t_ *)0x0;
+    uVar1 = uVar2;
+    if (font->glyphs_used != 0) {
       do {
-        ft_mem_free(pFVar1,pbVar5->name);
+        ft_mem_free(memory,pbVar4->name);
+        pbVar4->name = (char *)0x0;
+        ft_mem_free(memory,pbVar4->bitmap);
+        pbVar4->bitmap = (uchar *)0x0;
+        pbVar4 = pbVar4 + 1;
+        uVar3 = (int)uVar1 + 1;
+        uVar1 = (ulonglong)uVar3;
+      } while (uVar3 < font->glyphs_used);
+    }
+    pbVar4 = font->unencoded;
+    uVar1 = uVar2;
+    if (font->unencoded_used != 0) {
+      do {
+        ft_mem_free(memory,pbVar4->name);
+        pbVar4->name = (char *)0x0;
+        ft_mem_free(memory,pbVar4->bitmap);
+        pbVar4->bitmap = (uchar *)0x0;
+        pbVar4 = pbVar4 + 1;
+        uVar3 = (int)uVar1 + 1;
+        uVar1 = (ulonglong)uVar3;
+      } while (uVar3 < font->unencoded_used);
+    }
+    ft_mem_free(memory,font->glyphs);
+    font->glyphs = (bdf_glyph_t_ *)0x0;
+    ft_mem_free(memory,font->unencoded);
+    pbVar4 = (font->overflow).glyphs;
+    font->unencoded = (bdf_glyph_t_ *)0x0;
+    uVar1 = uVar2;
+    if ((font->overflow).glyphs_used != 0) {
+      do {
+        ft_mem_free(memory,pbVar4->name);
+        pbVar4->name = (char *)0x0;
+        ft_mem_free(memory,pbVar4->bitmap);
+        pbVar4->bitmap = (uchar *)0x0;
+        pbVar4 = pbVar4 + 1;
+        uVar3 = (int)uVar1 + 1;
+        uVar1 = (ulonglong)uVar3;
+      } while (uVar3 < (font->overflow).glyphs_used);
+    }
+    ft_mem_free(memory,(font->overflow).glyphs);
+    (font->overflow).glyphs = (bdf_glyph_t_ *)0x0;
+    hash_free(&font->proptbl,memory);
+    pbVar5 = font->user_props;
+    if (font->nuser_props != 0) {
+      do {
+        ft_mem_free(memory,pbVar5->name);
         pbVar5->name = (char *)0x0;
-        ft_mem_free(pFVar1,pbVar5->bitmap);
-        pbVar5->bitmap = (uchar *)0x0;
-        pbVar5 = pbVar5 + 1;
-        uVar4 = (int)uVar2 + 1;
-        uVar2 = (ulonglong)uVar4;
-      } while (uVar4 < param_1->glyphs_used);
-    }
-    pbVar5 = param_1->unencoded;
-    uVar2 = uVar3;
-    if (param_1->unencoded_used != 0) {
-      do {
-        ft_mem_free(pFVar1,pbVar5->name);
-        pbVar5->name = (char *)0x0;
-        ft_mem_free(pFVar1,pbVar5->bitmap);
-        pbVar5->bitmap = (uchar *)0x0;
-        pbVar5 = pbVar5 + 1;
-        uVar4 = (int)uVar2 + 1;
-        uVar2 = (ulonglong)uVar4;
-      } while (uVar4 < param_1->unencoded_used);
-    }
-    ft_mem_free(pFVar1,param_1->glyphs);
-    param_1->glyphs = (bdf_glyph_t_ *)0x0;
-    ft_mem_free(pFVar1,param_1->unencoded);
-    pbVar5 = (param_1->overflow).glyphs;
-    param_1->unencoded = (bdf_glyph_t_ *)0x0;
-    uVar2 = uVar3;
-    if ((param_1->overflow).glyphs_used != 0) {
-      do {
-        ft_mem_free(pFVar1,pbVar5->name);
-        pbVar5->name = (char *)0x0;
-        ft_mem_free(pFVar1,pbVar5->bitmap);
-        pbVar5->bitmap = (uchar *)0x0;
-        pbVar5 = pbVar5 + 1;
-        uVar4 = (int)uVar2 + 1;
-        uVar2 = (ulonglong)uVar4;
-      } while (uVar4 < (param_1->overflow).glyphs_used);
-    }
-    ft_mem_free(pFVar1,(param_1->overflow).glyphs);
-    (param_1->overflow).glyphs = (bdf_glyph_t_ *)0x0;
-    hash_free(&param_1->proptbl,pFVar1);
-    pbVar6 = param_1->user_props;
-    if (param_1->nuser_props != 0) {
-      do {
-        ft_mem_free(pFVar1,pbVar6->name);
-        pbVar6->name = (char *)0x0;
-        if (pbVar6->format == 1) {
-          ft_mem_free(pFVar1,(pbVar6->value).atom);
-          (pbVar6->value).atom = (char *)0x0;
+        if (pbVar5->format == 1) {
+          ft_mem_free(memory,(pbVar5->value).atom);
+          (pbVar5->value).atom = (char *)0x0;
         }
-        uVar4 = (int)uVar3 + 1;
-        uVar3 = (ulonglong)uVar4;
-        pbVar6 = pbVar6 + 1;
-      } while (uVar4 < param_1->nuser_props);
+        uVar3 = (int)uVar2 + 1;
+        uVar2 = (ulonglong)uVar3;
+        pbVar5 = pbVar5 + 1;
+      } while (uVar3 < font->nuser_props);
     }
-    ft_mem_free(pFVar1,param_1->user_props);
-    param_1->user_props = (bdf_property_t_ *)0x0;
+    ft_mem_free(memory,font->user_props);
+    font->user_props = (bdf_property_t_ *)0x0;
   }
   return;
 }
@@ -2675,16 +2671,16 @@ void __cdecl bdf_free_font(bdf_font_t_ *param_1)
 
 // 1430FC000  bdf_get_font_property  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:2612)
 
-bdf_property_t_ * __cdecl bdf_get_font_property(bdf_font_t_ *param_1,char *param_2)
+bdf_property_t_ * __cdecl bdf_get_font_property(bdf_font_t_ *font,char *name)
 
 {
   _hashnode_ *p_Var1;
   
-  if ((((param_1 != (bdf_font_t_ *)0x0) && (param_1->props_size != 0)) && (param_2 != (char *)0x0))
-     && (*param_2 != '\0')) {
-    p_Var1 = hash_lookup(param_2,param_1->internal);
+  if ((((font != (bdf_font_t_ *)0x0) && (font->props_size != 0)) && (name != (char *)0x0)) &&
+     (*name != '\0')) {
+    p_Var1 = hash_lookup(name,font->internal);
     if (p_Var1 != (_hashnode_ *)0x0) {
-      return param_1->props + p_Var1->data;
+      return font->props + p_Var1->data;
     }
   }
   return (bdf_property_t_ *)0x0;

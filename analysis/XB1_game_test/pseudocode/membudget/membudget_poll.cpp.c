@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Membudget_GetTAStreamerMem(ulong64 *param_1,ulong64 *param_2)
+void __cdecl Membudget_GetTAStreamerMem(ulong64 *outFreeMem,ulong64 *outUsedMem)
 
 {
   undefined1 auStack_58 [32];
@@ -14,8 +14,8 @@ void __cdecl Membudget_GetTAStreamerMem(ulong64 *param_1,ulong64 *param_2)
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
   Stream_Alloc_GetMemInfo(&local_38);
-  *param_1 = local_38.unused[1] + local_38.unused[0];
-  *param_2 = local_38.meshes + local_38.images + local_38.generics;
+  *outFreeMem = local_38.unused[1] + local_38.unused[0];
+  *outUsedMem = local_38.meshes + local_38.images + local_38.generics;
   return;
 }
 
@@ -25,7 +25,7 @@ void __cdecl Membudget_GetTAStreamerMem(ulong64 *param_1,ulong64 *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl MemBudget_PollInternalLockedPortion(MemBudget_PollData *param_1,bool param_2)
+void __cdecl MemBudget_PollInternalLockedPortion(MemBudget_PollData *outPoll,bool opportuneHUDPoll)
 
 {
   int iVar1;
@@ -41,11 +41,11 @@ void __cdecl MemBudget_PollInternalLockedPortion(MemBudget_PollData *param_1,boo
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
   uVar2 = Mem_Paged_GetFreePhysicalSize();
-  (param_1->readings).pollValues[0] = uVar2;
+  (outPoll->readings).pollValues[0] = uVar2;
   uVar2 = XB3GetExecutableSize();
-  (param_1->readings).pollValues[3] = uVar2;
+  (outPoll->readings).pollValues[3] = uVar2;
   uVar2 = XB3GetUntrackedMem();
-  (param_1->readings).pollValues[4] = uVar2;
+  (outPoll->readings).pollValues[4] = uVar2;
   uVar2 = Mem_Paged_GetFreePhysicalSize();
   Stream_Alloc_GetMemInfo(&local_38);
   uVar6 = local_38.unused[0] + local_38.unused[1];
@@ -56,39 +56,39 @@ void __cdecl MemBudget_PollInternalLockedPortion(MemBudget_PollData *param_1,boo
   uVar4 = uVar3 + uVar2;
   uVar7 = local_38.meshes + local_38.images + local_38.generics + uVar6;
   if (uVar7 < uVar4) {
-    (param_1->readings).pollValues[10] = uVar4 - uVar7;
+    (outPoll->readings).pollValues[10] = uVar4 - uVar7;
   }
-  (param_1->readings).pollValues[6] = uVar4;
-  (param_1->readings).pollValues[9] = uVar6;
+  (outPoll->readings).pollValues[6] = uVar4;
+  (outPoll->readings).pollValues[9] = uVar6;
   uVar2 = Stream_Read_GetCommitSize();
-  (param_1->readings).pollValues[5] = uVar2;
+  (outPoll->readings).pollValues[5] = uVar2;
   uVar2 = XPak_GetCurrentWorkDataCommitSize();
-  (param_1->readings).pollValues[0x19] = uVar2;
+  (outPoll->readings).pollValues[0x19] = uVar2;
   lVar5 = R_RT_GetCommitSize();
-  (param_1->readings).pollValues[0xb] = lVar5;
+  (outPoll->readings).pollValues[0xb] = lVar5;
   uVar2 = Mem_Virtual_GetCommitSize();
-  (param_1->readings).pollValues[0xc] = uVar2;
+  (outPoll->readings).pollValues[0xc] = uVar2;
   uVar2 = PMem_GetTotalCommitOnAllocSize();
-  (param_1->readings).pollValues[0xd] = uVar2;
+  (outPoll->readings).pollValues[0xd] = uVar2;
   uVar2 = SD_GetCommitSizeAlwaysLoadedBanks();
   iVar1 = SND_GetTotalBankStreamBytesUsed();
-  (param_1->readings).pollValues[0x20] = uVar2;
-  (param_1->readings).pollValues[0x21] = (longlong)iVar1;
-  (param_1->readings).pollValues[0x1f] = (longlong)iVar1 + uVar2;
+  (outPoll->readings).pollValues[0x20] = uVar2;
+  (outPoll->readings).pollValues[0x21] = (longlong)iVar1;
+  (outPoll->readings).pollValues[0x1f] = (longlong)iVar1 + uVar2;
   uVar2 = SD_GetCommitSize();
-  (param_1->readings).pollValues[0x22] = uVar2;
+  (outPoll->readings).pollValues[0x22] = uVar2;
   uVar2 = MemCard_LargeFileBuffer_GetCommitSize();
-  (param_1->readings).pollValues[0xe] = uVar2;
+  (outPoll->readings).pollValues[0xe] = uVar2;
   uVar2 = R_GetLightGridCommitTotal();
-  (param_1->readings).pollValues[0xf] = uVar2;
+  (outPoll->readings).pollValues[0xf] = uVar2;
   uVar2 = R_GetLightMapCommitTotal();
-  (param_1->readings).pollValues[0x10] = uVar2;
+  (outPoll->readings).pollValues[0x10] = uVar2;
   uVar2 = Com_EmergencyMemory_GetCurrentAllocationSize();
-  (param_1->readings).pollValues[0x24] = uVar2;
+  (outPoll->readings).pollValues[0x24] = uVar2;
   uVar2 = XB3XMem_GetAuxMemFreeBytes();
-  (param_1->readings).pollValues[0x25] = uVar2;
-  DB_Zones_GetFootprintSizesForBudgeting(&param_1->zoneSizes);
-  DB_StreamingInfo_GetLastGoodAlwaysloadedTotals(&param_1->alwaysloadedTotals);
+  (outPoll->readings).pollValues[0x25] = uVar2;
+  DB_Zones_GetFootprintSizesForBudgeting(&outPoll->zoneSizes);
+  DB_StreamingInfo_GetLastGoodAlwaysloadedTotals(&outPoll->alwaysloadedTotals);
   return;
 }
 
@@ -97,31 +97,31 @@ void __cdecl MemBudget_PollInternalLockedPortion(MemBudget_PollData *param_1,boo
 // global s_bootTimePollDone 149ec995c HighGlobal bool (1)
 // global s_bootTimePoll 149ec9960 HighGlobal long64 (8)
 
-void __cdecl MemBudget_PollInternalUnlockedPortion(MemBudget_PollData *param_1)
+void __cdecl MemBudget_PollInternalUnlockedPortion(MemBudget_PollData *outPoll)
 
 {
-  MemBudget_PollArray *pMVar1;
-  long64 *plVar2;
+  MemBudget_PollArray *nowPoll;
+  long64 *plVar1;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
-  MemBudget_PollType MVar5;
-  ulong64 uVar6;
-  MemBudget_PollArray *pMVar7;
-  long64 lVar8;
-  uint *puVar9;
-  byte bVar10;
-  ulonglong uVar11;
-  AlwaysloadedTotals *pAVar12;
+  MemBudget_PollType MVar4;
+  ulong64 uVar5;
+  MemBudget_PollArray *pMVar6;
+  long64 lVar7;
+  uint *puVar8;
+  byte bVar9;
+  ulonglong uVar10;
+  AlwaysloadedTotals *pAVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  uint uVar15;
+  uint uVar14;
   
-  pAVar12 = &param_1->alwaysloadedTotals;
-  lVar14 = 0;
-  uVar15 = 0;
+  pAVar11 = &outPoll->alwaysloadedTotals;
+  lVar13 = 0;
+  uVar14 = 0;
   do {
-    MVar5 = MemBudget_GetPollTypeFromZoneFlagIndex(uVar15);
-    if (AuxMemFree < MVar5) {
+    MVar4 = MemBudget_GetPollTypeFromZoneFlagIndex(uVar14);
+    if (AuxMemFree < MVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x80,
                          ASSERT_TYPE_ASSERT,
@@ -130,9 +130,9 @@ void __cdecl MemBudget_PollInternalUnlockedPortion(MemBudget_PollData *param_1)
                          "pollType doesn\'t index ARRAY_COUNT( outArray.pollValues )\n\t%i not in [0, %i)"
                         );
     }
-    plVar2 = (param_1->readings).pollValues + MVar5;
-    *plVar2 = *plVar2 + (ulonglong)*(uint *)((longlong)(pAVar12 + -1) + 0x3c98);
-    if (AuxMemFree < MVar5) {
+    plVar1 = (outPoll->readings).pollValues + MVar4;
+    *plVar1 = *plVar1 + (ulonglong)*(uint *)((longlong)(pAVar11 + -1) + 0x3c98);
+    if (AuxMemFree < MVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x80,
                          ASSERT_TYPE_ASSERT,
@@ -141,10 +141,10 @@ void __cdecl MemBudget_PollInternalUnlockedPortion(MemBudget_PollData *param_1)
                          "pollType doesn\'t index ARRAY_COUNT( outArray.pollValues )\n\t%i not in [0, %i)"
                         );
     }
-    plVar2 = (param_1->readings).pollValues + MVar5;
-    *plVar2 = *plVar2 + (ulonglong)pAVar12->flagTotals[0];
-    lVar14 = lVar14 + (ulonglong)pAVar12->flagTotals[0];
-    if (AuxMemFree < MVar5) {
+    plVar1 = (outPoll->readings).pollValues + MVar4;
+    *plVar1 = *plVar1 + (ulonglong)pAVar11->flagTotals[0];
+    lVar13 = lVar13 + (ulonglong)pAVar11->flagTotals[0];
+    if (AuxMemFree < MVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x80,
                          ASSERT_TYPE_ASSERT,
@@ -153,70 +153,70 @@ void __cdecl MemBudget_PollInternalUnlockedPortion(MemBudget_PollData *param_1)
                          "pollType doesn\'t index ARRAY_COUNT( outArray.pollValues )\n\t%i not in [0, %i)"
                         );
     }
-    plVar2 = (param_1->readings).pollValues + MVar5;
-    *plVar2 = *plVar2 + (ulonglong)*(uint *)((longlong)(pAVar12 + -1) + 0x3d20);
-    uVar15 = uVar15 + 1;
-    pAVar12 = (AlwaysloadedTotals *)(pAVar12->flagTotals + 1);
-  } while (uVar15 < 0x20);
-  lVar14 = lVar14 + (param_1->readings).pollValues[0x21];
-  plVar2 = (param_1->readings).pollValues + 0x15;
-  *plVar2 = *plVar2 + (ulonglong)(param_1->zoneSizes).devSize;
-  plVar2 = (param_1->readings).pollValues + 0x17;
-  *plVar2 = *plVar2 + (ulonglong)(param_1->zoneSizes).serverSize;
-  uVar6 = DB_GpuTempMemCallbacks_GetTotalSize();
-  plVar2 = (param_1->readings).pollValues + 0x18;
-  *plVar2 = *plVar2 + uVar6;
-  puVar9 = (param_1->zoneSizes).devPatchSavings;
-  lVar8 = (param_1->readings).pollValues[0x15];
-  uVar11 = 0;
-  lVar13 = 0x20;
+    plVar1 = (outPoll->readings).pollValues + MVar4;
+    *plVar1 = *plVar1 + (ulonglong)*(uint *)((longlong)(pAVar11 + -1) + 0x3d20);
+    uVar14 = uVar14 + 1;
+    pAVar11 = (AlwaysloadedTotals *)(pAVar11->flagTotals + 1);
+  } while (uVar14 < 0x20);
+  lVar13 = lVar13 + (outPoll->readings).pollValues[0x21];
+  plVar1 = (outPoll->readings).pollValues + 0x15;
+  *plVar1 = *plVar1 + (ulonglong)(outPoll->zoneSizes).devSize;
+  plVar1 = (outPoll->readings).pollValues + 0x17;
+  *plVar1 = *plVar1 + (ulonglong)(outPoll->zoneSizes).serverSize;
+  uVar5 = DB_GpuTempMemCallbacks_GetTotalSize();
+  plVar1 = (outPoll->readings).pollValues + 0x18;
+  *plVar1 = *plVar1 + uVar5;
+  puVar8 = (outPoll->zoneSizes).devPatchSavings;
+  lVar7 = (outPoll->readings).pollValues[0x15];
+  uVar10 = 0;
+  lVar12 = 0x20;
   do {
-    uVar15 = *puVar9;
-    puVar9 = puVar9 + 1;
-    lVar8 = lVar8 - (ulonglong)uVar15;
-    (param_1->readings).pollValues[0x15] = lVar8;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
-  lVar13 = (param_1->readings).pollValues[6];
-  lVar3 = (param_1->readings).pollValues[10];
-  lVar4 = (param_1->readings).pollValues[9];
-  (param_1->readings).pollValues[7] = lVar14;
-  lVar14 = ((lVar13 - lVar3) - lVar4) - lVar14;
-  if (0 < lVar14) {
-    (param_1->readings).pollValues[8] = lVar14;
+    uVar14 = *puVar8;
+    puVar8 = puVar8 + 1;
+    lVar7 = lVar7 - (ulonglong)uVar14;
+    (outPoll->readings).pollValues[0x15] = lVar7;
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
+  lVar12 = (outPoll->readings).pollValues[6];
+  lVar2 = (outPoll->readings).pollValues[10];
+  lVar3 = (outPoll->readings).pollValues[9];
+  (outPoll->readings).pollValues[7] = lVar13;
+  lVar13 = ((lVar12 - lVar2) - lVar3) - lVar13;
+  if (0 < lVar13) {
+    (outPoll->readings).pollValues[8] = lVar13;
   }
   if (s_bootTimePollDone != false) {
-    pMVar1 = &param_1->readings;
-    pMVar7 = pMVar1;
-    lVar8 = s_bootTimePoll.pollValues[0];
+    nowPoll = &outPoll->readings;
+    pMVar6 = nowPoll;
+    lVar7 = s_bootTimePoll.pollValues[0];
     do {
-      bVar10 = (byte)uVar11;
-      if (bVar10 < 7) {
+      bVar9 = (byte)uVar10;
+      if (bVar9 < 7) {
 LAB_140b5c72b:
-        if ((bVar10 < 0x26) && ((0x20000003dfU >> (uVar11 & 0x3f) & 1) != 0)) goto LAB_140b5c736;
-        lVar8 = lVar8 + (*(longlong *)
-                          (((longlong)&s_bootTimePoll - (longlong)pMVar1) + (longlong)pMVar7) -
-                        pMVar7->pollValues[0]);
+        if ((bVar9 < 0x26) && ((0x20000003dfU >> (uVar10 & 0x3f) & 1) != 0)) goto LAB_140b5c736;
+        lVar7 = lVar7 + (*(longlong *)
+                          (((longlong)&s_bootTimePoll - (longlong)nowPoll) + (longlong)pMVar6) -
+                        pMVar6->pollValues[0]);
       }
       else {
-        if (9 < bVar10) {
-          if (bVar10 == 0x1f) goto LAB_140b5c74a;
-          if (1 < (byte)(bVar10 - 0x20)) goto LAB_140b5c72b;
+        if (9 < bVar9) {
+          if (bVar9 == 0x1f) goto LAB_140b5c74a;
+          if (1 < (byte)(bVar9 - 0x20)) goto LAB_140b5c72b;
         }
 LAB_140b5c736:
-        if (bVar10 == 0x21) {
-          lVar8 = lVar8 - pMVar7->pollValues[0];
+        if (bVar9 == 0x21) {
+          lVar7 = lVar7 - pMVar6->pollValues[0];
         }
       }
 LAB_140b5c74a:
-      uVar15 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar15;
-      pMVar7 = (MemBudget_PollArray *)(pMVar7->pollValues + 1);
-    } while (uVar15 < 0x26);
-    (param_1->readings).pollValues[1] = (lVar8 - (param_1->readings).pollValues[8]) - lVar4;
-    pMVar7 = MemBudget_BudgetFile_GetCurrentBudgets();
-    lVar8 = MemBudget_Poll_CalcFreeMemAfterBudgets(pMVar1,&s_bootTimePoll,pMVar7);
-    (param_1->readings).pollValues[2] = lVar8;
+      uVar14 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar14;
+      pMVar6 = (MemBudget_PollArray *)(pMVar6->pollValues + 1);
+    } while (uVar14 < 0x26);
+    (outPoll->readings).pollValues[1] = (lVar7 - (outPoll->readings).pollValues[8]) - lVar3;
+    pMVar6 = MemBudget_BudgetFile_GetCurrentBudgets();
+    lVar7 = MemBudget_Poll_CalcFreeMemAfterBudgets(nowPoll,&s_bootTimePoll,pMVar6);
+    (outPoll->readings).pollValues[2] = lVar7;
   }
   return;
 }
@@ -226,14 +226,14 @@ LAB_140b5c74a:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl MemBudget_Poll_Oneoff(MemBudget_PollData *param_1)
+void __cdecl MemBudget_Poll_Oneoff(MemBudget_PollData *outPoll)
 
 {
-  memset(param_1,0,0x3fd8);
+  memset(outPoll,0,0x3fd8);
   Sys_EnterCriticalSection(CRITSECT_STREAM_ALLOC);
-  MemBudget_PollInternalLockedPortion(param_1,false);
+  MemBudget_PollInternalLockedPortion(outPoll,false);
   Sys_LeaveCriticalSection(CRITSECT_STREAM_ALLOC);
-  MemBudget_PollInternalUnlockedPortion(param_1);
+  MemBudget_PollInternalUnlockedPortion(outPoll);
   return;
 }
 
@@ -323,7 +323,7 @@ void __cdecl MemBudget_Poll_Update(void)
 /* WARNING: Removing unreachable block (ram,0x000140b5d00a) */
 /* WARNING: Removing unreachable block (ram,0x000140b5cf45) */
 
-void __cdecl MemBudget_Poll_GetLastUpdateForHUD(MemBudget_PollData *param_1)
+void __cdecl MemBudget_Poll_GetLastUpdateForHUD(MemBudget_PollData *outPoll)
 
 {
   threadId_t tVar1;
@@ -342,7 +342,7 @@ void __cdecl MemBudget_Poll_GetLastUpdateForHUD(MemBudget_PollData *param_1)
   while (s_hudPollLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  memcpy(param_1,&s_lastUpdatePoll,0x3fd8);
+  memcpy(outPoll,&s_lastUpdatePoll,0x3fd8);
   if (s_hudPollLock.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -465,17 +465,17 @@ MemBudget_PollArray * __cdecl MemBudget_Poll_GetBootPoll(void)
 
 // 140B5D0B0  MemBudget_Poll_GetParentPollType  (membudget/membudget_poll.cpp:364)
 
-MemBudget_PollType __cdecl MemBudget_Poll_GetParentPollType(MemBudget_PollType param_1)
+MemBudget_PollType __cdecl MemBudget_Poll_GetParentPollType(MemBudget_PollType pollType)
 
 {
-  if (StreamTotal < param_1) {
-    if (param_1 < StreamOverhead) {
+  if (StreamTotal < pollType) {
+    if (pollType < StreamOverhead) {
       return StreamTotal;
     }
-    if (param_1 == SDBanks) {
+    if (pollType == SDBanks) {
       return SDBanksProjection;
     }
-    if ((byte)(param_1 - SDBanksAlwaysloaded) < 2) {
+    if ((byte)(pollType - SDBanksAlwaysloaded) < 2) {
       return SDBanks;
     }
   }
@@ -485,10 +485,10 @@ MemBudget_PollType __cdecl MemBudget_Poll_GetParentPollType(MemBudget_PollType p
 
 // 140B5D4A0  MemBudget_Poll_UseBootValueForBudget  (membudget/membudget_poll.cpp:433)
 
-bool __cdecl MemBudget_Poll_UseBootValueForBudget(MemBudget_PollType param_1)
+bool __cdecl MemBudget_Poll_UseBootValueForBudget(MemBudget_PollType pollType)
 
 {
-  if ((param_1 != StreamOverhead) && (param_1 != GPUTempFastfiles)) {
+  if ((pollType != StreamOverhead) && (pollType != GPUTempFastfiles)) {
     return false;
   }
   return true;
@@ -497,7 +497,8 @@ bool __cdecl MemBudget_Poll_UseBootValueForBudget(MemBudget_PollType param_1)
 
 // 140B5C850  MemBudget_Poll_CalcFreeMem  (membudget/membudget_poll.cpp:447)
 
-long64 __cdecl MemBudget_Poll_CalcFreeMem(MemBudget_PollArray *param_1,MemBudget_PollArray *param_2)
+long64 __cdecl
+MemBudget_Poll_CalcFreeMem(MemBudget_PollArray *nowPoll,MemBudget_PollArray *bootPoll)
 
 {
   byte bVar1;
@@ -506,15 +507,15 @@ long64 __cdecl MemBudget_Poll_CalcFreeMem(MemBudget_PollArray *param_1,MemBudget
   longlong lVar4;
   long64 lVar5;
   
-  lVar5 = param_2->pollValues[0];
+  lVar5 = bootPoll->pollValues[0];
   uVar3 = 0;
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)bootPoll - (longlong)nowPoll;
   do {
     bVar1 = (byte)uVar3;
     if (bVar1 < 7) {
 LAB_140b5c879:
       if ((bVar1 < 0x26) && ((0x20000003dfU >> (uVar3 & 0x3f) & 1) != 0)) goto LAB_140b5c883;
-      lVar5 = lVar5 + (*(longlong *)(lVar4 + (longlong)param_1) - param_1->pollValues[0]);
+      lVar5 = lVar5 + (*(longlong *)(lVar4 + (longlong)nowPoll) - nowPoll->pollValues[0]);
     }
     else {
       if (9 < bVar1) {
@@ -523,13 +524,13 @@ LAB_140b5c879:
       }
 LAB_140b5c883:
       if (bVar1 == 0x21) {
-        lVar5 = lVar5 - param_1->pollValues[0];
+        lVar5 = lVar5 - nowPoll->pollValues[0];
       }
     }
 LAB_140b5c896:
     uVar2 = (int)uVar3 + 1;
     uVar3 = (ulonglong)uVar2;
-    param_1 = (MemBudget_PollArray *)((longlong)param_1 + 8);
+    nowPoll = (MemBudget_PollArray *)((longlong)nowPoll + 8);
     if (0x25 < uVar2) {
       return lVar5;
     }
@@ -539,28 +540,29 @@ LAB_140b5c896:
 
 // 140B5D0E0  MemBudget_Poll_HasParentBudget  (membudget/membudget_poll.cpp:470)
 
-bool __cdecl MemBudget_Poll_HasParentBudget(MemBudget_PollArray *param_1,MemBudget_PollType param_2)
+bool __cdecl
+MemBudget_Poll_HasParentBudget(MemBudget_PollArray *budgets,MemBudget_PollType pollType)
 
 {
   ulong64 uVar1;
   
   do {
-    if (param_2 < StreamAlwaysloaded) {
+    if (pollType < StreamAlwaysloaded) {
       return false;
     }
-    if (param_2 < StreamOverhead) {
-      param_2 = StreamTotal;
+    if (pollType < StreamOverhead) {
+      pollType = StreamTotal;
     }
-    else if (param_2 == SDBanks) {
-      param_2 = SDBanksProjection;
+    else if (pollType == SDBanks) {
+      pollType = SDBanksProjection;
     }
     else {
-      if (1 < (byte)(param_2 - SDBanksAlwaysloaded)) {
+      if (1 < (byte)(pollType - SDBanksAlwaysloaded)) {
         return false;
       }
-      param_2 = SDBanks;
+      pollType = SDBanks;
     }
-    uVar1 = MemBudget_PollArray_Get(param_1,param_2);
+    uVar1 = MemBudget_PollArray_Get(budgets,pollType);
   } while (uVar1 == 0);
   return true;
 }
@@ -570,7 +572,7 @@ bool __cdecl MemBudget_Poll_HasParentBudget(MemBudget_PollArray *param_1,MemBudg
 
 long64 __cdecl
 MemBudget_Poll_CalcFreeMemAfterBudgets
-          (MemBudget_PollArray *param_1,MemBudget_PollArray *param_2,MemBudget_PollArray *param_3)
+          (MemBudget_PollArray *nowPoll,MemBudget_PollArray *bootPoll,MemBudget_PollArray *budgets)
 
 {
   longlong lVar1;
@@ -579,14 +581,14 @@ MemBudget_Poll_CalcFreeMemAfterBudgets
   byte bVar4;
   uint uVar5;
   ulonglong uVar6;
-  MemBudget_PollType MVar7;
-  long64 lVar8;
+  MemBudget_PollType pollType;
+  long64 lVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
   
-  lVar8 = param_2->pollValues[0];
+  lVar7 = bootPoll->pollValues[0];
   uVar6 = 0;
-  lVar10 = (longlong)param_2 - (longlong)param_1;
+  lVar9 = (longlong)bootPoll - (longlong)nowPoll;
   do {
     bVar4 = (byte)uVar6;
     if (0x25 < bVar4) {
@@ -598,25 +600,25 @@ MemBudget_Poll_CalcFreeMemAfterBudgets
                          "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                         );
     }
-    lVar1 = param_3->pollValues[uVar6 & 0xff];
+    lVar1 = budgets->pollValues[uVar6 & 0xff];
     if (bVar4 < 7) {
 LAB_140b5c957:
       if ((bVar4 < 0x26) && ((0x20000003dfU >> (uVar6 & 0x3f) & 1) != 0)) goto LAB_140b5c96a;
-      lVar9 = lVar8 + *(longlong *)(lVar10 + (longlong)param_1);
+      lVar8 = lVar7 + *(longlong *)(lVar9 + (longlong)nowPoll);
       if (lVar1 == 0) {
         if ((bVar4 != 10) && (bVar4 != 0x18)) {
-          lVar8 = lVar9 - param_1->pollValues[0];
+          lVar7 = lVar8 - nowPoll->pollValues[0];
         }
       }
       else {
-        lVar8 = lVar9 - lVar1;
+        lVar7 = lVar8 - lVar1;
       }
     }
     else {
       if (bVar4 < 10) {
 LAB_140b5c96a:
         if (bVar4 == 0x21) {
-          lVar8 = lVar8 - param_1->pollValues[0];
+          lVar7 = lVar7 - nowPoll->pollValues[0];
           goto LAB_140b5ca52;
         }
       }
@@ -627,35 +629,35 @@ LAB_140b5c96a:
       if (lVar1 != 0) {
         if (6 < bVar4) {
           if (bVar4 < 10) {
-            MVar7 = StreamTotal;
+            pollType = StreamTotal;
           }
           else if (bVar4 == 0x1f) {
-            MVar7 = SDBanksProjection;
+            pollType = SDBanksProjection;
           }
           else {
             if (1 < (byte)(bVar4 - 0x20)) goto LAB_140b5c9cc;
-            MVar7 = SDBanks;
+            pollType = SDBanks;
           }
-          uVar3 = MemBudget_PollArray_Get(param_3,MVar7);
-          if ((uVar3 != 0) || (bVar2 = MemBudget_Poll_HasParentBudget(param_3,MVar7), bVar2))
+          uVar3 = MemBudget_PollArray_Get(budgets,pollType);
+          if ((uVar3 != 0) || (bVar2 = MemBudget_Poll_HasParentBudget(budgets,pollType), bVar2))
           goto LAB_140b5ca52;
         }
 LAB_140b5c9cc:
-        if (*(longlong *)(lVar10 + (longlong)param_1) != 0) {
+        if (*(longlong *)(lVar9 + (longlong)nowPoll) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_poll.cpp",
                              0x20a,ASSERT_TYPE_ASSERT,"( bootPoll.pollValues[i] ) == ( 0 )",
                              "%s == %s\n\t%llu, %llu");
         }
-        lVar8 = lVar8 + (param_1->pollValues[0] - lVar1);
+        lVar7 = lVar7 + (nowPoll->pollValues[0] - lVar1);
       }
     }
 LAB_140b5ca52:
     uVar5 = (int)uVar6 + 1;
     uVar6 = (ulonglong)uVar5;
-    param_1 = (MemBudget_PollArray *)((longlong)param_1 + 8);
+    nowPoll = (MemBudget_PollArray *)((longlong)nowPoll + 8);
     if (0x25 < uVar5) {
-      return lVar8;
+      return lVar7;
     }
   } while( true );
 }
@@ -668,15 +670,15 @@ LAB_140b5ca52:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl MemBudget_Poll_Dump(bool param_1)
+void __cdecl MemBudget_Poll_Dump(bool dumpFromFatalError)
 
 {
   ulong64 uVar1;
   char *pcVar2;
   MemBudget_PollArray *pMVar3;
-  MemBudget_PollType MVar4;
+  MemBudget_PollType type;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
   undefined1 auStackY_4038 [32];
   MemBudget_PollData local_3ff8;
   ulonglong local_18;
@@ -685,7 +687,7 @@ void __cdecl MemBudget_Poll_Dump(bool param_1)
   local_10 = 0x140b5cc60;
   local_18 = __security_cookie ^ (ulonglong)auStackY_4038;
   memset(&local_3ff8,0,0x3fd8);
-  if (param_1) {
+  if (dumpFromFatalError) {
     MemBudget_PollInternalLockedPortion(&local_3ff8,false);
   }
   else {
@@ -698,10 +700,10 @@ void __cdecl MemBudget_Poll_Dump(bool param_1)
                    "----------------------------------------------------------------------------------------------------------------------\n"
                    );
   Com_MemDumpPrintf("Budget Poll at Boot Time:\n");
-  uVar6 = 0;
   uVar5 = 0;
+  uVar4 = 0;
   do {
-    if (AuxMemFree < (MemBudget_PollType)uVar5) {
+    if (AuxMemFree < (MemBudget_PollType)uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f,
                          ASSERT_TYPE_ASSERT,
@@ -710,22 +712,22 @@ void __cdecl MemBudget_Poll_Dump(bool param_1)
                          "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = s_bootTimePoll.pollValues[uVar5 & 0xff];
-    pcVar2 = MemBudget_GetPollTypeName((MemBudget_PollType)uVar5);
+    uVar1 = s_bootTimePoll.pollValues[uVar4 & 0xff];
+    pcVar2 = MemBudget_GetPollTypeName((MemBudget_PollType)uVar4);
     Com_MemDumpStatsLine(pcVar2,uVar1);
-    uVar5 = uVar5 + 1;
-  } while (uVar5 < 0x26);
+    uVar4 = uVar4 + 1;
+  } while (uVar4 < 0x26);
   Com_MemDumpPrintf(
                    "----------------------------------------------------------------------------------------------------------------------\n"
                    );
   Com_MemDumpPrintf("Last Runtime Budget Poll:\n");
   pMVar3 = MemBudget_BudgetFile_GetCurrentBudgets();
   do {
-    uVar1 = local_3ff8.readings.pollValues[(int)uVar6];
-    MVar4 = (MemBudget_PollType)uVar6;
-    pcVar2 = MemBudget_GetPollTypeName(MVar4);
+    uVar1 = local_3ff8.readings.pollValues[(int)uVar5];
+    type = (MemBudget_PollType)uVar5;
+    pcVar2 = MemBudget_GetPollTypeName(type);
     Com_MemDumpStatsLine(pcVar2,uVar1);
-    if (AuxMemFree < MVar4) {
+    if (AuxMemFree < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f,
                          ASSERT_TYPE_ASSERT,
@@ -734,14 +736,14 @@ void __cdecl MemBudget_Poll_Dump(bool param_1)
                          "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = pMVar3->pollValues[uVar6 & 0xff];
+    uVar1 = pMVar3->pollValues[uVar5 & 0xff];
     if (uVar1 != 0) {
-      MemBudget_GetPollTypeName(MVar4);
+      MemBudget_GetPollTypeName(type);
       pcVar2 = va("%s Budget");
       Com_MemDumpStatsLine(pcVar2,uVar1);
     }
-    uVar6 = uVar6 + 1;
-  } while (uVar6 < 0x26);
+    uVar5 = uVar5 + 1;
+  } while (uVar5 < 0x26);
   Com_MemDumpPrintf(
                    "----------------------------------------------------------------------------------------------------------------------\n"
                    );

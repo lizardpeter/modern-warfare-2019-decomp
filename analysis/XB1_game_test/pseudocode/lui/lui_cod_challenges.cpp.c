@@ -2,55 +2,55 @@
 
 // 1424780E0  LUI_CoD_LuaCall_SendChallengeUserEvent  (lui/lui_cod_challenges.cpp:14)
 
-int __cdecl LUI_CoD_LuaCall_SendChallengeUserEvent(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SendChallengeUserEvent(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar4;
-  char *pcVar5;
+  char *eventName;
+  char *eventParams;
   OnlineChallengesManager *this;
-  XUID XVar6;
+  XUID XVar4;
   undefined1 local_res10 [8];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 == 3) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isstring(param_1,2);
+              iVar2 = lua_isstring(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_isstring(param_1,3);
+                iVar2 = lua_isstring(luaVM,3);
                 if (iVar2 != 0) {
                   bVar1 = LiveStorage_IsTimeSynced();
                   if (bVar1) {
-                    iVar2 = lua_tointeger32(param_1,1);
-                    pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-                    pcVar5 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                    iVar2 = lua_tointeger32(luaVM,1);
+                    eventName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+                    eventParams = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                     this = OnlineChallengesManager::GetInstance();
                     uVar3 = LiveStorage_GetUTC();
-                    XVar6 = Live_GetXuid((int)local_res10);
+                    XVar4 = Live_GetXuid((int)local_res10);
                     /* WARNING: Load size is inaccurate */
                     OnlineChallengesManager::RecordEventForPlayer
-                              (this,iVar2,(XUID)*XVar6.m_id,pcVar4,pcVar5,(ulonglong)uVar3);
+                              (this,iVar2,(XUID)*XVar4.m_id,eventName,eventParams,(ulonglong)uVar3);
                   }
                 }
               }
             }
           }
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -60,7 +60,7 @@ int __cdecl LUI_CoD_LuaCall_SendChallengeUserEvent(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Challenges.SendUserEvent( <controllerIndex>, <eventname>, <eventdata> )\n");
 }
 
@@ -81,29 +81,29 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1424782C0  LUI_CoD_LuaCall_ActivateOnlineChallenge  (lui/lui_cod_challenges.cpp:36)
 
-int __cdecl LUI_CoD_LuaCall_ActivateOnlineChallenge(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ActivateOnlineChallenge(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            lua_isstring(param_1,2);
+            lua_isstring(luaVM,2);
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -112,35 +112,35 @@ int __cdecl LUI_CoD_LuaCall_ActivateOnlineChallenge(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Challenges.Activate( <controllerIndex>, <achievementname> )\n");
+  luaL_error(luaVM,"USAGE: Challenges.Activate( <controllerIndex>, <achievementname> )\n");
 }
 
 
 // 142478390  LUI_CoD_LuaCall_DeactivateOnlineChallenge  (lui/lui_cod_challenges.cpp:51)
 
-int __cdecl LUI_CoD_LuaCall_DeactivateOnlineChallenge(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_DeactivateOnlineChallenge(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            lua_isstring(param_1,2);
+            lua_isstring(luaVM,2);
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -149,13 +149,13 @@ int __cdecl LUI_CoD_LuaCall_DeactivateOnlineChallenge(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Challenges.Deactivate( <controllerIndex>, <achievementname> )\n");
+  luaL_error(luaVM,"USAGE: Challenges.Deactivate( <controllerIndex>, <achievementname> )\n");
 }
 
 
 // 142478460  LUI_CoD_LuaCall_ChallengeDataFetched  (lui/lui_cod_challenges.cpp:66)
 
-int __cdecl LUI_CoD_LuaCall_ChallengeDataFetched(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ChallengeDataFetched(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -163,33 +163,33 @@ int __cdecl LUI_CoD_LuaCall_ChallengeDataFetched(lua_State *param_1)
   OnlineChallengesManager *this;
   int iVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 1) {
 LAB_142478489:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Challenges.DataFetched( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Challenges.DataFetched( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_142478489;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_tointeger32(param_1,1);
+      iVar2 = lua_tointeger32(luaVM,1);
       this = OnlineChallengesManager::GetInstance();
       bVar1 = OnlineChallengesManager::ChallengeProgressFetched(this,iVar2);
-      lua_pushboolean(param_1,(uint)bVar1);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_1424784e6;
     }
   }
   iVar3 = 0;
 LAB_1424784e6:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -199,24 +199,24 @@ LAB_1424784e6:
 
 // 142478550  LUI_CoD_LuaCall_GetChallengeByIndex  (lui/lui_cod_challenges.cpp:84)
 
-int __cdecl LUI_CoD_LuaCall_GetChallengeByIndex(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetChallengeByIndex(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        lua_isnumber(param_1,1);
+        lua_isnumber(luaVM,1);
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -224,30 +224,30 @@ int __cdecl LUI_CoD_LuaCall_GetChallengeByIndex(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Challenges.GetChallengeByIndex( <challengeIndex> )\n");
+  luaL_error(luaVM,"USAGE: Challenges.GetChallengeByIndex( <challengeIndex> )\n");
 }
 
 
 // 1424785F0  LUI_CoD_LuaCall_GetChallengeByName  (lui/lui_cod_challenges.cpp:98)
 
-int __cdecl LUI_CoD_LuaCall_GetChallengeByName(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetChallengeByName(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 2) {
-        lua_isstring(param_1,1);
+        lua_isstring(luaVM,1);
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -255,17 +255,17 @@ int __cdecl LUI_CoD_LuaCall_GetChallengeByName(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Challenges.GetChallengeByName( <challengeName> )\n");
+  luaL_error(luaVM,"USAGE: Challenges.GetChallengeByName( <challengeName> )\n");
 }
 
 
 // 142478690  LUI_CoD_RegisterChallengesFunctions  (lui/lui_cod_challenges.cpp:126)
 
-void __cdecl LUI_CoD_RegisterChallengesFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterChallengesFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Challenges",Challenges_Methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Challenges",Challenges_Methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

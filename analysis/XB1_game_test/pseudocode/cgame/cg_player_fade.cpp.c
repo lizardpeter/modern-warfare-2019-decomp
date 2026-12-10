@@ -18,17 +18,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CGPlayerFadeClientData * __cdecl CG_PlayerFade_GetClientData(LocalClientNum_t param_1)
+CGPlayerFadeClientData * __cdecl CG_PlayerFade_GetClientData(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_player_fade.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgPlayerFade.clientData + (int)param_1;
+  return s_cgPlayerFade.clientData + (int)localClientNum;
 }
 
 
@@ -36,12 +36,12 @@ CGPlayerFadeClientData * __cdecl CG_PlayerFade_GetClientData(LocalClientNum_t pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_PlayerFade_IsPlayerFadedOut(LocalClientNum_t param_1)
+bool __cdecl CG_PlayerFade_IsPlayerFadedOut(LocalClientNum_t localClientNum)
 
 {
   CGPlayerFadeClientData *pCVar1;
   
-  pCVar1 = CG_PlayerFade_GetClientData(param_1);
+  pCVar1 = CG_PlayerFade_GetClientData(localClientNum);
   return (pCVar1->gfxData).transitionFactor == 0xff;
 }
 
@@ -50,12 +50,12 @@ bool __cdecl CG_PlayerFade_IsPlayerFadedOut(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerFade_Init(LocalClientNum_t param_1)
+void __cdecl CG_PlayerFade_Init(LocalClientNum_t localClientNum)
 
 {
   GfxPlayerFadeEntityData *pGVar1;
   
-  pGVar1 = &CG_PlayerFade_GetClientData(param_1)->gfxData;
+  pGVar1 = &CG_PlayerFade_GetClientData(localClientNum)->gfxData;
   pGVar1->entNum = 0;
   pGVar1->applyTransitionFactor = false;
   pGVar1->transitionFactor = '\0';
@@ -69,7 +69,7 @@ void __cdecl CG_PlayerFade_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerFade_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_PlayerFade_Shutdown(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -80,13 +80,13 @@ void __cdecl CG_PlayerFade_Shutdown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerFade_Update(LocalClientNum_t param_1)
+void __cdecl CG_PlayerFade_Update(LocalClientNum_t localClientNum)
 
 {
-  GfxPlayerFadeEntityData *pGVar1;
+  GfxPlayerFadeEntityData *playerFadeData;
   
-  pGVar1 = &CG_PlayerFade_GetClientData(param_1)->gfxData;
-  R_UpdatePlayerFadeEntityData(pGVar1);
+  playerFadeData = &CG_PlayerFade_GetClientData(localClientNum)->gfxData;
+  R_UpdatePlayerFadeEntityData(playerFadeData);
   return;
 }
 
@@ -95,28 +95,29 @@ void __cdecl CG_PlayerFade_Update(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerFade_SetFadeValue(LocalClientNum_t param_1,uint param_2,float param_3)
+void __cdecl
+CG_PlayerFade_SetFadeValue(LocalClientNum_t localClientNum,uint entNum,float normalizedValue)
 
 {
   uchar uVar1;
   CGPlayerFadeClientData *pCVar2;
   
-  pCVar2 = CG_PlayerFade_GetClientData(param_1);
-  if (param_2 == 0x7ff) {
+  pCVar2 = CG_PlayerFade_GetClientData(localClientNum);
+  if (entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_player_fade.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"( entNum ) != ( ENTITYNUM_NONE )","%s != %s\n\t%u, %u");
   }
-  if (0x9c5 < param_2) {
+  if (0x9c5 < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_player_fade.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"( entNum ) <= ( ENTITYNUM_CLIENTMODEL_END )",
                        "entNum not in [0, ENTITYNUM_CLIENTMODEL_END]\n\t%u not in [0, %u]");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
-    uVar1 = (uchar)(int)(param_3 * 255.0);
+  if ((0.0 <= normalizedValue) && (normalizedValue <= 1.0)) {
+    uVar1 = (uchar)(int)(normalizedValue * 255.0);
     (pCVar2->gfxData).transitionFactor = uVar1;
-    (pCVar2->gfxData).entNum = param_2;
+    (pCVar2->gfxData).entNum = entNum;
     (pCVar2->gfxData).applyTransitionFactor = uVar1 != '\0';
     return;
   }

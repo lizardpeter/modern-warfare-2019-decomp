@@ -238,7 +238,7 @@ void __cdecl SentientHandle::Init(void)
 /* WARNING: Removing unreachable block (ram,0x000141202ebc) */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl EntHandleDissociateInternal(EntHandleList *param_1)
+void __cdecl EntHandleDissociateInternal(EntHandleList *entHandleList)
 
 {
   ushort uVar1;
@@ -250,7 +250,7 @@ void __cdecl EntHandleDissociateInternal(EntHandleList *param_1)
   uint uVar7;
   uint uVar8;
   
-  uVar1 = param_1->infoIndex;
+  uVar1 = entHandleList->infoIndex;
   if (uVar1 != 0) {
     TVar5 = Sys_GetCurrentThreadContext();
     bVar4 = Sys_IsServerUserMoveWorker();
@@ -281,7 +281,7 @@ void __cdecl EntHandleDissociateInternal(EntHandleList *param_1)
                          ASSERT_TYPE_ASSERT,"(unsigned)( infoIndexHead ) < (unsigned)( 4096 )",
                          "infoIndexHead doesn\'t index ENT_HANDLE_COUNT\n\t%i not in [0, %i)");
     }
-    param_1->infoIndex = 0;
+    entHandleList->infoIndex = 0;
     uVar8 = uVar7;
     while( true ) {
       pEVar6 = s_entHandleInfoArray + uVar8;
@@ -346,12 +346,12 @@ void __cdecl EntHandleDissociateInternal(EntHandleList *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl EntHandleDissociate(gentity_s *param_1)
+void __cdecl EntHandleDissociate(gentity_s *ent)
 
 {
   short sVar1;
   
-  sVar1 = G_GetEntityIndex(param_1);
+  sVar1 = G_GetEntityIndex(ent);
   EntHandleDissociateInternal(s_entitiesHandleList + sVar1);
   return;
 }
@@ -387,13 +387,13 @@ void __cdecl EntHandleDissociate(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SentientHandleDissociate(sentient_s *param_1)
+void __cdecl SentientHandleDissociate(sentient_s *sentient)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"( sentient )","%s");
@@ -403,9 +403,9 @@ void __cdecl SentientHandleDissociate(sentient_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"( level.sentients )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)level.sentients) +
+  lVar1 = ((longlong)sentient - (longlong)level.sentients) +
           SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_1 - (longlong)level.sentients),8);
+                 SEXT816((longlong)sentient - (longlong)level.sentients),8);
   uVar2 = (lVar1 >> 7) - (lVar1 >> 0x3f);
   if (level.maxSentients <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -429,7 +429,7 @@ void __cdecl SentientHandleDissociate(sentient_s *param_1)
 /* WARNING: Removing unreachable block (ram,0x00014120344c) */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl RemoveEntHandleInfo(EntHandleList *param_1,uint param_2)
+void __cdecl RemoveEntHandleInfo(EntHandleList *entHandleList,uint oldInfoIndex)
 
 {
   ThreadContext TVar1;
@@ -437,7 +437,7 @@ void __cdecl RemoveEntHandleInfo(EntHandleList *param_1,uint param_2)
   ThreadContext TVar3;
   bool bVar4;
   
-  if (param_2 != 0) {
+  if (oldInfoIndex != 0) {
     TVar3 = Sys_GetCurrentThreadContext();
     LOCK();
     bVar4 = s_entHandleInfoOwnership != 0x1c;
@@ -454,37 +454,37 @@ void __cdecl RemoveEntHandleInfo(EntHandleList *param_1,uint param_2)
                          "( Sys_InterlockedCompareExchange( &s_entHandleInfoOwnership, ctx, INVALID_THREAD_CONTEXT ) == INVALID_THREAD_CONTEXT )"
                          ,"%s");
     }
-    if (param_1->infoIndex == param_2) {
+    if (entHandleList->infoIndex == oldInfoIndex) {
       uVar2 = 0;
-      if (s_entHandleInfoArray[param_2].next != param_2) {
-        uVar2 = s_entHandleInfoArray[param_2].next;
+      if (s_entHandleInfoArray[oldInfoIndex].next != oldInfoIndex) {
+        uVar2 = s_entHandleInfoArray[oldInfoIndex].next;
       }
-      param_1->infoIndex = uVar2;
+      entHandleList->infoIndex = uVar2;
     }
-    if (s_entHandleInfoArray[param_2].handle == (void *)0x0) {
+    if (s_entHandleInfoArray[oldInfoIndex].handle == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0xf5,
                          ASSERT_TYPE_ASSERT,"(info->handle)","%s\n\toldInfoIndex: %d, info: %p");
     }
     bVar4 = s_usedEntHandle == 0;
-    s_entHandleInfoArray[param_2].handle = (void *)0x0;
+    s_entHandleInfoArray[oldInfoIndex].handle = (void *)0x0;
     if (bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0xf7,
                          ASSERT_TYPE_ASSERT,"( s_usedEntHandle )","%s");
     }
-    uVar2 = s_entHandleInfoArray[param_2].prev;
+    uVar2 = s_entHandleInfoArray[oldInfoIndex].prev;
     s_usedEntHandle = s_usedEntHandle - 1;
-    s_entHandleInfoArray[s_entHandleInfoArray[param_2].next].prev = uVar2;
-    s_entHandleInfoArray[uVar2].next = s_entHandleInfoArray[param_2].next;
-    s_entHandleInfoArray[param_2].next = (ushort)s_entHandleInfoHead;
+    s_entHandleInfoArray[s_entHandleInfoArray[oldInfoIndex].next].prev = uVar2;
+    s_entHandleInfoArray[uVar2].next = s_entHandleInfoArray[oldInfoIndex].next;
+    s_entHandleInfoArray[oldInfoIndex].next = (ushort)s_entHandleInfoHead;
     LOCK();
     bVar4 = TVar3 == s_entHandleInfoOwnership;
     if (bVar4) {
       s_entHandleInfoOwnership = 0x1c;
     }
     UNLOCK();
-    s_entHandleInfoHead = param_2;
+    s_entHandleInfoHead = oldInfoIndex;
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x105,
@@ -507,7 +507,7 @@ void __cdecl RemoveEntHandleInfo(EntHandleList *param_1,uint param_2)
 /* WARNING: Removing unreachable block (ram,0x0001412029cc) */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl AddEntHandleInfo(EntHandleList *param_1,void *param_2,uint *param_3)
+bool __cdecl AddEntHandleInfo(EntHandleList *entHandleList,void *handle,uint *outInfoIndex)
 
 {
   ushort uVar1;
@@ -546,15 +546,15 @@ bool __cdecl AddEntHandleInfo(EntHandleList *param_1,void *param_2,uint *param_3
     uVar2 = s_maxUsedEntHandle;
   }
   uVar6 = s_entHandleInfoArray[uVar7].next;
-  s_entHandleInfoArray[uVar7].handle = param_2;
-  uVar1 = param_1->infoIndex;
+  s_entHandleInfoArray[uVar7].handle = handle;
+  uVar1 = entHandleList->infoIndex;
   s_entHandleInfoHead = (uint)uVar6;
   uVar6 = (ushort)uVar3;
   s_maxUsedEntHandle = uVar2;
   if (uVar1 == 0) {
     s_entHandleInfoArray[uVar7].next = uVar6;
     s_entHandleInfoArray[uVar7].prev = uVar6;
-    param_1->infoIndex = uVar6;
+    entHandleList->infoIndex = uVar6;
   }
   else {
     s_entHandleInfoArray[uVar7].next = s_entHandleInfoArray[uVar1].next;
@@ -575,7 +575,7 @@ bool __cdecl AddEntHandleInfo(EntHandleList *param_1,void *param_2,uint *param_3
                        "( Sys_InterlockedCompareExchange( &s_entHandleInfoOwnership, INVALID_THREAD_CONTEXT, ctx ) == ctx )"
                        ,"%s");
   }
-  *param_3 = uVar3;
+  *outInfoIndex = uVar3;
   return true;
 }
 
@@ -884,7 +884,7 @@ short __thiscall UsableHandle::entnum(UsableHandle *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall EntHandle::setEnt(EntHandle *this,gentity_s *param_1)
+void __thiscall EntHandle::setEnt(EntHandle *this,gentity_s *ent)
 
 {
   bool bVar1;
@@ -953,12 +953,12 @@ void __thiscall EntHandle::setEnt(EntHandle *this,gentity_s *param_1)
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      if (param_1 == g_entities + ((ulonglong)this->number - 1)) {
+      if (ent == g_entities + ((ulonglong)this->number - 1)) {
         return;
       }
       sVar2 = G_GetEntityIndex(g_entities + ((ulonglong)this->number - 1));
       RemoveEntHandleInfo(s_entitiesHandleList + sVar2,(uint)this->infoIndex);
-      if (param_1 == (gentity_s *)0x0) {
+      if (ent == (gentity_s *)0x0) {
         this->number = 0;
         this->infoIndex = 0;
         return;
@@ -966,11 +966,11 @@ void __thiscall EntHandle::setEnt(EntHandle *this,gentity_s *param_1)
       goto LAB_141205038;
     }
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
     return;
   }
 LAB_141205038:
-  sVar2 = G_GetEntityIndex(param_1);
+  sVar2 = G_GetEntityIndex(ent);
   bVar1 = AddEntHandleInfo(s_entitiesHandleList + sVar2,this,(uint *)local_res8);
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa0928);
@@ -1012,7 +1012,7 @@ LAB_141205038:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall SentientHandle::setSentient(SentientHandle *this,sentient_s *param_1)
+void __thiscall SentientHandle::setSentient(SentientHandle *this,sentient_s *sentient)
 
 {
   longlong lVar1;
@@ -1022,27 +1022,27 @@ void __thiscall SentientHandle::setSentient(SentientHandle *this,sentient_s *par
   ulonglong uVar5;
   ushort local_res18 [8];
   
-  if (level.sentients == (sentient_s *)0x0) {
+  if (::level.sentients == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x16c,
                        ASSERT_TYPE_ASSERT,"( level.sentients )","%s");
   }
   iVar3 = isDefined(this);
   if (iVar3 == 0) {
-    if (param_1 == (sentient_s *)0x0) {
+    if (sentient == (sentient_s *)0x0) {
       return;
     }
   }
   else {
-    psVar4 = sentient(this);
-    if (param_1 == psVar4) {
+    psVar4 = SentientHandle::sentient(this);
+    if (sentient == psVar4) {
       return;
     }
-    lVar1 = ((longlong)psVar4 - (longlong)level.sentients) +
+    lVar1 = ((longlong)psVar4 - (longlong)::level.sentients) +
             SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                   SEXT816((longlong)psVar4 - (longlong)level.sentients),8);
+                   SEXT816((longlong)psVar4 - (longlong)::level.sentients),8);
     uVar5 = (lVar1 >> 7) - (lVar1 >> 0x3f);
-    if (level.maxSentients <= (uint)uVar5) {
+    if (::level.maxSentients <= (uint)uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x175,
                          ASSERT_TYPE_ASSERT,
@@ -1050,17 +1050,17 @@ void __thiscall SentientHandle::setSentient(SentientHandle *this,sentient_s *par
                          "oldSentientIndex doesn\'t index level.maxSentients\n\t%i not in [0, %i)");
     }
     RemoveEntHandleInfo(s_sentientsHandleList + (uVar5 & 0xffffffff),(uint)this->infoIndex);
-    if (param_1 == (sentient_s *)0x0) {
+    if (sentient == (sentient_s *)0x0) {
       this->number = 0;
       this->infoIndex = 0;
       return;
     }
   }
-  lVar1 = ((longlong)param_1 - (longlong)level.sentients) +
+  lVar1 = ((longlong)sentient - (longlong)::level.sentients) +
           SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_1 - (longlong)level.sentients),8);
+                 SEXT816((longlong)sentient - (longlong)::level.sentients),8);
   uVar5 = (lVar1 >> 7) - (lVar1 >> 0x3f);
-  if ((uint)uVar5 < level.maxSentients) {
+  if ((uint)uVar5 < ::level.maxSentients) {
     bVar2 = AddEntHandleInfo(s_sentientsHandleList + (uVar5 & 0xffffffff),this,(uint *)local_res18);
     if (!bVar2) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa0928);
@@ -1079,10 +1079,10 @@ void __thiscall SentientHandle::setSentient(SentientHandle *this,sentient_s *par
 
 // 1412038E0  ScriptableHandleDissociate  (game/enthandle.cpp:409)
 
-void __cdecl ScriptableHandleDissociate(uint param_1)
+void __cdecl ScriptableHandleDissociate(uint scriptableIndex)
 
 {
-  if (64999 < param_1) {
+  if (64999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,
@@ -1091,7 +1091,7 @@ void __cdecl ScriptableHandleDissociate(uint param_1)
                        "ScriptableHandleDissociate: Trying to disassociate out of bounds usable scriptable index %i"
                       );
   }
-  EntHandleDissociateInternal(s_scriptableUsableHandleList + param_1);
+  EntHandleDissociateInternal(s_scriptableUsableHandleList + scriptableIndex);
   return;
 }
 
@@ -1129,12 +1129,12 @@ void __thiscall UsableHandle::RemoveHandleInfo(UsableHandle *this)
 
 {
   int iVar1;
-  EntHandleList *pEVar2;
-  ushort uVar3;
-  uint uVar4;
+  EntHandleList *entHandleList;
+  ushort uVar2;
+  uint uVar3;
   
-  uVar4 = (this->m_info).number;
-  if (uVar4 != 0) {
+  uVar3 = (this->m_info).number;
+  if (uVar3 != 0) {
     if (this->m_useClass != USE_CLASS_SCRIPTABLE) {
       if (this->m_useClass != USE_CLASS_GENTITY) {
 LAB_141203716:
@@ -1143,18 +1143,18 @@ LAB_141203716:
                            ASSERT_TYPE_ASSERT,
                            "( isEmpty() || isValidScriptable() || isValidEntity() )","%s");
       }
-      iVar1 = G_IsEntityInUse(uVar4 - 1);
+      iVar1 = G_IsEntityInUse(uVar3 - 1);
       if (iVar1 == 0) goto LAB_141203716;
     }
     if ((this->m_info).number != 0) {
       if (this->m_useClass == USE_CLASS_GENTITY) {
-        uVar3 = (this->m_info).infoIndex;
+        uVar2 = (this->m_info).infoIndex;
         if ((this->m_info).number == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0x113,
                              ASSERT_TYPE_ASSERT,"( !isEmpty() )","%s");
         }
-        pEVar2 = s_entitiesHandleList + ((this->m_info).number - 1);
+        entHandleList = s_entitiesHandleList + ((this->m_info).number - 1);
       }
       else {
         if ((this->m_info).number == 0) {
@@ -1162,8 +1162,8 @@ LAB_141203716:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0x113,
                              ASSERT_TYPE_ASSERT,"( !isEmpty() )","%s");
         }
-        uVar4 = (this->m_info).number - 1;
-        if (64999 < uVar4) {
+        uVar3 = (this->m_info).number - 1;
+        if (64999 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x1ba,
                              ASSERT_TYPE_ASSERT,
@@ -1172,10 +1172,10 @@ LAB_141203716:
                              "scriptableIndex doesn\'t index ARRAY_COUNT( s_scriptableUsableHandleList )\n\t%i not in [0, %i)"
                             );
         }
-        pEVar2 = s_scriptableUsableHandleList + uVar4;
-        uVar3 = (this->m_info).infoIndex;
+        entHandleList = s_scriptableUsableHandleList + uVar3;
+        uVar2 = (this->m_info).infoIndex;
       }
-      RemoveEntHandleInfo(pEVar2,(uint)uVar3);
+      RemoveEntHandleInfo(entHandleList,(uint)uVar2);
       return;
     }
   }
@@ -1245,80 +1245,80 @@ LAB_141205e4a:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall UsableHandle::readFromSave(UsableHandle *this,int param_1)
+void __thiscall UsableHandle::readFromSave(UsableHandle *this,int index)
 
 {
-  uint uVar1;
-  bool bVar2;
-  ushort uVar3;
-  ushort uVar4;
-  int iVar5;
-  gentity_s *pgVar6;
-  UsableClass UVar7;
-  uchar uVar8;
-  uint uVar9;
+  uint newIndex;
+  bool bVar1;
+  ushort infoIndex;
+  ushort uVar2;
+  int iVar3;
+  gentity_s *ent;
+  UsableClass newClass;
+  uchar newData;
+  uint uVar4;
   uint local_res10 [2];
   
   this->m_useClass = USE_CLASS_COUNT;
   this->m_useData = '\0';
   (this->m_info).number = 0;
   (this->m_info).infoIndex = 0;
-  if (param_1 != 0) {
-    uVar9 = param_1 & 0x3fffff;
-    UVar7 = (UsableClass)((uint)param_1 >> 0x1e);
-    if (USE_CLASS_SCRIPTABLE < UVar7) {
+  if (index != 0) {
+    uVar4 = index & 0x3fffff;
+    newClass = (UsableClass)((uint)index >> 0x1e);
+    if (USE_CLASS_SCRIPTABLE < newClass) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x1e4,
                          ASSERT_TYPE_ASSERT,"( useClass < USE_CLASS_COUNT )","%s");
     }
-    if (uVar9 == 0) {
+    if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x1e5,
                          ASSERT_TYPE_ASSERT,"( useIndex != 0 )","%s");
     }
-    uVar1 = uVar9 - 1;
-    if (UVar7 == USE_CLASS_GENTITY) {
-      pgVar6 = G_GetGEntity(uVar1);
-      setEnt(this,pgVar6);
+    newIndex = uVar4 - 1;
+    if (newClass == USE_CLASS_GENTITY) {
+      ent = G_GetGEntity(newIndex);
+      setEnt(this,ent);
     }
     else {
-      uVar8 = (uchar)((uint)param_1 >> 0x16);
-      bVar2 = shouldUpdateUsable(this,UVar7,uVar1,uVar8);
-      if (bVar2) {
-        iVar5 = isDefined(this);
-        if (iVar5 != 0) {
+      newData = (uchar)((uint)index >> 0x16);
+      bVar1 = shouldUpdateUsable(this,newClass,newIndex,newData);
+      if (bVar1) {
+        iVar3 = isDefined(this);
+        if (iVar3 != 0) {
           RemoveHandleInfo(this);
           (this->m_info).number = 0;
           (this->m_info).infoIndex = 0;
           this->m_useClass = USE_CLASS_COUNT;
           this->m_useData = '\0';
         }
-        if (UVar7 != USE_CLASS_COUNT) {
-          if (UVar7 != USE_CLASS_SCRIPTABLE) {
+        if (newClass != USE_CLASS_COUNT) {
+          if (newClass != USE_CLASS_SCRIPTABLE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x26b,
                                ASSERT_TYPE_ASSERT,"( newClass == USE_CLASS_SCRIPTABLE )","%s");
           }
-          if (64999 < uVar1) {
+          if (64999 < newIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x26c,
                                ASSERT_TYPE_ASSERT,
                                "( newIndex < ( sizeof( *array_counter( s_scriptableUsableHandleList ) ) + 0 ) )"
                                ,"%s");
           }
-          bVar2 = AddEntHandleInfo(s_scriptableUsableHandleList + uVar1,this,local_res10);
-          if (!bVar2) {
+          bVar1 = AddEntHandleInfo(s_scriptableUsableHandleList + newIndex,this,local_res10);
+          if (!bVar1) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa0928);
           }
-          uVar3 = truncate_cast<unsigned_short,unsigned_int>(local_res10[0]);
-          uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-          setUsableInfo(this,USE_CLASS_SCRIPTABLE,(uint)uVar4,uVar8,uVar3);
+          infoIndex = truncate_cast<unsigned_short,unsigned_int>(local_res10[0]);
+          uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
+          setUsableInfo(this,USE_CLASS_SCRIPTABLE,(uint)uVar2,newData,infoIndex);
         }
       }
     }
-    uVar9 = (this->m_info).number;
-    if (((uVar9 != 0) && (this->m_useClass != USE_CLASS_SCRIPTABLE)) &&
-       ((this->m_useClass != USE_CLASS_GENTITY || (iVar5 = G_IsEntityInUse(uVar9 - 1), iVar5 == 0)))
+    uVar4 = (this->m_info).number;
+    if (((uVar4 != 0) && (this->m_useClass != USE_CLASS_SCRIPTABLE)) &&
+       ((this->m_useClass != USE_CLASS_GENTITY || (iVar3 = G_IsEntityInUse(uVar4 - 1), iVar3 == 0)))
        ) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x1ea,
@@ -1336,18 +1336,19 @@ void __thiscall UsableHandle::readFromSave(UsableHandle *this,int param_1)
 
 void __thiscall
 UsableHandle::setUsableInfo
-          (UsableHandle *this,UsableClass param_1,uint param_2,uchar param_3,ushort param_4)
+          (UsableHandle *this,UsableClass usableClass,uint usableIndex,uchar usableData,
+          ushort infoIndex)
 
 {
-  if (0x3fffff < param_2) {
+  if (0x3fffff < usableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(usableIndex <= ( 0x3FFFFF ))","%s");
   }
-  this->m_useClass = param_1;
-  this->m_useData = param_3;
-  (this->m_info).infoIndex = param_4;
-  (this->m_info).number = param_2;
+  this->m_useClass = usableClass;
+  this->m_useData = usableData;
+  (this->m_info).infoIndex = infoIndex;
+  (this->m_info).number = usableIndex;
   return;
 }
 
@@ -1369,7 +1370,7 @@ UsableHandle::setUsableInfo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall UsableHandle::shouldUpdateEnt(UsableHandle *this,gentity_s *param_1)
+bool __thiscall UsableHandle::shouldUpdateEnt(UsableHandle *this,gentity_s *ent)
 
 {
   int iVar1;
@@ -1377,11 +1378,11 @@ bool __thiscall UsableHandle::shouldUpdateEnt(UsableHandle *this,gentity_s *para
   
   iVar1 = isDefined(this);
   if (((iVar1 != 0) && (this->m_useClass == USE_CLASS_GENTITY)) &&
-     (pgVar2 = ent(this), pgVar2 == param_1)) {
+     (pgVar2 = UsableHandle::ent(this), pgVar2 == ent)) {
     return false;
   }
   iVar1 = isDefined(this);
-  if ((iVar1 == 0) && (param_1 == (gentity_s *)0x0)) {
+  if ((iVar1 == 0) && (ent == (gentity_s *)0x0)) {
     return false;
   }
   return true;
@@ -1406,40 +1407,40 @@ bool __thiscall UsableHandle::shouldUpdateEnt(UsableHandle *this,gentity_s *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall UsableHandle::setEnt(UsableHandle *this,gentity_s *param_1)
+void __thiscall UsableHandle::setEnt(UsableHandle *this,gentity_s *ent)
 
 {
   longlong lVar1;
   bool bVar2;
   short sVar3;
+  ushort infoIndex;
   ushort uVar4;
-  ushort uVar5;
-  int iVar6;
-  gentity_s *pgVar7;
+  int iVar5;
+  gentity_s *pgVar6;
   uint local_res18 [4];
   
-  iVar6 = isDefined(this);
-  if (((iVar6 != 0) && (this->m_useClass == USE_CLASS_GENTITY)) &&
-     (pgVar7 = ent(this), pgVar7 == param_1)) {
+  iVar5 = isDefined(this);
+  if (((iVar5 != 0) && (this->m_useClass == USE_CLASS_GENTITY)) &&
+     (pgVar6 = UsableHandle::ent(this), pgVar6 == ent)) {
     return;
   }
-  iVar6 = isDefined(this);
-  if ((iVar6 != 0) || (param_1 != (gentity_s *)0x0)) {
-    iVar6 = isDefined(this);
-    if (iVar6 != 0) {
+  iVar5 = isDefined(this);
+  if ((iVar5 != 0) || (ent != (gentity_s *)0x0)) {
+    iVar5 = isDefined(this);
+    if (iVar5 != 0) {
       RemoveHandleInfo(this);
       this->m_useClass = USE_CLASS_COUNT;
       this->m_useData = '\0';
       (this->m_info).number = 0;
       (this->m_info).infoIndex = 0;
     }
-    if (param_1 != (gentity_s *)0x0) {
+    if (ent != (gentity_s *)0x0) {
       if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+      lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
       if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -1453,15 +1454,15 @@ void __thiscall UsableHandle::setEnt(UsableHandle *this,gentity_s *param_1)
                            "( G_GetEntityIndex( ent ) < ( sizeof( *array_counter( s_entitiesHandleList ) ) + 0 ) )"
                            ,"%s");
       }
-      sVar3 = G_GetEntityIndex(param_1);
+      sVar3 = G_GetEntityIndex(ent);
       bVar2 = AddEntHandleInfo(s_entitiesHandleList + sVar3,this,local_res18);
       if (!bVar2) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa0928);
       }
-      uVar4 = truncate_cast<unsigned_short,unsigned_int>(local_res18[0]);
-      sVar3 = G_GetEntityIndex(param_1);
-      uVar5 = truncate_cast<unsigned_short,int>(sVar3 + 1);
-      setUsableInfo(this,USE_CLASS_GENTITY,(uint)uVar5,'\0',uVar4);
+      infoIndex = truncate_cast<unsigned_short,unsigned_int>(local_res18[0]);
+      sVar3 = G_GetEntityIndex(ent);
+      uVar4 = truncate_cast<unsigned_short,int>(sVar3 + 1);
+      setUsableInfo(this,USE_CLASS_GENTITY,(uint)uVar4,'\0',infoIndex);
     }
   }
   return;
@@ -1486,27 +1487,27 @@ void __thiscall UsableHandle::setEnt(UsableHandle *this,gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall UsableHandle::setEntFromWorker(UsableHandle *this,gentity_s *param_1)
+void __thiscall UsableHandle::setEntFromWorker(UsableHandle *this,gentity_s *ent)
 
 {
   longlong lVar1;
   bool bVar2;
   short sVar3;
+  ushort infoIndex;
   ushort uVar4;
-  ushort uVar5;
-  int iVar6;
-  gentity_s *pgVar7;
+  int iVar5;
+  gentity_s *pgVar6;
   uint local_res18 [4];
   
-  iVar6 = isDefined(this);
-  if (((iVar6 != 0) && (this->m_useClass == USE_CLASS_GENTITY)) &&
-     (pgVar7 = ent(this), pgVar7 == param_1)) {
+  iVar5 = isDefined(this);
+  if (((iVar5 != 0) && (this->m_useClass == USE_CLASS_GENTITY)) &&
+     (pgVar6 = UsableHandle::ent(this), pgVar6 == ent)) {
     return;
   }
-  iVar6 = isDefined(this);
-  if ((iVar6 != 0) || (param_1 != (gentity_s *)0x0)) {
-    iVar6 = isDefined(this);
-    if (iVar6 != 0) {
+  iVar5 = isDefined(this);
+  if ((iVar5 != 0) || (ent != (gentity_s *)0x0)) {
+    iVar5 = isDefined(this);
+    if (iVar5 != 0) {
       EntHandle_Lock();
       RemoveHandleInfo(this);
       EntHandle_Unlock();
@@ -1515,13 +1516,13 @@ void __thiscall UsableHandle::setEntFromWorker(UsableHandle *this,gentity_s *par
       (this->m_info).number = 0;
       (this->m_info).infoIndex = 0;
     }
-    if (param_1 != (gentity_s *)0x0) {
+    if (ent != (gentity_s *)0x0) {
       if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+      lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
       if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -1536,16 +1537,16 @@ void __thiscall UsableHandle::setEntFromWorker(UsableHandle *this,gentity_s *par
                            ,"%s");
       }
       EntHandle_Lock();
-      sVar3 = G_GetEntityIndex(param_1);
+      sVar3 = G_GetEntityIndex(ent);
       bVar2 = AddEntHandleInfo(s_entitiesHandleList + sVar3,this,local_res18);
       EntHandle_Unlock();
       if (!bVar2) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa0928);
       }
-      uVar4 = truncate_cast<unsigned_short,unsigned_int>(local_res18[0]);
-      sVar3 = G_GetEntityIndex(param_1);
-      uVar5 = truncate_cast<unsigned_short,int>(sVar3 + 1);
-      setUsableInfo(this,USE_CLASS_GENTITY,(uint)uVar5,'\0',uVar4);
+      infoIndex = truncate_cast<unsigned_short,unsigned_int>(local_res18[0]);
+      sVar3 = G_GetEntityIndex(ent);
+      uVar4 = truncate_cast<unsigned_short,int>(sVar3 + 1);
+      setUsableInfo(this,USE_CLASS_GENTITY,(uint)uVar4,'\0',infoIndex);
     }
   }
   return;
@@ -1557,16 +1558,17 @@ void __thiscall UsableHandle::setEntFromWorker(UsableHandle *this,gentity_s *par
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
 bool __thiscall
-UsableHandle::shouldUpdateUsable(UsableHandle *this,UsableClass param_1,uint param_2,uchar param_3)
+UsableHandle::shouldUpdateUsable
+          (UsableHandle *this,UsableClass newClass,uint newIndex,uchar newData)
 
 {
   int iVar1;
   uint uVar2;
   
   iVar1 = isDefined(this);
-  if (((((iVar1 == 0) || (this->m_useClass != param_1)) ||
-       (uVar2 = getUseIndex(this), uVar2 != param_2)) || (this->m_useData != param_3)) &&
-     ((iVar1 = isDefined(this), iVar1 != 0 || (param_1 != USE_CLASS_COUNT)))) {
+  if (((((iVar1 == 0) || (this->m_useClass != newClass)) ||
+       (uVar2 = getUseIndex(this), uVar2 != newIndex)) || (this->m_useData != newData)) &&
+     ((iVar1 = isDefined(this), iVar1 != 0 || (newClass != USE_CLASS_COUNT)))) {
     return true;
   }
   return false;
@@ -1591,51 +1593,51 @@ UsableHandle::shouldUpdateUsable(UsableHandle *this,UsableClass param_1,uint par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-UsableHandle::setUsable(UsableHandle *this,UsableClass param_1,uint param_2,uchar param_3)
+UsableHandle::setUsable(UsableHandle *this,UsableClass newClass,uint newIndex,uchar newData)
 
 {
   bool bVar1;
+  ushort infoIndex;
   ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  gentity_s *pgVar5;
+  int iVar3;
+  gentity_s *ent;
   uint local_res10 [2];
   
-  if (param_1 == USE_CLASS_GENTITY) {
-    pgVar5 = G_GetGEntity(param_2);
-    setEnt(this,pgVar5);
+  if (newClass == USE_CLASS_GENTITY) {
+    ent = G_GetGEntity(newIndex);
+    setEnt(this,ent);
     return;
   }
-  bVar1 = shouldUpdateUsable(this,param_1,param_2,param_3);
+  bVar1 = shouldUpdateUsable(this,newClass,newIndex,newData);
   if (bVar1) {
-    iVar4 = isDefined(this);
-    if (iVar4 != 0) {
+    iVar3 = isDefined(this);
+    if (iVar3 != 0) {
       RemoveHandleInfo(this);
       this->m_useClass = USE_CLASS_COUNT;
       this->m_useData = '\0';
       (this->m_info).number = 0;
       (this->m_info).infoIndex = 0;
     }
-    if (param_1 != USE_CLASS_COUNT) {
-      if (param_1 != USE_CLASS_SCRIPTABLE) {
+    if (newClass != USE_CLASS_COUNT) {
+      if (newClass != USE_CLASS_SCRIPTABLE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x26b,
                            ASSERT_TYPE_ASSERT,"( newClass == USE_CLASS_SCRIPTABLE )","%s");
       }
-      if (64999 < param_2) {
+      if (64999 < newIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x26c,
                            ASSERT_TYPE_ASSERT,
                            "( newIndex < ( sizeof( *array_counter( s_scriptableUsableHandleList ) ) + 0 ) )"
                            ,"%s");
       }
-      bVar1 = AddEntHandleInfo(s_scriptableUsableHandleList + param_2,this,local_res10);
+      bVar1 = AddEntHandleInfo(s_scriptableUsableHandleList + newIndex,this,local_res10);
       if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa0928);
       }
-      uVar2 = truncate_cast<unsigned_short,unsigned_int>(local_res10[0]);
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2 + 1);
-      setUsableInfo(this,USE_CLASS_SCRIPTABLE,(uint)uVar3,param_3,uVar2);
+      infoIndex = truncate_cast<unsigned_short,unsigned_int>(local_res10[0]);
+      uVar2 = truncate_cast<unsigned_short,unsigned_int>(newIndex + 1);
+      setUsableInfo(this,USE_CLASS_SCRIPTABLE,(uint)uVar2,newData,infoIndex);
     }
   }
   return;
@@ -1660,25 +1662,26 @@ UsableHandle::setUsable(UsableHandle *this,UsableClass param_1,uint param_2,ucha
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-UsableHandle::setUsableFromWorker(UsableHandle *this,UsableClass param_1,uint param_2,uchar param_3)
+UsableHandle::setUsableFromWorker
+          (UsableHandle *this,UsableClass newClass,uint newIndex,uchar newData)
 
 {
   bool bVar1;
+  ushort infoIndex;
   ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  gentity_s *pgVar5;
+  int iVar3;
+  gentity_s *ent;
   uint local_res10 [2];
   
-  if (param_1 == USE_CLASS_GENTITY) {
-    pgVar5 = G_GetGEntity(param_2);
-    setEntFromWorker(this,pgVar5);
+  if (newClass == USE_CLASS_GENTITY) {
+    ent = G_GetGEntity(newIndex);
+    setEntFromWorker(this,ent);
     return;
   }
-  bVar1 = shouldUpdateUsable(this,param_1,param_2,param_3);
+  bVar1 = shouldUpdateUsable(this,newClass,newIndex,newData);
   if (bVar1) {
-    iVar4 = isDefined(this);
-    if (iVar4 != 0) {
+    iVar3 = isDefined(this);
+    if (iVar3 != 0) {
       EntHandle_Lock();
       RemoveHandleInfo(this);
       EntHandle_Unlock();
@@ -1687,13 +1690,13 @@ UsableHandle::setUsableFromWorker(UsableHandle *this,UsableClass param_1,uint pa
       (this->m_info).number = 0;
       (this->m_info).infoIndex = 0;
     }
-    if (param_1 != USE_CLASS_COUNT) {
-      if (param_1 != USE_CLASS_SCRIPTABLE) {
+    if (newClass != USE_CLASS_COUNT) {
+      if (newClass != USE_CLASS_SCRIPTABLE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x292,
                            ASSERT_TYPE_ASSERT,"( newClass == USE_CLASS_SCRIPTABLE )","%s");
       }
-      if (64999 < param_2) {
+      if (64999 < newIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\enthandle.cpp",0x293,
                            ASSERT_TYPE_ASSERT,
@@ -1701,14 +1704,14 @@ UsableHandle::setUsableFromWorker(UsableHandle *this,UsableClass param_1,uint pa
                            ,"%s");
       }
       EntHandle_Lock();
-      bVar1 = AddEntHandleInfo(s_scriptableUsableHandleList + param_2,this,local_res10);
+      bVar1 = AddEntHandleInfo(s_scriptableUsableHandleList + newIndex,this,local_res10);
       EntHandle_Unlock();
       if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa0928);
       }
-      uVar2 = truncate_cast<unsigned_short,unsigned_int>(local_res10[0]);
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2 + 1);
-      setUsableInfo(this,USE_CLASS_SCRIPTABLE,(uint)uVar3,param_3,uVar2);
+      infoIndex = truncate_cast<unsigned_short,unsigned_int>(local_res10[0]);
+      uVar2 = truncate_cast<unsigned_short,unsigned_int>(newIndex + 1);
+      setUsableInfo(this,USE_CLASS_SCRIPTABLE,(uint)uVar2,newData,infoIndex);
     }
   }
   return;

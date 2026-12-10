@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14024EDA0  BG_GetAnimConditionType  (bgame/bg_animation_load_obj.cpp:217)
 
-PlayerAnimScriptConditionTypes __cdecl BG_GetAnimConditionType(uint param_1)
+PlayerAnimScriptConditionTypes __cdecl BG_GetAnimConditionType(uint condIndex)
 
 {
-  if (0x3e < param_1) {
+  if (0x3e < condIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",0xda
                        ,ASSERT_TYPE_ASSERT,
@@ -28,13 +28,13 @@ PlayerAnimScriptConditionTypes __cdecl BG_GetAnimConditionType(uint param_1)
                        "condIndex doesn\'t index ARRAY_COUNT( s_animConditionsTable )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionsTable[param_1].type;
+  return s_animConditionsTable[condIndex].type;
 }
 
 
 // 14024E8A0  BG_Animation_StringHashValue  (bgame/bg_animation_load_obj.cpp:232)
 
-int __cdecl BG_Animation_StringHashValue(char *param_1)
+int __cdecl BG_Animation_StringHashValue(char *fname)
 
 {
   char cVar1;
@@ -42,14 +42,14 @@ int __cdecl BG_Animation_StringHashValue(char *param_1)
   int iVar3;
   int iVar4;
   
-  cVar1 = *param_1;
+  cVar1 = *fname;
   iVar4 = 0;
   if (cVar1 != '\0') {
     iVar3 = 0x77;
     do {
       iVar2 = tolower((int)cVar1);
-      param_1 = param_1 + 1;
-      cVar1 = *param_1;
+      fname = fname + 1;
+      cVar1 = *fname;
       iVar2 = (char)iVar2 * iVar3;
       iVar3 = iVar3 + 1;
       iVar4 = iVar4 + iVar2;
@@ -66,7 +66,8 @@ int __cdecl BG_Animation_StringHashValue(char *param_1)
 // 14024E640  BG_Animation_GetIndexForString  (bgame/bg_animation_load_obj.cpp:261)
 
 int __cdecl
-BG_Animation_GetIndexForString(char *param_1,PlayerAnimStringItem *param_2,int param_3,int param_4)
+BG_Animation_GetIndexForString
+          (char *token,PlayerAnimStringItem *strings,int arrayCount,int allowFail)
 
 {
   char cVar1;
@@ -84,18 +85,18 @@ BG_Animation_GetIndexForString(char *param_1,PlayerAnimStringItem *param_2,int p
   longlong lVar13;
   longlong lVar14;
   
-  if (param_2 == (PlayerAnimStringItem *)0x0) {
+  if (strings == (PlayerAnimStringItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0x106,ASSERT_TYPE_ASSERT,"(strings)","%s");
   }
-  iVar4 = BG_Animation_StringHashValue(param_1);
+  iVar4 = BG_Animation_StringHashValue(token);
   iVar10 = 0;
-  if (0 < param_3) {
+  if (0 < arrayCount) {
     do {
-      iVar12 = param_2->hash;
+      iVar12 = strings->hash;
       if (iVar12 == -1) {
-        pcVar8 = param_2->string;
+        pcVar8 = strings->string;
         iVar11 = 0;
         cVar1 = *pcVar8;
         if (cVar1 != '\0') {
@@ -113,11 +114,11 @@ BG_Animation_GetIndexForString(char *param_1,PlayerAnimStringItem *param_2,int p
         if (iVar11 != -1) {
           iVar12 = iVar11;
         }
-        param_2->hash = iVar12;
+        strings->hash = iVar12;
       }
       if (iVar4 == iVar12) {
-        pbVar9 = (byte *)param_2->string;
-        if (param_1 == (char *)0x0) {
+        pbVar9 = (byte *)strings->string;
+        if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -127,7 +128,7 @@ BG_Animation_GetIndexForString(char *param_1,PlayerAnimStringItem *param_2,int p
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar14 = (longlong)param_1 - (longlong)pbVar9;
+        lVar14 = (longlong)token - (longlong)pbVar9;
         lVar13 = 0x7fffffff;
         do {
           bVar2 = pbVar9[lVar14];
@@ -154,10 +155,10 @@ BG_Animation_GetIndexForString(char *param_1,PlayerAnimStringItem *param_2,int p
           }
         } while( true );
       }
-      param_2 = param_2 + 1;
-    } while ((param_2->string != (char *)0x0) && (iVar10 = iVar10 + 1, iVar10 < param_3));
+      strings = strings + 1;
+    } while ((strings->string != (char *)0x0) && (iVar10 = iVar10 + 1, iVar10 < arrayCount));
   }
-  if (param_4 == 0) {
+  if (allowFail == 0) {
     Com_ScriptErrorDrop("BG_Animation_GetIndexForString: unknown token \'%s\'");
   }
   return -1;
@@ -166,34 +167,34 @@ BG_Animation_GetIndexForString(char *param_1,PlayerAnimStringItem *param_2,int p
 
 // 14024E620  BG_Animation_GetIndexForString  (bgame/bg_animation_load_obj.cpp:298)
 
-int __cdecl BG_Animation_GetIndexForString(char *param_1,PlayerAnimStringItem *param_2,int param_3)
+int __cdecl BG_Animation_GetIndexForString(char *token,PlayerAnimStringItem *strings,int allowFail)
 
 {
   int iVar1;
   
-  iVar1 = BG_Animation_GetIndexForString(param_1,param_2,0x7fffffff,param_3);
+  iVar1 = BG_Animation_GetIndexForString(token,strings,0x7fffffff,allowFail);
   return iVar1;
 }
 
 
 // 14024F090  BG_GetAnimEventIndex  (bgame/bg_animation_load_obj.cpp:311)
 
-int __cdecl BG_GetAnimEventIndex(char *param_1)
+int __cdecl BG_GetAnimEventIndex(char *eventName)
 
 {
   int iVar1;
   
-  iVar1 = BG_Animation_GetIndexForString(param_1,s_animEventTypesStr,0x7fffffff,0);
+  iVar1 = BG_Animation_GetIndexForString(eventName,s_animEventTypesStr,0x7fffffff,0);
   return iVar1;
 }
 
 
 // 14024F730  BG_GetAnimWeaponClassString  (bgame/bg_animation_load_obj.cpp:2876)
 
-char * __cdecl BG_GetAnimWeaponClassString(int param_1)
+char * __cdecl BG_GetAnimWeaponClassString(int value)
 
 {
-  if (0xf < (uint)param_1) {
+  if (0xf < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb3d,ASSERT_TYPE_ASSERT,
@@ -202,16 +203,16 @@ char * __cdecl BG_GetAnimWeaponClassString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animWeaponClassStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animWeaponClassStr[param_1].string;
+  return s_animWeaponClassStr[value].string;
 }
 
 
 // 14024E920  BG_GetAltModePlayerAnimTypeString  (bgame/bg_animation_load_obj.cpp:2883)
 
-char * __cdecl BG_GetAltModePlayerAnimTypeString(int param_1)
+char * __cdecl BG_GetAltModePlayerAnimTypeString(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb44,ASSERT_TYPE_ASSERT,
@@ -220,16 +221,16 @@ char * __cdecl BG_GetAltModePlayerAnimTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_altModePlayerAnimTypeStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_altModePlayerAnimTypeStr[param_1].string;
+  return s_altModePlayerAnimTypeStr[value].string;
 }
 
 
 // 14024ED20  BG_GetAnimConditionTurretString  (bgame/bg_animation_load_obj.cpp:2890)
 
-char * __cdecl BG_GetAnimConditionTurretString(int param_1)
+char * __cdecl BG_GetAnimConditionTurretString(int value)
 
 {
-  if (6 < (uint)param_1) {
+  if (6 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb4b,ASSERT_TYPE_ASSERT,
@@ -238,16 +239,16 @@ char * __cdecl BG_GetAnimConditionTurretString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionTurretStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionTurretStr[param_1].string;
+  return s_animConditionTurretStr[value].string;
 }
 
 
 // 14024EF90  BG_GetAnimConditionVehicleString  (bgame/bg_animation_load_obj.cpp:2897)
 
-char * __cdecl BG_GetAnimConditionVehicleString(int param_1)
+char * __cdecl BG_GetAnimConditionVehicleString(int value)
 
 {
-  if (0x1c < (uint)param_1) {
+  if (0x1c < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb52,ASSERT_TYPE_ASSERT,
@@ -256,16 +257,16 @@ char * __cdecl BG_GetAnimConditionVehicleString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionVehicleStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionVehicleStr[param_1].string;
+  return s_animConditionVehicleStr[value].string;
 }
 
 
 // 14024EE90  BG_GetAnimConditionVehicleSeatString  (bgame/bg_animation_load_obj.cpp:2904)
 
-char * __cdecl BG_GetAnimConditionVehicleSeatString(int param_1)
+char * __cdecl BG_GetAnimConditionVehicleSeatString(int value)
 
 {
-  if (0xb < (uint)param_1) {
+  if (0xb < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb59,ASSERT_TYPE_ASSERT,
@@ -274,16 +275,16 @@ char * __cdecl BG_GetAnimConditionVehicleSeatString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionVehicleSeatStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionVehicleSeatStr[param_1].string;
+  return s_animConditionVehicleSeatStr[value].string;
 }
 
 
 // 14024EF10  BG_GetAnimConditionVehicleSideString  (bgame/bg_animation_load_obj.cpp:2911)
 
-char * __cdecl BG_GetAnimConditionVehicleSideString(int param_1)
+char * __cdecl BG_GetAnimConditionVehicleSideString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb60,ASSERT_TYPE_ASSERT,
@@ -292,16 +293,16 @@ char * __cdecl BG_GetAnimConditionVehicleSideString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionVehicleSideStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionVehicleSideStr[param_1].string;
+  return s_animConditionVehicleSideStr[value].string;
 }
 
 
 // 14024EE10  BG_GetAnimConditionVehicleScrubFacingString  (bgame/bg_animation_load_obj.cpp:2918)
 
-char * __cdecl BG_GetAnimConditionVehicleScrubFacingString(int param_1)
+char * __cdecl BG_GetAnimConditionVehicleScrubFacingString(int value)
 
 {
-  if (9 < (uint)param_1) {
+  if (9 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb67,ASSERT_TYPE_ASSERT,
@@ -310,16 +311,16 @@ char * __cdecl BG_GetAnimConditionVehicleScrubFacingString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionVehicleScrubFacingStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionVehicleScrubFacingStr[param_1].string;
+  return s_animConditionVehicleScrubFacingStr[value].string;
 }
 
 
 // 14024EC20  BG_GetAnimConditionParachuteStateString  (bgame/bg_animation_load_obj.cpp:2925)
 
-char * __cdecl BG_GetAnimConditionParachuteStateString(int param_1)
+char * __cdecl BG_GetAnimConditionParachuteStateString(int value)
 
 {
-  if (0xc < (uint)param_1) {
+  if (0xc < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb6e,ASSERT_TYPE_ASSERT,
@@ -328,16 +329,16 @@ char * __cdecl BG_GetAnimConditionParachuteStateString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionParachuteStateStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionParachuteStateStr[param_1].string;
+  return s_animConditionParachuteStateStr[value].string;
 }
 
 
 // 14024EB20  BG_GetAnimConditionLinkedToString  (bgame/bg_animation_load_obj.cpp:2932)
 
-char * __cdecl BG_GetAnimConditionLinkedToString(int param_1)
+char * __cdecl BG_GetAnimConditionLinkedToString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb75,ASSERT_TYPE_ASSERT,
@@ -346,16 +347,16 @@ char * __cdecl BG_GetAnimConditionLinkedToString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionLinkedToStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionLinkedToStr[param_1].string;
+  return s_animConditionLinkedToStr[value].string;
 }
 
 
 // 14024EAA0  BG_GetAnimConditionFootStateString  (bgame/bg_animation_load_obj.cpp:2939)
 
-char * __cdecl BG_GetAnimConditionFootStateString(int param_1)
+char * __cdecl BG_GetAnimConditionFootStateString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb7c,ASSERT_TYPE_ASSERT,
@@ -364,32 +365,32 @@ char * __cdecl BG_GetAnimConditionFootStateString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionFootStateStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionFootStateStr[param_1].string;
+  return s_animConditionFootStateStr[value].string;
 }
 
 
 // 14024F5B0  BG_GetAnimPerkString  (bgame/bg_animation_load_obj.cpp:2946)
 
-char * __cdecl BG_GetAnimPerkString(int param_1)
+char * __cdecl BG_GetAnimPerkString(int value)
 
 {
-  if (0x44 < (uint)param_1) {
+  if (0x44 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb83,ASSERT_TYPE_ASSERT,
                        "(unsigned)( value ) < (unsigned)( ( sizeof( *array_counter( s_animPerkStr ) ) + 0 ) )"
                        ,"value doesn\'t index ARRAY_COUNT( s_animPerkStr )\n\t%i not in [0, %i)");
   }
-  return s_animPerkStr[param_1].string;
+  return s_animPerkStr[value].string;
 }
 
 
 // 14024E9A0  BG_GetAnimCodeMoveTypeString  (bgame/bg_animation_load_obj.cpp:2953)
 
-char * __cdecl BG_GetAnimCodeMoveTypeString(int param_1)
+char * __cdecl BG_GetAnimCodeMoveTypeString(int value)
 
 {
-  if (0x26 < (uint)param_1) {
+  if (0x26 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb8a,ASSERT_TYPE_ASSERT,
@@ -398,16 +399,16 @@ char * __cdecl BG_GetAnimCodeMoveTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animCodeMoveTypesStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animCodeMoveTypesStr[param_1].string;
+  return s_animCodeMoveTypesStr[value].string;
 }
 
 
 // 14024F0B0  BG_GetAnimEventTypeString  (bgame/bg_animation_load_obj.cpp:2960)
 
-char * __cdecl BG_GetAnimEventTypeString(int param_1)
+char * __cdecl BG_GetAnimEventTypeString(int value)
 
 {
-  if (0x5c < (uint)param_1) {
+  if (0x5c < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb91,ASSERT_TYPE_ASSERT,
@@ -416,16 +417,16 @@ char * __cdecl BG_GetAnimEventTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animEventTypesStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animEventTypesStr[param_1].string;
+  return s_animEventTypesStr[value].string;
 }
 
 
 // 14024F3B0  BG_GetAnimMeleeAnimTypeString  (bgame/bg_animation_load_obj.cpp:2967)
 
-char * __cdecl BG_GetAnimMeleeAnimTypeString(int param_1)
+char * __cdecl BG_GetAnimMeleeAnimTypeString(int value)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb98,ASSERT_TYPE_ASSERT,
@@ -434,16 +435,16 @@ char * __cdecl BG_GetAnimMeleeAnimTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animMeleeTypeStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animMeleeTypeStr[param_1].string;
+  return s_animMeleeTypeStr[value].string;
 }
 
 
 // 14024F4B0  BG_GetAnimMeleeVariantString  (bgame/bg_animation_load_obj.cpp:2974)
 
-char * __cdecl BG_GetAnimMeleeVariantString(int param_1)
+char * __cdecl BG_GetAnimMeleeVariantString(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xb9f,ASSERT_TYPE_ASSERT,
@@ -452,16 +453,16 @@ char * __cdecl BG_GetAnimMeleeVariantString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animMeleeVariantStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animMeleeVariantStr[param_1].string;
+  return s_animMeleeVariantStr[value].string;
 }
 
 
 // 14024F430  BG_GetAnimMeleeResultString  (bgame/bg_animation_load_obj.cpp:2981)
 
-char * __cdecl BG_GetAnimMeleeResultString(int param_1)
+char * __cdecl BG_GetAnimMeleeResultString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xba6,ASSERT_TYPE_ASSERT,
@@ -470,16 +471,16 @@ char * __cdecl BG_GetAnimMeleeResultString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animMeleeResultStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animMeleeResultStr[param_1].string;
+  return s_animMeleeResultStr[value].string;
 }
 
 
 // 14024F330  BG_GetAnimMantleAnimWeaponStateString  (bgame/bg_animation_load_obj.cpp:2988)
 
-char * __cdecl BG_GetAnimMantleAnimWeaponStateString(int param_1)
+char * __cdecl BG_GetAnimMantleAnimWeaponStateString(int value)
 
 {
-  if (2 < (uint)param_1) {
+  if (2 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbad,ASSERT_TYPE_ASSERT,
@@ -488,16 +489,16 @@ char * __cdecl BG_GetAnimMantleAnimWeaponStateString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animMantleWeaponStateStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animMantleWeaponStateStr[param_1].string;
+  return s_animMantleWeaponStateStr[value].string;
 }
 
 
 // 14024F2B0  BG_GetAnimMantleAnimTypeString  (bgame/bg_animation_load_obj.cpp:2995)
 
-char * __cdecl BG_GetAnimMantleAnimTypeString(int param_1)
+char * __cdecl BG_GetAnimMantleAnimTypeString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbb4,ASSERT_TYPE_ASSERT,
@@ -506,16 +507,16 @@ char * __cdecl BG_GetAnimMantleAnimTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animMantleAnimTypeStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animMantleAnimTypeStr[param_1].string;
+  return s_animMantleAnimTypeStr[value].string;
 }
 
 
 // 14024F230  BG_GetAnimMantleAnimDirectionString  (bgame/bg_animation_load_obj.cpp:3002)
 
-char * __cdecl BG_GetAnimMantleAnimDirectionString(int param_1)
+char * __cdecl BG_GetAnimMantleAnimDirectionString(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbbb,ASSERT_TYPE_ASSERT,
@@ -524,16 +525,16 @@ char * __cdecl BG_GetAnimMantleAnimDirectionString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animMantleAnimDirectionStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animMantleAnimDirectionStr[param_1].string;
+  return s_animMantleAnimDirectionStr[value].string;
 }
 
 
 // 14024EBA0  BG_GetAnimConditionMantleSpeedString  (bgame/bg_animation_load_obj.cpp:3009)
 
-char * __cdecl BG_GetAnimConditionMantleSpeedString(int param_1)
+char * __cdecl BG_GetAnimConditionMantleSpeedString(int value)
 
 {
-  if (5 < (uint)param_1) {
+  if (5 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbc2,ASSERT_TYPE_ASSERT,
@@ -542,16 +543,16 @@ char * __cdecl BG_GetAnimConditionMantleSpeedString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionMantleSpeedStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionMantleSpeedStr[param_1].string;
+  return s_animConditionMantleSpeedStr[value].string;
 }
 
 
 // 14024F7B0  BG_GetAnimWeaponPositionString  (bgame/bg_animation_load_obj.cpp:3016)
 
-char * __cdecl BG_GetAnimWeaponPositionString(int param_1)
+char * __cdecl BG_GetAnimWeaponPositionString(int value)
 
 {
-  if (2 < (uint)param_1) {
+  if (2 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbc9,ASSERT_TYPE_ASSERT,
@@ -560,32 +561,32 @@ char * __cdecl BG_GetAnimWeaponPositionString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animWeaponPositionStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animWeaponPositionStr[param_1].string;
+  return s_animWeaponPositionStr[value].string;
 }
 
 
 // 14024F630  BG_GetAnimStanceString  (bgame/bg_animation_load_obj.cpp:3023)
 
-char * __cdecl BG_GetAnimStanceString(int param_1)
+char * __cdecl BG_GetAnimStanceString(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbd0,ASSERT_TYPE_ASSERT,
                        "(unsigned)( value ) < (unsigned)( ( sizeof( *array_counter( s_animStanceStr ) ) + 0 ) )"
                        ,"value doesn\'t index ARRAY_COUNT( s_animStanceStr )\n\t%i not in [0, %i)");
   }
-  return s_animStanceStr[param_1].string;
+  return s_animStanceStr[value].string;
 }
 
 
 // 14024F6B0  BG_GetAnimStrafeStateString  (bgame/bg_animation_load_obj.cpp:3029)
 
-char * __cdecl BG_GetAnimStrafeStateString(int param_1)
+char * __cdecl BG_GetAnimStrafeStateString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbd6,ASSERT_TYPE_ASSERT,
@@ -594,16 +595,16 @@ char * __cdecl BG_GetAnimStrafeStateString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animStrafeStateStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animStrafeStateStr[param_1].string;
+  return s_animStrafeStateStr[value].string;
 }
 
 
 // 14024F010  BG_GetAnimDamageTypeString  (bgame/bg_animation_load_obj.cpp:3036)
 
-char * __cdecl BG_GetAnimDamageTypeString(int param_1)
+char * __cdecl BG_GetAnimDamageTypeString(int value)
 
 {
-  if (0xc < (uint)param_1) {
+  if (0xc < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbdd,ASSERT_TYPE_ASSERT,
@@ -612,16 +613,16 @@ char * __cdecl BG_GetAnimDamageTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animDamageTypeStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animDamageTypeStr[param_1].string;
+  return s_animDamageTypeStr[value].string;
 }
 
 
 // 14024F530  BG_GetAnimMoveDirectionString  (bgame/bg_animation_load_obj.cpp:3042)
 
-char * __cdecl BG_GetAnimMoveDirectionString(int param_1)
+char * __cdecl BG_GetAnimMoveDirectionString(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbe3,ASSERT_TYPE_ASSERT,
@@ -630,16 +631,16 @@ char * __cdecl BG_GetAnimMoveDirectionString(int param_1)
                        "value doesn\'t index ARRAY_COUNT(s_animMoveDirectionStr)\n\t%i not in [0, %i)"
                       );
   }
-  return s_animMoveDirectionStr[param_1].string;
+  return s_animMoveDirectionStr[value].string;
 }
 
 
 // 14024F130  BG_GetAnimHitDirectionString  (bgame/bg_animation_load_obj.cpp:3048)
 
-char * __cdecl BG_GetAnimHitDirectionString(int param_1)
+char * __cdecl BG_GetAnimHitDirectionString(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbe9,ASSERT_TYPE_ASSERT,
@@ -648,16 +649,16 @@ char * __cdecl BG_GetAnimHitDirectionString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animHitDirectionStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animHitDirectionStr[param_1].string;
+  return s_animHitDirectionStr[value].string;
 }
 
 
 // 14024F1B0  BG_GetAnimHitLocationString  (bgame/bg_animation_load_obj.cpp:3055)
 
-char * __cdecl BG_GetAnimHitLocationString(int param_1)
+char * __cdecl BG_GetAnimHitLocationString(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbf0,ASSERT_TYPE_ASSERT,
@@ -666,16 +667,16 @@ char * __cdecl BG_GetAnimHitLocationString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animHitLocationStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animHitLocationStr[param_1].string;
+  return s_animHitLocationStr[value].string;
 }
 
 
 // 14024F830  BG_GetExecutionVictimStanceName  (bgame/bg_animation_load_obj.cpp:3062)
 
-char * __cdecl BG_GetExecutionVictimStanceName(int param_1)
+char * __cdecl BG_GetExecutionVictimStanceName(int value)
 
 {
-  if (4 < (uint)param_1) {
+  if (4 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbf7,ASSERT_TYPE_ASSERT,
@@ -684,16 +685,16 @@ char * __cdecl BG_GetExecutionVictimStanceName(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animExecutionVictimStanceNameStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animExecutionVictimStanceNameStr[param_1].string;
+  return s_animExecutionVictimStanceNameStr[value].string;
 }
 
 
 // 14024EA20  BG_GetAnimConditionCarryObjectTypeString  (bgame/bg_animation_load_obj.cpp:3069)
 
-char * __cdecl BG_GetAnimConditionCarryObjectTypeString(int param_1)
+char * __cdecl BG_GetAnimConditionCarryObjectTypeString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xbfe,ASSERT_TYPE_ASSERT,
@@ -702,16 +703,16 @@ char * __cdecl BG_GetAnimConditionCarryObjectTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionCarryObjectTypeStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionCarryObjectTypeStr[param_1].string;
+  return s_animConditionCarryObjectTypeStr[value].string;
 }
 
 
 // 14024ECA0  BG_GetAnimConditionSuitBodyAnimTypeString  (bgame/bg_animation_load_obj.cpp:3076)
 
-char * __cdecl BG_GetAnimConditionSuitBodyAnimTypeString(int param_1)
+char * __cdecl BG_GetAnimConditionSuitBodyAnimTypeString(int value)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_load_obj.cpp",
                        0xc05,ASSERT_TYPE_ASSERT,
@@ -720,6 +721,6 @@ char * __cdecl BG_GetAnimConditionSuitBodyAnimTypeString(int param_1)
                        "value doesn\'t index ARRAY_COUNT( s_animConditionSuitBodyAnimTypeStr )\n\t%i not in [0, %i)"
                       );
   }
-  return s_animConditionSuitBodyAnimTypeStr[param_1].string;
+  return s_animConditionSuitBodyAnimTypeStr[value].string;
 }
 

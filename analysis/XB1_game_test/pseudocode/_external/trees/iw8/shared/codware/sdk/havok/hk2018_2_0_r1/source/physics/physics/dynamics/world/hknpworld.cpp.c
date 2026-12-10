@@ -26,42 +26,43 @@ float __thiscall hknpWorld::getAirDensity(hknpWorld *this)
 
 void __thiscall
 hknpPropertyManager::setProperty
-          (hknpPropertyManager *this,uint param_1,ushort param_2,void *param_3,ulong64 param_4)
+          (hknpPropertyManager *this,uint index,ushort key,void *value,ulong64 sizeOfValue)
 
 {
   uint *puVar1;
   PropertyBuffer **ppPVar2;
   PropertyBuffer *pPVar3;
-  hkMemoryAllocator *phVar4;
-  int iVar5;
+  hkMemoryAllocator *alloc;
+  int propertySize;
   PropertyBuffer *local_res8;
   ushort local_res18 [4];
   PropertyBuffer *local_28 [2];
   
   local_28[0] = (PropertyBuffer *)0x0;
-  local_res18[0] = param_2;
+  local_res18[0] = key;
   ppPVar2 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                               *)&this->m_propertyMap,local_res18,local_28);
   local_res8 = *ppPVar2;
-  iVar5 = (int)param_4;
+  propertySize = (int)sizeOfValue;
   if (local_res8 == (PropertyBuffer *)0x0) {
-    local_res8 = PropertyBuffer::construct(iVar5,this->m_capacity,(PropertyBuffer *)0x0);
+    local_res8 = PropertyBuffer::construct(propertySize,this->m_capacity,(PropertyBuffer *)0x0);
   }
   else {
-    if (param_1 < *(uint *)&(local_res8->m_occupancy).field_0x10) goto LAB_142e96fe1;
-    pPVar3 = PropertyBuffer::construct(iVar5,this->m_capacity,local_res8);
+    if (index < *(uint *)&(local_res8->m_occupancy).field_0x10) goto LAB_142e96fe1;
+    pPVar3 = PropertyBuffer::construct(propertySize,this->m_capacity,local_res8);
     PropertyBuffer::destruct(local_res8);
     local_res8 = pPVar3;
   }
-  phVar4 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
   insert((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-          *)&this->m_propertyMap,phVar4,local_res18,&local_res8);
+          *)&this->m_propertyMap,alloc,local_res18,&local_res8);
 LAB_142e96fe1:
-  puVar1 = (uint *)(*(longlong *)&local_res8->m_occupancy + ((longlong)(int)param_1 >> 5) * 4);
-  *puVar1 = *puVar1 | 1 << ((byte)param_1 & 0x1f);
-  hkString::memCpy((void *)(param_1 * param_4 + (longlong)local_res8->m_properties),param_3,iVar5);
+  puVar1 = (uint *)(*(longlong *)&local_res8->m_occupancy + ((longlong)(int)index >> 5) * 4);
+  *puVar1 = *puVar1 | 1 << ((byte)index & 0x1f);
+  hkString::memCpy((void *)(index * sizeOfValue + (longlong)local_res8->m_properties),value,
+                   propertySize);
   return;
 }
 
@@ -175,13 +176,13 @@ void __thiscall hknpCollisionDetector::~hknpCollisionDetector(hknpCollisionDetec
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::addBody(hknpWorld *this,hknpBodyId param_1,AdditionMode param_2,ActivationMode param_3)
+hknpWorld::addBody(hknpWorld *this,hknpBodyId id,AdditionMode addMode,ActivationMode activationMode)
 
 {
   uint local_res10 [6];
   
-  local_res10[0] = param_1.m_serialAndIndex;
-  (**(code **)(*(longlong *)this + 0x68))(this,local_res10,1,param_2,param_3);
+  local_res10[0] = id.m_serialAndIndex;
+  (**(code **)(*(longlong *)this + 0x68))(this,local_res10,1,addMode,activationMode);
   return;
 }
 
@@ -200,9 +201,10 @@ void __thiscall hknpSimulation::~hknpSimulation(hknpSimulation *this)
 
 void __thiscall
 hknpCollisionDetector::collide
-          (hknpCollisionDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpShape *param_4,hknpCdBody *param_5
-          ,hknpShape *param_6,hknpCollisionCache *param_7,hknpCsContactJacInjector *param_8)
+          (hknpCollisionDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *cdBodyA,hknpShape *shapeA,
+          hknpCdBody *cdBodyB,hknpShape *shapeB,hknpCollisionCache *collisionCache,
+          hknpCsContactJacInjector *jacInjector)
 
 {
   code *pcVar1;
@@ -226,16 +228,16 @@ hknpCollisionDetector::collide
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-uint __thiscall hknpWorld::isBodyValid(hknpWorld *this,hknpBodyId param_1)
+uint __thiscall hknpWorld::isBodyValid(hknpWorld *this,hknpBodyId bodyId)
 
 {
   uint uVar1;
   longlong lVar2;
   
-  uVar1 = param_1.m_serialAndIndex & 0xffffff;
+  uVar1 = bodyId.m_serialAndIndex & 0xffffff;
   if ((((uVar1 != 0xffffff) && (uVar1 < *(uint *)&this->field_0x20)) &&
       (lVar2 = (ulonglong)uVar1 * 0xb0 + *(longlong *)&this->field_0x18,
-      (*(byte *)(lVar2 + 0x44) & 3) != 0)) && (*(uint *)(lVar2 + 0x70) == param_1.m_serialAndIndex))
+      (*(byte *)(lVar2 + 0x44) & 3) != 0)) && (*(uint *)(lVar2 + 0x70) == bodyId.m_serialAndIndex))
   {
     return 1;
   }
@@ -378,19 +380,18 @@ hknpMotionManager * __thiscall hknpMotionManager::hknpMotionManager(hknpMotionMa
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-uint __thiscall hknpWorld::isBodyAdded(hknpWorld *this,hknpBodyId param_1)
+uint __thiscall hknpWorld::isBodyAdded(hknpWorld *this,hknpBodyId bodyId)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  uVar2 = param_1.m_serialAndIndex & 0xffffff;
+  uVar2 = bodyId.m_serialAndIndex & 0xffffff;
   if ((uVar2 != 0xffffff) && (uVar2 < *(uint *)&this->field_0x20)) {
     lVar1 = *(longlong *)&this->field_0x18;
     if (((*(byte *)((ulonglong)uVar2 * 0xb0 + 0x44 + lVar1) & 3) != 0) &&
-       ((*(uint *)((ulonglong)uVar2 * 0xb0 + 0x70 + lVar1) == param_1.m_serialAndIndex &&
-        (*(int *)((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 + lVar1) != -1))))
-    {
+       ((*(uint *)((ulonglong)uVar2 * 0xb0 + 0x70 + lVar1) == bodyId.m_serialAndIndex &&
+        (*(int *)((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 + lVar1) != -1)))) {
       return 1;
     }
   }
@@ -445,7 +446,7 @@ void __thiscall hknpMotionManager::~hknpMotionManager(hknpMotionManager *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpSimulation::exportStatisticsToMonitorStream(hknpSimulation *this,hknpWorld *param_1)
+hknpSimulation::exportStatisticsToMonitorStream(hknpSimulation *this,hknpWorld *world)
 
 {
   return;
@@ -466,7 +467,7 @@ void __thiscall hknpInplaceTriangleShape::~hknpInplaceTriangleShape(hknpInplaceT
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpSimulation::checkConsistency(hknpSimulation *this,hknpWorld *param_1,int param_2)
+hknpSimulation::checkConsistency(hknpSimulation *this,hknpWorld *world,int checkFlags)
 
 {
   return;
@@ -477,20 +478,20 @@ hknpSimulation::checkConsistency(hknpSimulation *this,hknpWorld *param_1,int par
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-uint __thiscall hknpWorld::isBodyPendingAdd(hknpWorld *this,hknpBodyId param_1)
+uint __thiscall hknpWorld::isBodyPendingAdd(hknpWorld *this,hknpBodyId bodyId)
 
 {
   int iVar1;
   uint uVar2;
   longlong lVar3;
   
-  uVar2 = param_1.m_serialAndIndex & 0xffffff;
+  uVar2 = bodyId.m_serialAndIndex & 0xffffff;
   if ((((uVar2 != 0xffffff) && (uVar2 < *(uint *)&this->field_0x20)) &&
       (lVar3 = (ulonglong)uVar2 * 0xb0 + *(longlong *)&this->field_0x18,
       (*(byte *)(lVar3 + 0x44) & 3) != 0)) &&
-     (((*(uint *)(lVar3 + 0x70) == param_1.m_serialAndIndex &&
+     (((*(uint *)(lVar3 + 0x70) == bodyId.m_serialAndIndex &&
        (iVar1 = *(int *)(*(longlong *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange +
-                        (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 4), iVar1 != -1)) &&
+                        (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4), iVar1 != -1)) &&
       (*(int *)(*(longlong *)&(this->m_bodyManager).m_bodyIndexToActiveIdIndexMap + 4 +
                (longlong)iVar1 * 0xc) != -1)))) {
     return 1;
@@ -503,11 +504,11 @@ uint __thiscall hknpWorld::isBodyPendingAdd(hknpWorld *this,hknpBodyId param_1)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpBody * __thiscall hknpWorld::getBody(hknpWorld *this,hknpBodyId param_1)
+hknpBody * __thiscall hknpWorld::getBody(hknpWorld *this,hknpBodyId bodyId)
 
 {
   return (hknpBody *)
-         ((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x18);
+         ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x18);
 }
 
 
@@ -526,9 +527,9 @@ void __thiscall hknpBroadPhaseConfig::~hknpBroadPhaseConfig(hknpBroadPhaseConfig
 
 int __thiscall
 hknpConvexConvexManifoldGenerator::generateManifold
-          (hknpConvexConvexManifoldGenerator *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,Input *param_3,hknpCdBody *param_4,hknpCdBody *param_5,
-          GenerateManifoldOutput *param_6,MultiTimerCommand **param_7)
+          (hknpConvexConvexManifoldGenerator *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,Input *dinput,hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,
+          GenerateManifoldOutput *out,MultiTimerCommand **timerToUseOut)
 
 {
   code *pcVar1;
@@ -557,7 +558,7 @@ void __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::call(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-       *this,hknpEventHandlerInput *param_1,hknpEvent *param_2)
+       *this,hknpEventHandlerInput *p0,hknpEvent *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e8dffb. Too many branches */
@@ -573,7 +574,7 @@ void __thiscall
 hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>::
 call(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
-     *this,hknpBodyQualityLibrary *param_1,hknpBodyQualityId param_2)
+     *this,hknpBodyQualityLibrary *p0,hknpBodyQualityId p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e8e01b. Too many branches */
@@ -589,7 +590,7 @@ void __thiscall
 hkSignal2<hknpMaterialLibrary_*,unsigned_int>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>::call
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-           *this,hknpMaterialLibrary *param_1,uint param_2)
+           *this,hknpMaterialLibrary *p0,uint p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e8e03b. Too many branches */
@@ -605,7 +606,7 @@ void __thiscall
 hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>::call
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>
-           *this,hknpMaterialLibrary *param_1,hknpMaterialId param_2)
+           *this,hknpMaterialLibrary *p0,hknpMaterialId p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e8e05b. Too many branches */
@@ -621,8 +622,7 @@ void __thiscall
 hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
 ::call(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
-       *this,hknpMotionPropertiesLibrary *param_1,hknpMotionPropertiesId param_2,
-      hknpMotionProperties *param_3)
+       *this,hknpMotionPropertiesLibrary *p0,hknpMotionPropertiesId p1,hknpMotionProperties *p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e8e07b. Too many branches */
@@ -640,7 +640,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyManager_*>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>::call
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>
-           *this,hknpWorld *param_1,hknpBodyManager *param_2)
+           *this,hknpWorld *p0,hknpBodyManager *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e8e09b. Too many branches */
@@ -667,20 +667,20 @@ uint __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::matchMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -693,20 +693,20 @@ uint __thiscall
 hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>::
 matchMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -719,20 +719,20 @@ uint __thiscall
 hkSignal2<hknpMaterialLibrary_*,unsigned_int>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>::
 matchMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -745,20 +745,20 @@ uint __thiscall
 hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>::
 matchMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -771,20 +771,20 @@ uint __thiscall
 hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
 ::matchMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -797,20 +797,20 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hknpBodyManager_*>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>::matchMethod
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>
-           *this,void *param_1,int param_2)
+           *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -835,7 +835,7 @@ void __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::subscribe(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-            *this,hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *param_1)
+            *this,hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *signal)
 
 {
   pmf_cb305d53 local_18;
@@ -843,7 +843,7 @@ MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-            (param_1,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -854,7 +854,7 @@ void __thiscall
 hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>::
 subscribe(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
-          *this,hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId> *param_1)
+          *this,hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId> *signal)
 
 {
   pmf_215de665 local_18;
@@ -862,7 +862,7 @@ subscribe(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
-            (param_1,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -873,7 +873,7 @@ void __thiscall
 hkSignal2<hknpMaterialLibrary_*,unsigned_int>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>::subscribe
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-           *this,hkSignal2<hknpMaterialLibrary_*,unsigned_int> *param_1)
+           *this,hkSignal2<hknpMaterialLibrary_*,unsigned_int> *signal)
 
 {
   pmf_a2d86270 local_18;
@@ -881,7 +881,7 @@ MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsig
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-            (param_1,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -892,7 +892,7 @@ void __thiscall
 hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>::
 subscribe(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>
-          *this,hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *param_1)
+          *this,hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *signal)
 
 {
   pmf_3ca7b6d7 local_18;
@@ -900,7 +900,7 @@ subscribe(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibra
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>
-            (param_1,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -912,7 +912,7 @@ hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionPropert
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
 ::subscribe(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
             *this,hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_8e0ee642 local_18;
@@ -920,7 +920,7 @@ MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
-            (param_1,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -931,7 +931,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyManager_*>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>::subscribe
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>
-           *this,hkSignal2<hknpWorld_*,hknpBodyManager_*> *param_1)
+           *this,hkSignal2<hknpWorld_*,hknpBodyManager_*> *signal)
 
 {
   pmf_cb377e82 local_18;
@@ -939,7 +939,7 @@ MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>
-            (param_1,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpWorldEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -950,11 +950,11 @@ void __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::getMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -965,11 +965,11 @@ void __thiscall
 hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>::
 getMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
-          *this,void **param_1,int *param_2)
+          *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -980,11 +980,11 @@ void __thiscall
 hkSignal2<hknpMaterialLibrary_*,unsigned_int>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>::getMethod
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-           *this,void **param_1,int *param_2)
+           *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -995,11 +995,11 @@ void __thiscall
 hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>::
 getMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>
-          *this,void **param_1,int *param_2)
+          *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1010,11 +1010,11 @@ void __thiscall
 hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
 ::getMethod(MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1025,11 +1025,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyManager_*>::
 MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>::getMethod
           (MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>
-           *this,void **param_1,int *param_2)
+           *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1038,7 +1038,7 @@ MemberSlot<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager
 
 void __thiscall
 hkSecondaryCommandDispatcher::print
-          (hkSecondaryCommandDispatcher *this,hkCommand *param_1,hkOstream *param_2)
+          (hkSecondaryCommandDispatcher *this,hkCommand *command,hkOstream *stream)
 
 {
   return;
@@ -1116,9 +1116,9 @@ hknpCollisionQueryDispatcher * __thiscall hknpWorld::getCollisionQueryDispatcher
 
 void __cdecl
 `anonymous_namespace'::setupModifierManager
-          (hknpWorldCinfo *param_1,hknpDefaultModifierSet *param_2,
-          hknpContactConstraintSolver *param_3,hknpConstraintSolver *param_4,
-          hknpModifierManager *param_5)
+          (hknpWorldCinfo *cinfo,hknpDefaultModifierSet *defaultModifierSet,
+          hknpContactConstraintSolver *contactSolver,hknpConstraintSolver *constraintAtomSolver,
+          hknpModifierManager *modifierManager)
 
 {
   bool bVar1;
@@ -1126,79 +1126,85 @@ void __cdecl
   hkMemoryRouter *phVar2;
   hkReferencedObject *phVar3;
   
-  bVar1 = param_5->m_warnWhenAddingModifiers;
-  param_5->m_warnWhenAddingModifiers = false;
+  bVar1 = modifierManager->m_warnWhenAddingModifiers;
+  modifierManager->m_warnWhenAddingModifiers = false;
   hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x40,(hknpModifier *)&param_2->m_manifoldEventCreator,
+            (modifierManager,(hknpCollisionFlags)0x40,
+             (hknpModifier *)&defaultModifierSet->m_manifoldEventCreator,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x80,
+             (hknpModifier *)&defaultModifierSet->m_contactImpulseEventCreator,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x200000,
+             (hknpModifier *)&defaultModifierSet->m_triggerModifier,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x100000,
+             (hknpModifier *)&defaultModifierSet->m_restitutionModifier,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x400000,
+             (hknpModifier *)&defaultModifierSet->m_clippedImpulseEventCreator,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x800000,
+             (hknpModifier *)&defaultModifierSet->m_massChangerModifier,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x1000000,
+             (hknpModifier *)&defaultModifierSet->m_softContactModifier,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x2000000,
+             (hknpModifier *)&defaultModifierSet->m_surfaceVelocityModifier,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x8000000,
+             (hknpModifier *)&defaultModifierSet->m_animatedShapeVelocityModifier,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x2000,
+             (hknpModifier *)&defaultModifierSet->m_flipBackfaceCollisionModifier,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x40,
+             (hknpModifier *)&defaultModifierSet->m_constraintForceEventCreator,PRIORITY_LOWER);
+  hknpModifierManager::addModifier
+            (modifierManager,(hknpCollisionFlags)0x80,
+             (hknpModifier *)&defaultModifierSet->m_constraintForceExceededEventCreator,
              PRIORITY_LOWER);
   hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x80,(hknpModifier *)&param_2->m_contactImpulseEventCreator
-             ,PRIORITY_LOWER);
+            (modifierManager,(hknpCollisionFlags)0x8,
+             (hknpModifier *)&defaultModifierSet->m_particleEventCreator,PRIORITY_LOWER);
   hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x200000,(hknpModifier *)&param_2->m_triggerModifier,
-             PRIORITY_LOWER);
+            (modifierManager,(hknpCollisionFlags)0x10,
+             (hknpModifier *)&defaultModifierSet->m_particleEventCreator,PRIORITY_LOWER);
   hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x100000,(hknpModifier *)&param_2->m_restitutionModifier,
-             PRIORITY_LOWER);
+            (modifierManager,(hknpCollisionFlags)0x1,
+             (hknpModifier *)&defaultModifierSet->m_particleEventCreator,PRIORITY_LOWER);
   hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x400000,
-             (hknpModifier *)&param_2->m_clippedImpulseEventCreator,PRIORITY_LOWER);
+            (modifierManager,(hknpCollisionFlags)0x2,
+             (hknpModifier *)&defaultModifierSet->m_particleEventCreator,PRIORITY_LOWER);
   hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x800000,(hknpModifier *)&param_2->m_massChangerModifier,
-             PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x1000000,(hknpModifier *)&param_2->m_softContactModifier,
-             PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x2000000,
-             (hknpModifier *)&param_2->m_surfaceVelocityModifier,PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x8000000,
-             (hknpModifier *)&param_2->m_animatedShapeVelocityModifier,PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x2000,
-             (hknpModifier *)&param_2->m_flipBackfaceCollisionModifier,PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x40,
-             (hknpModifier *)&param_2->m_constraintForceEventCreator,PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x80,
-             (hknpModifier *)&param_2->m_constraintForceExceededEventCreator,PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x8,(hknpModifier *)&param_2->m_particleEventCreator,
-             PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x10,(hknpModifier *)&param_2->m_particleEventCreator,
-             PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x1,(hknpModifier *)&param_2->m_particleEventCreator,
-             PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x2,(hknpModifier *)&param_2->m_particleEventCreator,
-             PRIORITY_LOWER);
-  hknpModifierManager::addModifier
-            (param_5,(hknpCollisionFlags)0x4,(hknpModifier *)&param_2->m_particleEventCreator,
-             PRIORITY_LOWER);
-  param_5->m_neighborWeldingModifier = &param_2->m_neighborWeldingModifier;
-  param_5->m_motionWeldingModifier = (hknpWeldingModifier *)&param_2->m_motionWeldingModifier;
-  param_5->m_triangleWeldingModifier = (hknpWeldingModifier *)&param_2->m_triangleWeldingModifier;
+            (modifierManager,(hknpCollisionFlags)0x4,
+             (hknpModifier *)&defaultModifierSet->m_particleEventCreator,PRIORITY_LOWER);
+  modifierManager->m_neighborWeldingModifier = &defaultModifierSet->m_neighborWeldingModifier;
+  modifierManager->m_motionWeldingModifier =
+       (hknpWeldingModifier *)&defaultModifierSet->m_motionWeldingModifier;
+  modifierManager->m_triangleWeldingModifier =
+       (hknpWeldingModifier *)&defaultModifierSet->m_triangleWeldingModifier;
   hknpModifierManager::setCollisionDetector
-            (param_5,GSK,(hknpCollisionDetector *)&param_2->m_cvxCvxCdDetector);
+            (modifierManager,GSK,(hknpCollisionDetector *)&defaultModifierSet->m_cvxCvxCdDetector);
   hknpModifierManager::setCollisionDetector
-            (param_5,SET_SHAPE_KEY_A,(hknpCollisionDetector *)&param_2->m_setShakeKeyACdDetector);
+            (modifierManager,SET_SHAPE_KEY_A,
+             (hknpCollisionDetector *)&defaultModifierSet->m_setShakeKeyACdDetector);
   hknpModifierManager::setCollisionDetector
-            (param_5,SHAPE_KEY_ARRAY,
-             (hknpCollisionDetector *)&param_2->m_shapeKeyArrayCacheCdDetector);
+            (modifierManager,SHAPE_KEY_ARRAY,
+             (hknpCollisionDetector *)&defaultModifierSet->m_shapeKeyArrayCacheCdDetector);
   hknpModifierManager::setCollisionDetector
-            (param_5,COMPOSITE_BASE,(hknpCollisionDetector *)&param_2->m_cvxCompositeCdDetector);
+            (modifierManager,COMPOSITE_BASE,
+             (hknpCollisionDetector *)&defaultModifierSet->m_cvxCompositeCdDetector);
   hknpModifierManager::setCollisionDetector
-            (param_5,COMPOSITE_COMPOSITE,
-             (hknpCollisionDetector *)&param_2->m_compositeCompositeCdDetector);
+            (modifierManager,COMPOSITE_COMPOSITE,
+             (hknpCollisionDetector *)&defaultModifierSet->m_compositeCompositeCdDetector);
   hknpModifierManager::setCollisionDetector
-            (param_5,DISTANCE_FIELD,
-             (hknpCollisionDetector *)&param_2->m_signedDistanceFieldCdDetector);
+            (modifierManager,DISTANCE_FIELD,
+             (hknpCollisionDetector *)&defaultModifierSet->m_signedDistanceFieldCdDetector);
   hknpModifierManager::setCollisionDetector
-            (param_5,BROADPHASE_TRIGGER,(hknpCollisionDetector *)&param_2->m_triggerCdDetector);
+            (modifierManager,BROADPHASE_TRIGGER,
+             (hknpCollisionDetector *)&defaultModifierSet->m_triggerCdDetector);
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
@@ -1214,17 +1220,19 @@ void __cdecl
     phVar3->m_refCount = 1;
     phVar3->_padding_ = (longlong)hknpCapsuleCapsuleConvexConvexManifoldGenerator::vftable;
   }
-  this = (hkReferencedObject *)(param_2->m_cvxCvxCdDetector).m_manifoldGenerators[3][3].m_ptr;
+  this = (hkReferencedObject *)
+         (defaultModifierSet->m_cvxCvxCdDetector).m_manifoldGenerators[3][3].m_ptr;
   if (phVar3 != this) {
     if (this != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(this);
     }
-    (param_2->m_cvxCvxCdDetector).m_manifoldGenerators[3][3].m_ptr =
+    (defaultModifierSet->m_cvxCvxCdDetector).m_manifoldGenerators[3][3].m_ptr =
          (hknpConvexConvexManifoldGenerator *)phVar3;
   }
-  hknpModifierManager::setSolver(param_5,CONTACT_CONSTRAINT_SOLVER,(hknpConstraintSolver *)param_3);
-  hknpModifierManager::setSolver(param_5,ATOM_CONSTRAINT_SOLVER,param_4);
-  param_5->m_warnWhenAddingModifiers = bVar1;
+  hknpModifierManager::setSolver
+            (modifierManager,CONTACT_CONSTRAINT_SOLVER,(hknpConstraintSolver *)contactSolver);
+  hknpModifierManager::setSolver(modifierManager,ATOM_CONSTRAINT_SOLVER,constraintAtomSolver);
+  modifierManager->m_warnWhenAddingModifiers = bVar1;
   return;
 }
 
@@ -1234,7 +1242,8 @@ void __cdecl
 hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> * __thiscall
 hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::
 hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>
-          (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,uint param_1)
+          (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,
+          uint initialCapacity)
 
 {
   *(undefined8 *)&this->m_objects = 0;
@@ -1244,7 +1253,7 @@ hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>
   (this->m_freeListHead).m_serialAndIndex = 0xffffffff;
   this->m_numAllocated = 0;
   this->m_peakIndex = 0xffffffff;
-  if (param_1 != 0) {
+  if (initialCapacity != 0) {
     relocateBuffer(this,(hknpMotion *)&stack0x00000010,0);
   }
   return this;
@@ -1286,10 +1295,10 @@ hknpShapeTagCodec * __thiscall hknpWorld::getShapeTagCodec(hknpWorld *this)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-Enum __thiscall hknpWorld::getBodyActivationState(hknpWorld *this,hknpBodyId param_1)
+Enum __thiscall hknpWorld::getBodyActivationState(hknpWorld *this,hknpBodyId bodyId)
 
 {
-  return ~(*(uint *)((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
+  return ~(*(uint *)((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
                     *(longlong *)&this->field_0x18) >> 3) & INACTIVE;
 }
 
@@ -1301,8 +1310,8 @@ Enum __thiscall hknpWorld::getBodyActivationState(hknpWorld *this,hknpBodyId par
 Slot * __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-          (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *this,hknpWorldEx *param_1,
-          pmf_cb305d53 *param_2,char *param_3)
+          (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *this,hknpWorldEx *object,
+          pmf_cb305d53 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1316,11 +1325,11 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpWorldEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpWorldEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>)
             ((ulonglong)*this | (ulonglong)pSVar4);
@@ -1343,8 +1352,8 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpEventHandlerInput_const_
 Slot * __thiscall
 hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>::
 subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
-          (hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId> *this,hknpWorldEx *param_1,
-          pmf_215de665 *param_2,char *param_3)
+          (hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId> *this,hknpWorldEx *object,
+          pmf_215de665 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1358,11 +1367,11 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hkn
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpWorldEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpWorldEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>)
             ((ulonglong)*this | (ulonglong)pSVar4);
@@ -1385,8 +1394,8 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hkn
 Slot * __thiscall
 hkSignal2<hknpMaterialLibrary_*,unsigned_int>::
 subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-          (hkSignal2<hknpMaterialLibrary_*,unsigned_int> *this,hknpWorldEx *param_1,
-          pmf_a2d86270 *param_2,char *param_3)
+          (hkSignal2<hknpMaterialLibrary_*,unsigned_int> *this,hknpWorldEx *object,
+          pmf_a2d86270 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1400,11 +1409,11 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsign
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpWorldEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpWorldEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpMaterialLibrary_*,unsigned_int>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpMaterialLibrary_*,unsigned_int>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1426,8 +1435,8 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsign
 Slot * __thiscall
 hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::
 subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>
-          (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *this,hknpWorldEx *param_1,
-          pmf_3ca7b6d7 *param_2,char *param_3)
+          (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *this,hknpWorldEx *object,
+          pmf_3ca7b6d7 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1441,11 +1450,11 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMa
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpWorldEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpWorldEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1468,7 +1477,7 @@ Slot * __thiscall
 hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>::
 subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
           (hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>
-           *this,hknpWorldEx *param_1,pmf_8e0ee642 *param_2,char *param_3)
+           *this,hknpWorldEx *object,pmf_8e0ee642 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1482,11 +1491,11 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpWorldEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpWorldEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>
              )((ulonglong)*this & 3);
     *this = (hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>
@@ -1511,8 +1520,8 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hknpBodyManager_*>::
 subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>
-          (hkSignal2<hknpWorld_*,hknpBodyManager_*> *this,hknpWorldEx *param_1,pmf_cb377e82 *param_2
-          ,char *param_3)
+          (hkSignal2<hknpWorld_*,hknpBodyManager_*> *this,hknpWorldEx *object,pmf_cb377e82 *method,
+          char *name)
 
 {
   undefined8 uVar1;
@@ -1526,11 +1535,11 @@ subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpWorldEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpWorldEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hknpBodyManager_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hknpBodyManager_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1562,19 +1571,20 @@ hknpWorld::getActiveBodies(hknpWorld *this)
 
 bool __thiscall
 hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::canRelocateBuffer
-          (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,uint param_1)
+          (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,uint capacity)
 
 {
   uint uVar1;
   
-  if ((param_1 <= this->m_peakIndex) &&
-     (uVar1 = *(uint *)&(this->m_objects).field_0x8, param_1 < uVar1)) {
+  if ((capacity <= this->m_peakIndex) &&
+     (uVar1 = *(uint *)&(this->m_objects).field_0x8, capacity < uVar1)) {
     do {
-      if (*(char *)((longlong)(int)param_1 * 0x80 + 0x3f + *(longlong *)&this->m_objects) != '\0') {
+      if (*(char *)((longlong)(int)capacity * 0x80 + 0x3f + *(longlong *)&this->m_objects) != '\0')
+      {
         return false;
       }
-      param_1 = param_1 + 1;
-    } while (param_1 < uVar1);
+      capacity = capacity + 1;
+    } while (capacity < uVar1);
   }
   return true;
 }
@@ -1584,11 +1594,11 @@ hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::canRelocate
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpMotion * __thiscall hknpWorld::getMotion(hknpWorld *this,hknpMotionId param_1)
+hknpMotion * __thiscall hknpWorld::getMotion(hknpWorld *this,hknpMotionId motionId)
 
 {
   return (hknpMotion *)
-         ((longlong)(int)param_1 * 0x80 +
+         ((longlong)(int)motionId * 0x80 +
          *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive);
 }
 
@@ -1597,11 +1607,11 @@ hknpMotion * __thiscall hknpWorld::getMotion(hknpWorld *this,hknpMotionId param_
 
 void __thiscall
 hknpSetShapeKeyACdDetector::destructAndKillJacobian
-          (hknpSetShapeKeyACdDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCollisionCache *param_3,
-          hknpCollisionCacheBatchConsumer *param_4,hknpBodyId param_5,hknpBodyId param_6,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_7,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_8)
+          (hknpSetShapeKeyACdDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCollisionCache *cacheToDestruct,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId bodyA,hknpBodyId bodyB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyB)
 
 {
   return;
@@ -1612,11 +1622,11 @@ hknpSetShapeKeyACdDetector::destructAndKillJacobian
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hkTransformf * __thiscall hknpWorld::getBodyTransform(hknpWorld *this,hknpBodyId param_1)
+hkTransformf * __thiscall hknpWorld::getBodyTransform(hknpWorld *this,hknpBodyId bodyId)
 
 {
   return (hkTransformf *)
-         ((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x18);
+         ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x18);
 }
 
 
@@ -1625,14 +1635,14 @@ hkTransformf * __thiscall hknpWorld::getBodyTransform(hknpWorld *this,hknpBodyId
 hkBool __thiscall
 hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>::
 unsubscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
-          (hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId> *this,hknpWorldEx *param_1,
-          pmf_215de665 *param_2)
+          (hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId> *this,hknpWorldEx *object,
+          pmf_215de665 *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -1641,14 +1651,14 @@ unsubscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,h
 hkBool __thiscall
 hkSignal2<hknpMaterialLibrary_*,unsigned_int>::
 unsubscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-          (hkSignal2<hknpMaterialLibrary_*,unsigned_int> *this,hknpWorldEx *param_1,
-          pmf_a2d86270 *param_2)
+          (hkSignal2<hknpMaterialLibrary_*,unsigned_int> *this,hknpWorldEx *object,
+          pmf_a2d86270 *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -1657,14 +1667,14 @@ unsubscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsi
 hkBool __thiscall
 hkSignal2<hknpMaterialLibrary_*,hknpMaterialId>::
 unsubscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,hknpMaterialId)>
-          (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *this,hknpWorldEx *param_1,
-          pmf_3ca7b6d7 *param_2)
+          (hkSignal2<hknpMaterialLibrary_*,hknpMaterialId> *this,hknpWorldEx *object,
+          pmf_3ca7b6d7 *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -1674,13 +1684,13 @@ hkBool __thiscall
 hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>::
 unsubscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
           (hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>
-           *this,hknpWorldEx *param_1,pmf_8e0ee642 *param_2)
+           *this,hknpWorldEx *object,pmf_8e0ee642 *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -1688,7 +1698,7 @@ unsubscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrar
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hkSignal1<hknpWorld_*>::fire(hkSignal1<hknpWorld_*> *this,hknpWorld *param_1)
+void __thiscall hkSignal1<hknpWorld_*>::fire(hkSignal1<hknpWorld_*> *this,hknpWorld *p0)
 
 {
   hkSignal1<hknpWorld_*> hVar1;
@@ -1708,7 +1718,7 @@ void __thiscall hkSignal1<hknpWorld_*>::fire(hkSignal1<hknpWorld_*> *this,hknpWo
       phVar6 = (hkSignal1<hknpWorld_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1731,8 +1741,7 @@ void __thiscall hkSignal1<hknpWorld_*>::fire(hkSignal1<hknpWorld_*> *this,hknpWo
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::fire
-          (hkSignal2<hknpWorld_*,hknpStepInput_const_&> *this,hknpWorld *param_1,
-          hknpStepInput *param_2)
+          (hkSignal2<hknpWorld_*,hknpStepInput_const_&> *this,hknpWorld *p0,hknpStepInput *p1)
 
 {
   hkSignal2<hknpWorld_*,hknpStepInput_const_&> hVar1;
@@ -1752,7 +1761,7 @@ hkSignal2<hknpWorld_*,hknpStepInput_const_&>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpStepInput_const_&> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1776,8 +1785,7 @@ hkSignal2<hknpWorld_*,hknpStepInput_const_&>::fire
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyManager_*>::fire
-          (hkSignal2<hknpWorld_*,hknpBodyManager_*> *this,hknpWorld *param_1,
-          hknpBodyManager *param_2)
+          (hkSignal2<hknpWorld_*,hknpBodyManager_*> *this,hknpWorld *p0,hknpBodyManager *p1)
 
 {
   hkSignal2<hknpWorld_*,hknpBodyManager_*> hVar1;
@@ -1797,7 +1805,7 @@ hkSignal2<hknpWorld_*,hknpBodyManager_*>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpBodyManager_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1821,8 +1829,8 @@ hkSignal2<hknpWorld_*,hknpBodyManager_*>::fire
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpConstraintManager_*>::fire
-          (hkSignal2<hknpWorld_*,hknpConstraintManager_*> *this,hknpWorld *param_1,
-          hknpConstraintManager *param_2)
+          (hkSignal2<hknpWorld_*,hknpConstraintManager_*> *this,hknpWorld *p0,
+          hknpConstraintManager *p1)
 
 {
   hkSignal2<hknpWorld_*,hknpConstraintManager_*> hVar1;
@@ -1843,7 +1851,7 @@ hkSignal2<hknpWorld_*,hknpConstraintManager_*>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpConstraintManager_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1867,8 +1875,7 @@ hkSignal2<hknpWorld_*,hknpConstraintManager_*>::fire
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpMotionManager_*>::fire
-          (hkSignal2<hknpWorld_*,hknpMotionManager_*> *this,hknpWorld *param_1,
-          hknpMotionManager *param_2)
+          (hkSignal2<hknpWorld_*,hknpMotionManager_*> *this,hknpWorld *p0,hknpMotionManager *p1)
 
 {
   hkSignal2<hknpWorld_*,hknpMotionManager_*> hVar1;
@@ -1888,7 +1895,7 @@ hkSignal2<hknpWorld_*,hknpMotionManager_*>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpMotionManager_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1912,8 +1919,8 @@ hkSignal2<hknpWorld_*,hknpMotionManager_*>::fire
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*>::fire
-          (hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*> *this,hknpWorld *param_1,
-          hknpParticlesColliderManager *param_2)
+          (hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*> *this,hknpWorld *p0,
+          hknpParticlesColliderManager *p1)
 
 {
   hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*> hVar1;
@@ -1934,7 +1941,7 @@ hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1960,8 +1967,7 @@ hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*>::fire
 void __thiscall
 hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::fire
           (hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
-           *this,hknpWorld *param_1,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_2)
+           *this,hknpWorld *p0,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> p1)
 
 {
   hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_> hVar1;
@@ -1983,7 +1989,7 @@ hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscrimin
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2.m_value);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1.m_value);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2008,7 +2014,7 @@ hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscrimin
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::fire
-          (hkSignal2<hknpWorld_*,hknpBodyId> *this,hknpWorld *param_1,hknpBodyId param_2)
+          (hkSignal2<hknpWorld_*,hknpBodyId> *this,hknpWorld *p0,hknpBodyId p1)
 
 {
   hkSignal2<hknpWorld_*,hknpBodyId> hVar1;
@@ -2028,7 +2034,7 @@ hkSignal2<hknpWorld_*,hknpBodyId>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpBodyId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2.m_serialAndIndex);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1.m_serialAndIndex);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2052,7 +2058,7 @@ hkSignal2<hknpWorld_*,hknpBodyId>::fire
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpMotionId>::fire
-          (hkSignal2<hknpWorld_*,hknpMotionId> *this,hknpWorld *param_1,hknpMotionId param_2)
+          (hkSignal2<hknpWorld_*,hknpMotionId> *this,hknpWorld *p0,hknpMotionId p1)
 
 {
   hkSignal2<hknpWorld_*,hknpMotionId> hVar1;
@@ -2072,7 +2078,7 @@ hkSignal2<hknpWorld_*,hknpMotionId>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpMotionId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2096,8 +2102,8 @@ hkSignal2<hknpWorld_*,hknpMotionId>::fire
 
 void __thiscall
 hkSignal2<hknpWorld_*,hknpParticlesColliderId>::fire
-          (hkSignal2<hknpWorld_*,hknpParticlesColliderId> *this,hknpWorld *param_1,
-          hknpParticlesColliderId param_2)
+          (hkSignal2<hknpWorld_*,hknpParticlesColliderId> *this,hknpWorld *p0,
+          hknpParticlesColliderId p1)
 
 {
   hkSignal2<hknpWorld_*,hknpParticlesColliderId> hVar1;
@@ -2118,7 +2124,7 @@ hkSignal2<hknpWorld_*,hknpParticlesColliderId>::fire
       phVar6 = (hkSignal2<hknpWorld_*,hknpParticlesColliderId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2.m_serialAndIndex);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1.m_serialAndIndex);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2142,8 +2148,7 @@ hkSignal2<hknpWorld_*,hknpParticlesColliderId>::fire
 
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_*,int>::fire
-          (hkSignal3<hknpWorld_*,hknpBodyId_*,int> *this,hknpWorld *param_1,hknpBodyId *param_2,
-          int param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId_*,int> *this,hknpWorld *p0,hknpBodyId *p1,int p2)
 
 {
   hkSignal3<hknpWorld_*,hknpBodyId_*,int> hVar1;
@@ -2163,7 +2168,7 @@ hkSignal3<hknpWorld_*,hknpBodyId_*,int>::fire
       phVar6 = (hkSignal3<hknpWorld_*,hknpBodyId_*,int> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2,param_3);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1,p2);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2187,8 +2192,8 @@ hkSignal3<hknpWorld_*,hknpBodyId_*,int>::fire
 
 void __thiscall
 hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId>::fire
-          (hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId> *this,hknpWorld *param_1,
-          hknpMotionCinfo *param_2,hknpMotionId param_3)
+          (hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId> *this,hknpWorld *p0,
+          hknpMotionCinfo *p1,hknpMotionId p2)
 
 {
   hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId> hVar1;
@@ -2209,7 +2214,7 @@ hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId>::fire
       phVar6 = (hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2,param_3);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1,p2);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2235,8 +2240,8 @@ hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId>::fire
 void __thiscall
 hkSignal3<hknpWorld_*,hknpConstraintCinfo_const_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
 ::fire(hkSignal3<hknpWorld_*,hknpConstraintCinfo_const_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
-       *this,hknpWorld *param_1,hknpConstraintCinfo *param_2,
-      hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_3)
+       *this,hknpWorld *p0,hknpConstraintCinfo *p1,
+      hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> p2)
 
 {
   hkSignal3<hknpWorld_*,hknpConstraintCinfo_const_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
@@ -2262,7 +2267,7 @@ hkSignal3<hknpWorld_*,hknpConstraintCinfo_const_*,hkHandle<unsigned_int,21474836
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2,param_3.m_value);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1,p2.m_value);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2287,8 +2292,8 @@ hkSignal3<hknpWorld_*,hknpConstraintCinfo_const_*,hkHandle<unsigned_int,21474836
 
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::fire
-          (hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *this,hknpWorld *param_1,
-          hknpBodyId param_2,ushort param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *this,hknpWorld *p0,hknpBodyId p1,
+          ushort p2)
 
 {
   hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> hVar1;
@@ -2309,7 +2314,7 @@ hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::fire
       phVar6 = (hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2.m_serialAndIndex,param_3);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1.m_serialAndIndex,p2);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2333,8 +2338,8 @@ hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::fire
 
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::fire
-          (hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *this,hknpWorld *param_1,hknpBodyId param_2,
-          hknpBodyId param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *this,hknpWorld *p0,hknpBodyId p1,
+          hknpBodyId p2)
 
 {
   hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> hVar1;
@@ -2354,8 +2359,7 @@ hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::fire
       phVar6 = (hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])
-                  (plVar3,param_1,param_2.m_serialAndIndex,param_3.m_serialAndIndex);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1.m_serialAndIndex,p2.m_serialAndIndex);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2379,8 +2383,8 @@ hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::fire
 
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::fire
-          (hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *this,hknpWorld *param_1,
-          hknpBodyId param_2,hknpMotionId param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *this,hknpWorld *p0,hknpBodyId p1,
+          hknpMotionId p2)
 
 {
   hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> hVar1;
@@ -2401,7 +2405,7 @@ hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::fire
       phVar6 = (hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2.m_serialAndIndex,param_3);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1.m_serialAndIndex,p2);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -2481,11 +2485,11 @@ hknpMaterialLibrary * __thiscall hknpWorld::getMaterialLibrary(hknpWorld *this)
 
 void __thiscall
 hknpShapeKeyArrayCacheCdDetector::destructAndKillJacobian
-          (hknpShapeKeyArrayCacheCdDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCollisionCache *param_3,
-          hknpCollisionCacheBatchConsumer *param_4,hknpBodyId param_5,hknpBodyId param_6,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_7,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_8)
+          (hknpShapeKeyArrayCacheCdDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCollisionCache *cacheToDestruct,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId bodyA,hknpBodyId bodyB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyB)
 
 {
   return;
@@ -2533,13 +2537,14 @@ uint __thiscall hknpWorld::getConstraintCapacity(hknpWorld *this)
 
 hknpConstraint * __thiscall
 hknpWorld::getConstraint
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId)
 
 {
   return (hknpConstraint *)
          (*(longlong *)
            (*(longlong *)&(this->m_motionManager).m_activeMotionsPerCell[0x1e].m_storage + 8) +
-         (longlong)(int)param_1.m_value * 0x48);
+         (longlong)(int)constraintId.m_value * 0x48);
 }
 
 
@@ -2549,18 +2554,19 @@ hknpWorld::getConstraint
 
 bool __thiscall
 hknpWorld::isConstraintValid
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId)
 
 {
   uint *puVar1;
   longlong lVar2;
   
-  if (((param_1.m_value != 0x7fffffff) &&
+  if (((constraintId.m_value != 0x7fffffff) &&
       (lVar2 = *(longlong *)&(this->m_motionManager).m_activeMotionsPerCell[0x1e].m_storage,
-      param_1.m_value < *(uint *)(lVar2 + 0x10))) &&
+      constraintId.m_value < *(uint *)(lVar2 + 0x10))) &&
      ((lVar2 = *(longlong *)(lVar2 + 8),
-      puVar1 = (uint *)(lVar2 + (longlong)(int)param_1.m_value * 0x48),
-      (~(*(ushort *)(lVar2 + 0x22 + (longlong)(int)param_1.m_value * 0x48) >> 2) & 1) != 0 ||
+      puVar1 = (uint *)(lVar2 + (longlong)(int)constraintId.m_value * 0x48),
+      (~(*(ushort *)(lVar2 + 0x22 + (longlong)(int)constraintId.m_value * 0x48) >> 2) & 1) != 0 ||
       (((*puVar1 & 0xffffff) != 0xffffff || ((puVar1[1] & 0xffffff) != 0xffffff)))))) {
     return true;
   }
@@ -2574,7 +2580,8 @@ hknpWorld::isConstraintValid
 
 bool __thiscall
 hknpWorld::isConstraintAdded
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId)
 
 {
   char cVar1;
@@ -2582,7 +2589,7 @@ hknpWorld::isConstraintAdded
   
   cVar1 = (**(code **)(*(longlong *)this + 0xe0))();
   if (cVar1 != '\0') {
-    lVar2 = (**(code **)(*(longlong *)this + 0xf0))(this,param_1.m_value);
+    lVar2 = (**(code **)(*(longlong *)this + 0xf0))(this,constraintId.m_value);
     if ((*(byte *)(lVar2 + 0x22) & 4) != 0) {
       return true;
     }
@@ -2597,14 +2604,14 @@ hknpWorld::isConstraintAdded
 
 void __thiscall
 hknpWorld::clearConstraintProperty
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          ushort param_2)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,ushort key)
 
 {
   hknpPropertyManager::clearProperty
             ((hknpPropertyManager *)
-             ((this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_ + 0x78),param_1.m_value
-             ,param_2);
+             ((this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_ + 0x78),
+             constraintId.m_value,key);
   return;
 }
 
@@ -2681,7 +2688,7 @@ hkRefPtr<hknpConvexConvexManifoldGenerator>::~hkRefPtr<hknpConvexConvexManifoldG
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *param_1)
+hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *cinfo)
 
 {
   hknpSolverInfo *this_00;
@@ -2692,59 +2699,59 @@ hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *para
   hknpInternalCommandProcessor *this_03;
   hknpBroadPhase *phVar3;
   hknpSolverVelBuffer *phVar4;
-  hkBlockStreamAllocator *phVar5;
-  hknpCollisionFilter *phVar6;
+  hkBlockStreamAllocator *bsAllocator;
+  hknpCollisionFilter *phVar5;
   hknpConstraintCollisionFilter *this_04;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  uint uVar10;
-  ulong64 uVar11;
-  undefined2 uVar12;
-  int iVar13;
-  hkMemoryAllocator *phVar14;
-  hknpCollisionQueryDispatcher *phVar15;
+  uint uVar9;
+  ulong64 uVar10;
+  undefined2 uVar11;
+  int iVar12;
+  hkMemoryAllocator *phVar13;
+  hknpCollisionQueryDispatcher *phVar14;
   hknpVariableTimeStepUtil *this_05;
-  hkMemoryRouter *phVar16;
-  hknpMaterialLibrary *phVar17;
-  hknpMotionPropertiesLibrary *phVar18;
-  hknpBodyQualityLibrary *phVar19;
+  hkMemoryRouter *phVar15;
+  hknpMaterialLibrary *phVar16;
+  hknpMotionPropertiesLibrary *phVar17;
+  hknpBodyQualityLibrary *phVar18;
   hknpShapeManager *this_06;
   hknpLodManager *this_07;
-  hknpBodyIntegrator *phVar20;
+  hknpBodyIntegrator *phVar19;
   hkPrimaryCommandDispatcher *this_08;
   hknpEventMergeAndDispatcher *this_09;
-  hknpEventDispatcher *phVar21;
+  hknpEventDispatcher *phVar20;
+  hknpCollisionQueryDispatcher *phVar21;
   hknpCollisionQueryDispatcher *phVar22;
   hknpCollisionQueryDispatcher *phVar23;
-  hknpCollisionQueryDispatcher *phVar24;
   hknpSingleCellSpaceSplitter *this_10;
   hknpDynamicSpaceSplitter *this_11;
-  hknpBroadPhase *phVar25;
+  hknpBroadPhase *phVar24;
   hknpNullShapeTagCodec *this_12;
   hknpCollisionDispatcher *this_13;
-  hknpDeactivationManager *phVar26;
+  hknpDeactivationManager *phVar25;
   hknpConstraintManager *this_14;
   hknpCollisionCacheManager *this_15;
   hknpModifierManager *this_16;
-  hknpSimulation *phVar27;
+  hknpSimulation *phVar26;
   hknpMultithreadedSimulation *this_17;
-  hknpParticlesColliderManager *phVar28;
-  hknpCollisionQueryDispatcher *phVar29;
-  uint uVar30;
-  longlong lVar31;
-  int iVar32;
-  hknpCollisionFlags hVar33;
-  Enum *pEVar34;
-  uint uVar35;
-  __m128 _Var36;
-  undefined1 auVar37 [16];
+  hknpParticlesColliderManager *phVar27;
+  hknpCollisionQueryDispatcher *phVar28;
+  uint uVar29;
+  longlong lVar30;
+  int iVar31;
+  hknpCollisionFlags hVar32;
+  Enum *pEVar33;
+  uint uVar34;
+  __m128 _Var35;
+  undefined1 auVar36 [16];
   undefined4 local_res8;
   Config local_c8;
   hknpBodyManagerCinfo local_a8;
   hkThreadLocalBlockStreamAllocator local_88;
   
-  phVar29 = (hknpCollisionQueryDispatcher *)0x0;
+  phVar28 = (hknpCollisionQueryDispatcher *)0x0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
@@ -2837,37 +2844,37 @@ hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *para
   *(undefined4 *)&(this->m_dirtyMaterials).field_0x8 = 0;
   *(undefined4 *)&(this->m_dirtyMaterials).field_0xc = 0x80000000;
   local_res8 = 0;
-  phVar14 = hkMemHeapAllocator();
-  iVar13 = local_res8;
-  phVar15 = phVar29;
+  phVar13 = hkMemHeapAllocator();
+  iVar12 = local_res8;
+  phVar14 = phVar28;
   if (local_res8 != 0) {
-    phVar15 = hkMemoryAllocator::bufAlloc2(phVar14,4,&local_res8);
+    phVar14 = hkMemoryAllocator::bufAlloc2(phVar13,4,&local_res8);
   }
-  *(hknpCollisionQueryDispatcher **)&this->m_dirtyMaterials = phVar15;
-  *(int *)&(this->m_dirtyMaterials).field_0x8 = iVar13;
-  iVar13 = -0x80000000;
+  *(hknpCollisionQueryDispatcher **)&this->m_dirtyMaterials = phVar14;
+  *(int *)&(this->m_dirtyMaterials).field_0x8 = iVar12;
+  iVar12 = -0x80000000;
   if (local_res8 != 0) {
-    iVar13 = local_res8;
+    iVar12 = local_res8;
   }
   local_res8 = 0;
-  *(int *)&(this->m_dirtyMaterials).field_0xc = iVar13;
+  *(int *)&(this->m_dirtyMaterials).field_0xc = iVar12;
   *(undefined4 *)&(this->m_dirtyMaterials).field_0x10 = 0;
   *(undefined8 *)&this->m_dirtyQualities = 0;
   *(undefined4 *)&(this->m_dirtyQualities).field_0x8 = 0;
   *(undefined4 *)&(this->m_dirtyQualities).field_0xc = 0x80000000;
-  phVar14 = hkMemHeapAllocator();
-  iVar13 = local_res8;
-  phVar15 = phVar29;
+  phVar13 = hkMemHeapAllocator();
+  iVar12 = local_res8;
+  phVar14 = phVar28;
   if (local_res8 != 0) {
-    phVar15 = hkMemoryAllocator::bufAlloc2(phVar14,4,&local_res8);
+    phVar14 = hkMemoryAllocator::bufAlloc2(phVar13,4,&local_res8);
   }
-  *(hknpCollisionQueryDispatcher **)&this->m_dirtyQualities = phVar15;
-  *(int *)&(this->m_dirtyQualities).field_0x8 = iVar13;
-  iVar13 = -0x80000000;
+  *(hknpCollisionQueryDispatcher **)&this->m_dirtyQualities = phVar14;
+  *(int *)&(this->m_dirtyQualities).field_0x8 = iVar12;
+  iVar12 = -0x80000000;
   if (local_res8 != 0) {
-    iVar13 = local_res8;
+    iVar12 = local_res8;
   }
-  *(int *)&(this->m_dirtyQualities).field_0xc = iVar13;
+  *(int *)&(this->m_dirtyQualities).field_0xc = iVar12;
   *(undefined4 *)&(this->m_dirtyQualities).field_0x10 = 0;
   (this->m_shapeTagCodec).m_ptr = (hknpShapeTagCodec *)0x0;
   (this->m_eventDispatcher).m_ptr = (hknpEventDispatcher *)0x0;
@@ -2877,9 +2884,9 @@ hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *para
   (this->m_checkedBroadPhase).member.m_object = (hknpBroadPhase *)0x0;
   this->m_iwProfileStartCallback = (_func___cdecl_void_char_ptr *)0x0;
   this->m_iwProfileEndCallback = (_func___cdecl_void *)0x0;
-  local_a8.m_userBodyBuffer = param_1->m_userBodyBuffer;
-  local_a8.m_capacity = param_1->m_bodyBufferCapacity;
-  local_a8.m_useBackLinks.m_bool = (param_1->m_useBodyBacklinkBuffer).m_bool;
+  local_a8.m_userBodyBuffer = cinfo->m_userBodyBuffer;
+  local_a8.m_capacity = cinfo->m_bodyBufferCapacity;
+  local_a8.m_useBackLinks.m_bool = (cinfo->m_useBodyBacklinkBuffer).m_bool;
   local_a8.m_world = (hknpWorld *)0x0;
   hknpBodyManager::initialize(&this->m_bodyManager,&local_a8);
   this->m_contactSolver = (hknpContactConstraintSolver *)0x0;
@@ -2890,12 +2897,12 @@ hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *para
   this->m_userData = 0;
   (this->m_bodyManager).m_world = this;
   this->m_simulationContext = (hknpSimulationContext *)0x0;
-  uVar11 = (param_1->m_gravity).m_quad.m128_u64[1];
-  (this->m_gravity).m_quad.m128_u64[0] = (param_1->m_gravity).m_quad.m128_u64[0];
-  (this->m_gravity).m_quad.m128_u64[1] = uVar11;
-  this->m_airDensity = param_1->m_airDensity;
+  uVar10 = (cinfo->m_gravity).m_quad.m128_u64[1];
+  (this->m_gravity).m_quad.m128_u64[0] = (cinfo->m_gravity).m_quad.m128_u64[0];
+  (this->m_gravity).m_quad.m128_u64[1] = uVar10;
+  this->m_airDensity = cinfo->m_airDensity;
   (this->m_consistencyChecksEnabled).m_bool = '\0';
-  this_01 = (hkReferencedObject *)param_1->m_blockStreamAllocator;
+  this_01 = (hkReferencedObject *)cinfo->m_blockStreamAllocator;
   if (this_01 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this_01);
   }
@@ -2904,100 +2911,100 @@ hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *para
     hkReferencedObject::removeReference(this_02);
   }
   (this->m_blockStreamAllocator).m_ptr = (hkBlockStreamAllocator *)this_01;
-  fVar1 = param_1->m_relativeCollisionAccuracy;
+  fVar1 = cinfo->m_relativeCollisionAccuracy;
   (this->m_solverInfo).m_collisionAccuracy.m_real.m128_f32[0] = fVar1;
   (this->m_solverInfo).m_collisionAccuracy.m_real.m128_f32[1] = fVar1;
   (this->m_solverInfo).m_collisionAccuracy.m_real.m128_f32[2] = fVar1;
   (this->m_solverInfo).m_collisionAccuracy.m_real.m128_f32[3] = fVar1;
   (this->m_solverInfo).m_maxApproachSpeedForHighQualitySolver =
-       param_1->m_maxApproachSpeedForHighQualitySolver;
-  (this->m_solverInfo).m_aabbMargin = param_1->m_aabbMargin;
-  fVar1 = param_1->m_collisionTolerance;
-  _Var36.m128_i32[1] = (int)fVar1;
-  _Var36.m128_i32[0] = (int)fVar1;
-  _Var36.m128_i32[2] = (int)fVar1;
-  _Var36.m128_i32[3] = (int)fVar1;
-  (this->m_solverInfo).m_collisionTolerance.m_real = _Var36;
-  if ((param_1->m_adjustSolverSettingsBasedOnTimestep).m_bool == '\0') {
-    hknpSolverInfo::setTauAndDamping(this_00,param_1->m_solverTau,param_1->m_solverDamp);
+       cinfo->m_maxApproachSpeedForHighQualitySolver;
+  (this->m_solverInfo).m_aabbMargin = cinfo->m_aabbMargin;
+  fVar1 = cinfo->m_collisionTolerance;
+  _Var35.m128_i32[1] = (int)fVar1;
+  _Var35.m128_i32[0] = (int)fVar1;
+  _Var35.m128_i32[2] = (int)fVar1;
+  _Var35.m128_i32[3] = (int)fVar1;
+  (this->m_solverInfo).m_collisionTolerance.m_real = _Var35;
+  if ((cinfo->m_adjustSolverSettingsBasedOnTimestep).m_bool == '\0') {
+    hknpSolverInfo::setTauAndDamping(this_00,cinfo->m_solverTau,cinfo->m_solverDamp);
     hknpSolverInfo::setStepInfo
               (this_00,&this->m_gravity,(this->m_solverInfo).m_deltaTime.m_real.m128_f32[0],
                (this->m_solverInfo).m_followingStepMaxDeltaTime.m_real.m128_f32[0],
-               param_1->m_solverIterations,param_1->m_solverMicrosteps);
+               cinfo->m_solverIterations,cinfo->m_solverMicrosteps);
   }
   else {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
     this_05 = (hknpVariableTimeStepUtil *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x38);
-    phVar15 = phVar29;
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x38);
+    phVar14 = phVar28;
     if (this_05 != (hknpVariableTimeStepUtil *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
+      phVar14 = (hknpCollisionQueryDispatcher *)
                 hknpVariableTimeStepUtil::hknpVariableTimeStepUtil(this_05);
     }
-    phVar22 = (hknpCollisionQueryDispatcher *)(this->m_variableTimeStepUtil).m_ptr;
-    if (phVar15 != phVar22) {
-      if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+    phVar21 = (hknpCollisionQueryDispatcher *)(this->m_variableTimeStepUtil).m_ptr;
+    if (phVar14 != phVar21) {
+      if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
       }
-      (this->m_variableTimeStepUtil).m_ptr = (hknpVariableTimeStepUtil *)phVar15;
-      phVar22 = phVar15;
+      (this->m_variableTimeStepUtil).m_ptr = (hknpVariableTimeStepUtil *)phVar14;
+      phVar21 = phVar14;
     }
-    local_c8.m_minSolverIterations = param_1->m_minSolverIterations;
-    local_c8.m_expectedDeltaTimeDamp = param_1->m_solverDamp;
-    local_c8.m_expectedDeltaTimeSolverIterations = param_1->m_solverIterations;
-    local_c8.m_maxSolverIterations = param_1->m_maxSolverIterations;
-    local_c8.m_expectedDeltaTimeTau = param_1->m_solverTau;
-    local_c8.m_expectedDeltaTime = param_1->m_expectedDeltaTime;
-    hknpVariableTimeStepUtil::setConfig((hknpVariableTimeStepUtil *)phVar22,&local_c8);
+    local_c8.m_minSolverIterations = cinfo->m_minSolverIterations;
+    local_c8.m_expectedDeltaTimeDamp = cinfo->m_solverDamp;
+    local_c8.m_expectedDeltaTimeSolverIterations = cinfo->m_solverIterations;
+    local_c8.m_maxSolverIterations = cinfo->m_maxSolverIterations;
+    local_c8.m_expectedDeltaTimeTau = cinfo->m_solverTau;
+    local_c8.m_expectedDeltaTime = cinfo->m_expectedDeltaTime;
+    hknpVariableTimeStepUtil::setConfig((hknpVariableTimeStepUtil *)phVar21,&local_c8);
     hknpVariableTimeStepUtil::calcSolverInfo
               ((this->m_variableTimeStepUtil).m_ptr,&this->m_gravity,
                (this->m_solverInfo).m_deltaTime.m_real.m128_f32[0],
                (this->m_solverInfo).m_followingStepMaxDeltaTime.m_real.m128_f32[0],this_00);
   }
-  phVar17 = (param_1->m_materialLibrary).m_ptr;
-  if (phVar17 == (hknpMaterialLibrary *)0x0) {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar16 = (cinfo->m_materialLibrary).m_ptr;
+  if (phVar16 == (hknpMaterialLibrary *)0x0) {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar17 = (hknpMaterialLibrary *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x78);
-    phVar15 = phVar29;
-    if (phVar17 != (hknpMaterialLibrary *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
-                hknpMaterialLibrary::hknpMaterialLibrary(phVar17,0x40);
+    phVar16 = (hknpMaterialLibrary *)
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x78);
+    phVar14 = phVar28;
+    if (phVar16 != (hknpMaterialLibrary *)0x0) {
+      phVar14 = (hknpCollisionQueryDispatcher *)
+                hknpMaterialLibrary::hknpMaterialLibrary(phVar16,0x40);
     }
-    phVar22 = (hknpCollisionQueryDispatcher *)(this->m_materialLibrary).m_ptr;
-    if (phVar15 != phVar22) {
-      if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+    phVar21 = (hknpCollisionQueryDispatcher *)(this->m_materialLibrary).m_ptr;
+    if (phVar14 != phVar21) {
+      if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
       }
-      (this->m_materialLibrary).m_ptr = (hknpMaterialLibrary *)phVar15;
+      (this->m_materialLibrary).m_ptr = (hknpMaterialLibrary *)phVar14;
     }
   }
   else {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar17);
-    phVar17 = (this->m_materialLibrary).m_ptr;
-    if (phVar17 != (hknpMaterialLibrary *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar17);
+    hkReferencedObject::addReference((hkReferencedObject *)phVar16);
+    phVar16 = (this->m_materialLibrary).m_ptr;
+    if (phVar16 != (hknpMaterialLibrary *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar16);
     }
-    (this->m_materialLibrary).m_ptr = (param_1->m_materialLibrary).m_ptr;
+    (this->m_materialLibrary).m_ptr = (cinfo->m_materialLibrary).m_ptr;
   }
   this->m_forcedCollisionFlags = (hknpCollisionFlags)0x0;
-  hVar33 = (hknpCollisionFlags)0x0;
+  hVar32 = (hknpCollisionFlags)0x0;
   local_c8._8_8_ = local_c8._8_8_ & 0xffffffff00000000;
-  if ((param_1->m_enablePenetrationRecovery).m_bool == '\0') {
-    hVar33 = (hknpCollisionFlags)0x10000000;
+  if ((cinfo->m_enablePenetrationRecovery).m_bool == '\0') {
+    hVar32 = (hknpCollisionFlags)0x10000000;
   }
-  phVar17 = (this->m_materialLibrary).m_ptr;
-  this->m_forcedCollisionFlags = hVar33;
+  phVar16 = (this->m_materialLibrary).m_ptr;
+  this->m_forcedCollisionFlags = hVar32;
   local_c8._0_8_ = hknpWorldEx::onMaterialCapacityChangedSignal;
   hkSignal2<hknpMaterialLibrary_*,unsigned_int>::
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMaterialLibrary_*,unsigned_int)>
-            ((hkSignal2<hknpMaterialLibrary_*,unsigned_int> *)&phVar17->m_capacityChangedSignal,
+            ((hkSignal2<hknpMaterialLibrary_*,unsigned_int> *)&phVar16->m_capacityChangedSignal,
              (hknpWorldEx *)this,(pmf_a2d86270 *)&local_c8,"");
   local_c8._8_8_ = local_c8._8_8_ & 0xffffffff00000000;
   local_c8._0_8_ = hknpWorldEx::onMaterialModifiedSignal;
@@ -3010,746 +3017,745 @@ hknpWorld * __thiscall hknpWorld::hknpWorld(hknpWorld *this,hknpWorldCinfo *para
   setSizeAndFill((hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
                   *)&this->m_dirtyMaterials,0,
                  *(int *)&(((this->m_materialLibrary).m_ptr)->m_materials).m_objects.field_0x8,0);
-  phVar18 = (param_1->m_motionPropertiesLibrary).m_ptr;
-  if (phVar18 == (hknpMotionPropertiesLibrary *)0x0) {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar17 = (cinfo->m_motionPropertiesLibrary).m_ptr;
+  if (phVar17 == (hknpMotionPropertiesLibrary *)0x0) {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar18 = (hknpMotionPropertiesLibrary *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x70);
-    phVar15 = phVar29;
-    if (phVar18 != (hknpMotionPropertiesLibrary *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
-                hknpMotionPropertiesLibrary::hknpMotionPropertiesLibrary(phVar18,0x10);
+    phVar17 = (hknpMotionPropertiesLibrary *)
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x70);
+    phVar14 = phVar28;
+    if (phVar17 != (hknpMotionPropertiesLibrary *)0x0) {
+      phVar14 = (hknpCollisionQueryDispatcher *)
+                hknpMotionPropertiesLibrary::hknpMotionPropertiesLibrary(phVar17,0x10);
     }
-    phVar22 = (hknpCollisionQueryDispatcher *)(this->m_motionPropertiesLibrary).m_ptr;
-    if (phVar15 != phVar22) {
-      if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+    phVar21 = (hknpCollisionQueryDispatcher *)(this->m_motionPropertiesLibrary).m_ptr;
+    if (phVar14 != phVar21) {
+      if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
       }
-      (this->m_motionPropertiesLibrary).m_ptr = (hknpMotionPropertiesLibrary *)phVar15;
-      phVar22 = phVar15;
+      (this->m_motionPropertiesLibrary).m_ptr = (hknpMotionPropertiesLibrary *)phVar14;
+      phVar21 = phVar14;
     }
-    _Var36 = (this->m_gravity).m_quad;
-    auVar8 = vdpps_avx((undefined1  [16])_Var36,(undefined1  [16])_Var36,0x7f);
-    auVar9 = vrsqrtps_avx(auVar8);
-    auVar7 = vcmpps_avx(auVar8,ZEXT816(0) << 0x20,2);
-    fVar1 = auVar9._0_4_;
-    auVar37._0_4_ = auVar8._0_4_ * fVar1 * fVar1;
-    auVar37._4_4_ = auVar8._4_4_ * auVar9._4_4_ * auVar9._4_4_;
-    auVar37._8_4_ = auVar8._8_4_ * auVar9._8_4_ * auVar9._8_4_;
-    auVar37._12_4_ = auVar8._12_4_ * auVar9._12_4_ * auVar9._12_4_;
-    auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar37);
+    _Var35 = (this->m_gravity).m_quad;
+    auVar7 = vdpps_avx((undefined1  [16])_Var35,(undefined1  [16])_Var35,0x7f);
+    auVar8 = vrsqrtps_avx(auVar7);
+    auVar6 = vcmpps_avx(auVar7,ZEXT816(0) << 0x20,2);
+    fVar1 = auVar8._0_4_;
+    auVar36._0_4_ = auVar7._0_4_ * fVar1 * fVar1;
+    auVar36._4_4_ = auVar7._4_4_ * auVar8._4_4_ * auVar8._4_4_;
+    auVar36._8_4_ = auVar7._8_4_ * auVar8._8_4_ * auVar8._8_4_;
+    auVar36._12_4_ = auVar7._12_4_ * auVar8._12_4_ * auVar8._12_4_;
+    auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar36);
     hknpMotionPropertiesLibrary::initialize
-              ((hknpMotionPropertiesLibrary *)phVar22,
-               (float)(~auVar7._0_4_ &
-                      (uint)(auVar9._0_4_ * fVar1 * (float)0x3f000000 * auVar8._0_4_)));
-    phVar18 = (this->m_motionPropertiesLibrary).m_ptr;
+              ((hknpMotionPropertiesLibrary *)phVar21,
+               (float)(~auVar6._0_4_ &
+                      (uint)(auVar8._0_4_ * fVar1 * (float)0x3f000000 * auVar7._0_4_)));
+    phVar17 = (this->m_motionPropertiesLibrary).m_ptr;
   }
   else {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar18);
-    phVar18 = (this->m_motionPropertiesLibrary).m_ptr;
-    if (phVar18 != (hknpMotionPropertiesLibrary *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar18);
+    hkReferencedObject::addReference((hkReferencedObject *)phVar17);
+    phVar17 = (this->m_motionPropertiesLibrary).m_ptr;
+    if (phVar17 != (hknpMotionPropertiesLibrary *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = (param_1->m_motionPropertiesLibrary).m_ptr;
-    (this->m_motionPropertiesLibrary).m_ptr = phVar18;
+    phVar17 = (cinfo->m_motionPropertiesLibrary).m_ptr;
+    (this->m_motionPropertiesLibrary).m_ptr = phVar17;
   }
   local_c8._8_8_ = local_c8._8_8_ & 0xffffffff00000000;
   local_c8._0_8_ = hknpWorldEx::onMotionPropertiesModifiedSignal;
   hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>::
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&)>
             ((hkSignal3<hknpMotionPropertiesLibrary_*,hknpMotionPropertiesId,hknpMotionProperties_const_&>
-              *)&phVar18->m_entryModifiedSignal,(hknpWorldEx *)this,(pmf_8e0ee642 *)&local_c8,"");
-  phVar19 = (param_1->m_qualityLibrary).m_ptr;
-  if (phVar19 == (hknpBodyQualityLibrary *)0x0) {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+              *)&phVar17->m_entryModifiedSignal,(hknpWorldEx *)this,(pmf_8e0ee642 *)&local_c8,"");
+  phVar18 = (cinfo->m_qualityLibrary).m_ptr;
+  if (phVar18 == (hknpBodyQualityLibrary *)0x0) {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar19 = (hknpBodyQualityLibrary *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x620);
-    phVar15 = phVar29;
-    if (phVar19 != (hknpBodyQualityLibrary *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
-                hknpBodyQualityLibrary::hknpBodyQualityLibrary(phVar19);
+    phVar18 = (hknpBodyQualityLibrary *)
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x620);
+    phVar14 = phVar28;
+    if (phVar18 != (hknpBodyQualityLibrary *)0x0) {
+      phVar14 = (hknpCollisionQueryDispatcher *)
+                hknpBodyQualityLibrary::hknpBodyQualityLibrary(phVar18);
     }
-    phVar22 = (hknpCollisionQueryDispatcher *)(this->m_qualityLibrary).m_ptr;
-    if (phVar15 != phVar22) {
-      if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+    phVar21 = (hknpCollisionQueryDispatcher *)(this->m_qualityLibrary).m_ptr;
+    if (phVar14 != phVar21) {
+      if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
       }
-      (this->m_qualityLibrary).m_ptr = (hknpBodyQualityLibrary *)phVar15;
+      (this->m_qualityLibrary).m_ptr = (hknpBodyQualityLibrary *)phVar14;
     }
     hknpBodyQualityLibraryCinfo::hknpBodyQualityLibraryCinfo
               ((hknpBodyQualityLibraryCinfo *)&local_res8);
-    uVar12._0_1_ = param_1->m_enableWeldingForDefaultObjects;
-    uVar12._1_1_ = param_1->m_enableWeldingForCriticalObjects;
-    local_res8 = CONCAT22(CONCAT11(local_res8._3_1_,(param_1->m_enableContactCaching).m_bool),uVar12
-                         );
+    uVar11._0_1_ = cinfo->m_enableWeldingForDefaultObjects;
+    uVar11._1_1_ = cinfo->m_enableWeldingForCriticalObjects;
+    local_res8 = CONCAT22(CONCAT11(local_res8._3_1_,(cinfo->m_enableContactCaching).m_bool),uVar11);
     hknpBodyQualityLibrary::initialize
               ((this->m_qualityLibrary).m_ptr,(hknpBodyQualityLibraryCinfo *)&local_res8);
-    phVar19 = (this->m_qualityLibrary).m_ptr;
+    phVar18 = (this->m_qualityLibrary).m_ptr;
   }
   else {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar19);
-    phVar19 = (this->m_qualityLibrary).m_ptr;
-    if (phVar19 != (hknpBodyQualityLibrary *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar19);
+    hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar18 = (this->m_qualityLibrary).m_ptr;
+    if (phVar18 != (hknpBodyQualityLibrary *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar18);
     }
-    phVar19 = (param_1->m_qualityLibrary).m_ptr;
-    (this->m_qualityLibrary).m_ptr = phVar19;
+    phVar18 = (cinfo->m_qualityLibrary).m_ptr;
+    (this->m_qualityLibrary).m_ptr = phVar18;
   }
   local_c8._8_8_ = local_c8._8_8_ & 0xffffffff00000000;
   local_c8._0_8_ = hknpWorldEx::onQualityModifiedSignal;
   hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId>::
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpBodyQualityLibrary_*,hknpBodyQualityId)>
             ((hkSignal2<hknpBodyQualityLibrary_*,hknpBodyQualityId> *)
-             &phVar19->m_qualityModifiedSignal,(hknpWorldEx *)this,(pmf_215de665 *)&local_c8,
+             &phVar18->m_qualityModifiedSignal,(hknpWorldEx *)this,(pmf_215de665 *)&local_c8,
              "hknpWorldEx");
   hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
   setSizeAndFill((hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
                   *)&this->m_dirtyQualities,0,0x20,0);
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  this_06 = (hknpShapeManager *)(**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x58);
-  phVar15 = phVar29;
+  this_06 = (hknpShapeManager *)(**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x58);
+  phVar14 = phVar28;
   if (this_06 != (hknpShapeManager *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)hknpShapeManager::hknpShapeManager(this_06);
+    phVar14 = (hknpCollisionQueryDispatcher *)hknpShapeManager::hknpShapeManager(this_06);
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)(this->m_shapeManager).m_ptr;
-  if (phVar15 != phVar22) {
-    if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+  phVar21 = (hknpCollisionQueryDispatcher *)(this->m_shapeManager).m_ptr;
+  if (phVar14 != phVar21) {
+    if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
     }
-    (this->m_shapeManager).m_ptr = (hknpShapeManager *)phVar15;
+    (this->m_shapeManager).m_ptr = (hknpShapeManager *)phVar14;
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  this_07 = (hknpLodManager *)(**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x78);
-  phVar15 = phVar29;
+  this_07 = (hknpLodManager *)(**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x78);
+  phVar14 = phVar28;
   if (this_07 != (hknpLodManager *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)
-              hknpLodManager::hknpLodManager(this_07,this,&param_1->m_lodManagerCinfo);
+    phVar14 = (hknpCollisionQueryDispatcher *)
+              hknpLodManager::hknpLodManager(this_07,this,&cinfo->m_lodManagerCinfo);
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)(this->m_lodManager).m_ptr;
-  if (phVar15 != phVar22) {
-    if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+  phVar21 = (hknpCollisionQueryDispatcher *)(this->m_lodManager).m_ptr;
+  if (phVar14 != phVar21) {
+    if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
     }
-    (this->m_lodManager).m_ptr = (hknpLodManager *)phVar15;
+    (this->m_lodManager).m_ptr = (hknpLodManager *)phVar14;
   }
-  phVar20 = (param_1->m_bodyIntegrator).m_ptr;
-  if (phVar20 == (hknpBodyIntegrator *)0x0) {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar19 = (cinfo->m_bodyIntegrator).m_ptr;
+  if (phVar19 == (hknpBodyIntegrator *)0x0) {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar20 = (hknpBodyIntegrator *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x28);
-    phVar15 = phVar29;
-    if (phVar20 != (hknpBodyIntegrator *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)hknpBodyIntegrator::hknpBodyIntegrator(phVar20);
+    phVar19 = (hknpBodyIntegrator *)
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x28);
+    phVar14 = phVar28;
+    if (phVar19 != (hknpBodyIntegrator *)0x0) {
+      phVar14 = (hknpCollisionQueryDispatcher *)hknpBodyIntegrator::hknpBodyIntegrator(phVar19);
     }
-    phVar22 = (hknpCollisionQueryDispatcher *)(this->m_bodyIntegrator).m_ptr;
-    if (phVar15 != phVar22) {
-      if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+    phVar21 = (hknpCollisionQueryDispatcher *)(this->m_bodyIntegrator).m_ptr;
+    if (phVar14 != phVar21) {
+      if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
       }
-      (this->m_bodyIntegrator).m_ptr = (hknpBodyIntegrator *)phVar15;
+      (this->m_bodyIntegrator).m_ptr = (hknpBodyIntegrator *)phVar14;
     }
   }
   else {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar20);
-    phVar20 = (this->m_bodyIntegrator).m_ptr;
-    if (phVar20 != (hknpBodyIntegrator *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar20);
+    hkReferencedObject::addReference((hkReferencedObject *)phVar19);
+    phVar19 = (this->m_bodyIntegrator).m_ptr;
+    if (phVar19 != (hknpBodyIntegrator *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar19);
     }
-    (this->m_bodyIntegrator).m_ptr = (param_1->m_bodyIntegrator).m_ptr;
+    (this->m_bodyIntegrator).m_ptr = (cinfo->m_bodyIntegrator).m_ptr;
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   this_08 = (hkPrimaryCommandDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x48);
-  phVar15 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x48);
+  phVar14 = phVar28;
   if (this_08 != (hkPrimaryCommandDispatcher *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)
+    phVar14 = (hknpCollisionQueryDispatcher *)
               hkPrimaryCommandDispatcher::hkPrimaryCommandDispatcher(this_08);
   }
-  this->m_commandDispatcher = (hkPrimaryCommandDispatcher *)phVar15;
-  (this->m_mergeEventsBeforeDispatch).m_bool = (param_1->m_mergeEventsBeforeDispatch).m_bool;
-  phVar15 = phVar29;
-  if ((param_1->m_mergeEventsBeforeDispatch).m_bool == '\0') {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+  this->m_commandDispatcher = (hkPrimaryCommandDispatcher *)phVar14;
+  (this->m_mergeEventsBeforeDispatch).m_bool = (cinfo->m_mergeEventsBeforeDispatch).m_bool;
+  phVar14 = phVar28;
+  if ((cinfo->m_mergeEventsBeforeDispatch).m_bool == '\0') {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar21 = (hknpEventDispatcher *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x78);
-    if (phVar21 != (hknpEventDispatcher *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
-                hknpEventDispatcher::hknpEventDispatcher(phVar21,this);
+    phVar20 = (hknpEventDispatcher *)
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x78);
+    if (phVar20 != (hknpEventDispatcher *)0x0) {
+      phVar14 = (hknpCollisionQueryDispatcher *)
+                hknpEventDispatcher::hknpEventDispatcher(phVar20,this);
     }
   }
   else {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
     this_09 = (hknpEventMergeAndDispatcher *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x90);
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x90);
     if (this_09 != (hknpEventMergeAndDispatcher *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
+      phVar14 = (hknpCollisionQueryDispatcher *)
                 hknpEventMergeAndDispatcher::hknpEventMergeAndDispatcher
                           (this_09,(hknpWorldEx *)this);
     }
   }
-  if (phVar15 != (hknpCollisionQueryDispatcher *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar15);
+  if (phVar14 != (hknpCollisionQueryDispatcher *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)phVar14);
   }
-  phVar21 = (this->m_eventDispatcher).m_ptr;
-  if (phVar21 != (hknpEventDispatcher *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
+  phVar20 = (this->m_eventDispatcher).m_ptr;
+  if (phVar20 != (hknpEventDispatcher *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)phVar20);
   }
-  (this->m_eventDispatcher).m_ptr = (hknpEventDispatcher *)phVar15;
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  (this->m_eventDispatcher).m_ptr = (hknpEventDispatcher *)phVar14;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
+  }
+  phVar21 = (hknpCollisionQueryDispatcher *)
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x20);
+  phVar14 = phVar28;
+  if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+    *(longlong *)&phVar21->_padding_ = 0;
+    *(undefined4 *)&phVar21->_padding_ = 0x1ffff;
+    *(undefined ***)&phVar21->_padding_ = hknpApiCommandProcessor::vftable;
+    *(undefined1 **)phVar21->m_baseTypeMap = &this->field_0x18;
+    phVar14 = phVar21;
+  }
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   phVar22 = (hknpCollisionQueryDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x20);
-  phVar15 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x30);
+  phVar21 = phVar28;
   if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
     *(longlong *)&phVar22->_padding_ = 0;
     *(undefined4 *)&phVar22->_padding_ = 0x1ffff;
-    *(undefined ***)&phVar22->_padding_ = hknpApiCommandProcessor::vftable;
-    *(undefined1 **)phVar22->m_baseTypeMap = &this->field_0x18;
-    phVar15 = phVar22;
+    *(undefined ***)&phVar22->_padding_ = hknpInternalCommandProcessor::vftable;
+    *(hknpWorld **)phVar22->m_baseTypeMap = this;
+    phVar22->m_baseTypeMap[2] = CONVEX;
+    phVar22->m_baseTypeMap[3] = 0;
+    ((Config *)phVar22->m_baseTypeMap)->m_minSolverIterations = 0;
+    ((Config *)phVar22->m_baseTypeMap)->m_maxSolverIterations = -0x80000000;
+    phVar21 = phVar22;
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   phVar23 = (hknpCollisionQueryDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x30);
-  phVar22 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x18);
+  phVar22 = phVar28;
   if (phVar23 != (hknpCollisionQueryDispatcher *)0x0) {
     *(longlong *)&phVar23->_padding_ = 0;
     *(undefined4 *)&phVar23->_padding_ = 0x1ffff;
-    *(undefined ***)&phVar23->_padding_ = hknpInternalCommandProcessor::vftable;
-    *(hknpWorld **)phVar23->m_baseTypeMap = this;
-    phVar23->m_baseTypeMap[2] = CONVEX;
-    phVar23->m_baseTypeMap[3] = 0;
-    ((Config *)phVar23->m_baseTypeMap)->m_minSolverIterations = 0;
-    ((Config *)phVar23->m_baseTypeMap)->m_maxSolverIterations = -0x80000000;
+    *(undefined ***)&phVar23->_padding_ = hkDebugCommandProcessor::vftable;
     phVar22 = phVar23;
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
-  }
-  phVar24 = (hknpCollisionQueryDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x18);
-  phVar23 = phVar29;
-  if (phVar24 != (hknpCollisionQueryDispatcher *)0x0) {
-    *(longlong *)&phVar24->_padding_ = 0;
-    *(undefined4 *)&phVar24->_padding_ = 0x1ffff;
-    *(undefined ***)&phVar24->_padding_ = hkDebugCommandProcessor::vftable;
-    phVar23 = phVar24;
-  }
-  if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar22);
+  if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)phVar21);
   }
   this_03 = (this->m_internalCommandDispatcher).m_ptr;
   if (this_03 != (hknpInternalCommandProcessor *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_03);
   }
-  (this->m_internalCommandDispatcher).m_ptr = (hknpInternalCommandProcessor *)phVar22;
+  (this->m_internalCommandDispatcher).m_ptr = (hknpInternalCommandProcessor *)phVar21;
   hkPrimaryCommandDispatcher::registerDispatcher
-            (this->m_commandDispatcher,TYPE_DEBUG_DISPLAY,(hkSecondaryCommandDispatcher *)phVar23);
+            (this->m_commandDispatcher,TYPE_DEBUG_DISPLAY,(hkSecondaryCommandDispatcher *)phVar22);
   hkPrimaryCommandDispatcher::registerDispatcher
-            (this->m_commandDispatcher,TYPE_PHYSICS_API,(hkSecondaryCommandDispatcher *)phVar15);
+            (this->m_commandDispatcher,TYPE_PHYSICS_API,(hkSecondaryCommandDispatcher *)phVar14);
   hkPrimaryCommandDispatcher::registerDispatcher
             (this->m_commandDispatcher,TYPE_PHYSICS_EVENTS,
              (hkSecondaryCommandDispatcher *)(this->m_eventDispatcher).m_ptr);
   hkPrimaryCommandDispatcher::registerDispatcher
-            (this->m_commandDispatcher,TYPE_PHYSICS_INTERNAL,(hkSecondaryCommandDispatcher *)phVar22
+            (this->m_commandDispatcher,TYPE_PHYSICS_INTERNAL,(hkSecondaryCommandDispatcher *)phVar21
             );
-  hkReferencedObject::removeReference((hkReferencedObject *)phVar15);
+  hkReferencedObject::removeReference((hkReferencedObject *)phVar14);
+  hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
   hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
-  hkReferencedObject::removeReference((hkReferencedObject *)phVar23);
   hkReferencedObject::removeReference((hkReferencedObject *)(this->m_eventDispatcher).m_ptr);
-  phVar15 = phVar29;
-  if ((param_1->m_simulationType).m_storage == '\x01') {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar14 = phVar28;
+  if ((cinfo->m_simulationType).m_storage == '\x01') {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
     this_11 = (hknpDynamicSpaceSplitter *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x2b0);
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x2b0);
     if (this_11 != (hknpDynamicSpaceSplitter *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
+      phVar14 = (hknpCollisionQueryDispatcher *)
                 hknpDynamicSpaceSplitter::hknpDynamicSpaceSplitter
-                          (this_11,param_1->m_numSplitterCells);
+                          (this_11,cinfo->m_numSplitterCells);
     }
   }
   else {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
     this_10 = (hknpSingleCellSpaceSplitter *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x28);
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x28);
     if (this_10 != (hknpSingleCellSpaceSplitter *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
+      phVar14 = (hknpCollisionQueryDispatcher *)
                 hknpSingleCellSpaceSplitter::hknpSingleCellSpaceSplitter(this_10);
     }
   }
-  this->m_spaceSplitter = (hknpSpaceSplitter *)phVar15;
-  (this->m_contactCachingEnabled).m_bool = (param_1->m_enableContactCaching).m_bool;
+  this->m_spaceSplitter = (hknpSpaceSplitter *)phVar14;
+  (this->m_contactCachingEnabled).m_bool = (cinfo->m_enableContactCaching).m_bool;
   (this->m_weldingConfig).m_relativeGhostPlaneThreshold =
-       (param_1->m_weldingConfig).m_relativeGhostPlaneThreshold;
-  hkAabb24_16_24_Codec::set(&this->m_intSpaceUtil,&param_1->m_broadPhaseAabb);
-  phVar15 = (hknpCollisionQueryDispatcher *)(param_1->m_broadPhaseConfig).m_ptr;
-  if (phVar15 == (hknpCollisionQueryDispatcher *)0x0) {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+       (cinfo->m_weldingConfig).m_relativeGhostPlaneThreshold;
+  hkAabb24_16_24_Codec::set(&this->m_intSpaceUtil,&cinfo->m_broadPhaseAabb);
+  phVar14 = (hknpCollisionQueryDispatcher *)(cinfo->m_broadPhaseConfig).m_ptr;
+  if (phVar14 == (hknpCollisionQueryDispatcher *)0x0) {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar22 = (hknpCollisionQueryDispatcher *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x18);
-    phVar15 = phVar29;
-    if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-      *(longlong *)&phVar22->_padding_ = 0;
-      *(undefined4 *)&phVar22->_padding_ = 0x1ffff;
-      *(undefined ***)&phVar22->_padding_ = hknpDefaultBroadPhaseConfig::vftable;
-      phVar15 = phVar22;
+    phVar21 = (hknpCollisionQueryDispatcher *)
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x18);
+    phVar14 = phVar28;
+    if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+      *(longlong *)&phVar21->_padding_ = 0;
+      *(undefined4 *)&phVar21->_padding_ = 0x1ffff;
+      *(undefined ***)&phVar21->_padding_ = hknpDefaultBroadPhaseConfig::vftable;
+      phVar14 = phVar21;
     }
   }
   else {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar15);
+    hkReferencedObject::addReference((hkReferencedObject *)phVar14);
   }
-  phVar25 = (*hknpBroadPhase::s_createFuncs[(param_1->m_broadPhaseType).m_storage])
-                      (this,(hknpBroadPhaseConfig *)phVar15);
-  this->m_broadPhase = phVar25;
+  phVar24 = (*hknpBroadPhase::s_createFuncs[(cinfo->m_broadPhaseType).m_storage])
+                      (this,(hknpBroadPhaseConfig *)phVar14);
+  this->m_broadPhase = phVar24;
   phVar3 = (this->m_coreBroadPhase).m_object;
   if (phVar3 != (hknpBroadPhase *)0x0) {
     (**(code **)phVar3->_padding_)(phVar3,1);
   }
   local_c8._8_8_ = local_c8._8_8_ & 0xffffffff00000000;
-  (this->m_coreBroadPhase).m_object = phVar25;
+  (this->m_coreBroadPhase).m_object = phVar24;
   local_c8._0_8_ = hknpWorldEx::onBodyBufferChanged;
   hkSignal2<hknpWorld_*,hknpBodyManager_*>::
   subscribe<hknpWorldEx,void_(__cdecl_hknpWorldEx::*)(hknpWorld_*,hknpBodyManager_*)>
             ((hkSignal2<hknpWorld_*,hknpBodyManager_*> *)&(this->m_signals).m_bodyBufferChanged,
              (hknpWorldEx *)this,(pmf_cb377e82 *)&local_c8,"onBodyBufferChanged");
-  hkReferencedObject::removeReference((hkReferencedObject *)phVar15);
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  hkReferencedObject::removeReference((hkReferencedObject *)phVar14);
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   this_12 = (hknpNullShapeTagCodec *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x20);
-  phVar15 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x20);
+  phVar14 = phVar28;
   if (this_12 != (hknpNullShapeTagCodec *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)hknpNullShapeTagCodec::hknpNullShapeTagCodec(this_12);
+    phVar14 = (hknpCollisionQueryDispatcher *)hknpNullShapeTagCodec::hknpNullShapeTagCodec(this_12);
   }
-  this->m_nullShapeTagCodec = (hknpNullShapeTagCodec *)phVar15;
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  this->m_nullShapeTagCodec = (hknpNullShapeTagCodec *)phVar14;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   this_13 = (hknpCollisionDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x550);
-  phVar15 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x550);
+  phVar14 = phVar28;
   if (this_13 != (hknpCollisionDispatcher *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)
+    phVar14 = (hknpCollisionQueryDispatcher *)
               hknpCollisionDispatcher::hknpCollisionDispatcher(this_13);
   }
-  this->m_collisionDispatcher = (hknpCollisionDispatcher *)phVar15;
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  this->m_collisionDispatcher = (hknpCollisionDispatcher *)phVar14;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar26 = (hknpDeactivationManager *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x5c0);
-  phVar15 = phVar29;
-  if (phVar26 != (hknpDeactivationManager *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)
-              hknpDeactivationManager::hknpDeactivationManager(phVar26);
+  phVar25 = (hknpDeactivationManager *)
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x5c0);
+  phVar14 = phVar28;
+  if (phVar25 != (hknpDeactivationManager *)0x0) {
+    phVar14 = (hknpCollisionQueryDispatcher *)
+              hknpDeactivationManager::hknpDeactivationManager(phVar25);
   }
-  this->m_deactivationManager = (hknpDeactivationManager *)phVar15;
-  *(hknpWorld **)&phVar15->_padding_ = this;
+  this->m_deactivationManager = (hknpDeactivationManager *)phVar14;
+  *(hknpWorld **)&phVar14->_padding_ = this;
   hkThreadLocalBlockStreamAllocator::hkThreadLocalBlockStreamAllocator
             (&local_88,(this->m_blockStreamAllocator).m_ptr);
-  hkBlockStream::init((hkBlockStream *)&phVar15->_padding_,&local_88,
+  hkBlockStream::init((hkBlockStream *)&phVar14->_padding_,&local_88,
                       "hknpDeactivationManager::m_inactiveParentCaches");
   hknpCollisionCacheStreams::init
             ((hknpCollisionCacheStreams *)
-             ((phVar15->m_closestPointsDispatchTable).m_dispatchTable[0] + 0xf),&local_88,
+             ((phVar14->m_closestPointsDispatchTable).m_dispatchTable[0] + 0xf),&local_88,
              "hknpDeactivationManager::m_reactivatedCaches");
   hknpCollisionCacheStreams::init
             ((hknpCollisionCacheStreams *)
-             ((phVar15->m_closestPointsDispatchTable).m_dispatchTable[3] + 9),&local_88,
+             ((phVar14->m_closestPointsDispatchTable).m_dispatchTable[3] + 9),&local_88,
              "hknpDeactivationManager::m_narrowphaseOutputCaches");
-  *(undefined1 *)((longlong)(phVar15->m_closestPointsDispatchTable).m_dispatchTable[2] + 0xe9) = 0;
+  *(undefined1 *)((longlong)(phVar14->m_closestPointsDispatchTable).m_dispatchTable[2] + 0xe9) = 0;
   hkThreadLocalBlockStreamAllocator::~hkThreadLocalBlockStreamAllocator(&local_88);
-  (this->m_deactivationEnabled).m_bool = (param_1->m_enableDeactivation).m_bool;
+  (this->m_deactivationEnabled).m_bool = (cinfo->m_enableDeactivation).m_bool;
   hknpMotionManager::initialize
-            (&this->m_motionManager,param_1->m_userMotionBuffer,param_1->m_motionBufferCapacity,
+            (&this->m_motionManager,cinfo->m_userMotionBuffer,cinfo->m_motionBufferCapacity,
              &this->m_bodyManager,this->m_deactivationManager);
   (this->m_bodyManager).m_motionManager = &this->m_motionManager;
-  iVar13 = 0x210;
-  if ((param_1->m_simulationType).m_storage != '\x01') {
-    iVar13 = 0;
+  iVar12 = 0x210;
+  if ((cinfo->m_simulationType).m_storage != '\x01') {
+    iVar12 = 0;
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x20);
-  phVar15 = phVar29;
-  if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-    *(int *)&phVar22->_padding_ = 0;
-    *(int *)((longlong)&phVar22->_padding_ + 4) = 0;
-    ((ModifierEntry *)&phVar22->_padding_)->m_enablingFlags = (hknpCollisionFlags)0x0;
-    *(undefined4 *)&((ModifierEntry *)&phVar22->_padding_)->field_0x4 = 0x80000000;
-    *(undefined8 *)&phVar22->_padding_ = 0;
-    ((Config *)phVar22->m_baseTypeMap)->m_expectedDeltaTime = 0.0;
-    ((Config *)phVar22->m_baseTypeMap)->m_expectedDeltaTimeTau = -0.0;
-    phVar15 = phVar22;
+  phVar21 = (hknpCollisionQueryDispatcher *)
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x20);
+  phVar14 = phVar28;
+  if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+    *(int *)&phVar21->_padding_ = 0;
+    *(int *)((longlong)&phVar21->_padding_ + 4) = 0;
+    ((ModifierEntry *)&phVar21->_padding_)->m_enablingFlags = (hknpCollisionFlags)0x0;
+    *(undefined4 *)&((ModifierEntry *)&phVar21->_padding_)->field_0x4 = 0x80000000;
+    *(undefined8 *)&phVar21->_padding_ = 0;
+    ((Config *)phVar21->m_baseTypeMap)->m_expectedDeltaTime = 0.0;
+    ((Config *)phVar21->m_baseTypeMap)->m_expectedDeltaTimeTau = -0.0;
+    phVar14 = phVar21;
   }
-  this->m_solverVelBuffer = (hknpSolverVelBuffer *)phVar15;
-  uVar35 = param_1->m_motionBufferCapacity + iVar13;
-  phVar14 = hkMemHeapAllocator();
-  uVar30 = *(uint *)&((ModifierEntry *)&phVar15->_padding_)->field_0x4 & 0x3fffffff;
-  if ((int)uVar30 < (int)uVar35) {
-    uVar30 = uVar30 * 2;
-    if (0x3ffffffe < uVar30) {
-      uVar30 = 0x3ffffffe;
+  this->m_solverVelBuffer = (hknpSolverVelBuffer *)phVar14;
+  uVar34 = cinfo->m_motionBufferCapacity + iVar12;
+  phVar13 = hkMemHeapAllocator();
+  uVar29 = *(uint *)&((ModifierEntry *)&phVar14->_padding_)->field_0x4 & 0x3fffffff;
+  if ((int)uVar29 < (int)uVar34) {
+    uVar29 = uVar29 * 2;
+    if (0x3ffffffe < uVar29) {
+      uVar29 = 0x3ffffffe;
     }
-    if ((int)uVar35 < (int)uVar30) {
-      uVar35 = uVar30;
+    if ((int)uVar34 < (int)uVar29) {
+      uVar34 = uVar29;
     }
-    hkArrayUtil::_reserve(phVar14,phVar15,uVar35,0x20);
+    hkArrayUtil::_reserve(phVar13,phVar14,uVar34,0x20);
   }
   phVar4 = this->m_solverVelBuffer;
-  uVar35 = param_1->m_motionBufferCapacity + iVar13;
-  phVar14 = hkMemHeapAllocator();
-  uVar30 = *(uint *)&(phVar4->m_solverSumVelocities).field_0xc & 0x3fffffff;
-  if ((int)uVar30 < (int)uVar35) {
-    uVar30 = uVar30 * 2;
-    if (0x3ffffffe < uVar30) {
-      uVar30 = 0x3ffffffe;
+  uVar34 = cinfo->m_motionBufferCapacity + iVar12;
+  phVar13 = hkMemHeapAllocator();
+  uVar29 = *(uint *)&(phVar4->m_solverSumVelocities).field_0xc & 0x3fffffff;
+  if ((int)uVar29 < (int)uVar34) {
+    uVar29 = uVar29 * 2;
+    if (0x3ffffffe < uVar29) {
+      uVar29 = 0x3ffffffe;
     }
-    if ((int)uVar35 < (int)uVar30) {
-      uVar35 = uVar30;
+    if ((int)uVar34 < (int)uVar29) {
+      uVar34 = uVar29;
     }
-    hkArrayUtil::_reserve(phVar14,&phVar4->m_solverSumVelocities,uVar35,0x20);
+    hkArrayUtil::_reserve(phVar13,&phVar4->m_solverSumVelocities,uVar34,0x20);
   }
-  phVar26 = this->m_deactivationManager;
-  auVar7 = vpmaxsd_avx(ZEXT416((uint)param_1->m_motionBufferCapacity),
-                       ZEXT416(*(uint *)&(phVar26->m_deactivationStates).field_0x8));
-  uVar30 = auVar7._0_4_;
-  phVar14 = hkMemHeapAllocator();
-  uVar35 = *(uint *)&(phVar26->m_deactivationStates).field_0xc & 0x3fffffff;
-  if ((int)uVar35 < (int)uVar30) {
-    uVar35 = uVar35 * 2;
-    if (0x3ffffffe < uVar35) {
-      uVar35 = 0x3ffffffe;
+  phVar25 = this->m_deactivationManager;
+  auVar6 = vpmaxsd_avx(ZEXT416((uint)cinfo->m_motionBufferCapacity),
+                       ZEXT416(*(uint *)&(phVar25->m_deactivationStates).field_0x8));
+  uVar29 = auVar6._0_4_;
+  phVar13 = hkMemHeapAllocator();
+  uVar34 = *(uint *)&(phVar25->m_deactivationStates).field_0xc & 0x3fffffff;
+  if ((int)uVar34 < (int)uVar29) {
+    uVar34 = uVar34 * 2;
+    if (0x3ffffffe < uVar34) {
+      uVar34 = 0x3ffffffe;
     }
-    uVar10 = uVar30;
-    if ((int)uVar30 < (int)uVar35) {
-      uVar10 = uVar35;
+    uVar9 = uVar29;
+    if ((int)uVar29 < (int)uVar34) {
+      uVar9 = uVar34;
     }
-    hkArrayUtil::_reserve(phVar14,&phVar26->m_deactivationStates,uVar10,0x20);
+    hkArrayUtil::_reserve(phVar13,&phVar25->m_deactivationStates,uVar9,0x20);
   }
-  *(uint *)&(phVar26->m_deactivationStates).field_0x8 = uVar30;
+  *(uint *)&(phVar25->m_deactivationStates).field_0x8 = uVar29;
   hknpDeactivationState::initDeactivationState
             (*(hknpDeactivationState **)&this->m_deactivationManager->m_deactivationStates,0,
              AUTOMATIC);
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   this_14 = (hknpConstraintManager *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0xb8);
-  phVar15 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0xb8);
+  phVar14 = phVar28;
   if (this_14 != (hknpConstraintManager *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)
+    phVar14 = (hknpCollisionQueryDispatcher *)
               hknpConstraintManager::hknpConstraintManager
-                        (this_14,this,param_1->m_userConstraintBuffer,
-                         param_1->m_constraintBufferCapacity,param_1->m_userConstraintGroupBuffer,
-                         param_1->m_constraintGroupBufferCapacity);
+                        (this_14,this,cinfo->m_userConstraintBuffer,
+                         cinfo->m_constraintBufferCapacity,cinfo->m_userConstraintGroupBuffer,
+                         cinfo->m_constraintGroupBufferCapacity);
   }
-  uVar35 = *(uint *)&(this->m_bodyManager).m_bodies.m_objects.field_0x8;
-  this->m_constraintManager = (hknpConstraintManager *)phVar15;
-  if (*(uint *)(phVar15->m_closestPointsDispatchTable).m_dispatchTable[0] < uVar35) {
-    phVar14 = hkMemHeapAllocator();
-    uVar30 = ((hkFlags<hknpBodyQuality::FlagsEnum,unsigned_int> *)
-             ((longlong)(phVar15->m_closestPointsDispatchTable).m_dispatchTable[0] + 4))->m_storage
+  uVar34 = *(uint *)&(this->m_bodyManager).m_bodies.m_objects.field_0x8;
+  this->m_constraintManager = (hknpConstraintManager *)phVar14;
+  if (*(uint *)(phVar14->m_closestPointsDispatchTable).m_dispatchTable[0] < uVar34) {
+    phVar13 = hkMemHeapAllocator();
+    uVar29 = ((hkFlags<hknpBodyQuality::FlagsEnum,unsigned_int> *)
+             ((longlong)(phVar14->m_closestPointsDispatchTable).m_dispatchTable[0] + 4))->m_storage
              & 0x3fffffff;
-    if ((int)uVar30 < (int)uVar35) {
-      uVar30 = uVar30 * 2;
-      if (0x3ffffffe < uVar30) {
-        uVar30 = 0x3ffffffe;
+    if ((int)uVar29 < (int)uVar34) {
+      uVar29 = uVar29 * 2;
+      if (0x3ffffffe < uVar29) {
+        uVar29 = 0x3ffffffe;
       }
-      uVar10 = uVar35;
-      if ((int)uVar35 < (int)uVar30) {
-        uVar10 = uVar30;
+      uVar9 = uVar34;
+      if ((int)uVar34 < (int)uVar29) {
+        uVar9 = uVar29;
       }
-      hkArrayUtil::_reserve(phVar14,&phVar15->m_closestPointsDispatchTable,uVar10,4);
+      hkArrayUtil::_reserve(phVar13,&phVar14->m_closestPointsDispatchTable,uVar9,4);
     }
-    iVar13 = *(int *)(phVar15->m_closestPointsDispatchTable).m_dispatchTable[0];
-    iVar32 = uVar35 - iVar13;
-    if (0 < iVar32) {
-      pEVar34 = (phVar15->m_closestPointsDispatchTable).m_baseTypeMap + iVar13;
-      for (lVar31 = (longlong)iVar32; lVar31 != 0; lVar31 = lVar31 + -1) {
-        *pEVar34 = ~CONVEX;
-        pEVar34 = pEVar34 + 1;
+    iVar12 = *(int *)(phVar14->m_closestPointsDispatchTable).m_dispatchTable[0];
+    iVar31 = uVar34 - iVar12;
+    if (0 < iVar31) {
+      pEVar33 = (phVar14->m_closestPointsDispatchTable).m_baseTypeMap + iVar12;
+      for (lVar30 = (longlong)iVar31; lVar30 != 0; lVar30 = lVar30 + -1) {
+        *pEVar33 = ~CONVEX;
+        pEVar33 = pEVar33 + 1;
       }
     }
-    *(uint *)(phVar15->m_closestPointsDispatchTable).m_dispatchTable[0] = uVar35;
+    *(uint *)(phVar14->m_closestPointsDispatchTable).m_dispatchTable[0] = uVar34;
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x18);
-  phVar15 = phVar29;
-  if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-    *(hkDefaultPropertyBag **)&phVar22->_padding_ = (hkDefaultPropertyBag *)0x0;
-    *(undefined ***)&phVar22->_padding_ = hknpConstraintAtomSolver::vftable;
-    *(undefined4 *)&phVar22->_padding_ = 0x1ffff;
-    phVar15 = phVar22;
+  phVar21 = (hknpCollisionQueryDispatcher *)
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x18);
+  phVar14 = phVar28;
+  if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+    *(hkDefaultPropertyBag **)&phVar21->_padding_ = (hkDefaultPropertyBag *)0x0;
+    *(undefined ***)&phVar21->_padding_ = hknpConstraintAtomSolver::vftable;
+    *(undefined4 *)&phVar21->_padding_ = 0x1ffff;
+    phVar14 = phVar21;
   }
-  this->m_constraintAtomSolver = (hknpConstraintAtomSolver *)phVar15;
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  this->m_constraintAtomSolver = (hknpConstraintAtomSolver *)phVar14;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x20);
-  phVar15 = phVar29;
-  if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
+  phVar21 = (hknpCollisionQueryDispatcher *)
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x20);
+  phVar14 = phVar28;
+  if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
     *(undefined8 *)
-     &((hkArray<hkBlockStream::Range_*,hkContainerHeapAllocator> *)&phVar22->_padding_)->field_0x4 =
+     &((hkArray<hkBlockStream::Range_*,hkContainerHeapAllocator> *)&phVar21->_padding_)->field_0x4 =
          0;
-    ((Config *)phVar22->m_baseTypeMap)->m_expectedDeltaTimeTau = 0.0;
-    *(hkDefaultPropertyBag **)&phVar22->_padding_ = (hkDefaultPropertyBag *)0x0;
-    *(undefined4 *)&phVar22->_padding_ = 0x1ffff;
-    *(undefined ***)&phVar22->_padding_ = hknpStreamContactSolver::vftable;
-    phVar15 = phVar22;
+    ((Config *)phVar21->m_baseTypeMap)->m_expectedDeltaTimeTau = 0.0;
+    *(hkDefaultPropertyBag **)&phVar21->_padding_ = (hkDefaultPropertyBag *)0x0;
+    *(undefined4 *)&phVar21->_padding_ = 0x1ffff;
+    *(undefined ***)&phVar21->_padding_ = hknpStreamContactSolver::vftable;
+    phVar14 = phVar21;
   }
-  phVar5 = (this->m_blockStreamAllocator).m_ptr;
-  this->m_contactSolver = (hknpContactConstraintSolver *)phVar15;
-  hkThreadLocalBlockStreamAllocator::hkThreadLocalBlockStreamAllocator(&local_88,phVar5);
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  bsAllocator = (this->m_blockStreamAllocator).m_ptr;
+  this->m_contactSolver = (hknpContactConstraintSolver *)phVar14;
+  hkThreadLocalBlockStreamAllocator::hkThreadLocalBlockStreamAllocator(&local_88,bsAllocator);
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   this_15 = (hknpCollisionCacheManager *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0xa80);
-  phVar15 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0xa80);
+  phVar14 = phVar28;
   if (this_15 != (hknpCollisionCacheManager *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)
+    phVar14 = (hknpCollisionQueryDispatcher *)
               hknpCollisionCacheManager::hknpCollisionCacheManager
                         (this_15,&local_88,this->m_spaceSplitter->m_numLinks);
   }
-  this->m_collisionCacheManager = (hknpCollisionCacheManager *)phVar15;
-  (phVar15->m_closestPointsDispatchTable).m_dispatchTable[9][9] =
+  this->m_collisionCacheManager = (hknpCollisionCacheManager *)phVar14;
+  (phVar14->m_closestPointsDispatchTable).m_dispatchTable[9][9] =
        (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpClosestPointsQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr
         *)&this->m_deactivationManager->m_reactivatedCaches;
   hkThreadLocalBlockStreamAllocator::clear(&local_88);
   hkBlockStream::init(&this->m_lastFrameContactData,&local_88,"hknpWorld::m_lastFrameContactData");
   hkThreadLocalBlockStreamAllocator::~hkThreadLocalBlockStreamAllocator(&local_88);
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
   this_16 = (hknpModifierManager *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x13a8);
-  phVar15 = phVar29;
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x13a8);
+  phVar14 = phVar28;
   if (this_16 != (hknpModifierManager *)0x0) {
-    phVar15 = (hknpCollisionQueryDispatcher *)hknpModifierManager::hknpModifierManager(this_16);
+    phVar14 = (hknpCollisionQueryDispatcher *)hknpModifierManager::hknpModifierManager(this_16);
   }
-  this->m_modifierManager = (hknpModifierManager *)phVar15;
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  this->m_modifierManager = (hknpModifierManager *)phVar14;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x1d38);
-  phVar15 = phVar29;
-  if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-    cVar2 = (param_1->m_enableSdfEdgeCollisions).m_bool;
-    *(hkDefaultPropertyBag **)&phVar22->_padding_ = (hkDefaultPropertyBag *)0x0;
-    *(undefined4 *)&phVar22->_padding_ = 0x1ffff;
-    *(undefined ***)&phVar22->_padding_ = hknpDefaultModifierSet::vftable;
-    *(undefined ***)&((Config *)phVar22->m_baseTypeMap)->m_expectedDeltaTime =
+  phVar21 = (hknpCollisionQueryDispatcher *)
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x1d38);
+  phVar14 = phVar28;
+  if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+    cVar2 = (cinfo->m_enableSdfEdgeCollisions).m_bool;
+    *(hkDefaultPropertyBag **)&phVar21->_padding_ = (hkDefaultPropertyBag *)0x0;
+    *(undefined4 *)&phVar21->_padding_ = 0x1ffff;
+    *(undefined ***)&phVar21->_padding_ = hknpDefaultModifierSet::vftable;
+    *(undefined ***)&((Config *)phVar21->m_baseTypeMap)->m_expectedDeltaTime =
          hknpManifoldEventCreator::vftable;
-    *(undefined ***)&((Config *)phVar22->m_baseTypeMap)->m_expectedDeltaTimeDamp =
+    *(undefined ***)&((Config *)phVar21->m_baseTypeMap)->m_expectedDeltaTimeDamp =
          hknpContactImpulseEventCreator::vftable;
-    *(undefined ***)&((Config *)phVar22->m_baseTypeMap)->m_minSolverIterations =
+    *(undefined ***)&((Config *)phVar21->m_baseTypeMap)->m_minSolverIterations =
          hknpContactImpulseClippedEventCreator::vftable;
-    *(undefined ***)((Config *)phVar22->m_baseTypeMap + 1) =
+    *(undefined ***)((Config *)phVar21->m_baseTypeMap + 1) =
          hknpConstraintForceEventCreator::vftable;
-    *(undefined ***)((longlong)((Config *)phVar22->m_baseTypeMap + 1) + 8) =
+    *(undefined ***)((longlong)((Config *)phVar21->m_baseTypeMap + 1) + 8) =
          hknpConstraintForceExceededEventCreator::vftable;
-    *(undefined ***)((longlong)((Config *)phVar22->m_baseTypeMap + 1) + 0x10) =
+    *(undefined ***)((longlong)((Config *)phVar21->m_baseTypeMap + 1) + 0x10) =
          hknpNeighborWeldingModifier::vftable;
-    *(undefined ***)((Config *)phVar22->m_baseTypeMap + 2) = hknpMotionWeldingModifier::vftable;
-    *(undefined ***)((longlong)((Config *)phVar22->m_baseTypeMap + 2) + 8) =
+    *(undefined ***)((Config *)phVar21->m_baseTypeMap + 2) = hknpMotionWeldingModifier::vftable;
+    *(undefined ***)((longlong)((Config *)phVar21->m_baseTypeMap + 2) + 8) =
          hknpTriangleWeldingModifier::vftable;
-    *(undefined2 *)((longlong)((Config *)phVar22->m_baseTypeMap + 2) + 0x10) = 0x101;
-    *(undefined4 *)((longlong)((Config *)phVar22->m_baseTypeMap + 2) + 0x14) = 0x3f000000;
+    *(undefined2 *)((longlong)((Config *)phVar21->m_baseTypeMap + 2) + 0x10) = 0x101;
+    *(undefined4 *)((longlong)((Config *)phVar21->m_baseTypeMap + 2) + 0x14) = 0x3f000000;
     hknpRestitutionModifier::hknpRestitutionModifier
-              ((hknpRestitutionModifier *)((Config *)phVar22->m_baseTypeMap + 3));
-    *(undefined ***)((longlong)((Config *)phVar22->m_baseTypeMap + 3) + 8) =
+              ((hknpRestitutionModifier *)((Config *)phVar21->m_baseTypeMap + 3));
+    *(undefined ***)((longlong)((Config *)phVar21->m_baseTypeMap + 3) + 8) =
          hknpSoftContactModifier::vftable;
-    *(undefined ***)((longlong)((Config *)phVar22->m_baseTypeMap + 3) + 0x10) =
+    *(undefined ***)((longlong)((Config *)phVar21->m_baseTypeMap + 3) + 0x10) =
          hknpTriggerModifier::vftable;
-    *(undefined ***)((Config *)phVar22->m_baseTypeMap + 4) = hknpSurfaceVelocityModifier::vftable;
-    *(undefined ***)((longlong)((Config *)phVar22->m_baseTypeMap + 4) + 8) =
+    *(undefined ***)((Config *)phVar21->m_baseTypeMap + 4) = hknpSurfaceVelocityModifier::vftable;
+    *(undefined ***)((longlong)((Config *)phVar21->m_baseTypeMap + 4) + 8) =
          hknpAnimatedShapeSurfaceVelocityModifier::vftable;
-    *(undefined ***)((longlong)((Config *)phVar22->m_baseTypeMap + 4) + 0x10) =
+    *(undefined ***)((longlong)((Config *)phVar21->m_baseTypeMap + 4) + 0x10) =
          hknpMassChangerModifier::vftable;
-    (phVar22->m_closestPointsDispatchTable).m_baseTypeMap =
+    (phVar21->m_closestPointsDispatchTable).m_baseTypeMap =
          (Enum *)hknpFlipBackfaceCollisionModifier::vftable;
-    (phVar22->m_closestPointsDispatchTable).m_dispatchTable[0][0] =
+    (phVar21->m_closestPointsDispatchTable).m_dispatchTable[0][0] =
          (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpClosestPointsQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr
           *)hknpShapeKeyArrayCacheCdDetector::vftable;
     ((hkFlags<hknpBodyQuality::FlagsEnum,unsigned_int> *)
-    ((phVar22->m_closestPointsDispatchTable).m_dispatchTable[0] + 1))->m_storage = 0;
-    (phVar22->m_closestPointsDispatchTable).m_dispatchTable[0][2] =
+    ((phVar21->m_closestPointsDispatchTable).m_dispatchTable[0] + 1))->m_storage = 0;
+    (phVar21->m_closestPointsDispatchTable).m_dispatchTable[0][2] =
          (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpClosestPointsQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr
           *)hknpSetShapeKeyACdDetector::vftable;
     *(undefined4 *)
-     &((hknpBodyQuality *)((phVar22->m_closestPointsDispatchTable).m_dispatchTable[0] + 3))->
+     &((hknpBodyQuality *)((phVar21->m_closestPointsDispatchTable).m_dispatchTable[0] + 3))->
       _padding_ = 0;
     hknpConvexConvexCollisionDetector::hknpConvexConvexCollisionDetector
               ((hknpConvexConvexCollisionDetector *)
-               ((phVar22->m_closestPointsDispatchTable).m_dispatchTable[0] + 4));
-    *(undefined4 *)((phVar22->m_shapeCastDispatchTable).m_dispatchTable[0] + 6) = 1;
-    (phVar22->m_shapeCastDispatchTable).m_dispatchTable[0][5] =
+               ((phVar21->m_closestPointsDispatchTable).m_dispatchTable[0] + 4));
+    *(undefined4 *)((phVar21->m_shapeCastDispatchTable).m_dispatchTable[0] + 6) = 1;
+    (phVar21->m_shapeCastDispatchTable).m_dispatchTable[0][5] =
          (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
           *)hknpConvexCompositeCollisionDetector::vftable;
-    (phVar22->m_shapeCastDispatchTable).m_dispatchTable[0][7] =
+    (phVar21->m_shapeCastDispatchTable).m_dispatchTable[0][7] =
          (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
           *)hknpCompositeCompositeCollisionDetector::vftable;
-    *(undefined4 *)((phVar22->m_shapeCastDispatchTable).m_dispatchTable[0] + 8) = 1;
-    (phVar22->m_shapeCastDispatchTable).m_dispatchTable[0][9] =
+    *(undefined4 *)((phVar21->m_shapeCastDispatchTable).m_dispatchTable[0] + 8) = 1;
+    (phVar21->m_shapeCastDispatchTable).m_dispatchTable[0][9] =
          (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
           *)hknpSignedDistanceFieldCollisionDetector::vftable;
-    *(undefined4 *)((phVar22->m_shapeCastDispatchTable).m_dispatchTable[0] + 10) = 1;
-    *(bool *)((phVar22->m_shapeCastDispatchTable).m_dispatchTable[0] + 0xb) = cVar2 != '\0';
-    (phVar22->m_shapeCastDispatchTable).m_dispatchTable[0][0xc] =
+    *(undefined4 *)((phVar21->m_shapeCastDispatchTable).m_dispatchTable[0] + 10) = 1;
+    *(bool *)((phVar21->m_shapeCastDispatchTable).m_dispatchTable[0] + 0xb) = cVar2 != '\0';
+    (phVar21->m_shapeCastDispatchTable).m_dispatchTable[0][0xc] =
          (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
           *)hknpBroadphaseTriggerCollisionDetector::vftable;
-    *(undefined4 *)((phVar22->m_shapeCastDispatchTable).m_dispatchTable[0] + 0xd) = 0;
-    (phVar22->m_shapeCastDispatchTable).m_dispatchTable[0][0xe] =
+    *(undefined4 *)((phVar21->m_shapeCastDispatchTable).m_dispatchTable[0] + 0xd) = 0;
+    (phVar21->m_shapeCastDispatchTable).m_dispatchTable[0][0xe] =
          (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
           *)hknpParticleEventCreator::vftable;
-    phVar15 = phVar22;
+    phVar14 = phVar21;
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)(this->m_defaultModifierSet).m_ptr;
-  if (phVar15 != phVar22) {
-    if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar22);
+  phVar21 = (hknpCollisionQueryDispatcher *)(this->m_defaultModifierSet).m_ptr;
+  if (phVar14 != phVar21) {
+    if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar21);
     }
-    (this->m_defaultModifierSet).m_ptr = (hknpDefaultModifierSet *)phVar15;
-    phVar22 = phVar15;
+    (this->m_defaultModifierSet).m_ptr = (hknpDefaultModifierSet *)phVar14;
+    phVar21 = phVar14;
   }
   `anonymous_namespace'::setupModifierManager
-            (param_1,(hknpDefaultModifierSet *)phVar22,this->m_contactSolver,
+            (cinfo,(hknpDefaultModifierSet *)phVar21,this->m_contactSolver,
              (hknpConstraintSolver *)this->m_constraintAtomSolver,this->m_modifierManager);
-  phVar6 = (param_1->m_collisionFilter).m_ptr;
-  if (phVar6 != (hknpCollisionFilter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar6);
+  phVar5 = (cinfo->m_collisionFilter).m_ptr;
+  if (phVar5 != (hknpCollisionFilter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)phVar5);
   }
-  phVar6 = (this->m_collisionFilter).m_ptr;
-  if (phVar6 != (hknpCollisionFilter *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)phVar6);
+  phVar5 = (this->m_collisionFilter).m_ptr;
+  if (phVar5 != (hknpCollisionFilter *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
   }
-  (this->m_collisionFilter).m_ptr = (param_1->m_collisionFilter).m_ptr;
-  setShapeTagCodec((hknpWorld *)&this->field_0x18,(param_1->m_shapeTagCodec).m_ptr);
-  if ((param_1->m_simulationType).m_storage == '\x01') {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+  (this->m_collisionFilter).m_ptr = (cinfo->m_collisionFilter).m_ptr;
+  setShapeTagCodec((hknpWorld *)&this->field_0x18,(cinfo->m_shapeTagCodec).m_ptr);
+  if ((cinfo->m_simulationType).m_storage == '\x01') {
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
     this_17 = (hknpMultithreadedSimulation *)
-              (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x420);
-    phVar15 = phVar29;
+              (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x420);
+    phVar14 = phVar28;
     if (this_17 != (hknpMultithreadedSimulation *)0x0) {
-      phVar15 = (hknpCollisionQueryDispatcher *)
+      phVar14 = (hknpCollisionQueryDispatcher *)
                 hknpMultithreadedSimulation::hknpMultithreadedSimulation(this_17);
     }
-    this->m_simulation = (hknpSimulation *)phVar15;
-    ((Config *)phVar15->m_baseTypeMap)->m_expectedDeltaTimeDamp =
-         (float)(uint)((param_1->m_enableCollideWorkStealing).m_bool != '\0');
+    this->m_simulation = (hknpSimulation *)phVar14;
+    ((Config *)phVar14->m_baseTypeMap)->m_expectedDeltaTimeDamp =
+         (float)(uint)((cinfo->m_enableCollideWorkStealing).m_bool != '\0');
   }
   else {
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar27 = (hknpSimulation *)(**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x20);
-    if (phVar27 == (hknpSimulation *)0x0) {
+    phVar26 = (hknpSimulation *)(**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x20);
+    if (phVar26 == (hknpSimulation *)0x0) {
       this->m_simulation = (hknpSimulation *)0x0;
     }
     else {
-      phVar27->m_solverData = (hknpSolverData *)0x0;
-      phVar27->_padding_ = (longlong)hknpSingleThreadedSimulation::vftable;
-      phVar27->m_type = SINGLE_THREADED;
-      this->m_simulation = phVar27;
+      phVar26->m_solverData = (hknpSolverData *)0x0;
+      phVar26->_padding_ = (longlong)hknpSingleThreadedSimulation::vftable;
+      phVar26->m_type = SINGLE_THREADED;
+      this->m_simulation = phVar26;
     }
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar22 = (hknpCollisionQueryDispatcher *)(**(code **)((longlong)*phVar16->m_heap + 8))();
-  phVar15 = phVar29;
-  if (phVar22 != (hknpCollisionQueryDispatcher *)0x0) {
-    phVar15 = hknpCollisionQueryDispatcher::hknpCollisionQueryDispatcher(phVar22,INITIALIZE_TABLES);
+  phVar21 = (hknpCollisionQueryDispatcher *)(**(code **)((longlong)*phVar15->m_heap + 8))();
+  phVar14 = phVar28;
+  if (phVar21 != (hknpCollisionQueryDispatcher *)0x0) {
+    phVar14 = hknpCollisionQueryDispatcher::hknpCollisionQueryDispatcher(phVar21,INITIALIZE_TABLES);
   }
-  this->m_collisionQueryDispatcher = phVar15;
-  this_04 = (hknpConstraintCollisionFilter *)(param_1->m_collisionFilter).m_ptr;
+  this->m_collisionQueryDispatcher = phVar14;
+  this_04 = (hknpConstraintCollisionFilter *)(cinfo->m_collisionFilter).m_ptr;
   if ((this_04 != (hknpConstraintCollisionFilter *)0x0) && ((char)this_04->_padding_ == '\x01')) {
     hknpConstraintCollisionFilter::subscribeToWorld(this_04,this);
   }
-  phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar16 == (hkMemoryRouter *)0x0) {
-    phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar15 == (hkMemoryRouter *)0x0) {
+    phVar15 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar28 = (hknpParticlesColliderManager *)
-            (**(code **)((longlong)*phVar16->m_heap + 8))(phVar16->m_heap,0x80);
-  if (phVar28 != (hknpParticlesColliderManager *)0x0) {
-    phVar29 = (hknpCollisionQueryDispatcher *)
+  phVar27 = (hknpParticlesColliderManager *)
+            (**(code **)((longlong)*phVar15->m_heap + 8))(phVar15->m_heap,0x80);
+  if (phVar27 != (hknpParticlesColliderManager *)0x0) {
+    phVar28 = (hknpCollisionQueryDispatcher *)
               hknpParticlesColliderManager::hknpParticlesColliderManager
-                        (phVar28,this,param_1->m_particlesLandscapeQuadCacheSize,
-                         param_1->m_particlesColliderBufferCapacity);
+                        (phVar27,this,cinfo->m_particlesLandscapeQuadCacheSize,
+                         cinfo->m_particlesColliderBufferCapacity);
   }
-  phVar28 = (this->m_particlesCollidersManager).m_object;
-  if (phVar28 != (hknpParticlesColliderManager *)0x0) {
-    hknpParticlesColliderManager::~hknpParticlesColliderManager(phVar28);
-    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar16 == (hkMemoryRouter *)0x0) {
-      phVar16 = hkMemoryRouter::s_fallbackRouter;
+  phVar27 = (this->m_particlesCollidersManager).m_object;
+  if (phVar27 != (hknpParticlesColliderManager *)0x0) {
+    hknpParticlesColliderManager::~hknpParticlesColliderManager(phVar27);
+    phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar15 == (hkMemoryRouter *)0x0) {
+      phVar15 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar16->m_heap + 0x10))(phVar16->m_heap,phVar28,0x80);
+    (**(code **)((longlong)*phVar15->m_heap + 0x10))(phVar15->m_heap,phVar27,0x80);
   }
-  (this->m_particlesCollidersManager).m_object = (hknpParticlesColliderManager *)phVar29;
+  (this->m_particlesCollidersManager).m_object = (hknpParticlesColliderManager *)phVar28;
   return this;
 }
 
@@ -3769,13 +3775,13 @@ hknpMotionPropertiesLibrary * __thiscall hknpWorld::getMotionPropertiesLibrary(h
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::clearBodyProperty(hknpWorld *this,hknpBodyId param_1,ushort param_2)
+void __thiscall hknpWorld::clearBodyProperty(hknpWorld *this,hknpBodyId bodyId,ushort key)
 
 {
-  hknpBodyManager::clearProperty((hknpBodyManager *)&this->field_0x10,param_1,param_2);
+  hknpBodyManager::clearProperty((hknpBodyManager *)&this->field_0x10,bodyId,key);
   hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::fire
             ((hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *)&(this->m_signals).m_bodyDetached,
-             (hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1,param_2);
+             (hknpWorld *)&this[-1].m_iwProfileStartCallback,bodyId,key);
   return;
 }
 
@@ -3784,7 +3790,7 @@ void __thiscall hknpWorld::clearBodyProperty(hknpWorld *this,hknpBodyId param_1,
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-bool __thiscall hknpWorld::hasBodyProperty(hknpWorld *this,hknpBodyId param_1,ushort param_2)
+bool __thiscall hknpWorld::hasBodyProperty(hknpWorld *this,hknpBodyId bodyId,ushort key)
 
 {
   PropertyBuffer *pPVar1;
@@ -3793,17 +3799,17 @@ bool __thiscall hknpWorld::hasBodyProperty(hknpWorld *this,hknpBodyId param_1,us
   ushort local_res18 [8];
   
   local_res8[0] = (PropertyBuffer *)0x0;
-  local_res18[0] = param_2;
+  local_res18[0] = key;
   ppPVar2 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                               *)&(this->m_bodyManager).m_dragProperties.field_0x8,local_res18,
                              local_res8);
   pPVar1 = *ppPVar2;
   if (((pPVar1 != (PropertyBuffer *)0x0) &&
-      ((param_1.m_serialAndIndex & 0xffffff) < *(uint *)&(pPVar1->m_occupancy).field_0x10)) &&
+      ((bodyId.m_serialAndIndex & 0xffffff) < *(uint *)&(pPVar1->m_occupancy).field_0x10)) &&
      ((*(uint *)(*(longlong *)&pPVar1->m_occupancy +
-                (ulonglong)((param_1.m_serialAndIndex & 0xffffff) >> 5) * 4) >>
-       ((byte)param_1.m_serialAndIndex & 0x1f) & 1) != 0)) {
+                (ulonglong)((bodyId.m_serialAndIndex & 0xffffff) >> 5) * 4) >>
+       ((byte)bodyId.m_serialAndIndex & 0x1f) & 1) != 0)) {
     return true;
   }
   return false;
@@ -3826,112 +3832,112 @@ void __thiscall hknpWeldingModifier::~hknpWeldingModifier(hknpWeldingModifier *t
 hkResult __thiscall
 hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::relocateBuffer
           (hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *this,
-          hknpMotion *param_1,uint param_2)
+          hknpMotion *buffer,uint capacity)
 
 {
   uint uVar1;
-  void *pvVar2;
-  undefined1 auVar3 [16];
-  __m128 _Var4;
-  bool bVar5;
-  hkResult hVar6;
-  hkMemoryAllocator *phVar7;
-  void *pvVar8;
-  longlong lVar9;
-  undefined1 (*pauVar10) [32];
-  uint uVar11;
-  uint uVar12;
+  void *src;
+  undefined1 auVar2 [16];
+  __m128 _Var3;
+  bool bVar4;
+  hkResult hVar5;
+  hkMemoryAllocator *phVar6;
+  void *dst;
+  longlong lVar7;
+  undefined1 (*pauVar8) [32];
+  uint uVar9;
+  uint uVar10;
   undefined4 in_register_00000084;
-  void *pvVar13;
+  void *pvVar11;
   uint in_R9D;
-  undefined1 auVar14 [32];
+  undefined1 auVar12 [32];
   
-  pvVar13 = (void *)CONCAT44(in_register_00000084,param_2);
-  hVar6.m_code = (int)param_1;
-  if ((in_R9D == 0) || (bVar5 = canRelocateBuffer(this,in_R9D), !bVar5)) {
-    (param_1->m_centerOfMass).m_quad.m128_f32[0] = -3.68059e-40;
-    return (hkResult)hVar6.m_code;
+  pvVar11 = (void *)CONCAT44(in_register_00000084,capacity);
+  hVar5.m_code = (int)buffer;
+  if ((in_R9D == 0) || (bVar4 = canRelocateBuffer(this,in_R9D), !bVar4)) {
+    (buffer->m_centerOfMass).m_quad.m128_f32[0] = -3.68059e-40;
+    return (hkResult)hVar5.m_code;
   }
   uVar1 = *(uint *)&(this->m_objects).field_0x8;
-  pvVar2 = *(void **)&this->m_objects;
-  auVar3 = vpminud_avx(ZEXT416(uVar1),ZEXT416(in_R9D));
-  pvVar8 = pvVar13;
-  if (pvVar13 == (void *)0x0) {
-    phVar7 = hkMemHeapAllocator();
-    pvVar8 = (void *)(**(code **)((longlong)*phVar7 + 8))(phVar7);
+  src = *(void **)&this->m_objects;
+  auVar2 = vpminud_avx(ZEXT416(uVar1),ZEXT416(in_R9D));
+  dst = pvVar11;
+  if (pvVar11 == (void *)0x0) {
+    phVar6 = hkMemHeapAllocator();
+    dst = (void *)(**(code **)((longlong)*phVar6 + 8))(phVar6);
   }
-  if (pvVar2 != (void *)0x0) {
+  if (src != (void *)0x0) {
     if (*(int *)&(this->m_objects).field_0xc < 0) {
-      if (pvVar8 != pvVar2) {
-        hkString::memMove(pvVar8,pvVar2,auVar3._0_4_ << 7);
+      if (dst != src) {
+        hkString::memMove(dst,src,auVar2._0_4_ << 7);
       }
     }
     else {
-      hkString::memCpy(pvVar8,pvVar2,auVar3._0_4_ << 7);
-      phVar7 = hkMemHeapAllocator();
-      uVar11 = *(uint *)&(this->m_objects).field_0xc;
+      hkString::memCpy(dst,src,auVar2._0_4_ << 7);
+      phVar6 = hkMemHeapAllocator();
+      uVar9 = *(uint *)&(this->m_objects).field_0xc;
       *(undefined4 *)&(this->m_objects).field_0x8 = 0;
-      if (-1 < (int)uVar11) {
-        hkMemoryAllocator::bufFree2(phVar7,*(void **)&this->m_objects,0x80,uVar11 & 0x3fffffff);
+      if (-1 < (int)uVar9) {
+        hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_objects,0x80,uVar9 & 0x3fffffff);
       }
     }
   }
-  *(void **)&this->m_objects = pvVar8;
+  *(void **)&this->m_objects = dst;
   *(uint *)&(this->m_objects).field_0x8 = in_R9D;
-  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar13 != (void *)0x0) & 0x80000000 | in_R9D;
-  uVar11 = uVar1;
+  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar11 != (void *)0x0) & 0x80000000 | in_R9D;
+  uVar9 = uVar1;
   if (uVar1 < in_R9D) {
     do {
-      auVar14._16_16_ = (undefined1  [16])g_vectorfConstants[5];
-      auVar14._0_16_ = (undefined1  [16])g_vectorfConstants[5];
-      lVar9 = (longlong)(int)uVar11;
-      uVar11 = uVar11 + 1;
-      pauVar10 = (undefined1 (*) [32])(lVar9 * 0x80 + *(longlong *)&this->m_objects);
-      *pauVar10 = auVar14;
-      pauVar10[1] = auVar14;
-      pauVar10[2] = auVar14;
-      pauVar10[3] = auVar14;
-      _Var4 = g_vectorfConstants[0x23];
-      *(undefined2 *)(pauVar10[1] + 0x1e) = 0xff;
-      *(__m128 *)(*pauVar10 + 0x10) = _Var4;
-      *(undefined2 *)(pauVar10[1] + 0x18) = 0;
-      *(undefined4 *)(pauVar10[1] + 0xc) = 0x7fffffff;
-    } while (uVar11 < in_R9D);
-    uVar11 = uVar1;
+      auVar12._16_16_ = (undefined1  [16])g_vectorfConstants[5];
+      auVar12._0_16_ = (undefined1  [16])g_vectorfConstants[5];
+      lVar7 = (longlong)(int)uVar9;
+      uVar9 = uVar9 + 1;
+      pauVar8 = (undefined1 (*) [32])(lVar7 * 0x80 + *(longlong *)&this->m_objects);
+      *pauVar8 = auVar12;
+      pauVar8[1] = auVar12;
+      pauVar8[2] = auVar12;
+      pauVar8[3] = auVar12;
+      _Var3 = g_vectorfConstants[0x23];
+      *(undefined2 *)(pauVar8[1] + 0x1e) = 0xff;
+      *(__m128 *)(*pauVar8 + 0x10) = _Var3;
+      *(undefined2 *)(pauVar8[1] + 0x18) = 0;
+      *(undefined4 *)(pauVar8[1] + 0xc) = 0x7fffffff;
+    } while (uVar9 < in_R9D);
+    uVar9 = uVar1;
     if (uVar1 < in_R9D) {
       do {
-        uVar12 = uVar11 + 1;
-        *(uint *)((longlong)(int)uVar11 * 0x80 + *(longlong *)&this->m_objects) = uVar12;
-        uVar11 = uVar12;
-      } while (uVar12 < in_R9D);
+        uVar10 = uVar9 + 1;
+        *(uint *)((longlong)(int)uVar9 * 0x80 + *(longlong *)&this->m_objects) = uVar10;
+        uVar9 = uVar10;
+      } while (uVar10 < in_R9D);
       *(undefined4 *)((longlong)(int)in_R9D * 0x80 + -0x80 + *(longlong *)&this->m_objects) =
            0xffffffff;
       if (uVar1 == 0) {
         (this->m_freeListHead).m_serialAndIndex =
              (this->m_freeListHead).m_serialAndIndex & 0xff000000;
-        (param_1->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
-        return (hkResult)hVar6.m_code;
+        (buffer->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
+        return (hkResult)hVar5.m_code;
       }
-      uVar11 = (this->m_freeListHead).m_serialAndIndex;
-      uVar12 = uVar11 & 0xffffff;
-      if (uVar12 != 0xffffff) {
-        lVar9 = *(longlong *)&this->m_objects;
-        for (uVar11 = *(uint *)((ulonglong)uVar12 * 0x80 + lVar9); uVar11 != 0xffffffff;
-            uVar11 = *(uint *)((longlong)(int)uVar11 * 0x80 + lVar9)) {
-          uVar12 = uVar11;
+      uVar9 = (this->m_freeListHead).m_serialAndIndex;
+      uVar10 = uVar9 & 0xffffff;
+      if (uVar10 != 0xffffff) {
+        lVar7 = *(longlong *)&this->m_objects;
+        for (uVar9 = *(uint *)((ulonglong)uVar10 * 0x80 + lVar7); uVar9 != 0xffffffff;
+            uVar9 = *(uint *)((longlong)(int)uVar9 * 0x80 + lVar7)) {
+          uVar10 = uVar9;
         }
-        (param_1->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
-        *(uint *)((longlong)(int)uVar12 * 0x80 + lVar9) = uVar1;
-        return (hkResult)hVar6.m_code;
+        (buffer->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
+        *(uint *)((longlong)(int)uVar10 * 0x80 + lVar7) = uVar1;
+        return (hkResult)hVar5.m_code;
       }
-      (param_1->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
-      (this->m_freeListHead).m_serialAndIndex = (uVar11 ^ uVar1) & 0xffffff ^ uVar11;
-      return (hkResult)hVar6.m_code;
+      (buffer->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
+      (this->m_freeListHead).m_serialAndIndex = (uVar9 ^ uVar1) & 0xffffff ^ uVar9;
+      return (hkResult)hVar5.m_code;
     }
   }
   rebuildFreeList(this);
-  (param_1->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
-  return (hkResult)hVar6.m_code;
+  (buffer->m_centerOfMass).m_quad.m128_f32[0] = 0.0;
+  return (hkResult)hVar5.m_code;
 }
 
 
@@ -3943,7 +3949,7 @@ hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations>::relocateBuf
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::getCinfo(hknpWorld *this,hknpWorldCinfo *param_1)
+void __thiscall hknpWorld::getCinfo(hknpWorld *this,hknpWorldCinfo *cinfo)
 
 {
   hknpMaterialLibrary *phVar1;
@@ -3965,78 +3971,78 @@ void __thiscall hknpWorld::getCinfo(hknpWorld *this,hknpWorldCinfo *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
-  param_1->m_bodyBufferCapacity = *(int *)&(this->m_bodyManager).m_bodies.m_objects.field_0x8;
-  param_1->m_motionBufferCapacity = *(int *)&(this->m_motionManager).m_motions.m_objects.field_0x8;
-  param_1->m_constraintBufferCapacity =
+  cinfo->m_bodyBufferCapacity = *(int *)&(this->m_bodyManager).m_bodies.m_objects.field_0x8;
+  cinfo->m_motionBufferCapacity = *(int *)&(this->m_motionManager).m_motions.m_objects.field_0x8;
+  cinfo->m_constraintBufferCapacity =
        *(int *)&(this->m_constraintManager->m_constraints).m_objects.field_0x8;
-  param_1->m_particlesColliderBufferCapacity =
+  cinfo->m_particlesColliderBufferCapacity =
        *(int *)&(((this->m_particlesCollidersManager).m_object)->m_particlesColliders).m_objects.
                 field_0x8;
-  param_1->m_blockStreamAllocator = (this->m_blockStreamAllocator).m_ptr;
-  (param_1->m_useBodyBacklinkBuffer).m_bool = (this->m_bodyManager).m_useBodyBacklinkBuffer.m_bool;
+  cinfo->m_blockStreamAllocator = (this->m_blockStreamAllocator).m_ptr;
+  (cinfo->m_useBodyBacklinkBuffer).m_bool = (this->m_bodyManager).m_useBodyBacklinkBuffer.m_bool;
   phVar1 = (this->m_materialLibrary).m_ptr;
   if (phVar1 != (hknpMaterialLibrary *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar1);
   }
-  phVar1 = (param_1->m_materialLibrary).m_ptr;
+  phVar1 = (cinfo->m_materialLibrary).m_ptr;
   if (phVar1 != (hknpMaterialLibrary *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar1);
   }
-  (param_1->m_materialLibrary).m_ptr = (this->m_materialLibrary).m_ptr;
+  (cinfo->m_materialLibrary).m_ptr = (this->m_materialLibrary).m_ptr;
   phVar2 = (this->m_motionPropertiesLibrary).m_ptr;
   if (phVar2 != (hknpMotionPropertiesLibrary *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar2);
   }
-  phVar2 = (param_1->m_motionPropertiesLibrary).m_ptr;
+  phVar2 = (cinfo->m_motionPropertiesLibrary).m_ptr;
   if (phVar2 != (hknpMotionPropertiesLibrary *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar2);
   }
-  (param_1->m_motionPropertiesLibrary).m_ptr = (this->m_motionPropertiesLibrary).m_ptr;
+  (cinfo->m_motionPropertiesLibrary).m_ptr = (this->m_motionPropertiesLibrary).m_ptr;
   phVar3 = (this->m_qualityLibrary).m_ptr;
   if (phVar3 != (hknpBodyQualityLibrary *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar3);
   }
-  phVar3 = (param_1->m_qualityLibrary).m_ptr;
+  phVar3 = (cinfo->m_qualityLibrary).m_ptr;
   if (phVar3 != (hknpBodyQualityLibrary *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar3);
   }
-  (param_1->m_qualityLibrary).m_ptr = (this->m_qualityLibrary).m_ptr;
-  (param_1->m_mergeEventsBeforeDispatch).m_bool = (this->m_mergeEventsBeforeDispatch).m_bool;
-  (param_1->m_simulationType).m_storage = (char)this->m_simulation->m_type;
+  (cinfo->m_qualityLibrary).m_ptr = (this->m_qualityLibrary).m_ptr;
+  (cinfo->m_mergeEventsBeforeDispatch).m_bool = (this->m_mergeEventsBeforeDispatch).m_bool;
+  (cinfo->m_simulationType).m_storage = (char)this->m_simulation->m_type;
   uVar6 = (this->m_intSpaceUtil)._padding_;
-  (param_1->m_broadPhaseAabb).m_min.m_quad.m128_u64[0] = (this->m_intSpaceUtil)._padding_;
-  (param_1->m_broadPhaseAabb).m_min.m_quad.m128_u64[1] = uVar6;
+  (cinfo->m_broadPhaseAabb).m_min.m_quad.m128_u64[0] = (this->m_intSpaceUtil)._padding_;
+  (cinfo->m_broadPhaseAabb).m_min.m_quad.m128_u64[1] = uVar6;
   uVar6 = (this->m_intSpaceUtil)._padding_;
-  (param_1->m_broadPhaseAabb).m_max.m_quad.m128_u64[0] = (this->m_intSpaceUtil)._padding_;
-  (param_1->m_broadPhaseAabb).m_max.m_quad.m128_u64[1] = uVar6;
+  (cinfo->m_broadPhaseAabb).m_max.m_quad.m128_u64[0] = (this->m_intSpaceUtil)._padding_;
+  (cinfo->m_broadPhaseAabb).m_max.m_quad.m128_u64[1] = uVar6;
   uVar7 = (**(code **)(((this->m_coreBroadPhase).m_object)->_padding_ + 8))();
-  (param_1->m_broadPhaseType).m_storage = uVar7;
+  (cinfo->m_broadPhaseType).m_storage = uVar7;
   phVar4 = (this->m_collisionFilter).m_ptr;
   if (phVar4 != (hknpCollisionFilter *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar4);
   }
-  phVar4 = (param_1->m_collisionFilter).m_ptr;
+  phVar4 = (cinfo->m_collisionFilter).m_ptr;
   if (phVar4 != (hknpCollisionFilter *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar4);
   }
-  (param_1->m_collisionFilter).m_ptr = (this->m_collisionFilter).m_ptr;
-  param_1->m_collisionTolerance = (this->m_solverInfo).m_collisionTolerance.m_real.m128_f32[0];
-  (param_1->m_enableContactCaching).m_bool = (this->m_contactCachingEnabled).m_bool;
-  param_1->m_particlesLandscapeQuadCacheSize =
+  (cinfo->m_collisionFilter).m_ptr = (this->m_collisionFilter).m_ptr;
+  cinfo->m_collisionTolerance = (this->m_solverInfo).m_collisionTolerance.m_real.m128_f32[0];
+  (cinfo->m_enableContactCaching).m_bool = (this->m_contactCachingEnabled).m_bool;
+  cinfo->m_particlesLandscapeQuadCacheSize =
        ((this->m_particlesCollidersManager).m_object)->m_landscapeQuadCacheSize;
-  (param_1->m_enableDeactivation).m_bool = (this->m_deactivationEnabled).m_bool;
+  (cinfo->m_enableDeactivation).m_bool = (this->m_deactivationEnabled).m_bool;
   uVar6 = (this->m_gravity).m_quad.m128_u64[1];
-  (param_1->m_gravity).m_quad.m128_u64[0] = (this->m_gravity).m_quad.m128_u64[0];
-  (param_1->m_gravity).m_quad.m128_u64[1] = uVar6;
-  param_1->m_airDensity = this->m_airDensity;
-  param_1->m_solverTau = (this->m_solverInfo).m_tau;
-  param_1->m_solverDamp = (this->m_solverInfo).m_damping.m_real.m128_f32[0];
-  param_1->m_solverIterations = (this->m_solverInfo).m_numSteps;
-  param_1->m_solverMicrosteps = (this->m_solverInfo).m_numMicroSteps;
-  param_1->m_aabbMargin = (this->m_solverInfo).m_aabbMargin;
+  (cinfo->m_gravity).m_quad.m128_u64[0] = (this->m_gravity).m_quad.m128_u64[0];
+  (cinfo->m_gravity).m_quad.m128_u64[1] = uVar6;
+  cinfo->m_airDensity = this->m_airDensity;
+  cinfo->m_solverTau = (this->m_solverInfo).m_tau;
+  cinfo->m_solverDamp = (this->m_solverInfo).m_damping.m_real.m128_f32[0];
+  cinfo->m_solverIterations = (this->m_solverInfo).m_numSteps;
+  cinfo->m_solverMicrosteps = (this->m_solverInfo).m_numMicroSteps;
+  cinfo->m_aabbMargin = (this->m_solverInfo).m_aabbMargin;
   this_00 = (this->m_variableTimeStepUtil).m_ptr;
   if (this_00 == (hknpVariableTimeStepUtil *)0x0) {
-    (param_1->m_adjustSolverSettingsBasedOnTimestep).m_bool = '\0';
+    (cinfo->m_adjustSolverSettingsBasedOnTimestep).m_bool = '\0';
   }
   else {
     local_238._0_4_ = 0.033333335;
@@ -4046,14 +4052,14 @@ void __thiscall hknpWorld::getCinfo(hknpWorld *this,hknpWorldCinfo *param_1)
     local_228 = 1;
     local_224 = 8;
     hknpVariableTimeStepUtil::getConfig(this_00,(Config *)local_238);
-    (param_1->m_adjustSolverSettingsBasedOnTimestep).m_bool = '\x01';
-    param_1->m_minSolverIterations = local_228;
-    param_1->m_maxSolverIterations = local_224;
-    param_1->m_expectedDeltaTime = (float)local_238._0_4_;
+    (cinfo->m_adjustSolverSettingsBasedOnTimestep).m_bool = '\x01';
+    cinfo->m_minSolverIterations = local_228;
+    cinfo->m_maxSolverIterations = local_224;
+    cinfo->m_expectedDeltaTime = (float)local_238._0_4_;
   }
   phVar8 = (this->m_shapeTagCodec).m_ptr;
   if (phVar8 == (hknpShapeTagCodec *)this->m_nullShapeTagCodec) {
-    phVar8 = (param_1->m_shapeTagCodec).m_ptr;
+    phVar8 = (cinfo->m_shapeTagCodec).m_ptr;
     if (phVar8 != (hknpShapeTagCodec *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)phVar8);
     }
@@ -4063,13 +4069,13 @@ void __thiscall hknpWorld::getCinfo(hknpWorld *this,hknpWorldCinfo *param_1)
     if (phVar8 != (hknpShapeTagCodec *)0x0) {
       hkReferencedObject::addReference((hkReferencedObject *)phVar8);
     }
-    phVar8 = (param_1->m_shapeTagCodec).m_ptr;
+    phVar8 = (cinfo->m_shapeTagCodec).m_ptr;
     if (phVar8 != (hknpShapeTagCodec *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)phVar8);
     }
     phVar8 = (this->m_shapeTagCodec).m_ptr;
   }
-  (param_1->m_shapeTagCodec).m_ptr = phVar8;
+  (cinfo->m_shapeTagCodec).m_ptr = phVar8;
   auVar5 = vcmpss_avx((undefined1  [16])hkcdRayCastTriangle::g_tolerance.m_real,
                       ZEXT416(hkcdRayCastTriangle::g_defaultTolerance.m_real.m128_u32[0]),4);
   if ((auVar5._0_4_ & 1) != 0) {
@@ -4472,7 +4478,7 @@ void __thiscall hknpWorld::~hknpWorld(hknpWorld *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::setGravity(hknpWorld *this,hkVector4f *param_1)
+void __thiscall hknpWorld::setGravity(hknpWorld *this,hkVector4f *gravity)
 
 {
   PreSolveSignal PVar1;
@@ -4484,15 +4490,15 @@ void __thiscall hknpWorld::setGravity(hknpWorld *this,hkVector4f *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  local_28 = (param_1->m_quad).m128_u64[0];
-  uStack_20 = (param_1->m_quad).m128_u64[1];
+  local_28 = (gravity->m_quad).m128_u64[0];
+  uStack_20 = (gravity->m_quad).m128_u64[1];
   local_36 = 0x270200;
   PVar1 = (this->m_signals).m_preSolve;
   local_38 = 0x20;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_38);
-    local_28 = (param_1->m_quad).m128_u64[0];
-    uStack_20 = (param_1->m_quad).m128_u64[1];
+    local_28 = (gravity->m_quad).m128_u64[0];
+    uStack_20 = (gravity->m_quad).m128_u64[1];
   }
   *(ulong64 *)&(this->m_timerVolumeTags).m_characterProxies = local_28;
   *(ulong64 *)&(this->m_timerVolumeTags).m_characterProxies.field_0x8 = uStack_20;
@@ -4527,7 +4533,7 @@ hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator>::
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::setAirDensity(hknpWorld *this,float param_1)
+void __thiscall hknpWorld::setAirDensity(hknpWorld *this,float airDensity)
 
 {
   PreSolveSignal PVar1;
@@ -4539,10 +4545,10 @@ void __thiscall hknpWorld::setAirDensity(hknpWorld *this,float param_1)
   local_28 = 0x10;
   local_26 = 0x280200;
   if (PVar1 != (PreSolveSignal)0x0) {
-    local_20 = param_1;
+    local_20 = airDensity;
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_28);
   }
-  *(float *)&this->field_0xab8 = param_1;
+  *(float *)&this->field_0xab8 = airDensity;
   return;
 }
 
@@ -4551,7 +4557,7 @@ void __thiscall hknpWorld::setAirDensity(hknpWorld *this,float param_1)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::setCollisionFilter(hknpWorld *this,hknpCollisionFilter *param_1)
+void __thiscall hknpWorld::setCollisionFilter(hknpWorld *this,hknpCollisionFilter *collisionFilter)
 
 {
   PreSolveSignal PVar1;
@@ -4563,18 +4569,18 @@ void __thiscall hknpWorld::setCollisionFilter(hknpWorld *this,hknpCollisionFilte
   local_16 = 0x3e0200;
   PVar1 = (this->m_signals).m_preSolve;
   local_18 = 0x10;
-  local_10 = param_1;
+  local_10 = collisionFilter;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_18);
   }
-  if (param_1 != (hknpCollisionFilter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (collisionFilter != (hknpCollisionFilter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)collisionFilter);
   }
   this_00 = (hkReferencedObject *)(this->m_blockStreamAllocator).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (this->m_blockStreamAllocator).m_ptr = (hkBlockStreamAllocator *)param_1;
+  (this->m_blockStreamAllocator).m_ptr = (hkBlockStreamAllocator *)collisionFilter;
   return;
 }
 
@@ -4586,22 +4592,22 @@ void __thiscall hknpWorld::setCollisionFilter(hknpWorld *this,hknpCollisionFilte
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::rebuildMotionMassProperties(hknpWorld *this,hknpMotionId param_1)
+void __thiscall hknpWorld::rebuildMotionMassProperties(hknpWorld *this,hknpMotionId motionId)
 
 {
-  hknpBodyId hVar1;
-  PreSolveSignal PVar2;
-  undefined8 uVar3;
-  ulong64 uVar4;
-  bool bVar5;
-  hkRotationImpl<float> *phVar6;
-  undefined8 *puVar7;
-  longlong lVar8;
-  hkMassElement *phVar9;
-  hknpBodyId hVar10;
+  hknpBodyId bodyId;
+  PreSolveSignal PVar1;
+  undefined8 uVar2;
+  ulong64 uVar3;
+  bool bVar4;
+  hkRotationImpl<float> *r;
+  undefined8 *puVar5;
+  longlong lVar6;
+  hkMassElement *phVar7;
+  hknpBodyId hVar8;
   hknpBody *this_00;
   hknpMotion *this_01;
-  undefined1 auVar11 [32];
+  undefined1 auVar9 [32];
   undefined1 auStack_398 [32];
   hkRotationImpl<float> *local_378;
   hknpMotionId local_370;
@@ -4620,33 +4626,33 @@ void __thiscall hknpWorld::rebuildMotionMassProperties(hknpWorld *this,hknpMotio
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_398;
-  PVar2 = (this->m_signals).m_preSolve;
+  PVar1 = (this->m_signals).m_preSolve;
   local_378 = (hkRotationImpl<float> *)CONCAT26(local_378._6_2_,0x3a02000010);
-  local_370 = param_1;
-  if (PVar2 != (PreSolveSignal)0x0) {
-    (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_378);
+  local_370 = motionId;
+  if (PVar1 != (PreSolveSignal)0x0) {
+    (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_378);
   }
   this_01 = (hknpMotion *)
-            ((ulonglong)(uint)param_1 * 0x80 +
+            ((ulonglong)(uint)motionId * 0x80 +
             *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8);
-  hVar1.m_serialAndIndex = (this_01->m_firstAttachedBodyId).m_serialAndIndex;
-  if ((hVar1.m_serialAndIndex & 0xffffff) != 0xffffff) {
-    phVar6 = (hkRotationImpl<float> *)
-             (**(code **)(*(longlong *)&this->field_0x8 + 0x68))
-                       (&this->field_0x8,hVar1.m_serialAndIndex);
+  bodyId.m_serialAndIndex = (this_01->m_firstAttachedBodyId).m_serialAndIndex;
+  if ((bodyId.m_serialAndIndex & 0xffffff) != 0xffffff) {
+    r = (hkRotationImpl<float> *)
+        (**(code **)(*(longlong *)&this->field_0x8 + 0x68))
+                  (&this->field_0x8,bodyId.m_serialAndIndex);
     local_308.m128_u64[0] = (this_01->m_orientation).m_vec.m_quad.m128_u64[0];
     local_308.m128_u64[1] = (this_01->m_orientation).m_vec.m_quad.m128_u64[1];
     local_2f8 = (this_01->m_centerOfMass).m_quad.m128_u64[0];
     uStack_2f0 = (this_01->m_centerOfMass).m_quad.m128_u64[1];
-    local_378 = phVar6;
+    local_378 = r;
     hknpMotion::getAngularVelocity(this_01,&local_318);
-    if (*(uint *)&phVar6[2].field_0x18 == hVar1.m_serialAndIndex) {
+    if (*(uint *)&r[2].field_0x18 == bodyId.m_serialAndIndex) {
       hknpBodyManager::buildBodyMassProperties
-                ((hknpBodyManager *)&this->field_0x10,hVar1,
+                ((hknpBodyManager *)&this->field_0x10,bodyId,
                  (hkDiagonalizedMassProperties *)local_368);
-      hkQuaternionf::set((hkQuaternionf *)&local_2c8,phVar6);
-      local_2c8.m_centerOfMass.m_quad.m128_u64[0] = *(undefined8 *)(phVar6 + 1);
-      local_2c8.m_centerOfMass.m_quad.m128_u64[1] = *(undefined8 *)&phVar6[1].field_0x8;
+      hkQuaternionf::set((hkQuaternionf *)&local_2c8,r);
+      local_2c8.m_centerOfMass.m_quad.m128_u64[0] = *(undefined8 *)(r + 1);
+      local_2c8.m_centerOfMass.m_quad.m128_u64[1] = *(undefined8 *)&r[1].field_0x8;
       hknpMotion::setMassProperties
                 (this_01,(hkDiagonalizedMassProperties *)local_368,(hkQTransform *)&local_2c8);
     }
@@ -4654,51 +4660,51 @@ void __thiscall hknpWorld::rebuildMotionMassProperties(hknpWorld *this,hknpMotio
       local_288.m_data = local_278;
       local_288.m_size = 0;
       local_288.m_capacityAndFlags = 0x80000004;
-      hVar10.m_serialAndIndex = hVar1.m_serialAndIndex;
+      hVar8.m_serialAndIndex = bodyId.m_serialAndIndex;
       do {
-        puVar7 = (undefined8 *)
+        puVar5 = (undefined8 *)
                  (**(code **)(*(longlong *)&this->field_0x8 + 0x68))
-                           (&this->field_0x8,hVar10.m_serialAndIndex);
+                           (&this->field_0x8,hVar8.m_serialAndIndex);
         hknpBodyManager::buildBodyMassProperties
-                  ((hknpBodyManager *)&this->field_0x10,hVar10,
+                  ((hknpBodyManager *)&this->field_0x10,hVar8,
                    (hkDiagonalizedMassProperties *)local_368);
         if (local_288.m_size == (local_288.m_capacityAndFlags & 0x3fffffffU)) {
           hkArrayUtil::_reserveMore
                     ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_288,0x90);
         }
-        phVar9 = local_288.m_data + local_288.m_size;
-        if (phVar9 != (hkMassElement *)0x0) {
-          auVar11 = ZEXT1232(ZEXT812(0));
-          (phVar9->m_properties).m_centerOfMass = (hkVector4f)auVar11._0_16_;
-          (phVar9->m_properties).m_inertiaTensor.m_col0 = (hkVector4f)auVar11._16_16_;
-          (phVar9->m_properties).m_volume = 0.0;
-          (phVar9->m_properties).m_mass = 0.0;
-          (phVar9->m_properties).m_inertiaTensor.m_col1 = (hkVector4f)auVar11._0_16_;
-          (phVar9->m_properties).m_inertiaTensor.m_col2 = (hkVector4f)auVar11._16_16_;
-          *(__m128 *)&(phVar9->m_transform).m_rotation = g_vectorfConstants[0x20];
-          *(__m128 *)&(phVar9->m_transform).m_rotation.field_0x10 = g_vectorfConstants[0x21];
-          *(__m128 *)&(phVar9->m_transform).m_rotation.field_0x20 = g_vectorfConstants[0x22];
-          (phVar9->m_transform).m_translation.m_quad = g_vectorfConstants[0x23];
+        phVar7 = local_288.m_data + local_288.m_size;
+        if (phVar7 != (hkMassElement *)0x0) {
+          auVar9 = ZEXT1232(ZEXT812(0));
+          (phVar7->m_properties).m_centerOfMass = (hkVector4f)auVar9._0_16_;
+          (phVar7->m_properties).m_inertiaTensor.m_col0 = (hkVector4f)auVar9._16_16_;
+          (phVar7->m_properties).m_volume = 0.0;
+          (phVar7->m_properties).m_mass = 0.0;
+          (phVar7->m_properties).m_inertiaTensor.m_col1 = (hkVector4f)auVar9._0_16_;
+          (phVar7->m_properties).m_inertiaTensor.m_col2 = (hkVector4f)auVar9._16_16_;
+          *(__m128 *)&(phVar7->m_transform).m_rotation = g_vectorfConstants[0x20];
+          *(__m128 *)&(phVar7->m_transform).m_rotation.field_0x10 = g_vectorfConstants[0x21];
+          *(__m128 *)&(phVar7->m_transform).m_rotation.field_0x20 = g_vectorfConstants[0x22];
+          (phVar7->m_transform).m_translation.m_quad = g_vectorfConstants[0x23];
         }
-        lVar8 = (longlong)local_288.m_size;
+        lVar6 = (longlong)local_288.m_size;
         local_288.m_size = local_288.m_size + 1;
-        phVar9 = local_288.m_data + lVar8;
+        phVar7 = local_288.m_data + lVar6;
         hkDiagonalizedMassProperties::unpack
-                  ((hkDiagonalizedMassProperties *)local_368,&phVar9->m_properties);
-        uVar3 = puVar7[1];
-        *(undefined8 *)&(phVar9->m_transform).m_rotation = *puVar7;
-        *(undefined8 *)&(phVar9->m_transform).m_rotation.field_0x8 = uVar3;
-        uVar3 = puVar7[3];
-        *(undefined8 *)&(phVar9->m_transform).m_rotation.field_0x10 = puVar7[2];
-        *(undefined8 *)&(phVar9->m_transform).m_rotation.field_0x18 = uVar3;
-        uVar3 = puVar7[5];
-        *(undefined8 *)&(phVar9->m_transform).m_rotation.field_0x20 = puVar7[4];
-        *(undefined8 *)&(phVar9->m_transform).m_rotation.field_0x28 = uVar3;
-        uVar4 = puVar7[7];
-        (phVar9->m_transform).m_translation.m_quad.m128_u64[0] = puVar7[6];
-        (phVar9->m_transform).m_translation.m_quad.m128_u64[1] = uVar4;
-        hVar10.m_serialAndIndex = *(uint *)(puVar7 + 0xf);
-      } while (hVar10.m_serialAndIndex != hVar1.m_serialAndIndex);
+                  ((hkDiagonalizedMassProperties *)local_368,&phVar7->m_properties);
+        uVar2 = puVar5[1];
+        *(undefined8 *)&(phVar7->m_transform).m_rotation = *puVar5;
+        *(undefined8 *)&(phVar7->m_transform).m_rotation.field_0x8 = uVar2;
+        uVar2 = puVar5[3];
+        *(undefined8 *)&(phVar7->m_transform).m_rotation.field_0x10 = puVar5[2];
+        *(undefined8 *)&(phVar7->m_transform).m_rotation.field_0x18 = uVar2;
+        uVar2 = puVar5[5];
+        *(undefined8 *)&(phVar7->m_transform).m_rotation.field_0x20 = puVar5[4];
+        *(undefined8 *)&(phVar7->m_transform).m_rotation.field_0x28 = uVar2;
+        uVar3 = puVar5[7];
+        (phVar7->m_transform).m_translation.m_quad.m128_u64[0] = puVar5[6];
+        (phVar7->m_transform).m_translation.m_quad.m128_u64[1] = uVar3;
+        hVar8.m_serialAndIndex = *(uint *)(puVar5 + 0xf);
+      } while (hVar8.m_serialAndIndex != bodyId.m_serialAndIndex);
       local_368._0_4_ = 0.0;
       local_368._4_4_ = 0.0;
       local_368._16_32_ = ZEXT832(0) << 0x20;
@@ -4708,15 +4714,15 @@ void __thiscall hknpWorld::rebuildMotionMassProperties(hknpWorld *this,hknpMotio
       hknpMotion::setMassProperties
                 (this_01,&local_2c8,(hkQTransform *)hkQTransformfIdentity_storage);
       local_288.m_size = 0;
-      phVar6 = local_378;
+      r = local_378;
       if (-1 < local_288.m_capacityAndFlags) {
         hkMemoryAllocator::bufFree2
                   ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,local_288.m_data,0x90,
                    local_288.m_capacityAndFlags & 0x3fffffff);
-        phVar6 = local_378;
+        r = local_378;
       }
     }
-    if ((phVar6[1].field_0x14 & 4) != 0) {
+    if ((r[1].field_0x14 & 4) != 0) {
       this_01->m_inverseInertia[0] = 0;
       this_01->m_inverseInertia[1] = 0;
       this_01->m_inverseInertia[2] = 0;
@@ -4726,23 +4732,23 @@ void __thiscall hknpWorld::rebuildMotionMassProperties(hknpWorld *this,hknpMotio
     local_2e8.m128_u64[1] = (this_01->m_orientation).m_vec.m_quad.m128_u64[1];
     local_2d8 = (this_01->m_centerOfMass).m_quad.m128_u64[0];
     uStack_2d0 = (this_01->m_centerOfMass).m_quad.m128_u64[1];
-    bVar5 = hkQTransformf::isApproximatelyEqual
+    bVar4 = hkQTransformf::isApproximatelyEqual
                       ((hkQTransformf *)&local_2e8,(hkQTransformf *)&local_308,0.001);
-    hVar10.m_serialAndIndex = hVar1.m_serialAndIndex;
-    if (!bVar5) {
+    hVar8.m_serialAndIndex = bodyId.m_serialAndIndex;
+    if (!bVar4) {
       do {
         this_00 = (hknpBody *)
-                  ((ulonglong)(hVar10.m_serialAndIndex & 0xffffff) * 0xb0 +
+                  ((ulonglong)(hVar8.m_serialAndIndex & 0xffffff) * 0xb0 +
                   *(longlong *)&this->field_0x20);
         hknpBody::updateMotionToBodyTransform(this_00,this_01,(hkQuaternionf *)0x0);
         hknpBody::updateComCenteredBoundingRadius(this_00,this_01);
         hknpLodManager::updateBodyFlags
                   (*(hknpLodManager **)((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),
                    this_00,this_01);
-        lVar8 = (**(code **)(*(longlong *)&this->field_0x8 + 0x68))
-                          (&this->field_0x8,hVar10.m_serialAndIndex);
-        hVar10.m_serialAndIndex = *(uint *)(lVar8 + 0x78);
-      } while (*(uint *)(lVar8 + 0x78) != hVar1.m_serialAndIndex);
+        lVar6 = (**(code **)(*(longlong *)&this->field_0x8 + 0x68))
+                          (&this->field_0x8,hVar8.m_serialAndIndex);
+        hVar8.m_serialAndIndex = *(uint *)(lVar6 + 0x78);
+      } while (*(uint *)(lVar6 + 0x78) != bodyId.m_serialAndIndex);
       hknpMotion::setAngularVelocity(this_01,&local_318);
     }
   }
@@ -4757,7 +4763,7 @@ void __thiscall hknpWorld::rebuildMotionMassProperties(hknpWorld *this,hknpMotio
 
 void __thiscall
 hknpWorldEx::addBodyToMotion
-          (hknpWorldEx *this,hknpBodyId param_1,hknpMotionId param_2,hkQuaternionf *param_3)
+          (hknpWorldEx *this,hknpBodyId bodyId,hknpMotionId motionId,hkQuaternionf *worldQbody)
 
 {
   __m128 _Var1;
@@ -4768,24 +4774,24 @@ hknpWorldEx::addBodyToMotion
   int iVar6;
   hknpBody *this_00;
   longlong lVar7;
-  hknpMotion *phVar8;
+  hknpMotion *motion;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
   undefined8 local_res8;
   float local_res10;
   
-  phVar8 = (hknpMotion *)((ulonglong)(uint)param_2 * 0x80 + *(longlong *)&this->field_0x178);
+  motion = (hknpMotion *)((ulonglong)(uint)motionId * 0x80 + *(longlong *)&this->field_0x178);
   this_00 = (hknpBody *)
-            ((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 +
-            *(longlong *)&this->field_0x38);
-  this_00->m_motionId = param_2;
-  uVar2 = (phVar8->m_firstAttachedBodyId).m_serialAndIndex;
+            ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38
+            );
+  this_00->m_motionId = motionId;
+  uVar2 = (motion->m_firstAttachedBodyId).m_serialAndIndex;
   if ((uVar2 & 0xffffff) == 0xffffff) {
-    (phVar8->m_firstAttachedBodyId).m_serialAndIndex = param_1.m_serialAndIndex;
-    (this_00->m_nextAttachedBodyId).m_serialAndIndex = param_1.m_serialAndIndex;
+    (motion->m_firstAttachedBodyId).m_serialAndIndex = bodyId.m_serialAndIndex;
+    (this_00->m_nextAttachedBodyId).m_serialAndIndex = bodyId.m_serialAndIndex;
     if (this->field_0x68 != '\0') {
       *(undefined4 *)
-       (*(longlong *)&this->field_0x70 + (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 4) =
+       (*(longlong *)&this->field_0x70 + (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4) =
            0xffffff;
     }
   }
@@ -4795,20 +4801,20 @@ hknpWorldEx::addBodyToMotion
     (this_00->m_nextAttachedBodyId).m_serialAndIndex = uVar2;
     if (this->field_0x68 != '\0') {
       *(uint *)(*(longlong *)&this->field_0x70 + (ulonglong)(uVar2 & 0xffffff) * 4) =
-           param_1.m_serialAndIndex;
+           bodyId.m_serialAndIndex;
     }
-    *(uint *)(lVar7 + 0x78) = param_1.m_serialAndIndex;
+    *(uint *)(lVar7 + 0x78) = bodyId.m_serialAndIndex;
     if (this->field_0x68 != '\0') {
       *(undefined4 *)
-       (*(longlong *)&this->field_0x70 + (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 4) =
+       (*(longlong *)&this->field_0x70 + (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4) =
            *(undefined4 *)(lVar7 + 0x70);
     }
   }
-  this_00->m_motionId = param_2;
+  this_00->m_motionId = motionId;
   this_00->m_flags = (hknpCollisionFlags)((uint)this_00->m_flags & 0xfffffffe | 2);
-  if ((phVar8->m_solverId).m_value != 0) {
+  if ((motion->m_solverId).m_value != 0) {
     local_res8 = 0;
-    iVar6 = hkString::memCmp(phVar8->m_inverseInertia,&local_res8,8);
+    iVar6 = hkString::memCmp(motion->m_inverseInertia,&local_res8,8);
     if (iVar6 == 0) {
       this_00->m_flags = (hknpCollisionFlags)((uint)this_00->m_flags | 4);
       goto LAB_142e8c4b3;
@@ -4816,32 +4822,32 @@ hknpWorldEx::addBodyToMotion
   }
   this_00->m_flags = (hknpCollisionFlags)((uint)this_00->m_flags & 0xfffffffb);
 LAB_142e8c4b3:
-  if (((phVar8->m_solverId).m_value == 0x7fffffff) && (this_00->m_broadPhaseId != 0xffffffff)) {
+  if (((motion->m_solverId).m_value == 0x7fffffff) && (this_00->m_broadPhaseId != 0xffffffff)) {
     hknpDeactivationManager::addBodyToMotion
-              (*(hknpDeactivationManager **)&this->field_0x8e0,param_1,param_2);
+              (*(hknpDeactivationManager **)&this->field_0x8e0,bodyId,motionId);
   }
-  auVar4 = vmaxss_avx(ZEXT416((uint)((int)(phVar8->m_lookAheadDistance).m_value << 0x10)),
+  auVar4 = vmaxss_avx(ZEXT416((uint)((int)(motion->m_lookAheadDistance).m_value << 0x10)),
                       ZEXT416((this_00->m_transform).m_translation.m_quad.m128_u32[3]));
   local_res10 = auVar4._0_4_ * 1.0039062;
-  (phVar8->m_lookAheadDistance).m_value = (short)((uint)local_res10 >> 0x10);
-  hknpBody::updateMotionToBodyTransform(this_00,phVar8,param_3);
-  hknpBody::updateComCenteredBoundingRadius(this_00,phVar8);
-  _Var1 = (phVar8->m_linearVelocityAndSpeedLimit).m_quad;
+  (motion->m_lookAheadDistance).m_value = (short)((uint)local_res10 >> 0x10);
+  hknpBody::updateMotionToBodyTransform(this_00,motion,worldQbody);
+  hknpBody::updateComCenteredBoundingRadius(this_00,motion);
+  _Var1 = (motion->m_linearVelocityAndSpeedLimit).m_quad;
   auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
   auVar5 = vrsqrtps_avx(auVar3);
-  auVar10._0_12_ = ZEXT812(0);
-  auVar10._12_4_ = 0;
-  auVar4 = vcmpps_avx(auVar3,auVar10,2);
-  auVar9._0_4_ = (float)(~auVar4._0_4_ & (uint)(auVar5._0_4_ * auVar3._0_4_)) *
+  auVar9._0_12_ = ZEXT812(0);
+  auVar9._12_4_ = 0;
+  auVar4 = vcmpps_avx(auVar3,auVar9,2);
+  auVar8._0_4_ = (float)(~auVar4._0_4_ & (uint)(auVar5._0_4_ * auVar3._0_4_)) *
                  *(float *)&this->field_0x7e0 * *(float *)&this->field_0x770;
-  auVar9._4_4_ = (float)(~auVar4._4_4_ & (uint)(auVar5._4_4_ * auVar3._4_4_)) *
+  auVar8._4_4_ = (float)(~auVar4._4_4_ & (uint)(auVar5._4_4_ * auVar3._4_4_)) *
                  *(float *)&this->field_0x7e4 * *(float *)&this->field_0x774;
-  auVar9._8_4_ = (float)(~auVar4._8_4_ & (uint)(auVar5._8_4_ * auVar3._8_4_)) *
+  auVar8._8_4_ = (float)(~auVar4._8_4_ & (uint)(auVar5._8_4_ * auVar3._8_4_)) *
                  *(float *)&this->field_0x7e8 * *(float *)&this->field_0x778;
-  auVar9._12_4_ =
+  auVar8._12_4_ =
        (float)(~auVar4._12_4_ & (uint)(auVar5._12_4_ * auVar3._12_4_)) *
        *(float *)&this->field_0x7ec * *(float *)&this->field_0x77c;
-  auVar4 = vmaxps_avx(auVar9,auVar10);
+  auVar4 = vmaxps_avx(auVar8,auVar9);
   auVar4 = vminps_avx(auVar4,___xmm_477fff00477fff00477fff00477fff00);
   this_00->m_maxTimDistance = (ushort)(int)auVar4._0_4_;
   return;
@@ -4852,87 +4858,87 @@ LAB_142e8c4b3:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::removeBodyFromMotion(hknpWorldEx *this,hknpBody *param_1)
+void __thiscall hknpWorldEx::removeBodyFromMotion(hknpWorldEx *this,hknpBody *body)
 
 {
   char cVar1;
   hknpMotionId hVar2;
-  hknpBodyId hVar3;
-  uint uVar4;
-  longlong lVar5;
-  bool bVar6;
-  uint uVar7;
-  hknpBody *phVar8;
+  hknpBodyId bodyId;
+  uint uVar3;
+  longlong lVar4;
+  bool bVar5;
+  uint uVar6;
+  hknpBody *phVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  uint uVar11;
-  undefined1 auVar12 [16];
+  uint uVar10;
+  undefined1 auVar11 [16];
   
-  hVar2 = param_1->m_motionId;
-  hVar3.m_serialAndIndex = (param_1->m_id).m_serialAndIndex;
-  uVar4 = (param_1->m_nextAttachedBodyId).m_serialAndIndex;
-  lVar5 = *(longlong *)&this->field_0x178;
-  lVar9 = (ulonglong)(uint)hVar2 * 0x80;
-  if (uVar4 == hVar3.m_serialAndIndex) {
-    if ((((uint)param_1->m_flags & 9) == 0) && (param_1->m_broadPhaseId != 0xffffffff)) {
+  hVar2 = body->m_motionId;
+  bodyId.m_serialAndIndex = (body->m_id).m_serialAndIndex;
+  uVar3 = (body->m_nextAttachedBodyId).m_serialAndIndex;
+  lVar4 = *(longlong *)&this->field_0x178;
+  lVar8 = (ulonglong)(uint)hVar2 * 0x80;
+  if (uVar3 == bodyId.m_serialAndIndex) {
+    if ((((uint)body->m_flags & 9) == 0) && (body->m_broadPhaseId != 0xffffffff)) {
       hknpDeactivationManager::removeInactiveBody
-                (*(hknpDeactivationManager **)&this->field_0x8e0,hVar3,DONT_ACTIVATE);
+                (*(hknpDeactivationManager **)&this->field_0x8e0,bodyId,DONT_ACTIVATE);
     }
     hkSignal2<hknpWorld_*,hknpMotionId>::fire
               ((hkSignal2<hknpWorld_*,hknpMotionId> *)&this->field_0x958,(hknpWorld *)this,hVar2);
-    *(undefined4 *)(lVar5 + 0x28 + lVar9) = 0xffffff;
+    *(undefined4 *)(lVar4 + 0x28 + lVar8) = 0xffffff;
     hknpMotionManager::freeMotion((hknpMotionManager *)&this->field_0x168,hVar2);
   }
   else {
     if (this->field_0x68 == '\0') {
-      uVar11 = uVar4;
-      for (uVar7 = *(uint *)((ulonglong)(uVar4 & 0xffffff) * 0xb0 + 0x78 +
-                            *(longlong *)&this->field_0x38); uVar7 != hVar3.m_serialAndIndex;
-          uVar7 = *(uint *)((ulonglong)(uVar7 & 0xffffff) * 0xb0 + 0x78 +
+      uVar10 = uVar3;
+      for (uVar6 = *(uint *)((ulonglong)(uVar3 & 0xffffff) * 0xb0 + 0x78 +
+                            *(longlong *)&this->field_0x38); uVar6 != bodyId.m_serialAndIndex;
+          uVar6 = *(uint *)((ulonglong)(uVar6 & 0xffffff) * 0xb0 + 0x78 +
                            *(longlong *)&this->field_0x38)) {
-        uVar11 = uVar7;
+        uVar10 = uVar6;
       }
     }
     else {
-      uVar11 = *(uint *)(*(longlong *)&this->field_0x70 +
-                        (ulonglong)(hVar3.m_serialAndIndex & 0xffffff) * 4);
+      uVar10 = *(uint *)(*(longlong *)&this->field_0x70 +
+                        (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4);
     }
-    phVar8 = (hknpBody *)((ulonglong)(uVar11 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38);
-    if (phVar8 == param_1) {
-      uVar11 = 0xffffff;
+    phVar7 = (hknpBody *)((ulonglong)(uVar10 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38);
+    if (phVar7 == body) {
+      uVar10 = 0xffffff;
     }
     else {
       if (this->field_0x68 != '\0') {
-        *(uint *)(*(longlong *)&this->field_0x70 + (ulonglong)(uVar4 & 0xffffff) * 4) =
-             (phVar8->m_id).m_serialAndIndex;
+        *(uint *)(*(longlong *)&this->field_0x70 + (ulonglong)(uVar3 & 0xffffff) * 4) =
+             (phVar7->m_id).m_serialAndIndex;
       }
-      (phVar8->m_nextAttachedBodyId).m_serialAndIndex = uVar4;
+      (phVar7->m_nextAttachedBodyId).m_serialAndIndex = uVar3;
     }
-    *(uint *)(lVar5 + 0x28 + lVar9) = uVar11;
+    *(uint *)(lVar4 + 0x28 + lVar8) = uVar10;
     cVar1 = this->field_0x68;
-    (param_1->m_nextAttachedBodyId).m_serialAndIndex = hVar3.m_serialAndIndex;
+    (body->m_nextAttachedBodyId).m_serialAndIndex = bodyId.m_serialAndIndex;
     if (cVar1 != '\0') {
       *(undefined4 *)
-       (*(longlong *)&this->field_0x70 + (ulonglong)(hVar3.m_serialAndIndex & 0xffffff) * 4) =
+       (*(longlong *)&this->field_0x70 + (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4) =
            0xffffff;
     }
-    uVar4 = *(uint *)(lVar5 + 0x28 + lVar9);
-    bVar6 = false;
-    auVar12._0_12_ = ZEXT812(0);
-    auVar12._12_4_ = 0;
-    uVar11 = uVar4;
-    while ((uVar11 != uVar4 || (!bVar6))) {
-      lVar10 = (ulonglong)(uVar11 & 0xffffff) * 0xb0;
-      bVar6 = true;
-      uVar11 = *(uint *)(lVar10 + 0x78 + *(longlong *)&this->field_0x38);
-      auVar12 = vmaxss_avx(auVar12,ZEXT416(*(uint *)(lVar10 + 0x3c + *(longlong *)&this->field_0x38)
-                                          ));
+    uVar3 = *(uint *)(lVar4 + 0x28 + lVar8);
+    bVar5 = false;
+    auVar11._0_12_ = ZEXT812(0);
+    auVar11._12_4_ = 0;
+    uVar10 = uVar3;
+    while ((uVar10 != uVar3 || (!bVar5))) {
+      lVar9 = (ulonglong)(uVar10 & 0xffffff) * 0xb0;
+      bVar5 = true;
+      uVar10 = *(uint *)(lVar9 + 0x78 + *(longlong *)&this->field_0x38);
+      auVar11 = vmaxss_avx(auVar11,ZEXT416(*(uint *)(lVar9 + 0x3c + *(longlong *)&this->field_0x38))
+                          );
     }
-    hVar2 = param_1->m_motionId;
-    *(short *)(lVar5 + 0x3a + lVar9) = (short)((uint)(auVar12._0_4_ * 1.0039062) >> 0x10);
+    hVar2 = body->m_motionId;
+    *(short *)(lVar4 + 0x3a + lVar8) = (short)((uint)(auVar11._0_4_ * 1.0039062) >> 0x10);
     deactivateMotionIfNoAddedBodies(this,hVar2);
   }
-  param_1->m_motionId = (hknpMotionId)0x7fffffff;
+  body->m_motionId = (hknpMotionId)0x7fffffff;
   return;
 }
 
@@ -4942,27 +4948,27 @@ void __thiscall hknpWorldEx::removeBodyFromMotion(hknpWorldEx *this,hknpBody *pa
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldEx::registerBodyAtActiveList(hknpWorldEx *this,hknpBodyId param_1,hknpMotionId param_2)
+hknpWorldEx::registerBodyAtActiveList(hknpWorldEx *this,hknpBodyId bodyId,hknpMotionId motionId)
 
 {
   uchar uVar1;
   longlong lVar2;
-  hknpMotion *phVar3;
+  hknpMotion *motion;
   
-  lVar2 = (longlong)(int)param_2 * 0x20 + *(longlong *)(*(longlong *)&this->field_0x8e0 + 0x388);
-  *(byte *)(lVar2 + 10) = (byte)param_1.m_serialAndIndex & 3;
+  lVar2 = (longlong)(int)motionId * 0x20 + *(longlong *)(*(longlong *)&this->field_0x8e0 + 0x388);
+  *(byte *)(lVar2 + 10) = (byte)bodyId.m_serialAndIndex & 3;
   if (*(char *)(lVar2 + 0xb) != -1) {
     *(undefined1 *)(lVar2 + 0xb) = 0;
   }
-  phVar3 = (hknpMotion *)((ulonglong)(uint)param_2 * 0x80 + *(longlong *)&this->field_0x178);
-  if ((phVar3->m_solverId).m_value == 0x7fffffff) {
+  motion = (hknpMotion *)((ulonglong)(uint)motionId * 0x80 + *(longlong *)&this->field_0x178);
+  if ((motion->m_solverId).m_value == 0x7fffffff) {
     uVar1 = (**(code **)(**(longlong **)&this->field_0x4d0 + 0x18))
-                      (*(longlong **)&this->field_0x4d0,phVar3);
-    phVar3->m_cellIndex = uVar1;
-    hknpMotionManager::activateMotion((hknpMotionManager *)&this->field_0x168,phVar3,param_2);
+                      (*(longlong **)&this->field_0x4d0,motion);
+    motion->m_cellIndex = uVar1;
+    hknpMotionManager::activateMotion((hknpMotionManager *)&this->field_0x168,motion,motionId);
   }
-  hknpBodyManager::addSingleBodyToActiveGroup((hknpBodyManager *)&this->field_0x28,param_1);
-  synchronizeConstrainedBodiesAsActiveOrInactive(this,param_1);
+  hknpBodyManager::addSingleBodyToActiveGroup((hknpBodyManager *)&this->field_0x28,bodyId);
+  synchronizeConstrainedBodiesAsActiveOrInactive(this,bodyId);
   return;
 }
 
@@ -4971,44 +4977,46 @@ hknpWorldEx::registerBodyAtActiveList(hknpWorldEx *this,hknpBodyId param_1,hknpM
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::unregisterBodyAtActiveList(hknpWorldEx *this,hknpBody *param_1)
+void __thiscall hknpWorldEx::unregisterBodyAtActiveList(hknpWorldEx *this,hknpBody *body)
 
 {
-  hknpBodyId hVar1;
-  hknpMotionId hVar2;
-  bool bVar3;
-  hknpBodyId hVar4;
-  longlong lVar5;
-  longlong lVar6;
+  hknpBodyId bodyId;
+  hknpMotionId motionId;
+  bool bVar1;
+  hknpBodyId bodyId_00;
+  longlong lVar2;
+  longlong lVar3;
   
-  if ((*(byte *)&param_1->m_flags & 8) == 0) {
+  if ((*(byte *)&body->m_flags & 8) == 0) {
     return;
   }
-  hVar1.m_serialAndIndex = (param_1->m_id).m_serialAndIndex;
-  if ((param_1->m_nextAttachedBodyId).m_serialAndIndex != hVar1.m_serialAndIndex) {
-    hknpBodyManager::removeSingleBodyFromActiveList((hknpBodyManager *)&this->field_0x28,hVar1);
+  bodyId.m_serialAndIndex = (body->m_id).m_serialAndIndex;
+  if ((body->m_nextAttachedBodyId).m_serialAndIndex != bodyId.m_serialAndIndex) {
+    hknpBodyManager::removeSingleBodyFromActiveList((hknpBodyManager *)&this->field_0x28,bodyId);
     return;
   }
-  lVar6 = *(longlong *)&this->field_0x38;
-  bVar3 = false;
-  hVar4.m_serialAndIndex = hVar1.m_serialAndIndex;
-  while ((hVar4.m_serialAndIndex != hVar1.m_serialAndIndex || (!bVar3))) {
-    lVar6 = *(longlong *)&this->field_0x38;
-    lVar5 = (ulonglong)(hVar4.m_serialAndIndex & 0xffffff) * 0xb0;
-    if (*(int *)(lVar6 + 0x74 + lVar5) != -1) {
-      hknpBodyManager::removeSingleBodyFromActiveList((hknpBodyManager *)&this->field_0x28,hVar4);
-      lVar6 = *(longlong *)&this->field_0x38;
+  lVar3 = *(longlong *)&this->field_0x38;
+  bVar1 = false;
+  bodyId_00.m_serialAndIndex = bodyId.m_serialAndIndex;
+  while ((bodyId_00.m_serialAndIndex != bodyId.m_serialAndIndex || (!bVar1))) {
+    lVar3 = *(longlong *)&this->field_0x38;
+    lVar2 = (ulonglong)(bodyId_00.m_serialAndIndex & 0xffffff) * 0xb0;
+    if (*(int *)(lVar3 + 0x74 + lVar2) != -1) {
+      hknpBodyManager::removeSingleBodyFromActiveList
+                ((hknpBodyManager *)&this->field_0x28,bodyId_00);
+      lVar3 = *(longlong *)&this->field_0x38;
     }
-    hVar4.m_serialAndIndex = *(uint *)(lVar5 + 0x78 + lVar6);
-    bVar3 = true;
+    bodyId_00.m_serialAndIndex = *(uint *)(lVar2 + 0x78 + lVar3);
+    bVar1 = true;
   }
-  hVar2 = *(hknpMotionId *)((ulonglong)(hVar1.m_serialAndIndex & 0xffffff) * 0xb0 + 0x40 + lVar6);
+  motionId = *(hknpMotionId *)
+              ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + 0x40 + lVar3);
   hknpMotionManager::deactivateMotion
             (*(hknpMotionManager **)&this->field_0x30,
              (hknpMotion *)
-             ((longlong)(int)hVar2 * 0x80 +
-             *(longlong *)&((*(hknpMotionManager **)&this->field_0x30)->m_motions).m_objects),hVar2)
-  ;
+             ((longlong)(int)motionId * 0x80 +
+             *(longlong *)&((*(hknpMotionManager **)&this->field_0x30)->m_motions).m_objects),
+             motionId);
   return;
 }
 
@@ -5025,57 +5033,57 @@ void __thiscall hknpWorldEx::unregisterBodyAtActiveList(hknpWorldEx *this,hknpBo
 
 void __thiscall
 hknpWorldEx::updateMotionAndAttachedBodiesAfterModifyingTransform
-          (hknpWorldEx *this,hknpBody *param_1,hkQuaternionf *param_2,PivotLocation param_3,
-          ActivationMode param_4)
+          (hknpWorldEx *this,hknpBody *firstBody,hkQuaternionf *orientation,PivotLocation pivot,
+          ActivationMode activationMode)
 
 {
-  hknpMotionId hVar1;
-  hkAabb24_16_24 hVar2;
-  float fVar3;
-  Coords CVar4;
-  hknpBodyId hVar5;
-  uchar uVar6;
-  char cVar7;
-  bool bVar8;
-  ushort uVar9;
-  uint uVar10;
-  hkMemoryAllocator *phVar11;
-  Coords *pCVar12;
+  hknpMotionId motionId;
+  hkAabb24_16_24 hVar1;
+  float fVar2;
+  Coords CVar3;
+  hknpBodyId hVar4;
+  uchar uVar5;
+  char cVar6;
+  bool bVar7;
+  ushort uVar8;
+  uint uVar9;
+  hkMemoryAllocator *phVar10;
+  Coords *pCVar11;
   Allocator *this_00;
-  hknpBodyId hVar13;
-  uint uVar14;
-  longlong lVar15;
-  hknpBody *phVar16;
-  int iVar17;
-  longlong lVar18;
-  hknpMotion *phVar19;
+  hknpBodyId hVar12;
+  uint uVar13;
+  longlong lVar14;
+  hknpBody *phVar15;
+  int iVar16;
+  longlong lVar17;
+  hknpMotion *motion;
   ScheduledBodyChange *this_01;
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
-  undefined1 auVar23 [16];
-  float fVar24;
+  float fVar22;
+  float fVar26;
+  float fVar27;
+  __m128 _Var23;
+  undefined1 auVar24 [16];
   float fVar28;
-  float fVar29;
-  __m128 _Var25;
-  undefined1 auVar26 [16];
-  float fVar30;
-  undefined1 auVar27 [16];
+  undefined1 auVar25 [16];
+  undefined1 auVar29 [16];
+  undefined1 auVar30 [16];
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
   undefined1 auVar36 [16];
+  float fVar38;
+  float fVar39;
   undefined1 auVar37 [16];
-  undefined1 auVar38 [16];
   float fVar40;
-  float fVar41;
-  undefined1 auVar39 [16];
-  float fVar42;
+  undefined1 auVar41 [16];
+  undefined1 auVar42 [16];
   undefined1 auVar43 [16];
-  undefined1 auVar44 [16];
-  undefined1 auVar45 [16];
   undefined1 auStack_2d8 [32];
   hknpBodyId local_2b8 [4];
   undefined1 local_2a8 [16];
@@ -5100,129 +5108,131 @@ hknpWorldEx::updateMotionAndAttachedBodiesAfterModifyingTransform
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_2d8;
-  param_1->m_collisionControl = (hknpCollisionControl)((ushort)param_1->m_collisionControl | 0x80);
+  firstBody->m_collisionControl =
+       (hknpCollisionControl)((ushort)firstBody->m_collisionControl | 0x80);
   local_1b8 = local_1a8;
-  hVar13.m_serialAndIndex = (param_1->m_id).m_serialAndIndex;
+  hVar12.m_serialAndIndex = (firstBody->m_id).m_serialAndIndex;
   local_1b0 = 0;
-  local_258 = (param_1->m_aabb).m_min;
-  CStack_250 = (param_1->m_aabb).m_max;
-  hVar1 = param_1->m_motionId;
+  local_258 = (firstBody->m_aabb).m_min;
+  CStack_250 = (firstBody->m_aabb).m_max;
+  motionId = firstBody->m_motionId;
   local_1ac = 0x80000008;
-  local_2b8[0].m_serialAndIndex = hVar13.m_serialAndIndex;
+  local_2b8[0].m_serialAndIndex = hVar12.m_serialAndIndex;
   if ((0 < *(int *)(*(longlong *)&this->field_0x4b8 + 0x1c)) &&
-     (fVar30 = (float)(param_1->m_nextAttachedBodyId).m_serialAndIndex,
-     fVar30 != (float)hVar13.m_serialAndIndex)) {
+     (fVar28 = (float)(firstBody->m_nextAttachedBodyId).m_serialAndIndex,
+     fVar28 != (float)hVar12.m_serialAndIndex)) {
     do {
-      lVar18 = (ulonglong)((uint)fVar30 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38;
-      if (*(int *)(lVar18 + 0x74) != -1) {
-        local_2a8 = *(undefined1 (*) [16])(lVar18 + 0x50);
-        fStack_298 = fVar30;
-        phVar11 = hkMemHeapAllocator();
+      lVar17 = (ulonglong)((uint)fVar28 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38;
+      if (*(int *)(lVar17 + 0x74) != -1) {
+        local_2a8 = *(undefined1 (*) [16])(lVar17 + 0x50);
+        fStack_298 = fVar28;
+        phVar10 = hkMemHeapAllocator();
         if (local_1b0 == (local_1ac & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar11,&local_1b8,0x20);
+          hkArrayUtil::_reserveMore(phVar10,&local_1b8,0x20);
         }
-        pCVar12 = (Coords *)(local_1b8 + (longlong)(int)local_1b0 * 0x20);
-        if (pCVar12 != (Coords *)0x0) {
-          CVar4.m_comp.m_xxxhy = (uint)fStack_294;
-          CVar4.m_comp.m_lyzzz = (uint)fStack_298;
-          pCVar12->m_xxxyyzzz = local_2a8._0_8_;
-          pCVar12[1].m_xxxyyzzz = local_2a8._8_8_;
-          pCVar12[2] = CVar4;
-          pCVar12[3].m_comp = <Stack_290;
+        pCVar11 = (Coords *)(local_1b8 + (longlong)(int)local_1b0 * 0x20);
+        if (pCVar11 != (Coords *)0x0) {
+          CVar3.m_comp.m_xxxhy = (uint)fStack_294;
+          CVar3.m_comp.m_lyzzz = (uint)fStack_298;
+          pCVar11->m_xxxyyzzz = local_2a8._0_8_;
+          pCVar11[1].m_xxxyyzzz = local_2a8._8_8_;
+          pCVar11[2] = CVar3;
+          pCVar11[3].m_comp = <Stack_290;
         }
         local_1b0 = local_1b0 + 1;
-        hVar13.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
+        hVar12.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
       }
-      fVar30 = *(float *)(lVar18 + 0x78);
-    } while (fVar30 != (float)hVar13.m_serialAndIndex);
+      fVar28 = *(float *)(lVar17 + 0x78);
+    } while (fVar28 != (float)hVar12.m_serialAndIndex);
   }
-  if (hVar1 == (hknpMotionId)0x0) {
-    hknpBody::syncStaticMotionToBodyTransform(param_1);
-    (**(code **)(param_1->m_lodVariantTable[param_1->m_lodTypeToVariant[3].m_data & 7]->_padding_ +
-                0x20))(param_1->m_lodVariantTable[param_1->m_lodTypeToVariant[3].m_data & 7],param_1
-                       ,local_2a8);
-    hVar13.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
-    auVar45._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * *(float *)&this->field_0x800;
-    auVar45._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * *(float *)&this->field_0x804;
-    auVar45._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * *(float *)&this->field_0x808;
-    auVar45._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * *(float *)&this->field_0x80c;
-    auVar23 = vsubps_avx(local_2a8,auVar45);
-    auVar43._0_4_ = (*(float *)&this->field_0x540 + auVar23._0_4_) * *(float *)&this->field_0x550;
-    auVar43._4_4_ = (*(float *)&this->field_0x544 + auVar23._4_4_) * *(float *)&this->field_0x554;
-    auVar43._8_4_ = (*(float *)&this->field_0x548 + auVar23._8_4_) * *(float *)&this->field_0x558;
-    auVar43._12_4_ = (*(float *)&this->field_0x54c + auVar23._12_4_) * *(float *)&this->field_0x55c;
-    auVar44._0_4_ =
-         (*(float *)&this->field_0x540 + auVar45._0_4_ + fStack_298) * *(float *)&this->field_0x550;
-    auVar44._4_4_ =
-         (*(float *)&this->field_0x544 + auVar45._4_4_ + fStack_294) * *(float *)&this->field_0x554;
-    auVar44._8_4_ =
-         (*(float *)&this->field_0x548 + auVar45._8_4_ + (float)<Stack_290.m_lyzzz) *
+  if (motionId == (hknpMotionId)0x0) {
+    hknpBody::syncStaticMotionToBodyTransform(firstBody);
+    (**(code **)(firstBody->m_lodVariantTable[firstBody->m_lodTypeToVariant[3].m_data & 7]->
+                 _padding_ + 0x20))
+              (firstBody->m_lodVariantTable[firstBody->m_lodTypeToVariant[3].m_data & 7],firstBody,
+               local_2a8);
+    hVar12.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
+    auVar43._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * *(float *)&this->field_0x800;
+    auVar43._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * *(float *)&this->field_0x804;
+    auVar43._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * *(float *)&this->field_0x808;
+    auVar43._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * *(float *)&this->field_0x80c;
+    auVar21 = vsubps_avx(local_2a8,auVar43);
+    auVar41._0_4_ = (*(float *)&this->field_0x540 + auVar21._0_4_) * *(float *)&this->field_0x550;
+    auVar41._4_4_ = (*(float *)&this->field_0x544 + auVar21._4_4_) * *(float *)&this->field_0x554;
+    auVar41._8_4_ = (*(float *)&this->field_0x548 + auVar21._8_4_) * *(float *)&this->field_0x558;
+    auVar41._12_4_ = (*(float *)&this->field_0x54c + auVar21._12_4_) * *(float *)&this->field_0x55c;
+    auVar42._0_4_ =
+         (*(float *)&this->field_0x540 + auVar43._0_4_ + fStack_298) * *(float *)&this->field_0x550;
+    auVar42._4_4_ =
+         (*(float *)&this->field_0x544 + auVar43._4_4_ + fStack_294) * *(float *)&this->field_0x554;
+    auVar42._8_4_ =
+         (*(float *)&this->field_0x548 + auVar43._8_4_ + (float)<Stack_290.m_lyzzz) *
          *(float *)&this->field_0x558;
-    auVar44._12_4_ =
-         (*(float *)&this->field_0x54c + auVar45._12_4_ + (float)<Stack_290.m_xxxhy) *
+    auVar42._12_4_ =
+         (*(float *)&this->field_0x54c + auVar43._12_4_ + (float)<Stack_290.m_xxxhy) *
          *(float *)&this->field_0x55c;
-    auVar23 = vcmpps_avx(_two31,auVar43,2);
-    auVar22 = vcmpps_avx(_two31,auVar44,2);
-    auVar20._0_4_ = (int)auVar43._0_4_;
-    auVar20._4_4_ = (int)auVar43._4_4_;
-    auVar20._8_4_ = (int)auVar43._8_4_;
-    auVar20._12_4_ = (int)auVar43._12_4_;
-    auVar23 = vpmaxsd_avx((undefined1  [16])0x0,auVar20 ^ auVar23);
-    auVar20 = vpminsd_avx(*(undefined1 (*) [16])&this->field_0x5e0,auVar23);
-    auVar23._0_4_ = (int)auVar44._0_4_;
-    auVar23._4_4_ = (int)auVar44._4_4_;
-    auVar23._8_4_ = (int)auVar44._8_4_;
-    auVar23._12_4_ = (int)auVar44._12_4_;
-    auVar23 = vpmaxsd_avx((undefined1  [16])0x0,auVar23 ^ auVar22);
-    auVar22 = vpshufb_avx(auVar20,*(undefined1 (*) [16])&this->field_0x580);
-    auVar23 = vpminsd_avx(*(undefined1 (*) [16])&this->field_0x5e0,auVar23);
-    auVar23 = vpshufb_avx(auVar23,*(undefined1 (*) [16])&this->field_0x580);
-    hVar2 = (hkAabb24_16_24)vblendps_avx(auVar23,auVar22,3);
-    param_1->m_aabb = hVar2;
-    auVar22._0_4_ = auVar45._0_4_ * *(float *)&this->field_0x7e0;
-    auVar22._4_4_ = auVar45._4_4_ * *(float *)&this->field_0x7e4;
-    auVar22._8_4_ = auVar45._8_4_ * *(float *)&this->field_0x7e8;
-    auVar22._12_4_ = auVar45._12_4_ * *(float *)&this->field_0x7ec;
-    auVar23 = vmaxps_avx(auVar22,ZEXT816(0) << 0x20);
-    auVar23 = vminps_avx(auVar23,___xmm_477fff00477fff00477fff00477fff00);
-    uVar9 = (ushort)(int)auVar23._0_4_;
-    param_1->m_maxContactDistance = uVar9;
-    param_1->m_maxContactDistanceFromRotation = uVar9;
-    if (param_1->m_broadPhaseId == 0xffffffff) goto LAB_142e98a91;
-    iVar17 = *(int *)(*(longlong *)&this->field_0x138 +
+    auVar21 = vcmpps_avx(_two31,auVar41,2);
+    auVar20 = vcmpps_avx(_two31,auVar42,2);
+    auVar18._0_4_ = (int)auVar41._0_4_;
+    auVar18._4_4_ = (int)auVar41._4_4_;
+    auVar18._8_4_ = (int)auVar41._8_4_;
+    auVar18._12_4_ = (int)auVar41._12_4_;
+    auVar21 = vpmaxsd_avx((undefined1  [16])0x0,auVar18 ^ auVar21);
+    auVar18 = vpminsd_avx(*(undefined1 (*) [16])&this->field_0x5e0,auVar21);
+    auVar21._0_4_ = (int)auVar42._0_4_;
+    auVar21._4_4_ = (int)auVar42._4_4_;
+    auVar21._8_4_ = (int)auVar42._8_4_;
+    auVar21._12_4_ = (int)auVar42._12_4_;
+    auVar21 = vpmaxsd_avx((undefined1  [16])0x0,auVar21 ^ auVar20);
+    auVar20 = vpshufb_avx(auVar18,*(undefined1 (*) [16])&this->field_0x580);
+    auVar21 = vpminsd_avx(*(undefined1 (*) [16])&this->field_0x5e0,auVar21);
+    auVar21 = vpshufb_avx(auVar21,*(undefined1 (*) [16])&this->field_0x580);
+    hVar1 = (hkAabb24_16_24)vblendps_avx(auVar21,auVar20,3);
+    firstBody->m_aabb = hVar1;
+    auVar20._0_4_ = auVar43._0_4_ * *(float *)&this->field_0x7e0;
+    auVar20._4_4_ = auVar43._4_4_ * *(float *)&this->field_0x7e4;
+    auVar20._8_4_ = auVar43._8_4_ * *(float *)&this->field_0x7e8;
+    auVar20._12_4_ = auVar43._12_4_ * *(float *)&this->field_0x7ec;
+    auVar21 = vmaxps_avx(auVar20,ZEXT816(0) << 0x20);
+    auVar21 = vminps_avx(auVar21,___xmm_477fff00477fff00477fff00477fff00);
+    uVar8 = (ushort)(int)auVar21._0_4_;
+    firstBody->m_maxContactDistance = uVar8;
+    firstBody->m_maxContactDistanceFromRotation = uVar8;
+    if (firstBody->m_broadPhaseId == 0xffffffff) goto LAB_142e98a91;
+    iVar16 = *(int *)(*(longlong *)&this->field_0x138 +
                      (ulonglong)(local_2b8[0].m_serialAndIndex & 0xffffff) * 4);
-    if (iVar17 == -1) {
+    if (iVar16 == -1) {
       *(undefined4 *)
        (*(longlong *)&this->field_0x138 + (ulonglong)(local_2b8[0].m_serialAndIndex & 0xffffff) * 4)
            = *(undefined4 *)&this->field_0x130;
-      phVar11 = hkMemHeapAllocator();
-      uVar14 = *(uint *)&this->field_0x130;
-      if (uVar14 == (*(uint *)&this->field_0x134 & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar11,&this->field_0x128,0xc);
-        uVar14 = *(uint *)&this->field_0x130;
+      phVar10 = hkMemHeapAllocator();
+      uVar13 = *(uint *)&this->field_0x130;
+      if (uVar13 == (*(uint *)&this->field_0x134 & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar10,&this->field_0x128,0xc);
+        uVar13 = *(uint *)&this->field_0x130;
       }
       this_01 = (ScheduledBodyChange *)
-                (*(longlong *)&this->field_0x128 + (longlong)(int)uVar14 * 0xc);
-      *(uint *)&this->field_0x130 = uVar14 + 1;
+                (*(longlong *)&this->field_0x128 + (longlong)(int)uVar13 * 0xc);
+      *(uint *)&this->field_0x130 = uVar13 + 1;
       hknpBodyManager::ScheduledBodyChange::clear(this_01);
-      this_01->m_bodyIndex = hVar13.m_serialAndIndex & 0xffffff;
+      this_01->m_bodyIndex = hVar12.m_serialAndIndex & 0xffffff;
     }
     else {
-      this_01 = (ScheduledBodyChange *)(*(longlong *)&this->field_0x128 + (longlong)iVar17 * 0xc);
+      this_01 = (ScheduledBodyChange *)(*(longlong *)&this->field_0x128 + (longlong)iVar16 * 0xc);
     }
     (this_01->m_scheduledBodyFlags).m_storage = (this_01->m_scheduledBodyFlags).m_storage | 4;
-    param_1->m_collisionControl = (hknpCollisionControl)((ushort)param_1->m_collisionControl | 0x10)
-    ;
+    firstBody->m_collisionControl =
+         (hknpCollisionControl)((ushort)firstBody->m_collisionControl | 0x10);
     (**(code **)(**(longlong **)&this->field_0x4e0 + 0x38))
               (*(longlong **)&this->field_0x4e0,local_2b8,1);
-    cVar7 = this->field_0x8d8;
-    if (cVar7 == '\0') goto LAB_142e98a91;
-    if (param_4 == ACTIVATE) {
-      param_1->m_collisionControl =
-           (hknpCollisionControl)((ushort)param_1->m_collisionControl | 0x800);
-      cVar7 = this->field_0x8d8;
+    cVar6 = this->field_0x8d8;
+    if (cVar6 == '\0') goto LAB_142e98a91;
+    if (activationMode == ACTIVATE) {
+      firstBody->m_collisionControl =
+           (hknpCollisionControl)((ushort)firstBody->m_collisionControl | 0x800);
+      cVar6 = this->field_0x8d8;
     }
-    if (cVar7 == '\0') goto LAB_142e98a91;
+    if (cVar6 == '\0') goto LAB_142e98a91;
     local_248 = local_238;
     local_240 = 0;
     local_288 = 0xffff;
@@ -5237,256 +5247,258 @@ hknpWorldEx::updateMotionAndAttachedBodiesAfterModifyingTransform
     fStack_298 = (float)CONCAT31(fStack_298._1_3_,2);
     (**(code **)(**(longlong **)&this->field_0x4e0 + 0x70))
               (*(longlong **)&this->field_0x4e0,local_2a8);
-    iVar17 = 0;
+    iVar16 = 0;
     if (0 < (int)local_240) {
-      lVar18 = 0;
+      lVar17 = 0;
       do {
-        hVar13.m_serialAndIndex = *(uint *)(local_248 + lVar18);
-        phVar16 = (hknpBody *)
-                  ((ulonglong)(hVar13.m_serialAndIndex & 0xffffff) * 0xb0 +
+        hVar12.m_serialAndIndex = *(uint *)(local_248 + lVar17);
+        phVar15 = (hknpBody *)
+                  ((ulonglong)(hVar12.m_serialAndIndex & 0xffffff) * 0xb0 +
                   *(longlong *)&this->field_0x38);
-        if (((uint)phVar16->m_flags & 9) == 0) {
-          if ((param_4 == ACTIVATE) &&
-             (bVar8 = hknpCollisionCacheManager::isActivationLink
-                                (param_1,phVar16,
+        if (((uint)phVar15->m_flags & 9) == 0) {
+          if ((activationMode == ACTIVATE) &&
+             (bVar7 = hknpCollisionCacheManager::isActivationLink
+                                (firstBody,phVar15,
                                  *(hknpMaterial **)(*(longlong *)&this->field_0xae0 + 0x48),true),
-             bVar8)) {
+             bVar7)) {
             hknpDeactivationManager::activateStaticDynamicPair
-                      (*(hknpDeactivationManager **)&this->field_0x8e0,local_2b8[0],hVar13);
+                      (*(hknpDeactivationManager **)&this->field_0x8e0,local_2b8[0],hVar12);
           }
           else {
             hknpDeactivationManager::markIslandBodyDirty
-                      (*(hknpDeactivationManager **)&this->field_0x8e0,hVar13,false);
+                      (*(hknpDeactivationManager **)&this->field_0x8e0,hVar12,false);
           }
         }
-        iVar17 = iVar17 + 1;
-        lVar18 = lVar18 + 4;
-      } while (iVar17 < (int)local_240);
+        iVar16 = iVar16 + 1;
+        lVar17 = lVar17 + 4;
+      } while (iVar16 < (int)local_240);
     }
     this_00 = (Allocator *)hkMemHeapAllocator();
     local_240 = 0;
     if ((int)local_23c < 0) goto LAB_142e98a91;
   }
   else {
-    auVar23 = *(undefined1 (*) [16])&(param_1->m_transform).m_rotation.field_0x10;
-    auVar22 = *(undefined1 (*) [16])&(param_1->m_transform).m_rotation.field_0x20;
-    auVar20 = *(undefined1 (*) [16])&(param_1->m_transform).m_rotation;
-    auVar43 = vshufps_avx(auVar23,auVar23,0xff);
-    auVar44 = vshufps_avx(auVar20,auVar20,0xff);
-    auVar44 = vunpcklps_avx(auVar44,auVar43);
-    auVar43 = vshufps_avx(auVar22,auVar22,0xff);
-    auVar43 = vunpcklps_avx(auVar43,auVar43);
-    auVar43 = vmovlhps_avx(auVar44,auVar43);
-    auVar44 = vshufps_avx(auVar43,auVar43,0x55);
-    auVar45 = vshufps_avx(auVar43,auVar43,0);
-    phVar19 = (hknpMotion *)((ulonglong)(uint)hVar1 * 0x80 + *(longlong *)&this->field_0x178);
-    auVar43 = vshufps_avx(auVar43,auVar43,0xaa);
-    auVar36._0_4_ =
-         auVar44._0_4_ * auVar23._0_4_ + auVar45._0_4_ * auVar20._0_4_ +
-         auVar43._0_4_ * auVar22._0_4_ + (param_1->m_transform).m_translation.m_quad.m128_f32[0];
-    auVar36._4_4_ =
-         auVar44._4_4_ * auVar23._4_4_ + auVar45._4_4_ * auVar20._4_4_ +
-         auVar43._4_4_ * auVar22._4_4_ + (param_1->m_transform).m_translation.m_quad.m128_f32[1];
-    auVar36._8_4_ =
-         auVar44._8_4_ * auVar23._8_4_ + auVar45._8_4_ * auVar20._8_4_ +
-         auVar43._8_4_ * auVar22._8_4_ + (param_1->m_transform).m_translation.m_quad.m128_f32[2];
-    auVar36._12_4_ =
-         auVar44._12_4_ * auVar23._12_4_ + auVar45._12_4_ * auVar20._12_4_ +
-         auVar43._12_4_ * auVar22._12_4_ + (param_1->m_transform).m_translation.m_quad.m128_f32[3];
+    auVar21 = *(undefined1 (*) [16])&(firstBody->m_transform).m_rotation.field_0x10;
+    auVar20 = *(undefined1 (*) [16])&(firstBody->m_transform).m_rotation.field_0x20;
+    auVar18 = *(undefined1 (*) [16])&(firstBody->m_transform).m_rotation;
+    auVar41 = vshufps_avx(auVar21,auVar21,0xff);
+    auVar42 = vshufps_avx(auVar18,auVar18,0xff);
+    auVar42 = vunpcklps_avx(auVar42,auVar41);
+    auVar41 = vshufps_avx(auVar20,auVar20,0xff);
+    auVar41 = vunpcklps_avx(auVar41,auVar41);
+    auVar41 = vmovlhps_avx(auVar42,auVar41);
+    auVar42 = vshufps_avx(auVar41,auVar41,0x55);
+    auVar43 = vshufps_avx(auVar41,auVar41,0);
+    motion = (hknpMotion *)((ulonglong)(uint)motionId * 0x80 + *(longlong *)&this->field_0x178);
+    auVar41 = vshufps_avx(auVar41,auVar41,0xaa);
+    auVar34._0_4_ =
+         auVar42._0_4_ * auVar21._0_4_ + auVar43._0_4_ * auVar18._0_4_ +
+         auVar41._0_4_ * auVar20._0_4_ + (firstBody->m_transform).m_translation.m_quad.m128_f32[0];
+    auVar34._4_4_ =
+         auVar42._4_4_ * auVar21._4_4_ + auVar43._4_4_ * auVar18._4_4_ +
+         auVar41._4_4_ * auVar20._4_4_ + (firstBody->m_transform).m_translation.m_quad.m128_f32[1];
+    auVar34._8_4_ =
+         auVar42._8_4_ * auVar21._8_4_ + auVar43._8_4_ * auVar18._8_4_ +
+         auVar41._8_4_ * auVar20._8_4_ + (firstBody->m_transform).m_translation.m_quad.m128_f32[2];
+    auVar34._12_4_ =
+         auVar42._12_4_ * auVar21._12_4_ + auVar43._12_4_ * auVar18._12_4_ +
+         auVar41._12_4_ * auVar20._12_4_ + (firstBody->m_transform).m_translation.m_quad.m128_f32[3]
+    ;
     local_268._0_12_ = ZEXT812(0);
     local_268.m_max.m_comp.m_xxxhy = 0;
     local_2a8 = (undefined1  [16])local_268;
-    if (param_3 == PIVOT_BODY_POSITION) {
-      auVar23 = vsubps_avx(auVar36,(undefined1  [16])(phVar19->m_centerOfMass).m_quad);
-      auVar22 = vdpps_avx(auVar23,auVar23,0x7f);
-      auVar20 = vpslldq_avx(auVar36,4);
-      auVar23 = vrsqrtps_avx(auVar22);
-      _Var25 = (__m128)vpsrldq_avx(auVar20,4);
-      (phVar19->m_centerOfMass).m_quad = _Var25;
-      fVar30 = auVar23._0_4_;
-      fVar40 = auVar23._4_4_;
-      fVar41 = auVar23._8_4_;
-      fVar42 = auVar23._12_4_;
-      auVar26._0_4_ = auVar22._0_4_ * fVar30 * fVar30;
-      auVar26._4_4_ = auVar22._4_4_ * fVar40 * fVar40;
-      auVar26._8_4_ = auVar22._8_4_ * fVar41 * fVar41;
-      auVar26._12_4_ = auVar22._12_4_ * fVar42 * fVar42;
-      auVar20 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar26);
-      auVar23 = vcmpps_avx(auVar22,(undefined1  [16])local_268,2);
+    if (pivot == PIVOT_BODY_POSITION) {
+      auVar21 = vsubps_avx(auVar34,(undefined1  [16])(motion->m_centerOfMass).m_quad);
+      auVar20 = vdpps_avx(auVar21,auVar21,0x7f);
+      auVar18 = vpslldq_avx(auVar34,4);
+      auVar21 = vrsqrtps_avx(auVar20);
+      _Var23 = (__m128)vpsrldq_avx(auVar18,4);
+      (motion->m_centerOfMass).m_quad = _Var23;
+      fVar28 = auVar21._0_4_;
+      fVar38 = auVar21._4_4_;
+      fVar39 = auVar21._8_4_;
+      fVar40 = auVar21._12_4_;
+      auVar24._0_4_ = auVar20._0_4_ * fVar28 * fVar28;
+      auVar24._4_4_ = auVar20._4_4_ * fVar38 * fVar38;
+      auVar24._8_4_ = auVar20._8_4_ * fVar39 * fVar39;
+      auVar24._12_4_ = auVar20._12_4_ * fVar40 * fVar40;
+      auVar18 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar24);
+      auVar21 = vcmpps_avx(auVar20,(undefined1  [16])local_268,2);
       local_2a8._0_4_ =
-           ~auVar23._0_4_ & (uint)(auVar20._0_4_ * fVar30 * (float)0x3f000000 * auVar22._0_4_);
+           ~auVar21._0_4_ & (uint)(auVar18._0_4_ * fVar28 * (float)0x3f000000 * auVar20._0_4_);
       local_2a8._4_4_ =
-           ~auVar23._4_4_ & (uint)(auVar20._4_4_ * fVar40 * (float)0x3f000000 * auVar22._4_4_);
+           ~auVar21._4_4_ & (uint)(auVar18._4_4_ * fVar38 * (float)0x3f000000 * auVar20._4_4_);
       local_2a8._8_4_ =
-           ~auVar23._8_4_ & (uint)(auVar20._8_4_ * fVar41 * (float)0x3f000000 * auVar22._8_4_);
+           ~auVar21._8_4_ & (uint)(auVar18._8_4_ * fVar39 * (float)0x3f000000 * auVar20._8_4_);
       local_2a8._12_4_ =
-           ~auVar23._12_4_ & (uint)(auVar20._12_4_ * fVar42 * (float)0x3f000000 * auVar22._12_4_);
+           ~auVar21._12_4_ & (uint)(auVar18._12_4_ * fVar40 * (float)0x3f000000 * auVar20._12_4_);
     }
-    if (param_2 != (hkQuaternionf *)0x0) {
-      auVar23 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.m128_f32;
-      auVar22 = *(undefined1 (*) [16])(param_1->m_motionToBodyRotation).m_vec.m_quad.m128_f32;
-      fVar30 = (param_2->m_vec).m_quad.m128_f32[3];
-      fVar40 = (param_1->m_motionToBodyRotation).m_vec.m_quad.m128_f32[3];
-      auVar20 = vshufps_avx(auVar23,auVar23,0xc9);
-      auVar37._0_4_ = auVar20._0_4_ * auVar22._0_4_;
-      auVar37._4_4_ = auVar20._4_4_ * auVar22._4_4_;
-      auVar37._8_4_ = auVar20._8_4_ * auVar22._8_4_;
-      auVar37._12_4_ = auVar20._12_4_ * auVar22._12_4_;
-      auVar21._0_4_ = fVar40 * fVar30;
-      auVar21._4_4_ = fVar40 * fVar30;
-      auVar21._8_4_ = fVar40 * fVar30;
-      auVar21._12_4_ = fVar40 * fVar30;
-      auVar20 = vshufps_avx(auVar22,auVar22,0xc9);
-      auVar31._0_4_ = auVar20._0_4_ * auVar23._0_4_;
-      auVar31._4_4_ = auVar20._4_4_ * auVar23._4_4_;
-      auVar31._8_4_ = auVar20._8_4_ * auVar23._8_4_;
-      auVar31._12_4_ = auVar20._12_4_ * auVar23._12_4_;
-      auVar20 = vsubps_avx(auVar31,auVar37);
-      auVar43 = vshufps_avx(auVar20,auVar20,0xc9);
-      auVar20 = vdpps_avx(auVar23,auVar22,0x7f);
-      auVar44 = vsubps_avx(auVar21,auVar20);
-      auVar20 = *(undefined1 (*) [16])(phVar19->m_orientation).m_vec.m_quad.m128_f32;
-      auVar32._0_4_ = auVar43._0_4_ + auVar22._0_4_ * fVar30 + auVar23._0_4_ * fVar40;
-      auVar32._4_4_ = auVar43._4_4_ + auVar22._4_4_ * fVar30 + auVar23._4_4_ * fVar40;
-      auVar32._8_4_ = auVar43._8_4_ + auVar22._8_4_ * fVar30 + auVar23._8_4_ * fVar40;
-      auVar32._12_4_ = auVar43._12_4_ + auVar22._12_4_ * fVar30 + auVar23._12_4_ * fVar40;
-      auVar23 = vblendps_avx(auVar32,auVar44,8);
-      auVar22 = vshufps_avx(auVar20,auVar20,0xc9);
-      fVar40 = auVar23._0_4_;
-      auVar38._0_4_ = auVar22._0_4_ * fVar40;
-      fVar41 = auVar23._4_4_;
-      auVar38._4_4_ = auVar22._4_4_ * fVar41;
-      fVar42 = auVar23._8_4_;
-      auVar38._8_4_ = auVar22._8_4_ * fVar42;
-      fVar3 = auVar23._12_4_;
-      auVar38._12_4_ = auVar22._12_4_ * fVar3;
-      auVar22 = vshufps_avx(auVar23,auVar23,0xc9);
-      auVar33._0_4_ = auVar22._0_4_ * auVar20._0_4_;
-      auVar33._4_4_ = auVar22._4_4_ * auVar20._4_4_;
-      auVar33._8_4_ = auVar22._8_4_ * auVar20._8_4_;
-      auVar33._12_4_ = auVar22._12_4_ * auVar20._12_4_;
-      auVar22 = vsubps_avx(auVar33,auVar38);
-      auVar22 = vshufps_avx(auVar22,auVar22,0xc9);
-      auVar43 = vshufps_avx(auVar23,auVar23,0xff);
-      auVar34._0_4_ = auVar43._0_4_ * auVar20._0_4_;
-      auVar34._4_4_ = auVar43._4_4_ * auVar20._4_4_;
-      auVar34._8_4_ = auVar43._8_4_ * auVar20._8_4_;
-      auVar34._12_4_ = auVar43._12_4_ * auVar20._12_4_;
-      fVar30 = (phVar19->m_orientation).m_vec.m_quad.m128_f32[3];
-      auVar22 = vsubps_avx(auVar22,auVar34);
-      fVar24 = auVar22._0_4_ + fVar30 * fVar40;
-      fVar28 = auVar22._4_4_ + fVar30 * fVar41;
-      fVar29 = auVar22._8_4_ + fVar30 * fVar42;
-      fVar30 = auVar22._12_4_ + fVar30 * fVar3;
-      auVar22 = vdpps_avx(auVar23,auVar20,0xff);
-      auVar22 = vpsrld_avx(auVar22,0x1f);
-      auVar22 = vpslld_avx(auVar22,0x1f);
-      auVar39._0_4_ = (uint)(fVar24 + fVar24) ^ auVar22._0_4_;
-      auVar39._4_4_ = (uint)(fVar28 + fVar28) ^ auVar22._4_4_;
-      auVar39._8_4_ = (uint)(fVar29 + fVar29) ^ auVar22._8_4_;
-      auVar39._12_4_ = (uint)(fVar30 + fVar30) ^ auVar22._12_4_;
-      auVar22 = vdpps_avx(auVar39,auVar39,0x7f);
-      auVar20 = vrsqrtps_avx(auVar22);
-      auVar23 = vdpps_avx(auVar23,auVar23,0xff);
-      auVar43 = vrsqrtps_avx(auVar23);
-      fVar30 = auVar43._0_4_;
-      fVar24 = auVar43._4_4_;
-      fVar28 = auVar43._8_4_;
-      fVar29 = auVar43._12_4_;
-      auVar27._0_4_ = fVar30 * auVar23._0_4_ * fVar30;
-      auVar27._4_4_ = fVar24 * auVar23._4_4_ * fVar24;
-      auVar27._8_4_ = fVar28 * auVar23._8_4_ * fVar28;
-      auVar27._12_4_ = fVar29 * auVar23._12_4_ * fVar29;
-      auVar23 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar27);
-      (phVar19->m_orientation).m_vec.m_quad.m128_f32[0] =
-           auVar23._0_4_ * fVar30 * (float)0x3f000000 * fVar40;
-      (phVar19->m_orientation).m_vec.m_quad.m128_f32[1] =
-           auVar23._4_4_ * fVar24 * (float)0x3f000000 * fVar41;
-      (phVar19->m_orientation).m_vec.m_quad.m128_f32[2] =
-           auVar23._8_4_ * fVar28 * (float)0x3f000000 * fVar42;
-      (phVar19->m_orientation).m_vec.m_quad.m128_f32[3] =
-           auVar23._12_4_ * fVar29 * (float)0x3f000000 * fVar3;
-      fVar30 = auVar20._0_4_;
-      fVar40 = auVar20._4_4_;
-      fVar41 = auVar20._8_4_;
-      fVar42 = auVar20._12_4_;
-      auVar35._0_4_ = fVar30 * auVar22._0_4_ * fVar30;
-      auVar35._4_4_ = fVar40 * auVar22._4_4_ * fVar40;
-      auVar35._8_4_ = fVar41 * auVar22._8_4_ * fVar41;
-      auVar35._12_4_ = fVar42 * auVar22._12_4_ * fVar42;
-      auVar20 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar35);
-      auVar23 = vcmpps_avx(auVar22,(undefined1  [16])local_268,2);
+    if (orientation != (hkQuaternionf *)0x0) {
+      auVar21 = *(undefined1 (*) [16])(orientation->m_vec).m_quad.m128_f32;
+      auVar20 = *(undefined1 (*) [16])(firstBody->m_motionToBodyRotation).m_vec.m_quad.m128_f32;
+      fVar28 = (orientation->m_vec).m_quad.m128_f32[3];
+      fVar38 = (firstBody->m_motionToBodyRotation).m_vec.m_quad.m128_f32[3];
+      auVar18 = vshufps_avx(auVar21,auVar21,0xc9);
+      auVar35._0_4_ = auVar18._0_4_ * auVar20._0_4_;
+      auVar35._4_4_ = auVar18._4_4_ * auVar20._4_4_;
+      auVar35._8_4_ = auVar18._8_4_ * auVar20._8_4_;
+      auVar35._12_4_ = auVar18._12_4_ * auVar20._12_4_;
+      auVar19._0_4_ = fVar38 * fVar28;
+      auVar19._4_4_ = fVar38 * fVar28;
+      auVar19._8_4_ = fVar38 * fVar28;
+      auVar19._12_4_ = fVar38 * fVar28;
+      auVar18 = vshufps_avx(auVar20,auVar20,0xc9);
+      auVar29._0_4_ = auVar18._0_4_ * auVar21._0_4_;
+      auVar29._4_4_ = auVar18._4_4_ * auVar21._4_4_;
+      auVar29._8_4_ = auVar18._8_4_ * auVar21._8_4_;
+      auVar29._12_4_ = auVar18._12_4_ * auVar21._12_4_;
+      auVar18 = vsubps_avx(auVar29,auVar35);
+      auVar41 = vshufps_avx(auVar18,auVar18,0xc9);
+      auVar18 = vdpps_avx(auVar21,auVar20,0x7f);
+      auVar42 = vsubps_avx(auVar19,auVar18);
+      auVar18 = *(undefined1 (*) [16])(motion->m_orientation).m_vec.m_quad.m128_f32;
+      auVar30._0_4_ = auVar41._0_4_ + auVar20._0_4_ * fVar28 + auVar21._0_4_ * fVar38;
+      auVar30._4_4_ = auVar41._4_4_ + auVar20._4_4_ * fVar28 + auVar21._4_4_ * fVar38;
+      auVar30._8_4_ = auVar41._8_4_ + auVar20._8_4_ * fVar28 + auVar21._8_4_ * fVar38;
+      auVar30._12_4_ = auVar41._12_4_ + auVar20._12_4_ * fVar28 + auVar21._12_4_ * fVar38;
+      auVar21 = vblendps_avx(auVar30,auVar42,8);
+      auVar20 = vshufps_avx(auVar18,auVar18,0xc9);
+      fVar38 = auVar21._0_4_;
+      auVar36._0_4_ = auVar20._0_4_ * fVar38;
+      fVar39 = auVar21._4_4_;
+      auVar36._4_4_ = auVar20._4_4_ * fVar39;
+      fVar40 = auVar21._8_4_;
+      auVar36._8_4_ = auVar20._8_4_ * fVar40;
+      fVar2 = auVar21._12_4_;
+      auVar36._12_4_ = auVar20._12_4_ * fVar2;
+      auVar20 = vshufps_avx(auVar21,auVar21,0xc9);
+      auVar31._0_4_ = auVar20._0_4_ * auVar18._0_4_;
+      auVar31._4_4_ = auVar20._4_4_ * auVar18._4_4_;
+      auVar31._8_4_ = auVar20._8_4_ * auVar18._8_4_;
+      auVar31._12_4_ = auVar20._12_4_ * auVar18._12_4_;
+      auVar20 = vsubps_avx(auVar31,auVar36);
+      auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
+      auVar41 = vshufps_avx(auVar21,auVar21,0xff);
+      auVar32._0_4_ = auVar41._0_4_ * auVar18._0_4_;
+      auVar32._4_4_ = auVar41._4_4_ * auVar18._4_4_;
+      auVar32._8_4_ = auVar41._8_4_ * auVar18._8_4_;
+      auVar32._12_4_ = auVar41._12_4_ * auVar18._12_4_;
+      fVar28 = (motion->m_orientation).m_vec.m_quad.m128_f32[3];
+      auVar20 = vsubps_avx(auVar20,auVar32);
+      fVar22 = auVar20._0_4_ + fVar28 * fVar38;
+      fVar26 = auVar20._4_4_ + fVar28 * fVar39;
+      fVar27 = auVar20._8_4_ + fVar28 * fVar40;
+      fVar28 = auVar20._12_4_ + fVar28 * fVar2;
+      auVar20 = vdpps_avx(auVar21,auVar18,0xff);
+      auVar20 = vpsrld_avx(auVar20,0x1f);
+      auVar20 = vpslld_avx(auVar20,0x1f);
+      auVar37._0_4_ = (uint)(fVar22 + fVar22) ^ auVar20._0_4_;
+      auVar37._4_4_ = (uint)(fVar26 + fVar26) ^ auVar20._4_4_;
+      auVar37._8_4_ = (uint)(fVar27 + fVar27) ^ auVar20._8_4_;
+      auVar37._12_4_ = (uint)(fVar28 + fVar28) ^ auVar20._12_4_;
+      auVar20 = vdpps_avx(auVar37,auVar37,0x7f);
+      auVar18 = vrsqrtps_avx(auVar20);
+      auVar21 = vdpps_avx(auVar21,auVar21,0xff);
+      auVar41 = vrsqrtps_avx(auVar21);
+      fVar28 = auVar41._0_4_;
+      fVar22 = auVar41._4_4_;
+      fVar26 = auVar41._8_4_;
+      fVar27 = auVar41._12_4_;
+      auVar25._0_4_ = fVar28 * auVar21._0_4_ * fVar28;
+      auVar25._4_4_ = fVar22 * auVar21._4_4_ * fVar22;
+      auVar25._8_4_ = fVar26 * auVar21._8_4_ * fVar26;
+      auVar25._12_4_ = fVar27 * auVar21._12_4_ * fVar27;
+      auVar21 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar25);
+      (motion->m_orientation).m_vec.m_quad.m128_f32[0] =
+           auVar21._0_4_ * fVar28 * (float)0x3f000000 * fVar38;
+      (motion->m_orientation).m_vec.m_quad.m128_f32[1] =
+           auVar21._4_4_ * fVar22 * (float)0x3f000000 * fVar39;
+      (motion->m_orientation).m_vec.m_quad.m128_f32[2] =
+           auVar21._8_4_ * fVar26 * (float)0x3f000000 * fVar40;
+      (motion->m_orientation).m_vec.m_quad.m128_f32[3] =
+           auVar21._12_4_ * fVar27 * (float)0x3f000000 * fVar2;
+      fVar28 = auVar18._0_4_;
+      fVar38 = auVar18._4_4_;
+      fVar39 = auVar18._8_4_;
+      fVar40 = auVar18._12_4_;
+      auVar33._0_4_ = fVar28 * auVar20._0_4_ * fVar28;
+      auVar33._4_4_ = fVar38 * auVar20._4_4_ * fVar38;
+      auVar33._8_4_ = fVar39 * auVar20._8_4_ * fVar39;
+      auVar33._12_4_ = fVar40 * auVar20._12_4_ * fVar40;
+      auVar18 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar33);
+      auVar21 = vcmpps_avx(auVar20,(undefined1  [16])local_268,2);
       local_268.m_min._0_4_ =
-           ~auVar23._0_4_ & (uint)(auVar20._0_4_ * fVar30 * (float)0x3f000000 * auVar22._0_4_);
+           ~auVar21._0_4_ & (uint)(auVar18._0_4_ * fVar28 * (float)0x3f000000 * auVar20._0_4_);
       local_268.m_min._4_4_ =
-           ~auVar23._4_4_ & (uint)(auVar20._4_4_ * fVar40 * (float)0x3f000000 * auVar22._4_4_);
+           ~auVar21._4_4_ & (uint)(auVar18._4_4_ * fVar38 * (float)0x3f000000 * auVar20._4_4_);
       local_268.m_max._0_4_ =
-           ~auVar23._8_4_ & (uint)(auVar20._8_4_ * fVar41 * (float)0x3f000000 * auVar22._8_4_);
+           ~auVar21._8_4_ & (uint)(auVar18._8_4_ * fVar39 * (float)0x3f000000 * auVar20._8_4_);
       local_268.m_max.m_comp.m_xxxhy =
-           ~auVar23._12_4_ & (uint)(auVar20._12_4_ * fVar42 * (float)0x3f000000 * auVar22._12_4_);
+           ~auVar21._12_4_ & (uint)(auVar18._12_4_ * fVar40 * (float)0x3f000000 * auVar20._12_4_);
     }
-    uVar6 = (**(code **)(**(longlong **)&this->field_0x4d0 + 0x18))
-                      (*(longlong **)&this->field_0x4d0,phVar19);
-    if (uVar6 != phVar19->m_cellIndex) {
-      uVar14 = (phVar19->m_solverId).m_value;
-      if ((uVar14 == 0) || (uVar14 == 0x7fffffff)) {
-        phVar19->m_cellIndex = uVar6;
+    uVar5 = (**(code **)(**(longlong **)&this->field_0x4d0 + 0x18))
+                      (*(longlong **)&this->field_0x4d0,motion);
+    if (uVar5 != motion->m_cellIndex) {
+      uVar13 = (motion->m_solverId).m_value;
+      if ((uVar13 == 0) || (uVar13 == 0x7fffffff)) {
+        motion->m_cellIndex = uVar5;
       }
       else {
-        hknpMotionManager::deactivateMotion((hknpMotionManager *)&this->field_0x168,phVar19,hVar1);
-        phVar19->m_cellIndex = uVar6;
-        hknpMotionManager::activateMotion((hknpMotionManager *)&this->field_0x168,phVar19,hVar1);
+        hknpMotionManager::deactivateMotion((hknpMotionManager *)&this->field_0x168,motion,motionId)
+        ;
+        motion->m_cellIndex = uVar5;
+        hknpMotionManager::activateMotion((hknpMotionManager *)&this->field_0x168,motion,motionId);
       }
-      uVar14 = (phVar19->m_firstAttachedBodyId).m_serialAndIndex;
-      lVar18 = *(longlong *)&this->field_0x168;
-      uVar10 = uVar14;
+      uVar13 = (motion->m_firstAttachedBodyId).m_serialAndIndex;
+      lVar17 = *(longlong *)&this->field_0x168;
+      uVar9 = uVar13;
       do {
-        lVar15 = (ulonglong)(uVar10 & 0xffffff) * 0xb0 + *(longlong *)(lVar18 + 0x10);
-        if ((*(byte *)(lVar15 + 0x44) & 8) != 0) {
-          *(uchar *)((ulonglong)(uVar10 & 0xffffff) + *(longlong *)(lVar18 + 0xd0)) = uVar6;
+        lVar14 = (ulonglong)(uVar9 & 0xffffff) * 0xb0 + *(longlong *)(lVar17 + 0x10);
+        if ((*(byte *)(lVar14 + 0x44) & 8) != 0) {
+          *(uchar *)((ulonglong)(uVar9 & 0xffffff) + *(longlong *)(lVar17 + 0xd0)) = uVar5;
         }
-        *(ushort *)(lVar15 + 0x48) = *(ushort *)(lVar15 + 0x48) | 0x20;
-        uVar10 = *(uint *)(lVar15 + 0x78);
-      } while (uVar10 != uVar14);
+        *(ushort *)(lVar14 + 0x48) = *(ushort *)(lVar14 + 0x48) | 0x20;
+        uVar9 = *(uint *)(lVar14 + 0x78);
+      } while (uVar9 != uVar13);
     }
     synchronizeBodiesFromMotion
               (this,local_2b8[0],(hkSimdFloat32 *)local_2a8,(hkSimdFloat32 *)&local_268);
     if (this->field_0x8d8 == '\0') goto LAB_142e98a91;
-    if (param_4 == ACTIVATE) {
+    if (activationMode == ACTIVATE) {
       hknpWorld::setBodyActivationState((hknpWorld *)&this->field_0x18,local_2b8[0],ACTIVE);
       goto LAB_142e98a91;
     }
-    uVar14 = (phVar19->m_solverId).m_value;
-    if ((uVar14 != 0) && (uVar14 != 0x7fffffff)) goto LAB_142e98a91;
+    uVar13 = (motion->m_solverId).m_value;
+    if ((uVar13 != 0) && (uVar13 != 0x7fffffff)) goto LAB_142e98a91;
     registerBodyInDirtyInactiveList(this,local_2b8[0]);
     hknpDeactivationManager::markIslandBodyDirty
               (*(hknpDeactivationManager **)&this->field_0x8e0,local_2b8[0],false);
-    hVar5.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
+    hVar4.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
     local_248 = local_238;
-    uVar10 = 0;
-    uVar14 = 0x80000010;
+    uVar9 = 0;
+    uVar13 = 0x80000010;
     local_240 = 0;
     local_23c = 0x80000010;
-    bVar8 = false;
-    hVar13.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
-    while ((hVar13.m_serialAndIndex != hVar5.m_serialAndIndex || (!bVar8))) {
-      lVar18 = (ulonglong)(hVar13.m_serialAndIndex & 0xffffff) * 0xb0;
-      if (*(int *)(lVar18 + 0x74 + *(longlong *)&this->field_0x38) != -1) {
-        if (uVar10 == (uVar14 & 0x3fffffff)) {
+    bVar7 = false;
+    hVar12.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
+    while ((hVar12.m_serialAndIndex != hVar4.m_serialAndIndex || (!bVar7))) {
+      lVar17 = (ulonglong)(hVar12.m_serialAndIndex & 0xffffff) * 0xb0;
+      if (*(int *)(lVar17 + 0x74 + *(longlong *)&this->field_0x38) != -1) {
+        if (uVar9 == (uVar13 & 0x3fffffff)) {
           hkArrayUtil::_reserveMore
                     ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_248,4);
-          uVar10 = local_240;
+          uVar9 = local_240;
         }
-        *(uint *)(local_248 + (longlong)(int)uVar10 * 4) = hVar13.m_serialAndIndex;
+        *(uint *)(local_248 + (longlong)(int)uVar9 * 4) = hVar12.m_serialAndIndex;
         local_240 = local_240 + 1;
-        uVar14 = local_23c;
-        uVar10 = local_240;
+        uVar13 = local_23c;
+        uVar9 = local_240;
       }
-      hVar13.m_serialAndIndex = *(uint *)(lVar18 + 0x78 + *(longlong *)&this->field_0x38);
-      bVar8 = true;
+      hVar12.m_serialAndIndex = *(uint *)(lVar17 + 0x78 + *(longlong *)&this->field_0x38);
+      bVar7 = true;
     }
     (**(code **)(**(longlong **)&this->field_0x4e0 + 0x38))
-              (*(longlong **)&this->field_0x4e0,local_248,uVar10,4);
+              (*(longlong **)&this->field_0x4e0,local_248,uVar9,4);
     local_240 = 0;
     if ((int)local_23c < 0) goto LAB_142e98a91;
     this_00 = &hkContainerTempAllocator::s_alloc;
@@ -5494,44 +5506,44 @@ hknpWorldEx::updateMotionAndAttachedBodiesAfterModifyingTransform
   local_240 = 0;
   hkMemoryAllocator::bufFree2((hkMemoryAllocator *)this_00,local_248,4,local_23c & 0x3fffffff);
 LAB_142e98a91:
-  hVar13.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
+  hVar12.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
   if (0 < (int)((*(hknpParticlesColliderManager **)&this->field_0x4b8)->m_particlesColliders).
                m_numAllocated) {
     hknpParticlesColliderManager::updateParticleCachesOnBodyChange
-              (*(hknpParticlesColliderManager **)&this->field_0x4b8,param_1,
-               (hkAabb24_16_24 *)&local_258.m_comp,&param_1->m_aabb);
-    iVar17 = 0;
-    hVar13.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
+              (*(hknpParticlesColliderManager **)&this->field_0x4b8,firstBody,
+               (hkAabb24_16_24 *)&local_258.m_comp,&firstBody->m_aabb);
+    iVar16 = 0;
+    hVar12.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
     if (0 < (int)local_1b0) {
-      lVar18 = 0;
+      lVar17 = 0;
       do {
-        local_268 = *(hkAabb24_16_24 *)(local_1b8 + lVar18);
-        phVar16 = (hknpBody *)
-                  ((ulonglong)(*(uint *)(local_1b8 + lVar18 + 0x10) & 0xffffff) * 0xb0 +
+        local_268 = *(hkAabb24_16_24 *)(local_1b8 + lVar17);
+        phVar15 = (hknpBody *)
+                  ((ulonglong)(*(uint *)(local_1b8 + lVar17 + 0x10) & 0xffffff) * 0xb0 +
                   *(longlong *)&this->field_0x38);
-        local_2a8 = *(undefined1 (*) [16])&phVar16->m_aabb;
+        local_2a8 = *(undefined1 (*) [16])&phVar15->m_aabb;
         hknpParticlesColliderManager::updateParticleCachesOnBodyChange
-                  (*(hknpParticlesColliderManager **)&this->field_0x4b8,phVar16,&local_268,
+                  (*(hknpParticlesColliderManager **)&this->field_0x4b8,phVar15,&local_268,
                    (hkAabb24_16_24 *)local_2a8);
-        iVar17 = iVar17 + 1;
-        lVar18 = lVar18 + 0x20;
-        hVar13.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
-      } while (iVar17 < (int)local_1b0);
+        iVar16 = iVar16 + 1;
+        lVar17 = lVar17 + 0x20;
+        hVar12.m_serialAndIndex = local_2b8[0].m_serialAndIndex;
+      } while (iVar16 < (int)local_1b0);
     }
   }
   do {
-    lVar18 = (ulonglong)(hVar13.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38
+    lVar17 = (ulonglong)(hVar12.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38
     ;
-    if (*(int *)(lVar18 + 0x74) != -1) {
-      *(undefined4 *)(lVar18 + 0x4c) = 0xffffffff;
-      *(undefined2 *)(lVar18 + 0x4a) = 0xffff;
+    if (*(int *)(lVar17 + 0x74) != -1) {
+      *(undefined4 *)(lVar17 + 0x4c) = 0xffffffff;
+      *(undefined2 *)(lVar17 + 0x4a) = 0xffff;
     }
-    hVar13.m_serialAndIndex = (uint)*(float *)(lVar18 + 0x78);
-  } while (*(float *)(lVar18 + 0x78) != (float)local_2b8[0].m_serialAndIndex);
-  phVar11 = hkMemHeapAllocator();
+    hVar12.m_serialAndIndex = (uint)*(float *)(lVar17 + 0x78);
+  } while (*(float *)(lVar17 + 0x78) != (float)local_2b8[0].m_serialAndIndex);
+  phVar10 = hkMemHeapAllocator();
   local_1b0 = 0;
   if (-1 < (int)local_1ac) {
-    hkMemoryAllocator::bufFree2(phVar11,local_1b8,0x20,local_1ac & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar10,local_1b8,0x20,local_1ac & 0x3fffffff);
   }
   return;
 }
@@ -5554,46 +5566,46 @@ hkInplaceArray<hknpMotionId,1,hkContainerHeapAllocator>
 
 // 142E93810  markBodyCachesForRebuildUnchecked  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworld.cpp:1331)
 
-void __thiscall hknpWorldEx::markBodyCachesForRebuildUnchecked(hknpWorldEx *this,hknpBodyId param_1)
+void __thiscall hknpWorldEx::markBodyCachesForRebuildUnchecked(hknpWorldEx *this,hknpBodyId bodyId)
 
 {
   int iVar1;
   uint uVar2;
   undefined8 *puVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
   ScheduledBodyChange *this_00;
   uint local_res10 [2];
   
-  lVar6 = (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38;
+  lVar5 = (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38;
   puVar3 = (undefined8 *)
-           ((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10 + *(longlong *)&this->field_0x80
-           );
-  *(ushort *)(lVar6 + 0x48) = *(ushort *)(lVar6 + 0x48) | 1;
+           ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0x10 + *(longlong *)&this->field_0x80)
+  ;
+  *(ushort *)(lVar5 + 0x48) = *(ushort *)(lVar5 + 0x48) | 1;
   *puVar3 = 0x7fffff7fff7fffff;
-  uVar5 = *(uint *)(lVar6 + 0x44);
+  uVar4 = *(uint *)(lVar5 + 0x44);
   puVar3[1] = 0;
-  local_res10[0] = param_1.m_serialAndIndex;
-  if ((uVar5 & 9) == 0) {
-    registerBodyInDirtyInactiveList(this,param_1);
-    uVar5 = *(uint *)(lVar6 + 0x44);
+  local_res10[0] = bodyId.m_serialAndIndex;
+  if ((uVar4 & 9) == 0) {
+    registerBodyInDirtyInactiveList(this,bodyId);
+    uVar4 = *(uint *)(lVar5 + 0x44);
   }
   uVar2 = local_res10[0];
-  if ((uVar5 & 1) != 0) {
+  if ((uVar4 & 1) != 0) {
     iVar1 = *(int *)(*(longlong *)&this->field_0x138 + (ulonglong)(local_res10[0] & 0xffffff) * 4);
     if (iVar1 == -1) {
       *(undefined4 *)(*(longlong *)&this->field_0x138 + (ulonglong)(local_res10[0] & 0xffffff) * 4)
            = *(undefined4 *)&this->field_0x130;
-      phVar4 = hkMemHeapAllocator();
-      uVar5 = *(uint *)&this->field_0x130;
-      if (uVar5 == (*(uint *)&this->field_0x134 & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,&this->field_0x128,0xc);
-        uVar5 = *(uint *)&this->field_0x130;
+      mem = hkMemHeapAllocator();
+      uVar4 = *(uint *)&this->field_0x130;
+      if (uVar4 == (*(uint *)&this->field_0x134 & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,&this->field_0x128,0xc);
+        uVar4 = *(uint *)&this->field_0x130;
       }
       this_00 = (ScheduledBodyChange *)
-                (*(longlong *)&this->field_0x128 + (longlong)(int)uVar5 * 0xc);
-      *(uint *)&this->field_0x130 = uVar5 + 1;
+                (*(longlong *)&this->field_0x128 + (longlong)(int)uVar4 * 0xc);
+      *(uint *)&this->field_0x130 = uVar4 + 1;
       hknpBodyManager::ScheduledBodyChange::clear(this_00);
       this_00->m_bodyIndex = uVar2 & 0xffffff;
     }
@@ -5614,11 +5626,11 @@ void __thiscall hknpWorldEx::markBodyCachesForRebuildUnchecked(hknpWorldEx *this
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpMotionId __thiscall hknpWorld::allocateMotion(hknpWorld *this,hknpMotionCinfo *param_1)
+hknpMotionId __thiscall hknpWorld::allocateMotion(hknpWorld *this,hknpMotionCinfo *motionCinfo)
 
 {
-  int iVar1;
-  PreSolveSignal PVar2;
+  int random;
+  PreSolveSignal PVar1;
   hknpMotionCinfo *in_R8;
   undefined1 auStack_c8 [32];
   undefined2 local_a8;
@@ -5646,15 +5658,16 @@ hknpMotionId __thiscall hknpWorld::allocateMotion(hknpWorld *this,hknpMotionCinf
                (hknpMotionManager *)&(this->m_bodyManager).m_bodiesToAddAsActive.field_0x8);
   }
   hknpMotionManager::allocateMotion
-            ((hknpMotionManager *)&(this->m_bodyManager).m_bodiesToAddAsActive.field_0x8,param_1);
-  iVar1._0_2_ = param_1->m_motionPropertiesId;
-  iVar1._2_1_ = param_1->m_enableDeactivation;
-  iVar1._3_1_ = param_1->field_0x3;
-  if (iVar1 != 0x7fffffff) {
+            ((hknpMotionManager *)&(this->m_bodyManager).m_bodiesToAddAsActive.field_0x8,motionCinfo
+            );
+  random._0_2_ = motionCinfo->m_motionPropertiesId;
+  random._2_1_ = motionCinfo->m_enableDeactivation;
+  random._3_1_ = motionCinfo->field_0x3;
+  if (random != 0x7fffffff) {
     hknpDeactivationState::initDeactivationState
               ((hknpDeactivationState *)
-               ((longlong)iVar1 * 0x20 + (this->m_variableTimeStepUtil).m_ptr[0x10]._padding_),iVar1
-               ,(uint)((in_R8->m_enableDeactivation).m_bool == '\0'));
+               ((longlong)random * 0x20 + (this->m_variableTimeStepUtil).m_ptr[0x10]._padding_),
+               random,(uint)((in_R8->m_enableDeactivation).m_bool == '\0'));
     local_98._0_2_ = in_R8->m_motionPropertiesId;
     local_98._2_1_ = in_R8->m_enableDeactivation;
     local_98._3_1_ = in_R8->field_0x3;
@@ -5662,11 +5675,11 @@ hknpMotionId __thiscall hknpWorld::allocateMotion(hknpWorld *this,hknpMotionCinf
     lStack_90 = in_R8->_padding_;
     uStack_88 = (in_R8->m_inverseInertiaLocal).m_quad.m128_u64[0];
     uStack_80 = (in_R8->m_inverseInertiaLocal).m_quad.m128_u64[1];
-    PVar2 = (this->m_signals).m_preSolve;
+    PVar1 = (this->m_signals).m_preSolve;
     local_a8 = 0x70;
-    local_a0._0_2_ = param_1->m_motionPropertiesId;
-    local_a0._2_1_ = param_1->m_enableDeactivation;
-    local_a0._3_1_ = param_1->field_0x3;
+    local_a0._0_2_ = motionCinfo->m_motionPropertiesId;
+    local_a0._2_1_ = motionCinfo->m_enableDeactivation;
+    local_a0._3_1_ = motionCinfo->field_0x3;
     local_a6 = 0x3b0200;
     local_78 = (in_R8->m_centerOfMassWorld).m_quad.m128_u64[0];
     uStack_70 = (in_R8->m_centerOfMassWorld).m_quad.m128_u64[1];
@@ -5676,15 +5689,15 @@ hknpMotionId __thiscall hknpWorld::allocateMotion(hknpWorld *this,hknpMotionCinf
     uStack_50 = (in_R8->m_linearVelocity).m_quad.m128_u64[1];
     uStack_48 = (in_R8->m_angularVelocity).m_quad.m128_u64[0];
     uStack_40 = (in_R8->m_angularVelocity).m_quad.m128_u64[1];
-    if (PVar2 != (PreSolveSignal)0x0) {
-      (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_a8);
+    if (PVar1 != (PreSolveSignal)0x0) {
+      (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_a8);
     }
     hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId>::fire
               ((hkSignal3<hknpWorld_*,hknpMotionCinfo_const_*,hknpMotionId> *)
                &(this->m_signals).m_motionBufferFull,(hknpWorld *)&this[-1].m_iwProfileStartCallback
-               ,in_R8,*(hknpMotionId *)param_1);
+               ,in_R8,*(hknpMotionId *)motionCinfo);
   }
-  return SUB84(param_1,0);
+  return SUB84(motionCinfo,0);
 }
 
 
@@ -5695,12 +5708,12 @@ hknpMotionId __thiscall hknpWorld::allocateMotion(hknpWorld *this,hknpMotionCinf
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> __thiscall
-hknpWorld::allocateConstraint(hknpWorld *this,hknpConstraintCinfo *param_1)
+hknpWorld::allocateConstraint(hknpWorld *this,hknpConstraintCinfo *constraintCinfo)
 
 {
   PreSolveSignal PVar1;
   hknpConstraintCinfo *in_R8;
-  hknpConstraintManager *this_00;
+  hknpConstraintManager *p1;
   undefined1 auStack_298 [32];
   hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> local_278;
   undefined1 local_270 [28];
@@ -5722,17 +5735,15 @@ hknpWorld::allocateConstraint(hknpWorld *this,hknpConstraintCinfo *param_1)
     hkErrStream::~hkErrStream((hkErrStream *)local_270);
   }
   else {
-    this_00 = (hknpConstraintManager *)
-              (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
-    if (((this_00->m_constraints).m_freeListHead.m_serialAndIndex & 0xffffff) == 0xffffff) {
+    p1 = (hknpConstraintManager *)(this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
+    if (((p1->m_constraints).m_freeListHead.m_serialAndIndex & 0xffffff) == 0xffffff) {
       hkSignal2<hknpWorld_*,hknpConstraintManager_*>::fire
                 ((hkSignal2<hknpWorld_*,hknpConstraintManager_*> *)
                  &(this->m_signals).m_bodiesActivated,
-                 (hknpWorld *)&this[-1].m_iwProfileStartCallback,this_00);
-      this_00 = (hknpConstraintManager *)
-                (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
+                 (hknpWorld *)&this[-1].m_iwProfileStartCallback,p1);
+      p1 = (hknpConstraintManager *)(this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
     }
-    hknpConstraintManager::allocateConstraint(this_00,(hknpConstraintCinfo *)&local_278);
+    hknpConstraintManager::allocateConstraint(p1,(hknpConstraintCinfo *)&local_278);
     if (local_278.m_value != 0x7fffffff) {
       local_270._2_4_ = 0x2b0200;
       local_270._0_2_ = 0x40;
@@ -5759,13 +5770,13 @@ hknpWorld::allocateConstraint(hknpWorld *this,hknpConstraintCinfo *param_1)
       ::fire((hkSignal3<hknpWorld_*,hknpConstraintCinfo_const_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
               *)&(this->m_signals).m_constraintBufferFull,
              (hknpWorld *)&this[-1].m_iwProfileStartCallback,in_R8,local_278);
-      *(uint *)&(param_1->m_constraintData).m_ptr = local_278.m_value;
+      *(uint *)&(constraintCinfo->m_constraintData).m_ptr = local_278.m_value;
       goto LAB_142e8d556;
     }
   }
-  *(undefined4 *)&(param_1->m_constraintData).m_ptr = 0x7fffffff;
+  *(undefined4 *)&(constraintCinfo->m_constraintData).m_ptr = 0x7fffffff;
 LAB_142e8d556:
-  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)param_1;
+  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)(uint)constraintCinfo;
 }
 
 
@@ -5775,49 +5786,50 @@ LAB_142e8d556:
 
 void __thiscall
 hknpWorld::destroyConstraints
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *param_1,
-          int param_2,ActivationMode param_3)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *constraintIds,int numIds,
+          ActivationMode activationMode)
 
 {
-  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar1;
-  PreSolveSignal PVar2;
+  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> p1;
+  PreSolveSignal PVar1;
+  longlong lVar2;
   longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   undefined2 local_38;
   undefined4 local_36;
   uint local_30;
   undefined1 local_2c;
   
-  lVar4 = 0;
-  lVar3 = (longlong)param_2;
-  lVar5 = lVar4;
-  if (0 < param_2) {
+  lVar3 = 0;
+  lVar2 = (longlong)numIds;
+  lVar4 = lVar3;
+  if (0 < numIds) {
     do {
-      hVar1.m_value = param_1[lVar5].m_value;
-      (**(code **)(*(longlong *)this + 0x1d0))(this,hVar1.m_value,param_3);
+      p1.m_value = constraintIds[lVar4].m_value;
+      (**(code **)(*(longlong *)this + 0x1d0))(this,p1.m_value,activationMode);
       hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::fire
                 ((hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
                   *)&(this->m_signals).m_constraintBufferWillChange,
-                 (hknpWorld *)&this[-1].m_iwProfileStartCallback,hVar1);
+                 (hknpWorld *)&this[-1].m_iwProfileStartCallback,p1);
       hknpConstraintManager::destroyConstraint
                 ((hknpConstraintManager *)
-                 (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_,hVar1);
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < lVar3);
+                 (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_,p1);
+      lVar4 = lVar4 + 1;
+    } while (lVar4 < lVar2);
   }
-  if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (0 < lVar3)) {
+  if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (0 < lVar2)) {
     do {
-      PVar2 = (this->m_signals).m_preSolve;
-      local_30 = param_1[lVar4].m_value;
+      PVar1 = (this->m_signals).m_preSolve;
+      local_30 = constraintIds[lVar3].m_value;
       local_38 = 0x10;
       local_36 = 0x2c0200;
-      local_2c = (undefined1)param_3;
-      if (PVar2 != (PreSolveSignal)0x0) {
-        (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_38);
+      local_2c = (undefined1)activationMode;
+      if (PVar1 != (PreSolveSignal)0x0) {
+        (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_38);
       }
-      lVar4 = lVar4 + 1;
-    } while (lVar4 < lVar3);
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < lVar2);
   }
   return;
 }
@@ -5835,45 +5847,45 @@ hknpWorld::destroyConstraints
 
 void __thiscall
 hknpWorld::addBodies
-          (hknpWorld *this,hknpBodyId *param_1,int param_2,AdditionMode param_3,
-          ActivationMode param_4)
+          (hknpWorld *this,hknpBodyId *ids,int numIds,AdditionMode additionMode,
+          ActivationMode activationMode)
 
 {
-  _func___cdecl_void_char_ptr **this_00;
-  hknpBodyQuality *phVar1;
-  hknpBodyId hVar2;
-  PreSolveSignal PVar3;
-  hkAabb24_16_24 hVar4;
-  undefined1 auVar5 [16];
+  _func___cdecl_void_char_ptr **p0;
+  hknpBodyQuality *quality;
+  hknpBodyId firstBodyId;
+  PreSolveSignal PVar1;
+  hkAabb24_16_24 hVar2;
+  undefined1 auVar3 [16];
+  float fVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  ushort uVar14;
-  hkMonitorStream *this_01;
-  hkMemoryAllocator *phVar15;
-  undefined8 *puVar16;
-  uint uVar17;
-  longlong lVar18;
-  longlong lVar19;
-  int iVar20;
-  hknpBody *phVar21;
-  hknpMotion *phVar22;
-  ActivationMode AVar23;
-  ScheduledBodyChange *this_02;
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
+  ushort uVar12;
+  hkMonitorStream *this_00;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar13;
+  uint uVar14;
+  longlong lVar15;
+  longlong lVar16;
+  int iVar17;
+  hknpBody *body;
+  hknpMotion *motion;
+  ActivationMode AVar18;
+  ScheduledBodyChange *this_01;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [16];
   undefined1 in_ZMM9 [64];
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [16];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar30 [16];
+  undefined1 auVar25 [16];
   undefined1 in_ZMM11 [64];
   undefined1 auStackY_198 [32];
   longlong local_150;
@@ -5893,271 +5905,268 @@ hknpWorld::addBodies
   undefined1 local_88 [16];
   undefined1 local_78 [16];
   
-  if (0 < param_2) {
+  if (0 < numIds) {
     local_a8 = __security_cookie ^ (ulonglong)auStackY_198;
-    this_00 = &this[-1].m_iwProfileStartCallback;
-    lVar18 = (longlong)param_2;
-    AVar23 = ACTIVATE;
+    p0 = &this[-1].m_iwProfileStartCallback;
+    lVar15 = (longlong)numIds;
+    AVar18 = ACTIVATE;
     if (*(char *)&this->m_solverVelBuffer != '\0') {
-      AVar23 = param_4;
+      AVar18 = activationMode;
     }
-    if (param_3 == ADD_BODY_IN_NEXT_STEP) {
-      if (AVar23 == DONT_ACTIVATE) {
+    if (additionMode == ADD_BODY_IN_NEXT_STEP) {
+      if (AVar18 == DONT_ACTIVATE) {
         hknpBodyManager::appendToPendingAddList
-                  ((hknpBodyManager *)&this->field_0x10,param_1,param_2,
+                  ((hknpBodyManager *)&this->field_0x10,ids,numIds,
                    (hkFlags<hknpBodyManager::ScheduledBodyFlagsEnum,unsigned_short>)0x2);
       }
       else {
         hknpBodyManager::appendToPendingAddList
-                  ((hknpBodyManager *)&this->field_0x10,param_1,param_2,
+                  ((hknpBodyManager *)&this->field_0x10,ids,numIds,
                    (hkFlags<hknpBodyManager::ScheduledBodyFlagsEnum,unsigned_short>)0x1);
       }
     }
     else {
-      this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      if (this_01 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerBeginList(this_01,"LtAddBodies","StSetup");
+      this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+      if (this_00 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerBeginList(this_00,"LtAddBodies","StSetup");
       }
-      auVar25 = in_ZMM11._0_16_;
-      auVar28 = in_ZMM10._0_16_;
-      auVar26 = in_ZMM9._0_16_;
-      if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (iVar20 = 0, 0 < param_2)) {
-        lVar19 = 0;
+      auVar20 = in_ZMM11._0_16_;
+      auVar23 = in_ZMM10._0_16_;
+      auVar21 = in_ZMM9._0_16_;
+      if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (iVar17 = 0, 0 < numIds)) {
+        lVar16 = 0;
         do {
-          PVar3 = (this->m_signals).m_preSolve;
+          PVar1 = (this->m_signals).m_preSolve;
           local_128.m_xxxyyzzz._0_6_ = 0x102000010;
-          local_120 = CONCAT26(CONCAT11(local_120._7_1_,iVar20 == param_2 + -1),
-                               CONCAT15((char)AVar23,
-                                        CONCAT14((char)param_3,param_1[lVar19].m_serialAndIndex)));
-          if (PVar3 != (PreSolveSignal)0x0) {
-            (**(code **)(*(longlong *)PVar3 + 0x18))(PVar3,&local_128);
+          local_120 = CONCAT26(CONCAT11(local_120._7_1_,iVar17 == numIds + -1),
+                               CONCAT15((char)AVar18,
+                                        CONCAT14((char)additionMode,ids[lVar16].m_serialAndIndex)));
+          if (PVar1 != (PreSolveSignal)0x0) {
+            (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_128);
           }
-          auVar25 = in_ZMM11._0_16_;
-          auVar28 = in_ZMM10._0_16_;
-          auVar26 = in_ZMM9._0_16_;
-          iVar20 = iVar20 + 1;
-          lVar19 = lVar19 + 1;
-        } while (lVar19 < lVar18);
+          auVar20 = in_ZMM11._0_16_;
+          auVar23 = in_ZMM10._0_16_;
+          auVar21 = in_ZMM9._0_16_;
+          iVar17 = iVar17 + 1;
+          lVar16 = lVar16 + 1;
+        } while (lVar16 < lVar15);
       }
       local_110 = 0;
       local_118 = local_108;
       local_10c = 0x80000010;
-      if (0 < lVar18) {
+      if (0 < lVar15) {
         local_150 = 0;
-        local_98 = auVar25;
-        local_88 = auVar28;
-        local_78 = auVar26;
+        local_98 = auVar20;
+        local_88 = auVar23;
+        local_78 = auVar21;
         do {
-          hVar2.m_serialAndIndex = param_1[local_150].m_serialAndIndex;
-          phVar21 = (hknpBody *)
-                    ((ulonglong)(hVar2.m_serialAndIndex & 0xffffff) * 0xb0 +
-                    *(longlong *)&this->field_0x20);
-          phVar1 = (hknpBodyQuality *)
-                   (&((this->m_defaultModifierSet).m_ptr)->m_contactImpulseEventCreator +
-                   (ulonglong)(byte)phVar21->m_qualityId * 6);
+          firstBodyId.m_serialAndIndex = ids[local_150].m_serialAndIndex;
+          body = (hknpBody *)
+                 ((ulonglong)(firstBodyId.m_serialAndIndex & 0xffffff) * 0xb0 +
+                 *(longlong *)&this->field_0x20);
+          quality = (hknpBodyQuality *)
+                    (&((this->m_defaultModifierSet).m_ptr)->m_contactImpulseEventCreator +
+                    (ulonglong)(byte)body->m_qualityId * 6);
           hknpMotion::syncSpeedLimits
                     ((hknpMotion *)
-                     ((ulonglong)(uint)phVar21->m_motionId * 0x80 +
+                     ((ulonglong)(uint)body->m_motionId * 0x80 +
                      *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8),
                      *(hknpMotionPropertiesLibrary **)&this->m_airDensity);
-          hknpWorldEx::updateMotionMaxRotationPerStep((hknpWorldEx *)this_00,phVar1,phVar21);
-          lVar19 = (**(code **)(phVar21->m_shape->_padding_ + 0x18))();
-          if (lVar19 != 0) {
+          hknpWorldEx::updateMotionMaxRotationPerStep((hknpWorldEx *)p0,quality,body);
+          lVar16 = (**(code **)(body->m_shape->_padding_ + 0x18))();
+          if (lVar16 != 0) {
             hknpShapeManager::registerBodyWithMutableShape
-                      ((hknpShapeManager *)(this->m_materialLibrary).m_ptr,phVar21);
+                      ((hknpShapeManager *)(this->m_materialLibrary).m_ptr,body);
           }
-          if ((*(byte *)&phVar21->m_flags & 2) == 0) {
-            (**(code **)(phVar21->m_lodVariantTable[phVar21->m_lodTypeToVariant[3].m_data & 7]->
-                         _padding_ + 0x20))
-                      (phVar21->m_lodVariantTable[phVar21->m_lodTypeToVariant[3].m_data & 7],phVar21
-                       ,local_c8);
+          if ((*(byte *)&body->m_flags & 2) == 0) {
+            (**(code **)(body->m_lodVariantTable[body->m_lodTypeToVariant[3].m_data & 7]->_padding_
+                        + 0x20))
+                      (body->m_lodVariantTable[body->m_lodTypeToVariant[3].m_data & 7],body,local_c8
+                      );
+            fVar4 = *(float *)&(this->m_intSpaceUtil)._padding_;
+            fVar5 = *(float *)((longlong)&(this->m_intSpaceUtil)._padding_ + 4);
             fVar6 = *(float *)&(this->m_intSpaceUtil)._padding_;
             fVar7 = *(float *)((longlong)&(this->m_intSpaceUtil)._padding_ + 4);
             fVar8 = *(float *)&(this->m_intSpaceUtil)._padding_;
             fVar9 = *(float *)((longlong)&(this->m_intSpaceUtil)._padding_ + 4);
-            fVar10 = *(float *)&(this->m_intSpaceUtil)._padding_;
-            fVar11 = *(float *)((longlong)&(this->m_intSpaceUtil)._padding_ + 4);
-            fVar12 = (this->m_intSpaceUtil).m_bitOffset24.m_quad.m128_f32[0];
-            fVar13 = (this->m_intSpaceUtil).m_bitOffset24.m_quad.m128_f32[1];
-            auVar30._0_4_ =
+            fVar10 = (this->m_intSpaceUtil).m_bitOffset24.m_quad.m128_f32[0];
+            fVar11 = (this->m_intSpaceUtil).m_bitOffset24.m_quad.m128_f32[1];
+            auVar25._0_4_ =
                  g_vectorfConstants[0x15].m128_f32[0] *
                  (this->m_solverInfo).m_distanceToLinearTim.m_real.m128_f32[2];
-            auVar30._4_4_ =
+            auVar25._4_4_ =
                  g_vectorfConstants[0x15].m128_f32[1] *
                  (this->m_solverInfo).m_distanceToLinearTim.m_real.m128_f32[3];
-            auVar30._8_4_ =
+            auVar25._8_4_ =
                  g_vectorfConstants[0x15].m128_f32[2] *
                  (this->m_solverInfo).m_linearTimToDistance.m_real.m128_f32[0];
-            auVar30._12_4_ =
+            auVar25._12_4_ =
                  g_vectorfConstants[0x15].m128_f32[3] *
                  (this->m_solverInfo).m_linearTimToDistance.m_real.m128_f32[1];
-            auVar26 = *(undefined1 (*) [16])
+            auVar21 = *(undefined1 (*) [16])
                        ((longlong)&(this->m_intSpaceUtil).m_bitScale24Inv.m_quad + 8);
-            auVar28 = vsubps_avx(local_c8,auVar30);
-            auVar27._0_4_ = (fVar6 + auVar28._0_4_) * fVar10;
-            auVar27._4_4_ = (fVar7 + auVar28._4_4_) * fVar11;
-            auVar27._8_4_ = (fVar8 + auVar28._8_4_) * fVar12;
-            auVar27._12_4_ = (fVar9 + auVar28._12_4_) * fVar13;
-            auVar28 = *(undefined1 (*) [16])
+            auVar23 = vsubps_avx(local_c8,auVar25);
+            auVar22._0_4_ = (fVar4 + auVar23._0_4_) * fVar8;
+            auVar22._4_4_ = (fVar5 + auVar23._4_4_) * fVar9;
+            auVar22._8_4_ = (fVar6 + auVar23._8_4_) * fVar10;
+            auVar22._12_4_ = (fVar7 + auVar23._12_4_) * fVar11;
+            auVar23 = *(undefined1 (*) [16])
                        ((longlong)&(this->m_intSpaceUtil).m_yzIsReversed.m_mask + 8);
-            auVar29._0_4_ = (fVar6 + auVar30._0_4_ + local_b8) * fVar10;
-            auVar29._4_4_ = (fVar7 + auVar30._4_4_ + fStack_b4) * fVar11;
-            auVar29._8_4_ = (fVar8 + auVar30._8_4_ + fStack_b0) * fVar12;
-            auVar29._12_4_ = (fVar9 + auVar30._12_4_ + fStack_ac) * fVar13;
-            auVar25 = vcmpps_avx(_two31,auVar27,2);
-            auVar5 = vcmpps_avx(_two31,auVar29,2);
-            auVar24._0_4_ = (int)auVar27._0_4_;
-            auVar24._4_4_ = (int)auVar27._4_4_;
-            auVar24._8_4_ = (int)auVar27._8_4_;
-            auVar24._12_4_ = (int)auVar27._12_4_;
-            auVar25 = vpmaxsd_avx((undefined1  [16])0x0,auVar24 ^ auVar25);
-            auVar24 = vpminsd_avx(auVar28,auVar25);
-            auVar25._0_4_ = (int)auVar29._0_4_;
-            auVar25._4_4_ = (int)auVar29._4_4_;
-            auVar25._8_4_ = (int)auVar29._8_4_;
-            auVar25._12_4_ = (int)auVar29._12_4_;
-            auVar25 = vpmaxsd_avx((undefined1  [16])0x0,auVar25 ^ auVar5);
-            auVar5 = vpshufb_avx(auVar24,auVar26);
-            auVar28 = vpminsd_avx(auVar28,auVar25);
-            auVar26 = vpshufb_avx(auVar28,auVar26);
-            hVar4 = (hkAabb24_16_24)vblendps_avx(auVar26,auVar5,3);
-            phVar21->m_aabb = hVar4;
-            auVar26._0_4_ =
-                 auVar30._0_4_ * (this->m_solverInfo).m_subStepDeltaTime.m_real.m128_f32[2];
-            auVar26._4_4_ =
-                 auVar30._4_4_ * (this->m_solverInfo).m_subStepDeltaTime.m_real.m128_f32[3];
-            auVar26._8_4_ =
-                 auVar30._8_4_ * (this->m_solverInfo).m_subStepInvDeltaTime.m_real.m128_f32[0];
-            auVar26._12_4_ =
-                 auVar30._12_4_ * (this->m_solverInfo).m_subStepInvDeltaTime.m_real.m128_f32[1];
-            auVar26 = vmaxps_avx(auVar26,ZEXT816(0) << 0x20);
-            auVar26 = vminps_avx(auVar26,___xmm_477fff00477fff00477fff00477fff00);
-            uVar14 = (ushort)(int)auVar26._0_4_;
-            phVar21->m_maxContactDistance = uVar14;
-            phVar21->m_maxContactDistanceFromRotation = uVar14;
-            lVar19 = *(longlong *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange.field_0x8;
-            iVar20 = *(int *)(lVar19 + (ulonglong)(hVar2.m_serialAndIndex & 0xffffff) * 4);
-            if (iVar20 == -1) {
-              *(undefined4 *)(lVar19 + (ulonglong)(hVar2.m_serialAndIndex & 0xffffff) * 4) =
+            auVar24._0_4_ = (fVar4 + auVar25._0_4_ + local_b8) * fVar8;
+            auVar24._4_4_ = (fVar5 + auVar25._4_4_ + fStack_b4) * fVar9;
+            auVar24._8_4_ = (fVar6 + auVar25._8_4_ + fStack_b0) * fVar10;
+            auVar24._12_4_ = (fVar7 + auVar25._12_4_ + fStack_ac) * fVar11;
+            auVar20 = vcmpps_avx(_two31,auVar22,2);
+            auVar3 = vcmpps_avx(_two31,auVar24,2);
+            auVar19._0_4_ = (int)auVar22._0_4_;
+            auVar19._4_4_ = (int)auVar22._4_4_;
+            auVar19._8_4_ = (int)auVar22._8_4_;
+            auVar19._12_4_ = (int)auVar22._12_4_;
+            auVar20 = vpmaxsd_avx((undefined1  [16])0x0,auVar19 ^ auVar20);
+            auVar19 = vpminsd_avx(auVar23,auVar20);
+            auVar20._0_4_ = (int)auVar24._0_4_;
+            auVar20._4_4_ = (int)auVar24._4_4_;
+            auVar20._8_4_ = (int)auVar24._8_4_;
+            auVar20._12_4_ = (int)auVar24._12_4_;
+            auVar20 = vpmaxsd_avx((undefined1  [16])0x0,auVar20 ^ auVar3);
+            auVar3 = vpshufb_avx(auVar19,auVar21);
+            auVar23 = vpminsd_avx(auVar23,auVar20);
+            auVar21 = vpshufb_avx(auVar23,auVar21);
+            hVar2 = (hkAabb24_16_24)vblendps_avx(auVar21,auVar3,3);
+            body->m_aabb = hVar2;
+            auVar21._0_4_ =
+                 auVar25._0_4_ * (this->m_solverInfo).m_subStepDeltaTime.m_real.m128_f32[2];
+            auVar21._4_4_ =
+                 auVar25._4_4_ * (this->m_solverInfo).m_subStepDeltaTime.m_real.m128_f32[3];
+            auVar21._8_4_ =
+                 auVar25._8_4_ * (this->m_solverInfo).m_subStepInvDeltaTime.m_real.m128_f32[0];
+            auVar21._12_4_ =
+                 auVar25._12_4_ * (this->m_solverInfo).m_subStepInvDeltaTime.m_real.m128_f32[1];
+            auVar21 = vmaxps_avx(auVar21,ZEXT816(0) << 0x20);
+            auVar21 = vminps_avx(auVar21,___xmm_477fff00477fff00477fff00477fff00);
+            uVar12 = (ushort)(int)auVar21._0_4_;
+            body->m_maxContactDistance = uVar12;
+            body->m_maxContactDistanceFromRotation = uVar12;
+            lVar16 = *(longlong *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange.field_0x8;
+            iVar17 = *(int *)(lVar16 + (ulonglong)(firstBodyId.m_serialAndIndex & 0xffffff) * 4);
+            if (iVar17 == -1) {
+              *(undefined4 *)(lVar16 + (ulonglong)(firstBodyId.m_serialAndIndex & 0xffffff) * 4) =
                    *(undefined4 *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange;
-              phVar15 = hkMemHeapAllocator();
-              uVar17 = *(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange;
-              if (uVar17 == (*(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange.
+              mem = hkMemHeapAllocator();
+              uVar14 = *(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange;
+              if (uVar14 == (*(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange.
                                        field_0x4 & 0x3fffffff)) {
                 hkArrayUtil::_reserveMore
-                          (phVar15,&(this->m_bodyManager).m_bodyIndexToActiveIdIndexMap.field_0x8,
-                           0xc);
-                uVar17 = *(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange;
+                          (mem,&(this->m_bodyManager).m_bodyIndexToActiveIdIndexMap.field_0x8,0xc);
+                uVar14 = *(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange;
               }
-              this_02 = (ScheduledBodyChange *)
+              this_01 = (ScheduledBodyChange *)
                         (*(longlong *)&(this->m_bodyManager).m_bodyIndexToActiveIdIndexMap.field_0x8
-                        + (longlong)(int)uVar17 * 0xc);
-              *(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange = uVar17 + 1;
-              hknpBodyManager::ScheduledBodyChange::clear(this_02);
-              this_02->m_bodyIndex = hVar2.m_serialAndIndex & 0xffffff;
+                        + (longlong)(int)uVar14 * 0xc);
+              *(uint *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange = uVar14 + 1;
+              hknpBodyManager::ScheduledBodyChange::clear(this_01);
+              this_01->m_bodyIndex = firstBodyId.m_serialAndIndex & 0xffffff;
             }
             else {
-              this_02 = (ScheduledBodyChange *)
+              this_01 = (ScheduledBodyChange *)
                         (*(longlong *)&(this->m_bodyManager).m_bodyIndexToActiveIdIndexMap.field_0x8
-                        + (longlong)iVar20 * 0xc);
+                        + (longlong)iVar17 * 0xc);
             }
-            (this_02->m_scheduledBodyFlags).m_storage =
-                 (this_02->m_scheduledBodyFlags).m_storage | 4;
-            if (AVar23 == ACTIVATE) {
-              phVar21->m_collisionControl =
-                   (hknpCollisionControl)((ushort)phVar21->m_collisionControl | 0x800);
+            (this_01->m_scheduledBodyFlags).m_storage =
+                 (this_01->m_scheduledBodyFlags).m_storage | 4;
+            if (AVar18 == ACTIVATE) {
+              body->m_collisionControl =
+                   (hknpCollisionControl)((ushort)body->m_collisionControl | 0x800);
             }
             local_128.m_xxxyyzzz = 0x7fffff7fff7fffff;
             local_120 = 0;
             hknpParticlesColliderManager::updateParticleCachesOnBodyChange
                       (*(hknpParticlesColliderManager **)
-                        &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,phVar21,
-                       (hkAabb24_16_24 *)&local_128.m_comp,&phVar21->m_aabb);
+                        &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,body,
+                       (hkAabb24_16_24 *)&local_128.m_comp,&body->m_aabb);
             hknpLodManager::updateBodyFlags
                       (*(hknpLodManager **)
-                        ((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),phVar21,
+                        ((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),body,
                        (hknpMotion *)0x0);
           }
           else {
-            phVar21->m_collisionControl =
-                 (hknpCollisionControl)((ushort)phVar21->m_collisionControl | 1);
-            phVar22 = (hknpMotion *)
-                      ((ulonglong)(uint)phVar21->m_motionId * 0x80 +
-                      *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8);
-            if ((AVar23 == ACTIVATE) ||
-               ((uVar17 = (phVar22->m_solverId).m_value, uVar17 != 0 && (uVar17 != 0x7fffffff)))) {
-              if (((phVar22->m_solverId).m_value == 0x7fffffff) ||
-                 ((*(byte *)&phVar21->m_flags & 8) == 0)) {
+            body->m_collisionControl = (hknpCollisionControl)((ushort)body->m_collisionControl | 1);
+            motion = (hknpMotion *)
+                     ((ulonglong)(uint)body->m_motionId * 0x80 +
+                     *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8);
+            if ((AVar18 == ACTIVATE) ||
+               ((uVar14 = (motion->m_solverId).m_value, uVar14 != 0 && (uVar14 != 0x7fffffff)))) {
+              if (((motion->m_solverId).m_value == 0x7fffffff) ||
+                 ((*(byte *)&body->m_flags & 8) == 0)) {
                 if (local_110 == (local_10c & 0x3fffffff)) {
                   hkArrayUtil::_reserveMore
                             ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_118,4);
                 }
-                *(uint *)(local_118 + (longlong)(int)local_110 * 4) = hVar2.m_serialAndIndex;
+                *(uint *)(local_118 + (longlong)(int)local_110 * 4) = firstBodyId.m_serialAndIndex;
                 local_110 = local_110 + 1;
               }
             }
             else {
-              phVar21->m_flags = (hknpCollisionFlags)((uint)phVar21->m_flags & 0xfffffff7);
-              hknpWorldEx::registerBodyInDirtyInactiveList((hknpWorldEx *)this_00,hVar2);
+              body->m_flags = (hknpCollisionFlags)((uint)body->m_flags & 0xfffffff7);
+              hknpWorldEx::registerBodyInDirtyInactiveList((hknpWorldEx *)p0,firstBodyId);
             }
-            phVar21->m_collisionControl =
-                 (hknpCollisionControl)((ushort)phVar21->m_collisionControl | 8);
+            body->m_collisionControl = (hknpCollisionControl)((ushort)body->m_collisionControl | 8);
             hknpMotionUtil::updateSweptBodyAabbWithMargin
-                      (phVar21,phVar22,phVar1,(hknpSolverInfo *)&this->m_weldingConfig,
+                      (body,motion,quality,(hknpSolverInfo *)&this->m_weldingConfig,
                        (hkAabb24_16_24_Codec *)&this->m_collisionFilter,DONT_FORCE_UPDATE,
                        CALC_NEW_AABB);
             hknpLodManager::updateBodyFlags
                       (*(hknpLodManager **)
-                        ((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),phVar21,phVar22);
+                        ((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),body,motion);
             hknpLodManager::checkBodyInitialVelocity
                       (*(hknpLodManager **)
-                        ((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),phVar21,phVar22);
+                        ((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),body,motion);
           }
-          puVar16 = (undefined8 *)
-                    ((ulonglong)(hVar2.m_serialAndIndex & 0xffffff) * 0x10 +
+          puVar13 = (undefined8 *)
+                    ((ulonglong)(firstBodyId.m_serialAndIndex & 0xffffff) * 0x10 +
                     *(longlong *)&(this->m_bodyManager).m_useBodyBacklinkBuffer);
-          puVar16[1] = 0;
-          *puVar16 = 0x7fffff7fff7fffff;
+          puVar13[1] = 0;
+          *puVar13 = 0x7fffff7fff7fffff;
           local_150 = local_150 + 1;
-        } while (local_150 < lVar18);
+        } while (local_150 < lVar15);
       }
-      if (this_01 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerSplitList(this_01,"StAddToBroadPhase");
+      if (this_00 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerSplitList(this_00,"StAddToBroadPhase");
       }
       (**(code **)(this->m_simulation->_padding_ + 0x28))
-                (this->m_simulation,param_1,param_2,*(int *)&(this->m_traceDispatcher).m_ptr == 2);
-      if (this_01 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerSplitList(this_01,"StSyncActivationStates");
+                (this->m_simulation,ids,numIds,*(int *)&(this->m_traceDispatcher).m_ptr == 2);
+      if (this_00 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerSplitList(this_00,"StSyncActivationStates");
       }
-      if (0 < lVar18) {
-        lVar19 = 0;
+      if (0 < lVar15) {
+        lVar16 = 0;
         do {
-          if ((*(byte *)((ulonglong)(param_1[lVar19].m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
+          if ((*(byte *)((ulonglong)(ids[lVar16].m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
                         *(longlong *)&this->field_0x20) & 2) != 0) {
             hknpWorldEx::synchronizeConstrainedBodiesAsActiveOrInactive
-                      ((hknpWorldEx *)this_00,(hknpBodyId)param_1[lVar19].m_serialAndIndex);
+                      ((hknpWorldEx *)p0,(hknpBodyId)ids[lVar16].m_serialAndIndex);
           }
-          lVar19 = lVar19 + 1;
-        } while (lVar19 < lVar18);
+          lVar16 = lVar16 + 1;
+        } while (lVar16 < lVar15);
       }
-      iVar20 = 0;
+      iVar17 = 0;
       if (0 < (int)local_110) {
         do {
           setBodyActivationState
-                    (this,(hknpBodyId)*(uint *)(local_118 + (longlong)iVar20 * 4),ACTIVE);
-          iVar20 = iVar20 + 1;
-        } while (iVar20 < (int)local_110);
+                    (this,(hknpBodyId)*(uint *)(local_118 + (longlong)iVar17 * 4),ACTIVE);
+          iVar17 = iVar17 + 1;
+        } while (iVar17 < (int)local_110);
       }
       if (((ulonglong)(this->m_signals).m_bodyBufferWillChange & 0xfffffffffffffffc) != 0) {
-        if (this_01 != (hkMonitorStream *)0x0) {
-          hkMonitorStream::timerSplitList(this_01,"StFireCallbacks");
+        if (this_00 != (hkMonitorStream *)0x0) {
+          hkMonitorStream::timerSplitList(this_00,"StFireCallbacks");
         }
         hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::fire
                   ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)
-                   &(this->m_signals).m_bodyBufferWillChange,(hknpWorld *)this_00,param_1,param_2);
+                   &(this->m_signals).m_bodyBufferWillChange,(hknpWorld *)p0,ids,numIds);
       }
-      if (this_01 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerEndList(this_01,"lt");
+      if (this_00 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerEndList(this_00,"lt");
       }
       local_110 = 0;
       if (-1 < (int)local_10c) {
@@ -6216,15 +6225,15 @@ void __thiscall hknpWorld::commitAddBodies(hknpWorld *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *param_1)
+hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *bodyCinfoIn)
 
 {
-  _func___cdecl_void_char_ptr **this_00;
+  _func___cdecl_void_char_ptr **p0;
   uint uVar1;
-  hknpShape *this_01;
+  hknpShape *this_00;
   hknpRefMassDistribution *phVar2;
-  hknpRefDragProperties *this_02;
-  hkReferencedObject *this_03;
+  hknpRefDragProperties *this_01;
+  hkReferencedObject *this_02;
   PreSolveSignal PVar3;
   BodyBufferFullSignal BVar4;
   float fVar5;
@@ -6241,35 +6250,35 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
   undefined4 uVar16;
   undefined8 uVar17;
   undefined2 uVar18;
-  hknpBodyId hVar19;
+  hknpBodyId bodyId;
+  undefined1 auVar19 [32];
   undefined1 auVar20 [32];
-  undefined1 auVar21 [32];
-  hkResult hVar22;
+  hkResult hVar21;
   undefined4 extraout_var;
-  hknpMotionId *phVar23;
-  BodyBufferFullSignal BVar24;
+  hknpMotionId *phVar22;
+  BodyBufferFullSignal BVar23;
+  longlong *plVar24;
+  hknpMassDistribution *massDistribution;
   longlong *plVar25;
-  hknpMassDistribution *phVar26;
-  longlong *plVar27;
   hknpBodyCinfo *in_R8;
-  hknpMotionId hVar28;
-  hknpBody *this_04;
-  BodyBufferFullSignal *pBVar29;
-  BodyBufferFullSignal *pBVar30;
+  hknpMotionId motionId;
+  hknpBody *body;
+  BodyBufferFullSignal *pBVar26;
+  BodyBufferFullSignal *pBVar27;
+  undefined1 auVar28 [16];
+  undefined1 auVar29 [16];
+  undefined1 auVar30 [16];
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [16];
-  undefined1 auVar36 [16];
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
-  undefined1 auVar37 [64];
-  float fVar38;
+  undefined1 auVar34 [64];
+  float fVar35;
   undefined1 auStack_2b8 [32];
   hknpBodyId local_298;
   undefined1 local_294 [4];
@@ -6312,11 +6321,11 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
   undefined8 uStack_40;
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_2b8;
-  this_00 = &this[-1].m_iwProfileStartCallback;
-  local_290 = param_1;
+  p0 = &this[-1].m_iwProfileStartCallback;
+  local_290 = bodyCinfoIn;
   local_288 = this;
   if (this->m_commandDispatcher != (hkPrimaryCommandDispatcher *)0x0) {
-    this_01 = (in_R8->m_shape).m_ptr;
+    this_00 = (in_R8->m_shape).m_ptr;
     register0x00001210 = (undefined1  [16])g_vectorfConstants[5];
     local_158._0_16_ = (undefined1  [16])g_vectorfConstants[5];
     local_b8 = g_vectorfConstants[5];
@@ -6324,33 +6333,33 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
     local_118 = _local_158;
     local_f8 = _local_158;
     _local_d8 = _local_158;
-    if (this_01 != (hknpShape *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)this_01);
+    if (this_00 != (hknpShape *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)this_00);
     }
     if ((hknpShape *)local_158._0_8_ != (hknpShape *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)local_158._0_8_);
     }
-    auVar20 = _local_158;
+    auVar19 = _local_158;
     uVar10 = in_R8->m_shape;
     uVar11 = in_R8->m_flags;
     uVar12 = in_R8->m_collisionCntrl;
     local_158._12_2_ = uVar12;
     local_158._8_4_ = uVar11;
     local_158._0_8_ = uVar10;
-    stack0xfffffffffffffeb6 = auVar20._14_18_;
+    stack0xfffffffffffffeb6 = auVar19._14_18_;
     local_158._16_4_ = in_R8->m_collisionFilterInfo;
     local_158._20_2_ = in_R8->m_materialId;
-    Stack_141 = auVar20._23_9_;
+    Stack_141 = auVar19._23_9_;
     hStack_142 = in_R8->m_qualityId;
     hkStringPtr::operator=((hkStringPtr *)(local_158 + 0x18),&in_R8->m_name);
-    auVar21 = local_f8;
-    auVar20 = local_138;
+    auVar20 = local_f8;
+    auVar19 = local_138;
     phVar2 = (in_R8->m_massDistribution).m_ptr;
     uVar13 = in_R8->m_userData;
     uVar14 = in_R8->m_motionType;
     local_138[8] = uVar14;
     local_138._0_8_ = uVar13;
-    local_138._9_23_ = auVar20._9_23_;
+    local_138._9_23_ = auVar19._9_23_;
     local_138._16_8_ = (in_R8->m_position).m_quad.m128_u64[0];
     local_138._24_8_ = (in_R8->m_position).m_quad.m128_u64[1];
     local_118._0_16_ = *(undefined1 (*) [16])&in_R8->m_orientation;
@@ -6359,34 +6368,34 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
     uVar16 = in_R8->m_mass;
     local_f8._16_4_ = uVar16;
     local_f8._0_16_ = auVar15;
-    local_f8._20_12_ = auVar21._20_12_;
+    local_f8._20_12_ = auVar20._20_12_;
     if (phVar2 != (hknpRefMassDistribution *)0x0) {
       hkReferencedObject::addReference((hkReferencedObject *)phVar2);
     }
     if ((hknpRefMassDistribution *)local_f8._24_8_ != (hknpRefMassDistribution *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)local_f8._24_8_);
     }
-    this_02 = (in_R8->m_dragProperties).m_ptr;
+    this_01 = (in_R8->m_dragProperties).m_ptr;
     local_f8._24_8_ = (in_R8->m_massDistribution).m_ptr;
-    if (this_02 != (hknpRefDragProperties *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)this_02);
+    if (this_01 != (hknpRefDragProperties *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)this_01);
     }
     if ((hknpRefDragProperties *)local_d8._0_8_ != (hknpRefDragProperties *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)local_d8._0_8_);
     }
-    auVar20 = _local_d8;
-    this_03 = (hkReferencedObject *)(in_R8->m_localFrame).m_ptr;
+    auVar19 = _local_d8;
+    this_02 = (hkReferencedObject *)(in_R8->m_localFrame).m_ptr;
     uVar17 = in_R8->m_dragProperties;
     uVar18 = in_R8->m_motionPropertiesId;
     local_d8._8_2_ = uVar18;
     local_d8._0_8_ = uVar17;
-    stack0xffffffffffffff32 = auVar20._10_22_;
+    stack0xffffffffffffff32 = auVar19._10_22_;
     local_d8._12_4_ = (in_R8->m_desiredBodyId).m_serialAndIndex;
     local_d8._16_4_ = in_R8->m_motionId;
-    hStack_c0.m_ptr = auVar20._24_8_;
+    hStack_c0.m_ptr = auVar19._24_8_;
     fStack_c4 = in_R8->m_collisionLookAheadDistance;
-    if (this_03 != (hkReferencedObject *)0x0) {
-      hkReferencedObject::addReference(this_03);
+    if (this_02 != (hkReferencedObject *)0x0) {
+      hkReferencedObject::addReference(this_02);
     }
     if ((hkReferencedObject *)hStack_c0.m_ptr != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)hStack_c0.m_ptr);
@@ -6402,19 +6411,19 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
     if (((ulonglong)(this->m_bodyManager).m_motionManager & 0xffffff) == 0xffffff) {
       hkSignal2<hknpWorld_*,hknpBodyManager_*>::fire
                 ((hkSignal2<hknpWorld_*,hknpBodyManager_*> *)&this->m_deactivationManager,
-                 (hknpWorld *)this_00,(hknpBodyManager *)&this->field_0x10);
+                 (hknpWorld *)p0,(hknpBodyManager *)&this->field_0x10);
     }
     hknpBodyManager::allocateBody((hknpBodyManager *)&this->field_0x10);
   }
   else if (((*(byte *)((ulonglong)(uVar1 & 0xffffff) * 0xb0 + 0x44 + *(longlong *)&this->field_0x20)
             & 3) != 0) ||
-          (hVar22 = hknpBodyManager::allocateBody
+          (hVar21 = hknpBodyManager::allocateBody
                               ((hknpBodyManager *)&this->field_0x10,(hknpBodyId)(uint)local_294),
-          local_298.m_serialAndIndex = uVar1, *(int *)CONCAT44(extraout_var,hVar22.m_code) < 0)) {
+          local_298.m_serialAndIndex = uVar1, *(int *)CONCAT44(extraout_var,hVar21.m_code) < 0)) {
     local_298.m_serialAndIndex = 0xffffff;
   }
   if ((local_298.m_serialAndIndex & 0xffffff) == 0xffffff) {
-    *(undefined4 *)&(param_1->m_shape).m_ptr = 0xffffff;
+    *(undefined4 *)&(bodyCinfoIn->m_shape).m_ptr = 0xffffff;
   }
   else {
     local_278 = (hknpMotionPropertiesId)0xc0;
@@ -6440,11 +6449,11 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
     if ((hkReferencedObject *)local_268.m128_u64[0] != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)local_268.m128_u64[0]);
     }
-    hVar28 = in_R8->m_motionId;
+    motionId = in_R8->m_motionId;
     uStack_274 = (float)CONCAT22(uStack_274._2_2_,(undefined2)uStack_274);
-    if (hVar28 == (hknpMotionId)0x7fffffff) {
+    if (motionId == (hknpMotionId)0x7fffffff) {
       if ((in_R8->m_motionType).m_storage == '\0') {
-        hVar28 = (hknpMotionId)0x0;
+        motionId = (hknpMotionId)0x0;
         uStack_274 = (float)CONCAT22(uStack_274._2_2_,(undefined2)uStack_274);
       }
       else {
@@ -6458,12 +6467,12 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
         phVar2 = (in_R8->m_massDistribution).m_ptr;
         local_258._0_12_ = ZEXT812(0);
         local_258._12_4_ = 0;
-        auVar37 = ZEXT1664(local_258);
-        fVar38 = 1.0;
+        auVar34 = ZEXT1664(local_258);
+        fVar35 = 1.0;
         local_268 = g_vectorfConstants[6];
-        phVar26 = &phVar2->m_massDistribution;
+        massDistribution = &phVar2->m_massDistribution;
         if (phVar2 == (hknpRefMassDistribution *)0x0) {
-          phVar26 = (hknpMassDistribution *)0x0;
+          massDistribution = (hknpMassDistribution *)0x0;
         }
         local_276 = 1;
         uStack_274._0_2_ = 0;
@@ -6472,7 +6481,7 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
         local_238 = (__m128)local_258;
         _Stack_228 = (__m128)local_258;
         hknpBodyManager::buildMassProperties
-                  ((in_R8->m_shape).m_ptr,phVar26,in_R8->m_mass,&local_198);
+                  ((in_R8->m_shape).m_ptr,massDistribution,in_R8->m_mass,&local_198);
         local_1b8.m128_u64[0] = *(undefined8 *)&(in_R8->m_orientation).m_vec.m_quad;
         local_1b8.m128_u64[1] = *(ulong64 *)((longlong)&(in_R8->m_orientation).m_vec.m_quad + 8);
         local_1a8 = (in_R8->m_position).m_quad.m128_u64[0];
@@ -6482,112 +6491,112 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
         auVar9._8_8_ = local_1b8.m128_u64[1];
         auVar9._0_8_ = local_1b8.m128_u64[0];
         auVar7 = vshufps_avx(auVar9,auVar9,0xff);
-        auVar32 = vshufps_avx((undefined1  [16])local_198.m_majorAxisSpace.m_vec.m_quad,
+        auVar29 = vshufps_avx((undefined1  [16])local_198.m_majorAxisSpace.m_vec.m_quad,
                               (undefined1  [16])local_198.m_majorAxisSpace.m_vec.m_quad,0xff);
         auVar8 = vshufps_avx((undefined1  [16])local_198.m_majorAxisSpace.m_vec.m_quad,
                              (undefined1  [16])local_198.m_majorAxisSpace.m_vec.m_quad,0xc9);
-        auVar35._0_4_ = auVar8._0_4_ * (float)local_1b8.m128_u64[0];
+        auVar32._0_4_ = auVar8._0_4_ * (float)local_1b8.m128_u64[0];
         fVar5 = (float)((ulonglong)local_1b8._0_8_ >> 0x20);
-        auVar35._4_4_ = auVar8._4_4_ * fVar5;
-        auVar35._8_4_ = auVar8._8_4_ * (float)local_1b8.m128_u64[1];
+        auVar32._4_4_ = auVar8._4_4_ * fVar5;
+        auVar32._8_4_ = auVar8._8_4_ * (float)local_1b8.m128_u64[1];
         fVar6 = (float)((ulonglong)local_1b8._8_8_ >> 0x20);
-        auVar35._12_4_ = auVar8._12_4_ * fVar6;
-        auVar31._0_4_ = auVar32._0_4_ * auVar7._0_4_;
-        auVar31._4_4_ = auVar32._4_4_ * auVar7._4_4_;
-        auVar31._8_4_ = auVar32._8_4_ * auVar7._8_4_;
-        auVar31._12_4_ = auVar32._12_4_ * auVar7._12_4_;
+        auVar32._12_4_ = auVar8._12_4_ * fVar6;
+        auVar28._0_4_ = auVar29._0_4_ * auVar7._0_4_;
+        auVar28._4_4_ = auVar29._4_4_ * auVar7._4_4_;
+        auVar28._8_4_ = auVar29._8_4_ * auVar7._8_4_;
+        auVar28._12_4_ = auVar29._12_4_ * auVar7._12_4_;
         auVar8 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar33._0_4_ = auVar8._0_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._0_4_;
-        auVar33._4_4_ = auVar8._4_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._4_4_;
-        auVar33._8_4_ = auVar8._8_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._8_4_;
-        auVar33._12_4_ = auVar8._12_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._12_4_;
+        auVar30._0_4_ = auVar8._0_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._0_4_;
+        auVar30._4_4_ = auVar8._4_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._4_4_;
+        auVar30._8_4_ = auVar8._8_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._8_4_;
+        auVar30._12_4_ = auVar8._12_4_ * local_198.m_majorAxisSpace.m_vec.m_quad._12_4_;
         auVar8 = vdpps_avx(auVar9,(undefined1  [16])local_198.m_majorAxisSpace.m_vec.m_quad,0x7f);
-        auVar9 = vsubps_avx(auVar35,auVar33);
-        auVar31 = vsubps_avx(auVar31,auVar8);
+        auVar9 = vsubps_avx(auVar32,auVar30);
+        auVar28 = vsubps_avx(auVar28,auVar8);
         auVar8 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar34._0_4_ =
+        auVar31._0_4_ =
              auVar8._0_4_ + local_198.m_majorAxisSpace.m_vec.m_quad._0_4_ * auVar7._0_4_ +
-             (float)local_1b8.m128_u64[0] * auVar32._0_4_;
-        auVar34._4_4_ =
+             (float)local_1b8.m128_u64[0] * auVar29._0_4_;
+        auVar31._4_4_ =
              auVar8._4_4_ + local_198.m_majorAxisSpace.m_vec.m_quad._4_4_ * auVar7._4_4_ +
-             fVar5 * auVar32._4_4_;
-        auVar34._8_4_ =
+             fVar5 * auVar29._4_4_;
+        auVar31._8_4_ =
              auVar8._8_4_ + local_198.m_majorAxisSpace.m_vec.m_quad._8_4_ * auVar7._8_4_ +
-             (float)local_1b8.m128_u64[1] * auVar32._8_4_;
-        auVar34._12_4_ =
+             (float)local_1b8.m128_u64[1] * auVar29._8_4_;
+        auVar31._12_4_ =
              auVar8._12_4_ + local_198.m_majorAxisSpace.m_vec.m_quad._12_4_ * auVar7._12_4_ +
-             fVar6 * auVar32._12_4_;
-        local_248 = (__m128)vblendps_avx(auVar34,auVar31,8);
+             fVar6 * auVar29._12_4_;
+        local_248 = (__m128)vblendps_avx(auVar31,auVar28,8);
         if (local_198.m_mass == 0.0) {
           uStack_274 = 0.0;
         }
         else {
-          uStack_274 = fVar38 / local_198.m_mass;
+          uStack_274 = fVar35 / local_198.m_mass;
         }
         auVar7 = vrcpps_avx((undefined1  [16])local_198.m_inertiaTensor.m_quad);
-        auVar32._0_4_ = local_198.m_inertiaTensor.m_quad._0_4_ * auVar7._0_4_;
-        auVar32._4_4_ = local_198.m_inertiaTensor.m_quad._4_4_ * auVar7._4_4_;
-        auVar32._8_4_ = local_198.m_inertiaTensor.m_quad._8_4_ * auVar7._8_4_;
-        auVar32._12_4_ = local_198.m_inertiaTensor.m_quad._12_4_ * auVar7._12_4_;
+        auVar29._0_4_ = local_198.m_inertiaTensor.m_quad._0_4_ * auVar7._0_4_;
+        auVar29._4_4_ = local_198.m_inertiaTensor.m_quad._4_4_ * auVar7._4_4_;
+        auVar29._8_4_ = local_198.m_inertiaTensor.m_quad._8_4_ * auVar7._8_4_;
+        auVar29._12_4_ = local_198.m_inertiaTensor.m_quad._12_4_ * auVar7._12_4_;
         auVar8 = vcmpps_avx((undefined1  [16])local_198.m_inertiaTensor.m_quad,
-                            (undefined1  [16])auVar37._0_16_,0);
-        auVar32 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar32);
-        auVar36._0_4_ = ~auVar8._0_4_ & (uint)(auVar32._0_4_ * auVar7._0_4_);
-        auVar36._4_4_ = ~auVar8._4_4_ & (uint)(auVar32._4_4_ * auVar7._4_4_);
-        auVar36._8_4_ = ~auVar8._8_4_ & (uint)(auVar32._8_4_ * auVar7._8_4_);
-        auVar36._12_4_ = ~auVar8._12_4_ & (uint)(auVar32._12_4_ * auVar7._12_4_);
-        local_268.m128_f32 = (float  [4])vblendps_avx(auVar36,g_vectorfConstants[6].m128_f32,8);
+                            (undefined1  [16])auVar34._0_16_,0);
+        auVar29 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar29);
+        auVar33._0_4_ = ~auVar8._0_4_ & (uint)(auVar29._0_4_ * auVar7._0_4_);
+        auVar33._4_4_ = ~auVar8._4_4_ & (uint)(auVar29._4_4_ * auVar7._4_4_);
+        auVar33._8_4_ = ~auVar8._8_4_ & (uint)(auVar29._8_4_ * auVar7._8_4_);
+        auVar33._12_4_ = ~auVar8._12_4_ & (uint)(auVar29._12_4_ * auVar7._12_4_);
+        local_268.m128_f32 = (float  [4])vblendps_avx(auVar33,g_vectorfConstants[6].m128_f32,8);
         if ((in_R8->m_motionType).m_storage == '\x01') {
           uStack_274 = 0.0;
-          local_268 = auVar37._0_16_;
+          local_268 = auVar34._0_16_;
         }
         local_278 = in_R8->m_motionPropertiesId;
         local_238 = (in_R8->m_linearVelocity).m_quad;
         _Stack_228 = (in_R8->m_angularVelocity).m_quad;
-        phVar23 = (hknpMotionId *)
+        phVar22 = (hknpMotionId *)
                   (**(code **)(*(longlong *)this + 0x180))(this,local_294,&local_278);
-        hVar28 = *phVar23;
+        motionId = *phVar22;
       }
     }
-    hVar19.m_serialAndIndex = local_298.m_serialAndIndex;
-    this_04 = (hknpBody *)
-              ((ulonglong)(local_298.m_serialAndIndex & 0xffffff) * 0xb0 +
-              *(longlong *)&this->field_0x20);
-    if (*(int *)((ulonglong)(uint)hVar28 * 0x80 + 0x2c +
+    bodyId.m_serialAndIndex = local_298.m_serialAndIndex;
+    body = (hknpBody *)
+           ((ulonglong)(local_298.m_serialAndIndex & 0xffffff) * 0xb0 +
+           *(longlong *)&this->field_0x20);
+    if (*(int *)((ulonglong)(uint)motionId * 0x80 + 0x2c +
                 *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8) == 0) {
-      hknpBodyManager::initializeBody((hknpBodyManager *)&this->field_0x10,this_04,in_R8,STATIC);
-      (this_04->m_nextAttachedBodyId).m_serialAndIndex = (this_04->m_id).m_serialAndIndex;
-      hknpBody::syncStaticMotionToBodyTransform(this_04);
+      hknpBodyManager::initializeBody((hknpBodyManager *)&this->field_0x10,body,in_R8,STATIC);
+      (body->m_nextAttachedBodyId).m_serialAndIndex = (body->m_id).m_serialAndIndex;
+      hknpBody::syncStaticMotionToBodyTransform(body);
     }
     else {
-      hknpBodyManager::initializeBody((hknpBodyManager *)&this->field_0x10,this_04,in_R8,DYNAMIC);
-      hknpWorldEx::addBodyToMotion((hknpWorldEx *)this_00,hVar19,hVar28,&in_R8->m_orientation);
+      hknpBodyManager::initializeBody((hknpBodyManager *)&this->field_0x10,body,in_R8,DYNAMIC);
+      hknpWorldEx::addBodyToMotion((hknpWorldEx *)p0,bodyId,motionId,&in_R8->m_orientation);
     }
     BVar4 = (this->m_signals).m_bodyBufferFull;
-    BVar24 = (BodyBufferFullSignal)((ulonglong)BVar4 & 0xfffffffffffffffd | 1);
-    (this->m_signals).m_bodyBufferFull = BVar24;
-    plVar25 = (longlong *)((ulonglong)BVar4 & 0xfffffffffffffffc);
-    pBVar29 = &(this->m_signals).m_bodyBufferFull;
-    if (plVar25 != (longlong *)0x0) {
+    BVar23 = (BodyBufferFullSignal)((ulonglong)BVar4 & 0xfffffffffffffffd | 1);
+    (this->m_signals).m_bodyBufferFull = BVar23;
+    plVar24 = (longlong *)((ulonglong)BVar4 & 0xfffffffffffffffc);
+    pBVar26 = &(this->m_signals).m_bodyBufferFull;
+    if (plVar24 != (longlong *)0x0) {
       do {
-        pBVar30 = (BodyBufferFullSignal *)(plVar25 + 1);
-        plVar27 = (longlong *)(plVar25[1] & 0xfffffffffffffffc);
-        if ((plVar25[1] & 3U) == 0) {
-          (*(code *)((undefined8 *)*plVar25)[2])(plVar25,this_00,in_R8,hVar19.m_serialAndIndex);
+        pBVar27 = (BodyBufferFullSignal *)(plVar24 + 1);
+        plVar25 = (longlong *)(plVar24[1] & 0xfffffffffffffffc);
+        if ((plVar24[1] & 3U) == 0) {
+          (*(code *)((undefined8 *)*plVar24)[2])(plVar24,p0,in_R8,bodyId.m_serialAndIndex);
         }
         else {
-          (**(code **)*plVar25)(plVar25,1);
-          *pBVar29 = (BodyBufferFullSignal)((ulonglong)(*(uint *)pBVar29 & 3) | (ulonglong)plVar27);
-          pBVar30 = pBVar29;
+          (**(code **)*plVar24)(plVar24,1);
+          *pBVar26 = (BodyBufferFullSignal)((ulonglong)(*(uint *)pBVar26 & 3) | (ulonglong)plVar25);
+          pBVar27 = pBVar26;
         }
-        plVar25 = plVar27;
-        pBVar29 = pBVar30;
-      } while (plVar27 != (longlong *)0x0);
-      BVar24 = (this->m_signals).m_bodyBufferFull;
-      param_1 = local_290;
+        plVar24 = plVar25;
+        pBVar26 = pBVar27;
+      } while (plVar25 != (longlong *)0x0);
+      BVar23 = (this->m_signals).m_bodyBufferFull;
+      bodyCinfoIn = local_290;
     }
     (this->m_signals).m_bodyBufferFull =
-         (BodyBufferFullSignal)((ulonglong)BVar24 & 0xfffffffffffffffc);
+         (BodyBufferFullSignal)((ulonglong)BVar23 & 0xfffffffffffffffc);
     if (local_288->m_commandDispatcher != (hkPrimaryCommandDispatcher *)0x0) {
       if ((hkReferencedObject *)hStack_c0.m_ptr != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)hStack_c0.m_ptr);
@@ -6603,9 +6612,9 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
         hkReferencedObject::removeReference((hkReferencedObject *)local_158._0_8_);
       }
     }
-    *(uint *)&(param_1->m_shape).m_ptr = local_298.m_serialAndIndex;
+    *(uint *)&(bodyCinfoIn->m_shape).m_ptr = local_298.m_serialAndIndex;
   }
-  return (hknpBodyId)(uint)param_1;
+  return (hknpBodyId)(uint)bodyCinfoIn;
 }
 
 
@@ -6616,26 +6625,26 @@ hknpBodyId __thiscall hknpWorld::allocateBody(hknpWorld *this,hknpBodyCinfo *par
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpBodyId __thiscall
-hknpWorld::allocateAttachedBody(hknpWorld *this,hknpBodyCinfo *param_1,hknpBodyId param_2)
+hknpWorld::allocateAttachedBody(hknpWorld *this,hknpBodyCinfo *bodyCinfo,hknpBodyId targetBodyId)
 
 {
   uint uVar1;
-  hknpMotionId hVar2;
-  hkSecondaryCommandDispatcher *phVar3;
-  longlong lVar4;
-  BodyAllocatedSignal BVar5;
-  hknpBodyId hVar6;
-  hkResult hVar7;
+  hknpMotionId motionId;
+  hkSecondaryCommandDispatcher *phVar2;
+  longlong lVar3;
+  BodyAllocatedSignal BVar4;
+  hknpBodyId bodyId;
+  hkResult hVar5;
   undefined4 extraout_var;
-  BodyAllocatedSignal BVar8;
-  longlong *plVar9;
-  longlong *plVar10;
-  hknpBody *this_00;
+  BodyAllocatedSignal BVar6;
+  longlong *plVar7;
+  longlong *plVar8;
+  hknpBody *body;
   undefined4 in_register_00000084;
-  hknpBodyCinfo *phVar11;
+  hknpBodyCinfo *__that;
   uint in_R9D;
-  BodyAllocatedSignal *pBVar12;
-  BodyAllocatedSignal *pBVar13;
+  BodyAllocatedSignal *pBVar9;
+  BodyAllocatedSignal *pBVar10;
   undefined1 auStack_148 [32];
   hknpBodyId local_128;
   undefined1 local_124 [12];
@@ -6645,9 +6654,9 @@ hknpWorld::allocateAttachedBody(hknpWorld *this,hknpBodyCinfo *param_1,hknpBodyI
   hknpBodyCinfo local_108;
   ulonglong local_48;
   
-  phVar11 = (hknpBodyCinfo *)CONCAT44(in_register_00000084,param_2.m_serialAndIndex);
+  __that = (hknpBodyCinfo *)CONCAT44(in_register_00000084,targetBodyId.m_serialAndIndex);
   local_48 = __security_cookie ^ (ulonglong)auStack_148;
-  uVar1 = (phVar11->m_desiredBodyId).m_serialAndIndex;
+  uVar1 = (__that->m_desiredBodyId).m_serialAndIndex;
   if ((uVar1 & 0xffffff) == 0xffffff) {
     if (((this->m_bodyManager).m_bodies.m_freeListHead.m_serialAndIndex & 0xffffff) == 0xffffff) {
       hkSignal2<hknpWorld_*,hknpBodyManager_*>::fire
@@ -6658,21 +6667,21 @@ hknpWorld::allocateAttachedBody(hknpWorld *this,hknpBodyCinfo *param_1,hknpBodyI
   }
   else if (((*(byte *)((ulonglong)(uVar1 & 0xffffff) * 0xb0 + 0x44 +
                       *(longlong *)&(this->m_bodyManager).m_bodies.m_objects) & 3) != 0) ||
-          (hVar7 = hknpBodyManager::allocateBody(&this->m_bodyManager,(hknpBodyId)(uint)local_124),
-          local_128.m_serialAndIndex = uVar1, *(int *)CONCAT44(extraout_var,hVar7.m_code) < 0)) {
+          (hVar5 = hknpBodyManager::allocateBody(&this->m_bodyManager,(hknpBodyId)(uint)local_124),
+          local_128.m_serialAndIndex = uVar1, *(int *)CONCAT44(extraout_var,hVar5.m_code) < 0)) {
     local_128.m_serialAndIndex = 0xffffff;
   }
   if ((local_128.m_serialAndIndex & 0xffffff) == 0xffffff) {
-    *(undefined4 *)&(param_1->m_shape).m_ptr = 0xffffff;
+    *(undefined4 *)&(bodyCinfo->m_shape).m_ptr = 0xffffff;
   }
   else {
     local_118 = 0xd0;
     local_116 = 0x3d0200;
     local_110 = local_128.m_serialAndIndex;
-    hknpBodyCinfo::hknpBodyCinfo(&local_108,phVar11);
-    phVar3 = (this->m_traceDispatcher).m_ptr;
-    if (phVar3 != (hkSecondaryCommandDispatcher *)0x0) {
-      (**(code **)(*(longlong *)phVar3 + 0x18))(phVar3,&local_118);
+    hknpBodyCinfo::hknpBodyCinfo(&local_108,__that);
+    phVar2 = (this->m_traceDispatcher).m_ptr;
+    if (phVar2 != (hkSecondaryCommandDispatcher *)0x0) {
+      (**(code **)(*(longlong *)phVar2 + 0x18))(phVar2,&local_118);
     }
     if ((hkReferencedObject *)local_108.m_localFrame.m_ptr != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)local_108.m_localFrame.m_ptr);
@@ -6687,47 +6696,47 @@ hknpWorld::allocateAttachedBody(hknpWorld *this,hknpBodyCinfo *param_1,hknpBodyI
     if (local_108.m_shape.m_ptr != (hknpShape *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)local_108.m_shape.m_ptr);
     }
-    hVar6.m_serialAndIndex = local_128.m_serialAndIndex;
-    lVar4 = *(longlong *)&(this->m_bodyManager).m_bodies.m_objects;
-    hVar2 = *(hknpMotionId *)((ulonglong)(in_R9D & 0xffffff) * 0xb0 + 0x40 + lVar4);
-    this_00 = (hknpBody *)((ulonglong)(local_128.m_serialAndIndex & 0xffffff) * 0xb0 + lVar4);
-    if (*(int *)((ulonglong)(uint)hVar2 * 0x80 + 0x2c +
+    bodyId.m_serialAndIndex = local_128.m_serialAndIndex;
+    lVar3 = *(longlong *)&(this->m_bodyManager).m_bodies.m_objects;
+    motionId = *(hknpMotionId *)((ulonglong)(in_R9D & 0xffffff) * 0xb0 + 0x40 + lVar3);
+    body = (hknpBody *)((ulonglong)(local_128.m_serialAndIndex & 0xffffff) * 0xb0 + lVar3);
+    if (*(int *)((ulonglong)(uint)motionId * 0x80 + 0x2c +
                 *(longlong *)&(this->m_motionManager).m_motions.m_objects) == 0) {
-      hknpBodyManager::initializeBody(&this->m_bodyManager,this_00,phVar11,STATIC);
-      (this_00->m_nextAttachedBodyId).m_serialAndIndex = (this_00->m_id).m_serialAndIndex;
-      hknpBody::syncStaticMotionToBodyTransform(this_00);
+      hknpBodyManager::initializeBody(&this->m_bodyManager,body,__that,STATIC);
+      (body->m_nextAttachedBodyId).m_serialAndIndex = (body->m_id).m_serialAndIndex;
+      hknpBody::syncStaticMotionToBodyTransform(body);
     }
     else {
-      hknpBodyManager::initializeBody(&this->m_bodyManager,this_00,phVar11,DYNAMIC);
-      hknpWorldEx::addBodyToMotion((hknpWorldEx *)this,hVar6,hVar2,&phVar11->m_orientation);
+      hknpBodyManager::initializeBody(&this->m_bodyManager,body,__that,DYNAMIC);
+      hknpWorldEx::addBodyToMotion((hknpWorldEx *)this,bodyId,motionId,&__that->m_orientation);
     }
-    BVar5 = (this->m_signals).m_bodyAllocated;
-    pBVar12 = &(this->m_signals).m_bodyAllocated;
-    BVar8 = (BodyAllocatedSignal)((ulonglong)BVar5 & 0xfffffffffffffffd | 1);
-    (this->m_signals).m_bodyAllocated = BVar8;
-    plVar9 = (longlong *)((ulonglong)BVar5 & 0xfffffffffffffffc);
-    if (plVar9 != (longlong *)0x0) {
+    BVar4 = (this->m_signals).m_bodyAllocated;
+    pBVar9 = &(this->m_signals).m_bodyAllocated;
+    BVar6 = (BodyAllocatedSignal)((ulonglong)BVar4 & 0xfffffffffffffffd | 1);
+    (this->m_signals).m_bodyAllocated = BVar6;
+    plVar7 = (longlong *)((ulonglong)BVar4 & 0xfffffffffffffffc);
+    if (plVar7 != (longlong *)0x0) {
       do {
-        pBVar13 = (BodyAllocatedSignal *)(plVar9 + 1);
-        plVar10 = (longlong *)(plVar9[1] & 0xfffffffffffffffc);
-        if ((plVar9[1] & 3U) == 0) {
-          (*(code *)((undefined8 *)*plVar9)[2])(plVar9,this,phVar11,hVar6.m_serialAndIndex);
+        pBVar10 = (BodyAllocatedSignal *)(plVar7 + 1);
+        plVar8 = (longlong *)(plVar7[1] & 0xfffffffffffffffc);
+        if ((plVar7[1] & 3U) == 0) {
+          (*(code *)((undefined8 *)*plVar7)[2])(plVar7,this,__that,bodyId.m_serialAndIndex);
         }
         else {
-          (**(code **)*plVar9)(plVar9,1);
-          *pBVar12 = (BodyAllocatedSignal)((ulonglong)(*(uint *)pBVar12 & 3) | (ulonglong)plVar10);
-          pBVar13 = pBVar12;
+          (**(code **)*plVar7)(plVar7,1);
+          *pBVar9 = (BodyAllocatedSignal)((ulonglong)(*(uint *)pBVar9 & 3) | (ulonglong)plVar8);
+          pBVar10 = pBVar9;
         }
-        plVar9 = plVar10;
-        pBVar12 = pBVar13;
-      } while (plVar10 != (longlong *)0x0);
-      BVar8 = (this->m_signals).m_bodyAllocated;
+        plVar7 = plVar8;
+        pBVar9 = pBVar10;
+      } while (plVar8 != (longlong *)0x0);
+      BVar6 = (this->m_signals).m_bodyAllocated;
     }
-    (this->m_signals).m_bodyAllocated = (BodyAllocatedSignal)((ulonglong)BVar8 & 0xfffffffffffffffc)
+    (this->m_signals).m_bodyAllocated = (BodyAllocatedSignal)((ulonglong)BVar6 & 0xfffffffffffffffc)
     ;
-    *(uint *)&(param_1->m_shape).m_ptr = local_128.m_serialAndIndex;
+    *(uint *)&(bodyCinfo->m_shape).m_ptr = local_128.m_serialAndIndex;
   }
-  return (hknpBodyId)(uint)param_1;
+  return (hknpBodyId)(uint)bodyCinfo;
 }
 
 
@@ -6741,38 +6750,39 @@ hknpWorld::allocateAttachedBody(hknpWorld *this,hknpBodyCinfo *param_1,hknpBodyI
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::removeBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,ActivationMode param_3)
+hknpWorld::removeBodies
+          (hknpWorld *this,hknpBodyId *bodyIds,int numBodies,ActivationMode activationMode)
 
 {
   ushort uVar1;
-  hknpBodyId hVar2;
-  PreSolveSignal PVar3;
-  longlong lVar4;
-  BodyBufferChangedSignal BVar5;
-  ActivationMode AVar6;
-  hkMonitorStream *phVar7;
-  hkMemoryRouter *phVar8;
-  BodyBufferChangedSignal BVar9;
-  longlong lVar10;
+  hknpBodyId bodyId;
+  PreSolveSignal PVar2;
+  longlong lVar3;
+  BodyBufferChangedSignal BVar4;
+  ActivationMode AVar5;
+  hkMonitorStream *phVar6;
+  hkMemoryRouter *phVar7;
+  BodyBufferChangedSignal BVar8;
+  longlong lVar9;
   hkMemoryAllocator *this_00;
-  int iVar11;
-  hknpCollisionFlags hVar12;
-  longlong *plVar13;
-  longlong lVar14;
-  uint uVar15;
-  uint *puVar16;
+  int iVar10;
+  hknpCollisionFlags hVar11;
+  longlong *plVar12;
+  longlong lVar13;
+  uint uVar14;
+  uint *puVar15;
+  longlong lVar16;
   longlong lVar17;
-  longlong lVar18;
-  longlong *plVar19;
-  ulonglong uVar20;
-  int iVar21;
+  longlong *plVar18;
+  ulonglong uVar19;
+  int iVar20;
+  BodyBufferChangedSignal *pBVar21;
   BodyBufferChangedSignal *pBVar22;
-  BodyBufferChangedSignal *pBVar23;
-  uint *puVar24;
-  uint uVar25;
-  hknpBodyId hVar26;
-  uint *puVar27;
-  hknpBody *phVar28;
+  uint *puVar23;
+  uint uVar24;
+  hknpBodyId hVar25;
+  uint *p;
+  hknpBody *phVar26;
   undefined1 auStack_918 [32];
   uint local_8f8;
   int local_8f4;
@@ -6801,139 +6811,139 @@ hknpWorld::removeBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,Activati
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_918;
-  lVar17 = (longlong)param_2;
-  local_8f4 = param_2;
-  local_8f0 = param_3;
-  phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar7 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBeginList(phVar7,"LtRemoveBodies","StSetup");
+  lVar16 = (longlong)numBodies;
+  local_8f4 = numBodies;
+  local_8f0 = activationMode;
+  phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar6 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBeginList(phVar6,"LtRemoveBodies","StSetup");
   }
-  if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (iVar21 = 0, 0 < param_2)) {
-    lVar18 = 0;
+  if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (iVar20 = 0, 0 < numBodies)) {
+    lVar17 = 0;
     do {
-      PVar3 = (this->m_signals).m_preSolve;
-      local_8d3 = iVar21 == param_2 + -1;
-      local_8d8 = param_1[lVar18].m_serialAndIndex;
+      PVar2 = (this->m_signals).m_preSolve;
+      local_8d3 = iVar20 == numBodies + -1;
+      local_8d8 = bodyIds[lVar17].m_serialAndIndex;
       local_8e0 = (uint *)CONCAT26(local_8e0._6_2_,0x302000010);
-      local_8d4 = (undefined1)param_3;
-      if (PVar3 != (PreSolveSignal)0x0) {
-        (**(code **)(*(longlong *)PVar3 + 0x18))(PVar3,&local_8e0);
+      local_8d4 = (undefined1)activationMode;
+      if (PVar2 != (PreSolveSignal)0x0) {
+        (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_8e0);
       }
-      iVar21 = iVar21 + 1;
-      lVar18 = lVar18 + 1;
-    } while (lVar18 < lVar17);
+      iVar20 = iVar20 + 1;
+      lVar17 = lVar17 + 1;
+    } while (lVar17 < lVar16);
   }
-  uVar25 = 0;
-  if (param_2 == 0) {
+  uVar24 = 0;
+  if (numBodies == 0) {
     local_8e0 = (uint *)0x0;
   }
   else {
-    phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar8 == (hkMemoryRouter *)0x0) {
-      phVar8 = hkMemoryRouter::s_fallbackRouter;
+    phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar7 == (hkMemoryRouter *)0x0) {
+      phVar7 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar15 = param_2 * 4 + 0x7fU & 0xffffff80;
-    local_8e0 = (phVar8->m_stack).m_cur;
-    if (((phVar8->m_stack).m_slabSize < (int)uVar15) ||
-       ((phVar8->m_stack).m_end < (void *)((longlong)(int)uVar15 + (longlong)local_8e0))) {
-      local_8e0 = hkLifoAllocator::allocateFromNewSlab(&phVar8->m_stack,uVar15);
+    uVar14 = numBodies * 4 + 0x7fU & 0xffffff80;
+    local_8e0 = (phVar7->m_stack).m_cur;
+    if (((phVar7->m_stack).m_slabSize < (int)uVar14) ||
+       ((phVar7->m_stack).m_end < (void *)((longlong)(int)uVar14 + (longlong)local_8e0))) {
+      local_8e0 = hkLifoAllocator::allocateFromNewSlab(&phVar7->m_stack,uVar14);
     }
     else {
-      (phVar8->m_stack).m_cur = (void *)((longlong)(int)uVar15 + (longlong)local_8e0);
+      (phVar7->m_stack).m_cur = (void *)((longlong)(int)uVar14 + (longlong)local_8e0);
     }
   }
-  puVar24 = local_8e0;
-  puVar27 = puVar24;
-  if (lVar17 < 1) goto LAB_142e96141;
-  lVar18 = 0;
+  puVar23 = local_8e0;
+  p = puVar23;
+  if (lVar16 < 1) goto LAB_142e96141;
+  lVar17 = 0;
   do {
-    uVar15 = param_1[lVar18].m_serialAndIndex;
-    lVar10 = *(longlong *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange.field_0x8;
-    iVar21 = *(int *)(lVar10 + (ulonglong)(uVar15 & 0xffffff) * 4);
-    if (iVar21 == -1) {
+    uVar14 = bodyIds[lVar17].m_serialAndIndex;
+    lVar9 = *(longlong *)&(this->m_bodyManager).m_bodyIndexToFixedJacobianRange.field_0x8;
+    iVar20 = *(int *)(lVar9 + (ulonglong)(uVar14 & 0xffffff) * 4);
+    if (iVar20 == -1) {
 LAB_142e95c28:
-      if (*(int *)((ulonglong)(uVar15 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x20 + 0x74) !=
+      if (*(int *)((ulonglong)(uVar14 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x20 + 0x74) !=
           -1) {
-        lVar10 = (longlong)(int)uVar25;
-        uVar25 = uVar25 + 1;
-        local_8e0[lVar10] = uVar15;
+        lVar9 = (longlong)(int)uVar24;
+        uVar24 = uVar24 + 1;
+        local_8e0[lVar9] = uVar14;
       }
     }
     else {
-      lVar4 = *(longlong *)&(this->m_bodyManager).m_bodyIndexToActiveIdIndexMap.field_0x8;
-      uVar1 = *(ushort *)(lVar4 + 8 + (longlong)iVar21 * 0xc);
-      lVar14 = lVar4 + (longlong)iVar21 * 0xc;
+      lVar3 = *(longlong *)&(this->m_bodyManager).m_bodyIndexToActiveIdIndexMap.field_0x8;
+      uVar1 = *(ushort *)(lVar3 + 8 + (longlong)iVar20 * 0xc);
+      lVar13 = lVar3 + (longlong)iVar20 * 0xc;
       if ((uVar1 & 3) == 0) goto LAB_142e95c28;
-      iVar21 = *(int *)(lVar14 + 4);
-      plVar13 = (longlong *)
+      iVar20 = *(int *)(lVar13 + 4);
+      plVar12 = (longlong *)
                 ((longlong)((this->m_motionManager).m_activeMotionsPerCell + -5) +
                 (ulonglong)((ushort)~uVar1 & 1) * 0x10);
-      iVar11 = (int)plVar13[1];
-      if (iVar21 != iVar11 + -1) {
-        uVar15 = *(uint *)(*plVar13 + -4 + (longlong)iVar11 * 4);
-        *(int *)(lVar4 + 4 + (longlong)*(int *)(lVar10 + (ulonglong)(uVar15 & 0xffffff) * 4) * 0xc)
-             = iVar21;
-        *(uint *)(*plVar13 + (longlong)iVar21 * 4) = uVar15;
-        iVar11 = (int)plVar13[1];
+      iVar10 = (int)plVar12[1];
+      if (iVar20 != iVar10 + -1) {
+        uVar14 = *(uint *)(*plVar12 + -4 + (longlong)iVar10 * 4);
+        *(int *)(lVar3 + 4 + (longlong)*(int *)(lVar9 + (ulonglong)(uVar14 & 0xffffff) * 4) * 0xc) =
+             iVar20;
+        *(uint *)(*plVar12 + (longlong)iVar20 * 4) = uVar14;
+        iVar10 = (int)plVar12[1];
       }
-      *(int *)(plVar13 + 1) = iVar11 + -1;
-      *(undefined4 *)(lVar14 + 4) = 0xffffffff;
-      *(ushort *)(lVar14 + 8) = *(ushort *)(lVar14 + 8) & 0xfffc;
+      *(int *)(plVar12 + 1) = iVar10 + -1;
+      *(undefined4 *)(lVar13 + 4) = 0xffffffff;
+      *(ushort *)(lVar13 + 8) = *(ushort *)(lVar13 + 8) & 0xfffc;
     }
-    lVar18 = lVar18 + 1;
-  } while (lVar18 < lVar17);
-  param_2 = local_8f4;
-  local_8f8 = uVar25;
-  if (uVar25 == 0) goto LAB_142e96141;
-  pBVar22 = &(this->m_signals).m_bodyBufferChanged;
-  if (((ulonglong)*pBVar22 & 0xfffffffffffffffc) != 0) {
-    phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar7 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(phVar7,"StFireCallbacks");
+    lVar17 = lVar17 + 1;
+  } while (lVar17 < lVar16);
+  numBodies = local_8f4;
+  local_8f8 = uVar24;
+  if (uVar24 == 0) goto LAB_142e96141;
+  pBVar21 = &(this->m_signals).m_bodyBufferChanged;
+  if (((ulonglong)*pBVar21 & 0xfffffffffffffffc) != 0) {
+    phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar6 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(phVar6,"StFireCallbacks");
     }
-    uVar25 = local_8f8;
-    BVar5 = *pBVar22;
-    BVar9 = (BodyBufferChangedSignal)((ulonglong)BVar5 & 0xfffffffffffffffd | 1);
-    *pBVar22 = BVar9;
-    plVar13 = (longlong *)((ulonglong)BVar5 & 0xfffffffffffffffc);
-    if (plVar13 != (longlong *)0x0) {
+    uVar24 = local_8f8;
+    BVar4 = *pBVar21;
+    BVar8 = (BodyBufferChangedSignal)((ulonglong)BVar4 & 0xfffffffffffffffd | 1);
+    *pBVar21 = BVar8;
+    plVar12 = (longlong *)((ulonglong)BVar4 & 0xfffffffffffffffc);
+    if (plVar12 != (longlong *)0x0) {
       do {
-        pBVar23 = (BodyBufferChangedSignal *)(plVar13 + 1);
-        plVar19 = (longlong *)(plVar13[1] & 0xfffffffffffffffc);
-        if ((plVar13[1] & 3U) == 0) {
-          (*(code *)((undefined8 *)*plVar13)[2])
-                    (plVar13,&this[-1].m_iwProfileStartCallback,puVar24,uVar25);
+        pBVar22 = (BodyBufferChangedSignal *)(plVar12 + 1);
+        plVar18 = (longlong *)(plVar12[1] & 0xfffffffffffffffc);
+        if ((plVar12[1] & 3U) == 0) {
+          (*(code *)((undefined8 *)*plVar12)[2])
+                    (plVar12,&this[-1].m_iwProfileStartCallback,puVar23,uVar24);
         }
         else {
-          (**(code **)*plVar13)(plVar13,1);
-          *pBVar22 = (BodyBufferChangedSignal)
-                     ((ulonglong)(*(uint *)pBVar22 & 3) | (ulonglong)plVar19);
-          pBVar23 = pBVar22;
+          (**(code **)*plVar12)(plVar12,1);
+          *pBVar21 = (BodyBufferChangedSignal)
+                     ((ulonglong)(*(uint *)pBVar21 & 3) | (ulonglong)plVar18);
+          pBVar22 = pBVar21;
         }
-        plVar13 = plVar19;
-        pBVar22 = pBVar23;
-      } while (plVar19 != (longlong *)0x0);
-      BVar9 = (this->m_signals).m_bodyBufferChanged;
+        plVar12 = plVar18;
+        pBVar21 = pBVar22;
+      } while (plVar18 != (longlong *)0x0);
+      BVar8 = (this->m_signals).m_bodyBufferChanged;
     }
     (this->m_signals).m_bodyBufferChanged =
-         (BodyBufferChangedSignal)((ulonglong)BVar9 & 0xfffffffffffffffc);
+         (BodyBufferChangedSignal)((ulonglong)BVar8 & 0xfffffffffffffffc);
   }
   if (0 < (int)local_8f8) {
     local_8c8 = (ulonglong)local_8f8;
-    local_8d0 = puVar24;
+    local_8d0 = puVar23;
 LAB_142e95d28:
-    hVar2.m_serialAndIndex = *local_8d0;
-    phVar28 = (hknpBody *)
-              ((ulonglong)(hVar2.m_serialAndIndex & 0xffffff) * 0xb0 +
+    bodyId.m_serialAndIndex = *local_8d0;
+    phVar26 = (hknpBody *)
+              ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 +
               *(longlong *)&this->field_0x20);
-    local_8e8 = phVar28;
-    if (phVar28->m_broadPhaseId != 0xffffffff) {
-      hVar12 = phVar28->m_flags;
-      if (((uint)hVar12 & 1) != 0) {
+    local_8e8 = phVar26;
+    if (phVar26->m_broadPhaseId != 0xffffffff) {
+      hVar11 = phVar26->m_flags;
+      if (((uint)hVar11 & 1) != 0) {
         local_868 = local_858;
-        local_8b8 = (phVar28->m_aabb).m_min;
-        CStack_8b0 = (phVar28->m_aabb).m_max;
-        lVar17 = 0;
+        local_8b8 = (phVar26->m_aabb).m_min;
+        CStack_8b0 = (phVar26->m_aabb).m_max;
+        lVar16 = 0;
         local_860 = 0;
         local_85c = 0x80000200;
         local_898 = 0xffff;
@@ -6944,85 +6954,86 @@ LAB_142e95d28:
         local_888 = *(longlong *)&this->field_0x20;
         (**(code **)(this->m_simulation->_padding_ + 0x70))
                   (this->m_simulation,&local_8b8,&local_868);
-        iVar21 = hknpWorldEx::removeNonCollidingPairsFromList
-                           ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,hVar2,local_868,
+        iVar20 = hknpWorldEx::removeNonCollidingPairsFromList
+                           ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,bodyId,local_868,
                             local_860);
-        AVar6 = local_8f0;
-        if (0 < iVar21) {
-          lVar18 = (longlong)(int)local_8f8;
+        AVar5 = local_8f0;
+        if (0 < iVar20) {
+          lVar17 = (longlong)(int)local_8f8;
           do {
-            iVar11 = 0;
-            hVar26.m_serialAndIndex = local_868[lVar17].m_serialAndIndex;
-            lVar10 = 0;
-            if (0 < lVar18) {
+            iVar10 = 0;
+            hVar25.m_serialAndIndex = local_868[lVar16].m_serialAndIndex;
+            lVar9 = 0;
+            if (0 < lVar17) {
               do {
-                if (puVar24[lVar10] == hVar26.m_serialAndIndex) {
-                  if (iVar11 != -1) goto LAB_142e95e48;
+                if (puVar23[lVar9] == hVar25.m_serialAndIndex) {
+                  if (iVar10 != -1) goto LAB_142e95e48;
                   break;
                 }
-                iVar11 = iVar11 + 1;
-                lVar10 = lVar10 + 1;
-              } while (lVar10 < lVar18);
+                iVar10 = iVar10 + 1;
+                lVar9 = lVar9 + 1;
+              } while (lVar9 < lVar17);
             }
-            uVar25 = *(uint *)((ulonglong)(hVar26.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
+            uVar24 = *(uint *)((ulonglong)(hVar25.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
                               *(longlong *)&this->field_0x20) & 9;
-            if (AVar6 == ACTIVATE) {
-              if (uVar25 == 0) {
+            if (AVar5 == ACTIVATE) {
+              if (uVar24 == 0) {
                 hknpDeactivationManager::activateStaticDynamicPair
-                          ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,hVar2,
-                           hVar26);
+                          ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,bodyId,
+                           hVar25);
               }
             }
-            else if (uVar25 == 0) {
+            else if (uVar24 == 0) {
               hknpDeactivationManager::markIslandBodyDirty
-                        ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,hVar26,
+                        ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,hVar25,
                          false);
             }
 LAB_142e95e48:
-            lVar17 = lVar17 + 1;
-            phVar28 = local_8e8;
-          } while (lVar17 < iVar21);
+            lVar16 = lVar16 + 1;
+            phVar26 = local_8e8;
+          } while (lVar16 < iVar20);
         }
         if (local_8f0 == ACTIVATE) {
-          lVar17 = (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
-          uVar25 = hVar2.m_serialAndIndex & 0xffffff;
-          lVar18 = *(longlong *)(lVar17 + 8);
-          phVar28 = local_8e8;
-          if ((uVar25 < *(uint *)(lVar17 + 0x98)) &&
-             (uVar15 = *(uint *)(*(longlong *)(lVar17 + 0x90) +
-                                (ulonglong)(hVar2.m_serialAndIndex & 0xffffff) * 4) & 0xffffff,
-             uVar15 != 0xffffff)) {
+          lVar16 = (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
+          uVar24 = bodyId.m_serialAndIndex & 0xffffff;
+          lVar17 = *(longlong *)(lVar16 + 8);
+          phVar26 = local_8e8;
+          if ((uVar24 < *(uint *)(lVar16 + 0x98)) &&
+             (uVar14 = *(uint *)(*(longlong *)(lVar16 + 0x90) +
+                                (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4) & 0xffffff,
+             uVar14 != 0xffffff)) {
             do {
-              uVar20 = (ulonglong)uVar15;
-              if ((*(uint *)(lVar18 + uVar20 * 0x48) == hVar2.m_serialAndIndex) ||
-                 (*(uint *)(lVar18 + 4 + uVar20 * 0x48) == hVar2.m_serialAndIndex))
+              uVar19 = (ulonglong)uVar14;
+              if ((*(uint *)(lVar17 + uVar19 * 0x48) == bodyId.m_serialAndIndex) ||
+                 (*(uint *)(lVar17 + 4 + uVar19 * 0x48) == bodyId.m_serialAndIndex))
               goto joined_r0x000142e95ef2;
-              puVar16 = (uint *)(*(longlong *)(lVar17 + 0xa8) + (longlong)(int)uVar15 * 8);
-              if ((*(uint *)(lVar18 + (longlong)(int)uVar15 * 0x48) & 0xffffff) != uVar25) {
-                puVar16 = puVar16 + 1;
+              puVar15 = (uint *)(*(longlong *)(lVar16 + 0xa8) + (longlong)(int)uVar14 * 8);
+              if ((*(uint *)(lVar17 + (longlong)(int)uVar14 * 0x48) & 0xffffff) != uVar24) {
+                puVar15 = puVar15 + 1;
               }
-              uVar15 = *puVar16;
-            } while (uVar15 != 0x7fffffff);
+              uVar14 = *puVar15;
+            } while (uVar14 != 0x7fffffff);
           }
         }
         goto LAB_142e95fe8;
       }
-      if (((uint)hVar12 & 9) == 0) {
+      if (((uint)hVar11 & 9) == 0) {
         hknpDeactivationManager::removeInactiveBody
-                  ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,hVar2,local_8f0);
-        hVar12 = phVar28->m_flags;
+                  ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,bodyId,local_8f0)
+        ;
+        hVar11 = phVar26->m_flags;
       }
-      if (((uint)hVar12 & 8) != 0) {
-        if ((phVar28->m_nextAttachedBodyId).m_serialAndIndex == (phVar28->m_id).m_serialAndIndex) {
-          hknpBodyManager::removeActiveBodyGroup((hknpBodyManager *)&this->field_0x10,hVar2);
-          phVar28->m_collisionControl =
-               (hknpCollisionControl)((ushort)phVar28->m_collisionControl | 0x800);
+      if (((uint)hVar11 & 8) != 0) {
+        if ((phVar26->m_nextAttachedBodyId).m_serialAndIndex == (phVar26->m_id).m_serialAndIndex) {
+          hknpBodyManager::removeActiveBodyGroup((hknpBodyManager *)&this->field_0x10,bodyId);
+          phVar26->m_collisionControl =
+               (hknpCollisionControl)((ushort)phVar26->m_collisionControl | 0x800);
         }
         else {
           hknpBodyManager::removeSingleBodyFromActiveList
-                    ((hknpBodyManager *)&this->field_0x10,hVar2);
-          phVar28->m_collisionControl =
-               (hknpCollisionControl)((ushort)phVar28->m_collisionControl | 0x800);
+                    ((hknpBodyManager *)&this->field_0x10,bodyId);
+          phVar26->m_collisionControl =
+               (hknpCollisionControl)((ushort)phVar26->m_collisionControl | 0x800);
         }
       }
       goto LAB_142e96017;
@@ -7030,91 +7041,91 @@ LAB_142e95e48:
     goto LAB_142e96076;
   }
 LAB_142e960a2:
-  uVar25 = local_8f8;
-  param_2 = local_8f4;
+  uVar24 = local_8f8;
+  numBodies = local_8f4;
   if (local_8f8 != 0) {
-    phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar7 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(phVar7,"StRemoveFromBroadPhase");
+    phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar6 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(phVar6,"StRemoveFromBroadPhase");
     }
-    (**(code **)(this->m_simulation->_padding_ + 0x30))(this->m_simulation,puVar24,uVar25);
-    param_2 = local_8f4;
-    if (0 < (int)uVar25) {
-      uVar20 = (ulonglong)uVar25;
+    (**(code **)(this->m_simulation->_padding_ + 0x30))(this->m_simulation,puVar23,uVar24);
+    numBodies = local_8f4;
+    if (0 < (int)uVar24) {
+      uVar19 = (ulonglong)uVar24;
       do {
-        phVar28 = (hknpBody *)
-                  ((ulonglong)(*puVar24 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x20);
-        phVar28->m_broadPhaseId = 0xffffffff;
-        phVar28->m_collisionControl =
-             (hknpCollisionControl)((ushort)phVar28->m_collisionControl | 1);
+        phVar26 = (hknpBody *)
+                  ((ulonglong)(*puVar23 & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x20);
+        phVar26->m_broadPhaseId = 0xffffffff;
+        phVar26->m_collisionControl =
+             (hknpCollisionControl)((ushort)phVar26->m_collisionControl | 1);
         hknpWorldEx::deactivateMotionIfNoAddedBodies
-                  ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,phVar28->m_motionId);
-        lVar17 = (**(code **)(phVar28->m_shape->_padding_ + 0x18))();
-        if (lVar17 != 0) {
+                  ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,phVar26->m_motionId);
+        lVar16 = (**(code **)(phVar26->m_shape->_padding_ + 0x18))();
+        if (lVar16 != 0) {
           hknpShapeManager::deregisterBodyWithMutableShape
-                    ((hknpShapeManager *)(this->m_materialLibrary).m_ptr,phVar28);
+                    ((hknpShapeManager *)(this->m_materialLibrary).m_ptr,phVar26);
         }
-        puVar24 = puVar24 + 1;
-        uVar20 = uVar20 - 1;
-        puVar27 = local_8e0;
-        param_2 = local_8f4;
-      } while (uVar20 != 0);
+        puVar23 = puVar23 + 1;
+        uVar19 = uVar19 - 1;
+        p = local_8e0;
+        numBodies = local_8f4;
+      } while (uVar19 != 0);
     }
   }
 LAB_142e96141:
-  phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar7 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEndList(phVar7,"lt");
+  phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar6 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEndList(phVar6,"lt");
   }
-  phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar8 == (hkMemoryRouter *)0x0) {
-    phVar8 = hkMemoryRouter::s_fallbackRouter;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar25 = param_2 * 4 + 0x7fU & 0xffffff80;
-  if ((((phVar8->m_stack).m_slabSize < (int)uVar25) ||
-      ((void *)((longlong)(int)uVar25 + (longlong)puVar27) != (phVar8->m_stack).m_cur)) ||
-     ((phVar8->m_stack).m_firstNonLifoEnd == puVar27)) {
-    hkLifoAllocator::slowBlockFree(&phVar8->m_stack,puVar27,uVar25);
+  uVar24 = numBodies * 4 + 0x7fU & 0xffffff80;
+  if ((((phVar7->m_stack).m_slabSize < (int)uVar24) ||
+      ((void *)((longlong)(int)uVar24 + (longlong)p) != (phVar7->m_stack).m_cur)) ||
+     ((phVar7->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar7->m_stack,p,uVar24);
   }
   else {
-    (phVar8->m_stack).m_cur = puVar27;
+    (phVar7->m_stack).m_cur = p;
   }
   hkMemHeapAllocator();
   return;
 joined_r0x000142e95ef2:
-  while (phVar28 = local_8e8, uVar15 != 0x7fffffff) {
-    hVar26.m_serialAndIndex = *(uint *)(lVar18 + uVar20 * 0x48);
-    if (hVar2.m_serialAndIndex == hVar26.m_serialAndIndex) {
-      hVar26.m_serialAndIndex = *(uint *)(lVar18 + 4 + uVar20 * 0x48);
+  while (phVar26 = local_8e8, uVar14 != 0x7fffffff) {
+    hVar25.m_serialAndIndex = *(uint *)(lVar17 + uVar19 * 0x48);
+    if (bodyId.m_serialAndIndex == hVar25.m_serialAndIndex) {
+      hVar25.m_serialAndIndex = *(uint *)(lVar17 + 4 + uVar19 * 0x48);
     }
-    uVar15 = hVar26.m_serialAndIndex & 0xffffff;
-    if ((uVar15 != 0xffffff) && (uVar15 < *(uint *)&(this->m_bodyManager).m_world)) {
-      lVar10 = *(longlong *)&this->field_0x20;
-      if (((*(byte *)((ulonglong)uVar15 * 0xb0 + 0x44 + lVar10) & 3) != 0) &&
-         (((*(uint *)((ulonglong)uVar15 * 0xb0 + 0x70 + lVar10) == hVar26.m_serialAndIndex &&
-           (lVar14 = (ulonglong)(hVar26.m_serialAndIndex & 0xffffff) * 0xb0,
-           (*(uint *)(lVar14 + 0x44 + lVar10) & 9) == 0)) &&
-          (*(int *)(lVar14 + 0x74 + lVar10) != -1)))) {
+    uVar14 = hVar25.m_serialAndIndex & 0xffffff;
+    if ((uVar14 != 0xffffff) && (uVar14 < *(uint *)&(this->m_bodyManager).m_world)) {
+      lVar9 = *(longlong *)&this->field_0x20;
+      if (((*(byte *)((ulonglong)uVar14 * 0xb0 + 0x44 + lVar9) & 3) != 0) &&
+         (((*(uint *)((ulonglong)uVar14 * 0xb0 + 0x70 + lVar9) == hVar25.m_serialAndIndex &&
+           (lVar13 = (ulonglong)(hVar25.m_serialAndIndex & 0xffffff) * 0xb0,
+           (*(uint *)(lVar13 + 0x44 + lVar9) & 9) == 0)) && (*(int *)(lVar13 + 0x74 + lVar9) != -1))
+         )) {
         hknpDeactivationManager::activateStaticDynamicPair
-                  ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,hVar2,hVar26);
+                  ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,bodyId,hVar25);
       }
     }
-    puVar16 = (uint *)(*(longlong *)(lVar17 + 0xa8) + (longlong)(int)uVar20 * 8);
-    if ((*(uint *)(lVar18 + (longlong)(int)uVar20 * 0x48) & 0xffffff) != uVar25) {
-      puVar16 = puVar16 + 1;
+    puVar15 = (uint *)(*(longlong *)(lVar16 + 0xa8) + (longlong)(int)uVar19 * 8);
+    if ((*(uint *)(lVar17 + (longlong)(int)uVar19 * 0x48) & 0xffffff) != uVar24) {
+      puVar15 = puVar15 + 1;
     }
-    uVar15 = *puVar16;
+    uVar14 = *puVar15;
     while( true ) {
-      phVar28 = local_8e8;
-      if (uVar15 == 0x7fffffff) goto LAB_142e95fe8;
-      uVar20 = (ulonglong)uVar15;
-      if ((*(uint *)(lVar18 + uVar20 * 0x48) == hVar2.m_serialAndIndex) ||
-         (*(uint *)(lVar18 + 4 + uVar20 * 0x48) == hVar2.m_serialAndIndex)) break;
-      puVar16 = (uint *)(*(longlong *)(lVar17 + 0xa8) + (longlong)(int)uVar15 * 8);
-      if ((*(uint *)(lVar18 + (longlong)(int)uVar15 * 0x48) & 0xffffff) != uVar25) {
-        puVar16 = puVar16 + 1;
+      phVar26 = local_8e8;
+      if (uVar14 == 0x7fffffff) goto LAB_142e95fe8;
+      uVar19 = (ulonglong)uVar14;
+      if ((*(uint *)(lVar17 + uVar19 * 0x48) == bodyId.m_serialAndIndex) ||
+         (*(uint *)(lVar17 + 4 + uVar19 * 0x48) == bodyId.m_serialAndIndex)) break;
+      puVar15 = (uint *)(*(longlong *)(lVar16 + 0xa8) + (longlong)(int)uVar14 * 8);
+      if ((*(uint *)(lVar17 + (longlong)(int)uVar14 * 0x48) & 0xffffff) != uVar24) {
+        puVar15 = puVar15 + 1;
       }
-      uVar15 = *puVar16;
+      uVar14 = *puVar15;
     }
   }
 LAB_142e95fe8:
@@ -7128,19 +7139,19 @@ LAB_142e96017:
   local_878.m_xxxyyzzz = 0x7fffff7fff7fffff;
   hknpParticlesColliderManager::updateParticleCachesOnBodyChange
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,phVar28,
-             &phVar28->m_aabb,(hkAabb24_16_24 *)&local_878.m_comp);
-  if ((*(byte *)&phVar28->m_flags & 0x20) != 0) {
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,phVar26,
+             &phVar26->m_aabb,(hkAabb24_16_24 *)&local_878.m_comp);
+  if ((*(byte *)&phVar26->m_flags & 0x20) != 0) {
     hkSignal2<hknpWorld_*,hknpParticlesColliderId>::fire
               ((hkSignal2<hknpWorld_*,hknpParticlesColliderId> *)
                &(this->m_signals).m_immediateConstraintAdded,
                (hknpWorld *)&this[-1].m_iwProfileStartCallback,
-               (hknpParticlesColliderId)*(uint *)(phVar28->m_shape[1]._padding_ + 0x16c));
+               (hknpParticlesColliderId)*(uint *)(phVar26->m_shape[1]._padding_ + 0x16c));
   }
 LAB_142e96076:
   if (local_8f0 == ACTIVATE) {
-    phVar28->m_collisionControl =
-         (hknpCollisionControl)((ushort)phVar28->m_collisionControl | 0x800);
+    phVar26->m_collisionControl =
+         (hknpCollisionControl)((ushort)phVar26->m_collisionControl | 0x800);
   }
   local_8d0 = local_8d0 + 1;
   local_8c8 = local_8c8 - 1;
@@ -7158,131 +7169,131 @@ code_r0x000142e9609a:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::destroyBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,ActivationMode param_3)
+hknpWorld::destroyBodies
+          (hknpWorld *this,hknpBodyId *bodyIds,int numBodies,ActivationMode activationMode)
 
 {
-  _func___cdecl_void_char_ptr **this_00;
-  hknpBodyId hVar1;
-  hknpMotionId hVar2;
-  PreSolveSignal PVar3;
-  BodyAllocatedSignal BVar4;
-  longlong lVar5;
-  hkMonitorStream *phVar6;
-  BodyAllocatedSignal BVar7;
+  _func___cdecl_void_char_ptr **p0;
+  hknpBodyId id;
+  hknpMotionId motionId;
+  PreSolveSignal PVar1;
+  BodyAllocatedSignal BVar2;
+  longlong lVar3;
+  hkMonitorStream *phVar4;
+  BodyAllocatedSignal BVar5;
+  longlong *plVar6;
+  hknpMotion *motion;
+  ulonglong uVar7;
   longlong *plVar8;
-  hknpMotion *phVar9;
-  ulonglong uVar10;
-  longlong *plVar11;
+  ulonglong uVar9;
+  BodyAllocatedSignal *pBVar10;
+  BodyAllocatedSignal *pBVar11;
+  hknpBody *body;
   ulonglong uVar12;
-  BodyAllocatedSignal *pBVar13;
-  BodyAllocatedSignal *pBVar14;
-  hknpBody *phVar15;
-  ulonglong uVar16;
-  longlong lVar17;
+  longlong lVar13;
   undefined2 local_50;
   undefined4 local_4e;
   uint local_48;
   undefined1 local_44;
   undefined1 local_43;
   
-  uVar12 = 0;
-  lVar17 = (longlong)param_2;
-  this_00 = &this[-1].m_iwProfileStartCallback;
-  if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (0 < param_2)) {
-    uVar10 = uVar12;
-    uVar16 = uVar12;
+  uVar9 = 0;
+  lVar13 = (longlong)numBodies;
+  p0 = &this[-1].m_iwProfileStartCallback;
+  if (((this->m_signals).m_preSolve != (PreSolveSignal)0x0) && (0 < numBodies)) {
+    uVar7 = uVar9;
+    uVar12 = uVar9;
     do {
-      PVar3 = (this->m_signals).m_preSolve;
-      local_43 = (int)uVar16 == param_2 + -1;
+      PVar1 = (this->m_signals).m_preSolve;
+      local_43 = (int)uVar12 == numBodies + -1;
       local_50 = 0x10;
-      local_48 = param_1[uVar10].m_serialAndIndex;
+      local_48 = bodyIds[uVar7].m_serialAndIndex;
       local_4e = 0x20200;
-      local_44 = (char)param_3;
-      if (PVar3 != (PreSolveSignal)0x0) {
-        (**(code **)(*(longlong *)PVar3 + 0x18))(PVar3,&local_50);
+      local_44 = (char)activationMode;
+      if (PVar1 != (PreSolveSignal)0x0) {
+        (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_50);
       }
-      uVar16 = (ulonglong)((int)uVar16 + 1);
-      uVar10 = uVar10 + 1;
-    } while ((longlong)uVar10 < lVar17);
+      uVar12 = (ulonglong)((int)uVar12 + 1);
+      uVar7 = uVar7 + 1;
+    } while ((longlong)uVar7 < lVar13);
   }
-  phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar6 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBeginList(phVar6,"LtDestroyBodies","StRemove");
+  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar4 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBeginList(phVar4,"LtDestroyBodies","StRemove");
   }
-  (**(code **)(*(longlong *)this + 0x78))(this,param_1,param_2,param_3);
-  pBVar13 = &(this->m_signals).m_bodyAllocated;
-  if (((ulonglong)*pBVar13 & 0xfffffffffffffffc) != 0) {
-    phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar6 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(phVar6,"StFireCallbacks");
+  (**(code **)(*(longlong *)this + 0x78))(this,bodyIds,numBodies,activationMode);
+  pBVar10 = &(this->m_signals).m_bodyAllocated;
+  if (((ulonglong)*pBVar10 & 0xfffffffffffffffc) != 0) {
+    phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar4 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(phVar4,"StFireCallbacks");
     }
-    BVar4 = *pBVar13;
-    BVar7 = (BodyAllocatedSignal)((ulonglong)BVar4 & 0xfffffffffffffffd | 1);
-    *pBVar13 = BVar7;
-    plVar8 = (longlong *)((ulonglong)BVar4 & 0xfffffffffffffffc);
-    if (plVar8 != (longlong *)0x0) {
+    BVar2 = *pBVar10;
+    BVar5 = (BodyAllocatedSignal)((ulonglong)BVar2 & 0xfffffffffffffffd | 1);
+    *pBVar10 = BVar5;
+    plVar6 = (longlong *)((ulonglong)BVar2 & 0xfffffffffffffffc);
+    if (plVar6 != (longlong *)0x0) {
       do {
-        pBVar14 = (BodyAllocatedSignal *)(plVar8 + 1);
-        plVar11 = (longlong *)(plVar8[1] & 0xfffffffffffffffc);
-        if ((plVar8[1] & 3U) == 0) {
-          (*(code *)((undefined8 *)*plVar8)[2])(plVar8,this_00,param_1,param_2);
+        pBVar11 = (BodyAllocatedSignal *)(plVar6 + 1);
+        plVar8 = (longlong *)(plVar6[1] & 0xfffffffffffffffc);
+        if ((plVar6[1] & 3U) == 0) {
+          (*(code *)((undefined8 *)*plVar6)[2])(plVar6,p0,bodyIds,numBodies);
         }
         else {
-          (**(code **)*plVar8)(plVar8,1);
-          *pBVar13 = (BodyAllocatedSignal)((ulonglong)(*(uint *)pBVar13 & 3) | (ulonglong)plVar11);
-          pBVar14 = pBVar13;
+          (**(code **)*plVar6)(plVar6,1);
+          *pBVar10 = (BodyAllocatedSignal)((ulonglong)(*(uint *)pBVar10 & 3) | (ulonglong)plVar8);
+          pBVar11 = pBVar10;
         }
-        plVar8 = plVar11;
-        pBVar13 = pBVar14;
-      } while (plVar11 != (longlong *)0x0);
-      BVar7 = (this->m_signals).m_bodyAllocated;
+        plVar6 = plVar8;
+        pBVar10 = pBVar11;
+      } while (plVar8 != (longlong *)0x0);
+      BVar5 = (this->m_signals).m_bodyAllocated;
     }
-    (this->m_signals).m_bodyAllocated = (BodyAllocatedSignal)((ulonglong)BVar7 & 0xfffffffffffffffc)
+    (this->m_signals).m_bodyAllocated = (BodyAllocatedSignal)((ulonglong)BVar5 & 0xfffffffffffffffc)
     ;
   }
-  phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar6 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerSplitList(phVar6,"StDestroy");
+  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar4 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerSplitList(phVar4,"StDestroy");
   }
-  if (0 < lVar17) {
+  if (0 < lVar13) {
     do {
-      hVar1.m_serialAndIndex = param_1[uVar12].m_serialAndIndex;
-      phVar15 = (hknpBody *)
-                ((ulonglong)(hVar1.m_serialAndIndex & 0xffffff) * 0xb0 +
-                *(longlong *)&this->field_0x20);
+      id.m_serialAndIndex = bodyIds[uVar9].m_serialAndIndex;
+      body = (hknpBody *)
+             ((ulonglong)(id.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x20);
       hknpEventDispatcher::unsubscribeAllSignals
-                (*(hknpEventDispatcher **)&(this->m_dirtyQualities).field_0x10,hVar1);
-      if ((*(byte *)&phVar15->m_flags & 0x20) != 0) {
-        lVar5 = phVar15->m_shape[1]._padding_;
+                (*(hknpEventDispatcher **)&(this->m_dirtyQualities).field_0x10,id);
+      if ((*(byte *)&body->m_flags & 0x20) != 0) {
+        lVar3 = body->m_shape[1]._padding_;
         hkSignal2<hknpWorld_*,hknpParticlesColliderId>::fire
                   ((hkSignal2<hknpWorld_*,hknpParticlesColliderId> *)
-                   &(this->m_signals).m_particlesColliderAdded,(hknpWorld *)this_00,
-                   (hknpParticlesColliderId)*(uint *)(lVar5 + 0x16c));
+                   &(this->m_signals).m_particlesColliderAdded,(hknpWorld *)p0,
+                   (hknpParticlesColliderId)*(uint *)(lVar3 + 0x16c));
         hknpParticlesColliderManager::destroyParticlesColliderImpl
                   (*(hknpParticlesColliderManager **)
                     &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,
-                   (hknpParticlesColliderId)*(uint *)(lVar5 + 0x16c));
+                   (hknpParticlesColliderId)*(uint *)(lVar3 + 0x16c));
       }
-      hVar2 = phVar15->m_motionId;
-      if (hVar2 != (hknpMotionId)0x0) {
-        if (((phVar15->m_nextAttachedBodyId).m_serialAndIndex == hVar1.m_serialAndIndex) &&
-           (phVar9 = (hknpMotion *)
-                     ((longlong)(int)hVar2 * 0x80 +
+      motionId = body->m_motionId;
+      if (motionId != (hknpMotionId)0x0) {
+        if (((body->m_nextAttachedBodyId).m_serialAndIndex == id.m_serialAndIndex) &&
+           (motion = (hknpMotion *)
+                     ((longlong)(int)motionId * 0x80 +
                      *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8),
-           (phVar9->m_solverId).m_value != 0x7fffffff)) {
+           (motion->m_solverId).m_value != 0x7fffffff)) {
           hknpMotionManager::deactivateMotion
                     ((hknpMotionManager *)&(this->m_bodyManager).m_bodiesToAddAsActive.field_0x8,
-                     phVar9,hVar2);
+                     motion,motionId);
         }
-        hknpWorldEx::removeBodyFromMotion((hknpWorldEx *)this_00,phVar15);
+        hknpWorldEx::removeBodyFromMotion((hknpWorldEx *)p0,body);
       }
-      hknpBodyManager::freeBody((hknpBodyManager *)&this->field_0x10,hVar1);
-      uVar12 = uVar12 + 1;
-    } while ((longlong)uVar12 < lVar17);
+      hknpBodyManager::freeBody((hknpBodyManager *)&this->field_0x10,id);
+      uVar9 = uVar9 + 1;
+    } while ((longlong)uVar9 < lVar13);
   }
-  phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar6 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEndList(phVar6,"lt");
+  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar4 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEndList(phVar4,"lt");
   }
   return;
 }
@@ -7294,15 +7305,15 @@ hknpWorld::destroyBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,Activat
 
 void __thiscall
 hknpWorld::setBodyPropertyImpl
-          (hknpWorld *this,hknpBodyId param_1,ushort param_2,void *param_3,ulong64 param_4)
+          (hknpWorld *this,hknpBodyId bodyId,ushort key,void *value,ulong64 sizeOfValue)
 
 {
   hknpPropertyManager::setProperty
             ((hknpPropertyManager *)&(this->m_bodyManager).m_dragProperties.field_0x8,
-             param_1.m_serialAndIndex & 0xffffff,param_2,param_3,param_4);
+             bodyId.m_serialAndIndex & 0xffffff,key,value,sizeOfValue);
   hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::fire
             ((hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *)&(this->m_signals).m_bodyDetached,
-             (hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1,param_2);
+             (hknpWorld *)&this[-1].m_iwProfileStartCallback,bodyId,key);
   return;
 }
 
@@ -7312,7 +7323,7 @@ hknpWorld::setBodyPropertyImpl
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void * __thiscall
-hknpWorld::getBodyPropertyImpl(hknpWorld *this,hknpBodyId param_1,ushort param_2,ulong64 param_3)
+hknpWorld::getBodyPropertyImpl(hknpWorld *this,hknpBodyId bodyId,ushort key,ulong64 sizeOfValue)
 
 {
   PropertyBuffer *pPVar1;
@@ -7322,8 +7333,8 @@ hknpWorld::getBodyPropertyImpl(hknpWorld *this,hknpBodyId param_1,ushort param_2
   ushort local_res18 [8];
   
   local_res8 = (PropertyBuffer *)0x0;
-  uVar3 = param_1.m_serialAndIndex & 0xffffff;
-  local_res18[0] = param_2;
+  uVar3 = bodyId.m_serialAndIndex & 0xffffff;
+  local_res18[0] = key;
   ppPVar2 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                               *)&(this->m_bodyManager).m_dragProperties.field_0x8,local_res18,
@@ -7334,8 +7345,8 @@ hknpWorld::getBodyPropertyImpl(hknpWorld *this,hknpBodyId param_1,ushort param_2
   }
   if ((uVar3 < *(uint *)&(pPVar1->m_occupancy).field_0x10) &&
      ((*(uint *)(*(longlong *)&pPVar1->m_occupancy + (ulonglong)(uVar3 >> 5) * 4) >>
-       ((byte)param_1.m_serialAndIndex & 0x1f) & 1) != 0)) {
-    return (void *)(uVar3 * param_3 + (longlong)pPVar1->m_properties);
+       ((byte)bodyId.m_serialAndIndex & 0x1f) & 1) != 0)) {
+    return (void *)(uVar3 * sizeOfValue + (longlong)pPVar1->m_properties);
   }
   return (void *)0x0;
 }
@@ -7345,49 +7356,49 @@ hknpWorld::getBodyPropertyImpl(hknpWorld *this,hknpBodyId param_1,ushort param_2
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::destroyMotions(hknpWorld *this,hknpMotionId *param_1,int param_2)
+void __thiscall hknpWorld::destroyMotions(hknpWorld *this,hknpMotionId *ids,int numIds)
 
 {
-  hknpMotionId hVar1;
-  PreSolveSignal PVar2;
+  hknpMotionId p1;
+  PreSolveSignal PVar1;
+  ulonglong uVar2;
   ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
   undefined2 local_38;
   undefined4 local_36;
   hknpMotionId local_30;
   undefined1 local_2c;
   
-  uVar5 = 0;
+  uVar4 = 0;
   if ((this->m_signals).m_preSolve != (PreSolveSignal)0x0) {
-    uVar3 = uVar5;
-    uVar4 = uVar5;
-    if (param_2 < 1) {
+    uVar2 = uVar4;
+    uVar3 = uVar4;
+    if (numIds < 1) {
       return;
     }
     do {
-      PVar2 = (this->m_signals).m_preSolve;
-      local_2c = (int)uVar4 == param_2;
-      local_30 = param_1[uVar3];
+      PVar1 = (this->m_signals).m_preSolve;
+      local_2c = (int)uVar3 == numIds;
+      local_30 = ids[uVar2];
       local_38 = 0x10;
       local_36 = 0x390200;
-      if (PVar2 != (PreSolveSignal)0x0) {
-        (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_38);
+      if (PVar1 != (PreSolveSignal)0x0) {
+        (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_38);
       }
-      uVar3 = uVar3 + 1;
-      uVar4 = (ulonglong)((int)uVar4 + 1);
-    } while ((longlong)uVar3 < (longlong)param_2);
+      uVar2 = uVar2 + 1;
+      uVar3 = (ulonglong)((int)uVar3 + 1);
+    } while ((longlong)uVar2 < (longlong)numIds);
   }
-  if (0 < param_2) {
+  if (0 < numIds) {
     do {
-      hVar1 = param_1[uVar5];
+      p1 = ids[uVar4];
       hkSignal2<hknpWorld_*,hknpMotionId>::fire
                 ((hkSignal2<hknpWorld_*,hknpMotionId> *)&(this->m_signals).m_motionBufferWillChange,
-                 (hknpWorld *)&this[-1].m_iwProfileStartCallback,hVar1);
+                 (hknpWorld *)&this[-1].m_iwProfileStartCallback,p1);
       hknpMotionManager::freeMotion
-                ((hknpMotionManager *)&(this->m_bodyManager).m_bodiesToAddAsActive.field_0x8,hVar1);
-      uVar5 = uVar5 + 1;
-    } while ((longlong)uVar5 < (longlong)param_2);
+                ((hknpMotionManager *)&(this->m_bodyManager).m_bodiesToAddAsActive.field_0x8,p1);
+      uVar4 = uVar4 + 1;
+    } while ((longlong)uVar4 < (longlong)numIds);
   }
   return;
 }
@@ -7402,7 +7413,7 @@ void __thiscall hknpWorld::destroyMotions(hknpWorld *this,hknpMotionId *param_1,
 
 void __thiscall
 hknpWorld::predictBodyTransform
-          (hknpWorld *this,hknpBodyId param_1,float param_2,hkTransformf *param_3)
+          (hknpWorld *this,hknpBodyId bodyId,float deltaTime,hkTransformf *transformOut)
 
 {
   __m128 _Var1;
@@ -7447,10 +7458,10 @@ hknpWorld::predictBodyTransform
   undefined1 auVar38 [16];
   
   auVar32._4_60_ = in_register_00001284;
-  auVar32._0_4_ = param_2;
+  auVar32._0_4_ = deltaTime;
   auVar32 = ZEXT1664(auVar32._0_16_);
   lVar2 = (**(code **)(*(longlong *)this + 0x68))
-                    (this,CONCAT44(in_register_00000014,param_1.m_serialAndIndex));
+                    (this,CONCAT44(in_register_00000014,bodyId.m_serialAndIndex));
   pfVar3 = (float *)(**(code **)(*(longlong *)this + 200))(this,*(undefined4 *)(lVar2 + 0x40));
   auVar11._4_8_ = SUB128(ZEXT812(0),4);
   auVar11._0_4_ = auVar32._0_4_;
@@ -7616,7 +7627,7 @@ hknpWorld::predictBodyTransform
   auVar7 = vshufps_avx(auVar31,auVar31,0x1a);
   fVar8 = -(auVar11._0_4_ * auVar7._0_4_) + fVar10;
   auVar20 = vsubps_avx(ZEXT416((uint)fVar8),auVar28);
-  *(undefined1 (*) [16])&param_3->m_rotation = auVar20;
+  *(undefined1 (*) [16])&transformOut->m_rotation = auVar20;
   auVar7._4_4_ = 0x80000000;
   auVar7._0_4_ = fVar8;
   auVar7._8_4_ = 0x80000000;
@@ -7627,11 +7638,11 @@ hknpWorld::predictBodyTransform
   auVar7 = vshufps_avx(auVar11,auVar11,0xb1);
   auVar11 = vmovhlps_avx(auVar20,auVar7);
   auVar11 = vshufps_avx(auVar11,ZEXT416((uint)((fVar10 - fVar4 * auVar31._0_4_) - fVar9)),0x8d);
-  *(undefined1 (*) [16])&(param_3->m_rotation).field_0x10 = auVar7;
+  *(undefined1 (*) [16])&(transformOut->m_rotation).field_0x10 = auVar7;
   auVar19 = vshufps_avx(auVar18,auVar18,0x55);
   auVar6 = vshufps_avx(auVar18,auVar18,0);
   auVar18 = vshufps_avx(auVar18,auVar18,0xaa);
-  *(undefined1 (*) [16])&(param_3->m_rotation).field_0x20 = auVar11;
+  *(undefined1 (*) [16])&(transformOut->m_rotation).field_0x20 = auVar11;
   auVar23._0_4_ =
        auVar19._0_4_ * auVar7._0_4_ + auVar6._0_4_ * auVar20._0_4_ + auVar18._0_4_ * auVar11._0_4_;
   auVar23._4_4_ =
@@ -7642,7 +7653,7 @@ hknpWorld::predictBodyTransform
        auVar19._12_4_ * auVar7._12_4_ + auVar6._12_4_ * auVar20._12_4_ +
        auVar18._12_4_ * auVar11._12_4_;
   _Var1 = (__m128)vsubps_avx(auVar38,auVar23);
-  (param_3->m_translation).m_quad = _Var1;
+  (transformOut->m_translation).m_quad = _Var1;
   return;
 }
 
@@ -7654,7 +7665,7 @@ hknpWorld::predictBodyTransform
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb24_16_24 *param_1,hknpBodyId param_2)
+hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb24_16_24 *aabb,hknpBodyId bodyId)
 
 {
   int iVar1;
@@ -7676,8 +7687,8 @@ hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb24_16_24 *param_1,hknpBody
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_898;
-  local_878 = param_1->m_min;
-  CStack_870 = param_1->m_max;
+  local_878 = aabb->m_min;
+  CStack_870 = aabb->m_max;
   lVar2 = 0;
   local_82c = 0x80000200;
   local_838 = local_828;
@@ -7690,7 +7701,7 @@ hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb24_16_24 *param_1,hknpBody
   local_868 = 2;
   (**(code **)(this->m_broadPhase->_padding_ + 0x70))(this->m_broadPhase,&local_878,&local_838);
   iVar1 = hknpWorldEx::removeNonCollidingPairsFromList
-                    ((hknpWorldEx *)this,param_2,local_838,local_830);
+                    ((hknpWorldEx *)this,bodyId,local_838,local_830);
   if (0 < iVar1) {
     do {
       if ((*(uint *)((ulonglong)(local_838[lVar2].m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
@@ -7718,7 +7729,7 @@ hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb24_16_24 *param_1,hknpBody
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb *param_1,hknpBodyId param_2)
+void __thiscall hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb *aabb,hknpBodyId bodyId)
 
 {
   undefined1 auVar1 [16];
@@ -7749,14 +7760,14 @@ void __thiscall hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb *param_1,
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_88 = (param_1->m_min).m_quad.m128_u64[0];
-  uStack_80 = (param_1->m_min).m_quad.m128_u64[1];
-  uStack_78 = (param_1->m_max).m_quad.m128_u64[0];
-  uStack_70 = (param_1->m_max).m_quad.m128_u64[1];
+  local_88 = (aabb->m_min).m_quad.m128_u64[0];
+  uStack_80 = (aabb->m_min).m_quad.m128_u64[1];
+  uStack_78 = (aabb->m_max).m_quad.m128_u64[0];
+  uStack_70 = (aabb->m_max).m_quad.m128_u64[1];
   local_96 = 0x330200;
   PVar3 = (this->m_signals).m_preSolve;
   local_98 = 0x30;
-  local_90 = param_2.m_serialAndIndex;
+  local_90 = bodyId.m_serialAndIndex;
   if (PVar3 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar3 + 0x18))(PVar3,&local_98);
   }
@@ -7770,14 +7781,14 @@ void __thiscall hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb *param_1,
   fVar12 = (this->m_intSpaceUtil).m_bitOffset24.m_quad.m128_f32[1];
   auVar1 = *(undefined1 (*) [16])((longlong)&(this->m_intSpaceUtil).m_yzIsReversed.m_mask + 8);
   auVar2 = *(undefined1 (*) [16])((longlong)&(this->m_intSpaceUtil).m_bitScale24Inv.m_quad + 8);
-  auVar16._0_4_ = (fVar5 + (param_1->m_min).m_quad.m128_f32[0]) * fVar9;
-  auVar16._4_4_ = (fVar6 + (param_1->m_min).m_quad.m128_f32[1]) * fVar10;
-  auVar16._8_4_ = (fVar7 + (param_1->m_min).m_quad.m128_f32[2]) * fVar11;
-  auVar16._12_4_ = (fVar8 + (param_1->m_min).m_quad.m128_f32[3]) * fVar12;
-  auVar15._0_4_ = (fVar5 + (param_1->m_max).m_quad.m128_f32[0]) * fVar9;
-  auVar15._4_4_ = (fVar6 + (param_1->m_max).m_quad.m128_f32[1]) * fVar10;
-  auVar15._8_4_ = (fVar7 + (param_1->m_max).m_quad.m128_f32[2]) * fVar11;
-  auVar15._12_4_ = (fVar8 + (param_1->m_max).m_quad.m128_f32[3]) * fVar12;
+  auVar16._0_4_ = (fVar5 + (aabb->m_min).m_quad.m128_f32[0]) * fVar9;
+  auVar16._4_4_ = (fVar6 + (aabb->m_min).m_quad.m128_f32[1]) * fVar10;
+  auVar16._8_4_ = (fVar7 + (aabb->m_min).m_quad.m128_f32[2]) * fVar11;
+  auVar16._12_4_ = (fVar8 + (aabb->m_min).m_quad.m128_f32[3]) * fVar12;
+  auVar15._0_4_ = (fVar5 + (aabb->m_max).m_quad.m128_f32[0]) * fVar9;
+  auVar15._4_4_ = (fVar6 + (aabb->m_max).m_quad.m128_f32[1]) * fVar10;
+  auVar15._8_4_ = (fVar7 + (aabb->m_max).m_quad.m128_f32[2]) * fVar11;
+  auVar15._12_4_ = (fVar8 + (aabb->m_max).m_quad.m128_f32[3]) * fVar12;
   auVar4 = vcmpps_avx(_two31,auVar16,2);
   auVar13._0_4_ = (int)auVar16._0_4_;
   auVar13._4_4_ = (int)auVar16._4_4_;
@@ -7795,7 +7806,7 @@ void __thiscall hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb *param_1,
   auVar1 = vpminsd_avx(auVar1,auVar4);
   auVar1 = vpshufb_avx(auVar1,auVar2);
   local_a8 = (hkAabb24_16_24)vblendps_avx(auVar1,auVar13,3);
-  activateBodiesInAabb((hknpWorld *)&this[-1].m_iwProfileStartCallback,&local_a8,param_2);
+  activateBodiesInAabb((hknpWorld *)&this[-1].m_iwProfileStartCallback,&local_a8,bodyId);
   return;
 }
 
@@ -7808,12 +7819,12 @@ void __thiscall hknpWorld::activateBodiesInAabb(hknpWorld *this,hkAabb *param_1,
 
 int __thiscall
 hknpWorldEx::removeNonCollidingPairsFromList
-          (hknpWorldEx *this,hknpBodyId param_1,hknpBodyId *param_2,int param_3)
+          (hknpWorldEx *this,hknpBodyId bodyId,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   longlong *plVar1;
-  int iVar2;
-  longlong lVar3;
+  int numElem;
+  longlong lVar2;
   undefined1 auStack_1068 [32];
   undefined1 *local_1048;
   int local_1040;
@@ -7822,35 +7833,35 @@ hknpWorldEx::removeNonCollidingPairsFromList
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_1068;
-  if (((param_1.m_serialAndIndex & 0xffffff) != 0xffffff) &&
+  if (((bodyId.m_serialAndIndex & 0xffffff) != 0xffffff) &&
      (plVar1 = *(longlong **)&this->field_0x4d8, plVar1 != (longlong *)0x0)) {
     local_1040 = 0;
     local_1048 = local_1038;
     local_103c = 0x80000200;
-    if (0x200 < param_3) {
-      iVar2 = param_3;
-      if (param_3 < 0x400) {
-        iVar2 = 0x400;
+    if (0x200 < numBodyIds) {
+      numElem = numBodyIds;
+      if (numBodyIds < 0x400) {
+        numElem = 0x400;
       }
       hkArrayUtil::_reserve
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_1048,iVar2,8);
+                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_1048,numElem,8);
     }
-    if (0 < param_3) {
-      lVar3 = 0;
+    if (0 < numBodyIds) {
+      lVar2 = 0;
       do {
-        *(uint *)(local_1048 + lVar3 * 8 + 4) = param_1.m_serialAndIndex;
-        *(uint *)(local_1048 + lVar3 * 8) = param_2[lVar3].m_serialAndIndex;
-        lVar3 = lVar3 + 1;
-      } while (lVar3 < param_3);
+        *(uint *)(local_1048 + lVar2 * 8 + 4) = bodyId.m_serialAndIndex;
+        *(uint *)(local_1048 + lVar2 * 8) = bodyIds[lVar2].m_serialAndIndex;
+        lVar2 = lVar2 + 1;
+      } while (lVar2 < numBodyIds);
     }
-    local_1040 = param_3;
-    param_3 = (**(code **)(*plVar1 + 0x18))(plVar1,this,local_1048,param_3);
-    if (0 < param_3) {
-      lVar3 = 0;
+    local_1040 = numBodyIds;
+    numBodyIds = (**(code **)(*plVar1 + 0x18))(plVar1,this,local_1048,numBodyIds);
+    if (0 < numBodyIds) {
+      lVar2 = 0;
       do {
-        param_2[lVar3].m_serialAndIndex = *(uint *)(local_1048 + lVar3 * 8);
-        lVar3 = lVar3 + 1;
-      } while (lVar3 < param_3);
+        bodyIds[lVar2].m_serialAndIndex = *(uint *)(local_1048 + lVar2 * 8);
+        lVar2 = lVar2 + 1;
+      } while (lVar2 < numBodyIds);
     }
     local_1040 = 0;
     if (-1 < (int)local_103c) {
@@ -7859,7 +7870,7 @@ hknpWorldEx::removeNonCollidingPairsFromList
                  local_103c & 0x3fffffff);
     }
   }
-  return param_3;
+  return numBodyIds;
 }
 
 
@@ -7867,7 +7878,7 @@ hknpWorldEx::removeNonCollidingPairsFromList
 
 void __thiscall
 hknpWorldEx::updateMotionMaxRotationPerStep
-          (hknpWorldEx *this,hknpBodyQuality *param_1,hknpBody *param_2)
+          (hknpWorldEx *this,hknpBodyQuality *quality,hknpBody *body)
 
 {
   undefined1 auVar1 [16];
@@ -7877,15 +7888,15 @@ hknpWorldEx::updateMotionMaxRotationPerStep
   float local_res10 [4];
   undefined1 local_res20 [8];
   
-  if (((param_1->m_requestedFlags).m_storage & 0x10000) != 0) {
+  if (((quality->m_requestedFlags).m_storage & 0x10000) != 0) {
     fVar4 = 1.8446726e+19;
     local_res10[0] = 1.8446726e+19;
-    piVar2 = (int *)(**(code **)(param_2->m_lodVariantTable
-                                 [param_2->m_lodTypeToVariant[2].m_data & 7]->_padding_ + 0x80))
-                              (param_2->m_lodVariantTable[param_2->m_lodTypeToVariant[2].m_data & 7]
-                               ,local_res20,local_res10);
+    piVar2 = (int *)(**(code **)(body->m_lodVariantTable[body->m_lodTypeToVariant[2].m_data & 7]->
+                                 _padding_ + 0x80))
+                              (body->m_lodVariantTable[body->m_lodTypeToVariant[2].m_data & 7],
+                               local_res20,local_res10);
     if ((-1 < *piVar2) && (local_res10[0] < fVar4)) {
-      lVar3 = (ulonglong)(uint)param_2->m_motionId * 0x80 + *(longlong *)&this->field_0x178;
+      lVar3 = (ulonglong)(uint)body->m_motionId * 0x80 + *(longlong *)&this->field_0x178;
       auVar1 = vmaxss_avx(ZEXT416((uint)(local_res10[0] * 0.5)),SUB6416(ZEXT464(0x3d4ccccd),0));
       auVar1 = vminss_avx(auVar1,ZEXT416((uint)((int)*(short *)(lVar3 + 0x3c) << 0x10)));
       *(short *)(lVar3 + 0x3c) = auVar1._2_2_;
@@ -7899,11 +7910,11 @@ hknpWorldEx::updateMotionMaxRotationPerStep
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::setBodyActivationState(hknpWorld *this,hknpBodyId param_1,Enum param_2)
+void __thiscall hknpWorld::setBodyActivationState(hknpWorld *this,hknpBodyId firstBodyId,Enum state)
 
 {
   hknpWorldEx::trySetBodyActivationState
-            ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,param_1,param_2);
+            ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,firstBodyId,state);
   return;
 }
 
@@ -7915,19 +7926,19 @@ void __thiscall hknpWorld::setBodyActivationState(hknpWorld *this,hknpBodyId par
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 bool __thiscall
-hknpWorldEx::trySetBodyActivationState(hknpWorldEx *this,hknpBodyId param_1,Enum param_2)
+hknpWorldEx::trySetBodyActivationState(hknpWorldEx *this,hknpBodyId firstBodyId,Enum state)
 
 {
   undefined8 *puVar1;
   longlong *plVar2;
   char cVar3;
   hknpDeactivationManager *this_00;
-  hknpMotion *phVar4;
-  hknpBodyId hVar5;
+  hknpMotion *motion;
+  hknpBodyId hVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  uint uVar8;
-  bool bVar9;
+  uint uVar7;
+  bool bVar8;
   undefined1 auStack_98 [32];
   undefined8 local_78;
   undefined8 uStack_70;
@@ -7943,113 +7954,114 @@ hknpWorldEx::trySetBodyActivationState(hknpWorldEx *this,hknpBodyId param_1,Enum
   if ((*(int *)&this->field_0xa50 == 1) || (*(int *)&this->field_0xa50 == 0x40)) {
     plVar2 = *(longlong **)&this->field_0xa38;
     local_78 = CONCAT26(local_78._6_2_,0x1e02000010);
-    uStack_70._0_5_ = CONCAT14((char)param_2,param_1.m_serialAndIndex);
+    uStack_70._0_5_ = CONCAT14((char)state,firstBodyId.m_serialAndIndex);
     if (plVar2 != (longlong *)0x0) {
       (**(code **)(*plVar2 + 0x18))(plVar2,&local_78);
     }
   }
-  lVar6 = (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x38;
+  lVar5 = (ulonglong)(firstBodyId.m_serialAndIndex & 0xffffff) * 0xb0 +
+          *(longlong *)&this->field_0x38;
   puVar1 = (undefined8 *)
-           ((longlong)*(int *)(lVar6 + 0x40) * 0x20 +
+           ((longlong)*(int *)(lVar5 + 0x40) * 0x20 +
            *(longlong *)(*(longlong *)&this->field_0x8e0 + 0x388));
   local_78 = *puVar1;
   uStack_70 = puVar1[1];
   uStack_68 = puVar1[2];
   uStack_60 = puVar1[3];
   cVar3 = (char)((ulonglong)uStack_70 >> 0x30);
-  if (param_2 == ACTIVE) {
-    if ((*(byte *)(lVar6 + 0x44) & 1) != 0) {
+  if (state == ACTIVE) {
+    if ((*(byte *)(lVar5 + 0x44) & 1) != 0) {
       return false;
     }
-    if (*(int *)(lVar6 + 0x74) == -1) {
+    if (*(int *)(lVar5 + 0x74) == -1) {
       return false;
     }
-    bVar9 = cVar3 == '\x02';
+    bVar8 = cVar3 == '\x02';
   }
   else {
-    bVar9 = cVar3 == '\x01';
+    bVar8 = cVar3 == '\x01';
   }
-  if (bVar9) {
+  if (bVar8) {
     return false;
   }
   local_58 = local_48;
   local_4c = 0x80000008;
   local_50 = 0;
-  if (param_2 == ACTIVE) {
-    if ((*(byte *)(lVar6 + 0x44) & 8) == 0) {
+  if (state == ACTIVE) {
+    if ((*(byte *)(lVar5 + 0x44) & 8) == 0) {
       hknpBodyManager::addActiveBodyGroup
-                ((hknpBodyManager *)&this->field_0x28,param_1,
+                ((hknpBodyManager *)&this->field_0x28,firstBodyId,
                  *(hknpSpaceSplitter **)&this->field_0x4d0);
       this_00 = *(hknpDeactivationManager **)&this->field_0x8e0;
-      lVar6 = (longlong)*(int *)(lVar6 + 0x40) * 0x20 + *(longlong *)&this_00->m_deactivationStates;
-      if (*(char *)(lVar6 + 0xb) != -1) {
-        *(undefined1 *)(lVar6 + 0xb) = 0;
+      lVar5 = (longlong)*(int *)(lVar5 + 0x40) * 0x20 + *(longlong *)&this_00->m_deactivationStates;
+      if (*(char *)(lVar5 + 0xb) != -1) {
+        *(undefined1 *)(lVar5 + 0xb) = 0;
         this_00 = *(hknpDeactivationManager **)&this->field_0x8e0;
       }
-      hknpDeactivationManager::setBodyActivationState(this_00,param_1,ACTIVE);
-      bVar9 = false;
-      hVar5.m_serialAndIndex = param_1.m_serialAndIndex;
-      uVar8 = local_50;
-      while ((hVar5.m_serialAndIndex != param_1.m_serialAndIndex || (!bVar9))) {
-        lVar6 = (ulonglong)(hVar5.m_serialAndIndex & 0xffffff) * 0xb0;
-        if (*(int *)(lVar6 + 0x74 + *(longlong *)&this->field_0x38) != -1) {
-          if (uVar8 == (local_4c & 0x3fffffff)) {
+      hknpDeactivationManager::setBodyActivationState(this_00,firstBodyId,ACTIVE);
+      bVar8 = false;
+      hVar4.m_serialAndIndex = firstBodyId.m_serialAndIndex;
+      uVar7 = local_50;
+      while ((hVar4.m_serialAndIndex != firstBodyId.m_serialAndIndex || (!bVar8))) {
+        lVar5 = (ulonglong)(hVar4.m_serialAndIndex & 0xffffff) * 0xb0;
+        if (*(int *)(lVar5 + 0x74 + *(longlong *)&this->field_0x38) != -1) {
+          if (uVar7 == (local_4c & 0x3fffffff)) {
             hkArrayUtil::_reserveMore
                       ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_58,4);
-            uVar8 = local_50;
+            uVar7 = local_50;
           }
-          *(uint *)(local_58 + (longlong)(int)uVar8 * 4) = hVar5.m_serialAndIndex;
+          *(uint *)(local_58 + (longlong)(int)uVar7 * 4) = hVar4.m_serialAndIndex;
           local_50 = local_50 + 1;
-          uVar8 = local_50;
+          uVar7 = local_50;
         }
-        hVar5.m_serialAndIndex = *(uint *)(lVar6 + 0x78 + *(longlong *)&this->field_0x38);
-        bVar9 = true;
+        hVar4.m_serialAndIndex = *(uint *)(lVar5 + 0x78 + *(longlong *)&this->field_0x38);
+        bVar8 = true;
       }
     }
     else {
-      lVar6 = (longlong)*(int *)(lVar6 + 0x40) * 0x20 +
+      lVar5 = (longlong)*(int *)(lVar5 + 0x40) * 0x20 +
               *(longlong *)(*(longlong *)&this->field_0x8e0 + 0x388);
-      if (*(char *)(lVar6 + 0xb) == -1) goto LAB_142e97fe2;
-      *(undefined1 *)(lVar6 + 0xb) = 0;
-      uVar8 = local_50;
+      if (*(char *)(lVar5 + 0xb) == -1) goto LAB_142e97fe2;
+      *(undefined1 *)(lVar5 + 0xb) = 0;
+      uVar7 = local_50;
     }
   }
   else {
-    phVar4 = (hknpMotion *)
-             ((ulonglong)*(uint *)(lVar6 + 0x40) * 0x80 + *(longlong *)&this->field_0x178);
-    uVar8 = (phVar4->m_solverId).m_value;
-    if ((uVar8 != 0) && (uVar8 != 0x7fffffff)) {
+    motion = (hknpMotion *)
+             ((ulonglong)*(uint *)(lVar5 + 0x40) * 0x80 + *(longlong *)&this->field_0x178);
+    uVar7 = (motion->m_solverId).m_value;
+    if ((uVar7 != 0) && (uVar7 != 0x7fffffff)) {
       hknpMotionManager::deactivateMotion
-                ((hknpMotionManager *)&this->field_0x168,phVar4,*(hknpMotionId *)(lVar6 + 0x40));
+                ((hknpMotionManager *)&this->field_0x168,motion,*(hknpMotionId *)(lVar5 + 0x40));
     }
-    bVar9 = false;
-    hVar5.m_serialAndIndex = param_1.m_serialAndIndex;
-    while ((hVar5.m_serialAndIndex != param_1.m_serialAndIndex || (!bVar9))) {
-      lVar6 = *(longlong *)&this->field_0x38;
-      lVar7 = (ulonglong)(hVar5.m_serialAndIndex & 0xffffff) * 0xb0;
-      if ((*(byte *)(lVar6 + 0x44 + lVar7) & 8) != 0) {
+    bVar8 = false;
+    hVar4.m_serialAndIndex = firstBodyId.m_serialAndIndex;
+    while ((hVar4.m_serialAndIndex != firstBodyId.m_serialAndIndex || (!bVar8))) {
+      lVar5 = *(longlong *)&this->field_0x38;
+      lVar6 = (ulonglong)(hVar4.m_serialAndIndex & 0xffffff) * 0xb0;
+      if ((*(byte *)(lVar5 + 0x44 + lVar6) & 8) != 0) {
         hknpBodyManager::removeSingleBodyFromActiveList
-                  ((hknpBodyManager *)&this->field_0x28,(hknpBodyId)*(uint *)(lVar6 + 0x70 + lVar7))
+                  ((hknpBodyManager *)&this->field_0x28,(hknpBodyId)*(uint *)(lVar5 + 0x70 + lVar6))
         ;
         if (local_50 == (local_4c & 0x3fffffff)) {
           hkArrayUtil::_reserveMore
                     ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_58,4);
         }
         *(undefined4 *)(local_58 + (longlong)(int)local_50 * 4) =
-             *(undefined4 *)(lVar6 + 0x70 + lVar7);
+             *(undefined4 *)(lVar5 + 0x70 + lVar6);
         local_50 = local_50 + 1;
       }
-      hVar5.m_serialAndIndex = *(uint *)(*(longlong *)&this->field_0x38 + 0x78 + lVar7);
-      bVar9 = true;
+      hVar4.m_serialAndIndex = *(uint *)(*(longlong *)&this->field_0x38 + 0x78 + lVar6);
+      bVar8 = true;
     }
-    registerBodyInDirtyInactiveList(this,param_1);
+    registerBodyInDirtyInactiveList(this,firstBodyId);
     hknpDeactivationManager::setBodyActivationState
-              (*(hknpDeactivationManager **)&this->field_0x8e0,param_1,INACTIVE);
-    uVar8 = local_50;
+              (*(hknpDeactivationManager **)&this->field_0x8e0,firstBodyId,INACTIVE);
+    uVar7 = local_50;
   }
-  if (uVar8 != 0) {
+  if (uVar7 != 0) {
     (**(code **)(**(longlong **)&this->field_0x4e0 + 0x38))
-              (*(longlong **)&this->field_0x4e0,local_58,uVar8,4);
+              (*(longlong **)&this->field_0x4e0,local_58,uVar7,4);
   }
 LAB_142e97fe2:
   local_50 = 0;
@@ -8067,7 +8079,7 @@ LAB_142e97fe2:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::setBodyActivationPriority(hknpWorld *this,hknpBodyId param_1,schar param_2)
+hknpWorld::setBodyActivationPriority(hknpWorld *this,hknpBodyId bodyId,schar priority)
 
 {
   PreSolveSignal PVar1;
@@ -8080,42 +8092,43 @@ hknpWorld::setBodyActivationPriority(hknpWorld *this,hknpBodyId param_1,schar pa
   PVar1 = (this->m_signals).m_preSolve;
   local_18 = 0x10;
   if (PVar1 != (PreSolveSignal)0x0) {
-    local_10 = param_1.m_serialAndIndex;
-    local_c = param_2;
+    local_10 = bodyId.m_serialAndIndex;
+    local_c = priority;
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_18);
   }
-  *(schar *)((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + 0xa8 +
-            *(longlong *)&this->field_0x20) = param_2;
+  *(schar *)((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + 0xa8 +
+            *(longlong *)&this->field_0x20) = priority;
   return;
 }
 
 
 // 142E95630  registerBodyInDirtyInactiveList  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworld.cpp:2242)
 
-void __thiscall hknpWorldEx::registerBodyInDirtyInactiveList(hknpWorldEx *this,hknpBodyId param_1)
+void __thiscall
+hknpWorldEx::registerBodyInDirtyInactiveList(hknpWorldEx *this,hknpBodyId firstBodyId)
 
 {
   longlong lVar1;
   longlong lVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  hknpBodyId hVar4;
   
-  hVar5.m_serialAndIndex = param_1.m_serialAndIndex;
+  hVar4.m_serialAndIndex = firstBodyId.m_serialAndIndex;
   do {
     lVar1 = *(longlong *)&this->field_0x8e0;
     lVar2 = *(longlong *)&this->field_0x38;
-    phVar3 = hkMemHeapAllocator();
-    uVar4 = *(uint *)(lVar1 + 0x318);
-    if (uVar4 == (*(uint *)(lVar1 + 0x31c) & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,(void *)(lVar1 + 0x310),4);
-      uVar4 = *(uint *)(lVar1 + 0x318);
+    mem = hkMemHeapAllocator();
+    uVar3 = *(uint *)(lVar1 + 0x318);
+    if (uVar3 == (*(uint *)(lVar1 + 0x31c) & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,(void *)(lVar1 + 0x310),4);
+      uVar3 = *(uint *)(lVar1 + 0x318);
     }
-    *(uint *)(*(longlong *)(lVar1 + 0x310) + (longlong)(int)uVar4 * 4) = hVar5.m_serialAndIndex;
+    *(uint *)(*(longlong *)(lVar1 + 0x310) + (longlong)(int)uVar3 * 4) = hVar4.m_serialAndIndex;
     *(int *)(lVar1 + 0x318) = *(int *)(lVar1 + 0x318) + 1;
-    hVar5.m_serialAndIndex =
-         *(uint *)((ulonglong)(hVar5.m_serialAndIndex & 0xffffff) * 0xb0 + lVar2 + 0x78);
-  } while (hVar5.m_serialAndIndex != param_1.m_serialAndIndex);
+    hVar4.m_serialAndIndex =
+         *(uint *)((ulonglong)(hVar4.m_serialAndIndex & 0xffffff) * 0xb0 + lVar2 + 0x78);
+  } while (hVar4.m_serialAndIndex != firstBodyId.m_serialAndIndex);
   return;
 }
 
@@ -8128,33 +8141,33 @@ void __thiscall hknpWorldEx::registerBodyInDirtyInactiveList(hknpWorldEx *this,h
 
 void __thiscall
 hknpWorld::attachBodies
-          (hknpWorld *this,hknpBodyId param_1,hknpBodyId *param_2,int param_3,
-          UpdateMotionMode param_4)
+          (hknpWorld *this,hknpBodyId targetBodyId,hknpBodyId *bodyIds,int numIds,
+          UpdateMotionMode updateMotionMode)
 
 {
   undefined1 uVar1;
   hknpBodyQualityId hVar2;
+  hknpMotionId motionId;
   hknpMotionId hVar3;
-  hknpMotionId hVar4;
-  hknpBodyId *phVar5;
-  PreSolveSignal PVar6;
+  hknpBodyId *phVar4;
+  PreSolveSignal PVar5;
+  bool bVar6;
   bool bVar7;
   bool bVar8;
-  bool bVar9;
-  hknpBodyId hVar10;
-  longlong lVar11;
-  hkMemoryRouter *phVar12;
-  longlong lVar13;
-  hkMemoryAllocator *phVar14;
-  hknpMotion *phVar15;
+  hknpBodyId hVar9;
+  longlong lVar10;
+  hkMemoryRouter *phVar11;
+  longlong lVar12;
+  hkMemoryAllocator *phVar13;
+  hknpMotion *motion;
   hkSignal3<hknpWorld_*,hknpBodyId_*,int> *this_00;
-  uint uVar16;
-  void *pvVar17;
-  undefined8 uVar18;
-  hknpBody *this_01;
-  ulonglong uVar19;
-  _func___cdecl_void_char_ptr **this_02;
-  int iVar20;
+  uint uVar14;
+  void *pvVar15;
+  undefined8 uVar16;
+  hknpBody *body;
+  ulonglong uVar17;
+  _func___cdecl_void_char_ptr **p0;
+  int iVar18;
   hknpBodyId local_a8 [2];
   hknpBodyId *local_a0;
   uint local_98;
@@ -8171,208 +8184,207 @@ hknpWorld::attachBodies
   undefined1 local_60;
   longlong local_58;
   
-  uVar19 = (ulonglong)(uint)param_3;
+  uVar17 = (ulonglong)(uint)numIds;
   local_78 = (**(code **)(*(longlong *)&this->field_0x8 + 0x68))(&this->field_0x8);
-  hVar3 = *(hknpMotionId *)(local_78 + 0x40);
-  if ((param_4 == KEEP_MASS_PROPERTIES) || (bVar9 = true, (*(byte *)(local_78 + 0x44) & 5) != 0)) {
-    bVar9 = false;
+  motionId = *(hknpMotionId *)(local_78 + 0x40);
+  if ((updateMotionMode == KEEP_MASS_PROPERTIES) ||
+     (bVar8 = true, (*(byte *)(local_78 + 0x44) & 5) != 0)) {
+    bVar8 = false;
   }
-  lVar11 = (**(code **)(*(longlong *)&this->field_0x8 + 200))
-                     (&this->field_0x8,(ulonglong)(uint)hVar3);
-  bVar8 = false;
+  lVar10 = (**(code **)(*(longlong *)&this->field_0x8 + 200))
+                     (&this->field_0x8,(ulonglong)(uint)motionId);
   bVar7 = false;
-  iVar20 = *(int *)(lVar11 + 0x2c);
-  hVar10.m_serialAndIndex = param_1.m_serialAndIndex;
+  bVar6 = false;
+  iVar18 = *(int *)(lVar10 + 0x2c);
+  hVar9.m_serialAndIndex = targetBodyId.m_serialAndIndex;
   while( true ) {
-    if ((hVar10.m_serialAndIndex == param_1.m_serialAndIndex) && (bVar7)) goto LAB_142e8d9e5;
-    lVar11 = (ulonglong)(hVar10.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x20
-    ;
-    if (*(int *)(lVar11 + 0x74) != -1) break;
-    hVar10.m_serialAndIndex = *(uint *)(lVar11 + 0x78);
-    bVar7 = true;
+    if ((hVar9.m_serialAndIndex == targetBodyId.m_serialAndIndex) && (bVar6)) goto LAB_142e8d9e5;
+    lVar10 = (ulonglong)(hVar9.m_serialAndIndex & 0xffffff) * 0xb0 + *(longlong *)&this->field_0x20;
+    if (*(int *)(lVar10 + 0x74) != -1) break;
+    hVar9.m_serialAndIndex = *(uint *)(lVar10 + 0x78);
+    bVar6 = true;
   }
-  bVar8 = true;
+  bVar7 = true;
 LAB_142e8d9e5:
   local_a0 = (hknpBodyId *)0x0;
   local_98 = 0;
-  local_88 = param_3;
-  local_7c = iVar20;
-  if (param_3 == 0) {
+  local_88 = numIds;
+  local_7c = iVar18;
+  if (numIds == 0) {
     local_a0 = (hknpBodyId *)0x0;
   }
   else {
-    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar12 == (hkMemoryRouter *)0x0) {
-      phVar12 = hkMemoryRouter::s_fallbackRouter;
+    phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar11 == (hkMemoryRouter *)0x0) {
+      phVar11 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar16 = param_3 * 4 + 0x7fU & 0xffffff80;
-    phVar5 = (phVar12->m_stack).m_cur;
-    pvVar17 = (void *)((longlong)&phVar5->m_serialAndIndex + (longlong)(int)uVar16);
-    if (((phVar12->m_stack).m_slabSize < (int)uVar16) || ((phVar12->m_stack).m_end < pvVar17)) {
-      local_a0 = hkLifoAllocator::allocateFromNewSlab(&phVar12->m_stack,uVar16);
+    uVar14 = numIds * 4 + 0x7fU & 0xffffff80;
+    phVar4 = (phVar11->m_stack).m_cur;
+    pvVar15 = (void *)((longlong)&phVar4->m_serialAndIndex + (longlong)(int)uVar14);
+    if (((phVar11->m_stack).m_slabSize < (int)uVar14) || ((phVar11->m_stack).m_end < pvVar15)) {
+      local_a0 = hkLifoAllocator::allocateFromNewSlab(&phVar11->m_stack,uVar14);
     }
     else {
-      (phVar12->m_stack).m_cur = pvVar17;
-      local_a0 = phVar5;
+      (phVar11->m_stack).m_cur = pvVar15;
+      local_a0 = phVar4;
     }
   }
-  local_94 = param_3 | 0x80000000;
+  local_94 = numIds | 0x80000000;
   local_90 = local_a0;
-  if (0 < param_3) {
+  if (0 < numIds) {
     local_58 = 0;
-    lVar11 = local_78;
+    lVar10 = local_78;
     do {
-      this_02 = &this[-1].m_iwProfileStartCallback;
+      p0 = &this[-1].m_iwProfileStartCallback;
       local_70 = 0x20;
       local_6e = 0x40200;
-      local_a8[0].m_serialAndIndex = param_2[local_58].m_serialAndIndex;
-      PVar6 = (this->m_signals).m_preSolve;
-      local_60 = (undefined1)param_4;
-      local_68 = param_1.m_serialAndIndex;
+      local_a8[0].m_serialAndIndex = bodyIds[local_58].m_serialAndIndex;
+      PVar5 = (this->m_signals).m_preSolve;
+      local_60 = (undefined1)updateMotionMode;
+      local_68 = targetBodyId.m_serialAndIndex;
       local_64 = local_a8[0].m_serialAndIndex;
-      if (PVar6 != (PreSolveSignal)0x0) {
-        (**(code **)(*(longlong *)PVar6 + 0x18))(PVar6,&local_70);
+      if (PVar5 != (PreSolveSignal)0x0) {
+        (**(code **)(*(longlong *)PVar5 + 0x18))(PVar5,&local_70);
       }
-      this_01 = (hknpBody *)
-                ((ulonglong)(local_a8[0].m_serialAndIndex & 0xffffff) * 0xb0 +
-                *(longlong *)&this->field_0x20);
-      if (this_01->m_motionId != *(hknpMotionId *)(lVar11 + 0x40)) {
+      body = (hknpBody *)
+             ((ulonglong)(local_a8[0].m_serialAndIndex & 0xffffff) * 0xb0 +
+             *(longlong *)&this->field_0x20);
+      if (body->m_motionId != *(hknpMotionId *)(lVar10 + 0x40)) {
         hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::fire
                   ((hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *)
-                   &(this->m_signals).m_motionBufferChanged,(hknpWorld *)this_02,local_a8[0],param_1
+                   &(this->m_signals).m_motionBufferChanged,(hknpWorld *)p0,local_a8[0],targetBodyId
                   );
-        uVar16 = this_01->m_broadPhaseId;
-        local_80 = (uint)this_01->m_flags >> 3 & 0xffffff01;
-        if ((((uVar16 != 0xffffffff) && (bVar8)) && ((char)local_80 == '\0')) &&
-           (iVar20 == 0x7fffffff)) {
+        uVar14 = body->m_broadPhaseId;
+        local_80 = (uint)body->m_flags >> 3 & 0xffffff01;
+        if ((((uVar14 != 0xffffffff) && (bVar7)) && ((char)local_80 == '\0')) &&
+           (iVar18 == 0x7fffffff)) {
           hknpDeactivationManager::ensureLinked
                     ((hknpDeactivationManager *)(this->m_variableTimeStepUtil).m_ptr,local_a8[0],
-                     param_1);
+                     targetBodyId);
         }
-        if (this_01->m_motionId == (hknpMotionId)0x0) {
-          if (uVar16 != 0xffffffff) {
+        if (body->m_motionId == (hknpMotionId)0x0) {
+          if (uVar14 != 0xffffffff) {
             (**(code **)(this->m_simulation->_padding_ + 0x38))(this->m_simulation,local_a8,1);
           }
-          this_01->m_motionId = (hknpMotionId)0x7fffffff;
-          this_01->m_collisionControl =
-               (hknpCollisionControl)((ushort)this_01->m_collisionControl | 8);
+          body->m_motionId = (hknpMotionId)0x7fffffff;
+          body->m_collisionControl = (hknpCollisionControl)((ushort)body->m_collisionControl | 8);
         }
         else {
-          if (((uVar16 != 0xffffffff) && ((char)local_80 != '\0')) &&
-             ((this_01->m_nextAttachedBodyId).m_serialAndIndex == local_a8[0].m_serialAndIndex)) {
+          if (((uVar14 != 0xffffffff) && ((char)local_80 != '\0')) &&
+             ((body->m_nextAttachedBodyId).m_serialAndIndex == local_a8[0].m_serialAndIndex)) {
             hknpMotionManager::deactivateMotion
                       ((hknpMotionManager *)&(this->m_bodyManager).m_bodiesToAddAsActive.field_0x8,
                        (hknpMotion *)
-                       ((ulonglong)(uint)this_01->m_motionId * 0x80 +
+                       ((ulonglong)(uint)body->m_motionId * 0x80 +
                        *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8),
-                       this_01->m_motionId);
+                       body->m_motionId);
           }
-          hknpWorldEx::removeBodyFromMotion((hknpWorldEx *)this_02,this_01);
+          hknpWorldEx::removeBodyFromMotion((hknpWorldEx *)p0,body);
         }
-        if (uVar16 != 0xffffffff) {
-          this_01->m_motionId = hVar3;
+        if (uVar14 != 0xffffffff) {
+          body->m_motionId = motionId;
           (**(code **)(*(longlong *)this + 0x170))(this,local_a8[0].m_serialAndIndex,1);
-          this_01->m_motionId = (hknpMotionId)0x7fffffff;
+          body->m_motionId = (hknpMotionId)0x7fffffff;
         }
         uVar1 = *(undefined1 *)
-                 ((ulonglong)(uint)hVar3 * 0x80 + 0x3e +
+                 ((ulonglong)(uint)motionId * 0x80 + 0x3e +
                  *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8);
-        hVar10.m_serialAndIndex = local_a8[0].m_serialAndIndex;
+        hVar9.m_serialAndIndex = local_a8[0].m_serialAndIndex;
         do {
-          lVar11 = (ulonglong)(hVar10.m_serialAndIndex & 0xffffff) * 0xb0 +
+          lVar10 = (ulonglong)(hVar9.m_serialAndIndex & 0xffffff) * 0xb0 +
                    *(longlong *)&this->field_0x20;
-          if ((*(byte *)(lVar11 + 0x44) & 8) != 0) {
+          if ((*(byte *)(lVar10 + 0x44) & 8) != 0) {
             *(undefined1 *)
-             ((ulonglong)(hVar10.m_serialAndIndex & 0xffffff) +
+             ((ulonglong)(hVar9.m_serialAndIndex & 0xffffff) +
              *(longlong *)&(this->m_bodyManager).m_propertyManager.m_propertyMap.field_0x8) = uVar1;
           }
-          *(ushort *)(lVar11 + 0x48) = *(ushort *)(lVar11 + 0x48) | 0x20;
-          hVar10.m_serialAndIndex = *(uint *)(lVar11 + 0x78);
-        } while (hVar10.m_serialAndIndex != local_a8[0].m_serialAndIndex);
-        hknpWorldEx::addBodyToMotion((hknpWorldEx *)this_02,local_a8[0],hVar3,(hkQuaternionf *)0x0);
-        lVar11 = *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8;
-        hVar4 = this_01->m_motionId;
-        hVar2 = this_01->m_qualityId;
-        lVar13 = (**(code **)(*(longlong *)&this->field_0x8 + 0x38))(&this->field_0x8);
+          *(ushort *)(lVar10 + 0x48) = *(ushort *)(lVar10 + 0x48) | 0x20;
+          hVar9.m_serialAndIndex = *(uint *)(lVar10 + 0x78);
+        } while (hVar9.m_serialAndIndex != local_a8[0].m_serialAndIndex);
+        hknpWorldEx::addBodyToMotion((hknpWorldEx *)p0,local_a8[0],motionId,(hkQuaternionf *)0x0);
+        lVar10 = *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8;
+        hVar3 = body->m_motionId;
+        hVar2 = body->m_qualityId;
+        lVar12 = (**(code **)(*(longlong *)&this->field_0x8 + 0x38))(&this->field_0x8);
         hknpMotionUtil::updateSweptBodyAabbWithMargin
-                  (this_01,(hknpMotion *)((ulonglong)(uint)hVar4 * 0x80 + lVar11),
-                   (hknpBodyQuality *)(lVar13 + 0x20 + (ulonglong)(byte)hVar2 * 0x30),
+                  (body,(hknpMotion *)((ulonglong)(uint)hVar3 * 0x80 + lVar10),
+                   (hknpBodyQuality *)(lVar12 + 0x20 + (ulonglong)(byte)hVar2 * 0x30),
                    (hknpSolverInfo *)&this->m_weldingConfig,
                    (hkAabb24_16_24_Codec *)&this->m_collisionFilter,FORCE_UPDATE_ON_AABB_SHRINK,
                    CALC_NEW_AABB);
-        iVar20 = local_7c;
+        iVar18 = local_7c;
         if ((char)local_80 == '\0') {
           if (local_7c != 0x7fffffff) {
-            uVar18 = 0;
+            uVar16 = 0;
 LAB_142e8dcab:
-            (**(code **)(*(longlong *)this + 0x140))(this,local_a8[0].m_serialAndIndex,uVar18);
-            phVar14 = hkMemHeapAllocator();
+            (**(code **)(*(longlong *)this + 0x140))(this,local_a8[0].m_serialAndIndex,uVar16);
+            phVar13 = hkMemHeapAllocator();
             if (local_98 == (local_94 & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar14,&local_a0,4);
+              hkArrayUtil::_reserveMore(phVar13,&local_a0,4);
             }
             local_a0[(int)local_98].m_serialAndIndex = local_a8[0].m_serialAndIndex;
             local_98 = local_98 + 1;
           }
         }
         else if (local_7c == 0x7fffffff) {
-          uVar18 = 1;
+          uVar16 = 1;
           goto LAB_142e8dcab;
         }
-        if (!bVar9) {
-          phVar15 = (hknpMotion *)
-                    (**(code **)(*(longlong *)&this->field_0x8 + 200))
-                              (&this->field_0x8,this_01->m_motionId);
-          hknpBody::updateComCenteredBoundingRadius(this_01,phVar15);
+        if (!bVar8) {
+          motion = (hknpMotion *)
+                   (**(code **)(*(longlong *)&this->field_0x8 + 200))
+                             (&this->field_0x8,body->m_motionId);
+          hknpBody::updateComCenteredBoundingRadius(body,motion);
           hknpLodManager::updateBodyFlags
                     (*(hknpLodManager **)((this->m_lastFrameContactData).m_blocks.m_storage + 0xb8),
-                     this_01,phVar15);
+                     body,motion);
         }
-        this_01->m_activationPriority = *(schar *)(local_78 + 0xa8);
+        body->m_activationPriority = *(schar *)(local_78 + 0xa8);
         hkSignal2<hknpWorld_*,hknpBodyId>::fire
                   ((hkSignal2<hknpWorld_*,hknpBodyId> *)&(this->m_signals).m_bodyShapeChanged,
                    (hknpWorld *)&this[-1].m_iwProfileStartCallback,local_a8[0]);
-        lVar11 = local_78;
+        lVar10 = local_78;
       }
-      uVar19 = (ulonglong)param_3;
+      uVar17 = (ulonglong)numIds;
       local_58 = local_58 + 1;
-    } while (local_58 < (longlong)uVar19);
+    } while (local_58 < (longlong)uVar17);
   }
   (**(code **)(this->m_simulation->_padding_ + 0x38))
-            (this->m_simulation,param_2,uVar19 & 0xffffffff,4);
-  if (bVar9) {
-    (**(code **)(*(longlong *)this + 0x198))(this,hVar3);
+            (this->m_simulation,bodyIds,uVar17 & 0xffffffff,4);
+  if (bVar8) {
+    (**(code **)(*(longlong *)this + 0x198))(this,motionId);
   }
   this_00 = (hkSignal3<hknpWorld_*,hknpBodyId_*,int> *)&(this->m_signals).m_bodyMotionTypeChanged;
-  if (iVar20 == 0x7fffffff) {
+  if (iVar18 == 0x7fffffff) {
     this_00 = (hkSignal3<hknpWorld_*,hknpBodyId_*,int> *)&(this->m_signals).m_bodyPropertyChanged;
   }
   hkSignal3<hknpWorld_*,hknpBodyId_*,int>::fire
             (this_00,(hknpWorld *)&this[-1].m_iwProfileStartCallback,local_a0,local_98);
   hkSignal2<hknpWorld_*,hknpBodyId>::fire
             ((hkSignal2<hknpWorld_*,hknpBodyId> *)&(this->m_signals).m_bodyShapeChanged,
-             (hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1);
-  iVar20 = local_88;
-  phVar5 = local_90;
+             (hknpWorld *)&this[-1].m_iwProfileStartCallback,targetBodyId);
+  iVar18 = local_88;
+  phVar4 = local_90;
   if (local_90 == local_a0) {
     local_98 = 0;
   }
-  phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar12 == (hkMemoryRouter *)0x0) {
-    phVar12 = hkMemoryRouter::s_fallbackRouter;
+  phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar11 == (hkMemoryRouter *)0x0) {
+    phVar11 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar16 = iVar20 * 4 + 0x7fU & 0xffffff80;
-  if ((((phVar12->m_stack).m_slabSize < (int)uVar16) ||
-      ((void *)((longlong)&phVar5->m_serialAndIndex + (longlong)(int)uVar16) !=
-       (phVar12->m_stack).m_cur)) || ((phVar12->m_stack).m_firstNonLifoEnd == phVar5)) {
-    hkLifoAllocator::slowBlockFree(&phVar12->m_stack,phVar5,uVar16);
+  uVar14 = iVar18 * 4 + 0x7fU & 0xffffff80;
+  if ((((phVar11->m_stack).m_slabSize < (int)uVar14) ||
+      ((void *)((longlong)&phVar4->m_serialAndIndex + (longlong)(int)uVar14) !=
+       (phVar11->m_stack).m_cur)) || ((phVar11->m_stack).m_firstNonLifoEnd == phVar4)) {
+    hkLifoAllocator::slowBlockFree(&phVar11->m_stack,phVar4,uVar14);
   }
   else {
-    (phVar12->m_stack).m_cur = phVar5;
+    (phVar11->m_stack).m_cur = phVar4;
   }
-  phVar14 = hkMemHeapAllocator();
+  phVar13 = hkMemHeapAllocator();
   local_98 = 0;
   if (-1 < (int)local_94) {
-    hkMemoryAllocator::bufFree2(phVar14,local_a0,4,local_94 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar13,local_a0,4,local_94 & 0x3fffffff);
   }
   return;
 }
@@ -8388,7 +8400,8 @@ LAB_142e8dcab:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMotionMode param_3)
+hknpWorld::detachBodies
+          (hknpWorld *this,hknpBodyId *bodyIds,int numIds,UpdateMotionMode updateMotionMode)
 
 {
   undefined4 uVar1;
@@ -8410,47 +8423,47 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
   hknpBody *this_00;
   uint *puVar17;
   uint uVar18;
-  hknpBody *phVar19;
-  longlong lVar20;
-  ulonglong uVar21;
+  hknpBody *body;
+  longlong lVar19;
+  ulonglong uVar20;
   hknpMotion *this_01;
-  hknpMotionId hVar22;
-  ulonglong uVar23;
+  hknpMotionId p2;
+  ulonglong uVar21;
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
+  float fVar29;
+  float fVar38;
+  float fVar39;
   undefined1 auVar30 [16];
-  float fVar31;
-  float fVar40;
-  float fVar41;
+  undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
+  float fVar40;
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
-  float fVar42;
   undefined1 auVar36 [16];
   undefined1 auVar37 [16];
-  undefined1 auVar38 [16];
-  undefined1 auVar39 [16];
+  undefined1 auVar41 [16];
+  undefined1 auVar42 [16];
   undefined1 auVar43 [16];
   undefined1 auVar44 [16];
-  undefined1 auVar45 [16];
-  undefined1 auVar46 [16];
+  float fVar45;
+  float fVar46;
   float fVar47;
-  float fVar48;
-  float fVar49;
-  undefined1 auVar50 [16];
+  undefined1 auVar48 [16];
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM9 [64];
-  __m128 _Var51;
+  __m128 _Var49;
   undefined1 in_ZMM10 [64];
-  undefined1 auVar52 [64];
-  float fVar53;
-  float fVar54;
-  undefined1 auVar55 [64];
+  undefined1 auVar50 [64];
+  float fVar51;
+  float fVar52;
+  undefined1 auVar53 [64];
   undefined1 auStack_6f8 [32];
   uint *local_6d8;
   uint local_6d0;
@@ -8496,165 +8509,165 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
   local_6d8 = (uint *)0x0;
   local_6d0 = 0;
   local_6cc = 0x80000000;
-  local_6c8 = param_3;
-  local_670 = param_1;
+  local_6c8 = updateMotionMode;
+  local_670 = bodyIds;
   phVar9 = hkMemHeapAllocator();
-  auVar32 = in_ZMM9._0_16_;
-  auVar25 = in_ZMM6._0_16_;
-  auVar43 = in_ZMM10._0_16_;
-  if ((int)(local_6cc & 0x3fffffff) < param_2) {
+  auVar30 = in_ZMM9._0_16_;
+  auVar23 = in_ZMM6._0_16_;
+  auVar41 = in_ZMM10._0_16_;
+  if ((int)(local_6cc & 0x3fffffff) < numIds) {
     uVar11 = (local_6cc & 0x3fffffff) * 2;
     if (0x3ffffffe < uVar11) {
       uVar11 = 0x3ffffffe;
     }
-    uVar18 = param_2;
-    if (param_2 < (int)uVar11) {
+    uVar18 = numIds;
+    if (numIds < (int)uVar11) {
       uVar18 = uVar11;
     }
     hkArrayUtil::_reserve(phVar9,&local_6d8,uVar18,4);
-    auVar32 = in_ZMM9._0_16_;
-    auVar25 = in_ZMM6._0_16_;
-    auVar43 = in_ZMM10._0_16_;
+    auVar30 = in_ZMM9._0_16_;
+    auVar23 = in_ZMM6._0_16_;
+    auVar41 = in_ZMM10._0_16_;
   }
-  local_690 = (longlong)param_2;
-  if (0 < param_2) {
-    fVar54 = 1.0;
-    auVar55 = ZEXT464(0x3a83126f);
+  local_690 = (longlong)numIds;
+  if (0 < numIds) {
+    fVar52 = 1.0;
+    auVar53 = ZEXT464(0x3a83126f);
     uVar11 = 0x80000000;
     local_698 = 0;
-    fVar53 = 0.0;
-    local_88 = auVar43;
-    local_78 = auVar32;
-    local_48 = auVar25;
+    fVar51 = 0.0;
+    local_88 = auVar41;
+    local_78 = auVar30;
+    local_48 = auVar23;
     do {
       PVar3 = (this->m_signals).m_preSolve;
-      hVar15.m_serialAndIndex = param_1[local_698].m_serialAndIndex;
+      hVar15.m_serialAndIndex = bodyIds[local_698].m_serialAndIndex;
       local_6b0 = 0x10;
       local_6ae = 0x50200;
-      local_6a4 = (undefined1)param_3;
+      local_6a4 = (undefined1)updateMotionMode;
       local_6a8 = hVar15.m_serialAndIndex;
       if (PVar3 != (PreSolveSignal)0x0) {
         (**(code **)(*(longlong *)PVar3 + 0x18))(PVar3,&local_6b0);
       }
-      phVar19 = (hknpBody *)
-                ((ulonglong)(hVar15.m_serialAndIndex & 0xffffff) * 0xb0 +
-                *(longlong *)&this->field_0x20);
-      local_6b8 = phVar19;
-      if ((phVar19->m_nextAttachedBodyId).m_serialAndIndex != hVar15.m_serialAndIndex) {
-        hVar22 = phVar19->m_motionId;
-        lVar16 = (ulonglong)(uint)hVar22 * 0x80;
+      body = (hknpBody *)
+             ((ulonglong)(hVar15.m_serialAndIndex & 0xffffff) * 0xb0 +
+             *(longlong *)&this->field_0x20);
+      local_6b8 = body;
+      if ((body->m_nextAttachedBodyId).m_serialAndIndex != hVar15.m_serialAndIndex) {
+        p2 = body->m_motionId;
+        lVar16 = (ulonglong)(uint)p2 * 0x80;
         local_678 = (hknpMotion *)
                     (*(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8 + lVar16)
         ;
-        local_6c0 = hVar22;
+        local_6c0 = p2;
         hknpMotion::getAngularVelocity(local_678,(hkVector4f *)&local_5e8);
         hknpBodyManager::buildBodyMassProperties
                   ((hknpBodyManager *)&this->field_0x10,hVar15,&local_598);
         local_668.m_inertiaTensor.m_col0.m_quad._0_12_ = ZEXT812(0);
         local_668.m_inertiaTensor.m_col0.m_quad.m128_f32[3] = 0.0;
-        auVar52 = ZEXT1664((undefined1  [16])local_668.m_inertiaTensor.m_col0.m_quad);
+        auVar50 = ZEXT1664((undefined1  [16])local_668.m_inertiaTensor.m_col0.m_quad);
         local_668.m_centerOfMass.m_quad = g_vectorfConstants[6];
         local_668.m_volume = (float)CONCAT13(local_668.m_volume._3_1_,0x1ffff);
         local_668.m_inertiaTensor.m_col1.m_quad = g_vectorfConstants[0x23];
-        local_668.m_mass = fVar54;
+        local_668.m_mass = fVar52;
         local_668.m_inertiaTensor.m_col2.m_quad = local_668.m_inertiaTensor.m_col0.m_quad;
         local_618 = local_668.m_inertiaTensor.m_col0.m_quad;
-        hkQuaternionf::set((hkQuaternionf *)&local_608,(hkRotationImpl<float> *)phVar19);
-        local_5f8 = (phVar19->m_transform).m_translation.m_quad;
+        hkQuaternionf::set((hkQuaternionf *)&local_608,(hkRotationImpl<float> *)body);
+        local_5f8 = (body->m_transform).m_translation.m_quad;
         hkVector4f::setTransformedPos
                   (&local_668.m_inertiaTensor.m_col0,(hkQTransformf *)&local_608,
                    &local_598.m_centerOfMass);
-        auVar25 = vshufps_avx((undefined1  [16])local_598.m_majorAxisSpace.m_vec.m_quad,
+        auVar23 = vshufps_avx((undefined1  [16])local_598.m_majorAxisSpace.m_vec.m_quad,
                               (undefined1  [16])local_598.m_majorAxisSpace.m_vec.m_quad,0xc9);
-        auVar43._0_4_ = auVar25._0_4_ * local_608.m128_f32[0];
-        auVar43._4_4_ = auVar25._4_4_ * local_608.m128_f32[1];
-        auVar43._8_4_ = auVar25._8_4_ * local_608.m128_f32[2];
-        auVar43._12_4_ = auVar25._12_4_ * local_608.m128_f32[3];
-        auVar25 = vshufps_avx((undefined1  [16])local_608,(undefined1  [16])local_608,0xc9);
-        auVar32._0_4_ = auVar25._0_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._0_4_;
-        auVar32._4_4_ = auVar25._4_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._4_4_;
-        auVar32._8_4_ = auVar25._8_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._8_4_;
-        auVar32._12_4_ = auVar25._12_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._12_4_;
-        auVar33 = vsubps_avx(auVar43,auVar32);
-        auVar32 = vshufps_avx((undefined1  [16])local_608,(undefined1  [16])local_608,0xff);
-        auVar43 = vshufps_avx((undefined1  [16])local_598.m_majorAxisSpace.m_vec.m_quad,
+        auVar41._0_4_ = auVar23._0_4_ * local_608.m128_f32[0];
+        auVar41._4_4_ = auVar23._4_4_ * local_608.m128_f32[1];
+        auVar41._8_4_ = auVar23._8_4_ * local_608.m128_f32[2];
+        auVar41._12_4_ = auVar23._12_4_ * local_608.m128_f32[3];
+        auVar23 = vshufps_avx((undefined1  [16])local_608,(undefined1  [16])local_608,0xc9);
+        auVar30._0_4_ = auVar23._0_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._0_4_;
+        auVar30._4_4_ = auVar23._4_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._4_4_;
+        auVar30._8_4_ = auVar23._8_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._8_4_;
+        auVar30._12_4_ = auVar23._12_4_ * local_598.m_majorAxisSpace.m_vec.m_quad._12_4_;
+        auVar31 = vsubps_avx(auVar41,auVar30);
+        auVar30 = vshufps_avx((undefined1  [16])local_608,(undefined1  [16])local_608,0xff);
+        auVar41 = vshufps_avx((undefined1  [16])local_598.m_majorAxisSpace.m_vec.m_quad,
                               (undefined1  [16])local_598.m_majorAxisSpace.m_vec.m_quad,0xff);
-        auVar25 = vdpps_avx((undefined1  [16])local_608,
+        auVar23 = vdpps_avx((undefined1  [16])local_608,
                             (undefined1  [16])local_598.m_majorAxisSpace.m_vec.m_quad,0x7f);
-        auVar24._0_4_ = auVar43._0_4_ * auVar32._0_4_;
-        auVar24._4_4_ = auVar43._4_4_ * auVar32._4_4_;
-        auVar24._8_4_ = auVar43._8_4_ * auVar32._8_4_;
-        auVar24._12_4_ = auVar43._12_4_ * auVar32._12_4_;
-        auVar24 = vsubps_avx(auVar24,auVar25);
-        auVar25 = vshufps_avx(auVar33,auVar33,0xc9);
-        auVar33._0_4_ =
-             auVar25._0_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._0_4_ * auVar32._0_4_ +
-             local_608.m128_f32[0] * auVar43._0_4_;
-        auVar33._4_4_ =
-             auVar25._4_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._4_4_ * auVar32._4_4_ +
-             local_608.m128_f32[1] * auVar43._4_4_;
-        auVar33._8_4_ =
-             auVar25._8_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._8_4_ * auVar32._8_4_ +
-             local_608.m128_f32[2] * auVar43._8_4_;
-        auVar33._12_4_ =
-             auVar25._12_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._12_4_ * auVar32._12_4_ +
-             local_608.m128_f32[3] * auVar43._12_4_;
-        local_668.m_inertiaTensor.m_col1.m_quad = (__m128)vblendps_avx(auVar33,auVar24,8);
-        local_668.m_mass = fVar53;
-        if (local_598.m_mass != fVar53) {
-          local_668.m_mass = fVar54 / local_598.m_mass;
+        auVar22._0_4_ = auVar41._0_4_ * auVar30._0_4_;
+        auVar22._4_4_ = auVar41._4_4_ * auVar30._4_4_;
+        auVar22._8_4_ = auVar41._8_4_ * auVar30._8_4_;
+        auVar22._12_4_ = auVar41._12_4_ * auVar30._12_4_;
+        auVar22 = vsubps_avx(auVar22,auVar23);
+        auVar23 = vshufps_avx(auVar31,auVar31,0xc9);
+        auVar31._0_4_ =
+             auVar23._0_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._0_4_ * auVar30._0_4_ +
+             local_608.m128_f32[0] * auVar41._0_4_;
+        auVar31._4_4_ =
+             auVar23._4_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._4_4_ * auVar30._4_4_ +
+             local_608.m128_f32[1] * auVar41._4_4_;
+        auVar31._8_4_ =
+             auVar23._8_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._8_4_ * auVar30._8_4_ +
+             local_608.m128_f32[2] * auVar41._8_4_;
+        auVar31._12_4_ =
+             auVar23._12_4_ + local_598.m_majorAxisSpace.m_vec.m_quad._12_4_ * auVar30._12_4_ +
+             local_608.m128_f32[3] * auVar41._12_4_;
+        local_668.m_inertiaTensor.m_col1.m_quad = (__m128)vblendps_avx(auVar31,auVar22,8);
+        local_668.m_mass = fVar51;
+        if (local_598.m_mass != fVar51) {
+          local_668.m_mass = fVar52 / local_598.m_mass;
         }
-        auVar32 = vrcpps_avx((undefined1  [16])local_598.m_inertiaTensor.m_quad);
-        auVar27._0_4_ = auVar32._0_4_ * local_598.m_inertiaTensor.m_quad._0_4_;
-        auVar27._4_4_ = auVar32._4_4_ * local_598.m_inertiaTensor.m_quad._4_4_;
-        auVar27._8_4_ = auVar32._8_4_ * local_598.m_inertiaTensor.m_quad._8_4_;
-        auVar27._12_4_ = auVar32._12_4_ * local_598.m_inertiaTensor.m_quad._12_4_;
-        auVar25 = vcmpps_avx((undefined1  [16])auVar52._0_16_,
+        auVar30 = vrcpps_avx((undefined1  [16])local_598.m_inertiaTensor.m_quad);
+        auVar25._0_4_ = auVar30._0_4_ * local_598.m_inertiaTensor.m_quad._0_4_;
+        auVar25._4_4_ = auVar30._4_4_ * local_598.m_inertiaTensor.m_quad._4_4_;
+        auVar25._8_4_ = auVar30._8_4_ * local_598.m_inertiaTensor.m_quad._8_4_;
+        auVar25._12_4_ = auVar30._12_4_ * local_598.m_inertiaTensor.m_quad._12_4_;
+        auVar23 = vcmpps_avx((undefined1  [16])auVar50._0_16_,
                              (undefined1  [16])local_598.m_inertiaTensor.m_quad,0);
-        auVar43 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar27);
-        auVar44._0_4_ = ~auVar25._0_4_ & (uint)(auVar43._0_4_ * auVar32._0_4_);
-        auVar44._4_4_ = ~auVar25._4_4_ & (uint)(auVar43._4_4_ * auVar32._4_4_);
-        auVar44._8_4_ = ~auVar25._8_4_ & (uint)(auVar43._8_4_ * auVar32._8_4_);
-        auVar44._12_4_ = ~auVar25._12_4_ & (uint)(auVar43._12_4_ * auVar32._12_4_);
+        auVar41 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar25);
+        auVar42._0_4_ = ~auVar23._0_4_ & (uint)(auVar41._0_4_ * auVar30._0_4_);
+        auVar42._4_4_ = ~auVar23._4_4_ & (uint)(auVar41._4_4_ * auVar30._4_4_);
+        auVar42._8_4_ = ~auVar23._8_4_ & (uint)(auVar41._8_4_ * auVar30._8_4_);
+        auVar42._12_4_ = ~auVar23._12_4_ & (uint)(auVar41._12_4_ * auVar30._12_4_);
         local_668.m_centerOfMass.m_quad =
-             (__m128)vblendps_avx(auVar44,(undefined1  [16])g_vectorfConstants[6],8);
-        if ((*(byte *)&phVar19->m_flags & 4) != 0) {
-          local_668.m_mass = fVar53;
-          local_668.m_centerOfMass.m_quad = auVar52._0_16_;
+             (__m128)vblendps_avx(auVar42,(undefined1  [16])g_vectorfConstants[6],8);
+        if ((*(byte *)&body->m_flags & 4) != 0) {
+          local_668.m_mass = fVar51;
+          local_668.m_centerOfMass.m_quad = auVar50._0_16_;
         }
-        uVar21 = CONCAT44(0,hVar15.m_serialAndIndex & 0xffffff);
-        local_688._0_8_ = uVar21;
+        uVar20 = CONCAT44(0,hVar15.m_serialAndIndex & 0xffffff);
+        local_688._0_8_ = uVar20;
         local_668.m_volume =
              (float)CONCAT22(local_668.m_volume._2_2_,
                              *(undefined2 *)
                               (*(longlong *)
                                 &(this->m_bodyManager).m_bodyIndexToPrevBodyIdMap.field_0x8 + 4 +
-                              uVar21 * 8));
+                              uVar20 * 8));
         local_618.m128_f32 = local_5e8.m128_f32;
-        auVar32 = vsubps_avx((undefined1  [16])local_668.m_inertiaTensor.m_col0.m_quad,
+        auVar30 = vsubps_avx((undefined1  [16])local_668.m_inertiaTensor.m_col0.m_quad,
                              (undefined1  [16])(local_678->m_centerOfMass).m_quad);
-        auVar25 = vshufps_avx((undefined1  [16])local_5e8,(undefined1  [16])local_5e8,0xc9);
-        auVar45._0_4_ = auVar25._0_4_ * auVar32._0_4_;
-        auVar45._4_4_ = auVar25._4_4_ * auVar32._4_4_;
-        auVar45._8_4_ = auVar25._8_4_ * auVar32._8_4_;
-        auVar45._12_4_ = auVar25._12_4_ * auVar32._12_4_;
-        auVar25 = vshufps_avx(auVar32,auVar32,0xc9);
-        auVar34._0_4_ = auVar25._0_4_ * local_5e8.m128_f32[0];
-        auVar34._4_4_ = auVar25._4_4_ * local_5e8.m128_f32[1];
-        auVar34._8_4_ = auVar25._8_4_ * local_5e8.m128_f32[2];
-        auVar34._12_4_ = auVar25._12_4_ * local_5e8.m128_f32[3];
-        auVar25 = vsubps_avx(auVar34,auVar45);
-        auVar25 = vshufps_avx(auVar25,auVar25,0xc9);
+        auVar23 = vshufps_avx((undefined1  [16])local_5e8,(undefined1  [16])local_5e8,0xc9);
+        auVar43._0_4_ = auVar23._0_4_ * auVar30._0_4_;
+        auVar43._4_4_ = auVar23._4_4_ * auVar30._4_4_;
+        auVar43._8_4_ = auVar23._8_4_ * auVar30._8_4_;
+        auVar43._12_4_ = auVar23._12_4_ * auVar30._12_4_;
+        auVar23 = vshufps_avx(auVar30,auVar30,0xc9);
+        auVar32._0_4_ = auVar23._0_4_ * local_5e8.m128_f32[0];
+        auVar32._4_4_ = auVar23._4_4_ * local_5e8.m128_f32[1];
+        auVar32._8_4_ = auVar23._8_4_ * local_5e8.m128_f32[2];
+        auVar32._12_4_ = auVar23._12_4_ * local_5e8.m128_f32[3];
+        auVar23 = vsubps_avx(auVar32,auVar43);
+        auVar23 = vshufps_avx(auVar23,auVar23,0xc9);
         local_668.m_inertiaTensor.m_col2.m_quad._0_4_ =
-             auVar25._0_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[0];
+             auVar23._0_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[0];
         local_668.m_inertiaTensor.m_col2.m_quad._4_4_ =
-             auVar25._4_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[1];
+             auVar23._4_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[1];
         local_668.m_inertiaTensor.m_col2.m_quad._8_4_ =
-             auVar25._8_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[2];
+             auVar23._8_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[2];
         local_668.m_inertiaTensor.m_col2.m_quad._12_4_ =
-             auVar25._12_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[3];
+             auVar23._12_4_ + (local_678->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[3];
         (**(code **)(*(longlong *)this + 0x180))(this,&local_6c4,&local_668);
-        if (phVar19->m_broadPhaseId != 0xffffffff) {
+        if (body->m_broadPhaseId != 0xffffffff) {
           hknpMotion::syncSpeedLimits
                     ((hknpMotion *)
                      ((ulonglong)local_6c4 * 0x80 +
@@ -8666,7 +8679,7 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
                   ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,
                    (hknpBodyQuality *)
                    (&((this->m_defaultModifierSet).m_ptr)->m_contactImpulseEventCreator +
-                   (ulonglong)(byte)phVar19->m_qualityId * 6),phVar19);
+                   (ulonglong)(byte)body->m_qualityId * 6),body);
         this_01 = (hknpMotion *)
                   (*(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8 + lVar16);
         local_6a0 = 0;
@@ -8675,11 +8688,11 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
           local_608 = (this_01->m_orientation).m_vec.m_quad;
           local_5f8.m128_u64 = *(ulong64 (*) [2])&(this_01->m_centerOfMass).m_quad;
           if (local_6c8 == REBUILD_MASS_PROPERTIES) {
-            (**(code **)(*(longlong *)this + 0x198))(this,(ulonglong)(uint)hVar22);
+            (**(code **)(*(longlong *)this + 0x198))(this,(ulonglong)(uint)p2);
           }
           else if (local_6c8 == UPDATE_MASS_PROPERTIES) {
             hknpMotion::getInertiaWorld(this_01,(hkMatrix3Impl<float> *)&local_558);
-            phVar19 = local_6b8;
+            body = local_6b8;
             local_4e8.m_data = local_4d8;
             local_4e8.m_capacityAndFlags = 0x80000002;
             lVar16 = 2;
@@ -8688,11 +8701,11 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
               if (p_Var10 + -4 != (__m128 *)0x0) {
                 p_Var10[-4].m128_f32[0] = 0.0;
                 *(undefined4 *)((longlong)(p_Var10 + -4) + 4) = 0;
-                _Var51 = auVar52._0_16_;
-                p_Var10[-3] = _Var51;
-                p_Var10[-2] = _Var51;
-                p_Var10[-1] = _Var51;
-                *p_Var10 = _Var51;
+                _Var49 = auVar50._0_16_;
+                p_Var10[-3] = _Var49;
+                p_Var10[-2] = _Var49;
+                p_Var10[-1] = _Var49;
+                *p_Var10 = _Var49;
                 p_Var10[1] = g_vectorfConstants[0x20];
                 p_Var10[2] = g_vectorfConstants[0x21];
                 p_Var10[3] = g_vectorfConstants[0x22];
@@ -8715,19 +8728,19 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
             ;
             ((local_4e8.m_data)->m_properties).m_inertiaTensor.m_col2.m_quad.m128_u64[1] =
                  uStack_530;
-            auVar35._8_8_ = 0;
-            auVar35._0_8_ = *(ulonglong *)this_01->m_inverseInertia;
-            auVar25 = vpunpcklwd_avx((undefined1  [16])0x0,auVar35);
-            auVar25 = vshufps_avx(auVar25,auVar25,0xff);
-            auVar32 = vrcpps_avx(auVar25);
-            auVar28._0_4_ = auVar32._0_4_ * auVar25._0_4_;
-            auVar28._4_4_ = auVar32._4_4_ * auVar25._4_4_;
-            auVar28._8_4_ = auVar32._8_4_ * auVar25._8_4_;
-            auVar28._12_4_ = auVar32._12_4_ * auVar25._12_4_;
-            auVar43 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar28);
-            auVar25 = vcmpps_avx(auVar25,auVar52._0_16_,0);
+            auVar33._8_8_ = 0;
+            auVar33._0_8_ = *(ulonglong *)this_01->m_inverseInertia;
+            auVar23 = vpunpcklwd_avx((undefined1  [16])0x0,auVar33);
+            auVar23 = vshufps_avx(auVar23,auVar23,0xff);
+            auVar30 = vrcpps_avx(auVar23);
+            auVar26._0_4_ = auVar30._0_4_ * auVar23._0_4_;
+            auVar26._4_4_ = auVar30._4_4_ * auVar23._4_4_;
+            auVar26._8_4_ = auVar30._8_4_ * auVar23._8_4_;
+            auVar26._12_4_ = auVar30._12_4_ * auVar23._12_4_;
+            auVar41 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar26);
+            auVar23 = vcmpps_avx(auVar23,auVar50._0_16_,0);
             ((local_4e8.m_data)->m_properties).m_mass =
-                 (float)(~auVar25._0_4_ & (uint)(auVar43._0_4_ * auVar32._0_4_));
+                 (float)(~auVar23._0_4_ & (uint)(auVar41._0_4_ * auVar30._0_4_));
             uVar6 = (this_01->m_centerOfMass).m_quad.m128_u64[1];
             ((local_4e8.m_data)->m_properties).m_centerOfMass.m_quad.m128_u64[0] =
                  (this_01->m_centerOfMass).m_quad.m128_u64[0];
@@ -8741,76 +8754,76 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
             hkDiagonalizedMassProperties::unpack(&local_598,&local_4e8.m_data[1].m_properties);
             local_4e8.m_data[1].m_properties.m_mass =
                  (float)((uint)local_4e8.m_data[1].m_properties.m_mass ^ uVar11);
-            local_668.m_centerOfMass.m_quad = auVar52._0_16_;
+            local_668.m_centerOfMass.m_quad = auVar50._0_16_;
             fVar2 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[1];
             fVar14 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[2];
             fVar4 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[3];
             fVar5 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[0];
-            fVar47 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[1];
-            fVar48 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[2];
-            fVar49 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[3];
-            fVar31 = g_vectorfConstants[4].m128_f32[0];
-            fVar40 = g_vectorfConstants[4].m128_f32[1];
-            fVar41 = g_vectorfConstants[4].m128_f32[2];
-            fVar42 = g_vectorfConstants[4].m128_f32[3];
+            fVar45 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[1];
+            fVar46 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[2];
+            fVar47 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[3];
+            fVar29 = g_vectorfConstants[4].m128_f32[0];
+            fVar38 = g_vectorfConstants[4].m128_f32[1];
+            fVar39 = g_vectorfConstants[4].m128_f32[2];
+            fVar40 = g_vectorfConstants[4].m128_f32[3];
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[0] =
-                 fVar31 * local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[0]
+                 fVar29 * local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[0]
             ;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[1] =
-                 fVar40 * fVar2;
+                 fVar38 * fVar2;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[2] =
-                 fVar41 * fVar14;
+                 fVar39 * fVar14;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col0.m_quad.m128_f32[3] =
-                 fVar42 * fVar4;
+                 fVar40 * fVar4;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[0] =
-                 fVar31 * fVar5;
+                 fVar29 * fVar5;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[1] =
-                 fVar40 * fVar47;
+                 fVar38 * fVar45;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[2] =
-                 fVar41 * fVar48;
+                 fVar39 * fVar46;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col1.m_quad.m128_f32[3] =
-                 fVar42 * fVar49;
+                 fVar40 * fVar47;
             fVar2 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[1];
             fVar14 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[2];
             fVar4 = local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[3];
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[0] =
-                 fVar31 * local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[0]
+                 fVar29 * local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[0]
             ;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[1] =
-                 fVar40 * fVar2;
+                 fVar38 * fVar2;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[2] =
-                 fVar41 * fVar14;
+                 fVar39 * fVar14;
             local_4e8.m_data[1].m_properties.m_inertiaTensor.m_col2.m_quad.m128_f32[3] =
-                 fVar42 * fVar4;
-            uVar1 = *(undefined4 *)&(phVar19->m_transform).m_rotation.field_0x1c;
-            auVar25._4_4_ = uVar1;
-            auVar25._0_4_ = uVar1;
-            auVar25._8_4_ = uVar1;
-            auVar25._12_4_ = uVar1;
-            uVar1 = *(undefined4 *)&(phVar19->m_transform).m_rotation.field_0x2c;
-            auVar46._4_4_ = uVar1;
-            auVar46._0_4_ = uVar1;
-            auVar46._8_4_ = uVar1;
-            auVar46._12_4_ = uVar1;
-            uVar1 = *(undefined4 *)&(phVar19->m_transform).m_rotation.field_0xc;
-            auVar36._4_4_ = uVar1;
-            auVar36._0_4_ = uVar1;
-            auVar36._8_4_ = uVar1;
-            auVar36._12_4_ = uVar1;
-            auVar25 = vunpcklps_avx(auVar36,auVar25);
-            auVar32 = vunpcklps_avx(auVar46,auVar46);
-            _Var51 = (__m128)vmovlhps_avx(auVar25,auVar32);
-            local_4e8.m_data[1].m_properties.m_centerOfMass.m_quad = _Var51;
-            local_668.m_volume = fVar53;
-            local_668.m_mass = fVar53;
+                 fVar40 * fVar4;
+            uVar1 = *(undefined4 *)&(body->m_transform).m_rotation.field_0x1c;
+            auVar23._4_4_ = uVar1;
+            auVar23._0_4_ = uVar1;
+            auVar23._8_4_ = uVar1;
+            auVar23._12_4_ = uVar1;
+            uVar1 = *(undefined4 *)&(body->m_transform).m_rotation.field_0x2c;
+            auVar44._4_4_ = uVar1;
+            auVar44._0_4_ = uVar1;
+            auVar44._8_4_ = uVar1;
+            auVar44._12_4_ = uVar1;
+            uVar1 = *(undefined4 *)&(body->m_transform).m_rotation.field_0xc;
+            auVar34._4_4_ = uVar1;
+            auVar34._0_4_ = uVar1;
+            auVar34._8_4_ = uVar1;
+            auVar34._12_4_ = uVar1;
+            auVar23 = vunpcklps_avx(auVar34,auVar23);
+            auVar30 = vunpcklps_avx(auVar44,auVar44);
+            _Var49 = (__m128)vmovlhps_avx(auVar23,auVar30);
+            local_4e8.m_data[1].m_properties.m_centerOfMass.m_quad = _Var49;
+            local_668.m_volume = fVar51;
+            local_668.m_mass = fVar51;
             local_668.m_inertiaTensor.m_col0.m_quad = local_668.m_centerOfMass.m_quad;
             local_668.m_inertiaTensor.m_col1.m_quad = local_668.m_centerOfMass.m_quad;
             local_668.m_inertiaTensor.m_col2.m_quad = local_668.m_centerOfMass.m_quad;
             hkInertiaTensorComputer::combineMassProperties(&local_4e8,&local_668);
             hkDiagonalizedMassProperties::pack(&local_528,&local_668);
-            hkQuaternionf::set((hkQuaternionf *)&local_5d8,(hkRotationImpl<float> *)phVar19);
-            local_5d8._16_8_ = (phVar19->m_transform).m_translation.m_quad.m128_u64[0];
-            local_5d8._24_8_ = (phVar19->m_transform).m_translation.m_quad.m128_u64[1];
+            hkQuaternionf::set((hkQuaternionf *)&local_5d8,(hkRotationImpl<float> *)body);
+            local_5d8._16_8_ = (body->m_transform).m_translation.m_quad.m128_u64[0];
+            local_5d8._24_8_ = (body->m_transform).m_translation.m_quad.m128_u64[1];
             hknpMotion::setMassProperties(this_01,&local_528,&local_5d8);
             phVar9 = hkMemHeapAllocator();
             local_4e8.m_size = 0;
@@ -8823,73 +8836,73 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
           local_5a8 = (this_01->m_centerOfMass).m_quad.m128_u64[0];
           uStack_5a0 = (this_01->m_centerOfMass).m_quad.m128_u64[1];
           bVar7 = hkQTransformf::isApproximatelyEqual
-                            ((hkQTransformf *)&local_5b8,(hkQTransformf *)&local_608,auVar55._0_4_);
+                            ((hkQTransformf *)&local_5b8,(hkQTransformf *)&local_608,auVar53._0_4_);
           if (!bVar7) {
-            auVar43 = vsubps_avx((undefined1  [16])(this_01->m_centerOfMass).m_quad,
+            auVar41 = vsubps_avx((undefined1  [16])(this_01->m_centerOfMass).m_quad,
                                  (undefined1  [16])local_5f8);
-            auVar25 = *(undefined1 (*) [16])(this_01->m_linearVelocityAndSpeedLimit).m_quad.m128_f32
+            auVar23 = *(undefined1 (*) [16])(this_01->m_linearVelocityAndSpeedLimit).m_quad.m128_f32
             ;
-            auVar32 = vshufps_avx(auVar43,auVar43,0xc9);
-            auVar37._0_4_ = auVar32._0_4_ * local_5e8.m128_f32[0];
-            auVar37._4_4_ = auVar32._4_4_ * local_5e8.m128_f32[1];
-            auVar37._8_4_ = auVar32._8_4_ * local_5e8.m128_f32[2];
-            auVar37._12_4_ = auVar32._12_4_ * local_5e8.m128_f32[3];
-            auVar32 = vshufps_avx((undefined1  [16])local_5e8,(undefined1  [16])local_5e8,0xc9);
-            auVar29._0_4_ = auVar32._0_4_ * auVar43._0_4_;
-            auVar29._4_4_ = auVar32._4_4_ * auVar43._4_4_;
-            auVar29._8_4_ = auVar32._8_4_ * auVar43._8_4_;
-            auVar29._12_4_ = auVar32._12_4_ * auVar43._12_4_;
-            auVar32 = vsubps_avx(auVar37,auVar29);
-            auVar32 = vshufps_avx(auVar32,auVar32,0xc9);
-            auVar50._0_4_ = auVar32._0_4_ + auVar25._0_4_;
-            auVar50._4_4_ = auVar32._4_4_ + auVar25._4_4_;
-            auVar50._8_4_ = auVar32._8_4_ + auVar25._8_4_;
-            auVar50._12_4_ = auVar32._12_4_ + auVar25._12_4_;
-            auVar32 = vshufps_avx(auVar25,auVar25,0xff);
-            auVar43 = vdpps_avx(auVar50,auVar50,0x7f);
-            fVar2 = auVar32._0_4_;
-            auVar26._0_4_ = fVar2 * fVar2;
-            fVar14 = auVar32._4_4_;
-            auVar26._4_4_ = fVar14 * fVar14;
-            fVar4 = auVar32._8_4_;
-            auVar26._8_4_ = fVar4 * fVar4;
-            fVar5 = auVar32._12_4_;
-            auVar26._12_4_ = fVar5 * fVar5;
-            auVar32 = vcmpps_avx(auVar43,auVar26,2);
-            iVar8 = vmovmskps_avx(auVar32);
+            auVar30 = vshufps_avx(auVar41,auVar41,0xc9);
+            auVar35._0_4_ = auVar30._0_4_ * local_5e8.m128_f32[0];
+            auVar35._4_4_ = auVar30._4_4_ * local_5e8.m128_f32[1];
+            auVar35._8_4_ = auVar30._8_4_ * local_5e8.m128_f32[2];
+            auVar35._12_4_ = auVar30._12_4_ * local_5e8.m128_f32[3];
+            auVar30 = vshufps_avx((undefined1  [16])local_5e8,(undefined1  [16])local_5e8,0xc9);
+            auVar27._0_4_ = auVar30._0_4_ * auVar41._0_4_;
+            auVar27._4_4_ = auVar30._4_4_ * auVar41._4_4_;
+            auVar27._8_4_ = auVar30._8_4_ * auVar41._8_4_;
+            auVar27._12_4_ = auVar30._12_4_ * auVar41._12_4_;
+            auVar30 = vsubps_avx(auVar35,auVar27);
+            auVar30 = vshufps_avx(auVar30,auVar30,0xc9);
+            auVar48._0_4_ = auVar30._0_4_ + auVar23._0_4_;
+            auVar48._4_4_ = auVar30._4_4_ + auVar23._4_4_;
+            auVar48._8_4_ = auVar30._8_4_ + auVar23._8_4_;
+            auVar48._12_4_ = auVar30._12_4_ + auVar23._12_4_;
+            auVar30 = vshufps_avx(auVar23,auVar23,0xff);
+            auVar41 = vdpps_avx(auVar48,auVar48,0x7f);
+            fVar2 = auVar30._0_4_;
+            auVar24._0_4_ = fVar2 * fVar2;
+            fVar14 = auVar30._4_4_;
+            auVar24._4_4_ = fVar14 * fVar14;
+            fVar4 = auVar30._8_4_;
+            auVar24._8_4_ = fVar4 * fVar4;
+            fVar5 = auVar30._12_4_;
+            auVar24._12_4_ = fVar5 * fVar5;
+            auVar30 = vcmpps_avx(auVar41,auVar24,2);
+            iVar8 = vmovmskps_avx(auVar30);
             if (iVar8 == 0) {
-              auVar32 = vcmpps_avx(auVar43,auVar43,7);
-              iVar8 = vmovmskps_avx(auVar32);
+              auVar30 = vcmpps_avx(auVar41,auVar41,7);
+              iVar8 = vmovmskps_avx(auVar30);
               if (iVar8 != 0) {
-                auVar32 = vrsqrtps_avx(auVar43);
-                fVar47 = auVar32._0_4_;
-                fVar48 = auVar32._4_4_;
-                fVar49 = auVar32._8_4_;
-                fVar31 = auVar32._12_4_;
-                auVar38._0_4_ = fVar47 * auVar43._0_4_ * fVar47;
-                auVar38._4_4_ = fVar48 * auVar43._4_4_ * fVar48;
-                auVar38._8_4_ = fVar49 * auVar43._8_4_ * fVar49;
-                auVar38._12_4_ = fVar31 * auVar43._12_4_ * fVar31;
-                auVar32 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar38);
-                auVar39._0_4_ = auVar32._0_4_ * fVar47 * (float)0x3f000000;
-                auVar39._4_4_ = auVar32._4_4_ * fVar48 * (float)0x3f000000;
-                auVar39._8_4_ = auVar32._8_4_ * fVar49 * (float)0x3f000000;
-                auVar39._12_4_ = auVar32._12_4_ * fVar31 * (float)0x3f000000;
-                auVar32 = vcmpps_avx(auVar39,auVar39,7);
-                iVar8 = vmovmskps_avx(auVar32);
+                auVar30 = vrsqrtps_avx(auVar41);
+                fVar45 = auVar30._0_4_;
+                fVar46 = auVar30._4_4_;
+                fVar47 = auVar30._8_4_;
+                fVar29 = auVar30._12_4_;
+                auVar36._0_4_ = fVar45 * auVar41._0_4_ * fVar45;
+                auVar36._4_4_ = fVar46 * auVar41._4_4_ * fVar46;
+                auVar36._8_4_ = fVar47 * auVar41._8_4_ * fVar47;
+                auVar36._12_4_ = fVar29 * auVar41._12_4_ * fVar29;
+                auVar30 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar36);
+                auVar37._0_4_ = auVar30._0_4_ * fVar45 * (float)0x3f000000;
+                auVar37._4_4_ = auVar30._4_4_ * fVar46 * (float)0x3f000000;
+                auVar37._8_4_ = auVar30._8_4_ * fVar47 * (float)0x3f000000;
+                auVar37._12_4_ = auVar30._12_4_ * fVar29 * (float)0x3f000000;
+                auVar30 = vcmpps_avx(auVar37,auVar37,7);
+                iVar8 = vmovmskps_avx(auVar30);
                 if (iVar8 != 0) {
-                  auVar30._0_4_ = auVar39._0_4_ * fVar2 * auVar50._0_4_;
-                  auVar30._4_4_ = auVar39._4_4_ * fVar14 * auVar50._4_4_;
-                  auVar30._8_4_ = auVar39._8_4_ * fVar4 * auVar50._8_4_;
-                  auVar30._12_4_ = auVar39._12_4_ * fVar5 * auVar50._12_4_;
-                  _Var51 = (__m128)vblendps_avx(auVar30,auVar25,8);
-                  (this_01->m_linearVelocityAndSpeedLimit).m_quad = _Var51;
+                  auVar28._0_4_ = auVar37._0_4_ * fVar2 * auVar48._0_4_;
+                  auVar28._4_4_ = auVar37._4_4_ * fVar14 * auVar48._4_4_;
+                  auVar28._8_4_ = auVar37._8_4_ * fVar4 * auVar48._8_4_;
+                  auVar28._12_4_ = auVar37._12_4_ * fVar5 * auVar48._12_4_;
+                  _Var49 = (__m128)vblendps_avx(auVar28,auVar23,8);
+                  (this_01->m_linearVelocityAndSpeedLimit).m_quad = _Var49;
                 }
               }
             }
             else {
-              _Var51 = (__m128)vblendps_avx(auVar50,auVar25,8);
-              (this_01->m_linearVelocityAndSpeedLimit).m_quad = _Var51;
+              _Var49 = (__m128)vblendps_avx(auVar48,auVar23,8);
+              (this_01->m_linearVelocityAndSpeedLimit).m_quad = _Var49;
             }
             uVar18 = (this_01->m_firstAttachedBodyId).m_serialAndIndex;
             uVar12 = uVar18;
@@ -8904,10 +8917,10 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
                         );
               uVar12 = (this_00->m_nextAttachedBodyId).m_serialAndIndex;
             } while (uVar12 != uVar18);
-            uVar21 = local_688._0_8_;
+            uVar20 = local_688._0_8_;
           }
         }
-        if (phVar19->m_broadPhaseId != 0xffffffff) {
+        if (body->m_broadPhaseId != 0xffffffff) {
           if (local_690 < 0xb) {
             fVar2 = (float)(this_01->m_firstAttachedBodyId).m_serialAndIndex;
             local_4e8.m_data = local_4d8;
@@ -8917,7 +8930,7 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
             iVar8 = 0;
             local_688 = *(undefined1 (*) [16])
                          (*(longlong *)&(this->m_bodyManager).m_useBodyBacklinkBuffer +
-                         uVar21 * 0x10);
+                         uVar20 * 0x10);
             fVar14 = fVar2;
             do {
               lVar16 = *(longlong *)&this->field_0x20;
@@ -8926,7 +8939,7 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
                         *(longlong *)&(this->m_bodyManager).m_useBodyBacklinkBuffer);
               if (((plVar13[1] - local_688._0_8_ | local_688._8_8_ - *plVar13) & 0x8000008000800000U
                   ) == 0) {
-                lVar20 = (longlong)iVar8;
+                lVar19 = (longlong)iVar8;
                 uVar12 = iVar8 + 1;
                 if ((int)(uVar18 & 0x3fffffff) < (int)uVar12) {
                   uVar18 = (uVar18 & 0x3fffffff) * 2;
@@ -8942,13 +8955,13 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
                   iVar8 = local_4e8.m_size;
                 }
                 iVar8 = iVar8 + 1;
-                (&((local_4e8.m_data)->m_properties).m_mass)[lVar20 * 2] =
+                (&((local_4e8.m_data)->m_properties).m_mass)[lVar19 * 2] =
                      (float)hVar15.m_serialAndIndex;
-                (&((local_4e8.m_data)->m_properties).m_volume)[lVar20 * 2] = fVar14;
+                (&((local_4e8.m_data)->m_properties).m_volume)[lVar19 * 2] = fVar14;
                 uVar18 = local_4e8.m_capacityAndFlags;
                 local_4e8.m_size = iVar8;
               }
-              hVar22 = local_6c0;
+              p2 = local_6c0;
               fVar14 = *(float *)((ulonglong)((uint)fVar14 & 0xffffff) * 0xb0 + lVar16 + 0x78);
             } while (fVar14 != fVar2);
             if (iVar8 != 0) {
@@ -8957,48 +8970,47 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
               uVar18 = local_4e8.m_capacityAndFlags;
             }
             local_4e8.m_size = 0;
-            phVar19 = local_6b8;
+            body = local_6b8;
             if (-1 < (int)uVar18) {
               hkMemoryAllocator::bufFree2
                         ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,local_4e8.m_data,8,
                          uVar18 & 0x3fffffff);
-              phVar19 = local_6b8;
+              body = local_6b8;
             }
           }
           else {
             (**(code **)(*(longlong *)this + 0x170))(this,hVar15.m_serialAndIndex,0);
           }
         }
-        phVar19->m_collisionControl =
-             (hknpCollisionControl)((ushort)phVar19->m_collisionControl | 4);
+        body->m_collisionControl = (hknpCollisionControl)((ushort)body->m_collisionControl | 4);
         hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::fire
                   ((hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *)
                    &(this->m_signals).m_motionAllocated,
-                   (hknpWorld *)&this[-1].m_iwProfileStartCallback,hVar15,hVar22);
-        param_3 = local_6c8;
+                   (hknpWorld *)&this[-1].m_iwProfileStartCallback,hVar15,p2);
+        updateMotionMode = local_6c8;
         if (((ulonglong)(this->m_signals).m_bodyShapeChanged & 0xfffffffffffffffc) != 0) {
           phVar9 = hkMemHeapAllocator();
           if (local_6d0 == (local_6cc & 0x3fffffff)) {
             hkArrayUtil::_reserveMore(phVar9,&local_6d8,4);
           }
           if ((hknpMotionId *)(local_6d8 + (int)local_6d0) != (hknpMotionId *)0x0) {
-            *(hknpMotionId *)(local_6d8 + (int)local_6d0) = hVar22;
+            *(hknpMotionId *)(local_6d8 + (int)local_6d0) = p2;
           }
           local_6d0 = local_6d0 + 1;
-          param_3 = local_6c8;
+          updateMotionMode = local_6c8;
         }
       }
       local_698 = local_698 + 1;
-      param_1 = local_670;
+      bodyIds = local_670;
     } while (local_698 < local_690);
   }
-  uVar21 = 0;
-  uVar23 = (ulonglong)((longlong)(local_6d8 + (int)local_6d0) + (3 - (longlong)local_6d8)) >> 2;
+  uVar20 = 0;
+  uVar21 = (ulonglong)((longlong)(local_6d8 + (int)local_6d0) + (3 - (longlong)local_6d8)) >> 2;
   if (local_6d8 + (int)local_6d0 < local_6d8) {
-    uVar23 = 0;
+    uVar21 = 0;
   }
   puVar17 = local_6d8;
-  if (uVar23 != 0) {
+  if (uVar21 != 0) {
     do {
       uVar11 = *(uint *)((ulonglong)*puVar17 * 0x80 + 0x28 +
                         *(longlong *)&(this->m_bodyManager).m_bodiesToAddAsInactive.field_0x8);
@@ -9014,8 +9026,8 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
         bVar7 = true;
       }
       puVar17 = puVar17 + 1;
-      uVar21 = uVar21 + 1;
-    } while (uVar21 != uVar23);
+      uVar20 = uVar20 + 1;
+    } while (uVar20 != uVar21);
   }
   phVar9 = hkMemHeapAllocator();
   local_6d0 = 0;
@@ -9030,68 +9042,67 @@ hknpWorld::detachBodies(hknpWorld *this,hknpBodyId *param_1,int param_2,UpdateMo
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpEventSignal * __thiscall
-hknpWorld::getEventSignal(hknpWorld *this,Enum param_1,hknpBodyId param_2)
+hknpEventSignal * __thiscall hknpWorld::getEventSignal(hknpWorld *this,Enum eventType,hknpBodyId id)
 
 {
   uint uVar1;
   int iVar2;
   hknpEventDispatcher *this_00;
-  uint uVar3;
-  hknpEventSignal *phVar4;
-  hkMemoryAllocator *phVar5;
-  Entry *pEVar6;
-  uint uVar7;
-  longlong lVar8;
-  ushort uVar9;
-  int iVar10;
-  undefined2 *puVar11;
+  uint numElem;
+  hknpEventSignal *phVar3;
+  hkMemoryAllocator *mem;
+  Entry *pEVar4;
+  uint uVar5;
+  longlong lVar6;
+  ushort uVar7;
+  int iVar8;
+  undefined2 *puVar9;
   
   this_00 = (this->m_eventDispatcher).m_ptr;
-  if ((param_2.m_serialAndIndex & 0xffffff) == 0xffffff) {
-    phVar4 = hknpEventDispatcher::getSignal(this_00,param_1);
-    return phVar4;
+  if ((id.m_serialAndIndex & 0xffffff) == 0xffffff) {
+    phVar3 = hknpEventDispatcher::getSignal(this_00,eventType);
+    return phVar3;
   }
   uVar1 = *(uint *)&(this_00->m_world->m_bodyManager).m_bodies.m_objects.field_0x8;
   if (*(uint *)&(this_00->m_bodyToEntryMap).field_0x8 < uVar1) {
-    phVar5 = hkMemHeapAllocator();
-    uVar7 = *(uint *)&(this_00->m_bodyToEntryMap).field_0xc & 0x3fffffff;
-    if ((int)uVar7 < (int)uVar1) {
-      uVar7 = uVar7 * 2;
-      if (0x3ffffffe < uVar7) {
-        uVar7 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    uVar5 = *(uint *)&(this_00->m_bodyToEntryMap).field_0xc & 0x3fffffff;
+    if ((int)uVar5 < (int)uVar1) {
+      uVar5 = uVar5 * 2;
+      if (0x3ffffffe < uVar5) {
+        uVar5 = 0x3ffffffe;
       }
-      uVar3 = uVar1;
-      if ((int)uVar1 < (int)uVar7) {
-        uVar3 = uVar7;
+      numElem = uVar1;
+      if ((int)uVar1 < (int)uVar5) {
+        numElem = uVar5;
       }
-      hkArrayUtil::_reserve(phVar5,&this_00->m_bodyToEntryMap,uVar3,2);
+      hkArrayUtil::_reserve(mem,&this_00->m_bodyToEntryMap,numElem,2);
     }
     iVar2 = *(int *)&(this_00->m_bodyToEntryMap).field_0x8;
-    iVar10 = uVar1 - iVar2;
-    if (0 < iVar10) {
-      puVar11 = (undefined2 *)(*(longlong *)&this_00->m_bodyToEntryMap + (longlong)iVar2 * 2);
-      for (lVar8 = (longlong)iVar10; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *puVar11 = 0xffff;
-        puVar11 = puVar11 + 1;
+    iVar8 = uVar1 - iVar2;
+    if (0 < iVar8) {
+      puVar9 = (undefined2 *)(*(longlong *)&this_00->m_bodyToEntryMap + (longlong)iVar2 * 2);
+      for (lVar6 = (longlong)iVar8; lVar6 != 0; lVar6 = lVar6 + -1) {
+        *puVar9 = 0xffff;
+        puVar9 = puVar9 + 1;
       }
     }
     *(uint *)&(this_00->m_bodyToEntryMap).field_0x8 = uVar1;
   }
-  uVar9 = *(ushort *)
+  uVar7 = *(ushort *)
            (*(longlong *)&this_00->m_bodyToEntryMap +
-           (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 2);
-  if (uVar9 != 0xffff) {
+           (ulonglong)(id.m_serialAndIndex & 0xffffff) * 2);
+  if (uVar7 != 0xffff) {
     do {
-      pEVar6 = (Entry *)((ulonglong)uVar9 * 0x10 + *(longlong *)&this_00->m_entryPool);
-      if ((pEVar6->m_eventType).m_storage == (ushort)param_1) goto LAB_142f7b44d;
-      uVar9 = pEVar6->m_nextEntry;
-    } while (uVar9 != 0xffff);
+      pEVar4 = (Entry *)((ulonglong)uVar7 * 0x10 + *(longlong *)&this_00->m_entryPool);
+      if ((pEVar4->m_eventType).m_storage == (ushort)eventType) goto LAB_142f7b44d;
+      uVar7 = pEVar4->m_nextEntry;
+    } while (uVar7 != 0xffff);
   }
-  pEVar6 = hknpEventDispatcher::allocateEntry(this_00,param_2);
-  (pEVar6->m_eventType).m_storage = (ushort)param_1;
+  pEVar4 = hknpEventDispatcher::allocateEntry(this_00,id);
+  (pEVar4->m_eventType).m_storage = (ushort)eventType;
 LAB_142f7b44d:
-  return &pEVar6->m_signal;
+  return &pEVar4->m_signal;
 }
 
 
@@ -9100,7 +9111,7 @@ LAB_142f7b44d:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpEventSignal * __thiscall
-hknpWorld::getEventSignal(hknpWorld *this,Enum param_1,hknpParticlesColliderId param_2)
+hknpWorld::getEventSignal(hknpWorld *this,Enum eventType,hknpParticlesColliderId id)
 
 {
   hknpEventDispatcher *this_00;
@@ -9108,13 +9119,13 @@ hknpWorld::getEventSignal(hknpWorld *this,Enum param_1,hknpParticlesColliderId p
   hknpEventSignal *phVar2;
   
   lVar1 = (**(code **)(*(longlong *)&this->field_0x20 + 0x118))
-                    (&this->field_0x20,param_2.m_serialAndIndex);
+                    (&this->field_0x20,id.m_serialAndIndex);
   this_00 = (this->m_eventDispatcher).m_ptr;
   if ((*(uint *)(lVar1 + 0x168) & 0xffffff) != 0xffffff) {
-    phVar2 = hknpEventDispatcher::getSignal(this_00,param_1,(hknpBodyId)*(uint *)(lVar1 + 0x168));
+    phVar2 = hknpEventDispatcher::getSignal(this_00,eventType,(hknpBodyId)*(uint *)(lVar1 + 0x168));
     return phVar2;
   }
-  phVar2 = hknpEventDispatcher::getSignal(this_00,param_1);
+  phVar2 = hknpEventDispatcher::getSignal(this_00,eventType);
   return phVar2;
 }
 
@@ -9123,7 +9134,7 @@ hknpWorld::getEventSignal(hknpWorld *this,Enum param_1,hknpParticlesColliderId p
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::setEventDispatcher(hknpWorld *this,hknpEventDispatcher *param_1)
+void __thiscall hknpWorld::setEventDispatcher(hknpWorld *this,hknpEventDispatcher *eventDispatcher)
 
 {
   PreSolveSignal PVar1;
@@ -9139,22 +9150,22 @@ void __thiscall hknpWorld::setEventDispatcher(hknpWorld *this,hknpEventDispatche
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_18);
   }
   PVar2 = (this->m_signals).m_postCollide;
-  if (param_1 != (hknpEventDispatcher *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (eventDispatcher != (hknpEventDispatcher *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)eventDispatcher);
   }
   phVar3 = *(hkReferencedObject **)((longlong)PVar2 + 0x20);
   if (phVar3 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(phVar3);
   }
-  *(hknpEventDispatcher **)((longlong)PVar2 + 0x20) = param_1;
-  if (param_1 != (hknpEventDispatcher *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  *(hknpEventDispatcher **)((longlong)PVar2 + 0x20) = eventDispatcher;
+  if (eventDispatcher != (hknpEventDispatcher *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)eventDispatcher);
   }
   phVar3 = *(hkReferencedObject **)&(this->m_dirtyQualities).field_0x10;
   if (phVar3 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(phVar3);
   }
-  *(hknpEventDispatcher **)&(this->m_dirtyQualities).field_0x10 = param_1;
+  *(hknpEventDispatcher **)&(this->m_dirtyQualities).field_0x10 = eventDispatcher;
   return;
 }
 
@@ -9188,13 +9199,13 @@ void __thiscall hknpWorld::updateBroadPhase(hknpWorld *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::execute(hknpWorld *this,void *param_1,ulong64 param_2,
-                  _func___cdecl_void_hknpWorld_ptr_void_ptr_ulong64 *param_3)
+hknpWorld::execute(hknpWorld *this,void *object,ulong64 data,
+                  _func___cdecl_void_hknpWorld_ptr_void_ptr_ulong64 *fn)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e90f14. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_3)((hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1,param_2);
+  (*fn)((hknpWorld *)&this[-1].m_iwProfileStartCallback,object,data);
   return;
 }
 
@@ -9203,30 +9214,31 @@ hknpWorld::execute(hknpWorld *this,void *param_1,ulong64 param_2,
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::deactivateMotionIfNoAddedBodies(hknpWorldEx *this,hknpMotionId param_1)
+void __thiscall
+hknpWorldEx::deactivateMotionIfNoAddedBodies(hknpWorldEx *this,hknpMotionId motionId)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
   longlong lVar4;
-  hknpMotion *phVar5;
+  hknpMotion *motion;
   
-  if (param_1 != (hknpMotionId)0x0) {
-    phVar5 = (hknpMotion *)((longlong)(int)param_1 * 0x80 + *(longlong *)&this->field_0x178);
+  if (motionId != (hknpMotionId)0x0) {
+    motion = (hknpMotion *)((longlong)(int)motionId * 0x80 + *(longlong *)&this->field_0x178);
     bVar2 = false;
-    uVar1 = (phVar5->m_firstAttachedBodyId).m_serialAndIndex;
+    uVar1 = (motion->m_firstAttachedBodyId).m_serialAndIndex;
     uVar3 = uVar1;
     while( true ) {
       if ((uVar3 == uVar1) && (bVar2)) {
-        if ((phVar5->m_solverId).m_value != 0x7fffffff) {
+        if ((motion->m_solverId).m_value != 0x7fffffff) {
           hknpMotionManager::deactivateMotion
-                    ((hknpMotionManager *)&this->field_0x168,phVar5,param_1);
+                    ((hknpMotionManager *)&this->field_0x168,motion,motionId);
           return;
         }
         *(undefined4 *)
          (*(longlong *)(*(longlong *)&this->field_0x8e0 + 0x388) + 0x10 +
-         (longlong)(int)param_1 * 0x20) = 0xffffffff;
+         (longlong)(int)motionId * 0x20) = 0xffffffff;
         return;
       }
       lVar4 = (ulonglong)(uVar3 & 0xffffff) * 0xb0;
@@ -9247,7 +9259,7 @@ void __thiscall hknpWorldEx::deactivateMotionIfNoAddedBodies(hknpWorldEx *this,h
 
 void __thiscall
 hknpWorldEx::handleConstraintActivationMode
-          (hknpWorldEx *this,hknpBodyId param_1,hknpBodyId param_2,ActivationMode param_3)
+          (hknpWorldEx *this,hknpBodyId bodyIdA,hknpBodyId bodyIdB,ActivationMode activationMode)
 
 {
   longlong *plVar1;
@@ -9277,7 +9289,7 @@ hknpWorldEx::handleConstraintActivationMode
   if (this->field_0x8d8 == '\0') {
     return;
   }
-  uVar15 = param_1.m_serialAndIndex & 0xffffff;
+  uVar15 = bodyIdA.m_serialAndIndex & 0xffffff;
   if (uVar15 != 0xffffff) {
     if (*(uint *)&this->field_0x40 <= uVar15) {
       return;
@@ -9286,11 +9298,11 @@ hknpWorldEx::handleConstraintActivationMode
     if ((*(byte *)(lVar8 + 0x44) & 3) == 0) {
       return;
     }
-    if (*(uint *)(lVar8 + 0x70) != param_1.m_serialAndIndex) {
+    if (*(uint *)(lVar8 + 0x70) != bodyIdA.m_serialAndIndex) {
       return;
     }
   }
-  uVar16 = param_2.m_serialAndIndex & 0xffffff;
+  uVar16 = bodyIdB.m_serialAndIndex & 0xffffff;
   if (uVar16 != 0xffffff) {
     if (*(uint *)&this->field_0x40 <= uVar16) {
       return;
@@ -9299,7 +9311,7 @@ hknpWorldEx::handleConstraintActivationMode
     if ((*(byte *)(lVar8 + 0x44) & 3) == 0) {
       return;
     }
-    if (*(uint *)(lVar8 + 0x70) != param_2.m_serialAndIndex) {
+    if (*(uint *)(lVar8 + 0x70) != bodyIdB.m_serialAndIndex) {
       return;
     }
   }
@@ -9310,43 +9322,43 @@ hknpWorldEx::handleConstraintActivationMode
   if ((((uVar15 != 0xffffff) && (uVar15 < *(uint *)&this->field_0x40)) &&
       (lVar8 = (ulonglong)uVar15 * 0xb0 + *(longlong *)&this->field_0x38,
       (*(byte *)(lVar8 + 0x44) & 3) != 0)) &&
-     (((*(uint *)(lVar8 + 0x70) == param_1.m_serialAndIndex &&
+     (((*(uint *)(lVar8 + 0x70) == bodyIdA.m_serialAndIndex &&
        (iVar3 = *(int *)(*(longlong *)&this->field_0x138 +
-                        (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 4), iVar3 != -1)) &&
+                        (ulonglong)(bodyIdA.m_serialAndIndex & 0xffffff) * 4), iVar3 != -1)) &&
       (*(int *)(*(longlong *)&this->field_0x128 + 4 + (longlong)iVar3 * 0xc) != -1)))) {
     if (uVar16 == 0xffffff) goto LAB_142e92ff9;
     phVar6 = hkMemHeapAllocator();
     if (local_58 == (local_54 & 0x3fffffff)) {
       hkArrayUtil::_reserveMore(phVar6,&local_60,4);
     }
-    local_60[(int)local_58].m_serialAndIndex = param_1.m_serialAndIndex;
+    local_60[(int)local_58].m_serialAndIndex = bodyIdA.m_serialAndIndex;
     local_58 = local_58 + 1;
   }
   if (((uVar16 != 0xffffff) && (uVar16 < *(uint *)&this->field_0x40)) &&
      (((lVar8 = (ulonglong)uVar16 * 0xb0 + *(longlong *)&this->field_0x38,
        (*(byte *)(lVar8 + 0x44) & 3) != 0 &&
-       (((*(uint *)(lVar8 + 0x70) == param_2.m_serialAndIndex &&
+       (((*(uint *)(lVar8 + 0x70) == bodyIdB.m_serialAndIndex &&
          (iVar3 = *(int *)(*(longlong *)&this->field_0x138 +
-                          (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 4), iVar3 != -1)) &&
+                          (ulonglong)(bodyIdB.m_serialAndIndex & 0xffffff) * 4), iVar3 != -1)) &&
         (*(int *)(*(longlong *)&this->field_0x128 + 4 + (longlong)iVar3 * 0xc) != -1)))) &&
       (uVar15 != 0xffffff)))) {
     phVar6 = hkMemHeapAllocator();
     if (local_58 == (local_54 & 0x3fffffff)) {
       hkArrayUtil::_reserveMore(phVar6,&local_60,4);
     }
-    local_60[(int)local_58].m_serialAndIndex = param_2.m_serialAndIndex;
+    local_60[(int)local_58].m_serialAndIndex = bodyIdB.m_serialAndIndex;
     local_58 = local_58 + 1;
   }
 LAB_142e92ff9:
   if (local_58 != 0) {
     iVar3 = *(int *)(*(longlong *)&this->field_0x138 +
-                    (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 4);
+                    (ulonglong)(bodyIdA.m_serialAndIndex & 0xffffff) * 4);
     AVar11 = ACTIVATE;
     if (iVar3 != -1) {
       AVar11 = (uint)*(ushort *)(*(longlong *)&this->field_0x128 + 8 + (longlong)iVar3 * 0xc);
     }
     iVar3 = *(int *)(*(longlong *)&this->field_0x138 +
-                    (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 4);
+                    (ulonglong)(bodyIdB.m_serialAndIndex & 0xffffff) * 4);
     if (iVar3 == -1) {
       bVar9 = 0;
     }
@@ -9355,10 +9367,11 @@ LAB_142e92ff9:
     }
     AVar5 = ACTIVATE;
     if (((bVar9 | (byte)AVar11) & 1) == 0) {
-      AVar5 = param_3;
+      AVar5 = activationMode;
     }
-    param_3 = AVar5;
-    hknpWorld::addBodies((hknpWorld *)&this->field_0x18,local_60,local_58,ADD_BODY_NOW,param_3);
+    activationMode = AVar5;
+    hknpWorld::addBodies
+              ((hknpWorld *)&this->field_0x18,local_60,local_58,ADD_BODY_NOW,activationMode);
     uVar10 = uVar14;
     uVar13 = uVar14;
     if (0 < (int)local_58) {
@@ -9399,38 +9412,38 @@ LAB_142e92ff9:
   if (-1 < (int)local_54) {
     hkMemoryAllocator::bufFree2(phVar6,local_60,4,local_54 & 0x3fffffff);
   }
-  if (param_3 == ACTIVATE) {
+  if (activationMode == ACTIVATE) {
     uVar10 = uVar14;
     if (uVar15 != 0xffffff) {
       uVar10 = (ulonglong)
-               ((*(uint *)((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
+               ((*(uint *)((ulonglong)(bodyIdA.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
                           *(longlong *)&this->field_0x38) & 9) == 0);
     }
     if (uVar16 != 0xffffff) {
       uVar14 = (ulonglong)
-               ((*(uint *)((ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
+               ((*(uint *)((ulonglong)(bodyIdB.m_serialAndIndex & 0xffffff) * 0xb0 + 0x44 +
                           *(longlong *)&this->field_0x38) & 9) == 0);
     }
     if ((char)uVar10 != '\0') {
-      hknpWorld::setBodyActivationState((hknpWorld *)&this->field_0x18,param_1,ACTIVE);
+      hknpWorld::setBodyActivationState((hknpWorld *)&this->field_0x18,bodyIdA,ACTIVE);
     }
     if ((char)uVar14 != '\0') {
-      hknpWorld::setBodyActivationState((hknpWorld *)&this->field_0x18,param_2,ACTIVE);
+      hknpWorld::setBodyActivationState((hknpWorld *)&this->field_0x18,bodyIdB,ACTIVE);
     }
   }
   if ((uVar15 != 0xffffff) && (uVar15 < *(uint *)&this->field_0x40)) {
     lVar8 = *(longlong *)&this->field_0x38;
     if ((((*(byte *)((ulonglong)uVar15 * 0xb0 + 0x44 + lVar8) & 3) != 0) &&
-        ((*(uint *)((ulonglong)uVar15 * 0xb0 + 0x70 + lVar8) == param_1.m_serialAndIndex &&
-         (*(int *)((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 + lVar8) != -1))))
+        ((*(uint *)((ulonglong)uVar15 * 0xb0 + 0x70 + lVar8) == bodyIdA.m_serialAndIndex &&
+         (*(int *)((ulonglong)(bodyIdA.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 + lVar8) != -1))))
        && ((uVar16 != 0xffffff &&
            ((((uVar16 < *(uint *)&this->field_0x40 &&
               ((*(byte *)((ulonglong)uVar16 * 0xb0 + 0x44 + lVar8) & 3) != 0)) &&
-             (*(uint *)((ulonglong)uVar16 * 0xb0 + 0x70 + lVar8) == param_2.m_serialAndIndex)) &&
-            (*(int *)((ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 + lVar8) != -1)
+             (*(uint *)((ulonglong)uVar16 * 0xb0 + 0x70 + lVar8) == bodyIdB.m_serialAndIndex)) &&
+            (*(int *)((ulonglong)(bodyIdB.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 + lVar8) != -1)
             ))))) {
       hknpDeactivationManager::ensureLinked
-                (*(hknpDeactivationManager **)&this->field_0x8e0,param_1,param_2);
+                (*(hknpDeactivationManager **)&this->field_0x8e0,bodyIdA,bodyIdB);
     }
   }
   return;
@@ -9440,7 +9453,7 @@ LAB_142e92ff9:
 // 142E97AE0  synchronizeConstrainedBodiesAsActiveOrInactive  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworld.cpp:2781)
 
 void __thiscall
-hknpWorldEx::synchronizeConstrainedBodiesAsActiveOrInactive(hknpWorldEx *this,hknpBodyId param_1)
+hknpWorldEx::synchronizeConstrainedBodiesAsActiveOrInactive(hknpWorldEx *this,hknpBodyId bodyId)
 
 {
   longlong lVar1;
@@ -9450,43 +9463,43 @@ hknpWorldEx::synchronizeConstrainedBodiesAsActiveOrInactive(hknpWorldEx *this,hk
   longlong lVar5;
   uint *puVar6;
   uint uVar7;
-  hknpBodyId hVar8;
-  uint uVar9;
+  hknpBodyId bodyB;
+  uint uVar8;
   
   if (this->field_0x8d8 != '\0') {
-    uVar9 = param_1.m_serialAndIndex & 0xffffff;
+    uVar8 = bodyId.m_serialAndIndex & 0xffffff;
     lVar1 = *(longlong *)&this->field_0x4a8;
     lVar2 = *(longlong *)(lVar1 + 8);
-    if ((uVar9 < *(uint *)(lVar1 + 0x98)) &&
+    if ((uVar8 < *(uint *)(lVar1 + 0x98)) &&
        (uVar7 = *(uint *)(*(longlong *)(lVar1 + 0x90) +
-                         (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 4) & 0xffffff,
+                         (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4) & 0xffffff,
        uVar7 != 0xffffff)) {
       do {
-        if ((*(uint *)(lVar2 + (ulonglong)uVar7 * 0x48) == param_1.m_serialAndIndex) ||
-           (*(uint *)(lVar2 + 4 + (ulonglong)uVar7 * 0x48) == param_1.m_serialAndIndex)) {
+        if ((*(uint *)(lVar2 + (ulonglong)uVar7 * 0x48) == bodyId.m_serialAndIndex) ||
+           (*(uint *)(lVar2 + 4 + (ulonglong)uVar7 * 0x48) == bodyId.m_serialAndIndex)) {
           do {
             if (uVar7 == 0x7fffffff) {
               return;
             }
             uVar4 = (ulonglong)uVar7;
             if ((*(byte *)(lVar2 + 0x22 + uVar4 * 0x48) & 4) != 0) {
-              hVar8.m_serialAndIndex = *(uint *)(lVar2 + uVar4 * 0x48);
-              if (param_1.m_serialAndIndex == hVar8.m_serialAndIndex) {
-                hVar8.m_serialAndIndex = *(uint *)(lVar2 + 4 + uVar4 * 0x48);
+              bodyB.m_serialAndIndex = *(uint *)(lVar2 + uVar4 * 0x48);
+              if (bodyId.m_serialAndIndex == bodyB.m_serialAndIndex) {
+                bodyB.m_serialAndIndex = *(uint *)(lVar2 + 4 + uVar4 * 0x48);
               }
-              uVar3 = hVar8.m_serialAndIndex & 0xffffff;
+              uVar3 = bodyB.m_serialAndIndex & 0xffffff;
               if ((((uVar3 != 0xffffff) && (uVar3 < *(uint *)&this->field_0x40)) &&
                   (lVar5 = (ulonglong)uVar3 * 0xb0 + *(longlong *)&this->field_0x38,
                   (*(byte *)(lVar5 + 0x44) & 3) != 0)) &&
-                 ((*(uint *)(lVar5 + 0x70) == hVar8.m_serialAndIndex &&
-                  (*(int *)((ulonglong)(hVar8.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 +
+                 ((*(uint *)(lVar5 + 0x70) == bodyB.m_serialAndIndex &&
+                  (*(int *)((ulonglong)(bodyB.m_serialAndIndex & 0xffffff) * 0xb0 + 0x74 +
                            *(longlong *)&this->field_0x38) != -1)))) {
                 hknpDeactivationManager::ensureLinked
-                          (*(hknpDeactivationManager **)&this->field_0x8e0,param_1,hVar8);
+                          (*(hknpDeactivationManager **)&this->field_0x8e0,bodyId,bodyB);
               }
             }
             puVar6 = (uint *)(*(longlong *)(lVar1 + 0xa8) + (longlong)(int)uVar7 * 8);
-            if ((*(uint *)(lVar2 + (longlong)(int)uVar7 * 0x48) & 0xffffff) != uVar9) {
+            if ((*(uint *)(lVar2 + (longlong)(int)uVar7 * 0x48) & 0xffffff) != uVar8) {
               puVar6 = puVar6 + 1;
             }
             uVar7 = *puVar6;
@@ -9494,11 +9507,10 @@ hknpWorldEx::synchronizeConstrainedBodiesAsActiveOrInactive(hknpWorldEx *this,hk
               if (uVar7 == 0x7fffffff) {
                 return;
               }
-              if ((*(uint *)(lVar2 + (ulonglong)uVar7 * 0x48) == param_1.m_serialAndIndex) ||
-                 (*(uint *)(lVar2 + 4 + (ulonglong)uVar7 * 0x48) == param_1.m_serialAndIndex))
-              break;
+              if ((*(uint *)(lVar2 + (ulonglong)uVar7 * 0x48) == bodyId.m_serialAndIndex) ||
+                 (*(uint *)(lVar2 + 4 + (ulonglong)uVar7 * 0x48) == bodyId.m_serialAndIndex)) break;
               puVar6 = (uint *)(*(longlong *)(lVar1 + 0xa8) + (longlong)(int)uVar7 * 8);
-              if ((*(uint *)(lVar2 + (longlong)(int)uVar7 * 0x48) & 0xffffff) != uVar9) {
+              if ((*(uint *)(lVar2 + (longlong)(int)uVar7 * 0x48) & 0xffffff) != uVar8) {
                 puVar6 = puVar6 + 1;
               }
               uVar7 = *puVar6;
@@ -9506,7 +9518,7 @@ hknpWorldEx::synchronizeConstrainedBodiesAsActiveOrInactive(hknpWorldEx *this,hk
           } while( true );
         }
         puVar6 = (uint *)(*(longlong *)(lVar1 + 0xa8) + (longlong)(int)uVar7 * 8);
-        if ((*(uint *)(lVar2 + (longlong)(int)uVar7 * 0x48) & 0xffffff) != uVar9) {
+        if ((*(uint *)(lVar2 + (longlong)(int)uVar7 * 0x48) & 0xffffff) != uVar8) {
           puVar6 = puVar6 + 1;
         }
         uVar7 = *puVar6;
@@ -9523,8 +9535,9 @@ hknpWorldEx::synchronizeConstrainedBodiesAsActiveOrInactive(hknpWorldEx *this,hk
 
 void __thiscall
 hknpWorld::addConstraint
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          ActivationMode param_2)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,
+          ActivationMode activationMode)
 
 {
   uint *puVar1;
@@ -9537,25 +9550,25 @@ hknpWorld::addConstraint
   undefined1 local_c;
   
   PVar2 = (this->m_signals).m_preSolve;
-  local_c = (undefined1)param_2;
+  local_c = (undefined1)activationMode;
   local_16 = 0x2e0200;
   local_18 = 0x10;
-  local_10 = param_1.m_value;
+  local_10 = constraintId.m_value;
   if (PVar2 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_18);
   }
   this_00 = (hknpConstraintManager *)(this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
   lVar3 = *(longlong *)&(this_00->m_constraints).m_objects;
-  puVar1 = (uint *)(lVar3 + (longlong)(int)param_1.m_value * 0x48);
-  if ((~(*(ushort *)(lVar3 + 0x22 + (longlong)(int)param_1.m_value * 0x48) >> 2) & 1) != 0) {
-    hknpConstraintManager::addConstraint(this_00,param_1);
+  puVar1 = (uint *)(lVar3 + (longlong)(int)constraintId.m_value * 0x48);
+  if ((~(*(ushort *)(lVar3 + 0x22 + (longlong)(int)constraintId.m_value * 0x48) >> 2) & 1) != 0) {
+    hknpConstraintManager::addConstraint(this_00,constraintId);
     hknpWorldEx::handleConstraintActivationMode
               ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,(hknpBodyId)*puVar1,
-               (hknpBodyId)puVar1[1],param_2);
+               (hknpBodyId)puVar1[1],activationMode);
     hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::fire
               ((hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
                 *)&(this->m_signals).m_constraintBufferChanged,
-               (hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1);
+               (hknpWorld *)&this[-1].m_iwProfileStartCallback,constraintId);
   }
   return;
 }
@@ -9567,8 +9580,9 @@ hknpWorld::addConstraint
 
 void __thiscall
 hknpWorld::removeConstraint
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          ActivationMode param_2)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,
+          ActivationMode activationMode)
 
 {
   uint *puVar1;
@@ -9583,23 +9597,23 @@ hknpWorld::removeConstraint
   PVar2 = (this->m_signals).m_preSolve;
   local_16 = 0x2d0200;
   local_18 = 0x10;
-  local_c = (undefined1)param_2;
-  local_10 = param_1.m_value;
+  local_c = (undefined1)activationMode;
+  local_10 = constraintId.m_value;
   if (PVar2 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_18);
   }
   this_00 = (hknpConstraintManager *)(this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_;
   lVar3 = *(longlong *)&(this_00->m_constraints).m_objects;
-  puVar1 = (uint *)(lVar3 + (longlong)(int)param_1.m_value * 0x48);
-  if ((*(byte *)(lVar3 + 0x22 + (longlong)(int)param_1.m_value * 0x48) & 4) != 0) {
-    hknpConstraintManager::removeConstraint(this_00,param_1);
+  puVar1 = (uint *)(lVar3 + (longlong)(int)constraintId.m_value * 0x48);
+  if ((*(byte *)(lVar3 + 0x22 + (longlong)(int)constraintId.m_value * 0x48) & 4) != 0) {
+    hknpConstraintManager::removeConstraint(this_00,constraintId);
     hknpWorldEx::handleConstraintActivationMode
               ((hknpWorldEx *)&this[-1].m_iwProfileStartCallback,(hknpBodyId)*puVar1,
-               (hknpBodyId)puVar1[1],param_2);
+               (hknpBodyId)puVar1[1],activationMode);
     hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::fire
               ((hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
                 *)&(this->m_signals).m_constraintAllocated,
-               (hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1);
+               (hknpWorld *)&this[-1].m_iwProfileStartCallback,constraintId);
   }
   return;
 }
@@ -9610,7 +9624,7 @@ hknpWorld::removeConstraint
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> __thiscall
-hknpWorld::allocateConstraintGroup(hknpWorld *this,uchar param_1)
+hknpWorld::allocateConstraintGroup(hknpWorld *this,uchar microStepMultiplier)
 
 {
   undefined7 in_register_00000011;
@@ -9618,9 +9632,9 @@ hknpWorld::allocateConstraintGroup(hknpWorld *this,uchar param_1)
   
   hknpConstraintManager::allocateConstraintGroup
             ((hknpConstraintManager *)(this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_
-             ,param_1,in_R8D);
+             ,microStepMultiplier,in_R8D);
   return (hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant>)
-         (uint)CONCAT71(in_register_00000011,param_1);
+         (uint)CONCAT71(in_register_00000011,microStepMultiplier);
 }
 
 
@@ -9631,12 +9645,12 @@ hknpWorld::allocateConstraintGroup(hknpWorld *this,uchar param_1)
 void __thiscall
 hknpWorld::destroyConstraintGroup
           (hknpWorld *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_1)
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> groupId)
 
 {
   hknpConstraintManager::destroyConstraintGroup
             ((hknpConstraintManager *)(this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_
-             ,param_1);
+             ,groupId);
   return;
 }
 
@@ -9646,20 +9660,20 @@ hknpWorld::destroyConstraintGroup
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkSecondaryCommandDispatcher * __thiscall
-hknpWorld::setTraceDispatcher(hknpWorld *this,hkSecondaryCommandDispatcher *param_1)
+hknpWorld::setTraceDispatcher(hknpWorld *this,hkSecondaryCommandDispatcher *dispatcher)
 
 {
   hkReferencedObject *this_00;
   
-  if (param_1 != (hkSecondaryCommandDispatcher *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (dispatcher != (hkSecondaryCommandDispatcher *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)dispatcher);
   }
   this_00 = (hkReferencedObject *)(this->m_traceDispatcher).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (this->m_traceDispatcher).m_ptr = param_1;
-  return param_1;
+  (this->m_traceDispatcher).m_ptr = dispatcher;
+  return dispatcher;
 }
 
 
@@ -10174,7 +10188,7 @@ void __thiscall hknpWorld::checkConsistency(hknpWorld *this)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::preCollide(hknpWorldEx *this,hknpStepInput *param_1)
+void __thiscall hknpWorldEx::preCollide(hknpWorldEx *this,hknpStepInput *stepInput)
 
 {
   int iVar1;
@@ -10207,7 +10221,7 @@ void __thiscall hknpWorldEx::preCollide(hknpWorldEx *this,hknpStepInput *param_1
     *(undefined4 *)&this->field_0xa50 = 1;
     hkSignal2<hknpWorld_*,hknpStepInput_const_&>::fire
               ((hkSignal2<hknpWorld_*,hknpStepInput_const_&> *)&this->field_0xa10,(hknpWorld *)this,
-               param_1);
+               stepInput);
     *(undefined4 *)&this->field_0xa50 = 2;
     hknpWorld::commitAddBodies((hknpWorld *)&this->field_0x18);
     if (this_00 != (hkMonitorStream *)0x0) {
@@ -10323,13 +10337,13 @@ LAB_142e94473:
   if (*(hknpVariableTimeStepUtil **)&this->field_0x8c8 == (hknpVariableTimeStepUtil *)0x0) {
     hknpSolverInfo::setStepInfo
               ((hknpSolverInfo *)&this->field_0x750,(hkVector4f *)&this->field_0xac0,
-               param_1->m_deltaTime,param_1->m_followingStepMaxDeltaTime,*(int *)&this->field_0x828,
-               *(int *)&this->field_0x830);
+               stepInput->m_deltaTime,stepInput->m_followingStepMaxDeltaTime,
+               *(int *)&this->field_0x828,*(int *)&this->field_0x830);
   }
   else {
     hknpVariableTimeStepUtil::calcSolverInfo
               (*(hknpVariableTimeStepUtil **)&this->field_0x8c8,(hkVector4f *)&this->field_0xac0,
-               param_1->m_deltaTime,param_1->m_followingStepMaxDeltaTime,
+               stepInput->m_deltaTime,stepInput->m_followingStepMaxDeltaTime,
                (hknpSolverInfo *)&this->field_0x750);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -10372,11 +10386,11 @@ LAB_142e94473:
       this_02 = phVar5;
     }
     *(hknpSimulationContext **)&this->field_0xb50 = this_02;
-    hknpSimulationContext::init(this_02,this,param_1->m_numThreads);
+    hknpSimulationContext::init(this_02,this,stepInput->m_numThreads);
   }
   else {
     hknpSimulationContext::beginStep
-              (*(hknpSimulationContext **)&this->field_0xb50,this,param_1->m_numThreads);
+              (*(hknpSimulationContext **)&this->field_0xb50,this,stepInput->m_numThreads);
   }
   *(undefined4 *)&this->field_0xa50 = 4;
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -10393,11 +10407,12 @@ LAB_142e94473:
 
 void __thiscall
 hknpWorld::setIWProfileCallbacks
-          (hknpWorld *this,_func___cdecl_void_char_ptr *param_1,_func___cdecl_void *param_2)
+          (hknpWorld *this,_func___cdecl_void_char_ptr *startCallback,
+          _func___cdecl_void *endCallback)
 
 {
-  this->m_iwProfileStartCallback = param_1;
-  this->m_iwProfileEndCallback = param_2;
+  this->m_iwProfileStartCallback = startCallback;
+  this->m_iwProfileEndCallback = endCallback;
   return;
 }
 
@@ -10406,13 +10421,13 @@ hknpWorld::setIWProfileCallbacks
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::iwProfileStart(hknpWorld *this,char *param_1)
+void __thiscall hknpWorld::iwProfileStart(hknpWorld *this,char *name)
 
 {
   if (this->m_iwProfileStartCallback != (_func___cdecl_void_char_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142e937ff. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*this->m_iwProfileStartCallback)(param_1);
+    (*this->m_iwProfileStartCallback)(name);
     return;
   }
   return;
@@ -10442,7 +10457,7 @@ void __thiscall hknpWorld::iwProfileEnd(hknpWorld *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::generateCollideTasks(hknpWorld *this,hknpStepInput *param_1,hknpTaskGraph *param_2)
+hknpWorld::generateCollideTasks(hknpWorld *this,hknpStepInput *stepInput,hknpTaskGraph *taskGraph)
 
 {
   hkSecondaryCommandDispatcher *phVar1;
@@ -10452,12 +10467,12 @@ hknpWorld::generateCollideTasks(hknpWorld *this,hknpStepInput *param_1,hknpTaskG
   undefined8 local_20;
   int local_18;
   
-  local_20._0_4_ = param_1->m_deltaTime;
-  local_20._4_4_ = param_1->m_followingStepMaxDeltaTime;
+  local_20._0_4_ = stepInput->m_deltaTime;
+  local_20._4_4_ = stepInput->m_followingStepMaxDeltaTime;
   local_26 = 0x290200;
   phVar1 = (this->m_traceDispatcher).m_ptr;
   local_28 = 0x20;
-  local_18 = param_1->m_numThreads;
+  local_18 = stepInput->m_numThreads;
   if (phVar1 != (hkSecondaryCommandDispatcher *)0x0) {
     (**(code **)(*(longlong *)phVar1 + 0x18))(phVar1,&local_28);
   }
@@ -10465,11 +10480,11 @@ hknpWorld::generateCollideTasks(hknpWorld *this,hknpStepInput *param_1,hknpTaskG
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtBuildCollideTasks");
   }
-  hkTaskGraph::reserve((hkTaskGraph *)param_2,0x20,0x20);
-  hknpWorldEx::preCollide((hknpWorldEx *)this,param_1);
-  (param_2->m_taskIds).m_preCollideId.m_value = 0xffff;
+  hkTaskGraph::reserve((hkTaskGraph *)taskGraph,0x20,0x20);
+  hknpWorldEx::preCollide((hknpWorldEx *)this,stepInput);
+  (taskGraph->m_taskIds).m_preCollideId.m_value = 0xffff;
   (**(code **)(this->m_simulation->_padding_ + 8))
-            (this->m_simulation,this->m_simulationContext,param_2);
+            (this->m_simulation,this->m_simulationContext,taskGraph);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"EtBuildCollideTasks");
   }
@@ -10482,7 +10497,7 @@ hknpWorld::generateCollideTasks(hknpWorld *this,hknpStepInput *param_1,hknpTaskG
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::postCollide(hknpWorldEx *this,hknpSimulationThreadContext *param_1)
+void __thiscall hknpWorldEx::postCollide(hknpWorldEx *this,hknpSimulationThreadContext *tl)
 
 {
   undefined2 uVar1;
@@ -10503,9 +10518,9 @@ void __thiscall hknpWorldEx::postCollide(hknpWorldEx *this,hknpSimulationThreadC
   }
   lVar3 = *(longlong *)&this->field_0xb40;
   *(undefined8 *)(lVar3 + 0x20) = *(undefined8 *)(*(longlong *)&this->field_0x4c8 + 0x10);
-  *(hknpSimulationThreadContext **)(lVar3 + 0x30) = param_1;
+  *(hknpSimulationThreadContext **)(lVar3 + 0x30) = tl;
   hknpSimulationContext::dispatchPostCollideCommands
-            (*(hknpSimulationContext **)&this->field_0xb50,param_1,
+            (*(hknpSimulationContext **)&this->field_0xb50,tl,
              *(hknpEventDispatcher **)&this->field_0xb40);
   lVar3 = *(longlong *)&this->field_0xb40;
   uVar7 = 0;
@@ -10556,7 +10571,8 @@ void __thiscall hknpWorldEx::postCollide(hknpWorldEx *this,hknpSimulationThreadC
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::stepCollide(hknpWorld *this,hknpStepInput *param_1,hkTaskQueue *param_2)
+void __thiscall
+hknpWorld::stepCollide(hknpWorld *this,hknpStepInput *stepInput,hkTaskQueue *taskQueue)
 
 {
   hkMonitorStream *this_00;
@@ -10571,13 +10587,13 @@ void __thiscall hknpWorld::stepCollide(hknpWorld *this,hknpStepInput *param_1,hk
     hkMonitorStream::timerBegin(this_00,"TtPhysics");
   }
   hknpTaskGraph::hknpTaskGraph(&local_248);
-  generateCollideTasks(this,param_1,&local_248);
+  generateCollideTasks(this,stepInput,&local_248);
   if (((int)local_248._padding_ != 0) || ((int)local_248._padding_ != 0)) {
     this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_01,"TtCollide");
     }
-    (**(code **)((longlong)*param_2 + 0x70))(param_2,&local_248,0);
+    (**(code **)((longlong)*taskQueue + 0x70))(taskQueue,&local_248,0);
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this_01,"Et");
     }
@@ -10595,7 +10611,7 @@ void __thiscall hknpWorld::stepCollide(hknpWorld *this,hknpStepInput *param_1,hk
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::preSolve(hknpWorldEx *this,hknpSimulationThreadContext *param_1)
+void __thiscall hknpWorldEx::preSolve(hknpWorldEx *this,hknpSimulationThreadContext *tl)
 
 {
   undefined2 uVar1;
@@ -10704,9 +10720,9 @@ void __thiscall hknpWorldEx::preSolve(hknpWorldEx *this,hknpSimulationThreadCont
   }
   lVar4 = *(longlong *)&this->field_0xb40;
   *(undefined8 *)(lVar4 + 0x20) = uVar3;
-  *(hknpSimulationThreadContext **)(lVar4 + 0x30) = param_1;
+  *(hknpSimulationThreadContext **)(lVar4 + 0x30) = tl;
   hknpSimulationContext::dispatchPostCollideCommands
-            (*(hknpSimulationContext **)&this->field_0xb50,param_1,
+            (*(hknpSimulationContext **)&this->field_0xb50,tl,
              *(hknpEventDispatcher **)&this->field_0xb40);
   lVar4 = *(longlong *)&this->field_0xb40;
   *(undefined8 *)(lVar4 + 0x20) = 0;
@@ -10724,7 +10740,7 @@ void __thiscall hknpWorldEx::preSolve(hknpWorldEx *this,hknpSimulationThreadCont
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 void __thiscall
-hknpWorldEx::generateSolveTasks(hknpWorldEx *this,hknpTaskGraph *param_1,hkTaskQueue *param_2)
+hknpWorldEx::generateSolveTasks(hknpWorldEx *this,hknpTaskGraph *taskGraph,hkTaskQueue *taskQueue)
 
 {
   int iVar1;
@@ -10736,13 +10752,13 @@ hknpWorldEx::generateSolveTasks(hknpWorldEx *this,hknpTaskGraph *param_1,hkTaskQ
     hkMonitorStream::timerBegin(this_00,"TtBuildSolveTasks");
   }
   iVar1 = *(int *)(*(longlong *)&this->field_0x4c8 + 0x18);
-  hkTaskGraph::reserve((hkTaskGraph *)param_1,0x20,0x20);
+  hkTaskGraph::reserve((hkTaskGraph *)taskGraph,0x20,0x20);
   phVar2 = (hkTaskQueue *)0x0;
   if (iVar1 == 1) {
-    phVar2 = param_2;
+    phVar2 = taskQueue;
   }
   (**(code **)(**(longlong **)&this->field_0x4c8 + 0x10))
-            (*(longlong **)&this->field_0x4c8,*(undefined8 *)&this->field_0xb50,param_1,phVar2);
+            (*(longlong **)&this->field_0x4c8,*(undefined8 *)&this->field_0xb50,taskGraph,phVar2);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"EtBuildSolveTasks");
     if (this_00->m_end < this_00->m_capacityMinus16) {
@@ -10772,7 +10788,7 @@ hknpWorldEx::generateSolveTasks(hknpWorldEx *this,hknpTaskGraph *param_1,hkTaskQ
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::generateSolveTasks(hknpWorld *this,hknpTaskGraph *param_1)
+void __thiscall hknpWorld::generateSolveTasks(hknpWorld *this,hknpTaskGraph *taskGraph)
 
 {
   hkSecondaryCommandDispatcher *phVar1;
@@ -10785,7 +10801,7 @@ void __thiscall hknpWorld::generateSolveTasks(hknpWorld *this,hknpTaskGraph *par
   if (phVar1 != (hkSecondaryCommandDispatcher *)0x0) {
     (**(code **)(*(longlong *)phVar1 + 0x18))(phVar1,&local_res8);
   }
-  hknpWorldEx::generateSolveTasks((hknpWorldEx *)this,param_1,(hkTaskQueue *)0x0);
+  hknpWorldEx::generateSolveTasks((hknpWorldEx *)this,taskGraph,(hkTaskQueue *)0x0);
   return;
 }
 
@@ -10797,7 +10813,7 @@ void __thiscall hknpWorld::generateSolveTasks(hknpWorld *this,hknpTaskGraph *par
 
 void __thiscall
 hknpWorld::generateCollideAndSolveTasks
-          (hknpWorld *this,hknpStepInput *param_1,hknpTaskGraph *param_2,hkTaskQueue *param_3)
+          (hknpWorld *this,hknpStepInput *stepInput,hknpTaskGraph *taskGraph,hkTaskQueue *taskQueue)
 
 {
   hkMonitorStream *phVar1;
@@ -10806,8 +10822,8 @@ hknpWorld::generateCollideAndSolveTasks
   if (phVar1 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar1,"TtPhysics");
   }
-  generateCollideTasks(this,param_1,param_2);
-  hknpWorldEx::generateSolveTasks((hknpWorldEx *)this,param_2,param_3);
+  generateCollideTasks(this,stepInput,taskGraph);
+  hknpWorldEx::generateSolveTasks((hknpWorldEx *)this,taskGraph,taskQueue);
   phVar1 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar1 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(phVar1,"Et");
@@ -10821,7 +10837,7 @@ hknpWorld::generateCollideAndSolveTasks
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::postSolve(hknpWorldEx *this,hknpSimulationThreadContext *param_1)
+void __thiscall hknpWorldEx::postSolve(hknpWorldEx *this,hknpSimulationThreadContext *tl)
 
 {
   longlong lVar1;
@@ -10845,7 +10861,7 @@ void __thiscall hknpWorldEx::postSolve(hknpWorldEx *this,hknpSimulationThreadCon
     hkMonitorStream::timerBegin(this_01,"TtDispatchCommands");
   }
   hknpSimulationContext::dispatchCommands
-            (this_00,param_1,*(hkPrimaryCommandDispatcher **)&this->field_0xa30);
+            (this_00,tl,*(hkPrimaryCommandDispatcher **)&this->field_0xa30);
   (**(code **)(**(longlong **)&this->field_0xb40 + 0x28))();
   hknpInternalCommandProcessor::flushRemainingEvents
             (*(hknpInternalCommandProcessor **)&this->field_0xb48);
@@ -10856,17 +10872,17 @@ void __thiscall hknpWorldEx::postSolve(hknpWorldEx *this,hknpSimulationThreadCon
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_01,"TtCopyContactCaches");
     }
-    hkBlockStream::clear((hkBlockStream *)&this->field_0x630,param_1->m_blockAllocator);
+    hkBlockStream::clear((hkBlockStream *)&this->field_0x630,tl->m_blockAllocator);
     if (0 < (int)*(uint *)(lVar1 + 0x1a8)) {
       lVar4 = 0;
       uVar3 = (ulonglong)*(uint *)(lVar1 + 0x1a8);
       do {
         lVar2 = *(longlong *)(lVar1 + 0x1a0);
         hkBlockStream::append
-                  ((hkBlockStream *)&this->field_0x630,param_1->m_blockAllocator,
+                  ((hkBlockStream *)&this->field_0x630,tl->m_blockAllocator,
                    (hkBlockStream *)(lVar2 + 0x100 + lVar4));
         hkBlockStream::append
-                  ((hkBlockStream *)&this->field_0x630,param_1->m_blockAllocator,
+                  ((hkBlockStream *)&this->field_0x630,tl->m_blockAllocator,
                    (hkBlockStream *)(lVar2 + 0x200 + lVar4));
         lVar4 = lVar4 + 0x500;
         uVar3 = uVar3 - 1;
@@ -10890,8 +10906,7 @@ void __thiscall hknpWorldEx::postSolve(hknpWorldEx *this,hknpSimulationThreadCon
   }
 LAB_142e94046:
   hknpSolverData::endStep
-            (*(hknpSolverData **)(*(longlong *)&this->field_0x4c8 + 0x10),param_1->m_blockAllocator)
-  ;
+            (*(hknpSolverData **)(*(longlong *)&this->field_0x4c8 + 0x10),tl->m_blockAllocator);
   hknpSimulationContext::finishStep(this_00);
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
@@ -10912,7 +10927,7 @@ LAB_142e94046:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::stepSolve(hknpWorld *this,hkTaskQueue *param_1)
+void __thiscall hknpWorld::stepSolve(hknpWorld *this,hkTaskQueue *taskQueue)
 
 {
   hkMonitorStream *this_00;
@@ -10933,7 +10948,7 @@ void __thiscall hknpWorld::stepSolve(hknpWorld *this,hkTaskQueue *param_1)
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_01,"TtSolve");
     }
-    (**(code **)((longlong)*param_1 + 0x70))(param_1,&local_238,0);
+    (**(code **)((longlong)*taskQueue + 0x70))(taskQueue,&local_238,0);
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this_01,"Et");
     }
@@ -10950,12 +10965,12 @@ void __thiscall hknpWorld::stepSolve(hknpWorld *this,hkTaskQueue *param_1)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpMaterialId __thiscall hknpWorld::allocateMaterial(hknpWorld *this,hknpMaterial *param_1)
+hknpMaterialId __thiscall hknpWorld::allocateMaterial(hknpWorld *this,hknpMaterial *material)
 
 {
-  hknpMaterialLibrary::addEntry((hknpMaterialLibrary *)(this->m_gravity).m_quad.m128_u64[1],param_1)
-  ;
-  return SUB82(param_1,0);
+  hknpMaterialLibrary::addEntry
+            ((hknpMaterialLibrary *)(this->m_gravity).m_quad.m128_u64[1],material);
+  return SUB82(material,0);
 }
 
 
@@ -10963,17 +10978,18 @@ hknpMaterialId __thiscall hknpWorld::allocateMaterial(hknpWorld *this,hknpMateri
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::destroyMaterials(hknpWorld *this,hknpMaterialId *param_1,int param_2)
+void __thiscall
+hknpWorld::destroyMaterials(hknpWorld *this,hknpMaterialId *materialIds,int numMaterialIds)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_2) {
-    uVar1 = (ulonglong)(uint)param_2;
+  if (0 < numMaterialIds) {
+    uVar1 = (ulonglong)(uint)numMaterialIds;
     do {
       hknpMaterialLibrary::removeEntry
-                ((hknpMaterialLibrary *)(this->m_gravity).m_quad.m128_u64[1],*param_1);
-      param_1 = param_1 + 1;
+                ((hknpMaterialLibrary *)(this->m_gravity).m_quad.m128_u64[1],*materialIds);
+      materialIds = materialIds + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -10986,12 +11002,12 @@ void __thiscall hknpWorld::destroyMaterials(hknpWorld *this,hknpMaterialId *para
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpMaterialId __thiscall
-hknpWorld::allocateMaterial(hknpWorld *this,hknpMaterialDescriptor *param_1)
+hknpWorld::allocateMaterial(hknpWorld *this,hknpMaterialDescriptor *descriptor)
 
 {
-  hknpMaterialLibrary::addEntry((hknpMaterialLibrary *)(this->m_gravity).m_quad.m128_u64[1],param_1)
-  ;
-  return SUB82(param_1,0);
+  hknpMaterialLibrary::addEntry
+            ((hknpMaterialLibrary *)(this->m_gravity).m_quad.m128_u64[1],descriptor);
+  return SUB82(descriptor,0);
 }
 
 
@@ -11000,12 +11016,12 @@ hknpWorld::allocateMaterial(hknpWorld *this,hknpMaterialDescriptor *param_1)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpMotionPropertiesId __thiscall
-hknpWorld::allocateMotionProperties(hknpWorld *this,hknpMotionProperties *param_1)
+hknpWorld::allocateMotionProperties(hknpWorld *this,hknpMotionProperties *motionProps)
 
 {
   hknpMotionPropertiesLibrary::addEntry
-            (*(hknpMotionPropertiesLibrary **)&this->m_airDensity,param_1);
-  return SUB82(param_1,0);
+            (*(hknpMotionPropertiesLibrary **)&this->m_airDensity,motionProps);
+  return SUB82(motionProps,0);
 }
 
 
@@ -11014,17 +11030,18 @@ hknpWorld::allocateMotionProperties(hknpWorld *this,hknpMotionProperties *param_
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::destroyMotionProperties(hknpWorld *this,hknpMotionPropertiesId *param_1,int param_2)
+hknpWorld::destroyMotionProperties
+          (hknpWorld *this,hknpMotionPropertiesId *motionPropertiesIds,int numMotionPropertiesIds)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_2) {
-    uVar1 = (ulonglong)(uint)param_2;
+  if (0 < numMotionPropertiesIds) {
+    uVar1 = (ulonglong)(uint)numMotionPropertiesIds;
     do {
       hknpMotionPropertiesLibrary::removeEntry
-                (*(hknpMotionPropertiesLibrary **)&this->m_airDensity,*param_1);
-      param_1 = param_1 + 1;
+                (*(hknpMotionPropertiesLibrary **)&this->m_airDensity,*motionPropertiesIds);
+      motionPropertiesIds = motionPropertiesIds + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -11118,7 +11135,7 @@ hknpCharacterProxyManager * __thiscall hknpWorld::getCharacterProxyManager(hknpW
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::shiftWorld(hknpWorld *this,hkVector4f *param_1)
+void __thiscall hknpWorld::shiftWorld(hknpWorld *this,hkVector4f *offset)
 
 {
   PreSolveSignal PVar1;
@@ -11130,15 +11147,15 @@ void __thiscall hknpWorld::shiftWorld(hknpWorld *this,hkVector4f *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  local_28 = (param_1->m_quad).m128_u64[0];
-  uStack_20 = (param_1->m_quad).m128_u64[1];
+  local_28 = (offset->m_quad).m128_u64[0];
+  uStack_20 = (offset->m_quad).m128_u64[1];
   local_36 = 0x370200;
   PVar1 = (this->m_signals).m_preSolve;
   local_38 = 0x20;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_38);
   }
-  hknpWorldShiftUtil::shiftWorld((hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1);
+  hknpWorldShiftUtil::shiftWorld((hknpWorld *)&this[-1].m_iwProfileStartCallback,offset);
   return;
 }
 
@@ -11150,13 +11167,14 @@ void __thiscall hknpWorld::shiftWorld(hknpWorld *this,hkVector4f *param_1)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::shiftBroadPhase(hknpWorld *this,hkVector4f *param_1,ShiftBroadPhaseResult *param_2)
+hknpWorld::shiftBroadPhase
+          (hknpWorld *this,hkVector4f *requestedCenterPos,ShiftBroadPhaseResult *resultOut)
 
 {
   PreSolveSignal PVar1;
+  hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *particlesOutsideTheBroadPhase;
   hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *phVar2;
-  hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *phVar3;
-  hkVector4f *phVar4;
+  hkVector4f *effectiveCenter;
   undefined1 auStackY_98 [32];
   undefined2 local_68;
   undefined4 local_66;
@@ -11167,33 +11185,35 @@ hknpWorld::shiftBroadPhase(hknpWorld *this,hkVector4f *param_1,ShiftBroadPhaseRe
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_58 = (param_1->m_quad).m128_u64[0];
-  uStack_50 = (param_1->m_quad).m128_u64[1];
+  local_58 = (requestedCenterPos->m_quad).m128_u64[0];
+  uStack_50 = (requestedCenterPos->m_quad).m128_u64[1];
   local_66 = 0x380200;
   PVar1 = (this->m_signals).m_preSolve;
   local_68 = 0x30;
-  local_48 = param_2;
+  local_48 = resultOut;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_68);
   }
-  phVar2 = (hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *)0x0;
-  phVar3 = phVar2;
-  if (param_2 == (ShiftBroadPhaseResult *)0x0) {
-    phVar4 = &local_38;
+  particlesOutsideTheBroadPhase = (hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *)0x0;
+  phVar2 = particlesOutsideTheBroadPhase;
+  if (resultOut == (ShiftBroadPhaseResult *)0x0) {
+    effectiveCenter = &local_38;
   }
   else {
-    phVar4 = &param_2->m_effectiveCenterPos;
-    if (param_2->m_mode == RETURN_OBJECTS_OUTSIDE) {
-      phVar3 = (hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *)
-               &param_2->m_bodiesOutsideTheBroadPhase;
+    effectiveCenter = &resultOut->m_effectiveCenterPos;
+    if (resultOut->m_mode == RETURN_OBJECTS_OUTSIDE) {
+      phVar2 = (hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *)
+               &resultOut->m_bodiesOutsideTheBroadPhase;
     }
   }
-  if ((param_2 != (ShiftBroadPhaseResult *)0x0) && (param_2->m_mode == RETURN_OBJECTS_OUTSIDE)) {
-    phVar2 = &param_2->m_particlesOutsideTheBroadPhase;
+  if ((resultOut != (ShiftBroadPhaseResult *)0x0) && (resultOut->m_mode == RETURN_OBJECTS_OUTSIDE))
+  {
+    particlesOutsideTheBroadPhase = &resultOut->m_particlesOutsideTheBroadPhase;
   }
   hknpWorldShiftUtil::shiftBroadPhase
-            ((hknpWorld *)&this[-1].m_iwProfileStartCallback,param_1,phVar4,UPDATE_BROADPHASE_NOW,
-             (hkArray<hknpBodyId,hkContainerHeapAllocator> *)phVar3,phVar2);
+            ((hknpWorld *)&this[-1].m_iwProfileStartCallback,requestedCenterPos,effectiveCenter,
+             UPDATE_BROADPHASE_NOW,(hkArray<hknpBodyId,hkContainerHeapAllocator> *)phVar2,
+             particlesOutsideTheBroadPhase);
   return;
 }
 
@@ -11202,13 +11222,13 @@ hknpWorld::shiftBroadPhase(hknpWorld *this,hkVector4f *param_1,ShiftBroadPhaseRe
 
 void __thiscall
 hknpWorldEx::onMaterialModifiedSignal
-          (hknpWorldEx *this,hknpMaterialLibrary *param_1,hknpMaterialId param_2)
+          (hknpWorldEx *this,hknpMaterialLibrary *__formal,hknpMaterialId materialId)
 
 {
   uint *puVar1;
   
-  puVar1 = (uint *)(*(longlong *)&this->field_0xb00 + (ulonglong)((ushort)param_2 >> 5) * 4);
-  *puVar1 = *puVar1 | 1 << (param_2._0_1_ & 0x1f);
+  puVar1 = (uint *)(*(longlong *)&this->field_0xb00 + (ulonglong)((ushort)materialId >> 5) * 4);
+  *puVar1 = *puVar1 | 1 << (materialId._0_1_ & 0x1f);
   return;
 }
 
@@ -11217,16 +11237,16 @@ hknpWorldEx::onMaterialModifiedSignal
 
 void __thiscall
 hknpWorldEx::onMaterialCapacityChangedSignal
-          (hknpWorldEx *this,hknpMaterialLibrary *param_1,uint param_2)
+          (hknpWorldEx *this,hknpMaterialLibrary *__formal,uint oldCapacity)
 
 {
-  int iVar1;
+  int numNewBits;
   
-  iVar1 = *(int *)(*(longlong *)&this->field_0xae0 + 0x50);
-  if (*(int *)&this->field_0xb10 != iVar1) {
+  numNewBits = *(int *)(*(longlong *)&this->field_0xae0 + 0x50);
+  if (*(int *)&this->field_0xb10 != numNewBits) {
     hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
     setSizeAndFill((hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
-                    *)&this->field_0xb00,0,iVar1,0);
+                    *)&this->field_0xb00,0,numNewBits,0);
     return;
   }
   return;
@@ -11237,7 +11257,7 @@ hknpWorldEx::onMaterialCapacityChangedSignal
 
 void __thiscall
 hknpWorldEx::onMaterialRemovedSignal
-          (hknpWorldEx *this,hknpMaterialLibrary *param_1,hknpMaterialId param_2)
+          (hknpWorldEx *this,hknpMaterialLibrary *__formal,hknpMaterialId materialId)
 
 {
   return;
@@ -11248,7 +11268,7 @@ hknpWorldEx::onMaterialRemovedSignal
 
 void __thiscall
 hknpWorldEx::onMotionPropertiesCapacityChangedSignal
-          (hknpWorldEx *this,hknpMotionPropertiesLibrary *param_1,uint param_2)
+          (hknpWorldEx *this,hknpMotionPropertiesLibrary *__formal,uint oldCapacity)
 
 {
   return;
@@ -11259,7 +11279,8 @@ hknpWorldEx::onMotionPropertiesCapacityChangedSignal
 
 void __thiscall
 hknpWorldEx::onMotionPropertiesRemovedSignal
-          (hknpWorldEx *this,hknpMotionPropertiesLibrary *param_1,hknpMotionPropertiesId param_2)
+          (hknpWorldEx *this,hknpMotionPropertiesLibrary *__formal,
+          hknpMotionPropertiesId motionPropertiesId)
 
 {
   return;
@@ -11270,8 +11291,8 @@ hknpWorldEx::onMotionPropertiesRemovedSignal
 
 void __thiscall
 hknpWorldEx::onMotionPropertiesModifiedSignal
-          (hknpWorldEx *this,hknpMotionPropertiesLibrary *param_1,hknpMotionPropertiesId param_2,
-          hknpMotionProperties *param_3)
+          (hknpWorldEx *this,hknpMotionPropertiesLibrary *library,
+          hknpMotionPropertiesId motionPropertiesId,hknpMotionProperties *oldMp)
 
 {
   return;
@@ -11282,13 +11303,13 @@ hknpWorldEx::onMotionPropertiesModifiedSignal
 
 void __thiscall
 hknpWorldEx::onQualityModifiedSignal
-          (hknpWorldEx *this,hknpBodyQualityLibrary *param_1,hknpBodyQualityId param_2)
+          (hknpWorldEx *this,hknpBodyQualityLibrary *__formal,hknpBodyQualityId qualityId)
 
 {
   uint *puVar1;
   
-  puVar1 = (uint *)(*(longlong *)&this->field_0xb18 + (ulonglong)((byte)param_2 >> 5) * 4);
-  *puVar1 = *puVar1 | 1 << ((byte)param_2 & 0x1f);
+  puVar1 = (uint *)(*(longlong *)&this->field_0xb18 + (ulonglong)((byte)qualityId >> 5) * 4);
+  *puVar1 = *puVar1 | 1 << ((byte)qualityId & 0x1f);
   return;
 }
 
@@ -11299,12 +11320,12 @@ hknpWorldEx::onQualityModifiedSignal
 
 void __thiscall
 hknpWorldEx::defaultBodyExitedBroadphaseBehavior
-          (hknpWorldEx *this,hknpEventHandlerInput *param_1,hknpEvent *param_2)
+          (hknpWorldEx *this,hknpEventHandlerInput *input,hknpEvent *event)
 
 {
   hknpBodyId local_res8 [8];
   
-  local_res8[0].m_serialAndIndex = *(uint *)&param_2[1].field_0x2;
+  local_res8[0].m_serialAndIndex = *(uint *)&event[1].field_0x2;
   hknpWorld::removeBodies((hknpWorld *)&this->field_0x18,local_res8,1,DONT_ACTIVATE);
   return;
 }
@@ -11315,14 +11336,14 @@ hknpWorldEx::defaultBodyExitedBroadphaseBehavior
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldEx::onBodyBufferChanged(hknpWorldEx *this,hknpWorld *param_1,hknpBodyManager *param_2)
+hknpWorldEx::onBodyBufferChanged(hknpWorldEx *this,hknpWorld *world,hknpBodyManager *bodyManager)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142e93b62. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(**(longlong **)&this->field_0x4e0 + 0x18))
-            (*(longlong **)&this->field_0x4e0,*(undefined8 *)&(param_2->m_bodies).m_objects,
-             *(undefined4 *)&(param_2->m_bodies).m_objects.field_0x8);
+            (*(longlong **)&this->field_0x4e0,*(undefined8 *)&(bodyManager->m_bodies).m_objects,
+             *(undefined4 *)&(bodyManager->m_bodies).m_objects.field_0x8);
   return;
 }
 
@@ -11331,11 +11352,10 @@ hknpWorldEx::onBodyBufferChanged(hknpWorldEx *this,hknpWorld *param_1,hknpBodyMa
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldEx::onBodyChanged(hknpWorldEx *this,hknpWorld *param_1,hknpBodyId param_2)
+void __thiscall hknpWorldEx::onBodyChanged(hknpWorldEx *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
-  hknpWorld::checkBodyConsistency
-            ((hknpWorld *)this,param_1,param_2,CHECK_CONSISTENCY_MODE_WITH_AABBS);
+  hknpWorld::checkBodyConsistency((hknpWorld *)this,world,bodyId,CHECK_CONSISTENCY_MODE_WITH_AABBS);
   return;
 }
 
@@ -11347,8 +11367,8 @@ void __thiscall hknpWorldEx::onBodyChanged(hknpWorldEx *this,hknpWorld *param_1,
 
 void __thiscall
 hknpWorldEx::copyFrom
-          (hknpWorldEx *this,hknpWorld *param_1,
-          hkFlags<hknpWorldEx::WorldCloneBits,unsigned_short> *param_2)
+          (hknpWorldEx *this,hknpWorld *other,
+          hkFlags<hknpWorldEx::WorldCloneBits,unsigned_short> *cloneFlags)
 
 {
   int iVar1;
@@ -11361,143 +11381,143 @@ hknpWorldEx::copyFrom
   ushort uVar5;
   hkMonitorStream *phVar6;
   undefined8 *puVar7;
-  hknpMaterialLibrary *phVar8;
-  hknpMotionPropertiesLibrary *phVar9;
-  hknpBodyQualityLibrary *phVar10;
-  hkMemoryAllocator *phVar11;
+  hknpMaterialLibrary *other_00;
+  hknpMotionPropertiesLibrary *other_01;
+  hknpBodyQualityLibrary *other_02;
+  hkMemoryAllocator *phVar8;
+  uint uVar9;
+  undefined4 *puVar10;
+  undefined4 *puVar11;
   uint uVar12;
-  undefined4 *puVar13;
-  undefined4 *puVar14;
-  uint uVar15;
-  longlong lVar16;
-  ulonglong uVar17;
-  undefined4 uVar18;
-  int iVar19;
+  longlong lVar13;
+  ulonglong uVar14;
+  undefined4 uVar15;
+  int iVar16;
   
   phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar6 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar6,"TtClone World");
   }
-  uVar5 = param_2->m_storage;
+  uVar5 = cloneFlags->m_storage;
   if ((uVar5 & 1) != 0) {
-    hknpBodyManager::copyFrom((hknpBodyManager *)&this->field_0x28,&param_1->m_bodyManager);
-    uVar5 = param_2->m_storage;
+    hknpBodyManager::copyFrom((hknpBodyManager *)&this->field_0x28,&other->m_bodyManager);
+    uVar5 = cloneFlags->m_storage;
   }
   if ((uVar5 & 2) != 0) {
-    hknpMotionManager::copyFrom((hknpMotionManager *)&this->field_0x168,&param_1->m_motionManager);
-    uVar5 = param_2->m_storage;
+    hknpMotionManager::copyFrom((hknpMotionManager *)&this->field_0x168,&other->m_motionManager);
+    uVar5 = cloneFlags->m_storage;
   }
   if ((uVar5 & 4) != 0) {
     hknpConstraintManager::copyFrom
-              (*(hknpConstraintManager **)&this->field_0x4a8,param_1->m_constraintManager);
+              (*(hknpConstraintManager **)&this->field_0x4a8,other->m_constraintManager);
   }
   (**(code **)(**(longlong **)&this->field_0x4e0 + 0xb8))
-            (*(longlong **)&this->field_0x4e0,param_1->m_broadPhase);
-  if ((param_2->m_storage & 8) != 0) {
+            (*(longlong **)&this->field_0x4e0,other->m_broadPhase);
+  if ((cloneFlags->m_storage & 8) != 0) {
     hknpCollisionCacheManager::copyFrom
-              (*(hknpCollisionCacheManager **)&this->field_0x610,param_1->m_collisionCacheManager,
-               *(hkBlockStreamAllocator **)&this->field_0x4c0,param_1->m_modifierManager);
+              (*(hknpCollisionCacheManager **)&this->field_0x610,other->m_collisionCacheManager,
+               *(hkBlockStreamAllocator **)&this->field_0x4c0,other->m_modifierManager);
   }
-  this->field_0x628 = (param_1->m_contactCachingEnabled).m_bool;
-  *(float *)&this->field_0x738 = (param_1->m_weldingConfig).m_relativeGhostPlaneThreshold;
-  this->field_0x8d8 = (param_1->m_deactivationEnabled).m_bool;
-  *(ulong64 *)&this->field_0xa40 = param_1->m_userData;
-  *(uint *)&this->field_0xa50 = (param_1->m_simulationStage).m_storage;
-  *(hknpCollisionFlags *)&this->field_0xa54 = param_1->m_forcedCollisionFlags;
-  puVar7 = (undefined8 *)(*(code *)**(undefined8 **)&param_1->field_0x20)(&param_1->field_0x20);
+  this->field_0x628 = (other->m_contactCachingEnabled).m_bool;
+  *(float *)&this->field_0x738 = (other->m_weldingConfig).m_relativeGhostPlaneThreshold;
+  this->field_0x8d8 = (other->m_deactivationEnabled).m_bool;
+  *(ulong64 *)&this->field_0xa40 = other->m_userData;
+  *(uint *)&this->field_0xa50 = (other->m_simulationStage).m_storage;
+  *(hknpCollisionFlags *)&this->field_0xa54 = other->m_forcedCollisionFlags;
+  puVar7 = (undefined8 *)(*(code *)**(undefined8 **)&other->field_0x20)(&other->field_0x20);
   uVar4 = puVar7[1];
   *(undefined8 *)&this->field_0xac0 = *puVar7;
   *(undefined8 *)&this->field_0xac8 = uVar4;
-  uVar18 = (**(code **)(*(longlong *)&param_1->field_0x20 + 8))(&param_1->field_0x20);
-  *(undefined4 *)&this->field_0xad0 = uVar18;
-  uVar5 = param_2->m_storage;
+  uVar15 = (**(code **)(*(longlong *)&other->field_0x20 + 8))(&other->field_0x20);
+  *(undefined4 *)&this->field_0xad0 = uVar15;
+  uVar5 = cloneFlags->m_storage;
   if ((uVar5 & 0x10) != 0) {
     this_00 = *(hknpMaterialLibrary **)&this->field_0xae0;
-    phVar8 = (hknpMaterialLibrary *)
-             (**(code **)(*(longlong *)&param_1->field_0x20 + 0x28))(&param_1->field_0x20);
-    hknpMaterialLibrary::copyFrom(this_00,phVar8);
-    uVar5 = param_2->m_storage;
+    other_00 = (hknpMaterialLibrary *)
+               (**(code **)(*(longlong *)&other->field_0x20 + 0x28))(&other->field_0x20);
+    hknpMaterialLibrary::copyFrom(this_00,other_00);
+    uVar5 = cloneFlags->m_storage;
   }
   if ((uVar5 & 0x20) != 0) {
     this_01 = *(hknpMotionPropertiesLibrary **)&this->field_0xae8;
-    phVar9 = (hknpMotionPropertiesLibrary *)
-             (**(code **)(*(longlong *)&param_1->field_0x20 + 0x30))(&param_1->field_0x20);
-    hknpMotionPropertiesLibrary::copyFrom(this_01,phVar9);
-    uVar5 = param_2->m_storage;
+    other_01 = (hknpMotionPropertiesLibrary *)
+               (**(code **)(*(longlong *)&other->field_0x20 + 0x30))(&other->field_0x20);
+    hknpMotionPropertiesLibrary::copyFrom(this_01,other_01);
+    uVar5 = cloneFlags->m_storage;
   }
   if ((uVar5 & 0x40) != 0) {
     this_02 = *(hknpBodyQualityLibrary **)&this->field_0xaf0;
-    phVar10 = (hknpBodyQualityLibrary *)
-              (**(code **)(*(longlong *)&param_1->field_0x20 + 0x38))(&param_1->field_0x20);
-    hknpBodyQualityLibrary::copyFrom(this_02,phVar10);
+    other_02 = (hknpBodyQualityLibrary *)
+               (**(code **)(*(longlong *)&other->field_0x20 + 0x38))(&other->field_0x20);
+    hknpBodyQualityLibrary::copyFrom(this_02,other_02);
   }
-  iVar19 = *(int *)&(param_1->m_dirtyMaterials).field_0x10;
-  *(int *)&this->field_0xb10 = iVar19;
-  uVar15 = iVar19 + 0x1f >> 5;
-  phVar11 = hkMemHeapAllocator();
-  uVar12 = *(uint *)&this->field_0xb0c & 0x3fffffff;
-  if ((int)uVar12 < (int)uVar15) {
-    uVar12 = uVar12 * 2;
-    if (0x3ffffffe < uVar12) {
-      uVar12 = 0x3ffffffe;
+  iVar16 = *(int *)&(other->m_dirtyMaterials).field_0x10;
+  *(int *)&this->field_0xb10 = iVar16;
+  uVar12 = iVar16 + 0x1f >> 5;
+  phVar8 = hkMemHeapAllocator();
+  uVar9 = *(uint *)&this->field_0xb0c & 0x3fffffff;
+  if ((int)uVar9 < (int)uVar12) {
+    uVar9 = uVar9 * 2;
+    if (0x3ffffffe < uVar9) {
+      uVar9 = 0x3ffffffe;
     }
-    uVar3 = uVar15;
-    if ((int)uVar15 < (int)uVar12) {
-      uVar3 = uVar12;
+    uVar3 = uVar12;
+    if ((int)uVar12 < (int)uVar9) {
+      uVar3 = uVar9;
     }
-    hkArrayUtil::_reserve(phVar11,&this->field_0xb00,uVar3,4);
+    hkArrayUtil::_reserve(phVar8,&this->field_0xb00,uVar3,4);
   }
-  *(uint *)&this->field_0xb08 = uVar15;
+  *(uint *)&this->field_0xb08 = uVar12;
   auVar2 = vpmaxsd_avx(ZEXT416(0),ZEXT416(0));
-  iVar19 = auVar2._0_4_;
-  lVar16 = (longlong)iVar19;
-  auVar2 = vpminsd_avx(ZEXT416(uVar15),ZEXT416(*(uint *)&(param_1->m_dirtyMaterials).field_0x8));
-  puVar13 = (undefined4 *)(*(longlong *)&param_1->m_dirtyMaterials + lVar16 * 4);
-  uVar12 = auVar2._0_4_ - iVar19;
-  uVar17 = (ulonglong)uVar12;
-  puVar14 = (undefined4 *)(*(longlong *)&this->field_0xb00 + lVar16 * 4);
-  if (0 < (int)uVar12) {
+  iVar16 = auVar2._0_4_;
+  lVar13 = (longlong)iVar16;
+  auVar2 = vpminsd_avx(ZEXT416(uVar12),ZEXT416(*(uint *)&(other->m_dirtyMaterials).field_0x8));
+  puVar10 = (undefined4 *)(*(longlong *)&other->m_dirtyMaterials + lVar13 * 4);
+  uVar9 = auVar2._0_4_ - iVar16;
+  uVar14 = (ulonglong)uVar9;
+  puVar11 = (undefined4 *)(*(longlong *)&this->field_0xb00 + lVar13 * 4);
+  if (0 < (int)uVar9) {
     do {
-      uVar18 = *puVar13;
-      puVar13 = puVar13 + 1;
-      *puVar14 = uVar18;
-      puVar14 = puVar14 + 1;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
+      uVar15 = *puVar10;
+      puVar10 = puVar10 + 1;
+      *puVar11 = uVar15;
+      puVar11 = puVar11 + 1;
+      uVar14 = uVar14 - 1;
+    } while (uVar14 != 0);
   }
-  iVar1 = *(int *)&(param_1->m_dirtyQualities).field_0x10;
+  iVar1 = *(int *)&(other->m_dirtyQualities).field_0x10;
   *(int *)&this->field_0xb28 = iVar1;
-  uVar15 = iVar1 + 0x1f >> 5;
-  phVar11 = hkMemHeapAllocator();
-  uVar12 = *(uint *)&this->field_0xb24 & 0x3fffffff;
-  if ((int)uVar12 < (int)uVar15) {
-    uVar12 = uVar12 * 2;
-    if (0x3ffffffe < uVar12) {
-      uVar12 = 0x3ffffffe;
+  uVar12 = iVar1 + 0x1f >> 5;
+  phVar8 = hkMemHeapAllocator();
+  uVar9 = *(uint *)&this->field_0xb24 & 0x3fffffff;
+  if ((int)uVar9 < (int)uVar12) {
+    uVar9 = uVar9 * 2;
+    if (0x3ffffffe < uVar9) {
+      uVar9 = 0x3ffffffe;
     }
-    uVar3 = uVar15;
-    if ((int)uVar15 < (int)uVar12) {
-      uVar3 = uVar12;
+    uVar3 = uVar12;
+    if ((int)uVar12 < (int)uVar9) {
+      uVar3 = uVar9;
     }
-    hkArrayUtil::_reserve(phVar11,&this->field_0xb18,uVar3,4);
+    hkArrayUtil::_reserve(phVar8,&this->field_0xb18,uVar3,4);
   }
-  *(uint *)&this->field_0xb20 = uVar15;
-  auVar2 = vpminsd_avx(ZEXT416(uVar15),ZEXT416(*(uint *)&(param_1->m_dirtyQualities).field_0x8));
-  puVar13 = (undefined4 *)(*(longlong *)&param_1->m_dirtyQualities + lVar16 * 4);
-  uVar12 = auVar2._0_4_ - iVar19;
-  uVar17 = (ulonglong)uVar12;
-  puVar14 = (undefined4 *)(*(longlong *)&this->field_0xb18 + lVar16 * 4);
-  if (0 < (int)uVar12) {
+  *(uint *)&this->field_0xb20 = uVar12;
+  auVar2 = vpminsd_avx(ZEXT416(uVar12),ZEXT416(*(uint *)&(other->m_dirtyQualities).field_0x8));
+  puVar10 = (undefined4 *)(*(longlong *)&other->m_dirtyQualities + lVar13 * 4);
+  uVar9 = auVar2._0_4_ - iVar16;
+  uVar14 = (ulonglong)uVar9;
+  puVar11 = (undefined4 *)(*(longlong *)&this->field_0xb18 + lVar13 * 4);
+  if (0 < (int)uVar9) {
     do {
-      uVar18 = *puVar13;
-      puVar13 = puVar13 + 1;
-      *puVar14 = uVar18;
-      puVar14 = puVar14 + 1;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
+      uVar15 = *puVar10;
+      puVar10 = puVar10 + 1;
+      *puVar11 = uVar15;
+      puVar11 = puVar11 + 1;
+      uVar14 = uVar14 - 1;
+    } while (uVar14 != 0);
   }
   this->field_0xb68 = 0;
-  this->field_0xb90 = (param_1->m_mergeEventsBeforeDispatch).m_bool != '\0';
+  this->field_0xb90 = (other->m_mergeEventsBeforeDispatch).m_bool != '\0';
   phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar6 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(phVar6,"Et");
@@ -11510,16 +11530,16 @@ hknpWorldEx::copyFrom
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-bool __thiscall hknpWorldEx::isProbablyEqualTo(hknpWorldEx *this,hknpWorld *param_1)
+bool __thiscall hknpWorldEx::isProbablyEqualTo(hknpWorldEx *this,hknpWorld *other)
 
 {
   bool bVar1;
   
   bVar1 = hknpMotionManager::isProbablyEqualTo
-                    ((hknpMotionManager *)&this->field_0x168,&param_1->m_motionManager);
+                    ((hknpMotionManager *)&this->field_0x168,&other->m_motionManager);
   if (bVar1) {
     bVar1 = hknpBodyManager::isProbablyEqualTo
-                      ((hknpBodyManager *)&this->field_0x28,&param_1->m_bodyManager);
+                      ((hknpBodyManager *)&this->field_0x28,&other->m_bodyManager);
     return bVar1;
   }
   return false;
@@ -11589,41 +11609,41 @@ void __thiscall hknpWorld::unmarkForWrite(hknpWorld *this)
 
 void __thiscall
 hknpWorld::setConstraintGroup
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> param_2)
+          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id,
+          hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> groupId)
 
 {
-  hknpConstraint *phVar1;
-  longlong lVar2;
-  PreSolveSignal PVar3;
-  uint uVar4;
+  hknpConstraint *constraint;
+  longlong lVar1;
+  PreSolveSignal PVar2;
+  uint uVar3;
   undefined2 local_18;
   undefined4 local_16;
   uint local_10;
   uint local_c;
   
-  lVar2 = *(longlong *)((this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_ + 8);
-  uVar4 = *(uint *)(lVar2 + 0x14 + (longlong)(int)param_1.m_value * 0x48);
-  phVar1 = (hknpConstraint *)(lVar2 + (longlong)(int)param_1.m_value * 0x48);
-  if (uVar4 != param_2.m_value) {
+  lVar1 = *(longlong *)((this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_ + 8);
+  uVar3 = *(uint *)(lVar1 + 0x14 + (longlong)(int)id.m_value * 0x48);
+  constraint = (hknpConstraint *)(lVar1 + (longlong)(int)id.m_value * 0x48);
+  if (uVar3 != groupId.m_value) {
     local_16 = 0x2f0200;
     local_18 = 0x10;
-    PVar3 = (this->m_signals).m_preSolve;
-    local_10 = param_1.m_value;
-    local_c = param_2.m_value;
-    if (PVar3 != (PreSolveSignal)0x0) {
-      (**(code **)(*(longlong *)PVar3 + 0x18))(PVar3,&local_18);
-      uVar4 = (phVar1->m_groupId).m_value;
+    PVar2 = (this->m_signals).m_preSolve;
+    local_10 = id.m_value;
+    local_c = groupId.m_value;
+    if (PVar2 != (PreSolveSignal)0x0) {
+      (**(code **)(*(longlong *)PVar2 + 0x18))(PVar2,&local_18);
+      uVar3 = (constraint->m_groupId).m_value;
     }
-    if (uVar4 != 0x7fffffff) {
+    if (uVar3 != 0x7fffffff) {
       hknpConstraintManager::removeFromGroup
                 ((hknpConstraintManager *)
-                 (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_,phVar1);
+                 (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_,constraint);
     }
-    if (param_2.m_value != 0x7fffffff) {
+    if (groupId.m_value != 0x7fffffff) {
       hknpConstraintManager::addToGroup
                 ((hknpConstraintManager *)
-                 (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_,param_2,phVar1);
+                 (this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_,groupId,constraint);
     }
   }
   return;
@@ -11636,14 +11656,15 @@ hknpWorld::setConstraintGroup
 
 void __thiscall
 hknpWorld::setConstraintPropertyImpl
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          ushort param_2,void *param_3,ulong64 param_4)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,ushort key,
+          void *value,ulong64 sizeOfValue)
 
 {
   hknpPropertyManager::setProperty
             ((hknpPropertyManager *)
-             ((this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_ + 0x78),param_1.m_value
-             ,param_2,param_3,param_4);
+             ((this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_ + 0x78),
+             constraintId.m_value,key,value,sizeOfValue);
   return;
 }
 
@@ -11654,8 +11675,9 @@ hknpWorld::setConstraintPropertyImpl
 
 void * __thiscall
 hknpWorld::getConstraintPropertyImpl
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          ushort param_2,ulong64 param_3)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,ushort key,
+          ulong64 sizeOfValue)
 
 {
   PropertyBuffer *pPVar1;
@@ -11666,7 +11688,7 @@ hknpWorld::getConstraintPropertyImpl
   
   pvVar3 = (void *)0x0;
   local_res8 = (PropertyBuffer *)0x0;
-  local_res18[0] = param_2;
+  local_res18[0] = key;
   ppPVar2 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                               *)(*(longlong *)
@@ -11674,10 +11696,10 @@ hknpWorld::getConstraintPropertyImpl
                                 0x80),local_res18,&local_res8);
   pPVar1 = *ppPVar2;
   if (((pPVar1 != (PropertyBuffer *)0x0) &&
-      (param_1.m_value < *(uint *)&(pPVar1->m_occupancy).field_0x10)) &&
-     ((*(uint *)(*(longlong *)&pPVar1->m_occupancy + ((longlong)(int)param_1.m_value >> 5) * 4) >>
-       ((byte)param_1.m_value & 0x1f) & 1) != 0)) {
-    pvVar3 = (void *)(param_1.m_value * param_3 + (longlong)pPVar1->m_properties);
+      (constraintId.m_value < *(uint *)&(pPVar1->m_occupancy).field_0x10)) &&
+     ((*(uint *)(*(longlong *)&pPVar1->m_occupancy + ((longlong)(int)constraintId.m_value >> 5) * 4)
+       >> ((byte)constraintId.m_value & 0x1f) & 1) != 0)) {
+    pvVar3 = (void *)(constraintId.m_value * sizeOfValue + (longlong)pPVar1->m_properties);
   }
   return pvVar3;
 }
@@ -11689,8 +11711,8 @@ hknpWorld::getConstraintPropertyImpl
 
 bool __thiscall
 hknpWorld::hasConstraintProperty
-          (hknpWorld *this,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          ushort param_2)
+          (hknpWorld *this,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,ushort key)
 
 {
   PropertyBuffer *pPVar1;
@@ -11699,7 +11721,7 @@ hknpWorld::hasConstraintProperty
   ushort local_res18 [8];
   
   local_res8[0] = (PropertyBuffer *)0x0;
-  local_res18[0] = param_2;
+  local_res18[0] = key;
   ppPVar2 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                               *)(*(longlong *)
@@ -11707,9 +11729,9 @@ hknpWorld::hasConstraintProperty
                                 0x80),local_res18,local_res8);
   pPVar1 = *ppPVar2;
   if (((pPVar1 != (PropertyBuffer *)0x0) &&
-      (param_1.m_value < *(uint *)&(pPVar1->m_occupancy).field_0x10)) &&
-     ((*(uint *)(*(longlong *)&pPVar1->m_occupancy + ((longlong)(int)param_1.m_value >> 5) * 4) >>
-       ((byte)param_1.m_value & 0x1f) & 1) != 0)) {
+      (constraintId.m_value < *(uint *)&(pPVar1->m_occupancy).field_0x10)) &&
+     ((*(uint *)(*(longlong *)&pPVar1->m_occupancy + ((longlong)(int)constraintId.m_value >> 5) * 4)
+       >> ((byte)constraintId.m_value & 0x1f) & 1) != 0)) {
     return true;
   }
   return false;
@@ -11721,12 +11743,13 @@ hknpWorld::hasConstraintProperty
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpParticlesColliderId __thiscall
-hknpWorld::allocateParticlesCollider(hknpWorld *this,hknpParticlesColliderCinfo *param_1)
+hknpWorld::allocateParticlesCollider
+          (hknpWorld *this,hknpParticlesColliderCinfo *particlesColliderCinfo)
 
 {
   PreSolveSignal PVar1;
   undefined8 *in_R8;
-  hknpParticlesColliderManager *this_00;
+  hknpParticlesColliderManager *p1;
   undefined2 local_d8;
   undefined4 local_d6;
   undefined4 local_d0;
@@ -11755,17 +11778,17 @@ hknpWorld::allocateParticlesCollider(hknpWorld *this,hknpParticlesColliderCinfo 
   undefined8 uStack_18;
   undefined8 uStack_10;
   
-  this_00 = *(hknpParticlesColliderManager **)
-             &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage;
-  if (((this_00->m_particlesColliders).m_freeListHead.m_serialAndIndex & 0xffffff) == 0xffffff) {
+  p1 = *(hknpParticlesColliderManager **)
+        &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage;
+  if (((p1->m_particlesColliders).m_freeListHead.m_serialAndIndex & 0xffffff) == 0xffffff) {
     hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*>::fire
               ((hkSignal2<hknpWorld_*,hknpParticlesColliderManager_*> *)
                &(this->m_signals).m_constraintAdded,(hknpWorld *)&this[-1].m_iwProfileStartCallback,
-               this_00);
-    this_00 = *(hknpParticlesColliderManager **)
-               &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage;
+               p1);
+    p1 = *(hknpParticlesColliderManager **)
+          &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage;
   }
-  hknpParticlesColliderManager::allocateParticlesCollider(this_00,param_1);
+  hknpParticlesColliderManager::allocateParticlesCollider(p1,particlesColliderCinfo);
   local_c8 = *in_R8;
   uStack_c0 = in_R8[1];
   uStack_b8 = in_R8[2];
@@ -11776,7 +11799,7 @@ hknpWorld::allocateParticlesCollider(hknpWorld *this,hknpParticlesColliderCinfo 
   uStack_30 = in_R8[0x13];
   PVar1 = (this->m_signals).m_preSolve;
   local_d8 = 0xd0;
-  local_d0 = *(undefined4 *)&(param_1->m_positions).m_begin;
+  local_d0 = *(undefined4 *)&(particlesColliderCinfo->m_positions).m_begin;
   local_d6 = 0x430200;
   local_a8 = in_R8[4];
   uStack_a0 = in_R8[5];
@@ -11797,7 +11820,7 @@ hknpWorld::allocateParticlesCollider(hknpWorld *this,hknpParticlesColliderCinfo 
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_d8);
   }
-  return (hknpParticlesColliderId)(uint)param_1;
+  return (hknpParticlesColliderId)(uint)particlesColliderCinfo;
 }
 
 
@@ -11805,7 +11828,7 @@ hknpWorld::allocateParticlesCollider(hknpWorld *this,hknpParticlesColliderCinfo 
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::addParticlesCollider(hknpWorld *this,hknpParticlesColliderId param_1)
+void __thiscall hknpWorld::addParticlesCollider(hknpWorld *this,hknpParticlesColliderId id)
 
 {
   PreSolveSignal PVar1;
@@ -11816,13 +11839,13 @@ void __thiscall hknpWorld::addParticlesCollider(hknpWorld *this,hknpParticlesCol
   local_16 = 0x450200;
   PVar1 = (this->m_signals).m_preSolve;
   local_18 = 0x10;
-  local_10 = param_1.m_serialAndIndex;
+  local_10 = id.m_serialAndIndex;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_18);
   }
   hknpParticlesColliderManager::addParticlesCollider
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id);
   return;
 }
 
@@ -11831,7 +11854,7 @@ void __thiscall hknpWorld::addParticlesCollider(hknpWorld *this,hknpParticlesCol
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::removeParticlesCollider(hknpWorld *this,hknpParticlesColliderId param_1)
+void __thiscall hknpWorld::removeParticlesCollider(hknpWorld *this,hknpParticlesColliderId id)
 
 {
   PreSolveSignal PVar1;
@@ -11842,13 +11865,13 @@ void __thiscall hknpWorld::removeParticlesCollider(hknpWorld *this,hknpParticles
   local_16 = 0x460200;
   PVar1 = (this->m_signals).m_preSolve;
   local_18 = 0x10;
-  local_10 = param_1.m_serialAndIndex;
+  local_10 = id.m_serialAndIndex;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_18);
   }
   hknpParticlesColliderManager::removeParticlesCollider
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id);
   return;
 }
 
@@ -11857,7 +11880,7 @@ void __thiscall hknpWorld::removeParticlesCollider(hknpWorld *this,hknpParticles
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::destroyParticlesCollider(hknpWorld *this,hknpParticlesColliderId param_1)
+void __thiscall hknpWorld::destroyParticlesCollider(hknpWorld *this,hknpParticlesColliderId id)
 
 {
   PreSolveSignal PVar1;
@@ -11868,13 +11891,13 @@ void __thiscall hknpWorld::destroyParticlesCollider(hknpWorld *this,hknpParticle
   local_16 = 0x440200;
   PVar1 = (this->m_signals).m_preSolve;
   local_18 = 0x10;
-  local_10 = param_1.m_serialAndIndex;
+  local_10 = id.m_serialAndIndex;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_18);
   }
   hknpParticlesColliderManager::destroyParticlesCollider
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id);
   return;
 }
 
@@ -11883,7 +11906,8 @@ void __thiscall hknpWorld::destroyParticlesCollider(hknpWorld *this,hknpParticle
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorld::addParticles(hknpWorld *this,hknpParticlesColliderId param_1,int param_2)
+void __thiscall
+hknpWorld::addParticles(hknpWorld *this,hknpParticlesColliderId id,int numParticlesToAppend)
 
 {
   PreSolveSignal PVar1;
@@ -11895,14 +11919,15 @@ void __thiscall hknpWorld::addParticles(hknpWorld *this,hknpParticlesColliderId 
   local_16 = 0x470200;
   PVar1 = (this->m_signals).m_preSolve;
   local_18 = 0x10;
-  local_10 = param_1.m_serialAndIndex;
-  local_c = param_2;
+  local_10 = id.m_serialAndIndex;
+  local_c = numParticlesToAppend;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_18);
   }
   hknpParticlesColliderManager::addParticles
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1,param_2);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id,
+             numParticlesToAppend);
   return;
 }
 
@@ -11913,8 +11938,8 @@ void __thiscall hknpWorld::addParticles(hknpWorld *this,hknpParticlesColliderId 
 
 void __thiscall
 hknpWorld::removeParticles
-          (hknpWorld *this,hknpParticlesColliderId param_1,hkArrayView<int_const_> *param_2,
-          RemoveParticlesResult *param_3)
+          (hknpWorld *this,hknpParticlesColliderId id,hkArrayView<int_const_> *particlesToRemove,
+          RemoveParticlesResult *resultOut)
 
 {
   PreSolveSignal PVar1;
@@ -11926,20 +11951,20 @@ hknpWorld::removeParticles
   
   PVar1 = (this->m_signals).m_preSolve;
   if (PVar1 != (PreSolveSignal)0x0) {
-    local_28 = param_2->m_begin;
-    piStack_20 = param_2->m_end;
+    local_28 = particlesToRemove->m_begin;
+    piStack_20 = particlesToRemove->m_end;
     local_38[1] = 0x200;
     local_38[2] = 0x48;
-    local_38[0] = ((short)*(undefined4 *)&param_2->m_end - (short)*(undefined4 *)&param_2->m_begin &
-                  0xfffcU) + 0x37 & 0xfff0;
-    local_30 = param_1.m_serialAndIndex;
-    local_18 = param_3;
+    local_38[0] = ((short)*(undefined4 *)&particlesToRemove->m_end -
+                   (short)*(undefined4 *)&particlesToRemove->m_begin & 0xfffcU) + 0x37 & 0xfff0;
+    local_30 = id.m_serialAndIndex;
+    local_18 = resultOut;
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,local_38);
   }
   hknpParticlesColliderManager::removeParticles
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1,param_2,
-             &param_3->m_movedCaches);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id,particlesToRemove,
+             &resultOut->m_movedCaches);
   return;
 }
 
@@ -11950,7 +11975,7 @@ hknpWorld::removeParticles
 
 void __thiscall
 hknpWorld::enableParticles
-          (hknpWorld *this,hknpParticlesColliderId param_1,hkArrayView<int_const_> *param_2)
+          (hknpWorld *this,hknpParticlesColliderId id,hkArrayView<int_const_> *particlesToEnable)
 
 {
   PreSolveSignal PVar1;
@@ -11962,9 +11987,9 @@ hknpWorld::enableParticles
   undefined4 local_1c;
   
   if ((this->m_signals).m_preSolve != (PreSolveSignal)0x0) {
-    piVar2 = param_2->m_begin;
+    piVar2 = particlesToEnable->m_begin;
     iVar3 = 0;
-    if (0 < (int)((longlong)param_2->m_end - (longlong)piVar2 >> 2)) {
+    if (0 < (int)((longlong)particlesToEnable->m_end - (longlong)piVar2 >> 2)) {
       lVar4 = 0;
       do {
         local_1c = *(undefined4 *)(lVar4 + (longlong)piVar2);
@@ -11973,16 +11998,16 @@ hknpWorld::enableParticles
         local_26 = 0x490200;
         if (PVar1 != (PreSolveSignal)0x0) {
           (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_28);
-          piVar2 = param_2->m_begin;
+          piVar2 = particlesToEnable->m_begin;
         }
         iVar3 = iVar3 + 1;
         lVar4 = lVar4 + 4;
-      } while (iVar3 < (int)((longlong)param_2->m_end - (longlong)piVar2 >> 2));
+      } while (iVar3 < (int)((longlong)particlesToEnable->m_end - (longlong)piVar2 >> 2));
     }
   }
   hknpParticlesColliderManager::enableParticles
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1,param_2);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id,particlesToEnable);
   return;
 }
 
@@ -11993,7 +12018,7 @@ hknpWorld::enableParticles
 
 void __thiscall
 hknpWorld::disableParticles
-          (hknpWorld *this,hknpParticlesColliderId param_1,hkArrayView<int_const_> *param_2)
+          (hknpWorld *this,hknpParticlesColliderId id,hkArrayView<int_const_> *particlesToDisable)
 
 {
   PreSolveSignal PVar1;
@@ -12005,9 +12030,9 @@ hknpWorld::disableParticles
   undefined4 local_1c;
   
   if ((this->m_signals).m_preSolve != (PreSolveSignal)0x0) {
-    piVar2 = param_2->m_begin;
+    piVar2 = particlesToDisable->m_begin;
     iVar3 = 0;
-    if (0 < (int)((longlong)param_2->m_end - (longlong)piVar2 >> 2)) {
+    if (0 < (int)((longlong)particlesToDisable->m_end - (longlong)piVar2 >> 2)) {
       lVar4 = 0;
       do {
         local_1c = *(undefined4 *)(lVar4 + (longlong)piVar2);
@@ -12016,16 +12041,17 @@ hknpWorld::disableParticles
         local_26 = 0x4a0200;
         if (PVar1 != (PreSolveSignal)0x0) {
           (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_28);
-          piVar2 = param_2->m_begin;
+          piVar2 = particlesToDisable->m_begin;
         }
         iVar3 = iVar3 + 1;
         lVar4 = lVar4 + 4;
-      } while (iVar3 < (int)((longlong)param_2->m_end - (longlong)piVar2 >> 2));
+      } while (iVar3 < (int)((longlong)particlesToDisable->m_end - (longlong)piVar2 >> 2));
     }
   }
   hknpParticlesColliderManager::disableParticles
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1,param_2);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id,particlesToDisable)
+  ;
   return;
 }
 
@@ -12036,7 +12062,7 @@ hknpWorld::disableParticles
 
 void __thiscall
 hknpWorld::rebuildParticleCollisionCaches
-          (hknpWorld *this,hknpParticlesColliderId param_1,hkArrayView<int_const_> *param_2)
+          (hknpWorld *this,hknpParticlesColliderId id,hkArrayView<int_const_> *particleIndices)
 
 {
   PreSolveSignal PVar1;
@@ -12047,8 +12073,8 @@ hknpWorld::rebuildParticleCollisionCaches
   undefined4 local_28;
   
   if ((this->m_signals).m_preSolve != (PreSolveSignal)0x0) {
-    piVar4 = param_2->m_begin;
-    iVar2 = (int)((longlong)param_2->m_end - (longlong)piVar4 >> 2);
+    piVar4 = particleIndices->m_begin;
+    iVar2 = (int)((longlong)particleIndices->m_end - (longlong)piVar4 >> 2);
     lVar3 = (longlong)iVar2;
     if (0 < iVar2) {
       do {
@@ -12064,11 +12090,11 @@ hknpWorld::rebuildParticleCollisionCaches
       } while (lVar3 != 0);
     }
   }
-  local_38.m_begin = param_2->m_begin;
-  local_38.m_end = param_2->m_end;
+  local_38.m_begin = particleIndices->m_begin;
+  local_38.m_end = particleIndices->m_end;
   hknpParticlesColliderManager::rebuildParticleCollisionCaches
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1,&local_38);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id,&local_38);
   return;
 }
 
@@ -12079,7 +12105,7 @@ hknpWorld::rebuildParticleCollisionCaches
 
 void __thiscall
 hknpWorld::rebuildParticleCollisionCaches
-          (hknpWorld *this,hknpParticlesColliderId param_1,int param_2,int param_3)
+          (hknpWorld *this,hknpParticlesColliderId id,int startIndex,int numToRebuild)
 
 {
   PreSolveSignal PVar1;
@@ -12091,15 +12117,15 @@ hknpWorld::rebuildParticleCollisionCaches
   local_26 = 0x4b0200;
   PVar1 = (this->m_signals).m_preSolve;
   local_28 = 0x20;
-  local_1c = param_2;
-  local_18 = param_3;
+  local_1c = startIndex;
+  local_18 = numToRebuild;
   if (PVar1 != (PreSolveSignal)0x0) {
     (**(code **)(*(longlong *)PVar1 + 0x18))(PVar1,&local_28);
   }
   hknpParticlesColliderManager::rebuildParticleCollisionCaches
             (*(hknpParticlesColliderManager **)
-              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,param_1,param_2,
-             param_3);
+              &(this->m_motionManager).m_activeMotionsPerCell[0x1f].m_storage,id,startIndex,
+             numToRebuild);
   return;
 }
 
@@ -12109,12 +12135,12 @@ hknpWorld::rebuildParticleCollisionCaches
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpParticlesCollider * __thiscall
-hknpWorld::getParticlesCollider(hknpWorld *this,hknpParticlesColliderId param_1)
+hknpWorld::getParticlesCollider(hknpWorld *this,hknpParticlesColliderId id)
 
 {
   return *(hknpParticlesCollider **)
           (*(longlong *)((this->m_motionManager).m_activeMotionsPerCell[0x1f]._padding_ + 8) +
-          (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10);
+          (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10);
 }
 
 
@@ -12123,13 +12149,13 @@ hknpWorld::getParticlesCollider(hknpWorld *this,hknpParticlesColliderId param_1)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpParticlesCollider * __thiscall
-hknpWorld::accessParticlesCollider(hknpWorld *this,hknpParticlesColliderId param_1)
+hknpWorld::accessParticlesCollider(hknpWorld *this,hknpParticlesColliderId id)
 
 {
   return *(hknpParticlesCollider **)
           (*(longlong *)
             &(((this->m_particlesCollidersManager).m_object)->m_particlesColliders).m_objects +
-          (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10);
+          (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10);
 }
 
 
@@ -12138,7 +12164,7 @@ hknpWorld::accessParticlesCollider(hknpWorld *this,hknpParticlesColliderId param
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpParticlesCollider * __thiscall
-hknpWorld::getBodyParticlesCollider(hknpWorld *this,hknpBodyId param_1)
+hknpWorld::getBodyParticlesCollider(hknpWorld *this,hknpBodyId id)
 
 {
   longlong lVar1;
@@ -12217,7 +12243,8 @@ uint __thiscall hknpWorld::getParticlesColliderCapacity(hknpWorld *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorld::stepAllParticlesColliders(hknpWorld *this,hknpStepInput *param_1,hkTaskQueue *param_2)
+hknpWorld::stepAllParticlesColliders
+          (hknpWorld *this,hknpStepInput *stepInput,hkTaskQueue *taskQueue)
 
 {
   hkSecondaryCommandDispatcher *phVar1;
@@ -12226,17 +12253,17 @@ hknpWorld::stepAllParticlesColliders(hknpWorld *this,hknpStepInput *param_1,hkTa
   undefined8 local_20;
   int local_18;
   
-  local_20._0_4_ = param_1->m_deltaTime;
-  local_20._4_4_ = param_1->m_followingStepMaxDeltaTime;
+  local_20._0_4_ = stepInput->m_deltaTime;
+  local_20._4_4_ = stepInput->m_followingStepMaxDeltaTime;
   local_26 = 0x4c0200;
   local_28 = 0x20;
   phVar1 = (this->m_traceDispatcher).m_ptr;
-  local_18 = param_1->m_numThreads;
+  local_18 = stepInput->m_numThreads;
   if (phVar1 != (hkSecondaryCommandDispatcher *)0x0) {
     (**(code **)(*(longlong *)phVar1 + 0x18))(phVar1,&local_28);
   }
   hknpParticlesColliderManager::stepAllParticlesColliders
-            ((this->m_particlesCollidersManager).m_object,param_1,param_2);
+            ((this->m_particlesCollidersManager).m_object,stepInput,taskQueue);
   return;
 }
 
@@ -12247,7 +12274,7 @@ hknpWorld::stepAllParticlesColliders(hknpWorld *this,hknpStepInput *param_1,hkTa
 
 void __thiscall
 hknpWorld::generateAllParticlesCollidersTasks
-          (hknpWorld *this,hknpStepInput *param_1,hknpTaskGraph *param_2)
+          (hknpWorld *this,hknpStepInput *stepInput,hknpTaskGraph *taskGraph)
 
 {
   hkSecondaryCommandDispatcher *phVar1;
@@ -12256,24 +12283,24 @@ hknpWorld::generateAllParticlesCollidersTasks
   undefined8 local_20;
   int local_18;
   
-  local_20._0_4_ = param_1->m_deltaTime;
-  local_20._4_4_ = param_1->m_followingStepMaxDeltaTime;
+  local_20._0_4_ = stepInput->m_deltaTime;
+  local_20._4_4_ = stepInput->m_followingStepMaxDeltaTime;
   local_26 = 0x4c0200;
   local_28 = 0x20;
   phVar1 = (this->m_traceDispatcher).m_ptr;
-  local_18 = param_1->m_numThreads;
+  local_18 = stepInput->m_numThreads;
   if (phVar1 != (hkSecondaryCommandDispatcher *)0x0) {
     (**(code **)(*(longlong *)phVar1 + 0x18))(phVar1,&local_28);
   }
   hknpParticlesColliderManager::generateAllParticlesCollidersTasks
-            ((this->m_particlesCollidersManager).m_object,param_1,param_2);
+            ((this->m_particlesCollidersManager).m_object,stepInput,taskGraph);
   return;
 }
 
 
 // 142E862C0  hknpBodyCinfo  (line unknown)
 
-hknpBodyCinfo * __thiscall hknpBodyCinfo::hknpBodyCinfo(hknpBodyCinfo *this,hknpBodyCinfo *param_1)
+hknpBodyCinfo * __thiscall hknpBodyCinfo::hknpBodyCinfo(hknpBodyCinfo *this,hknpBodyCinfo *__that)
 
 {
   hknpShape *this_00;
@@ -12282,53 +12309,52 @@ hknpBodyCinfo * __thiscall hknpBodyCinfo::hknpBodyCinfo(hknpBodyCinfo *this,hknp
   hkReferencedObject *this_03;
   ulong64 uVar1;
   
-  this_00 = (param_1->m_shape).m_ptr;
+  this_00 = (__that->m_shape).m_ptr;
   (this->m_shape).m_ptr = this_00;
   if (this_00 != (hknpShape *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
   }
-  this->m_flags = param_1->m_flags;
-  this->m_collisionCntrl = param_1->m_collisionCntrl;
-  this->m_collisionFilterInfo = param_1->m_collisionFilterInfo;
-  this->m_materialId = param_1->m_materialId;
-  this->m_qualityId = param_1->m_qualityId;
-  hkStringPtr::hkStringPtr(&this->m_name,&param_1->m_name);
-  this->m_userData = param_1->m_userData;
-  (this->m_motionType).m_storage = (param_1->m_motionType).m_storage;
-  uVar1 = (param_1->m_position).m_quad.m128_u64[1];
-  (this->m_position).m_quad.m128_u64[0] = (param_1->m_position).m_quad.m128_u64[0];
+  this->m_flags = __that->m_flags;
+  this->m_collisionCntrl = __that->m_collisionCntrl;
+  this->m_collisionFilterInfo = __that->m_collisionFilterInfo;
+  this->m_materialId = __that->m_materialId;
+  this->m_qualityId = __that->m_qualityId;
+  hkStringPtr::hkStringPtr(&this->m_name,&__that->m_name);
+  this->m_userData = __that->m_userData;
+  (this->m_motionType).m_storage = (__that->m_motionType).m_storage;
+  uVar1 = (__that->m_position).m_quad.m128_u64[1];
+  (this->m_position).m_quad.m128_u64[0] = (__that->m_position).m_quad.m128_u64[0];
   (this->m_position).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_orientation).m_vec.m_quad.m128_u64[1];
-  (this->m_orientation).m_vec.m_quad.m128_u64[0] = (param_1->m_orientation).m_vec.m_quad.m128_u64[0]
-  ;
+  uVar1 = (__that->m_orientation).m_vec.m_quad.m128_u64[1];
+  (this->m_orientation).m_vec.m_quad.m128_u64[0] = (__that->m_orientation).m_vec.m_quad.m128_u64[0];
   (this->m_orientation).m_vec.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_linearVelocity).m_quad.m128_u64[1];
-  (this->m_linearVelocity).m_quad.m128_u64[0] = (param_1->m_linearVelocity).m_quad.m128_u64[0];
+  uVar1 = (__that->m_linearVelocity).m_quad.m128_u64[1];
+  (this->m_linearVelocity).m_quad.m128_u64[0] = (__that->m_linearVelocity).m_quad.m128_u64[0];
   (this->m_linearVelocity).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_angularVelocity).m_quad.m128_u64[1];
-  (this->m_angularVelocity).m_quad.m128_u64[0] = (param_1->m_angularVelocity).m_quad.m128_u64[0];
+  uVar1 = (__that->m_angularVelocity).m_quad.m128_u64[1];
+  (this->m_angularVelocity).m_quad.m128_u64[0] = (__that->m_angularVelocity).m_quad.m128_u64[0];
   (this->m_angularVelocity).m_quad.m128_u64[1] = uVar1;
-  this->m_mass = param_1->m_mass;
-  this_01 = (param_1->m_massDistribution).m_ptr;
+  this->m_mass = __that->m_mass;
+  this_01 = (__that->m_massDistribution).m_ptr;
   (this->m_massDistribution).m_ptr = this_01;
   if (this_01 != (hknpRefMassDistribution *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_01);
   }
-  this_02 = (param_1->m_dragProperties).m_ptr;
+  this_02 = (__that->m_dragProperties).m_ptr;
   (this->m_dragProperties).m_ptr = this_02;
   if (this_02 != (hknpRefDragProperties *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_02);
   }
-  this->m_motionPropertiesId = param_1->m_motionPropertiesId;
-  (this->m_desiredBodyId).m_serialAndIndex = (param_1->m_desiredBodyId).m_serialAndIndex;
-  this->m_motionId = param_1->m_motionId;
-  this->m_collisionLookAheadDistance = param_1->m_collisionLookAheadDistance;
-  this_03 = (hkReferencedObject *)(param_1->m_localFrame).m_ptr;
+  this->m_motionPropertiesId = __that->m_motionPropertiesId;
+  (this->m_desiredBodyId).m_serialAndIndex = (__that->m_desiredBodyId).m_serialAndIndex;
+  this->m_motionId = __that->m_motionId;
+  this->m_collisionLookAheadDistance = __that->m_collisionLookAheadDistance;
+  this_03 = (hkReferencedObject *)(__that->m_localFrame).m_ptr;
   (this->m_localFrame).m_ptr = (hkLocalFrame *)this_03;
   if (this_03 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this_03);
   }
-  this->m_activationPriority = param_1->m_activationPriority;
+  this->m_activationPriority = __that->m_activationPriority;
   return this;
 }
 

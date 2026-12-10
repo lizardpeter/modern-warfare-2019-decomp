@@ -38,20 +38,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-sentient_s * __cdecl Sentient_Get(scrContext_t *param_1,scr_entref_t param_2)
+sentient_s * __cdecl Sentient_Get(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_script_cmd.cpp",0x3a,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    if (g_entities[(ulonglong)param_2 & 0xffffffff].sentient != (sentient_s *)0x0) {
-      return g_entities[(ulonglong)param_2 & 0xffffffff].sentient;
+    if (g_entities[(ulonglong)entref & 0xffffffff].sentient != (sentient_s *)0x0) {
+      return g_entities[(ulonglong)entref & 0xffffffff].sentient;
     }
   }
-  Scr_ObjectError(COM_ERR_2394,param_1,"not a sentient");
+  Scr_ObjectError(COM_ERR_2394,scrContext,"not a sentient");
   return (sentient_s *)0x0;
 }
 
@@ -78,11 +78,11 @@ sentient_s * __cdecl Sentient_Get(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetEnemySqDist(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_GetEnemySqDist(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Sentient_Get(param_1,param_2);
-  Scr_Error(COM_ERR_2395,param_1,"GetEnemySqDist is depricated, use GetClosestEnemySqDist.\n");
+  Sentient_Get(scrContext,entref);
+  Scr_Error(COM_ERR_2395,scrContext,"GetEnemySqDist is depricated, use GetClosestEnemySqDist.\n");
   return;
 }
 
@@ -125,7 +125,7 @@ void __cdecl SentientCmd_GetEnemySqDist(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetClosestEnemySqDist(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_GetClosestEnemySqDist(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ai_common_t *paVar1;
@@ -135,15 +135,15 @@ void __cdecl SentientCmd_GetClosestEnemySqDist(scrContext_t *param_1,scr_entref_
   bool bVar5;
   bool bVar6;
   int iVar7;
-  sentient_s *psVar8;
-  bitarray<224> *pbVar9;
-  uint *puVar10;
-  sentient_s *psVar11;
-  uint uVar12;
-  longlong lVar13;
-  int iVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
+  sentient_s *self;
+  bitarray<224> *pbVar8;
+  uint *puVar9;
+  sentient_s *self_00;
+  uint uVar10;
+  longlong lVar11;
+  int iVar12;
+  float fVar13;
+  undefined1 auVar14 [64];
   undefined1 auStackY_138 [32];
   undefined1 local_108 [32];
   AIAgentInterface local_e8;
@@ -156,66 +156,66 @@ void __cdecl SentientCmd_GetClosestEnemySqDist(scrContext_t *param_1,scr_entref_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  psVar8 = Sentient_Get(param_1,param_2);
-  auVar16 = ZEXT464(0x4cbebc20);
+  self = Sentient_Get(scrContext,entref);
+  auVar14 = ZEXT464(0x4cbebc20);
   if (level.teammode == TEAMMODE_FFA) {
     bVar5 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     bVar6 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar6) {
-      pbVar9 = Com_TeamsSP_GetAllCombatTeamFlags();
+      pbVar8 = Com_TeamsSP_GetAllCombatTeamFlags();
     }
     else {
-      pbVar9 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar8 = Com_TeamsMP_GetAllTeamFlags();
     }
-    uVar3 = *(ulonglong *)pbVar9->array;
+    uVar3 = *(ulonglong *)pbVar8->array;
     local_68.array[0] = (int)uVar3;
     local_68.array[1] = (int)(uVar3 >> 0x20);
-    local_68.array._8_8_ = *(undefined8 *)(pbVar9->array + 2);
-    local_68.array._16_8_ = *(undefined8 *)(pbVar9->array + 4);
+    local_68.array._8_8_ = *(undefined8 *)(pbVar8->array + 2);
+    local_68.array._16_8_ = *(undefined8 *)(pbVar8->array + 4);
     if (bVar5) {
       local_68.array._0_8_ = uVar3 & 0xfffffffff7ffffff;
     }
-    local_68.array[6] = pbVar9->array[6] & 0xff8fffff;
+    local_68.array[6] = pbVar8->array[6] & 0xff8fffff;
   }
   else {
-    Com_Teams_GetEnemyTeamFlags(&local_68,(team_t)*(undefined4 *)&psVar8->eTeam);
+    Com_Teams_GetEnemyTeamFlags(&local_68,(team_t)*(undefined4 *)&self->eTeam);
   }
-  uVar12 = 0;
-  puVar10 = local_68.array;
-  while (*puVar10 == 0) {
-    uVar12 = uVar12 + 1;
-    puVar10 = puVar10 + 1;
-    if (6 < uVar12) {
+  uVar10 = 0;
+  puVar9 = local_68.array;
+  while (*puVar9 == 0) {
+    uVar10 = uVar10 + 1;
+    puVar9 = puVar9 + 1;
+    if (6 < uVar10) {
       return;
     }
   }
-  if (psVar8->ai == (ai_common_t *)0x0) {
+  if (self->ai == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_script_cmd.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"( self->ai )","%s");
   }
-  if (psVar8->ai->sentientInfo == (sentient_info_t *)0x0) {
+  if (self->ai->sentientInfo == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_script_cmd.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"( self->ai->sentientInfo )","%s");
   }
-  uVar12 = Scr_GetNumParam(param_1);
-  if (uVar12 == 0) {
-    Sentient_GetOrigin(psVar8,&local_88);
+  uVar10 = Scr_GetNumParam(scrContext);
+  if (uVar10 == 0) {
+    Sentient_GetOrigin(self,&local_88);
   }
   else {
-    Scr_GetVector(param_1,0,&local_88);
+    Scr_GetVector(scrContext,0,&local_88);
   }
-  uVar12 = Scr_GetNumParam(param_1);
-  iVar14 = 0;
-  if (1 < uVar12) {
-    fVar15 = Scr_GetFloat(param_1,1);
-    iVar14 = level.time - (int)(fVar15 * 1000.0);
-    if (iVar14 < 0) {
-      iVar14 = 0;
+  uVar10 = Scr_GetNumParam(scrContext);
+  iVar12 = 0;
+  if (1 < uVar10) {
+    fVar13 = Scr_GetFloat(scrContext,1);
+    iVar12 = level.time - (int)(fVar13 * 1000.0);
+    if (iVar12 < 0) {
+      iVar12 = 0;
     }
   }
-  paVar1 = psVar8->ai;
+  paVar1 = self->ai;
   AIActorInterface::AIActorInterface((AIActorInterface *)local_108);
   AIAgentInterface::AIAgentInterface(&local_e8);
   local_e8._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -229,27 +229,27 @@ void __cdecl SentientCmd_GetClosestEnemySqDist(scrContext_t *param_1,scr_entref_
   }
   pAVar4 = local_98;
   if (local_98 != (AICommonInterface *)0x0) {
-    psVar11 = Sentient_FirstSentient(&local_68);
-    fVar15 = auVar16._0_4_;
-    while (psVar11 != (sentient_s *)0x0) {
-      lVar13 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                      SEXT816((longlong)psVar11 - (longlong)level.sentients),8) +
-               ((longlong)psVar11 - (longlong)level.sentients);
-      if ((iVar14 < psVar8->ai->sentientInfo[(lVar13 >> 7) - (lVar13 >> 0x3f)].lastKnownPosTime) &&
-         (iVar7 = (**(code **)(pAVar4->_padding_ + 0x120))(pAVar4,psVar11), iVar7 == 0)) {
-        Sentient_GetOrigin(psVar11,&local_78);
+    self_00 = Sentient_FirstSentient(&local_68);
+    fVar13 = auVar14._0_4_;
+    while (self_00 != (sentient_s *)0x0) {
+      lVar11 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
+                      SEXT816((longlong)self_00 - (longlong)level.sentients),8) +
+               ((longlong)self_00 - (longlong)level.sentients);
+      if ((iVar12 < self->ai->sentientInfo[(lVar11 >> 7) - (lVar11 >> 0x3f)].lastKnownPosTime) &&
+         (iVar7 = (**(code **)(pAVar4->_padding_ + 0x120))(pAVar4,self_00), iVar7 == 0)) {
+        Sentient_GetOrigin(self_00,&local_78);
         auVar2 = vminss_avx(ZEXT416((uint)((local_78.v[1] - local_88.v[1]) *
                                            (local_78.v[1] - local_88.v[1]) +
                                            (local_78.v[0] - local_88.v[0]) *
                                            (local_78.v[0] - local_88.v[0]) +
                                           (local_78.v[2] - local_88.v[2]) *
-                                          (local_78.v[2] - local_88.v[2]))),auVar16._0_16_);
-        auVar16 = ZEXT1664(auVar2);
+                                          (local_78.v[2] - local_88.v[2]))),auVar14._0_16_);
+        auVar14 = ZEXT1664(auVar2);
       }
-      psVar11 = Sentient_NextSentient(psVar11,&local_68);
-      fVar15 = auVar16._0_4_;
+      self_00 = Sentient_NextSentient(self_00,&local_68);
+      fVar13 = auVar14._0_4_;
     }
-    Scr_AddFloat(param_1,fVar15);
+    Scr_AddFloat(scrContext,fVar13);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -267,18 +267,18 @@ void __cdecl SentientCmd_GetClosestEnemySqDist(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SentientCmd_CreateThreatBiasGroup(scrContext_t *param_1)
+void __cdecl SentientCmd_CreateThreatBiasGroup(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
+  scr_string_t name;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_ParamError(COM_ERR_2396,param_1,0,"createthreatbiasgroup [name]");
+    Scr_ParamError(COM_ERR_2396,scrContext,0,"createthreatbiasgroup [name]");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  AICommonInterface::CreateThreatBiasGroup(sVar2);
+  name = Scr_GetConstString(scrContext,0);
+  AICommonInterface::CreateThreatBiasGroup(name);
   return;
 }
 
@@ -292,20 +292,20 @@ void __cdecl SentientCmd_CreateThreatBiasGroup(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SentientCmd_ThreatBiasGroupExists(scrContext_t *param_1)
+void __cdecl SentientCmd_ThreatBiasGroupExists(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  int iVar3;
+  scr_string_t name;
+  int iVar2;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_ParamError(COM_ERR_2397,param_1,0,"threatbiasgroupexists [name]");
+    Scr_ParamError(COM_ERR_2397,scrContext,0,"threatbiasgroupexists [name]");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  iVar3 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  Scr_AddBool(param_1,(uint)(-1 < iVar3));
+  name = Scr_GetConstString(scrContext,0);
+  iVar2 = AICommonInterface::FindThreatBiasGroupIndex(name);
+  Scr_AddBool(scrContext,(uint)(-1 < iVar2));
   return;
 }
 
@@ -319,37 +319,37 @@ void __cdecl SentientCmd_ThreatBiasGroupExists(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetThreatBias(scrContext_t *param_1)
+void __cdecl SentientCmd_GetThreatBias(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_string_t sVar2;
   int iVar3;
-  int iVar4;
-  char *pcVar5;
+  int groupEnemy;
+  char *pcVar4;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_ParamError(COM_ERR_2398,param_1,0,"getthreatbias [group for] [group against]");
+    Scr_ParamError(COM_ERR_2398,scrContext,0,"getthreatbias [group for] [group against]");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
+  sVar2 = Scr_GetConstString(scrContext,0);
   iVar3 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  sVar2 = Scr_GetConstString(param_1,1);
-  iVar4 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
+  sVar2 = Scr_GetConstString(scrContext,1);
+  groupEnemy = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
   if (iVar3 < 0) {
-    Scr_GetString(param_1,0);
-    pcVar5 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2399,param_1,pcVar5);
+    Scr_GetString(scrContext,0);
+    pcVar4 = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2399,scrContext,pcVar4);
     return;
   }
-  if (iVar4 < 0) {
-    Scr_GetString(param_1,1);
-    pcVar5 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2400,param_1,pcVar5);
+  if (groupEnemy < 0) {
+    Scr_GetString(scrContext,1);
+    pcVar4 = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2400,scrContext,pcVar4);
     return;
   }
-  iVar3 = AICommonInterface::GetThreatBias(iVar3,iVar4);
-  Scr_AddInt(param_1,iVar3);
+  iVar3 = AICommonInterface::GetThreatBias(iVar3,groupEnemy);
+  Scr_AddInt(scrContext,iVar3);
   return;
 }
 
@@ -363,38 +363,38 @@ void __cdecl SentientCmd_GetThreatBias(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SentientCmd_SetThreatBias(scrContext_t *param_1)
+void __cdecl SentientCmd_SetThreatBias(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_string_t sVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  char *pcVar6;
+  int groupSelf;
+  int groupEnemy;
+  int threatBias;
+  char *pcVar3;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 3) {
-    Scr_ParamError(COM_ERR_2401,param_1,0,"setthreatbias [group for] [group against] [threat]");
+    Scr_ParamError(COM_ERR_2401,scrContext,0,"setthreatbias [group for] [group against] [threat]");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  iVar3 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  sVar2 = Scr_GetConstString(param_1,1);
-  iVar4 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  iVar5 = Scr_GetInt(param_1,2);
-  if (iVar3 < 0) {
-    Scr_GetString(param_1,0);
-    pcVar6 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2402,param_1,pcVar6);
+  sVar2 = Scr_GetConstString(scrContext,0);
+  groupSelf = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
+  sVar2 = Scr_GetConstString(scrContext,1);
+  groupEnemy = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
+  threatBias = Scr_GetInt(scrContext,2);
+  if (groupSelf < 0) {
+    Scr_GetString(scrContext,0);
+    pcVar3 = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2402,scrContext,pcVar3);
     return;
   }
-  if (iVar4 < 0) {
-    Scr_GetString(param_1,1);
-    pcVar6 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2403,param_1,pcVar6);
+  if (groupEnemy < 0) {
+    Scr_GetString(scrContext,1);
+    pcVar3 = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2403,scrContext,pcVar3);
     return;
   }
-  AICommonInterface::SetThreatBias(iVar3,iVar4,iVar5);
+  AICommonInterface::SetThreatBias(groupSelf,groupEnemy,threatBias);
   return;
 }
 
@@ -408,29 +408,29 @@ void __cdecl SentientCmd_SetThreatBias(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SentientCmd_SetThreatBiasAgainstAll(scrContext_t *param_1)
+void __cdecl SentientCmd_SetThreatBiasAgainstAll(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  int iVar4;
-  char *pcVar5;
+  scr_string_t name;
+  int group;
+  int threatBias;
+  char *error;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_ParamError(COM_ERR_2404,param_1,0,"setthreatbiasagainstall [group for] [threat]");
+    Scr_ParamError(COM_ERR_2404,scrContext,0,"setthreatbiasagainstall [group for] [threat]");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  iVar3 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  iVar4 = Scr_GetInt(param_1,1);
-  if (iVar3 < 0) {
-    Scr_GetString(param_1,0);
-    pcVar5 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2405,param_1,pcVar5);
+  name = Scr_GetConstString(scrContext,0);
+  group = AICommonInterface::FindThreatBiasGroupIndex(name);
+  threatBias = Scr_GetInt(scrContext,1);
+  if (group < 0) {
+    Scr_GetString(scrContext,0);
+    error = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2405,scrContext,error);
     return;
   }
-  AICommonInterface::SetThreatBiasEntireGroup(iVar3,iVar4);
+  AICommonInterface::SetThreatBiasEntireGroup(group,threatBias);
   return;
 }
 
@@ -444,36 +444,36 @@ void __cdecl SentientCmd_SetThreatBiasAgainstAll(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SentientCmd_SetIgnoreMeGroup(scrContext_t *param_1)
+void __cdecl SentientCmd_SetIgnoreMeGroup(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_string_t sVar2;
-  int iVar3;
-  int iVar4;
-  char *pcVar5;
+  int groupSelf;
+  int groupIgnoreMe;
+  char *pcVar3;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_ParamError(COM_ERR_2406,param_1,0,"setignoremegroup [group for] [group ignoring]");
+    Scr_ParamError(COM_ERR_2406,scrContext,0,"setignoremegroup [group for] [group ignoring]");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  iVar3 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  sVar2 = Scr_GetConstString(param_1,1);
-  iVar4 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  if (iVar3 < 0) {
-    Scr_GetString(param_1,0);
-    pcVar5 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2407,param_1,pcVar5);
+  sVar2 = Scr_GetConstString(scrContext,0);
+  groupSelf = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
+  sVar2 = Scr_GetConstString(scrContext,1);
+  groupIgnoreMe = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
+  if (groupSelf < 0) {
+    Scr_GetString(scrContext,0);
+    pcVar3 = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2407,scrContext,pcVar3);
     return;
   }
-  if (iVar4 < 0) {
-    Scr_GetString(param_1,1);
-    pcVar5 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2408,param_1,pcVar5);
+  if (groupIgnoreMe < 0) {
+    Scr_GetString(scrContext,1);
+    pcVar3 = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2408,scrContext,pcVar3);
     return;
   }
-  AICommonInterface::SetIgnoreMeGroup(iVar3,iVar4);
+  AICommonInterface::SetIgnoreMeGroup(groupSelf,groupIgnoreMe);
   return;
 }
 
@@ -500,30 +500,30 @@ void __cdecl SentientCmd_SetIgnoreMeGroup(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_SetThreatBiasGroup(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_SetThreatBiasGroup(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  sentient_s *psVar4;
-  char *pcVar5;
+  scr_string_t name;
+  int iVar2;
+  sentient_s *psVar3;
+  char *error;
   
-  psVar4 = Sentient_Get(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  psVar3 = Sentient_Get(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    psVar4->iThreatBiasGroupIndex = 0;
+    psVar3->iThreatBiasGroupIndex = 0;
     return;
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  iVar3 = AICommonInterface::FindThreatBiasGroupIndex(sVar2);
-  if (iVar3 < 0) {
-    Scr_GetString(param_1,0);
-    pcVar5 = va("Invalid threat bias group \'%s\'.\n");
-    Scr_Error(COM_ERR_2409,param_1,pcVar5);
+  name = Scr_GetConstString(scrContext,0);
+  iVar2 = AICommonInterface::FindThreatBiasGroupIndex(name);
+  if (iVar2 < 0) {
+    Scr_GetString(scrContext,0);
+    error = va("Invalid threat bias group \'%s\'.\n");
+    Scr_Error(COM_ERR_2409,scrContext,error);
     return;
   }
-  psVar4->iThreatBiasGroupIndex = iVar3;
+  psVar3->iThreatBiasGroupIndex = iVar2;
   return;
 }
 
@@ -550,19 +550,19 @@ void __cdecl SentientCmd_SetThreatBiasGroup(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetThreatBiasGroup(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_GetThreatBiasGroup(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   sentient_s *psVar1;
-  char *pcVar2;
+  char *value;
   
-  psVar1 = Sentient_Get(param_1,param_2);
+  psVar1 = Sentient_Get(scrContext,entref);
   if (0 < psVar1->iThreatBiasGroupIndex) {
-    pcVar2 = SL_ConvertToString(g_threatBias.groupName[psVar1->iThreatBiasGroupIndex]);
-    Scr_AddString(param_1,pcVar2);
+    value = SL_ConvertToString(g_threatBias.groupName[psVar1->iThreatBiasGroupIndex]);
+    Scr_AddString(scrContext,value);
     return;
   }
-  Scr_AddString(param_1,"");
+  Scr_AddString(scrContext,"");
   return;
 }
 
@@ -589,30 +589,30 @@ void __cdecl SentientCmd_GetThreatBiasGroup(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetThreatSight(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_GetThreatSight(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  sentient_s *psVar1;
-  gentity_s *pgVar2;
-  sentient_info_t *psVar3;
+  sentient_s *self;
+  gentity_s *pgVar1;
+  sentient_info_t *psVar2;
   
-  psVar1 = Sentient_Get(param_1,param_2);
-  pgVar2 = GScr_GetEntity(0);
-  if (pgVar2 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2410,param_1,"<otherSentient> must be a sentient entity\n");
+  self = Sentient_Get(scrContext,entref);
+  pgVar1 = GScr_GetEntity(0);
+  if (pgVar1 == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_2410,scrContext,"<otherSentient> must be a sentient entity\n");
     return;
   }
-  if (pgVar2->sentient == (sentient_s *)0x0) {
-    Scr_Error(COM_ERR_2411,param_1,"<otherSentient> must be sentient\n");
+  if (pgVar1->sentient == (sentient_s *)0x0) {
+    Scr_Error(COM_ERR_2411,scrContext,"<otherSentient> must be sentient\n");
     return;
   }
-  psVar3 = Sentient_GetSentientInfo(psVar1,pgVar2->sentient);
-  if (psVar3 == (sentient_info_t *)0x0) {
+  psVar2 = Sentient_GetSentientInfo(self,pgVar1->sentient);
+  if (psVar2 == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_script_cmd.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  Scr_AddFloat(param_1,psVar3->threatSight);
+  Scr_AddFloat(scrContext,psVar2->threatSight);
   return;
 }
 
@@ -639,34 +639,34 @@ void __cdecl SentientCmd_GetThreatSight(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_SetThreatSight(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_SetThreatSight(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  sentient_s *psVar1;
-  gentity_s *pgVar2;
-  sentient_info_t *psVar3;
-  float fVar4;
+  sentient_s *self;
+  gentity_s *pgVar1;
+  sentient_info_t *infoOther;
+  float fVar2;
   
-  psVar1 = Sentient_Get(param_1,param_2);
-  pgVar2 = GScr_GetEntity(0);
-  if (pgVar2 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2412,param_1,"<otherSentient> must be a sentient entity\n");
+  self = Sentient_Get(scrContext,entref);
+  pgVar1 = GScr_GetEntity(0);
+  if (pgVar1 == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_2412,scrContext,"<otherSentient> must be a sentient entity\n");
     return;
   }
-  if (pgVar2->sentient == (sentient_s *)0x0) {
-    Scr_Error(COM_ERR_2413,param_1,"<otherSentient> must be sentient\n");
+  if (pgVar1->sentient == (sentient_s *)0x0) {
+    Scr_Error(COM_ERR_2413,scrContext,"<otherSentient> must be sentient\n");
     return;
   }
-  psVar3 = Sentient_GetSentientInfo(psVar1,pgVar2->sentient);
-  if (psVar3 == (sentient_info_t *)0x0) {
+  infoOther = Sentient_GetSentientInfo(self,pgVar1->sentient);
+  if (infoOther == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_script_cmd.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  fVar4 = Scr_GetFloat(param_1,1);
-  fVar4 = I_fclamp(fVar4,0.0,1.0);
-  psVar3->threatSight = fVar4;
-  Sentient_SetThreatSightState(psVar1,psVar3);
+  fVar2 = Scr_GetFloat(scrContext,1);
+  fVar2 = I_fclamp(fVar2,0.0,1.0);
+  infoOther->threatSight = fVar2;
+  Sentient_SetThreatSightState(self,infoOther);
   return;
 }
 
@@ -692,28 +692,28 @@ void __cdecl SentientCmd_SetThreatSight(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_IsAlliedSentient(scrContext_t *param_1)
+void __cdecl SentientCmd_IsAlliedSentient(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  int iVar2;
+  int value;
+  gentity_s *pgVar2;
   gentity_s *pgVar3;
-  gentity_s *pgVar4;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_Error(COM_ERR_5709,param_1,"IsAlliedSentient() requires two sentient entity parameters");
+    Scr_Error(COM_ERR_5709,scrContext,"IsAlliedSentient() requires two sentient entity parameters");
     return;
   }
-  pgVar3 = GScr_GetEntity(0);
-  pgVar4 = GScr_GetEntity(1);
-  if ((((pgVar3 != (gentity_s *)0x0) && (pgVar3->sentient != (sentient_s *)0x0)) &&
-      (pgVar4 != (gentity_s *)0x0)) && (pgVar4->sentient != (sentient_s *)0x0)) {
-    iVar2 = AI_IsAlliedSentient(pgVar3->sentient,pgVar4->sentient);
-    Scr_AddInt(param_1,iVar2);
+  pgVar2 = GScr_GetEntity(0);
+  pgVar3 = GScr_GetEntity(1);
+  if ((((pgVar2 != (gentity_s *)0x0) && (pgVar2->sentient != (sentient_s *)0x0)) &&
+      (pgVar3 != (gentity_s *)0x0)) && (pgVar3->sentient != (sentient_s *)0x0)) {
+    value = AI_IsAlliedSentient(pgVar2->sentient,pgVar3->sentient);
+    Scr_AddInt(scrContext,value);
     return;
   }
-  Scr_Error(COM_ERR_5710,param_1,
+  Scr_Error(COM_ERR_5710,scrContext,
             "IsAlliedSentient() requires two valid entities that are both sentient");
   return;
 }
@@ -732,14 +732,14 @@ void __cdecl SentientCmd_IsAlliedSentient(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl SentientCmd_IsEnemyTeam(scrContext_t *param_1)
+void __cdecl SentientCmd_IsEnemyTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  char *pcVar5;
+  scr_string_t team;
+  scr_string_t team_00;
+  char *pcVar3;
   bitarray_base<bitarray<224>_> *this;
   undefined1 auStack_58 [32];
   team_t local_38 [4];
@@ -748,35 +748,35 @@ void __cdecl SentientCmd_IsEnemyTeam(scrContext_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 2) {
-    Scr_ParamError(COM_ERR_2414,param_1,0,"isEnemyTeam [team1] [team2]");
+    Scr_ParamError(COM_ERR_2414,scrContext,0,"isEnemyTeam [team1] [team2]");
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  if ((sVar3 == scr_const.dead) || (sVar4 == scr_const.dead)) {
+  team = Scr_GetConstString(scrContext,0);
+  team_00 = Scr_GetConstString(scrContext,1);
+  if ((team == scr_const.dead) || (team_00 == scr_const.dead)) {
     uVar2 = 0;
   }
   else {
-    bVar1 = Com_Teams_TeamFromString(sVar3,local_38);
+    bVar1 = Com_Teams_TeamFromString(team,local_38);
     if (!bVar1) {
-      SL_ConvertToString(sVar3);
-      pcVar5 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_2415,param_1,pcVar5);
+      SL_ConvertToString(team);
+      pcVar3 = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_2415,scrContext,pcVar3);
       return;
     }
-    bVar1 = Com_Teams_TeamFromString(sVar4,(team_t *)&local_34);
+    bVar1 = Com_Teams_TeamFromString(team_00,(team_t *)&local_34);
     if (!bVar1) {
-      SL_ConvertToString(sVar4);
-      pcVar5 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_2416,param_1,pcVar5);
+      SL_ConvertToString(team_00);
+      pcVar3 = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_2416,scrContext,pcVar3);
       return;
     }
     this = (bitarray_base<bitarray<224>_> *)Sentient_EnemyTeamFlags(&local_30,local_38[0]);
     bVar1 = bitarray_base<bitarray<224>_>::testBit(this,local_34);
     uVar2 = (uint)bVar1;
   }
-  Scr_AddInt(param_1,uVar2);
+  Scr_AddInt(scrContext,uVar2);
   return;
 }
 
@@ -817,21 +817,21 @@ void __cdecl SentientCmd_IsEnemyTeam(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetSentientCounts(scrContext_t *param_1)
+void __cdecl SentientCmd_GetSentientCounts(scrContext_t *scrContext)
 
 {
   ai_common_t **ppaVar1;
   ulonglong uVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
+  int value;
+  int value_00;
+  int value_01;
+  int value_02;
   
   uVar2 = (ulonglong)level.maxSentients;
-  iVar3 = 0;
-  iVar6 = 0;
-  iVar5 = 0;
-  iVar4 = 0;
+  value = 0;
+  value_02 = 0;
+  value_01 = 0;
+  value_00 = 0;
   if (level.maxSentients != 0) {
     ppaVar1 = &(level.sentients)->ai;
     do {
@@ -840,33 +840,33 @@ void __cdecl SentientCmd_GetSentientCounts(scrContext_t *param_1)
            (((sentient_s *)(ppaVar1 + -1))->ent->client == (gclient_s *)0x0)) {
           if (*ppaVar1 == (ai_common_t *)0x0) {
             if (*(bool *)((longlong)ppaVar1 + 0x93) == false) {
-              iVar4 = iVar4 + 1;
+              value_00 = value_00 + 1;
             }
             else {
-              iVar5 = iVar5 + 1;
+              value_01 = value_01 + 1;
             }
           }
           else {
-            iVar6 = iVar6 + 1;
+            value_02 = value_02 + 1;
           }
         }
         else {
-          iVar3 = iVar3 + 1;
+          value = value + 1;
         }
       }
       ppaVar1 = ppaVar1 + 0x17;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
-  Scr_MakeArray(param_1);
-  Scr_AddInt(param_1,iVar3);
-  Scr_AddArrayStringIndexed(param_1,scr_const.player);
-  Scr_AddInt(param_1,iVar6);
-  Scr_AddArrayStringIndexed(param_1,scr_const.ai);
-  Scr_AddInt(param_1,iVar5);
-  Scr_AddArrayStringIndexed(param_1,scr_const.expendable);
-  Scr_AddInt(param_1,iVar4);
-  Scr_AddArrayStringIndexed(param_1,scr_const.other);
+  Scr_MakeArray(scrContext);
+  Scr_AddInt(scrContext,value);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.player);
+  Scr_AddInt(scrContext,value_02);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.ai);
+  Scr_AddInt(scrContext,value_01);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.expendable);
+  Scr_AddInt(scrContext,value_00);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.other);
   return;
 }
 
@@ -905,14 +905,14 @@ void __cdecl SentientCmd_GetSentientCounts(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetSentientLimits(scrContext_t *param_1)
+void __cdecl SentientCmd_GetSentientLimits(scrContext_t *scrContext)
 
 {
-  Scr_MakeArray(param_1);
-  Scr_AddInt(param_1,level.maxSentients);
-  Scr_AddArrayStringIndexed(param_1,scr_const.all);
-  Scr_AddInt(param_1,level.maxNonAiSentients);
-  Scr_AddArrayStringIndexed(param_1,scr_const.other);
+  Scr_MakeArray(scrContext);
+  Scr_AddInt(scrContext,level.maxSentients);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.all);
+  Scr_AddInt(scrContext,level.maxNonAiSentients);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.other);
   return;
 }
 
@@ -962,7 +962,7 @@ void __cdecl SentientCmd_GetSentientLimits(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SentientCmd_MakeEntitySentient(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_MakeEntitySentient(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ushort *puVar1;
@@ -974,14 +974,14 @@ void __cdecl SentientCmd_MakeEntitySentient(scrContext_t *param_1,scr_entref_t p
   uint uVar6;
   int iVar7;
   int iVar8;
-  scr_string_t sVar9;
-  gentity_s *pgVar10;
-  char *pcVar11;
-  sentient_s *psVar12;
+  scr_string_t team;
+  gentity_s *pgVar9;
+  char *pcVar10;
+  sentient_s *sentient;
   GWeaponMap *this_00;
-  Weapon *pWVar13;
-  longlong lVar14;
-  uint uVar15;
+  Weapon *r_weapon;
+  longlong lVar11;
+  uint uVar12;
   undefined1 auStackY_2c8 [32];
   uint local_274;
   char *local_270;
@@ -992,63 +992,63 @@ void __cdecl SentientCmd_MakeEntitySentient(scrContext_t *param_1,scr_entref_t p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  local_260 = param_1;
-  pgVar10 = GetEntity(param_2);
-  local_258 = pgVar10;
-  if (pgVar10->client == (gclient_s *)0x0) {
-    if (pgVar10->actor == (actor_s *)0x0) {
-      if (pgVar10->agent == (gagent_s *)0x0) {
-        uVar6 = Scr_GetNumParam(param_1);
-        if (((uVar6 < 2) || (VVar4 = Scr_GetType(param_1,1), VVar4 == VAR_UNDEFINED)) ||
-           (iVar7 = Scr_GetInt(param_1,1), iVar7 == 0)) {
+  local_260 = scrContext;
+  pgVar9 = GetEntity(entref);
+  local_258 = pgVar9;
+  if (pgVar9->client == (gclient_s *)0x0) {
+    if (pgVar9->actor == (actor_s *)0x0) {
+      if (pgVar9->agent == (gagent_s *)0x0) {
+        uVar6 = Scr_GetNumParam(scrContext);
+        if (((uVar6 < 2) || (VVar4 = Scr_GetType(scrContext,1), VVar4 == VAR_UNDEFINED)) ||
+           (iVar7 = Scr_GetInt(scrContext,1), iVar7 == 0)) {
           iVar7 = 0;
         }
         else {
           iVar7 = 1;
         }
-        uVar6 = Scr_GetNumParam(param_1);
-        if (((uVar6 < 3) || (VVar4 = Scr_GetType(param_1,2), VVar4 == VAR_UNDEFINED)) ||
-           (iVar8 = Scr_GetInt(param_1,2), iVar8 == 0)) {
+        uVar6 = Scr_GetNumParam(scrContext);
+        if (((uVar6 < 3) || (VVar4 = Scr_GetType(scrContext,2), VVar4 == VAR_UNDEFINED)) ||
+           (iVar8 = Scr_GetInt(scrContext,2), iVar8 == 0)) {
           bVar2 = false;
         }
         else {
           bVar2 = true;
         }
-        uVar6 = Scr_GetNumParam(param_1);
-        if (((uVar6 < 4) || (VVar4 = Scr_GetType(param_1,3), VVar4 == VAR_UNDEFINED)) ||
-           (iVar8 = Scr_GetInt(param_1,3), iVar8 == 0)) {
+        uVar6 = Scr_GetNumParam(scrContext);
+        if (((uVar6 < 4) || (VVar4 = Scr_GetType(scrContext,3), VVar4 == VAR_UNDEFINED)) ||
+           (iVar8 = Scr_GetInt(scrContext,3), iVar8 == 0)) {
           bVar3 = false;
         }
         else {
           bVar3 = true;
         }
-        if (pgVar10->sentient == (sentient_s *)0x0) {
-          sVar9 = Scr_GetConstString(param_1,0);
-          if (sVar9 == 0) {
+        if (pgVar9->sentient == (sentient_s *)0x0) {
+          team = Scr_GetConstString(scrContext,0);
+          if (team == 0) {
             iVar7 = 0;
             goto LAB_140fbf6ca;
           }
-          bVar5 = Com_Teams_TeamFromString(sVar9,(team_t *)&local_274);
+          bVar5 = Com_Teams_TeamFromString(team,(team_t *)&local_274);
           if (!bVar5) {
-            SL_ConvertToString(sVar9);
-            pcVar11 = va("unknown team \'%s\'");
-            Scr_Error(COM_ERR_2420,param_1,pcVar11);
+            SL_ConvertToString(team);
+            pcVar10 = va("unknown team \'%s\'");
+            Scr_Error(COM_ERR_2420,scrContext,pcVar10);
           }
-          psVar12 = Sentient_Alloc(iVar7 + ST_OTHER);
-          pgVar10->sentient = psVar12;
-          if (psVar12 == (sentient_s *)0x0) {
+          sentient = Sentient_Alloc(iVar7 + ST_OTHER);
+          pgVar9->sentient = sentient;
+          if (sentient == (sentient_s *)0x0) {
             Com_Printf(0x18,"Sentients:\n");
-            uVar15 = 0;
+            uVar12 = 0;
             iVar7 = 0;
             uVar6 = level.maxSentients;
             if (level.maxSentients != 0) {
               do {
-                if (level.sentients[uVar15].inuse != false) {
-                  pgVar10 = level.sentients[uVar15].ent;
-                  if (pgVar10 == (gentity_s *)0x0) {
+                if (level.sentients[uVar12].inuse != false) {
+                  pgVar9 = level.sentients[uVar12].ent;
+                  if (pgVar9 == (gentity_s *)0x0) {
 LAB_140fbf2dc:
                     local_268 = "unused_ent";
-                    pgVar10 = (gentity_s *)0x0;
+                    pgVar9 = (gentity_s *)0x0;
 LAB_140fbf2ee:
                     local_270 = "none";
                   }
@@ -1058,36 +1058,36 @@ LAB_140fbf2ee:
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",
                                          0xc4,ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
                     }
-                    lVar14 = ((longlong)pgVar10 - (longlong)g_entities) / 0x5b0;
-                    if (0x7ff < (uint)lVar14) {
+                    lVar11 = ((longlong)pgVar9 - (longlong)g_entities) / 0x5b0;
+                    if (0x7ff < (uint)lVar11) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",
                                          199,ASSERT_TYPE_ASSERT,
                                          "(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                                          "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
                     }
-                    iVar8 = G_IsEntityInUse((int)(short)lVar14);
+                    iVar8 = G_IsEntityInUse((int)(short)lVar11);
                     if (iVar8 == 0) goto LAB_140fbf2dc;
-                    if ((pgVar10->agent == (gagent_s *)0x0) || (pgVar10->classname != 0)) {
-                      local_268 = SL_ConvertToStringSafe(pgVar10->classname);
+                    if ((pgVar9->agent == (gagent_s *)0x0) || (pgVar9->classname != 0)) {
+                      local_268 = SL_ConvertToStringSafe(pgVar9->classname);
                     }
                     else {
                       local_268 = "agent_slot";
                     }
-                    if (pgVar10->model != 0) {
-                      G_Utils_GetModel((uint)pgVar10->model);
+                    if (pgVar9->model != 0) {
+                      G_Utils_GetModel((uint)pgVar9->model);
                     }
-                    if ((pgVar10->s).weaponHandle.m_mapEntryId == 0) goto LAB_140fbf2ee;
+                    if ((pgVar9->s).weaponHandle.m_mapEntryId == 0) goto LAB_140fbf2ee;
                     this_00 = GWeaponMap::GetInstance();
-                    pWVar13 = BgWeaponMap::GetWeapon
-                                        ((BgWeaponMap *)this_00,
-                                         (BgWeaponHandle)(pgVar10->s).weaponHandle.m_mapEntryId);
-                    BG_GetWeaponName(pWVar13,local_248,0x200);
+                    r_weapon = BgWeaponMap::GetWeapon
+                                         ((BgWeaponMap *)this_00,
+                                          (BgWeaponHandle)(pgVar9->s).weaponHandle.m_mapEntryId);
+                    BG_GetWeaponName(r_weapon,local_248,0x200);
                     local_270 = local_248;
                   }
-                  local_274 = (uint)(level.sentients[uVar15].ai != (ai_common_t *)0x0);
-                  if (pgVar10 != (gentity_s *)0x0) {
-                    this = &(pgVar10->r).ownerNum;
+                  local_274 = (uint)(level.sentients[uVar12].ai != (ai_common_t *)0x0);
+                  if (pgVar9 != (gentity_s *)0x0) {
+                    this = &(pgVar9->r).ownerNum;
                     iVar8 = EntHandle::isDefined(this);
                     if (iVar8 != 0) {
                       if (0x7fe < this->number - 1) {
@@ -1113,15 +1113,15 @@ LAB_140fbf2ee:
                                            0xd0,ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s")
                         ;
                       }
-                      lVar14 = (ulonglong)this->number - 1;
-                      if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
+                      lVar11 = (ulonglong)this->number - 1;
+                      if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",
                                            0xd1,ASSERT_TYPE_ASSERT,
                                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                            ,"%s");
                       }
-                      if (g_entityIsInUse[lVar14] == '\0') {
+                      if (g_entityIsInUse[lVar11] == '\0') {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",
                                            0xe8,ASSERT_TYPE_ASSERT,
@@ -1135,75 +1135,75 @@ LAB_140fbf2ee:
                             );
                   uVar6 = level.maxSentients;
                 }
-                uVar15 = uVar15 + 1;
-                param_1 = local_260;
-              } while (uVar15 < uVar6);
+                uVar12 = uVar12 + 1;
+                scrContext = local_260;
+              } while (uVar12 < uVar6);
             }
-            pcVar11 = va(
+            pcVar10 = va(
                         "Too many non-expendable sentients. Unable to make entity %d a sentient (see log for full sentients info)\n"
                         );
-            Scr_Error(COM_ERR_2421,param_1,pcVar11);
+            Scr_Error(COM_ERR_2421,scrContext,pcVar10);
             goto LAB_140fbf6ca;
           }
-          Sentient_Init(psVar12,pgVar10,(team_t)local_274);
-          if ((((((pgVar10->s).eType == ET_SCRIPTMOVER) && (pgVar10->model != 0)) &&
-               ((pgVar10->r).box.halfSize.v[0] == 0.0)) &&
-              (((pgVar10->r).box.halfSize.v[1] == 0.0 && ((pgVar10->r).box.halfSize.v[2] == 0.0))))
-             && (bVar5 = G_Utils_GetModelBounds(pgVar10,&(pgVar10->r).box), !bVar5)) {
-            pcVar11 = va(
+          Sentient_Init(sentient,pgVar9,(team_t)local_274);
+          if ((((((pgVar9->s).eType == ET_SCRIPTMOVER) && (pgVar9->model != 0)) &&
+               ((pgVar9->r).box.halfSize.v[0] == 0.0)) &&
+              (((pgVar9->r).box.halfSize.v[1] == 0.0 && ((pgVar9->r).box.halfSize.v[2] == 0.0)))) &&
+             (bVar5 = G_Utils_GetModelBounds(pgVar9,&(pgVar9->r).box), !bVar5)) {
+            pcVar10 = va(
                         "Entity %d being made a sentient, but physics are not properly initialized."
                         );
-            Scr_Error(COM_ERR_2422,param_1,pcVar11);
+            Scr_Error(COM_ERR_2422,scrContext,pcVar10);
           }
         }
         else {
-          pgVar10->sentient->expendable = SUB41(iVar7,0);
+          pgVar9->sentient->expendable = SUB41(iVar7,0);
         }
         if (bVar2) {
-          if ((pgVar10->s).eType != ET_SCRIPTMOVER) {
-            Scr_Error(COM_ERR_5300,param_1,
+          if ((pgVar9->s).eType != ET_SCRIPTMOVER) {
+            Scr_Error(COM_ERR_5300,scrContext,
                       "dangerousAerialVehicleScriptMover can only be set on a scriptmover entity\n")
             ;
           }
           if (bVar3) {
-            Scr_Error(COM_ERR_5390,param_1,
+            Scr_Error(COM_ERR_5390,scrContext,
                       "A scriptmover entity can only have one sentient type (dangerous aerial vehicle or harmless aerial vehicle)\n"
                      );
           }
-          puVar1 = &pgVar10->sentient->sentientFlags;
+          puVar1 = &pgVar9->sentient->sentientFlags;
           *puVar1 = *puVar1 | 1;
         }
         if (bVar3) {
-          if ((pgVar10->s).eType != ET_SCRIPTMOVER) {
-            Scr_Error(COM_ERR_5391,param_1,
+          if ((pgVar9->s).eType != ET_SCRIPTMOVER) {
+            Scr_Error(COM_ERR_5391,scrContext,
                       "harmlessAerialVehicleScriptMover can only be set on a scriptmover entity\n");
           }
           if (bVar2) {
-            Scr_Error(COM_ERR_5392,param_1,
+            Scr_Error(COM_ERR_5392,scrContext,
                       "A scriptmover entity can only have one sentient type (dangerous aerial vehicle or harmless aerial vehicle)\n"
                      );
           }
-          puVar1 = &pgVar10->sentient->sentientFlags;
+          puVar1 = &pgVar9->sentient->sentientFlags;
           *puVar1 = *puVar1 | 2;
         }
         iVar7 = 1;
       }
       else {
-        Scr_Error(COM_ERR_2419,param_1,"Do not use makeEntitySentient on agents");
+        Scr_Error(COM_ERR_2419,scrContext,"Do not use makeEntitySentient on agents");
         iVar7 = 0;
       }
     }
     else {
-      Scr_Error(COM_ERR_2418,param_1,"Do not use makeEntitySentient on actors");
+      Scr_Error(COM_ERR_2418,scrContext,"Do not use makeEntitySentient on actors");
       iVar7 = 0;
     }
   }
   else {
-    Scr_Error(COM_ERR_2417,param_1,"Do not use makeEntitySentient on players");
+    Scr_Error(COM_ERR_2417,scrContext,"Do not use makeEntitySentient on players");
     iVar7 = 0;
   }
 LAB_140fbf6ca:
-  Scr_AddBool(param_1,iVar7);
+  Scr_AddBool(scrContext,iVar7);
   return;
 }
 
@@ -1230,22 +1230,22 @@ LAB_140fbf6ca:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_FreeEntitySentient(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_FreeEntitySentient(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1->client != (gclient_s *)0x0) {
-    Scr_Error(COM_ERR_2423,param_1,"Do not use FreeEntitySentient on players");
+    Scr_Error(COM_ERR_2423,scrContext,"Do not use FreeEntitySentient on players");
     return;
   }
   if (pgVar1->actor != (actor_s *)0x0) {
-    Scr_Error(COM_ERR_2424,param_1,"Do not use FreeEntitySentient on actors");
+    Scr_Error(COM_ERR_2424,scrContext,"Do not use FreeEntitySentient on actors");
     return;
   }
   if (pgVar1->agent != (gagent_s *)0x0) {
-    Scr_Error(COM_ERR_2425,param_1,"Do not use FreeEntitySentient on agents");
+    Scr_Error(COM_ERR_2425,scrContext,"Do not use FreeEntitySentient on agents");
     return;
   }
   if (pgVar1->sentient != (sentient_s *)0x0) {
@@ -1278,17 +1278,17 @@ void __cdecl SentientCmd_FreeEntitySentient(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_LastKnownTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_LastKnownTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   gentity_s *pgVar2;
   sentient_info_t *psVar3;
-  ComErrorCode CVar4;
-  int iVar5;
-  char *pcVar6;
+  ComErrorCode uniqueErrorCode;
+  int value;
+  char *error;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   pgVar2 = GScr_GetEntity(0);
   if (pgVar2 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1296,22 +1296,22 @@ void __cdecl SentientCmd_LastKnownTime(scrContext_t *param_1,scr_entref_t param_
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
   if (pgVar1->sentient == (sentient_s *)0x0) {
-    pcVar6 = "\'LastKnownTime\' must be called on sentients\n";
-    CVar4 = COM_ERR_2426;
+    error = "\'LastKnownTime\' must be called on sentients\n";
+    uniqueErrorCode = COM_ERR_2426;
   }
   else {
     if (pgVar2->sentient != (sentient_s *)0x0) {
       psVar3 = Sentient_GetSentientInfo(pgVar1->sentient,pgVar2->sentient);
-      iVar5 = psVar3->lastKnownPosTime;
+      value = psVar3->lastKnownPosTime;
       goto LAB_140fbfa7a;
     }
-    pcVar6 = "\'LastKnownTime\' must be passed a sentient\n";
-    CVar4 = COM_ERR_2427;
+    error = "\'LastKnownTime\' must be passed a sentient\n";
+    uniqueErrorCode = COM_ERR_2427;
   }
-  Scr_Error(CVar4,param_1,pcVar6);
-  iVar5 = 0;
+  Scr_Error(uniqueErrorCode,scrContext,error);
+  value = 0;
 LAB_140fbfa7a:
-  Scr_AddInt(param_1,iVar5);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -1340,30 +1340,30 @@ LAB_140fbfa7a:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_LastKnownPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_LastKnownPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
-  gentity_s *pgVar2;
+  gentity_s *enemy;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  pgVar1 = GetEntity(param_2);
-  pgVar2 = GScr_GetEntity(0);
-  if (pgVar2 == (gentity_s *)0x0) {
+  pgVar1 = GetEntity(entref);
+  enemy = GScr_GetEntity(0);
+  if (enemy == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_script_cmd.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
   if (pgVar1->sentient == (sentient_s *)0x0) {
-    Scr_Error(COM_ERR_2428,param_1,"\'LastKnownPos\' must be called on sentients\n");
-    Scr_AddInt(param_1,0);
+    Scr_Error(COM_ERR_2428,scrContext,"\'LastKnownPos\' must be called on sentients\n");
+    Scr_AddInt(scrContext,0);
   }
   else {
-    Sentient_GetLastKnownEnemyPos(pgVar1->sentient,pgVar2,&local_28);
-    Scr_AddVector(param_1,local_28.v);
+    Sentient_GetLastKnownEnemyPos(pgVar1->sentient,enemy,&local_28);
+    Scr_AddVector(scrContext,local_28.v);
   }
   return;
 }
@@ -1391,19 +1391,19 @@ void __cdecl SentientCmd_LastKnownPos(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_IsInDoor(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_IsInDoor(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  sentient_s *psVar1;
-  pathnode_t *ppVar2;
+  sentient_s *pSelf;
+  pathnode_t *ppVar1;
   
-  psVar1 = Sentient_Get(param_1,param_2);
-  ppVar2 = Sentient_NearestNode(psVar1);
-  if ((ppVar2 != (pathnode_t *)0x0) && (((ppVar2->constant).spawnflags & 0x2000) != 0)) {
-    Scr_AddBool(param_1,1);
+  pSelf = Sentient_Get(scrContext,entref);
+  ppVar1 = Sentient_NearestNode(pSelf);
+  if ((ppVar1 != (pathnode_t *)0x0) && (((ppVar1->constant).spawnflags & 0x2000) != 0)) {
+    Scr_AddBool(scrContext,1);
     return;
   }
-  Scr_AddBool(param_1,0);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -1432,37 +1432,38 @@ void __cdecl SentientCmd_IsInDoor(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetDropToFloorPosition(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_GetDropToFloorPosition(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  gentity_s *pgVar1;
-  uint uVar2;
-  int iVar3;
-  sentient_s *psVar4;
+  gentity_s *ent;
+  uint uVar1;
+  int iVar2;
+  sentient_s *self;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  psVar4 = Sentient_Get(param_1,param_2);
-  uVar2 = Scr_GetNumParam(param_1);
-  if (uVar2 == 0) {
-    Sentient_GetOrigin(psVar4,&local_28);
+  self = Sentient_Get(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (uVar1 == 0) {
+    Sentient_GetOrigin(self,&local_28);
   }
   else {
-    Scr_GetVector(param_1,0,&local_28);
+    Scr_GetVector(scrContext,0,&local_28);
   }
-  pgVar1 = psVar4->ent;
-  if ((pgVar1->client == (gclient_s *)0x0) && (pgVar1->actor == (actor_s *)0x0)) {
-    Scr_Error(COM_ERR_2429,param_1,"GetDropToFloorPosition supported for players and AI only.\n");
+  ent = self->ent;
+  if ((ent->client == (gclient_s *)0x0) && (ent->actor == (actor_s *)0x0)) {
+    Scr_Error(COM_ERR_2429,scrContext,"GetDropToFloorPosition supported for players and AI only.\n")
+    ;
   }
   else {
-    iVar3 = AI_GetDropToFloorPosition(pgVar1,&local_28);
-    if (iVar3 == 0) {
-      Scr_AddUndefined(param_1);
+    iVar2 = AI_GetDropToFloorPosition(ent,&local_28);
+    if (iVar2 == 0) {
+      Scr_AddUndefined(scrContext);
     }
     else {
-      Scr_AddVector(param_1,local_28.v);
+      Scr_AddVector(scrContext,local_28.v);
     }
   }
   return;
@@ -1491,31 +1492,31 @@ void __cdecl SentientCmd_GetDropToFloorPosition(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_IsBadGuy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_IsBadGuy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  uint uVar1;
-  bool bVar2;
-  sentient_s *psVar3;
+  uint pos;
+  bool bVar1;
+  sentient_s *psVar2;
   bitarray_base<bitarray<224>_> *this;
   
-  psVar3 = Sentient_Get(param_1,param_2);
-  if (psVar3 != (sentient_s *)0x0) {
-    uVar1 = *(uint *)&psVar3->eTeam;
-    bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    if (bVar2) {
+  psVar2 = Sentient_Get(scrContext,entref);
+  if (psVar2 != (sentient_s *)0x0) {
+    pos = *(uint *)&psVar2->eTeam;
+    bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+    if (bVar1) {
       this = (bitarray_base<bitarray<224>_> *)Com_TeamsSP_GetBadGuyTeamFlags();
     }
     else {
       this = (bitarray_base<bitarray<224>_> *)Com_TeamsMP_GetBadGuyTeamFlags();
     }
-    bVar2 = bitarray_base<bitarray<224>_>::testBit(this,uVar1);
-    if (bVar2) {
-      Scr_AddBool(param_1,1);
+    bVar1 = bitarray_base<bitarray<224>_>::testBit(this,pos);
+    if (bVar1) {
+      Scr_AddBool(scrContext,1);
       return;
     }
   }
-  Scr_AddBool(param_1,0);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -1544,21 +1545,21 @@ void __cdecl SentientCmd_IsBadGuy(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl SentientCmd_SetHitLocDamageTable(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_SetHitLocDamageTable(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   GCombat *this;
   uint uVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  sentient_s *psVar4;
-  char *pcVar5;
+  scr_string_t name;
+  int iVar2;
+  sentient_s *psVar3;
+  char *error;
   
-  psVar4 = Sentient_Get(param_1,param_2);
-  uVar1 = Scr_GetNumParam(param_1);
+  psVar3 = Sentient_Get(scrContext,entref);
+  uVar1 = Scr_GetNumParam(scrContext);
   this = GCombat::ms_gCombatSystem;
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_2430,param_1,"Must provide a string value for <hitLocDamageTable>\n");
+    Scr_Error(COM_ERR_2430,scrContext,"Must provide a string value for <hitLocDamageTable>\n");
     return;
   }
   if (GCombat::ms_gCombatSystem == (GCombat *)0x0) {
@@ -1566,17 +1567,17 @@ void __cdecl SentientCmd_SetHitLocDamageTable(scrContext_t *param_1,scr_entref_t
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_combat.h",0xb1,
                        ASSERT_TYPE_ASSERT,"( ms_gCombatSystem )","%s");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  iVar3 = GCombat::GetHitLocDamageTableIndex(this,sVar2);
-  psVar4->ent->sentient->locDamageTableIndex = iVar3;
-  psVar4 = psVar4->ent->sentient;
-  if (psVar4->locDamageTableIndex == -1) {
-    psVar4->locDamageTableIndex = 0;
-    Scr_GetString(param_1,0);
-    pcVar5 = va(
-               "Cannot find %s Hit Location Damage Table in hardcoded table array.  Using default dmg table.\n"
-               );
-    Scr_Error(COM_ERR_2431,param_1,pcVar5);
+  name = Scr_GetConstString(scrContext,0);
+  iVar2 = GCombat::GetHitLocDamageTableIndex(this,name);
+  psVar3->ent->sentient->locDamageTableIndex = iVar2;
+  psVar3 = psVar3->ent->sentient;
+  if (psVar3->locDamageTableIndex == -1) {
+    psVar3->locDamageTableIndex = 0;
+    Scr_GetString(scrContext,0);
+    error = va(
+              "Cannot find %s Hit Location Damage Table in hardcoded table array.  Using default dmg table.\n"
+              );
+    Scr_Error(COM_ERR_2431,scrContext,error);
   }
   return;
 }
@@ -1606,23 +1607,23 @@ void __cdecl SentientCmd_SetHitLocDamageTable(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_HasTacVis(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_HasTacVis(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  sentient_s *psVar4;
-  tacpoint_t *ptVar5;
-  vec3_t *pvVar6;
-  gentity_s *pgVar7;
-  sentient_s *psVar8;
-  bool bVar9;
-  bool bVar10;
+  sentient_s *pSelf;
+  tacpoint_t *pPoint1;
+  vec3_t *vPoint;
+  gentity_s *pgVar4;
+  sentient_s *pSelf_00;
+  bool bVar5;
+  bool bVar6;
   undefined1 extraout_var [60];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
+  float radius;
+  undefined1 auVar7 [64];
+  float fVar8;
   undefined1 auStackY_1a8 [32];
   AreaHandle local_178;
   undefined8 local_168;
@@ -1638,73 +1639,73 @@ void __cdecl SentientCmd_HasTacVis(scrContext_t *param_1,scr_entref_t param_2)
   
   local_168 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  psVar4 = Sentient_Get(param_1,param_2);
-  ptVar5 = Sentient_NearestTacPoint(psVar4);
-  VVar1 = Scr_GetType(param_1,0);
-  fVar13 = 0.0;
+  pSelf = Sentient_Get(scrContext,entref);
+  pPoint1 = Sentient_NearestTacPoint(pSelf);
+  VVar1 = Scr_GetType(scrContext,0);
+  fVar8 = 0.0;
   if (VVar1 == VAR_VECTOR) {
-    Scr_GetVector(param_1,0,&local_d8);
+    Scr_GetVector(scrContext,0,&local_d8);
     local_b8.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
     local_b8.m_obstacleBlockageFlags = 0xffffffff;
     local_b8.m_areaUsageFlags = 0xffffffff;
     local_b8.m_areaPenaltyFlags = 0xffffffff;
     local_b8.m_linkUsageFlags = 0xffffffff;
     local_b8.m_usePathSharingPenalty = false;
-    local_b8.m_pathSharingPenalty = fVar13;
-    local_b8.m_maxPathSharingPenalty = fVar13;
-    local_b8.m_maxSearchDist = fVar13;
+    local_b8.m_pathSharingPenalty = fVar8;
+    local_b8.m_maxPathSharingPenalty = fVar8;
+    local_b8.m_maxSearchDist = fVar8;
     bfx::PenaltyTable::PenaltyTable(&local_b8.m_penaltyTable);
     local_b8.m_snapMode = SNAP_CLOSEST;
     bfx::AreaHandle::AreaHandle(&local_178);
     local_b8._4_8_ = local_b8._4_8_ & 0xffffffff00000000;
     Nav_GetClosestVerticalPosInMostLikelySpace
               (&local_d8,NAV_LAYER_DOG,-1.0,&local_b8,&local_c8,&local_178);
-    pvVar6 = &TacGraph_FindClosestPointWithStaticNavLos(&local_d8,&local_c8,&local_178)->m_Pos;
+    vPoint = &TacGraph_FindClosestPointWithStaticNavLos(&local_d8,&local_c8,&local_178)->m_Pos;
     bfx::AreaHandle::~AreaHandle(&local_178);
   }
   else {
-    pgVar7 = GScr_GetEntity(0);
-    psVar8 = pgVar7->sentient;
-    if (psVar8 == (sentient_s *)0x0) {
-      Scr_Error(COM_ERR_2432,param_1,"other ent must be a sentient");
-      psVar8 = pgVar7->sentient;
+    pgVar4 = GScr_GetEntity(0);
+    pSelf_00 = pgVar4->sentient;
+    if (pSelf_00 == (sentient_s *)0x0) {
+      Scr_Error(COM_ERR_2432,scrContext,"other ent must be a sentient");
+      pSelf_00 = pgVar4->sentient;
     }
-    pvVar6 = &Sentient_NearestTacPoint(psVar8)->m_Pos;
-    local_d8.v[0] = (pgVar7->r).currentOrigin.v[0];
-    local_d8.v[1] = (pgVar7->r).currentOrigin.v[1];
-    local_d8.v[2] = (pgVar7->r).currentOrigin.v[2];
+    vPoint = &Sentient_NearestTacPoint(pSelf_00)->m_Pos;
+    local_d8.v[0] = (pgVar4->r).currentOrigin.v[0];
+    local_d8.v[1] = (pgVar4->r).currentOrigin.v[1];
+    local_d8.v[2] = (pgVar4->r).currentOrigin.v[2];
   }
-  uVar2 = Scr_GetNumParam(param_1);
-  bVar9 = false;
-  if ((1 < (int)uVar2) && (VVar1 = Scr_GetType(param_1,1), VVar1 == VAR_INTEGER)) {
-    iVar3 = Scr_GetInt(param_1,1);
-    bVar9 = iVar3 != 0;
+  uVar2 = Scr_GetNumParam(scrContext);
+  bVar5 = false;
+  if ((1 < (int)uVar2) && (VVar1 = Scr_GetType(scrContext,1), VVar1 == VAR_INTEGER)) {
+    iVar3 = Scr_GetInt(scrContext,1);
+    bVar5 = iVar3 != 0;
   }
-  auVar12 = ZEXT1264(ZEXT812(0));
-  if ((2 < (int)uVar2) && (VVar1 = Scr_GetType(param_1,2), VVar1 != VAR_UNDEFINED)) {
-    auVar12._0_4_ = Scr_GetFloat(param_1,2);
-    auVar12._4_60_ = extraout_var;
-    auVar12 = ZEXT1664(auVar12._0_16_);
+  auVar7 = ZEXT1264(ZEXT812(0));
+  if ((2 < (int)uVar2) && (VVar1 = Scr_GetType(scrContext,2), VVar1 != VAR_UNDEFINED)) {
+    auVar7._0_4_ = Scr_GetFloat(scrContext,2);
+    auVar7._4_60_ = extraout_var;
+    auVar7 = ZEXT1664(auVar7._0_16_);
   }
-  fVar11 = auVar12._0_4_;
-  bVar10 = true;
+  radius = auVar7._0_4_;
+  bVar6 = true;
   if (3 < (int)uVar2) {
-    VVar1 = Scr_GetType(param_1,3);
-    fVar11 = auVar12._0_4_;
+    VVar1 = Scr_GetType(scrContext,3);
+    radius = auVar7._0_4_;
     if (VVar1 != VAR_UNDEFINED) {
-      iVar3 = Scr_GetInt(param_1,3);
-      fVar11 = auVar12._0_4_;
-      bVar10 = iVar3 != 0;
+      iVar3 = Scr_GetInt(scrContext,3);
+      radius = auVar7._0_4_;
+      bVar6 = iVar3 != 0;
     }
   }
-  if ((ptVar5 == (tacpoint_t *)0x0) || (pvVar6 == (vec3_t *)0x0)) {
+  if ((pPoint1 == (tacpoint_t *)0x0) || (vPoint == (vec3_t *)0x0)) {
     uVar2 = 0;
   }
-  else if (fVar11 <= fVar13) {
-    bVar10 = TacVisGraph_HasVis(ptVar5,(tacpoint_t *)&pvVar6->_s_1);
-    uVar2 = (uint)bVar10;
-    if ((bVar10) && (bVar9)) {
-      pgVar7 = psVar4->ent;
+  else if (radius <= fVar8) {
+    bVar6 = TacVisGraph_HasVis(pPoint1,(tacpoint_t *)&vPoint->_s_1);
+    uVar2 = (uint)bVar6;
+    if ((bVar6) && (bVar5)) {
+      pgVar4 = pSelf->ent;
       AIActorInterface::AIActorInterface((AIActorInterface *)local_158);
       AIAgentInterface::AIAgentInterface(&local_138);
       local_138._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -1713,22 +1714,22 @@ void __cdecl SentientCmd_HasTacVis(scrContext_t *param_1,scr_entref_t param_2)
       AICommonInterface::AICommonInterface(&local_100);
       local_100._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
       local_e8 = (AICommonInterface *)0x0;
-      AICommonWrapper::Setup((AICommonWrapper *)local_158,pgVar7);
+      AICommonWrapper::Setup((AICommonWrapper *)local_158,pgVar4);
       if (local_e8 != (AICommonInterface *)0x0) {
-        iVar3 = AICommonInterface::PointInFov(local_e8,pvVar6);
+        iVar3 = AICommonInterface::PointInFov(local_e8,vPoint);
         uVar2 = (uint)(iVar3 != 0);
       }
     }
   }
-  else if (bVar10) {
-    bVar9 = TacGraph_HasAnyVis(ptVar5,&local_d8,fVar11);
-    uVar2 = (uint)bVar9;
+  else if (bVar6) {
+    bVar5 = TacGraph_HasAnyVis(pPoint1,&local_d8,radius);
+    uVar2 = (uint)bVar5;
   }
   else {
-    bVar9 = TacGraph_HasAllVis(ptVar5,&local_d8,fVar11);
-    uVar2 = (uint)bVar9;
+    bVar5 = TacGraph_HasAllVis(pPoint1,&local_d8,radius);
+    uVar2 = (uint)bVar5;
   }
-  Scr_AddBool(param_1,uVar2);
+  Scr_AddBool(scrContext,uVar2);
   return;
 }
 
@@ -1755,7 +1756,7 @@ void __cdecl SentientCmd_HasTacVis(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl SentientCmd_GetEnemyInfo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_GetEnemyInfo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ai_common_t *paVar1;
@@ -1767,11 +1768,11 @@ void __cdecl SentientCmd_GetEnemyInfo(scrContext_t *param_1,scr_entref_t param_2
   AICommonInterface local_30;
   AICommonInterface *local_18;
   
-  psVar2 = Sentient_Get(param_1,param_2);
+  psVar2 = Sentient_Get(scrContext,entref);
   pgVar3 = GScr_GetEntity(0);
   paVar1 = psVar2->ai;
   if (paVar1 == (ai_common_t *)0x0) {
-    Scr_Error(COM_ERR_2433,param_1,
+    Scr_Error(COM_ERR_2433,scrContext,
               "GetEnemyInfo must be called on sentient AI entity (Actor or Bot)");
   }
   else {
@@ -1839,7 +1840,7 @@ void __cdecl SentientCmd_GetEnemyInfo(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SentientCmd_CopyEnemyInfo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl SentientCmd_CopyEnemyInfo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ushort uVar1;
@@ -1857,14 +1858,14 @@ void __cdecl SentientCmd_CopyEnemyInfo(scrContext_t *param_1,scr_entref_t param_
   AICommonInterface local_40;
   AICommonInterface *local_28;
   
-  psVar5 = Sentient_Get(param_1,param_2);
+  psVar5 = Sentient_Get(scrContext,entref);
   if (psVar5->ai == (ai_common_t *)0x0) {
-    Scr_Error(COM_ERR_2434,param_1,"CopyEnemyInfo can only be called on a sentient AI");
+    Scr_Error(COM_ERR_2434,scrContext,"CopyEnemyInfo can only be called on a sentient AI");
   }
   pgVar6 = GScr_GetEntity(0);
   psVar7 = pgVar6->sentient;
   if (psVar7 == (sentient_s *)0x0) {
-    Scr_Error(COM_ERR_2435,param_1,"CopyEnemyInfo can only copy from a sentient");
+    Scr_Error(COM_ERR_2435,scrContext,"CopyEnemyInfo can only copy from a sentient");
     psVar7 = pgVar6->sentient;
   }
   iVar4 = EntHandle::isDefined(&psVar7->targetEnt);

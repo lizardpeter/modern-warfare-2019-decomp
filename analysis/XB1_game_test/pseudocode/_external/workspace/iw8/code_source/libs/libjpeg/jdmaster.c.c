@@ -2,23 +2,23 @@
 
 // 143864A20  use_merged_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmaster.c:45)
 
-uchar __cdecl use_merged_upsample(jpeg_decompress_struct *param_1)
+uchar __cdecl use_merged_upsample(jpeg_decompress_struct *cinfo)
 
 {
   int iVar1;
   jpeg_component_info *pjVar2;
   
-  if (((((param_1->do_fancy_upsampling == '\0') && (param_1->CCIR601_sampling == '\0')) &&
-       (param_1->jpeg_color_space == JCS_YCbCr)) &&
-      (((param_1->num_components == 3 && (param_1->out_color_space == JCS_RGB)) &&
-       ((param_1->out_color_components == 3 &&
-        ((pjVar2 = param_1->comp_info, pjVar2->h_samp_factor == 2 && (pjVar2[1].h_samp_factor == 1))
-        )))))) &&
-     ((pjVar2[2].h_samp_factor == 1 &&
-      (((((pjVar2->v_samp_factor < 3 && (pjVar2[1].v_samp_factor == 1)) &&
-         (pjVar2[2].v_samp_factor == 1)) &&
-        ((iVar1 = param_1->min_DCT_scaled_size, pjVar2->DCT_scaled_size == iVar1 &&
-         (pjVar2[1].DCT_scaled_size == iVar1)))) && (pjVar2[2].DCT_scaled_size == iVar1)))))) {
+  if (((((cinfo->do_fancy_upsampling == '\0') && (cinfo->CCIR601_sampling == '\0')) &&
+       (cinfo->jpeg_color_space == JCS_YCbCr)) &&
+      (((cinfo->num_components == 3 && (cinfo->out_color_space == JCS_RGB)) &&
+       ((cinfo->out_color_components == 3 &&
+        ((pjVar2 = cinfo->comp_info, pjVar2->h_samp_factor == 2 && (pjVar2[1].h_samp_factor == 1))))
+       )))) && ((pjVar2[2].h_samp_factor == 1 &&
+                (((((pjVar2->v_samp_factor < 3 && (pjVar2[1].v_samp_factor == 1)) &&
+                   (pjVar2[2].v_samp_factor == 1)) &&
+                  ((iVar1 = cinfo->min_DCT_scaled_size, pjVar2->DCT_scaled_size == iVar1 &&
+                   (pjVar2[1].DCT_scaled_size == iVar1)))) && (pjVar2[2].DCT_scaled_size == iVar1)))
+                ))) {
     return '\x01';
   }
   return '\0';
@@ -27,7 +27,7 @@ uchar __cdecl use_merged_upsample(jpeg_decompress_struct *param_1)
 
 // 143864080  jpeg_calc_output_dimensions  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmaster.c:86)
 
-void __cdecl jpeg_calc_output_dimensions(jpeg_decompress_struct *param_1)
+void __cdecl jpeg_calc_output_dimensions(jpeg_decompress_struct *cinfo)
 
 {
   uint uVar1;
@@ -41,77 +41,77 @@ void __cdecl jpeg_calc_output_dimensions(jpeg_decompress_struct *param_1)
   int *piVar9;
   int iVar10;
   
-  if (param_1->global_state != 0xca) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->global_state != 0xca) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  uVar5 = param_1->scale_num;
-  uVar1 = param_1->scale_denom;
+  uVar5 = cinfo->scale_num;
+  uVar1 = cinfo->scale_denom;
   if (uVar1 < uVar5 * 8) {
     if (uVar1 < uVar5 * 4) {
       if (uVar1 < uVar5 * 2) {
-        param_1->output_width = param_1->image_width;
-        uVar5 = param_1->image_height;
-        param_1->min_DCT_scaled_size = 8;
+        cinfo->output_width = cinfo->image_width;
+        uVar5 = cinfo->image_height;
+        cinfo->min_DCT_scaled_size = 8;
       }
       else {
-        uVar5 = jdiv_round_up(param_1->image_width,2);
-        param_1->output_width = uVar5;
-        uVar5 = jdiv_round_up(param_1->image_height,2);
-        param_1->min_DCT_scaled_size = 4;
+        uVar5 = jdiv_round_up(cinfo->image_width,2);
+        cinfo->output_width = uVar5;
+        uVar5 = jdiv_round_up(cinfo->image_height,2);
+        cinfo->min_DCT_scaled_size = 4;
       }
     }
     else {
-      uVar5 = jdiv_round_up(param_1->image_width,4);
-      param_1->output_width = uVar5;
-      uVar5 = jdiv_round_up(param_1->image_height,4);
-      param_1->min_DCT_scaled_size = 2;
+      uVar5 = jdiv_round_up(cinfo->image_width,4);
+      cinfo->output_width = uVar5;
+      uVar5 = jdiv_round_up(cinfo->image_height,4);
+      cinfo->min_DCT_scaled_size = 2;
     }
   }
   else {
-    uVar5 = jdiv_round_up(param_1->image_width,8);
-    param_1->output_width = uVar5;
-    uVar5 = jdiv_round_up(param_1->image_height,8);
-    param_1->min_DCT_scaled_size = 1;
+    uVar5 = jdiv_round_up(cinfo->image_width,8);
+    cinfo->output_width = uVar5;
+    uVar5 = jdiv_round_up(cinfo->image_height,8);
+    cinfo->min_DCT_scaled_size = 1;
   }
-  param_1->output_height = uVar5;
+  cinfo->output_height = uVar5;
   iVar10 = 0;
-  iVar7 = param_1->num_components;
+  iVar7 = cinfo->num_components;
   iVar8 = 0;
   if (0 < iVar7) {
-    piVar9 = &param_1->comp_info->v_samp_factor;
+    piVar9 = &cinfo->comp_info->v_samp_factor;
     do {
-      iVar7 = param_1->min_DCT_scaled_size;
+      iVar7 = cinfo->min_DCT_scaled_size;
       iVar6 = iVar7;
       if (iVar7 < 8) {
         do {
-          if ((param_1->max_h_samp_factor * iVar7 < piVar9[-1] * iVar6 * 2) ||
-             (iVar7 * param_1->max_v_samp_factor < iVar6 * *piVar9 * 2)) break;
+          if ((cinfo->max_h_samp_factor * iVar7 < piVar9[-1] * iVar6 * 2) ||
+             (iVar7 * cinfo->max_v_samp_factor < iVar6 * *piVar9 * 2)) break;
           iVar6 = iVar6 * 2;
         } while (iVar6 < 8);
       }
       piVar9[6] = iVar6;
       iVar8 = iVar8 + 1;
-      iVar7 = param_1->num_components;
+      iVar7 = cinfo->num_components;
       piVar9 = piVar9 + 0x18;
     } while (iVar8 < iVar7);
     if (0 < iVar7) {
-      piVar9 = &param_1->comp_info->DCT_scaled_size;
+      piVar9 = &cinfo->comp_info->DCT_scaled_size;
       do {
-        uVar5 = jdiv_round_up(piVar9[-7] * param_1->image_width * *piVar9,
-                              param_1->max_h_samp_factor << 3);
+        uVar5 = jdiv_round_up(piVar9[-7] * cinfo->image_width * *piVar9,
+                              cinfo->max_h_samp_factor << 3);
         piVar9[1] = uVar5;
-        uVar5 = jdiv_round_up(piVar9[-6] * *piVar9 * param_1->image_height,
-                              param_1->max_v_samp_factor << 3);
+        uVar5 = jdiv_round_up(piVar9[-6] * *piVar9 * cinfo->image_height,
+                              cinfo->max_v_samp_factor << 3);
         piVar9[2] = uVar5;
         piVar9 = piVar9 + 0x18;
-        iVar7 = param_1->num_components;
+        iVar7 = cinfo->num_components;
         iVar10 = iVar10 + 1;
       } while (iVar10 < iVar7);
     }
   }
-  JVar2 = param_1->out_color_space;
+  JVar2 = cinfo->out_color_space;
   iVar8 = 1;
   if (JVar2 != JCS_GRAYSCALE) {
     if ((int)JVar2 < 2) {
@@ -126,21 +126,21 @@ LAB_143864253:
       if (5 < (int)JVar2) goto LAB_143864253;
     }
   }
-  param_1->out_color_components = iVar8;
-  if (param_1->quantize_colors != '\0') {
+  cinfo->out_color_components = iVar8;
+  if (cinfo->quantize_colors != '\0') {
     iVar8 = 1;
   }
-  param_1->output_components = iVar8;
-  if ((param_1->do_fancy_upsampling == '\0') && (param_1->CCIR601_sampling == '\0')) {
-    if (((((param_1->jpeg_color_space != JCS_YCbCr) || (param_1->num_components != 3)) ||
+  cinfo->output_components = iVar8;
+  if ((cinfo->do_fancy_upsampling == '\0') && (cinfo->CCIR601_sampling == '\0')) {
+    if (((((cinfo->jpeg_color_space != JCS_YCbCr) || (cinfo->num_components != 3)) ||
          (JVar2 != JCS_RGB)) ||
-        (((param_1->out_color_components != 3 ||
-          (pjVar3 = param_1->comp_info, pjVar3->h_samp_factor != 2)) ||
+        (((cinfo->out_color_components != 3 ||
+          (pjVar3 = cinfo->comp_info, pjVar3->h_samp_factor != 2)) ||
          ((pjVar3[1].h_samp_factor != 1 ||
           ((pjVar3[2].h_samp_factor != 1 || (2 < pjVar3->v_samp_factor)))))))) ||
        ((pjVar3[1].v_samp_factor != 1 ||
         ((((pjVar3[2].v_samp_factor != 1 ||
-           (iVar7 = param_1->min_DCT_scaled_size, pjVar3->DCT_scaled_size != iVar7)) ||
+           (iVar7 = cinfo->min_DCT_scaled_size, pjVar3->DCT_scaled_size != iVar7)) ||
           (pjVar3[1].DCT_scaled_size != iVar7)) || (pjVar3[2].DCT_scaled_size != iVar7))))))
     goto LAB_143864302;
     bVar4 = true;
@@ -149,18 +149,18 @@ LAB_143864253:
     bVar4 = false;
   }
   if (bVar4) {
-    param_1->rec_outbuf_height = param_1->max_v_samp_factor;
+    cinfo->rec_outbuf_height = cinfo->max_v_samp_factor;
     return;
   }
 LAB_143864302:
-  param_1->rec_outbuf_height = 1;
+  cinfo->rec_outbuf_height = 1;
   return;
 }
 
 
 // 143864480  master_selection  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmaster.c:289)
 
-void __cdecl master_selection(jpeg_decompress_struct *param_1)
+void __cdecl master_selection(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_decomp_master *pjVar1;
@@ -175,11 +175,11 @@ void __cdecl master_selection(jpeg_decompress_struct *param_1)
   jpeg_decompress_struct *pjVar9;
   uchar *puVar10;
   
-  pjVar1 = param_1->master;
-  jpeg_calc_output_dimensions(param_1);
-  _Dst = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x580);
+  pjVar1 = cinfo->master;
+  jpeg_calc_output_dimensions(cinfo);
+  _Dst = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x580);
   puVar10 = (uchar *)((longlong)_Dst + 0x100);
-  param_1->sample_range_limit = puVar10;
+  cinfo->sample_range_limit = puVar10;
   memset(_Dst,0,0x100);
   iVar7 = 0;
   do {
@@ -202,7 +202,7 @@ void __cdecl master_selection(jpeg_decompress_struct *param_1)
     puVar6 = puVar6 + 8;
   } while (lVar8 != 0);
   memset((void *)((longlong)_Dst + 0x380),0,0x180);
-  puVar10 = param_1->sample_range_limit;
+  puVar10 = cinfo->sample_range_limit;
   uVar2 = *(undefined8 *)(puVar10 + 8);
   uVar3 = *(undefined8 *)(puVar10 + 0x10);
   uVar4 = *(undefined8 *)(puVar10 + 0x18);
@@ -232,95 +232,95 @@ void __cdecl master_selection(jpeg_decompress_struct *param_1)
   *(undefined8 *)((longlong)_Dst + 0x570) = uVar3;
   *(undefined8 *)((longlong)_Dst + 0x578) = uVar4;
   *(undefined4 *)&pjVar1[1].prepare_for_output_pass = 0;
-  pjVar9 = param_1;
-  uVar5 = use_merged_upsample(param_1);
+  pjVar9 = cinfo;
+  uVar5 = use_merged_upsample(cinfo);
   *(uchar *)((longlong)&pjVar1[1].prepare_for_output_pass + 4) = uVar5;
   pjVar1[1].finish_output_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0;
   *(undefined8 *)&pjVar1[1].is_dummy_pass = 0;
-  if ((param_1->quantize_colors == '\0') || (param_1->buffered_image == '\0')) {
-    param_1->enable_1pass_quant = '\0';
-    param_1->enable_external_quant = '\0';
-    param_1->enable_2pass_quant = '\0';
+  if ((cinfo->quantize_colors == '\0') || (cinfo->buffered_image == '\0')) {
+    cinfo->enable_1pass_quant = '\0';
+    cinfo->enable_external_quant = '\0';
+    cinfo->enable_2pass_quant = '\0';
   }
-  if (param_1->quantize_colors != '\0') {
-    if (param_1->raw_data_out != '\0') {
-      param_1->err->msg_code = 0x2f;
-      (*param_1->err->error_exit)((jpeg_common_struct *)pjVar9);
+  if (cinfo->quantize_colors != '\0') {
+    if (cinfo->raw_data_out != '\0') {
+      cinfo->err->msg_code = 0x2f;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)pjVar9);
     }
-    if (param_1->out_color_components == 3) {
-      if (param_1->colormap == (uchar **)0x0) {
-        if (param_1->two_pass_quantize == '\0') {
-          param_1->enable_1pass_quant = '\x01';
+    if (cinfo->out_color_components == 3) {
+      if (cinfo->colormap == (uchar **)0x0) {
+        if (cinfo->two_pass_quantize == '\0') {
+          cinfo->enable_1pass_quant = '\x01';
         }
         else {
-          param_1->enable_2pass_quant = '\x01';
+          cinfo->enable_2pass_quant = '\x01';
         }
       }
       else {
-        param_1->enable_external_quant = '\x01';
+        cinfo->enable_external_quant = '\x01';
       }
     }
     else {
-      param_1->enable_1pass_quant = '\x01';
-      param_1->enable_external_quant = '\0';
-      param_1->enable_2pass_quant = '\0';
-      param_1->colormap = (uchar **)0x0;
+      cinfo->enable_1pass_quant = '\x01';
+      cinfo->enable_external_quant = '\0';
+      cinfo->enable_2pass_quant = '\0';
+      cinfo->colormap = (uchar **)0x0;
     }
-    if (param_1->enable_1pass_quant != '\0') {
-      jinit_1pass_quantizer(param_1);
+    if (cinfo->enable_1pass_quant != '\0') {
+      jinit_1pass_quantizer(cinfo);
       pjVar1[1].finish_output_pass =
-           (_func___cdecl_void_jpeg_decompress_struct_ptr *)param_1->cquantize;
+           (_func___cdecl_void_jpeg_decompress_struct_ptr *)cinfo->cquantize;
     }
-    if ((param_1->enable_2pass_quant != '\0') || (param_1->enable_external_quant != '\0')) {
-      jinit_2pass_quantizer(param_1);
-      *(jpeg_color_quantizer **)&pjVar1[1].is_dummy_pass = param_1->cquantize;
+    if ((cinfo->enable_2pass_quant != '\0') || (cinfo->enable_external_quant != '\0')) {
+      jinit_2pass_quantizer(cinfo);
+      *(jpeg_color_quantizer **)&pjVar1[1].is_dummy_pass = cinfo->cquantize;
     }
   }
-  if (param_1->raw_data_out == '\0') {
+  if (cinfo->raw_data_out == '\0') {
     if (*(char *)((longlong)&pjVar1[1].prepare_for_output_pass + 4) == '\0') {
-      jinit_color_deconverter(param_1);
-      jinit_upsampler(param_1);
+      jinit_color_deconverter(cinfo);
+      jinit_upsampler(cinfo);
     }
     else {
-      jinit_merged_upsampler(param_1);
+      jinit_merged_upsampler(cinfo);
     }
-    jinit_d_post_controller(param_1,param_1->enable_2pass_quant);
+    jinit_d_post_controller(cinfo,cinfo->enable_2pass_quant);
   }
-  jinit_inverse_dct(param_1);
-  if (param_1->arith_code == '\0') {
-    if (param_1->progressive_mode == '\0') {
-      jinit_huff_decoder(param_1);
+  jinit_inverse_dct(cinfo);
+  if (cinfo->arith_code == '\0') {
+    if (cinfo->progressive_mode == '\0') {
+      jinit_huff_decoder(cinfo);
     }
     else {
-      jinit_phuff_decoder(param_1);
+      jinit_phuff_decoder(cinfo);
     }
   }
   else {
-    param_1->err->msg_code = 1;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 1;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if ((param_1->inputctl->has_multiple_scans == '\0') && (param_1->buffered_image == '\0')) {
+  if ((cinfo->inputctl->has_multiple_scans == '\0') && (cinfo->buffered_image == '\0')) {
     uVar5 = '\0';
   }
   else {
     uVar5 = '\x01';
   }
-  jinit_d_coef_controller(param_1,uVar5);
-  if (param_1->raw_data_out == '\0') {
-    jinit_d_main_controller(param_1,'\0');
+  jinit_d_coef_controller(cinfo,uVar5);
+  if (cinfo->raw_data_out == '\0') {
+    jinit_d_main_controller(cinfo,'\0');
   }
-  (*param_1->mem->realize_virt_arrays)((jpeg_common_struct *)param_1);
-  (*param_1->inputctl->start_input_pass)(param_1);
-  if (((param_1->progress != (jpeg_progress_mgr *)0x0) && (param_1->buffered_image == '\0')) &&
-     (param_1->inputctl->has_multiple_scans != '\0')) {
-    iVar7 = param_1->num_components;
-    if (param_1->progressive_mode != '\0') {
+  (*cinfo->mem->realize_virt_arrays)((jpeg_common_struct *)cinfo);
+  (*cinfo->inputctl->start_input_pass)(cinfo);
+  if (((cinfo->progress != (jpeg_progress_mgr *)0x0) && (cinfo->buffered_image == '\0')) &&
+     (cinfo->inputctl->has_multiple_scans != '\0')) {
+    iVar7 = cinfo->num_components;
+    if (cinfo->progressive_mode != '\0') {
       iVar7 = iVar7 * 3 + 2;
     }
-    param_1->progress->pass_counter = 0;
-    param_1->progress->pass_limit = param_1->total_iMCU_rows * iVar7;
-    param_1->progress->completed_passes = 0;
-    param_1->progress->total_passes = (param_1->enable_2pass_quant != '\0') + 2;
+    cinfo->progress->pass_counter = 0;
+    cinfo->progress->pass_limit = cinfo->total_iMCU_rows * iVar7;
+    cinfo->progress->completed_passes = 0;
+    cinfo->progress->total_passes = (cinfo->enable_2pass_quant != '\0') + 2;
     *(int *)&pjVar1[1].prepare_for_output_pass = *(int *)&pjVar1[1].prepare_for_output_pass + 1;
   }
   return;
@@ -329,59 +329,58 @@ void __cdecl master_selection(jpeg_decompress_struct *param_1)
 
 // 143864860  prepare_for_output_pass  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmaster.c:439)
 
-void __cdecl prepare_for_output_pass(jpeg_decompress_struct *param_1)
+void __cdecl prepare_for_output_pass(jpeg_decompress_struct *cinfo)
 
 {
   int *piVar1;
   jpeg_decomp_master *pjVar2;
   J_BUF_MODE JVar3;
   
-  pjVar2 = param_1->master;
+  pjVar2 = cinfo->master;
   if (pjVar2->is_dummy_pass == '\0') {
-    if ((param_1->quantize_colors != '\0') && (param_1->colormap == (uchar **)0x0)) {
-      if ((param_1->two_pass_quantize == '\0') || (param_1->enable_2pass_quant == '\0')) {
-        if (param_1->enable_1pass_quant == '\0') {
-          param_1->err->msg_code = 0x2e;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if ((cinfo->quantize_colors != '\0') && (cinfo->colormap == (uchar **)0x0)) {
+      if ((cinfo->two_pass_quantize == '\0') || (cinfo->enable_2pass_quant == '\0')) {
+        if (cinfo->enable_1pass_quant == '\0') {
+          cinfo->err->msg_code = 0x2e;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         else {
-          param_1->cquantize = (jpeg_color_quantizer *)pjVar2[1].finish_output_pass;
+          cinfo->cquantize = (jpeg_color_quantizer *)pjVar2[1].finish_output_pass;
         }
       }
       else {
-        param_1->cquantize = *(jpeg_color_quantizer **)&pjVar2[1].is_dummy_pass;
+        cinfo->cquantize = *(jpeg_color_quantizer **)&pjVar2[1].is_dummy_pass;
         pjVar2->is_dummy_pass = '\x01';
       }
     }
-    (*param_1->idct->start_pass)(param_1);
-    (*param_1->coef->start_output_pass)(param_1);
-    if (param_1->raw_data_out != '\0') goto LAB_143864972;
+    (*cinfo->idct->start_pass)(cinfo);
+    (*cinfo->coef->start_output_pass)(cinfo);
+    if (cinfo->raw_data_out != '\0') goto LAB_143864972;
     if (*(char *)((longlong)&pjVar2[1].prepare_for_output_pass + 4) == '\0') {
-      (*param_1->cconvert->start_pass)(param_1);
+      (*cinfo->cconvert->start_pass)(cinfo);
     }
-    (*param_1->upsample->start_pass)(param_1);
-    if (param_1->quantize_colors != '\0') {
-      (*param_1->cquantize->start_pass)(param_1,pjVar2->is_dummy_pass);
+    (*cinfo->upsample->start_pass)(cinfo);
+    if (cinfo->quantize_colors != '\0') {
+      (*cinfo->cquantize->start_pass)(cinfo,pjVar2->is_dummy_pass);
     }
-    (*param_1->post->start_pass)
-              (param_1,-(uint)(pjVar2->is_dummy_pass != '\0') & JBUF_SAVE_AND_PASS);
+    (*cinfo->post->start_pass)(cinfo,-(uint)(pjVar2->is_dummy_pass != '\0') & JBUF_SAVE_AND_PASS);
     JVar3 = JBUF_PASS_THRU;
   }
   else {
     pjVar2->is_dummy_pass = '\0';
-    (*param_1->cquantize->start_pass)(param_1,'\0');
-    (*param_1->post->start_pass)(param_1,JBUF_CRANK_DEST);
+    (*cinfo->cquantize->start_pass)(cinfo,'\0');
+    (*cinfo->post->start_pass)(cinfo,JBUF_CRANK_DEST);
     JVar3 = JBUF_CRANK_DEST;
   }
-  (*param_1->main->start_pass)(param_1,JVar3);
+  (*cinfo->main->start_pass)(cinfo,JVar3);
 LAB_143864972:
-  if (param_1->progress != (jpeg_progress_mgr *)0x0) {
-    param_1->progress->completed_passes = *(int *)&pjVar2[1].prepare_for_output_pass;
-    param_1->progress->total_passes =
+  if (cinfo->progress != (jpeg_progress_mgr *)0x0) {
+    cinfo->progress->completed_passes = *(int *)&pjVar2[1].prepare_for_output_pass;
+    cinfo->progress->total_passes =
          (pjVar2->is_dummy_pass != '\0') + 1 + *(int *)&pjVar2[1].prepare_for_output_pass;
-    if ((param_1->buffered_image != '\0') && (param_1->inputctl->eoi_reached == '\0')) {
-      piVar1 = &param_1->progress->total_passes;
-      *piVar1 = *piVar1 + (param_1->enable_2pass_quant != '\0') + 1;
+    if ((cinfo->buffered_image != '\0') && (cinfo->inputctl->eoi_reached == '\0')) {
+      piVar1 = &cinfo->progress->total_passes;
+      *piVar1 = *piVar1 + (cinfo->enable_2pass_quant != '\0') + 1;
     }
   }
   return;
@@ -390,14 +389,14 @@ LAB_143864972:
 
 // 143863FF0  finish_output_pass  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmaster.c:499)
 
-void __cdecl finish_output_pass(jpeg_decompress_struct *param_1)
+void __cdecl finish_output_pass(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_decomp_master *pjVar1;
   
-  pjVar1 = param_1->master;
-  if (param_1->quantize_colors != '\0') {
-    (*param_1->cquantize->finish_pass)(param_1);
+  pjVar1 = cinfo->master;
+  if (cinfo->quantize_colors != '\0') {
+    (*cinfo->cquantize->finish_pass)(cinfo);
   }
   *(int *)&pjVar1[1].prepare_for_output_pass = *(int *)&pjVar1[1].prepare_for_output_pass + 1;
   return;
@@ -406,47 +405,47 @@ void __cdecl finish_output_pass(jpeg_decompress_struct *param_1)
 
 // 1438643D0  jpeg_new_colormap  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmaster.c:516)
 
-void __cdecl jpeg_new_colormap(jpeg_decompress_struct *param_1)
+void __cdecl jpeg_new_colormap(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_decomp_master *pjVar1;
   jpeg_color_quantizer *pjVar2;
   
-  pjVar1 = param_1->master;
-  if (param_1->global_state != 0xcf) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  pjVar1 = cinfo->master;
+  if (cinfo->global_state != 0xcf) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (((param_1->quantize_colors != '\0') && (param_1->enable_external_quant != '\0')) &&
-     (param_1->colormap != (uchar **)0x0)) {
+  if (((cinfo->quantize_colors != '\0') && (cinfo->enable_external_quant != '\0')) &&
+     (cinfo->colormap != (uchar **)0x0)) {
     pjVar2 = *(jpeg_color_quantizer **)&pjVar1[1].is_dummy_pass;
-    param_1->cquantize = pjVar2;
-    (*pjVar2->new_color_map)(param_1);
+    cinfo->cquantize = pjVar2;
+    (*pjVar2->new_color_map)(cinfo);
     pjVar1->is_dummy_pass = '\0';
     return;
   }
-  param_1->err->msg_code = 0x2e;
+  cinfo->err->msg_code = 0x2e;
                     /* WARNING: Could not recover jumptable at 0x000143864458. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   return;
 }
 
 
 // 143864020  jinit_master_decompress  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmaster.c:544)
 
-void __cdecl jinit_master_decompress(jpeg_decompress_struct *param_1)
+void __cdecl jinit_master_decompress(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_decomp_master *pjVar1;
   
-  pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x30);
-  param_1->master = pjVar1;
+  pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x30);
+  cinfo->master = pjVar1;
   pjVar1->prepare_for_output_pass = prepare_for_output_pass;
   pjVar1->finish_output_pass = finish_output_pass;
   pjVar1->is_dummy_pass = '\0';
-  master_selection(param_1);
+  master_selection(cinfo);
   return;
 }
 

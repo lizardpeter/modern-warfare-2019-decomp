@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdFeatureBan * __thiscall
-bdFeatureBan::bdFeatureBan(bdFeatureBan *this,bdRemoteTaskManager *param_1)
+bdFeatureBan::bdFeatureBan(bdFeatureBan *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -30,7 +30,7 @@ void __thiscall bdFeatureBan::~bdFeatureBan(bdFeatureBan *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdFeatureBan::getFeatureBans
-          (bdFeatureBan *this,ulong64 param_1,bdFeatureBanInfo *param_2,uint param_3,uint param_4)
+          (bdFeatureBan *this,ulong64 userID,bdFeatureBanInfo *bans,uint maxResults,uint offset)
 
 {
   longlong *plVar1;
@@ -46,8 +46,8 @@ bdFeatureBan::getFeatureBans
   bdTaskParams local_68;
   
   local_78 = 0xfffffffffffffffe;
-  *(undefined8 *)param_1 = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)userID = 0;
+  uVar6 = (undefined7)((ulonglong)bans >> 8);
   bdTaskParams::bdTaskParams(&local_68,'E','\x01',0x400,0xffff);
   cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar6,1));
   if (cVar3 != '\0') {
@@ -55,7 +55,7 @@ bdFeatureBan::getFeatureBans
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_2);
+      bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)bans);
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_1436d5d42;
     }
@@ -84,7 +84,7 @@ LAB_1436d5d80:
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_4);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,offset);
       if (bVar4) {
         local_68._padding_._0_1_ = '\x01';
         goto LAB_1436d5e09;
@@ -111,11 +111,11 @@ LAB_1436d5e87:
         ((bdByteBuffer *)local_68._padding_ != (bdByteBuffer *)0x0)) &&
        (*(uchar **)(local_68._padding_ + 0x18) != (uchar *)0x0)) {
       bVar5 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_80);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userID,&local_80);
       if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
-                   param_4);
+                  (*(bdRemoteTask **)userID,
+                   (bdTaskResult *)CONCAT44(in_register_0000008c,maxResults),offset);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","feature ban",
@@ -150,7 +150,7 @@ LAB_1436d5f45:
     }
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 

@@ -2,17 +2,17 @@
 
 // 142344E90  R_RT_GetMipCount  (gfx_d3d/r_rt_util_impl.h:7)
 
-uint __cdecl R_RT_GetMipCount(uint param_1,uint param_2,uint param_3)
+uint __cdecl R_RT_GetMipCount(uint width,uint height,uint mipLimit)
 
 {
   uint uVar1;
   
-  if (param_3 == 1) {
+  if (mipLimit == 1) {
     return 1;
   }
-  uVar1 = Image_CountMipmaps(param_1,param_2,1);
-  if ((param_3 != 0) && (param_3 < uVar1)) {
-    uVar1 = param_3;
+  uVar1 = Image_CountMipmaps(width,height,1);
+  if ((mipLimit != 0) && (mipLimit < uVar1)) {
+    uVar1 = mipLimit;
   }
   return uVar1;
 }
@@ -20,10 +20,10 @@ uint __cdecl R_RT_GetMipCount(uint param_1,uint param_2,uint param_3)
 
 // 142344ED0  R_RT_GetStencilFromDepthFormat  (gfx_d3d/r_rt_util_impl.h:16)
 
-GfxPixelFormat __cdecl R_RT_GetStencilFromDepthFormat(GfxPixelFormat param_1)
+GfxPixelFormat __cdecl R_RT_GetStencilFromDepthFormat(GfxPixelFormat depthFormat)
 
 {
-  if (param_1 != GFX_PF_D32F_S8) {
+  if (depthFormat != GFX_PF_D32F_S8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_util_impl.h",0x12,
                        ASSERT_TYPE_ASSERT,"(depthFormat == GFX_PF_D32F_S8)","%s");
@@ -35,7 +35,7 @@ GfxPixelFormat __cdecl R_RT_GetStencilFromDepthFormat(GfxPixelFormat param_1)
 // 142337640  Init  (universal/paged_heap.h:29)
 
 void __thiscall
-PagedHeap<2,4096,0>::Init(PagedHeap<2,4096,0> *this,void *param_1,ulong64 param_2,char *param_3)
+PagedHeap<2,4096,0>::Init(PagedHeap<2,4096,0> *this,void *ptr,ulong64 reserveSize,char *debugName)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -49,14 +49,14 @@ PagedHeap<2,4096,0>::Init(PagedHeap<2,4096,0> *this,void *param_1,ulong64 param_
   undefined4 local_res8;
   uint uStackX_c;
   
-  if ((param_2 & 1) != 0) {
+  if ((reserveSize & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x1f,
                        ASSERT_TYPE_ASSERT,"(( reserveSize & ( HEAP_PAGE_SIZE - 1 ) ) == 0)","%s");
   }
   uVar6 = 0;
-  this->totalReservedPages = (uint)(param_2 >> 1);
-  this->memPtr = param_1;
+  this->totalReservedPages = (uint)(reserveSize >> 1);
+  this->memPtr = ptr;
   pfVar1 = &this->freeBlocks;
   uVar5 = uVar6;
   if (*(longlong *)&(this->freeBlocks).field_0x8008 != 0) {
@@ -144,10 +144,10 @@ PagedHeap<2,4096,0>::Init(PagedHeap<2,4096,0> *this,void *param_1,ulong64 param_
 
 // 142349FD0  R_RT_IsDepthFormat  (gfx_d3d/r_rt_util_impl.h:29)
 
-bool __cdecl R_RT_IsDepthFormat(GfxPixelFormat param_1)
+bool __cdecl R_RT_IsDepthFormat(GfxPixelFormat format)
 
 {
-  return param_1 - GFX_PF_D16 < 3;
+  return format - GFX_PF_D16 < 3;
 }
 
 
@@ -212,7 +212,7 @@ void __cdecl R_RT_Common_Startup(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_SetGlobal(GfxRenderTargetId param_1,R_RT_Handle *param_2)
+void __cdecl R_RT_SetGlobal(GfxRenderTargetId rtId,R_RT_Handle *rt)
 
 {
   char *pcVar1;
@@ -223,10 +223,10 @@ void __cdecl R_RT_SetGlobal(GfxRenderTargetId param_1,R_RT_Handle *param_2)
   R_RT_Handle *this;
   undefined6 uStack_26;
   
-  this = g_R_RT_globals + param_1;
+  this = g_R_RT_globals + rtId;
   uVar5 = this->m_surfaceID;
   if (uVar5 == 0) {
-    if (g_R_RT_globals[param_1].m_tracking.m_allocCounter != 0) {
+    if (g_R_RT_globals[rtId].m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -240,36 +240,36 @@ void __cdecl R_RT_SetGlobal(GfxRenderTargetId param_1,R_RT_Handle *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_globals.h",0x2e,
                        ASSERT_TYPE_ASSERT,"(!g_R_RT_globals[rtId].IsValid())","%s");
   }
-  uVar5 = param_2->m_surfaceID & 0x7fff;
+  uVar5 = rt->m_surfaceID & 0x7fff;
   if (uVar5 == 0) {
     uVar5 = 0;
   }
   else {
     uVar5 = uVar5 | 0x8000;
   }
-  uVar3 = (param_2->m_tracking).m_allocCounter;
-  uVar4 = *(undefined4 *)&(param_2->m_tracking).field_0x4;
-  pcVar2 = (param_2->m_tracking).m_name;
-  pcVar1 = (param_2->m_tracking).m_location;
+  uVar3 = (rt->m_tracking).m_allocCounter;
+  uVar4 = *(undefined4 *)&(rt->m_tracking).field_0x4;
+  pcVar2 = (rt->m_tracking).m_name;
+  pcVar1 = (rt->m_tracking).m_location;
   *(ulonglong *)this = CONCAT62(uStack_26,uVar5);
-  g_R_RT_globals[param_1].m_tracking.m_allocCounter = uVar3;
-  *(undefined4 *)&g_R_RT_globals[param_1].m_tracking.field_0x4 = uVar4;
-  g_R_RT_globals[param_1].m_tracking.m_name = pcVar2;
-  g_R_RT_globals[param_1].m_tracking.m_location = pcVar1;
+  g_R_RT_globals[rtId].m_tracking.m_allocCounter = uVar3;
+  *(undefined4 *)&g_R_RT_globals[rtId].m_tracking.field_0x4 = uVar4;
+  g_R_RT_globals[rtId].m_tracking.m_name = pcVar2;
+  g_R_RT_globals[rtId].m_tracking.m_location = pcVar1;
   return;
 }
 
 
 // 1423418F0  R_RT_DepthFormatHasStencil  (gfx_d3d/r_rt_util_impl.h:46)
 
-bool __cdecl R_RT_DepthFormatHasStencil(GfxPixelFormat param_1)
+bool __cdecl R_RT_DepthFormatHasStencil(GfxPixelFormat format)
 
 {
-  if (GFX_PF_R32G32B32A32F < param_1) {
-    if (param_1 < GFX_PF_D32F_S8) {
+  if (GFX_PF_R32G32B32A32F < format) {
+    if (format < GFX_PF_D32F_S8) {
       return false;
     }
-    if (param_1 == GFX_PF_D32F_S8) {
+    if (format == GFX_PF_D32F_S8) {
       return true;
     }
   }
@@ -284,45 +284,45 @@ bool __cdecl R_RT_DepthFormatHasStencil(GfxPixelFormat param_1)
 void __thiscall
 IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
 ::PushBack(IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
-           *this,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *param_1,ushort param_2,
-          uint param_3)
+           *this,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *objects,ushort objectIndex,
+          uint objectMax)
 
 {
   ushort uVar1;
   VerifyResult VVar2;
   R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *pRVar3;
   
-  if (param_3 <= param_2) {
+  if (objectMax <= objectIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",0x34
                        ,ASSERT_TYPE_ASSERT,"(objectIndex < objectMax)","%s");
   }
-  VVar2 = Verify(this,param_1,param_3,param_2);
+  VVar2 = Verify(this,objects,objectMax,objectIndex);
   if (VVar2 == VerifyResult_Contained) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",0xd5
                        ,ASSERT_TYPE_ASSERT,"(result != VerifyResult_Contained)","%s");
   }
   uVar1 = (this->field0_0x0).m_node.m_prevIndex;
-  if ((uVar1 != 0xffff) && (param_3 <= uVar1)) {
+  if ((uVar1 != 0xffff) && (objectMax <= uVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",0x38
                        ,ASSERT_TYPE_ASSERT,
                        "(tailBlockIndex == s_nullIndex || tailBlockIndex < objectMax)","%s");
   }
-  pRVar3 = param_1 + param_2;
+  pRVar3 = objects + objectIndex;
   if (((pRVar3->field0_0x0).nextFreeBlockIndex == 0xffff) &&
      ((pRVar3->field0_0x0).m_lruListNode.m_prevIndex == 0xffff)) {
     (pRVar3->field0_0x0).m_lruListNode.m_prevIndex = uVar1;
     (pRVar3->field0_0x0).nextFreeBlockIndex = 0xffff;
     pRVar3 = (R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *)this;
     if (uVar1 != 0xffff) {
-      pRVar3 = param_1 + uVar1;
+      pRVar3 = objects + uVar1;
     }
     (((IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>_u_0
-       *)&pRVar3->field0_0x0)->m_node).m_nextIndex = param_2;
-    (this->field0_0x0).m_node.m_prevIndex = param_2;
-    Verify(this,param_1,param_3,0xffff);
+       *)&pRVar3->field0_0x0)->m_node).m_nextIndex = objectIndex;
+    (this->field0_0x0).m_node.m_prevIndex = objectIndex;
+    Verify(this,objects,objectMax,0xffff);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -334,7 +334,7 @@ IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_Layou
 
 // 142335800  Allocate  (universal/paged_heap.h:57)
 
-void * __thiscall PagedHeap<2,4096,0>::Allocate(PagedHeap<2,4096,0> *this,ulong64 param_1)
+void * __thiscall PagedHeap<2,4096,0>::Allocate(PagedHeap<2,4096,0> *this,ulong64 size)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -359,7 +359,7 @@ void * __thiscall PagedHeap<2,4096,0>::Allocate(PagedHeap<2,4096,0> *this,ulong6
   uint local_res18;
   uint uStackX_1c;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -374,7 +374,7 @@ void * __thiscall PagedHeap<2,4096,0>::Allocate(PagedHeap<2,4096,0> *this,ulong6
         pfVar12 = (fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_>
                    *)&pfVar12->field_0x8) {
       uVar5 = *(uint *)&pfVar12->field_0x4;
-      uVar18 = (uint)(param_1 + 1 >> 1);
+      uVar18 = (uint)(size + 1 >> 1);
       if (uVar18 <= uVar5) {
         uVar6 = *(uint *)pfVar12;
         if (lVar15 == 0) {
@@ -669,7 +669,7 @@ void __cdecl R_RT_ESRAM_Startup(void)
   bool bVar1;
   XB3ConsoleType XVar2;
   R_RT_ESRAM_Range *pRVar3;
-  R_RT_ESRAM_HeapFreeSlot *pRVar4;
+  R_RT_ESRAM_HeapFreeSlot *mem;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -687,19 +687,19 @@ void __cdecl R_RT_ESRAM_Startup(void)
     if (g_R_RT_surfaceMemoryAlignMin < 0x10001) {
       s_R_RT_ESRAM_Internal.m_startuped = true;
       g_R_RT_ESRAM.m_base = Mem_ESRAM_GetBase();
-      pRVar4 = s_R_RT_ESRAM_Internal.m_allocators[0].m_heapFreeSlots;
+      mem = s_R_RT_ESRAM_Internal.m_allocators[0].m_heapFreeSlots;
       do {
-        ((R_RT_ESRAM_Allocator *)(pRVar4 + -0x103))->m_pass = 0;
-        ((R_RT_ESRAM_Allocator *)(pRVar4 + -0x103))->m_heapFreeSlotCount = '\0';
-        for (pRVar3 = (R_RT_ESRAM_Range *)(pRVar4 + -0x102); pRVar3 != (R_RT_ESRAM_Range *)pRVar4;
+        ((R_RT_ESRAM_Allocator *)(mem + -0x103))->m_pass = 0;
+        ((R_RT_ESRAM_Allocator *)(mem + -0x103))->m_heapFreeSlotCount = '\0';
+        for (pRVar3 = (R_RT_ESRAM_Range *)(mem + -0x102); pRVar3 != (R_RT_ESRAM_Range *)mem;
             pRVar3 = pRVar3 + 1) {
           pRVar3->m_top = 0;
           pRVar3->m_recordCount = 0;
           DebugWipe(pRVar3->m_records,0x400);
         }
-        DebugWipe(pRVar4,0x100);
-        bVar1 = pRVar4 != s_R_RT_ESRAM_Internal.m_allocators[0xf].m_heapFreeSlots;
-        pRVar4 = pRVar4 + 0x125;
+        DebugWipe(mem,0x100);
+        bVar1 = mem != s_R_RT_ESRAM_Internal.m_allocators[0xf].m_heapFreeSlots;
+        mem = mem + 0x125;
       } while (bVar1);
       Com_Printf(8,"R_RT_ESRAM: Reserved %dMB, 0x%016llx - 0x%016llx\n");
       return;
@@ -727,13 +727,13 @@ void __cdecl R_RT_ESRAM_Startup(void)
 
 // 142344480  R_RT_GetDepthAsFloatFormat  (gfx_d3d/r_rt_util_impl.h:63)
 
-GfxPixelFormat __cdecl R_RT_GetDepthAsFloatFormat(GfxPixelFormat param_1)
+GfxPixelFormat __cdecl R_RT_GetDepthAsFloatFormat(GfxPixelFormat format)
 
 {
-  if (param_1 == GFX_PF_D16) {
+  if (format == GFX_PF_D16) {
     return GFX_PF_R16;
   }
-  if (param_1 - GFX_PF_D32F < 2) {
+  if (format - GFX_PF_D32F < 2) {
     return GFX_PF_R32F;
   }
                     /* WARNING: Subroutine does not return */
@@ -746,12 +746,12 @@ GfxPixelFormat __cdecl R_RT_GetDepthAsFloatFormat(GfxPixelFormat param_1)
 
 // 142346280  R_RT_HaveGlobal  (gfx_d3d/r_rt_globals.h:64)
 
-bool __cdecl R_RT_HaveGlobal(GfxRenderTargetId param_1)
+bool __cdecl R_RT_HaveGlobal(GfxRenderTargetId rtId)
 
 {
   bool bVar1;
   
-  if (R_RENDERTARGET_DISPLAY_BUFFER_PREV_FRONTEND < param_1) {
+  if (R_RENDERTARGET_DISPLAY_BUFFER_PREV_FRONTEND < rtId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_globals.h",0x41,
                        ASSERT_TYPE_ASSERT,
@@ -760,7 +760,7 @@ bool __cdecl R_RT_HaveGlobal(GfxRenderTargetId param_1)
                        "static_cast<uint>( rtId ) doesn\'t index ARRAY_COUNT( g_R_RT_globals )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = R_RT_Handle::IsValid(g_R_RT_globals + param_1);
+  bVar1 = R_RT_Handle::IsValid(g_R_RT_globals + rtId);
   return bVar1;
 }
 
@@ -788,7 +788,7 @@ R_RT_AllocationLockMode __cdecl R_RT_GetThreadAllocationLockMode(void)
 
 // 142331ED0  UNUSED_VAR<vec4_t>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<vec4_t>(vec4_t *param_1)
+void __cdecl UNUSED_VAR<vec4_t>(vec4_t *__formal)
 
 {
   return;
@@ -820,13 +820,13 @@ bool __cdecl R_RT_HaveAllocationLock(void)
 
 // 142344400  R_RT_GetDepthAsFloat4Format  (gfx_d3d/r_rt_util_impl.h:77)
 
-GfxPixelFormat __cdecl R_RT_GetDepthAsFloat4Format(GfxPixelFormat param_1)
+GfxPixelFormat __cdecl R_RT_GetDepthAsFloat4Format(GfxPixelFormat format)
 
 {
-  if (param_1 == GFX_PF_D16) {
+  if (format == GFX_PF_D16) {
     return GFX_PF_R16G16B16A16;
   }
-  if (param_1 - GFX_PF_D32F < 2) {
+  if (format - GFX_PF_D32F < 2) {
     return GFX_PF_R32G32B32A32F;
   }
                     /* WARNING: Subroutine does not return */
@@ -987,18 +987,18 @@ IWStaticCircularQueue<R_RT_Tracking_Totals,64,unsigned_short>::Back
 void __thiscall
 IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
 ::Erase(IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
-        *this,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *param_1,ushort param_2,
-       uint param_3)
+        *this,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *objects,ushort objectIndex,
+       uint objectMax)
 
 {
   ushort uVar1;
   ushort uVar2;
   ushort uVar3;
   VerifyResult VVar4;
-  int iVar5;
-  char *pcVar6;
+  int line;
+  char *expr;
   
-  if (param_3 <= param_2) {
+  if (objectMax <= objectIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",0x62
                        ,ASSERT_TYPE_ASSERT,"(objectIndex < objectMax)","%s");
@@ -1011,21 +1011,21 @@ IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_Layou
                        "(this->m_headIndex != s_nullIndex && this->m_tailIndex != s_nullIndex)","%s"
                       );
   }
-  VVar4 = Verify(this,param_1,param_3,param_2);
+  VVar4 = Verify(this,objects,objectMax,objectIndex);
   if (VVar4 == VerifyResult_NotContained) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",0xce
                        ,ASSERT_TYPE_ASSERT,"(result != VerifyResult_NotContained)","%s");
   }
-  uVar1 = param_1[param_2].field0_0x0.nextFreeBlockIndex;
-  uVar2 = param_1[param_2].field0_0x0.m_lruListNode.m_prevIndex;
-  if ((uVar1 != 0xffff) && (param_3 <= uVar1)) {
+  uVar1 = objects[objectIndex].field0_0x0.nextFreeBlockIndex;
+  uVar2 = objects[objectIndex].field0_0x0.m_lruListNode.m_prevIndex;
+  if ((uVar1 != 0xffff) && (objectMax <= uVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",0x6d
                        ,ASSERT_TYPE_ASSERT,"(nextIndex == s_nullIndex || nextIndex < objectMax)",
                        "%s");
   }
-  if ((uVar2 != 0xffff) && (param_3 <= uVar2)) {
+  if ((uVar2 != 0xffff) && (objectMax <= uVar2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",0x6e
                        ,ASSERT_TYPE_ASSERT,"(prevIndex == s_nullIndex || prevIndex < objectMax)",
@@ -1033,21 +1033,21 @@ IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_Layou
   }
   uVar3 = (this->field0_0x0).m_node.m_nextIndex;
   if (uVar3 == (this->field0_0x0).m_node.m_prevIndex) {
-    if (uVar3 != param_2) {
+    if (uVar3 != objectIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",
                          0x71,ASSERT_TYPE_ASSERT,"(this->m_headIndex == objectIndex)","%s");
     }
     if ((uVar1 != 0xffff) || (uVar2 != 0xffff)) {
-      iVar5 = 0x72;
-      pcVar6 = "(nextIndex == s_nullIndex && prevIndex == s_nullIndex)";
+      line = 0x72;
+      expr = "(nextIndex == s_nullIndex && prevIndex == s_nullIndex)";
 LAB_142336986:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",
-                         iVar5,ASSERT_TYPE_ASSERT,pcVar6,"%s");
+                         line,ASSERT_TYPE_ASSERT,expr,"%s");
     }
 LAB_1423369ab:
-    if ((this->field0_0x0).m_node.m_nextIndex != param_2) goto LAB_1423369b3;
+    if ((this->field0_0x0).m_node.m_nextIndex != objectIndex) goto LAB_1423369b3;
   }
   else {
     if (uVar1 == 0xffff) {
@@ -1057,32 +1057,33 @@ LAB_1423369ab:
                            0x76,ASSERT_TYPE_ASSERT,
                            "(nextIndex != s_nullIndex || prevIndex != s_nullIndex)","%s");
       }
-      if ((this->field0_0x0).m_node.m_prevIndex != param_2) {
+      if ((this->field0_0x0).m_node.m_prevIndex != objectIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",
                            0x78,ASSERT_TYPE_ASSERT,"(this->m_tailIndex == objectIndex)","%s");
       }
     }
     if (uVar2 != 0xffff) goto LAB_1423369ab;
-    if ((this->field0_0x0).m_node.m_nextIndex != param_2) {
-      iVar5 = 0x7a;
-      pcVar6 = "(this->m_headIndex == objectIndex)";
+    if ((this->field0_0x0).m_node.m_nextIndex != objectIndex) {
+      line = 0x7a;
+      expr = "(this->m_headIndex == objectIndex)";
       goto LAB_142336986;
     }
   }
   (this->field0_0x0).m_node.m_nextIndex = uVar1;
 LAB_1423369b3:
-  if ((this->field0_0x0).m_node.m_prevIndex == param_2) {
+  if ((this->field0_0x0).m_node.m_prevIndex == objectIndex) {
     (this->field0_0x0).m_node.m_prevIndex = uVar2;
   }
   if (uVar1 != 0xffff) {
-    param_1[uVar1].field0_0x0.m_lruListNode.m_prevIndex = uVar2;
+    objects[uVar1].field0_0x0.m_lruListNode.m_prevIndex = uVar2;
   }
   if (uVar2 != 0xffff) {
-    param_1[uVar2].field0_0x0.nextFreeBlockIndex = uVar1;
+    objects[uVar2].field0_0x0.nextFreeBlockIndex = uVar1;
   }
-  param_1[param_2].field0_0x0 = (R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>_u_0)0xffffffff;
-  Verify(this,param_1,param_3,0xffff);
+  objects[objectIndex].field0_0x0 =
+       (R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>_u_0)0xffffffff;
+  Verify(this,objects,objectMax,0xffff);
   return;
 }
 
@@ -1091,7 +1092,7 @@ LAB_1423369b3:
 
 void __cdecl
 R_RT_ESRAM_AddRecord
-          (R_RT_ESRAM_Range *param_1,void *param_2,uint param_3,R_RT_Tracking_AllocContext *param_4)
+          (R_RT_ESRAM_Range *range,void *address,uint size,R_RT_Tracking_AllocContext *allocContext)
 
 {
   R_RT_Tracking_AllocRecord *pRVar1;
@@ -1099,152 +1100,152 @@ R_RT_ESRAM_AddRecord
   char *pcVar3;
   ushort uVar4;
   
-  uVar4 = param_1->m_recordCount;
+  uVar4 = range->m_recordCount;
   if (0x1f < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x6a,
                        ASSERT_TYPE_ASSERT,
                        "(recordIndex < ( sizeof( *array_counter( range->m_records ) ) + 0 ))","%s");
   }
-  uVar2 = param_4->m_surfaceID;
-  pRVar1 = param_1->m_records + uVar4;
-  pcVar3 = param_4->m_name;
-  pRVar1->m_location = param_4->m_location;
+  uVar2 = allocContext->m_surfaceID;
+  pRVar1 = range->m_records + uVar4;
+  pcVar3 = allocContext->m_name;
+  pRVar1->m_location = allocContext->m_location;
   pRVar1->m_name = pcVar3;
-  pRVar1->m_address = param_2;
-  pRVar1->m_size = param_3;
+  pRVar1->m_address = address;
+  pRVar1->m_size = size;
   pRVar1->m_surfaceID = uVar2;
   uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar4 + 1);
-  param_1->m_recordCount = uVar4;
+  range->m_recordCount = uVar4;
   return;
 }
 
 
 // 142336C40  Free  (universal/paged_heap.h:105)
 
-bool __thiscall PagedHeap<2,4096,0>::Free(PagedHeap<2,4096,0> *this,void *param_1)
+bool __thiscall PagedHeap<2,4096,0>::Free(PagedHeap<2,4096,0> *this,void *ptr)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
   undefined1 *puVar2;
   undefined8 *puVar3;
-  uint uVar4;
-  longlong lVar5;
-  fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_> *pfVar6;
+  uint newFreeSize;
+  longlong lVar4;
+  fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_> *pfVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  ulonglong uVar9;
-  fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_> *pfVar10;
-  undefined8 *puVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  ulonglong uVar8;
+  fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_> *pfVar9;
+  undefined8 *puVar10;
+  ulonglong uVar11;
+  uint newFreeOffset;
   
-  if (param_1 < this->memPtr) {
+  if (ptr < this->memPtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6a,
                        ASSERT_TYPE_ASSERT,"(ptr >= memPtr)","%s");
   }
-  if (this->memPtr + (ulonglong)this->totalReservedPages * 2 <= param_1) {
+  if (this->memPtr + (ulonglong)this->totalReservedPages * 2 <= ptr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6b,
                        ASSERT_TYPE_ASSERT,
                        "(ptr < ( memPtr + ( totalReservedPages * HEAP_PAGE_SIZE ) ))","%s");
   }
-  if (((ulonglong)param_1 & 1) != 0) {
+  if (((ulonglong)ptr & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6c,
                        ASSERT_TYPE_ASSERT,
                        "(( reinterpret_cast<uintptr_t>( ptr ) & ( HEAP_PAGE_SIZE - 1 ) ) == 0)","%s"
                       );
   }
-  lVar5 = *(longlong *)&(this->usedBlocks).field_0x8000;
+  lVar4 = *(longlong *)&(this->usedBlocks).field_0x8000;
   pfVar1 = &this->usedBlocks;
-  uVar13 = (uint)((ulonglong)((longlong)param_1 - (longlong)this->memPtr) >> 1);
-  lVar8 = lVar5;
-  pfVar6 = pfVar1;
-  while (lVar7 = lVar8, 0 < lVar7) {
-    lVar8 = lVar7 >> 1;
-    if (*(uint *)((longlong)&pfVar6->field_0x0 + lVar8 * 2 * 4) < uVar13) {
-      pfVar6 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
-                *)(&pfVar6->field_0x8 + lVar8 * 8);
-      lVar8 = lVar7 + (-1 - lVar8);
+  newFreeOffset = (uint)((ulonglong)((longlong)ptr - (longlong)this->memPtr) >> 1);
+  lVar7 = lVar4;
+  pfVar5 = pfVar1;
+  while (lVar6 = lVar7, 0 < lVar6) {
+    lVar7 = lVar6 >> 1;
+    if (*(uint *)((longlong)&pfVar5->field_0x0 + lVar7 * 2 * 4) < newFreeOffset) {
+      pfVar5 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
+                *)(&pfVar5->field_0x8 + lVar7 * 8);
+      lVar7 = lVar6 + (-1 - lVar7);
     }
   }
-  if (pfVar6 != (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
-                 *)(&pfVar1->field_0x0 + lVar5 * 8)) {
-    if (uVar13 < *(uint *)pfVar6) {
-      pfVar6 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
-                *)(&pfVar1->field_0x0 + lVar5 * 8);
+  if (pfVar5 != (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
+                 *)(&pfVar1->field_0x0 + lVar4 * 8)) {
+    if (newFreeOffset < *(uint *)pfVar5) {
+      pfVar5 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
+                *)(&pfVar1->field_0x0 + lVar4 * 8);
     }
-    if (pfVar6 != (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
-                   *)(&pfVar1->field_0x0 + lVar5 * 8)) {
-      uVar4 = *(uint *)&pfVar6->field_0x4;
-      if (lVar5 == 0) {
+    if (pfVar5 != (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
+                   *)(&pfVar1->field_0x0 + lVar4 * 8)) {
+      newFreeSize = *(uint *)&pfVar5->field_0x4;
+      if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155
                            ,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
       }
-      if ((pfVar6 < pfVar1) ||
-         (&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x8000 * 8 < pfVar6)) {
+      if ((pfVar5 < pfVar1) ||
+         (&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x8000 * 8 < pfVar5)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee
                            ,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
       }
-      if (((longlong)pfVar6 - (longlong)pfVar1 & 7U) != 0) {
+      if (((longlong)pfVar5 - (longlong)pfVar1 & 7U) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ef
                            ,ASSERT_TYPE_ASSERT,
                            "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                            ,"%s");
       }
-      if (pfVar6 == (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
+      if (pfVar5 == (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
                      *)(&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x8000 * 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x157
                            ,ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
       }
-      lVar5 = *(longlong *)&(this->usedBlocks).field_0x8000;
-      pfVar10 = pfVar1;
-      if (lVar5 != 0) {
-        pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
-                   *)(&pfVar1->field_0x0 + ((longlong)pfVar6 - (longlong)pfVar1 >> 3) * 8);
+      lVar4 = *(longlong *)&(this->usedBlocks).field_0x8000;
+      pfVar9 = pfVar1;
+      if (lVar4 != 0) {
+        pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
+                  *)(&pfVar1->field_0x0 + ((longlong)pfVar5 - (longlong)pfVar1 >> 3) * 8);
       }
-      puVar3 = (undefined8 *)(&pfVar1->field_0x0 + lVar5 * 8);
-      puVar11 = (undefined8 *)&pfVar10->field_0x8;
+      puVar3 = (undefined8 *)(&pfVar1->field_0x0 + lVar4 * 8);
+      puVar10 = (undefined8 *)&pfVar9->field_0x8;
       if ((fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_> *)
-          puVar11 == pfVar10) {
+          puVar10 == pfVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cc
                            ,ASSERT_TYPE_ASSERT,"( first != result )","%s");
       }
       if ((fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_> *)
-          puVar3 == pfVar10) {
+          puVar3 == pfVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cd
                            ,ASSERT_TYPE_ASSERT,"( last != result )","%s");
       }
-      if (puVar3 < puVar11) {
+      if (puVar3 < puVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cf
                            ,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
       }
-      uVar9 = 0;
-      uVar12 = (ulonglong)((longlong)puVar3 + (7 - (longlong)puVar11)) >> 3;
-      if (puVar3 < puVar11) {
-        uVar12 = uVar9;
+      uVar8 = 0;
+      uVar11 = (ulonglong)((longlong)puVar3 + (7 - (longlong)puVar10)) >> 3;
+      if (puVar3 < puVar10) {
+        uVar11 = uVar8;
       }
-      if (uVar12 != 0) {
+      if (uVar11 != 0) {
         do {
-          uVar9 = uVar9 + 1;
-          *(undefined8 *)pfVar10 = *puVar11;
-          pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
-                     *)&pfVar10->field_0x8;
-          puVar11 = puVar11 + 1;
-        } while (uVar9 < uVar12);
+          uVar8 = uVar8 + 1;
+          *(undefined8 *)pfVar9 = *puVar10;
+          pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,4096,ntl::less<unsigned_int,unsigned_int>_>
+                    *)&pfVar9->field_0x8;
+          puVar10 = puVar10 + 1;
+        } while (uVar8 < uVar11);
       }
       puVar2 = &(this->usedBlocks).field_0x8000;
       *(longlong *)puVar2 = *(longlong *)puVar2 + -1;
-      AddFreeBlock(this,uVar13,uVar4);
+      AddFreeBlock(this,newFreeOffset,newFreeSize);
       VerifyBlocks(this);
       return true;
     }
@@ -1436,7 +1437,7 @@ void __cdecl R_RenderTargets_Shutdown(void)
 
 // 142343130  R_RT_ESRAM_FindOrAddAllocatorForPass  (gfx_d3d/r_rt_esram_impl.h:116)
 
-uchar __cdecl R_RT_ESRAM_FindOrAddAllocatorForPass(ushort param_1)
+uchar __cdecl R_RT_ESRAM_FindOrAddAllocatorForPass(ushort pass)
 
 {
   uchar uVar1;
@@ -1444,12 +1445,12 @@ uchar __cdecl R_RT_ESRAM_FindOrAddAllocatorForPass(ushort param_1)
   R_RT_ESRAM_Allocator *pRVar3;
   R_RT_ESRAM_Range *pRVar4;
   
-  if (param_1 == 0) {
+  if (pass == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x75,
                        ASSERT_TYPE_ASSERT,"(pass)","%s");
   }
-  if ((param_1 & 0xfff) == 0xfff) {
+  if ((pass & 0xfff) == 0xfff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x76,
                        ASSERT_TYPE_ASSERT,"(!R_RT_IsFramePass( pass ))","%s");
@@ -1457,7 +1458,7 @@ uchar __cdecl R_RT_ESRAM_FindOrAddAllocatorForPass(ushort param_1)
   pRVar3 = (R_RT_ESRAM_Allocator *)0x0;
   pRVar2 = s_R_RT_ESRAM_Internal.m_allocators;
   do {
-    if (pRVar2->m_pass == param_1) {
+    if (pRVar2->m_pass == pass) {
       uVar1 = truncate_cast<unsigned_char,__int64>(((longlong)(pRVar2 + -0x2514f8) + 0xf8) / 0x928);
       return uVar1;
     }
@@ -1480,7 +1481,7 @@ uchar __cdecl R_RT_ESRAM_FindOrAddAllocatorForPass(ushort param_1)
   pRVar4 = pRVar3->m_ranges;
   while( true ) {
     if (pRVar4 == (R_RT_ESRAM_Range *)pRVar3->m_heapFreeSlots) {
-      pRVar3->m_pass = param_1;
+      pRVar3->m_pass = pass;
       (pRVar3->m_frameTotals).m_requestKB = 0;
       (pRVar3->m_frameTotals).m_successKB = 0;
       (pRVar3->m_frameTotals).m_requests = 0;
@@ -1535,7 +1536,7 @@ IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::PopFront
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_RT_GetHtileInfo(R_RT_DepthHandle *param_1,uint *param_2,uint *param_3)
+void __cdecl R_RT_GetHtileInfo(R_RT_DepthHandle *depthRt,uint *isLinear,uint *pitch)
 
 {
   ushort uVar1;
@@ -1544,17 +1545,17 @@ void __cdecl R_RT_GetHtileInfo(R_RT_DepthHandle *param_1,uint *param_2,uint *par
   uint uVar4;
   uint uVar5;
   
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   uVar1 = (pRVar3->m_image).m_base.width;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   uVar2 = 0;
-  *param_2 = (uint)(((pRVar3->m_image).m_base.height + 7 >> 3) * (uVar1 + 7 >> 3) < 0x8001);
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
+  *isLinear = (uint)(((pRVar3->m_image).m_base.height + 7 >> 3) * (uVar1 + 7 >> 3) < 0x8001);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   if ((pRVar3->m_image).m_base.numElements < 2) {
-    uVar2 = *param_2;
+    uVar2 = *isLinear;
   }
   else {
-    *param_2 = 0;
+    *isLinear = 0;
   }
   uVar4 = 4;
   if (g_dx.gpuMode == XB3_CONSOLE_SCORPIO) {
@@ -1567,7 +1568,7 @@ void __cdecl R_RT_GetHtileInfo(R_RT_DepthHandle *param_1,uint *param_2,uint *par
   if (uVar2 != 0) {
     uVar5 = uVar4;
   }
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   if ((pRVar3->m_rtFlagsInternal & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Depth)) !=
       R_RT_FlagInternal_Depth) {
                     /* WARNING: Subroutine does not return */
@@ -1578,7 +1579,7 @@ void __cdecl R_RT_GetHtileInfo(R_RT_DepthHandle *param_1,uint *param_2,uint *par
   }
   uVar2 = AlignUp<unsigned_int>
                     ((uint)(pRVar3->field19_0x438).m_depth.m_mip0TileCountX,(ulonglong)uVar5);
-  *param_3 = uVar2;
+  *pitch = uVar2;
   return;
 }
 
@@ -1594,7 +1595,7 @@ void __cdecl R_RT_GetHtileInfo(R_RT_DepthHandle *param_1,uint *param_2,uint *par
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Globals_CreateDisplay(R_RT_Globals_DisplayConfig *param_1)
+void __cdecl R_RT_Globals_CreateDisplay(R_RT_Globals_DisplayConfig *displayConfig)
 
 {
   ushort uVar1;
@@ -1611,10 +1612,10 @@ void __cdecl R_RT_Globals_CreateDisplay(R_RT_Globals_DisplayConfig *param_1)
   R_RT_Handle local_68;
   R_RT_Handle local_48;
   
-  uVar1 = param_1->m_displayWidth;
+  uVar1 = displayConfig->m_displayWidth;
   uVar8 = (uint)uVar1;
-  uVar2 = param_1->m_displayHeight;
-  local_a8._0_8_ = param_1->m_displaySwapChain;
+  uVar2 = displayConfig->m_displayHeight;
+  local_a8._0_8_ = displayConfig->m_displaySwapChain;
   local_a8.m_tracking.m_allocCounter = local_a8.m_tracking.m_allocCounter & 0xffffff00;
   pRVar6 = R_RT_CreateInternal(&local_68,(uint)uVar1,(uint)uVar2,(uint)uVar1,(uint)uVar2,1,1,1,
                                DAT_148003a24,R_RT_Flag_RWView|R_RT_Flag_RTView,
@@ -1680,7 +1681,7 @@ void __cdecl R_RT_Globals_CreateDisplay(R_RT_Globals_DisplayConfig *param_1)
   bVar5 = R_IsDisplayHDRCapable();
   uVar9 = (uint)uVar2;
   if (bVar5) {
-    local_a8._0_8_ = param_1->m_gameDvrSdrSwapChain;
+    local_a8._0_8_ = displayConfig->m_gameDvrSdrSwapChain;
     local_a8.m_tracking.m_allocCounter = local_a8.m_tracking.m_allocCounter & 0xffffff00;
     pRVar6 = R_RT_CreateInternal(&local_48,uVar8,(uint)uVar2,uVar8,uVar9,1,1,1,DAT_148003a24,
                                  R_RT_Flag_RTView,
@@ -1748,7 +1749,7 @@ void __cdecl R_RT_Globals_CreateDisplay(R_RT_Globals_DisplayConfig *param_1)
     g_R_RT_globals[3].m_surfaceID = 0;
     g_R_RT_globals[3].m_tracking.m_allocCounter = 0;
   }
-  local_a8._0_8_ = param_1->m_displaySwapChain;
+  local_a8._0_8_ = displayConfig->m_displaySwapChain;
   local_a8.m_tracking.m_allocCounter = CONCAT31(local_a8.m_tracking.m_allocCounter._1_3_,1);
   pRVar6 = R_RT_CreateInternal(&local_48,uVar8,(uint)uVar2,uVar8,uVar9,1,1,1,DAT_148003a24,
                                R_RT_Flag_RWView|R_RT_Flag_RTView,
@@ -1805,7 +1806,7 @@ void __cdecl R_RT_Globals_CreateDisplay(R_RT_Globals_DisplayConfig *param_1)
   R_RT_SetGlobal(R_RENDERTARGET_DISPLAY_BUFFER_PREV,&local_68);
   bVar5 = R_IsDisplayHDRCapable();
   if (bVar5) {
-    local_a8._0_8_ = param_1->m_gameDvrSdrSwapChain;
+    local_a8._0_8_ = displayConfig->m_gameDvrSdrSwapChain;
     local_a8.m_tracking.m_allocCounter = CONCAT31(local_a8.m_tracking.m_allocCounter._1_3_,1);
     pRVar6 = R_RT_CreateInternal(&local_48,uVar8,(uint)uVar2,uVar8,uVar9,1,1,1,DAT_148003a24,
                                  R_RT_Flag_RTView,
@@ -1982,18 +1983,18 @@ ushort __cdecl R_RT_GetFrontendFramePass(void)
 
 // 142342FB0  R_RT_ESRAM_FindAllocatorForPass  (gfx_d3d/r_rt_esram_impl.h:150)
 
-uchar __cdecl R_RT_ESRAM_FindAllocatorForPass(ushort param_1)
+uchar __cdecl R_RT_ESRAM_FindAllocatorForPass(ushort pass)
 
 {
   uchar uVar1;
   R_RT_ESRAM_Allocator *pRVar2;
   
-  if (param_1 == 0) {
+  if (pass == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x97,
                        ASSERT_TYPE_ASSERT,"(pass)","%s");
   }
-  if ((param_1 & 0xfff) == 0xfff) {
+  if ((pass & 0xfff) == 0xfff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x98,
                        ASSERT_TYPE_ASSERT,"(!R_RT_IsFramePass( pass ))","%s");
@@ -2007,7 +2008,7 @@ uchar __cdecl R_RT_ESRAM_FindAllocatorForPass(ushort param_1)
                          "(allocator != s_R_RT_ESRAM_Internal.m_allocators + ( sizeof( *array_counter( s_R_RT_ESRAM_Internal.m_allocators ) ) + 0 ))"
                          ,"%s");
     }
-    if (pRVar2->m_pass == param_1) break;
+    if (pRVar2->m_pass == pass) break;
     pRVar2 = pRVar2 + 1;
   }
   uVar1 = truncate_cast<unsigned_char,__int64>(((longlong)(pRVar2 + -0x2514f8) + 0xf8) / 0x928);
@@ -2017,15 +2018,15 @@ uchar __cdecl R_RT_ESRAM_FindAllocatorForPass(ushort param_1)
 
 // 14234B840  R_RT_SurfaceIDToIndex  (gfx_d3d/r_rt_common.h:150)
 
-ushort __cdecl R_RT_SurfaceIDToIndex(ushort param_1)
+ushort __cdecl R_RT_SurfaceIDToIndex(ushort surfaceID)
 
 {
-  if (param_1 == 0) {
+  if (surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                        ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
   }
-  return (param_1 & 0x7fff) - 1;
+  return (surfaceID & 0x7fff) - 1;
 }
 
 
@@ -2063,20 +2064,20 @@ void __cdecl R_RT_EndFrontendFrame(void)
 
 // 142351440  R_RT_WritableSurfaceIDToIndex  (gfx_d3d/r_rt_common.h:155)
 
-ushort __cdecl R_RT_WritableSurfaceIDToIndex(ushort param_1)
+ushort __cdecl R_RT_WritableSurfaceIDToIndex(ushort surfaceID)
 
 {
-  if ((short)param_1 < 0) {
+  if ((short)surfaceID < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x9c,
                        ASSERT_TYPE_ASSERT,"(!R_RT_IsReadOnlySurfaceID( surfaceID ))","%s");
   }
-  if (param_1 == 0) {
+  if (surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                        ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
   }
-  return (param_1 & 0x7fff) - 1;
+  return (surfaceID & 0x7fff) - 1;
 }
 
 
@@ -2116,21 +2117,21 @@ R_RT_GetHtileView(GfxShaderBufferView *__return_storage_ptr__,R_RT_DepthHandle *
 
 // 14234B8B0  R_RT_SurfaceIndexToID  (gfx_d3d/r_rt_common.h:160)
 
-ushort __cdecl R_RT_SurfaceIndexToID(ulong64 param_1,ushort param_2)
+ushort __cdecl R_RT_SurfaceIndexToID(ulong64 surfaceIndex,ushort readOnlyFlag)
 
 {
-  if (0xfff < param_1) {
+  if (0xfff < surfaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(surfaceIndex < g_R_RT_surfaceMax)","%s");
   }
-  if ((param_2 & 0x7fff) != 0) {
+  if ((readOnlyFlag & 0x7fff) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0xa2,
                        ASSERT_TYPE_ASSERT,
                        "(readOnlyFlag == 0 || readOnlyFlag == g_R_RT_surfaceIDReadOnlyFlag)","%s");
   }
-  return (short)param_1 + 1U | param_2;
+  return (short)surfaceIndex + 1U | readOnlyFlag;
 }
 
 
@@ -2138,133 +2139,135 @@ ushort __cdecl R_RT_SurfaceIndexToID(ulong64 param_1,ushort param_2)
 
 void __cdecl
 R_RT_DXResource_Insert<R_RT_DXResource_Table<R_RT_DXResource_LayoutKey,4096>,R_RT_DXResource_LayoutKey>
-          (R_RT_DXResource_Table<R_RT_DXResource_LayoutKey,4096> *param_1,uint param_2,
-          R_RT_DXResource_LayoutKey *param_3)
+          (R_RT_DXResource_Table<R_RT_DXResource_LayoutKey,4096> *table,uint hash,
+          R_RT_DXResource_LayoutKey *resourceKey)
 
 {
-  R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *pRVar1;
+  R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *objects;
+  ulong64 uVar1;
   ulong64 uVar2;
-  ulong64 uVar3;
-  R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *pRVar4;
+  R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *pRVar3;
+  uint uVar4;
   uint uVar5;
   uint uVar6;
   uint uVar7;
   uint uVar8;
   uint uVar9;
   uint uVar10;
-  uint uVar11;
-  ushort uVar12;
-  schar sVar13;
-  uchar uVar14;
-  undefined2 uVar15;
-  ushort uVar16;
-  ulonglong uVar17;
+  ushort uVar11;
+  schar sVar12;
+  uchar uVar13;
+  undefined2 uVar14;
+  ushort uVar15;
+  ulonglong uVar16;
   
-  pRVar1 = (param_1->allocator).blocks;
-  if (*(char *)((longlong)&(param_1->allocator)._padding_ + 2) == '\0') {
+  objects = (table->allocator).blocks;
+  if (*(char *)((longlong)&(table->allocator)._padding_ + 2) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x2b,
                        ASSERT_TYPE_ASSERT,"(this->reset)","%s");
   }
-  if ((short)(param_1->allocator)._padding_ == -1) {
-    if ((param_1->lruList).field0_0x0.m_node.m_nextIndex == 0xffff) {
+  if ((short)(table->allocator)._padding_ == -1) {
+    if ((table->lruList).field0_0x0.m_node.m_nextIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",
                          0x98,ASSERT_TYPE_ASSERT,"(!this->IsEmpty())","%s");
     }
-    uVar16 = (param_1->lruList).field0_0x0.m_node.m_nextIndex;
-    uVar17 = (ulonglong)uVar16;
+    uVar15 = (table->lruList).field0_0x0.m_node.m_nextIndex;
+    uVar16 = (ulonglong)uVar15;
     IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
-    ::Erase(&param_1->lruList,pRVar1,uVar16,0x1000);
+    ::Erase(&table->lruList,objects,uVar15,0x1000);
   }
   else {
-    if (*(char *)((longlong)&(param_1->allocator)._padding_ + 2) == '\0') {
+    if (*(char *)((longlong)&(table->allocator)._padding_ + 2) == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x61,
                          ASSERT_TYPE_ASSERT,"(this->reset)","%s");
     }
-    if ((short)(param_1->allocator)._padding_ == -1) {
+    if ((short)(table->allocator)._padding_ == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x62,
                          ASSERT_TYPE_ASSERT,"(!this->Full())","%s");
     }
-    uVar17 = (ulonglong)(ushort)(param_1->allocator)._padding_;
-    if (0xfff < uVar17) {
+    uVar16 = (ulonglong)(ushort)(table->allocator)._padding_;
+    if (0xfff < uVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x33,
                          ASSERT_TYPE_ASSERT,"(index < blockCount)","%s");
     }
-    *(ushort *)&(param_1->allocator)._padding_ =
-         (param_1->allocator).blocks[uVar17].field0_0x0.nextFreeBlockIndex;
-    pRVar1[uVar17].field0_0x0 = (R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>_u_0)0xffffffff;
+    *(ushort *)&(table->allocator)._padding_ =
+         (table->allocator).blocks[uVar16].field0_0x0.nextFreeBlockIndex;
+    objects[uVar16].field0_0x0 = (R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>_u_0)0xffffffff
+    ;
   }
-  uVar16 = IWHashTableN<16384,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::Hasher>
-           ::Find<R_RT_DXResource_LayoutKey>(&param_1->map,param_3,param_2,pRVar1);
-  if (uVar16 != 0xffff) {
+  uVar15 = IWHashTableN<16384,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::Hasher>
+           ::Find<R_RT_DXResource_LayoutKey>(&table->map,resourceKey,hash,objects);
+  if (uVar15 != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\hash_table.h",0x174,
                        ASSERT_TYPE_ASSERT,
                        "(this->Find( key, hash, nodes ) == Base::s_nullNodeIndex)","%s");
   }
-  uVar16 = (param_1->map).buckets[param_2 & 0x3fff].headNodeIndex;
-  (param_1->map).buckets[param_2 & 0x3fff].headNodeIndex = (ushort)uVar17;
-  pRVar1[uVar17].m_resourceKey.m_info.m_nextHashNodeIndex = uVar16;
-  pRVar1[uVar17].m_resourceKey.m_info.m_width = (param_3->m_info).m_width;
-  pRVar1[uVar17].m_resourceKey.m_info.m_height = (param_3->m_info).m_height;
-  pRVar1[uVar17].m_resourceKey.m_info.m_arraySliceCount = (param_3->m_info).m_arraySliceCount;
-  pRVar1[uVar17].m_resourceKey.m_info.m_mipCount = (param_3->m_info).m_mipCount;
-  pRVar1[uVar17].m_resourceKey.m_info.m_format = (param_3->m_info).m_format;
-  pRVar1[uVar17].m_resourceKey.m_info.m_miscFlags = (param_3->m_info).m_miscFlags;
-  pRVar1[uVar17].m_resourceKey.m_info.m_bindFlags = (param_3->m_info).m_bindFlags;
-  pRVar1[uVar17].m_resourceKey.m_info.m_isDepth = (param_3->m_info).m_isDepth;
-  pRVar1[uVar17].m_resourceKey.m_info.m_sampleCount = (param_3->m_info).m_sampleCount;
-  if ((param_3->m_info).m_pad0 != '\0') {
+  uVar15 = (table->map).buckets[hash & 0x3fff].headNodeIndex;
+  (table->map).buckets[hash & 0x3fff].headNodeIndex = (ushort)uVar16;
+  objects[uVar16].m_resourceKey.m_info.m_nextHashNodeIndex = uVar15;
+  objects[uVar16].m_resourceKey.m_info.m_width = (resourceKey->m_info).m_width;
+  objects[uVar16].m_resourceKey.m_info.m_height = (resourceKey->m_info).m_height;
+  objects[uVar16].m_resourceKey.m_info.m_arraySliceCount = (resourceKey->m_info).m_arraySliceCount;
+  objects[uVar16].m_resourceKey.m_info.m_mipCount = (resourceKey->m_info).m_mipCount;
+  objects[uVar16].m_resourceKey.m_info.m_format = (resourceKey->m_info).m_format;
+  objects[uVar16].m_resourceKey.m_info.m_miscFlags = (resourceKey->m_info).m_miscFlags;
+  objects[uVar16].m_resourceKey.m_info.m_bindFlags = (resourceKey->m_info).m_bindFlags;
+  objects[uVar16].m_resourceKey.m_info.m_isDepth = (resourceKey->m_info).m_isDepth;
+  objects[uVar16].m_resourceKey.m_info.m_sampleCount = (resourceKey->m_info).m_sampleCount;
+  if ((resourceKey->m_info).m_pad0 != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",100,
                        ASSERT_TYPE_ASSERT,"(resourceKey.m_info.m_pad0 == 0)","%s");
   }
-  pRVar1[uVar17].m_resourceKey.m_info.m_pad0 = '\0';
-  pRVar1[uVar17].m_resourceKey.m_info.m_depth = (param_3->m_info).m_depth;
-  uVar2 = (param_3->m_result).m_bankOffsets[1];
-  uVar3 = (param_3->m_result).m_bankOffsets[2];
-  uVar5 = (param_3->m_result).m_size;
-  uVar6 = (param_3->m_result).m_align;
-  pRVar1[uVar17].m_resourceKey.m_result.m_bankOffsets[0] = (param_3->m_result).m_bankOffsets[0];
-  pRVar1[uVar17].m_resourceKey.m_result.m_bankOffsets[1] = uVar2;
-  pRVar1[uVar17].m_resourceKey.m_result.m_bankOffsets[2] = uVar3;
-  pRVar1[uVar17].m_resourceKey.m_result.m_size = uVar5;
-  pRVar1[uVar17].m_resourceKey.m_result.m_align = uVar6;
-  uVar5 = (param_3->m_result).m_textureSize;
-  uVar6 = (param_3->m_result).m_htileOffset;
-  uVar7 = (param_3->m_result).m_htileSize;
-  uVar8 = (param_3->m_result).m_stencilOffset;
-  uVar9 = (param_3->m_result).m_stencilSize;
-  uVar10 = (param_3->m_result).m_cmaskOffset;
-  uVar11 = (param_3->m_result).m_cmaskSize;
-  pRVar1[uVar17].m_resourceKey.m_result.m_textureOffset = (param_3->m_result).m_textureOffset;
-  pRVar1[uVar17].m_resourceKey.m_result.m_textureSize = uVar5;
-  pRVar1[uVar17].m_resourceKey.m_result.m_htileOffset = uVar6;
-  pRVar1[uVar17].m_resourceKey.m_result.m_htileSize = uVar7;
-  pRVar1[uVar17].m_resourceKey.m_result.m_stencilOffset = uVar8;
-  pRVar1[uVar17].m_resourceKey.m_result.m_stencilSize = uVar9;
-  pRVar1[uVar17].m_resourceKey.m_result.m_cmaskOffset = uVar10;
-  pRVar1[uVar17].m_resourceKey.m_result.m_cmaskSize = uVar11;
-  uVar5 = (param_3->m_result).m_fmaskSize;
-  uVar16 = (param_3->m_result).m_mip0TileCountX;
-  uVar12 = (param_3->m_result).m_mip0TileCountY;
-  sVar13 = (param_3->m_result).m_tileMode;
-  uVar14 = (param_3->m_result).m_curBankIdx;
-  uVar15 = *(undefined2 *)&(param_3->m_result).field_0x4e;
-  pRVar1[uVar17].m_resourceKey.m_result.m_fmaskOffset = (param_3->m_result).m_fmaskOffset;
-  pRVar1[uVar17].m_resourceKey.m_result.m_fmaskSize = uVar5;
-  pRVar4 = pRVar1 + uVar17;
-  (pRVar4->m_resourceKey).m_result.m_mip0TileCountX = uVar16;
-  (pRVar4->m_resourceKey).m_result.m_mip0TileCountY = uVar12;
-  (pRVar4->m_resourceKey).m_result.m_tileMode = sVar13;
-  (pRVar4->m_resourceKey).m_result.m_curBankIdx = uVar14;
-  *(undefined2 *)&(pRVar4->m_resourceKey).m_result.field_0x4e = uVar15;
+  objects[uVar16].m_resourceKey.m_info.m_pad0 = '\0';
+  objects[uVar16].m_resourceKey.m_info.m_depth = (resourceKey->m_info).m_depth;
+  uVar1 = (resourceKey->m_result).m_bankOffsets[1];
+  uVar2 = (resourceKey->m_result).m_bankOffsets[2];
+  uVar4 = (resourceKey->m_result).m_size;
+  uVar5 = (resourceKey->m_result).m_align;
+  objects[uVar16].m_resourceKey.m_result.m_bankOffsets[0] = (resourceKey->m_result).m_bankOffsets[0]
+  ;
+  objects[uVar16].m_resourceKey.m_result.m_bankOffsets[1] = uVar1;
+  objects[uVar16].m_resourceKey.m_result.m_bankOffsets[2] = uVar2;
+  objects[uVar16].m_resourceKey.m_result.m_size = uVar4;
+  objects[uVar16].m_resourceKey.m_result.m_align = uVar5;
+  uVar4 = (resourceKey->m_result).m_textureSize;
+  uVar5 = (resourceKey->m_result).m_htileOffset;
+  uVar6 = (resourceKey->m_result).m_htileSize;
+  uVar7 = (resourceKey->m_result).m_stencilOffset;
+  uVar8 = (resourceKey->m_result).m_stencilSize;
+  uVar9 = (resourceKey->m_result).m_cmaskOffset;
+  uVar10 = (resourceKey->m_result).m_cmaskSize;
+  objects[uVar16].m_resourceKey.m_result.m_textureOffset = (resourceKey->m_result).m_textureOffset;
+  objects[uVar16].m_resourceKey.m_result.m_textureSize = uVar4;
+  objects[uVar16].m_resourceKey.m_result.m_htileOffset = uVar5;
+  objects[uVar16].m_resourceKey.m_result.m_htileSize = uVar6;
+  objects[uVar16].m_resourceKey.m_result.m_stencilOffset = uVar7;
+  objects[uVar16].m_resourceKey.m_result.m_stencilSize = uVar8;
+  objects[uVar16].m_resourceKey.m_result.m_cmaskOffset = uVar9;
+  objects[uVar16].m_resourceKey.m_result.m_cmaskSize = uVar10;
+  uVar4 = (resourceKey->m_result).m_fmaskSize;
+  uVar15 = (resourceKey->m_result).m_mip0TileCountX;
+  uVar11 = (resourceKey->m_result).m_mip0TileCountY;
+  sVar12 = (resourceKey->m_result).m_tileMode;
+  uVar13 = (resourceKey->m_result).m_curBankIdx;
+  uVar14 = *(undefined2 *)&(resourceKey->m_result).field_0x4e;
+  objects[uVar16].m_resourceKey.m_result.m_fmaskOffset = (resourceKey->m_result).m_fmaskOffset;
+  objects[uVar16].m_resourceKey.m_result.m_fmaskSize = uVar4;
+  pRVar3 = objects + uVar16;
+  (pRVar3->m_resourceKey).m_result.m_mip0TileCountX = uVar15;
+  (pRVar3->m_resourceKey).m_result.m_mip0TileCountY = uVar11;
+  (pRVar3->m_resourceKey).m_result.m_tileMode = sVar12;
+  (pRVar3->m_resourceKey).m_result.m_curBankIdx = uVar13;
+  *(undefined2 *)&(pRVar3->m_resourceKey).m_result.field_0x4e = uVar14;
   IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
-  ::PushBack(&param_1->lruList,pRVar1,(ushort)uVar17,0x1000);
+  ::PushBack(&table->lruList,objects,(ushort)uVar16,0x1000);
   return;
 }
 
@@ -2273,7 +2276,7 @@ R_RT_DXResource_Insert<R_RT_DXResource_Table<R_RT_DXResource_LayoutKey,4096>,R_R
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_D3D12_RESOURCE_STATES>(D3D12_RESOURCE_STATES *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_D3D12_RESOURCE_STATES>(D3D12_RESOURCE_STATES *__formal)
 
 {
   return;
@@ -2285,8 +2288,8 @@ void __cdecl NOWARN_UNUSED_VARIABLE<enum_D3D12_RESOURCE_STATES>(D3D12_RESOURCE_S
 VerifyResult __thiscall
 IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
 ::Verify(IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
-         *this,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *param_1,uint param_2,
-        ushort param_3)
+         *this,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *objects,uint objectMax,
+        ushort matchObjectIndex)
 
 {
   ushort uVar1;
@@ -2309,23 +2312,24 @@ IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_Layou
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",
                          0xb5,ASSERT_TYPE_ASSERT,"(tailIndex != s_nullIndex)","%s");
     }
-    if (param_2 <= uVar1) {
+    if (objectMax <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",
                          0xb8,ASSERT_TYPE_ASSERT,"(headIndex < objectMax)","%s");
     }
     if (uVar1 == uVar2) {
-      if ((param_1[uVar1].field0_0x0.nextFreeBlockIndex != 0xffff) ||
-         (param_1[uVar1].field0_0x0.m_lruListNode.m_prevIndex != 0xffff)) {
+      if ((objects[uVar1].field0_0x0.nextFreeBlockIndex != 0xffff) ||
+         (objects[uVar1].field0_0x0.m_lruListNode.m_prevIndex != 0xffff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\doubly_linked_list.h",
                            0xbc,ASSERT_TYPE_ASSERT,
                            "(headNode->m_nextIndex == s_nullIndex && headNode->m_prevIndex == s_nullIndex)"
                            ,"%s");
       }
-      VVar3 = (VerifyResult)(uVar1 == param_3);
+      VVar3 = (VerifyResult)(uVar1 == matchObjectIndex);
     }
-    else if ((param_3 == 0xffff) || ((uVar1 != param_3 && (uVar2 != param_3)))) {
+    else if ((matchObjectIndex == 0xffff) ||
+            ((uVar1 != matchObjectIndex && (uVar2 != matchObjectIndex)))) {
       VVar3 = VerifyResult_Indeterminate;
     }
     else {
@@ -2340,7 +2344,7 @@ IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_Layou
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_LockWriteWithDBPump(RWLock *param_1)
+void __cdecl R_RT_Tracking_LockWriteWithDBPump(RWLock *lock)
 
 {
   long *plVar1;
@@ -2350,16 +2354,16 @@ void __cdecl R_RT_Tracking_LockWriteWithDBPump(RWLock *param_1)
   threadId_t tVar5;
   
   while( true ) {
-    if (param_1 == (RWLock *)0x0) {
+    if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0xb8,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    Sys_CheckAcquireLock(param_1);
-    BVar2 = TryAcquireSRWLockExclusive((PSRWLOCK)param_1);
+    Sys_CheckAcquireLock(lock);
+    BVar2 = TryAcquireSRWLockExclusive((PSRWLOCK)lock);
     if (BVar2 != '\0') break;
     TVar3 = Sys_GetCurrentThreadContext();
-    plVar1 = &param_1->acquireLock;
+    plVar1 = &lock->acquireLock;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -2377,7 +2381,7 @@ void __cdecl R_RT_Tracking_LockWriteWithDBPump(RWLock *param_1)
     }
   }
   tVar5 = Sys_GetCurrentThreadId();
-  param_1->writeThreadId = tVar5;
+  lock->writeThreadId = tVar5;
   if (tVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0xcf,
@@ -2473,7 +2477,7 @@ R_RT_GetHtileRWView(GfxShaderBufferRWView *__return_storage_ptr__,R_RT_DepthHand
 void __thiscall
 IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
 ::Free(IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-       *this,R_RT_Heap *param_1)
+       *this,R_RT_Heap *block)
 
 {
   ulonglong uVar1;
@@ -2483,7 +2487,7 @@ IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_Def
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x52,
                        ASSERT_TYPE_ASSERT,"(this->reset)","%s");
   }
-  uVar1 = ((longlong)param_1 + (-8 - (longlong)this)) / 0x28;
+  uVar1 = ((longlong)block + (-8 - (longlong)this)) / 0x28;
   if (0xf < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x55,
@@ -2494,7 +2498,7 @@ IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_Def
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x56,
                        ASSERT_TYPE_ASSERT,"(index != this->headFreeBlockIndex)","%s");
   }
-  *(short *)&param_1->_padding_ = (short)this->_padding_;
+  *(short *)&block->_padding_ = (short)this->_padding_;
   *(short *)&this->_padding_ = (short)uVar1;
   return;
 }
@@ -2571,7 +2575,7 @@ void __thiscall PagedHeap<2,4096,0>::VerifyBlocks(PagedHeap<2,4096,0> *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_RT_Heap_MapUnmapMemory(uchar *param_1,uchar *param_2,R_RT_TiledPlacement *param_3,bool param_4)
+R_RT_Heap_MapUnmapMemory(uchar *start,uchar *end,R_RT_TiledPlacement *tiledPlacement,bool map)
 
 {
   ushort uVar1;
@@ -2582,81 +2586,81 @@ R_RT_Heap_MapUnmapMemory(uchar *param_1,uchar *param_2,R_RT_TiledPlacement *para
   ulonglong uVar6;
   ushort uVar7;
   uint uVar8;
+  uint mapRangeCount;
+  uchar *end_00;
   uint uVar9;
-  uchar *puVar10;
-  uint uVar11;
   undefined1 auStackY_128 [32];
   Mem_MapRange local_e8 [20];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (0x14 < param_3->tiledRangeCount) {
+  if (0x14 < tiledPlacement->tiledRangeCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0xc1,
                        ASSERT_TYPE_ASSERT,
                        "(tiledPlacement->tiledRangeCount <= g_R_RT_tiledPlacementRangesMax)","%s");
   }
-  uVar7 = param_3->tiledRangeCount;
-  uVar11 = 0;
-  puVar10 = param_1;
+  uVar7 = tiledPlacement->tiledRangeCount;
+  uVar9 = 0;
+  end_00 = start;
   if (uVar7 != 0) {
     do {
       uVar6 = 0;
-      uVar1 = param_3->tiledRanges[uVar11].heapIndex;
-      uVar9 = 0;
-      if (uVar11 < uVar7) {
-        puVar5 = &param_3->tiledRanges[uVar11].tileCount;
+      uVar1 = tiledPlacement->tiledRanges[uVar9].heapIndex;
+      mapRangeCount = 0;
+      if (uVar9 < uVar7) {
+        puVar5 = &tiledPlacement->tiledRanges[uVar9].tileCount;
         uVar8 = 0;
         do {
-          uVar9 = uVar8;
+          mapRangeCount = uVar8;
           if (puVar5[1] != uVar1) break;
-          uVar11 = uVar11 + 1;
-          uVar9 = uVar8 + 1;
+          uVar9 = uVar9 + 1;
+          mapRangeCount = uVar8 + 1;
           local_e8[uVar8].pageOffset = (uint)((R_RT_TiledRange *)(puVar5 + -1))->tileOffset;
           uVar2 = *puVar5;
           puVar5 = puVar5 + 3;
           uVar6 = (ulonglong)((int)uVar6 + (uint)uVar2);
           local_e8[uVar8].pageCount = (uint)uVar2;
-          uVar8 = uVar9;
-        } while (uVar11 < uVar7);
+          uVar8 = mapRangeCount;
+        } while (uVar9 < uVar7);
       }
-      puVar10 = param_1 + uVar6 * 0x10000;
+      end_00 = start + uVar6 * 0x10000;
       if (uVar1 != 0xffff) {
         if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0xd6,
                              ASSERT_TYPE_ASSERT,"(heapIndex < g_R_RT_tiledPlacementHeapsMax)","%s");
         }
-        uVar6 = (ulonglong)param_3->heaps[uVar1].m_heapID;
+        uVar6 = (ulonglong)tiledPlacement->heaps[uVar1].m_heapID;
         iVar3 = (int)g_R_RT_Manager.m_heapAllocator.blocks[uVar6 - 1]._padding_;
         iVar4 = iVar3 + 1;
-        if (!param_4) {
+        if (!map) {
           iVar4 = iVar3 + -1;
         }
         *(int *)&g_R_RT_Manager.m_heapAllocator.blocks[uVar6 - 1]._padding_ = iVar4;
         if (g_R_RT_Manager.m_heapAllocator.blocks[uVar6 - 1].esram == false) {
-          if (param_4) {
-            Mem_Paged_MapMemory(param_1,puVar10,
+          if (map) {
+            Mem_Paged_MapMemory(start,end_00,
                                 (Mem_PageRange *)
                                 &g_R_RT_Manager.m_heapAllocator.blocks[uVar6 - 1].pageRange,local_e8
-                                ,uVar9);
+                                ,mapRangeCount);
           }
           else {
-            Mem_Paged_UnmapMemory(param_1,puVar10,local_e8,uVar9);
+            Mem_Paged_UnmapMemory(start,end_00,local_e8,mapRangeCount);
           }
         }
-        else if (param_4) {
-          Mem_Paged_MapESRAM(param_1,puVar10,local_e8,uVar9);
+        else if (map) {
+          Mem_Paged_MapESRAM(start,end_00,local_e8,mapRangeCount);
         }
         else {
-          Mem_Paged_UnmapESRAM(param_1,puVar10,local_e8,uVar9);
+          Mem_Paged_UnmapESRAM(start,end_00,local_e8,mapRangeCount);
         }
       }
-      uVar7 = param_3->tiledRangeCount;
-      param_1 = puVar10;
-    } while (uVar11 < uVar7);
+      uVar7 = tiledPlacement->tiledRangeCount;
+      start = end_00;
+    } while (uVar9 < uVar7);
   }
-  if (puVar10 == param_2) {
+  if (end_00 == end) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2738,8 +2742,8 @@ R_RT_GetDepthRWView(GfxShaderTextureRWView *__return_storage_ptr__,R_RT_DepthHan
   R_RT_Flags RVar2;
   undefined8 uVar3;
   R_RT_Surface *pRVar4;
-  int iVar5;
-  char *pcVar6;
+  int line;
+  char *expr;
   
   pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
   RVar2 = pRVar4->m_rtFlags;
@@ -2760,8 +2764,8 @@ R_RT_GetDepthRWView(GfxShaderTextureRWView *__return_storage_ptr__,R_RT_DepthHan
                          ,"%s");
     }
     if ((*(uint *)((longlong)&pRVar4->field19_0x438 + 0x4a0) & 0xfffffffb) != 0) goto LAB_142344695;
-    iVar5 = 0x1d3;
-    pcVar6 = "(!surface->m_depth.m_floatRWView.IsNull())";
+    line = 0x1d3;
+    expr = "(!surface->m_depth.m_floatRWView.IsNull())";
   }
   else {
     if ((pRVar4->m_rtFlagsInternal & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Depth)) !=
@@ -2789,12 +2793,12 @@ LAB_142344695:
       *(undefined8 *)&__return_storage_ptr__->field_0x10 = uVar1;
       return __return_storage_ptr__;
     }
-    iVar5 = 0x1dd;
-    pcVar6 = "(!surface->m_depth.m_float4RWView.IsNull())";
+    line = 0x1dd;
+    expr = "(!surface->m_depth.m_float4RWView.IsNull())";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",iVar5,
-                     ASSERT_TYPE_ASSERT,pcVar6,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -2812,7 +2816,7 @@ void __cdecl R_RT_DXResource_Shutdown(void)
 // 142334C80  AddFreeBlock  (universal/paged_heap.h:219)
 
 void __thiscall
-PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint param_2)
+PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint newFreeOffset,uint newFreeSize)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -2832,17 +2836,17 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
   uint local_res8;
   uint uStackX_c;
   
-  if (param_2 == 0) {
+  if (newFreeSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xde,
                        ASSERT_TYPE_ASSERT,"(newFreeSize)","%s");
   }
-  if (this->totalReservedPages <= param_1) {
+  if (this->totalReservedPages <= newFreeOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xdf,
                        ASSERT_TYPE_ASSERT,"(newFreeOffset < totalReservedPages)","%s");
   }
-  if (this->totalReservedPages < param_1 + param_2) {
+  if (this->totalReservedPages < newFreeOffset + newFreeSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xe0,
                        ASSERT_TYPE_ASSERT,"(( newFreeOffset + newFreeSize ) <= totalReservedPages)",
@@ -2854,7 +2858,7 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
   if (0 < lVar14) {
     do {
       lVar6 = lVar14 >> 1;
-      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < param_1) {
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < newFreeOffset) {
         pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar9->field_0x8 + lVar6 * 8);
         lVar6 = lVar14 + (-1 - lVar6);
@@ -2867,8 +2871,8 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
   pfVar8 = pfVar1;
   if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_>
                  *)(&pfVar1->field_0x0 + lVar14 * 8)) {
-    if (*(uint *)pfVar9 == param_1 + param_2) {
-      param_2 = param_2 + *(int *)&pfVar9->field_0x4;
+    if (*(uint *)pfVar9 == newFreeOffset + newFreeSize) {
+      newFreeSize = newFreeSize + *(int *)&pfVar9->field_0x4;
       if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155
@@ -2948,9 +2952,9 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
   }
   if ((pfVar8 != (fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar1->field_0x0 + lVar14 * 8)) &&
-     (iVar5 = *(int *)&pfVar8->field_0x4, *(uint *)pfVar8 + iVar5 == param_1)) {
-    param_1 = param_1 - iVar5;
-    param_2 = param_2 + iVar5;
+     (iVar5 = *(int *)&pfVar8->field_0x4, *(uint *)pfVar8 + iVar5 == newFreeOffset)) {
+    newFreeOffset = newFreeOffset - iVar5;
+    newFreeSize = newFreeSize + iVar5;
     if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155,
@@ -3021,7 +3025,7 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
   if (0 < lVar14) {
     do {
       lVar6 = lVar14 >> 1;
-      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < param_1) {
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < newFreeOffset) {
         pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar9->field_0x8 + lVar6 * 8);
         lVar6 = lVar14 + (-1 - lVar6);
@@ -3031,9 +3035,9 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
     lVar14 = *(longlong *)&(this->freeBlocks).field_0x8008;
   }
   if ((pfVar9 == (fixed_vector_map<unsigned_int,unsigned_int,4097,ntl::less<unsigned_int,unsigned_int>_>
-                  *)(&pfVar1->field_0x0 + lVar14 * 8)) || (param_1 < *(uint *)pfVar9)) {
-    local_res8 = param_1;
-    uStackX_c = param_2;
+                  *)(&pfVar1->field_0x0 + lVar14 * 8)) || (newFreeOffset < *(uint *)pfVar9)) {
+    local_res8 = newFreeOffset;
+    uStackX_c = newFreeSize;
     if (lVar14 == 0x1001) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
@@ -3090,7 +3094,7 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
     }
     puVar3 = &(this->freeBlocks).field_0x8008;
     *(longlong *)puVar3 = *(longlong *)puVar3 + 1;
-    *(ulonglong *)pfVar9 = CONCAT44(param_2,param_1);
+    *(ulonglong *)pfVar9 = CONCAT44(newFreeSize,newFreeOffset);
   }
   return;
 }
@@ -3113,14 +3117,13 @@ PagedHeap<2,4096,0>::AddFreeBlock(PagedHeap<2,4096,0> *this,uint param_1,uint pa
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_RT_BindCompressedDepthComputeView
-          (ComputeCmdBufState *param_1,R_RT_DepthHandle *param_2,uint param_3)
+R_RT_BindCompressedDepthComputeView(ComputeCmdBufState *state,R_RT_DepthHandle *depthRt,uint slot)
 
 {
   GfxShaderTextureView *local_res20;
   
-  local_res20 = R_RT_DepthHandle::XB3_GetDepthFloatView(param_2);
-  R_SetComputeTextureViews(param_1,param_3,1,&local_res20);
+  local_res20 = R_RT_DepthHandle::XB3_GetDepthFloatView(depthRt);
+  R_SetComputeTextureViews(state,slot,1,&local_res20);
   return;
 }
 
@@ -3145,95 +3148,96 @@ void __cdecl R_RT_Globals_DestroyDisplay(void)
 /* WARNING: Type propagation algorithm not settling */
 
 void * __cdecl
-R_RT_ESRAM_Alloc(uchar param_1,bool param_2,uint param_3,R_RT_Tracking_AllocContext *param_4)
+R_RT_ESRAM_Alloc(uchar allocatorIndex,bool stackLocal,uint size,
+                R_RT_Tracking_AllocContext *allocContext)
 
 {
-  uint *puVar1;
-  R_RT_ESRAM_HeapFreeSlot *pRVar2;
-  R_RT_ESRAM_Range *pRVar3;
-  byte bVar4;
-  int iVar5;
-  R_RT_ESRAM_Global RVar6;
+  uint *mem;
+  R_RT_ESRAM_HeapFreeSlot *pRVar1;
+  R_RT_ESRAM_Range *range;
+  byte bVar2;
+  int iVar3;
+  R_RT_ESRAM_Global RVar4;
+  R_RT_ESRAM_HeapFreeSlot *pRVar5;
+  uint uVar6;
   R_RT_ESRAM_HeapFreeSlot *pRVar7;
-  uint uVar8;
-  R_RT_ESRAM_HeapFreeSlot *pRVar9;
-  uchar *puVar10;
-  R_RT_ESRAM_Allocator *pRVar11;
-  bool bVar12;
-  uint uVar13;
-  int iVar14;
-  uint uVar15;
+  uchar *puVar8;
+  R_RT_ESRAM_Allocator *pRVar9;
+  bool bVar10;
+  uint uVar11;
+  int iVar12;
+  uint size_00;
   
-  RVar6.m_base = g_R_RT_ESRAM.m_base;
+  RVar4.m_base = g_R_RT_ESRAM.m_base;
   if (!s_R_RT_ESRAM_Internal.m_startuped) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0xf7,
                        ASSERT_TYPE_ASSERT,"(s_R_RT_ESRAM_Internal.m_startuped)","%s");
   }
-  if (param_1 < 0x10) {
-    pRVar11 = s_R_RT_ESRAM_Internal.m_allocators + param_1;
-    if (pRVar11->m_pass == 0) {
+  if (allocatorIndex < 0x10) {
+    pRVar9 = s_R_RT_ESRAM_Internal.m_allocators + allocatorIndex;
+    if (pRVar9->m_pass == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0xfb,
                          ASSERT_TYPE_ASSERT,"(allocator->m_pass != g_R_RT_Pass_null)","%s");
     }
-    uVar15 = param_3 + 0xffff & 0xffff0000;
-    bVar12 = !param_2;
+    size_00 = size + 0xffff & 0xffff0000;
+    bVar10 = !stackLocal;
     while( true ) {
-      pRVar3 = pRVar11->m_ranges + bVar12;
-      if (bVar12 == true) {
-        bVar4 = s_R_RT_ESRAM_Internal.m_allocators[param_1].m_heapFreeSlotCount;
-        if (bVar4 != 0) {
-          pRVar7 = s_R_RT_ESRAM_Internal.m_allocators[param_1].m_heapFreeSlots;
-          pRVar2 = pRVar7 + bVar4;
-          pRVar9 = (R_RT_ESRAM_HeapFreeSlot *)0x0;
-          if (pRVar7 != pRVar2) {
+      range = pRVar9->m_ranges + bVar10;
+      if (bVar10 == true) {
+        bVar2 = s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_heapFreeSlotCount;
+        if (bVar2 != 0) {
+          pRVar5 = s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_heapFreeSlots;
+          pRVar1 = pRVar5 + bVar2;
+          pRVar7 = (R_RT_ESRAM_HeapFreeSlot *)0x0;
+          if (pRVar5 != pRVar1) {
             do {
-              if (((ulonglong)uVar15 << 0x20 <= pRVar7->m_sizeAndPos) &&
-                 ((pRVar9 == (R_RT_ESRAM_HeapFreeSlot *)0x0 ||
-                  (pRVar7->m_sizeAndPos < pRVar9->m_sizeAndPos)))) {
-                pRVar9 = pRVar7;
+              if (((ulonglong)size_00 << 0x20 <= pRVar5->m_sizeAndPos) &&
+                 ((pRVar7 == (R_RT_ESRAM_HeapFreeSlot *)0x0 ||
+                  (pRVar5->m_sizeAndPos < pRVar7->m_sizeAndPos)))) {
+                pRVar7 = pRVar5;
               }
-              pRVar7 = pRVar7 + 1;
-            } while (pRVar7 != pRVar2);
-            if (pRVar9 != (R_RT_ESRAM_HeapFreeSlot *)0x0) {
-              iVar14 = (int)(pRVar9->m_sizeAndPos >> 0x20) - uVar15;
-              iVar5 = (int)pRVar9->m_sizeAndPos;
-              if (iVar14 == 0) {
-                puVar1 = (uint *)(pRVar2 + -1);
-                if (pRVar9 != (R_RT_ESRAM_HeapFreeSlot *)puVar1) {
-                  pRVar9->m_sizeAndPos = *(ulong64 *)puVar1;
+              pRVar5 = pRVar5 + 1;
+            } while (pRVar5 != pRVar1);
+            if (pRVar7 != (R_RT_ESRAM_HeapFreeSlot *)0x0) {
+              iVar12 = (int)(pRVar7->m_sizeAndPos >> 0x20) - size_00;
+              iVar3 = (int)pRVar7->m_sizeAndPos;
+              if (iVar12 == 0) {
+                mem = (uint *)(pRVar1 + -1);
+                if (pRVar7 != (R_RT_ESRAM_HeapFreeSlot *)mem) {
+                  pRVar7->m_sizeAndPos = *(ulong64 *)mem;
                 }
-                DebugWipe(puVar1,8);
+                DebugWipe(mem,8);
                 truncate_store<unsigned_char,unsigned_int>
-                          (&s_R_RT_ESRAM_Internal.m_allocators[param_1].m_heapFreeSlotCount,
-                           bVar4 - 1);
+                          (&s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_heapFreeSlotCount,
+                           bVar2 - 1);
               }
               else {
-                pRVar9->m_sizeAndPos = CONCAT44(iVar14,iVar5 + uVar15);
+                pRVar7->m_sizeAndPos = CONCAT44(iVar12,iVar3 + size_00);
               }
-              if (-1 < iVar5) {
-                puVar10 = RVar6.m_base + ((0x2000000 - iVar5) - uVar15);
-                R_RT_ESRAM_AddRecord(pRVar3,puVar10,uVar15,param_4);
-                return puVar10;
+              if (-1 < iVar3) {
+                puVar8 = RVar4.m_base + ((0x2000000 - iVar3) - size_00);
+                R_RT_ESRAM_AddRecord(range,puVar8,size_00,allocContext);
+                return puVar8;
               }
             }
           }
         }
       }
-      uVar13 = pRVar3->m_top + uVar15;
-      if (uVar13 <= 0x2000000 - pRVar11->m_ranges[(ulonglong)bVar12 ^ 1].m_top) {
-        uVar8 = pRVar3->m_top;
-        if (bVar12 != false) {
-          uVar8 = 0x2000000 - uVar13;
+      uVar11 = range->m_top + size_00;
+      if (uVar11 <= 0x2000000 - pRVar9->m_ranges[(ulonglong)bVar10 ^ 1].m_top) {
+        uVar6 = range->m_top;
+        if (bVar10 != false) {
+          uVar6 = 0x2000000 - uVar11;
         }
-        puVar10 = RVar6.m_base + uVar8;
-        R_RT_ESRAM_AddRecord(pRVar3,puVar10,uVar15,param_4);
-        pRVar3->m_top = uVar13;
-        return puVar10;
+        puVar8 = RVar4.m_base + uVar6;
+        R_RT_ESRAM_AddRecord(range,puVar8,size_00,allocContext);
+        range->m_top = uVar11;
+        return puVar8;
       }
-      if (bVar12 == true) break;
-      bVar12 = true;
+      if (bVar10 == true) break;
+      bVar10 = true;
     }
     return (void *)0x0;
   }
@@ -3277,7 +3281,7 @@ void __thiscall R_RT_Handle::ClearAuxDirty(R_RT_Handle *this)
 
 // 142349FE0  R_RT_MakeDivisibleBy8  (gfx_d3d/r_rt_globals_impl.h:264)
 
-uint __cdecl R_RT_MakeDivisibleBy8(float param_1)
+uint __cdecl R_RT_MakeDivisibleBy8(float x)
 
 {
   float fVar1;
@@ -3286,11 +3290,11 @@ uint __cdecl R_RT_MakeDivisibleBy8(float param_1)
   
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(param_1 * 0.125)),1);
+  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(x * 0.125)),1);
   fVar1 = auVar3._0_4_ * 8.0;
-  auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(param_1 * 0.125)),2);
+  auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(x * 0.125)),2);
   fVar2 = auVar3._0_4_ * 8.0;
-  auVar3 = vcmpss_avx(ZEXT416((uint)ABS(fVar1 - param_1)),ZEXT416((uint)ABS(fVar2 - param_1)),1);
+  auVar3 = vcmpss_avx(ZEXT416((uint)ABS(fVar1 - x)),ZEXT416((uint)ABS(fVar2 - x)),1);
   auVar3 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar1),auVar3);
   return (uint)(longlong)auVar3._0_4_;
 }
@@ -3312,29 +3316,29 @@ uint __cdecl R_RT_MakeDivisibleBy8(float param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Heap_UpdateAbandonedBlocks(uint param_1)
+void __cdecl R_RT_Heap_UpdateAbandonedBlocks(uint __formal)
 
 {
-  R_RT_Heap_Block *pRVar1;
+  R_RT_Heap_Block *mem;
+  ushort uVar1;
   ushort uVar2;
-  ushort uVar3;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  uchar *puVar6;
+  uchar *puVar5;
+  R_RT_Heap_Block *pRVar6;
   R_RT_Heap_Block *pRVar7;
-  R_RT_Heap_Block *pRVar8;
-  ulonglong uVar9;
-  bool bVar10;
-  ushort uVar11;
-  uint uVar12;
-  R_RT_Tracking_CommitRecord *pRVar13;
+  ulonglong uVar8;
+  bool bVar9;
+  ushort uVar10;
+  uint uVar11;
+  R_RT_Tracking_CommitRecord *pRVar12;
+  ulonglong uVar13;
+  ulong64 size;
   ulonglong uVar14;
-  ulong64 uVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  ushort *puVar18;
-  uchar *puVar19;
-  uint *puVar20;
+  uint uVar15;
+  ushort *puVar16;
+  uchar *start;
+  uint *puVar17;
   undefined1 auStackY_108 [32];
   uint local_c0;
   uint local_bc;
@@ -3352,63 +3356,63 @@ void __cdecl R_RT_Heap_UpdateAbandonedBlocks(uint param_1)
   local_80 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_108;
   Profile_Begin(0x76);
-  bVar10 = Sys_IsMainThread();
-  if ((!bVar10) && (bVar10 = Sys_IsRenderThread(), !bVar10)) {
+  bVar9 = Sys_IsMainThread();
+  if ((!bVar9) && (bVar9 = Sys_IsRenderThread(), !bVar9)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common_impl.h",0x45,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsRenderThread())","%s");
   }
-  bVar10 = Sys_IsRenderThread();
+  bVar9 = Sys_IsRenderThread();
   if (s_R_RT_common.m_allocationLockMode !=
-      (R_RT_AllocationLockMode)(bVar10 + R_RT_AllocationLockMode_Frontend)) {
+      (R_RT_AllocationLockMode)(bVar9 + R_RT_AllocationLockMode_Frontend)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x115,
                        ASSERT_TYPE_ASSERT,"(R_RT_HaveAllocationLock())","%s");
   }
-  uVar17 = 0;
+  uVar15 = 0;
   local_c0 = 0;
   local_bc = 0;
   local_a8 = g_R_RT_Heap_poolConfigs;
-  puVar20 = &s_R_RT_Heap.m_pools[0].m_allocBlockCount;
+  puVar17 = &s_R_RT_Heap.m_pools[0].m_allocBlockCount;
   do {
-    if (*(ushort *)(puVar20 + -2) != 0) {
-      puVar6 = ((R_RT_Heap_Pool *)(puVar20 + -10))->m_base;
-      pRVar7 = *(R_RT_Heap_Block **)(puVar20 + -8);
-      puVar18 = *(ushort **)(puVar20 + -6);
-      uVar4 = local_a8->m_blockSize;
-      uVar5 = local_a8->m_blockCountMax;
-      local_90 = puVar18 + *(ushort *)(puVar20 + -2);
-      local_b0 = puVar18;
-      local_88 = puVar18;
+    if (*(ushort *)(puVar17 + -2) != 0) {
+      puVar5 = ((R_RT_Heap_Pool *)(puVar17 + -10))->m_base;
+      pRVar6 = *(R_RT_Heap_Block **)(puVar17 + -8);
+      puVar16 = *(ushort **)(puVar17 + -6);
+      uVar3 = local_a8->m_blockSize;
+      uVar4 = local_a8->m_blockCountMax;
+      local_90 = puVar16 + *(ushort *)(puVar17 + -2);
+      local_b0 = puVar16;
+      local_88 = puVar16;
       do {
-        uVar11 = *puVar18;
-        uVar16 = (ulonglong)uVar11;
-        if (uVar5 <= uVar11) {
+        uVar10 = *puVar16;
+        uVar14 = (ulonglong)uVar10;
+        if (uVar4 <= uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x12d
                              ,ASSERT_TYPE_ASSERT,"(blockIndex < blockCountMax)","%s");
         }
-        if (pRVar7[uVar16].m_commitSizeOverAlign == 0) {
+        if (pRVar6[uVar14].m_commitSizeOverAlign == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x12f
                              ,ASSERT_TYPE_ASSERT,"(block->m_commitSizeOverAlign != 0)","%s");
         }
-        if (pRVar7[uVar16].m_record.m_surfaceID != 0) {
+        if (pRVar6[uVar14].m_record.m_surfaceID != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x130
                              ,ASSERT_TYPE_ASSERT,"(!block->m_record.m_surfaceID)","%s");
         }
-        if (pRVar7[uVar16].m_state.field0_0x0.m_flags != '\x03') {
+        if (pRVar6[uVar14].m_state.field0_0x0.m_flags != '\x03') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x131
                              ,ASSERT_TYPE_ASSERT,
                              "(block->m_state.m_flags == ( R_RT_Heap_State::s_Flag_Allocated | R_RT_Heap_State::s_Flag_Abandoned ))"
                              ,"%s");
         }
-        uVar12 = pRVar7[uVar16].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount + 1;
-        if (uVar12 < 5) {
-          pRVar7[uVar16].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount = (uchar)uVar12;
-          *local_b0 = uVar11;
+        uVar11 = pRVar6[uVar14].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount + 1;
+        if (uVar11 < 5) {
+          pRVar6[uVar14].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount = (uchar)uVar11;
+          *local_b0 = uVar10;
           local_b0 = local_b0 + 1;
         }
         else {
@@ -3423,25 +3427,25 @@ void __cdecl R_RT_Heap_UpdateAbandonedBlocks(uint param_1)
           }
           IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::PushBack
                     (&s_R_RT_Tracking.m_decommitRecordQueue);
-          pRVar13 = IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::Back
+          pRVar12 = IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::Back
                               (&s_R_RT_Tracking.m_decommitRecordQueue);
-          pRVar13->m_address = pRVar7[uVar16].m_record.m_address;
-          pRVar13->m_size = pRVar7[uVar16].m_record.m_size;
-          pRVar13->m_name = pRVar7[uVar16].m_record.m_name;
-          pRVar13->m_surfaceID = pRVar7[uVar16].m_record.m_surfaceID;
-          pRVar13->m_location = pRVar7[uVar16].m_record.m_location;
-          puVar19 = puVar6 + uVar4 * uVar16;
-          uVar2 = pRVar7[uVar16].m_commitSizeOverAlign;
-          uVar15 = (ulonglong)uVar2 * 0x10000;
-          uVar3 = pRVar7[uVar16].m_tiledPlacement;
-          if (uVar3 == 0xffff) {
-            local_98 = pRVar7[uVar16].m_pageRange;
+          pRVar12->m_address = pRVar6[uVar14].m_record.m_address;
+          pRVar12->m_size = pRVar6[uVar14].m_record.m_size;
+          pRVar12->m_name = pRVar6[uVar14].m_record.m_name;
+          pRVar12->m_surfaceID = pRVar6[uVar14].m_record.m_surfaceID;
+          pRVar12->m_location = pRVar6[uVar14].m_record.m_location;
+          start = puVar5 + uVar3 * uVar14;
+          uVar1 = pRVar6[uVar14].m_commitSizeOverAlign;
+          size = (ulonglong)uVar1 * 0x10000;
+          uVar2 = pRVar6[uVar14].m_tiledPlacement;
+          if (uVar2 == 0xffff) {
+            local_98 = pRVar6[uVar14].m_pageRange;
             PMem_DecommitMemoryPartial
-                      ((StreamerMemLoan *)local_78,PMEM_STACK_RENDER_TARGETS,puVar19,
-                       puVar19 + uVar15,puVar19,&local_98);
+                      ((StreamerMemLoan *)local_78,PMEM_STACK_RENDER_TARGETS,start,start + size,
+                       start,&local_98);
             StreamerMemLoan::~StreamerMemLoan((StreamerMemLoan *)local_78);
-            IWMem_Free(s_iwMemRTHeapCommit,puVar19,uVar15);
-            if (g_R_RT_Manager.m_commitSize <= (longlong)uVar15) {
+            IWMem_Free(s_iwMemRTHeapCommit,start,size);
+            if (g_R_RT_Manager.m_commitSize <= (longlong)size) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",
                                  0x14c,ASSERT_TYPE_ASSERT,
@@ -3449,7 +3453,7 @@ void __cdecl R_RT_Heap_UpdateAbandonedBlocks(uint param_1)
                                  ,"%s");
             }
             LOCK();
-            g_R_RT_Manager.m_commitSize = g_R_RT_Manager.m_commitSize + (ulonglong)uVar2 * -0x10000;
+            g_R_RT_Manager.m_commitSize = g_R_RT_Manager.m_commitSize + (ulonglong)uVar1 * -0x10000;
             UNLOCK();
           }
           else {
@@ -3458,101 +3462,101 @@ void __cdecl R_RT_Heap_UpdateAbandonedBlocks(uint param_1)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h"
                                  ,0x6c,ASSERT_TYPE_ASSERT,"(this->reset)","%s");
             }
-            if (0x13f < uVar3) {
+            if (0x13f < uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h"
                                  ,0x6e,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( index ) < (unsigned)( blockCount )",
                                  "index doesn\'t index blockCount\n\t%i not in [0, %i)");
             }
-            if (uVar3 == (ushort)g_R_RT_Manager.m_tiledPlacementAllocator._padding_) {
+            if (uVar2 == (ushort)g_R_RT_Manager.m_tiledPlacementAllocator._padding_) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h"
                                  ,0x72,ASSERT_TYPE_ASSERT,"(index != this->headFreeBlockIndex)","%s"
                                 );
             }
-            g_R_RT_Manager.m_tiledPlacementAllocator.blocks[uVar3].nextFreeBlockIndex =
+            g_R_RT_Manager.m_tiledPlacementAllocator.blocks[uVar2].nextFreeBlockIndex =
                  (ushort)g_R_RT_Manager.m_tiledPlacementAllocator._padding_;
-            g_R_RT_Manager.m_tiledPlacementAllocator._padding_._0_2_ = uVar3;
+            g_R_RT_Manager.m_tiledPlacementAllocator._padding_._0_2_ = uVar2;
             R_RT_Heap_MapUnmapMemory
-                      (puVar19,puVar19 + uVar15,
+                      (start,start + size,
                        &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
-                          *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar3].placement,false);
-            uVar17 = local_c0;
+                          *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar2].placement,false);
+            uVar15 = local_c0;
           }
-          if (pRVar7[uVar16].m_heapIndex != 0) {
-            local_58[uVar17] = pRVar7[uVar16].m_heapIndex;
-            local_c0 = uVar17 + 1;
+          if (pRVar6[uVar14].m_heapIndex != 0) {
+            local_58[uVar15] = pRVar6[uVar14].m_heapIndex;
+            local_c0 = uVar15 + 1;
           }
-          if (*puVar20 == 0) {
+          if (*puVar17 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",
                                0x108,ASSERT_TYPE_ASSERT,"(pool->m_allocBlockCount > 0)","%s");
           }
-          *puVar20 = *puVar20 - 1;
-          pRVar8 = *(R_RT_Heap_Block **)(puVar20 + -8);
-          pRVar1 = pRVar8 + uVar16;
-          uVar17 = pRVar1->m_useCount;
-          local_78._0_8_ = (pRVar1->m_record).m_name;
-          local_78._8_8_ = (pRVar1->m_record).m_location;
-          local_78._16_8_ = (pRVar1->m_record).m_address;
-          uStack_60._0_4_ = (pRVar1->m_record).m_size;
-          uStack_60._4_2_ = (pRVar1->m_record).m_surfaceID;
-          uStack_60._6_2_ = *(undefined2 *)&(pRVar1->m_record).field_0x1e;
-          DebugWipe(pRVar1,0x60);
-          (pRVar1->m_state).field0_0x0.m_flags = '\0';
-          pRVar1->m_commitSizeOverAlign = 0;
-          pRVar1->m_tiledPlacement = 0xffff;
-          pRVar1->m_heapIndex = 0;
-          (pRVar1->m_record).m_surfaceID = 0;
-          (pRVar1->m_prevRecord).m_name = (char *)local_78._0_8_;
-          (pRVar1->m_prevRecord).m_location = (char *)local_78._8_8_;
-          (pRVar1->m_prevRecord).m_address = (void *)local_78._16_8_;
-          (pRVar1->m_prevRecord).m_size = (undefined4)uStack_60;
-          (pRVar1->m_prevRecord).m_surfaceID = uStack_60._4_2_;
-          *(undefined2 *)&(pRVar1->m_prevRecord).field_0x1e = uStack_60._6_2_;
-          pRVar1->m_useCount = uVar17;
-          uVar11 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar11);
-          if (*(bool *)((longlong)puVar20 + -2) == false) {
+          *puVar17 = *puVar17 - 1;
+          pRVar7 = *(R_RT_Heap_Block **)(puVar17 + -8);
+          mem = pRVar7 + uVar14;
+          uVar15 = mem->m_useCount;
+          local_78._0_8_ = (mem->m_record).m_name;
+          local_78._8_8_ = (mem->m_record).m_location;
+          local_78._16_8_ = (mem->m_record).m_address;
+          uStack_60._0_4_ = (mem->m_record).m_size;
+          uStack_60._4_2_ = (mem->m_record).m_surfaceID;
+          uStack_60._6_2_ = *(undefined2 *)&(mem->m_record).field_0x1e;
+          DebugWipe(mem,0x60);
+          (mem->m_state).field0_0x0.m_flags = '\0';
+          mem->m_commitSizeOverAlign = 0;
+          mem->m_tiledPlacement = 0xffff;
+          mem->m_heapIndex = 0;
+          (mem->m_record).m_surfaceID = 0;
+          (mem->m_prevRecord).m_name = (char *)local_78._0_8_;
+          (mem->m_prevRecord).m_location = (char *)local_78._8_8_;
+          (mem->m_prevRecord).m_address = (void *)local_78._16_8_;
+          (mem->m_prevRecord).m_size = (undefined4)uStack_60;
+          (mem->m_prevRecord).m_surfaceID = uStack_60._4_2_;
+          *(undefined2 *)&(mem->m_prevRecord).field_0x1e = uStack_60._6_2_;
+          mem->m_useCount = uVar15;
+          uVar10 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar10);
+          if (*(bool *)((longlong)puVar17 + -2) == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h"
                                ,0x6c,ASSERT_TYPE_ASSERT,"(this->reset)","%s");
           }
-          if (g_R_RT_Heap_poolConfigs[local_bc & 0xff].m_blockCountMax <= (uint)uVar11) {
+          if (g_R_RT_Heap_poolConfigs[local_bc & 0xff].m_blockCountMax <= (uint)uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h"
                                ,0x6e,ASSERT_TYPE_ASSERT,
                                "(unsigned)( index ) < (unsigned)( blockCount )",
                                "index doesn\'t index blockCount\n\t%i not in [0, %i)");
           }
-          if (uVar11 == ((IWIndexedBlockAllocatorBase<R_RT_Heap_Block,unsigned_short,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap_Block,unsigned_short>_>
-                          *)(puVar20 + -1))->headFreeBlockIndex) {
+          if (uVar10 == ((IWIndexedBlockAllocatorBase<R_RT_Heap_Block,unsigned_short,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap_Block,unsigned_short>_>
+                          *)(puVar17 + -1))->headFreeBlockIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h"
                                ,0x72,ASSERT_TYPE_ASSERT,"(index != this->headFreeBlockIndex)","%s");
           }
-          pRVar8[(uint)uVar11].field0_0x0 =
+          pRVar7[(uint)uVar10].field0_0x0 =
                (R_RT_Heap_Block_u_0)
                ((IWIndexedBlockAllocatorBase<R_RT_Heap_Block,unsigned_short,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap_Block,unsigned_short>_>
-                 *)(puVar20 + -1))->headFreeBlockIndex;
+                 *)(puVar17 + -1))->headFreeBlockIndex;
           ((IWIndexedBlockAllocatorBase<R_RT_Heap_Block,unsigned_short,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap_Block,unsigned_short>_>
-            *)(puVar20 + -1))->headFreeBlockIndex = uVar11;
-          uVar17 = local_c0;
+            *)(puVar17 + -1))->headFreeBlockIndex = uVar10;
+          uVar15 = local_c0;
         }
-        puVar18 = puVar18 + 1;
-      } while (puVar18 != local_90);
-      *(ushort *)(puVar20 + -2) = (ushort)((longlong)local_b0 - (longlong)local_88 >> 1);
+        puVar16 = puVar16 + 1;
+      } while (puVar16 != local_90);
+      *(ushort *)(puVar17 + -2) = (ushort)((longlong)local_b0 - (longlong)local_88 >> 1);
     }
     local_bc = local_bc + 1;
-    puVar20 = puVar20 + 0xc;
+    puVar17 = puVar17 + 0xc;
     local_a8 = local_a8 + 1;
   } while (local_bc != 4);
-  if (uVar17 != 0) {
-    puVar18 = local_58;
-    uVar16 = (ulonglong)local_c0;
+  if (uVar15 != 0) {
+    puVar16 = local_58;
+    uVar14 = (ulonglong)local_c0;
     do {
-      uVar14 = (ulonglong)*puVar18;
-      if ((int)g_R_RT_Manager.m_heapAllocator.blocks[uVar14 - 1]._padding_ != 0) {
+      uVar13 = (ulonglong)*puVar16;
+      if ((int)g_R_RT_Manager.m_heapAllocator.blocks[uVar13 - 1]._padding_ != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x15f,
                            ASSERT_TYPE_ASSERT,"(heap->placementCount == 0)","%s");
@@ -3562,23 +3566,23 @@ void __cdecl R_RT_Heap_UpdateAbandonedBlocks(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",
                            0x52,ASSERT_TYPE_ASSERT,"(this->reset)","%s");
       }
-      uVar9 = (longlong)(uVar14 * 0x28 + -0x28) / 0x28;
-      if (0xf < uVar9) {
+      uVar8 = (longlong)(uVar13 * 0x28 + -0x28) / 0x28;
+      if (0xf < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",
                            0x55,ASSERT_TYPE_ASSERT,"(index < blockCount)","%s");
       }
-      if (uVar9 == (ushort)g_R_RT_Manager.m_heapAllocator._padding_) {
+      if (uVar8 == (ushort)g_R_RT_Manager.m_heapAllocator._padding_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",
                            0x56,ASSERT_TYPE_ASSERT,"(index != this->headFreeBlockIndex)","%s");
       }
-      *(ushort *)&g_R_RT_Manager.m_heapAllocator.blocks[uVar14 - 1]._padding_ =
+      *(ushort *)&g_R_RT_Manager.m_heapAllocator.blocks[uVar13 - 1]._padding_ =
            (ushort)g_R_RT_Manager.m_heapAllocator._padding_;
-      g_R_RT_Manager.m_heapAllocator._padding_._0_2_ = (ushort)uVar9;
-      puVar18 = puVar18 + 1;
-      uVar16 = uVar16 - 1;
-    } while (uVar16 != 0);
+      g_R_RT_Manager.m_heapAllocator._padding_._0_2_ = (ushort)uVar8;
+      puVar16 = puVar16 + 1;
+      uVar14 = uVar14 - 1;
+    } while (uVar14 != 0);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -3606,7 +3610,9 @@ void __thiscall R_RT_Handle::SetAuxDirty(R_RT_Handle *this)
 
 // 14233AF70  R_RT_BuildResolutionTable  (gfx_d3d/r_rt_globals_impl.h:280)
 
-void __cdecl R_RT_BuildResolutionTable(uint param_1,uint param_2,bool param_3,vec2_t *param_4)
+void __cdecl
+R_RT_BuildResolutionTable
+          (uint baseWidth,uint baseHeight,bool squareRatio,vec2_t *out_pDynamicResolutionTable)
 
 {
   float fVar1;
@@ -3622,9 +3628,9 @@ void __cdecl R_RT_BuildResolutionTable(uint param_1,uint param_2,bool param_3,ve
   float fVar11;
   float fVar12;
   
-  fVar12 = (float)param_2;
-  fVar11 = (float)param_1;
-  fVar8 = (fVar12 / fVar11) * (float)(param_1 / 0x1e);
+  fVar12 = (float)baseHeight;
+  fVar11 = (float)baseWidth;
+  fVar8 = (fVar12 / fVar11) * (float)(baseWidth / 0x1e);
   auVar9._0_12_ = ZEXT812(0);
   auVar9._12_4_ = 0;
   auVar9 = vroundss_avx(auVar9,ZEXT416((uint)(fVar8 * 0.125)),1);
@@ -3643,8 +3649,8 @@ void __cdecl R_RT_BuildResolutionTable(uint param_1,uint param_2,bool param_3,ve
   fVar8 = auVar3._0_4_ * 8.0;
   auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar12 * 0.125)),2);
   fVar1 = auVar3._0_4_ * 8.0;
-  uVar7 = (ulonglong)(param_1 / 0x1e);
-  if (param_3) {
+  uVar7 = (ulonglong)(baseWidth / 0x1e);
+  if (squareRatio) {
     uVar7 = (longlong)auVar9._0_4_ & 0xffffffff;
   }
   auVar9 = vcmpss_avx(ZEXT416((uint)ABS(fVar8 - fVar12)),ZEXT416((uint)ABS(fVar1 - fVar12)),1);
@@ -3652,17 +3658,17 @@ void __cdecl R_RT_BuildResolutionTable(uint param_1,uint param_2,bool param_3,ve
   fVar12 = (float)((longlong)auVar10._0_4_ & 0xffffffff);
   fVar11 = (float)((longlong)auVar9._0_4_ & 0xffffffff) / fVar12;
   fVar8 = fVar11 * fVar12;
-  param_4->v[0] = fVar12;
+  out_pDynamicResolutionTable->v[0] = fVar12;
   auVar9 = vroundss_avx(ZEXT416(0) << 0x40,ZEXT416((uint)(fVar8 * 0.125)),1);
   fVar1 = auVar9._0_4_ * 8.0;
   auVar9 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar8 * 0.125)),2);
   fVar2 = auVar9._0_4_ * 8.0;
   auVar9 = vcmpss_avx(ZEXT416((uint)ABS(fVar1 - fVar8)),ZEXT416((uint)ABS(fVar2 - fVar8)),1);
   auVar9 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar1),auVar9);
-  param_4->v[1] = (float)((longlong)auVar9._0_4_ & 0xffffffff);
+  out_pDynamicResolutionTable->v[1] = (float)((longlong)auVar9._0_4_ & 0xffffffff);
   lVar5 = 0xf;
   iVar6 = (int)uVar7;
-  pvVar4 = param_4;
+  pvVar4 = out_pDynamicResolutionTable;
   do {
     fVar2 = fVar12 - (float)uVar7;
     auVar10._0_12_ = ZEXT812(0);
@@ -3675,7 +3681,7 @@ void __cdecl R_RT_BuildResolutionTable(uint param_1,uint param_2,bool param_3,ve
     auVar9 = vblendvps_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar1),auVar9);
     fVar8 = (float)((longlong)auVar9._0_4_ & 0xffffffff);
     pvVar4[1].v[0] = fVar8;
-    if (param_3) {
+    if (squareRatio) {
       fVar8 = fVar8 * fVar11;
       auVar9 = vroundss_avx(ZEXT416(0) << 0x40,ZEXT416((uint)(fVar8 * 0.125)),1);
       fVar1 = auVar9._0_4_ * 8.0;
@@ -3686,7 +3692,7 @@ void __cdecl R_RT_BuildResolutionTable(uint param_1,uint param_2,bool param_3,ve
       fVar8 = (float)((longlong)auVar9._0_4_ & 0xffffffff);
     }
     else {
-      fVar8 = param_4->v[1];
+      fVar8 = out_pDynamicResolutionTable->v[1];
     }
     *(float *)((longlong)pvVar4 + 0xc) = fVar8;
     uVar7 = (ulonglong)(uint)((int)uVar7 + iVar6);
@@ -3711,14 +3717,14 @@ void __cdecl R_RT_BuildResolutionTable(uint param_1,uint param_2,bool param_3,ve
 
 ID3D12Resource * __cdecl
 R_RT_DXResource_CreateTexture
-          (R_RT_DXResource_TextureInfo *param_1,D3D12_RESOURCE_STATES param_2,vec4_t *param_3,
-          uint *param_4,char *param_5)
+          (R_RT_DXResource_TextureInfo *textureInfo,D3D12_RESOURCE_STATES initialState,
+          vec4_t *clearColor,uint *outPitch,char *name)
 
 {
   byte bVar1;
   uint uVar2;
   uint uVar3;
-  int iVar4;
+  int hr;
   undefined1 auStackY_e8 [32];
   ID3D12DeviceChild *local_98;
   int local_88 [4];
@@ -3737,23 +3743,23 @@ R_RT_DXResource_CreateTexture
   Profile_Begin(0x7a);
   local_60 = 0;
   local_88[1] = 0;
-  local_6c = param_1->m_depth;
+  local_6c = textureInfo->m_depth;
   local_88[0] = (1 < local_6c) + 3;
   local_88[2] = 0;
   local_88[3] = 0;
-  local_78 = (ulonglong)param_1->m_width;
-  local_70 = (uint)param_1->m_height;
+  local_78 = (ulonglong)textureInfo->m_width;
+  local_70 = (uint)textureInfo->m_height;
   if (local_6c < 2) {
-    local_6c = param_1->m_arraySliceCount;
+    local_6c = textureInfo->m_arraySliceCount;
   }
-  local_6a = (ushort)param_1->m_mipCount;
-  local_64 = (uint)param_1->m_sampleCount;
-  if (param_1->m_sampleCount != 1) {
+  local_6a = (ushort)textureInfo->m_mipCount;
+  local_64 = (uint)textureInfo->m_sampleCount;
+  if (textureInfo->m_sampleCount != 1) {
     local_60 = 0xffffffff;
   }
-  local_68 = (uint)param_1->m_format;
-  local_5c = (int)param_1->m_tileMode | 0x100;
-  bVar1 = param_1->m_bindFlags;
+  local_68 = (uint)textureInfo->m_format;
+  local_5c = (int)textureInfo->m_tileMode | 0x100;
+  bVar1 = textureInfo->m_bindFlags;
   uVar3 = (uint)((bVar1 & 0x20) != 0);
   if ((char)bVar1 < '\0') {
     uVar3 = uVar3 | 4;
@@ -3761,7 +3767,7 @@ R_RT_DXResource_CreateTexture
   if ((bVar1 & 0x40) != 0) {
     uVar3 = uVar3 | 0x1000002;
   }
-  uVar2 = param_1->m_miscFlags;
+  uVar2 = textureInfo->m_miscFlags;
   if ((uVar2 >> 0x13 & 1) != 0) {
     uVar3 = uVar3 | 0x100000;
   }
@@ -3778,7 +3784,7 @@ R_RT_DXResource_CreateTexture
     uVar3 = uVar3 | 0x800000;
   }
   local_58 = (ulonglong)uVar3;
-  if (param_1->m_tileMode == '\b') {
+  if (textureInfo->m_tileMode == '\b') {
     if ((bVar1 & 0x40) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
@@ -3787,30 +3793,31 @@ R_RT_DXResource_CreateTexture
     }
     (**(code **)((g_dx.d3d12device)->_padding_ + 0x130))(g_dx.d3d12device,local_88,0,1);
     uVar3 = truncate_cast<unsigned_int,unsigned___int64>((ulong64)local_98);
-    *param_4 = uVar3;
+    *outPitch = uVar3;
   }
-  iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,param_1->m_mem,local_88,
-                     param_2 & ~(D3D12XBOX_RESOURCE_STATE_PRESERVE_SCATTERED_COLOR_FMASK|
-                                 D3D12XBOX_RESOURCE_STATE_PRESERVE_INDIRECT_COLOR_CLEAR|
-                                D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_DEPTH_STENCIL));
-  if (iVar4 < 0) {
-    R_ErrorDescription(iVar4);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                 (g_dx.d3d12device,textureInfo->m_mem,local_88,
+                  initialState &
+                  ~(D3D12XBOX_RESOURCE_STATE_PRESERVE_SCATTERED_COLOR_FMASK|
+                    D3D12XBOX_RESOURCE_STATE_PRESERVE_INDIRECT_COLOR_CLEAR|
+                   D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_DEPTH_STENCIL));
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
-  PIXSetDebugName(local_98,param_5);
+  PIXSetDebugName(local_98,name);
   if (local_98 == (ID3D12DeviceChild *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x166
                        ,ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0xc4,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
   Profile_Begin(0x7c);
-  PIXSetDebugName(local_98,param_5);
+  PIXSetDebugName(local_98,name);
   Profile_EndInternal((double *)0x0);
   Profile_EndInternal((double *)0x0);
   return (ID3D12Resource *)local_98;
@@ -3849,7 +3856,7 @@ R_RT_Surface * __thiscall R_RT_Handle::DebugGetSurface(R_RT_Handle *this)
 // global s_R_RT_ESRAM_Internal 15387fdc0 HighGlobal bool (1)
 // global g_R_RT_ESRAM 152ea3558 HighGlobal R_RT_ESRAM_Global (8)
 
-void __cdecl R_RT_ESRAM_Free(uchar param_1,void *param_2,uint param_3)
+void __cdecl R_RT_ESRAM_Free(uchar allocatorIndex,void *mem,uint size)
 
 {
   R_RT_ESRAM_HeapFreeSlot *pRVar1;
@@ -3862,12 +3869,12 @@ void __cdecl R_RT_ESRAM_Free(uchar param_1,void *param_2,uint param_3)
   R_RT_ESRAM_HeapFreeSlot *pRVar8;
   uint uVar9;
   uint *_Src;
-  ulong64 *puVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  longlong lVar14;
-  uint *puVar15;
+  ulong64 *mem_00;
+  uint uVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  longlong lVar13;
+  uint *puVar14;
   R_RT_Tracking_AllocRecord *local_res8;
   uint local_res10;
   uint local_res18;
@@ -3878,104 +3885,104 @@ void __cdecl R_RT_ESRAM_Free(uchar param_1,void *param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",300,
                        ASSERT_TYPE_ASSERT,"(s_R_RT_ESRAM_Internal.m_startuped)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (mem == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x12d,
                        ASSERT_TYPE_ASSERT,"(mem)","%s");
   }
-  if (0xf < param_1) {
+  if (0xf < allocatorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x12f,
                        ASSERT_TYPE_ASSERT,
                        "(allocatorIndex < ( sizeof( *array_counter( s_R_RT_ESRAM_Internal.m_allocators ) ) + 0 ))"
                        ,"%s");
   }
-  uVar6 = (ulonglong)param_1;
+  uVar6 = (ulonglong)allocatorIndex;
   local_res20 = (R_RT_Tracking_AllocRecord *)(s_R_RT_ESRAM_Internal.m_allocators + uVar6);
   if (*(ushort *)&local_res20->m_name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x131,
                        ASSERT_TYPE_ASSERT,"(allocator->m_pass != g_R_RT_Pass_null)","%s");
   }
-  uVar12 = (longlong)param_2 - (longlong)g_R_RT_ESRAM.m_base;
+  uVar11 = (longlong)mem - (longlong)g_R_RT_ESRAM.m_base;
   uVar7 = (ulonglong)s_R_RT_ESRAM_Internal.m_allocators[uVar6].m_ranges[0].m_top;
-  lVar14 = 8;
-  if (uVar7 <= uVar12) {
-    lVar14 = 0x410;
+  lVar13 = 8;
+  if (uVar7 <= uVar11) {
+    lVar13 = 0x410;
   }
-  puVar15 = (uint *)((longlong)&local_res20->m_name + lVar14);
-  uVar13 = param_3 + 0xffff & 0xffff0000;
-  local_res10 = *puVar15;
-  if (local_res10 < uVar13) {
+  puVar14 = (uint *)((longlong)&local_res20->m_name + lVar13);
+  uVar12 = size + 0xffff & 0xffff0000;
+  local_res10 = *puVar14;
+  if (local_res10 < uVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x13b,
                        ASSERT_TYPE_ASSERT,"(oldTop >= alignedSize)",
                        "%s\n\toldTop=%d, alignedSize=%d");
   }
-  uVar9 = puVar15[1];
-  uVar11 = local_res10 - uVar13;
+  uVar9 = puVar14[1];
+  uVar10 = local_res10 - uVar12;
   local_res18 = (uint)(ushort)uVar9;
   if (local_res18 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x141,
                        ASSERT_TYPE_ASSERT,"(oldRecordCount > 0)","%s");
   }
-  puVar3 = puVar15 + (ulonglong)(ushort)uVar9 * 8 + 2;
+  puVar3 = puVar14 + (ulonglong)(ushort)uVar9 * 8 + 2;
   do {
     _Src = puVar3;
-    if (_Src == puVar15 + 2) {
+    if (_Src == puVar14 + 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x146,
                          ASSERT_TYPE_ASSERT,"(freeRecord != range->m_records)",
                          "%s\n\tMissing allocation record freeing 0x%p");
     }
     puVar3 = _Src + -8;
-  } while (*(void **)(_Src + -4) != param_2);
-  if (_Src[-2] != uVar13) {
+  } while (*(void **)(_Src + -4) != mem);
+  if (_Src[-2] != uVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x149,
                        ASSERT_TYPE_ASSERT,"(freeRecord->m_size == alignedSize)","%s");
   }
   std::_Ptr_copy_cat<R_RT_Tracking_AllocRecord,R_RT_Tracking_AllocRecord>(&local_res8,&local_res20);
-  memmove(_Src + -8,_Src,(longlong)(puVar15 + (ulonglong)(ushort)uVar9 * 8 + 2) - (longlong)_Src);
+  memmove(_Src + -8,_Src,(longlong)(puVar14 + (ulonglong)(ushort)uVar9 * 8 + 2) - (longlong)_Src);
   uVar9 = local_res18 - 1;
   uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-  *(ushort *)(puVar15 + 1) = uVar5;
-  DebugWipe(puVar15 + (ulonglong)uVar9 * 8 + 2,0x20);
-  uVar9 = uVar11;
-  if (uVar7 <= uVar12) {
+  *(ushort *)(puVar14 + 1) = uVar5;
+  DebugWipe(puVar14 + (ulonglong)uVar9 * 8 + 2,0x20);
+  uVar9 = uVar10;
+  if (uVar7 <= uVar11) {
     uVar9 = 0x2000000 - local_res10;
   }
-  if (uVar9 == uVar12) {
-    if ((uVar7 <= uVar12) &&
+  if (uVar9 == uVar11) {
+    if ((uVar7 <= uVar11) &&
        (bVar2 = s_R_RT_ESRAM_Internal.m_allocators[uVar6].m_heapFreeSlotCount, bVar2 != 0)) {
       pRVar1 = s_R_RT_ESRAM_Internal.m_allocators[uVar6].m_heapFreeSlots;
-      puVar10 = (ulong64 *)(uVar6 * 0x928 + 0x1538805e0 + (ulonglong)bVar2 * 8);
+      mem_00 = (ulong64 *)(uVar6 * 0x928 + 0x1538805e0 + (ulonglong)bVar2 * 8);
       pRVar8 = pRVar1;
-      if (pRVar1 != (R_RT_ESRAM_HeapFreeSlot *)puVar10) {
+      if (pRVar1 != (R_RT_ESRAM_HeapFreeSlot *)mem_00) {
         do {
-          uVar13 = (uint)pRVar8->m_sizeAndPos;
-          if (uVar11 == (int)(pRVar8->m_sizeAndPos >> 0x20) + uVar13) {
-            puVar10 = puVar10 + -1;
-            if (pRVar8 != (R_RT_ESRAM_HeapFreeSlot *)puVar10) {
-              pRVar8->m_sizeAndPos = *puVar10;
+          uVar12 = (uint)pRVar8->m_sizeAndPos;
+          if (uVar10 == (int)(pRVar8->m_sizeAndPos >> 0x20) + uVar12) {
+            mem_00 = mem_00 + -1;
+            if (pRVar8 != (R_RT_ESRAM_HeapFreeSlot *)mem_00) {
+              pRVar8->m_sizeAndPos = *mem_00;
             }
-            DebugWipe(puVar10,8);
+            DebugWipe(mem_00,8);
             pRVar8 = pRVar1;
-            uVar11 = uVar13;
+            uVar10 = uVar12;
           }
           else {
             pRVar8 = pRVar8 + 1;
           }
-        } while (pRVar8 != (R_RT_ESRAM_HeapFreeSlot *)puVar10);
+        } while (pRVar8 != (R_RT_ESRAM_HeapFreeSlot *)mem_00);
       }
-      uVar4 = truncate_cast<unsigned_char,__int64>((longlong)puVar10 - (longlong)pRVar1 >> 3);
+      uVar4 = truncate_cast<unsigned_char,__int64>((longlong)mem_00 - (longlong)pRVar1 >> 3);
       s_R_RT_ESRAM_Internal.m_allocators[uVar6].m_heapFreeSlotCount = uVar4;
     }
-    *puVar15 = uVar11;
+    *puVar14 = uVar10;
   }
   else {
-    if (uVar12 < uVar7) {
+    if (uVar11 < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x159,
                          ASSERT_TYPE_ASSERT,"(direction == R_RT_Direction_Reverse)",
@@ -3993,7 +4000,7 @@ void __cdecl R_RT_ESRAM_Free(uchar param_1,void *param_2,uint param_3)
     truncate_store<unsigned_char,unsigned_int>
               (&s_R_RT_ESRAM_Internal.m_allocators[uVar6].m_heapFreeSlotCount,bVar2 + 1);
     *(ulonglong *)(uVar6 * 0x928 + 0x1538805e0 + (ulonglong)bVar2 * 8) =
-         CONCAT44(param_3 + 0xffff,(0x2000000 - (int)uVar12) - uVar13) & 0xffff0000ffffffff;
+         CONCAT44(size + 0xffff,(0x2000000 - (int)uVar11) - uVar12) & 0xffff0000ffffffff;
   }
   return;
 }
@@ -4004,16 +4011,17 @@ void __cdecl R_RT_ESRAM_Free(uchar param_1,void *param_2,uint param_3)
 // global s_dynamicResolutionTableInitialized 153889059 HighGlobal bool (1)
 // global s_currentSquareRatio 153889058 HighGlobal bool (1)
 
-vec2_t * __cdecl R_RT_FindMatchingDynamicResolutionTable(uint param_1,uint param_2)
+vec2_t * __cdecl R_RT_FindMatchingDynamicResolutionTable(uint width,uint height)
 
 {
-  bool bVar1;
+  bool squareRatio;
   
-  bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_r_sceneResSquareRatio,"r_sceneResSquareRatio");
-  if ((s_dynamicResolutionTableInitialized == false) || (s_currentSquareRatio != bVar1)) {
-    R_RT_BuildResolutionTable(param_1,param_2,bVar1,s_dynamicResolutionTable);
+  squareRatio = Dvar_GetBool_Internal_DebugName
+                          (DVARBOOL_r_sceneResSquareRatio,"r_sceneResSquareRatio");
+  if ((s_dynamicResolutionTableInitialized == false) || (s_currentSquareRatio != squareRatio)) {
+    R_RT_BuildResolutionTable(width,height,squareRatio,s_dynamicResolutionTable);
     s_dynamicResolutionTableInitialized = true;
-    s_currentSquareRatio = bVar1;
+    s_currentSquareRatio = squareRatio;
   }
   return s_dynamicResolutionTable;
 }
@@ -4148,10 +4156,10 @@ R_RT_Group::GetValidRt(R_RT_Group *this,R_RT_Handle *__return_storage_ptr__)
   undefined1 *puVar6;
   bool bVar7;
   R_RT_Surface *pRVar8;
-  int iVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  char *pcVar12;
+  int line;
+  uint uVar9;
+  ulonglong uVar10;
+  char *expr;
   R_RT_Handle local_68;
   R_RT_Handle local_48;
   
@@ -4184,8 +4192,8 @@ R_RT_Group::GetValidRt(R_RT_Group *this,R_RT_Handle *__return_storage_ptr__)
       R_RT_Handle::GetSurface(&local_68);
       pRVar8 = R_RT_Handle::GetSurface(&local_68);
       if ((pRVar8->m_rtFlagsInternal >> 4 & 1) == 0) {
-        iVar9 = 0x193;
-        pcVar12 = "(!depthRt.IsValid() || depthRt.IsDepth())";
+        line = 0x193;
+        expr = "(!depthRt.IsValid() || depthRt.IsDepth())";
         goto LAB_142337292;
       }
       goto LAB_1423372be;
@@ -4215,12 +4223,12 @@ R_RT_Group::GetValidRt(R_RT_Group *this,R_RT_Handle *__return_storage_ptr__)
       pRVar8 = R_RT_Handle::GetSurface(&local_68);
       if ((pRVar8->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
           R_RT_FlagInternal_None) {
-        iVar9 = 0x18c;
-        pcVar12 = "(!colorRt.IsValid() || colorRt.IsColor())";
+        line = 0x18c;
+        expr = "(!colorRt.IsValid() || colorRt.IsColor())";
 LAB_142337292:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar9,
-                           ASSERT_TYPE_ASSERT,pcVar12,"%s");
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",line,
+                           ASSERT_TYPE_ASSERT,expr,"%s");
       }
       goto LAB_1423372be;
     }
@@ -4250,11 +4258,11 @@ LAB_1423372be:
   uVar4 = (pRVar8->m_image).m_base.width;
   pRVar8 = R_RT_Handle::GetSurface(__return_storage_ptr__);
   bVar3 = this->m_colorRtCount;
-  uVar11 = 0;
+  uVar10 = 0;
   uVar5 = (pRVar8->m_image).m_base.height;
   if (bVar3 != 0) {
     do {
-      pRVar1 = this->m_colorRts + uVar11;
+      pRVar1 = this->m_colorRts + uVar10;
       local_48.m_surfaceID = *(ushort *)&pRVar1->field_0x0;
       local_48._2_6_ = *(undefined6 *)&pRVar1->field_0x2;
       local_48.m_tracking.m_allocCounter = *(uint *)&pRVar1->field_0x8;
@@ -4273,9 +4281,9 @@ LAB_1423372be:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x150,ASSERT_TYPE_ASSERT,"(colorRt.GetHeight() == height)","%s");
       }
-      uVar10 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
-    } while (uVar10 != bVar3);
+      uVar9 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+    } while (uVar9 != bVar3);
   }
   local_68._0_4_ = *(undefined4 *)&this->m_depthRt;
   local_68._4_4_ = *(undefined4 *)&(this->m_depthRt).field_0x4;
@@ -4314,13 +4322,15 @@ LAB_1423372be:
 // 14233AF10  R_RT_BuildDynamicResolutionTable  (gfx_d3d/r_rt_globals_impl.h:327)
 // global DVARBOOL_r_sceneResSquareRatio 1526fc3b8 HighGlobal dvar_t * (8)
 
-void __cdecl R_RT_BuildDynamicResolutionTable(uint param_1,uint param_2,vec2_t *param_3)
+void __cdecl
+R_RT_BuildDynamicResolutionTable(uint width,uint height,vec2_t *out_pDynamicResolutionTable)
 
 {
-  bool bVar1;
+  bool squareRatio;
   
-  bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_r_sceneResSquareRatio,"r_sceneResSquareRatio");
-  R_RT_BuildResolutionTable(param_1,param_2,bVar1,param_3);
+  squareRatio = Dvar_GetBool_Internal_DebugName
+                          (DVARBOOL_r_sceneResSquareRatio,"r_sceneResSquareRatio");
+  R_RT_BuildResolutionTable(width,height,squareRatio,out_pDynamicResolutionTable);
   return;
 }
 
@@ -4329,33 +4339,33 @@ void __cdecl R_RT_BuildDynamicResolutionTable(uint param_1,uint param_2,vec2_t *
 
 void __cdecl
 R_RT_AdjustForDynamicResolution
-          (vec2_t *param_1,uint param_2,uint param_3,GfxResolutionStep param_4,uint *param_5,
-          uint *param_6)
+          (vec2_t *table,uint width,uint height,GfxResolutionStep step,uint *outWidth,
+          uint *outHeight)
 
 {
   float fVar1;
   float fVar2;
   
-  if (0xf < param_4) {
+  if (0xf < step) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_globals_impl.h",0x14f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( step ) < (unsigned)( 16 )",
                        "step doesn\'t index R_DYNAMIC_SCENE_RESOLUTION_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == (vec2_t *)0x0) {
+  if (table == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_globals_impl.h",0x150,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  if (param_4 == GFX_RESOLUTION_STEP_NONE) {
-    *param_5 = param_2;
-    *param_6 = param_3;
+  if (step == GFX_RESOLUTION_STEP_NONE) {
+    *outWidth = width;
+    *outHeight = height;
   }
   else {
-    fVar1 = *(float *)((longlong)param_1 + (ulonglong)param_4 * 8 + 4);
-    fVar2 = param_1->v[1];
-    *param_5 = (uint)(longlong)(((float)param_2 * param_1[param_4].v[0]) / param_1->v[0]);
-    *param_6 = (uint)(longlong)(((float)param_3 * fVar1) / fVar2);
+    fVar1 = *(float *)((longlong)table + (ulonglong)step * 8 + 4);
+    fVar2 = table->v[1];
+    *outWidth = (uint)(longlong)(((float)width * table[step].v[0]) / table->v[0]);
+    *outHeight = (uint)(longlong)(((float)height * fVar1) / fVar2);
   }
   return;
 }
@@ -4364,27 +4374,28 @@ R_RT_AdjustForDynamicResolution
 // 1423306C0  R_RT_Tracking_GetSurfaceColumnText_Index  (gfx_d3d/r_rt_tracking_impl.h:338)
 
 uint __cdecl
-R_RT_Tracking_GetSurfaceColumnText_Index(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetSurfaceColumnText_Index
+          (char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   longlong lVar1;
   ushort uVar2;
   char *pcVar3;
   
-  lVar1 = (ulonglong)param_3 * 3 + 3;
-  if (*(short *)(*(longlong *)param_4 + lVar1 * 8) == 0) {
+  lVar1 = (ulonglong)rowIndex * 3 + 3;
+  if (*(short *)(*(longlong *)userContext + lVar1 * 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x156,
                        ASSERT_TYPE_ASSERT,"(surfaceRecord->m_surfaceID)","%s");
   }
-  uVar2 = *(ushort *)(*(longlong *)param_4 + lVar1 * 8);
+  uVar2 = *(ushort *)(*(longlong *)userContext + lVar1 * 8);
   if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                        ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
   }
-  pcVar3 = IWString_AppendUnsignedDecimal(param_1,(uint)(ushort)((uVar2 & 0x7fff) - 1));
-  return (int)pcVar3 - (int)param_1;
+  pcVar3 = IWString_AppendUnsignedDecimal(outText,(uint)(ushort)((uVar2 & 0x7fff) - 1));
+  return (int)pcVar3 - (int)outText;
 }
 
 
@@ -4395,7 +4406,7 @@ R_RT_Tracking_GetSurfaceColumnText_Index(char *param_1,uint param_2,uint param_3
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uint __cdecl
-R_RT_Tracking_GetSurfaceColumnText_Name(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetSurfaceColumnText_Name(char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   char cVar1;
@@ -4403,17 +4414,18 @@ R_RT_Tracking_GetSurfaceColumnText_Name(char *param_1,uint param_2,uint param_3,
   R_RT_Surface *pRVar3;
   char *pcVar4;
   
-  pRVar3 = R_RT_GetSurface(*(ushort *)(*(longlong *)param_4 + ((ulonglong)param_3 * 3 + 3) * 8));
+  pRVar3 = R_RT_GetSurface(*(ushort *)(*(longlong *)userContext + ((ulonglong)rowIndex * 3 + 3) * 8)
+                          );
   pcVar2 = (pRVar3->m_image).m_base.name;
   cVar1 = *pcVar2;
-  pcVar4 = param_1;
+  pcVar4 = outText;
   while (cVar1 != '\0') {
     *pcVar4 = cVar1;
     pcVar2 = pcVar2 + 1;
     pcVar4 = pcVar4 + 1;
     cVar1 = *pcVar2;
   }
-  return (int)pcVar4 - (int)param_1;
+  return (int)pcVar4 - (int)outText;
 }
 
 
@@ -4467,7 +4479,7 @@ void __thiscall R_RT_Group::AssertEmpty(R_RT_Group *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uint __cdecl
-R_RT_Tracking_GetSurfaceColumnText_Type(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetSurfaceColumnText_Type(char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   R_RT_FlagsInternal RVar1;
@@ -4476,7 +4488,8 @@ R_RT_Tracking_GetSurfaceColumnText_Type(char *param_1,uint param_2,uint param_3,
   char cVar4;
   char *pcVar5;
   
-  pRVar2 = R_RT_GetSurface(*(ushort *)(*(longlong *)param_4 + ((ulonglong)param_3 * 3 + 3) * 8));
+  pRVar2 = R_RT_GetSurface(*(ushort *)(*(longlong *)userContext + ((ulonglong)rowIndex * 3 + 3) * 8)
+                          );
   RVar1 = pRVar2->m_rtFlagsInternal;
   if ((RVar1 & R_RT_FlagInternal_Display) == R_RT_FlagInternal_None) {
     if ((RVar1 & R_RT_FlagInternal_Depth) == R_RT_FlagInternal_None) {
@@ -4498,15 +4511,15 @@ R_RT_Tracking_GetSurfaceColumnText_Type(char *param_1,uint param_2,uint param_3,
     pcVar5 = "Display";
   }
   cVar4 = *pcVar5;
-  pcVar3 = param_1;
+  pcVar3 = outText;
   if (cVar4 != '\0') {
     do {
       *pcVar3 = cVar4;
       pcVar3 = pcVar3 + 1;
-      cVar4 = pcVar3[(longlong)pcVar5 - (longlong)param_1];
+      cVar4 = pcVar3[(longlong)pcVar5 - (longlong)outText];
     } while (cVar4 != '\0');
   }
-  return (int)pcVar3 - (int)param_1;
+  return (int)pcVar3 - (int)outText;
 }
 
 
@@ -4516,32 +4529,32 @@ R_RT_Tracking_GetSurfaceColumnText_Type(char *param_1,uint param_2,uint param_3,
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_DestroyAndClearGlobal(GfxRenderTargetId param_1)
+void __cdecl R_RT_DestroyAndClearGlobal(GfxRenderTargetId rtId)
 
 {
   bool bVar1;
   R_RT_Handle *pRVar2;
-  R_RT_Surface *pRVar3;
-  ushort uVar4;
+  R_RT_Surface *surface;
+  ushort uVar3;
   R_RT_AllocationLockSentry local_res10 [12];
   undefined6 uStack_5e;
   uint uStack_58;
   R_RT_Handle local_38;
   
-  bVar1 = R_RT_HaveGlobal(param_1);
+  bVar1 = R_RT_HaveGlobal(rtId);
   if (bVar1) {
-    pRVar2 = R_RT_GetGlobal(&local_38,param_1);
-    uVar4 = pRVar2->m_surfaceID & 0x7fff;
-    if (uVar4 == 0) {
-      uVar4 = 0;
+    pRVar2 = R_RT_GetGlobal(&local_38,rtId);
+    uVar3 = pRVar2->m_surfaceID & 0x7fff;
+    if (uVar3 == 0) {
+      uVar3 = 0;
     }
     local_38.m_tracking.m_allocCounter = (pRVar2->m_tracking).m_allocCounter;
     local_38.m_tracking._4_4_ = *(undefined4 *)&(pRVar2->m_tracking).field_0x4;
     local_38.m_tracking.m_name = (pRVar2->m_tracking).m_name;
     local_38.m_tracking.m_location = (pRVar2->m_tracking).m_location;
     local_38._2_6_ = uStack_5e;
-    local_38.m_surfaceID = uVar4;
-    if (uVar4 == 0) {
+    local_38.m_surfaceID = uVar3;
+    if (uVar3 == 0) {
       if (local_38.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -4554,15 +4567,15 @@ void __cdecl R_RT_DestroyAndClearGlobal(GfxRenderTargetId param_1)
       Profile_Begin(0x73);
       R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res10);
       Profile_EndInternal((double *)0x0);
-      pRVar3 = R_RT_Handle::GetSurface(&local_38);
-      R_RT_DestroyInternal(pRVar3);
+      surface = R_RT_Handle::GetSurface(&local_38);
+      R_RT_DestroyInternal(surface);
       R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res10);
       Profile_EndInternal((double *)0x0);
     }
-    g_R_RT_globals[param_1].m_surfaceID = 0;
-    g_R_RT_globals[param_1].m_tracking.m_allocCounter = 0;
-    g_R_RT_globals[param_1].m_tracking.m_name = (char *)0x0;
-    g_R_RT_globals[param_1].m_tracking.m_location = (char *)0x0;
+    g_R_RT_globals[rtId].m_surfaceID = 0;
+    g_R_RT_globals[rtId].m_tracking.m_allocCounter = 0;
+    g_R_RT_globals[rtId].m_tracking.m_name = (char *)0x0;
+    g_R_RT_globals[rtId].m_tracking.m_location = (char *)0x0;
   }
   return;
 }
@@ -4603,22 +4616,22 @@ void __cdecl R_RT_Heap_Startup(void)
   undefined2 uVar7;
   bool bVar8;
   uint uVar9;
-  uchar *puVar10;
+  uchar *ptr;
+  ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
-  uint *puVar13;
-  R_RT_Heap_Block *pRVar14;
-  R_RT_Heap_PoolConfig *pRVar15;
-  uint uVar16;
-  ulonglong uVar18;
-  R_RT_Tracking_AllocRecord *pRVar19;
-  R_RT_Heap_Block **ppRVar20;
-  ulonglong uVar21;
-  uchar *puVar22;
-  ulong64 uVar23;
-  longlong lVar24;
-  uchar *puVar25;
+  uint *puVar12;
+  R_RT_Heap_Block *pRVar13;
+  R_RT_Heap_PoolConfig *pRVar14;
+  uint uVar15;
   ulonglong uVar17;
+  R_RT_Tracking_AllocRecord *mem;
+  R_RT_Heap_Block **ppRVar18;
+  ulonglong uVar19;
+  uchar *puVar20;
+  ulong64 size;
+  longlong lVar21;
+  uchar *puVar22;
+  ulonglong uVar16;
   
   bVar8 = Sys_IsMainThread();
   if (!bVar8) {
@@ -4640,116 +4653,114 @@ void __cdecl R_RT_Heap_Startup(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x17f,
                          ASSERT_TYPE_ASSERT,"(vidConfig.displayWidth == 3840)","%s");
     }
-    puVar13 = g_R_RT_Heap_UHD_pool_blockSize;
+    puVar12 = g_R_RT_Heap_UHD_pool_blockSize;
   }
   else {
-    puVar13 = g_R_RT_Heap_pool_blockSize;
+    puVar12 = g_R_RT_Heap_pool_blockSize;
   }
-  g_R_RT_Heap_poolConfigs[0].m_blockSize = *puVar13;
-  pRVar15 = g_R_RT_Heap_poolConfigs;
-  g_R_RT_Heap_poolConfigs[1].m_blockSize = puVar13[1];
+  g_R_RT_Heap_poolConfigs[0].m_blockSize = *puVar12;
+  pRVar14 = g_R_RT_Heap_poolConfigs;
+  g_R_RT_Heap_poolConfigs[1].m_blockSize = puVar12[1];
   s_R_RT_Heap_pool_size[0] = (ulonglong)g_R_RT_Heap_poolConfigs[0].m_blockSize * 2;
   g_R_RT_Heap_poolConfigs[0].m_blockCountMax = 2;
   g_R_RT_Heap_poolConfigs[1].m_blockCountMax = 0x18;
-  g_R_RT_Heap_poolConfigs[2].m_blockSize = puVar13[2];
+  g_R_RT_Heap_poolConfigs[2].m_blockSize = puVar12[2];
   s_R_RT_Heap_pool_size[1] = (ulonglong)g_R_RT_Heap_poolConfigs[1].m_blockSize * 0x18;
   s_R_RT_Heap_pool_size[2] = (ulonglong)g_R_RT_Heap_poolConfigs[2].m_blockSize << 7;
-  g_R_RT_Heap_poolConfigs[3].m_blockSize = puVar13[3];
+  g_R_RT_Heap_poolConfigs[3].m_blockSize = puVar12[3];
   s_R_RT_Heap_pool_size[3] = (ulonglong)g_R_RT_Heap_poolConfigs[3].m_blockSize * 0x1e8;
   g_R_RT_Heap_poolConfigs[2].m_blockCountMax = 0x80;
-  uVar23 = 0;
+  size = 0;
   g_R_RT_Heap_poolConfigs[3].m_blockCountMax = 0x1e8;
-  lVar24 = 4;
+  lVar21 = 4;
   while( true ) {
-    puVar5 = &pRVar15->m_blockSize;
-    puVar13 = &pRVar15->m_blockCountMax;
+    puVar5 = &pRVar14->m_blockSize;
+    puVar12 = &pRVar14->m_blockCountMax;
     if ((short)*puVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x196,
                          ASSERT_TYPE_ASSERT,"(blockSize % s_R_RT_Heap_commitAlign == 0)","%s");
     }
-    if (0x1000 < *puVar13) break;
-    pRVar15 = pRVar15 + 1;
-    uVar23 = uVar23 + (ulonglong)*puVar13 * (ulonglong)*puVar5;
-    lVar24 = lVar24 + -1;
-    if (lVar24 == 0) {
+    if (0x1000 < *puVar12) break;
+    pRVar14 = pRVar14 + 1;
+    size = size + (ulonglong)*puVar12 * (ulonglong)*puVar5;
+    lVar21 = lVar21 + -1;
+    if (lVar21 == 0) {
       PMem_BeginAlloc("$r_rt_heap",PMEM_STACK_RENDER_TARGETS);
-      puVar10 = PMem_Alloc(uVar23,0x10000,MEM_POOL_GPU_PRIVATE,PMEM_STACK_RENDER_TARGETS,"R_RT_Heap"
-                          );
+      ptr = PMem_Alloc(size,0x10000,MEM_POOL_GPU_PRIVATE,PMEM_STACK_RENDER_TARGETS,"R_RT_Heap");
       PMem_EndAlloc("$r_rt_heap",PMEM_STACK_RENDER_TARGETS);
       Com_Printf(8,"R_RT_Heap: Reserved %dMB, 0x%p - 0x%p\n");
-      IWMem_Allocator_CreateFixed(&s_iwMemRTHeapCommit,"R_RT_Heap Commit",PageCommit,puVar10,uVar23)
-      ;
+      IWMem_Allocator_CreateFixed(&s_iwMemRTHeapCommit,"R_RT_Heap Commit",PageCommit,ptr,size);
       IWMem_Allocator_SetFlag(s_iwMemRTHeapCommit,FreeUnknownSize);
-      IWMem_Allocator_CreateFixed(&s_iwMemRTHeapAlloc,"R_RT_Heap Alloc",Heap,puVar10,uVar23);
+      IWMem_Allocator_CreateFixed(&s_iwMemRTHeapAlloc,"R_RT_Heap Alloc",Heap,ptr,size);
       IWMem_Allocator_SetFlag(s_iwMemRTHeapAlloc,FreeUnknownSize);
-      uVar18 = 0;
-      pRVar15 = g_R_RT_Heap_poolConfigs;
-      pRVar19 = &s_R_RT_Heap.m_blocks[0].m_record;
+      uVar17 = 0;
+      pRVar14 = g_R_RT_Heap_poolConfigs;
+      mem = &s_R_RT_Heap.m_blocks[0].m_record;
       do {
-        *(uint *)(pRVar19 + 2) = 0;
-        DebugWipe(pRVar19,0x20);
-        pcVar2 = pRVar19->m_name;
-        pcVar3 = pRVar19->m_location;
-        pvVar4 = pRVar19->m_address;
-        uVar9 = pRVar19->m_size;
-        uVar6 = pRVar19->m_surfaceID;
-        uVar7 = *(undefined2 *)&pRVar19->field_0x1e;
-        uVar16 = *(uint *)(pRVar19 + 2);
-        DebugWipe((void *)((longlong)(pRVar19 + -1) + 8),0x60);
-        pRVar19[1].m_name = pcVar2;
-        pRVar19[1].m_location = pcVar3;
-        pRVar19[1].m_address = pvVar4;
-        pRVar19[1].m_size = uVar9;
-        pRVar19[1].m_surfaceID = uVar6;
-        *(undefined2 *)&pRVar19[1].field_0x1e = uVar7;
-        *(undefined1 *)((longlong)(pRVar19 + -1) + 0x18) = 0;
-        *(undefined4 *)((longlong)(pRVar19 + -1) + 10) = 0xffff0000;
-        *(undefined2 *)((longlong)(pRVar19 + -1) + 0xe) = 0;
-        pRVar19->m_surfaceID = 0;
-        *(uint *)(pRVar19 + 2) = uVar16;
-        bVar8 = pRVar19 != &s_R_RT_Heap.m_blocks[0x281].m_record;
-        pRVar19 = pRVar19 + 3;
+        *(uint *)(mem + 2) = 0;
+        DebugWipe(mem,0x20);
+        pcVar2 = mem->m_name;
+        pcVar3 = mem->m_location;
+        pvVar4 = mem->m_address;
+        uVar9 = mem->m_size;
+        uVar6 = mem->m_surfaceID;
+        uVar7 = *(undefined2 *)&mem->field_0x1e;
+        uVar15 = *(uint *)(mem + 2);
+        DebugWipe((void *)((longlong)(mem + -1) + 8),0x60);
+        mem[1].m_name = pcVar2;
+        mem[1].m_location = pcVar3;
+        mem[1].m_address = pvVar4;
+        mem[1].m_size = uVar9;
+        mem[1].m_surfaceID = uVar6;
+        *(undefined2 *)&mem[1].field_0x1e = uVar7;
+        *(undefined1 *)((longlong)(mem + -1) + 0x18) = 0;
+        *(undefined4 *)((longlong)(mem + -1) + 10) = 0xffff0000;
+        *(undefined2 *)((longlong)(mem + -1) + 0xe) = 0;
+        mem->m_surfaceID = 0;
+        *(uint *)(mem + 2) = uVar15;
+        bVar8 = mem != &s_R_RT_Heap.m_blocks[0x281].m_record;
+        mem = mem + 3;
       } while (bVar8);
-      ppRVar20 = &s_R_RT_Heap.m_pools[0].m_blocks;
-      uVar17 = uVar18;
-      uVar11 = uVar18;
-      puVar25 = puVar10;
+      ppRVar18 = &s_R_RT_Heap.m_pools[0].m_blocks;
+      uVar16 = uVar17;
+      uVar10 = uVar17;
+      puVar22 = ptr;
       do {
-        uVar16 = pRVar15->m_blockCountMax;
-        uVar9 = uVar16 + (int)uVar11;
-        puVar22 = puVar25 + (ulonglong)uVar16 * (ulonglong)pRVar15->m_blockSize;
+        uVar15 = pRVar14->m_blockCountMax;
+        uVar9 = uVar15 + (int)uVar10;
+        puVar20 = puVar22 + (ulonglong)uVar15 * (ulonglong)pRVar14->m_blockSize;
         Com_Printf(8,"R_RT_Heap: Pool %d: %d*%dKB, block %d - %d, 0x%p - 0x%p\n");
-        uVar21 = (ulonglong)(uVar16 - 1);
-        ((R_RT_Heap_Pool *)(ppRVar20 + -1))->m_base = puVar25;
-        *(undefined4 *)(ppRVar20 + 3) = 0;
-        pRVar1 = s_R_RT_Heap.m_blocks + uVar11;
-        *ppRVar20 = pRVar1;
-        ppRVar20[1] = (R_RT_Heap_Block *)(uVar11 * 2 + 0x153898268);
-        ppRVar20[2] = (R_RT_Heap_Block *)
-                      ((ulonglong)(uint)((int)uVar17 * (int)uVar11 * 2) * 0x28 + 0x153898770);
-        *(bool *)((longlong)ppRVar20 + 0x1e) = true;
-        uVar11 = uVar18;
-        pRVar14 = pRVar1;
-        if (uVar21 != 0) {
+        uVar19 = (ulonglong)(uVar15 - 1);
+        ((R_RT_Heap_Pool *)(ppRVar18 + -1))->m_base = puVar22;
+        *(undefined4 *)(ppRVar18 + 3) = 0;
+        pRVar1 = s_R_RT_Heap.m_blocks + uVar10;
+        *ppRVar18 = pRVar1;
+        ppRVar18[1] = (R_RT_Heap_Block *)(uVar10 * 2 + 0x153898268);
+        ppRVar18[2] = (R_RT_Heap_Block *)
+                      ((ulonglong)(uint)((int)uVar16 * (int)uVar10 * 2) * 0x28 + 0x153898770);
+        *(bool *)((longlong)ppRVar18 + 0x1e) = true;
+        uVar10 = uVar17;
+        pRVar13 = pRVar1;
+        if (uVar19 != 0) {
           do {
-            uVar12 = uVar11 + 1;
-            (pRVar14->field0_0x0).nextFreeBlockIndex = (short)uVar11 + 1;
-            uVar11 = uVar12;
-            pRVar14 = pRVar14 + 1;
-          } while (uVar12 != uVar21);
+            uVar11 = uVar10 + 1;
+            (pRVar13->field0_0x0).nextFreeBlockIndex = (short)uVar10 + 1;
+            uVar10 = uVar11;
+            pRVar13 = pRVar13 + 1;
+          } while (uVar11 != uVar19);
         }
-        uVar11 = (ulonglong)uVar9;
-        uVar16 = (int)uVar17 + 1;
-        uVar17 = (ulonglong)uVar16;
-        pRVar15 = pRVar15 + 1;
-        pRVar1[uVar21].field0_0x0.nextFreeBlockIndex = 0xffff;
+        uVar10 = (ulonglong)uVar9;
+        uVar15 = (int)uVar16 + 1;
+        uVar16 = (ulonglong)uVar15;
+        pRVar14 = pRVar14 + 1;
+        pRVar1[uVar19].field0_0x0.nextFreeBlockIndex = 0xffff;
         ((IWIndexedBlockAllocatorBase<R_RT_Heap_Block,unsigned_short,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap_Block,unsigned_short>_>
-          *)((longlong)ppRVar20 + 0x1c))->headFreeBlockIndex = 0;
-        ppRVar20 = ppRVar20 + 6;
-        puVar25 = puVar22;
-      } while (uVar16 != 4);
-      if (puVar22 != puVar10 + uVar23) {
+          *)((longlong)ppRVar18 + 0x1c))->headFreeBlockIndex = 0;
+        ppRVar18 = ppRVar18 + 6;
+        puVar22 = puVar20;
+      } while (uVar15 != 4);
+      if (puVar20 != ptr + size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x1cc,
                            ASSERT_TYPE_ASSERT,"(poolBase == base + size)","%s");
@@ -4777,29 +4788,28 @@ ushort __thiscall
 IWHashTableN<16384,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::Hasher>
 ::Find<R_RT_DXResource_LayoutKey>
           (IWHashTableN<16384,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::Hasher>
-           *this,R_RT_DXResource_LayoutKey *param_1,uint param_2,
-          R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *param_3)
+           *this,R_RT_DXResource_LayoutKey *key,uint hash,
+          R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *nodes)
 
 {
   ushort uVar1;
   
-  uVar1 = this->buckets[param_2 & 0x3fff].headNodeIndex;
+  uVar1 = this->buckets[hash & 0x3fff].headNodeIndex;
   if (uVar1 != 0xffff) {
     do {
-      if ((((((param_3[uVar1].m_resourceKey.m_info.m_width == (param_1->m_info).m_width) &&
-             (param_3[uVar1].m_resourceKey.m_info.m_height == (param_1->m_info).m_height)) &&
-            (param_3[uVar1].m_resourceKey.m_info.m_arraySliceCount ==
-             (param_1->m_info).m_arraySliceCount)) &&
-           ((param_3[uVar1].m_resourceKey.m_info.m_mipCount == (param_1->m_info).m_mipCount &&
-            (param_3[uVar1].m_resourceKey.m_info.m_format == (param_1->m_info).m_format)))) &&
-          ((param_3[uVar1].m_resourceKey.m_info.m_miscFlags == (param_1->m_info).m_miscFlags &&
-           ((param_3[uVar1].m_resourceKey.m_info.m_bindFlags == (param_1->m_info).m_bindFlags &&
-            (param_3[uVar1].m_resourceKey.m_info.m_isDepth == (param_1->m_info).m_isDepth)))))) &&
-         ((param_3[uVar1].m_resourceKey.m_info.m_sampleCount == (param_1->m_info).m_sampleCount &&
-          (param_3[uVar1].m_resourceKey.m_info.m_depth == (param_1->m_info).m_depth)))) {
+      if ((((((nodes[uVar1].m_resourceKey.m_info.m_width == (key->m_info).m_width) &&
+             (nodes[uVar1].m_resourceKey.m_info.m_height == (key->m_info).m_height)) &&
+            (nodes[uVar1].m_resourceKey.m_info.m_arraySliceCount == (key->m_info).m_arraySliceCount)
+            ) && ((nodes[uVar1].m_resourceKey.m_info.m_mipCount == (key->m_info).m_mipCount &&
+                  (nodes[uVar1].m_resourceKey.m_info.m_format == (key->m_info).m_format)))) &&
+          ((nodes[uVar1].m_resourceKey.m_info.m_miscFlags == (key->m_info).m_miscFlags &&
+           ((nodes[uVar1].m_resourceKey.m_info.m_bindFlags == (key->m_info).m_bindFlags &&
+            (nodes[uVar1].m_resourceKey.m_info.m_isDepth == (key->m_info).m_isDepth)))))) &&
+         ((nodes[uVar1].m_resourceKey.m_info.m_sampleCount == (key->m_info).m_sampleCount &&
+          (nodes[uVar1].m_resourceKey.m_info.m_depth == (key->m_info).m_depth)))) {
         return uVar1;
       }
-      uVar1 = param_3[uVar1].m_resourceKey.m_info.m_nextHashNodeIndex;
+      uVar1 = nodes[uVar1].m_resourceKey.m_info.m_nextHashNodeIndex;
     } while (uVar1 != 0xffff);
   }
   return 0xffff;
@@ -4808,19 +4818,19 @@ IWHashTableN<16384,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXRe
 
 // 142342BA0  R_RT_ESRAM_AssertEmptyAllocator  (gfx_d3d/r_rt_esram_impl.h:364)
 
-void __cdecl R_RT_ESRAM_AssertEmptyAllocator(R_RT_ESRAM_Allocator *param_1)
+void __cdecl R_RT_ESRAM_AssertEmptyAllocator(R_RT_ESRAM_Allocator *allocator)
 
 {
   R_RT_ESRAM_Range *pRVar1;
   
-  if (param_1->m_heapFreeSlotCount != '\0') {
+  if (allocator->m_heapFreeSlotCount != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x16d,
                        ASSERT_TYPE_ASSERT,"(allocator->m_heapFreeSlotCount == 0)","%s");
   }
-  pRVar1 = param_1->m_ranges;
+  pRVar1 = allocator->m_ranges;
   while( true ) {
-    if (pRVar1 == (R_RT_ESRAM_Range *)param_1->m_heapFreeSlots) {
+    if (pRVar1 == (R_RT_ESRAM_Range *)allocator->m_heapFreeSlots) {
       return;
     }
     if (pRVar1->m_top != 0) break;
@@ -4843,38 +4853,38 @@ void __cdecl R_RT_ESRAM_AssertEmptyAllocator(R_RT_ESRAM_Allocator *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_RT_ConstructImage(R_RT_Image *param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-                   GfxPixelFormat param_6,uint param_7,char *param_8,ushort param_9,Which param_10)
+R_RT_ConstructImage(R_RT_Image *outRtImage,uint width,uint height,uint depth,uint arraySliceCount,
+                   GfxPixelFormat format,uint mipCount,char *name,ushort surfaceID,Which which)
 
 {
   ushort uVar1;
   GfxImageFlags GVar2;
   GfxTextureId GVar3;
   
-  Image_AllocInPlace(&param_1->m_base,param_8,IMG_CATEGORY_FIRST_UNMANAGED,TS_2D);
-  (param_1->m_base).format = param_6;
+  Image_AllocInPlace(&outRtImage->m_base,name,IMG_CATEGORY_FIRST_UNMANAGED,TS_2D);
+  (outRtImage->m_base).format = format;
   GVar2 = IMG_DISK_FLAG_MAPTYPE_2D;
-  if (1 < param_5) {
+  if (1 < arraySliceCount) {
     GVar2 = IMG_DISK_FLAG_MAPTYPE_ARRAY;
   }
-  (param_1->m_base).flags = GVar2;
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-  (param_1->m_base).width = uVar1;
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  (param_1->m_base).height = uVar1;
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_4);
-  (param_1->m_base).depth = uVar1;
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_5);
-  (param_1->m_base).numElements = uVar1;
-  truncate_store<unsigned_char,unsigned_int>(&(param_1->m_base).levelCount,param_7);
+  (outRtImage->m_base).flags = GVar2;
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(width);
+  (outRtImage->m_base).width = uVar1;
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(height);
+  (outRtImage->m_base).height = uVar1;
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(depth);
+  (outRtImage->m_base).depth = uVar1;
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(arraySliceCount);
+  (outRtImage->m_base).numElements = uVar1;
+  truncate_store<unsigned_char,unsigned_int>(&(outRtImage->m_base).levelCount,mipCount);
   GVar3 = R_Texture_CreateNullRT();
-  (param_1->m_base).textureId = GVar3;
-  DebugWipe(&param_1->m_tracking,0x308);
-  (param_1->m_tracking).m_surfaceID = param_9;
-  (param_1->m_tracking).m_which = param_10;
-  (param_1->m_tracking).m_recordCount = '\0';
-  (param_1->m_tracking).m_refCounts[0] = '\0';
-  (param_1->m_tracking).m_refCounts[1] = '\0';
+  (outRtImage->m_base).textureId = GVar3;
+  DebugWipe(&outRtImage->m_tracking,0x308);
+  (outRtImage->m_tracking).m_surfaceID = surfaceID;
+  (outRtImage->m_tracking).m_which = which;
+  (outRtImage->m_tracking).m_recordCount = '\0';
+  (outRtImage->m_tracking).m_refCounts[0] = '\0';
+  (outRtImage->m_tracking).m_refCounts[1] = '\0';
   return;
 }
 
@@ -4886,24 +4896,26 @@ R_RT_ConstructImage(R_RT_Image *param_1,uint param_2,uint param_3,uint param_4,u
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uint __cdecl
-R_RT_Tracking_GetSurfaceColumnText_Dimensions(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetSurfaceColumnText_Dimensions
+          (char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   R_RT_Surface *pRVar1;
   char *pcVar2;
   char cVar3;
   ushort uVar4;
-  uint uVar5;
-  longlong lVar6;
+  uint value;
+  longlong lVar5;
   
-  pRVar1 = R_RT_GetSurface(*(ushort *)(*(longlong *)param_4 + ((ulonglong)param_3 * 3 + 3) * 8));
+  pRVar1 = R_RT_GetSurface(*(ushort *)(*(longlong *)userContext + ((ulonglong)rowIndex * 3 + 3) * 8)
+                          );
   if ((pRVar1->m_rtFlagsInternal & R_RT_FlagInternal_Buffer) != R_RT_FlagInternal_None) {
-    pcVar2 = IWString_AppendUnsignedDecimal(param_1,pRVar1->m_allocWidth);
+    pcVar2 = IWString_AppendUnsignedDecimal(outText,pRVar1->m_allocWidth);
     *pcVar2 = 'x';
     pcVar2 = IWString_AppendUnsignedDecimal(pcVar2 + 1,pRVar1->m_allocHeight);
-    return (int)pcVar2 - (int)param_1;
+    return (int)pcVar2 - (int)outText;
   }
-  pcVar2 = IWString_AppendUnsignedDecimal(param_1,(uint)(pRVar1->m_image).m_base.width);
+  pcVar2 = IWString_AppendUnsignedDecimal(outText,(uint)(pRVar1->m_image).m_base.width);
   *pcVar2 = 'x';
   pcVar2 = IWString_AppendUnsignedDecimal(pcVar2 + 1,(uint)(pRVar1->m_image).m_base.height);
   uVar4 = (pRVar1->m_image).m_base.depth;
@@ -4914,53 +4926,54 @@ R_RT_Tracking_GetSurfaceColumnText_Dimensions(char *param_1,uint param_2,uint pa
     *pcVar2 = 'x';
     pcVar2 = IWString_AppendUnsignedDecimal(pcVar2 + 1,(uint)uVar4);
   }
-  uVar5 = (uint)(pRVar1->m_image).m_base.levelCount;
-  if (1 < uVar5) {
+  value = (uint)(pRVar1->m_image).m_base.levelCount;
+  if (1 < value) {
     *pcVar2 = '(';
-    pcVar2 = IWString_AppendUnsignedDecimal(pcVar2 + 1,uVar5);
+    pcVar2 = IWString_AppendUnsignedDecimal(pcVar2 + 1,value);
     cVar3 = ' ';
-    lVar6 = (longlong)" mips)" - (longlong)pcVar2;
+    lVar5 = (longlong)" mips)" - (longlong)pcVar2;
     do {
       *pcVar2 = cVar3;
       pcVar2 = pcVar2 + 1;
-      cVar3 = pcVar2[lVar6];
+      cVar3 = pcVar2[lVar5];
     } while (cVar3 != '\0');
   }
-  return (int)pcVar2 - (int)param_1;
+  return (int)pcVar2 - (int)outText;
 }
 
 
 // 142342D10  R_RT_ESRAM_BackendFrameEnd  (gfx_d3d/r_rt_esram_impl.h:376)
 
-void __cdecl R_RT_ESRAM_BackendFrameEnd(ushort param_1,bool param_2)
+void __cdecl R_RT_ESRAM_BackendFrameEnd(ushort frontendFramePass,bool aborted)
 
 {
   ushort uVar1;
   bool bVar2;
   ushort uVar3;
+  R_RT_ESRAM_Allocator *allocator;
   R_RT_ESRAM_Allocator *pRVar4;
-  R_RT_ESRAM_Allocator *pRVar5;
   
-  pRVar5 = s_R_RT_ESRAM_Internal.m_allocators;
-  if (param_2) {
-    pRVar4 = s_R_RT_ESRAM_Internal.m_allocators;
+  pRVar4 = s_R_RT_ESRAM_Internal.m_allocators;
+  if (aborted) {
+    allocator = s_R_RT_ESRAM_Internal.m_allocators;
     do {
-      uVar1 = pRVar4->m_pass;
+      uVar1 = allocator->m_pass;
       if (uVar1 != 0) {
-        if (((uVar1 & 0xfff) == 0xfff) || (uVar3 = 0xffff, (param_1 & 0xfff) == 0xfff)) {
+        if (((uVar1 & 0xfff) == 0xfff) || (uVar3 = 0xffff, (frontendFramePass & 0xfff) == 0xfff)) {
           uVar3 = 0xf000;
         }
-        if ((uVar1 & uVar3) == (param_1 & uVar3)) {
-          R_RT_ESRAM_AssertEmptyAllocator(pRVar4);
-          pRVar4->m_pass = 0;
+        if ((uVar1 & uVar3) == (frontendFramePass & uVar3)) {
+          R_RT_ESRAM_AssertEmptyAllocator(allocator);
+          allocator->m_pass = 0;
         }
       }
-      pRVar4 = pRVar4 + 1;
-    } while (pRVar4 != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
+      allocator = allocator + 1;
+    } while (allocator != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
   }
-  while ((pRVar5->m_pass == 0 || (bVar2 = R_RT_MatchPasses(pRVar5->m_pass,param_1), !bVar2))) {
-    pRVar5 = pRVar5 + 1;
-    if (pRVar5 == (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals) {
+  while ((pRVar4->m_pass == 0 ||
+         (bVar2 = R_RT_MatchPasses(pRVar4->m_pass,frontendFramePass), !bVar2))) {
+    pRVar4 = pRVar4 + 1;
+    if (pRVar4 == (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals) {
       return;
     }
   }
@@ -4974,26 +4987,26 @@ void __cdecl R_RT_ESRAM_BackendFrameEnd(ushort param_1,bool param_2)
 // 142332E70  _Pass_fn<R_RT_Tracking_AllocRecordIndexLess,0>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xutility:387)
 
 _Ref_fn<R_RT_Tracking_AllocRecordIndexLess> __cdecl
-std::_Pass_fn<R_RT_Tracking_AllocRecordIndexLess,0>(R_RT_Tracking_AllocRecordIndexLess *param_1)
+std::_Pass_fn<R_RT_Tracking_AllocRecordIndexLess,0>(R_RT_Tracking_AllocRecordIndexLess *_Val)
 
 {
   R_RT_Tracking_AllocRecord *in_RDX;
   
-  param_1->m_allocRecords = in_RDX;
-  return (_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>)param_1;
+  _Val->m_allocRecords = in_RDX;
+  return (_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>)_Val;
 }
 
 
 // 142332E80  _Pass_fn<R_RT_Tracking_SurfaceRecordIndexLess,0>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xutility:387)
 
 _Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess> __cdecl
-std::_Pass_fn<R_RT_Tracking_SurfaceRecordIndexLess,0>(R_RT_Tracking_SurfaceRecordIndexLess *param_1)
+std::_Pass_fn<R_RT_Tracking_SurfaceRecordIndexLess,0>(R_RT_Tracking_SurfaceRecordIndexLess *_Val)
 
 {
   R_RT_Tracking_SurfacePool *in_RDX;
   
-  param_1->m_surfacePool = in_RDX;
-  return (_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>)param_1;
+  _Val->m_surfacePool = in_RDX;
+  return (_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>)_Val;
 }
 
 
@@ -5004,24 +5017,24 @@ std::_Pass_fn<R_RT_Tracking_SurfaceRecordIndexLess,0>(R_RT_Tracking_SurfaceRecor
 
 void __cdecl
 R_RT_CopyImageMetadata
-          (R_RT_Image *param_1,R_RT_Image *param_2,GfxPixelFormat param_3,uint param_4,
-          ushort param_5,Which param_6)
+          (R_RT_Image *outRtImage,R_RT_Image *srcRtImage,GfxPixelFormat format,uint mipCount,
+          ushort surfaceID,Which which)
 
 {
-  R_RT_ConstructImage(param_1,(uint)(param_2->m_base).width,(uint)(param_2->m_base).height,
-                      (uint)(param_2->m_base).depth,(uint)(param_2->m_base).numElements,param_3,
-                      param_4,(param_2->m_base).name,param_5,param_6);
+  R_RT_ConstructImage(outRtImage,(uint)(srcRtImage->m_base).width,(uint)(srcRtImage->m_base).height,
+                      (uint)(srcRtImage->m_base).depth,(uint)(srcRtImage->m_base).numElements,format
+                      ,mipCount,(srcRtImage->m_base).name,surfaceID,which);
   return;
 }
 
 
 // 1423345A0  truncate_cast<unsigned_char,enum_DXGI_FORMAT>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,enum_DXGI_FORMAT>(DXGI_FORMAT param_1)
+uchar __cdecl truncate_cast<unsigned_char,enum_DXGI_FORMAT>(DXGI_FORMAT val)
 
 {
-  if ((-1 < (int)param_1) && (param_1 < 0x100)) {
-    return (uchar)param_1;
+  if ((-1 < (int)val) && (val < 0x100)) {
+    return (uchar)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -5039,14 +5052,14 @@ uchar __cdecl truncate_cast<unsigned_char,enum_DXGI_FORMAT>(DXGI_FORMAT param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 R_RT_Surface * __cdecl
-R_RT_AllocSurface(uint param_1,uint param_2,uint param_3,uint param_4,GfxPixelFormat param_5,
-                 R_RT_Flags param_6,R_RT_FlagsInternal param_7,char *param_8,uint param_9)
+R_RT_AllocSurface(uint width,uint height,uint depth,uint arraySliceCount,GfxPixelFormat format,
+                 R_RT_Flags rtFlags,R_RT_FlagsInternal rtFlagsInternal,char *name,uint mipCount)
 
 {
   int iVar1;
-  ushort uVar2;
-  R_RT_Surface *pRVar3;
-  int iVar4;
+  ushort surfaceID;
+  R_RT_Surface *surface;
+  int iVar2;
   
   if (!g_R_RT_Manager.m_startuped) {
                     /* WARNING: Subroutine does not return */
@@ -5062,15 +5075,15 @@ R_RT_AllocSurface(uint param_1,uint param_2,uint param_3,uint param_4,GfxPixelFo
     Com_Printf(1,"\n------------ Surface Records ------------\n\n");
     iVar1 = 0;
     do {
-      iVar4 = iVar1;
-      R_RT_Tracking_DumpSurfacePool(1,(R_RT_Tracking_SurfacePoolID)iVar4);
+      iVar2 = iVar1;
+      R_RT_Tracking_DumpSurfacePool(1,(R_RT_Tracking_SurfacePoolID)iVar2);
       Com_Printf(1,"\n");
-      iVar1 = iVar4 + 1;
-    } while (iVar4 + 1 != 5);
+      iVar1 = iVar2 + 1;
+    } while (iVar2 + 1 != 5);
     if (g_R_RT_Manager.m_surfaceAllocator._padding_._2_1_ == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",
-                         iVar4 + 0x27,ASSERT_TYPE_ASSERT,"(this->reset)","%s");
+                         iVar2 + 0x27,ASSERT_TYPE_ASSERT,"(this->reset)","%s");
     }
     if ((short)g_R_RT_Manager.m_surfaceAllocator._padding_ == -1) {
                     /* WARNING: Subroutine does not return */
@@ -5079,45 +5092,45 @@ R_RT_AllocSurface(uint param_1,uint param_2,uint param_3,uint param_4,GfxPixelFo
                          "%s\n\tExceeded surface limit of %zu.  See surface listing above.");
     }
   }
-  pRVar3 = IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
-           ::Alloc(&g_R_RT_Manager.m_surfaceAllocator);
-  uVar2 = R_RT_GetSurfaceID(pRVar3,0);
-  if (pRVar3->m_rtFlags != R_RT_Flag_MaskBaseOnly) {
+  surface = IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
+            ::Alloc(&g_R_RT_Manager.m_surfaceAllocator);
+  surfaceID = R_RT_GetSurfaceID(surface,0);
+  if (surface->m_rtFlags != R_RT_Flag_MaskBaseOnly) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x196,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlags == 0)","%s");
   }
-  if ((pRVar3->m_tracking).m_allocCounter != 0) {
-    if ((pRVar3->m_tracking).m_refCount != '\0') {
+  if ((surface->m_tracking).m_allocCounter != 0) {
+    if ((surface->m_tracking).m_refCount != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x199,
                          ASSERT_TYPE_ASSERT,"(surface->m_tracking.m_refCount == 0)","%s");
     }
-    if ((pRVar3->m_tracking).m_refRecordCount == '\0') {
-      pRVar3->m_rtFlagsInternal = param_7 | R_RT_FlagInternal_Allocated;
-      (pRVar3->field0_0x0).nextFreeBlockIndex = 0;
-      pRVar3->m_rtFlags = param_6;
-      R_RT_ConstructImage(&pRVar3->m_image,param_1,param_2,param_3,param_4,param_5,param_9,param_8,
-                          uVar2,Which_Default);
-      if ((char)param_6 < '\0') {
-        if (param_5 != GFX_PF_D32F_S8) {
+    if ((surface->m_tracking).m_refRecordCount == '\0') {
+      surface->m_rtFlagsInternal = rtFlagsInternal | R_RT_FlagInternal_Allocated;
+      (surface->field0_0x0).nextFreeBlockIndex = 0;
+      surface->m_rtFlags = rtFlags;
+      R_RT_ConstructImage(&surface->m_image,width,height,depth,arraySliceCount,format,mipCount,name,
+                          surfaceID,Which_Default);
+      if ((char)rtFlags < '\0') {
+        if (format != GFX_PF_D32F_S8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_util_impl.h",0x12,
                              ASSERT_TYPE_ASSERT,"(depthFormat == GFX_PF_D32F_S8)","%s");
         }
-        R_RT_ConstructImage(&(pRVar3->field19_0x438).m_color.m_fmaskImage,
-                            (uint)(pRVar3->m_image).m_base.width,
-                            (uint)(pRVar3->m_image).m_base.height,
-                            (uint)(pRVar3->m_image).m_base.depth,
-                            (uint)(pRVar3->m_image).m_base.numElements,GFX_PF_D32F_S8,param_9,
-                            (pRVar3->m_image).m_base.name,uVar2,Which_Stencil);
+        R_RT_ConstructImage(&(surface->field19_0x438).m_color.m_fmaskImage,
+                            (uint)(surface->m_image).m_base.width,
+                            (uint)(surface->m_image).m_base.height,
+                            (uint)(surface->m_image).m_base.depth,
+                            (uint)(surface->m_image).m_base.numElements,GFX_PF_D32F_S8,mipCount,
+                            (surface->m_image).m_base.name,surfaceID,Which_Stencil);
       }
-      pRVar3->m_link = (<unnamed_type_m_link>)0x0;
-      pRVar3->m_esramAllocatorIndex = 0xff;
-      (pRVar3->m_tracking).m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
-      pRVar3->m_allocWidth = param_1;
-      pRVar3->m_allocHeight = param_2;
-      return pRVar3;
+      surface->m_link = (<unnamed_type_m_link>)0x0;
+      surface->m_esramAllocatorIndex = 0xff;
+      (surface->m_tracking).m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
+      surface->m_allocWidth = width;
+      surface->m_allocHeight = height;
+      return surface;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x19a,
@@ -5136,7 +5149,8 @@ R_RT_AllocSurface(uint param_1,uint param_2,uint param_3,uint param_4,GfxPixelFo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uint __cdecl
-R_RT_Tracking_GetSurfaceColumnText_Format(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetSurfaceColumnText_Format
+          (char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   R_RT_Surface *pRVar1;
@@ -5144,24 +5158,25 @@ R_RT_Tracking_GetSurfaceColumnText_Format(char *param_1,uint param_2,uint param_
   char *pcVar3;
   char cVar4;
   
-  pRVar1 = R_RT_GetSurface(*(ushort *)(*(longlong *)param_4 + ((ulonglong)param_3 * 3 + 3) * 8));
+  pRVar1 = R_RT_GetSurface(*(ushort *)(*(longlong *)userContext + ((ulonglong)rowIndex * 3 + 3) * 8)
+                          );
   pcVar2 = PixelFormat_GetName((pRVar1->m_image).m_base.format);
   cVar4 = *pcVar2;
-  pcVar3 = param_1;
+  pcVar3 = outText;
   if (cVar4 != '\0') {
     do {
       *pcVar3 = cVar4;
       pcVar3 = pcVar3 + 1;
-      cVar4 = pcVar3[(longlong)pcVar2 - (longlong)param_1];
+      cVar4 = pcVar3[(longlong)pcVar2 - (longlong)outText];
     } while (cVar4 != '\0');
   }
-  return (int)pcVar3 - (int)param_1;
+  return (int)pcVar3 - (int)outText;
 }
 
 
 // 142342E50  R_RT_ESRAM_BackendPassBegin  (gfx_d3d/r_rt_esram_impl.h:404)
 
-void __cdecl R_RT_ESRAM_BackendPassBegin(ushort param_1)
+void __cdecl R_RT_ESRAM_BackendPassBegin(ushort __formal)
 
 {
   return;
@@ -5171,38 +5186,38 @@ void __cdecl R_RT_ESRAM_BackendPassBegin(ushort param_1)
 // 142342E60  R_RT_ESRAM_BackendPassEnd  (gfx_d3d/r_rt_esram_impl.h:409)
 // global s_R_RT_ESRAM_Internal 153889048 HighGlobal uint (4)
 
-void __cdecl R_RT_ESRAM_BackendPassEnd(ushort param_1)
+void __cdecl R_RT_ESRAM_BackendPassEnd(ushort pass)
 
 {
-  R_RT_ESRAM_Allocator *pRVar1;
+  R_RT_ESRAM_Allocator *allocator;
   
-  if (param_1 == 0) {
+  if (pass == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x19b,
                        ASSERT_TYPE_ASSERT,"(pass)","%s");
   }
-  if ((param_1 & 0xfff) == 0xfff) {
+  if ((pass & 0xfff) == 0xfff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x19c,
                        ASSERT_TYPE_ASSERT,"(!R_RT_IsFramePass( pass ))","%s");
   }
-  pRVar1 = s_R_RT_ESRAM_Internal.m_allocators;
+  allocator = s_R_RT_ESRAM_Internal.m_allocators;
   do {
-    if (pRVar1->m_pass == param_1) {
+    if (allocator->m_pass == pass) {
       s_R_RT_ESRAM_Internal.m_frameTotals.m_requestKB =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_requestKB + (pRVar1->m_frameTotals).m_requestKB;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_requestKB + (allocator->m_frameTotals).m_requestKB;
       s_R_RT_ESRAM_Internal.m_frameTotals.m_successKB =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_successKB + (pRVar1->m_frameTotals).m_successKB;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_successKB + (allocator->m_frameTotals).m_successKB;
       s_R_RT_ESRAM_Internal.m_frameTotals.m_requests =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_requests + (pRVar1->m_frameTotals).m_requests;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_requests + (allocator->m_frameTotals).m_requests;
       s_R_RT_ESRAM_Internal.m_frameTotals.m_successes =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_successes + (pRVar1->m_frameTotals).m_successes;
-      R_RT_ESRAM_AssertEmptyAllocator(pRVar1);
-      pRVar1->m_pass = 0;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_successes + (allocator->m_frameTotals).m_successes;
+      R_RT_ESRAM_AssertEmptyAllocator(allocator);
+      allocator->m_pass = 0;
       return;
     }
-    pRVar1 = pRVar1 + 1;
-  } while (pRVar1 != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
+    allocator = allocator + 1;
+  } while (allocator != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
   return;
 }
 
@@ -5214,7 +5229,8 @@ void __cdecl R_RT_ESRAM_BackendPassEnd(ushort param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uint __cdecl
-R_RT_Tracking_GetSurfaceColumnText_Memory(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetSurfaceColumnText_Memory
+          (char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   R_RT_Surface *pRVar1;
@@ -5222,8 +5238,9 @@ R_RT_Tracking_GetSurfaceColumnText_Memory(char *param_1,uint param_2,uint param_
   char cVar3;
   longlong lVar4;
   
-  pRVar1 = R_RT_GetSurface(*(ushort *)(*(longlong *)param_4 + ((ulonglong)param_3 * 3 + 3) * 8));
-  pcVar2 = IWString_AppendUnsignedDecimal(param_1,(pRVar1->m_tracking).m_memSize + 0x3ff >> 10);
+  pRVar1 = R_RT_GetSurface(*(ushort *)(*(longlong *)userContext + ((ulonglong)rowIndex * 3 + 3) * 8)
+                          );
+  pcVar2 = IWString_AppendUnsignedDecimal(outText,(pRVar1->m_tracking).m_memSize + 0x3ff >> 10);
   cVar3 = 'K';
   lVar4 = (longlong)"KB" - (longlong)pcVar2;
   do {
@@ -5231,7 +5248,7 @@ R_RT_Tracking_GetSurfaceColumnText_Memory(char *param_1,uint param_2,uint param_
     pcVar2 = pcVar2 + 1;
     cVar3 = pcVar2[lVar4];
   } while (cVar3 != '\0');
-  return (int)pcVar2 - (int)param_1;
+  return (int)pcVar2 - (int)outText;
 }
 
 
@@ -5242,7 +5259,8 @@ R_RT_Tracking_GetSurfaceColumnText_Memory(char *param_1,uint param_2,uint param_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uint __cdecl
-R_RT_Tracking_GetSurfaceColumnText_Location(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetSurfaceColumnText_Location
+          (char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   char cVar1;
@@ -5250,48 +5268,49 @@ R_RT_Tracking_GetSurfaceColumnText_Location(char *param_1,uint param_2,uint para
   R_RT_Surface *pRVar3;
   char *pcVar4;
   
-  pRVar3 = R_RT_GetSurface(*(ushort *)(*(longlong *)param_4 + ((ulonglong)param_3 * 3 + 3) * 8));
+  pRVar3 = R_RT_GetSurface(*(ushort *)(*(longlong *)userContext + ((ulonglong)rowIndex * 3 + 3) * 8)
+                          );
   pcVar2 = (pRVar3->m_tracking).m_location;
   cVar1 = *pcVar2;
-  pcVar4 = param_1;
+  pcVar4 = outText;
   while (cVar1 != '\0') {
     *pcVar4 = cVar1;
     pcVar2 = pcVar2 + 1;
     pcVar4 = pcVar4 + 1;
     cVar1 = *pcVar2;
   }
-  return (int)pcVar4 - (int)param_1;
+  return (int)pcVar4 - (int)outText;
 }
 
 
 // 142343A00  R_RT_ESRAM_RecordAllocAttempt  (gfx_d3d/r_rt_esram_impl.h:430)
 
-void __cdecl R_RT_ESRAM_RecordAllocAttempt(uchar param_1,uint param_2,bool param_3)
+void __cdecl R_RT_ESRAM_RecordAllocAttempt(uchar allocatorIndex,uint size,bool success)
 
 {
   uint *puVar1;
   R_RT_Tracking_ESRAMFrameTotals *pRVar2;
   
-  if (0xf < param_1) {
+  if (0xf < allocatorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x1af,
                        ASSERT_TYPE_ASSERT,
                        "(allocatorIndex < ( sizeof( *array_counter( s_R_RT_ESRAM_Internal.m_allocators ) ) + 0 ))"
                        ,"%s");
   }
-  if (s_R_RT_ESRAM_Internal.m_allocators[param_1].m_pass == 0) {
+  if (s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_pass == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x1b1,
                        ASSERT_TYPE_ASSERT,"(allocator->m_pass != g_R_RT_Pass_null)","%s");
   }
-  puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[param_1].m_frameTotals.m_requests;
+  puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals.m_requests;
   *puVar1 = *puVar1 + 1;
-  pRVar2 = &s_R_RT_ESRAM_Internal.m_allocators[param_1].m_frameTotals;
-  pRVar2->m_requestKB = pRVar2->m_requestKB + (param_2 >> 10);
-  if (param_3) {
-    puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[param_1].m_frameTotals.m_successKB;
-    *puVar1 = *puVar1 + (param_2 >> 10);
-    puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[param_1].m_frameTotals.m_successes;
+  pRVar2 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals;
+  pRVar2->m_requestKB = pRVar2->m_requestKB + (size >> 10);
+  if (success) {
+    puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals.m_successKB;
+    *puVar1 = *puVar1 + (size >> 10);
+    puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals.m_successes;
     *puVar1 = *puVar1 + 1;
   }
   return;
@@ -5304,20 +5323,20 @@ void __cdecl R_RT_ESRAM_RecordAllocAttempt(uchar param_1,uint param_2,bool param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_RT_Tracking_SurfaceIDLess_Name(ushort param_1,ushort param_2)
+bool __cdecl R_RT_Tracking_SurfaceIDLess_Name(ushort surfaceID0,ushort surfaceID1)
 
 {
   int iVar1;
   R_RT_Surface *pRVar2;
   R_RT_Surface *pRVar3;
   
-  pRVar2 = R_RT_GetSurface(param_1);
-  pRVar3 = R_RT_GetSurface(param_2);
+  pRVar2 = R_RT_GetSurface(surfaceID0);
+  pRVar3 = R_RT_GetSurface(surfaceID1);
   iVar1 = IWString_CompareCI((pRVar2->m_image).m_base.name,(pRVar3->m_image).m_base.name);
   if (iVar1 != 0) {
     return SUB41((uint)iVar1 >> 0x1f,0);
   }
-  return param_1 < param_2;
+  return surfaceID0 < surfaceID1;
 }
 
 
@@ -5327,7 +5346,7 @@ bool __cdecl R_RT_Tracking_SurfaceIDLess_Name(ushort param_1,ushort param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_RT_Tracking_SurfaceIDLess_Size(ushort param_1,ushort param_2)
+bool __cdecl R_RT_Tracking_SurfaceIDLess_Size(ushort surfaceID0,ushort surfaceID1)
 
 {
   uint uVar1;
@@ -5336,8 +5355,8 @@ bool __cdecl R_RT_Tracking_SurfaceIDLess_Size(ushort param_1,ushort param_2)
   R_RT_Surface *pRVar4;
   R_RT_Surface *pRVar5;
   
-  pRVar4 = R_RT_GetSurface(param_1);
-  pRVar5 = R_RT_GetSurface(param_2);
+  pRVar4 = R_RT_GetSurface(surfaceID0);
+  pRVar5 = R_RT_GetSurface(surfaceID1);
   uVar1 = (pRVar4->m_tracking).m_memSize;
   uVar2 = (pRVar5->m_tracking).m_memSize;
   if (uVar1 != uVar2) {
@@ -5347,7 +5366,7 @@ bool __cdecl R_RT_Tracking_SurfaceIDLess_Size(ushort param_1,ushort param_2)
   if (iVar3 != 0) {
     return SUB41((uint)iVar3 >> 0x1f,0);
   }
-  return param_1 < param_2;
+  return surfaceID0 < surfaceID1;
 }
 
 
@@ -5468,17 +5487,17 @@ R_RT_DXResource_CreateShaderTextureView
 // 1423439F0  R_RT_ESRAM_GetFrameTotals  (gfx_d3d/r_rt_esram_impl.h:445)
 // global s_R_RT_ESRAM_Internal 153889048 HighGlobal R_RT_Tracking_ESRAMFrameTotals (16)
 
-void __cdecl R_RT_ESRAM_GetFrameTotals(R_RT_Tracking_ESRAMFrameTotals *param_1)
+void __cdecl R_RT_ESRAM_GetFrameTotals(R_RT_Tracking_ESRAMFrameTotals *outFrameTotals)
 
 {
-  *param_1 = s_R_RT_ESRAM_Internal.m_frameTotals;
+  *outFrameTotals = s_R_RT_ESRAM_Internal.m_frameTotals;
   return;
 }
 
 
 // 1423375A0  IWString_CompareCI  (universal/string_util.h:450)
 
-int __cdecl IWString_CompareCI(char *param_1,char *param_2)
+int __cdecl IWString_CompareCI(char *text0,char *text1)
 
 {
   char *pcVar1;
@@ -5486,13 +5505,13 @@ int __cdecl IWString_CompareCI(char *param_1,char *param_2)
   int iVar3;
   char *pcVar4;
   
-  iVar3 = (int)*param_1;
-  iVar2 = (((-(uint)(iVar3 - 0x41U < 0x1a) & 0x20) - (-(uint)((int)*param_2 - 0x41U < 0x1a) & 0x20))
-          - (int)*param_2) + iVar3;
+  iVar3 = (int)*text0;
+  iVar2 = (((-(uint)(iVar3 - 0x41U < 0x1a) & 0x20) - (-(uint)((int)*text1 - 0x41U < 0x1a) & 0x20)) -
+          (int)*text1) + iVar3;
   if (iVar2 == 0) {
-    pcVar4 = param_1;
+    pcVar4 = text0;
     while (iVar3 != 0) {
-      pcVar1 = pcVar4 + (longlong)(param_2 + (1 - (longlong)param_1));
+      pcVar1 = pcVar4 + (longlong)(text1 + (1 - (longlong)text0));
       pcVar4 = pcVar4 + 1;
       iVar3 = (int)*pcVar4;
       iVar2 = (((-(uint)(iVar3 - 0x41U < 0x1a) & 0x20) -
@@ -5542,7 +5561,7 @@ GfxShaderTextureView * __thiscall R_RT_DepthHandle::XB3_GetDepthFloatView(R_RT_D
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_RT_Tracking_SurfaceIDLess_Type(ushort param_1,ushort param_2)
+bool __cdecl R_RT_Tracking_SurfaceIDLess_Type(ushort surfaceID0,ushort surfaceID1)
 
 {
   int iVar1;
@@ -5550,8 +5569,8 @@ bool __cdecl R_RT_Tracking_SurfaceIDLess_Type(ushort param_1,ushort param_2)
   R_RT_Surface *pRVar3;
   int iVar4;
   
-  pRVar2 = R_RT_GetSurface(param_1);
-  pRVar3 = R_RT_GetSurface(param_2);
+  pRVar2 = R_RT_GetSurface(surfaceID0);
+  pRVar3 = R_RT_GetSurface(surfaceID1);
   if ((pRVar2->m_rtFlagsInternal & R_RT_FlagInternal_Display) == R_RT_FlagInternal_None) {
     iVar1 = ((pRVar2->m_rtFlagsInternal & R_RT_FlagInternal_Depth) != R_RT_FlagInternal_None) + 1;
   }
@@ -5566,7 +5585,7 @@ bool __cdecl R_RT_Tracking_SurfaceIDLess_Type(ushort param_1,ushort param_2)
   if (iVar1 == 0) {
     iVar1 = IWString_CompareCI((pRVar2->m_image).m_base.name,(pRVar3->m_image).m_base.name);
     if (iVar1 == 0) {
-      return param_1 < param_2;
+      return surfaceID0 < surfaceID1;
     }
   }
   return SUB41((uint)iVar1 >> 0x1f,0);
@@ -5575,15 +5594,15 @@ bool __cdecl R_RT_Tracking_SurfaceIDLess_Type(ushort param_1,ushort param_2)
 
 // 14234AC00  R_RT_MatchPasses  (gfx_d3d/r_rt_common.h:467)
 
-bool __cdecl R_RT_MatchPasses(ushort param_1,ushort param_2)
+bool __cdecl R_RT_MatchPasses(ushort pass0,ushort pass1)
 
 {
   ushort uVar1;
   
-  if (((param_1 & 0xfff) == 0xfff) || (uVar1 = 0xffff, (param_2 & 0xfff) == 0xfff)) {
+  if (((pass0 & 0xfff) == 0xfff) || (uVar1 = 0xffff, (pass1 & 0xfff) == 0xfff)) {
     uVar1 = 0xf000;
   }
-  return (param_1 & uVar1) == (param_2 & uVar1);
+  return (pass0 & uVar1) == (pass1 & uVar1);
 }
 
 
@@ -5672,7 +5691,7 @@ void __cdecl R_RT_Heap_Shutdown(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_FreeSurface(R_RT_Surface *param_1)
+void __cdecl R_RT_FreeSurface(R_RT_Surface *surface)
 
 {
   GfxTextureId GVar1;
@@ -5685,7 +5704,7 @@ void __cdecl R_RT_FreeSurface(R_RT_Surface *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x1de,
                        ASSERT_TYPE_ASSERT,"(g_R_RT_Manager.m_startuped)","%s");
   }
-  if ((param_1->m_rtFlagsInternal & (R_RT_FlagInternal_Placement|R_RT_FlagInternal_Allocated)) ==
+  if ((surface->m_rtFlagsInternal & (R_RT_FlagInternal_Placement|R_RT_FlagInternal_Allocated)) ==
       R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x1df,
@@ -5693,14 +5712,14 @@ void __cdecl R_RT_FreeSurface(R_RT_Surface *param_1)
                        "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Allocated || surface->m_rtFlagsInternal & R_RT_FlagInternal_Placement)"
                        ,"%s");
   }
-  if ((param_1->m_rtFlagsInternal & (R_RT_FlagInternal_Buffer|R_RT_FlagInternal_Array)) ==
+  if ((surface->m_rtFlagsInternal & (R_RT_FlagInternal_Buffer|R_RT_FlagInternal_Array)) ==
       R_RT_FlagInternal_None) {
-    GVar1 = (param_1->m_image).m_base.textureId;
+    GVar1 = (surface->m_image).m_base.textureId;
     if (GVar1 != NULLID) {
       bVar4 = R_Texture_IsDestroyed(GVar1);
       if (!bVar4) goto LAB_142344151;
     }
-    GVar1 = *(GfxTextureId *)((longlong)&param_1->field19_0x438 + 0x10);
+    GVar1 = *(GfxTextureId *)((longlong)&surface->field19_0x438 + 0x10);
     if (GVar1 != NULLID) {
       bVar4 = R_Texture_IsDestroyed(GVar1);
       if (!bVar4) {
@@ -5711,24 +5730,24 @@ LAB_142344151:
       }
     }
   }
-  if ((param_1->m_tracking).m_refCount != '\0') {
+  if ((surface->m_tracking).m_refCount != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x1e3,
                        ASSERT_TYPE_ASSERT,"(surface->m_tracking.m_refCount == 0)","%s");
   }
-  if ((param_1->m_tracking).m_refRecordCount != '\0') {
+  if ((surface->m_tracking).m_refRecordCount != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x1e4,
                        ASSERT_TYPE_ASSERT,"(surface->m_tracking.m_refRecordCount == 0)","%s");
   }
-  uVar2 = (param_1->m_tracking).m_allocCounter;
-  memset(param_1,0,0x940);
+  uVar2 = (surface->m_tracking).m_allocCounter;
+  memset(surface,0,0x940);
   if (g_R_RT_Manager.m_surfaceAllocator._padding_._2_1_ == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x52,
                        ASSERT_TYPE_ASSERT,"(this->reset)","%s");
   }
-  uVar3 = (longlong)((longlong)&param_1[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940;
+  uVar3 = (longlong)((longlong)&surface[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940;
   if (0xfff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x55,
@@ -5739,9 +5758,9 @@ LAB_142344151:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x56,
                        ASSERT_TYPE_ASSERT,"(index != this->headFreeBlockIndex)","%s");
   }
-  (param_1->field0_0x0).nextFreeBlockIndex = (ushort)g_R_RT_Manager.m_surfaceAllocator._padding_;
+  (surface->field0_0x0).nextFreeBlockIndex = (ushort)g_R_RT_Manager.m_surfaceAllocator._padding_;
   g_R_RT_Manager.m_surfaceAllocator._padding_._0_2_ = (ushort)uVar3;
-  (param_1->m_tracking).m_allocCounter = uVar2;
+  (surface->m_tracking).m_allocCounter = uVar2;
   return;
 }
 
@@ -5764,8 +5783,8 @@ LAB_142344151:
 
 uint __cdecl
 R_RT_DXResource_CreateRenderTargetView
-          (R_RT_DXResource_ViewSource *param_1,DXGI_FORMAT param_2,int param_3,int param_4,
-          char *param_5)
+          (R_RT_DXResource_ViewSource *viewSource,DXGI_FORMAT format,int optionalArraySliceIndex,
+          int optionalMipLevel,char *name)
 
 {
   ushort uVar1;
@@ -5780,38 +5799,38 @@ R_RT_DXResource_CreateRenderTargetView
   undefined4 uStack_3c;
   
   Profile_Begin(0x7a);
-  pIVar2 = param_1->m_resource;
+  pIVar2 = viewSource->m_resource;
   if (pIVar2 == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x216
                        ,ASSERT_TYPE_ASSERT,"(textureResource)","%s");
   }
-  if (param_1->m_isDepth != false) {
+  if (viewSource->m_isDepth != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x217
                        ,ASSERT_TYPE_ASSERT,"(!viewSource.m_isDepth)","%s");
   }
-  uVar1 = param_1->m_arraySliceCount;
-  if (param_4 < 0) {
-    param_4 = 0;
+  uVar1 = viewSource->m_arraySliceCount;
+  if (optionalMipLevel < 0) {
+    optionalMipLevel = 0;
   }
   _local_48 = (undefined1  [16])0x0;
   uVar5 = (uint)uVar1;
-  local_50[0] = param_2;
+  local_50[0] = format;
   if (uVar5 == 1) {
-    if ((byte)uVar1 < param_1->m_sampleCount) {
+    if ((byte)uVar1 < viewSource->m_sampleCount) {
       local_50[1] = 6;
       goto LAB_14233f7b2;
     }
     stack0xffffffffffffffbc = SUB1612((undefined1  [16])0x0,4);
-    local_48._0_4_ = param_4;
-    if (param_1->m_depth < 2) {
+    local_48._0_4_ = optionalMipLevel;
+    if (viewSource->m_depth < 2) {
       local_50[1] = 4;
       goto LAB_14233f7b2;
     }
     local_50[1] = 8;
     local_48._4_4_ = 0;
-    uVar3 = (uint)param_1->m_depth;
+    uVar3 = (uint)viewSource->m_depth;
   }
   else {
     if (uVar5 < 2) {
@@ -5820,25 +5839,25 @@ R_RT_DXResource_CreateRenderTargetView
                          0x23e,ASSERT_TYPE_ASSERT,"(arraySliceCount > 1)","%s");
     }
     stack0xffffffffffffffbc = SUB1612((undefined1  [16])0x0,4);
-    if (1 < param_1->m_sampleCount) {
+    if (1 < viewSource->m_sampleCount) {
       local_50[1] = 7;
-      local_48._0_4_ = param_3;
-      if (param_3 < 0) {
+      local_48._0_4_ = optionalArraySliceIndex;
+      if (optionalArraySliceIndex < 0) {
         local_48._0_4_ = 0;
       }
       local_48._4_4_ = 1;
-      if (param_3 < 0) {
+      if (optionalArraySliceIndex < 0) {
         local_48._4_4_ = ZEXT24(uVar1);
       }
       goto LAB_14233f7b2;
     }
     local_50[1] = 5;
-    bVar6 = param_3 < 0;
+    bVar6 = optionalArraySliceIndex < 0;
     if (bVar6) {
-      param_3 = 0;
+      optionalArraySliceIndex = 0;
     }
-    local_48._4_4_ = param_3;
-    local_48._0_4_ = param_4;
+    local_48._4_4_ = optionalArraySliceIndex;
+    local_48._0_4_ = optionalMipLevel;
     uVar3 = 1;
     if (bVar6) {
       uVar3 = uVar5;
@@ -5879,8 +5898,8 @@ LAB_14233f7b2:
 
 int __cdecl
 R_RT_Heap_FindAvailableBlockForPass
-          (uint param_1,ushort param_2,R_RT_Heap_Block *param_3,R_RT_Heap_PassRef *param_4,
-          uint param_5)
+          (uint commitSizeOverAlign,ushort pass,R_RT_Heap_Block *blocks,R_RT_Heap_PassRef *passRefs,
+          uint passRefCount)
 
 {
   R_RT_Heap_PassRef *pRVar1;
@@ -5904,37 +5923,37 @@ R_RT_Heap_FindAvailableBlockForPass
   local_48 = __security_cookie ^ (ulonglong)auStackY_191c8;
   apuStack_19198[0] = auStack_19188;
   apuStack_19198[1] = local_c8e8;
-  pRVar1 = param_4 + param_5;
-  if ((param_2 & 0xfff) == 0xfff) {
-    if (param_4 == pRVar1) {
+  pRVar1 = passRefs + passRefCount;
+  if ((pass & 0xfff) == 0xfff) {
+    if (passRefs == pRVar1) {
       return -1;
     }
     do {
-      pRVar10 = param_3 + param_4->m_blockIndex;
+      pRVar10 = blocks + passRefs->m_blockIndex;
       if (((pRVar10->m_state).field0_0x0.m_flags & 8) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x226,
                            ASSERT_TYPE_ASSERT,
                            "(block->m_state.m_flags & R_RT_Heap_State::s_Flag_Pass)","%s");
       }
-      if (((pRVar10->m_commitSizeOverAlign == param_1) && (pRVar10->m_tiledPlacement == 0xffff)) &&
-         (pRVar10->m_heapIndex == 0)) {
+      if (((pRVar10->m_commitSizeOverAlign == commitSizeOverAlign) &&
+          (pRVar10->m_tiledPlacement == 0xffff)) && (pRVar10->m_heapIndex == 0)) {
         lVar7 = 0;
-        pcVar3 = (param_4->m_record).m_name;
-        pcVar4 = (param_4->m_record).m_location;
-        pvVar5 = (param_4->m_record).m_address;
-        uVar8 = param_4->m_pass & 0xf000;
-        if ((param_2 & 0xf000) == uVar8) {
+        pcVar3 = (passRefs->m_record).m_name;
+        pcVar4 = (passRefs->m_record).m_location;
+        pvVar5 = (passRefs->m_record).m_address;
+        uVar8 = passRefs->m_pass & 0xf000;
+        if ((pass & 0xf000) == uVar8) {
           lVar7 = 8;
         }
         puVar2 = *(undefined8 **)((longlong)apuStack_19198 + lVar7);
         lVar7 = 0;
-        *puVar2 = *(undefined8 *)param_4;
+        *puVar2 = *(undefined8 *)passRefs;
         puVar2[1] = pcVar3;
         puVar2[2] = pcVar4;
         puVar2[3] = pvVar5;
-        puVar2[4] = *(undefined8 *)&(param_4->m_record).m_size;
-        if ((param_2 & 0xf000) == uVar8) {
+        puVar2[4] = *(undefined8 *)&(passRefs->m_record).m_size;
+        if ((pass & 0xf000) == uVar8) {
           lVar7 = 8;
         }
         *(undefined8 **)((longlong)apuStack_19198 + lVar7) = puVar2 + 5;
@@ -5943,58 +5962,58 @@ R_RT_Heap_FindAvailableBlockForPass
       else {
         RVar6 = R_RT_Heap_PassScanState_Incompatible;
       }
-      param_4 = param_4 + 1;
+      passRefs = passRefs + 1;
       (pRVar10->field0_0x0).m_passScanState = RVar6;
-    } while (param_4 != pRVar1);
+    } while (passRefs != pRVar1);
   }
   else {
-    if (param_4 == pRVar1) {
+    if (passRefs == pRVar1) {
       return -1;
     }
     do {
-      pRVar10 = param_3 + param_4->m_blockIndex;
+      pRVar10 = blocks + passRefs->m_blockIndex;
       if (((pRVar10->m_state).field0_0x0.m_flags & 8) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x23c,
                            ASSERT_TYPE_ASSERT,
                            "(block->m_state.m_flags & R_RT_Heap_State::s_Flag_Pass)","%s");
       }
-      if (((pRVar10->m_commitSizeOverAlign == param_1) && (pRVar10->m_tiledPlacement == 0xffff)) &&
-         (pRVar10->m_heapIndex == 0)) {
-        pcVar3 = (param_4->m_record).m_name;
-        pcVar4 = (param_4->m_record).m_location;
-        pvVar5 = (param_4->m_record).m_address;
+      if (((pRVar10->m_commitSizeOverAlign == commitSizeOverAlign) &&
+          (pRVar10->m_tiledPlacement == 0xffff)) && (pRVar10->m_heapIndex == 0)) {
+        pcVar3 = (passRefs->m_record).m_name;
+        pcVar4 = (passRefs->m_record).m_location;
+        pvVar5 = (passRefs->m_record).m_address;
         uVar8 = 0xffff;
-        if ((param_4->m_pass & 0xfff) == 0xfff) {
+        if ((passRefs->m_pass & 0xfff) == 0xfff) {
           uVar8 = 0xf000;
         }
         lVar7 = 0;
-        if ((param_2 & uVar8) == (param_4->m_pass & uVar8)) {
+        if ((pass & uVar8) == (passRefs->m_pass & uVar8)) {
           lVar7 = 8;
         }
         puVar2 = *(undefined8 **)((longlong)apuStack_19198 + lVar7);
-        *puVar2 = *(undefined8 *)param_4;
+        *puVar2 = *(undefined8 *)passRefs;
         puVar2[1] = pcVar3;
         puVar2[2] = pcVar4;
         puVar2[3] = pvVar5;
-        puVar2[4] = *(undefined8 *)&(param_4->m_record).m_size;
+        puVar2[4] = *(undefined8 *)&(passRefs->m_record).m_size;
         *(undefined8 **)((longlong)apuStack_19198 + lVar7) = puVar2 + 5;
         RVar6 = R_RT_Heap_PassScanState_Compatible;
       }
       else {
         RVar6 = R_RT_Heap_PassScanState_Incompatible;
       }
-      param_4 = param_4 + 1;
+      passRefs = passRefs + 1;
       (pRVar10->field0_0x0).m_passScanState = RVar6;
-    } while (param_4 != pRVar1);
+    } while (passRefs != pRVar1);
   }
   if (auStack_19188 != apuStack_19198[0]) {
     for (puVar9 = local_c8e8; puVar9 != apuStack_19198[1]; puVar9 = puVar9 + 0x14) {
-      param_3[*puVar9].field0_0x0.m_passScanState = R_RT_Heap_PassScanState_CompatibleMatch;
+      blocks[*puVar9].field0_0x0.m_passScanState = R_RT_Heap_PassScanState_CompatibleMatch;
     }
     puVar9 = auStack_19188;
     do {
-      if (param_3[*puVar9].field0_0x0.m_passScanState == R_RT_Heap_PassScanState_Compatible) {
+      if (blocks[*puVar9].field0_0x0.m_passScanState == R_RT_Heap_PassScanState_Compatible) {
         return (uint)*puVar9;
       }
       puVar9 = puVar9 + 0x14;
@@ -6009,29 +6028,29 @@ R_RT_Heap_FindAvailableBlockForPass
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uchar * __cdecl R_Image_GetResidentPixels(GfxImage *param_1)
+uchar * __cdecl R_Image_GetResidentPixels(GfxImage *image)
 
 {
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_db.h",0x216,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) != 0) {
+  if ((image->flags >> 6 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_db.h",0x218,
                        ASSERT_TYPE_ASSERT,"(!R_IsStreamedImage( image ))","%s");
   }
-  return (param_1->pixels).residentData;
+  return (image->pixels).residentData;
 }
 
 
 // 14234D880  R_RT_Tracking_DumpSurfacePool_EmitLine  (gfx_d3d/r_rt_tracking_impl.h:535)
 
-void __cdecl R_RT_Tracking_DumpSurfacePool_EmitLine(char *param_1,uint param_2,void *param_3)
+void __cdecl R_RT_Tracking_DumpSurfacePool_EmitLine(char *text,uint __formal,void *userContext)
 
 {
-  Com_Printf(*(int *)((longlong)param_3 + 8),"%s");
+  Com_Printf(*(int *)((longlong)userContext + 8),"%s");
   return;
 }
 
@@ -6044,17 +6063,17 @@ void __cdecl R_RT_Tracking_DumpSurfacePool_EmitLine(char *param_1,uint param_2,v
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_RT_Tracking_DumpSurfacePool(int param_1,R_RT_Tracking_SurfacePoolID param_2)
+void __cdecl R_RT_Tracking_DumpSurfacePool(int conChannel,R_RT_Tracking_SurfacePoolID surfacePoolID)
 
 {
   uint uVar1;
-  uint uVar2;
-  undefined1 auVar3 [16];
-  uint uVar4;
-  ulonglong uVar5;
-  _Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess> _Var6;
-  uint uVar7;
-  R_RT_Tracking_SurfacePool *pRVar8;
+  uint rowCount;
+  undefined1 auVar2 [16];
+  uint uVar3;
+  ulonglong uVar4;
+  _Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess> _Var5;
+  uint uVar6;
+  R_RT_Tracking_SurfacePool *pRVar7;
   undefined1 auStackY_50f8 [32];
   R_RT_Tracking_SurfaceRecordIndexLess local_50a8;
   R_RT_Tracking_SurfacePool *local_5098;
@@ -6070,10 +6089,10 @@ void __cdecl R_RT_Tracking_DumpSurfacePool(int param_1,R_RT_Tracking_SurfacePool
   
   local_20 = 0x14234d5e0;
   local_28 = __security_cookie ^ (ulonglong)auStackY_50f8;
-  pRVar8 = s_R_RT_Tracking.m_surfacePools + (char)param_2;
-  uVar2 = pRVar8->m_recordCount;
-  Com_Printf(param_1,"%d %s Surface Records\n");
-  if (uVar2 != 0) {
+  pRVar7 = s_R_RT_Tracking.m_surfacePools + (char)surfacePoolID;
+  rowCount = pRVar7->m_recordCount;
+  Com_Printf(conChannel,"%d %s Surface Records\n");
+  if (rowCount != 0) {
     local_5088.printHeader = true;
     local_5088.headerJustify = IWString_Justify_Center;
     local_5088.topBorderChar = '-';
@@ -6082,61 +6101,61 @@ void __cdecl R_RT_Tracking_DumpSurfacePool(int param_1,R_RT_Tracking_SurfacePool
     local_5088.lineSuffix = "";
     local_5088.linePrefix = "    ";
     local_5088.EmitLine = R_RT_Tracking_DumpSurfacePool_EmitLine;
-    uVar5 = 0;
-    if (0xf < uVar2) {
-      uVar7 = 8;
+    uVar4 = 0;
+    if (0xf < rowCount) {
+      uVar6 = 8;
       do {
-        uVar1 = uVar7 - 4;
-        auVar3 = vpshufd_avx(ZEXT416((uint)uVar5),0);
-        local_5028[uVar5] = auVar3._0_4_;
-        local_5028[uVar5 + 1] = auVar3._4_4_ + 1;
-        local_5028[uVar5 + 2] = auVar3._8_4_ + 2;
-        local_5028[uVar5 + 3] = auVar3._12_4_ + 3;
-        auVar3 = vpshufd_avx(ZEXT416(uVar1),0);
-        local_5028[uVar1] = auVar3._0_4_;
-        local_5028[(ulonglong)uVar1 + 1] = auVar3._4_4_ + 1;
-        local_5028[(ulonglong)uVar1 + 2] = auVar3._8_4_ + 2;
-        local_5028[(ulonglong)uVar1 + 3] = auVar3._12_4_ + 3;
-        uVar4 = (uint)uVar5 + 0x10;
-        uVar5 = (ulonglong)uVar4;
-        auVar3 = vpshufd_avx(ZEXT416(uVar7),0);
-        local_5028[uVar7] = auVar3._0_4_;
-        local_5028[(ulonglong)uVar7 + 1] = auVar3._4_4_ + 1;
-        local_5028[(ulonglong)uVar7 + 2] = auVar3._8_4_ + 2;
-        local_5028[(ulonglong)uVar7 + 3] = auVar3._12_4_ + 3;
-        uVar1 = uVar7 + 4;
-        uVar7 = uVar7 + 0x10;
-        auVar3 = vpshufd_avx(ZEXT416(uVar1),0);
-        local_5028[uVar1] = auVar3._0_4_;
-        local_5028[(ulonglong)uVar1 + 1] = auVar3._4_4_ + 1;
-        local_5028[(ulonglong)uVar1 + 2] = auVar3._8_4_ + 2;
-        local_5028[(ulonglong)uVar1 + 3] = auVar3._12_4_ + 3;
-      } while (uVar4 != (uVar2 & 0xfffffff0));
+        uVar1 = uVar6 - 4;
+        auVar2 = vpshufd_avx(ZEXT416((uint)uVar4),0);
+        local_5028[uVar4] = auVar2._0_4_;
+        local_5028[uVar4 + 1] = auVar2._4_4_ + 1;
+        local_5028[uVar4 + 2] = auVar2._8_4_ + 2;
+        local_5028[uVar4 + 3] = auVar2._12_4_ + 3;
+        auVar2 = vpshufd_avx(ZEXT416(uVar1),0);
+        local_5028[uVar1] = auVar2._0_4_;
+        local_5028[(ulonglong)uVar1 + 1] = auVar2._4_4_ + 1;
+        local_5028[(ulonglong)uVar1 + 2] = auVar2._8_4_ + 2;
+        local_5028[(ulonglong)uVar1 + 3] = auVar2._12_4_ + 3;
+        uVar3 = (uint)uVar4 + 0x10;
+        uVar4 = (ulonglong)uVar3;
+        auVar2 = vpshufd_avx(ZEXT416(uVar6),0);
+        local_5028[uVar6] = auVar2._0_4_;
+        local_5028[(ulonglong)uVar6 + 1] = auVar2._4_4_ + 1;
+        local_5028[(ulonglong)uVar6 + 2] = auVar2._8_4_ + 2;
+        local_5028[(ulonglong)uVar6 + 3] = auVar2._12_4_ + 3;
+        uVar1 = uVar6 + 4;
+        uVar6 = uVar6 + 0x10;
+        auVar2 = vpshufd_avx(ZEXT416(uVar1),0);
+        local_5028[uVar1] = auVar2._0_4_;
+        local_5028[(ulonglong)uVar1 + 1] = auVar2._4_4_ + 1;
+        local_5028[(ulonglong)uVar1 + 2] = auVar2._8_4_ + 2;
+        local_5028[(ulonglong)uVar1 + 3] = auVar2._12_4_ + 3;
+      } while (uVar3 != (rowCount & 0xfffffff0));
     }
-    uVar7 = (uint)uVar5;
-    while (uVar7 != uVar2) {
-      local_5028[uVar5] = (uint)uVar5;
-      uVar7 = (uint)uVar5 + 1;
-      uVar5 = (ulonglong)uVar7;
+    uVar6 = (uint)uVar4;
+    while (uVar6 != rowCount) {
+      local_5028[uVar4] = (uint)uVar4;
+      uVar6 = (uint)uVar4 + 1;
+      uVar4 = (ulonglong)uVar6;
     }
     local_50a8.m_SurfaceIDLess =
          s_R_RT_Tracking_surfaceOrderingLessCBs
          [((s_R_RT_Tracking.r_rtSurfaceOrder)->current).integer];
-    local_50a8.m_surfacePool = pRVar8;
-    local_5098 = pRVar8;
-    local_5090 = param_1;
-    local_5058 = pRVar8;
+    local_50a8.m_surfacePool = pRVar7;
+    local_5098 = pRVar7;
+    local_5090 = conChannel;
+    local_5058 = pRVar7;
     p_Stack_5050 = local_50a8.m_SurfaceIDLess;
-    _Var6 = std::_Pass_fn<R_RT_Tracking_SurfaceRecordIndexLess,0>(&local_50a8);
+    _Var5 = std::_Pass_fn<R_RT_Tracking_SurfaceRecordIndexLess,0>(&local_50a8);
     std::_Sort_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>_>
-              (local_5028,local_5028 + uVar2,(ulonglong)uVar2,
-               (R_RT_Tracking_SurfaceRecordIndexLess *)(_Var6._Fn)->m_surfacePool);
+              (local_5028,local_5028 + rowCount,(ulonglong)rowCount,
+               (R_RT_Tracking_SurfaceRecordIndexLess *)(_Var5._Fn)->m_surfacePool);
     IWString_FormatTable_GetColumnWidths
-              (local_5048,local_1028,0x1000,s_R_RT_Tracking_dumpSurfaceColumns,7,uVar2,&local_5098,
-               local_5088.printHeader);
+              (local_5048,local_1028,0x1000,s_R_RT_Tracking_dumpSurfaceColumns,7,rowCount,
+               &local_5098,local_5088.printHeader);
     IWString_FormatTable
-              (local_1028,0x1000,s_R_RT_Tracking_dumpSurfaceColumns,7,uVar2,&local_5098,&local_5088,
-               local_5048,local_5028);
+              (local_1028,0x1000,s_R_RT_Tracking_dumpSurfaceColumns,7,rowCount,&local_5098,
+               &local_5088,local_5048,local_5028);
   }
   return;
 }
@@ -6144,16 +6163,16 @@ void __cdecl R_RT_Tracking_DumpSurfacePool(int param_1,R_RT_Tracking_SurfacePool
 
 // 14234CB70  R_RT_Tracking_DumpAllSurfacePools  (gfx_d3d/r_rt_tracking_impl.h:578)
 
-void __cdecl R_RT_Tracking_DumpAllSurfacePools(int param_1)
+void __cdecl R_RT_Tracking_DumpAllSurfacePools(int conChannel)
 
 {
   int iVar1;
   
-  Com_Printf(param_1,"\n------------ Surface Records ------------\n\n");
+  Com_Printf(conChannel,"\n------------ Surface Records ------------\n\n");
   iVar1 = 0;
   do {
-    R_RT_Tracking_DumpSurfacePool(param_1,(R_RT_Tracking_SurfacePoolID)iVar1);
-    Com_Printf(param_1,"\n");
+    R_RT_Tracking_DumpSurfacePool(conChannel,(R_RT_Tracking_SurfacePoolID)iVar1);
+    Com_Printf(conChannel,"\n");
     iVar1 = iVar1 + 1;
   } while (iVar1 != 5);
   return;
@@ -6163,36 +6182,36 @@ void __cdecl R_RT_Tracking_DumpAllSurfacePools(int param_1)
 // 142330D00  R_RT_Tracking_GetAllocColumnText_Index  (gfx_d3d/r_rt_tracking_impl.h:590)
 
 uint __cdecl
-R_RT_Tracking_GetAllocColumnText_Index(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetAllocColumnText_Index(char *outText,uint __formal,uint rowIndex,void *__formal_2)
 
 {
   char *pcVar1;
   
-  pcVar1 = IWString_AppendUnsignedDecimal(param_1,param_3);
-  return (int)pcVar1 - (int)param_1;
+  pcVar1 = IWString_AppendUnsignedDecimal(outText,rowIndex);
+  return (int)pcVar1 - (int)outText;
 }
 
 
 // 142330D20  R_RT_Tracking_GetAllocColumnText_Name  (gfx_d3d/r_rt_tracking_impl.h:594)
 
 uint __cdecl
-R_RT_Tracking_GetAllocColumnText_Name(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetAllocColumnText_Name(char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   char *pcVar1;
   char *pcVar2;
   char cVar3;
   
-  pcVar2 = param_1;
-  if (*(short *)((ulonglong)param_3 * 0x20 + 0x1c + (longlong)param_4) == 0) {
+  pcVar2 = outText;
+  if (*(short *)((ulonglong)rowIndex * 0x20 + 0x1c + (longlong)userContext) == 0) {
     cVar3 = '[';
     do {
       *pcVar2 = cVar3;
       pcVar2 = pcVar2 + 1;
-      cVar3 = pcVar2[(longlong)"[abandoned]" - (longlong)param_1];
+      cVar3 = pcVar2[(longlong)"[abandoned]" - (longlong)outText];
     } while (cVar3 != '\0');
   }
-  pcVar1 = *(char **)((ulonglong)param_3 * 0x20 + (longlong)param_4);
+  pcVar1 = *(char **)((ulonglong)rowIndex * 0x20 + (longlong)userContext);
   cVar3 = *pcVar1;
   while (cVar3 != '\0') {
     *pcVar2 = cVar3;
@@ -6200,14 +6219,14 @@ R_RT_Tracking_GetAllocColumnText_Name(char *param_1,uint param_2,uint param_3,vo
     pcVar2 = pcVar2 + 1;
     cVar3 = *pcVar1;
   }
-  return (int)pcVar2 - (int)param_1;
+  return (int)pcVar2 - (int)outText;
 }
 
 
 // 142330DA0  R_RT_Tracking_GetAllocColumnText_Size  (gfx_d3d/r_rt_tracking_impl.h:604)
 
 uint __cdecl
-R_RT_Tracking_GetAllocColumnText_Size(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetAllocColumnText_Size(char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   char *pcVar1;
@@ -6215,7 +6234,7 @@ R_RT_Tracking_GetAllocColumnText_Size(char *param_1,uint param_2,uint param_3,vo
   longlong lVar3;
   
   pcVar1 = IWString_AppendUnsignedDecimal
-                     (param_1,*(int *)((ulonglong)param_3 * 0x20 + 0x18 + (longlong)param_4) +
+                     (outText,*(int *)((ulonglong)rowIndex * 0x20 + 0x18 + (longlong)userContext) +
                               0x3ffU >> 10);
   cVar2 = 'K';
   lVar3 = (longlong)"KB" - (longlong)pcVar1;
@@ -6224,22 +6243,22 @@ R_RT_Tracking_GetAllocColumnText_Size(char *param_1,uint param_2,uint param_3,vo
     pcVar1 = pcVar1 + 1;
     cVar2 = pcVar1[lVar3];
   } while (cVar2 != '\0');
-  return (int)pcVar1 - (int)param_1;
+  return (int)pcVar1 - (int)outText;
 }
 
 
 // 1423401A0  R_RT_DXResource_DestroyRenderTargetView  (gfx_d3d/r_rt_dxresource_impl.h:610)
 
-void __cdecl R_RT_DXResource_DestroyRenderTargetView(uint param_1)
+void __cdecl R_RT_DXResource_DestroyRenderTargetView(uint view)
 
 {
   Profile_Begin(0x7b);
-  if (param_1 == 0) {
+  if (view == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x264
                        ,ASSERT_TYPE_ASSERT,"(view)","%s");
   }
-  R_ReleaseDescriptor(&g_descriptorPools.rtViewPool,param_1);
+  R_ReleaseDescriptor(&g_descriptorPools.rtViewPool,view);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -6248,21 +6267,23 @@ void __cdecl R_RT_DXResource_DestroyRenderTargetView(uint param_1)
 // 142330E00  R_RT_Tracking_GetAllocColumnText_Address  (gfx_d3d/r_rt_tracking_impl.h:614)
 
 uint __cdecl
-R_RT_Tracking_GetAllocColumnText_Address(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetAllocColumnText_Address
+          (char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   char cVar1;
-  char *pcVar2;
+  char *outText_00;
   
   cVar1 = '0';
-  pcVar2 = param_1;
+  outText_00 = outText;
   do {
-    *pcVar2 = cVar1;
-    pcVar2 = pcVar2 + 1;
-    cVar1 = pcVar2[(longlong)"0x" - (longlong)param_1];
+    *outText_00 = cVar1;
+    outText_00 = outText_00 + 1;
+    cVar1 = outText_00[(longlong)"0x" - (longlong)outText];
   } while (cVar1 != '\0');
-  IWString_ToHex16(pcVar2,*(ulong64 *)((ulonglong)param_3 * 0x20 + 0x10 + (longlong)param_4));
-  return ((int)pcVar2 - (int)param_1) + 0x10;
+  IWString_ToHex16(outText_00,
+                   *(ulong64 *)((ulonglong)rowIndex * 0x20 + 0x10 + (longlong)userContext));
+  return ((int)outText_00 - (int)outText) + 0x10;
 }
 
 
@@ -6270,7 +6291,8 @@ R_RT_Tracking_GetAllocColumnText_Address(char *param_1,uint param_2,uint param_3
 
 ushort __cdecl
 R_RT_Heap_AddPassRef
-          (R_RT_Heap_Pool *param_1,uint param_2,ushort param_3,R_RT_Tracking_AllocContext *param_4)
+          (R_RT_Heap_Pool *pool,uint blockIndex,ushort pass,R_RT_Tracking_AllocContext *allocContext
+          )
 
 {
   ushort uVar1;
@@ -6281,9 +6303,9 @@ R_RT_Heap_AddPassRef
   ushort uVar6;
   uint uVar7;
   
-  uVar1 = param_1->m_passRefCount;
-  if (g_R_RT_Heap_poolConfigs[(longlong)&param_1[-0x712d85b].m_allocBlockCount / 0x30].
-      m_blockCountMax * 2 <= (uint)uVar1) {
+  uVar1 = pool->m_passRefCount;
+  if (g_R_RT_Heap_poolConfigs[(longlong)&pool[-0x712d85b].m_allocBlockCount / 0x30].m_blockCountMax
+      * 2 <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x26d,
                        ASSERT_TYPE_ASSERT,
@@ -6291,23 +6313,23 @@ R_RT_Heap_AddPassRef
                        ,"%s");
   }
   uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar1 + 1);
-  param_1->m_passRefCount = uVar6;
-  pRVar2 = param_1->m_blocks;
-  uVar7 = pRVar2[param_2].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount + 1;
+  pool->m_passRefCount = uVar6;
+  pRVar2 = pool->m_blocks;
+  uVar7 = pRVar2[blockIndex].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount + 1;
   if (0xff < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  pRVar2[param_2].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount = (uchar)uVar7;
-  pRVar3 = param_1->m_passRefs;
-  pRVar3[uVar1].m_blockIndex = (ushort)param_2;
-  pRVar3[uVar1].m_pass = param_3;
-  pvVar4 = pRVar2[param_2].m_record.m_address;
-  uVar7 = pRVar2[param_2].m_record.m_size;
-  uVar6 = param_4->m_surfaceID;
-  pcVar5 = param_4->m_location;
-  pRVar3[uVar1].m_record.m_name = param_4->m_name;
+  pRVar2[blockIndex].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount = (uchar)uVar7;
+  pRVar3 = pool->m_passRefs;
+  pRVar3[uVar1].m_blockIndex = (ushort)blockIndex;
+  pRVar3[uVar1].m_pass = pass;
+  pvVar4 = pRVar2[blockIndex].m_record.m_address;
+  uVar7 = pRVar2[blockIndex].m_record.m_size;
+  uVar6 = allocContext->m_surfaceID;
+  pcVar5 = allocContext->m_location;
+  pRVar3[uVar1].m_record.m_name = allocContext->m_name;
   pRVar3[uVar1].m_record.m_location = pcVar5;
   pRVar3[uVar1].m_record.m_address = pvVar4;
   pRVar3[uVar1].m_record.m_surfaceID = uVar6;
@@ -6334,8 +6356,8 @@ R_RT_Heap_AddPassRef
 
 uint __cdecl
 R_RT_DXResource_CreateDepthStencilView
-          (R_RT_DXResource_ViewSource *param_1,DXGI_FORMAT param_2,int param_3,int param_4,
-          char *param_5)
+          (R_RT_DXResource_ViewSource *viewSource,DXGI_FORMAT format,int optionalArraySliceIndex,
+          int optionalMipLevel,char *name)
 
 {
   ushort uVar1;
@@ -6348,31 +6370,31 @@ R_RT_DXResource_CreateDepthStencilView
   uint local_3c;
   
   Profile_Begin(0x7a);
-  pIVar2 = param_1->m_resource;
+  pIVar2 = viewSource->m_resource;
   if (pIVar2 == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x270
                        ,ASSERT_TYPE_ASSERT,"(textureResource)","%s");
   }
-  if (param_1->m_isDepth == false) {
+  if (viewSource->m_isDepth == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x271
                        ,ASSERT_TYPE_ASSERT,"(viewSource.m_isDepth)","%s");
   }
-  uVar1 = param_1->m_arraySliceCount;
-  if (param_4 < 0) {
-    param_4 = 0;
+  uVar1 = viewSource->m_arraySliceCount;
+  if (optionalMipLevel < 0) {
+    optionalMipLevel = 0;
   }
   local_50[2] = 0;
   uVar4 = (uint)uVar1;
-  local_50[0] = param_2;
+  local_50[0] = format;
   if (uVar4 == 1) {
-    if ((byte)uVar1 < param_1->m_sampleCount) {
+    if ((byte)uVar1 < viewSource->m_sampleCount) {
       local_50[1] = 5;
     }
     else {
       local_50[1] = 3;
-      local_44 = param_4;
+      local_44 = optionalMipLevel;
     }
   }
   else {
@@ -6381,26 +6403,26 @@ R_RT_DXResource_CreateDepthStencilView
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                          0x290,ASSERT_TYPE_ASSERT,"(arraySliceCount > 1)","%s");
     }
-    if (param_1->m_sampleCount < 2) {
+    if (viewSource->m_sampleCount < 2) {
       local_50[1] = 4;
-      local_40 = param_3;
-      if (param_3 < 0) {
+      local_40 = optionalArraySliceIndex;
+      if (optionalArraySliceIndex < 0) {
         local_40 = 0;
       }
-      local_44 = param_4;
+      local_44 = optionalMipLevel;
       local_3c = 1;
-      if (param_3 < 0) {
+      if (optionalArraySliceIndex < 0) {
         local_3c = uVar4;
       }
     }
     else {
       local_50[1] = 6;
-      local_44 = param_3;
-      if (param_3 < 0) {
+      local_44 = optionalArraySliceIndex;
+      if (optionalArraySliceIndex < 0) {
         local_44 = 0;
       }
       local_40 = 1;
-      if (param_3 < 0) {
+      if (optionalArraySliceIndex < 0) {
         local_40 = (uint)uVar1;
       }
     }
@@ -6433,30 +6455,31 @@ R_RT_DXResource_CreateDepthStencilView
 // 142330E80  R_RT_Tracking_GetAllocColumnText_Location  (gfx_d3d/r_rt_tracking_impl.h:623)
 
 uint __cdecl
-R_RT_Tracking_GetAllocColumnText_Location(char *param_1,uint param_2,uint param_3,void *param_4)
+R_RT_Tracking_GetAllocColumnText_Location
+          (char *outText,uint __formal,uint rowIndex,void *userContext)
 
 {
   char cVar1;
   char *pcVar2;
   int iVar3;
   
-  iVar3 = (int)param_1;
-  pcVar2 = *(char **)((ulonglong)param_3 * 0x20 + 8 + (longlong)param_4);
+  iVar3 = (int)outText;
+  pcVar2 = *(char **)((ulonglong)rowIndex * 0x20 + 8 + (longlong)userContext);
   cVar1 = *pcVar2;
   while (cVar1 != '\0') {
-    *param_1 = cVar1;
+    *outText = cVar1;
     pcVar2 = pcVar2 + 1;
-    param_1 = param_1 + 1;
+    outText = outText + 1;
     cVar1 = *pcVar2;
   }
-  return (int)param_1 - iVar3;
+  return (int)outText - iVar3;
 }
 
 
 // 14234B0D0  R_RT_RemoveLivePassRef  (gfx_d3d/r_rt_heap_impl.h:637)
 // global s_R_RT_Heap 1538890e2 HighGlobal ushort (2)
 
-uint __cdecl R_RT_RemoveLivePassRef(R_RT_Heap_Pool *param_1,uint param_2)
+uint __cdecl R_RT_RemoveLivePassRef(R_RT_Heap_Pool *pool,uint blockIndex)
 
 {
   R_RT_Heap_PassRef *pRVar1;
@@ -6471,38 +6494,38 @@ uint __cdecl R_RT_RemoveLivePassRef(R_RT_Heap_Pool *param_1,uint param_2)
   undefined4 uVar10;
   undefined2 uVar11;
   bool bVar12;
-  int iVar13;
-  char *pcVar14;
-  uint uVar15;
+  int line;
+  char *pcVar13;
+  uint uVar14;
   
-  pRVar6 = param_1->m_blocks;
-  if (pRVar6[param_2].m_state.field0_0x0.m_flags != '\r') {
+  pRVar6 = pool->m_blocks;
+  if (pRVar6[blockIndex].m_state.field0_0x0.m_flags != '\r') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x280,
                        ASSERT_TYPE_ASSERT,
                        "(block->m_state.m_flags == ( R_RT_Heap_State::s_Flag_Allocated | R_RT_Heap_State::s_Flag_Live | R_RT_Heap_State::s_Flag_Pass ))"
                        ,"%s");
   }
-  if (pRVar6[param_2].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount == '\0') {
+  if (pRVar6[blockIndex].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x281,
                        ASSERT_TYPE_ASSERT,"(block->m_state.m_pass.m_passRefUsed > 0)","%s");
   }
-  bVar2 = pRVar6[param_2].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount;
+  bVar2 = pRVar6[blockIndex].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount;
   truncate_store<unsigned_char,unsigned_int>
-            (&pRVar6[param_2].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount,bVar2 - 1);
-  uVar4 = param_1->m_passRefCount;
-  pRVar7 = param_1->m_passRefs;
-  uVar15 = uVar4 - 1;
-  param_1->m_passRefCount = (ushort)uVar15;
-  uVar5 = pRVar6[param_2].m_state.field0_0x0.m_pass.m_livePassRefIndex;
+            (&pRVar6[blockIndex].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount,bVar2 - 1);
+  uVar4 = pool->m_passRefCount;
+  pRVar7 = pool->m_passRefs;
+  uVar14 = uVar4 - 1;
+  pool->m_passRefCount = (ushort)uVar14;
+  uVar5 = pRVar6[blockIndex].m_state.field0_0x0.m_pass.m_livePassRefIndex;
   if ((uint)uVar4 <= (uint)uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x28b,
                        ASSERT_TYPE_ASSERT,"(passRefIndex < oldPassRefCount)","%s");
   }
   pRVar1 = pRVar7 + uVar5;
-  if (pRVar7[uVar5].m_blockIndex != param_2) {
+  if (pRVar7[uVar5].m_blockIndex != blockIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x28d,
                        ASSERT_TYPE_ASSERT,"(passRef->m_blockIndex == blockIndex)","%s");
@@ -6512,22 +6535,22 @@ uint __cdecl R_RT_RemoveLivePassRef(R_RT_Heap_Pool *param_1,uint param_2)
     if (s_R_RT_Heap.m_activePass != 0) {
       bVar12 = R_RT_MatchPasses(uVar4,s_R_RT_Heap.m_activePass);
       if (!bVar12) {
-        iVar13 = 0x294;
-        pcVar14 = "(activePass == 0 || R_RT_MatchPasses( pass, activePass ))";
+        line = 0x294;
+        pcVar13 = "(activePass == 0 || R_RT_MatchPasses( pass, activePass ))";
         goto LAB_14234b27e;
       }
     }
   }
   else if (uVar4 != s_R_RT_Heap.m_activePass) {
-    iVar13 = 0x298;
-    pcVar14 = "(pass == activePass)";
+    line = 0x298;
+    pcVar13 = "(pass == activePass)";
 LAB_14234b27e:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",iVar13,
-                       ASSERT_TYPE_ASSERT,pcVar14,"%s");
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",line,
+                       ASSERT_TYPE_ASSERT,pcVar13,"%s");
   }
-  pRVar7 = pRVar7 + uVar15;
-  if (uVar5 != uVar15) {
+  pRVar7 = pRVar7 + uVar14;
+  if (uVar5 != uVar14) {
     uVar4 = pRVar7->m_blockIndex;
     bVar3 = pRVar6[uVar4].m_state.field0_0x0.m_flags;
     if ((bVar3 & 8) == 0) {
@@ -6535,19 +6558,19 @@ LAB_14234b27e:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x2a2,
                          ASSERT_TYPE_ASSERT,"(tailStateFlags & R_RT_Heap_State::s_Flag_Pass)","%s");
     }
-    if (((bVar3 & 4) != 0) && (pRVar6[uVar4].m_state.field0_0x0.m_pass.m_livePassRefIndex == uVar15)
+    if (((bVar3 & 4) != 0) && (pRVar6[uVar4].m_state.field0_0x0.m_pass.m_livePassRefIndex == uVar14)
        ) {
       pRVar6[uVar4].m_state.field0_0x0.m_pass.m_livePassRefIndex = uVar5;
     }
     uVar4 = pRVar7->m_pass;
     uVar10 = *(undefined4 *)&pRVar7->field_0x4;
-    pcVar14 = (pRVar7->m_record).m_name;
+    pcVar13 = (pRVar7->m_record).m_name;
     pcVar8 = (pRVar7->m_record).m_location;
     pvVar9 = (pRVar7->m_record).m_address;
     pRVar1->m_blockIndex = pRVar7->m_blockIndex;
     pRVar1->m_pass = uVar4;
     *(undefined4 *)&pRVar1->field_0x4 = uVar10;
-    (pRVar1->m_record).m_name = pcVar14;
+    (pRVar1->m_record).m_name = pcVar13;
     (pRVar1->m_record).m_location = pcVar8;
     (pRVar1->m_record).m_address = pvVar9;
     uVar4 = (pRVar7->m_record).m_surfaceID;
@@ -6565,19 +6588,21 @@ LAB_14234b27e:
 
 bool __cdecl
 R_RT_Tracking_AllocRecordIndexLess_Name
-          (uint param_1,uint param_2,R_RT_Tracking_AllocRecord *param_3)
+          (uint allocRecordIndex0,uint allocRecordIndex1,R_RT_Tracking_AllocRecord *allocRecords)
 
 {
   int iVar1;
   
-  iVar1 = (uint)(param_3[param_1].m_surfaceID == 0) - (uint)(param_3[param_2].m_surfaceID == 0);
+  iVar1 = (uint)(allocRecords[allocRecordIndex0].m_surfaceID == 0) -
+          (uint)(allocRecords[allocRecordIndex1].m_surfaceID == 0);
   if (iVar1 == 0) {
-    iVar1 = IWString_CompareCI(param_3[param_1].m_name,param_3[param_2].m_name);
+    iVar1 = IWString_CompareCI(allocRecords[allocRecordIndex0].m_name,
+                               allocRecords[allocRecordIndex1].m_name);
   }
   if (iVar1 != 0) {
     return SUB41((uint)iVar1 >> 0x1f,0);
   }
-  return param_1 < param_2;
+  return allocRecordIndex0 < allocRecordIndex1;
 }
 
 
@@ -6585,22 +6610,25 @@ R_RT_Tracking_AllocRecordIndexLess_Name
 
 bool __cdecl
 R_RT_Tracking_AllocRecordIndexLess_Size
-          (uint param_1,uint param_2,R_RT_Tracking_AllocRecord *param_3)
+          (uint allocRecordIndex0,uint allocRecordIndex1,R_RT_Tracking_AllocRecord *allocRecords)
 
 {
   int iVar1;
   
-  if (param_3[param_1].m_size != param_3[param_2].m_size) {
-    return 0 < (int)(param_3[param_1].m_size - param_3[param_2].m_size);
+  if (allocRecords[allocRecordIndex0].m_size != allocRecords[allocRecordIndex1].m_size) {
+    return 0 < (int)(allocRecords[allocRecordIndex0].m_size - allocRecords[allocRecordIndex1].m_size
+                    );
   }
-  iVar1 = (uint)(param_3[param_1].m_surfaceID == 0) - (uint)(param_3[param_2].m_surfaceID == 0);
+  iVar1 = (uint)(allocRecords[allocRecordIndex0].m_surfaceID == 0) -
+          (uint)(allocRecords[allocRecordIndex1].m_surfaceID == 0);
   if (iVar1 == 0) {
-    iVar1 = IWString_CompareCI(param_3[param_1].m_name,param_3[param_2].m_name);
+    iVar1 = IWString_CompareCI(allocRecords[allocRecordIndex0].m_name,
+                               allocRecords[allocRecordIndex1].m_name);
   }
   if (iVar1 != 0) {
     return SUB41((uint)iVar1 >> 0x1f,0);
   }
-  return param_1 < param_2;
+  return allocRecordIndex0 < allocRecordIndex1;
 }
 
 
@@ -6608,10 +6636,10 @@ R_RT_Tracking_AllocRecordIndexLess_Size
 
 bool __cdecl
 R_RT_Tracking_AllocRecordIndexLess_Address
-          (uint param_1,uint param_2,R_RT_Tracking_AllocRecord *param_3)
+          (uint allocRecordIndex0,uint allocRecordIndex1,R_RT_Tracking_AllocRecord *allocRecords)
 
 {
-  return param_3[param_1].m_address < param_3[param_2].m_address;
+  return allocRecords[allocRecordIndex0].m_address < allocRecords[allocRecordIndex1].m_address;
 }
 
 
@@ -6623,8 +6651,8 @@ R_RT_Tracking_AllocRecordIndexLess_Address
 
 void __cdecl
 R_RT_GetViewSourceFromImage
-          (R_RT_DXResource_ViewSource *param_1,R_RT_Flags param_2,R_RT_FlagsInternal param_3,
-          R_RT_Image *param_4)
+          (R_RT_DXResource_ViewSource *viewSource,R_RT_Flags rtFlags,
+          R_RT_FlagsInternal rtFlagsInternal,R_RT_Image *rtImage)
 
 {
   GfxPixelFormat GVar1;
@@ -6632,27 +6660,27 @@ R_RT_GetViewSourceFromImage
   GfxTexture *pGVar3;
   uchar *puVar4;
   
-  pGVar3 = R_Texture_GetResident((param_4->m_base).textureId);
-  param_1->m_resource = (ID3D12Resource *)pGVar3->field0_0x0;
-  param_1->m_depth = (param_4->m_base).depth;
-  param_1->m_arraySliceCount = (param_4->m_base).numElements;
-  param_1->m_mipCount = (ushort)(param_4->m_base).levelCount;
-  param_1->m_isDepth = (bool)((byte)(param_3 >> 4) & 1);
-  GVar1 = (param_4->m_base).format;
+  pGVar3 = R_Texture_GetResident((rtImage->m_base).textureId);
+  viewSource->m_resource = (ID3D12Resource *)pGVar3->field0_0x0;
+  viewSource->m_depth = (rtImage->m_base).depth;
+  viewSource->m_arraySliceCount = (rtImage->m_base).numElements;
+  viewSource->m_mipCount = (ushort)(rtImage->m_base).levelCount;
+  viewSource->m_isDepth = (bool)((byte)(rtFlagsInternal >> 4) & 1);
+  GVar1 = (rtImage->m_base).format;
   if (0xff < GVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->m_format = (uchar)GVar1;
-  param_1->m_tileMode = param_4->m_tileMode;
+  viewSource->m_format = (uchar)GVar1;
+  viewSource->m_tileMode = rtImage->m_tileMode;
   uVar2 = '\x01';
-  if ((param_2 >> 0xe & 1) != 0) {
+  if ((rtFlags >> 0xe & 1) != 0) {
     uVar2 = '\x04';
   }
-  param_1->m_sampleCount = uVar2;
-  puVar4 = R_Image_GetResidentPixels(&param_4->m_base);
-  param_1->m_mem = (ulong64)puVar4;
+  viewSource->m_sampleCount = uVar2;
+  puVar4 = R_Image_GetResidentPixels(&rtImage->m_base);
+  viewSource->m_mem = (ulong64)puVar4;
   return;
 }
 
@@ -6661,23 +6689,23 @@ R_RT_GetViewSourceFromImage
 
 void __cdecl
 R_RT_Heap_SetBlockOwnership
-          (R_RT_Heap_Pool *param_1,uint param_2,R_RT_Heap_Block *param_3,bool param_4,ushort param_5
-          ,R_RT_Tracking_AllocContext *param_6)
+          (R_RT_Heap_Pool *pool,uint blockIndex,R_RT_Heap_Block *block,bool live,ushort pass,
+          R_RT_Tracking_AllocContext *allocContext)
 
 {
   ushort uVar1;
   byte bVar2;
   
-  bVar2 = param_4 * '\x04' + 1;
-  if (param_5 == 0) {
-    (param_3->m_state).field0_0x0.m_flags = bVar2;
+  bVar2 = live * '\x04' + 1;
+  if (pass == 0) {
+    (block->m_state).field0_0x0.m_flags = bVar2;
   }
   else {
-    (param_3->m_state).field0_0x0.m_abandoned.m_abandonedFrameCount = '\0';
-    uVar1 = R_RT_Heap_AddPassRef(param_1,param_2,param_5,param_6);
-    (param_3->m_state).field0_0x0.m_flags = bVar2 | 8;
-    if (param_4) {
-      (param_3->m_state).field0_0x0.m_pass.m_livePassRefIndex = uVar1;
+    (block->m_state).field0_0x0.m_abandoned.m_abandonedFrameCount = '\0';
+    uVar1 = R_RT_Heap_AddPassRef(pool,blockIndex,pass,allocContext);
+    (block->m_state).field0_0x0.m_flags = bVar2 | 8;
+    if (live) {
+      (block->m_state).field0_0x0.m_pass.m_livePassRefIndex = uVar1;
       return;
     }
   }
@@ -6687,16 +6715,16 @@ R_RT_Heap_SetBlockOwnership
 
 // 142340100  R_RT_DXResource_DestroyDepthStencilView  (gfx_d3d/r_rt_dxresource_impl.h:692)
 
-void __cdecl R_RT_DXResource_DestroyDepthStencilView(uint param_1)
+void __cdecl R_RT_DXResource_DestroyDepthStencilView(uint view)
 
 {
   Profile_Begin(0x7b);
-  if (param_1 == 0) {
+  if (view == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x2b6
                        ,ASSERT_TYPE_ASSERT,"(view)","%s");
   }
-  R_ReleaseDescriptor(&g_descriptorPools.dsViewPool,param_1);
+  R_ReleaseDescriptor(&g_descriptorPools.dsViewPool,view);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -6710,7 +6738,7 @@ R_RT_DXResource_CreateUnorderedAccessView
           DXGI_FORMAT param_2,int param_3,int param_4,char *param_5)
 
 {
-  uint uVar1;
+  uint subresourceToTransition;
   D3D12_UNORDERED_ACCESS_VIEW_DESC local_40;
   
   Profile_Begin(0x7a);
@@ -6741,16 +6769,18 @@ R_RT_DXResource_CreateUnorderedAccessView
         local_40.field2_0x8.Buffer.NumElements = (uint)param_1->m_arraySliceCount;
       }
     }
-    uVar1 = 0xffffffff;
+    subresourceToTransition = 0xffffffff;
     if ((-1 < param_4) || (-1 < param_3)) {
       if (param_3 < 0) {
         param_3 = 0;
       }
-      uVar1 = (uint)param_1->m_mipCount * param_3 + local_40.field2_0x8.Texture1DArray.MipSlice;
+      subresourceToTransition =
+           (uint)param_1->m_mipCount * param_3 + local_40.field2_0x8.Texture1DArray.MipSlice;
     }
     local_40.Format = param_2;
     R_HW_CreateUnorderedAccessView
-              (param_1->m_resource,uVar1,&local_40,(GfxShaderRWView *)__return_storage_ptr__);
+              (param_1->m_resource,subresourceToTransition,&local_40,
+               (GfxShaderRWView *)__return_storage_ptr__);
     Profile_EndInternal((double *)0x0);
     return __return_storage_ptr__;
   }
@@ -6782,32 +6812,32 @@ R_RT_DXResource_CreateUnorderedAccessView
 
 void * __cdecl
 R_RT_Heap_AllocInternal
-          (uint param_1,ushort param_2,ushort param_3,R_RT_Heap_PageRange *param_4,
-          R_RT_Lifetime param_5,ushort param_6,R_RT_Tracking_AllocContext *param_7)
+          (uint size,ushort tiledPlacementIndex,ushort heapIndex,R_RT_Heap_PageRange *outPageRange,
+          R_RT_Lifetime lifetime,ushort frontendPass,R_RT_Tracking_AllocContext *allocContext)
 
 {
   uint *puVar1;
   R_RT_Tracking_AllocRecord *pRVar2;
   ushort uVar3;
   uint uVar4;
-  R_RT_Heap_PassRef *pRVar5;
-  char *pcVar6;
-  void *pvVar7;
-  undefined2 uVar8;
-  bool bVar9;
-  ushort uVar10;
-  uint uVar11;
-  R_RT_Tracking_CommitRecord *pRVar12;
-  longlong lVar13;
-  ushort *puVar14;
-  uchar *puVar15;
-  byte bVar16;
-  uint uVar17;
+  R_RT_Heap_PassRef *passRefs;
+  char *pcVar5;
+  void *pvVar6;
+  undefined2 uVar7;
+  bool bVar8;
+  ushort uVar9;
+  uint blockIndex;
+  R_RT_Tracking_CommitRecord *pRVar10;
+  longlong lVar11;
+  ushort *puVar12;
+  uchar *puVar13;
+  byte bVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  uint commitSizeOverAlign;
+  R_RT_Heap_Block *pRVar17;
+  R_RT_Heap_Pool *pool;
   ulonglong uVar18;
-  uint uVar19;
-  R_RT_Heap_Block *pRVar20;
-  R_RT_Heap_Pool *pRVar21;
-  ulonglong uVar22;
   ushort local_98;
   Mem_PageRange local_88;
   uint local_80;
@@ -6822,176 +6852,178 @@ R_RT_Heap_AllocInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x2c6,
                        ASSERT_TYPE_ASSERT,"(s_R_RT_Heap.m_startuped)","%s");
   }
-  bVar9 = Sys_IsMainThread();
-  if ((!bVar9) && (bVar9 = Sys_IsRenderThread(), !bVar9)) {
+  bVar8 = Sys_IsMainThread();
+  if ((!bVar8) && (bVar8 = Sys_IsRenderThread(), !bVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common_impl.h",0x45,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsRenderThread())","%s");
   }
-  bVar9 = Sys_IsRenderThread();
+  bVar8 = Sys_IsRenderThread();
   if (s_R_RT_common.m_allocationLockMode !=
-      (R_RT_AllocationLockMode)(bVar9 + R_RT_AllocationLockMode_Frontend)) {
+      (R_RT_AllocationLockMode)(bVar8 + R_RT_AllocationLockMode_Frontend)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x2c7,
                        ASSERT_TYPE_ASSERT,"(R_RT_HaveAllocationLock())","%s");
   }
-  if (param_7->m_surfaceID == 0) {
+  if (allocContext->m_surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x2c8,
                        ASSERT_TYPE_ASSERT,"(allocContext.m_surfaceID)","%s");
   }
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x2c9,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  uVar18 = 3;
+  uVar16 = 3;
   do {
-    if (param_1 <= g_R_RT_Heap_poolConfigs[uVar18].m_blockSize) goto LAB_142346d6b;
-    uVar17 = (int)uVar18 - 1;
-    uVar18 = (ulonglong)uVar17;
-  } while (uVar17 != 0);
-  if (g_R_RT_Heap_poolConfigs[0].m_blockSize < param_1) {
+    if (size <= g_R_RT_Heap_poolConfigs[uVar16].m_blockSize) goto LAB_142346d6b;
+    uVar15 = (int)uVar16 - 1;
+    uVar16 = (ulonglong)uVar15;
+  } while (uVar15 != 0);
+  if (g_R_RT_Heap_poolConfigs[0].m_blockSize < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0xa9,
                        ASSERT_TYPE_ASSERT,
                        "(size <= g_R_RT_Heap_poolConfigs[R_RT_Heap_PoolID_0].m_blockSize)","%s");
   }
-  uVar18 = 0;
+  uVar16 = 0;
 LAB_142346d6b:
-  uVar18 = uVar18 & 0xff;
-  pRVar21 = s_R_RT_Heap.m_pools + uVar18;
-  local_78 = pRVar21->m_base;
-  pRVar20 = s_R_RT_Heap.m_pools[uVar18].m_blocks;
-  uVar17 = g_R_RT_Heap_poolConfigs[uVar18].m_blockSize;
-  uVar4 = g_R_RT_Heap_poolConfigs[uVar18].m_blockCountMax;
-  uVar19 = param_1 + 0xffff >> 0x10;
-  local_98 = param_6;
-  local_70 = pRVar20;
-  if ((param_2 == 0xffff) && (param_3 == 0)) {
-    if ((param_6 == 0) &&
-       ((param_5 == R_RT_Lifetime_Pass &&
+  uVar16 = uVar16 & 0xff;
+  pool = s_R_RT_Heap.m_pools + uVar16;
+  local_78 = pool->m_base;
+  pRVar17 = s_R_RT_Heap.m_pools[uVar16].m_blocks;
+  uVar15 = g_R_RT_Heap_poolConfigs[uVar16].m_blockSize;
+  uVar4 = g_R_RT_Heap_poolConfigs[uVar16].m_blockCountMax;
+  commitSizeOverAlign = size + 0xffff >> 0x10;
+  local_98 = frontendPass;
+  local_70 = pRVar17;
+  if ((tiledPlacementIndex == 0xffff) && (heapIndex == 0)) {
+    if ((frontendPass == 0) &&
+       ((lifetime == R_RT_Lifetime_Pass &&
         (local_98 = s_R_RT_Heap.m_activePass, s_R_RT_Heap.m_activePass == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x2df,
                          ASSERT_TYPE_ASSERT,"(pass)","%s");
     }
-    uVar10 = s_R_RT_Heap.m_pools[uVar18].m_passRefCount;
-    if ((local_98 != 0) && (uVar10 != 0)) {
-      pRVar5 = s_R_RT_Heap.m_pools[uVar18].m_passRefs;
-      uVar11 = R_RT_Heap_FindAvailableBlockForPass(uVar19,local_98,pRVar20,pRVar5,(uint)uVar10);
-      lVar13 = (longlong)(int)uVar11;
-      if (-1 < (int)uVar11) {
-        uVar10 = R_RT_Heap_AddPassRef(pRVar21,uVar11,local_98,param_7);
-        if (param_6 == 0) {
-          if (pRVar20[lVar13].m_state.field0_0x0.m_flags != '\t') {
+    uVar9 = s_R_RT_Heap.m_pools[uVar16].m_passRefCount;
+    if ((local_98 != 0) && (uVar9 != 0)) {
+      passRefs = s_R_RT_Heap.m_pools[uVar16].m_passRefs;
+      blockIndex = R_RT_Heap_FindAvailableBlockForPass
+                             (commitSizeOverAlign,local_98,pRVar17,passRefs,(uint)uVar9);
+      lVar11 = (longlong)(int)blockIndex;
+      if (-1 < (int)blockIndex) {
+        uVar9 = R_RT_Heap_AddPassRef(pool,blockIndex,local_98,allocContext);
+        if (frontendPass == 0) {
+          if (pRVar17[lVar11].m_state.field0_0x0.m_flags != '\t') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",
                                0x2ee,ASSERT_TYPE_ASSERT,
                                "(block->m_state.m_flags == (R_RT_Heap_State::s_Flag_Allocated | R_RT_Heap_State::s_Flag_Pass))"
                                ,"%s");
           }
-          pRVar20[lVar13].m_state.field0_0x0.m_flags = '\r';
-          pRVar20[lVar13].m_state.field0_0x0.m_pass.m_livePassRefIndex = uVar10;
-          pRVar2 = &pRVar5[uVar10].m_record;
-          pcVar6 = pRVar2->m_location;
-          pvVar7 = pRVar2->m_address;
+          pRVar17[lVar11].m_state.field0_0x0.m_flags = '\r';
+          pRVar17[lVar11].m_state.field0_0x0.m_pass.m_livePassRefIndex = uVar9;
+          pRVar2 = &passRefs[uVar9].m_record;
+          pcVar5 = pRVar2->m_location;
+          pvVar6 = pRVar2->m_address;
           uVar4 = pRVar2->m_size;
-          uVar10 = pRVar2->m_surfaceID;
-          uVar8 = *(undefined2 *)&pRVar2->field_0x1e;
-          pRVar20[lVar13].m_record.m_name = pRVar2->m_name;
-          pRVar20[lVar13].m_record.m_location = pcVar6;
-          pRVar20[lVar13].m_record.m_address = pvVar7;
-          pRVar20 = pRVar20 + lVar13;
-          (pRVar20->m_record).m_size = uVar4;
-          (pRVar20->m_record).m_surfaceID = uVar10;
-          *(undefined2 *)&(pRVar20->m_record).field_0x1e = uVar8;
+          uVar9 = pRVar2->m_surfaceID;
+          uVar7 = *(undefined2 *)&pRVar2->field_0x1e;
+          pRVar17[lVar11].m_record.m_name = pRVar2->m_name;
+          pRVar17[lVar11].m_record.m_location = pcVar5;
+          pRVar17[lVar11].m_record.m_address = pvVar6;
+          pRVar17 = pRVar17 + lVar11;
+          (pRVar17->m_record).m_size = uVar4;
+          (pRVar17->m_record).m_surfaceID = uVar9;
+          *(undefined2 *)&(pRVar17->m_record).field_0x1e = uVar7;
         }
-        return local_78 + lVar13 * (ulonglong)uVar17;
+        return local_78 + lVar11 * (ulonglong)uVar15;
       }
     }
-    uVar10 = s_R_RT_Heap.m_pools[uVar18].m_abandonedRefCount;
-    local_80 = (uint)uVar10;
+    uVar9 = s_R_RT_Heap.m_pools[uVar16].m_abandonedRefCount;
+    local_80 = (uint)uVar9;
     if (local_80 != 0) {
       Profile_Begin(0x71);
-      local_68 = s_R_RT_Heap.m_pools[uVar18].m_abandonedRefs;
-      for (puVar14 = local_68; puVar14 != local_68 + uVar10; puVar14 = puVar14 + 1) {
-        uVar3 = *puVar14;
-        pRVar20 = local_70 + uVar3;
-        if ((pRVar20->m_state).field0_0x0.m_flags != '\x03') {
+      local_68 = s_R_RT_Heap.m_pools[uVar16].m_abandonedRefs;
+      for (puVar12 = local_68; puVar12 != local_68 + uVar9; puVar12 = puVar12 + 1) {
+        uVar3 = *puVar12;
+        pRVar17 = local_70 + uVar3;
+        if ((pRVar17->m_state).field0_0x0.m_flags != '\x03') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x308
                              ,ASSERT_TYPE_ASSERT,
                              "(block->m_state.m_flags == (R_RT_Heap_State::s_Flag_Allocated | R_RT_Heap_State::s_Flag_Abandoned))"
                              ,"%s");
         }
-        if (((pRVar20->m_commitSizeOverAlign == uVar19) && (pRVar20->m_tiledPlacement == 0xffff)) &&
-           (pRVar20->m_heapIndex == 0)) {
-          *puVar14 = local_68[local_80 - 1];
-          s_R_RT_Heap.m_pools[uVar18].m_abandonedRefCount = (ushort)(local_80 - 1);
-          R_RT_Heap_SetBlockOwnership(pRVar21,(uint)uVar3,pRVar20,param_6 == 0,local_98,param_7);
-          if (param_6 == 0) {
-            (pRVar20->m_record).m_name = param_7->m_name;
-            (pRVar20->m_record).m_location = param_7->m_location;
-            (pRVar20->m_record).m_surfaceID = param_7->m_surfaceID;
+        if (((pRVar17->m_commitSizeOverAlign == commitSizeOverAlign) &&
+            (pRVar17->m_tiledPlacement == 0xffff)) && (pRVar17->m_heapIndex == 0)) {
+          *puVar12 = local_68[local_80 - 1];
+          s_R_RT_Heap.m_pools[uVar16].m_abandonedRefCount = (ushort)(local_80 - 1);
+          R_RT_Heap_SetBlockOwnership
+                    (pool,(uint)uVar3,pRVar17,frontendPass == 0,local_98,allocContext);
+          if (frontendPass == 0) {
+            (pRVar17->m_record).m_name = allocContext->m_name;
+            (pRVar17->m_record).m_location = allocContext->m_location;
+            (pRVar17->m_record).m_surfaceID = allocContext->m_surfaceID;
           }
-          puVar15 = local_78 + (ulonglong)uVar17 * (ulonglong)(uint)uVar3;
-          IWMem_Alloc(s_iwMemRTHeapAlloc,puVar15,(ulonglong)param_1);
+          puVar13 = local_78 + (ulonglong)uVar15 * (ulonglong)(uint)uVar3;
+          IWMem_Alloc(s_iwMemRTHeapAlloc,puVar13,(ulonglong)size);
           Profile_EndInternal((double *)0x0);
-          return puVar15;
+          return puVar13;
         }
       }
       Profile_EndInternal((double *)0x0);
-      pRVar20 = local_70;
+      pRVar17 = local_70;
     }
   }
-  if (uVar4 <= s_R_RT_Heap.m_pools[uVar18].m_allocBlockCount) {
+  if (uVar4 <= s_R_RT_Heap.m_pools[uVar16].m_allocBlockCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x327,
                        ASSERT_TYPE_ASSERT,"(pool->m_allocBlockCount < blockCountMax)",
                        "%s\n\tSurface heap pool%d (%dMB) exceeded (limit=%d).");
   }
-  puVar1 = &s_R_RT_Heap.m_pools[uVar18].m_allocBlockCount;
+  puVar1 = &s_R_RT_Heap.m_pools[uVar16].m_allocBlockCount;
   *puVar1 = *puVar1 + 1;
-  if (s_R_RT_Heap.m_pools[uVar18].m_blockAllocator.reset == false) {
+  if (s_R_RT_Heap.m_pools[uVar16].m_blockAllocator.reset == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x61,
                        ASSERT_TYPE_ASSERT,"(this->reset)","%s");
   }
-  if (s_R_RT_Heap.m_pools[uVar18].m_blockAllocator.headFreeBlockIndex == 0xffff) {
+  if (s_R_RT_Heap.m_pools[uVar16].m_blockAllocator.headFreeBlockIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x62,
                        ASSERT_TYPE_ASSERT,"(!this->Full())","%s");
   }
-  uVar10 = s_R_RT_Heap.m_pools[uVar18].m_blockAllocator.headFreeBlockIndex;
-  uVar22 = (ulonglong)uVar10;
-  if (uVar4 <= uVar22) {
+  uVar9 = s_R_RT_Heap.m_pools[uVar16].m_blockAllocator.headFreeBlockIndex;
+  uVar18 = (ulonglong)uVar9;
+  if (uVar4 <= uVar18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x33,
                        ASSERT_TYPE_ASSERT,"(index < blockCount)","%s");
   }
-  s_R_RT_Heap.m_pools[uVar18].m_blockAllocator.headFreeBlockIndex =
-       (ushort)pRVar20[uVar22].field0_0x0;
-  puVar15 = local_78 + uVar17 * uVar22;
-  uVar18 = (ulonglong)(uVar19 << 0x10);
+  s_R_RT_Heap.m_pools[uVar16].m_blockAllocator.headFreeBlockIndex =
+       (ushort)pRVar17[uVar18].field0_0x0;
+  puVar13 = local_78 + uVar15 * uVar18;
+  uVar16 = (ulonglong)(commitSizeOverAlign << 0x10);
   local_88.firstPageID = 0xffffffff;
   local_88.lastPageID = 0xffffffff;
-  if (param_2 == 0xffff) {
-    bVar9 = PMem_CommitMemoryPartial
-                      (PMEM_STACK_RENDER_TARGETS,puVar15,puVar15 + uVar18,puVar15,
-                       (StreamerMemLoan *)0x0,&local_88,param_7->m_name);
-    if (!bVar9) {
+  if (tiledPlacementIndex == 0xffff) {
+    bVar8 = PMem_CommitMemoryPartial
+                      (PMEM_STACK_RENDER_TARGETS,puVar13,puVar13 + uVar16,puVar13,
+                       (StreamerMemLoan *)0x0,&local_88,allocContext->m_name);
+    if (!bVar8) {
       Mem_Error_CannotAlloc_Dev
                 (PMEM,"R_RT_Heap_AllocInternal",
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x334,"size=%d");
     }
-    if (param_4 != (R_RT_Heap_PageRange *)0x0) {
-      param_4->firstPageID = local_88.firstPageID;
-      param_4->lastPageID = local_88.lastPageID;
+    if (outPageRange != (R_RT_Heap_PageRange *)0x0) {
+      outPageRange->firstPageID = local_88.firstPageID;
+      outPageRange->lastPageID = local_88.lastPageID;
     }
-    IWMem_Alloc(s_iwMemRTHeapCommit,puVar15,uVar18);
+    IWMem_Alloc(s_iwMemRTHeapCommit,puVar13,uVar16);
     LOCK();
-    g_R_RT_Manager.m_commitSize = g_R_RT_Manager.m_commitSize + uVar18;
+    g_R_RT_Manager.m_commitSize = g_R_RT_Manager.m_commitSize + uVar16;
     UNLOCK();
     if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                  0x6ec) < DAT_153b7e254) &&
@@ -7002,41 +7034,42 @@ LAB_142346d6b:
     BB_SetHighWaterMark(__hwm_id,(uint)g_R_RT_Manager.m_commitSize);
   }
   else {
-    if ((param_4 != (R_RT_Heap_PageRange *)0x0) || (param_3 != 0)) {
+    if ((outPageRange != (R_RT_Heap_PageRange *)0x0) || (heapIndex != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x348,
                          ASSERT_TYPE_ASSERT,"(!outPageRange && heapIndex == g_R_RT_heapInvalid)",
                          "%s");
     }
     R_RT_Heap_MapUnmapMemory
-              (puVar15,puVar15 + uVar18,
+              (puVar13,puVar13 + uVar16,
                &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
-                  *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[param_2].placement,true);
+                  *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[tiledPlacementIndex].placement,
+               true);
   }
-  pRVar20 = local_70;
-  if (local_70[uVar22].m_useCount == 0) {
+  pRVar17 = local_70;
+  if (local_70[uVar18].m_useCount == 0) {
     Com_Printf(8,
                "R_RT_Heap: First use of Pool %d Block %d: %dKB used out of %dKB, 0x%p - 0x%p, \"%s\" created at %s\n"
               );
   }
-  if (pRVar20[uVar22].m_commitSizeOverAlign == 0) {
-    if (pRVar20[uVar22].m_state.field0_0x0.m_flags != '\0') {
+  if (pRVar17[uVar18].m_commitSizeOverAlign == 0) {
+    if (pRVar17[uVar18].m_state.field0_0x0.m_flags != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x355,
                          ASSERT_TYPE_ASSERT,"(block->m_state.m_flags == 0)","%s");
     }
-    pRVar20[uVar22].m_commitSizeOverAlign = (ushort)(param_1 + 0xffff >> 0x10);
-    pRVar20[uVar22].m_tiledPlacement = param_2;
-    pRVar20[uVar22].m_heapIndex = param_3;
-    pRVar20[uVar22].m_pageRange = local_88;
-    uVar3 = param_7->m_surfaceID;
-    pcVar6 = param_7->m_location;
-    pRVar20[uVar22].m_record.m_name = param_7->m_name;
-    pRVar20[uVar22].m_record.m_location = pcVar6;
-    pRVar20[uVar22].m_record.m_address = puVar15;
-    pRVar20[uVar22].m_record.m_size = uVar19 << 0x10;
-    pRVar20[uVar22].m_record.m_surfaceID = uVar3;
-    pRVar20[uVar22].m_useCount = pRVar20[uVar22].m_useCount + 1;
+    pRVar17[uVar18].m_commitSizeOverAlign = (ushort)(size + 0xffff >> 0x10);
+    pRVar17[uVar18].m_tiledPlacement = tiledPlacementIndex;
+    pRVar17[uVar18].m_heapIndex = heapIndex;
+    pRVar17[uVar18].m_pageRange = local_88;
+    uVar3 = allocContext->m_surfaceID;
+    pcVar5 = allocContext->m_location;
+    pRVar17[uVar18].m_record.m_name = allocContext->m_name;
+    pRVar17[uVar18].m_record.m_location = pcVar5;
+    pRVar17[uVar18].m_record.m_address = puVar13;
+    pRVar17[uVar18].m_record.m_size = commitSizeOverAlign << 0x10;
+    pRVar17[uVar18].m_record.m_surfaceID = uVar3;
+    pRVar17[uVar18].m_useCount = pRVar17[uVar18].m_useCount + 1;
     if (s_R_RT_Tracking.m_commitRecordQueue.cleared != false) {
       if (s_R_RT_Tracking.m_commitRecordQueue.size == 0x400) {
         IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::PopFront
@@ -7044,28 +7077,28 @@ LAB_142346d6b:
       }
       IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::PushBack
                 (&s_R_RT_Tracking.m_commitRecordQueue);
-      pRVar12 = IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::Back
+      pRVar10 = IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::Back
                           (&s_R_RT_Tracking.m_commitRecordQueue);
-      pRVar12->m_address = pRVar20[uVar22].m_record.m_address;
-      pRVar12->m_size = pRVar20[uVar22].m_record.m_size;
-      pRVar12->m_name = pRVar20[uVar22].m_record.m_name;
-      pRVar12->m_surfaceID = pRVar20[uVar22].m_record.m_surfaceID;
-      pRVar12->m_location = pRVar20[uVar22].m_record.m_location;
-      bVar16 = 5;
-      if (param_6 != 0) {
-        bVar16 = 1;
+      pRVar10->m_address = pRVar17[uVar18].m_record.m_address;
+      pRVar10->m_size = pRVar17[uVar18].m_record.m_size;
+      pRVar10->m_name = pRVar17[uVar18].m_record.m_name;
+      pRVar10->m_surfaceID = pRVar17[uVar18].m_record.m_surfaceID;
+      pRVar10->m_location = pRVar17[uVar18].m_record.m_location;
+      bVar14 = 5;
+      if (frontendPass != 0) {
+        bVar14 = 1;
       }
       if (local_98 != 0) {
-        bVar16 = bVar16 | 8;
-        pRVar20[uVar22].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount = '\0';
-        uVar10 = R_RT_Heap_AddPassRef(pRVar21,(uint)uVar10,local_98,param_7);
-        if (param_6 == 0) {
-          pRVar20[uVar22].m_state.field0_0x0.m_pass.m_livePassRefIndex = uVar10;
+        bVar14 = bVar14 | 8;
+        pRVar17[uVar18].m_state.field0_0x0.m_abandoned.m_abandonedFrameCount = '\0';
+        uVar9 = R_RT_Heap_AddPassRef(pool,(uint)uVar9,local_98,allocContext);
+        if (frontendPass == 0) {
+          pRVar17[uVar18].m_state.field0_0x0.m_pass.m_livePassRefIndex = uVar9;
         }
       }
-      pRVar20[uVar22].m_state.field0_0x0.m_flags = bVar16;
-      IWMem_Alloc(s_iwMemRTHeapAlloc,puVar15,(ulonglong)param_1);
-      return puVar15;
+      pRVar17[uVar18].m_state.field0_0x0.m_flags = bVar14;
+      IWMem_Alloc(s_iwMemRTHeapAlloc,puVar13,(ulonglong)size);
+      return puVar13;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h",0x27,
@@ -7099,27 +7132,29 @@ LAB_142346d6b:
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int param_3,int param_4)
+void __cdecl
+R_RT_CreateDXViews(R_RT_Surface *surface,R_RT_Surface *baseSurface,int optionalArraySliceIndex,
+                  int optionalMipLevel)
 
 {
-  R_RT_Image *pRVar1;
-  R_RT_Flags RVar2;
-  R_RT_FlagsInternal RVar3;
+  R_RT_Image *rtImage;
+  R_RT_Flags RVar1;
+  R_RT_FlagsInternal RVar2;
+  DXGI_FORMAT DVar3;
   DXGI_FORMAT DVar4;
-  DXGI_FORMAT DVar5;
-  int iVar6;
-  GfxShaderTextureView *pGVar7;
-  GfxTexture *pGVar8;
+  int iVar5;
+  GfxShaderTextureView *pGVar6;
+  GfxTexture *pGVar7;
+  ID3D12Resource *pIVar8;
   ID3D12Resource *pIVar9;
-  ID3D12Resource *pIVar10;
-  int iVar11;
-  GfxPixelFormat GVar12;
-  ulonglong uVar13;
+  int iVar10;
+  GfxPixelFormat GVar11;
+  ulonglong uVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  uchar *puVar16;
+  uchar *puVar15;
+  undefined8 uVar16;
   undefined8 uVar17;
-  undefined8 uVar18;
   undefined1 auStackY_448 [32];
   GfxShaderView local_3e8;
   GfxTexture *local_3d8;
@@ -7194,67 +7229,67 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
   
   local_258 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_448;
-  RVar2 = param_1->m_rtFlags;
-  RVar3 = param_1->m_rtFlagsInternal;
-  GVar12 = (param_1->m_image).m_base.format;
-  local_378.resource = (ID3D12Resource *)CONCAT44(local_378.resource._4_4_,GVar12);
-  DVar4 = R_D3D_GetDXGIFormatForPixelFormat(GVar12);
-  uVar15 = RVar3 >> 4;
-  pRVar1 = &param_2->m_image;
+  RVar1 = surface->m_rtFlags;
+  RVar2 = surface->m_rtFlagsInternal;
+  GVar11 = (surface->m_image).m_base.format;
+  local_378.resource = (ID3D12Resource *)CONCAT44(local_378.resource._4_4_,GVar11);
+  DVar3 = R_D3D_GetDXGIFormatForPixelFormat(GVar11);
+  uVar14 = RVar2 >> 4;
+  rtImage = &baseSurface->m_image;
   R_RT_GetViewSourceFromImage
-            ((R_RT_DXResource_ViewSource *)local_128,param_2->m_rtFlags,param_2->m_rtFlagsInternal,
-             pRVar1);
+            ((R_RT_DXResource_ViewSource *)local_128,baseSurface->m_rtFlags,
+             baseSurface->m_rtFlagsInternal,rtImage);
   local_348._0_8_ = local_128._0_8_;
   stack0xfffffffffffffcc0 = (ID3D12Resource *)local_128._8_8_;
   sStack_338 = local_128[0x10];
   uStack_337 = local_128[0x11];
   uStack_336 = local_128._18_6_;
   uStack_330 = uStack_110;
-  local_3d8 = R_Texture_GetResidentMutable((param_1->m_image).m_base.textureId);
-  local_3e8.resource = (ID3D12Resource *)(param_1->m_image).m_base.name;
-  uVar14 = 0xffffffff;
-  if ((-1 < param_4) || (-1 < param_3)) {
-    iVar11 = param_4;
-    if (param_4 < 0) {
-      iVar11 = 0;
+  local_3d8 = R_Texture_GetResidentMutable((surface->m_image).m_base.textureId);
+  local_3e8.resource = (ID3D12Resource *)(surface->m_image).m_base.name;
+  uVar13 = 0xffffffff;
+  if ((-1 < optionalMipLevel) || (-1 < optionalArraySliceIndex)) {
+    iVar10 = optionalMipLevel;
+    if (optionalMipLevel < 0) {
+      iVar10 = 0;
     }
-    iVar6 = param_3;
-    if (param_3 < 0) {
-      iVar6 = 0;
+    iVar5 = optionalArraySliceIndex;
+    if (optionalArraySliceIndex < 0) {
+      iVar5 = 0;
     }
-    uVar14 = (uint)(param_2->m_image).m_base.levelCount * iVar6 + iVar11;
+    uVar13 = (uint)(baseSurface->m_image).m_base.levelCount * iVar5 + iVar10;
   }
-  param_1->m_subresourceToTransition = uVar14;
-  DVar5 = DVar4;
-  if ((uVar15 & 1) != 0) {
-    DVar5 = R_D3D_MakeBindableDepthFormat(DVar4);
+  surface->m_subresourceToTransition = uVar13;
+  DVar4 = DVar3;
+  if ((uVar14 & 1) != 0) {
+    DVar4 = R_D3D_MakeBindableDepthFormat(DVar3);
   }
-  pGVar7 = R_RT_DXResource_CreateShaderTextureView
-                     (&local_e8,(R_RT_DXResource_ViewSource *)local_348,DVar5,param_3,param_4,
-                      (char *)local_3e8.resource);
-  pIVar9 = local_3e8.resource;
-  uVar17 = *(undefined8 *)&pGVar7->field_0x8;
-  *(undefined8 *)&local_3d8->shaderView = *(undefined8 *)pGVar7;
-  *(undefined8 *)&(local_3d8->shaderView).field_0x8 = uVar17;
-  if ((uVar15 & 1) == 0) {
-    if ((RVar2 >> 0xb & 1) == 0) {
-      param_1->m_targetView = 0;
+  pGVar6 = R_RT_DXResource_CreateShaderTextureView
+                     (&local_e8,(R_RT_DXResource_ViewSource *)local_348,DVar4,
+                      optionalArraySliceIndex,optionalMipLevel,(char *)local_3e8.resource);
+  pIVar8 = local_3e8.resource;
+  uVar16 = *(undefined8 *)&pGVar6->field_0x8;
+  *(undefined8 *)&local_3d8->shaderView = *(undefined8 *)pGVar6;
+  *(undefined8 *)&(local_3d8->shaderView).field_0x8 = uVar16;
+  if ((uVar14 & 1) == 0) {
+    if ((RVar1 >> 0xb & 1) == 0) {
+      surface->m_targetView = 0;
     }
     else {
-      uVar14 = R_RT_DXResource_CreateRenderTargetView
-                         ((R_RT_DXResource_ViewSource *)local_348,DVar4,param_3,param_4,
-                          (char *)local_3e8.resource);
-      param_1->m_targetView = uVar14;
+      uVar13 = R_RT_DXResource_CreateRenderTargetView
+                         ((R_RT_DXResource_ViewSource *)local_348,DVar3,optionalArraySliceIndex,
+                          optionalMipLevel,(char *)local_3e8.resource);
+      surface->m_targetView = uVar13;
     }
-    if ((RVar2 >> 0xc & 1) != 0) {
+    if ((RVar1 >> 0xc & 1) != 0) {
       Profile_Begin(0x7a);
       if ((ID3D12Resource *)local_128._0_8_ == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                            0x2c2,ASSERT_TYPE_ASSERT,"(textureResource)","%s");
       }
-      local_328.field2_0x8.Texture1DArray.MipSlice = param_4;
-      if (param_4 < 0) {
+      local_328.field2_0x8.Texture1DArray.MipSlice = optionalMipLevel;
+      if (optionalMipLevel < 0) {
         local_328.field2_0x8.Texture1DArray.MipSlice = 0;
       }
       if (uStack_33e < 2) {
@@ -7270,33 +7305,34 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
       else {
         local_328.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2DARRAY;
         local_328.field2_0x8.Buffer.StructureByteStride = 0;
-        local_328.field2_0x8.Texture1DArray.FirstArraySlice = param_3;
-        if (param_3 < 0) {
+        local_328.field2_0x8.Texture1DArray.FirstArraySlice = optionalArraySliceIndex;
+        if (optionalArraySliceIndex < 0) {
           local_328.field2_0x8.Texture1DArray.FirstArraySlice = 0;
         }
         local_328.field2_0x8.Buffer.NumElements = 1;
-        if (param_3 < 0) {
+        if (optionalArraySliceIndex < 0) {
           local_328.field2_0x8.Buffer.NumElements = (uint)uStack_33e;
         }
       }
-      if ((param_4 < 0) && (param_3 < 0)) {
-        uVar14 = 0xffffffff;
+      if ((optionalMipLevel < 0) && (optionalArraySliceIndex < 0)) {
+        uVar13 = 0xffffffff;
       }
       else {
-        if (param_3 < 0) {
-          param_3 = 0;
+        if (optionalArraySliceIndex < 0) {
+          optionalArraySliceIndex = 0;
         }
-        uVar14 = (uint)uStack_33c * param_3 + local_328.field2_0x8.Texture1DArray.MipSlice;
+        uVar13 = (uint)uStack_33c * optionalArraySliceIndex +
+                 local_328.field2_0x8.Texture1DArray.MipSlice;
       }
-      local_328.Format = DVar4;
-      R_HW_CreateUnorderedAccessView((ID3D12Resource *)local_128._0_8_,uVar14,&local_328,&local_368)
+      local_328.Format = DVar3;
+      R_HW_CreateUnorderedAccessView((ID3D12Resource *)local_128._0_8_,uVar13,&local_328,&local_368)
       ;
       Profile_EndInternal((double *)0x0);
       *(ID3D12Resource **)&local_3d8->shaderRWView = local_368.rwResource;
       *(ID3D12Resource **)&(local_3d8->shaderRWView).field_0x8 = local_368.rwCounterResource;
       *(uint *)&(local_3d8->shaderRWView).field_0x10 = local_368.rwView;
       *(uint *)&(local_3d8->shaderRWView).field_0x14 = local_368.rwSubresourceToTransition;
-      if (param_1->m_subresourceToTransition != *(uint *)&(local_3d8->shaderRWView).field_0x14) {
+      if (surface->m_subresourceToTransition != *(uint *)&(local_3d8->shaderRWView).field_0x14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x379,ASSERT_TYPE_ASSERT,
@@ -7304,23 +7340,23 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
                            ,"%s");
       }
     }
-    if ((RVar2 >> 0xf & 1) != 0) {
-      pGVar8 = R_Texture_GetResidentMutable
-                         (*(GfxTextureId *)((longlong)&param_1->field19_0x438 + 0x10));
-      if ((pGVar8->field0_0x0).basemap == (ID3D12Resource *)0x0) {
+    if ((RVar1 >> 0xf & 1) != 0) {
+      pGVar7 = R_Texture_GetResidentMutable
+                         (*(GfxTextureId *)((longlong)&surface->field19_0x438 + 0x10));
+      if ((pGVar7->field0_0x0).basemap == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x37f,ASSERT_TYPE_ASSERT,"(fmaskTexture->map)","%s");
       }
-      if ((~(byte)(param_2->m_rtFlags >> 0xf) & 1) != 0) {
+      if ((~(byte)(baseSurface->m_rtFlags >> 0xf) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x2c3,ASSERT_TYPE_ASSERT,"(surface->m_rtFlags & R_RT_Flag_MS_Compressed)"
                            ,"%s");
       }
       R_RT_GetViewSourceFromImage
-                (&local_108,param_2->m_rtFlags,param_2->m_rtFlagsInternal,
-                 &(param_2->field19_0x438).m_color.m_fmaskImage);
+                (&local_108,baseSurface->m_rtFlags,baseSurface->m_rtFlagsInternal,
+                 &(baseSurface->field19_0x438).m_color.m_fmaskImage);
       local_108.m_sampleCount = '\x01';
       uStack_b8 = CONCAT62(local_108._18_6_,CONCAT11(1,local_108.m_tileMode));
       local_c8 = local_108.m_resource;
@@ -7344,16 +7380,16 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
       local_298 = 0x100000000;
       uStack_290 = 0;
       R_LockDescriptorPool(&g_descriptorPools.shaderViewPool);
-      pIVar9 = local_c8;
-      uVar14 = g_descriptorPools.shaderViewPool.freeSlot;
+      pIVar8 = local_c8;
+      uVar13 = g_descriptorPools.shaderViewPool.freeSlot;
       if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x1e8,
                            ASSERT_TYPE_ASSERT,"","Descriptor heap pool out of free slots");
       }
-      uVar13 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
-      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar13];
-      g_descriptorPools.shaderViewPool.nextSlot[uVar13] = 0;
+      uVar12 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
+      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar12];
+      g_descriptorPools.shaderViewPool.nextSlot[uVar12] = 0;
       g_descriptorPools.shaderViewPool.handle.used =
            g_descriptorPools.shaderViewPool.handle.used + 1;
       LOCK();
@@ -7362,51 +7398,51 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
       (**(code **)((g_dx.d3d12device)->_padding_ + 0x170))
                 (g_dx.d3d12device,local_c8,&local_2a8,
                  (ulonglong)
-                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar14) *
+                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar13) *
                  (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                  ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr);
-      *(undefined8 *)&(pGVar8->shaderView).field_0x8 = 0;
-      *(uint *)&(pGVar8->shaderView).field_0x8 = uVar14;
-      *(ID3D12Resource **)&pGVar8->shaderView = pIVar9;
+      *(undefined8 *)&(pGVar7->shaderView).field_0x8 = 0;
+      *(uint *)&(pGVar7->shaderView).field_0x8 = uVar13;
+      *(ID3D12Resource **)&pGVar7->shaderView = pIVar8;
     }
   }
   else {
-    uVar14 = R_RT_DXResource_CreateDepthStencilView
-                       ((R_RT_DXResource_ViewSource *)local_348,DVar4,param_3,param_4,
-                        (char *)local_3e8.resource);
-    param_1->m_targetView = uVar14;
-    if ((RVar2 & R_RT_Flag_MaskDepthOnly) != R_RT_Flag_MaskBaseOnly) {
-      DVar4 = R_D3D_GetDXGIFormatForPixelFormat
-                        (*(GfxPixelFormat *)((longlong)&param_1->field19_0x438 + 0x14));
-      DVar4 = R_D3D_MakeBindableStencilFormat(DVar4);
-      pGVar7 = R_RT_DXResource_CreateShaderTextureView
-                         (&local_d8,(R_RT_DXResource_ViewSource *)local_348,DVar4,param_3,param_4,
-                          (char *)pIVar9);
-      uVar17 = *(undefined8 *)pGVar7;
-      uVar18 = *(undefined8 *)&pGVar7->field_0x8;
-      pGVar8 = R_Texture_GetResidentMutable
-                         (*(GfxTextureId *)((longlong)&param_1->field19_0x438 + 0x10));
-      *(undefined8 *)&pGVar8->shaderView = uVar17;
-      *(undefined8 *)&(pGVar8->shaderView).field_0x8 = uVar18;
+    uVar13 = R_RT_DXResource_CreateDepthStencilView
+                       ((R_RT_DXResource_ViewSource *)local_348,DVar3,optionalArraySliceIndex,
+                        optionalMipLevel,(char *)local_3e8.resource);
+    surface->m_targetView = uVar13;
+    if ((RVar1 & R_RT_Flag_MaskDepthOnly) != R_RT_Flag_MaskBaseOnly) {
+      DVar3 = R_D3D_GetDXGIFormatForPixelFormat
+                        (*(GfxPixelFormat *)((longlong)&surface->field19_0x438 + 0x14));
+      DVar3 = R_D3D_MakeBindableStencilFormat(DVar3);
+      pGVar6 = R_RT_DXResource_CreateShaderTextureView
+                         (&local_d8,(R_RT_DXResource_ViewSource *)local_348,DVar3,
+                          optionalArraySliceIndex,optionalMipLevel,(char *)pIVar8);
+      uVar16 = *(undefined8 *)pGVar6;
+      uVar17 = *(undefined8 *)&pGVar6->field_0x8;
+      pGVar7 = R_Texture_GetResidentMutable
+                         (*(GfxTextureId *)((longlong)&surface->field19_0x438 + 0x10));
+      *(undefined8 *)&pGVar7->shaderView = uVar16;
+      *(undefined8 *)&(pGVar7->shaderView).field_0x8 = uVar17;
     }
-    R_AssignNullBuffer((ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x400));
-    (param_1->field19_0x438).m_depth.m_htileBuffer._padding_ = 0;
+    R_AssignNullBuffer((ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x400));
+    (surface->field19_0x438).m_depth.m_htileBuffer._padding_ = 0;
     R_AssignNullShaderBufferView
-              ((GfxShaderBufferView *)&(param_1->field19_0x438).m_depth.m_htileBuffer._padding_);
-    R_AssignNullShaderBufferRWView(&(param_1->field19_0x438).m_depth.m_htileBuffer.rwView);
-    R_AssignNullShaderTextureView(&(param_1->field19_0x438).m_depth.m_stencilView);
-    R_AssignNullShaderTextureRWView(&(param_1->field19_0x438).m_depth.field7_0x458.m_stencilRWView);
-    R_AssignNullShaderTextureRWView(&(param_1->field19_0x438).m_depth.field7_0x458.m_stencilRWView);
-    R_AssignNullShaderTextureView(&(param_1->field19_0x438).m_depth.m_floatView);
-    R_AssignNullShaderTextureRWView(&(param_1->field19_0x438).m_depth.field11_0x490.m_floatRWView);
-    R_AssignNullShaderTextureRWView(&(param_1->field19_0x438).m_depth.field11_0x490.m_floatRWView);
-    if (((~(byte)(RVar3 >> 5) & 1) != 0) &&
-       (iVar11 = (uint)local_378.resource, (uint)local_378.resource - 0x14 < 3)) {
-      local_3d8 = (GfxTexture *)R_Image_GetResidentPixels(&pRVar1->m_base);
-      if ((~(byte)(RVar2 >> 8) & 1) != 0) {
-        puVar16 = (uchar *)((longlong)local_3d8 + (ulonglong)param_1->m_htileOffset);
-        uVar14 = param_1->m_htileSize;
-        local_378.resource = (ID3D12Resource *)CONCAT44(local_378.resource._4_4_,uVar14);
+              ((GfxShaderBufferView *)&(surface->field19_0x438).m_depth.m_htileBuffer._padding_);
+    R_AssignNullShaderBufferRWView(&(surface->field19_0x438).m_depth.m_htileBuffer.rwView);
+    R_AssignNullShaderTextureView(&(surface->field19_0x438).m_depth.m_stencilView);
+    R_AssignNullShaderTextureRWView(&(surface->field19_0x438).m_depth.field7_0x458.m_stencilRWView);
+    R_AssignNullShaderTextureRWView(&(surface->field19_0x438).m_depth.field7_0x458.m_stencilRWView);
+    R_AssignNullShaderTextureView(&(surface->field19_0x438).m_depth.m_floatView);
+    R_AssignNullShaderTextureRWView(&(surface->field19_0x438).m_depth.field11_0x490.m_floatRWView);
+    R_AssignNullShaderTextureRWView(&(surface->field19_0x438).m_depth.field11_0x490.m_floatRWView);
+    if (((~(byte)(RVar2 >> 5) & 1) != 0) &&
+       (iVar10 = (uint)local_378.resource, (uint)local_378.resource - 0x14 < 3)) {
+      local_3d8 = (GfxTexture *)R_Image_GetResidentPixels(&rtImage->m_base);
+      if ((~(byte)(RVar1 >> 8) & 1) != 0) {
+        puVar15 = (uchar *)((longlong)local_3d8 + (ulonglong)surface->m_htileOffset);
+        uVar13 = surface->m_htileSize;
+        local_378.resource = (ID3D12Resource *)CONCAT44(local_378.resource._4_4_,uVar13);
         Profile_Begin(0x7a);
         local_a8[0] = 1;
         local_a0 = 0x10000;
@@ -7415,31 +7451,31 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
         local_84 = 1;
         local_7c = 1;
         local_78 = 4;
-        local_98 = (ulonglong)uVar14;
-        iVar6 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                          (g_dx.d3d12device,puVar16,local_a8,0x8c3);
-        if (iVar6 < 0) {
-          R_ErrorDescription(iVar6);
+        local_98 = (ulonglong)uVar13;
+        iVar5 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                          (g_dx.d3d12device,puVar15,local_a8,0x8c3);
+        if (iVar5 < 0) {
+          R_ErrorDescription(iVar5);
           Sys_Error((ObfuscateErrorText)0x14436df60);
         }
-        PIXSetDebugName((ID3D12DeviceChild *)pRVar1,(char *)local_3e8.resource);
+        PIXSetDebugName((ID3D12DeviceChild *)rtImage,(char *)local_3e8.resource);
         Profile_EndInternal((double *)0x0);
-        *(R_RT_Image **)((longlong)&param_1->field19_0x438 + 0x400) = pRVar1;
-        (param_1->field19_0x438).m_depth.m_htileBuffer._padding_ = (longlong)puVar16;
+        *(R_RT_Image **)((longlong)&surface->field19_0x438 + 0x400) = rtImage;
+        (surface->field19_0x438).m_depth.m_htileBuffer._padding_ = (longlong)puVar15;
         Profile_Begin(0x7a);
         local_300.Format = DXGI_FORMAT_R32_TYPELESS;
         local_300.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;
         local_300.field3_0x10.Buffer.FirstElement = 0;
-        uVar14 = (uint)local_378.resource >> 2;
+        uVar13 = (uint)local_378.resource >> 2;
         local_300.field3_0x10.Buffer.StructureByteStride = 0;
         local_300.field3_0x10.Buffer.Flags = D3D12_BUFFER_SRV_FLAG_RAW;
         local_300.Shader4ComponentMapping = 0x1688;
-        local_300.field3_0x10.Buffer.NumElements = uVar14;
-        R_HW_CreateShaderResourceView((ID3D12Resource *)pRVar1,&local_300,&local_378);
+        local_300.field3_0x10.Buffer.NumElements = uVar13;
+        R_HW_CreateShaderResourceView((ID3D12Resource *)rtImage,&local_300,&local_378);
         Profile_EndInternal((double *)0x0);
-        (param_1->field19_0x438).m_depth.m_htileBuffer._padding_ = (longlong)local_378.resource;
-        (param_1->field19_0x438).m_depth.m_htileBuffer._padding_ = local_378._8_8_;
-        pIVar9 = (ID3D12Resource *)(param_1->field19_0x438).m_depth.m_htileBuffer._padding_;
+        (surface->field19_0x438).m_depth.m_htileBuffer._padding_ = (longlong)local_378.resource;
+        (surface->field19_0x438).m_depth.m_htileBuffer._padding_ = local_378._8_8_;
+        pIVar8 = (ID3D12Resource *)(surface->field19_0x438).m_depth.m_htileBuffer._padding_;
         Profile_Begin(0x7a);
         local_2d8.Format = DXGI_FORMAT_R32_TYPELESS;
         local_2d8.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
@@ -7447,49 +7483,49 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
         local_2d8.field2_0x8.Buffer.StructureByteStride = 0;
         local_2d8.field2_0x8.Buffer.CounterOffsetInBytes = 0;
         local_2d8.field2_0x8.Buffer.Flags = D3D12_BUFFER_UAV_FLAG_RAW;
-        local_2d8.field2_0x8.Buffer.NumElements = uVar14;
-        R_HW_CreateUnorderedAccessView(pIVar9,0,&local_2d8,&local_240);
+        local_2d8.field2_0x8.Buffer.NumElements = uVar13;
+        R_HW_CreateUnorderedAccessView(pIVar8,0,&local_2d8,&local_240);
         Profile_EndInternal((double *)0x0);
-        *(ID3D12Resource **)&(param_1->field19_0x438).m_depth.m_htileBuffer.rwView =
+        *(ID3D12Resource **)&(surface->field19_0x438).m_depth.m_htileBuffer.rwView =
              local_240.rwResource;
-        *(ID3D12Resource **)&(param_1->field19_0x438).m_depth.m_htileBuffer.rwView.field_0x8 =
+        *(ID3D12Resource **)&(surface->field19_0x438).m_depth.m_htileBuffer.rwView.field_0x8 =
              local_240.rwCounterResource;
-        *(uint *)((longlong)&param_1->field19_0x438 + 0x430) = local_240.rwView;
-        *(uint *)((longlong)&param_1->field19_0x438 + 0x434) = local_240.rwSubresourceToTransition;
+        *(uint *)((longlong)&surface->field19_0x438 + 0x430) = local_240.rwView;
+        *(uint *)((longlong)&surface->field19_0x438 + 0x434) = local_240.rwSubresourceToTransition;
       }
-      if ((RVar2 & R_RT_Flag_MaskDepthOnly) != R_RT_Flag_MaskBaseOnly) {
+      if ((RVar1 & R_RT_Flag_MaskDepthOnly) != R_RT_Flag_MaskBaseOnly) {
         local_378.resource =
-             (ID3D12Resource *)((longlong)local_3d8 + (ulonglong)param_1->m_stencilOffset);
-        if (-1 < param_4) {
+             (ID3D12Resource *)((longlong)local_3d8 + (ulonglong)surface->m_stencilOffset);
+        if (-1 < optionalMipLevel) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                              800,ASSERT_TYPE_ASSERT,"( optionalMipLevel ) < ( 0 )",
                              "%s < %s\n\t%i, %i");
         }
-        if (-1 < param_3) {
+        if (-1 < optionalArraySliceIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                              0x321,ASSERT_TYPE_ASSERT,"( optionalArraySliceIndex ) < ( 0 )",
                              "%s < %s\n\t%i, %i");
         }
-        pIVar9 = R_RT_DXResource_CreateCustomTexture
+        pIVar8 = R_RT_DXResource_CreateCustomTexture
                            ((R_RT_DXResource_ViewSource *)local_348,(ulong64)local_378.resource,
                             DXGI_FORMAT_R8_UINT,(char *)local_3e8.resource);
-        (param_1->field19_0x438).m_depth.m_stencilTexture = pIVar9;
+        (surface->field19_0x438).m_depth.m_stencilTexture = pIVar8;
         local_368.rwResource = (ID3D12Resource *)local_348._0_8_;
         local_368.rwCounterResource = stack0xfffffffffffffcc0;
         local_368._16_8_ = _sStack_338;
         uStack_350 = uStack_330;
         truncate_cast<unsigned_char,enum_DXGI_FORMAT>(DXGI_FORMAT_R8_UINT);
-        pIVar9 = (param_1->field19_0x438).m_depth.m_stencilTexture;
+        pIVar8 = (surface->field19_0x438).m_depth.m_stencilTexture;
         Profile_Begin(0x7a);
         local_394 = (undefined1  [16])0x0;
         _local_384 = 0;
         local_37c = 0.0;
         local_3a0._0_4_ = DXGI_FORMAT_R8_UINT;
         local_3a0._8_4_ = 0x1688;
-        uVar14 = CONCAT22(0,local_368.rwCounterResource._2_2_);
-        if (uVar14 == 1) {
+        uVar13 = CONCAT22(0,local_368.rwCounterResource._2_2_);
+        if (uVar13 == 1) {
           if (local_368.rwCounterResource._2_2_ < local_368.rwView._1_1_) {
             local_3a0._4_4_ = D3D12_SRV_DIMENSION_TEXTURE2DMS;
           }
@@ -7505,7 +7541,7 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
           }
         }
         else {
-          if (uVar14 < 2) {
+          if (uVar13 < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                                ,0x1eb,ASSERT_TYPE_ASSERT,"(arraySliceCount > 1)","%s");
@@ -7520,7 +7556,7 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
             local_394._0_12_ = ZEXT412(0xffffffff) << 0x40;
             local_394._12_4_ = 0;
             uStack_380 = 0;
-            local_384 = uVar14;
+            local_384 = uVar13;
           }
           else {
             local_3a0._4_4_ = D3D12_SRV_DIMENSION_TEXTURE2DMS;
@@ -7528,85 +7564,85 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
           }
         }
         R_HW_CreateShaderResourceView
-                  (pIVar9,(D3D12_SHADER_RESOURCE_VIEW_DESC *)local_3a0,&local_250);
+                  (pIVar8,(D3D12_SHADER_RESOURCE_VIEW_DESC *)local_3a0,&local_250);
         Profile_EndInternal((double *)0x0);
-        *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x448) = local_250.resource;
-        *(undefined8 *)((longlong)&param_1->field19_0x438 + 0x450) = local_250._8_8_;
-        if ((RVar2 & R_RT_Flag_MS_4xSwizzle) == R_RT_Flag_MaskBaseOnly) {
-          pIVar9 = (param_1->field19_0x438).m_depth.m_stencilTexture;
+        *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x448) = local_250.resource;
+        *(undefined8 *)((longlong)&surface->field19_0x438 + 0x450) = local_250._8_8_;
+        if ((RVar1 & R_RT_Flag_MS_4xSwizzle) == R_RT_Flag_MaskBaseOnly) {
+          pIVar8 = (surface->field19_0x438).m_depth.m_stencilTexture;
           Profile_Begin(0x7a);
           local_1a0.Format = DXGI_FORMAT_R8_UINT;
           local_1a0._4_8_ = 4;
           local_1a0.field2_0x8.Texture1DArray.FirstArraySlice = 0;
-          R_HW_CreateUnorderedAccessView(pIVar9,0,&local_1a0,&local_210);
+          R_HW_CreateUnorderedAccessView(pIVar8,0,&local_1a0,&local_210);
           Profile_EndInternal((double *)0x0);
           local_228._16_8_ = local_210._16_8_;
           local_228.rwResource = local_210.rwResource;
           local_228.rwCounterResource = local_210.rwCounterResource;
         }
         else {
-          pIVar9 = R_RT_DXResource_CreateCustom4Texture
+          pIVar8 = R_RT_DXResource_CreateCustom4Texture
                              ((R_RT_DXResource_ViewSource *)local_348,(ulong64)local_378.resource,
                               DXGI_FORMAT_R32_UINT,(char *)local_3e8.resource);
-          (param_1->field19_0x438).m_depth.m_stencil4Texture = pIVar9;
+          (surface->field19_0x438).m_depth.m_stencil4Texture = pIVar8;
           Profile_Begin(0x7a);
           local_1c8.Format = DXGI_FORMAT_R32_UINT;
           local_1c8._4_8_ = 4;
           local_1c8.field2_0x8.Texture1DArray.FirstArraySlice = 0;
-          R_HW_CreateUnorderedAccessView(pIVar9,0,&local_1c8,&local_228);
+          R_HW_CreateUnorderedAccessView(pIVar8,0,&local_1c8,&local_228);
           Profile_EndInternal((double *)0x0);
         }
-        *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x458) = local_228.rwResource;
-        *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x460) =
+        *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x458) = local_228.rwResource;
+        *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x460) =
              local_228.rwCounterResource;
-        *(undefined8 *)((longlong)&param_1->field19_0x438 + 0x468) = local_228._16_8_;
+        *(undefined8 *)((longlong)&surface->field19_0x438 + 0x468) = local_228._16_8_;
       }
-      puVar16 = (uchar *)((longlong)local_3d8 + (ulonglong)param_1->m_textureOffset);
-      if (iVar11 == 0x14) {
-        GVar12 = GFX_PF_R16;
+      puVar15 = (uchar *)((longlong)local_3d8 + (ulonglong)surface->m_textureOffset);
+      if (iVar10 == 0x14) {
+        GVar11 = GFX_PF_R16;
       }
       else {
-        if (1 < iVar11 - 0x15U) {
+        if (1 < iVar10 - 0x15U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_util_impl.h",0x48,
                              ASSERT_TYPE_ASSERT,"",
                              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_util_impl.h(72): unhandled case %d in switch statement"
                             );
         }
-        GVar12 = GFX_PF_R32F;
+        GVar11 = GFX_PF_R32F;
       }
-      DVar4 = R_D3D_GetDXGIFormatForPixelFormat(GVar12);
-      pIVar9 = local_3e8.resource;
-      if (-1 < param_4) {
+      DVar3 = R_D3D_GetDXGIFormatForPixelFormat(GVar11);
+      pIVar8 = local_3e8.resource;
+      if (-1 < optionalMipLevel) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x341,ASSERT_TYPE_ASSERT,"( optionalMipLevel ) < ( 0 )",
                            "%s < %s\n\t%i, %i");
       }
-      if (-1 < param_3) {
+      if (-1 < optionalArraySliceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x342,ASSERT_TYPE_ASSERT,"( optionalArraySliceIndex ) < ( 0 )",
                            "%s < %s\n\t%i, %i");
       }
-      pIVar10 = R_RT_DXResource_CreateCustomTexture
-                          ((R_RT_DXResource_ViewSource *)local_348,(ulong64)puVar16,DVar4,
-                           (char *)local_3e8.resource);
-      (param_1->field19_0x438).m_depth.m_floatTexture = pIVar10;
+      pIVar9 = R_RT_DXResource_CreateCustomTexture
+                         ((R_RT_DXResource_ViewSource *)local_348,(ulong64)puVar15,DVar3,
+                          (char *)local_3e8.resource);
+      (surface->field19_0x438).m_depth.m_floatTexture = pIVar9;
       local_368.rwResource = (ID3D12Resource *)local_348._0_8_;
       local_368.rwCounterResource = stack0xfffffffffffffcc0;
       local_368._16_8_ = _sStack_338;
       uStack_350 = uStack_330;
-      truncate_cast<unsigned_char,enum_DXGI_FORMAT>(DVar4);
-      local_3d8 = (GfxTexture *)(param_1->field19_0x438).m_depth.m_floatTexture;
+      truncate_cast<unsigned_char,enum_DXGI_FORMAT>(DVar3);
+      local_3d8 = (GfxTexture *)(surface->field19_0x438).m_depth.m_floatTexture;
       Profile_Begin(0x7a);
       local_3bc = (undefined1  [16])0x0;
       _local_3ac = 0;
       local_3a4 = 0.0;
       local_3c8._8_4_ = 0x1688;
-      uVar14 = CONCAT22(0,local_368.rwCounterResource._2_2_);
-      local_3c8._0_4_ = DVar4;
-      if (uVar14 == 1) {
+      uVar13 = CONCAT22(0,local_368.rwCounterResource._2_2_);
+      local_3c8._0_4_ = DVar3;
+      if (uVar13 == 1) {
         if (local_368.rwCounterResource._2_2_ < local_368.rwView._1_1_) {
           local_3c8._4_4_ = D3D12_SRV_DIMENSION_TEXTURE2DMS;
         }
@@ -7614,7 +7650,7 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
           local_3c8._4_4_ = D3D12_SRV_DIMENSION_TEXTURE2D;
           local_3bc._12_4_ = 0;
           local_3bc._0_12_ = ZEXT412(0xffffffff) << 0x40;
-          if (DVar4 == DXGI_FORMAT_X32_TYPELESS_G8X24_UINT) {
+          if (DVar3 == DXGI_FORMAT_X32_TYPELESS_G8X24_UINT) {
             local_3bc._12_4_ = 1;
           }
         }
@@ -7625,7 +7661,7 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
         }
       }
       else {
-        if (uVar14 < 2) {
+        if (uVar13 < 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                              ,0x1eb,ASSERT_TYPE_ASSERT,"(arraySliceCount > 1)","%s");
@@ -7635,13 +7671,13 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                              ,0x1ec,ASSERT_TYPE_ASSERT,"(viewSource.m_depth == 1)","%s");
         }
-        pIVar9 = local_3e8.resource;
+        pIVar8 = local_3e8.resource;
         if (local_368.rwView._1_1_ < 2) {
           local_3c8._4_4_ = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
           local_3bc._0_12_ = ZEXT412(0xffffffff) << 0x40;
           local_3bc._12_4_ = 0;
           uStack_3a8 = 0;
-          local_3ac = uVar14;
+          local_3ac = uVar13;
         }
         else {
           local_3c8._4_4_ = D3D12_SRV_DIMENSION_TEXTURE2DMS;
@@ -7652,50 +7688,50 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
                 ((ID3D12Resource *)local_3d8,(D3D12_SHADER_RESOURCE_VIEW_DESC *)local_3c8,&local_3e8
                 );
       Profile_EndInternal((double *)0x0);
-      *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x480) = local_3e8.resource;
-      *(undefined8 *)((longlong)&param_1->field19_0x438 + 0x488) = local_3e8._8_8_;
-      if ((RVar2 & R_RT_Flag_MS_4xSwizzle) == R_RT_Flag_MaskBaseOnly) {
-        pIVar9 = (param_1->field19_0x438).m_depth.m_floatTexture;
+      *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x480) = local_3e8.resource;
+      *(undefined8 *)((longlong)&surface->field19_0x438 + 0x488) = local_3e8._8_8_;
+      if ((RVar1 & R_RT_Flag_MS_4xSwizzle) == R_RT_Flag_MaskBaseOnly) {
+        pIVar8 = (surface->field19_0x438).m_depth.m_floatTexture;
         Profile_Begin(0x7a);
         local_150._4_8_ = 4;
         local_150.field2_0x8.Texture1DArray.FirstArraySlice = 0;
-        local_150.Format = DVar4;
-        R_HW_CreateUnorderedAccessView(pIVar9,0,&local_150,&local_1e0);
+        local_150.Format = DVar3;
+        R_HW_CreateUnorderedAccessView(pIVar8,0,&local_150,&local_1e0);
         Profile_EndInternal((double *)0x0);
-        *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x490) = local_1e0.rwResource;
-        *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x498) =
+        *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x490) = local_1e0.rwResource;
+        *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x498) =
              local_1e0.rwCounterResource;
-        *(undefined8 *)((longlong)&param_1->field19_0x438 + 0x4a0) = local_1e0._16_8_;
+        *(undefined8 *)((longlong)&surface->field19_0x438 + 0x4a0) = local_1e0._16_8_;
       }
       else {
-        if (iVar11 == 0x14) {
-          GVar12 = GFX_PF_R16G16B16A16;
+        if (iVar10 == 0x14) {
+          GVar11 = GFX_PF_R16G16B16A16;
         }
         else {
-          if (1 < iVar11 - 0x15U) {
+          if (1 < iVar10 - 0x15U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_util_impl.h",
                                0x56,ASSERT_TYPE_ASSERT,"",
                                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_util_impl.h(86): unhandled case %d in switch statement"
                               );
           }
-          GVar12 = GFX_PF_R32G32B32A32F;
+          GVar11 = GFX_PF_R32G32B32A32F;
         }
-        DVar4 = R_D3D_GetDXGIFormatForPixelFormat(GVar12);
-        pIVar9 = R_RT_DXResource_CreateCustom4Texture
-                           ((R_RT_DXResource_ViewSource *)local_348,(ulong64)puVar16,DVar4,
-                            (char *)pIVar9);
-        (param_1->field19_0x438).m_depth.m_float4Texture = pIVar9;
+        DVar3 = R_D3D_GetDXGIFormatForPixelFormat(GVar11);
+        pIVar8 = R_RT_DXResource_CreateCustom4Texture
+                           ((R_RT_DXResource_ViewSource *)local_348,(ulong64)puVar15,DVar3,
+                            (char *)pIVar8);
+        (surface->field19_0x438).m_depth.m_float4Texture = pIVar8;
         Profile_Begin(0x7a);
         local_178._4_8_ = 4;
         local_178.field2_0x8.Texture1DArray.FirstArraySlice = 0;
-        local_178.Format = DVar4;
-        R_HW_CreateUnorderedAccessView(pIVar9,0,&local_178,&local_1f8);
+        local_178.Format = DVar3;
+        R_HW_CreateUnorderedAccessView(pIVar8,0,&local_178,&local_1f8);
         Profile_EndInternal((double *)0x0);
-        *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x490) = local_1f8.rwResource;
-        *(ID3D12Resource **)((longlong)&param_1->field19_0x438 + 0x498) =
+        *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x490) = local_1f8.rwResource;
+        *(ID3D12Resource **)((longlong)&surface->field19_0x438 + 0x498) =
              local_1f8.rwCounterResource;
-        *(undefined8 *)((longlong)&param_1->field19_0x438 + 0x4a0) = local_1f8._16_8_;
+        *(undefined8 *)((longlong)&surface->field19_0x438 + 0x4a0) = local_1f8._16_8_;
       }
     }
   }
@@ -7705,7 +7741,7 @@ void __cdecl R_RT_CreateDXViews(R_RT_Surface *param_1,R_RT_Surface *param_2,int 
 
 // 14234CE30  R_RT_Tracking_DumpAllocRecords_EmitLine  (gfx_d3d/r_rt_tracking_impl.h:722)
 
-void __cdecl R_RT_Tracking_DumpAllocRecords_EmitLine(char *param_1,uint param_2,void *param_3)
+void __cdecl R_RT_Tracking_DumpAllocRecords_EmitLine(char *text,uint __formal,void *__formal_2)
 
 {
   Com_Printf(8,"%s");
@@ -7721,7 +7757,8 @@ void __cdecl R_RT_Tracking_DumpAllocRecords_EmitLine(char *param_1,uint param_2,
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_RT_Tracking_DumpAllocRecords(R_RT_Tracking_AllocRecord *param_1,uint param_2)
+void __cdecl
+R_RT_Tracking_DumpAllocRecords(R_RT_Tracking_AllocRecord *allocRecords,uint allocRecordCount)
 
 {
   uint uVar1;
@@ -7741,7 +7778,7 @@ void __cdecl R_RT_Tracking_DumpAllocRecords(R_RT_Tracking_AllocRecord *param_1,u
   ulonglong local_28;
   undefined8 uStack_20;
   
-  if (param_2 != 0) {
+  if (allocRecordCount != 0) {
     uStack_20 = 0x14234cbed;
     local_28 = __security_cookie ^ (ulonglong)auStackY_50e8;
     local_5088.columnSeparator = " | ";
@@ -7753,7 +7790,7 @@ void __cdecl R_RT_Tracking_DumpAllocRecords(R_RT_Tracking_AllocRecord *param_1,u
     local_5088.headerJustify = IWString_Justify_Center;
     local_5088.topBorderChar = '-';
     local_5088.bottomBorderChar = '\0';
-    if (0xf < param_2) {
+    if (0xf < allocRecordCount) {
       uVar6 = 8;
       do {
         uVar1 = uVar6 - 4;
@@ -7781,29 +7818,29 @@ void __cdecl R_RT_Tracking_DumpAllocRecords(R_RT_Tracking_AllocRecord *param_1,u
         local_5028[(ulonglong)uVar1 + 1] = auVar2._4_4_ + 1;
         local_5028[(ulonglong)uVar1 + 2] = auVar2._8_4_ + 2;
         local_5028[(ulonglong)uVar1 + 3] = auVar2._12_4_ + 3;
-      } while (uVar3 != (param_2 & 0xfffffff0));
+      } while (uVar3 != (allocRecordCount & 0xfffffff0));
     }
     uVar6 = (uint)uVar4;
-    while (uVar6 != param_2) {
+    while (uVar6 != allocRecordCount) {
       local_5028[uVar4] = (uint)uVar4;
       uVar6 = (uint)uVar4 + 1;
       uVar4 = (ulonglong)uVar6;
     }
     local_5098.m_AllocRecordIndexLess =
          s_R_RT_Tracking_allocOrderingLessCBs[((s_R_RT_Tracking.r_rtAllocOrder)->current).integer];
-    local_5098.m_allocRecords = param_1;
-    local_5058 = param_1;
+    local_5098.m_allocRecords = allocRecords;
+    local_5058 = allocRecords;
     p_Stack_5050 = local_5098.m_AllocRecordIndexLess;
     _Var5 = std::_Pass_fn<R_RT_Tracking_AllocRecordIndexLess,0>(&local_5098);
     std::_Sort_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-              (local_5028,local_5028 + param_2,(ulonglong)param_2,
+              (local_5028,local_5028 + allocRecordCount,(ulonglong)allocRecordCount,
                (R_RT_Tracking_AllocRecordIndexLess *)(_Var5._Fn)->m_allocRecords);
     IWString_FormatTable_GetColumnWidths
-              (local_5048,local_1028,0x1000,s_R_RT_Tracking_dumpAllocColumns,5,param_2,param_1,
-               local_5088.printHeader);
+              (local_5048,local_1028,0x1000,s_R_RT_Tracking_dumpAllocColumns,5,allocRecordCount,
+               allocRecords,local_5088.printHeader);
     IWString_FormatTable
-              (local_1028,0x1000,s_R_RT_Tracking_dumpAllocColumns,5,param_2,param_1,&local_5088,
-               local_5048,local_5028);
+              (local_1028,0x1000,s_R_RT_Tracking_dumpAllocColumns,5,allocRecordCount,allocRecords,
+               &local_5088,local_5048,local_5028);
   }
   return;
 }
@@ -7814,15 +7851,15 @@ void __cdecl R_RT_Tracking_DumpAllocRecords(R_RT_Tracking_AllocRecord *param_1,u
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_RT_Tracking_DumpHeapPool(R_RT_Heap_PoolID param_1)
+void __cdecl R_RT_Tracking_DumpHeapPool(R_RT_Heap_PoolID heapPoolID)
 
 {
-  uint uVar1;
+  uint allocRecordCount;
   R_RT_Tracking_AllocRecord aRStack_20018 [4096];
   
-  uVar1 = R_RT_Heap_GetAllocRecords(aRStack_20018,param_1);
+  allocRecordCount = R_RT_Heap_GetAllocRecords(aRStack_20018,heapPoolID);
   Com_Printf(8,"%d/%d %dMB-Pool%d Heap Allocations\n");
-  R_RT_Tracking_DumpAllocRecords(aRStack_20018,uVar1);
+  R_RT_Tracking_DumpAllocRecords(aRStack_20018,allocRecordCount);
   return;
 }
 
@@ -7837,7 +7874,7 @@ void __cdecl R_RT_Tracking_DumpHeapPool(R_RT_Heap_PoolID param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_GetTotals(R_RT_Tracking_Totals *param_1)
+void __cdecl R_RT_Tracking_GetTotals(R_RT_Tracking_Totals *outTotals)
 
 {
   R_RT_Tracking_AllocRecord *pRVar1;
@@ -7871,12 +7908,12 @@ void __cdecl R_RT_Tracking_GetTotals(R_RT_Tracking_Totals *param_1)
   R_RT_Tracking_AllocRecord aRStack_20038 [4096];
   
   uStack_20040 = 0xfffffffffffffffe;
-  pRStack_20048 = param_1;
+  pRStack_20048 = outTotals;
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(aRStack_20074);
   pIVar5 = g_R_RT_ManagerSurfaceAllocator;
   uStack_20070 = 0;
   uStack_20078 = 0;
-  pRVar14 = param_1->m_surfaceTotals;
+  pRVar14 = outTotals->m_surfaceTotals;
   lStack_20060 = 0x1538caaf8;
   lStack_20050 = 5;
   do {
@@ -7996,7 +8033,7 @@ void __cdecl R_RT_Tracking_GetTotals(R_RT_Tracking_Totals *param_1)
 // global s_R_RT_common 152ea3588 HighGlobal R_RT_AllocationLockMode (1)
 // global s_iwMemRTHeapAlloc 15387fda0 HighGlobal IWMemID (8)
 
-void __cdecl R_RT_Heap_Free(void *param_1)
+void __cdecl R_RT_Heap_Free(void *mem)
 
 {
   byte bVar1;
@@ -8004,96 +8041,96 @@ void __cdecl R_RT_Heap_Free(void *param_1)
   R_RT_Heap_Block *pRVar3;
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  IWMemID IVar6;
-  bool bVar7;
-  ushort uVar8;
-  uint uVar9;
+  IWMemID allocatorID;
+  bool bVar6;
+  ushort uVar7;
+  uint uVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  uint uVar12;
   
   if (!s_R_RT_Heap.m_startuped) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x368,
                        ASSERT_TYPE_ASSERT,"(s_R_RT_Heap.m_startuped)","%s");
   }
-  bVar7 = Sys_IsMainThread();
-  if ((!bVar7) && (bVar7 = Sys_IsRenderThread(), !bVar7)) {
+  bVar6 = Sys_IsMainThread();
+  if ((!bVar6) && (bVar6 = Sys_IsRenderThread(), !bVar6)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common_impl.h",0x45,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsRenderThread())","%s");
   }
-  bVar7 = Sys_IsRenderThread();
+  bVar6 = Sys_IsRenderThread();
   if (s_R_RT_common.m_allocationLockMode !=
-      (R_RT_AllocationLockMode)(bVar7 + R_RT_AllocationLockMode_Frontend)) {
+      (R_RT_AllocationLockMode)(bVar6 + R_RT_AllocationLockMode_Frontend)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x369,
                        ASSERT_TYPE_ASSERT,"(R_RT_HaveAllocationLock())","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (mem == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x36a,
                        ASSERT_TYPE_ASSERT,"(mem)","%s");
   }
-  uVar10 = 0;
+  uVar9 = 0;
   do {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_R_RT_Heap.m_pools[uVar10].m_base) <
-        s_R_RT_Heap_pool_size[uVar10]) goto LAB_142348287;
-    uVar13 = (int)uVar10 + 1;
-    uVar10 = (ulonglong)uVar13;
-  } while (uVar13 < 4);
-  uVar10 = 4;
+    if ((ulonglong)((longlong)mem - (longlong)s_R_RT_Heap.m_pools[uVar9].m_base) <
+        s_R_RT_Heap_pool_size[uVar9]) goto LAB_142348287;
+    uVar12 = (int)uVar9 + 1;
+    uVar9 = (ulonglong)uVar12;
+  } while (uVar12 < 4);
+  uVar9 = 4;
 LAB_142348287:
-  uVar10 = uVar10 & 0xff;
-  uVar13 = g_R_RT_Heap_poolConfigs[uVar10].m_blockCountMax;
-  uVar12 = CONCAT44(0,g_R_RT_Heap_poolConfigs[uVar10].m_blockSize);
-  uVar11 = (longlong)param_1 - (longlong)s_R_RT_Heap.m_pools[uVar10].m_base;
-  pRVar3 = s_R_RT_Heap.m_pools[uVar10].m_blocks;
-  if (uVar11 % uVar12 != 0) {
+  uVar9 = uVar9 & 0xff;
+  uVar12 = g_R_RT_Heap_poolConfigs[uVar9].m_blockCountMax;
+  uVar11 = CONCAT44(0,g_R_RT_Heap_poolConfigs[uVar9].m_blockSize);
+  uVar10 = (longlong)mem - (longlong)s_R_RT_Heap.m_pools[uVar9].m_base;
+  pRVar3 = s_R_RT_Heap.m_pools[uVar9].m_blocks;
+  if (uVar10 % uVar11 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x378,
                        ASSERT_TYPE_ASSERT,"(blockOffset % blockSize == 0)","%s");
   }
   auVar4._8_8_ = 0;
-  auVar4._0_8_ = uVar12;
+  auVar4._0_8_ = uVar11;
   auVar5._8_8_ = 0;
-  auVar5._0_8_ = uVar11;
-  uVar8 = SUB162(auVar5 / auVar4,0);
-  uVar11 = (ulonglong)uVar8;
-  if (uVar13 <= uVar11) {
+  auVar5._0_8_ = uVar10;
+  uVar7 = SUB162(auVar5 / auVar4,0);
+  uVar10 = (ulonglong)uVar7;
+  if (uVar12 <= uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x33,
                        ASSERT_TYPE_ASSERT,"(index < blockCount)","%s");
   }
-  if (pRVar3[uVar11].m_commitSizeOverAlign == 0) {
+  if (pRVar3[uVar10].m_commitSizeOverAlign == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x37b,
                        ASSERT_TYPE_ASSERT,"(block->m_commitSizeOverAlign != 0)","%s");
   }
-  if (pRVar3[uVar11].m_record.m_surfaceID != 0) {
-    bVar1 = pRVar3[uVar11].m_state.field0_0x0.m_flags;
-    pRVar3[uVar11].m_record.m_surfaceID = 0;
+  if (pRVar3[uVar10].m_record.m_surfaceID != 0) {
+    bVar1 = pRVar3[uVar10].m_state.field0_0x0.m_flags;
+    pRVar3[uVar10].m_record.m_surfaceID = 0;
     if ((bVar1 & 4) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x381,
                          ASSERT_TYPE_ASSERT,"(stateFlags & R_RT_Heap_State::s_Flag_Live)","%s");
     }
     if (((bVar1 & 8) != 0) &&
-       (uVar9 = R_RT_RemoveLivePassRef
-                          (s_R_RT_Heap.m_pools + uVar10,SUB164(auVar5 / auVar4,0) & 0xffff),
-       uVar9 != 0)) {
-      pRVar3[uVar11].m_state.field0_0x0.m_flags = '\t';
+       (uVar8 = R_RT_RemoveLivePassRef
+                          (s_R_RT_Heap.m_pools + uVar9,SUB164(auVar5 / auVar4,0) & 0xffff),
+       uVar8 != 0)) {
+      pRVar3[uVar10].m_state.field0_0x0.m_flags = '\t';
       return;
     }
-    *(uchar *)&pRVar3[uVar11].m_state.field0_0x0 = '\x03';
-    *(uchar *)((longlong)&pRVar3[uVar11].m_state.field0_0x0 + 1) = '\0';
-    uVar2 = s_R_RT_Heap.m_pools[uVar10].m_abandonedRefCount;
-    if (uVar2 < uVar13) {
-      s_R_RT_Heap.m_pools[uVar10].m_abandonedRefs[uVar2] = uVar8;
-      IVar6 = s_iwMemRTHeapAlloc;
-      s_R_RT_Heap.m_pools[uVar10].m_abandonedRefCount = uVar2 + 1;
-      IWMem_Free(IVar6,param_1,0xffffffffffffffff);
+    *(uchar *)&pRVar3[uVar10].m_state.field0_0x0 = '\x03';
+    *(uchar *)((longlong)&pRVar3[uVar10].m_state.field0_0x0 + 1) = '\0';
+    uVar2 = s_R_RT_Heap.m_pools[uVar9].m_abandonedRefCount;
+    if (uVar2 < uVar12) {
+      s_R_RT_Heap.m_pools[uVar9].m_abandonedRefs[uVar2] = uVar7;
+      allocatorID = s_iwMemRTHeapAlloc;
+      s_R_RT_Heap.m_pools[uVar9].m_abandonedRefCount = uVar2 + 1;
+      IWMem_Free(allocatorID,mem,0xffffffffffffffff);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -8116,11 +8153,10 @@ LAB_142348287:
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-ID3D12Resource * __cdecl
-R_RT_DXResource_CreateHTileBuffer(ulong64 param_1,uint param_2,char *param_3)
+ID3D12Resource * __cdecl R_RT_DXResource_CreateHTileBuffer(ulong64 address,uint size,char *name)
 
 {
-  int iVar1;
+  int hr;
   undefined1 auStack_b8 [32];
   undefined8 local_98;
   GUID *local_90;
@@ -8150,14 +8186,14 @@ R_RT_DXResource_CreateHTileBuffer(ulong64 param_1,uint param_2,char *param_3)
   local_88 = &local_78;
   local_90 = &_GUID_696442be_a72e_4059_bc79_5b5c98040fad;
   local_98 = 0;
-  local_58 = (ulonglong)param_2;
-  iVar1 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,param_1,local_68,0x8c3);
-  if (iVar1 < 0) {
-    R_ErrorDescription(iVar1);
+  local_58 = (ulonglong)size;
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,address,local_68,0x8c3)
+  ;
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
-  PIXSetDebugName(local_78,param_3);
+  PIXSetDebugName(local_78,name);
   Profile_EndInternal((double *)0x0);
   return (ID3D12Resource *)local_78;
 }
@@ -8307,19 +8343,19 @@ R_RT_Tracking_GetTotalStat_Member<unsigned_int>
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-ushort __cdecl R_RT_GetSurfaceID(R_RT_Surface *param_1,ushort param_2)
+ushort __cdecl R_RT_GetSurfaceID(R_RT_Surface *surface,ushort readOnlyFlag)
 
 {
   ulonglong uVar1;
   ushort uVar2;
   
-  uVar1 = ((longlong)param_1 + (-8 - (longlong)g_R_RT_ManagerSurfaceAllocator)) / 0x940;
+  uVar1 = ((longlong)surface + (-8 - (longlong)g_R_RT_ManagerSurfaceAllocator)) / 0x940;
   if (0xfff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x40,
                        ASSERT_TYPE_ASSERT,"(index < blockCount)","%s");
   }
-  uVar2 = R_RT_SurfaceIndexToID(uVar1 & 0xffff,param_2);
+  uVar2 = R_RT_SurfaceIndexToID(uVar1 & 0xffff,readOnlyFlag);
   return uVar2;
 }
 
@@ -8485,17 +8521,17 @@ R_RT_Tracking_GetTotalStat_MemberAdd<unsigned_int>
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-R_RT_Surface * __cdecl R_RT_GetSurface(ushort param_1)
+R_RT_Surface * __cdecl R_RT_GetSurface(ushort surfaceID)
 
 {
   ulonglong uVar1;
   
-  if (param_1 == 0) {
+  if (surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                        ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
   }
-  uVar1 = (ulonglong)(ushort)((param_1 & 0x7fff) - 1);
+  uVar1 = (ulonglong)(ushort)((surfaceID & 0x7fff) - 1);
   if (0xfff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x33,
@@ -8507,17 +8543,17 @@ R_RT_Surface * __cdecl R_RT_GetSurface(ushort param_1)
 
 // 142347D20  R_RT_Heap_CreateESRAM  (gfx_d3d/r_rt_heap_impl.h:941)
 
-void __cdecl R_RT_Heap_CreateESRAM(R_RT_Heap *param_1)
+void __cdecl R_RT_Heap_CreateESRAM(R_RT_Heap *heap)
 
 {
   uchar *puVar1;
   
-  (param_1->pageRange).firstPageID = 0;
-  (param_1->pageRange).lastPageID = 0x200;
+  (heap->pageRange).firstPageID = 0;
+  (heap->pageRange).lastPageID = 0x200;
   puVar1 = Mem_ESRAM_GetBase();
-  param_1->heapMemory = puVar1;
-  *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0x2000000;
-  param_1->esram = true;
+  heap->heapMemory = puVar1;
+  *(undefined4 *)((longlong)&heap->_padding_ + 4) = 0x2000000;
+  heap->esram = true;
   return;
 }
 
@@ -8528,7 +8564,7 @@ void __cdecl R_RT_Heap_CreateESRAM(R_RT_Heap *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_ReleaseDXViews(R_RT_Surface *param_1)
+void __cdecl R_RT_ReleaseDXViews(R_RT_Surface *surface)
 
 {
   R_RT_Flags RVar1;
@@ -8538,14 +8574,14 @@ void __cdecl R_RT_ReleaseDXViews(R_RT_Surface *param_1)
   ID3D12Resource *pIVar5;
   GfxTexture *pGVar6;
   
-  RVar1 = param_1->m_rtFlags;
-  RVar2 = param_1->m_rtFlagsInternal;
-  pGVar6 = R_Texture_GetResidentMutable((param_1->m_image).m_base.textureId);
+  RVar1 = surface->m_rtFlags;
+  RVar2 = surface->m_rtFlagsInternal;
+  pGVar6 = R_Texture_GetResidentMutable((surface->m_image).m_base.textureId);
   if ((*(uint *)&(pGVar6->shaderView).field_0x8 & 0xfffffffd) != 0) {
     R_ReleaseShaderTextureView(&pGVar6->shaderView);
   }
   if ((RVar2 & R_RT_FlagInternal_Depth) == R_RT_FlagInternal_None) {
-    uVar3 = param_1->m_targetView;
+    uVar3 = surface->m_targetView;
     if (uVar3 != 0) {
       Profile_Begin(0x7b);
       R_ReleaseDescriptor(&g_descriptorPools.rtViewPool,uVar3);
@@ -8556,12 +8592,12 @@ void __cdecl R_RT_ReleaseDXViews(R_RT_Surface *param_1)
     }
     if ((RVar1 >> 0xf & 1) != 0) {
       pGVar6 = R_Texture_GetResidentMutable
-                         (*(GfxTextureId *)((longlong)&param_1->field19_0x438 + 0x10));
+                         (*(GfxTextureId *)((longlong)&surface->field19_0x438 + 0x10));
       R_ReleaseShaderTextureView(&pGVar6->shaderView);
     }
   }
   else {
-    uVar3 = param_1->m_targetView;
+    uVar3 = surface->m_targetView;
     Profile_Begin(0x7b);
     if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -8572,72 +8608,72 @@ void __cdecl R_RT_ReleaseDXViews(R_RT_Surface *param_1)
     Profile_EndInternal((double *)0x0);
     if ((char)RVar1 < '\0') {
       pGVar6 = R_Texture_GetResidentMutable
-                         (*(GfxTextureId *)((longlong)&param_1->field19_0x438 + 0x10));
+                         (*(GfxTextureId *)((longlong)&surface->field19_0x438 + 0x10));
       R_ReleaseShaderTextureView(&pGVar6->shaderView);
     }
-    if ((*(uint *)((longlong)&param_1->field19_0x438 + 0x450) & 0xfffffffd) != 0) {
-      R_ReleaseShaderTextureView(&(param_1->field19_0x438).m_depth.m_stencilView);
+    if ((*(uint *)((longlong)&surface->field19_0x438 + 0x450) & 0xfffffffd) != 0) {
+      R_ReleaseShaderTextureView(&(surface->field19_0x438).m_depth.m_stencilView);
     }
-    if ((*(uint *)((longlong)&param_1->field19_0x438 + 0x468) & 0xfffffffb) != 0) {
-      R_ReleaseShaderTextureRWView(&(param_1->field19_0x438).m_depth.field7_0x458.m_stencilRWView);
-      if ((*(uint *)((longlong)&param_1->field19_0x438 + 0x468) & 0xfffffffb) != 0) {
-        R_ReleaseShaderTextureRWView(&(param_1->field19_0x438).m_depth.field7_0x458.m_stencilRWView)
+    if ((*(uint *)((longlong)&surface->field19_0x438 + 0x468) & 0xfffffffb) != 0) {
+      R_ReleaseShaderTextureRWView(&(surface->field19_0x438).m_depth.field7_0x458.m_stencilRWView);
+      if ((*(uint *)((longlong)&surface->field19_0x438 + 0x468) & 0xfffffffb) != 0) {
+        R_ReleaseShaderTextureRWView(&(surface->field19_0x438).m_depth.field7_0x458.m_stencilRWView)
         ;
       }
     }
-    pIVar5 = (param_1->field19_0x438).m_depth.m_stencilTexture;
+    pIVar5 = (surface->field19_0x438).m_depth.m_stencilTexture;
     if (pIVar5 != (ID3D12Resource *)0x0) {
-      (param_1->field19_0x438).m_depth.m_stencilTexture = (ID3D12Resource *)0x0;
+      (surface->field19_0x438).m_depth.m_stencilTexture = (ID3D12Resource *)0x0;
       R_ReleaseAndSetNULL<ID3D12Resource>
                 (pIVar5,"surface->m_depth.m_stencilTexture",
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x3c5);
     }
-    pIVar5 = (param_1->field19_0x438).m_depth.m_stencil4Texture;
+    pIVar5 = (surface->field19_0x438).m_depth.m_stencil4Texture;
     if (pIVar5 != (ID3D12Resource *)0x0) {
-      (param_1->field19_0x438).m_depth.m_stencil4Texture = (ID3D12Resource *)0x0;
+      (surface->field19_0x438).m_depth.m_stencil4Texture = (ID3D12Resource *)0x0;
       R_ReleaseAndSetNULL<ID3D12Resource>
                 (pIVar5,"surface->m_depth.m_stencil4Texture",
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x3c7);
     }
-    if ((*(uint *)((longlong)&param_1->field19_0x438 + 0x488) & 0xfffffffd) != 0) {
-      R_ReleaseShaderTextureView(&(param_1->field19_0x438).m_depth.m_floatView);
+    if ((*(uint *)((longlong)&surface->field19_0x438 + 0x488) & 0xfffffffd) != 0) {
+      R_ReleaseShaderTextureView(&(surface->field19_0x438).m_depth.m_floatView);
     }
-    if ((*(uint *)((longlong)&param_1->field19_0x438 + 0x4a0) & 0xfffffffb) != 0) {
-      R_ReleaseShaderTextureRWView(&(param_1->field19_0x438).m_depth.field11_0x490.m_floatRWView);
-      if ((*(uint *)((longlong)&param_1->field19_0x438 + 0x4a0) & 0xfffffffb) != 0) {
-        R_ReleaseShaderTextureRWView(&(param_1->field19_0x438).m_depth.field11_0x490.m_floatRWView);
+    if ((*(uint *)((longlong)&surface->field19_0x438 + 0x4a0) & 0xfffffffb) != 0) {
+      R_ReleaseShaderTextureRWView(&(surface->field19_0x438).m_depth.field11_0x490.m_floatRWView);
+      if ((*(uint *)((longlong)&surface->field19_0x438 + 0x4a0) & 0xfffffffb) != 0) {
+        R_ReleaseShaderTextureRWView(&(surface->field19_0x438).m_depth.field11_0x490.m_floatRWView);
       }
     }
-    pIVar5 = (param_1->field19_0x438).m_depth.m_floatTexture;
+    pIVar5 = (surface->field19_0x438).m_depth.m_floatTexture;
     if (pIVar5 != (ID3D12Resource *)0x0) {
-      (param_1->field19_0x438).m_depth.m_floatTexture = (ID3D12Resource *)0x0;
+      (surface->field19_0x438).m_depth.m_floatTexture = (ID3D12Resource *)0x0;
       R_ReleaseAndSetNULL<ID3D12Resource>
                 (pIVar5,"surface->m_depth.m_floatTexture",
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x3cf);
     }
-    pIVar5 = (param_1->field19_0x438).m_depth.m_float4Texture;
+    pIVar5 = (surface->field19_0x438).m_depth.m_float4Texture;
     if (pIVar5 != (ID3D12Resource *)0x0) {
-      (param_1->field19_0x438).m_depth.m_float4Texture = (ID3D12Resource *)0x0;
+      (surface->field19_0x438).m_depth.m_float4Texture = (ID3D12Resource *)0x0;
       R_ReleaseAndSetNULL<ID3D12Resource>
                 (pIVar5,"surface->m_depth.m_float4Texture",
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x3d1);
     }
-    if (1 < *(uint *)((longlong)&param_1->field19_0x438 + 0x410)) {
+    if (1 < *(uint *)((longlong)&surface->field19_0x438 + 0x410)) {
       R_ReleaseShaderBufferView
-                ((GfxShaderBufferView *)&(param_1->field19_0x438).m_depth.m_htileBuffer._padding_);
+                ((GfxShaderBufferView *)&(surface->field19_0x438).m_depth.m_htileBuffer._padding_);
     }
-    iVar4 = *(int *)((longlong)&param_1->field19_0x438 + 0x430);
+    iVar4 = *(int *)((longlong)&surface->field19_0x438 + 0x430);
     if ((iVar4 != 3) && (iVar4 != 0)) {
-      R_ReleaseShaderBufferRWView(&(param_1->field19_0x438).m_depth.m_htileBuffer.rwView);
+      R_ReleaseShaderBufferRWView(&(surface->field19_0x438).m_depth.m_htileBuffer.rwView);
     }
-    pIVar5 = (ID3D12Resource *)(param_1->field19_0x438).m_depth.m_htileBuffer._padding_;
+    pIVar5 = (ID3D12Resource *)(surface->field19_0x438).m_depth.m_htileBuffer._padding_;
     if (pIVar5 != (ID3D12Resource *)0x0) {
-      (param_1->field19_0x438).m_depth.m_htileBuffer._padding_ = 0;
+      (surface->field19_0x438).m_depth.m_htileBuffer._padding_ = 0;
       R_ReleaseAndSetNULL<ID3D12Resource>
                 (pIVar5,"surface->m_depth.m_htileBuffer.buffer",
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x3d7);
     }
-    (param_1->field19_0x438).m_depth.m_htileBuffer._padding_ = 0;
+    (surface->field19_0x438).m_depth.m_htileBuffer._padding_ = 0;
   }
   return;
 }
@@ -8669,35 +8705,36 @@ R_RT_DXResource_CreateHTileRWView
 // 142347C20  R_RT_Heap_Create  (gfx_d3d/r_rt_heap_impl.h:952)
 
 bool __cdecl
-R_RT_Heap_Create(uint param_1,R_RT_HeapFlags param_2,char *param_3,R_RT_Heap *param_4,
-                R_RT_Tracking_AllocContext *param_5)
+R_RT_Heap_Create(uint size,R_RT_HeapFlags flags,char *name,R_RT_Heap *heap,
+                R_RT_Tracking_AllocContext *allocContext)
 
 {
-  ushort uVar1;
-  uchar *puVar2;
-  bool bVar3;
+  ushort heapIndex;
+  uchar *puVar1;
+  bool bVar2;
   
-  if ((param_2 & R_RT_HeapFlag_ESRAM) == R_RT_HeapFlag_None) {
-    if (param_1 == 0) {
+  if ((flags & R_RT_HeapFlag_ESRAM) == R_RT_HeapFlag_None) {
+    if (size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x3bf,
                          ASSERT_TYPE_ASSERT,"(size > 0)","%s");
     }
-    uVar1 = R_RT_GetHeapIndex(param_4);
-    bVar3 = false;
-    puVar2 = R_RT_Heap_AllocInternal
-                       (param_1,0xffff,uVar1,&param_4->pageRange,R_RT_Lifetime_Permanent,0,param_5);
+    heapIndex = R_RT_GetHeapIndex(heap);
+    bVar2 = false;
+    puVar1 = R_RT_Heap_AllocInternal
+                       (size,0xffff,heapIndex,&heap->pageRange,R_RT_Lifetime_Permanent,0,
+                        allocContext);
   }
   else {
-    (param_4->pageRange).lastPageID = 0x200;
-    (param_4->pageRange).firstPageID = 0;
-    bVar3 = true;
-    param_1 = 0x2000000;
-    puVar2 = Mem_ESRAM_GetBase();
+    (heap->pageRange).lastPageID = 0x200;
+    (heap->pageRange).firstPageID = 0;
+    bVar2 = true;
+    size = 0x2000000;
+    puVar1 = Mem_ESRAM_GetBase();
   }
-  param_4->heapMemory = puVar2;
-  *(uint *)((longlong)&param_4->_padding_ + 4) = param_1;
-  param_4->esram = bVar3;
+  heap->heapMemory = puVar1;
+  *(uint *)((longlong)&heap->_padding_ + 4) = size;
+  heap->esram = bVar2;
   return true;
 }
 
@@ -8708,7 +8745,8 @@ R_RT_Heap_Create(uint param_1,R_RT_HeapFlags param_2,char *param_3,R_RT_Heap *pa
 
 void __cdecl
 R_RT_Tracking_DumpSurfaceTotals
-          (R_RT_Tracking_SurfaceTotals *param_1,R_RT_Tracking_SurfaceTotals (*param_2) [5])
+          (R_RT_Tracking_SurfaceTotals *allSurfaceTotals,
+          R_RT_Tracking_SurfaceTotals (*surfaceTotals) [5])
 
 {
   uint uVar1;
@@ -8769,11 +8807,11 @@ R_RT_Tracking_DumpSurfaceTotals
   R_RT_Tracking_TotalStat local_60 [2];
   
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_short>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&param_1->m_insts);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&allSurfaceTotals->m_insts);
   local_138 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_130 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_short>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[3].m_insts);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[3].m_insts);
   local_128 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_120 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar4 = IWStaticCircularQueue<R_RT_Tracking_Totals,64,unsigned_short>::Back
@@ -8805,8 +8843,8 @@ R_RT_Tracking_DumpSurfaceTotals
                            ,ASSERT_TYPE_ASSERT,"(index < this->size)","%s");
       }
       lVar6 = (ulonglong)(s_R_RT_Tracking.m_totalsQueue.start + uVar2 & 0x3f) * 0xb8 + 0x153956b50;
-      uVar5 = (uint)*(ushort *)((ulonglong)(uint)((int)param_1 - (int)pRVar4) + lVar6) -
-              (uint)*(ushort *)((ulonglong)(((int)param_2 - (int)pRVar4) + 0x18) + lVar6);
+      uVar5 = (uint)*(ushort *)((ulonglong)(uint)((int)allSurfaceTotals - (int)pRVar4) + lVar6) -
+              (uint)*(ushort *)((ulonglong)(((int)surfaceTotals - (int)pRVar4) + 0x18) + lVar6);
       local_160 = (ulonglong)uVar5;
       if (uVar5 < uVar7) {
         uVar7 = uVar5;
@@ -8824,32 +8862,32 @@ R_RT_Tracking_DumpSurfaceTotals
   uVar7 = 0xffffffff;
   local_b0 = ((s_R_RT_Tracking.m_totalsQueue.size >> 1) + uVar10) / (ulonglong)uVar1;
   pRVar3 = R_RT_Tracking_GetTotalStat_MemberAdd<unsigned_short>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,(ushort *)param_2,
-                      &(*param_2)[1].m_insts);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,(ushort *)surfaceTotals,
+                      &(*surfaceTotals)[1].m_insts);
   local_118 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_110 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_short>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,(ushort *)param_2);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,(ushort *)surfaceTotals);
   local_108 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_100 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_short>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[1].m_insts);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[1].m_insts);
   local_f8 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_f0 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_short>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[2].m_insts);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[2].m_insts);
   local_e8 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_e0 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_short>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[4].m_insts);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[4].m_insts);
   local_d8 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_d0 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_int>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&param_1->m_sizeKB);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&allSurfaceTotals->m_sizeKB);
   local_148 = *(ulonglong *)&pRVar3->field0_0x0;
   uStack_140 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_int>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[3].m_sizeKB);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[3].m_sizeKB);
   local_158 = *(ulonglong *)&pRVar3->field0_0x0;
   uStack_150 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar4 = IWStaticCircularQueue<R_RT_Tracking_Totals,64,unsigned_short>::Back
@@ -8878,8 +8916,8 @@ R_RT_Tracking_DumpSurfaceTotals
                            ,ASSERT_TYPE_ASSERT,"(index < this->size)","%s");
       }
       lVar6 = (ulonglong)(s_R_RT_Tracking.m_totalsQueue.start + uVar1 & 0x3f) * 0xb8 + 0x153956b50;
-      uVar2 = *(int *)((ulonglong)(((int)param_1 - (int)pRVar4) + 4) + lVar6) -
-              *(int *)(lVar6 + (ulonglong)(((int)param_2 - (int)pRVar4) + 0x1c));
+      uVar2 = *(int *)((ulonglong)(((int)allSurfaceTotals - (int)pRVar4) + 4) + lVar6) -
+              *(int *)(lVar6 + (ulonglong)(((int)surfaceTotals - (int)pRVar4) + 0x1c));
       uVar10 = (ulonglong)uVar2;
       if (uVar2 < uVar7) {
         uVar7 = uVar2;
@@ -8896,23 +8934,23 @@ R_RT_Tracking_DumpSurfaceTotals
   iStack_164 = (int)(((s_R_RT_Tracking.m_totalsQueue.size >> 1) + uVar11) / (ulonglong)uVar5);
   local_170._4_4_ = uVar7;
   pRVar3 = R_RT_Tracking_GetTotalStat_MemberAdd<unsigned_int>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[0].m_sizeKB,
-                      &(*param_2)[1].m_sizeKB);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[0].m_sizeKB,
+                      &(*surfaceTotals)[1].m_sizeKB);
   local_90 = *(ulonglong *)&pRVar3->field0_0x0;
   uStack_88 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_int>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[0].m_sizeKB);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[0].m_sizeKB);
   local_80 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_78 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_int>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[1].m_sizeKB);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[1].m_sizeKB);
   local_70 = *(undefined8 *)&pRVar3->field0_0x0;
   uStack_68 = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
   pRVar3 = R_RT_Tracking_GetTotalStat_Member<unsigned_int>
-                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*param_2)[2].m_sizeKB);
+                     ((R_RT_Tracking_TotalStat *)&local_1a0._s_0,&(*surfaceTotals)[2].m_sizeKB);
   local_1a0._0_8_ = *(undefined8 *)&pRVar3->field0_0x0;
   local_1a0._8_8_ = *(undefined8 *)((longlong)&pRVar3->field0_0x0 + 8);
-  R_RT_Tracking_GetTotalStat_Member<unsigned_int>(local_60,&(*param_2)[2].m_sizeKB);
+  R_RT_Tracking_GetTotalStat_Member<unsigned_int>(local_60,&(*surfaceTotals)[2].m_sizeKB);
   local_c0 = (ulonglong)((int)(local_158 >> 0x20) + 0x3ffU >> 10);
   local_c8 = (ulonglong)((int)((ulonglong)uStack_150 >> 0x20) + 0x3ffU >> 10);
   local_a8 = (ulonglong)(local_170._4_4_ + 0x3ff >> 10);
@@ -8954,10 +8992,10 @@ R_RT_Tracking_DumpSurfaceTotals
 
 ID3D12Resource * __cdecl
 R_RT_DXResource_CreateCustomTexture
-          (R_RT_DXResource_ViewSource *param_1,ulong64 param_2,DXGI_FORMAT param_3,char *param_4)
+          (R_RT_DXResource_ViewSource *viewSource,ulong64 address,DXGI_FORMAT format,char *name)
 
 {
-  int iVar1;
+  int hr;
   undefined1 auStack_c8 [32];
   undefined8 local_a8;
   GUID *local_a0;
@@ -8974,7 +9012,7 @@ R_RT_DXResource_CreateCustomTexture
   local_80 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_c8;
   Profile_Begin(0x7a);
-  (**(code **)(*(longlong *)param_1->m_resource + 0x50))();
+  (**(code **)(*(longlong *)viewSource->m_resource + 0x50))();
   local_70 = 0;
   local_48 = 1;
   if (local_54 < 2) {
@@ -8983,14 +9021,14 @@ R_RT_DXResource_CreateCustomTexture
   local_98 = &local_88;
   local_a0 = &_GUID_696442be_a72e_4059_bc79_5b5c98040fad;
   local_a8 = 0;
-  local_58 = param_3;
-  iVar1 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,param_2,local_78,0x8c3);
-  if (iVar1 < 0) {
-    R_ErrorDescription(iVar1);
+  local_58 = format;
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,address,local_78,0x8c3)
+  ;
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
-  PIXSetDebugName(local_88,param_4);
+  PIXSetDebugName(local_88,name);
   Profile_EndInternal((double *)0x0);
   return (ID3D12Resource *)local_88;
 }
@@ -8998,11 +9036,11 @@ R_RT_DXResource_CreateCustomTexture
 
 // 142347D60  R_RT_Heap_Destroy  (gfx_d3d/r_rt_heap_impl.h:973)
 
-void __cdecl R_RT_Heap_Destroy(R_RT_Heap *param_1)
+void __cdecl R_RT_Heap_Destroy(R_RT_Heap *heap)
 
 {
-  if ((param_1->heapMemory != (uchar *)0x0) && (param_1->esram == false)) {
-    R_RT_Heap_Free(param_1->heapMemory);
+  if ((heap->heapMemory != (uchar *)0x0) && (heap->esram == false)) {
+    R_RT_Heap_Free(heap->heapMemory);
     return;
   }
   return;
@@ -9016,7 +9054,7 @@ void __cdecl R_RT_Heap_Destroy(R_RT_Heap *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_RT_Heap_ActivatePassBlocks(ushort param_1)
+void __cdecl R_RT_Heap_ActivatePassBlocks(ushort activePass)
 
 {
   byte bVar1;
@@ -9055,11 +9093,11 @@ void __cdecl R_RT_Heap_ActivatePassBlocks(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x3db,
                        ASSERT_TYPE_ASSERT,"(R_RT_HaveAllocationLock())","%s");
   }
-  if ((param_1 & 0xfff) != 0xfff) {
+  if ((activePass & 0xfff) != 0xfff) {
     local_2f0 = 0;
     local_2e8 = &g_R_RT_Heap_poolConfigs[0].m_blockCountMax;
     local_2e0 = &s_R_RT_Heap.m_pools[0].m_blocks;
-    s_R_RT_Heap.m_activePass = param_1;
+    s_R_RT_Heap.m_activePass = activePass;
     do {
       uVar2 = *(ushort *)((longlong)local_2e0 + 0x1a);
       if (uVar2 != 0) {
@@ -9111,7 +9149,7 @@ void __cdecl R_RT_Heap_ActivatePassBlocks(ushort param_1)
           if (uVar13 == 0xfff) {
             uVar12 = 0xf000;
           }
-          if ((pRVar5[uVar14].m_pass & uVar12) == (param_1 & uVar12)) {
+          if ((pRVar5[uVar14].m_pass & uVar12) == (activePass & uVar12)) {
             if (local_2c8[uVar3] != '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",
@@ -9190,10 +9228,10 @@ void __cdecl R_RT_Heap_ActivatePassBlocks(ushort param_1)
 
 ID3D12Resource * __cdecl
 R_RT_DXResource_CreateCustom4Texture
-          (R_RT_DXResource_ViewSource *param_1,ulong64 param_2,DXGI_FORMAT param_3,char *param_4)
+          (R_RT_DXResource_ViewSource *viewSource,ulong64 address,DXGI_FORMAT format,char *name)
 
 {
-  int iVar1;
+  int hr;
   undefined1 auStack_c8 [32];
   undefined8 local_a8;
   GUID *local_a0;
@@ -9210,21 +9248,21 @@ R_RT_DXResource_CreateCustom4Texture
   local_80 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_c8;
   Profile_Begin(0x7a);
-  (**(code **)(*(longlong *)param_1->m_resource + 0x50))();
+  (**(code **)(*(longlong *)viewSource->m_resource + 0x50))();
   local_70 = 0;
   local_54 = 1;
   local_48 = 5;
   local_98 = &local_88;
   local_a0 = &_GUID_696442be_a72e_4059_bc79_5b5c98040fad;
   local_a8 = 0;
-  local_58 = param_3;
-  iVar1 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,param_2,local_78,0x8c3);
-  if (iVar1 < 0) {
-    R_ErrorDescription(iVar1);
+  local_58 = format;
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,address,local_78,0x8c3)
+  ;
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
-  PIXSetDebugName(local_88,param_4);
+  PIXSetDebugName(local_88,name);
   Profile_EndInternal((double *)0x0);
   return (ID3D12Resource *)local_88;
 }
@@ -9236,7 +9274,7 @@ R_RT_DXResource_CreateCustom4Texture
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_RT_Tracking_DumpMemTotals(R_RT_Tracking_MemTotals (*param_1) [6])
+void __cdecl R_RT_Tracking_DumpMemTotals(R_RT_Tracking_MemTotals (*memTotals) [6])
 
 {
   undefined8 uVar1;
@@ -9279,7 +9317,7 @@ void __cdecl R_RT_Tracking_DumpMemTotals(R_RT_Tracking_MemTotals (*param_1) [6])
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_388;
-  puVar14 = (*param_1)[0].m_committedKB + 1;
+  puVar14 = (*memTotals)[0].m_committedKB + 1;
   lVar15 = 6;
   puVar9 = local_258;
   do {
@@ -9399,42 +9437,42 @@ R_RT_DXResource_GetLayout
 {
   XG_PLANE_LAYOUT *pXVar1;
   R_RT_Flags RVar2;
-  ushort uVar3;
-  ulong64 uVar4;
-  R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *pRVar5;
-  XG_PLANE_LAYOUT *pXVar6;
-  ushort uVar7;
-  XG_FORMAT XVar8;
-  XG_TILE_MODE XVar9;
-  long lVar10;
-  XG_PLANE_USAGE XVar11;
+  ushort objectIndex;
+  ulong64 uVar3;
+  R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey> *pRVar4;
+  XG_PLANE_LAYOUT *pXVar5;
+  ushort uVar6;
+  XG_FORMAT XVar7;
+  XG_TILE_MODE XVar8;
+  long lVar9;
+  XG_PLANE_USAGE XVar10;
+  uint uVar11;
   uint uVar12;
   uint uVar13;
   uint uVar14;
   uint uVar15;
   uint uVar16;
   uint uVar17;
-  uint uVar18;
-  XG_RESOURCE_DIMENSION XVar19;
-  ulonglong uVar20;
-  char *pcVar21;
-  XG_PLANE_LAYOUT *pXVar22;
-  XG_PLANE_LAYOUT *pXVar23;
-  ulonglong uVar24;
-  uchar uVar25;
-  XG_PLANE_LAYOUT *pXVar26;
-  ulong64 uVar27;
+  XG_RESOURCE_DIMENSION XVar18;
+  ulonglong uVar19;
+  char *error;
+  XG_PLANE_LAYOUT *pXVar20;
+  XG_PLANE_LAYOUT *pXVar21;
+  ulonglong uVar22;
+  uchar uVar23;
+  XG_PLANE_LAYOUT *pXVar24;
+  ulong64 uVar25;
+  uchar uVar26;
+  uint uVar27;
   uchar uVar28;
-  uint uVar29;
-  uchar uVar30;
-  XG_PLANE_LAYOUT *pXVar31;
-  bool bVar32;
+  XG_PLANE_LAYOUT *pXVar29;
+  bool bVar30;
+  undefined8 uVar31;
+  undefined8 uVar32;
   undefined8 uVar33;
   undefined8 uVar34;
   undefined8 uVar35;
   undefined8 uVar36;
-  undefined8 uVar37;
-  undefined8 uVar38;
   undefined1 auStackY_18e8 [32];
   ulong64 local_1898;
   XG_PLANE_LAYOUT *local_1890;
@@ -9457,26 +9495,26 @@ R_RT_DXResource_GetLayout
   local_40 = __security_cookie ^ (ulonglong)auStackY_18e8;
   local_1874 = param_3;
   local_1850 = __return_storage_ptr__;
-  XVar8 = R_D3D_GetDXGIFormatForPixelFormat(param_7);
+  XVar7 = R_D3D_GetDXGIFormatForPixelFormat(param_7);
   local_17f8.m_info.m_width = truncate_cast<unsigned_short,unsigned_int>(param_1);
-  uVar7 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-  local_17f8.m_info.m_height = uVar7;
+  uVar6 = truncate_cast<unsigned_short,unsigned_int>(param_2);
+  local_17f8.m_info.m_height = uVar6;
   local_17f8.m_info.m_arraySliceCount = truncate_cast<unsigned_short,unsigned_int>(param_4);
-  uVar28 = (uchar)param_5;
+  uVar26 = (uchar)param_5;
   if (0xff < param_5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  local_17f8.m_info.m_mipCount = uVar28;
-  if (((int)XVar8 < 0) || (0xff < XVar8)) {
+  local_17f8.m_info.m_mipCount = uVar26;
+  if (((int)XVar7 < 0) || (0xff < XVar7)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar25 = (uchar)XVar8;
-  uVar30 = (uchar)param_8;
-  local_17f8.m_info.m_format = uVar25;
+  uVar23 = (uchar)XVar7;
+  uVar28 = (uchar)param_8;
+  local_17f8.m_info.m_format = uVar23;
   if (0xff < param_8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -9484,7 +9522,7 @@ R_RT_DXResource_GetLayout
   }
   local_17f8.m_info.m_miscFlags = param_9;
   local_17f8.m_info.m_isDepth = param_10;
-  local_17f8.m_info.m_bindFlags = uVar30;
+  local_17f8.m_info.m_bindFlags = uVar28;
   if (0xff < param_6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -9494,114 +9532,114 @@ R_RT_DXResource_GetLayout
   local_17f8.m_info.m_sampleCount = (uchar)param_6;
   local_17f8.m_info.m_depth = truncate_cast<unsigned_short,unsigned_int>(param_3);
   local_1860 = 0x11fd0e09;
-  uVar29 = 0;
-  pXVar23 = (XG_PLANE_LAYOUT *)0x0;
-  uVar17 = 0;
-  pXVar26 = pXVar23;
+  uVar27 = 0;
+  pXVar21 = (XG_PLANE_LAYOUT *)0x0;
+  uVar16 = 0;
+  pXVar24 = pXVar21;
   do {
-    local_1860 = (uint)*(byte *)((longlong)&pXVar26->MipLayout[0].Slice2DSizeBytes +
+    local_1860 = (uint)*(byte *)((longlong)&pXVar24->MipLayout[0].Slice2DSizeBytes +
                                 (longlong)(&local_17f8.m_result + -1)) ^ local_1860 * 0x1000193;
-    pXVar26 = (XG_PLANE_LAYOUT *)((longlong)&pXVar26->Usage + 1);
-  } while (pXVar26 != (XG_PLANE_LAYOUT *)0x12);
-  uVar3 = s_R_RT_DXResource.layoutTable.map.buckets[local_1860 & 0x3fff].headNodeIndex;
-  while (uVar3 != 0xffff) {
-    uVar24 = (ulonglong)uVar3;
-    if ((((((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_width ==
+    pXVar24 = (XG_PLANE_LAYOUT *)((longlong)&pXVar24->Usage + 1);
+  } while (pXVar24 != (XG_PLANE_LAYOUT *)0x12);
+  objectIndex = s_R_RT_DXResource.layoutTable.map.buckets[local_1860 & 0x3fff].headNodeIndex;
+  while (objectIndex != 0xffff) {
+    uVar22 = (ulonglong)objectIndex;
+    if ((((((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_width ==
              local_17f8.m_info.m_width) &&
-           (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_height ==
-            uVar7)) &&
-          (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.
+           (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_height ==
+            uVar6)) &&
+          (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.
            m_arraySliceCount == local_17f8.m_info.m_arraySliceCount)) &&
-         (((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_mipCount
-            == uVar28 &&
-           (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_format ==
-            uVar25)) &&
-          ((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_miscFlags
+         (((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_mipCount
+            == uVar26 &&
+           (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_format ==
+            uVar23)) &&
+          ((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_miscFlags
             == param_9 &&
-           ((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_bindFlags
-             == uVar30 &&
-            ((bool)s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.
+           ((s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_bindFlags
+             == uVar28 &&
+            ((bool)s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.
                    m_isDepth == param_10)))))))) &&
-        (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_sampleCount
+        (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_sampleCount
          == (uchar)param_6)) &&
-       (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.m_depth ==
+       (s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.m_depth ==
         local_17f8.m_info.m_depth)) {
-      bVar32 = true;
+      bVar30 = true;
     }
     else {
-      bVar32 = false;
+      bVar30 = false;
     }
-    if (bVar32) {
-      if (uVar3 != 0xffff) {
+    if (bVar30) {
+      if (objectIndex != 0xffff) {
         IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
         ::Erase(&s_R_RT_DXResource.layoutTable.lruList,
-                s_R_RT_DXResource.layoutTable.allocator.blocks,uVar3,0x1000);
+                s_R_RT_DXResource.layoutTable.allocator.blocks,objectIndex,0x1000);
         IWDoublyLinkedList<unsigned_short,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>,R_RT_DXResource_HashNode<R_RT_DXResource_LayoutKey>::ListNodeAccessor>
         ::PushBack(&s_R_RT_DXResource.layoutTable.lruList,
-                   s_R_RT_DXResource.layoutTable.allocator.blocks,uVar3,0x1000);
-        if (uVar24 * 0x70 != -0x152ea35a0) {
+                   s_R_RT_DXResource.layoutTable.allocator.blocks,objectIndex,0x1000);
+        if (uVar22 * 0x70 != -0x152ea35a0) {
           if (param_11) {
-            uVar20 = (ulonglong)
-                     s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_result.
+            uVar19 = (ulonglong)
+                     s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_result.
                      m_curBankIdx + 1;
-            s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_result.
-            m_curBankIdx = (char)uVar20 + (char)(uVar20 / 3) * -3;
+            s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_result.
+            m_curBankIdx = (char)uVar19 + (char)(uVar19 / 3) * -3;
           }
-          uVar27 = s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_result.
+          uVar25 = s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_result.
                    m_bankOffsets[1];
-          uVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_result.
+          uVar3 = s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_result.
                   m_bankOffsets[2];
-          pRVar5 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar24;
-          uVar29 = (pRVar5->m_resourceKey).m_result.m_size;
-          uVar17 = (pRVar5->m_resourceKey).m_result.m_align;
+          pRVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar22;
+          uVar27 = (pRVar4->m_resourceKey).m_result.m_size;
+          uVar16 = (pRVar4->m_resourceKey).m_result.m_align;
           local_1850->m_bankOffsets[0] =
-               s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_result.
+               s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_result.
                m_bankOffsets[0];
-          local_1850->m_bankOffsets[1] = uVar27;
-          local_1850->m_bankOffsets[2] = uVar4;
-          local_1850->m_size = uVar29;
-          local_1850->m_align = uVar17;
-          pRVar5 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar24;
-          uVar35._0_4_ = (pRVar5->m_resourceKey).m_result.m_textureOffset;
-          uVar35._4_4_ = (pRVar5->m_resourceKey).m_result.m_textureSize;
-          pRVar5 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar24;
-          uVar36._0_4_ = (pRVar5->m_resourceKey).m_result.m_htileOffset;
-          uVar36._4_4_ = (pRVar5->m_resourceKey).m_result.m_htileSize;
-          pRVar5 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar24;
-          uVar37._0_4_ = (pRVar5->m_resourceKey).m_result.m_stencilOffset;
-          uVar37._4_4_ = (pRVar5->m_resourceKey).m_result.m_stencilSize;
-          pRVar5 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar24;
-          uVar38._0_4_ = (pRVar5->m_resourceKey).m_result.m_cmaskOffset;
-          uVar38._4_4_ = (pRVar5->m_resourceKey).m_result.m_cmaskSize;
-          pRVar5 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar24;
-          uVar33._0_4_ = (pRVar5->m_resourceKey).m_result.m_fmaskOffset;
-          uVar33._4_4_ = (pRVar5->m_resourceKey).m_result.m_fmaskSize;
-          pRVar5 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar24;
-          uVar34._0_2_ = (pRVar5->m_resourceKey).m_result.m_mip0TileCountX;
-          uVar34._2_2_ = (pRVar5->m_resourceKey).m_result.m_mip0TileCountY;
-          uVar34._4_1_ = (pRVar5->m_resourceKey).m_result.m_tileMode;
-          uVar34._5_1_ = (pRVar5->m_resourceKey).m_result.m_curBankIdx;
-          uVar34._6_2_ = *(undefined2 *)&(pRVar5->m_resourceKey).m_result.field_0x4e;
+          local_1850->m_bankOffsets[1] = uVar25;
+          local_1850->m_bankOffsets[2] = uVar3;
+          local_1850->m_size = uVar27;
+          local_1850->m_align = uVar16;
+          pRVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar22;
+          uVar33._0_4_ = (pRVar4->m_resourceKey).m_result.m_textureOffset;
+          uVar33._4_4_ = (pRVar4->m_resourceKey).m_result.m_textureSize;
+          pRVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar22;
+          uVar34._0_4_ = (pRVar4->m_resourceKey).m_result.m_htileOffset;
+          uVar34._4_4_ = (pRVar4->m_resourceKey).m_result.m_htileSize;
+          pRVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar22;
+          uVar35._0_4_ = (pRVar4->m_resourceKey).m_result.m_stencilOffset;
+          uVar35._4_4_ = (pRVar4->m_resourceKey).m_result.m_stencilSize;
+          pRVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar22;
+          uVar36._0_4_ = (pRVar4->m_resourceKey).m_result.m_cmaskOffset;
+          uVar36._4_4_ = (pRVar4->m_resourceKey).m_result.m_cmaskSize;
+          pRVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar22;
+          uVar31._0_4_ = (pRVar4->m_resourceKey).m_result.m_fmaskOffset;
+          uVar31._4_4_ = (pRVar4->m_resourceKey).m_result.m_fmaskSize;
+          pRVar4 = s_R_RT_DXResource.layoutTable.allocator.blocks + uVar22;
+          uVar32._0_2_ = (pRVar4->m_resourceKey).m_result.m_mip0TileCountX;
+          uVar32._2_2_ = (pRVar4->m_resourceKey).m_result.m_mip0TileCountY;
+          uVar32._4_1_ = (pRVar4->m_resourceKey).m_result.m_tileMode;
+          uVar32._5_1_ = (pRVar4->m_resourceKey).m_result.m_curBankIdx;
+          uVar32._6_2_ = *(undefined2 *)&(pRVar4->m_resourceKey).m_result.field_0x4e;
           goto LAB_14234132c;
         }
       }
       break;
     }
-    uVar3 = s_R_RT_DXResource.layoutTable.allocator.blocks[uVar24].m_resourceKey.m_info.
-            m_nextHashNodeIndex;
+    objectIndex = s_R_RT_DXResource.layoutTable.allocator.blocks[uVar22].m_resourceKey.m_info.
+                  m_nextHashNodeIndex;
   }
   Profile_Begin(0x7a);
   if (param_10) {
     local_1878 = XG_TILE_MODE_INVALID;
     local_1880 = (XG_PLANE_LAYOUT *)CONCAT44(local_1880._4_4_,0xffffffff);
-    if ((XVar8 == XG_FORMAT_D32_FLOAT) || (XVar8 == XG_FORMAT_D16_UNORM)) {
-      XVar9 = XG_TILE_MODE_COMP_DEPTH_4;
+    if ((XVar7 == XG_FORMAT_D32_FLOAT) || (XVar7 == XG_FORMAT_D16_UNORM)) {
+      XVar8 = XG_TILE_MODE_COMP_DEPTH_4;
     }
     else {
       XGComputeOptimalDepthStencilTileModes
-                (XVar8,param_1,param_2,param_4,param_6,1,0,0,&local_1878,(XG_TILE_MODE *)&local_1880
+                (XVar7,param_1,param_2,param_4,param_6,1,0,0,&local_1878,(XG_TILE_MODE *)&local_1880
                 );
-      XVar9 = local_1878;
+      XVar8 = local_1878;
       if (local_1878 != (XG_TILE_MODE)local_1880) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
@@ -9612,25 +9650,25 @@ R_RT_DXResource_GetLayout
   else if ((param_12 & R_RT_Flag_VolumetricLayoutOverride) == R_RT_Flag_MaskBaseOnly) {
     if ((param_12 >> 0x10 & 1) == 0) {
       if (local_1874 < 2) {
-        XVar19 = XG_RESOURCE_DIMENSION_TEXTURE2D;
-        uVar12 = param_4;
+        XVar18 = XG_RESOURCE_DIMENSION_TEXTURE2D;
+        uVar11 = param_4;
       }
       else {
-        XVar19 = XG_RESOURCE_DIMENSION_TEXTURE3D;
-        uVar12 = local_1874;
+        XVar18 = XG_RESOURCE_DIMENSION_TEXTURE3D;
+        uVar11 = local_1874;
       }
-      XVar9 = XGComputeOptimalTileMode(XVar19,XVar8,param_1,param_2,uVar12,param_6,param_8,param_9);
+      XVar8 = XGComputeOptimalTileMode(XVar18,XVar7,param_1,param_2,uVar11,param_6,param_8,param_9);
     }
     else {
-      XVar9 = XG_TILE_MODE_LINEAR;
+      XVar8 = XG_TILE_MODE_LINEAR;
     }
   }
   else {
-    XVar9 = XG_TILE_MODE_1D_THICK;
+    XVar8 = XG_TILE_MODE_1D_THICK;
   }
   local_1840.Width = param_1;
   local_1840.Height = param_2;
-  local_1840.Format = XVar8;
+  local_1840.Format = XVar7;
   if (local_1874 < 2) {
     local_1840.ESRAMOffsetBytes = 0;
     local_1840.ESRAMUsageBytes = 0;
@@ -9652,11 +9690,11 @@ R_RT_DXResource_GetLayout
     local_1840.Usage = XG_USAGE_DEFAULT;
     local_1840.BindFlags = param_8;
     local_1840._36_8_ = (ulonglong)param_9 << 0x20;
-    local_1840.TileMode = XVar9;
-    lVar10 = XGComputeTexture2DLayout(&local_1840,&local_1788);
-    if (-1 < lVar10) goto LAB_1423408e7;
-    R_ErrorDescription(lVar10);
-    pcVar21 = 
+    local_1840.TileMode = XVar8;
+    lVar9 = XGComputeTexture2DLayout(&local_1840,&local_1788);
+    if (-1 < lVar9) goto LAB_1423408e7;
+    R_ErrorDescription(lVar9);
+    error = 
     "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h (%i) XGComputeTexture2DLayout( &texture2DDescX, &xgLayout ) failed: %s\n"
     ;
   }
@@ -9675,15 +9713,15 @@ R_RT_DXResource_GetLayout
     local_1840.SampleDesc.Quality = param_8;
     local_1840.Usage = XG_USAGE_DEFAULT;
     local_1840.ESRAMUsageBytes = 0;
-    local_1840.ESRAMOffsetBytes = XVar9;
-    lVar10 = XGComputeTexture3DLayout((XG_TEXTURE3D_DESC *)&local_1840,&local_1788);
-    if (-1 < lVar10) goto LAB_1423408e7;
-    R_ErrorDescription(lVar10);
-    pcVar21 = 
+    local_1840.ESRAMOffsetBytes = XVar8;
+    lVar9 = XGComputeTexture3DLayout((XG_TEXTURE3D_DESC *)&local_1840,&local_1788);
+    if (-1 < lVar9) goto LAB_1423408e7;
+    R_ErrorDescription(lVar9);
+    error = 
     "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h (%i) XGComputeTexture3DLayout( &texture3DDescX, &xgLayout ) failed: %s\n"
     ;
   }
-  Sys_Error((ObfuscateErrorText)pcVar21);
+  Sys_Error((ObfuscateErrorText)error);
 LAB_1423408e7:
   if (local_1788.Planes == 0) {
                     /* WARNING: Subroutine does not return */
@@ -9694,19 +9732,19 @@ LAB_1423408e7:
   local_1888 = (XG_PLANE_LAYOUT *)0x0;
   local_1890 = (XG_PLANE_LAYOUT *)0x0;
   local_1880 = (XG_PLANE_LAYOUT *)0x0;
-  uVar27 = 0;
+  uVar25 = 0;
   local_1898 = 0;
   local_1870 = 0;
   local_1868 = 0;
   RVar2 = param_7 ^ param_12;
-  pXVar26 = pXVar23;
-  pXVar31 = pXVar23;
-  uVar12 = uVar29;
+  pXVar24 = pXVar21;
+  pXVar29 = pXVar21;
+  uVar11 = uVar27;
   if (local_1788.Planes != 0) {
     do {
-      pXVar1 = local_1788.Plane + uVar12;
-      pXVar22 = pXVar23;
-      pXVar6 = local_1880;
+      pXVar1 = local_1788.Plane + uVar11;
+      pXVar20 = pXVar21;
+      pXVar5 = local_1880;
       switch(pXVar1->Usage) {
       case XG_PLANE_USAGE_UNUSED:
       case XG_PLANE_USAGE_LUMA:
@@ -9715,25 +9753,25 @@ LAB_1423408e7:
         break;
       case XG_PLANE_USAGE_DEFAULT:
       case XG_PLANE_USAGE_DEPTH:
-        if (pXVar26 != (XG_PLANE_LAYOUT *)0x0) {
+        if (pXVar24 != (XG_PLANE_LAYOUT *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                              ,0x483,ASSERT_TYPE_ASSERT,"(!textureLayout)","%s");
         }
         local_1858 = pXVar1;
-        if (uVar27 != 0) {
+        if (uVar25 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                              ,0x486,ASSERT_TYPE_ASSERT,"(bankAddressOffset[0] == 0)","%s");
         }
         local_1898 = 0;
-        pXVar22 = local_1890;
-        uVar27 = local_1898;
-        pXVar26 = pXVar1;
-        if (((uVar12 < local_1788.Planes) && (local_1788.MipLevels != 0)) &&
-           (uVar24 = local_1788.Plane[uVar12].MipLayout[0].BankRotationAddressBitMask, uVar24 != 0))
+        pXVar20 = local_1890;
+        uVar25 = local_1898;
+        pXVar24 = pXVar1;
+        if (((uVar11 < local_1788.Planes) && (local_1788.MipLevels != 0)) &&
+           (uVar22 = local_1788.Plane[uVar11].MipLayout[0].BankRotationAddressBitMask, uVar22 != 0))
         {
-          uVar27 = uVar24 & local_1788.Plane[uVar12].MipLayout[0].BankRotationBytesPerSlice *
+          uVar25 = uVar22 & local_1788.Plane[uVar11].MipLayout[0].BankRotationBytesPerSlice *
                             (ulonglong)RVar2;
           if ((local_1870 != 0) || (local_1868 != 0)) {
                     /* WARNING: Subroutine does not return */
@@ -9742,19 +9780,19 @@ LAB_1423408e7:
                                "(bankAddressOffset[1] == 0 && bankAddressOffset[2] == 0)","%s");
           }
           local_1870 = 0;
-          if (((uVar12 < local_1788.Planes) && (local_1788.MipLevels != 0)) &&
-             (uVar24 = local_1788.Plane[uVar12].MipLayout[0].BankRotationAddressBitMask, uVar24 != 0
+          if (((uVar11 < local_1788.Planes) && (local_1788.MipLevels != 0)) &&
+             (uVar22 = local_1788.Plane[uVar11].MipLayout[0].BankRotationAddressBitMask, uVar22 != 0
              )) {
-            local_1870 = uVar24 & local_1788.Plane[uVar12].MipLayout[0].BankRotationBytesPerSlice *
+            local_1870 = uVar22 & local_1788.Plane[uVar11].MipLayout[0].BankRotationBytesPerSlice *
                                   (ulonglong)(RVar2 + R_RT_Flag_FastClear);
           }
           local_1868 = 0;
-          local_1898 = uVar27;
-          if ((uVar12 < local_1788.Planes) && (local_1788.MipLevels != 0)) {
-            uVar24 = local_1788.Plane[uVar12].MipLayout[0].BankRotationAddressBitMask;
-            pXVar23 = local_1890;
-            if (uVar24 != 0) {
-              local_1868 = uVar24 & local_1788.Plane[uVar12].MipLayout[0].BankRotationBytesPerSlice
+          local_1898 = uVar25;
+          if ((uVar11 < local_1788.Planes) && (local_1788.MipLevels != 0)) {
+            uVar22 = local_1788.Plane[uVar11].MipLayout[0].BankRotationAddressBitMask;
+            pXVar21 = local_1890;
+            if (uVar22 != 0) {
+              local_1868 = uVar22 & local_1788.Plane[uVar11].MipLayout[0].BankRotationBytesPerSlice
                                     * (ulonglong)(RVar2 + R_RT_Flag_VolumetricLayoutOverride);
             }
             goto LAB_142340c9a;
@@ -9762,34 +9800,34 @@ LAB_1423408e7:
         }
         break;
       case XG_PLANE_USAGE_COLOR_MASK:
-        bVar32 = local_1888 != (XG_PLANE_LAYOUT *)0x0;
+        bVar30 = local_1888 != (XG_PLANE_LAYOUT *)0x0;
         local_1888 = pXVar1;
-        if (bVar32) {
+        if (bVar30) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                              ,0x490,ASSERT_TYPE_ASSERT,"(!cmaskLayout)","%s");
         }
         goto LAB_142340c9a;
       case XG_PLANE_USAGE_FRAGMENT_MASK:
-        pXVar22 = pXVar1;
+        pXVar20 = pXVar1;
         local_1890 = pXVar1;
-        if (pXVar23 != (XG_PLANE_LAYOUT *)0x0) {
+        if (pXVar21 != (XG_PLANE_LAYOUT *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                              ,0x498,ASSERT_TYPE_ASSERT,"(!fmaskLayout)","%s");
         }
         break;
       case XG_PLANE_USAGE_HTILE:
-        bVar32 = pXVar31 != (XG_PLANE_LAYOUT *)0x0;
-        pXVar31 = pXVar1;
-        if (bVar32) {
+        bVar30 = pXVar29 != (XG_PLANE_LAYOUT *)0x0;
+        pXVar29 = pXVar1;
+        if (bVar30) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
                              ,0x494,ASSERT_TYPE_ASSERT,"(!htileLayout)","%s");
         }
         break;
       case XG_PLANE_USAGE_STENCIL:
-        pXVar6 = pXVar1;
+        pXVar5 = pXVar1;
         if (local_1880 != (XG_PLANE_LAYOUT *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h"
@@ -9801,29 +9839,29 @@ LAB_1423408e7:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                            0x4a6,ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
       }
-      pXVar23 = pXVar22;
+      pXVar21 = pXVar20;
 LAB_142340c9a:
-      local_1880 = pXVar6;
-      uVar12 = uVar12 + 1;
-    } while (uVar12 != local_1788.Planes);
+      local_1880 = pXVar5;
+      uVar11 = uVar11 + 1;
+    } while (uVar11 != local_1788.Planes);
   }
-  pXVar23 = local_1880;
-  XVar11 = XG_PLANE_USAGE_DEFAULT;
+  pXVar21 = local_1880;
+  XVar10 = XG_PLANE_USAGE_DEFAULT;
   if (param_10) {
-    XVar11 = XG_PLANE_USAGE_DEPTH;
+    XVar10 = XG_PLANE_USAGE_DEPTH;
   }
-  if (pXVar26->Usage != XVar11) {
+  if (pXVar24->Usage != XVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x4aa
                        ,ASSERT_TYPE_ASSERT,
                        "(textureLayout->Usage == ( isDepth ? XG_PLANE_USAGE_DEPTH : XG_PLANE_USAGE_DEFAULT ))"
                        ,"%s");
   }
-  local_1874 = truncate_cast<unsigned_int,unsigned___int64>(pXVar26->BaseOffsetBytes);
-  local_1878 = truncate_cast<unsigned_int,unsigned___int64>(pXVar26->SizeBytes);
+  local_1874 = truncate_cast<unsigned_int,unsigned___int64>(pXVar24->BaseOffsetBytes);
+  local_1878 = truncate_cast<unsigned_int,unsigned___int64>(pXVar24->SizeBytes);
   local_1880 = (XG_PLANE_LAYOUT *)((ulonglong)local_1880 & 0xffffffff00000000);
-  uVar12 = 0;
-  if (pXVar31 == (XG_PLANE_LAYOUT *)0x0) {
+  uVar11 = 0;
+  if (pXVar29 == (XG_PLANE_LAYOUT *)0x0) {
     if ((param_10) && ((param_9 & 0x100000) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
@@ -9838,37 +9876,37 @@ LAB_142340c9a:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                          0x4b5,ASSERT_TYPE_ASSERT,"(isDepth)","%s");
     }
-    if (pXVar31->Usage != XG_PLANE_USAGE_HTILE) {
+    if (pXVar29->Usage != XG_PLANE_USAGE_HTILE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                          0x4b6,ASSERT_TYPE_ASSERT,"(htileLayout->Usage == XG_PLANE_USAGE_HTILE)",
                          "%s");
     }
-    uVar12 = truncate_cast<unsigned_int,unsigned___int64>(pXVar31->BaseOffsetBytes);
-    local_1880 = (XG_PLANE_LAYOUT *)CONCAT44(local_1880._4_4_,uVar12);
-    uVar12 = truncate_cast<unsigned_int,unsigned___int64>(pXVar31->SizeBytes);
+    uVar11 = truncate_cast<unsigned_int,unsigned___int64>(pXVar29->BaseOffsetBytes);
+    local_1880 = (XG_PLANE_LAYOUT *)CONCAT44(local_1880._4_4_,uVar11);
+    uVar11 = truncate_cast<unsigned_int,unsigned___int64>(pXVar29->SizeBytes);
   }
-  uVar13 = uVar29;
-  uVar14 = uVar29;
-  if (pXVar23 != (XG_PLANE_LAYOUT *)0x0) {
+  uVar12 = uVar27;
+  uVar13 = uVar27;
+  if (pXVar21 != (XG_PLANE_LAYOUT *)0x0) {
     if (!param_10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                          0x4c3,ASSERT_TYPE_ASSERT,"(isDepth)","%s");
     }
-    if (pXVar23->Usage != XG_PLANE_USAGE_STENCIL) {
+    if (pXVar21->Usage != XG_PLANE_USAGE_STENCIL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                          0x4c4,ASSERT_TYPE_ASSERT,"(stencilLayout->Usage == XG_PLANE_USAGE_STENCIL)"
                          ,"%s");
     }
-    uVar13 = truncate_cast<unsigned_int,unsigned___int64>(pXVar23->BaseOffsetBytes);
-    uVar14 = truncate_cast<unsigned_int,unsigned___int64>(pXVar23->SizeBytes);
+    uVar12 = truncate_cast<unsigned_int,unsigned___int64>(pXVar21->BaseOffsetBytes);
+    uVar13 = truncate_cast<unsigned_int,unsigned___int64>(pXVar21->SizeBytes);
   }
   if (local_1888 == (XG_PLANE_LAYOUT *)0x0) {
-    uVar15 = uVar29;
-    uVar16 = uVar29;
-    if ((!param_10) && (uVar15 = 0, uVar16 = 0, (param_9 & 0x80000) == 0)) {
+    uVar14 = uVar27;
+    uVar15 = uVar27;
+    if ((!param_10) && (uVar14 = 0, uVar15 = 0, (param_9 & 0x80000) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                          0x4d5,ASSERT_TYPE_ASSERT,
@@ -9894,11 +9932,11 @@ LAB_142340c9a:
                          0x4cf,ASSERT_TYPE_ASSERT,
                          "(cmaskLayout->Usage == XG_PLANE_USAGE_COLOR_MASK)","%s");
     }
-    uVar15 = truncate_cast<unsigned_int,unsigned___int64>(local_1888->BaseOffsetBytes);
-    uVar16 = truncate_cast<unsigned_int,unsigned___int64>(local_1888->SizeBytes);
+    uVar14 = truncate_cast<unsigned_int,unsigned___int64>(local_1888->BaseOffsetBytes);
+    uVar15 = truncate_cast<unsigned_int,unsigned___int64>(local_1888->SizeBytes);
   }
   if (local_1890 == (XG_PLANE_LAYOUT *)0x0) {
-    if (((param_6 != 1) && (uVar29 = 0, !param_10)) && ((param_9 & 0x80000) == 0)) {
+    if (((param_6 != 1) && (uVar27 = 0, !param_10)) && ((param_9 & 0x80000) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",
                          0x4e5,ASSERT_TYPE_ASSERT,
@@ -9929,17 +9967,17 @@ LAB_142340c9a:
                          0x4df,ASSERT_TYPE_ASSERT,
                          "(fmaskLayout->Usage == XG_PLANE_USAGE_FRAGMENT_MASK)","%s");
     }
-    uVar17 = truncate_cast<unsigned_int,unsigned___int64>(local_1890->BaseOffsetBytes);
-    uVar29 = truncate_cast<unsigned_int,unsigned___int64>(local_1890->SizeBytes);
+    uVar16 = truncate_cast<unsigned_int,unsigned___int64>(local_1890->BaseOffsetBytes);
+    uVar27 = truncate_cast<unsigned_int,unsigned___int64>(local_1890->SizeBytes);
   }
   if (local_1788.MipLevels == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x4e9
                        ,ASSERT_TYPE_ASSERT,"(baseMipIndex < xgLayout.MipLevels)","%s");
   }
-  XVar9 = local_1858->MipLayout[0].TileMode;
-  uVar18 = truncate_cast<unsigned_int,unsigned___int64>(local_1788.BaseAlignmentBytes);
-  if (g_R_RT_surfaceMemoryAlignMin < uVar18) {
+  XVar8 = local_1858->MipLayout[0].TileMode;
+  uVar17 = truncate_cast<unsigned_int,unsigned___int64>(local_1788.BaseAlignmentBytes);
+  if (g_R_RT_surfaceMemoryAlignMin < uVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_dxresource_impl.h",0x4ed
                        ,ASSERT_TYPE_ASSERT,"(align <= g_R_RT_surfaceMemoryAlignMin)","%s");
@@ -9947,25 +9985,25 @@ LAB_142340c9a:
   local_17f8.m_result.m_size = truncate_cast<unsigned_int,unsigned___int64>(local_1788.SizeBytes);
   local_17f8.m_result.m_align =
        truncate_cast<unsigned_int,unsigned___int64>(local_1788.BaseAlignmentBytes);
-  pXVar23 = local_1858;
+  pXVar21 = local_1858;
   local_17f8.m_result.m_textureOffset = local_1874;
   local_17f8.m_result.m_textureSize = local_1878;
   local_17f8.m_result.m_htileOffset = (XG_TILE_MODE)local_1880;
-  local_17f8.m_result.m_htileSize = uVar12;
-  local_17f8.m_result.m_stencilOffset = uVar13;
-  local_17f8.m_result.m_stencilSize = uVar14;
-  local_17f8.m_result.m_cmaskOffset = uVar15;
-  local_17f8.m_result.m_cmaskSize = uVar16;
-  local_17f8.m_result.m_fmaskOffset = uVar17;
-  local_17f8.m_result.m_fmaskSize = uVar29;
+  local_17f8.m_result.m_htileSize = uVar11;
+  local_17f8.m_result.m_stencilOffset = uVar12;
+  local_17f8.m_result.m_stencilSize = uVar13;
+  local_17f8.m_result.m_cmaskOffset = uVar14;
+  local_17f8.m_result.m_cmaskSize = uVar15;
+  local_17f8.m_result.m_fmaskOffset = uVar16;
+  local_17f8.m_result.m_fmaskSize = uVar27;
   local_17f8.m_result.m_mip0TileCountX =
        truncate_cast<unsigned_short,unsigned_int>
                  (local_1858->MipLayout[0].PaddedWidthElements + 7 >> 3);
   local_17f8.m_result.m_mip0TileCountY =
        truncate_cast<unsigned_short,unsigned_int>
-                 (pXVar23->MipLayout[0].PaddedHeightElements + 7 >> 3);
-  local_17f8.m_result.m_tileMode = (schar)XVar9;
-  if (0xff < XVar9 + 0x80) {
+                 (pXVar21->MipLayout[0].PaddedHeightElements + 7 >> 3);
+  local_17f8.m_result.m_tileMode = (schar)XVar8;
+  if (0xff < XVar8 + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -9982,32 +10020,32 @@ LAB_142340c9a:
   local_1850->m_bankOffsets[2] = local_17f8.m_result.m_bankOffsets[2];
   local_1850->m_size = local_17f8.m_result.m_size;
   local_1850->m_align = local_17f8.m_result.m_align;
-  uVar35 = CONCAT44(local_17f8.m_result.m_textureSize,local_17f8.m_result.m_textureOffset);
-  uVar36 = CONCAT44(local_17f8.m_result.m_htileSize,local_17f8.m_result.m_htileOffset);
-  uVar37 = CONCAT44(local_17f8.m_result.m_stencilSize,local_17f8.m_result.m_stencilOffset);
-  uVar38 = CONCAT44(local_17f8.m_result.m_cmaskSize,local_17f8.m_result.m_cmaskOffset);
-  uVar33 = CONCAT44(local_17f8.m_result.m_fmaskSize,local_17f8.m_result.m_fmaskOffset);
-  uVar34 = CONCAT26(local_17f8.m_result._78_2_,
+  uVar33 = CONCAT44(local_17f8.m_result.m_textureSize,local_17f8.m_result.m_textureOffset);
+  uVar34 = CONCAT44(local_17f8.m_result.m_htileSize,local_17f8.m_result.m_htileOffset);
+  uVar35 = CONCAT44(local_17f8.m_result.m_stencilSize,local_17f8.m_result.m_stencilOffset);
+  uVar36 = CONCAT44(local_17f8.m_result.m_cmaskSize,local_17f8.m_result.m_cmaskOffset);
+  uVar31 = CONCAT44(local_17f8.m_result.m_fmaskSize,local_17f8.m_result.m_fmaskOffset);
+  uVar32 = CONCAT26(local_17f8.m_result._78_2_,
                     CONCAT15(local_17f8.m_result.m_curBankIdx,
                              CONCAT14(local_17f8.m_result.m_tileMode,
                                       CONCAT22(local_17f8.m_result.m_mip0TileCountY,
                                                local_17f8.m_result.m_mip0TileCountX))));
 LAB_14234132c:
-  local_1850->m_textureOffset = (int)uVar35;
-  local_1850->m_textureSize = (int)((ulonglong)uVar35 >> 0x20);
-  local_1850->m_htileOffset = (int)uVar36;
-  local_1850->m_htileSize = (int)((ulonglong)uVar36 >> 0x20);
-  local_1850->m_stencilOffset = (int)uVar37;
-  local_1850->m_stencilSize = (int)((ulonglong)uVar37 >> 0x20);
-  local_1850->m_cmaskOffset = (int)uVar38;
-  local_1850->m_cmaskSize = (int)((ulonglong)uVar38 >> 0x20);
-  local_1850->m_fmaskOffset = (int)uVar33;
-  local_1850->m_fmaskSize = (int)((ulonglong)uVar33 >> 0x20);
-  local_1850->m_mip0TileCountX = (short)uVar34;
-  local_1850->m_mip0TileCountY = (short)((ulonglong)uVar34 >> 0x10);
-  local_1850->m_tileMode = (char)((ulonglong)uVar34 >> 0x20);
-  local_1850->m_curBankIdx = (char)((ulonglong)uVar34 >> 0x28);
-  *(short *)&local_1850->field_0x4e = (short)((ulonglong)uVar34 >> 0x30);
+  local_1850->m_textureOffset = (int)uVar33;
+  local_1850->m_textureSize = (int)((ulonglong)uVar33 >> 0x20);
+  local_1850->m_htileOffset = (int)uVar34;
+  local_1850->m_htileSize = (int)((ulonglong)uVar34 >> 0x20);
+  local_1850->m_stencilOffset = (int)uVar35;
+  local_1850->m_stencilSize = (int)((ulonglong)uVar35 >> 0x20);
+  local_1850->m_cmaskOffset = (int)uVar36;
+  local_1850->m_cmaskSize = (int)((ulonglong)uVar36 >> 0x20);
+  local_1850->m_fmaskOffset = (int)uVar31;
+  local_1850->m_fmaskSize = (int)((ulonglong)uVar31 >> 0x20);
+  local_1850->m_mip0TileCountX = (short)uVar32;
+  local_1850->m_mip0TileCountY = (short)((ulonglong)uVar32 >> 0x10);
+  local_1850->m_tileMode = (char)((ulonglong)uVar32 >> 0x20);
+  local_1850->m_curBankIdx = (char)((ulonglong)uVar32 >> 0x28);
+  *(short *)&local_1850->field_0x4e = (short)((ulonglong)uVar32 >> 0x30);
   return local_1850;
 }
 
@@ -10016,11 +10054,11 @@ LAB_14234132c:
 
 _Really_trivial_ptr_iterator_tag __cdecl
 std::_Ptr_copy_cat<R_RT_Tracking_AllocRecord,R_RT_Tracking_AllocRecord>
-          (R_RT_Tracking_AllocRecord **param_1,R_RT_Tracking_AllocRecord **param_2)
+          (R_RT_Tracking_AllocRecord **__formal,R_RT_Tracking_AllocRecord **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -10125,13 +10163,13 @@ R_RT_Handle * __cdecl R_RT_ConstructUnionHandle(R_RT_Handle *__return_storage_pt
 
 // 142347A50  R_RT_Heap_BackendPassBegin  (gfx_d3d/r_rt_heap_impl.h:1116)
 
-void __cdecl R_RT_Heap_BackendPassBegin(ushort param_1)
+void __cdecl R_RT_Heap_BackendPassBegin(ushort pass)
 
 {
   R_RT_AllocationLockSentry local_res10 [12];
   
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res10);
-  R_RT_Heap_ActivatePassBlocks(param_1);
+  R_RT_Heap_ActivatePassBlocks(pass);
   R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res10);
   return;
 }
@@ -10143,19 +10181,21 @@ void __cdecl R_RT_Tracking_Dump(void)
 
 {
   int iVar1;
-  R_RT_Tracking_Totals *pRVar2;
+  R_RT_Tracking_Totals *allSurfaceTotals;
+  int iVar2;
   int iVar3;
-  int iVar4;
   R_RT_AllocationLockSentry local_res8 [4];
   
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res8);
-  pRVar2 = IWStaticCircularQueue<R_RT_Tracking_Totals,64,unsigned_short>::Back
-                     (&s_R_RT_Tracking.m_totalsQueue);
+  allSurfaceTotals =
+       IWStaticCircularQueue<R_RT_Tracking_Totals,64,unsigned_short>::Back
+                 (&s_R_RT_Tracking.m_totalsQueue);
   Com_Printf(8,"\n------------ Surface Totals ------------\n");
-  R_RT_Tracking_DumpSurfaceTotals(&pRVar2->m_allSurfaceTotals,&pRVar2->m_surfaceTotals);
+  R_RT_Tracking_DumpSurfaceTotals
+            (&allSurfaceTotals->m_allSurfaceTotals,&allSurfaceTotals->m_surfaceTotals);
   Com_Printf(8,"\n");
   Com_Printf(8,"\n------------ Memory Totals ------------\n");
-  R_RT_Tracking_DumpMemTotals(&pRVar2->m_memTotals);
+  R_RT_Tracking_DumpMemTotals(&allSurfaceTotals->m_memTotals);
   Com_Printf(8,"\n");
   Com_Printf(8,"\n------------ ESRAM Frame Totals ------------\n");
   Com_Printf(8,"%3d Requests:  %3dMB\n");
@@ -10163,20 +10203,20 @@ void __cdecl R_RT_Tracking_Dump(void)
   Com_Printf(8,"%3.0f%% Success-Rate (%3.0f%% by size)\n");
   Com_Printf(8,"\n");
   Com_Printf(8,"\n------------ Surface Records ------------\n\n");
-  iVar3 = 0;
+  iVar2 = 0;
   iVar1 = 0;
   do {
-    iVar4 = iVar1;
-    R_RT_Tracking_DumpSurfacePool(8,(R_RT_Tracking_SurfacePoolID)iVar4);
+    iVar3 = iVar1;
+    R_RT_Tracking_DumpSurfacePool(8,(R_RT_Tracking_SurfacePoolID)iVar3);
     Com_Printf(8,"\n");
-    iVar1 = iVar4 + 1;
-  } while (iVar4 + 1 != 5);
-  Com_Printf(iVar4 + 4,"\n------------ Heap Allocations ------------\n\n");
+    iVar1 = iVar3 + 1;
+  } while (iVar3 + 1 != 5);
+  Com_Printf(iVar3 + 4,"\n------------ Heap Allocations ------------\n\n");
   do {
-    R_RT_Tracking_DumpHeapPool((R_RT_Heap_PoolID)iVar3);
+    R_RT_Tracking_DumpHeapPool((R_RT_Heap_PoolID)iVar2);
     Com_Printf(8,"\n");
-    iVar3 = iVar3 + 1;
-  } while (iVar3 != 4);
+    iVar2 = iVar2 + 1;
+  } while (iVar2 != 4);
   R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res8);
   return;
 }
@@ -10185,7 +10225,7 @@ void __cdecl R_RT_Tracking_Dump(void)
 // 142347AA0  R_RT_Heap_BackendPassEnd  (gfx_d3d/r_rt_heap_impl.h:1127)
 // global s_R_RT_Heap 1538890e2 HighGlobal ushort (2)
 
-void __cdecl R_RT_Heap_BackendPassEnd(ushort param_1)
+void __cdecl R_RT_Heap_BackendPassEnd(ushort pass)
 
 {
   uint uVar1;
@@ -10195,7 +10235,7 @@ void __cdecl R_RT_Heap_BackendPassEnd(ushort param_1)
   R_RT_AllocationLockSentry local_res8 [4];
   
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res8);
-  if (s_R_RT_Heap.m_activePass != param_1) {
+  if (s_R_RT_Heap.m_activePass != pass) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x46f,
                        ASSERT_TYPE_ASSERT,"(s_R_RT_Heap.m_activePass == pass)","%s");
@@ -10206,7 +10246,7 @@ void __cdecl R_RT_Heap_BackendPassEnd(ushort param_1)
     uVar2 = 0;
     if (*puVar3 != 0) {
       do {
-        if ((*(R_RT_Heap_PassRef **)(puVar3 + -5))[uVar2].m_pass == param_1) {
+        if ((*(R_RT_Heap_PassRef **)(puVar3 + -5))[uVar2].m_pass == pass) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x47d
                              ,ASSERT_TYPE_ASSERT,"(passRef->m_pass != pass)",
@@ -10334,7 +10374,7 @@ R_RT_Tracking_GenerateDebugDrawStats(R_RT_Tracking_DebugDrawStats *__return_stor
 // global s_R_RT_Tracking 153959a58 HighGlobal long (4)
 // ptradd PTRSUB 153942b20 40 1
 
-bool __cdecl R_RT_Tracking_AsyncGetDebugDrawStats(R_RT_Tracking_DebugDrawStats *param_1)
+bool __cdecl R_RT_Tracking_AsyncGetDebugDrawStats(R_RT_Tracking_DebugDrawStats *outDebugDrawStats)
 
 {
   undefined8 uVar1;
@@ -10350,11 +10390,11 @@ bool __cdecl R_RT_Tracking_AsyncGetDebugDrawStats(R_RT_Tracking_DebugDrawStats *
       uVar2 = *(undefined8 *)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_committedMB.field0_0x0;
       uVar3 = *(undefined8 *)
                ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_committedMB.field0_0x0 + 8);
-      *(undefined8 *)&(param_1->m_surfaces).field0_0x0 =
+      *(undefined8 *)&(outDebugDrawStats->m_surfaces).field0_0x0 =
            *(undefined8 *)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_surfaces.field0_0x0;
-      *(undefined8 *)((longlong)&(param_1->m_surfaces).field0_0x0 + 8) = uVar1;
-      *(undefined8 *)&(param_1->m_committedMB).field0_0x0 = uVar2;
-      *(undefined8 *)((longlong)&(param_1->m_committedMB).field0_0x0 + 8) = uVar3;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_surfaces).field0_0x0 + 8) = uVar1;
+      *(undefined8 *)&(outDebugDrawStats->m_committedMB).field0_0x0 = uVar2;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_committedMB).field0_0x0 + 8) = uVar3;
       uVar1 = *(undefined8 *)
                ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_heapCommittedMB.field0_0x0 + 8)
       ;
@@ -10362,11 +10402,11 @@ bool __cdecl R_RT_Tracking_AsyncGetDebugDrawStats(R_RT_Tracking_DebugDrawStats *
       uVar3 = *(undefined8 *)
                ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_deadCommittedMB.field0_0x0 + 4)
       ;
-      *(undefined8 *)&(param_1->m_heapCommittedMB).field0_0x0 =
+      *(undefined8 *)&(outDebugDrawStats->m_heapCommittedMB).field0_0x0 =
            *(undefined8 *)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_heapCommittedMB.field0_0x0;
-      *(undefined8 *)((longlong)&(param_1->m_heapCommittedMB).field0_0x0 + 8) = uVar1;
-      *(undefined8 *)&param_1->m_heapReservedMB = uVar2;
-      *(undefined8 *)((longlong)&(param_1->m_deadCommittedMB).field0_0x0 + 4) = uVar3;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_heapCommittedMB).field0_0x0 + 8) = uVar1;
+      *(undefined8 *)&outDebugDrawStats->m_heapReservedMB = uVar2;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_deadCommittedMB).field0_0x0 + 4) = uVar3;
       uVar1 = *(undefined8 *)
                ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_esramRequestMB.field0_0x0 + 4);
       uVar2 = *(undefined8 *)
@@ -10374,12 +10414,12 @@ bool __cdecl R_RT_Tracking_AsyncGetDebugDrawStats(R_RT_Tracking_DebugDrawStats *
                );
       uVar3 = *(undefined8 *)
                ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_esramSuccessMB.field0_0x0 + 4);
-      *(undefined8 *)((longlong)&(param_1->m_deadCommittedMB).field0_0x0 + 0xc) =
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_deadCommittedMB).field0_0x0 + 0xc) =
            *(undefined8 *)
             ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_deadCommittedMB.field0_0x0 + 0xc);
-      *(undefined8 *)((longlong)&(param_1->m_esramRequestMB).field0_0x0 + 4) = uVar1;
-      *(undefined8 *)((longlong)&(param_1->m_esramRequestMB).field0_0x0 + 0xc) = uVar2;
-      *(undefined8 *)((longlong)&(param_1->m_esramSuccessMB).field0_0x0 + 4) = uVar3;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_esramRequestMB).field0_0x0 + 4) = uVar1;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_esramRequestMB).field0_0x0 + 0xc) = uVar2;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_esramSuccessMB).field0_0x0 + 4) = uVar3;
       uVar1 = *(undefined8 *)
                ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_esramRequests.field0_0x0 + 4);
       uVar2 = *(undefined8 *)
@@ -10387,13 +10427,13 @@ bool __cdecl R_RT_Tracking_AsyncGetDebugDrawStats(R_RT_Tracking_DebugDrawStats *
       ;
       uVar3 = *(undefined8 *)
                ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_esramSuccesses.field0_0x0 + 4);
-      *(undefined8 *)((longlong)&(param_1->m_esramSuccessMB).field0_0x0 + 0xc) =
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_esramSuccessMB).field0_0x0 + 0xc) =
            *(undefined8 *)
             ((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar4].m_esramSuccessMB.field0_0x0 + 0xc);
-      *(undefined8 *)((longlong)&(param_1->m_esramRequests).field0_0x0 + 4) = uVar1;
-      *(undefined8 *)((longlong)&(param_1->m_esramRequests).field0_0x0 + 0xc) = uVar2;
-      *(undefined8 *)((longlong)&(param_1->m_esramSuccesses).field0_0x0 + 4) = uVar3;
-      (param_1->m_esramSuccesses).field0_0x0._s_0.m_avg =
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_esramRequests).field0_0x0 + 4) = uVar1;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_esramRequests).field0_0x0 + 0xc) = uVar2;
+      *(undefined8 *)((longlong)&(outDebugDrawStats->m_esramSuccesses).field0_0x0 + 4) = uVar3;
+      (outDebugDrawStats->m_esramSuccesses).field0_0x0._s_0.m_avg =
            s_R_RT_Tracking.m_debugDrawStats[uVar4].m_esramSuccesses.field0_0x0._s_0.m_avg;
       return true;
     }
@@ -10405,7 +10445,8 @@ bool __cdecl R_RT_Tracking_AsyncGetDebugDrawStats(R_RT_Tracking_DebugDrawStats *
 // 142348580  R_RT_Heap_GetAllocRecords  (gfx_d3d/r_rt_heap_impl.h:1165)
 // global s_R_RT_common 152ea3588 HighGlobal R_RT_AllocationLockMode (1)
 
-uint __cdecl R_RT_Heap_GetAllocRecords(R_RT_Tracking_AllocRecord *param_1,R_RT_Heap_PoolID param_2)
+uint __cdecl
+R_RT_Heap_GetAllocRecords(R_RT_Tracking_AllocRecord *outAllocRecords,R_RT_Heap_PoolID heapPoolID)
 
 {
   char *pcVar1;
@@ -10436,9 +10477,9 @@ uint __cdecl R_RT_Heap_GetAllocRecords(R_RT_Tracking_AllocRecord *param_1,R_RT_H
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(R_RT_HaveAllocationLock())","%s");
   }
-  pRVar7 = s_R_RT_Heap.m_pools[param_2].m_blocks;
-  pRVar8 = pRVar7 + g_R_RT_Heap_poolConfigs[param_2].m_blockCountMax;
-  pRVar10 = param_1;
+  pRVar7 = s_R_RT_Heap.m_pools[heapPoolID].m_blocks;
+  pRVar8 = pRVar7 + g_R_RT_Heap_poolConfigs[heapPoolID].m_blockCountMax;
+  pRVar10 = outAllocRecords;
   if (pRVar7 != pRVar8) {
     pRVar6 = &pRVar7->m_record;
     do {
@@ -10460,8 +10501,8 @@ uint __cdecl R_RT_Heap_GetAllocRecords(R_RT_Tracking_AllocRecord *param_1,R_RT_H
       pRVar6 = pRVar6 + 3;
     } while (pRVar7 != pRVar8);
   }
-  uVar9 = (uint)((longlong)pRVar10 - (longlong)param_1 >> 5);
-  if (uVar9 != s_R_RT_Heap.m_pools[param_2].m_allocBlockCount) {
+  uVar9 = (uint)((longlong)pRVar10 - (longlong)outAllocRecords >> 5);
+  if (uVar9 != s_R_RT_Heap.m_pools[heapPoolID].m_allocBlockCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x499,
                        ASSERT_TYPE_ASSERT,"(allocRecordCount == pool->m_allocBlockCount)","%s");
@@ -10580,74 +10621,74 @@ void __cdecl R_RT_Tracking_Shutdown(void)
 
 uchar * __cdecl
 R_RT_AllocResourceMemory
-          (uint param_1,ushort param_2,R_RT_Surface *param_3,R_RT_Flags param_4,
-          R_RT_FlagsInternal param_5,char *param_6,ushort param_7,char *param_8)
+          (uint size,ushort tiledPlacementIndex,R_RT_Surface *surface,R_RT_Flags rtFlags,
+          R_RT_FlagsInternal rtFlagsInternal,char *name,ushort frontendPass,char *location)
 
 {
   uint *puVar1;
   R_RT_Tracking_ESRAMFrameTotals *pRVar2;
-  byte bVar3;
-  ushort uVar4;
-  uchar *puVar5;
-  ushort uVar6;
+  byte allocatorIndex;
+  ushort uVar3;
+  uchar *puVar4;
+  ushort pass;
   R_RT_Tracking_AllocContext local_58;
   
-  uVar4 = R_RT_GetSurfaceID(param_3,0);
-  bVar3 = 0xff;
-  if ((param_4 & R_RT_Flag_MaskESRAM) != R_RT_Flag_MaskBaseOnly) {
-    uVar6 = s_R_RT_ManagerInternal.m_activePass;
-    if (param_7 != 0) {
-      uVar6 = param_7;
+  uVar3 = R_RT_GetSurfaceID(surface,0);
+  allocatorIndex = 0xff;
+  if ((rtFlags & R_RT_Flag_MaskESRAM) != R_RT_Flag_MaskBaseOnly) {
+    pass = s_R_RT_ManagerInternal.m_activePass;
+    if (frontendPass != 0) {
+      pass = frontendPass;
     }
-    if (uVar6 == 0) {
+    if (pass == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x4c0,
                          ASSERT_TYPE_ASSERT,"(pass)","%s");
     }
-    bVar3 = R_RT_ESRAM_FindOrAddAllocatorForPass(uVar6);
+    allocatorIndex = R_RT_ESRAM_FindOrAddAllocatorForPass(pass);
   }
-  param_3->m_allocSize = param_1;
-  if (((param_4 & R_RT_Flag_MaskESRAM) != R_RT_Flag_MaskBaseOnly) &&
+  surface->m_allocSize = size;
+  if (((rtFlags & R_RT_Flag_MaskESRAM) != R_RT_Flag_MaskBaseOnly) &&
      (g_R_RT_ESRAM.m_base != (uchar *)0x0)) {
-    local_58.m_name = param_6;
-    local_58.m_location = param_8;
-    local_58.m_surfaceID = uVar4;
-    puVar5 = R_RT_ESRAM_Alloc(bVar3,false,param_1,&local_58);
-    if (0xf < bVar3) {
+    local_58.m_name = name;
+    local_58.m_location = location;
+    local_58.m_surfaceID = uVar3;
+    puVar4 = R_RT_ESRAM_Alloc(allocatorIndex,false,size,&local_58);
+    if (0xf < allocatorIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x1af,
                          ASSERT_TYPE_ASSERT,
                          "(allocatorIndex < ( sizeof( *array_counter( s_R_RT_ESRAM_Internal.m_allocators ) ) + 0 ))"
                          ,"%s");
     }
-    if (s_R_RT_ESRAM_Internal.m_allocators[bVar3].m_pass == 0) {
+    if (s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_pass == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x1b1,
                          ASSERT_TYPE_ASSERT,"(allocator->m_pass != g_R_RT_Pass_null)","%s");
     }
-    puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[bVar3].m_frameTotals.m_requests;
+    puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals.m_requests;
     *puVar1 = *puVar1 + 1;
-    pRVar2 = &s_R_RT_ESRAM_Internal.m_allocators[bVar3].m_frameTotals;
-    pRVar2->m_requestKB = pRVar2->m_requestKB + (param_1 >> 10);
-    if (puVar5 != (uchar *)0x0) {
-      puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[bVar3].m_frameTotals.m_successKB;
-      *puVar1 = *puVar1 + (param_1 >> 10);
-      puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[bVar3].m_frameTotals.m_successes;
+    pRVar2 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals;
+    pRVar2->m_requestKB = pRVar2->m_requestKB + (size >> 10);
+    if (puVar4 != (uchar *)0x0) {
+      puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals.m_successKB;
+      *puVar1 = *puVar1 + (size >> 10);
+      puVar1 = &s_R_RT_ESRAM_Internal.m_allocators[allocatorIndex].m_frameTotals.m_successes;
       *puVar1 = *puVar1 + 1;
-      param_3->m_esramAllocatorIndex = bVar3;
-      return puVar5;
+      surface->m_esramAllocatorIndex = allocatorIndex;
+      return puVar4;
     }
-    if ((param_4 & R_RT_Flag_DemandESRAM) != R_RT_Flag_MaskBaseOnly) {
+    if ((rtFlags & R_RT_Flag_DemandESRAM) != R_RT_Flag_MaskBaseOnly) {
       R_WarnOncePerFrame(R_WARN_RT_ESRAM_SPILL);
     }
   }
-  local_58.m_name = param_6;
-  local_58.m_location = param_8;
-  local_58.m_surfaceID = uVar4;
-  puVar5 = R_RT_Heap_AllocInternal
-                     (param_1,param_2,0,(R_RT_Heap_PageRange *)0x0,
-                      (undefined1)param_5 & R_RT_Lifetime_Permanent,param_7,&local_58);
-  return puVar5;
+  local_58.m_name = name;
+  local_58.m_location = location;
+  local_58.m_surfaceID = uVar3;
+  puVar4 = R_RT_Heap_AllocInternal
+                     (size,tiledPlacementIndex,0,(R_RT_Heap_PageRange *)0x0,
+                      (undefined1)rtFlagsInternal & R_RT_Lifetime_Permanent,frontendPass,&local_58);
+  return puVar4;
 }
 
 
@@ -10687,9 +10728,9 @@ void __cdecl R_RT_Tracking_BackendFrameEnd(void)
   undefined8 uVar15;
   undefined8 uVar16;
   uint uVar17;
-  R_RT_Tracking_Totals *pRVar18;
-  R_RT_Tracking_DebugDrawStats *pRVar19;
-  uint uVar20;
+  R_RT_Tracking_Totals *outTotals;
+  R_RT_Tracking_DebugDrawStats *pRVar18;
+  uint uVar19;
   R_RT_Tracking_DebugDrawStats local_a0;
   
   Profile_Begin(0x79);
@@ -10710,30 +10751,30 @@ void __cdecl R_RT_Tracking_BackendFrameEnd(void)
   if (s_R_RT_Tracking.m_totalsQueue.cleared != false) {
     if (s_R_RT_Tracking.m_totalsQueue.size < 0x40) {
       s_R_RT_Tracking.m_totalsQueue.size = s_R_RT_Tracking.m_totalsQueue.size + 1;
-      pRVar18 = IWStaticCircularQueue<R_RT_Tracking_Totals,64,unsigned_short>::Back
-                          (&s_R_RT_Tracking.m_totalsQueue);
-      R_RT_Tracking_GetTotals(pRVar18);
-      uVar20 = s_R_RT_Tracking.m_debugDrawStatsFrameIndex + 1;
-      pRVar19 = R_RT_Tracking_GenerateDebugDrawStats(&local_a0);
-      uVar2 = *(undefined8 *)((longlong)&(pRVar19->m_surfaces).field0_0x0 + 8);
-      uVar3 = *(undefined8 *)&(pRVar19->m_committedMB).field0_0x0;
-      uVar4 = *(undefined8 *)((longlong)&(pRVar19->m_committedMB).field0_0x0 + 8);
-      uVar5 = *(undefined8 *)&(pRVar19->m_heapCommittedMB).field0_0x0;
-      uVar6 = *(undefined8 *)((longlong)&(pRVar19->m_heapCommittedMB).field0_0x0 + 8);
-      uVar7 = *(undefined8 *)&pRVar19->m_heapReservedMB;
-      uVar8 = *(undefined8 *)((longlong)&(pRVar19->m_deadCommittedMB).field0_0x0 + 4);
-      uVar9 = *(undefined8 *)((longlong)&(pRVar19->m_deadCommittedMB).field0_0x0 + 0xc);
-      uVar10 = *(undefined8 *)((longlong)&(pRVar19->m_esramRequestMB).field0_0x0 + 4);
-      uVar11 = *(undefined8 *)((longlong)&(pRVar19->m_esramRequestMB).field0_0x0 + 0xc);
-      uVar12 = *(undefined8 *)((longlong)&(pRVar19->m_esramSuccessMB).field0_0x0 + 4);
-      uVar13 = *(undefined8 *)((longlong)&(pRVar19->m_esramSuccessMB).field0_0x0 + 0xc);
-      uVar14 = *(undefined8 *)((longlong)&(pRVar19->m_esramRequests).field0_0x0 + 4);
-      uVar15 = *(undefined8 *)((longlong)&(pRVar19->m_esramRequests).field0_0x0 + 0xc);
-      uVar16 = *(undefined8 *)((longlong)&(pRVar19->m_esramSuccesses).field0_0x0 + 4);
-      uVar1 = (pRVar19->m_esramSuccesses).field0_0x0._s_0.m_avg;
-      uVar17 = uVar20 & 1;
+      outTotals = IWStaticCircularQueue<R_RT_Tracking_Totals,64,unsigned_short>::Back
+                            (&s_R_RT_Tracking.m_totalsQueue);
+      R_RT_Tracking_GetTotals(outTotals);
+      uVar19 = s_R_RT_Tracking.m_debugDrawStatsFrameIndex + 1;
+      pRVar18 = R_RT_Tracking_GenerateDebugDrawStats(&local_a0);
+      uVar2 = *(undefined8 *)((longlong)&(pRVar18->m_surfaces).field0_0x0 + 8);
+      uVar3 = *(undefined8 *)&(pRVar18->m_committedMB).field0_0x0;
+      uVar4 = *(undefined8 *)((longlong)&(pRVar18->m_committedMB).field0_0x0 + 8);
+      uVar5 = *(undefined8 *)&(pRVar18->m_heapCommittedMB).field0_0x0;
+      uVar6 = *(undefined8 *)((longlong)&(pRVar18->m_heapCommittedMB).field0_0x0 + 8);
+      uVar7 = *(undefined8 *)&pRVar18->m_heapReservedMB;
+      uVar8 = *(undefined8 *)((longlong)&(pRVar18->m_deadCommittedMB).field0_0x0 + 4);
+      uVar9 = *(undefined8 *)((longlong)&(pRVar18->m_deadCommittedMB).field0_0x0 + 0xc);
+      uVar10 = *(undefined8 *)((longlong)&(pRVar18->m_esramRequestMB).field0_0x0 + 4);
+      uVar11 = *(undefined8 *)((longlong)&(pRVar18->m_esramRequestMB).field0_0x0 + 0xc);
+      uVar12 = *(undefined8 *)((longlong)&(pRVar18->m_esramSuccessMB).field0_0x0 + 4);
+      uVar13 = *(undefined8 *)((longlong)&(pRVar18->m_esramSuccessMB).field0_0x0 + 0xc);
+      uVar14 = *(undefined8 *)((longlong)&(pRVar18->m_esramRequests).field0_0x0 + 4);
+      uVar15 = *(undefined8 *)((longlong)&(pRVar18->m_esramRequests).field0_0x0 + 0xc);
+      uVar16 = *(undefined8 *)((longlong)&(pRVar18->m_esramSuccesses).field0_0x0 + 4);
+      uVar1 = (pRVar18->m_esramSuccesses).field0_0x0._s_0.m_avg;
+      uVar17 = uVar19 & 1;
       *(undefined8 *)&s_R_RT_Tracking.m_debugDrawStats[uVar17].m_surfaces.field0_0x0 =
-           *(undefined8 *)&(pRVar19->m_surfaces).field0_0x0;
+           *(undefined8 *)&(pRVar18->m_surfaces).field0_0x0;
       *(undefined8 *)((longlong)&s_R_RT_Tracking.m_debugDrawStats[uVar17].m_surfaces.field0_0x0 + 8)
            = uVar2;
       *(undefined8 *)&s_R_RT_Tracking.m_debugDrawStats[uVar17].m_committedMB.field0_0x0 = uVar3;
@@ -10774,7 +10815,7 @@ void __cdecl R_RT_Tracking_BackendFrameEnd(void)
       s_R_RT_Tracking.m_debugDrawStats[uVar17].m_esramSuccesses.field0_0x0._s_0.m_avg = uVar1;
       LOCK();
       UNLOCK();
-      s_R_RT_Tracking.m_debugDrawStatsFrameIndex = uVar20;
+      s_R_RT_Tracking.m_debugDrawStatsFrameIndex = uVar19;
       if (s_R_RT_Tracking.r_rtDumpQueued != false) {
         R_RT_Tracking_Dump();
         s_R_RT_Tracking.r_rtDumpQueued = false;
@@ -10794,14 +10835,14 @@ void __cdecl R_RT_Tracking_BackendFrameEnd(void)
 
 // 1423507E0  R_RT_Tracking_ResetSurfaceInfo  (gfx_d3d/r_rt_tracking_impl.h:1241)
 
-void __cdecl R_RT_Tracking_ResetSurfaceInfo(R_RT_Tracking_SurfaceInfo *param_1)
+void __cdecl R_RT_Tracking_ResetSurfaceInfo(R_RT_Tracking_SurfaceInfo *surfaceInfo)
 
 {
-  DebugWipe(param_1,0x58);
-  param_1->m_allocCounter = 1;
-  param_1->m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
-  param_1->m_refCount = '\0';
-  param_1->m_refRecordCount = '\0';
+  DebugWipe(surfaceInfo,0x58);
+  surfaceInfo->m_allocCounter = 1;
+  surfaceInfo->m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
+  surfaceInfo->m_refCount = '\0';
+  surfaceInfo->m_refRecordCount = '\0';
   return;
 }
 
@@ -10809,17 +10850,17 @@ void __cdecl R_RT_Tracking_ResetSurfaceInfo(R_RT_Tracking_SurfaceInfo *param_1)
 // 14234EA00  R_RT_Tracking_GetSurfaceRecord  (gfx_d3d/r_rt_tracking_impl.h:1251)
 
 R_RT_Tracking_SurfaceRecord * __cdecl
-R_RT_Tracking_GetSurfaceRecord(R_RT_Tracking_SurfacePoolID param_1,ushort param_2)
+R_RT_Tracking_GetSurfaceRecord(R_RT_Tracking_SurfacePoolID surfacePoolID,ushort surfaceRecordIndex)
 
 {
-  if (0xfff < param_2) {
+  if (0xfff < surfaceRecordIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x4e5,
                        ASSERT_TYPE_ASSERT,
                        "(surfaceRecordIndex < ( sizeof( *array_counter( surfacePool->m_records ) ) + 0 ))"
                        ,"%s");
   }
-  return s_R_RT_Tracking.m_surfacePools[(char)param_1].m_records + param_2;
+  return s_R_RT_Tracking.m_surfacePools[(char)surfacePoolID].m_records + surfaceRecordIndex;
 }
 
 
@@ -10827,8 +10868,8 @@ R_RT_Tracking_GetSurfaceRecord(R_RT_Tracking_SurfacePoolID param_1,ushort param_
 
 void __cdecl
 R_RT_Tracking_AddSurfaceRecord
-          (R_RT_Tracking_SurfaceInfo *param_1,R_RT_FlagsInternal param_2,ushort param_3,
-          char *param_4,void *param_5)
+          (R_RT_Tracking_SurfaceInfo *surfaceInfo,R_RT_FlagsInternal rtFlags,ushort surfaceID,
+          char *name,void *mem)
 
 {
   uint uVar1;
@@ -10836,24 +10877,24 @@ R_RT_Tracking_AddSurfaceRecord
   longlong lVar3;
   R_RT_Tracking_SurfacePoolID RVar4;
   
-  if (param_1->m_surfacePoolID != R_RT_Tracking_SurfacePoolID_INVALID) {
+  if (surfaceInfo->m_surfacePoolID != R_RT_Tracking_SurfacePoolID_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x4ed,
                        ASSERT_TYPE_ASSERT,
                        "(surfaceInfo->m_surfacePoolID == R_RT_Tracking_SurfacePoolID_INVALID)","%s")
     ;
   }
-  if ((param_2 >> 0xe & 1) == 0) {
-    if ((param_2 >> 0xd & 1) == 0) {
-      if ((param_2 & R_RT_FlagInternal_View) == R_RT_FlagInternal_None) {
-        RVar4 = ((byte)param_2 & 3) < 2;
+  if ((rtFlags >> 0xe & 1) == 0) {
+    if ((rtFlags >> 0xd & 1) == 0) {
+      if ((rtFlags & R_RT_FlagInternal_View) == R_RT_FlagInternal_None) {
+        RVar4 = ((byte)rtFlags & 3) < 2;
       }
       else {
         RVar4 = R_RT_Tracking_SurfacePoolID_View;
       }
     }
     else {
-      if ((~(byte)(param_2 >> 5) & 1) == 0) {
+      if ((~(byte)(rtFlags >> 5) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",
                            0x11d,ASSERT_TYPE_ASSERT,"(!( rtFlags & R_RT_FlagInternal_View ))","%s");
@@ -10874,24 +10915,24 @@ R_RT_Tracking_AddSurfaceRecord
                        "(surfaceRecordIndex < ( sizeof( *array_counter( surfacePool->m_records ) ) + 0 ))"
                        ,"%s");
   }
-  *(void **)(lVar3 + 0x1538cab00 + uVar2 * 0x18) = param_5;
-  *(char **)(lVar3 + 0x1538caaf8 + uVar2 * 0x18) = param_4;
-  *(ushort *)(lVar3 + 0x1538cab08 + uVar2 * 0x18) = param_3;
+  *(void **)(lVar3 + 0x1538cab00 + uVar2 * 0x18) = mem;
+  *(char **)(lVar3 + 0x1538caaf8 + uVar2 * 0x18) = name;
+  *(ushort *)(lVar3 + 0x1538cab08 + uVar2 * 0x18) = surfaceID;
   s_R_RT_Tracking.m_surfacePools[RVar4].m_recordCount = uVar1 + 1;
-  param_1->m_surfaceRecordIndex = (ushort)uVar1;
-  param_1->m_surfacePoolID = RVar4;
+  surfaceInfo->m_surfaceRecordIndex = (ushort)uVar1;
+  surfaceInfo->m_surfacePoolID = RVar4;
   return;
 }
 
 
 // 1423447E0  R_RT_GetHeapIndex  (gfx_d3d/r_rt_manager_impl.h:1262)
 
-ushort __cdecl R_RT_GetHeapIndex(R_RT_Heap *param_1)
+ushort __cdecl R_RT_GetHeapIndex(R_RT_Heap *heap)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (longlong)&param_1[-0x87cfbc0]._padding_ / 0x28;
+  uVar1 = (longlong)&heap[-0x87cfbc0]._padding_ / 0x28;
   if (0xf < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x40,
@@ -10927,7 +10968,8 @@ uint __thiscall R_RT_HeapHandle::GetSize(R_RT_HeapHandle *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_RT_Tracking_RemoveSurfaceRecord(R_RT_Tracking_SurfaceInfo *param_1,ushort param_2,char *param_3)
+R_RT_Tracking_RemoveSurfaceRecord
+          (R_RT_Tracking_SurfaceInfo *surfaceInfo,ushort surfaceID,char *name)
 
 {
   longlong lVar1;
@@ -10942,8 +10984,8 @@ R_RT_Tracking_RemoveSurfaceRecord(R_RT_Tracking_SurfaceInfo *param_1,ushort para
   longlong lVar10;
   R_RT_Tracking_SurfacePool *pRVar11;
   
-  RVar4 = param_1->m_surfacePoolID;
-  uVar5 = param_1->m_surfaceRecordIndex;
+  RVar4 = surfaceInfo->m_surfacePoolID;
+  uVar5 = surfaceInfo->m_surfaceRecordIndex;
   if (RVar4 == R_RT_Tracking_SurfacePoolID_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x4fa,
@@ -10958,13 +11000,13 @@ R_RT_Tracking_RemoveSurfaceRecord(R_RT_Tracking_SurfaceInfo *param_1,ushort para
                        ASSERT_TYPE_ASSERT,"(surfaceRecordIndex < surfaceRecordCount)","%s");
   }
   lVar1 = (ulonglong)uVar5 * 0x18;
-  if (*(ushort *)(lVar10 + 0x1538cab08 + (ulonglong)uVar5 * 0x18) != param_2) {
+  if (*(ushort *)(lVar10 + 0x1538cab08 + (ulonglong)uVar5 * 0x18) != surfaceID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x500,
                        ASSERT_TYPE_ASSERT,"(surfaceRecord->m_surfaceID == surfaceID)","%s");
   }
-  param_1->m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
-  param_1->m_surfaceRecordIndex = 0;
+  surfaceInfo->m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
+  surfaceInfo->m_surfaceRecordIndex = 0;
   if (pRVar11->m_recordCount <= (uint)uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0xf0,
@@ -11014,10 +11056,10 @@ R_RT_Tracking_RemoveSurfaceRecord(R_RT_Tracking_SurfaceInfo *param_1,ushort para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uchar * __thiscall R_RT_HeapHandle::GetAddress(R_RT_HeapHandle *this,uint param_1)
+uchar * __thiscall R_RT_HeapHandle::GetAddress(R_RT_HeapHandle *this,uint offset)
 
 {
-  return g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)this->m_heapID - 1].heapMemory + param_1;
+  return g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)this->m_heapID - 1].heapMemory + offset;
 }
 
 
@@ -11031,15 +11073,15 @@ uchar * __thiscall R_RT_HeapHandle::GetAddress(R_RT_HeapHandle *this,uint param_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 R_RT_HeapHandle __cdecl
-R_RT_CreateHeapInternal(uint param_1,R_RT_HeapFlags param_2,char *param_3,char *param_4)
+R_RT_CreateHeapInternal(uint size,R_RT_HeapFlags flags,char *name,char *location)
 
 {
-  R_RT_Heap *pRVar1;
-  ushort uVar2;
-  ushort uVar3;
-  uchar *puVar4;
+  R_RT_Heap *heap;
+  ushort uVar1;
+  ushort heapIndex;
+  uchar *puVar2;
   undefined4 in_register_0000000c;
-  ulonglong uVar5;
+  ulonglong uVar3;
   R_RT_AllocationLockSentry local_res10 [4];
   R_RT_Tracking_AllocContext local_40;
   
@@ -11048,8 +11090,8 @@ R_RT_CreateHeapInternal(uint param_1,R_RT_HeapFlags param_2,char *param_3,char *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x507,
                        ASSERT_TYPE_ASSERT,"(g_R_RT_Manager.m_startuped)","%s");
   }
-  if (param_2 == R_RT_HeapFlag_None) {
-    *(ushort *)CONCAT44(in_register_0000000c,param_1) = 0;
+  if (flags == R_RT_HeapFlag_None) {
+    *(ushort *)CONCAT44(in_register_0000000c,size) = 0;
   }
   else {
     R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res10);
@@ -11063,97 +11105,98 @@ R_RT_CreateHeapInternal(uint param_1,R_RT_HeapFlags param_2,char *param_3,char *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x49,
                          ASSERT_TYPE_ASSERT,"(!this->Full())","%s");
     }
-    uVar5 = (ulonglong)(ushort)g_R_RT_Manager.m_heapAllocator._padding_;
-    if (0xf < uVar5) {
+    uVar3 = (ulonglong)(ushort)g_R_RT_Manager.m_heapAllocator._padding_;
+    if (0xf < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x33,
                          ASSERT_TYPE_ASSERT,"(index < blockCount)","%s");
     }
-    pRVar1 = g_R_RT_Manager.m_heapAllocator.blocks + uVar5;
-    g_R_RT_Manager.m_heapAllocator._padding_._0_2_ = (ushort)pRVar1->_padding_;
-    uVar2 = R_RT_GetHeapIndex(pRVar1);
+    heap = g_R_RT_Manager.m_heapAllocator.blocks + uVar3;
+    g_R_RT_Manager.m_heapAllocator._padding_._0_2_ = (ushort)heap->_padding_;
+    uVar1 = R_RT_GetHeapIndex(heap);
     *(undefined4 *)
      &((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5]._padding_ = 0;
+        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3]._padding_ = 0;
     local_40.m_surfaceID = 1;
-    local_40.m_name = param_4;
-    if (((ulonglong)param_3 & 1) == 0) {
-      if (param_2 == R_RT_HeapFlag_None) {
+    local_40.m_name = location;
+    if (((ulonglong)name & 1) == 0) {
+      if (flags == R_RT_HeapFlag_None) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x3bf,
                            ASSERT_TYPE_ASSERT,"(size > 0)","%s");
       }
-      uVar3 = R_RT_GetHeapIndex(pRVar1);
-      puVar4 = R_RT_Heap_AllocInternal
-                         (param_2,0xffff,uVar3,
+      heapIndex = R_RT_GetHeapIndex(heap);
+      puVar2 = R_RT_Heap_AllocInternal
+                         (flags,0xffff,heapIndex,
                           &((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-                             *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5].pageRange,
+                             *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3].pageRange,
                           R_RT_Lifetime_Permanent,0,&local_40);
       *(R_RT_HeapFlags *)
        ((longlong)
         &((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-           *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5]._padding_ + 4) = param_2;
+           *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3]._padding_ + 4) = flags;
       ((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5].esram = false;
+        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3].esram = false;
     }
     else {
       ((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5].pageRange.firstPageID = 0;
+        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3].pageRange.firstPageID = 0;
       ((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5].pageRange.lastPageID = 0x200;
-      puVar4 = Mem_ESRAM_GetBase();
+        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3].pageRange.lastPageID = 0x200;
+      puVar2 = Mem_ESRAM_GetBase();
       *(undefined4 *)
        ((longlong)
         &((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-           *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5]._padding_ + 4) = 0x2000000;
+           *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3]._padding_ + 4) = 0x2000000;
       ((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5].esram = true;
+        *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3].esram = true;
     }
     ((IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
-      *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar5].heapMemory = puVar4;
-    *(ushort *)CONCAT44(in_register_0000000c,param_1) = uVar2;
+      *)(&g_R_RT_Manager.m_surfaceAllocator + 1))->blocks[uVar3].heapMemory = puVar2;
+    *(ushort *)CONCAT44(in_register_0000000c,size) = uVar1;
     R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res10);
   }
-  return (R_RT_HeapHandle)(ushort)param_1;
+  return (R_RT_HeapHandle)(ushort)size;
 }
 
 
 // 14234C830  R_RT_Tracking_BindSurfaceInfo  (gfx_d3d/r_rt_tracking_impl.h:1289)
 
 void __cdecl
-R_RT_Tracking_BindSurfaceInfo(R_RT_Tracking_SurfaceInfo *param_1,ushort param_2,char *param_3)
+R_RT_Tracking_BindSurfaceInfo
+          (R_RT_Tracking_SurfaceInfo *surfaceInfo,ushort frontendPass,char *location)
 
 {
-  if (param_1->m_allocCounter == 0) {
+  if (surfaceInfo->m_allocCounter == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x50a,
                        ASSERT_TYPE_ASSERT,"(surfaceInfo->m_allocCounter)","%s");
   }
-  param_1->m_frontendPass = param_2;
-  param_1->m_location = param_3;
+  surfaceInfo->m_frontendPass = frontendPass;
+  surfaceInfo->m_location = location;
   return;
 }
 
 
 // 142351160  R_RT_Tracking_UnbindSurfaceInfo  (gfx_d3d/r_rt_tracking_impl.h:1297)
 
-void __cdecl R_RT_Tracking_UnbindSurfaceInfo(R_RT_Tracking_SurfaceInfo *param_1)
+void __cdecl R_RT_Tracking_UnbindSurfaceInfo(R_RT_Tracking_SurfaceInfo *surfaceInfo)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1->m_allocCounter == 0) {
+  if (surfaceInfo->m_allocCounter == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x513,
                        ASSERT_TYPE_ASSERT,"(oldAllocCounter)","%s");
   }
-  uVar1 = param_1->m_allocCounter + 1;
+  uVar1 = surfaceInfo->m_allocCounter + 1;
   uVar2 = 1;
   if (uVar1 != 0) {
     uVar2 = uVar1;
   }
-  param_1->m_allocCounter = uVar2;
+  surfaceInfo->m_allocCounter = uVar2;
   return;
 }
 
@@ -11162,8 +11205,8 @@ void __cdecl R_RT_Tracking_UnbindSurfaceInfo(R_RT_Tracking_SurfaceInfo *param_1)
 
 uint __cdecl
 R_RT_Tracking_AddRefRecord<R_RT_Tracking_ImageRefRecord,32>
-          (uint param_1,R_RT_Tracking_ImageRefRecord (*param_2) [32],
-          R_RT_Tracking_ImageRefRecord *param_3)
+          (uint recordCount,R_RT_Tracking_ImageRefRecord (*records) [32],
+          R_RT_Tracking_ImageRefRecord *addRecord)
 
 {
   R_RT_Tracking_ImageRefRecord *pRVar1;
@@ -11180,68 +11223,68 @@ R_RT_Tracking_AddRefRecord<R_RT_Tracking_ImageRefRecord,32>
   
   uVar11 = 0;
   uVar8 = 0;
-  if (param_1 != 0) {
+  if (recordCount != 0) {
     do {
-      uVar6 = (*param_2)[uVar8].m_lastUsed + 1;
+      uVar6 = (*records)[uVar8].m_lastUsed + 1;
       uVar7 = 0xff;
       if (uVar6 < 0xff) {
         uVar7 = (uchar)uVar6;
       }
       uVar6 = uVar8 + 1;
-      (*param_2)[uVar8].m_lastUsed = uVar7;
+      (*records)[uVar8].m_lastUsed = uVar7;
       uVar8 = uVar6;
-    } while (uVar6 != param_1);
+    } while (uVar6 != recordCount);
   }
   uVar10 = 0;
-  if (param_1 != 0) {
+  if (recordCount != 0) {
     do {
-      if ((((*param_2)[uVar10].m_location == param_3->m_location) &&
-          ((*param_2)[uVar10].m_refAddr == param_3->m_refAddr)) &&
-         ((*param_2)[uVar10].m_context == param_3->m_context)) {
-        uVar5 = (*param_2)[uVar10].m_useCount;
-        (*param_2)[uVar10].m_lastUsed = '\0';
+      if ((((*records)[uVar10].m_location == addRecord->m_location) &&
+          ((*records)[uVar10].m_refAddr == addRecord->m_refAddr)) &&
+         ((*records)[uVar10].m_context == addRecord->m_context)) {
+        uVar5 = (*records)[uVar10].m_useCount;
+        (*records)[uVar10].m_lastUsed = '\0';
         uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar5 + 1);
-        (*param_2)[uVar10].m_useCount = uVar5;
-        return param_1;
+        (*records)[uVar10].m_useCount = uVar5;
+        return recordCount;
       }
       uVar8 = (int)uVar10 + 1;
       uVar10 = (ulonglong)uVar8;
-    } while (uVar8 != param_1);
+    } while (uVar8 != recordCount);
   }
-  if (param_1 < 0x20) {
-    uVar8 = param_1 + 1;
-    uVar6 = param_1;
+  if (recordCount < 0x20) {
+    uVar8 = recordCount + 1;
+    uVar6 = recordCount;
   }
   else {
     uVar10 = 1;
-    uVar8 = param_1;
+    uVar8 = recordCount;
     uVar6 = 0;
-    if (param_1 != 1) {
+    if (recordCount != 1) {
       do {
         uVar6 = (uint)uVar10;
-        if ((*param_2)[uVar10].m_lastUsed <= (*param_2)[uVar11].m_lastUsed) {
+        if ((*records)[uVar10].m_lastUsed <= (*records)[uVar11].m_lastUsed) {
           uVar6 = uVar11;
         }
         uVar11 = uVar6;
         uVar9 = (uint)uVar10 + 1;
         uVar10 = (ulonglong)uVar9;
         uVar6 = uVar11;
-      } while (uVar9 != param_1);
+      } while (uVar9 != recordCount);
     }
   }
-  uVar7 = param_3->m_lastUsed;
-  uVar5 = param_3->m_useCount;
-  <Var3 = param_3->m_context;
-  uVar4 = *(undefined2 *)&param_3->field_0x6;
-  pcVar2 = param_3->m_location;
-  pRVar1 = *param_2 + uVar6;
-  pRVar1->m_refType = param_3->m_refType;
+  uVar7 = addRecord->m_lastUsed;
+  uVar5 = addRecord->m_useCount;
+  <Var3 = addRecord->m_context;
+  uVar4 = *(undefined2 *)&addRecord->field_0x6;
+  pcVar2 = addRecord->m_location;
+  pRVar1 = *records + uVar6;
+  pRVar1->m_refType = addRecord->m_refType;
   pRVar1->m_lastUsed = uVar7;
   pRVar1->m_useCount = uVar5;
   pRVar1->m_context = <Var3;
   *(undefined2 *)&pRVar1->field_0x6 = uVar4;
   pRVar1->m_location = pcVar2;
-  (*param_2)[uVar6].m_refAddr = param_3->m_refAddr;
+  (*records)[uVar6].m_refAddr = addRecord->m_refAddr;
   return uVar8;
 }
 
@@ -11253,13 +11296,13 @@ R_RT_Tracking_AddRefRecord<R_RT_Tracking_ImageRefRecord,32>
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_DestroyHeap(R_RT_HeapHandle param_1)
+void __cdecl R_RT_DestroyHeap(R_RT_HeapHandle handle)
 
 {
-  uchar *puVar1;
+  uchar *mem;
   R_RT_AllocationLockSentry local_res8 [16];
   
-  if (param_1.m_heapID == 0) {
+  if (handle.m_heapID == 0) {
     return;
   }
   if (!g_R_RT_Manager.m_startuped) {
@@ -11268,19 +11311,19 @@ void __cdecl R_RT_DestroyHeap(R_RT_HeapHandle param_1)
                        ASSERT_TYPE_ASSERT,"(g_R_RT_Manager.m_startuped)","%s");
   }
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res8);
-  puVar1 = g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)param_1.m_heapID - 1].heapMemory;
-  if (puVar1 == (uchar *)0x0) {
+  mem = g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)handle.m_heapID - 1].heapMemory;
+  if (mem == (uchar *)0x0) {
 LAB_142341b9c:
-    if (g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)param_1.m_heapID - 1].esram == false)
+    if (g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)handle.m_heapID - 1].esram == false)
     goto LAB_142341bb2;
   }
-  else if (g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)param_1.m_heapID - 1].esram == false) {
-    R_RT_Heap_Free(puVar1);
+  else if (g_R_RT_Manager.m_heapAllocator.blocks[(ulonglong)handle.m_heapID - 1].esram == false) {
+    R_RT_Heap_Free(mem);
     goto LAB_142341b9c;
   }
   IWIndexedBlockAllocatorN<R_RT_Heap,unsigned_short,16,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Heap,unsigned_short>_>
   ::Free(&g_R_RT_Manager.m_heapAllocator,
-         g_R_RT_Manager.m_heapAllocator.blocks + ((ulonglong)param_1.m_heapID - 1));
+         g_R_RT_Manager.m_heapAllocator.blocks + ((ulonglong)handle.m_heapID - 1));
 LAB_142341bb2:
   R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res8);
   return;
@@ -11320,16 +11363,16 @@ R_RT_CreateArrayInternal
   undefined8 *puVar1;
   undefined8 uVar2;
   char *pcVar3;
-  ushort uVar4;
-  R_RT_Surface *pRVar5;
-  ulonglong uVar6;
-  int iVar7;
-  R_RT_Handle *pRVar8;
-  char *pcVar9;
+  ushort surfaceID;
+  R_RT_Surface *pRVar4;
+  ulonglong uVar5;
+  int line;
+  R_RT_Handle *pRVar6;
+  char *pcVar7;
   R_RT_Handle local_68;
   R_RT_Handle local_48;
   
-  uVar6 = (ulonglong)param_2;
+  uVar5 = (ulonglong)param_2;
   if (!g_R_RT_Manager.m_startuped) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x54f,
@@ -11340,43 +11383,43 @@ R_RT_CreateArrayInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x550,
                        ASSERT_TYPE_ASSERT,"(numHandles <= 8)","%s");
   }
-  pRVar5 = IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
+  pRVar4 = IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
            ::Alloc(&g_R_RT_Manager.m_surfaceAllocator);
-  uVar4 = R_RT_GetSurfaceID(pRVar5,0);
-  pRVar5->field0_0x0 = (R_RT_Surface_u_0)0x0;
-  pRVar5->m_tiledPlacement = 0xffff;
-  pRVar5->m_rtFlags = R_RT_Flag_MaskBaseOnly;
-  pRVar5->m_rtFlagsInternal =
+  surfaceID = R_RT_GetSurfaceID(pRVar4,0);
+  pRVar4->field0_0x0 = (R_RT_Surface_u_0)0x0;
+  pRVar4->m_tiledPlacement = 0xffff;
+  pRVar4->m_rtFlags = R_RT_Flag_MaskBaseOnly;
+  pRVar4->m_rtFlagsInternal =
        param_3 | (R_RT_FlagInternal_Placement|R_RT_FlagInternal_Allocated|R_RT_FlagInternal_Array);
-  (pRVar5->m_image).m_base.name = param_4;
-  (pRVar5->m_tracking).m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
-  (pRVar5->m_tracking).m_memSize = 0;
+  (pRVar4->m_image).m_base.name = param_4;
+  (pRVar4->m_tracking).m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
+  (pRVar4->m_tracking).m_memSize = 0;
   if (param_2 != 0) {
-    pRVar8 = param_1;
+    pRVar6 = param_1;
     do {
-      uVar2 = *(undefined8 *)&pRVar8->m_tracking;
-      pcVar9 = (pRVar8->m_tracking).m_name;
-      pcVar3 = (pRVar8->m_tracking).m_location;
-      puVar1 = (undefined8 *)((longlong)pRVar5 + (0x438 - (longlong)param_1) + (longlong)pRVar8);
-      *puVar1 = *(undefined8 *)pRVar8;
+      uVar2 = *(undefined8 *)&pRVar6->m_tracking;
+      pcVar7 = (pRVar6->m_tracking).m_name;
+      pcVar3 = (pRVar6->m_tracking).m_location;
+      puVar1 = (undefined8 *)((longlong)pRVar4 + (0x438 - (longlong)param_1) + (longlong)pRVar6);
+      *puVar1 = *(undefined8 *)pRVar6;
       puVar1[1] = uVar2;
-      puVar1[2] = pcVar9;
+      puVar1[2] = pcVar7;
       puVar1[3] = pcVar3;
-      pRVar8 = pRVar8 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      pRVar6 = pRVar6 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
-  (pRVar5->field19_0x438).m_array.m_handleCount = param_2;
-  if ((pRVar5->m_tracking).m_allocCounter == 0) {
+  (pRVar4->field19_0x438).m_array.m_handleCount = param_2;
+  if ((pRVar4->m_tracking).m_allocCounter == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x50a,
                        ASSERT_TYPE_ASSERT,"(surfaceInfo->m_allocCounter)","%s");
   }
-  (pRVar5->m_tracking).m_location = param_5;
-  (pRVar5->m_tracking).m_frontendPass = 0;
+  (pRVar4->m_tracking).m_location = param_5;
+  (pRVar4->m_tracking).m_frontendPass = 0;
   R_RT_Tracking_AddSurfaceRecord
-            (&pRVar5->m_tracking,pRVar5->m_rtFlagsInternal,uVar4,param_4,(void *)0x0);
-  R_RT_ConstructUnionHandle(&local_48,uVar4);
+            (&pRVar4->m_tracking,pRVar4->m_rtFlagsInternal,surfaceID,param_4,(void *)0x0);
+  R_RT_ConstructUnionHandle(&local_48,surfaceID);
   local_68.m_surfaceID = local_48.m_surfaceID;
   local_68._2_2_ = local_48._2_2_;
   local_68._4_4_ = local_48._4_4_;
@@ -11398,37 +11441,37 @@ LAB_14233bd3a:
            CONCAT44(local_68.m_tracking.m_location._4_4_,local_68.m_tracking.m_location._0_4_);
       return __return_storage_ptr__;
     }
-    iVar7 = 100;
-    pcVar9 = "(!this->m_tracking.m_allocCounter)";
+    line = 100;
+    pcVar7 = "(!this->m_tracking.m_allocCounter)";
   }
   else {
     R_RT_Handle::GetSurface(&local_68);
-    pRVar5 = R_RT_Handle::GetSurface(&local_68);
-    if ((pRVar5->m_rtFlagsInternal >> 2 & 1) != 0) goto LAB_14233bd3a;
-    iVar7 = 0x17b;
-    pcVar9 = "(!unionHandle.IsValid() || unionHandle.IsArray())";
+    pRVar4 = R_RT_Handle::GetSurface(&local_68);
+    if ((pRVar4->m_rtFlagsInternal >> 2 & 1) != 0) goto LAB_14233bd3a;
+    line = 0x17b;
+    pcVar7 = "(!unionHandle.IsValid() || unionHandle.IsArray())";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar7,
-                     ASSERT_TYPE_ASSERT,pcVar9,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",line,
+                     ASSERT_TYPE_ASSERT,pcVar7,"%s");
 }
 
 
 // 14234D8A0  R_RT_Tracking_DumpSurfaceRefRecords  (gfx_d3d/r_rt_tracking_impl.h:1382)
 
-void __cdecl R_RT_Tracking_DumpSurfaceRefRecords(R_RT_Tracking_SurfaceInfo *param_1,char *param_2)
+void __cdecl R_RT_Tracking_DumpSurfaceRefRecords(R_RT_Tracking_SurfaceInfo *surfaceInfo,char *name)
 
 {
   byte bVar1;
   uint uVar2;
   R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord> local_res8;
   
-  bVar1 = param_1->m_refRecordCount;
+  bVar1 = surfaceInfo->m_refRecordCount;
   std::
   _Sort_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-            (param_1->m_refRecords,param_1->m_refRecords + bVar1,
-             (longlong)(param_1->m_refRecords + bVar1) - (longlong)param_1->m_refRecords >> 4,
-             local_res8);
+            (surfaceInfo->m_refRecords,surfaceInfo->m_refRecords + bVar1,
+             (longlong)(surfaceInfo->m_refRecords + bVar1) - (longlong)surfaceInfo->m_refRecords >>
+             4,local_res8);
   Com_Printf(1,"Recent RT \"%s\" reference listing (most-recent to least-recent order):\n");
   uVar2 = 0;
   if (bVar1 != 0) {
@@ -11451,7 +11494,8 @@ void __cdecl R_RT_Tracking_DumpSurfaceRefRecords(R_RT_Tracking_SurfaceInfo *para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlacement *param_3)
+R_RT_SetupPlacement(R_RT_Surface *surface,R_RT_Placement *placement,
+                   R_RT_TiledPlacement *tiledPlacement)
 
 {
   undefined8 uVar1;
@@ -11459,16 +11503,16 @@ R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlac
   undefined8 uVar3;
   ulonglong uVar4;
   
-  if (param_2 != (R_RT_Placement *)0x0) {
-    param_1->m_tiledPlacement = 0xffff;
-    param_1->m_rtFlagsInternal = param_1->m_rtFlagsInternal | R_RT_FlagInternal_Placement;
+  if (placement != (R_RT_Placement *)0x0) {
+    surface->m_tiledPlacement = 0xffff;
+    surface->m_rtFlagsInternal = surface->m_rtFlagsInternal | R_RT_FlagInternal_Placement;
     return;
   }
-  if (param_3 == (R_RT_TiledPlacement *)0x0) {
-    param_1->m_tiledPlacement = 0xffff;
+  if (tiledPlacement == (R_RT_TiledPlacement *)0x0) {
+    surface->m_tiledPlacement = 0xffff;
     return;
   }
-  if (0x13 < (ushort)(param_3->tiledRangeCount - 1)) {
+  if (0x13 < (ushort)(tiledPlacement->tiledRangeCount - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x570,
                        ASSERT_TYPE_ASSERT,
@@ -11493,13 +11537,13 @@ R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlac
   }
   g_R_RT_Manager.m_tiledPlacementAllocator._padding_._0_2_ =
        g_R_RT_Manager.m_tiledPlacementAllocator.blocks[uVar4].nextFreeBlockIndex;
-  uVar1 = *(undefined8 *)param_3->tiledRanges;
-  uVar2 = *(undefined8 *)&param_3->tiledRanges[1].tileCount;
-  uVar3 = *(undefined8 *)&param_3->tiledRanges[2].heapIndex;
+  uVar1 = *(undefined8 *)tiledPlacement->tiledRanges;
+  uVar2 = *(undefined8 *)&tiledPlacement->tiledRanges[1].tileCount;
+  uVar3 = *(undefined8 *)&tiledPlacement->tiledRanges[2].heapIndex;
   *(undefined8 *)
    ((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
      *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.heaps =
-       *(undefined8 *)param_3->heaps;
+       *(undefined8 *)tiledPlacement->heaps;
   *(undefined8 *)
    ((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
      *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges = uVar1;
@@ -11511,13 +11555,13 @@ R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlac
    &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges[2].heapIndex =
        uVar3;
-  uVar1 = *(undefined8 *)&param_3->tiledRanges[5].tileCount;
-  uVar2 = *(undefined8 *)&param_3->tiledRanges[6].heapIndex;
-  uVar3 = *(undefined8 *)(param_3->tiledRanges + 8);
+  uVar1 = *(undefined8 *)&tiledPlacement->tiledRanges[5].tileCount;
+  uVar2 = *(undefined8 *)&tiledPlacement->tiledRanges[6].heapIndex;
+  uVar3 = *(undefined8 *)(tiledPlacement->tiledRanges + 8);
   *(undefined8 *)
    (((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges + 4) =
-       *(undefined8 *)(param_3->tiledRanges + 4);
+       *(undefined8 *)(tiledPlacement->tiledRanges + 4);
   *(undefined8 *)
    &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges[5].tileCount =
@@ -11529,13 +11573,13 @@ R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlac
   *(undefined8 *)
    (((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges + 8) = uVar3;
-  uVar1 = *(undefined8 *)&param_3->tiledRanges[10].heapIndex;
-  uVar2 = *(undefined8 *)(param_3->tiledRanges + 0xc);
-  uVar3 = *(undefined8 *)&param_3->tiledRanges[0xd].tileCount;
+  uVar1 = *(undefined8 *)&tiledPlacement->tiledRanges[10].heapIndex;
+  uVar2 = *(undefined8 *)(tiledPlacement->tiledRanges + 0xc);
+  uVar3 = *(undefined8 *)&tiledPlacement->tiledRanges[0xd].tileCount;
   *(undefined8 *)
    &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges[9].tileCount =
-       *(undefined8 *)&param_3->tiledRanges[9].tileCount;
+       *(undefined8 *)&tiledPlacement->tiledRanges[9].tileCount;
   *(undefined8 *)
    &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges[10].heapIndex =
@@ -11547,13 +11591,13 @@ R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlac
    &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges[0xd].tileCount =
        uVar3;
-  uVar1 = *(undefined8 *)(param_3->tiledRanges + 0x10);
-  uVar2 = *(undefined8 *)&param_3->tiledRanges[0x11].tileCount;
-  uVar3 = *(undefined8 *)&param_3->tiledRanges[0x12].heapIndex;
+  uVar1 = *(undefined8 *)(tiledPlacement->tiledRanges + 0x10);
+  uVar2 = *(undefined8 *)&tiledPlacement->tiledRanges[0x11].tileCount;
+  uVar3 = *(undefined8 *)&tiledPlacement->tiledRanges[0x12].heapIndex;
   *(undefined8 *)
    &((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges[0xe].heapIndex =
-       *(undefined8 *)&param_3->tiledRanges[0xe].heapIndex;
+       *(undefined8 *)&tiledPlacement->tiledRanges[0xe].heapIndex;
   *(undefined8 *)
    (((IWIndexedBlockAllocatorN<R_RT_TiledPlacement_Block,unsigned_short,320,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_TiledPlacement_Block,unsigned_short>_>
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges + 0x10) = uVar1;
@@ -11566,15 +11610,15 @@ R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlac
       *)(&g_R_RT_Manager.m_heapAllocator + 1))->blocks[uVar4].placement.tiledRanges[0x12].heapIndex
        = uVar3;
   g_R_RT_Manager.m_tiledPlacementAllocator.blocks[uVar4].placement.tiledRangeCount =
-       param_3->tiledRangeCount;
+       tiledPlacement->tiledRangeCount;
   uVar4 = (uVar4 * 0x84) / 0x84;
   if (0x13f < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",0x40,
                        ASSERT_TYPE_ASSERT,"(index < blockCount)","%s");
   }
-  param_1->m_tiledPlacement = (ushort)uVar4;
-  param_1->m_rtFlagsInternal = param_1->m_rtFlagsInternal | R_RT_FlagInternal_TiledPlacement;
+  surface->m_tiledPlacement = (ushort)uVar4;
+  surface->m_rtFlagsInternal = surface->m_rtFlagsInternal | R_RT_FlagInternal_TiledPlacement;
   return;
 }
 
@@ -11586,7 +11630,8 @@ R_RT_SetupPlacement(R_RT_Surface *param_1,R_RT_Placement *param_2,R_RT_TiledPlac
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_SurfaceRefIncrement(R_RT_Surface *param_1,int param_2,char *param_3)
+void __cdecl
+R_RT_Tracking_SurfaceRefIncrement(R_RT_Surface *surface,int colorRtIndex,char *location)
 
 {
   byte bVar1;
@@ -11597,8 +11642,8 @@ void __cdecl R_RT_Tracking_SurfaceRefIncrement(R_RT_Surface *param_1,int param_2
   uint uVar6;
   uint uVar7;
   uint uVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  uint inValue;
+  ulonglong uVar9;
   undefined8 local_38;
   
   Sys_CheckAcquireLock(&s_R_RT_Tracking.m_surfaceRefLock);
@@ -11610,7 +11655,7 @@ void __cdecl R_RT_Tracking_SurfaceRefIncrement(R_RT_Surface *param_1,int param_2
                        ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) != ( INVALID_THREAD_ID )",
                        "%s != %s\n\t%i, %i");
   }
-  if (4 < (param_1->m_tracking).m_refRecordCount) {
+  if (4 < (surface->m_tracking).m_refRecordCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x578,
                        ASSERT_TYPE_ASSERT,
@@ -11618,43 +11663,43 @@ void __cdecl R_RT_Tracking_SurfaceRefIncrement(R_RT_Surface *param_1,int param_2
                        ,"%s");
   }
   uVar6 = 1;
-  uVar7 = (param_1->m_tracking).m_refCount + 1;
+  uVar7 = (surface->m_tracking).m_refCount + 1;
   if (0x20 < uVar7) {
     Com_Printf(1,
                "Too many RT \"%s\" references (limit=%d) - probable leak.  colorRtIndex=%d.  Referenced at %s.  Created at %s.\n"
               );
-    R_RT_Tracking_DumpSurfaceRefRecords(&param_1->m_tracking,(param_1->m_image).m_base.name);
+    R_RT_Tracking_DumpSurfaceRefRecords(&surface->m_tracking,(surface->m_image).m_base.name);
   }
-  truncate_store<unsigned_char,unsigned_int>(&(param_1->m_tracking).m_refCount,uVar7);
-  if (param_3 != (char *)0x0) {
-    if (0xff < param_2 + 0x80U) {
+  truncate_store<unsigned_char,unsigned_int>(&(surface->m_tracking).m_refCount,uVar7);
+  if (location != (char *)0x0) {
+    if (0xff < colorRtIndex + 0x80U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    bVar1 = (param_1->m_tracking).m_refRecordCount;
-    uVar9 = (uint)bVar1;
-    local_38 = (ulonglong)CONCAT22(1,(ushort)(byte)param_2);
+    bVar1 = (surface->m_tracking).m_refRecordCount;
+    inValue = (uint)bVar1;
+    local_38 = (ulonglong)CONCAT22(1,(ushort)(byte)colorRtIndex);
     uVar7 = (uint)bVar1;
-    uVar10 = 0;
+    uVar9 = 0;
     if (bVar1 != 0) {
       do {
-        uVar3 = (param_1->m_tracking).m_refRecords[uVar10].m_lastUsed + 1;
+        uVar3 = (surface->m_tracking).m_refRecords[uVar9].m_lastUsed + 1;
         uVar4 = 0xff;
         if (uVar3 < 0xff) {
           uVar4 = (uchar)uVar3;
         }
-        uVar3 = (int)uVar10 + 1;
-        (param_1->m_tracking).m_refRecords[uVar10].m_lastUsed = uVar4;
-        uVar10 = (ulonglong)uVar3;
+        uVar3 = (int)uVar9 + 1;
+        (surface->m_tracking).m_refRecords[uVar9].m_lastUsed = uVar4;
+        uVar9 = (ulonglong)uVar3;
       } while (uVar3 != uVar7);
     }
     uVar3 = 0;
     uVar8 = (uint)bVar1;
     if (uVar7 != 0) {
       do {
-        pRVar5 = (param_1->m_tracking).m_refRecords + uVar3;
-        if ((pRVar5->m_location == param_3) && (pRVar5->m_colorRtIndex == (byte)param_2)) {
+        pRVar5 = (surface->m_tracking).m_refRecords + uVar3;
+        if ((pRVar5->m_location == location) && (pRVar5->m_colorRtIndex == (byte)colorRtIndex)) {
           pRVar5->m_lastUsed = '\0';
           uVar2 = truncate_cast<unsigned_short,unsigned_int>(pRVar5->m_useCount + 1);
           pRVar5->m_useCount = uVar2;
@@ -11664,31 +11709,31 @@ void __cdecl R_RT_Tracking_SurfaceRefIncrement(R_RT_Surface *param_1,int param_2
       } while (uVar3 != uVar8);
     }
     if (uVar8 < 4) {
-      uVar10 = (ulonglong)uVar7;
-      uVar9 = uVar7 + 1;
+      uVar9 = (ulonglong)uVar7;
+      inValue = uVar7 + 1;
     }
     else {
-      uVar10 = 0;
+      uVar9 = 0;
       if (uVar8 != 1) {
         do {
           uVar3 = uVar6;
-          if ((param_1->m_tracking).m_refRecords[uVar6].m_lastUsed <=
-              (param_1->m_tracking).m_refRecords[uVar10].m_lastUsed) {
-            uVar3 = (uint)uVar10;
+          if ((surface->m_tracking).m_refRecords[uVar6].m_lastUsed <=
+              (surface->m_tracking).m_refRecords[uVar9].m_lastUsed) {
+            uVar3 = (uint)uVar9;
           }
           uVar6 = uVar6 + 1;
-          uVar10 = (ulonglong)uVar3;
+          uVar9 = (ulonglong)uVar3;
         } while (uVar6 != uVar7);
       }
     }
-    pRVar5 = (param_1->m_tracking).m_refRecords + uVar10;
+    pRVar5 = (surface->m_tracking).m_refRecords + uVar9;
     pRVar5->m_colorRtIndex = (undefined1)local_38;
     pRVar5->m_lastUsed = local_38._1_1_;
     pRVar5->m_useCount = local_38._2_2_;
     *(undefined4 *)&pRVar5->field_0x4 = local_38._4_4_;
-    pRVar5->m_location = param_3;
+    pRVar5->m_location = location;
 LAB_142351059:
-    truncate_store<unsigned_char,unsigned_int>(&(param_1->m_tracking).m_refRecordCount,uVar9);
+    truncate_store<unsigned_char,unsigned_int>(&(surface->m_tracking).m_refRecordCount,inValue);
   }
   s_R_RT_Tracking.m_surfaceRefLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_surfaceRefLock);
@@ -11717,16 +11762,16 @@ R_RT_CreateBufferInternal
   byte bVar1;
   R_RT_FlagsInternal RVar2;
   R_RT_Placement *pRVar3;
-  ushort uVar4;
-  R_RT_Surface *pRVar5;
+  ushort surfaceID;
+  R_RT_Surface *pRVar4;
   uchar *_Dst;
-  undefined2 uVar6;
+  undefined2 uVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  uint uVar9;
-  undefined2 uVar10;
-  char *pcVar11;
-  GfxWrappedBufferType GVar12;
+  uint size;
+  undefined2 uVar8;
+  char *pcVar9;
+  GfxWrappedBufferType bufferType;
   R_RT_Handle local_78;
   R_RT_Handle local_58;
   
@@ -11754,17 +11799,17 @@ R_RT_CreateBufferInternal
   }
   if ((short)g_R_RT_Manager.m_surfaceAllocator._padding_ == -1) {
     Com_Printf(1,"\n------------ Surface Records ------------\n\n");
-    iVar7 = 0;
+    iVar6 = 0;
     do {
-      iVar8 = iVar7;
-      R_RT_Tracking_DumpSurfacePool(1,(R_RT_Tracking_SurfacePoolID)iVar8);
+      iVar7 = iVar6;
+      R_RT_Tracking_DumpSurfacePool(1,(R_RT_Tracking_SurfacePoolID)iVar7);
       Com_Printf(1,"\n");
-      iVar7 = iVar8 + 1;
-    } while (iVar8 + 1 != 5);
+      iVar6 = iVar7 + 1;
+    } while (iVar7 + 1 != 5);
     if (g_R_RT_Manager.m_surfaceAllocator._padding_._2_1_ == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\block_allocator.h",
-                         iVar8 + 0x27,ASSERT_TYPE_ASSERT,"(this->reset)","%s");
+                         iVar7 + 0x27,ASSERT_TYPE_ASSERT,"(this->reset)","%s");
     }
     if ((short)g_R_RT_Manager.m_surfaceAllocator._padding_ == -1) {
                     /* WARNING: Subroutine does not return */
@@ -11773,32 +11818,32 @@ R_RT_CreateBufferInternal
                          "%s\n\tExceeded surface limit of %zu.  See surface listing above.");
     }
   }
-  pRVar5 = IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
+  pRVar4 = IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
            ::Alloc(&g_R_RT_Manager.m_surfaceAllocator);
-  uVar4 = R_RT_GetSurfaceID(pRVar5,0);
+  surfaceID = R_RT_GetSurfaceID(pRVar4,0);
   pRVar3 = param_9;
-  pcVar11 = param_7;
-  (pRVar5->field0_0x0).nextFreeBlockIndex = 0;
-  pRVar5->m_rtFlags = param_4;
-  pRVar5->m_rtFlagsInternal = RVar2 | (R_RT_FlagInternal_Allocated|R_RT_FlagInternal_Buffer);
-  (pRVar5->m_image).m_base.name = param_7;
-  (pRVar5->m_image).m_base.format = GFX_PF_R32_UINT;
-  pRVar5->m_allocWidth = param_1;
-  pRVar5->m_allocHeight = param_2;
-  pRVar5->m_esramAllocatorIndex = 0xff;
-  (pRVar5->m_tracking).m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
-  uVar9 = param_1 * param_2;
-  (pRVar5->m_tracking).m_memSize = uVar9;
-  pRVar5->m_link = (<unnamed_type_m_link>)0x0;
-  R_RT_SetupPlacement(pRVar5,param_9,param_10);
-  (pRVar5->m_tracking).m_memSize = uVar9;
+  pcVar9 = param_7;
+  (pRVar4->field0_0x0).nextFreeBlockIndex = 0;
+  pRVar4->m_rtFlags = param_4;
+  pRVar4->m_rtFlagsInternal = RVar2 | (R_RT_FlagInternal_Allocated|R_RT_FlagInternal_Buffer);
+  (pRVar4->m_image).m_base.name = param_7;
+  (pRVar4->m_image).m_base.format = GFX_PF_R32_UINT;
+  pRVar4->m_allocWidth = param_1;
+  pRVar4->m_allocHeight = param_2;
+  pRVar4->m_esramAllocatorIndex = 0xff;
+  (pRVar4->m_tracking).m_surfacePoolID = R_RT_Tracking_SurfacePoolID_INVALID;
+  size = param_1 * param_2;
+  (pRVar4->m_tracking).m_memSize = size;
+  pRVar4->m_link = (<unnamed_type_m_link>)0x0;
+  R_RT_SetupPlacement(pRVar4,param_9,param_10);
+  (pRVar4->m_tracking).m_memSize = size;
   if ((pRVar3 == (R_RT_Placement *)0x0) || (_Dst = pRVar3->pixels, _Dst == (uchar *)0x0)) {
     _Dst = R_RT_AllocResourceMemory
-                     (uVar9,pRVar5->m_tiledPlacement,pRVar5,param_4,RVar2 | R_RT_FlagInternal_Buffer
-                      ,pcVar11,param_8,param_11);
+                     (size,pRVar4->m_tiledPlacement,pRVar4,param_4,RVar2 | R_RT_FlagInternal_Buffer,
+                      pcVar9,param_8,param_11);
   }
   else {
-    pRVar5->m_rtFlagsInternal = pRVar5->m_rtFlagsInternal | R_RT_FlagInternal_Placement;
+    pRVar4->m_rtFlagsInternal = pRVar4->m_rtFlagsInternal | R_RT_FlagInternal_Placement;
   }
   if ((param_4 & R_RT_Flag_ClearOnceCpu) != R_RT_Flag_MaskBaseOnly) {
     if ((bVar1 & 3) < 2) {
@@ -11813,47 +11858,48 @@ R_RT_CreateBufferInternal
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x5b5,
                          ASSERT_TYPE_ASSERT,"(mem != 0)","%s");
     }
-    memset(_Dst,0,(ulonglong)uVar9);
+    memset(_Dst,0,(ulonglong)size);
   }
-  (pRVar5->m_image).m_base.pixels.residentData = _Dst;
+  (pRVar4->m_image).m_base.pixels.residentData = _Dst;
   if ((param_4 >> 0x11 & 1) == 0) {
-    GVar12 = (param_4 & R_RT_Flag_BufferConst | R_RT_Flag_BufferRaw) >> 0x12;
+    bufferType = (param_4 & R_RT_Flag_BufferConst | R_RT_Flag_BufferRaw) >> 0x12;
     if ((param_4 >> 0x12 & 1) != 0) {
-      GVar12 = GfxWrappedBuffer_Raw;
+      bufferType = GfxWrappedBuffer_Raw;
     }
   }
   else {
-    GVar12 = GfxWrappedBuffer_Structured;
+    bufferType = GfxWrappedBuffer_Structured;
   }
-  uVar6 = param_4._2_2_ & R_RT_Flag_BufferCounter >> 0x10 | R_RT_Flag_BufferStructured >> 0x10;
+  uVar5 = param_4._2_2_ & R_RT_Flag_BufferCounter >> 0x10 | R_RT_Flag_BufferStructured >> 0x10;
   if ((param_4 & R_RT_Flag_BufferDynamic) == R_RT_Flag_MaskBaseOnly) {
-    uVar6 = param_4._2_2_ & R_RT_Flag_BufferCounter >> 0x10;
+    uVar5 = param_4._2_2_ & R_RT_Flag_BufferCounter >> 0x10;
   }
-  uVar10 = uVar6 | 0x200;
+  uVar8 = uVar5 | 0x200;
   if ((param_4 & R_RT_Flag_BufferIndirectArgs) == R_RT_Flag_MaskBaseOnly) {
-    uVar10 = uVar6;
+    uVar8 = uVar5;
   }
-  uVar6 = uVar10 | R_RT_Flag_BufferIndexBuffer >> 0x10;
+  uVar5 = uVar8 | R_RT_Flag_BufferIndexBuffer >> 0x10;
   if ((param_4 & R_RT_Flag_BufferIndexBuffer) == R_RT_Flag_MaskBaseOnly) {
-    uVar6 = uVar10;
+    uVar5 = uVar8;
   }
-  uVar10 = uVar6 | 0x400;
+  uVar8 = uVar5 | 0x400;
   if (param_10 == (R_RT_TiledPlacement *)0x0) {
-    uVar10 = uVar6;
+    uVar8 = uVar5;
   }
   if ((param_4 >> 0xc & 1) == 0) {
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedBuffer *)&(pRVar5->field19_0x438).m_color,GVar12,param_1,param_2,param_3,
-               uVar10,param_6,(uchar **)0x0,_Dst,pcVar11);
+              ((GfxWrappedBuffer *)&(pRVar4->field19_0x438).m_color,bufferType,param_1,param_2,
+               param_3,uVar8,param_6,(uchar **)0x0,_Dst,pcVar9);
   }
   else {
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,GVar12,param_1,param_2,param_3
-               ,uVar10 | R_RT_Flag_Readback >> 0x10,param_6,(uchar **)0x0,_Dst,pcVar11);
+              ((GfxWrappedRWBuffer *)&(pRVar4->field19_0x438).m_color,bufferType,param_1,param_2,
+               param_3,uVar8 | R_RT_Flag_Readback >> 0x10,param_6,(uchar **)0x0,_Dst,pcVar9);
   }
-  R_RT_Tracking_BindSurfaceInfo(&pRVar5->m_tracking,param_8,param_11);
-  R_RT_Tracking_AddSurfaceRecord(&pRVar5->m_tracking,pRVar5->m_rtFlagsInternal,uVar4,pcVar11,_Dst);
-  R_RT_ConstructUnionHandle(&local_58,uVar4);
+  R_RT_Tracking_BindSurfaceInfo(&pRVar4->m_tracking,param_8,param_11);
+  R_RT_Tracking_AddSurfaceRecord
+            (&pRVar4->m_tracking,pRVar4->m_rtFlagsInternal,surfaceID,pcVar9,_Dst);
+  R_RT_ConstructUnionHandle(&local_58,surfaceID);
   local_78.m_surfaceID = local_58.m_surfaceID;
   local_78._2_2_ = local_58._2_2_;
   local_78._4_4_ = local_58._4_4_;
@@ -11876,19 +11922,19 @@ LAB_14233c338:
       R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry((R_RT_AllocationLockSentry *)&param_5);
       return __return_storage_ptr__;
     }
-    pcVar11 = "(!this->m_tracking.m_allocCounter)";
-    iVar7 = 100;
+    pcVar9 = "(!this->m_tracking.m_allocCounter)";
+    iVar6 = 100;
   }
   else {
     R_RT_Handle::GetSurface(&local_78);
-    pRVar5 = R_RT_Handle::GetSurface(&local_78);
-    if ((pRVar5->m_rtFlagsInternal >> 3 & 1) != 0) goto LAB_14233c338;
-    pcVar11 = "(!unionHandle.IsValid() || unionHandle.IsBuffer())";
-    iVar7 = 0x15c;
+    pRVar4 = R_RT_Handle::GetSurface(&local_78);
+    if ((pRVar4->m_rtFlagsInternal >> 3 & 1) != 0) goto LAB_14233c338;
+    pcVar9 = "(!unionHandle.IsValid() || unionHandle.IsBuffer())";
+    iVar6 = 0x15c;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar7,
-                     ASSERT_TYPE_ASSERT,pcVar11,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar6,
+                     ASSERT_TYPE_ASSERT,pcVar9,"%s");
 }
 
 
@@ -11899,7 +11945,7 @@ LAB_14233c338:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_SurfaceRefDecrement(R_RT_Surface *param_1,int param_2)
+void __cdecl R_RT_Tracking_SurfaceRefDecrement(R_RT_Surface *surface,int colorRtIndex)
 
 {
   byte bVar1;
@@ -11913,14 +11959,14 @@ void __cdecl R_RT_Tracking_SurfaceRefDecrement(R_RT_Surface *param_1,int param_2
                        ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) != ( INVALID_THREAD_ID )",
                        "%s != %s\n\t%i, %i");
   }
-  if (4 < (param_1->m_tracking).m_refRecordCount) {
+  if (4 < (surface->m_tracking).m_refRecordCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x595,
                        ASSERT_TYPE_ASSERT,
                        "(surfaceInfo->m_refRecordCount <= ( sizeof( *array_counter( surfaceInfo->m_refRecords ) ) + 0 ))"
                        ,"%s");
   }
-  bVar1 = (param_1->m_tracking).m_refCount;
+  bVar1 = (surface->m_tracking).m_refCount;
   if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x597,
@@ -11928,11 +11974,11 @@ void __cdecl R_RT_Tracking_SurfaceRefDecrement(R_RT_Surface *param_1,int param_2
                        "%s\n\tUnmatched RT \"%s\" reference decrement.  colorRtIndex=%d.  Created at %s.\n"
                       );
   }
-  truncate_store<unsigned_char,unsigned_int>(&(param_1->m_tracking).m_refCount,bVar1 - 1);
+  truncate_store<unsigned_char,unsigned_int>(&(surface->m_tracking).m_refCount,bVar1 - 1);
   if (bVar1 == 1) {
-    DebugWipe((param_1->m_tracking).m_refRecords,
-              (ulonglong)(param_1->m_tracking).m_refRecordCount << 4);
-    (param_1->m_tracking).m_refRecordCount = '\0';
+    DebugWipe((surface->m_tracking).m_refRecords,
+              (ulonglong)(surface->m_tracking).m_refRecordCount << 4);
+    (surface->m_tracking).m_refRecordCount = '\0';
   }
   s_R_RT_Tracking.m_surfaceRefLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_surfaceRefLock);
@@ -11949,7 +11995,7 @@ void __cdecl R_RT_Tracking_SurfaceRefDecrement(R_RT_Surface *param_1,int param_2
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_GroupRefIncrement(R_RT_Group *param_1,char *param_2)
+void __cdecl R_RT_Tracking_GroupRefIncrement(R_RT_Group *rtGroup,char *location)
 
 {
   byte bVar1;
@@ -11960,22 +12006,22 @@ void __cdecl R_RT_Tracking_GroupRefIncrement(R_RT_Group *param_1,char *param_2)
   R_RT_Handle local_48;
   
   uVar5 = 0;
-  bVar1 = param_1->m_colorRtCount;
+  bVar1 = rtGroup->m_colorRtCount;
   if (bVar1 != 0) {
     do {
-      if (*(ushort *)(param_1->m_colorRts + uVar5) == 0) {
+      if (*(ushort *)(rtGroup->m_colorRts + uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                            ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
       }
-      uVar3 = (*(ushort *)(param_1->m_colorRts + uVar5) & 0x7fff) - 1;
+      uVar3 = (*(ushort *)(rtGroup->m_colorRts + uVar5) & 0x7fff) - 1;
       if (0xfff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0xef,
                            ASSERT_TYPE_ASSERT,"(surfaceIndex < g_R_RT_surfaceMax)","%s");
       }
       pRVar2 = g_R_RT_ManagerSurfaceAllocator->blocks + uVar3;
-      if ((pRVar2->m_tracking).m_allocCounter != *(uint *)&param_1->m_colorRts[uVar5].field_0x8) {
+      if ((pRVar2->m_tracking).m_allocCounter != *(uint *)&rtGroup->m_colorRts[uVar5].field_0x8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0xf1,
                            ASSERT_TYPE_ASSERT,
@@ -11992,19 +12038,19 @@ void __cdecl R_RT_Tracking_GroupRefIncrement(R_RT_Group *param_1,char *param_2)
                            "(( surface->m_rtFlagsInternal & ( R_RT_FlagInternal_Allocated | R_RT_FlagInternal_Abandoned ) ) == R_RT_FlagInternal_Allocated || surface->m_rtFlagsInternal & R_RT_FlagInternal_Placement)"
                            ,"%s");
       }
-      R_RT_Tracking_SurfaceRefIncrement(pRVar2,(int)uVar5,param_2);
+      R_RT_Tracking_SurfaceRefIncrement(pRVar2,(int)uVar5,location);
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 != bVar1);
   }
-  local_48._0_4_ = *(undefined4 *)&param_1->m_depthRt;
-  local_48._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x4;
-  local_48.m_tracking.m_allocCounter = *(uint *)&(param_1->m_depthRt).field_0x8;
-  local_48.m_tracking._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0xc;
-  local_48.m_tracking.m_name._0_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x10;
-  local_48.m_tracking.m_name._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x14;
-  local_48.m_tracking.m_location._0_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x18;
-  local_48.m_tracking.m_location._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x1c;
+  local_48._0_4_ = *(undefined4 *)&rtGroup->m_depthRt;
+  local_48._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x4;
+  local_48.m_tracking.m_allocCounter = *(uint *)&(rtGroup->m_depthRt).field_0x8;
+  local_48.m_tracking._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0xc;
+  local_48.m_tracking.m_name._0_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x10;
+  local_48.m_tracking.m_name._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x14;
+  local_48.m_tracking.m_location._0_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x18;
+  local_48.m_tracking.m_location._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x1c;
   if ((local_48._0_4_ & 0xffff) == 0) {
     if (local_48.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -12015,7 +12061,7 @@ void __cdecl R_RT_Tracking_GroupRefIncrement(R_RT_Group *param_1,char *param_2)
   else {
     R_RT_Handle::GetSurface(&local_48);
     pRVar2 = R_RT_Handle::GetSurface(&local_48);
-    R_RT_Tracking_SurfaceRefIncrement(pRVar2,-1,param_2);
+    R_RT_Tracking_SurfaceRefIncrement(pRVar2,-1,location);
   }
   return;
 }
@@ -12029,7 +12075,7 @@ void __cdecl R_RT_Tracking_GroupRefIncrement(R_RT_Group *param_1,char *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_GroupRefDecrement(R_RT_Group *param_1)
+void __cdecl R_RT_Tracking_GroupRefDecrement(R_RT_Group *rtGroup)
 
 {
   byte bVar1;
@@ -12040,22 +12086,22 @@ void __cdecl R_RT_Tracking_GroupRefDecrement(R_RT_Group *param_1)
   R_RT_Handle local_48;
   
   uVar5 = 0;
-  bVar1 = param_1->m_colorRtCount;
+  bVar1 = rtGroup->m_colorRtCount;
   if (bVar1 != 0) {
     do {
-      if (*(ushort *)(param_1->m_colorRts + uVar5) == 0) {
+      if (*(ushort *)(rtGroup->m_colorRts + uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                            ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
       }
-      uVar3 = (*(ushort *)(param_1->m_colorRts + uVar5) & 0x7fff) - 1;
+      uVar3 = (*(ushort *)(rtGroup->m_colorRts + uVar5) & 0x7fff) - 1;
       if (0xfff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0xef,
                            ASSERT_TYPE_ASSERT,"(surfaceIndex < g_R_RT_surfaceMax)","%s");
       }
       pRVar2 = g_R_RT_ManagerSurfaceAllocator->blocks + uVar3;
-      if ((pRVar2->m_tracking).m_allocCounter != *(uint *)&param_1->m_colorRts[uVar5].field_0x8) {
+      if ((pRVar2->m_tracking).m_allocCounter != *(uint *)&rtGroup->m_colorRts[uVar5].field_0x8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0xf1,
                            ASSERT_TYPE_ASSERT,
@@ -12077,14 +12123,14 @@ void __cdecl R_RT_Tracking_GroupRefDecrement(R_RT_Group *param_1)
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 != bVar1);
   }
-  local_48._0_4_ = *(undefined4 *)&param_1->m_depthRt;
-  local_48._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x4;
-  local_48.m_tracking.m_allocCounter = *(uint *)&(param_1->m_depthRt).field_0x8;
-  local_48.m_tracking._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0xc;
-  local_48.m_tracking.m_name._0_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x10;
-  local_48.m_tracking.m_name._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x14;
-  local_48.m_tracking.m_location._0_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x18;
-  local_48.m_tracking.m_location._4_4_ = *(undefined4 *)&(param_1->m_depthRt).field_0x1c;
+  local_48._0_4_ = *(undefined4 *)&rtGroup->m_depthRt;
+  local_48._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x4;
+  local_48.m_tracking.m_allocCounter = *(uint *)&(rtGroup->m_depthRt).field_0x8;
+  local_48.m_tracking._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0xc;
+  local_48.m_tracking.m_name._0_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x10;
+  local_48.m_tracking.m_name._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x14;
+  local_48.m_tracking.m_location._0_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x18;
+  local_48.m_tracking.m_location._4_4_ = *(undefined4 *)&(rtGroup->m_depthRt).field_0x1c;
   if ((local_48._0_4_ & 0xffff) == 0) {
     if (local_48.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -12107,20 +12153,20 @@ void __cdecl R_RT_Tracking_GroupRefDecrement(R_RT_Group *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_AssertUnreferencedSurface(R_RT_Surface *param_1)
+void __cdecl R_RT_Tracking_AssertUnreferencedSurface(R_RT_Surface *surface)
 
 {
   Sys_CheckAcquireLock(&s_R_RT_Tracking.m_surfaceRefLock);
   AcquireSRWLockShared((PSRWLOCK)&s_R_RT_Tracking.m_surfaceRefLock);
-  if (4 < (param_1->m_tracking).m_refRecordCount) {
+  if (4 < (surface->m_tracking).m_refRecordCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5bd,
                        ASSERT_TYPE_ASSERT,
                        "(surfaceInfo->m_refRecordCount <= ( sizeof( *array_counter( surfaceInfo->m_refRecords ) ) + 0 ))"
                        ,"%s");
   }
-  if ((param_1->m_tracking).m_refCount != '\0') {
-    R_RT_Tracking_DumpSurfaceRefRecords(&param_1->m_tracking,(param_1->m_image).m_base.name);
+  if ((surface->m_tracking).m_refCount != '\0') {
+    R_RT_Tracking_DumpSurfaceRefRecords(&surface->m_tracking,(surface->m_image).m_base.name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5c4,
                        ASSERT_TYPE_ASSERT,"(refCount == 0)",
@@ -12139,24 +12185,24 @@ void __cdecl R_RT_Tracking_AssertUnreferencedSurface(R_RT_Surface *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-R_RT_Tracking_ImageAppendix * __cdecl R_RT_Tracking_GetImageRefAppendix(GfxImage *param_1)
+R_RT_Tracking_ImageAppendix * __cdecl R_RT_Tracking_GetImageRefAppendix(GfxImage *image)
 
 {
   R_RT_Surface *pRVar1;
   R_RT_Tracking_ImageAppendix *pRVar2;
   
-  if (param_1->category != IMG_CATEGORY_FIRST_UNMANAGED) {
+  if (image->category != IMG_CATEGORY_FIRST_UNMANAGED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5ea,
                        ASSERT_TYPE_ASSERT,"(image->category == IMG_CATEGORY_RENDERTARGET)","%s");
   }
-  pRVar2 = (R_RT_Tracking_ImageAppendix *)(param_1 + 1);
+  pRVar2 = (R_RT_Tracking_ImageAppendix *)(image + 1);
   if (pRVar2->m_surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5ee,
                        ASSERT_TYPE_ASSERT,"(rtImage->m_tracking.m_surfaceID)","%s");
   }
-  if (0x20 < *(byte *)((longlong)&param_1[1].name + 3)) {
+  if (0x20 < *(byte *)((longlong)&image[1].name + 3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5ef,
                        ASSERT_TYPE_ASSERT,
@@ -12164,7 +12210,7 @@ R_RT_Tracking_ImageAppendix * __cdecl R_RT_Tracking_GetImageRefAppendix(GfxImage
                        ,"%s");
   }
   pRVar1 = R_RT_GetSurface(pRVar2->m_surfaceID);
-  if (2 < *(byte *)((longlong)&param_1[1].name + 2)) {
+  if (2 < *(byte *)((longlong)&image[1].name + 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5f1,
                        ASSERT_TYPE_ASSERT,
@@ -12172,9 +12218,9 @@ R_RT_Tracking_ImageAppendix * __cdecl R_RT_Tracking_GetImageRefAppendix(GfxImage
                        ,"%s");
   }
   if (pRVar1 != (R_RT_Surface *)
-                ((longlong)param_1 -
+                ((longlong)image -
                 (ulonglong)
-                s_R_RT_Tracking_surfaceImageOffsets[*(byte *)((longlong)&param_1[1].name + 2)])) {
+                s_R_RT_Tracking_surfaceImageOffsets[*(byte *)((longlong)&image[1].name + 2)])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5f4,
                        ASSERT_TYPE_ASSERT,"(surface == verifySurface)","%s");
@@ -12191,25 +12237,25 @@ R_RT_Tracking_ImageAppendix * __cdecl R_RT_Tracking_GetImageRefAppendix(GfxImage
 
 void __cdecl
 R_RT_Tracking_AddImageRefRecord_Input
-          (R_RT_Tracking_ImageAppendix *param_1,void *param_2,uint param_3,char *param_4)
+          (R_RT_Tracking_ImageAppendix *appendix,void *refAddr,uint codeTexture,char *location)
 
 {
   ushort uVar1;
-  uint uVar2;
+  uint inValue;
   R_RT_Tracking_ImageRefRecord local_20;
   
-  if (param_4 == (char *)0x0) {
+  if (location == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x61c,
                        ASSERT_TYPE_ASSERT,"(location)","%s");
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(codeTexture);
   local_20._0_8_ = ZEXT68(CONCAT24(uVar1,0x10000));
-  local_20.m_location = param_4;
-  local_20.m_refAddr = param_2;
-  uVar2 = R_RT_Tracking_AddRefRecord<R_RT_Tracking_ImageRefRecord,32>
-                    ((uint)param_1->m_recordCount,&param_1->m_records,&local_20);
-  truncate_store<unsigned_char,unsigned_int>(&param_1->m_recordCount,uVar2);
+  local_20.m_location = location;
+  local_20.m_refAddr = refAddr;
+  inValue = R_RT_Tracking_AddRefRecord<R_RT_Tracking_ImageRefRecord,32>
+                      ((uint)appendix->m_recordCount,&appendix->m_records,&local_20);
+  truncate_store<unsigned_char,unsigned_int>(&appendix->m_recordCount,inValue);
   return;
 }
 
@@ -12218,7 +12264,7 @@ R_RT_Tracking_AddImageRefRecord_Input
 
 void __cdecl
 R_RT_Tracking_RemoveAllImageRefRecords
-          (R_RT_Tracking_ImageAppendix *param_1,R_RT_Tracking_ImageRefType param_2)
+          (R_RT_Tracking_ImageAppendix *appendix,R_RT_Tracking_ImageRefType imageRefType)
 
 {
   R_RT_Tracking_ImageRefRecord *pRVar1;
@@ -12231,41 +12277,41 @@ R_RT_Tracking_RemoveAllImageRefRecords
   R_RT_Tracking_ImageRefRecord *pRVar8;
   longlong lVar9;
   uint uVar10;
-  R_RT_Tracking_ImageRefRecord *pRVar11;
+  R_RT_Tracking_ImageRefRecord *mem;
   
-  bVar2 = param_1->m_recordCount;
-  pRVar8 = param_1->m_records;
+  bVar2 = appendix->m_recordCount;
+  pRVar8 = appendix->m_records;
   pRVar1 = pRVar8 + bVar2;
-  pRVar11 = pRVar8;
+  mem = pRVar8;
   for (; pRVar8 != pRVar1; pRVar8 = pRVar8 + 1) {
-    if (pRVar8->m_refType != param_2) {
+    if (pRVar8->m_refType != imageRefType) {
       uVar4 = pRVar8->m_lastUsed;
       uVar5 = pRVar8->m_useCount;
       <Var6 = pRVar8->m_context;
       uVar7 = *(undefined2 *)&pRVar8->field_0x6;
       pcVar3 = pRVar8->m_location;
-      pRVar11->m_refType = pRVar8->m_refType;
-      pRVar11->m_lastUsed = uVar4;
-      pRVar11->m_useCount = uVar5;
-      pRVar11->m_context = <Var6;
-      *(undefined2 *)&pRVar11->field_0x6 = uVar7;
-      pRVar11->m_location = pcVar3;
-      pRVar11->m_refAddr = pRVar8->m_refAddr;
-      pRVar11 = pRVar11 + 1;
+      mem->m_refType = pRVar8->m_refType;
+      mem->m_lastUsed = uVar4;
+      mem->m_useCount = uVar5;
+      mem->m_context = <Var6;
+      *(undefined2 *)&mem->field_0x6 = uVar7;
+      mem->m_location = pcVar3;
+      mem->m_refAddr = pRVar8->m_refAddr;
+      mem = mem + 1;
     }
   }
-  lVar9 = (longlong)pRVar11 + (-8 - (longlong)param_1);
+  lVar9 = (longlong)mem + (-8 - (longlong)appendix);
   lVar9 = lVar9 / 6 + (lVar9 >> 0x3f);
   lVar9 = (lVar9 >> 2) - (lVar9 >> 0x3f);
   uVar10 = (uint)lVar9;
   if (uVar10 != bVar2) {
-    DebugWipe(pRVar11,(ulonglong)(bVar2 - uVar10) * 0x18);
+    DebugWipe(mem,(ulonglong)(bVar2 - uVar10) * 0x18);
     if (0xff < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    param_1->m_recordCount = (uchar)lVar9;
+    appendix->m_recordCount = (uchar)lVar9;
   }
   return;
 }
@@ -12275,62 +12321,62 @@ R_RT_Tracking_RemoveAllImageRefRecords
 
 void __cdecl
 R_RT_Tracking_RemoveImageRefRecord
-          (R_RT_Tracking_ImageAppendix *param_1,R_RT_Tracking_ImageRefRecord *param_2)
+          (R_RT_Tracking_ImageAppendix *appendix,R_RT_Tracking_ImageRefRecord *keyRecord)
 
 {
+  R_RT_Tracking_ImageRefRecord *mem;
   R_RT_Tracking_ImageRefRecord *pRVar1;
-  R_RT_Tracking_ImageRefRecord *pRVar2;
-  byte bVar3;
-  undefined2 uVar4;
-  char *pcVar5;
-  uchar uVar6;
-  ushort uVar7;
-  <unnamed_type_m_context> <Var8;
-  undefined2 uVar9;
+  byte bVar2;
+  undefined2 uVar3;
+  char *pcVar4;
+  uchar uVar5;
+  ushort uVar6;
+  <unnamed_type_m_context> <Var7;
+  undefined2 uVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  bool bVar12;
+  bool bVar11;
   <unnamed_type_m_context> <Stack_24;
   
-  bVar3 = param_1->m_recordCount;
-  if (param_2->m_location != (char *)0x0) {
+  bVar2 = appendix->m_recordCount;
+  if (keyRecord->m_location != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x553,
                        ASSERT_TYPE_ASSERT,"(keyRecord->m_location == 0)","%s");
   }
-  uVar11 = 0xffffffff;
-  uVar10 = 0;
-  if (bVar3 != 0) {
+  uVar10 = 0xffffffff;
+  uVar9 = 0;
+  if (bVar2 != 0) {
     do {
-      uVar4 = param_1->m_records[uVar10].m_context;
-      if ((((param_2->m_location == (char *)0x0) &&
-           (param_1->m_records[uVar10].m_refAddr == param_2->m_refAddr)) &&
-          ((<unnamed_type_m_context>)uVar4 == param_2->m_context)) &&
-         (bVar12 = uVar11 != 0xffffffff, uVar11 = uVar10, bVar12)) {
+      uVar3 = appendix->m_records[uVar9].m_context;
+      if ((((keyRecord->m_location == (char *)0x0) &&
+           (appendix->m_records[uVar9].m_refAddr == keyRecord->m_refAddr)) &&
+          ((<unnamed_type_m_context>)uVar3 == keyRecord->m_context)) &&
+         (bVar11 = uVar10 != 0xffffffff, uVar10 = uVar9, bVar11)) {
         return;
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 != bVar3);
-    if (-1 < (int)uVar11) {
-      uVar10 = bVar3 - 1;
-      pRVar1 = param_1->m_records + uVar10;
-      if (uVar11 != uVar10) {
-        uVar6 = pRVar1->m_lastUsed;
-        uVar7 = pRVar1->m_useCount;
-        <Var8 = pRVar1->m_context;
-        uVar9 = *(undefined2 *)&pRVar1->field_0x6;
-        pcVar5 = pRVar1->m_location;
-        pRVar2 = param_1->m_records + (int)uVar11;
-        pRVar2->m_refType = pRVar1->m_refType;
-        pRVar2->m_lastUsed = uVar6;
-        pRVar2->m_useCount = uVar7;
-        pRVar2->m_context = <Var8;
-        *(undefined2 *)&pRVar2->field_0x6 = uVar9;
-        pRVar2->m_location = pcVar5;
-        param_1->m_records[(int)uVar11].m_refAddr = pRVar1->m_refAddr;
+      uVar9 = uVar9 + 1;
+    } while (uVar9 != bVar2);
+    if (-1 < (int)uVar10) {
+      uVar9 = bVar2 - 1;
+      mem = appendix->m_records + uVar9;
+      if (uVar10 != uVar9) {
+        uVar5 = mem->m_lastUsed;
+        uVar6 = mem->m_useCount;
+        <Var7 = mem->m_context;
+        uVar8 = *(undefined2 *)&mem->field_0x6;
+        pcVar4 = mem->m_location;
+        pRVar1 = appendix->m_records + (int)uVar10;
+        pRVar1->m_refType = mem->m_refType;
+        pRVar1->m_lastUsed = uVar5;
+        pRVar1->m_useCount = uVar6;
+        pRVar1->m_context = <Var7;
+        *(undefined2 *)&pRVar1->field_0x6 = uVar8;
+        pRVar1->m_location = pcVar4;
+        appendix->m_records[(int)uVar10].m_refAddr = mem->m_refAddr;
       }
-      DebugWipe(pRVar1,0x18);
-      truncate_store<unsigned_char,unsigned_int>(&param_1->m_recordCount,uVar10);
+      DebugWipe(mem,0x18);
+      truncate_store<unsigned_char,unsigned_int>(&appendix->m_recordCount,uVar9);
     }
   }
   return;
@@ -12341,17 +12387,17 @@ R_RT_Tracking_RemoveImageRefRecord
 
 void __cdecl
 R_RT_Tracking_RemoveImageRefRecord_Input
-          (R_RT_Tracking_ImageAppendix *param_1,void *param_2,uint param_3)
+          (R_RT_Tracking_ImageAppendix *appendix,void *refAddr,uint codeTexture)
 
 {
   ushort uVar1;
   R_RT_Tracking_ImageRefRecord local_20;
   
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(codeTexture);
   local_20._0_8_ = ZEXT68(CONCAT24(uVar1,0x10000));
   local_20.m_location = (char *)0x0;
-  local_20.m_refAddr = param_2;
-  R_RT_Tracking_RemoveImageRefRecord(param_1,&local_20);
+  local_20.m_refAddr = refAddr;
+  R_RT_Tracking_RemoveImageRefRecord(appendix,&local_20);
   return;
 }
 
@@ -12360,8 +12406,8 @@ R_RT_Tracking_RemoveImageRefRecord_Input
 
 void __cdecl
 R_RT_Tracking_RemoveImageRefRecord_GPU
-          (R_RT_Tracking_ImageAppendix *param_1,void *param_2,GfxShaderImageSetStage param_3,
-          uint param_4)
+          (R_RT_Tracking_ImageAppendix *appendix,void *refAddr,
+          GfxShaderImageSetStage shaderImageSetID,uint resourceIndex)
 
 {
   undefined2 uStack_33;
@@ -12372,48 +12418,48 @@ R_RT_Tracking_RemoveImageRefRecord_GPU
   
   uStack_33 = 0;
   uStack_31 = 0;
-  truncate_store<unsigned_char,unsigned_int>((uchar *)&uStack_33,param_4);
+  truncate_store<unsigned_char,unsigned_int>((uchar *)&uStack_33,resourceIndex);
   uStack_30 = 0;
-  local_20.m_context.m_gpu.m_shaderImageSetID = param_3;
+  local_20.m_context.m_gpu.m_shaderImageSetID = shaderImageSetID;
   local_20.m_refType = R_RT_Tracking_ImageRefType_GPU;
   local_20.m_lastUsed = '\0';
   local_20.m_useCount = 1;
   local_20._5_2_ = uStack_33;
   local_20._7_1_ = uStack_31;
   local_20.m_location = (char *)0x0;
-  local_28 = param_2;
-  local_20.m_refAddr = param_2;
-  R_RT_Tracking_RemoveImageRefRecord(param_1,&local_20);
+  local_28 = refAddr;
+  local_20.m_refAddr = refAddr;
+  R_RT_Tracking_RemoveImageRefRecord(appendix,&local_20);
   return;
 }
 
 
 // 14234CF20  R_RT_Tracking_DumpImageRefRecords  (gfx_d3d/r_rt_tracking_impl.h:1630)
 
-void __cdecl R_RT_Tracking_DumpImageRefRecords(R_RT_Tracking_ImageAppendix *param_1,char *param_2)
+void __cdecl R_RT_Tracking_DumpImageRefRecords(R_RT_Tracking_ImageAppendix *appendix,char *name)
 
 {
   byte bVar1;
   R_RT_Tracking_ImageRefType RVar2;
-  char *pcVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  char *fmt;
+  uint uVar3;
+  ulonglong uVar4;
   R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord> local_res8;
   
-  bVar1 = param_1->m_recordCount;
+  bVar1 = appendix->m_recordCount;
   std::
   _Sort_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-            (param_1->m_records,param_1->m_records + bVar1,
-             ((longlong)(param_1->m_records + bVar1) - (longlong)param_1->m_records) / 0x18,
+            (appendix->m_records,appendix->m_records + bVar1,
+             ((longlong)(appendix->m_records + bVar1) - (longlong)appendix->m_records) / 0x18,
              local_res8);
   Com_Printf(1,"Recent RT %simage \"%s\" reference listing (most-recent to least-recent order):\n");
-  uVar5 = 0;
+  uVar4 = 0;
   if (bVar1 != 0) {
     do {
-      RVar2 = param_1->m_records[uVar5].m_refType;
+      RVar2 = appendix->m_records[uVar4].m_refType;
       if (RVar2 == R_RT_Tracking_ImageRefType_Input) {
-        R_GetCodeTextureName((uint)(ushort)param_1->m_records[uVar5].m_context);
-        pcVar3 = 
+        R_GetCodeTextureName((uint)(ushort)appendix->m_records[uVar4].m_context);
+        fmt = 
         "  [%d] %simage input-referenced at %s %d time(s).  codeTexture=%s(%d), refAddr=0x%p\n";
       }
       else {
@@ -12422,12 +12468,12 @@ void __cdecl R_RT_Tracking_DumpImageRefRecords(R_RT_Tracking_ImageAppendix *para
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",
                              0x670,ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
         }
-        pcVar3 = "  [%d] %simage %s-referenced at %s %d time(s).  resourceIndex=%d, refAddr=0x%p\n";
+        fmt = "  [%d] %simage %s-referenced at %s %d time(s).  resourceIndex=%d, refAddr=0x%p\n";
       }
-      Com_Printf(1,pcVar3);
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 != bVar1);
+      Com_Printf(1,fmt);
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 != bVar1);
   }
   return;
 }
@@ -12440,14 +12486,14 @@ void __cdecl R_RT_Tracking_DumpImageRefRecords(R_RT_Tracking_ImageAppendix *para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_RT_Tracking_ImageRefIncrement_Input(GfxImage *param_1,void *param_2,uint param_3,char *param_4)
+R_RT_Tracking_ImageRefIncrement_Input(GfxImage *image,void *refAddr,uint codeTexture,char *location)
 
 {
-  R_RT_Tracking_ImageAppendix *pRVar1;
-  uint uVar2;
+  R_RT_Tracking_ImageAppendix *appendix;
+  uint inValue;
   
-  pRVar1 = R_RT_Tracking_GetImageRefAppendix(param_1);
-  if (pRVar1 != (R_RT_Tracking_ImageAppendix *)0x0) {
+  appendix = R_RT_Tracking_GetImageRefAppendix(image);
+  if (appendix != (R_RT_Tracking_ImageAppendix *)0x0) {
     Sys_CheckAcquireLock(&s_R_RT_Tracking.m_imageRefLock);
     AcquireSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = Sys_GetCurrentThreadId();
@@ -12457,16 +12503,16 @@ R_RT_Tracking_ImageRefIncrement_Input(GfxImage *param_1,void *param_2,uint param
                          ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) != ( INVALID_THREAD_ID )",
                          "%s != %s\n\t%i, %i");
     }
-    uVar2 = pRVar1->m_refCounts[0] + 1;
-    if (0x20 < uVar2) {
-      R_GetCodeTextureName(param_3);
+    inValue = appendix->m_refCounts[0] + 1;
+    if (0x20 < inValue) {
+      R_GetCodeTextureName(codeTexture);
       Com_Printf(1,
                  "Too many RT %simage \"%s\" input-references (limit=%d) - probable leak.  codeTexture=%s(%d), location=%s, refAddr=0x%p\n"
                 );
-      R_RT_Tracking_DumpImageRefRecords(pRVar1,param_1->name);
+      R_RT_Tracking_DumpImageRefRecords(appendix,image->name);
     }
-    truncate_store<unsigned_char,unsigned_int>(pRVar1->m_refCounts,uVar2);
-    R_RT_Tracking_AddImageRefRecord_Input(pRVar1,param_2,param_3,param_4);
+    truncate_store<unsigned_char,unsigned_int>(appendix->m_refCounts,inValue);
+    R_RT_Tracking_AddImageRefRecord_Input(appendix,refAddr,codeTexture,location);
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
     Sys_CheckReleaseLock(&s_R_RT_Tracking.m_imageRefLock);
@@ -12481,14 +12527,14 @@ R_RT_Tracking_ImageRefIncrement_Input(GfxImage *param_1,void *param_2,uint param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_ImageRefDecrement_Input(GfxImage *param_1,void *param_2,uint param_3)
+void __cdecl R_RT_Tracking_ImageRefDecrement_Input(GfxImage *image,void *refAddr,uint codeTexture)
 
 {
   byte bVar1;
-  R_RT_Tracking_ImageAppendix *pRVar2;
+  R_RT_Tracking_ImageAppendix *appendix;
   
-  pRVar2 = R_RT_Tracking_GetImageRefAppendix(param_1);
-  if (pRVar2 != (R_RT_Tracking_ImageAppendix *)0x0) {
+  appendix = R_RT_Tracking_GetImageRefAppendix(image);
+  if (appendix != (R_RT_Tracking_ImageAppendix *)0x0) {
     Sys_CheckAcquireLock(&s_R_RT_Tracking.m_imageRefLock);
     AcquireSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = Sys_GetCurrentThreadId();
@@ -12498,21 +12544,21 @@ void __cdecl R_RT_Tracking_ImageRefDecrement_Input(GfxImage *param_1,void *param
                          ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) != ( INVALID_THREAD_ID )",
                          "%s != %s\n\t%i, %i");
     }
-    bVar1 = pRVar2->m_refCounts[0];
+    bVar1 = appendix->m_refCounts[0];
     if (bVar1 == 0) {
-      R_GetCodeTextureName(param_3);
+      R_GetCodeTextureName(codeTexture);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x692
                          ,ASSERT_TYPE_ASSERT,"(refCount > 0)",
                          "%s\n\tUnmatched RT %simage \"%s\" input-reference decrement.  codeTexture=%s(%d), refAddr=0x%p\n"
                         );
     }
-    truncate_store<unsigned_char,unsigned_int>(pRVar2->m_refCounts,bVar1 - 1);
+    truncate_store<unsigned_char,unsigned_int>(appendix->m_refCounts,bVar1 - 1);
     if (bVar1 == 1) {
-      R_RT_Tracking_RemoveAllImageRefRecords(pRVar2,R_RT_Tracking_ImageRefType_Input);
+      R_RT_Tracking_RemoveAllImageRefRecords(appendix,R_RT_Tracking_ImageRefType_Input);
     }
     else {
-      R_RT_Tracking_RemoveImageRefRecord_Input(pRVar2,param_2,param_3);
+      R_RT_Tracking_RemoveImageRefRecord_Input(appendix,refAddr,codeTexture);
     }
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
@@ -12530,44 +12576,44 @@ void __cdecl R_RT_Tracking_ImageRefDecrement_Input(GfxImage *param_1,void *param
 
 void __cdecl
 R_RT_Tracking_BatchImageRefIncrement_Input
-          (GfxImage **param_1,uint param_2,char *param_3,GfxImage *param_4)
+          (GfxImage **images,uint imageCount,char *location,GfxImage *badImage)
 
 {
-  GfxImage *pGVar1;
-  bool bVar2;
-  R_RT_Tracking_ImageAppendix *pRVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  uint uVar6;
+  GfxImage *image;
+  bool bVar1;
+  R_RT_Tracking_ImageAppendix *appendix;
+  uint codeTexture;
+  ulonglong uVar2;
+  uint inValue;
   
-  if (param_2 != 0) {
-    bVar2 = false;
-    uVar5 = 0;
+  if (imageCount != 0) {
+    bVar1 = false;
+    uVar2 = 0;
     do {
-      pGVar1 = param_1[uVar5];
-      uVar4 = (uint)uVar5;
-      if ((((pGVar1 != (GfxImage *)0x0) && (pGVar1 != param_4)) &&
-          (pGVar1->category == IMG_CATEGORY_FIRST_UNMANAGED)) &&
-         (pRVar3 = R_RT_Tracking_GetImageRefAppendix(pGVar1),
-         pRVar3 != (R_RT_Tracking_ImageAppendix *)0x0)) {
-        if (!bVar2) {
+      image = images[uVar2];
+      codeTexture = (uint)uVar2;
+      if ((((image != (GfxImage *)0x0) && (image != badImage)) &&
+          (image->category == IMG_CATEGORY_FIRST_UNMANAGED)) &&
+         (appendix = R_RT_Tracking_GetImageRefAppendix(image),
+         appendix != (R_RT_Tracking_ImageAppendix *)0x0)) {
+        if (!bVar1) {
           R_RT_Tracking_LockWriteWithDBPump(&s_R_RT_Tracking.m_imageRefLock);
-          bVar2 = true;
+          bVar1 = true;
         }
-        uVar6 = pRVar3->m_refCounts[0] + 1;
-        if (0x20 < uVar6) {
-          R_GetCodeTextureName(uVar4);
+        inValue = appendix->m_refCounts[0] + 1;
+        if (0x20 < inValue) {
+          R_GetCodeTextureName(codeTexture);
           Com_Printf(1,
                      "Too many RT %simage \"%s\" input-references (limit=%d) - probable leak.  codeTexture=%s(%d), location=%s, refAddr=0x%p\n"
                     );
-          R_RT_Tracking_DumpImageRefRecords(pRVar3,pGVar1->name);
+          R_RT_Tracking_DumpImageRefRecords(appendix,image->name);
         }
-        truncate_store<unsigned_char,unsigned_int>(pRVar3->m_refCounts,uVar6);
-        R_RT_Tracking_AddImageRefRecord_Input(pRVar3,param_1 + uVar5,uVar4,param_3);
+        truncate_store<unsigned_char,unsigned_int>(appendix->m_refCounts,inValue);
+        R_RT_Tracking_AddImageRefRecord_Input(appendix,images + uVar2,codeTexture,location);
       }
-      uVar5 = (ulonglong)(uVar4 + 1);
-    } while (uVar4 + 1 != param_2);
-    if (bVar2) {
+      uVar2 = (ulonglong)(codeTexture + 1);
+    } while (codeTexture + 1 != imageCount);
+    if (bVar1) {
       s_R_RT_Tracking.m_imageRefLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
       Sys_CheckReleaseLock(&s_R_RT_Tracking.m_imageRefLock);
@@ -12585,53 +12631,53 @@ R_RT_Tracking_BatchImageRefIncrement_Input
 
 void __cdecl
 R_RT_Tracking_BatchImageRefDecrement_Input
-          (GfxImage **param_1,uint param_2,GfxImage *param_3,GfxImage *param_4)
+          (GfxImage **images,uint imageCount,GfxImage *unrefImage,GfxImage *badImage)
 
 {
   byte bVar1;
-  GfxImage *pGVar2;
-  bool bVar3;
-  R_RT_Tracking_ImageAppendix *pRVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  GfxImage *image;
+  bool bVar2;
+  R_RT_Tracking_ImageAppendix *appendix;
+  uint codeTexture;
+  ulonglong uVar3;
   
-  if (param_2 != 0) {
-    bVar3 = false;
-    uVar6 = 0;
+  if (imageCount != 0) {
+    bVar2 = false;
+    uVar3 = 0;
     do {
-      pGVar2 = param_1[uVar6];
-      uVar5 = (uint)uVar6;
-      if (pGVar2 != param_3) {
-        if ((((pGVar2 != (GfxImage *)0x0) && (pGVar2 != param_4)) &&
-            (pGVar2->category == IMG_CATEGORY_FIRST_UNMANAGED)) &&
-           (pRVar4 = R_RT_Tracking_GetImageRefAppendix(pGVar2),
-           pRVar4 != (R_RT_Tracking_ImageAppendix *)0x0)) {
-          if (!bVar3) {
+      image = images[uVar3];
+      codeTexture = (uint)uVar3;
+      if (image != unrefImage) {
+        if ((((image != (GfxImage *)0x0) && (image != badImage)) &&
+            (image->category == IMG_CATEGORY_FIRST_UNMANAGED)) &&
+           (appendix = R_RT_Tracking_GetImageRefAppendix(image),
+           appendix != (R_RT_Tracking_ImageAppendix *)0x0)) {
+          if (!bVar2) {
             R_RT_Tracking_LockWriteWithDBPump(&s_R_RT_Tracking.m_imageRefLock);
-            bVar3 = true;
+            bVar2 = true;
           }
-          bVar1 = pRVar4->m_refCounts[0];
+          bVar1 = appendix->m_refCounts[0];
           if (bVar1 == 0) {
-            R_GetCodeTextureName(uVar5);
+            R_GetCodeTextureName(codeTexture);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h"
                                ,0x6d4,ASSERT_TYPE_ASSERT,"(refCount > 0)",
                                "%s\n\tUnmatched RT %simage \"%s\" input-reference decrement.  codeTexture=%s(%d), refAddr=0x%p\n"
                               );
           }
-          truncate_store<unsigned_char,unsigned_int>(pRVar4->m_refCounts,bVar1 - 1);
+          truncate_store<unsigned_char,unsigned_int>(appendix->m_refCounts,bVar1 - 1);
           if (bVar1 == 1) {
-            R_RT_Tracking_RemoveAllImageRefRecords(pRVar4,R_RT_Tracking_ImageRefType_Input);
+            R_RT_Tracking_RemoveAllImageRefRecords(appendix,R_RT_Tracking_ImageRefType_Input);
           }
           else {
-            R_RT_Tracking_RemoveImageRefRecord_Input(pRVar4,param_1 + uVar6,uVar5);
+            R_RT_Tracking_RemoveImageRefRecord_Input(appendix,images + uVar3,codeTexture);
           }
         }
-        param_1[uVar6] = param_3;
+        images[uVar3] = unrefImage;
       }
-      uVar6 = (ulonglong)(uVar5 + 1);
-    } while (uVar5 + 1 != param_2);
-    if (bVar3) {
+      uVar3 = (ulonglong)(codeTexture + 1);
+    } while (codeTexture + 1 != imageCount);
+    if (bVar2) {
       s_R_RT_Tracking.m_imageRefLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
       Sys_CheckReleaseLock(&s_R_RT_Tracking.m_imageRefLock);
@@ -12647,11 +12693,12 @@ R_RT_Tracking_BatchImageRefDecrement_Input
 
 void __cdecl
 R_RT_GetBufferSizeAlign
-          (uint param_1,uint param_2,R_RT_Flags param_3,bool *param_4,uint *param_5,uint *param_6)
+          (uint elemSize,uint numElems,R_RT_Flags rtFlags,bool *inOutTiledAlloc,uint *outSize,
+          uint *outAlign)
 
 {
-  *param_5 = param_1 * param_2;
-  *param_6 = 0x100;
+  *outSize = elemSize * numElems;
+  *outAlign = 0x100;
   return;
 }
 
@@ -12664,20 +12711,20 @@ R_RT_GetBufferSizeAlign
 
 void __cdecl
 R_RT_Tracking_ImageRefIncrement_GPU
-          (GfxImage *param_1,void *param_2,GfxShaderImageSetStage param_3,uint param_4,char *param_5
-          )
+          (GfxImage *image,void *refAddr,GfxShaderImageSetStage shaderImageSetID,uint resourceIndex,
+          char *location)
 
 {
-  R_RT_Tracking_ImageAppendix *pRVar1;
-  uint uVar2;
+  R_RT_Tracking_ImageAppendix *appendix;
+  uint uVar1;
   undefined2 uStack_53;
   undefined1 uStack_51;
   char *pcStack_50;
   void *local_48;
   R_RT_Tracking_ImageRefRecord local_40;
   
-  pRVar1 = R_RT_Tracking_GetImageRefAppendix(param_1);
-  if (pRVar1 != (R_RT_Tracking_ImageAppendix *)0x0) {
+  appendix = R_RT_Tracking_GetImageRefAppendix(image);
+  if (appendix != (R_RT_Tracking_ImageAppendix *)0x0) {
     Sys_CheckAcquireLock(&s_R_RT_Tracking.m_imageRefLock);
     AcquireSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = Sys_GetCurrentThreadId();
@@ -12687,35 +12734,35 @@ R_RT_Tracking_ImageRefIncrement_GPU
                          ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) != ( INVALID_THREAD_ID )",
                          "%s != %s\n\t%i, %i");
     }
-    uVar2 = pRVar1->m_refCounts[1] + 1;
-    if (0x20 < uVar2) {
+    uVar1 = appendix->m_refCounts[1] + 1;
+    if (0x20 < uVar1) {
       Com_Printf(1,
                  "Too many RT %simage \"%s\" %s-references (limit=%d) - probable leak.  resourceIndex=%d, location=%s, refAddr=0x%p\n"
                 );
-      R_RT_Tracking_DumpImageRefRecords(pRVar1,param_1->name);
+      R_RT_Tracking_DumpImageRefRecords(appendix,image->name);
     }
-    truncate_store<unsigned_char,unsigned_int>(pRVar1->m_refCounts + 1,uVar2);
-    if (param_5 == (char *)0x0) {
+    truncate_store<unsigned_char,unsigned_int>(appendix->m_refCounts + 1,uVar1);
+    if (location == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x625
                          ,ASSERT_TYPE_ASSERT,"(location)","%s");
     }
     uStack_53 = 0;
     uStack_51 = 0;
-    truncate_store<unsigned_char,unsigned_int>((uchar *)&uStack_53,param_4);
-    pcStack_50 = param_5;
-    local_40.m_context.m_gpu.m_shaderImageSetID = param_3;
+    truncate_store<unsigned_char,unsigned_int>((uchar *)&uStack_53,resourceIndex);
+    pcStack_50 = location;
+    local_40.m_context.m_gpu.m_shaderImageSetID = shaderImageSetID;
     local_40.m_refType = R_RT_Tracking_ImageRefType_GPU;
     local_40.m_lastUsed = '\0';
     local_40.m_useCount = 1;
     local_40._5_2_ = uStack_53;
     local_40._7_1_ = uStack_51;
-    local_40.m_location = param_5;
-    local_48 = param_2;
-    local_40.m_refAddr = param_2;
-    uVar2 = R_RT_Tracking_AddRefRecord<R_RT_Tracking_ImageRefRecord,32>
-                      ((uint)pRVar1->m_recordCount,&pRVar1->m_records,&local_40);
-    truncate_store<unsigned_char,unsigned_int>(&pRVar1->m_recordCount,uVar2);
+    local_40.m_location = location;
+    local_48 = refAddr;
+    local_40.m_refAddr = refAddr;
+    uVar1 = R_RT_Tracking_AddRefRecord<R_RT_Tracking_ImageRefRecord,32>
+                      ((uint)appendix->m_recordCount,&appendix->m_records,&local_40);
+    truncate_store<unsigned_char,unsigned_int>(&appendix->m_recordCount,uVar1);
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
     Sys_CheckReleaseLock(&s_R_RT_Tracking.m_imageRefLock);
@@ -12732,14 +12779,14 @@ R_RT_Tracking_ImageRefIncrement_GPU
 
 void __cdecl
 R_RT_Tracking_ImageRefDecrement_GPU
-          (GfxImage *param_1,void *param_2,GfxShaderImageSetStage param_3,uint param_4)
+          (GfxImage *image,void *refAddr,GfxShaderImageSetStage shaderImageSetID,uint resourceIndex)
 
 {
   byte bVar1;
-  R_RT_Tracking_ImageAppendix *pRVar2;
+  R_RT_Tracking_ImageAppendix *appendix;
   
-  pRVar2 = R_RT_Tracking_GetImageRefAppendix(param_1);
-  if (pRVar2 != (R_RT_Tracking_ImageAppendix *)0x0) {
+  appendix = R_RT_Tracking_GetImageRefAppendix(image);
+  if (appendix != (R_RT_Tracking_ImageAppendix *)0x0) {
     Sys_CheckAcquireLock(&s_R_RT_Tracking.m_imageRefLock);
     AcquireSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = Sys_GetCurrentThreadId();
@@ -12749,7 +12796,7 @@ R_RT_Tracking_ImageRefDecrement_GPU
                          ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) != ( INVALID_THREAD_ID )",
                          "%s != %s\n\t%i, %i");
     }
-    bVar1 = pRVar2->m_refCounts[1];
+    bVar1 = appendix->m_refCounts[1];
     if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x700
@@ -12757,12 +12804,12 @@ R_RT_Tracking_ImageRefDecrement_GPU
                          "%s\n\tUnmatched RT %simage \"%s\" %s-reference decrement. refcountmax=%d, resourceIndex=%d, refAddr=0x%p\n"
                         );
     }
-    truncate_store<unsigned_char,unsigned_int>(pRVar2->m_refCounts + 1,bVar1 - 1);
+    truncate_store<unsigned_char,unsigned_int>(appendix->m_refCounts + 1,bVar1 - 1);
     if (bVar1 == 1) {
-      R_RT_Tracking_RemoveAllImageRefRecords(pRVar2,R_RT_Tracking_ImageRefType_GPU);
+      R_RT_Tracking_RemoveAllImageRefRecords(appendix,R_RT_Tracking_ImageRefType_GPU);
     }
     else {
-      R_RT_Tracking_RemoveImageRefRecord_GPU(pRVar2,param_2,param_3,param_4);
+      R_RT_Tracking_RemoveImageRefRecord_GPU(appendix,refAddr,shaderImageSetID,resourceIndex);
     }
     s_R_RT_Tracking.m_imageRefLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
@@ -12780,30 +12827,30 @@ R_RT_Tracking_ImageRefDecrement_GPU
 
 void __cdecl
 R_RT_Tracking_BatchImageRefDecrement_GPU
-          (GfxImage **param_1,uint param_2,GfxShaderImageSetStage param_3)
+          (GfxImage **images,uint imageCount,GfxShaderImageSetStage shaderImageSetID)
 
 {
   byte bVar1;
-  GfxImage *pGVar2;
-  bool bVar3;
-  R_RT_Tracking_ImageAppendix *pRVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  GfxImage *image;
+  bool bVar2;
+  R_RT_Tracking_ImageAppendix *appendix;
+  uint uVar3;
+  ulonglong uVar4;
   
-  if (param_2 != 0) {
-    bVar3 = false;
-    uVar6 = 0;
+  if (imageCount != 0) {
+    bVar2 = false;
+    uVar4 = 0;
     do {
-      pGVar2 = param_1[uVar6];
-      if (pGVar2 != (GfxImage *)0x0) {
-        if ((pGVar2->category == IMG_CATEGORY_FIRST_UNMANAGED) &&
-           (pRVar4 = R_RT_Tracking_GetImageRefAppendix(pGVar2),
-           pRVar4 != (R_RT_Tracking_ImageAppendix *)0x0)) {
-          if (!bVar3) {
+      image = images[uVar4];
+      if (image != (GfxImage *)0x0) {
+        if ((image->category == IMG_CATEGORY_FIRST_UNMANAGED) &&
+           (appendix = R_RT_Tracking_GetImageRefAppendix(image),
+           appendix != (R_RT_Tracking_ImageAppendix *)0x0)) {
+          if (!bVar2) {
             R_RT_Tracking_LockWriteWithDBPump(&s_R_RT_Tracking.m_imageRefLock);
-            bVar3 = true;
+            bVar2 = true;
           }
-          bVar1 = pRVar4->m_refCounts[1];
+          bVar1 = appendix->m_refCounts[1];
           if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h"
@@ -12811,20 +12858,21 @@ R_RT_Tracking_BatchImageRefDecrement_GPU
                                "%s\n\tUnmatched RT %simage \"%s\" %s-reference decrement. refcountmax=%d, resourceIndex=%d, refAddr=0x%p\n"
                               );
           }
-          truncate_store<unsigned_char,unsigned_int>(pRVar4->m_refCounts + 1,bVar1 - 1);
+          truncate_store<unsigned_char,unsigned_int>(appendix->m_refCounts + 1,bVar1 - 1);
           if (bVar1 == 1) {
-            R_RT_Tracking_RemoveAllImageRefRecords(pRVar4,R_RT_Tracking_ImageRefType_GPU);
+            R_RT_Tracking_RemoveAllImageRefRecords(appendix,R_RT_Tracking_ImageRefType_GPU);
           }
           else {
-            R_RT_Tracking_RemoveImageRefRecord_GPU(pRVar4,param_1 + uVar6,param_3,(uint)uVar6);
+            R_RT_Tracking_RemoveImageRefRecord_GPU
+                      (appendix,images + uVar4,shaderImageSetID,(uint)uVar4);
           }
         }
-        param_1[uVar6] = (GfxImage *)0x0;
+        images[uVar4] = (GfxImage *)0x0;
       }
-      uVar5 = (uint)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 != param_2);
-    if (bVar3) {
+      uVar3 = (uint)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 != imageCount);
+    if (bVar2) {
       s_R_RT_Tracking.m_imageRefLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
       Sys_CheckReleaseLock(&s_R_RT_Tracking.m_imageRefLock);
@@ -12840,8 +12888,9 @@ R_RT_Tracking_BatchImageRefDecrement_GPU
 
 void __cdecl
 R_RT_GetImageSizeAlign
-          (uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,GfxPixelFormat param_6,
-          uint param_7,R_RT_Flags param_8,bool *param_9,uint *param_10,uint *param_11)
+          (uint width,uint height,uint depth,uint arraySliceCount,uint mipLimit,
+          GfxPixelFormat format,uint multisample,R_RT_Flags rtFlags,bool *inOutTiledAlloc,
+          uint *outSize,uint *outAlign)
 
 {
   uint uVar1;
@@ -12854,13 +12903,13 @@ R_RT_GetImageSizeAlign
   uint uVar8;
   Result local_88;
   
-  uVar5 = param_5;
-  if (((param_5 != 1) && (uVar5 = Image_CountMipmaps(param_1,param_2,1), param_5 != 0)) &&
-     (param_5 < uVar5)) {
-    uVar5 = param_5;
+  uVar5 = mipLimit;
+  if (((mipLimit != 1) && (uVar5 = Image_CountMipmaps(width,height,1), mipLimit != 0)) &&
+     (mipLimit < uVar5)) {
+    uVar5 = mipLimit;
   }
-  uVar1 = param_6 - GFX_PF_D16;
-  if ((1 < param_7) && ((~(byte)(param_8 >> 0xe) & 1) != 0)) {
+  uVar1 = format - GFX_PF_D16;
+  if ((1 < multisample) && ((~(byte)(rtFlags >> 0xe) & 1) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x725,
                        ASSERT_TYPE_ASSERT,
@@ -12870,10 +12919,10 @@ R_RT_GetImageSizeAlign
     uVar8 = 0x48;
   }
   else {
-    uVar8 = ((param_8 & R_RT_Flag_RTView | R_RT_Flag_ClearOnceGpu) >> 1 | param_8 & R_RT_Flag_RWView
+    uVar8 = ((rtFlags & R_RT_Flag_RTView | R_RT_Flag_ClearOnceGpu) >> 1 | rtFlags & R_RT_Flag_RWView
             ) >> 5;
   }
-  if (((param_8 & R_RT_Flag_Dcc) != R_RT_Flag_MaskBaseOnly) &&
+  if (((rtFlags & R_RT_Flag_Dcc) != R_RT_Flag_MaskBaseOnly) &&
      (XVar6 = Sys_GetXB3ConsoleType(), XVar6 != XB3_CONSOLE_SCORPIO)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x22f,
@@ -12881,18 +12930,18 @@ R_RT_GetImageSizeAlign
                        "(( rtFlags & R_RT_Flag_Dcc ) == 0 || Sys_GetXB3ConsoleType() == XB3_CONSOLE_SCORPIO)"
                        ,"%s");
   }
-  uVar4 = ~(param_8 << 0x13) & 0x80000 |
-          -(uint)((param_8 & R_RT_Flag_Dcc) != R_RT_Flag_MaskBaseOnly) & 0x408000;
+  uVar4 = ~(rtFlags << 0x13) & 0x80000 |
+          -(uint)((rtFlags & R_RT_Flag_Dcc) != R_RT_Flag_MaskBaseOnly) & 0x408000;
   if (uVar1 < 3) {
-    uVar4 = -(uint)((param_8 & R_RT_Flag_HtileDisabled) != R_RT_Flag_MaskBaseOnly) & 0x300000;
+    uVar4 = -(uint)((rtFlags & R_RT_Flag_HtileDisabled) != R_RT_Flag_MaskBaseOnly) & 0x300000;
   }
   pRVar7 = R_RT_DXResource_GetLayout
-                     (&local_88,param_1,param_2,param_3,param_4,uVar5,param_7,param_6,uVar8,uVar4,
-                      uVar1 < 3,false,param_8);
+                     (&local_88,width,height,depth,arraySliceCount,uVar5,multisample,format,uVar8,
+                      uVar4,uVar1 < 3,false,rtFlags);
   uVar2 = pRVar7->m_size;
   uVar3 = pRVar7->m_align;
-  *param_10 = uVar2;
-  *param_11 = uVar3;
+  *outSize = uVar2;
+  *outAlign = uVar3;
   return;
 }
 
@@ -12902,17 +12951,17 @@ R_RT_GetImageSizeAlign
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_Tracking_AssertUnreferencedImage(GfxImage *param_1)
+void __cdecl R_RT_Tracking_AssertUnreferencedImage(GfxImage *image)
 
 {
-  R_RT_Tracking_ImageAppendix *pRVar1;
+  R_RT_Tracking_ImageAppendix *appendix;
   
   Sys_CheckAcquireLock(&s_R_RT_Tracking.m_imageRefLock);
   AcquireSRWLockShared((PSRWLOCK)&s_R_RT_Tracking.m_imageRefLock);
-  pRVar1 = R_RT_Tracking_GetImageRefAppendix(param_1);
-  if (pRVar1 != (R_RT_Tracking_ImageAppendix *)0x0) {
-    if ((uint)pRVar1->m_refCounts[1] + (uint)pRVar1->m_refCounts[0] != 0) {
-      R_RT_Tracking_DumpImageRefRecords(pRVar1,param_1->name);
+  appendix = R_RT_Tracking_GetImageRefAppendix(image);
+  if (appendix != (R_RT_Tracking_ImageAppendix *)0x0) {
+    if ((uint)appendix->m_refCounts[1] + (uint)appendix->m_refCounts[0] != 0) {
+      R_RT_Tracking_DumpImageRefRecords(appendix,image->name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x743
                          ,ASSERT_TYPE_ASSERT,"(refCountTotal == 0)",
@@ -12930,7 +12979,7 @@ void __cdecl R_RT_Tracking_AssertUnreferencedImage(GfxImage *param_1)
 // global s_R_RT_Tracking 153942b38 HighGlobal bool (1)
 // global s_R_RT_Tracking 153942b3c HighGlobal ushort (2)
 
-void __cdecl R_RT_Tracking_RecordCommit(R_RT_Tracking_AllocRecord *param_1)
+void __cdecl R_RT_Tracking_RecordCommit(R_RT_Tracking_AllocRecord *allocRecord)
 
 {
   R_RT_Tracking_CommitRecord *pRVar1;
@@ -12948,11 +12997,11 @@ void __cdecl R_RT_Tracking_RecordCommit(R_RT_Tracking_AllocRecord *param_1)
             (&s_R_RT_Tracking.m_commitRecordQueue);
   pRVar1 = IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::Back
                      (&s_R_RT_Tracking.m_commitRecordQueue);
-  pRVar1->m_address = param_1->m_address;
-  pRVar1->m_size = param_1->m_size;
-  pRVar1->m_name = param_1->m_name;
-  pRVar1->m_surfaceID = param_1->m_surfaceID;
-  pRVar1->m_location = param_1->m_location;
+  pRVar1->m_address = allocRecord->m_address;
+  pRVar1->m_size = allocRecord->m_size;
+  pRVar1->m_name = allocRecord->m_name;
+  pRVar1->m_surfaceID = allocRecord->m_surfaceID;
+  pRVar1->m_location = allocRecord->m_location;
   return;
 }
 
@@ -12961,7 +13010,7 @@ void __cdecl R_RT_Tracking_RecordCommit(R_RT_Tracking_AllocRecord *param_1)
 // global s_R_RT_Tracking 15394cb40 HighGlobal bool (1)
 // global s_R_RT_Tracking 15394cb44 HighGlobal ushort (2)
 
-void __cdecl R_RT_Tracking_RecordDecommit(R_RT_Tracking_AllocRecord *param_1)
+void __cdecl R_RT_Tracking_RecordDecommit(R_RT_Tracking_AllocRecord *allocRecord)
 
 {
   R_RT_Tracking_CommitRecord *pRVar1;
@@ -12979,11 +13028,11 @@ void __cdecl R_RT_Tracking_RecordDecommit(R_RT_Tracking_AllocRecord *param_1)
             (&s_R_RT_Tracking.m_decommitRecordQueue);
   pRVar1 = IWStaticCircularQueue<R_RT_Tracking_CommitRecord,1024,unsigned_short>::Back
                      (&s_R_RT_Tracking.m_decommitRecordQueue);
-  pRVar1->m_address = param_1->m_address;
-  pRVar1->m_size = param_1->m_size;
-  pRVar1->m_name = param_1->m_name;
-  pRVar1->m_surfaceID = param_1->m_surfaceID;
-  pRVar1->m_location = param_1->m_location;
+  pRVar1->m_address = allocRecord->m_address;
+  pRVar1->m_size = allocRecord->m_size;
+  pRVar1->m_name = allocRecord->m_name;
+  pRVar1->m_surfaceID = allocRecord->m_surfaceID;
+  pRVar1->m_location = allocRecord->m_location;
   return;
 }
 
@@ -13001,8 +13050,8 @@ void __cdecl R_RT_Tracking_RecordDecommit(R_RT_Tracking_AllocRecord *param_1)
 
 void __cdecl
 R_RT_AddViewsInternal
-          (R_RT_Handle *param_1,uint param_2,uint param_3,char *param_4,ushort param_5,char *param_6
-          )
+          (R_RT_Handle *baseRt,uint arraySliceCount,uint mipCount,char *name,ushort frontendPass,
+          char *location)
 
 {
   uint uVar1;
@@ -13014,9 +13063,9 @@ R_RT_AddViewsInternal
   R_RT_Handle local_78;
   R_RT_Handle local_58;
   
-  if (1 < param_2 * param_3) {
+  if (1 < arraySliceCount * mipCount) {
     puVar2 = PagedHeap<2,4096,0>::Allocate
-                       (&g_R_RT_Manager.m_viewHeap,(ulonglong)(param_2 * param_3 * 2));
+                       (&g_R_RT_Manager.m_viewHeap,(ulonglong)(arraySliceCount * mipCount * 2));
     if (puVar2 == (ushort *)0x0) {
       lVar6 = 0x152f255b8;
       if ((g_R_RT_Manager.m_viewHeap.freeBlocks._32776_8_ & 0x1fffffffffffffff) != 0) {
@@ -13036,18 +13085,18 @@ R_RT_AddViewsInternal
                  "size=%u largestFreeBlock=%zu numFreeBlocks=%zu");
     }
     uVar4 = 0;
-    if (param_2 != 0) {
+    if (arraySliceCount != 0) {
       do {
         uVar5 = 0;
-        if (param_3 != 0) {
+        if (mipCount != 0) {
           do {
-            local_78.m_surfaceID = param_1->m_surfaceID;
-            local_78._2_6_ = *(undefined6 *)&param_1->field_0x2;
-            local_78.m_tracking.m_allocCounter = (param_1->m_tracking).m_allocCounter;
-            local_78.m_tracking._4_4_ = *(undefined4 *)&(param_1->m_tracking).field_0x4;
-            local_78.m_tracking.m_name = (param_1->m_tracking).m_name;
-            local_78.m_tracking.m_location = (param_1->m_tracking).m_location;
-            R_RT_AddViewInternal(&local_58,&local_78,uVar4,uVar5,param_4,param_5,param_6);
+            local_78.m_surfaceID = baseRt->m_surfaceID;
+            local_78._2_6_ = *(undefined6 *)&baseRt->field_0x2;
+            local_78.m_tracking.m_allocCounter = (baseRt->m_tracking).m_allocCounter;
+            local_78.m_tracking._4_4_ = *(undefined4 *)&(baseRt->m_tracking).field_0x4;
+            local_78.m_tracking.m_name = (baseRt->m_tracking).m_name;
+            local_78.m_tracking.m_location = (baseRt->m_tracking).m_location;
+            R_RT_AddViewInternal(&local_58,&local_78,uVar4,uVar5,name,frontendPass,location);
             if (local_58.m_surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97
@@ -13060,7 +13109,7 @@ R_RT_AddViewsInternal
                                  ,0x91c,ASSERT_TYPE_ASSERT,"(surfaceIndex < g_R_RT_surfaceMax)","%s"
                                 );
             }
-            uVar1 = uVar4 * param_3 + uVar5;
+            uVar1 = uVar4 * mipCount + uVar5;
             if (puVar2[uVar1] != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h"
@@ -13069,17 +13118,17 @@ R_RT_AddViewsInternal
             }
             uVar5 = uVar5 + 1;
             puVar2[uVar1] = uVar3;
-          } while (uVar5 < param_3);
+          } while (uVar5 < mipCount);
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < param_2);
+      } while (uVar4 < arraySliceCount);
     }
-    if (param_1->m_surfaceID == 0) {
+    if (baseRt->m_surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                          ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
     }
-    uVar3 = (param_1->m_surfaceID & 0x7fff) - 1;
+    uVar3 = (baseRt->m_surfaceID & 0x7fff) - 1;
     if (0xfff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x924,
@@ -13112,22 +13161,22 @@ R_RT_AddViewInternal
 
 {
   ushort uVar1;
-  R_RT_Flags RVar2;
-  R_RT_FlagsInternal RVar3;
-  GfxTexture_u_0 GVar4;
-  GfxImageFlags GVar5;
-  uint uVar6;
+  R_RT_Flags rtFlags;
+  R_RT_FlagsInternal RVar2;
+  GfxTexture_u_0 GVar3;
+  GfxImageFlags GVar4;
+  uint arraySliceCount;
+  uint mipCount;
+  bool bVar5;
+  ushort surfaceID;
+  ushort uVar6;
+  uint width;
   uint uVar7;
-  bool bVar8;
-  ushort uVar9;
-  ushort uVar10;
-  uint uVar11;
-  uint uVar12;
-  R_RT_Surface *pRVar13;
-  R_RT_Surface *pRVar14;
-  GfxTexture *pGVar15;
-  uint uVar16;
-  uint uVar17;
+  R_RT_Surface *baseSurface;
+  R_RT_Surface *surface;
+  GfxTexture *pGVar8;
+  uint uVar9;
+  uint uVar10;
   R_RT_Handle local_68;
   
   if (!g_R_RT_Manager.m_startuped) {
@@ -13141,15 +13190,15 @@ R_RT_AddViewInternal
                        ASSERT_TYPE_ASSERT,"(optionalArraySliceIndex >= 0 || optionalMipLevel >= 0)",
                        "%s");
   }
-  bVar8 = Sys_IsMainThread();
-  if ((!bVar8) && (bVar8 = Sys_IsRenderThread(), !bVar8)) {
+  bVar5 = Sys_IsMainThread();
+  if ((!bVar5) && (bVar5 = Sys_IsRenderThread(), !bVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common_impl.h",0x45,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsRenderThread())","%s");
   }
-  bVar8 = Sys_IsRenderThread();
+  bVar5 = Sys_IsRenderThread();
   if (s_R_RT_common.m_allocationLockMode !=
-      (R_RT_AllocationLockMode)(bVar8 + R_RT_AllocationLockMode_Frontend)) {
+      (R_RT_AllocationLockMode)(bVar5 + R_RT_AllocationLockMode_Frontend)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x930,
                        ASSERT_TYPE_ASSERT,"(R_RT_HaveAllocationLock())","%s");
@@ -13160,29 +13209,29 @@ R_RT_AddViewInternal
   local_68.m_tracking._4_4_ = *(undefined4 *)&(param_1->m_tracking).field_0x4;
   local_68.m_tracking.m_name = (param_1->m_tracking).m_name;
   local_68.m_tracking.m_location = (param_1->m_tracking).m_location;
-  pRVar13 = R_RT_Handle::GetSurface(&local_68);
-  RVar2 = pRVar13->m_rtFlags;
-  RVar3 = pRVar13->m_rtFlagsInternal;
-  if (((RVar3 & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Allocated|R_RT_FlagInternal_View)) !=
-       R_RT_FlagInternal_Allocated) && ((RVar3 >> 0xe & 1) == 0)) {
+  baseSurface = R_RT_Handle::GetSurface(&local_68);
+  rtFlags = baseSurface->m_rtFlags;
+  RVar2 = baseSurface->m_rtFlagsInternal;
+  if (((RVar2 & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Allocated|R_RT_FlagInternal_View)) !=
+       R_RT_FlagInternal_Allocated) && ((RVar2 >> 0xe & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x935,
                        ASSERT_TYPE_ASSERT,
                        "(( baseRtInternalFlags & ( R_RT_FlagInternal_View | R_RT_FlagInternal_Allocated | R_RT_FlagInternal_Abandoned ) ) == R_RT_FlagInternal_Allocated || ( baseRtInternalFlags & R_RT_FlagInternal_Placement ) == R_RT_FlagInternal_Placement)"
                        ,"%s");
   }
-  if ((pRVar13->m_image).m_base.semantic != TS_2D) {
+  if ((baseSurface->m_image).m_base.semantic != TS_2D) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x936,
                        ASSERT_TYPE_ASSERT,"(baseSurface->m_image.m_base.semantic == TS_2D)","%s");
   }
-  if ((pRVar13->m_image).m_base.category != IMG_CATEGORY_FIRST_UNMANAGED) {
+  if ((baseSurface->m_image).m_base.category != IMG_CATEGORY_FIRST_UNMANAGED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x937,
                        ASSERT_TYPE_ASSERT,
                        "(baseSurface->m_image.m_base.category == IMG_CATEGORY_RENDERTARGET)","%s");
   }
-  if (((pRVar13->m_image).m_base.flags &
+  if (((baseSurface->m_image).m_base.flags &
       (IMG_CREATE_FLAG_TYPELESS|IMG_CREATE_FLAG_VOLUMETRIC_LAYOUT_OVERRIDE|IMG_CREATE_FLAG_STAGING|
        IMG_DISK_FLAG_OCTAHEDRON|IMG_DISK_FLAG_EXTRACT_ALPHA|IMG_DISK_FLAG_RTT|
        IMG_DISK_FLAG_PREMUL_KEEP_ALPHA|IMG_CREATE_FLAG_DYNAMIC|IMG_CREATE_FLAG_RW_VIEW|
@@ -13199,127 +13248,127 @@ R_RT_AddViewInternal
                        "(( baseSurface->m_image.m_base.flags & ~IMG_DISK_FLAG_MAPTYPE_MASK ) == 0)",
                        "%s");
   }
-  if ((pRVar13->m_image).m_base.depth == 1) {
-    uVar1 = (pRVar13->m_image).m_base.numElements;
-    uVar16 = (uint)(pRVar13->m_image).m_base.levelCount;
-    GVar5 = IMG_DISK_FLAG_MAPTYPE_2D;
+  if ((baseSurface->m_image).m_base.depth == 1) {
+    uVar1 = (baseSurface->m_image).m_base.numElements;
+    uVar9 = (uint)(baseSurface->m_image).m_base.levelCount;
+    GVar4 = IMG_DISK_FLAG_MAPTYPE_2D;
     if (1 < uVar1) {
-      GVar5 = IMG_DISK_FLAG_MAPTYPE_ARRAY;
+      GVar4 = IMG_DISK_FLAG_MAPTYPE_ARRAY;
     }
-    if (((pRVar13->m_image).m_base.flags & (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D))
-        != GVar5) {
+    if (((baseSurface->m_image).m_base.flags &
+        (IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_MAPTYPE_1D)) != GVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x941,
                          ASSERT_TYPE_ASSERT,
                          "(( baseSurface->m_image.m_base.flags & IMG_DISK_FLAG_MAPTYPE_MASK ) == ( baseArraySliceCount > 1 ? IMG_DISK_FLAG_MAPTYPE_ARRAY : IMG_DISK_FLAG_MAPTYPE_2D ))"
                          ,"%s");
     }
-    uVar6 = 1;
+    arraySliceCount = 1;
     if (param_2 < 0) {
-      uVar6 = (uint)uVar1;
+      arraySliceCount = (uint)uVar1;
     }
-    uVar12 = (uint)uVar1;
-    if ((int)uVar12 <= param_2) {
+    uVar7 = (uint)uVar1;
+    if ((int)uVar7 <= param_2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x944,
                          ASSERT_TYPE_ASSERT,
                          "(optionalArraySliceIndex < static_cast<int>( baseArraySliceCount ))","%s")
       ;
     }
-    uVar7 = 1;
-    uVar17 = param_3;
+    mipCount = 1;
+    uVar10 = param_3;
     if (param_3 < 0) {
-      uVar17 = 0;
-      uVar7 = uVar16;
+      uVar10 = 0;
+      mipCount = uVar9;
     }
-    if (uVar16 <= uVar17) {
+    if (uVar9 <= uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0x948,
                          ASSERT_TYPE_ASSERT,"(mipLevel < baseMipCount)","%s");
     }
-    uVar11 = (uint)((pRVar13->m_image).m_base.width >> ((byte)uVar17 & 0x1f));
-    uVar16 = (uint)((pRVar13->m_image).m_base.height >> ((byte)uVar17 & 0x1f));
-    if (uVar16 == 0) {
-      uVar16 = 1;
+    width = (uint)((baseSurface->m_image).m_base.width >> ((byte)uVar10 & 0x1f));
+    uVar9 = (uint)((baseSurface->m_image).m_base.height >> ((byte)uVar10 & 0x1f));
+    if (uVar9 == 0) {
+      uVar9 = 1;
     }
-    if (uVar11 == 0) {
-      uVar11 = 1;
+    if (width == 0) {
+      width = 1;
     }
-    pRVar14 = R_RT_AllocSurface(uVar11,uVar16,1,uVar6,(pRVar13->m_image).m_base.format,RVar2,
-                                RVar3 | R_RT_FlagInternal_View,param_4,uVar7);
-    uVar9 = R_RT_SurfaceIndexToID
-                      ((longlong)((longlong)&pRVar14[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940 &
-                       0xffffffff,0);
-    uVar10 = (pRVar13->m_link).m_base.m_tailViewSurfaceID;
-    if (uVar10 == 0) {
-      (pRVar13->m_link).m_base.m_headViewSurfaceID = uVar9;
+    surface = R_RT_AllocSurface(width,uVar9,1,arraySliceCount,(baseSurface->m_image).m_base.format,
+                                rtFlags,RVar2 | R_RT_FlagInternal_View,param_4,mipCount);
+    surfaceID = R_RT_SurfaceIndexToID
+                          ((longlong)((longlong)&surface[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940 &
+                           0xffffffff,0);
+    uVar6 = (baseSurface->m_link).m_base.m_tailViewSurfaceID;
+    if (uVar6 == 0) {
+      (baseSurface->m_link).m_base.m_headViewSurfaceID = surfaceID;
     }
     else {
-      uVar10 = R_RT_WritableSurfaceIDToIndex(uVar10);
-      g_R_RT_Manager.m_surfaceAllocator.blocks[uVar10].m_link.m_base.m_tailViewSurfaceID = uVar9;
+      uVar6 = R_RT_WritableSurfaceIDToIndex(uVar6);
+      g_R_RT_Manager.m_surfaceAllocator.blocks[uVar6].m_link.m_base.m_tailViewSurfaceID = surfaceID;
     }
-    (pRVar13->m_link).m_base.m_tailViewSurfaceID = uVar9;
-    uVar10 = R_RT_SurfaceIndexToID
-                       ((longlong)((longlong)&pRVar13[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940 &
-                        0xffffffff,0);
-    (pRVar14->m_link).m_base.m_headViewSurfaceID = uVar10;
-    (pRVar14->m_link).m_base.m_tailViewSurfaceID = 0;
-    (pRVar14->m_image).m_tileMode = (pRVar13->m_image).m_tileMode;
-    if ((RVar3 & R_RT_FlagInternal_Depth) != R_RT_FlagInternal_None) {
-      if ((RVar2 >> 8 & 1) == 0) {
-        bVar8 = pRVar13->m_htileSize != 0;
+    (baseSurface->m_link).m_base.m_tailViewSurfaceID = surfaceID;
+    uVar6 = R_RT_SurfaceIndexToID
+                      ((longlong)((longlong)&baseSurface[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940 &
+                       0xffffffff,0);
+    (surface->m_link).m_base.m_headViewSurfaceID = uVar6;
+    (surface->m_link).m_base.m_tailViewSurfaceID = 0;
+    (surface->m_image).m_tileMode = (baseSurface->m_image).m_tileMode;
+    if ((RVar2 & R_RT_FlagInternal_Depth) != R_RT_FlagInternal_None) {
+      if ((rtFlags >> 8 & 1) == 0) {
+        bVar5 = baseSurface->m_htileSize != 0;
       }
       else {
-        bVar8 = pRVar13->m_htileSize == 0;
+        bVar5 = baseSurface->m_htileSize == 0;
       }
-      if (!bVar8) {
+      if (!bVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x964,ASSERT_TYPE_ASSERT,
                            "((rtFlags & R_RT_Flag_HtileDisabled) ? (baseSurface->m_htileSize == 0) : (baseSurface->m_htileSize > 0))"
                            ,"%s");
       }
-      if (pRVar13->m_htileSize % uVar12 != 0) {
+      if (baseSurface->m_htileSize % uVar7 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x965,ASSERT_TYPE_ASSERT,
                            "( baseSurface->m_htileSize % baseArraySliceCount ) == ( 0 )",
                            "%s == %s\n\t%i, %i");
       }
-      if (pRVar13->m_textureSize == 0) {
+      if (baseSurface->m_textureSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x966,ASSERT_TYPE_ASSERT,"( baseSurface->m_textureSize ) > ( 0 )",
                            "%s > %s\n\t%i, %i");
       }
-      if (pRVar13->m_textureSize % uVar12 != 0) {
+      if (baseSurface->m_textureSize % uVar7 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0x967,ASSERT_TYPE_ASSERT,
                            "( baseSurface->m_textureSize % baseArraySliceCount ) == ( 0 )",
                            "%s == %s\n\t%i, %i");
       }
-      uVar12 = pRVar13->m_htileSize / uVar12;
-      pRVar14->m_htileSize = uVar12;
-      pRVar14->m_htileOffset = uVar12 * param_2 + pRVar13->m_htileOffset;
-      uVar16 = pRVar13->m_stencilSize / (uint)uVar1;
-      pRVar14->m_stencilSize = uVar16;
-      pRVar14->m_stencilOffset = uVar16 * param_2 + pRVar13->m_stencilOffset;
-      uVar16 = pRVar13->m_textureSize / (uint)uVar1;
-      pRVar14->m_textureSize = uVar16;
-      pRVar14->m_textureOffset = uVar16 * param_2 + pRVar13->m_textureOffset;
+      uVar7 = baseSurface->m_htileSize / uVar7;
+      surface->m_htileSize = uVar7;
+      surface->m_htileOffset = uVar7 * param_2 + baseSurface->m_htileOffset;
+      uVar9 = baseSurface->m_stencilSize / (uint)uVar1;
+      surface->m_stencilSize = uVar9;
+      surface->m_stencilOffset = uVar9 * param_2 + baseSurface->m_stencilOffset;
+      uVar9 = baseSurface->m_textureSize / (uint)uVar1;
+      surface->m_textureSize = uVar9;
+      surface->m_textureOffset = uVar9 * param_2 + baseSurface->m_textureOffset;
     }
-    if ((RVar2 >> 0xf & 1) == 0) {
-      pGVar15 = R_Texture_GetResident((pRVar13->m_image).m_base.textureId);
-      GVar4 = pGVar15->field0_0x0;
-      pGVar15 = R_Texture_GetResidentMutable((pRVar14->m_image).m_base.textureId);
-      pGVar15->field0_0x0 = GVar4;
-      R_RT_CreateDXViews(pRVar14,pRVar13,param_2,param_3);
-      (pRVar14->m_tracking).m_memSize = 0;
-      R_RT_Tracking_BindSurfaceInfo(&pRVar14->m_tracking,param_5,param_6);
+    if ((rtFlags >> 0xf & 1) == 0) {
+      pGVar8 = R_Texture_GetResident((baseSurface->m_image).m_base.textureId);
+      GVar3 = pGVar8->field0_0x0;
+      pGVar8 = R_Texture_GetResidentMutable((surface->m_image).m_base.textureId);
+      pGVar8->field0_0x0 = GVar3;
+      R_RT_CreateDXViews(surface,baseSurface,param_2,param_3);
+      (surface->m_tracking).m_memSize = 0;
+      R_RT_Tracking_BindSurfaceInfo(&surface->m_tracking,param_5,param_6);
       R_RT_Tracking_AddSurfaceRecord
-                (&pRVar14->m_tracking,RVar3 | R_RT_FlagInternal_View,uVar9,param_4,(void *)0x0);
-      R_RT_ConstructUnionHandle(__return_storage_ptr__,uVar9);
+                (&surface->m_tracking,RVar2 | R_RT_FlagInternal_View,surfaceID,param_4,(void *)0x0);
+      R_RT_ConstructUnionHandle(__return_storage_ptr__,surfaceID);
       return __return_storage_ptr__;
     }
                     /* WARNING: Subroutine does not return */
@@ -13516,7 +13565,7 @@ R_RT_GetViewInternal
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_AssertSafeToDestroy(R_RT_Surface *param_1)
+void __cdecl R_RT_AssertSafeToDestroy(R_RT_Surface *surface)
 
 {
   R_RT_Flags RVar1;
@@ -13527,13 +13576,13 @@ void __cdecl R_RT_AssertSafeToDestroy(R_RT_Surface *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xa23,
                        ASSERT_TYPE_ASSERT,"(g_R_RT_Manager.m_startuped)","%s");
   }
-  if (param_1 == (R_RT_Surface *)0x0) {
+  if (surface == (R_RT_Surface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xa24,
                        ASSERT_TYPE_ASSERT,"(surface)","%s");
   }
-  RVar1 = param_1->m_rtFlags;
-  RVar2 = param_1->m_rtFlagsInternal;
+  RVar1 = surface->m_rtFlags;
+  RVar2 = surface->m_rtFlagsInternal;
   if (((RVar2 & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Allocated)) !=
        R_RT_FlagInternal_Allocated) && ((RVar2 >> 0xe & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
@@ -13545,15 +13594,15 @@ void __cdecl R_RT_AssertSafeToDestroy(R_RT_Surface *param_1)
   Profile_Begin(0x79);
   Sys_CheckAcquireLock(&s_R_RT_Tracking.m_surfaceRefLock);
   AcquireSRWLockShared((PSRWLOCK)&s_R_RT_Tracking.m_surfaceRefLock);
-  if (4 < (param_1->m_tracking).m_refRecordCount) {
+  if (4 < (surface->m_tracking).m_refRecordCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5bd,
                        ASSERT_TYPE_ASSERT,
                        "(surfaceInfo->m_refRecordCount <= ( sizeof( *array_counter( surfaceInfo->m_refRecords ) ) + 0 ))"
                        ,"%s");
   }
-  if ((param_1->m_tracking).m_refCount != '\0') {
-    R_RT_Tracking_DumpSurfaceRefRecords(&param_1->m_tracking,(param_1->m_image).m_base.name);
+  if ((surface->m_tracking).m_refCount != '\0') {
+    R_RT_Tracking_DumpSurfaceRefRecords(&surface->m_tracking,(surface->m_image).m_base.name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_tracking_impl.h",0x5c4,
                        ASSERT_TYPE_ASSERT,"(refCount == 0)",
@@ -13564,12 +13613,12 @@ void __cdecl R_RT_AssertSafeToDestroy(R_RT_Surface *param_1)
   Sys_CheckReleaseLock(&s_R_RT_Tracking.m_surfaceRefLock);
   if ((((byte)RVar2 & 3) != 3) &&
      ((RVar2 & (R_RT_FlagInternal_Buffer|R_RT_FlagInternal_Array)) == R_RT_FlagInternal_None)) {
-    R_RT_Tracking_AssertUnreferencedImage(&(param_1->m_image).m_base);
+    R_RT_Tracking_AssertUnreferencedImage(&(surface->m_image).m_base);
     if ((RVar2 & R_RT_FlagInternal_Depth) == R_RT_FlagInternal_None) {
       if ((RVar1 >> 0xf & 1) == 0) goto LAB_14233a1d6;
     }
     else if (-1 < (char)RVar1) goto LAB_14233a1d6;
-    R_RT_Tracking_AssertUnreferencedImage((GfxImage *)&(param_1->field19_0x438).m_color);
+    R_RT_Tracking_AssertUnreferencedImage((GfxImage *)&(surface->field19_0x438).m_color);
   }
 LAB_14233a1d6:
   Profile_EndInternal((double *)0x0);
@@ -13583,19 +13632,19 @@ LAB_14233a1d6:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_DestroySurfaceResources(R_RT_Surface *param_1)
+void __cdecl R_RT_DestroySurfaceResources(R_RT_Surface *surface)
 
 {
   bool bVar1;
   GfxTexture *pGVar2;
-  int iVar3;
+  int line;
   
-  R_RT_ReleaseDXViews(param_1);
-  if ((param_1->m_rtFlagsInternal & R_RT_FlagInternal_View) == R_RT_FlagInternal_None) {
-    if ((param_1->m_rtFlagsInternal &
+  R_RT_ReleaseDXViews(surface);
+  if ((surface->m_rtFlagsInternal & R_RT_FlagInternal_View) == R_RT_FlagInternal_None) {
+    if ((surface->m_rtFlagsInternal &
         (R_RT_FlagInternal_TiledPlacement|R_RT_FlagInternal_Placement|
         R_RT_FlagInternal_SwapChainBuffer)) != R_RT_FlagInternal_None) {
-      pGVar2 = R_Texture_GetResidentMutable((param_1->m_image).m_base.textureId);
+      pGVar2 = R_Texture_GetResidentMutable((surface->m_image).m_base.textureId);
       if ((pGVar2->field0_0x0).basemap == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
@@ -13603,41 +13652,41 @@ void __cdecl R_RT_DestroySurfaceResources(R_RT_Surface *param_1)
       }
       (**(code **)(*(longlong *)(pGVar2->field0_0x0).basemap + 0x10))();
       (pGVar2->field0_0x0).basemap = (ID3D12Resource *)0x0;
-      bVar1 = R_Texture_IsDestroyed((param_1->m_image).m_base.textureId);
+      bVar1 = R_Texture_IsDestroyed((surface->m_image).m_base.textureId);
       if (!bVar1) {
-        iVar3 = 0xa6c;
+        line = 0xa6c;
         goto LAB_142342336;
       }
     }
   }
   else {
-    pGVar2 = R_Texture_GetResidentMutable((param_1->m_image).m_base.textureId);
+    pGVar2 = R_Texture_GetResidentMutable((surface->m_image).m_base.textureId);
     if ((pGVar2->field0_0x0).basemap == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xa60,
                          ASSERT_TYPE_ASSERT,"(surfaceTexture->map)","%s");
     }
     (pGVar2->field0_0x0).basemap = (ID3D12Resource *)0x0;
-    bVar1 = R_Texture_IsDestroyed((param_1->m_image).m_base.textureId);
+    bVar1 = R_Texture_IsDestroyed((surface->m_image).m_base.textureId);
     if (!bVar1) {
-      iVar3 = 0xa62;
+      line = 0xa62;
 LAB_142342336:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",iVar3,
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",line,
                          ASSERT_TYPE_ASSERT,
                          "( ( R_Texture_IsDestroyed( surface->m_image.m_base.textureId ) ) )",
                          "( surface->m_image.m_base.name ) = %s");
     }
   }
-  Image_Release(&(param_1->m_image).m_base);
-  if ((param_1->m_rtFlagsInternal & R_RT_FlagInternal_Depth) == R_RT_FlagInternal_None) {
-    if ((param_1->m_rtFlags >> 0xf & 1) != 0) {
-      Image_Release((GfxImage *)&(param_1->field19_0x438).m_color);
+  Image_Release(&(surface->m_image).m_base);
+  if ((surface->m_rtFlagsInternal & R_RT_FlagInternal_Depth) == R_RT_FlagInternal_None) {
+    if ((surface->m_rtFlags >> 0xf & 1) != 0) {
+      Image_Release((GfxImage *)&(surface->field19_0x438).m_color);
       return;
     }
   }
-  else if ((char)param_1->m_rtFlags < '\0') {
-    Image_Release((GfxImage *)&(param_1->field19_0x438).m_color);
+  else if ((char)surface->m_rtFlags < '\0') {
+    Image_Release((GfxImage *)&(surface->field19_0x438).m_color);
     return;
   }
   return;
@@ -13650,7 +13699,7 @@ LAB_142342336:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_DestroyViews(R_RT_Surface *param_1)
+void __cdecl R_RT_DestroyViews(R_RT_Surface *surface)
 
 {
   uint uVar1;
@@ -13658,28 +13707,28 @@ void __cdecl R_RT_DestroyViews(R_RT_Surface *param_1)
   ushort uVar2;
   ushort uVar3;
   uint uVar4;
-  R_RT_Surface *pRVar5;
-  ushort uVar6;
-  int iVar7;
+  R_RT_Surface *surface_00;
+  ushort uVar5;
+  int iVar6;
   
   uVar2 = R_RT_SurfaceIndexToID
-                    ((longlong)((longlong)&param_1[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940,0);
-  uVar6 = (param_1->m_link).m_base.m_headViewSurfaceID;
-  iVar7 = 0;
-  if (uVar6 != 0) {
+                    ((longlong)((longlong)&surface[-0x24a4b0].field19_0x438 + 0x1d8) / 0x940,0);
+  uVar5 = (surface->m_link).m_base.m_headViewSurfaceID;
+  iVar6 = 0;
+  if (uVar5 != 0) {
     do {
-      if ((short)uVar6 < 0) {
+      if ((short)uVar5 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x9c,
                            ASSERT_TYPE_ASSERT,"(!R_RT_IsReadOnlySurfaceID( surfaceID ))","%s");
       }
-      if (uVar6 == 0) {
+      if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                            ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
       }
-      uVar3 = (uVar6 & 0x7fff) - 1;
-      pRVar5 = g_R_RT_Manager.m_surfaceAllocator.blocks + uVar3;
+      uVar3 = (uVar5 & 0x7fff) - 1;
+      surface_00 = g_R_RT_Manager.m_surfaceAllocator.blocks + uVar3;
       if (g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_link.m_base.m_headViewSurfaceID != uVar2
          ) {
                     /* WARNING: Subroutine does not return */
@@ -13687,9 +13736,9 @@ void __cdecl R_RT_DestroyViews(R_RT_Surface *param_1)
                            0xa8c,ASSERT_TYPE_ASSERT,
                            "(viewSurface->m_link.m_view.m_baseSurfaceID == surfaceID)","%s");
       }
-      R_RT_AssertSafeToDestroy(pRVar5);
+      R_RT_AssertSafeToDestroy(surface_00);
       R_RT_Tracking_RemoveSurfaceRecord
-                (&g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_tracking,uVar6,
+                (&g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_tracking,uVar5,
                  g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_image.m_base.name);
       uVar1 = g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_tracking.m_allocCounter;
       if (uVar1 == 0) {
@@ -13703,30 +13752,30 @@ void __cdecl R_RT_DestroyViews(R_RT_Surface *param_1)
         uVar4 = uVar1;
       }
       g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_tracking.m_allocCounter = uVar4;
-      uVar6 = g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_link.m_base.m_tailViewSurfaceID;
-      R_RT_DestroySurfaceResources(pRVar5);
-      R_RT_FreeSurface(pRVar5);
-      iVar7 = iVar7 + 1;
-    } while (uVar6 != 0);
-    if (iVar7 != 0) {
+      uVar5 = g_R_RT_Manager.m_surfaceAllocator.blocks[uVar3].m_link.m_base.m_tailViewSurfaceID;
+      R_RT_DestroySurfaceResources(surface_00);
+      R_RT_FreeSurface(surface_00);
+      iVar6 = iVar6 + 1;
+    } while (uVar5 != 0);
+    if (iVar6 != 0) {
       if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                            ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
       }
-      uVar6 = (uVar2 & 0x7fff) - 1;
-      _Dst = g_R_RT_Manager.m_viewCacheSurfaceBlocks[uVar6];
+      uVar5 = (uVar2 & 0x7fff) - 1;
+      _Dst = g_R_RT_Manager.m_viewCacheSurfaceBlocks[uVar5];
       if (_Dst == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xa9f,ASSERT_TYPE_ASSERT,"(viewCacheSurfaceBlock)","%s");
       }
-      memset(_Dst,0,(ulonglong)(uint)(iVar7 * 2));
+      memset(_Dst,0,(ulonglong)(uint)(iVar6 * 2));
       PagedHeap<2,4096,0>::Free(&g_R_RT_Manager.m_viewHeap,_Dst);
-      g_R_RT_Manager.m_viewCacheSurfaceBlocks[uVar6] = (ushort *)0x0;
+      g_R_RT_Manager.m_viewCacheSurfaceBlocks[uVar5] = (ushort *)0x0;
     }
   }
-  param_1->m_link = (<unnamed_type_m_link>)0x0;
+  surface->m_link = (<unnamed_type_m_link>)0x0;
   return;
 }
 
@@ -13740,29 +13789,29 @@ void __cdecl R_RT_DestroyViews(R_RT_Surface *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_DestroyNow(R_RT_Surface *param_1)
+void __cdecl R_RT_DestroyNow(R_RT_Surface *surface)
 
 {
   uint *puVar1;
-  ushort uVar2;
-  R_RT_Surface *pRVar3;
-  uchar *puVar4;
-  uint uVar5;
-  R_RT_FlagsInternal RVar6;
+  ushort surfaceID;
+  R_RT_Surface *surface_00;
+  uchar *puVar2;
+  uint uVar3;
+  R_RT_FlagsInternal rtFlags;
   R_RT_AllocationLockSentry local_res8 [4];
   R_RT_Handle local_48;
   
-  if ((param_1->m_link).m_base.m_headViewSurfaceID != 0) {
+  if ((surface->m_link).m_base.m_headViewSurfaceID != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xab3,
                        ASSERT_TYPE_ASSERT,"(surface->m_link.m_base.m_headViewSurfaceID == 0)","%s");
   }
-  if ((param_1->m_rtFlagsInternal & R_RT_FlagInternal_Array) != R_RT_FlagInternal_None) {
+  if ((surface->m_rtFlagsInternal & R_RT_FlagInternal_Array) != R_RT_FlagInternal_None) {
     Profile_EndInternal((double *)0x0);
-    uVar5 = 0;
-    if ((param_1->field19_0x438).m_array.m_handleCount != 0) {
+    uVar3 = 0;
+    if ((surface->field19_0x438).m_array.m_handleCount != 0) {
       do {
-        puVar1 = (uint *)((longlong)(&param_1->m_image + 1) + ((ulonglong)uVar5 * 8 + 0xc) * 4);
+        puVar1 = (uint *)((longlong)(&surface->m_image + 1) + ((ulonglong)uVar3 * 8 + 0xc) * 4);
         local_48._0_8_ = *(undefined8 *)puVar1;
         local_48.m_tracking._0_8_ = *(undefined8 *)(puVar1 + 2);
         local_48.m_tracking.m_name = *(char **)(puVar1 + 4);
@@ -13780,26 +13829,26 @@ void __cdecl R_RT_DestroyNow(R_RT_Surface *param_1)
           Profile_Begin(0x73);
           R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res8);
           Profile_EndInternal((double *)0x0);
-          pRVar3 = R_RT_Handle::GetSurface(&local_48);
-          R_RT_DestroyInternal(pRVar3);
+          surface_00 = R_RT_Handle::GetSurface(&local_48);
+          R_RT_DestroyInternal(surface_00);
           R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res8);
           Profile_EndInternal((double *)0x0);
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < (param_1->field19_0x438).m_array.m_handleCount);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < (surface->field19_0x438).m_array.m_handleCount);
     }
     Profile_Begin(0x72);
   }
-  puVar4 = R_Image_GetResidentPixels(&(param_1->m_image).m_base);
-  if ((~(byte)(param_1->m_rtFlagsInternal >> 0xe) & 1) != 0) {
-    if ((ulonglong)((longlong)puVar4 - (longlong)g_R_RT_ESRAM.m_base) < 0x2000000) {
-      if ((param_1->m_rtFlags & R_RT_Flag_MaskESRAM) == R_RT_Flag_MaskBaseOnly) {
+  puVar2 = R_Image_GetResidentPixels(&(surface->m_image).m_base);
+  if ((~(byte)(surface->m_rtFlagsInternal >> 0xe) & 1) != 0) {
+    if ((ulonglong)((longlong)puVar2 - (longlong)g_R_RT_ESRAM.m_base) < 0x2000000) {
+      if ((surface->m_rtFlags & R_RT_Flag_MaskESRAM) == R_RT_Flag_MaskBaseOnly) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xac5,ASSERT_TYPE_ASSERT,"(surface->m_rtFlags & R_RT_Flag_MaskESRAM)",
                            "%s");
       }
-      if (param_1->m_esramAllocatorIndex != 0xff) {
+      if (surface->m_esramAllocatorIndex != 0xff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xac6,ASSERT_TYPE_ASSERT,
@@ -13808,31 +13857,31 @@ void __cdecl R_RT_DestroyNow(R_RT_Surface *param_1)
       }
     }
     else {
-      R_RT_Heap_Free(puVar4);
+      R_RT_Heap_Free(puVar2);
     }
   }
   if (g_R_RT_Manager.m_delay == R_RT_DELAY_NONE) {
-    if ((param_1->m_rtFlagsInternal & R_RT_FlagInternal_Array) == R_RT_FlagInternal_None) {
-      if ((param_1->m_rtFlagsInternal & R_RT_FlagInternal_Buffer) == R_RT_FlagInternal_None) {
-        R_RT_DestroySurfaceResources(param_1);
+    if ((surface->m_rtFlagsInternal & R_RT_FlagInternal_Array) == R_RT_FlagInternal_None) {
+      if ((surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer) == R_RT_FlagInternal_None) {
+        R_RT_DestroySurfaceResources(surface);
       }
       else {
-        R_ShutdownGfxWrappedBuffer((GfxWrappedRWBuffer *)&(param_1->field19_0x438).m_color);
+        R_ShutdownGfxWrappedBuffer((GfxWrappedRWBuffer *)&(surface->field19_0x438).m_color);
       }
     }
-    R_RT_FreeSurface(param_1);
+    R_RT_FreeSurface(surface);
   }
   else {
-    (param_1->m_image).m_base.pixels.residentData = (uchar *)0x0;
-    uVar2 = R_RT_GetSurfaceID(param_1,0);
-    RVar6 = param_1->m_rtFlagsInternal | R_RT_FlagInternal_Abandoned;
-    param_1->m_rtFlagsInternal = RVar6;
-    (param_1->field0_0x0).nextFreeBlockIndex = s_R_RT_ManagerInternal.m_headAbandonedSurfaceID;
-    param_1->m_abandonedFrameCount = '\0';
-    s_R_RT_ManagerInternal.m_headAbandonedSurfaceID = uVar2;
-    puVar4 = R_Image_GetResidentPixels(&(param_1->m_image).m_base);
+    (surface->m_image).m_base.pixels.residentData = (uchar *)0x0;
+    surfaceID = R_RT_GetSurfaceID(surface,0);
+    rtFlags = surface->m_rtFlagsInternal | R_RT_FlagInternal_Abandoned;
+    surface->m_rtFlagsInternal = rtFlags;
+    (surface->field0_0x0).nextFreeBlockIndex = s_R_RT_ManagerInternal.m_headAbandonedSurfaceID;
+    surface->m_abandonedFrameCount = '\0';
+    s_R_RT_ManagerInternal.m_headAbandonedSurfaceID = surfaceID;
+    puVar2 = R_Image_GetResidentPixels(&(surface->m_image).m_base);
     R_RT_Tracking_AddSurfaceRecord
-              (&param_1->m_tracking,RVar6,uVar2,(param_1->m_image).m_base.name,puVar4);
+              (&surface->m_tracking,rtFlags,surfaceID,(surface->m_image).m_base.name,puVar2);
   }
   return;
 }
@@ -13845,50 +13894,50 @@ void __cdecl R_RT_DestroyNow(R_RT_Surface *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_DestroyInternal(R_RT_Surface *param_1)
+void __cdecl R_RT_DestroyInternal(R_RT_Surface *surface)
 
 {
-  uchar uVar1;
-  char *pcVar2;
-  ushort uVar3;
-  uchar *puVar4;
+  uchar allocatorIndex;
+  char *name;
+  ushort surfaceID;
+  uchar *mem;
   
   Profile_Begin(0x72);
-  if ((~(byte)(param_1->m_rtFlagsInternal >> 5) & 1) == 0) {
+  if ((~(byte)(surface->m_rtFlagsInternal >> 5) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xb03,
                        ASSERT_TYPE_ASSERT,
                        "(!( surface->m_rtFlagsInternal & R_RT_FlagInternal_View ))","%s");
   }
-  R_RT_AssertSafeToDestroy(param_1);
-  pcVar2 = (param_1->m_image).m_base.name;
-  uVar3 = R_RT_GetSurfaceID(param_1,0);
-  R_RT_Tracking_RemoveSurfaceRecord(&param_1->m_tracking,uVar3,pcVar2);
-  R_RT_Tracking_UnbindSurfaceInfo(&param_1->m_tracking);
-  R_RT_DestroyViews(param_1);
-  uVar1 = param_1->m_esramAllocatorIndex;
-  if (((~(byte)(param_1->m_rtFlagsInternal >> 0xe) & 1) != 0) && (uVar1 != 0xff)) {
-    if ((param_1->m_rtFlags & R_RT_Flag_MaskESRAM) == R_RT_Flag_MaskBaseOnly) {
+  R_RT_AssertSafeToDestroy(surface);
+  name = (surface->m_image).m_base.name;
+  surfaceID = R_RT_GetSurfaceID(surface,0);
+  R_RT_Tracking_RemoveSurfaceRecord(&surface->m_tracking,surfaceID,name);
+  R_RT_Tracking_UnbindSurfaceInfo(&surface->m_tracking);
+  R_RT_DestroyViews(surface);
+  allocatorIndex = surface->m_esramAllocatorIndex;
+  if (((~(byte)(surface->m_rtFlagsInternal >> 0xe) & 1) != 0) && (allocatorIndex != 0xff)) {
+    if ((surface->m_rtFlags & R_RT_Flag_MaskESRAM) == R_RT_Flag_MaskBaseOnly) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xb17,
                          ASSERT_TYPE_ASSERT,"(surface->m_rtFlags & R_RT_Flag_MaskESRAM)","%s");
     }
-    if ((~(byte)(param_1->m_rtFlagsInternal >> 5) & 1) == 0) {
+    if ((~(byte)(surface->m_rtFlagsInternal >> 5) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xb18,
                          ASSERT_TYPE_ASSERT,
                          "(!(surface->m_rtFlagsInternal & R_RT_FlagInternal_View))","%s");
     }
-    puVar4 = R_Image_GetResidentPixels(&(param_1->m_image).m_base);
-    if (0x1ffffff < (ulonglong)((longlong)puVar4 - (longlong)g_R_RT_ESRAM.m_base)) {
+    mem = R_Image_GetResidentPixels(&(surface->m_image).m_base);
+    if (0x1ffffff < (ulonglong)((longlong)mem - (longlong)g_R_RT_ESRAM.m_base)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xb1a,
                          ASSERT_TYPE_ASSERT,"(R_RT_ESRAM_IsValidAddress( mem ))","%s");
     }
-    R_RT_ESRAM_Free(uVar1,puVar4,param_1->m_allocSize);
-    param_1->m_esramAllocatorIndex = 0xff;
+    R_RT_ESRAM_Free(allocatorIndex,mem,surface->m_allocSize);
+    surface->m_esramAllocatorIndex = 0xff;
   }
-  R_RT_DestroyNow(param_1);
+  R_RT_DestroyNow(surface);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -13900,28 +13949,28 @@ void __cdecl R_RT_DestroyInternal(R_RT_Surface *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_DestroyInternal(R_RT_Handle *param_1)
+void __cdecl R_RT_DestroyInternal(R_RT_Handle *rt)
 
 {
   bool bVar1;
-  R_RT_Surface *pRVar2;
+  R_RT_Surface *surface;
   R_RT_AllocationLockSentry local_res10 [12];
   R_RT_Handle local_38;
   
-  bVar1 = R_RT_Handle::IsValid(param_1);
+  bVar1 = R_RT_Handle::IsValid(rt);
   if (bVar1) {
     Profile_Begin(0x72);
     Profile_Begin(0x73);
     R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res10);
     Profile_EndInternal((double *)0x0);
-    local_38.m_surfaceID = param_1->m_surfaceID;
-    local_38._2_6_ = *(undefined6 *)&param_1->field_0x2;
-    local_38.m_tracking.m_allocCounter = (param_1->m_tracking).m_allocCounter;
-    local_38.m_tracking._4_4_ = *(undefined4 *)&(param_1->m_tracking).field_0x4;
-    local_38.m_tracking.m_name = (param_1->m_tracking).m_name;
-    local_38.m_tracking.m_location = (param_1->m_tracking).m_location;
-    pRVar2 = R_RT_Handle::GetSurface(&local_38);
-    R_RT_DestroyInternal(pRVar2);
+    local_38.m_surfaceID = rt->m_surfaceID;
+    local_38._2_6_ = *(undefined6 *)&rt->field_0x2;
+    local_38.m_tracking.m_allocCounter = (rt->m_tracking).m_allocCounter;
+    local_38.m_tracking._4_4_ = *(undefined4 *)&(rt->m_tracking).field_0x4;
+    local_38.m_tracking.m_name = (rt->m_tracking).m_name;
+    local_38.m_tracking.m_location = (rt->m_tracking).m_location;
+    surface = R_RT_Handle::GetSurface(&local_38);
+    R_RT_DestroyInternal(surface);
     R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res10);
     Profile_EndInternal((double *)0x0);
   }
@@ -13934,8 +13983,8 @@ void __cdecl R_RT_DestroyInternal(R_RT_Handle *param_1)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-          (uint *param_1,long64 param_2,long64 param_3,uint *param_4,
-          _Ref_fn<R_RT_Tracking_AllocRecordIndexLess> param_5)
+          (uint *_First,long64 _Hole,long64 _Bottom,uint *_Val,
+          _Ref_fn<R_RT_Tracking_AllocRecordIndexLess> _Pred)
 
 {
   longlong lVar1;
@@ -13944,32 +13993,31 @@ _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,std::_Ref_fn<R_RT_Tracking_A
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar4) {
     lVar1 = lVar2 * 2;
     lVar5 = lVar1 + 2;
-    bVar3 = (*(param_5._Fn)->m_AllocRecordIndexLess)
-                      (param_1[lVar5],param_1[lVar1 + 1],(param_5._Fn)->m_allocRecords);
+    bVar3 = (*(_Pred._Fn)->m_AllocRecordIndexLess)
+                      (_First[lVar5],_First[lVar1 + 1],(_Pred._Fn)->m_allocRecords);
     if (bVar3) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar2] = param_1[lVar5];
+    _First[lVar2] = _First[lVar5];
     lVar2 = lVar5;
   }
-  if ((lVar2 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  while (param_2 < lVar2) {
+  while (_Hole < lVar2) {
     lVar4 = lVar2 + -1 >> 1;
-    bVar3 = (*(param_5._Fn)->m_AllocRecordIndexLess)
-                      (param_1[lVar4],*param_4,(param_5._Fn)->m_allocRecords);
+    bVar3 = (*(_Pred._Fn)->m_AllocRecordIndexLess)(_First[lVar4],*_Val,(_Pred._Fn)->m_allocRecords);
     if (!bVar3) break;
-    param_1[lVar2] = param_1[lVar4];
+    _First[lVar2] = _First[lVar4];
     lVar2 = lVar4;
   }
-  param_1[lVar2] = *param_4;
+  _First[lVar2] = *_Val;
   return;
 }
 
@@ -13979,8 +14027,8 @@ _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,std::_Ref_fn<R_RT_Tracking_A
 void __cdecl
 std::
 _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,std::_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>_>
-          (uint *param_1,long64 param_2,long64 param_3,uint *param_4,
-          _Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess> param_5)
+          (uint *_First,long64 _Hole,long64 _Bottom,uint *_Val,
+          _Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess> _Pred)
 
 {
   longlong lVar1;
@@ -13989,34 +14037,34 @@ _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,std::_Ref_fn<R_RT_Tracking_S
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar4) {
     lVar1 = lVar2 * 2;
     lVar5 = lVar1 + 2;
-    bVar3 = (*(param_5._Fn)->m_SurfaceIDLess)
-                      ((param_5._Fn)->m_surfacePool->m_records[param_1[lVar5]].m_surfaceID,
-                       (param_5._Fn)->m_surfacePool->m_records[param_1[lVar1 + 1]].m_surfaceID);
+    bVar3 = (*(_Pred._Fn)->m_SurfaceIDLess)
+                      ((_Pred._Fn)->m_surfacePool->m_records[_First[lVar5]].m_surfaceID,
+                       (_Pred._Fn)->m_surfacePool->m_records[_First[lVar1 + 1]].m_surfaceID);
     if (bVar3) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar2] = param_1[lVar5];
+    _First[lVar2] = _First[lVar5];
     lVar2 = lVar5;
   }
-  if ((lVar2 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  while (param_2 < lVar2) {
+  while (_Hole < lVar2) {
     lVar4 = lVar2 + -1 >> 1;
-    bVar3 = (*(param_5._Fn)->m_SurfaceIDLess)
-                      ((param_5._Fn)->m_surfacePool->m_records[param_1[lVar4]].m_surfaceID,
-                       (param_5._Fn)->m_surfacePool->m_records[*param_4].m_surfaceID);
+    bVar3 = (*(_Pred._Fn)->m_SurfaceIDLess)
+                      ((_Pred._Fn)->m_surfacePool->m_records[_First[lVar4]].m_surfaceID,
+                       (_Pred._Fn)->m_surfacePool->m_records[*_Val].m_surfaceID);
     if (!bVar3) break;
-    param_1[lVar2] = param_1[lVar4];
+    _First[lVar2] = _First[lVar4];
     lVar2 = lVar4;
   }
-  param_1[lVar2] = *param_4;
+  _First[lVar2] = *_Val;
   return;
 }
 
@@ -14026,9 +14074,9 @@ _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,std::_Ref_fn<R_RT_Tracking_S
 void __cdecl
 std::
 _Pop_heap_hole_by_index<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_ImageRefRecord,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-          (R_RT_Tracking_ImageRefRecord *param_1,long64 param_2,long64 param_3,
-          R_RT_Tracking_ImageRefRecord *param_4,
-          R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord> param_5)
+          (R_RT_Tracking_ImageRefRecord *_First,long64 _Hole,long64 _Bottom,
+          R_RT_Tracking_ImageRefRecord *_Val,
+          R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord> _Pred)
 
 {
   longlong lVar1;
@@ -14042,76 +14090,76 @@ _Pop_heap_hole_by_index<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_ImageRefRec
   longlong lVar9;
   longlong lVar10;
   
-  lVar9 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar9 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar9) {
-    lVar10 = (2 - (ulonglong)(param_1[lVar1 * 2 + 2].m_lastUsed < param_1[lVar1 * 2 + 1].m_lastUsed)
-             ) + lVar1 * 2;
-    pRVar2 = param_1 + lVar10;
+    lVar10 = (2 - (ulonglong)(_First[lVar1 * 2 + 2].m_lastUsed < _First[lVar1 * 2 + 1].m_lastUsed))
+             + lVar1 * 2;
+    pRVar2 = _First + lVar10;
     uVar5 = pRVar2->m_lastUsed;
     uVar6 = pRVar2->m_useCount;
     <Var7 = pRVar2->m_context;
     uVar8 = *(undefined2 *)&pRVar2->field_0x6;
     pcVar4 = pRVar2->m_location;
-    pRVar3 = param_1 + lVar1;
+    pRVar3 = _First + lVar1;
     pRVar3->m_refType = pRVar2->m_refType;
     pRVar3->m_lastUsed = uVar5;
     pRVar3->m_useCount = uVar6;
     pRVar3->m_context = <Var7;
     *(undefined2 *)&pRVar3->field_0x6 = uVar8;
     pRVar3->m_location = pcVar4;
-    param_1[lVar1].m_refAddr = param_1[lVar10].m_refAddr;
+    _First[lVar1].m_refAddr = _First[lVar10].m_refAddr;
     lVar1 = lVar10;
   }
-  if ((lVar1 == lVar9) && ((param_3 & 1U) == 0)) {
-    pRVar3 = param_1 + param_3 + -1;
+  if ((lVar1 == lVar9) && ((_Bottom & 1U) == 0)) {
+    pRVar3 = _First + _Bottom + -1;
     uVar5 = pRVar3->m_lastUsed;
     uVar6 = pRVar3->m_useCount;
     <Var7 = pRVar3->m_context;
     uVar8 = *(undefined2 *)&pRVar3->field_0x6;
     pcVar4 = pRVar3->m_location;
-    pRVar2 = param_1 + lVar1;
+    pRVar2 = _First + lVar1;
     pRVar2->m_refType = pRVar3->m_refType;
     pRVar2->m_lastUsed = uVar5;
     pRVar2->m_useCount = uVar6;
     pRVar2->m_context = <Var7;
     *(undefined2 *)&pRVar2->field_0x6 = uVar8;
     pRVar2->m_location = pcVar4;
-    param_1[lVar1].m_refAddr = param_1[param_3 + -1].m_refAddr;
-    lVar1 = param_3 + -1;
+    _First[lVar1].m_refAddr = _First[_Bottom + -1].m_refAddr;
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar9 = lVar1 + -1 >> 1;
-    pRVar2 = param_1 + lVar9;
-    if (param_4->m_lastUsed <= pRVar2->m_lastUsed) break;
+    pRVar2 = _First + lVar9;
+    if (_Val->m_lastUsed <= pRVar2->m_lastUsed) break;
     uVar5 = pRVar2->m_lastUsed;
     uVar6 = pRVar2->m_useCount;
     <Var7 = pRVar2->m_context;
     uVar8 = *(undefined2 *)&pRVar2->field_0x6;
     pcVar4 = pRVar2->m_location;
-    pRVar3 = param_1 + lVar1;
+    pRVar3 = _First + lVar1;
     pRVar3->m_refType = pRVar2->m_refType;
     pRVar3->m_lastUsed = uVar5;
     pRVar3->m_useCount = uVar6;
     pRVar3->m_context = <Var7;
     *(undefined2 *)&pRVar3->field_0x6 = uVar8;
     pRVar3->m_location = pcVar4;
-    param_1[lVar1].m_refAddr = pRVar2->m_refAddr;
+    _First[lVar1].m_refAddr = pRVar2->m_refAddr;
     lVar1 = lVar9;
   }
-  uVar5 = param_4->m_lastUsed;
-  uVar6 = param_4->m_useCount;
-  <Var7 = param_4->m_context;
-  uVar8 = *(undefined2 *)&param_4->field_0x6;
-  pcVar4 = param_4->m_location;
-  pRVar2 = param_1 + lVar1;
-  pRVar2->m_refType = param_4->m_refType;
+  uVar5 = _Val->m_lastUsed;
+  uVar6 = _Val->m_useCount;
+  <Var7 = _Val->m_context;
+  uVar8 = *(undefined2 *)&_Val->field_0x6;
+  pcVar4 = _Val->m_location;
+  pRVar2 = _First + lVar1;
+  pRVar2->m_refType = _Val->m_refType;
   pRVar2->m_lastUsed = uVar5;
   pRVar2->m_useCount = uVar6;
   pRVar2->m_context = <Var7;
   *(undefined2 *)&pRVar2->field_0x6 = uVar8;
   pRVar2->m_location = pcVar4;
-  param_1[lVar1].m_refAddr = param_4->m_refAddr;
+  _First[lVar1].m_refAddr = _Val->m_refAddr;
   return;
 }
 
@@ -14121,9 +14169,9 @@ _Pop_heap_hole_by_index<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_ImageRefRec
 void __cdecl
 std::
 _Pop_heap_hole_by_index<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_SurfaceRefRecord,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-          (R_RT_Tracking_SurfaceRefRecord *param_1,long64 param_2,long64 param_3,
-          R_RT_Tracking_SurfaceRefRecord *param_4,
-          R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord> param_5)
+          (R_RT_Tracking_SurfaceRefRecord *_First,long64 _Hole,long64 _Bottom,
+          R_RT_Tracking_SurfaceRefRecord *_Val,
+          R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord> _Pred)
 
 {
   R_RT_Tracking_SurfaceRefRecord *pRVar1;
@@ -14136,17 +14184,17 @@ _Pop_heap_hole_by_index<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_SurfaceRe
   longlong lVar8;
   longlong lVar9;
   
-  lVar9 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar9 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar9) {
-    lVar8 = (2 - (ulonglong)(param_1[lVar4 * 2 + 2].m_lastUsed < param_1[lVar4 * 2 + 1].m_lastUsed))
-            + lVar4 * 2;
-    pRVar1 = param_1 + lVar8;
+    lVar8 = (2 - (ulonglong)(_First[lVar4 * 2 + 2].m_lastUsed < _First[lVar4 * 2 + 1].m_lastUsed)) +
+            lVar4 * 2;
+    pRVar1 = _First + lVar8;
     uVar5 = pRVar1->m_lastUsed;
     uVar6 = pRVar1->m_useCount;
     uVar7 = *(undefined4 *)&pRVar1->field_0x4;
     pcVar3 = pRVar1->m_location;
-    pRVar2 = param_1 + lVar4;
+    pRVar2 = _First + lVar4;
     pRVar2->m_colorRtIndex = pRVar1->m_colorRtIndex;
     pRVar2->m_lastUsed = uVar5;
     pRVar2->m_useCount = uVar6;
@@ -14154,28 +14202,28 @@ _Pop_heap_hole_by_index<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_SurfaceRe
     pRVar2->m_location = pcVar3;
     lVar4 = lVar8;
   }
-  if ((lVar4 == lVar9) && ((param_3 & 1U) == 0)) {
-    pRVar2 = param_1 + param_3 + -1;
+  if ((lVar4 == lVar9) && ((_Bottom & 1U) == 0)) {
+    pRVar2 = _First + _Bottom + -1;
     uVar5 = pRVar2->m_lastUsed;
     uVar6 = pRVar2->m_useCount;
     uVar7 = *(undefined4 *)&pRVar2->field_0x4;
     pcVar3 = pRVar2->m_location;
-    pRVar1 = param_1 + lVar4;
+    pRVar1 = _First + lVar4;
     pRVar1->m_colorRtIndex = pRVar2->m_colorRtIndex;
     pRVar1->m_lastUsed = uVar5;
     pRVar1->m_useCount = uVar6;
     *(undefined4 *)&pRVar1->field_0x4 = uVar7;
     pRVar1->m_location = pcVar3;
-    lVar4 = param_3 + -1;
+    lVar4 = _Bottom + -1;
   }
-  while ((param_2 < lVar4 &&
-         (lVar9 = lVar4 + -1 >> 1, param_1[lVar9].m_lastUsed < param_4->m_lastUsed))) {
-    pRVar1 = param_1 + lVar9;
+  while ((_Hole < lVar4 && (lVar9 = lVar4 + -1 >> 1, _First[lVar9].m_lastUsed < _Val->m_lastUsed)))
+  {
+    pRVar1 = _First + lVar9;
     uVar5 = pRVar1->m_lastUsed;
     uVar6 = pRVar1->m_useCount;
     uVar7 = *(undefined4 *)&pRVar1->field_0x4;
     pcVar3 = pRVar1->m_location;
-    pRVar2 = param_1 + lVar4;
+    pRVar2 = _First + lVar4;
     pRVar2->m_colorRtIndex = pRVar1->m_colorRtIndex;
     pRVar2->m_lastUsed = uVar5;
     pRVar2->m_useCount = uVar6;
@@ -14183,12 +14231,12 @@ _Pop_heap_hole_by_index<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_SurfaceRe
     pRVar2->m_location = pcVar3;
     lVar4 = lVar9;
   }
-  uVar5 = param_4->m_lastUsed;
-  uVar6 = param_4->m_useCount;
-  uVar7 = *(undefined4 *)&param_4->field_0x4;
-  pcVar3 = param_4->m_location;
-  pRVar1 = param_1 + lVar4;
-  pRVar1->m_colorRtIndex = param_4->m_colorRtIndex;
+  uVar5 = _Val->m_lastUsed;
+  uVar6 = _Val->m_useCount;
+  uVar7 = *(undefined4 *)&_Val->field_0x4;
+  pcVar3 = _Val->m_location;
+  pRVar1 = _First + lVar4;
+  pRVar1->m_colorRtIndex = _Val->m_colorRtIndex;
   pRVar1->m_lastUsed = uVar5;
   pRVar1->m_useCount = uVar6;
   *(undefined4 *)&pRVar1->field_0x4 = uVar7;
@@ -14205,48 +14253,48 @@ _Pop_heap_hole_by_index<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_SurfaceRe
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_UpdateAbandonedSurfaces(uint param_1)
+void __cdecl R_RT_UpdateAbandonedSurfaces(uint decommitFrameDelay)
 
 {
   ushort uVar1;
   R_RT_FlagsInternal RVar2;
   R_RT_Surface *pRVar3;
-  ushort uVar4;
-  R_RT_Surface *pRVar5;
-  ushort uVar6;
-  byte bVar7;
-  R_RT_Surface *pRVar8;
+  ushort surfaceID;
+  R_RT_Surface *pRVar4;
+  ushort uVar5;
+  byte bVar6;
+  R_RT_Surface *surface;
   R_RT_AllocationLockSentry local_res10 [4];
   
   Profile_Begin(0x76);
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res10);
-  pRVar5 = (R_RT_Surface *)&s_R_RT_ManagerInternal.m_headAbandonedSurfaceID;
+  pRVar4 = (R_RT_Surface *)&s_R_RT_ManagerInternal.m_headAbandonedSurfaceID;
   uVar1 = s_R_RT_ManagerInternal.m_headAbandonedSurfaceID;
   do {
     while( true ) {
       do {
         do {
-          uVar4 = uVar1;
-          pRVar3 = pRVar5;
-          if (uVar4 == 0) {
+          surfaceID = uVar1;
+          pRVar3 = pRVar4;
+          if (surfaceID == 0) {
             R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res10);
             Profile_EndInternal((double *)0x0);
             return;
           }
-          if ((short)uVar4 < 0) {
+          if ((short)surfaceID < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x9c,
                                ASSERT_TYPE_ASSERT,"(!R_RT_IsReadOnlySurfaceID( surfaceID ))","%s");
           }
-          if (uVar4 == 0) {
+          if (surfaceID == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_common.h",0x97,
                                ASSERT_TYPE_ASSERT,"(surfaceID)","%s");
           }
-          uVar6 = (uVar4 & 0x7fff) - 1;
-          pRVar8 = g_R_RT_Manager.m_surfaceAllocator.blocks + uVar6;
-          uVar1 = (pRVar8->field0_0x0).nextFreeBlockIndex;
-          pRVar5 = pRVar3;
+          uVar5 = (surfaceID & 0x7fff) - 1;
+          surface = g_R_RT_Manager.m_surfaceAllocator.blocks + uVar5;
+          uVar1 = (surface->field0_0x0).nextFreeBlockIndex;
+          pRVar4 = pRVar3;
         } while (g_R_RT_Manager.m_delay == R_RT_DELAY_NONE);
         if (g_R_RT_Manager.m_delay != R_RT_DELAY_RESOURCE) {
                     /* WARNING: Subroutine does not return */
@@ -14255,29 +14303,29 @@ void __cdecl R_RT_UpdateAbandonedSurfaces(uint param_1)
                              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h(3034): unhandled case %d in switch statement"
                             );
         }
-        bVar7 = g_R_RT_Manager.m_surfaceAllocator.blocks[uVar6].m_abandonedFrameCount + 1;
-        g_R_RT_Manager.m_surfaceAllocator.blocks[uVar6].m_abandonedFrameCount = bVar7;
-        pRVar5 = pRVar8;
-      } while (bVar7 < param_1);
+        bVar6 = g_R_RT_Manager.m_surfaceAllocator.blocks[uVar5].m_abandonedFrameCount + 1;
+        g_R_RT_Manager.m_surfaceAllocator.blocks[uVar5].m_abandonedFrameCount = bVar6;
+        pRVar4 = surface;
+      } while (bVar6 < decommitFrameDelay);
       (pRVar3->field0_0x0).nextFreeBlockIndex = uVar1;
       R_RT_Tracking_RemoveSurfaceRecord
-                (&g_R_RT_Manager.m_surfaceAllocator.blocks[uVar6].m_tracking,uVar4,
-                 g_R_RT_Manager.m_surfaceAllocator.blocks[uVar6].m_image.m_base.name);
-      RVar2 = g_R_RT_Manager.m_surfaceAllocator.blocks[uVar6].m_rtFlagsInternal;
+                (&g_R_RT_Manager.m_surfaceAllocator.blocks[uVar5].m_tracking,surfaceID,
+                 g_R_RT_Manager.m_surfaceAllocator.blocks[uVar5].m_image.m_base.name);
+      RVar2 = g_R_RT_Manager.m_surfaceAllocator.blocks[uVar5].m_rtFlagsInternal;
       if ((RVar2 & R_RT_FlagInternal_Array) == R_RT_FlagInternal_None) break;
 LAB_14235136d:
-      R_RT_FreeSurface(pRVar8);
-      pRVar5 = pRVar3;
+      R_RT_FreeSurface(surface);
+      pRVar4 = pRVar3;
     }
     if ((RVar2 & R_RT_FlagInternal_Buffer) == R_RT_FlagInternal_None) {
-      R_RT_DestroySurfaceResources(pRVar8);
+      R_RT_DestroySurfaceResources(surface);
       goto LAB_14235136d;
     }
     R_ShutdownGfxWrappedBuffer
               ((GfxWrappedRWBuffer *)
-               &g_R_RT_Manager.m_surfaceAllocator.blocks[uVar6].field19_0x438.m_color);
-    R_RT_FreeSurface(pRVar8);
-    pRVar5 = pRVar3;
+               &g_R_RT_Manager.m_surfaceAllocator.blocks[uVar5].field19_0x438.m_color);
+    R_RT_FreeSurface(surface);
+    pRVar4 = pRVar3;
   } while( true );
 }
 
@@ -14291,7 +14339,7 @@ LAB_14235136d:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_CheckSurfaceFrameLeaks(ushort param_1,bool param_2)
+void __cdecl R_RT_CheckSurfaceFrameLeaks(ushort frontendFramePass,bool aborted)
 
 {
   ushort uVar1;
@@ -14326,23 +14374,23 @@ void __cdecl R_RT_CheckSurfaceFrameLeaks(ushort param_1,bool param_2)
         }
       }
       else if ((RVar2 >> 8 & 1) == 0) goto LAB_14233b576;
-      if (param_1 == 0) {
+      if (frontendFramePass == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xc12,ASSERT_TYPE_ASSERT,"(frontendFramePass != g_R_RT_Pass_null)",
                            "%s\n\tRT frontend transition leak: \"%s\" at %s. surface->m_tracking.m_frontendPass=0x%04x, frontendFramePass=0x%04x"
                           );
       }
-      if (param_2) {
+      if (aborted) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xc13,ASSERT_TYPE_ASSERT,"(!aborted)","%s");
       }
       uVar1 = *(ushort *)((longlong)&pRVar3->m_tracking + 10);
-      if (((uVar1 & 0xfff) == 0xfff) || (uVar5 = 0xffff, (param_1 & 0xfff) == 0xfff)) {
+      if (((uVar1 & 0xfff) == 0xfff) || (uVar5 = 0xffff, (frontendFramePass & 0xfff) == 0xfff)) {
         uVar5 = 0xf000;
       }
-      if ((uVar1 & uVar5) == (param_1 & uVar5)) {
+      if ((uVar1 & uVar5) == (frontendFramePass & uVar5)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xc14,ASSERT_TYPE_ASSERT,
@@ -14730,30 +14778,30 @@ void __cdecl R_RT_BackendFrameBegin(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_BackendFrameEnd(ushort param_1,bool param_2)
+void __cdecl R_RT_BackendFrameEnd(ushort frontendFramePass,bool aborted)
 
 {
   IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
   *pIVar1;
   ushort uVar2;
-  R_RT_Surface *pRVar3;
+  R_RT_Surface *surface;
   IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
-  *pIVar4;
-  bool bVar5;
-  long64 lVar6;
-  ushort uVar7;
-  uint uVar8;
-  R_RT_ESRAM_Allocator *pRVar9;
-  ulonglong uVar10;
-  R_RT_Heap_PassRef **ppRVar11;
-  R_RT_ESRAM_Allocator *pRVar12;
-  longlong lVar13;
+  *pIVar3;
+  bool bVar4;
+  long64 lVar5;
+  ushort uVar6;
+  uint uVar7;
+  R_RT_ESRAM_Allocator *allocator;
+  ulonglong uVar8;
+  R_RT_Heap_PassRef **ppRVar9;
+  R_RT_ESRAM_Allocator *pRVar10;
+  longlong lVar11;
   R_RT_AllocationLockSentry local_res8 [4];
   R_RT_AllocationLockSentry local_res10 [4];
   
   Profile_Begin(0x75);
-  bVar5 = Sys_IsBackendOwnerThread();
-  if (!bVar5) {
+  bVar4 = Sys_IsBackendOwnerThread();
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcab,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
@@ -14763,24 +14811,24 @@ void __cdecl R_RT_BackendFrameEnd(ushort param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcac,
                        ASSERT_TYPE_ASSERT,"(g_R_RT_Manager.m_insideBackendFrame)","%s");
   }
-  if ((param_1 != 0) && ((param_1 & 0xfff) != 0xfff)) {
+  if ((frontendFramePass != 0) && ((frontendFramePass & 0xfff) != 0xfff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcad,
                        ASSERT_TYPE_ASSERT,
                        "(frontendFramePass == g_R_RT_Pass_null || R_RT_IsFramePass( frontendFramePass ))"
                        ,"%s");
   }
-  if (param_2) {
+  if (aborted) {
     R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res10);
     pIVar1 = g_R_RT_ManagerSurfaceAllocator + 1;
-    pIVar4 = g_R_RT_ManagerSurfaceAllocator;
-    while (pRVar3 = pIVar4->blocks,
+    pIVar3 = g_R_RT_ManagerSurfaceAllocator;
+    while (surface = pIVar3->blocks,
           (IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
-           *)pRVar3 != pIVar1) {
-      if ((pRVar3->m_rtFlagsInternal &
+           *)surface != pIVar1) {
+      if ((surface->m_rtFlagsInternal &
           (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Frontend|R_RT_FlagInternal_View)) ==
           R_RT_FlagInternal_Frontend) {
-        if ((pRVar3->m_rtFlagsInternal & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Allocated))
+        if ((surface->m_rtFlagsInternal & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Allocated))
             != R_RT_FlagInternal_Allocated) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
@@ -14788,73 +14836,74 @@ void __cdecl R_RT_BackendFrameEnd(ushort param_1,bool param_2)
                              "(( rtFlagsInternal & ( R_RT_FlagInternal_Abandoned | R_RT_FlagInternal_Allocated ) ) == R_RT_FlagInternal_Allocated)"
                              ,"%s");
         }
-        R_RT_DestroyInternal(pRVar3);
+        R_RT_DestroyInternal(surface);
       }
-      pIVar4 = (IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
-                *)((longlong)&pRVar3->m_tracking + 0x50);
+      pIVar3 = (IWIndexedBlockAllocatorN<R_RT_Surface,unsigned_short,4096,IWIndexedBlockAllocator_DefaultNextAccessor<R_RT_Surface,unsigned_short>_>
+                *)((longlong)&surface->m_tracking + 0x50);
     }
     R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res10);
     if (s_R_RT_ManagerInternal.m_activePass != 0) {
       R_RT_BackendPassEnd(s_R_RT_ManagerInternal.m_activePass);
     }
   }
-  R_RT_CheckSurfaceFrameLeaks(param_1,param_2);
+  R_RT_CheckSurfaceFrameLeaks(frontendFramePass,aborted);
   R_RT_UpdateAbandonedSurfaces(4);
-  pRVar12 = s_R_RT_ESRAM_Internal.m_allocators;
-  if (param_2) {
-    pRVar9 = s_R_RT_ESRAM_Internal.m_allocators;
+  pRVar10 = s_R_RT_ESRAM_Internal.m_allocators;
+  if (aborted) {
+    allocator = s_R_RT_ESRAM_Internal.m_allocators;
     do {
-      uVar2 = pRVar9->m_pass;
+      uVar2 = allocator->m_pass;
       if (uVar2 != 0) {
-        if (((uVar2 & 0xfff) == 0xfff) || (uVar7 = 0xffff, (param_1 & 0xfff) == 0xfff)) {
-          uVar7 = 0xf000;
+        if (((uVar2 & 0xfff) == 0xfff) || (uVar6 = 0xffff, (frontendFramePass & 0xfff) == 0xfff)) {
+          uVar6 = 0xf000;
         }
-        if ((uVar2 & uVar7) == (param_1 & uVar7)) {
-          R_RT_ESRAM_AssertEmptyAllocator(pRVar9);
-          pRVar9->m_pass = 0;
+        if ((uVar2 & uVar6) == (frontendFramePass & uVar6)) {
+          R_RT_ESRAM_AssertEmptyAllocator(allocator);
+          allocator->m_pass = 0;
         }
       }
-      pRVar9 = pRVar9 + 1;
-    } while (pRVar9 != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
+      allocator = allocator + 1;
+    } while (allocator != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
   }
-  while ((pRVar12->m_pass == 0 || (bVar5 = R_RT_MatchPasses(pRVar12->m_pass,param_1), !bVar5))) {
-    pRVar12 = pRVar12 + 1;
-    if (pRVar12 == (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals) {
+  while ((pRVar10->m_pass == 0 ||
+         (bVar4 = R_RT_MatchPasses(pRVar10->m_pass,frontendFramePass), !bVar4))) {
+    pRVar10 = pRVar10 + 1;
+    if (pRVar10 == (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals) {
       R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res8);
       if (s_R_RT_Heap.m_activePass != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x43c,
                            ASSERT_TYPE_ASSERT,"(!s_R_RT_Heap.m_activePass)","%s");
       }
-      ppRVar11 = &s_R_RT_Heap.m_pools[0].m_passRefs;
-      lVar13 = 4;
+      ppRVar9 = &s_R_RT_Heap.m_pools[0].m_passRefs;
+      lVar11 = 4;
       do {
-        uVar10 = 0;
-        if (*(ushort *)((longlong)ppRVar11 + 10) != 0) {
+        uVar8 = 0;
+        if (*(ushort *)((longlong)ppRVar9 + 10) != 0) {
           do {
-            if ((((R_RT_Heap_Block *)ppRVar11[-2])[(*ppRVar11)[uVar10].m_blockIndex].m_state.
-                 field0_0x0.m_flags & 4) != 0) {
+            if ((((R_RT_Heap_Block *)ppRVar9[-2])[(*ppRVar9)[uVar8].m_blockIndex].m_state.field0_0x0
+                 .m_flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",
                                  0x44f,ASSERT_TYPE_ASSERT,
                                  "(!(block->m_state.m_flags & R_RT_Heap_State::s_Flag_Live))","%s");
             }
-            uVar8 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar8;
-          } while (uVar8 != *(ushort *)((longlong)ppRVar11 + 10));
+            uVar7 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar7;
+          } while (uVar7 != *(ushort *)((longlong)ppRVar9 + 10));
         }
-        ppRVar11 = ppRVar11 + 6;
-        lVar13 = lVar13 + -1;
-      } while (lVar13 != 0);
+        ppRVar9 = ppRVar9 + 6;
+        lVar11 = lVar11 + -1;
+      } while (lVar11 != 0);
       R_RT_Heap_UpdateAbandonedBlocks(4);
       R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res8);
       R_RT_Tracking_BackendFrameEnd();
       g_R_RT_Manager.m_insideBackendFrame = false;
-      lVar6 = g_R_RT_Manager.m_commitSize;
+      lVar5 = g_R_RT_Manager.m_commitSize;
       if (g_R_RT_Manager.m_commitSize < g_R_RT_Manager.m_commitSizeMax) {
-        lVar6 = g_R_RT_Manager.m_commitSizeMax;
+        lVar5 = g_R_RT_Manager.m_commitSizeMax;
       }
-      g_R_RT_Manager.m_commitSizeMax = lVar6;
+      g_R_RT_Manager.m_commitSizeMax = lVar5;
       Profile_EndInternal((double *)0x0);
       return;
     }
@@ -14869,7 +14918,7 @@ void __cdecl R_RT_BackendFrameEnd(ushort param_1,bool param_2)
 // 14233A840  R_RT_BackendPassBegin  (gfx_d3d/r_rt_manager_impl.h:3270)
 // global s_R_RT_ManagerInternal 15387fdac HighGlobal ushort (2)
 
-void __cdecl R_RT_BackendPassBegin(ushort param_1)
+void __cdecl R_RT_BackendPassBegin(ushort pass)
 
 {
   bool bVar1;
@@ -14881,12 +14930,12 @@ void __cdecl R_RT_BackendPassBegin(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcc7,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (param_1 == 0) {
+  if (pass == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcc8,
                        ASSERT_TYPE_ASSERT,"(pass != g_R_RT_Pass_null)","%s");
   }
-  if ((param_1 & 0xfff) == 0xfff) {
+  if ((pass & 0xfff) == 0xfff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcc9,
                        ASSERT_TYPE_ASSERT,"(!R_RT_IsFramePass( pass ))","%s");
@@ -14898,9 +14947,9 @@ void __cdecl R_RT_BackendPassBegin(ushort param_1)
                        ASSERT_TYPE_ASSERT,
                        "(s_R_RT_ManagerInternal.m_activePass == g_R_RT_Pass_null)","%s");
   }
-  s_R_RT_ManagerInternal.m_activePass = param_1;
+  s_R_RT_ManagerInternal.m_activePass = pass;
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res8);
-  R_RT_Heap_ActivatePassBlocks(param_1);
+  R_RT_Heap_ActivatePassBlocks(pass);
   R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res8);
   Profile_EndInternal((double *)0x0);
   return;
@@ -14919,7 +14968,7 @@ void __cdecl R_RT_BackendPassBegin(ushort param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RT_BackendPassEnd(ushort param_1)
+void __cdecl R_RT_BackendPassEnd(ushort pass)
 
 {
   ushort uVar1;
@@ -14929,9 +14978,9 @@ void __cdecl R_RT_BackendPassEnd(ushort param_1)
   bool bVar4;
   ushort uVar5;
   uint uVar6;
-  R_RT_ESRAM_Allocator *pRVar7;
-  ushort *puVar8;
-  longlong lVar9;
+  R_RT_ESRAM_Allocator *allocator;
+  ushort *puVar7;
+  longlong lVar8;
   R_RT_AllocationLockSentry local_res8 [4];
   
   bVar4 = Sys_IsBackendOwnerThread();
@@ -14940,7 +14989,7 @@ void __cdecl R_RT_BackendPassEnd(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcd4,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (param_1 == 0) {
+  if (pass == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",0xcd5,
                        ASSERT_TYPE_ASSERT,"(pass != g_R_RT_Pass_null)","%s");
@@ -14955,16 +15004,16 @@ void __cdecl R_RT_BackendPassEnd(ushort param_1)
     if ((((pRVar2->m_rtFlagsInternal & (R_RT_FlagInternal_Abandoned|R_RT_FlagInternal_Allocated)) ==
           R_RT_FlagInternal_Allocated) && ((pRVar2->m_rtFlagsInternal >> 8 & 1) != 0)) &&
        ((*(ushort *)((longlong)&pRVar2->m_tracking + 10) & 0xfff) != 0xfff)) {
-      if (param_1 == 0) {
+      if (pass == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xbf6,ASSERT_TYPE_ASSERT,"(pass)","%s");
       }
       uVar1 = *(ushort *)((longlong)&pRVar2->m_tracking + 10);
-      if (((uVar1 & 0xfff) == 0xfff) || (uVar5 = 0xffff, (param_1 & 0xfff) == 0xfff)) {
+      if (((uVar1 & 0xfff) == 0xfff) || (uVar5 = 0xffff, (pass & 0xfff) == 0xfff)) {
         uVar5 = 0xf000;
       }
-      if ((uVar1 & uVar5) == (param_1 & uVar5)) {
+      if ((uVar1 & uVar5) == (pass & uVar5)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager_impl.h",
                            0xbf7,ASSERT_TYPE_ASSERT,
@@ -14977,57 +15026,57 @@ void __cdecl R_RT_BackendPassEnd(ushort param_1)
   }
   R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res8);
   Profile_EndInternal((double *)0x0);
-  if (param_1 == 0) {
+  if (pass == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x19b,
                        ASSERT_TYPE_ASSERT,"(pass)","%s");
   }
-  if ((param_1 & 0xfff) == 0xfff) {
+  if ((pass & 0xfff) == 0xfff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_esram_impl.h",0x19c,
                        ASSERT_TYPE_ASSERT,"(!R_RT_IsFramePass( pass ))","%s");
   }
-  pRVar7 = s_R_RT_ESRAM_Internal.m_allocators;
+  allocator = s_R_RT_ESRAM_Internal.m_allocators;
   do {
-    if (pRVar7->m_pass == param_1) {
+    if (allocator->m_pass == pass) {
       s_R_RT_ESRAM_Internal.m_frameTotals.m_requestKB =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_requestKB + (pRVar7->m_frameTotals).m_requestKB;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_requestKB + (allocator->m_frameTotals).m_requestKB;
       s_R_RT_ESRAM_Internal.m_frameTotals.m_successKB =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_successKB + (pRVar7->m_frameTotals).m_successKB;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_successKB + (allocator->m_frameTotals).m_successKB;
       s_R_RT_ESRAM_Internal.m_frameTotals.m_requests =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_requests + (pRVar7->m_frameTotals).m_requests;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_requests + (allocator->m_frameTotals).m_requests;
       s_R_RT_ESRAM_Internal.m_frameTotals.m_successes =
-           s_R_RT_ESRAM_Internal.m_frameTotals.m_successes + (pRVar7->m_frameTotals).m_successes;
-      R_RT_ESRAM_AssertEmptyAllocator(pRVar7);
-      pRVar7->m_pass = 0;
+           s_R_RT_ESRAM_Internal.m_frameTotals.m_successes + (allocator->m_frameTotals).m_successes;
+      R_RT_ESRAM_AssertEmptyAllocator(allocator);
+      allocator->m_pass = 0;
       break;
     }
-    pRVar7 = pRVar7 + 1;
-  } while (pRVar7 != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
+    allocator = allocator + 1;
+  } while (allocator != (R_RT_ESRAM_Allocator *)&s_R_RT_ESRAM_Internal.m_frameTotals);
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res8);
-  if (s_R_RT_Heap.m_activePass != param_1) {
+  if (s_R_RT_Heap.m_activePass != pass) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x46f,
                        ASSERT_TYPE_ASSERT,"(s_R_RT_Heap.m_activePass == pass)","%s");
   }
-  puVar8 = &s_R_RT_Heap.m_pools[0].m_passRefCount;
-  lVar9 = 4;
+  puVar7 = &s_R_RT_Heap.m_pools[0].m_passRefCount;
+  lVar8 = 4;
   do {
     uVar6 = 0;
-    if (*puVar8 != 0) {
+    if (*puVar7 != 0) {
       do {
-        if ((*(R_RT_Heap_PassRef **)(puVar8 + -5))[uVar6].m_pass == param_1) {
+        if ((*(R_RT_Heap_PassRef **)(puVar7 + -5))[uVar6].m_pass == pass) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_heap_impl.h",0x47d
                              ,ASSERT_TYPE_ASSERT,"(passRef->m_pass != pass)",
                              "%s\n\tname=%s, location=%s");
         }
         uVar6 = uVar6 + 1;
-      } while (uVar6 != *puVar8);
+      } while (uVar6 != *puVar7);
     }
-    puVar8 = puVar8 + 0x18;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    puVar7 = puVar7 + 0x18;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res8);
   s_R_RT_Heap.m_activePass = 0;
   s_R_RT_ManagerInternal.m_activePass = 0;
@@ -15349,29 +15398,28 @@ RB_CreateRenderTargetAlias
 
 void __cdecl
 std::_Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-          (uint *param_1,uint *param_2,uint *param_3,
-          _Ref_fn<R_RT_Tracking_AllocRecordIndexLess> param_4)
+          (uint *_First,uint *_Mid,uint *_Last,_Ref_fn<R_RT_Tracking_AllocRecordIndexLess> _Pred)
 
 {
   uint uVar1;
   bool bVar2;
   
-  bVar2 = (*(param_4._Fn)->m_AllocRecordIndexLess)(*param_2,*param_1,(param_4._Fn)->m_allocRecords);
+  bVar2 = (*(_Pred._Fn)->m_AllocRecordIndexLess)(*_Mid,*_First,(_Pred._Fn)->m_allocRecords);
   if (bVar2) {
-    uVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = uVar1;
+    uVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = uVar1;
   }
-  bVar2 = (*(param_4._Fn)->m_AllocRecordIndexLess)(*param_3,*param_2,(param_4._Fn)->m_allocRecords);
+  bVar2 = (*(_Pred._Fn)->m_AllocRecordIndexLess)(*_Last,*_Mid,(_Pred._Fn)->m_allocRecords);
   if (bVar2) {
-    uVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = uVar1;
-    bVar2 = (*(param_4._Fn)->m_AllocRecordIndexLess)(uVar1,*param_1,(param_4._Fn)->m_allocRecords);
+    uVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = uVar1;
+    bVar2 = (*(_Pred._Fn)->m_AllocRecordIndexLess)(uVar1,*_First,(_Pred._Fn)->m_allocRecords);
     if (bVar2) {
-      uVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+      uVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -15382,35 +15430,34 @@ std::_Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexL
 
 void __cdecl
 std::_Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>_>
-          (uint *param_1,uint *param_2,uint *param_3,
-          _Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess> param_4)
+          (uint *_First,uint *_Mid,uint *_Last,_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess> _Pred)
 
 {
   uint uVar1;
   bool bVar2;
   
-  bVar2 = (*(param_4._Fn)->m_SurfaceIDLess)
-                    ((param_4._Fn)->m_surfacePool->m_records[*param_2].m_surfaceID,
-                     (param_4._Fn)->m_surfacePool->m_records[*param_1].m_surfaceID);
+  bVar2 = (*(_Pred._Fn)->m_SurfaceIDLess)
+                    ((_Pred._Fn)->m_surfacePool->m_records[*_Mid].m_surfaceID,
+                     (_Pred._Fn)->m_surfacePool->m_records[*_First].m_surfaceID);
   if (bVar2) {
-    uVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = uVar1;
+    uVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = uVar1;
   }
-  bVar2 = (*(param_4._Fn)->m_SurfaceIDLess)
-                    ((param_4._Fn)->m_surfacePool->m_records[*param_3].m_surfaceID,
-                     (param_4._Fn)->m_surfacePool->m_records[*param_2].m_surfaceID);
+  bVar2 = (*(_Pred._Fn)->m_SurfaceIDLess)
+                    ((_Pred._Fn)->m_surfacePool->m_records[*_Last].m_surfaceID,
+                     (_Pred._Fn)->m_surfacePool->m_records[*_Mid].m_surfaceID);
   if (bVar2) {
-    uVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = uVar1;
-    bVar2 = (*(param_4._Fn)->m_SurfaceIDLess)
-                      ((param_4._Fn)->m_surfacePool->m_records[uVar1].m_surfaceID,
-                       (param_4._Fn)->m_surfacePool->m_records[*param_1].m_surfaceID);
+    uVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = uVar1;
+    bVar2 = (*(_Pred._Fn)->m_SurfaceIDLess)
+                      ((_Pred._Fn)->m_surfacePool->m_records[uVar1].m_surfaceID,
+                       (_Pred._Fn)->m_surfacePool->m_records[*_First].m_surfaceID);
     if (bVar2) {
-      uVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+      uVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -15422,9 +15469,9 @@ std::_Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_SurfaceRecordInde
 void __cdecl
 std::
 _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-          (R_RT_Tracking_ImageRefRecord *param_1,R_RT_Tracking_ImageRefRecord *param_2,
-          R_RT_Tracking_ImageRefRecord *param_3,
-          R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord> param_4)
+          (R_RT_Tracking_ImageRefRecord *_First,R_RT_Tracking_ImageRefRecord *_Mid,
+          R_RT_Tracking_ImageRefRecord *_Last,
+          R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord> _Pred)
 
 {
   void *pvVar1;
@@ -15446,83 +15493,83 @@ _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_T
   undefined2 uVar17;
   byte bVar18;
   
-  bVar18 = param_2->m_lastUsed;
-  if (bVar18 < param_1->m_lastUsed) {
-    uVar9 = param_1->m_lastUsed;
-    uVar10 = param_1->m_useCount;
-    <Var11 = param_1->m_context;
-    uVar12 = *(undefined2 *)&param_1->field_0x6;
-    pcVar2 = param_1->m_location;
-    RVar13 = param_2->m_refType;
-    uVar14 = param_2->m_lastUsed;
-    uVar15 = param_2->m_useCount;
-    <Var16 = param_2->m_context;
-    uVar17 = *(undefined2 *)&param_2->field_0x6;
-    pcVar3 = param_2->m_location;
-    pvVar1 = param_2->m_refAddr;
-    param_2->m_refType = param_1->m_refType;
-    param_2->m_lastUsed = uVar9;
-    param_2->m_useCount = uVar10;
-    param_2->m_context = <Var11;
-    *(undefined2 *)&param_2->field_0x6 = uVar12;
-    param_2->m_location = pcVar2;
-    param_2->m_refAddr = param_1->m_refAddr;
-    param_1->m_refType = RVar13;
-    param_1->m_lastUsed = uVar14;
-    param_1->m_useCount = uVar15;
-    param_1->m_context = <Var16;
-    *(undefined2 *)&param_1->field_0x6 = uVar17;
-    param_1->m_location = pcVar3;
-    param_1->m_refAddr = pvVar1;
-    bVar18 = param_2->m_lastUsed;
+  bVar18 = _Mid->m_lastUsed;
+  if (bVar18 < _First->m_lastUsed) {
+    uVar9 = _First->m_lastUsed;
+    uVar10 = _First->m_useCount;
+    <Var11 = _First->m_context;
+    uVar12 = *(undefined2 *)&_First->field_0x6;
+    pcVar2 = _First->m_location;
+    RVar13 = _Mid->m_refType;
+    uVar14 = _Mid->m_lastUsed;
+    uVar15 = _Mid->m_useCount;
+    <Var16 = _Mid->m_context;
+    uVar17 = *(undefined2 *)&_Mid->field_0x6;
+    pcVar3 = _Mid->m_location;
+    pvVar1 = _Mid->m_refAddr;
+    _Mid->m_refType = _First->m_refType;
+    _Mid->m_lastUsed = uVar9;
+    _Mid->m_useCount = uVar10;
+    _Mid->m_context = <Var11;
+    *(undefined2 *)&_Mid->field_0x6 = uVar12;
+    _Mid->m_location = pcVar2;
+    _Mid->m_refAddr = _First->m_refAddr;
+    _First->m_refType = RVar13;
+    _First->m_lastUsed = uVar14;
+    _First->m_useCount = uVar15;
+    _First->m_context = <Var16;
+    *(undefined2 *)&_First->field_0x6 = uVar17;
+    _First->m_location = pcVar3;
+    _First->m_refAddr = pvVar1;
+    bVar18 = _Mid->m_lastUsed;
   }
-  if (param_3->m_lastUsed < bVar18) {
-    uVar9 = param_2->m_lastUsed;
-    uVar10 = param_2->m_useCount;
-    <Var11 = param_2->m_context;
-    uVar12 = *(undefined2 *)&param_2->field_0x6;
-    pcVar2 = param_2->m_location;
-    uVar4 = param_3->m_refType;
-    uVar5 = param_3->m_lastUsed;
-    uVar6 = param_3->m_useCount;
-    uVar7 = param_3->m_context;
-    uVar8 = *(undefined2 *)&param_3->field_0x6;
-    pcVar3 = param_3->m_location;
-    pvVar1 = param_3->m_refAddr;
-    param_3->m_refType = param_2->m_refType;
-    param_3->m_lastUsed = uVar9;
-    param_3->m_useCount = uVar10;
-    param_3->m_context = <Var11;
-    *(undefined2 *)&param_3->field_0x6 = uVar12;
-    param_3->m_location = pcVar2;
-    param_3->m_refAddr = param_2->m_refAddr;
-    param_2->m_refType = uVar4;
-    param_2->m_lastUsed = uVar5;
-    param_2->m_useCount = uVar6;
-    param_2->m_context = (<unnamed_type_m_context>)uVar7;
-    *(undefined2 *)&param_2->field_0x6 = uVar8;
-    param_2->m_location = pcVar3;
-    param_2->m_refAddr = pvVar1;
-    if (param_2->m_lastUsed < param_1->m_lastUsed) {
-      uVar9 = param_1->m_lastUsed;
-      uVar10 = param_1->m_useCount;
-      <Var11 = param_1->m_context;
-      uVar12 = *(undefined2 *)&param_1->field_0x6;
-      pcVar2 = param_1->m_location;
-      param_2->m_refType = param_1->m_refType;
-      param_2->m_lastUsed = uVar9;
-      param_2->m_useCount = uVar10;
-      param_2->m_context = <Var11;
-      *(undefined2 *)&param_2->field_0x6 = uVar12;
-      param_2->m_location = pcVar2;
-      param_2->m_refAddr = param_1->m_refAddr;
-      param_1->m_refType = uVar4;
-      param_1->m_lastUsed = uVar5;
-      param_1->m_useCount = uVar6;
-      param_1->m_context = (<unnamed_type_m_context>)uVar7;
-      *(undefined2 *)&param_1->field_0x6 = uVar8;
-      param_1->m_location = pcVar3;
-      param_1->m_refAddr = pvVar1;
+  if (_Last->m_lastUsed < bVar18) {
+    uVar9 = _Mid->m_lastUsed;
+    uVar10 = _Mid->m_useCount;
+    <Var11 = _Mid->m_context;
+    uVar12 = *(undefined2 *)&_Mid->field_0x6;
+    pcVar2 = _Mid->m_location;
+    uVar4 = _Last->m_refType;
+    uVar5 = _Last->m_lastUsed;
+    uVar6 = _Last->m_useCount;
+    uVar7 = _Last->m_context;
+    uVar8 = *(undefined2 *)&_Last->field_0x6;
+    pcVar3 = _Last->m_location;
+    pvVar1 = _Last->m_refAddr;
+    _Last->m_refType = _Mid->m_refType;
+    _Last->m_lastUsed = uVar9;
+    _Last->m_useCount = uVar10;
+    _Last->m_context = <Var11;
+    *(undefined2 *)&_Last->field_0x6 = uVar12;
+    _Last->m_location = pcVar2;
+    _Last->m_refAddr = _Mid->m_refAddr;
+    _Mid->m_refType = uVar4;
+    _Mid->m_lastUsed = uVar5;
+    _Mid->m_useCount = uVar6;
+    _Mid->m_context = (<unnamed_type_m_context>)uVar7;
+    *(undefined2 *)&_Mid->field_0x6 = uVar8;
+    _Mid->m_location = pcVar3;
+    _Mid->m_refAddr = pvVar1;
+    if (_Mid->m_lastUsed < _First->m_lastUsed) {
+      uVar9 = _First->m_lastUsed;
+      uVar10 = _First->m_useCount;
+      <Var11 = _First->m_context;
+      uVar12 = *(undefined2 *)&_First->field_0x6;
+      pcVar2 = _First->m_location;
+      _Mid->m_refType = _First->m_refType;
+      _Mid->m_lastUsed = uVar9;
+      _Mid->m_useCount = uVar10;
+      _Mid->m_context = <Var11;
+      *(undefined2 *)&_Mid->field_0x6 = uVar12;
+      _Mid->m_location = pcVar2;
+      _Mid->m_refAddr = _First->m_refAddr;
+      _First->m_refType = uVar4;
+      _First->m_lastUsed = uVar5;
+      _First->m_useCount = uVar6;
+      _First->m_context = (<unnamed_type_m_context>)uVar7;
+      *(undefined2 *)&_First->field_0x6 = uVar8;
+      _First->m_location = pcVar3;
+      _First->m_refAddr = pvVar1;
     }
   }
   return;
@@ -15534,9 +15581,9 @@ _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_T
 void __cdecl
 std::
 _Guess_median_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-          (R_RT_Tracking_SurfaceRefRecord *param_1,R_RT_Tracking_SurfaceRefRecord *param_2,
-          R_RT_Tracking_SurfaceRefRecord *param_3,
-          R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord> param_4)
+          (R_RT_Tracking_SurfaceRefRecord *_First,R_RT_Tracking_SurfaceRefRecord *_Mid,
+          R_RT_Tracking_SurfaceRefRecord *_Last,
+          R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord> _Pred)
 
 {
   R_RT_Tracking_SurfaceRefRecord *pRVar1;
@@ -15574,107 +15621,107 @@ _Guess_median_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedL
   R_RT_Tracking_SurfaceRefRecord *pRVar33;
   R_RT_Tracking_SurfaceRefRecord *pRVar34;
   
-  lVar32 = (longlong)param_3 - (longlong)param_1 >> 4;
+  lVar32 = (longlong)_Last - (longlong)_First >> 4;
   if (lVar32 < 0x29) {
-    bVar31 = param_2->m_lastUsed;
-    if (bVar31 < param_1->m_lastUsed) {
-      uVar24 = param_1->m_lastUsed;
-      uVar25 = param_1->m_useCount;
-      uVar26 = *(undefined4 *)&param_1->field_0x4;
-      pcVar2 = param_1->m_location;
-      cVar27 = param_2->m_colorRtIndex;
-      uVar28 = param_2->m_lastUsed;
-      uVar29 = param_2->m_useCount;
-      uVar30 = *(undefined4 *)&param_2->field_0x4;
-      pcVar3 = param_2->m_location;
-      param_2->m_colorRtIndex = param_1->m_colorRtIndex;
-      param_2->m_lastUsed = uVar24;
-      param_2->m_useCount = uVar25;
-      *(undefined4 *)&param_2->field_0x4 = uVar26;
-      param_2->m_location = pcVar2;
-      param_1->m_colorRtIndex = cVar27;
-      param_1->m_lastUsed = uVar28;
-      param_1->m_useCount = uVar29;
-      *(undefined4 *)&param_1->field_0x4 = uVar30;
-      param_1->m_location = pcVar3;
-      bVar31 = param_2->m_lastUsed;
+    bVar31 = _Mid->m_lastUsed;
+    if (bVar31 < _First->m_lastUsed) {
+      uVar24 = _First->m_lastUsed;
+      uVar25 = _First->m_useCount;
+      uVar26 = *(undefined4 *)&_First->field_0x4;
+      pcVar2 = _First->m_location;
+      cVar27 = _Mid->m_colorRtIndex;
+      uVar28 = _Mid->m_lastUsed;
+      uVar29 = _Mid->m_useCount;
+      uVar30 = *(undefined4 *)&_Mid->field_0x4;
+      pcVar3 = _Mid->m_location;
+      _Mid->m_colorRtIndex = _First->m_colorRtIndex;
+      _Mid->m_lastUsed = uVar24;
+      _Mid->m_useCount = uVar25;
+      *(undefined4 *)&_Mid->field_0x4 = uVar26;
+      _Mid->m_location = pcVar2;
+      _First->m_colorRtIndex = cVar27;
+      _First->m_lastUsed = uVar28;
+      _First->m_useCount = uVar29;
+      *(undefined4 *)&_First->field_0x4 = uVar30;
+      _First->m_location = pcVar3;
+      bVar31 = _Mid->m_lastUsed;
     }
-    if (param_3->m_lastUsed < bVar31) {
-      uVar24 = param_2->m_lastUsed;
-      uVar25 = param_2->m_useCount;
-      uVar26 = *(undefined4 *)&param_2->field_0x4;
-      pcVar2 = param_2->m_location;
-      uVar20 = param_3->m_colorRtIndex;
-      uVar21 = param_3->m_lastUsed;
-      uVar22 = param_3->m_useCount;
-      uVar23 = *(undefined4 *)&param_3->field_0x4;
-      pcVar3 = param_3->m_location;
-      param_3->m_colorRtIndex = param_2->m_colorRtIndex;
-      param_3->m_lastUsed = uVar24;
-      param_3->m_useCount = uVar25;
-      *(undefined4 *)&param_3->field_0x4 = uVar26;
-      param_3->m_location = pcVar2;
-      param_2->m_colorRtIndex = uVar20;
-      param_2->m_lastUsed = uVar21;
-      param_2->m_useCount = uVar22;
-      *(undefined4 *)&param_2->field_0x4 = uVar23;
-      param_2->m_location = pcVar3;
-      if (param_2->m_lastUsed < param_1->m_lastUsed) {
-        uVar24 = param_1->m_lastUsed;
-        uVar25 = param_1->m_useCount;
-        uVar26 = *(undefined4 *)&param_1->field_0x4;
-        pcVar2 = param_1->m_location;
-        param_2->m_colorRtIndex = param_1->m_colorRtIndex;
-        param_2->m_lastUsed = uVar24;
-        param_2->m_useCount = uVar25;
-        *(undefined4 *)&param_2->field_0x4 = uVar26;
-        param_2->m_location = pcVar2;
-        param_1->m_colorRtIndex = uVar20;
-        param_1->m_lastUsed = uVar21;
-        param_1->m_useCount = uVar22;
-        *(undefined4 *)&param_1->field_0x4 = uVar23;
-        param_1->m_location = pcVar3;
+    if (_Last->m_lastUsed < bVar31) {
+      uVar24 = _Mid->m_lastUsed;
+      uVar25 = _Mid->m_useCount;
+      uVar26 = *(undefined4 *)&_Mid->field_0x4;
+      pcVar2 = _Mid->m_location;
+      uVar20 = _Last->m_colorRtIndex;
+      uVar21 = _Last->m_lastUsed;
+      uVar22 = _Last->m_useCount;
+      uVar23 = *(undefined4 *)&_Last->field_0x4;
+      pcVar3 = _Last->m_location;
+      _Last->m_colorRtIndex = _Mid->m_colorRtIndex;
+      _Last->m_lastUsed = uVar24;
+      _Last->m_useCount = uVar25;
+      *(undefined4 *)&_Last->field_0x4 = uVar26;
+      _Last->m_location = pcVar2;
+      _Mid->m_colorRtIndex = uVar20;
+      _Mid->m_lastUsed = uVar21;
+      _Mid->m_useCount = uVar22;
+      *(undefined4 *)&_Mid->field_0x4 = uVar23;
+      _Mid->m_location = pcVar3;
+      if (_Mid->m_lastUsed < _First->m_lastUsed) {
+        uVar24 = _First->m_lastUsed;
+        uVar25 = _First->m_useCount;
+        uVar26 = *(undefined4 *)&_First->field_0x4;
+        pcVar2 = _First->m_location;
+        _Mid->m_colorRtIndex = _First->m_colorRtIndex;
+        _Mid->m_lastUsed = uVar24;
+        _Mid->m_useCount = uVar25;
+        *(undefined4 *)&_Mid->field_0x4 = uVar26;
+        _Mid->m_location = pcVar2;
+        _First->m_colorRtIndex = uVar20;
+        _First->m_lastUsed = uVar21;
+        _First->m_useCount = uVar22;
+        *(undefined4 *)&_First->field_0x4 = uVar23;
+        _First->m_location = pcVar3;
       }
     }
   }
   else {
     lVar32 = lVar32 + 1 >> 3;
-    bVar31 = param_1[lVar32].m_lastUsed;
-    pRVar1 = param_1 + lVar32;
-    if (bVar31 < param_1->m_lastUsed) {
-      uVar24 = param_1->m_lastUsed;
-      uVar25 = param_1->m_useCount;
-      uVar26 = *(undefined4 *)&param_1->field_0x4;
-      pcVar2 = param_1->m_location;
+    bVar31 = _First[lVar32].m_lastUsed;
+    pRVar1 = _First + lVar32;
+    if (bVar31 < _First->m_lastUsed) {
+      uVar24 = _First->m_lastUsed;
+      uVar25 = _First->m_useCount;
+      uVar26 = *(undefined4 *)&_First->field_0x4;
+      pcVar2 = _First->m_location;
       cVar27 = pRVar1->m_colorRtIndex;
       uVar28 = pRVar1->m_lastUsed;
       uVar29 = pRVar1->m_useCount;
       uVar30 = *(undefined4 *)&pRVar1->field_0x4;
       pcVar3 = pRVar1->m_location;
-      pRVar1->m_colorRtIndex = param_1->m_colorRtIndex;
+      pRVar1->m_colorRtIndex = _First->m_colorRtIndex;
       pRVar1->m_lastUsed = uVar24;
       pRVar1->m_useCount = uVar25;
       *(undefined4 *)&pRVar1->field_0x4 = uVar26;
       pRVar1->m_location = pcVar2;
-      param_1->m_colorRtIndex = cVar27;
-      param_1->m_lastUsed = uVar28;
-      param_1->m_useCount = uVar29;
-      *(undefined4 *)&param_1->field_0x4 = uVar30;
-      param_1->m_location = pcVar3;
+      _First->m_colorRtIndex = cVar27;
+      _First->m_lastUsed = uVar28;
+      _First->m_useCount = uVar29;
+      *(undefined4 *)&_First->field_0x4 = uVar30;
+      _First->m_location = pcVar3;
       bVar31 = pRVar1->m_lastUsed;
     }
-    if (param_1[lVar32 * 2].m_lastUsed < bVar31) {
+    if (_First[lVar32 * 2].m_lastUsed < bVar31) {
       uVar24 = pRVar1->m_lastUsed;
       uVar25 = pRVar1->m_useCount;
       uVar26 = *(undefined4 *)&pRVar1->field_0x4;
       pcVar2 = pRVar1->m_location;
-      pRVar33 = param_1 + lVar32 * 2;
+      pRVar33 = _First + lVar32 * 2;
       uVar4 = pRVar33->m_colorRtIndex;
       uVar5 = pRVar33->m_lastUsed;
       uVar6 = pRVar33->m_useCount;
       uVar7 = *(undefined4 *)&pRVar33->field_0x4;
       pcVar3 = pRVar33->m_location;
-      pRVar33 = param_1 + lVar32 * 2;
+      pRVar33 = _First + lVar32 * 2;
       pRVar33->m_colorRtIndex = pRVar1->m_colorRtIndex;
       pRVar33->m_lastUsed = uVar24;
       pRVar33->m_useCount = uVar25;
@@ -15685,79 +15732,79 @@ _Guess_median_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedL
       pRVar1->m_useCount = uVar6;
       *(undefined4 *)&pRVar1->field_0x4 = uVar7;
       pRVar1->m_location = pcVar3;
-      if (pRVar1->m_lastUsed < param_1->m_lastUsed) {
-        uVar24 = param_1->m_lastUsed;
-        uVar25 = param_1->m_useCount;
-        uVar26 = *(undefined4 *)&param_1->field_0x4;
-        pcVar2 = param_1->m_location;
-        pRVar1->m_colorRtIndex = param_1->m_colorRtIndex;
+      if (pRVar1->m_lastUsed < _First->m_lastUsed) {
+        uVar24 = _First->m_lastUsed;
+        uVar25 = _First->m_useCount;
+        uVar26 = *(undefined4 *)&_First->field_0x4;
+        pcVar2 = _First->m_location;
+        pRVar1->m_colorRtIndex = _First->m_colorRtIndex;
         pRVar1->m_lastUsed = uVar24;
         pRVar1->m_useCount = uVar25;
         *(undefined4 *)&pRVar1->field_0x4 = uVar26;
         pRVar1->m_location = pcVar2;
-        param_1->m_colorRtIndex = uVar4;
-        param_1->m_lastUsed = uVar5;
-        param_1->m_useCount = uVar6;
-        *(undefined4 *)&param_1->field_0x4 = uVar7;
-        param_1->m_location = pcVar3;
+        _First->m_colorRtIndex = uVar4;
+        _First->m_lastUsed = uVar5;
+        _First->m_useCount = uVar6;
+        *(undefined4 *)&_First->field_0x4 = uVar7;
+        _First->m_location = pcVar3;
       }
     }
-    bVar31 = param_2->m_lastUsed;
-    pRVar33 = param_2 + -lVar32;
+    bVar31 = _Mid->m_lastUsed;
+    pRVar33 = _Mid + -lVar32;
     if (bVar31 < pRVar33->m_lastUsed) {
       uVar24 = pRVar33->m_lastUsed;
       uVar25 = pRVar33->m_useCount;
       uVar26 = *(undefined4 *)&pRVar33->field_0x4;
       pcVar2 = pRVar33->m_location;
-      cVar27 = param_2->m_colorRtIndex;
-      uVar28 = param_2->m_lastUsed;
-      uVar29 = param_2->m_useCount;
-      uVar30 = *(undefined4 *)&param_2->field_0x4;
-      pcVar3 = param_2->m_location;
-      param_2->m_colorRtIndex = pRVar33->m_colorRtIndex;
-      param_2->m_lastUsed = uVar24;
-      param_2->m_useCount = uVar25;
-      *(undefined4 *)&param_2->field_0x4 = uVar26;
-      param_2->m_location = pcVar2;
+      cVar27 = _Mid->m_colorRtIndex;
+      uVar28 = _Mid->m_lastUsed;
+      uVar29 = _Mid->m_useCount;
+      uVar30 = *(undefined4 *)&_Mid->field_0x4;
+      pcVar3 = _Mid->m_location;
+      _Mid->m_colorRtIndex = pRVar33->m_colorRtIndex;
+      _Mid->m_lastUsed = uVar24;
+      _Mid->m_useCount = uVar25;
+      *(undefined4 *)&_Mid->field_0x4 = uVar26;
+      _Mid->m_location = pcVar2;
       pRVar33->m_colorRtIndex = cVar27;
       pRVar33->m_lastUsed = uVar28;
       pRVar33->m_useCount = uVar29;
       *(undefined4 *)&pRVar33->field_0x4 = uVar30;
       pRVar33->m_location = pcVar3;
-      bVar31 = param_2->m_lastUsed;
+      bVar31 = _Mid->m_lastUsed;
     }
-    if (param_2[lVar32].m_lastUsed < bVar31) {
-      uVar24 = param_2->m_lastUsed;
-      uVar25 = param_2->m_useCount;
-      uVar26 = *(undefined4 *)&param_2->field_0x4;
-      pcVar2 = param_2->m_location;
-      pRVar34 = param_2 + lVar32;
+    if (_Mid[lVar32].m_lastUsed < bVar31) {
+      uVar24 = _Mid->m_lastUsed;
+      uVar25 = _Mid->m_useCount;
+      uVar26 = *(undefined4 *)&_Mid->field_0x4;
+      pcVar2 = _Mid->m_location;
+      pRVar34 = _Mid + lVar32;
       uVar8 = pRVar34->m_colorRtIndex;
       uVar9 = pRVar34->m_lastUsed;
       uVar10 = pRVar34->m_useCount;
       uVar11 = *(undefined4 *)&pRVar34->field_0x4;
       pcVar3 = pRVar34->m_location;
-      pRVar34 = param_2 + lVar32;
-      pRVar34->m_colorRtIndex = param_2->m_colorRtIndex;
+      pRVar34 = _Mid + lVar32;
+      pRVar34->m_colorRtIndex = _Mid->m_colorRtIndex;
       pRVar34->m_lastUsed = uVar24;
       pRVar34->m_useCount = uVar25;
       *(undefined4 *)&pRVar34->field_0x4 = uVar26;
       pRVar34->m_location = pcVar2;
-      param_2->m_colorRtIndex = uVar8;
-      param_2->m_lastUsed = uVar9;
-      param_2->m_useCount = uVar10;
-      *(undefined4 *)&param_2->field_0x4 = uVar11;
-      param_2->m_location = pcVar3;
-      if (param_2->m_lastUsed < pRVar33->m_lastUsed) {
+      _Mid->m_colorRtIndex = uVar8;
+      _Mid->m_lastUsed = uVar9;
+      _Mid->m_useCount = uVar10;
+      *(undefined4 *)&_Mid->field_0x4 = uVar11;
+      _Mid->m_location = pcVar3;
+      if (_Mid->m_lastUsed < pRVar33->m_lastUsed) {
         uVar24 = pRVar33->m_lastUsed;
         uVar25 = pRVar33->m_useCount;
         uVar26 = *(undefined4 *)&pRVar33->field_0x4;
         pcVar2 = pRVar33->m_location;
-        param_2->m_colorRtIndex = pRVar33->m_colorRtIndex;
-        param_2->m_lastUsed = uVar24;
-        param_2->m_useCount = uVar25;
-        *(undefined4 *)&param_2->field_0x4 = uVar26;
-        param_2->m_location = pcVar2;
+        _Mid->m_colorRtIndex = pRVar33->m_colorRtIndex;
+        _Mid->m_lastUsed = uVar24;
+        _Mid->m_useCount = uVar25;
+        *(undefined4 *)&_Mid->field_0x4 = uVar26;
+        _Mid->m_location = pcVar2;
         pRVar33->m_colorRtIndex = uVar8;
         pRVar33->m_lastUsed = uVar9;
         pRVar33->m_useCount = uVar10;
@@ -15765,8 +15812,8 @@ _Guess_median_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedL
         pRVar33->m_location = pcVar3;
       }
     }
-    pRVar33 = param_3 + -lVar32;
-    pRVar34 = param_3 + lVar32 * -2;
+    pRVar33 = _Last + -lVar32;
+    pRVar34 = _Last + lVar32 * -2;
     bVar31 = pRVar33->m_lastUsed;
     if (bVar31 < pRVar34->m_lastUsed) {
       uVar24 = pRVar34->m_lastUsed;
@@ -15790,21 +15837,21 @@ _Guess_median_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedL
       pRVar34->m_location = pcVar3;
       bVar31 = pRVar33->m_lastUsed;
     }
-    if (param_3->m_lastUsed < bVar31) {
+    if (_Last->m_lastUsed < bVar31) {
       uVar24 = pRVar33->m_lastUsed;
       uVar25 = pRVar33->m_useCount;
       uVar26 = *(undefined4 *)&pRVar33->field_0x4;
       pcVar2 = pRVar33->m_location;
-      uVar12 = param_3->m_colorRtIndex;
-      uVar13 = param_3->m_lastUsed;
-      uVar14 = param_3->m_useCount;
-      uVar15 = *(undefined4 *)&param_3->field_0x4;
-      pcVar3 = param_3->m_location;
-      param_3->m_colorRtIndex = pRVar33->m_colorRtIndex;
-      param_3->m_lastUsed = uVar24;
-      param_3->m_useCount = uVar25;
-      *(undefined4 *)&param_3->field_0x4 = uVar26;
-      param_3->m_location = pcVar2;
+      uVar12 = _Last->m_colorRtIndex;
+      uVar13 = _Last->m_lastUsed;
+      uVar14 = _Last->m_useCount;
+      uVar15 = *(undefined4 *)&_Last->field_0x4;
+      pcVar3 = _Last->m_location;
+      _Last->m_colorRtIndex = pRVar33->m_colorRtIndex;
+      _Last->m_lastUsed = uVar24;
+      _Last->m_useCount = uVar25;
+      *(undefined4 *)&_Last->field_0x4 = uVar26;
+      _Last->m_location = pcVar2;
       pRVar33->m_colorRtIndex = uVar12;
       pRVar33->m_lastUsed = uVar13;
       pRVar33->m_useCount = uVar14;
@@ -15827,59 +15874,59 @@ _Guess_median_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedL
         pRVar34->m_location = pcVar3;
       }
     }
-    bVar31 = param_2->m_lastUsed;
+    bVar31 = _Mid->m_lastUsed;
     if (bVar31 < pRVar1->m_lastUsed) {
       uVar24 = pRVar1->m_lastUsed;
       uVar25 = pRVar1->m_useCount;
       uVar26 = *(undefined4 *)&pRVar1->field_0x4;
       pcVar2 = pRVar1->m_location;
-      cVar27 = param_2->m_colorRtIndex;
-      uVar28 = param_2->m_lastUsed;
-      uVar29 = param_2->m_useCount;
-      uVar30 = *(undefined4 *)&param_2->field_0x4;
-      pcVar3 = param_2->m_location;
-      param_2->m_colorRtIndex = pRVar1->m_colorRtIndex;
-      param_2->m_lastUsed = uVar24;
-      param_2->m_useCount = uVar25;
-      *(undefined4 *)&param_2->field_0x4 = uVar26;
-      param_2->m_location = pcVar2;
+      cVar27 = _Mid->m_colorRtIndex;
+      uVar28 = _Mid->m_lastUsed;
+      uVar29 = _Mid->m_useCount;
+      uVar30 = *(undefined4 *)&_Mid->field_0x4;
+      pcVar3 = _Mid->m_location;
+      _Mid->m_colorRtIndex = pRVar1->m_colorRtIndex;
+      _Mid->m_lastUsed = uVar24;
+      _Mid->m_useCount = uVar25;
+      *(undefined4 *)&_Mid->field_0x4 = uVar26;
+      _Mid->m_location = pcVar2;
       pRVar1->m_colorRtIndex = cVar27;
       pRVar1->m_lastUsed = uVar28;
       pRVar1->m_useCount = uVar29;
       *(undefined4 *)&pRVar1->field_0x4 = uVar30;
       pRVar1->m_location = pcVar3;
-      bVar31 = param_2->m_lastUsed;
+      bVar31 = _Mid->m_lastUsed;
     }
     if (pRVar33->m_lastUsed < bVar31) {
-      uVar24 = param_2->m_lastUsed;
-      uVar25 = param_2->m_useCount;
-      uVar26 = *(undefined4 *)&param_2->field_0x4;
-      pcVar2 = param_2->m_location;
+      uVar24 = _Mid->m_lastUsed;
+      uVar25 = _Mid->m_useCount;
+      uVar26 = *(undefined4 *)&_Mid->field_0x4;
+      pcVar2 = _Mid->m_location;
       uVar16 = pRVar33->m_colorRtIndex;
       uVar17 = pRVar33->m_lastUsed;
       uVar18 = pRVar33->m_useCount;
       uVar19 = *(undefined4 *)&pRVar33->field_0x4;
       pcVar3 = pRVar33->m_location;
-      pRVar33->m_colorRtIndex = param_2->m_colorRtIndex;
+      pRVar33->m_colorRtIndex = _Mid->m_colorRtIndex;
       pRVar33->m_lastUsed = uVar24;
       pRVar33->m_useCount = uVar25;
       *(undefined4 *)&pRVar33->field_0x4 = uVar26;
       pRVar33->m_location = pcVar2;
-      param_2->m_colorRtIndex = uVar16;
-      param_2->m_lastUsed = uVar17;
-      param_2->m_useCount = uVar18;
-      *(undefined4 *)&param_2->field_0x4 = uVar19;
-      param_2->m_location = pcVar3;
-      if (param_2->m_lastUsed < pRVar1->m_lastUsed) {
+      _Mid->m_colorRtIndex = uVar16;
+      _Mid->m_lastUsed = uVar17;
+      _Mid->m_useCount = uVar18;
+      *(undefined4 *)&_Mid->field_0x4 = uVar19;
+      _Mid->m_location = pcVar3;
+      if (_Mid->m_lastUsed < pRVar1->m_lastUsed) {
         uVar24 = pRVar1->m_lastUsed;
         uVar25 = pRVar1->m_useCount;
         uVar26 = *(undefined4 *)&pRVar1->field_0x4;
         pcVar2 = pRVar1->m_location;
-        param_2->m_colorRtIndex = pRVar1->m_colorRtIndex;
-        param_2->m_lastUsed = uVar24;
-        param_2->m_useCount = uVar25;
-        *(undefined4 *)&param_2->field_0x4 = uVar26;
-        param_2->m_location = pcVar2;
+        _Mid->m_colorRtIndex = pRVar1->m_colorRtIndex;
+        _Mid->m_lastUsed = uVar24;
+        _Mid->m_useCount = uVar25;
+        *(undefined4 *)&_Mid->field_0x4 = uVar26;
+        _Mid->m_location = pcVar2;
         pRVar1->m_colorRtIndex = uVar16;
         pRVar1->m_lastUsed = uVar17;
         pRVar1->m_useCount = uVar18;
@@ -15907,13 +15954,13 @@ _Partition_by_median_guess_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_A
   longlong lVar3;
   uint *puVar4;
   uint *puVar5;
+  uint *_Mid;
   uint *puVar6;
   uint *puVar7;
-  uint *puVar8;
   
-  puVar7 = param_2 + -1;
-  puVar6 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
-  lVar3 = (longlong)puVar7 - (longlong)param_1 >> 2;
+  puVar6 = param_2 + -1;
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  lVar3 = (longlong)puVar6 - (longlong)param_1 >> 2;
   puVar4 = param_1;
   if (0x28 < lVar3) {
     lVar3 = lVar3 + 1 >> 3;
@@ -15921,83 +15968,83 @@ _Partition_by_median_guess_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_A
     _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
               (param_1,puVar4,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-              (puVar6 + -lVar3,puVar6,puVar6 + lVar3,param_3);
-    puVar7 = puVar7 + -lVar3;
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    puVar6 = puVar6 + -lVar3;
     _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-              (param_2 + -1 + lVar3 * -2,puVar7,param_2 + -1,param_3);
+              (param_2 + -1 + lVar3 * -2,puVar6,param_2 + -1,param_3);
   }
   _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-            (puVar4,puVar6,puVar7,param_3);
-  puVar7 = puVar6;
-  while (((param_1 < puVar7 &&
+            (puVar4,_Mid,puVar6,param_3);
+  puVar6 = _Mid;
+  while (((param_1 < puVar6 &&
           (bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)
-                             (puVar7[-1],*puVar7,(param_3._Fn)->m_allocRecords), !bVar2)) &&
+                             (puVar6[-1],*puVar6,(param_3._Fn)->m_allocRecords), !bVar2)) &&
          (bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)
-                            (*puVar7,puVar7[-1],(param_3._Fn)->m_allocRecords), !bVar2))) {
-    puVar7 = puVar7 + -1;
+                            (*puVar6,puVar6[-1],(param_3._Fn)->m_allocRecords), !bVar2))) {
+    puVar6 = puVar6 + -1;
   }
   do {
-    puVar6 = puVar6 + 1;
-    puVar4 = puVar6;
-    puVar5 = puVar7;
-    if ((param_2 <= puVar6) ||
+    _Mid = _Mid + 1;
+    puVar4 = _Mid;
+    puVar5 = puVar6;
+    if ((param_2 <= _Mid) ||
        (bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)
-                          (*puVar6,*puVar7,(param_3._Fn)->m_allocRecords), bVar2)) break;
-    bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)(*puVar7,*puVar6,(param_3._Fn)->m_allocRecords);
+                          (*_Mid,*puVar6,(param_3._Fn)->m_allocRecords), bVar2)) break;
+    bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)(*puVar6,*_Mid,(param_3._Fn)->m_allocRecords);
   } while (!bVar2);
 joined_r0x00014233249f:
   do {
-    puVar8 = puVar5;
+    puVar7 = puVar5;
     if (param_2 <= puVar4) {
 joined_r0x0001423324e2:
       for (; param_1 < puVar5; puVar5 = puVar5 + -1) {
-        puVar8 = puVar8 + -1;
+        puVar7 = puVar7 + -1;
         bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)
-                          (*puVar8,*puVar7,(param_3._Fn)->m_allocRecords);
+                          (*puVar7,*puVar6,(param_3._Fn)->m_allocRecords);
         if (!bVar2) {
           bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)
-                            (*puVar7,*puVar8,(param_3._Fn)->m_allocRecords);
+                            (*puVar6,*puVar7,(param_3._Fn)->m_allocRecords);
           if (bVar2) break;
-          puVar7 = puVar7 + -1;
-          if (puVar7 != puVar8) {
-            uVar1 = *puVar7;
-            *puVar7 = *puVar8;
-            *puVar8 = uVar1;
+          puVar6 = puVar6 + -1;
+          if (puVar6 != puVar7) {
+            uVar1 = *puVar6;
+            *puVar6 = *puVar7;
+            *puVar7 = uVar1;
           }
         }
       }
       if (puVar5 == param_1) {
         if (puVar4 == param_2) {
-          __return_storage_ptr__->second = puVar6;
-          __return_storage_ptr__->first = puVar7;
+          __return_storage_ptr__->second = _Mid;
+          __return_storage_ptr__->first = puVar6;
           return __return_storage_ptr__;
         }
-        if (puVar6 != puVar4) {
-          uVar1 = *puVar7;
-          *puVar7 = *puVar6;
-          *puVar6 = uVar1;
+        if (_Mid != puVar4) {
+          uVar1 = *puVar6;
+          *puVar6 = *_Mid;
+          *_Mid = uVar1;
         }
-        uVar1 = *puVar7;
+        uVar1 = *puVar6;
+        _Mid = _Mid + 1;
+        *puVar6 = *puVar4;
         puVar6 = puVar6 + 1;
-        *puVar7 = *puVar4;
-        puVar7 = puVar7 + 1;
         *puVar4 = uVar1;
         puVar4 = puVar4 + 1;
       }
       else {
         puVar5 = puVar5 + -1;
         if (puVar4 == param_2) {
-          puVar7 = puVar7 + -1;
-          if (puVar5 != puVar7) {
-            uVar1 = *puVar5;
-            *puVar5 = *puVar7;
-            *puVar7 = uVar1;
-          }
-          puVar8 = puVar6 + -1;
           puVar6 = puVar6 + -1;
-          uVar1 = *puVar7;
-          *puVar7 = *puVar8;
-          *puVar6 = uVar1;
+          if (puVar5 != puVar6) {
+            uVar1 = *puVar5;
+            *puVar5 = *puVar6;
+            *puVar6 = uVar1;
+          }
+          puVar7 = _Mid + -1;
+          _Mid = _Mid + -1;
+          uVar1 = *puVar6;
+          *puVar6 = *puVar7;
+          *_Mid = uVar1;
         }
         else {
           uVar1 = *puVar4;
@@ -16008,17 +16055,17 @@ joined_r0x0001423324e2:
       }
       goto joined_r0x00014233249f;
     }
-    bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)(*puVar7,*puVar4,(param_3._Fn)->m_allocRecords);
+    bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)(*puVar6,*puVar4,(param_3._Fn)->m_allocRecords);
     if (!bVar2) {
       bVar2 = (*(param_3._Fn)->m_AllocRecordIndexLess)
-                        (*puVar4,*puVar7,(param_3._Fn)->m_allocRecords);
+                        (*puVar4,*puVar6,(param_3._Fn)->m_allocRecords);
       if (bVar2) goto joined_r0x0001423324e2;
-      if (puVar6 != puVar4) {
-        uVar1 = *puVar6;
-        *puVar6 = *puVar4;
+      if (_Mid != puVar4) {
+        uVar1 = *_Mid;
+        *_Mid = *puVar4;
         *puVar4 = uVar1;
       }
-      puVar6 = puVar6 + 1;
+      _Mid = _Mid + 1;
     }
     puVar4 = puVar4 + 1;
   } while( true );
@@ -16039,13 +16086,13 @@ _Partition_by_median_guess_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_S
   longlong lVar3;
   uint *puVar4;
   uint *puVar5;
+  uint *_Mid;
   uint *puVar6;
   uint *puVar7;
-  uint *puVar8;
   
-  puVar7 = param_2 + -1;
-  puVar6 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
-  lVar3 = (longlong)puVar7 - (longlong)param_1 >> 2;
+  puVar6 = param_2 + -1;
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  lVar3 = (longlong)puVar6 - (longlong)param_1 >> 2;
   puVar4 = param_1;
   if (0x28 < lVar3) {
     lVar3 = lVar3 + 1 >> 3;
@@ -16053,92 +16100,92 @@ _Partition_by_median_guess_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_S
     _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>_>
               (param_1,puVar4,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>_>
-              (puVar6 + -lVar3,puVar6,puVar6 + lVar3,param_3);
-    puVar7 = puVar7 + -lVar3;
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    puVar6 = puVar6 + -lVar3;
     _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>_>
-              (param_2 + -1 + lVar3 * -2,puVar7,param_2 + -1,param_3);
+              (param_2 + -1 + lVar3 * -2,puVar6,param_2 + -1,param_3);
   }
   _Med3_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_SurfaceRecordIndexLess>_>
-            (puVar4,puVar6,puVar7,param_3);
-  puVar7 = puVar6;
-  while (((param_1 < puVar7 &&
+            (puVar4,_Mid,puVar6,param_3);
+  puVar6 = _Mid;
+  while (((param_1 < puVar6 &&
           (bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
-                             ((param_3._Fn)->m_surfacePool->m_records[puVar7[-1]].m_surfaceID,
-                              (param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID), !bVar2)
+                             ((param_3._Fn)->m_surfacePool->m_records[puVar6[-1]].m_surfaceID,
+                              (param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID), !bVar2)
           ) && (bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
-                                  ((param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID,
-                                   (param_3._Fn)->m_surfacePool->m_records[puVar7[-1]].m_surfaceID),
+                                  ((param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID,
+                                   (param_3._Fn)->m_surfacePool->m_records[puVar6[-1]].m_surfaceID),
                !bVar2))) {
-    puVar7 = puVar7 + -1;
+    puVar6 = puVar6 + -1;
   }
   do {
-    puVar6 = puVar6 + 1;
-    puVar4 = puVar6;
-    puVar5 = puVar7;
-    if ((param_2 <= puVar6) ||
+    _Mid = _Mid + 1;
+    puVar4 = _Mid;
+    puVar5 = puVar6;
+    if ((param_2 <= _Mid) ||
        (bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
-                          ((param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID,
-                           (param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID), bVar2))
+                          ((param_3._Fn)->m_surfacePool->m_records[*_Mid].m_surfaceID,
+                           (param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID), bVar2))
     break;
     bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
-                      ((param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID,
-                       (param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID);
+                      ((param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID,
+                       (param_3._Fn)->m_surfacePool->m_records[*_Mid].m_surfaceID);
   } while (!bVar2);
 joined_r0x0001423327eb:
   do {
-    puVar8 = puVar5;
+    puVar7 = puVar5;
     if (param_2 <= puVar4) {
 joined_r0x000142332854:
       for (; param_1 < puVar5; puVar5 = puVar5 + -1) {
-        puVar8 = puVar8 + -1;
+        puVar7 = puVar7 + -1;
         bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
-                          ((param_3._Fn)->m_surfacePool->m_records[*puVar8].m_surfaceID,
-                           (param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID);
+                          ((param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID,
+                           (param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID);
         if (!bVar2) {
           bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
-                            ((param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID,
-                             (param_3._Fn)->m_surfacePool->m_records[*puVar8].m_surfaceID);
+                            ((param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID,
+                             (param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID);
           if (bVar2) break;
-          puVar7 = puVar7 + -1;
-          if (puVar7 != puVar8) {
-            uVar1 = *puVar7;
-            *puVar7 = *puVar8;
-            *puVar8 = uVar1;
+          puVar6 = puVar6 + -1;
+          if (puVar6 != puVar7) {
+            uVar1 = *puVar6;
+            *puVar6 = *puVar7;
+            *puVar7 = uVar1;
           }
         }
       }
       if (puVar5 == param_1) {
         if (puVar4 == param_2) {
-          __return_storage_ptr__->second = puVar6;
-          __return_storage_ptr__->first = puVar7;
+          __return_storage_ptr__->second = _Mid;
+          __return_storage_ptr__->first = puVar6;
           return __return_storage_ptr__;
         }
-        if (puVar6 != puVar4) {
-          uVar1 = *puVar7;
-          *puVar7 = *puVar6;
-          *puVar6 = uVar1;
+        if (_Mid != puVar4) {
+          uVar1 = *puVar6;
+          *puVar6 = *_Mid;
+          *_Mid = uVar1;
         }
-        uVar1 = *puVar7;
+        uVar1 = *puVar6;
+        _Mid = _Mid + 1;
+        *puVar6 = *puVar4;
         puVar6 = puVar6 + 1;
-        *puVar7 = *puVar4;
-        puVar7 = puVar7 + 1;
         *puVar4 = uVar1;
         puVar4 = puVar4 + 1;
       }
       else {
         puVar5 = puVar5 + -1;
         if (puVar4 == param_2) {
-          puVar7 = puVar7 + -1;
-          if (puVar5 != puVar7) {
-            uVar1 = *puVar5;
-            *puVar5 = *puVar7;
-            *puVar7 = uVar1;
-          }
-          puVar8 = puVar6 + -1;
           puVar6 = puVar6 + -1;
-          uVar1 = *puVar7;
-          *puVar7 = *puVar8;
-          *puVar6 = uVar1;
+          if (puVar5 != puVar6) {
+            uVar1 = *puVar5;
+            *puVar5 = *puVar6;
+            *puVar6 = uVar1;
+          }
+          puVar7 = _Mid + -1;
+          _Mid = _Mid + -1;
+          uVar1 = *puVar6;
+          *puVar6 = *puVar7;
+          *_Mid = uVar1;
         }
         else {
           uVar1 = *puVar4;
@@ -16150,19 +16197,19 @@ joined_r0x000142332854:
       goto joined_r0x0001423327eb;
     }
     bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
-                      ((param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID,
+                      ((param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID,
                        (param_3._Fn)->m_surfacePool->m_records[*puVar4].m_surfaceID);
     if (!bVar2) {
       bVar2 = (*(param_3._Fn)->m_SurfaceIDLess)
                         ((param_3._Fn)->m_surfacePool->m_records[*puVar4].m_surfaceID,
-                         (param_3._Fn)->m_surfacePool->m_records[*puVar7].m_surfaceID);
+                         (param_3._Fn)->m_surfacePool->m_records[*puVar6].m_surfaceID);
       if (bVar2) goto joined_r0x000142332854;
-      if (puVar6 != puVar4) {
-        uVar1 = *puVar6;
-        *puVar6 = *puVar4;
+      if (_Mid != puVar4) {
+        uVar1 = *_Mid;
+        *_Mid = *puVar4;
         *puVar4 = uVar1;
       }
-      puVar6 = puVar6 + 1;
+      _Mid = _Mid + 1;
     }
     puVar4 = puVar4 + 1;
   } while( true );
@@ -16198,39 +16245,38 @@ _Partition_by_median_guess_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Trackin
   R_RT_Tracking_ImageRefRecord *pRVar16;
   R_RT_Tracking_ImageRefRecord *pRVar17;
   R_RT_Tracking_ImageRefRecord *pRVar18;
+  R_RT_Tracking_ImageRefRecord *_Mid;
   R_RT_Tracking_ImageRefRecord *pRVar19;
-  R_RT_Tracking_ImageRefRecord *pRVar20;
   
   pRVar14 = param_2 + -1;
-  pRVar19 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
   lVar13 = ((longlong)pRVar14 - (longlong)param_1) / 0x18;
   if (lVar13 < 0x29) {
     _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-              (param_1,pRVar19,pRVar14,param_3);
+              (param_1,_Mid,pRVar14,param_3);
   }
   else {
     lVar13 = lVar13 + 1 >> 3;
     _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-              (pRVar19 + -lVar13,pRVar19,pRVar19 + lVar13,param_3);
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
     _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
               (param_2 + -1 + lVar13 * -2,pRVar14 + -lVar13,param_2 + -1,param_3);
     _Med3_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-              (param_1 + lVar13,pRVar19,pRVar14 + -lVar13,param_3);
+              (param_1 + lVar13,_Mid,pRVar14 + -lVar13,param_3);
   }
-  pRVar14 = pRVar19 + 1;
-  for (; param_1 < pRVar19; pRVar19 = pRVar19 + -1) {
-    if ((pRVar19[-1].m_lastUsed < pRVar19->m_lastUsed) ||
-       (pRVar19->m_lastUsed < pRVar19[-1].m_lastUsed)) break;
+  pRVar14 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1].m_lastUsed < _Mid->m_lastUsed) || (_Mid->m_lastUsed < _Mid[-1].m_lastUsed)) break;
   }
   pRVar15 = pRVar14;
-  pRVar17 = pRVar19;
+  pRVar17 = _Mid;
   if (pRVar14 < param_2) {
     do {
       pRVar15 = pRVar14;
-      if ((pRVar14->m_lastUsed < pRVar19->m_lastUsed) || (pRVar19->m_lastUsed < pRVar14->m_lastUsed)
-         ) break;
+      if ((pRVar14->m_lastUsed < _Mid->m_lastUsed) || (_Mid->m_lastUsed < pRVar14->m_lastUsed))
+      break;
       pRVar14 = pRVar14 + 1;
       pRVar15 = pRVar14;
     } while (pRVar14 < param_2);
@@ -16242,30 +16288,30 @@ joined_r0x000142332bc3:
 joined_r0x000142332c12:
       for (; param_1 < pRVar17; pRVar17 = pRVar17 + -1) {
         pRVar16 = pRVar18 + -1;
-        pRVar20 = pRVar19;
-        if (pRVar19->m_lastUsed <= pRVar18[-1].m_lastUsed) {
-          if (pRVar19->m_lastUsed < pRVar18[-1].m_lastUsed) break;
-          pRVar20 = pRVar19 + -1;
-          if (pRVar20 != pRVar16) {
+        pRVar19 = _Mid;
+        if (_Mid->m_lastUsed <= pRVar18[-1].m_lastUsed) {
+          if (_Mid->m_lastUsed < pRVar18[-1].m_lastUsed) break;
+          pRVar19 = _Mid + -1;
+          if (pRVar19 != pRVar16) {
             uVar4 = pRVar16->m_lastUsed;
             uVar5 = pRVar16->m_useCount;
             <Var6 = pRVar16->m_context;
             uVar7 = *(undefined2 *)&pRVar16->field_0x6;
             pcVar2 = pRVar18[-1].m_location;
-            RVar8 = pRVar20->m_refType;
-            uVar9 = pRVar20->m_lastUsed;
-            uVar10 = pRVar20->m_useCount;
-            <Var11 = pRVar20->m_context;
-            uVar12 = *(undefined2 *)&pRVar20->field_0x6;
-            pcVar3 = pRVar19[-1].m_location;
-            pvVar1 = pRVar19[-1].m_refAddr;
-            pRVar20->m_refType = pRVar16->m_refType;
-            pRVar20->m_lastUsed = uVar4;
-            pRVar20->m_useCount = uVar5;
-            pRVar20->m_context = <Var6;
-            *(undefined2 *)&pRVar20->field_0x6 = uVar7;
-            pRVar19[-1].m_location = pcVar2;
-            pRVar19[-1].m_refAddr = pRVar18[-1].m_refAddr;
+            RVar8 = pRVar19->m_refType;
+            uVar9 = pRVar19->m_lastUsed;
+            uVar10 = pRVar19->m_useCount;
+            <Var11 = pRVar19->m_context;
+            uVar12 = *(undefined2 *)&pRVar19->field_0x6;
+            pcVar3 = _Mid[-1].m_location;
+            pvVar1 = _Mid[-1].m_refAddr;
+            pRVar19->m_refType = pRVar16->m_refType;
+            pRVar19->m_lastUsed = uVar4;
+            pRVar19->m_useCount = uVar5;
+            pRVar19->m_context = <Var6;
+            *(undefined2 *)&pRVar19->field_0x6 = uVar7;
+            _Mid[-1].m_location = pcVar2;
+            _Mid[-1].m_refAddr = pRVar18[-1].m_refAddr;
             pRVar16->m_refType = RVar8;
             pRVar16->m_lastUsed = uVar9;
             pRVar16->m_useCount = uVar10;
@@ -16275,12 +16321,12 @@ joined_r0x000142332c12:
             pRVar18[-1].m_refAddr = pvVar1;
           }
         }
-        pRVar19 = pRVar20;
+        _Mid = pRVar19;
         pRVar18 = pRVar16;
       }
       if (pRVar17 == param_1) {
         if (pRVar14 == param_2) {
-          __return_storage_ptr__->first = pRVar19;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = pRVar15;
           return __return_storage_ptr__;
         }
@@ -16290,20 +16336,20 @@ joined_r0x000142332c12:
           <Var6 = pRVar15->m_context;
           uVar7 = *(undefined2 *)&pRVar15->field_0x6;
           pcVar2 = pRVar15->m_location;
-          RVar8 = pRVar19->m_refType;
-          uVar9 = pRVar19->m_lastUsed;
-          uVar10 = pRVar19->m_useCount;
-          <Var11 = pRVar19->m_context;
-          uVar12 = *(undefined2 *)&pRVar19->field_0x6;
-          pcVar3 = pRVar19->m_location;
-          pvVar1 = pRVar19->m_refAddr;
-          pRVar19->m_refType = pRVar15->m_refType;
-          pRVar19->m_lastUsed = uVar4;
-          pRVar19->m_useCount = uVar5;
-          pRVar19->m_context = <Var6;
-          *(undefined2 *)&pRVar19->field_0x6 = uVar7;
-          pRVar19->m_location = pcVar2;
-          pRVar19->m_refAddr = pRVar15->m_refAddr;
+          RVar8 = _Mid->m_refType;
+          uVar9 = _Mid->m_lastUsed;
+          uVar10 = _Mid->m_useCount;
+          <Var11 = _Mid->m_context;
+          uVar12 = *(undefined2 *)&_Mid->field_0x6;
+          pcVar3 = _Mid->m_location;
+          pvVar1 = _Mid->m_refAddr;
+          _Mid->m_refType = pRVar15->m_refType;
+          _Mid->m_lastUsed = uVar4;
+          _Mid->m_useCount = uVar5;
+          _Mid->m_context = <Var6;
+          *(undefined2 *)&_Mid->field_0x6 = uVar7;
+          _Mid->m_location = pcVar2;
+          _Mid->m_refAddr = pRVar15->m_refAddr;
           pRVar15->m_refType = RVar8;
           pRVar15->m_lastUsed = uVar9;
           pRVar15->m_useCount = uVar10;
@@ -16317,20 +16363,20 @@ joined_r0x000142332c12:
         <Var6 = pRVar14->m_context;
         uVar7 = *(undefined2 *)&pRVar14->field_0x6;
         pcVar2 = pRVar14->m_location;
-        RVar8 = pRVar19->m_refType;
-        uVar9 = pRVar19->m_lastUsed;
-        uVar10 = pRVar19->m_useCount;
-        <Var11 = pRVar19->m_context;
-        uVar12 = *(undefined2 *)&pRVar19->field_0x6;
-        pcVar3 = pRVar19->m_location;
-        pvVar1 = pRVar19->m_refAddr;
-        pRVar19->m_refType = pRVar14->m_refType;
-        pRVar19->m_lastUsed = uVar4;
-        pRVar19->m_useCount = uVar5;
-        pRVar19->m_context = <Var6;
-        *(undefined2 *)&pRVar19->field_0x6 = uVar7;
-        pRVar19->m_location = pcVar2;
-        pRVar19->m_refAddr = pRVar14->m_refAddr;
+        RVar8 = _Mid->m_refType;
+        uVar9 = _Mid->m_lastUsed;
+        uVar10 = _Mid->m_useCount;
+        <Var11 = _Mid->m_context;
+        uVar12 = *(undefined2 *)&_Mid->field_0x6;
+        pcVar3 = _Mid->m_location;
+        pvVar1 = _Mid->m_refAddr;
+        _Mid->m_refType = pRVar14->m_refType;
+        _Mid->m_lastUsed = uVar4;
+        _Mid->m_useCount = uVar5;
+        _Mid->m_context = <Var6;
+        *(undefined2 *)&_Mid->field_0x6 = uVar7;
+        _Mid->m_location = pcVar2;
+        _Mid->m_refAddr = pRVar14->m_refAddr;
         pRVar14->m_refType = RVar8;
         pRVar14->m_lastUsed = uVar9;
         pRVar14->m_useCount = uVar10;
@@ -16340,18 +16386,18 @@ joined_r0x000142332c12:
         pRVar14->m_refAddr = pvVar1;
         pRVar14 = pRVar14 + 1;
         pRVar15 = pRVar15 + 1;
-        pRVar19 = pRVar19 + 1;
+        _Mid = _Mid + 1;
       }
       else {
         pRVar18 = pRVar17 + -1;
         if (pRVar14 == param_2) {
-          pRVar20 = pRVar19 + -1;
-          if (pRVar18 != pRVar20) {
-            uVar4 = pRVar20->m_lastUsed;
-            uVar5 = pRVar20->m_useCount;
-            <Var6 = pRVar20->m_context;
-            uVar7 = *(undefined2 *)&pRVar20->field_0x6;
-            pcVar2 = pRVar19[-1].m_location;
+          pRVar19 = _Mid + -1;
+          if (pRVar18 != pRVar19) {
+            uVar4 = pRVar19->m_lastUsed;
+            uVar5 = pRVar19->m_useCount;
+            <Var6 = pRVar19->m_context;
+            uVar7 = *(undefined2 *)&pRVar19->field_0x6;
+            pcVar2 = _Mid[-1].m_location;
             RVar8 = pRVar18->m_refType;
             uVar9 = pRVar18->m_lastUsed;
             uVar10 = pRVar18->m_useCount;
@@ -16359,41 +16405,41 @@ joined_r0x000142332c12:
             uVar12 = *(undefined2 *)&pRVar18->field_0x6;
             pcVar3 = pRVar17[-1].m_location;
             pvVar1 = pRVar17[-1].m_refAddr;
-            pRVar18->m_refType = pRVar20->m_refType;
+            pRVar18->m_refType = pRVar19->m_refType;
             pRVar18->m_lastUsed = uVar4;
             pRVar18->m_useCount = uVar5;
             pRVar18->m_context = <Var6;
             *(undefined2 *)&pRVar18->field_0x6 = uVar7;
             pRVar17[-1].m_location = pcVar2;
-            pRVar17[-1].m_refAddr = pRVar19[-1].m_refAddr;
-            pRVar20->m_refType = RVar8;
-            pRVar20->m_lastUsed = uVar9;
-            pRVar20->m_useCount = uVar10;
-            pRVar20->m_context = <Var11;
-            *(undefined2 *)&pRVar20->field_0x6 = uVar12;
-            pRVar19[-1].m_location = pcVar3;
-            pRVar19[-1].m_refAddr = pvVar1;
+            pRVar17[-1].m_refAddr = _Mid[-1].m_refAddr;
+            pRVar19->m_refType = RVar8;
+            pRVar19->m_lastUsed = uVar9;
+            pRVar19->m_useCount = uVar10;
+            pRVar19->m_context = <Var11;
+            *(undefined2 *)&pRVar19->field_0x6 = uVar12;
+            _Mid[-1].m_location = pcVar3;
+            _Mid[-1].m_refAddr = pvVar1;
           }
           uVar4 = pRVar15[-1].m_lastUsed;
           uVar5 = pRVar15[-1].m_useCount;
           <Var6 = pRVar15[-1].m_context;
           uVar7 = *(undefined2 *)&pRVar15[-1].field_0x6;
           pcVar2 = pRVar15[-1].m_location;
-          RVar8 = pRVar20->m_refType;
-          uVar9 = pRVar20->m_lastUsed;
-          uVar10 = pRVar20->m_useCount;
-          <Var11 = pRVar20->m_context;
-          uVar12 = *(undefined2 *)&pRVar20->field_0x6;
-          pcVar3 = pRVar19[-1].m_location;
-          pvVar1 = pRVar19[-1].m_refAddr;
+          RVar8 = pRVar19->m_refType;
+          uVar9 = pRVar19->m_lastUsed;
+          uVar10 = pRVar19->m_useCount;
+          <Var11 = pRVar19->m_context;
+          uVar12 = *(undefined2 *)&pRVar19->field_0x6;
+          pcVar3 = _Mid[-1].m_location;
+          pvVar1 = _Mid[-1].m_refAddr;
           pRVar17 = pRVar15 + -1;
-          pRVar20->m_refType = pRVar15[-1].m_refType;
-          pRVar20->m_lastUsed = uVar4;
-          pRVar20->m_useCount = uVar5;
-          pRVar20->m_context = <Var6;
-          *(undefined2 *)&pRVar20->field_0x6 = uVar7;
-          pRVar19[-1].m_location = pcVar2;
-          pRVar19[-1].m_refAddr = pRVar15[-1].m_refAddr;
+          pRVar19->m_refType = pRVar15[-1].m_refType;
+          pRVar19->m_lastUsed = uVar4;
+          pRVar19->m_useCount = uVar5;
+          pRVar19->m_context = <Var6;
+          *(undefined2 *)&pRVar19->field_0x6 = uVar7;
+          _Mid[-1].m_location = pcVar2;
+          _Mid[-1].m_refAddr = pRVar15[-1].m_refAddr;
           pRVar17->m_refType = RVar8;
           pRVar17->m_lastUsed = uVar9;
           pRVar17->m_useCount = uVar10;
@@ -16402,7 +16448,7 @@ joined_r0x000142332c12:
           pRVar15[-1].m_location = pcVar3;
           pRVar15[-1].m_refAddr = pvVar1;
           pRVar15 = pRVar17;
-          pRVar19 = pRVar20;
+          _Mid = pRVar19;
           pRVar17 = pRVar18;
         }
         else {
@@ -16438,8 +16484,8 @@ joined_r0x000142332c12:
       }
       goto joined_r0x000142332bc3;
     }
-    if (pRVar14->m_lastUsed <= pRVar19->m_lastUsed) {
-      if (pRVar14->m_lastUsed < pRVar19->m_lastUsed) goto joined_r0x000142332c12;
+    if (pRVar14->m_lastUsed <= _Mid->m_lastUsed) {
+      if (pRVar14->m_lastUsed < _Mid->m_lastUsed) goto joined_r0x000142332c12;
       if (pRVar15 != pRVar14) {
         uVar4 = pRVar14->m_lastUsed;
         uVar5 = pRVar14->m_useCount;
@@ -16479,8 +16525,7 @@ joined_r0x000142332c12:
 
 void __cdecl
 std::_Sort_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-          (uint *param_1,uint *param_2,long64 param_3,
-          _Ref_fn<R_RT_Tracking_AllocRecordIndexLess> param_4)
+          (uint *_First,uint *_Last,long64 _Ideal,_Ref_fn<R_RT_Tracking_AllocRecordIndexLess> _Pred)
 
 {
   uint *puVar1;
@@ -16495,32 +16540,31 @@ std::_Sort_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexL
   uint *local_res10;
   pair<unsigned_int_*,unsigned_int_*> local_48;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar4 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar4 = lVar4 >> 2;
     if (lVar4 < 0x21) {
 LAB_142333455:
-      if (((1 < lVar4) && (param_1 != param_2)) && (puVar7 = param_1 + 1, puVar7 != param_2)) {
+      if (((1 < lVar4) && (_First != _Last)) && (puVar7 = _First + 1, puVar7 != _Last)) {
         _Size = 4;
         do {
           uVar2 = *puVar7;
-          bVar3 = (*(param_4._Fn)->m_AllocRecordIndexLess)
-                            (uVar2,*param_1,(param_4._Fn)->m_allocRecords);
+          bVar3 = (*(_Pred._Fn)->m_AllocRecordIndexLess)(uVar2,*_First,(_Pred._Fn)->m_allocRecords);
           if (bVar3) {
-            memmove(param_1 + 1,param_1,_Size);
-            *param_1 = uVar2;
+            memmove(_First + 1,_First,_Size);
+            *_First = uVar2;
           }
           else {
-            bVar3 = (*(param_4._Fn)->m_AllocRecordIndexLess)
-                              (uVar2,*(uint *)((longlong)param_1 + (_Size - 4)),
-                               (param_4._Fn)->m_allocRecords);
-            puVar1 = (uint *)((longlong)param_1 + (_Size - 4));
+            bVar3 = (*(_Pred._Fn)->m_AllocRecordIndexLess)
+                              (uVar2,*(uint *)((longlong)_First + (_Size - 4)),
+                               (_Pred._Fn)->m_allocRecords);
+            puVar1 = (uint *)((longlong)_First + (_Size - 4));
             puVar6 = puVar7;
             while (puVar5 = puVar1, bVar3 != false) {
               *puVar6 = *puVar5;
-              bVar3 = (*(param_4._Fn)->m_AllocRecordIndexLess)
-                                (uVar2,puVar5[-1],(param_4._Fn)->m_allocRecords);
+              bVar3 = (*(_Pred._Fn)->m_AllocRecordIndexLess)
+                                (uVar2,puVar5[-1],(_Pred._Fn)->m_allocRecords);
               puVar1 = puVar5 + -1;
               puVar6 = puVar5;
             }
@@ -16528,88 +16572,88 @@ LAB_142333455:
           }
           puVar7 = puVar7 + 1;
           _Size = _Size + 4;
-        } while (puVar7 != param_2);
+        } while (puVar7 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
-        uVar8 = (longlong)param_2 - (longlong)param_1 >> 2;
-        puVar7 = (uint *)((longlong)param_2 - (longlong)param_1 >> 3);
+        uVar8 = (longlong)_Last - (longlong)_First >> 2;
+        puVar7 = (uint *)((longlong)_Last - (longlong)_First >> 3);
         if (0 < (longlong)puVar7) {
           puVar6 = (uint *)((longlong)(uVar8 - 1) >> 1);
           local_48.first = puVar6;
           do {
-            uVar2 = param_1[(longlong)puVar7 + -1];
+            uVar2 = _First[(longlong)puVar7 + -1];
             puVar7 = (uint *)((longlong)puVar7 + -1);
             puVar1 = puVar7;
             while ((longlong)puVar1 < (longlong)puVar6) {
               lVar4 = (longlong)puVar1 * 2;
               puVar5 = (uint *)(lVar4 + 2);
-              bVar3 = (*(param_4._Fn)->m_AllocRecordIndexLess)
-                                (param_1[(longlong)puVar5],param_1[lVar4 + 1],
-                                 (param_4._Fn)->m_allocRecords);
+              bVar3 = (*(_Pred._Fn)->m_AllocRecordIndexLess)
+                                (_First[(longlong)puVar5],_First[lVar4 + 1],
+                                 (_Pred._Fn)->m_allocRecords);
               if (bVar3) {
                 puVar5 = (uint *)(lVar4 + 1);
               }
-              param_1[(longlong)puVar1] = param_1[(longlong)puVar5];
+              _First[(longlong)puVar1] = _First[(longlong)puVar5];
               puVar1 = puVar5;
             }
             if ((puVar1 == puVar6) && ((uVar8 & 1) == 0)) {
-              param_1[(longlong)puVar1] = param_1[uVar8 - 1];
+              _First[(longlong)puVar1] = _First[uVar8 - 1];
               puVar1 = (uint *)(uVar8 - 1);
             }
             while ((longlong)puVar7 < (longlong)puVar1) {
               puVar5 = (uint *)((longlong)puVar1 + -1 >> 1);
-              bVar3 = (*(param_4._Fn)->m_AllocRecordIndexLess)
-                                (param_1[(longlong)puVar5],uVar2,(param_4._Fn)->m_allocRecords);
+              bVar3 = (*(_Pred._Fn)->m_AllocRecordIndexLess)
+                                (_First[(longlong)puVar5],uVar2,(_Pred._Fn)->m_allocRecords);
               puVar6 = local_48.first;
               if (!bVar3) break;
-              param_1[(longlong)puVar1] = param_1[(longlong)puVar5];
+              _First[(longlong)puVar1] = _First[(longlong)puVar5];
               puVar1 = puVar5;
             }
-            param_1[(longlong)puVar1] = uVar2;
-            param_2 = local_res10;
+            _First[(longlong)puVar1] = uVar2;
+            _Last = local_res10;
           } while (0 < (longlong)puVar7);
         }
         if ((longlong)uVar8 < 2) {
           return;
         }
-        puVar7 = param_2 + -1;
+        puVar7 = _Last + -1;
         do {
           if (1 < (longlong)uVar8) {
             local_res10 = (uint *)CONCAT44(local_res10._4_4_,*puVar7);
-            *puVar7 = *param_1;
+            *puVar7 = *_First;
             _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-                      (param_1,0,(longlong)puVar7 - (longlong)param_1 >> 2,(uint *)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)puVar7 - (longlong)_First >> 2,(uint *)&local_res10,_Pred)
+            ;
           }
           puVar7 = puVar7 + -1;
-          uVar8 = (4 - (longlong)param_1) + (longlong)puVar7 >> 2;
+          uVar8 = (4 - (longlong)_First) + (longlong)puVar7 >> 2;
         } while (1 < (longlong)uVar8);
         return;
       }
       goto LAB_142333455;
     }
     _Partition_by_median_guess_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-              (&local_48,param_1,param_2,param_4);
+              (&local_48,_First,_Last,_Pred);
     puVar6 = local_48.second;
     puVar7 = local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_48.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_48.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = puVar6;
-      puVar7 = param_2;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = puVar6;
+      puVar7 = _Last;
     }
     else {
       _Sort_unchecked<unsigned_int_*,std::_Ref_fn<R_RT_Tracking_AllocRecordIndexLess>_>
-                (local_48.second,param_2,param_3,param_4);
+                (local_48.second,_Last,_Ideal,_Pred);
       local_res10 = puVar7;
     }
-    lVar4 = (longlong)puVar7 - (longlong)param_1;
-    param_2 = puVar7;
+    lVar4 = (longlong)puVar7 - (longlong)_First;
+    _Last = puVar7;
   } while( true );
 }
 
@@ -16623,8 +16667,8 @@ LAB_142333455:
 void __cdecl
 std::
 _Sort_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-          (R_RT_Tracking_ImageRefRecord *param_1,R_RT_Tracking_ImageRefRecord *param_2,
-          long64 param_3,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord> param_4)
+          (R_RT_Tracking_ImageRefRecord *_First,R_RT_Tracking_ImageRefRecord *_Last,long64 _Ideal,
+          R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord> _Pred)
 
 {
   R_RT_Tracking_ImageRefRecord *pRVar1;
@@ -16671,12 +16715,12 @@ _Sort_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_T
   undefined1 uStack_32;
   undefined1 uStack_31;
   
-  lVar21 = (longlong)param_2 - (longlong)param_1;
+  lVar21 = (longlong)_Last - (longlong)_First;
   do {
     lVar21 = lVar21 / 0x18;
     if (lVar21 < 0x21) {
 LAB_142333c4a:
-      if (((1 < lVar21) && (param_1 != param_2)) && (pRVar18 = param_1 + 1, pRVar18 != param_2)) {
+      if (((1 < lVar21) && (_First != _Last)) && (pRVar18 = _First + 1, pRVar18 != _Last)) {
         _Size = 0x18;
         pRVar17 = pRVar18;
         do {
@@ -16699,15 +16743,15 @@ LAB_142333c4a:
           uStack_31 = *(undefined1 *)((longlong)&pRVar17->m_location + 7);
           pRStack_50 = (R_RT_Tracking_ImageRefRecord *)pRVar17->m_location;
           pvVar2 = pRVar17->m_refAddr;
-          if (bStack_3f < param_1->m_lastUsed) {
-            memmove(pRVar18,param_1,_Size);
-            *(R_RT_Tracking_ImageRefRecord **)param_1 = local_58;
-            param_1->m_location = (char *)pRStack_50;
-            param_1->m_refAddr = pvVar2;
+          if (bStack_3f < _First->m_lastUsed) {
+            memmove(pRVar18,_First,_Size);
+            *(R_RT_Tracking_ImageRefRecord **)_First = local_58;
+            _First->m_location = (char *)pRStack_50;
+            _First->m_refAddr = pvVar2;
           }
           else {
             bVar3 = *(byte *)((_Size - 0x2f) + (longlong)pRVar18);
-            pRVar16 = (R_RT_Tracking_ImageRefRecord *)(&param_1[-1].m_refType + _Size);
+            pRVar16 = (R_RT_Tracking_ImageRefRecord *)(&_First[-1].m_refType + _Size);
             pRVar1 = pRVar17;
             while (pRVar11 = pRVar16, bStack_3f < bVar3) {
               uVar12 = pRVar11->m_lastUsed;
@@ -16746,19 +16790,19 @@ LAB_142333c4a:
           }
           pRVar17 = pRVar17 + 1;
           _Size = _Size + 0x18;
-        } while (pRVar17 != param_2);
+        } while (pRVar17 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar21) {
-        lVar21 = ((longlong)param_2 - (longlong)param_1) / 6 +
-                 ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+        lVar21 = ((longlong)_Last - (longlong)_First) / 6 +
+                 ((longlong)_Last - (longlong)_First >> 0x3f);
         uVar23 = (lVar21 >> 2) - (lVar21 >> 0x3f);
         lVar21 = (longlong)uVar23 >> 1;
         if (0 < lVar21) {
           lVar19 = (longlong)(uVar23 - 1) >> 1;
-          pRVar18 = param_1 + lVar21;
+          pRVar18 = _First + lVar21;
           do {
             lVar21 = lVar21 + -1;
             pRVar17 = pRVar18 + -1;
@@ -16772,100 +16816,100 @@ LAB_142333c4a:
             lVar20 = lVar21;
             while (lVar20 < lVar19) {
               lVar22 = (2 - (ulonglong)
-                            (param_1[lVar20 * 2 + 2].m_lastUsed < param_1[lVar20 * 2 + 1].m_lastUsed
-                            )) + lVar20 * 2;
-              pRVar18 = param_1 + lVar22;
+                            (_First[lVar20 * 2 + 2].m_lastUsed < _First[lVar20 * 2 + 1].m_lastUsed))
+                       + lVar20 * 2;
+              pRVar18 = _First + lVar22;
               uVar12 = pRVar18->m_lastUsed;
               uVar13 = pRVar18->m_useCount;
               <Var14 = pRVar18->m_context;
               uVar15 = *(undefined2 *)&pRVar18->field_0x6;
               pcVar10 = pRVar18->m_location;
-              pRVar1 = param_1 + lVar20;
+              pRVar1 = _First + lVar20;
               pRVar1->m_refType = pRVar18->m_refType;
               pRVar1->m_lastUsed = uVar12;
               pRVar1->m_useCount = uVar13;
               pRVar1->m_context = <Var14;
               *(undefined2 *)&pRVar1->field_0x6 = uVar15;
               pRVar1->m_location = pcVar10;
-              param_1[lVar20].m_refAddr = param_1[lVar22].m_refAddr;
+              _First[lVar20].m_refAddr = _First[lVar22].m_refAddr;
               lVar20 = lVar22;
             }
             if ((lVar20 == lVar19) && ((uVar23 & 1) == 0)) {
-              pRVar1 = param_1 + (uVar23 - 1);
+              pRVar1 = _First + (uVar23 - 1);
               uVar12 = pRVar1->m_lastUsed;
               uVar13 = pRVar1->m_useCount;
               <Var14 = pRVar1->m_context;
               uVar15 = *(undefined2 *)&pRVar1->field_0x6;
               pcVar10 = pRVar1->m_location;
-              pRVar18 = param_1 + lVar20;
+              pRVar18 = _First + lVar20;
               pRVar18->m_refType = pRVar1->m_refType;
               pRVar18->m_lastUsed = uVar12;
               pRVar18->m_useCount = uVar13;
               pRVar18->m_context = <Var14;
               *(undefined2 *)&pRVar18->field_0x6 = uVar15;
               pRVar18->m_location = pcVar10;
-              param_1[lVar20].m_refAddr = param_1[uVar23 - 1].m_refAddr;
+              _First[lVar20].m_refAddr = _First[uVar23 - 1].m_refAddr;
               lVar20 = uVar23 - 1;
             }
             if (lVar21 < lVar20) {
               do {
                 lVar22 = lVar20 + -1 >> 1;
-                pRVar18 = param_1 + lVar22;
-                if ((byte)uVar5 <= param_1[lVar22].m_lastUsed) break;
+                pRVar18 = _First + lVar22;
+                if ((byte)uVar5 <= _First[lVar22].m_lastUsed) break;
                 uVar12 = pRVar18->m_lastUsed;
                 uVar13 = pRVar18->m_useCount;
                 <Var14 = pRVar18->m_context;
                 uVar15 = *(undefined2 *)&pRVar18->field_0x6;
                 pcVar10 = pRVar18->m_location;
-                pRVar1 = param_1 + lVar20;
+                pRVar1 = _First + lVar20;
                 pRVar1->m_refType = pRVar18->m_refType;
                 pRVar1->m_lastUsed = uVar12;
                 pRVar1->m_useCount = uVar13;
                 pRVar1->m_context = <Var14;
                 *(undefined2 *)&pRVar1->field_0x6 = uVar15;
                 pRVar1->m_location = pcVar10;
-                param_1[lVar20].m_refAddr = pRVar18->m_refAddr;
+                _First[lVar20].m_refAddr = pRVar18->m_refAddr;
                 lVar20 = lVar22;
               } while (lVar21 < lVar22);
             }
-            pRVar18 = param_1 + lVar20;
+            pRVar18 = _First + lVar20;
             pRVar18->m_refType = uVar4;
             pRVar18->m_lastUsed = uVar5;
             pRVar18->m_useCount = uVar6;
             pRVar18->m_context = (<unnamed_type_m_context>)uVar7;
             *(undefined2 *)&pRVar18->field_0x6 = uVar8;
             pRVar18->m_location = pcVar9;
-            param_1[lVar20].m_refAddr = pvVar2;
+            _First[lVar20].m_refAddr = pvVar2;
             pRVar18 = pRVar17;
           } while (0 < lVar21);
         }
         if ((longlong)uVar23 < 2) {
           return;
         }
-        pRVar18 = param_2 + -1;
+        pRVar18 = _Last + -1;
         do {
           if (1 < (longlong)uVar23) {
             local_58 = *(R_RT_Tracking_ImageRefRecord **)pRVar18;
             pRStack_50 = (R_RT_Tracking_ImageRefRecord *)pRVar18->m_location;
             local_48 = pRVar18->m_refAddr;
-            uVar12 = param_1->m_lastUsed;
-            uVar13 = param_1->m_useCount;
-            <Var14 = param_1->m_context;
-            uVar15 = *(undefined2 *)&param_1->field_0x6;
-            pcVar9 = param_1->m_location;
-            pRVar18->m_refType = param_1->m_refType;
+            uVar12 = _First->m_lastUsed;
+            uVar13 = _First->m_useCount;
+            <Var14 = _First->m_context;
+            uVar15 = *(undefined2 *)&_First->field_0x6;
+            pcVar9 = _First->m_location;
+            pRVar18->m_refType = _First->m_refType;
             pRVar18->m_lastUsed = uVar12;
             pRVar18->m_useCount = uVar13;
             pRVar18->m_context = <Var14;
             *(undefined2 *)&pRVar18->field_0x6 = uVar15;
             pRVar18->m_location = pcVar9;
-            pRVar18->m_refAddr = param_1->m_refAddr;
+            pRVar18->m_refAddr = _First->m_refAddr;
             _Pop_heap_hole_by_index<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_ImageRefRecord,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-                      (param_1,0,((longlong)pRVar18 - (longlong)param_1) / 0x18,
-                       (R_RT_Tracking_ImageRefRecord *)&local_58,param_4);
+                      (_First,0,((longlong)pRVar18 - (longlong)_First) / 0x18,
+                       (R_RT_Tracking_ImageRefRecord *)&local_58,_Pred);
           }
           pRVar18 = pRVar18 + -1;
-          uVar23 = ((longlong)pRVar18 + (0x18 - (longlong)param_1)) / 0x18;
+          uVar23 = ((longlong)pRVar18 + (0x18 - (longlong)_First)) / 0x18;
         } while (1 < (longlong)uVar23);
         return;
       }
@@ -16873,24 +16917,24 @@ LAB_142333c4a:
     }
     _Partition_by_median_guess_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
               ((pair<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_ImageRefRecord_*> *)&local_58,
-               param_1,param_2,param_4);
+               _First,_Last,_Pred);
     pRVar17 = pRStack_50;
     pRVar18 = local_58;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar21 = ((longlong)param_2 - (longlong)pRStack_50) / 6 +
-             ((longlong)param_2 - (longlong)pRStack_50 >> 0x3f);
-    if (((longlong)local_58 - (longlong)param_1) / 0x18 < (lVar21 >> 2) - (lVar21 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar21 = ((longlong)_Last - (longlong)pRStack_50) / 6 +
+             ((longlong)_Last - (longlong)pRStack_50 >> 0x3f);
+    if (((longlong)local_58 - (longlong)_First) / 0x18 < (lVar21 >> 2) - (lVar21 >> 0x3f)) {
       _Sort_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-                (param_1,local_58,param_3,param_4);
-      param_1 = pRVar17;
-      pRVar18 = param_2;
+                (_First,local_58,_Ideal,_Pred);
+      _First = pRVar17;
+      pRVar18 = _Last;
     }
     else {
       _Sort_unchecked<R_RT_Tracking_ImageRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_ImageRefRecord>_>
-                (pRStack_50,param_2,param_3,param_4);
+                (pRStack_50,_Last,_Ideal,_Pred);
     }
-    lVar21 = (longlong)pRVar18 - (longlong)param_1;
-    param_2 = pRVar18;
+    lVar21 = (longlong)pRVar18 - (longlong)_First;
+    _Last = pRVar18;
   } while( true );
 }
 
@@ -16900,8 +16944,8 @@ LAB_142333c4a:
 void __cdecl
 std::
 _Sort_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-          (R_RT_Tracking_SurfaceRefRecord *param_1,R_RT_Tracking_SurfaceRefRecord *param_2,
-          long64 param_3,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord> param_4)
+          (R_RT_Tracking_SurfaceRefRecord *_First,R_RT_Tracking_SurfaceRefRecord *_Last,
+          long64 _Ideal,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord> _Pred)
 
 {
   byte bVar1;
@@ -16949,12 +16993,12 @@ _Sort_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT
   undefined1 uStack_1a;
   undefined1 uStack_19;
   
-  lVar22 = (longlong)param_2 - (longlong)param_1;
+  lVar22 = (longlong)_Last - (longlong)_First;
   do {
     lVar26 = lVar22 >> 4;
     if (lVar26 < 0x21) {
 LAB_142334255:
-      if (((1 < lVar26) && (param_1 != param_2)) && (pRVar20 = param_1 + 1, pRVar20 != param_2)) {
+      if (((1 < lVar26) && (_First != _Last)) && (pRVar20 = _First + 1, pRVar20 != _Last)) {
         _Size = 0x10;
         pRVar19 = pRVar20;
         do {
@@ -16979,17 +17023,17 @@ LAB_142334255:
           uStack_1a = *(undefined1 *)((longlong)&pRVar19->m_location + 6);
           uStack_19 = *(undefined1 *)((longlong)&pRVar19->m_location + 7);
           local_38.m_location = pRVar19->m_location;
-          if (bStack_27 < param_1->m_lastUsed) {
-            memmove(pRVar20,param_1,_Size);
-            param_1->m_colorRtIndex = local_38.m_colorRtIndex;
-            param_1->m_lastUsed = local_38.m_lastUsed;
-            param_1->m_useCount = local_38.m_useCount;
-            *(undefined4 *)&param_1->field_0x4 = local_38._4_4_;
-            param_1->m_location = local_38.m_location;
+          if (bStack_27 < _First->m_lastUsed) {
+            memmove(pRVar20,_First,_Size);
+            _First->m_colorRtIndex = local_38.m_colorRtIndex;
+            _First->m_lastUsed = local_38.m_lastUsed;
+            _First->m_useCount = local_38.m_useCount;
+            *(undefined4 *)&_First->field_0x4 = local_38._4_4_;
+            _First->m_location = local_38.m_location;
           }
           else {
-            bVar1 = *(byte *)((longlong)param_1 + (_Size - 0xf));
-            pRVar17 = (R_RT_Tracking_SurfaceRefRecord *)(&param_1[-1].m_colorRtIndex + _Size);
+            bVar1 = *(byte *)((longlong)_First + (_Size - 0xf));
+            pRVar17 = (R_RT_Tracking_SurfaceRefRecord *)(&_First[-1].m_colorRtIndex + _Size);
             pRVar21 = pRVar19;
             while (pRVar18 = pRVar17, bStack_27 < bVar1) {
               uVar8 = pRVar18->m_lastUsed;
@@ -17024,17 +17068,17 @@ LAB_142334255:
           }
           pRVar19 = pRVar19 + 1;
           _Size = _Size + 0x10;
-        } while (pRVar19 != param_2);
+        } while (pRVar19 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar26) {
-        uVar25 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar22 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar25 = (longlong)_Last - (longlong)_First >> 4;
+        lVar22 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar22) {
           lVar26 = (longlong)(uVar25 - 1) >> 1;
-          pRVar20 = param_1 + lVar22;
+          pRVar20 = _First + lVar22;
           do {
             lVar22 = lVar22 + -1;
             pRVar19 = pRVar20 + -1;
@@ -17046,14 +17090,14 @@ LAB_142334255:
             lVar24 = lVar22;
             while (lVar24 < lVar26) {
               lVar16 = (2 - (ulonglong)
-                            (param_1[lVar24 * 2 + 2].m_lastUsed < param_1[lVar24 * 2 + 1].m_lastUsed
-                            )) + lVar24 * 2;
-              pRVar20 = param_1 + lVar16;
+                            (_First[lVar24 * 2 + 2].m_lastUsed < _First[lVar24 * 2 + 1].m_lastUsed))
+                       + lVar24 * 2;
+              pRVar20 = _First + lVar16;
               uVar8 = pRVar20->m_lastUsed;
               uVar9 = pRVar20->m_useCount;
               uVar10 = *(undefined4 *)&pRVar20->field_0x4;
               pcVar3 = pRVar20->m_location;
-              pRVar21 = param_1 + lVar24;
+              pRVar21 = _First + lVar24;
               pRVar21->m_colorRtIndex = pRVar20->m_colorRtIndex;
               pRVar21->m_lastUsed = uVar8;
               pRVar21->m_useCount = uVar9;
@@ -17062,12 +17106,12 @@ LAB_142334255:
               lVar24 = lVar16;
             }
             if ((lVar24 == lVar26) && ((uVar25 & 1) == 0)) {
-              pRVar20 = param_1 + (uVar25 - 1);
+              pRVar20 = _First + (uVar25 - 1);
               uVar8 = pRVar20->m_lastUsed;
               uVar9 = pRVar20->m_useCount;
               uVar10 = *(undefined4 *)&pRVar20->field_0x4;
               pcVar3 = pRVar20->m_location;
-              pRVar21 = param_1 + lVar24;
+              pRVar21 = _First + lVar24;
               pRVar21->m_colorRtIndex = pRVar20->m_colorRtIndex;
               pRVar21->m_lastUsed = uVar8;
               pRVar21->m_useCount = uVar9;
@@ -17078,13 +17122,13 @@ LAB_142334255:
             if (lVar22 < lVar24) {
               do {
                 lVar16 = lVar24 + -1 >> 1;
-                if ((byte)uVar5 <= param_1[lVar16].m_lastUsed) break;
-                pRVar20 = param_1 + lVar16;
+                if ((byte)uVar5 <= _First[lVar16].m_lastUsed) break;
+                pRVar20 = _First + lVar16;
                 uVar8 = pRVar20->m_lastUsed;
                 uVar9 = pRVar20->m_useCount;
                 uVar10 = *(undefined4 *)&pRVar20->field_0x4;
                 pcVar3 = pRVar20->m_location;
-                pRVar21 = param_1 + lVar24;
+                pRVar21 = _First + lVar24;
                 pRVar21->m_colorRtIndex = pRVar20->m_colorRtIndex;
                 pRVar21->m_lastUsed = uVar8;
                 pRVar21->m_useCount = uVar9;
@@ -17093,7 +17137,7 @@ LAB_142334255:
                 lVar24 = lVar16;
               } while (lVar22 < lVar16);
             }
-            pRVar20 = param_1 + lVar24;
+            pRVar20 = _First + lVar24;
             pRVar20->m_colorRtIndex = uVar4;
             pRVar20->m_lastUsed = uVar5;
             pRVar20->m_useCount = uVar6;
@@ -17105,7 +17149,7 @@ LAB_142334255:
         if ((longlong)uVar25 < 2) {
           return;
         }
-        pRVar20 = param_2 + -1;
+        pRVar20 = _Last + -1;
         do {
           if (1 < (longlong)uVar25) {
             local_38.m_colorRtIndex = pRVar20->m_colorRtIndex;
@@ -17113,47 +17157,47 @@ LAB_142334255:
             local_38.m_useCount = pRVar20->m_useCount;
             local_38._4_4_ = *(undefined4 *)&pRVar20->field_0x4;
             local_38.m_location = pRVar20->m_location;
-            uVar8 = param_1->m_lastUsed;
-            uVar9 = param_1->m_useCount;
-            uVar10 = *(undefined4 *)&param_1->field_0x4;
-            pcVar2 = param_1->m_location;
-            pRVar20->m_colorRtIndex = param_1->m_colorRtIndex;
+            uVar8 = _First->m_lastUsed;
+            uVar9 = _First->m_useCount;
+            uVar10 = *(undefined4 *)&_First->field_0x4;
+            pcVar2 = _First->m_location;
+            pRVar20->m_colorRtIndex = _First->m_colorRtIndex;
             pRVar20->m_lastUsed = uVar8;
             pRVar20->m_useCount = uVar9;
             *(undefined4 *)&pRVar20->field_0x4 = uVar10;
             pRVar20->m_location = pcVar2;
             _Pop_heap_hole_by_index<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_SurfaceRefRecord,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-                      (param_1,0,(longlong)pRVar20 - (longlong)param_1 >> 4,&local_38,param_4);
+                      (_First,0,(longlong)pRVar20 - (longlong)_First >> 4,&local_38,_Pred);
           }
           pRVar20 = pRVar20 + -1;
-          uVar25 = (longlong)pRVar20 + (0x10 - (longlong)param_1) >> 4;
+          uVar25 = (longlong)pRVar20 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar25);
         return;
       }
       goto LAB_142334255;
     }
-    pRVar19 = param_1 + (lVar22 >> 5);
+    pRVar19 = _First + (lVar22 >> 5);
     _Guess_median_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-              (param_1,pRVar19,param_2 + -1,param_4);
+              (_First,pRVar19,_Last + -1,_Pred);
     pRVar20 = pRVar19 + 1;
-    for (; param_1 < pRVar19; pRVar19 = pRVar19 + -1) {
+    for (; _First < pRVar19; pRVar19 = pRVar19 + -1) {
       if ((pRVar19[-1].m_lastUsed < pRVar19->m_lastUsed) ||
          (pRVar19->m_lastUsed < pRVar19[-1].m_lastUsed)) break;
     }
     pRVar21 = pRVar20;
     pRVar17 = pRVar19;
-    if (pRVar20 < param_2) {
+    if (pRVar20 < _Last) {
       do {
         pRVar21 = pRVar20;
         if ((pRVar20->m_lastUsed < pRVar19->m_lastUsed) ||
            (pRVar19->m_lastUsed < pRVar20->m_lastUsed)) break;
         pRVar20 = pRVar20 + 1;
         pRVar21 = pRVar20;
-      } while (pRVar20 < param_2);
+      } while (pRVar20 < _Last);
     }
 joined_r0x0001423340e0:
     pRVar18 = pRVar17;
-    if (pRVar20 < param_2) {
+    if (pRVar20 < _Last) {
       if (pRVar20->m_lastUsed <= pRVar19->m_lastUsed) {
         if (pRVar20->m_lastUsed < pRVar19->m_lastUsed) goto joined_r0x00014233411a;
         if (pRVar21 != pRVar20) {
@@ -17183,7 +17227,7 @@ joined_r0x0001423340e0:
       goto joined_r0x0001423340e0;
     }
 joined_r0x00014233411a:
-    for (; param_1 < pRVar17; pRVar17 = pRVar17 + -1) {
+    for (; _First < pRVar17; pRVar17 = pRVar17 + -1) {
       pRVar15 = pRVar18 + -1;
       pRVar23 = pRVar19;
       if (pRVar19->m_lastUsed <= pRVar18[-1].m_lastUsed) {
@@ -17214,9 +17258,9 @@ joined_r0x00014233411a:
       pRVar19 = pRVar23;
       pRVar18 = pRVar15;
     }
-    if (pRVar17 != param_1) {
+    if (pRVar17 != _First) {
       pRVar18 = pRVar17 + -1;
-      if (pRVar20 == param_2) {
+      if (pRVar20 == _Last) {
         pRVar23 = pRVar19 + -1;
         if (pRVar18 != pRVar23) {
           uVar8 = pRVar23->m_lastUsed;
@@ -17288,7 +17332,7 @@ joined_r0x00014233411a:
       }
       goto joined_r0x0001423340e0;
     }
-    if (pRVar20 != param_2) {
+    if (pRVar20 != _Last) {
       if (pRVar21 != pRVar20) {
         uVar8 = pRVar21->m_lastUsed;
         uVar9 = pRVar21->m_useCount;
@@ -17334,20 +17378,20 @@ joined_r0x00014233411a:
       pRVar19 = pRVar19 + 1;
       goto joined_r0x0001423340e0;
     }
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)pRVar19 - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)pRVar21 & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)pRVar19 - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)pRVar21 & 0xfffffffffffffff0U)) {
       _Sort_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-                (param_1,pRVar19,param_3,param_4);
-      param_1 = pRVar21;
-      pRVar19 = param_2;
+                (_First,pRVar19,_Ideal,_Pred);
+      _First = pRVar21;
+      pRVar19 = _Last;
     }
     else {
       _Sort_unchecked<R_RT_Tracking_SurfaceRefRecord_*,R_RT_Tracking_LastUsedLess<R_RT_Tracking_SurfaceRefRecord>_>
-                (pRVar21,param_2,param_3,param_4);
+                (pRVar21,_Last,_Ideal,_Pred);
     }
-    lVar22 = (longlong)pRVar19 - (longlong)param_1;
-    param_2 = pRVar19;
+    lVar22 = (longlong)pRVar19 - (longlong)_First;
+    _Last = pRVar19;
   } while( true );
 }
 

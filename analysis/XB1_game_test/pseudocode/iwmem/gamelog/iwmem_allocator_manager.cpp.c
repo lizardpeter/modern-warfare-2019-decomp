@@ -21,20 +21,20 @@ void __cdecl _dynamic_initializer_for__s_iwMemAllocatorManager__(void)
 
 // 140B2FC20  IsParentOf  (iwmem/gamelog/iwmem_allocator_manager.cpp:56)
 
-bool __cdecl AllocatorSortFunctor::IsParentOf(IWMemAllocator *param_1,IWMemAllocator *param_2)
+bool __cdecl AllocatorSortFunctor::IsParentOf(IWMemAllocator *alloc1,IWMemAllocator *alloc2)
 
 {
   while( true ) {
-    if (param_2 == (IWMemAllocator *)0x0) {
+    if (alloc2 == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                          ,0x39,ASSERT_TYPE_ASSERT,"(alloc2)","%s");
     }
-    if (param_1 == (IWMemAllocator *)0x0) break;
-    if (param_1 == param_2) {
+    if (alloc1 == (IWMemAllocator *)0x0) break;
+    if (alloc1 == alloc2) {
       return true;
     }
-    param_1 = IWMemAllocator::GetParentAllocator(param_1);
+    alloc1 = IWMemAllocator::GetParentAllocator(alloc1);
   }
   return false;
 }
@@ -44,36 +44,36 @@ bool __cdecl AllocatorSortFunctor::IsParentOf(IWMemAllocator *param_1,IWMemAlloc
 
 bool __thiscall
 AllocatorSortFunctor::operator()
-          (AllocatorSortFunctor *this,IWMemAllocator *param_1,IWMemAllocator *param_2)
+          (AllocatorSortFunctor *this,IWMemAllocator *first,IWMemAllocator *second)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   bool bVar3;
   
-  if (param_1 == (IWMemAllocator *)0x0) {
+  if (first == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                        ,0x4a,ASSERT_TYPE_ASSERT,"(first)","%s");
   }
-  if (param_2 == (IWMemAllocator *)0x0) {
+  if (second == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                        ,0x4b,ASSERT_TYPE_ASSERT,"(second)","%s");
   }
-  uVar1 = (param_1->m_ownedRange).m_address;
-  uVar2 = (param_2->m_ownedRange).m_address;
+  uVar1 = (first->m_ownedRange).m_address;
+  uVar2 = (second->m_ownedRange).m_address;
   if (uVar1 < uVar2) {
     return true;
   }
-  if ((uVar1 == uVar2) && (bVar3 = IsParentOf(param_1,param_2), !bVar3)) {
-    bVar3 = IsParentOf(param_2,param_1);
+  if ((uVar1 == uVar2) && (bVar3 = IsParentOf(first,second), !bVar3)) {
+    bVar3 = IsParentOf(second,first);
     if (!bVar3) {
-      if ((int)param_2->m_type <= (int)param_1->m_type) {
-        if ((int)param_2->m_type < (int)param_1->m_type) {
+      if ((int)second->m_type <= (int)first->m_type) {
+        if ((int)second->m_type < (int)first->m_type) {
           return false;
         }
-        return param_1 < param_2;
+        return first < second;
       }
     }
     return true;
@@ -85,7 +85,7 @@ AllocatorSortFunctor::operator()
 // 140B2F290  IWMem_AllocatorManager_ChooseParent  (iwmem/gamelog/iwmem_allocator_manager.cpp:195)
 // global s_iwMemAllocatorManager 149e97da0 HighGlobal uint (4)
 
-void __cdecl IWMem_AllocatorManager_ChooseParent(IWMemAllocator *param_1)
+void __cdecl IWMem_AllocatorManager_ChooseParent(IWMemAllocator *allocator)
 
 {
   IWMemAllocator *this;
@@ -99,15 +99,15 @@ void __cdecl IWMem_AllocatorManager_ChooseParent(IWMemAllocator *param_1)
   uint uVar8;
   IWMemAllocator *pIVar9;
   
-  pIVar6 = IWMemAllocator::GetParentAllocator(param_1);
+  pIVar6 = IWMemAllocator::GetParentAllocator(allocator);
   if (pIVar6 != (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                        ,0xc4,ASSERT_TYPE_ASSERT,"(allocator.GetParentAllocator() == nullptr)","%s");
   }
   if (s_iwMemAllocatorManager.allocatorCount != 0) {
-    uVar3 = (param_1->m_ownedRange).m_address;
-    uVar4 = (param_1->m_ownedRange).m_size;
+    uVar3 = (allocator->m_ownedRange).m_address;
+    uVar4 = (allocator->m_ownedRange).m_size;
     pIVar9 = (IWMemAllocator *)0x0;
     pIVar6 = pIVar9;
     if (s_iwMemAllocatorManager.allocatorCount != 0) {
@@ -119,15 +119,15 @@ void __cdecl IWMem_AllocatorManager_ChooseParent(IWMemAllocator *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                              ,0x74,ASSERT_TYPE_ASSERT,"(&proposed != curChoice)","%s");
         }
-        if (param_1 != this) {
+        if (allocator != this) {
           uVar7 = (this->m_ownedRange).m_address;
           uVar2 = (this->m_ownedRange).m_size;
           bVar5 = IWMemAllocator::TestFlag(this,UnknownOwnedRange);
           if (((!bVar5) && (bVar5 = IWMemAllocator::TestFlag(this,IWMemInternal), !bVar5)) &&
              (this->m_type != FreeMemory)) {
-            uVar1 = (param_1->m_ownedRange).m_address;
+            uVar1 = (allocator->m_ownedRange).m_address;
             if (((uVar7 <= uVar1) && (uVar7 = uVar7 + uVar2, uVar1 < uVar7)) &&
-               (uVar1 + (param_1->m_ownedRange).m_size <= uVar7)) {
+               (uVar1 + (allocator->m_ownedRange).m_size <= uVar7)) {
               if (pIVar6 != (IWMemAllocator *)0x0) {
                 uVar1 = (pIVar6->m_ownedRange).m_size;
                 uVar7 = (this->m_ownedRange).m_size;
@@ -145,7 +145,7 @@ LAB_140b2f43b:
         pIVar9 = (IWMemAllocator *)(ulonglong)uVar8;
       } while (uVar8 < s_iwMemAllocatorManager.allocatorCount);
       if (pIVar6 != (IWMemAllocator *)0x0) {
-        IWMemAllocator::AddChildAllocator(pIVar6,param_1);
+        IWMemAllocator::AddChildAllocator(pIVar6,allocator);
       }
     }
   }
@@ -170,14 +170,14 @@ void __cdecl IWMem_AllocatorManager_Init(void)
 
 IWMemAllocator * __cdecl
 IWMem_AllocatorManager_CreateAllocator
-          (uint param_1,char *param_2,IWMemAllocatorType param_3,void *param_4,ulong64 param_5)
+          (uint allocatorIndex,char *name,IWMemAllocatorType type,void *ptr,ulong64 size)
 
 {
   IWMemAllocator *this;
   AllocatorSortFunctor local_res8;
   
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorManager.addRemoveLock);
-  if (0x17f < param_1) {
+  if (0x17f < allocatorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                        ,0xf8,ASSERT_TYPE_ASSERT,
@@ -186,8 +186,8 @@ IWMem_AllocatorManager_CreateAllocator
                        "allocatorIndex doesn\'t index ARRAY_COUNT( s_iwMemAllocatorManager.allocators )\n\t%i not in [0, %i)"
                       );
   }
-  this = s_iwMemAllocatorManager.allocators + param_1;
-  IWMemAllocator::Create(this,param_2,param_3,(ulong64)param_4,param_5);
+  this = s_iwMemAllocatorManager.allocators + allocatorIndex;
+  IWMemAllocator::Create(this,name,type,(ulong64)ptr,size);
   IWMem_AllocatorManager_ChooseParent(this);
   if (0x17f < s_iwMemAllocatorManager.allocatorCount) {
                     /* WARNING: Subroutine does not return */
@@ -212,7 +212,7 @@ IWMem_AllocatorManager_CreateAllocator
 // 140B2F6C0  IWMem_AllocatorManager_DestroyAllocator  (iwmem/gamelog/iwmem_allocator_manager.cpp:273)
 // global s_iwMemAllocatorManager 149e97da0 HighGlobal uint (4)
 
-void __cdecl IWMem_AllocatorManager_DestroyAllocator(IWMemAllocator *param_1)
+void __cdecl IWMem_AllocatorManager_DestroyAllocator(IWMemAllocator *allocator)
 
 {
   uint uVar1;
@@ -229,7 +229,7 @@ void __cdecl IWMem_AllocatorManager_DestroyAllocator(IWMemAllocator *param_1)
   uVar2 = 0;
   if (s_iwMemAllocatorManager.allocatorCount != 0) {
     do {
-      if (s_iwMemAllocatorManager.sortedAllocators[uVar2] == param_1) {
+      if (s_iwMemAllocatorManager.sortedAllocators[uVar2] == allocator) {
         s_iwMemAllocatorManager.sortedAllocators[uVar2] =
              s_iwMemAllocatorManager.sortedAllocators[s_iwMemAllocatorManager.allocatorCount - 1];
         break;
@@ -243,7 +243,7 @@ void __cdecl IWMem_AllocatorManager_DestroyAllocator(IWMemAllocator *param_1)
             (s_iwMemAllocatorManager.sortedAllocators,
              s_iwMemAllocatorManager.sortedAllocators + s_iwMemAllocatorManager.allocatorCount,
              local_res10,(random_access_iterator_tag)local_res10);
-  IWMemAllocator::Destroy(param_1);
+  IWMemAllocator::Destroy(allocator);
                     /* WARNING: Could not recover jumptable at 0x000140b2f794. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   ReleaseSRWLockExclusive((PSRWLOCK)&s_iwMemAllocatorManager.addRemoveLock);
@@ -253,14 +253,14 @@ void __cdecl IWMem_AllocatorManager_DestroyAllocator(IWMemAllocator *param_1)
 
 // 140B2F7E0  IWMem_AllocatorManager_GetAllocatorByID  (iwmem/gamelog/iwmem_allocator_manager.cpp:289)
 
-IWMemAllocator * __cdecl IWMem_AllocatorManager_GetAllocatorByID(IWMemID param_1)
+IWMemAllocator * __cdecl IWMem_AllocatorManager_GetAllocatorByID(IWMemID id)
 
 {
   uint uVar1;
   
-  uVar1 = (uint)param_1.index;
+  uVar1 = (uint)id.index;
   if (uVar1 == 0) {
-    uVar1 = IWMem_DynamicID_Lookup((ulonglong)param_1 & 0xffffffffffff);
+    uVar1 = IWMem_DynamicID_Lookup((ulonglong)id & 0xffffffffffff);
   }
   if (0x17f < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -277,10 +277,10 @@ IWMemAllocator * __cdecl IWMem_AllocatorManager_GetAllocatorByID(IWMemID param_1
 
 // 140B2F880  IWMem_AllocatorManager_GetAllocatorByIndex  (iwmem/gamelog/iwmem_allocator_manager.cpp:309)
 
-IWMemAllocator * __cdecl IWMem_AllocatorManager_GetAllocatorByIndex(uint param_1)
+IWMemAllocator * __cdecl IWMem_AllocatorManager_GetAllocatorByIndex(uint index)
 
 {
-  if (0x17f < param_1) {
+  if (0x17f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                        ,0x136,ASSERT_TYPE_ASSERT,
@@ -289,18 +289,18 @@ IWMemAllocator * __cdecl IWMem_AllocatorManager_GetAllocatorByIndex(uint param_1
                        "index doesn\'t index ARRAY_COUNT( s_iwMemAllocatorManager.allocators )\n\t%i not in [0, %i)"
                       );
   }
-  return s_iwMemAllocatorManager.allocators + param_1;
+  return s_iwMemAllocatorManager.allocators + index;
 }
 
 
 // 140B2F900  IWMem_AllocatorManager_GetAllocatorIndex  (iwmem/gamelog/iwmem_allocator_manager.cpp:322)
 
-uint __cdecl IWMem_AllocatorManager_GetAllocatorIndex(IWMemAllocator *param_1)
+uint __cdecl IWMem_AllocatorManager_GetAllocatorIndex(IWMemAllocator *allocator)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (longlong)(param_1 + -0x20fda69) / 0xa0;
+  uVar1 = (longlong)(allocator + -0x20fda69) / 0xa0;
   if ((-1 < (longlong)uVar1) && (uVar1 < 0x100000000)) {
     if (0x17f < (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -322,24 +322,24 @@ uint __cdecl IWMem_AllocatorManager_GetAllocatorIndex(IWMemAllocator *param_1)
 // 140B2FA20  IWMem_AllocatorManager_GetSortedAllocatorList  (iwmem/gamelog/iwmem_allocator_manager.cpp:336)
 // global s_iwMemAllocatorManager 149e97da0 HighGlobal uint (4)
 
-uint __cdecl IWMem_AllocatorManager_GetSortedAllocatorList(IWMemAllocator **param_1,uint param_2)
+uint __cdecl IWMem_AllocatorManager_GetSortedAllocatorList(IWMemAllocator **outList,uint maxSize)
 
 {
   uint uVar1;
   
-  if (param_1 == (IWMemAllocator **)0x0) {
+  if (outList == (IWMemAllocator **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                        ,0x151,ASSERT_TYPE_ASSERT,"(outList)","%s");
   }
   AcquireSRWLockShared((PSRWLOCK)&s_iwMemAllocatorManager.addRemoveLock);
   uVar1 = s_iwMemAllocatorManager.allocatorCount;
-  if (param_2 < s_iwMemAllocatorManager.allocatorCount) {
+  if (maxSize < s_iwMemAllocatorManager.allocatorCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
                        ,0x157,ASSERT_TYPE_ASSERT,"(returnCount <= maxSize)","%s");
   }
-  memcpy(param_1,s_iwMemAllocatorManager.sortedAllocators,
+  memcpy(outList,s_iwMemAllocatorManager.sortedAllocators,
          (ulonglong)s_iwMemAllocatorManager.allocatorCount << 3);
   ReleaseSRWLockShared((PSRWLOCK)&s_iwMemAllocatorManager.addRemoveLock);
   return uVar1;
@@ -386,8 +386,8 @@ void __cdecl IWMem_AllocatorManager_ReparentIWMemPools(void)
 
 void __cdecl
 ntl::internal::introsort_loop<IWMemAllocator_*_*,AllocatorSortFunctor>
-          (IWMemAllocator ***param_1,IWMemAllocator **param_2,ulong64 param_3,
-          AllocatorSortFunctor param_4)
+          (IWMemAllocator ***r_iBegin,IWMemAllocator **iEnd,ulong64 depthLimit,
+          AllocatorSortFunctor predicate)
 
 {
   IWMemAllocator *pIVar1;
@@ -412,17 +412,17 @@ ntl::internal::introsort_loop<IWMemAllocator_*_*,AllocatorSortFunctor>
   IWMemAllocator *local_50;
   IWMemAllocator *local_48;
   
-  ppIVar8 = *param_1;
-  uVar5 = (longlong)param_2 - (longlong)ppIVar8;
-  local_70 = param_4;
+  ppIVar8 = *r_iBegin;
+  uVar5 = (longlong)iEnd - (longlong)ppIVar8;
+  local_70 = predicate;
   while( true ) {
     if ((longlong)(uVar5 & 0xfffffffffffffff8) < 0x81) {
       return;
     }
-    if (param_3 == 0) break;
-    ppIVar13 = param_2 + -1;
-    param_3 = param_3 - 1;
-    lVar6 = (longlong)param_2 - (longlong)ppIVar8 >> 3;
+    if (depthLimit == 0) break;
+    ppIVar13 = iEnd + -1;
+    depthLimit = depthLimit - 1;
+    lVar6 = (longlong)iEnd - (longlong)ppIVar8 >> 3;
     if (lVar6 < 0) {
       lVar6 = lVar6 + 1;
     }
@@ -450,8 +450,8 @@ LAB_140b2e1f0:
       }
     }
     pIVar12 = *ppIVar11;
-    ppIVar8 = *param_1;
-    ppIVar13 = param_2;
+    ppIVar8 = *r_iBegin;
+    ppIVar13 = iEnd;
 LAB_140b2e20e:
     pIVar1 = *ppIVar8;
     if (pIVar1 == (IWMemAllocator *)0x0) {
@@ -509,32 +509,32 @@ LAB_140b2e327:
       goto LAB_140b2e20e;
     }
     local_60 = ppIVar8;
-    introsort_loop<IWMemAllocator_*_*,AllocatorSortFunctor>(&local_60,param_2,param_3,local_70);
-    ppIVar8 = *param_1;
+    introsort_loop<IWMemAllocator_*_*,AllocatorSortFunctor>(&local_60,iEnd,depthLimit,local_70);
+    ppIVar8 = *r_iBegin;
     uVar5 = (longlong)local_60 - (longlong)ppIVar8;
-    param_2 = local_60;
+    iEnd = local_60;
   }
-  if (param_2 < ppIVar8) {
+  if (iEnd < ppIVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\sort.h",0x79,
                        ASSERT_TYPE_ASSERT,"( r_iBegin <= r_iMid )","%s");
   }
-  ppIVar8 = *param_1;
-  pIVar12 = (IWMemAllocator *)((longlong)param_2 - (longlong)ppIVar8 >> 3);
+  ppIVar8 = *r_iBegin;
+  pIVar12 = (IWMemAllocator *)((longlong)iEnd - (longlong)ppIVar8 >> 3);
   if (1 < (longlong)pIVar12) {
     lVar7 = ((longlong)pIVar12 + -2) / 2;
     lVar6 = lVar7 * 2 + 2;
     local_48 = pIVar12;
     do {
-      ppIVar8 = *param_1;
+      ppIVar8 = *r_iBegin;
       local_50 = ppIVar8[lVar7];
       lVar10 = lVar7;
       local_68 = lVar6;
       local_58 = lVar7;
       if (lVar6 < (longlong)pIVar12) {
         do {
-          pIVar1 = (*param_1)[lVar6];
-          pIVar3 = (*param_1)[lVar6 + -1];
+          pIVar1 = (*r_iBegin)[lVar6];
+          pIVar3 = (*r_iBegin)[lVar6 + -1];
           if (pIVar1 == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
@@ -579,10 +579,10 @@ LAB_140b2e327:
             lVar10 = lVar6;
           }
           lVar6 = lVar10 * 2 + 2;
-          (*param_1)[lVar7] = (*param_1)[lVar10];
+          (*r_iBegin)[lVar7] = (*r_iBegin)[lVar10];
           lVar7 = lVar10;
         } while (lVar6 < (longlong)pIVar12);
-        ppIVar8 = *param_1;
+        ppIVar8 = *r_iBegin;
       }
       pIVar1 = local_50;
       lVar7 = local_58;
@@ -592,7 +592,7 @@ LAB_140b2e327:
       }
       while (lVar7 < lVar10) {
         lVar6 = (lVar10 + -1) / 2;
-        pIVar3 = (*param_1)[lVar6];
+        pIVar3 = (*r_iBegin)[lVar6];
         if (pIVar3 == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
@@ -617,11 +617,11 @@ LAB_140b2e327:
                 ))) break;
           }
         }
-        (*param_1)[lVar10] = (*param_1)[lVar6];
+        (*r_iBegin)[lVar10] = (*r_iBegin)[lVar6];
         pIVar12 = local_48;
         lVar10 = lVar6;
       }
-      (*param_1)[lVar10] = pIVar1;
+      (*r_iBegin)[lVar10] = pIVar1;
       if (lVar7 == 0) goto LAB_140b2e681;
       lVar7 = lVar7 + -1;
       lVar6 = local_68 + -2;
@@ -629,27 +629,27 @@ LAB_140b2e327:
   }
 LAB_140b2e69f:
   do {
-    if (param_2 <= ppIVar8 + 1) {
+    if (iEnd <= ppIVar8 + 1) {
       return;
     }
-    ppIVar13 = param_2 + -1;
+    ppIVar13 = iEnd + -1;
     local_48 = *ppIVar13;
-    if (ppIVar13 < *param_1) {
+    if (ppIVar13 < *r_iBegin) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\heap_sort.h",
                          0xce,ASSERT_TYPE_ASSERT,"( r_iEnd >= r_iBegin )","%s");
     }
     lVar10 = 0;
     lVar7 = 2;
-    *ppIVar13 = **param_1;
-    ppIVar9 = *param_1;
+    *ppIVar13 = **r_iBegin;
+    ppIVar9 = *r_iBegin;
     lVar14 = (longlong)ppIVar13 - (longlong)ppIVar9 >> 3;
     bVar4 = lVar14 == 2;
     lVar6 = lVar10;
     if (2 < lVar14) {
       do {
-        pIVar12 = (*param_1)[lVar7];
-        pIVar1 = (*param_1)[lVar7 + -1];
+        pIVar12 = (*r_iBegin)[lVar7];
+        pIVar1 = (*r_iBegin)[lVar7 + -1];
         if (pIVar12 == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
@@ -694,11 +694,11 @@ LAB_140b2e69f:
           lVar6 = lVar7;
         }
         lVar7 = lVar6 * 2 + 2;
-        (*param_1)[lVar10] = (*param_1)[lVar6];
+        (*r_iBegin)[lVar10] = (*r_iBegin)[lVar6];
         bVar4 = lVar7 == lVar14;
         lVar10 = lVar6;
       } while (lVar7 < lVar14);
-      ppIVar9 = *param_1;
+      ppIVar9 = *r_iBegin;
     }
     pIVar12 = local_48;
     if (bVar4) {
@@ -707,7 +707,7 @@ LAB_140b2e69f:
     }
     while (0 < lVar6) {
       lVar7 = (lVar6 + -1) / 2;
-      pIVar1 = (*param_1)[lVar7];
+      pIVar1 = (*r_iBegin)[lVar7];
       if (pIVar1 == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_allocator_manager.cpp"
@@ -729,14 +729,14 @@ LAB_140b2e69f:
              (((int)pIVar12->m_type < (int)pIVar1->m_type || (pIVar12 <= pIVar1)))) break;
         }
       }
-      (*param_1)[lVar6] = (*param_1)[lVar7];
+      (*r_iBegin)[lVar6] = (*r_iBegin)[lVar7];
       lVar6 = lVar7;
     }
-    (*param_1)[lVar6] = pIVar12;
-    param_2 = param_2 + -1;
+    (*r_iBegin)[lVar6] = pIVar12;
+    iEnd = iEnd + -1;
   } while( true );
 LAB_140b2e681:
-  ppIVar8 = *param_1;
+  ppIVar8 = *r_iBegin;
   goto LAB_140b2e69f;
 }
 
@@ -745,8 +745,8 @@ LAB_140b2e681:
 
 void __cdecl
 ntl::sort<IWMemAllocator_*_*,AllocatorSortFunctor>
-          (IWMemAllocator **param_1,IWMemAllocator **param_2,AllocatorSortFunctor param_3,
-          random_access_iterator_tag param_4)
+          (IWMemAllocator **first,IWMemAllocator **last,AllocatorSortFunctor compare,
+          random_access_iterator_tag __formal)
 
 {
   IWMemAllocator *pIVar1;
@@ -763,24 +763,24 @@ ntl::sort<IWMemAllocator_*_*,AllocatorSortFunctor>
   IWMemAllocator **local_res10;
   AllocatorSortFunctor local_40 [8];
   
-  if (param_1 != param_2) {
-    lVar8 = (longlong)param_2 - (longlong)param_1 >> 3;
+  if (first != last) {
+    lVar8 = (longlong)last - (longlong)first >> 3;
     if (lVar8 == 0) {
       lVar9 = 0;
     }
     else {
       lVar9 = 0x3f - LZCOUNT(lVar8);
     }
-    local_res8 = param_1;
-    local_res10 = param_2;
+    local_res8 = first;
+    local_res10 = last;
     internal::introsort_loop<IWMemAllocator_*_*,AllocatorSortFunctor>
-              (&local_res8,param_2,lVar9 * 2,param_3);
+              (&local_res8,last,lVar9 * 2,compare);
     if (lVar8 < 0x11) {
-      ppIVar7 = param_1 + 1;
-      if (ppIVar7 != param_2) {
+      ppIVar7 = first + 1;
+      if (ppIVar7 != last) {
 LAB_140b2eee2:
         pIVar1 = *ppIVar7;
-        bVar5 = AllocatorSortFunctor::operator()(local_40,pIVar1,*param_1);
+        bVar5 = AllocatorSortFunctor::operator()(local_40,pIVar1,*first);
         ppIVar6 = ppIVar7;
         if (!bVar5) {
           do {
@@ -813,19 +813,19 @@ LAB_140b2eee2:
             ppIVar6 = ppIVar10;
           } while( true );
         }
-        for (; ppIVar6 != param_1; ppIVar6 = ppIVar6 + -1) {
+        for (; ppIVar6 != first; ppIVar6 = ppIVar6 + -1) {
           *ppIVar6 = ppIVar6[-1];
         }
-        *param_1 = pIVar1;
+        *first = pIVar1;
         goto LAB_140b2eff0;
       }
     }
     else {
-      ppIVar7 = param_1 + 0x10;
-      if ((param_1 != ppIVar7) && (ppIVar6 = param_1 + 1, ppIVar6 != ppIVar7)) {
+      ppIVar7 = first + 0x10;
+      if ((first != ppIVar7) && (ppIVar6 = first + 1, ppIVar6 != ppIVar7)) {
 LAB_140b2ec88:
         pIVar1 = *ppIVar6;
-        bVar5 = AllocatorSortFunctor::operator()(local_40,pIVar1,*param_1);
+        bVar5 = AllocatorSortFunctor::operator()(local_40,pIVar1,*first);
         ppIVar10 = ppIVar6;
         if (!bVar5) {
           do {
@@ -858,16 +858,16 @@ LAB_140b2ec88:
             ppIVar10 = ppIVar7;
           } while( true );
         }
-        for (; ppIVar10 != param_1; ppIVar10 = ppIVar10 + -1) {
+        for (; ppIVar10 != first; ppIVar10 = ppIVar10 + -1) {
           *ppIVar10 = ppIVar10[-1];
         }
-        *param_1 = pIVar1;
+        *first = pIVar1;
         goto LAB_140b2eda5;
       }
 LAB_140b2edc1:
       ppIVar7 = local_res10;
-      local_res8 = param_1 + 0x10;
-      if (local_res8 != param_2) {
+      local_res8 = first + 0x10;
+      if (local_res8 != last) {
 LAB_140b2ede2:
         pIVar1 = *local_res8;
         ppIVar6 = local_res8;
@@ -906,10 +906,10 @@ LAB_140b2ede2:
 LAB_140b2ed8d:
   *ppIVar10 = pIVar1;
   ppIVar7 = local_res8 + 0x10;
-  param_1 = local_res8;
+  first = local_res8;
 LAB_140b2eda5:
   ppIVar6 = ppIVar6 + 1;
-  param_2 = local_res10;
+  last = local_res10;
   if (ppIVar6 == ppIVar7) goto LAB_140b2edc1;
   goto LAB_140b2ec88;
 LAB_140b2eea8:
@@ -921,7 +921,7 @@ LAB_140b2eea8:
   goto LAB_140b2ede2;
 LAB_140b2efe0:
   *ppIVar6 = pIVar1;
-  param_1 = local_res8;
+  first = local_res8;
 LAB_140b2eff0:
   ppIVar7 = ppIVar7 + 1;
   if (ppIVar7 == local_res10) {
@@ -935,12 +935,12 @@ LAB_140b2eff0:
 
 void __cdecl
 ntl::sort<IWMemAllocator_*_*,AllocatorSortFunctor>
-          (IWMemAllocator **param_1,IWMemAllocator **param_2,AllocatorSortFunctor param_3)
+          (IWMemAllocator **first,IWMemAllocator **last,AllocatorSortFunctor compare)
 
 {
   undefined1 local_res20;
   
-  sort<IWMemAllocator_*_*,AllocatorSortFunctor>(param_1,param_2,param_3,local_res20);
+  sort<IWMemAllocator_*_*,AllocatorSortFunctor>(first,last,compare,local_res20);
   return;
 }
 

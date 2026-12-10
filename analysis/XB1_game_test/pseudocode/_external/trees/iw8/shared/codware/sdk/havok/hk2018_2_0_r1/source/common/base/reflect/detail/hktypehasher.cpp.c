@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned_int>_>::_findEntry
           (hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned_int>_> *this,
-          Type **param_1)
+          Type **item)
 
 {
   Type *pTVar1;
@@ -15,7 +15,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned_int>_>::_f
   uint uVar5;
   uint uVar6;
   
-  pTVar1 = *param_1;
+  pTVar1 = *item;
   uVar6 = (int)pTVar1 * -0x61c8864f;
   iVar3 = (int)((ulonglong)pTVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -44,7 +44,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned_int>_>::_f
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned___int64>_>::_findEntry
           (hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned___int64>_> *this,
-          Type **param_1)
+          Type **item)
 
 {
   Type *pTVar1;
@@ -54,7 +54,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned___int64>_>
   uint uVar5;
   uint uVar6;
   
-  pTVar1 = *param_1;
+  pTVar1 = *item;
   uVar6 = (int)pTVar1 * -0x61c8864f;
   iVar3 = (int)((ulonglong)pTVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -82,62 +82,62 @@ hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned___int64>_>
 
 bool __thiscall
 hkHashMap<hkReflect::Type_const_*,unsigned_int>::insert
-          (hkHashMap<hkReflect::Type_const_*,unsigned_int> *this,Type **param_1,uint *param_2)
+          (hkHashMap<hkReflect::Type_const_*,unsigned_int> *this,Type **key,uint *val)
 
 {
   Type *pTVar1;
   longlong lVar2;
   uint *puVar3;
-  hkMemoryAllocator *phVar4;
-  ulonglong uVar5;
-  undefined8 *puVar6;
-  int iVar7;
+  hkMemoryAllocator *mem;
+  ulonglong uVar4;
+  undefined8 *puVar5;
+  int iVar6;
+  uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
   
-  uVar10 = *(uint *)&this->field_0x18;
-  iVar7 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar10 * 2) < iVar7 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
-    uVar10 = *(uint *)&this->field_0x18;
+  uVar9 = *(uint *)&this->field_0x18;
+  iVar6 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar9 * 2) < iVar6 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
+    uVar9 = *(uint *)&this->field_0x18;
   }
-  pTVar1 = *param_1;
+  pTVar1 = *key;
   lVar2 = *(longlong *)&this->field_0x10;
-  iVar7 = (int)((ulonglong)pTVar1 >> 0x20);
-  uVar8 = iVar7 * -0x61c8864f;
-  uVar9 = (int)pTVar1 * -0x61c8864f;
-  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar7 * -0x4f000000;
-  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 |
+  iVar6 = (int)((ulonglong)pTVar1 >> 0x20);
+  uVar7 = iVar6 * -0x61c8864f;
+  uVar8 = (int)pTVar1 * -0x61c8864f;
+  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | iVar6 * -0x4f000000;
+  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 |
           (int)pTVar1 * -0x4f000000;
-  uVar8 = (uVar9 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar9 ^ uVar8;
-  uVar5 = (ulonglong)(uVar8 & uVar10);
-  puVar3 = (uint *)(lVar2 + uVar5 * 8);
-  iVar7 = *(int *)(lVar2 + 4 + uVar5 * 8);
-  if (-1 < iVar7) {
+  uVar7 = (uVar8 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar8 ^ uVar7;
+  uVar4 = (ulonglong)(uVar7 & uVar9);
+  puVar3 = (uint *)(lVar2 + uVar4 * 8);
+  iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
+  if (-1 < iVar6) {
     do {
-      if (*(Type **)(*(longlong *)this + (longlong)iVar7 * 0x10) == pTVar1) {
-        *(uint *)(*(longlong *)this + 8 + (longlong)iVar7 * 0x10) = *param_2;
+      if (*(Type **)(*(longlong *)this + (longlong)iVar6 * 0x10) == pTVar1) {
+        *(uint *)(*(longlong *)this + 8 + (longlong)iVar6 * 0x10) = *val;
         return false;
       }
-      uVar5 = ((longlong)puVar3 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      iVar7 = *(int *)(lVar2 + 4 + uVar5 * 8);
-      puVar3 = (uint *)(lVar2 + uVar5 * 8);
-    } while (-1 < iVar7);
+      uVar4 = ((longlong)puVar3 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
+      puVar3 = (uint *)(lVar2 + uVar4 * 8);
+    } while (-1 < iVar6);
   }
-  uVar10 = *(uint *)&this->field_0x8;
-  *puVar3 = uVar8;
-  puVar3[1] = uVar10;
-  phVar4 = hkMemHeapAllocator();
-  uVar10 = *(uint *)&this->field_0x8;
-  if (uVar10 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x10);
-    uVar10 = *(uint *)&this->field_0x8;
+  uVar9 = *(uint *)&this->field_0x8;
+  *puVar3 = uVar7;
+  puVar3[1] = uVar9;
+  mem = hkMemHeapAllocator();
+  uVar9 = *(uint *)&this->field_0x8;
+  if (uVar9 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar9 = *(uint *)&this->field_0x8;
   }
-  puVar6 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)this);
-  *(uint *)&this->field_0x8 = uVar10 + 1;
-  *puVar6 = *param_1;
-  *(uint *)(puVar6 + 1) = *param_2;
+  puVar5 = (undefined8 *)((longlong)(int)uVar9 * 0x10 + *(longlong *)this);
+  *(uint *)&this->field_0x8 = uVar9 + 1;
+  *puVar5 = *key;
+  *(uint *)(puVar5 + 1) = *val;
   return true;
 }
 
@@ -146,77 +146,76 @@ hkHashMap<hkReflect::Type_const_*,unsigned_int>::insert
 
 bool __thiscall
 hkHashMap<hkReflect::Type_const_*,unsigned___int64>::insert
-          (hkHashMap<hkReflect::Type_const_*,unsigned___int64> *this,Type **param_1,ulong64 *param_2
-          )
+          (hkHashMap<hkReflect::Type_const_*,unsigned___int64> *this,Type **key,ulong64 *val)
 
 {
   Type *pTVar1;
   longlong lVar2;
   uint *puVar3;
-  hkMemoryAllocator *phVar4;
-  ulonglong uVar5;
-  undefined8 *puVar6;
-  int iVar7;
+  hkMemoryAllocator *mem;
+  ulonglong uVar4;
+  undefined8 *puVar5;
+  int iVar6;
+  uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
   
-  uVar10 = *(uint *)&this->field_0x18;
-  iVar7 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar10 * 2) < iVar7 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
-    uVar10 = *(uint *)&this->field_0x18;
+  uVar9 = *(uint *)&this->field_0x18;
+  iVar6 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar9 * 2) < iVar6 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
+    uVar9 = *(uint *)&this->field_0x18;
   }
-  pTVar1 = *param_1;
+  pTVar1 = *key;
   lVar2 = *(longlong *)&this->field_0x10;
-  iVar7 = (int)((ulonglong)pTVar1 >> 0x20);
-  uVar8 = iVar7 * -0x61c8864f;
-  uVar9 = (int)pTVar1 * -0x61c8864f;
-  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar7 * -0x4f000000;
-  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 |
+  iVar6 = (int)((ulonglong)pTVar1 >> 0x20);
+  uVar7 = iVar6 * -0x61c8864f;
+  uVar8 = (int)pTVar1 * -0x61c8864f;
+  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | iVar6 * -0x4f000000;
+  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 |
           (int)pTVar1 * -0x4f000000;
-  uVar8 = (uVar9 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar9 ^ uVar8;
-  uVar5 = (ulonglong)(uVar8 & uVar10);
-  puVar3 = (uint *)(lVar2 + uVar5 * 8);
-  iVar7 = *(int *)(lVar2 + 4 + uVar5 * 8);
-  if (-1 < iVar7) {
+  uVar7 = (uVar8 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar8 ^ uVar7;
+  uVar4 = (ulonglong)(uVar7 & uVar9);
+  puVar3 = (uint *)(lVar2 + uVar4 * 8);
+  iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
+  if (-1 < iVar6) {
     do {
-      if (*(Type **)(*(longlong *)this + (longlong)iVar7 * 0x10) == pTVar1) {
-        *(ulong64 *)(*(longlong *)this + 8 + (longlong)iVar7 * 0x10) = *param_2;
+      if (*(Type **)(*(longlong *)this + (longlong)iVar6 * 0x10) == pTVar1) {
+        *(ulong64 *)(*(longlong *)this + 8 + (longlong)iVar6 * 0x10) = *val;
         return false;
       }
-      uVar5 = ((longlong)puVar3 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      iVar7 = *(int *)(lVar2 + 4 + uVar5 * 8);
-      puVar3 = (uint *)(lVar2 + uVar5 * 8);
-    } while (-1 < iVar7);
+      uVar4 = ((longlong)puVar3 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
+      puVar3 = (uint *)(lVar2 + uVar4 * 8);
+    } while (-1 < iVar6);
   }
-  uVar10 = *(uint *)&this->field_0x8;
-  *puVar3 = uVar8;
-  puVar3[1] = uVar10;
-  phVar4 = hkMemHeapAllocator();
-  uVar10 = *(uint *)&this->field_0x8;
-  if (uVar10 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x10);
-    uVar10 = *(uint *)&this->field_0x8;
+  uVar9 = *(uint *)&this->field_0x8;
+  *puVar3 = uVar7;
+  puVar3[1] = uVar9;
+  mem = hkMemHeapAllocator();
+  uVar9 = *(uint *)&this->field_0x8;
+  if (uVar9 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar9 = *(uint *)&this->field_0x8;
   }
-  puVar6 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)this);
-  *(uint *)&this->field_0x8 = uVar10 + 1;
-  *puVar6 = *param_1;
-  puVar6[1] = *param_2;
+  puVar5 = (undefined8 *)((longlong)(int)uVar9 * 0x10 + *(longlong *)this);
+  *(uint *)&this->field_0x8 = uVar9 + 1;
+  *puVar5 = *key;
+  puVar5[1] = *val;
   return true;
 }
 
 
 // 142BF7610  TypeHasher  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:19)
 
-TypeHasher * __thiscall hkReflect::TypeHasher::TypeHasher(TypeHasher *this,ulong64 param_1)
+TypeHasher * __thiscall hkReflect::TypeHasher::TypeHasher(TypeHasher *this,ulong64 optMask)
 
 {
   *(undefined4 *)&(this->m_map).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_map = 0;
   *(undefined4 *)&(this->m_map).field_0x8 = 0;
   hkHashMapDetail::Index::setSentinel((Index *)&(this->m_map).field_0x10);
-  this->m_optMask = param_1;
+  this->m_optMask = optMask;
   return this;
 }
 
@@ -244,48 +243,48 @@ void __thiscall hkReflect::TypeHasher::~TypeHasher(TypeHasher *this)
 
 // 142BF7C20  _addU32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:27)
 
-uint __cdecl _addU32(uint param_1,uint param_2)
+uint __cdecl _addU32(uint sig,uint u32)
 
 {
   uint uVar1;
   uint local_res10 [6];
   
-  local_res10[0] = param_2;
-  uVar1 = hkHash::appendCrc32(param_1,local_res10,4);
+  local_res10[0] = u32;
+  uVar1 = hkHash::appendCrc32(sig,local_res10,4);
   return uVar1;
 }
 
 
 // 142BF7740  _addStr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:35)
 
-uint __cdecl _addStr(uint param_1,char *param_2)
+uint __cdecl _addStr(uint sig,char *s)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = hkString::strLen(param_2);
-  uVar2 = hkHash::appendCrc32(param_1,param_2,(longlong)iVar1);
+  iVar1 = hkString::strLen(s);
+  uVar2 = hkHash::appendCrc32(sig,s,(longlong)iVar1);
   return uVar2;
 }
 
 
 // 142BF7B00  _addTypeName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:43)
 
-uint __cdecl hkReflect::TypeHasher::_addTypeName(uint param_1,Type *param_2)
+uint __cdecl hkReflect::TypeHasher::_addTypeName(uint sig,Type *type)
 
 {
   uint uVar1;
   ulong64 *puVar2;
   
-  if ((param_2->m_optional & 8) != 0) {
-    puVar2 = Type::addressLocalUnchecked(param_2,NAME);
+  if ((type->m_optional & 8) != 0) {
+    puVar2 = Type::addressLocalUnchecked(type,NAME);
     if ((puVar2 != (ulong64 *)0x0) && ((char *)*puVar2 != (char *)0x0)) {
-      uVar1 = _addStr(param_1,(char *)*puVar2);
+      uVar1 = _addStr(sig,(char *)*puVar2);
       return uVar1;
     }
   }
-  return param_1;
+  return sig;
 }
 
 
@@ -302,7 +301,7 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 // 142BF7B50  _addTypeTemplate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:52)
 
-uint __cdecl hkReflect::TypeHasher::_addTypeTemplate(uint param_1,Type *param_2)
+uint __cdecl hkReflect::TypeHasher::_addTypeTemplate(uint sig,Type *type)
 
 {
   Template *pTVar1;
@@ -311,34 +310,34 @@ uint __cdecl hkReflect::TypeHasher::_addTypeTemplate(uint param_1,Type *param_2)
   Template *pTVar4;
   int iVar5;
   
-  pTVar3 = Type::getTemplate(param_2);
+  pTVar3 = Type::getTemplate(type);
   if ((pTVar3 != (Template *)0x0) && (uVar2 = (uint)pTVar3->m_numParams & 0xffff, uVar2 != 0)) {
     iVar5 = 0;
     pTVar1 = pTVar3;
     if (uVar2 == 0) {
-      return param_1;
+      return sig;
     }
     do {
       pTVar4 = pTVar1 + 1;
       if (*(char *)pTVar1[1].m_numParams == 't') {
-        uVar2 = _addTypeName(param_1,pTVar4->m_undecoratedType);
-        param_1 = _addTypeTemplate(uVar2,pTVar4->m_undecoratedType);
+        uVar2 = _addTypeName(sig,pTVar4->m_undecoratedType);
+        sig = _addTypeTemplate(uVar2,pTVar4->m_undecoratedType);
       }
       else {
-        param_1 = _addU32(param_1,*(uint *)&pTVar4->m_undecoratedType);
+        sig = _addU32(sig,*(uint *)&pTVar4->m_undecoratedType);
       }
       iVar5 = iVar5 + 1;
       pTVar1 = pTVar4;
     } while (iVar5 < (int)(uint)(ushort)pTVar3->m_numParams);
-    return param_1;
+    return sig;
   }
-  return param_1;
+  return sig;
 }
 
 
 // 142BF7780  _addType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:77)
 
-uint __thiscall hkReflect::TypeHasher::_addType(TypeHasher *this,uint param_1,Type *param_2)
+uint __thiscall hkReflect::TypeHasher::_addType(TypeHasher *this,uint sig,Type *type)
 
 {
   longlong *plVar1;
@@ -350,111 +349,111 @@ uint __thiscall hkReflect::TypeHasher::_addType(TypeHasher *this,uint param_1,Ty
   uint uVar7;
   ulong64 *puVar8;
   undefined4 extraout_var;
-  char *pcVar9;
-  Type *pTVar10;
-  longlong lVar11;
-  Type *pTVar12;
-  longlong *plVar13;
-  ulonglong uVar14;
+  char *s;
+  Type *pTVar9;
+  longlong lVar10;
+  Type *s_00;
+  longlong *plVar11;
+  ulonglong uVar12;
   Decl local_res8 [2];
   DeclIterAll local_48;
   
-  uVar14 = this->m_optMask & param_2->m_optional;
-  if (((((uVar14 >> 0x11 & 1) != 0) && ((param_2->m_optional >> 0x11 & 1) != 0)) &&
-      (puVar8 = Type::addressLocalUnchecked(param_2,INTERFACES), puVar8 != (ulong64 *)0x0)) &&
+  uVar12 = this->m_optMask & type->m_optional;
+  if (((((uVar12 >> 0x11 & 1) != 0) && ((type->m_optional >> 0x11 & 1) != 0)) &&
+      (puVar8 = Type::addressLocalUnchecked(type,INTERFACES), puVar8 != (ulong64 *)0x0)) &&
      (plVar1 = (longlong *)*puVar8, plVar1 != (longlong *)0x0)) {
-    plVar13 = plVar1 + 1;
+    plVar11 = plVar1 + 1;
     iVar4 = (int)((*plVar1 << 4) >> 4);
-    lVar11 = (longlong)iVar4;
+    lVar10 = (longlong)iVar4;
     if (0 < iVar4) {
       do {
-        uVar5 = _addTypeName(param_1,(Type *)*plVar13);
-        param_1 = _addU32(uVar5,*(uint *)(plVar13 + 1));
-        plVar13 = plVar13 + 2;
-        lVar11 = lVar11 + -1;
-      } while (lVar11 != 0);
+        uVar5 = _addTypeName(sig,(Type *)*plVar11);
+        sig = _addU32(uVar5,*(uint *)(plVar11 + 1));
+        plVar11 = plVar11 + 2;
+        lVar10 = lVar10 + -1;
+      } while (lVar10 != 0);
     }
   }
-  pTVar12 = (Type *)0x0;
-  if ((uVar14 & 1) != 0) {
-    pTVar10 = pTVar12;
-    if (((param_2->m_optional & 1) != 0) &&
-       (puVar8 = Type::addressLocalUnchecked(param_2,FORMAT), puVar8 != (ulong64 *)0x0)) {
-      pTVar10 = (Type *)*puVar8;
+  s_00 = (Type *)0x0;
+  if ((uVar12 & 1) != 0) {
+    pTVar9 = s_00;
+    if (((type->m_optional & 1) != 0) &&
+       (puVar8 = Type::addressLocalUnchecked(type,FORMAT), puVar8 != (ulong64 *)0x0)) {
+      pTVar9 = (Type *)*puVar8;
     }
-    param_1 = _addU32(param_1,(uint)pTVar10);
-    if ((((byte)pTVar10 & 0xf) == 8) && (((uint)((ulonglong)pTVar10 >> 5) & 3) == 1)) {
-      pTVar10 = pTVar12;
-      if (((param_2->m_optional & 2) != 0) &&
-         (puVar8 = Type::addressLocalUnchecked(param_2,SUBTYPE), puVar8 != (ulong64 *)0x0)) {
-        pTVar10 = (Type *)*puVar8;
+    sig = _addU32(sig,(uint)pTVar9);
+    if ((((byte)pTVar9 & 0xf) == 8) && (((uint)((ulonglong)pTVar9 >> 5) & 3) == 1)) {
+      pTVar9 = s_00;
+      if (((type->m_optional & 2) != 0) &&
+         (puVar8 = Type::addressLocalUnchecked(type,SUBTYPE), puVar8 != (ulong64 *)0x0)) {
+        pTVar9 = (Type *)*puVar8;
       }
-      uVar5 = calc(this,pTVar10);
-      param_1 = _addU32(param_1,uVar5);
+      uVar5 = calc(this,pTVar9);
+      sig = _addU32(sig,uVar5);
     }
   }
-  if ((uVar14 & 8) != 0) {
-    param_1 = _addTypeName(param_1,param_2);
+  if ((uVar12 & 8) != 0) {
+    sig = _addTypeName(sig,type);
   }
-  if ((uVar14 >> 0x12 & 1) != 0) {
-    param_1 = _addTypeTemplate(param_1,param_2);
+  if ((uVar12 >> 0x12 & 1) != 0) {
+    sig = _addTypeTemplate(sig,type);
   }
   uVar5 = 0;
-  if ((uVar14 & 0x10) != 0) {
+  if ((uVar12 & 0x10) != 0) {
     uVar7 = uVar5;
-    if (((param_2->m_optional & 0x10) != 0) &&
-       (puVar8 = Type::addressLocalUnchecked(param_2,VERSION), puVar8 != (ulong64 *)0x0)) {
+    if (((type->m_optional & 0x10) != 0) &&
+       (puVar8 = Type::addressLocalUnchecked(type,VERSION), puVar8 != (ulong64 *)0x0)) {
       uVar7 = (uint)*puVar8;
     }
-    param_1 = _addU32(param_1,uVar7);
+    sig = _addU32(sig,uVar7);
   }
-  if ((uVar14 >> 0x17 & 1) != 0) {
+  if ((uVar12 >> 0x17 & 1) != 0) {
     uVar7 = uVar5;
-    if ((((uint)param_2->m_optional >> 0x17 & 1) != 0) &&
-       (puVar8 = Type::addressLocalUnchecked(param_2,SIZE_ALIGN), puVar8 != (ulong64 *)0x0)) {
+    if ((((uint)type->m_optional >> 0x17 & 1) != 0) &&
+       (puVar8 = Type::addressLocalUnchecked(type,SIZE_ALIGN), puVar8 != (ulong64 *)0x0)) {
       uVar7 = (uint)*puVar8;
     }
-    param_1 = _addU32(param_1,uVar7);
+    sig = _addU32(sig,uVar7);
   }
-  if ((uVar14 >> 0x18 & 1) != 0) {
-    if ((((uint)param_2->m_optional >> 0x18 & 1) != 0) &&
-       (puVar8 = Type::addressLocalUnchecked(param_2,FLAGS), puVar8 != (ulong64 *)0x0)) {
+  if ((uVar12 >> 0x18 & 1) != 0) {
+    if ((((uint)type->m_optional >> 0x18 & 1) != 0) &&
+       (puVar8 = Type::addressLocalUnchecked(type,FLAGS), puVar8 != (ulong64 *)0x0)) {
       uVar5 = (uint)*puVar8;
     }
-    param_1 = _addU32(param_1,uVar5);
+    sig = _addU32(sig,uVar5);
   }
-  if ((uVar14 >> 0x1a & 1) != 0) {
-    DeclIterAll::DeclIterAll(&local_48,param_2,(Type *)0x0);
+  if ((uVar12 >> 0x1a & 1) != 0) {
+    DeclIterAll::DeclIterAll(&local_48,type,(Type *)0x0);
     while ((pDVar2 = local_48.m_declCur + 1, local_48.m_declCur + 1 < local_48.m_declEnd ||
            (bVar3 = DeclIterAll::advance2(&local_48), pDVar2 = local_48.m_declCur, bVar3))) {
       local_48.m_declCur = pDVar2;
       DVar6 = Decl::getFlags(local_48.m_declCur);
       if ((*(byte *)CONCAT44(extraout_var,DVar6) & 0x20) != 0) {
         Decl::Decl(local_res8,((local_48.m_declCur)->m_type).m_type);
-        pcVar9 = Decl::getName(local_res8);
-        uVar5 = _addStr(param_1,pcVar9);
+        s = Decl::getName(local_res8);
+        uVar5 = _addStr(sig,s);
         uVar7 = FieldDecl::getOffset((FieldDecl *)local_res8);
         uVar5 = _addU32(uVar5,uVar7);
         uVar7 = calc(this,*(Type **)((longlong)local_res8[0].m_type.m_type + 8));
-        param_1 = _addU32(uVar5,uVar7);
+        sig = _addU32(uVar5,uVar7);
       }
     }
   }
-  if ((uVar14 >> 0x1c & 1) == 0) {
-    return param_1;
+  if ((uVar12 >> 0x1c & 1) == 0) {
+    return sig;
   }
-  if ((((uint)param_2->m_optional >> 0x1c & 1) != 0) &&
-     (puVar8 = Type::addressLocalUnchecked(param_2,ATTRIBUTE_STRING), puVar8 != (ulong64 *)0x0)) {
-    pTVar12 = (Type *)*puVar8;
+  if ((((uint)type->m_optional >> 0x1c & 1) != 0) &&
+     (puVar8 = Type::addressLocalUnchecked(type,ATTRIBUTE_STRING), puVar8 != (ulong64 *)0x0)) {
+    s_00 = (Type *)*puVar8;
   }
-  uVar5 = _addStr(param_1,(char *)pTVar12);
+  uVar5 = _addStr(sig,(char *)s_00);
   return uVar5;
 }
 
 
 // 142BF7F30  calc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:173)
 
-uint __thiscall hkReflect::TypeHasher::calc(TypeHasher *this,Type *param_1)
+uint __thiscall hkReflect::TypeHasher::calc(TypeHasher *this,Type *type)
 
 {
   longlong lVar1;
@@ -463,13 +462,13 @@ uint __thiscall hkReflect::TypeHasher::calc(TypeHasher *this,Type *param_1)
   Type *local_res10;
   ulong64 local_res18 [2];
   
-  if (param_1 == (Type *)0x0) {
+  if (type == (Type *)0x0) {
     return 0;
   }
   uVar2 = 0;
   local_res18[0] = 0x100000000;
   local_res18[1] = 0;
-  local_res10 = param_1;
+  local_res10 = type;
   pEVar3 = hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned___int64>_>::
            _findEntry((hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned___int64>_>
                        *)this,&local_res10);
@@ -480,10 +479,10 @@ uint __thiscall hkReflect::TypeHasher::calc(TypeHasher *this,Type *param_1)
   }
   hkHashMap<hkReflect::Type_const_*,unsigned___int64>::insert(&this->m_map,&local_res10,local_res18)
   ;
-  if (param_1->m_parent != (Type *)0x0) {
-    uVar2 = calc(this,param_1->m_parent);
+  if (type->m_parent != (Type *)0x0) {
+    uVar2 = calc(this,type->m_parent);
   }
-  uVar2 = _addType(this,uVar2,param_1);
+  uVar2 = _addType(this,uVar2,type);
   local_res18[0] = (ulong64)uVar2;
   hkHashMap<hkReflect::Type_const_*,unsigned___int64>::insert(&this->m_map,&local_res10,local_res18)
   ;
@@ -548,73 +547,73 @@ void __thiscall hkReflect::PropertyHasher::~PropertyHasher(PropertyHasher *this)
 
 // 142BF7DD0  calc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:219)
 
-uint __thiscall hkReflect::PropertyHasher::calc(PropertyHasher *this,Type *param_1)
+uint __thiscall hkReflect::PropertyHasher::calc(PropertyHasher *this,Type *type)
 
 {
   uint uVar1;
   bool local_res18 [16];
   
-  uVar1 = calc(this,param_1,local_res18);
+  uVar1 = calc(this,type,local_res18);
   return uVar1;
 }
 
 
 // 142BF7DF0  calc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/detail/hktypehasher.cpp:225)
 
-uint __thiscall hkReflect::PropertyHasher::calc(PropertyHasher *this,Type *param_1,bool *param_2)
+uint __thiscall hkReflect::PropertyHasher::calc(PropertyHasher *this,Type *type,bool *isNew)
 
 {
   short *psVar1;
+  uint sig;
   uint uVar2;
-  uint uVar3;
-  Entry *pEVar4;
-  ulong64 *puVar5;
-  char *pcVar6;
-  int iVar7;
+  Entry *pEVar3;
+  ulong64 *puVar4;
+  char *s;
+  int iVar5;
   Type *local_res10;
   uint local_res18 [2];
   
-  *param_2 = false;
-  if (param_1 != (Type *)0x0) {
-    uVar2 = 0;
+  *isNew = false;
+  if (type != (Type *)0x0) {
+    sig = 0;
     local_res18[0] = 0;
-    local_res10 = param_1;
-    pEVar4 = hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned_int>_>::
+    local_res10 = type;
+    pEVar3 = hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned_int>_>::
              _findEntry((hkHashBase<hkHashMapDetail::MapTuple<hkReflect::Type_const_*,unsigned_int>_>
                          *)this,&local_res10);
-    if ((pEVar4 == (Entry *)0x0) ||
-       (uVar3 = *(uint *)(*(longlong *)&this->m_map + 8 + (longlong)pEVar4->idx * 0x10), uVar3 == 0)
+    if ((pEVar3 == (Entry *)0x0) ||
+       (uVar2 = *(uint *)(*(longlong *)&this->m_map + 8 + (longlong)pEVar3->idx * 0x10), uVar2 == 0)
        ) {
       local_res18[0] = 0;
-      if ((((uint)param_1->m_optional >> 0x1a & 1) == 0) ||
-         ((puVar5 = Type::addressLocalUnchecked(param_1,DECLS), puVar5 == (ulong64 *)0x0 ||
-          (psVar1 = (short *)*puVar5, psVar1 == (short *)0x0)))) {
-        uVar2 = 0;
-        uVar3 = local_res18[0];
-        if (param_1->m_parent != (Type *)0x0) {
-          uVar2 = calc(this,param_1->m_parent);
-          uVar3 = uVar2;
+      if ((((uint)type->m_optional >> 0x1a & 1) == 0) ||
+         ((puVar4 = Type::addressLocalUnchecked(type,DECLS), puVar4 == (ulong64 *)0x0 ||
+          (psVar1 = (short *)*puVar4, psVar1 == (short *)0x0)))) {
+        sig = 0;
+        uVar2 = local_res18[0];
+        if (type->m_parent != (Type *)0x0) {
+          sig = calc(this,type->m_parent);
+          uVar2 = sig;
         }
       }
       else {
-        iVar7 = (int)*psVar1;
-        uVar3 = local_res18[0];
-        if (iVar7 < psVar1[2]) {
+        iVar5 = (int)*psVar1;
+        uVar2 = local_res18[0];
+        if (iVar5 < psVar1[2]) {
           do {
-            pcVar6 = Decl::getName((Decl *)(psVar1 + (longlong)iVar7 * 4 + 4));
-            uVar2 = _addStr(uVar2,pcVar6);
-            iVar7 = iVar7 + 1;
-            uVar3 = uVar2;
-          } while (iVar7 < psVar1[2]);
+            s = Decl::getName((Decl *)(psVar1 + (longlong)iVar5 * 4 + 4));
+            sig = _addStr(sig,s);
+            iVar5 = iVar5 + 1;
+            uVar2 = sig;
+          } while (iVar5 < psVar1[2]);
         }
       }
-      local_res18[0] = uVar3;
+      local_res18[0] = uVar2;
       hkHashMap<hkReflect::Type_const_*,unsigned_int>::insert(&this->m_map,&local_res10,local_res18)
       ;
-      *param_2 = true;
-      uVar3 = uVar2;
+      *isNew = true;
+      uVar2 = sig;
     }
-    return uVar3;
+    return uVar2;
   }
   return 0;
 }

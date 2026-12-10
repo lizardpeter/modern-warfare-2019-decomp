@@ -32,7 +32,7 @@
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl CM_TestStageTriggerContainsPoint(uint param_1,vec3_t *param_2)
+int __cdecl CM_TestStageTriggerContainsPoint(uint triggerIndex,vec3_t *point)
 
 {
   uint uVar1;
@@ -40,7 +40,7 @@ int __cdecl CM_TestStageTriggerContainsPoint(uint param_1,vec3_t *param_2)
   TriggerHull *pTVar3;
   uint uVar4;
   
-  if (cm.stageTrigger.count <= param_1) {
+  if (cm.stageTrigger.count <= triggerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trigger.cpp",0x26,
                        ASSERT_TYPE_ASSERT,
@@ -49,23 +49,23 @@ int __cdecl CM_TestStageTriggerContainsPoint(uint param_1,vec3_t *param_2)
   }
   uVar4 = 0;
   do {
-    pTVar3 = cm.stageTrigger.hulls + (cm.stageTrigger.models[param_1].firstHull + uVar4);
+    pTVar3 = cm.stageTrigger.hulls + (cm.stageTrigger.models[triggerIndex].firstHull + uVar4);
     if (pTVar3 == (TriggerHull *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x1f0,
                          ASSERT_TYPE_ASSERT,"(bounds)","%s");
     }
-    if (((ABS(param_2->v[0] - (pTVar3->bounds).midPoint.v[0]) < (pTVar3->bounds).halfSize.v[0]) &&
-        (ABS(param_2->v[1] - (pTVar3->bounds).midPoint.v[1]) < (pTVar3->bounds).halfSize.v[1])) &&
-       (ABS(param_2->v[2] - (pTVar3->bounds).midPoint.v[2]) < (pTVar3->bounds).halfSize.v[2])) {
+    if (((ABS(point->v[0] - (pTVar3->bounds).midPoint.v[0]) < (pTVar3->bounds).halfSize.v[0]) &&
+        (ABS(point->v[1] - (pTVar3->bounds).midPoint.v[1]) < (pTVar3->bounds).halfSize.v[1])) &&
+       (ABS(point->v[2] - (pTVar3->bounds).midPoint.v[2]) < (pTVar3->bounds).halfSize.v[2])) {
       uVar2 = 0;
       if (pTVar3->slabCount == 0) {
         return 1;
       }
       while (uVar1 = pTVar3->firstSlab + uVar2,
-            ABS((param_2->v[1] * cm.stageTrigger.slabs[uVar1].dir.v[1] +
-                 param_2->v[0] * cm.stageTrigger.slabs[uVar1].dir.v[0] +
-                param_2->v[2] * cm.stageTrigger.slabs[uVar1].dir.v[2]) -
+            ABS((point->v[1] * cm.stageTrigger.slabs[uVar1].dir.v[1] +
+                 point->v[0] * cm.stageTrigger.slabs[uVar1].dir.v[0] +
+                point->v[2] * cm.stageTrigger.slabs[uVar1].dir.v[2]) -
                 cm.stageTrigger.slabs[uVar1].midPoint) < cm.stageTrigger.slabs[uVar1].halfSize) {
         uVar2 = uVar2 + 1;
         if (pTVar3->slabCount <= uVar2) {
@@ -74,7 +74,7 @@ int __cdecl CM_TestStageTriggerContainsPoint(uint param_1,vec3_t *param_2)
       }
     }
     uVar4 = uVar4 + 1;
-  } while (uVar4 != cm.stageTrigger.models[param_1].hullCount);
+  } while (uVar4 != cm.stageTrigger.models[triggerIndex].hullCount);
   return 0;
 }
 
@@ -132,7 +132,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl CM_StageTriggerBounds(uint param_1,Bounds *param_2,bool param_3,vec3_t *param_4)
+void __cdecl CM_StageTriggerBounds(uint triggerIndex,Bounds *bounds,bool debugDraw,vec3_t *origin)
 
 {
   float fVar1;
@@ -167,21 +167,21 @@ void __cdecl CM_StageTriggerBounds(uint param_1,Bounds *param_2,bool param_3,vec
   
   pTVar7 = cm.stageTrigger.models;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (cm.stageTrigger.count <= param_1) {
+  if (cm.stageTrigger.count <= triggerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trigger.cpp",0x44,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( triggerIndex ) < (unsigned)( cm.stageTrigger.count )",
                        "triggerIndex doesn\'t index cm.stageTrigger.count\n\t%i not in [0, %i)");
   }
-  if (cm.stageTrigger.models[param_1].hullCount != 0) {
-    pTVar9 = cm.stageTrigger.hulls + cm.stageTrigger.models[param_1].firstHull;
+  if (cm.stageTrigger.models[triggerIndex].hullCount != 0) {
+    pTVar9 = cm.stageTrigger.hulls + cm.stageTrigger.models[triggerIndex].firstHull;
     uVar5 = *(undefined8 *)((longlong)&(pTVar9->bounds).midPoint + 8);
-    *(undefined8 *)&param_2->midPoint = *(undefined8 *)&(pTVar9->bounds).midPoint;
-    *(undefined8 *)((longlong)&param_2->midPoint + 8) = uVar5;
-    *(undefined8 *)((longlong)&param_2->halfSize + 4) =
+    *(undefined8 *)&bounds->midPoint = *(undefined8 *)&(pTVar9->bounds).midPoint;
+    *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar5;
+    *(undefined8 *)((longlong)&bounds->halfSize + 4) =
          *(undefined8 *)((longlong)&(pTVar9->bounds).halfSize + 4);
-    if (param_3) {
+    if (debugDraw) {
       fVar2 = (pTVar9->bounds).midPoint.v[1];
       fVar3 = (pTVar9->bounds).midPoint.v[2];
       uVar4 = *(undefined4 *)&(pTVar9->bounds).halfSize;
@@ -191,26 +191,26 @@ void __cdecl CM_StageTriggerBounds(uint param_1,Bounds *param_2,bool param_3,vec
       local_b8 = (undefined1  [8])(auVar6._0_8_ << 0x20);
       fStack_b0 = fVar3;
       uStack_ac = uVar4;
-      fVar1 = (pTVar9->bounds).midPoint.v[0] + param_4->v[0];
+      fVar1 = (pTVar9->bounds).midPoint.v[0] + origin->v[0];
       local_b8._0_4_ = fVar1;
-      fStack_b0 = fVar3 + param_4->v[2];
-      local_b8._4_4_ = fVar2 + param_4->v[1];
+      fStack_b0 = fVar3 + origin->v[2];
+      local_b8._4_4_ = fVar2 + origin->v[1];
       R_AddDebugBox(&frontEndDataOut->debugGlobals,(Bounds *)local_b8,&colorCyan,false);
     }
     uVar8 = 1;
-    if (1 < pTVar7[param_1].hullCount) {
+    if (1 < pTVar7[triggerIndex].hullCount) {
       pfVar10 = (pTVar9->bounds).halfSize.v + 2;
       do {
         auVar17._4_8_ = local_78._4_8_;
-        auVar17._0_4_ = (param_2->midPoint).v[0];
+        auVar17._0_4_ = (bounds->midPoint).v[0];
         auVar17._12_4_ = 0;
-        auVar13 = vinsertps_avx(auVar17,ZEXT416((uint)(param_2->midPoint).v[1]),0x10);
-        local_78 = vinsertps_avx(auVar13,ZEXT416((uint)(param_2->midPoint).v[2]),0x20);
+        auVar13 = vinsertps_avx(auVar17,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+        local_78 = vinsertps_avx(auVar13,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
         auVar13._4_8_ = local_68._4_8_;
-        auVar13._0_4_ = (param_2->halfSize).v[0];
+        auVar13._0_4_ = (bounds->halfSize).v[0];
         auVar13._12_4_ = 0;
-        auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(param_2->halfSize).v[1]),0x10);
-        local_68 = vinsertps_avx(auVar13,ZEXT416((uint)(param_2->halfSize).v[2]),0x20);
+        auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+        local_68 = vinsertps_avx(auVar13,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
         auVar16._4_8_ = local_58._4_8_;
         auVar16._0_4_ = pfVar10[3];
         auVar16._12_4_ = 0;
@@ -237,28 +237,28 @@ void __cdecl CM_StageTriggerBounds(uint param_1,Bounds *param_2,bool param_3,vec
         auVar12._4_4_ = (auVar13._4_4_ + auVar15._4_4_) * g_oneHalf.v._4_4_;
         auVar12._8_4_ = (auVar13._8_4_ + auVar15._8_4_) * g_oneHalf.v._8_4_;
         auVar12._12_4_ = (auVar13._12_4_ + auVar15._12_4_) * g_oneHalf.v._12_4_;
-        (param_2->midPoint).v[0] = auVar12._0_4_;
+        (bounds->midPoint).v[0] = auVar12._0_4_;
         auVar13 = vsubps_avx(auVar12,auVar15);
         fVar1 = (float)vextractps_avx(auVar12,1);
-        (param_2->midPoint).v[1] = fVar1;
+        (bounds->midPoint).v[1] = fVar1;
         fVar1 = (float)vextractps_avx(auVar12,2);
-        (param_2->midPoint).v[2] = fVar1;
-        (param_2->halfSize).v[0] = auVar13._0_4_;
+        (bounds->midPoint).v[2] = fVar1;
+        (bounds->halfSize).v[0] = auVar13._0_4_;
         fVar1 = (float)vextractps_avx(auVar13,1);
-        (param_2->halfSize).v[1] = fVar1;
+        (bounds->halfSize).v[1] = fVar1;
         fVar1 = (float)vextractps_avx(auVar13,2);
-        (param_2->halfSize).v[2] = fVar1;
-        if (param_3) {
+        (bounds->halfSize).v[2] = fVar1;
+        if (debugDraw) {
           fStack_8c = pfVar10[6];
           local_88 = *(undefined8 *)(pfVar10 + 7);
-          local_98.v[0] = pfVar10[3] + param_4->v[0];
-          local_98.v[1] = pfVar10[4] + param_4->v[1];
-          local_98.v[2] = pfVar10[5] + param_4->v[2];
+          local_98.v[0] = pfVar10[3] + origin->v[0];
+          local_98.v[1] = pfVar10[4] + origin->v[1];
+          local_98.v[2] = pfVar10[5] + origin->v[2];
           R_AddDebugBox(&frontEndDataOut->debugGlobals,(Bounds *)&local_98._s_1,&colorCyan,false);
         }
         uVar8 = uVar8 + 1;
         pfVar10 = pfVar10 + 8;
-      } while (uVar8 < pTVar7[param_1].hullCount);
+      } while (uVar8 < pTVar7[triggerIndex].hullCount);
     }
     return;
   }

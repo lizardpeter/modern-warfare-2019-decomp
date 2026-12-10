@@ -16,25 +16,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 142788D10  Playlist_ClampIndex  (ui/ui_playlists.cpp:92)
 
-int __cdecl Playlist_ClampIndex(uint param_1,uint param_2)
+int __cdecl Playlist_ClampIndex(uint category,uint index)
 
 {
   byte bVar1;
   
-  if (0x19 < param_1) {
+  if (0x19 < category) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( category ) < (unsigned)( 26 )",
                        "category doesn\'t index MAX_PLAYLIST_CATEGORIES\n\t%i not in [0, %i)");
   }
-  bVar1 = categories[param_1].numEntries;
+  bVar1 = categories[category].numEntries;
   if (bVar1 == 0) {
     return 0;
   }
-  if (bVar1 <= param_2) {
+  if (bVar1 <= index) {
     return bVar1 - 1;
   }
-  return param_2;
+  return index;
 }
 
 
@@ -45,7 +45,7 @@ int __cdecl Playlist_ClampIndex(uint param_1,uint param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PlayList_StartLobby(int param_1)
+void __cdecl PlayList_StartLobby(int localcontrollerIndex)
 
 {
   int iVar1;
@@ -59,7 +59,7 @@ void __cdecl PlayList_StartLobby(int param_1)
   longlong lVar9;
   PartyActiveClient local_res10;
   
-  PVar7 = Party_GetMainActiveClient(&g_partyData,param_1);
+  PVar7 = Party_GetMainActiveClient(&g_partyData,localcontrollerIndex);
   LVar4 = PVar7.localClientNum;
   pCVar2 = s_cmd_textArray + (int)LVar4;
   Sys_EnterCriticalSection(CRITSECT_CBUF);
@@ -138,24 +138,24 @@ void __cdecl PlayList_StartLobby(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_DoPlaylistId(LocalClientNum_t param_1,uint param_2,uint param_3)
+bool __cdecl Playlist_DoPlaylistId(LocalClientNum_t clientNum,uint category,uint playlistId)
 
 {
   int iVar1;
-  int iVar2;
+  int localControllerIndex;
   
   Dvar_SetInt_Internal(DVARINT_playlist,0);
   Dvar_SetInt_Internal(DVARINT_playlistID,0);
   Dvar_SetInt_Internal(DVARINT_playlistCategory,0);
-  if (playlists[param_3].numEntries != 0) {
-    iVar1 = Playlist_GetPlaylistNumForId(param_3);
+  if (playlists[playlistId].numEntries != 0) {
+    iVar1 = Playlist_GetPlaylistNumForId(playlistId);
     Dvar_SetInt_Internal(DVARINT_playlist,iVar1);
-    Dvar_SetInt_Internal(DVARINT_playlistID,param_3);
-    Dvar_SetInt_Internal(DVARINT_playlistCategory,param_2);
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    Live_SetPlaylistNum(iVar2,iVar1);
+    Dvar_SetInt_Internal(DVARINT_playlistID,playlistId);
+    Dvar_SetInt_Internal(DVARINT_playlistCategory,category);
+    localControllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+    Live_SetPlaylistNum(localControllerIndex,iVar1);
   }
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
   PlayList_StartLobby(iVar1);
   return true;
 }
@@ -165,24 +165,25 @@ bool __cdecl Playlist_DoPlaylistId(LocalClientNum_t param_1,uint param_2,uint pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Playlist_DoAction(LocalClientNum_t param_1,uint param_2,uint param_3)
+bool __cdecl Playlist_DoAction(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   bool bVar1;
   uint uVar2;
   
   OnlineMatchmakerOmniscient::SetFirstTime(&OnlineMatchmakerOmniscient::ms_instance);
-  if (param_3 == 200) {
-    if (categories[param_2].entries[0].type == PLAYLIST) {
-      bVar1 = Playlist_DoPlaylistId(param_1,param_2,(uint)categories[param_2].entries[0].num);
+  if (index == 200) {
+    if (categories[category].entries[0].type == PLAYLIST) {
+      bVar1 = Playlist_DoPlaylistId(clientNum,category,(uint)categories[category].entries[0].num);
       return bVar1;
     }
   }
   else {
-    uVar2 = Playlist_ClampIndex(param_2,param_3);
-    if ((uVar2 < categories[param_2].numEntries) &&
-       (categories[param_2].entries[uVar2].type == PLAYLIST)) {
-      bVar1 = Playlist_DoPlaylistId(param_1,param_2,(uint)categories[param_2].entries[uVar2].num);
+    uVar2 = Playlist_ClampIndex(category,index);
+    if ((uVar2 < categories[category].numEntries) &&
+       (categories[category].entries[uVar2].type == PLAYLIST)) {
+      bVar1 = Playlist_DoPlaylistId
+                        (clientNum,category,(uint)categories[category].entries[uVar2].num);
       return bVar1;
     }
   }
@@ -194,21 +195,21 @@ bool __cdecl Playlist_DoAction(LocalClientNum_t param_1,uint param_2,uint param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-PlaylistLockState __cdecl Playlist_GetLockState(LocalClientNum_t param_1,uint param_2,uint param_3)
+PlaylistLockState __cdecl Playlist_GetLockState(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   bool bVar1;
   PlaylistLockState PVar2;
   int iVar3;
-  int iVar4;
-  int iVar5;
+  int partyCount;
+  int controllerIndex;
   ulong64 local_res20;
   ulong64 local_28 [2];
   
-  if (param_3 == 200) {
-    if ((((categories[param_2].flags & 1U) == 0) ||
-        (bVar1 = Playlist_GetFiltersForCategory(param_1,param_2,&local_res20,local_28), !bVar1)) ||
-       ((local_res20 != 0 || (local_28[0] != 0)))) {
+  if (index == 200) {
+    if ((((categories[category].flags & 1U) == 0) ||
+        (bVar1 = Playlist_GetFiltersForCategory(clientNum,category,&local_res20,local_28), !bVar1))
+       || ((local_res20 != 0 || (local_28[0] != 0)))) {
       PVar2 = UNLOCKED;
     }
     else {
@@ -216,7 +217,7 @@ PlaylistLockState __cdecl Playlist_GetLockState(LocalClientNum_t param_1,uint pa
     }
   }
   else {
-    if (categories[param_2].numEntries <= param_3) {
+    if (categories[category].numEntries <= index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0xcd,
                          ASSERT_TYPE_ASSERT,
@@ -224,40 +225,40 @@ PlaylistLockState __cdecl Playlist_GetLockState(LocalClientNum_t param_1,uint pa
                          "index doesn\'t index categories[category].numEntries\n\t%i not in [0, %i)"
                         );
     }
-    if ((categories[param_2].entries[param_3].type == PLAYLIST) &&
-       (playlists[categories[param_2].entries[param_3].num].numEntries == 0)) {
+    if ((categories[category].entries[index].type == PLAYLIST) &&
+       (playlists[categories[category].entries[index].num].numEntries == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "(entry->type != categoryEntry::PLAYLIST || playlists[entry->num].numEntries)"
                          ,"%s");
     }
-    if ((categories[param_2].entries[param_3].type == CATEGORY) &&
-       (categories[categories[param_2].entries[param_3].num].numEntries == '\0')) {
+    if ((categories[category].entries[index].type == CATEGORY) &&
+       (categories[categories[category].entries[index].num].numEntries == '\0')) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0xd2,
                          ASSERT_TYPE_ASSERT,
                          "(entry->type != categoryEntry::CATEGORY || categories[entry->num].numEntries)"
                          ,"%s");
     }
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    iVar4 = GetPartyMemberCount();
-    if (iVar4 < 1) {
-      iVar4 = 1;
+    iVar3 = CL_Mgr_GetControllerFromClient(clientNum);
+    partyCount = GetPartyMemberCount();
+    if (partyCount < 1) {
+      partyCount = 1;
     }
-    PVar2 = PlaylistFeeder_IsLocked(param_2,param_3,iVar4);
-    iVar5 = 0;
+    PVar2 = PlaylistFeeder_IsLocked(category,index,partyCount);
+    controllerIndex = 0;
     do {
       if (PVar2 == UNLOCKED) {
         return UNLOCKED;
       }
-      if (((iVar3 != iVar5) &&
-          (bVar1 = CL_Mgr_IsControllerMappedToClient(iVar5,(LocalClientNum_t *)0x0), bVar1)) &&
-         (bVar1 = Live_UserIsGuest(iVar5), !bVar1)) {
-        PVar2 = PlaylistFeeder_IsLocked(param_2,param_3,iVar4);
+      if (((iVar3 != controllerIndex) &&
+          (bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0), bVar1
+          )) && (bVar1 = Live_UserIsGuest(controllerIndex), !bVar1)) {
+        PVar2 = PlaylistFeeder_IsLocked(category,index,partyCount);
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 8);
+      controllerIndex = controllerIndex + 1;
+    } while (controllerIndex < 8);
   }
   return PVar2;
 }
@@ -272,7 +273,7 @@ PlaylistLockState __cdecl Playlist_GetLockState(LocalClientNum_t param_1,uint pa
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl Playlist_CanShowItem(LocalClientNum_t param_1,uint param_2,uint param_3)
+bool __cdecl Playlist_CanShowItem(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   char *pcVar1;
@@ -294,25 +295,26 @@ bool __cdecl Playlist_CanShowItem(LocalClientNum_t param_1,uint param_2,uint par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  uVar6 = Playlist_ClampIndex(param_2,param_3);
-  if (uVar6 < categories[param_2].numEntries) {
-    <Var4 = categories[param_2].entries[uVar6].type;
+  uVar6 = Playlist_ClampIndex(category,index);
+  if (uVar6 < categories[category].numEntries) {
+    <Var4 = categories[category].entries[uVar6].type;
     if (<Var4 == PLAYLIST) {
-      bVar2 = categories[param_2].entries[uVar6].num;
+      bVar2 = categories[category].entries[uVar6].num;
       if (playlists[bVar2].numEntries != 0) {
         if (playlists[bVar2].show_only_when_have_entitlement == -1) {
           bVar5 = Online_DcQos_GetBestDatacenterName(local_68,0x20);
           if (!bVar5) {
 LAB_142788b36:
-            if (playlists[categories[param_2].entries[uVar6].num].show_only_when_have_maps == false)
-            {
+            if (playlists[categories[category].entries[uVar6].num].show_only_when_have_maps == false
+               ) {
               return true;
             }
             bVar5 = LiveStorage_DoWeHavePlaylists();
             if (((bVar5) &&
-                (uVar6 = Playlist_ClampIndex(param_2,uVar6), uVar6 < categories[param_2].numEntries)
-                ) && (categories[param_2].entries[uVar6].type == PLAYLIST)) {
-              uVar6 = (uint)categories[param_2].entries[uVar6].num;
+                (uVar6 = Playlist_ClampIndex(category,uVar6),
+                uVar6 < categories[category].numEntries)) &&
+               (categories[category].entries[uVar6].type == PLAYLIST)) {
+              uVar6 = (uint)categories[category].entries[uVar6].num;
             }
             else {
               uVar6 = 0;
@@ -322,7 +324,7 @@ LAB_142788b36:
             return (uVar7 & uVar6) == uVar6;
           }
           pcVar10 = local_68;
-          lVar12 = (ulonglong)categories[param_2].entries[uVar6].num * 0x3e0;
+          lVar12 = (ulonglong)categories[category].entries[uVar6].num * 0x3e0;
           lVar13 = lVar12 + 0x14b8e9620;
           if (lVar13 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -350,7 +352,7 @@ LAB_142788b36:
       }
     }
     else if (<Var4 == CATEGORY) {
-      uVar9 = (ulonglong)categories[param_2].entries[uVar6].num;
+      uVar9 = (ulonglong)categories[category].entries[uVar6].num;
       if (categories[uVar9].numEntries != '\0') {
         iVar14 = 0;
         iVar11 = 0;
@@ -367,7 +369,7 @@ LAB_142788b36:
               iVar14 = iVar14 + 1;
             }
 LAB_142788c30:
-            bVar2 = categories[param_2].entries[uVar6].num;
+            bVar2 = categories[category].entries[uVar6].num;
             iVar11 = iVar11 + 1;
             uVar9 = (ulonglong)bVar2;
             lVar12 = lVar12 + 1;
@@ -387,7 +389,7 @@ LAB_142788c30:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Playlist_GetItemPlaylistId(LocalClientNum_t param_1,uint param_2,uint param_3)
+int __cdecl Playlist_GetItemPlaylistId(LocalClientNum_t clientNum,uint category,uint index)
 
 {
   bool bVar1;
@@ -395,10 +397,10 @@ int __cdecl Playlist_GetItemPlaylistId(LocalClientNum_t param_1,uint param_2,uin
   
   bVar1 = LiveStorage_DoWeHavePlaylists();
   if (bVar1) {
-    uVar2 = Playlist_ClampIndex(param_2,param_3);
-    if ((uVar2 < categories[param_2].numEntries) &&
-       (categories[param_2].entries[uVar2].type == PLAYLIST)) {
-      return (int)categories[param_2].entries[uVar2].num;
+    uVar2 = Playlist_ClampIndex(category,index);
+    if ((uVar2 < categories[category].numEntries) &&
+       (categories[category].entries[uVar2].type == PLAYLIST)) {
+      return (int)categories[category].entries[uVar2].num;
     }
   }
   return 0;
@@ -456,14 +458,14 @@ void __cdecl UI_ValidatePlaylistNum(void)
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
+  int playlistNum;
   int iVar4;
-  int iVar5;
-  int iVar6;
+  int controllerIndex;
   
   iVar3 = Playlist_GetPlaylistCount();
   bVar2 = LiveStorage_DoWeHavePlaylists();
-  iVar6 = 0;
-  iVar4 = 0;
+  controllerIndex = 0;
+  playlistNum = 0;
   if (bVar2) {
     if (categories[0].numEntries == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -473,8 +475,8 @@ void __cdecl UI_ValidatePlaylistNum(void)
                          "0 doesn\'t index categories[0].numEntries\n\t%i not in [0, %i)");
     }
     if (categories[0].entries[0].type == PLAYLIST) {
-      iVar4 = Playlist_GetPlaylistNumForId((uint)categories[0].entries[0].num);
-      iVar6 = 0;
+      playlistNum = Playlist_GetPlaylistNumForId((uint)categories[0].entries[0].num);
+      controllerIndex = 0;
     }
     else {
       if (0x19 < categories[0].entries[0].num) {
@@ -485,25 +487,25 @@ void __cdecl UI_ValidatePlaylistNum(void)
         ;
       }
       if (categories[categories[0].entries[0].num].entries[0].type == PLAYLIST) {
-        iVar4 = Playlist_GetPlaylistNumForId
-                          ((uint)categories[categories[0].entries[0].num].entries[0].num);
-        iVar6 = 0;
+        playlistNum = Playlist_GetPlaylistNumForId
+                                ((uint)categories[categories[0].entries[0].num].entries[0].num);
+        controllerIndex = 0;
       }
     }
   }
   do {
-    iVar5 = GamerProfile_GetPlaylistNum(iVar6);
-    if ((iVar3 <= iVar5) || (iVar5 = GamerProfile_GetPlaylistNum(iVar6), iVar5 < 0)) {
-      GamerProfile_SetPlaylistNum(iVar6,iVar4);
+    iVar4 = GamerProfile_GetPlaylistNum(controllerIndex);
+    if ((iVar3 <= iVar4) || (iVar4 = GamerProfile_GetPlaylistNum(controllerIndex), iVar4 < 0)) {
+      GamerProfile_SetPlaylistNum(controllerIndex,playlistNum);
     }
     pdVar1 = DVARINT_playlist;
-    iVar6 = iVar6 + 1;
-  } while (iVar6 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   if (DVARINT_playlist != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_playlist);
     if (iVar3 <= (pdVar1->current).integer) {
-      Dvar_SetInt_Internal(DVARINT_playlist,iVar4);
-      selectedPlaylist = iVar4;
+      Dvar_SetInt_Internal(DVARINT_playlist,playlistNum);
+      selectedPlaylist = playlistNum;
     }
     return;
   }
@@ -733,7 +735,7 @@ int __cdecl PlaylistFeeder_GetPreselectedPlaylistIndexInCategory(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint param_1,uint param_2,int param_3)
+PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint category,uint index,int partyCount)
 
 {
   uchar *puVar1;
@@ -746,7 +748,7 @@ PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint param_1,uint param_2,int 
   uint uVar8;
   uint uVar9;
   
-  if (199 < param_3 - 1U) {
+  if (199 < partyCount - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"( 1 ) <= ( partyCount ) && ( partyCount ) <= ( 200 )",
@@ -759,20 +761,20 @@ PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint param_1,uint param_2,int 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"(HavePlaylists())","%s");
   }
-  if (0x19 < param_1) {
+  if (0x19 < category) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x28c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( category ) < (unsigned)( 26 )",
                        "category doesn\'t index MAX_PLAYLIST_CATEGORIES\n\t%i not in [0, %i)");
   }
-  if (0x13 < param_2) {
+  if (0x13 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x28d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 20 )",
                        "index doesn\'t index MAX_CATEGORY_ENTRIES\n\t%i not in [0, %i)");
   }
-  puVar1 = &categories[param_1].numEntries;
-  if (*puVar1 <= param_2) {
+  puVar1 = &categories[category].numEntries;
+  if (*puVar1 <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,
@@ -780,13 +782,13 @@ PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint param_1,uint param_2,int 
                        "index doesn\'t index categories[category].numEntries\n\t%i not in [0, %i)");
   }
   uVar9 = 2;
-  pcVar2 = categories[param_1].entries + param_2;
+  pcVar2 = categories[category].entries + index;
   if (pcVar2->type == PLAYLIST) {
-    bVar3 = categories[param_1].entries[param_2].num;
-    if ((int)(uint)playlists[bVar3].maxPartySize < param_3) {
+    bVar3 = categories[category].entries[index].num;
+    if ((int)(uint)playlists[bVar3].maxPartySize < partyCount) {
       return LOCKED_MAXPARTY;
     }
-    if (param_3 < (int)(uint)playlists[bVar3].minPartySize) {
+    if (partyCount < (int)(uint)playlists[bVar3].minPartySize) {
       return LOCKED_MINPARTY;
     }
     if (DVARBOOL_online_matchmaking_user_dc_required_gate == (dvar_t *)0x0) {
@@ -808,9 +810,9 @@ PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint param_1,uint param_2,int 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x22e,
                        ASSERT_TYPE_ASSERT,"(HavePlaylists())","%s");
   }
-  if (param_2 < *puVar1) {
+  if (index < *puVar1) {
     if ((disableDLC->current).enabled == false) {
-      bVar3 = categories[param_1].entries[param_2].num;
+      bVar3 = categories[category].entries[index].num;
       if (pcVar2->type == PLAYLIST) {
         uVar8 = playlists[bVar3].requiredDLCMask;
       }
@@ -829,9 +831,9 @@ PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint param_1,uint param_2,int 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",600,
                            ASSERT_TYPE_ASSERT,"(HavePlaylists())","%s");
       }
-      if (param_2 < *puVar1) {
+      if (index < *puVar1) {
         if ((disableDLC->current).enabled == false) {
-          bVar3 = categories[param_1].entries[param_2].num;
+          bVar3 = categories[category].entries[index].num;
           if (pcVar2->type == PLAYLIST) {
             uVar9 = playlists[bVar3].requiredDLCMask;
           }
@@ -854,17 +856,17 @@ PlaylistLockState __cdecl PlaylistFeeder_IsLocked(uint param_1,uint param_2,int 
 // 1427894C0  UI_SetDVarsForVoteEntry  (ui/ui_playlists.cpp:697)
 // global DVARINT_playlist 14cdca270 HighGlobal dvar_t * (8)
 
-void __cdecl UI_SetDVarsForVoteEntry(int param_1,int param_2)
+void __cdecl UI_SetDVarsForVoteEntry(int entryNum,int index)
 
 {
   dvar_t *pdVar1;
-  uint uVar2;
-  playlistEntry *ppVar3;
-  playlistGametype *ppVar4;
-  char *pcVar5;
+  uint playlistId;
+  playlistEntry *ppVar2;
+  playlistGametype *value;
+  char *value_00;
   
   pdVar1 = DVARINT_playlist;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entryNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x2ba,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entryNum ) < (unsigned)( 2048 )",
@@ -876,26 +878,26 @@ void __cdecl UI_SetDVarsForVoteEntry(int param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlist);
-  uVar2 = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
-  ppVar3 = Playlist_GetEntry(uVar2,param_1);
-  ppVar4 = Playlist_GetGameType((uint)ppVar3->gametype);
-  if (ppVar4 == (playlistGametype *)0x0) {
+  playlistId = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
+  ppVar2 = Playlist_GetEntry(playlistId,entryNum);
+  value = Playlist_GetGameType((uint)ppVar2->gametype);
+  if (value == (playlistGametype *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x2c0,
                        ASSERT_TYPE_ASSERT,"(gametypeEntry)","%s");
   }
-  pcVar5 = Playlist_FindMap((uint)ppVar3->mapindex);
-  Dvar_SetStringByName(g_mapVoteInfo[param_2].uiMapnameDVar,pcVar5);
+  value_00 = Playlist_FindMap((uint)ppVar2->mapindex);
+  Dvar_SetStringByName(g_mapVoteInfo[index].uiMapnameDVar,value_00);
   Com_DPrintf(0x10,
               "Playlists: Setting up mapvote %d =[%s,%s] gametype \'%s\' (running script \'%s\')\n")
   ;
-  if (2 < (uint)param_2) {
+  if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x2c7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( NUM_MAP_VOTE_ENTRIES )"
                        ,"index doesn\'t index NUM_MAP_VOTE_ENTRIES\n\t%i not in [0, %i)");
   }
-  Dvar_SetStringByName(g_mapVoteInfo[param_2].uiGameTypeDVar,ppVar4->scriptName);
+  Dvar_SetStringByName(g_mapVoteInfo[index].uiGameTypeDVar,value->scriptName);
   return;
 }
 
@@ -903,26 +905,26 @@ void __cdecl UI_SetDVarsForVoteEntry(int param_1,int param_2)
 // 142788900  PlaylistFeeder_MissingMapError  (ui/ui_playlists.cpp:732)
 // global ui_missingMapName 156175360 HighGlobal dvar_t * (8)
 
-void __cdecl PlaylistFeeder_MissingMapError(bool param_1,uint param_2)
+void __cdecl PlaylistFeeder_MissingMapError(bool isElite,uint missingPacks)
 
 {
   GameModeType GVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *value;
+  uint mapPack;
   
-  if (param_2 == 0) {
+  if (missingPacks == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x2ce,
                        ASSERT_TYPE_ASSERT,"(missingPacks != 0)","%s");
   }
-  uVar3 = 0x40;
+  mapPack = 0x40;
   do {
-    if ((uVar3 & param_2) == uVar3) break;
-    uVar3 = uVar3 * 2;
-  } while (uVar3 < 0x401);
+    if ((mapPack & missingPacks) == mapPack) break;
+    mapPack = mapPack * 2;
+  } while (mapPack < 0x401);
   GVar1 = Com_GameMode_GetActiveGameMode();
-  pcVar2 = Live_GetFirstMapForSource(uVar3,GVar1 == CP);
-  Dvar_SetString_Internal(ui_missingMapName,pcVar2);
+  value = Live_GetFirstMapForSource(mapPack,GVar1 == CP);
+  Dvar_SetString_Internal(ui_missingMapName,value);
   return;
 }
 
@@ -930,13 +932,13 @@ void __cdecl PlaylistFeeder_MissingMapError(bool param_1,uint param_2)
 // 142789070  Playlist_GetLocalizedGametypeName  (ui/ui_playlists.cpp:738)
 // global DVARINT_playlist 14cdca270 HighGlobal dvar_t * (8)
 
-char * __cdecl Playlist_GetLocalizedGametypeName(int param_1)
+char * __cdecl Playlist_GetLocalizedGametypeName(int entryNum)
 
 {
   dvar_t *pdVar1;
-  uint uVar2;
-  playlistEntry *ppVar3;
-  playlistGametype *ppVar4;
+  uint playlistId;
+  playlistEntry *ppVar2;
+  playlistGametype *ppVar3;
   
   pdVar1 = DVARINT_playlist;
   if (DVARINT_playlist == (dvar_t *)0x0) {
@@ -945,28 +947,28 @@ char * __cdecl Playlist_GetLocalizedGametypeName(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlist);
-  uVar2 = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
-  if (0x80 < uVar2) {
+  playlistId = Playlist_GetPlaylistIdForNum((pdVar1->current).integer);
+  if (0x80 < playlistId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x2e9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( playlistId ) < (unsigned)( 129 )",
                        "playlistId doesn\'t index MAX_PLAYLISTS\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entryNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x2ea,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entryNum ) < (unsigned)( 2048 )",
                        "entryNum doesn\'t index MAX_PLAYLIST_ENTRIES\n\t%i not in [0, %i)");
   }
-  if (param_1 < (int)(uint)playlists[(int)uVar2].numEntries) {
-    ppVar3 = Playlist_GetEntry(uVar2,param_1);
-    ppVar4 = Playlist_GetGameType((uint)ppVar3->gametype);
-    if (ppVar4 == (playlistGametype *)0x0) {
+  if (entryNum < (int)(uint)playlists[(int)playlistId].numEntries) {
+    ppVar2 = Playlist_GetEntry(playlistId,entryNum);
+    ppVar3 = Playlist_GetGameType((uint)ppVar2->gametype);
+    if (ppVar3 == (playlistGametype *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_playlists.cpp",0x2f2,
                          ASSERT_TYPE_ASSERT,"(gametypeEntry)","%s");
     }
-    return ppVar4->localizedName;
+    return ppVar3->localizedName;
   }
   return "";
 }

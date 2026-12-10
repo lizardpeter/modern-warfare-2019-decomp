@@ -63,51 +63,50 @@ bool __cdecl Online_MatchData_Load(void)
 // global DVARBOOL_onlinegame 14cdca0f0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2c0 40 1
 
-void __cdecl Online_MatchData_Send_Internal(int param_1,ulong64 param_2,DDLContext *param_3)
+void __cdecl Online_MatchData_Send_Internal(int controllerIndex,ulong64 id,DDLContext *buffer)
 
 {
-  int iVar1;
-  void *pvVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  GameModeType GVar5;
-  XUID XVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  int byteCount;
+  void *bytes;
+  dvar_t *pdVar1;
+  bool bVar2;
+  GameModeType GVar3;
+  XUID xuid;
+  ulong64 userId;
+  char *fmt;
   XUID local_res18;
   undefined1 local_res20 [8];
   
-  if (param_3 == (DDLContext *)0x0) {
+  if (buffer == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3->buff == (void *)0x0) {
+  if (buffer->buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(buffer->buff)","%s");
   }
-  if (0x800 < param_3->len) {
+  if (0x800 < buffer->len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(buffer->len <= (2 * (1024)))","%s");
   }
   if ((matchdata_ddlactive->current).enabled != false) {
-    if (param_3->len < param_3->def->byteSize) {
+    if (buffer->len < buffer->def->byteSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x57,
                          ASSERT_TYPE_ASSERT,"(buffer->def->byteSize <= buffer->len)","%s");
     }
     matchDataGlob.size =
-         MemFile_CompressWithZLib
-                   (param_3->buff,param_3->def->byteSize,matchDataGlob.matchData,0x800);
+         MemFile_CompressWithZLib(buffer->buff,buffer->def->byteSize,matchDataGlob.matchData,0x800);
     if (matchDataGlob.size < 1) {
       memset(&matchDataGlob,0,0x804);
-      pcVar8 = "Problem compressing match data\n";
+      fmt = "Problem compressing match data\n";
     }
     else {
       Com_Printf(0x19,"Uploading matchdata - %d bytes compressed to %d bytes.\n");
-      pdVar3 = DVARBOOL_onlinegame;
+      pdVar1 = DVARBOOL_onlinegame;
       if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -115,38 +114,38 @@ void __cdecl Online_MatchData_Send_Internal(int param_1,ulong64 param_2,DDLConte
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
-      if ((pdVar3->current).enabled == false) {
+      if ((pdVar1->current).enabled == false) {
         return;
       }
-      bVar4 = Live_IsSignedIn(param_1);
-      if (!bVar4) {
+      bVar2 = Live_IsSignedIn(controllerIndex);
+      if (!bVar2) {
         return;
       }
       XUID::XUID(&local_res18);
-      GVar5 = Com_GameMode_GetActiveGameMode();
-      XVar6 = Live_GetXuid((int)local_res20);
-      XUID::operator=(&local_res18,(XUID *)XVar6.m_id);
-      iVar1 = param_3->len;
-      pvVar2 = param_3->buff;
-      uVar7 = XUID::GetUniversalId(&local_res18);
-      if (GVar5 == CP) {
-        bVar4 = DLog_RecordBinary(uVar7,"dlog_event_cp_matchdata",pvVar2,iVar1,
+      GVar3 = Com_GameMode_GetActiveGameMode();
+      xuid = Live_GetXuid((int)local_res20);
+      XUID::operator=(&local_res18,(XUID *)xuid.m_id);
+      byteCount = buffer->len;
+      bytes = buffer->buff;
+      userId = XUID::GetUniversalId(&local_res18);
+      if (GVar3 == CP) {
+        bVar2 = DLog_RecordBinary(userId,"dlog_event_cp_matchdata",bytes,byteCount,
                                   DLOG_SERIALIZATION_FORMAT_DDL4);
-        if (bVar4) {
+        if (bVar2) {
           return;
         }
-        pcVar8 = "Failed to record binary matchdata blob\n";
+        fmt = "Failed to record binary matchdata blob\n";
       }
       else {
-        bVar4 = DLog_RecordBinary(uVar7,"dlog_event_matchdata",pvVar2,iVar1,
+        bVar2 = DLog_RecordBinary(userId,"dlog_event_matchdata",bytes,byteCount,
                                   DLOG_SERIALIZATION_FORMAT_DDL4);
-        if (bVar4) {
+        if (bVar2) {
           return;
         }
-        pcVar8 = "Failed to record binary matchdata blob\n";
+        fmt = "Failed to record binary matchdata blob\n";
       }
     }
-    Com_PrintWarning(0x10,pcVar8);
+    Com_PrintWarning(0x10,fmt);
     return;
   }
   return;
@@ -198,51 +197,50 @@ SvGameGlobalsMP * __cdecl SvGameGlobalsMP::GetSvGameGlobalsMP(void)
 // global DVARBOOL_onlinegame 14cdca0f0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb2c0 40 1
 
-void __cdecl Online_MatchData_Send(int param_1,ulong64 param_2,DDLContext *param_3)
+void __cdecl Online_MatchData_Send(int controllerIndex,ulong64 id,DDLContext *buffer)
 
 {
-  int iVar1;
-  void *pvVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  GameModeType GVar5;
-  XUID XVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  int byteCount;
+  void *bytes;
+  dvar_t *pdVar1;
+  bool bVar2;
+  GameModeType GVar3;
+  XUID xuid;
+  ulong64 userId;
+  char *fmt;
   XUID XStackX_18;
   undefined1 auStackX_20 [8];
   
-  if (param_3 == (DDLContext *)0x0) {
+  if (buffer == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3->buff == (void *)0x0) {
+  if (buffer->buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(buffer->buff)","%s");
   }
-  if (0x800 < param_3->len) {
+  if (0x800 < buffer->len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(buffer->len <= (2 * (1024)))","%s");
   }
   if ((matchdata_ddlactive->current).enabled != false) {
-    if (param_3->len < param_3->def->byteSize) {
+    if (buffer->len < buffer->def->byteSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0x57,
                          ASSERT_TYPE_ASSERT,"(buffer->def->byteSize <= buffer->len)","%s");
     }
     matchDataGlob.size =
-         MemFile_CompressWithZLib
-                   (param_3->buff,param_3->def->byteSize,matchDataGlob.matchData,0x800);
+         MemFile_CompressWithZLib(buffer->buff,buffer->def->byteSize,matchDataGlob.matchData,0x800);
     if (matchDataGlob.size < 1) {
       memset(&matchDataGlob,0,0x804);
-      pcVar8 = "Problem compressing match data\n";
+      fmt = "Problem compressing match data\n";
     }
     else {
       Com_Printf(0x19,"Uploading matchdata - %d bytes compressed to %d bytes.\n");
-      pdVar3 = DVARBOOL_onlinegame;
+      pdVar1 = DVARBOOL_onlinegame;
       if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -250,38 +248,38 @@ void __cdecl Online_MatchData_Send(int param_1,ulong64 param_2,DDLContext *param
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
-      if ((pdVar3->current).enabled == false) {
+      if ((pdVar1->current).enabled == false) {
         return;
       }
-      bVar4 = Live_IsSignedIn(param_1);
-      if (!bVar4) {
+      bVar2 = Live_IsSignedIn(controllerIndex);
+      if (!bVar2) {
         return;
       }
       XUID::XUID(&XStackX_18);
-      GVar5 = Com_GameMode_GetActiveGameMode();
-      XVar6 = Live_GetXuid((int)auStackX_20);
-      XUID::operator=(&XStackX_18,(XUID *)XVar6.m_id);
-      iVar1 = param_3->len;
-      pvVar2 = param_3->buff;
-      uVar7 = XUID::GetUniversalId(&XStackX_18);
-      if (GVar5 == CP) {
-        bVar4 = DLog_RecordBinary(uVar7,"dlog_event_cp_matchdata",pvVar2,iVar1,
+      GVar3 = Com_GameMode_GetActiveGameMode();
+      xuid = Live_GetXuid((int)auStackX_20);
+      XUID::operator=(&XStackX_18,(XUID *)xuid.m_id);
+      byteCount = buffer->len;
+      bytes = buffer->buff;
+      userId = XUID::GetUniversalId(&XStackX_18);
+      if (GVar3 == CP) {
+        bVar2 = DLog_RecordBinary(userId,"dlog_event_cp_matchdata",bytes,byteCount,
                                   DLOG_SERIALIZATION_FORMAT_DDL4);
-        if (bVar4) {
+        if (bVar2) {
           return;
         }
-        pcVar8 = "Failed to record binary matchdata blob\n";
+        fmt = "Failed to record binary matchdata blob\n";
       }
       else {
-        bVar4 = DLog_RecordBinary(uVar7,"dlog_event_matchdata",pvVar2,iVar1,
+        bVar2 = DLog_RecordBinary(userId,"dlog_event_matchdata",bytes,byteCount,
                                   DLOG_SERIALIZATION_FORMAT_DDL4);
-        if (bVar4) {
+        if (bVar2) {
           return;
         }
-        pcVar8 = "Failed to record binary matchdata blob\n";
+        fmt = "Failed to record binary matchdata blob\n";
       }
     }
-    Com_PrintWarning(0x10,pcVar8);
+    Com_PrintWarning(0x10,fmt);
     return;
   }
   return;
@@ -291,18 +289,18 @@ void __cdecl Online_MatchData_Send(int param_1,ulong64 param_2,DDLContext *param
 // 140E1A8B0  Online_MatchData_Write  (online/online_match_data.cpp:188)
 // global s_breadcrumbIndex 14b4a6f44 HighGlobal uint (4)
 
-void __cdecl Online_MatchData_Write(MemoryFile *param_1)
+void __cdecl Online_MatchData_Write(MemoryFile *memFile)
 
 {
   uint local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
   local_res8[0] = s_breadcrumbIndex;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   return;
 }
 
@@ -310,17 +308,17 @@ void __cdecl Online_MatchData_Write(MemoryFile *param_1)
 // 140E1A2D0  Online_MatchData_Read  (online/online_match_data.cpp:196)
 // global s_breadcrumbIndex 14b4a6f44 HighGlobal uint (4)
 
-void __cdecl Online_MatchData_Read(MemoryFile *param_1)
+void __cdecl Online_MatchData_Read(MemoryFile *memFile)
 
 {
   uint local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_match_data.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   s_breadcrumbIndex = local_res8[0];
   return;
 }
@@ -333,24 +331,24 @@ void __cdecl Online_MatchData_Read(MemoryFile *param_1)
 void __cdecl Online_MatchData_FlagHostMigration(void)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
-  uint uVar3;
+  GameModeType gameMode;
+  bool bVar1;
+  uint nameHash;
   undefined1 local_48 [32];
   DDLState local_28;
   
   if (s_matchdataDef != (DDLDef *)0x0) {
-    GVar1 = Com_GameMode_GetActiveGameMode();
-    bVar2 = BG_GameInterface_GameModeIsMP(GVar1);
-    if (bVar2) {
+    gameMode = Com_GameMode_GetActiveGameMode();
+    bVar1 = BG_GameInterface_GameModeIsMP(gameMode);
+    if (bVar1) {
       local_48._16_16_ = (undefined1  [16])0x0;
       local_48[0] = false;
       local_48._4_4_ = 0;
       local_48._8_4_ = -1;
       DDL_GetRootState(&local_28,s_matchdataDef);
-      uVar3 = SL_GetRawHash(scr_const.hostMigrationOccurred);
-      bVar2 = DDL_MoveToNameByHash(&local_28,(DDLState *)local_48,uVar3,(char *)0x0);
-      if (bVar2) {
+      nameHash = SL_GetRawHash(scr_const.hostMigrationOccurred);
+      bVar1 = DDL_MoveToNameByHash(&local_28,(DDLState *)local_48,nameHash,(char *)0x0);
+      if (bVar1) {
         DDL_SetBool((DDLState *)local_48,&s_matchdataContext,true);
       }
     }
@@ -379,8 +377,8 @@ void __cdecl Online_MatchData_FlagHostMigration(void)
 
 void __cdecl
 Online_MatchData_RecordBreadcrumbData
-          (gentity_s *param_1,BG_SynchronizedPlayerInfo *param_2,uint param_3,int param_4,
-          bool param_5)
+          (gentity_s *player,BG_SynchronizedPlayerInfo *playerInfo,uint timeIntoMatchMilliseconds,
+          int currentLifeIndex,bool isADS)
 
 {
   return;
@@ -397,11 +395,11 @@ void __cdecl Online_MatchData_RecordBreadcrumbCount(void)
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
-  DDLType DVar4;
-  SvGameGlobalsMP *pSVar5;
-  DDLDef *pDVar6;
-  DDLState *pDVar7;
+  uint nameHash;
+  DDLType DVar3;
+  SvGameGlobalsMP *pSVar4;
+  DDLDef *def;
+  DDLState *pDVar5;
   undefined1 local_98 [32];
   undefined1 local_78 [16];
   undefined1 auStack_68 [16];
@@ -415,9 +413,9 @@ void __cdecl Online_MatchData_RecordBreadcrumbCount(void)
   local_98._16_16_ = (undefined1  [16])0x0;
   local_78._8_4_ = -1;
   local_98._8_4_ = -1;
-  pSVar5 = SvGameGlobalsMP::GetSvGameGlobalsMP();
+  pSVar4 = SvGameGlobalsMP::GetSvGameGlobalsMP();
   pdVar1 = DVARBOOL_online_matchdata_enabled;
-  if (pSVar5->matchDataDef[0] == '\0') {
+  if (pSVar4->matchDataDef[0] == '\0') {
     if (DVARBOOL_online_matchdata_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -429,23 +427,23 @@ void __cdecl Online_MatchData_RecordBreadcrumbCount(void)
     }
   }
   else {
-    pDVar6 = Com_DDL_LoadAsset(pSVar5->matchDataDef);
+    def = Com_DDL_LoadAsset(pSVar4->matchDataDef);
     Com_DDL_CreateContext
-              (pSVar5->matchData,0x800,pDVar6,&local_58,
+              (pSVar4->matchData,0x800,def,&local_58,
                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-    pDVar7 = DDL_GetRootState(&local_28,pDVar6);
-    local_78[0] = pDVar7->isValid;
-    local_78._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
-    local_78._4_4_ = pDVar7->offset;
-    local_78._8_4_ = pDVar7->arrayIndex;
-    local_78._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
-    auStack_68._0_8_ = pDVar7->member;
-    auStack_68._8_8_ = pDVar7->ddlDef;
-    uVar3 = SL_GetRawHash(scr_const.breadcrumb_count);
-    bVar2 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_98,uVar3,(char *)0x0);
+    pDVar5 = DDL_GetRootState(&local_28,def);
+    local_78[0] = pDVar5->isValid;
+    local_78._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
+    local_78._4_4_ = pDVar5->offset;
+    local_78._8_4_ = pDVar5->arrayIndex;
+    local_78._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
+    auStack_68._0_8_ = pDVar5->member;
+    auStack_68._8_8_ = pDVar5->ddlDef;
+    nameHash = SL_GetRawHash(scr_const.breadcrumb_count);
+    bVar2 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_98,nameHash,(char *)0x0);
     if (bVar2) {
-      DVar4 = DDL_GetType((DDLState *)local_98);
-      if (DVar4 == DDL_UINT_TYPE) {
+      DVar3 = DDL_GetType((DDLState *)local_98);
+      if (DVar3 == DDL_UINT_TYPE) {
         DDL_SetUInt((DDLState *)local_98,&local_58,s_breadcrumbIndex);
       }
       else {
@@ -473,7 +471,7 @@ void __cdecl Online_MatchData_RecordBreadcrumbCount(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uchar __cdecl Online_MatchData_GetMotionState(playerState_s *param_1)
+uchar __cdecl Online_MatchData_GetMotionState(playerState_s *ps)
 
 {
   bool bVar1;
@@ -484,10 +482,9 @@ uchar __cdecl Online_MatchData_GetMotionState(playerState_s *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28 = *(undefined8 *)(param_1->pm_flags).m_flags;
-  fVar3 = (param_1->velocity).v[0] * (param_1->velocity).v[0] +
-          (param_1->velocity).v[1] * (param_1->velocity).v[1] +
-          (param_1->velocity).v[2] * (param_1->velocity).v[2];
+  local_28 = *(undefined8 *)(ps->pm_flags).m_flags;
+  fVar3 = (ps->velocity).v[0] * (ps->velocity).v[0] + (ps->velocity).v[1] * (ps->velocity).v[1] +
+          (ps->velocity).v[2] * (ps->velocity).v[2];
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&local_28,ACTIVE,0);
   if (bVar1) {

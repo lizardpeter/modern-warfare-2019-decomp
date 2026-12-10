@@ -2,7 +2,8 @@
 
 // 140322030  BG_TriggerRadius_Contacts_Capsule  (bgame/bg_trigger_utils.cpp:6)
 
-bool __cdecl BG_TriggerRadius_Contacts_Capsule(vec3_t *param_1,Bounds *param_2,Bounds *param_3)
+bool __cdecl
+BG_TriggerRadius_Contacts_Capsule(vec3_t *triggerOrigin,Bounds *triggerBounds,Bounds *capsuleBounds)
 
 {
   float fVar1;
@@ -10,21 +11,21 @@ bool __cdecl BG_TriggerRadius_Contacts_Capsule(vec3_t *param_1,Bounds *param_2,B
   float fVar3;
   bool bVar4;
   
-  if (param_2 == (Bounds *)0x0) {
+  if (triggerBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trigger_utils.cpp",7,
                        ASSERT_TYPE_ASSERT,"(triggerBounds)","%s");
   }
-  if (param_3 == (Bounds *)0x0) {
+  if (capsuleBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trigger_utils.cpp",8,
                        ASSERT_TYPE_ASSERT,"(capsuleBounds)","%s");
   }
-  if (ABS((param_1->v[2] + (param_2->midPoint).v[2]) - (param_3->midPoint).v[2]) <
-      (param_2->halfSize).v[2] + (param_3->halfSize).v[2]) {
-    fVar1 = (param_2->halfSize).v[0] + (param_3->halfSize).v[0];
-    fVar2 = (param_3->midPoint).v[1] - param_1->v[1];
-    fVar3 = (param_3->midPoint).v[0] - param_1->v[0];
+  if (ABS((triggerOrigin->v[2] + (triggerBounds->midPoint).v[2]) - (capsuleBounds->midPoint).v[2]) <
+      (triggerBounds->halfSize).v[2] + (capsuleBounds->halfSize).v[2]) {
+    fVar1 = (triggerBounds->halfSize).v[0] + (capsuleBounds->halfSize).v[0];
+    fVar2 = (capsuleBounds->midPoint).v[1] - triggerOrigin->v[1];
+    fVar3 = (capsuleBounds->midPoint).v[0] - triggerOrigin->v[0];
     bVar4 = fVar2 * fVar2 + fVar3 * fVar3 < fVar1 * fVar1;
   }
   else {
@@ -41,7 +42,7 @@ bool __cdecl BG_TriggerRadius_Contacts_Capsule(vec3_t *param_1,Bounds *param_2,B
 
 bool __cdecl
 BG_TriggerRadiusRotate_Contacts_Capsule
-          (vec3_t *param_1,vec3_t *param_2,Bounds *param_3,Bounds *param_4)
+          (vec3_t *triggerOrigin,vec3_t *triggerAngles,Bounds *triggerBounds,Bounds *capsuleBounds)
 
 {
   float fVar1;
@@ -59,34 +60,34 @@ BG_TriggerRadiusRotate_Contacts_Capsule
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_3 == (Bounds *)0x0) {
+  if (triggerBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trigger_utils.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(triggerBounds)","%s");
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (capsuleBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trigger_utils.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(capsuleBounds)","%s");
   }
-  AnglesToAxis(param_2,&local_b0);
+  AnglesToAxis(triggerAngles,&local_b0);
   MatrixInverse(&local_b0,&local_d8);
-  fVar6 = (param_4->halfSize).v[0];
-  fVar2 = (param_4->midPoint).v[0];
-  fVar3 = (param_4->midPoint).v[1];
-  local_108.v[1] = fVar3 - param_1->v[1];
-  fVar4 = (param_4->midPoint).v[2];
-  fVar5 = (param_4->halfSize).v[2] - fVar6;
-  local_108.v[0] = fVar2 - param_1->v[0];
-  local_108.v[2] = (fVar4 - fVar5) - param_1->v[2];
+  fVar6 = (capsuleBounds->halfSize).v[0];
+  fVar2 = (capsuleBounds->midPoint).v[0];
+  fVar3 = (capsuleBounds->midPoint).v[1];
+  local_108.v[1] = fVar3 - triggerOrigin->v[1];
+  fVar4 = (capsuleBounds->midPoint).v[2];
+  fVar5 = (capsuleBounds->halfSize).v[2] - fVar6;
+  local_108.v[0] = fVar2 - triggerOrigin->v[0];
+  local_108.v[2] = (fVar4 - fVar5) - triggerOrigin->v[2];
   AxisTransformVec3(&local_d8,&local_108,&local_e8);
-  local_108.v[0] = fVar2 - param_1->v[0];
-  local_108.v[1] = fVar3 - param_1->v[1];
-  local_108.v[2] = (fVar4 + fVar5) - param_1->v[2];
+  local_108.v[0] = fVar2 - triggerOrigin->v[0];
+  local_108.v[1] = fVar3 - triggerOrigin->v[1];
+  local_108.v[2] = (fVar4 + fVar5) - triggerOrigin->v[2];
   AxisTransformVec3(&local_d8,&local_108,&local_f8);
-  fVar2 = fVar6 + (param_3->halfSize).v[0];
+  fVar2 = fVar6 + (triggerBounds->halfSize).v[0];
   fVar5 = local_f8.v[0] - local_e8.v[0];
-  fVar3 = (param_3->halfSize).v[2] * 2.0 + fVar6;
+  fVar3 = (triggerBounds->halfSize).v[2] * 2.0 + fVar6;
   fVar1 = local_f8.v[1] - local_e8.v[1];
   fVar4 = fVar1 * fVar1 + fVar5 * fVar5;
   fVar5 = fVar5 * local_e8.v[0] + local_e8.v[1] * fVar1;
@@ -121,26 +122,27 @@ BG_TriggerRadiusRotate_Contacts_Capsule
 
 // 140321B60  BG_TriggerDisk_Contacts_Capsule  (bgame/bg_trigger_utils.cpp:119)
 
-bool __cdecl BG_TriggerDisk_Contacts_Capsule(vec3_t *param_1,Bounds *param_2,Bounds *param_3)
+bool __cdecl
+BG_TriggerDisk_Contacts_Capsule(vec3_t *triggerOrigin,Bounds *triggerBounds,Bounds *capsuleBounds)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_2 == (Bounds *)0x0) {
+  if (triggerBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trigger_utils.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(triggerBounds)","%s");
   }
-  if (param_3 == (Bounds *)0x0) {
+  if (capsuleBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trigger_utils.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(capsuleBounds)","%s");
   }
-  fVar1 = (param_3->midPoint).v[0] - param_1->v[0];
-  fVar2 = ((param_2->halfSize).v[0] + (param_3->halfSize).v[0]) - 64.0;
-  fVar3 = (param_3->midPoint).v[1] - param_1->v[1];
+  fVar1 = (capsuleBounds->midPoint).v[0] - triggerOrigin->v[0];
+  fVar2 = ((triggerBounds->halfSize).v[0] + (capsuleBounds->halfSize).v[0]) - 64.0;
+  fVar3 = (capsuleBounds->midPoint).v[1] - triggerOrigin->v[1];
   return fVar2 * fVar2 <= fVar3 * fVar3 + fVar1 * fVar1;
 }
 

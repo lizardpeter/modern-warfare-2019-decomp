@@ -4,14 +4,14 @@
 
 bool __thiscall
 UserIdMapModuleCallback::GetXuidFromPlatformId
-          (UserIdMapModuleCallback *this,ulong64 param_1,XUID *param_2)
+          (UserIdMapModuleCallback *this,ulong64 platformId,XUID *xuid)
 
 {
   bool bVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000140e6b15d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*this->m_xuidFromPlatformCallback)(param_1,param_2);
+  bVar1 = (*this->m_xuidFromPlatformCallback)(platformId,xuid);
   return bVar1;
 }
 
@@ -20,14 +20,14 @@ UserIdMapModuleCallback::GetXuidFromPlatformId
 
 bool __thiscall
 UserIdMapModuleCallback::GetPlatformIdFromXuid
-          (UserIdMapModuleCallback *this,XUID param_1,ulong64 *param_2)
+          (UserIdMapModuleCallback *this,XUID xuid,ulong64 *platformId)
 
 {
   bool bVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000140e6b0ad. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*this->m_platformFromXuidCallback)((XUID)param_1.m_id,param_2);
+  bVar1 = (*this->m_platformFromXuidCallback)((XUID)xuid.m_id,platformId);
   return bVar1;
 }
 
@@ -36,8 +36,8 @@ UserIdMapModuleCallback::GetPlatformIdFromXuid
 
 void __thiscall
 UserIdMapModuleCallback::RegisterCallbacks
-          (UserIdMapModuleCallback *this,_func___cdecl_bool_ulong64_XUID_ptr *param_1,
-          _func___cdecl_bool_XUID_ulong64_ptr *param_2)
+          (UserIdMapModuleCallback *this,_func___cdecl_bool_ulong64_XUID_ptr *xuidFromPlatform,
+          _func___cdecl_bool_XUID_ulong64_ptr *platformFromXuid)
 
 {
   if (this->m_xuidFromPlatformCallback != (_func___cdecl_bool_ulong64_XUID_ptr *)0x0) {
@@ -50,8 +50,8 @@ UserIdMapModuleCallback::RegisterCallbacks
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_map.cpp",0x1e,
                        ASSERT_TYPE_SANITY,"( m_platformFromXuidCallback == nullptr )","%s");
   }
-  this->m_xuidFromPlatformCallback = param_1;
-  this->m_platformFromXuidCallback = param_2;
+  this->m_xuidFromPlatformCallback = xuidFromPlatform;
+  this->m_platformFromXuidCallback = platformFromXuid;
   return;
 }
 
@@ -83,7 +83,7 @@ UserIdMap * __cdecl UserIdMap::GetInstance(void)
 // global DVARBOOL_assert_on_userid_map_fail 150a519a8 HighGlobal dvar_t * (8)
 // global DVARBOOL_print_on_userid_map_fail 150a519a0 HighGlobal dvar_t * (8)
 
-void __cdecl CheckOnMainThread(char *param_1)
+void __cdecl CheckOnMainThread(char *functionName)
 
 {
   bool bVar1;
@@ -110,7 +110,7 @@ void __cdecl CheckOnMainThread(char *param_1)
 
 // 140E6B0C0  GetXuidFromPlatformId  (online/online_userid_map.cpp:69)
 
-bool __thiscall UserIdMap::GetXuidFromPlatformId(UserIdMap *this,ulong64 param_1,XUID *param_2)
+bool __thiscall UserIdMap::GetXuidFromPlatformId(UserIdMap *this,ulong64 platformId,XUID *xuid)
 
 {
   UserIdMapModuleInterface *pUVar1;
@@ -120,7 +120,7 @@ bool __thiscall UserIdMap::GetXuidFromPlatformId(UserIdMap *this,ulong64 param_1
   CheckOnMainThread("UserIdMap::GetXuidFromPlatformId");
   iVar3 = 0;
   while ((pUVar1 = this->m_modules[0], pUVar1 == (UserIdMapModuleInterface *)0x0 ||
-         (cVar2 = (**(code **)*pUVar1)(pUVar1,param_1,param_2), cVar2 == '\0'))) {
+         (cVar2 = (**(code **)*pUVar1)(pUVar1,platformId,xuid), cVar2 == '\0'))) {
     iVar3 = iVar3 + 1;
     this = (UserIdMap *)((longlong)this + 8);
     if (4 < iVar3) {
@@ -133,7 +133,7 @@ bool __thiscall UserIdMap::GetXuidFromPlatformId(UserIdMap *this,ulong64 param_1
 
 // 140E6B010  GetPlatformIdFromXuid  (online/online_userid_map.cpp:85)
 
-bool __thiscall UserIdMap::GetPlatformIdFromXuid(UserIdMap *this,XUID param_1,ulong64 *param_2)
+bool __thiscall UserIdMap::GetPlatformIdFromXuid(UserIdMap *this,XUID xuid,ulong64 *platformId)
 
 {
   UserIdMapModuleInterface *pUVar1;
@@ -143,7 +143,7 @@ bool __thiscall UserIdMap::GetPlatformIdFromXuid(UserIdMap *this,XUID param_1,ul
   CheckOnMainThread("UserIdMap::GetPlatformIdFromXuid");
   iVar3 = 0;
   while ((pUVar1 = this->m_modules[0], pUVar1 == (UserIdMapModuleInterface *)0x0 ||
-         (cVar2 = (**(code **)((longlong)*pUVar1 + 8))(pUVar1,param_1.m_id,param_2), cVar2 == '\0'))
+         (cVar2 = (**(code **)((longlong)*pUVar1 + 8))(pUVar1,xuid.m_id,platformId), cVar2 == '\0'))
         ) {
     iVar3 = iVar3 + 1;
     this = (UserIdMap *)((longlong)this + 8);
@@ -159,17 +159,17 @@ bool __thiscall UserIdMap::GetPlatformIdFromXuid(UserIdMap *this,XUID param_1,ul
 
 void __thiscall
 UserIdMap::RegisterMapModule
-          (UserIdMap *this,UserIdMapSystem param_1,UserIdMapModuleInterface *param_2)
+          (UserIdMap *this,UserIdMapSystem system,UserIdMapModuleInterface *module)
 
 {
   CheckOnMainThread("UserIdMap::RegisterMapModule");
-  if (this->m_modules[(int)param_1] != (UserIdMapModuleInterface *)0x0) {
+  if (this->m_modules[(int)system] != (UserIdMapModuleInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_map.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"( m_modules[systemIndex] == nullptr )",
                        "UserIdMap system %u trying to be reregistered.");
   }
-  this->m_modules[(int)param_1] = param_2;
+  this->m_modules[(int)system] = module;
   return;
 }
 

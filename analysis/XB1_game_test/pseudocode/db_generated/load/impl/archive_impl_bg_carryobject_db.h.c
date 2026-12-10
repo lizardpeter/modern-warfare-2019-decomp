@@ -17,19 +17,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 1405F72F0  Postload_Stream  (database/db_preload_inline.h:81)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl Postload_Stream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
-  if (param_1 != (param_2 != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,param_2,param_3);
+  if (streamStart != (ptr != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,ptr,size);
   }
-  if ((param_1 != NotAtStart) && (param_3 != 0)) {
-    if (0x7fffffff < param_3) {
+  if ((streamStart != NotAtStart) && (size != 0)) {
+    if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",0x62,
                          ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
     }
-    DB_IncStreamPos(param_3);
+    DB_IncStreamPos(size);
   }
   return;
 }
@@ -208,14 +208,14 @@ void __cdecl Load_ProcessStructLayout_ClientCharacterPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_ClientCharacter(DBStreamStart param_1)
+void __cdecl Load_ClientCharacter(DBStreamStart streamStart)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x56,varClientCharacter);
-  Load_Stream(param_1,varClientCharacter,0x20);
+  Load_Stream(streamStart,varClientCharacter,0x20);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varClientCharacter->name;
@@ -413,14 +413,14 @@ void __cdecl Load_ProcessStructLayout_GfxGradingClutPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CM_ClientModel(DBStreamStart param_1)
+void __cdecl Load_CM_ClientModel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
   
-  Load_Stream(param_1,varCM_ClientModel,0x38);
+  Load_Stream(streamStart,varCM_ClientModel,0x38);
   ppXVar3 = varXModelPtr;
   varXModelPtr = &varCM_ClientModel->model;
   Load_XModelPtr(NotAtStart);
@@ -451,14 +451,14 @@ void __cdecl Load_CM_ClientModel(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxGradingClut(DBStreamStart param_1)
+void __cdecl Load_GfxGradingClut(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
   DB_PatchMem_PushAsset(0x1f,varGfxGradingClut);
-  Load_Stream(param_1,varGfxGradingClut,0x18);
+  Load_Stream(streamStart,varGfxGradingClut,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varGfxGradingClut->name;
@@ -549,7 +549,7 @@ void __cdecl Load_ProcessStructLayout_CarryObjectDefPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CarryObjectDef(DBStreamStart param_1)
+void __cdecl Load_CarryObjectDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -558,7 +558,7 @@ void __cdecl Load_CarryObjectDef(DBStreamStart param_1)
   Gesture **ppGVar4;
   
   DB_PatchMem_PushAsset(0x69,varCarryObjectDef);
-  Load_Stream(param_1,varCarryObjectDef,0x30);
+  Load_Stream(streamStart,varCarryObjectDef,0x30);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varCarryObjectDef->name;
@@ -635,18 +635,18 @@ ClientCharacter * __cdecl AllocLoad_ClientCharacter(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ClientCharacterArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
-  ClientCharacter *pCVar3;
+  ClientCharacter *data;
   
-  Load_Stream(param_1,varClientCharacter,param_2 << 5);
-  pCVar3 = varClientCharacter;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varClientCharacter = pCVar3;
-    DB_PatchMem_PushAsset(0x56,pCVar3);
+  Load_Stream(streamStart,varClientCharacter,count << 5);
+  data = varClientCharacter;
+  for (; count != 0; count = count - 1) {
+    varClientCharacter = data;
+    DB_PatchMem_PushAsset(0x56,data);
     Load_Stream(NotAtStart,varClientCharacter,0x20);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -665,7 +665,7 @@ void __cdecl Load_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar3 = pCVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -696,14 +696,14 @@ void __cdecl Load_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_ClientCharacterStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ClientCharacterStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x56,varClientCharacter);
       Load_Stream(AtStart,varClientCharacter,0x20);
       DB_PushStreamPos(8);
@@ -771,17 +771,17 @@ void __cdecl Load_ProcessStructLayout_TracerDefPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_ClientCharacterPtr(DBStreamStart param_1)
+void __cdecl Load_ClientCharacterPtr(DBStreamStart streamStart)
 
 {
   ClientCharacter *pCVar1;
-  ClientCharacter **ppCVar2;
-  ClientCharacter *pCVar3;
-  uchar *puVar4;
+  ClientCharacter **clientCharacter;
+  ClientCharacter *pCVar2;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varClientCharacterPtr,8);
+  Load_Stream(streamStart,varClientCharacterPtr,8);
   DB_PushStreamPos(1);
-  ppCVar2 = varClientCharacterPtr;
+  clientCharacter = varClientCharacterPtr;
   pCVar1 = *varClientCharacterPtr;
   if (pCVar1 != (ClientCharacter *)0x0) {
     if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
@@ -793,20 +793,20 @@ void __cdecl Load_ClientCharacterPtr(DBStreamStart param_1)
       DB_PopStreamPos();
       return;
     }
-    pCVar3 = varClientCharacter;
+    pCVar2 = varClientCharacter;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppCVar2 = (ClientCharacter *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *clientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
     varClientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
     if (pCVar1 == (ClientCharacter *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_ClientCharacter(AtStart);
-    Load_ClientCharacterAsset(ppCVar2);
-    varClientCharacter = pCVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(ClientCharacter **)puVar4 = *ppCVar2;
+    Load_ClientCharacterAsset(clientCharacter);
+    varClientCharacter = pCVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(ClientCharacter **)puVar3 = *clientCharacter;
     }
     if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -842,7 +842,7 @@ void __cdecl Load_ClientCharacterPtr(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_TracerDef(DBStreamStart param_1)
+void __cdecl Load_TracerDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -850,7 +850,7 @@ void __cdecl Load_TracerDef(DBStreamStart param_1)
   FxCombinedDef *pFVar3;
   
   DB_PatchMem_PushAsset(0x36,varTracerDef);
-  Load_Stream(param_1,varTracerDef,0x90);
+  Load_Stream(streamStart,varTracerDef,0x90);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varTracerDef->name;
@@ -897,18 +897,18 @@ GfxGradingClut * __cdecl AllocLoad_GfxGradingClut(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxGradingClutArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
-  GfxGradingClut *pGVar3;
+  GfxGradingClut *data;
   
-  Load_Stream(param_1,varGfxGradingClut,param_2 * 0x18);
-  pGVar3 = varGfxGradingClut;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxGradingClut = pGVar3;
-    DB_PatchMem_PushAsset(0x1f,pGVar3);
+  Load_Stream(streamStart,varGfxGradingClut,count * 0x18);
+  data = varGfxGradingClut;
+  for (; count != 0; count = count - 1) {
+    varGfxGradingClut = data;
+    DB_PatchMem_PushAsset(0x1f,data);
     Load_Stream(NotAtStart,varGfxGradingClut,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -921,7 +921,7 @@ void __cdecl Load_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar3 = pGVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -938,14 +938,14 @@ void __cdecl Load_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxGradingClutStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxGradingClutStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x1f,varGfxGradingClut);
       Load_Stream(AtStart,varGfxGradingClut,0x18);
       DB_PushStreamPos(8);
@@ -977,17 +977,17 @@ void __cdecl Load_GfxGradingClutStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxGradingClutPtr(DBStreamStart param_1)
+void __cdecl Load_GfxGradingClutPtr(DBStreamStart streamStart)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
-  GfxGradingClut **ppGVar3;
-  uchar *puVar4;
+  GfxGradingClut **gradingClut;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varGfxGradingClutPtr,8);
+  Load_Stream(streamStart,varGfxGradingClutPtr,8);
   DB_PushStreamPos(1);
-  ppGVar3 = varGfxGradingClutPtr;
+  gradingClut = varGfxGradingClutPtr;
   pGVar1 = *varGfxGradingClutPtr;
   if (pGVar1 != (GfxGradingClut *)0x0) {
     if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
@@ -1002,17 +1002,17 @@ void __cdecl Load_GfxGradingClutPtr(DBStreamStart param_1)
     pGVar2 = varGfxGradingClut;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppGVar3 = (GfxGradingClut *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *gradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
     varGfxGradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
     if (pGVar1 == (GfxGradingClut *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_GfxGradingClut(AtStart);
-    Load_GradingClutAsset(ppGVar3);
+    Load_GradingClutAsset(gradingClut);
     varGfxGradingClut = pGVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(GfxGradingClut **)puVar4 = *ppGVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(GfxGradingClut **)puVar3 = *gradingClut;
     }
     if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -1102,19 +1102,19 @@ ClientCharacter ** __cdecl AllocLoad_ClientCharacterPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CM_ClientModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
-  CM_ClientModel *pCVar4;
+  CM_ClientModel *ptr;
   
-  Load_Stream(param_1,varCM_ClientModel,param_2 * 0x38);
-  pCVar4 = varCM_ClientModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCM_ClientModel = pCVar4;
-    Load_Stream(NotAtStart,pCVar4,0x38);
+  Load_Stream(streamStart,varCM_ClientModel,count * 0x38);
+  ptr = varCM_ClientModel;
+  for (; count != 0; count = count - 1) {
+    varCM_ClientModel = ptr;
+    Load_Stream(NotAtStart,ptr,0x38);
     ppXVar3 = varXModelPtr;
     varXModelPtr = &varCM_ClientModel->model;
     Load_XModelPtr(NotAtStart);
@@ -1130,7 +1130,7 @@ void __cdecl Load_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = &varCM_ClientModel->name;
     varXAnimPartsPtr = ppXVar2;
     Load_scr_string_t(NotAtStart);
-    pCVar4 = pCVar4 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -1157,25 +1157,25 @@ void __cdecl Load_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_ClientCharacterPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ClientCharacterPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientCharacter *pCVar1;
-  ClientCharacter **ppCVar2;
-  ClientCharacter *pCVar3;
-  uchar *puVar4;
-  ClientCharacter **ppCVar5;
+  ClientCharacter **clientCharacter;
+  ClientCharacter *pCVar2;
+  uchar *puVar3;
+  ClientCharacter **ptr;
   
-  Load_Stream(param_1,varClientCharacterPtr,param_2 * 8);
-  ppCVar5 = varClientCharacterPtr;
+  Load_Stream(streamStart,varClientCharacterPtr,count * 8);
+  ptr = varClientCharacterPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varClientCharacterPtr = ppCVar5;
-    Load_Stream(NotAtStart,ppCVar5,8);
+    varClientCharacterPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppCVar2 = varClientCharacterPtr;
+    clientCharacter = varClientCharacterPtr;
     pCVar1 = *varClientCharacterPtr;
     if (pCVar1 != (ClientCharacter *)0x0) {
       if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
@@ -1186,20 +1186,20 @@ void __cdecl Load_ClientCharacterPtrArray(DBStreamStart param_1,ulong64 param_2)
         DB_ConvertOffsetToAlias((ulong64 *)varClientCharacterPtr);
         goto LAB_1405f1876;
       }
-      pCVar3 = varClientCharacter;
+      pCVar2 = varClientCharacter;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar2 = (ClientCharacter *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *clientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
       varClientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
       if (pCVar1 == (ClientCharacter *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ClientCharacter(AtStart);
-      Load_ClientCharacterAsset(ppCVar2);
-      varClientCharacter = pCVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(ClientCharacter **)puVar4 = *ppCVar2;
+      Load_ClientCharacterAsset(clientCharacter);
+      varClientCharacter = pCVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(ClientCharacter **)puVar3 = *clientCharacter;
       }
       if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1207,8 +1207,8 @@ void __cdecl Load_ClientCharacterPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f1876:
     DB_PopStreamPos();
-    ppCVar5 = ppCVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -1239,15 +1239,15 @@ LAB_1405f1876:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CM_ClientModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CM_ClientModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCM_ClientModel,0x38);
       ppXVar3 = varXModelPtr;
       varXModelPtr = &varCM_ClientModel->model;
@@ -1322,26 +1322,26 @@ CarryObjectDef * __cdecl AllocLoad_CarryObjectDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ClientCharacterPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientCharacter *pCVar1;
-  ClientCharacter **ppCVar2;
-  ClientCharacter *pCVar3;
-  uchar *puVar4;
+  ClientCharacter **clientCharacter;
+  ClientCharacter *pCVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_clientcharacter_db.h"
                        ,0x1a7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varClientCharacterPtr,8);
     DB_PushStreamPos(1);
-    ppCVar2 = varClientCharacterPtr;
+    clientCharacter = varClientCharacterPtr;
     pCVar1 = *varClientCharacterPtr;
     if (pCVar1 != (ClientCharacter *)0x0) {
       if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
@@ -1352,20 +1352,20 @@ void __cdecl Load_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 param_2
         DB_ConvertOffsetToAlias((ulong64 *)varClientCharacterPtr);
         goto LAB_1405f1a23;
       }
-      pCVar3 = varClientCharacter;
+      pCVar2 = varClientCharacter;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar2 = (ClientCharacter *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *clientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
       varClientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
       if (pCVar1 == (ClientCharacter *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ClientCharacter(AtStart);
-      Load_ClientCharacterAsset(ppCVar2);
-      varClientCharacter = pCVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(ClientCharacter **)puVar4 = *ppCVar2;
+      Load_ClientCharacterAsset(clientCharacter);
+      varClientCharacter = pCVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(ClientCharacter **)puVar3 = *clientCharacter;
       }
       if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1373,7 +1373,7 @@ void __cdecl Load_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_1405f1a23:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varClientCharacterPtr = (ClientCharacter **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -1405,17 +1405,17 @@ LAB_1405f1a23:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CM_ClientModel(DBStreamStart param_1)
+void __cdecl Postload_CM_ClientModel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
   
-  if (param_1 != (varCM_ClientModel != (CM_ClientModel *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCM_ClientModel,0x38);
+  if (streamStart != (varCM_ClientModel != (CM_ClientModel *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCM_ClientModel,0x38);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x38);
   }
   ppXVar3 = varXModelPtr;
@@ -1465,20 +1465,20 @@ void __cdecl Postload_CM_ClientModel(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CarryObjectDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CarryObjectDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   Gesture **ppGVar4;
-  CarryObjectDef *pCVar5;
+  CarryObjectDef *data;
   
-  Load_Stream(param_1,varCarryObjectDef,param_2 * 0x30);
-  pCVar5 = varCarryObjectDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCarryObjectDef = pCVar5;
-    DB_PatchMem_PushAsset(0x69,pCVar5);
+  Load_Stream(streamStart,varCarryObjectDef,count * 0x30);
+  data = varCarryObjectDef;
+  for (; count != 0; count = count - 1) {
+    varCarryObjectDef = data;
+    DB_PatchMem_PushAsset(0x69,data);
     Load_Stream(NotAtStart,varCarryObjectDef,0x30);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -1501,7 +1501,7 @@ void __cdecl Load_CarryObjectDefArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar5 = pCVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -1532,17 +1532,17 @@ void __cdecl Load_CarryObjectDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_ClientCharacter(DBStreamStart param_1)
+void __cdecl Postload_ClientCharacter(DBStreamStart streamStart)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x56,varClientCharacter);
-  if (param_1 != (varClientCharacter != (ClientCharacter *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varClientCharacter,0x20);
+  if (streamStart != (varClientCharacter != (ClientCharacter *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varClientCharacter,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
   }
   DB_PushStreamPos(8);
@@ -1609,7 +1609,7 @@ GfxGradingClut ** __cdecl AllocLoad_GfxGradingClutPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CarryObjectDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -1617,8 +1617,8 @@ void __cdecl Load_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2)
   XModel **ppXVar3;
   Gesture **ppGVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x69,varCarryObjectDef);
       Load_Stream(AtStart,varCarryObjectDef,0x30);
       DB_PushStreamPos(8);
@@ -1660,25 +1660,25 @@ void __cdecl Load_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxGradingClutPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxGradingClutPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
-  GfxGradingClut **ppGVar3;
-  uchar *puVar4;
-  GfxGradingClut **ppGVar5;
+  GfxGradingClut **gradingClut;
+  uchar *puVar3;
+  GfxGradingClut **ptr;
   
-  Load_Stream(param_1,varGfxGradingClutPtr,param_2 * 8);
-  ppGVar5 = varGfxGradingClutPtr;
+  Load_Stream(streamStart,varGfxGradingClutPtr,count * 8);
+  ptr = varGfxGradingClutPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGfxGradingClutPtr = ppGVar5;
-    Load_Stream(NotAtStart,ppGVar5,8);
+    varGfxGradingClutPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppGVar3 = varGfxGradingClutPtr;
+    gradingClut = varGfxGradingClutPtr;
     pGVar1 = *varGfxGradingClutPtr;
     if (pGVar1 != (GfxGradingClut *)0x0) {
       if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
@@ -1692,17 +1692,17 @@ void __cdecl Load_GfxGradingClutPtrArray(DBStreamStart param_1,ulong64 param_2)
       pGVar2 = varGfxGradingClut;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (GfxGradingClut *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *gradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
       varGfxGradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
       if (pGVar1 == (GfxGradingClut *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_GfxGradingClut(AtStart);
-      Load_GradingClutAsset(ppGVar3);
+      Load_GradingClutAsset(gradingClut);
       varGfxGradingClut = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(GfxGradingClut **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(GfxGradingClut **)puVar3 = *gradingClut;
       }
       if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1710,8 +1710,8 @@ void __cdecl Load_GfxGradingClutPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f2076:
     DB_PopStreamPos();
-    ppGVar5 = ppGVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -1736,17 +1736,17 @@ LAB_1405f2076:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CarryObjectDefPtr(DBStreamStart param_1)
+void __cdecl Load_CarryObjectDefPtr(DBStreamStart streamStart)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
-  CarryObjectDef **ppCVar3;
-  uchar *puVar4;
+  CarryObjectDef **carryObjectDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varCarryObjectDefPtr,8);
+  Load_Stream(streamStart,varCarryObjectDefPtr,8);
   DB_PushStreamPos(1);
-  ppCVar3 = varCarryObjectDefPtr;
+  carryObjectDef = varCarryObjectDefPtr;
   pCVar1 = *varCarryObjectDefPtr;
   if (pCVar1 != (CarryObjectDef *)0x0) {
     if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
@@ -1761,17 +1761,17 @@ void __cdecl Load_CarryObjectDefPtr(DBStreamStart param_1)
     pCVar2 = varCarryObjectDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppCVar3 = (CarryObjectDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *carryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
     varCarryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
     if (pCVar1 == (CarryObjectDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_CarryObjectDef(AtStart);
-    Load_CarryObjectDefAsset(ppCVar3);
+    Load_CarryObjectDefAsset(carryObjectDef);
     varCarryObjectDef = pCVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(CarryObjectDef **)puVar4 = *ppCVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(CarryObjectDef **)puVar3 = *carryObjectDef;
     }
     if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -1790,26 +1790,26 @@ void __cdecl Load_CarryObjectDefPtr(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxGradingClutPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
-  GfxGradingClut **ppGVar3;
-  uchar *puVar4;
+  GfxGradingClut **gradingClut;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_grading_clut_db.h"
                        ,0x1e6,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varGfxGradingClutPtr,8);
     DB_PushStreamPos(1);
-    ppGVar3 = varGfxGradingClutPtr;
+    gradingClut = varGfxGradingClutPtr;
     pGVar1 = *varGfxGradingClutPtr;
     if (pGVar1 != (GfxGradingClut *)0x0) {
       if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
@@ -1823,17 +1823,17 @@ void __cdecl Load_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 param_2)
       pGVar2 = varGfxGradingClut;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (GfxGradingClut *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *gradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
       varGfxGradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
       if (pGVar1 == (GfxGradingClut *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_GfxGradingClut(AtStart);
-      Load_GradingClutAsset(ppGVar3);
+      Load_GradingClutAsset(gradingClut);
       varGfxGradingClut = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(GfxGradingClut **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(GfxGradingClut **)puVar3 = *gradingClut;
       }
       if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1841,7 +1841,7 @@ void __cdecl Load_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f2223:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxGradingClutPtr = (GfxGradingClut **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -1858,17 +1858,17 @@ LAB_1405f2223:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxGradingClut(DBStreamStart param_1)
+void __cdecl Postload_GfxGradingClut(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x1f,varGfxGradingClut);
-  if (param_1 != (varGfxGradingClut != (GfxGradingClut *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxGradingClut,0x18);
+  if (streamStart != (varGfxGradingClut != (GfxGradingClut *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxGradingClut,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   DB_PushStreamPos(8);
@@ -1958,14 +1958,14 @@ CarryObjectDef ** __cdecl AllocLoad_CarryObjectDefPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ClientCharacterArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientCharacter *pCVar1;
   
-  Postload_Stream(param_1,varClientCharacter,param_2 << 5);
+  Postload_Stream(streamStart,varClientCharacter,count << 5);
   pCVar1 = varClientCharacter;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varClientCharacter = pCVar1;
     Postload_ClientCharacter(NotAtStart);
     pCVar1 = pCVar1 + 1;
@@ -1994,25 +1994,25 @@ void __cdecl Postload_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CarryObjectDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CarryObjectDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
-  CarryObjectDef **ppCVar3;
-  uchar *puVar4;
-  CarryObjectDef **ppCVar5;
+  CarryObjectDef **carryObjectDef;
+  uchar *puVar3;
+  CarryObjectDef **ptr;
   
-  Load_Stream(param_1,varCarryObjectDefPtr,param_2 * 8);
-  ppCVar5 = varCarryObjectDefPtr;
+  Load_Stream(streamStart,varCarryObjectDefPtr,count * 8);
+  ptr = varCarryObjectDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCarryObjectDefPtr = ppCVar5;
-    Load_Stream(NotAtStart,ppCVar5,8);
+    varCarryObjectDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppCVar3 = varCarryObjectDefPtr;
+    carryObjectDef = varCarryObjectDefPtr;
     pCVar1 = *varCarryObjectDefPtr;
     if (pCVar1 != (CarryObjectDef *)0x0) {
       if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
@@ -2026,17 +2026,17 @@ void __cdecl Load_CarryObjectDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pCVar2 = varCarryObjectDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (CarryObjectDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *carryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
       varCarryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
       if (pCVar1 == (CarryObjectDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_CarryObjectDef(AtStart);
-      Load_CarryObjectDefAsset(ppCVar3);
+      Load_CarryObjectDefAsset(carryObjectDef);
       varCarryObjectDef = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(CarryObjectDef **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(CarryObjectDef **)puVar3 = *carryObjectDef;
       }
       if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -2044,8 +2044,8 @@ void __cdecl Load_CarryObjectDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f0f96:
     DB_PopStreamPos();
-    ppCVar5 = ppCVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -2076,19 +2076,19 @@ LAB_1405f0f96:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_ClientCharacterStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ClientCharacterStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_clientcharacter_db.h"
                        ,0x241,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x56,varClientCharacter);
@@ -2115,7 +2115,7 @@ void __cdecl Postload_ClientCharacterStream(DBStreamStart param_1,ulong64 param_
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varClientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -2144,26 +2144,26 @@ void __cdecl Postload_ClientCharacterStream(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CarryObjectDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
-  CarryObjectDef **ppCVar3;
-  uchar *puVar4;
+  CarryObjectDef **carryObjectDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_carryobject_db.h"
                        ,0x244,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCarryObjectDefPtr,8);
     DB_PushStreamPos(1);
-    ppCVar3 = varCarryObjectDefPtr;
+    carryObjectDef = varCarryObjectDefPtr;
     pCVar1 = *varCarryObjectDefPtr;
     if (pCVar1 != (CarryObjectDef *)0x0) {
       if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
@@ -2177,17 +2177,17 @@ void __cdecl Load_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pCVar2 = varCarryObjectDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (CarryObjectDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *carryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
       varCarryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
       if (pCVar1 == (CarryObjectDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_CarryObjectDef(AtStart);
-      Load_CarryObjectDefAsset(ppCVar3);
+      Load_CarryObjectDefAsset(carryObjectDef);
       varCarryObjectDef = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(CarryObjectDef **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(CarryObjectDef **)puVar3 = *carryObjectDef;
       }
       if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -2195,7 +2195,7 @@ void __cdecl Load_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f1143:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCarryObjectDefPtr = (CarryObjectDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -2221,23 +2221,23 @@ LAB_1405f1143:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_ClientCharacterPtr(DBStreamStart param_1)
+void __cdecl Postload_ClientCharacterPtr(DBStreamStart streamStart)
 
 {
   ClientCharacter *pCVar1;
-  ClientCharacter **ppCVar2;
-  ClientCharacter *pCVar3;
-  uchar *puVar4;
+  ClientCharacter **clientCharacter;
+  ClientCharacter *pCVar2;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varClientCharacterPtr != (ClientCharacter **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varClientCharacterPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varClientCharacterPtr != (ClientCharacter **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varClientCharacterPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppCVar2 = varClientCharacterPtr;
+  clientCharacter = varClientCharacterPtr;
   pCVar1 = *varClientCharacterPtr;
   if (pCVar1 != (ClientCharacter *)0x0) {
     if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
@@ -2248,19 +2248,19 @@ void __cdecl Postload_ClientCharacterPtr(DBStreamStart param_1)
       DB_ConvertOffsetToAlias((ulong64 *)varClientCharacterPtr);
       goto LAB_1405f65c4;
     }
-    pCVar3 = varClientCharacter;
+    pCVar2 = varClientCharacter;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppCVar2 = (ClientCharacter *)g_streamPosGlob.pos;
+    *clientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
     varClientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
     if (pCVar1 == (ClientCharacter *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_ClientCharacter(AtStart);
-    Load_ClientCharacterAsset(ppCVar2);
-    varClientCharacter = pCVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(ClientCharacter **)puVar4 = *ppCVar2;
+    Load_ClientCharacterAsset(clientCharacter);
+    varClientCharacter = pCVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(ClientCharacter **)puVar3 = *clientCharacter;
     }
     if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -2300,7 +2300,7 @@ LAB_1405f65c4:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CarryObjectDef(DBStreamStart param_1)
+void __cdecl Postload_CarryObjectDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -2309,10 +2309,10 @@ void __cdecl Postload_CarryObjectDef(DBStreamStart param_1)
   Gesture **ppGVar4;
   
   DB_PatchMem_PostLoad_PushAsset(0x69,varCarryObjectDef);
-  if (param_1 != (varCarryObjectDef != (CarryObjectDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCarryObjectDef,0x30);
+  if (streamStart != (varCarryObjectDef != (CarryObjectDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCarryObjectDef,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   DB_PushStreamPos(8);
@@ -2400,14 +2400,14 @@ GfxGradingClut * __cdecl AllocPostload_GfxGradingClut(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CM_ClientModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CM_ClientModel *pCVar1;
   
-  Postload_Stream(param_1,varCM_ClientModel,param_2 * 0x38);
+  Postload_Stream(streamStart,varCM_ClientModel,count * 0x38);
   pCVar1 = varCM_ClientModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varCM_ClientModel = pCVar1;
     Postload_CM_ClientModel(NotAtStart);
     pCVar1 = pCVar1 + 1;
@@ -2427,18 +2427,18 @@ void __cdecl Postload_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxGradingClutArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
-  GfxGradingClut *pGVar3;
+  GfxGradingClut *data;
   
-  Postload_Stream(param_1,varGfxGradingClut,param_2 * 0x18);
-  pGVar3 = varGfxGradingClut;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxGradingClut = pGVar3;
-    DB_PatchMem_PostLoad_PushAsset(0x1f,pGVar3);
+  Postload_Stream(streamStart,varGfxGradingClut,count * 0x18);
+  data = varGfxGradingClut;
+  for (; count != 0; count = count - 1) {
+    varGfxGradingClut = data;
+    DB_PatchMem_PostLoad_PushAsset(0x1f,data);
     if (varGfxGradingClut == (GfxGradingClut *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varGfxGradingClut,0x18);
     }
@@ -2453,7 +2453,7 @@ void __cdecl Postload_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar3 = pGVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -2486,20 +2486,20 @@ void __cdecl Postload_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CM_ClientModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CM_ClientModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cm_clientmodel_db.h"
                        ,0x291,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCM_ClientModel != (CM_ClientModel *)g_streamPosGlob.pos) {
@@ -2523,7 +2523,7 @@ void __cdecl Postload_CM_ClientModelStream(DBStreamStart param_1,ulong64 param_2
     varscr_string_t = &varCM_ClientModel->name;
     varXAnimPartsPtr = ppXVar2;
     Postload_scr_string_t(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varscr_string_t = psVar1;
     varCM_ClientModel = (CM_ClientModel *)g_streamPosGlob.pos;
   }
@@ -2572,19 +2572,19 @@ TracerDef * __cdecl AllocLoad_TracerDef(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxGradingClutStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxGradingClutStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_grading_clut_db.h"
                        ,0x297,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x1f,varGfxGradingClut);
@@ -2605,7 +2605,7 @@ void __cdecl Postload_GfxGradingClutStream(DBStreamStart param_1,ulong64 param_2
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxGradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -2639,14 +2639,14 @@ void __cdecl Postload_GfxGradingClutStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CM_ClientModel(DBStreamStart param_1)
+void __cdecl Preload_CM_ClientModel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
   
-  Load_Stream(param_1,varCM_ClientModel,0x38);
+  Load_Stream(streamStart,varCM_ClientModel,0x38);
   ppXVar3 = varXModelPtr;
   varXModelPtr = &varCM_ClientModel->model;
   Preload_XModelPtr(NotAtStart);
@@ -2692,19 +2692,19 @@ void __cdecl Preload_CM_ClientModel(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_TracerDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_TracerDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
-  TracerDef *pTVar4;
+  TracerDef *data;
   
-  Load_Stream(param_1,varTracerDef,param_2 * 0x90);
-  pTVar4 = varTracerDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varTracerDef = pTVar4;
-    DB_PatchMem_PushAsset(0x36,pTVar4);
+  Load_Stream(streamStart,varTracerDef,count * 0x90);
+  data = varTracerDef;
+  for (; count != 0; count = count - 1) {
+    varTracerDef = data;
+    DB_PatchMem_PushAsset(0x36,data);
     Load_Stream(NotAtStart,varTracerDef,0x90);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -2723,7 +2723,7 @@ void __cdecl Load_TracerDefArray(DBStreamStart param_1,ulong64 param_2)
     varMaterialHandle = ppMVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pTVar4 = pTVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -2764,23 +2764,23 @@ ClientCharacter ** __cdecl AllocPostload_ClientCharacterPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxGradingClutPtr(DBStreamStart param_1)
+void __cdecl Postload_GfxGradingClutPtr(DBStreamStart streamStart)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
-  GfxGradingClut **ppGVar3;
-  uchar *puVar4;
+  GfxGradingClut **gradingClut;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varGfxGradingClutPtr != (GfxGradingClut **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxGradingClutPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varGfxGradingClutPtr != (GfxGradingClut **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxGradingClutPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppGVar3 = varGfxGradingClutPtr;
+  gradingClut = varGfxGradingClutPtr;
   pGVar1 = *varGfxGradingClutPtr;
   if (pGVar1 != (GfxGradingClut *)0x0) {
     if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
@@ -2794,16 +2794,16 @@ void __cdecl Postload_GfxGradingClutPtr(DBStreamStart param_1)
     pGVar2 = varGfxGradingClut;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppGVar3 = (GfxGradingClut *)g_streamPosGlob.pos;
+    *gradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
     varGfxGradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
     if (pGVar1 == (GfxGradingClut *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_GfxGradingClut(AtStart);
-    Load_GradingClutAsset(ppGVar3);
+    Load_GradingClutAsset(gradingClut);
     varGfxGradingClut = pGVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(GfxGradingClut **)puVar4 = *ppGVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(GfxGradingClut **)puVar3 = *gradingClut;
     }
     if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -2833,14 +2833,14 @@ LAB_1405f6e14:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_ClientCharacterPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ClientCharacterPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientCharacter **ppCVar1;
   
-  Postload_Stream(param_1,varClientCharacterPtr,param_2 * 8);
+  Postload_Stream(streamStart,varClientCharacterPtr,count * 8);
   ppCVar1 = varClientCharacterPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varClientCharacterPtr = ppCVar1;
     Postload_ClientCharacterPtr(NotAtStart);
     ppCVar1 = ppCVar1 + 1;
@@ -2875,15 +2875,15 @@ void __cdecl Postload_ClientCharacterPtrArray(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_TracerDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_TracerDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x36,varTracerDef);
       Load_Stream(AtStart,varTracerDef,0x90);
       DB_PushStreamPos(8);
@@ -2934,21 +2934,21 @@ void __cdecl Load_TracerDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ClientCharacterPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientCharacter *pCVar1;
-  ClientCharacter **ppCVar2;
-  ClientCharacter *pCVar3;
-  uchar *puVar4;
+  ClientCharacter **clientCharacter;
+  ClientCharacter *pCVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_clientcharacter_db.h"
                        ,0x2c0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varClientCharacterPtr != (ClientCharacter **)g_streamPosGlob.pos) {
@@ -2962,7 +2962,7 @@ void __cdecl Postload_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 par
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppCVar2 = varClientCharacterPtr;
+    clientCharacter = varClientCharacterPtr;
     pCVar1 = *varClientCharacterPtr;
     if (pCVar1 != (ClientCharacter *)0x0) {
       if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
@@ -2973,20 +2973,20 @@ void __cdecl Postload_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 par
         DB_ConvertOffsetToAlias((ulong64 *)varClientCharacterPtr);
         goto LAB_1405f6815;
       }
-      pCVar3 = varClientCharacter;
+      pCVar2 = varClientCharacter;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar2 = (ClientCharacter *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *clientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
       varClientCharacter = (ClientCharacter *)g_streamPosGlob.pos;
       if (pCVar1 == (ClientCharacter *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_ClientCharacter(AtStart);
-      Load_ClientCharacterAsset(ppCVar2);
-      varClientCharacter = pCVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(ClientCharacter **)puVar4 = *ppCVar2;
+      Load_ClientCharacterAsset(clientCharacter);
+      varClientCharacter = pCVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(ClientCharacter **)puVar3 = *clientCharacter;
       }
       if (pCVar1 == (ClientCharacter *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -2994,7 +2994,7 @@ void __cdecl Postload_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 par
     }
 LAB_1405f6815:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varClientCharacterPtr = (ClientCharacter **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3020,17 +3020,17 @@ LAB_1405f6815:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_TracerDefPtr(DBStreamStart param_1)
+void __cdecl Load_TracerDefPtr(DBStreamStart streamStart)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
-  TracerDef **ppTVar3;
-  uchar *puVar4;
+  TracerDef **tracerDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varTracerDefPtr,8);
+  Load_Stream(streamStart,varTracerDefPtr,8);
   DB_PushStreamPos(1);
-  ppTVar3 = varTracerDefPtr;
+  tracerDef = varTracerDefPtr;
   pTVar1 = *varTracerDefPtr;
   if (pTVar1 != (TracerDef *)0x0) {
     if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
@@ -3045,17 +3045,17 @@ void __cdecl Load_TracerDefPtr(DBStreamStart param_1)
     pTVar2 = varTracerDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppTVar3 = (TracerDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *tracerDef = (TracerDef *)g_streamPosGlob.pos;
     varTracerDef = (TracerDef *)g_streamPosGlob.pos;
     if (pTVar1 == (TracerDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_TracerDef(AtStart);
-    Load_TracerDefAsset(ppTVar3);
+    Load_TracerDefAsset(tracerDef);
     varTracerDef = pTVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(TracerDef **)puVar4 = *ppTVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(TracerDef **)puVar3 = *tracerDef;
     }
     if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -3090,14 +3090,14 @@ void __cdecl Load_TracerDefPtr(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_ClientCharacter(DBStreamStart param_1)
+void __cdecl Preload_ClientCharacter(DBStreamStart streamStart)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x56,varClientCharacter);
-  Load_Stream(param_1,varClientCharacter,0x20);
+  Load_Stream(streamStart,varClientCharacter,0x20);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varClientCharacter->name;
@@ -3140,14 +3140,14 @@ GfxGradingClut ** __cdecl AllocPostload_GfxGradingClutPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxGradingClutPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxGradingClutPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxGradingClut **ppGVar1;
   
-  Postload_Stream(param_1,varGfxGradingClutPtr,param_2 * 8);
+  Postload_Stream(streamStart,varGfxGradingClutPtr,count * 8);
   ppGVar1 = varGfxGradingClutPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxGradingClutPtr = ppGVar1;
     Postload_GfxGradingClutPtr(NotAtStart);
     ppGVar1 = ppGVar1 + 1;
@@ -3201,14 +3201,14 @@ CarryObjectDef * __cdecl AllocPostload_CarryObjectDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CarryObjectDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CarryObjectDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CarryObjectDef *pCVar1;
   
-  Postload_Stream(param_1,varCarryObjectDef,param_2 * 0x30);
+  Postload_Stream(streamStart,varCarryObjectDef,count * 0x30);
   pCVar1 = varCarryObjectDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varCarryObjectDef = pCVar1;
     Postload_CarryObjectDef(NotAtStart);
     pCVar1 = pCVar1 + 1;
@@ -3253,21 +3253,21 @@ TracerDef ** __cdecl AllocLoad_TracerDefPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxGradingClutPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
-  GfxGradingClut **ppGVar3;
-  uchar *puVar4;
+  GfxGradingClut **gradingClut;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_grading_clut_db.h"
                        ,0x316,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxGradingClutPtr != (GfxGradingClut **)g_streamPosGlob.pos) {
@@ -3281,7 +3281,7 @@ void __cdecl Postload_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 para
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppGVar3 = varGfxGradingClutPtr;
+    gradingClut = varGfxGradingClutPtr;
     pGVar1 = *varGfxGradingClutPtr;
     if (pGVar1 != (GfxGradingClut *)0x0) {
       if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
@@ -3295,17 +3295,17 @@ void __cdecl Postload_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 para
       pGVar2 = varGfxGradingClut;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (GfxGradingClut *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *gradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
       varGfxGradingClut = (GfxGradingClut *)g_streamPosGlob.pos;
       if (pGVar1 == (GfxGradingClut *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_GfxGradingClut(AtStart);
-      Load_GradingClutAsset(ppGVar3);
+      Load_GradingClutAsset(gradingClut);
       varGfxGradingClut = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(GfxGradingClut **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(GfxGradingClut **)puVar3 = *gradingClut;
       }
       if (pGVar1 == (GfxGradingClut *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3313,7 +3313,7 @@ void __cdecl Postload_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_1405f7065:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxGradingClutPtr = (GfxGradingClut **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3339,25 +3339,25 @@ LAB_1405f7065:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_TracerDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_TracerDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
-  TracerDef **ppTVar3;
-  uchar *puVar4;
-  TracerDef **ppTVar5;
+  TracerDef **tracerDef;
+  uchar *puVar3;
+  TracerDef **ptr;
   
-  Load_Stream(param_1,varTracerDefPtr,param_2 * 8);
-  ppTVar5 = varTracerDefPtr;
+  Load_Stream(streamStart,varTracerDefPtr,count * 8);
+  ptr = varTracerDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varTracerDefPtr = ppTVar5;
-    Load_Stream(NotAtStart,ppTVar5,8);
+    varTracerDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppTVar3 = varTracerDefPtr;
+    tracerDef = varTracerDefPtr;
     pTVar1 = *varTracerDefPtr;
     if (pTVar1 != (TracerDef *)0x0) {
       if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
@@ -3371,17 +3371,17 @@ void __cdecl Load_TracerDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pTVar2 = varTracerDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppTVar3 = (TracerDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *tracerDef = (TracerDef *)g_streamPosGlob.pos;
       varTracerDef = (TracerDef *)g_streamPosGlob.pos;
       if (pTVar1 == (TracerDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_TracerDef(AtStart);
-      Load_TracerDefAsset(ppTVar3);
+      Load_TracerDefAsset(tracerDef);
       varTracerDef = pTVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(TracerDef **)puVar4 = *ppTVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(TracerDef **)puVar3 = *tracerDef;
       }
       if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3389,8 +3389,8 @@ void __cdecl Load_TracerDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f4466:
     DB_PopStreamPos();
-    ppTVar5 = ppTVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -3405,14 +3405,14 @@ LAB_1405f4466:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxGradingClut(DBStreamStart param_1)
+void __cdecl Preload_GfxGradingClut(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
   DB_PatchMem_PushAsset(0x1f,varGfxGradingClut);
-  Load_Stream(param_1,varGfxGradingClut,0x18);
+  Load_Stream(streamStart,varGfxGradingClut,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varGfxGradingClut->name;
@@ -3457,7 +3457,7 @@ void __cdecl Preload_GfxGradingClut(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CarryObjectDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -3465,13 +3465,13 @@ void __cdecl Postload_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2
   XModel **ppXVar3;
   Gesture **ppGVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_carryobject_db.h"
                        ,0x323,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x69,varCarryObjectDef);
@@ -3502,7 +3502,7 @@ void __cdecl Postload_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCarryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -3531,23 +3531,23 @@ void __cdecl Postload_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CarryObjectDefPtr(DBStreamStart param_1)
+void __cdecl Postload_CarryObjectDefPtr(DBStreamStart streamStart)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
-  CarryObjectDef **ppCVar3;
-  uchar *puVar4;
+  CarryObjectDef **carryObjectDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varCarryObjectDefPtr != (CarryObjectDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCarryObjectDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varCarryObjectDefPtr != (CarryObjectDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCarryObjectDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppCVar3 = varCarryObjectDefPtr;
+  carryObjectDef = varCarryObjectDefPtr;
   pCVar1 = *varCarryObjectDefPtr;
   if (pCVar1 != (CarryObjectDef *)0x0) {
     if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
@@ -3561,16 +3561,16 @@ void __cdecl Postload_CarryObjectDefPtr(DBStreamStart param_1)
     pCVar2 = varCarryObjectDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppCVar3 = (CarryObjectDef *)g_streamPosGlob.pos;
+    *carryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
     varCarryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
     if (pCVar1 == (CarryObjectDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_CarryObjectDef(AtStart);
-    Load_CarryObjectDefAsset(ppCVar3);
+    Load_CarryObjectDefAsset(carryObjectDef);
     varCarryObjectDef = pCVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(CarryObjectDef **)puVar4 = *ppCVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(CarryObjectDef **)puVar3 = *carryObjectDef;
     }
     if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -3602,26 +3602,26 @@ LAB_1405f5db4:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_TracerDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
-  TracerDef **ppTVar3;
-  uchar *puVar4;
+  TracerDef **tracerDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_tracer_db.h"
                        ,0x331,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varTracerDefPtr,8);
     DB_PushStreamPos(1);
-    ppTVar3 = varTracerDefPtr;
+    tracerDef = varTracerDefPtr;
     pTVar1 = *varTracerDefPtr;
     if (pTVar1 != (TracerDef *)0x0) {
       if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
@@ -3635,17 +3635,17 @@ void __cdecl Load_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pTVar2 = varTracerDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppTVar3 = (TracerDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *tracerDef = (TracerDef *)g_streamPosGlob.pos;
       varTracerDef = (TracerDef *)g_streamPosGlob.pos;
       if (pTVar1 == (TracerDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_TracerDef(AtStart);
-      Load_TracerDefAsset(ppTVar3);
+      Load_TracerDefAsset(tracerDef);
       varTracerDef = pTVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(TracerDef **)puVar4 = *ppTVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(TracerDef **)puVar3 = *tracerDef;
       }
       if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3653,7 +3653,7 @@ void __cdecl Load_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f4613:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varTracerDefPtr = (TracerDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3712,7 +3712,7 @@ ClientCharacter * __cdecl AllocPreload_ClientCharacter(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_TracerDef(DBStreamStart param_1)
+void __cdecl Postload_TracerDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -3720,10 +3720,10 @@ void __cdecl Postload_TracerDef(DBStreamStart param_1)
   FxCombinedDef *pFVar3;
   
   DB_PatchMem_PostLoad_PushAsset(0x36,varTracerDef);
-  if (param_1 != (varTracerDef != (TracerDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varTracerDef,0x90);
+  if (streamStart != (varTracerDef != (TracerDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varTracerDef,0x90);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x90);
   }
   DB_PushStreamPos(8);
@@ -3771,18 +3771,18 @@ void __cdecl Postload_TracerDef(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ClientCharacterArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
-  ClientCharacter *pCVar3;
+  ClientCharacter *data;
   
-  Load_Stream(param_1,varClientCharacter,param_2 << 5);
-  pCVar3 = varClientCharacter;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varClientCharacter = pCVar3;
-    DB_PatchMem_PushAsset(0x56,pCVar3);
+  Load_Stream(streamStart,varClientCharacter,count << 5);
+  data = varClientCharacter;
+  for (; count != 0; count = count - 1) {
+    varClientCharacter = data;
+    DB_PatchMem_PushAsset(0x56,data);
     Load_Stream(NotAtStart,varClientCharacter,0x20);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -3801,7 +3801,7 @@ void __cdecl Preload_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar3 = pCVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -3832,14 +3832,14 @@ void __cdecl Preload_ClientCharacterArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_ClientCharacterStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ClientCharacterStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptableDef **ppSVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x56,varClientCharacter);
       Load_Stream(AtStart,varClientCharacter,0x20);
       DB_PushStreamPos(8);
@@ -3916,13 +3916,13 @@ CM_ClientModel * __cdecl AllocPreload_CM_ClientModel(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_ClientCharacterPtr(DBStreamStart param_1)
+void __cdecl Preload_ClientCharacterPtr(DBStreamStart streamStart)
 
 {
   ClientCharacter *pCVar1;
   ClientCharacter *pCVar2;
   
-  Load_Stream(param_1,varClientCharacterPtr,8);
+  Load_Stream(streamStart,varClientCharacterPtr,8);
   DB_PushStreamPos(2);
   pCVar1 = *varClientCharacterPtr;
   if (pCVar1 != (ClientCharacter *)0x0) {
@@ -3975,19 +3975,19 @@ LAB_1405f8aee:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CM_ClientModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
-  CM_ClientModel *pCVar4;
+  CM_ClientModel *ptr;
   
-  Load_Stream(param_1,varCM_ClientModel,param_2 * 0x38);
-  pCVar4 = varCM_ClientModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCM_ClientModel = pCVar4;
-    Load_Stream(NotAtStart,pCVar4,0x38);
+  Load_Stream(streamStart,varCM_ClientModel,count * 0x38);
+  ptr = varCM_ClientModel;
+  for (; count != 0; count = count - 1) {
+    varCM_ClientModel = ptr;
+    Load_Stream(NotAtStart,ptr,0x38);
     ppXVar3 = varXModelPtr;
     varXModelPtr = &varCM_ClientModel->model;
     Preload_XModelPtr(NotAtStart);
@@ -4003,7 +4003,7 @@ void __cdecl Preload_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = &varCM_ClientModel->name;
     varXAnimPartsPtr = ppXVar2;
     Preload_scr_string_t(NotAtStart);
-    pCVar4 = pCVar4 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -4036,15 +4036,15 @@ void __cdecl Preload_CM_ClientModelArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CM_ClientModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CM_ClientModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   XAnimParts **ppXVar2;
   XModel **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCM_ClientModel,0x38);
       ppXVar3 = varXModelPtr;
       varXModelPtr = &varCM_ClientModel->model;
@@ -4182,14 +4182,14 @@ int __cdecl Mark_CM_ClientModel(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CarryObjectDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CarryObjectDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CarryObjectDef **ppCVar1;
   
-  Postload_Stream(param_1,varCarryObjectDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varCarryObjectDefPtr,count * 8);
   ppCVar1 = varCarryObjectDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varCarryObjectDefPtr = ppCVar1;
     Postload_CarryObjectDefPtr(NotAtStart);
     ppCVar1 = ppCVar1 + 1;
@@ -4219,21 +4219,21 @@ void __cdecl Postload_CarryObjectDefPtrArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CarryObjectDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
-  CarryObjectDef **ppCVar3;
-  uchar *puVar4;
+  CarryObjectDef **carryObjectDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_carryobject_db.h"
                        ,0x3a2,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCarryObjectDefPtr != (CarryObjectDef **)g_streamPosGlob.pos) {
@@ -4247,7 +4247,7 @@ void __cdecl Postload_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 para
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppCVar3 = varCarryObjectDefPtr;
+    carryObjectDef = varCarryObjectDefPtr;
     pCVar1 = *varCarryObjectDefPtr;
     if (pCVar1 != (CarryObjectDef *)0x0) {
       if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
@@ -4261,17 +4261,17 @@ void __cdecl Postload_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 para
       pCVar2 = varCarryObjectDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (CarryObjectDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *carryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
       varCarryObjectDef = (CarryObjectDef *)g_streamPosGlob.pos;
       if (pCVar1 == (CarryObjectDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_CarryObjectDef(AtStart);
-      Load_CarryObjectDefAsset(ppCVar3);
+      Load_CarryObjectDefAsset(carryObjectDef);
       varCarryObjectDef = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(CarryObjectDef **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(CarryObjectDef **)puVar3 = *carryObjectDef;
       }
       if (pCVar1 == (CarryObjectDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -4279,7 +4279,7 @@ void __cdecl Postload_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_1405f6005:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCarryObjectDefPtr = (CarryObjectDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -4354,7 +4354,7 @@ ClientCharacter ** __cdecl AllocPreload_ClientCharacterPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CarryObjectDef(DBStreamStart param_1)
+void __cdecl Preload_CarryObjectDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -4363,7 +4363,7 @@ void __cdecl Preload_CarryObjectDef(DBStreamStart param_1)
   Gesture **ppGVar4;
   
   DB_PatchMem_PushAsset(0x69,varCarryObjectDef);
-  Load_Stream(param_1,varCarryObjectDef,0x30);
+  Load_Stream(streamStart,varCarryObjectDef,0x30);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varCarryObjectDef->name;
@@ -4399,18 +4399,18 @@ void __cdecl Preload_CarryObjectDef(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxGradingClutArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
-  GfxGradingClut *pGVar3;
+  GfxGradingClut *data;
   
-  Load_Stream(param_1,varGfxGradingClut,param_2 * 0x18);
-  pGVar3 = varGfxGradingClut;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxGradingClut = pGVar3;
-    DB_PatchMem_PushAsset(0x1f,pGVar3);
+  Load_Stream(streamStart,varGfxGradingClut,count * 0x18);
+  data = varGfxGradingClut;
+  for (; count != 0; count = count - 1) {
+    varGfxGradingClut = data;
+    DB_PatchMem_PushAsset(0x1f,data);
     Load_Stream(NotAtStart,varGfxGradingClut,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4423,7 +4423,7 @@ void __cdecl Preload_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar3 = pGVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4449,21 +4449,21 @@ void __cdecl Preload_GfxGradingClutArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_ClientCharacterPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ClientCharacterPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientCharacter *pCVar1;
   ClientCharacter *pCVar2;
-  ClientCharacter **ppCVar3;
+  ClientCharacter **ptr;
   
-  Load_Stream(param_1,varClientCharacterPtr,param_2 * 8);
-  ppCVar3 = varClientCharacterPtr;
+  Load_Stream(streamStart,varClientCharacterPtr,count * 8);
+  ptr = varClientCharacterPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varClientCharacterPtr = ppCVar3;
-    Load_Stream(NotAtStart,ppCVar3,8);
+    varClientCharacterPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pCVar1 = *varClientCharacterPtr;
     if (pCVar1 != (ClientCharacter *)0x0) {
@@ -4487,8 +4487,8 @@ void __cdecl Preload_ClientCharacterPtrArray(DBStreamStart param_1,ulong64 param
     }
 LAB_1405f8c00:
     DB_PopStreamPos();
-    ppCVar3 = ppCVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4504,14 +4504,14 @@ LAB_1405f8c00:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxGradingClutStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxGradingClutStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x1f,varGfxGradingClut);
       Load_Stream(AtStart,varGfxGradingClut,0x18);
       DB_PushStreamPos(8);
@@ -4555,19 +4555,19 @@ void __cdecl Preload_GfxGradingClutStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ClientCharacterPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientCharacter *pCVar1;
   ClientCharacter *pCVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_clientcharacter_db.h"
                        ,0x3cc,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varClientCharacterPtr,8);
@@ -4594,7 +4594,7 @@ void __cdecl Preload_ClientCharacterPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_1405f8d5b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varClientCharacterPtr = (ClientCharacter **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -4608,13 +4608,13 @@ LAB_1405f8d5b:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxGradingClutPtr(DBStreamStart param_1)
+void __cdecl Preload_GfxGradingClutPtr(DBStreamStart streamStart)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
   
-  Load_Stream(param_1,varGfxGradingClutPtr,8);
+  Load_Stream(streamStart,varGfxGradingClutPtr,8);
   DB_PushStreamPos(2);
   pGVar1 = *varGfxGradingClutPtr;
   if (pGVar1 != (GfxGradingClut *)0x0) {
@@ -4699,21 +4699,21 @@ GfxGradingClut ** __cdecl AllocPreload_GfxGradingClutPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxGradingClutPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxGradingClutPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
-  GfxGradingClut **ppGVar3;
+  GfxGradingClut **ptr;
   
-  Load_Stream(param_1,varGfxGradingClutPtr,param_2 * 8);
-  ppGVar3 = varGfxGradingClutPtr;
+  Load_Stream(streamStart,varGfxGradingClutPtr,count * 8);
+  ptr = varGfxGradingClutPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGfxGradingClutPtr = ppGVar3;
-    Load_Stream(NotAtStart,ppGVar3,8);
+    varGfxGradingClutPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pGVar1 = *varGfxGradingClutPtr;
     if (pGVar1 != (GfxGradingClut *)0x0) {
@@ -4737,8 +4737,8 @@ void __cdecl Preload_GfxGradingClutPtrArray(DBStreamStart param_1,ulong64 param_
     }
 LAB_1405f9300:
     DB_PopStreamPos();
-    ppGVar3 = ppGVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4762,7 +4762,7 @@ LAB_1405f9300:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_ClientCharacterArray(ulong64 param_1)
+int __cdecl Mark_ClientCharacterArray(ulong64 count)
 
 {
   ScriptableDef **ppSVar1;
@@ -4773,7 +4773,7 @@ int __cdecl Mark_ClientCharacterArray(ulong64 param_1)
   ppSVar1 = marScriptableDefPtr;
   uVar4 = 0;
   pCVar3 = marClientCharacter;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marScriptableDefPtr = &pCVar3->scriptableDef;
       marClientCharacter = pCVar3;
@@ -4784,7 +4784,7 @@ int __cdecl Mark_ClientCharacterArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pCVar3 = pCVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marScriptableDefPtr = ppSVar1;
   return 1;
@@ -4815,7 +4815,7 @@ int __cdecl Mark_ClientCharacterArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_CM_ClientModelArray(ulong64 param_1)
+int __cdecl Mark_CM_ClientModelArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -4827,7 +4827,7 @@ int __cdecl Mark_CM_ClientModelArray(ulong64 param_1)
   
   uVar5 = 0;
   pCVar6 = marCM_ClientModel;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       ppXVar3 = marXModelPtr;
       marXModelPtr = &pCVar6->model;
@@ -4864,7 +4864,7 @@ int __cdecl Mark_CM_ClientModelArray(ulong64 param_1)
       pCVar6 = pCVar6 + 1;
       uVar5 = uVar5 + 1;
       marscr_string_t = psVar1;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -4878,19 +4878,19 @@ int __cdecl Mark_CM_ClientModelArray(ulong64 param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxGradingClutPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxGradingClut *pGVar1;
   GfxGradingClut *pGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_grading_clut_db.h"
                        ,0x439,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varGfxGradingClutPtr,8);
@@ -4917,7 +4917,7 @@ void __cdecl Preload_GfxGradingClutPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_1405f945b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxGradingClutPtr = (GfxGradingClut **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5049,20 +5049,20 @@ CarryObjectDef * __cdecl AllocPreload_CarryObjectDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CarryObjectDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CarryObjectDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   Gesture **ppGVar4;
-  CarryObjectDef *pCVar5;
+  CarryObjectDef *data;
   
-  Load_Stream(param_1,varCarryObjectDef,param_2 * 0x30);
-  pCVar5 = varCarryObjectDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCarryObjectDef = pCVar5;
-    DB_PatchMem_PushAsset(0x69,pCVar5);
+  Load_Stream(streamStart,varCarryObjectDef,count * 0x30);
+  data = varCarryObjectDef;
+  for (; count != 0; count = count - 1) {
+    varCarryObjectDef = data;
+    DB_PatchMem_PushAsset(0x69,data);
     Load_Stream(NotAtStart,varCarryObjectDef,0x30);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -5085,7 +5085,7 @@ void __cdecl Preload_CarryObjectDefArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar5 = pCVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -5112,7 +5112,7 @@ void __cdecl Preload_CarryObjectDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_ClientCharacterPtrArray(ulong64 param_1)
+int __cdecl Mark_ClientCharacterPtrArray(ulong64 count)
 
 {
   ScriptableDef **ppSVar1;
@@ -5124,7 +5124,7 @@ int __cdecl Mark_ClientCharacterPtrArray(ulong64 param_1)
   pCVar2 = marClientCharacter;
   uVar4 = 0;
   ppCVar5 = marClientCharacterPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marClientCharacter = *ppCVar5;
       marClientCharacterPtr = ppCVar5;
@@ -5141,7 +5141,7 @@ int __cdecl Mark_ClientCharacterPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppCVar5 = ppCVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marClientCharacter = pCVar2;
   return 1;
@@ -5176,7 +5176,7 @@ int __cdecl Mark_ClientCharacterPtrArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CarryObjectDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -5184,8 +5184,8 @@ void __cdecl Preload_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2)
   XModel **ppXVar3;
   Gesture **ppGVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x69,varCarryObjectDef);
       Load_Stream(AtStart,varCarryObjectDef,0x30);
       DB_PushStreamPos(8);
@@ -5239,13 +5239,13 @@ void __cdecl Preload_CarryObjectDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CarryObjectDefPtr(DBStreamStart param_1)
+void __cdecl Preload_CarryObjectDefPtr(DBStreamStart streamStart)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
   
-  Load_Stream(param_1,varCarryObjectDefPtr,8);
+  Load_Stream(streamStart,varCarryObjectDefPtr,8);
   DB_PushStreamPos(2);
   pCVar1 = *varCarryObjectDefPtr;
   if (pCVar1 != (CarryObjectDef *)0x0) {
@@ -5318,14 +5318,14 @@ TracerDef * __cdecl AllocPostload_TracerDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_TracerDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_TracerDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   TracerDef *pTVar1;
   
-  Postload_Stream(param_1,varTracerDef,param_2 * 0x90);
+  Postload_Stream(streamStart,varTracerDef,count * 0x90);
   pTVar1 = varTracerDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varTracerDef = pTVar1;
     Postload_TracerDef(NotAtStart);
     pTVar1 = pTVar1 + 1;
@@ -5341,7 +5341,7 @@ void __cdecl Postload_TracerDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxGradingClutArray(ulong64 param_1)
+int __cdecl Mark_GfxGradingClutArray(ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -5352,7 +5352,7 @@ int __cdecl Mark_GfxGradingClutArray(ulong64 param_1)
   ppGVar1 = marGfxImagePtr;
   uVar4 = 0;
   pGVar3 = marGfxGradingClut;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGfxImagePtr = &pGVar3->hdrClutImage;
       marGfxGradingClut = pGVar3;
@@ -5363,7 +5363,7 @@ int __cdecl Mark_GfxGradingClutArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pGVar3 = pGVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marGfxImagePtr = ppGVar1;
   return 1;
@@ -5397,20 +5397,20 @@ int __cdecl Mark_GfxGradingClutArray(ulong64 param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_TracerDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_TracerDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_tracer_db.h"
                        ,0x4b1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x36,varTracerDef);
@@ -5437,7 +5437,7 @@ void __cdecl Postload_TracerDefStream(DBStreamStart param_1,ulong64 param_2)
     varMaterialHandle = ppMVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varTracerDef = (TracerDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -5466,23 +5466,23 @@ void __cdecl Postload_TracerDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_TracerDefPtr(DBStreamStart param_1)
+void __cdecl Postload_TracerDefPtr(DBStreamStart streamStart)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
-  TracerDef **ppTVar3;
-  uchar *puVar4;
+  TracerDef **tracerDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varTracerDefPtr != (TracerDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varTracerDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varTracerDefPtr != (TracerDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varTracerDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppTVar3 = varTracerDefPtr;
+  tracerDef = varTracerDefPtr;
   pTVar1 = *varTracerDefPtr;
   if (pTVar1 != (TracerDef *)0x0) {
     if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
@@ -5496,16 +5496,16 @@ void __cdecl Postload_TracerDefPtr(DBStreamStart param_1)
     pTVar2 = varTracerDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppTVar3 = (TracerDef *)g_streamPosGlob.pos;
+    *tracerDef = (TracerDef *)g_streamPosGlob.pos;
     varTracerDef = (TracerDef *)g_streamPosGlob.pos;
     if (pTVar1 == (TracerDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_TracerDef(AtStart);
-    Load_TracerDefAsset(ppTVar3);
+    Load_TracerDefAsset(tracerDef);
     varTracerDef = pTVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(TracerDef **)puVar4 = *ppTVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(TracerDef **)puVar3 = *tracerDef;
     }
     if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5602,21 +5602,21 @@ CarryObjectDef ** __cdecl AllocPreload_CarryObjectDefPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CarryObjectDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CarryObjectDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
-  CarryObjectDef **ppCVar3;
+  CarryObjectDef **ptr;
   
-  Load_Stream(param_1,varCarryObjectDefPtr,param_2 * 8);
-  ppCVar3 = varCarryObjectDefPtr;
+  Load_Stream(streamStart,varCarryObjectDefPtr,count * 8);
+  ptr = varCarryObjectDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCarryObjectDefPtr = ppCVar3;
-    Load_Stream(NotAtStart,ppCVar3,8);
+    varCarryObjectDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pCVar1 = *varCarryObjectDefPtr;
     if (pCVar1 != (CarryObjectDef *)0x0) {
@@ -5640,8 +5640,8 @@ void __cdecl Preload_CarryObjectDefPtrArray(DBStreamStart param_1,ulong64 param_
     }
 LAB_1405f8420:
     DB_PopStreamPos();
-    ppCVar3 = ppCVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5655,7 +5655,7 @@ LAB_1405f8420:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxGradingClutPtrArray(ulong64 param_1)
+int __cdecl Mark_GfxGradingClutPtrArray(ulong64 count)
 
 {
   GfxGradingClut *pGVar1;
@@ -5667,7 +5667,7 @@ int __cdecl Mark_GfxGradingClutPtrArray(ulong64 param_1)
   pGVar1 = marGfxGradingClut;
   uVar4 = 0;
   ppGVar5 = marGfxGradingClutPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGfxGradingClut = *ppGVar5;
       marGfxGradingClutPtr = ppGVar5;
@@ -5684,7 +5684,7 @@ int __cdecl Mark_GfxGradingClutPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppGVar5 = ppGVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marGfxGradingClut = pGVar1;
   return 1;
@@ -5711,19 +5711,19 @@ int __cdecl Mark_GfxGradingClutPtrArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CarryObjectDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CarryObjectDef *pCVar1;
   CarryObjectDef *pCVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_carryobject_db.h"
                        ,0x4f3,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCarryObjectDefPtr,8);
@@ -5750,7 +5750,7 @@ void __cdecl Preload_CarryObjectDefPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_1405f857b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCarryObjectDefPtr = (CarryObjectDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5864,14 +5864,14 @@ TracerDef ** __cdecl AllocPostload_TracerDefPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_TracerDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_TracerDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   TracerDef **ppTVar1;
   
-  Postload_Stream(param_1,varTracerDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varTracerDefPtr,count * 8);
   ppTVar1 = varTracerDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varTracerDefPtr = ppTVar1;
     Postload_TracerDefPtr(NotAtStart);
     ppTVar1 = ppTVar1 + 1;
@@ -5901,21 +5901,21 @@ void __cdecl Postload_TracerDefPtrArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_TracerDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
-  TracerDef **ppTVar3;
-  uchar *puVar4;
+  TracerDef **tracerDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_tracer_db.h"
                        ,0x530,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varTracerDefPtr != (TracerDef **)g_streamPosGlob.pos) {
@@ -5929,7 +5929,7 @@ void __cdecl Postload_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppTVar3 = varTracerDefPtr;
+    tracerDef = varTracerDefPtr;
     pTVar1 = *varTracerDefPtr;
     if (pTVar1 != (TracerDef *)0x0) {
       if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
@@ -5943,17 +5943,17 @@ void __cdecl Postload_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pTVar2 = varTracerDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppTVar3 = (TracerDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *tracerDef = (TracerDef *)g_streamPosGlob.pos;
       varTracerDef = (TracerDef *)g_streamPosGlob.pos;
       if (pTVar1 == (TracerDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_TracerDef(AtStart);
-      Load_TracerDefAsset(ppTVar3);
+      Load_TracerDefAsset(tracerDef);
       varTracerDef = pTVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(TracerDef **)puVar4 = *ppTVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(TracerDef **)puVar3 = *tracerDef;
       }
       if (pTVar1 == (TracerDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5961,7 +5961,7 @@ void __cdecl Postload_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f7895:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varTracerDefPtr = (TracerDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5992,7 +5992,7 @@ LAB_1405f7895:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_TracerDef(DBStreamStart param_1)
+void __cdecl Preload_TracerDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -6000,7 +6000,7 @@ void __cdecl Preload_TracerDef(DBStreamStart param_1)
   FxCombinedDef *pFVar3;
   
   DB_PatchMem_PushAsset(0x36,varTracerDef);
-  Load_Stream(param_1,varTracerDef,0x90);
+  Load_Stream(streamStart,varTracerDef,0x90);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varTracerDef->name;
@@ -6046,7 +6046,7 @@ void __cdecl Preload_TracerDef(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_CarryObjectDefArray(ulong64 param_1)
+int __cdecl Mark_CarryObjectDefArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -6058,7 +6058,7 @@ int __cdecl Mark_CarryObjectDefArray(ulong64 param_1)
   
   uVar5 = 0;
   pCVar6 = marCarryObjectDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       ppXVar2 = marXModelPtr;
       marXModelPtr = &pCVar6->carryViewModel;
@@ -6093,7 +6093,7 @@ int __cdecl Mark_CarryObjectDefArray(ulong64 param_1)
       pCVar6 = pCVar6 + 1;
       uVar5 = uVar5 + 1;
       marscr_string_t = psVar1;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -6162,7 +6162,7 @@ int __cdecl Mark_CarryObjectDefPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_CarryObjectDefPtrArray(ulong64 param_1)
+int __cdecl Mark_CarryObjectDefPtrArray(ulong64 count)
 
 {
   CarryObjectDef *pCVar1;
@@ -6173,7 +6173,7 @@ int __cdecl Mark_CarryObjectDefPtrArray(ulong64 param_1)
   pCVar1 = marCarryObjectDef;
   uVar3 = 0;
   ppCVar4 = marCarryObjectDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marCarryObjectDef = *ppCVar4;
       marCarryObjectDefPtr = ppCVar4;
@@ -6186,7 +6186,7 @@ int __cdecl Mark_CarryObjectDefPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppCVar4 = ppCVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marCarryObjectDef = pCVar1;
   return 1;
@@ -6245,19 +6245,19 @@ TracerDef * __cdecl AllocPreload_TracerDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_TracerDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_TracerDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
-  TracerDef *pTVar4;
+  TracerDef *data;
   
-  Load_Stream(param_1,varTracerDef,param_2 * 0x90);
-  pTVar4 = varTracerDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varTracerDef = pTVar4;
-    DB_PatchMem_PushAsset(0x36,pTVar4);
+  Load_Stream(streamStart,varTracerDef,count * 0x90);
+  data = varTracerDef;
+  for (; count != 0; count = count - 1) {
+    varTracerDef = data;
+    DB_PatchMem_PushAsset(0x36,data);
     Load_Stream(NotAtStart,varTracerDef,0x90);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -6276,7 +6276,7 @@ void __cdecl Preload_TracerDefArray(DBStreamStart param_1,ulong64 param_2)
     varMaterialHandle = ppMVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pTVar4 = pTVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -6308,15 +6308,15 @@ void __cdecl Preload_TracerDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_TracerDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_TracerDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x36,varTracerDef);
       Load_Stream(AtStart,varTracerDef,0x90);
       DB_PushStreamPos(8);
@@ -6366,13 +6366,13 @@ void __cdecl Preload_TracerDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_TracerDefPtr(DBStreamStart param_1)
+void __cdecl Preload_TracerDefPtr(DBStreamStart streamStart)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
   
-  Load_Stream(param_1,varTracerDefPtr,8);
+  Load_Stream(streamStart,varTracerDefPtr,8);
   DB_PushStreamPos(2);
   pTVar1 = *varTracerDefPtr;
   if (pTVar1 != (TracerDef *)0x0) {
@@ -6447,21 +6447,21 @@ TracerDef ** __cdecl AllocPreload_TracerDefPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_TracerDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_TracerDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
-  TracerDef **ppTVar3;
+  TracerDef **ptr;
   
-  Load_Stream(param_1,varTracerDefPtr,param_2 * 8);
-  ppTVar3 = varTracerDefPtr;
+  Load_Stream(streamStart,varTracerDefPtr,count * 8);
+  ptr = varTracerDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varTracerDefPtr = ppTVar3;
-    Load_Stream(NotAtStart,ppTVar3,8);
+    varTracerDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pTVar1 = *varTracerDefPtr;
     if (pTVar1 != (TracerDef *)0x0) {
@@ -6485,8 +6485,8 @@ void __cdecl Preload_TracerDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f9a70:
     DB_PopStreamPos();
-    ppTVar3 = ppTVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6511,19 +6511,19 @@ LAB_1405f9a70:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_TracerDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   TracerDef *pTVar1;
   TracerDef *pTVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_tracer_db.h"
                        ,0x722,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varTracerDefPtr,8);
@@ -6550,7 +6550,7 @@ void __cdecl Preload_TracerDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1405f9bcb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varTracerDefPtr = (TracerDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6631,7 +6631,7 @@ int __cdecl Mark_TracerDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_TracerDefArray(ulong64 param_1)
+int __cdecl Mark_TracerDefArray(ulong64 count)
 
 {
   Material **ppMVar1;
@@ -6642,7 +6642,7 @@ int __cdecl Mark_TracerDefArray(ulong64 param_1)
   
   uVar4 = 0;
   pTVar5 = marTracerDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pFVar2 = marFxCombinedDef;
       marFxCombinedDef = &pTVar5->effect;
@@ -6669,7 +6669,7 @@ int __cdecl Mark_TracerDefArray(ulong64 param_1)
       pTVar5 = pTVar5 + 1;
       uVar4 = uVar4 + 1;
       marMaterialHandle = ppMVar1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   return 1;
 }
@@ -6738,7 +6738,7 @@ int __cdecl Mark_TracerDefPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_TracerDefPtrArray(ulong64 param_1)
+int __cdecl Mark_TracerDefPtrArray(ulong64 count)
 
 {
   TracerDef *pTVar1;
@@ -6749,7 +6749,7 @@ int __cdecl Mark_TracerDefPtrArray(ulong64 param_1)
   pTVar1 = marTracerDef;
   uVar3 = 0;
   ppTVar4 = marTracerDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marTracerDef = *ppTVar4;
       marTracerDefPtr = ppTVar4;
@@ -6762,7 +6762,7 @@ int __cdecl Mark_TracerDefPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppTVar4 = ppTVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marTracerDef = pTVar1;
   return 1;

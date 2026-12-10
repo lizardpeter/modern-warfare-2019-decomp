@@ -31,10 +31,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEntCL_Lock(DynEntityClient *param_1)
+void __cdecl DynEntCL_Lock(DynEntityClient *dynEntClient)
 
 {
-  Sys_WaitInterlockedCompareExchange(&param_1->locked,1,0);
+  Sys_WaitInterlockedCompareExchange(&dynEntClient->locked,1,0);
   return;
 }
 
@@ -56,15 +56,15 @@ void __cdecl DynEntCL_Lock(DynEntityClient *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEntCL_Unlock(DynEntityClient *param_1)
+void __cdecl DynEntCL_Unlock(DynEntityClient *dynEntClient)
 
 {
-  if (param_1->locked == 0) {
+  if (dynEntClient->locked == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(dynEntClient->locked)","%s");
   }
-  param_1->locked = 0;
+  dynEntClient->locked = 0;
   return;
 }
 
@@ -73,20 +73,20 @@ void __cdecl DynEntCL_Unlock(DynEntityClient *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEntCL_AddRemoveClient_Lock(LocalClientNum_t param_1,DynEntityBasis param_2)
+void __cdecl DynEntCL_AddRemoveClient_Lock(LocalClientNum_t localClientNum,DynEntityBasis basis)
 
 {
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  Sys_WaitInterlockedCompareExchange(s_dynEntClientAddRemoveLock[(int)param_1] + param_2,1,0);
+  Sys_WaitInterlockedCompareExchange(s_dynEntClientAddRemoveLock[(int)localClientNum] + basis,1,0);
   return;
 }
 
@@ -95,26 +95,26 @@ void __cdecl DynEntCL_AddRemoveClient_Lock(LocalClientNum_t param_1,DynEntityBas
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEntCL_AddRemoveClient_Unlock(LocalClientNum_t param_1,DynEntityBasis param_2)
+void __cdecl DynEntCL_AddRemoveClient_Unlock(LocalClientNum_t localClientNum,DynEntityBasis basis)
 
 {
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  if (s_dynEntClientAddRemoveLock[(int)param_1][param_2] == 0) {
+  if (s_dynEntClientAddRemoveLock[(int)localClientNum][basis] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(s_dynEntClientAddRemoveLock[localClientNum][basis])",
                        "%s");
   }
-  s_dynEntClientAddRemoveLock[(int)param_1][param_2] = 0;
+  s_dynEntClientAddRemoveLock[(int)localClientNum][basis] = 0;
   return;
 }
 
@@ -139,59 +139,59 @@ void __cdecl DynEntCL_AddRemoveClient_Unlock(LocalClientNum_t param_1,DynEntityB
 
 void __cdecl
 DynEntCL_AddToClientList_NoLock
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3,DynEntityClient *param_4,
-          ushort *param_5,ushort *param_6)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort clientId,
+          DynEntityClient *client,ushort *listHead,ushort *listTail)
 
 {
-  ushort uVar1;
-  DynEntityClient *pDVar2;
+  ushort clientId_00;
+  DynEntityClient *pDVar1;
   
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  if (param_4 == (DynEntityClient *)0x0) {
+  if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (param_5 == (ushort *)0x0) {
+  if (listHead == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(listHead)","%s");
   }
-  if (param_6 == (ushort *)0x0) {
+  if (listTail == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(listTail)","%s");
   }
-  uVar1 = *param_5;
-  if (uVar1 != 0xffff) {
-    pDVar2 = DynEnt_GetClientFromClientId(param_1,uVar1,param_2);
-    if (pDVar2 == (DynEntityClient *)0x0) {
+  clientId_00 = *listHead;
+  if (clientId_00 != 0xffff) {
+    pDVar1 = DynEnt_GetClientFromClientId(localClientNum,clientId_00,basis);
+    if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0xa6,ASSERT_TYPE_ASSERT,"(oldHead)","%s");
     }
-    if (pDVar2->clientPrev != 0xffff) {
+    if (pDVar1->clientPrev != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0xa7,ASSERT_TYPE_ASSERT,"(oldHead->clientPrev == 0xFFFF)","%s");
     }
-    pDVar2->clientPrev = param_3;
+    pDVar1->clientPrev = clientId;
   }
-  param_4->clientNext = uVar1;
-  *param_5 = param_3;
-  if (*param_6 == 0xffff) {
-    *param_6 = param_3;
+  client->clientNext = clientId_00;
+  *listHead = clientId;
+  if (*listTail == 0xffff) {
+    *listTail = clientId;
   }
-  param_4->clientPrev = 0xffff;
+  client->clientPrev = 0xffff;
   return;
 }
 
@@ -216,86 +216,86 @@ DynEntCL_AddToClientList_NoLock
 
 void __cdecl
 DynEntCL_RemoveFromClientList_NoLock
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3,DynEntityClient *param_4,
-          ushort *param_5,ushort *param_6)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort clientId,
+          DynEntityClient *client,ushort *listHead,ushort *listTail)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  DynEntityClient *pDVar3;
+  ushort clientId_00;
+  ushort clientId_01;
+  DynEntityClient *pDVar1;
   
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  if (param_4 == (DynEntityClient *)0x0) {
+  if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (param_5 == (ushort *)0x0) {
+  if (listHead == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(listHead)","%s");
   }
-  if (param_6 == (ushort *)0x0) {
+  if (listTail == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(listTail)","%s");
   }
-  uVar1 = param_4->clientPrev;
-  uVar2 = param_4->clientNext;
-  param_4->clientNext = 0xffff;
-  param_4->clientPrev = 0xffff;
-  if (*param_5 == param_3) {
-    if (uVar1 != 0xffff) {
+  clientId_00 = client->clientPrev;
+  clientId_01 = client->clientNext;
+  client->clientNext = 0xffff;
+  client->clientPrev = 0xffff;
+  if (*listHead == clientId) {
+    if (clientId_00 != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",199
                          ,ASSERT_TYPE_ASSERT,"(prevId == 0xFFFF)","%s");
     }
-    *param_5 = uVar2;
+    *listHead = clientId_01;
   }
   else {
-    if (uVar1 == 0xffff) {
+    if (clientId_00 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0xcd,ASSERT_TYPE_ASSERT,"(prevId != 0xFFFF)","%s");
     }
-    pDVar3 = DynEnt_GetClientFromClientId(param_1,uVar1,param_2);
-    if (pDVar3 == (DynEntityClient *)0x0) {
+    pDVar1 = DynEnt_GetClientFromClientId(localClientNum,clientId_00,basis);
+    if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0xcf,ASSERT_TYPE_ASSERT,"(prevClient)","%s");
     }
-    pDVar3->clientNext = uVar2;
+    pDVar1->clientNext = clientId_01;
   }
-  if (*param_6 == param_3) {
-    if (uVar2 != 0xffff) {
+  if (*listTail == clientId) {
+    if (clientId_01 != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0xd6,ASSERT_TYPE_ASSERT,"(nextId == 0xFFFF)","%s");
     }
-    *param_6 = uVar1;
+    *listTail = clientId_00;
   }
   else {
-    if (uVar2 == 0xffff) {
+    if (clientId_01 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0xdc,ASSERT_TYPE_ASSERT,"(nextId != 0xFFFF)","%s");
     }
-    pDVar3 = DynEnt_GetClientFromClientId(param_1,uVar2,param_2);
-    if (pDVar3 == (DynEntityClient *)0x0) {
+    pDVar1 = DynEnt_GetClientFromClientId(localClientNum,clientId_01,basis);
+    if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0xde,ASSERT_TYPE_ASSERT,"(nextClient)","%s");
     }
-    pDVar3->clientPrev = uVar1;
+    pDVar1->clientPrev = clientId_00;
   }
   return;
 }
@@ -321,38 +321,39 @@ DynEntCL_RemoveFromClientList_NoLock
 
 void __cdecl
 DynEntCL_AddToNoEvictClientList_NoLock
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3,DynEntityClient *param_4)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort clientId,
+          DynEntityClient *client)
 
 {
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  if (param_4 == (DynEntityClient *)0x0) {
+  if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+  if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144,
                        ASSERT_TYPE_ASSERT,
@@ -361,27 +362,27 @@ DynEntCL_AddToNoEvictClientList_NoLock
                        "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145,
                        ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] + param_3 != param_4) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] + clientId != client) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (DYNENT_BASIS_BRUSH < param_2) {
+    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+    if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144
                          ,ASSERT_TYPE_ASSERT,
@@ -390,7 +391,7 @@ DynEntCL_AddToNoEvictClientList_NoLock
                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                         );
     }
-    if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+    if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145
                          ,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
@@ -401,20 +402,21 @@ DynEntCL_AddToNoEvictClientList_NoLock
                        "( DynEnt_GetClientFromClientId( localClientNum, clientId, basis ) ) == ( client )"
                        ,"%s == %s\n\t%p, %p");
   }
-  if ((param_4->flags & 0x100) != 0) {
+  if ((client->flags & 0x100) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(!(client->flags & (1 << 8)))","%s");
   }
-  if ((param_4->flags & 0x21) != 0) {
+  if ((client->flags & 0x21) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(!(client->flags & ((1 << 0) | (1 << 5))))","%s");
   }
   DynEntCL_AddToClientList_NoLock
-            (param_1,param_2,param_3,param_4,g_dynEntNoEvictClientHead[(int)param_1] + param_2,
-             g_dynEntNoEvictClientTail[(int)param_1] + param_2);
-  param_4->flags = param_4->flags | 0x20;
+            (localClientNum,basis,clientId,client,
+             g_dynEntNoEvictClientHead[(int)localClientNum] + basis,
+             g_dynEntNoEvictClientTail[(int)localClientNum] + basis);
+  client->flags = client->flags | 0x20;
   return;
 }
 
@@ -439,38 +441,39 @@ DynEntCL_AddToNoEvictClientList_NoLock
 
 void __cdecl
 DynEntCL_AddToHiddenClientList_NoLock
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3,DynEntityClient *param_4)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort clientId,
+          DynEntityClient *client)
 
 {
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  if (param_4 == (DynEntityClient *)0x0) {
+  if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+  if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144,
                        ASSERT_TYPE_ASSERT,
@@ -479,27 +482,27 @@ DynEntCL_AddToHiddenClientList_NoLock
                        "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145,
                        ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] + param_3 != param_4) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] + clientId != client) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (DYNENT_BASIS_BRUSH < param_2) {
+    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+    if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144
                          ,ASSERT_TYPE_ASSERT,
@@ -508,7 +511,7 @@ DynEntCL_AddToHiddenClientList_NoLock
                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                         );
     }
-    if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+    if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145
                          ,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
@@ -519,20 +522,21 @@ DynEntCL_AddToHiddenClientList_NoLock
                        "( DynEnt_GetClientFromClientId( localClientNum, clientId, basis ) ) == ( client )"
                        ,"%s == %s\n\t%p, %p");
   }
-  if ((param_4->flags & 0x100) != 0) {
+  if ((client->flags & 0x100) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,"(!(client->flags & (1 << 8)))","%s");
   }
-  if ((param_4->flags & 0x21) != 0) {
+  if ((client->flags & 0x21) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,"(!(client->flags & ((1 << 0) | (1 << 5))))","%s");
   }
   DynEntCL_AddToClientList_NoLock
-            (param_1,param_2,param_3,param_4,g_dynEntHiddenClientHead[(int)param_1] + param_2,
-             g_dynEntHiddenClientTail[(int)param_1] + param_2);
-  param_4->flags = param_4->flags | 0x100;
+            (localClientNum,basis,clientId,client,
+             g_dynEntHiddenClientHead[(int)localClientNum] + basis,
+             g_dynEntHiddenClientTail[(int)localClientNum] + basis);
+  client->flags = client->flags | 0x100;
   return;
 }
 
@@ -557,38 +561,39 @@ DynEntCL_AddToHiddenClientList_NoLock
 
 void __cdecl
 DynEntCL_RemoveFromNoEvictClientList_NoLock
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3,DynEntityClient *param_4)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort clientId,
+          DynEntityClient *client)
 
 {
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x105
                        ,ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x106
                        ,ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  if (param_4 == (DynEntityClient *)0x0) {
+  if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x107
                        ,ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+  if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144,
                        ASSERT_TYPE_ASSERT,
@@ -597,27 +602,27 @@ DynEntCL_RemoveFromNoEvictClientList_NoLock
                        "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145,
                        ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] + param_3 != param_4) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] + clientId != client) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (DYNENT_BASIS_BRUSH < param_2) {
+    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+    if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144
                          ,ASSERT_TYPE_ASSERT,
@@ -626,7 +631,7 @@ DynEntCL_RemoveFromNoEvictClientList_NoLock
                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                         );
     }
-    if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+    if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145
                          ,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
@@ -637,20 +642,21 @@ DynEntCL_RemoveFromNoEvictClientList_NoLock
                        "( DynEnt_GetClientFromClientId( localClientNum, clientId, basis ) ) == ( client )"
                        ,"%s == %s\n\t%p, %p");
   }
-  if ((param_4->flags & 0x100) != 0) {
+  if ((client->flags & 0x100) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x10a
                        ,ASSERT_TYPE_ASSERT,"(!(client->flags & (1 << 8)))","%s");
   }
-  if ((param_4->flags & 0x20) == 0) {
+  if ((client->flags & 0x20) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x10b
                        ,ASSERT_TYPE_ASSERT,"(client->flags & (1 << 5))","%s");
   }
   DynEntCL_RemoveFromClientList_NoLock
-            (param_1,param_2,param_3,param_4,g_dynEntNoEvictClientHead[(int)param_1] + param_2,
-             g_dynEntNoEvictClientTail[(int)param_1] + param_2);
-  param_4->flags = param_4->flags & 0xffde;
+            (localClientNum,basis,clientId,client,
+             g_dynEntNoEvictClientHead[(int)localClientNum] + basis,
+             g_dynEntNoEvictClientTail[(int)localClientNum] + basis);
+  client->flags = client->flags & 0xffde;
   return;
 }
 
@@ -675,38 +681,39 @@ DynEntCL_RemoveFromNoEvictClientList_NoLock
 
 void __cdecl
 DynEntCL_RemoveFromHiddenClientList_NoLock
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3,DynEntityClient *param_4)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort clientId,
+          DynEntityClient *client)
 
 {
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x114
                        ,ASSERT_TYPE_ASSERT,"(localClientNum < 2)","%s");
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x115
                        ,ASSERT_TYPE_ASSERT,"(basis < DYNENT_BASIS_COUNT)","%s");
   }
-  if (param_4 == (DynEntityClient *)0x0) {
+  if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x116
                        ,ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+  if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144,
                        ASSERT_TYPE_ASSERT,
@@ -715,27 +722,27 @@ DynEntCL_RemoveFromHiddenClientList_NoLock
                        "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145,
                        ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
   }
-  if (g_dynEntClientLists[(int)param_1][param_2] + param_3 != param_4) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] + clientId != client) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (DYNENT_BASIS_BRUSH < param_2) {
+    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+    if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144
                          ,ASSERT_TYPE_ASSERT,
@@ -744,7 +751,7 @@ DynEntCL_RemoveFromHiddenClientList_NoLock
                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                         );
     }
-    if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+    if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145
                          ,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
@@ -755,20 +762,21 @@ DynEntCL_RemoveFromHiddenClientList_NoLock
                        "( DynEnt_GetClientFromClientId( localClientNum, clientId, basis ) ) == ( client )"
                        ,"%s == %s\n\t%p, %p");
   }
-  if ((param_4->flags & 0x21) != 0) {
+  if ((client->flags & 0x21) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x119
                        ,ASSERT_TYPE_ASSERT,"(!(client->flags & ((1 << 0) | (1 << 5))))","%s");
   }
-  if ((param_4->flags & 0x100) == 0) {
+  if ((client->flags & 0x100) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x11a
                        ,ASSERT_TYPE_ASSERT,"(client->flags & (1 << 8))","%s");
   }
   DynEntCL_RemoveFromClientList_NoLock
-            (param_1,param_2,param_3,param_4,g_dynEntHiddenClientHead[(int)param_1] + param_2,
-             g_dynEntHiddenClientTail[(int)param_1] + param_2);
-  param_4->flags = param_4->flags & 0xfeff;
+            (localClientNum,basis,clientId,client,
+             g_dynEntHiddenClientHead[(int)localClientNum] + basis,
+             g_dynEntHiddenClientTail[(int)localClientNum] + basis);
+  client->flags = client->flags & 0xfeff;
   return;
 }
 
@@ -793,45 +801,46 @@ DynEntCL_RemoveFromHiddenClientList_NoLock
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
 DynEntityClient * __cdecl
-DynEntCL_EvictHiddenEntity_NoLock(LocalClientNum_t param_1,ushort param_2,DynEntityBasis param_3)
+DynEntCL_EvictHiddenEntity_NoLock
+          (LocalClientNum_t localClientNum,ushort clientId,DynEntityBasis basis)
 
 {
   DynEntityListId DVar1;
-  DynEntityClient *pDVar2;
-  DynEntityPose *pDVar3;
-  DynEntityList *pDVar4;
-  uint uVar5;
+  DynEntityClient *client;
+  DynEntityPose *pDVar2;
+  DynEntityList *pDVar3;
+  uint uVar4;
   
-  pDVar2 = DynEnt_GetClientFromClientId(param_1,param_2,param_3);
-  pDVar3 = DynEnt_GetPoseFromClientId(param_1,param_2,param_3);
-  if (pDVar2 == (DynEntityClient *)0x0) {
+  client = DynEnt_GetClientFromClientId(localClientNum,clientId,basis);
+  pDVar2 = DynEnt_GetPoseFromClientId(localClientNum,clientId,basis);
+  if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x125
                        ,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
   }
-  if (pDVar3 == (DynEntityPose *)0x0) {
+  if (pDVar2 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x126
                        ,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
   }
-  if ((pDVar2->flags & 0x100) == 0) {
+  if ((client->flags & 0x100) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x127
                        ,ASSERT_TYPE_ASSERT,"(dynEntClient->flags & (1 << 8))","%s");
   }
-  Sys_WaitInterlockedCompareExchange(&pDVar2->locked,1,0);
-  uVar5 = pDVar2->dynEntDefId & 0x7ffff;
-  DVar1 = truncate_cast<enum_DynEntityListId,unsigned_int>(pDVar2->dynEntDefId >> 0x13);
-  if (DYNENT_BASIS_BRUSH < param_3) {
+  Sys_WaitInterlockedCompareExchange(&client->locked,1,0);
+  uVar4 = client->dynEntDefId & 0x7ffff;
+  DVar1 = truncate_cast<enum_DynEntityListId,unsigned_int>(client->dynEntDefId >> 0x13);
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  pDVar4 = DynEnt_GetDynEntityList(DVar1);
-  if (((pDVar4 == (DynEntityList *)0x0) || (pDVar4->dynEntCount[param_3] <= uVar5)) ||
-     (pDVar4->dynEntDefList[param_3] + uVar5 == (DynEntityDef *)0x0)) {
-    DVar1 = truncate_cast<enum_DynEntityListId,unsigned_int>(pDVar2->dynEntDefId >> 0x13);
+  pDVar3 = DynEnt_GetDynEntityList(DVar1);
+  if (((pDVar3 == (DynEntityList *)0x0) || (pDVar3->dynEntCount[basis] <= uVar4)) ||
+     (pDVar3->dynEntDefList[basis] + uVar4 == (DynEntityDef *)0x0)) {
+    DVar1 = truncate_cast<enum_DynEntityListId,unsigned_int>(client->dynEntDefId >> 0x13);
     if (0x5ff < DVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x75,
@@ -839,11 +848,11 @@ DynEntCL_EvictHiddenEntity_NoLock(LocalClientNum_t param_1,ushort param_2,DynEnt
                          "(unsigned)( index ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                          "index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
     }
-    pDVar4 = g_dynEntityLists + DVar1;
+    pDVar3 = g_dynEntityLists + DVar1;
     if (g_dynEntityLists[DVar1].index == DEFAULT_DYNENTITY_LIST_ID) {
-      pDVar4 = (DynEntityList *)0x0;
+      pDVar3 = (DynEntityList *)0x0;
     }
-    if (pDVar4 != (DynEntityList *)0x0) {
+    if (pDVar3 != (DynEntityList *)0x0) {
       if (0x5ff < DVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x75,
@@ -859,15 +868,15 @@ DynEntCL_EvictHiddenEntity_NoLock(LocalClientNum_t param_1,ushort param_2,DynEnt
     }
   }
   else {
-    pDVar4->dynEntDefList[param_3][uVar5].clientId[(int)param_1] = 0xffff;
+    pDVar3->dynEntDefList[basis][uVar4].clientId[(int)localClientNum] = 0xffff;
   }
-  if (1 < pDVar3->numParts) {
-    if (param_3 != DYNENT_BASIS_MODEL) {
+  if (1 < pDVar2->numParts) {
+    if (basis != DYNENT_BASIS_MODEL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x13f,ASSERT_TYPE_ASSERT,"(basis == DYNENT_BASIS_MODEL)","%s");
     }
-    if (g_dynEntExtraPosePartsAllocCount[(int)param_1] <= pDVar3->posePart1FirstIndex) {
+    if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] <= pDVar2->posePart1FirstIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x140,ASSERT_TYPE_ASSERT,
@@ -876,13 +885,13 @@ DynEntCL_EvictHiddenEntity_NoLock(LocalClientNum_t param_1,ushort param_2,DynEnt
                          "dynEntPose->posePart1FirstIndex doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                         );
     }
-    g_dynEntPoseExtraParts[(int)param_1][pDVar3->posePart1FirstIndex].field0_0x0.nextFreeIndex =
-         g_dynEntPoseExtraPosePartsNextFree[(int)param_1];
-    g_dynEntPoseExtraPosePartsNextFree[(int)param_1] = pDVar3->posePart1FirstIndex;
+    g_dynEntPoseExtraParts[(int)localClientNum][pDVar2->posePart1FirstIndex].field0_0x0.
+    nextFreeIndex = g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum];
+    g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum] = pDVar2->posePart1FirstIndex;
   }
-  DynEntCL_RemoveFromHiddenClientList_NoLock(param_1,param_3,param_2,pDVar2);
-  DynEntCL_Unlock(pDVar2);
-  return pDVar2;
+  DynEntCL_RemoveFromHiddenClientList_NoLock(localClientNum,basis,clientId,client);
+  DynEntCL_Unlock(client);
+  return client;
 }
 
 
@@ -904,24 +913,24 @@ DynEntCL_EvictHiddenEntity_NoLock(LocalClientNum_t param_1,ushort param_2,DynEnt
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uchar __cdecl DynEnt_GetNumPosePartsFromDef(uint param_1,DynEntityBasis param_2)
+uchar __cdecl DynEnt_GetNumPosePartsFromDef(uint dynEntId,DynEntityBasis basis)
 
 {
-  DynEntityListId DVar1;
-  DynEntityDef *pDVar2;
+  DynEntityListId listId;
+  DynEntityDef *pDVar1;
   
-  DVar1 = truncate_cast<enum_DynEntityListId,unsigned_int>(param_1 >> 0x13);
-  pDVar2 = DynEnt_GetDef(DVar1,param_1 & 0x7ffff,param_2);
-  if (pDVar2 == (DynEntityDef *)0x0) {
+  listId = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+  pDVar1 = DynEnt_GetDef(listId,dynEntId & 0x7ffff,basis);
+  if (pDVar1 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x11a,
                        ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if ((1 < (byte)(pDVar2->type - DYNENT_TYPE_SCRIPTABLEINST)) &&
-     ((pDVar2->basis != DYNENT_BASIS_MODEL || (pDVar2->noPhysics != false)))) {
+  if ((1 < (byte)(pDVar1->type - DYNENT_TYPE_SCRIPTABLEINST)) &&
+     ((pDVar1->basis != DYNENT_BASIS_MODEL || (pDVar1->noPhysics != false)))) {
     return '\x01';
   }
-  return (pDVar2->field15_0x48).scriptableMaxPartCount;
+  return (pDVar1->field15_0x48).scriptableMaxPartCount;
 }
 
 
@@ -946,90 +955,91 @@ uchar __cdecl DynEnt_GetNumPosePartsFromDef(uint param_1,DynEntityBasis param_2)
 
 DynEntityClient * __cdecl
 DynEntCL_AddEntity_SetupClient
-          (LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,DynEntityDef *param_4,
-          bool param_5,bool param_6)
+          (LocalClientNum_t localClientNum,uint dynEntId,DynEntityBasis basis,
+          DynEntityDef *dynEntDef,bool isFirstTime,bool addAsHidden)
 
 {
-  DynEntityClient *pDVar1;
-  ushort uVar2;
+  DynEntityClient *client;
+  ushort uVar1;
   
-  if (param_4 == (DynEntityDef *)0x0) {
+  if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x151
                        ,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  DynEntCL_AddRemoveClient_Lock(param_1,param_3);
-  if (param_5) {
-    if (g_dynEntNextFreeClient[(int)param_1][param_3] == 0xffff) {
-      if (g_dynEntHiddenClientTail[(int)param_1][param_3] == 0xffff) {
+  DynEntCL_AddRemoveClient_Lock(localClientNum,basis);
+  if (isFirstTime) {
+    if (g_dynEntNextFreeClient[(int)localClientNum][basis] == 0xffff) {
+      if (g_dynEntHiddenClientTail[(int)localClientNum][basis] == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x16d,ASSERT_TYPE_ASSERT,
                            "(g_dynEntHiddenClientTail[localClientNum][basis] != 0xFFFF)","%s");
       }
-      uVar2 = g_dynEntHiddenClientTail[(int)param_1][param_3];
-      param_4->clientId[(int)param_1] = uVar2;
-      pDVar1 = DynEntCL_EvictHiddenEntity_NoLock(param_1,uVar2,param_3);
+      uVar1 = g_dynEntHiddenClientTail[(int)localClientNum][basis];
+      dynEntDef->clientId[(int)localClientNum] = uVar1;
+      client = DynEntCL_EvictHiddenEntity_NoLock(localClientNum,uVar1,basis);
     }
     else {
-      if (g_dynEntClientEntsAllocCount[(int)param_1][param_3] <=
-          g_dynEntNextFreeClient[(int)param_1][param_3]) {
+      if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <=
+          g_dynEntNextFreeClient[(int)localClientNum][basis]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x15c,ASSERT_TYPE_ASSERT,
                            "(g_dynEntNextFreeClient[localClientNum][basis] < g_dynEntClientEntsAllocCount[localClientNum][basis])"
                            ,"%s");
       }
-      uVar2 = g_dynEntNextFreeClient[(int)param_1][param_3];
-      param_4->clientId[(int)param_1] = uVar2;
-      pDVar1 = DynEnt_GetClientFromClientId(param_1,uVar2,param_3);
-      if (pDVar1 == (DynEntityClient *)0x0) {
+      uVar1 = g_dynEntNextFreeClient[(int)localClientNum][basis];
+      dynEntDef->clientId[(int)localClientNum] = uVar1;
+      client = DynEnt_GetClientFromClientId(localClientNum,uVar1,basis);
+      if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x161,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
       }
-      g_dynEntNextFreeClient[(int)param_1][param_3] =
-           g_dynEntNextFreeClient[(int)param_1][param_3] + 1;
-      if (g_dynEntNextFreeClient[(int)param_1][param_3] ==
-          g_dynEntClientEntsAllocCount[(int)param_1][param_3]) {
-        g_dynEntNextFreeClient[(int)param_1][param_3] = 0xffff;
+      g_dynEntNextFreeClient[(int)localClientNum][basis] =
+           g_dynEntNextFreeClient[(int)localClientNum][basis] + 1;
+      if (g_dynEntNextFreeClient[(int)localClientNum][basis] ==
+          g_dynEntClientEntsAllocCount[(int)localClientNum][basis]) {
+        g_dynEntNextFreeClient[(int)localClientNum][basis] = 0xffff;
       }
     }
-    if (pDVar1 == (DynEntityClient *)0x0) {
+    if (client == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x173,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
     }
-    Sys_WaitInterlockedCompareExchange(&pDVar1->locked,1,0);
-    pDVar1->dynEntDefId = param_2;
-    pDVar1->flags = 0;
-    pDVar1->activeModel = (XModel *)0x0;
-    uVar2 = param_4->clientId[(int)param_1];
-    if (param_6) {
-      DynEntCL_AddToHiddenClientList_NoLock(param_1,param_3,uVar2,pDVar1);
+    Sys_WaitInterlockedCompareExchange(&client->locked,1,0);
+    client->dynEntDefId = dynEntId;
+    client->flags = 0;
+    client->activeModel = (XModel *)0x0;
+    uVar1 = dynEntDef->clientId[(int)localClientNum];
+    if (addAsHidden) {
+      DynEntCL_AddToHiddenClientList_NoLock(localClientNum,basis,uVar1,client);
       goto LAB_141faea89;
     }
   }
   else {
-    if (param_6) {
+    if (addAsHidden) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x186,ASSERT_TYPE_ASSERT,"(!addAsHidden)","%s");
     }
-    pDVar1 = DynEnt_GetClientFromClientId(param_1,param_4->clientId[(int)param_1],param_3);
-    if (pDVar1->dynEntDefId != param_2) {
+    client = DynEnt_GetClientFromClientId
+                       (localClientNum,dynEntDef->clientId[(int)localClientNum],basis);
+    if (client->dynEntDefId != dynEntId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x189,ASSERT_TYPE_ASSERT,"(dynEntClient->dynEntDefId == dynEntId)","%s");
     }
-    if ((pDVar1->flags & 1) != 0) {
+    if ((client->flags & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x18b,ASSERT_TYPE_ASSERT,"((dynEntClient->flags & (1 << 0)) == 0)","%s");
     }
-    Sys_WaitInterlockedCompareExchange(&pDVar1->locked,1,0);
-    if ((pDVar1->flags & 0x100) == 0) {
-      if ((pDVar1->flags & 0x20) == 0) {
+    Sys_WaitInterlockedCompareExchange(&client->locked,1,0);
+    if ((client->flags & 0x100) == 0) {
+      if ((client->flags & 0x20) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x198,ASSERT_TYPE_ASSERT,"(dynEntClient->flags & (1 << 5))","%s");
@@ -1037,14 +1047,14 @@ DynEntCL_AddEntity_SetupClient
       goto LAB_141faea89;
     }
     DynEntCL_RemoveFromHiddenClientList_NoLock
-              (param_1,param_3,param_4->clientId[(int)param_1],pDVar1);
-    uVar2 = param_4->clientId[(int)param_1];
+              (localClientNum,basis,dynEntDef->clientId[(int)localClientNum],client);
+    uVar1 = dynEntDef->clientId[(int)localClientNum];
   }
-  DynEntCL_AddToNoEvictClientList_NoLock(param_1,param_3,uVar2,pDVar1);
+  DynEntCL_AddToNoEvictClientList_NoLock(localClientNum,basis,uVar1,client);
 LAB_141faea89:
-  DynEntCL_Unlock(pDVar1);
-  DynEntCL_AddRemoveClient_Unlock(param_1,param_3);
-  return pDVar1;
+  DynEntCL_Unlock(client);
+  DynEntCL_AddRemoveClient_Unlock(localClientNum,basis);
+  return client;
 }
 
 
@@ -1066,16 +1076,16 @@ LAB_141faea89:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-bool __cdecl DynEntDef_IsSpatial(DynEntityDef *param_1)
+bool __cdecl DynEntDef_IsSpatial(DynEntityDef *dynEntDef)
 
 {
-  if (param_1 == (DynEntityDef *)0x0) {
+  if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if ((param_1->priority != DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) &&
-     (param_1->priority != DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
+  if ((dynEntDef->priority != DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) &&
+     (dynEntDef->priority != DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
     return true;
   }
   return false;
@@ -1101,27 +1111,28 @@ bool __cdecl DynEntDef_IsSpatial(DynEntityDef *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-bool __cdecl DynEntCL_ShouldResetPoseOnAdd(LocalClientNum_t param_1,DynEntityDef *param_2)
+bool __cdecl DynEntCL_ShouldResetPoseOnAdd(LocalClientNum_t localClientNum,DynEntityDef *dynEntDef)
 
 {
   DynEntityClient *pDVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1a7
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (DynEntityDef *)0x0) {
+  if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1a8
                        ,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if (param_2->clientId[(int)param_1] == 0xffff) {
+  if (dynEntDef->clientId[(int)localClientNum] == 0xffff) {
     return true;
   }
-  pDVar1 = DynEnt_GetClientFromClientId(param_1,param_2->clientId[(int)param_1],param_2->basis);
+  pDVar1 = DynEnt_GetClientFromClientId
+                     (localClientNum,dynEntDef->clientId[(int)localClientNum],dynEntDef->basis);
   if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1af
@@ -1152,49 +1163,50 @@ bool __cdecl DynEntCL_ShouldResetPoseOnAdd(LocalClientNum_t param_1,DynEntityDef
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-DynEntCL_DynEntCanActivate(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3)
+DynEntCL_DynEntCanActivate(LocalClientNum_t localClientNum,uint dynEntId,DynEntityBasis basis)
 
 {
   ushort uVar1;
   GfxPlacement *pGVar2;
   bool bVar3;
-  DynEntityListId DVar4;
-  DynEntityDef *pDVar5;
-  DynEntityClient *pDVar6;
-  DynEntityPose *pDVar7;
-  uint *puVar8;
+  DynEntityListId listId;
+  DynEntityDef *dynEntDef;
+  DynEntityClient *pDVar4;
+  DynEntityPose *pDVar5;
+  uint *gridIdx;
   uint local_res8 [2];
   uint local_res10 [2];
   
-  local_res8[0] = param_2 & 0x7ffff;
-  DVar4 = truncate_cast<enum_DynEntityListId,unsigned_int>(param_2 >> 0x13);
-  pDVar5 = DynEnt_GetDef(DVar4,param_2 & 0x7ffff,param_3);
-  if (pDVar5 == (DynEntityDef *)0x0) {
+  local_res8[0] = dynEntId & 0x7ffff;
+  listId = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+  dynEntDef = DynEnt_GetDef(listId,dynEntId & 0x7ffff,basis);
+  if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1b8
                        ,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  uVar1 = pDVar5->clientId[(int)param_1];
-  bVar3 = DynEntCL_ShouldResetPoseOnAdd(param_1,pDVar5);
+  uVar1 = dynEntDef->clientId[(int)localClientNum];
+  bVar3 = DynEntCL_ShouldResetPoseOnAdd(localClientNum,dynEntDef);
   if (uVar1 == 0xffff) {
-    if ((pDVar5->collisionFlags & 2) == 0) {
+    if ((dynEntDef->collisionFlags & 2) == 0) {
       return true;
     }
   }
   else {
-    pDVar6 = DynEnt_GetClientFromClientId(param_1,pDVar5->clientId[(int)param_1],param_3);
-    if (pDVar6 == (DynEntityClient *)0x0) {
+    pDVar4 = DynEnt_GetClientFromClientId
+                       (localClientNum,dynEntDef->clientId[(int)localClientNum],basis);
+    if (pDVar4 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x1c7,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
     }
-    if ((pDVar6->flags & 0x4000) == 0) {
+    if ((pDVar4->flags & 0x4000) == 0) {
       return true;
     }
   }
   if (bVar3) {
-    pGVar2 = &pDVar5->initialPose;
-    puVar8 = local_res8;
+    pGVar2 = &dynEntDef->initialPose;
+    gridIdx = local_res8;
   }
   else {
     if (uVar1 == 0xffff) {
@@ -1202,18 +1214,19 @@ DynEntCL_DynEntCanActivate(LocalClientNum_t param_1,uint param_2,DynEntityBasis 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x1d5,ASSERT_TYPE_ASSERT,"(!isFirstTime)","%s");
     }
-    pDVar7 = DynEnt_GetPoseFromClientId(param_1,pDVar5->clientId[(int)param_1],param_3);
-    if (pDVar7 == (DynEntityPose *)0x0) {
+    pDVar5 = DynEnt_GetPoseFromClientId
+                       (localClientNum,dynEntDef->clientId[(int)localClientNum],basis);
+    if (pDVar5 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x1d7,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
     }
-    pGVar2 = &pDVar7->pose;
-    puVar8 = local_res10;
+    pGVar2 = &pDVar5->pose;
+    gridIdx = local_res10;
   }
   bVar3 = WorldCollision_IsCollisionReadyAt
-                    (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,(vec2_t *)&pGVar2->origin,
-                     (short *)puVar8);
+                    (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
+                     (vec2_t *)&pGVar2->origin,(short *)gridIdx);
   return bVar3;
 }
 
@@ -1244,60 +1257,61 @@ DynEntCL_DynEntCanActivate(LocalClientNum_t param_1,uint param_2,DynEntityBasis 
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-DynEntCL_AddEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,bool param_4,
-                  bool param_5,bool param_6)
+DynEntCL_AddEntity(LocalClientNum_t localClientNum,uint dynEntId,DynEntityBasis basis,
+                  bool addTransients,bool addPhysicsImmediately,bool associateScriptables)
 
 {
-  long *plVar1;
-  ushort uVar2;
-  ushort uVar3;
-  XModel *pXVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  uchar uVar7;
-  bool bVar8;
-  DynEntityType DVar9;
-  DynEntityListId DVar10;
-  int iVar11;
-  DynEntityDef *pDVar12;
-  DynEntityClient *pDVar13;
-  DynEntityDef *pDVar14;
+  long *destination;
+  ushort uVar1;
+  ushort clientId;
+  XModel *baseModel;
+  undefined8 uVar2;
+  bool useInitialPose;
+  uchar uVar3;
+  bool bVar4;
+  DynEntityType DVar5;
+  DynEntityListId DVar6;
+  int iVar7;
+  DynEntityDef *dynEntDef;
+  DynEntityClient *dynEntClient;
+  DynEntityDef *pDVar8;
   DynEntityPose *_Dst;
-  DynEntityProps *pDVar15;
-  cmodel_t *pcVar16;
-  DynEnt_ExtraPosePart *pDVar17;
-  byte bVar18;
-  byte bVar19;
-  uint uVar20;
-  XModel *pXVar21;
-  XModel *pXVar22;
+  DynEntityProps *pDVar9;
+  cmodel_t *pcVar10;
+  DynEnt_ExtraPosePart *pDVar11;
+  byte bVar12;
+  byte bVar13;
+  uint uVar14;
+  XModel *detailModel;
+  XModel *physicsAsset;
   
   Profile_Begin(0x310);
-  DVar10 = truncate_cast<enum_DynEntityListId,unsigned_int>(param_2 >> 0x13);
-  pDVar12 = DynEnt_GetDef(DVar10,param_2 & 0x7ffff,param_3);
-  if (pDVar12 == (DynEntityDef *)0x0) {
+  DVar6 = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+  dynEntDef = DynEnt_GetDef(DVar6,dynEntId & 0x7ffff,basis);
+  if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1e5
                        ,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  uVar2 = pDVar12->clientId[(int)param_1];
-  bVar6 = DynEntCL_ShouldResetPoseOnAdd(param_1,pDVar12);
-  pDVar13 = DynEntCL_AddEntity_SetupClient(param_1,param_2,param_3,pDVar12,uVar2 == 0xffff,false);
-  uVar3 = pDVar12->clientId[(int)param_1];
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar1 = dynEntDef->clientId[(int)localClientNum];
+  useInitialPose = DynEntCL_ShouldResetPoseOnAdd(localClientNum,dynEntDef);
+  dynEntClient = DynEntCL_AddEntity_SetupClient
+                           (localClientNum,dynEntId,basis,dynEntDef,uVar1 == 0xffff,false);
+  clientId = dynEntDef->clientId[(int)localClientNum];
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (DYNENT_BASIS_BRUSH < param_3) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_dynEntClientEntsAllocCount[(int)param_1][param_3] <= uVar3) {
+  if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144,
                        ASSERT_TYPE_ASSERT,
@@ -1306,27 +1320,27 @@ DynEntCL_AddEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,
                        "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntClientLists[(int)param_1][param_3] == (DynEntityClient *)0x0) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145,
                        ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
   }
-  if (g_dynEntClientLists[(int)param_1][param_3] + uVar3 != pDVar13) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (g_dynEntClientLists[(int)localClientNum][basis] + clientId != dynEntClient) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142
                          ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (DYNENT_BASIS_BRUSH < param_3) {
+    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x143
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    if (g_dynEntClientEntsAllocCount[(int)param_1][param_3] <= uVar3) {
+    if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= clientId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144
                          ,ASSERT_TYPE_ASSERT,
@@ -1335,7 +1349,7 @@ DynEntCL_AddEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,
                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                         );
     }
-    if (g_dynEntClientLists[(int)param_1][param_3] != (DynEntityClient *)0x0) {
+    if (g_dynEntClientLists[(int)localClientNum][basis] != (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x1ec,ASSERT_TYPE_ASSERT,
@@ -1346,48 +1360,48 @@ DynEntCL_AddEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145,
                        ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
   }
-  if (pDVar13->dynEntDefId != param_2) {
+  if (dynEntClient->dynEntDefId != dynEntId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1ed
                        ,ASSERT_TYPE_ASSERT,"( dynEntClient->dynEntDefId ) == ( dynEntId )",
                        "%s == %s\n\t%u, %u");
   }
-  uVar20 = pDVar13->dynEntDefId;
-  DVar10 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar20 >> 0x13);
-  pDVar14 = DynEnt_GetDef(DVar10,uVar20 & 0x7ffff,param_3);
-  if (pDVar12 != pDVar14) {
-    uVar20 = pDVar13->dynEntDefId;
-    DVar10 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar20 >> 0x13);
-    DynEnt_GetDef(DVar10,uVar20 & 0x7ffff,param_3);
+  uVar14 = dynEntClient->dynEntDefId;
+  DVar6 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar14 >> 0x13);
+  pDVar8 = DynEnt_GetDef(DVar6,uVar14 & 0x7ffff,basis);
+  if (dynEntDef != pDVar8) {
+    uVar14 = dynEntClient->dynEntDefId;
+    DVar6 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar14 >> 0x13);
+    DynEnt_GetDef(DVar6,uVar14 & 0x7ffff,basis);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1ee
                        ,ASSERT_TYPE_ASSERT,
                        "( dynEntDef ) == ( DynEnt_GetDef( dynEntClient->dynEntDefId, basis ) )",
                        "%s == %s\n\t%p, %p");
   }
-  _Dst = DynEnt_GetPoseFromClientId(param_1,uVar3,param_3);
+  _Dst = DynEnt_GetPoseFromClientId(localClientNum,clientId,basis);
   if (_Dst == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x1f1
                        ,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
   }
-  plVar1 = &pDVar13->locked;
-  Sys_WaitInterlockedCompareExchange(plVar1,1,0);
-  pDVar15 = DynEnt_GetEntityProps(pDVar12->type);
-  if (uVar2 == 0xffff) {
-    pDVar13->physicsSetupNext = 0xffff;
-    pDVar13->physicsSetupPrev = 0xffff;
-    pDVar13->physicsSystemId = 0xffffffff;
-    pDVar13->physicsSystemDetailId = 0xffffffff;
+  destination = &dynEntClient->locked;
+  Sys_WaitInterlockedCompareExchange(destination,1,0);
+  pDVar9 = DynEnt_GetEntityProps(dynEntDef->type);
+  if (uVar1 == 0xffff) {
+    dynEntClient->physicsSetupNext = 0xffff;
+    dynEntClient->physicsSetupPrev = 0xffff;
+    dynEntClient->physicsSystemId = 0xffffffff;
+    dynEntClient->physicsSystemDetailId = 0xffffffff;
     memset(_Dst,0,0x70);
-    uVar5 = *(undefined8 *)((longlong)&(pDVar12->initialPose).quat + 8);
-    *(undefined8 *)&(_Dst->pose).quat = *(undefined8 *)&(pDVar12->initialPose).quat;
-    *(undefined8 *)((longlong)&(_Dst->pose).quat + 8) = uVar5;
-    *(undefined8 *)&(_Dst->pose).origin = *(undefined8 *)&(pDVar12->initialPose).origin;
-    (_Dst->pose).origin.v[2] = (pDVar12->initialPose).origin.v[2];
-    uVar7 = DynEnt_GetNumPosePartsFromDef(param_2,param_3);
-    _Dst->numParts = uVar7;
-    if (uVar7 != '\0') {
+    uVar2 = *(undefined8 *)((longlong)&(dynEntDef->initialPose).quat + 8);
+    *(undefined8 *)&(_Dst->pose).quat = *(undefined8 *)&(dynEntDef->initialPose).quat;
+    *(undefined8 *)((longlong)&(_Dst->pose).quat + 8) = uVar2;
+    *(undefined8 *)&(_Dst->pose).origin = *(undefined8 *)&(dynEntDef->initialPose).origin;
+    (_Dst->pose).origin.v[2] = (dynEntDef->initialPose).origin.v[2];
+    uVar3 = DynEnt_GetNumPosePartsFromDef(dynEntId,basis);
+    _Dst->numParts = uVar3;
+    if (uVar3 != '\0') {
       (_Dst->posePart0).origin.v[0] = (_Dst->pose).origin.v[0];
       (_Dst->posePart0).origin.v[1] = (_Dst->pose).origin.v[1];
       (_Dst->posePart0).origin.v[2] = (_Dst->pose).origin.v[2];
@@ -1395,17 +1409,17 @@ DynEntCL_AddEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,
       (_Dst->posePart0).quat.v[1] = (_Dst->pose).quat.v[1];
       (_Dst->posePart0).quat.v[2] = (_Dst->pose).quat.v[2];
       (_Dst->posePart0).quat.v[3] = (_Dst->pose).quat.v[3];
-      bVar19 = _Dst->numParts;
-      if (1 < bVar19) {
-        if (g_dynEntPoseExtraPosePartsNextFree[(int)param_1] == 0xffffffff) {
+      bVar13 = _Dst->numParts;
+      if (1 < bVar13) {
+        if (g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x210,ASSERT_TYPE_ASSERT,
                              "(g_dynEntPoseExtraPosePartsNextFree[localClientNum] != DYNENT_EXTRA_POSE_PART_INVALID_INDEX)"
                              ,"%s");
         }
-        if (g_dynEntExtraPosePartsAllocCount[(int)param_1] <=
-            g_dynEntPoseExtraPosePartsNextFree[(int)param_1]) {
+        if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] <=
+            g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x211,ASSERT_TYPE_ASSERT,
@@ -1414,48 +1428,49 @@ DynEntCL_AddEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,
                              "g_dynEntPoseExtraPosePartsNextFree[localClientNum] doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                             );
         }
-        if (param_3 != DYNENT_BASIS_MODEL) {
+        if (basis != DYNENT_BASIS_MODEL) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x214,ASSERT_TYPE_ASSERT,"(basis == DYNENT_BASIS_MODEL)","%s");
         }
-        if (g_dynEntPoseExtraPosePartsStride < (byte)(bVar19 - 1)) {
+        if (g_dynEntPoseExtraPosePartsStride < (byte)(bVar13 - 1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x216,ASSERT_TYPE_ASSERT,
                              "(numExtraParts <= g_dynEntPoseExtraPosePartsStride)","%s");
         }
-        uVar20 = g_dynEntPoseExtraPosePartsNextFree[(int)param_1];
-        _Dst->posePart1FirstIndex = uVar20;
-        g_dynEntPoseExtraPosePartsNextFree[(int)param_1] =
-             g_dynEntPoseExtraParts[(int)param_1][uVar20].field0_0x0.nextFreeIndex;
-        uVar20 = 0;
-        if (bVar19 != 1) {
+        uVar14 = g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum];
+        _Dst->posePart1FirstIndex = uVar14;
+        g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum] =
+             g_dynEntPoseExtraParts[(int)localClientNum][uVar14].field0_0x0.nextFreeIndex;
+        uVar14 = 0;
+        if (bVar13 != 1) {
           do {
-            bVar18 = (char)uVar20 + 1;
-            pDVar17 = g_dynEntPoseExtraParts[(int)param_1] + (uVar20 + _Dst->posePart1FirstIndex);
-            *(float *)((longlong)&pDVar17->field0_0x0 + 0x10) = (_Dst->pose).origin.v[0];
-            *(float *)((longlong)&pDVar17->field0_0x0 + 0x14) = (_Dst->pose).origin.v[1];
-            *(float *)((longlong)&pDVar17->field0_0x0 + 0x18) = (_Dst->pose).origin.v[2];
-            (pDVar17->field0_0x0).nextFreeIndex = (uint)(_Dst->pose).quat.v[0];
-            *(float *)((longlong)&pDVar17->field0_0x0 + 4) = (_Dst->pose).quat.v[1];
-            *(float *)((longlong)&pDVar17->field0_0x0 + 8) = (_Dst->pose).quat.v[2];
-            *(float *)((longlong)&pDVar17->field0_0x0 + 0xc) = (_Dst->pose).quat.v[3];
-            uVar20 = (uint)bVar18;
-          } while (bVar18 < (byte)(bVar19 - 1));
+            bVar12 = (char)uVar14 + 1;
+            pDVar11 = g_dynEntPoseExtraParts[(int)localClientNum] +
+                      (uVar14 + _Dst->posePart1FirstIndex);
+            *(float *)((longlong)&pDVar11->field0_0x0 + 0x10) = (_Dst->pose).origin.v[0];
+            *(float *)((longlong)&pDVar11->field0_0x0 + 0x14) = (_Dst->pose).origin.v[1];
+            *(float *)((longlong)&pDVar11->field0_0x0 + 0x18) = (_Dst->pose).origin.v[2];
+            (pDVar11->field0_0x0).nextFreeIndex = (uint)(_Dst->pose).quat.v[0];
+            *(float *)((longlong)&pDVar11->field0_0x0 + 4) = (_Dst->pose).quat.v[1];
+            *(float *)((longlong)&pDVar11->field0_0x0 + 8) = (_Dst->pose).quat.v[2];
+            *(float *)((longlong)&pDVar11->field0_0x0 + 0xc) = (_Dst->pose).quat.v[3];
+            uVar14 = (uint)bVar12;
+          } while (bVar12 < (byte)(bVar13 - 1));
         }
       }
     }
   }
-  else if (bVar6) {
-    uVar7 = _Dst->numParts;
-    uVar5 = *(undefined8 *)((longlong)&(pDVar12->initialPose).quat + 8);
-    *(undefined8 *)&(_Dst->pose).quat = *(undefined8 *)&(pDVar12->initialPose).quat;
-    *(undefined8 *)((longlong)&(_Dst->pose).quat + 8) = uVar5;
-    *(undefined8 *)&(_Dst->pose).origin = *(undefined8 *)&(pDVar12->initialPose).origin;
-    (_Dst->pose).origin.v[2] = (pDVar12->initialPose).origin.v[2];
-    if (uVar7 != '\0') {
-      uVar20 = 0;
+  else if (useInitialPose) {
+    uVar3 = _Dst->numParts;
+    uVar2 = *(undefined8 *)((longlong)&(dynEntDef->initialPose).quat + 8);
+    *(undefined8 *)&(_Dst->pose).quat = *(undefined8 *)&(dynEntDef->initialPose).quat;
+    *(undefined8 *)((longlong)&(_Dst->pose).quat + 8) = uVar2;
+    *(undefined8 *)&(_Dst->pose).origin = *(undefined8 *)&(dynEntDef->initialPose).origin;
+    (_Dst->pose).origin.v[2] = (dynEntDef->initialPose).origin.v[2];
+    if (uVar3 != '\0') {
+      uVar14 = 0;
       (_Dst->posePart0).origin.v[0] = (_Dst->pose).origin.v[0];
       (_Dst->posePart0).origin.v[1] = (_Dst->pose).origin.v[1];
       (_Dst->posePart0).origin.v[2] = (_Dst->pose).origin.v[2];
@@ -1463,170 +1478,174 @@ DynEntCL_AddEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,
       (_Dst->posePart0).quat.v[1] = (_Dst->pose).quat.v[1];
       (_Dst->posePart0).quat.v[2] = (_Dst->pose).quat.v[2];
       (_Dst->posePart0).quat.v[3] = (_Dst->pose).quat.v[3];
-      uVar7 = _Dst->numParts;
-      if (uVar7 != '\x01') {
+      uVar3 = _Dst->numParts;
+      if (uVar3 != '\x01') {
         do {
-          bVar19 = (char)uVar20 + 1;
-          pDVar17 = g_dynEntPoseExtraParts[(int)param_1] + (uVar20 + _Dst->posePart1FirstIndex);
-          *(float *)((longlong)&pDVar17->field0_0x0 + 0x10) = (_Dst->pose).origin.v[0];
-          *(float *)((longlong)&pDVar17->field0_0x0 + 0x14) = (_Dst->pose).origin.v[1];
-          *(float *)((longlong)&pDVar17->field0_0x0 + 0x18) = (_Dst->pose).origin.v[2];
-          (pDVar17->field0_0x0).nextFreeIndex = (uint)(_Dst->pose).quat.v[0];
-          *(float *)((longlong)&pDVar17->field0_0x0 + 4) = (_Dst->pose).quat.v[1];
-          *(float *)((longlong)&pDVar17->field0_0x0 + 8) = (_Dst->pose).quat.v[2];
-          *(float *)((longlong)&pDVar17->field0_0x0 + 0xc) = (_Dst->pose).quat.v[3];
-          uVar20 = (uint)bVar19;
-        } while (bVar19 < (byte)(uVar7 - 1));
+          bVar13 = (char)uVar14 + 1;
+          pDVar11 = g_dynEntPoseExtraParts[(int)localClientNum] +
+                    (uVar14 + _Dst->posePart1FirstIndex);
+          *(float *)((longlong)&pDVar11->field0_0x0 + 0x10) = (_Dst->pose).origin.v[0];
+          *(float *)((longlong)&pDVar11->field0_0x0 + 0x14) = (_Dst->pose).origin.v[1];
+          *(float *)((longlong)&pDVar11->field0_0x0 + 0x18) = (_Dst->pose).origin.v[2];
+          (pDVar11->field0_0x0).nextFreeIndex = (uint)(_Dst->pose).quat.v[0];
+          *(float *)((longlong)&pDVar11->field0_0x0 + 4) = (_Dst->pose).quat.v[1];
+          *(float *)((longlong)&pDVar11->field0_0x0 + 8) = (_Dst->pose).quat.v[2];
+          *(float *)((longlong)&pDVar11->field0_0x0 + 0xc) = (_Dst->pose).quat.v[3];
+          uVar14 = (uint)bVar13;
+        } while (bVar13 < (byte)(uVar3 - 1));
       }
     }
   }
-  pXVar21 = (XModel *)0x0;
+  detailModel = (XModel *)0x0;
   (_Dst->lastGpuLightGridRequest).lgvFrame = 0xffffffff;
   (_Dst->lastGpuLightGridRequest).lgvHistoryEntry = 0xffffffff;
   (_Dst->lastGpuLightGridRequest).lgvNumProbes = 0;
   (_Dst->lastGpuLightGridRequest).lgvBasisType = 0;
-  if ((pDVar13->flags & 1) != 0) {
+  if ((dynEntClient->flags & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x237
                        ,ASSERT_TYPE_ASSERT,"(!(dynEntClient->flags & (1 << 0)))","%s");
   }
-  pDVar13->flags = 0x20;
-  if ((uVar2 == 0xffff) &&
-     (pDVar13->activeModel = pDVar12->baseModel, (pDVar12->collisionFlags & 2) != 0)) {
-    pDVar13->flags = 0x4020;
+  dynEntClient->flags = 0x20;
+  if ((uVar1 == 0xffff) &&
+     (dynEntClient->activeModel = dynEntDef->baseModel, (dynEntDef->collisionFlags & 2) != 0)) {
+    dynEntClient->flags = 0x4020;
   }
-  pDVar13->physicsSystemId = 0xffffffff;
-  pDVar13->physicsSystemDetailId = 0xffffffff;
-  pDVar13->numPhysicsBodies = '\0';
-  pDVar13->singlePhysicsBody = 0xffffff;
-  pDVar13->detailBoundBody = 0xffffff;
-  bVar8 = DynEntDef_IsSpatial(pDVar12);
-  if (!bVar8) {
-    pDVar12->clientActiveMask = pDVar12->clientActiveMask | (byte)(1 << (param_1 & 0x1f));
+  dynEntClient->physicsSystemId = 0xffffffff;
+  dynEntClient->physicsSystemDetailId = 0xffffffff;
+  dynEntClient->numPhysicsBodies = '\0';
+  dynEntClient->singlePhysicsBody = 0xffffff;
+  dynEntClient->detailBoundBody = 0xffffff;
+  bVar4 = DynEntDef_IsSpatial(dynEntDef);
+  if (!bVar4) {
+    dynEntDef->clientActiveMask = dynEntDef->clientActiveMask | (byte)(1 << (localClientNum & 0x1f))
+    ;
   }
-  if (param_6) {
-    if (pDVar12->type == DYNENT_TYPE_SCRIPTABLEINST) {
+  if (associateScriptables) {
+    if (dynEntDef->type == DYNENT_TYPE_SCRIPTABLEINST) {
       ScriptableCommon_AssertCountsInitialized();
-      if (pDVar12->scriptableMapIndex < g_scriptableWorldCounts.totalInstanceCount) {
-        ScriptableCl_AssociateDynEntInstance(param_1,param_2,pDVar12->scriptableMapIndex);
+      if (dynEntDef->scriptableMapIndex < g_scriptableWorldCounts.totalInstanceCount) {
+        ScriptableCl_AssociateDynEntInstance(localClientNum,dynEntId,dynEntDef->scriptableMapIndex);
         ScriptableCommon_AssertCountsInitialized();
         if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                              ,0x6a,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
         }
-        iVar11 = ScriptableCl_HasShadow
-                           (((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
-                            g_scriptableWorldCounts.runtimeInstanceCount +
-                            pDVar12->scriptableMapIndex);
-        if (iVar11 == 0) {
-          pDVar13->flags = pDVar13->flags | 8;
+        iVar7 = ScriptableCl_HasShadow
+                          (((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
+                           g_scriptableWorldCounts.runtimeInstanceCount +
+                           dynEntDef->scriptableMapIndex);
+        if (iVar7 == 0) {
+          dynEntClient->flags = dynEntClient->flags | 8;
         }
       }
     }
-    else if (pDVar12->type == DYNENT_TYPE_SCRIPTABLEPHYSICS) {
+    else if (dynEntDef->type == DYNENT_TYPE_SCRIPTABLEPHYSICS) {
       ScriptableCl_AssociateDynEntPhysics
-                (param_1,param_2,pDVar12->scriptableMapIndex,(uint)pDVar12->scriptableSubIndex);
+                (localClientNum,dynEntId,dynEntDef->scriptableMapIndex,
+                 (uint)dynEntDef->scriptableSubIndex);
     }
   }
-  if (pDVar15->linked != false) {
-    if (pDVar12->linkTo == (ClientEntityLinkToDef *)0x0) {
+  if (pDVar9->linked != false) {
+    if (dynEntDef->linkTo == (ClientEntityLinkToDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x269,ASSERT_TYPE_ASSERT,"(dynEntDef->linkTo)","%s");
     }
-    pDVar13->flags = pDVar13->flags | 4;
+    dynEntClient->flags = dynEntClient->flags | 4;
   }
-  DVar9 = pDVar12->type;
-  if (DVar9 == DYNENT_TYPE_CLUTTER_NOSHADOW) {
-    pDVar13->flags = pDVar13->flags | 8;
-    DVar9 = pDVar12->type;
+  DVar5 = dynEntDef->type;
+  if (DVar5 == DYNENT_TYPE_CLUTTER_NOSHADOW) {
+    dynEntClient->flags = dynEntClient->flags | 8;
+    DVar5 = dynEntDef->type;
   }
-  if (DVar9 == DYNENT_TYPE_LINKED_NOSHADOW) {
-    pDVar13->flags = pDVar13->flags | 8;
+  if (DVar5 == DYNENT_TYPE_LINKED_NOSHADOW) {
+    dynEntClient->flags = dynEntClient->flags | 8;
   }
-  if (pDVar12->distantShadows != false) {
-    pDVar13->flags = pDVar13->flags | 0x200;
+  if (dynEntDef->distantShadows != false) {
+    dynEntClient->flags = dynEntClient->flags | 0x200;
   }
-  if (pDVar12->noSpotShadows != false) {
-    pDVar13->flags = pDVar13->flags | 0x400;
+  if (dynEntDef->noSpotShadows != false) {
+    dynEntClient->flags = dynEntClient->flags | 0x400;
   }
-  FX_InitDynEntMarks(pDVar13);
-  if (uVar2 == 0xffff) {
+  FX_InitDynEntMarks(dynEntClient);
+  if (uVar1 == 0xffff) {
 LAB_141fae116:
-    if (pDVar15->initInactive == false) goto LAB_141fae120;
+    if (pDVar9->initInactive == false) goto LAB_141fae120;
 LAB_141fae3a0:
     Profile_EndInternal((double *)0x0);
-    DynEntCL_Unlock(pDVar13);
+    DynEntCL_Unlock(dynEntClient);
   }
   else {
-    DVar10 = truncate_cast<enum_DynEntityListId,unsigned_int>(param_2 >> 0x13);
-    pDVar14 = DynEnt_GetDef(DVar10,param_2 & 0x7ffff,param_3);
-    bVar8 = DynEntDef_IsSpatial(pDVar14);
-    if (!bVar8) goto LAB_141fae116;
+    DVar6 = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+    pDVar8 = DynEnt_GetDef(DVar6,dynEntId & 0x7ffff,basis);
+    bVar4 = DynEntDef_IsSpatial(pDVar8);
+    if (!bVar4) goto LAB_141fae116;
 LAB_141fae120:
-    if (pDVar12->transientIndexStored != 0) {
-      pDVar12->isTransient = true;
-      pDVar13->flags = pDVar13->flags | 0x10;
-      if (!param_4) goto LAB_141fae3a0;
+    if (dynEntDef->transientIndexStored != 0) {
+      dynEntDef->isTransient = true;
+      dynEntClient->flags = dynEntClient->flags | 0x10;
+      if (!addTransients) goto LAB_141fae3a0;
     }
-    uVar2 = pDVar13->flags;
-    pDVar13->flags = uVar2 | 0x41;
-    if (param_3 == DYNENT_BASIS_MODEL) {
-      pXVar4 = pDVar13->activeModel;
-      if ((uVar2 & 2) == 0) {
-        pXVar22 = pXVar21;
-        if ((pXVar4 != (XModel *)0x0) &&
-           (pXVar22 = (XModel *)pXVar4->physicsAsset,
-           pXVar4->detailCollision != (XModelDetailCollision *)0x0)) {
-          pXVar21 = pXVar4;
+    uVar1 = dynEntClient->flags;
+    dynEntClient->flags = uVar1 | 0x41;
+    if (basis == DYNENT_BASIS_MODEL) {
+      baseModel = dynEntClient->activeModel;
+      if ((uVar1 & 2) == 0) {
+        physicsAsset = detailModel;
+        if ((baseModel != (XModel *)0x0) &&
+           (physicsAsset = (XModel *)baseModel->physicsAsset,
+           baseModel->detailCollision != (XModelDetailCollision *)0x0)) {
+          detailModel = baseModel;
         }
-        DynEnt_SetupPhysics(param_1,param_2,DYNENT_BASIS_MODEL,pXVar4,(PhysicsAsset *)pXVar22,-1,
-                            pXVar21,bVar6,!bVar6,param_5);
+        DynEnt_SetupPhysics(localClientNum,dynEntId,DYNENT_BASIS_MODEL,baseModel,
+                            (PhysicsAsset *)physicsAsset,-1,detailModel,useInitialPose,
+                            !useInitialPose,addPhysicsImmediately);
       }
-      if (pXVar4 != (XModel *)0x0) {
-        DynEnt_LinkModel(param_1,param_2);
+      if (baseModel != (XModel *)0x0) {
+        DynEnt_LinkModel(localClientNum,dynEntId);
       }
     }
     else {
-      if (param_3 != DYNENT_BASIS_BRUSH) {
+      if (basis != DYNENT_BASIS_BRUSH) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x2b8,ASSERT_TYPE_ASSERT,"( ( basis == DYNENT_BASIS_BRUSH ) )",
                            "( basis ) = %i");
       }
-      if (pDVar12->isTransient != false) {
+      if (dynEntDef->isTransient != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x2b9,ASSERT_TYPE_ASSERT,"(!dynEntDef->isTransient)","%s");
       }
-      if ((pDVar13->flags & 2) == 0) {
-        pcVar16 = CM_GetBrushModel((uint)pDVar12->brushModel);
-        if (pcVar16->physicsAsset == (PhysicsAsset *)0x0) {
+      if ((dynEntClient->flags & 2) == 0) {
+        pcVar10 = CM_GetBrushModel((uint)dynEntDef->brushModel);
+        if (pcVar10->physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x2c1,ASSERT_TYPE_ASSERT,"(cmodel->physicsAsset)",
                              "%s\n\tDynEnt: Missing Physics asset for brush %i.");
         }
-        if (pcVar16->physicsShapeOverrideIdx == 0xffff) {
+        if (pcVar10->physicsShapeOverrideIdx == 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x2c2,ASSERT_TYPE_ASSERT,
                              "(cmodel->physicsShapeOverrideIdx != static_cast<ushort>( -1 ))",
                              "%s\n\tDynEnt: No Physics shape override for brush %i.");
         }
-        DynEnt_SetupPhysics(param_1,param_2,DYNENT_BASIS_BRUSH,(XModel *)0x0,pcVar16->physicsAsset,
-                            (uint)pcVar16->physicsShapeOverrideIdx,(XModel *)0x0,bVar6,!bVar6,
-                            param_5);
+        DynEnt_SetupPhysics(localClientNum,dynEntId,DYNENT_BASIS_BRUSH,(XModel *)0x0,
+                            pcVar10->physicsAsset,(uint)pcVar10->physicsShapeOverrideIdx,
+                            (XModel *)0x0,useInitialPose,!useInitialPose,addPhysicsImmediately);
       }
-      DynEnt_LinkBrush(param_1,param_2);
+      DynEnt_LinkBrush(localClientNum,dynEntId);
     }
-    if (*plVar1 == 0) {
+    if (*destination == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x7f,ASSERT_TYPE_ASSERT,"(dynEntClient->locked)","%s");
     }
-    *plVar1 = 0;
+    *destination = 0;
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -1653,61 +1672,62 @@ LAB_141fae120:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEntCL_AddHiddenEntity(LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3)
+void __cdecl
+DynEntCL_AddHiddenEntity(LocalClientNum_t localClientNum,uint dynEntId,DynEntityBasis basis)
 
 {
   uint uVar1;
   byte bVar2;
-  DynEntityListId DVar3;
-  DynEntityDef *pDVar4;
-  DynEntityClient *pDVar5;
+  DynEntityListId listId;
+  DynEntityDef *dynEntDef;
+  DynEntityClient *dynEntClient;
   DynEntityPose *_Dst;
   
-  DVar3 = truncate_cast<enum_DynEntityListId,unsigned_int>(param_2 >> 0x13);
-  pDVar4 = DynEnt_GetDef(DVar3,param_2 & 0x7ffff,param_3);
-  if (pDVar4 == (DynEntityDef *)0x0) {
+  listId = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+  dynEntDef = DynEnt_GetDef(listId,dynEntId & 0x7ffff,basis);
+  if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x2d3
                        ,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if (pDVar4->clientId[(int)param_1] != 0xffff) {
+  if (dynEntDef->clientId[(int)localClientNum] != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x2d4
                        ,ASSERT_TYPE_ASSERT,"(dynEntDef->clientId[localClientNum] == 0xFFFF)","%s");
   }
-  pDVar5 = DynEntCL_AddEntity_SetupClient(param_1,param_2,param_3,pDVar4,true,true);
-  _Dst = DynEnt_GetPoseFromClientId(param_1,pDVar4->clientId[(int)param_1],param_3);
+  dynEntClient = DynEntCL_AddEntity_SetupClient(localClientNum,dynEntId,basis,dynEntDef,true,true);
+  _Dst = DynEnt_GetPoseFromClientId(localClientNum,dynEntDef->clientId[(int)localClientNum],basis);
   if (_Dst == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x2d9
                        ,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
   }
-  if (pDVar5 == (DynEntityClient *)0x0) {
+  if (dynEntClient == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x2da
                        ,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
   }
-  Sys_WaitInterlockedCompareExchange(&pDVar5->locked,1,0);
-  pDVar5->physicsSetupNext = 0xffff;
-  pDVar5->physicsSetupPrev = 0xffff;
-  pDVar5->physicsSystemId = 0xffffffff;
-  pDVar5->physicsSystemDetailId = 0xffffffff;
-  pDVar5->numPhysicsBodies = '\0';
-  pDVar5->singlePhysicsBody = 0xffffff;
-  pDVar5->detailBoundBody = 0xffffff;
+  Sys_WaitInterlockedCompareExchange(&dynEntClient->locked,1,0);
+  dynEntClient->physicsSetupNext = 0xffff;
+  dynEntClient->physicsSetupPrev = 0xffff;
+  dynEntClient->physicsSystemId = 0xffffffff;
+  dynEntClient->physicsSystemDetailId = 0xffffffff;
+  dynEntClient->numPhysicsBodies = '\0';
+  dynEntClient->singlePhysicsBody = 0xffffff;
+  dynEntClient->detailBoundBody = 0xffffff;
   memset(_Dst,0,0x70);
-  bVar2 = DynEnt_GetNumPosePartsFromDef(param_2,param_3);
+  bVar2 = DynEnt_GetNumPosePartsFromDef(dynEntId,basis);
   _Dst->numParts = bVar2;
   if (1 < bVar2) {
-    if (g_dynEntPoseExtraPosePartsNextFree[(int)param_1] == 0xffffffff) {
+    if (g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x2ee,ASSERT_TYPE_ASSERT,
                          "(g_dynEntPoseExtraPosePartsNextFree[localClientNum] != DYNENT_EXTRA_POSE_PART_INVALID_INDEX)"
                          ,"%s");
     }
-    if (g_dynEntExtraPosePartsAllocCount[(int)param_1] <=
-        g_dynEntPoseExtraPosePartsNextFree[(int)param_1]) {
+    if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] <=
+        g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x2ef,ASSERT_TYPE_ASSERT,
@@ -1716,7 +1736,7 @@ void __cdecl DynEntCL_AddHiddenEntity(LocalClientNum_t param_1,uint param_2,DynE
                          "g_dynEntPoseExtraPosePartsNextFree[localClientNum] doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                         );
     }
-    if (param_3 != DYNENT_BASIS_MODEL) {
+    if (basis != DYNENT_BASIS_MODEL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x2f2,ASSERT_TYPE_ASSERT,"(basis == DYNENT_BASIS_MODEL)","%s");
@@ -1727,12 +1747,12 @@ void __cdecl DynEntCL_AddHiddenEntity(LocalClientNum_t param_1,uint param_2,DynE
                          0x2f4,ASSERT_TYPE_ASSERT,
                          "(dynEntPose->numParts-1 <= g_dynEntPoseExtraPosePartsStride)","%s");
     }
-    uVar1 = g_dynEntPoseExtraPosePartsNextFree[(int)param_1];
+    uVar1 = g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum];
     _Dst->posePart1FirstIndex = uVar1;
-    g_dynEntPoseExtraPosePartsNextFree[(int)param_1] =
-         g_dynEntPoseExtraParts[(int)param_1][uVar1].field0_0x0.nextFreeIndex;
+    g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum] =
+         g_dynEntPoseExtraParts[(int)localClientNum][uVar1].field0_0x0.nextFreeIndex;
   }
-  DynEntCL_Unlock(pDVar5);
+  DynEntCL_Unlock(dynEntClient);
   return;
 }
 
@@ -1759,48 +1779,51 @@ void __cdecl DynEntCL_AddHiddenEntity(LocalClientNum_t param_1,uint param_2,DynE
 
 void __cdecl
 DynEntCL_RemoveEntity
-          (LocalClientNum_t param_1,uint param_2,DynEntityBasis param_3,bool param_4,bool param_5)
+          (LocalClientNum_t localClientNum,uint dynEntId,DynEntityBasis basis,bool activate,
+          bool disassociateScriptable)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  DynEntityListId DVar3;
-  DynEntityDef *pDVar4;
-  DynEntityClient *pDVar5;
+  ushort clientId;
+  bool bVar1;
+  DynEntityListId listId;
+  DynEntityDef *dynEntDef;
+  DynEntityClient *dynEntClient;
   
   Profile_Begin(0x311);
-  DVar3 = truncate_cast<enum_DynEntityListId,unsigned_int>(param_2 >> 0x13);
-  pDVar4 = DynEnt_GetDef(DVar3,param_2 & 0x7ffff,param_3);
-  if (pDVar4 == (DynEntityDef *)0x0) {
+  listId = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+  dynEntDef = DynEnt_GetDef(listId,dynEntId & 0x7ffff,basis);
+  if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x303
                        ,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  uVar1 = pDVar4->clientId[(int)param_1];
-  pDVar5 = DynEnt_GetClientFromClientId(param_1,uVar1,param_3);
-  if (pDVar5->dynEntDefId != param_2) {
+  clientId = dynEntDef->clientId[(int)localClientNum];
+  dynEntClient = DynEnt_GetClientFromClientId(localClientNum,clientId,basis);
+  if (dynEntClient->dynEntDefId != dynEntId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x307
                        ,ASSERT_TYPE_ASSERT,"(dynEntClient->dynEntDefId == dynEntId)","%s");
   }
-  if ((param_5) && (pDVar4->type == DYNENT_TYPE_SCRIPTABLEINST)) {
+  if ((disassociateScriptable) && (dynEntDef->type == DYNENT_TYPE_SCRIPTABLEINST)) {
     ScriptableCommon_AssertCountsInitialized();
-    if (pDVar4->scriptableMapIndex < g_scriptableWorldCounts.totalInstanceCount) {
-      ScriptableCl_DisassociateDynEntInstance(param_1,param_2,pDVar4->scriptableMapIndex);
+    if (dynEntDef->scriptableMapIndex < g_scriptableWorldCounts.totalInstanceCount) {
+      ScriptableCl_DisassociateDynEntInstance(localClientNum,dynEntId,dynEntDef->scriptableMapIndex)
+      ;
     }
   }
-  DynEnt_UnlinkEntity(param_1,param_2,param_3,true,param_4);
-  bVar2 = DynEntDef_IsSpatial(pDVar4);
-  if (!bVar2) {
-    pDVar4->clientActiveMask = pDVar4->clientActiveMask & ~(byte)(1 << (param_1 & 0x1f));
+  DynEnt_UnlinkEntity(localClientNum,dynEntId,basis,true,activate);
+  bVar1 = DynEntDef_IsSpatial(dynEntDef);
+  if (!bVar1) {
+    dynEntDef->clientActiveMask =
+         dynEntDef->clientActiveMask & ~(byte)(1 << (localClientNum & 0x1f));
   }
-  FX_ReleaseDynEntMarks(param_1,pDVar5);
-  DynEntCL_AddRemoveClient_Lock(param_1,param_3);
-  Sys_WaitInterlockedCompareExchange(&pDVar5->locked,1,0);
-  DynEntCL_RemoveFromNoEvictClientList_NoLock(param_1,param_3,uVar1,pDVar5);
-  DynEntCL_AddToHiddenClientList_NoLock(param_1,param_3,uVar1,pDVar5);
-  DynEntCL_Unlock(pDVar5);
-  DynEntCL_AddRemoveClient_Unlock(param_1,param_3);
+  FX_ReleaseDynEntMarks(localClientNum,dynEntClient);
+  DynEntCL_AddRemoveClient_Lock(localClientNum,basis);
+  Sys_WaitInterlockedCompareExchange(&dynEntClient->locked,1,0);
+  DynEntCL_RemoveFromNoEvictClientList_NoLock(localClientNum,basis,clientId,dynEntClient);
+  DynEntCL_AddToHiddenClientList_NoLock(localClientNum,basis,clientId,dynEntClient);
+  DynEntCL_Unlock(dynEntClient);
+  DynEntCL_AddRemoveClient_Unlock(localClientNum,basis);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -1824,22 +1847,22 @@ DynEntCL_RemoveEntity
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEntCL_RemoveAllActiveEntities(LocalClientNum_t param_1,bool param_2)
+void __cdecl DynEntCL_RemoveAllActiveEntities(LocalClientNum_t localClientNum,bool clearActiveModel)
 
 {
   ushort uVar1;
   DynEntityClient *pDVar2;
   DynEntityClient **ppDVar3;
-  DynEntityBasis DVar4;
-  longlong lVar5;
+  DynEntityBasis basis;
+  longlong lVar4;
   
-  DVar4 = DYNENT_BASIS_MODEL;
-  ppDVar3 = g_dynEntClientLists[(int)param_1];
-  lVar5 = (longlong)(int)param_1 * 4;
+  basis = DYNENT_BASIS_MODEL;
+  ppDVar3 = g_dynEntClientLists[(int)localClientNum];
+  lVar4 = (longlong)(int)localClientNum * 4;
   do {
-    uVar1 = *(ushort *)((longlong)g_dynEntNoEvictClientHead[0] + lVar5);
+    uVar1 = *(ushort *)((longlong)g_dynEntNoEvictClientHead[0] + lVar4);
     while (uVar1 != 0xffff) {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x142,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )"
@@ -1847,14 +1870,14 @@ void __cdecl DynEntCL_RemoveAllActiveEntities(LocalClientNum_t param_1,bool para
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (DYNENT_BASIS_BRUSH < DVar4) {
+      if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x143,ASSERT_TYPE_ASSERT,
                            "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                            "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
       }
-      if (*(ushort *)((longlong)g_dynEntClientEntsAllocCount[0] + lVar5) <= uVar1) {
+      if (*(ushort *)((longlong)g_dynEntClientEntsAllocCount[0] + lVar4) <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x144,ASSERT_TYPE_ASSERT,
@@ -1880,16 +1903,16 @@ void __cdecl DynEntCL_RemoveAllActiveEntities(LocalClientNum_t param_1,bool para
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x332,ASSERT_TYPE_ASSERT,"(!(dynEntClient->flags & (1 << 8)))","%s");
       }
-      DynEntCL_RemoveEntity(param_1,pDVar2->dynEntDefId,DVar4,false,true);
-      if (param_2) {
+      DynEntCL_RemoveEntity(localClientNum,pDVar2->dynEntDefId,basis,false,true);
+      if (clearActiveModel) {
         pDVar2->activeModel = (XModel *)0x0;
       }
-      uVar1 = *(ushort *)((longlong)g_dynEntNoEvictClientHead[0] + lVar5);
+      uVar1 = *(ushort *)((longlong)g_dynEntNoEvictClientHead[0] + lVar4);
     }
-    DVar4 = DVar4 + DYNENT_BASIS_BRUSH;
+    basis = basis + DYNENT_BASIS_BRUSH;
     ppDVar3 = ppDVar3 + 1;
-    lVar5 = lVar5 + 2;
-    if (DYNENT_BASIS_BRUSH < DVar4) {
+    lVar4 = lVar4 + 2;
+    if (DYNENT_BASIS_BRUSH < basis) {
       return;
     }
   } while( true );
@@ -1916,46 +1939,47 @@ void __cdecl DynEntCL_RemoveAllActiveEntities(LocalClientNum_t param_1,bool para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-DynEntCL_RemoveActiveEntitiesInList(LocalClientNum_t param_1,DynEntityListId param_2,bool param_3)
+DynEntCL_RemoveActiveEntitiesInList
+          (LocalClientNum_t localClientNum,DynEntityListId listId,bool clearActiveModel)
 
 {
   ushort uVar1;
   DynEntityList *pDVar2;
   uint *puVar3;
   DynEntityClient *pDVar4;
-  DynEntityBasis DVar5;
-  ulonglong uVar6;
-  DynEntityDef **ppDVar7;
+  DynEntityBasis basis;
+  ulonglong uVar5;
+  DynEntityDef **ppDVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   longlong local_res20;
   
-  lVar9 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar8 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x344
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pDVar2 = DynEnt_GetDynEntityList(param_2);
+  pDVar2 = DynEnt_GetDynEntityList(listId);
   if (pDVar2 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x346
                        ,ASSERT_TYPE_ASSERT,"(dynEntityList)","%s");
   }
-  DVar5 = DYNENT_BASIS_MODEL;
+  basis = DYNENT_BASIS_MODEL;
   puVar3 = pDVar2->dynEntCount;
   local_res20 = 0;
-  ppDVar7 = pDVar2->dynEntDefList;
+  ppDVar6 = pDVar2->dynEntDefList;
   do {
     if (*puVar3 != 0) {
-      lVar8 = lVar9 * 2 + 0x38;
-      uVar6 = (ulonglong)*puVar3;
+      lVar7 = lVar8 * 2 + 0x38;
+      uVar5 = (ulonglong)*puVar3;
       do {
-        uVar1 = *(ushort *)((longlong)(*ppDVar7)->clientId + lVar8 + -0x38);
+        uVar1 = *(ushort *)((longlong)(*ppDVar6)->clientId + lVar7 + -0x38);
         if (uVar1 != 0xffff) {
-          if (LOCAL_CLIENT_1 < param_1) {
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0x142,ASSERT_TYPE_ASSERT,
@@ -1963,14 +1987,14 @@ DynEntCL_RemoveActiveEntitiesInList(LocalClientNum_t param_1,DynEntityListId par
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (DYNENT_BASIS_BRUSH < DVar5) {
+          if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0x143,ASSERT_TYPE_ASSERT,
                                "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                                "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
           }
-          if (g_dynEntClientEntsAllocCount[lVar9][local_res20] <= uVar1) {
+          if (g_dynEntClientEntsAllocCount[lVar8][local_res20] <= uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0x144,ASSERT_TYPE_ASSERT,
@@ -1979,27 +2003,28 @@ DynEntCL_RemoveActiveEntitiesInList(LocalClientNum_t param_1,DynEntityListId par
                                "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                               );
           }
-          if (g_dynEntClientLists[lVar9][local_res20] == (DynEntityClient *)0x0) {
+          if (g_dynEntClientLists[lVar8][local_res20] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0x145,ASSERT_TYPE_ASSERT,
                                "(g_dynEntClientLists[localClientNum][basis])","%s");
           }
-          pDVar4 = g_dynEntClientLists[lVar9][local_res20] + uVar1;
+          pDVar4 = g_dynEntClientLists[lVar8][local_res20] + uVar1;
           if (((pDVar4->flags & 0x20) != 0) &&
-             (DynEntCL_RemoveEntity(param_1,pDVar4->dynEntDefId,DVar5,false,true), param_3)) {
+             (DynEntCL_RemoveEntity(localClientNum,pDVar4->dynEntDefId,basis,false,true),
+             clearActiveModel)) {
             pDVar4->activeModel = (XModel *)0x0;
           }
         }
-        lVar8 = lVar8 + 0x50;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        lVar7 = lVar7 + 0x50;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
     local_res20 = local_res20 + 1;
     puVar3 = puVar3 + 1;
-    DVar5 = DVar5 + DYNENT_BASIS_BRUSH;
-    ppDVar7 = ppDVar7 + 1;
-    if (DYNENT_BASIS_BRUSH < DVar5) {
+    basis = basis + DYNENT_BASIS_BRUSH;
+    ppDVar6 = ppDVar6 + 1;
+    if (DYNENT_BASIS_BRUSH < basis) {
       return;
     }
   } while( true );
@@ -2027,58 +2052,59 @@ DynEntCL_RemoveActiveEntitiesInList(LocalClientNum_t param_1,DynEntityListId par
 
 void __cdecl
 DynEntCL_InitEntitiesInList
-          (LocalClientNum_t param_1,DynEntityListId param_2,bool param_3,bool *param_4)
+          (LocalClientNum_t localClientNum,DynEntityListId listId,bool addNonSpatial,
+          bool *optionalHasNonSpatialOut)
 
 {
   uint uVar1;
-  bool bVar2;
-  DynEntityListId DVar3;
-  DynEntityList *pDVar4;
-  DynEntityDef *pDVar5;
-  uint uVar6;
-  DynEntityBasis DVar7;
-  uint uVar8;
-  longlong lVar9;
+  bool addPhysicsImmediately;
+  DynEntityListId listId_00;
+  DynEntityList *pDVar2;
+  DynEntityDef *pDVar3;
+  uint uVar4;
+  DynEntityBasis basis;
+  uint dynEntId;
+  longlong lVar5;
   
-  if (param_4 != (bool *)0x0) {
-    *param_4 = false;
+  if (optionalHasNonSpatialOut != (bool *)0x0) {
+    *optionalHasNonSpatialOut = false;
   }
-  DVar7 = DYNENT_BASIS_MODEL;
+  basis = DYNENT_BASIS_MODEL;
   do {
-    if (0x5ff < param_2) {
+    if (0x5ff < listId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( listId ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                          "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
     }
-    if (DYNENT_BASIS_BRUSH < DVar7) {
+    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2,
                          ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )"
                          ,"basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    pDVar4 = DynEnt_GetDynEntityList(param_2);
-    if (pDVar4 != (DynEntityList *)0x0) {
-      uVar6 = 0;
-      uVar1 = pDVar4->dynEntCount[DVar7];
+    pDVar2 = DynEnt_GetDynEntityList(listId);
+    if (pDVar2 != (DynEntityList *)0x0) {
+      uVar4 = 0;
+      uVar1 = pDVar2->dynEntCount[basis];
       if (uVar1 != 0) {
-        lVar9 = 0;
+        lVar5 = 0;
         do {
-          if (DYNENT_BASIS_BRUSH < DVar7) {
+          if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xec,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                                "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
           }
-          pDVar4 = DynEnt_GetDynEntityList(param_2);
-          if (pDVar4 == (DynEntityList *)0x0) {
+          pDVar2 = DynEnt_GetDynEntityList(listId);
+          if (pDVar2 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                                ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
           }
-          if (pDVar4->dynEntCount[DVar7] <= uVar6) {
+          if (pDVar2->dynEntCount[basis] <= uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                                ASSERT_TYPE_ASSERT,
@@ -2087,9 +2113,10 @@ DynEntCL_InitEntitiesInList
                                "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                               );
           }
-          pDVar5 = pDVar4->dynEntDefList[DVar7];
-          *(undefined2 *)((longlong)pDVar5->clientId + (longlong)(int)param_1 * 2 + lVar9) = 0xffff;
-          if (0x5ff < param_2) {
+          pDVar3 = pDVar2->dynEntDefList[basis];
+          *(undefined2 *)((longlong)pDVar3->clientId + (longlong)(int)localClientNum * 2 + lVar5) =
+               0xffff;
+          if (0x5ff < listId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x3a,
                                ASSERT_TYPE_ASSERT,
@@ -2097,7 +2124,7 @@ DynEntCL_InitEntitiesInList
                                "listIndex doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                               );
           }
-          if (0x7fffe < uVar6) {
+          if (0x7fffe < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x3b,
                                ASSERT_TYPE_ASSERT,
@@ -2105,25 +2132,26 @@ DynEntCL_InitEntitiesInList
                                "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                               );
           }
-          *(byte *)((longlong)pDVar5->clientId + lVar9 + -8) =
-               *(byte *)((longlong)pDVar5->clientId + lVar9 + -8) & ~(byte)(1 << (param_1 & 0x1f));
-          uVar8 = (uint)param_2 << 0x13 | uVar6;
-          DVar3 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar8 >> 0x13);
-          pDVar5 = DynEnt_GetDef(DVar3,uVar6 & 0x7ffff,DVar7);
-          bVar2 = DynEntDef_IsSpatial(pDVar5);
-          if ((param_3) && (!bVar2)) {
-            DynEntCL_AddEntity(param_1,uVar8,DVar7,false,bVar2,true);
+          *(byte *)((longlong)pDVar3->clientId + lVar5 + -8) =
+               *(byte *)((longlong)pDVar3->clientId + lVar5 + -8) &
+               ~(byte)(1 << (localClientNum & 0x1f));
+          dynEntId = (uint)listId << 0x13 | uVar4;
+          listId_00 = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+          pDVar3 = DynEnt_GetDef(listId_00,uVar4 & 0x7ffff,basis);
+          addPhysicsImmediately = DynEntDef_IsSpatial(pDVar3);
+          if ((addNonSpatial) && (!addPhysicsImmediately)) {
+            DynEntCL_AddEntity(localClientNum,dynEntId,basis,false,addPhysicsImmediately,true);
           }
-          if (param_4 != (bool *)0x0) {
-            *param_4 = (bool)(*param_4 | !bVar2);
+          if (optionalHasNonSpatialOut != (bool *)0x0) {
+            *optionalHasNonSpatialOut = (bool)(*optionalHasNonSpatialOut | !addPhysicsImmediately);
           }
-          uVar6 = uVar6 + 1;
-          lVar9 = lVar9 + 0x50;
-        } while (uVar6 < uVar1);
+          uVar4 = uVar4 + 1;
+          lVar5 = lVar5 + 0x50;
+        } while (uVar4 < uVar1);
       }
     }
-    DVar7 = DVar7 + DYNENT_BASIS_BRUSH;
-    if (DYNENT_BASIS_BRUSH < DVar7) {
+    basis = basis + DYNENT_BASIS_BRUSH;
+    if (DYNENT_BASIS_BRUSH < basis) {
       return;
     }
   } while( true );
@@ -2158,7 +2186,7 @@ DynEntCL_InitEntitiesInList
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl DynEnt_AllocateClientMemory(HunkUser *param_1,uint param_2)
+void __cdecl DynEnt_AllocateClientMemory(HunkUser *hunkUser,uint maxLocalClients)
 
 {
   ushort uVar1;
@@ -2168,7 +2196,7 @@ void __cdecl DynEnt_AllocateClientMemory(HunkUser *param_1,uint param_2)
   uint uVar5;
   byte bVar6;
   longlong lVar7;
-  ulonglong _Size;
+  ulonglong size;
   ushort *puVar8;
   longlong lVar9;
   ushort local_res20 [4];
@@ -2176,14 +2204,14 @@ void __cdecl DynEnt_AllocateClientMemory(HunkUser *param_1,uint param_2)
   uint *local_68;
   ulonglong local_60;
   
-  local_60 = (ulonglong)param_2;
+  local_60 = (ulonglong)maxLocalClients;
   if (s_dynEntsClientsAllocated != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x38b
                        ,ASSERT_TYPE_ASSERT,"( s_dynEntsClientsAllocated ) == ( 0 )",
                        "%s == %s\n\t%u, %u");
   }
-  if (2 < param_2) {
+  if (2 < maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x38c
                        ,ASSERT_TYPE_ASSERT,"( maxLocalClients ) <= ( 2 )","%s <= %s\n\t%u, %u");
@@ -2191,7 +2219,7 @@ void __cdecl DynEnt_AllocateClientMemory(HunkUser *param_1,uint param_2)
   bVar6 = 0;
   puVar8 = local_res20;
   lVar9 = 400;
-  s_dynEntsClientsAllocated = param_2;
+  s_dynEntsClientsAllocated = maxLocalClients;
   do {
     if (1 < bVar6) {
                     /* WARNING: Subroutine does not return */
@@ -2199,7 +2227,7 @@ void __cdecl DynEnt_AllocateClientMemory(HunkUser *param_1,uint param_2)
                          ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )"
                          ,"basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    if ((cm.mapEnts == (MapEnts *)0x0) || (param_2 == 0)) {
+    if ((cm.mapEnts == (MapEnts *)0x0) || (maxLocalClients == 0)) {
       uVar2 = 0;
     }
     else {
@@ -2212,7 +2240,7 @@ void __cdecl DynEnt_AllocateClientMemory(HunkUser *param_1,uint param_2)
                            "( noSpatialCount ) <= ( mapEnts->dynEntCount[basis] )",
                            "%s <= %s\n\t%u, %u");
       }
-      uVar3 = (cm.mapEnts)->dynEntMaxClientHistoryCount / param_2;
+      uVar3 = (cm.mapEnts)->dynEntMaxClientHistoryCount / maxLocalClients;
       uVar5 = (*(int *)((longlong)&(cm.mapEnts)->name + lVar9) - (uint)uVar2) + 10;
       if (uVar3 < uVar5) {
         uVar5 = uVar3;
@@ -2246,7 +2274,7 @@ LAB_141fb76dd:
     uVar3 = uVar5;
   }
   uVar3 = g_dynEntPoseExtraPosePartsStride * uVar3;
-  if (param_2 != 0) {
+  if (maxLocalClients != 0) {
     lVar9 = 0;
     local_68 = g_dynEntExtraPosePartsAllocCount;
     local_70 = 0;
@@ -2261,15 +2289,15 @@ LAB_141fb76dd:
           pvVar4 = (void *)0x0;
         }
         else {
-          if (param_1 == (HunkUser *)0x0) {
+          if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.h"
                                ,0x1c,ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
           }
-          pvVar4 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar2 * 0x70,4,"DynEnt_AllocBuf");
+          pvVar4 = Mem_HunkUser_AllocInternal(hunkUser,(ulonglong)uVar2 * 0x70,4,"DynEnt_AllocBuf");
           memset(pvVar4,0,(ulonglong)uVar2 * 0x70);
           *(void **)((longlong)g_dynEntPoseLists[0] + lVar9) = pvVar4;
-          if (param_1 == (HunkUser *)0x0) {
+          if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.h"
                                ,0x1c,ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
@@ -2278,8 +2306,8 @@ LAB_141fb76dd:
             pvVar4 = (void *)0x0;
           }
           else {
-            pvVar4 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar2 * 0x38,8,"DynEnt_AllocBuf")
-            ;
+            pvVar4 = Mem_HunkUser_AllocInternal
+                               (hunkUser,(ulonglong)uVar2 * 0x38,8,"DynEnt_AllocBuf");
             memset(pvVar4,0,(ulonglong)uVar2 * 0x38);
           }
         }
@@ -2290,28 +2318,28 @@ LAB_141fb76dd:
         puVar8 = puVar8 + 1;
         lVar7 = lVar7 + -1;
       } while (lVar7 != 0);
-      _Size = (ulonglong)uVar3;
+      size = (ulonglong)uVar3;
       if (uVar3 == 0) {
         uVar5 = 0;
         pvVar4 = (void *)0x0;
         *(undefined8 *)((longlong)g_dynEntPoseExtraParts + local_70) = 0;
       }
       else {
-        if (param_1 == (HunkUser *)0x0) {
+        if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.h",
                              0x1c,ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
         }
-        pvVar4 = Mem_HunkUser_AllocInternal(param_1,_Size * 0x1c,4,"DynEnt_AllocBuf");
-        memset(pvVar4,0,_Size * 0x1c);
+        pvVar4 = Mem_HunkUser_AllocInternal(hunkUser,size * 0x1c,4,"DynEnt_AllocBuf");
+        memset(pvVar4,0,size * 0x1c);
         *(void **)((longlong)g_dynEntPoseExtraParts + local_70) = pvVar4;
-        if (param_1 == (HunkUser *)0x0) {
+        if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_utility.h",
                              0x1c,ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
         }
-        pvVar4 = Mem_HunkUser_AllocInternal(param_1,_Size,1,"DynEnt_AllocBuf");
-        memset(pvVar4,0,_Size);
+        pvVar4 = Mem_HunkUser_AllocInternal(hunkUser,size,1,"DynEnt_AllocBuf");
+        memset(pvVar4,0,size);
         uVar5 = uVar3;
       }
       *(void **)((longlong)g_dynEntPoseExtraDetailBodyToBoneMap + local_70) = pvVar4;
@@ -2321,8 +2349,8 @@ LAB_141fb76dd:
       local_60 = local_60 - 1;
     } while (local_60 != 0);
   }
-  DynEnt_Linking_AllocateClientMemory(param_1,param_2);
-  DynEntCL_Spatial_AllocateClientMemory(param_1,param_2);
+  DynEnt_Linking_AllocateClientMemory(hunkUser,maxLocalClients);
+  DynEntCL_Spatial_AllocateClientMemory(hunkUser,maxLocalClients);
   return;
 }
 
@@ -2424,7 +2452,7 @@ void __cdecl DynEnt_FreeClientMemory(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
+void __cdecl DynEntCl_InitEntities(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
@@ -2448,15 +2476,15 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
   uint uVar19;
   ulonglong uVar20;
   byte bVar21;
-  DynEntityBasis DVar22;
-  DynEntityListId DVar23;
-  bool *pbVar24;
-  longlong lVar25;
+  DynEntityBasis basis;
+  DynEntityListId DVar22;
+  bool *pbVar23;
+  longlong lVar24;
+  undefined1 auVar25 [16];
   undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [64];
+  undefined1 auVar27 [64];
   
-  lVar25 = (longlong)(int)param_1;
+  lVar24 = (longlong)(int)localClientNum;
   bVar5 = DynEnt_IsInitialized();
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
@@ -2465,14 +2493,14 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
                        "%s\n\tTrying to init DynEntity client data when DynEnt system has not been initialized\n"
                       );
   }
-  if (s_dynEntsClientsAllocated <= (int)param_1) {
+  if (s_dynEntsClientsAllocated <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x3ec
                        ,ASSERT_TYPE_ASSERT,"(localClientNum < s_dynEntsClientsAllocated)",
                        "%s\n\tTrying to init DynEntity client data for client num (%u) that has not been allocated (%u) .\n"
                       );
   }
-  if (((uint)s_dynEntsInitialized >> (param_1 & 0x1f) & 1) != 0) {
+  if (((uint)s_dynEntsInitialized >> (localClientNum & 0x1f) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x3ed
                        ,ASSERT_TYPE_ASSERT,"(!DynEntCl_IsInitialized(localClientNum))",
@@ -2480,7 +2508,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
                       );
   }
   lVar15 = 2;
-  lVar13 = lVar25 * 4;
+  lVar13 = lVar24 * 4;
   do {
     *(undefined2 *)((longlong)(cm.mapEnts)->dynEntPhysicsSetupHead[0] + lVar13) = 0xffff;
     *(undefined2 *)((longlong)(cm.mapEnts)->dynEntPhysicsSetupTail[0] + lVar13) = 0xffff;
@@ -2498,11 +2526,11 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
     lVar13 = lVar13 + 2;
   } while (lVar15 != 0);
   bVar21 = 0;
-  lVar13 = lVar25 * 4 + 0x1515de9b8;
+  lVar13 = lVar24 * 4 + 0x1515de9b8;
   iVar11 = 0;
   lVar15 = 0x1b8;
   if (g_usedDebugZone == 0) {
-    lVar25 = 400;
+    lVar24 = 400;
     do {
       if (1 < bVar21) {
                     /* WARNING: Subroutine does not return */
@@ -2516,7 +2544,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
       }
       else {
         uVar7 = *(ushort *)((longlong)&(cm.mapEnts)->name + lVar15);
-        if (*(uint *)((longlong)&(cm.mapEnts)->name + lVar25) < (uint)uVar7) {
+        if (*(uint *)((longlong)&(cm.mapEnts)->name + lVar24) < (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x16b,
                              ASSERT_TYPE_ASSERT,
@@ -2524,7 +2552,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
                              "%s <= %s\n\t%u, %u");
         }
         uVar8 = (uint)(cm.mapEnts)->dynEntMaxClientHistoryCount / (uint)s_dynEntsClientsAllocated;
-        uVar14 = (*(int *)((longlong)&(cm.mapEnts)->name + lVar25) - (uint)uVar7) + 10;
+        uVar14 = (*(int *)((longlong)&(cm.mapEnts)->name + lVar24) - (uint)uVar7) + 10;
         if (uVar8 < uVar14) {
           uVar14 = uVar8;
         }
@@ -2542,7 +2570,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
         }
         if ((cm.mapEnts != (MapEnts *)0x0) && (s_dynEntsClientsAllocated != 0)) {
           uVar7 = *(ushort *)((longlong)&(cm.mapEnts)->name + lVar15);
-          if (*(uint *)((longlong)&(cm.mapEnts)->name + lVar25) < (uint)uVar7) {
+          if (*(uint *)((longlong)&(cm.mapEnts)->name + lVar24) < (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x16b,
                                ASSERT_TYPE_ASSERT,
@@ -2550,7 +2578,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
                                "%s <= %s\n\t%u, %u");
           }
           uVar8 = (uint)(cm.mapEnts)->dynEntMaxClientHistoryCount / (uint)s_dynEntsClientsAllocated;
-          uVar14 = (*(int *)((longlong)&(cm.mapEnts)->name + lVar25) - (uint)uVar7) + 10;
+          uVar14 = (*(int *)((longlong)&(cm.mapEnts)->name + lVar24) - (uint)uVar7) + 10;
           if (uVar8 < uVar14) {
             uVar14 = uVar8;
           }
@@ -2564,7 +2592,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
                            ,"%s == %s\n\t%u, %u");
       }
       bVar21 = bVar21 + 1;
-      lVar25 = lVar25 + 4;
+      lVar24 = lVar24 + 4;
       lVar15 = lVar15 + 2;
     } while (bVar21 < 2);
     if (cm.mapEnts != (MapEnts *)0x0) {
@@ -2583,11 +2611,11 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
                            "( g_dynEntPoseExtraPosePartsStride ) == ( (maxPosePartCount > 1) ? (maxPosePartCount - 1) : 0 )"
                            ,"%s == %s\n\t%u, %u");
       }
-      uVar14 = (uint)g_dynEntClientEntsAllocCount[(int)param_1][0];
-      if ((int)uVar8 < (int)(uint)g_dynEntClientEntsAllocCount[(int)param_1][0]) {
+      uVar14 = (uint)g_dynEntClientEntsAllocCount[(int)localClientNum][0];
+      if ((int)uVar8 < (int)(uint)g_dynEntClientEntsAllocCount[(int)localClientNum][0]) {
         uVar14 = uVar8;
       }
-      if (g_dynEntExtraPosePartsAllocCount[(int)param_1] !=
+      if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] !=
           g_dynEntPoseExtraPosePartsStride * uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
@@ -2616,19 +2644,19 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
       if ((int)(uint)g_dynEntPoseExtraPosePartsStride < iVar11) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144326f30);
       }
-      uVar14 = (uint)g_dynEntClientEntsAllocCount[lVar25][0];
+      uVar14 = (uint)g_dynEntClientEntsAllocCount[lVar24][0];
       if ((int)(cm.mapEnts)->dynEntsWithExtraPosePartsCount <
-          (int)(uint)g_dynEntClientEntsAllocCount[lVar25][0]) {
+          (int)(uint)g_dynEntClientEntsAllocCount[lVar24][0]) {
         uVar14 = (cm.mapEnts)->dynEntsWithExtraPosePartsCount;
       }
-      if (g_dynEntExtraPosePartsAllocCount[lVar25] < uVar14 * g_dynEntPoseExtraPosePartsStride) {
+      if (g_dynEntExtraPosePartsAllocCount[lVar24] < uVar14 * g_dynEntPoseExtraPosePartsStride) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144326f30);
       }
     }
   }
-  memset(g_dynentTransientZoneStates + (int)param_1,0,0x600);
-  memset(g_dynentTransientZoneHasData + (int)param_1,0,0x600);
-  if (g_dynEntExtraPosePartsAllocCount[(int)param_1] == 0) {
+  memset(g_dynentTransientZoneStates + (int)localClientNum,0,0x600);
+  memset(g_dynentTransientZoneHasData + (int)localClientNum,0,0x600);
+  if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] == 0) {
     uVar14 = 0xffffffff;
   }
   else {
@@ -2637,15 +2665,15 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x441,ASSERT_TYPE_ASSERT,"(g_dynEntPoseExtraPosePartsStride > 0)","%s");
     }
-    if (g_dynEntExtraPosePartsAllocCount[(int)param_1] % (uint)g_dynEntPoseExtraPosePartsStride != 0
-       ) {
+    if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] %
+        (uint)g_dynEntPoseExtraPosePartsStride != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x442,ASSERT_TYPE_ASSERT,
                          "(g_dynEntExtraPosePartsAllocCount[localClientNum] % g_dynEntPoseExtraPosePartsStride == 0)"
                          ,"%s");
     }
-    uVar14 = g_dynEntExtraPosePartsAllocCount[(int)param_1];
+    uVar14 = g_dynEntExtraPosePartsAllocCount[(int)localClientNum];
     uVar12 = (uint)g_dynEntPoseExtraPosePartsStride;
     uVar8 = uVar14 / uVar12;
     uVar16 = 0;
@@ -2661,7 +2689,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
         }
         uVar20 = (ulonglong)uVar16;
         uVar16 = uVar16 + 1;
-        g_dynEntPoseExtraParts[(int)param_1][uVar20].field0_0x0.nextFreeIndex =
+        g_dynEntPoseExtraParts[(int)localClientNum][uVar20].field0_0x0.nextFreeIndex =
              g_dynEntPoseExtraPosePartsStride * uVar19;
         uVar14 = 1;
         uVar12 = (uint)g_dynEntPoseExtraPosePartsStride;
@@ -2670,135 +2698,136 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
             uVar20 = (ulonglong)uVar16;
             uVar14 = uVar14 + 1;
             uVar16 = uVar16 + 1;
-            g_dynEntPoseExtraParts[(int)param_1][uVar20].field0_0x0.nextFreeIndex = 0xffffffff;
+            g_dynEntPoseExtraParts[(int)localClientNum][uVar20].field0_0x0.nextFreeIndex =
+                 0xffffffff;
             uVar12 = (uint)g_dynEntPoseExtraPosePartsStride;
           } while (uVar14 < uVar12);
         }
         uVar19 = uVar19 + 1;
       } while (uVar19 < uVar8);
-      uVar14 = g_dynEntExtraPosePartsAllocCount[(int)param_1];
+      uVar14 = g_dynEntExtraPosePartsAllocCount[(int)localClientNum];
     }
     if (uVar16 < uVar14) {
       do {
         uVar20 = (ulonglong)uVar16;
         uVar16 = uVar16 + 1;
-        g_dynEntPoseExtraParts[(int)param_1][uVar20].field0_0x0.nextFreeIndex = 0xffffffff;
-      } while (uVar16 < g_dynEntExtraPosePartsAllocCount[(int)param_1]);
+        g_dynEntPoseExtraParts[(int)localClientNum][uVar20].field0_0x0.nextFreeIndex = 0xffffffff;
+      } while (uVar16 < g_dynEntExtraPosePartsAllocCount[(int)localClientNum]);
     }
     uVar14 = 0;
   }
   pDVar18 = (DynEntityList *)0x0;
-  g_dynEntPoseExtraPosePartsNextFree[(int)param_1] = uVar14;
+  g_dynEntPoseExtraPosePartsNextFree[(int)localClientNum] = uVar14;
   pMVar3 = cm.mapEnts;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[1] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[1] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[2] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[3] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[2] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[3] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[4] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[5] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[4] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[5] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[6] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[7] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[6] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[7] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[8] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[9] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[8] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[9] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[10] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0xb] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[10] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0xb] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0xc] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0xd] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0xc] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0xd] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0xe] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0xf] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0xe] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0xf] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x10] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x11] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x10] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x11] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x12] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x13] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x12] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x13] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x14] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x15] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x14] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x15] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x16] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x17] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x16] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x17] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x18] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x19] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x18] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x19] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x1a] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x1b] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x1a] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x1b] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x1c] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x1d] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x1c] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x1d] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x1e] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x1f] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x1e] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x1f] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x20] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x21] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x20] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x21] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x22] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x23] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x22] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x23] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x24] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x25] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x24] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x25] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x26] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x27] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x26] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x27] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x28] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x29] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x28] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x29] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x2a] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x2b] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x2a] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x2b] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x2c] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x2d] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x2c] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x2d] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x2e] = 0;
-  s_dynEntListHasDeferredAdd[(int)param_1].array[0x2f] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x2e] = 0;
-  s_dynEntListHasDeferredRemove[(int)param_1].array[0x2f] = 0;
-  DVar23 = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[1] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[1] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[2] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[3] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[2] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[3] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[4] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[5] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[4] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[5] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[6] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[7] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[6] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[7] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[8] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[9] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[8] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[9] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[10] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0xb] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[10] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0xb] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0xc] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0xd] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0xc] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0xd] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0xe] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0xf] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0xe] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0xf] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x10] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x11] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x10] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x11] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x12] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x13] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x12] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x13] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x14] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x15] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x14] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x15] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x16] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x17] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x16] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x17] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x18] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x19] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x18] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x19] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x1a] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x1b] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x1a] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x1b] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x1c] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x1d] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x1c] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x1d] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x1e] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x1f] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x1e] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x1f] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x20] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x21] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x20] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x21] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x22] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x23] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x22] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x23] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x24] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x25] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x24] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x25] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x26] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x27] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x26] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x27] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x28] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x29] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x28] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x29] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x2a] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x2b] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x2a] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x2b] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x2c] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x2d] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x2c] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x2d] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x2e] = 0;
+  s_dynEntListHasDeferredAdd[(int)localClientNum].array[0x2f] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x2e] = 0;
+  s_dynEntListHasDeferredRemove[(int)localClientNum].array[0x2f] = 0;
+  DVar22 = 0;
   pDVar17 = pDVar18;
   if (pMVar3 != (MapEnts *)0x0) {
-    DVar23 = pMVar3->dynEntityListsCount;
+    DVar22 = pMVar3->dynEntityListsCount;
     pDVar17 = (DynEntityList *)pMVar3->dynEntListIds;
-    if ((DVar23 != 0) && (pDVar17 == (DynEntityList *)0x0)) {
+    if ((DVar22 != 0) && (pDVar17 == (DynEntityList *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x462,ASSERT_TYPE_ASSERT,"(listCount == 0 || listIds)","%s");
     }
   }
-  if (DVar23 != 0) {
-    uVar20 = (ulonglong)DVar23;
+  if (DVar22 != 0) {
+    uVar20 = (ulonglong)DVar22;
     do {
       uVar7 = *(ushort *)&pDVar17->name;
       if (0x5ff < uVar7) {
@@ -2822,16 +2851,17 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                                ,0x472,ASSERT_TYPE_ASSERT,"(dynEntityList->index == *listId)","%s");
           }
-          DynEntCL_InitEntitiesInList(param_1,*(DynEntityListId *)&pDVar17->name,true,(bool *)0x0);
+          DynEntCL_InitEntitiesInList
+                    (localClientNum,*(DynEntityListId *)&pDVar17->name,true,(bool *)0x0);
         }
       }
       pDVar17 = (DynEntityList *)((longlong)&pDVar17->name + 2);
       uVar20 = uVar20 - 1;
     } while (uVar20 != 0);
   }
-  lVar25 = 2;
-  DynEntCL_Spatial_Init(param_1);
-  pbVar24 = s_dynentSpatialLastEnabled;
+  lVar24 = 2;
+  DynEntCL_Spatial_Init(localClientNum);
+  pbVar23 = s_dynentSpatialLastEnabled;
   do {
     pdVar4 = DCONST_DVARBOOL_dynEnt_spatialEnabled;
     if (DCONST_DVARBOOL_dynEnt_spatialEnabled == (dvar_t *)0x0) {
@@ -2840,12 +2870,12 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_dynEnt_spatialEnabled);
-    *pbVar24 = (pdVar4->current).enabled;
-    pbVar24 = pbVar24 + 1;
-    lVar25 = lVar25 + -1;
-  } while (lVar25 != 0);
-  DynEnt_Streaming_Init(param_1);
-  s_dynEntsInitialized = s_dynEntsInitialized | 1 << (param_1 & 0x1f);
+    *pbVar23 = (pdVar4->current).enabled;
+    pbVar23 = pbVar23 + 1;
+    lVar24 = lVar24 + -1;
+  } while (lVar24 != 0);
+  DynEnt_Streaming_Init(localClientNum);
+  s_dynEntsInitialized = s_dynEntsInitialized | 1 << (localClientNum & 0x1f);
   bVar5 = CL_TransientsSP_AreGameSystemsInitialized();
   pDVar17 = pDVar18;
   if (bVar5) {
@@ -2858,11 +2888,11 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
       pDVar17 = (DynEntityList *)(ulonglong)(uVar14 + 1);
     } while (uVar14 + 1 < 0x20);
   }
-  DVar22 = DYNENT_BASIS_MODEL;
-  auVar28 = ZEXT1664((undefined1  [16])0x0);
+  basis = DYNENT_BASIS_MODEL;
+  auVar27 = ZEXT1664((undefined1  [16])0x0);
   pDVar17 = pDVar18;
   while( true ) {
-    lVar25 = 0x80;
+    lVar24 = 0x80;
     puVar9 = s_noEvictDynEntsDebugList.array;
     do {
       puVar9[0] = 0;
@@ -2881,10 +2911,10 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
       puVar9[0xd] = 0;
       puVar9[0xe] = 0;
       puVar9[0xf] = 0;
-      lVar25 = lVar25 + -1;
+      lVar24 = lVar24 + -1;
       puVar9 = puVar9 + 0x10;
-    } while (lVar25 != 0);
-    lVar25 = 0x80;
+    } while (lVar24 != 0);
+    lVar24 = 0x80;
     puVar9 = s_hiddenDynEntsDebugList.array;
     do {
       puVar9[0] = 0;
@@ -2903,43 +2933,43 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
       puVar9[0xd] = 0;
       puVar9[0xe] = 0;
       puVar9[0xf] = 0;
-      lVar25 = lVar25 + -1;
+      lVar24 = lVar24 + -1;
       puVar9 = puVar9 + 0x10;
-    } while (lVar25 != 0);
+    } while (lVar24 != 0);
     puVar9 = pDVar17->dynEntCount;
     DynEntCL_VerifyClientLists_CheckList
-              (param_1,DVar22,
-               g_dynEntNoEvictClientHead[(longlong)(int)param_1 + -6][(longlong)puVar9],
-               g_dynEntNoEvictClientTail[(longlong)(int)param_1 + -6][(longlong)puVar9],
+              (localClientNum,basis,
+               g_dynEntNoEvictClientHead[(longlong)(int)localClientNum + -6][(longlong)puVar9],
+               g_dynEntNoEvictClientTail[(longlong)(int)localClientNum + -6][(longlong)puVar9],
                &s_noEvictDynEntsDebugList,0x20,0x100);
     DynEntCL_VerifyClientLists_CheckList
-              (param_1,DVar22,
-               g_dynEntHiddenClientHead[(longlong)(int)param_1 + -6][(longlong)puVar9],
-               g_dynEntHiddenClientTail[(longlong)(int)param_1 + -6][(longlong)puVar9],
+              (localClientNum,basis,
+               g_dynEntHiddenClientHead[(longlong)(int)localClientNum + -6][(longlong)puVar9],
+               g_dynEntHiddenClientTail[(longlong)(int)localClientNum + -6][(longlong)puVar9],
                &s_hiddenDynEntsDebugList,0x100,0x20);
-    lVar25 = 0x100;
-    auVar27 = auVar28._0_16_;
+    lVar24 = 0x100;
+    auVar26 = auVar27._0_16_;
     pDVar10 = pDVar18;
-    auVar26 = auVar27;
+    auVar25 = auVar26;
     do {
       auVar2 = vpand_avx(*(undefined1 (*) [16])(pDVar10[0x545783c].dynEntDefList + 1),
                          *(undefined1 (*) [16])(pDVar10[0x54577bc].dynEntDefList + 1));
-      auVar27 = vpor_avx(auVar2,auVar27);
+      auVar26 = vpor_avx(auVar2,auVar26);
       auVar2 = vpand_avx(*(undefined1 (*) [16])(pDVar10[0x545783c].dynEntSpatialPopulation + 1),
                          *(undefined1 (*) [16])(pDVar10[0x54577bc].dynEntSpatialPopulation + 1));
-      auVar26 = vpor_avx(auVar2,auVar26);
-      lVar25 = lVar25 + -1;
+      auVar25 = vpor_avx(auVar2,auVar25);
+      lVar24 = lVar24 + -1;
       pDVar10 = (DynEntityList *)(pDVar10->dynEntDefList + 1);
-    } while (lVar25 != 0);
-    auVar27 = vpor_avx(auVar26,auVar27);
-    auVar26 = vpsrldq_avx(auVar27,8);
-    auVar27 = vpor_avx(auVar27,auVar26);
-    auVar26 = vpsrldq_avx(auVar27,4);
-    auVar27 = vpor_avx(auVar27,auVar26);
-    if (auVar27._0_4_ != 0) break;
-    DVar22 = DVar22 + DYNENT_BASIS_BRUSH;
+    } while (lVar24 != 0);
+    auVar26 = vpor_avx(auVar25,auVar26);
+    auVar25 = vpsrldq_avx(auVar26,8);
+    auVar26 = vpor_avx(auVar26,auVar25);
+    auVar25 = vpsrldq_avx(auVar26,4);
+    auVar26 = vpor_avx(auVar26,auVar25);
+    if (auVar26._0_4_ != 0) break;
+    basis = basis + DYNENT_BASIS_BRUSH;
     pDVar17 = (DynEntityList *)((longlong)&pDVar17->name + 1);
-    if (DYNENT_BASIS_BRUSH < DVar22) {
+    if (DYNENT_BASIS_BRUSH < basis) {
       return;
     }
   }
@@ -2975,7 +3005,7 @@ void __cdecl DynEntCl_InitEntities(LocalClientNum_t param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl DynEntCl_Shutdown(LocalClientNum_t param_1)
+void __cdecl DynEntCl_Shutdown(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
@@ -2984,10 +3014,10 @@ void __cdecl DynEntCl_Shutdown(LocalClientNum_t param_1)
   DynEntityList *pDVar4;
   ulonglong uVar5;
   
-  if (((uint)s_dynEntsInitialized >> (param_1 & 0x1f) & 1) != 0) {
-    s_dynEntsInitialized = s_dynEntsInitialized & ~(1 << (param_1 & 0x1f));
-    DynEntCL_RemoveAllActiveEntities(param_1,true);
-    DynEntCL_Spatial_Shutdown(param_1);
+  if (((uint)s_dynEntsInitialized >> (localClientNum & 0x1f) & 1) != 0) {
+    s_dynEntsInitialized = s_dynEntsInitialized & ~(1 << (localClientNum & 0x1f));
+    DynEntCL_RemoveAllActiveEntities(localClientNum,true);
+    DynEntCL_Spatial_Shutdown(localClientNum);
     if (s_dynEntsInitialized == 0) {
       DVar2 = 0;
       pDVar4 = (DynEntityList *)0x0;
@@ -3028,10 +3058,10 @@ void __cdecl DynEntCl_Shutdown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl DynEntCl_IsInitialized(LocalClientNum_t param_1)
+bool __cdecl DynEntCl_IsInitialized(LocalClientNum_t localClientNum)
 
 {
-  return ((uint)s_dynEntsInitialized >> (param_1 & 0x1f) & 1) != 0;
+  return ((uint)s_dynEntsInitialized >> (localClientNum & 0x1f) & 1) != 0;
 }
 
 
@@ -3049,23 +3079,23 @@ bool __cdecl DynEntCl_IsAnyClientInitialized(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl DynEntCl_IsZoneVisible(LocalClientNum_t param_1,uint param_2)
+bool __cdecl DynEntCl_IsZoneVisible(LocalClientNum_t localClientNum,uint transientIndex)
 
 {
   bool bVar1;
   
-  if (param_2 == 0) {
+  if (transientIndex == 0) {
     return true;
   }
   bVar1 = CL_TransientsSP_AreGameSystemsInitialized();
   if (bVar1) {
-    if (0x1f < param_2) {
+    if (0x1f < transientIndex) {
       return false;
     }
-    bVar1 = CL_TransientsSP_IsGameSystemTransientLoaded(param_2);
+    bVar1 = CL_TransientsSP_IsGameSystemTransientLoaded(transientIndex);
     return bVar1;
   }
-  bVar1 = CL_TransientsWorld_GetVisibility(param_1,param_2);
+  bVar1 = CL_TransientsWorld_GetVisibility(localClientNum,transientIndex);
   return bVar1;
 }
 
@@ -3089,7 +3119,8 @@ bool __cdecl DynEntCl_IsZoneVisible(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEntCL_RelinkHiddenDynEntsInList(LocalClientNum_t param_1,DynEntityListId param_2)
+void __cdecl
+DynEntCL_RelinkHiddenDynEntsInList(LocalClientNum_t localClientNum,DynEntityListId listId)
 
 {
   longlong lVar1;
@@ -3108,9 +3139,9 @@ void __cdecl DynEntCL_RelinkHiddenDynEntsInList(LocalClientNum_t param_1,DynEnti
   longlong lVar14;
   ushort uVar15;
   
-  lVar14 = (longlong)(int)param_1;
+  lVar14 = (longlong)(int)localClientNum;
   Sys_ProfBeginNamedEvent(0xffffa500,"DynEntCL_RelinkHiddenDynEntsInList");
-  pDVar6 = DynEnt_GetDynEntityList(param_2);
+  pDVar6 = DynEnt_GetDynEntityList(listId);
   lVar8 = lVar14 * 4;
   ppDVar12 = pDVar6->dynEntDefList;
   bVar9 = 0;
@@ -3126,7 +3157,7 @@ void __cdecl DynEntCL_RelinkHiddenDynEntsInList(LocalClientNum_t param_1,DynEnti
     }
     if (uVar15 != 0) {
       do {
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x142,ASSERT_TYPE_ASSERT,
@@ -3161,7 +3192,7 @@ void __cdecl DynEntCL_RelinkHiddenDynEntsInList(LocalClientNum_t param_1,DynEnti
           uVar3 = *(uint *)(lVar10 + 8 + lVar4);
           uVar7 = uVar3 & 0x7ffff;
           DVar5 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar3 >> 0x13);
-          if (param_2 == DVar5) {
+          if (listId == DVar5) {
             if (*puVar13 <= uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
@@ -3209,97 +3240,98 @@ void __cdecl DynEntCL_RelinkHiddenDynEntsInList(LocalClientNum_t param_1,DynEnti
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEntCL_DeferredAddNoSpatial(LocalClientNum_t param_1,bitarray<1536> *param_2)
+void __cdecl
+DynEntCL_DeferredAddNoSpatial(LocalClientNum_t localClientNum,bitarray<1536> *dynEntListAdded)
 
 {
-  bool bVar1;
-  DynEntityListId DVar2;
-  DynEntityList *pDVar3;
-  DynEntityDef *pDVar4;
+  bool addPhysicsImmediately;
+  DynEntityListId listId;
+  DynEntityList *pDVar1;
+  DynEntityDef *dynEntDef;
+  uint uVar2;
+  ulonglong uVar3;
+  longlong lVar4;
+  DynEntityBasis basis;
   uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  DynEntityBasis DVar8;
-  uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  uint uVar12;
-  longlong lVar13;
-  DynEntityListId DVar14;
+  uint uVar6;
+  uint uVar7;
+  uint dynEntId;
+  longlong lVar8;
+  DynEntityListId index;
   uint local_res18;
   
-  uVar9 = param_2->array[0];
-  uVar6 = 0;
+  uVar5 = dynEntListAdded->array[0];
+  uVar3 = 0;
   local_res18 = 0;
   do {
-    uVar5 = (uint)uVar6;
-    while (uVar9 == 0) {
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-      if (0x2f < uVar5) {
+    uVar2 = (uint)uVar3;
+    while (uVar5 == 0) {
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      if (0x2f < uVar2) {
         return;
       }
-      local_res18 = uVar5;
-      uVar9 = param_2->array[uVar6];
+      local_res18 = uVar2;
+      uVar5 = dynEntListAdded->array[uVar3];
     }
-    uVar11 = LZCOUNT(uVar9);
-    uVar5 = uVar5 * 0x20 + uVar11;
-    if (0x1f < uVar11) {
+    uVar7 = LZCOUNT(uVar5);
+    uVar2 = uVar2 * 0x20 + uVar7;
+    if (0x1f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
-    if ((uVar11 & uVar9) == 0) {
+    uVar7 = 0x80000000 >> ((byte)uVar7 & 0x1f);
+    if ((uVar7 & uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar9 = uVar9 & ~uVar11;
-    if (0xffff < uVar5) {
+    uVar5 = uVar5 & ~uVar7;
+    if (0xffff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    DVar8 = DYNENT_BASIS_MODEL;
+    basis = DYNENT_BASIS_MODEL;
     do {
-      DVar14 = (DynEntityListId)uVar5;
-      if (0x5ff < DVar14) {
+      index = (DynEntityListId)uVar2;
+      if (0x5ff < index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( listId ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                            "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
       }
-      if (DYNENT_BASIS_BRUSH < DVar8) {
+      if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                            "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
       }
-      pDVar3 = DynEnt_GetDynEntityList(DVar14);
-      if (pDVar3 != (DynEntityList *)0x0) {
-        uVar10 = 0;
-        uVar11 = pDVar3->dynEntCount[DVar8];
-        if (uVar11 != 0) {
-          lVar13 = 0;
+      pDVar1 = DynEnt_GetDynEntityList(index);
+      if (pDVar1 != (DynEntityList *)0x0) {
+        uVar6 = 0;
+        uVar7 = pDVar1->dynEntCount[basis];
+        if (uVar7 != 0) {
+          lVar8 = 0;
           do {
-            if (DYNENT_BASIS_BRUSH < DVar8) {
+            if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xec
                                  ,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                                  "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
             }
-            pDVar3 = DynEnt_GetDynEntityList(DVar14);
-            if (pDVar3 == (DynEntityList *)0x0) {
+            pDVar1 = DynEnt_GetDynEntityList(index);
+            if (pDVar1 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee
                                  ,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
             }
-            if (pDVar3->dynEntCount[DVar8] <= uVar10) {
+            if (pDVar1->dynEntCount[basis] <= uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef
                                  ,ASSERT_TYPE_ASSERT,
@@ -3308,19 +3340,19 @@ void __cdecl DynEntCL_DeferredAddNoSpatial(LocalClientNum_t param_1,bitarray<153
                                  "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                 );
             }
-            lVar7 = (longlong)pDVar3->dynEntDefList[DVar8]->clientId + lVar13 + -0x38;
-            if (lVar7 == 0) {
+            lVar4 = (longlong)pDVar1->dynEntDefList[basis]->clientId + lVar8 + -0x38;
+            if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                                  ,0x52c,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
             }
-            if (*(short *)((longlong)(int)param_1 * 2 + 0x38 + lVar7) != -1) {
+            if (*(short *)((longlong)(int)localClientNum * 2 + 0x38 + lVar4) != -1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                                  ,0x52d,ASSERT_TYPE_ASSERT,
                                  "(dynEntDef->clientId[localClientNum] == 0xFFFF)","%s");
             }
-            if (0x5ff < DVar14) {
+            if (0x5ff < index) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x3a
                                  ,ASSERT_TYPE_ASSERT,
@@ -3328,7 +3360,7 @@ void __cdecl DynEntCL_DeferredAddNoSpatial(LocalClientNum_t param_1,bitarray<153
                                  "listIndex doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                 );
             }
-            if (0x7fffe < uVar10) {
+            if (0x7fffe < uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x3b
                                  ,ASSERT_TYPE_ASSERT,
@@ -3336,21 +3368,21 @@ void __cdecl DynEntCL_DeferredAddNoSpatial(LocalClientNum_t param_1,bitarray<153
                                  "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                 );
             }
-            uVar12 = uVar5 * 0x80000 | uVar10;
-            DVar2 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar12 >> 0x13);
-            pDVar4 = DynEnt_GetDef(DVar2,uVar10 & 0x7ffff,DVar8);
-            bVar1 = DynEntDef_IsSpatial(pDVar4);
-            if (!bVar1) {
-              DynEntCL_AddEntity(param_1,uVar12,DVar8,false,bVar1,true);
+            dynEntId = uVar2 * 0x80000 | uVar6;
+            listId = truncate_cast<enum_DynEntityListId,unsigned_int>(dynEntId >> 0x13);
+            dynEntDef = DynEnt_GetDef(listId,uVar6 & 0x7ffff,basis);
+            addPhysicsImmediately = DynEntDef_IsSpatial(dynEntDef);
+            if (!addPhysicsImmediately) {
+              DynEntCL_AddEntity(localClientNum,dynEntId,basis,false,addPhysicsImmediately,true);
             }
-            uVar10 = uVar10 + 1;
-            lVar13 = lVar13 + 0x50;
-          } while (uVar10 < uVar11);
+            uVar6 = uVar6 + 1;
+            lVar8 = lVar8 + 0x50;
+          } while (uVar6 < uVar7);
         }
       }
-      DVar8 = DVar8 + DYNENT_BASIS_BRUSH;
-    } while (DVar8 < DYNENT_BASIS_COUNT);
-    uVar6 = (ulonglong)local_res18;
+      basis = basis + DYNENT_BASIS_BRUSH;
+    } while (basis < DYNENT_BASIS_COUNT);
+    uVar3 = (ulonglong)local_res18;
   } while( true );
 }
 
@@ -3397,8 +3429,8 @@ void __cdecl DynEntCL_ImmediateDynEntityListSyncBegin(void)
   byte bVar9;
   SpatialPartition_PopulationSort_ClientData **ppSVar10;
   ulonglong uVar11;
-  LocalClientNum_t LVar12;
-  DynEntityList *pDVar13;
+  LocalClientNum_t localClientNum;
+  DynEntityList *pDVar12;
   uint local_res18;
   SpatialPartition_PopulationSort_ClientData **local_res20;
   longlong local_58;
@@ -3422,7 +3454,7 @@ void __cdecl DynEntCL_ImmediateDynEntityListSyncBegin(void)
   Sys_WaitWorkerCmdsOfType(WRKCMD_ADD_DYNENT_SPATIAL);
   Sys_WaitWorkerCmdsOfType(WRKCMD_DYNENT_DEFERRED_ADD_REMOVE);
   Physics_WaitForAllCommandsToFinish();
-  LVar12 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
     local_50 = 0;
     local_res18 = 1;
@@ -3458,7 +3490,7 @@ LAB_141fb2874:
           bVar9 = 0;
           ppSVar10 = local_res20;
           do {
-            if (LOCAL_CLIENT_1 < LVar12) {
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h"
                                  ,0x6e,ASSERT_TYPE_ASSERT,
@@ -3485,7 +3517,8 @@ LAB_141fb2874:
             ppSVar10 = ppSVar10 + 1;
           } while (bVar9 < 2);
           if (bVar3) {
-            DynEntCL_Spatial_DeferredRemove(LVar12,s_dynEntListHasDeferredRemove + (int)LVar12);
+            DynEntCL_Spatial_DeferredRemove
+                      (localClientNum,s_dynEntListHasDeferredRemove + (int)localClientNum);
             *(undefined8 *)((longlong)s_dynEntListHasDeferredRemove[0].array + local_50) = 0;
             *(undefined8 *)((longlong)s_dynEntListHasDeferredRemove[0].array + local_50 + 8) = 0;
             *(undefined8 *)((longlong)s_dynEntListHasDeferredRemove[0].array + local_50 + 0x10) = 0;
@@ -3512,7 +3545,8 @@ LAB_141fb2874:
             *(undefined8 *)((longlong)s_dynEntListHasDeferredRemove[0].array + local_50 + 0xb8) = 0;
           }
           if (bVar2) {
-            DynEntCL_Spatial_DeferredAddNoSpatial(LVar12,s_dynEntListHasDeferredAdd + (int)LVar12);
+            DynEntCL_Spatial_DeferredAddNoSpatial
+                      (localClientNum,s_dynEntListHasDeferredAdd + (int)localClientNum);
             *(undefined8 *)((longlong)s_dynEntListHasDeferredAdd[0].array + local_50) = 0;
             *(undefined8 *)((longlong)s_dynEntListHasDeferredAdd[0].array + local_50 + 8) = 0;
             *(undefined8 *)((longlong)s_dynEntListHasDeferredAdd[0].array + local_50 + 0x10) = 0;
@@ -3542,7 +3576,7 @@ LAB_141fb2874:
           bVar9 = 0;
           ppSVar10 = local_res20;
           do {
-            if (LOCAL_CLIENT_1 < LVar12) {
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h"
                                  ,0x6e,ASSERT_TYPE_ASSERT,
@@ -3575,19 +3609,19 @@ LAB_141fb2c3a:
       local_58 = local_58 + 0xc0;
       local_50 = local_50 + 0xc0;
       local_res20 = local_res20 + 2;
-      LVar12 = LVar12 + LOCAL_CLIENT_1;
-    } while ((int)LVar12 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   DVar4 = 0;
-  pDVar13 = (DynEntityList *)0x0;
+  pDVar12 = (DynEntityList *)0x0;
   if (cm.mapEnts != (MapEnts *)0x0) {
     DVar4 = (cm.mapEnts)->dynEntityListsCount;
-    pDVar13 = (DynEntityList *)(cm.mapEnts)->dynEntListIds;
+    pDVar12 = (DynEntityList *)(cm.mapEnts)->dynEntListIds;
   }
   if (DVar4 != 0) {
     uVar11 = (ulonglong)DVar4;
     do {
-      uVar1 = *(ushort *)&pDVar13->name;
+      uVar1 = *(ushort *)&pDVar12->name;
       if (0x5ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x75,
@@ -3602,7 +3636,7 @@ LAB_141fb2c3a:
       if ((pDVar8 != (DynEntityList *)0x0) && (pDVar8->index == DYNENTITY_LIST_ID_UNLOADING)) {
         pDVar8->index = DEFAULT_DYNENTITY_LIST_ID;
       }
-      pDVar13 = (DynEntityList *)((longlong)&pDVar13->name + 2);
+      pDVar12 = (DynEntityList *)((longlong)&pDVar12->name + 2);
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
   }
@@ -3660,30 +3694,30 @@ bool __cdecl DynEntCL_IsImmediateDynEntityListSync(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEntCL_DynEntityListAdded(LocalClientNum_t param_1,DynEntityListId param_2)
+void __cdecl DynEntCL_DynEntityListAdded(LocalClientNum_t localClientNum,DynEntityListId listId)
 
 {
   bool bVar1;
   bool local_res8 [8];
   
-  if (((uint)s_dynEntsInitialized >> (param_1 & 0x1f) & 1) == 0) {
+  if (((uint)s_dynEntsInitialized >> (localClientNum & 0x1f) & 1) == 0) {
     return;
   }
-  if (param_2 < DEFAULT_DYNENTITY_LIST_ID) {
+  if (listId < DEFAULT_DYNENTITY_LIST_ID) {
     if ((s_dynEntListImmediateSync) || (bVar1 = CL_AnyLocalClientStateActive(), !bVar1)) {
       bVar1 = true;
     }
     else {
       bVar1 = false;
     }
-    DynEntCL_InitEntitiesInList(param_1,param_2,bVar1,local_res8);
+    DynEntCL_InitEntitiesInList(localClientNum,listId,bVar1,local_res8);
     if (((s_dynEntListImmediateSync == false) && (bVar1 = CL_AnyLocalClientStateActive(), bVar1)) &&
        (local_res8[0] != false)) {
       bitarray_base<bitarray<1536>_>::setBit
-                ((bitarray_base<bitarray<1536>_> *)(s_dynEntListHasDeferredAdd + (int)param_1),
-                 (uint)param_2);
+                ((bitarray_base<bitarray<1536>_> *)
+                 (s_dynEntListHasDeferredAdd + (int)localClientNum),(uint)listId);
     }
-    DynEntCL_RelinkHiddenDynEntsInList(param_1,param_2);
+    DynEntCL_RelinkHiddenDynEntsInList(localClientNum,listId);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3715,7 +3749,8 @@ void __cdecl DynEntCL_DynEntityListAdded(LocalClientNum_t param_1,DynEntityListI
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEntCL_DynEntityListAboutToRemove(LocalClientNum_t param_1,DynEntityListId param_2)
+void __cdecl
+DynEntCL_DynEntityListAboutToRemove(LocalClientNum_t localClientNum,DynEntityListId listId)
 
 {
   bool bVar1;
@@ -3724,8 +3759,8 @@ void __cdecl DynEntCL_DynEntityListAboutToRemove(LocalClientNum_t param_1,DynEnt
   SpatialPartition_PopulationSort_ClientData **ppSVar4;
   SpatialPartition_PopulationSort_ClientData **ppSVar5;
   
-  if (((uint)s_dynEntsInitialized >> (param_1 & 0x1f) & 1) != 0) {
-    if (0x5ff < param_2) {
+  if (((uint)s_dynEntsInitialized >> (localClientNum & 0x1f) & 1) != 0) {
+    if (0x5ff < listId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x5cf,ASSERT_TYPE_ASSERT,
@@ -3734,11 +3769,11 @@ void __cdecl DynEntCL_DynEntityListAboutToRemove(LocalClientNum_t param_1,DynEnt
     }
     if ((!s_dynEntListImmediateSync) && (bVar1 = CL_AnyLocalClientStateActive(), bVar1)) {
       bitarray_base<bitarray<1536>_>::setBit
-                ((bitarray_base<bitarray<1536>_> *)(s_dynEntListHasDeferredRemove + (int)param_1),
-                 (uint)param_2);
+                ((bitarray_base<bitarray<1536>_> *)
+                 (s_dynEntListHasDeferredRemove + (int)localClientNum),(uint)listId);
       return;
     }
-    pDVar2 = DynEnt_GetDynEntityList(param_2);
+    pDVar2 = DynEnt_GetDynEntityList(listId);
     if (pDVar2 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
@@ -3746,10 +3781,10 @@ void __cdecl DynEntCL_DynEntityListAboutToRemove(LocalClientNum_t param_1,DynEnt
     }
     pDVar2->index = DYNENTITY_LIST_ID_UNLOADING;
     bVar3 = 0;
-    ppSVar5 = g_dynEntSpatialSortClientData[(int)param_1];
+    ppSVar5 = g_dynEntSpatialSortClientData[(int)localClientNum];
     ppSVar4 = ppSVar5;
     do {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                            0x6e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -3774,10 +3809,10 @@ void __cdecl DynEntCL_DynEntityListAboutToRemove(LocalClientNum_t param_1,DynEnt
       (*ppSVar4)->jobInProgress = true;
       ppSVar4 = ppSVar4 + 1;
     } while (bVar3 < 2);
-    DynEntCL_Spatial_RemoveDynEntityList(param_1,param_2);
+    DynEntCL_Spatial_RemoveDynEntityList(localClientNum,listId);
     bVar3 = 0;
     do {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                            0x6e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -3811,10 +3846,10 @@ void __cdecl DynEntCL_DynEntityListAboutToRemove(LocalClientNum_t param_1,DynEnt
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-vec3_t * __cdecl DynEntCL_GetLastCameraPos(LocalClientNum_t param_1)
+vec3_t * __cdecl DynEntCL_GetLastCameraPos(LocalClientNum_t localClientNum)
 
 {
-  return s_dynentLastCameraPos + (int)param_1;
+  return s_dynentLastCameraPos + (int)localClientNum;
 }
 
 
@@ -3843,7 +3878,7 @@ vec3_t * __cdecl DynEntCL_GetLastCameraPos(LocalClientNum_t param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-uint __cdecl DynEnt_MaxSpatialActivatedTotal(LocalClientNum_t param_1)
+uint __cdecl DynEnt_MaxSpatialActivatedTotal(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -3852,7 +3887,7 @@ uint __cdecl DynEnt_MaxSpatialActivatedTotal(LocalClientNum_t param_1)
   byte bVar4;
   ushort uVar5;
   
-  if ((uint)s_dynEntsClientsAllocated <= param_1) {
+  if ((uint)s_dynEntsClientsAllocated <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x608
                        ,ASSERT_TYPE_ASSERT,
@@ -3870,7 +3905,8 @@ uint __cdecl DynEnt_MaxSpatialActivatedTotal(LocalClientNum_t param_1)
     else {
       uVar5 = *(ushort *)((longlong)&(cm.mapEnts)->name + lVar3);
     }
-    uVar1 = (uint)*(ushort *)((longlong)(int)param_1 * 4 + 0x1515de9b8 + lVar3) - (uint)uVar5;
+    uVar1 = (uint)*(ushort *)((longlong)(int)localClientNum * 4 + 0x1515de9b8 + lVar3) - (uint)uVar5
+    ;
     if ((int)uVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
@@ -3919,8 +3955,8 @@ uint __cdecl DynEnt_MaxSpatialActivatedTotal(LocalClientNum_t param_1)
 
 void __cdecl
 DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          DynEntitySpatialPopulationType param_2)
+          (SpatialPartition_PopulationSort_ClientData *spatialClientData,
+          DynEntitySpatialPopulationType populationIndex)
 
 {
   dvar_t *pdVar1;
@@ -3930,7 +3966,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
   pdVar2 = DCONST_DVARINT_dynEnt_spatialMaxAddSparseOccluderPerFrame;
   pdVar1 = DCONST_DVARINT_dynEnt_spatialMaxAddPerFrame;
   iVar3 = cls.m_localClientsActive.activeCount;
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (spatialClientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",0x619
                        ,ASSERT_TYPE_ASSERT,"(spatialClientData)","%s");
@@ -3947,8 +3983,8 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                        ,ASSERT_TYPE_ASSERT,"( localClientActiveCount ) > ( 0 )","%s > %s\n\t%i, %i")
     ;
   }
-  if (param_2 == DYNENT_SPATIAL_POPULATION_DENSE_TYPE) {
-    if (param_1->priorityCount != 2) {
+  if (populationIndex == DYNENT_SPATIAL_POPULATION_DENSE_TYPE) {
+    if (spatialClientData->priorityCount != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x61f,ASSERT_TYPE_ASSERT,"( spatialClientData->priorityCount ) == ( 2 )",
@@ -3960,7 +3996,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_dynEnt_spatialMaxAddPerFrame);
-    (param_1->settings).maxAddPerUpdate = (pdVar1->current).integer / iVar3;
+    (spatialClientData->settings).maxAddPerUpdate = (pdVar1->current).integer / iVar3;
     pdVar1 = DCONST_DVARINT_dynEnt_spatialMaxRemovePerFrame;
     if (DCONST_DVARINT_dynEnt_spatialMaxRemovePerFrame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3968,7 +4004,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_dynEnt_spatialMaxRemovePerFrame);
-    (param_1->settings).maxRemovePerUpdate = (pdVar1->current).integer / iVar3;
+    (spatialClientData->settings).maxRemovePerUpdate = (pdVar1->current).integer / iVar3;
     pdVar1 = DVARINT_dynEnt_spatialMaxEnts;
     if (DVARINT_dynEnt_spatialMaxEnts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3976,7 +4012,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_spatialMaxEnts);
-    (param_1->settings).maxActivatedTotal = (pdVar1->current).integer / iVar3;
+    (spatialClientData->settings).maxActivatedTotal = (pdVar1->current).integer / iVar3;
     pdVar1 = DVARINT_dynEnt_spatialMaxEntsLowPrio;
     if (DVARINT_dynEnt_spatialMaxEntsLowPrio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3984,7 +4020,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_spatialMaxEntsLowPrio);
-    (param_1->settings).maxActivatedForPriority[0] = (pdVar1->current).integer / iVar3;
+    (spatialClientData->settings).maxActivatedForPriority[0] = (pdVar1->current).integer / iVar3;
     pdVar1 = DVARINT_dynEnt_spatialMaxEntsHighPrio;
     if (DVARINT_dynEnt_spatialMaxEntsHighPrio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3992,7 +4028,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_spatialMaxEntsHighPrio);
-    (param_1->settings).maxActivatedForPriority[1] = (pdVar1->current).integer / iVar3;
+    (spatialClientData->settings).maxActivatedForPriority[1] = (pdVar1->current).integer / iVar3;
     pdVar1 = DCONST_DVARFLT_dynEnt_spatialMaxDistanceLowPrio;
     if (DCONST_DVARFLT_dynEnt_spatialMaxDistanceLowPrio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4000,7 +4036,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_dynEnt_spatialMaxDistanceLowPrio);
-    (param_1->settings).maxDistanceForPriority[0] = (float)(pdVar1->current).integer;
+    (spatialClientData->settings).maxDistanceForPriority[0] = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_dynEnt_spatialMaxDistanceHighPrio;
     if (DCONST_DVARFLT_dynEnt_spatialMaxDistanceHighPrio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4008,15 +4044,15 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_dynEnt_spatialMaxDistanceHighPrio);
-    (param_1->settings).maxDistanceForPriority[1] = (float)(pdVar1->current).integer;
+    (spatialClientData->settings).maxDistanceForPriority[1] = (float)(pdVar1->current).integer;
   }
   else {
-    if (param_2 != DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE) {
+    if (populationIndex != DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x631,ASSERT_TYPE_ASSERT,"","Unknown dynEnt population type");
     }
-    if (param_1->priorityCount != 1) {
+    if (spatialClientData->priorityCount != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x629,ASSERT_TYPE_ASSERT,"( spatialClientData->priorityCount ) == ( 1 )",
@@ -4028,7 +4064,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_dynEnt_spatialMaxAddSparseOccluderPerFrame);
-    (param_1->settings).maxAddPerUpdate = (pdVar2->current).integer / iVar3;
+    (spatialClientData->settings).maxAddPerUpdate = (pdVar2->current).integer / iVar3;
     pdVar1 = DCONST_DVARINT_dynEnt_spatialMaxRemoveSparseOccluderPerFrame;
     if (DCONST_DVARINT_dynEnt_spatialMaxRemoveSparseOccluderPerFrame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4036,7 +4072,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_dynEnt_spatialMaxRemoveSparseOccluderPerFrame);
-    (param_1->settings).maxRemovePerUpdate = (pdVar1->current).integer / iVar3;
+    (spatialClientData->settings).maxRemovePerUpdate = (pdVar1->current).integer / iVar3;
     pdVar1 = DVARINT_dynEnt_spatialMaxOccluderEnts;
     if (DVARINT_dynEnt_spatialMaxOccluderEnts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4045,8 +4081,8 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
     }
     Dvar_CheckFrontendServerThread(DVARINT_dynEnt_spatialMaxOccluderEnts);
     iVar3 = (pdVar1->current).integer / iVar3;
-    (param_1->settings).maxActivatedTotal = iVar3;
-    (param_1->settings).maxActivatedForPriority[0] = iVar3;
+    (spatialClientData->settings).maxActivatedTotal = iVar3;
+    (spatialClientData->settings).maxActivatedForPriority[0] = iVar3;
     pdVar1 = DCONST_DVARFLT_dynEnt_spatialMaxDistanceSparseOccluder;
     if (DCONST_DVARFLT_dynEnt_spatialMaxDistanceSparseOccluder == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4054,7 +4090,7 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_dynEnt_spatialMaxDistanceSparseOccluder);
-    (param_1->settings).maxDistanceForPriority[0] = (float)(pdVar1->current).integer;
+    (spatialClientData->settings).maxDistanceForPriority[0] = (float)(pdVar1->current).integer;
   }
   return;
 }
@@ -4100,32 +4136,32 @@ DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl DynEntCL_AddWorkerCmd(LocalClientNum_t param_1)
+void __cdecl DynEntCL_AddWorkerCmd(LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
   cg_t *pcVar2;
-  SpatialPartition_PopulationSort_ClientData *pSVar3;
-  bool bVar4;
-  dvar_t *pdVar5;
-  byte bVar6;
-  ulonglong uVar7;
+  SpatialPartition_PopulationSort_ClientData *spatialClientData;
+  bool bVar3;
+  dvar_t *pdVar4;
+  byte bVar5;
+  ulonglong uVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  DynEntityListId DVar10;
+  DynEntityListId DVar9;
+  uint *puVar10;
   uint *puVar11;
-  uint *puVar12;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  WorkerCmdType WVar15;
-  byte bVar16;
-  DynEntitySpatialPopulationType DVar17;
-  DynEntityList *pDVar18;
-  SpatialPartition_PopulationSort_ClientData **ppSVar19;
-  DynEntityListId *pDVar20;
-  ulonglong uVar21;
-  longlong lVar22;
-  float fVar23;
+  WorkerCmdType type;
+  byte bVar14;
+  DynEntitySpatialPopulationType populationIndex;
+  DynEntityList *pDVar15;
+  SpatialPartition_PopulationSort_ClientData **ppSVar16;
+  DynEntityListId *pDVar17;
+  ulonglong uVar18;
+  longlong lVar19;
+  float fovInDegrees;
   undefined1 auStackY_268 [32];
   vec3_t local_200;
   vec3_t local_1f0 [2];
@@ -4182,85 +4218,85 @@ void __cdecl DynEntCL_AddWorkerCmd(LocalClientNum_t param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_268;
-  lVar22 = (longlong)(int)param_1;
-  pDVar20 = (DynEntityListId *)0x0;
-  if (param_1 == LOCAL_CLIENT_0) {
-    DVar10 = 0;
+  lVar19 = (longlong)(int)localClientNum;
+  pDVar17 = (DynEntityListId *)0x0;
+  if (localClientNum == LOCAL_CLIENT_0) {
+    DVar9 = 0;
     if (cm.mapEnts != (MapEnts *)0x0) {
-      DVar10 = (cm.mapEnts)->dynEntityListsCount;
-      pDVar20 = (cm.mapEnts)->dynEntListIds;
+      DVar9 = (cm.mapEnts)->dynEntityListsCount;
+      pDVar17 = (cm.mapEnts)->dynEntListIds;
     }
-    if (DVar10 != 0) {
-      uVar21 = (ulonglong)DVar10;
+    if (DVar9 != 0) {
+      uVar18 = (ulonglong)DVar9;
       do {
-        DVar10 = *pDVar20;
-        if (0x5ff < DVar10) {
+        DVar9 = *pDVar17;
+        if (0x5ff < DVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x75,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                              "index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
         }
-        pDVar18 = g_dynEntityLists + DVar10;
-        if (g_dynEntityLists[DVar10].index == DEFAULT_DYNENTITY_LIST_ID) {
-          pDVar18 = (DynEntityList *)0x0;
+        pDVar15 = g_dynEntityLists + DVar9;
+        if (g_dynEntityLists[DVar9].index == DEFAULT_DYNENTITY_LIST_ID) {
+          pDVar15 = (DynEntityList *)0x0;
         }
-        if ((pDVar18 != (DynEntityList *)0x0) && (pDVar18->index == DYNENTITY_LIST_ID_UNLOADING)) {
-          DVar10 = *pDVar20;
-          if (0x5ff < DVar10) {
+        if ((pDVar15 != (DynEntityList *)0x0) && (pDVar15->index == DYNENTITY_LIST_ID_UNLOADING)) {
+          DVar9 = *pDVar17;
+          if (0x5ff < DVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_dynEntListHasDeferredRemove[0].array[DVar10 >> 5] &
-              0x80000000U >> ((byte)DVar10 & 0x1f)) == 0) {
-            pDVar18->index = DEFAULT_DYNENTITY_LIST_ID;
+          if ((s_dynEntListHasDeferredRemove[0].array[DVar9 >> 5] &
+              0x80000000U >> ((byte)DVar9 & 0x1f)) == 0) {
+            pDVar15->index = DEFAULT_DYNENTITY_LIST_ID;
           }
         }
-        pDVar20 = pDVar20 + 1;
-        uVar21 = uVar21 - 1;
-      } while (uVar21 != 0);
+        pDVar17 = pDVar17 + 1;
+        uVar18 = uVar18 - 1;
+      } while (uVar18 != 0);
     }
   }
-  uVar14 = 0;
-  puVar1 = s_dynEntListHasDeferredAdd[lVar22].array;
-  puVar11 = puVar1;
-  uVar13 = uVar14;
+  uVar13 = 0;
+  puVar1 = s_dynEntListHasDeferredAdd[lVar19].array;
+  puVar10 = puVar1;
+  uVar12 = uVar13;
+  do {
+    if (*puVar10 != 0) {
+      bVar8 = true;
+      goto LAB_141fb00b9;
+    }
+    uVar12 = uVar12 + 1;
+    puVar10 = puVar10 + 1;
+  } while (uVar12 < 0x30);
+  bVar8 = false;
+LAB_141fb00b9:
+  puVar10 = s_dynEntListHasDeferredRemove[lVar19].array;
+  puVar11 = puVar10;
   do {
     if (*puVar11 != 0) {
-      bVar9 = true;
-      goto LAB_141fb00b9;
+      bVar3 = true;
+      goto LAB_141fb00e5;
     }
     uVar13 = uVar13 + 1;
     puVar11 = puVar11 + 1;
   } while (uVar13 < 0x30);
-  bVar9 = false;
-LAB_141fb00b9:
-  puVar11 = s_dynEntListHasDeferredRemove[lVar22].array;
-  puVar12 = puVar11;
-  do {
-    if (*puVar12 != 0) {
-      bVar4 = true;
-      goto LAB_141fb00e5;
-    }
-    uVar14 = uVar14 + 1;
-    puVar12 = puVar12 + 1;
-  } while (uVar14 < 0x30);
-  bVar4 = false;
+  bVar3 = false;
 LAB_141fb00e5:
-  DynEntCL_Spatial_MarkIfMissingCollisionTiles(param_1);
-  pdVar5 = DCONST_DVARBOOL_dynEnt_spatialEnabled;
+  DynEntCL_Spatial_MarkIfMissingCollisionTiles(localClientNum);
+  pdVar4 = DCONST_DVARBOOL_dynEnt_spatialEnabled;
   if (DCONST_DVARBOOL_dynEnt_spatialEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_dynEnt_spatialEnabled);
-  bVar8 = (pdVar5->current).enabled;
-  local_1d8 = param_1;
-  if (bVar8 == s_dynentSpatialLastEnabled[lVar22]) {
-    if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  bVar7 = (pdVar4->current).enabled;
+  local_1d8 = localClientNum;
+  if (bVar7 == s_dynentSpatialLastEnabled[lVar19]) {
+    if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                          ASSERT_TYPE_ASSERT,
@@ -4268,7 +4304,7 @@ LAB_141fb00e5:
                          "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_cgArray[lVar22] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[lVar19] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                          ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -4283,7 +4319,7 @@ LAB_141fb00e5:
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    pcVar2 = cg_t::ms_cgArray[lVar22];
+    pcVar2 = cg_t::ms_cgArray[lVar19];
     if ((pcVar2->renderingThirdPerson == 0) || (pcVar2->playerTeleported != false)) {
       local_200._0_8_ = *(undefined8 *)&(pcVar2->refdef).viewOffset;
       local_200.v[2] = (pcVar2->refdef).viewOffset.v[2];
@@ -4295,340 +4331,340 @@ LAB_141fb00e5:
     local_1f0[0]._0_4_ = *(undefined4 *)&(pcVar2->refdef).view.axis;
     local_1f0[0]._4_4_ = *(float *)((longlong)&(pcVar2->refdef).view.axis + 4);
     local_1f0[0]._8_4_ = *(float *)((longlong)&(pcVar2->refdef).view.axis + 8);
-    fVar23 = I_fclamp(pcVar2->lastViewFov,90.0,180.0);
-    pdVar5 = DVARBOOL_dynEnt_debugFreezeCamera;
+    fovInDegrees = I_fclamp(pcVar2->lastViewFov,90.0,180.0);
+    pdVar4 = DVARBOOL_dynEnt_debugFreezeCamera;
     if (DVARBOOL_dynEnt_debugFreezeCamera == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_dynEnt_debugFreezeCamera);
-    if ((pdVar5->current).enabled == false) {
-      *(undefined8 *)(s_dynentLastCameraPos + lVar22) = local_200._0_8_;
-      *(float *)((longlong)s_dynentLastCameraPos + lVar22 * 0xc + 8) = local_200.v[2];
+    if ((pdVar4->current).enabled == false) {
+      *(undefined8 *)(s_dynentLastCameraPos + lVar19) = local_200._0_8_;
+      *(float *)((longlong)s_dynentLastCameraPos + lVar19 * 0xc + 8) = local_200.v[2];
     }
     else {
-      local_200._0_8_ = *(undefined8 *)(s_dynentLastCameraPos + lVar22);
-      local_200.v[2] = *(float *)((longlong)s_dynentLastCameraPos + lVar22 * 0xc + 8);
+      local_200._0_8_ = *(undefined8 *)(s_dynentLastCameraPos + lVar19);
+      local_200.v[2] = *(float *)((longlong)s_dynentLastCameraPos + lVar19 * 0xc + 8);
     }
-    if (bVar8 == false) {
-      if ((!bVar9) && (!bVar4)) {
+    if (bVar7 == false) {
+      if ((!bVar8) && (!bVar3)) {
         return;
       }
       local_1d4 = *(ulonglong *)puVar1;
-      uStack_1cc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 2);
-      uStack_1c4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 4);
-      uStack_1bc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 6);
-      uStack_154 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x20);
-      local_14c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x22);
-      uStack_144 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x24);
-      uStack_13c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x26);
-      uStack_1b4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 8);
-      uStack_1ac = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 10);
-      uStack_1a4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0xc);
-      uStack_19c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0xe);
-      uStack_194 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x10);
-      local_18c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x12);
-      uStack_184 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x14);
-      uStack_17c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x16);
-      uStack_174 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x18);
-      local_16c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1a);
-      uStack_164 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1c);
-      uStack_15c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1e);
-      uStack_114 = *(undefined8 *)puVar11;
-      local_10c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 2);
-      uStack_104 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 4);
-      uStack_fc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 6);
-      uStack_134 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x28);
-      local_12c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2a);
-      uStack_124 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2c);
-      uStack_11c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2e);
-      uStack_f4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 8);
-      local_ec = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 10);
-      uStack_e4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0xc);
-      uStack_dc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0xe);
-      uStack_d4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x10);
-      local_cc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x12);
-      uStack_c4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x14);
-      uStack_bc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x16);
-      uStack_b4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x18);
-      local_ac = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1a);
-      uStack_a4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1c);
-      uStack_9c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1e);
-      uStack_94 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x20);
-      local_8c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x22);
-      uStack_84 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x24);
-      uStack_7c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x26);
-      uStack_74 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x28);
-      local_6c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2a);
-      uStack_64 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2c);
-      uStack_5c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2e);
-      s_dynEntListHasDeferredRemove[lVar22].array[0] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[1] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[2] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[3] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[4] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[5] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[6] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[7] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[8] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[9] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[10] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0xb] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0xc] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0xd] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0xe] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0xf] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x10] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x11] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x12] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x13] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x14] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x15] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x16] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x17] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x18] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x19] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x1a] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x1b] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x1c] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x1d] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x1e] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x1f] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x20] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x21] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x22] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x23] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x24] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x25] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x26] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x27] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x28] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x29] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x2a] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x2b] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x2c] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x2d] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x2e] = 0;
-      s_dynEntListHasDeferredRemove[lVar22].array[0x2f] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[1] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[2] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[3] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[4] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[5] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[6] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[7] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[8] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[9] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[10] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0xb] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0xc] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0xd] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0xe] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0xf] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x10] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x11] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x12] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x13] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x14] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x15] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x16] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x17] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x18] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x19] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x1a] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x1b] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x1c] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x1d] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x1e] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x1f] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x20] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x21] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x22] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x23] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x24] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x25] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x26] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x27] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x28] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x29] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x2a] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x2b] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x2c] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x2d] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x2e] = 0;
-      s_dynEntListHasDeferredAdd[lVar22].array[0x2f] = 0;
-      WVar15 = WRKCMD_DYNENT_DEFERRED_ADD_REMOVE;
+      uStack_1cc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 2);
+      uStack_1c4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 4);
+      uStack_1bc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 6);
+      uStack_154 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x20);
+      local_14c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x22);
+      uStack_144 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x24);
+      uStack_13c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x26);
+      uStack_1b4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 8);
+      uStack_1ac = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 10);
+      uStack_1a4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0xc);
+      uStack_19c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0xe);
+      uStack_194 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x10);
+      local_18c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x12);
+      uStack_184 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x14);
+      uStack_17c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x16);
+      uStack_174 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x18);
+      local_16c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1a);
+      uStack_164 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1c);
+      uStack_15c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1e);
+      uStack_114 = *(undefined8 *)puVar10;
+      local_10c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 2);
+      uStack_104 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 4);
+      uStack_fc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 6);
+      uStack_134 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x28);
+      local_12c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2a);
+      uStack_124 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2c);
+      uStack_11c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2e);
+      uStack_f4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 8);
+      local_ec = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 10);
+      uStack_e4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0xc);
+      uStack_dc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0xe);
+      uStack_d4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x10);
+      local_cc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x12);
+      uStack_c4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x14);
+      uStack_bc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x16);
+      uStack_b4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x18);
+      local_ac = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1a);
+      uStack_a4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1c);
+      uStack_9c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1e);
+      uStack_94 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x20);
+      local_8c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x22);
+      uStack_84 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x24);
+      uStack_7c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x26);
+      uStack_74 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x28);
+      local_6c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2a);
+      uStack_64 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2c);
+      uStack_5c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2e);
+      s_dynEntListHasDeferredRemove[lVar19].array[0] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[1] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[2] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[3] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[4] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[5] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[6] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[7] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[8] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[9] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[10] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0xb] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0xc] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0xd] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0xe] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0xf] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x10] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x11] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x12] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x13] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x14] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x15] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x16] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x17] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x18] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x19] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x1a] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x1b] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x1c] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x1d] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x1e] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x1f] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x20] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x21] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x22] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x23] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x24] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x25] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x26] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x27] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x28] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x29] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x2a] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x2b] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x2c] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x2d] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x2e] = 0;
+      s_dynEntListHasDeferredRemove[lVar19].array[0x2f] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[1] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[2] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[3] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[4] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[5] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[6] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[7] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[8] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[9] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[10] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0xb] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0xc] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0xd] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0xe] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0xf] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x10] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x11] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x12] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x13] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x14] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x15] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x16] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x17] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x18] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x19] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x1a] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x1b] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x1c] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x1d] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x1e] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x1f] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x20] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x21] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x22] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x23] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x24] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x25] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x26] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x27] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x28] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x29] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x2a] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x2b] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x2c] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x2d] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x2e] = 0;
+      s_dynEntListHasDeferredAdd[lVar19].array[0x2f] = 0;
+      type = WRKCMD_DYNENT_DEFERRED_ADD_REMOVE;
     }
     else {
-      bVar8 = Sys_ExistsWorkerCmdsOfType(WRKCMD_ADD_DYNENT_SPATIAL);
-      if (bVar8) {
+      bVar7 = Sys_ExistsWorkerCmdsOfType(WRKCMD_ADD_DYNENT_SPATIAL);
+      if (bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x6a3,ASSERT_TYPE_ASSERT,
                            "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_ADD_DYNENT_SPATIAL ))","%s");
       }
       local_1d4 = local_1d4 & 0xffffffffffffff00;
-      uVar13 = DynEnt_MaxSpatialActivatedTotal(param_1);
-      uVar21 = local_1d4;
-      local_1d4 = CONCAT44(uVar13,(undefined4)local_1d4);
-      uVar7 = local_1d4;
-      if (bVar4) {
-        local_10c = *(undefined8 *)puVar11;
-        uStack_104 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 2);
-        uStack_fc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 4);
-        uStack_f4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 6);
-        local_1d4._0_1_ = (byte)uVar21;
-        local_1d4._1_7_ = SUB87(uVar7,1);
+      uVar12 = DynEnt_MaxSpatialActivatedTotal(localClientNum);
+      uVar18 = local_1d4;
+      local_1d4 = CONCAT44(uVar12,(undefined4)local_1d4);
+      uVar6 = local_1d4;
+      if (bVar3) {
+        local_10c = *(undefined8 *)puVar10;
+        uStack_104 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 2);
+        uStack_fc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 4);
+        uStack_f4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 6);
+        local_1d4._0_1_ = (byte)uVar18;
+        local_1d4._1_7_ = SUB87(uVar6,1);
         local_1d4 = CONCAT71(local_1d4._1_7_,(byte)local_1d4) | 0x10;
-        local_ec = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 8);
-        uStack_e4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 10);
-        uStack_dc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0xc);
-        uStack_d4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0xe);
-        local_cc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x10);
-        uStack_c4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x12);
-        uStack_bc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x14);
-        uStack_b4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x16);
-        local_ac = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x18);
-        uStack_a4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1a);
-        uStack_9c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1c);
-        uStack_94 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1e);
-        local_8c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x20);
-        uStack_84 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x22);
-        uStack_7c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x24);
-        uStack_74 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x26);
-        local_6c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x28);
-        uStack_64 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2a);
-        uStack_5c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2c);
-        uStack_54 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2e);
-        s_dynEntListHasDeferredRemove[lVar22].array[0] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[1] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[2] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[3] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[4] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[5] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[6] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[7] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[8] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[9] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[10] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xb] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xc] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xd] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xe] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xf] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x10] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x11] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x12] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x13] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x14] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x15] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x16] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x17] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x18] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x19] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1a] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1b] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1c] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1d] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1e] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1f] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x20] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x21] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x22] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x23] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x24] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x25] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x26] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x27] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x28] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x29] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2a] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2b] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2c] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2d] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2e] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2f] = 0;
+        local_ec = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 8);
+        uStack_e4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 10);
+        uStack_dc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0xc);
+        uStack_d4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0xe);
+        local_cc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x10);
+        uStack_c4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x12);
+        uStack_bc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x14);
+        uStack_b4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x16);
+        local_ac = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x18);
+        uStack_a4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1a);
+        uStack_9c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1c);
+        uStack_94 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1e);
+        local_8c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x20);
+        uStack_84 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x22);
+        uStack_7c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x24);
+        uStack_74 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x26);
+        local_6c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x28);
+        uStack_64 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2a);
+        uStack_5c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2c);
+        uStack_54 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2e);
+        s_dynEntListHasDeferredRemove[lVar19].array[0] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[1] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[2] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[3] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[4] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[5] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[6] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[7] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[8] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[9] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[10] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xb] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xc] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xd] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xe] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xf] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x10] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x11] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x12] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x13] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x14] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x15] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x16] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x17] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x18] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x19] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1a] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1b] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1c] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1d] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1e] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1f] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x20] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x21] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x22] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x23] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x24] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x25] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x26] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x27] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x28] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x29] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2a] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2b] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2c] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2d] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2e] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2f] = 0;
       }
-      if (bVar9) {
+      if (bVar8) {
         uStack_1cc = *(undefined8 *)puVar1;
-        uStack_1c4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 2);
-        uStack_1bc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 4);
-        uStack_1b4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 6);
+        uStack_1c4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 2);
+        uStack_1bc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 4);
+        uStack_1b4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 6);
         local_1d4 = local_1d4 | 8;
-        uStack_1ac = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 8);
-        uStack_1a4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 10);
-        uStack_19c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0xc);
-        uStack_194 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0xe);
-        local_18c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x10);
-        uStack_184 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x12);
-        uStack_17c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x14);
-        uStack_174 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x16);
-        local_16c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x18);
-        uStack_164 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1a);
-        uStack_15c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1c);
-        uStack_154 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1e);
-        local_14c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x20);
-        uStack_144 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x22);
-        uStack_13c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x24);
-        uStack_134 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x26);
-        local_12c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x28);
-        uStack_124 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2a);
-        uStack_11c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2c);
-        uStack_114 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2e);
-        s_dynEntListHasDeferredAdd[lVar22].array[0] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[1] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[2] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[3] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[4] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[5] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[6] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[7] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[8] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[9] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[10] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xb] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xc] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xd] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xe] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xf] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x10] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x11] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x12] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x13] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x14] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x15] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x16] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x17] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x18] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x19] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1a] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1b] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1c] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1d] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1e] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1f] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x20] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x21] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x22] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x23] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x24] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x25] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x26] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x27] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x28] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x29] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2a] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2b] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2c] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2d] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2e] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2f] = 0;
+        uStack_1ac = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 8);
+        uStack_1a4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 10);
+        uStack_19c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0xc);
+        uStack_194 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0xe);
+        local_18c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x10);
+        uStack_184 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x12);
+        uStack_17c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x14);
+        uStack_174 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x16);
+        local_16c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x18);
+        uStack_164 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1a);
+        uStack_15c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1c);
+        uStack_154 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1e);
+        local_14c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x20);
+        uStack_144 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x22);
+        uStack_13c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x24);
+        uStack_134 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x26);
+        local_12c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x28);
+        uStack_124 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2a);
+        uStack_11c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2c);
+        uStack_114 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2e);
+        s_dynEntListHasDeferredAdd[lVar19].array[0] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[1] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[2] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[3] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[4] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[5] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[6] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[7] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[8] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[9] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[10] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xb] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xc] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xd] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xe] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xf] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x10] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x11] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x12] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x13] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x14] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x15] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x16] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x17] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x18] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x19] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1a] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1b] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1c] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1d] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1e] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1f] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x20] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x21] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x22] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x23] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x24] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x25] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x26] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x27] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x28] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x29] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2a] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2b] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2c] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2d] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2e] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2f] = 0;
       }
-      DVar17 = DYNENT_SPATIAL_POPULATION_DENSE_TYPE;
+      populationIndex = DYNENT_SPATIAL_POPULATION_DENSE_TYPE;
       do {
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                              0x6e,ASSERT_TYPE_ASSERT,
@@ -4636,7 +4672,7 @@ LAB_141fb00e5:
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE < DVar17) {
+        if (DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE < populationIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                              0x6f,ASSERT_TYPE_ASSERT,
@@ -4645,35 +4681,36 @@ LAB_141fb00e5:
                              "populationIndex doesn\'t index DYNENT_SPATIAL_POPULATION_TYPE_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        pSVar3 = g_dynEntSpatialSortClientData[lVar22][DVar17];
-        if (pSVar3 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+        spatialClientData = g_dynEntSpatialSortClientData[lVar19][populationIndex];
+        if (spatialClientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x6b9,ASSERT_TYPE_ASSERT,"(spatialClientData)","%s");
         }
-        DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings(pSVar3,DVar17);
+        DynEnt_AddWorkerCmd_UpdateSpatialClientDataSettings(spatialClientData,populationIndex);
         Sys_ProfBeginNamedEvent(0xffffa500,"DynEntCL_Spatial_SortByDistanceAndView");
-        DynEntCL_Spatial_SortByDistanceAndView(pSVar3,&local_200,local_1f0,fVar23);
+        DynEntCL_Spatial_SortByDistanceAndView(spatialClientData,&local_200,local_1f0,fovInDegrees);
         Sys_ProfEndNamedEvent();
         Sys_ProfBeginNamedEvent(0xffffa500,"DynEntCL_Spatial_UpdateNeeded");
-        bVar9 = DynEntCL_Spatial_UpdateNeeded(pSVar3);
+        bVar8 = DynEntCL_Spatial_UpdateNeeded(spatialClientData);
         Sys_ProfEndNamedEvent();
-        if (bVar9) {
-          local_1d4 = CONCAT71(local_1d4._1_7_,(byte)local_1d4 | '\x02' << (DVar17 & 0x1f));
+        if (bVar8) {
+          local_1d4 = CONCAT71(local_1d4._1_7_,(byte)local_1d4 | '\x02' << (populationIndex & 0x1f))
+          ;
         }
-        if ((DVar17 == DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE) &&
-           (bVar9 = DynEntCL_Spatial_CollisionUpdateNeeded(pSVar3), bVar9)) {
+        if ((populationIndex == DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE) &&
+           (bVar8 = DynEntCL_Spatial_CollisionUpdateNeeded(spatialClientData), bVar8)) {
           local_1d4 = local_1d4 | 0x20;
         }
-        DVar17 = DVar17 + DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE;
-      } while (DVar17 < DYNENT_SPATIAL_POPULATION_TYPE_COUNT);
+        populationIndex = populationIndex + DYNENT_SPATIAL_POPULATION_SPARSE_OCCLUDER_TYPE;
+      } while (populationIndex < DYNENT_SPATIAL_POPULATION_TYPE_COUNT);
       if ((byte)local_1d4 == '\0') {
         return;
       }
-      bVar16 = 0;
-      ppSVar19 = g_dynEntSpatialSortClientData[(int)param_1];
+      bVar14 = 0;
+      ppSVar16 = g_dynEntSpatialSortClientData[(int)localClientNum];
       do {
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                              0x6e,ASSERT_TYPE_ASSERT,
@@ -4681,7 +4718,7 @@ LAB_141fb00e5:
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (1 < bVar16) {
+        if (1 < bVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                              0x6f,ASSERT_TYPE_ASSERT,
@@ -4690,27 +4727,27 @@ LAB_141fb00e5:
                              "populationIndex doesn\'t index DYNENT_SPATIAL_POPULATION_TYPE_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        if (*ppSVar19 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+        if (*ppSVar16 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x6d6,ASSERT_TYPE_ASSERT,"(spatialClientData)","%s");
         }
-        bVar16 = bVar16 + 1;
-        (*ppSVar19)->jobInProgress = true;
-        ppSVar19 = ppSVar19 + 1;
-      } while (bVar16 < 2);
-      WVar15 = WRKCMD_ADD_DYNENT_SPATIAL;
+        bVar14 = bVar14 + 1;
+        (*ppSVar16)->jobInProgress = true;
+        ppSVar16 = ppSVar16 + 1;
+      } while (bVar14 < 2);
+      type = WRKCMD_ADD_DYNENT_SPATIAL;
     }
-    Sys_AddWorkerCmd(WVar15,&local_1d8);
+    Sys_AddWorkerCmd(type,&local_1d8);
   }
   else {
-    if (s_dynentSpatialLastEnabled[lVar22] != false) {
-      uVar13 = DynEnt_MaxSpatialActivatedTotal(param_1);
-      local_1d4 = CONCAT44(uVar13,(undefined4)local_1d4);
-      bVar16 = 0;
-      ppSVar19 = g_dynEntSpatialSortClientData[lVar22];
+    if (s_dynentSpatialLastEnabled[lVar19] != false) {
+      uVar12 = DynEnt_MaxSpatialActivatedTotal(localClientNum);
+      local_1d4 = CONCAT44(uVar12,(undefined4)local_1d4);
+      bVar14 = 0;
+      ppSVar16 = g_dynEntSpatialSortClientData[lVar19];
       do {
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                              0x6e,ASSERT_TYPE_ASSERT,
@@ -4718,7 +4755,7 @@ LAB_141fb00e5:
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (1 < bVar16) {
+        if (1 < bVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_spatial.h",
                              0x6f,ASSERT_TYPE_ASSERT,
@@ -4727,174 +4764,174 @@ LAB_141fb00e5:
                              "populationIndex doesn\'t index DYNENT_SPATIAL_POPULATION_TYPE_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        if (*ppSVar19 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+        if (*ppSVar16 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x669,ASSERT_TYPE_ASSERT,"(spatialClientData)","%s");
         }
-        bVar16 = bVar16 + 1;
-        (*ppSVar19)->jobInProgress = true;
-        ppSVar19 = ppSVar19 + 1;
-      } while (bVar16 < 2);
+        bVar14 = bVar14 + 1;
+        (*ppSVar16)->jobInProgress = true;
+        ppSVar16 = ppSVar16 + 1;
+      } while (bVar14 < 2);
       local_1d4._0_1_ = 1;
-      bVar16 = 1;
-      if (bVar4) {
-        local_10c = *(undefined8 *)puVar11;
-        uStack_104 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 2);
-        uStack_fc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 4);
-        uStack_f4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 6);
+      bVar14 = 1;
+      if (bVar3) {
+        local_10c = *(undefined8 *)puVar10;
+        uStack_104 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 2);
+        uStack_fc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 4);
+        uStack_f4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 6);
         local_1d4._0_1_ = 0x11;
-        bVar6 = (byte)local_1d4;
-        local_ec = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 8);
-        uStack_e4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 10);
-        uStack_dc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0xc);
-        uStack_d4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0xe);
-        local_cc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x10);
-        uStack_c4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x12);
-        uStack_bc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x14);
-        uStack_b4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x16);
-        local_ac = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x18);
-        uStack_a4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1a);
-        uStack_9c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1c);
-        uStack_94 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x1e);
-        local_8c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x20);
-        uStack_84 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x22);
-        uStack_7c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x24);
-        uStack_74 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x26);
-        local_6c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x28);
-        uStack_64 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2a);
-        uStack_5c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2c);
-        uStack_54 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar22].array + 0x2e);
-        s_dynEntListHasDeferredRemove[lVar22].array[0] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[1] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[2] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[3] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[4] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[5] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[6] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[7] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[8] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[9] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[10] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xb] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xc] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xd] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xe] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0xf] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x10] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x11] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x12] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x13] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x14] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x15] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x16] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x17] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x18] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x19] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1a] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1b] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1c] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1d] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1e] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x1f] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x20] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x21] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x22] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x23] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x24] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x25] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x26] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x27] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x28] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x29] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2a] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2b] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2c] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2d] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2e] = 0;
-        s_dynEntListHasDeferredRemove[lVar22].array[0x2f] = 0;
+        bVar5 = (byte)local_1d4;
+        local_ec = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 8);
+        uStack_e4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 10);
+        uStack_dc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0xc);
+        uStack_d4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0xe);
+        local_cc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x10);
+        uStack_c4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x12);
+        uStack_bc = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x14);
+        uStack_b4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x16);
+        local_ac = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x18);
+        uStack_a4 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1a);
+        uStack_9c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1c);
+        uStack_94 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x1e);
+        local_8c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x20);
+        uStack_84 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x22);
+        uStack_7c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x24);
+        uStack_74 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x26);
+        local_6c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x28);
+        uStack_64 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2a);
+        uStack_5c = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2c);
+        uStack_54 = *(undefined8 *)(s_dynEntListHasDeferredRemove[lVar19].array + 0x2e);
+        s_dynEntListHasDeferredRemove[lVar19].array[0] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[1] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[2] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[3] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[4] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[5] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[6] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[7] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[8] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[9] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[10] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xb] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xc] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xd] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xe] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0xf] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x10] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x11] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x12] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x13] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x14] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x15] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x16] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x17] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x18] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x19] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1a] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1b] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1c] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1d] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1e] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x1f] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x20] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x21] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x22] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x23] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x24] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x25] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x26] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x27] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x28] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x29] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2a] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2b] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2c] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2d] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2e] = 0;
+        s_dynEntListHasDeferredRemove[lVar19].array[0x2f] = 0;
         local_1d4._0_1_ = 0x11;
-        bVar16 = (byte)local_1d4;
-        local_1d4._0_1_ = bVar6;
+        bVar14 = (byte)local_1d4;
+        local_1d4._0_1_ = bVar5;
       }
-      if (bVar9) {
-        local_1d4._0_1_ = bVar16 | 8;
-        uStack_1cc = *(undefined8 *)s_dynEntListHasDeferredAdd[lVar22].array;
-        uStack_1c4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 2);
-        uStack_1bc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 4);
-        uStack_1b4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 6);
-        uStack_1ac = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 8);
-        uStack_1a4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 10);
-        uStack_19c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0xc);
-        uStack_194 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0xe);
-        local_18c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x10);
-        uStack_184 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x12);
-        uStack_17c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x14);
-        uStack_174 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x16);
-        local_16c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x18);
-        uStack_164 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1a);
-        uStack_15c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1c);
-        uStack_154 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x1e);
-        local_14c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x20);
-        uStack_144 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x22);
-        uStack_13c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x24);
-        uStack_134 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x26);
-        local_12c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x28);
-        uStack_124 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2a);
-        uStack_11c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2c);
-        uStack_114 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar22].array + 0x2e);
-        s_dynEntListHasDeferredAdd[lVar22].array[0] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[1] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[2] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[3] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[4] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[5] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[6] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[7] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[8] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[9] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[10] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xb] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xc] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xd] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xe] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0xf] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x10] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x11] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x12] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x13] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x14] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x15] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x16] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x17] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x18] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x19] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1a] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1b] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1c] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1d] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1e] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x1f] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x20] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x21] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x22] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x23] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x24] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x25] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x26] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x27] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x28] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x29] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2a] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2b] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2c] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2d] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2e] = 0;
-        s_dynEntListHasDeferredAdd[lVar22].array[0x2f] = 0;
+      if (bVar8) {
+        local_1d4._0_1_ = bVar14 | 8;
+        uStack_1cc = *(undefined8 *)s_dynEntListHasDeferredAdd[lVar19].array;
+        uStack_1c4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 2);
+        uStack_1bc = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 4);
+        uStack_1b4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 6);
+        uStack_1ac = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 8);
+        uStack_1a4 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 10);
+        uStack_19c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0xc);
+        uStack_194 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0xe);
+        local_18c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x10);
+        uStack_184 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x12);
+        uStack_17c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x14);
+        uStack_174 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x16);
+        local_16c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x18);
+        uStack_164 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1a);
+        uStack_15c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1c);
+        uStack_154 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x1e);
+        local_14c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x20);
+        uStack_144 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x22);
+        uStack_13c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x24);
+        uStack_134 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x26);
+        local_12c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x28);
+        uStack_124 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2a);
+        uStack_11c = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2c);
+        uStack_114 = *(undefined8 *)(s_dynEntListHasDeferredAdd[lVar19].array + 0x2e);
+        s_dynEntListHasDeferredAdd[lVar19].array[0] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[1] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[2] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[3] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[4] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[5] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[6] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[7] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[8] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[9] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[10] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xb] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xc] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xd] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xe] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0xf] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x10] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x11] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x12] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x13] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x14] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x15] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x16] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x17] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x18] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x19] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1a] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1b] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1c] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1d] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1e] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x1f] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x20] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x21] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x22] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x23] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x24] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x25] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x26] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x27] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x28] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x29] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2a] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2b] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2c] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2d] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2e] = 0;
+        s_dynEntListHasDeferredAdd[lVar19].array[0x2f] = 0;
       }
       Sys_AddWorkerCmd(WRKCMD_ADD_DYNENT_SPATIAL,&local_1d8);
     }
-    s_dynentSpatialLastEnabled[lVar22] = bVar8;
+    s_dynentSpatialLastEnabled[lVar19] = bVar7;
   }
   return;
 }
@@ -4905,46 +4942,46 @@ LAB_141fb00e5:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl DynEntCL_DeferredAddRemoveCmd(void *param_1)
+void __cdecl DynEntCL_DeferredAddRemoveCmd(void *cmdInfo)
 
 {
-  LocalClientNum_t LVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  LocalClientNum_t localClientNum;
+  uint uVar1;
+  ulonglong uVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   
-  LVar1 = *(LocalClientNum_t *)param_1;
-  uVar2 = *(uint *)((longlong)param_1 + 0xc4);
-  uVar3 = 0;
+  localClientNum = *(LocalClientNum_t *)cmdInfo;
+  uVar1 = *(uint *)((longlong)cmdInfo + 0xc4);
+  uVar2 = 0;
   while( true ) {
-    while (uVar2 == 0) {
-      uVar2 = (int)uVar3 + 1;
-      uVar3 = (ulonglong)uVar2;
-      if (0x2f < uVar2) {
+    while (uVar1 == 0) {
+      uVar1 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)uVar1;
+      if (0x2f < uVar1) {
         DynEntCL_DeferredAddNoSpatial
-                  (*(LocalClientNum_t *)param_1,(bitarray<1536> *)((longlong)param_1 + 4));
+                  (*(LocalClientNum_t *)cmdInfo,(bitarray<1536> *)((longlong)cmdInfo + 4));
         return;
       }
-      uVar2 = *(uint *)((longlong)param_1 + uVar3 * 4 + 0xc4);
+      uVar1 = *(uint *)((longlong)cmdInfo + uVar2 * 4 + 0xc4);
     }
-    uVar5 = LZCOUNT(uVar2);
-    uVar4 = (int)uVar3 * 0x20 + uVar5;
-    if (0x1f < uVar5) {
+    uVar4 = LZCOUNT(uVar1);
+    uVar3 = (int)uVar2 * 0x20 + uVar4;
+    if (0x1f < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar5 = 0x80000000 >> ((byte)uVar5 & 0x1f);
-    if ((uVar5 & uVar2) == 0) {
+    uVar4 = 0x80000000 >> ((byte)uVar4 & 0x1f);
+    if ((uVar4 & uVar1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar2 = uVar2 & ~uVar5;
-    if (0xffff < uVar4) break;
-    DynEntCL_RemoveActiveEntitiesInList(LVar1,(DynEntityListId)uVar4,true);
+    uVar1 = uVar1 & ~uVar4;
+    if (0xffff < uVar3) break;
+    DynEntCL_RemoveActiveEntitiesInList(localClientNum,(DynEntityListId)uVar3,true);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -4987,17 +5024,17 @@ void __cdecl DynEntCL_WaitForAddWorkerCmds(void)
 
 void __cdecl
 DynEntCL_VerifyClientLists_CheckList
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3,ushort param_4,
-          bitarray<65536> *param_5,ushort param_6,ushort param_7)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort listHead,ushort listTail,
+          bitarray<65536> *testArray,ushort requiredFlag,ushort invalidFlag)
 
 {
   ushort uVar1;
   uint uVar2;
   DynEntityClient *pDVar3;
   
-  if (param_3 != 0xffff) {
+  if (listHead != 0xffff) {
     do {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x142,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )"
@@ -5005,14 +5042,14 @@ DynEntCL_VerifyClientLists_CheckList
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (DYNENT_BASIS_BRUSH < param_2) {
+      if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x143,ASSERT_TYPE_ASSERT,
                            "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                            "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
       }
-      if (g_dynEntClientEntsAllocCount[(int)param_1][param_2] <= param_3) {
+      if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= listHead) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x144,ASSERT_TYPE_ASSERT,
@@ -5021,52 +5058,52 @@ DynEntCL_VerifyClientLists_CheckList
                            "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                           );
       }
-      if (g_dynEntClientLists[(int)param_1][param_2] == (DynEntityClient *)0x0) {
+      if (g_dynEntClientLists[(int)localClientNum][basis] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])",
                            "%s");
       }
-      pDVar3 = g_dynEntClientLists[(int)param_1][param_2] + param_3;
+      pDVar3 = g_dynEntClientLists[(int)localClientNum][basis] + listHead;
       if (pDVar3 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x717,ASSERT_TYPE_ASSERT,"(client)","%s");
       }
-      if (param_6 != (param_6 & pDVar3->flags)) {
+      if (requiredFlag != (requiredFlag & pDVar3->flags)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x719,ASSERT_TYPE_ASSERT,
                            "((requiredFlag == (client->flags & requiredFlag)))","%s");
       }
-      if ((param_7 & pDVar3->flags) != 0) {
+      if ((invalidFlag & pDVar3->flags) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x71a,ASSERT_TYPE_ASSERT,"((0 == (client->flags & invalidFlag)))","%s");
       }
-      uVar2 = 0x80000000 >> ((byte)param_3 & 0x1f);
-      if ((param_5->array[param_3 >> 5] & uVar2) != 0) {
+      uVar2 = 0x80000000 >> ((byte)listHead & 0x1f);
+      if ((testArray->array[listHead >> 5] & uVar2) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x71c,ASSERT_TYPE_ASSERT,"(!testArray.testBit( currentId ))","%s");
       }
-      param_5->array[param_3 >> 5] = param_5->array[param_3 >> 5] | uVar2;
-      if ((param_3 == param_4) && (pDVar3->clientNext != 0xffff)) {
+      testArray->array[listHead >> 5] = testArray->array[listHead >> 5] | uVar2;
+      if ((listHead == listTail) && (pDVar3->clientNext != 0xffff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                            0x722,ASSERT_TYPE_ASSERT,"(client->clientNext == 0xFFFF)","%s");
       }
       uVar1 = pDVar3->clientNext;
       if (pDVar3->clientNext == 0xffff) {
-        if (param_3 != param_4) {
+        if (listHead != listTail) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                              ,0x726,ASSERT_TYPE_ASSERT,"(currentId == listTail)","%s");
         }
         uVar1 = pDVar3->clientNext;
       }
-      param_3 = uVar1;
-    } while (param_3 != 0xffff);
+      listHead = uVar1;
+    } while (listHead != 0xffff);
   }
   return;
 }
@@ -5076,22 +5113,22 @@ DynEntCL_VerifyClientLists_CheckList
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEntCL_VerifyClientLists(LocalClientNum_t param_1)
+void __cdecl DynEntCL_VerifyClientLists(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   uint *puVar2;
   longlong lVar3;
   longlong lVar4;
-  DynEntityBasis DVar5;
-  longlong lVar6;
+  DynEntityBasis basis;
+  longlong lVar5;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
+  undefined1 auVar8 [64];
   
-  lVar6 = (longlong)(int)param_1 << 2;
-  DVar5 = DYNENT_BASIS_MODEL;
-  auVar9 = ZEXT1664((undefined1  [16])0x0);
+  lVar5 = (longlong)(int)localClientNum << 2;
+  basis = DYNENT_BASIS_MODEL;
+  auVar8 = ZEXT1664((undefined1  [16])0x0);
   while( true ) {
     lVar3 = 0x80;
     puVar2 = s_noEvictDynEntsDebugList.array;
@@ -5138,38 +5175,38 @@ void __cdecl DynEntCL_VerifyClientLists(LocalClientNum_t param_1)
       puVar2 = puVar2 + 0x10;
     } while (lVar3 != 0);
     DynEntCL_VerifyClientLists_CheckList
-              (param_1,DVar5,*(ushort *)((longlong)g_dynEntNoEvictClientHead[0] + lVar6),
-               *(ushort *)((longlong)g_dynEntNoEvictClientTail[0] + lVar6),
+              (localClientNum,basis,*(ushort *)((longlong)g_dynEntNoEvictClientHead[0] + lVar5),
+               *(ushort *)((longlong)g_dynEntNoEvictClientTail[0] + lVar5),
                &s_noEvictDynEntsDebugList,0x20,0x100);
     DynEntCL_VerifyClientLists_CheckList
-              (param_1,DVar5,*(ushort *)((longlong)g_dynEntHiddenClientHead[0] + lVar6),
-               *(ushort *)((longlong)g_dynEntHiddenClientTail[0] + lVar6),&s_hiddenDynEntsDebugList,
+              (localClientNum,basis,*(ushort *)((longlong)g_dynEntHiddenClientHead[0] + lVar5),
+               *(ushort *)((longlong)g_dynEntHiddenClientTail[0] + lVar5),&s_hiddenDynEntsDebugList,
                0x100,0x20);
     lVar4 = 0x100;
-    auVar8 = auVar9._0_16_;
+    auVar7 = auVar8._0_16_;
     lVar3 = 0;
-    auVar7 = auVar8;
+    auVar6 = auVar7;
     do {
       auVar1 = vpand_avx(*(undefined1 (*) [16])((longlong)s_hiddenDynEntsDebugList.array + lVar3),
                          *(undefined1 (*) [16])((longlong)s_noEvictDynEntsDebugList.array + lVar3));
-      auVar8 = vpor_avx(auVar1,auVar8);
+      auVar7 = vpor_avx(auVar1,auVar7);
       auVar1 = vpand_avx(*(undefined1 (*) [16])
                           ((longlong)s_hiddenDynEntsDebugList.array + lVar3 + 0x10),
                          *(undefined1 (*) [16])
                           ((longlong)s_noEvictDynEntsDebugList.array + lVar3 + 0x10));
-      auVar7 = vpor_avx(auVar1,auVar7);
+      auVar6 = vpor_avx(auVar1,auVar6);
       lVar4 = lVar4 + -1;
       lVar3 = lVar3 + 0x20;
     } while (lVar4 != 0);
-    auVar8 = vpor_avx(auVar8,auVar7);
-    auVar7 = vpsrldq_avx(auVar8,8);
-    auVar8 = vpor_avx(auVar8,auVar7);
-    auVar7 = vpsrldq_avx(auVar8,4);
-    auVar8 = vpor_avx(auVar8,auVar7);
-    if (auVar8._0_4_ != 0) break;
-    DVar5 = DVar5 + DYNENT_BASIS_BRUSH;
-    lVar6 = lVar6 + 2;
-    if (DYNENT_BASIS_BRUSH < DVar5) {
+    auVar7 = vpor_avx(auVar7,auVar6);
+    auVar6 = vpsrldq_avx(auVar7,8);
+    auVar7 = vpor_avx(auVar7,auVar6);
+    auVar6 = vpsrldq_avx(auVar7,4);
+    auVar7 = vpor_avx(auVar7,auVar6);
+    if (auVar7._0_4_ != 0) break;
+    basis = basis + DYNENT_BASIS_BRUSH;
+    lVar5 = lVar5 + 2;
+    if (DYNENT_BASIS_BRUSH < basis) {
       return;
     }
   }
@@ -5200,27 +5237,28 @@ void __cdecl DynEntCL_VerifyClientLists(LocalClientNum_t param_1)
 
 void __thiscall
 DynEntCL_Active_Iterator::Init
-          (DynEntCL_Active_Iterator *this,LocalClientNum_t param_1,DynEntityBasis param_2)
+          (DynEntCL_Active_Iterator *this,LocalClientNum_t localClientNum,DynEntityBasis filterBasis
+          )
 
 {
   uint uVar1;
   uint uVar2;
   
-  this->m_localClientNum = param_1;
-  if (param_2 == DYNENT_BASIS_COUNT) {
+  this->m_localClientNum = localClientNum;
+  if (filterBasis == DYNENT_BASIS_COUNT) {
     uVar2 = 2;
     uVar1 = 0;
   }
   else {
-    if (DYNENT_BASIS_BRUSH < param_2) {
+    if (DYNENT_BASIS_BRUSH < filterBasis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp",
                          0x747,ASSERT_TYPE_ASSERT,
                          "(unsigned)( filterBasis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                          "filterBasis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    uVar1 = (uint)param_2;
-    uVar2 = param_2 + 1;
+    uVar1 = (uint)filterBasis;
+    uVar2 = filterBasis + 1;
   }
   this->m_curBasis = uVar1;
   this->m_curBasisIterLimit = uVar2;
@@ -5259,8 +5297,8 @@ bool __thiscall DynEntCL_Active_Iterator::Advance(DynEntCL_Active_Iterator *this
   uint uVar4;
   DynEntityClient *pDVar5;
   uint uVar6;
-  DynEntityListId DVar7;
-  DynEntityDef *pDVar8;
+  DynEntityListId listId;
+  DynEntityDef *pDVar7;
   
   if (this->m_curBasis < this->m_curBasisIterLimit) {
     while( true ) {
@@ -5317,14 +5355,14 @@ bool __thiscall DynEntCL_Active_Iterator::Advance(DynEntCL_Active_Iterator *this
         if ((pDVar5->flags & 1) != 0) {
           uVar4 = pDVar5->dynEntDefId;
           uVar6 = this->m_curBasis;
-          DVar7 = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar4 >> 0x13);
-          pDVar8 = DynEnt_GetDef(DVar7,uVar4 & 0x7ffff,(DynEntityBasis)uVar6);
-          if (pDVar8 == (DynEntityDef *)0x0) {
+          listId = truncate_cast<enum_DynEntityListId,unsigned_int>(uVar4 >> 0x13);
+          pDVar7 = DynEnt_GetDef(listId,uVar4 & 0x7ffff,(DynEntityBasis)uVar6);
+          if (pDVar7 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.cpp"
                                ,0x761,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
           }
-          if (pDVar8->clientId[(int)this->m_localClientNum] == this->m_curIndex) {
+          if (pDVar7->clientId[(int)this->m_localClientNum] == this->m_curIndex) {
             return true;
           }
                     /* WARNING: Subroutine does not return */

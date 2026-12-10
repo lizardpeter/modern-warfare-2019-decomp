@@ -6,20 +6,20 @@ vec3_t * __cdecl SrgbGammaFromLinearFast(vec3_t *__return_storage_ptr__,vec3_t *
 
 {
   float fVar1;
-  float fVar2;
+  float max;
   
-  fVar2 = 1.0;
+  max = 1.0;
   fVar1 = I_fclamp(param_1->v[0],0.0,1.0);
   fVar1 = powf(fVar1,0.41666666);
-  fVar1 = I_fclamp(fVar1 * 1.055 - 0.055,0.0,fVar2);
+  fVar1 = I_fclamp(fVar1 * 1.055 - 0.055,0.0,max);
   __return_storage_ptr__->v[0] = fVar1;
-  fVar1 = I_fclamp(param_1->v[1],0.0,fVar2);
+  fVar1 = I_fclamp(param_1->v[1],0.0,max);
   fVar1 = powf(fVar1,0.41666666);
-  fVar1 = I_fclamp(fVar1 * 1.055 - 0.055,0.0,fVar2);
+  fVar1 = I_fclamp(fVar1 * 1.055 - 0.055,0.0,max);
   __return_storage_ptr__->v[1] = fVar1;
-  fVar1 = I_fclamp(param_1->v[2],0.0,fVar2);
+  fVar1 = I_fclamp(param_1->v[2],0.0,max);
   fVar1 = powf(fVar1,0.41666666);
-  fVar1 = I_fclamp(fVar1 * 1.055 - 0.055,0.0,fVar2);
+  fVar1 = I_fclamp(fVar1 * 1.055 - 0.055,0.0,max);
   __return_storage_ptr__->v[2] = fVar1;
   return __return_storage_ptr__;
 }
@@ -132,7 +132,7 @@ BlendColor_ColorBlend
 
 void __cdecl
 R_CompositePostfx_SetConstants_Pixelgrid
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   GfxBlendStateBits GVar1;
@@ -214,7 +214,7 @@ R_CompositePostfx_SetConstants_Pixelgrid
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_2d8;
-  psVar9 = param_2->displayCmds[7];
+  psVar9 = viewInfo->displayCmds[7];
   bVar3 = false;
   auVar13._0_12_ = ZEXT812(0);
   auVar13._12_4_ = 0;
@@ -407,7 +407,7 @@ R_CompositePostfx_SetConstants_Pixelgrid
       sVar5 = *psVar9;
     } while (sVar5 != 0);
   }
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   (pGVar2->input).consts[0x3f].v[0] = fVar10;
   *(float *)((longlong)(pGVar2->input).consts + 0x3f4) = local_2b0;
   *(float *)((longlong)(pGVar2->input).consts + 0x3f8) = local_2b4;
@@ -453,8 +453,8 @@ R_CompositePostfx_SetConstants_Pixelgrid
 
 void __cdecl
 R_CompositePostfx_SetConstants
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,bool param_4,
-          bool param_5,bool param_6,bool param_7)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          bool applyFilmGrain,bool shellshockValid,bool overlayValid,bool reticleValid)
 
 {
   GfxShellShockBlendType GVar1;
@@ -466,28 +466,28 @@ R_CompositePostfx_SetConstants
   GfxCmdBufContext local_28;
   
   local_res20 = 0.0;
-  if (param_4) {
+  if (applyFilmGrain) {
     local_res20 = 5.60519e-45;
   }
-  fVar4 = (float)((uint)param_4 << 2);
-  bVar3 = R_Lens_GetEnabled(param_2);
+  fVar4 = (float)((uint)applyFilmGrain << 2);
+  bVar3 = R_Lens_GetEnabled(viewInfo);
   if (bVar3) {
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
-    bVar3 = R_Lens_SetConstants(&local_28,param_2,param_3);
+    local_28.source = gfxContext->source;
+    local_28.state = gfxContext->state;
+    bVar3 = R_Lens_SetConstants(&local_28,viewInfo,data);
     if (!bVar3) {
       fVar4 = (float)((uint)fVar4 | 1);
       local_res20 = fVar4;
     }
   }
-  bVar3 = R_Lens_GetScopeEnabled(param_2);
+  bVar3 = R_Lens_GetScopeEnabled(viewInfo);
   if (bVar3) {
     fVar4 = (float)((uint)fVar4 | 2);
     local_res20 = fVar4;
   }
   fVar5 = fVar4;
-  if (param_5) {
-    GVar1 = (param_2->shellShock).blend;
+  if (shellshockValid) {
+    GVar1 = (viewInfo->shellShock).blend;
     if (GVar1 == GFX_SHELLSHOCK_BLEND_MIX) {
       local_res20 = (float)((uint)fVar4 | 8);
     }
@@ -500,39 +500,39 @@ R_CompositePostfx_SetConstants
       local_res20 = fVar5;
     }
   }
-  if (param_6) {
+  if (overlayValid) {
     bVar3 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_r_disableCompositeOverlays,"r_disableCompositeOverlays");
-    if (((!bVar3) && (param_2->displayCmds[6] != (short *)0x0)) &&
-       (*(short *)param_2->displayCmds[6] != 0)) {
+    if (((!bVar3) && (viewInfo->displayCmds[6] != (short *)0x0)) &&
+       (*(short *)viewInfo->displayCmds[6] != 0)) {
       fVar5 = (float)((uint)fVar5 | 0x20);
       local_res20 = fVar5;
     }
   }
-  if (param_2->displayCmds[7] != (void *)0x0) {
+  if (viewInfo->displayCmds[7] != (void *)0x0) {
     bVar3 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_r_disableCompositePixelgrid,"r_disableCompositePixelgrid");
     if (!bVar3) {
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
       fVar5 = (float)((uint)fVar5 | 0x40);
-      R_CompositePostfx_SetConstants_Pixelgrid(&local_28,param_2,param_3);
+      R_CompositePostfx_SetConstants_Pixelgrid(&local_28,viewInfo,data);
       local_res20 = fVar5;
     }
   }
-  if ((param_2->displayCmds[5] != (void *)0x0) && (param_7)) {
+  if ((viewInfo->displayCmds[5] != (void *)0x0) && (reticleValid)) {
     bVar3 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_r_disableReticleComposite,"r_disableReticleComposite");
     if (!bVar3) {
       local_res20 = (float)((uint)fVar5 | 0x80);
     }
   }
-  pGVar2 = param_1->source;
-  fVar4 = (param_2->shellShock).whiteFactor;
-  fVar5 = (param_2->shellShock).grabFactor;
+  pGVar2 = gfxContext->source;
+  fVar4 = (viewInfo->shellShock).whiteFactor;
+  fVar5 = (viewInfo->shellShock).grabFactor;
   (pGVar2->input).consts[0x8e].v[0] = local_res20;
-  local_28.source = param_1->source;
-  local_28.state = param_1->state;
+  local_28.source = gfxContext->source;
+  local_28.state = gfxContext->state;
   *(float *)((longlong)(pGVar2->input).consts + 0x8e4) = fVar5;
   *(float *)((longlong)(pGVar2->input).consts + 0x8e8) = fVar4;
   *(undefined4 *)((longlong)(pGVar2->input).consts + 0x8ec) = 0;
@@ -564,19 +564,19 @@ R_CompositePostfx_SetConstants
 
 void __cdecl
 R_CompositePostfx_CaptureShellShock
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,
-          R_RT_ColorHandle *param_7)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *srcShellshockRts,R_RT_ColorHandle *srcRt,R_RT_ColorHandle *scopeBufferRt
+          ,R_RT_ColorHandle *srcReticleRt)
 
 {
   R_RT_ColorHandle *pRVar1;
   ushort uVar2;
   uint uVar3;
-  bool bVar4;
-  R_RT_Surface *pRVar5;
-  int iVar6;
-  GfxCmdBufSourceState *pGVar7;
-  GfxCmdBufState *pGVar8;
+  bool reticleValid;
+  R_RT_Surface *pRVar4;
+  int iVar5;
+  GfxCmdBufSourceState *pGVar6;
+  GfxCmdBufState *pGVar7;
   undefined1 auStackY_338 [32];
   undefined1 local_2f8 [16];
   char *pcStack_2e8;
@@ -629,22 +629,22 @@ R_CompositePostfx_CaptureShellShock
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_338;
-  local_2b0 = param_5;
-  local_2b8 = param_6;
-  iVar6 = 1 - shellshockBufferIndex[(int)param_2->clientIndex];
-  pRVar1 = param_4 + shellshockBufferIndex[(int)param_2->clientIndex];
+  local_2b0 = srcRt;
+  local_2b8 = scopeBufferRt;
+  iVar5 = 1 - shellshockBufferIndex[(int)viewInfo->clientIndex];
+  pRVar1 = srcShellshockRts + shellshockBufferIndex[(int)viewInfo->clientIndex];
   local_160.m_surfaceID = *(ushort *)&pRVar1->field_0x0;
   local_160._2_6_ = *(undefined6 *)&pRVar1->field_0x2;
   local_160.m_tracking.m_allocCounter = *(uint *)&pRVar1->field_0x8;
   local_160.m_tracking._4_4_ = *(undefined4 *)&pRVar1->field_0xc;
   local_160.m_tracking.m_name = *(char **)&pRVar1->field_0x10;
   local_160.m_tracking.m_location = *(char **)&pRVar1->field_0x18;
-  pRVar1 = param_4 + iVar6;
+  pRVar1 = srcShellshockRts + iVar5;
   local_2f8._0_8_ = *(undefined8 *)pRVar1;
   local_2f8._8_8_ = *(undefined8 *)&pRVar1->field_0x8;
   pcStack_2e8 = *(char **)&pRVar1->field_0x10;
   pcStack_2e0 = *(char **)&pRVar1->field_0x18;
-  if ((param_2->shellShock).capture != 0) {
+  if ((viewInfo->shellShock).capture != 0) {
     local_2a8 = (GfxCmdBufSourceState *)local_2f8._0_8_;
     pGStack_2a0 = (GfxCmdBufState *)local_2f8._8_8_;
     pcStack_298 = pcStack_2e8;
@@ -661,29 +661,29 @@ R_CompositePostfx_CaptureShellShock
         auStack_2c8._0_8_ = pcStack_298;
         auStack_2c8._8_8_ = pcStack_290;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1->state,(R_RT_Handle *)&local_2d8,0xffffffff,
+                  ((CmdBufState *)gfxContext->state,(R_RT_Handle *)&local_2d8,0xffffffff,
                    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_HW_FlushResourceTransitions((CmdBufState *)param_1->state);
+        R_HW_FlushResourceTransitions((CmdBufState *)gfxContext->state);
         local_160.m_surfaceID = 0;
         local_160._2_6_ = 0;
-        pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2f8);
-        local_160.m_tracking.m_allocCounter = (uint)(pRVar5->m_image).m_base.width;
-        pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2f8);
+        pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2f8);
+        local_160.m_tracking.m_allocCounter = (uint)(pRVar4->m_image).m_base.width;
+        pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_2f8);
         local_2d8 = local_2a8;
         pGStack_2d0 = pGStack_2a0;
         auStack_2c8._8_8_ = pcStack_290;
         auStack_2c8._0_8_ = pcStack_298;
-        local_160.m_tracking._4_2_ = (pRVar5->m_image).m_base.height;
+        local_160.m_tracking._4_2_ = (pRVar4->m_image).m_base.height;
         local_160.m_tracking._6_2_ = 0;
-        pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_2d8);
-        uVar2 = (pRVar5->m_image).m_base.height;
-        pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_2d8);
+        pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_2d8);
+        uVar2 = (pRVar4->m_image).m_base.height;
+        pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_2d8);
         R_SetRenderTargetSize
-                  (param_1->source,(uint)(pRVar5->m_image).m_base.width,(uint)uVar2,
+                  (gfxContext->source,(uint)(pRVar4->m_image).m_base.width,(uint)uVar2,
                    GFX_USE_VIEWPORT_FOR_VIEW);
-        pGVar7 = param_1->source;
-        pGVar8 = param_1->state;
+        pGVar6 = gfxContext->source;
+        pGVar7 = gfxContext->state;
         local_2f8._0_8_ = local_2a8;
         local_2f8._8_8_ = pGStack_2a0;
         pcStack_2e8 = pcStack_298;
@@ -742,23 +742,23 @@ R_CompositePostfx_CaptureShellShock
         RStack_90._8_8_ = RStack_180._8_8_;
         RStack_90._16_8_ = RStack_180._16_8_;
         RStack_90._24_8_ = RStack_180._24_8_;
-        local_2f8._0_8_ = pGVar7;
-        local_2f8._8_8_ = pGVar8;
+        local_2f8._0_8_ = pGVar6;
+        local_2f8._8_8_ = pGVar7;
         R_SetRenderTargetsInternal
                   ((GfxCmdBufContext *)local_2f8,(R_RT_Group *)local_138,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_composite_postfx.cpp(332)");
-        bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)param_7);
-        local_2f8._0_8_ = pGVar7;
-        local_2f8._8_8_ = pGVar8;
+        reticleValid = R_RT_Handle::IsValid((R_RT_Handle *)srcReticleRt);
+        local_2f8._0_8_ = pGVar6;
+        local_2f8._8_8_ = pGVar7;
         R_CompositePostfx_SetConstants
-                  ((GfxCmdBufContext *)local_2f8,param_2,param_3,false,
-                   (param_2->shellShock).blendCapture,false,bVar4);
-        local_288._0_2_ = *(ushort *)&param_7->field_0x0;
-        local_288._2_6_ = *(undefined6 *)&param_7->field_0x2;
-        pGStack_280._0_4_ = *(uint *)&param_7->field_0x8;
-        pGStack_280._4_4_ = *(undefined4 *)&param_7->field_0xc;
-        pcStack_278 = *(char **)&param_7->field_0x10;
-        pcStack_270 = *(char **)&param_7->field_0x18;
+                  ((GfxCmdBufContext *)local_2f8,viewInfo,data,false,
+                   (viewInfo->shellShock).blendCapture,false,reticleValid);
+        local_288._0_2_ = *(ushort *)&srcReticleRt->field_0x0;
+        local_288._2_6_ = *(undefined6 *)&srcReticleRt->field_0x2;
+        pGStack_280._0_4_ = *(uint *)&srcReticleRt->field_0x8;
+        pGStack_280._4_4_ = *(undefined4 *)&srcReticleRt->field_0xc;
+        pcStack_278 = *(char **)&srcReticleRt->field_0x10;
+        pcStack_270 = *(char **)&srcReticleRt->field_0x18;
         local_248._0_8_ = *(undefined8 *)local_2b8;
         local_248._8_8_ = *(undefined8 *)&local_2b8->field_0x8;
         local_248._16_8_ = *(undefined8 *)&local_2b8->field_0x10;
@@ -772,21 +772,21 @@ R_CompositePostfx_CaptureShellShock
         pGStack_260._4_4_ = *(undefined4 *)&local_2b0->field_0xc;
         pcStack_258 = *(char **)&local_2b0->field_0x10;
         pcStack_250 = *(char **)&local_2b0->field_0x18;
-        local_2f8._0_8_ = pGVar7;
-        local_2f8._8_8_ = pGVar8;
+        local_2f8._0_8_ = pGVar6;
+        local_2f8._8_8_ = pGVar7;
         R_CompositePostfx_Apply
-                  ((GfxCmdBufContext *)local_2f8,param_2,(GfxViewport *)&local_160,
-                   (R_RT_ColorHandle *)&local_268,&local_248,param_4,(R_RT_ColorHandle *)&local_2d8,
-                   (R_RT_ColorHandle *)&local_288);
+                  ((GfxCmdBufContext *)local_2f8,viewInfo,(GfxViewport *)&local_160,
+                   (R_RT_ColorHandle *)&local_268,&local_248,srcShellshockRts,
+                   (R_RT_ColorHandle *)&local_2d8,(R_RT_ColorHandle *)&local_288);
         local_268 = local_2a8;
         pGStack_260 = pGStack_2a0;
         pcStack_258 = pcStack_298;
         pcStack_250 = pcStack_290;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1->state,(R_RT_Handle *)&local_268,0xffffffff,
+                  ((CmdBufState *)gfxContext->state,(R_RT_Handle *)&local_268,0xffffffff,
                    D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_HW_FlushResourceTransitions((CmdBufState *)param_1->state);
+        R_HW_FlushResourceTransitions((CmdBufState *)gfxContext->state);
         goto LAB_140ab0755;
       }
       uVar3 = local_2f8._8_4_;
@@ -798,7 +798,7 @@ R_CompositePostfx_CaptureShellShock
     }
   }
 LAB_140ab0755:
-  shellshockBufferIndex[(int)param_2->clientIndex] = iVar6;
+  shellshockBufferIndex[(int)viewInfo->clientIndex] = iVar5;
   return;
 }
 
@@ -834,9 +834,10 @@ LAB_140ab0755:
 
 void __cdecl
 R_CompositePostfx_Apply
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxViewport *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,
-          R_RT_ColorHandle *param_7,R_RT_ColorHandle *param_8)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxViewport *viewport,
+          R_RT_ColorHandle *srcRt,R_RT_ColorHandle *srcScopeBufferRt,
+          R_RT_ColorHandle *srcShellshockRts,R_RT_ColorHandle *srcOverlayRt,
+          R_RT_ColorHandle *srcReticleRt)
 
 {
   R_RT_ColorHandle *pRVar1;
@@ -853,16 +854,16 @@ R_CompositePostfx_Apply
   char *pcStack_38;
   char *pcStack_30;
   
-  pRVar1 = param_6 + shellshockBufferIndex[(int)param_2->clientIndex];
+  pRVar1 = srcShellshockRts + shellshockBufferIndex[(int)viewInfo->clientIndex];
   local_48._0_8_ = *(undefined8 *)pRVar1;
   local_48._8_8_ = *(undefined8 *)&pRVar1->field_0x8;
   pcStack_38 = *(char **)&pRVar1->field_0x10;
   pcStack_30 = *(char **)&pRVar1->field_0x18;
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-  bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)param_5);
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)srcRt);
+  bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)srcScopeBufferRt);
   pGVar8 = rgp.blackImage;
   if (bVar4) {
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcScopeBufferRt);
     pGVar8 = &(pRVar6->m_image).m_base;
   }
   if (local_48._0_2_ == 0) {
@@ -878,19 +879,19 @@ R_CompositePostfx_Apply
     pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_48);
     pGVar7 = &(pRVar6->m_image).m_base;
   }
-  bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)param_7);
+  bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)srcOverlayRt);
   pGVar9 = rgp.blackImage;
   if (bVar4) {
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcOverlayRt);
     pGVar9 = &(pRVar6->m_image).m_base;
   }
-  bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)param_8);
+  bVar4 = R_RT_Handle::IsValid((R_RT_Handle *)srcReticleRt);
   pGVar10 = rgp.blackImage;
   if (bVar4) {
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)param_8);
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcReticleRt);
     pGVar10 = &(pRVar6->m_image).m_base;
   }
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -902,7 +903,7 @@ R_CompositePostfx_Apply
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar2->input).codeImages[4] = &(pRVar5->m_image).m_base;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -914,7 +915,7 @@ R_CompositePostfx_Apply
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar2->input).codeImages[0x17] = pGVar8;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -926,7 +927,7 @@ R_CompositePostfx_Apply
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar2->input).codeImages[0x18] = pGVar7;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -938,7 +939,7 @@ R_CompositePostfx_Apply
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar2->input).codeImages[0x19] = pGVar9;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -949,14 +950,14 @@ R_CompositePostfx_Apply
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_48._0_8_ = param_1->source;
-  local_48._8_8_ = param_1->state;
+  local_48._0_8_ = gfxContext->source;
+  local_48._8_8_ = gfxContext->state;
   (pGVar2->input).codeImages[0x1a] = pGVar10;
   RB_ViewportFilterDirectInternal
-            ((GfxCmdBufContext *)local_48,rgp.compositePostfxMaterial,0xffffffff,param_3,0.0,0.0,
-             (float)param_3->width,(float)param_3->height,0.0,0.0,1.0,1.0,
+            ((GfxCmdBufContext *)local_48,rgp.compositePostfxMaterial,0xffffffff,viewport,0.0,0.0,
+             (float)viewport->width,(float)viewport->height,0.0,0.0,1.0,1.0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_composite_postfx.cpp(360)");
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -968,7 +969,7 @@ R_CompositePostfx_Apply
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar2->input).codeImages[4] = (GfxImage *)0x0;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -980,7 +981,7 @@ R_CompositePostfx_Apply
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar2->input).codeImages[0x17] = (GfxImage *)0x0;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   if (pGVar2 != (GfxCmdBufSourceState *)0x0) {
     if (pGVar2 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
@@ -988,7 +989,7 @@ R_CompositePostfx_Apply
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
     (pGVar2->input).codeImages[0x18] = (GfxImage *)0x0;
-    pGVar2 = param_1->source;
+    pGVar2 = gfxContext->source;
     if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -999,7 +1000,7 @@ R_CompositePostfx_Apply
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    pGVar3 = param_1->source;
+    pGVar3 = gfxContext->source;
     (pGVar2->input).codeImages[0x19] = (GfxImage *)0x0;
     if (pGVar3 != (GfxCmdBufSourceState *)0x0) {
       if (pGVar3 != (GfxCmdBufSourceState *)0xfffffffffffff900) {

@@ -2,16 +2,16 @@
 
 // 141D38940  CG_UsedDObjCalcPose  (cgame/cg_pose_utils.cpp:6)
 
-void __cdecl CG_UsedDObjCalcPose(cpose_t *param_1)
+void __cdecl CG_UsedDObjCalcPose(cpose_t *pose)
 
 {
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose_utils.cpp",7,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if (param_1->cullIn == '\0') {
-    param_1->cullIn = '\x01';
+  if (pose->cullIn == '\0') {
+    pose->cullIn = '\x01';
   }
   return;
 }
@@ -19,15 +19,15 @@ void __cdecl CG_UsedDObjCalcPose(cpose_t *param_1)
 
 // 141D388D0  CG_CullIn  (cgame/cg_pose_utils.cpp:16)
 
-void __cdecl CG_CullIn(cpose_t *param_1)
+void __cdecl CG_CullIn(cpose_t *pose)
 
 {
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose_utils.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  param_1->cullIn = '\x02';
+  pose->cullIn = '\x02';
   return;
 }
 

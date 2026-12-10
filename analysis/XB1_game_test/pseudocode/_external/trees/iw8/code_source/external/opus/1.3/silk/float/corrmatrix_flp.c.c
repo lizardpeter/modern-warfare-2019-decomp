@@ -2,23 +2,22 @@
 
 // 143539800  silk_corrVector_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/corrmatrix_flp.c:46)
 
-void __cdecl
-silk_corrVector_FLP(float *param_1,float *param_2,int param_3,int param_4,float *param_5)
+void __cdecl silk_corrVector_FLP(float *x,float *t,int L,int Order,float *Xt)
 
 {
   double dVar1;
   longlong lVar2;
-  float *pfVar3;
+  float *data1;
   
-  if (0 < param_4) {
+  if (0 < Order) {
     lVar2 = 0;
-    pfVar3 = param_1 + (param_4 + -1);
+    data1 = x + (Order + -1);
     do {
-      dVar1 = silk_inner_product_FLP(pfVar3,param_2,param_3);
-      param_5[lVar2] = (float)dVar1;
+      dVar1 = silk_inner_product_FLP(data1,t,L);
+      Xt[lVar2] = (float)dVar1;
       lVar2 = lVar2 + 1;
-      pfVar3 = pfVar3 + -1;
-    } while (lVar2 < param_4);
+      data1 = data1 + -1;
+    } while (lVar2 < Order);
   }
   return;
 }
@@ -26,155 +25,155 @@ silk_corrVector_FLP(float *param_1,float *param_2,int param_3,int param_4,float 
 
 // 143539180  silk_corrMatrix_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/corrmatrix_flp.c:65)
 
-void __cdecl silk_corrMatrix_FLP(float *param_1,int param_2,int param_3,float *param_4)
+void __cdecl silk_corrMatrix_FLP(float *x,int L,int Order,float *XX)
 
 {
+  float *data;
   float *pfVar1;
-  float *pfVar2;
-  uint uVar3;
-  int iVar4;
-  longlong lVar5;
-  ulonglong uVar6;
-  float *pfVar7;
-  int iVar8;
-  float *pfVar9;
+  uint uVar2;
+  int iVar3;
+  longlong lVar4;
+  ulonglong uVar5;
+  float *pfVar6;
+  int iVar7;
+  float *pfVar8;
+  int iVar9;
   int iVar10;
-  int iVar11;
+  float *pfVar11;
   float *pfVar12;
   float *pfVar13;
-  float *pfVar14;
-  longlong lVar15;
-  float *pfVar16;
-  int iVar17;
-  double dVar18;
-  float fVar19;
+  longlong lVar14;
+  float *pfVar15;
+  int iVar16;
+  double dVar17;
+  float fVar18;
   int local_res8;
   int local_res18;
   
-  pfVar1 = param_1 + (param_3 + -1);
-  dVar18 = silk_energy_FLP(pfVar1,param_2);
-  iVar8 = 1;
-  *param_4 = (float)dVar18;
-  if (1 < param_3) {
-    if (4 < param_3) {
-      pfVar9 = pfVar1 + (longlong)param_2 + -3;
-      lVar15 = (longlong)(param_3 * 4) + 4;
-      pfVar7 = pfVar1 + -3;
-      lVar5 = (longlong)(param_3 * 3) + 3;
-      pfVar12 = param_4 + lVar5;
-      uVar3 = (param_3 - 5U >> 2) + 1;
-      uVar6 = (ulonglong)uVar3;
-      iVar8 = uVar3 * 4 + 1;
+  data = x + (Order + -1);
+  dVar17 = silk_energy_FLP(data,L);
+  iVar7 = 1;
+  *XX = (float)dVar17;
+  if (1 < Order) {
+    if (4 < Order) {
+      pfVar8 = data + (longlong)L + -3;
+      lVar14 = (longlong)(Order * 4) + 4;
+      pfVar6 = data + -3;
+      lVar4 = (longlong)(Order * 3) + 3;
+      pfVar11 = XX + lVar4;
+      uVar2 = (Order - 5U >> 2) + 1;
+      uVar5 = (ulonglong)uVar2;
+      iVar7 = uVar2 * 4 + 1;
       do {
-        dVar18 = dVar18 + (double)(pfVar7[2] * pfVar7[2] - pfVar9[2] * pfVar9[2]);
-        pfVar12[(param_3 - lVar5) + 1] = (float)dVar18;
-        dVar18 = dVar18 + (double)(pfVar7[1] * pfVar7[1] - pfVar9[1] * pfVar9[1]);
-        pfVar12[(param_3 * 2 - lVar5) + 2] = (float)dVar18;
-        dVar18 = dVar18 + (double)(*pfVar7 * *pfVar7 - *pfVar9 * *pfVar9);
-        *pfVar12 = (float)dVar18;
-        dVar18 = dVar18 + (double)(pfVar7[-1] * pfVar7[-1] - pfVar9[-1] * pfVar9[-1]);
-        pfVar12[lVar15 - lVar5] = (float)dVar18;
-        pfVar12 = pfVar12 + lVar15;
-        pfVar7 = pfVar7 + -4;
-        pfVar9 = pfVar9 + -4;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        dVar17 = dVar17 + (double)(pfVar6[2] * pfVar6[2] - pfVar8[2] * pfVar8[2]);
+        pfVar11[(Order - lVar4) + 1] = (float)dVar17;
+        dVar17 = dVar17 + (double)(pfVar6[1] * pfVar6[1] - pfVar8[1] * pfVar8[1]);
+        pfVar11[(Order * 2 - lVar4) + 2] = (float)dVar17;
+        dVar17 = dVar17 + (double)(*pfVar6 * *pfVar6 - *pfVar8 * *pfVar8);
+        *pfVar11 = (float)dVar17;
+        dVar17 = dVar17 + (double)(pfVar6[-1] * pfVar6[-1] - pfVar8[-1] * pfVar8[-1]);
+        pfVar11[lVar14 - lVar4] = (float)dVar17;
+        pfVar11 = pfVar11 + lVar14;
+        pfVar6 = pfVar6 + -4;
+        pfVar8 = pfVar8 + -4;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    if (iVar8 < param_3) {
-      pfVar9 = pfVar1 + -(longlong)iVar8;
-      pfVar12 = param_4 + (param_3 + 1) * iVar8;
-      uVar6 = (ulonglong)(uint)(param_3 - iVar8);
-      pfVar7 = pfVar1 + ((longlong)param_2 - (longlong)iVar8);
+    if (iVar7 < Order) {
+      pfVar8 = data + -(longlong)iVar7;
+      pfVar11 = XX + (Order + 1) * iVar7;
+      uVar5 = (ulonglong)(uint)(Order - iVar7);
+      pfVar6 = data + ((longlong)L - (longlong)iVar7);
       do {
-        dVar18 = dVar18 + (double)(*pfVar9 * *pfVar9 - *pfVar7 * *pfVar7);
-        *pfVar12 = (float)dVar18;
-        pfVar12 = pfVar12 + (param_3 + 1);
-        pfVar7 = pfVar7 + -1;
-        pfVar9 = pfVar9 + -1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        dVar17 = dVar17 + (double)(*pfVar8 * *pfVar8 - *pfVar6 * *pfVar6);
+        *pfVar11 = (float)dVar17;
+        pfVar11 = pfVar11 + (Order + 1);
+        pfVar6 = pfVar6 + -1;
+        pfVar8 = pfVar8 + -1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
   }
-  pfVar7 = param_1 + (param_3 + -2);
+  pfVar6 = x + (Order + -2);
   local_res8 = 1;
-  if (1 < param_3) {
-    local_res18 = param_3 * 3;
-    lVar5 = (longlong)pfVar7 + (-8 - (longlong)pfVar1);
-    pfVar9 = param_4;
-    pfVar12 = param_4;
+  if (1 < Order) {
+    local_res18 = Order * 3;
+    lVar4 = (longlong)pfVar6 + (-8 - (longlong)data);
+    pfVar8 = XX;
+    pfVar11 = XX;
     do {
-      pfVar12 = pfVar12 + param_3;
-      pfVar9 = pfVar9 + 1;
-      dVar18 = silk_inner_product_FLP(pfVar1,pfVar7,param_2);
-      iVar8 = 1;
-      *pfVar12 = (float)dVar18;
-      *pfVar9 = (float)dVar18;
-      lVar15 = 1;
-      iVar10 = param_3 - local_res8;
-      if (1 < iVar10) {
-        if (4 < iVar10) {
-          iVar11 = param_3 * 3 + 3 + local_res8;
-          lVar15 = (ulonglong)((iVar10 - 5U >> 2) + 1) * 4 + 1;
-          pfVar13 = pfVar1 + -2;
-          pfVar14 = pfVar1 + (longlong)param_2 + -2;
-          iVar17 = local_res18;
+      pfVar11 = pfVar11 + Order;
+      pfVar8 = pfVar8 + 1;
+      dVar17 = silk_inner_product_FLP(data,pfVar6,L);
+      iVar7 = 1;
+      *pfVar11 = (float)dVar17;
+      *pfVar8 = (float)dVar17;
+      lVar14 = 1;
+      iVar9 = Order - local_res8;
+      if (1 < iVar9) {
+        if (4 < iVar9) {
+          iVar10 = Order * 3 + 3 + local_res8;
+          lVar14 = (ulonglong)((iVar9 - 5U >> 2) + 1) * 4 + 1;
+          pfVar12 = data + -2;
+          pfVar13 = data + (longlong)L + -2;
+          iVar16 = local_res18;
           do {
-            dVar18 = dVar18 + (double)(*(float *)((longlong)pfVar13 + lVar5 + 0xc) * pfVar13[1] -
-                                      *(float *)(lVar5 + 0xc + (longlong)pfVar14) * pfVar14[1]);
-            fVar19 = (float)dVar18;
-            pfVar16 = pfVar14 + -4;
-            param_4[(iVar17 - param_3) + iVar8] = fVar19;
-            param_4[(-1 - param_3) * 2 + iVar11] = fVar19;
-            dVar18 = dVar18 + (double)(*(float *)((longlong)pfVar13 + lVar5 + 8) * *pfVar13 -
-                                      *(float *)(lVar5 + 0x18 + (longlong)pfVar16) * *pfVar14);
-            fVar19 = (float)dVar18;
-            param_4[(longlong)(iVar17 + iVar8) + 1] = fVar19;
-            param_4[~param_3 + iVar11] = fVar19;
-            dVar18 = dVar18 + (double)(*(float *)((longlong)pfVar13 + lVar5 + 4) * pfVar13[-1] -
-                                      *(float *)(lVar5 + 0x14 + (longlong)pfVar16) * pfVar14[-1]);
-            fVar19 = (float)dVar18;
-            param_4[(longlong)(param_3 + iVar17 + iVar8) + 2] = fVar19;
-            param_4[iVar11] = fVar19;
-            iVar4 = param_3 * 2 + iVar17;
-            iVar17 = iVar17 + param_3 * 4;
-            iVar4 = iVar4 + iVar8;
-            iVar8 = iVar8 + 4;
-            dVar18 = dVar18 + (double)(*(float *)((longlong)pfVar13 + lVar5) * pfVar13[-2] -
-                                      *(float *)(lVar5 + 0x10 + (longlong)pfVar16) * pfVar14[-2]);
-            param_4[(longlong)iVar4 + 3] = (float)dVar18;
-            iVar4 = param_3 + 1 + iVar11;
-            iVar11 = iVar11 + param_3 * 4 + 4;
-            param_4[iVar4] = (float)dVar18;
-            pfVar13 = pfVar13 + -4;
-            pfVar14 = pfVar16;
-          } while (iVar8 < iVar10 + -3);
+            dVar17 = dVar17 + (double)(*(float *)((longlong)pfVar12 + lVar4 + 0xc) * pfVar12[1] -
+                                      *(float *)(lVar4 + 0xc + (longlong)pfVar13) * pfVar13[1]);
+            fVar18 = (float)dVar17;
+            pfVar15 = pfVar13 + -4;
+            XX[(iVar16 - Order) + iVar7] = fVar18;
+            XX[(-1 - Order) * 2 + iVar10] = fVar18;
+            dVar17 = dVar17 + (double)(*(float *)((longlong)pfVar12 + lVar4 + 8) * *pfVar12 -
+                                      *(float *)(lVar4 + 0x18 + (longlong)pfVar15) * *pfVar13);
+            fVar18 = (float)dVar17;
+            XX[(longlong)(iVar16 + iVar7) + 1] = fVar18;
+            XX[~Order + iVar10] = fVar18;
+            dVar17 = dVar17 + (double)(*(float *)((longlong)pfVar12 + lVar4 + 4) * pfVar12[-1] -
+                                      *(float *)(lVar4 + 0x14 + (longlong)pfVar15) * pfVar13[-1]);
+            fVar18 = (float)dVar17;
+            XX[(longlong)(Order + iVar16 + iVar7) + 2] = fVar18;
+            XX[iVar10] = fVar18;
+            iVar3 = Order * 2 + iVar16;
+            iVar16 = iVar16 + Order * 4;
+            iVar3 = iVar3 + iVar7;
+            iVar7 = iVar7 + 4;
+            dVar17 = dVar17 + (double)(*(float *)((longlong)pfVar12 + lVar4) * pfVar12[-2] -
+                                      *(float *)(lVar4 + 0x10 + (longlong)pfVar15) * pfVar13[-2]);
+            XX[(longlong)iVar3 + 3] = (float)dVar17;
+            iVar3 = Order + 1 + iVar10;
+            iVar10 = iVar10 + Order * 4 + 4;
+            XX[iVar3] = (float)dVar17;
+            pfVar12 = pfVar12 + -4;
+            pfVar13 = pfVar15;
+          } while (iVar7 < iVar9 + -3);
         }
-        if (iVar8 < iVar10) {
-          pfVar13 = pfVar1 + -lVar15;
-          iVar17 = (local_res8 + iVar8) * param_3;
-          pfVar14 = pfVar1 + (param_2 - lVar15);
-          pfVar16 = param_4 + ((param_3 + 1) * iVar8 + local_res8);
+        if (iVar7 < iVar9) {
+          pfVar12 = data + -lVar14;
+          iVar16 = (local_res8 + iVar7) * Order;
+          pfVar13 = data + (L - lVar14);
+          pfVar15 = XX + ((Order + 1) * iVar7 + local_res8);
           do {
-            pfVar2 = (float *)((longlong)pfVar13 + lVar5 + 8);
-            fVar19 = *pfVar13;
-            iVar11 = iVar17 + iVar8;
-            iVar8 = iVar8 + 1;
+            pfVar1 = (float *)((longlong)pfVar12 + lVar4 + 8);
+            fVar18 = *pfVar12;
+            iVar10 = iVar16 + iVar7;
+            iVar7 = iVar7 + 1;
+            pfVar12 = pfVar12 + -1;
+            dVar17 = dVar17 + (double)(*pfVar1 * fVar18 -
+                                      *(float *)(lVar4 + 8 + (longlong)pfVar13) * *pfVar13);
+            iVar16 = iVar16 + Order;
             pfVar13 = pfVar13 + -1;
-            dVar18 = dVar18 + (double)(*pfVar2 * fVar19 -
-                                      *(float *)(lVar5 + 8 + (longlong)pfVar14) * *pfVar14);
-            iVar17 = iVar17 + param_3;
-            pfVar14 = pfVar14 + -1;
-            param_4[iVar11] = (float)dVar18;
-            *pfVar16 = (float)dVar18;
-            pfVar16 = pfVar16 + (param_3 + 1);
-          } while (iVar8 < iVar10);
+            XX[iVar10] = (float)dVar17;
+            *pfVar15 = (float)dVar17;
+            pfVar15 = pfVar15 + (Order + 1);
+          } while (iVar7 < iVar9);
         }
       }
-      pfVar7 = pfVar7 + -1;
+      pfVar6 = pfVar6 + -1;
       local_res8 = local_res8 + 1;
-      local_res18 = local_res18 + param_3;
-      lVar5 = lVar5 + -4;
-    } while (local_res8 < param_3);
+      local_res18 = local_res18 + Order;
+      lVar4 = lVar4 + -4;
+    } while (local_res8 < Order);
   }
   return;
 }

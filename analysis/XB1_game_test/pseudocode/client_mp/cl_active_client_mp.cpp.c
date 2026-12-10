@@ -15,8 +15,8 @@
 
 void __thiscall
 ClActiveClientMP::AllocSnapshotMemory
-          (ClActiveClientMP *this,HunkUser *param_1,int param_2,int param_3,int param_4,int param_5,
-          uint param_6)
+          (ClActiveClientMP *this,HunkUser *hunkUser,int packetBackupCount,int maxLocalClients,
+          int maxClients,int maxAgents,uint scriptedCameraCount)
 
 {
   int iVar1;
@@ -36,12 +36,12 @@ ClActiveClientMP::AllocSnapshotMemory
   playerState_s *ppVar15;
   BgScriptedCameraState *pBVar16;
   
-  if (param_3 == 0) {
+  if (maxLocalClients == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0x2b,ASSERT_TYPE_ASSERT,"(maxLocalClients)","%s");
   }
-  if (param_4 == 0) {
+  if (maxClients == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0x2c,ASSERT_TYPE_ASSERT,"(maxClients)","%s");
@@ -66,11 +66,11 @@ ClActiveClientMP::AllocSnapshotMemory
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0x31,ASSERT_TYPE_ASSERT,"(!this->parseAgents)","%s");
   }
-  this->parseSnapshotCount = param_2;
-  this->parseOmnvarsCount = param_2;
-  this->parseClientsCount = param_2 * param_4;
-  this->parseAgentsCount = param_2 * param_5;
-  this->parseEntitiesCount = param_2 * 600;
+  this->parseSnapshotCount = packetBackupCount;
+  this->parseOmnvarsCount = packetBackupCount;
+  this->parseClientsCount = packetBackupCount * maxClients;
+  this->parseAgentsCount = packetBackupCount * maxAgents;
+  this->parseEntitiesCount = packetBackupCount * 600;
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -79,7 +79,7 @@ ClActiveClientMP::AllocSnapshotMemory
   iVar1 = this->parseSnapshotCount;
   uVar7 = this->parseEntitiesCount;
   uVar2 = this->parseClientsCount;
-  this->parseWeaponMapEntriesCount = (uint)BgWeaponMap::ms_runtimeSize * param_2;
+  this->parseWeaponMapEntriesCount = (uint)BgWeaponMap::ms_runtimeSize * packetBackupCount;
   iVar5 = this->parseAgentsCount * 0xfc;
   uVar6 = BG_Omnvar_PerSnapCount();
   uVar3 = this->parseWeaponMapEntriesCount;
@@ -88,34 +88,34 @@ ClActiveClientMP::AllocSnapshotMemory
              "ClActiveClientMP::AllocSnapshotMemory: %i kb (pb %i) [Snapshot %i, Entity %i, Client %i, Agent %i, Omnvar %i, WeaponMap %i]\n"
             );
   pCVar8 = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)(iVar1 * 0x17288),8,"ClActiveClientMP::AllocSnapshotMemory")
-  ;
+                     (hunkUser,(longlong)(iVar1 * 0x17288),8,"ClActiveClientMP::AllocSnapshotMemory"
+                     );
   this->snapshots = pCVar8;
   peVar9 = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)(int)(uVar7 * 0xf8),4,
+                     (hunkUser,(longlong)(int)(uVar7 * 0xf8),4,
                       "ClActiveClientMP::AllocSnapshotMemory");
   this->parseEntities = peVar9;
   pcVar10 = Mem_HunkUser_AllocInternal
-                      (param_1,(longlong)(int)(uVar2 * 0x198),4,
+                      (hunkUser,(longlong)(int)(uVar2 * 0x198),4,
                        "ClActiveClientMP::AllocSnapshotMemory");
   this->parseClients = pcVar10;
   paVar11 = (agentState_s *)0x0;
   if (iVar5 != 0) {
     paVar11 = Mem_HunkUser_AllocInternal
-                        (param_1,(longlong)iVar5,4,"ClActiveClientMP::AllocSnapshotMemory");
+                        (hunkUser,(longlong)iVar5,4,"ClActiveClientMP::AllocSnapshotMemory");
   }
   this->parseAgents = paVar11;
   pOVar12 = Mem_HunkUser_AllocInternal
-                      (param_1,(longlong)(int)(uVar6 * uVar4 * 8),4,
+                      (hunkUser,(longlong)(int)(uVar6 * uVar4 * 8),4,
                        "ClActiveClientMP::AllocSnapshotMemory");
   this->parseOmnvars = pOVar12;
   pWVar13 = Mem_HunkUser_AllocInternal
-                      (param_1,(longlong)(int)(uVar3 * 0x3e),4,
+                      (hunkUser,(longlong)(int)(uVar3 * 0x3e),4,
                        "ClActiveClientMP::AllocSnapshotMemory");
   this->parseWeaponMapEntries = pWVar13;
-  this->parseUmbraGateStatesCount = param_2;
+  this->parseUmbraGateStatesCount = packetBackupCount;
   pbVar14 = Mem_HunkUser_AllocInternal
-                      (param_1,(ulonglong)(uint)param_2 * 0x30,4,
+                      (hunkUser,(ulonglong)(uint)packetBackupCount * 0x30,4,
                        "ClActiveClientMP::AllocSnapshotMemory");
   this->parseUmbraGateStates = pbVar14;
   this->parseUmbraGateStatesIndex = 0;
@@ -123,12 +123,12 @@ ClActiveClientMP::AllocSnapshotMemory
     uVar7 = (uint)BgWeaponMap::ms_runtimeSize;
     this->parseNoDeltaWeaponMapEntriesCount = uVar7;
     pWVar13 = Mem_HunkUser_AllocInternal
-                        (param_1,(ulonglong)(uVar7 * 0x3e),4,"ClActiveClientMP::AllocSnapshotMemory"
-                        );
+                        (hunkUser,(ulonglong)(uVar7 * 0x3e),4,
+                         "ClActiveClientMP::AllocSnapshotMemory");
     this->parseNoDeltaWeaponMapEntries = pWVar13;
-    ppVar15 = Mem_HunkUser_AllocInternal(param_1,0x53a4,4,"ClActiveClientMP::AllocSnapshotMemory");
+    ppVar15 = Mem_HunkUser_AllocInternal(hunkUser,0x53a4,4,"ClActiveClientMP::AllocSnapshotMemory");
     this->parseNoDeltaPlayerState = ppVar15;
-    if (param_6 == 0) {
+    if (scriptedCameraCount == 0) {
       if (this->parseScriptedCameraCount != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp"
@@ -141,9 +141,9 @@ ClActiveClientMP::AllocSnapshotMemory
       }
     }
     else {
-      this->parseScriptedCameraCount = param_2 * param_6;
+      this->parseScriptedCameraCount = packetBackupCount * scriptedCameraCount;
       pBVar16 = Mem_HunkUser_AllocInternal
-                          (param_1,(longlong)(int)(param_2 * param_6) << 7,4,
+                          (hunkUser,(longlong)(int)(packetBackupCount * scriptedCameraCount) << 7,4,
                            "ClActiveClientMP::AllocSnapshotMemory");
       this->parseScriptedCameras = pBVar16;
       this->parseScriptedCameraIndex = 0;
@@ -225,7 +225,7 @@ void __thiscall ClActiveClientMP::FreeSnapshotMemory(ClActiveClientMP *this)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ClActiveClientMP::AllocSharedSnapshotMemory(HunkUser *param_1,bool param_2)
+void __cdecl ClActiveClientMP::AllocSharedSnapshotMemory(HunkUser *hunkUser,bool useMoreEntities)
 
 {
   if (cls.noDeltaEntities != (entityState_t *)0x0) {
@@ -234,13 +234,13 @@ void __cdecl ClActiveClientMP::AllocSharedSnapshotMemory(HunkUser *param_1,bool 
                        0xa9,ASSERT_TYPE_ASSERT,"(cls.noDeltaEntities == nullptr)","%s");
   }
   cls.maxEntitiesInSnapshotForClient = 0x300;
-  if (param_2) {
+  if (useMoreEntities) {
     cls.maxEntitiesInSnapshotForClient = 0x800;
   }
-  cls.maxNoDeltaEntities = (param_2 + 1) * 0x400;
+  cls.maxNoDeltaEntities = (useMoreEntities + 1) * 0x400;
   cls.noDeltaEntities =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(uint)cls.maxNoDeltaEntities * 0xf8,4,
+                 (hunkUser,(ulonglong)(uint)cls.maxNoDeltaEntities * 0xf8,4,
                   "ClActiveClientMP::AllocSharedSnapshotMemory");
   if (cls.noDeltaEntities == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -340,8 +340,8 @@ playerState_s * __thiscall ClActiveClientMP::GetPlayerState(ClActiveClientMP *th
 
 void __cdecl
 ClActiveClientMP::AllocateClientSnapshots
-          (HunkUser *param_1,int param_2,int param_3,int param_4,int param_5,bool param_6,
-          uint param_7)
+          (HunkUser *hunkUser,int maxLocalClients,int packetBackupCount,int maxClients,int maxAgents
+          ,bool useMoreEntities,uint scriptedCameraCount)
 
 {
   bool bVar1;
@@ -357,7 +357,7 @@ ClActiveClientMP::AllocateClientSnapshots
                        "%s\n\tMust have called AllocateClients before allocating snapshots");
   }
   uVar2 = 0;
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar3 = ClActiveClient::ms_activeClients;
     do {
       if ((uint)cl_maxLocalClients <= uVar2) {
@@ -379,11 +379,11 @@ ClActiveClientMP::AllocateClientSnapshots
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",
                            0xa8,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
       }
-      AllocSnapshotMemory((ClActiveClientMP *)*ppCVar3,param_1,param_3,param_2,param_4,param_5,
-                          param_7);
+      AllocSnapshotMemory((ClActiveClientMP *)*ppCVar3,hunkUser,packetBackupCount,maxLocalClients,
+                          maxClients,maxAgents,scriptedCameraCount);
       uVar2 = uVar2 + 1;
       ppCVar3 = ppCVar3 + 1;
-    } while ((int)uVar2 < param_2);
+    } while ((int)uVar2 < maxLocalClients);
   }
   if (cls.noDeltaEntities != (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -391,13 +391,13 @@ ClActiveClientMP::AllocateClientSnapshots
                        0xa9,ASSERT_TYPE_ASSERT,"(cls.noDeltaEntities == nullptr)","%s");
   }
   cls.maxEntitiesInSnapshotForClient = 0x300;
-  if (param_6) {
+  if (useMoreEntities) {
     cls.maxEntitiesInSnapshotForClient = 0x800;
   }
-  cls.maxNoDeltaEntities = (param_6 + 1) * 0x400;
+  cls.maxNoDeltaEntities = (useMoreEntities + 1) * 0x400;
   cls.noDeltaEntities =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(uint)cls.maxNoDeltaEntities * 0xf8,4,
+                 (hunkUser,(ulonglong)(uint)cls.maxNoDeltaEntities * 0xf8,4,
                   "ClActiveClientMP::AllocSharedSnapshotMemory");
   if (cls.noDeltaEntities != (entityState_t *)0x0) {
     memset(cls.noDeltaEntities,0,(longlong)cls.maxNoDeltaEntities * 0xf8);
@@ -568,25 +568,25 @@ bool __thiscall ClActiveClientMP::IsSnapshotDataAllocated(ClActiveClientMP *this
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClientMP::AllocateClients(HunkUser *param_1,int param_2)
+void __cdecl ClActiveClientMP::AllocateClients(HunkUser *hunkUser,int maxLocalClients)
 
 {
   ClActiveClient *this;
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  int iVar3;
-  NTSTATUS NVar4;
+  int sampleRateMsec;
+  NTSTATUS NVar3;
   void *_Dst;
   void *_Dst_00;
-  NetBurstAutoCorrelate *pNVar5;
-  longlong lVar6;
-  uint uVar7;
-  LocalClientNum_t LVar8;
+  NetBurstAutoCorrelate *pNVar4;
+  longlong lVar5;
+  uint uVar6;
+  LocalClientNum_t localClientNum;
+  int *piVar7;
+  longlong lVar8;
+  ulong64 size;
   int *piVar9;
   longlong lVar10;
-  ulong64 _Size;
-  int *piVar11;
-  longlong lVar12;
   undefined1 auStackY_a8 [32];
   bdRandom local_68 [2];
   HunkUser *local_60;
@@ -600,14 +600,14 @@ void __cdecl ClActiveClientMP::AllocateClients(HunkUser *param_1,int param_2)
   pdVar1 = DVARINT_cl_adjust_time_throttle_type;
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  lVar10 = (longlong)param_2;
-  local_60 = param_1;
+  lVar8 = (longlong)maxLocalClients;
+  local_60 = hunkUser;
   if (ClActiveClient::ms_activeClientType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0xe9,ASSERT_TYPE_ASSERT,"(ms_activeClientType == GameModeType::NONE)","%s");
   }
-  if (param_2 - 1U < 2) {
+  if (maxLocalClients - 1U < 2) {
     if (DVARINT_cl_adjust_time_throttle_type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -615,23 +615,23 @@ void __cdecl ClActiveClientMP::AllocateClients(HunkUser *param_1,int param_2)
     }
     Dvar_CheckFrontendServerThread(DVARINT_cl_adjust_time_throttle_type);
     if ((pdVar1->current).integer == 1) {
-      _Size = lVar10 * 0x28;
+      size = lVar8 * 0x28;
     }
     else if ((pdVar1->current).integer == 3) {
-      _Size = lVar10 * 0x430;
+      size = lVar8 * 0x430;
     }
     else {
-      _Size = lVar10 * 0x50;
+      size = lVar8 * 0x50;
     }
-    _Dst = Mem_HunkUser_AllocInternal(param_1,_Size,8,"ClActiveClientMP::AllocateClients");
-    memset(_Dst,0,_Size);
+    _Dst = Mem_HunkUser_AllocInternal(hunkUser,size,8,"ClActiveClientMP::AllocateClients");
+    memset(_Dst,0,size);
     _Dst_00 = Mem_HunkUser_AllocInternal
-                        (param_1,lVar10 * 0x255c0,8,"ClActiveClientMP::AllocateClients");
-    memset(_Dst_00,0,lVar10 * 0x255c0);
-    LVar8 = LOCAL_CLIENT_0;
-    if (0 < lVar10) {
-      lVar12 = 0;
-      piVar9 = (int *)((longlong)_Dst_00 + 0x1b4);
+                        (hunkUser,lVar8 * 0x255c0,8,"ClActiveClientMP::AllocateClients");
+    memset(_Dst_00,0,lVar8 * 0x255c0);
+    localClientNum = LOCAL_CLIENT_0;
+    if (0 < lVar8) {
+      lVar10 = 0;
+      piVar7 = (int *)((longlong)_Dst_00 + 0x1b4);
       do {
         pdVar1 = DVARINT_cl_adjust_time_throttle_type;
         if (DVARINT_cl_adjust_time_throttle_type == (dvar_t *)0x0) {
@@ -650,68 +650,70 @@ void __cdecl ClActiveClientMP::AllocateClients(HunkUser *param_1,int param_2)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARINT_cl_adjust_time_throttle_window);
-          pNVar5 = (NetBurstAutoCorrelate *)
+          pNVar4 = (NetBurstAutoCorrelate *)
                    NetBurstFixedWindow::NetBurstFixedWindow
-                             ((NetBurstFixedWindow *)((longlong)_Dst + (longlong)(int)LVar8 * 0x28),
+                             ((NetBurstFixedWindow *)
+                              ((longlong)_Dst + (longlong)(int)localClientNum * 0x28),
                               (pdVar2->current).integer);
         }
         else if ((pdVar1->current).integer == 3) {
-          iVar3 = Com_GetUserCommandConstantMsec();
-          pNVar5 = NetBurstAutoCorrelate::NetBurstAutoCorrelate
+          sampleRateMsec = Com_GetUserCommandConstantMsec();
+          pNVar4 = NetBurstAutoCorrelate::NetBurstAutoCorrelate
                              ((NetBurstAutoCorrelate *)
-                              ((longlong)(int)LVar8 * 0x430 + (longlong)_Dst),iVar3);
+                              ((longlong)(int)localClientNum * 0x430 + (longlong)_Dst),
+                              sampleRateMsec);
         }
         else {
-          pNVar5 = (NetBurstAutoCorrelate *)
+          pNVar4 = (NetBurstAutoCorrelate *)
                    NetBurstDynamicWindow::NetBurstDynamicWindow
                              ((NetBurstDynamicWindow *)
-                              ((longlong)(int)LVar8 * 0x50 + (longlong)_Dst));
+                              ((longlong)(int)localClientNum * 0x50 + (longlong)_Dst));
         }
-        this = (ClActiveClient *)(piVar9 + -0x6d);
-        ClActiveClient::ClActiveClient(this,LVar8);
+        this = (ClActiveClient *)(piVar7 + -0x6d);
+        ClActiveClient::ClActiveClient(this,localClientNum);
         this->_padding_ = (longlong)&_vftable_;
-        piVar9[0x25b1] = 0;
-        *(NetBurstAutoCorrelate **)(piVar9 + 0x7e7b) = pNVar5;
-        ClActiveClient::ms_activeClients[lVar12] = this;
+        piVar7[0x25b1] = 0;
+        *(NetBurstAutoCorrelate **)(piVar7 + 0x7e7b) = pNVar4;
+        ClActiveClient::ms_activeClients[lVar10] = this;
         if (randomNumGenInit == false) {
-          NVar4 = BCryptOpenAlgorithmProvider(&s_provider,L"RNG",(LPCWSTR)0x0,0);
-          if (NVar4 == 0) {
+          NVar3 = BCryptOpenAlgorithmProvider(&s_provider,L"RNG",(LPCWSTR)0x0,0);
+          if (NVar3 == 0) {
             OutputDebugStringA("InitRandomNumGen BCryptOpenAlgorithmProvider failed\n");
           }
           randomNumGenInit = true;
         }
-        NVar4 = BCryptGenRandom(s_provider,(PUCHAR)&local_50,0x10,0);
-        if ((NVar4 == 0) || ((local_50 == 0 && (local_4c == 0)))) {
+        NVar3 = BCryptGenRandom(s_provider,(PUCHAR)&local_50,0x10,0);
+        if ((NVar3 == 0) || ((local_50 == 0 && (local_4c == 0)))) {
           bdRandom::bdRandom(local_68);
           bdRandom::nextUBytes(local_68,(uchar *)&local_50,0x10);
           bdRandom::~bdRandom(local_68);
         }
-        piVar9[0x2154] = local_50;
-        piVar9[0x2155] = local_4c;
-        piVar9[0x2156] = local_48;
-        piVar9[0x2157] = local_44;
-        piVar11 = &local_50;
-        for (lVar6 = 0x10; lVar6 != 0; lVar6 = lVar6 + -1) {
-          *(undefined1 *)piVar11 = 0;
-          piVar11 = (int *)((longlong)piVar11 + 1);
+        piVar7[0x2154] = local_50;
+        piVar7[0x2155] = local_4c;
+        piVar7[0x2156] = local_48;
+        piVar7[0x2157] = local_44;
+        piVar9 = &local_50;
+        for (lVar5 = 0x10; lVar5 != 0; lVar5 = lVar5 + -1) {
+          *(undefined1 *)piVar9 = 0;
+          piVar9 = (int *)((longlong)piVar9 + 1);
         }
-        piVar9[0x2154] = piVar9[0x2154] - piVar9[0x2155];
-        uVar7 = piVar9[0x2154] ^ (uint)(piVar9 + 0x2109);
-        piVar9[0x2109] = (uVar7 + 2) * uVar7;
-        piVar9[0x2156] = piVar9[0x2156] + piVar9[0x2157];
-        uVar7 = piVar9[0x2156] ^ (uint)(piVar9 + -2);
-        piVar9[-2] = (uVar7 + 2) * uVar7;
-        uVar7 = piVar9[0x2156] ^ (uint)(piVar9 + -1);
-        piVar9[-1] = (uVar7 + 2) * uVar7;
-        uVar7 = piVar9[0x2156] ^ (uint)piVar9;
-        *piVar9 = (uVar7 + 2) * uVar7;
-        LVar8 = LVar8 + LOCAL_CLIENT_1;
-        lVar12 = lVar12 + 1;
-        piVar9 = piVar9 + 0x9570;
-        param_1 = local_60;
-      } while (lVar12 < lVar10);
+        piVar7[0x2154] = piVar7[0x2154] - piVar7[0x2155];
+        uVar6 = piVar7[0x2154] ^ (uint)(piVar7 + 0x2109);
+        piVar7[0x2109] = (uVar6 + 2) * uVar6;
+        piVar7[0x2156] = piVar7[0x2156] + piVar7[0x2157];
+        uVar6 = piVar7[0x2156] ^ (uint)(piVar7 + -2);
+        piVar7[-2] = (uVar6 + 2) * uVar6;
+        uVar6 = piVar7[0x2156] ^ (uint)(piVar7 + -1);
+        piVar7[-1] = (uVar6 + 2) * uVar6;
+        uVar6 = piVar7[0x2156] ^ (uint)piVar7;
+        *piVar7 = (uVar6 + 2) * uVar6;
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+        lVar10 = lVar10 + 1;
+        piVar7 = piVar7 + 0x9570;
+        hunkUser = local_60;
+      } while (lVar10 < lVar8);
     }
-    Mem_HunkUser_GetFreeReserveAmount(param_1);
+    Mem_HunkUser_GetFreeReserveAmount(hunkUser);
     Com_Printf(10,"GameAllocate: Free client hunk memory (ClActiveClientMP): %zu kb\n");
     ClActiveClient::ms_activeClientType = MP;
     return;
@@ -882,7 +884,7 @@ void __cdecl ClActiveClientMP::FreeClients(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClient_Init_Obfuscation(ClActiveClient *param_1)
+void __cdecl ClActiveClient_Init_Obfuscation(ClActiveClient *clientActive)
 
 {
   int *piVar1;
@@ -914,26 +916,27 @@ void __cdecl ClActiveClient_Init_Obfuscation(ClActiveClient *param_1)
     bdRandom::nextUBytes(local_38,(uchar *)&local_28,0x10);
     bdRandom::~bdRandom(local_38);
   }
-  param_1->cmd_number_aab = local_28;
-  param_1->cmd_number_set_aab = local_24;
-  param_1->clviewangles_aab = local_20;
-  param_1->clviewangles_set_aab = local_1c;
+  clientActive->cmd_number_aab = local_28;
+  clientActive->cmd_number_set_aab = local_24;
+  clientActive->clviewangles_aab = local_20;
+  clientActive->clviewangles_set_aab = local_1c;
   puVar5 = &local_28;
   for (lVar3 = 0x10; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar5 = 0;
     puVar5 = (uint *)((longlong)puVar5 + 1);
   }
-  param_1->cmd_number_aab = param_1->cmd_number_aab - param_1->cmd_number_set_aab;
-  uVar4 = param_1->cmd_number_aab ^ (uint)&param_1->cmdNumber;
-  (param_1->cmdNumber).cmdNumber = (uVar4 + 2) * uVar4;
-  param_1->clviewangles_aab = param_1->clviewangles_aab + param_1->clviewangles_set_aab;
-  uVar4 = param_1->clviewangles_aab ^ (uint)&param_1->clViewangles;
-  *(uint *)&(param_1->clViewangles).clViewangles = (uVar4 + 2) * uVar4;
-  piVar1 = (int *)((longlong)&(param_1->clViewangles).clViewangles + 4);
-  uVar4 = param_1->clviewangles_aab ^ (uint)piVar1;
+  clientActive->cmd_number_aab = clientActive->cmd_number_aab - clientActive->cmd_number_set_aab;
+  uVar4 = clientActive->cmd_number_aab ^ (uint)&clientActive->cmdNumber;
+  (clientActive->cmdNumber).cmdNumber = (uVar4 + 2) * uVar4;
+  clientActive->clviewangles_aab =
+       clientActive->clviewangles_aab + clientActive->clviewangles_set_aab;
+  uVar4 = clientActive->clviewangles_aab ^ (uint)&clientActive->clViewangles;
+  *(uint *)&(clientActive->clViewangles).clViewangles = (uVar4 + 2) * uVar4;
+  piVar1 = (int *)((longlong)&(clientActive->clViewangles).clViewangles + 4);
+  uVar4 = clientActive->clviewangles_aab ^ (uint)piVar1;
   *piVar1 = (uVar4 + 2) * uVar4;
-  piVar1 = (int *)((longlong)&(param_1->clViewangles).clViewangles + 8);
-  uVar4 = param_1->clviewangles_aab ^ (uint)piVar1;
+  piVar1 = (int *)((longlong)&(clientActive->clViewangles).clViewangles + 8);
+  uVar4 = clientActive->clviewangles_aab ^ (uint)piVar1;
   *piVar1 = (uVar4 + 2) * uVar4;
   return;
 }
@@ -945,21 +948,21 @@ void __cdecl ClActiveClient_Init_Obfuscation(ClActiveClient *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClientMP::ClearClient(LocalClientNum_t param_1)
+void __cdecl ClActiveClientMP::ClearClient(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *this;
   longlong *plVar1;
   bool bVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0x14d,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0x14e,ASSERT_TYPE_ASSERT,
@@ -973,7 +976,7 @@ void __cdecl ClActiveClientMP::ClearClient(LocalClientNum_t param_1)
                        0x14f,ASSERT_TYPE_ASSERT,
                        "(BG_GameInterface_GameModeIsMP( ms_activeClientType ))","%s");
   }
-  this = ClActiveClient::ms_activeClients[(int)param_1];
+  this = ClActiveClient::ms_activeClients[(int)localClientNum];
   if (this == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
@@ -988,11 +991,11 @@ void __cdecl ClActiveClientMP::ClearClient(LocalClientNum_t param_1)
   (**(code **)(*plVar1 + 8))(plVar1);
   (**(code **)this->_padding_)(this);
   memset(this,0,0x255c0);
-  ClActiveClient::ClActiveClient(this,param_1);
+  ClActiveClient::ClActiveClient(this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   this[1].cmds[0xf].stateFlags = NONE;
   *(longlong **)&this[3].cmds[0x61].offHand = plVar1;
-  ClActiveClient::ms_activeClients[(int)param_1] = this;
+  ClActiveClient::ms_activeClients[(int)localClientNum] = this;
   ClActiveClient_Init_Obfuscation(this);
   return;
 }
@@ -1006,10 +1009,10 @@ void __cdecl ClActiveClientMP::ClearClient(LocalClientNum_t param_1)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,int param_10,char *param_11,int param_12,
-          char *param_13,int param_14,char *param_15,int param_16,char *param_17,int param_18,
-          char *param_19,int param_20)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,int <args_9>,
+          char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>,
+          char *<args_16>,int <args_17>)
 
 {
   bool bVar1;
@@ -1025,24 +1028,24 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,int,char_const_*,in
   
   uStack_48 = 0x141a801d7;
   local_58 = __security_cookie ^ (ulonglong)auStack_11f8;
-  local_11d8 = param_13;
-  local_11d0 = param_15;
-  local_11c8 = param_17;
-  local_11c0 = param_19;
+  local_11d8 = <args_10>;
+  local_11d0 = <args_12>;
+  local_11c8 = <args_14>;
+  local_11c0 = <args_16>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-         ((bVar1 = DLog_Int32(&local_11b8,param_5,param_6), bVar1 &&
-          ((bVar1 = DLog_Int32(&local_11b8,param_7,param_8), bVar1 &&
-           (bVar1 = DLog_Int32(&local_11b8,param_9,param_10), bVar1)))))) &&
-        (bVar1 = DLog_Int32(&local_11b8,param_11,param_12), bVar1)) &&
-       ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,param_14), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,local_11d0,param_16), bVar1)) &&
-         (bVar1 = DLog_Int32(&local_11b8,local_11c8,param_18), bVar1)) &&
-        ((bVar1 = DLog_Int32(&local_11b8,local_11c0,param_20), bVar1 &&
+    if (((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+         ((bVar1 = DLog_Int32(&local_11b8,<args_2>,<args_3>), bVar1 &&
+          ((bVar1 = DLog_Int32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+           (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+        (bVar1 = DLog_Int32(&local_11b8,<args_8>,<args_9>), bVar1)) &&
+       ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,<args_11>), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,local_11d0,<args_13>), bVar1)) &&
+         (bVar1 = DLog_Int32(&local_11b8,local_11c8,<args_15>), bVar1)) &&
+        ((bVar1 = DLog_Int32(&local_11b8,local_11c0,<args_17>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -1080,10 +1083,10 @@ void __thiscall ClActiveClientMP::Pause(ClActiveClientMP *this)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,int param_10,char *param_11,int param_12,
-          char *param_13,int param_14,char *param_15,int param_16,char *param_17,int param_18,
-          char *param_19,int param_20)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,int <args_9>,
+          char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>,
+          char *<args_16>,int <args_17>)
 
 {
   bool bVar1;
@@ -1099,24 +1102,24 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,int,char_const_*,int,cha
   
   uStack_48 = 0x141a80477;
   local_58 = __security_cookie ^ (ulonglong)auStack_11f8;
-  local_11d8 = param_13;
-  local_11d0 = param_15;
-  local_11c8 = param_17;
-  local_11c0 = param_19;
+  local_11d8 = <args_10>;
+  local_11d0 = <args_12>;
+  local_11c8 = <args_14>;
+  local_11c0 = <args_16>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-         ((bVar1 = DLog_Int32(&local_11b8,param_5,param_6), bVar1 &&
-          ((bVar1 = DLog_Int32(&local_11b8,param_7,param_8), bVar1 &&
-           (bVar1 = DLog_Int32(&local_11b8,param_9,param_10), bVar1)))))) &&
-        (bVar1 = DLog_Int32(&local_11b8,param_11,param_12), bVar1)) &&
-       ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,param_14), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,local_11d0,param_16), bVar1)) &&
-         (bVar1 = DLog_Int32(&local_11b8,local_11c8,param_18), bVar1)) &&
-        ((bVar1 = DLog_Int32(&local_11b8,local_11c0,param_20), bVar1 &&
+    if (((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+         ((bVar1 = DLog_Int32(&local_11b8,<args_2>,<args_3>), bVar1 &&
+          ((bVar1 = DLog_Int32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+           (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+        (bVar1 = DLog_Int32(&local_11b8,<args_8>,<args_9>), bVar1)) &&
+       ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,<args_11>), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,local_11d0,<args_13>), bVar1)) &&
+         (bVar1 = DLog_Int32(&local_11b8,local_11c8,<args_15>), bVar1)) &&
+        ((bVar1 = DLog_Int32(&local_11b8,local_11c0,<args_17>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -1137,11 +1140,10 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,int,char_const_*,int,cha
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall
-ClActiveClientMP::ExecBinding(ClActiveClientMP *this,int param_1,int param_2,int param_3)
+void __thiscall ClActiveClientMP::ExecBinding(ClActiveClientMP *this,int kb,int key,int forceNotify)
 
 {
-  CL_InputMP_ExecBinding((LocalClientNum_t)this->_padding_,param_1,param_2,param_3);
+  CL_InputMP_ExecBinding((LocalClientNum_t)this->_padding_,kb,key,forceNotify);
   return;
 }
 
@@ -1158,10 +1160,10 @@ ClActiveClientMP::ExecBinding(ClActiveClientMP *this,int param_1,int param_2,int
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ClActiveClientMP::ToggleSpecKeyboard(ClActiveClientMP *this,int param_1)
+void __thiscall ClActiveClientMP::ToggleSpecKeyboard(ClActiveClientMP *this,int key)
 
 {
-  CL_InputMP_ToggleSpecKeyboard((LocalClientNum_t)this->_padding_,param_1);
+  CL_InputMP_ToggleSpecKeyboard((LocalClientNum_t)this->_padding_,key);
   return;
 }
 
@@ -1178,10 +1180,10 @@ void __thiscall ClActiveClientMP::ToggleSpecKeyboard(ClActiveClientMP *this,int 
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ClActiveClientMP::SpecNextKeyboard(ClActiveClientMP *this,int param_1)
+void __thiscall ClActiveClientMP::SpecNextKeyboard(ClActiveClientMP *this,int key)
 
 {
-  CL_InputMP_SpecNextKeyboard((LocalClientNum_t)this->_padding_,param_1);
+  CL_InputMP_SpecNextKeyboard((LocalClientNum_t)this->_padding_,key);
   return;
 }
 
@@ -1198,10 +1200,10 @@ void __thiscall ClActiveClientMP::SpecNextKeyboard(ClActiveClientMP *this,int pa
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ClActiveClientMP::SpecPrevKeyboard(ClActiveClientMP *this,int param_1)
+void __thiscall ClActiveClientMP::SpecPrevKeyboard(ClActiveClientMP *this,int key)
 
 {
-  CL_InputMP_SpecPrevKeyboard((LocalClientNum_t)this->_padding_,param_1);
+  CL_InputMP_SpecPrevKeyboard((LocalClientNum_t)this->_padding_,key);
   return;
 }
 
@@ -1218,12 +1220,12 @@ void __thiscall ClActiveClientMP::SpecPrevKeyboard(ClActiveClientMP *this,int pa
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall ClActiveClientMP::TranslateButton(ClActiveClientMP *this,int param_1,int param_2)
+bool __thiscall ClActiveClientMP::TranslateButton(ClActiveClientMP *this,int button,int cmd)
 
 {
   bool bVar1;
   
-  bVar1 = CG_TranslateGamepadButton((LocalClientNum_t)this->_padding_,param_1,param_2);
+  bVar1 = CG_TranslateGamepadButton((LocalClientNum_t)this->_padding_,button,cmd);
   return bVar1;
 }
 
@@ -1503,7 +1505,7 @@ double __thiscall ClActiveClientMP::GetCommandThrottleScale(ClActiveClientMP *th
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __thiscall ClActiveClientMP::UpdateCommandTime(ClActiveClientMP *this,ulong64 param_1)
+void __thiscall ClActiveClientMP::UpdateCommandTime(ClActiveClientMP *this,ulong64 usec)
 
 {
   longlong lVar1;
@@ -1553,13 +1555,13 @@ void __thiscall ClActiveClientMP::UpdateCommandTime(ClActiveClientMP *this,ulong
                          0x1fe,ASSERT_TYPE_ASSERT,"( ( cmdThrottleScale > 0.0 ) )",
                          "( cmdThrottleScale ) = %lg");
     }
-    dVar5 = (double)(longlong)param_1;
-    if ((longlong)param_1 < 0) {
+    dVar5 = (double)(longlong)usec;
+    if ((longlong)usec < 0) {
       dVar5 = dVar5 + 1.8446744073709552e+19;
     }
     lVar4 = (longlong)(dVar5 * (dVar6 + 1.0));
     this->_padding_ = this->_padding_ + lVar4;
-    this->svCmdCurrentErrorUsec = this->svCmdCurrentErrorUsec + (lVar4 - param_1);
+    this->svCmdCurrentErrorUsec = this->svCmdCurrentErrorUsec + (lVar4 - usec);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1605,19 +1607,19 @@ void __thiscall ClActiveClientMP::ResetParseInfoMyChanges(ClActiveClientMP *this
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,int param_9)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -1632,21 +1634,21 @@ DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,int param_9,char *param_10,int param_11)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -1662,24 +1664,24 @@ DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,int param_9,char *param_10,int param_11,char *param_12,
-          int param_13)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          int <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -1696,26 +1698,26 @@ DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,int param_9,char *param_10,int param_11,char *param_12,
-          int param_13,char *param_14,int param_15)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          int <args_9>,char *<args_10>,int <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -1733,28 +1735,28 @@ DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,int param_9,char *param_10,int param_11,char *param_12,
-          int param_13,char *param_14,int param_15,char *param_16,int param_17)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          int <args_9>,char *<args_10>,int <args_11>,char *<args_12>,int <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int32(param_1,param_16,param_17);
+                bVar1 = DLog_Int32(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -1773,31 +1775,31 @@ DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,int param_9,char *param_10,int param_11,char *param_12,
-          int param_13,char *param_14,int param_15,char *param_16,int param_17,char *param_18,
-          int param_19)
+          (DLogContext *context,char *name,char *value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          int <args_9>,char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,
+          int <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int32(param_1,param_16,param_17);
+                bVar1 = DLog_Int32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int32(param_1,param_18,param_19);
+                  bVar1 = DLog_Int32(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -1841,27 +1843,27 @@ DLog_Columns<char_const_*,char_const_*,int,char_const_*,int,char_const_*,int,cha
 void __thiscall ClActiveClientMP::PrintAdjustTime(ClActiveClientMP *this)
 
 {
-  int iVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  dvar_t *pdVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  int iVar10;
-  int iVar11;
-  PartyData *pPVar12;
-  ulong64 uVar13;
-  int iVar14;
+  int value;
+  int value_00;
+  int value_01;
+  int value_02;
+  int value_03;
+  int value_04;
+  dvar_t *pdVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int value_05;
+  int controllerIndex;
+  PartyData *party;
+  ulong64 userId;
+  int value_06;
   undefined1 auStackY_11e8 [32];
   DLogContext local_1198;
   undefined1 local_1038 [4096];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_11e8;
-  iVar14 = cls.realtime - this->m_firstSnapTime;
+  value_06 = cls.realtime - this->m_firstSnapTime;
   Com_Printf(0xe,"*****         Adjust Time Results         *****\n");
   Com_Printf(0xe,"***** Total Game Time:%19d *****\n");
   Com_Printf(0xe,"***** Total Extrapolation Count:%9d *****\n");
@@ -1869,45 +1871,45 @@ void __thiscall ClActiveClientMP::PrintAdjustTime(ClActiveClientMP *this)
   Com_Printf(0xe,"***** Total Snapshot Count:%14d *****\n");
   Com_Printf(0xe,"***** Total Sever Offset Time:%11d *****\n");
   Com_Printf(0xe,"***** Total Desired Offset Time:%9d *****\n");
-  pdVar8 = DVARBOOL_cl_adjust_time_print;
+  pdVar2 = DVARBOOL_cl_adjust_time_print;
   if (DVARBOOL_cl_adjust_time_print == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_adjust_time_print);
-  pdVar7 = DVARINT_cl_adjust_time_fixed_ideal_time;
-  if (((pdVar8->current).enabled != false) && (this->m_firstSnapTime != 0)) {
+  pdVar1 = DVARINT_cl_adjust_time_fixed_ideal_time;
+  if (((pdVar2->current).enabled != false) && (this->m_firstSnapTime != 0)) {
     if (DVARINT_cl_adjust_time_fixed_ideal_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_cl_adjust_time_fixed_ideal_time);
-    iVar1 = (pdVar7->current).integer;
-    pPVar12 = Lobby_GetPartyData();
-    iVar10 = Party_IsServerDedicated(pPVar12);
-    iVar2 = this->m_totalDesiredOffsetTime;
-    iVar3 = this->m_totalServerOffsetTime;
-    iVar4 = this->m_totalExtrapolationTime;
-    iVar5 = this->m_totalExtrapolationCount;
-    iVar6 = this->m_totalSnapshotCount;
-    iVar11 = CL_Mgr_GetControllerFromClient((LocalClientNum_t)this->_padding_);
-    uVar13 = DLog_GetUserId(iVar11);
-    bVar9 = DLog_IsActive();
-    if (((bVar9) && (bVar9 = DLog_CreateContext(&local_1198,uVar13,local_1038,0x1000), bVar9)) &&
-       (bVar9 = DLog_IsActive(), bVar9)) {
-      bVar9 = DLog_BeginEvent(&local_1198,"cl_adjust_time");
+    value = (pdVar1->current).integer;
+    party = Lobby_GetPartyData();
+    value_05 = Party_IsServerDedicated(party);
+    value_00 = this->m_totalDesiredOffsetTime;
+    value_01 = this->m_totalServerOffsetTime;
+    value_02 = this->m_totalExtrapolationTime;
+    value_03 = this->m_totalExtrapolationCount;
+    value_04 = this->m_totalSnapshotCount;
+    controllerIndex = CL_Mgr_GetControllerFromClient((LocalClientNum_t)this->_padding_);
+    userId = DLog_GetUserId(controllerIndex);
+    bVar3 = DLog_IsActive();
+    if (((bVar3) && (bVar3 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar3)) &&
+       (bVar3 = DLog_IsActive(), bVar3)) {
+      bVar3 = DLog_BeginEvent(&local_1198,"cl_adjust_time");
       local_1198.autoEndEvent = true;
-      if ((((bVar9) && (bVar9 = DLog_String(&local_1198,"exe","1-game_test.exe",false), bVar9)) &&
-          ((bVar9 = DLog_Int32(&local_1198,"dedi",iVar10), bVar9 &&
-           ((bVar9 = DLog_Int32(&local_1198,"networkOffset",iVar1), bVar9 &&
-            (bVar9 = DLog_Int32(&local_1198,"gameTime",iVar14), bVar9)))))) &&
-         ((bVar9 = DLog_Int32(&local_1198,"snapCount",iVar6), bVar9 &&
-          ((((bVar9 = DLog_Int32(&local_1198,"extrapCount",iVar5), bVar9 &&
-             (bVar9 = DLog_Int32(&local_1198,"extrapTime",iVar4), bVar9)) &&
-            (bVar9 = DLog_Int32(&local_1198,"actualOffset",iVar3), bVar9)) &&
-           (bVar9 = DLog_Int32(&local_1198,"desiredOffset",iVar2), bVar9)))))) {
+      if ((((bVar3) && (bVar3 = DLog_String(&local_1198,"exe","1-game_test.exe",false), bVar3)) &&
+          ((bVar3 = DLog_Int32(&local_1198,"dedi",value_05), bVar3 &&
+           ((bVar3 = DLog_Int32(&local_1198,"networkOffset",value), bVar3 &&
+            (bVar3 = DLog_Int32(&local_1198,"gameTime",value_06), bVar3)))))) &&
+         ((bVar3 = DLog_Int32(&local_1198,"snapCount",value_04), bVar3 &&
+          ((((bVar3 = DLog_Int32(&local_1198,"extrapCount",value_03), bVar3 &&
+             (bVar3 = DLog_Int32(&local_1198,"extrapTime",value_02), bVar3)) &&
+            (bVar3 = DLog_Int32(&local_1198,"actualOffset",value_01), bVar3)) &&
+           (bVar3 = DLog_Int32(&local_1198,"desiredOffset",value_00), bVar3)))))) {
         DLog_RecordContext(&local_1198);
       }
     }
@@ -1920,32 +1922,32 @@ void __thiscall ClActiveClientMP::PrintAdjustTime(ClActiveClientMP *this)
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,int param_10,char *param_11,int param_12,
-          char *param_13,int param_14,char *param_15,int param_16,char *param_17,int param_18,
-          char *param_19,int param_20)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,int <args_3>
+          ,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,int <args_9>,
+          char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>,
+          char *<args_16>,int <args_17>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-          (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) &&
-         ((bVar1 = DLog_Int32(param_1,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Int32(param_1,param_9,param_10), bVar1)))) &&
-        ((bVar1 = DLog_Int32(param_1,param_11,param_12), bVar1 &&
-         ((bVar1 = DLog_Int32(param_1,param_13,param_14), bVar1 &&
-          (bVar1 = DLog_Int32(param_1,param_15,param_16), bVar1)))))) &&
-       ((bVar1 = DLog_Int32(param_1,param_17,param_18), bVar1 &&
-        (bVar1 = DLog_Int32(param_1,param_19,param_20), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+          (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
+         ((bVar1 = DLog_Int32(context,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Int32(context,<args_6>,<args_7>), bVar1)))) &&
+        ((bVar1 = DLog_Int32(context,<args_8>,<args_9>), bVar1 &&
+         ((bVar1 = DLog_Int32(context,<args_10>,<args_11>), bVar1 &&
+          (bVar1 = DLog_Int32(context,<args_12>,<args_13>), bVar1)))))) &&
+       ((bVar1 = DLog_Int32(context,<args_14>,<args_15>), bVar1 &&
+        (bVar1 = DLog_Int32(context,<args_16>,<args_17>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1963,7 +1965,7 @@ DLog_Event<char_const_*,char_const_*,char_const_*,int,char_const_*,int,char_cons
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 bool __thiscall
-ClActiveClientMP::GetPredictedData(ClActiveClientMP *this,int param_1,CmdPredict *param_2)
+ClActiveClientMP::GetPredictedData(ClActiveClientMP *this,int commandNum,CmdPredict *outCmdPredict)
 
 {
   CmdPredictExtrap *pCVar1;
@@ -1971,24 +1973,24 @@ ClActiveClientMP::GetPredictedData(ClActiveClientMP *this,int param_1,CmdPredict
   uint uVar3;
   int iVar4;
   
-  if (param_2 == (CmdPredict *)0x0) {
+  if (outCmdPredict == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0x23c,ASSERT_TYPE_ASSERT,"(outCmdPredict)","%s");
   }
-  uVar3 = param_1 & 0x7f;
-  if (this->m_predictedCmdNum[uVar3] == param_1) {
-    (param_2->origin).v[0] = this->m_predictedCmdData[uVar3].origin.v[0];
-    (param_2->origin).v[1] = this->m_predictedCmdData[uVar3].origin.v[1];
-    (param_2->origin).v[2] = this->m_predictedCmdData[uVar3].origin.v[2];
+  uVar3 = commandNum & 0x7f;
+  if (this->m_predictedCmdNum[uVar3] == commandNum) {
+    (outCmdPredict->origin).v[0] = this->m_predictedCmdData[uVar3].origin.v[0];
+    (outCmdPredict->origin).v[1] = this->m_predictedCmdData[uVar3].origin.v[1];
+    (outCmdPredict->origin).v[2] = this->m_predictedCmdData[uVar3].origin.v[2];
     pCVar1 = &this->m_predictedCmdData[uVar3].extrapData;
     uVar2 = *(undefined8 *)((longlong)&pCVar1->offset + 8);
-    (param_2->extrapData).offset.xy = (pCVar1->offset).xy;
-    *(undefined8 *)((longlong)&(param_2->extrapData).offset + 8) = uVar2;
+    (outCmdPredict->extrapData).offset.xy = (pCVar1->offset).xy;
+    *(undefined8 *)((longlong)&(outCmdPredict->extrapData).offset + 8) = uVar2;
     iVar4 = this->m_predictedCmdData[uVar3].extrapData.packedBobCycle[0];
-    (param_2->extrapData).inputTime = this->m_predictedCmdData[uVar3].extrapData.inputTime;
-    (param_2->extrapData).packedBobCycle[0] = iVar4;
-    (param_2->extrapData).packedBobCycle[1] =
+    (outCmdPredict->extrapData).inputTime = this->m_predictedCmdData[uVar3].extrapData.inputTime;
+    (outCmdPredict->extrapData).packedBobCycle[0] = iVar4;
+    (outCmdPredict->extrapData).packedBobCycle[1] =
          this->m_predictedCmdData[uVar3].extrapData.packedBobCycle[1];
     iVar4 = this->m_predictedCmdData[uVar3].vehicle.entity;
     if ((iVar4 == 0) || (iVar4 == 0x7ff)) {
@@ -1997,24 +1999,24 @@ ClActiveClientMP::GetPredictedData(ClActiveClientMP *this,int param_1,CmdPredict
     else {
       iVar4 = 1;
     }
-    param_2->vehActive = iVar4;
-    param_2->vehTarget = this->m_predictedCmdData[uVar3].vehicle.targetEntity;
-    (param_2->vehOrigin).v[0] = this->m_predictedCmdData[uVar3].vehicle.origin.v[0];
-    (param_2->vehOrigin).v[1] = this->m_predictedCmdData[uVar3].vehicle.origin.v[1];
-    (param_2->vehOrigin).v[2] = this->m_predictedCmdData[uVar3].vehicle.origin.v[2];
+    outCmdPredict->vehActive = iVar4;
+    outCmdPredict->vehTarget = this->m_predictedCmdData[uVar3].vehicle.targetEntity;
+    (outCmdPredict->vehOrigin).v[0] = this->m_predictedCmdData[uVar3].vehicle.origin.v[0];
+    (outCmdPredict->vehOrigin).v[1] = this->m_predictedCmdData[uVar3].vehicle.origin.v[1];
+    (outCmdPredict->vehOrigin).v[2] = this->m_predictedCmdData[uVar3].vehicle.origin.v[2];
     return true;
   }
-  *(undefined8 *)&param_2->origin = 0;
-  *(undefined8 *)((longlong)&param_2->origin + 8) = 0;
-  *(undefined8 *)((longlong)&(param_2->extrapData).offset + 4) = 0;
-  (param_2->extrapData).time = 0;
-  (param_2->extrapData).inputTime = 0;
-  (param_2->extrapData).packedBobCycle[0] = 0;
-  (param_2->extrapData).packedBobCycle[1] = 0;
-  param_2->vehActive = 0;
-  param_2->vehTarget = 0;
-  *(undefined8 *)&param_2->vehOrigin = 0;
-  (param_2->vehOrigin).v[2] = 0.0;
+  *(undefined8 *)&outCmdPredict->origin = 0;
+  *(undefined8 *)((longlong)&outCmdPredict->origin + 8) = 0;
+  *(undefined8 *)((longlong)&(outCmdPredict->extrapData).offset + 4) = 0;
+  (outCmdPredict->extrapData).time = 0;
+  (outCmdPredict->extrapData).inputTime = 0;
+  (outCmdPredict->extrapData).packedBobCycle[0] = 0;
+  (outCmdPredict->extrapData).packedBobCycle[1] = 0;
+  outCmdPredict->vehActive = 0;
+  outCmdPredict->vehTarget = 0;
+  *(undefined8 *)&outCmdPredict->vehOrigin = 0;
+  (outCmdPredict->vehOrigin).v[2] = 0.0;
   return false;
 }
 
@@ -2033,7 +2035,8 @@ ClActiveClientMP::GetPredictedData(ClActiveClientMP *this,int param_1,CmdPredict
 
 bool __thiscall
 ClActiveClientMP::FindPredictedDataForTime
-          (ClActiveClientMP *this,int param_1,int *param_2,ClPredictResultMP *param_3)
+          (ClActiveClientMP *this,int commandTime,int *outPredictedTime,
+          ClPredictResultMP *outPredictedData)
 
 {
   ClPredictResultMP *pCVar1;
@@ -2060,7 +2063,7 @@ ClActiveClientMP::FindPredictedDataForTime
   do {
     uVar8 = iVar4 - iVar12 & 0x7f;
     uVar9 = (ulonglong)uVar8;
-    iVar5 = param_1 - this->m_predictedCmdTime[uVar9];
+    iVar5 = commandTime - this->m_predictedCmdTime[uVar9];
     if (iVar5 == 0) goto LAB_141a81d89;
     if ((0 < iVar5) && (iVar5 < iVar11)) {
       iVar11 = iVar5;
@@ -2069,8 +2072,8 @@ ClActiveClientMP::FindPredictedDataForTime
     iVar12 = iVar12 + 1;
   } while (iVar12 < 0x80);
   if (uVar10 == 0xffffffff) {
-    memset(param_3,0,0xac);
-    *param_2 = 0;
+    memset(outPredictedData,0,0xac);
+    *outPredictedTime = 0;
     bVar7 = false;
   }
   else {
@@ -2079,52 +2082,53 @@ LAB_141a81d89:
     pCVar1 = this->m_predictedCmdData + uVar9;
     iVar11 = pCVar1->inputTime;
     uVar2 = *(undefined8 *)&pCVar1->origin;
-    param_3->commandTime = pCVar1->commandTime;
-    param_3->inputTime = iVar11;
-    *(undefined8 *)&param_3->origin = uVar2;
+    outPredictedData->commandTime = pCVar1->commandTime;
+    outPredictedData->inputTime = iVar11;
+    *(undefined8 *)&outPredictedData->origin = uVar2;
     uVar2 = *(undefined8 *)((longlong)&pCVar1->velocity + 4);
-    *(undefined8 *)((longlong)&param_3->origin + 8) = *(undefined8 *)((longlong)&pCVar1->origin + 8)
-    ;
-    *(undefined8 *)((longlong)&param_3->velocity + 4) = uVar2;
+    *(undefined8 *)((longlong)&outPredictedData->origin + 8) =
+         *(undefined8 *)((longlong)&pCVar1->origin + 8);
+    *(undefined8 *)((longlong)&outPredictedData->velocity + 4) = uVar2;
     iVar11 = pCVar1->movementDirPrecise;
     bVar3 = (pCVar1->extrapData).offset.xy;
-    param_3->movementDir = pCVar1->movementDir;
-    param_3->movementDirPrecise = iVar11;
-    (param_3->extrapData).offset.xy = bVar3;
+    outPredictedData->movementDir = pCVar1->movementDir;
+    outPredictedData->movementDirPrecise = iVar11;
+    (outPredictedData->extrapData).offset.xy = bVar3;
     iVar11 = (pCVar1->extrapData).inputTime;
     iVar4 = (pCVar1->extrapData).packedBobCycle[0];
-    *(undefined8 *)((longlong)&(param_3->extrapData).offset + 8) =
+    *(undefined8 *)((longlong)&(outPredictedData->extrapData).offset + 8) =
          *(undefined8 *)((longlong)&(pCVar1->extrapData).offset + 8);
-    (param_3->extrapData).inputTime = iVar11;
-    (param_3->extrapData).packedBobCycle[0] = iVar4;
+    (outPredictedData->extrapData).inputTime = iVar11;
+    (outPredictedData->extrapData).packedBobCycle[0] = iVar4;
     uVar2 = *(undefined8 *)((longlong)&pCVar1->viewangles + 4);
-    *(undefined8 *)((param_3->extrapData).packedBobCycle + 1) =
+    *(undefined8 *)((outPredictedData->extrapData).packedBobCycle + 1) =
          *(undefined8 *)((pCVar1->extrapData).packedBobCycle + 1);
-    *(undefined8 *)((longlong)&param_3->viewangles + 4) = uVar2;
+    *(undefined8 *)((longlong)&outPredictedData->viewangles + 4) = uVar2;
     iVar11 = (pCVar1->vehicle).flags;
     uVar2 = *(undefined8 *)&(pCVar1->vehicle).targetEntity;
-    (param_3->vehicle).entity = (pCVar1->vehicle).entity;
-    (param_3->vehicle).flags = iVar11;
-    *(undefined8 *)&(param_3->vehicle).targetEntity = uVar2;
+    (outPredictedData->vehicle).entity = (pCVar1->vehicle).entity;
+    (outPredictedData->vehicle).flags = iVar11;
+    *(undefined8 *)&(outPredictedData->vehicle).targetEntity = uVar2;
     uVar2 = *(undefined8 *)&(pCVar1->vehicle).angles;
-    *(undefined8 *)((longlong)&(param_3->vehicle).origin + 4) =
+    *(undefined8 *)((longlong)&(outPredictedData->vehicle).origin + 4) =
          *(undefined8 *)((longlong)&(pCVar1->vehicle).origin + 4);
-    *(undefined8 *)&(param_3->vehicle).angles = uVar2;
+    *(undefined8 *)&(outPredictedData->vehicle).angles = uVar2;
     uVar2 = *(undefined8 *)((longlong)&(pCVar1->vehicle).velocity + 4);
-    *(undefined8 *)((longlong)&(param_3->vehicle).angles + 8) =
+    *(undefined8 *)((longlong)&(outPredictedData->vehicle).angles + 8) =
          *(undefined8 *)((longlong)&(pCVar1->vehicle).angles + 8);
-    *(undefined8 *)((longlong)&(param_3->vehicle).velocity + 4) = uVar2;
+    *(undefined8 *)((longlong)&(outPredictedData->vehicle).velocity + 4) = uVar2;
     uVar2 = *(undefined8 *)((longlong)&(pCVar1->vehicle).angVelocity + 8);
-    *(undefined8 *)&(param_3->vehicle).angVelocity = *(undefined8 *)&(pCVar1->vehicle).angVelocity;
-    *(undefined8 *)((longlong)&(param_3->vehicle).angVelocity + 8) = uVar2;
+    *(undefined8 *)&(outPredictedData->vehicle).angVelocity =
+         *(undefined8 *)&(pCVar1->vehicle).angVelocity;
+    *(undefined8 *)((longlong)&(outPredictedData->vehicle).angVelocity + 8) = uVar2;
     uVar2 = *(undefined8 *)((longlong)&(pCVar1->vehicle).tiltVelocity + 4);
-    *(undefined8 *)((longlong)&(param_3->vehicle).tilt + 4) =
+    *(undefined8 *)((longlong)&(outPredictedData->vehicle).tilt + 4) =
          *(undefined8 *)((longlong)&(pCVar1->vehicle).tilt + 4);
-    *(undefined8 *)((longlong)&(param_3->vehicle).tiltVelocity + 4) = uVar2;
-    *(undefined8 *)((longlong)&(param_3->vehicle).gunAngles + 4) =
+    *(undefined8 *)((longlong)&(outPredictedData->vehicle).tiltVelocity + 4) = uVar2;
+    *(undefined8 *)((longlong)&(outPredictedData->vehicle).gunAngles + 4) =
          *(undefined8 *)((longlong)&(pCVar1->vehicle).gunAngles + 4);
-    param_3->lastStandMoveStopTime = pCVar1->lastStandMoveStopTime;
-    *param_2 = this->m_predictedCmdTime[uVar9];
+    outPredictedData->lastStandMoveStopTime = pCVar1->lastStandMoveStopTime;
+    *outPredictedTime = this->m_predictedCmdTime[uVar9];
     bVar7 = true;
   }
   puVar13 = local_28;
@@ -2149,7 +2153,8 @@ LAB_141a81d89:
 
 void __thiscall
 ClActiveClientMP::SetPredictedData
-          (ClActiveClientMP *this,int param_1,int param_2,ClPredictResultMP *param_3)
+          (ClActiveClientMP *this,int predictedIndex,int commandTime,
+          ClPredictResultMP *predictedData)
 
 {
   ClPredictResultMP *pCVar1;
@@ -2158,62 +2163,64 @@ ClActiveClientMP::SetPredictedData
   int iVar4;
   int iVar5;
   
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)predictedIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.cpp",
                        0x281,ASSERT_TYPE_ASSERT,
                        "(unsigned)( predictedIndex ) < (unsigned)( CMD_BACKUP )",
                        "predictedIndex doesn\'t index CMD_BACKUP\n\t%i not in [0, %i)");
   }
-  this->m_predictedCmdTime[param_1] = param_2;
-  this->m_predictedCmdNum[param_1] = 0;
-  iVar4 = param_3->inputTime;
-  uVar2 = *(undefined8 *)&param_3->origin;
-  pCVar1 = this->m_predictedCmdData + param_1;
-  pCVar1->commandTime = param_3->commandTime;
+  this->m_predictedCmdTime[predictedIndex] = commandTime;
+  this->m_predictedCmdNum[predictedIndex] = 0;
+  iVar4 = predictedData->inputTime;
+  uVar2 = *(undefined8 *)&predictedData->origin;
+  pCVar1 = this->m_predictedCmdData + predictedIndex;
+  pCVar1->commandTime = predictedData->commandTime;
   pCVar1->inputTime = iVar4;
   *(undefined8 *)&pCVar1->origin = uVar2;
-  uVar2 = *(undefined8 *)((longlong)&param_3->velocity + 4);
-  *(undefined8 *)((longlong)&pCVar1->origin + 8) = *(undefined8 *)((longlong)&param_3->origin + 8);
+  uVar2 = *(undefined8 *)((longlong)&predictedData->velocity + 4);
+  *(undefined8 *)((longlong)&pCVar1->origin + 8) =
+       *(undefined8 *)((longlong)&predictedData->origin + 8);
   *(undefined8 *)((longlong)&pCVar1->velocity + 4) = uVar2;
-  iVar4 = param_3->movementDirPrecise;
-  bVar3 = (param_3->extrapData).offset.xy;
-  pCVar1->movementDir = param_3->movementDir;
+  iVar4 = predictedData->movementDirPrecise;
+  bVar3 = (predictedData->extrapData).offset.xy;
+  pCVar1->movementDir = predictedData->movementDir;
   pCVar1->movementDirPrecise = iVar4;
   (pCVar1->extrapData).offset.xy = bVar3;
-  iVar4 = (param_3->extrapData).inputTime;
-  iVar5 = (param_3->extrapData).packedBobCycle[0];
+  iVar4 = (predictedData->extrapData).inputTime;
+  iVar5 = (predictedData->extrapData).packedBobCycle[0];
   *(undefined8 *)((longlong)&(pCVar1->extrapData).offset + 8) =
-       *(undefined8 *)((longlong)&(param_3->extrapData).offset + 8);
+       *(undefined8 *)((longlong)&(predictedData->extrapData).offset + 8);
   (pCVar1->extrapData).inputTime = iVar4;
   (pCVar1->extrapData).packedBobCycle[0] = iVar5;
-  uVar2 = *(undefined8 *)((longlong)&param_3->viewangles + 4);
+  uVar2 = *(undefined8 *)((longlong)&predictedData->viewangles + 4);
   *(undefined8 *)((pCVar1->extrapData).packedBobCycle + 1) =
-       *(undefined8 *)((param_3->extrapData).packedBobCycle + 1);
+       *(undefined8 *)((predictedData->extrapData).packedBobCycle + 1);
   *(undefined8 *)((longlong)&pCVar1->viewangles + 4) = uVar2;
-  iVar4 = (param_3->vehicle).flags;
-  uVar2 = *(undefined8 *)&(param_3->vehicle).targetEntity;
-  (pCVar1->vehicle).entity = (param_3->vehicle).entity;
+  iVar4 = (predictedData->vehicle).flags;
+  uVar2 = *(undefined8 *)&(predictedData->vehicle).targetEntity;
+  (pCVar1->vehicle).entity = (predictedData->vehicle).entity;
   (pCVar1->vehicle).flags = iVar4;
   *(undefined8 *)&(pCVar1->vehicle).targetEntity = uVar2;
-  uVar2 = *(undefined8 *)&(param_3->vehicle).angles;
+  uVar2 = *(undefined8 *)&(predictedData->vehicle).angles;
   *(undefined8 *)((longlong)&(pCVar1->vehicle).origin + 4) =
-       *(undefined8 *)((longlong)&(param_3->vehicle).origin + 4);
+       *(undefined8 *)((longlong)&(predictedData->vehicle).origin + 4);
   *(undefined8 *)&(pCVar1->vehicle).angles = uVar2;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->vehicle).velocity + 4);
+  uVar2 = *(undefined8 *)((longlong)&(predictedData->vehicle).velocity + 4);
   *(undefined8 *)((longlong)&(pCVar1->vehicle).angles + 8) =
-       *(undefined8 *)((longlong)&(param_3->vehicle).angles + 8);
+       *(undefined8 *)((longlong)&(predictedData->vehicle).angles + 8);
   *(undefined8 *)((longlong)&(pCVar1->vehicle).velocity + 4) = uVar2;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->vehicle).angVelocity + 8);
-  *(undefined8 *)&(pCVar1->vehicle).angVelocity = *(undefined8 *)&(param_3->vehicle).angVelocity;
+  uVar2 = *(undefined8 *)((longlong)&(predictedData->vehicle).angVelocity + 8);
+  *(undefined8 *)&(pCVar1->vehicle).angVelocity =
+       *(undefined8 *)&(predictedData->vehicle).angVelocity;
   *(undefined8 *)((longlong)&(pCVar1->vehicle).angVelocity + 8) = uVar2;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->vehicle).tiltVelocity + 4);
+  uVar2 = *(undefined8 *)((longlong)&(predictedData->vehicle).tiltVelocity + 4);
   *(undefined8 *)((longlong)&(pCVar1->vehicle).tilt + 4) =
-       *(undefined8 *)((longlong)&(param_3->vehicle).tilt + 4);
+       *(undefined8 *)((longlong)&(predictedData->vehicle).tilt + 4);
   *(undefined8 *)((longlong)&(pCVar1->vehicle).tiltVelocity + 4) = uVar2;
   *(undefined8 *)((longlong)&(pCVar1->vehicle).gunAngles + 4) =
-       *(undefined8 *)((longlong)&(param_3->vehicle).gunAngles + 4);
-  pCVar1->lastStandMoveStopTime = param_3->lastStandMoveStopTime;
+       *(undefined8 *)((longlong)&(predictedData->vehicle).gunAngles + 4);
+  pCVar1->lastStandMoveStopTime = predictedData->lastStandMoveStopTime;
   return;
 }
 

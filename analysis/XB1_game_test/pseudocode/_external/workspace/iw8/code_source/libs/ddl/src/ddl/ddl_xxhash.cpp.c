@@ -11,7 +11,7 @@ uint __cdecl XXH_versionNumber(void)
 
 // 14379DB40  DDL_XXH32  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_xxhash.cpp:363)
 
-uint __cdecl DDL_XXH32(void *param_1,ulong64 param_2,uint param_3)
+uint __cdecl DDL_XXH32(void *input,ulong64 len,uint seed)
 
 {
   byte *pbVar1;
@@ -27,48 +27,48 @@ uint __cdecl DDL_XXH32(void *param_1,ulong64 param_2,uint param_3)
   uint uVar11;
   uint uVar12;
   
-  pbVar2 = (byte *)((longlong)param_1 + param_2);
-  if (param_2 < 0x10) {
-    iVar7 = param_3 + 0x165667b1;
+  pbVar2 = (byte *)((longlong)input + len);
+  if (len < 0x10) {
+    iVar7 = seed + 0x165667b1;
   }
   else {
-    iVar7 = param_3 + 0x24234428;
-    uVar11 = param_3 + 0x85ebca77;
-    uVar4 = param_3 + 0x61c8864f;
+    iVar7 = seed + 0x24234428;
+    uVar11 = seed + 0x85ebca77;
+    uVar4 = seed + 0x61c8864f;
     do {
-      uVar8 = iVar7 + *(int *)param_1 * -0x7a143589;
+      uVar8 = iVar7 + *(int *)input * -0x7a143589;
       uVar9 = uVar8 * 0x2000 | uVar8 >> 0x13;
       iVar7 = uVar9 * -0x61c8864f;
-      uVar11 = uVar11 + *(int *)((longlong)param_1 + 4) * -0x7a143589;
+      uVar11 = uVar11 + *(int *)((longlong)input + 4) * -0x7a143589;
       uVar12 = uVar11 * 0x2000 | uVar11 >> 0x13;
       uVar11 = uVar12 * -0x61c8864f;
-      uVar8 = param_3 + *(int *)((longlong)param_1 + 8) * -0x7a143589;
-      pbVar1 = (byte *)((longlong)param_1 + 0xc);
+      uVar8 = seed + *(int *)((longlong)input + 8) * -0x7a143589;
+      pbVar1 = (byte *)((longlong)input + 0xc);
       uVar5 = uVar8 * 0x2000 | uVar8 >> 0x13;
-      param_1 = (void *)((longlong)param_1 + 0x10);
-      param_3 = uVar5 * -0x61c8864f;
+      input = (void *)((longlong)input + 0x10);
+      seed = uVar5 * -0x61c8864f;
       uVar4 = uVar4 + *(int *)pbVar1 * -0x7a143589;
       uVar8 = uVar4 * 0x2000 | uVar4 >> 0x13;
       uVar4 = uVar8 * -0x61c8864f;
-    } while (param_1 <= pbVar2 + -0x10);
-    iVar7 = (uVar8 * -0x193c0000 | uVar4 >> 0xe) + (uVar5 * 0x779b1000 | param_3 >> 0x14) +
+    } while (input <= pbVar2 + -0x10);
+    iVar7 = (uVar8 * -0x193c0000 | uVar4 >> 0xe) + (uVar5 * 0x779b1000 | seed >> 0x14) +
             (uVar12 * 0x1bbcd880 | uVar11 >> 0x19) + (uVar9 * 0x3c6ef362 | (uint)(iVar7 < 0));
   }
-  uVar4 = iVar7 + (int)param_2;
-  while ((byte *)((longlong)param_1 + 4) <= pbVar2) {
-    uVar4 = uVar4 + *(int *)param_1 * -0x3d4d51c3;
+  uVar4 = iVar7 + (int)len;
+  while ((byte *)((longlong)input + 4) <= pbVar2) {
+    uVar4 = uVar4 + *(int *)input * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
-    param_1 = (byte *)((longlong)param_1 + 4);
+    input = (byte *)((longlong)input + 4);
   }
   uVar6 = 0;
-  uVar10 = (longlong)pbVar2 - (longlong)param_1;
-  if (pbVar2 < param_1) {
+  uVar10 = (longlong)pbVar2 - (longlong)input;
+  if (pbVar2 < input) {
     uVar10 = uVar6;
   }
   if (uVar10 != 0) {
     do {
-      bVar3 = *(byte *)param_1;
-      param_1 = (void *)((longlong)param_1 + 1);
+      bVar3 = *(byte *)input;
+      input = (void *)((longlong)input + 1);
       uVar6 = uVar6 + 1;
       uVar4 = (uint)bVar3 * 0x165667b1 + uVar4;
       uVar4 = (uVar4 * 0x800 | uVar4 >> 0x15) * -0x61c8864f;
@@ -82,7 +82,7 @@ uint __cdecl DDL_XXH32(void *param_1,ulong64 param_2,uint param_3)
 
 // 14379DD00  DDL_XXH64  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_xxhash.cpp:779)
 
-ulong64 __cdecl DDL_XXH64(void *param_1,ulong64 param_2,ulong64 param_3)
+ulong64 __cdecl DDL_XXH64(void *input,ulong64 len,ulong64 seed)
 
 {
   uint *puVar1;
@@ -96,32 +96,32 @@ ulong64 __cdecl DDL_XXH64(void *param_1,ulong64 param_2,ulong64 param_3)
   ulonglong uVar9;
   ulonglong uVar10;
   
-  puVar2 = (uint *)((longlong)param_1 + param_2);
-  if (param_2 < 0x20) {
-    uVar4 = param_2 + 0x27d4eb2f165667c5 + param_3;
+  puVar2 = (uint *)((longlong)input + len);
+  if (len < 0x20) {
+    uVar4 = len + 0x27d4eb2f165667c5 + seed;
   }
   else {
-    lVar6 = param_3 + 0x60ea27eeadc0b5d6;
-    uVar4 = param_3 + 0xc2b2ae3d27d4eb4f;
-    uVar9 = param_3 + 0x61c8864e7a143579;
+    lVar6 = seed + 0x60ea27eeadc0b5d6;
+    uVar4 = seed + 0xc2b2ae3d27d4eb4f;
+    uVar9 = seed + 0x61c8864e7a143579;
     do {
-      uVar7 = lVar6 + *(longlong *)param_1 * -0x3d4d51c2d82b14b1;
+      uVar7 = lVar6 + *(longlong *)input * -0x3d4d51c2d82b14b1;
       uVar8 = uVar7 * 0x80000000 | uVar7 >> 0x21;
-      uVar4 = uVar4 + *(longlong *)((longlong)param_1 + 8) * -0x3d4d51c2d82b14b1;
+      uVar4 = uVar4 + *(longlong *)((longlong)input + 8) * -0x3d4d51c2d82b14b1;
       lVar6 = uVar8 * -0x61c8864e7a143579;
-      uVar5 = param_3 + *(longlong *)((longlong)param_1 + 0x10) * -0x3d4d51c2d82b14b1;
+      uVar5 = seed + *(longlong *)((longlong)input + 0x10) * -0x3d4d51c2d82b14b1;
       uVar7 = uVar4 * 0x80000000 | uVar4 >> 0x21;
-      puVar1 = (uint *)((longlong)param_1 + 0x18);
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      puVar1 = (uint *)((longlong)input + 0x18);
+      input = (void *)((longlong)input + 0x20);
       uVar4 = uVar7 * -0x61c8864e7a143579;
       uVar9 = uVar9 + *(longlong *)puVar1 * -0x3d4d51c2d82b14b1;
       uVar5 = uVar5 * 0x80000000 | uVar5 >> 0x21;
       uVar10 = uVar9 * 0x80000000 | uVar9 >> 0x21;
       uVar9 = uVar10 * -0x61c8864e7a143579;
-      param_3 = uVar5 * -0x61c8864e7a143579;
-    } while (param_1 <= puVar2 + -8);
+      seed = uVar5 * -0x61c8864e7a143579;
+    } while (input <= puVar2 + -8);
     uVar4 = (((((uVar10 * -0x1939e850d5e40000 | uVar9 >> 0x2e) +
-                (uVar5 * 0x779b185ebca87000 | param_3 >> 0x34) +
+                (uVar5 * 0x779b185ebca87000 | seed >> 0x34) +
                 (uVar7 * 0x1bbcd8c2f5e54380 | uVar4 >> 0x39) +
                 (uVar8 * 0x3c6ef3630bd7950e | (ulonglong)(lVar6 < 0)) ^
                (uVar8 * -0x784349ab80000000 | uVar8 * -0x210ca4fef0869357 >> 0x21) *
@@ -131,29 +131,29 @@ ulong64 __cdecl DDL_XXH64(void *param_1,ulong64 param_2,ulong64 param_3)
              (uVar5 * -0x784349ab80000000 | uVar5 * -0x210ca4fef0869357 >> 0x21) *
              -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
             (uVar10 * -0x784349ab80000000 | uVar10 * -0x210ca4fef0869357 >> 0x21) *
-            -0x61c8864e7a143579) * -0x61c8864e7a143579 + -0x7a1435883d4d519d + param_2;
+            -0x61c8864e7a143579) * -0x61c8864e7a143579 + -0x7a1435883d4d519d + len;
   }
-  while ((uint *)((longlong)param_1 + 8) <= puVar2) {
-    uVar4 = uVar4 ^ (*(longlong *)param_1 * -0x6c158a5880000000 |
-                    (ulonglong)(*(longlong *)param_1 * -0x3d4d51c2d82b14b1) >> 0x21) *
+  while ((uint *)((longlong)input + 8) <= puVar2) {
+    uVar4 = uVar4 ^ (*(longlong *)input * -0x6c158a5880000000 |
+                    (ulonglong)(*(longlong *)input * -0x3d4d51c2d82b14b1) >> 0x21) *
                     -0x61c8864e7a143579;
     uVar4 = (uVar4 << 0x1b | uVar4 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
-    param_1 = (uint *)((longlong)param_1 + 8);
+    input = (uint *)((longlong)input + 8);
   }
-  if ((uint *)((longlong)param_1 + 4) <= puVar2) {
-    uVar4 = uVar4 ^ (ulonglong)*(uint *)param_1 * -0x61c8864e7a143579;
+  if ((uint *)((longlong)input + 4) <= puVar2) {
+    uVar4 = uVar4 ^ (ulonglong)*(uint *)input * -0x61c8864e7a143579;
     uVar4 = (uVar4 << 0x17 | uVar4 >> 0x29) * -0x3d4d51c2d82b14b1 + 0x165667b19e3779f9;
-    param_1 = (uint *)((longlong)param_1 + 4);
+    input = (uint *)((longlong)input + 4);
   }
   uVar7 = 0;
-  uVar9 = (longlong)puVar2 - (longlong)param_1;
-  if (puVar2 < param_1) {
+  uVar9 = (longlong)puVar2 - (longlong)input;
+  if (puVar2 < input) {
     uVar9 = uVar7;
   }
   if (uVar9 != 0) {
     do {
-      uVar3 = *(uint *)param_1;
-      param_1 = (void *)((longlong)param_1 + 1);
+      uVar3 = *(uint *)input;
+      input = (void *)((longlong)input + 1);
       uVar7 = uVar7 + 1;
       uVar4 = uVar4 ^ (ulonglong)(byte)uVar3 * 0x27d4eb2f165667c5;
       uVar4 = (uVar4 << 0xb | uVar4 >> 0x35) * -0x61c8864e7a143579;

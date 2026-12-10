@@ -4,30 +4,29 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwClearTask(overlappedTask *param_1)
+void __cdecl dwClearTask(overlappedTask *task)
 
 {
   longlong *plVar1;
   bdRemoteTask *pbVar2;
   longlong lVar3;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtasks.cpp",0xd,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  pbVar2 = (param_1->u).remoteTask.m_ptr;
+  pbVar2 = (task->u).remoteTask.m_ptr;
   if (pbVar2 != (bdRemoteTask *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
     lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (pbVar2 = (param_1->u).remoteTask.m_ptr, pbVar2 != (bdRemoteTask *)0x0)
-       ) {
+    if (((int)lVar3 == 1) && (pbVar2 = (task->u).remoteTask.m_ptr, pbVar2 != (bdRemoteTask *)0x0)) {
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
-    (param_1->u).remoteTask.m_ptr = (bdRemoteTask *)0x0;
+    (task->u).remoteTask.m_ptr = (bdRemoteTask *)0x0;
   }
   return;
 }
@@ -37,23 +36,23 @@ void __cdecl dwClearTask(overlappedTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwGetTaskStatus(overlappedTask *param_1)
+taskCompleteResults __cdecl dwGetTaskStatus(overlappedTask *task)
 
 {
   bdRemoteTask *pbVar1;
-  bdStatus bVar2;
-  taskCompleteResults tVar3;
+  bdStatus taskStatus;
+  taskCompleteResults tVar2;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtasks.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  pbVar1 = (param_1->u).remoteTask.m_ptr;
+  pbVar1 = (task->u).remoteTask.m_ptr;
   if (pbVar1 != (bdRemoteTask *)0x0) {
-    bVar2 = (**(code **)(pbVar1->_padding_ + 8))();
-    tVar3 = dwTaskStatusConvert(bVar2,BD_NO_ERROR);
-    return tVar3;
+    taskStatus = (**(code **)(pbVar1->_padding_ + 8))();
+    tVar2 = dwTaskStatusConvert(taskStatus,BD_NO_ERROR);
+    return tVar2;
   }
   return TASK_ERROR;
 }
@@ -65,7 +64,7 @@ taskCompleteResults __cdecl dwGetTaskStatus(overlappedTask *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
+taskCompleteResults __cdecl dwHandleTaskError(overlappedTask *task,bdLobbyErrorCode errorCode)
 
 {
   undefined1 auStackY_88 [32];
@@ -73,14 +72,14 @@ taskCompleteResults __cdecl dwHandleTaskError(overlappedTask *param_1,bdLobbyErr
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtasks.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
   Com_Printf(0x19,"%s()\n");
-  dwLobbyErrorCodeToString(param_2,local_58,0x40);
-  if (param_2 == BD_NOT_CONNECTED) {
+  dwLobbyErrorCodeToString(errorCode,local_58,0x40);
+  if (errorCode == BD_NOT_CONNECTED) {
     Com_Printf(0x19,
                "\t Task start requested while not connected! DW task type %d errorCode %i - \'%s\'\n"
               );
@@ -88,8 +87,8 @@ taskCompleteResults __cdecl dwHandleTaskError(overlappedTask *param_1,bdLobbyErr
   else {
     Com_PrintError(0x19,"\t DW task type %d errorCode %i - \'%s\'\n");
   }
-  TaskManager_ClearTask(param_1);
-  if (param_2 == BD_TOO_MANY_TASKS) {
+  TaskManager_ClearTask(task);
+  if (errorCode == BD_TOO_MANY_TASKS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtasks.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(errorCode != BD_TOO_MANY_TASKS)","%s");

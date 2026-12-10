@@ -56,12 +56,12 @@ bdGetFriendsRequest * __thiscall bdGetFriendsRequest::bdGetFriendsRequest(bdGetF
 // 143674520  bdGetFriendsRequest  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetfriendsrequest.cpp:24)
 
 bdGetFriendsRequest * __thiscall
-bdGetFriendsRequest::bdGetFriendsRequest(bdGetFriendsRequest *this,char *param_1,char *param_2)
+bdGetFriendsRequest::bdGetFriendsRequest(bdGetFriendsRequest *this,char *context,char *pageToken)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
-  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
+  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,pageToken);
   return this;
 }
 
@@ -81,20 +81,20 @@ void __thiscall bdGetFriendsRequest::~bdGetFriendsRequest(bdGetFriendsRequest *t
 
 // 143674B20  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetfriendsrequest.cpp:32)
 
-void __thiscall bdGetFriendsRequest::setContext(bdGetFriendsRequest *this,char *param_1)
+void __thiscall bdGetFriendsRequest::setContext(bdGetFriendsRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
 
 // 143674B30  setPageToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetfriendsrequest.cpp:37)
 
-void __thiscall bdGetFriendsRequest::setPageToken(bdGetFriendsRequest *this,char *param_1)
+void __thiscall bdGetFriendsRequest::setPageToken(bdGetFriendsRequest *this,char *pageToken)
 
 {
-  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,param_1);
+  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,pageToken);
   return;
 }
 
@@ -105,10 +105,10 @@ void __thiscall bdGetFriendsRequest::setPageToken(bdGetFriendsRequest *this,char
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdGetFriendsRequest::restSerializeRequest(bdGetFriendsRequest *this,bdRESTRequestBuilder *param_1)
+bdGetFriendsRequest::restSerializeRequest(bdGetFriendsRequest *this,bdRESTRequestBuilder *builder)
 
 {
-  bdStructFixedSizeString<1024> *_Buf;
+  bdStructFixedSizeString<1024> *value;
   bool bVar1;
   bdRESTHeaders *this_00;
   bdLobbyService *this_01;
@@ -119,13 +119,13 @@ bdGetFriendsRequest::restSerializeRequest(bdGetFriendsRequest *this,bdRESTReques
   bdDummyArg local_res18 [8];
   char *local_res20;
   
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"social-service");
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"social-service");
   if (bVar1) {
-    bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET);
+    bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET);
     if (!bVar1) goto LAB_14367484e;
-    bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"Friends","get_friends_v1");
+    bVar1 = bdRESTRequestBuilder::setResourceName(builder,"Friends","get_friends_v1");
     if (!bVar1) goto LAB_14367484e;
-    this_00 = bdRESTRequestBuilder::headers(param_1);
+    this_00 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
     if (!bVar1) goto LAB_14367484e;
     bVar1 = true;
@@ -134,10 +134,10 @@ bdGetFriendsRequest::restSerializeRequest(bdGetFriendsRequest *this,bdRESTReques
 LAB_14367484e:
     bVar1 = false;
   }
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar2 = bdLobbyService::getAuthInfo(this_01);
   if (bVar1) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     local_res20 = "/{api_version}/friends/{account_type}-{user_id}/";
     pbVar3->m_path[0] = '\0';
     pbVar3->m_pathLength = 0;
@@ -163,13 +163,13 @@ LAB_14367484e:
     }
     bVar1 = bdRESTURI::isOK(pbVar3);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar3,"context",(this->m_context).m_buffer);
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar2->m_clientID);
         if (bVar1) {
-          pbVar3 = bdRESTRequestBuilder::uri(param_1);
+          pbVar3 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar3,"titleID",pbVar2->m_titleID);
           if (bVar1) {
             bVar1 = true;
@@ -181,14 +181,14 @@ LAB_14367484e:
   }
   bVar1 = false;
 LAB_143674a01:
-  _Buf = &this->m_pageToken;
-  puVar4 = memchr(_Buf,0,0x400);
-  if ((puVar4 != (undefined1 *)0x0) && ((bdStructFixedSizeString<1024> *)puVar4 == _Buf)) {
+  value = &this->m_pageToken;
+  puVar4 = memchr(value,0,0x400);
+  if ((puVar4 != (undefined1 *)0x0) && ((bdStructFixedSizeString<1024> *)puVar4 == value)) {
     return bVar1;
   }
   if (bVar1 != false) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
-    bVar1 = bdRESTURI::addQueryParam(pbVar3,"page",_Buf->m_buffer);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
+    bVar1 = bdRESTURI::addQueryParam(pbVar3,"page",value->m_buffer);
     if (bVar1) {
       return true;
     }

@@ -58,127 +58,127 @@ void __cdecl PhysicsFX_Shutdown(void)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsFX_RegisterWorld(Physics_WorldId param_1)
+void __cdecl PhysicsFX_RegisterWorld(Physics_WorldId worldId)
 
 {
-  uint uVar1;
-  int iVar2;
-  hkMemoryRouter *phVar3;
+  uint numElem;
+  int iVar1;
+  hkMemoryRouter *phVar2;
+  hknpTaskGraph *phVar3;
+  hkMemoryAllocator *mem;
   hknpTaskGraph *phVar4;
-  hkMemoryAllocator *phVar5;
-  hknpTaskGraph *phVar6;
-  hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *phVar7;
-  uint uVar8;
-  hknpTaskGraph *phVar9;
+  hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *phVar5;
+  uint uVar6;
+  hknpTaskGraph *phVar7;
   
-  if (5 < param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST) {
+  if (5 < worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xbd,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_CLIENT_FIRST && worldId <= PHYSICS_WORLD_ID_CLIENT_LAST)"
                        ,"%s");
   }
-  if (s_HavokPhysicsFXWorlds[(int)param_1].isInitialized != false) {
+  if (s_HavokPhysicsFXWorlds[(int)worldId].isInitialized != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xc0,ASSERT_TYPE_ASSERT,"(!s_HavokPhysicsFXWorlds[worldId].isInitialized)",
                        "%s");
   }
-  s_HavokPhysicsFXWorlds[(int)param_1].isInitialized = true;
-  if (s_HavokPhysicsFXWorlds[(int)param_1].pipelineInstances !=
+  s_HavokPhysicsFXWorlds[(int)worldId].isInitialized = true;
+  if (s_HavokPhysicsFXWorlds[(int)worldId].pipelineInstances !=
       (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xc4,ASSERT_TYPE_ASSERT,
                        "(!s_HavokPhysicsFXWorlds[worldId].pipelineInstances)","%s");
   }
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar4 = (hknpTaskGraph *)(**(code **)((longlong)*phVar3->m_heap + 8))();
-  phVar9 = (hknpTaskGraph *)0x0;
-  phVar6 = phVar9;
-  if (phVar4 != (hknpTaskGraph *)0x0) {
-    phVar4->_padding_ = 0;
-    *(undefined4 *)&phVar4->_padding_ = 0;
-    *(undefined4 *)((longlong)&phVar4->_padding_ + 4) = 0x80000000;
-    phVar6 = phVar4;
+  phVar3 = (hknpTaskGraph *)(**(code **)((longlong)*phVar2->m_heap + 8))();
+  phVar7 = (hknpTaskGraph *)0x0;
+  phVar4 = phVar7;
+  if (phVar3 != (hknpTaskGraph *)0x0) {
+    phVar3->_padding_ = 0;
+    *(undefined4 *)&phVar3->_padding_ = 0;
+    *(undefined4 *)((longlong)&phVar3->_padding_ + 4) = 0x80000000;
+    phVar4 = phVar3;
   }
-  s_HavokPhysicsFXWorlds[(int)param_1].pipelineInstances =
-       (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)phVar6;
-  phVar5 = hkMemHeapAllocator();
-  iVar2 = (int)phVar6->_padding_;
-  uVar1 = iVar2 + 10;
-  uVar8 = *(uint *)((longlong)&phVar6->_padding_ + 4) & 0x3fffffff;
-  if ((int)uVar8 < (int)uVar1) {
-    uVar8 = uVar8 * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  s_HavokPhysicsFXWorlds[(int)worldId].pipelineInstances =
+       (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)phVar4;
+  mem = hkMemHeapAllocator();
+  iVar1 = (int)phVar4->_padding_;
+  numElem = iVar1 + 10;
+  uVar6 = *(uint *)((longlong)&phVar4->_padding_ + 4) & 0x3fffffff;
+  if ((int)uVar6 < (int)numElem) {
+    uVar6 = uVar6 * 2;
+    if (0x3ffffffe < uVar6) {
+      uVar6 = 0x3ffffffe;
     }
-    if ((int)uVar1 < (int)uVar8) {
-      uVar1 = uVar8;
+    if ((int)numElem < (int)uVar6) {
+      numElem = uVar6;
     }
-    hkArrayUtil::_reserve(phVar5,phVar6,uVar1,8);
-    iVar2 = (int)phVar6->_padding_;
+    hkArrayUtil::_reserve(mem,phVar4,numElem,8);
+    iVar1 = (int)phVar4->_padding_;
   }
-  *(int *)&phVar6->_padding_ = iVar2 + 10;
-  memset(*(void **)s_HavokPhysicsFXWorlds[(int)param_1].pipelineInstances,0,
-         (longlong)*(int *)&(s_HavokPhysicsFXWorlds[(int)param_1].pipelineInstances)->field_0x8 << 3
+  *(int *)&phVar4->_padding_ = iVar1 + 10;
+  memset(*(void **)s_HavokPhysicsFXWorlds[(int)worldId].pipelineInstances,0,
+         (longlong)*(int *)&(s_HavokPhysicsFXWorlds[(int)worldId].pipelineInstances)->field_0x8 << 3
         );
-  s_HavokPhysicsFXWorlds[(int)param_1].numPipelineInstances = 0;
-  if (s_HavokPhysicsFXWorlds[(int)param_1].taskGraph == (hknpTaskGraph *)0x0) {
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+  s_HavokPhysicsFXWorlds[(int)worldId].numPipelineInstances = 0;
+  if (s_HavokPhysicsFXWorlds[(int)worldId].taskGraph == (hknpTaskGraph *)0x0) {
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar6 = (hknpTaskGraph *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x220);
-    if (phVar6 != (hknpTaskGraph *)0x0) {
-      phVar6->_padding_ = 0;
-      *(undefined2 *)&phVar6->_padding_ = 0xffff;
-      *(undefined2 *)((longlong)&phVar6->_padding_ + 2) = 1;
-      phVar6->_padding_ = (longlong)&phVar6->_padding_;
-      *(undefined4 *)&phVar6->_padding_ = 0;
-      *(undefined4 *)((longlong)&phVar6->_padding_ + 4) = 0x80000010;
-      phVar6->_padding_ = (longlong)&phVar6->_padding_;
-      *(undefined4 *)&phVar6->_padding_ = 0;
-      *(undefined4 *)((longlong)&phVar6->_padding_ + 4) = 0x80000010;
-      phVar6->_padding_ = 0;
-      *(undefined4 *)&phVar6->_padding_ = 0;
-      *(undefined4 *)((longlong)&phVar6->_padding_ + 4) = 0x80000000;
-      phVar6->_padding_ = (longlong)hknpTaskGraph::vftable;
-      (phVar6->m_taskIds).m_solveFinalizedId = 0xffff;
-      (phVar6->m_taskIds).m_processFullCastsId = 0xffff;
-      (phVar6->m_taskIds).m_finalizeFullCastsId = 0xffff;
-      (phVar6->m_taskIds).m_postSolveId = 0xffff;
-      (phVar6->m_taskIds).m_prepareNarrowPhaseId = 0xffff;
-      (phVar6->m_taskIds).m_lastCollideTaskId = 0xffff;
-      (phVar6->m_taskIds).m_postCollideId = 0xffff;
-      (phVar6->m_taskIds).m_preSolveId = 0xffff;
-      (phVar6->m_taskIds).m_broadPhaseUpdateFinishedId = 0xffff;
-      (phVar6->m_taskIds).m_broadPhaseFindNewPairsFinishedId = 0xffff;
-      (phVar6->m_taskIds).m_preCollideId.m_value = 0xffff;
-      hkTaskGraph::clear((hkTaskGraph *)phVar6);
-      phVar9 = phVar6;
+    phVar4 = (hknpTaskGraph *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x220);
+    if (phVar4 != (hknpTaskGraph *)0x0) {
+      phVar4->_padding_ = 0;
+      *(undefined2 *)&phVar4->_padding_ = 0xffff;
+      *(undefined2 *)((longlong)&phVar4->_padding_ + 2) = 1;
+      phVar4->_padding_ = (longlong)&phVar4->_padding_;
+      *(undefined4 *)&phVar4->_padding_ = 0;
+      *(undefined4 *)((longlong)&phVar4->_padding_ + 4) = 0x80000010;
+      phVar4->_padding_ = (longlong)&phVar4->_padding_;
+      *(undefined4 *)&phVar4->_padding_ = 0;
+      *(undefined4 *)((longlong)&phVar4->_padding_ + 4) = 0x80000010;
+      phVar4->_padding_ = 0;
+      *(undefined4 *)&phVar4->_padding_ = 0;
+      *(undefined4 *)((longlong)&phVar4->_padding_ + 4) = 0x80000000;
+      phVar4->_padding_ = (longlong)hknpTaskGraph::vftable;
+      (phVar4->m_taskIds).m_solveFinalizedId = 0xffff;
+      (phVar4->m_taskIds).m_processFullCastsId = 0xffff;
+      (phVar4->m_taskIds).m_finalizeFullCastsId = 0xffff;
+      (phVar4->m_taskIds).m_postSolveId = 0xffff;
+      (phVar4->m_taskIds).m_prepareNarrowPhaseId = 0xffff;
+      (phVar4->m_taskIds).m_lastCollideTaskId = 0xffff;
+      (phVar4->m_taskIds).m_postCollideId = 0xffff;
+      (phVar4->m_taskIds).m_preSolveId = 0xffff;
+      (phVar4->m_taskIds).m_broadPhaseUpdateFinishedId = 0xffff;
+      (phVar4->m_taskIds).m_broadPhaseFindNewPairsFinishedId = 0xffff;
+      (phVar4->m_taskIds).m_preCollideId.m_value = 0xffff;
+      hkTaskGraph::clear((hkTaskGraph *)phVar4);
+      phVar7 = phVar4;
     }
-    s_HavokPhysicsFXWorlds[(int)param_1].taskGraph = phVar9;
-    if (s_HavokPhysicsFXWorlds[(int)param_1].sounds ==
+    s_HavokPhysicsFXWorlds[(int)worldId].taskGraph = phVar7;
+    if (s_HavokPhysicsFXWorlds[(int)worldId].sounds ==
         (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)0x0) {
-      phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar3 == (hkMemoryRouter *)0x0) {
-        phVar3 = hkMemoryRouter::s_fallbackRouter;
+      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar2 == (hkMemoryRouter *)0x0) {
+        phVar2 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar7 = (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)
-               (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x10);
-      if (phVar7 == (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)0x0) {
-        s_HavokPhysicsFXWorlds[(int)param_1].sounds =
+      phVar5 = (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)
+               (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x10);
+      if (phVar5 == (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)0x0) {
+        s_HavokPhysicsFXWorlds[(int)worldId].sounds =
              (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)0x0;
       }
       else {
-        *(undefined8 *)phVar7 = 0;
-        *(undefined4 *)&phVar7->field_0x8 = 0;
-        *(undefined4 *)&phVar7->field_0xc = 0x80000000;
-        s_HavokPhysicsFXWorlds[(int)param_1].sounds = phVar7;
+        *(undefined8 *)phVar5 = 0;
+        *(undefined4 *)&phVar5->field_0x8 = 0;
+        *(undefined4 *)&phVar5->field_0xc = 0x80000000;
+        s_HavokPhysicsFXWorlds[(int)worldId].sounds = phVar5;
       }
       return;
     }
@@ -198,7 +198,7 @@ void __cdecl PhysicsFX_RegisterWorld(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsFX_UnregisterWorld(Physics_WorldId param_1)
+void __cdecl PhysicsFX_UnregisterWorld(Physics_WorldId worldId)
 
 {
   hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *phVar1;
@@ -207,27 +207,27 @@ void __cdecl PhysicsFX_UnregisterWorld(Physics_WorldId param_1)
   hkMemoryAllocator *phVar4;
   hkMemoryRouter *phVar5;
   
-  if (5 < param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST) {
+  if (5 < worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xd6,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_CLIENT_FIRST && worldId <= PHYSICS_WORLD_ID_CLIENT_LAST)"
                        ,"%s");
   }
-  if (s_HavokPhysicsFXWorlds[(int)param_1].isInitialized == false) {
+  if (s_HavokPhysicsFXWorlds[(int)worldId].isInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xd9,ASSERT_TYPE_ASSERT,"(s_HavokPhysicsFXWorlds[worldId].isInitialized)",
                        "%s");
   }
-  s_HavokPhysicsFXWorlds[(int)param_1].isInitialized = false;
-  if (s_HavokPhysicsFXWorlds[(int)param_1].sounds ==
+  s_HavokPhysicsFXWorlds[(int)worldId].isInitialized = false;
+  if (s_HavokPhysicsFXWorlds[(int)worldId].sounds ==
       (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xdc,ASSERT_TYPE_ASSERT,"(s_HavokPhysicsFXWorlds[worldId].sounds)","%s");
   }
-  phVar1 = s_HavokPhysicsFXWorlds[(int)param_1].sounds;
+  phVar1 = s_HavokPhysicsFXWorlds[(int)worldId].sounds;
   if (phVar1 != (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)0x0) {
     phVar4 = hkMemHeapAllocator();
     *(undefined4 *)&phVar1->field_0x8 = 0;
@@ -243,26 +243,26 @@ void __cdecl PhysicsFX_UnregisterWorld(Physics_WorldId param_1)
     }
     (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,phVar1);
   }
-  s_HavokPhysicsFXWorlds[(int)param_1].sounds =
+  s_HavokPhysicsFXWorlds[(int)worldId].sounds =
        (hkArray<HavokPhysicsFX_QueuedSound,hkContainerHeapAllocator> *)0x0;
-  if (s_HavokPhysicsFXWorlds[(int)param_1].taskGraph == (hknpTaskGraph *)0x0) {
+  if (s_HavokPhysicsFXWorlds[(int)worldId].taskGraph == (hknpTaskGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xe1,ASSERT_TYPE_ASSERT,"(s_HavokPhysicsFXWorlds[worldId].taskGraph)","%s");
   }
-  phVar2 = s_HavokPhysicsFXWorlds[(int)param_1].taskGraph;
+  phVar2 = s_HavokPhysicsFXWorlds[(int)worldId].taskGraph;
   if (phVar2 != (hknpTaskGraph *)0x0) {
     (**(code **)(phVar2->_padding_ + 8))(phVar2,1);
   }
-  s_HavokPhysicsFXWorlds[(int)param_1].taskGraph = (hknpTaskGraph *)0x0;
-  if (s_HavokPhysicsFXWorlds[(int)param_1].pipelineInstances ==
+  s_HavokPhysicsFXWorlds[(int)worldId].taskGraph = (hknpTaskGraph *)0x0;
+  if (s_HavokPhysicsFXWorlds[(int)worldId].pipelineInstances ==
       (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfx.cpp"
                        ,0xe6,ASSERT_TYPE_ASSERT,
                        "(s_HavokPhysicsFXWorlds[worldId].pipelineInstances)","%s");
   }
-  phVar3 = s_HavokPhysicsFXWorlds[(int)param_1].pipelineInstances;
+  phVar3 = s_HavokPhysicsFXWorlds[(int)worldId].pipelineInstances;
   if (phVar3 != (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)0x0) {
     phVar4 = hkMemHeapAllocator();
     *(undefined4 *)&phVar3->field_0x8 = 0;
@@ -278,7 +278,7 @@ void __cdecl PhysicsFX_UnregisterWorld(Physics_WorldId param_1)
     }
     (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,phVar3,0x10);
   }
-  s_HavokPhysicsFXWorlds[(int)param_1].pipelineInstances =
+  s_HavokPhysicsFXWorlds[(int)worldId].pipelineInstances =
        (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)0x0;
   return;
 }
@@ -287,10 +287,10 @@ void __cdecl PhysicsFX_UnregisterWorld(Physics_WorldId param_1)
 // 1426A6450  PhysicsFX_Lock  (physics/private/core/physicsfx.cpp:96)
 // global s_physicsFXLock 154f19740 HighGlobal bool (1)
 
-void __cdecl PhysicsFX_Lock(bool param_1)
+void __cdecl PhysicsFX_Lock(bool lock)
 
 {
-  s_physicsFXLock = param_1;
+  s_physicsFXLock = lock;
   return;
 }
 
@@ -333,23 +333,23 @@ void __cdecl PhysicsFX_AssertNotLocked(void)
 /* WARNING: Removing unreachable block (ram,0x0001426a7ca9) */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsFX_StepWorld(Physics_WorldId param_1)
+void __cdecl PhysicsFX_StepWorld(Physics_WorldId worldId)
 
 {
-  int iVar1;
-  int iVar2;
-  ulong64 uVar3;
-  ulong64 uVar4;
-  char *pcVar5;
-  double dVar6;
-  double dVar7;
+  int value;
+  int value_00;
+  ulong64 uVar1;
+  ulong64 uVar2;
+  char *pcVar3;
+  double dVar4;
+  double dVar5;
   
-  uVar3 = hkStopwatch::getTicksPerSecond();
-  dVar7 = (double)(longlong)uVar3;
-  if ((longlong)uVar3 < 0) {
-    dVar7 = dVar7 + 1.8446744073709552e+19;
+  uVar1 = hkStopwatch::getTicksPerSecond();
+  dVar5 = (double)(longlong)uVar1;
+  if ((longlong)uVar1 < 0) {
+    dVar5 = dVar5 + 1.8446744073709552e+19;
   }
-  uVar3 = hkStopwatch::getTickCounter();
+  uVar1 = hkStopwatch::getTickCounter();
   Profile2_UpdateEntry(0x59);
   LOCK();
   g_prof2_begin_count[0x59] = g_prof2_begin_count[0x59] + 1;
@@ -358,7 +358,7 @@ void __cdecl PhysicsFX_StepWorld(Physics_WorldId param_1)
   LOCK();
   g_prof2_begin_count[0x5a] = g_prof2_begin_count[0x5a] + 1;
   UNLOCK();
-  HavokPhysicsFX_StepWorld(param_1);
+  HavokPhysicsFX_StepWorld(worldId);
   Profile2_UpdateEntry(0x5a);
   LOCK();
   g_prof2_begin_count[0x5a] = g_prof2_begin_count[0x5a] + -1;
@@ -367,22 +367,22 @@ void __cdecl PhysicsFX_StepWorld(Physics_WorldId param_1)
   LOCK();
   g_prof2_begin_count[0x59] = g_prof2_begin_count[0x59] + -1;
   UNLOCK();
-  uVar4 = hkStopwatch::getTickCounter();
-  dVar6 = (double)(longlong)(uVar4 - uVar3);
-  if ((longlong)(uVar4 - uVar3) < 0) {
-    dVar6 = dVar6 + 1.8446744073709552e+19;
+  uVar2 = hkStopwatch::getTickCounter();
+  dVar4 = (double)(longlong)(uVar2 - uVar1);
+  if ((longlong)(uVar2 - uVar1) < 0) {
+    dVar4 = dVar4 + 1.8446744073709552e+19;
   }
-  PhysicsFX_Debug_SetLastFrameTime((float)(dVar6 / dVar7));
-  iVar1 = HavokPhysicsFX_GetNumPipelineInstances(param_1);
-  iVar2 = HavokPhysicsFX_GetNumAllocatedParticles(param_1);
-  if (10 < iVar1) {
-    pcVar5 = va("PhysFX Pipelines:%i max:%i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PHYS_FX_PIPELINE_INSTANCES,3000,pcVar5,iVar1);
+  PhysicsFX_Debug_SetLastFrameTime((float)(dVar4 / dVar5));
+  value = HavokPhysicsFX_GetNumPipelineInstances(worldId);
+  value_00 = HavokPhysicsFX_GetNumAllocatedParticles(worldId);
+  if (10 < value) {
+    pcVar3 = va("PhysFX Pipelines:%i max:%i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PHYS_FX_PIPELINE_INSTANCES,3000,pcVar3,value);
   }
-  if (500 < iVar2) {
-    pcVar5 = va("PhysFX Allocated Particles:%i max:%i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PHYS_FX_ALLOCATED_PARTICLES,3000,pcVar5,iVar2)
-    ;
+  if (500 < value_00) {
+    pcVar3 = va("PhysFX Allocated Particles:%i max:%i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PHYS_FX_ALLOCATED_PARTICLES,3000,pcVar3,
+                    value_00);
   }
   return;
 }
@@ -393,12 +393,12 @@ void __cdecl PhysicsFX_StepWorld(Physics_WorldId param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsFX_PlaySounds(LocalClientNum_t param_1,Physics_WorldId param_2)
+void __cdecl PhysicsFX_PlaySounds(LocalClientNum_t localClientNum,Physics_WorldId worldId)
 
 {
   PhysicsFX_AssertNotLocked();
   Sys_ProfBeginNamedEvent(0xffff00ff,"PhysicsFX_PlaySounds");
-  HavokPhysicsFX_PlaySounds(param_1,param_2);
+  HavokPhysicsFX_PlaySounds(localClientNum,worldId);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -409,12 +409,12 @@ void __cdecl PhysicsFX_PlaySounds(LocalClientNum_t param_1,Physics_WorldId param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl PhysicsFX_QueuePlaySoundsCmd(LocalClientNum_t param_1)
+void __cdecl PhysicsFX_QueuePlaySoundsCmd(LocalClientNum_t localClientNum)
 
 {
   LocalClientNum_t local_res8 [8];
   
-  local_res8[0] = param_1;
+  local_res8[0] = localClientNum;
   Sys_AddWorkerCmd(WRKCMD_PHYSICSFX_PLAYSOUNDS,local_res8);
   return;
 }
@@ -425,15 +425,16 @@ void __cdecl PhysicsFX_QueuePlaySoundsCmd(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsFX_PlaySoundsCmd(void *param_1)
+void __cdecl PhysicsFX_PlaySoundsCmd(void *cmdData)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = *(LocalClientNum_t *)param_1;
+  localClientNum = *(LocalClientNum_t *)cmdData;
   PhysicsFX_AssertNotLocked();
   Sys_ProfBeginNamedEvent(0xffff00ff,"PhysicsFX_PlaySounds");
-  HavokPhysicsFX_PlaySounds(LVar1,LVar1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
+  HavokPhysicsFX_PlaySounds
+            (localClientNum,localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -458,15 +459,15 @@ void __cdecl PhysicsFX_WaitForPlaySoundsCmds(void)
 
 HavokPhysicsFX_Pipeline * __cdecl
 PhysicsFX_RequestPipeline
-          (Physics_WorldId param_1,PhysicsFXPipeline *param_2,PhysicsFXShape *param_3,int param_4,
-          int *param_5)
+          (Physics_WorldId worldId,PhysicsFXPipeline *pipelineAsset,PhysicsFXShape *shapeAsset,
+          int numParticles,int *shapeIndex)
 
 {
   HavokPhysicsFX_Pipeline *pHVar1;
   
   PhysicsFX_AssertNotLocked();
   Sys_ProfBeginNamedEvent(0xffff00ff,"PhysicsFX_RequestPipeline");
-  pHVar1 = HavokPhysicsFX_RequestPipeline(param_1,param_2,param_3,param_4,param_5);
+  pHVar1 = HavokPhysicsFX_RequestPipeline(worldId,pipelineAsset,shapeAsset,numParticles,shapeIndex);
   Sys_ProfEndNamedEvent();
   return pHVar1;
 }
@@ -478,14 +479,15 @@ PhysicsFX_RequestPipeline
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-PhysicsFX_ReleasePipeline(Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3)
+PhysicsFX_ReleasePipeline
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles)
 
 {
   bool bVar1;
   
   PhysicsFX_AssertNotLocked();
   Sys_ProfBeginNamedEvent(0xffff00ff,"PhysicsFX_ReleasePipeline");
-  bVar1 = HavokPhysicsFX_ReleasePipeline(param_1,param_2,param_3);
+  bVar1 = HavokPhysicsFX_ReleasePipeline(worldId,pipelineInstance,numParticles);
   Sys_ProfEndNamedEvent();
   return bVar1;
 }
@@ -496,13 +498,14 @@ PhysicsFX_ReleasePipeline(Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PhysicsFX_HasPipeline(Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2)
+bool __cdecl
+PhysicsFX_HasPipeline(Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance)
 
 {
   bool bVar1;
   
   PhysicsFX_AssertNotLocked();
-  bVar1 = HavokPhysicsFX_HasPipeline(param_1,param_2);
+  bVar1 = HavokPhysicsFX_HasPipeline(worldId,pipelineInstance);
   return bVar1;
 }
 
@@ -514,28 +517,29 @@ bool __cdecl PhysicsFX_HasPipeline(Physics_WorldId param_1,HavokPhysicsFX_Pipeli
 
 int __cdecl
 PhysicsFX_CreateParticles
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int param_4,
-          int *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int shapeIndex,
+          int numParticles,int *particleIds)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *str;
   
   PhysicsFX_AssertNotLocked();
-  if (param_4 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0xe1,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0xe2,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffff00ff,"PhysicsFX_CreateParticles");
-  pcVar2 = va("%i Particles");
-  Sys_ProfBeginNamedEvent(0xffff00ff,pcVar2);
-  iVar1 = HavokPhysicsFX_CreateParticles(param_1,param_2,param_3,param_4,param_5);
+  str = va("%i Particles");
+  Sys_ProfBeginNamedEvent(0xffff00ff,str);
+  iVar1 = HavokPhysicsFX_CreateParticles
+                    (worldId,pipelineInstance,shapeIndex,numParticles,particleIds);
   Sys_ProfEndNamedEvent();
   Sys_ProfEndNamedEvent();
   return iVar1;
@@ -549,22 +553,23 @@ PhysicsFX_CreateParticles
 
 void __cdecl
 PhysicsFX_DestroyParticles
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0xf3,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0xf4,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffff00ff,"PhysicsFX_DestroyParticles");
-  HavokPhysicsFX_DestroyParticles(param_1,param_2,param_3,param_4);
+  HavokPhysicsFX_DestroyParticles(worldId,pipelineInstance,numParticles,particleIds);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -575,7 +580,7 @@ PhysicsFX_DestroyParticles
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl PhysicsFX_IsValidParticlePosition(float4 *param_1)
+bool __cdecl PhysicsFX_IsValidParticlePosition(float4 *position)
 
 {
   uint uVar1;
@@ -584,11 +589,11 @@ bool __cdecl PhysicsFX_IsValidParticlePosition(float4 *param_1)
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
   auVar2 = vsubps_avx(auVar2,(undefined1  [16])PHYSICS_FX_MAX_POS_FLOAT4.v);
-  auVar2 = vcmpps_avx((undefined1  [16])param_1->v,auVar2,1);
+  auVar2 = vcmpps_avx((undefined1  [16])position->v,auVar2,1);
   uVar1 = vmovmskps_avx(auVar2);
   if ((uVar1 & 7) == 0) {
-    auVar2 = vcmpps_avx((undefined1  [16])PHYSICS_FX_MAX_POS_FLOAT4.v,(undefined1  [16])param_1->v,2
-                       );
+    auVar2 = vcmpps_avx((undefined1  [16])PHYSICS_FX_MAX_POS_FLOAT4.v,(undefined1  [16])position->v,
+                        2);
     uVar1 = vmovmskps_avx(auVar2);
     if ((uVar1 & 7) == 0) {
       return true;
@@ -607,7 +612,8 @@ bool __cdecl PhysicsFX_IsValidParticlePosition(float4 *param_1)
 
 void __cdecl
 PhysicsFX_SetParticlePosition
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec3_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec3_t *position)
 
 {
   undefined1 auStackY_88 [32];
@@ -616,29 +622,30 @@ PhysicsFX_SetParticlePosition
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
   PhysicsFX_AssertNotLocked();
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)position->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)position->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)position->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x10c,ASSERT_TYPE_ASSERT,
                        "(!IS_NAN( position[0] ) && !IS_NAN( position[1] ) && !IS_NAN( position[2] ))"
                        ,"%s");
   }
-  if ((param_4->v[0] < -131072.0) || (131072.0 < param_4->v[0])) {
+  if ((position->v[0] < -131072.0) || (131072.0 < position->v[0])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x10d,ASSERT_TYPE_ASSERT,
                        "(position[0] >= -PHYSICS_FX_MAX_POS && position[0] <= PHYSICS_FX_MAX_POS)",
                        "%s");
   }
-  if ((-131072.0 <= param_4->v[1]) && (param_4->v[1] <= 131072.0)) {
-    if ((-131072.0 <= param_4->v[2]) && (param_4->v[2] <= 131072.0)) {
-      local_48.m128_f32[1] = param_4->v[1] * 0.03125;
-      local_48.m128_f32[0] = param_4->v[0] * 0.03125;
-      local_48.m128_f32[2] = param_4->v[2] * 0.03125;
+  if ((-131072.0 <= position->v[1]) && (position->v[1] <= 131072.0)) {
+    if ((-131072.0 <= position->v[2]) && (position->v[2] <= 131072.0)) {
+      local_48.m128_f32[1] = position->v[1] * 0.03125;
+      local_48.m128_f32[0] = position->v[0] * 0.03125;
+      local_48.m128_f32[2] = position->v[2] * 0.03125;
       local_48.m128_f32[3] = 0.0;
-      HavokPhysicsFX_SetParticlePosition(param_1,param_2,param_3,(hkVector4f *)&local_48);
+      HavokPhysicsFX_SetParticlePosition
+                (worldId,pipelineInstance,particleId,(hkVector4f *)&local_48);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -662,8 +669,8 @@ PhysicsFX_SetParticlePosition
 
 void __cdecl
 PhysicsFX_SetParticlePositions
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec3_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec3_t *positions)
 
 {
   uint uVar1;
@@ -677,20 +684,20 @@ PhysicsFX_SetParticlePositions
   uint local_80;
   uint local_7c;
   
-  lVar6 = (longlong)param_3;
+  lVar6 = (longlong)numParticles;
   PhysicsFX_AssertNotLocked();
-  pvVar2 = param_5;
-  if (param_3 < 1) {
+  pvVar2 = positions;
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x11e,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x11f,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec3_t *)0x0) {
+  if (positions == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x120,ASSERT_TYPE_ASSERT,"(positions)","%s");
@@ -699,20 +706,20 @@ PhysicsFX_SetParticlePositions
   local_88 = (void *)0x0;
   local_80 = 0;
   local_7c = 0x80000000;
-  param_5._0_4_ = param_3;
+  positions._0_4_ = numParticles;
   phVar3 = hkMemHeapAllocator();
-  uVar1 = (uint)param_5;
+  uVar1 = (uint)positions;
   pvVar4 = pvVar7;
-  if ((uint)param_5 != 0) {
-    pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,0x10,(int *)&param_5);
+  if ((uint)positions != 0) {
+    pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,0x10,(int *)&positions);
   }
   local_7c = 0x80000000;
-  if ((uint)param_5 != 0) {
-    local_7c = (uint)param_5;
+  if ((uint)positions != 0) {
+    local_7c = (uint)positions;
   }
   local_80 = uVar1;
   local_88 = pvVar4;
-  if (0 < param_3) {
+  if (0 < numParticles) {
     pfVar5 = pvVar2->v + 2;
     do {
       if (((((uint)pfVar5[-2] & 0x7f800000) == 0x7f800000) ||
@@ -755,7 +762,7 @@ PhysicsFX_SetParticlePositions
     } while (lVar6 != 0);
   }
   HavokPhysicsFX_SetParticlePositions
-            (param_1,param_2,param_3,param_4,
+            (worldId,pipelineInstance,numParticles,particleIds,
              (hkArray<hkVector4f,hkContainerHeapAllocator> *)&local_88);
   phVar3 = hkMemHeapAllocator();
   local_80 = 0;
@@ -773,12 +780,13 @@ PhysicsFX_SetParticlePositions
 
 void __cdecl
 PhysicsFX_SetParticleScale
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,float param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          float scale)
 
 {
   PhysicsFX_AssertNotLocked();
-  if ((((uint)param_4 & 0x7f800000) != 0x7f800000) && (0.0 < param_4)) {
-    HavokPhysicsFX_SetParticleScale(param_1,param_2,param_3,param_4);
+  if ((((uint)scale & 0x7f800000) != 0x7f800000) && (0.0 < scale)) {
+    HavokPhysicsFX_SetParticleScale(worldId,pipelineInstance,particleId,scale);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -794,27 +802,27 @@ PhysicsFX_SetParticleScale
 
 void __cdecl
 PhysicsFX_SetParticleScales
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          float *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,float *scales)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x141,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x142,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (scales == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x143,ASSERT_TYPE_ASSERT,"(scales)","%s");
   }
-  HavokPhysicsFX_SetParticleScales(param_1,param_2,param_3,param_4,param_5);
+  HavokPhysicsFX_SetParticleScales(worldId,pipelineInstance,numParticles,particleIds,scales);
   return;
 }
 
@@ -828,7 +836,8 @@ PhysicsFX_SetParticleScales
 
 void __cdecl
 PhysicsFX_SetParticleLinearVelocity
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec3_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec3_t *velocity)
 
 {
   undefined1 auStackY_88 [32];
@@ -837,29 +846,30 @@ PhysicsFX_SetParticleLinearVelocity
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
   PhysicsFX_AssertNotLocked();
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)velocity->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)velocity->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)velocity->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x14f,ASSERT_TYPE_ASSERT,
                        "(!IS_NAN( velocity[0] ) && !IS_NAN( velocity[1] ) && !IS_NAN( velocity[2] ))"
                        ,"%s");
   }
-  if ((param_4->v[0] < -1e+06) || (1e+06 < param_4->v[0])) {
+  if ((velocity->v[0] < -1e+06) || (1e+06 < velocity->v[0])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x150,ASSERT_TYPE_ASSERT,
                        "(velocity[0] >= -PHYSICS_FX_MAX_SPEED && velocity[0] <= PHYSICS_FX_MAX_SPEED)"
                        ,"%s");
   }
-  if ((-1e+06 <= param_4->v[1]) && (param_4->v[1] <= 1e+06)) {
-    if ((-1e+06 <= param_4->v[2]) && (param_4->v[2] <= 1e+06)) {
-      local_48.m128_f32[1] = param_4->v[1] * 0.03125;
-      local_48.m128_f32[0] = param_4->v[0] * 0.03125;
-      local_48.m128_f32[2] = param_4->v[2] * 0.03125;
+  if ((-1e+06 <= velocity->v[1]) && (velocity->v[1] <= 1e+06)) {
+    if ((-1e+06 <= velocity->v[2]) && (velocity->v[2] <= 1e+06)) {
+      local_48.m128_f32[1] = velocity->v[1] * 0.03125;
+      local_48.m128_f32[0] = velocity->v[0] * 0.03125;
+      local_48.m128_f32[2] = velocity->v[2] * 0.03125;
       local_48.m128_f32[3] = 0.0;
-      HavokPhysicsFX_SetParticleLinearVelocity(param_1,param_2,param_3,(hkVector4f *)&local_48);
+      HavokPhysicsFX_SetParticleLinearVelocity
+                (worldId,pipelineInstance,particleId,(hkVector4f *)&local_48);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -883,8 +893,8 @@ PhysicsFX_SetParticleLinearVelocity
 
 void __cdecl
 PhysicsFX_SetParticleLinearVelocities
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec3_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec3_t *velocities)
 
 {
   uint uVar1;
@@ -898,20 +908,20 @@ PhysicsFX_SetParticleLinearVelocities
   uint local_80;
   uint local_7c;
   
-  lVar6 = (longlong)param_3;
+  lVar6 = (longlong)numParticles;
   PhysicsFX_AssertNotLocked();
-  pvVar2 = param_5;
-  if (param_3 < 1) {
+  pvVar2 = velocities;
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x161,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x162,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec3_t *)0x0) {
+  if (velocities == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x163,ASSERT_TYPE_ASSERT,"(velocities)","%s");
@@ -920,20 +930,20 @@ PhysicsFX_SetParticleLinearVelocities
   local_88 = (void *)0x0;
   local_80 = 0;
   local_7c = 0x80000000;
-  param_5._0_4_ = param_3;
+  velocities._0_4_ = numParticles;
   phVar3 = hkMemHeapAllocator();
-  uVar1 = (uint)param_5;
+  uVar1 = (uint)velocities;
   pvVar4 = pvVar7;
-  if ((uint)param_5 != 0) {
-    pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,0x10,(int *)&param_5);
+  if ((uint)velocities != 0) {
+    pvVar4 = hkMemoryAllocator::bufAlloc2(phVar3,0x10,(int *)&velocities);
   }
   local_7c = 0x80000000;
-  if ((uint)param_5 != 0) {
-    local_7c = (uint)param_5;
+  if ((uint)velocities != 0) {
+    local_7c = (uint)velocities;
   }
   local_80 = uVar1;
   local_88 = pvVar4;
-  if (0 < param_3) {
+  if (0 < numParticles) {
     pfVar5 = pvVar2->v + 2;
     do {
       if (((((uint)pfVar5[-2] & 0x7f800000) == 0x7f800000) ||
@@ -976,7 +986,7 @@ PhysicsFX_SetParticleLinearVelocities
     } while (lVar6 != 0);
   }
   HavokPhysicsFX_SetParticleLinearVelocities
-            (param_1,param_2,param_3,param_4,
+            (worldId,pipelineInstance,numParticles,particleIds,
              (hkArray<hkVector4f,hkContainerHeapAllocator> *)&local_88);
   phVar3 = hkMemHeapAllocator();
   local_80 = 0;
@@ -994,15 +1004,16 @@ PhysicsFX_SetParticleLinearVelocities
 
 void __cdecl
 PhysicsFX_SetParticleOrientation
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec4_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec4_t *orientation)
 
 {
   PhysicsFX_AssertNotLocked();
-  if ((((((uint)param_4->v[0] & 0x7f800000) != 0x7f800000) &&
-       (((uint)param_4->v[1] & 0x7f800000) != 0x7f800000)) &&
-      (((uint)param_4->v[2] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_4->v[3] & 0x7f800000) != 0x7f800000)) {
-    HavokPhysicsFX_SetParticleOrientation(param_1,param_2,param_3,param_4);
+  if ((((((uint)orientation->v[0] & 0x7f800000) != 0x7f800000) &&
+       (((uint)orientation->v[1] & 0x7f800000) != 0x7f800000)) &&
+      (((uint)orientation->v[2] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)orientation->v[3] & 0x7f800000) != 0x7f800000)) {
+    HavokPhysicsFX_SetParticleOrientation(worldId,pipelineInstance,particleId,orientation);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1020,27 +1031,28 @@ PhysicsFX_SetParticleOrientation
 
 void __cdecl
 PhysicsFX_SetParticleOrientations
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec4_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec4_t *orientations)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x185,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x186,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec4_t *)0x0) {
+  if (orientations == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x187,ASSERT_TYPE_ASSERT,"(orientations)","%s");
   }
-  HavokPhysicsFX_SetParticleOrientations(param_1,param_2,param_3,param_4,param_5);
+  HavokPhysicsFX_SetParticleOrientations
+            (worldId,pipelineInstance,numParticles,particleIds,orientations);
   return;
 }
 
@@ -1052,14 +1064,15 @@ PhysicsFX_SetParticleOrientations
 
 void __cdecl
 PhysicsFX_SetParticleAngularVelocity
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec3_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec3_t *velocity)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (((((uint)param_4->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_4->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_4->v[2] & 0x7f800000) != 0x7f800000)) {
-    HavokPhysicsFX_SetParticleAngularVelocity(param_1,param_2,param_3,param_4);
+  if (((((uint)velocity->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)velocity->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)velocity->v[2] & 0x7f800000) != 0x7f800000)) {
+    HavokPhysicsFX_SetParticleAngularVelocity(worldId,pipelineInstance,particleId,velocity);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1077,27 +1090,28 @@ PhysicsFX_SetParticleAngularVelocity
 
 void __cdecl
 PhysicsFX_SetParticleAngularVelocities
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec3_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec3_t *velocities)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x19f,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1a0,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec3_t *)0x0) {
+  if (velocities == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1a1,ASSERT_TYPE_ASSERT,"(velocities)","%s");
   }
-  HavokPhysicsFX_SetParticleAngularVelocities(param_1,param_2,param_3,param_4,param_5);
+  HavokPhysicsFX_SetParticleAngularVelocities
+            (worldId,pipelineInstance,numParticles,particleIds,velocities);
   return;
 }
 
@@ -1109,21 +1123,22 @@ PhysicsFX_SetParticleAngularVelocities
 
 void __cdecl
 PhysicsFX_ParticlesUpdated
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1ad,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1ae,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  HavokPhysicsFX_ParticlesUpdated(param_1,param_2,param_3,param_4);
+  HavokPhysicsFX_ParticlesUpdated(worldId,pipelineInstance,numParticles,particleIds);
   return;
 }
 
@@ -1136,12 +1151,12 @@ PhysicsFX_ParticlesUpdated
 
 void __cdecl
 PhysicsFX_GetParticleImpactAndClear
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,bool *param_4,
-          Particle_OnImpactData *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          bool *impact,Particle_OnImpactData *data)
 
 {
   PhysicsFX_AssertNotLocked();
-  HavokPhysicsFX_GetParticleImpactAndClear(param_1,param_2,param_3,param_4,param_5);
+  HavokPhysicsFX_GetParticleImpactAndClear(worldId,pipelineInstance,particleId,impact,data);
   return;
 }
 
@@ -1155,7 +1170,8 @@ PhysicsFX_GetParticleImpactAndClear
 
 void __cdecl
 PhysicsFX_GetParticlePosition
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec3_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec3_t *position)
 
 {
   undefined1 auStack_68 [32];
@@ -1164,10 +1180,10 @@ PhysicsFX_GetParticlePosition
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
   PhysicsFX_AssertNotLocked();
-  HavokPhysicsFX_GetParticlePosition(param_1,param_2,param_3,(hkVector4f *)&local_48);
-  param_4->v[0] = local_48.m128_f32[0] * 32.0;
-  param_4->v[1] = local_48.m128_f32[1] * 32.0;
-  param_4->v[2] = local_48.m128_f32[2] * 32.0;
+  HavokPhysicsFX_GetParticlePosition(worldId,pipelineInstance,particleId,(hkVector4f *)&local_48);
+  position->v[0] = local_48.m128_f32[0] * 32.0;
+  position->v[1] = local_48.m128_f32[1] * 32.0;
+  position->v[2] = local_48.m128_f32[2] * 32.0;
   return;
 }
 
@@ -1179,8 +1195,8 @@ PhysicsFX_GetParticlePosition
 
 void __cdecl
 PhysicsFX_GetParticlePositions
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec3_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec3_t *positions)
 
 {
   uint uVar1;
@@ -1195,19 +1211,19 @@ PhysicsFX_GetParticlePositions
   uint local_28;
   uint local_24;
   
-  lVar6 = (longlong)param_3;
+  lVar6 = (longlong)numParticles;
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1d1,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1d2,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec3_t *)0x0) {
+  if (positions == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1d3,ASSERT_TYPE_ASSERT,"(positions)","%s");
@@ -1215,7 +1231,7 @@ PhysicsFX_GetParticlePositions
   local_30 = (void *)0x0;
   local_28 = 0;
   local_24 = 0x80000000;
-  local_res18[0] = param_3;
+  local_res18[0] = numParticles;
   phVar2 = hkMemHeapAllocator();
   uVar1 = local_res18[0];
   if (local_res18[0] == 0) {
@@ -1230,11 +1246,11 @@ PhysicsFX_GetParticlePositions
   }
   local_28 = uVar1;
   HavokPhysicsFX_GetParticlePositions
-            (param_1,param_2,param_3,param_4,
+            (worldId,pipelineInstance,numParticles,particleIds,
              (hkArray<hkVector4f,hkContainerHeapAllocator> *)&local_30);
   lVar7 = 0;
   if (3 < lVar6) {
-    pfVar3 = (float *)((longlong)param_5 + 0x14);
+    pfVar3 = (float *)((longlong)positions + 0x14);
     pfVar4 = (float *)((longlong)local_30 + 0x18);
     lVar5 = (lVar6 - 4U >> 2) + 1;
     lVar7 = lVar5 * 4;
@@ -1257,7 +1273,7 @@ PhysicsFX_GetParticlePositions
     } while (lVar5 != 0);
   }
   if (lVar7 < lVar6) {
-    pfVar3 = (float *)((longlong)param_5 + lVar7 * 0xc + 8);
+    pfVar3 = (float *)((longlong)positions + lVar7 * 0xc + 8);
     pfVar4 = (float *)((longlong)local_30 + lVar7 * 0x10 + 8);
     lVar6 = lVar6 - lVar7;
     do {
@@ -1285,16 +1301,17 @@ PhysicsFX_GetParticlePositions
 
 void __cdecl
 PhysicsFX_GetParticleScale
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,float *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          float *scale)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_4 == (float *)0x0) {
+  if (scale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1e4,ASSERT_TYPE_ASSERT,"(scale)","%s");
   }
-  HavokPhysicsFX_GetParticleScale(param_1,param_2,param_3,param_4);
+  HavokPhysicsFX_GetParticleScale(worldId,pipelineInstance,particleId,scale);
   return;
 }
 
@@ -1306,27 +1323,27 @@ PhysicsFX_GetParticleScale
 
 void __cdecl
 PhysicsFX_GetParticleScales
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          float *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,float *scales)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1f0,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1f1,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (scales == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x1f2,ASSERT_TYPE_ASSERT,"(scales)","%s");
   }
-  HavokPhysicsFX_GetParticleScales(param_1,param_2,param_3,param_4,param_5);
+  HavokPhysicsFX_GetParticleScales(worldId,pipelineInstance,numParticles,particleIds,scales);
   return;
 }
 
@@ -1340,7 +1357,8 @@ PhysicsFX_GetParticleScales
 
 void __cdecl
 PhysicsFX_GetParticleLinearVelocity
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec3_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec3_t *velocity)
 
 {
   undefined1 auStack_68 [32];
@@ -1349,10 +1367,11 @@ PhysicsFX_GetParticleLinearVelocity
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
   PhysicsFX_AssertNotLocked();
-  HavokPhysicsFX_GetParticleLinearVelocity(param_1,param_2,param_3,(hkVector4f *)&local_48);
-  param_4->v[0] = local_48.m128_f32[0] * 32.0;
-  param_4->v[1] = local_48.m128_f32[1] * 32.0;
-  param_4->v[2] = local_48.m128_f32[2] * 32.0;
+  HavokPhysicsFX_GetParticleLinearVelocity
+            (worldId,pipelineInstance,particleId,(hkVector4f *)&local_48);
+  velocity->v[0] = local_48.m128_f32[0] * 32.0;
+  velocity->v[1] = local_48.m128_f32[1] * 32.0;
+  velocity->v[2] = local_48.m128_f32[2] * 32.0;
   return;
 }
 
@@ -1364,8 +1383,8 @@ PhysicsFX_GetParticleLinearVelocity
 
 void __cdecl
 PhysicsFX_GetParticleLinearVelocities
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec3_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec3_t *velocities)
 
 {
   uint uVar1;
@@ -1380,19 +1399,19 @@ PhysicsFX_GetParticleLinearVelocities
   uint local_28;
   uint local_24;
   
-  lVar6 = (longlong)param_3;
+  lVar6 = (longlong)numParticles;
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x20b,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x20c,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec3_t *)0x0) {
+  if (velocities == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x20d,ASSERT_TYPE_ASSERT,"(velocities)","%s");
@@ -1400,7 +1419,7 @@ PhysicsFX_GetParticleLinearVelocities
   local_30 = (void *)0x0;
   local_28 = 0;
   local_24 = 0x80000000;
-  local_res18[0] = param_3;
+  local_res18[0] = numParticles;
   phVar2 = hkMemHeapAllocator();
   uVar1 = local_res18[0];
   if (local_res18[0] == 0) {
@@ -1415,11 +1434,11 @@ PhysicsFX_GetParticleLinearVelocities
   }
   local_28 = uVar1;
   HavokPhysicsFX_GetParticleLinearVelocities
-            (param_1,param_2,param_3,param_4,
+            (worldId,pipelineInstance,numParticles,particleIds,
              (hkArray<hkVector4f,hkContainerHeapAllocator> *)&local_30);
   lVar7 = 0;
   if (3 < lVar6) {
-    pfVar3 = (float *)((longlong)param_5 + 0x14);
+    pfVar3 = (float *)((longlong)velocities + 0x14);
     pfVar4 = (float *)((longlong)local_30 + 0x18);
     lVar5 = (lVar6 - 4U >> 2) + 1;
     lVar7 = lVar5 * 4;
@@ -1442,7 +1461,7 @@ PhysicsFX_GetParticleLinearVelocities
     } while (lVar5 != 0);
   }
   if (lVar7 < lVar6) {
-    pfVar3 = (float *)((longlong)param_5 + lVar7 * 0xc + 8);
+    pfVar3 = (float *)((longlong)velocities + lVar7 * 0xc + 8);
     pfVar4 = (float *)((longlong)local_30 + lVar7 * 0x10 + 8);
     lVar6 = lVar6 - lVar7;
     do {
@@ -1470,11 +1489,12 @@ PhysicsFX_GetParticleLinearVelocities
 
 void __cdecl
 PhysicsFX_GetParticleOrientation
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec4_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec4_t *orientation)
 
 {
   PhysicsFX_AssertNotLocked();
-  HavokPhysicsFX_GetParticleOrientation(param_1,param_2,param_3,param_4);
+  HavokPhysicsFX_GetParticleOrientation(worldId,pipelineInstance,particleId,orientation);
   return;
 }
 
@@ -1486,27 +1506,28 @@ PhysicsFX_GetParticleOrientation
 
 void __cdecl
 PhysicsFX_GetParticleOrientations
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec4_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec4_t *orientations)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x229,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x22a,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec4_t *)0x0) {
+  if (orientations == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x22b,ASSERT_TYPE_ASSERT,"(orientations)","%s");
   }
-  HavokPhysicsFX_GetParticleOrientations(param_1,param_2,param_3,param_4,param_5);
+  HavokPhysicsFX_GetParticleOrientations
+            (worldId,pipelineInstance,numParticles,particleIds,orientations);
   return;
 }
 
@@ -1518,11 +1539,12 @@ PhysicsFX_GetParticleOrientations
 
 void __cdecl
 PhysicsFX_GetParticleAngularVelocity
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,vec3_t *param_4)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int particleId,
+          vec3_t *velocity)
 
 {
   PhysicsFX_AssertNotLocked();
-  HavokPhysicsFX_GetParticleAngularVelocity(param_1,param_2,param_3,param_4);
+  HavokPhysicsFX_GetParticleAngularVelocity(worldId,pipelineInstance,particleId,velocity);
   return;
 }
 
@@ -1534,27 +1556,28 @@ PhysicsFX_GetParticleAngularVelocity
 
 void __cdecl
 PhysicsFX_GetParticleAngularVelocities
-          (Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2,int param_3,int *param_4,
-          vec3_t *param_5)
+          (Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipelineInstance,int numParticles,
+          int *particleIds,vec3_t *velocities)
 
 {
   PhysicsFX_AssertNotLocked();
-  if (param_3 < 1) {
+  if (numParticles < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x242,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (particleIds == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x243,ASSERT_TYPE_ASSERT,"(particleIds)","%s");
   }
-  if (param_5 == (vec3_t *)0x0) {
+  if (velocities == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsfx.cpp"
                        ,0x244,ASSERT_TYPE_ASSERT,"(velocities)","%s");
   }
-  HavokPhysicsFX_GetParticleAngularVelocities(param_1,param_2,param_3,param_4,param_5);
+  HavokPhysicsFX_GetParticleAngularVelocities
+            (worldId,pipelineInstance,numParticles,particleIds,velocities);
   return;
 }
 

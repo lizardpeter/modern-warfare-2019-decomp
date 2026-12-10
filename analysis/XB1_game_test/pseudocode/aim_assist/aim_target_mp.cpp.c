@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -130,7 +130,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimTargetMP_ClearTargetList(LocalClientNum_t param_1)
+void __cdecl AimTargetMP_ClearTargetList(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -143,32 +143,32 @@ void __cdecl AimTargetMP_ClearTargetList(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
-  pAVar2 = AimTarget_GetGlob(param_1);
+  pAVar2 = AimTarget_GetGlob(localClientNum);
   pAVar2->targetCount = 0;
-  DebugWipe(s_aimVisMPGlob + (int)param_1,0x80);
-  DebugWipe(s_aimVisMPGlob[(int)param_1].visibilityTestBones,0x100);
-  DebugWipe(s_aimVisMPGlob[(int)param_1].visibleTargets,0xc00);
-  s_aimVisMPGlob[(int)param_1].potentiallyVisibleCount = 0;
-  s_aimVisMPGlob[(int)param_1].visibleTargetCount = 0;
+  DebugWipe(s_aimVisMPGlob + (int)localClientNum,0x80);
+  DebugWipe(s_aimVisMPGlob[(int)localClientNum].visibilityTestBones,0x100);
+  DebugWipe(s_aimVisMPGlob[(int)localClientNum].visibleTargets,0xc00);
+  s_aimVisMPGlob[(int)localClientNum].potentiallyVisibleCount = 0;
+  s_aimVisMPGlob[(int)localClientNum].visibleTargetCount = 0;
   return;
 }
 
 
 // 141BC4470  AimTargetMP_CompareTargets  (aim_assist/aim_target_mp.cpp:106)
 
-bool __cdecl AimTargetMP_CompareTargets(AimTarget *param_1,AimTarget *param_2)
+bool __cdecl AimTargetMP_CompareTargets(AimTarget *targetA,AimTarget *targetB)
 
 {
-  return param_1->worldDistSqr < param_2->worldDistSqr;
+  return targetA->worldDistSqr < targetB->worldDistSqr;
 }
 
 
 // 141BC6720  SL_IsValidStringValue  (script/scr_stringlist.h:147)
 
-bool __cdecl SL_IsValidStringValue(scr_string_t param_1)
+bool __cdecl SL_IsValidStringValue(scr_string_t stringValue)
 
 {
-  if ((param_1 != 0) && (param_1 << 4 < 0x800000)) {
+  if ((stringValue != 0) && (stringValue << 4 < 0x800000)) {
     return true;
   }
   return false;
@@ -186,7 +186,9 @@ bool __cdecl SL_IsValidStringValue(scr_string_t param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __cdecl
-Com_Teams_OnSameTeam(playerState_s *param_1,team_t param_2,entityState_t *param_3,team_t param_4)
+Com_Teams_OnSameTeam
+          (playerState_s *playerState,team_t playerTeam,entityState_t *otherEntityState,
+          team_t otherEntityTeam)
 
 {
   bool bVar1;
@@ -194,18 +196,18 @@ Com_Teams_OnSameTeam(playerState_s *param_1,team_t param_2,entityState_t *param_
   int iVar2;
   undefined7 in_register_00000089;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  if (param_3 == (entityState_t *)0x0) {
+  if (otherEntityState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4,
                        ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
   }
-  iVar2 = (int)CONCAT71(in_register_00000011,param_2);
-  if ((iVar2 == 0) || (iVar2 != (int)CONCAT71(in_register_00000089,param_4))) {
+  iVar2 = (int)CONCAT71(in_register_00000011,playerTeam);
+  if ((iVar2 == 0) || (iVar2 != (int)CONCAT71(in_register_00000089,otherEntityTeam))) {
     bVar1 = false;
   }
   else {
@@ -243,21 +245,21 @@ Com_Teams_OnSameTeam(playerState_s *param_1,team_t param_2,entityState_t *param_
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-AimTargetMP_GetTargetBounds(LocalClientNum_t param_1,centity_t *param_2,Bounds *param_3)
+AimTargetMP_GetTargetBounds(LocalClientNum_t localClientNum,centity_t *targetEnt,Bounds *box)
 
 {
   LerpEntityState *this;
   float fVar1;
-  scr_string_t sVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  DObj *pDVar6;
-  XModel *pXVar7;
-  longlong lVar8;
-  int iVar9;
-  vec3_t *pvVar10;
-  float fVar11;
+  scr_string_t tagName;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
+  DObj *pDVar5;
+  XModel *pXVar6;
+  longlong lVar7;
+  int modelIndex;
+  vec3_t *pvVar8;
+  float fVar9;
   undefined1 auStackY_4c8 [32];
   vec3_t local_488;
   vec3_t local_478;
@@ -267,89 +269,89 @@ AimTargetMP_GetTargetBounds(LocalClientNum_t param_1,centity_t *param_2,Bounds *
   
   local_468 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  if (param_2 == (centity_t *)0x0) {
+  if (targetEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (param_3 == (Bounds *)0x0) {
+  if (box == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(box)","%s");
   }
-  bVar4 = BG_IsCharacterEntity(&param_2->nextState);
-  sVar2 = scr_const.aim_highest_bone;
-  if (bVar4) {
-    if (param_2 == (centity_t *)0x0) {
+  bVar3 = BG_IsCharacterEntity(&targetEnt->nextState);
+  tagName = scr_const.aim_highest_bone;
+  if (bVar3) {
+    if (targetEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x81,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    pDVar6 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-    if (pDVar6 == (DObj *)0x0) {
+    pDVar5 = Com_GetClientDObj((int)(targetEnt->nextState).number,localClientNum);
+    if (pDVar5 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x84,
                          ASSERT_TYPE_ASSERT,"(dobj)","%s");
     }
-    iVar5 = CG_DObjGetWorldTagPos(&param_2->pose,pDVar6,sVar2,&local_478);
-    if (iVar5 == 0) {
+    iVar4 = CG_DObjGetWorldTagPos(&targetEnt->pose,pDVar5,tagName,&local_478);
+    if (iVar4 == 0) {
       local_458[0] = '\0';
-      iVar5 = DObjGetNumModels(pDVar6);
-      iVar9 = 0;
-      if (0 < iVar5) {
+      iVar4 = DObjGetNumModels(pDVar5);
+      modelIndex = 0;
+      if (0 < iVar4) {
         do {
-          pXVar7 = DObjGetModel(pDVar6,iVar9);
-          if (0 < iVar9) {
+          pXVar6 = DObjGetModel(pDVar5,modelIndex);
+          if (0 < modelIndex) {
             I_strcat(local_458,0x400,", ");
           }
-          I_strcat(local_458,0x400,pXVar7->name);
-          iVar9 = iVar9 + 1;
-        } while (iVar9 < iVar5);
+          I_strcat(local_458,0x400,pXVar6->name);
+          modelIndex = modelIndex + 1;
+        } while (modelIndex < iVar4);
       }
-      SL_ConvertToString(sVar2);
+      SL_ConvertToString(tagName);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442701a0);
     }
-    CG_GetPoseOrigin(&param_2->pose,&local_488);
-    *(undefined8 *)&param_3->midPoint = 0;
-    fVar11 = 0.5;
+    CG_GetPoseOrigin(&targetEnt->pose,&local_488);
+    *(undefined8 *)&box->midPoint = 0;
+    fVar9 = 0.5;
     fVar1 = (local_478.v[2] - local_488.v[2]) * 0.5;
-    (param_3->midPoint).v[2] = fVar1;
-    (param_3->halfSize).v[0] = 10.0;
-    (param_3->halfSize).v[1] = 10.0;
-    (param_3->halfSize).v[2] = fVar1;
-    pdVar3 = DCONST_DVARFLT_aim_boundsMinBoxHeight;
+    (box->midPoint).v[2] = fVar1;
+    (box->halfSize).v[0] = 10.0;
+    (box->halfSize).v[1] = 10.0;
+    (box->halfSize).v[2] = fVar1;
+    pdVar2 = DCONST_DVARFLT_aim_boundsMinBoxHeight;
     if (DCONST_DVARFLT_aim_boundsMinBoxHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_boundsMinBoxHeight);
-    fVar11 = fVar11 * (pdVar3->current).value;
-    fVar1 = (param_3->halfSize).v[2];
-    if (fVar1 < fVar11) {
-      if ((fVar1 < 0.0) && ((param_3->halfSize).v[2] = -fVar1, -fVar1 < 0.0)) {
+    fVar9 = fVar9 * (pdVar2->current).value;
+    fVar1 = (box->halfSize).v[2];
+    if (fVar1 < fVar9) {
+      if ((fVar1 < 0.0) && ((box->halfSize).v[2] = -fVar1, -fVar1 < 0.0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",200
                            ,ASSERT_TYPE_ASSERT,"(box->halfSize[2] >= 0.0f)","%s");
       }
-      if ((param_3->halfSize).v[2] < fVar11) {
-        (param_3->halfSize).v[2] = fVar11;
+      if ((box->halfSize).v[2] < fVar9) {
+        (box->halfSize).v[2] = fVar9;
       }
     }
-    pvVar10 = &local_488;
-    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+    pvVar8 = &local_488;
+    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+      *(undefined1 *)pvVar8 = 0;
+      pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
     }
-    pvVar10 = &local_478;
-    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+    pvVar8 = &local_478;
+    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+      *(undefined1 *)pvVar8 = 0;
+      pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
     }
   }
   else {
-    bVar4 = BG_IsVehicleEntity(&param_2->nextState);
-    if (bVar4) {
+    bVar3 = BG_IsVehicleEntity(&targetEnt->nextState);
+    if (bVar3) {
       if (CgVehicleSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x196,
@@ -357,14 +359,14 @@ AimTargetMP_GetTargetBounds(LocalClientNum_t param_1,centity_t *param_2,Bounds *
                            "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                           );
       }
-      if ((uint)CgVehicleSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+      if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                            ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
@@ -372,38 +374,38 @@ AimTargetMP_GetTargetBounds(LocalClientNum_t param_1,centity_t *param_2,Bounds *
                           );
       }
       CgVehicleSystem::GetDObjFirstModelBounds
-                (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1],param_2,param_3);
+                (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum],targetEnt,box);
     }
     else {
-      this = &(param_2->nextState).lerp;
-      if (((param_2->nextState).eType != ET_SCRIPTMOVER) ||
-         (bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagInternal(this,ACTIVE,1), bVar4)) {
-        bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+      this = &(targetEnt->nextState).lerp;
+      if (((targetEnt->nextState).eType != ET_SCRIPTMOVER) ||
+         (bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                  ::TestFlagInternal(this,ACTIVE,1), bVar3)) {
+        bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                 ::TestFlagInternal(this,ACTIVE,1);
-        if (!bVar4) {
+        if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                              0xe2,ASSERT_TYPE_ASSERT,
                              "(targetEnt->nextState.lerp.eFlags.TestFlag( EntityStateFlagsCommon::BRUSHMODEL ))"
                              ,"%s");
         }
-        CM_BrushModelBounds((param_2->nextState).index.brushModel,param_3);
+        CM_BrushModelBounds((targetEnt->nextState).index.brushModel,box);
       }
       else {
-        pDVar6 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-        if (pDVar6 == (DObj *)0x0) {
+        pDVar5 = Com_GetClientDObj((int)(targetEnt->nextState).number,localClientNum);
+        if (pDVar5 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                              0xd9,ASSERT_TYPE_ASSERT,"(obj)","%s");
         }
-        pXVar7 = DObjGetFirstModel(pDVar6);
-        if (pXVar7 == (XModel *)0x0) {
+        pXVar6 = DObjGetFirstModel(pDVar5);
+        if (pXVar6 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                              0xdc,ASSERT_TYPE_ASSERT,"(model)","%s");
         }
-        XModelGetBounds(pXVar7,param_3);
+        XModelGetBounds(pXVar6,box);
       }
     }
   }
@@ -448,31 +450,31 @@ AimTargetMP_GetTargetBounds(LocalClientNum_t param_1,centity_t *param_2,Bounds *
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-AimTargetFlags __cdecl AimTargetMP_CalcTargetFlags(cg_t *param_1,centity_t *param_2)
+AimTargetFlags __cdecl AimTargetMP_CalcTargetFlags(cg_t *cgameGlob,centity_t *targetEnt)
 
 {
   LerpEntityState *this;
-  undefined1 uVar1;
-  undefined1 uVar2;
-  undefined1 uVar3;
-  undefined1 uVar4;
-  LocalClientNum_t LVar5;
+  undefined1 otherEntityTeam;
+  undefined1 playerTeam;
+  undefined1 otherEntityTeam_00;
+  undefined1 playerTeam_00;
+  LocalClientNum_t LVar1;
   CgStatic *this_00;
-  bool bVar6;
-  uint uVar7;
-  characterInfo_t *pcVar8;
-  characterInfo_t *pcVar9;
-  DObj *pDVar10;
-  longlong lVar11;
-  AimTargetFlags AVar12;
-  vec3_t *pvVar13;
+  bool bVar2;
+  uint uVar3;
+  characterInfo_t *pcVar4;
+  characterInfo_t *pcVar5;
+  DObj *pDVar6;
+  longlong lVar7;
+  AimTargetFlags AVar8;
+  vec3_t *pvVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   undefined8 local_b8;
@@ -485,29 +487,29 @@ AimTargetFlags __cdecl AimTargetMP_CalcTargetFlags(cg_t *param_1,centity_t *para
   local_b8 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_108;
   Profile_Begin(0x2a);
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (targetEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((targetEnt->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x104,
                        ASSERT_TYPE_ASSERT,"(CENextValid( targetEnt ))","%s");
   }
-  if ((int)(param_2->nextState).number == (param_1->predictedPlayerState).clientNum) {
+  if ((int)(targetEnt->nextState).number == (cgameGlob->predictedPlayerState).clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x105,
                        ASSERT_TYPE_ASSERT,
                        "(targetEnt->nextState.number != cgameGlob->predictedPlayerState.clientNum)",
                        "%s");
   }
-  LVar5 = param_1->localClientNum;
+  LVar1 = cgameGlob->localClientNum;
   if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -515,169 +517,170 @@ AimTargetFlags __cdecl AimTargetMP_CalcTargetFlags(cg_t *param_1,centity_t *para
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= LVar5) {
+  if ((uint)CgStatic::ms_allocatedCount <= LVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)LVar5] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)LVar1] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                       );
   }
-  this_00 = CgStatic::ms_cgameStaticsArray[(int)LVar5];
-  bVar6 = BG_IsCharacterEntity(&param_2->nextState);
-  if (bVar6) {
-    bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,0x11);
-    if (bVar6) {
+  this_00 = CgStatic::ms_cgameStaticsArray[(int)LVar1];
+  bVar2 = BG_IsCharacterEntity(&targetEnt->nextState);
+  if (bVar2) {
+    bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+            ::TestFlagInternal(&(targetEnt->nextState).lerp,ACTIVE,0x11);
+    if (bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x10b
                          ,ASSERT_TYPE_ASSERT,
                          "(!targetEnt->nextState.lerp.eFlags.TestFlag( EntityStateFlagsCommon::DEAD ))"
                          ,"%s");
     }
-    pcVar8 = CgStatic::GetCharacterInfo(this_00,(param_2->nextState).clientNum);
-    if (pcVar8 == (characterInfo_t *)0x0) {
+    pcVar4 = CgStatic::GetCharacterInfo(this_00,(targetEnt->nextState).clientNum);
+    if (pcVar4 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x10e
                          ,ASSERT_TYPE_ASSERT,"(targetInfo)","%s");
     }
-    pcVar9 = CgStatic::GetCharacterInfo(this_00,(param_1->predictedPlayerState).clientNum);
-    if (pcVar9 == (characterInfo_t *)0x0) {
+    pcVar5 = CgStatic::GetCharacterInfo(this_00,(cgameGlob->predictedPlayerState).clientNum);
+    if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x111
                          ,ASSERT_TYPE_ASSERT,"(playerInfo)","%s");
     }
-    if ((((pcVar8->infoValid == 0) || (pcVar8->model[0] == '\0')) ||
-        (pDVar10 = Com_GetClientDObj((int)(param_2->nextState).number,param_1->localClientNum),
-        pDVar10 == (DObj *)0x0)) ||
-       ((uVar1 = pcVar8->team, uVar2 = pcVar9->team,
-        bVar6 = Com_Teams_OnSameTeam(&param_1->predictedPlayerState,uVar2,&param_2->nextState,uVar1)
-        , bVar6 ||
-        ((int)(param_2->nextState).otherEntityNum == (param_1->predictedPlayerState).clientNum))))
-    goto LAB_141bc3f7a;
-    uVar7 = BG_GetPerkNetworkPriorityIndex(0xb);
-    if (-1 < (int)uVar7) {
-      if (0x3f < uVar7) {
+    if ((((pcVar4->infoValid == 0) || (pcVar4->model[0] == '\0')) ||
+        (pDVar6 = Com_GetClientDObj((int)(targetEnt->nextState).number,cgameGlob->localClientNum),
+        pDVar6 == (DObj *)0x0)) ||
+       ((otherEntityTeam = pcVar4->team, playerTeam = pcVar5->team,
+        bVar2 = Com_Teams_OnSameTeam
+                          (&cgameGlob->predictedPlayerState,playerTeam,&targetEnt->nextState,
+                           otherEntityTeam), bVar2 ||
+        ((int)(targetEnt->nextState).otherEntityNum == (cgameGlob->predictedPlayerState).clientNum))
+       )) goto LAB_141bc3f7a;
+    uVar3 = BG_GetPerkNetworkPriorityIndex(0xb);
+    if (-1 < (int)uVar3) {
+      if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if (((pcVar8->perks).array[uVar7 >> 5] & 0x80000000U >> ((byte)uVar7 & 0x1f)) != 0)
+      if (((pcVar4->perks).array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) != 0)
       goto LAB_141bc3e26;
     }
   }
   else {
-    bVar6 = BG_IsVehicleEntity(&param_2->nextState);
-    if (bVar6) {
-      bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,8);
-      if (!bVar6) goto LAB_141bc3f7a;
-      uVar7 = BGVehicles::GetPlayerIndex(&param_2->nextState);
+    bVar2 = BG_IsVehicleEntity(&targetEnt->nextState);
+    if (bVar2) {
+      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(targetEnt->nextState).lerp,ACTIVE,8);
+      if (!bVar2) goto LAB_141bc3f7a;
+      uVar3 = BGVehicles::GetPlayerIndex(&targetEnt->nextState);
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar7) goto LAB_141bc3f7a;
-      pcVar8 = CgStatic::GetCharacterInfo(this_00,(param_1->predictedPlayerState).clientNum);
-      if (pcVar8 == (characterInfo_t *)0x0) {
+      if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar3) goto LAB_141bc3f7a;
+      pcVar4 = CgStatic::GetCharacterInfo(this_00,(cgameGlob->predictedPlayerState).clientNum);
+      if (pcVar4 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                            0x14b,ASSERT_TYPE_ASSERT,"(playerInfo)","%s");
       }
-      if (pcVar8->infoValid == 0) goto LAB_141bc3f7a;
-      pcVar9 = CgStatic::GetCharacterInfo(this_00,uVar7);
-      if (pcVar9 == (characterInfo_t *)0x0) {
+      if (pcVar4->infoValid == 0) goto LAB_141bc3f7a;
+      pcVar5 = CgStatic::GetCharacterInfo(this_00,uVar3);
+      if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                            0x154,ASSERT_TYPE_ASSERT,"(vehOwnerInfo)","%s");
       }
-      if ((pcVar9->infoValid == 0) ||
-         (uVar3 = pcVar9->team, uVar4 = pcVar8->team,
-         bVar6 = Com_Teams_OnSameTeam
-                           (&param_1->predictedPlayerState,uVar4,&param_2->nextState,uVar3), bVar6))
-      goto LAB_141bc3f7a;
-      bVar6 = pcVar9->entityNum == pcVar8->entityNum;
+      if ((pcVar5->infoValid == 0) ||
+         (otherEntityTeam_00 = pcVar5->team, playerTeam_00 = pcVar4->team,
+         bVar2 = Com_Teams_OnSameTeam
+                           (&cgameGlob->predictedPlayerState,playerTeam_00,&targetEnt->nextState,
+                            otherEntityTeam_00), bVar2)) goto LAB_141bc3f7a;
+      bVar2 = pcVar5->entityNum == pcVar4->entityNum;
     }
     else {
-      this = &(param_2->nextState).lerp;
-      if (((param_2->nextState).eType != ET_SCRIPTMOVER) ||
-         (bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagInternal(this,ACTIVE,1), bVar6)) {
-        bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+      this = &(targetEnt->nextState).lerp;
+      if (((targetEnt->nextState).eType != ET_SCRIPTMOVER) ||
+         (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                  ::TestFlagInternal(this,ACTIVE,1), bVar2)) {
+        bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                 ::TestFlagInternal(this,ACTIVE,8);
-        if (!bVar6) goto LAB_141bc3e26;
-        bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+        if (!bVar2) goto LAB_141bc3e26;
+        bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                 ::TestFlagInternal(this,ACTIVE,1);
-        bVar6 = !bVar6;
+        bVar2 = !bVar2;
       }
       else {
-        bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+        bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                 ::TestFlagInternal(this,ACTIVE,8);
-        if (!bVar6) {
+        if (!bVar2) {
 LAB_141bc3e26:
           Profile_EndInternal((double *)0x0);
           return MELEE;
         }
-        pDVar10 = Com_GetClientDObj((int)(param_2->nextState).number,param_1->localClientNum);
-        bVar6 = pDVar10 == (DObj *)0x0;
+        pDVar6 = Com_GetClientDObj((int)(targetEnt->nextState).number,cgameGlob->localClientNum);
+        bVar2 = pDVar6 == (DObj *)0x0;
       }
     }
-    if (bVar6) {
+    if (bVar2) {
 LAB_141bc3f7a:
       Profile_EndInternal((double *)0x0);
       return NONE;
     }
   }
-  CG_GetPoseOrigin(&param_2->pose,&local_c8);
-  if ((param_1->predictedPlayerState).vehicleState.entity == 0x7ff) {
-    fVar15 = (param_1->predictedPlayerState).origin.v[0];
-    fVar16 = (param_1->predictedPlayerState).origin.v[1];
-    fVar17 = (param_1->predictedPlayerState).origin.v[2];
+  CG_GetPoseOrigin(&targetEnt->pose,&local_c8);
+  if ((cgameGlob->predictedPlayerState).vehicleState.entity == 0x7ff) {
+    fVar11 = (cgameGlob->predictedPlayerState).origin.v[0];
+    fVar12 = (cgameGlob->predictedPlayerState).origin.v[1];
+    fVar13 = (cgameGlob->predictedPlayerState).origin.v[2];
   }
   else {
-    fVar15 = (param_1->predictedPlayerState).vehicleState.origin.v[0];
-    fVar16 = (param_1->predictedPlayerState).vehicleState.origin.v[1];
-    fVar17 = (param_1->predictedPlayerState).vehicleState.origin.v[2];
+    fVar11 = (cgameGlob->predictedPlayerState).vehicleState.origin.v[0];
+    fVar12 = (cgameGlob->predictedPlayerState).vehicleState.origin.v[1];
+    fVar13 = (cgameGlob->predictedPlayerState).vehicleState.origin.v[2];
   }
-  fVar17 = local_c8.v[2] - fVar17;
-  fVar16 = local_c8.v[1] - fVar16;
-  fVar15 = local_c8.v[0] - fVar15;
-  fVar18 = *(float *)&(param_1->refdef).view.axis;
-  fVar19 = *(float *)((longlong)&(param_1->refdef).view.axis + 4);
-  fVar20 = *(float *)((longlong)&(param_1->refdef).view.axis + 8);
-  LVar5 = param_1->localClientNum;
-  bVar6 = BG_IsCharacterEntity(&param_2->nextState);
-  if (bVar6) {
-    fVar14 = 10.0;
+  fVar13 = local_c8.v[2] - fVar13;
+  fVar12 = local_c8.v[1] - fVar12;
+  fVar11 = local_c8.v[0] - fVar11;
+  fVar14 = *(float *)&(cgameGlob->refdef).view.axis;
+  fVar15 = *(float *)((longlong)&(cgameGlob->refdef).view.axis + 4);
+  fVar16 = *(float *)((longlong)&(cgameGlob->refdef).view.axis + 8);
+  LVar1 = cgameGlob->localClientNum;
+  bVar2 = BG_IsCharacterEntity(&targetEnt->nextState);
+  if (bVar2) {
+    fVar10 = 10.0;
   }
   else {
-    AimTargetMP_GetTargetBounds(LVar5,param_2,(Bounds *)&local_b0._s_1);
-    fVar14 = SQRT((ABS(local_b0.v[1]) + local_a0) * (ABS(local_b0.v[1]) + local_a0) +
+    AimTargetMP_GetTargetBounds(LVar1,targetEnt,(Bounds *)&local_b0._s_1);
+    fVar10 = SQRT((ABS(local_b0.v[1]) + local_a0) * (ABS(local_b0.v[1]) + local_a0) +
                   (ABS(local_b0.v[0]) + local_a4) * (ABS(local_b0.v[0]) + local_a4) +
                   (ABS(local_b0.v[2]) + local_9c) * (ABS(local_b0.v[2]) + local_9c));
   }
-  if (0.0 <= fVar15 * fVar18 + fVar16 * fVar19 + fVar20 * fVar17 + fVar14) {
+  if (0.0 <= fVar11 * fVar14 + fVar12 * fVar15 + fVar16 * fVar13 + fVar10) {
     Profile_EndInternal((double *)0x0);
-    AVar12 = ALL;
+    AVar8 = ALL;
   }
   else {
     Profile_EndInternal((double *)0x0);
-    AVar12 = NONE;
+    AVar8 = NONE;
   }
-  pvVar13 = &local_c8;
-  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-    *(undefined1 *)pvVar13 = 0;
-    pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
+  pvVar9 = &local_c8;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar9 = 0;
+    pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
   }
-  return AVar12;
+  return AVar8;
 }
 
 
@@ -712,7 +715,7 @@ LAB_141bc3f7a:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-AimTargetMP_CreateTarget(LocalClientNum_t param_1,centity_t *param_2,AimTargetFlags param_3)
+AimTargetMP_CreateTarget(LocalClientNum_t localClientNum,centity_t *targetEnt,AimTargetFlags flags)
 
 {
   long *plVar1;
@@ -743,12 +746,12 @@ AimTargetMP_CreateTarget(LocalClientNum_t param_1,centity_t *param_2,AimTargetFl
   
   local_e8 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_2 == (centity_t *)0x0) {
+  if (targetEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar6->predictedPlayerState).vehicleState.entity == 0x7ff) {
     fVar9 = (pcVar6->predictedPlayerState).origin.v[0];
     fVar10 = (pcVar6->predictedPlayerState).origin.v[1];
@@ -759,13 +762,13 @@ AimTargetMP_CreateTarget(LocalClientNum_t param_1,centity_t *param_2,AimTargetFl
     fVar10 = (pcVar6->predictedPlayerState).vehicleState.origin.v[1];
     fVar11 = (pcVar6->predictedPlayerState).vehicleState.origin.v[2];
   }
-  AimTargetMP_GetTargetBounds(param_1,param_2,(Bounds *)&avStack_90[0]._s_1);
-  local_98 = (int)(param_2->nextState).number;
-  CG_GetPoseOrigin(&param_2->pose,&local_f8);
+  AimTargetMP_GetTargetBounds(localClientNum,targetEnt,(Bounds *)&avStack_90[0]._s_1);
+  local_98 = (int)(targetEnt->nextState).number;
+  CG_GetPoseOrigin(&targetEnt->pose,&local_f8);
   fStack_94 = (local_f8.v[1] - fVar10) * (local_f8.v[1] - fVar10) +
               (local_f8.v[0] - fVar9) * (local_f8.v[0] - fVar9) +
               (local_f8.v[2] - fVar11) * (local_f8.v[2] - fVar11);
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   psVar4 = pcVar6->snap;
   psVar5 = pcVar6->nextSnap;
   fStack_70 = (float)(psVar5->serverTime - psVar4->serverTime) * 0.001;
@@ -775,17 +778,17 @@ AimTargetMP_CreateTarget(LocalClientNum_t param_1,centity_t *param_2,AimTargetFl
     fStack_70 = 0.0;
   }
   else {
-    CgTrajectory::CgTrajectory(&local_e0,param_1,param_2,&param_2->prevState);
+    CgTrajectory::CgTrajectory(&local_e0,localClientNum,targetEnt,&targetEnt->prevState);
     BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)&local_e0,psVar4->serverTime,&local_a8);
-    local_e0._padding_ = (longlong)&(param_2->nextState).lerp;
+    local_e0._padding_ = (longlong)&(targetEnt->nextState).lerp;
     BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)&local_e0,psVar5->serverTime,&local_b8);
     local_78 = (local_b8.v[0] - local_a8.v[0]) / fStack_70;
     fStack_74 = (local_b8.v[1] - local_a8.v[1]) / fStack_70;
     fStack_70 = (local_b8.v[2] - local_a8.v[2]) / fStack_70;
   }
-  uStack_6c = CONCAT31(uStack_6c._1_3_,param_3);
-  lVar7 = (longlong)(int)param_1 * 0xd88;
-  plVar1 = &s_aimVisMPGlob[(int)param_1].visibleTargetCount;
+  uStack_6c = CONCAT31(uStack_6c._1_3_,flags);
+  lVar7 = (longlong)(int)localClientNum * 0xd88;
+  plVar1 = &s_aimVisMPGlob[(int)localClientNum].visibleTargetCount;
   if (*plVar1 < 0x41) {
     LOCK();
     uVar3 = *plVar1;
@@ -851,22 +854,22 @@ AimTargetMP_CreateTarget(LocalClientNum_t param_1,centity_t *param_2,AimTargetFl
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-AimTargetMP_IsTargetVisible(LocalClientNum_t param_1,centity_t *param_2,workerTrace_t *param_3)
+AimTargetMP_IsTargetVisible(LocalClientNum_t localClientNum,centity_t *cent,workerTrace_t *result)
 
 {
-  Physics_WorldId PVar1;
-  float fVar2;
-  bool bVar3;
-  ushort uVar4;
-  uint uVar5;
-  int iVar6;
-  DObj *pDVar7;
-  cg_t *pcVar8;
-  longlong lVar9;
-  vec3_t *pvVar10;
+  Physics_WorldId worldId;
+  float fVar1;
+  bool bVar2;
+  ushort uVar3;
+  uint physicsInstanceId;
+  int iVar4;
+  DObj *pDVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
   undefined1 auStackY_e8 [32];
   vec3_t local_b8;
   undefined8 local_a8;
@@ -878,71 +881,72 @@ AimTargetMP_IsTargetVisible(LocalClientNum_t param_1,centity_t *param_2,workerTr
   
   local_a8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",500,
                        ASSERT_TYPE_ASSERT,"(cent != nullptr)","%s");
   }
-  if (param_3 == (workerTrace_t *)0x0) {
+  if (result == (workerTrace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(result != nullptr)","%s");
   }
   Profile_Begin(0x2b);
-  pDVar7 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if ((pDVar7 != (DObj *)0x0) ||
-     (((param_2->nextState).eType == ET_SCRIPTMOVER &&
-      (bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-               ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,1), bVar3)))) {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    RefdefView_GetOrg(&(pcVar8->refdef).view,&local_a0);
-    fVar11 = (param_3->end).v[0];
-    fVar12 = (param_3->end).v[1];
-    fVar13 = (param_3->end).v[2];
-    local_80.v[0] = fVar11;
-    local_80.v[1] = fVar12;
-    local_80.v[2] = fVar13;
-    if (((param_3->trace).fraction != 1.0) &&
-       (uVar4 = Trace_GetEntityHitId(&param_3->trace),
-       (uint)uVar4 != (int)(param_2->nextState).number)) {
-      bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,1);
-      if (!bVar3) goto LAB_141bc51d8;
-      fVar2 = (param_3->trace).fraction;
-      local_90.v[0] = (fVar11 - local_a0.v[0]) * fVar2 + local_a0.v[0];
-      local_90.v[1] = (fVar12 - local_a0.v[1]) * fVar2 + local_a0.v[1];
-      local_90.v[2] = (fVar13 - local_a0.v[2]) * fVar2 + local_a0.v[2];
-      CG_GetPoseOrigin(&param_2->pose,&local_b8);
-      CM_TransformPoint(&local_90,&local_b8,&(param_2->pose).angles,local_70);
-      PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-      uVar5 = CG_PhysicsObject_GetInstance(PVar1,(int)(param_2->nextState).number,param_1);
-      iVar6 = PhysicsQuery_LegacyGetEntityPointContents
-                        (PVar1,local_70,uVar5,-1,(param_2->nextState).index.brushModel);
-      pvVar10 = &local_b8;
-      lVar9 = 0xc;
-      if (iVar6 == 0) {
-        for (; lVar9 != 0; lVar9 = lVar9 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+  pDVar5 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if ((pDVar5 != (DObj *)0x0) ||
+     (((cent->nextState).eType == ET_SCRIPTMOVER &&
+      (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+               ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,1), bVar2)))) {
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    RefdefView_GetOrg(&(pcVar6->refdef).view,&local_a0);
+    fVar9 = (result->end).v[0];
+    fVar10 = (result->end).v[1];
+    fVar11 = (result->end).v[2];
+    local_80.v[0] = fVar9;
+    local_80.v[1] = fVar10;
+    local_80.v[2] = fVar11;
+    if (((result->trace).fraction != 1.0) &&
+       (uVar3 = Trace_GetEntityHitId(&result->trace), (uint)uVar3 != (int)(cent->nextState).number))
+    {
+      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,1);
+      if (!bVar2) goto LAB_141bc51d8;
+      fVar1 = (result->trace).fraction;
+      local_90.v[0] = (fVar9 - local_a0.v[0]) * fVar1 + local_a0.v[0];
+      local_90.v[1] = (fVar10 - local_a0.v[1]) * fVar1 + local_a0.v[1];
+      local_90.v[2] = (fVar11 - local_a0.v[2]) * fVar1 + local_a0.v[2];
+      CG_GetPoseOrigin(&cent->pose,&local_b8);
+      CM_TransformPoint(&local_90,&local_b8,&(cent->pose).angles,local_70);
+      worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+      physicsInstanceId =
+           CG_PhysicsObject_GetInstance(worldId,(int)(cent->nextState).number,localClientNum);
+      iVar4 = PhysicsQuery_LegacyGetEntityPointContents
+                        (worldId,local_70,physicsInstanceId,-1,(cent->nextState).index.brushModel);
+      pvVar8 = &local_b8;
+      lVar7 = 0xc;
+      if (iVar4 == 0) {
+        for (; lVar7 != 0; lVar7 = lVar7 + -1) {
+          *(undefined1 *)pvVar8 = 0;
+          pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
         }
-        bVar3 = false;
+        bVar2 = false;
         goto LAB_141bc533a;
       }
-      for (; lVar9 != 0; lVar9 = lVar9 + -1) {
-        *(undefined1 *)pvVar10 = 0;
-        pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+      for (; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)pvVar8 = 0;
+        pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
       }
     }
-    fVar11 = FX_GetClientVisibility(param_1,&local_a0,&local_80);
-    bVar3 = 0.0001 <= fVar11;
+    fVar9 = FX_GetClientVisibility(localClientNum,&local_a0,&local_80);
+    bVar2 = 0.0001 <= fVar9;
   }
   else {
 LAB_141bc51d8:
-    bVar3 = false;
+    bVar2 = false;
   }
 LAB_141bc533a:
   Profile_EndInternal((double *)0x0);
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -973,24 +977,24 @@ LAB_141bc533a:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimTargetMP_TraceToEntityCmd(void *param_1)
+void __cdecl AimTargetMP_TraceToEntityCmd(void *cmdData)
 
 {
   bool bVar1;
-  AimTargetFlags AVar2;
-  centity_t *pcVar3;
-  cg_t *pcVar4;
+  AimTargetFlags flags;
+  centity_t *cent;
+  cg_t *cgameGlob;
   
-  PhysicsQuery_TraceCmd(param_1);
-  pcVar3 = CG_GetEntity(*(LocalClientNum_t *)((longlong)param_1 + 0x4c),
-                        *(int *)((longlong)param_1 + 0x100));
+  PhysicsQuery_TraceCmd(cmdData);
+  cent = CG_GetEntity(*(LocalClientNum_t *)((longlong)cmdData + 0x4c),
+                      *(int *)((longlong)cmdData + 0x100));
   bVar1 = AimTargetMP_IsTargetVisible
-                    (*(LocalClientNum_t *)((longlong)param_1 + 0x4c),pcVar3,
-                     *(workerTrace_t **)param_1);
+                    (*(LocalClientNum_t *)((longlong)cmdData + 0x4c),cent,*(workerTrace_t **)cmdData
+                    );
   if (bVar1) {
-    pcVar4 = CG_GetLocalClientGlobals(*(LocalClientNum_t *)((longlong)param_1 + 0x4c));
-    AVar2 = AimTargetMP_CalcTargetFlags(pcVar4,pcVar3);
-    AimTargetMP_CreateTarget(*(LocalClientNum_t *)((longlong)param_1 + 0x4c),pcVar3,AVar2);
+    cgameGlob = CG_GetLocalClientGlobals(*(LocalClientNum_t *)((longlong)cmdData + 0x4c));
+    flags = AimTargetMP_CalcTargetFlags(cgameGlob,cent);
+    AimTargetMP_CreateTarget(*(LocalClientNum_t *)((longlong)cmdData + 0x4c),cent,flags);
   }
   return;
 }
@@ -1029,24 +1033,25 @@ void __cdecl AimTargetMP_TraceToEntityCmd(void *param_1)
 
 void __cdecl
 AimTargetMP_StartTraceToEntity
-          (LocalClientNum_t param_1,workerTrace_t *param_2,vec3_t *param_3,int param_4,
-          scr_string_t param_5,int *param_6,int param_7,int param_8,bool param_9,bool param_10)
+          (LocalClientNum_t localClientNum,workerTrace_t *workerResults,vec3_t *start,int entIndex,
+          scr_string_t tagName,int *ignoreEnts,int ignoreEntCount,int contentMask,bool locational,
+          bool staticModels)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  AimTargetFlags AVar3;
-  centity_t *pcVar4;
-  cg_t *pcVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  AimTargetFlags flags;
+  centity_t *cent;
+  cg_t *cgameGlob;
+  float fVar3;
+  float fVar4;
+  float fVar5;
   undefined1 auStackY_1d8 [32];
   TraceWorkerCmd local_198;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (((ulonglong)param_2 & 0x7f) != 0) {
+  if (((ulonglong)workerResults & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x239,
                        ASSERT_TYPE_ASSERT,"(((uintptr_t)workerResults & 127) == 0)","%s");
@@ -1058,40 +1063,40 @@ AimTargetMP_StartTraceToEntity
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
-  if (8 < param_7) {
+  if (8 < ignoreEntCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(ignoreEntCount <= 8)","%s");
   }
-  if (param_2->state == 1) {
-    CG_WaitWorkerTrace(param_2);
+  if (workerResults->state == 1) {
+    CG_WaitWorkerTrace(workerResults);
   }
-  CG_InitTraceCmd(param_1,&local_198);
-  fVar8 = param_3->v[0];
-  fVar7 = param_3->v[1];
-  fVar6 = param_3->v[2];
-  local_198.brushmask = param_8;
-  local_198.tracemask = (uint)param_10 * 2 | 0x11;
-  local_198.pointTrace.contentmask = param_8;
-  local_198.tagName = param_5;
-  local_198.pointTrace.bLocational = (int)param_9;
+  CG_InitTraceCmd(localClientNum,&local_198);
+  fVar5 = start->v[0];
+  fVar4 = start->v[1];
+  fVar3 = start->v[2];
+  local_198.brushmask = contentMask;
+  local_198.tracemask = (uint)staticModels * 2 | 0x11;
+  local_198.pointTrace.contentmask = contentMask;
+  local_198.tagName = tagName;
+  local_198.pointTrace.bLocational = (int)locational;
   local_198.pointTrace.bCalcDObjPose = 0;
-  local_198.start.v[0] = fVar8;
-  local_198.start.v[1] = fVar7;
-  local_198.start.v[2] = fVar6;
-  local_198.entIndex = param_4;
-  memcpy(local_198.pointTrace.ignoreEnts,param_6,(longlong)param_7 << 2);
+  local_198.start.v[0] = fVar5;
+  local_198.start.v[1] = fVar4;
+  local_198.start.v[2] = fVar3;
+  local_198.entIndex = entIndex;
+  memcpy(local_198.pointTrace.ignoreEnts,ignoreEnts,(longlong)ignoreEntCount << 2);
   local_198.bounds.midPoint._0_8_ = 0;
   local_198.bounds._8_8_ = 0;
   local_198.bounds.halfSize._4_8_ = 0;
-  local_198.pointTrace.ignoreEntCount = param_7;
+  local_198.pointTrace.ignoreEntCount = ignoreEntCount;
   local_198.pointTrace.priorityMap = (uchar *)0x0;
-  param_2->state = 1;
+  workerResults->state = 1;
   pdVar1 = DCONST_DVARBOOL_aim_target_trace_async;
-  local_198.results = param_2;
-  local_198.pointTrace.extents.start.v[0] = fVar8;
-  local_198.pointTrace.extents.start.v[1] = fVar7;
-  local_198.pointTrace.extents.start.v[2] = fVar6;
+  local_198.results = workerResults;
+  local_198.pointTrace.extents.start.v[0] = fVar5;
+  local_198.pointTrace.extents.start.v[1] = fVar4;
+  local_198.pointTrace.extents.start.v[2] = fVar3;
   if (DCONST_DVARBOOL_aim_target_trace_async == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1100,12 +1105,12 @@ AimTargetMP_StartTraceToEntity
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_target_trace_async);
   if ((pdVar1->current).enabled == false) {
     PhysicsQuery_TraceCmd(&local_198);
-    pcVar4 = CG_GetEntity(local_198.localClientNum,local_198.entIndex);
-    bVar2 = AimTargetMP_IsTargetVisible(local_198.localClientNum,pcVar4,local_198.results);
+    cent = CG_GetEntity(local_198.localClientNum,local_198.entIndex);
+    bVar2 = AimTargetMP_IsTargetVisible(local_198.localClientNum,cent,local_198.results);
     if (bVar2) {
-      pcVar5 = CG_GetLocalClientGlobals(local_198.localClientNum);
-      AVar3 = AimTargetMP_CalcTargetFlags(pcVar5,pcVar4);
-      AimTargetMP_CreateTarget(local_198.localClientNum,pcVar4,AVar3);
+      cgameGlob = CG_GetLocalClientGlobals(local_198.localClientNum);
+      flags = AimTargetMP_CalcTargetFlags(cgameGlob,cent);
+      AimTargetMP_CreateTarget(local_198.localClientNum,cent,flags);
     }
   }
   else {
@@ -1144,50 +1149,50 @@ AimTargetMP_StartTraceToEntity
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimTargetMP_StartTargetVisibilityWorkers(LocalClientNum_t param_1)
+void __cdecl AimTargetMP_StartTargetVisibilityWorkers(LocalClientNum_t localClientNum)
 
 {
   RefdefView *pRVar1;
   centity_t *pcVar2;
   ushort uVar3;
   int iVar4;
-  scr_string_t sVar5;
-  bool bVar6;
+  scr_string_t stringValue;
+  bool bVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  cg_t *pcVar9;
-  centity_t *pcVar10;
-  longlong lVar11;
-  int iVar12;
-  scr_string_t *psVar13;
-  int iVar14;
-  RefdefViewOrg *pRVar15;
-  vec3_t *pvVar16;
-  longlong lVar17;
-  workerTrace_t *pwVar18;
+  cg_t *pcVar8;
+  centity_t *pcVar9;
+  longlong lVar10;
+  int iVar11;
+  scr_string_t *psVar12;
+  int iVar13;
+  RefdefViewOrg *pRVar14;
+  vec3_t *pvVar15;
+  longlong lVar16;
+  workerTrace_t *workerResults;
   int local_res10;
   int local_res14;
   scr_string_t *local_res18;
   cg_t *local_res20;
   vec3_t local_58 [2];
   
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  local_res20 = pcVar9;
-  if (0x40 < s_aimVisMPGlob[(int)param_1].potentiallyVisibleCount) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  local_res20 = pcVar8;
+  if (0x40 < s_aimVisMPGlob[(int)localClientNum].potentiallyVisibleCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x26b,
                        ASSERT_TYPE_ASSERT,"( aimVisGlob->potentiallyVisibleCount ) <= ( 64 )",
                        "aimVisGlob->potentiallyVisibleCount not in [0, AIM_MAX_VISIBILITY_TESTS]\n\t%u not in [0, %u]"
                       );
   }
-  iVar4 = s_aimVisMPGlob[(int)param_1].potentiallyVisibleCount;
+  iVar4 = s_aimVisMPGlob[(int)localClientNum].potentiallyVisibleCount;
   if (0 < (longlong)iVar4) {
-    lVar17 = 0;
-    psVar13 = s_aimVisMPGlob[(int)param_1].visibilityTestBones;
-    pwVar18 = (workerTrace_t *)(s_aimVisMP + (int)param_1);
+    lVar16 = 0;
+    psVar12 = s_aimVisMPGlob[(int)localClientNum].visibilityTestBones;
+    workerResults = (workerTrace_t *)(s_aimVisMP + (int)localClientNum);
     do {
-      local_res18 = psVar13;
-      if (0x7ff < (ushort)s_aimVisMPGlob[(int)param_1].visibilityTestEntities[lVar17]) {
+      local_res18 = psVar12;
+      if (0x7ff < (ushort)s_aimVisMPGlob[(int)localClientNum].visibilityTestEntities[lVar16]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                            0x277,ASSERT_TYPE_ASSERT,
@@ -1196,7 +1201,7 @@ void __cdecl AimTargetMP_StartTargetVisibilityWorkers(LocalClientNum_t param_1)
                            "aimVisGlob->visibilityTestEntities[visIndex] doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                           );
       }
-      uVar3 = s_aimVisMPGlob[(int)param_1].visibilityTestEntities[lVar17];
+      uVar3 = s_aimVisMPGlob[(int)localClientNum].visibilityTestEntities[lVar16];
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1204,14 +1209,14 @@ void __cdecl AimTargetMP_StartTargetVisibilityWorkers(LocalClientNum_t param_1)
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -1225,65 +1230,65 @@ void __cdecl AimTargetMP_StartTargetVisibilityWorkers(LocalClientNum_t param_1)
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (short)uVar3;
-      bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+      pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + (short)uVar3;
+      bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(&(pcVar2->nextState).lerp,ACTIVE,1);
-      if ((bVar6) || ((pcVar2->pose).cullIn == '\x02')) {
-        sVar5 = *psVar13;
-        if ((sVar5 != 0) && (bVar6 = SL_IsValidStringValue(sVar5), !bVar6)) {
+      if ((bVar5) || ((pcVar2->pose).cullIn == '\x02')) {
+        stringValue = *psVar12;
+        if ((stringValue != 0) && (bVar5 = SL_IsValidStringValue(stringValue), !bVar5)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                              0x284,ASSERT_TYPE_ASSERT,
                              "((visBone == ( static_cast< scr_string_t >( 0 ) )) || SL_IsValidStringValue( visBone ))"
                              ,"%s");
         }
-        *(centity_t **)&pwVar18[1].trace = pcVar2;
-        iVar12 = (pcVar9->predictedPlayerState).vehicleState.entity;
-        if (iVar12 == 0x7ff) {
-          iVar12 = (pcVar9->predictedPlayerState).clientNum;
+        *(centity_t **)&workerResults[1].trace = pcVar2;
+        iVar11 = (pcVar8->predictedPlayerState).vehicleState.entity;
+        if (iVar11 == 0x7ff) {
+          iVar11 = (pcVar8->predictedPlayerState).clientNum;
         }
-        pRVar1 = &(pcVar9->refdef).view;
+        pRVar1 = &(pcVar8->refdef).view;
         if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                              ASSERT_TYPE_ASSERT,"(refdefView)","%s");
         }
-        uVar8 = (pcVar9->refdef).view.refdefViewOrg_aab;
-        pRVar15 = &(pcVar9->refdef).view.org;
-        if (pRVar15 == (RefdefViewOrg *)0x0) {
+        uVar7 = (pcVar8->refdef).view.refdefViewOrg_aab;
+        pRVar14 = &(pcVar8->refdef).view.org;
+        if (pRVar14 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                              ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
         }
-        uVar7 = (uint)pRVar15 ^ uVar8;
-        local_58[0]._0_4_ = (uVar7 + 2) * uVar7 ^ (uint)(pRVar15->org).v[0];
-        iVar14 = (int)pRVar1;
-        uVar7 = iVar14 + 0xcU ^ uVar8;
-        local_58[0]._4_4_ = (uVar7 + 2) * uVar7 ^ (uint)(pcVar9->refdef).view.org.org.v[1];
-        uVar8 = iVar14 + 0x10U ^ uVar8;
-        local_58[0]._8_4_ = (uint)(pcVar9->refdef).view.org.org.v[2] ^ (uVar8 + 2) * uVar8;
-        iVar14 = 1;
-        local_res10 = iVar12;
-        pcVar10 = CG_Turret_GetTurretEnt(param_1);
-        if (pcVar10 != (centity_t *)0x0) {
-          local_res14 = (int)(pcVar10->nextState).number;
-          iVar14 = 2;
+        uVar6 = (uint)pRVar14 ^ uVar7;
+        local_58[0]._0_4_ = (uVar6 + 2) * uVar6 ^ (uint)(pRVar14->org).v[0];
+        iVar13 = (int)pRVar1;
+        uVar6 = iVar13 + 0xcU ^ uVar7;
+        local_58[0]._4_4_ = (uVar6 + 2) * uVar6 ^ (uint)(pcVar8->refdef).view.org.org.v[1];
+        uVar7 = iVar13 + 0x10U ^ uVar7;
+        local_58[0]._8_4_ = (uint)(pcVar8->refdef).view.org.org.v[2] ^ (uVar7 + 2) * uVar7;
+        iVar13 = 1;
+        local_res10 = iVar11;
+        pcVar9 = CG_Turret_GetTurretEnt(localClientNum);
+        if (pcVar9 != (centity_t *)0x0) {
+          local_res14 = (int)(pcVar9->nextState).number;
+          iVar13 = 2;
         }
         AimTargetMP_StartTraceToEntity
-                  (param_1,pwVar18,local_58,(int)(pcVar2->nextState).number,sVar5,&local_res10,
-                   iVar14,0x808903,false,false);
-        psVar13 = local_res18;
-        pcVar9 = local_res20;
+                  (localClientNum,workerResults,local_58,(int)(pcVar2->nextState).number,stringValue
+                   ,&local_res10,iVar13,0x808903,false,false);
+        psVar12 = local_res18;
+        pcVar8 = local_res20;
       }
-      pvVar16 = local_58;
-      for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-        *(undefined1 *)pvVar16 = 0;
-        pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
+      pvVar15 = local_58;
+      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+        *(undefined1 *)pvVar15 = 0;
+        pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
       }
-      lVar17 = lVar17 + 1;
-      pwVar18 = pwVar18 + 2;
-      psVar13 = psVar13 + 1;
-    } while (lVar17 < iVar4);
+      lVar16 = lVar16 + 1;
+      workerResults = workerResults + 2;
+      psVar12 = psVar12 + 1;
+    } while (lVar16 < iVar4);
   }
   return;
 }
@@ -1294,43 +1299,42 @@ void __cdecl AimTargetMP_StartTargetVisibilityWorkers(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl AimTargetMP_FinishProcessingEntities(LocalClientNum_t param_1)
+void __cdecl AimTargetMP_FinishProcessingEntities(LocalClientNum_t localClientNum)
 
 {
-  AimTarget *pAVar1;
-  bool bVar2;
-  AimTargetGlob *pAVar3;
-  int iVar4;
-  longlong lVar5;
-  AimTarget *_Src;
+  AimTarget *_Last;
+  bool bVar1;
+  AimTargetGlob *pAVar2;
+  int iVar3;
+  longlong lVar4;
+  AimTarget *_First;
   
-  lVar5 = (longlong)(int)param_1;
+  lVar4 = (longlong)(int)localClientNum;
   Profile_Begin(0x29);
-  bVar2 = Com_GameMode_SupportsFeature(TRACE_WORKER);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(TRACE_WORKER);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x2ab,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
   Sys_WaitWorkerCmdsOfType(WRKCMD_TRACE_AIM_TARGET);
-  pAVar1 = (AimTarget *)
-           (lVar5 * 0xd88 + 0x150e0f494 + (longlong)s_aimVisMPGlob[lVar5].visibleTargetCount * 0x30)
-  ;
-  _Src = s_aimVisMPGlob[lVar5].visibleTargets;
+  _Last = (AimTarget *)
+          (lVar4 * 0xd88 + 0x150e0f494 + (longlong)s_aimVisMPGlob[lVar4].visibleTargetCount * 0x30);
+  _First = s_aimVisMPGlob[lVar4].visibleTargets;
   std::_Sort_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-            (_Src,pAVar1,((longlong)pAVar1 - (longlong)_Src) / 0x30,AimTargetMP_CompareTargets);
-  pAVar3 = AimTarget_GetGlob(param_1);
-  iVar4 = 0x20;
-  if (s_aimVisMPGlob[lVar5].visibleTargetCount < 0x20) {
-    iVar4 = s_aimVisMPGlob[lVar5].visibleTargetCount;
+            (_First,_Last,((longlong)_Last - (longlong)_First) / 0x30,AimTargetMP_CompareTargets);
+  pAVar2 = AimTarget_GetGlob(localClientNum);
+  iVar3 = 0x20;
+  if (s_aimVisMPGlob[lVar4].visibleTargetCount < 0x20) {
+    iVar3 = s_aimVisMPGlob[lVar4].visibleTargetCount;
   }
-  pAVar3->clientTargetCount = iVar4;
-  memcpy(pAVar3->clientTargets,_Src,(longlong)iVar4 * 0x30);
-  s_aimVisMPGlob[lVar5].visibleTargetCount = 0;
-  for (lVar5 = 0xc00; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *(undefined1 *)&_Src->entIndex = 0;
-    _Src = (AimTarget *)((longlong)&_Src->entIndex + 1);
+  pAVar2->clientTargetCount = iVar3;
+  memcpy(pAVar2->clientTargets,_First,(longlong)iVar3 * 0x30);
+  s_aimVisMPGlob[lVar4].visibleTargetCount = 0;
+  for (lVar4 = 0xc00; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)&_First->entIndex = 0;
+    _First = (AimTarget *)((longlong)&_First->entIndex + 1);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -1366,57 +1370,57 @@ void __cdecl AimTargetMP_FinishProcessingEntities(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimTargetMP_ProcessEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl AimTargetMP_ProcessEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  entityState_t *peVar1;
-  bool bVar2;
-  AimTargetFlags AVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  DObj *pDVar6;
-  scr_string_t sVar7;
+  entityState_t *es;
+  bool bVar1;
+  AimTargetFlags AVar2;
+  int iVar3;
+  cg_t *cgameGlob;
+  DObj *obj;
+  scr_string_t name;
   LerpEntityState *this;
-  longlong lVar8;
+  longlong lVar4;
   uchar local_res8 [8];
   int local_res10 [2];
   
-  lVar8 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar4 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x2be,
                        ASSERT_TYPE_ASSERT,"(cent != nullptr)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x2bf,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  bVar2 = Com_GameMode_SupportsFeature(TRACE_WORKER);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(TRACE_WORKER);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x2c0,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
   Profile_Begin(0x29);
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  peVar1 = &param_2->nextState;
-  if ((int)peVar1->number == (pcVar5->predictedPlayerState).clientNum) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  es = &cent->nextState;
+  if ((int)es->number == (cgameGlob->predictedPlayerState).clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x2c5,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.number != cgameGlob->predictedPlayerState.clientNum)","%s")
     ;
   }
-  if (pcVar5 == (cg_t *)0xfffffffffffffff8) {
+  if (cgameGlob == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1427,37 +1431,37 @@ void __cdecl AimTargetMP_ProcessEntity(LocalClientNum_t param_1,centity_t *param
                        ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                        "%s\n\tThis function must be used in a MP-only context");
   }
-  bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&(pcVar5->predictedPlayerState).otherFlags,ACTIVE,0x21);
-  if (((bVar2) || ((pcVar5->predictedPlayerState).pm_type - 2U < 7)) ||
-     (AVar3 = AimTargetMP_CalcTargetFlags(pcVar5,param_2), AVar3 == NONE)) goto LAB_141bc5812;
-  if (0x3e < s_aimVisMPGlob[lVar8].potentiallyVisibleCount) goto LAB_141bc5812;
-  iVar4 = Sys_InterlockedIncrement(&s_aimVisMPGlob[lVar8].potentiallyVisibleCount);
-  iVar4 = iVar4 + -1;
-  if (0x3f < iVar4) {
-    Sys_InterlockedDecrement(&s_aimVisMPGlob[lVar8].potentiallyVisibleCount);
+  bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+          TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,ACTIVE,0x21);
+  if (((bVar1) || ((cgameGlob->predictedPlayerState).pm_type - 2U < 7)) ||
+     (AVar2 = AimTargetMP_CalcTargetFlags(cgameGlob,cent), AVar2 == NONE)) goto LAB_141bc5812;
+  if (0x3e < s_aimVisMPGlob[lVar4].potentiallyVisibleCount) goto LAB_141bc5812;
+  iVar3 = Sys_InterlockedIncrement(&s_aimVisMPGlob[lVar4].potentiallyVisibleCount);
+  iVar3 = iVar3 + -1;
+  if (0x3f < iVar3) {
+    Sys_InterlockedDecrement(&s_aimVisMPGlob[lVar4].potentiallyVisibleCount);
     goto LAB_141bc5812;
   }
-  bVar2 = BG_IsCharacterEntity(peVar1);
-  sVar7 = scr_const.aim_vis_bone;
-  if (!bVar2) {
-    if (((param_2->nextState).eType != ET_SCRIPTMOVER) ||
-       (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,1),
-       sVar7 = scr_const.aim_vis_bone, bVar2)) {
-      this = &(param_2->nextState).lerp;
-      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+  bVar1 = BG_IsCharacterEntity(es);
+  name = scr_const.aim_vis_bone;
+  if (!bVar1) {
+    if (((cent->nextState).eType != ET_SCRIPTMOVER) ||
+       (bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,1), name = scr_const.aim_vis_bone,
+       bVar1)) {
+      this = &(cent->nextState).lerp;
+      bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(this,ACTIVE,8);
-      if (!bVar2) {
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                            0x2f8,ASSERT_TYPE_ASSERT,
                            "(cent->nextState.lerp.eFlags.TestFlag( EntityStateFlagsCommon::AIM_ASSIST ))"
                            ,"%s");
       }
-      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+      bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(this,ACTIVE,1);
-      if ((!bVar2) && (bVar2 = BG_IsVehicleEntity(peVar1), !bVar2)) {
+      if ((!bVar1) && (bVar1 = BG_IsVehicleEntity(es), !bVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                            0x2f9,ASSERT_TYPE_ASSERT,
@@ -1466,21 +1470,21 @@ void __cdecl AimTargetMP_ProcessEntity(LocalClientNum_t param_1,centity_t *param
       }
     }
     else {
-      pDVar6 = Com_GetClientDObj((int)peVar1->number,param_1);
-      if (pDVar6 == (DObj *)0x0) {
+      obj = Com_GetClientDObj((int)es->number,localClientNum);
+      if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_mp.cpp",
                            0x2ed,ASSERT_TYPE_ASSERT,"(obj)","%s");
       }
       local_res8[0] = 0xfe;
-      DObjGetBoneIndexInternal(pDVar6,sVar7,local_res8,local_res10);
+      DObjGetBoneIndexInternal(obj,name,local_res8,local_res10);
       if (local_res8[0] != 0xff) goto LAB_141bc57fe;
     }
-    sVar7 = 0;
+    name = 0;
   }
 LAB_141bc57fe:
-  s_aimVisMPGlob[lVar8].visibilityTestEntities[iVar4] = peVar1->number;
-  *(scr_string_t *)(lVar8 * 0xd88 + 0x150e0f390 + (longlong)iVar4 * 4) = sVar7;
+  s_aimVisMPGlob[lVar4].visibilityTestEntities[iVar3] = es->number;
+  *(scr_string_t *)(lVar4 * 0xd88 + 0x150e0f390 + (longlong)iVar3 * 4) = name;
 LAB_141bc5812:
   Profile_EndInternal((double *)0x0);
   return;
@@ -1492,8 +1496,8 @@ LAB_141bc5812:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<AimTarget_*,AimTarget,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-          (AimTarget *param_1,long64 param_2,long64 param_3,AimTarget *param_4,
-          _func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *param_5)
+          (AimTarget *_First,long64 _Hole,long64 _Bottom,AimTarget *_Val,
+          _func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *_Pred)
 
 {
   AimTarget *pAVar1;
@@ -1507,80 +1511,80 @@ _Pop_heap_hole_by_index<AimTarget_*,AimTarget,bool_(__cdecl*)(AimTarget_const_&,
   longlong lVar9;
   AimTarget *pAVar10;
   
-  lVar9 = param_3 + -1 >> 1;
-  lVar5 = param_2;
+  lVar9 = _Bottom + -1 >> 1;
+  lVar5 = _Hole;
   while (lVar5 < lVar9) {
     lVar8 = lVar5 * 2 + 2;
-    bVar7 = (*param_5)(param_1 + lVar8,param_1 + lVar8 + -1);
+    bVar7 = (*_Pred)(_First + lVar8,_First + lVar8 + -1);
     if (bVar7) {
       lVar8 = lVar5 * 2 + 1;
     }
-    pAVar10 = param_1 + lVar8;
+    pAVar10 = _First + lVar8;
     fVar6 = pAVar10->worldDistSqr;
     uVar2 = *(undefined8 *)&(pAVar10->box).midPoint;
     uVar3 = *(undefined8 *)((longlong)&(pAVar10->box).midPoint + 8);
     uVar4 = *(undefined8 *)((longlong)&(pAVar10->box).halfSize + 4);
-    pAVar1 = param_1 + lVar5;
+    pAVar1 = _First + lVar5;
     pAVar1->entIndex = pAVar10->entIndex;
     pAVar1->worldDistSqr = fVar6;
     *(undefined8 *)&(pAVar1->box).midPoint = uVar2;
     *(undefined8 *)((longlong)&(pAVar1->box).midPoint + 8) = uVar3;
     *(undefined8 *)((longlong)&(pAVar1->box).halfSize + 4) = uVar4;
-    uVar2 = *(undefined8 *)((longlong)&param_1[lVar8].velocity + 8);
-    *(undefined8 *)&param_1[lVar5].velocity = *(undefined8 *)&param_1[lVar8].velocity;
-    *(undefined8 *)((longlong)&param_1[lVar5].velocity + 8) = uVar2;
+    uVar2 = *(undefined8 *)((longlong)&_First[lVar8].velocity + 8);
+    *(undefined8 *)&_First[lVar5].velocity = *(undefined8 *)&_First[lVar8].velocity;
+    *(undefined8 *)((longlong)&_First[lVar5].velocity + 8) = uVar2;
     lVar5 = lVar8;
   }
-  if ((lVar5 == lVar9) && ((param_3 & 1U) == 0)) {
-    pAVar1 = param_1 + param_3 + -1;
+  if ((lVar5 == lVar9) && ((_Bottom & 1U) == 0)) {
+    pAVar1 = _First + _Bottom + -1;
     fVar6 = pAVar1->worldDistSqr;
     uVar2 = *(undefined8 *)&(pAVar1->box).midPoint;
     uVar3 = *(undefined8 *)((longlong)&(pAVar1->box).midPoint + 8);
     uVar4 = *(undefined8 *)((longlong)&(pAVar1->box).halfSize + 4);
-    pAVar10 = param_1 + lVar5;
+    pAVar10 = _First + lVar5;
     pAVar10->entIndex = pAVar1->entIndex;
     pAVar10->worldDistSqr = fVar6;
     *(undefined8 *)&(pAVar10->box).midPoint = uVar2;
     *(undefined8 *)((longlong)&(pAVar10->box).midPoint + 8) = uVar3;
     *(undefined8 *)((longlong)&(pAVar10->box).halfSize + 4) = uVar4;
-    uVar2 = *(undefined8 *)((longlong)&param_1[param_3 + -1].velocity + 8);
-    *(undefined8 *)&param_1[lVar5].velocity = *(undefined8 *)&param_1[param_3 + -1].velocity;
-    *(undefined8 *)((longlong)&param_1[lVar5].velocity + 8) = uVar2;
-    lVar5 = param_3 + -1;
+    uVar2 = *(undefined8 *)((longlong)&_First[_Bottom + -1].velocity + 8);
+    *(undefined8 *)&_First[lVar5].velocity = *(undefined8 *)&_First[_Bottom + -1].velocity;
+    *(undefined8 *)((longlong)&_First[lVar5].velocity + 8) = uVar2;
+    lVar5 = _Bottom + -1;
   }
-  while (param_2 < lVar5) {
+  while (_Hole < lVar5) {
     lVar9 = lVar5 + -1 >> 1;
-    pAVar10 = param_1 + lVar9;
-    bVar7 = (*param_5)(pAVar10,param_4);
+    pAVar10 = _First + lVar9;
+    bVar7 = (*_Pred)(pAVar10,_Val);
     if (!bVar7) break;
     fVar6 = pAVar10->worldDistSqr;
     uVar2 = *(undefined8 *)&(pAVar10->box).midPoint;
     uVar3 = *(undefined8 *)((longlong)&(pAVar10->box).midPoint + 8);
     uVar4 = *(undefined8 *)((longlong)&(pAVar10->box).halfSize + 4);
-    pAVar1 = param_1 + lVar5;
+    pAVar1 = _First + lVar5;
     pAVar1->entIndex = pAVar10->entIndex;
     pAVar1->worldDistSqr = fVar6;
     *(undefined8 *)&(pAVar1->box).midPoint = uVar2;
     *(undefined8 *)((longlong)&(pAVar1->box).midPoint + 8) = uVar3;
     *(undefined8 *)((longlong)&(pAVar1->box).halfSize + 4) = uVar4;
     uVar2 = *(undefined8 *)((longlong)&pAVar10->velocity + 8);
-    *(undefined8 *)&param_1[lVar5].velocity = *(undefined8 *)&pAVar10->velocity;
-    *(undefined8 *)((longlong)&param_1[lVar5].velocity + 8) = uVar2;
+    *(undefined8 *)&_First[lVar5].velocity = *(undefined8 *)&pAVar10->velocity;
+    *(undefined8 *)((longlong)&_First[lVar5].velocity + 8) = uVar2;
     lVar5 = lVar9;
   }
-  fVar6 = param_4->worldDistSqr;
-  uVar2 = *(undefined8 *)&(param_4->box).midPoint;
-  uVar3 = *(undefined8 *)((longlong)&(param_4->box).midPoint + 8);
-  uVar4 = *(undefined8 *)((longlong)&(param_4->box).halfSize + 4);
-  pAVar10 = param_1 + lVar5;
-  pAVar10->entIndex = param_4->entIndex;
+  fVar6 = _Val->worldDistSqr;
+  uVar2 = *(undefined8 *)&(_Val->box).midPoint;
+  uVar3 = *(undefined8 *)((longlong)&(_Val->box).midPoint + 8);
+  uVar4 = *(undefined8 *)((longlong)&(_Val->box).halfSize + 4);
+  pAVar10 = _First + lVar5;
+  pAVar10->entIndex = _Val->entIndex;
   pAVar10->worldDistSqr = fVar6;
   *(undefined8 *)&(pAVar10->box).midPoint = uVar2;
   *(undefined8 *)((longlong)&(pAVar10->box).midPoint + 8) = uVar3;
   *(undefined8 *)((longlong)&(pAVar10->box).halfSize + 4) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&param_4->velocity + 8);
-  *(undefined8 *)&param_1[lVar5].velocity = *(undefined8 *)&param_4->velocity;
-  *(undefined8 *)((longlong)&param_1[lVar5].velocity + 8) = uVar2;
+  uVar2 = *(undefined8 *)((longlong)&_Val->velocity + 8);
+  *(undefined8 *)&_First[lVar5].velocity = *(undefined8 *)&_Val->velocity;
+  *(undefined8 *)((longlong)&_First[lVar5].velocity + 8) = uVar2;
   return;
 }
 
@@ -1592,8 +1596,7 @@ _Pop_heap_hole_by_index<AimTarget_*,AimTarget,bool_(__cdecl*)(AimTarget_const_&,
 
 void __cdecl
 std::_Make_heap_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-          (AimTarget *param_1,AimTarget *param_2,
-          _func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *param_3)
+          (AimTarget *_First,AimTarget *_Last,_func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *_Pred)
 
 {
   AimTarget *pAVar1;
@@ -1615,14 +1618,13 @@ std::_Make_heap_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarge
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
-  lVar9 = ((longlong)param_2 - (longlong)param_1) / 6 +
-          ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+  lVar9 = ((longlong)_Last - (longlong)_First) / 6 + ((longlong)_Last - (longlong)_First >> 0x3f);
   local_88 = (lVar9 >> 3) - (lVar9 >> 0x3f);
   lVar9 = (longlong)local_88 >> 1;
   if (0 < lVar9) {
     lVar10 = local_88 - 1;
     lVar12 = lVar10 >> 1;
-    pAVar11 = param_1 + lVar9;
+    pAVar11 = _First + lVar9;
     local_80 = lVar10;
     do {
       lVar9 = lVar9 + -1;
@@ -1637,73 +1639,73 @@ std::_Make_heap_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarge
       lVar6 = lVar9;
       while (lVar6 < lVar12) {
         lVar10 = lVar6 * 2 + 2;
-        bVar8 = (*param_3)(param_1 + lVar10,param_1 + lVar10 + -1);
+        bVar8 = (*_Pred)(_First + lVar10,_First + lVar10 + -1);
         if (bVar8) {
           lVar10 = lVar6 * 2 + 1;
         }
-        pAVar11 = param_1 + lVar10;
+        pAVar11 = _First + lVar10;
         fVar7 = pAVar11->worldDistSqr;
         uVar3 = *(undefined8 *)&(pAVar11->box).midPoint;
         uVar4 = *(undefined8 *)((longlong)&(pAVar11->box).midPoint + 8);
         uVar5 = *(undefined8 *)((longlong)&(pAVar11->box).halfSize + 4);
-        pAVar2 = param_1 + lVar6;
+        pAVar2 = _First + lVar6;
         pAVar2->entIndex = pAVar11->entIndex;
         pAVar2->worldDistSqr = fVar7;
         *(undefined8 *)&(pAVar2->box).midPoint = uVar3;
         *(undefined8 *)((longlong)&(pAVar2->box).midPoint + 8) = uVar4;
         *(undefined8 *)((longlong)&(pAVar2->box).halfSize + 4) = uVar5;
-        uVar3 = *(undefined8 *)((longlong)&param_1[lVar10].velocity + 8);
-        *(undefined8 *)&param_1[lVar6].velocity = *(undefined8 *)&param_1[lVar10].velocity;
-        *(undefined8 *)((longlong)&param_1[lVar6].velocity + 8) = uVar3;
+        uVar3 = *(undefined8 *)((longlong)&_First[lVar10].velocity + 8);
+        *(undefined8 *)&_First[lVar6].velocity = *(undefined8 *)&_First[lVar10].velocity;
+        *(undefined8 *)((longlong)&_First[lVar6].velocity + 8) = uVar3;
         lVar6 = lVar10;
         lVar10 = local_80;
       }
       if ((lVar6 == lVar12) && ((local_88 & 1) == 0)) {
-        pAVar2 = param_1 + (local_88 - 1);
+        pAVar2 = _First + (local_88 - 1);
         fVar7 = pAVar2->worldDistSqr;
         uVar3 = *(undefined8 *)&(pAVar2->box).midPoint;
         uVar4 = *(undefined8 *)((longlong)&(pAVar2->box).midPoint + 8);
         uVar5 = *(undefined8 *)((longlong)&(pAVar2->box).halfSize + 4);
-        pAVar11 = param_1 + lVar6;
+        pAVar11 = _First + lVar6;
         pAVar11->entIndex = pAVar2->entIndex;
         pAVar11->worldDistSqr = fVar7;
         *(undefined8 *)&(pAVar11->box).midPoint = uVar3;
         *(undefined8 *)((longlong)&(pAVar11->box).midPoint + 8) = uVar4;
         *(undefined8 *)((longlong)&(pAVar11->box).halfSize + 4) = uVar5;
-        uVar3 = *(undefined8 *)((longlong)&param_1[local_88 - 1].velocity + 8);
-        *(undefined8 *)&param_1[lVar6].velocity = *(undefined8 *)&param_1[local_88 - 1].velocity;
-        *(undefined8 *)((longlong)&param_1[lVar6].velocity + 8) = uVar3;
+        uVar3 = *(undefined8 *)((longlong)&_First[local_88 - 1].velocity + 8);
+        *(undefined8 *)&_First[lVar6].velocity = *(undefined8 *)&_First[local_88 - 1].velocity;
+        *(undefined8 *)((longlong)&_First[lVar6].velocity + 8) = uVar3;
         lVar6 = lVar10;
       }
       while (lVar9 < lVar6) {
         lVar10 = lVar6 + -1 >> 1;
-        pAVar11 = param_1 + lVar10;
-        bVar8 = (*param_3)(pAVar11,&local_78);
+        pAVar11 = _First + lVar10;
+        bVar8 = (*_Pred)(pAVar11,&local_78);
         if (!bVar8) break;
         fVar7 = pAVar11->worldDistSqr;
         uVar3 = *(undefined8 *)&(pAVar11->box).midPoint;
         uVar4 = *(undefined8 *)((longlong)&(pAVar11->box).midPoint + 8);
         uVar5 = *(undefined8 *)((longlong)&(pAVar11->box).halfSize + 4);
-        pAVar2 = param_1 + lVar6;
+        pAVar2 = _First + lVar6;
         pAVar2->entIndex = pAVar11->entIndex;
         pAVar2->worldDistSqr = fVar7;
         *(undefined8 *)&(pAVar2->box).midPoint = uVar3;
         *(undefined8 *)((longlong)&(pAVar2->box).midPoint + 8) = uVar4;
         *(undefined8 *)((longlong)&(pAVar2->box).halfSize + 4) = uVar5;
         uVar3 = *(undefined8 *)((longlong)&pAVar11->velocity + 8);
-        *(undefined8 *)&param_1[lVar6].velocity = *(undefined8 *)&pAVar11->velocity;
-        *(undefined8 *)((longlong)&param_1[lVar6].velocity + 8) = uVar3;
+        *(undefined8 *)&_First[lVar6].velocity = *(undefined8 *)&pAVar11->velocity;
+        *(undefined8 *)((longlong)&_First[lVar6].velocity + 8) = uVar3;
         lVar6 = lVar10;
       }
       lVar10 = local_88 - 1;
-      pAVar11 = param_1 + lVar6;
+      pAVar11 = _First + lVar6;
       pAVar11->entIndex = local_78.entIndex;
       pAVar11->worldDistSqr = local_78.worldDistSqr;
       *(undefined8 *)&(pAVar11->box).midPoint = local_78.box.midPoint._0_8_;
       *(undefined8 *)((longlong)&(pAVar11->box).midPoint + 8) = local_78.box._8_8_;
       *(undefined8 *)((longlong)&(pAVar11->box).halfSize + 4) = local_78.box.halfSize._4_8_;
-      *(undefined8 *)&param_1[lVar6].velocity = local_78.velocity._0_8_;
-      *(undefined8 *)((longlong)&param_1[lVar6].velocity + 8) = local_78._40_8_;
+      *(undefined8 *)&_First[lVar6].velocity = local_78.velocity._0_8_;
+      *(undefined8 *)((longlong)&_First[lVar6].velocity + 8) = local_78._40_8_;
       pAVar11 = pAVar1;
     } while (0 < lVar9);
   }
@@ -1715,8 +1717,8 @@ std::_Make_heap_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarge
 
 void __cdecl
 std::_Med3_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-          (AimTarget *param_1,AimTarget *param_2,AimTarget *param_3,
-          _func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *param_4)
+          (AimTarget *_First,AimTarget *_Mid,AimTarget *_Last,
+          _func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *_Pred)
 
 {
   undefined8 uVar1;
@@ -1732,91 +1734,91 @@ std::_Med3_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_con
   float fVar11;
   bool bVar12;
   
-  bVar12 = (*param_4)(param_2,param_1);
+  bVar12 = (*_Pred)(_Mid,_First);
   if (bVar12) {
-    fVar9 = param_1->worldDistSqr;
-    uVar1 = *(undefined8 *)&(param_1->box).midPoint;
-    uVar2 = *(undefined8 *)((longlong)&(param_1->box).midPoint + 8);
-    uVar3 = *(undefined8 *)((longlong)&(param_1->box).halfSize + 4);
-    iVar10 = param_2->entIndex;
-    fVar11 = param_2->worldDistSqr;
-    uVar6 = *(undefined8 *)&(param_2->box).midPoint;
-    uVar7 = *(undefined8 *)((longlong)&(param_2->box).midPoint + 8);
-    uVar8 = *(undefined8 *)((longlong)&(param_2->box).halfSize + 4);
-    uVar4 = *(undefined8 *)&param_2->velocity;
-    uVar5 = *(undefined8 *)((longlong)&param_2->velocity + 8);
-    param_2->entIndex = param_1->entIndex;
-    param_2->worldDistSqr = fVar9;
-    *(undefined8 *)&(param_2->box).midPoint = uVar1;
-    *(undefined8 *)((longlong)&(param_2->box).midPoint + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_2->box).halfSize + 4) = uVar3;
-    uVar1 = *(undefined8 *)((longlong)&param_1->velocity + 8);
-    *(undefined8 *)&param_2->velocity = *(undefined8 *)&param_1->velocity;
-    *(undefined8 *)((longlong)&param_2->velocity + 8) = uVar1;
-    param_1->entIndex = iVar10;
-    param_1->worldDistSqr = fVar11;
-    *(undefined8 *)&(param_1->box).midPoint = uVar6;
-    *(undefined8 *)((longlong)&(param_1->box).midPoint + 8) = uVar7;
-    *(undefined8 *)((longlong)&(param_1->box).halfSize + 4) = uVar8;
-    *(undefined8 *)&param_1->velocity = uVar4;
-    *(undefined8 *)((longlong)&param_1->velocity + 8) = uVar5;
+    fVar9 = _First->worldDistSqr;
+    uVar1 = *(undefined8 *)&(_First->box).midPoint;
+    uVar2 = *(undefined8 *)((longlong)&(_First->box).midPoint + 8);
+    uVar3 = *(undefined8 *)((longlong)&(_First->box).halfSize + 4);
+    iVar10 = _Mid->entIndex;
+    fVar11 = _Mid->worldDistSqr;
+    uVar6 = *(undefined8 *)&(_Mid->box).midPoint;
+    uVar7 = *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8);
+    uVar8 = *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4);
+    uVar4 = *(undefined8 *)&_Mid->velocity;
+    uVar5 = *(undefined8 *)((longlong)&_Mid->velocity + 8);
+    _Mid->entIndex = _First->entIndex;
+    _Mid->worldDistSqr = fVar9;
+    *(undefined8 *)&(_Mid->box).midPoint = uVar1;
+    *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8) = uVar2;
+    *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4) = uVar3;
+    uVar1 = *(undefined8 *)((longlong)&_First->velocity + 8);
+    *(undefined8 *)&_Mid->velocity = *(undefined8 *)&_First->velocity;
+    *(undefined8 *)((longlong)&_Mid->velocity + 8) = uVar1;
+    _First->entIndex = iVar10;
+    _First->worldDistSqr = fVar11;
+    *(undefined8 *)&(_First->box).midPoint = uVar6;
+    *(undefined8 *)((longlong)&(_First->box).midPoint + 8) = uVar7;
+    *(undefined8 *)((longlong)&(_First->box).halfSize + 4) = uVar8;
+    *(undefined8 *)&_First->velocity = uVar4;
+    *(undefined8 *)((longlong)&_First->velocity + 8) = uVar5;
   }
-  bVar12 = (*param_4)(param_3,param_2);
+  bVar12 = (*_Pred)(_Last,_Mid);
   if (bVar12) {
-    fVar9 = param_2->worldDistSqr;
-    uVar3 = *(undefined8 *)&(param_2->box).midPoint;
-    uVar4 = *(undefined8 *)((longlong)&(param_2->box).midPoint + 8);
-    uVar5 = *(undefined8 *)((longlong)&(param_2->box).halfSize + 4);
-    iVar10 = param_3->entIndex;
-    fVar11 = param_3->worldDistSqr;
-    uVar6 = *(undefined8 *)&(param_3->box).midPoint;
-    uVar7 = *(undefined8 *)((longlong)&(param_3->box).midPoint + 8);
-    uVar8 = *(undefined8 *)((longlong)&(param_3->box).halfSize + 4);
-    uVar1 = *(undefined8 *)&param_3->velocity;
-    uVar2 = *(undefined8 *)((longlong)&param_3->velocity + 8);
-    param_3->entIndex = param_2->entIndex;
-    param_3->worldDistSqr = fVar9;
-    *(undefined8 *)&(param_3->box).midPoint = uVar3;
-    *(undefined8 *)((longlong)&(param_3->box).midPoint + 8) = uVar4;
-    *(undefined8 *)((longlong)&(param_3->box).halfSize + 4) = uVar5;
-    uVar3 = *(undefined8 *)((longlong)&param_2->velocity + 8);
-    *(undefined8 *)&param_3->velocity = *(undefined8 *)&param_2->velocity;
-    *(undefined8 *)((longlong)&param_3->velocity + 8) = uVar3;
-    param_2->entIndex = iVar10;
-    param_2->worldDistSqr = fVar11;
-    *(undefined8 *)&(param_2->box).midPoint = uVar6;
-    *(undefined8 *)((longlong)&(param_2->box).midPoint + 8) = uVar7;
-    *(undefined8 *)((longlong)&(param_2->box).halfSize + 4) = uVar8;
-    *(undefined8 *)&param_2->velocity = uVar1;
-    *(undefined8 *)((longlong)&param_2->velocity + 8) = uVar2;
-    bVar12 = (*param_4)(param_2,param_1);
+    fVar9 = _Mid->worldDistSqr;
+    uVar3 = *(undefined8 *)&(_Mid->box).midPoint;
+    uVar4 = *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8);
+    uVar5 = *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4);
+    iVar10 = _Last->entIndex;
+    fVar11 = _Last->worldDistSqr;
+    uVar6 = *(undefined8 *)&(_Last->box).midPoint;
+    uVar7 = *(undefined8 *)((longlong)&(_Last->box).midPoint + 8);
+    uVar8 = *(undefined8 *)((longlong)&(_Last->box).halfSize + 4);
+    uVar1 = *(undefined8 *)&_Last->velocity;
+    uVar2 = *(undefined8 *)((longlong)&_Last->velocity + 8);
+    _Last->entIndex = _Mid->entIndex;
+    _Last->worldDistSqr = fVar9;
+    *(undefined8 *)&(_Last->box).midPoint = uVar3;
+    *(undefined8 *)((longlong)&(_Last->box).midPoint + 8) = uVar4;
+    *(undefined8 *)((longlong)&(_Last->box).halfSize + 4) = uVar5;
+    uVar3 = *(undefined8 *)((longlong)&_Mid->velocity + 8);
+    *(undefined8 *)&_Last->velocity = *(undefined8 *)&_Mid->velocity;
+    *(undefined8 *)((longlong)&_Last->velocity + 8) = uVar3;
+    _Mid->entIndex = iVar10;
+    _Mid->worldDistSqr = fVar11;
+    *(undefined8 *)&(_Mid->box).midPoint = uVar6;
+    *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8) = uVar7;
+    *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4) = uVar8;
+    *(undefined8 *)&_Mid->velocity = uVar1;
+    *(undefined8 *)((longlong)&_Mid->velocity + 8) = uVar2;
+    bVar12 = (*_Pred)(_Mid,_First);
     if (bVar12) {
-      fVar9 = param_1->worldDistSqr;
-      uVar3 = *(undefined8 *)&(param_1->box).midPoint;
-      uVar4 = *(undefined8 *)((longlong)&(param_1->box).midPoint + 8);
-      uVar5 = *(undefined8 *)((longlong)&(param_1->box).halfSize + 4);
-      iVar10 = param_2->entIndex;
-      fVar11 = param_2->worldDistSqr;
-      uVar6 = *(undefined8 *)&(param_2->box).midPoint;
-      uVar7 = *(undefined8 *)((longlong)&(param_2->box).midPoint + 8);
-      uVar8 = *(undefined8 *)((longlong)&(param_2->box).halfSize + 4);
-      uVar1 = *(undefined8 *)&param_2->velocity;
-      uVar2 = *(undefined8 *)((longlong)&param_2->velocity + 8);
-      param_2->entIndex = param_1->entIndex;
-      param_2->worldDistSqr = fVar9;
-      *(undefined8 *)&(param_2->box).midPoint = uVar3;
-      *(undefined8 *)((longlong)&(param_2->box).midPoint + 8) = uVar4;
-      *(undefined8 *)((longlong)&(param_2->box).halfSize + 4) = uVar5;
-      uVar3 = *(undefined8 *)((longlong)&param_1->velocity + 8);
-      *(undefined8 *)&param_2->velocity = *(undefined8 *)&param_1->velocity;
-      *(undefined8 *)((longlong)&param_2->velocity + 8) = uVar3;
-      param_1->entIndex = iVar10;
-      param_1->worldDistSqr = fVar11;
-      *(undefined8 *)&(param_1->box).midPoint = uVar6;
-      *(undefined8 *)((longlong)&(param_1->box).midPoint + 8) = uVar7;
-      *(undefined8 *)((longlong)&(param_1->box).halfSize + 4) = uVar8;
-      *(undefined8 *)&param_1->velocity = uVar1;
-      *(undefined8 *)((longlong)&param_1->velocity + 8) = uVar2;
+      fVar9 = _First->worldDistSqr;
+      uVar3 = *(undefined8 *)&(_First->box).midPoint;
+      uVar4 = *(undefined8 *)((longlong)&(_First->box).midPoint + 8);
+      uVar5 = *(undefined8 *)((longlong)&(_First->box).halfSize + 4);
+      iVar10 = _Mid->entIndex;
+      fVar11 = _Mid->worldDistSqr;
+      uVar6 = *(undefined8 *)&(_Mid->box).midPoint;
+      uVar7 = *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8);
+      uVar8 = *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4);
+      uVar1 = *(undefined8 *)&_Mid->velocity;
+      uVar2 = *(undefined8 *)((longlong)&_Mid->velocity + 8);
+      _Mid->entIndex = _First->entIndex;
+      _Mid->worldDistSqr = fVar9;
+      *(undefined8 *)&(_Mid->box).midPoint = uVar3;
+      *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8) = uVar4;
+      *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4) = uVar5;
+      uVar3 = *(undefined8 *)((longlong)&_First->velocity + 8);
+      *(undefined8 *)&_Mid->velocity = *(undefined8 *)&_First->velocity;
+      *(undefined8 *)((longlong)&_Mid->velocity + 8) = uVar3;
+      _First->entIndex = iVar10;
+      _First->worldDistSqr = fVar11;
+      *(undefined8 *)&(_First->box).midPoint = uVar6;
+      *(undefined8 *)((longlong)&(_First->box).midPoint + 8) = uVar7;
+      *(undefined8 *)((longlong)&(_First->box).halfSize + 4) = uVar8;
+      *(undefined8 *)&_First->velocity = uVar1;
+      *(undefined8 *)((longlong)&_First->velocity + 8) = uVar2;
     }
   }
   return;
@@ -1847,113 +1849,113 @@ _Partition_by_median_guess_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const
   longlong lVar13;
   AimTarget *pAVar14;
   AimTarget *pAVar15;
+  AimTarget *_Mid;
   AimTarget *pAVar16;
   AimTarget *pAVar17;
   AimTarget *pAVar18;
   AimTarget *pAVar19;
-  AimTarget *pAVar20;
   
   pAVar14 = param_2 + -1;
   lVar13 = ((longlong)pAVar14 - (longlong)param_1) / 0x30;
-  pAVar16 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x30 >> 1);
-  pAVar20 = param_1;
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x30 >> 1);
+  pAVar19 = param_1;
   if (0x28 < lVar13) {
     lVar13 = lVar13 + 1 >> 3;
     _Med3_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-              (pAVar16 + -lVar13,pAVar16,pAVar16 + lVar13,param_3);
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
     pAVar14 = pAVar14 + -lVar13;
     _Med3_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
               (param_2 + -1 + lVar13 * -2,pAVar14,param_2 + -1,param_3);
-    pAVar20 = param_1 + lVar13;
+    pAVar19 = param_1 + lVar13;
   }
   _Med3_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-            (pAVar20,pAVar16,pAVar14,param_3);
-  pAVar14 = pAVar16;
-  while (pAVar20 = pAVar14, param_1 < pAVar20) {
-    pAVar14 = pAVar20 + -1;
-    bVar12 = (*param_3)(pAVar14,pAVar20);
-    if ((bVar12) || (bVar12 = (*param_3)(pAVar20,pAVar14), bVar12)) break;
+            (pAVar19,_Mid,pAVar14,param_3);
+  pAVar14 = _Mid;
+  while (pAVar19 = pAVar14, param_1 < pAVar19) {
+    pAVar14 = pAVar19 + -1;
+    bVar12 = (*param_3)(pAVar14,pAVar19);
+    if ((bVar12) || (bVar12 = (*param_3)(pAVar19,pAVar14), bVar12)) break;
   }
   do {
-    pAVar16 = pAVar16 + 1;
-    pAVar14 = pAVar16;
-    pAVar17 = pAVar20;
-    if (param_2 <= pAVar16) break;
-    bVar12 = (*param_3)(pAVar16,pAVar20);
-    if ((bVar12) || (bVar12 = (*param_3)(pAVar20,pAVar16), bVar12)) break;
+    _Mid = _Mid + 1;
+    pAVar14 = _Mid;
+    pAVar16 = pAVar19;
+    if (param_2 <= _Mid) break;
+    bVar12 = (*param_3)(_Mid,pAVar19);
+    if ((bVar12) || (bVar12 = (*param_3)(pAVar19,_Mid), bVar12)) break;
   } while( true );
 joined_r0x000141bc3261:
-  pAVar19 = pAVar20;
-  if (param_2 <= pAVar16) {
+  pAVar18 = pAVar19;
+  if (param_2 <= _Mid) {
 joined_r0x000141bc32b6:
-    for (; param_1 < pAVar19; pAVar19 = pAVar19 + -1) {
-      pAVar15 = pAVar20 + -1;
-      bVar12 = (*param_3)(pAVar15,pAVar17);
-      pAVar18 = pAVar17;
+    for (; param_1 < pAVar18; pAVar18 = pAVar18 + -1) {
+      pAVar15 = pAVar19 + -1;
+      bVar12 = (*param_3)(pAVar15,pAVar16);
+      pAVar17 = pAVar16;
       if (!bVar12) {
-        bVar12 = (*param_3)(pAVar17,pAVar15);
+        bVar12 = (*param_3)(pAVar16,pAVar15);
         if (bVar12) break;
-        pAVar18 = pAVar17 + -1;
-        if (pAVar18 != pAVar15) {
+        pAVar17 = pAVar16 + -1;
+        if (pAVar17 != pAVar15) {
           fVar9 = pAVar15->worldDistSqr;
-          uVar1 = *(undefined8 *)&pAVar20[-1].box.midPoint;
-          uVar2 = *(undefined8 *)((longlong)&pAVar20[-1].box.midPoint + 8);
-          uVar3 = *(undefined8 *)((longlong)&pAVar20[-1].box.halfSize + 4);
-          iVar10 = pAVar18->entIndex;
-          fVar11 = pAVar18->worldDistSqr;
-          uVar4 = *(undefined8 *)&pAVar17[-1].box.midPoint;
-          uVar5 = *(undefined8 *)((longlong)&pAVar17[-1].box.midPoint + 8);
-          uVar6 = *(undefined8 *)((longlong)&pAVar17[-1].box.halfSize + 4);
-          uVar7 = *(undefined8 *)&pAVar17[-1].velocity;
-          uVar8 = *(undefined8 *)((longlong)&pAVar17[-1].velocity + 8);
-          pAVar18->entIndex = pAVar15->entIndex;
-          pAVar18->worldDistSqr = fVar9;
-          *(undefined8 *)&pAVar17[-1].box.midPoint = uVar1;
-          *(undefined8 *)((longlong)&pAVar17[-1].box.midPoint + 8) = uVar2;
-          *(undefined8 *)((longlong)&pAVar17[-1].box.halfSize + 4) = uVar3;
-          uVar1 = *(undefined8 *)((longlong)&pAVar20[-1].velocity + 8);
-          *(undefined8 *)&pAVar17[-1].velocity = *(undefined8 *)&pAVar20[-1].velocity;
-          *(undefined8 *)((longlong)&pAVar17[-1].velocity + 8) = uVar1;
+          uVar1 = *(undefined8 *)&pAVar19[-1].box.midPoint;
+          uVar2 = *(undefined8 *)((longlong)&pAVar19[-1].box.midPoint + 8);
+          uVar3 = *(undefined8 *)((longlong)&pAVar19[-1].box.halfSize + 4);
+          iVar10 = pAVar17->entIndex;
+          fVar11 = pAVar17->worldDistSqr;
+          uVar4 = *(undefined8 *)&pAVar16[-1].box.midPoint;
+          uVar5 = *(undefined8 *)((longlong)&pAVar16[-1].box.midPoint + 8);
+          uVar6 = *(undefined8 *)((longlong)&pAVar16[-1].box.halfSize + 4);
+          uVar7 = *(undefined8 *)&pAVar16[-1].velocity;
+          uVar8 = *(undefined8 *)((longlong)&pAVar16[-1].velocity + 8);
+          pAVar17->entIndex = pAVar15->entIndex;
+          pAVar17->worldDistSqr = fVar9;
+          *(undefined8 *)&pAVar16[-1].box.midPoint = uVar1;
+          *(undefined8 *)((longlong)&pAVar16[-1].box.midPoint + 8) = uVar2;
+          *(undefined8 *)((longlong)&pAVar16[-1].box.halfSize + 4) = uVar3;
+          uVar1 = *(undefined8 *)((longlong)&pAVar19[-1].velocity + 8);
+          *(undefined8 *)&pAVar16[-1].velocity = *(undefined8 *)&pAVar19[-1].velocity;
+          *(undefined8 *)((longlong)&pAVar16[-1].velocity + 8) = uVar1;
           pAVar15->entIndex = iVar10;
           pAVar15->worldDistSqr = fVar11;
-          *(undefined8 *)&pAVar20[-1].box.midPoint = uVar4;
-          *(undefined8 *)((longlong)&pAVar20[-1].box.midPoint + 8) = uVar5;
-          *(undefined8 *)((longlong)&pAVar20[-1].box.halfSize + 4) = uVar6;
-          *(undefined8 *)&pAVar20[-1].velocity = uVar7;
-          *(undefined8 *)((longlong)&pAVar20[-1].velocity + 8) = uVar8;
+          *(undefined8 *)&pAVar19[-1].box.midPoint = uVar4;
+          *(undefined8 *)((longlong)&pAVar19[-1].box.midPoint + 8) = uVar5;
+          *(undefined8 *)((longlong)&pAVar19[-1].box.halfSize + 4) = uVar6;
+          *(undefined8 *)&pAVar19[-1].velocity = uVar7;
+          *(undefined8 *)((longlong)&pAVar19[-1].velocity + 8) = uVar8;
         }
       }
-      pAVar20 = pAVar15;
-      pAVar17 = pAVar18;
+      pAVar19 = pAVar15;
+      pAVar16 = pAVar17;
     }
-    if (pAVar19 == param_1) {
-      if (pAVar16 == param_2) {
-        __return_storage_ptr__->first = pAVar17;
+    if (pAVar18 == param_1) {
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pAVar16;
         __return_storage_ptr__->second = pAVar14;
         return __return_storage_ptr__;
       }
-      if (pAVar14 != pAVar16) {
+      if (pAVar14 != _Mid) {
         fVar9 = pAVar14->worldDistSqr;
         uVar3 = *(undefined8 *)&(pAVar14->box).midPoint;
         uVar4 = *(undefined8 *)((longlong)&(pAVar14->box).midPoint + 8);
         uVar5 = *(undefined8 *)((longlong)&(pAVar14->box).halfSize + 4);
-        iVar10 = pAVar17->entIndex;
-        fVar11 = pAVar17->worldDistSqr;
-        uVar6 = *(undefined8 *)&(pAVar17->box).midPoint;
-        uVar7 = *(undefined8 *)((longlong)&(pAVar17->box).midPoint + 8);
-        uVar8 = *(undefined8 *)((longlong)&(pAVar17->box).halfSize + 4);
-        uVar1 = *(undefined8 *)&pAVar17->velocity;
-        uVar2 = *(undefined8 *)((longlong)&pAVar17->velocity + 8);
-        pAVar17->entIndex = pAVar14->entIndex;
-        pAVar17->worldDistSqr = fVar9;
-        *(undefined8 *)&(pAVar17->box).midPoint = uVar3;
-        *(undefined8 *)((longlong)&(pAVar17->box).midPoint + 8) = uVar4;
-        *(undefined8 *)((longlong)&(pAVar17->box).halfSize + 4) = uVar5;
+        iVar10 = pAVar16->entIndex;
+        fVar11 = pAVar16->worldDistSqr;
+        uVar6 = *(undefined8 *)&(pAVar16->box).midPoint;
+        uVar7 = *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8);
+        uVar8 = *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4);
+        uVar1 = *(undefined8 *)&pAVar16->velocity;
+        uVar2 = *(undefined8 *)((longlong)&pAVar16->velocity + 8);
+        pAVar16->entIndex = pAVar14->entIndex;
+        pAVar16->worldDistSqr = fVar9;
+        *(undefined8 *)&(pAVar16->box).midPoint = uVar3;
+        *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8) = uVar4;
+        *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4) = uVar5;
         uVar3 = *(undefined8 *)((longlong)&pAVar14->velocity + 8);
-        *(undefined8 *)&pAVar17->velocity = *(undefined8 *)&pAVar14->velocity;
-        *(undefined8 *)((longlong)&pAVar17->velocity + 8) = uVar3;
+        *(undefined8 *)&pAVar16->velocity = *(undefined8 *)&pAVar14->velocity;
+        *(undefined8 *)((longlong)&pAVar16->velocity + 8) = uVar3;
         pAVar14->entIndex = iVar10;
         pAVar14->worldDistSqr = fVar11;
         *(undefined8 *)&(pAVar14->box).midPoint = uVar6;
@@ -1962,140 +1964,140 @@ joined_r0x000141bc32b6:
         *(undefined8 *)&pAVar14->velocity = uVar1;
         *(undefined8 *)((longlong)&pAVar14->velocity + 8) = uVar2;
       }
-      fVar9 = pAVar16->worldDistSqr;
-      uVar1 = *(undefined8 *)&(pAVar16->box).midPoint;
-      uVar2 = *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8);
-      uVar3 = *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4);
-      iVar10 = pAVar17->entIndex;
-      fVar11 = pAVar17->worldDistSqr;
-      uVar4 = *(undefined8 *)&(pAVar17->box).midPoint;
-      uVar5 = *(undefined8 *)((longlong)&(pAVar17->box).midPoint + 8);
-      uVar6 = *(undefined8 *)((longlong)&(pAVar17->box).halfSize + 4);
-      uVar7 = *(undefined8 *)&pAVar17->velocity;
-      uVar8 = *(undefined8 *)((longlong)&pAVar17->velocity + 8);
-      pAVar17->entIndex = pAVar16->entIndex;
-      pAVar17->worldDistSqr = fVar9;
-      *(undefined8 *)&(pAVar17->box).midPoint = uVar1;
-      *(undefined8 *)((longlong)&(pAVar17->box).midPoint + 8) = uVar2;
-      *(undefined8 *)((longlong)&(pAVar17->box).halfSize + 4) = uVar3;
-      uVar1 = *(undefined8 *)((longlong)&pAVar16->velocity + 8);
-      *(undefined8 *)&pAVar17->velocity = *(undefined8 *)&pAVar16->velocity;
-      *(undefined8 *)((longlong)&pAVar17->velocity + 8) = uVar1;
-      pAVar16->entIndex = iVar10;
-      pAVar16->worldDistSqr = fVar11;
-      *(undefined8 *)&(pAVar16->box).midPoint = uVar4;
-      *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8) = uVar5;
-      *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4) = uVar6;
-      *(undefined8 *)&pAVar16->velocity = uVar7;
-      *(undefined8 *)((longlong)&pAVar16->velocity + 8) = uVar8;
-      pAVar16 = pAVar16 + 1;
+      fVar9 = _Mid->worldDistSqr;
+      uVar1 = *(undefined8 *)&(_Mid->box).midPoint;
+      uVar2 = *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8);
+      uVar3 = *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4);
+      iVar10 = pAVar16->entIndex;
+      fVar11 = pAVar16->worldDistSqr;
+      uVar4 = *(undefined8 *)&(pAVar16->box).midPoint;
+      uVar5 = *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8);
+      uVar6 = *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4);
+      uVar7 = *(undefined8 *)&pAVar16->velocity;
+      uVar8 = *(undefined8 *)((longlong)&pAVar16->velocity + 8);
+      pAVar16->entIndex = _Mid->entIndex;
+      pAVar16->worldDistSqr = fVar9;
+      *(undefined8 *)&(pAVar16->box).midPoint = uVar1;
+      *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8) = uVar2;
+      *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4) = uVar3;
+      uVar1 = *(undefined8 *)((longlong)&_Mid->velocity + 8);
+      *(undefined8 *)&pAVar16->velocity = *(undefined8 *)&_Mid->velocity;
+      *(undefined8 *)((longlong)&pAVar16->velocity + 8) = uVar1;
+      _Mid->entIndex = iVar10;
+      _Mid->worldDistSqr = fVar11;
+      *(undefined8 *)&(_Mid->box).midPoint = uVar4;
+      *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8) = uVar5;
+      *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4) = uVar6;
+      *(undefined8 *)&_Mid->velocity = uVar7;
+      *(undefined8 *)((longlong)&_Mid->velocity + 8) = uVar8;
+      _Mid = _Mid + 1;
       pAVar14 = pAVar14 + 1;
-      pAVar20 = pAVar19;
-      pAVar17 = pAVar17 + 1;
+      pAVar19 = pAVar18;
+      pAVar16 = pAVar16 + 1;
     }
     else {
-      pAVar20 = pAVar19 + -1;
-      if (pAVar16 == param_2) {
-        pAVar18 = pAVar17 + -1;
-        if (pAVar20 != pAVar18) {
-          fVar9 = pAVar18->worldDistSqr;
-          uVar3 = *(undefined8 *)&pAVar17[-1].box.midPoint;
-          uVar4 = *(undefined8 *)((longlong)&pAVar17[-1].box.midPoint + 8);
-          uVar5 = *(undefined8 *)((longlong)&pAVar17[-1].box.halfSize + 4);
-          iVar10 = pAVar20->entIndex;
-          fVar11 = pAVar20->worldDistSqr;
-          uVar6 = *(undefined8 *)&pAVar19[-1].box.midPoint;
-          uVar7 = *(undefined8 *)((longlong)&pAVar19[-1].box.midPoint + 8);
-          uVar8 = *(undefined8 *)((longlong)&pAVar19[-1].box.halfSize + 4);
-          uVar1 = *(undefined8 *)&pAVar19[-1].velocity;
-          uVar2 = *(undefined8 *)((longlong)&pAVar19[-1].velocity + 8);
-          pAVar20->entIndex = pAVar18->entIndex;
-          pAVar20->worldDistSqr = fVar9;
-          *(undefined8 *)&pAVar19[-1].box.midPoint = uVar3;
-          *(undefined8 *)((longlong)&pAVar19[-1].box.midPoint + 8) = uVar4;
-          *(undefined8 *)((longlong)&pAVar19[-1].box.halfSize + 4) = uVar5;
-          uVar3 = *(undefined8 *)((longlong)&pAVar17[-1].velocity + 8);
-          *(undefined8 *)&pAVar19[-1].velocity = *(undefined8 *)&pAVar17[-1].velocity;
-          *(undefined8 *)((longlong)&pAVar19[-1].velocity + 8) = uVar3;
-          pAVar18->entIndex = iVar10;
-          pAVar18->worldDistSqr = fVar11;
-          *(undefined8 *)&pAVar17[-1].box.midPoint = uVar6;
-          *(undefined8 *)((longlong)&pAVar17[-1].box.midPoint + 8) = uVar7;
-          *(undefined8 *)((longlong)&pAVar17[-1].box.halfSize + 4) = uVar8;
-          *(undefined8 *)&pAVar17[-1].velocity = uVar1;
-          *(undefined8 *)((longlong)&pAVar17[-1].velocity + 8) = uVar2;
+      pAVar19 = pAVar18 + -1;
+      if (_Mid == param_2) {
+        pAVar17 = pAVar16 + -1;
+        if (pAVar19 != pAVar17) {
+          fVar9 = pAVar17->worldDistSqr;
+          uVar3 = *(undefined8 *)&pAVar16[-1].box.midPoint;
+          uVar4 = *(undefined8 *)((longlong)&pAVar16[-1].box.midPoint + 8);
+          uVar5 = *(undefined8 *)((longlong)&pAVar16[-1].box.halfSize + 4);
+          iVar10 = pAVar19->entIndex;
+          fVar11 = pAVar19->worldDistSqr;
+          uVar6 = *(undefined8 *)&pAVar18[-1].box.midPoint;
+          uVar7 = *(undefined8 *)((longlong)&pAVar18[-1].box.midPoint + 8);
+          uVar8 = *(undefined8 *)((longlong)&pAVar18[-1].box.halfSize + 4);
+          uVar1 = *(undefined8 *)&pAVar18[-1].velocity;
+          uVar2 = *(undefined8 *)((longlong)&pAVar18[-1].velocity + 8);
+          pAVar19->entIndex = pAVar17->entIndex;
+          pAVar19->worldDistSqr = fVar9;
+          *(undefined8 *)&pAVar18[-1].box.midPoint = uVar3;
+          *(undefined8 *)((longlong)&pAVar18[-1].box.midPoint + 8) = uVar4;
+          *(undefined8 *)((longlong)&pAVar18[-1].box.halfSize + 4) = uVar5;
+          uVar3 = *(undefined8 *)((longlong)&pAVar16[-1].velocity + 8);
+          *(undefined8 *)&pAVar18[-1].velocity = *(undefined8 *)&pAVar16[-1].velocity;
+          *(undefined8 *)((longlong)&pAVar18[-1].velocity + 8) = uVar3;
+          pAVar17->entIndex = iVar10;
+          pAVar17->worldDistSqr = fVar11;
+          *(undefined8 *)&pAVar16[-1].box.midPoint = uVar6;
+          *(undefined8 *)((longlong)&pAVar16[-1].box.midPoint + 8) = uVar7;
+          *(undefined8 *)((longlong)&pAVar16[-1].box.halfSize + 4) = uVar8;
+          *(undefined8 *)&pAVar16[-1].velocity = uVar1;
+          *(undefined8 *)((longlong)&pAVar16[-1].velocity + 8) = uVar2;
         }
         fVar9 = pAVar14[-1].worldDistSqr;
         uVar1 = *(undefined8 *)&pAVar14[-1].box.midPoint;
         uVar2 = *(undefined8 *)((longlong)&pAVar14[-1].box.midPoint + 8);
         uVar3 = *(undefined8 *)((longlong)&pAVar14[-1].box.halfSize + 4);
-        iVar10 = pAVar18->entIndex;
-        fVar11 = pAVar18->worldDistSqr;
-        uVar4 = *(undefined8 *)&pAVar17[-1].box.midPoint;
-        uVar5 = *(undefined8 *)((longlong)&pAVar17[-1].box.midPoint + 8);
-        uVar6 = *(undefined8 *)((longlong)&pAVar17[-1].box.halfSize + 4);
-        uVar7 = *(undefined8 *)&pAVar17[-1].velocity;
-        uVar8 = *(undefined8 *)((longlong)&pAVar17[-1].velocity + 8);
-        pAVar19 = pAVar14 + -1;
-        pAVar18->entIndex = pAVar14[-1].entIndex;
-        pAVar18->worldDistSqr = fVar9;
-        *(undefined8 *)&pAVar17[-1].box.midPoint = uVar1;
-        *(undefined8 *)((longlong)&pAVar17[-1].box.midPoint + 8) = uVar2;
-        *(undefined8 *)((longlong)&pAVar17[-1].box.halfSize + 4) = uVar3;
+        iVar10 = pAVar17->entIndex;
+        fVar11 = pAVar17->worldDistSqr;
+        uVar4 = *(undefined8 *)&pAVar16[-1].box.midPoint;
+        uVar5 = *(undefined8 *)((longlong)&pAVar16[-1].box.midPoint + 8);
+        uVar6 = *(undefined8 *)((longlong)&pAVar16[-1].box.halfSize + 4);
+        uVar7 = *(undefined8 *)&pAVar16[-1].velocity;
+        uVar8 = *(undefined8 *)((longlong)&pAVar16[-1].velocity + 8);
+        pAVar18 = pAVar14 + -1;
+        pAVar17->entIndex = pAVar14[-1].entIndex;
+        pAVar17->worldDistSqr = fVar9;
+        *(undefined8 *)&pAVar16[-1].box.midPoint = uVar1;
+        *(undefined8 *)((longlong)&pAVar16[-1].box.midPoint + 8) = uVar2;
+        *(undefined8 *)((longlong)&pAVar16[-1].box.halfSize + 4) = uVar3;
         uVar1 = *(undefined8 *)((longlong)&pAVar14[-1].velocity + 8);
-        *(undefined8 *)&pAVar17[-1].velocity = *(undefined8 *)&pAVar14[-1].velocity;
-        *(undefined8 *)((longlong)&pAVar17[-1].velocity + 8) = uVar1;
-        pAVar19->entIndex = iVar10;
-        pAVar19->worldDistSqr = fVar11;
+        *(undefined8 *)&pAVar16[-1].velocity = *(undefined8 *)&pAVar14[-1].velocity;
+        *(undefined8 *)((longlong)&pAVar16[-1].velocity + 8) = uVar1;
+        pAVar18->entIndex = iVar10;
+        pAVar18->worldDistSqr = fVar11;
         *(undefined8 *)&pAVar14[-1].box.midPoint = uVar4;
         *(undefined8 *)((longlong)&pAVar14[-1].box.midPoint + 8) = uVar5;
         *(undefined8 *)((longlong)&pAVar14[-1].box.halfSize + 4) = uVar6;
         *(undefined8 *)&pAVar14[-1].velocity = uVar7;
         *(undefined8 *)((longlong)&pAVar14[-1].velocity + 8) = uVar8;
-        pAVar14 = pAVar19;
-        pAVar17 = pAVar18;
+        pAVar14 = pAVar18;
+        pAVar16 = pAVar17;
       }
       else {
-        iVar10 = pAVar16->entIndex;
-        fVar11 = pAVar16->worldDistSqr;
-        uVar4 = *(undefined8 *)&(pAVar16->box).midPoint;
-        uVar5 = *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8);
-        uVar6 = *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4);
-        uVar7 = *(undefined8 *)&pAVar16->velocity;
-        uVar8 = *(undefined8 *)((longlong)&pAVar16->velocity + 8);
-        fVar9 = pAVar20->worldDistSqr;
-        uVar1 = *(undefined8 *)&pAVar19[-1].box.midPoint;
-        uVar2 = *(undefined8 *)((longlong)&pAVar19[-1].box.midPoint + 8);
-        uVar3 = *(undefined8 *)((longlong)&pAVar19[-1].box.halfSize + 4);
-        pAVar16->entIndex = pAVar20->entIndex;
-        pAVar16->worldDistSqr = fVar9;
-        *(undefined8 *)&(pAVar16->box).midPoint = uVar1;
-        *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8) = uVar2;
-        *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4) = uVar3;
-        uVar1 = *(undefined8 *)((longlong)&pAVar19[-1].velocity + 8);
-        *(undefined8 *)&pAVar16->velocity = *(undefined8 *)&pAVar19[-1].velocity;
-        *(undefined8 *)((longlong)&pAVar16->velocity + 8) = uVar1;
-        pAVar20->entIndex = iVar10;
-        pAVar20->worldDistSqr = fVar11;
-        *(undefined8 *)&pAVar19[-1].box.midPoint = uVar4;
-        *(undefined8 *)((longlong)&pAVar19[-1].box.midPoint + 8) = uVar5;
-        *(undefined8 *)((longlong)&pAVar19[-1].box.halfSize + 4) = uVar6;
-        *(undefined8 *)&pAVar19[-1].velocity = uVar7;
-        *(undefined8 *)((longlong)&pAVar19[-1].velocity + 8) = uVar8;
-        pAVar16 = pAVar16 + 1;
+        iVar10 = _Mid->entIndex;
+        fVar11 = _Mid->worldDistSqr;
+        uVar4 = *(undefined8 *)&(_Mid->box).midPoint;
+        uVar5 = *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8);
+        uVar6 = *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4);
+        uVar7 = *(undefined8 *)&_Mid->velocity;
+        uVar8 = *(undefined8 *)((longlong)&_Mid->velocity + 8);
+        fVar9 = pAVar19->worldDistSqr;
+        uVar1 = *(undefined8 *)&pAVar18[-1].box.midPoint;
+        uVar2 = *(undefined8 *)((longlong)&pAVar18[-1].box.midPoint + 8);
+        uVar3 = *(undefined8 *)((longlong)&pAVar18[-1].box.halfSize + 4);
+        _Mid->entIndex = pAVar19->entIndex;
+        _Mid->worldDistSqr = fVar9;
+        *(undefined8 *)&(_Mid->box).midPoint = uVar1;
+        *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8) = uVar2;
+        *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4) = uVar3;
+        uVar1 = *(undefined8 *)((longlong)&pAVar18[-1].velocity + 8);
+        *(undefined8 *)&_Mid->velocity = *(undefined8 *)&pAVar18[-1].velocity;
+        *(undefined8 *)((longlong)&_Mid->velocity + 8) = uVar1;
+        pAVar19->entIndex = iVar10;
+        pAVar19->worldDistSqr = fVar11;
+        *(undefined8 *)&pAVar18[-1].box.midPoint = uVar4;
+        *(undefined8 *)((longlong)&pAVar18[-1].box.midPoint + 8) = uVar5;
+        *(undefined8 *)((longlong)&pAVar18[-1].box.halfSize + 4) = uVar6;
+        *(undefined8 *)&pAVar18[-1].velocity = uVar7;
+        *(undefined8 *)((longlong)&pAVar18[-1].velocity + 8) = uVar8;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x000141bc3261;
   }
-  bVar12 = (*param_3)(pAVar17,pAVar16);
+  bVar12 = (*param_3)(pAVar16,_Mid);
   if (!bVar12) {
-    bVar12 = (*param_3)(pAVar16,pAVar17);
+    bVar12 = (*param_3)(_Mid,pAVar16);
     if (bVar12) goto joined_r0x000141bc32b6;
-    if (pAVar14 != pAVar16) {
-      fVar9 = pAVar16->worldDistSqr;
-      uVar1 = *(undefined8 *)&(pAVar16->box).midPoint;
-      uVar2 = *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8);
-      uVar3 = *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4);
+    if (pAVar14 != _Mid) {
+      fVar9 = _Mid->worldDistSqr;
+      uVar1 = *(undefined8 *)&(_Mid->box).midPoint;
+      uVar2 = *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8);
+      uVar3 = *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4);
       iVar10 = pAVar14->entIndex;
       fVar11 = pAVar14->worldDistSqr;
       uVar4 = *(undefined8 *)&(pAVar14->box).midPoint;
@@ -2103,25 +2105,25 @@ joined_r0x000141bc32b6:
       uVar6 = *(undefined8 *)((longlong)&(pAVar14->box).halfSize + 4);
       uVar7 = *(undefined8 *)&pAVar14->velocity;
       uVar8 = *(undefined8 *)((longlong)&pAVar14->velocity + 8);
-      pAVar14->entIndex = pAVar16->entIndex;
+      pAVar14->entIndex = _Mid->entIndex;
       pAVar14->worldDistSqr = fVar9;
       *(undefined8 *)&(pAVar14->box).midPoint = uVar1;
       *(undefined8 *)((longlong)&(pAVar14->box).midPoint + 8) = uVar2;
       *(undefined8 *)((longlong)&(pAVar14->box).halfSize + 4) = uVar3;
-      uVar1 = *(undefined8 *)((longlong)&pAVar16->velocity + 8);
-      *(undefined8 *)&pAVar14->velocity = *(undefined8 *)&pAVar16->velocity;
+      uVar1 = *(undefined8 *)((longlong)&_Mid->velocity + 8);
+      *(undefined8 *)&pAVar14->velocity = *(undefined8 *)&_Mid->velocity;
       *(undefined8 *)((longlong)&pAVar14->velocity + 8) = uVar1;
-      pAVar16->entIndex = iVar10;
-      pAVar16->worldDistSqr = fVar11;
-      *(undefined8 *)&(pAVar16->box).midPoint = uVar4;
-      *(undefined8 *)((longlong)&(pAVar16->box).midPoint + 8) = uVar5;
-      *(undefined8 *)((longlong)&(pAVar16->box).halfSize + 4) = uVar6;
-      *(undefined8 *)&pAVar16->velocity = uVar7;
-      *(undefined8 *)((longlong)&pAVar16->velocity + 8) = uVar8;
+      _Mid->entIndex = iVar10;
+      _Mid->worldDistSqr = fVar11;
+      *(undefined8 *)&(_Mid->box).midPoint = uVar4;
+      *(undefined8 *)((longlong)&(_Mid->box).midPoint + 8) = uVar5;
+      *(undefined8 *)((longlong)&(_Mid->box).halfSize + 4) = uVar6;
+      *(undefined8 *)&_Mid->velocity = uVar7;
+      *(undefined8 *)((longlong)&_Mid->velocity + 8) = uVar8;
     }
     pAVar14 = pAVar14 + 1;
   }
-  pAVar16 = pAVar16 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000141bc3261;
 }
 
@@ -2133,8 +2135,8 @@ joined_r0x000141bc32b6:
 
 void __cdecl
 std::_Sort_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-          (AimTarget *param_1,AimTarget *param_2,long64 param_3,
-          _func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *param_4)
+          (AimTarget *_First,AimTarget *_Last,long64 _Ideal,
+          _func___cdecl_bool_AimTarget_ptr_AimTarget_ptr *_Pred)
 
 {
   undefined8 uVar1;
@@ -2153,13 +2155,13 @@ std::_Sort_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_con
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  lVar9 = (longlong)param_2 - (longlong)param_1;
+  lVar9 = (longlong)_Last - (longlong)_First;
   do {
     lVar9 = lVar9 / 0x30;
     if (lVar9 < 0x21) {
 LAB_141bc37c2:
-      if ((1 < lVar9) && (pAVar6 = param_1, pAVar10 = param_1, param_1 != param_2)) {
-        while (pAVar10 = pAVar10 + 1, pAVar10 != param_2) {
+      if ((1 < lVar9) && (pAVar6 = _First, pAVar10 = _First, _First != _Last)) {
+        while (pAVar10 = pAVar10 + 1, pAVar10 != _Last) {
           local_78.entIndex = pAVar10->entIndex;
           local_78.worldDistSqr = pAVar10->worldDistSqr;
           local_78.box.midPoint._0_8_ = *(undefined8 *)&(pAVar10->box).midPoint;
@@ -2167,20 +2169,20 @@ LAB_141bc37c2:
           local_78.box.halfSize._4_8_ = *(undefined8 *)((longlong)&(pAVar10->box).halfSize + 4);
           local_78.velocity._0_8_ = *(undefined8 *)&pAVar10->velocity;
           local_78._40_8_ = *(undefined8 *)((longlong)&pAVar10->velocity + 8);
-          bVar8 = (*param_4)(&local_78,param_1);
+          bVar8 = (*_Pred)(&local_78,_First);
           if (bVar8) {
-            memmove((void *)((longlong)pAVar6 + (0x60 - ((longlong)pAVar10 - (longlong)param_1))),
-                    param_1,(longlong)pAVar10 - (longlong)param_1);
-            param_1->entIndex = local_78.entIndex;
-            param_1->worldDistSqr = local_78.worldDistSqr;
-            *(undefined8 *)&(param_1->box).midPoint = local_78.box.midPoint._0_8_;
-            *(undefined8 *)((longlong)&(param_1->box).midPoint + 8) = local_78.box._8_8_;
-            *(undefined8 *)((longlong)&(param_1->box).halfSize + 4) = local_78.box.halfSize._4_8_;
-            *(undefined8 *)&param_1->velocity = local_78.velocity._0_8_;
-            *(undefined8 *)((longlong)&param_1->velocity + 8) = local_78._40_8_;
+            memmove((void *)((longlong)pAVar6 + (0x60 - ((longlong)pAVar10 - (longlong)_First))),
+                    _First,(longlong)pAVar10 - (longlong)_First);
+            _First->entIndex = local_78.entIndex;
+            _First->worldDistSqr = local_78.worldDistSqr;
+            *(undefined8 *)&(_First->box).midPoint = local_78.box.midPoint._0_8_;
+            *(undefined8 *)((longlong)&(_First->box).midPoint + 8) = local_78.box._8_8_;
+            *(undefined8 *)((longlong)&(_First->box).halfSize + 4) = local_78.box.halfSize._4_8_;
+            *(undefined8 *)&_First->velocity = local_78.velocity._0_8_;
+            *(undefined8 *)((longlong)&_First->velocity + 8) = local_78._40_8_;
           }
           else {
-            bVar8 = (*param_4)(&local_78,pAVar6);
+            bVar8 = (*_Pred)(&local_78,pAVar6);
             pAVar4 = pAVar10;
             pAVar5 = pAVar6;
             while (bVar8 != false) {
@@ -2196,7 +2198,7 @@ LAB_141bc37c2:
               uVar1 = *(undefined8 *)((longlong)&pAVar5->velocity + 8);
               *(undefined8 *)&pAVar4->velocity = *(undefined8 *)&pAVar5->velocity;
               *(undefined8 *)((longlong)&pAVar4->velocity + 8) = uVar1;
-              bVar8 = (*param_4)(&local_78,pAVar5 + -1);
+              bVar8 = (*_Pred)(&local_78,pAVar5 + -1);
               pAVar4 = pAVar5;
               pAVar5 = pAVar5 + -1;
             }
@@ -2213,14 +2215,14 @@ LAB_141bc37c2:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar9) {
         _Make_heap_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-                  (param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0x30 < 2) {
+                  (_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0x30 < 2) {
           return;
         }
-        pAVar10 = param_2 + -1;
+        pAVar10 = _Last + -1;
         do {
           local_78.entIndex = pAVar10->entIndex;
           local_78.worldDistSqr = pAVar10->worldDistSqr;
@@ -2229,45 +2231,45 @@ LAB_141bc37c2:
           local_78.box.halfSize._4_8_ = *(undefined8 *)((longlong)&(pAVar10->box).halfSize + 4);
           local_78.velocity._0_8_ = *(undefined8 *)&pAVar10->velocity;
           local_78._40_8_ = *(undefined8 *)((longlong)&pAVar10->velocity + 8);
-          fVar7 = param_1->worldDistSqr;
-          uVar1 = *(undefined8 *)&(param_1->box).midPoint;
-          uVar2 = *(undefined8 *)((longlong)&(param_1->box).midPoint + 8);
-          uVar3 = *(undefined8 *)((longlong)&(param_1->box).halfSize + 4);
-          pAVar10->entIndex = param_1->entIndex;
+          fVar7 = _First->worldDistSqr;
+          uVar1 = *(undefined8 *)&(_First->box).midPoint;
+          uVar2 = *(undefined8 *)((longlong)&(_First->box).midPoint + 8);
+          uVar3 = *(undefined8 *)((longlong)&(_First->box).halfSize + 4);
+          pAVar10->entIndex = _First->entIndex;
           pAVar10->worldDistSqr = fVar7;
           *(undefined8 *)&(pAVar10->box).midPoint = uVar1;
           *(undefined8 *)((longlong)&(pAVar10->box).midPoint + 8) = uVar2;
           *(undefined8 *)((longlong)&(pAVar10->box).halfSize + 4) = uVar3;
-          uVar1 = *(undefined8 *)((longlong)&param_1->velocity + 8);
-          *(undefined8 *)&pAVar10->velocity = *(undefined8 *)&param_1->velocity;
+          uVar1 = *(undefined8 *)((longlong)&_First->velocity + 8);
+          *(undefined8 *)&pAVar10->velocity = *(undefined8 *)&_First->velocity;
           *(undefined8 *)((longlong)&pAVar10->velocity + 8) = uVar1;
           _Pop_heap_hole_by_index<AimTarget_*,AimTarget,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-                    (param_1,0,((longlong)pAVar10 - (longlong)param_1) / 0x30,&local_78,param_4);
+                    (_First,0,((longlong)pAVar10 - (longlong)_First) / 0x30,&local_78,_Pred);
           pAVar10 = pAVar10 + -1;
-        } while (1 < ((longlong)pAVar10 + (0x30 - (longlong)param_1)) / 0x30);
+        } while (1 < ((longlong)pAVar10 + (0x30 - (longlong)_First)) / 0x30);
         return;
       }
       goto LAB_141bc37c2;
     }
     _Partition_by_median_guess_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-              (&local_88,param_1,param_2,param_4);
+              (&local_88,_First,_Last,_Pred);
     pAVar6 = local_88.second;
     pAVar10 = local_88.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar9 = ((longlong)param_2 - (longlong)local_88.second) / 6 +
-            ((longlong)param_2 - (longlong)local_88.second >> 0x3f);
-    if (((longlong)local_88.first - (longlong)param_1) / 0x30 < (lVar9 >> 3) - (lVar9 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar9 = ((longlong)_Last - (longlong)local_88.second) / 6 +
+            ((longlong)_Last - (longlong)local_88.second >> 0x3f);
+    if (((longlong)local_88.first - (longlong)_First) / 0x30 < (lVar9 >> 3) - (lVar9 >> 0x3f)) {
       _Sort_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-                (param_1,local_88.first,param_3,param_4);
-      param_1 = pAVar6;
-      pAVar10 = param_2;
+                (_First,local_88.first,_Ideal,_Pred);
+      _First = pAVar6;
+      pAVar10 = _Last;
     }
     else {
       _Sort_unchecked<AimTarget_*,bool_(__cdecl*)(AimTarget_const_&,AimTarget_const_&)>
-                (local_88.second,param_2,param_3,param_4);
+                (local_88.second,_Last,_Ideal,_Pred);
     }
-    lVar9 = (longlong)pAVar10 - (longlong)param_1;
-    param_2 = pAVar10;
+    lVar9 = (longlong)pAVar10 - (longlong)_First;
+    _Last = pAVar10;
   } while( true );
 }
 

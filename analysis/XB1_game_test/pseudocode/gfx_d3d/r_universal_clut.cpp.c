@@ -228,7 +228,7 @@ void __cdecl R_UniversalClut_Shutdown(void)
 
 bool __cdecl
 R_UniversalClut_AreAnalyticalGradingParametersIdentity
-          (GfxUniversalClutAnalyticalGradingParameters *param_1)
+          (GfxUniversalClutAnalyticalGradingParameters *analyticalGradingParameters)
 
 {
   float fVar1;
@@ -239,8 +239,8 @@ R_UniversalClut_AreAnalyticalGradingParametersIdentity
   float *pfVar6;
   undefined1 auVar7 [16];
   undefined1 auVar8 [64];
+  float epsilon;
   float fVar9;
-  float fVar10;
   
   uVar5 = (ulonglong)_tls_index;
   auVar8 = ZEXT464(0x3f800000);
@@ -251,13 +251,14 @@ R_UniversalClut_AreAnalyticalGradingParametersIdentity
     _DAT_15421e3b0 = auVar7._0_8_;
     _Init_thread_footer(&DAT_15421e3c0);
   }
-  fVar9 = 0.001;
-  fVar10 = 1.0000001e-06;
+  epsilon = 0.001;
+  fVar9 = 1.0000001e-06;
   iVar4 = 0;
-  pfVar6 = param_1->keySaturation;
+  pfVar6 = analyticalGradingParameters->keySaturation;
   while ((bVar2 = VecNCompareCustomEpsilon
-                            (param_1->keyGain[iVar4].v,(float *)&DAT_15421e3b0,fVar9,3), bVar2 &&
-         (fVar1 = auVar8._0_4_ - *pfVar6, fVar1 * fVar1 <= fVar10))) {
+                            (analyticalGradingParameters->keyGain[iVar4].v,(float *)&DAT_15421e3b0,
+                             epsilon,3), bVar2 &&
+         (fVar1 = auVar8._0_4_ - *pfVar6, fVar1 * fVar1 <= fVar9))) {
     iVar4 = iVar4 + 1;
     pfVar6 = pfVar6 + 1;
     if (2 < iVar4) {
@@ -286,12 +287,15 @@ LAB_1423a5f01:
         _DAT_15421e398 = auVar7._0_8_;
         _Init_thread_footer(&DAT_15421e3a8);
       }
-      bVar3 = VecNCompareCustomEpsilon((param_1->lift).v,(float *)&DAT_15421e368,fVar9,3);
+      bVar3 = VecNCompareCustomEpsilon
+                        ((analyticalGradingParameters->lift).v,(float *)&DAT_15421e368,epsilon,3);
       if ((((bVar3) &&
-           (bVar3 = VecNCompareCustomEpsilon((param_1->gamma).v,(float *)&DAT_15421e380,fVar9,3),
-           bVar3)) &&
-          (bVar3 = VecNCompareCustomEpsilon((param_1->gain).v,(float *)&DAT_15421e398,fVar9,3),
-          bVar3)) && (bVar2)) {
+           (bVar3 = VecNCompareCustomEpsilon
+                              ((analyticalGradingParameters->gamma).v,(float *)&DAT_15421e380,
+                               epsilon,3), bVar3)) &&
+          (bVar3 = VecNCompareCustomEpsilon
+                             ((analyticalGradingParameters->gain).v,(float *)&DAT_15421e398,epsilon,
+                              3), bVar3)) && (bVar2)) {
         return true;
       }
       return false;
@@ -306,34 +310,34 @@ LAB_1423a5f01:
 
 void __cdecl
 R_UniversalClut_ResetAnalyticalGradingParameters
-          (GfxUniversalClutAnalyticalGradingParameters *param_1)
+          (GfxUniversalClutAnalyticalGradingParameters *analyticalGradingParameters)
 
 {
   undefined1 auVar1 [16];
   undefined8 uVar2;
   
-  param_1->keyPositions[1] = 0.5;
-  param_1->keyPositions[0] = 0.0;
-  param_1->keyPositions[2] = 1.0;
+  analyticalGradingParameters->keyPositions[1] = 0.5;
+  analyticalGradingParameters->keyPositions[0] = 0.0;
+  analyticalGradingParameters->keyPositions[2] = 1.0;
   auVar1 = vunpcklps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0x3f800000),0));
   uVar2 = auVar1._0_8_;
-  *(undefined8 *)param_1->keyGain = uVar2;
-  param_1->keyGain[0].v[2] = 1.0;
-  param_1->keySaturation[0] = 1.0;
-  *(undefined8 *)(param_1->keyGain + 1) = uVar2;
-  *(undefined4 *)((longlong)param_1->keyGain + 0x14) = 0x3f800000;
-  param_1->keySaturation[1] = 1.0;
-  *(undefined8 *)(param_1->keyGain + 2) = uVar2;
-  *(undefined4 *)((longlong)param_1->keyGain + 0x20) = 0x3f800000;
-  *(undefined8 *)(param_1->keySaturation + 2) = 0x3f800000;
-  *(undefined8 *)&param_1->lift = 0;
-  (param_1->lift).v[2] = 0.0;
-  (param_1->gamma).v[0] = 0.5;
-  (param_1->gamma).v[1] = 0.5;
-  (param_1->gamma).v[2] = 0.5;
-  (param_1->gain).v[0] = 1.0;
-  (param_1->gain).v[1] = 1.0;
-  (param_1->gain).v[2] = 1.0;
+  *(undefined8 *)analyticalGradingParameters->keyGain = uVar2;
+  analyticalGradingParameters->keyGain[0].v[2] = 1.0;
+  analyticalGradingParameters->keySaturation[0] = 1.0;
+  *(undefined8 *)(analyticalGradingParameters->keyGain + 1) = uVar2;
+  *(undefined4 *)((longlong)analyticalGradingParameters->keyGain + 0x14) = 0x3f800000;
+  analyticalGradingParameters->keySaturation[1] = 1.0;
+  *(undefined8 *)(analyticalGradingParameters->keyGain + 2) = uVar2;
+  *(undefined4 *)((longlong)analyticalGradingParameters->keyGain + 0x20) = 0x3f800000;
+  *(undefined8 *)(analyticalGradingParameters->keySaturation + 2) = 0x3f800000;
+  *(undefined8 *)&analyticalGradingParameters->lift = 0;
+  (analyticalGradingParameters->lift).v[2] = 0.0;
+  (analyticalGradingParameters->gamma).v[0] = 0.5;
+  (analyticalGradingParameters->gamma).v[1] = 0.5;
+  (analyticalGradingParameters->gamma).v[2] = 0.5;
+  (analyticalGradingParameters->gain).v[0] = 1.0;
+  (analyticalGradingParameters->gain).v[1] = 1.0;
+  (analyticalGradingParameters->gain).v[2] = 1.0;
   return;
 }
 
@@ -343,34 +347,35 @@ R_UniversalClut_ResetAnalyticalGradingParameters
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_UniversalClut_ResetClutSetParameters(GfxUniversalClutClutSetParameters *param_1)
+void __cdecl
+R_UniversalClut_ResetClutSetParameters(GfxUniversalClutClutSetParameters *clutSetParameters)
 
 {
-  param_1->identityWeight = 1.0;
-  param_1->clutImages[0] = (GfxImage *)0x0;
-  param_1->clutWeights[0] = 0.0;
-  param_1->clutWeights[1] = 0.0;
-  param_1->clutInputColorSpace[0] = 1;
-  param_1->clutImages[1] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[1] = 1;
-  param_1->clutImages[2] = (GfxImage *)0x0;
-  param_1->clutWeights[2] = 0.0;
-  param_1->clutWeights[3] = 0.0;
-  param_1->clutInputColorSpace[2] = 1;
-  param_1->clutImages[3] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[3] = 1;
-  param_1->clutImages[4] = (GfxImage *)0x0;
-  param_1->clutWeights[4] = 0.0;
-  param_1->clutWeights[5] = 0.0;
-  param_1->clutInputColorSpace[4] = 1;
-  param_1->clutImages[5] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[5] = 1;
-  param_1->clutImages[6] = (GfxImage *)0x0;
-  param_1->clutWeights[6] = 0.0;
-  param_1->clutWeights[7] = 0.0;
-  param_1->clutInputColorSpace[6] = 1;
-  param_1->clutImages[7] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[7] = 1;
+  clutSetParameters->identityWeight = 1.0;
+  clutSetParameters->clutImages[0] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[0] = 0.0;
+  clutSetParameters->clutWeights[1] = 0.0;
+  clutSetParameters->clutInputColorSpace[0] = 1;
+  clutSetParameters->clutImages[1] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[1] = 1;
+  clutSetParameters->clutImages[2] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[2] = 0.0;
+  clutSetParameters->clutWeights[3] = 0.0;
+  clutSetParameters->clutInputColorSpace[2] = 1;
+  clutSetParameters->clutImages[3] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[3] = 1;
+  clutSetParameters->clutImages[4] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[4] = 0.0;
+  clutSetParameters->clutWeights[5] = 0.0;
+  clutSetParameters->clutInputColorSpace[4] = 1;
+  clutSetParameters->clutImages[5] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[5] = 1;
+  clutSetParameters->clutImages[6] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[6] = 0.0;
+  clutSetParameters->clutWeights[7] = 0.0;
+  clutSetParameters->clutInputColorSpace[6] = 1;
+  clutSetParameters->clutImages[7] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[7] = 1;
   return;
 }
 
@@ -382,37 +387,37 @@ void __cdecl R_UniversalClut_ResetClutSetParameters(GfxUniversalClutClutSetParam
 
 void __cdecl
 R_UniversalClut_ClutSetParametersSetSingle
-          (GfxUniversalClutClutSetParameters *param_1,GfxGradingClut *param_2)
+          (GfxUniversalClutClutSetParameters *clutSetParameters,GfxGradingClut *clut)
 
 {
-  param_1->clutImages[0] = (GfxImage *)0x0;
-  param_1->clutWeights[0] = 0.0;
-  param_1->clutWeights[1] = 0.0;
-  param_1->clutInputColorSpace[0] = 1;
-  param_1->clutImages[1] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[1] = 1;
-  param_1->clutImages[2] = (GfxImage *)0x0;
-  param_1->clutWeights[2] = 0.0;
-  param_1->clutWeights[3] = 0.0;
-  param_1->clutInputColorSpace[2] = 1;
-  param_1->clutImages[3] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[3] = 1;
-  param_1->clutImages[4] = (GfxImage *)0x0;
-  param_1->clutWeights[4] = 0.0;
-  param_1->clutWeights[5] = 0.0;
-  param_1->clutInputColorSpace[4] = 1;
-  param_1->clutImages[5] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[5] = 1;
-  param_1->clutImages[6] = (GfxImage *)0x0;
-  param_1->clutWeights[6] = 0.0;
-  param_1->clutWeights[7] = 0.0;
-  param_1->clutInputColorSpace[6] = 1;
-  param_1->clutImages[7] = (GfxImage *)0x0;
-  param_1->clutInputColorSpace[7] = 1;
-  param_1->identityWeight = 0.0;
-  param_1->clutImages[0] = param_2->hdrClutImage;
-  param_1->clutWeights[0] = 1.0;
-  param_1->clutInputColorSpace[0] = (uint)param_2->inputColorimetry;
+  clutSetParameters->clutImages[0] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[0] = 0.0;
+  clutSetParameters->clutWeights[1] = 0.0;
+  clutSetParameters->clutInputColorSpace[0] = 1;
+  clutSetParameters->clutImages[1] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[1] = 1;
+  clutSetParameters->clutImages[2] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[2] = 0.0;
+  clutSetParameters->clutWeights[3] = 0.0;
+  clutSetParameters->clutInputColorSpace[2] = 1;
+  clutSetParameters->clutImages[3] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[3] = 1;
+  clutSetParameters->clutImages[4] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[4] = 0.0;
+  clutSetParameters->clutWeights[5] = 0.0;
+  clutSetParameters->clutInputColorSpace[4] = 1;
+  clutSetParameters->clutImages[5] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[5] = 1;
+  clutSetParameters->clutImages[6] = (GfxImage *)0x0;
+  clutSetParameters->clutWeights[6] = 0.0;
+  clutSetParameters->clutWeights[7] = 0.0;
+  clutSetParameters->clutInputColorSpace[6] = 1;
+  clutSetParameters->clutImages[7] = (GfxImage *)0x0;
+  clutSetParameters->clutInputColorSpace[7] = 1;
+  clutSetParameters->identityWeight = 0.0;
+  clutSetParameters->clutImages[0] = clut->hdrClutImage;
+  clutSetParameters->clutWeights[0] = 1.0;
+  clutSetParameters->clutInputColorSpace[0] = (uint)clut->inputColorimetry;
   return;
 }
 
@@ -451,8 +456,8 @@ R_UniversalClut_ClutSetParametersSetSingle
 
 void __cdecl
 R_UniversalClut_GetParameters
-          (GfxViewInfo *param_1,GfxUniversalClutVariation param_2,bool param_3,
-          GfxUniversalClutParameters *param_4)
+          (GfxViewInfo *viewInfo,GfxUniversalClutVariation clutVariation,bool forceUpdate,
+          GfxUniversalClutParameters *parameters)
 
 {
   byte bVar1;
@@ -476,106 +481,106 @@ R_UniversalClut_GetParameters
   undefined8 uVar19;
   GfxDisplayMappingParams local_58 [4];
   
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_universal_clut.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if (param_4 != (GfxUniversalClutParameters *)0x0) {
-    memset(&param_4->field_0x1,0,0x127);
-    param_4->forceUpdate = param_3;
+  if (parameters != (GfxUniversalClutParameters *)0x0) {
+    memset(&parameters->field_0x1,0,0x127);
+    parameters->forceUpdate = forceUpdate;
     if ((r_universalClutForceUpdate->current).enabled != false) {
-      param_3 = true;
+      forceUpdate = true;
     }
     lVar14 = 0;
-    param_4->universalClutType = GFX_UNIVERSAL_CLUT_TYPE_GAME;
-    param_4->colorGradingFlags = 0;
-    param_4->forceUpdate = param_3;
+    parameters->universalClutType = GFX_UNIVERSAL_CLUT_TYPE_GAME;
+    parameters->colorGradingFlags = 0;
+    parameters->forceUpdate = forceUpdate;
     if ((r_colorGradingEnable->current).enabled != false) {
       bVar18 = (r_colorGradingClutEnable->current).enabled != false;
       if (bVar18) {
-        param_4->colorGradingFlags = 1;
+        parameters->colorGradingFlags = 1;
       }
       if ((r_colorGradingAnalyticalEnable->current).enabled != false) {
-        param_4->colorGradingFlags = bVar18 | 2;
+        parameters->colorGradingFlags = bVar18 | 2;
       }
     }
-    (param_4->clutSetParameters).identityWeight = 1.0;
-    (param_4->clutSetParameters).clutImages[0] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutWeights[0] = 0.0;
-    (param_4->clutSetParameters).clutWeights[1] = 0.0;
-    (param_4->clutSetParameters).clutInputColorSpace[0] = 1;
-    (param_4->clutSetParameters).clutImages[1] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutInputColorSpace[1] = 1;
-    (param_4->clutSetParameters).clutImages[2] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutWeights[2] = 0.0;
-    (param_4->clutSetParameters).clutWeights[3] = 0.0;
-    (param_4->clutSetParameters).clutInputColorSpace[2] = 1;
-    (param_4->clutSetParameters).clutImages[3] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutInputColorSpace[3] = 1;
-    (param_4->clutSetParameters).clutImages[4] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutWeights[4] = 0.0;
-    (param_4->clutSetParameters).clutWeights[5] = 0.0;
-    (param_4->clutSetParameters).clutInputColorSpace[4] = 1;
-    (param_4->clutSetParameters).clutImages[5] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutInputColorSpace[5] = 1;
-    (param_4->clutSetParameters).clutImages[6] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutWeights[6] = 0.0;
-    (param_4->clutSetParameters).clutWeights[7] = 0.0;
-    (param_4->clutSetParameters).clutInputColorSpace[6] = 1;
-    (param_4->clutSetParameters).clutImages[7] = (GfxImage *)0x0;
-    (param_4->clutSetParameters).clutInputColorSpace[7] = 1;
-    (param_4->analyticalGradingParameters).keyPositions[0] =
-         (param_1->colorGrading).colorGradingAnalytical.keyPositions[0];
-    (param_4->analyticalGradingParameters).keyGain[0].v[0] =
-         (param_1->colorGrading).colorGradingAnalytical.key[0].gain.v[0];
-    (param_4->analyticalGradingParameters).keyGain[0].v[1] =
-         (param_1->colorGrading).colorGradingAnalytical.key[0].gain.v[1];
-    (param_4->analyticalGradingParameters).keyGain[0].v[2] =
-         (param_1->colorGrading).colorGradingAnalytical.key[0].gain.v[2];
-    (param_4->analyticalGradingParameters).keySaturation[0] =
-         (param_1->colorGrading).colorGradingAnalytical.key[0].saturation;
-    (param_4->analyticalGradingParameters).keyPositions[1] =
-         (param_1->colorGrading).colorGradingAnalytical.keyPositions[1];
-    (param_4->analyticalGradingParameters).keyGain[1].v[0] =
-         (param_1->colorGrading).colorGradingAnalytical.key[1].gain.v[0];
-    *(float *)((longlong)(param_4->analyticalGradingParameters).keyGain + 0x10) =
-         (param_1->colorGrading).colorGradingAnalytical.key[1].gain.v[1];
-    *(float *)((longlong)(param_4->analyticalGradingParameters).keyGain + 0x14) =
-         (param_1->colorGrading).colorGradingAnalytical.key[1].gain.v[2];
-    (param_4->analyticalGradingParameters).keySaturation[1] =
-         (param_1->colorGrading).colorGradingAnalytical.key[1].saturation;
-    (param_4->analyticalGradingParameters).keyPositions[2] =
-         (param_1->colorGrading).colorGradingAnalytical.keyPositions[2];
-    (param_4->analyticalGradingParameters).keyGain[2].v[0] =
-         (param_1->colorGrading).colorGradingAnalytical.key[2].gain.v[0];
-    *(float *)((longlong)(param_4->analyticalGradingParameters).keyGain + 0x1c) =
-         (param_1->colorGrading).colorGradingAnalytical.key[2].gain.v[1];
-    *(float *)((longlong)(param_4->analyticalGradingParameters).keyGain + 0x20) =
-         (param_1->colorGrading).colorGradingAnalytical.key[2].gain.v[2];
-    (param_4->analyticalGradingParameters).keySaturation[2] =
-         (param_1->colorGrading).colorGradingAnalytical.key[2].saturation;
-    (param_4->analyticalGradingParameters).preserveLum =
-         (param_1->colorGrading).colorGradingAnalytical.preserveLum;
-    (param_4->analyticalGradingParameters).lift.v[0] =
-         (param_1->colorGrading).colorGradingAnalytical.lift.v[0];
-    (param_4->analyticalGradingParameters).lift.v[1] =
-         (param_1->colorGrading).colorGradingAnalytical.lift.v[1];
-    (param_4->analyticalGradingParameters).lift.v[2] =
-         (param_1->colorGrading).colorGradingAnalytical.lift.v[2];
-    (param_4->analyticalGradingParameters).gamma.v[0] =
-         (param_1->colorGrading).colorGradingAnalytical.gamma.v[0];
-    (param_4->analyticalGradingParameters).gamma.v[1] =
-         (param_1->colorGrading).colorGradingAnalytical.gamma.v[1];
-    (param_4->analyticalGradingParameters).gamma.v[2] =
-         (param_1->colorGrading).colorGradingAnalytical.gamma.v[2];
-    (param_4->analyticalGradingParameters).gain.v[0] =
-         (param_1->colorGrading).colorGradingAnalytical.gain.v[0];
-    (param_4->analyticalGradingParameters).gain.v[1] =
-         (param_1->colorGrading).colorGradingAnalytical.gain.v[1];
-    (param_4->analyticalGradingParameters).gain.v[2] =
-         (param_1->colorGrading).colorGradingAnalytical.gain.v[2];
-    bVar1 = (param_1->colorGrading).clutSet.m_clutCount;
+    (parameters->clutSetParameters).identityWeight = 1.0;
+    (parameters->clutSetParameters).clutImages[0] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutWeights[0] = 0.0;
+    (parameters->clutSetParameters).clutWeights[1] = 0.0;
+    (parameters->clutSetParameters).clutInputColorSpace[0] = 1;
+    (parameters->clutSetParameters).clutImages[1] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutInputColorSpace[1] = 1;
+    (parameters->clutSetParameters).clutImages[2] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutWeights[2] = 0.0;
+    (parameters->clutSetParameters).clutWeights[3] = 0.0;
+    (parameters->clutSetParameters).clutInputColorSpace[2] = 1;
+    (parameters->clutSetParameters).clutImages[3] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutInputColorSpace[3] = 1;
+    (parameters->clutSetParameters).clutImages[4] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutWeights[4] = 0.0;
+    (parameters->clutSetParameters).clutWeights[5] = 0.0;
+    (parameters->clutSetParameters).clutInputColorSpace[4] = 1;
+    (parameters->clutSetParameters).clutImages[5] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutInputColorSpace[5] = 1;
+    (parameters->clutSetParameters).clutImages[6] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutWeights[6] = 0.0;
+    (parameters->clutSetParameters).clutWeights[7] = 0.0;
+    (parameters->clutSetParameters).clutInputColorSpace[6] = 1;
+    (parameters->clutSetParameters).clutImages[7] = (GfxImage *)0x0;
+    (parameters->clutSetParameters).clutInputColorSpace[7] = 1;
+    (parameters->analyticalGradingParameters).keyPositions[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.keyPositions[0];
+    (parameters->analyticalGradingParameters).keyGain[0].v[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[0].gain.v[0];
+    (parameters->analyticalGradingParameters).keyGain[0].v[1] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[0].gain.v[1];
+    (parameters->analyticalGradingParameters).keyGain[0].v[2] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[0].gain.v[2];
+    (parameters->analyticalGradingParameters).keySaturation[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[0].saturation;
+    (parameters->analyticalGradingParameters).keyPositions[1] =
+         (viewInfo->colorGrading).colorGradingAnalytical.keyPositions[1];
+    (parameters->analyticalGradingParameters).keyGain[1].v[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[1].gain.v[0];
+    *(float *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x10) =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[1].gain.v[1];
+    *(float *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x14) =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[1].gain.v[2];
+    (parameters->analyticalGradingParameters).keySaturation[1] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[1].saturation;
+    (parameters->analyticalGradingParameters).keyPositions[2] =
+         (viewInfo->colorGrading).colorGradingAnalytical.keyPositions[2];
+    (parameters->analyticalGradingParameters).keyGain[2].v[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[2].gain.v[0];
+    *(float *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x1c) =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[2].gain.v[1];
+    *(float *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x20) =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[2].gain.v[2];
+    (parameters->analyticalGradingParameters).keySaturation[2] =
+         (viewInfo->colorGrading).colorGradingAnalytical.key[2].saturation;
+    (parameters->analyticalGradingParameters).preserveLum =
+         (viewInfo->colorGrading).colorGradingAnalytical.preserveLum;
+    (parameters->analyticalGradingParameters).lift.v[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.lift.v[0];
+    (parameters->analyticalGradingParameters).lift.v[1] =
+         (viewInfo->colorGrading).colorGradingAnalytical.lift.v[1];
+    (parameters->analyticalGradingParameters).lift.v[2] =
+         (viewInfo->colorGrading).colorGradingAnalytical.lift.v[2];
+    (parameters->analyticalGradingParameters).gamma.v[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.gamma.v[0];
+    (parameters->analyticalGradingParameters).gamma.v[1] =
+         (viewInfo->colorGrading).colorGradingAnalytical.gamma.v[1];
+    (parameters->analyticalGradingParameters).gamma.v[2] =
+         (viewInfo->colorGrading).colorGradingAnalytical.gamma.v[2];
+    (parameters->analyticalGradingParameters).gain.v[0] =
+         (viewInfo->colorGrading).colorGradingAnalytical.gain.v[0];
+    (parameters->analyticalGradingParameters).gain.v[1] =
+         (viewInfo->colorGrading).colorGradingAnalytical.gain.v[1];
+    (parameters->analyticalGradingParameters).gain.v[2] =
+         (viewInfo->colorGrading).colorGradingAnalytical.gain.v[2];
+    bVar1 = (viewInfo->colorGrading).clutSet.m_clutCount;
     if (bVar1 != 0) {
       if (8 < bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -586,11 +591,11 @@ R_UniversalClut_GetParameters
       if (bVar1 < 8) {
         uVar10 = (uint)bVar1;
       }
-      (param_4->clutSetParameters).identityWeight =
-           (float)(param_1->colorGrading).clutSet.m_identityWeight * 0.003921569;
-      uVar15 = (uint)(param_1->colorGrading).clutSet.m_identityWeight;
+      (parameters->clutSetParameters).identityWeight =
+           (float)(viewInfo->colorGrading).clutSet.m_identityWeight * 0.003921569;
+      uVar15 = (uint)(viewInfo->colorGrading).clutSet.m_identityWeight;
       if (uVar10 != 0) {
-        puVar17 = (param_1->colorGrading).clutSet.m_weights;
+        puVar17 = (viewInfo->colorGrading).clutSet.m_weights;
         uVar16 = (ulonglong)uVar10;
         lVar13 = 0x48;
         do {
@@ -602,14 +607,14 @@ R_UniversalClut_GetParameters
           }
           uVar15 = uVar15 + bVar1;
           lVar2 = *(longlong *)
-                   (*(longlong *)((longlong)(param_1->colorGrading).clutSet.m_clutArray + lVar14) +
+                   (*(longlong *)((longlong)(viewInfo->colorGrading).clutSet.m_clutArray + lVar14) +
                    0x10);
           fVar4 = (float)bVar1 * 0.003921569;
           if (lVar2 == 0) {
-            (param_4->clutSetParameters).identityWeight =
-                 fVar4 + (param_4->clutSetParameters).identityWeight;
-            *(undefined4 *)((longlong)(param_4->clutSetParameters).clutImages + lVar13 + -8) = 0;
-            *(undefined8 *)((longlong)(param_4->clutSetParameters).clutImages + lVar14) = 0;
+            (parameters->clutSetParameters).identityWeight =
+                 fVar4 + (parameters->clutSetParameters).identityWeight;
+            *(undefined4 *)((longlong)(parameters->clutSetParameters).clutImages + lVar13 + -8) = 0;
+            *(undefined8 *)((longlong)(parameters->clutSetParameters).clutImages + lVar14) = 0;
             uVar10 = 1;
           }
           else {
@@ -621,13 +626,13 @@ R_UniversalClut_GetParameters
                                  "(image->height == 32 && image->width == 32 && image->depth == 32)"
                                  ,"%s\n\tInvalid CLUT texture dimensions: \'%s\' = %dx%dx%d");
             }
-            *(float *)((longlong)(param_4->clutSetParameters).clutImages + lVar13 + -8) = fVar4;
-            *(longlong *)((longlong)(param_4->clutSetParameters).clutImages + lVar14) = lVar2;
+            *(float *)((longlong)(parameters->clutSetParameters).clutImages + lVar13 + -8) = fVar4;
+            *(longlong *)((longlong)(parameters->clutSetParameters).clutImages + lVar14) = lVar2;
             uVar10 = (uint)*(byte *)(*(longlong *)
-                                      ((longlong)(param_1->colorGrading).clutSet.m_clutArray +
+                                      ((longlong)(viewInfo->colorGrading).clutSet.m_clutArray +
                                       lVar14) + 8);
           }
-          *(uint *)((longlong)(param_4->clutSetParameters).clutImages + lVar13 + 0x18) = uVar10;
+          *(uint *)((longlong)(parameters->clutSetParameters).clutImages + lVar13 + 0x18) = uVar10;
           lVar13 = lVar13 + 4;
           puVar17 = puVar17 + 1;
           lVar14 = lVar14 + 8;
@@ -641,125 +646,128 @@ R_UniversalClut_GetParameters
                            "%s");
       }
     }
-    param_4->universalClutTonemapAcesRrt = (float)(r_universalTonemapUseAcesRrt->current).integer;
-    param_4->universalClutTonemapAcesRedModifier =
+    parameters->universalClutTonemapAcesRrt = (float)(r_universalTonemapUseAcesRrt->current).integer
+    ;
+    parameters->universalClutTonemapAcesRedModifier =
          (float)(r_universalTonemapAcesRedModifier->current).integer;
     GVar11 = R_GetFramebufferColorimetry();
-    param_4->displayMappingColorimetry = GVar11;
+    parameters->displayMappingColorimetry = GVar11;
     pGVar12 = R_GetDisplayMappingParams(local_58);
     fVar6 = pGVar12->minLuminance;
     fVar4 = pGVar12->maxLuminance;
-    (param_4->displayMappingParams).gamma = pGVar12->gamma;
-    (param_4->displayMappingParams).minLuminance = fVar6;
-    (param_4->displayMappingParams).maxLuminance = fVar4;
-    param_4->displayMappingSdrTargetLum = (float)(r_displayMappingSdrTargetLum->current).integer;
-    param_4->displayMappingEmulateSdrMaxLum =
+    (parameters->displayMappingParams).gamma = pGVar12->gamma;
+    (parameters->displayMappingParams).minLuminance = fVar6;
+    (parameters->displayMappingParams).maxLuminance = fVar4;
+    parameters->displayMappingSdrTargetLum = (float)(r_displayMappingSdrTargetLum->current).integer;
+    parameters->displayMappingEmulateSdrMaxLum =
          (float)(r_displayMappingSdrEmulationMaxLum->current).integer;
-    GVar7 = (param_1->daltonizeOptions).m_correctionMode;
-    uVar8 = *(undefined2 *)&(param_1->daltonizeOptions).field_0x2;
-    fVar4 = (param_1->daltonizeOptions).m_correctionScale;
-    (param_4->daltonizeOptions).m_enabled = (param_1->daltonizeOptions).m_enabled;
-    (param_4->daltonizeOptions).m_correctionMode = GVar7;
-    *(undefined2 *)&(param_4->daltonizeOptions).field_0x2 = uVar8;
-    (param_4->daltonizeOptions).m_correctionScale = fVar4;
-    uVar9 = *(undefined3 *)&(param_1->daltonizeOptions).field_0x9;
-    (param_4->daltonizeOptions).m_simulationMode = (param_1->daltonizeOptions).m_simulationMode;
-    *(undefined3 *)&(param_4->daltonizeOptions).field_0x9 = uVar9;
-    if (param_2 == SECONDARY) {
-      param_4->colorGradingFlags = 0;
-      pGVar3 = param_1->nvgColorGrading;
+    GVar7 = (viewInfo->daltonizeOptions).m_correctionMode;
+    uVar8 = *(undefined2 *)&(viewInfo->daltonizeOptions).field_0x2;
+    fVar4 = (viewInfo->daltonizeOptions).m_correctionScale;
+    (parameters->daltonizeOptions).m_enabled = (viewInfo->daltonizeOptions).m_enabled;
+    (parameters->daltonizeOptions).m_correctionMode = GVar7;
+    *(undefined2 *)&(parameters->daltonizeOptions).field_0x2 = uVar8;
+    (parameters->daltonizeOptions).m_correctionScale = fVar4;
+    uVar9 = *(undefined3 *)&(viewInfo->daltonizeOptions).field_0x9;
+    (parameters->daltonizeOptions).m_simulationMode = (viewInfo->daltonizeOptions).m_simulationMode;
+    *(undefined3 *)&(parameters->daltonizeOptions).field_0x9 = uVar9;
+    if (clutVariation == SECONDARY) {
+      parameters->colorGradingFlags = 0;
+      pGVar3 = viewInfo->nvgColorGrading;
       if (pGVar3 == (GfxGradingClut *)0x0) {
-        (param_4->clutSetParameters).identityWeight = 1.0;
-        (param_4->clutSetParameters).clutImages[0] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[0] = 0.0;
-        (param_4->clutSetParameters).clutWeights[1] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[0] = 1;
-        (param_4->clutSetParameters).clutImages[1] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[1] = 1;
-        (param_4->clutSetParameters).clutImages[2] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[2] = 0.0;
-        (param_4->clutSetParameters).clutWeights[3] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[2] = 1;
-        (param_4->clutSetParameters).clutImages[3] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[3] = 1;
-        (param_4->clutSetParameters).clutImages[4] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[4] = 0.0;
-        (param_4->clutSetParameters).clutWeights[5] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[4] = 1;
-        (param_4->clutSetParameters).clutImages[5] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[5] = 1;
-        (param_4->clutSetParameters).clutImages[6] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[6] = 0.0;
-        (param_4->clutSetParameters).clutWeights[7] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[6] = 1;
-        (param_4->clutSetParameters).clutImages[7] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[7] = 1;
+        (parameters->clutSetParameters).identityWeight = 1.0;
+        (parameters->clutSetParameters).clutImages[0] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[0] = 0.0;
+        (parameters->clutSetParameters).clutWeights[1] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[0] = 1;
+        (parameters->clutSetParameters).clutImages[1] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[1] = 1;
+        (parameters->clutSetParameters).clutImages[2] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[2] = 0.0;
+        (parameters->clutSetParameters).clutWeights[3] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[2] = 1;
+        (parameters->clutSetParameters).clutImages[3] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[3] = 1;
+        (parameters->clutSetParameters).clutImages[4] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[4] = 0.0;
+        (parameters->clutSetParameters).clutWeights[5] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[4] = 1;
+        (parameters->clutSetParameters).clutImages[5] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[5] = 1;
+        (parameters->clutSetParameters).clutImages[6] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[6] = 0.0;
+        (parameters->clutSetParameters).clutWeights[7] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[6] = 1;
+        (parameters->clutSetParameters).clutImages[7] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[7] = 1;
       }
       else {
-        param_4->universalClutTonemapAcesRrt = 1.0;
-        param_4->universalClutTonemapAcesRedModifier = 0.0;
-        (param_4->daltonizeOptions).m_enabled = false;
-        (param_4->daltonizeOptions).m_correctionMode = R_DALTONIZE_NONE;
-        (param_4->daltonizeOptions).m_correctionScale = 0.0;
-        (param_4->daltonizeOptions).m_simulationMode = R_DALTONIZE_NONE;
-        param_4->colorGradingFlags = param_4->colorGradingFlags | 1;
-        param_4->displayMappingColorimetry = GFX_COLORIMETRY_BT709_SRGB;
-        (param_4->displayMappingParams).gamma = 1.0;
-        (param_4->displayMappingParams).minLuminance = 0.0;
-        (param_4->displayMappingParams).maxLuminance = 1.0;
-        param_4->displayMappingSdrTargetLum = 333.0;
-        param_4->displayMappingEmulateSdrMaxLum = 0.0;
-        (param_4->clutSetParameters).clutImages[0] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[0] = 0.0;
-        (param_4->clutSetParameters).clutWeights[1] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[0] = 1;
-        (param_4->clutSetParameters).clutImages[1] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[1] = 1;
-        (param_4->clutSetParameters).clutImages[2] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[2] = 0.0;
-        (param_4->clutSetParameters).clutWeights[3] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[2] = 1;
-        (param_4->clutSetParameters).clutImages[3] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[3] = 1;
-        (param_4->clutSetParameters).clutImages[4] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[4] = 0.0;
-        (param_4->clutSetParameters).clutWeights[5] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[4] = 1;
-        (param_4->clutSetParameters).clutImages[5] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[5] = 1;
-        (param_4->clutSetParameters).clutImages[6] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutWeights[6] = 0.0;
-        (param_4->clutSetParameters).clutWeights[7] = 0.0;
-        (param_4->clutSetParameters).clutInputColorSpace[6] = 1;
-        (param_4->clutSetParameters).clutImages[7] = (GfxImage *)0x0;
-        (param_4->clutSetParameters).clutInputColorSpace[7] = 1;
-        (param_4->clutSetParameters).identityWeight = 0.0;
-        (param_4->clutSetParameters).clutImages[0] = pGVar3->hdrClutImage;
-        (param_4->clutSetParameters).clutWeights[0] = 1.0;
-        (param_4->clutSetParameters).clutInputColorSpace[0] = (uint)pGVar3->inputColorimetry;
+        parameters->universalClutTonemapAcesRrt = 1.0;
+        parameters->universalClutTonemapAcesRedModifier = 0.0;
+        (parameters->daltonizeOptions).m_enabled = false;
+        (parameters->daltonizeOptions).m_correctionMode = R_DALTONIZE_NONE;
+        (parameters->daltonizeOptions).m_correctionScale = 0.0;
+        (parameters->daltonizeOptions).m_simulationMode = R_DALTONIZE_NONE;
+        parameters->colorGradingFlags = parameters->colorGradingFlags | 1;
+        parameters->displayMappingColorimetry = GFX_COLORIMETRY_BT709_SRGB;
+        (parameters->displayMappingParams).gamma = 1.0;
+        (parameters->displayMappingParams).minLuminance = 0.0;
+        (parameters->displayMappingParams).maxLuminance = 1.0;
+        parameters->displayMappingSdrTargetLum = 333.0;
+        parameters->displayMappingEmulateSdrMaxLum = 0.0;
+        (parameters->clutSetParameters).clutImages[0] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[0] = 0.0;
+        (parameters->clutSetParameters).clutWeights[1] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[0] = 1;
+        (parameters->clutSetParameters).clutImages[1] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[1] = 1;
+        (parameters->clutSetParameters).clutImages[2] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[2] = 0.0;
+        (parameters->clutSetParameters).clutWeights[3] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[2] = 1;
+        (parameters->clutSetParameters).clutImages[3] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[3] = 1;
+        (parameters->clutSetParameters).clutImages[4] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[4] = 0.0;
+        (parameters->clutSetParameters).clutWeights[5] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[4] = 1;
+        (parameters->clutSetParameters).clutImages[5] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[5] = 1;
+        (parameters->clutSetParameters).clutImages[6] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutWeights[6] = 0.0;
+        (parameters->clutSetParameters).clutWeights[7] = 0.0;
+        (parameters->clutSetParameters).clutInputColorSpace[6] = 1;
+        (parameters->clutSetParameters).clutImages[7] = (GfxImage *)0x0;
+        (parameters->clutSetParameters).clutInputColorSpace[7] = 1;
+        (parameters->clutSetParameters).identityWeight = 0.0;
+        (parameters->clutSetParameters).clutImages[0] = pGVar3->hdrClutImage;
+        (parameters->clutSetParameters).clutWeights[0] = 1.0;
+        (parameters->clutSetParameters).clutInputColorSpace[0] = (uint)pGVar3->inputColorimetry;
       }
-      (param_4->analyticalGradingParameters).keyPositions[0] = 0.0;
-      (param_4->analyticalGradingParameters).keyPositions[1] = 0.5;
-      (param_4->analyticalGradingParameters).keyPositions[2] = 1.0;
+      (parameters->analyticalGradingParameters).keyPositions[0] = 0.0;
+      (parameters->analyticalGradingParameters).keyPositions[1] = 0.5;
+      (parameters->analyticalGradingParameters).keyPositions[2] = 1.0;
       auVar5 = vunpcklps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0x3f800000),0));
       uVar19 = auVar5._0_8_;
-      *(undefined8 *)(param_4->analyticalGradingParameters).keyGain = uVar19;
-      (param_4->analyticalGradingParameters).keyGain[0].v[2] = 1.0;
-      (param_4->analyticalGradingParameters).keySaturation[0] = 1.0;
-      *(undefined8 *)((param_4->analyticalGradingParameters).keyGain + 1) = uVar19;
-      *(undefined4 *)((longlong)(param_4->analyticalGradingParameters).keyGain + 0x14) = 0x3f800000;
-      (param_4->analyticalGradingParameters).keySaturation[1] = 1.0;
-      *(undefined8 *)((param_4->analyticalGradingParameters).keyGain + 2) = uVar19;
-      *(undefined4 *)((longlong)(param_4->analyticalGradingParameters).keyGain + 0x20) = 0x3f800000;
-      *(undefined8 *)((param_4->analyticalGradingParameters).keySaturation + 2) = 0x3f800000;
-      *(undefined8 *)&(param_4->analyticalGradingParameters).lift = 0;
-      (param_4->analyticalGradingParameters).lift.v[2] = 0.0;
-      (param_4->analyticalGradingParameters).gamma.v[0] = 0.5;
-      (param_4->analyticalGradingParameters).gamma.v[1] = 0.5;
-      (param_4->analyticalGradingParameters).gamma.v[2] = 0.5;
-      (param_4->analyticalGradingParameters).gain.v[0] = 1.0;
-      (param_4->analyticalGradingParameters).gain.v[1] = 1.0;
-      (param_4->analyticalGradingParameters).gain.v[2] = 1.0;
+      *(undefined8 *)(parameters->analyticalGradingParameters).keyGain = uVar19;
+      (parameters->analyticalGradingParameters).keyGain[0].v[2] = 1.0;
+      (parameters->analyticalGradingParameters).keySaturation[0] = 1.0;
+      *(undefined8 *)((parameters->analyticalGradingParameters).keyGain + 1) = uVar19;
+      *(undefined4 *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x14) =
+           0x3f800000;
+      (parameters->analyticalGradingParameters).keySaturation[1] = 1.0;
+      *(undefined8 *)((parameters->analyticalGradingParameters).keyGain + 2) = uVar19;
+      *(undefined4 *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x20) =
+           0x3f800000;
+      *(undefined8 *)((parameters->analyticalGradingParameters).keySaturation + 2) = 0x3f800000;
+      *(undefined8 *)&(parameters->analyticalGradingParameters).lift = 0;
+      (parameters->analyticalGradingParameters).lift.v[2] = 0.0;
+      (parameters->analyticalGradingParameters).gamma.v[0] = 0.5;
+      (parameters->analyticalGradingParameters).gamma.v[1] = 0.5;
+      (parameters->analyticalGradingParameters).gamma.v[2] = 0.5;
+      (parameters->analyticalGradingParameters).gain.v[0] = 1.0;
+      (parameters->analyticalGradingParameters).gain.v[1] = 1.0;
+      (parameters->analyticalGradingParameters).gain.v[2] = 1.0;
     }
     return;
   }
@@ -774,10 +782,10 @@ R_UniversalClut_GetParameters
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 uint __cdecl
-R_UniversalClut_GetClutIndex(LocalClientNum_t param_1,GfxUniversalClutVariation param_2)
+R_UniversalClut_GetClutIndex(LocalClientNum_t clientIndex,GfxUniversalClutVariation variation)
 
 {
-  return param_2 + param_1 * 2;
+  return variation + clientIndex * 2;
 }
 
 
@@ -799,7 +807,7 @@ R_UniversalClut_GetClutIndex(LocalClientNum_t param_1,GfxUniversalClutVariation 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_UniversalClut_Update(GfxViewInfo *param_1,GfxImage *param_2,bool param_3)
+bool __cdecl R_UniversalClut_Update(GfxViewInfo *viewInfo,GfxImage *exportImage,bool forceUpdate)
 
 {
   uint uVar1;
@@ -823,18 +831,18 @@ bool __cdecl R_UniversalClut_Update(GfxViewInfo *param_1,GfxImage *param_2,bool 
   longlong lVar18;
   GfxUniversalClutParameters *pGVar19;
   bool bVar20;
-  GfxUniversalClutVariation GVar21;
-  GfxUniversalClutParameters *pGVar22;
+  GfxUniversalClutVariation clutVariation;
+  GfxUniversalClutParameters *pGVar21;
   undefined1 auStack_188 [32];
   GfxUniversalClutParameters local_168;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_188;
   bVar20 = false;
-  GVar21 = MAINVIEW;
+  clutVariation = MAINVIEW;
   do {
-    uVar1 = GVar21 + param_1->clientIndex * 2;
-    R_UniversalClut_GetParameters(param_1,GVar21,param_3,&local_168);
+    uVar1 = clutVariation + viewInfo->clientIndex * 2;
+    R_UniversalClut_GetParameters(viewInfo,clutVariation,forceUpdate,&local_168);
     _Buf1 = s_universalClut.parameters + uVar1;
     if ((_Buf1->forceUpdate == true) || (local_168.forceUpdate == true)) {
 LAB_1423a7e6d:
@@ -843,10 +851,10 @@ LAB_1423a7e6d:
       pGVar15 = &local_168;
       pGVar16 = _Buf1;
       do {
-        pGVar22 = pGVar16;
+        pGVar21 = pGVar16;
         pGVar19 = pGVar15;
         pGVar16 = (GfxUniversalClutParameters *)
-                  ((pGVar22->clutSetParameters).clutInputColorSpace + 2);
+                  ((pGVar21->clutSetParameters).clutInputColorSpace + 2);
         uVar9 = *(undefined3 *)&pGVar19->field_0x1;
         GVar10 = pGVar19->universalClutType;
         uVar11 = pGVar19->colorGradingFlags;
@@ -858,34 +866,34 @@ LAB_1423a7e6d:
         uVar7 = *(undefined8 *)(pGVar19->clutSetParameters).clutInputColorSpace;
         pGVar15 = (GfxUniversalClutParameters *)
                   ((pGVar19->clutSetParameters).clutInputColorSpace + 2);
-        pGVar22->forceUpdate = pGVar19->forceUpdate;
-        *(undefined3 *)&pGVar22->field_0x1 = uVar9;
-        pGVar22->universalClutType = GVar10;
-        pGVar22->colorGradingFlags = uVar11;
-        *(undefined4 *)&pGVar22->field_0xc = uVar12;
-        (pGVar22->clutSetParameters).identityWeight = fVar13;
-        *(undefined4 *)&(pGVar22->clutSetParameters).field_0x4 = uVar14;
-        (pGVar22->clutSetParameters).clutImages[0] = pGVar3;
+        pGVar21->forceUpdate = pGVar19->forceUpdate;
+        *(undefined3 *)&pGVar21->field_0x1 = uVar9;
+        pGVar21->universalClutType = GVar10;
+        pGVar21->colorGradingFlags = uVar11;
+        *(undefined4 *)&pGVar21->field_0xc = uVar12;
+        (pGVar21->clutSetParameters).identityWeight = fVar13;
+        *(undefined4 *)&(pGVar21->clutSetParameters).field_0x4 = uVar14;
+        (pGVar21->clutSetParameters).clutImages[0] = pGVar3;
         pGVar3 = (pGVar19->clutSetParameters).clutImages[2];
         pGVar4 = (pGVar19->clutSetParameters).clutImages[3];
         pGVar5 = (pGVar19->clutSetParameters).clutImages[4];
-        (pGVar22->clutSetParameters).clutImages[1] = (pGVar19->clutSetParameters).clutImages[1];
-        (pGVar22->clutSetParameters).clutImages[2] = pGVar3;
-        (pGVar22->clutSetParameters).clutImages[3] = pGVar4;
-        (pGVar22->clutSetParameters).clutImages[4] = pGVar5;
+        (pGVar21->clutSetParameters).clutImages[1] = (pGVar19->clutSetParameters).clutImages[1];
+        (pGVar21->clutSetParameters).clutImages[2] = pGVar3;
+        (pGVar21->clutSetParameters).clutImages[3] = pGVar4;
+        (pGVar21->clutSetParameters).clutImages[4] = pGVar5;
         pGVar3 = (pGVar19->clutSetParameters).clutImages[6];
         pGVar4 = (pGVar19->clutSetParameters).clutImages[7];
         uVar2 = *(undefined8 *)(pGVar19->clutSetParameters).clutWeights;
-        (pGVar22->clutSetParameters).clutImages[5] = (pGVar19->clutSetParameters).clutImages[5];
-        (pGVar22->clutSetParameters).clutImages[6] = pGVar3;
-        (pGVar22->clutSetParameters).clutImages[7] = pGVar4;
-        *(undefined8 *)(pGVar22->clutSetParameters).clutWeights = uVar2;
+        (pGVar21->clutSetParameters).clutImages[5] = (pGVar19->clutSetParameters).clutImages[5];
+        (pGVar21->clutSetParameters).clutImages[6] = pGVar3;
+        (pGVar21->clutSetParameters).clutImages[7] = pGVar4;
+        *(undefined8 *)(pGVar21->clutSetParameters).clutWeights = uVar2;
         uVar2 = *(undefined8 *)((pGVar19->clutSetParameters).clutWeights + 4);
-        *(undefined8 *)((pGVar22->clutSetParameters).clutWeights + 2) =
+        *(undefined8 *)((pGVar21->clutSetParameters).clutWeights + 2) =
              *(undefined8 *)((pGVar19->clutSetParameters).clutWeights + 2);
-        *(undefined8 *)((pGVar22->clutSetParameters).clutWeights + 4) = uVar2;
-        *(undefined8 *)((pGVar22->clutSetParameters).clutWeights + 6) = uVar6;
-        *(undefined8 *)(pGVar22->clutSetParameters).clutInputColorSpace = uVar7;
+        *(undefined8 *)((pGVar21->clutSetParameters).clutWeights + 4) = uVar2;
+        *(undefined8 *)((pGVar21->clutSetParameters).clutWeights + 6) = uVar6;
+        *(undefined8 *)(pGVar21->clutSetParameters).clutInputColorSpace = uVar7;
         lVar18 = lVar18 + -1;
       } while (lVar18 != 0);
       uVar9 = *(undefined3 *)&pGVar15->field_0x1;
@@ -897,10 +905,10 @@ LAB_1423a7e6d:
       pGVar16->forceUpdate = pGVar15->forceUpdate;
       *(undefined3 *)&pGVar16->field_0x1 = uVar9;
       pGVar16->universalClutType = GVar10;
-      *(undefined8 *)((pGVar22->clutSetParameters).clutInputColorSpace + 4) = uVar6;
-      *(undefined8 *)((pGVar22->clutSetParameters).clutInputColorSpace + 6) = uVar7;
-      *(undefined8 *)(pGVar22->analyticalGradingParameters).keyPositions = uVar8;
-      *(undefined8 *)((pGVar22->analyticalGradingParameters).keyPositions + 2) = uVar2;
+      *(undefined8 *)((pGVar21->clutSetParameters).clutInputColorSpace + 4) = uVar6;
+      *(undefined8 *)((pGVar21->clutSetParameters).clutInputColorSpace + 6) = uVar7;
+      *(undefined8 *)(pGVar21->analyticalGradingParameters).keyPositions = uVar8;
+      *(undefined8 *)((pGVar21->analyticalGradingParameters).keyPositions + 2) = uVar2;
       s_universalClut.requiresUpdate[uVar1] = true;
       _Buf1->forceUpdate = false;
     }
@@ -908,8 +916,8 @@ LAB_1423a7e6d:
       iVar17 = memcmp(_Buf1,&local_168,0x128);
       if (iVar17 != 0) goto LAB_1423a7e6d;
     }
-    GVar21 = GVar21 + SECONDARY;
-    if (SECONDARY < GVar21) {
+    clutVariation = clutVariation + SECONDARY;
+    if (SECONDARY < clutVariation) {
       return bVar20;
     }
   } while( true );
@@ -922,13 +930,14 @@ LAB_1423a7e6d:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-RB_UniversalClut_GetDaltonizeMatrix(GfxDaltonizeOptions *param_1,tmat33_t<vec3_t> *param_2)
+RB_UniversalClut_GetDaltonizeMatrix
+          (GfxDaltonizeOptions *daltonizeOptions,tmat33_t<vec3_t> *outDaltonizeMatrix)
 
 {
   GfxDaltonizeType GVar1;
-  tmat33_t<vec3_t> *ptVar2;
-  tmat33_t<vec3_t> *ptVar3;
-  tmat33_t<vec3_t> *ptVar4;
+  tmat33_t<vec3_t> *a;
+  tmat33_t<vec3_t> *in1;
+  tmat33_t<vec3_t> *in1_00;
   undefined1 auStack_1d8 [32];
   tmat33_t<vec3_t> local_1b8;
   tmat33_t<vec3_t> local_190;
@@ -946,31 +955,32 @@ RB_UniversalClut_GetDaltonizeMatrix(GfxDaltonizeOptions *param_1,tmat33_t<vec3_t
   MatrixMultiply(&matBT2020FromLMS,matCorrectionLMSArray,&local_98);
   MatrixMultiply(&matBT2020FromLMS,matCorrectionLMSArray + 1,&local_74);
   MatrixMultiply(&matBT2020FromLMS,matCorrectionLMSArray + 2,&local_50);
-  ptVar3 = &identityMatrix33;
-  if (param_1->m_enabled == false) {
-    MatrixCopy33(&identityMatrix33,param_2);
+  in1 = &identityMatrix33;
+  if (daltonizeOptions->m_enabled == false) {
+    MatrixCopy33(&identityMatrix33,outDaltonizeMatrix);
   }
-  GVar1 = param_1->m_correctionMode;
+  GVar1 = daltonizeOptions->m_correctionMode;
   if (GVar1 == R_DALTONIZE_NONE) {
-    ptVar4 = &identityMatrix33;
-    ptVar2 = &identityMatrix33;
+    in1_00 = &identityMatrix33;
+    a = &identityMatrix33;
   }
   else {
-    ptVar4 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar1 * 0x24 + 0xc);
-    ptVar2 = (tmat33_t<vec3_t> *)(local_c8 + (ulonglong)GVar1 * 0x24 + 0xc);
+    in1_00 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar1 * 0x24 + 0xc);
+    a = (tmat33_t<vec3_t> *)(local_c8 + (ulonglong)GVar1 * 0x24 + 0xc);
   }
-  if (param_1->m_simulationMode != R_DALTONIZE_NONE) {
-    ptVar3 = (tmat33_t<vec3_t> *)
-             ((longlong)&matBT2020FromLMS + (ulonglong)param_1->m_simulationMode * 0x24 + 0xc);
+  if (daltonizeOptions->m_simulationMode != R_DALTONIZE_NONE) {
+    in1 = (tmat33_t<vec3_t> *)
+          ((longlong)&matBT2020FromLMS + (ulonglong)daltonizeOptions->m_simulationMode * 0x24 + 0xc)
+    ;
   }
-  MatrixMultiplyUniformScale(ptVar2,param_1->m_correctionScale,&local_168);
-  MatrixMultiply(ptVar4,&matLMSFromBT2020,&local_1b8);
+  MatrixMultiplyUniformScale(a,daltonizeOptions->m_correctionScale,&local_168);
+  MatrixMultiply(in1_00,&matLMSFromBT2020,&local_1b8);
   MatrixSub(&matLMSFromBT2020,&local_1b8,&local_190);
   MatrixMultiply(&local_168,&local_190,&local_140);
   MatrixAdd(&matIdentity,&local_140,&local_118);
   MatrixMultiply(&matLMSFromBT2020,&local_118,&local_f0);
-  MatrixMultiply(ptVar3,&local_f0,(tmat33_t<vec3_t> *)local_c8);
-  MatrixMultiply(&matBT2020FromLMS,(tmat33_t<vec3_t> *)local_c8,param_2);
+  MatrixMultiply(in1,&local_f0,(tmat33_t<vec3_t> *)local_c8);
+  MatrixMultiply(&matBT2020FromLMS,(tmat33_t<vec3_t> *)local_c8,outDaltonizeMatrix);
   return;
 }
 
@@ -999,7 +1009,8 @@ RB_UniversalClut_GetDaltonizeMatrix(GfxDaltonizeOptions *param_1,tmat33_t<vec3_t
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
 void __cdecl
-RB_UniversalClut_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_UniversalClut_Generate
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   GfxUniversalClutParameters *_Buf1;
@@ -1030,7 +1041,7 @@ RB_UniversalClut_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBa
   GfxUniversalClutParameters *pGVar25;
   uint uVar26;
   ulonglong uVar27;
-  GfxUniversalClutVariation GVar28;
+  GfxUniversalClutVariation clutVariation;
   undefined1 auStackY_288 [32];
   R_RT_Handle local_1d8;
   ulonglong local_1b8;
@@ -1090,13 +1101,13 @@ RB_UniversalClut_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBa
       uVar27 = (ulonglong)uVar26;
     } while (uVar26 < s_universalClut.clutCount);
   }
-  GVar28 = MAINVIEW;
+  clutVariation = MAINVIEW;
   pRVar19 = R_RT_Handle::GetSurface
-                      ((R_RT_Handle *)(s_universalClut.clutRt + param_2->clientIndex * 2));
+                      ((R_RT_Handle *)(s_universalClut.clutRt + viewInfo->clientIndex * 2));
   bVar16 = false;
   do {
-    uVar26 = GVar28 + param_2->clientIndex * 2;
-    R_UniversalClut_GetParameters(param_2,GVar28,false,&local_178);
+    uVar26 = clutVariation + viewInfo->clientIndex * 2;
+    R_UniversalClut_GetParameters(viewInfo,clutVariation,false,&local_178);
     _Buf1 = s_universalClut.parameters + uVar26;
     if (((_Buf1->forceUpdate == true) || (local_178.forceUpdate == true)) ||
        (iVar17 = memcmp(_Buf1,&local_178,0x128), iVar17 != 0)) {
@@ -1166,46 +1177,48 @@ RB_UniversalClut_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBa
       s_universalClut.requiresUpdate[uVar26] = true;
       _Buf1->forceUpdate = false;
     }
-    GVar28 = GVar28 + SECONDARY;
-  } while (GVar28 < COUNT);
+    clutVariation = clutVariation + SECONDARY;
+  } while (clutVariation < COUNT);
   if (bVar16) {
     pRVar21 = R_RT_Handle::GetSurface
-                        ((R_RT_Handle *)(s_universalClut.clutRt + (param_2->clientIndex * 2 + 1)));
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"Universal CLUT Generate");
+                        ((R_RT_Handle *)(s_universalClut.clutRt + (viewInfo->clientIndex * 2 + 1)));
+    R_ProfBeginNamedEvent((CmdBufState *)computeState,"Universal CLUT Generate");
     R_GPU_BeginTimer(GPU_TIMER_UNIVERSAL_CLUT_GENERATE);
     pGVar22 = R_Texture_GetResident((pRVar19->m_image).m_base.textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar22,0xffffffff,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-               D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+              ((CmdBufState *)computeState,pGVar22,0xffffffff,
+               D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+               D3D12_RESOURCE_BARRIER_FLAG_NONE);
     pGVar22 = R_Texture_GetResident((pRVar21->m_image).m_base.textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar22,0xffffffff,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-               D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-    LVar23 = param_2->clientIndex;
+              ((CmdBufState *)computeState,pGVar22,0xffffffff,
+               D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+               D3D12_RESOURCE_BARRIER_FLAG_NONE);
+    R_HW_FlushResourceTransitions((CmdBufState *)computeState);
+    LVar23 = viewInfo->clientIndex;
     if (s_universalClut.requiresUpdate[LVar23 * 2] != false) {
       R_UniversalClut_GenerateSingle
-                (param_1,s_universalClut.parameters + LVar23 * 2,&(pRVar19->m_image).m_base);
+                (computeState,s_universalClut.parameters + LVar23 * 2,&(pRVar19->m_image).m_base);
       s_universalClut.requiresUpdate[LVar23 * 2] = false;
-      LVar23 = param_2->clientIndex;
+      LVar23 = viewInfo->clientIndex;
     }
     uVar26 = LVar23 * 2 + 1;
     if (s_universalClut.requiresUpdate[uVar26] != false) {
       R_UniversalClut_GenerateSingle
-                (param_1,s_universalClut.parameters + uVar26,&(pRVar21->m_image).m_base);
+                (computeState,s_universalClut.parameters + uVar26,&(pRVar21->m_image).m_base);
       s_universalClut.requiresUpdate[uVar26] = false;
     }
     pGVar22 = R_Texture_GetResident((pRVar19->m_image).m_base.textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar22,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)computeState,pGVar22,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     pGVar22 = R_Texture_GetResident((pRVar21->m_image).m_base.textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar22,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)computeState,pGVar22,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+    R_HW_FlushResourceTransitions((CmdBufState *)computeState);
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
+    R_ProfEndNamedEvent((CmdBufState *)computeState);
   }
   return;
 }
@@ -1244,7 +1257,8 @@ RB_UniversalClut_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBa
 
 void __cdecl
 R_UniversalClut_GenerateSingle
-          (ComputeCmdBufState *param_1,GfxUniversalClutParameters *param_2,GfxImage *param_3)
+          (ComputeCmdBufState *computeState,GfxUniversalClutParameters *parameters,
+          GfxImage *clutRwImage)
 
 {
   GfxDaltonizeType GVar1;
@@ -1257,9 +1271,9 @@ R_UniversalClut_GenerateSingle
   float *pfVar8;
   uint uVar9;
   longlong lVar10;
-  tmat33_t<vec3_t> *ptVar11;
-  tmat33_t<vec3_t> *ptVar12;
-  tmat33_t<vec3_t> *ptVar13;
+  tmat33_t<vec3_t> *in1;
+  tmat33_t<vec3_t> *a;
+  tmat33_t<vec3_t> *in1_00;
   undefined1 auStackY_3d8 [32];
   GfxTexture *local_3a8;
   tmat33_t<vec3_t> local_3a0;
@@ -1334,10 +1348,10 @@ R_UniversalClut_GenerateSingle
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_3d8;
-  R_SetComputeShader(param_1,rgp.universalClutGenerateShader);
+  R_SetComputeShader(computeState,rgp.universalClutGenerateShader);
   lVar10 = 0;
   do {
-    pGVar5 = (param_2->clutSetParameters).clutImages[lVar10];
+    pGVar5 = (parameters->clutSetParameters).clutImages[lVar10];
     if (pGVar5 == (GfxImage *)0x0) {
       pGVar5 = rgp.blackImage3D;
     }
@@ -1345,23 +1359,23 @@ R_UniversalClut_GenerateSingle
     local_78[lVar10] = pGVar6;
     lVar10 = lVar10 + 1;
   } while (lVar10 < 8);
-  R_SetComputeTextures(param_1,0,8,local_78);
-  local_3a8 = R_Texture_GetResident(param_3->textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_3a8);
-  uVar9 = param_2->colorGradingFlags;
+  R_SetComputeTextures(computeState,0,8,local_78);
+  local_3a8 = R_Texture_GetResident(clutRwImage->textureId);
+  R_SetComputeRWTextures(computeState,0,1,&local_3a8);
+  uVar9 = parameters->colorGradingFlags;
   local_378 = s_universalClut.clutWidth;
   local_374 = s_universalClut.clutHeight;
   local_370 = s_universalClut.clutDepth;
-  local_368 = param_2->universalClutType;
+  local_368 = parameters->universalClutType;
   bVar4 = R_UniversalClut_AreAnalyticalGradingParametersIdentity
-                    (&param_2->analyticalGradingParameters);
+                    (&parameters->analyticalGradingParameters);
   if (bVar4) {
     uVar9 = uVar9 & 0xfffffffd;
   }
-  local_2f4 = (param_2->clutSetParameters).identityWeight;
+  local_2f4 = (parameters->clutSetParameters).identityWeight;
   lVar10 = 2;
   pfVar7 = local_2e8 + 2;
-  pfVar8 = (param_2->clutSetParameters).clutWeights + 1;
+  pfVar8 = (parameters->clutSetParameters).clutWeights + 1;
   do {
     pfVar7[-2] = pfVar8[-1];
     pfVar7[-1] = *pfVar8;
@@ -1375,80 +1389,80 @@ R_UniversalClut_GenerateSingle
     pfVar7 = pfVar7 + 4;
     pfVar8 = pfVar8 + 4;
   } while (lVar10 != 0);
-  local_288 = (param_2->analyticalGradingParameters).keyPositions[1];
-  local_2a8 = (param_2->analyticalGradingParameters).keyPositions[0];
-  local_268 = (param_2->analyticalGradingParameters).keyPositions[2];
-  local_2a4 = (param_2->analyticalGradingParameters).keySaturation[0];
-  local_284 = (param_2->analyticalGradingParameters).keySaturation[1];
-  local_264 = (param_2->analyticalGradingParameters).keySaturation[2];
-  local_298 = (param_2->analyticalGradingParameters).keyGain[0].v[0];
-  local_294 = (param_2->analyticalGradingParameters).keyGain[0].v[1];
-  local_290 = (param_2->analyticalGradingParameters).keyGain[0].v[2];
-  local_278 = (param_2->analyticalGradingParameters).keyGain[1].v[0];
-  local_274 = *(undefined4 *)((longlong)(param_2->analyticalGradingParameters).keyGain + 0x10);
-  local_270 = *(undefined4 *)((longlong)(param_2->analyticalGradingParameters).keyGain + 0x14);
-  local_258 = (param_2->analyticalGradingParameters).keyGain[2].v[0];
-  local_254 = *(undefined4 *)((longlong)(param_2->analyticalGradingParameters).keyGain + 0x1c);
-  local_250 = *(undefined4 *)((longlong)(param_2->analyticalGradingParameters).keyGain + 0x20);
-  local_248 = (param_2->analyticalGradingParameters).preserveLum;
-  local_238 = (param_2->analyticalGradingParameters).lift.v[0];
-  local_234 = (param_2->analyticalGradingParameters).lift.v[1];
-  local_230 = (param_2->analyticalGradingParameters).lift.v[2];
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_2->analyticalGradingParameters).gamma.v[0]),
+  local_288 = (parameters->analyticalGradingParameters).keyPositions[1];
+  local_2a8 = (parameters->analyticalGradingParameters).keyPositions[0];
+  local_268 = (parameters->analyticalGradingParameters).keyPositions[2];
+  local_2a4 = (parameters->analyticalGradingParameters).keySaturation[0];
+  local_284 = (parameters->analyticalGradingParameters).keySaturation[1];
+  local_264 = (parameters->analyticalGradingParameters).keySaturation[2];
+  local_298 = (parameters->analyticalGradingParameters).keyGain[0].v[0];
+  local_294 = (parameters->analyticalGradingParameters).keyGain[0].v[1];
+  local_290 = (parameters->analyticalGradingParameters).keyGain[0].v[2];
+  local_278 = (parameters->analyticalGradingParameters).keyGain[1].v[0];
+  local_274 = *(undefined4 *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x10);
+  local_270 = *(undefined4 *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x14);
+  local_258 = (parameters->analyticalGradingParameters).keyGain[2].v[0];
+  local_254 = *(undefined4 *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x1c);
+  local_250 = *(undefined4 *)((longlong)(parameters->analyticalGradingParameters).keyGain + 0x20);
+  local_248 = (parameters->analyticalGradingParameters).preserveLum;
+  local_238 = (parameters->analyticalGradingParameters).lift.v[0];
+  local_234 = (parameters->analyticalGradingParameters).lift.v[1];
+  local_230 = (parameters->analyticalGradingParameters).lift.v[2];
+  auVar3 = vmaxss_avx(ZEXT416((uint)(parameters->analyticalGradingParameters).gamma.v[0]),
                       ZEXT416(0x358637bd));
   local_364 = uVar9;
   local_228 = logf(auVar3._0_4_);
   local_228 = local_228 * -1.442695;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_2->analyticalGradingParameters).gamma.v[1]),
+  auVar3 = vmaxss_avx(ZEXT416((uint)(parameters->analyticalGradingParameters).gamma.v[1]),
                       ZEXT416(0x358637bd));
   local_224 = logf(auVar3._0_4_);
   local_224 = local_224 * -1.442695;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_2->analyticalGradingParameters).gamma.v[2]),
+  auVar3 = vmaxss_avx(ZEXT416((uint)(parameters->analyticalGradingParameters).gamma.v[2]),
                       ZEXT416(0x358637bd));
   local_220 = logf(auVar3._0_4_);
   local_220 = local_220 * -1.442695;
-  local_218 = (param_2->analyticalGradingParameters).gain.v[0];
-  local_36c = param_2->displayMappingColorimetry;
-  local_210 = (param_2->analyticalGradingParameters).gain.v[2];
-  local_35c = param_2->universalClutTonemapAcesRedModifier;
-  local_214 = (param_2->analyticalGradingParameters).gain.v[1];
-  local_350 = (param_2->displayMappingParams).gamma;
-  local_360 = param_2->universalClutTonemapAcesRrt;
-  local_354 = (param_2->displayMappingParams).maxLuminance;
-  local_358 = (param_2->displayMappingParams).minLuminance;
-  local_32c = (uint)((param_2->daltonizeOptions).m_enabled != false);
-  local_34c = param_2->displayMappingEmulateSdrMaxLum;
-  local_348 = param_2->displayMappingSdrTargetLum;
-  local_334 = (uint)(param_2->daltonizeOptions).m_correctionMode;
-  local_338 = (param_2->daltonizeOptions).m_correctionScale;
-  local_330 = (uint)(param_2->daltonizeOptions).m_simulationMode;
+  local_218 = (parameters->analyticalGradingParameters).gain.v[0];
+  local_36c = parameters->displayMappingColorimetry;
+  local_210 = (parameters->analyticalGradingParameters).gain.v[2];
+  local_35c = parameters->universalClutTonemapAcesRedModifier;
+  local_214 = (parameters->analyticalGradingParameters).gain.v[1];
+  local_350 = (parameters->displayMappingParams).gamma;
+  local_360 = parameters->universalClutTonemapAcesRrt;
+  local_354 = (parameters->displayMappingParams).maxLuminance;
+  local_358 = (parameters->displayMappingParams).minLuminance;
+  local_32c = (uint)((parameters->daltonizeOptions).m_enabled != false);
+  local_34c = parameters->displayMappingEmulateSdrMaxLum;
+  local_348 = parameters->displayMappingSdrTargetLum;
+  local_334 = (uint)(parameters->daltonizeOptions).m_correctionMode;
+  local_338 = (parameters->daltonizeOptions).m_correctionScale;
+  local_330 = (uint)(parameters->daltonizeOptions).m_simulationMode;
   MatrixMultiply(&matBT2020FromLMS,matCorrectionLMSArray,&local_e8);
   MatrixMultiply(&matBT2020FromLMS,matCorrectionLMSArray + 1,&local_c4);
   MatrixMultiply(&matBT2020FromLMS,matCorrectionLMSArray + 2,&local_a0);
-  ptVar11 = &identityMatrix33;
-  if ((param_2->daltonizeOptions).m_enabled == false) {
+  in1 = &identityMatrix33;
+  if ((parameters->daltonizeOptions).m_enabled == false) {
     MatrixCopy33(&identityMatrix33,&local_3a0);
   }
-  GVar1 = (param_2->daltonizeOptions).m_correctionMode;
-  GVar2 = (param_2->daltonizeOptions).m_simulationMode;
+  GVar1 = (parameters->daltonizeOptions).m_correctionMode;
+  GVar2 = (parameters->daltonizeOptions).m_simulationMode;
   if (GVar1 == R_DALTONIZE_NONE) {
-    ptVar13 = &identityMatrix33;
-    ptVar12 = &identityMatrix33;
+    in1_00 = &identityMatrix33;
+    a = &identityMatrix33;
   }
   else {
-    ptVar13 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar1 * 0x24 + 0xc);
-    ptVar12 = (tmat33_t<vec3_t> *)(local_118 + (ulonglong)GVar1 * 0x24 + 0xc);
+    in1_00 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar1 * 0x24 + 0xc);
+    a = (tmat33_t<vec3_t> *)(local_118 + (ulonglong)GVar1 * 0x24 + 0xc);
   }
   if (GVar2 != R_DALTONIZE_NONE) {
-    ptVar11 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar2 * 0x24 + 0xc);
+    in1 = (tmat33_t<vec3_t> *)((longlong)&matBT2020FromLMS + (ulonglong)GVar2 * 0x24 + 0xc);
   }
-  MatrixMultiplyUniformScale(ptVar12,(param_2->daltonizeOptions).m_correctionScale,&local_1b8);
-  MatrixMultiply(ptVar13,&matLMSFromBT2020,&local_208);
+  MatrixMultiplyUniformScale(a,(parameters->daltonizeOptions).m_correctionScale,&local_1b8);
+  MatrixMultiply(in1_00,&matLMSFromBT2020,&local_208);
   MatrixSub(&matLMSFromBT2020,&local_208,&local_1e0);
   MatrixMultiply(&local_1b8,&local_1e0,&local_190);
   MatrixAdd(&matIdentity,&local_190,&local_168);
   MatrixMultiply(&matLMSFromBT2020,&local_168,&local_140);
-  MatrixMultiply(ptVar11,&local_140,(tmat33_t<vec3_t> *)local_118);
+  MatrixMultiply(in1,&local_140,(tmat33_t<vec3_t> *)local_118);
   MatrixMultiply(&matBT2020FromLMS,(tmat33_t<vec3_t> *)local_118,&local_3a0);
   local_328 = local_3a0._0_4_;
   local_320 = local_3a0._8_4_;
@@ -1462,8 +1476,8 @@ R_UniversalClut_GenerateSingle
   local_30c = 0;
   local_300 = local_3a0._32_4_;
   local_2fc = 0;
-  R_UploadAndSetComputeConstants(param_1,0,&local_378,0x170,(void *)0x0);
-  R_Dispatch(param_1,s_universalClut.clutWidth + 7 >> 3,s_universalClut.clutHeight + 7 >> 3,
+  R_UploadAndSetComputeConstants(computeState,0,&local_378,0x170,(void *)0x0);
+  R_Dispatch(computeState,s_universalClut.clutWidth + 7 >> 3,s_universalClut.clutHeight + 7 >> 3,
              s_universalClut.clutDepth);
   return;
 }
@@ -1487,16 +1501,16 @@ R_UniversalClut_GenerateSingle
 
 void __cdecl
 R_UniversalClut_GenerateImage
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxImage *param_4,GfxUniversalClutVariation param_5)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxImage *clutRwImage,GfxUniversalClutVariation clutVariation)
 
 {
   uint uVar1;
   
-  if (param_4 != (GfxImage *)0x0) {
-    uVar1 = param_5 + param_2->clientIndex * 2;
+  if (clutRwImage != (GfxImage *)0x0) {
+    uVar1 = clutVariation + viewInfo->clientIndex * 2;
     if (s_universalClut.requiresUpdate[uVar1] != false) {
-      R_UniversalClut_GenerateSingle(param_1,s_universalClut.parameters + uVar1,param_4);
+      R_UniversalClut_GenerateSingle(computeState,s_universalClut.parameters + uVar1,clutRwImage);
       s_universalClut.requiresUpdate[uVar1] = false;
     }
   }
@@ -1512,14 +1526,14 @@ R_UniversalClut_GenerateImage
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 GfxImage * __cdecl
-R_UniversalClut_GetImage(LocalClientNum_t param_1,GfxUniversalClutVariation param_2)
+R_UniversalClut_GetImage(LocalClientNum_t clientIndex,GfxUniversalClutVariation variation)
 
 {
   R_RT_Surface *pRVar1;
   
-  if (((R_RT_Handle *)(s_universalClut.clutRt + (param_2 + param_1 * 2)))->m_surfaceID != 0) {
+  if (((R_RT_Handle *)(s_universalClut.clutRt + (variation + clientIndex * 2)))->m_surfaceID != 0) {
     pRVar1 = R_RT_Handle::GetSurface
-                       ((R_RT_Handle *)(s_universalClut.clutRt + (param_2 + param_1 * 2)));
+                       ((R_RT_Handle *)(s_universalClut.clutRt + (variation + clientIndex * 2)));
     return &(pRVar1->m_image).m_base;
   }
   return (GfxImage *)0x0;
@@ -1555,7 +1569,7 @@ R_UniversalClut_GetImage(LocalClientNum_t param_1,GfxUniversalClutVariation para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_UniversalClut_SetParameters(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_UniversalClut_SetParameters(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -1570,11 +1584,11 @@ void __cdecl RB_UniversalClut_SetParameters(GfxCmdBufContext *param_1,GfxViewInf
   float fVar10;
   float fVar11;
   
-  LVar5 = param_2->clientIndex;
+  LVar5 = viewInfo->clientIndex;
   pGVar6 = (GfxImage *)0x0;
   if (*(short *)(s_universalClut.clutRt + LVar5 * 2) != 0) {
     pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_universalClut.clutRt + LVar5 * 2));
-    LVar5 = param_2->clientIndex;
+    LVar5 = viewInfo->clientIndex;
     pGVar6 = &(pRVar3->m_image).m_base;
   }
   uVar1 = LVar5 * 2 + 1;
@@ -1583,7 +1597,7 @@ void __cdecl RB_UniversalClut_SetParameters(GfxCmdBufContext *param_1,GfxViewInf
     pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_universalClut.clutRt + uVar1));
     pGVar8 = &(pRVar3->m_image).m_base;
   }
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   pGVar7 = rgp.blackImage3D;
   if (pGVar6 != (GfxImage *)0x0) {
     pGVar7 = pGVar6;
@@ -1666,8 +1680,8 @@ GfxImage * __cdecl R_UniversalClut_GetDefaultCLut(void)
 
 void __cdecl
 R_UniversalClut_GetParameters
-          (float *param_1,float *param_2,float *param_3,float *param_4,float *param_5,float *param_6
-          )
+          (float *outScaleU,float *outScaleV,float *outScaleW,float *outOffsetU,float *outOffsetV,
+          float *outOffsetW)
 
 {
   ulonglong uVar1;
@@ -1678,13 +1692,13 @@ R_UniversalClut_GetParameters
   fVar2 = (float)s_universalClut.clutWidth;
   fVar3 = (float)s_universalClut.clutHeight;
   uVar1 = (ulonglong)s_universalClut.clutDepth;
-  *param_1 = (fVar2 - 1.0) / fVar2;
+  *outScaleU = (fVar2 - 1.0) / fVar2;
   fVar4 = (float)uVar1;
-  *param_2 = (fVar3 - 1.0) / fVar3;
-  *param_3 = (fVar4 - 1.0) / fVar4;
-  *param_4 = 0.5 / fVar2;
-  *param_5 = 0.5 / fVar3;
-  *param_6 = 0.5 / fVar4;
+  *outScaleV = (fVar3 - 1.0) / fVar3;
+  *outScaleW = (fVar4 - 1.0) / fVar4;
+  *outOffsetU = 0.5 / fVar2;
+  *outOffsetV = 0.5 / fVar3;
+  *outOffsetW = 0.5 / fVar4;
   return;
 }
 
@@ -1719,7 +1733,8 @@ R_UniversalClut_GetParameters
 
 void __cdecl
 R_UniversalClut_SetParametersImage
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,GfxImage *param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxImage *clutImageMainView,
+          GfxImage *clutImageSecondary)
 
 {
   GfxCmdBufSourceState *pGVar1;
@@ -1728,10 +1743,10 @@ R_UniversalClut_SetParametersImage
   float fVar4;
   float fVar5;
   
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   pGVar2 = rgp.blackImage3D;
-  if (param_3 != (GfxImage *)0x0) {
-    pGVar2 = param_3;
+  if (clutImageMainView != (GfxImage *)0x0) {
+    pGVar2 = clutImageMainView;
   }
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1744,10 +1759,10 @@ R_UniversalClut_SetParametersImage
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[0x43] = pGVar2;
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   pGVar2 = rgp.blackImage3D;
-  if (param_4 != (GfxImage *)0x0) {
-    pGVar2 = param_4;
+  if (clutImageSecondary != (GfxImage *)0x0) {
+    pGVar2 = clutImageSecondary;
   }
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1763,7 +1778,7 @@ R_UniversalClut_SetParametersImage
   fVar3 = (float)s_universalClut.clutWidth;
   fVar4 = (float)s_universalClut.clutHeight;
   fVar5 = (float)s_universalClut.clutDepth;
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   (pGVar1->input).consts[0x7e].v[0] = (fVar3 - 1.0) / fVar3;
   *(float *)((longlong)(pGVar1->input).consts + 0x7e4) = (fVar4 - 1.0) / fVar4;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x7ec) = 0;

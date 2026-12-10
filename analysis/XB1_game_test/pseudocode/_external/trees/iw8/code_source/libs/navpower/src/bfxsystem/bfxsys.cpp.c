@@ -58,10 +58,10 @@ char * __cdecl bfx::GetLogfileFormatStrForCustomBuild(void)
 
 // 1429D4030  CalcRandFromSeed  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:74)
 
-uint __cdecl bfx::CalcRandFromSeed(uint param_1)
+uint __cdecl bfx::CalcRandFromSeed(uint seedNum)
 
 {
-  return param_1 * -0x2fef + 0x1984 & 0xffff;
+  return seedNum * -0x2fef + 0x1984 & 0xffff;
 }
 
 
@@ -81,7 +81,7 @@ void __cdecl bfx::_dynamic_initializer_for__MEM_STRING__(void)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::EnableAsserts(bool param_1)
+void __cdecl bfx::EnableAsserts(bool enable)
 
 {
   ReplayLogOut *pRVar1;
@@ -91,7 +91,7 @@ void __cdecl bfx::EnableAsserts(bool param_1)
                        (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,0x13,"EnableAsserts",0)
     ;
     if (pRVar1 != (ReplayLogOut *)0x0) {
-      (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_1);
+      (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
       ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
       return;
     }
@@ -102,7 +102,7 @@ void __cdecl bfx::EnableAsserts(bool param_1)
 
 // 1429D50A0  SetAssertionHandler  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:99)
 
-void __cdecl bfx::SetAssertionHandler(_func___cdecl_void_char_ptr_char_ptr_uint *param_1)
+void __cdecl bfx::SetAssertionHandler(_func___cdecl_void_char_ptr_char_ptr_uint *fnHandler)
 
 {
   return;
@@ -111,13 +111,13 @@ void __cdecl bfx::SetAssertionHandler(_func___cdecl_void_char_ptr_char_ptr_uint 
 
 // 1429D46A0  GetSystemParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:113)
 
-SystemParams * __cdecl bfx::GetSystemParams(SystemInstance *param_1)
+SystemParams * __cdecl bfx::GetSystemParams(SystemInstance *pInstance)
 
 {
   SystemParams *pSVar1;
   
-  if ((param_1 == (SystemInstance *)0x0) ||
-     (pSVar1 = param_1->m_pSystemParams, pSVar1 == (SystemParams *)0x0)) {
+  if ((pInstance == (SystemInstance *)0x0) ||
+     (pSVar1 = pInstance->m_pSystemParams, pSVar1 == (SystemParams *)0x0)) {
     pSVar1 = &INVALID_SYSTEM_PARAMS;
   }
   return pSVar1;
@@ -143,11 +143,11 @@ float __cdecl bfx::GetScale(void)
 // 1429D4640  GetScale  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:136)
 // global INVALID_SYSTEM_PARAMS 1486d3fd0 HighGlobal float (4)
 
-float __cdecl bfx::GetScale(SystemInstance *param_1)
+float __cdecl bfx::GetScale(SystemInstance *pInstance)
 
 {
-  if ((param_1 != (SystemInstance *)0x0) && (param_1->m_pSystemParams != (SystemParams *)0x0)) {
-    return param_1->m_pSystemParams->m_scaleDist;
+  if ((pInstance != (SystemInstance *)0x0) && (pInstance->m_pSystemParams != (SystemParams *)0x0)) {
+    return pInstance->m_pSystemParams->m_scaleDist;
   }
   return INVALID_SYSTEM_PARAMS.m_scaleDist;
 }
@@ -156,11 +156,11 @@ float __cdecl bfx::GetScale(SystemInstance *param_1)
 // 1429D46C0  GetUpAxis  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:142)
 // global INVALID_SYSTEM_PARAMS 1486d3fd4 HighGlobal UpAxis (4)
 
-UpAxis __cdecl bfx::GetUpAxis(SystemInstance *param_1)
+UpAxis __cdecl bfx::GetUpAxis(SystemInstance *pInstance)
 
 {
-  if ((param_1 != (SystemInstance *)0x0) && (param_1->m_pSystemParams != (SystemParams *)0x0)) {
-    return param_1->m_pSystemParams->m_upAxis;
+  if ((pInstance != (SystemInstance *)0x0) && (pInstance->m_pSystemParams != (SystemParams *)0x0)) {
+    return pInstance->m_pSystemParams->m_upAxis;
   }
   return INVALID_SYSTEM_PARAMS.m_upAxis;
 }
@@ -186,24 +186,24 @@ bfx::GetUpPosMatrix(Matrix *__return_storage_ptr__,SystemInstance *param_1,Vec3 
 
 // 1429D3B60  Swap<char>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<char>(char *param_1,char *param_2)
+void __cdecl bfx::Swap<char>(char *a,char *b)
 
 {
   char cVar1;
   
-  cVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = cVar1;
+  cVar1 = *a;
+  *a = *b;
+  *b = cVar1;
   return;
 }
 
 
 // 1429D47F0  GetUpVec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:157)
 
-Vec3 * __cdecl bfx::GetUpVec(SystemInstance *param_1)
+Vec3 * __cdecl bfx::GetUpVec(SystemInstance *pInstance)
 
 {
-  return &param_1->m_pAdditionalData->m_upVec;
+  return &pInstance->m_pAdditionalData->m_upVec;
 }
 
 
@@ -228,61 +228,61 @@ Vec3 * __cdecl bfx::GetHorizontalReferenceVec(Vec3 *__return_storage_ptr__,Syste
 
 // 1429D46E0  GetUpComponent  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:169)
 
-float __cdecl bfx::GetUpComponent(SystemInstance *param_1,Vec3 *param_2)
+float __cdecl bfx::GetUpComponent(SystemInstance *pInstance,Vec3 *vec)
 
 {
   SystemParams *pSVar1;
   
-  if ((param_1 == (SystemInstance *)0x0) ||
-     (pSVar1 = param_1->m_pSystemParams, pSVar1 == (SystemParams *)0x0)) {
+  if ((pInstance == (SystemInstance *)0x0) ||
+     (pSVar1 = pInstance->m_pSystemParams, pSVar1 == (SystemParams *)0x0)) {
     pSVar1 = &INVALID_SYSTEM_PARAMS;
   }
   switch(pSVar1->m_upAxis) {
   case X_UP:
-    return param_2->m_x;
+    return vec->m_x;
   case Y_UP:
-    return param_2->m_y;
+    return vec->m_y;
   default:
-    return param_2->m_z;
+    return vec->m_z;
   case NEG_X_UP:
-    return -param_2->m_x;
+    return -vec->m_x;
   case NEG_Y_UP:
-    return -param_2->m_y;
+    return -vec->m_y;
   case NEG_Z_UP:
-    return -param_2->m_z;
+    return -vec->m_z;
   }
 }
 
 
 // 1429D50B0  SetUpComponent  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:186)
 
-void __cdecl bfx::SetUpComponent(SystemInstance *param_1,Vec3 *param_2,float param_3)
+void __cdecl bfx::SetUpComponent(SystemInstance *pInstance,Vec3 *vec,float val)
 
 {
   SystemParams *pSVar1;
   
-  if ((param_1 == (SystemInstance *)0x0) ||
-     (pSVar1 = param_1->m_pSystemParams, pSVar1 == (SystemParams *)0x0)) {
+  if ((pInstance == (SystemInstance *)0x0) ||
+     (pSVar1 = pInstance->m_pSystemParams, pSVar1 == (SystemParams *)0x0)) {
     pSVar1 = &INVALID_SYSTEM_PARAMS;
   }
   switch(pSVar1->m_upAxis) {
   case X_UP:
-    param_2->m_x = param_3;
+    vec->m_x = val;
     return;
   case Y_UP:
-    param_2->m_y = param_3;
+    vec->m_y = val;
     return;
   case Z_UP:
-    param_2->m_z = param_3;
+    vec->m_z = val;
     return;
   case NEG_X_UP:
-    param_2->m_x = -param_3;
+    vec->m_x = -val;
     return;
   case NEG_Y_UP:
-    param_2->m_y = -param_3;
+    vec->m_y = -val;
     return;
   case NEG_Z_UP:
-    param_2->m_z = -param_3;
+    vec->m_z = -val;
   }
   return;
 }
@@ -321,7 +321,7 @@ bfx::RemoveUpComponent(Vec3 *__return_storage_ptr__,SystemInstance *param_1,Vec3
 // ptradd PTRSUB 1564a4080 8 1
 
 FixedPool * __thiscall
-bfx::FixedPool::FixedPool(FixedPool *this,uint param_1,uint param_2,bfxMemTag param_3)
+bfx::FixedPool::FixedPool(FixedPool *this,uint nodeSize,uint numNodes,bfxMemTag tag)
 
 {
   char *pcVar1;
@@ -329,13 +329,13 @@ bfx::FixedPool::FixedPool(FixedPool *this,uint param_1,uint param_2,bfxMemTag pa
   ulonglong uVar3;
   
   pcVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(ulonglong)(param_1 * param_2),param_3);
+                     (g_pCurInstance->m_pMemoryManager,(ulonglong)(nodeSize * numNodes),tag);
   this->m_pBase = pcVar1;
-  if (param_2 - 1 != 0) {
-    uVar3 = (ulonglong)(param_2 - 1);
+  if (numNodes - 1 != 0) {
+    uVar3 = (ulonglong)(numNodes - 1);
     pcVar2 = pcVar1;
     do {
-      pcVar1 = pcVar2 + param_1;
+      pcVar1 = pcVar2 + nodeSize;
       *(char **)pcVar2 = pcVar1;
       uVar3 = uVar3 - 1;
       pcVar2 = pcVar1;
@@ -384,33 +384,33 @@ void __thiscall bfx::HandleTargetBase::~HandleTargetBase(HandleTargetBase *this)
 
 {
   undefined4 uVar1;
-  HandleProxy *pHVar2;
-  HandleTargetBase *pHVar3;
+  HandleProxy *ptr;
+  HandleTargetBase *pHVar2;
   MemoryManager *this_00;
-  uint uVar4;
+  uint uVar3;
   
   this->_padding_ = (longlong)vftable;
-  pHVar2 = this->m_pProxy;
-  if ((pHVar2 != (HandleProxy *)0x0) && (pHVar2->m_pTarget != (HandleTargetBase *)0x0)) {
-    uVar1._0_3_ = pHVar2->m_refCount;
-    uVar1._3_1_ = pHVar2->field_0xb;
-    pHVar2->m_pTarget = (HandleTargetBase *)0x0;
-    *(uint *)&pHVar2->m_refCount = uVar1 & 0xf4ffffff | 0x4000000;
+  ptr = this->m_pProxy;
+  if ((ptr != (HandleProxy *)0x0) && (ptr->m_pTarget != (HandleTargetBase *)0x0)) {
+    uVar1._0_3_ = ptr->m_refCount;
+    uVar1._3_1_ = ptr->field_0xb;
+    ptr->m_pTarget = (HandleTargetBase *)0x0;
+    *(uint *)&ptr->m_refCount = uVar1 & 0xf4ffffff | 0x4000000;
     if (ZPULL(uVar1,0x1c,2) == HANDLE_MODE) {
-      uVar4 = *(uint *)&pHVar2->m_refCount;
-      uVar4 = (uVar4 - 1 ^ uVar4) & 0xffffff ^ uVar4;
-      *(uint *)&pHVar2->m_refCount = uVar4;
-      if ((uVar4 & 0xffffff) != 0) {
+      uVar3 = *(uint *)&ptr->m_refCount;
+      uVar3 = (uVar3 - 1 ^ uVar3) & 0xffffff ^ uVar3;
+      *(uint *)&ptr->m_refCount = uVar3;
+      if ((uVar3 & 0xffffff) != 0) {
         return;
       }
-      if ((uVar4 & 0x30000000) == 0x10000000) {
-        if ((((int)(uVar4 << 4) >> 0x1c) - 1U & 0xfffffffd) == 0) {
+      if ((uVar3 & 0x30000000) == 0x10000000) {
+        if ((((int)(uVar3 << 4) >> 0x1c) - 1U & 0xfffffffd) == 0) {
           (**(code **)((longlong)*g_pCurInstance->m_pSystemMCore + 0x40))
-                    (g_pCurInstance->m_pSystemMCore,pHVar2);
+                    (g_pCurInstance->m_pSystemMCore,ptr);
         }
-        pHVar3 = pHVar2->m_pTarget;
-        if (pHVar3 != (HandleTargetBase *)0x0) {
-          (**(code **)pHVar3->_padding_)(pHVar3,1);
+        pHVar2 = ptr->m_pTarget;
+        if (pHVar2 != (HandleTargetBase *)0x0) {
+          (**(code **)pHVar2->_padding_)(pHVar2,1);
         }
       }
       this_00 = g_pCurInstance->m_pMemoryManager;
@@ -420,7 +420,7 @@ void __thiscall bfx::HandleTargetBase::~HandleTargetBase(HandleTargetBase *this)
         (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
         return;
       }
-      MemoryManager::Free(this_00,pHVar2);
+      MemoryManager::Free(this_00,ptr);
       return;
     }
   }
@@ -509,20 +509,20 @@ void __thiscall bfx::HandleProxy::DisconnectFromTask(HandleProxy *this)
 
 // 1429D40B0  ConnectToTarget  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:262)
 
-void __thiscall bfx::HandleProxy::ConnectToTarget(HandleProxy *this,HandleTargetBase *param_1)
+void __thiscall bfx::HandleProxy::ConnectToTarget(HandleProxy *this,HandleTargetBase *pTarget)
 
 {
   undefined4 uVar1;
   uint uVar2;
   
   if (this->m_pTarget == (HandleTargetBase *)0x0) {
-    if (param_1 == (HandleTargetBase *)0x0) {
+    if (pTarget == (HandleTargetBase *)0x0) {
       *(uint *)&this->m_refCount = *(uint *)&this->m_refCount & 0xf2ffffff;
       *(uint *)&this->m_refCount = *(uint *)&this->m_refCount | 0x2000000;
     }
     else {
-      this->m_pTarget = param_1;
-      param_1->m_pProxy = this;
+      this->m_pTarget = pTarget;
+      pTarget->m_pProxy = this;
       uVar1._0_3_ = this->m_refCount;
       uVar1._3_1_ = this->field_0xb;
       uVar2 = uVar1 & 0xf2ffffff | 0x2000000;
@@ -591,7 +591,7 @@ void __thiscall bfx::HandleProxy::DisconnectFromTarget(HandleProxy *this)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 32 1
 
-void __cdecl bfx::InternalWarning(char *param_1)
+void __cdecl bfx::InternalWarning(char *fmt)
 
 {
   LogDevice *pLVar1;
@@ -603,7 +603,7 @@ void __cdecl bfx::InternalWarning(char *param_1)
   longlong lVar5;
   
   puVar3 = __local_stdio_printf_options();
-  __stdio_common_vsprintf(*puVar3 | 1,local_418,0xffffffffffffffff,param_1,0,local_res10);
+  __stdio_common_vsprintf(*puVar3 | 1,local_418,0xffffffffffffffff,fmt,0,local_res10);
   if (g_pCurInstance == (SystemInstance *)0x0) {
     Print("%s");
   }
@@ -626,39 +626,39 @@ void __cdecl bfx::InternalWarning(char *param_1)
 
 // 1429D4B30  LimitWarn  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:326)
 
-float __cdecl bfx::LimitWarn(float param_1,float param_2,float param_3,char *param_4)
+float __cdecl bfx::LimitWarn(float val,float min,float max,char *name)
 
 {
-  if (param_1 < param_2) {
+  if (val < min) {
     InternalWarning(
                    "%s\'s value of %1.2f is below the minimum value of %1.2f.  Changing %s to %1.2f.\n"
                    );
-    return param_2;
+    return min;
   }
-  if (param_3 < param_1) {
-    param_1 = param_3;
+  if (max < val) {
+    val = max;
     InternalWarning(
                    "%s\'s value of %1.2f is above the maximum value of %1.2f.  Changing %s to %1.2f.\n"
                    );
   }
-  return param_1;
+  return val;
 }
 
 
 // 1429D4A90  LimitWarn  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:344)
 
-int __cdecl bfx::LimitWarn(int param_1,int param_2,int param_3,char *param_4)
+int __cdecl bfx::LimitWarn(int val,int min,int max,char *name)
 
 {
-  if (param_1 < param_2) {
+  if (val < min) {
     InternalWarning("%s\'s value of %d is below the minimum value of %d.  Changing %s to %d.\n");
-    return param_2;
+    return min;
   }
-  if (param_3 < param_1) {
+  if (max < val) {
     InternalWarning("%s\'s value of %d is above the maximum value of %d.  Changing %s to %d.\n");
-    return param_3;
+    return max;
   }
-  return param_1;
+  return val;
 }
 
 
@@ -723,7 +723,7 @@ bfx::LimitWarn(Vec3 *__return_storage_ptr__,Vec3 *param_1,float param_2,float pa
 
 // 1429D5200  WriteString  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:383)
 
-void __cdecl bfx::WriteString(LogDevice *param_1,char *param_2)
+void __cdecl bfx::WriteString(LogDevice *pLog,char *str)
 
 {
   longlong lVar1;
@@ -731,24 +731,24 @@ void __cdecl bfx::WriteString(LogDevice *param_1,char *param_2)
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_2[lVar1] != '\0');
+  } while (str[lVar1] != '\0');
                     /* WARNING: Could not recover jumptable at 0x0001429d5214. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)*param_1)();
+  (**(code **)*pLog)();
   return;
 }
 
 
 // 1429D4C40  ParseLogfileLineCustomBuildDescription  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:391)
 
-void __cdecl bfx::ParseLogfileLineCustomBuildDescription(char *param_1,bool param_2)
+void __cdecl bfx::ParseLogfileLineCustomBuildDescription(char *pchBuf,bool bPrint)
 
 {
   char *pcVar1;
   char *pcVar2;
   longlong lVar3;
   
-  pcVar1 = strchr(param_1,0x22);
+  pcVar1 = strchr(pchBuf,0x22);
   if (pcVar1 != (char *)0x0) {
     pcVar2 = strchr(pcVar1 + 1,0x22);
     if (pcVar2 != (char *)0x0) {
@@ -758,7 +758,7 @@ void __cdecl bfx::ParseLogfileLineCustomBuildDescription(char *param_1,bool para
     do {
       lVar3 = lVar3 + 1;
     } while ((pcVar1 + 1)[lVar3] != '\0');
-    if ((lVar3 != 0) && (param_2)) {
+    if ((lVar3 != 0) && (bPrint)) {
       Print("Custom Build Description = %s\n");
     }
   }
@@ -768,67 +768,67 @@ void __cdecl bfx::ParseLogfileLineCustomBuildDescription(char *param_1,bool para
 
 // 1429D4400  EndianSwapShort  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:408)
 
-void __cdecl bfx::EndianSwapShort(ushort *param_1)
+void __cdecl bfx::EndianSwapShort(ushort *val)
 
 {
-  *param_1 = CONCAT11((char)*param_1,(char)(*param_1 >> 8));
+  *val = CONCAT11((char)*val,(char)(*val >> 8));
   return;
 }
 
 
 // 1429D43D0  EndianSwapShort  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:423)
 
-void __cdecl bfx::EndianSwapShort(short *param_1)
+void __cdecl bfx::EndianSwapShort(short *val)
 
 {
-  *param_1 = CONCAT11((char)*param_1,(char)((ushort)*param_1 >> 8));
+  *val = CONCAT11((char)*val,(char)((ushort)*val >> 8));
   return;
 }
 
 
 // 1429D4390  EndianSwapLong  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:438)
 
-void __cdecl bfx::EndianSwapLong(uint *param_1)
+void __cdecl bfx::EndianSwapLong(uint *val)
 
 {
   uint uVar1;
   undefined1 uVar2;
   undefined4 local_res8;
   
-  uVar1 = *param_1;
+  uVar1 = *val;
   local_res8._2_1_ = (undefined1)(uVar1 >> 0x10);
   local_res8._1_1_ = (undefined1)(uVar1 >> 8);
   uVar2 = local_res8._1_1_;
   local_res8._0_2_ = CONCAT11(local_res8._2_1_,(char)(uVar1 >> 0x18));
   local_res8 = CONCAT13((char)uVar1,CONCAT12(uVar2,(undefined2)local_res8));
-  *param_1 = local_res8;
+  *val = local_res8;
   return;
 }
 
 
 // 1429D4350  EndianSwapLong  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:454)
 
-void __cdecl bfx::EndianSwapLong(int *param_1)
+void __cdecl bfx::EndianSwapLong(int *val)
 
 {
   int iVar1;
   undefined1 uVar2;
   undefined4 local_res8;
   
-  iVar1 = *param_1;
+  iVar1 = *val;
   local_res8._2_1_ = (undefined1)((uint)iVar1 >> 0x10);
   local_res8._1_1_ = (undefined1)((uint)iVar1 >> 8);
   uVar2 = local_res8._1_1_;
   local_res8._0_2_ = CONCAT11(local_res8._2_1_,(char)((uint)iVar1 >> 0x18));
   local_res8 = CONCAT13((char)iVar1,CONCAT12(uVar2,(undefined2)local_res8));
-  *param_1 = local_res8;
+  *val = local_res8;
   return;
 }
 
 
 // 1429D4430  EndianSwapUint64  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:470)
 
-void __cdecl bfx::EndianSwapUint64(ulong64 *param_1)
+void __cdecl bfx::EndianSwapUint64(ulong64 *val)
 
 {
   ulong64 uVar1;
@@ -837,7 +837,7 @@ void __cdecl bfx::EndianSwapUint64(ulong64 *param_1)
   undefined1 uVar4;
   undefined8 local_res8;
   
-  uVar1 = *param_1;
+  uVar1 = *val;
   local_res8._3_1_ = (undefined1)(uVar1 >> 0x18);
   uVar4 = local_res8._3_1_;
   local_res8._6_1_ = (undefined1)(uVar1 >> 0x30);
@@ -852,106 +852,106 @@ void __cdecl bfx::EndianSwapUint64(ulong64 *param_1)
                 CONCAT12(local_res8._5_1_,CONCAT11(local_res8._6_1_,(char)(uVar1 >> 0x38))));
   local_res8 = CONCAT35(CONCAT21(CONCAT11((char)uVar1,uVar2),uVar3),
                         CONCAT14(uVar4,(undefined4)local_res8));
-  *param_1 = local_res8;
+  *val = local_res8;
   return;
 }
 
 
 // 1429D4320  EndianSwapFloat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:488)
 
-void __cdecl bfx::EndianSwapFloat(float *param_1)
+void __cdecl bfx::EndianSwapFloat(float *val)
 
 {
   undefined1 uVar1;
   
-  uVar1 = *(undefined1 *)param_1;
-  *(undefined1 *)param_1 = *(undefined1 *)((longlong)param_1 + 3);
-  *(undefined1 *)((longlong)param_1 + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)param_1 + 1);
-  *(undefined1 *)((longlong)param_1 + 1) = *(undefined1 *)((longlong)param_1 + 2);
-  *(undefined1 *)((longlong)param_1 + 2) = uVar1;
+  uVar1 = *(undefined1 *)val;
+  *(undefined1 *)val = *(undefined1 *)((longlong)val + 3);
+  *(undefined1 *)((longlong)val + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)val + 1);
+  *(undefined1 *)((longlong)val + 1) = *(undefined1 *)((longlong)val + 2);
+  *(undefined1 *)((longlong)val + 2) = uVar1;
   return;
 }
 
 
 // 1429D44A0  EndianSwapVec3  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:512)
 
-void __cdecl bfx::EndianSwapVec3(Vec3 *param_1)
+void __cdecl bfx::EndianSwapVec3(Vec3 *vec)
 
 {
   undefined1 uVar1;
   
-  uVar1 = *(undefined1 *)&param_1->m_x;
-  *(undefined1 *)&param_1->m_x = *(undefined1 *)((longlong)&param_1->m_x + 3);
-  *(undefined1 *)((longlong)&param_1->m_x + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&param_1->m_x + 1);
-  *(undefined1 *)((longlong)&param_1->m_x + 1) = *(undefined1 *)((longlong)&param_1->m_x + 2);
-  *(undefined1 *)((longlong)&param_1->m_x + 2) = uVar1;
-  uVar1 = *(undefined1 *)&param_1->m_y;
-  *(undefined1 *)&param_1->m_y = *(undefined1 *)((longlong)&param_1->m_y + 3);
-  *(undefined1 *)((longlong)&param_1->m_y + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&param_1->m_y + 1);
-  *(undefined1 *)((longlong)&param_1->m_y + 1) = *(undefined1 *)((longlong)&param_1->m_y + 2);
-  *(undefined1 *)((longlong)&param_1->m_y + 2) = uVar1;
-  uVar1 = *(undefined1 *)&param_1->m_z;
-  *(undefined1 *)&param_1->m_z = *(undefined1 *)((longlong)&param_1->m_z + 3);
-  *(undefined1 *)((longlong)&param_1->m_z + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&param_1->m_z + 1);
-  *(undefined1 *)((longlong)&param_1->m_z + 1) = *(undefined1 *)((longlong)&param_1->m_z + 2);
-  *(undefined1 *)((longlong)&param_1->m_z + 2) = uVar1;
+  uVar1 = *(undefined1 *)&vec->m_x;
+  *(undefined1 *)&vec->m_x = *(undefined1 *)((longlong)&vec->m_x + 3);
+  *(undefined1 *)((longlong)&vec->m_x + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&vec->m_x + 1);
+  *(undefined1 *)((longlong)&vec->m_x + 1) = *(undefined1 *)((longlong)&vec->m_x + 2);
+  *(undefined1 *)((longlong)&vec->m_x + 2) = uVar1;
+  uVar1 = *(undefined1 *)&vec->m_y;
+  *(undefined1 *)&vec->m_y = *(undefined1 *)((longlong)&vec->m_y + 3);
+  *(undefined1 *)((longlong)&vec->m_y + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&vec->m_y + 1);
+  *(undefined1 *)((longlong)&vec->m_y + 1) = *(undefined1 *)((longlong)&vec->m_y + 2);
+  *(undefined1 *)((longlong)&vec->m_y + 2) = uVar1;
+  uVar1 = *(undefined1 *)&vec->m_z;
+  *(undefined1 *)&vec->m_z = *(undefined1 *)((longlong)&vec->m_z + 3);
+  *(undefined1 *)((longlong)&vec->m_z + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&vec->m_z + 1);
+  *(undefined1 *)((longlong)&vec->m_z + 1) = *(undefined1 *)((longlong)&vec->m_z + 2);
+  *(undefined1 *)((longlong)&vec->m_z + 2) = uVar1;
   return;
 }
 
 
 // 1429D4210  EndianSwapBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:521)
 
-void __cdecl bfx::EndianSwapBox(Box *param_1)
+void __cdecl bfx::EndianSwapBox(Box *box)
 
 {
   undefined1 uVar1;
   
-  uVar1 = *(undefined1 *)&(param_1->m_min).m_x;
-  *(undefined1 *)&(param_1->m_min).m_x = *(undefined1 *)((longlong)&(param_1->m_min).m_x + 3);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_x + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&(param_1->m_min).m_x + 1);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_x + 1) =
-       *(undefined1 *)((longlong)&(param_1->m_min).m_x + 2);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_x + 2) = uVar1;
-  uVar1 = *(undefined1 *)&(param_1->m_min).m_y;
-  *(undefined1 *)&(param_1->m_min).m_y = *(undefined1 *)((longlong)&(param_1->m_min).m_y + 3);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_y + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&(param_1->m_min).m_y + 1);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_y + 1) =
-       *(undefined1 *)((longlong)&(param_1->m_min).m_y + 2);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_y + 2) = uVar1;
-  uVar1 = *(undefined1 *)&(param_1->m_min).m_z;
-  *(undefined1 *)&(param_1->m_min).m_z = *(undefined1 *)((longlong)&(param_1->m_min).m_z + 3);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_z + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&(param_1->m_min).m_z + 1);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_z + 1) =
-       *(undefined1 *)((longlong)&(param_1->m_min).m_z + 2);
-  *(undefined1 *)((longlong)&(param_1->m_min).m_z + 2) = uVar1;
-  uVar1 = *(undefined1 *)&(param_1->m_max).m_x;
-  *(undefined1 *)&(param_1->m_max).m_x = *(undefined1 *)((longlong)&(param_1->m_max).m_x + 3);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_x + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&(param_1->m_max).m_x + 1);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_x + 1) =
-       *(undefined1 *)((longlong)&(param_1->m_max).m_x + 2);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_x + 2) = uVar1;
-  uVar1 = *(undefined1 *)&(param_1->m_max).m_y;
-  *(undefined1 *)&(param_1->m_max).m_y = *(undefined1 *)((longlong)&(param_1->m_max).m_y + 3);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_y + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&(param_1->m_max).m_y + 1);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_y + 1) =
-       *(undefined1 *)((longlong)&(param_1->m_max).m_y + 2);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_y + 2) = uVar1;
-  uVar1 = *(undefined1 *)&(param_1->m_max).m_z;
-  *(undefined1 *)&(param_1->m_max).m_z = *(undefined1 *)((longlong)&(param_1->m_max).m_z + 3);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_z + 3) = uVar1;
-  uVar1 = *(undefined1 *)((longlong)&(param_1->m_max).m_z + 1);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_z + 1) =
-       *(undefined1 *)((longlong)&(param_1->m_max).m_z + 2);
-  *(undefined1 *)((longlong)&(param_1->m_max).m_z + 2) = uVar1;
+  uVar1 = *(undefined1 *)&(box->m_min).m_x;
+  *(undefined1 *)&(box->m_min).m_x = *(undefined1 *)((longlong)&(box->m_min).m_x + 3);
+  *(undefined1 *)((longlong)&(box->m_min).m_x + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&(box->m_min).m_x + 1);
+  *(undefined1 *)((longlong)&(box->m_min).m_x + 1) =
+       *(undefined1 *)((longlong)&(box->m_min).m_x + 2);
+  *(undefined1 *)((longlong)&(box->m_min).m_x + 2) = uVar1;
+  uVar1 = *(undefined1 *)&(box->m_min).m_y;
+  *(undefined1 *)&(box->m_min).m_y = *(undefined1 *)((longlong)&(box->m_min).m_y + 3);
+  *(undefined1 *)((longlong)&(box->m_min).m_y + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&(box->m_min).m_y + 1);
+  *(undefined1 *)((longlong)&(box->m_min).m_y + 1) =
+       *(undefined1 *)((longlong)&(box->m_min).m_y + 2);
+  *(undefined1 *)((longlong)&(box->m_min).m_y + 2) = uVar1;
+  uVar1 = *(undefined1 *)&(box->m_min).m_z;
+  *(undefined1 *)&(box->m_min).m_z = *(undefined1 *)((longlong)&(box->m_min).m_z + 3);
+  *(undefined1 *)((longlong)&(box->m_min).m_z + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&(box->m_min).m_z + 1);
+  *(undefined1 *)((longlong)&(box->m_min).m_z + 1) =
+       *(undefined1 *)((longlong)&(box->m_min).m_z + 2);
+  *(undefined1 *)((longlong)&(box->m_min).m_z + 2) = uVar1;
+  uVar1 = *(undefined1 *)&(box->m_max).m_x;
+  *(undefined1 *)&(box->m_max).m_x = *(undefined1 *)((longlong)&(box->m_max).m_x + 3);
+  *(undefined1 *)((longlong)&(box->m_max).m_x + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&(box->m_max).m_x + 1);
+  *(undefined1 *)((longlong)&(box->m_max).m_x + 1) =
+       *(undefined1 *)((longlong)&(box->m_max).m_x + 2);
+  *(undefined1 *)((longlong)&(box->m_max).m_x + 2) = uVar1;
+  uVar1 = *(undefined1 *)&(box->m_max).m_y;
+  *(undefined1 *)&(box->m_max).m_y = *(undefined1 *)((longlong)&(box->m_max).m_y + 3);
+  *(undefined1 *)((longlong)&(box->m_max).m_y + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&(box->m_max).m_y + 1);
+  *(undefined1 *)((longlong)&(box->m_max).m_y + 1) =
+       *(undefined1 *)((longlong)&(box->m_max).m_y + 2);
+  *(undefined1 *)((longlong)&(box->m_max).m_y + 2) = uVar1;
+  uVar1 = *(undefined1 *)&(box->m_max).m_z;
+  *(undefined1 *)&(box->m_max).m_z = *(undefined1 *)((longlong)&(box->m_max).m_z + 3);
+  *(undefined1 *)((longlong)&(box->m_max).m_z + 3) = uVar1;
+  uVar1 = *(undefined1 *)((longlong)&(box->m_max).m_z + 1);
+  *(undefined1 *)((longlong)&(box->m_max).m_z + 1) =
+       *(undefined1 *)((longlong)&(box->m_max).m_z + 2);
+  *(undefined1 *)((longlong)&(box->m_max).m_z + 2) = uVar1;
   return;
 }
 
@@ -985,15 +985,15 @@ uint __cdecl bfx::GetX87FloatPrecision(void)
 
 // 1429D3D00  Pool  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:577)
 
-Pool * __thiscall bfx::Pool::Pool(Pool *this,uint param_1,uint param_2,bfxMemTag param_3)
+Pool * __thiscall bfx::Pool::Pool(Pool *this,uint nodeSize,uint numNodes,bfxMemTag tag)
 
 {
-  (this->m_data).m_nodeSize = param_1;
+  (this->m_data).m_nodeSize = nodeSize;
   (this->m_data).m_pHead = (BlockHeader *)0x0;
   (this->m_data).m_pUnused = (Node *)0x0;
   (this->m_data).m_numBlocksAllocated = 0;
-  (this->m_data).m_numNodesPerBlock = param_2;
-  (this->m_data).m_tag = param_3;
+  (this->m_data).m_numNodesPerBlock = numNodes;
+  (this->m_data).m_tag = tag;
   return this;
 }
 
@@ -1002,7 +1002,7 @@ Pool * __thiscall bfx::Pool::Pool(Pool *this,uint param_1,uint param_2,bfxMemTag
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-BlockHeader * __cdecl bfx::Pool::AllocBlock(uint param_1,uint param_2,bfxMemTag param_3)
+BlockHeader * __cdecl bfx::Pool::AllocBlock(uint nodeSize,uint numNodes,bfxMemTag tag)
 
 {
   BlockHeader *pBVar1;
@@ -1011,13 +1011,13 @@ BlockHeader * __cdecl bfx::Pool::AllocBlock(uint param_1,uint param_2,bfxMemTag 
   ulonglong uVar4;
   
   pBVar2 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(ulonglong)(param_1 * param_2) + 8,param_3);
+                     (g_pCurInstance->m_pMemoryManager,(ulonglong)(nodeSize * numNodes) + 8,tag);
   pBVar2->m_pNext = (BlockHeader *)0x0;
-  if (param_2 - 1 != 0) {
-    uVar4 = (ulonglong)(param_2 - 1);
+  if (numNodes - 1 != 0) {
+    uVar4 = (ulonglong)(numNodes - 1);
     pBVar3 = pBVar2 + 1;
     do {
-      pBVar1 = (BlockHeader *)((longlong)&pBVar3->m_pNext + (ulonglong)param_1);
+      pBVar1 = (BlockHeader *)((longlong)&pBVar3->m_pNext + (ulonglong)nodeSize);
       pBVar3->m_pNext = pBVar1;
       uVar4 = uVar4 - 1;
       pBVar3 = pBVar1;
@@ -1072,25 +1072,25 @@ void __thiscall bfx::Pool::~Pool(Pool *this)
   uint *puVar1;
   BlockHeader *pBVar2;
   MemoryManager *this_00;
-  BlockHeader *pBVar3;
+  BlockHeader *ptr;
   
-  pBVar3 = (this->m_data).m_pHead;
-  if (pBVar3 == (BlockHeader *)0x0) {
+  ptr = (this->m_data).m_pHead;
+  if (ptr == (BlockHeader *)0x0) {
     (this->m_data).m_pHead = (BlockHeader *)0x0;
     return;
   }
   do {
-    pBVar2 = pBVar3->m_pNext;
+    pBVar2 = ptr->m_pNext;
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(this_00,pBVar3);
+      MemoryManager::Free(this_00,ptr);
     }
     puVar1 = &(this->m_data).m_numBlocksAllocated;
     *puVar1 = *puVar1 - 1;
-    pBVar3 = pBVar2;
+    ptr = pBVar2;
   } while (pBVar2 != (BlockHeader *)0x0);
   (this->m_data).m_pHead = (BlockHeader *)0x0;
   return;
@@ -1099,7 +1099,7 @@ void __thiscall bfx::Pool::~Pool(Pool *this)
 
 // 1429D4C00  NodeLiesWithinPoolAddressSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:651)
 
-bool __thiscall bfx::Pool::NodeLiesWithinPoolAddressSpace(Pool *this,Node *param_1)
+bool __thiscall bfx::Pool::NodeLiesWithinPoolAddressSpace(Pool *this,Node *pNode)
 
 {
   BlockHeader *pBVar1;
@@ -1109,10 +1109,10 @@ bool __thiscall bfx::Pool::NodeLiesWithinPoolAddressSpace(Pool *this,Node *param
     if (pBVar1 == (BlockHeader *)0x0) {
       return false;
     }
-    if ((pBVar1 + 1 <= param_1) &&
-       (param_1 <=
-        (Node *)((longlong)&pBVar1[1].m_pNext +
-                (ulonglong)(((this->m_data).m_numNodesPerBlock - 1) * (this->m_data).m_nodeSize))))
+    if ((pBVar1 + 1 <= pNode) &&
+       (pNode <= (Node *)((longlong)&pBVar1[1].m_pNext +
+                         (ulonglong)
+                         (((this->m_data).m_numNodesPerBlock - 1) * (this->m_data).m_nodeSize))))
     break;
     pBVar1 = pBVar1->m_pNext;
   }
@@ -1124,7 +1124,7 @@ bool __thiscall bfx::Pool::NodeLiesWithinPoolAddressSpace(Pool *this,Node *param
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Pool::ReserveEmptyBlocks(Pool *this,uint param_1)
+void __thiscall bfx::Pool::ReserveEmptyBlocks(Pool *this,uint numBlocks)
 
 {
   uint *puVar1;
@@ -1141,7 +1141,7 @@ void __thiscall bfx::Pool::ReserveEmptyBlocks(Pool *this,uint param_1)
     pBVar5 = pBVar2;
     pBVar3 = pBVar2->m_pNext;
   }
-  uVar4 = param_1 - (this->m_data).m_numBlocksAllocated;
+  uVar4 = numBlocks - (this->m_data).m_numBlocksAllocated;
   if (0 < (int)uVar4) {
     uVar6 = (ulonglong)uVar4;
     do {
@@ -1191,15 +1191,15 @@ void __thiscall bfx::Pool::Validate(Pool *this)
 
 // 1429D4520  Find  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:716)
 
-bool __cdecl bfx::Find(ListNode *param_1,ListNode *param_2)
+bool __cdecl bfx::Find(ListNode *pHeadListNode,ListNode *pNodeToFind)
 
 {
   while( true ) {
-    if (param_1 == (ListNode *)0x0) {
+    if (pHeadListNode == (ListNode *)0x0) {
       return false;
     }
-    if (param_1 == param_2) break;
-    param_1 = param_1->m_pNextListNode;
+    if (pHeadListNode == pNodeToFind) break;
+    pHeadListNode = pHeadListNode->m_pNextListNode;
   }
   return true;
 }
@@ -1207,13 +1207,13 @@ bool __cdecl bfx::Find(ListNode *param_1,ListNode *param_2)
 
 // 1429D4050  CombineLists  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:731)
 
-void __thiscall bfx::CircularList::CombineLists(CircularList *this,CircularList *param_1)
+void __thiscall bfx::CircularList::CombineLists(CircularList *this,CircularList *rhs)
 
 {
   CircularListNode *pCVar1;
   CircularListNode *pCVar2;
   
-  pCVar1 = param_1->m_pEnd;
+  pCVar1 = rhs->m_pEnd;
   pCVar2 = pCVar1->m_pNext;
   if (pCVar2 != pCVar1) {
     pCVar1 = pCVar1->m_pPrev;
@@ -1221,8 +1221,8 @@ void __thiscall bfx::CircularList::CombineLists(CircularList *this,CircularList 
     pCVar1->m_pNext = this->m_pEnd;
     this->m_pEnd->m_pPrev->m_pNext = pCVar2;
     this->m_pEnd->m_pPrev = pCVar1;
-    param_1->m_pEnd->m_pNext = param_1->m_pEnd;
-    param_1->m_pEnd->m_pPrev = param_1->m_pEnd;
+    rhs->m_pEnd->m_pNext = rhs->m_pEnd;
+    rhs->m_pEnd->m_pPrev = rhs->m_pEnd;
   }
   return;
 }
@@ -1255,7 +1255,7 @@ void __thiscall bfx::CircularList::Validate(CircularList *this)
 
 // 1429D4CD0  Print  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:781)
 
-void __cdecl bfx::Print(char *param_1)
+void __cdecl bfx::Print(char *fmt)
 
 {
   ulong64 *puVar1;
@@ -1263,7 +1263,7 @@ void __cdecl bfx::Print(char *param_1)
   char local_418 [1032];
   
   puVar1 = __local_stdio_printf_options();
-  __stdio_common_vsprintf(*puVar1 | 1,local_418,0xffffffffffffffff,param_1,0,local_res10);
+  __stdio_common_vsprintf(*puVar1 | 1,local_418,0xffffffffffffffff,fmt,0,local_res10);
   printf(local_418);
   OutputDebugStringA(local_418);
   return;
@@ -1273,14 +1273,14 @@ void __cdecl bfx::Print(char *param_1)
 // 1429D3B70  FileLogDevice  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:806)
 
 FileLogDevice * __thiscall
-bfx::FileLogDevice::FileLogDevice(FileLogDevice *this,char *param_1,bool param_2)
+bfx::FileLogDevice::FileLogDevice(FileLogDevice *this,char *filename,bool flushEachWrite)
 
 {
   FILE *pFVar1;
   
   this->_padding_ = (longlong)vftable;
-  this->m_flushEachWrite = param_2;
-  pFVar1 = fopen(param_1,"wb");
+  this->m_flushEachWrite = flushEachWrite;
+  pFVar1 = fopen(filename,"wb");
   this->m_pFile = (_iobuf *)pFVar1;
   return this;
 }
@@ -1302,10 +1302,10 @@ void __thiscall bfx::FileLogDevice::~FileLogDevice(FileLogDevice *this)
 
 // 1429D5180  WriteBuf  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:820)
 
-void __thiscall bfx::FileLogDevice::WriteBuf(FileLogDevice *this,char *param_1,int param_2)
+void __thiscall bfx::FileLogDevice::WriteBuf(FileLogDevice *this,char *buf,int bufSize)
 
 {
-  fwrite(param_1,1,(longlong)param_2,(FILE *)this->m_pFile);
+  fwrite(buf,1,(longlong)bufSize,(FILE *)this->m_pFile);
   if (this->m_flushEachWrite != false) {
                     /* WARNING: Could not recover jumptable at 0x0001429d51b0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -1321,13 +1321,13 @@ void __thiscall bfx::FileLogDevice::WriteBuf(FileLogDevice *this,char *param_1,i
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-LogOutput * __thiscall bfx::LogOutput::LogOutput(LogOutput *this,LogDevice *param_1)
+LogOutput * __thiscall bfx::LogOutput::LogOutput(LogOutput *this,LogDevice *pLogDevice)
 
 {
   MemoryManager *this_00;
   char *pcVar1;
   
-  this->m_pLogDevice = param_1;
+  this->m_pLogDevice = pLogDevice;
   this_00 = g_pCurInstance->m_pMemoryManager;
   if (this_00->m_debugFlags == 0) {
     pcVar1 = (char *)(**(code **)*this_00->m_pCustomAllocator)(this_00->m_pCustomAllocator,0x4000);
@@ -1371,7 +1371,7 @@ void __thiscall bfx::LogOutput::~LogOutput(LogOutput *this)
 
 // 1429D4D60  PrintToLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:848)
 
-void __thiscall bfx::LogOutput::PrintToLog(LogOutput *this,char *param_1)
+void __thiscall bfx::LogOutput::PrintToLog(LogOutput *this,char *fmt)
 
 {
   int iVar1;
@@ -1379,7 +1379,7 @@ void __thiscall bfx::LogOutput::PrintToLog(LogOutput *this,char *param_1)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf_s(*puVar2,this->m_pVSPrintBuffer,0x4000,param_1,0,local_res18);
+  iVar1 = __stdio_common_vsprintf_s(*puVar2,this->m_pVSPrintBuffer,0x4000,fmt,0,local_res18);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -1390,7 +1390,7 @@ void __thiscall bfx::LogOutput::PrintToLog(LogOutput *this,char *param_1)
 
 // 1429D5220  WriteUInt32  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:865)
 
-void __thiscall bfx::LogOutput::WriteUInt32(LogOutput *this,uint param_1)
+void __thiscall bfx::LogOutput::WriteUInt32(LogOutput *this,uint val)
 
 {
   undefined1 local_res10;
@@ -1398,10 +1398,10 @@ void __thiscall bfx::LogOutput::WriteUInt32(LogOutput *this,uint param_1)
   undefined1 local_res12;
   undefined1 local_res13;
   
-  local_res11 = (undefined1)(param_1 >> 8);
-  local_res10 = (undefined1)param_1;
-  local_res13 = (undefined1)(param_1 >> 0x18);
-  local_res12 = (undefined1)(param_1 >> 0x10);
+  local_res11 = (undefined1)(val >> 8);
+  local_res10 = (undefined1)val;
+  local_res13 = (undefined1)(val >> 0x18);
+  local_res12 = (undefined1)(val >> 0x10);
   (**(code **)*this->m_pLogDevice)(this->m_pLogDevice,&local_res10,4);
   return;
 }
@@ -1409,12 +1409,12 @@ void __thiscall bfx::LogOutput::WriteUInt32(LogOutput *this,uint param_1)
 
 // 1429D51D0  WriteChar  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.cpp:876)
 
-void __thiscall bfx::LogOutput::WriteChar(LogOutput *this,int param_1)
+void __thiscall bfx::LogOutput::WriteChar(LogOutput *this,int val)
 
 {
   undefined1 local_res10 [24];
   
-  local_res10[0] = (undefined1)param_1;
+  local_res10[0] = (undefined1)val;
   (**(code **)*this->m_pLogDevice)(this->m_pLogDevice,local_res10,1);
   return;
 }

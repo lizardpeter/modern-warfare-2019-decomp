@@ -4,14 +4,14 @@
 
 hclObjectSpaceMeshMeshDeformOperator * __thiscall
 hclObjectSpaceMeshMeshDeformOperator::hclObjectSpaceMeshMeshDeformOperator
-          (hclObjectSpaceMeshMeshDeformOperator *this,hclOperatorType param_1)
+          (hclObjectSpaceMeshMeshDeformOperator *this,hclOperatorType type)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x7fffffff;
-  *(hclOperatorType *)((longlong)&this->_padding_ + 4) = param_1;
+  *(hclOperatorType *)((longlong)&this->_padding_ + 4) = type;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x80000000;
@@ -97,7 +97,7 @@ hclObjectSpaceMeshMeshDeformOperator::~hclObjectSpaceMeshMeshDeformOperator
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::getTransformSetUsage
-          (hclObjectSpaceMeshMeshDeformOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclObjectSpaceMeshMeshDeformOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;
@@ -109,8 +109,8 @@ hclObjectSpaceMeshMeshDeformOperator::getTransformSetUsage
 
 void __cdecl
 hclObjectSpaceMeshMeshDeformOperator::_calculateTriangleTransform
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,ScaleNormalBehaviour param_4,
-          hkMatrix4Impl<float> *param_5)
+          (hkVector4f *a,hkVector4f *b,hkVector4f *c,ScaleNormalBehaviour scaleNormalBehaviour,
+          hkMatrix4Impl<float> *matrixOut)
 
 {
   float fVar1;
@@ -133,13 +133,13 @@ hclObjectSpaceMeshMeshDeformOperator::_calculateTriangleTransform
   fVar2 = g_vectorfConstants[0x16].m128_f32[1];
   fVar3 = g_vectorfConstants[0x16].m128_f32[2];
   fVar4 = g_vectorfConstants[0x16].m128_f32[3];
-  if (param_4 == SCALE_NORMAL_IGNORE) {
-    auVar7 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-    auVar9 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-    _Var15._0_4_ = (auVar7._0_4_ + auVar9._0_4_ + (param_3->m_quad).m128_f32[0]) * fVar1;
-    _Var15._4_4_ = (auVar7._4_4_ + auVar9._4_4_ + (param_3->m_quad).m128_f32[1]) * fVar2;
-    _Var15._8_4_ = (auVar7._8_4_ + auVar9._8_4_ + (param_3->m_quad).m128_f32[2]) * fVar3;
-    _Var15._12_4_ = (auVar7._12_4_ + auVar9._12_4_ + (param_3->m_quad).m128_f32[3]) * fVar4;
+  if (scaleNormalBehaviour == SCALE_NORMAL_IGNORE) {
+    auVar7 = *(undefined1 (*) [16])(a->m_quad).m128_f32;
+    auVar9 = *(undefined1 (*) [16])(b->m_quad).m128_f32;
+    _Var15._0_4_ = (auVar7._0_4_ + auVar9._0_4_ + (c->m_quad).m128_f32[0]) * fVar1;
+    _Var15._4_4_ = (auVar7._4_4_ + auVar9._4_4_ + (c->m_quad).m128_f32[1]) * fVar2;
+    _Var15._8_4_ = (auVar7._8_4_ + auVar9._8_4_ + (c->m_quad).m128_f32[2]) * fVar3;
+    _Var15._12_4_ = (auVar7._12_4_ + auVar9._12_4_ + (c->m_quad).m128_f32[3]) * fVar4;
     auVar8 = vsubps_avx(auVar7,(undefined1  [16])_Var15);
     auVar11 = vsubps_avx(auVar9,(undefined1  [16])_Var15);
     auVar7 = vshufps_avx(auVar11,auVar11,0xc9);
@@ -160,23 +160,24 @@ hclObjectSpaceMeshMeshDeformOperator::_calculateTriangleTransform
     auVar7 = vcmpps_avx(auVar7,auVar6,2);
     _Var5 = (__m128)vblendps_avx(auVar8,auVar6,8);
     _Var13 = (__m128)vblendps_avx(auVar11,auVar6,8);
-    (param_5->m_col2).m_quad.m128_f32[0] = (float)(~auVar7._0_4_ & auVar9._0_4_) * auVar12._0_4_;
-    (param_5->m_col2).m_quad.m128_f32[1] = (float)(~auVar7._4_4_ & auVar9._4_4_) * auVar12._4_4_;
-    (param_5->m_col2).m_quad.m128_f32[2] = (float)(~auVar7._8_4_ & auVar9._8_4_) * auVar12._8_4_;
-    (param_5->m_col2).m_quad.m128_f32[3] = (float)(~auVar7._12_4_ & auVar9._12_4_) * auVar12._12_4_;
-    (param_5->m_col3).m_quad = _Var15;
-    (param_5->m_col0).m_quad = _Var5;
-    (param_5->m_col1).m_quad = _Var13;
-    _Var5.m128_f32 = (float  [4])vblendps_avx((param_5->m_col2).m_quad,auVar6,8);
+    (matrixOut->m_col2).m_quad.m128_f32[0] = (float)(~auVar7._0_4_ & auVar9._0_4_) * auVar12._0_4_;
+    (matrixOut->m_col2).m_quad.m128_f32[1] = (float)(~auVar7._4_4_ & auVar9._4_4_) * auVar12._4_4_;
+    (matrixOut->m_col2).m_quad.m128_f32[2] = (float)(~auVar7._8_4_ & auVar9._8_4_) * auVar12._8_4_;
+    (matrixOut->m_col2).m_quad.m128_f32[3] =
+         (float)(~auVar7._12_4_ & auVar9._12_4_) * auVar12._12_4_;
+    (matrixOut->m_col3).m_quad = _Var15;
+    (matrixOut->m_col0).m_quad = _Var5;
+    (matrixOut->m_col1).m_quad = _Var13;
+    _Var5.m128_f32 = (float  [4])vblendps_avx((matrixOut->m_col2).m_quad,auVar6,8);
   }
   else {
-    if (param_4 == SCALE_NORMAL_APPLY) {
-      auVar7 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-      auVar9 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-      _Var13._0_4_ = (auVar7._0_4_ + auVar9._0_4_ + (param_3->m_quad).m128_f32[0]) * fVar1;
-      _Var13._4_4_ = (auVar7._4_4_ + auVar9._4_4_ + (param_3->m_quad).m128_f32[1]) * fVar2;
-      _Var13._8_4_ = (auVar7._8_4_ + auVar9._8_4_ + (param_3->m_quad).m128_f32[2]) * fVar3;
-      _Var13._12_4_ = (auVar7._12_4_ + auVar9._12_4_ + (param_3->m_quad).m128_f32[3]) * fVar4;
+    if (scaleNormalBehaviour == SCALE_NORMAL_APPLY) {
+      auVar7 = *(undefined1 (*) [16])(a->m_quad).m128_f32;
+      auVar9 = *(undefined1 (*) [16])(b->m_quad).m128_f32;
+      _Var13._0_4_ = (auVar7._0_4_ + auVar9._0_4_ + (c->m_quad).m128_f32[0]) * fVar1;
+      _Var13._4_4_ = (auVar7._4_4_ + auVar9._4_4_ + (c->m_quad).m128_f32[1]) * fVar2;
+      _Var13._8_4_ = (auVar7._8_4_ + auVar9._8_4_ + (c->m_quad).m128_f32[2]) * fVar3;
+      _Var13._12_4_ = (auVar7._12_4_ + auVar9._12_4_ + (c->m_quad).m128_f32[3]) * fVar4;
       auVar12 = vsubps_avx(auVar7,(undefined1  [16])_Var13);
       auVar9 = vsubps_avx(auVar9,(undefined1  [16])_Var13);
       auVar7 = vshufps_avx(auVar9,auVar9,0xc9);
@@ -192,21 +193,21 @@ hclObjectSpaceMeshMeshDeformOperator::_calculateTriangleTransform
       auVar7 = vsubps_avx(auVar11,auVar8);
       _Var5 = (__m128)vshufps_avx(auVar7,auVar7,0xc9);
       auVar7 = ZEXT416(0) << 0x20;
-      (param_5->m_col2).m_quad = _Var5;
+      (matrixOut->m_col2).m_quad = _Var5;
       _Var5 = (__m128)vblendps_avx(auVar12,auVar7,8);
-      (param_5->m_col3).m_quad = _Var13;
+      (matrixOut->m_col3).m_quad = _Var13;
       _Var13 = (__m128)vblendps_avx(auVar9,auVar7,8);
     }
     else {
-      if (param_4 != SCALE_NORMAL_INVERT) {
+      if (scaleNormalBehaviour != SCALE_NORMAL_INVERT) {
         return;
       }
-      auVar7 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-      auVar9 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-      _Var14._0_4_ = (auVar7._0_4_ + auVar9._0_4_ + (param_3->m_quad).m128_f32[0]) * fVar1;
-      _Var14._4_4_ = (auVar7._4_4_ + auVar9._4_4_ + (param_3->m_quad).m128_f32[1]) * fVar2;
-      _Var14._8_4_ = (auVar7._8_4_ + auVar9._8_4_ + (param_3->m_quad).m128_f32[2]) * fVar3;
-      _Var14._12_4_ = (auVar7._12_4_ + auVar9._12_4_ + (param_3->m_quad).m128_f32[3]) * fVar4;
+      auVar7 = *(undefined1 (*) [16])(a->m_quad).m128_f32;
+      auVar9 = *(undefined1 (*) [16])(b->m_quad).m128_f32;
+      _Var14._0_4_ = (auVar7._0_4_ + auVar9._0_4_ + (c->m_quad).m128_f32[0]) * fVar1;
+      _Var14._4_4_ = (auVar7._4_4_ + auVar9._4_4_ + (c->m_quad).m128_f32[1]) * fVar2;
+      _Var14._8_4_ = (auVar7._8_4_ + auVar9._8_4_ + (c->m_quad).m128_f32[2]) * fVar3;
+      _Var14._12_4_ = (auVar7._12_4_ + auVar9._12_4_ + (c->m_quad).m128_f32[3]) * fVar4;
       auVar8 = vsubps_avx(auVar7,(undefined1  [16])_Var14);
       auVar11 = vsubps_avx(auVar9,(undefined1  [16])_Var14);
       auVar7 = vshufps_avx(auVar11,auVar11,0xc9);
@@ -224,22 +225,22 @@ hclObjectSpaceMeshMeshDeformOperator::_calculateTriangleTransform
       auVar7 = vdpps_avx(auVar12,auVar12,0x7f);
       auVar9 = vrcpps_avx(auVar7);
       auVar7 = ZEXT416(0) << 0x20;
-      (param_5->m_col2).m_quad.m128_f32[0] = auVar9._0_4_ * auVar12._0_4_;
-      (param_5->m_col2).m_quad.m128_f32[1] = auVar9._4_4_ * auVar12._4_4_;
-      (param_5->m_col2).m_quad.m128_f32[2] = auVar9._8_4_ * auVar12._8_4_;
-      (param_5->m_col2).m_quad.m128_f32[3] = auVar9._12_4_ * auVar12._12_4_;
+      (matrixOut->m_col2).m_quad.m128_f32[0] = auVar9._0_4_ * auVar12._0_4_;
+      (matrixOut->m_col2).m_quad.m128_f32[1] = auVar9._4_4_ * auVar12._4_4_;
+      (matrixOut->m_col2).m_quad.m128_f32[2] = auVar9._8_4_ * auVar12._8_4_;
+      (matrixOut->m_col2).m_quad.m128_f32[3] = auVar9._12_4_ * auVar12._12_4_;
       _Var5 = (__m128)vblendps_avx(auVar8,auVar7,8);
-      (param_5->m_col3).m_quad = _Var14;
+      (matrixOut->m_col3).m_quad = _Var14;
       _Var13 = (__m128)vblendps_avx(auVar11,auVar7,8);
     }
-    (param_5->m_col0).m_quad = _Var5;
-    (param_5->m_col1).m_quad = _Var13;
-    _Var5.m128_f32 = (float  [4])vblendps_avx((param_5->m_col2).m_quad,auVar7,8);
+    (matrixOut->m_col0).m_quad = _Var5;
+    (matrixOut->m_col1).m_quad = _Var13;
+    _Var5.m128_f32 = (float  [4])vblendps_avx((matrixOut->m_col2).m_quad,auVar7,8);
   }
-  (param_5->m_col2).m_quad = _Var5;
+  (matrixOut->m_col2).m_quad = _Var5;
   _Var5.m128_f32 =
-       (float  [4])vblendps_avx((param_5->m_col3).m_quad,g_vectorfConstants[6].m128_f32,8);
-  (param_5->m_col3).m_quad = _Var5;
+       (float  [4])vblendps_avx((matrixOut->m_col3).m_quad,g_vectorfConstants[6].m128_f32,8);
+  (matrixOut->m_col3).m_quad = _Var5;
   return;
 }
 
@@ -250,8 +251,8 @@ hclObjectSpaceMeshMeshDeformOperator::_calculateTriangleTransform
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodAPPLY>
-          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *param_1,
-          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *param_2)
+          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *inputMesh,
+          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *triangleTransforms)
 
 {
   float *pfVar1;
@@ -282,10 +283,10 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodAPPLY>
   }
   uVar5 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
   puVar14 = (ushort *)0x0;
-  puVar12 = (param_1->m_triangles).m_bufferStart;
-  pvVar6 = (param_1->m_positions).m_bufferStart;
+  puVar12 = (inputMesh->m_triangles).m_bufferStart;
+  pvVar6 = (inputMesh->m_positions).m_bufferStart;
   if (uVar5 == 0) {
-    uVar5 = (param_1->m_triangles).m_numElements;
+    uVar5 = (inputMesh->m_triangles).m_numElements;
     if (uVar5 != 0) {
       auVar21 = ZEXT816(0);
       do {
@@ -294,7 +295,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodAPPLY>
         puVar9 = puVar12 + 2;
         puVar12 = puVar12 + 3;
         auVar2 = *(undefined1 (*) [16])((longlong)pvVar6 + (ulonglong)uVar4 * 0x10);
-        pauVar10 = (undefined1 (*) [16])((longlong)(int)puVar14 * 0x40 + *(longlong *)param_2);
+        pauVar10 = (undefined1 (*) [16])
+                   ((longlong)(int)puVar14 * 0x40 + *(longlong *)triangleTransforms);
         uVar13 = (int)puVar14 + 1;
         puVar14 = (ushort *)(ulonglong)uVar13;
         auVar3 = *(undefined1 (*) [16])((longlong)pvVar6 + (ulonglong)*puVar11 * 0x10);
@@ -340,7 +342,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodAPPLY>
     puVar9 = puVar14;
     do {
       uVar13 = (uint)puVar9;
-      pauVar10 = (undefined1 (*) [16])((longlong)(int)uVar13 * 0x40 + *(longlong *)param_2);
+      pauVar10 = (undefined1 (*) [16])
+                 ((longlong)(int)uVar13 * 0x40 + *(longlong *)triangleTransforms);
       auVar2 = *(undefined1 (*) [16])((longlong)pvVar6 + (ulonglong)puVar11[1] * 0x10);
       auVar3 = *(undefined1 (*) [16])((longlong)pvVar6 + (ulonglong)*puVar11 * 0x10);
       pfVar1 = (float *)((longlong)pvVar6 + (ulonglong)puVar11[2] * 0x10);
@@ -401,8 +404,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodAPPLY>
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodIGNORE>
-          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *param_1,
-          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *param_2)
+          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *inputMesh,
+          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *triangleTransforms)
 
 {
   float *pfVar1;
@@ -432,10 +435,10 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodIGNORE>
   }
   uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
   puVar13 = (ushort *)0x0;
-  puVar11 = (param_1->m_triangles).m_bufferStart;
-  pvVar5 = (param_1->m_positions).m_bufferStart;
+  puVar11 = (inputMesh->m_triangles).m_bufferStart;
+  pvVar5 = (inputMesh->m_positions).m_bufferStart;
   if (uVar4 == 0) {
-    uVar4 = (param_1->m_triangles).m_numElements;
+    uVar4 = (inputMesh->m_triangles).m_numElements;
     if (uVar4 != 0) {
       auVar20 = ZEXT816(0);
       do {
@@ -444,7 +447,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodIGNORE>
         puVar8 = puVar11 + 2;
         puVar11 = puVar11 + 3;
         auVar2 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)uVar3 * 0x10);
-        pauVar9 = (undefined1 (*) [16])((longlong)(int)puVar13 * 0x40 + *(longlong *)param_2);
+        pauVar9 = (undefined1 (*) [16])
+                  ((longlong)(int)puVar13 * 0x40 + *(longlong *)triangleTransforms);
         uVar12 = (int)puVar13 + 1;
         puVar13 = (ushort *)(ulonglong)uVar12;
         auVar15 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)*puVar10 * 0x10);
@@ -496,7 +500,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodIGNORE>
     puVar8 = puVar13;
     do {
       uVar12 = (uint)puVar8;
-      pauVar9 = (undefined1 (*) [16])((longlong)(int)uVar12 * 0x40 + *(longlong *)param_2);
+      pauVar9 = (undefined1 (*) [16])
+                ((longlong)(int)uVar12 * 0x40 + *(longlong *)triangleTransforms);
       auVar2 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)puVar10[1] * 0x10);
       auVar15 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)*puVar10 * 0x10);
       pfVar1 = (float *)((longlong)pvVar5 + (ulonglong)puVar10[2] * 0x10);
@@ -563,8 +568,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodIGNORE>
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodINVERT>
-          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *param_1,
-          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *param_2)
+          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *inputMesh,
+          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *triangleTransforms)
 
 {
   float *pfVar1;
@@ -594,10 +599,10 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodINVERT>
   }
   uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
   puVar13 = (ushort *)0x0;
-  puVar11 = (param_1->m_triangles).m_bufferStart;
-  pvVar5 = (param_1->m_positions).m_bufferStart;
+  puVar11 = (inputMesh->m_triangles).m_bufferStart;
+  pvVar5 = (inputMesh->m_positions).m_bufferStart;
   if (uVar4 == 0) {
-    uVar4 = (param_1->m_triangles).m_numElements;
+    uVar4 = (inputMesh->m_triangles).m_numElements;
     if (uVar4 != 0) {
       auVar20 = ZEXT816(0);
       do {
@@ -606,7 +611,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodINVERT>
         puVar8 = puVar11 + 2;
         puVar11 = puVar11 + 3;
         auVar2 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)uVar3 * 0x10);
-        pauVar9 = (undefined1 (*) [16])((longlong)(int)puVar13 * 0x40 + *(longlong *)param_2);
+        pauVar9 = (undefined1 (*) [16])
+                  ((longlong)(int)puVar13 * 0x40 + *(longlong *)triangleTransforms);
         uVar12 = (int)puVar13 + 1;
         puVar13 = (ushort *)(ulonglong)uVar12;
         auVar15 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)*puVar10 * 0x10);
@@ -657,7 +663,8 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodINVERT>
     puVar8 = puVar13;
     do {
       uVar12 = (uint)puVar8;
-      pauVar9 = (undefined1 (*) [16])((longlong)(int)uVar12 * 0x40 + *(longlong *)param_2);
+      pauVar9 = (undefined1 (*) [16])
+                ((longlong)(int)uVar12 * 0x40 + *(longlong *)triangleTransforms);
       auVar2 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)puVar10[1] * 0x10);
       auVar15 = *(undefined1 (*) [16])((longlong)pvVar5 + (ulonglong)*puVar10 * 0x10);
       pfVar1 = (float *)((longlong)pvVar5 + (ulonglong)puVar10[2] * 0x10);
@@ -725,9 +732,9 @@ hclObjectSpaceMeshMeshDeformOperator::_buildTriangleTransforms<MethodINVERT>
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::buildTriangleTransforms
-          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *param_1,
-          hkMatrix4Impl<float> *param_2,
-          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,hclBuffer *inputMesh,
+          hkMatrix4Impl<float> *outputMeshFromWorld,
+          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *triangleTransforms)
 
 {
   undefined1 auVar1 [16];
@@ -770,34 +777,34 @@ hclObjectSpaceMeshMeshDeformOperator::buildTriangleTransforms
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
   uVar5 = (this->m_scaleNormalBehaviour).m_storage;
   if (uVar5 == 0) {
-    _buildTriangleTransforms<MethodIGNORE>(this,param_1,param_3);
+    _buildTriangleTransforms<MethodIGNORE>(this,inputMesh,triangleTransforms);
   }
   else if (uVar5 == 2) {
-    _buildTriangleTransforms<MethodINVERT>(this,param_1,param_3);
+    _buildTriangleTransforms<MethodINVERT>(this,inputMesh,triangleTransforms);
   }
   else {
-    _buildTriangleTransforms<MethodAPPLY>(this,param_1,param_3);
+    _buildTriangleTransforms<MethodAPPLY>(this,inputMesh,triangleTransforms);
   }
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtBuild Composite Matrices");
   }
-  auVar1 = *(undefined1 (*) [16])&(param_1->m_worldFromMesh).m_col0;
-  auVar3 = *(undefined1 (*) [16])&(param_1->m_worldFromMesh).m_col1;
-  fVar9 = (param_2->m_col0).m_quad.m128_f32[0];
-  fVar10 = (param_2->m_col0).m_quad.m128_f32[1];
-  fVar11 = (param_2->m_col0).m_quad.m128_f32[2];
-  fVar12 = (param_2->m_col0).m_quad.m128_f32[3];
-  fVar13 = (param_2->m_col1).m_quad.m128_f32[0];
-  fVar14 = (param_2->m_col1).m_quad.m128_f32[1];
-  fVar15 = (param_2->m_col1).m_quad.m128_f32[2];
-  fVar16 = (param_2->m_col1).m_quad.m128_f32[3];
-  fVar17 = (param_2->m_col2).m_quad.m128_f32[0];
-  fVar18 = (param_2->m_col2).m_quad.m128_f32[1];
-  fVar19 = (param_2->m_col2).m_quad.m128_f32[2];
-  fVar20 = (param_2->m_col2).m_quad.m128_f32[3];
-  auVar2 = *(undefined1 (*) [16])&(param_1->m_worldFromMesh).m_col2;
-  auVar4 = *(undefined1 (*) [16])&(param_1->m_worldFromMesh).m_col3;
+  auVar1 = *(undefined1 (*) [16])&(inputMesh->m_worldFromMesh).m_col0;
+  auVar3 = *(undefined1 (*) [16])&(inputMesh->m_worldFromMesh).m_col1;
+  fVar9 = (outputMeshFromWorld->m_col0).m_quad.m128_f32[0];
+  fVar10 = (outputMeshFromWorld->m_col0).m_quad.m128_f32[1];
+  fVar11 = (outputMeshFromWorld->m_col0).m_quad.m128_f32[2];
+  fVar12 = (outputMeshFromWorld->m_col0).m_quad.m128_f32[3];
+  fVar13 = (outputMeshFromWorld->m_col1).m_quad.m128_f32[0];
+  fVar14 = (outputMeshFromWorld->m_col1).m_quad.m128_f32[1];
+  fVar15 = (outputMeshFromWorld->m_col1).m_quad.m128_f32[2];
+  fVar16 = (outputMeshFromWorld->m_col1).m_quad.m128_f32[3];
+  fVar17 = (outputMeshFromWorld->m_col2).m_quad.m128_f32[0];
+  fVar18 = (outputMeshFromWorld->m_col2).m_quad.m128_f32[1];
+  fVar19 = (outputMeshFromWorld->m_col2).m_quad.m128_f32[2];
+  fVar20 = (outputMeshFromWorld->m_col2).m_quad.m128_f32[3];
+  auVar2 = *(undefined1 (*) [16])&(inputMesh->m_worldFromMesh).m_col2;
+  auVar4 = *(undefined1 (*) [16])&(inputMesh->m_worldFromMesh).m_col3;
   auVar6 = vshufps_avx(auVar1,auVar1,0);
   auVar7 = vshufps_avx(auVar1,auVar1,0x55);
   auVar8 = vshufps_avx(auVar1,auVar1,0xaa);
@@ -822,18 +829,18 @@ hclObjectSpaceMeshMeshDeformOperator::buildTriangleTransforms
   auVar6 = vshufps_avx(auVar4,auVar4,0);
   auVar7 = vshufps_avx(auVar4,auVar4,0x55);
   auVar8 = vshufps_avx(auVar4,auVar4,0xaa);
-  local_88 = auVar6._0_4_ * fVar9 + (param_2->m_col3).m_quad.m128_f32[0] + auVar7._0_4_ * fVar13 +
-             auVar8._0_4_ * fVar17;
-  fStack_84 = auVar6._4_4_ * fVar10 + (param_2->m_col3).m_quad.m128_f32[1] + auVar7._4_4_ * fVar14 +
-              auVar8._4_4_ * fVar18;
-  fStack_80 = auVar6._8_4_ * fVar11 + (param_2->m_col3).m_quad.m128_f32[2] + auVar7._8_4_ * fVar15 +
-              auVar8._8_4_ * fVar19;
-  fStack_7c = auVar6._12_4_ * fVar12 + (param_2->m_col3).m_quad.m128_f32[3] + auVar7._12_4_ * fVar16
-              + auVar8._12_4_ * fVar20;
+  local_88 = auVar6._0_4_ * fVar9 + (outputMeshFromWorld->m_col3).m_quad.m128_f32[0] +
+             auVar7._0_4_ * fVar13 + auVar8._0_4_ * fVar17;
+  fStack_84 = auVar6._4_4_ * fVar10 + (outputMeshFromWorld->m_col3).m_quad.m128_f32[1] +
+              auVar7._4_4_ * fVar14 + auVar8._4_4_ * fVar18;
+  fStack_80 = auVar6._8_4_ * fVar11 + (outputMeshFromWorld->m_col3).m_quad.m128_f32[2] +
+              auVar7._8_4_ * fVar15 + auVar8._8_4_ * fVar19;
+  fStack_7c = auVar6._12_4_ * fVar12 + (outputMeshFromWorld->m_col3).m_quad.m128_f32[3] +
+              auVar7._12_4_ * fVar16 + auVar8._12_4_ * fVar20;
   hclObjectSpaceDeformer::_buildCompositeMatricesCpu
-            ((hkMatrix4Impl<float> *)&local_b8,*(hkMatrix4Impl<float> **)param_3,
+            ((hkMatrix4Impl<float> *)&local_b8,*(hkMatrix4Impl<float> **)triangleTransforms,
              *(hkMatrix4Impl<float> **)&this->m_triangleFromMeshTransforms,
-             *(uint *)&param_3->field_0x8,*(hkMatrix4Impl<float> **)param_3);
+             *(uint *)&triangleTransforms->field_0x8,*(hkMatrix4Impl<float> **)triangleTransforms);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }

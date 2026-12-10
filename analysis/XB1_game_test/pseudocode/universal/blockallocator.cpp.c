@@ -2,7 +2,7 @@
 
 // 141803000  NOWARN_UNUSED_VARIABLE<BlockMemoryPool_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<BlockMemoryPool_const_*>(BlockMemoryPool **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<BlockMemoryPool_const_*>(BlockMemoryPool **__formal)
 
 {
   return;
@@ -24,54 +24,54 @@ BlockMemoryPool * __thiscall BlockMemoryPool::BlockMemoryPool(BlockMemoryPool *t
 
 // 1418038A0  BlockMemMan_Init  (universal/blockallocator.cpp:190)
 
-void __cdecl BlockMemMan_Init(BlockMemoryPool *param_1)
+void __cdecl BlockMemMan_Init(BlockMemoryPool *blockpool)
 
 {
   void *pvVar1;
   int *piVar2;
   uint uVar3;
   
-  if (param_1 == (BlockMemoryPool *)0x0) {
+  if (blockpool == (BlockMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(blockpool)","%s");
   }
-  if (param_1->pool == (void *)0x0) {
+  if (blockpool->pool == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"(blockpool->pool)","%s");
   }
-  if (param_1->alignment == 0) {
+  if (blockpool->alignment == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"(blockpool->alignment)","%s");
   }
-  if ((param_1->alignment & param_1->alignment - 1) != 0) {
+  if ((blockpool->alignment & blockpool->alignment - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( blockpool->alignment ))","%s");
   }
-  uVar3 = param_1->alignment;
+  uVar3 = blockpool->alignment;
   if (uVar3 < 5) {
     uVar3 = 4;
-    param_1->alignment = 4;
+    blockpool->alignment = 4;
   }
-  param_1->headerSize = uVar3;
-  uVar3 = param_1->poolSize;
-  pvVar1 = param_1->pool;
+  blockpool->headerSize = uVar3;
+  uVar3 = blockpool->poolSize;
+  pvVar1 = blockpool->pool;
   *(undefined8 *)(((ulonglong)uVar3 - 0xc) + (longlong)pvVar1) = 0;
   *(undefined4 *)(((ulonglong)uVar3 - 4) + (longlong)pvVar1) = 0;
-  piVar2 = param_1->pool;
-  *piVar2 = param_1->poolSize - 0xc;
-  piVar2[1] = param_1->poolSize - 0xc;
-  piVar2[2] = param_1->poolSize - 0xc;
+  piVar2 = blockpool->pool;
+  *piVar2 = blockpool->poolSize - 0xc;
+  piVar2[1] = blockpool->poolSize - 0xc;
+  piVar2[2] = blockpool->poolSize - 0xc;
   return;
 }
 
 
 // 141803040  BlockMemMan_Allocate  (universal/blockallocator.cpp:228)
 
-void * __cdecl BlockMemMan_Allocate(ulong64 param_1,BlockMemoryPool *param_2)
+void * __cdecl BlockMemMan_Allocate(ulong64 amountOfMemoryToAllocate,BlockMemoryPool *blockpool)
 
 {
   uint *puVar1;
@@ -84,26 +84,26 @@ void * __cdecl BlockMemMan_Allocate(ulong64 param_1,BlockMemoryPool *param_2)
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == 0) {
+  if (amountOfMemoryToAllocate == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(amountOfMemoryToAllocate)","%s");
   }
-  if (param_2->pool == (void *)0x0) {
+  if (blockpool->pool == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(blockpool->pool)","%s");
   }
-  if (param_2->alignment == 0) {
+  if (blockpool->alignment == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"(blockpool->alignment)","%s");
   }
-  pvVar3 = param_2->pool;
-  uVar8 = (ulonglong)(param_2->alignment - 1);
-  uVar8 = (param_1 + uVar8 & ~uVar8) + (ulonglong)param_2->headerSize;
-  uVar7 = *(uint *)(((ulonglong)param_2->poolSize - 8) + (longlong)pvVar3);
-  puVar2 = (uint *)(((ulonglong)param_2->poolSize - 0xc) + (longlong)pvVar3);
+  pvVar3 = blockpool->pool;
+  uVar8 = (ulonglong)(blockpool->alignment - 1);
+  uVar8 = (amountOfMemoryToAllocate + uVar8 & ~uVar8) + (ulonglong)blockpool->headerSize;
+  uVar7 = *(uint *)(((ulonglong)blockpool->poolSize - 8) + (longlong)pvVar3);
+  puVar2 = (uint *)(((ulonglong)blockpool->poolSize - 0xc) + (longlong)pvVar3);
   while( true ) {
     puVar5 = (uint *)((ulonglong)uVar7 + (longlong)pvVar3);
     if (puVar5 == puVar2) {
@@ -120,7 +120,7 @@ void * __cdecl BlockMemMan_Allocate(ulong64 param_1,BlockMemoryPool *param_2)
   uVar6 = (ulonglong)puVar5[2];
   uVar9 = puVar5[2] - uVar8;
   if (0xb < uVar9) {
-    pvVar3 = param_2->pool;
+    pvVar3 = blockpool->pool;
     puVar1 = (uint *)((longlong)puVar5 + uVar8);
     uVar7 = puVar2[1];
     while ((puVar4 = (uint *)((ulonglong)uVar7 + (longlong)pvVar3), puVar4 != puVar2 &&
@@ -146,13 +146,13 @@ void * __cdecl BlockMemMan_Allocate(ulong64 param_1,BlockMemoryPool *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"(h->length == actualSize)","%s");
   }
-  return (void *)((ulonglong)param_2->headerSize + (longlong)puVar5);
+  return (void *)((ulonglong)blockpool->headerSize + (longlong)puVar5);
 }
 
 
 // 141803300  BlockMemMan_Free  (universal/blockallocator.cpp:304)
 
-void __cdecl BlockMemMan_Free(void *param_1,BlockMemoryPool *param_2)
+void __cdecl BlockMemMan_Free(void *memPointerToFree,BlockMemoryPool *blockpool)
 
 {
   uint *puVar1;
@@ -164,19 +164,19 @@ void __cdecl BlockMemMan_Free(void *param_1,BlockMemoryPool *param_2)
   uint uVar7;
   uint *puVar8;
   
-  if (param_1 == (void *)0x0) {
+  if (memPointerToFree == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"(memPointerToFree)","%s");
   }
-  pvVar6 = param_2->pool;
-  puVar2 = (uint *)(((ulonglong)param_2->poolSize - 0xc) + (longlong)pvVar6);
-  if ((param_1 < pvVar6) || (puVar2 <= param_1)) {
+  pvVar6 = blockpool->pool;
+  puVar2 = (uint *)(((ulonglong)blockpool->poolSize - 0xc) + (longlong)pvVar6);
+  if ((memPointerToFree < pvVar6) || (puVar2 <= memPointerToFree)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(!bBadFree)","%s");
   }
-  puVar8 = (uint *)((longlong)param_1 - (ulonglong)param_2->headerSize);
+  puVar8 = (uint *)((longlong)memPointerToFree - (ulonglong)blockpool->headerSize);
   puVar5 = (uint *)((ulonglong)puVar2[1] + (longlong)pvVar6);
   uVar7 = *puVar8;
   puVar4 = puVar5;
@@ -204,7 +204,7 @@ void __cdecl BlockMemMan_Free(void *param_1,BlockMemoryPool *param_2)
   puVar8[2] = uVar7;
   puVar4 = puVar8;
 LAB_1418033f0:
-  pvVar6 = param_2->pool;
+  pvVar6 = blockpool->pool;
   puVar5 = (uint *)((ulonglong)puVar2[1] + (longlong)pvVar6);
   if (puVar5 != puVar2) {
     do {
@@ -213,10 +213,10 @@ LAB_1418033f0:
     } while (puVar5 != puVar2);
     if (puVar5 != puVar2) {
       puVar4[2] = puVar5[2] + puVar4[2];
-      pvVar6 = param_2->pool;
+      pvVar6 = blockpool->pool;
       *(uint *)((ulonglong)*puVar5 + 4 + (longlong)pvVar6) = puVar5[1];
       *(uint *)((ulonglong)puVar5[1] + (longlong)pvVar6) = *puVar5;
-      pvVar6 = param_2->pool;
+      pvVar6 = blockpool->pool;
     }
   }
   puVar5 = (uint *)((ulonglong)puVar4[1] + (longlong)pvVar6);
@@ -225,7 +225,7 @@ LAB_1418033f0:
   }
   *(uint *)((ulonglong)*puVar4 + 4 + (longlong)pvVar6) = puVar4[1];
   *(uint *)((ulonglong)puVar4[1] + (longlong)pvVar6) = *puVar4;
-  pvVar6 = param_2->pool;
+  pvVar6 = blockpool->pool;
   puVar5 = (uint *)((ulonglong)puVar2[1] + (longlong)pvVar6);
   if (puVar5 != puVar2) {
     do {
@@ -244,16 +244,16 @@ LAB_1418033f0:
 
 // 141803A30  BlockMemMan_PointerInRange  (universal/blockallocator.cpp:386)
 
-bool __cdecl BlockMemMan_PointerInRange(void *param_1,BlockMemoryPool *param_2)
+bool __cdecl BlockMemMan_PointerInRange(void *memPointer,BlockMemoryPool *blockpool)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (memPointer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"(memPointer)","%s");
   }
-  if ((param_2->pool <= param_1) &&
-     (param_1 < (void *)(((ulonglong)param_2->poolSize - 0xc) + (longlong)param_2->pool))) {
+  if ((blockpool->pool <= memPointer) &&
+     (memPointer < (void *)(((ulonglong)blockpool->poolSize - 0xc) + (longlong)blockpool->pool))) {
     return false;
   }
   return true;
@@ -262,7 +262,7 @@ bool __cdecl BlockMemMan_PointerInRange(void *param_1,BlockMemoryPool *param_2)
 
 // 1418035A0  BlockMemMan_GetFreeRemaining  (universal/blockallocator.cpp:399)
 
-uint __cdecl BlockMemMan_GetFreeRemaining(BlockMemoryPool *param_1)
+uint __cdecl BlockMemMan_GetFreeRemaining(BlockMemoryPool *blockpool)
 
 {
   uint uVar1;
@@ -270,21 +270,21 @@ uint __cdecl BlockMemMan_GetFreeRemaining(BlockMemoryPool *param_1)
   longlong lVar3;
   uint uVar4;
   
-  if (param_1 == (BlockMemoryPool *)0x0) {
+  if (blockpool == (BlockMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(blockpool)","%s");
   }
-  if (param_1->pool == (void *)0x0) {
+  if (blockpool->pool == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(blockpool->pool)","%s");
   }
-  pvVar2 = param_1->pool;
+  pvVar2 = blockpool->pool;
   uVar4 = 0;
-  uVar1 = *(uint *)(((ulonglong)param_1->poolSize - 8) + (longlong)pvVar2);
+  uVar1 = *(uint *)(((ulonglong)blockpool->poolSize - 8) + (longlong)pvVar2);
   while (lVar3 = (ulonglong)uVar1 + (longlong)pvVar2,
-        lVar3 != ((ulonglong)param_1->poolSize - 0xc) + (longlong)pvVar2) {
+        lVar3 != ((ulonglong)blockpool->poolSize - 0xc) + (longlong)pvVar2) {
     uVar4 = uVar4 + *(int *)(lVar3 + 8);
     uVar1 = *(uint *)(lVar3 + 4);
   }
@@ -294,7 +294,7 @@ uint __cdecl BlockMemMan_GetFreeRemaining(BlockMemoryPool *param_1)
 
 // 1418037A0  BlockMemMan_GetlargestFree  (universal/blockallocator.cpp:424)
 
-uint __cdecl BlockMemMan_GetlargestFree(BlockMemoryPool *param_1)
+uint __cdecl BlockMemMan_GetlargestFree(BlockMemoryPool *blockpool)
 
 {
   longlong lVar1;
@@ -303,24 +303,24 @@ uint __cdecl BlockMemMan_GetlargestFree(BlockMemoryPool *param_1)
   uint uVar4;
   longlong lVar5;
   
-  if (param_1 == (BlockMemoryPool *)0x0) {
+  if (blockpool == (BlockMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(blockpool)","%s");
   }
-  if (param_1->pool == (void *)0x0) {
+  if (blockpool->pool == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x1af,
                        ASSERT_TYPE_ASSERT,"(blockpool->pool)","%s");
   }
-  pvVar2 = param_1->pool;
-  lVar1 = ((ulonglong)param_1->poolSize - 0xc) + (longlong)pvVar2;
-  lVar5 = (ulonglong)*(uint *)(((ulonglong)param_1->poolSize - 8) + (longlong)pvVar2) +
+  pvVar2 = blockpool->pool;
+  lVar1 = ((ulonglong)blockpool->poolSize - 0xc) + (longlong)pvVar2;
+  lVar5 = (ulonglong)*(uint *)(((ulonglong)blockpool->poolSize - 8) + (longlong)pvVar2) +
           (longlong)pvVar2;
   uVar3 = 0;
   if (lVar5 != lVar1) {
     do {
-      uVar4 = *(int *)(lVar5 + 8) - param_1->headerSize;
+      uVar4 = *(int *)(lVar5 + 8) - blockpool->headerSize;
       if ((int)uVar3 < (int)uVar4) {
         uVar3 = uVar4;
       }
@@ -333,7 +333,7 @@ uint __cdecl BlockMemMan_GetlargestFree(BlockMemoryPool *param_1)
 
 // 1418036A0  BlockMemMan_GetSmallestFree  (universal/blockallocator.cpp:453)
 
-uint __cdecl BlockMemMan_GetSmallestFree(BlockMemoryPool *param_1)
+uint __cdecl BlockMemMan_GetSmallestFree(BlockMemoryPool *blockpool)
 
 {
   longlong lVar1;
@@ -342,24 +342,24 @@ uint __cdecl BlockMemMan_GetSmallestFree(BlockMemoryPool *param_1)
   longlong lVar4;
   uint uVar5;
   
-  if (param_1 == (BlockMemoryPool *)0x0) {
+  if (blockpool == (BlockMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x1cb,
                        ASSERT_TYPE_ASSERT,"(blockpool)","%s");
   }
-  if (param_1->pool == (void *)0x0) {
+  if (blockpool->pool == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\blockallocator.cpp",0x1cc,
                        ASSERT_TYPE_ASSERT,"(blockpool->pool)","%s");
   }
-  pvVar2 = param_1->pool;
-  uVar5 = param_1->poolSize;
+  pvVar2 = blockpool->pool;
+  uVar5 = blockpool->poolSize;
   uVar3 = (ulonglong)uVar5;
   lVar1 = (uVar3 - 0xc) + (longlong)pvVar2;
   lVar4 = (ulonglong)*(uint *)((uVar3 - 8) + (longlong)pvVar2) + (longlong)pvVar2;
   if (lVar4 != lVar1) {
     do {
-      uVar5 = *(int *)(lVar4 + 8) - param_1->headerSize;
+      uVar5 = *(int *)(lVar4 + 8) - blockpool->headerSize;
       if (((int)uVar5 < (int)uVar3) && (0 < (int)uVar5)) {
         uVar3 = (ulonglong)uVar5;
       }

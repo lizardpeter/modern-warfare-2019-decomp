@@ -4,63 +4,64 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Session_SetDWSearchCallbackErrorCode(tCallbackResult param_1,char **param_2)
+void __cdecl Session_SetDWSearchCallbackErrorCode(tCallbackResult errorCode,char **errorMessage)
 
 {
-  Online_Error_CAT_SESSIONS_t OVar1;
+  Online_Error_CAT_SESSIONS_t errorCode_00;
   
   Com_Printf(0x19,"Session_SetDWSearchCallbackErrorCode : setting error code %d\n");
-  switch(param_1) {
+  switch(errorCode) {
   case eINVITE_NOT_POSSIBLE_JOIN_REFUSED:
-    OVar1 = SESSIONS_DW_JOIN_REFUSED;
+    errorCode_00 = SESSIONS_DW_JOIN_REFUSED;
     break;
   case eINVITE_NOT_POSSIBLE_JOIN_REFUSED_TOO_MANY_PLAYERS:
-    OVar1 = SESSIONS_DW_JOIN_REFUSED_TOO_MANY_PLAYERS;
-    *param_2 = "@EXE/SERVERISFULL";
+    errorCode_00 = SESSIONS_DW_JOIN_REFUSED_TOO_MANY_PLAYERS;
+    *errorMessage = "@EXE/SERVERISFULL";
     break;
   case eINVITE_NOT_ENOUGH_PLAYERS:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_NOT_ENOUGH_PLAYERS;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_NOT_ENOUGH_PLAYERS;
     break;
   case eINVITE_REQUESTED_LOBBY_DISBANDED:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_REQUESTED_LOBBY_DISBANDED;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_REQUESTED_LOBBY_DISBANDED;
     break;
   case eINVITE_PARTY_MEMBER_DISCONNECTED:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_PARTY_MEMBER_DISCONNECTED;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_PARTY_MEMBER_DISCONNECTED;
     break;
   case eINVITE_INTERNAL_ERROR:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_INTERNAL_ERROR;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_INTERNAL_ERROR;
     break;
   case eINVITE_PARTY_HOST_MIGRATION:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_PARTY_HOST_MIGRATION;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_PARTY_HOST_MIGRATION;
     break;
   case eINVITE_SEARCH_EXPIRED:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_SEARCH_EXPIRED;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_SEARCH_EXPIRED;
     break;
   case eINVITE_QOS_FAILED:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_QOS_FAILED;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_QOS_FAILED;
     break;
   case eINVITE_OPTIMIZER_FAILURE:
-    OVar1 = SESSIONS_DW_JOIN_OPTIMIZER_FAILURE;
+    errorCode_00 = SESSIONS_DW_JOIN_OPTIMIZER_FAILURE;
     break;
   case eINVITE_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED:
-    OVar1 = SESSIONS_DW_JOIN_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED;
+    errorCode_00 = SESSIONS_DW_JOIN_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED;
     break;
   default:
-    OVar1 = SESSIONS_DW_JOIN_FAILED_NOT_POSSIBLE;
+    errorCode_00 = SESSIONS_DW_JOIN_FAILED_NOT_POSSIBLE;
     break;
   case eINVITE_ILLEGAL_MAP_PACK:
-    OVar1 = SESSIONS_DW_JOIN_ILLEGAL_MAP_PACK;
+    errorCode_00 = SESSIONS_DW_JOIN_ILLEGAL_MAP_PACK;
     break;
   case eINVITE_INCONSISTENT_BUILD_NAMES:
-    OVar1 = SESSIONS_DW_JOIN_INCONSISTENT_BUILD_NAMES;
+    errorCode_00 = SESSIONS_DW_JOIN_INCONSISTENT_BUILD_NAMES;
     break;
   case eINVITE_UNACCEPTABLE_PLATFORMS:
-    OVar1 = SESSIONS_DW_JOIN_UNACCEPTABLE_PLATFORMS;
+    errorCode_00 = SESSIONS_DW_JOIN_UNACCEPTABLE_PLATFORMS;
     break;
   case eINVITE_TOURNAMENT_PRESENCE_JOIN_REFUSED:
-    OVar1 = SESSIONS_DW_JOIN_TOURNAMENT_PRESENCE_JOIN_REFUSED;
+    errorCode_00 = SESSIONS_DW_JOIN_TOURNAMENT_PRESENCE_JOIN_REFUSED;
   }
-  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar1,(char *)0x0);
+  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode_00,(char *)0x0)
+  ;
   return;
 }
 
@@ -86,26 +87,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 Session_InviteDWSearchCallback
-          (tCallbackResult param_1,ulong64 param_2,XSESSION_INFO *param_3,void *param_4)
+          (tCallbackResult result,ulong64 lobbyId,XSESSION_INFO *hostInfo,void *data)
 
 {
-  Online_Error_CAT_SESSIONS_t OVar1;
-  char *pcVar2;
+  Online_Error_CAT_SESSIONS_t errorCode;
+  char *errorMessage;
   
   Com_Printf(0x19,"Session_InviteDWSearchCallback( result = %d lobby id = %zx )\n");
-  pcVar2 = "XBOXLIVE/CANTJOINSESSION";
-  if (param_1 == eINVITE_CAN_CONTINUE_LOBBY_FOUND) {
+  errorMessage = "XBOXLIVE/CANTJOINSESSION";
+  if (result == eINVITE_CAN_CONTINUE_LOBBY_FOUND) {
     Com_Printf(0x19,
                "INVITE Search successful. Lobby Found. changing s_inviteSessionState to SESSION_STATE_NONE direct connect should follow.\n"
               );
     InviteJoinHSM::HandleSessionSearchCompleteLobbyFound
-              ((InviteJoinHSM *)&g_invitationHSM,param_3,param_2);
+              ((InviteJoinHSM *)&g_invitationHSM,hostInfo,lobbyId);
   }
-  else if (param_1 == eINVITE_CAN_CONTINUE_NO_LOBBY) {
+  else if (result == eINVITE_CAN_CONTINUE_NO_LOBBY) {
     Com_Printf(0x19,"INVITE Search failed. No Lobby found. But we can continue the invite.\n");
     InviteJoinHSM::HandleSessionSearchCompleteLobbyNotFound((InviteJoinHSM *)&g_invitationHSM);
   }
-  else if (param_1 == eINVITE_ALREADY_IN_LOBBY) {
+  else if (result == eINVITE_ALREADY_IN_LOBBY) {
     Com_Printf(0x19,
                "INVITE Search says that we are already in the lobby, so lets join with the session info we have.\n"
               );
@@ -114,58 +115,58 @@ Session_InviteDWSearchCallback
   else {
     Com_Printf(0x19,"INVITE Search failed. Unable to follow the invite (%d). Cancelling\n");
     Com_Printf(0x19,"Session_SetDWSearchCallbackErrorCode : setting error code %d\n");
-    switch(param_1) {
+    switch(result) {
     case eINVITE_NOT_POSSIBLE_JOIN_REFUSED:
-      OVar1 = SESSIONS_DW_JOIN_REFUSED;
+      errorCode = SESSIONS_DW_JOIN_REFUSED;
       break;
     case eINVITE_NOT_POSSIBLE_JOIN_REFUSED_TOO_MANY_PLAYERS:
-      pcVar2 = "@EXE/SERVERISFULL";
-      OVar1 = SESSIONS_DW_JOIN_REFUSED_TOO_MANY_PLAYERS;
+      errorMessage = "@EXE/SERVERISFULL";
+      errorCode = SESSIONS_DW_JOIN_REFUSED_TOO_MANY_PLAYERS;
       break;
     case eINVITE_NOT_ENOUGH_PLAYERS:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_NOT_ENOUGH_PLAYERS;
+      errorCode = SESSIONS_DW_JOIN_FAILED_NOT_ENOUGH_PLAYERS;
       break;
     case eINVITE_REQUESTED_LOBBY_DISBANDED:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_REQUESTED_LOBBY_DISBANDED;
+      errorCode = SESSIONS_DW_JOIN_FAILED_REQUESTED_LOBBY_DISBANDED;
       break;
     case eINVITE_PARTY_MEMBER_DISCONNECTED:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_PARTY_MEMBER_DISCONNECTED;
+      errorCode = SESSIONS_DW_JOIN_FAILED_PARTY_MEMBER_DISCONNECTED;
       break;
     case eINVITE_INTERNAL_ERROR:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_INTERNAL_ERROR;
+      errorCode = SESSIONS_DW_JOIN_FAILED_INTERNAL_ERROR;
       break;
     case eINVITE_PARTY_HOST_MIGRATION:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_PARTY_HOST_MIGRATION;
+      errorCode = SESSIONS_DW_JOIN_FAILED_PARTY_HOST_MIGRATION;
       break;
     case eINVITE_SEARCH_EXPIRED:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_SEARCH_EXPIRED;
+      errorCode = SESSIONS_DW_JOIN_FAILED_SEARCH_EXPIRED;
       break;
     case eINVITE_QOS_FAILED:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_QOS_FAILED;
+      errorCode = SESSIONS_DW_JOIN_FAILED_QOS_FAILED;
       break;
     case eINVITE_OPTIMIZER_FAILURE:
-      OVar1 = SESSIONS_DW_JOIN_OPTIMIZER_FAILURE;
+      errorCode = SESSIONS_DW_JOIN_OPTIMIZER_FAILURE;
       break;
     case eINVITE_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED:
-      OVar1 = SESSIONS_DW_JOIN_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED;
+      errorCode = SESSIONS_DW_JOIN_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED;
       break;
     default:
-      OVar1 = SESSIONS_DW_JOIN_FAILED_NOT_POSSIBLE;
+      errorCode = SESSIONS_DW_JOIN_FAILED_NOT_POSSIBLE;
       break;
     case eINVITE_ILLEGAL_MAP_PACK:
-      OVar1 = SESSIONS_DW_JOIN_ILLEGAL_MAP_PACK;
+      errorCode = SESSIONS_DW_JOIN_ILLEGAL_MAP_PACK;
       break;
     case eINVITE_INCONSISTENT_BUILD_NAMES:
-      OVar1 = SESSIONS_DW_JOIN_INCONSISTENT_BUILD_NAMES;
+      errorCode = SESSIONS_DW_JOIN_INCONSISTENT_BUILD_NAMES;
       break;
     case eINVITE_UNACCEPTABLE_PLATFORMS:
-      OVar1 = SESSIONS_DW_JOIN_UNACCEPTABLE_PLATFORMS;
+      errorCode = SESSIONS_DW_JOIN_UNACCEPTABLE_PLATFORMS;
       break;
     case eINVITE_TOURNAMENT_PRESENCE_JOIN_REFUSED:
-      OVar1 = SESSIONS_DW_JOIN_TOURNAMENT_PRESENCE_JOIN_REFUSED;
+      errorCode = SESSIONS_DW_JOIN_TOURNAMENT_PRESENCE_JOIN_REFUSED;
     }
-    OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar1,(char *)0x0);
-    InviteJoinHSM::HandleSessionSearchRefused((InviteJoinHSM *)&g_invitationHSM,pcVar2);
+    OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode,(char *)0x0);
+    InviteJoinHSM::HandleSessionSearchRefused((InviteJoinHSM *)&g_invitationHSM,errorMessage);
   }
   return;
 }
@@ -181,13 +182,13 @@ Session_InviteDWSearchCallback
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl Session_JoinInProgress_ByLobbyId(int param_1,ulong64 param_2)
+int __cdecl Session_JoinInProgress_ByLobbyId(int controllerIndex,ulong64 lobbyId)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  Online_Error_CAT_INVITE_t OVar4;
+  Online_Error_CAT_INVITE_t errorCode;
   
   iVar2 = PartyAtomic_IsJoiningActive(&g_partyJoinInfo);
   if (iVar2 != 0) {
@@ -206,9 +207,9 @@ int __cdecl Session_JoinInProgress_ByLobbyId(int param_1,ulong64 param_2)
   }
   bVar1 = OnlineMatchmakerOmniscient::IsInited(&OnlineMatchmakerOmniscient::ms_instance);
   if ((bVar1) ||
-     (bVar1 = OnlineMatchmakerOmniscient::Init(&OnlineMatchmakerOmniscient::ms_instance,param_1),
-     bVar1)) {
-    if (param_2 == 0) {
+     (bVar1 = OnlineMatchmakerOmniscient::Init
+                        (&OnlineMatchmakerOmniscient::ms_instance,controllerIndex), bVar1)) {
+    if (lobbyId == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\sessions_common.cpp",0xc0,
                          ASSERT_TYPE_ASSERT,"",
@@ -217,7 +218,7 @@ int __cdecl Session_JoinInProgress_ByLobbyId(int param_1,ulong64 param_2)
     }
     Com_Printf(0x19,"Session_JoinInProgress calling InitForLobbyIdJoin!\n");
     bVar1 = OnlineMatchmakerOmniscient::InitForLobbyIdJoin
-                      (&OnlineMatchmakerOmniscient::ms_instance,param_1,param_2,
+                      (&OnlineMatchmakerOmniscient::ms_instance,controllerIndex,lobbyId,
                        Session_InviteDWSearchCallback,(void *)0x0);
     if (bVar1) {
       Dvar_GetInt_Internal_DebugName
@@ -230,13 +231,13 @@ int __cdecl Session_JoinInProgress_ByLobbyId(int param_1,ulong64 param_2)
       return 1;
     }
     Com_Printf(0x19,"Session_JoinInProgress InitForLobbyIdJoin failed.\n");
-    OVar4 = INVITE_ERROR_JOIN_IN_PROGRESS_INIT_INVITE_FAILED;
+    errorCode = INVITE_ERROR_JOIN_IN_PROGRESS_INIT_INVITE_FAILED;
   }
   else {
     Com_Printf(0x19,"Session_JoinInProgress failed init the matchmaker.\n");
-    OVar4 = INVITE_ERROR_JOIN_IN_PROGRESS_MATCHMAKER_NOT_READY;
+    errorCode = INVITE_ERROR_JOIN_IN_PROGRESS_MATCHMAKER_NOT_READY;
   }
-  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar4,(char *)0x0);
+  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode,(char *)0x0);
   bVar1 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
   if (bVar1) {
     return 0;
@@ -256,16 +257,16 @@ int __cdecl Session_JoinInProgress_ByLobbyId(int param_1,ulong64 param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl Session_JoinInProgress_ByXUID(int param_1,XUID param_2)
+int __cdecl Session_JoinInProgress_ByXUID(int controllerIndex,XUID xuidOfTheUserBeingJoinedOn)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  Online_Error_CAT_INVITE_t OVar4;
+  Online_Error_CAT_INVITE_t errorCode;
   XUID local_res10 [3];
   
-  local_res10[0].m_id = param_2.m_id;
+  local_res10[0].m_id = xuidOfTheUserBeingJoinedOn.m_id;
   iVar2 = PartyAtomic_IsJoiningActive(&g_partyJoinInfo);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -283,8 +284,8 @@ int __cdecl Session_JoinInProgress_ByXUID(int param_1,XUID param_2)
   }
   bVar1 = OnlineMatchmakerOmniscient::IsInited(&OnlineMatchmakerOmniscient::ms_instance);
   if ((bVar1) ||
-     (bVar1 = OnlineMatchmakerOmniscient::Init(&OnlineMatchmakerOmniscient::ms_instance,param_1),
-     bVar1)) {
+     (bVar1 = OnlineMatchmakerOmniscient::Init
+                        (&OnlineMatchmakerOmniscient::ms_instance,controllerIndex), bVar1)) {
     bVar1 = XUID::IsValid(local_res10);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -295,7 +296,7 @@ int __cdecl Session_JoinInProgress_ByXUID(int param_1,XUID param_2)
     }
     Com_Printf(0x19,"Session_JoinInProgress calling InitForInviteJoin!\n");
     bVar1 = OnlineMatchmakerOmniscient::InitForInviteJoin
-                      (&OnlineMatchmakerOmniscient::ms_instance,param_1,local_res10[0],
+                      (&OnlineMatchmakerOmniscient::ms_instance,controllerIndex,local_res10[0],
                        Session_InviteDWSearchCallback,(void *)0x0);
     if (bVar1) {
       Dvar_GetInt_Internal_DebugName
@@ -308,13 +309,13 @@ int __cdecl Session_JoinInProgress_ByXUID(int param_1,XUID param_2)
       return 1;
     }
     Com_Printf(0x19,"Session_JoinInProgress InitForInviteJoin failed.\n");
-    OVar4 = INVITE_ERROR_JOIN_IN_PROGRESS_INIT_INVITE_FAILED;
+    errorCode = INVITE_ERROR_JOIN_IN_PROGRESS_INIT_INVITE_FAILED;
   }
   else {
     Com_Printf(0x19,"Session_JoinInProgress failed init the matchmaker.\n");
-    OVar4 = INVITE_ERROR_JOIN_IN_PROGRESS_MATCHMAKER_NOT_READY;
+    errorCode = INVITE_ERROR_JOIN_IN_PROGRESS_MATCHMAKER_NOT_READY;
   }
-  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar4,(char *)0x0);
+  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode,(char *)0x0);
   bVar1 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
   if (bVar1) {
     return 0;
@@ -330,24 +331,25 @@ int __cdecl Session_JoinInProgress_ByXUID(int param_1,XUID param_2)
 
 void __cdecl
 Session_GetHostInfoForLobbyForInviteJoinComplete
-          (int param_1,GetHostInfoForLobbyResult param_2,XSESSION_INFO *param_3,ulong64 param_4)
+          (int controllerIndex,GetHostInfoForLobbyResult result,XSESSION_INFO *hostInfo,
+          ulong64 lobbyId)
 
 {
-  if (param_2 == NONE) {
+  if (result == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\sessions_common.cpp",300,
                        ASSERT_TYPE_ASSERT,"(result != GetHostInfoForLobbyResult::NONE)","%s");
   }
-  if (param_2 == SUCCESS) {
+  if (result == SUCCESS) {
     InviteJoinHSM::GetHostInfoForLobbyFromMatchmakerComplete
-              ((InviteJoinHSM *)&g_invitationHSM,param_3,param_4);
+              ((InviteJoinHSM *)&g_invitationHSM,hostInfo,lobbyId);
     return;
   }
-  if (param_2 == FAILED_CALL_FAILED) {
+  if (result == FAILED_CALL_FAILED) {
     InviteJoinHSM::GetHostInfoForLobbyFromMatchmakerFailed((InviteJoinHSM *)&g_invitationHSM);
     return;
   }
-  if (param_2 == DOC_PARSE_FAILED) {
+  if (result == DOC_PARSE_FAILED) {
     InviteJoinHSM::GetHostInfoForLobbyFromMatchmakerDocParseFailed
               ((InviteJoinHSM *)&g_invitationHSM);
     return;
@@ -358,13 +360,13 @@ Session_GetHostInfoForLobbyForInviteJoinComplete
 
 // 141997220  Session_GetHostInfoForLobbyForInviteJoin  (sessions/sessions_common.cpp:317)
 
-bool __cdecl Session_GetHostInfoForLobbyForInviteJoin(int param_1,ulong64 param_2)
+bool __cdecl Session_GetHostInfoForLobbyForInviteJoin(int controllerIndex,ulong64 lobbyId)
 
 {
   bool bVar1;
   
   bVar1 = OnlineMatchmakerOmniscient::GetHostInfoForLobby
-                    (&OnlineMatchmakerOmniscient::ms_instance,param_1,param_2,
+                    (&OnlineMatchmakerOmniscient::ms_instance,controllerIndex,lobbyId,
                      Session_GetHostInfoForLobbyForInviteJoinComplete);
   return bVar1;
 }
@@ -376,16 +378,16 @@ bool __cdecl Session_GetHostInfoForLobbyForInviteJoin(int param_1,ulong64 param_
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl Session_GetName(SessionData *param_1)
+char * __cdecl Session_GetName(SessionData *session)
 
 {
   PartyData *pPVar1;
   
-  pPVar1 = Party_GetPartyForSession(param_1);
+  pPVar1 = Party_GetPartyForSession(session);
   if (pPVar1 != (PartyData *)0x0) {
     return pPVar1->partyName;
   }
-  if (param_1 != &g_partyJoinSession) {
+  if (session != &g_partyJoinSession) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\sessions_common.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(session == &g_partyJoinSession)","%s");

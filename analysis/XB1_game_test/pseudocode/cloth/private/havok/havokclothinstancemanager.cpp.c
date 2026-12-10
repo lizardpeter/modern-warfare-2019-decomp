@@ -67,7 +67,7 @@ void __cdecl _dynamic_initializer_for__s_havok_Cloth_InstanceManager_CollidableA
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokCloth_InstanceManager_Init(HavokCloth_InstanceManager *param_1,uint param_2)
+void __cdecl HavokCloth_InstanceManager_Init(HavokCloth_InstanceManager *manager,uint capacity)
 
 {
   hkMemoryRouter *phVar1;
@@ -76,12 +76,12 @@ void __cdecl HavokCloth_InstanceManager_Init(HavokCloth_InstanceManager *param_1
   uint uVar3;
   uint uVar4;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x30,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 != 0) {
+  if (capacity != 0) {
     if (!s_Havok_Cloth_InstanceManager_AllocatorsSetup) {
       s_Havok_Cloth_InstanceManager_AllocatorsSetup = true;
       ntl::
@@ -96,26 +96,26 @@ void __cdecl HavokCloth_InstanceManager_Init(HavokCloth_InstanceManager *param_1
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     _Dst = (HavokCloth_Instance *)(**(code **)((longlong)*phVar1->m_heap + 8))();
-    param_1->buffer = _Dst;
-    memset(_Dst,0,(ulonglong)param_2 * 0x1a0);
+    manager->buffer = _Dst;
+    memset(_Dst,0,(ulonglong)capacity * 0x1a0);
     uVar2 = 0;
-    param_1->capacity = param_2;
-    param_1->destroyedInstances = 0xffffffff;
-    param_1->freeInstances = 0;
-    param_1->numFreeInstances = param_2;
-    param_1->numAllocatedInstances = 0;
-    param_1->numDestroyedInstances = 0;
-    param_1->peakInstanceId = 0xffffffff;
+    manager->capacity = capacity;
+    manager->destroyedInstances = 0xffffffff;
+    manager->freeInstances = 0;
+    manager->numFreeInstances = capacity;
+    manager->numAllocatedInstances = 0;
+    manager->numDestroyedInstances = 0;
+    manager->peakInstanceId = 0xffffffff;
     uVar3 = 0;
-    if (param_2 != 0) {
+    if (capacity != 0) {
       do {
         uVar4 = (int)uVar2 + 1;
-        param_1->buffer[uVar2].nextInstanceId = uVar4;
+        manager->buffer[uVar2].nextInstanceId = uVar4;
         uVar2 = (ulonglong)uVar4;
-        uVar3 = param_1->capacity;
+        uVar3 = manager->capacity;
       } while (uVar4 < uVar3);
     }
-    param_1->buffer[uVar3 - 1].nextInstanceId = 0xffffffff;
+    manager->buffer[uVar3 - 1].nextInstanceId = 0xffffffff;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -128,22 +128,22 @@ void __cdecl HavokCloth_InstanceManager_Init(HavokCloth_InstanceManager *param_1
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokCloth_InstanceManager_Shutdown(HavokCloth_InstanceManager *param_1)
+void __cdecl HavokCloth_InstanceManager_Shutdown(HavokCloth_InstanceManager *manager)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x5a,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x5b,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_1->numAllocatedInstances != 0) {
+  if (manager->numAllocatedInstances != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x5c,ASSERT_TYPE_ASSERT,"(manager->numAllocatedInstances == 0)","%s");
@@ -153,22 +153,22 @@ void __cdecl HavokCloth_InstanceManager_Shutdown(HavokCloth_InstanceManager *par
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
   (**(code **)((longlong)*phVar1->m_heap + 0x10))
-            (phVar1->m_heap,param_1->buffer,param_1->capacity * 0x1a0);
-  param_1->buffer = (HavokCloth_Instance *)0x0;
-  param_1->capacity = 0;
-  param_1->destroyedInstances = 0;
-  param_1->freeInstances = 0;
-  param_1->numFreeInstances = 0;
-  param_1->numAllocatedInstances = 0;
-  param_1->numDestroyedInstances = 0;
-  *(undefined8 *)&param_1->peakInstanceId = 0;
+            (phVar1->m_heap,manager->buffer,manager->capacity * 0x1a0);
+  manager->buffer = (HavokCloth_Instance *)0x0;
+  manager->capacity = 0;
+  manager->destroyedInstances = 0;
+  manager->freeInstances = 0;
+  manager->numFreeInstances = 0;
+  manager->numAllocatedInstances = 0;
+  manager->numDestroyedInstances = 0;
+  *(undefined8 *)&manager->peakInstanceId = 0;
   return;
 }
 
 
 // 141F8B580  HavokCloth_InstanceManager_AllocateInstance  (cloth/private/havok/havokclothinstancemanager.cpp:104)
 
-uint __cdecl HavokCloth_InstanceManager_AllocateInstance(HavokCloth_InstanceManager *param_1)
+uint __cdecl HavokCloth_InstanceManager_AllocateInstance(HavokCloth_InstanceManager *manager)
 
 {
   uint uVar1;
@@ -176,32 +176,32 @@ uint __cdecl HavokCloth_InstanceManager_AllocateInstance(HavokCloth_InstanceMana
   HavokCloth_Instance *pHVar3;
   ulonglong uVar4;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x69,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer != (HavokCloth_Instance *)0x0) {
-    if (param_1->freeInstances == 0xffffffff) {
-      if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer != (HavokCloth_Instance *)0x0) {
+    if (manager->freeInstances == 0xffffffff) {
+      if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                            ,0xa6,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
       }
-      uVar4 = (ulonglong)param_1->destroyedInstances;
-      if (param_1->destroyedInstances != 0xffffffff) {
-        pHVar3 = param_1->buffer;
+      uVar4 = (ulonglong)manager->destroyedInstances;
+      if (manager->destroyedInstances != 0xffffffff) {
+        pHVar3 = manager->buffer;
         uVar1 = pHVar3[uVar4].nextInstanceId;
         while (uVar1 != 0xffffffff) {
           uVar4 = (ulonglong)uVar1;
           uVar1 = pHVar3[uVar4].nextInstanceId;
         }
-        pHVar3[uVar4].nextInstanceId = param_1->freeInstances;
-        param_1->freeInstances = param_1->destroyedInstances;
-        param_1->numFreeInstances = param_1->numFreeInstances + param_1->numDestroyedInstances;
-        param_1->destroyedInstances = 0xffffffff;
-        param_1->numDestroyedInstances = 0;
-        if (param_1->numFreeInstances + param_1->numAllocatedInstances != param_1->capacity) {
+        pHVar3[uVar4].nextInstanceId = manager->freeInstances;
+        manager->freeInstances = manager->destroyedInstances;
+        manager->numFreeInstances = manager->numFreeInstances + manager->numDestroyedInstances;
+        manager->destroyedInstances = 0xffffffff;
+        manager->numDestroyedInstances = 0;
+        if (manager->numFreeInstances + manager->numAllocatedInstances != manager->capacity) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                              ,0xbf,ASSERT_TYPE_ASSERT,
@@ -209,28 +209,28 @@ uint __cdecl HavokCloth_InstanceManager_AllocateInstance(HavokCloth_InstanceMana
                              ,"%s");
         }
       }
-      if (param_1->freeInstances == 0xffffffff) {
+      if (manager->freeInstances == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                            ,0x71,ASSERT_TYPE_ASSERT,
                            "(!HavokCloth_InstanceManager_IsFull( manager ))","%s");
       }
     }
-    uVar1 = param_1->freeInstances;
-    pHVar3 = param_1->buffer + uVar1;
-    param_1->freeInstances = pHVar3->nextInstanceId;
+    uVar1 = manager->freeInstances;
+    pHVar3 = manager->buffer + uVar1;
+    manager->freeInstances = pHVar3->nextInstanceId;
     pHVar3->nextInstanceId = 0xffffffff;
     pHVar3->inUse = true;
-    param_1->numAllocatedInstances = param_1->numAllocatedInstances + 1;
-    param_1->numFreeInstances = param_1->numFreeInstances - 1;
-    if (param_1->numDestroyedInstances + param_1->numAllocatedInstances + param_1->numFreeInstances
-        == param_1->capacity) {
-      if (param_1->peakInstanceId == 0xffffffff) {
-        param_1->peakInstanceId = uVar1;
+    manager->numAllocatedInstances = manager->numAllocatedInstances + 1;
+    manager->numFreeInstances = manager->numFreeInstances - 1;
+    if (manager->numDestroyedInstances + manager->numAllocatedInstances + manager->numFreeInstances
+        == manager->capacity) {
+      if (manager->peakInstanceId == 0xffffffff) {
+        manager->peakInstanceId = uVar1;
       }
       else {
-        auVar2 = vpmaxud_avx(ZEXT416(param_1->peakInstanceId),ZEXT416(uVar1));
-        param_1->peakInstanceId = auVar2._0_4_;
+        auVar2 = vpmaxud_avx(ZEXT416(manager->peakInstanceId),ZEXT416(uVar1));
+        manager->peakInstanceId = auVar2._0_4_;
       }
       return uVar1;
     }
@@ -249,28 +249,28 @@ uint __cdecl HavokCloth_InstanceManager_AllocateInstance(HavokCloth_InstanceMana
 // 141F8BA60  HavokCloth_InstanceManager_DestroyInstance  (cloth/private/havok/havokclothinstancemanager.cpp:139)
 
 void __cdecl
-HavokCloth_InstanceManager_DestroyInstance(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_DestroyInstance(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x8d,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x8e,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)","%s"
                       );
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x8f,ASSERT_TYPE_ASSERT,
@@ -279,14 +279,14 @@ HavokCloth_InstanceManager_DestroyInstance(HavokCloth_InstanceManager *param_1,u
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = param_1->buffer;
-  pHVar1[param_2].inUse = false;
-  pHVar1[param_2].nextInstanceId = param_1->destroyedInstances;
-  param_1->numAllocatedInstances = param_1->numAllocatedInstances - 1;
-  param_1->numDestroyedInstances = param_1->numDestroyedInstances + 1;
-  param_1->destroyedInstances = param_2;
-  if (param_1->numFreeInstances + param_1->numAllocatedInstances + param_1->numDestroyedInstances !=
-      param_1->capacity) {
+  pHVar1 = manager->buffer;
+  pHVar1[instanceId].inUse = false;
+  pHVar1[instanceId].nextInstanceId = manager->destroyedInstances;
+  manager->numAllocatedInstances = manager->numAllocatedInstances - 1;
+  manager->numDestroyedInstances = manager->numDestroyedInstances + 1;
+  manager->destroyedInstances = instanceId;
+  if (manager->numFreeInstances + manager->numAllocatedInstances + manager->numDestroyedInstances !=
+      manager->capacity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,
@@ -300,39 +300,39 @@ HavokCloth_InstanceManager_DestroyInstance(HavokCloth_InstanceManager *param_1,u
 // 141F8BC20  HavokCloth_InstanceManager_FreeDestroyedInstanceIds  (cloth/private/havok/havokclothinstancemanager.cpp:164)
 
 bool __cdecl
-HavokCloth_InstanceManager_FreeDestroyedInstanceIds(HavokCloth_InstanceManager *param_1)
+HavokCloth_InstanceManager_FreeDestroyedInstanceIds(HavokCloth_InstanceManager *manager)
 
 {
   uint uVar1;
   HavokCloth_Instance *pHVar2;
   ulonglong uVar3;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xa5,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xa6,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  uVar3 = (ulonglong)param_1->destroyedInstances;
-  if (param_1->destroyedInstances == 0xffffffff) {
+  uVar3 = (ulonglong)manager->destroyedInstances;
+  if (manager->destroyedInstances == 0xffffffff) {
     return false;
   }
-  pHVar2 = param_1->buffer;
+  pHVar2 = manager->buffer;
   uVar1 = pHVar2[uVar3].nextInstanceId;
   while (uVar1 != 0xffffffff) {
     uVar3 = (ulonglong)uVar1;
     uVar1 = pHVar2[uVar3].nextInstanceId;
   }
-  pHVar2[uVar3].nextInstanceId = param_1->freeInstances;
-  param_1->freeInstances = param_1->destroyedInstances;
-  param_1->numFreeInstances = param_1->numFreeInstances + param_1->numDestroyedInstances;
-  param_1->destroyedInstances = 0xffffffff;
-  param_1->numDestroyedInstances = 0;
-  if (param_1->numFreeInstances + param_1->numAllocatedInstances == param_1->capacity) {
+  pHVar2[uVar3].nextInstanceId = manager->freeInstances;
+  manager->freeInstances = manager->destroyedInstances;
+  manager->numFreeInstances = manager->numFreeInstances + manager->numDestroyedInstances;
+  manager->destroyedInstances = 0xffffffff;
+  manager->numDestroyedInstances = 0;
+  if (manager->numFreeInstances + manager->numAllocatedInstances == manager->capacity) {
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -348,7 +348,7 @@ HavokCloth_InstanceManager_FreeDestroyedInstanceIds(HavokCloth_InstanceManager *
 
 void __cdecl
 HavokCloth_InstanceManager_ReserveClothInstances
-          (HavokCloth_InstanceManager *param_1,uint param_2,int param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,int numClothInstances)
 
 {
   bool bVar1;
@@ -358,24 +358,24 @@ HavokCloth_InstanceManager_ReserveClothInstances
   ulonglong uVar5;
   ulonglong uVar6;
   
-  uVar4 = (ulonglong)param_3;
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  uVar4 = (ulonglong)numClothInstances;
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xc9,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xca,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xcb,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)","%s"
                       );
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xcc,ASSERT_TYPE_ASSERT,
@@ -384,19 +384,19 @@ HavokCloth_InstanceManager_ReserveClothInstances
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xcd,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  if (param_3 < 1) {
+  if (numClothInstances < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xce,ASSERT_TYPE_ASSERT,"(numClothInstances > 0)","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -426,7 +426,7 @@ HavokCloth_InstanceManager_ReserveClothInstances
     (pHVar2->clothInstances).m_data.m_buffer = pHVar3;
     (pHVar2->clothInstances).m_data.m_size = uVar4;
     uVar6 = uVar5;
-    if (param_3 != 0) {
+    if (numClothInstances != 0) {
       do {
         if ((pHVar2->clothInstances).m_data.m_size <= uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -459,31 +459,32 @@ HavokCloth_InstanceManager_ReserveClothInstances
 
 void __cdecl
 HavokCloth_InstanceManager_SetClothInstance
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3,hclClothInstance *param_4)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint clothInstanceIdx,
+          hclClothInstance *clothInstance)
 
 {
   ulonglong uVar1;
   bool bVar2;
   HavokCloth_Instance *pHVar3;
   
-  uVar1 = (ulonglong)param_3;
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  uVar1 = (ulonglong)clothInstanceIdx;
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xe1,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xe2,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xe3,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)","%s"
                       );
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xe4,ASSERT_TYPE_ASSERT,
@@ -492,20 +493,20 @@ HavokCloth_InstanceManager_SetClothInstance
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xe5,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar3 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar3 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar3 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xe9,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  if ((uint)(pHVar3->clothInstances).m_data.m_size <= param_3) {
+  if ((uint)(pHVar3->clothInstances).m_data.m_size <= clothInstanceIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xec,ASSERT_TYPE_ASSERT,
@@ -524,7 +525,7 @@ HavokCloth_InstanceManager_SetClothInstance
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\buffer_memory_block.h"
                        ,0x79,ASSERT_TYPE_ASSERT,"( index < m_size )","%s");
   }
-  (pHVar3->clothInstances).m_data.m_buffer[uVar1].clothInstance = param_4;
+  (pHVar3->clothInstances).m_data.m_buffer[uVar1].clothInstance = clothInstance;
   return;
 }
 
@@ -533,68 +534,69 @@ HavokCloth_InstanceManager_SetClothInstance
 // global mp_allocator 15152b580 HighGlobal fixed_heap_allocator<16384,0> * (8)
 
 void __cdecl
-HavokCloth_InstanceManager_ReleaseClothInstances(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_ReleaseClothInstances
+          (HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   uint uVar1;
   hclClothInstance *this;
   hkReferencedObject *this_00;
   ulong64 uVar2;
-  HavokCloth_HavokInstance *pHVar3;
-  bool bVar4;
-  HavokCloth_Instance *pHVar5;
-  undefined8 *puVar6;
+  HavokCloth_HavokInstance *p_addr;
+  bool bVar3;
+  HavokCloth_Instance *pHVar4;
+  undefined8 *puVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
-  longlong lVar9;
+  longlong lVar8;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xf7,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xf8,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0xf9,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)","%s"
                       );
   }
-  if (param_2 < param_1->capacity) {
-    bVar4 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
-    if (!bVar4) {
+  if (instanceId < manager->capacity) {
+    bVar3 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                          ,0xfb,ASSERT_TYPE_ASSERT,
                          "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s")
       ;
     }
-    pHVar5 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
-    if (pHVar5 == (HavokCloth_Instance *)0x0) {
+    pHVar4 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
+    if (pHVar4 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                          ,0xff,ASSERT_TYPE_ASSERT,"(instance)","%s");
     }
-    uVar1 = (uint)(pHVar5->clothInstances).m_data.m_size;
+    uVar1 = (uint)(pHVar4->clothInstances).m_data.m_size;
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      uVar8 = 0;
-      lVar9 = 0;
+      uVar6 = (ulonglong)uVar1;
+      uVar7 = 0;
+      lVar8 = 0;
       do {
-        if ((pHVar5->clothInstances).m_data.m_size <= uVar8) {
+        if ((pHVar4->clothInstances).m_data.m_size <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                              ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        puVar6 = (undefined8 *)
-                 ((longlong)&((pHVar5->clothInstances).m_data.m_buffer)->clothInstance + lVar9);
-        this = (hclClothInstance *)*puVar6;
+        puVar5 = (undefined8 *)
+                 ((longlong)&((pHVar4->clothInstances).m_data.m_buffer)->clothInstance + lVar8);
+        this = (hclClothInstance *)*puVar5;
         if (this != (hclClothInstance *)0x0) {
-          this_00 = (hkReferencedObject *)puVar6[1];
+          this_00 = (hkReferencedObject *)puVar5[1];
           if (this_00 != (hkReferencedObject *)0x0) {
             hclClothInstance::removeAction(this,(hclAction *)this_00);
             LOCK();
@@ -608,7 +610,7 @@ HavokCloth_InstanceManager_ReleaseClothInstances(HavokCloth_InstanceManager *par
                                 );
             }
             hkReferencedObject::removeReference(this_00);
-            puVar6[1] = 0;
+            puVar5[1] = 0;
           }
           LOCK();
           UNLOCK();
@@ -621,15 +623,15 @@ HavokCloth_InstanceManager_ReleaseClothInstances(HavokCloth_InstanceManager *par
                                ,"%s");
           }
           hkReferencedObject::removeReference((hkReferencedObject *)this);
-          *puVar6 = 0;
+          *puVar5 = 0;
         }
-        uVar8 = uVar8 + 1;
-        lVar9 = lVar9 + 0x10;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        uVar7 = uVar7 + 1;
+        lVar8 = lVar8 + 0x10;
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
-    uVar2 = (pHVar5->clothInstances).m_data.m_size;
-    uVar7 = 0;
+    uVar2 = (pHVar4->clothInstances).m_data.m_size;
+    uVar6 = 0;
     if (uVar2 != 0) {
       if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -637,11 +639,11 @@ HavokCloth_InstanceManager_ReleaseClothInstances(HavokCloth_InstanceManager *par
                            ,0x79,ASSERT_TYPE_ASSERT,"( index < m_size )","%s");
       }
       do {
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (pHVar5->clothInstances).m_data.m_size);
+        uVar6 = uVar6 + 1;
+      } while (uVar6 < (pHVar4->clothInstances).m_data.m_size);
     }
-    pHVar3 = (pHVar5->clothInstances).m_data.m_buffer;
-    if (pHVar3 != (HavokCloth_HavokInstance *)0x0) {
+    p_addr = (pHVar4->clothInstances).m_data.m_buffer;
+    if (p_addr != (HavokCloth_HavokInstance *)0x0) {
       if (ntl::
           static_shared_allocator<Havok_Cloth_Instance_ClothInstanceAllocator,ntl::fixed_heap_allocator<16384,0>_>
           ::mp_allocator == (fixed_heap_allocator<16384,0> *)0x0) {
@@ -653,9 +655,9 @@ HavokCloth_InstanceManager_ReleaseClothInstances(HavokCloth_InstanceManager *par
       ntl::nxheap::free((nxheap *)
                         ntl::
                         static_shared_allocator<Havok_Cloth_Instance_ClothInstanceAllocator,ntl::fixed_heap_allocator<16384,0>_>
-                        ::mp_allocator,pHVar3);
-      (pHVar5->clothInstances).m_data.m_buffer = (HavokCloth_HavokInstance *)0x0;
-      (pHVar5->clothInstances).m_data.m_size = 0;
+                        ::mp_allocator,p_addr);
+      (pHVar4->clothInstances).m_data.m_buffer = (HavokCloth_HavokInstance *)0x0;
+      (pHVar4->clothInstances).m_data.m_size = 0;
     }
     return;
   }
@@ -674,7 +676,7 @@ HavokCloth_InstanceManager_ReleaseClothInstances(HavokCloth_InstanceManager *par
 
 void __cdecl
 HavokCloth_InstanceManager_ReserveCollidables
-          (HavokCloth_InstanceManager *param_1,uint param_2,int param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,int numCollidables)
 
 {
   bool bVar1;
@@ -683,24 +685,24 @@ HavokCloth_InstanceManager_ReserveCollidables
   ulonglong uVar4;
   ulonglong uVar5;
   
-  uVar5 = (ulonglong)param_3;
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  uVar5 = (ulonglong)numCollidables;
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x12e,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x12f,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x130,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x131,ASSERT_TYPE_ASSERT,
@@ -709,19 +711,19 @@ HavokCloth_InstanceManager_ReserveCollidables
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x132,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  if (param_3 < 1) {
+  if (numCollidables < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x133,ASSERT_TYPE_ASSERT,"(numCollidables > 0)","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -782,29 +784,30 @@ HavokCloth_InstanceManager_ReserveCollidables
 
 void __cdecl
 HavokCloth_InstanceManager_SetCollidable
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3,hclCollidable *param_4)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint collidableIdx,
+          hclCollidable *collidable)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x143,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x144,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x145,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x146,ASSERT_TYPE_ASSERT,
@@ -813,26 +816,26 @@ HavokCloth_InstanceManager_SetCollidable
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x147,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x14b,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  if ((pHVar2->collidables).m_data.m_size <= (ulonglong)param_3) {
+  if ((pHVar2->collidables).m_data.m_size <= (ulonglong)collidableIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x14e,ASSERT_TYPE_ASSERT,"(collidableIdx < instance->collidables.size())",
                        "%s");
   }
-  (pHVar2->collidables).m_data.m_buffer[param_3] = param_4;
+  (pHVar2->collidables).m_data.m_buffer[collidableIdx] = collidable;
   return;
 }
 
@@ -841,36 +844,36 @@ HavokCloth_InstanceManager_SetCollidable
 // global mp_allocator 15152b590 HighGlobal fixed_heap_allocator<16384,0> * (8)
 
 void __cdecl
-HavokCloth_InstanceManager_ReleaseCollidables(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_ReleaseCollidables(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   uint uVar1;
   hclCollidable *this;
   ulong64 uVar2;
-  hclCollidable **pphVar3;
-  bool bVar4;
-  HavokCloth_Instance *pHVar5;
+  hclCollidable **p_addr;
+  bool bVar3;
+  HavokCloth_Instance *pHVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x156,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x157,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x158,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x159,ASSERT_TYPE_ASSERT,
@@ -879,42 +882,42 @@ HavokCloth_InstanceManager_ReleaseCollidables(HavokCloth_InstanceManager *param_
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar4 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
-  if (!bVar4) {
+  bVar3 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x15a,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar5 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
-  if (pHVar5 == (HavokCloth_Instance *)0x0) {
+  pHVar4 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
+  if (pHVar4 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x15e,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  uVar1 = (uint)(pHVar5->collidables).m_data.m_size;
-  uVar7 = 0;
+  uVar1 = (uint)(pHVar4->collidables).m_data.m_size;
+  uVar6 = 0;
   if (uVar1 != 0) {
-    uVar8 = (ulonglong)uVar1;
-    uVar6 = uVar7;
+    uVar7 = (ulonglong)uVar1;
+    uVar5 = uVar6;
     do {
-      if ((pHVar5->collidables).m_data.m_size <= uVar6) {
+      if ((pHVar4->collidables).m_data.m_size <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      this = (pHVar5->collidables).m_data.m_buffer[uVar6];
+      this = (pHVar4->collidables).m_data.m_buffer[uVar5];
       if (this == (hclCollidable *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                            ,0x166,ASSERT_TYPE_ASSERT,"(collidable)","%s");
       }
-      if ((pHVar5->collidables).m_data.m_size <= uVar6) {
+      if ((pHVar4->collidables).m_data.m_size <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                            ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      (pHVar5->collidables).m_data.m_buffer[uVar6] = (hclCollidable *)0x0;
+      (pHVar4->collidables).m_data.m_buffer[uVar5] = (hclCollidable *)0x0;
       LOCK();
       UNLOCK();
       LOCK();
@@ -925,11 +928,11 @@ HavokCloth_InstanceManager_ReleaseCollidables(HavokCloth_InstanceManager *param_
                            ,0x16a,ASSERT_TYPE_ASSERT,"(collidable->getReferenceCount() == 1)","%s");
       }
       hkReferencedObject::removeReference((hkReferencedObject *)this);
-      uVar6 = uVar6 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      uVar5 = uVar5 + 1;
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
-  uVar2 = (pHVar5->collidables).m_data.m_size;
+  uVar2 = (pHVar4->collidables).m_data.m_size;
   if (uVar2 != 0) {
     if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -937,11 +940,11 @@ HavokCloth_InstanceManager_ReleaseCollidables(HavokCloth_InstanceManager *param_
                          ,0x79,ASSERT_TYPE_ASSERT,"( index < m_size )","%s");
     }
     do {
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < (pHVar5->collidables).m_data.m_size);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < (pHVar4->collidables).m_data.m_size);
   }
-  pphVar3 = (pHVar5->collidables).m_data.m_buffer;
-  if (pphVar3 != (hclCollidable **)0x0) {
+  p_addr = (pHVar4->collidables).m_data.m_buffer;
+  if (p_addr != (hclCollidable **)0x0) {
     if (ntl::
         static_shared_allocator<Havok_Cloth_Instance_CollidableAllocator,ntl::fixed_heap_allocator<16384,0>_>
         ::mp_allocator == (fixed_heap_allocator<16384,0> *)0x0) {
@@ -952,9 +955,9 @@ HavokCloth_InstanceManager_ReleaseCollidables(HavokCloth_InstanceManager *param_
     ntl::nxheap::free((nxheap *)
                       ntl::
                       static_shared_allocator<Havok_Cloth_Instance_CollidableAllocator,ntl::fixed_heap_allocator<16384,0>_>
-                      ::mp_allocator,pphVar3);
-    (pHVar5->collidables).m_data.m_buffer = (hclCollidable **)0x0;
-    (pHVar5->collidables).m_data.m_size = 0;
+                      ::mp_allocator,p_addr);
+    (pHVar4->collidables).m_data.m_buffer = (hclCollidable **)0x0;
+    (pHVar4->collidables).m_data.m_size = 0;
   }
   return;
 }
@@ -964,29 +967,29 @@ HavokCloth_InstanceManager_ReleaseCollidables(HavokCloth_InstanceManager *param_
 
 void __cdecl
 HavokCloth_InstanceManager_SetReadBones
-          (HavokCloth_InstanceManager *param_1,uint param_2,bitarray<768> *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,bitarray<768> *bones)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x176,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x177,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x178,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x179,ASSERT_TYPE_ASSERT,
@@ -995,48 +998,48 @@ HavokCloth_InstanceManager_SetReadBones
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x17a,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  if (param_3 == (bitarray<768> *)0x0) {
+  if (bones == (bitarray<768> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x17b,ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x17f,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  (pHVar2->readBones).array[0] = param_3->array[0];
-  (pHVar2->readBones).array[1] = param_3->array[1];
-  (pHVar2->readBones).array[2] = param_3->array[2];
-  (pHVar2->readBones).array[3] = param_3->array[3];
-  (pHVar2->readBones).array[4] = param_3->array[4];
-  (pHVar2->readBones).array[5] = param_3->array[5];
-  (pHVar2->readBones).array[6] = param_3->array[6];
-  (pHVar2->readBones).array[7] = param_3->array[7];
-  (pHVar2->readBones).array[8] = param_3->array[8];
-  (pHVar2->readBones).array[9] = param_3->array[9];
-  (pHVar2->readBones).array[10] = param_3->array[10];
-  (pHVar2->readBones).array[0xb] = param_3->array[0xb];
-  (pHVar2->readBones).array[0xc] = param_3->array[0xc];
-  (pHVar2->readBones).array[0xd] = param_3->array[0xd];
-  (pHVar2->readBones).array[0xe] = param_3->array[0xe];
-  (pHVar2->readBones).array[0xf] = param_3->array[0xf];
-  (pHVar2->readBones).array[0x10] = param_3->array[0x10];
-  (pHVar2->readBones).array[0x11] = param_3->array[0x11];
-  (pHVar2->readBones).array[0x12] = param_3->array[0x12];
-  (pHVar2->readBones).array[0x13] = param_3->array[0x13];
-  (pHVar2->readBones).array[0x14] = param_3->array[0x14];
-  (pHVar2->readBones).array[0x15] = param_3->array[0x15];
-  (pHVar2->readBones).array[0x16] = param_3->array[0x16];
-  (pHVar2->readBones).array[0x17] = param_3->array[0x17];
+  (pHVar2->readBones).array[0] = bones->array[0];
+  (pHVar2->readBones).array[1] = bones->array[1];
+  (pHVar2->readBones).array[2] = bones->array[2];
+  (pHVar2->readBones).array[3] = bones->array[3];
+  (pHVar2->readBones).array[4] = bones->array[4];
+  (pHVar2->readBones).array[5] = bones->array[5];
+  (pHVar2->readBones).array[6] = bones->array[6];
+  (pHVar2->readBones).array[7] = bones->array[7];
+  (pHVar2->readBones).array[8] = bones->array[8];
+  (pHVar2->readBones).array[9] = bones->array[9];
+  (pHVar2->readBones).array[10] = bones->array[10];
+  (pHVar2->readBones).array[0xb] = bones->array[0xb];
+  (pHVar2->readBones).array[0xc] = bones->array[0xc];
+  (pHVar2->readBones).array[0xd] = bones->array[0xd];
+  (pHVar2->readBones).array[0xe] = bones->array[0xe];
+  (pHVar2->readBones).array[0xf] = bones->array[0xf];
+  (pHVar2->readBones).array[0x10] = bones->array[0x10];
+  (pHVar2->readBones).array[0x11] = bones->array[0x11];
+  (pHVar2->readBones).array[0x12] = bones->array[0x12];
+  (pHVar2->readBones).array[0x13] = bones->array[0x13];
+  (pHVar2->readBones).array[0x14] = bones->array[0x14];
+  (pHVar2->readBones).array[0x15] = bones->array[0x15];
+  (pHVar2->readBones).array[0x16] = bones->array[0x16];
+  (pHVar2->readBones).array[0x17] = bones->array[0x17];
   return;
 }
 
@@ -1044,29 +1047,29 @@ HavokCloth_InstanceManager_SetReadBones
 // 141F8DC90  HavokCloth_InstanceManager_GetReadBones  (cloth/private/havok/havokclothinstancemanager.cpp:392)
 
 bitarray<768> * __cdecl
-HavokCloth_InstanceManager_GetReadBones(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetReadBones(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x189,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x18a,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x18b,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x18c,ASSERT_TYPE_ASSERT,
@@ -1075,14 +1078,14 @@ HavokCloth_InstanceManager_GetReadBones(HavokCloth_InstanceManager *param_1,uint
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x18d,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -1096,29 +1099,29 @@ HavokCloth_InstanceManager_GetReadBones(HavokCloth_InstanceManager *param_1,uint
 
 void __cdecl
 HavokCloth_InstanceManager_SetWrittenBones
-          (HavokCloth_InstanceManager *param_1,uint param_2,bitarray<768> *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,bitarray<768> *bones)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x19b,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x19c,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x19d,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x19e,ASSERT_TYPE_ASSERT,
@@ -1127,48 +1130,48 @@ HavokCloth_InstanceManager_SetWrittenBones
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x19f,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  if (param_3 == (bitarray<768> *)0x0) {
+  if (bones == (bitarray<768> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1a0,ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1a4,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  (pHVar2->writtenBones).array[0] = param_3->array[0];
-  (pHVar2->writtenBones).array[1] = param_3->array[1];
-  (pHVar2->writtenBones).array[2] = param_3->array[2];
-  (pHVar2->writtenBones).array[3] = param_3->array[3];
-  (pHVar2->writtenBones).array[4] = param_3->array[4];
-  (pHVar2->writtenBones).array[5] = param_3->array[5];
-  (pHVar2->writtenBones).array[6] = param_3->array[6];
-  (pHVar2->writtenBones).array[7] = param_3->array[7];
-  (pHVar2->writtenBones).array[8] = param_3->array[8];
-  (pHVar2->writtenBones).array[9] = param_3->array[9];
-  (pHVar2->writtenBones).array[10] = param_3->array[10];
-  (pHVar2->writtenBones).array[0xb] = param_3->array[0xb];
-  (pHVar2->writtenBones).array[0xc] = param_3->array[0xc];
-  (pHVar2->writtenBones).array[0xd] = param_3->array[0xd];
-  (pHVar2->writtenBones).array[0xe] = param_3->array[0xe];
-  (pHVar2->writtenBones).array[0xf] = param_3->array[0xf];
-  (pHVar2->writtenBones).array[0x10] = param_3->array[0x10];
-  (pHVar2->writtenBones).array[0x11] = param_3->array[0x11];
-  (pHVar2->writtenBones).array[0x12] = param_3->array[0x12];
-  (pHVar2->writtenBones).array[0x13] = param_3->array[0x13];
-  (pHVar2->writtenBones).array[0x14] = param_3->array[0x14];
-  (pHVar2->writtenBones).array[0x15] = param_3->array[0x15];
-  (pHVar2->writtenBones).array[0x16] = param_3->array[0x16];
-  (pHVar2->writtenBones).array[0x17] = param_3->array[0x17];
+  (pHVar2->writtenBones).array[0] = bones->array[0];
+  (pHVar2->writtenBones).array[1] = bones->array[1];
+  (pHVar2->writtenBones).array[2] = bones->array[2];
+  (pHVar2->writtenBones).array[3] = bones->array[3];
+  (pHVar2->writtenBones).array[4] = bones->array[4];
+  (pHVar2->writtenBones).array[5] = bones->array[5];
+  (pHVar2->writtenBones).array[6] = bones->array[6];
+  (pHVar2->writtenBones).array[7] = bones->array[7];
+  (pHVar2->writtenBones).array[8] = bones->array[8];
+  (pHVar2->writtenBones).array[9] = bones->array[9];
+  (pHVar2->writtenBones).array[10] = bones->array[10];
+  (pHVar2->writtenBones).array[0xb] = bones->array[0xb];
+  (pHVar2->writtenBones).array[0xc] = bones->array[0xc];
+  (pHVar2->writtenBones).array[0xd] = bones->array[0xd];
+  (pHVar2->writtenBones).array[0xe] = bones->array[0xe];
+  (pHVar2->writtenBones).array[0xf] = bones->array[0xf];
+  (pHVar2->writtenBones).array[0x10] = bones->array[0x10];
+  (pHVar2->writtenBones).array[0x11] = bones->array[0x11];
+  (pHVar2->writtenBones).array[0x12] = bones->array[0x12];
+  (pHVar2->writtenBones).array[0x13] = bones->array[0x13];
+  (pHVar2->writtenBones).array[0x14] = bones->array[0x14];
+  (pHVar2->writtenBones).array[0x15] = bones->array[0x15];
+  (pHVar2->writtenBones).array[0x16] = bones->array[0x16];
+  (pHVar2->writtenBones).array[0x17] = bones->array[0x17];
   return;
 }
 
@@ -1176,29 +1179,29 @@ HavokCloth_InstanceManager_SetWrittenBones
 // 141F8E4E0  HavokCloth_InstanceManager_GetWrittenBones  (cloth/private/havok/havokclothinstancemanager.cpp:429)
 
 bitarray<768> * __cdecl
-HavokCloth_InstanceManager_GetWrittenBones(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetWrittenBones(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1ae,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1af,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1b0,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1b1,ASSERT_TYPE_ASSERT,
@@ -1207,14 +1210,14 @@ HavokCloth_InstanceManager_GetWrittenBones(HavokCloth_InstanceManager *param_1,u
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1b2,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -1228,29 +1231,29 @@ HavokCloth_InstanceManager_GetWrittenBones(HavokCloth_InstanceManager *param_1,u
 
 void __cdecl
 HavokCloth_InstanceManager_SetAccessedBones
-          (HavokCloth_InstanceManager *param_1,uint param_2,bitarray<768> *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,bitarray<768> *bones)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1c0,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1c1,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1c2,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1c3,ASSERT_TYPE_ASSERT,
@@ -1259,48 +1262,48 @@ HavokCloth_InstanceManager_SetAccessedBones
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1c4,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  if (param_3 == (bitarray<768> *)0x0) {
+  if (bones == (bitarray<768> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1c5,ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1c9,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  (pHVar2->accessedBones).array[0] = param_3->array[0];
-  (pHVar2->accessedBones).array[1] = param_3->array[1];
-  (pHVar2->accessedBones).array[2] = param_3->array[2];
-  (pHVar2->accessedBones).array[3] = param_3->array[3];
-  (pHVar2->accessedBones).array[4] = param_3->array[4];
-  (pHVar2->accessedBones).array[5] = param_3->array[5];
-  (pHVar2->accessedBones).array[6] = param_3->array[6];
-  (pHVar2->accessedBones).array[7] = param_3->array[7];
-  (pHVar2->accessedBones).array[8] = param_3->array[8];
-  (pHVar2->accessedBones).array[9] = param_3->array[9];
-  (pHVar2->accessedBones).array[10] = param_3->array[10];
-  (pHVar2->accessedBones).array[0xb] = param_3->array[0xb];
-  (pHVar2->accessedBones).array[0xc] = param_3->array[0xc];
-  (pHVar2->accessedBones).array[0xd] = param_3->array[0xd];
-  (pHVar2->accessedBones).array[0xe] = param_3->array[0xe];
-  (pHVar2->accessedBones).array[0xf] = param_3->array[0xf];
-  (pHVar2->accessedBones).array[0x10] = param_3->array[0x10];
-  (pHVar2->accessedBones).array[0x11] = param_3->array[0x11];
-  (pHVar2->accessedBones).array[0x12] = param_3->array[0x12];
-  (pHVar2->accessedBones).array[0x13] = param_3->array[0x13];
-  (pHVar2->accessedBones).array[0x14] = param_3->array[0x14];
-  (pHVar2->accessedBones).array[0x15] = param_3->array[0x15];
-  (pHVar2->accessedBones).array[0x16] = param_3->array[0x16];
-  (pHVar2->accessedBones).array[0x17] = param_3->array[0x17];
+  (pHVar2->accessedBones).array[0] = bones->array[0];
+  (pHVar2->accessedBones).array[1] = bones->array[1];
+  (pHVar2->accessedBones).array[2] = bones->array[2];
+  (pHVar2->accessedBones).array[3] = bones->array[3];
+  (pHVar2->accessedBones).array[4] = bones->array[4];
+  (pHVar2->accessedBones).array[5] = bones->array[5];
+  (pHVar2->accessedBones).array[6] = bones->array[6];
+  (pHVar2->accessedBones).array[7] = bones->array[7];
+  (pHVar2->accessedBones).array[8] = bones->array[8];
+  (pHVar2->accessedBones).array[9] = bones->array[9];
+  (pHVar2->accessedBones).array[10] = bones->array[10];
+  (pHVar2->accessedBones).array[0xb] = bones->array[0xb];
+  (pHVar2->accessedBones).array[0xc] = bones->array[0xc];
+  (pHVar2->accessedBones).array[0xd] = bones->array[0xd];
+  (pHVar2->accessedBones).array[0xe] = bones->array[0xe];
+  (pHVar2->accessedBones).array[0xf] = bones->array[0xf];
+  (pHVar2->accessedBones).array[0x10] = bones->array[0x10];
+  (pHVar2->accessedBones).array[0x11] = bones->array[0x11];
+  (pHVar2->accessedBones).array[0x12] = bones->array[0x12];
+  (pHVar2->accessedBones).array[0x13] = bones->array[0x13];
+  (pHVar2->accessedBones).array[0x14] = bones->array[0x14];
+  (pHVar2->accessedBones).array[0x15] = bones->array[0x15];
+  (pHVar2->accessedBones).array[0x16] = bones->array[0x16];
+  (pHVar2->accessedBones).array[0x17] = bones->array[0x17];
   return;
 }
 
@@ -1308,29 +1311,29 @@ HavokCloth_InstanceManager_SetAccessedBones
 // 141F8BDA0  HavokCloth_InstanceManager_GetAccessedBones  (cloth/private/havok/havokclothinstancemanager.cpp:466)
 
 bitarray<768> * __cdecl
-HavokCloth_InstanceManager_GetAccessedBones(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetAccessedBones(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1d3,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1d4,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1d5,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1d6,ASSERT_TYPE_ASSERT,
@@ -1339,14 +1342,14 @@ HavokCloth_InstanceManager_GetAccessedBones(HavokCloth_InstanceManager *param_1,
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1d7,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -1360,29 +1363,29 @@ HavokCloth_InstanceManager_GetAccessedBones(HavokCloth_InstanceManager *param_1,
 
 void __cdecl
 HavokCloth_InstanceManager_SetRuntimeMemoryRequirements
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint runtimeMemoryRequirement)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1e5,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1e6,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1e7,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1e8,ASSERT_TYPE_ASSERT,
@@ -1391,20 +1394,20 @@ HavokCloth_InstanceManager_SetRuntimeMemoryRequirements
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1e9,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1ed,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pHVar2->runtimeMemoryRequirement = param_3;
+  pHVar2->runtimeMemoryRequirement = runtimeMemoryRequirement;
   return;
 }
 
@@ -1413,29 +1416,29 @@ HavokCloth_InstanceManager_SetRuntimeMemoryRequirements
 
 uint __cdecl
 HavokCloth_InstanceManager_GetRuntimeMemoryRequirements
-          (HavokCloth_InstanceManager *param_1,uint param_2)
+          (HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1f6,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1f7,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1f8,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1f9,ASSERT_TYPE_ASSERT,
@@ -1444,14 +1447,14 @@ HavokCloth_InstanceManager_GetRuntimeMemoryRequirements
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x1fa,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -1465,8 +1468,8 @@ HavokCloth_InstanceManager_GetRuntimeMemoryRequirements
 
 void __cdecl
 HavokCloth_InstanceManager_SetPhysicsProxyAction
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3,
-          HavokCloth_PhysicsProxyAction *param_4)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint clothInstanceIdx,
+          HavokCloth_PhysicsProxyAction *action)
 
 {
   HavokCloth_HavokInstance *pHVar1;
@@ -1475,24 +1478,24 @@ HavokCloth_InstanceManager_SetPhysicsProxyAction
   bool bVar3;
   HavokCloth_Instance *pHVar4;
   
-  uVar2 = (ulonglong)param_3;
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  uVar2 = (ulonglong)clothInstanceIdx;
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x209,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x20a,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x20b,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x20c,ASSERT_TYPE_ASSERT,
@@ -1501,20 +1504,20 @@ HavokCloth_InstanceManager_SetPhysicsProxyAction
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar3 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar3 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x20d,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar4 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar4 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar4 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x211,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  if ((uint)(pHVar4->clothInstances).m_data.m_size <= param_3) {
+  if ((uint)(pHVar4->clothInstances).m_data.m_size <= clothInstanceIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x214,ASSERT_TYPE_ASSERT,
@@ -1538,9 +1541,9 @@ HavokCloth_InstanceManager_SetPhysicsProxyAction
   if (this != (HavokCloth_PhysicsProxyAction *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
-  pHVar1[uVar2].physicsProxyAction = param_4;
-  if (param_4 != (HavokCloth_PhysicsProxyAction *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_4);
+  pHVar1[uVar2].physicsProxyAction = action;
+  if (action != (HavokCloth_PhysicsProxyAction *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)action);
   }
   return;
 }
@@ -1548,69 +1551,69 @@ HavokCloth_InstanceManager_SetPhysicsProxyAction
 
 // 141F8C3A0  HavokCloth_InstanceManager_GetCapacity  (cloth/private/havok/havokclothinstancemanager.cpp:550)
 
-uint __cdecl HavokCloth_InstanceManager_GetCapacity(HavokCloth_InstanceManager *param_1)
+uint __cdecl HavokCloth_InstanceManager_GetCapacity(HavokCloth_InstanceManager *manager)
 
 {
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x227,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  return param_1->capacity;
+  return manager->capacity;
 }
 
 
 // 141F8E8C0  HavokCloth_InstanceManager_IsFull  (cloth/private/havok/havokclothinstancemanager.cpp:559)
 
-bool __cdecl HavokCloth_InstanceManager_IsFull(HavokCloth_InstanceManager *param_1)
+bool __cdecl HavokCloth_InstanceManager_IsFull(HavokCloth_InstanceManager *manager)
 
 {
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x230,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  return param_1->freeInstances == 0xffffffff;
+  return manager->freeInstances == 0xffffffff;
 }
 
 
 // 141F8D760  HavokCloth_InstanceManager_GetPeakInstanceId  (cloth/private/havok/havokclothinstancemanager.cpp:568)
 
-uint __cdecl HavokCloth_InstanceManager_GetPeakInstanceId(HavokCloth_InstanceManager *param_1)
+uint __cdecl HavokCloth_InstanceManager_GetPeakInstanceId(HavokCloth_InstanceManager *manager)
 
 {
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x239,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  return param_1->peakInstanceId;
+  return manager->peakInstanceId;
 }
 
 
 // 141F8E930  HavokCloth_InstanceManager_IsInstanceInUse  (cloth/private/havok/havokclothinstancemanager.cpp:577)
 
 bool __cdecl
-HavokCloth_InstanceManager_IsInstanceInUse(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_IsInstanceInUse(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x242,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x243,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x244,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x245,ASSERT_TYPE_ASSERT,
@@ -1619,35 +1622,35 @@ HavokCloth_InstanceManager_IsInstanceInUse(HavokCloth_InstanceManager *param_1,u
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->buffer[param_2].inUse;
+  return manager->buffer[instanceId].inUse;
 }
 
 
 // 141F8CE00  HavokCloth_InstanceManager_GetInstance  (cloth/private/havok/havokclothinstancemanager.cpp:590)
 
 HavokCloth_Instance * __cdecl
-HavokCloth_InstanceManager_GetInstance(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetInstance(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x24f,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x250,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x251,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x252,ASSERT_TYPE_ASSERT,
@@ -1656,14 +1659,14 @@ HavokCloth_InstanceManager_GetInstance(HavokCloth_InstanceManager *param_1,uint 
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x253,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  return param_1->buffer + param_2;
+  return manager->buffer + instanceId;
 }
 
 
@@ -1671,28 +1674,28 @@ HavokCloth_InstanceManager_GetInstance(HavokCloth_InstanceManager *param_1,uint 
 
 void __cdecl
 HavokCloth_InstanceManager_SetClothAsset
-          (HavokCloth_InstanceManager *param_1,uint param_2,ClothAsset *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,ClothAsset *clothAsset)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x25d,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x25e,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x25f,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x260,ASSERT_TYPE_ASSERT,
@@ -1701,18 +1704,18 @@ HavokCloth_InstanceManager_SetClothAsset
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == (ClothAsset *)0x0) {
+  if (clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x261,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x265,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pHVar1->clothAsset = param_3;
+  pHVar1->clothAsset = clothAsset;
   return;
 }
 
@@ -1720,28 +1723,28 @@ HavokCloth_InstanceManager_SetClothAsset
 // 141F8C410  HavokCloth_InstanceManager_GetClothAsset  (cloth/private/havok/havokclothinstancemanager.cpp:622)
 
 ClothAsset * __cdecl
-HavokCloth_InstanceManager_GetClothAsset(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetClothAsset(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x26f,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x270,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x271,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x272,ASSERT_TYPE_ASSERT,
@@ -1750,7 +1753,7 @@ HavokCloth_InstanceManager_GetClothAsset(HavokCloth_InstanceManager *param_1,uin
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -1763,28 +1766,28 @@ HavokCloth_InstanceManager_GetClothAsset(HavokCloth_InstanceManager *param_1,uin
 // 141F91950  HavokCloth_InstanceManager_SetRefId  (cloth/private/havok/havokclothinstancemanager.cpp:639)
 
 void __cdecl
-HavokCloth_InstanceManager_SetRefId(HavokCloth_InstanceManager *param_1,uint param_2,uint param_3)
+HavokCloth_InstanceManager_SetRefId(HavokCloth_InstanceManager *manager,uint instanceId,uint refId)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x280,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x281,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x282,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x283,ASSERT_TYPE_ASSERT,
@@ -1793,41 +1796,42 @@ HavokCloth_InstanceManager_SetRefId(HavokCloth_InstanceManager *param_1,uint par
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x287,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pHVar1->refId = param_3;
+  pHVar1->refId = refId;
   return;
 }
 
 
 // 141F8DEA0  HavokCloth_InstanceManager_GetRefId  (cloth/private/havok/havokclothinstancemanager.cpp:656)
 
-uint __cdecl HavokCloth_InstanceManager_GetRefId(HavokCloth_InstanceManager *param_1,uint param_2)
+uint __cdecl
+HavokCloth_InstanceManager_GetRefId(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x291,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x292,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x293,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x294,ASSERT_TYPE_ASSERT,
@@ -1836,7 +1840,7 @@ uint __cdecl HavokCloth_InstanceManager_GetRefId(HavokCloth_InstanceManager *par
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -1850,28 +1854,28 @@ uint __cdecl HavokCloth_InstanceManager_GetRefId(HavokCloth_InstanceManager *par
 
 void __cdecl
 HavokCloth_InstanceManager_SetOwnerType
-          (HavokCloth_InstanceManager *param_1,uint param_2,Cloth_OwnerType param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,Cloth_OwnerType ownerType)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2a2,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2a3,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2a4,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2a5,ASSERT_TYPE_ASSERT,
@@ -1880,13 +1884,13 @@ HavokCloth_InstanceManager_SetOwnerType
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2a9,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pHVar1->ownerType = param_3;
+  pHVar1->ownerType = ownerType;
   return;
 }
 
@@ -1894,28 +1898,28 @@ HavokCloth_InstanceManager_SetOwnerType
 // 141F8D5A0  HavokCloth_InstanceManager_GetOwnerType  (cloth/private/havok/havokclothinstancemanager.cpp:690)
 
 Cloth_OwnerType __cdecl
-HavokCloth_InstanceManager_GetOwnerType(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetOwnerType(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2b3,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2b4,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2b5,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2b6,ASSERT_TYPE_ASSERT,
@@ -1924,7 +1928,7 @@ HavokCloth_InstanceManager_GetOwnerType(HavokCloth_InstanceManager *param_1,uint
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -1938,29 +1942,29 @@ HavokCloth_InstanceManager_GetOwnerType(HavokCloth_InstanceManager *param_1,uint
 
 void __cdecl
 HavokCloth_InstanceManager_SetPosition
-          (HavokCloth_InstanceManager *param_1,uint param_2,hkVector4f *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,hkVector4f *position)
 
 {
   ulong64 uVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2c4,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2c5,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2c6,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2c7,ASSERT_TYPE_ASSERT,
@@ -1969,14 +1973,14 @@ HavokCloth_InstanceManager_SetPosition
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2cb,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  uVar1 = (param_3->m_quad).m128_u64[1];
-  (pHVar2->position).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar1 = (position->m_quad).m128_u64[1];
+  (pHVar2->position).m_quad.m128_u64[0] = (position->m_quad).m128_u64[0];
   (pHVar2->position).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -1986,29 +1990,29 @@ HavokCloth_InstanceManager_SetPosition
 
 void __cdecl
 HavokCloth_InstanceManager_GetPosition
-          (HavokCloth_InstanceManager *param_1,uint param_2,hkVector4f *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,hkVector4f *position)
 
 {
   ulong64 uVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2d5,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2d6,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2d8,ASSERT_TYPE_ASSERT,
@@ -2017,15 +2021,15 @@ HavokCloth_InstanceManager_GetPosition
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2dc,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
   uVar1 = (pHVar2->position).m_quad.m128_u64[1];
-  (param_3->m_quad).m128_u64[0] = (pHVar2->position).m_quad.m128_u64[0];
-  (param_3->m_quad).m128_u64[1] = uVar1;
+  (position->m_quad).m128_u64[0] = (pHVar2->position).m_quad.m128_u64[0];
+  (position->m_quad).m128_u64[1] = uVar1;
   return;
 }
 
@@ -2034,29 +2038,29 @@ HavokCloth_InstanceManager_GetPosition
 
 void __cdecl
 HavokCloth_InstanceManager_SetOrientation
-          (HavokCloth_InstanceManager *param_1,uint param_2,hkQuaternionf *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,hkQuaternionf *orientation)
 
 {
   ulong64 uVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2e6,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2e7,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2e8,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2e9,ASSERT_TYPE_ASSERT,
@@ -2065,14 +2069,14 @@ HavokCloth_InstanceManager_SetOrientation
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2ed,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  uVar1 = (param_3->m_vec).m_quad.m128_u64[1];
-  (pHVar2->orientation).m_vec.m_quad.m128_u64[0] = (param_3->m_vec).m_quad.m128_u64[0];
+  uVar1 = (orientation->m_vec).m_quad.m128_u64[1];
+  (pHVar2->orientation).m_vec.m_quad.m128_u64[0] = (orientation->m_vec).m_quad.m128_u64[0];
   (pHVar2->orientation).m_vec.m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -2082,29 +2086,29 @@ HavokCloth_InstanceManager_SetOrientation
 
 void __cdecl
 HavokCloth_InstanceManager_GetOrientation
-          (HavokCloth_InstanceManager *param_1,uint param_2,hkQuaternionf *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,hkQuaternionf *orientation)
 
 {
   ulong64 uVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2f7,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2f8,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2f9,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2fa,ASSERT_TYPE_ASSERT,
@@ -2113,15 +2117,15 @@ HavokCloth_InstanceManager_GetOrientation
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x2fe,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
   uVar1 = (pHVar2->orientation).m_vec.m_quad.m128_u64[1];
-  (param_3->m_vec).m_quad.m128_u64[0] = (pHVar2->orientation).m_vec.m_quad.m128_u64[0];
-  (param_3->m_vec).m_quad.m128_u64[1] = uVar1;
+  (orientation->m_vec).m_quad.m128_u64[0] = (pHVar2->orientation).m_vec.m_quad.m128_u64[0];
+  (orientation->m_vec).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -2130,28 +2134,28 @@ HavokCloth_InstanceManager_GetOrientation
 
 void __cdecl
 HavokCloth_InstanceManager_SetBindPoseBased
-          (HavokCloth_InstanceManager *param_1,uint param_2,bool param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,bool bindPoseBased)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x308,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x309,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x30a,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x30b,ASSERT_TYPE_ASSERT,
@@ -2160,13 +2164,13 @@ HavokCloth_InstanceManager_SetBindPoseBased
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x30f,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pHVar1->bindPoseBased = param_3;
+  pHVar1->bindPoseBased = bindPoseBased;
   return;
 }
 
@@ -2174,28 +2178,28 @@ HavokCloth_InstanceManager_SetBindPoseBased
 // 141F8BFC0  HavokCloth_InstanceManager_GetBindPoseBased  (cloth/private/havok/havokclothinstancemanager.cpp:792)
 
 bool __cdecl
-HavokCloth_InstanceManager_GetBindPoseBased(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetBindPoseBased(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   HavokCloth_Instance *pHVar1;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x319,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x31a,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x31b,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x31c,ASSERT_TYPE_ASSERT,
@@ -2204,7 +2208,7 @@ HavokCloth_InstanceManager_GetBindPoseBased(HavokCloth_InstanceManager *param_1,
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  pHVar1 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar1 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar1 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -2217,29 +2221,29 @@ HavokCloth_InstanceManager_GetBindPoseBased(HavokCloth_InstanceManager *param_1,
 // 141F8CFB0  HavokCloth_InstanceManager_GetNumClothInstances  (cloth/private/havok/havokclothinstancemanager.cpp:809)
 
 uint __cdecl
-HavokCloth_InstanceManager_GetNumClothInstances(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetNumClothInstances(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x32a,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x32b,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x32c,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x32d,ASSERT_TYPE_ASSERT,
@@ -2248,14 +2252,14 @@ HavokCloth_InstanceManager_GetNumClothInstances(HavokCloth_InstanceManager *para
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x32e,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -2269,31 +2273,31 @@ HavokCloth_InstanceManager_GetNumClothInstances(HavokCloth_InstanceManager *para
 
 hclClothInstance * __cdecl
 HavokCloth_InstanceManager_GetClothInstance
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint clothInstanceIdx)
 
 {
   ulonglong uVar1;
   bool bVar2;
   HavokCloth_Instance *pHVar3;
   
-  uVar1 = (ulonglong)param_3;
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  uVar1 = (ulonglong)clothInstanceIdx;
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x33d,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x33e,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x33f,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x340,ASSERT_TYPE_ASSERT,
@@ -2302,20 +2306,20 @@ HavokCloth_InstanceManager_GetClothInstance
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x341,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar3 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar3 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar3 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x345,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  if ((uint)(pHVar3->clothInstances).m_data.m_size <= param_3) {
+  if ((uint)(pHVar3->clothInstances).m_data.m_size <= clothInstanceIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x348,ASSERT_TYPE_ASSERT,
@@ -2341,29 +2345,29 @@ HavokCloth_InstanceManager_GetClothInstance
 // 141F8D1C0  HavokCloth_InstanceManager_GetNumCollidables  (cloth/private/havok/havokclothinstancemanager.cpp:851)
 
 uint __cdecl
-HavokCloth_InstanceManager_GetNumCollidables(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetNumCollidables(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x354,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x355,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x356,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x357,ASSERT_TYPE_ASSERT,
@@ -2372,14 +2376,14 @@ HavokCloth_InstanceManager_GetNumCollidables(HavokCloth_InstanceManager *param_1
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x358,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -2393,30 +2397,30 @@ HavokCloth_InstanceManager_GetNumCollidables(HavokCloth_InstanceManager *param_1
 
 hclCollidable * __cdecl
 HavokCloth_InstanceManager_GetCollidable
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint collidableIdx)
 
 {
   hclCollidable *phVar1;
   bool bVar2;
   HavokCloth_Instance *pHVar3;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x367,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x368,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x369,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x36a,ASSERT_TYPE_ASSERT,
@@ -2425,20 +2429,20 @@ HavokCloth_InstanceManager_GetCollidable
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x36b,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar3 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar3 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar3 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x36f,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  if ((uint)(pHVar3->collidables).m_data.m_size <= param_3) {
+  if ((uint)(pHVar3->collidables).m_data.m_size <= collidableIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x372,ASSERT_TYPE_ASSERT,
@@ -2446,12 +2450,12 @@ HavokCloth_InstanceManager_GetCollidable
                        "collidableIdx doesn\'t index instance->collidables.size()\n\t%i not in [0, %i)"
                       );
   }
-  if ((pHVar3->collidables).m_data.m_size <= (ulonglong)param_3) {
+  if ((pHVar3->collidables).m_data.m_size <= (ulonglong)collidableIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  phVar1 = (pHVar3->collidables).m_data.m_buffer[param_3];
+  phVar1 = (pHVar3->collidables).m_data.m_buffer[collidableIdx];
   if (phVar1 == (hclCollidable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -2465,31 +2469,31 @@ HavokCloth_InstanceManager_GetCollidable
 
 HavokCloth_PhysicsProxyAction * __cdecl
 HavokCloth_InstanceManager_GetPhysicsProxyAction
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint clothInstanceIdx)
 
 {
   ulonglong uVar1;
   bool bVar2;
   HavokCloth_Instance *pHVar3;
   
-  uVar1 = (ulonglong)param_3;
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  uVar1 = (ulonglong)clothInstanceIdx;
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x37c,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x37d,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x37e,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x37f,ASSERT_TYPE_ASSERT,
@@ -2498,20 +2502,20 @@ HavokCloth_InstanceManager_GetPhysicsProxyAction
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x380,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar3 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar3 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar3 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,900,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  if ((uint)(pHVar3->clothInstances).m_data.m_size <= param_3) {
+  if ((uint)(pHVar3->clothInstances).m_data.m_size <= clothInstanceIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x387,ASSERT_TYPE_ASSERT,
@@ -2537,29 +2541,29 @@ HavokCloth_InstanceManager_GetPhysicsProxyAction
 // 141F8B830  HavokCloth_InstanceManager_ClearSimulatedSpeed  (cloth/private/havok/havokclothinstancemanager.cpp:914)
 
 void __cdecl
-HavokCloth_InstanceManager_ClearSimulatedSpeed(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_ClearSimulatedSpeed(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x393,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x394,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x395,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x396,ASSERT_TYPE_ASSERT,
@@ -2568,14 +2572,14 @@ HavokCloth_InstanceManager_ClearSimulatedSpeed(HavokCloth_InstanceManager *param
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x397,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -2591,7 +2595,7 @@ HavokCloth_InstanceManager_ClearSimulatedSpeed(HavokCloth_InstanceManager *param
 
 void __cdecl
 HavokCloth_InstanceManager_AddSimulatedSpeed
-          (HavokCloth_InstanceManager *param_1,uint param_2,float param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,float speed)
 
 {
   undefined1 auVar1 [16];
@@ -2600,24 +2604,24 @@ HavokCloth_InstanceManager_AddSimulatedSpeed
   undefined1 in_register_00001284 [12];
   undefined1 auVar4 [64];
   
-  auVar4 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  auVar4 = ZEXT1664(CONCAT124(in_register_00001284,speed));
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3a6,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3a7,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3a8,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3a9,ASSERT_TYPE_ASSERT,
@@ -2626,14 +2630,14 @@ HavokCloth_InstanceManager_AddSimulatedSpeed
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3aa,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar3 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar3 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar3 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -2650,30 +2654,30 @@ HavokCloth_InstanceManager_AddSimulatedSpeed
 
 bool __cdecl
 HavokCloth_InstanceManager_GetSimulatedSpeed
-          (HavokCloth_InstanceManager *param_1,uint param_2,float *param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,float *speed)
 
 {
   float fVar1;
   bool bVar2;
   HavokCloth_Instance *pHVar3;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3b9,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3ba,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3bb,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3bc,ASSERT_TYPE_ASSERT,
@@ -2682,26 +2686,26 @@ HavokCloth_InstanceManager_GetSimulatedSpeed
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar2 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3bd,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (speed == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3be,ASSERT_TYPE_ASSERT,"(speed)","%s");
   }
-  pHVar3 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar3 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar3 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3c2,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
   fVar1 = pHVar3->lastSimulationSpeed;
-  *param_3 = fVar1;
+  *speed = fVar1;
   return fVar1 != 0.0;
 }
 
@@ -2710,29 +2714,29 @@ HavokCloth_InstanceManager_GetSimulatedSpeed
 
 void __cdecl
 HavokCloth_InstanceManager_SetBlendedSpeed
-          (HavokCloth_InstanceManager *param_1,uint param_2,float param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,float speed)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3d0,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3d1,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3d2,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3d3,ASSERT_TYPE_ASSERT,
@@ -2741,20 +2745,20 @@ HavokCloth_InstanceManager_SetBlendedSpeed
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3d4,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3d8,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pHVar2->blendedSpeed = param_3;
+  pHVar2->blendedSpeed = speed;
   return;
 }
 
@@ -2762,29 +2766,29 @@ HavokCloth_InstanceManager_SetBlendedSpeed
 // 141F8C180  HavokCloth_InstanceManager_GetBlendedSpeed  (cloth/private/havok/havokclothinstancemanager.cpp:993)
 
 float __cdecl
-HavokCloth_InstanceManager_GetBlendedSpeed(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetBlendedSpeed(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3e2,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3e3,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3e4,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3e5,ASSERT_TYPE_ASSERT,
@@ -2793,14 +2797,14 @@ HavokCloth_InstanceManager_GetBlendedSpeed(HavokCloth_InstanceManager *param_1,u
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3e6,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
@@ -2814,29 +2818,29 @@ HavokCloth_InstanceManager_GetBlendedSpeed(HavokCloth_InstanceManager *param_1,u
 
 void __cdecl
 HavokCloth_InstanceManager_SetCurrentSoundIdx
-          (HavokCloth_InstanceManager *param_1,uint param_2,uint param_3)
+          (HavokCloth_InstanceManager *manager,uint instanceId,uint soundIdx)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3f5,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3f6,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3f7,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3f8,ASSERT_TYPE_ASSERT,
@@ -2845,20 +2849,20 @@ HavokCloth_InstanceManager_SetCurrentSoundIdx
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3f9,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x3fd,ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pHVar2->currentSoundIdx = param_3;
+  pHVar2->currentSoundIdx = soundIdx;
   return;
 }
 
@@ -2866,29 +2870,29 @@ HavokCloth_InstanceManager_SetCurrentSoundIdx
 // 141F8CBF0  HavokCloth_InstanceManager_GetCurrentSoundIdx  (cloth/private/havok/havokclothinstancemanager.cpp:1030)
 
 uint __cdecl
-HavokCloth_InstanceManager_GetCurrentSoundIdx(HavokCloth_InstanceManager *param_1,uint param_2)
+HavokCloth_InstanceManager_GetCurrentSoundIdx(HavokCloth_InstanceManager *manager,uint instanceId)
 
 {
   bool bVar1;
   HavokCloth_Instance *pHVar2;
   
-  if (param_1 == (HavokCloth_InstanceManager *)0x0) {
+  if (manager == (HavokCloth_InstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x407,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokCloth_Instance *)0x0) {
+  if (manager->buffer == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x408,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x409,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)",
                        "%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x40a,ASSERT_TYPE_ASSERT,
@@ -2897,14 +2901,14 @@ HavokCloth_InstanceManager_GetCurrentSoundIdx(HavokCloth_InstanceManager *param_
                        "instanceId doesn\'t index HavokCloth_InstanceManager_GetCapacity( manager )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(param_1,param_2);
+  bVar1 = HavokCloth_InstanceManager_IsInstanceInUse(manager,instanceId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"
                        ,0x40b,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_InstanceManager_IsInstanceInUse( manager, instanceId ))","%s");
   }
-  pHVar2 = HavokCloth_InstanceManager_GetInstance(param_1,param_2);
+  pHVar2 = HavokCloth_InstanceManager_GetInstance(manager,instanceId);
   if (pHVar2 == (HavokCloth_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothinstancemanager.cpp"

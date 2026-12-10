@@ -35,32 +35,32 @@
 
 void __cdecl
 R_DrawSpotShadowMapStatics
-          (GfxViewInfo *param_1,GfxDrawList *param_2,GfxDrawListType param_3,
-          R_RT_DepthHandle *param_4,R_RT_DepthHandle *param_5,int param_6,GfxDrawCallOutput *param_7
-          ,bool param_8)
+          (GfxViewInfo *viewInfo,GfxDrawList *drawList,GfxDrawListType drawListType,
+          R_RT_DepthHandle *depthRt,R_RT_DepthHandle *cacheRt,int spotShadowUpdateIndex,
+          GfxDrawCallOutput *drawOutput,bool useHTileMask)
 
 {
   uint *puVar1;
-  GfxSpotShadowUpdate *pGVar2;
-  int *piVar3;
-  float fVar4;
-  float fVar5;
-  ushort uVar6;
-  uint uVar7;
-  GfxBackEndData *pGVar8;
+  GfxSpotShadowUpdate *update;
+  int *piVar2;
+  float x;
+  float y;
+  ushort uVar3;
+  uint uVar4;
+  GfxBackEndData *data;
   R_SpotShadow_ActiveCacheEntry *this;
-  GfxCmdBufSourceState *pGVar9;
-  undefined8 uVar10;
-  bool bVar11;
-  char *pcVar12;
-  R_RT_Surface *pRVar13;
-  float *pfVar14;
-  uint uVar15;
-  GfxDrawListType GVar16;
-  GfxMeshData *pGVar17;
-  longlong lVar18;
-  float fVar19;
-  float fVar20;
+  GfxCmdBufSourceState *source;
+  undefined8 uVar5;
+  bool bVar6;
+  char *str;
+  R_RT_Surface *pRVar7;
+  float *pfVar8;
+  uint quadIndex;
+  GfxDrawListType drawListType_00;
+  GfxMeshData *mesh;
+  longlong lVar9;
+  float fVar10;
+  float fVar11;
   undefined1 auStackY_55e8 [32];
   GfxCmdBufContext local_5588;
   GfxCmdBufContext local_5578;
@@ -93,17 +93,17 @@ R_DrawSpotShadowMapStatics
   local_48 = 0x1422599bf;
   local_54f0 = 0xfffffffffffffffe;
   local_a0 = __security_cookie ^ (ulonglong)auStackY_55e8;
-  lVar18 = (longlong)(int)param_3;
-  local_5518._0_8_ = param_5;
-  local_5530 = param_7;
-  local_5538 = param_4;
-  local_54f8 = param_1;
+  lVar9 = (longlong)(int)drawListType;
+  local_5518._0_8_ = cacheRt;
+  local_5530 = drawOutput;
+  local_5538 = depthRt;
+  local_54f8 = viewInfo;
   Profile_Begin(0x59);
-  local_5568 = param_6 + DRAWLIST_SPOTSHADOW_0_STATIC;
-  pcVar12 = R_GetDrawListTypeName(local_5568);
-  Sys_ProfBeginNamedEvent(0xffc0c0c0,pcVar12);
-  pGVar8 = (param_1->input).data;
-  if (pGVar8->spotShadowUpdateCount <= (uint)param_6) {
+  local_5568 = spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_STATIC;
+  str = R_GetDrawListTypeName(local_5568);
+  Sys_ProfBeginNamedEvent(0xffc0c0c0,str);
+  data = (viewInfo->input).data;
+  if (data->spotShadowUpdateCount <= (uint)spotShadowUpdateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,
@@ -112,21 +112,21 @@ R_DrawSpotShadowMapStatics
                        "spotShadowUpdateIndex doesn\'t index data->spotShadowUpdateCount\n\t%i not in [0, %i)"
                       );
   }
-  pGVar2 = pGVar8->spotShadowUpdates + param_6;
-  local_5528.source = (GfxCmdBufSourceState *)(longlong)param_6;
+  update = data->spotShadowUpdates + spotShadowUpdateIndex;
+  local_5528.source = (GfxCmdBufSourceState *)(longlong)spotShadowUpdateIndex;
   GfxCmdBufStateLocal::GfxCmdBufStateLocal((GfxCmdBufStateLocal *)&local_50c8);
   GfxCmdBufSourceStateLocal::GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2e58);
-  local_5578.source = (GfxCmdBufSourceState *)(lVar18 * 0x298);
-  pGVar8->drawListIter[lVar18].iteratorCount = 1;
-  bVar11 = R_DrawListStart((GfxCmdBufStateLocal *)&local_50c8,&local_2e58,param_1,
-                           &(pGVar2->viewportParms).viewParms,(GfxViewParms *)0x0,local_5530);
-  if (!bVar11) goto LAB_14225a71c;
-  pGVar8->drawListIter[lVar18].iteratorCount = 0;
+  local_5578.source = (GfxCmdBufSourceState *)(lVar9 * 0x298);
+  data->drawListIter[lVar9].iteratorCount = 1;
+  bVar6 = R_DrawListStart((GfxCmdBufStateLocal *)&local_50c8,&local_2e58,viewInfo,
+                          &(update->viewportParms).viewParms,(GfxViewParms *)0x0,local_5530);
+  if (!bVar6) goto LAB_14225a71c;
+  data->drawListIter[lVar9].iteratorCount = 0;
   local_5588.source = &local_2e58;
   local_5588.state = &local_50c8;
-  R_GP_SetScenePassIndex(&local_2e58,(param_1->input).data,1);
-  R_SetPersistentTables(&local_5588,pGVar8,PERSISTENT_TABLE_SCENE);
-  pGVar9 = local_5588.source;
+  R_GP_SetScenePassIndex(&local_2e58,(viewInfo->input).data,1);
+  R_SetPersistentTables(&local_5588,data,PERSISTENT_TABLE_SCENE);
+  source = local_5588.source;
   local_2e58.viewStatsTarget = GFX_VIEW_STATS_SHADOW_SPOT;
   local_54c8.m_surfaceID = *(ushort *)&local_5538->field_0x0;
   local_54c8._2_6_ = *(undefined6 *)&local_5538->field_0x2;
@@ -134,19 +134,19 @@ R_DrawSpotShadowMapStatics
   local_54c8.m_tracking._4_4_ = *(undefined4 *)&local_5538->field_0xc;
   local_54c8.m_tracking.m_name = *(char **)&local_5538->field_0x10;
   local_54c8.m_tracking.m_location = *(char **)&local_5538->field_0x18;
-  pRVar13 = R_RT_Handle::GetSurface(&local_54c8);
-  uVar6 = (pRVar13->m_image).m_base.height;
-  pRVar13 = R_RT_Handle::GetSurface(&local_54c8);
+  pRVar7 = R_RT_Handle::GetSurface(&local_54c8);
+  uVar3 = (pRVar7->m_image).m_base.height;
+  pRVar7 = R_RT_Handle::GetSurface(&local_54c8);
   R_SetRenderTargetSize
-            (pGVar9,(uint)(pRVar13->m_image).m_base.width,(uint)uVar6,GFX_USE_VIEWPORT_FOR_VIEW);
-  R_SetViewportStruct(local_5588.source,(GfxViewport *)pGVar2);
-  R_SetViewportAndScissorSeparate(local_5588.state,(GfxViewport *)pGVar2,(GfxViewport *)pGVar2);
+            (source,(uint)(pRVar7->m_image).m_base.width,(uint)uVar3,GFX_USE_VIEWPORT_FOR_VIEW);
+  R_SetViewportStruct(local_5588.source,(GfxViewport *)update);
+  R_SetViewportAndScissorSeparate(local_5588.state,(GfxViewport *)update,(GfxViewport *)update);
   if ((local_5588.state)->depthRangeType != GFX_DEPTH_RANGE_FULL) {
     R_ChangeDepthRange(local_5588.state,GFX_DEPTH_RANGE_FULL);
   }
-  if (pGVar2->activeStatus == 0) {
-    bVar11 = R_SpotShadow_NeedsBSPSurfs(pGVar2);
-    if (!bVar11) {
+  if (update->activeStatus == 0) {
+    bVar6 = R_SpotShadow_NeedsBSPSurfs(update);
+    if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",
                          0x123,ASSERT_TYPE_ASSERT,"(R_SpotShadow_NeedsBSPSurfs( spotShadowUpdate ))"
@@ -161,57 +161,57 @@ R_DrawSpotShadowMapStatics
     R_SetRenderTargetsInternal_DepthOnly
               (&local_5578,(R_RT_DepthHandle *)&local_5558,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp(295)");
-    R_DrawListIter_Init(param_2,&local_5368);
+    R_DrawListIter_Init(drawList,&local_5368);
     local_5578.source = local_5588.source;
     local_5578.state = local_5588.state;
     R_DrawSurfs_Unsorted(&local_5578,&local_5368,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_5568);
-    puVar1 = &pGVar8->drawListIter[lVar18].iteratorCount;
+    puVar1 = &data->drawListIter[lVar9].iteratorCount;
     *puVar1 = *puVar1 + local_5368.iteratorCount;
-    if (pGVar2->active != (R_SpotShadow_ActiveCacheEntry *)0x0) {
-      puVar1 = &pGVar2->active->bspUpdateCount;
+    if (update->active != (R_SpotShadow_ActiveCacheEntry *)0x0) {
+      puVar1 = &update->active->bspUpdateCount;
       *puVar1 = *puVar1 + 1;
-      pGVar2->active->bspUpdateFrame = pGVar8->frameCount;
-      puVar1 = &pGVar2->active->smodelUpdateCount;
+      update->active->bspUpdateFrame = data->frameCount;
+      puVar1 = &update->active->smodelUpdateCount;
       *puVar1 = *puVar1 + 1;
-      pGVar2->active->smodelUpdateFrame = pGVar8->frameCount;
+      update->active->smodelUpdateFrame = data->frameCount;
     }
-    if (pGVar2->stale != (R_SpotShadow_StaleCacheEntry *)0x0) {
-      puVar1 = &pGVar2->stale->updateCount;
+    if (update->stale != (R_SpotShadow_StaleCacheEntry *)0x0) {
+      puVar1 = &update->stale->updateCount;
       *puVar1 = *puVar1 + 1;
-      pGVar2->stale->updateFrame = pGVar8->frameCount;
+      update->stale->updateFrame = data->frameCount;
     }
   }
   else {
     memset(local_5408.smodelSurfList,0,0x74);
     local_5408.codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-    local_5408.bspSurfList.count = (param_2->bspSurfList).count;
-    local_5408.bspSurfList._4_4_ = *(undefined4 *)&(param_2->bspSurfList).field_0x4;
-    local_5408.bspSurfList.stream = (param_2->bspSurfList).stream;
-    local_5408.superTerrainSurfList.surfs = (param_2->superTerrainSurfList).surfs;
-    local_5408.superTerrainSurfList.count = (param_2->superTerrainSurfList).count;
+    local_5408.bspSurfList.count = (drawList->bspSurfList).count;
+    local_5408.bspSurfList._4_4_ = *(undefined4 *)&(drawList->bspSurfList).field_0x4;
+    local_5408.bspSurfList.stream = (drawList->bspSurfList).stream;
+    local_5408.superTerrainSurfList.surfs = (drawList->superTerrainSurfList).surfs;
+    local_5408.superTerrainSurfList.count = (drawList->superTerrainSurfList).count;
     local_5408.superTerrainSurfList._12_4_ =
-         *(undefined4 *)&(param_2->superTerrainSurfList).field_0xc;
+         *(undefined4 *)&(drawList->superTerrainSurfList).field_0xc;
     memset(&local_54a8,0,0x98);
-    uVar10 = local_5518._0_8_;
+    uVar5 = local_5518._0_8_;
     local_54a8.codeSurfList.listType = GFX_CODE_SURFLIST_INVALID;
-    local_54a8.smodelSurfList[0].surfDataBytes = param_2->smodelSurfList[0].surfDataBytes;
-    local_54a8.smodelSurfList[0]._4_4_ = *(undefined4 *)&param_2->smodelSurfList[0].field_0x4;
-    local_54a8.smodelSurfList[0].surfData = param_2->smodelSurfList[0].surfData;
-    local_54a8.smodelSurfList[0].visData = param_2->smodelSurfList[0].visData;
-    local_54a8.smodelSurfList[1].surfDataBytes = param_2->smodelSurfList[1].surfDataBytes;
-    local_54a8.smodelSurfList[1]._4_4_ = *(undefined4 *)&param_2->smodelSurfList[1].field_0x4;
-    local_54a8.smodelSurfList[1].surfData = param_2->smodelSurfList[1].surfData;
-    local_54a8.smodelSurfList[1].visData = param_2->smodelSurfList[1].visData;
-    local_54a8.smodelSurfList[2].surfDataBytes = param_2->smodelSurfList[2].surfDataBytes;
-    local_54a8.smodelSurfList[2]._4_4_ = *(undefined4 *)&param_2->smodelSurfList[2].field_0x4;
-    local_54a8.smodelSurfList[2].surfData = param_2->smodelSurfList[2].surfData;
-    local_54a8.smodelSurfList[2].visData = param_2->smodelSurfList[2].visData;
-    if (pGVar2->active == (R_SpotShadow_ActiveCacheEntry *)0x0) {
+    local_54a8.smodelSurfList[0].surfDataBytes = drawList->smodelSurfList[0].surfDataBytes;
+    local_54a8.smodelSurfList[0]._4_4_ = *(undefined4 *)&drawList->smodelSurfList[0].field_0x4;
+    local_54a8.smodelSurfList[0].surfData = drawList->smodelSurfList[0].surfData;
+    local_54a8.smodelSurfList[0].visData = drawList->smodelSurfList[0].visData;
+    local_54a8.smodelSurfList[1].surfDataBytes = drawList->smodelSurfList[1].surfDataBytes;
+    local_54a8.smodelSurfList[1]._4_4_ = *(undefined4 *)&drawList->smodelSurfList[1].field_0x4;
+    local_54a8.smodelSurfList[1].surfData = drawList->smodelSurfList[1].surfData;
+    local_54a8.smodelSurfList[1].visData = drawList->smodelSurfList[1].visData;
+    local_54a8.smodelSurfList[2].surfDataBytes = drawList->smodelSurfList[2].surfDataBytes;
+    local_54a8.smodelSurfList[2]._4_4_ = *(undefined4 *)&drawList->smodelSurfList[2].field_0x4;
+    local_54a8.smodelSurfList[2].surfData = drawList->smodelSurfList[2].surfData;
+    local_54a8.smodelSurfList[2].visData = drawList->smodelSurfList[2].visData;
+    if (update->active == (R_SpotShadow_ActiveCacheEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",0x53
                          ,ASSERT_TYPE_ASSERT,"(spotShadowUpdate->active != nullptr)","%s");
     }
-    this = pGVar2->active;
+    this = update->active;
     local_5518._8_8_ =
          *(undefined8 *)((longlong)&((GfxCodeMatrices *)local_5518._0_8_)->matrix[0].m + 8);
     pcStack_5508 = *(char **)((longlong)&((GfxCodeMatrices *)local_5518._0_8_)->matrix[0].m + 0x10);
@@ -221,15 +221,15 @@ R_DrawSpotShadowMapStatics
     R_SpotShadow_ActiveCacheEntry::GetSubsetDepthRt
               (this,(R_RT_DepthHandle *)&local_54c8,R_SpotShadow_ActiveCacheSubsetID_BspOnly,
                (R_RT_DepthHandle *)local_5518);
-    local_5518._0_8_ = *(undefined8 *)&((GfxCodeMatrices *)uVar10)->matrix[0].m;
-    local_5518._8_8_ = *(undefined8 *)((longlong)&((GfxCodeMatrices *)uVar10)->matrix[0].m + 8);
-    pcStack_5508 = *(char **)((longlong)&((GfxCodeMatrices *)uVar10)->matrix[0].m + 0x10);
-    pcStack_5500 = *(char **)((longlong)&((GfxCodeMatrices *)uVar10)->matrix[0].m + 0x18);
+    local_5518._0_8_ = *(undefined8 *)&((GfxCodeMatrices *)uVar5)->matrix[0].m;
+    local_5518._8_8_ = *(undefined8 *)((longlong)&((GfxCodeMatrices *)uVar5)->matrix[0].m + 8);
+    pcStack_5508 = *(char **)((longlong)&((GfxCodeMatrices *)uVar5)->matrix[0].m + 0x10);
+    pcStack_5500 = *(char **)((longlong)&((GfxCodeMatrices *)uVar5)->matrix[0].m + 0x18);
     R_SpotShadow_ActiveCacheEntry::GetSubsetDepthRt
               (this,(R_RT_DepthHandle *)&local_54e8,R_SpotShadow_ActiveCacheSubsetID_Final,
                (R_RT_DepthHandle *)local_5518);
-    uVar7 = pGVar2->activeStatus;
-    if (uVar7 == 1) {
+    uVar4 = update->activeStatus;
+    if (uVar4 == 1) {
       local_5558 = (GfxCmdBufSourceState *)local_54c8._0_8_;
       pGStack_5550 = (GfxCmdBufState *)local_54c8.m_tracking._0_8_;
       pcStack_5548 = local_54c8.m_tracking.m_name;
@@ -251,8 +251,8 @@ R_DrawSpotShadowMapStatics
       R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Clear spot shadow map");
       R_ClearScreen(local_5588.state,'\x10','\0');
       R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
-      bVar11 = R_SpotShadow_NeedsBSPSurfs(pGVar2);
-      if (!bVar11) {
+      bVar6 = R_SpotShadow_NeedsBSPSurfs(update);
+      if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",
                            0x66,ASSERT_TYPE_ASSERT,
@@ -260,19 +260,19 @@ R_DrawSpotShadowMapStatics
       }
       R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Cached Spot Shadow Map BSP");
       R_DrawListIter_Init(&local_5408,&local_5368);
-      GVar16 = local_5568;
+      drawListType_00 = local_5568;
       local_5578.source = local_5588.source;
       local_5578.state = local_5588.state;
       R_DrawSurfs_Unsorted(&local_5578,&local_5368,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_5568);
-      puVar1 = &pGVar8->drawListIter[lVar18].iteratorCount;
+      puVar1 = &data->drawListIter[lVar9].iteratorCount;
       *puVar1 = *puVar1 + local_5368.iteratorCount;
       R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
       local_5578.source = local_5588.source;
       local_5578.state = local_5588.state;
       R_ResolveDepthToState(&local_5578,R_SPOTSHADOW_ACTIVECACHE_STATE);
-      puVar1 = &pGVar2->active->bspUpdateCount;
+      puVar1 = &update->active->bspUpdateCount;
       *puVar1 = *puVar1 + 1;
-      pGVar2->active->bspUpdateFrame = pGVar8->frameCount;
+      update->active->bspUpdateFrame = data->frameCount;
 LAB_14225a281:
       local_5558 = local_54e8;
       pGStack_5550 = pGStack_54e0;
@@ -295,8 +295,8 @@ LAB_14225a281:
       R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Clear spot shadow map");
       R_ClearScreen(local_5588.state,'\x10','\0');
       R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
-      bVar11 = R_SpotShadow_NeedsBSPSurfs(pGVar2);
-      if (!bVar11) {
+      bVar6 = R_SpotShadow_NeedsBSPSurfs(update);
+      if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",
                            0x82,ASSERT_TYPE_ASSERT,
@@ -306,22 +306,22 @@ LAB_14225a281:
       R_DrawListIter_Init(&local_5408,&local_5368);
       local_5578.source = local_5588.source;
       local_5578.state = local_5588.state;
-      R_DrawSurfs_Unsorted(&local_5578,&local_5368,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,GVar16);
-      puVar1 = &pGVar8->drawListIter[lVar18].iteratorCount;
+      R_DrawSurfs_Unsorted(&local_5578,&local_5368,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,drawListType_00);
+      puVar1 = &data->drawListIter[lVar9].iteratorCount;
       *puVar1 = *puVar1 + local_5368.iteratorCount;
       R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
       R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Cached Spot Shadow Map SModel");
       R_DrawListIter_Init(&local_54a8,&local_5368);
       local_5578.source = local_5588.source;
       local_5578.state = local_5588.state;
-      R_DrawSurfs_Unsorted(&local_5578,&local_5368,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,GVar16);
-      puVar1 = &pGVar8->drawListIter[lVar18].iteratorCount;
+      R_DrawSurfs_Unsorted(&local_5578,&local_5368,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,drawListType_00);
+      puVar1 = &data->drawListIter[lVar9].iteratorCount;
       *puVar1 = *puVar1 + local_5368.iteratorCount;
       R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
       local_5578.source = local_5588.source;
       local_5578.state = local_5588.state;
       R_ResummarizeDepth(&local_5578);
-      if (param_8) {
+      if (useHTileMask) {
         local_5558 = local_54e8;
         pGStack_5550 = pGStack_54e0;
         pcStack_5548 = pcStack_54d8;
@@ -339,16 +339,16 @@ LAB_14225a281:
         local_5578.state = local_5588.state;
         R_ResolveDepthToState(&local_5578,R_SPOTSHADOW_ACTIVECACHE_STATE);
       }
-      puVar1 = &pGVar2->active->smodelUpdateCount;
+      puVar1 = &update->active->smodelUpdateCount;
       *puVar1 = *puVar1 + 1;
-      pGVar2->active->smodelUpdateFrame = pGVar8->frameCount;
+      update->active->smodelUpdateFrame = data->frameCount;
     }
     else {
-      GVar16 = local_5568;
-      if (uVar7 == 2) goto LAB_14225a281;
-      if (uVar7 == 3) {
-        bVar11 = R_SpotShadow_NeedsBSPSurfs(pGVar2);
-        if (bVar11) {
+      drawListType_00 = local_5568;
+      if (uVar4 == 2) goto LAB_14225a281;
+      if (uVar4 == 3) {
+        bVar6 = R_SpotShadow_NeedsBSPSurfs(update);
+        if (bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",
                              0xa7,ASSERT_TYPE_ASSERT,
@@ -374,36 +374,35 @@ LAB_14225a281:
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp(172)");
         R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Cached Spot Regenerate for LOD");
         R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Blit spot shadow BSP quads");
-        uVar7 = pGVar2->smodelsChangedCount;
-        if (uVar7 == 0) {
+        uVar4 = update->smodelsChangedCount;
+        if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",
                              0xb3,ASSERT_TYPE_ASSERT,"(smodelsChangedCount > 0)","%s");
         }
-        pGVar17 = &gfxMeshGlob.spotShadowBatchedQuadMesh[0][local_54f8->viewInfoIndex]
-                   [(longlong)&((local_5528.source)->matrices).matrix[0].m].meshData;
-        R_BeginUpdateBatchedQuadMesh(pGVar17);
-        pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_54e8);
-        fVar19 = (float)(pRVar13->m_image).m_base.width;
-        pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_54e8);
-        uVar15 = 0;
-        if (uVar7 != 0) {
-          fVar19 = 1.0 / fVar19;
-          fVar20 = 1.0 / (float)(pRVar13->m_image).m_base.height;
-          pfVar14 = &pGVar2->smodelChangedBoundingBox[0].minY;
+        mesh = &gfxMeshGlob.spotShadowBatchedQuadMesh[0][local_54f8->viewInfoIndex]
+                [(longlong)&((local_5528.source)->matrices).matrix[0].m].meshData;
+        R_BeginUpdateBatchedQuadMesh(mesh);
+        pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_54e8);
+        fVar10 = (float)(pRVar7->m_image).m_base.width;
+        pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_54e8);
+        quadIndex = 0;
+        if (uVar4 != 0) {
+          fVar10 = 1.0 / fVar10;
+          fVar11 = 1.0 / (float)(pRVar7->m_image).m_base.height;
+          pfVar8 = &update->smodelChangedBoundingBox[0].minY;
           do {
-            fVar4 = ((GfxExtents2D *)(pfVar14 + -2))->minX;
-            fVar5 = *pfVar14;
+            x = ((GfxExtents2D *)(pfVar8 + -2))->minX;
+            y = *pfVar8;
             R_UpdateBatchedQuadMesh
-                      (pGVar17,uVar15,fVar4,fVar5,pfVar14[-1] - fVar4,pfVar14[1] - fVar5,
-                       fVar19 * fVar4,fVar19 * fVar5,fVar20 * pfVar14[-1],fVar20 * pfVar14[1],
-                       0xffffffff);
-            uVar15 = uVar15 + 1;
-            pfVar14 = pfVar14 + 4;
-          } while (uVar15 < uVar7);
+                      (mesh,quadIndex,x,y,pfVar8[-1] - x,pfVar8[1] - y,fVar10 * x,fVar10 * y,
+                       fVar11 * pfVar8[-1],fVar11 * pfVar8[1],0xffffffff);
+            quadIndex = quadIndex + 1;
+            pfVar8 = pfVar8 + 4;
+          } while (quadIndex < uVar4);
         }
-        R_EndUpdateBatchedQuadMesh(pGVar17);
-        pRVar13 = R_RT_Handle::GetSurface(&local_54c8);
+        R_EndUpdateBatchedQuadMesh(mesh);
+        pRVar7 = R_RT_Handle::GetSurface(&local_54c8);
         if (local_5588.source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -414,14 +413,14 @@ LAB_14225a281:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                              ASSERT_TYPE_ASSERT,"(input)","%s");
         }
-        ((local_5588.source)->input).codeImages[0] = &(pRVar13->m_image).m_base;
+        ((local_5588.source)->input).codeImages[0] = &(pRVar7->m_image).m_base;
         R_Set2D(local_5588.source);
         *(undefined8 *)(((local_5588.source)->input).consts + 0x96) = 0x3f800000;
         *(undefined8 *)((longlong)((local_5588.source)->input).consts + 0x968) = 0;
         (local_5588.source)->constVersions[0x96] = (local_5588.source)->constVersions[0x96] + 1;
         local_5528.source = local_5588.source;
         local_5528.state = local_5588.state;
-        R_DrawBatchedQuadMesh(&local_5528,rgp.floatZWriteDepthMaterial,pGVar17,uVar7);
+        R_DrawBatchedQuadMesh(&local_5528,rgp.floatZWriteDepthMaterial,mesh,uVar4);
         R_Set3D(local_5588.source);
         R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
         R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Cached Spot Shadow Map SModel");
@@ -429,14 +428,14 @@ LAB_14225a281:
         local_5528.source = local_5588.source;
         local_5528.state = local_5588.state;
         R_DrawSurfs_Unsorted(&local_5528,&local_5368,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_5568);
-        piVar3 = (int *)((undefined1 *)((longlong)local_5578.source[0x48].input.consts + 0x53c) +
-                        (longlong)pGVar8);
-        *piVar3 = *piVar3 + local_5368.iteratorCount;
+        piVar2 = (int *)((undefined1 *)((longlong)local_5578.source[0x48].input.consts + 0x53c) +
+                        (longlong)data);
+        *piVar2 = *piVar2 + local_5368.iteratorCount;
         R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
         local_5578.source = local_5588.source;
         local_5578.state = local_5588.state;
         R_ResummarizeDepth(&local_5578);
-        if (param_8) {
+        if (useHTileMask) {
           local_5558 = local_54e8;
           pGStack_5550 = pGStack_54e0;
           pcStack_5548 = pcStack_54d8;
@@ -455,12 +454,13 @@ LAB_14225a281:
           R_ResolveDepthToState(&local_5578,R_SPOTSHADOW_ACTIVECACHE_STATE);
         }
         R_ProfEndNamedEvent((CmdBufState *)local_5588.state);
-        puVar1 = &pGVar2->active->smodelLODUpdateCount;
+        puVar1 = &update->active->smodelLODUpdateCount;
         *puVar1 = *puVar1 + 1;
-        pGVar2->active->smodelLODUpdateFrame = pGVar8->frameCount;
+        update->active->smodelLODUpdateFrame = data->frameCount;
       }
     }
-    if ((*(char *)(*(longlong *)&(local_5588.state)->field_0x9c0 + 0x11) == '\0') && (!param_8)) {
+    if ((*(char *)(*(longlong *)&(local_5588.state)->field_0x9c0 + 0x11) == '\0') && (!useHTileMask)
+       ) {
       R_ProfBeginNamedEvent((CmdBufState *)local_5588.state,"Blit Spot Shadow Map Statics");
       local_5558 = *(GfxCmdBufSourceState **)local_5538;
       pGStack_5550 = *(GfxCmdBufState **)&local_5538->field_0x8;
@@ -471,7 +471,7 @@ LAB_14225a281:
       R_SetRenderTargetsInternal_DepthOnly
                 (&local_5578,(R_RT_DepthHandle *)&local_5558,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp(273)");
-      pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_54e8);
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_54e8);
       if (local_5588.source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -482,7 +482,7 @@ LAB_14225a281:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      ((local_5588.source)->input).codeImages[0] = &(pRVar13->m_image).m_base;
+      ((local_5588.source)->input).codeImages[0] = &(pRVar7->m_image).m_base;
       R_Set2D(local_5588.source);
       *(undefined8 *)(((local_5588.source)->input).consts + 0x96) = 0x3f800000;
       *(undefined8 *)((longlong)((local_5588.source)->input).consts + 0x968) = 0;
@@ -529,18 +529,19 @@ LAB_14225a71c:
 
 void __cdecl
 R_DrawSpotShadowMapDynamics
-          (GfxViewInfo *param_1,GfxDrawList *param_2,GfxDrawListType param_3,
-          R_RT_DepthHandle *param_4,int param_5,GfxDrawCallOutput *param_6,bool param_7)
+          (GfxViewInfo *viewInfo,GfxDrawList *drawList,GfxDrawListType drawListType,
+          R_RT_DepthHandle *depthRt,int spotShadowUpdateIndex,GfxDrawCallOutput *drawOutput,
+          bool useHTileMask)
 
 {
   uint *puVar1;
-  GfxSpotShadowUpdate *pGVar2;
-  ushort uVar3;
-  GfxBackEndData *pGVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  char *pcVar7;
-  R_RT_Surface *pRVar8;
+  GfxSpotShadowUpdate *update;
+  ushort uVar2;
+  GfxBackEndData *data;
+  undefined8 uVar3;
+  bool bVar4;
+  char *str;
+  R_RT_Surface *pRVar5;
   undefined1 auStackY_53c8 [32];
   GfxCmdBufContext local_5388;
   GfxCmdBufContext local_5378;
@@ -558,13 +559,13 @@ R_DrawSpotShadowMapDynamics
   uStack_48 = 0x1422595ef;
   local_5348 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_53c8;
-  local_5378.source = (GfxCmdBufSourceState *)param_2;
-  local_5368._0_8_ = param_4;
+  local_5378.source = (GfxCmdBufSourceState *)drawList;
+  local_5368._0_8_ = depthRt;
   Profile_Begin(0x5a);
-  pcVar7 = R_GetDrawListTypeName(param_5 + DRAWLIST_SPOTSHADOW_0_DYNAMIC);
-  Sys_ProfBeginNamedEvent(0xffc0c0c0,pcVar7);
-  pGVar4 = (param_1->input).data;
-  if (pGVar4->spotShadowUpdateCount <= (uint)param_5) {
+  str = R_GetDrawListTypeName(spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_DYNAMIC);
+  Sys_ProfBeginNamedEvent(0xffc0c0c0,str);
+  data = (viewInfo->input).data;
+  if (data->spotShadowUpdateCount <= (uint)spotShadowUpdateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,
@@ -573,20 +574,20 @@ R_DrawSpotShadowMapDynamics
                        "spotShadowUpdateIndex doesn\'t index data->spotShadowUpdateCount\n\t%i not in [0, %i)"
                       );
   }
-  pGVar2 = pGVar4->spotShadowUpdates + param_5;
+  update = data->spotShadowUpdates + spotShadowUpdateIndex;
   GfxCmdBufStateLocal::GfxCmdBufStateLocal((GfxCmdBufStateLocal *)&local_5078);
   GfxCmdBufSourceStateLocal::GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2e08);
-  puVar1 = &pGVar4->drawListIter[(int)param_3].iteratorCount;
+  puVar1 = &data->drawListIter[(int)drawListType].iteratorCount;
   *puVar1 = 1;
-  bVar6 = R_DrawListStart((GfxCmdBufStateLocal *)&local_5078,&local_2e08,param_1,
-                          &(pGVar2->viewportParms).viewParms,(GfxViewParms *)0x0,param_6);
-  if (bVar6) {
+  bVar4 = R_DrawListStart((GfxCmdBufStateLocal *)&local_5078,&local_2e08,viewInfo,
+                          &(update->viewportParms).viewParms,(GfxViewParms *)0x0,drawOutput);
+  if (bVar4) {
     *puVar1 = 0;
     local_5388.source = &local_2e08;
     local_5388.state = &local_5078;
-    R_GP_SetScenePassIndex(&local_2e08,(param_1->input).data,1);
-    R_SetPersistentTables(&local_5388,pGVar4,PERSISTENT_TABLE_SCENE);
-    uVar5 = local_5368._0_8_;
+    R_GP_SetScenePassIndex(&local_2e08,(viewInfo->input).data,1);
+    R_SetPersistentTables(&local_5388,data,PERSISTENT_TABLE_SCENE);
+    uVar3 = local_5368._0_8_;
     local_2e08.viewStatsTarget = GFX_VIEW_STATS_SHADOW_SPOT;
     local_5338._0_8_ = *(undefined8 *)&((GfxCodeMatrices *)local_5368._0_8_)->matrix[0].m;
     local_5338._8_8_ =
@@ -600,18 +601,18 @@ R_DrawSpotShadowMapDynamics
     R_SetRenderTargetsInternal_DepthOnly
               ((GfxCmdBufContext *)local_5368,&local_5338,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_spotshadow.cpp(362)");
-    local_5368._0_8_ = *(undefined8 *)&((GfxCodeMatrices *)uVar5)->matrix[0].m;
-    local_5368._8_8_ = *(undefined8 *)((longlong)&((GfxCodeMatrices *)uVar5)->matrix[0].m + 8);
-    pcStack_5358 = *(char **)((longlong)&((GfxCodeMatrices *)uVar5)->matrix[0].m + 0x10);
-    pcStack_5350 = *(char **)((longlong)&((GfxCodeMatrices *)uVar5)->matrix[0].m + 0x18);
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5368);
-    uVar3 = (pRVar8->m_image).m_base.height;
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5368);
+    local_5368._0_8_ = *(undefined8 *)&((GfxCodeMatrices *)uVar3)->matrix[0].m;
+    local_5368._8_8_ = *(undefined8 *)((longlong)&((GfxCodeMatrices *)uVar3)->matrix[0].m + 8);
+    pcStack_5358 = *(char **)((longlong)&((GfxCodeMatrices *)uVar3)->matrix[0].m + 0x10);
+    pcStack_5350 = *(char **)((longlong)&((GfxCodeMatrices *)uVar3)->matrix[0].m + 0x18);
+    pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5368);
+    uVar2 = (pRVar5->m_image).m_base.height;
+    pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_5368);
     R_SetRenderTargetSize
-              (&local_2e08,(uint)(pRVar8->m_image).m_base.width,(uint)uVar3,
+              (&local_2e08,(uint)(pRVar5->m_image).m_base.width,(uint)uVar2,
                GFX_USE_VIEWPORT_FOR_VIEW);
-    R_SetViewportStruct(&local_2e08,(GfxViewport *)pGVar2);
-    R_SetViewportAndScissorSeparate(local_5388.state,(GfxViewport *)pGVar2,(GfxViewport *)pGVar2);
+    R_SetViewportStruct(&local_2e08,(GfxViewport *)update);
+    R_SetViewportAndScissorSeparate(local_5388.state,(GfxViewport *)update,(GfxViewport *)update);
     if ((local_5388.state)->depthRangeType != GFX_DEPTH_RANGE_FULL) {
       R_ChangeDepthRange(local_5388.state,GFX_DEPTH_RANGE_FULL);
     }
@@ -620,11 +621,11 @@ R_DrawSpotShadowMapDynamics
     local_5378.state = local_5388.state;
     R_DrawSurfs_Unsorted
               (&local_5378,&local_5318,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
-               param_5 + DRAWLIST_SPOTSHADOW_0_DYNAMIC);
+               spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_DYNAMIC);
     *puVar1 = *puVar1 + local_5318.iteratorCount;
-    if (param_7) {
-      bVar6 = R_SpotShadow_ShouldUseHTileMask(pGVar2);
-      if (!bVar6) {
+    if (useHTileMask) {
+      bVar4 = R_SpotShadow_ShouldUseHTileMask(update);
+      if (!bVar4) {
         local_5378.source = local_5388.source;
         local_5378.state = local_5388.state;
         R_ResolveDepth(&local_5378);
@@ -632,12 +633,12 @@ R_DrawSpotShadowMapDynamics
     }
     local_5378.source = local_5388.source;
     local_5378.state = local_5388.state;
-    R_DrawListEnd(&local_5378,param_6);
-    if ((pGVar2->stale != (R_SpotShadow_StaleCacheEntry *)0x0) && (pGVar2->needsDynamicShadows != 0)
+    R_DrawListEnd(&local_5378,drawOutput);
+    if ((update->stale != (R_SpotShadow_StaleCacheEntry *)0x0) && (update->needsDynamicShadows != 0)
        ) {
-      puVar1 = &pGVar2->stale->dynUpdateCount;
+      puVar1 = &update->stale->dynUpdateCount;
       *puVar1 = *puVar1 + 1;
-      pGVar2->stale->dynUpdateFrame = pGVar4->frameCount;
+      update->stale->dynUpdateFrame = data->frameCount;
     }
   }
   Sys_ProfEndNamedEvent();

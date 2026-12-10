@@ -3,22 +3,22 @@
 // 14047B9D0  operator()  (crashreport/crashreport_internal.h:22)
 
 bool __thiscall
-CrashReport_KeyCompare::operator()(CrashReport_KeyCompare *this,char *param_1,char *param_2)
+CrashReport_KeyCompare::operator()(CrashReport_KeyCompare *this,char *first,char *second)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (first == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h",
                        0x17,ASSERT_TYPE_ASSERT,"(first)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (second == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h",
                        0x18,ASSERT_TYPE_ASSERT,"(second)","%s");
   }
-  iVar1 = I_stricmp(param_1,param_2);
+  iVar1 = I_stricmp(first,second);
   return iVar1 < 0;
 }
 
@@ -41,54 +41,54 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_CheckAcquireLock(RWLock *param_1)
+void __cdecl Sys_CheckAcquireLock(RWLock *lock)
 
 {
   uint uVar1;
-  ThreadContext TVar2;
-  uint uVar3;
-  long *plVar4;
-  uint uVar5;
-  bool bVar6;
+  ThreadContext threadContext;
+  uint uVar2;
+  long *plVar3;
+  uint uVar4;
+  bool bVar5;
   
-  if (param_1 == (RWLock *)0x0) {
+  if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x33,
                        ASSERT_TYPE_ASSERT,"(lock)","%s");
   }
-  if (param_1->initialized != 0xabcd1234) {
+  if (lock->initialized != 0xabcd1234) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x34,
                        ASSERT_TYPE_ASSERT,"( lock->initialized == RWLOCK_INITIALIZED_SENTINEL )",
                        "RWLock needs to be initialized first via Sys_CreateReadWriteLock");
   }
-  TVar2 = Sys_GetCurrentThreadContext();
-  if ((TVar2 & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != TVar2) {
+  threadContext = Sys_GetCurrentThreadContext();
+  if ((threadContext & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x3d,
                        ASSERT_TYPE_ASSERT,"((context & 31) == context)",
                        "%s\n\tToo many thread contexts for acquireLock. The acquireLock bitfield needs to be wider to support more than 32 thread contexts"
                       );
   }
-  uVar5 = 1 << ((byte)TVar2 & 0x1f);
-  plVar4 = &param_1->acquireLock;
-  if (((ulonglong)plVar4 & 3) == 0) {
-    uVar3 = *plVar4;
+  uVar4 = 1 << ((byte)threadContext & 0x1f);
+  plVar3 = &lock->acquireLock;
+  if (((ulonglong)plVar3 & 3) == 0) {
+    uVar2 = *plVar3;
     do {
       LOCK();
-      uVar1 = *plVar4;
-      bVar6 = uVar3 == uVar1;
-      if (bVar6) {
-        *plVar4 = uVar3 | uVar5;
-        uVar1 = uVar3;
+      uVar1 = *plVar3;
+      bVar5 = uVar2 == uVar1;
+      if (bVar5) {
+        *plVar3 = uVar2 | uVar4;
+        uVar1 = uVar2;
       }
-      uVar3 = uVar1;
+      uVar2 = uVar1;
       UNLOCK();
-    } while (!bVar6);
-    if ((uVar5 & uVar3) == 0) {
+    } while (!bVar5);
+    if ((uVar4 & uVar2) == 0) {
       return;
     }
-    Sys_GetThreadContextName(TVar2);
+    Sys_GetThreadContextName(threadContext);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x40,
                        ASSERT_TYPE_ASSERT,
@@ -104,26 +104,26 @@ void __cdecl Sys_CheckAcquireLock(RWLock *param_1)
 
 // 14047B790  Com_sprintf_truncate<8>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<8>(char (*param_1) [8],char *param_2)
+int __cdecl Com_sprintf_truncate<8>(char (*dest) [8],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,8,8,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,8,8,fmt,local_res18);
   return iVar1;
 }
 
 
 // 14047B7D0  Com_sprintf_truncate<64>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<64>(char (*param_1) [64],char *param_2)
+int __cdecl Com_sprintf_truncate<64>(char (*dest) [64],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x40,0x40,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x40,0x40,fmt,local_res18);
   return iVar1;
 }
 
@@ -132,54 +132,54 @@ int __cdecl Com_sprintf_truncate<64>(char (*param_1) [64],char *param_2)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_CheckReleaseLock(RWLock *param_1)
+void __cdecl Sys_CheckReleaseLock(RWLock *lock)
 
 {
   uint uVar1;
-  ThreadContext TVar2;
-  uint uVar3;
-  long *plVar4;
-  uint uVar5;
-  bool bVar6;
+  ThreadContext threadContext;
+  uint uVar2;
+  long *plVar3;
+  uint uVar4;
+  bool bVar5;
   
-  if (param_1 == (RWLock *)0x0) {
+  if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x4a,
                        ASSERT_TYPE_ASSERT,"(lock)","%s");
   }
-  if (param_1->initialized != 0xabcd1234) {
+  if (lock->initialized != 0xabcd1234) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x4b,
                        ASSERT_TYPE_ASSERT,"( lock->initialized == RWLOCK_INITIALIZED_SENTINEL )",
                        "RWLock needs to be initialized first via Sys_CreateReadWriteLock");
   }
-  TVar2 = Sys_GetCurrentThreadContext();
-  if ((TVar2 & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != TVar2) {
+  threadContext = Sys_GetCurrentThreadContext();
+  if ((threadContext & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x54,
                        ASSERT_TYPE_ASSERT,"((context & 31) == context)",
                        "%s\n\tToo many thread contexts for acquireLock. The acquireLock bitfield needs to be wider to support more than 32 thread contexts"
                       );
   }
-  uVar5 = 1 << ((byte)TVar2 & 0x1f);
-  plVar4 = &param_1->acquireLock;
-  if (((ulonglong)plVar4 & 3) == 0) {
-    uVar3 = *plVar4;
+  uVar4 = 1 << ((byte)threadContext & 0x1f);
+  plVar3 = &lock->acquireLock;
+  if (((ulonglong)plVar3 & 3) == 0) {
+    uVar2 = *plVar3;
     do {
       LOCK();
-      uVar1 = *plVar4;
-      bVar6 = uVar3 == uVar1;
-      if (bVar6) {
-        *plVar4 = uVar3 & ~uVar5;
-        uVar1 = uVar3;
+      uVar1 = *plVar3;
+      bVar5 = uVar2 == uVar1;
+      if (bVar5) {
+        *plVar3 = uVar2 & ~uVar4;
+        uVar1 = uVar2;
       }
-      uVar3 = uVar1;
+      uVar2 = uVar1;
       UNLOCK();
-    } while (!bVar6);
-    if ((uVar3 & uVar5) == uVar5) {
+    } while (!bVar5);
+    if ((uVar2 & uVar4) == uVar4) {
       return;
     }
-    Sys_GetThreadContextName(TVar2);
+    Sys_GetThreadContextName(threadContext);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x57,
                        ASSERT_TYPE_ASSERT,
@@ -205,7 +205,7 @@ void __cdecl _dynamic_initializer_for__s_crashReportGlob__(void)
 
 // 14047B810  NOWARN_UNUSED_VARIABLE<RWLock_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<RWLock_*>(RWLock **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<RWLock_*>(RWLock **__formal)
 
 {
   return;
@@ -243,7 +243,7 @@ void __cdecl CrashReport_Internal_EndHandler(void)
 void __cdecl CrashReport_Internal_Init(void)
 
 {
-  char *pcVar1;
+  char *value;
   
   InitializeSRWLock((PSRWLOCK)&s_crashReportGlob.lock);
   s_crashReportGlob.lock.initialized = 0xabcd1234;
@@ -269,8 +269,8 @@ void __cdecl CrashReport_Internal_Init(void)
                     (nxheap_region *)(s_crashReportGlob.heap.m_data.m_buffer + 0x10050),
                     DIR_BOTTOM_UP);
   CrashReport_AddKVP("_ExeName","1-game_test.exe");
-  pcVar1 = getBuildNumber();
-  CrashReport_AddKVP("BuildNumber",pcVar1);
+  value = getBuildNumber();
+  CrashReport_AddKVP("BuildNumber",value);
   return;
 }
 
@@ -309,8 +309,8 @@ void __cdecl CrashReport_Internal_AddCommonKVPs(void)
   PublisherVariableManager *this;
   Online_Commerce *pOVar7;
   char *pcVar8;
-  int iVar9;
-  LocalClientNum_t LVar10;
+  int controllerIndex;
+  LocalClientNum_t clientNum;
   undefined1 auStackY_d8 [32];
   int local_98 [4];
   LocalClientNum_t local_88 [4];
@@ -360,10 +360,10 @@ void __cdecl CrashReport_Internal_AddCommonKVPs(void)
     Com_sprintf_truncate<64>(&local_78,"%d.%d");
     CrashReport_AddKVP("PubVarsPlatformVersion",local_78);
   }
-  iVar9 = 0;
+  controllerIndex = 0;
   do {
     Com_sprintf_truncate<64>(&local_78,"SignedIn[%d]");
-    bVar3 = Live_IsUserSignedIn(iVar9);
+    bVar3 = Live_IsUserSignedIn(controllerIndex);
     if (bVar3) {
       CrashReport_AddKVP(local_78,"1");
       pdVar1 = DVARBOOL_com_force_free_to_play;
@@ -390,20 +390,20 @@ void __cdecl CrashReport_Internal_AddCommonKVPs(void)
           }
           else {
             pOVar7 = Online_Commerce::GetInstance();
-            EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,iVar9);
+            EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
             if (EVar6 == ENTITLEMENT_STATE_COMPLETE) {
 LAB_14047d325:
               bVar3 = true;
             }
             else {
               pOVar7 = Online_Commerce::GetInstance();
-              EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,iVar9);
+              EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
               if (EVar6 == ENTITLEMENT_STATE_ERROR) goto LAB_14047d325;
               bVar3 = false;
             }
             pOVar7 = Online_Commerce::GetInstance();
-            bVar4 = Online_Commerce::HavePaidEntitlement(pOVar7,iVar9);
-            bVar5 = Live_IsUserSignedInToLive(iVar9);
+            bVar4 = Online_Commerce::HavePaidEntitlement(pOVar7,controllerIndex);
+            bVar5 = Live_IsUserSignedInToLive(controllerIndex);
             if (((!bVar5) || (!bVar3)) || (!bVar4)) goto LAB_14047d360;
             bVar3 = true;
           }
@@ -422,7 +422,7 @@ LAB_14047d360:
         pcVar8 = "1";
       }
       CrashReport_AddKVP(local_78,pcVar8);
-      bVar3 = CL_Mgr_IsControllerActive(iVar9);
+      bVar3 = CL_Mgr_IsControllerActive(controllerIndex);
       Com_sprintf_truncate<64>(&local_78,"ControllerActive[%d]");
       pcVar8 = "0";
       if (bVar3) {
@@ -433,17 +433,17 @@ LAB_14047d360:
       pcVar8 = "0";
     }
     CrashReport_AddKVP(local_78,pcVar8);
-    iVar9 = iVar9 + 1;
-    if (7 < iVar9) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
       CL_Mgr_GetMode();
       Com_sprintf_truncate<64>(&local_78,"%d");
       CrashReport_AddKVP("ClientManagerMode",local_78);
-      LVar10 = local_88[0];
+      clientNum = local_88[0];
       do {
         Com_sprintf_truncate<64>(&local_78,"ControllerForClient[%d]");
-        bVar3 = CL_Mgr_IsClientActive(LVar10);
+        bVar3 = CL_Mgr_IsClientActive(clientNum);
         if (bVar3) {
-          CL_Mgr_GetControllerFromClient(LVar10);
+          CL_Mgr_GetControllerFromClient(clientNum);
           Com_sprintf_truncate<8>((char (*) [8])local_88,"%d");
           pcVar8 = (char *)local_88;
         }
@@ -451,8 +451,8 @@ LAB_14047d360:
           pcVar8 = "Inactive";
         }
         CrashReport_AddKVP(local_78,pcVar8);
-        LVar10 = LVar10 + LOCAL_CLIENT_1;
-      } while ((int)LVar10 < 2);
+        clientNum = clientNum + LOCAL_CLIENT_1;
+      } while ((int)clientNum < 2);
       return;
     }
   } while( true );
@@ -461,24 +461,25 @@ LAB_14047d360:
 
 // 14047D580  CrashReport_Internal_AllocateStringCopy  (crashreport/crashreport_internal.cpp:523)
 
-char * __cdecl CrashReport_Internal_AllocateStringCopy(char *param_1,uint param_2,bool param_3)
+char * __cdecl
+CrashReport_Internal_AllocateStringCopy(char *str,uint maxStrBufSize,bool allowTruncation)
 
 {
   ulonglong uVar1;
-  char *pcVar2;
-  ulonglong uVar3;
+  char *dest;
+  ulonglong uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x20c,ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  if (param_2 < 2) {
+  if (maxStrBufSize < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x20d,ASSERT_TYPE_ASSERT,"(maxStrBufSize > 1)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x211,ASSERT_TYPE_ASSERT,"","nullptr string used (maxStrBufSize=%u)");
@@ -486,25 +487,25 @@ char * __cdecl CrashReport_Internal_AllocateStringCopy(char *param_1,uint param_
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (str[uVar1] != '\0');
   uVar1 = uVar1 & 0xffffffff;
-  uVar3 = (ulonglong)(param_2 - 1);
-  if (uVar1 < param_2 - 1) {
-    uVar3 = uVar1;
+  uVar2 = (ulonglong)(maxStrBufSize - 1);
+  if (uVar1 < maxStrBufSize - 1) {
+    uVar2 = uVar1;
   }
-  if ((uVar3 < uVar1) && (!param_3)) {
+  if ((uVar2 < uVar1) && (!allowTruncation)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x21c,ASSERT_TYPE_ASSERT,"","String \'%s\' is too long (maxStrBufSize=%u)");
   }
-  pcVar2 = ntl::nxheap::allocate((nxheap *)&s_crashReportGlob,uVar3 + 1,4,true);
-  if (pcVar2 == (char *)0x0) {
+  dest = ntl::nxheap::allocate((nxheap *)&s_crashReportGlob,uVar2 + 1,4,true);
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x222,ASSERT_TYPE_ASSERT,"(newAlloc)","%s");
   }
-  Core_strcpy_truncate(pcVar2,uVar3 + 1,param_1);
-  return pcVar2;
+  Core_strcpy_truncate(dest,uVar2 + 1,str);
+  return dest;
 }
 
 
@@ -513,7 +514,7 @@ char * __cdecl CrashReport_Internal_AllocateStringCopy(char *param_1,uint param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CrashReport_AddKVP(char *param_1,ulong64 param_2)
+void __cdecl CrashReport_AddKVP(char *key,ulong64 value)
 
 {
   undefined1 auStack_78 [32];
@@ -522,7 +523,7 @@ void __cdecl CrashReport_AddKVP(char *param_1,ulong64 param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   Com_sprintf(local_58,0x40,"%zu");
-  CrashReport_AddKVP(param_1,local_58);
+  CrashReport_AddKVP(key,local_58);
   return;
 }
 
@@ -532,7 +533,7 @@ void __cdecl CrashReport_AddKVP(char *param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CrashReport_AddKVP(char *param_1,long64 param_2)
+void __cdecl CrashReport_AddKVP(char *key,long64 value)
 
 {
   undefined1 auStack_78 [32];
@@ -541,7 +542,7 @@ void __cdecl CrashReport_AddKVP(char *param_1,long64 param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   Com_sprintf(local_58,0x40,"%lli");
-  CrashReport_AddKVP(param_1,local_58);
+  CrashReport_AddKVP(key,local_58);
   return;
 }
 
@@ -552,7 +553,7 @@ void __cdecl CrashReport_AddKVP(char *param_1,long64 param_2)
 
 /* WARNING: Removing unreachable block (ram,0x00014047bf15) */
 
-void __cdecl CrashReport_AddKVP(char *param_1,char *param_2)
+void __cdecl CrashReport_AddKVP(char *key,char *value)
 
 {
   char cVar1;
@@ -570,12 +571,12 @@ void __cdecl CrashReport_AddKVP(char *param_1,char *param_2)
   char *local_38;
   char *pcStack_30;
   
-  if (param_1 == (char *)0x0) {
+  if (key == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x259,ASSERT_TYPE_ASSERT,"(key)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x25a,ASSERT_TYPE_ASSERT,"(value)","%s");
@@ -601,12 +602,12 @@ void __cdecl CrashReport_AddKVP(char *param_1,char *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                          ,0x17,ASSERT_TYPE_ASSERT,"(first)","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (key == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                          ,0x18,ASSERT_TYPE_ASSERT,"(second)","%s");
     }
-    iVar7 = I_stricmp(*(char **)((longlong)&pfVar12->field_0x0 + lVar10 * 2 * 8),param_1);
+    iVar7 = I_stricmp(*(char **)((longlong)&pfVar12->field_0x0 + lVar10 * 2 * 8),key);
     if (iVar7 < 0) {
       pfVar12 = (fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
                 (&pfVar12->field_0x10 + lVar10 * 0x10);
@@ -618,7 +619,7 @@ void __cdecl CrashReport_AddKVP(char *param_1,char *param_2)
        (&((fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
          (&s_crashReportGlob.heap + 1))->field_0x0 + s_crashReportGlob.kvps._1024_8_ * 0x10)) &&
      (bVar6 = CrashReport_KeyCompare::operator()
-                        ((CrashReport_KeyCompare *)&s_crashReportGlob.kvps.field_0x409,param_1,
+                        ((CrashReport_KeyCompare *)&s_crashReportGlob.kvps.field_0x409,key,
                          *(char **)pfVar12), bVar6)) {
     pfVar12 = (fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
               (&((fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
@@ -633,10 +634,10 @@ void __cdecl CrashReport_AddKVP(char *param_1,char *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                          ,0x268,ASSERT_TYPE_ASSERT,"","CrashReport KVP entry limit hit (%zu)");
     }
-    pcVar8 = CrashReport_Internal_AllocateStringCopy(param_1,0x80,false);
+    pcVar8 = CrashReport_Internal_AllocateStringCopy(key,0x80,false);
     if (pcVar8 != "_invalidstring_") {
       local_38 = pcVar8;
-      pcStack_30 = CrashReport_Internal_AllocateStringCopy(param_2,0x100,true);
+      pcStack_30 = CrashReport_Internal_AllocateStringCopy(value,0x100,true);
       pfVar12 = &s_crashReportGlob.kvps;
       lVar10 = (longlong)(s_crashReportGlob.kvps._1024_8_ << 4) >> 4;
       while (lVar5 = lVar10, 0 < lVar5) {
@@ -731,7 +732,7 @@ void __cdecl CrashReport_AddKVP(char *param_1,char *param_2)
     pcVar8 = *(char **)&pfVar12->field_0x8;
     if (pcVar8 == "_invalidstring_") {
 LAB_14047c158:
-      pcVar8 = CrashReport_Internal_AllocateStringCopy(param_2,0x100,true);
+      pcVar8 = CrashReport_Internal_AllocateStringCopy(value,0x100,true);
       *(char **)&pfVar12->field_0x8 = pcVar8;
     }
     else {
@@ -740,9 +741,9 @@ LAB_14047c158:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      pcVar11 = param_2;
+      pcVar11 = value;
       lVar10 = 0x7fffffff;
-      if (param_2 == (char *)0x0) {
+      if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
@@ -776,7 +777,7 @@ LAB_14047c158:
 // global s_crashReportGlob register:00000000 HighGlobal threadId_t (4)
 // global s_crashReportGlob 148d592c0 HighGlobal undefined8 (8)
 
-void __cdecl CrashReport_AddMemRegion(char *param_1,void *param_2,ulong64 param_3)
+void __cdecl CrashReport_AddMemRegion(char *name,void *data,ulong64 dataLen)
 
 {
   undefined8 uVar1;
@@ -784,30 +785,30 @@ void __cdecl CrashReport_AddMemRegion(char *param_1,void *param_2,ulong64 param_
   longlong lVar3;
   bool bVar4;
   int iVar5;
-  char *pcVar6;
-  longlong lVar7;
-  undefined8 *puVar8;
-  fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *pfVar9;
+  char *s1;
+  longlong lVar6;
+  undefined8 *puVar7;
+  fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *pfVar8;
   char *local_48;
   undefined8 uStack_40;
   undefined8 uStack_38;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x29a,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x29e,ASSERT_TYPE_ASSERT,"","Nullptr memory region used, name=\'%s\'");
   }
-  if (param_3 == 0) {
+  if (dataLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x2a4,ASSERT_TYPE_ASSERT,"","Empty memory region given, name=\'%s\'");
   }
-  if (0x100000 < param_3) {
+  if (0x100000 < dataLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.cpp"
                        ,0x2aa,ASSERT_TYPE_ASSERT,"",
@@ -825,40 +826,40 @@ void __cdecl CrashReport_AddMemRegion(char *param_1,void *param_2,ulong64 param_
                          "%s != %s\n\t%i, %i");
     }
   }
-  pfVar9 = &s_crashReportGlob.memRegions;
-  lVar7 = (s_crashReportGlob.memRegions._384_8_ * 0x18) / 6 +
+  pfVar8 = &s_crashReportGlob.memRegions;
+  lVar6 = (s_crashReportGlob.memRegions._384_8_ * 0x18) / 6 +
           (s_crashReportGlob.memRegions._384_8_ * 0x18 >> 0x3f);
-  lVar7 = (lVar7 >> 2) - (lVar7 >> 0x3f);
-  while (lVar3 = lVar7, 0 < lVar3) {
-    lVar7 = lVar3 >> 1;
-    if (*(char **)((longlong)&pfVar9->field_0x0 + lVar7 * 3 * 8) == (char *)0x0) {
+  lVar6 = (lVar6 >> 2) - (lVar6 >> 0x3f);
+  while (lVar3 = lVar6, 0 < lVar3) {
+    lVar6 = lVar3 >> 1;
+    if (*(char **)((longlong)&pfVar8->field_0x0 + lVar6 * 3 * 8) == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                          ,0x17,ASSERT_TYPE_ASSERT,"(first)","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                          ,0x18,ASSERT_TYPE_ASSERT,"(second)","%s");
     }
-    iVar5 = I_stricmp(*(char **)((longlong)&pfVar9->field_0x0 + lVar7 * 3 * 8),param_1);
+    iVar5 = I_stricmp(*(char **)((longlong)&pfVar8->field_0x0 + lVar6 * 3 * 8),name);
     if (iVar5 < 0) {
-      pfVar9 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
-               (&pfVar9->field_0x18 + lVar7 * 0x18);
-      lVar7 = lVar3 + (-1 - lVar7);
+      pfVar8 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
+               (&pfVar8->field_0x18 + lVar6 * 0x18);
+      lVar6 = lVar3 + (-1 - lVar6);
     }
   }
-  if ((pfVar9 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
+  if ((pfVar8 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
                  (&s_crashReportGlob.memRegions.field_0x0 +
                  s_crashReportGlob.memRegions._384_8_ * 0x18)) &&
      (bVar4 = CrashReport_KeyCompare::operator()
-                        ((CrashReport_KeyCompare *)&s_crashReportGlob.memRegions.field_0x189,param_1
-                         ,*(char **)pfVar9), bVar4)) {
-    pfVar9 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
+                        ((CrashReport_KeyCompare *)&s_crashReportGlob.memRegions.field_0x189,name,
+                         *(char **)pfVar8), bVar4)) {
+    pfVar8 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
              (&s_crashReportGlob.memRegions.field_0x0 + s_crashReportGlob.memRegions._384_8_ * 0x18)
     ;
   }
-  if (pfVar9 == (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
+  if (pfVar8 == (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
                 (&s_crashReportGlob.memRegions.field_0x0 +
                 s_crashReportGlob.memRegions._384_8_ * 0x18)) {
     if (s_crashReportGlob.memRegions._384_8_ == 0x10) {
@@ -867,75 +868,75 @@ void __cdecl CrashReport_AddMemRegion(char *param_1,void *param_2,ulong64 param_
                          ,0x2bd,ASSERT_TYPE_ASSERT,"","CrashReport MemRegion entry limit hit (%zu)")
       ;
     }
-    pcVar6 = CrashReport_Internal_AllocateStringCopy(param_1,0x80,false);
-    if (pcVar6 != "_invalidstring_") {
-      pfVar9 = &s_crashReportGlob.memRegions;
-      lVar7 = (s_crashReportGlob.memRegions._384_8_ * 0x18) / 6 +
+    s1 = CrashReport_Internal_AllocateStringCopy(name,0x80,false);
+    if (s1 != "_invalidstring_") {
+      pfVar8 = &s_crashReportGlob.memRegions;
+      lVar6 = (s_crashReportGlob.memRegions._384_8_ * 0x18) / 6 +
               (s_crashReportGlob.memRegions._384_8_ * 0x18 >> 0x3f);
-      lVar7 = (lVar7 >> 2) - (lVar7 >> 0x3f);
-      while (lVar3 = lVar7, 0 < lVar3) {
-        lVar7 = lVar3 >> 1;
-        if (*(char **)((longlong)&pfVar9->field_0x0 + lVar7 * 3 * 8) == (char *)0x0) {
+      lVar6 = (lVar6 >> 2) - (lVar6 >> 0x3f);
+      while (lVar3 = lVar6, 0 < lVar3) {
+        lVar6 = lVar3 >> 1;
+        if (*(char **)((longlong)&pfVar8->field_0x0 + lVar6 * 3 * 8) == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                              ,0x17,ASSERT_TYPE_ASSERT,"(first)","%s");
         }
-        if (pcVar6 == (char *)0x0) {
+        if (s1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                              ,0x18,ASSERT_TYPE_ASSERT,"(second)","%s");
         }
-        iVar5 = I_stricmp(*(char **)((longlong)&pfVar9->field_0x0 + lVar7 * 3 * 8),pcVar6);
+        iVar5 = I_stricmp(*(char **)((longlong)&pfVar8->field_0x0 + lVar6 * 3 * 8),s1);
         if (iVar5 < 0) {
-          pfVar9 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *
-                   )(&pfVar9->field_0x18 + lVar7 * 0x18);
-          lVar7 = lVar3 + (-1 - lVar7);
+          pfVar8 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *
+                   )(&pfVar8->field_0x18 + lVar6 * 0x18);
+          lVar6 = lVar3 + (-1 - lVar6);
         }
       }
-      if ((pfVar9 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
+      if ((pfVar8 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
                       *)(&s_crashReportGlob.memRegions.field_0x0 +
                         s_crashReportGlob.memRegions._384_8_ * 0x18)) &&
          (bVar4 = CrashReport_KeyCompare::operator()
-                            ((CrashReport_KeyCompare *)&s_crashReportGlob.memRegions.field_0x189,
-                             pcVar6,*(char **)pfVar9), bVar4)) {
-        pfVar9 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
+                            ((CrashReport_KeyCompare *)&s_crashReportGlob.memRegions.field_0x189,s1,
+                             *(char **)pfVar8), bVar4)) {
+        pfVar8 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
                  (&s_crashReportGlob.memRegions.field_0x0 +
                  s_crashReportGlob.memRegions._384_8_ * 0x18);
       }
-      lVar7 = s_crashReportGlob.memRegions._384_8_ * 0x18;
-      if (pfVar9 == (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
-                     *)(&s_crashReportGlob.memRegions.field_0x0 + lVar7)) {
-        pfVar9 = &s_crashReportGlob.memRegions;
-        lVar7 = lVar7 / 6 + (lVar7 >> 0x3f);
+      lVar6 = s_crashReportGlob.memRegions._384_8_ * 0x18;
+      if (pfVar8 == (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
+                     *)(&s_crashReportGlob.memRegions.field_0x0 + lVar6)) {
+        pfVar8 = &s_crashReportGlob.memRegions;
+        lVar6 = lVar6 / 6 + (lVar6 >> 0x3f);
         uStack_40 = 0;
         uStack_38 = 0;
-        lVar7 = (lVar7 >> 2) - (lVar7 >> 0x3f);
-        local_48 = pcVar6;
-        while (lVar3 = lVar7, 0 < lVar3) {
-          lVar7 = lVar3 >> 1;
-          if (*(char **)((longlong)&pfVar9->field_0x0 + lVar7 * 3 * 8) == (char *)0x0) {
+        lVar6 = (lVar6 >> 2) - (lVar6 >> 0x3f);
+        local_48 = s1;
+        while (lVar3 = lVar6, 0 < lVar3) {
+          lVar6 = lVar3 >> 1;
+          if (*(char **)((longlong)&pfVar8->field_0x0 + lVar6 * 3 * 8) == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                                ,0x17,ASSERT_TYPE_ASSERT,"(first)","%s");
           }
-          if (pcVar6 == (char *)0x0) {
+          if (s1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\crashreport\\crashreport_internal.h"
                                ,0x18,ASSERT_TYPE_ASSERT,"(second)","%s");
           }
-          iVar5 = I_stricmp(*(char **)((longlong)&pfVar9->field_0x0 + lVar7 * 3 * 8),pcVar6);
+          iVar5 = I_stricmp(*(char **)((longlong)&pfVar8->field_0x0 + lVar6 * 3 * 8),s1);
           if (iVar5 < 0) {
-            pfVar9 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
-                      *)(&pfVar9->field_0x18 + lVar7 * 0x18);
-            lVar7 = lVar3 + (-1 - lVar7);
+            pfVar8 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
+                      *)(&pfVar8->field_0x18 + lVar6 * 0x18);
+            lVar6 = lVar3 + (-1 - lVar6);
           }
         }
-        if ((pfVar9 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
+        if ((pfVar8 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
                         *)(&s_crashReportGlob.memRegions.field_0x0 +
                           s_crashReportGlob.memRegions._384_8_ * 0x18)) &&
            (bVar4 = CrashReport_KeyCompare::operator()
                               ((CrashReport_KeyCompare *)&s_crashReportGlob.memRegions.field_0x189,
-                               pcVar6,*(char **)pfVar9), !bVar4)) {
+                               s1,*(char **)pfVar8), !bVar4)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector_map\\fixed_vector_map.h"
                              ,0x54,ASSERT_TYPE_ASSERT,"( retVal.second )","%s");
@@ -945,24 +946,24 @@ void __cdecl CrashReport_AddMemRegion(char *param_1,void *param_2,ulong64 param_
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x11c,ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s");
         }
-        if ((pfVar9 < &s_crashReportGlob.memRegions) ||
+        if ((pfVar8 < &s_crashReportGlob.memRegions) ||
            (&s_crashReportGlob.memRegions.field_0x0 + s_crashReportGlob.memRegions._384_8_ * 0x18 <
-            pfVar9)) {
+            pfVar8)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1ee,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )",
                              "%s");
         }
-        if (pfVar9 + -0xd27434 !=
+        if (pfVar8 + -0xd27434 !=
             (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
-            (((ulonglong)(pfVar9 + -0xd27434) / 0x18) * 0x18)) {
+            (((ulonglong)(pfVar8 + -0xd27434) / 0x18) * 0x18)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1ef,ASSERT_TYPE_ASSERT,
                              "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                              ,"%s");
         }
-        if ((pfVar9 <= &local_48) &&
+        if ((pfVar8 <= &local_48) &&
            (&local_48 <
             &s_crashReportGlob.memRegions.field_0x0 + s_crashReportGlob.memRegions._384_8_ * 0x18))
         {
@@ -971,50 +972,50 @@ void __cdecl CrashReport_AddMemRegion(char *param_1,void *param_2,ulong64 param_
                              0x120,ASSERT_TYPE_ASSERT,
                              "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )","%s");
         }
-        puVar8 = (undefined8 *)
+        puVar7 = (undefined8 *)
                  (&s_crashReportGlob.memRegions.field_0x0 +
                  s_crashReportGlob.memRegions._384_8_ * 0x18);
-        if (pfVar9 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
-                       *)puVar8) {
+        if (pfVar8 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
+                       *)puVar7) {
           puVar2 = (undefined8 *)
                    (&s_crashReportGlob.memRegions.field_0x18 +
                    s_crashReportGlob.memRegions._384_8_ * 0x18);
-          if (pfVar9 == (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
+          if (pfVar8 == (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
                          *)puVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x1dc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
           }
-          if (puVar8 == puVar2) {
+          if (puVar7 == puVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x1dd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
           }
-          if (puVar8 < pfVar9) {
+          if (puVar7 < pfVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x1df,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
           }
-          for (; pfVar9 < puVar8; puVar8 = puVar8 + -3) {
-            uVar1 = puVar8[-2];
-            puVar2[-3] = puVar8[-3];
+          for (; pfVar8 < puVar7; puVar7 = puVar7 + -3) {
+            uVar1 = puVar7[-2];
+            puVar2[-3] = puVar7[-3];
             puVar2[-2] = uVar1;
-            puVar2[-1] = puVar8[-1];
+            puVar2[-1] = puVar7[-1];
             puVar2 = puVar2 + -3;
           }
         }
         s_crashReportGlob.memRegions._384_8_ = s_crashReportGlob.memRegions._384_8_ + 1;
-        *(char **)pfVar9 = local_48;
-        *(undefined8 *)&pfVar9->field_0x8 = uStack_40;
-        *(undefined8 *)&pfVar9->field_0x10 = uStack_38;
+        *(char **)pfVar8 = local_48;
+        *(undefined8 *)&pfVar8->field_0x8 = uStack_40;
+        *(undefined8 *)&pfVar8->field_0x10 = uStack_38;
       }
-      *(void **)&pfVar9->field_0x8 = param_2;
-      *(ulong64 *)&pfVar9->field_0x10 = param_3;
+      *(void **)&pfVar8->field_0x8 = data;
+      *(ulong64 *)&pfVar8->field_0x10 = dataLen;
     }
   }
   else {
-    *(void **)&pfVar9->field_0x8 = param_2;
-    *(ulong64 *)&pfVar9->field_0x10 = param_3;
+    *(void **)&pfVar8->field_0x8 = data;
+    *(ulong64 *)&pfVar8->field_0x10 = dataLen;
   }
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {

@@ -5,13 +5,13 @@
 
 _func___cdecl_bool_char_ptr_int_AssertType_char_ptr_char_ptr_char_ptr * __cdecl
 CoreAssert_SetCallbackHandler
-          (_func___cdecl_bool_char_ptr_int_AssertType_char_ptr_char_ptr_char_ptr *param_1)
+          (_func___cdecl_bool_char_ptr_int_AssertType_char_ptr_char_ptr_char_ptr *assertCallbackFn)
 
 {
   _func___cdecl_bool_char_ptr_int_AssertType_char_ptr_char_ptr_char_ptr *p_Var1;
   
   p_Var1 = gCoreAssertCallback;
-  gCoreAssertCallback = param_1;
+  gCoreAssertCallback = assertCallbackFn;
   return p_Var1;
 }
 
@@ -22,8 +22,7 @@ CoreAssert_SetCallbackHandler
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl
-CoreAssert_Handler(char *param_1,int param_2,AssertType param_3,char *param_4,char *param_5)
+bool __cdecl CoreAssert_Handler(char *filename,int line,AssertType type,char *expr,char *fmt)
 
 {
   bool bVar1;
@@ -46,7 +45,7 @@ CoreAssert_Handler(char *param_1,int param_2,AssertType param_3,char *param_4,ch
     bVar1 = true;
   }
   else {
-    bVar1 = (*gCoreAssertCallback)(param_1,param_2,param_3,param_4,local_838,param_5);
+    bVar1 = (*gCoreAssertCallback)(filename,line,type,expr,local_838,fmt);
   }
   return bVar1;
 }

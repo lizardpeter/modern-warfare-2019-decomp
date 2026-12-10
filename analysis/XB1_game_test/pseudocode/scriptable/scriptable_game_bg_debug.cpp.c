@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1414B7040  LinearToGammaColor_Srgb  (<external>/workspace/iw8/shared/codware/core/core_gamma.h:33)
 
-void __cdecl LinearToGammaColor_Srgb(vec3_t *param_1)
+void __cdecl LinearToGammaColor_Srgb(vec3_t *color)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = param_1->v[0];
+  fVar1 = color->v[0];
   if (0.0031308 < fVar1) {
     fVar1 = powf(fVar1,0.41666666);
     fVar1 = fVar1 * 1.055 - 0.055;
@@ -30,8 +30,8 @@ void __cdecl LinearToGammaColor_Srgb(vec3_t *param_1)
   else {
     fVar1 = fVar1 * 12.92;
   }
-  fVar2 = param_1->v[1];
-  param_1->v[0] = fVar1;
+  fVar2 = color->v[1];
+  color->v[0] = fVar1;
   if (0.0031308 < fVar2) {
     fVar1 = powf(fVar2,0.41666666);
     fVar2 = fVar1 * 1.055 - 0.055;
@@ -39,14 +39,14 @@ void __cdecl LinearToGammaColor_Srgb(vec3_t *param_1)
   else {
     fVar2 = fVar2 * 12.92;
   }
-  fVar1 = param_1->v[2];
-  param_1->v[1] = fVar2;
+  fVar1 = color->v[2];
+  color->v[1] = fVar2;
   if (fVar1 <= 0.0031308) {
-    param_1->v[2] = fVar1 * 12.92;
+    color->v[2] = fVar1 * 12.92;
     return;
   }
   fVar1 = powf(fVar1,0.41666666);
-  param_1->v[2] = fVar1 * 1.055 - 0.055;
+  color->v[2] = fVar1 * 1.055 - 0.055;
   return;
 }
 
@@ -58,12 +58,11 @@ void __cdecl LinearToGammaColor_Srgb(vec3_t *param_1)
 
 void __cdecl
 ScriptableBg_DrawDefFlags
-          (int param_1,ScreenPlacement *param_2,float *param_3,float *param_4,float param_5,
-          float param_6)
+          (int flags,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *src;
+  float fVar1;
   undefined1 auStackY_288 [32];
   char local_238 [512];
   ulonglong local_38;
@@ -71,61 +70,61 @@ ScriptableBg_DrawDefFlags
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
   local_238[0] = '\0';
   I_strcat(local_238,0x200,"Flags:");
-  if ((param_1 & 4U) == 0) {
-    if ((param_1 & 2U) == 0) goto LAB_1414c4ef4;
-    pcVar1 = " | Server-Instanced";
+  if ((flags & 4U) == 0) {
+    if ((flags & 2U) == 0) goto LAB_1414c4ef4;
+    src = " | Server-Instanced";
   }
   else {
-    pcVar1 = " | Server-Controlled";
+    src = " | Server-Controlled";
   }
-  I_strcat(local_238,0x200,pcVar1);
+  I_strcat(local_238,0x200,src);
 LAB_1414c4ef4:
-  if ((param_1 & 8U) != 0) {
+  if ((flags & 8U) != 0) {
     I_strcat(local_238,0x200," | Controls-Sun");
   }
-  if ((param_1 & 0x10U) != 0) {
+  if ((flags & 0x10U) != 0) {
     I_strcat(local_238,0x200," | Controls-light");
   }
-  if ((param_1 & 0x20U) != 0) {
+  if ((flags & 0x20U) != 0) {
     I_strcat(local_238,0x200," | Controls-Animation");
   }
-  if ((param_1 & 0x40U) != 0) {
+  if ((flags & 0x40U) != 0) {
     I_strcat(local_238,0x200," | Can\'t-be-Dynent");
   }
-  if ((char)param_1 < '\0') {
+  if ((char)flags < '\0') {
     I_strcat(local_238,0x200," | Has-Health");
   }
-  if (((uint)param_1 >> 8 & 1) != 0) {
+  if (((uint)flags >> 8 & 1) != 0) {
     I_strcat(local_238,0x200," | Has-Health-States");
   }
-  if (((uint)param_1 >> 9 & 1) != 0) {
+  if (((uint)flags >> 9 & 1) != 0) {
     I_strcat(local_238,0x200," | Requires-Update");
   }
-  if (((uint)param_1 >> 0xb & 1) != 0) {
+  if (((uint)flags >> 0xb & 1) != 0) {
     I_strcat(local_238,0x200," | Characters-Only");
   }
-  if (((uint)param_1 >> 0xc & 1) != 0) {
+  if (((uint)flags >> 0xc & 1) != 0) {
     I_strcat(local_238,0x200," | Allow-Scriptable-Chain-Explosions");
   }
-  if (((uint)param_1 >> 0x11 & 1) != 0) {
+  if (((uint)flags >> 0x11 & 1) != 0) {
     I_strcat(local_238,0x200," | Has-Loot-Table");
   }
-  if (((uint)param_1 >> 0x13 & 1) != 0) {
+  if (((uint)flags >> 0x13 & 1) != 0) {
     I_strcat(local_238,0x200," | Is-Door");
   }
-  if (((uint)param_1 >> 0x14 & 1) != 0) {
+  if (((uint)flags >> 0x14 & 1) != 0) {
     I_strcat(local_238,0x200," | Is-Double-Door");
   }
   I_strcat(local_238,0x200," |");
-  fVar2 = *param_4;
-  if ((fVar2 <= 0.0) || (1080.0 <= fVar2)) {
-    fVar2 = fVar2 + param_6;
+  fVar1 = *y;
+  if ((fVar1 <= 0.0) || (1080.0 <= fVar1)) {
+    fVar1 = fVar1 + charHeight;
   }
   else {
-    CG_DrawStringExt(param_2,*param_3,fVar2,local_238,&colorWhite,0,1,param_6,0);
-    fVar2 = param_6 + *param_4;
+    CG_DrawStringExt(scrPlace,*x,fVar1,local_238,&colorWhite,0,1,charHeight,0);
+    fVar1 = charHeight + *y;
   }
-  *param_4 = fVar2;
+  *y = fVar1;
   return;
 }
 
@@ -151,8 +150,8 @@ LAB_1414c4ef4:
 
 void __cdecl
 ScriptableBg_DrawDebugScriptableNoteTracksDef
-          (ScriptableNoteTrackDef *param_1,uint param_2,ScreenPlacement *param_3,float *param_4,
-          float *param_5,float param_6,float param_7)
+          (ScriptableNoteTrackDef *noteTracks,uint numNoteTracks,ScreenPlacement *scrPlace,float *x,
+          float *y,float tabWidth,float charHeight)
 
 {
   uint *puVar1;
@@ -165,56 +164,55 @@ ScriptableBg_DrawDebugScriptableNoteTracksDef
   char local_188 [256];
   ulonglong local_88;
   
-  if (param_2 != 0) {
+  if (numNoteTracks != 0) {
     local_88 = __security_cookie ^ (ulonglong)auStackY_2d8;
-    puVar1 = &param_1->numEvents;
+    puVar1 = &noteTracks->numEvents;
     fVar4 = 1080.0;
     uVar2 = 0;
     fVar5 = 0.0;
     do {
       Com_sprintf(local_188,0x100,"NoteTrack %i");
-      fVar3 = *param_5;
+      fVar3 = *y;
       if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-        CG_DrawStringExt(param_3,*param_4,fVar3,local_188,&colorWhite,0,1,param_7,0);
-        fVar3 = *param_5;
+        CG_DrawStringExt(scrPlace,*x,fVar3,local_188,&colorWhite,0,1,charHeight,0);
+        fVar3 = *y;
       }
-      *param_5 = fVar3 + param_7;
-      *param_4 = param_6 + *param_4;
+      *y = fVar3 + charHeight;
+      *x = tabWidth + *x;
       if (((ScriptableNoteTrackDef *)(puVar1 + -5))->flags != 0) {
         ScriptableBg_DrawDefFlags
-                  (((ScriptableNoteTrackDef *)(puVar1 + -5))->flags,param_3,param_4,param_5,param_6,
-                   param_7);
+                  (((ScriptableNoteTrackDef *)(puVar1 + -5))->flags,scrPlace,x,y,tabWidth,charHeight
+                  );
       }
       if ((*(char **)(puVar1 + -3) != (char *)0x0) && (**(char **)(puVar1 + -3) != '\0')) {
         Com_sprintf(local_288,0x100,"Name:%s Script:%i");
-        fVar3 = *param_5;
+        fVar3 = *y;
         if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-          CG_DrawStringExt(param_3,*param_4,fVar3,local_288,&colorWhite,0,1,param_7,0);
-          fVar3 = *param_5;
+          CG_DrawStringExt(scrPlace,*x,fVar3,local_288,&colorWhite,0,1,charHeight,0);
+          fVar3 = *y;
         }
-        *param_5 = fVar3 + param_7;
+        *y = fVar3 + charHeight;
       }
       if (*puVar1 == 0) {
-        fVar3 = *param_4;
+        fVar3 = *x;
       }
       else {
         Com_sprintf(local_288,0x100,"%i %s");
-        fVar3 = *param_5;
+        fVar3 = *y;
         if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-          CG_DrawStringExt(param_3,*param_4,fVar3,local_288,&colorWhite,0,1,param_7,0);
-          fVar3 = *param_5;
+          CG_DrawStringExt(scrPlace,*x,fVar3,local_288,&colorWhite,0,1,charHeight,0);
+          fVar3 = *y;
         }
-        *param_5 = fVar3 + param_7;
-        *param_4 = param_6 + *param_4;
+        *y = fVar3 + charHeight;
+        *x = tabWidth + *x;
         ScriptableBg_DrawDebugScriptableEventsDef
-                  (*(ScriptableEventDef **)(puVar1 + 1),*puVar1,param_3,param_4,param_5,param_6,
-                   param_7);
-        fVar3 = *param_4 - param_6;
+                  (*(ScriptableEventDef **)(puVar1 + 1),*puVar1,scrPlace,x,y,tabWidth,charHeight);
+        fVar3 = *x - tabWidth;
       }
       uVar2 = uVar2 + 1;
       puVar1 = puVar1 + 8;
-      *param_4 = fVar3 - param_6;
-    } while (uVar2 < param_2);
+      *x = fVar3 - tabWidth;
+    } while (uVar2 < numNoteTracks);
   }
   return;
 }
@@ -241,21 +239,21 @@ ScriptableBg_DrawDebugScriptableNoteTracksDef
 
 void __cdecl
 ScriptableBg_DrawDebugScriptableEventDef
-          (ScriptableEventDef *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          float param_5,float param_6)
+          (ScriptableEventDef *event,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
-  int iVar1;
-  ScriptablePartDef *pSVar2;
-  ScriptableEventDef *pSVar3;
-  bool bVar4;
-  uint uVar5;
-  cmodel_t *pcVar6;
-  ulonglong uVar7;
-  char *pcVar8;
+  int flags;
+  ScriptablePartDef *pSVar1;
+  ScriptableEventDef *pSVar2;
+  bool bVar3;
+  uint uVar4;
+  cmodel_t *pcVar5;
+  ulonglong uVar6;
+  char *pcVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_308 [32];
   undefined1 auStack_2a0 [16];
   undefined1 auStack_290 [24];
@@ -290,9 +288,9 @@ ScriptableBg_DrawDebugScriptableEventDef
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_308;
-  pcVar8 = (param_1->base).name;
-  if ((pcVar8 == (char *)0x0) || (*pcVar8 == '\0')) {
-    if (Scriptable_EventType_ScriptDamage < param_1->type) {
+  pcVar7 = (event->base).name;
+  if ((pcVar7 == (char *)0x0) || (*pcVar7 == '\0')) {
+    if (Scriptable_EventType_ScriptDamage < event->type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                          ,0xcd7,ASSERT_TYPE_ASSERT,
@@ -302,10 +300,10 @@ ScriptableBg_DrawDebugScriptableEventDef
                         );
     }
     Com_sprintf(local_198,0x100,"Type:%s");
-    fVar9 = *param_4;
+    fVar8 = *y;
   }
   else {
-    if (Scriptable_EventType_ScriptDamage < param_1->type) {
+    if (Scriptable_EventType_ScriptDamage < event->type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                          ,0xcd7,ASSERT_TYPE_ASSERT,
@@ -315,748 +313,748 @@ ScriptableBg_DrawDebugScriptableEventDef
                         );
     }
     Com_sprintf(local_198,0x100,"Name:%s Type:%s");
-    fVar9 = *param_4;
+    fVar8 = *y;
   }
-  fVar10 = 1080.0;
-  fVar11 = 0.0;
-  if ((0.0 < fVar9) && (fVar9 < 1080.0)) {
-    CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-    fVar9 = *param_4;
+  fVar9 = 1080.0;
+  fVar10 = 0.0;
+  if ((0.0 < fVar8) && (fVar8 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+    fVar8 = *y;
   }
-  *param_4 = param_6 + fVar9;
-  iVar1 = (param_1->base).flags;
-  if (iVar1 != 0) {
-    ScriptableBg_DrawDefFlags(iVar1,param_2,param_3,param_4,param_5,param_6);
+  *y = charHeight + fVar8;
+  flags = (event->base).flags;
+  if (flags != 0) {
+    ScriptableBg_DrawDefFlags(flags,scrPlace,x,y,tabWidth,charHeight);
   }
-  switch(param_1->type) {
+  switch(event->type) {
   case Scriptable_EventType_StateChange:
-    pSVar2 = (param_1->data).stateChange.part;
-    if ((pSVar2 != (ScriptablePartDef *)0x0) && (pSVar2->name != (char *)0x0)) {
+    pSVar1 = (event->data).stateChange.part;
+    if ((pSVar1 != (ScriptablePartDef *)0x0) && (pSVar1->name != (char *)0x0)) {
       Com_sprintf(local_198,0x100,"Referenced part: %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = "State:%i";
+    pcVar7 = "State:%i";
     goto LAB_1414bea45;
   case Scriptable_EventType_Wait:
-    if ((param_1->data).wait.delayMin < (param_1->data).wait.delayMax) {
+    if ((event->data).wait.delayMin < (event->data).wait.delayMax) {
       Com_sprintf(local_198,0x100,"Random Time between %.3f and %.3f");
-      fVar9 = *param_4;
+      fVar8 = *y;
     }
     else {
       Com_sprintf(local_198,0x100,"Time:%.3f");
-      fVar9 = *param_4;
+      fVar8 = *y;
     }
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = param_6 + fVar9;
+    *y = charHeight + fVar8;
     goto LAB_1414b9fb1;
   case Scriptable_EventType_Random:
     Com_sprintf(local_198,0x100,"Threshold:%.3f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).stateChange.stateIdx != 0) {
+    *y = fVar8 + charHeight;
+    if ((event->data).stateChange.stateIdx != 0) {
       Com_sprintf(local_198,0x100,"<= threshold %i %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      *param_3 = param_5 + *param_3;
+      *y = fVar8 + charHeight;
+      *x = tabWidth + *x;
       ScriptableBg_DrawDebugScriptableEventsDef
-                ((param_1->data).random.eventsA,(param_1->data).stateChange.stateIdx,param_2,param_3
-                 ,param_4,param_5,param_6);
-      *param_3 = *param_3 - param_5;
+                ((event->data).random.eventsA,(event->data).stateChange.stateIdx,scrPlace,x,y,
+                 tabWidth,charHeight);
+      *x = *x - tabWidth;
     }
-    if ((param_1->data).random.eventBCount != 0) {
+    if ((event->data).random.eventBCount != 0) {
       Com_sprintf(local_198,0x100,"> threshold %i %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      *param_3 = param_5 + *param_3;
+      *y = fVar8 + charHeight;
+      *x = tabWidth + *x;
       ScriptableBg_DrawDebugScriptableEventsDef
-                ((param_1->data).random.eventsB,(param_1->data).random.eventBCount,param_2,param_3,
-                 param_4,param_5,param_6);
-      *param_3 = *param_3 - param_5;
+                ((event->data).random.eventsB,(event->data).random.eventBCount,scrPlace,x,y,tabWidth
+                 ,charHeight);
+      *x = *x - tabWidth;
     }
     goto LAB_1414b9fb1;
   case Scriptable_EventType_Script:
-    pcVar8 = (param_1->data).script.notification;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).script.notification;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Name:%s Script:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
     Com_sprintf(local_198,0x100,"Param:%i");
-    pcVar8 = "Notify Callback:%i";
+    pcVar7 = "Notify Callback:%i";
     goto LAB_1414bea45;
   case Scriptable_EventType_Model:
-    if ((param_1->data).stateChange.part != (ScriptablePartDef *)0x0) {
+    if ((event->data).stateChange.part != (ScriptablePartDef *)0x0) {
       Com_sprintf(local_198,0x100,"Name:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = "Movable";
-    if ((param_1->data).anonymous.buffer[0x13] != '\0') {
-      pcVar8 = "Never Moves";
+    pcVar7 = "Movable";
+    if ((event->data).anonymous.buffer[0x13] != '\0') {
+      pcVar7 = "Never Moves";
     }
-    Com_sprintf(local_198,0x100,pcVar8);
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    Com_sprintf(local_198,0x100,pcVar7);
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x14] == '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x14] == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Dynamic Simulation");
     break;
   case Scriptable_EventType_Collision:
-    pcVar8 = (param_1->data).script.notification;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).script.notification;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Name:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
       Com_sprintf(local_198,0x100,"Clipmap Model Index:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      uVar5 = (param_1->data).script.param;
-      if (1 < uVar5 + 2) {
-        pcVar6 = CM_GetBrushModel(uVar5);
-        if (pcVar6 == (cmodel_t *)0x0) {
+      *y = fVar8 + charHeight;
+      uVar4 = (event->data).script.param;
+      if (1 < uVar4 + 2) {
+        pcVar5 = CM_GetBrushModel(uVar4);
+        if (pcVar5 == (cmodel_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                              ,0x17e,ASSERT_TYPE_ASSERT,"(clipmapModel)","%s");
         }
-        if (pcVar6->physicsAsset != (PhysicsAsset *)0x0) {
+        if (pcVar5->physicsAsset != (PhysicsAsset *)0x0) {
           Com_sprintf(local_198,0x100,"Asset:%s Shape:%i");
-          fVar9 = *param_4;
-          if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-            CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-            fVar9 = *param_4;
+          fVar8 = *y;
+          if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+            CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+            fVar8 = *y;
           }
-          *param_4 = fVar9 + param_6;
+          *y = fVar8 + charHeight;
         }
       }
-      if ((param_1->data).anonymous.buffer[8] != '\0') {
+      if ((event->data).anonymous.buffer[8] != '\0') {
         Com_sprintf(local_198,0x100,"Creates AI Obstacle");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        *param_4 = fVar9 + param_6;
+        *y = fVar8 + charHeight;
       }
-      pcVar8 = "Movable";
-      if ((param_1->data).anonymous.buffer[0x10] != '\0') {
-        pcVar8 = "Never Moves";
+      pcVar7 = "Movable";
+      if ((event->data).anonymous.buffer[0x10] != '\0') {
+        pcVar7 = "Never Moves";
       }
-      Com_sprintf(local_198,0x100,pcVar8);
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      Com_sprintf(local_198,0x100,pcVar7);
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      pcVar8 = "No Push";
-      if ((param_1->data).anonymous.buffer[0x11] != '\0') {
-        pcVar8 = "Can Push";
+      *y = fVar8 + charHeight;
+      pcVar7 = "No Push";
+      if ((event->data).anonymous.buffer[0x11] != '\0') {
+        pcVar7 = "Can Push";
       }
-      Com_sprintf(local_198,0x100,pcVar8);
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      Com_sprintf(local_198,0x100,pcVar7);
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      pcVar8 = "No Touch";
-      if ((param_1->data).anonymous.buffer[0x12] != '\0') {
-        pcVar8 = "Can Touch";
+      *y = fVar8 + charHeight;
+      pcVar7 = "No Touch";
+      if ((event->data).anonymous.buffer[0x12] != '\0') {
+        pcVar7 = "Can Touch";
       }
-      Com_sprintf(local_198,0x100,pcVar8);
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      Com_sprintf(local_198,0x100,pcVar7);
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      if ((param_1->data).random.eventsB == (ScriptableEventDef *)0x0) {
+      *y = fVar8 + charHeight;
+      if ((event->data).random.eventsB == (ScriptableEventDef *)0x0) {
         return;
       }
-      pcVar8 = "Model: %s";
+      pcVar7 = "Model: %s";
       goto LAB_1414ba703;
     }
     Com_sprintf(local_198,0x100,"Reset collision");
     break;
   case Scriptable_EventType_Animation:
-    if ((param_1->data).anonymous.buffer[8] != '\0') {
+    if ((event->data).anonymous.buffer[8] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).script.notification != (char *)0x0) {
+    if ((event->data).script.notification != (char *)0x0) {
       Com_sprintf(local_198,0x100,"Name:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[9] != '\0') {
+    if ((event->data).anonymous.buffer[9] != '\0') {
       Com_sprintf(local_198,0x100,"Override");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[10] != '\0') {
+    if ((event->data).anonymous.buffer[10] != '\0') {
       Com_sprintf(local_198,0x100,"PauseOnExit");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-    if ((bVar4) && ((param_1->data).anonymous.buffer[0xb] != '\0')) {
+    bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+    if ((bVar3) && ((event->data).anonymous.buffer[0xb] != '\0')) {
       Com_sprintf(local_198,0x100,"ClientOnly (this option only available in MP)");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).animation.startTimeMin < (param_1->data).animation.startTimeMax) {
+    if ((event->data).animation.startTimeMin < (event->data).animation.startTimeMax) {
       Com_sprintf(local_198,0x100,"StartTime Random between: %.3f and %.3f");
     }
     else {
       Com_sprintf(local_198,0x100,"StartTime:%.3f");
     }
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"StartTime in %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).animation.playbackRateMin < (param_1->data).animation.playbackRateMax) {
+    *y = fVar8 + charHeight;
+    if ((event->data).animation.playbackRateMin < (event->data).animation.playbackRateMax) {
       Com_sprintf(local_198,0x100,"Playback Rate Random between: %.3f and %.3f");
     }
     else {
       Com_sprintf(local_198,0x100,"Playback Rate:%.3f");
     }
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Blend Time:%.3f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-    if (bVar4) {
+    *y = fVar8 + charHeight;
+    bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+    if (bVar3) {
       Com_sprintf(local_198,0x100,"Client Event Buffer Offset :%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).animation.eventAtEndCount == 0) {
+    if ((event->data).animation.eventAtEndCount == 0) {
       return;
     }
     Com_sprintf(local_198,0x100,"At End, execute %i %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    *param_3 = param_5 + *param_3;
+    *y = fVar8 + charHeight;
+    *x = tabWidth + *x;
     ScriptableBg_DrawDebugScriptableEventsDef
-              ((param_1->data).animation.eventsAtEnd,(param_1->data).animation.eventAtEndCount,
-               param_2,param_3,param_4,param_5,param_6);
-    *param_3 = *param_3 - param_5;
+              ((event->data).animation.eventsAtEnd,(event->data).animation.eventAtEndCount,scrPlace,
+               x,y,tabWidth,charHeight);
+    *x = *x - tabWidth;
     return;
   case Scriptable_EventType_HideShowBone:
-    pcVar8 = (param_1->data).script.notification;
-    if (pcVar8 == (char *)0x0) {
+    pcVar7 = (event->data).script.notification;
+    if (pcVar7 == (char *)0x0) {
       return;
     }
-    if (*pcVar8 == '\0') {
+    if (*pcVar7 == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"%s Bone:%s Script:%i %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0xd] == '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0xd] == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Allow missing tag");
     break;
   case Scriptable_EventType_DisablePhysicsSubShape:
-    pcVar8 = (param_1->data).script.notification;
-    if (pcVar8 == (char *)0x0) {
+    pcVar7 = (event->data).script.notification;
+    if (pcVar7 == (char *)0x0) {
       return;
     }
-    if (*pcVar8 == '\0') {
+    if (*pcVar7 == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Disable Sub-Shape:%s Hash:%zu");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x10] == '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x10] == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Allow missing shape");
     break;
   case Scriptable_EventType_NoteTrack:
-    if ((param_1->data).noteTrack.noteTrackCount == 0) {
+    if ((event->data).noteTrack.noteTrackCount == 0) {
       return;
     }
     Com_sprintf(local_198,0x100,"%i %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    *param_3 = param_5 + *param_3;
+    *y = fVar8 + charHeight;
+    *x = tabWidth + *x;
     ScriptableBg_DrawDebugScriptableNoteTracksDef
-              ((param_1->data).noteTrack.noteTracks,(param_1->data).noteTrack.noteTrackCount,param_2
-               ,param_3,param_4,param_5,param_6);
-    *param_3 = *param_3 - param_5;
+              ((event->data).noteTrack.noteTracks,(event->data).noteTrack.noteTrackCount,scrPlace,x,
+               y,tabWidth,charHeight);
+    *x = *x - tabWidth;
     return;
   case Scriptable_EventType_ChunkDynent:
-    pSVar2 = (param_1->data).chunkDynent.part;
-    if ((pSVar2 != (ScriptablePartDef *)0x0) && (pSVar2->name != (char *)0x0)) {
+    pSVar1 = (event->data).chunkDynent.part;
+    if ((pSVar1 != (ScriptablePartDef *)0x0) && (pSVar1->name != (char *)0x0)) {
       Com_sprintf(local_198,0x100,"Referenced part: %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[4] != '\0') {
+    if ((event->data).anonymous.buffer[4] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[5] != '\0') {
+    if ((event->data).anonymous.buffer[5] != '\0') {
       Com_sprintf(local_198,0x100,"Allow Cause to Drive Velocity");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
     Com_sprintf(local_198,0x100,"LinVel: (%.2f, %.2f, %.2f)");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "AngVel: (%.2f, %.2f, %.2f)";
+    *y = fVar8 + charHeight;
+    pcVar7 = "AngVel: (%.2f, %.2f, %.2f)";
     goto LAB_1414bb0ff;
   case Scriptable_EventType_SpawnDynent:
-    if ((param_1->data).anonymous.buffer[0] != '\0') {
+    if ((event->data).anonymous.buffer[0] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).stateChange.part != (ScriptablePartDef *)0x0) {
+    if ((event->data).stateChange.part != (ScriptablePartDef *)0x0) {
       Com_sprintf(local_198,0x100,"Model: %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).spawnDynent.tagName;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).spawnDynent.tagName;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"TagName: %s Script:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      if ((param_1->data).anonymous.buffer[0x56] != '\0') {
+      *y = fVar8 + charHeight;
+      if ((event->data).anonymous.buffer[0x56] != '\0') {
         Com_sprintf(local_198,0x100,"Allow missing tag - %s");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        *param_4 = fVar9 + param_6;
+        *y = fVar8 + charHeight;
       }
     }
-    if ((param_1->data).anonymous.buffer[0x1c] != '\0') {
+    if ((event->data).anonymous.buffer[0x1c] != '\0') {
       Com_sprintf(local_198,0x100,"Allow Cause to Drive Velocity");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[0x20] == '\0') {
+    if ((event->data).anonymous.buffer[0x20] == '\0') {
       Com_sprintf(local_198,0x100,"%s LinVel: (%.2f, %.2f, %.2f)");
     }
     else {
       Com_sprintf(local_198,0x100,"%s LinVel: (%.2f, %.2f, %.2f) to (%.2f, %.2f, %.2f)");
     }
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x21] == '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x21] == '\0') {
       Com_sprintf(local_198,0x100,"%s AngVel: (%.2f, %.2f, %.2f)");
     }
     else {
       Com_sprintf(local_198,0x100,"%s AngVel: (%.2f, %.2f, %.2f) to (%.2f, %.2f, %.2f)");
     }
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = (param_1->data).spawnDynent.effectAlias;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    *y = fVar8 + charHeight;
+    pcVar7 = (event->data).spawnDynent.effectAlias;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Effect Alias:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).compassIcon.enemyCompassIconQuiet[1] == (Material *)0x0) {
+    if ((event->data).compassIcon.enemyCompassIconQuiet[1] == (Material *)0x0) {
       return;
     }
-    pcVar8 = "Effect Def:%s";
+    pcVar7 = "Effect Def:%s";
     goto LAB_1414ba703;
   case Scriptable_EventType_PFX:
-    if ((param_1->data).anonymous.buffer[0] != '\0') {
+    if ((event->data).anonymous.buffer[0] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).particleFX.effectAlias;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).particleFX.effectAlias;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Effect Alias:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).compassIcon.partyFiring != (Material *)0x0) {
+    if ((event->data).compassIcon.partyFiring != (Material *)0x0) {
       Com_sprintf(local_198,0x100,"Effect Def:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).random.eventBCount != 0) {
-      uVar7 = 0;
-      uVar5 = 0;
+    if ((event->data).random.eventBCount != 0) {
+      uVar6 = 0;
+      uVar4 = 0;
       do {
         SL_ConvertToString(*(scr_string_t *)
-                            ((longlong)&((param_1->data).stateChange.part)->name + uVar7 * 4));
+                            ((longlong)&((event->data).stateChange.part)->name + uVar6 * 4));
         Com_sprintf(local_198,0x100,"TagName: %s Script:%i");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        uVar5 = uVar5 + 1;
-        uVar7 = (ulonglong)uVar5;
-        *param_4 = fVar9 + param_6;
-      } while (uVar5 < (param_1->data).random.eventBCount);
-      if ((param_1->data).anonymous.buffer[0x40] != '\0') {
+        uVar4 = uVar4 + 1;
+        uVar6 = (ulonglong)uVar4;
+        *y = fVar8 + charHeight;
+      } while (uVar4 < (event->data).random.eventBCount);
+      if ((event->data).anonymous.buffer[0x40] != '\0') {
         Com_sprintf(local_198,0x100,"Allow missing tag - %s");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        *param_4 = fVar9 + param_6;
+        *y = fVar8 + charHeight;
       }
     }
     Com_sprintf(local_198,0x100,"%s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Loop Rate:%.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x3c] != '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x3c] != '\0') {
       Com_sprintf(local_198,0x100,"Oneshot Looping %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[0x43] == '\0') {
+    if ((event->data).anonymous.buffer[0x43] == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Is a viewmodel effect");
     break;
   case Scriptable_EventType_Sound:
-    if ((param_1->data).anonymous.buffer[0] != '\0') {
+    if ((event->data).anonymous.buffer[0] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).sound.soundAlias;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).sound.soundAlias;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Sound Alias:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).sound.tagName;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).sound.tagName;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"TagName: %s Script:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      if ((param_1->data).anonymous.buffer[0x22] != '\0') {
+      *y = fVar8 + charHeight;
+      if ((event->data).anonymous.buffer[0x22] != '\0') {
         Com_sprintf(local_198,0x100,"Allow missing tag - %s");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        *param_4 = fVar9 + param_6;
+        *y = fVar8 + charHeight;
       }
     }
-    if ((param_1->data).anonymous.buffer[0x20] != '\0') {
+    if ((event->data).anonymous.buffer[0x20] != '\0') {
       Com_sprintf(local_198,0x100,"Looping");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).particleFX.effectAlias;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).particleFX.effectAlias;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Explosion Refl Class:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = param_6 + fVar9;
+      *y = charHeight + fVar8;
     }
-    if ((param_1->data).anonymous.buffer[0x30] != '\0') {
+    if ((event->data).anonymous.buffer[0x30] != '\0') {
       Com_sprintf(local_198,0x100,"Ground Trace of %.2f");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((((param_1->data).particleFX.loopRate == fVar11) &&
-        (fVar11 == *(float *)((longlong)&param_1->data + 0x44))) &&
-       (fVar11 == *(float *)((longlong)&param_1->data + 0x48))) {
+    if ((((event->data).particleFX.loopRate == fVar10) &&
+        (fVar10 == *(float *)((longlong)&event->data + 0x44))) &&
+       (fVar10 == *(float *)((longlong)&event->data + 0x48))) {
       return;
     }
-    pcVar8 = "World Offset: (%.2f %.2f %.2f)";
+    pcVar7 = "World Offset: (%.2f %.2f %.2f)";
     goto LAB_1414bb0ff;
   case Scriptable_EventType_Explosion:
-    if ((param_1->data).anonymous.buffer[0x24] != '\0') {
+    if ((event->data).anonymous.buffer[0x24] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).script.notification;
-    if ((pcVar8 == (char *)0x0) || (*pcVar8 == '\0')) {
-      fVar9 = *param_4;
+    pcVar7 = (event->data).script.notification;
+    if ((pcVar7 == (char *)0x0) || (*pcVar7 == '\0')) {
+      fVar8 = *y;
     }
     else {
       Com_sprintf(local_198,0x100,"TagName: %s Script:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      fVar9 = fVar9 + param_6;
-      *param_4 = fVar9;
-      if ((param_1->data).anonymous.buffer[0x25] != '\0') {
+      fVar8 = fVar8 + charHeight;
+      *y = fVar8;
+      if ((event->data).anonymous.buffer[0x25] != '\0') {
         Com_sprintf(local_198,0x100,"Allow missing tag - %s");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        fVar9 = fVar9 + param_6;
-        *param_4 = fVar9;
+        fVar8 = fVar8 + charHeight;
+        *y = fVar8;
       }
     }
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Radius:%.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Damage: Outer:%.2f Inner:%.2f");
     break;
   case Scriptable_EventType_Light:
-    if ((param_1->data).wait.delayMin < (param_1->data).wait.delayMax) {
+    if ((event->data).wait.delayMin < (event->data).wait.delayMax) {
       Com_sprintf(local_198,0x100,"Intensity Scale randomly selected between %.2f and %.2f");
     }
     else {
       Com_sprintf(local_198,0x100,"Intensity Scale:%.2f");
     }
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).light.radiusMin < (param_1->data).animation.startTimeMin) {
+    *y = fVar8 + charHeight;
+    if ((event->data).light.radiusMin < (event->data).animation.startTimeMin) {
       Com_sprintf(local_198,0x100,"Radius randomly selected between %.2f and %.2f");
     }
     else {
       Com_sprintf(local_198,0x100,"Radius:%.2f");
     }
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x10] != '\0') {
-      auStack_2a0._0_8_ = *(undefined8 *)((longlong)&(param_1->data).spawnDynent.tagName + 4);
-      auStack_2a0._8_8_ = *(undefined8 *)((longlong)&(param_1->data).random.eventsB + 4);
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x10] != '\0') {
+      auStack_2a0._0_8_ = *(undefined8 *)((longlong)&(event->data).spawnDynent.tagName + 4);
+      auStack_2a0._8_8_ = *(undefined8 *)((longlong)&(event->data).random.eventsB + 4);
       LinearToGammaColor_Srgb((vec3_t *)auStack_2a0);
       Com_sprintf(local_198,0x100,"Color: R:%.2f G:%.2f B:%.2f A:%.2f");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[0x24] == '\0') {
+    if ((event->data).anonymous.buffer[0x24] == '\0') {
       return;
     }
-    if ((param_1->data).light.transitionMin < (param_1->data).light.transitionMax) {
+    if ((event->data).light.transitionMin < (event->data).light.transitionMax) {
       Com_sprintf(local_198,0x100,"Transmission Time randomly selected between %.2f and %.2f");
     }
     else {
@@ -1064,62 +1062,62 @@ ScriptableBg_DrawDebugScriptableEventDef
     }
     break;
   case Scriptable_EventType_Sun:
-    if ((param_1->data).anonymous.buffer[0] != '\0') {
-      if ((param_1->data).wait.delayMax < (param_1->data).light.radiusMin) {
+    if ((event->data).anonymous.buffer[0] != '\0') {
+      if ((event->data).wait.delayMax < (event->data).light.radiusMin) {
         Com_sprintf(local_198,0x100,"Intensity Override randomly selected between %.2f and %.2f");
       }
       else {
         Com_sprintf(local_198,0x100,"Intensity Override:%.2f");
       }
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[0xc] != '\0') {
-      auStack_290._0_8_ = (param_1->data).spawnDynent.tagName;
-      auStack_290._8_8_ = (param_1->data).random.eventsB;
+    if ((event->data).anonymous.buffer[0xc] != '\0') {
+      auStack_290._0_8_ = (event->data).spawnDynent.tagName;
+      auStack_290._8_8_ = (event->data).random.eventsB;
       LinearToGammaColor_Srgb((vec3_t *)auStack_290);
       Com_sprintf(local_198,0x100,"Color: R:%.2f G:%.2f B:%.2f A:%.2f");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[0x20] != '\0') {
-      if ((param_1->data).sun.transitionMin < (param_1->data).light.transitionMin) {
+    if ((event->data).anonymous.buffer[0x20] != '\0') {
+      if ((event->data).sun.transitionMin < (event->data).light.transitionMin) {
         Com_sprintf(local_198,0x100,"Transmission Time randomly selected between %.2f and %.2f");
       }
       else {
         Com_sprintf(local_198,0x100,"Transmission Time:%.2f");
       }
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[0x3c] == '\0') {
+    if ((event->data).anonymous.buffer[0x3c] == '\0') {
       return;
     }
-    if ((param_1->data).light.transitionMax < (param_1->data).sun.pitchMax) {
+    if ((event->data).light.transitionMax < (event->data).sun.pitchMax) {
       Com_sprintf(local_198,0x100,"Pitch randomly selected between %.2f and %.2f");
     }
     else {
       Com_sprintf(local_198,0x100,"Pitch:%.2f");
     }
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).sound.groundTraceLength < (param_1->data).particleFX.loopRate) {
+    *y = fVar8 + charHeight;
+    if ((event->data).sound.groundTraceLength < (event->data).particleFX.loopRate) {
       Com_sprintf(local_198,0x100,"Heading randomly selected between %.2f and %.2f");
     }
     else {
@@ -1127,168 +1125,168 @@ ScriptableBg_DrawDebugScriptableEventDef
     }
     break;
   case Scriptable_EventType_Rumble:
-    if ((param_1->data).anonymous.buffer[0] != '\0') {
+    if ((event->data).anonymous.buffer[0] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).sound.soundAlias;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).sound.soundAlias;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Rumble: %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).sound.tagName;
-    if (pcVar8 == (char *)0x0) {
+    pcVar7 = (event->data).sound.tagName;
+    if (pcVar7 == (char *)0x0) {
       return;
     }
-    if (*pcVar8 == '\0') {
+    if (*pcVar7 == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"TagName: %s Script:%i");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x28] == '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x28] == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Allow missing tag - %s");
     break;
   case Scriptable_EventType_Screenshake:
-    if ((param_1->data).anonymous.buffer[0] != '\0') {
+    if ((event->data).anonymous.buffer[0] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).sound.tagName;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).sound.tagName;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"TagName: %s Script:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      if ((param_1->data).anonymous.buffer[0x40] != '\0') {
+      *y = fVar8 + charHeight;
+      if ((event->data).anonymous.buffer[0x40] != '\0') {
         Com_sprintf(local_198,0x100,"Allow missing tag - %s");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        *param_4 = fVar9 + param_6;
+        *y = fVar8 + charHeight;
       }
     }
-    if ((param_1->data).anonymous.buffer[1] != '\0') {
+    if ((event->data).anonymous.buffer[1] != '\0') {
       Com_sprintf(local_198,0x100,"Earthquake");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[2] != '\0') {
+    if ((event->data).anonymous.buffer[2] != '\0') {
       Com_sprintf(local_198,0x100,"ScreenShake");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
     Com_sprintf(local_198,0x100,"Duration:%.2f Up:%.2f Down:%.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Radius:%d");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Scale: Earthquake%.2f Pitch:%d Yaw:%d Roll:%d");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Frequency: Pitch:%d Yaw:%d Roll:%d");
     break;
   case Scriptable_EventType_PartDamage:
-    pSVar3 = (param_1->data).random.eventsB;
-    if ((pSVar3 != (ScriptableEventDef *)0x0) && ((pSVar3->base).name != (char *)0x0)) {
+    pSVar2 = (event->data).random.eventsB;
+    if ((pSVar2 != (ScriptableEventDef *)0x0) && ((pSVar2->base).name != (char *)0x0)) {
       Com_sprintf(local_198,0x100,"Referenced part: %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).anonymous.buffer[8] == '\0') {
-      if (fVar11 < (param_1->data).wait.delayMax) {
+    if ((event->data).anonymous.buffer[8] == '\0') {
+      if (fVar10 < (event->data).wait.delayMax) {
         Com_sprintf(local_198,0x100,"Immediate Amount:%.2f");
-        fVar9 = *param_4;
-        if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-          CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-          fVar9 = *param_4;
+        fVar8 = *y;
+        if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+          CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+          fVar8 = *y;
         }
-        *param_4 = fVar9 + param_6;
+        *y = fVar8 + charHeight;
       }
-      if ((param_1->data).animation.startTimeMin <= fVar11) {
+      if ((event->data).animation.startTimeMin <= fVar10) {
         return;
       }
       Com_sprintf(local_198,0x100,"Over Time: Amount:%.2f every %.2f seconds");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
       goto LAB_1414b9fb1;
     }
     Com_sprintf(local_198,0x100,"Destroy");
     break;
   case Scriptable_EventType_SetMayhem:
     Com_sprintf(local_198,0x100,"Mayhem asset name:%s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "Client Event Buffer Offset :%i";
+    *y = fVar8 + charHeight;
+    pcVar7 = "Client Event Buffer Offset :%i";
     goto LAB_1414bea45;
   case Scriptable_EventType_PlayMayhem:
     Com_sprintf(local_198,0x100,"%s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "Client Event Buffer Offset :%i";
+    *y = fVar8 + charHeight;
+    pcVar7 = "Client Event Buffer Offset :%i";
     goto LAB_1414bea45;
   case Scriptable_EventType_ViewmodelShaderParam:
     local_208 = "Unknown";
@@ -1306,67 +1304,67 @@ ScriptableBg_DrawDebugScriptableEventDef
     pcStack_1a8 = "Placeholder 3";
     pcStack_1a0 = "Placeholder 4";
     Com_sprintf(local_198,0x100,"Param: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Values: %.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).animation.playbackRateMin < fVar11) {
+    *y = fVar8 + charHeight;
+    if ((event->data).animation.playbackRateMin < fVar10) {
       return;
     }
     Com_sprintf(local_198,0x100,"TransitionTime %.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "Client Event Buffer Offset :%i";
+    *y = fVar8 + charHeight;
+    pcVar7 = "Client Event Buffer Offset :%i";
     goto LAB_1414bea45;
   case Scriptable_EventType_ViewmodelChangeImage:
     Com_sprintf(local_198,0x100,"%s to %i");
     break;
   case Scriptable_EventType_ClientViewSelector:
-    if ((param_1->data).noteTrack.noteTrackCount != 0) {
+    if ((event->data).noteTrack.noteTrackCount != 0) {
       Com_sprintf(local_198,0x100,"First Person: %i %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      *param_3 = param_5 + *param_3;
+      *y = fVar8 + charHeight;
+      *x = tabWidth + *x;
       ScriptableBg_DrawDebugScriptableEventsDef
-                ((param_1->data).random.eventsA,(param_1->data).noteTrack.noteTrackCount,param_2,
-                 param_3,param_4,param_5,param_6);
-      *param_3 = *param_3 - param_5;
+                ((event->data).random.eventsA,(event->data).noteTrack.noteTrackCount,scrPlace,x,y,
+                 tabWidth,charHeight);
+      *x = *x - tabWidth;
     }
-    if ((param_1->data).random.eventBCount != 0) {
+    if ((event->data).random.eventBCount != 0) {
       Com_sprintf(local_198,0x100,"Third Person: %i %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      *param_3 = param_5 + *param_3;
+      *y = fVar8 + charHeight;
+      *x = tabWidth + *x;
       ScriptableBg_DrawDebugScriptableEventsDef
-                ((param_1->data).random.eventsB,(param_1->data).random.eventBCount,param_2,param_3,
-                 param_4,param_5,param_6);
-      *param_3 = *param_3 - param_5;
+                ((event->data).random.eventsB,(event->data).random.eventBCount,scrPlace,x,y,tabWidth
+                 ,charHeight);
+      *x = *x - tabWidth;
     }
-    if (((uint)(param_1->base).flags >> 9 & 1) == 0) {
+    if (((uint)(event->base).flags >> 9 & 1) == 0) {
       return;
     }
-    pcVar8 = "Client Event Buffer Offset :%i";
+    pcVar7 = "Client Event Buffer Offset :%i";
     goto LAB_1414bea45;
   case Scriptable_EventType_TeamSelector:
     pcStack_278 = "All";
@@ -1383,336 +1381,336 @@ ScriptableBg_DrawDebugScriptableEventDef
     pcStack_220 = "Enemy_Team_And_Me";
     pcStack_218 = "Just_Me";
     Com_sprintf(local_198,0x100,"Team Filter: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[4] != '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[4] != '\0') {
       Com_sprintf(local_198,0x100,"Test local player, rather than scriptable");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).script.scrNotification != 0) {
+    if ((event->data).script.scrNotification != 0) {
       Com_sprintf(local_198,0x100,"First Person: %i %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      *param_3 = param_5 + *param_3;
+      *y = fVar8 + charHeight;
+      *x = tabWidth + *x;
       ScriptableBg_DrawDebugScriptableEventsDef
-                ((param_1->data).teamSelector.eventsPass,(param_1->data).teamSelector.eventPassCount
-                 ,param_2,param_3,param_4,param_5,param_6);
-      *param_3 = *param_3 - param_5;
+                ((event->data).teamSelector.eventsPass,(event->data).teamSelector.eventPassCount,
+                 scrPlace,x,y,tabWidth,charHeight);
+      *x = *x - tabWidth;
     }
-    if ((param_1->data).spawnDynent.scrTagName != 0) {
+    if ((event->data).spawnDynent.scrTagName != 0) {
       Com_sprintf(local_198,0x100,"Third Person: %i %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
-      *param_3 = param_5 + *param_3;
+      *y = fVar8 + charHeight;
+      *x = tabWidth + *x;
       ScriptableBg_DrawDebugScriptableEventsDef
-                ((param_1->data).teamSelector.eventsFail,(param_1->data).teamSelector.eventFailCount
-                 ,param_2,param_3,param_4,param_5,param_6);
-      *param_3 = *param_3 - param_5;
+                ((event->data).teamSelector.eventsFail,(event->data).teamSelector.eventFailCount,
+                 scrPlace,x,y,tabWidth,charHeight);
+      *x = *x - tabWidth;
     }
-    uVar5 = (param_1->base).flags;
-    if ((uVar5 >> 9 & 1) == 0) {
+    uVar4 = (event->base).flags;
+    if ((uVar4 >> 9 & 1) == 0) {
       return;
     }
-    if ((uVar5 >> 1 & 1) != 0) goto LAB_1414b9fb1;
-    pcVar8 = "Event Buffer Offset: Client:%i";
+    if ((uVar4 >> 1 & 1) != 0) goto LAB_1414b9fb1;
+    pcVar7 = "Event Buffer Offset: Client:%i";
     goto LAB_1414bea45;
   case Scriptable_EventType_AddModel:
-    pcVar8 = (param_1->data).script.notification;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).script.notification;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Attach to Bone:%s Script:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    if ((param_1->data).spawnDynent.tagName == (char *)0x0) {
+    if ((event->data).spawnDynent.tagName == (char *)0x0) {
       return;
     }
-    pcVar8 = "Name:%s";
+    pcVar7 = "Name:%s";
 LAB_1414ba703:
-    Com_sprintf(local_198,0x100,pcVar8);
+    Com_sprintf(local_198,0x100,pcVar7);
     break;
   case Scriptable_EventType_ApplyForce:
-    if ((param_1->data).anonymous.buffer[1] == '\0') {
+    if ((event->data).anonymous.buffer[1] == '\0') {
       Com_sprintf(local_198,0x100,"Position: (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
 LAB_1414bd956:
       Com_sprintf(local_198,0x100,"%s Vector: (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
+      fVar8 = *y;
     }
     else {
       Com_sprintf(local_198,0x100,"Position: (%.2f %.2f %.2f) to (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
       Com_sprintf(local_198,0x100,"%s Vector: (%.2f %.2f %.2f) to (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
+      fVar8 = *y;
     }
     goto LAB_1414bd973;
   case Scriptable_EventType_ApplyAngularForce:
-    if ((param_1->data).anonymous.buffer[1] == '\0') goto LAB_1414bd956;
+    if ((event->data).anonymous.buffer[1] == '\0') goto LAB_1414bd956;
     Com_sprintf(local_198,0x100,"%s Vector: (%.2f %.2f %.2f) to (%.2f %.2f %.2f)");
-    fVar9 = *param_4;
+    fVar8 = *y;
 LAB_1414bd973:
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    fVar9 = param_6 + fVar9;
+    fVar8 = charHeight + fVar8;
     goto LAB_1414bea93;
   case Scriptable_EventType_ApplyConstantForce:
-    if ((param_1->data).anonymous.buffer[1] == '\0') {
+    if ((event->data).anonymous.buffer[1] == '\0') {
       Com_sprintf(local_198,0x100,"Position: (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
 LAB_1414bdcb7:
       Com_sprintf(local_198,0x100,"%s Vector: (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
+      fVar8 = *y;
     }
     else {
       Com_sprintf(local_198,0x100,"Position: (%.2f %.2f %.2f) to (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
       Com_sprintf(local_198,0x100,"%s Vector: (%.2f %.2f %.2f) to (%.2f %.2f %.2f)");
-      fVar9 = *param_4;
+      fVar8 = *y;
     }
     goto LAB_1414bdcd4;
   case Scriptable_EventType_ApplyConstantAngularForce:
-    if ((param_1->data).anonymous.buffer[1] == '\0') goto LAB_1414bdcb7;
+    if ((event->data).anonymous.buffer[1] == '\0') goto LAB_1414bdcb7;
     Com_sprintf(local_198,0x100,"%s Vector: (%.2f %.2f %.2f) to (%.2f %.2f %.2f)");
-    fVar9 = *param_4;
+    fVar8 = *y;
 LAB_1414bdcd4:
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = param_6 + fVar9;
+    *y = charHeight + fVar8;
 LAB_1414b9fb1:
     Com_sprintf(local_198,0x100,"Event Buffer Offset: Server:%i Client:%i");
     break;
   default:
     goto switchD_1414b9e7c_caseD_1f;
   case Scriptable_EventType_DynamicBoneNoiseCurve:
-    if ((param_1->data).anonymous.buffer[0] != '\0') {
+    if ((event->data).anonymous.buffer[0] != '\0') {
       Com_sprintf(local_198,0x100,"Stateful");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = ((param_1->data).stateChange.part)->name;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = ((event->data).stateChange.part)->name;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"XAnimCurve: %s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
     Com_sprintf(local_198,0x100,"Strength Multiplier: %.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"Rate Multiplier: %.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x18] == '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x18] == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Is Viewmodel");
     break;
   case Scriptable_EventType_Move:
     Com_sprintf(local_198,0x100,"orignOffset: (%.2f %.2f %.2f)");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"angleOffset: (%.2f %.2f %.2f)");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "seconds: %.2f, accel %.2f decel %.2f";
+    *y = fVar8 + charHeight;
+    pcVar7 = "seconds: %.2f, accel %.2f decel %.2f";
 LAB_1414bb0ff:
-    Com_sprintf(local_198,0x100,pcVar8);
+    Com_sprintf(local_198,0x100,pcVar7);
     break;
   case Scriptable_EventType_Footstep:
-    pcVar8 = (param_1->data).spawnDynent.tagName;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).spawnDynent.tagName;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Sound Alias:%s");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = (param_1->data).script.notification;
-    if (pcVar8 == (char *)0x0) {
+    pcVar7 = (event->data).script.notification;
+    if (pcVar7 == (char *)0x0) {
       return;
     }
-    if (*pcVar8 == '\0') {
+    if (*pcVar7 == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"TagName: %s Script:%i");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    if ((param_1->data).anonymous.buffer[0x18] == '\0') {
+    *y = fVar8 + charHeight;
+    if ((event->data).anonymous.buffer[0x18] == '\0') {
       return;
     }
     Com_sprintf(local_198,0x100,"Allow missing tag - %s");
     break;
   case Scriptable_EventType_GravityArc:
     Com_sprintf(local_198,0x100,"angleOffset: (%.2f %.2f %.2f)");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"gravityScale: %.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"upwardVelocity: %.2f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"endAtInitialPose: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"randomSpin: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"playLootTrailFX: %s");
     break;
   case Scriptable_EventType_ViewTrigger:
     Com_sprintf(local_198,0x100,"Trigger distance: %.3f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "Trigger FOV cos(0.5 angle): %.3f";
+    *y = fVar8 + charHeight;
+    pcVar7 = "Trigger FOV cos(0.5 angle): %.3f";
     goto LAB_1414be382;
   case Scriptable_EventType_Objective:
     Com_sprintf(local_198,0x100,"state: %d");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"background: %d");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"zOffset: %d");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"description: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"icon: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"label: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"always show in world: %s");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"always snap to edge: %s");
     break;
   case Scriptable_EventType_SpatialDisable:
@@ -1720,80 +1718,80 @@ LAB_1414bb0ff:
     break;
   case Scriptable_EventType_Hover:
     Com_sprintf(local_198,0x100,"amplitudeUpDown: %f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"frequencyUpDown: %f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"frequencyPitch: %f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "frequencyYaw: %f";
+    *y = fVar8 + charHeight;
+    pcVar7 = "frequencyYaw: %f";
     goto LAB_1414be382;
   case Scriptable_EventType_VehicleBlowUpTire:
-    pcVar8 = "tireIndex: %d";
+    pcVar7 = "tireIndex: %d";
     goto LAB_1414bea45;
   case Scriptable_EventType_Dlc1:
     Com_sprintf(local_198,0x100,"dlcFloat0: %f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"dlcFloat1: %f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
+    *y = fVar8 + charHeight;
     Com_sprintf(local_198,0x100,"dlcFloat2: %f");
-    fVar9 = *param_4;
-    if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-      CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-      fVar9 = *param_4;
+    fVar8 = *y;
+    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_4 = fVar9 + param_6;
-    pcVar8 = "dlcFloat3: %f";
+    *y = fVar8 + charHeight;
+    pcVar7 = "dlcFloat3: %f";
 LAB_1414be382:
-    Com_sprintf(local_198,0x100,pcVar8);
+    Com_sprintf(local_198,0x100,pcVar7);
     break;
   case Scriptable_EventType_ScriptDamage:
-    pcVar8 = (param_1->data).script.notification;
-    if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    pcVar7 = (event->data).script.notification;
+    if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
       Com_sprintf(local_198,0x100,"Name:%s Script:%i");
-      fVar9 = *param_4;
-      if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-        CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-        fVar9 = *param_4;
+      fVar8 = *y;
+      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+        CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+        fVar8 = *y;
       }
-      *param_4 = fVar9 + param_6;
+      *y = fVar8 + charHeight;
     }
-    pcVar8 = "Param:%i";
+    pcVar7 = "Param:%i";
 LAB_1414bea45:
-    Com_sprintf(local_198,0x100,pcVar8);
+    Com_sprintf(local_198,0x100,pcVar7);
   }
-  fVar9 = *param_4;
-  if ((fVar11 < fVar9) && (fVar9 < fVar10)) {
-    CG_DrawStringExt(param_2,*param_3,fVar9,local_198,&colorWhite,0,1,param_6,0);
-    fVar9 = *param_4;
+  fVar8 = *y;
+  if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
+    CG_DrawStringExt(scrPlace,*x,fVar8,local_198,&colorWhite,0,1,charHeight,0);
+    fVar8 = *y;
   }
-  fVar9 = fVar9 + param_6;
+  fVar8 = fVar8 + charHeight;
 LAB_1414bea93:
-  *param_4 = fVar9;
+  *y = fVar8;
 switchD_1414b9e7c_caseD_1f:
   return;
 }
@@ -1821,54 +1819,53 @@ switchD_1414b9e7c_caseD_1f:
 
 void __cdecl
 ScriptableBg_DrawDebugScriptableEventsDef
-          (ScriptableEventDef *param_1,uint param_2,ScreenPlacement *param_3,float *param_4,
-          float *param_5,float param_6,float param_7)
+          (ScriptableEventDef *events,uint numEvents,ScreenPlacement *scrPlace,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
-  char *pcVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  char *pcVar4;
-  ScriptableEventDef *pSVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  char *s;
+  dvar_t *pdVar1;
+  bool bVar2;
+  char *pcVar3;
+  ScriptableEventDef *pSVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  float y_00;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_1e8 [32];
   char local_188 [256];
   ulonglong local_88;
   
-  pdVar2 = DVARSTR_scriptabledebug_eventfilter;
+  pdVar1 = DVARSTR_scriptabledebug_eventfilter;
   local_88 = __security_cookie ^ (ulonglong)auStackY_1e8;
   if (DVARSTR_scriptabledebug_eventfilter != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARSTR_scriptabledebug_eventfilter);
-    pcVar1 = (pdVar2->current).string;
-    uVar7 = 0;
-    if (param_2 != 0) {
-      fVar9 = 1080.0;
-      fVar10 = 0.0;
-      pSVar5 = param_1;
+    s = (pdVar1->current).string;
+    uVar6 = 0;
+    if (numEvents != 0) {
+      fVar7 = 1080.0;
+      fVar8 = 0.0;
+      pSVar4 = events;
       do {
-        pcVar4 = (pSVar5->base).name;
-        if ((((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) || (bVar3 = I_strempty(pcVar1), bVar3))
-           || (pcVar4 = I_stristr(pcVar4,pcVar1), pcVar4 != (char *)0x0)) {
+        pcVar3 = (pSVar4->base).name;
+        if ((((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) || (bVar2 = I_strempty(s), bVar2)) ||
+           (pcVar3 = I_stristr(pcVar3,s), pcVar3 != (char *)0x0)) {
           Com_sprintf(local_188,0x100,"Event %i");
-          fVar8 = *param_5;
-          if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-            CG_DrawStringExt(param_3,*param_4,fVar8,local_188,&colorWhite,0,1,param_7,0);
-            fVar8 = *param_5;
+          y_00 = *y;
+          if ((fVar8 < y_00) && (y_00 < fVar7)) {
+            CG_DrawStringExt(scrPlace,*x,y_00,local_188,&colorWhite,0,1,charHeight,0);
+            y_00 = *y;
           }
-          *param_5 = fVar8 + param_7;
-          *param_4 = param_6 + *param_4;
-          ScriptableBg_DrawDebugScriptableEventDef
-                    (param_1 + uVar7,param_3,param_4,param_5,param_6,param_7);
-          *param_4 = *param_4 - param_6;
+          *y = y_00 + charHeight;
+          *x = tabWidth + *x;
+          ScriptableBg_DrawDebugScriptableEventDef(events + uVar6,scrPlace,x,y,tabWidth,charHeight);
+          *x = *x - tabWidth;
         }
-        uVar6 = (int)uVar7 + 1;
-        uVar7 = (ulonglong)uVar6;
-        pSVar5 = pSVar5 + 1;
-      } while (uVar6 < param_2);
+        uVar5 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar5;
+        pSVar4 = pSVar4 + 1;
+      } while (uVar5 < numEvents);
     }
     return;
   }
@@ -1899,208 +1896,207 @@ ScriptableBg_DrawDebugScriptableEventsDef
 
 void __cdecl
 ScriptableBg_DrawDebugScriptableStateDef
-          (ScriptableStateDef *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          float param_5,float param_6)
+          (ScriptableStateDef *state,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
-  int iVar1;
-  Scriptable_StateType SVar2;
-  uint uVar3;
-  char *pcVar4;
+  int flags;
+  Scriptable_StateType SVar1;
+  uint uVar2;
+  char *pcVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_388 [32];
   char local_198 [256];
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_388;
-  pcVar4 = (param_1->base).name;
-  if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) {
+  pcVar3 = (state->base).name;
+  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
     Com_sprintf(local_198,0x100,"Type:%s");
-    fVar5 = *param_4;
+    fVar4 = *y;
   }
   else {
     Com_sprintf(local_198,0x100,"Name:%s Type:%s");
-    fVar5 = *param_4;
+    fVar4 = *y;
   }
-  fVar6 = 1080.0;
-  fVar7 = 0.0;
-  if ((0.0 < fVar5) && (fVar5 < 1080.0)) {
-    CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-    fVar5 = *param_4;
+  fVar5 = 1080.0;
+  fVar6 = 0.0;
+  if ((0.0 < fVar4) && (fVar4 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+    fVar4 = *y;
   }
-  *param_4 = param_6 + fVar5;
-  iVar1 = (param_1->base).flags;
-  if (iVar1 != 0) {
-    ScriptableBg_DrawDefFlags(iVar1,param_2,param_3,param_4,param_5,param_6);
+  *y = charHeight + fVar4;
+  flags = (state->base).flags;
+  if (flags != 0) {
+    ScriptableBg_DrawDefFlags(flags,scrPlace,x,y,tabWidth,charHeight);
   }
-  SVar2 = param_1->type;
-  if (SVar2 == Scriptable_StateType_Health) {
+  SVar1 = state->type;
+  if (SVar1 == Scriptable_StateType_Health) {
     Com_sprintf(local_198,0x100,"Health:%i");
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
-    if ((param_1->data).health.validAttackerTeams == Scriptable_Team_Filter_All) {
+    *y = fVar4 + charHeight;
+    if ((state->data).health.validAttackerTeams == Scriptable_Team_Filter_All) {
       Com_sprintf(local_198,0x100,"ValidCause:%s ValidAttacker:%s");
     }
     else {
       Com_sprintf(local_198,0x100,"ValidCause:%s ValidAttacker:%s ValidAttackerTeam:%s");
     }
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
-    if ((param_1->data).health.numWeaponClasses != 0) {
+    *y = fVar4 + charHeight;
+    if ((state->data).health.numWeaponClasses != 0) {
       Com_sprintf(local_198,0x100,"Weapon Class Filter: %i entries");
-      fVar5 = *param_4;
-      if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-        CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-        fVar5 = *param_4;
+      fVar4 = *y;
+      if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+        CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+        fVar4 = *y;
       }
-      *param_4 = fVar5 + param_6;
-      fVar5 = param_5 + *param_3;
-      *param_3 = fVar5;
-      uVar3 = 0;
-      if ((param_1->data).health.numWeaponClasses != 0) {
+      *y = fVar4 + charHeight;
+      fVar4 = tabWidth + *x;
+      *x = fVar4;
+      uVar2 = 0;
+      if ((state->data).health.numWeaponClasses != 0) {
         do {
           Com_sprintf(local_198,0x100,"%i %s");
-          fVar5 = *param_4;
-          if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-            CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-            fVar5 = *param_4;
+          fVar4 = *y;
+          if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+            CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+            fVar4 = *y;
           }
-          uVar3 = uVar3 + 1;
-          *param_4 = fVar5 + param_6;
-        } while (uVar3 < (param_1->data).health.numWeaponClasses);
-        fVar5 = *param_3;
+          uVar2 = uVar2 + 1;
+          *y = fVar4 + charHeight;
+        } while (uVar2 < (state->data).health.numWeaponClasses);
+        fVar4 = *x;
       }
-      *param_3 = fVar5 - param_5;
+      *x = fVar4 - tabWidth;
     }
-    if ((param_1->data).health.numWeapons != 0) {
+    if ((state->data).health.numWeapons != 0) {
       Com_sprintf(local_198,0x100,"Weapon Filter: %i entries");
-      fVar5 = *param_4;
-      if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-        CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-        fVar5 = *param_4;
+      fVar4 = *y;
+      if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+        CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+        fVar4 = *y;
       }
-      *param_4 = fVar5 + param_6;
-      fVar5 = param_5 + *param_3;
-      *param_3 = fVar5;
-      uVar3 = 0;
-      if ((param_1->data).health.numWeapons != 0) {
+      *y = fVar4 + charHeight;
+      fVar4 = tabWidth + *x;
+      *x = fVar4;
+      uVar2 = 0;
+      if ((state->data).health.numWeapons != 0) {
         do {
           Com_sprintf(local_198,0x100,"%i %s");
-          fVar5 = *param_4;
-          if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-            CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-            fVar5 = *param_4;
+          fVar4 = *y;
+          if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+            CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+            fVar4 = *y;
           }
-          uVar3 = uVar3 + 1;
-          *param_4 = fVar5 + param_6;
-        } while (uVar3 < (param_1->data).health.numWeapons);
-        fVar5 = *param_3;
+          uVar2 = uVar2 + 1;
+          *y = fVar4 + charHeight;
+        } while (uVar2 < (state->data).health.numWeapons);
+        fVar4 = *x;
       }
-      *param_3 = fVar5 - param_5;
+      *x = fVar4 - tabWidth;
     }
-    if (0 < (param_1->data).health.minimumDamage) {
+    if (0 < (state->data).health.minimumDamage) {
       Com_sprintf(local_198,0x100,"Minimum Damage: %i");
-      fVar5 = *param_4;
-      if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-        CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-        fVar5 = *param_4;
+      fVar4 = *y;
+      if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+        CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+        fVar4 = *y;
       }
-      *param_4 = fVar5 + param_6;
+      *y = fVar4 + charHeight;
     }
     Com_sprintf(local_198,0x100,
                 "Damage Propagation: ToParent:%.3f ToChild:%.3f FromParent:%.3f FromChild:%.3f");
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
-    pcVar4 = (param_1->data).health.script_id;
-    if ((pcVar4 != (char *)0x0) && (*pcVar4 != '\0')) {
+    *y = fVar4 + charHeight;
+    pcVar3 = (state->data).health.script_id;
+    if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
       Com_sprintf(local_198,0x100,"ScriptId:%s");
-      fVar5 = *param_4;
-      if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-        CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-        fVar5 = *param_4;
+      fVar4 = *y;
+      if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+        CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+        fVar4 = *y;
       }
-      *param_4 = fVar5 + param_6;
+      *y = fVar4 + charHeight;
     }
-    pcVar4 = "Splash Damage is%s localized";
+    pcVar3 = "Splash Damage is%s localized";
 LAB_1414c49d7:
-    Com_sprintf(local_198,0x100,pcVar4);
+    Com_sprintf(local_198,0x100,pcVar3);
   }
   else {
-    if (SVar2 == Scriptable_StateType_Scripted) {
-      pcVar4 = (param_1->data).scripted.script_id;
-      if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) goto LAB_1414c4a38;
-      pcVar4 = "ScriptId:%s";
+    if (SVar1 == Scriptable_StateType_Scripted) {
+      pcVar3 = (state->data).scripted.script_id;
+      if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) goto LAB_1414c4a38;
+      pcVar3 = "ScriptId:%s";
       goto LAB_1414c49d7;
     }
-    if (((SVar2 != Scriptable_StateType_Usable) ||
-        (pcVar4 = (param_1->data).scripted.script_id, pcVar4 == (char *)0x0)) || (*pcVar4 == '\0'))
+    if (((SVar1 != Scriptable_StateType_Usable) ||
+        (pcVar3 = (state->data).scripted.script_id, pcVar3 == (char *)0x0)) || (*pcVar3 == '\0'))
     goto LAB_1414c4a38;
     Com_sprintf(local_198,0x100,"ScriptId:%s");
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
+    *y = fVar4 + charHeight;
     Com_sprintf(local_198,0x100,"Use FOV: %.3f Face:%.3f");
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
+    *y = fVar4 + charHeight;
     Com_sprintf(local_198,0x100,"Use Radius: %.3f Auto:%.3f Display:%.3f Minimized:%d");
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
+    *y = fVar4 + charHeight;
     Com_sprintf(local_198,0x100,"Priority:%d");
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
-    if ((param_1->data).health.script_id == (char *)0x0) goto LAB_1414c4a38;
-    SL_ConvertToString((param_1->data).usable.hintTag);
+    *y = fVar4 + charHeight;
+    if ((state->data).health.script_id == (char *)0x0) goto LAB_1414c4a38;
+    SL_ConvertToString((state->data).usable.hintTag);
     Com_sprintf(local_198,0x100,"Hint String: %s Tag:%s Disabled:%s Icon:%s");
   }
-  fVar5 = *param_4;
-  if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-    CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-    fVar5 = *param_4;
+  fVar4 = *y;
+  if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+    CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+    fVar4 = *y;
   }
-  *param_4 = fVar5 + param_6;
+  *y = fVar4 + charHeight;
 LAB_1414c4a38:
-  if ((param_1->base).numEvents != 0) {
+  if ((state->base).numEvents != 0) {
     Com_sprintf(local_198,0x100,"%i %s");
-    fVar5 = *param_4;
-    if ((fVar7 < fVar5) && (fVar5 < fVar6)) {
-      CG_DrawStringExt(param_2,*param_3,fVar5,local_198,&colorWhite,0,1,param_6,0);
-      fVar5 = *param_4;
+    fVar4 = *y;
+    if ((fVar6 < fVar4) && (fVar4 < fVar5)) {
+      CG_DrawStringExt(scrPlace,*x,fVar4,local_198,&colorWhite,0,1,charHeight,0);
+      fVar4 = *y;
     }
-    *param_4 = fVar5 + param_6;
-    *param_3 = param_5 + *param_3;
+    *y = fVar4 + charHeight;
+    *x = tabWidth + *x;
     ScriptableBg_DrawDebugScriptableEventsDef
-              ((param_1->base).events,(param_1->base).numEvents,param_2,param_3,param_4,param_5,
-               param_6);
-    *param_3 = *param_3 - param_5;
+              ((state->base).events,(state->base).numEvents,scrPlace,x,y,tabWidth,charHeight);
+    *x = *x - tabWidth;
   }
   return;
 }
@@ -2129,8 +2125,8 @@ LAB_1414c4a38:
 
 void __cdecl
 ScriptableBg_DrawDebugScriptablePartDef
-          (ScriptablePartDef *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          float param_5,float param_6)
+          (ScriptablePartDef *part,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   dvar_t *pdVar1;
@@ -2139,10 +2135,10 @@ ScriptableBg_DrawDebugScriptablePartDef
   char *pcVar4;
   uint uVar5;
   uint uVar6;
-  ScriptableStateDef *pSVar7;
+  ScriptableStateDef *state;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_2f8 [32];
   char local_298 [256];
   char local_198 [256];
@@ -2156,26 +2152,26 @@ ScriptableBg_DrawDebugScriptablePartDef
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARSTR_scriptabledebug_partfilter);
-  pcVar3 = param_1->name;
+  pcVar3 = part->name;
   pcVar4 = (pdVar1->current).string;
   uVar5 = 0;
-  fVar9 = 1080.0;
-  fVar10 = 0.0;
+  fVar8 = 1080.0;
+  fVar9 = 0.0;
   if ((((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) || (pcVar4 == (char *)0x0)) ||
      ((*pcVar4 == '\0' || (pcVar3 = I_stristr(pcVar3,pcVar4), pcVar3 != (char *)0x0)))) {
-    if ((param_1->name != (char *)0x0) && (*param_1->name != '\0')) {
+    if ((part->name != (char *)0x0) && (*part->name != '\0')) {
       Com_sprintf(local_298,0x100,"Name:%s Script:%i");
-      fVar8 = *param_4;
-      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-        CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-        fVar8 = *param_4;
+      fVar7 = *y;
+      if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+        CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+        fVar7 = *y;
       }
-      *param_4 = fVar8 + param_6;
+      *y = fVar7 + charHeight;
     }
     uVar6 = 0;
-    if (param_1->flags != 0) {
-      ScriptableBg_DrawDefFlags(param_1->flags,param_2,param_3,param_4,param_5,param_6);
-      uVar6 = param_1->flags;
+    if (part->flags != 0) {
+      ScriptableBg_DrawDefFlags(part->flags,scrPlace,x,y,tabWidth,charHeight);
+      uVar6 = part->flags;
     }
     if ((uVar6 & 4) == 0) {
       if ((uVar6 & 2) == 0) {
@@ -2188,59 +2184,59 @@ ScriptableBg_DrawDebugScriptablePartDef
     else {
       Com_sprintf(local_298,0x100,"Flat Id: ServerControlled:%i ServerInstanced:%i Overall:%i");
     }
-    fVar8 = *param_4;
-    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-      CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-      fVar8 = *param_4;
+    fVar7 = *y;
+    if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+      CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+      fVar7 = *y;
     }
-    *param_4 = fVar8 + param_6;
-    if ((param_1->tagName != (char *)0x0) && (*param_1->tagName != '\0')) {
+    *y = fVar7 + charHeight;
+    if ((part->tagName != (char *)0x0) && (*part->tagName != '\0')) {
       Com_sprintf(local_298,0x100,"Tag:%s Script:%i");
-      fVar8 = *param_4;
-      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-        CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-        fVar8 = *param_4;
+      fVar7 = *y;
+      if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+        CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+        fVar7 = *y;
       }
-      *param_4 = fVar8 + param_6;
+      *y = fVar7 + charHeight;
     }
-    if (param_1->numDamageTagOverrides != 0) {
+    if (part->numDamageTagOverrides != 0) {
       Com_sprintf(local_298,0x100,"%i Damage Tag Overrides");
-      fVar8 = *param_4;
-      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-        CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-        fVar8 = *param_4;
+      fVar7 = *y;
+      if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+        CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+        fVar7 = *y;
       }
-      *param_4 = fVar8 + param_6;
-      fVar8 = param_5 + *param_3;
-      *param_3 = fVar8;
+      *y = fVar7 + charHeight;
+      fVar7 = tabWidth + *x;
+      *x = fVar7;
       uVar6 = 0;
-      if (param_1->numDamageTagOverrides != 0) {
+      if (part->numDamageTagOverrides != 0) {
         do {
           Com_sprintf(local_298,0x100,"%i Tag:%s Script:%i");
-          fVar8 = *param_4;
-          if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-            CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-            fVar8 = *param_4;
+          fVar7 = *y;
+          if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+            CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+            fVar7 = *y;
           }
           uVar6 = uVar6 + 1;
-          *param_4 = fVar8 + param_6;
-        } while (uVar6 < param_1->numDamageTagOverrides);
-        fVar8 = *param_3;
+          *y = fVar7 + charHeight;
+        } while (uVar6 < part->numDamageTagOverrides);
+        fVar7 = *x;
       }
-      *param_3 = fVar8 - param_5;
+      *x = fVar7 - tabWidth;
     }
-    if (param_1->numStates != 0) {
+    if (part->numStates != 0) {
       Com_sprintf(local_298,0x100,"%i %s");
-      fVar8 = *param_4;
-      if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-        CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-        fVar8 = *param_4;
+      fVar7 = *y;
+      if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+        CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+        fVar7 = *y;
       }
-      *param_4 = fVar8 + param_6;
-      *param_3 = param_5 + *param_3;
+      *y = fVar7 + charHeight;
+      *x = tabWidth + *x;
       pdVar1 = DVARSTR_scriptabledebug_statefilter;
-      uVar6 = param_1->numStates;
-      pSVar7 = param_1->states;
+      uVar6 = part->numStates;
+      state = part->states;
       if (DVARSTR_scriptabledebug_statefilter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -2251,54 +2247,53 @@ ScriptableBg_DrawDebugScriptablePartDef
       pcVar3 = (pdVar1->current).string;
       if (uVar6 != 0) {
         do {
-          pcVar4 = (pSVar7->base).name;
+          pcVar4 = (state->base).name;
           if ((((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) || (bVar2 = I_strempty(pcVar3), bVar2)
               ) || (pcVar4 = I_stristr(pcVar4,pcVar3), pcVar4 != (char *)0x0)) {
             Com_sprintf(local_198,0x100,"State %i");
-            fVar8 = *param_4;
-            if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-              CG_DrawStringExt(param_2,*param_3,fVar8,local_198,&colorWhite,0,1,param_6,0);
-              fVar8 = *param_4;
+            fVar7 = *y;
+            if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+              CG_DrawStringExt(scrPlace,*x,fVar7,local_198,&colorWhite,0,1,charHeight,0);
+              fVar7 = *y;
             }
-            *param_4 = fVar8 + param_6;
-            *param_3 = param_5 + *param_3;
-            ScriptableBg_DrawDebugScriptableStateDef(pSVar7,param_2,param_3,param_4,param_5,param_6)
-            ;
-            *param_3 = *param_3 - param_5;
+            *y = fVar7 + charHeight;
+            *x = tabWidth + *x;
+            ScriptableBg_DrawDebugScriptableStateDef(state,scrPlace,x,y,tabWidth,charHeight);
+            *x = *x - tabWidth;
           }
           uVar5 = uVar5 + 1;
-          pSVar7 = pSVar7 + 1;
+          state = state + 1;
         } while (uVar5 < uVar6);
       }
-      *param_3 = *param_3 - param_5;
+      *x = *x - tabWidth;
     }
   }
-  if (param_1->numChildParts != 0) {
+  if (part->numChildParts != 0) {
     Com_sprintf(local_298,0x100,"%i %s");
-    fVar8 = *param_4;
-    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-      CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-      fVar8 = *param_4;
+    fVar7 = *y;
+    if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+      CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+      fVar7 = *y;
     }
-    *param_4 = fVar8 + param_6;
-    *param_3 = param_5 + *param_3;
+    *y = fVar7 + charHeight;
+    *x = tabWidth + *x;
     ScriptableBg_DrawDebugScriptablePartsDef
-              (param_1->childParts,param_1->numChildParts,param_2,param_3,param_4,param_5,param_6);
-    *param_3 = *param_3 - param_5;
+              (part->childParts,part->numChildParts,scrPlace,x,y,tabWidth,charHeight);
+    *x = *x - tabWidth;
   }
-  if (((uint)param_1->flags >> 8 & 1) != 0) {
-    if ((param_1->flags & 2U) == 0) {
+  if (((uint)part->flags >> 8 & 1) != 0) {
+    if ((part->flags & 2U) == 0) {
       Com_sprintf(local_298,0x100,"Event Buffer Offset: Client:%i");
     }
     else {
       Com_sprintf(local_298,0x100,"Event Buffer Offset: Server:%i Client:%i");
     }
-    fVar8 = *param_4;
-    if ((fVar10 < fVar8) && (fVar8 < fVar9)) {
-      CG_DrawStringExt(param_2,*param_3,fVar8,local_298,&colorWhite,0,1,param_6,0);
-      fVar8 = *param_4;
+    fVar7 = *y;
+    if ((fVar9 < fVar7) && (fVar7 < fVar8)) {
+      CG_DrawStringExt(scrPlace,*x,fVar7,local_298,&colorWhite,0,1,charHeight,0);
+      fVar7 = *y;
     }
-    *param_4 = fVar8 + param_6;
+    *y = fVar7 + charHeight;
   }
   return;
 }
@@ -2326,49 +2321,49 @@ ScriptableBg_DrawDebugScriptablePartDef
 
 void __cdecl
 ScriptableBg_DrawDebugScriptablePartsDef
-          (ScriptablePartDef *param_1,uint param_2,ScreenPlacement *param_3,float *param_4,
-          float *param_5,float param_6,float param_7)
+          (ScriptablePartDef *parts,uint numParts,ScreenPlacement *scrPlace,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
-  char *pcVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *s;
+  dvar_t *pdVar1;
+  bool bVar2;
+  char *pcVar3;
+  uint uVar4;
+  float y_00;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
   undefined1 auStackY_1d8 [32];
   char local_188 [256];
   ulonglong local_88;
   
-  pdVar2 = DVARSTR_scriptabledebug_partfilter;
+  pdVar1 = DVARSTR_scriptabledebug_partfilter;
   local_88 = __security_cookie ^ (ulonglong)auStackY_1d8;
   if (DVARSTR_scriptabledebug_partfilter != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARSTR_scriptabledebug_partfilter);
-    pcVar1 = (pdVar2->current).string;
-    uVar5 = 0;
-    if (param_2 != 0) {
-      fVar7 = 1080.0;
-      fVar8 = 0.0;
+    s = (pdVar1->current).string;
+    uVar4 = 0;
+    if (numParts != 0) {
+      fVar5 = 1080.0;
+      fVar6 = 0.0;
       do {
-        pcVar4 = param_1->name;
-        if ((((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) || (bVar3 = I_strempty(pcVar1), bVar3))
-           || (pcVar4 = I_stristr(pcVar4,pcVar1), pcVar4 != (char *)0x0)) {
+        pcVar3 = parts->name;
+        if ((((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) || (bVar2 = I_strempty(s), bVar2)) ||
+           (pcVar3 = I_stristr(pcVar3,s), pcVar3 != (char *)0x0)) {
           Com_sprintf(local_188,0x100,"Part %i");
-          fVar6 = *param_5;
-          if ((fVar8 < fVar6) && (fVar6 < fVar7)) {
-            CG_DrawStringExt(param_3,*param_4,fVar6,local_188,&colorWhite,0,1,param_7,0);
-            fVar6 = *param_5;
+          y_00 = *y;
+          if ((fVar6 < y_00) && (y_00 < fVar5)) {
+            CG_DrawStringExt(scrPlace,*x,y_00,local_188,&colorWhite,0,1,charHeight,0);
+            y_00 = *y;
           }
-          *param_5 = fVar6 + param_7;
+          *y = y_00 + charHeight;
         }
-        *param_4 = param_6 + *param_4;
-        ScriptableBg_DrawDebugScriptablePartDef(param_1,param_3,param_4,param_5,param_6,param_7);
-        uVar5 = uVar5 + 1;
-        param_1 = param_1 + 1;
-        *param_4 = *param_4 - param_6;
-      } while (uVar5 < param_2);
+        *x = tabWidth + *x;
+        ScriptableBg_DrawDebugScriptablePartDef(parts,scrPlace,x,y,tabWidth,charHeight);
+        uVar4 = uVar4 + 1;
+        parts = parts + 1;
+        *x = *x - tabWidth;
+      } while (uVar4 < numParts);
     }
     return;
   }
@@ -2399,63 +2394,63 @@ ScriptableBg_DrawDebugScriptablePartsDef
 
 void __cdecl
 ScriptableBg_DrawDebugScriptableDef
-          (ScriptableDef *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          float param_5,float param_6)
+          (ScriptableDef *def,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *fmt;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
   undefined1 auStackY_1d8 [32];
   char local_188 [256];
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                        ,0x7de,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
   Com_sprintf(local_188,0x100,"%s");
-  fVar3 = *param_4;
-  fVar4 = 1080.0;
-  fVar5 = 0.0;
-  if ((0.0 < fVar3) && (fVar3 < 1080.0)) {
-    CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-    fVar3 = *param_4;
+  fVar2 = *y;
+  fVar3 = 1080.0;
+  fVar4 = 0.0;
+  if ((0.0 < fVar2) && (fVar2 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+    fVar2 = *y;
   }
-  *param_4 = fVar3 + param_6;
+  *y = fVar2 + charHeight;
   Com_sprintf(local_188,0x100,"FastFile MemCost %i");
-  fVar3 = *param_4;
-  if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-    CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-    fVar3 = *param_4;
+  fVar2 = *y;
+  if ((fVar4 < fVar2) && (fVar2 < fVar3)) {
+    CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+    fVar2 = *y;
   }
-  *param_4 = fVar3 + param_6;
-  if (param_1->nextScriptableDef != (ScriptableDef *)0x0) {
+  *y = fVar2 + charHeight;
+  if (def->nextScriptableDef != (ScriptableDef *)0x0) {
     Com_sprintf(local_188,0x100,"Next Scriptable %s");
-    fVar3 = *param_4;
-    if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-      CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-      fVar3 = *param_4;
+    fVar2 = *y;
+    if ((fVar4 < fVar2) && (fVar2 < fVar3)) {
+      CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+      fVar2 = *y;
     }
-    *param_4 = fVar3 + param_6;
+    *y = fVar2 + charHeight;
   }
-  if (param_1->networkLODRangeOverride != false) {
+  if (def->networkLODRangeOverride != false) {
     Com_sprintf(local_188,0x100,"Network LOD override distance %.2f");
-    fVar3 = *param_4;
-    if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-      CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-      fVar3 = *param_4;
+    fVar2 = *y;
+    if ((fVar4 < fVar2) && (fVar2 < fVar3)) {
+      CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+      fVar2 = *y;
     }
-    *param_4 = fVar3 + param_6;
+    *y = fVar2 + charHeight;
   }
   uVar1 = 0;
-  if (param_1->flags != 0) {
-    ScriptableBg_DrawDefFlags(param_1->flags,param_2,param_3,param_4,param_5,param_6);
-    uVar1 = param_1->flags;
+  if (def->flags != 0) {
+    ScriptableBg_DrawDefFlags(def->flags,scrPlace,x,y,tabWidth,charHeight);
+    uVar1 = def->flags;
   }
   if ((uVar1 & 4) == 0) {
     if ((uVar1 & 2) == 0) {
@@ -2468,53 +2463,53 @@ ScriptableBg_DrawDebugScriptableDef
   else {
     Com_sprintf(local_188,0x100,"Part Total: ServerControlled:%i ServerInstanced:%i Overall:%i");
   }
-  fVar3 = *param_4;
-  if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-    CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-    fVar3 = *param_4;
+  fVar2 = *y;
+  if ((fVar4 < fVar2) && (fVar2 < fVar3)) {
+    CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+    fVar2 = *y;
   }
-  *param_4 = fVar3 + param_6;
-  if (param_1->maxNumDynEntsRequired != 0) {
+  *y = fVar2 + charHeight;
+  if (def->maxNumDynEntsRequired != 0) {
     Com_sprintf(local_188,0x100,"Number of Dynents Required %i");
-    fVar3 = *param_4;
-    if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-      CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-      fVar3 = *param_4;
+    fVar2 = *y;
+    if ((fVar4 < fVar2) && (fVar2 < fVar3)) {
+      CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+      fVar2 = *y;
     }
-    *param_4 = fVar3 + param_6;
+    *y = fVar2 + charHeight;
   }
-  if (param_1->eventStreamSizeRequiredServer == 0) {
-    if (param_1->eventStreamSizeRequiredClient == 0) goto LAB_1414b9a37;
-    pcVar2 = "Event Stream Size: Client:%i";
+  if (def->eventStreamSizeRequiredServer == 0) {
+    if (def->eventStreamSizeRequiredClient == 0) goto LAB_1414b9a37;
+    fmt = "Event Stream Size: Client:%i";
 LAB_1414b99e3:
-    Com_sprintf(local_188,0x100,pcVar2);
+    Com_sprintf(local_188,0x100,fmt);
   }
   else {
-    if (param_1->eventStreamSizeRequiredClient == 0) {
-      pcVar2 = "Event Stream Size: Server:%i";
+    if (def->eventStreamSizeRequiredClient == 0) {
+      fmt = "Event Stream Size: Server:%i";
       goto LAB_1414b99e3;
     }
     Com_sprintf(local_188,0x100,"Event Stream Size: Server:%i, Client:%i");
   }
-  fVar3 = *param_4;
-  if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-    CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-    fVar3 = *param_4;
+  fVar2 = *y;
+  if ((fVar4 < fVar2) && (fVar2 < fVar3)) {
+    CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+    fVar2 = *y;
   }
-  *param_4 = fVar3 + param_6;
+  *y = fVar2 + charHeight;
 LAB_1414b9a37:
-  if (param_1->numParts != 0) {
+  if (def->numParts != 0) {
     Com_sprintf(local_188,0x100,"%i %s");
-    fVar3 = *param_4;
-    if ((fVar5 < fVar3) && (fVar3 < fVar4)) {
-      CG_DrawStringExt(param_2,*param_3,fVar3,local_188,&colorWhite,0,1,param_6,0);
-      fVar3 = *param_4;
+    fVar2 = *y;
+    if ((fVar4 < fVar2) && (fVar2 < fVar3)) {
+      CG_DrawStringExt(scrPlace,*x,fVar2,local_188,&colorWhite,0,1,charHeight,0);
+      fVar2 = *y;
     }
-    *param_4 = fVar3 + param_6;
-    *param_3 = param_5 + *param_3;
+    *y = fVar2 + charHeight;
+    *x = tabWidth + *x;
     ScriptableBg_DrawDebugScriptablePartsDef
-              (param_1->parts,param_1->numParts,param_2,param_3,param_4,param_5,param_6);
-    *param_3 = *param_3 - param_5;
+              (def->parts,def->numParts,scrPlace,x,y,tabWidth,charHeight);
+    *x = *x - tabWidth;
   }
   return;
 }
@@ -2560,9 +2555,9 @@ LAB_1414b9a37:
 
 void __cdecl
 ScriptableBg_DrawDebugScriptableInstanceContextPartState
-          (uint param_1,bool param_2,bool param_3,ScriptablePartDef *param_4,uint param_5,
-          ScriptableInstanceContextSecure *param_6,ScriptablePartRuntime *param_7,
-          ScreenPlacement *param_8,float *param_9,float *param_10,float param_11,float param_12)
+          (uint instanceId,bool server,bool reserved,ScriptablePartDef *part,uint partIdx,
+          ScriptableInstanceContextSecure *context,ScriptablePartRuntime *runtime,
+          ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   Scriptable_StateType SVar1;
@@ -2570,51 +2565,51 @@ ScriptableBg_DrawDebugScriptableInstanceContextPartState
   int iVar3;
   int iVar4;
   ScriptablePartRuntime *pSVar5;
-  vec4_t *pvVar6;
-  ushort uVar7;
-  uint uVar8;
-  int iVar9;
-  int *piVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  ScriptableStateDef *pSVar14;
+  vec4_t *setColor;
+  ushort uVar6;
+  uint uVar7;
+  int iVar8;
+  int *piVar9;
+  ulonglong uVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  ScriptableStateDef *pSVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_278 [32];
   undefined1 *local_1d8;
   char local_188 [256];
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_278;
-  if (((param_4->name == (char *)0x0) || (*param_4->name == '\0')) && (param_4->scrName != 0)) {
-    SL_ConvertToString(param_4->scrName);
+  if (((part->name == (char *)0x0) || (*part->name == '\0')) && (part->scrName != 0)) {
+    SL_ConvertToString(part->scrName);
   }
-  uVar13 = 0;
+  uVar12 = 0;
   local_1d8 = (undefined1 *)0x0;
-  if (param_4->numStates == 0) {
+  if (part->numStates == 0) {
     Com_sprintf(local_188,0x100,"Part[%2i] %10s, empty");
-    fVar15 = *param_10;
-    if ((0.0 < fVar15) && (fVar15 < 1080.0)) {
-      CG_DrawStringExt(param_8,*param_9,fVar15,local_188,&colorWhite,0,1,param_12,0);
-      fVar15 = *param_10;
+    fVar14 = *y;
+    if ((0.0 < fVar14) && (fVar14 < 1080.0)) {
+      CG_DrawStringExt(scrPlace,*x,fVar14,local_188,&colorWhite,0,1,charHeight,0);
+      fVar14 = *y;
     }
-    fVar15 = fVar15 + param_12;
+    fVar14 = fVar14 + charHeight;
     goto LAB_1414c28fc;
   }
-  if (param_2) {
-    uVar8 = param_4->serverInstanceFlatId;
+  if (server) {
+    uVar7 = part->serverInstanceFlatId;
   }
   else {
-    uVar8 = param_4->flatId;
+    uVar7 = part->flatId;
   }
-  uVar8 = uVar8 + param_6->partStateIndex;
-  if (param_3) {
-    uVar12 = param_6->reservedStateListHeader;
-    if (uVar8 != 0) {
-      uVar11 = (ulonglong)uVar8;
+  uVar7 = uVar7 + context->partStateIndex;
+  if (reserved) {
+    uVar11 = context->reservedStateListHeader;
+    if (uVar7 != 0) {
+      uVar10 = (ulonglong)uVar7;
       do {
-        if (g_scriptableSVReservedPartRuntimeCount <= uVar12) {
+        if (g_scriptableSVReservedPartRuntimeCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                              ,0x84c,ASSERT_TYPE_ASSERT,
@@ -2624,14 +2619,14 @@ ScriptableBg_DrawDebugScriptableInstanceContextPartState
                             );
         }
         pSVar5 = g_scriptableSVReservedPartRuntimes;
-        if (!param_2) {
+        if (!server) {
           pSVar5 = g_scriptableClReservedPartRuntimes[0];
         }
-        uVar12 = pSVar5[uVar12].nextRuntime;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        uVar11 = pSVar5[uVar11].nextRuntime;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    if (g_scriptableSVReservedPartRuntimeCount <= uVar12) {
+    if (g_scriptableSVReservedPartRuntimeCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                          ,0x850,ASSERT_TYPE_ASSERT,
@@ -2640,21 +2635,21 @@ ScriptableBg_DrawDebugScriptableInstanceContextPartState
                          "reservedStateIdx doesn\'t index g_scriptableSVReservedPartRuntimeCount\n\t%i not in [0, %i)"
                         );
     }
-    if (param_2) {
-      uVar7 = g_scriptableSVReservedPartRuntimes[uVar12].stateId;
+    if (server) {
+      uVar6 = g_scriptableSVReservedPartRuntimes[uVar11].stateId;
     }
     else {
-      uVar7 = g_scriptableClReservedPartRuntimes[0][uVar12].stateId;
+      uVar6 = g_scriptableClReservedPartRuntimes[0][uVar11].stateId;
     }
   }
   else {
-    uVar7 = param_7[uVar8].stateId;
+    uVar6 = runtime[uVar7].stateId;
   }
-  pSVar14 = param_4->states + uVar7;
-  if (pSVar14->type == Scriptable_StateType_Health) {
-    local_1d8 = (undefined1 *)((longlong)&pSVar14->data + 8);
+  pSVar13 = part->states + uVar6;
+  if (pSVar13->type == Scriptable_StateType_Health) {
+    local_1d8 = (undefined1 *)((longlong)&pSVar13->data + 8);
   }
-  if (param_2) {
+  if (server) {
     iVar3 = G_Main_GetTime();
   }
   else {
@@ -2683,119 +2678,119 @@ ScriptableBg_DrawDebugScriptableInstanceContextPartState
     }
     iVar3 = cg_t::ms_cgArray[0]->time;
   }
-  iVar9 = 0;
+  iVar8 = 0;
   if (iVar3 != 0) {
-    uVar11 = uVar13;
-    if (((s_recentStateChanges[param_2][0].instance == param_1) &&
-        (uVar11 = 0, s_recentStateChanges[param_2][0].partId == param_5)) &&
-       (uVar8 = iVar3 - s_recentStateChanges[param_2][0].time, uVar11 = uVar13, (int)uVar8 < 0x2711)
-       ) {
-      uVar11 = (ulonglong)uVar8;
+    uVar10 = uVar12;
+    if (((s_recentStateChanges[server][0].instance == instanceId) &&
+        (uVar10 = 0, s_recentStateChanges[server][0].partId == partIdx)) &&
+       (uVar7 = iVar3 - s_recentStateChanges[server][0].time, uVar10 = uVar12, (int)uVar7 < 0x2711))
+    {
+      uVar10 = (ulonglong)uVar7;
     }
-    iVar9 = (int)uVar11;
-    if ((((s_recentStateChanges[param_2][1].instance == param_1) &&
-         (s_recentStateChanges[param_2][1].partId == param_5)) &&
-        (iVar4 = iVar3 - s_recentStateChanges[param_2][1].time, iVar4 < 0x2711)) &&
-       ((iVar9 == 0 || (iVar4 < iVar9)))) {
-      iVar9 = iVar4;
+    iVar8 = (int)uVar10;
+    if ((((s_recentStateChanges[server][1].instance == instanceId) &&
+         (s_recentStateChanges[server][1].partId == partIdx)) &&
+        (iVar4 = iVar3 - s_recentStateChanges[server][1].time, iVar4 < 0x2711)) &&
+       ((iVar8 == 0 || (iVar4 < iVar8)))) {
+      iVar8 = iVar4;
     }
-    if (((s_recentStateChanges[param_2][2].instance == param_1) &&
-        (s_recentStateChanges[param_2][2].partId == param_5)) &&
-       ((iVar4 = iVar3 - s_recentStateChanges[param_2][2].time, iVar4 < 0x2711 &&
-        ((iVar9 == 0 || (iVar4 < iVar9)))))) {
-      iVar9 = iVar4;
+    if (((s_recentStateChanges[server][2].instance == instanceId) &&
+        (s_recentStateChanges[server][2].partId == partIdx)) &&
+       ((iVar4 = iVar3 - s_recentStateChanges[server][2].time, iVar4 < 0x2711 &&
+        ((iVar8 == 0 || (iVar4 < iVar8)))))) {
+      iVar8 = iVar4;
     }
-    if ((((s_recentStateChanges[param_2][3].instance == param_1) &&
-         (s_recentStateChanges[param_2][3].partId == param_5)) &&
-        (iVar4 = iVar3 - s_recentStateChanges[param_2][3].time, iVar4 < 0x2711)) &&
-       ((iVar9 == 0 || (iVar4 < iVar9)))) {
-      iVar9 = iVar4;
+    if ((((s_recentStateChanges[server][3].instance == instanceId) &&
+         (s_recentStateChanges[server][3].partId == partIdx)) &&
+        (iVar4 = iVar3 - s_recentStateChanges[server][3].time, iVar4 < 0x2711)) &&
+       ((iVar8 == 0 || (iVar4 < iVar8)))) {
+      iVar8 = iVar4;
     }
-    if (((s_recentStateChanges[param_2][4].instance == param_1) &&
-        (s_recentStateChanges[param_2][4].partId == param_5)) &&
-       ((iVar4 = iVar3 - s_recentStateChanges[param_2][4].time, iVar4 < 0x2711 &&
-        ((iVar9 == 0 || (iVar4 < iVar9)))))) {
-      iVar9 = iVar4;
+    if (((s_recentStateChanges[server][4].instance == instanceId) &&
+        (s_recentStateChanges[server][4].partId == partIdx)) &&
+       ((iVar4 = iVar3 - s_recentStateChanges[server][4].time, iVar4 < 0x2711 &&
+        ((iVar8 == 0 || (iVar4 < iVar8)))))) {
+      iVar8 = iVar4;
     }
-    if ((((s_recentStateChanges[param_2][5].instance == param_1) &&
-         (s_recentStateChanges[param_2][5].partId == param_5)) &&
-        (iVar4 = iVar3 - s_recentStateChanges[param_2][5].time, iVar4 < 0x2711)) &&
-       ((iVar9 == 0 || (iVar4 < iVar9)))) {
-      iVar9 = iVar4;
+    if ((((s_recentStateChanges[server][5].instance == instanceId) &&
+         (s_recentStateChanges[server][5].partId == partIdx)) &&
+        (iVar4 = iVar3 - s_recentStateChanges[server][5].time, iVar4 < 0x2711)) &&
+       ((iVar8 == 0 || (iVar4 < iVar8)))) {
+      iVar8 = iVar4;
     }
-    if (((s_recentStateChanges[param_2][6].instance == param_1) &&
-        (s_recentStateChanges[param_2][6].partId == param_5)) &&
-       ((iVar4 = iVar3 - s_recentStateChanges[param_2][6].time, iVar4 < 0x2711 &&
-        ((iVar9 == 0 || (iVar4 < iVar9)))))) {
-      iVar9 = iVar4;
+    if (((s_recentStateChanges[server][6].instance == instanceId) &&
+        (s_recentStateChanges[server][6].partId == partIdx)) &&
+       ((iVar4 = iVar3 - s_recentStateChanges[server][6].time, iVar4 < 0x2711 &&
+        ((iVar8 == 0 || (iVar4 < iVar8)))))) {
+      iVar8 = iVar4;
     }
-    if ((((s_recentStateChanges[param_2][7].instance == param_1) &&
-         (s_recentStateChanges[param_2][7].partId == param_5)) &&
-        (iVar4 = iVar3 - s_recentStateChanges[param_2][7].time, iVar4 < 0x2711)) &&
-       ((iVar9 == 0 || (iVar4 < iVar9)))) {
-      iVar9 = iVar4;
+    if ((((s_recentStateChanges[server][7].instance == instanceId) &&
+         (s_recentStateChanges[server][7].partId == partIdx)) &&
+        (iVar4 = iVar3 - s_recentStateChanges[server][7].time, iVar4 < 0x2711)) &&
+       ((iVar8 == 0 || (iVar4 < iVar8)))) {
+      iVar8 = iVar4;
     }
-    if (((s_recentStateChanges[param_2][8].instance == param_1) &&
-        (s_recentStateChanges[param_2][8].partId == param_5)) &&
-       ((iVar4 = iVar3 - s_recentStateChanges[param_2][8].time, iVar4 < 0x2711 &&
-        ((iVar9 == 0 || (iVar4 < iVar9)))))) {
-      iVar9 = iVar4;
+    if (((s_recentStateChanges[server][8].instance == instanceId) &&
+        (s_recentStateChanges[server][8].partId == partIdx)) &&
+       ((iVar4 = iVar3 - s_recentStateChanges[server][8].time, iVar4 < 0x2711 &&
+        ((iVar8 == 0 || (iVar4 < iVar8)))))) {
+      iVar8 = iVar4;
     }
-    if ((((s_recentStateChanges[param_2][9].instance == param_1) &&
-         (s_recentStateChanges[param_2][9].partId == param_5)) &&
-        (iVar4 = iVar3 - s_recentStateChanges[param_2][9].time, iVar4 < 0x2711)) &&
-       ((iVar9 == 0 || (iVar4 < iVar9)))) {
-      iVar9 = iVar4;
+    if ((((s_recentStateChanges[server][9].instance == instanceId) &&
+         (s_recentStateChanges[server][9].partId == partIdx)) &&
+        (iVar4 = iVar3 - s_recentStateChanges[server][9].time, iVar4 < 0x2711)) &&
+       ((iVar8 == 0 || (iVar4 < iVar8)))) {
+      iVar8 = iVar4;
     }
-    if (((s_recentStateChanges[param_2][10].instance == param_1) &&
-        (s_recentStateChanges[param_2][10].partId == param_5)) &&
-       ((iVar4 = iVar3 - s_recentStateChanges[param_2][10].time, iVar4 < 0x2711 &&
-        ((iVar9 == 0 || (iVar4 < iVar9)))))) {
-      iVar9 = iVar4;
+    if (((s_recentStateChanges[server][10].instance == instanceId) &&
+        (s_recentStateChanges[server][10].partId == partIdx)) &&
+       ((iVar4 = iVar3 - s_recentStateChanges[server][10].time, iVar4 < 0x2711 &&
+        ((iVar8 == 0 || (iVar4 < iVar8)))))) {
+      iVar8 = iVar4;
     }
-    if ((((s_recentStateChanges[param_2][0xb].instance == param_1) &&
-         (s_recentStateChanges[param_2][0xb].partId == param_5)) &&
-        (iVar4 = iVar3 - s_recentStateChanges[param_2][0xb].time, iVar4 < 0x2711)) &&
-       ((iVar9 == 0 || (iVar4 < iVar9)))) {
-      iVar9 = iVar4;
+    if ((((s_recentStateChanges[server][0xb].instance == instanceId) &&
+         (s_recentStateChanges[server][0xb].partId == partIdx)) &&
+        (iVar4 = iVar3 - s_recentStateChanges[server][0xb].time, iVar4 < 0x2711)) &&
+       ((iVar8 == 0 || (iVar4 < iVar8)))) {
+      iVar8 = iVar4;
     }
-    if (((s_recentStateChanges[param_2][0xc].instance == param_1) &&
-        (s_recentStateChanges[param_2][0xc].partId == param_5)) &&
-       ((iVar4 = iVar3 - s_recentStateChanges[param_2][0xc].time, iVar4 < 0x2711 &&
-        ((iVar9 == 0 || (iVar4 < iVar9)))))) {
-      iVar9 = iVar4;
+    if (((s_recentStateChanges[server][0xc].instance == instanceId) &&
+        (s_recentStateChanges[server][0xc].partId == partIdx)) &&
+       ((iVar4 = iVar3 - s_recentStateChanges[server][0xc].time, iVar4 < 0x2711 &&
+        ((iVar8 == 0 || (iVar4 < iVar8)))))) {
+      iVar8 = iVar4;
     }
-    if ((((s_recentStateChanges[param_2][0xd].instance == param_1) &&
-         (s_recentStateChanges[param_2][0xd].partId == param_5)) &&
-        (iVar4 = iVar3 - s_recentStateChanges[param_2][0xd].time, iVar4 < 0x2711)) &&
-       ((iVar9 == 0 || (iVar4 < iVar9)))) {
-      iVar9 = iVar4;
+    if ((((s_recentStateChanges[server][0xd].instance == instanceId) &&
+         (s_recentStateChanges[server][0xd].partId == partIdx)) &&
+        (iVar4 = iVar3 - s_recentStateChanges[server][0xd].time, iVar4 < 0x2711)) &&
+       ((iVar8 == 0 || (iVar4 < iVar8)))) {
+      iVar8 = iVar4;
     }
-    if (((s_recentStateChanges[param_2][0xe].instance == param_1) &&
-        (s_recentStateChanges[param_2][0xe].partId == param_5)) &&
-       ((iVar3 = iVar3 - s_recentStateChanges[param_2][0xe].time, iVar3 < 0x2711 &&
-        ((iVar9 == 0 || (iVar3 < iVar9)))))) {
-      iVar9 = iVar3;
+    if (((s_recentStateChanges[server][0xe].instance == instanceId) &&
+        (s_recentStateChanges[server][0xe].partId == partIdx)) &&
+       ((iVar3 = iVar3 - s_recentStateChanges[server][0xe].time, iVar3 < 0x2711 &&
+        ((iVar8 == 0 || (iVar3 < iVar8)))))) {
+      iVar8 = iVar3;
     }
   }
-  SVar1 = pSVar14->type;
+  SVar1 = pSVar13->type;
   if (SVar1 == Scriptable_StateType_Simple) {
 LAB_1414c2676:
     Com_sprintf(local_188,0x100,"Part[%2i] %15s, State[%i] S - %s");
   }
   else if (SVar1 == Scriptable_StateType_Health) {
-    if (param_2) {
-      uVar7 = param_4->eventStreamBufferOffsetServer;
+    if (server) {
+      uVar6 = part->eventStreamBufferOffsetServer;
     }
     else {
-      uVar7 = param_4->eventStreamBufferOffsetClient;
+      uVar6 = part->eventStreamBufferOffsetClient;
     }
-    if (((pSVar14->base).flags & 0x80) == 0) {
+    if (((pSVar13->base).flags & 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                          ,0x8a9,ASSERT_TYPE_ASSERT,"(stateDef->base.flags & (1 << 7))","%s");
     }
-    if ((ulonglong)param_6->eventStreamBufferSize < (ulonglong)uVar7 + 4) {
+    if ((ulonglong)context->eventStreamBufferSize < (ulonglong)uVar6 + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                          ,0x8aa,ASSERT_TYPE_ASSERT,
@@ -2815,55 +2810,55 @@ LAB_1414c2676:
       Com_sprintf(local_188,0x100,"Part[%2i] %15s, State[%i] U - %s | %s");
     }
   }
-  fVar15 = *param_10;
-  if (iVar9 == 0) {
-    if ((0.0 < fVar15) && (fVar15 < 1080.0)) {
-      CG_DrawStringExt(param_8,*param_9,fVar15,local_188,&colorWhite,0,1,param_12,0);
-      fVar15 = param_12 + *param_10;
+  fVar14 = *y;
+  if (iVar8 == 0) {
+    if ((0.0 < fVar14) && (fVar14 < 1080.0)) {
+      CG_DrawStringExt(scrPlace,*x,fVar14,local_188,&colorWhite,0,1,charHeight,0);
+      fVar14 = charHeight + *y;
       goto LAB_1414c28fc;
     }
   }
   else {
-    fVar16 = 0.0;
-    if (iVar9 < 1000) {
-      if ((0.0 < fVar15) && (fVar15 < 1080.0)) {
-        pvVar6 = &colorRed;
+    fVar15 = 0.0;
+    if (iVar8 < 1000) {
+      if ((0.0 < fVar14) && (fVar14 < 1080.0)) {
+        setColor = &colorRed;
 LAB_1414c26fd:
-        CG_DrawStringExt(param_8,*param_9,fVar15,local_188,pvVar6,0,1,param_12,0);
+        CG_DrawStringExt(scrPlace,*x,fVar14,local_188,setColor,0,1,charHeight,0);
       }
     }
-    else if ((0.0 < fVar15) && (fVar15 < 1080.0)) {
-      pvVar6 = &colorOrange;
+    else if ((0.0 < fVar14) && (fVar14 < 1080.0)) {
+      setColor = &colorOrange;
       goto LAB_1414c26fd;
     }
     Com_sprintf(local_188,0x100,"%3.1f");
-    fVar15 = *param_10;
-    if ((fVar16 < fVar15) && (fVar15 < 1080.0)) {
-      CG_DrawStringExt(param_8,*param_9 - param_11,fVar15,local_188,&colorWhite,0,1,param_12,0);
+    fVar14 = *y;
+    if ((fVar15 < fVar14) && (fVar14 < 1080.0)) {
+      CG_DrawStringExt(scrPlace,*x - tabWidth,fVar14,local_188,&colorWhite,0,1,charHeight,0);
     }
   }
-  fVar15 = param_12 + *param_10;
+  fVar14 = charHeight + *y;
 LAB_1414c28fc:
-  *param_10 = fVar15;
-  fVar15 = param_11 + *param_9;
-  *param_9 = fVar15;
-  uVar8 = param_4->numChildParts;
-  if (uVar8 != 0) {
-    pSVar2 = param_4->childParts;
-    piVar10 = &pSVar2->flags;
+  *y = fVar14;
+  fVar14 = tabWidth + *x;
+  *x = fVar14;
+  uVar7 = part->numChildParts;
+  if (uVar7 != 0) {
+    pSVar2 = part->childParts;
+    piVar9 = &pSVar2->flags;
     do {
-      if ((!param_2) || ((*piVar10 & 2) != 0)) {
+      if ((!server) || ((*piVar9 & 2) != 0)) {
         ScriptableBg_DrawDebugScriptableInstanceContextPartState
-                  (param_1,param_2,param_3,pSVar2 + uVar13,(uint)uVar13,param_6,param_7,param_8,
-                   param_9,param_10,param_11,param_12);
+                  (instanceId,server,reserved,pSVar2 + uVar12,(uint)uVar12,context,runtime,scrPlace,
+                   x,y,tabWidth,charHeight);
       }
-      uVar12 = (uint)uVar13 + 1;
-      uVar13 = (ulonglong)uVar12;
-      piVar10 = piVar10 + 0x1a;
-    } while (uVar12 < uVar8);
-    fVar15 = *param_9;
+      uVar11 = (uint)uVar12 + 1;
+      uVar12 = (ulonglong)uVar11;
+      piVar9 = piVar9 + 0x1a;
+    } while (uVar11 < uVar7);
+    fVar14 = *x;
   }
-  *param_9 = fVar15 - param_11;
+  *x = fVar14 - tabWidth;
   return;
 }
 
@@ -2887,7 +2882,7 @@ LAB_1414c28fc:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableBg_ServerContextIsPrimary(uint param_1)
+bool __cdecl ScriptableBg_ServerContextIsPrimary(uint scriptableIndex)
 
 {
   longlong lVar1;
@@ -2896,10 +2891,10 @@ bool __cdecl ScriptableBg_ServerContextIsPrimary(uint param_1)
   ScriptableInstanceContextSecure *pSVar4;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (param_1 < g_scriptableWorldCounts.serverInstanceCount) {
-    pSVar3 = ScriptableSv_GetInstanceCommonContext(param_1);
+  if (scriptableIndex < g_scriptableWorldCounts.serverInstanceCount) {
+    pSVar3 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     lVar1 = *(longlong *)pSVar3;
-    pSVar4 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,param_1);
+    pSVar4 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,scriptableIndex);
     if ((pSVar4->def == (ScriptableDef *)0x0) || ((pSVar4->def->flags & 6) != 0)) {
       bVar2 = true;
     }
@@ -2934,14 +2929,14 @@ bool __cdecl ScriptableBg_ServerContextIsPrimary(uint param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableBg_DrawDebugScriptableInstanceInWorld(uint param_1,ScriptableDef *param_2)
+void __cdecl ScriptableBg_DrawDebugScriptableInstanceInWorld(uint instanceId,ScriptableDef *def)
 
 {
   bool bVar1;
   ScriptableInstanceContextSecure *this;
   XModel *pXVar2;
-  vec4_t *pvVar3;
-  char *pcVar4;
+  vec4_t *color;
+  char *text;
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   float local_78;
@@ -2953,9 +2948,9 @@ void __cdecl ScriptableBg_DrawDebugScriptableInstanceInWorld(uint param_1,Script
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar1 = ScriptableBg_ServerContextIsPrimary(param_1);
+  bVar1 = ScriptableBg_ServerContextIsPrimary(instanceId);
   if (bVar1) {
-    this = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_1);
+    this = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(instanceId);
     local_88.v[0] = (this->origin).v[0];
     local_88.v[1] = (this->origin).v[1];
     local_88.v[2] = (this->origin).v[2];
@@ -2964,8 +2959,8 @@ void __cdecl ScriptableBg_DrawDebugScriptableInstanceInWorld(uint param_1,Script
     local_68.v[2] = (this->angles).v[2];
   }
   else {
-    this = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,param_1);
-    ScriptableInstanceContextSecure::GetOrigin(this,param_1,&local_88);
+    this = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,instanceId);
+    ScriptableInstanceContextSecure::GetOrigin(this,instanceId,&local_88);
     local_68.v[0] = (this->angles).v[0];
     local_68.v[1] = (this->angles).v[1];
     local_68.v[2] = (this->angles).v[2];
@@ -2982,20 +2977,20 @@ void __cdecl ScriptableBg_DrawDebugScriptableInstanceInWorld(uint param_1,Script
     fStack_74 = local_58.v[1] + local_88.v[1];
     local_78 = local_58.v[0] + local_88.v[0];
   }
-  CL_AddDebugStringCentered((vec3_t *)&local_78,&colorRed,0.3,param_2->name,0,0);
+  CL_AddDebugStringCentered((vec3_t *)&local_78,&colorRed,0.3,def->name,0,0);
   local_70 = (float)local_70 + -2.0;
-  pvVar3 = &colorCyan;
-  pcVar4 = "Client Only";
-  if ((param_2->flags & 4U) == 0) {
-    if ((param_2->flags & 2U) == 0) goto LAB_1414c2e44;
-    pcVar4 = "Server Instance";
+  color = &colorCyan;
+  text = "Client Only";
+  if ((def->flags & 4U) == 0) {
+    if ((def->flags & 2U) == 0) goto LAB_1414c2e44;
+    text = "Server Instance";
   }
   else {
-    pcVar4 = "Server Controlled";
+    text = "Server Controlled";
   }
-  pvVar3 = &colorOrange;
+  color = &colorOrange;
 LAB_1414c2e44:
-  CL_AddDebugStringCentered((vec3_t *)&local_78,pvVar3,0.15,pcVar4,0,0);
+  CL_AddDebugStringCentered((vec3_t *)&local_78,color,0.15,text,0,0);
   return;
 }
 
@@ -3037,8 +3032,8 @@ LAB_1414c2e44:
 
 void __cdecl
 ScriptableBg_DrawDebugScriptableInstance
-          (uint param_1,ScreenPlacement *param_2,float *param_3,float *param_4,float param_5,
-          float param_6)
+          (uint instanceId,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   ScriptableLinkType SVar1;
@@ -3083,29 +3078,29 @@ ScriptableBg_DrawDebugScriptableInstance
   local_220 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_2b8;
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= instanceId) {
     return;
   }
-  bVar5 = ScriptableBg_ServerContextIsPrimary(param_1);
+  bVar5 = ScriptableBg_ServerContextIsPrimary(instanceId);
   if (bVar5) {
-    pSVar6 = ScriptableSv_GetInstanceCommonContext(param_1);
+    pSVar6 = ScriptableSv_GetInstanceCommonContext(instanceId);
     local_218.v[0] = (float)*(undefined4 *)&pSVar6->field_0x20;
     local_218.v[1] = (float)*(undefined4 *)&pSVar6->field_0x24;
     local_218.v[2] = (float)*(undefined4 *)&pSVar6->field_0x28;
-    pSVar7 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_1);
+    pSVar7 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(instanceId);
   }
   else {
-    pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,param_1);
-    ScriptableInstanceContextSecure::GetOrigin(pSVar7,param_1,&local_218);
-    pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,param_1);
+    pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,instanceId);
+    ScriptableInstanceContextSecure::GetOrigin(pSVar7,instanceId,&local_218);
+    pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,instanceId);
   }
   local_238 = pSVar7->def;
   if (local_238 == (ScriptableDef *)0x0) {
     return;
   }
-  bVar5 = ScriptableBg_ServerContextIsPrimary(param_1);
+  bVar5 = ScriptableBg_ServerContextIsPrimary(instanceId);
   if (bVar5) {
-    pSVar7 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_1);
+    pSVar7 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(instanceId);
     local_208.v[0] = (pSVar7->origin).v[0];
     local_208.v[1] = (pSVar7->origin).v[1];
     local_208.v[2] = (pSVar7->origin).v[2];
@@ -3114,8 +3109,8 @@ ScriptableBg_DrawDebugScriptableInstance
     local_1f8.v[2] = (pSVar7->angles).v[2];
   }
   else {
-    pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,param_1);
-    ScriptableInstanceContextSecure::GetOrigin(pSVar7,param_1,&local_208);
+    pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,instanceId);
+    ScriptableInstanceContextSecure::GetOrigin(pSVar7,instanceId,&local_208);
     local_1f8.v[0] = (pSVar7->angles).v[0];
     local_1f8.v[1] = (pSVar7->angles).v[1];
     local_1f8.v[2] = (pSVar7->angles).v[2];
@@ -3138,25 +3133,25 @@ ScriptableBg_DrawDebugScriptableInstance
   pSVar10 = (ScriptableDef *)0x0;
   CG_DebugBoxOriented(&local_208,(Bounds *)&local_1e8,&local_1d0,&colorGreen,0,0);
   CG_DebugSphere(&local_208,2.0,&colorRed,0,1);
-  CG_Draw2DRect(param_2,*param_3,*param_4,300.0,300.0,1,1,&colorBlackFaded,cgMedia.whiteMaterial);
+  CG_Draw2DRect(scrPlace,*x,*y,300.0,300.0,1,1,&colorBlackFaded,cgMedia.whiteMaterial);
   Com_sprintf(local_1a8,0x100,"Scriptable Instance: %i %s");
-  fVar19 = *param_4;
+  fVar19 = *y;
   fVar22 = 0.0;
   fVar21 = 1080.0;
   if ((0.0 < fVar19) && (fVar19 < 1080.0)) {
-    CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorYellow,0,1,param_6,0);
-    fVar19 = *param_4;
+    CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorYellow,0,1,charHeight,0);
+    fVar19 = *y;
   }
-  *param_4 = fVar19 + param_6;
-  *param_3 = param_5 + *param_3;
+  *y = fVar19 + charHeight;
+  *x = tabWidth + *x;
   Com_sprintf(local_1a8,0x100,"Origin: %.2f, %.2f, %.2f");
-  fVar19 = *param_4;
+  fVar19 = *y;
   if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-    CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-    fVar19 = *param_4;
+    CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+    fVar19 = *y;
   }
-  *param_4 = fVar19 + param_6;
-  bVar5 = ScriptableCommon_GetMapInstance(param_1,&local_230);
+  *y = fVar19 + charHeight;
+  bVar5 = ScriptableCommon_GetMapInstance(instanceId,&local_230);
   local_250._0_8_ = "";
   if (bVar5) {
     if (local_230 == (ScriptableInstance *)0x0) {
@@ -3166,26 +3161,26 @@ ScriptableBg_DrawDebugScriptableInstance
     }
     if (local_230->ffMemCost != 0) {
       Com_sprintf(local_1a8,0x100,"FastFile MemCost %i");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     if (local_230->flags != '\0') {
       ScriptableDef_IsStandaloneRequested(local_238);
       Com_sprintf(local_1a8,0x100,"InstFlags: %s%s%s");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
   }
   if (local_238->flags != 0) {
-    ScriptableBg_DrawDefFlags(local_238->flags,param_2,param_3,param_4,param_5,param_6);
+    ScriptableBg_DrawDefFlags(local_238->flags,scrPlace,x,y,tabWidth,charHeight);
   }
   if (bVar5) {
     if (local_230 == (ScriptableInstance *)0x0) {
@@ -3196,108 +3191,108 @@ ScriptableBg_DrawDebugScriptableInstance
     if (local_230->targetname != 0) {
       SL_ConvertToString(local_230->targetname);
       Com_sprintf(local_1a8,0x100,"targetname: %s");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     if (local_230->script_linkname != 0) {
       SL_ConvertToString(local_230->script_linkname);
       Com_sprintf(local_1a8,0x100,"script_linkname: %s");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     if (local_230->script_linkto != 0) {
       SL_ConvertToString(local_230->script_linkto);
       Com_sprintf(local_1a8,0x100,"script_linkto: %s");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     if (local_230->script_noteworthy != 0) {
       SL_ConvertToString(local_230->script_noteworthy);
       Com_sprintf(local_1a8,0x100,"script_noteworthy: %s");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     puVar12 = local_230->lightIndices;
     lVar17 = 5;
     do {
       if (*puVar12 != 0) {
         Com_sprintf(local_1a8,0x100,"Light Index: %i");
-        fVar19 = *param_4;
+        fVar19 = *y;
         if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-          CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-          fVar19 = *param_4;
+          CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+          fVar19 = *y;
         }
-        *param_4 = fVar19 + param_6;
+        *y = fVar19 + charHeight;
       }
       puVar12 = puVar12 + 1;
       lVar17 = lVar17 + -1;
     } while (lVar17 != 0);
   }
-  *param_3 = *param_3 - param_5;
-  *param_4 = param_6 + *param_4;
+  *x = *x - tabWidth;
+  *y = charHeight + *y;
   ScriptableCommon_AssertCountsInitialized();
   pSVar13 = pSVar10;
-  if (param_1 < g_scriptableWorldCounts.serverInstanceCount) {
-    pSVar6 = ScriptableSv_GetInstanceCommonContext(param_1);
+  if (instanceId < g_scriptableWorldCounts.serverInstanceCount) {
+    pSVar6 = ScriptableSv_GetInstanceCommonContext(instanceId);
     pSVar13 = *(ScriptableDef **)pSVar6;
   }
   local_240 = pSVar13;
   if ((pSVar13 != (ScriptableDef *)0x0) && ((pSVar13->flags & 2) != 0)) {
-    pSVar7 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_1);
+    pSVar7 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(instanceId);
     SVar1 = pSVar7->linkedObjectType;
     uVar9 = pSVar7->linkedObjectIndex;
     local_228 = (ScriptableDef *)pSVar7;
     Com_sprintf(local_1a8,0x100,"Server");
-    fVar19 = *param_4;
+    fVar19 = *y;
     if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-      CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorYellow,0,1,param_6,0);
-      fVar19 = *param_4;
+      CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorYellow,0,1,charHeight,0);
+      fVar19 = *y;
     }
-    *param_4 = fVar19 + param_6;
-    *param_3 = param_5 + *param_3;
+    *y = fVar19 + charHeight;
+    *x = tabWidth + *x;
     Com_sprintf(local_1a8,0x100,"Part ID %i");
-    fVar19 = *param_4;
+    fVar19 = *y;
     if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-      CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorYellow,0,1,param_6,0);
-      fVar19 = *param_4;
+      CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorYellow,0,1,charHeight,0);
+      fVar19 = *y;
     }
-    *param_4 = fVar19 + param_6;
+    *y = fVar19 + charHeight;
     if (pSVar13 != local_238) {
       Com_sprintf(local_1a8,0x100,"Def: %s");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorRed,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorRed,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     fVar19 = local_218.v[0] - (pSVar7->origin).v[0];
     fVar2 = local_218.v[1] - (pSVar7->origin).v[1];
     fVar3 = local_218.v[2] - (pSVar7->origin).v[2];
     if (fVar20 < fVar2 * fVar2 + fVar19 * fVar19 + fVar3 * fVar3) {
       Com_sprintf(local_1a8,0x100,"Origin: %.2f, %.2f, %.2f");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorRed,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorRed,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     if ((pSVar7->data).compositeModel != (XCompositeModelDef *)0x0) {
       pcVar16 = "Model: %s";
@@ -3305,12 +3300,12 @@ ScriptableBg_DrawDebugScriptableInstance
         pcVar16 = "CompositeModel: %s";
       }
       Com_sprintf(local_1a8,0x100,pcVar16);
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3319,7 +3314,7 @@ ScriptableBg_DrawDebugScriptableInstance
     }
     ScriptableCommon_AssertCountsInitialized();
     pSVar4 = g_scriptableSv_instanceContexts;
-    if (g_scriptableWorldCounts.serverInstanceCount <= param_1) {
+    if (g_scriptableWorldCounts.serverInstanceCount <= instanceId) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -3329,48 +3324,48 @@ ScriptableBg_DrawDebugScriptableInstance
                          "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    if (g_scriptableSv_instanceContexts[param_1].collisionContext.scriptableCollisionMain !=
+    if (g_scriptableSv_instanceContexts[instanceId].collisionContext.scriptableCollisionMain !=
         0xffffffff) {
-      if (g_scriptableSv_instanceContexts[param_1].collisionContext.scriptableCollisionDetail ==
+      if (g_scriptableSv_instanceContexts[instanceId].collisionContext.scriptableCollisionDetail ==
           0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                            ,0xa40,ASSERT_TYPE_ASSERT,
                            "(collisionContext.scriptableCollisionDetail != 0xFFFFFFFF)","%s");
       }
-      pXVar8 = g_scriptableSv_instanceContexts[param_1].collisionContext.model;
+      pXVar8 = g_scriptableSv_instanceContexts[instanceId].collisionContext.model;
       if (pXVar8 != (XModel *)0x0) {
         local_250._0_8_ = pXVar8->name;
       }
       Com_sprintf(local_1a8,0x100,"Collision: %i %i %s %s");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
       pcVar16 = "No Push";
-      if (pSVar4[param_1].collisionContext.canPush != false) {
+      if (pSVar4[instanceId].collisionContext.canPush != false) {
         pcVar16 = "Can Push";
       }
       Com_sprintf(local_1a8,0x100,pcVar16);
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
       pcVar16 = "No Touch";
-      if (pSVar4[param_1].collisionContext.canTouch != false) {
+      if (pSVar4[instanceId].collisionContext.canTouch != false) {
         pcVar16 = "Can Touch";
       }
       Com_sprintf(local_1a8,0x100,pcVar16);
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     if (SVar1 == SCRIPTABLE_LINK_ENTITY) {
       if (0x7ff < uVar9) {
@@ -3379,16 +3374,16 @@ ScriptableBg_DrawDebugScriptableInstance
                            ,0xa50,ASSERT_TYPE_ASSERT,"(linkedObject < ( 2048 ))","%s");
       }
       Com_sprintf(local_1a8,0x100,"Entity: %i");
-      fVar19 = *param_4;
+      fVar19 = *y;
       if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-        CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorWhite,0,1,param_6,0);
-        fVar19 = *param_4;
+        CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorWhite,0,1,charHeight,0);
+        fVar19 = *y;
       }
-      *param_4 = fVar19 + param_6;
+      *y = fVar19 + charHeight;
     }
     local_250._0_8_ = g_svScriptableRuntimePartStates;
     ScriptableCommon_AssertCountsInitialized();
-    bVar5 = param_1 < g_scriptableWorldCounts.runtimeInstanceCount;
+    bVar5 = instanceId < g_scriptableWorldCounts.runtimeInstanceCount;
     uVar9 = local_240->numParts;
     pSVar14 = local_240->parts;
     if (uVar9 != 0) {
@@ -3396,64 +3391,63 @@ ScriptableBg_DrawDebugScriptableInstance
       do {
         if ((*piVar18 & 2) != 0) {
           ScriptableBg_DrawDebugScriptableInstanceContextPartState
-                    (param_1,true,bVar5,pSVar14 + (longlong)pSVar10,(uint)pSVar10,
+                    (instanceId,true,bVar5,pSVar14 + (longlong)pSVar10,(uint)pSVar10,
                      (ScriptableInstanceContextSecure *)local_228,
-                     (ScriptablePartRuntime *)local_250._0_8_,param_2,param_3,param_4,param_5,
-                     param_6);
+                     (ScriptablePartRuntime *)local_250._0_8_,scrPlace,x,y,tabWidth,charHeight);
         }
         uVar11 = (uint)pSVar10 + 1;
         pSVar10 = (ScriptableDef *)(ulonglong)uVar11;
         piVar18 = piVar18 + 0x1a;
       } while (uVar11 < uVar9);
     }
-    *param_3 = *param_3 - param_5;
-    *param_4 = param_6 + *param_4;
+    *x = *x - tabWidth;
+    *y = charHeight + *y;
   }
   uVar9 = 0;
-  pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,param_1);
+  pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,instanceId);
   pSVar10 = pSVar7->def;
   if (pSVar10 == (ScriptableDef *)0x0) {
     return;
   }
   local_228 = pSVar10;
-  pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,param_1);
+  pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,instanceId);
   SVar1 = pSVar7->linkedObjectType;
   local_240 = (ScriptableDef *)pSVar7;
   Com_sprintf(local_1a8,0x100,"Client");
-  fVar19 = *param_4;
+  fVar19 = *y;
   if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-    CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorYellow,0,1,param_6,0);
-    fVar19 = *param_4;
+    CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorYellow,0,1,charHeight,0);
+    fVar19 = *y;
   }
-  *param_4 = fVar19 + param_6;
-  *param_3 = param_5 + *param_3;
+  *y = fVar19 + charHeight;
+  *x = tabWidth + *x;
   Com_sprintf(local_1a8,0x100,"Part ID %i");
-  fVar19 = *param_4;
+  fVar19 = *y;
   if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-    CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorYellow,0,1,param_6,0);
-    fVar19 = *param_4;
+    CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorYellow,0,1,charHeight,0);
+    fVar19 = *y;
   }
-  *param_4 = fVar19 + param_6;
+  *y = fVar19 + charHeight;
   if (pSVar10 != local_238) {
     Com_sprintf(local_1a8,0x100,"Def:%s");
-    fVar19 = *param_4;
+    fVar19 = *y;
     if ((fVar22 < fVar19) && (fVar19 < fVar21)) {
-      CG_DrawStringExt(param_2,*param_3,fVar19,local_1a8,&colorRed,0,1,param_6,0);
-      fVar19 = *param_4;
+      CG_DrawStringExt(scrPlace,*x,fVar19,local_1a8,&colorRed,0,1,charHeight,0);
+      fVar19 = *y;
     }
-    *param_4 = fVar19 + param_6;
+    *y = fVar19 + charHeight;
   }
-  ScriptableInstanceContextSecure::GetOrigin(pSVar7,param_1,&local_250);
+  ScriptableInstanceContextSecure::GetOrigin(pSVar7,instanceId,&local_250);
   if (fVar20 < (local_218.v[1] - local_250.v[1]) * (local_218.v[1] - local_250.v[1]) +
                (local_218.v[0] - local_250.v[0]) * (local_218.v[0] - local_250.v[0]) +
                (local_218.v[2] - local_250.v[2]) * (local_218.v[2] - local_250.v[2])) {
     Com_sprintf(local_1a8,0x100,"Origin: %.2f, %.2f, %.2f");
-    fVar20 = *param_4;
+    fVar20 = *y;
     if ((fVar22 < fVar20) && (fVar20 < fVar21)) {
-      CG_DrawStringExt(param_2,*param_3,fVar20,local_1a8,&colorRed,0,1,param_6,0);
-      fVar20 = *param_4;
+      CG_DrawStringExt(scrPlace,*x,fVar20,local_1a8,&colorRed,0,1,charHeight,0);
+      fVar20 = *y;
     }
-    *param_4 = fVar20 + param_6;
+    *y = fVar20 + charHeight;
   }
   if ((pSVar7->data).compositeModel != (XCompositeModelDef *)0x0) {
     pcVar16 = "Model:%s";
@@ -3461,15 +3455,15 @@ ScriptableBg_DrawDebugScriptableInstance
       pcVar16 = "CompositeModel:%s";
     }
     Com_sprintf(local_1a8,0x100,pcVar16);
-    fVar20 = *param_4;
+    fVar20 = *y;
     if ((fVar22 < fVar20) && (fVar20 < fVar21)) {
-      CG_DrawStringExt(param_2,*param_3,fVar20,local_1a8,&colorWhite,0,1,param_6,0);
-      fVar20 = *param_4;
+      CG_DrawStringExt(scrPlace,*x,fVar20,local_1a8,&colorWhite,0,1,charHeight,0);
+      fVar20 = *y;
     }
-    *param_4 = fVar20 + param_6;
+    *y = fVar20 + charHeight;
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= instanceId) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -3485,12 +3479,12 @@ ScriptableBg_DrawDebugScriptableInstance
                        ,0x7d,ASSERT_TYPE_ASSERT,"(g_scriptableCl_instanceContexts[localClientNum])",
                        "%s");
   }
-  if (g_scriptableCl_instanceContexts[0][param_1].collisionContext.scriptableCollisionPredictive ==
-      0xffffffff) {
-    if (g_scriptableCl_instanceContexts[0][param_1].collisionContext.
+  if (g_scriptableCl_instanceContexts[0][instanceId].collisionContext.scriptableCollisionPredictive
+      == 0xffffffff) {
+    if (g_scriptableCl_instanceContexts[0][instanceId].collisionContext.
         scriptableCollisionAuthoritative != 0xffffffff) {
-      if (g_scriptableCl_instanceContexts[0][param_1].collisionContext.scriptableCollisionDetail ==
-          0xffffffff) {
+      if (g_scriptableCl_instanceContexts[0][instanceId].collisionContext.scriptableCollisionDetail
+          == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                            ,0xa96,ASSERT_TYPE_ASSERT,
@@ -3501,14 +3495,14 @@ ScriptableBg_DrawDebugScriptableInstance
     }
   }
   else {
-    if (g_scriptableCl_instanceContexts[0][param_1].collisionContext.
+    if (g_scriptableCl_instanceContexts[0][instanceId].collisionContext.
         scriptableCollisionAuthoritative == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                          ,0xa8e,ASSERT_TYPE_ASSERT,
                          "(collisionContext.scriptableCollisionAuthoritative != 0xFFFFFFFF)","%s");
     }
-    if (g_scriptableCl_instanceContexts[0][param_1].collisionContext.scriptableCollisionDetail ==
+    if (g_scriptableCl_instanceContexts[0][instanceId].collisionContext.scriptableCollisionDetail ==
         0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
@@ -3517,12 +3511,12 @@ ScriptableBg_DrawDebugScriptableInstance
     }
     Com_sprintf(local_1a8,0x100,"Collision Instance:%i %i %i %s %s");
 LAB_1414c16ab:
-    fVar20 = *param_4;
+    fVar20 = *y;
     if ((fVar22 < fVar20) && (fVar20 < fVar21)) {
-      CG_DrawStringExt(param_2,*param_3,fVar20,local_1a8,&colorWhite,0,1,param_6,0);
-      fVar20 = *param_4;
+      CG_DrawStringExt(scrPlace,*x,fVar20,local_1a8,&colorWhite,0,1,charHeight,0);
+      fVar20 = *y;
     }
-    *param_4 = fVar20 + param_6;
+    *y = fVar20 + charHeight;
   }
   if (SVar1 == SCRIPTABLE_LINK_ENTITY) {
     pcVar16 = "Entity:%i";
@@ -3535,29 +3529,29 @@ LAB_1414c16ab:
     pcVar16 = "ClientModel:%i";
   }
   Com_sprintf(local_1a8,0x100,pcVar16);
-  fVar20 = *param_4;
+  fVar20 = *y;
   if ((fVar22 < fVar20) && (fVar20 < fVar21)) {
-    CG_DrawStringExt(param_2,*param_3,fVar20,local_1a8,&colorWhite,0,1,param_6,0);
-    fVar20 = *param_4;
+    CG_DrawStringExt(scrPlace,*x,fVar20,local_1a8,&colorWhite,0,1,charHeight,0);
+    fVar20 = *y;
   }
-  *param_4 = fVar20 + param_6;
+  *y = fVar20 + charHeight;
 LAB_1414c1790:
   local_230 = (ScriptableInstance *)g_ScriptableClRuntimePartStates[0];
   ScriptableCommon_AssertCountsInitialized();
-  bVar5 = param_1 < g_scriptableWorldCounts.runtimeInstanceCount;
+  bVar5 = instanceId < g_scriptableWorldCounts.runtimeInstanceCount;
   uVar11 = local_228->numParts;
   pSVar14 = local_228->parts;
   if (uVar11 != 0) {
     do {
       ScriptableBg_DrawDebugScriptableInstanceContextPartState
-                (param_1,false,bVar5,pSVar14,uVar9,(ScriptableInstanceContextSecure *)local_240,
-                 (ScriptablePartRuntime *)local_230,param_2,param_3,param_4,param_5,param_6);
+                (instanceId,false,bVar5,pSVar14,uVar9,(ScriptableInstanceContextSecure *)local_240,
+                 (ScriptablePartRuntime *)local_230,scrPlace,x,y,tabWidth,charHeight);
       uVar9 = uVar9 + 1;
       pSVar14 = pSVar14 + 1;
     } while (uVar9 < uVar11);
   }
-  *param_3 = *param_3 - param_5;
-  *param_4 = param_6 + *param_4;
+  *x = *x - tabWidth;
+  *y = charHeight + *y;
   pvVar15 = &local_250;
   for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
     *(undefined1 *)pvVar15 = 0;
@@ -3591,29 +3585,29 @@ LAB_1414c1790:
 
 void __cdecl
 ScriptableBg_DrawLookedAtInstanceInfo
-          (ScreenPlacement *param_1,ScriptableBg_DrawDebugInfo *param_2,float *param_3,
-          float *param_4,float param_5,float param_6)
+          (ScreenPlacement *scrPlace,ScriptableBg_DrawDebugInfo *debugInfo,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
   longlong lVar1;
-  ScriptableDef *pSVar2;
-  undefined1 auVar3 [16];
+  ScriptableDef *def;
+  undefined1 auVar2 [16];
+  float fVar3;
   float fVar4;
-  float fVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  ScriptableInstanceContext *pSVar8;
-  ScriptableInstanceContextSecure *pSVar9;
-  XModel *pXVar10;
-  uint uVar11;
-  uint uVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
+  dvar_t *pdVar5;
+  bool bVar6;
+  ScriptableInstanceContext *pSVar7;
+  ScriptableInstanceContextSecure *pSVar8;
+  XModel *pXVar9;
+  uint scriptableIndex;
+  uint instanceId;
+  float fVar10;
+  undefined1 auVar11 [16];
+  float fVar12;
+  undefined4 uVar13;
+  undefined1 auVar14 [64];
   float fVar15;
-  undefined4 uVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
-  undefined1 auVar19 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_1a8 [32];
   float local_168 [2];
   float *local_160;
@@ -3628,96 +3622,98 @@ ScriptableBg_DrawLookedAtInstanceInfo
   tmat33_t<vec3_t> local_f0;
   ulonglong local_c8;
   
-  pdVar6 = DCONST_DVARFLT_scriptable_debug_inspectLookAtDistance;
+  pdVar5 = DCONST_DVARFLT_scriptable_debug_inspectLookAtDistance;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_160 = param_4;
+  local_160 = y;
   if (DCONST_DVARFLT_scriptable_debug_inspectLookAtDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_scriptable_debug_inspectLookAtDistance);
-  local_158.v[0] = (param_2->forward).v[0];
-  fVar15 = 3.4028235e+38;
-  local_158.v[2] = (param_2->forward).v[2];
-  fVar18 = (pdVar6->current).value * (pdVar6->current).value;
-  local_158.v[1] = (param_2->forward).v[1];
-  uVar11 = 0;
-  uVar12 = 0xffffffff;
+  local_158.v[0] = (debugInfo->forward).v[0];
+  fVar12 = 3.4028235e+38;
+  local_158.v[2] = (debugInfo->forward).v[2];
+  fVar15 = (pdVar5->current).value * (pdVar5->current).value;
+  local_158.v[1] = (debugInfo->forward).v[1];
+  scriptableIndex = 0;
+  instanceId = 0xffffffff;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.totalInstanceCount != 0) {
-    uVar16 = 0x41200000;
-    auVar17 = ZEXT464(0x3f800000);
-    auVar19 = ZEXT464(0x80000000);
+    uVar13 = 0x41200000;
+    auVar14 = ZEXT464(0x3f800000);
+    auVar16 = ZEXT464(0x80000000);
     do {
       ScriptableCommon_AssertCountsInitialized();
-      if (uVar11 < g_scriptableWorldCounts.serverInstanceCount) {
-        pSVar8 = ScriptableSv_GetInstanceCommonContext(uVar11);
-        lVar1 = *(longlong *)pSVar8;
-        pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar11);
-        if ((pSVar9->def == (ScriptableDef *)0x0) || ((pSVar9->def->flags & 6) != 0)) {
-          bVar7 = true;
+      if (scriptableIndex < g_scriptableWorldCounts.serverInstanceCount) {
+        pSVar7 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+        lVar1 = *(longlong *)pSVar7;
+        pSVar8 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,scriptableIndex);
+        if ((pSVar8->def == (ScriptableDef *)0x0) || ((pSVar8->def->flags & 6) != 0)) {
+          bVar6 = true;
         }
         else {
-          bVar7 = false;
+          bVar6 = false;
         }
-        if (((lVar1 == 0) || ((*(byte *)(lVar1 + 0x10) & 2) == 0)) || (!bVar7)) goto LAB_1414c5344;
-        pSVar8 = ScriptableSv_GetInstanceCommonContext(uVar11);
-        local_148.v[0] = (float)*(undefined4 *)&pSVar8->field_0x20;
-        local_148.v[1] = (float)*(undefined4 *)&pSVar8->field_0x24;
-        local_148.v[2] = (float)*(undefined4 *)&pSVar8->field_0x28;
-        pSVar9 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar11);
+        if (((lVar1 == 0) || ((*(byte *)(lVar1 + 0x10) & 2) == 0)) || (!bVar6)) goto LAB_1414c5344;
+        pSVar7 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+        local_148.v[0] = (float)*(undefined4 *)&pSVar7->field_0x20;
+        local_148.v[1] = (float)*(undefined4 *)&pSVar7->field_0x24;
+        local_148.v[2] = (float)*(undefined4 *)&pSVar7->field_0x28;
+        pSVar8 = (ScriptableInstanceContextSecure *)
+                 ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       }
       else {
 LAB_1414c5344:
-        pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar11);
-        ScriptableInstanceContextSecure::GetOrigin(pSVar9,uVar11,&local_148);
-        pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar11);
+        pSVar8 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,scriptableIndex);
+        ScriptableInstanceContextSecure::GetOrigin(pSVar8,scriptableIndex,&local_148);
+        pSVar8 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,scriptableIndex);
       }
-      pSVar2 = pSVar9->def;
-      if (((pSVar2 != (ScriptableDef *)0x0) &&
-          (fVar13 = (param_2->viewPos).v[0] - local_148.v[0],
-          fVar4 = (param_2->viewPos).v[1] - local_148.v[1],
-          fVar5 = (param_2->viewPos).v[2] - local_148.v[2],
-          fVar13 = fVar4 * fVar4 + fVar13 * fVar13 + fVar5 * fVar5, auVar17._0_4_ <= fVar13)) &&
-         (fVar13 <= fVar18)) {
-        ScriptableBg_DrawDebugScriptableInstanceInWorld(uVar11,pSVar2);
-        auVar14 = ZEXT416((uint)SQRT(local_158.v[1] * local_158.v[1] +
+      def = pSVar8->def;
+      if (((def != (ScriptableDef *)0x0) &&
+          (fVar10 = (debugInfo->viewPos).v[0] - local_148.v[0],
+          fVar3 = (debugInfo->viewPos).v[1] - local_148.v[1],
+          fVar4 = (debugInfo->viewPos).v[2] - local_148.v[2],
+          fVar10 = fVar3 * fVar3 + fVar10 * fVar10 + fVar4 * fVar4, auVar14._0_4_ <= fVar10)) &&
+         (fVar10 <= fVar15)) {
+        ScriptableBg_DrawDebugScriptableInstanceInWorld(scriptableIndex,def);
+        auVar11 = ZEXT416((uint)SQRT(local_158.v[1] * local_158.v[1] +
                                      local_158.v[0] * local_158.v[0] +
                                      local_158.v[2] * local_158.v[2]));
-        auVar3 = vcmpss_avx(auVar14,auVar19._0_16_,2);
-        auVar3 = vblendvps_avx(auVar14,auVar17._0_16_,auVar3);
-        fVar13 = auVar17._0_4_ / auVar3._0_4_;
-        local_158.v[0] = local_158.v[0] * fVar13;
-        local_158.v[2] = local_158.v[2] * fVar13;
-        local_158.v[1] = local_158.v[1] * fVar13;
-        bVar7 = ScriptableBg_ServerContextIsPrimary(uVar11);
-        if (bVar7) {
-          pSVar9 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar11);
-          local_128.v[0] = (pSVar9->origin).v[0];
-          local_128.v[1] = (pSVar9->origin).v[1];
-          local_128.v[2] = (pSVar9->origin).v[2];
-          local_138.v[0] = (pSVar9->angles).v[0];
-          local_138.v[1] = (pSVar9->angles).v[1];
-          local_138.v[2] = (pSVar9->angles).v[2];
+        auVar2 = vcmpss_avx(auVar11,auVar16._0_16_,2);
+        auVar2 = vblendvps_avx(auVar11,auVar14._0_16_,auVar2);
+        fVar10 = auVar14._0_4_ / auVar2._0_4_;
+        local_158.v[0] = local_158.v[0] * fVar10;
+        local_158.v[2] = local_158.v[2] * fVar10;
+        local_158.v[1] = local_158.v[1] * fVar10;
+        bVar6 = ScriptableBg_ServerContextIsPrimary(scriptableIndex);
+        if (bVar6) {
+          pSVar8 = (ScriptableInstanceContextSecure *)
+                   ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+          local_128.v[0] = (pSVar8->origin).v[0];
+          local_128.v[1] = (pSVar8->origin).v[1];
+          local_128.v[2] = (pSVar8->origin).v[2];
+          local_138.v[0] = (pSVar8->angles).v[0];
+          local_138.v[1] = (pSVar8->angles).v[1];
+          local_138.v[2] = (pSVar8->angles).v[2];
         }
         else {
-          pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar11);
-          ScriptableInstanceContextSecure::GetOrigin(pSVar9,uVar11,&local_128);
-          local_138.v[0] = (pSVar9->angles).v[0];
-          local_138.v[1] = (pSVar9->angles).v[1];
-          local_138.v[2] = (pSVar9->angles).v[2];
+          pSVar8 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,scriptableIndex);
+          ScriptableInstanceContextSecure::GetOrigin(pSVar8,scriptableIndex,&local_128);
+          local_138.v[0] = (pSVar8->angles).v[0];
+          local_138.v[1] = (pSVar8->angles).v[1];
+          local_138.v[2] = (pSVar8->angles).v[2];
         }
-        pXVar10 = BG_XCompositeModel_GetScriptableModel(pSVar9);
-        if (pXVar10 == (XModel *)0x0) {
+        pXVar9 = BG_XCompositeModel_GetScriptableModel(pSVar8);
+        if (pXVar9 == (XModel *)0x0) {
           local_118 = 0;
           auStack_110 = (undefined1  [8])0x4120000000000000;
-          local_108 = CONCAT44(uVar16,uVar16);
+          local_108 = CONCAT44(uVar13,uVar13);
         }
         else {
-          local_118 = *(undefined8 *)&(pXVar10->bounds).midPoint;
-          auStack_110 = *(undefined1 (*) [8])((longlong)&(pXVar10->bounds).midPoint + 8);
-          local_108 = *(undefined8 *)((longlong)&(pXVar10->bounds).halfSize + 4);
+          local_118 = *(undefined8 *)&(pXVar9->bounds).midPoint;
+          auStack_110 = *(undefined1 (*) [8])((longlong)&(pXVar9->bounds).midPoint + 8);
+          local_108 = *(undefined8 *)((longlong)&(pXVar9->bounds).halfSize + 4);
         }
         AnglesToAxis(&local_138,&local_f0);
         local_100.v[0] =
@@ -3729,26 +3725,26 @@ LAB_1414c5344:
         local_100.v[2] =
              local_118._4_4_ * (float)local_f0._20_4_ + (float)local_118 * (float)local_f0._8_4_ +
              (float)auStack_110._0_4_ * (float)local_f0._32_4_ + local_128.v[2];
-        bVar7 = IntersectRayBox(&param_2->viewPos,&local_158,&local_100,(vec3_t *)(auStack_110 + 4),
-                                &local_f0,local_168);
-        if (bVar7) {
-          if ((pSVar2->flags & 6) != 0) {
-            pSVar8 = ScriptableSv_GetInstanceCommonContext(uVar11);
-            if ((pSVar8->field_0x5f == '\x01') && (*(int *)&pSVar8->field_0x40 == 0))
+        bVar6 = IntersectRayBox(&debugInfo->viewPos,&local_158,&local_100,
+                                (vec3_t *)(auStack_110 + 4),&local_f0,local_168);
+        if (bVar6) {
+          if ((def->flags & 6) != 0) {
+            pSVar7 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+            if ((pSVar7->field_0x5f == '\x01') && (*(int *)&pSVar7->field_0x40 == 0))
             goto LAB_1414c55c4;
           }
-          if (local_168[0] < fVar15) {
-            fVar15 = local_168[0];
-            uVar12 = uVar11;
+          if (local_168[0] < fVar12) {
+            fVar12 = local_168[0];
+            instanceId = scriptableIndex;
           }
         }
       }
 LAB_1414c55c4:
-      uVar11 = uVar11 + 1;
+      scriptableIndex = scriptableIndex + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar11 < g_scriptableWorldCounts.totalInstanceCount);
-    if (uVar12 != 0xffffffff) {
-      ScriptableBg_DrawDebugScriptableInstance(uVar12,param_1,param_3,local_160,param_5,param_6);
+    } while (scriptableIndex < g_scriptableWorldCounts.totalInstanceCount);
+    if (instanceId != 0xffffffff) {
+      ScriptableBg_DrawDebugScriptableInstance(instanceId,scrPlace,x,local_160,tabWidth,charHeight);
     }
   }
   return;
@@ -3804,35 +3800,35 @@ LAB_1414c55c4:
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDebugInfo *param_2)
+void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *scrPlace,ScriptableBg_DrawDebugInfo *debugInfo)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
-  undefined8 *puVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  uint uVar7;
-  uint uVar8;
-  ScriptableInstanceContextSecure *pSVar9;
-  char *pcVar10;
-  ScriptableInstanceContext *pSVar11;
-  ulonglong uVar12;
+  scr_string_t stringValue;
+  char *s;
+  undefined8 *puVar1;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  uint uVar5;
+  uint uVar6;
+  ScriptableInstanceContextSecure *pSVar7;
+  char *pcVar8;
+  ScriptableInstanceContext *pSVar9;
+  ulonglong uVar10;
+  ScriptableDef *pSVar11;
+  uint uVar12;
+  int value;
   ScriptableDef *pSVar13;
-  uint uVar14;
-  int iVar15;
-  ScriptableDef *pSVar16;
-  ulonglong uVar17;
-  fixed_vector<ScriptableDef_*,1024,0> *pfVar18;
-  ulonglong uVar19;
-  ScriptableDef *pSVar20;
-  longlong lVar21;
+  ulonglong uVar14;
+  fixed_vector<ScriptableDef_*,1024,0> *pfVar15;
+  ulonglong uVar16;
+  ScriptableDef *pSVar17;
+  longlong lVar18;
+  float charHeight;
+  float fVar19;
+  float fVar20;
+  float fVar21;
   float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
   undefined1 auStackY_228 [32];
   float local_1d8;
   float local_1d4;
@@ -3846,26 +3842,26 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
   char local_198 [256];
   ulonglong local_98;
   
-  pdVar4 = DVARINT_scriptable_debugDisplayOffsetX;
+  pdVar2 = DVARINT_scriptable_debugDisplayOffsetX;
   local_98 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_1b8 = param_1;
+  local_1b8 = scrPlace;
   if (DVARINT_scriptable_debugDisplayOffsetX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_scriptable_debugDisplayOffsetX);
-  pdVar5 = DVARINT_scriptable_debugDisplayOffsetY;
-  fVar22 = 8.0;
-  local_1d4 = (float)(pdVar4->current).integer + 8.0;
+  pdVar3 = DVARINT_scriptable_debugDisplayOffsetY;
+  charHeight = 8.0;
+  local_1d4 = (float)(pdVar2->current).integer + 8.0;
   if (DVARINT_scriptable_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_scriptable_debugDisplayOffsetY);
-  pdVar4 = DCONST_DVARBOOL_scriptable_debug_inspectLookAt;
-  local_1d8 = (float)(pdVar5->current).integer + fVar22;
+  pdVar2 = DCONST_DVARBOOL_scriptable_debug_inspectLookAt;
+  local_1d8 = (float)(pdVar3->current).integer + charHeight;
   if ((cm.mapEnts != (MapEnts *)0x0) && (g_svScriptablesInitialized != false)) {
     if (DCONST_DVARBOOL_scriptable_debug_inspectLookAt == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3873,8 +3869,8 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_inspectLookAt);
-    pdVar5 = DCONST_DVARBOOL_scriptable_debug_drawInWorld;
-    if ((pdVar4->current).enabled == false) {
+    pdVar3 = DCONST_DVARBOOL_scriptable_debug_drawInWorld;
+    if ((pdVar2->current).enabled == false) {
       if (DCONST_DVARBOOL_scriptable_debug_drawInWorld == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3882,29 +3878,29 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_drawInWorld);
-      pSVar20 = (ScriptableDef *)0x0;
-      if (((pdVar5->current).enabled != false) &&
+      pSVar17 = (ScriptableDef *)0x0;
+      if (((pdVar3->current).enabled != false) &&
          (ScriptableCommon_AssertCountsInitialized(),
          g_scriptableWorldCounts.totalInstanceCount != 0)) {
-        fVar23 = 262144.0;
-        pSVar16 = pSVar20;
+        fVar19 = 262144.0;
+        pSVar13 = pSVar17;
         do {
-          uVar7 = (uint)pSVar16;
-          pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar7);
-          if (pSVar9->def != (ScriptableDef *)0x0) {
-            ScriptableInstanceContextSecure::GetOrigin(pSVar9,uVar7,local_1b0);
-            fVar24 = (param_2->viewPos).v[0] - (float)local_1b0[0]._0_4_;
-            fVar25 = (param_2->viewPos).v[1] - (float)local_1b0[0]._4_4_;
-            fVar26 = (param_2->viewPos).v[2] - (float)local_1b0[0]._8_4_;
-            if (fVar25 * fVar25 + fVar24 * fVar24 + fVar26 * fVar26 <= fVar23) {
-              ScriptableBg_DrawDebugScriptableInstanceInWorld(uVar7,pSVar9->def);
+          uVar5 = (uint)pSVar13;
+          pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar5);
+          if (pSVar7->def != (ScriptableDef *)0x0) {
+            ScriptableInstanceContextSecure::GetOrigin(pSVar7,uVar5,local_1b0);
+            fVar20 = (debugInfo->viewPos).v[0] - (float)local_1b0[0]._0_4_;
+            fVar21 = (debugInfo->viewPos).v[1] - (float)local_1b0[0]._4_4_;
+            fVar22 = (debugInfo->viewPos).v[2] - (float)local_1b0[0]._8_4_;
+            if (fVar21 * fVar21 + fVar20 * fVar20 + fVar22 * fVar22 <= fVar19) {
+              ScriptableBg_DrawDebugScriptableInstanceInWorld(uVar5,pSVar7->def);
             }
           }
-          pSVar16 = (ScriptableDef *)(ulonglong)(uVar7 + 1);
+          pSVar13 = (ScriptableDef *)(ulonglong)(uVar5 + 1);
           ScriptableCommon_AssertCountsInitialized();
-        } while (uVar7 + 1 < g_scriptableWorldCounts.totalInstanceCount);
+        } while (uVar5 + 1 < g_scriptableWorldCounts.totalInstanceCount);
       }
-      pdVar4 = DVARBOOL_scriptable_debug_reserved;
+      pdVar2 = DVARBOOL_scriptable_debug_reserved;
       if (DVARBOOL_scriptable_debug_reserved == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3912,61 +3908,62 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_debug_reserved);
-      fVar25 = 12.0;
-      fVar23 = 1080.0;
-      fVar26 = -12.0;
-      fVar24 = 0.0;
-      if ((pdVar4->current).enabled != false) {
+      fVar21 = 12.0;
+      fVar19 = 1080.0;
+      fVar22 = -12.0;
+      fVar20 = 0.0;
+      if ((pdVar2->current).enabled != false) {
         Com_sprintf(local_198,0x100,"Reserved Scriptable Event Buffer Usage");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
-        uVar7 = Scriptable_Bg_EventStreamBuffer_GetNumPools();
-        local_1d4 = fVar25 + local_1d4;
-        pSVar16 = pSVar20;
-        pSVar13 = pSVar20;
-        if (uVar7 != 0) {
+        local_1d8 = local_1d8 + charHeight;
+        uVar5 = Scriptable_Bg_EventStreamBuffer_GetNumPools();
+        local_1d4 = fVar21 + local_1d4;
+        pSVar13 = pSVar17;
+        pSVar11 = pSVar17;
+        if (uVar5 != 0) {
           do {
-            uVar8 = (uint)pSVar13;
+            uVar6 = (uint)pSVar11;
             Scriptable_Bg_EventStreamBuffer_GetPoolSizes
-                      (true,LOCAL_CLIENT_0,uVar8,&local_1bc,&local_1c0,&local_1d0);
+                      (true,LOCAL_CLIENT_0,uVar6,&local_1bc,&local_1c0,&local_1d0);
             Com_sprintf(local_198,0x100,"Pool %i Server : ElementSize:%i Capacity:%i used:%i");
-            if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-              CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+            if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+              CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
             }
-            local_1d8 = local_1d8 + fVar22;
-            pSVar13 = pSVar20;
+            local_1d8 = local_1d8 + charHeight;
+            pSVar11 = pSVar17;
             do {
               Scriptable_Bg_EventStreamBuffer_GetPoolSizes
-                        (false,(LocalClientNum_t)pSVar13,uVar8,(uint *)local_1b0[0].v,local_1c8,
+                        (false,(LocalClientNum_t)pSVar11,uVar6,(uint *)local_1b0[0].v,local_1c8,
                          &local_1cc);
               Com_sprintf(local_198,0x100,"       Client%i: ElementSize:%i Capacity:%i used:%i");
-              if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-                CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+              if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+                CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0
+                                );
               }
-              uVar14 = (LocalClientNum_t)pSVar13 + LOCAL_CLIENT_1;
-              pSVar13 = (ScriptableDef *)(ulonglong)uVar14;
-              local_1d8 = local_1d8 + fVar22;
-            } while ((int)uVar14 < 2);
-            pSVar13 = (ScriptableDef *)(ulonglong)(uVar8 + 1);
-          } while (uVar8 + 1 < uVar7);
+              uVar12 = (LocalClientNum_t)pSVar11 + LOCAL_CLIENT_1;
+              pSVar11 = (ScriptableDef *)(ulonglong)uVar12;
+              local_1d8 = local_1d8 + charHeight;
+            } while ((int)uVar12 < 2);
+            pSVar11 = (ScriptableDef *)(ulonglong)(uVar6 + 1);
+          } while (uVar6 + 1 < uVar5);
         }
         do {
           Scriptable_BG_EventStreamBuffer_GetCharacterPoolSize
-                    ((LocalClientNum_t)pSVar16,&local_1cc,local_1c8,(uint *)local_1b0[0].v);
+                    ((LocalClientNum_t)pSVar13,&local_1cc,local_1c8,(uint *)local_1b0[0].v);
           Com_sprintf(local_198,0x100,"Character Pool Client%i: ElementSize:%i Capacity:%i used:%i")
           ;
-          if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-            CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+          if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+            CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
           }
-          uVar7 = (LocalClientNum_t)pSVar16 + LOCAL_CLIENT_1;
-          local_1d8 = local_1d8 + fVar22;
-          pSVar16 = (ScriptableDef *)(ulonglong)uVar7;
-        } while ((int)uVar7 < 2);
-        local_1d4 = fVar26 + local_1d4;
+          uVar5 = (LocalClientNum_t)pSVar13 + LOCAL_CLIENT_1;
+          local_1d8 = local_1d8 + charHeight;
+          pSVar13 = (ScriptableDef *)(ulonglong)uVar5;
+        } while ((int)uVar5 < 2);
+        local_1d4 = fVar22 + local_1d4;
       }
-      pdVar4 = DVARBOOL_scriptable_debug_defs;
+      pdVar2 = DVARBOOL_scriptable_debug_defs;
       if (DVARBOOL_scriptable_debug_defs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3974,37 +3971,37 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_debug_defs);
-      if ((pdVar4->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         Com_sprintf(local_198,0x100,"Scriptable Definitions %zu");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
-        pSVar16 = (ScriptableDef *)(g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff);
+        local_1d8 = local_1d8 + charHeight;
+        pSVar13 = (ScriptableDef *)(g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff);
         if ((fixed_vector<ScriptableDef_*,1024,0> *)
             (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) <
             &g_scriptableDefVector) {
-          pSVar16 = pSVar20;
+          pSVar13 = pSVar17;
         }
-        pSVar13 = pSVar20;
-        if (pSVar16 != (ScriptableDef *)0x0) {
+        pSVar11 = pSVar17;
+        if (pSVar13 != (ScriptableDef *)0x0) {
           do {
-            pSVar13 = (ScriptableDef *)((longlong)&pSVar13->name + 1);
-          } while (pSVar13 != pSVar16);
+            pSVar11 = (ScriptableDef *)((longlong)&pSVar11->name + 1);
+          } while (pSVar11 != pSVar13);
         }
-        local_1d4 = fVar25 + local_1d4;
+        local_1d4 = fVar21 + local_1d4;
         Com_sprintf(local_198,0x100,"FastFile MemCost %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
+        local_1d8 = local_1d8 + charHeight;
         Com_sprintf(local_198,0x100,"Runtime buffer memory cost for server/client in brackets");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        pdVar4 = DVARSTR_scriptabledebug_scriptablefilter;
-        local_1d8 = local_1d8 + fVar22;
-        local_1d4 = (local_1d4 - fVar25) + fVar25;
+        pdVar2 = DVARSTR_scriptabledebug_scriptablefilter;
+        local_1d8 = local_1d8 + charHeight;
+        local_1d4 = (local_1d4 - fVar21) + fVar21;
         if (DVARSTR_scriptabledebug_scriptablefilter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -4012,27 +4009,28 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARSTR_scriptabledebug_scriptablefilter);
-        pfVar18 = &g_scriptableDefVector;
-        pcVar2 = (pdVar4->current).string;
+        pfVar15 = &g_scriptableDefVector;
+        s = (pdVar2->current).string;
         if ((g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff) != 0) {
           do {
-            puVar3 = *(undefined8 **)pfVar18;
-            bVar6 = I_strempty(pcVar2);
-            if ((bVar6) || (pcVar10 = I_stristr((char *)*puVar3,pcVar2), pcVar10 != (char *)0x0)) {
+            puVar1 = *(undefined8 **)pfVar15;
+            bVar4 = I_strempty(s);
+            if ((bVar4) || (pcVar8 = I_stristr((char *)*puVar1,s), pcVar8 != (char *)0x0)) {
               Com_sprintf(local_198,0x100,"%i %s %s (S:%i C:%i)");
-              if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-                CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+              if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+                CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0
+                                );
               }
-              local_1d8 = local_1d8 + fVar22;
+              local_1d8 = local_1d8 + charHeight;
             }
-            pfVar18 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar18->field_0x8;
-          } while (pfVar18 !=
+            pfVar15 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar15->field_0x8;
+          } while (pfVar15 !=
                    (fixed_vector<ScriptableDef_*,1024,0> *)
                    (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8));
         }
-        local_1d4 = fVar26 + local_1d4;
+        local_1d4 = fVar22 + local_1d4;
       }
-      pdVar4 = DVARINT_scriptable_debug_defId;
+      pdVar2 = DVARINT_scriptable_debug_defId;
       if (DVARINT_scriptable_debug_defId == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4040,8 +4038,8 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_scriptable_debug_defId);
-      pdVar5 = DVARINT_scriptable_debug_defId;
-      if (-1 < (pdVar4->current).integer) {
+      pdVar3 = DVARINT_scriptable_debug_defId;
+      if (-1 < (pdVar2->current).integer) {
         if (DVARINT_scriptable_debug_defId == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4049,29 +4047,30 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_scriptable_debug_defId);
-        uVar19 = (ulonglong)(pdVar5->current).integer;
-        pSVar16 = pSVar20;
-        if ((-1 < (pdVar5->current).integer) && (uVar19 < (ulonglong)g_scriptableDefVector._8192_8_)
+        uVar16 = (ulonglong)(pdVar3->current).integer;
+        pSVar13 = pSVar17;
+        if ((-1 < (pdVar3->current).integer) && (uVar16 < (ulonglong)g_scriptableDefVector._8192_8_)
            ) {
-          if (0x3ff < uVar19) {
+          if (0x3ff < uVar16) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
           }
-          pSVar16 = *(ScriptableDef **)(&g_scriptableDefVector.field_0x0 + uVar19 * 8);
+          pSVar13 = *(ScriptableDef **)(&g_scriptableDefVector.field_0x0 + uVar16 * 8);
         }
         Com_sprintf(local_198,0x100,"Scriptable Definition %i %s");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d4 = local_1d4 + fVar25;
-        local_1d8 = local_1d8 + fVar22;
-        if (pSVar16 != (ScriptableDef *)0x0) {
-          ScriptableBg_DrawDebugScriptableDef(pSVar16,param_1,&local_1d4,&local_1d8,fVar25,fVar22);
+        local_1d4 = local_1d4 + fVar21;
+        local_1d8 = local_1d8 + charHeight;
+        if (pSVar13 != (ScriptableDef *)0x0) {
+          ScriptableBg_DrawDebugScriptableDef
+                    (pSVar13,scrPlace,&local_1d4,&local_1d8,fVar21,charHeight);
         }
-        local_1d4 = local_1d4 + fVar26;
+        local_1d4 = local_1d4 + fVar22;
       }
-      pdVar4 = DVARBOOL_scriptable_debug_instances;
+      pdVar2 = DVARBOOL_scriptable_debug_instances;
       if (DVARBOOL_scriptable_debug_instances == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4079,20 +4078,20 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_debug_instances);
-      if ((pdVar4->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         ScriptableCommon_AssertCountsInitialized();
         Com_sprintf(local_198,0x100,"Scriptable Instances %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
+        local_1d8 = local_1d8 + charHeight;
         ScriptableCommon_AssertCountsInitialized();
-        pSVar16 = pSVar20;
+        pSVar13 = pSVar17;
         if (g_scriptableWorldCounts.totalInstanceCount != 0) {
           do {
             ScriptableCommon_AssertCountsInitialized();
-            uVar7 = (uint)pSVar16;
-            if (g_scriptableWorldCounts.totalInstanceCount <= uVar7) {
+            uVar5 = (uint)pSVar13;
+            if (g_scriptableWorldCounts.totalInstanceCount <= uVar5) {
               ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -4113,12 +4112,12 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                  ,0x6a,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
             }
-            uVar8 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
+            uVar6 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
                     g_scriptableWorldCounts.runtimeInstanceCount;
-            if (uVar7 < uVar8) {
+            if (uVar5 < uVar6) {
               local_1b0[0]._0_8_ = 0;
             }
-            else if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar7 - uVar8) {
+            else if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar5 - uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                  ,0x8e,ASSERT_TYPE_ASSERT,
@@ -4128,35 +4127,35 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                                 );
             }
             ScriptableCommon_AssertCountsInitialized();
-            pSVar16 = (ScriptableDef *)(ulonglong)(uVar7 + 1);
-            param_1 = local_1b8;
-          } while (uVar7 + 1 < g_scriptableWorldCounts.totalInstanceCount);
+            pSVar13 = (ScriptableDef *)(ulonglong)(uVar5 + 1);
+            scrPlace = local_1b8;
+          } while (uVar5 + 1 < g_scriptableWorldCounts.totalInstanceCount);
         }
-        local_1d4 = fVar25 + local_1d4;
+        local_1d4 = fVar21 + local_1d4;
         Com_sprintf(local_198,0x100,"FastFile MemCost %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
-        local_1d4 = (local_1d4 - fVar25) + fVar25;
+        local_1d8 = local_1d8 + charHeight;
+        local_1d4 = (local_1d4 - fVar21) + fVar21;
         ScriptableCommon_AssertCountsInitialized();
         if (g_scriptableWorldCounts.totalInstanceCount != 0) {
           do {
-            lVar21 = 0;
+            lVar18 = 0;
             ScriptableCommon_AssertCountsInitialized();
-            uVar7 = (uint)pSVar20;
-            if (uVar7 < g_scriptableWorldCounts.serverInstanceCount) {
-              pSVar11 = ScriptableSv_GetInstanceCommonContext(uVar7);
-              lVar21 = *(longlong *)pSVar11;
+            uVar5 = (uint)pSVar17;
+            if (uVar5 < g_scriptableWorldCounts.serverInstanceCount) {
+              pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar5);
+              lVar18 = *(longlong *)pSVar9;
             }
-            pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar7);
-            pSVar20 = pSVar9->def;
+            pSVar7 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar5);
+            pSVar17 = pSVar7->def;
             ScriptableCommon_AssertCountsInitialized();
-            if (g_scriptableWorldCounts.runtimeInstanceCount <= uVar7) {
+            if (g_scriptableWorldCounts.runtimeInstanceCount <= uVar5) {
               ScriptableCommon_AssertCountsInitialized();
             }
             ScriptableCommon_AssertCountsInitialized();
-            if (g_scriptableWorldCounts.totalInstanceCount <= uVar7) {
+            if (g_scriptableWorldCounts.totalInstanceCount <= uVar5) {
               ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -4177,14 +4176,14 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                  ,0x6a,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
             }
-            uVar8 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
+            uVar6 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
                     g_scriptableWorldCounts.runtimeInstanceCount;
-            if (uVar7 < uVar8) {
+            if (uVar5 < uVar6) {
               local_1b0[0]._0_8_ = 0;
             }
             else {
-              uVar8 = uVar7 - uVar8;
-              if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar8) {
+              uVar6 = uVar5 - uVar6;
+              if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                    ,0x8e,ASSERT_TYPE_ASSERT,
@@ -4193,18 +4192,18 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                                    "mapInstanceIndex doesn\'t index cm.mapEnts->scriptableMapEnts.mapInstanceCount\n\t%i not in [0, %i)"
                                   );
               }
-              sVar1 = ((cm.mapEnts)->scriptableMapEnts).mapInstances[uVar8].script_noteworthy;
-              if (sVar1 != 0) {
-                SL_ConvertToString(sVar1);
+              stringValue = ((cm.mapEnts)->scriptableMapEnts).mapInstances[uVar6].script_noteworthy;
+              if (stringValue != 0) {
+                SL_ConvertToString(stringValue);
               }
             }
             ScriptableCommon_AssertCountsInitialized();
-            if (uVar7 < g_scriptableWorldCounts.serverInstanceCount) {
-              if ((lVar21 == 0) && (pSVar20 == (ScriptableDef *)0x0)) {
-                bVar6 = false;
+            if (uVar5 < g_scriptableWorldCounts.serverInstanceCount) {
+              if ((lVar18 == 0) && (pSVar17 == (ScriptableDef *)0x0)) {
+                bVar4 = false;
               }
               else {
-                bVar6 = true;
+                bVar4 = true;
               }
               if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4213,7 +4212,7 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                                    "%s");
               }
               ScriptableCommon_AssertCountsInitialized();
-              if (g_scriptableWorldCounts.serverInstanceCount <= uVar7) {
+              if (g_scriptableWorldCounts.serverInstanceCount <= uVar5) {
                 ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -4226,9 +4225,9 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
               Com_sprintf(local_198,0x100,"%i %s S(%i):%s C(%i):%s %s");
             }
             else {
-              bVar6 = pSVar20 != (ScriptableDef *)0x0;
+              bVar4 = pSVar17 != (ScriptableDef *)0x0;
               ScriptableCommon_AssertCountsInitialized();
-              if (g_scriptableWorldCounts.totalInstanceCount <= uVar7) {
+              if (g_scriptableWorldCounts.totalInstanceCount <= uVar5) {
                 ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -4246,20 +4245,21 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
               }
               Com_sprintf(local_198,0x100,"%i %s C(%i):%s %s");
             }
-            if (bVar6) {
-              if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-                CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+            if (bVar4) {
+              if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+                CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0
+                                );
               }
-              local_1d8 = local_1d8 + fVar22;
+              local_1d8 = local_1d8 + charHeight;
             }
-            pSVar20 = (ScriptableDef *)(ulonglong)(uVar7 + 1);
+            pSVar17 = (ScriptableDef *)(ulonglong)(uVar5 + 1);
             ScriptableCommon_AssertCountsInitialized();
-          } while (uVar7 + 1 < g_scriptableWorldCounts.totalInstanceCount);
+          } while (uVar5 + 1 < g_scriptableWorldCounts.totalInstanceCount);
         }
-        local_1d4 = fVar26 + local_1d4;
+        local_1d4 = fVar22 + local_1d4;
       }
-      pdVar4 = DVARINT_scriptable_debug_instanceId;
-      pfVar18 = &g_scriptableDefVector;
+      pdVar2 = DVARINT_scriptable_debug_instanceId;
+      pfVar15 = &g_scriptableDefVector;
       if (DVARINT_scriptable_debug_instanceId == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4267,8 +4267,8 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_scriptable_debug_instanceId);
-      pdVar5 = DVARINT_scriptable_debug_instanceId;
-      if (-1 < (pdVar4->current).integer) {
+      pdVar3 = DVARINT_scriptable_debug_instanceId;
+      if (-1 < (pdVar2->current).integer) {
         if (DVARINT_scriptable_debug_instanceId == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4276,25 +4276,25 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_scriptable_debug_instanceId);
-        uVar7 = (pdVar5->current).integer;
-        if (((int)uVar7 < 0) ||
+        uVar5 = (pdVar3->current).integer;
+        if (((int)uVar5 < 0) ||
            (ScriptableCommon_AssertCountsInitialized(),
-           (int)g_scriptableWorldCounts.totalInstanceCount <= (int)uVar7)) {
-          local_1d4 = fVar25 + local_1d4;
+           (int)g_scriptableWorldCounts.totalInstanceCount <= (int)uVar5)) {
+          local_1d4 = fVar21 + local_1d4;
           Com_sprintf(local_198,0x100,"Scriptable Instance %i NOT FOUND");
-          if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-            CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorRed,0,1,fVar22,0);
+          if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+            CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorRed,0,1,charHeight,0);
           }
-          local_1d8 = local_1d8 + fVar22;
+          local_1d8 = local_1d8 + charHeight;
         }
         else {
-          local_1d4 = fVar25 + local_1d4;
+          local_1d4 = fVar21 + local_1d4;
           ScriptableBg_DrawDebugScriptableInstance
-                    (uVar7,param_1,&local_1d4,&local_1d8,fVar25,fVar22);
+                    (uVar5,scrPlace,&local_1d4,&local_1d8,fVar21,charHeight);
         }
-        local_1d4 = fVar26 + local_1d4;
+        local_1d4 = fVar22 + local_1d4;
       }
-      pdVar4 = DVARBOOL_scriptable_debug_memory;
+      pdVar2 = DVARBOOL_scriptable_debug_memory;
       if (DVARBOOL_scriptable_debug_memory == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4302,37 +4302,37 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_debug_memory);
-      if ((pdVar4->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         Com_sprintf(local_198,0x100,"Scriptable Memory Summary");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        uVar12 = 0;
-        local_1d8 = local_1d8 + fVar22;
+        uVar10 = 0;
+        local_1d8 = local_1d8 + charHeight;
         local_1d0 = 0;
         local_1b0[0]._0_4_ = ((cm.mapEnts)->scriptableMapEnts).ffMemCost;
-        uVar19 = g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff;
+        uVar16 = g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff;
         if ((fixed_vector<ScriptableDef_*,1024,0> *)
             (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) <
             &g_scriptableDefVector) {
-          uVar19 = uVar12;
+          uVar16 = uVar10;
         }
-        uVar17 = uVar12;
-        if (uVar19 != 0) {
+        uVar14 = uVar10;
+        if (uVar16 != 0) {
           do {
-            lVar21 = *(longlong *)pfVar18;
-            pfVar18 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar18->field_0x8;
-            uVar12 = uVar12 + 1;
-            local_1d0 = (int)uVar17 + *(int *)(lVar21 + 0x40);
-            uVar17 = (ulonglong)local_1d0;
-          } while (uVar12 != uVar19);
+            lVar18 = *(longlong *)pfVar15;
+            pfVar15 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar15->field_0x8;
+            uVar10 = uVar10 + 1;
+            local_1d0 = (int)uVar14 + *(int *)(lVar18 + 0x40);
+            uVar14 = (ulonglong)local_1d0;
+          } while (uVar10 != uVar16);
         }
-        uVar7 = 0;
+        uVar5 = 0;
         ScriptableCommon_AssertCountsInitialized();
         if (g_scriptableWorldCounts.totalInstanceCount != 0) {
           do {
             ScriptableCommon_AssertCountsInitialized();
-            if (g_scriptableWorldCounts.totalInstanceCount <= uVar7) {
+            if (g_scriptableWorldCounts.totalInstanceCount <= uVar5) {
               ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -4353,10 +4353,10 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                  ,0x6a,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
             }
-            uVar8 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
+            uVar6 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
                     g_scriptableWorldCounts.runtimeInstanceCount;
-            if ((uVar8 <= uVar7) &&
-               (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar7 - uVar8)) {
+            if ((uVar6 <= uVar5) &&
+               (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar5 - uVar6)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                  ,0x8e,ASSERT_TYPE_ASSERT,
@@ -4365,30 +4365,30 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                                  "mapInstanceIndex doesn\'t index cm.mapEnts->scriptableMapEnts.mapInstanceCount\n\t%i not in [0, %i)"
                                 );
             }
-            uVar7 = uVar7 + 1;
+            uVar5 = uVar5 + 1;
             ScriptableCommon_AssertCountsInitialized();
-            param_1 = local_1b8;
-          } while (uVar7 < g_scriptableWorldCounts.totalInstanceCount);
+            scrPlace = local_1b8;
+          } while (uVar5 < g_scriptableWorldCounts.totalInstanceCount);
         }
-        local_1d4 = fVar25 + local_1d4;
+        local_1d4 = fVar21 + local_1d4;
         Com_sprintf(local_198,0x100,"FastFile: MapEnts   %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
+        local_1d8 = local_1d8 + charHeight;
         Com_sprintf(local_198,0x100,"FastFile: Defs      %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
+        local_1d8 = local_1d8 + charHeight;
         Com_sprintf(local_198,0x100,"FastFile: Instances %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d4 = fVar26 + local_1d4;
-        local_1d8 = local_1d8 + fVar22;
+        local_1d4 = fVar22 + local_1d4;
+        local_1d8 = local_1d8 + charHeight;
       }
-      pdVar4 = DVARBOOL_scriptable_debugReservedCount;
+      pdVar2 = DVARBOOL_scriptable_debugReservedCount;
       if (DVARBOOL_scriptable_debugReservedCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4396,27 +4396,27 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_debugReservedCount);
-      if ((pdVar4->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
         Com_sprintf(local_198,0x100,"Scriptable Reserved Counts");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d4 = fVar25 + local_1d4;
-        local_1d8 = local_1d8 + fVar22;
+        local_1d4 = fVar21 + local_1d4;
+        local_1d8 = local_1d8 + charHeight;
         Com_sprintf(local_198,0x100,"Current %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d8 = local_1d8 + fVar22;
+        local_1d8 = local_1d8 + charHeight;
         Com_sprintf(local_198,0x100,"Max %i");
-        if ((fVar24 < local_1d8) && (local_1d8 < fVar23)) {
-          CG_DrawStringExt(param_1,local_1d4,local_1d8,local_198,&colorWhite,0,1,fVar22,0);
+        if ((fVar20 < local_1d8) && (local_1d8 < fVar19)) {
+          CG_DrawStringExt(scrPlace,local_1d4,local_1d8,local_198,&colorWhite,0,1,charHeight,0);
         }
-        local_1d4 = fVar26 + local_1d4;
-        local_1d8 = local_1d8 + fVar22;
+        local_1d4 = fVar22 + local_1d4;
+        local_1d8 = local_1d8 + charHeight;
       }
-      Scriptable_Analytics_DebugDraw(param_1,&local_1d4,&local_1d8,fVar25,fVar22);
-      pdVar4 = DVARINT_scriptable_debugDisplayOffsetY;
+      Scriptable_Analytics_DebugDraw(scrPlace,&local_1d4,&local_1d8,fVar21,charHeight);
+      pdVar2 = DVARINT_scriptable_debugDisplayOffsetY;
       if (DVARINT_scriptable_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4424,21 +4424,10 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_scriptable_debugDisplayOffsetY);
-      pdVar5 = DVARINT_scriptable_debugDisplayOffsetY;
-      iVar15 = ((pdVar4->current).integer - (int)local_1d8) + 200;
-      if (0 < iVar15) {
-        iVar15 = 0;
-      }
-      if (DVARINT_scriptable_debugDisplayOffsetY == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
-                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
-                          );
-      }
-      Dvar_CheckFrontendServerThread(DVARINT_scriptable_debugDisplayOffsetY);
-      pdVar4 = DVARINT_scriptable_debugDisplayOffsetY;
-      if (iVar15 < (pdVar5->current).integer) {
-        iVar15 = (pdVar5->current).integer;
+      pdVar3 = DVARINT_scriptable_debugDisplayOffsetY;
+      value = ((pdVar2->current).integer - (int)local_1d8) + 200;
+      if (0 < value) {
+        value = 0;
       }
       if (DVARINT_scriptable_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4447,12 +4436,24 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_scriptable_debugDisplayOffsetY);
-      if ((pdVar4->current).integer != iVar15) {
-        Dvar_SetInt_Internal(DVARINT_scriptable_debugDisplayOffsetY,iVar15);
+      pdVar2 = DVARINT_scriptable_debugDisplayOffsetY;
+      if (value < (pdVar3->current).integer) {
+        value = (pdVar3->current).integer;
+      }
+      if (DVARINT_scriptable_debugDisplayOffsetY == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
+                           ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
+                          );
+      }
+      Dvar_CheckFrontendServerThread(DVARINT_scriptable_debugDisplayOffsetY);
+      if ((pdVar2->current).integer != value) {
+        Dvar_SetInt_Internal(DVARINT_scriptable_debugDisplayOffsetY,value);
       }
     }
     else {
-      ScriptableBg_DrawLookedAtInstanceInfo(param_1,param_2,&local_1d4,&local_1d8,12.0,fVar22);
+      ScriptableBg_DrawLookedAtInstanceInfo
+                (scrPlace,debugInfo,&local_1d4,&local_1d8,12.0,charHeight);
     }
   }
   return;
@@ -4464,26 +4465,26 @@ void __cdecl ScriptableBg_DrawDebug(ScreenPlacement *param_1,ScriptableBg_DrawDe
 /* WARNING: Removing unreachable block (ram,0x0001414b72a8) */
 
 void __cdecl
-ScriptableBg_DebugTrackStateChange(int param_1,uint param_2,uint param_3,uint param_4,int param_5)
+ScriptableBg_DebugTrackStateChange(int context,uint instance,uint partId,uint stateId,int time)
 
 {
   int *piVar1;
   ushort uVar2;
   int iVar3;
   
-  if (param_1 < 2) {
-    piVar1 = s_recentStateChangeCount + param_1;
+  if (context < 2) {
+    piVar1 = s_recentStateChangeCount + context;
     LOCK();
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     iVar3 = iVar3 % 0xf;
-    s_recentStateChanges[param_1][iVar3].instance = param_2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-    s_recentStateChanges[param_1][iVar3].partId = (uint)uVar2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_4);
-    s_recentStateChanges[param_1][iVar3].stateId = uVar2;
-    s_recentStateChanges[param_1][iVar3].time = param_5;
+    s_recentStateChanges[context][iVar3].instance = instance;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(partId);
+    s_recentStateChanges[context][iVar3].partId = (uint)uVar2;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(stateId);
+    s_recentStateChanges[context][iVar3].stateId = uVar2;
+    s_recentStateChanges[context][iVar3].time = time;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4537,10 +4538,10 @@ void __cdecl ScriptableBg_CreateDevGui(void)
 
 // 1414C57B0  ScriptableBg_GetEventTypeName  (scriptable/scriptable_game_bg_debug.cpp:3286)
 
-char * __cdecl ScriptableBg_GetEventTypeName(Scriptable_EventType param_1)
+char * __cdecl ScriptableBg_GetEventTypeName(Scriptable_EventType eventType)
 
 {
-  if (Scriptable_EventType_ScriptDamage < param_1) {
+  if (Scriptable_EventType_ScriptDamage < eventType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_debug.cpp"
                        ,0xcd7,ASSERT_TYPE_ASSERT,
@@ -4548,7 +4549,7 @@ char * __cdecl ScriptableBg_GetEventTypeName(Scriptable_EventType param_1)
                        ,"eventType doesn\'t index s_scriptable_eventTypeNames\n\t%i not in [0, %i)")
     ;
   }
-  return s_scriptable_eventTypeNames[(int)param_1];
+  return s_scriptable_eventTypeNames[(int)eventType];
 }
 
 

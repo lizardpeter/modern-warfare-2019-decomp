@@ -36,7 +36,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::get_singleton_instanc
   multiplayer_manager *pmVar6;
   longlong lVar7;
   undefined8 uVar8;
-  multiplayer_manager *pmVar9;
+  multiplayer_manager *_Px;
   integral_constant<bool,0> local_res8;
   undefined1 local_40 [16];
   shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> local_30;
@@ -47,7 +47,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::get_singleton_instanc
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
   }
-  pmVar9 = (multiplayer_manager *)0x0;
+  _Px = (multiplayer_manager *)0x0;
   if (*(longlong *)(local_40._0_8_ + 0x478) == 0) {
     pmVar6 = ::operator_new(0x90);
     if (pmVar6 != (multiplayer_manager *)0x0) {
@@ -60,12 +60,12 @@ xbox::services::multiplayer::manager::multiplayer_manager::get_singleton_instanc
       *(undefined8 *)&(pmVar6->m_multiplayerGameSession).field_0x8 = 0;
       *(undefined8 *)&pmVar6->m_multiplayerClientManager = 0;
       *(undefined8 *)&(pmVar6->m_multiplayerClientManager).field_0x8 = 0;
-      pmVar9 = pmVar6;
+      _Px = pmVar6;
     }
     local_30 = (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager>)0x0;
     local_res8 = SUB81(lVar7,0);
     std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager>::
-    _Setp<xbox::services::multiplayer::manager::multiplayer_manager>(&local_30,pmVar9,local_res8);
+    _Setp<xbox::services::multiplayer::manager::multiplayer_manager>(&local_30,_Px,local_res8);
     *(undefined8 *)(local_40._0_8_ + 0x478) = local_30._0_8_;
     plVar3 = *(longlong **)(local_40._0_8_ + 0x480);
     *(undefined8 *)(local_40._0_8_ + 0x480) = local_30._8_8_;
@@ -134,7 +134,8 @@ xbox::services::multiplayer::manager::multiplayer_manager::get_singleton_instanc
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_manager::initialize
           (multiplayer_manager *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *lobbySessionTemplateName)
 
 {
   longlong *plVar1;
@@ -143,10 +144,10 @@ xbox::services::multiplayer::manager::multiplayer_manager::initialize
   void *pvVar4;
   longlong lVar5;
   int iVar6;
-  shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *psVar7;
-  shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *psVar8;
-  void *pvVar9;
-  ulonglong uVar10;
+  shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *_Right;
+  shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *_Right_00;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_88 [32];
   mutex *local_68;
   undefined8 local_60;
@@ -158,7 +159,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::initialize
   local_60 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_88;
   local_68 = &this->m_lock;
-  local_38 = param_1;
+  local_38 = lobbySessionTemplateName;
   iVar6 = _Mtx_lock();
   if (iVar6 != 0) {
     std::_Throw_C_error(iVar6);
@@ -210,12 +211,12 @@ xbox::services::multiplayer::manager::multiplayer_manager::initialize
       }
     }
   }
-  psVar7 = std::
+  _Right = std::
            make_shared<xbox::services::multiplayer::manager::multiplayer_client_manager,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_&>
                      ((shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager>
-                       *)local_58,param_1);
+                       *)local_58,lobbySessionTemplateName);
   std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager>::operator=
-            (&this->m_multiplayerClientManager,psVar7);
+            (&this->m_multiplayerClientManager,_Right);
   if ((longlong *)local_58._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar3 = (longlong *)(local_58._8_8_ + 8);
@@ -236,12 +237,12 @@ xbox::services::multiplayer::manager::multiplayer_manager::initialize
   }
   multiplayer_client_manager::register_local_user_manager_events
             (*(multiplayer_client_manager **)&this->m_multiplayerClientManager);
-  psVar8 = std::
-           make_shared<xbox::services::multiplayer::manager::multiplayer_lobby_session,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager>_&>
-                     ((shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *
-                      )local_48,&this->m_multiplayerClientManager);
+  _Right_00 = std::
+              make_shared<xbox::services::multiplayer::manager::multiplayer_lobby_session,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager>_&>
+                        ((shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session>
+                          *)local_48,&this->m_multiplayerClientManager);
   std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session>::operator=
-            (&this->m_multiplayerLobbySession,psVar8);
+            (&this->m_multiplayerLobbySession,_Right_00);
   if ((longlong *)local_48._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar3 = (longlong *)(local_48._8_8_ + 8);
@@ -264,24 +265,24 @@ xbox::services::multiplayer::manager::multiplayer_manager::initialize
   if (iVar6 != 0) {
     std::_Throw_C_error(iVar6);
   }
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    lVar5 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar10 = lVar5 + 2;
-    pvVar4 = *(void **)param_1;
-    pvVar9 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = lVar5 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar4 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
+  if (7 < *(ulonglong *)&lobbySessionTemplateName->field_0x18) {
+    lVar5 = *(ulonglong *)&lobbySessionTemplateName->field_0x18 * 2;
+    size = lVar5 + 2;
+    pvVar4 = *(void **)lobbySessionTemplateName;
+    ptr = pvVar4;
+    if (0xfff < size) {
+      size = lVar5 + 0x29;
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&lobbySessionTemplateName->field_0x10 = 0;
+  *(undefined8 *)&lobbySessionTemplateName->field_0x18 = 7;
+  *(undefined2 *)lobbySessionTemplateName = 0;
   return;
 }
 
@@ -669,7 +670,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::lobby_session
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_game_session
           (multiplayer_manager *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_game_session> *param_1)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_game_session> *gameSession)
 
 {
   longlong *plVar1;
@@ -680,7 +681,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_game_
   undefined8 uVar6;
   shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> local_30;
   
-  if (*(longlong *)param_1 == 0) {
+  if (*(longlong *)gameSession == 0) {
     *(undefined8 *)&this->m_multiplayerGameSession = 0;
     plVar4 = *(longlong **)&(this->m_multiplayerGameSession).field_0x8;
     *(undefined8 *)&(this->m_multiplayerGameSession).field_0x8 = 0;
@@ -705,14 +706,14 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_game_
   }
   else {
     uVar6 = 0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&gameSession->field_0x8 != 0) {
       LOCK();
-      piVar2 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar2 = (int *)(*(longlong *)&gameSession->field_0x8 + 8);
       *piVar2 = *piVar2 + 1;
       UNLOCK();
-      uVar6 = *(undefined8 *)&param_1->field_0x8;
+      uVar6 = *(undefined8 *)&gameSession->field_0x8;
     }
-    *(undefined8 *)&this->m_multiplayerGameSession = *(undefined8 *)param_1;
+    *(undefined8 *)&this->m_multiplayerGameSession = *(undefined8 *)gameSession;
     plVar4 = *(longlong **)&(this->m_multiplayerGameSession).field_0x8;
     *(undefined8 *)&(this->m_multiplayerGameSession).field_0x8 = uVar6;
     if (plVar4 != (longlong *)0x0) {
@@ -746,7 +747,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_game_
     multiplayer_game_session::_Set_multiplayer_client_manager
               (*(multiplayer_game_session **)&this->m_multiplayerGameSession,&local_30);
   }
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  plVar4 = *(longlong **)&gameSession->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -774,7 +775,8 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_game_
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_lobby_session
           (multiplayer_manager *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *param_1)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session>
+          *multiplayerLobby)
 
 {
   longlong *plVar1;
@@ -782,12 +784,12 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_lobby
   int iVar3;
   longlong *plVar4;
   longlong lVar5;
-  shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *psVar6;
-  undefined8 uVar7;
+  shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *_Right;
+  undefined8 uVar6;
   shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> local_40;
   undefined1 local_30 [24];
   
-  if (*(longlong *)param_1 == 0) {
+  if (*(longlong *)multiplayerLobby == 0) {
     if (*(longlong *)&this->m_multiplayerLobbySession != 0) {
       *(undefined8 *)&this->m_multiplayerLobbySession = 0;
       plVar4 = *(longlong **)&(this->m_multiplayerLobbySession).field_0x8;
@@ -811,12 +813,12 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_lobby
         }
       }
     }
-    psVar6 = std::
+    _Right = std::
              make_shared<xbox::services::multiplayer::manager::multiplayer_lobby_session,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager>_&>
                        ((shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session>
                          *)local_30,&this->m_multiplayerClientManager);
     std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session>::operator=
-              (&this->m_multiplayerLobbySession,psVar6);
+              (&this->m_multiplayerLobbySession,_Right);
     if ((longlong *)local_30._8_8_ != (longlong *)0x0) {
       LOCK();
       plVar4 = (longlong *)(local_30._8_8_ + 8);
@@ -837,17 +839,17 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_lobby
     }
   }
   else {
-    uVar7 = 0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    uVar6 = 0;
+    if (*(longlong *)&multiplayerLobby->field_0x8 != 0) {
       LOCK();
-      piVar2 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar2 = (int *)(*(longlong *)&multiplayerLobby->field_0x8 + 8);
       *piVar2 = *piVar2 + 1;
       UNLOCK();
-      uVar7 = *(undefined8 *)&param_1->field_0x8;
+      uVar6 = *(undefined8 *)&multiplayerLobby->field_0x8;
     }
-    *(undefined8 *)&this->m_multiplayerLobbySession = *(undefined8 *)param_1;
+    *(undefined8 *)&this->m_multiplayerLobbySession = *(undefined8 *)multiplayerLobby;
     plVar4 = *(longlong **)&(this->m_multiplayerLobbySession).field_0x8;
-    *(undefined8 *)&(this->m_multiplayerLobbySession).field_0x8 = uVar7;
+    *(undefined8 *)&(this->m_multiplayerLobbySession).field_0x8 = uVar6;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -879,7 +881,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_multiplayer_lobby
     multiplayer_lobby_session::_Set_multiplayer_client_manager
               (*(multiplayer_lobby_session **)&this->m_multiplayerLobbySession,&local_40);
   }
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  plVar4 = *(longlong **)&multiplayerLobby->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -975,24 +977,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x80) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x88),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x40),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x80) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x88),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x40),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0xd8),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0xd8),(error_code *)(param_2 + 0x30),
+             errorMessage);
   *(uint *)(param_2 + 0x20) = *(uint *)(param_2 + 0x20) | 1;
   return &DAT_14314277a;
 }
@@ -1048,24 +1051,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x60),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x40),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x60),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x40),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x30),
+             errorMessage);
   return &DAT_1431428f3;
 }
 
@@ -1120,24 +1124,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x60),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x40),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x60),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x40),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x30),
+             errorMessage);
   return &DAT_143142c23;
 }
 
@@ -1225,24 +1230,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x80) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x88),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x40),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x80) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x88),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x40),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0xd8),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0xd8),(error_code *)(param_2 + 0x30),
+             errorMessage);
   *(uint *)(param_2 + 0x20) = *(uint *)(param_2 + 0x20) | 1;
   return &DAT_143142aaa;
 }
@@ -1285,24 +1291,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x60),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x40),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x60),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x40),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0x98),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0x98),(error_code *)(param_2 + 0x30),
+             errorMessage);
   return &DAT_1431425ef;
 }
 
@@ -1347,24 +1354,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x38) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x70),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x50),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x38) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x70),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x50),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x48) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x40),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x40),
+             errorMessage);
   return &DAT_14314250c;
 }
 
@@ -1405,24 +1413,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x60),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x40),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x60),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x40),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0x98),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0x98),(error_code *)(param_2 + 0x30),
+             errorMessage);
   return &DAT_143142d3f;
 }
 
@@ -1465,24 +1474,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x38) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x70),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x50),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x38) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x70),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x50),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x48) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x40),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0xa8),(error_code *)(param_2 + 0x40),
+             errorMessage);
   return &DAT_143141eac;
 }
 
@@ -1736,7 +1746,7 @@ void __thiscall
 xbox::services::multiplayer::manager::multiplayer_manager::set_quality_of_service_measurements
           (multiplayer_manager *this,
           shared_ptr<std::vector<xbox::services::multiplayer::multiplayer_quality_of_service_measurements,std::allocator<xbox::services::multiplayer::multiplayer_quality_of_service_measurements>_>_>
-          *param_1)
+          *measurements)
 
 {
   int *piVar1;
@@ -1787,14 +1797,14 @@ LAB_143143486:
   }
   if (bVar5) {
     local_50._8_8_ = 0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&measurements->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&measurements->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      local_50._8_8_ = *(undefined8 *)&param_1->field_0x8;
+      local_50._8_8_ = *(undefined8 *)&measurements->field_0x8;
     }
-    local_50._0_8_ = *(undefined8 *)param_1;
+    local_50._0_8_ = *(undefined8 *)measurements;
     psVar7 = multiplayer_client_manager::match_client
                        (*(multiplayer_client_manager **)&this->m_multiplayerClientManager,
                         (shared_ptr<xbox::services::multiplayer::manager::multiplayer_match_client>
@@ -1820,7 +1830,7 @@ LAB_143143486:
       }
     }
   }
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  plVar4 = *(longlong **)&measurements->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -1858,7 +1868,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::auto_fill_members_dur
 
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_manager::set_auto_fill_members_during_matchmaking
-          (multiplayer_manager *this,bool param_1)
+          (multiplayer_manager *this,bool autoFillMembers)
 
 {
   int *piVar1;
@@ -1871,7 +1881,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_auto_fill_members
   if (lVar4 == 0) {
     return;
   }
-  *(bool *)(lVar4 + 0xb1) = param_1;
+  *(bool *)(lVar4 + 0xb1) = autoFillMembers;
   plVar5 = (longlong *)0x0;
   if (*(longlong *)(lVar4 + 0x188) != 0) {
     LOCK();
@@ -1883,7 +1893,7 @@ xbox::services::multiplayer::manager::multiplayer_manager::set_auto_fill_members
   if (*(multiplayer_client_pending_reader **)(lVar4 + 0x180) !=
       (multiplayer_client_pending_reader *)0x0) {
     multiplayer_client_pending_reader::set_auto_fill_members_during_matchmaking
-              (*(multiplayer_client_pending_reader **)(lVar4 + 0x180),param_1);
+              (*(multiplayer_client_pending_reader **)(lVar4 + 0x180),autoFillMembers);
   }
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -1954,24 +1964,25 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x60),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x40),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x28) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x60),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x40),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::xbox_live_result<void>::xbox_live_result<void>
-            (*(xbox_live_result<void> **)(param_2 + 0x98),(error_code *)(param_2 + 0x30),pbVar4);
+            (*(xbox_live_result<void> **)(param_2 + 0x98),(error_code *)(param_2 + 0x30),
+             errorMessage);
   return &DAT_14314301f;
 }
 
@@ -2209,41 +2220,41 @@ std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::
 vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
           (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
            *this,vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-                 *param_1)
+                 *_Right)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   User **ppUVar3;
-  ulonglong uVar4;
+  ulonglong _Count;
+  longlong *plVar4;
   longlong *plVar5;
-  longlong *plVar6;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar4 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 3;
-  if (uVar4 != 0) {
-    if (0x1fffffffffffffff < uVar4) {
+  _Count = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right >> 3;
+  if (_Count != 0) {
+    if (0x1fffffffffffffff < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     ppUVar3 = allocator<Windows::Xbox::System::User_^>::allocate
-                        ((allocator<Windows::Xbox::System::User__> *)this,uVar4);
+                        ((allocator<Windows::Xbox::System::User__> *)this,_Count);
     *(User ***)this = ppUVar3;
     *(User ***)&this->field_0x8 = ppUVar3;
-    plVar6 = *(longlong **)this;
-    *(longlong **)&this->field_0x10 = plVar6 + uVar4;
-    plVar1 = *(longlong **)&param_1->field_0x8;
-    for (plVar5 = *(longlong **)param_1; plVar5 != plVar1; plVar5 = plVar5 + 1) {
-      plVar2 = (longlong *)*plVar5;
+    plVar5 = *(longlong **)this;
+    *(longlong **)&this->field_0x10 = plVar5 + _Count;
+    plVar1 = *(longlong **)&_Right->field_0x8;
+    for (plVar4 = *(longlong **)_Right; plVar4 != plVar1; plVar4 = plVar4 + 1) {
+      plVar2 = (longlong *)*plVar4;
       if (plVar2 != (longlong *)0x0) {
         (**(code **)(*plVar2 + 8))(plVar2);
       }
-      *plVar6 = (longlong)plVar2;
-      plVar6 = plVar6 + 1;
+      *plVar5 = (longlong)plVar2;
+      plVar5 = plVar5 + 1;
     }
-    *(longlong **)&this->field_0x8 = plVar6;
+    *(longlong **)&this->field_0x8 = plVar5;
   }
   return this;
 }
@@ -2303,7 +2314,7 @@ User ** __thiscall
 std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
 _Emplace_reallocate<Windows::Xbox::System::User___const_&>
           (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *this,User **param_1,User **param_2)
+           *this,User **_Whereptr,User **<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -2311,16 +2322,16 @@ _Emplace_reallocate<Windows::Xbox::System::User___const_&>
   User *pUVar3;
   longlong lVar4;
   ulonglong uVar5;
-  User **ppUVar6;
-  ulong64 uVar7;
-  longlong lVar8;
-  longlong *plVar9;
-  longlong *plVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
+  User **_Dest;
+  ulong64 size;
+  longlong lVar6;
+  longlong *plVar7;
+  longlong *ptr;
+  ulonglong uVar8;
+  ulonglong _Count;
   
   lVar2 = *(longlong *)this;
-  lVar8 = (longlong)param_1 - lVar2 >> 3;
+  lVar6 = (longlong)_Whereptr - lVar2 >> 3;
   lVar4 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
   if (lVar4 == 0x1fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -2328,63 +2339,63 @@ _Emplace_reallocate<Windows::Xbox::System::User___const_&>
   }
   uVar1 = lVar4 + 1;
   uVar5 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
-  uVar12 = uVar1;
+  _Count = uVar1;
   if ((uVar5 <= 0x1fffffffffffffff - (uVar5 >> 1)) &&
-     (uVar12 = (uVar5 >> 1) + uVar5, uVar12 < uVar1)) {
-    uVar12 = uVar1;
+     (_Count = (uVar5 >> 1) + uVar5, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  ppUVar6 = allocator<Windows::Xbox::System::User_^>::allocate
-                      ((allocator<Windows::Xbox::System::User__> *)this,uVar12);
-  pUVar3 = *param_2;
+  _Dest = allocator<Windows::Xbox::System::User_^>::allocate
+                    ((allocator<Windows::Xbox::System::User__> *)this,_Count);
+  pUVar3 = *<_Val_0>;
   if (pUVar3 != (User *)0x0) {
     (**(code **)(*(longlong *)pUVar3 + 8))(pUVar3);
   }
-  ppUVar6[lVar8] = pUVar3;
-  if (param_1 == *(User ***)&this->field_0x8) {
+  _Dest[lVar6] = pUVar3;
+  if (_Whereptr == *(User ***)&this->field_0x8) {
     _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*,std::allocator<Windows::Xbox::System::User__>_>
-              (*(User ***)this,*(User ***)&this->field_0x8,ppUVar6,
+              (*(User ***)this,*(User ***)&this->field_0x8,_Dest,
                (allocator<Windows::Xbox::System::User__> *)this);
   }
   else {
     _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*,std::allocator<Windows::Xbox::System::User__>_>
-              (*(User ***)this,param_1,ppUVar6,(allocator<Windows::Xbox::System::User__> *)this);
+              (*(User ***)this,_Whereptr,_Dest,(allocator<Windows::Xbox::System::User__> *)this);
     _Uninitialized_move<Windows::Xbox::System::User___*,Windows::Xbox::System::User___*,std::allocator<Windows::Xbox::System::User__>_>
-              (param_1,*(User ***)&this->field_0x8,ppUVar6 + lVar8 + 1,
+              (_Whereptr,*(User ***)&this->field_0x8,_Dest + lVar6 + 1,
                (allocator<Windows::Xbox::System::User__> *)this);
   }
-  plVar9 = *(longlong **)this;
-  if (plVar9 != (longlong *)0x0) {
-    uVar11 = 0;
-    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar9) + 7U >> 3;
-    if (*(longlong **)&this->field_0x8 < plVar9) {
-      uVar5 = uVar11;
+  plVar7 = *(longlong **)this;
+  if (plVar7 != (longlong *)0x0) {
+    uVar8 = 0;
+    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar7) + 7U >> 3;
+    if (*(longlong **)&this->field_0x8 < plVar7) {
+      uVar5 = uVar8;
     }
     if (uVar5 != 0) {
       do {
-        if ((longlong *)*plVar9 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar9 + 0x10))();
+        if ((longlong *)*plVar7 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar7 + 0x10))();
         }
-        plVar9 = plVar9 + 1;
-        uVar11 = uVar11 + 1;
-      } while (uVar11 != uVar5);
-      plVar9 = *(longlong **)this;
+        plVar7 = plVar7 + 1;
+        uVar8 = uVar8 + 1;
+      } while (uVar8 != uVar5);
+      plVar7 = *(longlong **)this;
     }
-    uVar7 = *(longlong *)&this->field_0x10 - (longlong)plVar9 & 0xfffffffffffffff8;
-    plVar10 = plVar9;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      plVar10 = (longlong *)plVar9[-1];
-      if (0x1f < (ulonglong)((longlong)plVar9 + (-8 - (longlong)plVar10))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar7 & 0xfffffffffffffff8;
+    ptr = plVar7;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = (longlong *)plVar7[-1];
+      if (0x1f < (ulonglong)((longlong)plVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar10,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(User ***)this = ppUVar6;
-  *(User ***)&this->field_0x8 = ppUVar6 + uVar1;
-  *(User ***)&this->field_0x10 = ppUVar6 + uVar12;
-  return (User **)(*(longlong *)this + lVar8 * 8);
+  *(User ***)this = _Dest;
+  *(User ***)&this->field_0x8 = _Dest + uVar1;
+  *(User ***)&this->field_0x10 = _Dest + _Count;
+  return (User **)(*(longlong *)this + lVar6 * 8);
 }
 
 
@@ -2411,8 +2422,8 @@ void `std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::Sy
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::multiplayer::manager::multiplayer_manager,xbox::services::multiplayer::manager::multiplayer_manager>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> *param_1,
-          multiplayer_manager *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> *__formal,
+          multiplayer_manager *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2424,8 +2435,8 @@ _Enable_shared_from_this1<xbox::services::multiplayer::manager::multiplayer_mana
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::multiplayer::manager::multiplayer_client_manager,xbox::services::multiplayer::manager::multiplayer_client_manager>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *param_1,
-          multiplayer_client_manager *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *_This,
+          multiplayer_client_manager *_Ptr)
 
 {
   int *piVar1;
@@ -2434,24 +2445,24 @@ _Enable_shared_from_this<xbox::services::multiplayer::manager::multiplayer_clien
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (multiplayer_client_manager *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (multiplayer_client_manager *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -2490,8 +2501,8 @@ _Enable_shared_from_this<xbox::services::multiplayer::manager::multiplayer_clien
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::multiplayer::manager::multiplayer_manager,xbox::services::multiplayer::manager::multiplayer_manager>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> *param_1,
-          multiplayer_manager *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> *_This,
+          multiplayer_manager *_Ptr)
 
 {
   return;
@@ -2615,7 +2626,7 @@ std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_match_client>:
 shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> * __thiscall
 std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager>::operator=
           (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *param_1)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *_Right)
 
 {
   longlong *plVar1;
@@ -2626,10 +2637,10 @@ std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -2661,7 +2672,7 @@ std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager
 shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> * __thiscall
 std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session>::operator=
           (shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *param_1)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *_Right)
 
 {
   longlong *plVar1;
@@ -2672,10 +2683,10 @@ std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session>
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -2708,7 +2719,7 @@ void __thiscall
 std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager>::
 _Setp<xbox::services::multiplayer::manager::multiplayer_manager>
           (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> *this,
-          multiplayer_manager *param_1,integral_constant<bool,0> param_2)
+          multiplayer_manager *_Px,integral_constant<bool,0> __formal)
 
 {
   undefined8 *puVar1;
@@ -2718,9 +2729,9 @@ _Setp<xbox::services::multiplayer::manager::multiplayer_manager>
     *(undefined4 *)(puVar1 + 1) = 1;
     *(undefined4 *)((longlong)puVar1 + 0xc) = 1;
     *puVar1 = _Ref_count<xbox::services::multiplayer::manager::multiplayer_manager>::vftable;
-    puVar1[2] = param_1;
+    puVar1[2] = _Px;
   }
-  *(multiplayer_manager **)this = param_1;
+  *(multiplayer_manager **)this = _Px;
   *(undefined8 **)&this->field_0x8 = puVar1;
   return;
 }
@@ -2746,11 +2757,11 @@ void `std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager>
 
 bool __cdecl
 std::operator==<xbox::services::multiplayer::manager::multiplayer_client_manager>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *param_1,
-          void *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -2758,11 +2769,11 @@ std::operator==<xbox::services::multiplayer::manager::multiplayer_client_manager
 
 bool __cdecl
 std::operator==<xbox::services::multiplayer::manager::multiplayer_game_session>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_game_session> *param_1,
-          void *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_game_session> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -2770,11 +2781,11 @@ std::operator==<xbox::services::multiplayer::manager::multiplayer_game_session>
 
 bool __cdecl
 std::operator==<xbox::services::multiplayer::manager::multiplayer_lobby_session>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *param_1,
-          void *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_lobby_session> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -2782,11 +2793,11 @@ std::operator==<xbox::services::multiplayer::manager::multiplayer_lobby_session>
 
 bool __cdecl
 std::operator==<xbox::services::multiplayer::manager::multiplayer_manager>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> *param_1,
-          void *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_manager> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -2794,11 +2805,11 @@ std::operator==<xbox::services::multiplayer::manager::multiplayer_manager>
 
 bool __cdecl
 std::operator!=<xbox::services::multiplayer::manager::multiplayer_client_manager>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *param_1,
-          void *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_manager> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 != 0;
+  return *(longlong *)_Left != 0;
 }
 
 
@@ -2807,10 +2818,10 @@ std::operator!=<xbox::services::multiplayer::manager::multiplayer_client_manager
 bool __cdecl
 std::operator!=<xbox::services::multiplayer::manager::multiplayer_client_pending_reader>
           (shared_ptr<xbox::services::multiplayer::manager::multiplayer_client_pending_reader>
-           *param_1,void *param_2)
+           *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 != 0;
+  return *(longlong *)_Left != 0;
 }
 
 
@@ -2818,11 +2829,11 @@ std::operator!=<xbox::services::multiplayer::manager::multiplayer_client_pending
 
 bool __cdecl
 std::operator!=<xbox::services::multiplayer::manager::multiplayer_match_client>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_match_client> *param_1,
-          void *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_match_client> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 != 0;
+  return *(longlong *)_Left != 0;
 }
 
 
@@ -3017,40 +3028,40 @@ std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::
            *this)
 
 {
-  ulong64 uVar1;
-  longlong *plVar2;
-  longlong *plVar3;
-  ulonglong uVar4;
-  ulonglong uVar5;
+  ulong64 size;
+  longlong *plVar1;
+  longlong *ptr;
+  ulonglong uVar2;
+  ulonglong uVar3;
   
-  plVar2 = *(longlong **)this;
-  if (plVar2 != (longlong *)0x0) {
-    uVar5 = 0;
-    uVar4 = (*(longlong *)&this->field_0x8 - (longlong)plVar2) + 7U >> 3;
-    if (*(longlong **)&this->field_0x8 < plVar2) {
-      uVar4 = uVar5;
+  plVar1 = *(longlong **)this;
+  if (plVar1 != (longlong *)0x0) {
+    uVar3 = 0;
+    uVar2 = (*(longlong *)&this->field_0x8 - (longlong)plVar1) + 7U >> 3;
+    if (*(longlong **)&this->field_0x8 < plVar1) {
+      uVar2 = uVar3;
     }
-    if (uVar4 != 0) {
+    if (uVar2 != 0) {
       do {
-        if ((longlong *)*plVar2 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar2 + 0x10))();
+        if ((longlong *)*plVar1 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar1 + 0x10))();
         }
-        plVar2 = plVar2 + 1;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 != uVar4);
-      plVar2 = *(longlong **)this;
+        plVar1 = plVar1 + 1;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 != uVar2);
+      plVar1 = *(longlong **)this;
     }
-    uVar1 = *(longlong *)&this->field_0x10 - (longlong)plVar2 & 0xfffffffffffffff8;
-    plVar3 = plVar2;
-    if (0xfff < uVar1) {
-      plVar3 = (longlong *)plVar2[-1];
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)plVar3))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar1 & 0xfffffffffffffff8;
+    ptr = plVar1;
+    if (0xfff < size) {
+      ptr = (longlong *)plVar1[-1];
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)plVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar3,uVar1);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -3075,19 +3086,19 @@ vector<xbox::services::multiplayer::manager::multiplayer_event,std::allocator<xb
   ulonglong uVar5;
   void *pvVar6;
   longlong lVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 uVar8;
+  void *pvVar9;
   void *pvVar10;
-  void *pvVar11;
-  ulonglong *puVar12;
+  ulonglong *puVar11;
   
-  pvVar10 = *(void **)this;
-  if (pvVar10 != (void *)0x0) {
-    pvVar11 = *(void **)&this->field_0x8;
-    if (pvVar10 != pvVar11) {
-      puVar12 = (ulonglong *)((longlong)pvVar10 + 0x30);
+  pvVar9 = *(void **)this;
+  if (pvVar9 != (void *)0x0) {
+    pvVar10 = *(void **)&this->field_0x8;
+    if (pvVar9 != pvVar10) {
+      puVar11 = (ulonglong *)((longlong)pvVar9 + 0x30);
       do {
-        plVar4 = (longlong *)puVar12[3];
+        plVar4 = (longlong *)puVar11[3];
         if (plVar4 != (longlong *)0x0) {
           LOCK();
           plVar1 = plVar4 + 1;
@@ -3106,38 +3117,38 @@ vector<xbox::services::multiplayer::manager::multiplayer_event,std::allocator<xb
             }
           }
         }
-        uVar5 = *puVar12;
+        uVar5 = *puVar11;
         if (0xf < uVar5) {
-          pvVar6 = (void *)puVar12[-3];
-          uVar9 = uVar5 + 1;
-          pvVar8 = pvVar6;
-          if (0xfff < uVar9) {
-            pvVar8 = *(void **)((longlong)pvVar6 - 8);
-            uVar9 = uVar5 + 0x28;
-            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar8))) goto LAB_14314154e;
+          pvVar6 = (void *)puVar11[-3];
+          uVar8 = uVar5 + 1;
+          ptr = pvVar6;
+          if (0xfff < uVar8) {
+            ptr = *(void **)((longlong)pvVar6 - 8);
+            uVar8 = uVar5 + 0x28;
+            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)ptr))) goto LAB_14314154e;
           }
-          ::operator_delete(pvVar8,uVar9);
+          ::operator_delete(ptr,uVar8);
         }
-        puVar12[-1] = 0;
-        pvVar10 = (void *)((longlong)pvVar10 + 0x50);
-        *puVar12 = 0xf;
-        *(undefined1 *)(puVar12 + -3) = 0;
-        puVar12 = puVar12 + 10;
-      } while (pvVar10 != pvVar11);
-      pvVar10 = *(void **)this;
+        puVar11[-1] = 0;
+        pvVar9 = (void *)((longlong)pvVar9 + 0x50);
+        *puVar11 = 0xf;
+        *(undefined1 *)(puVar11 + -3) = 0;
+        puVar11 = puVar11 + 10;
+      } while (pvVar9 != pvVar10);
+      pvVar9 = *(void **)this;
     }
-    uVar9 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar10) / 0x50) * 0x50;
-    pvVar11 = pvVar10;
-    if (0xfff < uVar9) {
-      pvVar11 = *(void **)((longlong)pvVar10 + -8);
-      uVar9 = uVar9 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar10 + (-8 - (longlong)pvVar11))) {
+    uVar8 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar9) / 0x50) * 0x50;
+    pvVar10 = pvVar9;
+    if (0xfff < uVar8) {
+      pvVar10 = *(void **)((longlong)pvVar9 + -8);
+      uVar8 = uVar8 + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar9 + (-8 - (longlong)pvVar10))) {
 LAB_14314154e:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar11,uVar9);
+    ::operator_delete(pvVar10,uVar8);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -3159,8 +3170,8 @@ xbox::services::multiplayer::manager::multiplayer_client_manager::~multiplayer_c
   longlong *plVar4;
   void *pvVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
   plVar4 = *(longlong **)&(this->m_latestPendingRead).field_0x8;
   if (plVar4 != (longlong *)0x0) {
@@ -3338,21 +3349,21 @@ xbox::services::multiplayer::manager::multiplayer_client_manager::~multiplayer_c
       }
     }
   }
-  uVar8 = *(ulonglong *)&(this->m_lobbySessionTemplateName).field_0x18;
-  if (7 < uVar8) {
+  uVar7 = *(ulonglong *)&(this->m_lobbySessionTemplateName).field_0x18;
+  if (7 < uVar7) {
     pvVar5 = *(void **)&this->m_lobbySessionTemplateName;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar5;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar5 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar7))) {
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar5;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
   *(undefined8 *)&(this->m_lobbySessionTemplateName).field_0x18 = 7;
   *(undefined8 *)&(this->m_lobbySessionTemplateName).field_0x10 = 0;

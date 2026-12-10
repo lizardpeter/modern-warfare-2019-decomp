@@ -72,7 +72,7 @@ void __cdecl AIPhys_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AIPhys_AddTouchEnt(int param_1)
+void __cdecl AIPhys_AddTouchEnt(int entityNum)
 
 {
   actor_physics_t *paVar1;
@@ -80,33 +80,33 @@ void __cdecl AIPhys_AddTouchEnt(int param_1)
   longlong lVar3;
   short *psVar4;
   
-  if (param_1 == 0x7ff) {
+  if (entityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(entityNum != ENTITYNUM_NONE)","%s");
   }
-  if (((param_1 != 0x7fe) && (g_pPhys->iNumTouch != 0x20)) &&
-     ((g_entities[param_1].client == (gclient_s *)0x0 ||
-      (iVar2 = BGMovingPlatforms::IsOnMovingPlatform(&(g_entities[param_1].client)->ps), iVar2 == 0)
-      ))) {
+  if (((entityNum != 0x7fe) && (g_pPhys->iNumTouch != 0x20)) &&
+     ((g_entities[entityNum].client == (gclient_s *)0x0 ||
+      (iVar2 = BGMovingPlatforms::IsOnMovingPlatform(&(g_entities[entityNum].client)->ps),
+      iVar2 == 0)))) {
     paVar1 = g_pPhys;
     if (0 < (longlong)g_pPhys->iNumTouch) {
       lVar3 = 0;
       psVar4 = g_pPhys->iTouchEnts;
       do {
-        if (*psVar4 == param_1) {
+        if (*psVar4 == entityNum) {
           return;
         }
         lVar3 = lVar3 + 1;
         psVar4 = psVar4 + 1;
       } while (lVar3 < g_pPhys->iNumTouch);
     }
-    if (0xffff < param_1 + 0x8000U) {
+    if (0xffff < entityNum + 0x8000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    g_pPhys->iTouchEnts[g_pPhys->iNumTouch] = (short)param_1;
+    g_pPhys->iTouchEnts[g_pPhys->iNumTouch] = (short)entityNum;
     paVar1->iNumTouch = paVar1->iNumTouch + 1;
   }
   return;
@@ -116,7 +116,7 @@ void __cdecl AIPhys_AddTouchEnt(int param_1)
 // 1411D0F10  AIPhys_ClipVelocity  (game/actor_physics.cpp:137)
 
 void __cdecl
-AIPhys_ClipVelocity(vec3_t *param_1,vec3_t *param_2,bool param_3,vec3_t *param_4,float param_5)
+AIPhys_ClipVelocity(vec3_t *in,vec3_t *normal,bool isWalkable,vec3_t *out,float overbounce)
 
 {
   float fVar1;
@@ -125,24 +125,23 @@ AIPhys_ClipVelocity(vec3_t *param_1,vec3_t *param_2,bool param_3,vec3_t *param_4
   longlong lVar4;
   longlong lVar5;
   
-  if (param_3) {
-    fVar1 = param_1->v[1];
-    fVar2 = param_1->v[0];
-    if (param_1->v[2] * param_1->v[2] <= fVar2 * fVar2 + fVar1 * fVar1) {
-      param_4->v[2] = -(fVar2 * param_2->v[0]) - fVar1 * param_2->v[1];
-      param_4->v[0] = param_2->v[2] * param_1->v[0];
-      param_4->v[1] = param_2->v[2] * param_1->v[1];
+  if (isWalkable) {
+    fVar1 = in->v[1];
+    fVar2 = in->v[0];
+    if (in->v[2] * in->v[2] <= fVar2 * fVar2 + fVar1 * fVar1) {
+      out->v[2] = -(fVar2 * normal->v[0]) - fVar1 * normal->v[1];
+      out->v[0] = normal->v[2] * in->v[0];
+      out->v[1] = normal->v[2] * in->v[1];
       return;
     }
   }
-  fVar1 = param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-          param_1->v[2] * param_2->v[2];
+  fVar1 = in->v[1] * normal->v[1] + in->v[0] * normal->v[0] + in->v[2] * normal->v[2];
   if (0.0 <= fVar1) {
-    param_5 = 1.0 / param_5;
+    overbounce = 1.0 / overbounce;
   }
   uVar3 = 0;
-  lVar5 = (longlong)param_2 - (longlong)param_1;
-  lVar4 = (longlong)param_4 - (longlong)param_1;
+  lVar5 = (longlong)normal - (longlong)in;
+  lVar4 = (longlong)out - (longlong)in;
   do {
     if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -165,9 +164,9 @@ AIPhys_ClipVelocity(vec3_t *param_1,vec3_t *param_2,bool param_3,vec3_t *param_4
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)param_1 + lVar4) =
-         param_1->v[0] - param_5 * fVar1 * *(float *)(lVar5 + (longlong)param_1);
-    param_1 = (vec3_t *)(param_1->v + 1);
+    *(float *)((longlong)in + lVar4) =
+         in->v[0] - overbounce * fVar1 * *(float *)(lVar5 + (longlong)in);
+    in = (vec3_t *)(in->v + 1);
     uVar3 = uVar3 + 1;
   } while ((int)uVar3 < 3);
   return;
@@ -247,14 +246,14 @@ bool __cdecl AIPhys_UseNavmeshCollision(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-AIPhys_Trace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,
-            int param_6)
+AIPhys_Trace(trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,int passEntityNum,
+            int contentmask)
 
 {
   int iVar1;
   HavokPhysics_CollisionQueryResult *this;
-  hknpShape *phVar2;
-  hkMemoryAllocator *phVar3;
+  hknpShape *shape;
+  hkMemoryAllocator *phVar2;
   undefined1 auStackY_2b8 [32];
   undefined1 local_278 [16];
   undefined4 local_268;
@@ -274,10 +273,10 @@ AIPhys_Trace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,in
   this = PhysicsQuery_GetClosestResult(PHYSICS_WORLD_ID_FIRST);
   HavokPhysics_CollisionQueryResult::Reset(this,true);
   HavokPhysics_CollisionQueryResult::Reset(g_physicsQueryStartResult,true);
-  phVar2 = Physics_CreateShapeCapsuleUpAxis
-                     (PHYSICS_WORLD_ID_FIRST,&param_4->midPoint,
-                      (param_4->halfSize).v[2] - (param_4->halfSize).v[0],(param_4->halfSize).v[0],
-                      local_1f8,0x1b0,Temporary);
+  shape = Physics_CreateShapeCapsuleUpAxis
+                    (PHYSICS_WORLD_ID_FIRST,&bounds->midPoint,
+                     (bounds->halfSize).v[2] - (bounds->halfSize).v[0],(bounds->halfSize).v[0],
+                     local_1f8,0x1b0,Temporary);
   local_240._4_4_ = 0.0;
   local_240._8_4_ = 0.016;
   local_240[0xc] = false;
@@ -285,38 +284,38 @@ AIPhys_Trace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,in
   local_240._32_16_ = (undefined1  [16])0x0;
   local_210 = All;
   local_20c = false;
-  local_240._0_4_ = param_6;
+  local_240._0_4_ = contentmask;
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_278,(uint)(param_5 != 0x7ff),0);
-  if (param_5 != 0x7ff) {
+            ((HavokPhysics_IgnoreBodies *)local_278,(uint)(passEntityNum != 0x7ff),0);
+  if (passEntityNum != 0x7ff) {
     HavokPhysics_IgnoreBodies::SetIgnoreEntity
-              ((HavokPhysics_IgnoreBodies *)local_278,0,param_5,true,true,false,true,true);
+              ((HavokPhysics_IgnoreBodies *)local_278,0,passEntityNum,true,true,false,true,true);
   }
   local_240._16_8_ = local_278;
-  Physics_Shapecast(PHYSICS_WORLD_ID_FIRST,phVar2,param_2,param_3,&quat_identity,
+  Physics_Shapecast(PHYSICS_WORLD_ID_FIRST,shape,start,end,&quat_identity,
                     (Physics_ShapecastExtendedData *)local_240,this,g_physicsQueryStartResult);
-  Physics_ConvertShapeQueryResultToLegacyTrace(this,g_physicsQueryStartResult,param_1);
+  Physics_ConvertShapeQueryResultToLegacyTrace(this,g_physicsQueryStartResult,results);
   iVar1 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
   if (iVar1 != 0) {
-    iVar1 = GMovingPlatforms::TraceHitMovingPlatform(param_1);
+    iVar1 = GMovingPlatforms::TraceHitMovingPlatform(results);
     if (iVar1 != 0) {
-      param_1->walkable =
-           0.7 < (param_1->normal).v[1] * (g_pPhys->movingPlatformUp).v[1] +
-                 (param_1->normal).v[0] * (g_pPhys->movingPlatformUp).v[0] +
-                 (param_1->normal).v[2] * (g_pPhys->movingPlatformUp).v[2];
+      results->walkable =
+           0.7 < (results->normal).v[1] * (g_pPhys->movingPlatformUp).v[1] +
+                 (results->normal).v[0] * (g_pPhys->movingPlatformUp).v[0] +
+                 (results->normal).v[2] * (g_pPhys->movingPlatformUp).v[2];
     }
   }
-  phVar3 = hkMemHeapAllocator();
+  phVar2 = hkMemHeapAllocator();
   local_258 = 0;
   if (-1 < (int)local_254) {
-    hkMemoryAllocator::bufFree2(phVar3,local_260,4,local_254 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar2,local_260,4,local_254 & 0x3fffffff);
   }
   local_260 = (void *)0x0;
   local_254 = 0x80000000;
-  phVar3 = hkMemHeapAllocator();
+  phVar2 = hkMemHeapAllocator();
   local_268 = 0;
   if (-1 < (int)local_264) {
-    hkMemoryAllocator::bufFree2(phVar3,(void *)local_278._8_8_,8,local_264 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar2,(void *)local_278._8_8_,8,local_264 & 0x3fffffff);
   }
   return;
 }
@@ -362,16 +361,18 @@ AIPhys_Trace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,in
 
 void __cdecl
 AIPhys_CharacterTrace
-          (trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,int param_6)
+          (trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,int passEntityNum,
+          int contentmask)
 
 {
-  gentity_s *pgVar1;
-  undefined4 uVar2;
-  float fVar3;
-  bool bVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar8;
+  gentity_s *childEnt;
+  undefined4 uVar1;
+  float fVar2;
+  bool bVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong uVar7;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
@@ -380,100 +381,99 @@ AIPhys_CharacterTrace
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
-  uint uVar18;
+  uint uVar17;
+  float fVar18;
   float fVar19;
-  float fVar20;
-  undefined1 auVar21 [16];
-  float fVar22;
+  undefined1 auVar20 [16];
+  float fVar21;
   undefined1 local_c8 [16];
   undefined8 local_b8;
   undefined8 uStack_b0;
-  ulonglong uVar7;
+  ulonglong uVar6;
   
-  if ((param_6 & 0xfdffffffU) == 0) {
-    auVar10 = ZEXT816(0);
-    uVar5 = 0;
-    auVar14 = vshufps_avx((undefined1  [16])bounds_origin._0_16_,
+  if ((contentmask & 0xfdffffffU) == 0) {
+    auVar9 = ZEXT816(0);
+    uVar4 = 0;
+    auVar13 = vshufps_avx((undefined1  [16])bounds_origin._0_16_,
                           (undefined1  [16])bounds_origin._0_16_,0xaa);
-    auVar16._4_8_ = local_c8._4_8_;
-    auVar16._0_4_ = param_2->v[0];
-    auVar16._12_4_ = 0;
-    auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)param_2->v[1]),0x10);
-    auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)param_2->v[2]),0x20);
-    auVar21 = vshufps_avx((undefined1  [16])bounds_origin._0_16_,
+    auVar15._4_8_ = local_c8._4_8_;
+    auVar15._0_4_ = start->v[0];
+    auVar15._12_4_ = 0;
+    auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)start->v[1]),0x10);
+    auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)start->v[2]),0x20);
+    auVar20 = vshufps_avx((undefined1  [16])bounds_origin._0_16_,
                           (undefined1  [16])bounds_origin._0_16_,0x55);
-    auVar13._4_8_ = auVar16._4_8_;
-    auVar13._0_4_ = bounds_origin.midPoint._0_4_;
-    auVar13._12_4_ = 0;
-    auVar21 = vinsertps_avx(auVar13,auVar21,0x10);
-    auVar21 = vinsertps_avx(auVar21,auVar14,0x20);
-    auVar14 = vshufps_avx((undefined1  [16])bounds_origin._0_16_,
+    auVar12._4_8_ = auVar15._4_8_;
+    auVar12._0_4_ = bounds_origin.midPoint._0_4_;
+    auVar12._12_4_ = 0;
+    auVar20 = vinsertps_avx(auVar12,auVar20,0x10);
+    auVar20 = vinsertps_avx(auVar20,auVar13,0x20);
+    auVar13 = vshufps_avx((undefined1  [16])bounds_origin._0_16_,
                           (undefined1  [16])bounds_origin._0_16_,0xff);
-    auVar13 = vshufps_avx(auVar10,auVar10,0x55);
-    auVar9._4_8_ = auVar21._4_8_;
-    auVar9._0_4_ = auVar14._0_4_;
-    auVar9._12_4_ = 0;
-    auVar14 = vinsertps_avx(auVar9,auVar10,0x10);
-    auVar14 = vinsertps_avx(auVar14,auVar13,0x20);
-    auVar13 = vsubps_avx(auVar21,auVar14);
-    auVar10._0_4_ = auVar21._0_4_ + auVar14._0_4_;
-    auVar10._4_4_ = auVar21._4_4_ + auVar14._4_4_;
-    auVar10._8_4_ = auVar21._8_4_ + auVar14._8_4_;
-    auVar10._12_4_ = auVar21._12_4_ + auVar14._12_4_;
-    auVar21 = vminps_avx(auVar13,auVar16);
-    auVar16 = vmaxps_avx(auVar10,auVar16);
-    auVar17._0_4_ = (auVar21._0_4_ + auVar16._0_4_) * g_oneHalf.v._0_4_;
-    auVar17._4_4_ = (auVar21._4_4_ + auVar16._4_4_) * g_oneHalf.v._4_4_;
-    auVar17._8_4_ = (auVar21._8_4_ + auVar16._8_4_) * g_oneHalf.v._8_4_;
-    auVar17._12_4_ = (auVar21._12_4_ + auVar16._12_4_) * g_oneHalf.v._12_4_;
-    auVar9 = vsubps_avx(auVar17,auVar21);
-    auVar21._4_8_ = auVar14._4_8_;
-    auVar21._0_4_ = param_3->v[0];
-    auVar21._12_4_ = 0;
-    auVar16 = vinsertps_avx(auVar21,ZEXT416((uint)param_3->v[1]),0x10);
-    auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)param_3->v[2]),0x20);
-    auVar14._4_8_ = auVar16._4_8_;
-    auVar14._0_4_ = auVar17._0_4_;
-    auVar14._12_4_ = 0;
-    auVar21 = vshufps_avx(auVar17,auVar17,0x55);
-    auVar21 = vinsertps_avx(auVar14,auVar21,0x10);
-    auVar14 = vshufps_avx(auVar17,auVar17,0xaa);
-    auVar21 = vinsertps_avx(auVar21,auVar14,0x20);
-    auVar14 = vshufps_avx(auVar9,auVar9,0x55);
-    auVar13 = vshufps_avx(auVar9,auVar9,0xaa);
-    auVar11._4_8_ = auVar21._4_8_;
-    auVar11._0_4_ = auVar9._0_4_;
-    auVar11._12_4_ = 0;
-    auVar14 = vinsertps_avx(auVar11,auVar14,0x10);
-    auVar14 = vinsertps_avx(auVar14,auVar13,0x20);
-    auVar13 = vsubps_avx(auVar21,auVar14);
-    auVar13 = vminps_avx(auVar13,auVar16);
-    auVar12._0_4_ = auVar21._0_4_ + auVar14._0_4_;
-    auVar12._4_4_ = auVar21._4_4_ + auVar14._4_4_;
-    auVar12._8_4_ = auVar21._8_4_ + auVar14._8_4_;
-    auVar12._12_4_ = auVar21._12_4_ + auVar14._12_4_;
-    auVar16 = vmaxps_avx(auVar12,auVar16);
-    auVar15._0_4_ = (auVar13._0_4_ + auVar16._0_4_) * g_oneHalf.v._0_4_;
-    auVar15._4_4_ = (auVar13._4_4_ + auVar16._4_4_) * g_oneHalf.v._4_4_;
-    auVar15._8_4_ = (auVar13._8_4_ + auVar16._8_4_) * g_oneHalf.v._8_4_;
-    auVar15._12_4_ = (auVar13._12_4_ + auVar16._12_4_) * g_oneHalf.v._12_4_;
-    auVar21 = vsubps_avx(auVar15,auVar13);
-    fVar22 = auVar21._0_4_ + (param_4->halfSize).v[0];
-    auVar16 = vshufps_avx(auVar21,auVar21,0x55);
-    fVar19 = auVar16._0_4_ + (param_4->halfSize).v[1];
-    auVar16 = vshufps_avx(auVar21,auVar21,0xaa);
-    fVar20 = auVar16._0_4_ + (param_4->halfSize).v[2];
-    uVar2 = vextractps_avx(auVar15,1);
-    local_b8 = CONCAT44(uVar2,auVar15._0_4_);
-    uStack_b0._0_4_ = (float)vextractps_avx(auVar15,2);
-    uStack_b0._4_4_ = fVar22;
+    auVar12 = vshufps_avx(auVar9,auVar9,0x55);
+    auVar8._4_8_ = auVar20._4_8_;
+    auVar8._0_4_ = auVar13._0_4_;
+    auVar8._12_4_ = 0;
+    auVar13 = vinsertps_avx(auVar8,auVar9,0x10);
+    auVar13 = vinsertps_avx(auVar13,auVar12,0x20);
+    auVar12 = vsubps_avx(auVar20,auVar13);
+    auVar9._0_4_ = auVar20._0_4_ + auVar13._0_4_;
+    auVar9._4_4_ = auVar20._4_4_ + auVar13._4_4_;
+    auVar9._8_4_ = auVar20._8_4_ + auVar13._8_4_;
+    auVar9._12_4_ = auVar20._12_4_ + auVar13._12_4_;
+    auVar20 = vminps_avx(auVar12,auVar15);
+    auVar15 = vmaxps_avx(auVar9,auVar15);
+    auVar16._0_4_ = (auVar20._0_4_ + auVar15._0_4_) * g_oneHalf.v._0_4_;
+    auVar16._4_4_ = (auVar20._4_4_ + auVar15._4_4_) * g_oneHalf.v._4_4_;
+    auVar16._8_4_ = (auVar20._8_4_ + auVar15._8_4_) * g_oneHalf.v._8_4_;
+    auVar16._12_4_ = (auVar20._12_4_ + auVar15._12_4_) * g_oneHalf.v._12_4_;
+    auVar8 = vsubps_avx(auVar16,auVar20);
+    auVar20._4_8_ = auVar13._4_8_;
+    auVar20._0_4_ = end->v[0];
+    auVar20._12_4_ = 0;
+    auVar15 = vinsertps_avx(auVar20,ZEXT416((uint)end->v[1]),0x10);
+    auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)end->v[2]),0x20);
+    auVar13._4_8_ = auVar15._4_8_;
+    auVar13._0_4_ = auVar16._0_4_;
+    auVar13._12_4_ = 0;
+    auVar20 = vshufps_avx(auVar16,auVar16,0x55);
+    auVar20 = vinsertps_avx(auVar13,auVar20,0x10);
+    auVar13 = vshufps_avx(auVar16,auVar16,0xaa);
+    auVar20 = vinsertps_avx(auVar20,auVar13,0x20);
+    auVar13 = vshufps_avx(auVar8,auVar8,0x55);
+    auVar12 = vshufps_avx(auVar8,auVar8,0xaa);
+    auVar10._4_8_ = auVar20._4_8_;
+    auVar10._0_4_ = auVar8._0_4_;
+    auVar10._12_4_ = 0;
+    auVar13 = vinsertps_avx(auVar10,auVar13,0x10);
+    auVar13 = vinsertps_avx(auVar13,auVar12,0x20);
+    auVar12 = vsubps_avx(auVar20,auVar13);
+    auVar12 = vminps_avx(auVar12,auVar15);
+    auVar11._0_4_ = auVar20._0_4_ + auVar13._0_4_;
+    auVar11._4_4_ = auVar20._4_4_ + auVar13._4_4_;
+    auVar11._8_4_ = auVar20._8_4_ + auVar13._8_4_;
+    auVar11._12_4_ = auVar20._12_4_ + auVar13._12_4_;
+    auVar15 = vmaxps_avx(auVar11,auVar15);
+    auVar14._0_4_ = (auVar12._0_4_ + auVar15._0_4_) * g_oneHalf.v._0_4_;
+    auVar14._4_4_ = (auVar12._4_4_ + auVar15._4_4_) * g_oneHalf.v._4_4_;
+    auVar14._8_4_ = (auVar12._8_4_ + auVar15._8_4_) * g_oneHalf.v._8_4_;
+    auVar14._12_4_ = (auVar12._12_4_ + auVar15._12_4_) * g_oneHalf.v._12_4_;
+    auVar20 = vsubps_avx(auVar14,auVar12);
+    fVar21 = auVar20._0_4_ + (bounds->halfSize).v[0];
+    auVar15 = vshufps_avx(auVar20,auVar20,0x55);
+    fVar18 = auVar15._0_4_ + (bounds->halfSize).v[1];
+    auVar15 = vshufps_avx(auVar20,auVar20,0xaa);
+    fVar19 = auVar15._0_4_ + (bounds->halfSize).v[2];
+    uVar1 = vextractps_avx(auVar14,1);
+    local_b8 = CONCAT44(uVar1,auVar14._0_4_);
+    uStack_b0._0_4_ = (float)vextractps_avx(auVar14,2);
+    uStack_b0._4_4_ = fVar21;
     if (0 < level.maxclients) {
-      uVar18 = 0x7fffffff;
-      uVar7 = uVar5;
-      uVar8 = uVar5;
+      uVar17 = 0x7fffffff;
+      uVar6 = uVar4;
+      uVar7 = uVar4;
       do {
-        if (0x7ff < (uint)uVar7) {
+        if (0x7ff < (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -484,36 +484,36 @@ AIPhys_CharacterTrace
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar8] != g_entityIsInUse[uVar5]) {
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar7] != g_entityIsInUse[uVar4]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if ((g_entityIsInUse[uVar5] != '\0') &&
-           ((pgVar1 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar8),
-            param_5 == 0x7ff ||
-            (bVar4 = G_EntIsLinkedToAncestor(pgVar1,g_entities + param_5), !bVar4)))) {
-          fVar3 = (pgVar1->r).currentOrigin.v[0] - (float)local_b8;
-          if (((float)((uint)fVar3 & uVar18) < fVar22 + (pgVar1->r).box.halfSize.v[0]) &&
+        if ((g_entityIsInUse[uVar4] != '\0') &&
+           ((childEnt = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar7),
+            passEntityNum == 0x7ff ||
+            (bVar3 = G_EntIsLinkedToAncestor(childEnt,g_entities + passEntityNum), !bVar3)))) {
+          fVar2 = (childEnt->r).currentOrigin.v[0] - (float)local_b8;
+          if (((float)((uint)fVar2 & uVar17) < fVar21 + (childEnt->r).box.halfSize.v[0]) &&
              ((local_b8._4_4_ = (float)((ulonglong)local_b8 >> 0x20),
-              fVar3 = (pgVar1->r).currentOrigin.v[1] - local_b8._4_4_,
-              (float)((uint)fVar3 & uVar18) < fVar19 + (pgVar1->r).box.halfSize.v[1] &&
-              ((float)((uint)((pgVar1->r).currentOrigin.v[2] - (float)uStack_b0) & uVar18) <
-               fVar20 + (pgVar1->r).box.halfSize.v[2])))) goto LAB_1411cec25;
+              fVar2 = (childEnt->r).currentOrigin.v[1] - local_b8._4_4_,
+              (float)((uint)fVar2 & uVar17) < fVar18 + (childEnt->r).box.halfSize.v[1] &&
+              ((float)((uint)((childEnt->r).currentOrigin.v[2] - (float)uStack_b0) & uVar17) <
+               fVar19 + (childEnt->r).box.halfSize.v[2])))) goto LAB_1411cec25;
         }
-        uVar6 = (uint)uVar7 + 1;
-        uVar7 = (ulonglong)uVar6;
-        uVar5 = uVar5 + 1;
-        uVar8 = uVar8 + 0x5b0;
-      } while ((int)uVar6 < level.maxclients);
+        uVar5 = (uint)uVar6 + 1;
+        uVar6 = (ulonglong)uVar5;
+        uVar4 = uVar4 + 1;
+        uVar7 = uVar7 + 0x5b0;
+      } while ((int)uVar5 < level.maxclients);
     }
-    param_1->fraction = 1.0;
+    results->fraction = 1.0;
   }
   else {
 LAB_1411cec25:
-    AIPhys_Trace(param_1,param_2,param_3,param_4,param_5,param_6);
+    AIPhys_Trace(results,start,end,bounds,passEntityNum,contentmask);
   }
   return;
 }
@@ -524,7 +524,7 @@ LAB_1411cec25:
 // ptradd PTRSUB 14c8a2770 24 1
 // ptradd PTRSUB 14c8a2770 68 1
 
-void __cdecl AdjustUp(vec3_t *param_1,float param_2)
+void __cdecl AdjustUp(vec3_t *adjusted,float height)
 
 {
   actor_physics_t *paVar1;
@@ -533,12 +533,12 @@ void __cdecl AdjustUp(vec3_t *param_1,float param_2)
   iVar2 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
   paVar1 = g_pPhys;
   if (iVar2 != 0) {
-    param_1->v[0] = param_2 * (g_pPhys->movingPlatformUp).v[0] + param_1->v[0];
-    param_1->v[1] = param_2 * (paVar1->movingPlatformUp).v[1] + param_1->v[1];
-    param_1->v[2] = param_2 * (paVar1->movingPlatformUp).v[2] + param_1->v[2];
+    adjusted->v[0] = height * (g_pPhys->movingPlatformUp).v[0] + adjusted->v[0];
+    adjusted->v[1] = height * (paVar1->movingPlatformUp).v[1] + adjusted->v[1];
+    adjusted->v[2] = height * (paVar1->movingPlatformUp).v[2] + adjusted->v[2];
     return;
   }
-  param_1->v[2] = param_2 + param_1->v[2];
+  adjusted->v[2] = height + adjusted->v[2];
   return;
 }
 
@@ -572,7 +572,7 @@ void __cdecl AdjustUp(vec3_t *param_1,float param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl DropPointToGroundPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl DropPointToGroundPlane(vec3_t *point,vec3_t *pointOnGroundTrace,vec3_t *outCollidePos)
 
 {
   float fVar1;
@@ -588,9 +588,9 @@ bool __cdecl DropPointToGroundPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *para
   float local_88;
   
   if (g_apl.bGroundPlane == 0) {
-    param_3->v[0] = param_1->v[0];
-    param_3->v[1] = param_1->v[1];
-    param_3->v[2] = param_1->v[2];
+    outCollidePos->v[0] = point->v[0];
+    outCollidePos->v[1] = point->v[1];
+    outCollidePos->v[2] = point->v[2];
     bVar5 = false;
   }
   else {
@@ -617,34 +617,34 @@ bool __cdecl DropPointToGroundPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *para
         fVar9 = (g_pPhys->movingPlatformUp).v[0];
       }
     }
-    fVar1 = param_2->v[1];
-    fVar2 = param_2->v[2];
-    fVar3 = param_2->v[0];
-    fVar7 = param_1->v[0];
+    fVar1 = pointOnGroundTrace->v[1];
+    fVar2 = pointOnGroundTrace->v[2];
+    fVar3 = pointOnGroundTrace->v[0];
+    fVar7 = point->v[0];
     fVar8 = local_88 * g_apl.groundTrace.normal.v[1] + fVar9 * g_apl.groundTrace.normal.v[0] +
             fVar10 * g_apl.groundTrace.normal.v[2];
     if (ABS(fVar8) <= 0.001) {
-      param_3->v[0] = fVar7;
-      param_3->v[1] = param_1->v[1];
-      fVar7 = param_1->v[2];
+      outCollidePos->v[0] = fVar7;
+      outCollidePos->v[1] = point->v[1];
+      fVar7 = point->v[2];
     }
     else {
-      fVar8 = -(((param_1->v[1] - fVar1) * g_apl.groundTrace.normal.v[1] +
+      fVar8 = -(((point->v[1] - fVar1) * g_apl.groundTrace.normal.v[1] +
                  (fVar7 - fVar3) * g_apl.groundTrace.normal.v[0] +
-                (param_1->v[2] - fVar2) * g_apl.groundTrace.normal.v[2]) / fVar8);
-      param_3->v[0] = fVar9 * fVar8 + fVar7;
-      param_3->v[1] = local_88 * fVar8 + param_1->v[1];
-      fVar7 = fVar10 * fVar8 + param_1->v[2];
+                (point->v[2] - fVar2) * g_apl.groundTrace.normal.v[2]) / fVar8);
+      outCollidePos->v[0] = fVar9 * fVar8 + fVar7;
+      outCollidePos->v[1] = local_88 * fVar8 + point->v[1];
+      fVar7 = fVar10 * fVar8 + point->v[2];
     }
-    param_3->v[2] = fVar7;
-    fVar1 = (fVar1 - param_3->v[1]) * local_88 + (fVar3 - param_3->v[0]) * fVar9 +
-            (fVar2 - param_3->v[2]) * fVar10;
+    outCollidePos->v[2] = fVar7;
+    fVar1 = (fVar1 - outCollidePos->v[1]) * local_88 + (fVar3 - outCollidePos->v[0]) * fVar9 +
+            (fVar2 - outCollidePos->v[2]) * fVar10;
     fVar2 = g_apl.fFrameTime * g_pPhys->fGravity;
     if (fVar2 < fVar1) {
       fVar2 = fVar2 - fVar1;
-      param_3->v[0] = fVar9 * fVar2 + param_3->v[0];
-      param_3->v[2] = fVar10 * fVar2 + param_3->v[2];
-      param_3->v[1] = local_88 * fVar2 + param_3->v[1];
+      outCollidePos->v[0] = fVar9 * fVar2 + outCollidePos->v[0];
+      outCollidePos->v[2] = fVar10 * fVar2 + outCollidePos->v[2];
+      outCollidePos->v[1] = local_88 * fVar2 + outCollidePos->v[1];
     }
     bVar5 = true;
   }
@@ -676,7 +676,8 @@ bool __cdecl DropPointToGroundPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *para
 
 bool __cdecl
 AIPhys_ClipVelocityToAllPlanes
-          (int param_1,vec3_t *param_2,bool *param_3,vec3_t *param_4,vec3_t *param_5)
+          (int iNumPlanes,vec3_t *planes,bool *walkable,vec3_t *vEndVelocity,
+          vec3_t *vEndClipVelocity)
 
 {
   vec3_t *pvVar1;
@@ -709,17 +710,17 @@ AIPhys_ClipVelocityToAllPlanes
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_158;
-  lVar13 = (longlong)param_1;
-  if (5 < param_1) {
+  lVar13 = (longlong)iNumPlanes;
+  if (5 < iNumPlanes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x199,
                        ASSERT_TYPE_ASSERT,"(iNumPlanes <= 5)","%s");
   }
   iVar11 = 0;
-  if (0 < param_1) {
+  if (0 < iNumPlanes) {
     fVar21 = 0.1;
     lVar14 = 0;
-    pfVar9 = param_2->v + 2;
+    pfVar9 = planes->v + 2;
     do {
       fVar22 = (g_pPhys->vVelocity).v[1] * pfVar9[-1] + (g_pPhys->vVelocity).v[0] * pfVar9[-2] +
                (g_pPhys->vVelocity).v[2] * *pfVar9;
@@ -732,12 +733,12 @@ AIPhys_ClipVelocityToAllPlanes
         auVar4 = vcmpss_avx(ZEXT416((uint)g_apl.fImpactSpeed),auVar17,1);
         auVar4 = vblendvps_avx(ZEXT416((uint)g_apl.fImpactSpeed),auVar17,auVar4);
         g_apl.fImpactSpeed = auVar4._0_4_;
-        AIPhys_ClipVelocity(&g_pPhys->vVelocity,param_2 + iVar11,param_3[iVar11],&local_100,1.001);
-        AIPhys_ClipVelocity(param_4,param_2 + iVar11,param_3[iVar11],param_5,fVar22);
+        AIPhys_ClipVelocity(&g_pPhys->vVelocity,planes + iVar11,walkable[iVar11],&local_100,1.001);
+        AIPhys_ClipVelocity(vEndVelocity,planes + iVar11,walkable[iVar11],vEndClipVelocity,fVar22);
         auVar23 = ZEXT464(0x3f800000);
         iVar11 = 0;
         lVar15 = 0;
-        pfVar9 = param_2->v + 1;
+        pfVar9 = planes->v + 1;
         fVar24 = 0.0;
         uVar18 = local_100.v[2];
         uVar19 = local_100.v[1];
@@ -747,14 +748,15 @@ AIPhys_ClipVelocityToAllPlanes
              (pvVar1 = (vec3_t *)(pfVar9 + -1),
              (float)uVar20 * pvVar1->v[0] + (float)uVar19 * *pfVar9 + (float)uVar18 * pfVar9[1] <
              fVar21)) {
-            AIPhys_ClipVelocity(&local_100,param_2 + iVar11,param_3[lVar15],&local_100,fVar22);
-            AIPhys_ClipVelocity(param_5,param_2 + iVar11,param_3[lVar15],param_5,fVar22);
-            pvVar2 = param_2 + lVar14;
+            AIPhys_ClipVelocity(&local_100,planes + iVar11,walkable[lVar15],&local_100,fVar22);
+            AIPhys_ClipVelocity(vEndClipVelocity,planes + iVar11,walkable[lVar15],vEndClipVelocity,
+                                fVar22);
+            pvVar2 = planes + lVar14;
             uVar18 = local_100.v[2];
             uVar19 = local_100.v[1];
             uVar20 = local_100.v[0];
-            if (local_100.v[1] * *(float *)((longlong)param_2 + lVar14 * 0xc + 4) +
-                local_100.v[0] * param_2[lVar14].v[0] + local_100.v[2] * pvVar2->v[2] < fVar24) {
+            if (local_100.v[1] * *(float *)((longlong)planes + lVar14 * 0xc + 4) +
+                local_100.v[0] * planes[lVar14].v[0] + local_100.v[2] * pvVar2->v[2] < fVar24) {
               if (pvVar2 == &local_f0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
@@ -796,13 +798,13 @@ AIPhys_ClipVelocityToAllPlanes
               auVar4 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
               auVar4 = vblendvps_avx(auVar17,auVar23._0_16_,auVar4);
               fVar16 = auVar23._0_4_ / auVar4._0_4_;
-              fVar3 = fVar6 * fVar16 * param_4->v[1] + fVar5 * fVar16 * param_4->v[0] +
-                      fVar7 * fVar16 * param_4->v[2];
-              param_5->v[0] = fVar3 * fVar5 * fVar16;
-              param_5->v[2] = fVar7 * fVar16 * fVar3;
-              param_5->v[1] = fVar6 * fVar16 * fVar3;
+              fVar3 = fVar6 * fVar16 * vEndVelocity->v[1] + fVar5 * fVar16 * vEndVelocity->v[0] +
+                      fVar7 * fVar16 * vEndVelocity->v[2];
+              vEndClipVelocity->v[0] = fVar3 * fVar5 * fVar16;
+              vEndClipVelocity->v[2] = fVar7 * fVar16 * fVar3;
+              vEndClipVelocity->v[1] = fVar6 * fVar16 * fVar3;
               paVar8 = g_pPhys;
-              pfVar12 = param_2->v + 2;
+              pfVar12 = planes->v + 2;
               uVar18 = local_100.v[2];
               uVar19 = local_100.v[1];
               uVar20 = local_100.v[0];
@@ -825,7 +827,7 @@ AIPhys_ClipVelocityToAllPlanes
           iVar11 = iVar11 + 1;
           lVar15 = lVar15 + 1;
           pfVar9 = pfVar9 + 3;
-          if (param_1 <= iVar11) {
+          if (iNumPlanes <= iVar11) {
             fVar21 = (g_pPhys->vVelocity).v[0];
             fVar22 = (g_pPhys->vVelocity).v[1];
             fVar24 = (g_pPhys->vVelocity).v[2];
@@ -839,9 +841,9 @@ AIPhys_ClipVelocityToAllPlanes
             (paVar8->vVelocity).v[0] = (float)uVar20;
             (paVar8->vVelocity).v[1] = (float)uVar19;
             (paVar8->vVelocity).v[2] = (float)uVar18;
-            param_4->v[0] = param_5->v[0];
-            param_4->v[1] = param_5->v[1];
-            param_4->v[2] = param_5->v[2];
+            vEndVelocity->v[0] = vEndClipVelocity->v[0];
+            vEndVelocity->v[1] = vEndClipVelocity->v[1];
+            vEndVelocity->v[2] = vEndClipVelocity->v[2];
             return true;
           }
         } while( true );
@@ -883,8 +885,8 @@ AIPhys_ClipVelocityToAllPlanes
 
 SlideMoveResult __cdecl
 AIPhys_ClipAgainstCharacters
-          (int param_1,int param_2,vec3_t *param_3,bool *param_4,float param_5,vec3_t *param_6,
-          vec3_t *param_7)
+          (int gravity,int iNumPlanes,vec3_t *planes,bool *isWalkable,float fTimeLeft,
+          vec3_t *vEndVelocity,vec3_t *pointOnNavmesh)
 
 {
   uint *puVar1;
@@ -897,24 +899,24 @@ AIPhys_ClipAgainstCharacters
   actor_physics_t *paVar8;
   bool bVar9;
   ushort uVar10;
-  ThreadContext TVar11;
-  void *pvVar12;
-  float *pfVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  vec3_t *pvVar16;
-  longlong lVar17;
-  uint uVar18;
-  vec4_t *pvVar19;
-  char *pcVar21;
-  uint uVar22;
-  SlideMoveResult SVar23;
-  ulonglong uVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
+  ThreadContext threadContext;
+  void *pvVar11;
+  float *pfVar12;
+  uint contentmask;
+  ulonglong uVar13;
+  vec3_t *pointOnGroundTrace;
+  longlong lVar14;
+  uint uVar15;
+  vec4_t *color;
+  char *text;
+  uint uVar17;
+  SlideMoveResult SVar18;
+  ulonglong uVar19;
+  float fVar20;
+  float fVar21;
+  float scale;
+  float fVar22;
+  float fVar23;
   undefined1 auStackY_1a8 [32];
   int local_164;
   float *local_150;
@@ -922,37 +924,40 @@ AIPhys_ClipAgainstCharacters
   trace_t local_128;
   vec3_t local_c8;
   ulonglong local_b8;
-  ulonglong uVar20;
+  ulonglong uVar16;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  uVar14 = g_apl.iTraceMask & 0x2004000;
-  lVar17 = (longlong)param_2;
-  bVar9 = AIPhys_ClipVelocityToAllPlanes(param_2,param_3,param_4,param_6,&local_c8);
+  contentmask = g_apl.iTraceMask & 0x2004000;
+  lVar14 = (longlong)iNumPlanes;
+  bVar9 = AIPhys_ClipVelocityToAllPlanes(iNumPlanes,planes,isWalkable,vEndVelocity,&local_c8);
   if (bVar9) {
-    local_150 = (float *)((longlong)param_3 + lVar17 * 0xc + 8);
-    uVar24 = 0;
-    fVar26 = 0.99;
-    fVar27 = 0.3;
-    fVar28 = 0.01;
-    fVar29 = 1.0;
-    fVar25 = 0.0;
-    pvVar16 = &g_pPhys->vOrigin;
-    uVar15 = uVar24;
-    local_164 = param_2;
+    local_150 = (float *)((longlong)planes + lVar14 * 0xc + 8);
+    uVar19 = 0;
+    fVar21 = 0.99;
+    scale = 0.3;
+    fVar22 = 0.01;
+    fVar23 = 1.0;
+    fVar20 = 0.0;
+    pointOnGroundTrace = &g_pPhys->vOrigin;
+    uVar13 = uVar19;
+    local_164 = iNumPlanes;
     do {
       pdVar7 = DCONST_DVARBOOL_ai_showNavPhysics;
-      uVar22 = (uint)uVar15;
-      fVar3 = pvVar16[1].v[0];
+      uVar17 = (uint)uVar13;
+      fVar3 = pointOnGroundTrace[1].v[0];
       if (SQRT(fVar3 * fVar3 +
-               *(float *)((longlong)pvVar16 + 0x10) * *(float *)((longlong)pvVar16 + 0x10) +
-               *(float *)((longlong)pvVar16 + 0x14) * *(float *)((longlong)pvVar16 + 0x14)) < fVar28
-         ) {
-        DropPointToGroundPlane(param_7,pvVar16,pvVar16);
+               *(float *)((longlong)pointOnGroundTrace + 0x10) *
+               *(float *)((longlong)pointOnGroundTrace + 0x10) +
+               *(float *)((longlong)pointOnGroundTrace + 0x14) *
+               *(float *)((longlong)pointOnGroundTrace + 0x14)) < fVar22) {
+        DropPointToGroundPlane(pointOnNavmesh,pointOnGroundTrace,pointOnGroundTrace);
         return SLIDEMOVE_COMPLETE;
       }
-      local_138.v[0] = fVar3 * param_5 + param_7->v[0];
-      local_138.v[1] = param_5 * *(float *)((longlong)pvVar16 + 0x10) + param_7->v[1];
-      local_138.v[2] = param_5 * *(float *)((longlong)pvVar16 + 0x14) + param_7->v[2];
+      local_138.v[0] = fVar3 * fTimeLeft + pointOnNavmesh->v[0];
+      local_138.v[1] =
+           fTimeLeft * *(float *)((longlong)pointOnGroundTrace + 0x10) + pointOnNavmesh->v[1];
+      local_138.v[2] =
+           fTimeLeft * *(float *)((longlong)pointOnGroundTrace + 0x14) + pointOnNavmesh->v[2];
       if (DCONST_DVARBOOL_ai_showNavPhysics == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -961,29 +966,29 @@ AIPhys_ClipAgainstCharacters
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ai_showNavPhysics);
       if ((pdVar7->current).enabled != false) {
-        if (uVar22 == 0) {
-          pvVar19 = &colorLtGreen;
+        if (uVar17 == 0) {
+          color = &colorLtGreen;
 LAB_1411cf000:
-          G_DebugLineWithDuration(param_7,&local_138,pvVar19,0,1);
+          G_DebugLineWithDuration(pointOnNavmesh,&local_138,color,0,1);
         }
         else {
-          if (uVar22 == 1) {
-            pvVar19 = &colorYellowHeat;
+          if (uVar17 == 1) {
+            color = &colorYellowHeat;
             goto LAB_1411cf000;
           }
-          if (uVar22 == 2) {
-            pvVar19 = &colorRedHeat;
+          if (uVar17 == 2) {
+            color = &colorRedHeat;
             goto LAB_1411cf000;
           }
         }
-        pcVar21 = "distclip";
+        text = "distclip";
         if (g_pPhys->navPhysicsState == NAVPHYS_NOCLIP) {
-          pcVar21 = "noclip";
+          text = "noclip";
         }
-        G_Main_AddDebugString(param_7,&colorLtGreen,fVar27,pcVar21);
+        G_Main_AddDebugString(pointOnNavmesh,&colorLtGreen,scale,text);
       }
-      pvVar12 = Sys_GetValue(0);
-      puVar1 = (uint *)((longlong)pvVar12 + 0x3120);
+      pvVar11 = Sys_GetValue(0);
+      puVar1 = (uint *)((longlong)pvVar11 + 0x3120);
       if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1003,8 +1008,8 @@ LAB_1411cf000:
                            "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                           );
       }
-      puVar2 = (ulonglong *)((longlong)pvVar12 + 0x828);
-      if (*puVar2 < (longlong)pvVar12 + 0x28U) {
+      puVar2 = (ulonglong *)((longlong)pvVar11 + 0x828);
+      if (*puVar2 < (longlong)pvVar11 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                            ASSERT_TYPE_ASSERT,
@@ -1018,37 +1023,39 @@ LAB_1411cf000:
                            "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
       }
       *(uint **)*puVar2 = puVar1;
-      if (*puVar2 <= (longlong)pvVar12 + 0x28U) {
+      if (*puVar2 <= (longlong)pvVar11 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                            ASSERT_TYPE_ASSERT,
                            "( prof_stack->prof_ppStack > prof_stack->prof_pStack )","%s");
       }
       uVar4 = rdtsc();
-      *(int *)((longlong)pvVar12 + (longlong)(int)*puVar1 * 4 + 0x3128) = (int)uVar4;
+      *(int *)((longlong)pvVar11 + (longlong)(int)*puVar1 * 4 + 0x3128) = (int)uVar4;
       bVar9 = Sys_HasValidCurrentThreadContext();
       if (bVar9) {
-        TVar11 = Sys_GetCurrentThreadContext();
+        threadContext = Sys_GetCurrentThreadContext();
       }
       else {
-        TVar11 = THREAD_CONTEXT_COUNT;
+        threadContext = THREAD_CONTEXT_COUNT;
       }
-      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar11,0x106,(char *)0x0,0);
-      AIPhys_CharacterTrace(&local_128,param_7,&local_138,&g_pPhys->bounds,g_pPhys->iEntNum,uVar14);
+      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x106,(char *)0x0,0);
+      AIPhys_CharacterTrace
+                (&local_128,pointOnNavmesh,&local_138,&g_pPhys->bounds,g_pPhys->iEntNum,contentmask)
+      ;
       Profile_EndInternal((double *)0x0);
-      pvVar16 = &g_pPhys->vOrigin;
-      if (local_128.fraction == fVar29) {
-        param_7->v[0] = local_138.v[0];
-        param_7->v[2] = local_138.v[2];
-        param_7->v[1] = local_138.v[1];
+      pointOnGroundTrace = &g_pPhys->vOrigin;
+      if (local_128.fraction == fVar23) {
+        pointOnNavmesh->v[0] = local_138.v[0];
+        pointOnNavmesh->v[2] = local_138.v[2];
+        pointOnNavmesh->v[1] = local_138.v[1];
         break;
       }
       if (local_128.startsolid != false) {
         (g_pPhys->vVelocity).v[2] = 0.0;
-        if ((uVar22 == 0) && (g_apl.groundTrace.startsolid != false)) {
+        if ((uVar17 == 0) && (g_apl.groundTrace.startsolid != false)) {
           return SLIDEMOVE_FAIL;
         }
-        DropPointToGroundPlane(param_7,pvVar16,pvVar16);
+        DropPointToGroundPlane(pointOnNavmesh,pointOnGroundTrace,pointOnGroundTrace);
         if (g_pPhys->iHitEntnum == 0x7ff) {
           uVar10 = Trace_GetEntityHitId(&local_128);
           paVar8 = g_pPhys;
@@ -1061,25 +1068,26 @@ LAB_1411cf000:
         return SLIDEMOVE_CLIPPED;
       }
       g_pPhys->bDeflected = '\x01';
-      if (((local_128.walkable == false) && (((actor_physics_t *)pvVar16)->iHitEntnum == 0x7ff)) &&
-         ((local_128.normal.v[0] != fVar25 || (local_128.normal.v[1] != fVar25)))) {
+      if (((local_128.walkable == false) &&
+          (((actor_physics_t *)pointOnGroundTrace)->iHitEntnum == 0x7ff)) &&
+         ((local_128.normal.v[0] != fVar20 || (local_128.normal.v[1] != fVar20)))) {
         uVar10 = Trace_GetEntityHitId(&local_128);
         paVar8 = g_pPhys;
         g_pPhys->iHitEntnum = (uint)uVar10;
-        (paVar8->vHitOrigin).v[0] = param_7->v[0];
-        (paVar8->vHitOrigin).v[1] = param_7->v[1];
-        (paVar8->vHitOrigin).v[2] = param_7->v[2];
+        (paVar8->vHitOrigin).v[0] = pointOnNavmesh->v[0];
+        (paVar8->vHitOrigin).v[1] = pointOnNavmesh->v[1];
+        (paVar8->vHitOrigin).v[2] = pointOnNavmesh->v[2];
         (paVar8->vHitNormal).v[0] = local_128.normal.v[0];
         (paVar8->vHitNormal).v[1] = local_128.normal.v[1];
         (paVar8->vHitNormal).v[2] = local_128.normal.v[2];
         paVar8->bStuck = '\0';
       }
-      fVar3 = (local_138.v[0] - param_7->v[0]) * local_128.fraction + param_7->v[0];
-      fVar5 = (local_138.v[1] - param_7->v[1]) * local_128.fraction + param_7->v[1];
-      fVar6 = (local_138.v[2] - param_7->v[2]) * local_128.fraction + param_7->v[2];
-      param_7->v[2] = fVar6;
-      param_7->v[0] = fVar3;
-      param_7->v[1] = fVar5;
+      fVar3 = (local_138.v[0] - pointOnNavmesh->v[0]) * local_128.fraction + pointOnNavmesh->v[0];
+      fVar5 = (local_138.v[1] - pointOnNavmesh->v[1]) * local_128.fraction + pointOnNavmesh->v[1];
+      fVar6 = (local_138.v[2] - pointOnNavmesh->v[2]) * local_128.fraction + pointOnNavmesh->v[2];
+      pointOnNavmesh->v[2] = fVar6;
+      pointOnNavmesh->v[0] = fVar3;
+      pointOnNavmesh->v[1] = fVar5;
       if (((((uint)fVar3 & 0x7f800000) == 0x7f800000) || (((uint)fVar5 & 0x7f800000) == 0x7f800000))
          || (((uint)fVar6 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
@@ -1092,78 +1100,78 @@ LAB_1411cf000:
       if (uVar10 != 0x7ff) {
         AIPhys_AddTouchEnt((uint)uVar10);
       }
-      pvVar16 = &g_pPhys->vOrigin;
-      param_5 = param_5 - param_5 * local_128.fraction;
+      pointOnGroundTrace = &g_pPhys->vOrigin;
+      fTimeLeft = fTimeLeft - fTimeLeft * local_128.fraction;
       g_pPhys->bDeflected = '\x01';
       if (4 < local_164) {
-        *(undefined8 *)&((actor_physics_t *)pvVar16)->vVelocity = 0;
-        (((actor_physics_t *)pvVar16)->vVelocity).v[2] = 0.0;
+        *(undefined8 *)&((actor_physics_t *)pointOnGroundTrace)->vVelocity = 0;
+        (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[2] = 0.0;
 LAB_1411cf54f:
-        DropPointToGroundPlane(param_7,pvVar16,pvVar16);
+        DropPointToGroundPlane(pointOnNavmesh,pointOnGroundTrace,pointOnGroundTrace);
         return SLIDEMOVE_CLIPPED;
       }
-      uVar18 = 0;
-      if (0 < lVar17) {
-        pfVar13 = param_3->v + 2;
-        uVar15 = uVar24;
-        uVar20 = uVar24;
+      uVar15 = 0;
+      if (0 < lVar14) {
+        pfVar12 = planes->v + 2;
+        uVar13 = uVar19;
+        uVar16 = uVar19;
         do {
-          uVar18 = (uint)uVar20;
-          if (fVar26 < local_128.normal.v[1] * pfVar13[-1] + local_128.normal.v[0] * pfVar13[-2] +
-                       local_128.normal.v[2] * *pfVar13) {
-            if (((local_128.fraction == fVar25) &&
-                (((actor_physics_t *)pvVar16)->iHitEntnum == 0x7ff)) &&
-               ((local_128.normal.v[0] != fVar25 || (local_128.normal.v[1] != fVar25)))) {
-              (((actor_physics_t *)pvVar16)->vHitOrigin).v[0] = param_7->v[0];
-              (((actor_physics_t *)pvVar16)->vHitOrigin).v[1] = param_7->v[1];
-              (((actor_physics_t *)pvVar16)->vHitOrigin).v[2] = param_7->v[2];
-              (((actor_physics_t *)pvVar16)->vHitNormal).v[0] = local_128.normal.v[0];
-              (((actor_physics_t *)pvVar16)->vHitNormal).v[1] = local_128.normal.v[1];
-              (((actor_physics_t *)pvVar16)->vHitNormal).v[2] = local_128.normal.v[2];
-              ((actor_physics_t *)pvVar16)->bStuck = '\0';
+          uVar15 = (uint)uVar16;
+          if (fVar21 < local_128.normal.v[1] * pfVar12[-1] + local_128.normal.v[0] * pfVar12[-2] +
+                       local_128.normal.v[2] * *pfVar12) {
+            if (((local_128.fraction == fVar20) &&
+                (((actor_physics_t *)pointOnGroundTrace)->iHitEntnum == 0x7ff)) &&
+               ((local_128.normal.v[0] != fVar20 || (local_128.normal.v[1] != fVar20)))) {
+              (((actor_physics_t *)pointOnGroundTrace)->vHitOrigin).v[0] = pointOnNavmesh->v[0];
+              (((actor_physics_t *)pointOnGroundTrace)->vHitOrigin).v[1] = pointOnNavmesh->v[1];
+              (((actor_physics_t *)pointOnGroundTrace)->vHitOrigin).v[2] = pointOnNavmesh->v[2];
+              (((actor_physics_t *)pointOnGroundTrace)->vHitNormal).v[0] = local_128.normal.v[0];
+              (((actor_physics_t *)pointOnGroundTrace)->vHitNormal).v[1] = local_128.normal.v[1];
+              (((actor_physics_t *)pointOnGroundTrace)->vHitNormal).v[2] = local_128.normal.v[2];
+              ((actor_physics_t *)pointOnGroundTrace)->bStuck = '\0';
             }
-            (((actor_physics_t *)pvVar16)->vVelocity).v[0] =
-                 local_128.normal.v[0] + (((actor_physics_t *)pvVar16)->vVelocity).v[0];
-            (((actor_physics_t *)pvVar16)->vVelocity).v[1] =
-                 local_128.normal.v[1] + (((actor_physics_t *)pvVar16)->vVelocity).v[1];
-            (((actor_physics_t *)pvVar16)->vVelocity).v[2] =
-                 local_128.normal.v[2] + (((actor_physics_t *)pvVar16)->vVelocity).v[2];
+            (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[0] =
+                 local_128.normal.v[0] + (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[0];
+            (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[1] =
+                 local_128.normal.v[1] + (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[1];
+            (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[2] =
+                 local_128.normal.v[2] + (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[2];
             break;
           }
-          uVar18 = uVar18 + 1;
-          uVar20 = (ulonglong)uVar18;
           uVar15 = uVar15 + 1;
-          pfVar13 = pfVar13 + 3;
-        } while ((longlong)uVar15 < lVar17);
+          uVar16 = (ulonglong)uVar15;
+          uVar13 = uVar13 + 1;
+          pfVar12 = pfVar12 + 3;
+        } while ((longlong)uVar13 < lVar14);
       }
-      if (local_164 <= (int)uVar18) {
+      if (local_164 <= (int)uVar15) {
         local_164 = local_164 + 1;
         local_150[-2] = local_128.normal.v[0];
         local_150[-1] = local_128.normal.v[1];
         *local_150 = local_128.normal.v[2];
-        param_4[lVar17] = false;
+        isWalkable[lVar14] = false;
         local_150 = local_150 + 3;
-        lVar17 = lVar17 + 1;
-        bVar9 = AIPhys_ClipVelocityToAllPlanes(local_164,param_3,param_4,param_6,&local_c8);
-        pvVar16 = &g_pPhys->vOrigin;
+        lVar14 = lVar14 + 1;
+        bVar9 = AIPhys_ClipVelocityToAllPlanes(local_164,planes,isWalkable,vEndVelocity,&local_c8);
+        pointOnGroundTrace = &g_pPhys->vOrigin;
         if (!bVar9) goto LAB_1411cf54f;
       }
-      uVar22 = uVar22 + 1;
-      uVar15 = (ulonglong)uVar22;
-    } while ((int)uVar22 < 4);
-    if (param_1 != 0) {
-      pvVar16[1].v[0] = param_6->v[0];
-      *(float *)((longlong)pvVar16 + 0x10) = param_6->v[1];
-      *(float *)((longlong)pvVar16 + 0x14) = param_6->v[2];
+      uVar17 = uVar17 + 1;
+      uVar13 = (ulonglong)uVar17;
+    } while ((int)uVar17 < 4);
+    if (gravity != 0) {
+      pointOnGroundTrace[1].v[0] = vEndVelocity->v[0];
+      *(float *)((longlong)pointOnGroundTrace + 0x10) = vEndVelocity->v[1];
+      *(float *)((longlong)pointOnGroundTrace + 0x14) = vEndVelocity->v[2];
     }
-    DropPointToGroundPlane(param_7,pvVar16,pvVar16);
-    SVar23 = (SlideMoveResult)(uVar22 != 0);
+    DropPointToGroundPlane(pointOnNavmesh,pointOnGroundTrace,pointOnGroundTrace);
+    SVar18 = (SlideMoveResult)(uVar17 != 0);
   }
   else {
-    DropPointToGroundPlane(param_7,&g_pPhys->vOrigin,&g_pPhys->vOrigin);
-    SVar23 = SLIDEMOVE_CLIPPED;
+    DropPointToGroundPlane(pointOnNavmesh,&g_pPhys->vOrigin,&g_pPhys->vOrigin);
+    SVar18 = SLIDEMOVE_CLIPPED;
   }
-  return SVar23;
+  return SVar18;
 }
 
 
@@ -1233,56 +1241,56 @@ LAB_1411cf54f:
 
 SlideMoveResult __cdecl
 AIPhys_ClipAgainstCharactersAndMesh
-          (int param_1,int param_2,vec3_t *param_3,bool *param_4,float param_5,vec3_t *param_6,
-          vec3_t *param_7)
+          (int gravity,int iNumPlanes,vec3_t *planes,bool *isWalkable,float fTimeLeft,
+          vec3_t *vEndVelocity,vec3_t *pointOnNavmesh)
 
 {
-  nav_space_s *pnVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
+  nav_space_s *pSpace;
+  float fVar1;
+  undefined1 auVar2 [16];
+  undefined4 uVar3;
   undefined4 uVar4;
   undefined4 uVar5;
   undefined4 uVar6;
   undefined4 uVar7;
-  undefined4 uVar8;
-  undefined1 uVar9;
-  undefined3 uVar11;
-  dvar_t *pdVar12;
-  actor_physics_t *paVar13;
-  bool bVar14;
-  ushort uVar15;
-  AINavLayer AVar16;
-  uint uVar17;
-  AINavigator *pAVar18;
+  undefined1 uVar8;
+  undefined3 uVar10;
+  dvar_t *pdVar11;
+  actor_physics_t *paVar12;
+  bool bVar13;
+  ushort uVar14;
+  AINavLayer layer;
+  uint contentmask;
+  AINavigator *pNav;
   AINavigator2D *this;
-  PathSpec *pPVar19;
-  AreaHandle *pAVar20;
-  float *pfVar21;
-  ulonglong uVar22;
-  vec3_t *pvVar23;
+  PathSpec *pPVar15;
+  AreaHandle *hHintArea;
+  float *pfVar16;
+  ulonglong uVar17;
+  vec3_t *pointOnGroundTrace;
+  SlideMoveResult SVar18;
+  uint uVar19;
+  vec4_t *color;
+  char *text;
+  uint uVar21;
+  int iVar22;
+  ulonglong uVar23;
   SlideMoveResult SVar24;
-  uint uVar25;
-  vec4_t *pvVar26;
-  char *pcVar28;
-  uint uVar29;
-  int iVar30;
-  ulonglong uVar31;
-  SlideMoveResult SVar32;
-  ulonglong uVar33;
-  ulonglong uVar34;
-  float fVar35;
-  float fVar36;
-  float fVar37;
-  undefined1 auVar38 [16];
-  float fVar39;
-  float fVar40;
-  float fVar41;
-  undefined4 uVar42;
-  undefined4 uVar43;
-  undefined4 uVar44;
-  undefined1 auVar45 [64];
-  undefined1 auVar46 [64];
-  float fVar47;
+  ulonglong uVar25;
+  ulonglong uVar26;
+  float fVar27;
+  float fVar28;
+  float fVar29;
+  undefined1 auVar30 [16];
+  float fVar31;
+  float fVar32;
+  float fVar33;
+  undefined4 uVar34;
+  undefined4 uVar35;
+  undefined4 uVar36;
+  undefined1 auVar37 [64];
+  undefined1 auVar38 [64];
+  float min;
   undefined1 auStackY_378 [32];
   float *local_318;
   AreaHandle local_2f8;
@@ -1302,22 +1310,22 @@ AIPhys_ClipAgainstCharactersAndMesh
   vec3_t local_108;
   vec3_t local_f8;
   ulonglong local_e8;
-  undefined4 uVar10;
-  ulonglong uVar27;
+  undefined4 uVar9;
+  ulonglong uVar20;
   
   local_2e8 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_378;
-  uVar31 = (ulonglong)param_2;
+  uVar23 = (ulonglong)iNumPlanes;
   bfx::AreaHandle::AreaHandle(&local_208.m_hEndArea);
-  uVar33 = 0;
-  SVar24 = SLIDEMOVE_COMPLETE;
+  uVar25 = 0;
+  SVar18 = SLIDEMOVE_COMPLETE;
   local_1b8.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
   local_1b8.m_obstacleBlockageFlags = 0xffffffff;
   local_1b8.m_areaUsageFlags = 0xffffffff;
   local_1b8.m_areaPenaltyFlags = 0xffffffff;
   local_1b8.m_linkUsageFlags = 0xffffffff;
   local_1b8._20_4_ = local_1b8._20_4_ & 0xffffff00;
-  fVar47 = 0.0;
+  min = 0.0;
   local_1b8.m_pathSharingPenalty = 0.0;
   local_1b8.m_maxPathSharingPenalty = 0.0;
   local_1b8._32_8_ = (ulonglong)local_1b8.m_penaltyTable.m_mode << 0x20;
@@ -1329,81 +1337,82 @@ AIPhys_ClipAgainstCharactersAndMesh
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  pAVar18 = AICommonInterface::GetNavigator((AICommonInterface *)local_2d8.m_pAI);
-  if (pAVar18 == (AINavigator *)0x0) {
+  pNav = AICommonInterface::GetNavigator((AICommonInterface *)local_2d8.m_pAI);
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x2c7,
                        ASSERT_TYPE_ASSERT,"( pNavigator )","%s");
   }
-  AVar16 = Nav_GetLayer(pAVar18);
-  pnVar1 = pAVar18->m_pSpace;
-  if (pnVar1 == (nav_space_s *)0x0) {
+  layer = Nav_GetLayer(pNav);
+  pSpace = pNav->m_pSpace;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x2cd,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  this = (AINavigator2D *)(**(code **)(pAVar18->_padding_ + 0x250))(pAVar18);
+  this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
   if (this == (AINavigator2D *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x2d1,
                        ASSERT_TYPE_ASSERT,"( pNav2D )","%s");
   }
-  pPVar19 = AINavigator2D::GetPathSpec(this);
-  uVar4 = pPVar19->m_obstacleMode;
-  uVar5 = pPVar19->m_obstacleBlockageFlags;
-  uVar6 = pPVar19->m_areaUsageFlags;
-  uVar7 = pPVar19->m_areaPenaltyFlags;
-  uVar8 = pPVar19->m_linkUsageFlags;
-  uVar9 = pPVar19->m_usePathSharingPenalty;
-  uVar11 = *(undefined3 *)&pPVar19->field_0x15;
-  uVar10 = CONCAT31(uVar11,uVar9);
-  local_1b8.m_pathSharingPenalty = pPVar19->m_pathSharingPenalty;
-  local_1b8.m_maxPathSharingPenalty = pPVar19->m_maxPathSharingPenalty;
-  local_1b8.m_maxSearchDist = pPVar19->m_maxSearchDist;
-  local_1b8.m_penaltyTable.m_mode = (pPVar19->m_penaltyTable).m_mode;
+  pPVar15 = AINavigator2D::GetPathSpec(this);
+  uVar3 = pPVar15->m_obstacleMode;
+  uVar4 = pPVar15->m_obstacleBlockageFlags;
+  uVar5 = pPVar15->m_areaUsageFlags;
+  uVar6 = pPVar15->m_areaPenaltyFlags;
+  uVar7 = pPVar15->m_linkUsageFlags;
+  uVar8 = pPVar15->m_usePathSharingPenalty;
+  uVar10 = *(undefined3 *)&pPVar15->field_0x15;
+  uVar9 = CONCAT31(uVar10,uVar8);
+  local_1b8.m_pathSharingPenalty = pPVar15->m_pathSharingPenalty;
+  local_1b8.m_maxPathSharingPenalty = pPVar15->m_maxPathSharingPenalty;
+  local_1b8.m_maxSearchDist = pPVar15->m_maxSearchDist;
+  local_1b8.m_penaltyTable.m_mode = (pPVar15->m_penaltyTable).m_mode;
   local_1b8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-       *(undefined8 *)(pPVar19->m_penaltyTable).m_perFlagPenalties;
+       *(undefined8 *)(pPVar15->m_penaltyTable).m_perFlagPenalties;
   local_1b8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-       *(undefined8 *)((pPVar19->m_penaltyTable).m_perFlagPenalties + 8);
+       *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 8);
   local_1b8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-       *(undefined8 *)((pPVar19->m_penaltyTable).m_perFlagPenalties + 0x10);
+       *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x10);
   local_1b8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-       *(undefined8 *)((pPVar19->m_penaltyTable).m_perFlagPenalties + 0x18);
-  local_1b8._72_8_ = *(undefined8 *)&(pPVar19->m_penaltyTable).m_fixedPointDenominator;
-  local_1b8.m_obstacleMode = uVar4;
-  local_1b8.m_obstacleBlockageFlags = uVar5;
-  local_1b8.m_areaUsageFlags = uVar6;
-  local_1b8.m_areaPenaltyFlags = uVar7;
-  local_1b8.m_linkUsageFlags = uVar8;
-  local_1b8._20_4_ = uVar10;
+       *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x18);
+  local_1b8._72_8_ = *(undefined8 *)&(pPVar15->m_penaltyTable).m_fixedPointDenominator;
+  local_1b8.m_obstacleMode = uVar3;
+  local_1b8.m_obstacleBlockageFlags = uVar4;
+  local_1b8.m_areaUsageFlags = uVar5;
+  local_1b8.m_areaPenaltyFlags = uVar6;
+  local_1b8.m_linkUsageFlags = uVar7;
+  local_1b8._20_4_ = uVar9;
   bfx::AreaHandle::AreaHandle(&local_2f8);
-  Nav_GetSpaceUp(pnVar1,&local_108);
-  uVar17 = g_apl.iTraceMask & 0x2004000;
-  bVar14 = AIPhys_ClipVelocityToAllPlanes(param_2,param_3,param_4,param_6,&local_f8);
-  if (bVar14) {
-    local_318 = (float *)((longlong)param_3 + uVar31 * 0xc + 8);
-    SVar32 = SLIDEMOVE_CLIPPED;
-    pvVar23 = &g_pPhys->vOrigin;
-    uVar22 = uVar33;
-    uVar34 = uVar31;
+  Nav_GetSpaceUp(pSpace,&local_108);
+  contentmask = g_apl.iTraceMask & 0x2004000;
+  bVar13 = AIPhys_ClipVelocityToAllPlanes(iNumPlanes,planes,isWalkable,vEndVelocity,&local_f8);
+  if (bVar13) {
+    local_318 = (float *)((longlong)planes + uVar23 * 0xc + 8);
+    SVar24 = SLIDEMOVE_CLIPPED;
+    pointOnGroundTrace = &g_pPhys->vOrigin;
+    uVar17 = uVar25;
+    uVar26 = uVar23;
     do {
-      uVar29 = (uint)uVar22;
-      if (SQRT(pvVar23[1].v[0] * pvVar23[1].v[0] +
-               *(float *)((longlong)pvVar23 + 0x10) * *(float *)((longlong)pvVar23 + 0x10) +
-               *(float *)((longlong)pvVar23 + 0x14) * *(float *)((longlong)pvVar23 + 0x14)) < 0.01)
-      {
-        DropPointToGroundPlane(param_7,pvVar23,pvVar23);
+      uVar21 = (uint)uVar17;
+      if (SQRT(pointOnGroundTrace[1].v[0] * pointOnGroundTrace[1].v[0] +
+               *(float *)((longlong)pointOnGroundTrace + 0x10) *
+               *(float *)((longlong)pointOnGroundTrace + 0x10) +
+               *(float *)((longlong)pointOnGroundTrace + 0x14) *
+               *(float *)((longlong)pointOnGroundTrace + 0x14)) < 0.01) {
+        DropPointToGroundPlane(pointOnNavmesh,pointOnGroundTrace,pointOnGroundTrace);
         goto LAB_1411d0a13;
       }
-      pAVar20 = AINavigator2D::GetCurArea(this);
-      bVar14 = Nav_GetClosestVerticalPosWithHint
-                         (param_7,&local_108,AVar16,&pnVar1->hSpace,&local_1b8,&local_258,pAVar20,
-                          &local_2f8);
-      paVar13 = g_pPhys;
-      if (!bVar14) {
-        (g_pPhys->vOrigin).v[0] = param_5 * (g_pPhys->vVelocity).v[0] + (g_pPhys->vOrigin).v[0];
-        (paVar13->vOrigin).v[1] = param_5 * (paVar13->vVelocity).v[1] + (paVar13->vOrigin).v[1];
-        (paVar13->vOrigin).v[2] = param_5 * (paVar13->vVelocity).v[2] + (paVar13->vOrigin).v[2];
+      hHintArea = AINavigator2D::GetCurArea(this);
+      bVar13 = Nav_GetClosestVerticalPosWithHint
+                         (pointOnNavmesh,&local_108,layer,&pSpace->hSpace,&local_1b8,&local_258,
+                          hHintArea,&local_2f8);
+      paVar12 = g_pPhys;
+      if (!bVar13) {
+        (g_pPhys->vOrigin).v[0] = fTimeLeft * (g_pPhys->vVelocity).v[0] + (g_pPhys->vOrigin).v[0];
+        (paVar12->vOrigin).v[1] = fTimeLeft * (paVar12->vVelocity).v[1] + (paVar12->vOrigin).v[1];
+        (paVar12->vOrigin).v[2] = fTimeLeft * (paVar12->vVelocity).v[2] + (paVar12->vOrigin).v[2];
         goto LAB_1411d0a1c;
       }
       if (((((uint)local_258.v[0] & 0x7f800000) == 0x7f800000) ||
@@ -1415,13 +1424,13 @@ AIPhys_ClipAgainstCharactersAndMesh
                            "(!IS_NAN( closestVerticalPos[0] ) && !IS_NAN( closestVerticalPos[1] ) && !IS_NAN( closestVerticalPos[2] ))"
                            ,"%s\n\tActor_Physics: closestVerticalPos is NAN.");
       }
-      param_7->v[0] = local_258.v[0];
-      param_7->v[1] = local_258.v[1];
-      param_7->v[2] = local_258.v[2];
-      pdVar12 = DCONST_DVARBOOL_ai_showNavPhysics;
-      local_288.v[0] = param_5 * (g_pPhys->vVelocity).v[0] + local_258.v[0];
-      local_288.v[1] = param_5 * (g_pPhys->vVelocity).v[1] + local_258.v[1];
-      local_288.v[2] = param_5 * (g_pPhys->vVelocity).v[2] + local_258.v[2];
+      pointOnNavmesh->v[0] = local_258.v[0];
+      pointOnNavmesh->v[1] = local_258.v[1];
+      pointOnNavmesh->v[2] = local_258.v[2];
+      pdVar11 = DCONST_DVARBOOL_ai_showNavPhysics;
+      local_288.v[0] = fTimeLeft * (g_pPhys->vVelocity).v[0] + local_258.v[0];
+      local_288.v[1] = fTimeLeft * (g_pPhys->vVelocity).v[1] + local_258.v[1];
+      local_288.v[2] = fTimeLeft * (g_pPhys->vVelocity).v[2] + local_258.v[2];
       if (DCONST_DVARBOOL_ai_showNavPhysics == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1429,58 +1438,60 @@ AIPhys_ClipAgainstCharactersAndMesh
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ai_showNavPhysics);
-      if ((pdVar12->current).enabled != false) {
-        if (uVar29 == 0) {
-          pvVar26 = &colorLtGreen;
+      if ((pdVar11->current).enabled != false) {
+        if (uVar21 == 0) {
+          color = &colorLtGreen;
 LAB_1411cfe08:
-          G_DebugLineWithDuration(param_7,&local_288,pvVar26,0,1);
+          G_DebugLineWithDuration(pointOnNavmesh,&local_288,color,0,1);
         }
         else {
-          if (uVar29 == 1) {
-            pvVar26 = &colorYellowHeat;
+          if (uVar21 == 1) {
+            color = &colorYellowHeat;
             goto LAB_1411cfe08;
           }
-          if (uVar29 == 2) {
-            pvVar26 = &colorRedHeat;
+          if (uVar21 == 2) {
+            color = &colorRedHeat;
             goto LAB_1411cfe08;
           }
         }
-        pcVar28 = "distclip";
+        text = "distclip";
         if (g_pPhys->navPhysicsState == NAVPHYS_NOCLIP) {
-          pcVar28 = "noclip";
+          text = "noclip";
         }
-        G_Main_AddDebugString(param_7,&colorLtGreen,0.3,pcVar28);
+        G_Main_AddDebugString(pointOnNavmesh,&colorLtGreen,0.3,text);
       }
-      Nav_Trace(pnVar1,param_7,&local_288,AVar16,&local_1b8,&local_208);
+      Nav_Trace(pSpace,pointOnNavmesh,&local_288,layer,&local_1b8,&local_208);
       Profile_Begin(0x106);
-      AIPhys_CharacterTrace(&local_168,param_7,&local_288,&g_pPhys->bounds,g_pPhys->iEntNum,uVar17);
+      AIPhys_CharacterTrace
+                (&local_168,pointOnNavmesh,&local_288,&g_pPhys->bounds,g_pPhys->iEntNum,contentmask)
+      ;
       Profile_EndInternal((double *)0x0);
       if ((local_168.fraction == 1.0) && (local_208.m_bCollided == false)) {
-        param_7->v[0] = local_288.v[0];
-        param_7->v[1] = local_288.v[1];
-        param_7->v[2] = local_288.v[2];
-        pvVar23 = &g_pPhys->vOrigin;
+        pointOnNavmesh->v[0] = local_288.v[0];
+        pointOnNavmesh->v[1] = local_288.v[1];
+        pointOnNavmesh->v[2] = local_288.v[2];
+        pointOnGroundTrace = &g_pPhys->vOrigin;
         break;
       }
-      fVar35 = param_7->v[0];
-      fVar41 = (local_288.v[0] - fVar35) * local_168.fraction + fVar35;
-      fVar37 = param_7->v[1];
-      fVar36 = (local_288.v[1] - fVar37) * local_168.fraction + fVar37;
-      fVar40 = param_7->v[2];
-      fVar2 = (local_288.v[2] - fVar40) * local_168.fraction + fVar40;
-      fVar39 = SQRT((fVar37 - local_288.v[1]) * (fVar37 - local_288.v[1]) +
-                    (fVar35 - local_288.v[0]) * (fVar35 - local_288.v[0]) +
-                    (fVar40 - local_288.v[2]) * (fVar40 - local_288.v[2]));
+      fVar27 = pointOnNavmesh->v[0];
+      fVar33 = (local_288.v[0] - fVar27) * local_168.fraction + fVar27;
+      fVar29 = pointOnNavmesh->v[1];
+      fVar28 = (local_288.v[1] - fVar29) * local_168.fraction + fVar29;
+      fVar32 = pointOnNavmesh->v[2];
+      fVar1 = (local_288.v[2] - fVar32) * local_168.fraction + fVar32;
+      fVar31 = SQRT((fVar29 - local_288.v[1]) * (fVar29 - local_288.v[1]) +
+                    (fVar27 - local_288.v[0]) * (fVar27 - local_288.v[0]) +
+                    (fVar32 - local_288.v[2]) * (fVar32 - local_288.v[2]));
       if (((local_168.fraction < 1.0) &&
-          ((fVar37 - fVar36) * (fVar37 - fVar36) + (fVar35 - fVar41) * (fVar35 - fVar41) +
-           (fVar40 - fVar2) * (fVar40 - fVar2) < local_208.m_DistTraveled * local_208.m_DistTraveled
+          ((fVar29 - fVar28) * (fVar29 - fVar28) + (fVar27 - fVar33) * (fVar27 - fVar33) +
+           (fVar32 - fVar1) * (fVar32 - fVar1) < local_208.m_DistTraveled * local_208.m_DistTraveled
           )) || (local_208.m_bCollided == false)) {
-        param_7->v[0] = fVar41;
-        param_7->v[1] = fVar36;
-        param_7->v[2] = fVar2;
-        if (((((uint)fVar41 & 0x7f800000) == 0x7f800000) ||
-            (((uint)fVar36 & 0x7f800000) == 0x7f800000)) ||
-           (((uint)fVar2 & 0x7f800000) == 0x7f800000)) {
+        pointOnNavmesh->v[0] = fVar33;
+        pointOnNavmesh->v[1] = fVar28;
+        pointOnNavmesh->v[2] = fVar1;
+        if (((((uint)fVar33 & 0x7f800000) == 0x7f800000) ||
+            (((uint)fVar28 & 0x7f800000) == 0x7f800000)) ||
+           (((uint)fVar1 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x335,
                              ASSERT_TYPE_ASSERT,
@@ -1490,136 +1501,140 @@ LAB_1411cfe08:
         local_278.v[0] = local_168.normal.v[0];
         local_278.v[1] = local_168.normal.v[1];
         local_278.v[2] = local_168.normal.v[2];
-        uVar42 = local_168.normal.v[1];
-        uVar43 = local_168.normal.v[0];
-        uVar44 = local_168.normal.v[2];
-        fVar35 = local_168.fraction;
+        uVar34 = local_168.normal.v[1];
+        uVar35 = local_168.normal.v[0];
+        uVar36 = local_168.normal.v[2];
+        fVar27 = local_168.fraction;
         Trace_GetEntityHitId(&local_168);
-        paVar13 = g_pPhys;
+        paVar12 = g_pPhys;
         if (local_168.startsolid != false) {
           (g_pPhys->vVelocity).v[2] = 0.0;
-          if ((uVar29 == 0) && (g_apl.groundTrace.startsolid != (bool)(char)uVar22)) {
-            SVar24 = SLIDEMOVE_FAIL;
+          if ((uVar21 == 0) && (g_apl.groundTrace.startsolid != (bool)(char)uVar17)) {
+            SVar18 = SLIDEMOVE_FAIL;
           }
           else {
-            DropPointToGroundPlane(param_7,&paVar13->vOrigin,&paVar13->vOrigin);
-            SVar24 = SVar32;
+            DropPointToGroundPlane(pointOnNavmesh,&paVar12->vOrigin,&paVar12->vOrigin);
+            SVar18 = SVar24;
             if (g_pPhys->iHitEntnum == 0x7ff) {
-              uVar15 = Trace_GetEntityHitId(&local_168);
-              paVar13 = g_pPhys;
-              g_pPhys->iHitEntnum = (uint)uVar15;
-              (paVar13->vHitOrigin).v[0] = (paVar13->vOrigin).v[0];
-              (paVar13->vHitOrigin).v[1] = (paVar13->vOrigin).v[1];
-              (paVar13->vHitOrigin).v[2] = (paVar13->vOrigin).v[2];
-              paVar13->bStuck = '\x01';
+              uVar14 = Trace_GetEntityHitId(&local_168);
+              paVar12 = g_pPhys;
+              g_pPhys->iHitEntnum = (uint)uVar14;
+              (paVar12->vHitOrigin).v[0] = (paVar12->vOrigin).v[0];
+              (paVar12->vHitOrigin).v[1] = (paVar12->vOrigin).v[1];
+              (paVar12->vHitOrigin).v[2] = (paVar12->vOrigin).v[2];
+              paVar12->bStuck = '\x01';
             }
           }
           goto LAB_1411d0a1c;
         }
         g_pPhys->bDeflected = '\x01';
-        if (((local_168.walkable == false) && (paVar13->iHitEntnum == 0x7ff)) &&
-           ((local_168.normal.v[0] != fVar47 || (local_168.normal.v[1] != fVar47)))) {
-          uVar15 = Trace_GetEntityHitId(&local_168);
-          paVar13 = g_pPhys;
-          g_pPhys->iHitEntnum = (uint)uVar15;
-          (paVar13->vHitOrigin).v[0] = param_7->v[0];
-          (paVar13->vHitOrigin).v[1] = param_7->v[1];
-          (paVar13->vHitOrigin).v[2] = param_7->v[2];
-          (paVar13->vHitNormal).v[0] = local_168.normal.v[0];
-          (paVar13->vHitNormal).v[1] = local_168.normal.v[1];
-          (paVar13->vHitNormal).v[2] = local_168.normal.v[2];
-          paVar13->bStuck = '\0';
+        if (((local_168.walkable == false) && (paVar12->iHitEntnum == 0x7ff)) &&
+           ((local_168.normal.v[0] != min || (local_168.normal.v[1] != min)))) {
+          uVar14 = Trace_GetEntityHitId(&local_168);
+          paVar12 = g_pPhys;
+          g_pPhys->iHitEntnum = (uint)uVar14;
+          (paVar12->vHitOrigin).v[0] = pointOnNavmesh->v[0];
+          (paVar12->vHitOrigin).v[1] = pointOnNavmesh->v[1];
+          (paVar12->vHitOrigin).v[2] = pointOnNavmesh->v[2];
+          (paVar12->vHitNormal).v[0] = local_168.normal.v[0];
+          (paVar12->vHitNormal).v[1] = local_168.normal.v[1];
+          (paVar12->vHitNormal).v[2] = local_168.normal.v[2];
+          paVar12->bStuck = '\0';
         }
-        uVar15 = Trace_GetEntityHitId(&local_168);
-        if (uVar15 != 0x7ff) {
-          AIPhys_AddTouchEnt((uint)uVar15);
+        uVar14 = Trace_GetEntityHitId(&local_168);
+        if (uVar14 != 0x7ff) {
+          AIPhys_AddTouchEnt((uint)uVar14);
         }
 LAB_1411d0748:
-        pvVar23 = &g_pPhys->vOrigin;
-        param_5 = param_5 - fVar35 * param_5;
+        pointOnGroundTrace = &g_pPhys->vOrigin;
+        fTimeLeft = fTimeLeft - fVar27 * fTimeLeft;
         g_pPhys->bDeflected = '\x01';
-        iVar30 = (int)uVar31;
-        if (4 < iVar30) {
-          *(undefined8 *)&((actor_physics_t *)pvVar23)->vVelocity = 0;
-          (((actor_physics_t *)pvVar23)->vVelocity).v[2] = 0.0;
-          DropPointToGroundPlane(param_7,pvVar23,pvVar23);
-          SVar24 = SVar32;
+        iVar22 = (int)uVar23;
+        if (4 < iVar22) {
+          *(undefined8 *)&((actor_physics_t *)pointOnGroundTrace)->vVelocity = 0;
+          (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[2] = 0.0;
+          DropPointToGroundPlane(pointOnNavmesh,pointOnGroundTrace,pointOnGroundTrace);
+          SVar18 = SVar24;
           goto LAB_1411d0a1c;
         }
-        uVar25 = 0;
-        if (0 < (longlong)uVar34) {
-          pfVar21 = param_3->v + 2;
-          uVar22 = uVar33;
-          uVar27 = uVar33;
+        uVar19 = 0;
+        if (0 < (longlong)uVar26) {
+          pfVar16 = planes->v + 2;
+          uVar17 = uVar25;
+          uVar20 = uVar25;
           do {
-            uVar25 = (uint)uVar27;
-            if (0.99 < (float)uVar43 * pfVar21[-2] + (float)uVar42 * pfVar21[-1] +
-                       (float)uVar44 * *pfVar21) {
-              if (((fVar35 == fVar47) && (((actor_physics_t *)pvVar23)->iHitEntnum == 0x7ff)) &&
-                 (((float)uVar43 != fVar47 || ((float)uVar42 != fVar47)))) {
-                (((actor_physics_t *)pvVar23)->vHitOrigin).v[0] = param_7->v[0];
-                (((actor_physics_t *)pvVar23)->vHitOrigin).v[1] = param_7->v[1];
-                (((actor_physics_t *)pvVar23)->vHitOrigin).v[2] = param_7->v[2];
-                (((actor_physics_t *)pvVar23)->vHitNormal).v[0] = (float)uVar43;
-                (((actor_physics_t *)pvVar23)->vHitNormal).v[1] = (float)uVar42;
-                (((actor_physics_t *)pvVar23)->vHitNormal).v[2] = (float)uVar44;
-                ((actor_physics_t *)pvVar23)->bStuck = '\0';
+            uVar19 = (uint)uVar20;
+            if (0.99 < (float)uVar35 * pfVar16[-2] + (float)uVar34 * pfVar16[-1] +
+                       (float)uVar36 * *pfVar16) {
+              if (((fVar27 == min) && (((actor_physics_t *)pointOnGroundTrace)->iHitEntnum == 0x7ff)
+                  ) && (((float)uVar35 != min || ((float)uVar34 != min)))) {
+                (((actor_physics_t *)pointOnGroundTrace)->vHitOrigin).v[0] = pointOnNavmesh->v[0];
+                (((actor_physics_t *)pointOnGroundTrace)->vHitOrigin).v[1] = pointOnNavmesh->v[1];
+                (((actor_physics_t *)pointOnGroundTrace)->vHitOrigin).v[2] = pointOnNavmesh->v[2];
+                (((actor_physics_t *)pointOnGroundTrace)->vHitNormal).v[0] = (float)uVar35;
+                (((actor_physics_t *)pointOnGroundTrace)->vHitNormal).v[1] = (float)uVar34;
+                (((actor_physics_t *)pointOnGroundTrace)->vHitNormal).v[2] = (float)uVar36;
+                ((actor_physics_t *)pointOnGroundTrace)->bStuck = '\0';
               }
-              (((actor_physics_t *)pvVar23)->vVelocity).v[0] =
-                   (float)uVar43 + (((actor_physics_t *)pvVar23)->vVelocity).v[0];
-              (((actor_physics_t *)pvVar23)->vVelocity).v[1] =
-                   (float)uVar42 + (((actor_physics_t *)pvVar23)->vVelocity).v[1];
-              (((actor_physics_t *)pvVar23)->vVelocity).v[2] =
-                   (float)uVar44 + (((actor_physics_t *)pvVar23)->vVelocity).v[2];
+              (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[0] =
+                   (float)uVar35 + (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[0];
+              (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[1] =
+                   (float)uVar34 + (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[1];
+              (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[2] =
+                   (float)uVar36 + (((actor_physics_t *)pointOnGroundTrace)->vVelocity).v[2];
               break;
             }
-            uVar25 = uVar25 + 1;
-            uVar27 = (ulonglong)uVar25;
-            uVar22 = uVar22 + 1;
-            pfVar21 = pfVar21 + 3;
-          } while ((longlong)uVar22 < (longlong)uVar34);
+            uVar19 = uVar19 + 1;
+            uVar20 = (ulonglong)uVar19;
+            uVar17 = uVar17 + 1;
+            pfVar16 = pfVar16 + 3;
+          } while ((longlong)uVar17 < (longlong)uVar26);
         }
-        if (iVar30 <= (int)uVar25) {
-          local_318[-2] = (float)uVar43;
-          local_318[-1] = (float)uVar42;
-          *local_318 = (float)uVar44;
-          param_4[uVar34] = false;
-          uVar31 = (ulonglong)(iVar30 + 1U);
-          uVar34 = uVar34 + 1;
+        if (iVar22 <= (int)uVar19) {
+          local_318[-2] = (float)uVar35;
+          local_318[-1] = (float)uVar34;
+          *local_318 = (float)uVar36;
+          isWalkable[uVar26] = false;
+          uVar23 = (ulonglong)(iVar22 + 1U);
+          uVar26 = uVar26 + 1;
           local_318 = local_318 + 3;
-          bVar14 = AIPhys_ClipVelocityToAllPlanes(iVar30 + 1U,param_3,param_4,param_6,&local_f8);
-          pvVar23 = &g_pPhys->vOrigin;
-          if (!bVar14) {
-            DropPointToGroundPlane(param_7,&g_pPhys->vOrigin,&g_pPhys->vOrigin);
-            SVar24 = SVar32;
+          bVar13 = AIPhys_ClipVelocityToAllPlanes
+                             (iVar22 + 1U,planes,isWalkable,vEndVelocity,&local_f8);
+          pointOnGroundTrace = &g_pPhys->vOrigin;
+          if (!bVar13) {
+            DropPointToGroundPlane(pointOnNavmesh,&g_pPhys->vOrigin,&g_pPhys->vOrigin);
+            SVar18 = SVar24;
             goto LAB_1411d0a1c;
           }
         }
       }
       else {
-        if ((0.001 <= fVar39) && (0.001 <= local_208.m_DistTraveled)) {
-          auVar46 = ZEXT464(0x3f800000);
-          fVar35 = I_fclamp(local_208.m_DistTraveled / fVar39,fVar47,1.0);
-          if (fVar35 < 0.01) goto LAB_1411d01a5;
+        if ((0.001 <= fVar31) && (0.001 <= local_208.m_DistTraveled)) {
+          auVar38 = ZEXT464(0x3f800000);
+          fVar27 = I_fclamp(local_208.m_DistTraveled / fVar31,min,1.0);
+          if (fVar27 < 0.01) goto LAB_1411d01a5;
 LAB_1411d039f:
-          param_7->v[0] = (local_288.v[0] - param_7->v[0]) * fVar35 + param_7->v[0];
-          param_7->v[1] = (local_288.v[1] - param_7->v[1]) * fVar35 + param_7->v[1];
-          param_7->v[2] = (local_288.v[2] - param_7->v[2]) * fVar35 + param_7->v[2];
-          fVar37 = local_208.m_edgeEndPos.v[0] - local_208.m_edgeStartPos.v[0];
-          fVar40 = local_208.m_edgeEndPos.v[1] - local_208.m_edgeStartPos.v[1];
-          fVar41 = local_208.m_edgeEndPos.v[2] - local_208.m_edgeStartPos.v[2];
-          local_268.v[0] = fVar47;
-          local_268.v[1] = fVar47;
-          local_268.v[2] = fVar47;
-          AdjustUp(&local_268,auVar46._0_4_);
-          auVar38 = ZEXT416((uint)SQRT(fVar37 * fVar37 + fVar40 * fVar40 + fVar41 * fVar41));
-          auVar45 = ZEXT464(0x80000000);
-          auVar3 = vcmpss_avx(auVar38,auVar45._0_16_,2);
-          auVar3 = vblendvps_avx(auVar38,auVar46._0_16_,auVar3);
-          fVar36 = auVar46._0_4_ / auVar3._0_4_;
-          local_218.v[0] = fVar37 * fVar36;
-          local_218.v[1] = fVar36 * fVar40;
-          local_218.v[2] = fVar36 * fVar41;
+          pointOnNavmesh->v[0] =
+               (local_288.v[0] - pointOnNavmesh->v[0]) * fVar27 + pointOnNavmesh->v[0];
+          pointOnNavmesh->v[1] =
+               (local_288.v[1] - pointOnNavmesh->v[1]) * fVar27 + pointOnNavmesh->v[1];
+          pointOnNavmesh->v[2] =
+               (local_288.v[2] - pointOnNavmesh->v[2]) * fVar27 + pointOnNavmesh->v[2];
+          fVar29 = local_208.m_edgeEndPos.v[0] - local_208.m_edgeStartPos.v[0];
+          fVar32 = local_208.m_edgeEndPos.v[1] - local_208.m_edgeStartPos.v[1];
+          fVar33 = local_208.m_edgeEndPos.v[2] - local_208.m_edgeStartPos.v[2];
+          local_268.v[0] = min;
+          local_268.v[1] = min;
+          local_268.v[2] = min;
+          AdjustUp(&local_268,auVar38._0_4_);
+          auVar30 = ZEXT416((uint)SQRT(fVar29 * fVar29 + fVar32 * fVar32 + fVar33 * fVar33));
+          auVar37 = ZEXT464(0x80000000);
+          auVar2 = vcmpss_avx(auVar30,auVar37._0_16_,2);
+          auVar2 = vblendvps_avx(auVar30,auVar38._0_16_,auVar2);
+          fVar28 = auVar38._0_4_ / auVar2._0_4_;
+          local_218.v[0] = fVar29 * fVar28;
+          local_218.v[1] = fVar28 * fVar32;
+          local_218.v[2] = fVar28 * fVar33;
           if (0.999 < ABS(local_218.v[1] * local_268.v[1] + local_218.v[0] * local_268.v[0] +
                           local_218.v[2] * local_268.v[2])) {
             local_268.v[0] = local_208.m_areaNormal.v[0];
@@ -1629,22 +1644,22 @@ LAB_1411d039f:
           if (ABS(local_218.v[1] * local_268.v[1] + local_218.v[0] * local_268.v[0] +
                   local_218.v[2] * local_268.v[2]) < 0.999) {
             Vec3Cross(&local_268,&local_218,&local_278);
-            auVar38 = ZEXT416((uint)SQRT(local_278.v[1] * local_278.v[1] +
+            auVar30 = ZEXT416((uint)SQRT(local_278.v[1] * local_278.v[1] +
                                          local_278.v[0] * local_278.v[0] +
                                          local_278.v[2] * local_278.v[2]));
-            auVar3 = vcmpss_avx(auVar38,auVar45._0_16_,2);
-            auVar3 = vblendvps_avx(auVar38,auVar46._0_16_,auVar3);
-            fVar37 = auVar46._0_4_ / auVar3._0_4_;
-            local_278.v[0] = local_278.v[0] * fVar37;
-            local_278.v[1] = local_278.v[1] * fVar37;
-            local_278.v[2] = local_278.v[2] * fVar37;
-            fVar37 = local_278.v[0] * 0.05 + param_7->v[0];
-            param_7->v[0] = fVar37;
-            fVar40 = local_278.v[1] * 0.05 + param_7->v[1];
-            param_7->v[1] = fVar40;
-            param_7->v[2] = local_278.v[2] * 0.05 + param_7->v[2];
-            if (((((uint)fVar37 & 0x7f800000) == 0x7f800000) ||
-                (((uint)fVar40 & 0x7f800000) == 0x7f800000)) ||
+            auVar2 = vcmpss_avx(auVar30,auVar37._0_16_,2);
+            auVar2 = vblendvps_avx(auVar30,auVar38._0_16_,auVar2);
+            fVar29 = auVar38._0_4_ / auVar2._0_4_;
+            local_278.v[0] = local_278.v[0] * fVar29;
+            local_278.v[1] = local_278.v[1] * fVar29;
+            local_278.v[2] = local_278.v[2] * fVar29;
+            fVar29 = local_278.v[0] * 0.05 + pointOnNavmesh->v[0];
+            pointOnNavmesh->v[0] = fVar29;
+            fVar32 = local_278.v[1] * 0.05 + pointOnNavmesh->v[1];
+            pointOnNavmesh->v[1] = fVar32;
+            pointOnNavmesh->v[2] = local_278.v[2] * 0.05 + pointOnNavmesh->v[2];
+            if (((((uint)fVar29 & 0x7f800000) == 0x7f800000) ||
+                (((uint)fVar32 & 0x7f800000) == 0x7f800000)) ||
                (((uint)local_258.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",
@@ -1655,35 +1670,35 @@ LAB_1411d039f:
                                 );
             }
           }
-          uVar42 = local_278.v[1];
-          uVar43 = local_278.v[0];
-          uVar44 = local_278.v[2];
-          bVar14 = Dvar_GetBool_Internal_DebugName
+          uVar34 = local_278.v[1];
+          uVar35 = local_278.v[0];
+          uVar36 = local_278.v[2];
+          bVar13 = Dvar_GetBool_Internal_DebugName
                              (DCONST_DVARBOOL_ai_showNavPhysics,"ai_showNavPhysics");
-          if (bVar14) {
+          if (bVar13) {
             local_238.v[0] = local_208.m_edgeStartPos.v[0];
             local_238.v[1] = local_208.m_edgeStartPos.v[1];
-            local_238.v[2] = auVar46._0_4_ + local_208.m_edgeStartPos.v[2];
+            local_238.v[2] = auVar38._0_4_ + local_208.m_edgeStartPos.v[2];
             local_248.v[0] = local_208.m_edgeEndPos.v[0];
             local_248.v[1] = local_208.m_edgeEndPos.v[1];
-            local_248.v[2] = auVar46._0_4_ + local_208.m_edgeEndPos.v[2];
+            local_248.v[2] = auVar38._0_4_ + local_208.m_edgeEndPos.v[2];
             G_DebugLineWithDuration(&local_238,&local_248,&colorBlue,0,1);
             local_238.v[0] = (local_248.v[0] - local_238.v[0]) * 0.5 + local_238.v[0];
             local_238.v[1] = (local_248.v[1] - local_238.v[1]) * 0.5 + local_238.v[1];
             local_238.v[2] = (local_248.v[2] - local_238.v[2]) * 0.5 + local_238.v[2];
-            local_248.v[0] = (float)uVar43 * 16.0 + local_238.v[0];
-            local_248.v[1] = (float)uVar42 * 16.0 + local_238.v[1];
-            local_248.v[2] = (float)uVar44 * 16.0 + local_238.v[2];
+            local_248.v[0] = (float)uVar35 * 16.0 + local_238.v[0];
+            local_248.v[1] = (float)uVar34 * 16.0 + local_238.v[1];
+            local_248.v[2] = (float)uVar36 * 16.0 + local_238.v[2];
             G_DebugLineWithDuration(&local_238,&local_248,&colorCyan,0,1);
           }
           goto LAB_1411d0748;
         }
-        auVar46 = ZEXT464(0x3f800000);
-        fVar35 = fVar47;
+        auVar38 = ZEXT464(0x3f800000);
+        fVar27 = min;
 LAB_1411d01a5:
-        if ((param_5 != g_apl.fFrameTime) ||
-           ((((g_pPhys->vPathDir).v[0] == fVar47 && (fVar47 == (g_pPhys->vPathDir).v[1])) &&
-            (fVar47 == (g_pPhys->vPathDir).v[2])))) goto LAB_1411d039f;
+        if ((fTimeLeft != g_apl.fFrameTime) ||
+           ((((g_pPhys->vPathDir).v[0] == min && (min == (g_pPhys->vPathDir).v[1])) &&
+            (min == (g_pPhys->vPathDir).v[2])))) goto LAB_1411d039f;
         if (((((uint)(g_pPhys->vPathDir).v[0] & 0x7f800000) == 0x7f800000) ||
             (((uint)(g_pPhys->vPathDir).v[1] & 0x7f800000) == 0x7f800000)) ||
            (((uint)(g_pPhys->vPathDir).v[2] & 0x7f800000) == 0x7f800000)) {
@@ -1693,50 +1708,50 @@ LAB_1411d01a5:
                              "(!IS_NAN( nudgeDirection[0] ) && !IS_NAN( nudgeDirection[1] ) && !IS_NAN( nudgeDirection[2] ))"
                              ,"%s\n\tAIPhys_NudgeOriginAlongEdge: nudgeDirection is NAN.");
         }
-        if (((((uint)param_7->v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)param_7->v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)param_7->v[2] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)pointOnNavmesh->v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)pointOnNavmesh->v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)pointOnNavmesh->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x1f6,
                              ASSERT_TYPE_ASSERT,
                              "(!IS_NAN( navmeshPos[0] ) && !IS_NAN( navmeshPos[1] ) && !IS_NAN( navmeshPos[2] ))"
                              ,"%s\n\tAIPhys_NudgeOriginAlongEdge: navmeshPos is NAN.");
         }
-        fVar40 = 1.5;
-        local_228.v[0] = (g_pPhys->vPathDir).v[0] * 1.5 + param_7->v[0];
-        local_228.v[1] = (g_pPhys->vPathDir).v[1] * 1.5 + param_7->v[1];
-        local_228.v[2] = (g_pPhys->vPathDir).v[2] * 1.5 + param_7->v[2];
-        fVar37 = param_5;
-        bVar14 = Nav_IsStraightLineReachable(pnVar1,param_7,&local_228,AVar16,&local_1b8);
-        if (!bVar14) goto LAB_1411d039f;
-        param_7->v[0] = local_228.v[0];
-        param_7->v[1] = local_228.v[1];
-        param_7->v[2] = local_228.v[2];
-        fVar35 = I_fclamp(fVar40 / fVar39 + fVar35,fVar47,auVar46._0_4_);
-        param_5 = fVar37 - fVar35 * fVar37;
-        pvVar23 = &g_pPhys->vOrigin;
+        fVar32 = 1.5;
+        local_228.v[0] = (g_pPhys->vPathDir).v[0] * 1.5 + pointOnNavmesh->v[0];
+        local_228.v[1] = (g_pPhys->vPathDir).v[1] * 1.5 + pointOnNavmesh->v[1];
+        local_228.v[2] = (g_pPhys->vPathDir).v[2] * 1.5 + pointOnNavmesh->v[2];
+        fVar29 = fTimeLeft;
+        bVar13 = Nav_IsStraightLineReachable(pSpace,pointOnNavmesh,&local_228,layer,&local_1b8);
+        if (!bVar13) goto LAB_1411d039f;
+        pointOnNavmesh->v[0] = local_228.v[0];
+        pointOnNavmesh->v[1] = local_228.v[1];
+        pointOnNavmesh->v[2] = local_228.v[2];
+        fVar27 = I_fclamp(fVar32 / fVar31 + fVar27,min,auVar38._0_4_);
+        fTimeLeft = fVar29 - fVar27 * fVar29;
+        pointOnGroundTrace = &g_pPhys->vOrigin;
       }
-      uVar29 = uVar29 + 1;
-      uVar22 = (ulonglong)uVar29;
-    } while ((int)uVar29 < 4);
-    if (param_1 != 0) {
-      pvVar23[1].v[0] = param_6->v[0];
-      *(float *)((longlong)pvVar23 + 0x10) = param_6->v[1];
-      *(float *)((longlong)pvVar23 + 0x14) = param_6->v[2];
+      uVar21 = uVar21 + 1;
+      uVar17 = (ulonglong)uVar21;
+    } while ((int)uVar21 < 4);
+    if (gravity != 0) {
+      pointOnGroundTrace[1].v[0] = vEndVelocity->v[0];
+      *(float *)((longlong)pointOnGroundTrace + 0x10) = vEndVelocity->v[1];
+      *(float *)((longlong)pointOnGroundTrace + 0x14) = vEndVelocity->v[2];
     }
-    DropPointToGroundPlane(param_7,pvVar23,pvVar23);
-    SVar24 = (uint)(uVar29 != 0);
+    DropPointToGroundPlane(pointOnNavmesh,pointOnGroundTrace,pointOnGroundTrace);
+    SVar18 = (uint)(uVar21 != 0);
   }
   else {
-    DropPointToGroundPlane(param_7,&g_pPhys->vOrigin,&g_pPhys->vOrigin);
-    uVar33 = 1;
+    DropPointToGroundPlane(pointOnNavmesh,&g_pPhys->vOrigin,&g_pPhys->vOrigin);
+    uVar25 = 1;
 LAB_1411d0a13:
-    SVar24 = (SlideMoveResult)uVar33;
+    SVar18 = (SlideMoveResult)uVar25;
   }
 LAB_1411d0a1c:
   bfx::AreaHandle::~AreaHandle(&local_2f8);
   bfx::AreaHandle::~AreaHandle(&local_208.m_hEndArea);
-  return SVar24;
+  return SVar18;
 }
 
 
@@ -1804,40 +1819,40 @@ LAB_1411d0a1c:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-SlideMoveResult __cdecl AIPhys_SlideMoveNav2D(int param_1,int param_2)
+SlideMoveResult __cdecl AIPhys_SlideMoveNav2D(int gravity,int zonly)
 
 {
-  nav_space_s *pnVar1;
+  nav_space_s *pSpace;
+  undefined4 uVar1;
   undefined4 uVar2;
   undefined4 uVar3;
   undefined4 uVar4;
   undefined4 uVar5;
-  undefined4 uVar6;
-  undefined1 uVar7;
-  undefined3 uVar9;
-  actor_physics_t *paVar10;
+  undefined1 uVar6;
+  undefined3 uVar8;
+  actor_physics_t *paVar9;
+  bool bVar10;
   bool bVar11;
-  bool bVar12;
-  AINavLayer AVar13;
-  int iVar14;
-  SlideMoveResult SVar15;
-  AINavigator *pAVar16;
+  AINavLayer layer;
+  int iVar12;
+  SlideMoveResult SVar13;
+  AINavigator *pNav;
   AINavigator2D *this;
-  PathSpec *pPVar17;
-  AreaHandle *pAVar18;
-  Vector3 *pVVar19;
-  vec3_t *pvVar20;
-  ulonglong uVar21;
-  uint uVar22;
+  PathSpec *pPVar14;
+  AreaHandle *hHintArea;
+  Vector3 *pVVar15;
+  vec3_t *in;
+  ulonglong uVar16;
+  uint uVar17;
+  float fVar18;
+  float fVar19;
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
+  float fVar22;
   float fVar23;
   float fVar24;
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
-  float fVar27;
-  float fVar28;
-  float fVar29;
-  undefined1 auVar30 [16];
-  undefined1 auVar31 [64];
+  undefined1 auVar26 [64];
   undefined1 auStackY_248 [32];
   AreaHandle local_200;
   undefined8 local_1f0;
@@ -1852,7 +1867,7 @@ SlideMoveResult __cdecl AIPhys_SlideMoveNav2D(int param_1,int param_2)
   float local_b4 [15];
   bool local_78 [8];
   ulonglong local_70;
-  undefined4 uVar8;
+  undefined4 uVar7;
   
   local_1f0 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_248;
@@ -1873,96 +1888,95 @@ SlideMoveResult __cdecl AIPhys_SlideMoveNav2D(int param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  pAVar16 = AICommonInterface::GetNavigator((AICommonInterface *)local_1e8.m_pAI);
-  AVar13 = Nav_GetLayer(pAVar16);
-  fVar29 = (g_pPhys->vVelocity).v[0];
-  fVar23 = (g_pPhys->vVelocity).v[1];
-  fVar28 = (g_pPhys->vVelocity).v[2];
-  local_188.v[0] = fVar29;
-  local_188.v[1] = fVar23;
-  local_188.v[2] = fVar28;
-  iVar14 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
-  if (param_1 != 0) {
-    if (iVar14 == 0) {
-      local_188.v[2] = fVar28 - g_apl.fFrameTime * g_pPhys->fGravity;
-      pvVar20 = &g_pPhys->vVelocity;
-      fVar29 = local_188.v[2] + (g_pPhys->vVelocity).v[2];
+  pNav = AICommonInterface::GetNavigator((AICommonInterface *)local_1e8.m_pAI);
+  layer = Nav_GetLayer(pNav);
+  fVar24 = (g_pPhys->vVelocity).v[0];
+  fVar18 = (g_pPhys->vVelocity).v[1];
+  fVar23 = (g_pPhys->vVelocity).v[2];
+  local_188.v[0] = fVar24;
+  local_188.v[1] = fVar18;
+  local_188.v[2] = fVar23;
+  iVar12 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
+  if (gravity != 0) {
+    if (iVar12 == 0) {
+      local_188.v[2] = fVar23 - g_apl.fFrameTime * g_pPhys->fGravity;
+      in = &g_pPhys->vVelocity;
+      fVar24 = local_188.v[2] + (g_pPhys->vVelocity).v[2];
     }
     else {
-      fVar27 = -(g_apl.fFrameTime * g_pPhys->fGravity);
-      iVar14 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
-      paVar10 = g_pPhys;
-      if (iVar14 != 0) {
-        fVar29 = fVar27 * (g_pPhys->movingPlatformUp).v[0] + fVar29;
-        fVar23 = fVar27 * (g_pPhys->movingPlatformUp).v[1] + fVar23;
-        fVar27 = fVar27 * (g_pPhys->movingPlatformUp).v[2];
-        local_188.v[0] = fVar29;
-        local_188.v[1] = fVar23;
+      fVar22 = -(g_apl.fFrameTime * g_pPhys->fGravity);
+      iVar12 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
+      paVar9 = g_pPhys;
+      if (iVar12 != 0) {
+        fVar24 = fVar22 * (g_pPhys->movingPlatformUp).v[0] + fVar24;
+        fVar18 = fVar22 * (g_pPhys->movingPlatformUp).v[1] + fVar18;
+        fVar22 = fVar22 * (g_pPhys->movingPlatformUp).v[2];
+        local_188.v[0] = fVar24;
+        local_188.v[1] = fVar18;
       }
-      local_188.v[2] = fVar27 + fVar28;
-      pvVar20 = &g_pPhys->vVelocity;
-      fVar28 = pvVar20->v[0];
-      pvVar20->v[0] = fVar29 + fVar28;
-      (paVar10->vVelocity).v[1] = fVar23 + (paVar10->vVelocity).v[1];
-      (paVar10->vVelocity).v[2] = local_188.v[2] + (paVar10->vVelocity).v[2];
-      pvVar20->v[0] = (fVar29 + fVar28) * 0.5;
-      (paVar10->vVelocity).v[1] = (paVar10->vVelocity).v[1] * 0.5;
-      fVar29 = (paVar10->vVelocity).v[2];
+      local_188.v[2] = fVar22 + fVar23;
+      in = &g_pPhys->vVelocity;
+      fVar23 = in->v[0];
+      in->v[0] = fVar24 + fVar23;
+      (paVar9->vVelocity).v[1] = fVar18 + (paVar9->vVelocity).v[1];
+      (paVar9->vVelocity).v[2] = local_188.v[2] + (paVar9->vVelocity).v[2];
+      in->v[0] = (fVar24 + fVar23) * 0.5;
+      (paVar9->vVelocity).v[1] = (paVar9->vVelocity).v[1] * 0.5;
+      fVar24 = (paVar9->vVelocity).v[2];
     }
-    pvVar20->v[2] = fVar29 * 0.5;
-    if ((g_apl.bGroundPlane != 0) && (param_2 == 0)) {
-      AIPhys_ClipVelocity(pvVar20,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,pvVar20,1.001
-                         );
+    in->v[2] = fVar24 * 0.5;
+    if ((g_apl.bGroundPlane != 0) && (zonly == 0)) {
+      AIPhys_ClipVelocity(in,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,in,1.001);
     }
   }
-  if (pAVar16 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x420,
                        ASSERT_TYPE_ASSERT,"( pNavigator )","%s");
   }
-  pnVar1 = pAVar16->m_pSpace;
-  if (pnVar1 == (nav_space_s *)0x0) {
+  pSpace = pNav->m_pSpace;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x422,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  fVar29 = g_apl.fFrameTime;
-  this = (AINavigator2D *)(**(code **)(pAVar16->_padding_ + 0x250))(pAVar16);
+  fVar24 = g_apl.fFrameTime;
+  this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
   if (this == (AINavigator2D *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x425,
                        ASSERT_TYPE_ASSERT,"( pNav2D )","%s");
   }
-  pPVar17 = AINavigator2D::GetPathSpec(this);
-  uVar2 = pPVar17->m_obstacleMode;
-  uVar3 = pPVar17->m_obstacleBlockageFlags;
-  uVar4 = pPVar17->m_areaUsageFlags;
-  uVar5 = pPVar17->m_areaPenaltyFlags;
-  uVar6 = pPVar17->m_linkUsageFlags;
-  uVar7 = pPVar17->m_usePathSharingPenalty;
-  uVar9 = *(undefined3 *)&pPVar17->field_0x15;
-  uVar8 = CONCAT31(uVar9,uVar7);
-  local_158.m_pathSharingPenalty = pPVar17->m_pathSharingPenalty;
-  local_158.m_maxPathSharingPenalty = pPVar17->m_maxPathSharingPenalty;
-  local_158.m_maxSearchDist = pPVar17->m_maxSearchDist;
-  local_158.m_penaltyTable.m_mode = (pPVar17->m_penaltyTable).m_mode;
+  pPVar14 = AINavigator2D::GetPathSpec(this);
+  uVar1 = pPVar14->m_obstacleMode;
+  uVar2 = pPVar14->m_obstacleBlockageFlags;
+  uVar3 = pPVar14->m_areaUsageFlags;
+  uVar4 = pPVar14->m_areaPenaltyFlags;
+  uVar5 = pPVar14->m_linkUsageFlags;
+  uVar6 = pPVar14->m_usePathSharingPenalty;
+  uVar8 = *(undefined3 *)&pPVar14->field_0x15;
+  uVar7 = CONCAT31(uVar8,uVar6);
+  local_158.m_pathSharingPenalty = pPVar14->m_pathSharingPenalty;
+  local_158.m_maxPathSharingPenalty = pPVar14->m_maxPathSharingPenalty;
+  local_158.m_maxSearchDist = pPVar14->m_maxSearchDist;
+  local_158.m_penaltyTable.m_mode = (pPVar14->m_penaltyTable).m_mode;
   local_158.m_penaltyTable.m_perFlagPenalties._0_8_ =
-       *(undefined8 *)(pPVar17->m_penaltyTable).m_perFlagPenalties;
+       *(undefined8 *)(pPVar14->m_penaltyTable).m_perFlagPenalties;
   local_158.m_penaltyTable.m_perFlagPenalties._8_8_ =
-       *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 8);
+       *(undefined8 *)((pPVar14->m_penaltyTable).m_perFlagPenalties + 8);
   local_158.m_penaltyTable.m_perFlagPenalties._16_8_ =
-       *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x10);
+       *(undefined8 *)((pPVar14->m_penaltyTable).m_perFlagPenalties + 0x10);
   local_158.m_penaltyTable.m_perFlagPenalties._24_8_ =
-       *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x18);
-  local_158._72_8_ = *(undefined8 *)&(pPVar17->m_penaltyTable).m_fixedPointDenominator;
-  local_158.m_obstacleMode = uVar2;
-  local_158.m_obstacleBlockageFlags = uVar3;
-  local_158.m_areaUsageFlags = uVar4;
-  local_158.m_areaPenaltyFlags = uVar5;
-  local_158.m_linkUsageFlags = uVar6;
-  local_158._20_4_ = uVar8;
+       *(undefined8 *)((pPVar14->m_penaltyTable).m_perFlagPenalties + 0x18);
+  local_158._72_8_ = *(undefined8 *)&(pPVar14->m_penaltyTable).m_fixedPointDenominator;
+  local_158.m_obstacleMode = uVar1;
+  local_158.m_obstacleBlockageFlags = uVar2;
+  local_158.m_areaUsageFlags = uVar3;
+  local_158.m_areaPenaltyFlags = uVar4;
+  local_158.m_linkUsageFlags = uVar5;
+  local_158._20_4_ = uVar7;
   bfx::AreaHandle::AreaHandle(&local_200);
-  Nav_GetSpaceUp(pnVar1,&local_168);
+  Nav_GetSpaceUp(pSpace,&local_168);
   if (((((uint)(g_pPhys->vOrigin).v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)(g_pPhys->vOrigin).v[1] & 0x7f800000) == 0x7f800000)) ||
      (((uint)(g_pPhys->vOrigin).v[2] & 0x7f800000) == 0x7f800000)) {
@@ -1972,114 +1986,114 @@ SlideMoveResult __cdecl AIPhys_SlideMoveNav2D(int param_1,int param_2)
                        "(!IS_NAN( g_pPhys->vOrigin[0] ) && !IS_NAN( g_pPhys->vOrigin[1] ) && !IS_NAN( g_pPhys->vOrigin[2] ))"
                        ,"%s\n\tActor_Physics: g_pPhys->vOrigin is NAN.");
   }
-  pAVar18 = AINavigator2D::GetCurArea(this);
-  bVar11 = Nav_GetClosestVerticalPosWithHint
-                     (&g_pPhys->vOrigin,&local_168,AVar13,&pnVar1->hSpace,&local_158,&local_198,
-                      pAVar18,&local_200);
-  paVar10 = g_pPhys;
-  if (!bVar11) {
-    (g_pPhys->vOrigin).v[0] = fVar29 * (g_pPhys->vVelocity).v[0] + (g_pPhys->vOrigin).v[0];
-    (paVar10->vOrigin).v[1] = fVar29 * (paVar10->vVelocity).v[1] + (paVar10->vOrigin).v[1];
-    (paVar10->vOrigin).v[2] = fVar29 * (paVar10->vVelocity).v[2] + (paVar10->vOrigin).v[2];
+  hHintArea = AINavigator2D::GetCurArea(this);
+  bVar10 = Nav_GetClosestVerticalPosWithHint
+                     (&g_pPhys->vOrigin,&local_168,layer,&pSpace->hSpace,&local_158,&local_198,
+                      hHintArea,&local_200);
+  paVar9 = g_pPhys;
+  if (!bVar10) {
+    (g_pPhys->vOrigin).v[0] = fVar24 * (g_pPhys->vVelocity).v[0] + (g_pPhys->vOrigin).v[0];
+    (paVar9->vOrigin).v[1] = fVar24 * (paVar9->vVelocity).v[1] + (paVar9->vOrigin).v[1];
+    (paVar9->vOrigin).v[2] = fVar24 * (paVar9->vVelocity).v[2] + (paVar9->vOrigin).v[2];
     bfx::AreaHandle::~AreaHandle(&local_200);
     return SLIDEMOVE_COMPLETE;
   }
-  fVar23 = Nav_Get2DDistanceSqWithUp(&g_pPhys->vOrigin,&local_198,&local_168);
-  bVar11 = 0.1 <= fVar23;
-  auVar31 = ZEXT464(0x3f800000);
-  uVar22 = 0;
-  if ((bVar11) && (uVar22 = 0, g_pPhys->navPhysicsState == NAVPHYS_DISTANCECLIP)) {
+  fVar18 = Nav_Get2DDistanceSqWithUp(&g_pPhys->vOrigin,&local_198,&local_168);
+  bVar10 = 0.1 <= fVar18;
+  auVar26 = ZEXT464(0x3f800000);
+  uVar17 = 0;
+  if ((bVar10) && (uVar17 = 0, g_pPhys->navPhysicsState == NAVPHYS_DISTANCECLIP)) {
     bfx::AreaHandle::AreaHandle(&local_108.m_hEndArea);
-    bVar12 = Nav_Trace(&local_198,&local_200,&g_pPhys->vOrigin,&local_158,&local_108);
-    uVar22 = 0;
-    if (bVar12) {
+    bVar11 = Nav_Trace(&local_198,&local_200,&g_pPhys->vOrigin,&local_158,&local_108);
+    uVar17 = 0;
+    if (bVar11) {
       local_178.v[0] = local_108.m_edgeEndPos.v[0] - local_108.m_edgeStartPos.v[0];
       local_178.v[1] = local_108.m_edgeEndPos.v[1] - local_108.m_edgeStartPos.v[1];
       local_178.v[2] = local_108.m_edgeEndPos.v[2] - local_108.m_edgeStartPos.v[2];
       Vec3Cross(&local_168,&local_178,(vec3_t *)local_b8);
-      auVar25 = ZEXT416((uint)SQRT((float)local_b8 * (float)local_b8 + local_b4[0] * local_b4[0] +
+      auVar20 = ZEXT416((uint)SQRT((float)local_b8 * (float)local_b8 + local_b4[0] * local_b4[0] +
                                    local_b4[1] * local_b4[1]));
-      auVar30 = vcmpss_avx(auVar25,ZEXT416(0x80000000),2);
-      auVar30 = vblendvps_avx(auVar25,auVar31._0_16_,auVar30);
-      fVar27 = auVar31._0_4_ / auVar30._0_4_;
-      fVar23 = (float)local_b8 * fVar27;
-      fVar28 = local_b4[0] * fVar27;
-      fVar27 = local_b4[1] * fVar27;
-      bVar12 = Dvar_GetBool_Internal_DebugName
+      auVar25 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
+      auVar25 = vblendvps_avx(auVar20,auVar26._0_16_,auVar25);
+      fVar22 = auVar26._0_4_ / auVar25._0_4_;
+      fVar18 = (float)local_b8 * fVar22;
+      fVar23 = local_b4[0] * fVar22;
+      fVar22 = local_b4[1] * fVar22;
+      bVar11 = Dvar_GetBool_Internal_DebugName
                          (DCONST_DVARBOOL_ai_showNavPhysics,"ai_showNavPhysics");
-      if (bVar12) {
-        local_178.v[0] = fVar23 * 16.0 + local_198.v[0];
-        local_178.v[1] = fVar28 * 16.0 + local_198.v[1];
-        local_178.v[2] = fVar27 * 16.0 + local_198.v[2];
+      if (bVar11) {
+        local_178.v[0] = fVar18 * 16.0 + local_198.v[0];
+        local_178.v[1] = fVar23 * 16.0 + local_198.v[1];
+        local_178.v[2] = fVar22 * 16.0 + local_198.v[2];
         G_DebugLine(&local_198,&local_178,&colorYellow,0);
       }
       local_78[0] = false;
-      auVar25 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar28 * fVar28 + fVar27 * fVar27));
-      auVar30 = vcmpss_avx(auVar25,ZEXT416(0x80000000),2);
-      auVar30 = vblendvps_avx(auVar25,auVar31._0_16_,auVar30);
-      local_b4[1] = auVar31._0_4_ / auVar30._0_4_;
-      local_b8 = (undefined1  [4])(fVar23 * local_b4[1]);
-      local_b4[0] = local_b4[1] * fVar28;
-      local_b4[1] = local_b4[1] * fVar27;
-      uVar22 = 1;
+      auVar20 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar23 * fVar23 + fVar22 * fVar22));
+      auVar25 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
+      auVar25 = vblendvps_avx(auVar20,auVar26._0_16_,auVar25);
+      local_b4[1] = auVar26._0_4_ / auVar25._0_4_;
+      local_b8 = (undefined1  [4])(fVar18 * local_b4[1]);
+      local_b4[0] = local_b4[1] * fVar23;
+      local_b4[1] = local_b4[1] * fVar22;
+      uVar17 = 1;
     }
     bfx::AreaHandle::~AreaHandle(&local_108.m_hEndArea);
   }
-  auVar30 = auVar31._0_16_;
+  auVar25 = auVar26._0_16_;
   if (g_apl.bGroundPlane == 0) {
-    if (bVar11) goto LAB_1411d4612;
-    uVar21 = (ulonglong)uVar22;
-    pVVar19 = bfx::AreaHandle::GetNormal(&local_200,(Vector3 *)&local_178._s_1);
-    auVar30 = auVar31._0_16_;
-    fVar23 = pVVar19->m_z;
-    fVar28 = pVVar19->m_y;
-    *(float *)(local_b8 + uVar21 * 0xc) = pVVar19->m_x;
-    local_b4[uVar21 * 3] = fVar28;
-    local_b4[uVar21 * 3 + 1] = fVar23;
-    local_78[uVar21] = true;
+    if (bVar10) goto LAB_1411d4612;
+    uVar16 = (ulonglong)uVar17;
+    pVVar15 = bfx::AreaHandle::GetNormal(&local_200,(Vector3 *)&local_178._s_1);
+    auVar25 = auVar26._0_16_;
+    fVar18 = pVVar15->m_z;
+    fVar23 = pVVar15->m_y;
+    *(float *)(local_b8 + uVar16 * 0xc) = pVVar15->m_x;
+    local_b4[uVar16 * 3] = fVar23;
+    local_b4[uVar16 * 3 + 1] = fVar18;
+    local_78[uVar16] = true;
   }
   else {
-    uVar21 = (ulonglong)uVar22;
-    *(float *)(local_b8 + uVar21 * 0xc) = g_apl.groundTrace.normal.v[0];
-    local_b4[uVar21 * 3] = g_apl.groundTrace.normal.v[1];
-    local_b4[uVar21 * 3 + 1] = g_apl.groundTrace.normal.v[2];
-    local_78[uVar21] = true;
+    uVar16 = (ulonglong)uVar17;
+    *(float *)(local_b8 + uVar16 * 0xc) = g_apl.groundTrace.normal.v[0];
+    local_b4[uVar16 * 3] = g_apl.groundTrace.normal.v[1];
+    local_b4[uVar16 * 3 + 1] = g_apl.groundTrace.normal.v[2];
+    local_78[uVar16] = true;
   }
-  uVar22 = uVar22 + 1;
+  uVar17 = uVar17 + 1;
 LAB_1411d4612:
-  uVar21 = (ulonglong)uVar22;
-  fVar23 = (g_pPhys->vVelocity).v[1];
-  fVar28 = (g_pPhys->vVelocity).v[0];
-  fVar27 = (g_pPhys->vVelocity).v[2];
-  auVar26 = ZEXT416((uint)SQRT(fVar28 * fVar28 + fVar23 * fVar23 + fVar27 * fVar27));
-  auVar25 = vcmpss_avx(auVar26,ZEXT416(0x80000000),2);
-  auVar25 = vblendvps_avx(auVar26,auVar30,auVar25);
-  fVar24 = auVar30._0_4_ / auVar25._0_4_;
-  *(float *)(local_b8 + uVar21 * 0xc) = fVar28 * fVar24;
-  local_b4[uVar21 * 3] = fVar23 * fVar24;
-  local_b4[uVar21 * 3 + 1] = fVar27 * fVar24;
-  if ((0.7 < fVar27) || (g_pPhys->stairsState != AI_STAIRS_NONE)) {
-    bVar12 = true;
+  uVar16 = (ulonglong)uVar17;
+  fVar18 = (g_pPhys->vVelocity).v[1];
+  fVar23 = (g_pPhys->vVelocity).v[0];
+  fVar22 = (g_pPhys->vVelocity).v[2];
+  auVar21 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar18 * fVar18 + fVar22 * fVar22));
+  auVar20 = vcmpss_avx(auVar21,ZEXT416(0x80000000),2);
+  auVar20 = vblendvps_avx(auVar21,auVar25,auVar20);
+  fVar19 = auVar25._0_4_ / auVar20._0_4_;
+  *(float *)(local_b8 + uVar16 * 0xc) = fVar23 * fVar19;
+  local_b4[uVar16 * 3] = fVar18 * fVar19;
+  local_b4[uVar16 * 3 + 1] = fVar22 * fVar19;
+  if ((0.7 < fVar22) || (g_pPhys->stairsState != AI_STAIRS_NONE)) {
+    bVar11 = true;
   }
   else {
-    bVar12 = false;
+    bVar11 = false;
   }
-  local_78[uVar21] = bVar12;
-  if ((bVar11) || (g_pPhys->navPhysicsState == NAVPHYS_NOCLIP)) {
+  local_78[uVar16] = bVar11;
+  if ((bVar10) || (g_pPhys->navPhysicsState == NAVPHYS_NOCLIP)) {
     local_198.v[0] = (g_pPhys->vOrigin).v[0];
     local_198.v[1] = (g_pPhys->vOrigin).v[1];
     local_198.v[2] = (g_pPhys->vOrigin).v[2];
-    SVar15 = AIPhys_ClipAgainstCharacters
-                       (param_1,uVar22 + 1,(vec3_t *)local_b8,local_78,fVar29,&local_188,&local_198)
+    SVar13 = AIPhys_ClipAgainstCharacters
+                       (gravity,uVar17 + 1,(vec3_t *)local_b8,local_78,fVar24,&local_188,&local_198)
     ;
   }
   else {
-    SVar15 = AIPhys_ClipAgainstCharactersAndMesh
-                       (param_1,uVar22 + 1,(vec3_t *)local_b8,local_78,fVar29,&local_188,&local_198)
+    SVar13 = AIPhys_ClipAgainstCharactersAndMesh
+                       (gravity,uVar17 + 1,(vec3_t *)local_b8,local_78,fVar24,&local_188,&local_198)
     ;
   }
   bfx::AreaHandle::~AreaHandle(&local_200);
-  return SVar15;
+  return SVar13;
 }
 
 
@@ -2160,41 +2174,41 @@ LAB_1411d4612:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-SlideMoveResult __cdecl AIPhys_SlideMoveNav3D(int param_1,int param_2)
+SlideMoveResult __cdecl AIPhys_SlideMoveNav3D(int gravity,int zonly)
 
 {
   bool bVar1;
-  nav_space_s *pnVar2;
-  undefined1 auVar3 [16];
-  dvar_t *pdVar4;
+  nav_space_s *pSpace;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  ushort uVar7;
-  int iVar8;
-  AINavigator *pAVar9;
-  longlong lVar10;
-  VolumeHandle VVar11;
-  float *pfVar12;
-  vec3_t *pvVar13;
-  actor_physics_t *paVar14;
-  ulonglong uVar15;
-  ulonglong uVar16;
+  ushort uVar6;
+  int iVar7;
+  AINavigator *pAVar8;
+  longlong lVar9;
+  VolumeHandle startVolume;
+  float *pfVar10;
+  vec3_t *in;
+  actor_physics_t *paVar11;
+  ulonglong uVar12;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  uint uVar15;
+  vec4_t *color;
+  char *text;
   ulonglong uVar17;
   uint uVar18;
-  vec4_t *pvVar19;
-  char *pcVar21;
-  ulonglong uVar22;
-  uint uVar23;
-  float *pfVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  undefined1 auVar28 [16];
-  float fVar29;
-  undefined4 uVar30;
-  undefined4 uVar31;
-  undefined4 uVar32;
-  float fVar33;
+  float *pfVar19;
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  undefined1 auVar23 [16];
+  float fVar24;
+  undefined4 uVar25;
+  undefined4 uVar26;
+  undefined4 uVar27;
+  float fVar28;
   undefined1 auStackY_2c8 [32];
   VolumeHandle local_280;
   float local_278;
@@ -2221,337 +2235,336 @@ SlideMoveResult __cdecl AIPhys_SlideMoveNav3D(int param_1,int param_2)
   float local_110 [14];
   bool local_d8 [8];
   ulonglong local_d0;
-  ulonglong uVar20;
+  ulonglong uVar16;
   
   local_240 = 0xfffffffffffffffe;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_2c8;
   local_268.m_volumeUsageFlags = 0xffffffff;
   local_268.m_applyPenaltyFlags = 0xffffffff;
   local_268.m_maxSearchDist = 0.0;
-  local_270 = param_1;
+  local_270 = gravity;
   AIWrapper::AIWrapper(&local_238,g_entities + g_pPhys->iEntNum);
   if (local_238.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x4a5,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  pAVar9 = AICommonInterface::GetNavigator((AICommonInterface *)local_238.m_pAI);
-  fVar29 = (g_pPhys->vVelocity).v[0];
-  fVar26 = (g_pPhys->vVelocity).v[1];
-  fVar25 = (g_pPhys->vVelocity).v[2];
-  local_1c8.v[0] = fVar29;
-  local_1c8.v[1] = fVar26;
-  local_1c8.v[2] = fVar25;
-  iVar8 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
-  if (param_1 != 0) {
-    if (iVar8 == 0) {
-      local_1c8.v[2] = fVar25 - g_apl.fFrameTime * g_pPhys->fGravity;
-      pvVar13 = &g_pPhys->vVelocity;
-      fVar29 = local_1c8.v[2] + (g_pPhys->vVelocity).v[2];
+  pAVar8 = AICommonInterface::GetNavigator((AICommonInterface *)local_238.m_pAI);
+  fVar24 = (g_pPhys->vVelocity).v[0];
+  fVar21 = (g_pPhys->vVelocity).v[1];
+  fVar20 = (g_pPhys->vVelocity).v[2];
+  local_1c8.v[0] = fVar24;
+  local_1c8.v[1] = fVar21;
+  local_1c8.v[2] = fVar20;
+  iVar7 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
+  if (gravity != 0) {
+    if (iVar7 == 0) {
+      local_1c8.v[2] = fVar20 - g_apl.fFrameTime * g_pPhys->fGravity;
+      in = &g_pPhys->vVelocity;
+      fVar24 = local_1c8.v[2] + (g_pPhys->vVelocity).v[2];
     }
     else {
-      fVar33 = -(g_apl.fFrameTime * g_pPhys->fGravity);
-      iVar8 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
-      paVar14 = g_pPhys;
-      if (iVar8 != 0) {
-        fVar29 = fVar33 * (g_pPhys->movingPlatformUp).v[0] + fVar29;
-        fVar26 = fVar33 * (g_pPhys->movingPlatformUp).v[1] + fVar26;
-        fVar33 = fVar33 * (g_pPhys->movingPlatformUp).v[2];
-        local_1c8.v[0] = fVar29;
-        local_1c8.v[1] = fVar26;
+      fVar28 = -(g_apl.fFrameTime * g_pPhys->fGravity);
+      iVar7 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
+      paVar11 = g_pPhys;
+      if (iVar7 != 0) {
+        fVar24 = fVar28 * (g_pPhys->movingPlatformUp).v[0] + fVar24;
+        fVar21 = fVar28 * (g_pPhys->movingPlatformUp).v[1] + fVar21;
+        fVar28 = fVar28 * (g_pPhys->movingPlatformUp).v[2];
+        local_1c8.v[0] = fVar24;
+        local_1c8.v[1] = fVar21;
       }
-      local_1c8.v[2] = fVar33 + fVar25;
-      pvVar13 = &g_pPhys->vVelocity;
-      fVar25 = pvVar13->v[0];
-      pvVar13->v[0] = fVar29 + fVar25;
-      (paVar14->vVelocity).v[1] = fVar26 + (paVar14->vVelocity).v[1];
-      (paVar14->vVelocity).v[2] = local_1c8.v[2] + (paVar14->vVelocity).v[2];
-      pvVar13->v[0] = (fVar29 + fVar25) * 0.5;
-      (paVar14->vVelocity).v[1] = (paVar14->vVelocity).v[1] * 0.5;
-      fVar29 = (paVar14->vVelocity).v[2];
+      local_1c8.v[2] = fVar28 + fVar20;
+      in = &g_pPhys->vVelocity;
+      fVar20 = in->v[0];
+      in->v[0] = fVar24 + fVar20;
+      (paVar11->vVelocity).v[1] = fVar21 + (paVar11->vVelocity).v[1];
+      (paVar11->vVelocity).v[2] = local_1c8.v[2] + (paVar11->vVelocity).v[2];
+      in->v[0] = (fVar24 + fVar20) * 0.5;
+      (paVar11->vVelocity).v[1] = (paVar11->vVelocity).v[1] * 0.5;
+      fVar24 = (paVar11->vVelocity).v[2];
     }
-    pvVar13->v[2] = fVar29 * 0.5;
-    if ((g_apl.bGroundPlane != 0) && (param_2 == 0)) {
-      AIPhys_ClipVelocity(pvVar13,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,pvVar13,1.001
-                         );
+    in->v[2] = fVar24 * 0.5;
+    if ((g_apl.bGroundPlane != 0) && (zonly == 0)) {
+      AIPhys_ClipVelocity(in,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,in,1.001);
     }
   }
-  if (pAVar9 == (AINavigator *)0x0) {
+  if (pAVar8 == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x4c4,
                        ASSERT_TYPE_ASSERT,"( pNavigator )","%s");
   }
-  pnVar2 = pAVar9->m_pSpace;
-  if (pnVar2 == (nav_space_s *)0x0) {
+  pSpace = pAVar8->m_pSpace;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  fVar29 = g_apl.fFrameTime;
-  lVar10 = (**(code **)(pAVar9->_padding_ + 600))(pAVar9);
-  if (lVar10 == 0) {
+  fVar24 = g_apl.fFrameTime;
+  lVar9 = (**(code **)(pAVar8->_padding_ + 600))(pAVar8);
+  if (lVar9 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x4c9,
                        ASSERT_TYPE_ASSERT,"( pNav3D )","%s");
   }
-  local_268._0_8_ = *(undefined8 *)(lVar10 + 0xdc);
-  local_268.m_maxSearchDist = *(float *)(lVar10 + 0xe4);
+  local_268._0_8_ = *(undefined8 *)(lVar9 + 0xdc);
+  local_268.m_maxSearchDist = *(float *)(lVar9 + 0xe4);
   bfx::VolumeHandle::VolumeHandle(&local_280);
-  bVar5 = Nav3D_GetClosestVolume(pnVar2,&g_pPhys->vOrigin,&local_268,&local_280);
-  if (bVar5) {
+  bVar4 = Nav3D_GetClosestVolume(pSpace,&g_pPhys->vOrigin,&local_268,&local_280);
+  if (bVar4) {
     local_250.m_x = (g_pPhys->vOrigin).v[0];
     local_250.m_y = (g_pPhys->vOrigin).v[1];
     local_250.m_z = (g_pPhys->vOrigin).v[2];
-    bVar5 = bfx::VolumeHandle::IsPosInside(&local_280,&local_250);
-    pdVar4 = DCONST_DVARBOOL_ai_showNavPhysics;
+    bVar4 = bfx::VolumeHandle::IsPosInside(&local_280,&local_250);
+    pdVar3 = DCONST_DVARBOOL_ai_showNavPhysics;
     if (DCONST_DVARBOOL_ai_showNavPhysics == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ai_showNavPhysics);
-    bVar1 = (pdVar4->current).enabled;
+    bVar1 = (pdVar3->current).enabled;
     if (bVar1 != false) {
-      pcVar21 = "distclip";
+      text = "distclip";
       if (g_pPhys->navPhysicsState == NAVPHYS_NOCLIP) {
-        pcVar21 = "noclip";
+        text = "noclip";
       }
-      G_Main_AddDebugString(&g_pPhys->vOrigin,&colorLtGreen,0.3,pcVar21);
+      G_Main_AddDebugString(&g_pPhys->vOrigin,&colorLtGreen,0.3,text);
     }
-    if (bVar5) {
+    if (bVar4) {
       _local_1e8 = *(undefined8 *)&g_pPhys->vOrigin;
       local_1e0 = (g_pPhys->vOrigin).v[2];
-      uVar22 = 0;
-      bVar5 = g_apl.bGroundPlane != 0;
-      if (bVar5) {
+      uVar17 = 0;
+      bVar4 = g_apl.bGroundPlane != 0;
+      if (bVar4) {
         local_118._0_4_ = g_apl.groundTrace.normal.v[0];
         local_118._4_4_ = g_apl.groundTrace.normal.v[1];
         local_110[0] = g_apl.groundTrace.normal.v[2];
         local_d8[0] = true;
       }
-      uVar17 = (ulonglong)bVar5;
-      fVar26 = (g_pPhys->vVelocity).v[1];
-      fVar25 = (g_pPhys->vVelocity).v[0];
-      fVar33 = (g_pPhys->vVelocity).v[2];
-      auVar28 = ZEXT416((uint)SQRT(fVar25 * fVar25 + fVar26 * fVar26 + fVar33 * fVar33));
-      auVar3 = vcmpss_avx(auVar28,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar28,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      local_278 = auVar3._0_4_;
-      fVar27 = 1.0 / local_278;
-      *(float *)(local_118 + uVar17 * 0xc) = fVar27 * fVar25;
-      local_110[uVar17 * 3 + -1] = fVar27 * fVar26;
-      local_110[uVar17 * 3] = fVar27 * fVar33;
-      if ((0.7 < fVar33) || (g_pPhys->stairsState != AI_STAIRS_NONE)) {
-        bVar6 = true;
+      uVar14 = (ulonglong)bVar4;
+      fVar21 = (g_pPhys->vVelocity).v[1];
+      fVar20 = (g_pPhys->vVelocity).v[0];
+      fVar28 = (g_pPhys->vVelocity).v[2];
+      auVar23 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar21 * fVar21 + fVar28 * fVar28));
+      auVar2 = vcmpss_avx(auVar23,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar23,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      local_278 = auVar2._0_4_;
+      fVar22 = 1.0 / local_278;
+      *(float *)(local_118 + uVar14 * 0xc) = fVar22 * fVar20;
+      local_110[uVar14 * 3 + -1] = fVar22 * fVar21;
+      local_110[uVar14 * 3] = fVar22 * fVar28;
+      if ((0.7 < fVar28) || (g_pPhys->stairsState != AI_STAIRS_NONE)) {
+        bVar5 = true;
       }
       else {
-        bVar6 = false;
+        bVar5 = false;
       }
-      local_d8[uVar17] = bVar6;
-      uVar16 = (ulonglong)(bVar5 + 1);
+      local_d8[uVar14] = bVar5;
+      uVar13 = (ulonglong)(bVar4 + 1);
       local_258 = g_apl.iTraceMask & 0x2004000;
-      pfVar24 = local_110 + uVar16 * 3;
-      paVar14 = g_pPhys;
-      uVar17 = uVar16;
-      uVar15 = uVar22;
+      pfVar19 = local_110 + uVar13 * 3;
+      paVar11 = g_pPhys;
+      uVar14 = uVar13;
+      uVar12 = uVar17;
       do {
-        uVar23 = (uint)uVar15;
-        fVar26 = 1.0;
-        if (SQRT((paVar14->vVelocity).v[0] * (paVar14->vVelocity).v[0] +
-                 (paVar14->vVelocity).v[1] * (paVar14->vVelocity).v[1] +
-                 (paVar14->vVelocity).v[2] * (paVar14->vVelocity).v[2]) < 0.01) goto LAB_1411d4f44;
-        VVar11.m_pProxy =
+        uVar18 = (uint)uVar12;
+        fVar21 = 1.0;
+        if (SQRT((paVar11->vVelocity).v[0] * (paVar11->vVelocity).v[0] +
+                 (paVar11->vVelocity).v[1] * (paVar11->vVelocity).v[1] +
+                 (paVar11->vVelocity).v[2] * (paVar11->vVelocity).v[2]) < 0.01) goto LAB_1411d4f44;
+        startVolume.m_pProxy =
              bfx::VolumeHandle::VolumeHandle((VolumeHandle *)&local_1b8._s_1,&local_280);
-        bVar5 = Nav3D_GetClosestReachablePos
-                          (VVar11,(vec3_t *)&local_1e8,&local_268,(vec3_t *)&local_1e8);
-        fVar25 = fVar29 * (g_pPhys->vVelocity).v[0];
-        if (!bVar5) goto LAB_1411d4f1e;
-        local_1d8.v[0] = fVar25 + local_1e8;
-        local_1d8.v[1] = fVar29 * (g_pPhys->vVelocity).v[1] + fStack_1e4;
-        local_1d8.v[2] = fVar29 * (g_pPhys->vVelocity).v[2] + (float)local_1e0;
+        bVar4 = Nav3D_GetClosestReachablePos
+                          (startVolume,(vec3_t *)&local_1e8,&local_268,(vec3_t *)&local_1e8);
+        fVar20 = fVar24 * (g_pPhys->vVelocity).v[0];
+        if (!bVar4) goto LAB_1411d4f1e;
+        local_1d8.v[0] = fVar20 + local_1e8;
+        local_1d8.v[1] = fVar24 * (g_pPhys->vVelocity).v[1] + fStack_1e4;
+        local_1d8.v[2] = fVar24 * (g_pPhys->vVelocity).v[2] + (float)local_1e0;
         if (bVar1 != false) {
-          if (uVar23 == 0) {
-            pvVar19 = &colorLtGreen;
+          if (uVar18 == 0) {
+            color = &colorLtGreen;
           }
-          else if (uVar23 == 1) {
-            pvVar19 = &colorYellowHeat;
+          else if (uVar18 == 1) {
+            color = &colorYellowHeat;
           }
           else {
-            if (uVar23 != 2) goto LAB_1411d51c6;
-            pvVar19 = &colorRedHeat;
+            if (uVar18 != 2) goto LAB_1411d51c6;
+            color = &colorRedHeat;
           }
-          G_DebugLineWithDuration((vec3_t *)&local_1e8,&local_1d8,pvVar19,0,1);
+          G_DebugLineWithDuration((vec3_t *)&local_1e8,&local_1d8,color,0,1);
         }
 LAB_1411d51c6:
-        bVar5 = Nav_Trace3DAllowEdgeHit
-                          (pnVar2,(vec3_t *)&local_1e8,&local_1d8,&local_268,
+        bVar4 = Nav_Trace3DAllowEdgeHit
+                          (pSpace,(vec3_t *)&local_1e8,&local_1d8,&local_268,
                            (nav_probe_results_3D_s *)&local_198._s_1);
         Profile_Begin(0x106);
         AIPhys_Trace(&local_178,(vec3_t *)&local_1e8,&local_1d8,&g_pPhys->bounds,g_pPhys->iEntNum,
                      local_258);
         Profile_EndInternal((double *)0x0);
-        if (local_178.fraction == fVar26) {
-          paVar14 = g_pPhys;
+        if (local_178.fraction == fVar21) {
+          paVar11 = g_pPhys;
           if (g_pPhys->navPhysicsState == NAVPHYS_NOCLIP) {
             _local_1e8 = CONCAT44(local_1d8.v[1],local_1d8.v[0]);
             local_1e0 = local_1d8.v[2];
             break;
           }
-          if (!bVar5) {
+          if (!bVar4) {
             fStack_1e4 = local_198.v[1];
             local_1e8 = local_198.v[0];
             local_1e0 = local_198.v[2];
             break;
           }
         }
-        fVar26 = (local_1d8.v[0] - local_1e8) * local_178.fraction + local_1e8;
-        fVar25 = (local_1d8.v[1] - fStack_1e4) * local_178.fraction + fStack_1e4;
-        fVar33 = (local_1d8.v[2] - (float)local_1e0) * local_178.fraction + (float)local_1e0;
-        local_278 = (fStack_1e4 - fVar25) * (fStack_1e4 - fVar25) +
-                    (local_1e8 - fVar26) * (local_1e8 - fVar26) +
-                    ((float)local_1e0 - fVar33) * ((float)local_1e0 - fVar33);
-        fVar27 = SQRT((fStack_1e4 - local_1d8.v[1]) * (fStack_1e4 - local_1d8.v[1]) +
+        fVar21 = (local_1d8.v[0] - local_1e8) * local_178.fraction + local_1e8;
+        fVar20 = (local_1d8.v[1] - fStack_1e4) * local_178.fraction + fStack_1e4;
+        fVar28 = (local_1d8.v[2] - (float)local_1e0) * local_178.fraction + (float)local_1e0;
+        local_278 = (fStack_1e4 - fVar20) * (fStack_1e4 - fVar20) +
+                    (local_1e8 - fVar21) * (local_1e8 - fVar21) +
+                    ((float)local_1e0 - fVar28) * ((float)local_1e0 - fVar28);
+        fVar22 = SQRT((fStack_1e4 - local_1d8.v[1]) * (fStack_1e4 - local_1d8.v[1]) +
                       (local_1e8 - local_1d8.v[0]) * (local_1e8 - local_1d8.v[0]) +
                       ((float)local_1e0 - local_1d8.v[2]) * ((float)local_1e0 - local_1d8.v[2]));
         if ((g_pPhys->navPhysicsState == NAVPHYS_NOCLIP) || (local_278 < local_180 * local_180)) {
-          fStack_1e4 = fVar25;
-          local_1e8 = fVar26;
-          local_278 = fVar26;
-          local_1e0 = fVar33;
-          if ((((uint)fVar26 & 0x7f800000) == 0x7f800000) ||
-             ((local_278 = fVar25, ((uint)fVar25 & 0x7f800000) == 0x7f800000 ||
-              (local_278 = fVar33, ((uint)fVar33 & 0x7f800000) == 0x7f800000)))) {
+          fStack_1e4 = fVar20;
+          local_1e8 = fVar21;
+          local_278 = fVar21;
+          local_1e0 = fVar28;
+          if ((((uint)fVar21 & 0x7f800000) == 0x7f800000) ||
+             ((local_278 = fVar20, ((uint)fVar20 & 0x7f800000) == 0x7f800000 ||
+              (local_278 = fVar28, ((uint)fVar28 & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x564
                                ,ASSERT_TYPE_ASSERT,
                                "(!IS_NAN( navPos[0] ) && !IS_NAN( navPos[1] ) && !IS_NAN( navPos[2] ))"
                                ,"%s\n\tPhysics: Trying to fire Shapecast with invalid start");
           }
-          uVar30 = local_178.normal.v[0];
-          uVar31 = local_178.normal.v[1];
-          uVar32 = local_178.normal.v[2];
-          fVar26 = local_178.fraction;
-          uVar7 = Trace_GetEntityHitId(&local_178);
-          if (uVar7 != 0x7ff) {
-            uVar7 = Trace_GetEntityHitId(&local_178);
-            AIPhys_AddTouchEnt((uint)uVar7);
+          uVar25 = local_178.normal.v[0];
+          uVar26 = local_178.normal.v[1];
+          uVar27 = local_178.normal.v[2];
+          fVar21 = local_178.fraction;
+          uVar6 = Trace_GetEntityHitId(&local_178);
+          if (uVar6 != 0x7ff) {
+            uVar6 = Trace_GetEntityHitId(&local_178);
+            AIPhys_AddTouchEnt((uint)uVar6);
           }
         }
         else {
-          uVar30 = local_18c;
-          uVar31 = local_188;
-          uVar32 = local_184;
-          if ((fVar27 < 0.001) || (local_180 < 0.001)) {
-            fVar26 = 0.0;
+          uVar25 = local_18c;
+          uVar26 = local_188;
+          uVar27 = local_184;
+          if ((fVar22 < 0.001) || (local_180 < 0.001)) {
+            fVar21 = 0.0;
           }
           else {
-            fVar26 = I_fclamp(local_180 / fVar27,0.0,1.0);
+            fVar21 = I_fclamp(local_180 / fVar22,0.0,1.0);
           }
-          fStack_1e4 = fStack_1e4 + (local_1d8.v[1] - fStack_1e4) * fVar26;
-          local_1e8 = local_1e8 + (local_1d8.v[0] - local_1e8) * fVar26;
-          local_1e0 = (float)local_1e0 + (local_1d8.v[2] - (float)local_1e0) * fVar26;
+          fStack_1e4 = fStack_1e4 + (local_1d8.v[1] - fStack_1e4) * fVar21;
+          local_1e8 = local_1e8 + (local_1d8.v[0] - local_1e8) * fVar21;
+          local_1e0 = (float)local_1e0 + (local_1d8.v[2] - (float)local_1e0) * fVar21;
         }
-        paVar14 = g_pPhys;
-        fVar29 = fVar29 - fVar26 * fVar29;
+        paVar11 = g_pPhys;
+        fVar24 = fVar24 - fVar21 * fVar24;
         g_pPhys->bDeflected = '\x01';
-        iVar8 = (int)uVar17;
-        if (4 < iVar8) {
-          *(undefined8 *)&paVar14->vVelocity = 0;
-          (paVar14->vVelocity).v[2] = 0.0;
-          (paVar14->vOrigin).v[0] = local_1e8;
-          (paVar14->vOrigin).v[1] = fStack_1e4;
-          (paVar14->vOrigin).v[2] = (float)local_1e0;
+        iVar7 = (int)uVar14;
+        if (4 < iVar7) {
+          *(undefined8 *)&paVar11->vVelocity = 0;
+          (paVar11->vVelocity).v[2] = 0.0;
+          (paVar11->vOrigin).v[0] = local_1e8;
+          (paVar11->vOrigin).v[1] = fStack_1e4;
+          (paVar11->vOrigin).v[2] = (float)local_1e0;
           bfx::VolumeHandle::~VolumeHandle(&local_280);
           return SLIDEMOVE_CLIPPED;
         }
-        uVar18 = 0;
-        if (0 < (longlong)uVar16) {
-          pfVar12 = local_110;
-          uVar15 = uVar22;
-          uVar20 = uVar22;
+        uVar15 = 0;
+        if (0 < (longlong)uVar13) {
+          pfVar10 = local_110;
+          uVar12 = uVar17;
+          uVar16 = uVar17;
           do {
-            uVar18 = (uint)uVar20;
-            if (0.99 < (float)uVar30 * pfVar12[-2] + (float)uVar31 * pfVar12[-1] +
-                       (float)uVar32 * *pfVar12) {
-              if (((fVar26 == 0.0) && (paVar14->iHitEntnum == 0x7ff)) &&
-                 (((float)uVar30 != 0.0 || ((float)uVar31 != 0.0)))) {
-                (paVar14->vHitOrigin).v[0] = local_1e8;
-                (paVar14->vHitOrigin).v[1] = fStack_1e4;
-                (paVar14->vHitOrigin).v[2] = (float)local_1e0;
-                (paVar14->vHitNormal).v[0] = (float)uVar30;
-                (paVar14->vHitNormal).v[1] = (float)uVar31;
-                (paVar14->vHitNormal).v[2] = (float)uVar32;
-                paVar14->bStuck = '\0';
+            uVar15 = (uint)uVar16;
+            if (0.99 < (float)uVar25 * pfVar10[-2] + (float)uVar26 * pfVar10[-1] +
+                       (float)uVar27 * *pfVar10) {
+              if (((fVar21 == 0.0) && (paVar11->iHitEntnum == 0x7ff)) &&
+                 (((float)uVar25 != 0.0 || ((float)uVar26 != 0.0)))) {
+                (paVar11->vHitOrigin).v[0] = local_1e8;
+                (paVar11->vHitOrigin).v[1] = fStack_1e4;
+                (paVar11->vHitOrigin).v[2] = (float)local_1e0;
+                (paVar11->vHitNormal).v[0] = (float)uVar25;
+                (paVar11->vHitNormal).v[1] = (float)uVar26;
+                (paVar11->vHitNormal).v[2] = (float)uVar27;
+                paVar11->bStuck = '\0';
               }
-              (paVar14->vVelocity).v[0] = (float)uVar30 + (paVar14->vVelocity).v[0];
-              (paVar14->vVelocity).v[1] = (float)uVar31 + (paVar14->vVelocity).v[1];
-              (paVar14->vVelocity).v[2] = (float)uVar32 + (paVar14->vVelocity).v[2];
+              (paVar11->vVelocity).v[0] = (float)uVar25 + (paVar11->vVelocity).v[0];
+              (paVar11->vVelocity).v[1] = (float)uVar26 + (paVar11->vVelocity).v[1];
+              (paVar11->vVelocity).v[2] = (float)uVar27 + (paVar11->vVelocity).v[2];
               break;
             }
-            uVar18 = uVar18 + 1;
-            uVar20 = (ulonglong)uVar18;
             uVar15 = uVar15 + 1;
-            pfVar12 = pfVar12 + 3;
-          } while ((longlong)uVar15 < (longlong)uVar16);
+            uVar16 = (ulonglong)uVar15;
+            uVar12 = uVar12 + 1;
+            pfVar10 = pfVar10 + 3;
+          } while ((longlong)uVar12 < (longlong)uVar13);
         }
-        if (iVar8 <= (int)uVar18) {
-          pfVar24[-2] = (float)uVar30;
-          pfVar24[-1] = (float)uVar31;
-          *pfVar24 = (float)uVar32;
-          if (4 < uVar16) {
+        if (iVar7 <= (int)uVar15) {
+          pfVar19[-2] = (float)uVar25;
+          pfVar19[-1] = (float)uVar26;
+          *pfVar19 = (float)uVar27;
+          if (4 < uVar13) {
                     /* WARNING: Subroutine does not return */
             __report_rangecheckfailure();
           }
-          local_d8[uVar16] = false;
-          uVar17 = (ulonglong)(iVar8 + 1U);
-          uVar16 = uVar16 + 1;
-          pfVar24 = pfVar24 + 3;
-          bVar5 = AIPhys_ClipVelocityToAllPlanes
-                            (iVar8 + 1U,(vec3_t *)local_118,local_d8,&local_1c8,&local_1a8);
-          paVar14 = g_pPhys;
-          if (!bVar5) {
+          local_d8[uVar13] = false;
+          uVar14 = (ulonglong)(iVar7 + 1U);
+          uVar13 = uVar13 + 1;
+          pfVar19 = pfVar19 + 3;
+          bVar4 = AIPhys_ClipVelocityToAllPlanes
+                            (iVar7 + 1U,(vec3_t *)local_118,local_d8,&local_1c8,&local_1a8);
+          paVar11 = g_pPhys;
+          if (!bVar4) {
             (g_pPhys->vOrigin).v[0] = local_1e8;
-            (paVar14->vOrigin).v[1] = fStack_1e4;
-            (paVar14->vOrigin).v[2] = (float)local_1e0;
+            (paVar11->vOrigin).v[1] = fStack_1e4;
+            (paVar11->vOrigin).v[2] = (float)local_1e0;
             bfx::VolumeHandle::~VolumeHandle(&local_280);
             return SLIDEMOVE_CLIPPED;
           }
         }
-        uVar23 = uVar23 + 1;
-        uVar15 = (ulonglong)uVar23;
-      } while ((int)uVar23 < 4);
+        uVar18 = uVar18 + 1;
+        uVar12 = (ulonglong)uVar18;
+      } while ((int)uVar18 < 4);
       if (local_270 != 0) {
-        (paVar14->vVelocity).v[0] = local_1c8.v[0];
-        (paVar14->vVelocity).v[1] = local_1c8.v[1];
-        (paVar14->vVelocity).v[2] = local_1c8.v[2];
+        (paVar11->vVelocity).v[0] = local_1c8.v[0];
+        (paVar11->vVelocity).v[1] = local_1c8.v[1];
+        (paVar11->vVelocity).v[2] = local_1c8.v[2];
       }
-      (paVar14->vOrigin).v[0] = local_1e8;
-      (paVar14->vOrigin).v[1] = fStack_1e4;
-      (paVar14->vOrigin).v[2] = (float)local_1e0;
+      (paVar11->vOrigin).v[0] = local_1e8;
+      (paVar11->vOrigin).v[1] = fStack_1e4;
+      (paVar11->vOrigin).v[2] = (float)local_1e0;
       bfx::VolumeHandle::~VolumeHandle(&local_280);
-      return (uint)(uVar23 != 0);
+      return (uint)(uVar18 != 0);
     }
     if (g_pPhys->navPhysicsState == NAVPHYS_DISTANCECLIP) {
-      Nav3D_GetClosestPointOnMesh(pnVar2,&local_268,&g_pPhys->vOrigin,&local_1b8);
+      Nav3D_GetClosestPointOnMesh(pSpace,&local_268,&g_pPhys->vOrigin,&local_1b8);
       local_118._0_4_ = local_1b8.v[0] - (g_pPhys->vOrigin).v[0];
       local_118._4_4_ = local_1b8.v[1] - (g_pPhys->vOrigin).v[1];
       local_110[0] = local_1b8.v[2] - (g_pPhys->vOrigin).v[2];
-      auVar28 = ZEXT416((uint)SQRT((float)local_118._4_4_ * (float)local_118._4_4_ +
+      auVar23 = ZEXT416((uint)SQRT((float)local_118._4_4_ * (float)local_118._4_4_ +
                                    (float)local_118._0_4_ * (float)local_118._0_4_ +
                                    local_110[0] * local_110[0]));
-      auVar3 = vcmpss_avx(auVar28,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar28,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar26 = 1.0 / auVar3._0_4_;
-      local_118._0_4_ = (float)local_118._0_4_ * fVar26;
-      local_118._4_4_ = (float)local_118._4_4_ * fVar26;
-      local_110[0] = local_110[0] * fVar26;
-      local_d8[0] = bVar5;
-      bVar5 = AIPhys_ClipVelocityToAllPlanes(1,(vec3_t *)local_118,local_d8,&local_1c8,&local_1a8);
-      paVar14 = g_pPhys;
-      if (!bVar5) {
-        (g_pPhys->vOrigin).v[0] = fVar29 * local_1a8.v[0] + (g_pPhys->vOrigin).v[0];
-        (paVar14->vOrigin).v[1] = fVar29 * local_1a8.v[1] + (paVar14->vOrigin).v[1];
-        (paVar14->vOrigin).v[2] = fVar29 * local_1a8.v[2] + (paVar14->vOrigin).v[2];
+      auVar2 = vcmpss_avx(auVar23,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar23,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar21 = 1.0 / auVar2._0_4_;
+      local_118._0_4_ = (float)local_118._0_4_ * fVar21;
+      local_118._4_4_ = (float)local_118._4_4_ * fVar21;
+      local_110[0] = local_110[0] * fVar21;
+      local_d8[0] = bVar4;
+      bVar4 = AIPhys_ClipVelocityToAllPlanes(1,(vec3_t *)local_118,local_d8,&local_1c8,&local_1a8);
+      paVar11 = g_pPhys;
+      if (!bVar4) {
+        (g_pPhys->vOrigin).v[0] = fVar24 * local_1a8.v[0] + (g_pPhys->vOrigin).v[0];
+        (paVar11->vOrigin).v[1] = fVar24 * local_1a8.v[1] + (paVar11->vOrigin).v[1];
+        (paVar11->vOrigin).v[2] = fVar24 * local_1a8.v[2] + (paVar11->vOrigin).v[2];
         bfx::VolumeHandle::~VolumeHandle(&local_280);
         return SLIDEMOVE_CLIPPED;
       }
@@ -2562,12 +2575,12 @@ LAB_1411d51c6:
                          ASSERT_TYPE_ASSERT,"(g_pPhys->navPhysicsState == NAVPHYS_NOCLIP)","%s");
     }
   }
-  fVar25 = fVar29 * (g_pPhys->vVelocity).v[0];
+  fVar20 = fVar24 * (g_pPhys->vVelocity).v[0];
 LAB_1411d4f1e:
-  paVar14 = g_pPhys;
-  (g_pPhys->vOrigin).v[0] = fVar25 + (g_pPhys->vOrigin).v[0];
-  (paVar14->vOrigin).v[1] = fVar29 * (paVar14->vVelocity).v[1] + (paVar14->vOrigin).v[1];
-  (paVar14->vOrigin).v[2] = fVar29 * (paVar14->vVelocity).v[2] + (paVar14->vOrigin).v[2];
+  paVar11 = g_pPhys;
+  (g_pPhys->vOrigin).v[0] = fVar20 + (g_pPhys->vOrigin).v[0];
+  (paVar11->vOrigin).v[1] = fVar24 * (paVar11->vVelocity).v[1] + (paVar11->vOrigin).v[1];
+  (paVar11->vOrigin).v[2] = fVar24 * (paVar11->vVelocity).v[2] + (paVar11->vOrigin).v[2];
 LAB_1411d4f44:
   bfx::VolumeHandle::~VolumeHandle(&local_280);
   return SLIDEMOVE_COMPLETE;
@@ -2611,7 +2624,7 @@ LAB_1411d4f44:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int param_1,int param_2)
+SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int gravity,int zonly)
 
 {
   uint *puVar1;
@@ -2621,23 +2634,23 @@ SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int param_1,int param_2)
   bool bVar5;
   ushort uVar6;
   int iVar7;
-  ThreadContext TVar8;
-  void *pvVar9;
-  float *pfVar10;
-  bool *pbVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  actor_physics_t *paVar15;
-  uint uVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
-  undefined1 auVar20 [16];
+  ThreadContext threadContext;
+  void *pvVar8;
+  float *pfVar9;
+  bool *pbVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  actor_physics_t *paVar14;
+  uint iNumPlanes;
+  uint uVar15;
+  ulonglong uVar16;
+  ulonglong uVar17;
+  undefined1 auVar18 [16];
+  float fVar19;
+  float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [64];
+  undefined1 auVar23 [64];
   undefined1 auStackY_1a8 [32];
   float *local_160;
   vec3_t local_158;
@@ -2648,96 +2661,96 @@ SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int param_1,int param_2)
   float local_c0 [14];
   bool local_88 [8];
   ulonglong local_80;
-  ulonglong uVar14;
+  ulonglong uVar13;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  fVar21 = (g_pPhys->vVelocity).v[0];
-  fVar22 = (g_pPhys->vVelocity).v[1];
-  fVar23 = (g_pPhys->vVelocity).v[2];
-  paVar15 = g_pPhys;
-  local_158.v[0] = fVar21;
-  local_158.v[1] = fVar22;
-  local_158.v[2] = fVar23;
-  if (param_1 != 0) {
+  fVar19 = (g_pPhys->vVelocity).v[0];
+  fVar20 = (g_pPhys->vVelocity).v[1];
+  fVar21 = (g_pPhys->vVelocity).v[2];
+  paVar14 = g_pPhys;
+  local_158.v[0] = fVar19;
+  local_158.v[1] = fVar20;
+  local_158.v[2] = fVar21;
+  if (gravity != 0) {
     iVar7 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
     if (iVar7 == 0) {
-      local_158.v[2] = fVar23 - g_apl.fFrameTime * g_pPhys->fGravity;
-      fVar21 = local_158.v[2] + (g_pPhys->vVelocity).v[2];
-      paVar15 = g_pPhys;
+      local_158.v[2] = fVar21 - g_apl.fFrameTime * g_pPhys->fGravity;
+      fVar19 = local_158.v[2] + (g_pPhys->vVelocity).v[2];
+      paVar14 = g_pPhys;
     }
     else {
-      fVar24 = -(g_apl.fFrameTime * g_pPhys->fGravity);
+      fVar22 = -(g_apl.fFrameTime * g_pPhys->fGravity);
       iVar7 = BGMovingPlatforms::IsMovingPlatform((uint)g_pPhys->groundEntNum);
-      paVar15 = g_pPhys;
+      paVar14 = g_pPhys;
       if (iVar7 != 0) {
-        fVar21 = fVar24 * (g_pPhys->movingPlatformUp).v[0] + fVar21;
-        fVar22 = fVar24 * (g_pPhys->movingPlatformUp).v[1] + fVar22;
-        fVar24 = fVar24 * (g_pPhys->movingPlatformUp).v[2];
-        local_158.v[0] = fVar21;
-        local_158.v[1] = fVar22;
+        fVar19 = fVar22 * (g_pPhys->movingPlatformUp).v[0] + fVar19;
+        fVar20 = fVar22 * (g_pPhys->movingPlatformUp).v[1] + fVar20;
+        fVar22 = fVar22 * (g_pPhys->movingPlatformUp).v[2];
+        local_158.v[0] = fVar19;
+        local_158.v[1] = fVar20;
       }
-      local_158.v[2] = fVar24 + fVar23;
-      fVar21 = fVar21 + (g_pPhys->vVelocity).v[0];
-      (g_pPhys->vVelocity).v[0] = fVar21;
-      (paVar15->vVelocity).v[1] = fVar22 + (paVar15->vVelocity).v[1];
-      (paVar15->vVelocity).v[2] = local_158.v[2] + (paVar15->vVelocity).v[2];
-      (paVar15->vVelocity).v[0] = fVar21 * 0.5;
-      (paVar15->vVelocity).v[1] = (paVar15->vVelocity).v[1] * 0.5;
-      fVar21 = (paVar15->vVelocity).v[2];
+      local_158.v[2] = fVar22 + fVar21;
+      fVar19 = fVar19 + (g_pPhys->vVelocity).v[0];
+      (g_pPhys->vVelocity).v[0] = fVar19;
+      (paVar14->vVelocity).v[1] = fVar20 + (paVar14->vVelocity).v[1];
+      (paVar14->vVelocity).v[2] = local_158.v[2] + (paVar14->vVelocity).v[2];
+      (paVar14->vVelocity).v[0] = fVar19 * 0.5;
+      (paVar14->vVelocity).v[1] = (paVar14->vVelocity).v[1] * 0.5;
+      fVar19 = (paVar14->vVelocity).v[2];
     }
-    (paVar15->vVelocity).v[2] = fVar21 * 0.5;
-    if ((g_apl.bGroundPlane != 0) && (param_2 == 0)) {
-      AIPhys_ClipVelocity(&paVar15->vVelocity,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,
-                          &paVar15->vVelocity,1.001);
-      paVar15 = g_pPhys;
+    (paVar14->vVelocity).v[2] = fVar19 * 0.5;
+    if ((g_apl.bGroundPlane != 0) && (zonly == 0)) {
+      AIPhys_ClipVelocity(&paVar14->vVelocity,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,
+                          &paVar14->vVelocity,1.001);
+      paVar14 = g_pPhys;
     }
   }
   if (g_apl.bGroundPlane == 0) {
-    uVar16 = 1;
-    pbVar11 = local_88;
-    pfVar10 = (float *)local_c8;
+    iNumPlanes = 1;
+    pbVar10 = local_88;
+    pfVar9 = (float *)local_c8;
   }
   else {
     local_88[0] = g_apl.groundTrace.walkable;
-    pbVar11 = local_88 + 1;
+    pbVar10 = local_88 + 1;
     local_c8._0_4_ = g_apl.groundTrace.normal.v[0];
-    uVar16 = 2;
+    iNumPlanes = 2;
     local_c0[0] = g_apl.groundTrace.normal.v[2];
     local_c8._4_4_ = g_apl.groundTrace.normal.v[1];
-    pfVar10 = local_c0 + 1;
+    pfVar9 = local_c0 + 1;
   }
-  fVar21 = (paVar15->vVelocity).v[2];
-  fVar22 = (paVar15->vVelocity).v[1];
-  fVar23 = (paVar15->vVelocity).v[0];
-  auVar25 = ZEXT464(0x3f800000);
-  auVar20 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar22 * fVar22 + fVar21 * fVar21));
-  auVar4 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-  auVar4 = vblendvps_avx(auVar20,auVar25._0_16_,auVar4);
-  fVar24 = 1.0 / auVar4._0_4_;
-  pfVar10[1] = fVar24 * fVar22;
-  *pfVar10 = fVar24 * fVar23;
-  pfVar10[2] = fVar24 * fVar21;
-  if ((0.7 < fVar21) || (paVar15->stairsState != AI_STAIRS_NONE)) {
+  fVar19 = (paVar14->vVelocity).v[2];
+  fVar20 = (paVar14->vVelocity).v[1];
+  fVar21 = (paVar14->vVelocity).v[0];
+  auVar23 = ZEXT464(0x3f800000);
+  auVar18 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar20 * fVar20 + fVar19 * fVar19));
+  auVar4 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
+  auVar4 = vblendvps_avx(auVar18,auVar23._0_16_,auVar4);
+  fVar22 = 1.0 / auVar4._0_4_;
+  pfVar9[1] = fVar22 * fVar20;
+  *pfVar9 = fVar22 * fVar21;
+  pfVar9[2] = fVar22 * fVar19;
+  if ((0.7 < fVar19) || (paVar14->stairsState != AI_STAIRS_NONE)) {
     bVar5 = true;
   }
   else {
     bVar5 = false;
   }
-  fVar23 = 0.99;
-  *pbVar11 = bVar5;
-  uVar18 = (ulonglong)uVar16;
-  uVar19 = 0;
-  fVar22 = 0.0;
-  local_160 = local_c0 + uVar18 * 3;
-  uVar12 = uVar19;
-  fVar21 = g_apl.fFrameTime;
+  fVar21 = 0.99;
+  *pbVar10 = bVar5;
+  uVar16 = (ulonglong)iNumPlanes;
+  uVar17 = 0;
+  fVar20 = 0.0;
+  local_160 = local_c0 + uVar16 * 3;
+  uVar11 = uVar17;
+  fVar19 = g_apl.fFrameTime;
   do {
-    uVar17 = (uint)uVar12;
-    local_148.v[0] = fVar21 * (paVar15->vVelocity).v[0] + (paVar15->vOrigin).v[0];
-    local_148.v[1] = fVar21 * (paVar15->vVelocity).v[1] + (paVar15->vOrigin).v[1];
-    local_148.v[2] = fVar21 * (paVar15->vVelocity).v[2] + (paVar15->vOrigin).v[2];
-    pvVar9 = Sys_GetValue(0);
-    puVar1 = (uint *)((longlong)pvVar9 + 0x3210);
+    uVar15 = (uint)uVar11;
+    local_148.v[0] = fVar19 * (paVar14->vVelocity).v[0] + (paVar14->vOrigin).v[0];
+    local_148.v[1] = fVar19 * (paVar14->vVelocity).v[1] + (paVar14->vOrigin).v[1];
+    local_148.v[2] = fVar19 * (paVar14->vVelocity).v[2] + (paVar14->vOrigin).v[2];
+    pvVar8 = Sys_GetValue(0);
+    puVar1 = (uint *)((longlong)pvVar8 + 0x3210);
     if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -2757,8 +2770,8 @@ SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int param_1,int param_2)
                          "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                         );
     }
-    puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-    if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+    puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+    if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                          ASSERT_TYPE_ASSERT,
@@ -2772,42 +2785,42 @@ SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int param_1,int param_2)
                          "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
     }
     *(uint **)*puVar2 = puVar1;
-    if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+    if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                          ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )"
                          ,"%s");
     }
     uVar3 = rdtsc();
-    *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x3218) = (int)uVar3;
+    *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x3218) = (int)uVar3;
     bVar5 = Sys_HasValidCurrentThreadContext();
     if (bVar5) {
-      TVar8 = Sys_GetCurrentThreadContext();
+      threadContext = Sys_GetCurrentThreadContext();
     }
     else {
-      TVar8 = THREAD_CONTEXT_COUNT;
+      threadContext = THREAD_CONTEXT_COUNT;
     }
-    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar8,0x10c,(char *)0x0,0);
+    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x10c,(char *)0x0,0);
     AIPhys_Trace(&local_138,&g_pPhys->vOrigin,&local_148,&g_pPhys->bounds,g_pPhys->iEntNum,
                  g_apl.iTraceMask);
     Profile_EndInternal((double *)0x0);
-    paVar15 = g_pPhys;
-    if (local_138.fraction <= fVar22) {
+    paVar14 = g_pPhys;
+    if (local_138.fraction <= fVar20) {
       if (local_138.startsolid != false) {
         (g_pPhys->vVelocity).v[2] = 0.0;
-        if ((uVar17 == 0) && (g_apl.groundTrace.startsolid != false)) {
+        if ((uVar15 == 0) && (g_apl.groundTrace.startsolid != false)) {
           return SLIDEMOVE_FAIL;
         }
-        if (paVar15->iHitEntnum != 0x7ff) {
+        if (paVar14->iHitEntnum != 0x7ff) {
           return SLIDEMOVE_CLIPPED;
         }
         uVar6 = Trace_GetEntityHitId(&local_138);
-        paVar15 = g_pPhys;
+        paVar14 = g_pPhys;
         g_pPhys->iHitEntnum = (uint)uVar6;
-        (paVar15->vHitOrigin).v[0] = (paVar15->vOrigin).v[0];
-        (paVar15->vHitOrigin).v[1] = (paVar15->vOrigin).v[1];
-        (paVar15->vHitOrigin).v[2] = (paVar15->vOrigin).v[2];
-        paVar15->bStuck = '\x01';
+        (paVar14->vHitOrigin).v[0] = (paVar14->vOrigin).v[0];
+        (paVar14->vHitOrigin).v[1] = (paVar14->vOrigin).v[1];
+        (paVar14->vHitOrigin).v[2] = (paVar14->vOrigin).v[2];
+        paVar14->bStuck = '\x01';
         return SLIDEMOVE_CLIPPED;
       }
     }
@@ -2815,94 +2828,94 @@ SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int param_1,int param_2)
       (g_pPhys->vOrigin).v[0] =
            (local_148.v[0] - (g_pPhys->vOrigin).v[0]) * local_138.fraction + (g_pPhys->vOrigin).v[0]
       ;
-      (paVar15->vOrigin).v[1] =
-           (local_148.v[1] - (paVar15->vOrigin).v[1]) * local_138.fraction + (paVar15->vOrigin).v[1]
+      (paVar14->vOrigin).v[1] =
+           (local_148.v[1] - (paVar14->vOrigin).v[1]) * local_138.fraction + (paVar14->vOrigin).v[1]
       ;
-      (paVar15->vOrigin).v[2] =
-           (local_148.v[2] - (paVar15->vOrigin).v[2]) * local_138.fraction + (paVar15->vOrigin).v[2]
+      (paVar14->vOrigin).v[2] =
+           (local_148.v[2] - (paVar14->vOrigin).v[2]) * local_138.fraction + (paVar14->vOrigin).v[2]
       ;
-      if (local_138.fraction == auVar25._0_4_) break;
+      if (local_138.fraction == auVar23._0_4_) break;
     }
-    paVar15->bDeflected = '\x01';
-    if (((local_138.walkable == false) && (paVar15->iHitEntnum == 0x7ff)) &&
-       ((local_138.normal.v[0] != fVar22 || (local_138.normal.v[1] != fVar22)))) {
+    paVar14->bDeflected = '\x01';
+    if (((local_138.walkable == false) && (paVar14->iHitEntnum == 0x7ff)) &&
+       ((local_138.normal.v[0] != fVar20 || (local_138.normal.v[1] != fVar20)))) {
       uVar6 = Trace_GetEntityHitId(&local_138);
-      paVar15 = g_pPhys;
+      paVar14 = g_pPhys;
       g_pPhys->iHitEntnum = (uint)uVar6;
-      (paVar15->vHitOrigin).v[0] = (paVar15->vOrigin).v[0];
-      (paVar15->vHitOrigin).v[1] = (paVar15->vOrigin).v[1];
-      (paVar15->vHitOrigin).v[2] = (paVar15->vOrigin).v[2];
-      (paVar15->vHitNormal).v[0] = local_138.normal.v[0];
-      (paVar15->vHitNormal).v[1] = local_138.normal.v[1];
-      (paVar15->vHitNormal).v[2] = local_138.normal.v[2];
-      paVar15->bStuck = '\0';
+      (paVar14->vHitOrigin).v[0] = (paVar14->vOrigin).v[0];
+      (paVar14->vHitOrigin).v[1] = (paVar14->vOrigin).v[1];
+      (paVar14->vHitOrigin).v[2] = (paVar14->vOrigin).v[2];
+      (paVar14->vHitNormal).v[0] = local_138.normal.v[0];
+      (paVar14->vHitNormal).v[1] = local_138.normal.v[1];
+      (paVar14->vHitNormal).v[2] = local_138.normal.v[2];
+      paVar14->bStuck = '\0';
     }
     uVar6 = Trace_GetEntityHitId(&local_138);
     AIPhys_AddTouchEnt((uint)uVar6);
-    paVar15 = g_pPhys;
-    fVar21 = fVar21 - local_138.fraction * fVar21;
-    if (4 < (int)uVar16) {
+    paVar14 = g_pPhys;
+    fVar19 = fVar19 - local_138.fraction * fVar19;
+    if (4 < (int)iNumPlanes) {
       *(undefined8 *)&g_pPhys->vVelocity = 0;
-      (paVar15->vVelocity).v[2] = 0.0;
+      (paVar14->vVelocity).v[2] = 0.0;
       return SLIDEMOVE_CLIPPED;
     }
-    uVar13 = 0;
-    if (0 < (longlong)uVar18) {
-      pfVar10 = local_c0;
-      uVar12 = uVar19;
-      uVar14 = uVar19;
+    uVar12 = 0;
+    if (0 < (longlong)uVar16) {
+      pfVar9 = local_c0;
+      uVar11 = uVar17;
+      uVar13 = uVar17;
       do {
-        if (fVar23 < local_138.normal.v[1] * pfVar10[-1] + local_138.normal.v[0] * pfVar10[-2] +
-                     local_138.normal.v[2] * *pfVar10) {
-          if (((local_138.fraction == fVar22) && (g_pPhys->iHitEntnum == 0x7ff)) &&
-             ((local_138.normal.v[0] != fVar22 || (local_138.normal.v[1] != fVar22)))) {
+        if (fVar21 < local_138.normal.v[1] * pfVar9[-1] + local_138.normal.v[0] * pfVar9[-2] +
+                     local_138.normal.v[2] * *pfVar9) {
+          if (((local_138.fraction == fVar20) && (g_pPhys->iHitEntnum == 0x7ff)) &&
+             ((local_138.normal.v[0] != fVar20 || (local_138.normal.v[1] != fVar20)))) {
             uVar6 = Trace_GetEntityHitId(&local_138);
-            paVar15 = g_pPhys;
+            paVar14 = g_pPhys;
             g_pPhys->iHitEntnum = (uint)uVar6;
-            (paVar15->vHitOrigin).v[0] = (paVar15->vOrigin).v[0];
-            (paVar15->vHitOrigin).v[1] = (paVar15->vOrigin).v[1];
-            (paVar15->vHitOrigin).v[2] = (paVar15->vOrigin).v[2];
-            (paVar15->vHitNormal).v[0] = local_138.normal.v[0];
-            (paVar15->vHitNormal).v[1] = local_138.normal.v[1];
-            (paVar15->vHitNormal).v[2] = local_138.normal.v[2];
-            paVar15->bStuck = '\0';
+            (paVar14->vHitOrigin).v[0] = (paVar14->vOrigin).v[0];
+            (paVar14->vHitOrigin).v[1] = (paVar14->vOrigin).v[1];
+            (paVar14->vHitOrigin).v[2] = (paVar14->vOrigin).v[2];
+            (paVar14->vHitNormal).v[0] = local_138.normal.v[0];
+            (paVar14->vHitNormal).v[1] = local_138.normal.v[1];
+            (paVar14->vHitNormal).v[2] = local_138.normal.v[2];
+            paVar14->bStuck = '\0';
           }
-          (paVar15->vVelocity).v[0] = local_138.normal.v[0] + (paVar15->vVelocity).v[0];
-          (paVar15->vVelocity).v[1] = local_138.normal.v[1] + (paVar15->vVelocity).v[1];
-          (paVar15->vVelocity).v[2] = local_138.normal.v[2] + (paVar15->vVelocity).v[2];
-          uVar13 = (uint)uVar14;
+          (paVar14->vVelocity).v[0] = local_138.normal.v[0] + (paVar14->vVelocity).v[0];
+          (paVar14->vVelocity).v[1] = local_138.normal.v[1] + (paVar14->vVelocity).v[1];
+          (paVar14->vVelocity).v[2] = local_138.normal.v[2] + (paVar14->vVelocity).v[2];
+          uVar12 = (uint)uVar13;
           break;
         }
-        uVar13 = (uint)uVar14 + 1;
-        uVar14 = (ulonglong)uVar13;
-        uVar12 = uVar12 + 1;
-        pfVar10 = pfVar10 + 3;
-      } while ((longlong)uVar12 < (longlong)uVar18);
+        uVar12 = (uint)uVar13 + 1;
+        uVar13 = (ulonglong)uVar12;
+        uVar11 = uVar11 + 1;
+        pfVar9 = pfVar9 + 3;
+      } while ((longlong)uVar11 < (longlong)uVar16);
     }
-    if ((int)uVar16 <= (int)uVar13) {
-      local_88[uVar18] = local_138.walkable;
-      uVar16 = uVar16 + 1;
+    if ((int)iNumPlanes <= (int)uVar12) {
+      local_88[uVar16] = local_138.walkable;
+      iNumPlanes = iNumPlanes + 1;
       local_160[-2] = local_138.normal.v[0];
       local_160[-1] = local_138.normal.v[1];
       *local_160 = local_138.normal.v[2];
       local_160 = local_160 + 3;
-      uVar18 = uVar18 + 1;
+      uVar16 = uVar16 + 1;
       bVar5 = AIPhys_ClipVelocityToAllPlanes
-                        (uVar16,(vec3_t *)local_c8,local_88,&local_158,&local_d8);
-      paVar15 = g_pPhys;
+                        (iNumPlanes,(vec3_t *)local_c8,local_88,&local_158,&local_d8);
+      paVar14 = g_pPhys;
       if (!bVar5) {
         return SLIDEMOVE_CLIPPED;
       }
     }
-    uVar17 = uVar17 + 1;
-    uVar12 = (ulonglong)uVar17;
-  } while ((int)uVar17 < 4);
-  if (param_1 != 0) {
-    (paVar15->vVelocity).v[0] = local_158.v[0];
-    (paVar15->vVelocity).v[2] = local_158.v[2];
-    (paVar15->vVelocity).v[1] = local_158.v[1];
+    uVar15 = uVar15 + 1;
+    uVar11 = (ulonglong)uVar15;
+  } while ((int)uVar15 < 4);
+  if (gravity != 0) {
+    (paVar14->vVelocity).v[0] = local_158.v[0];
+    (paVar14->vVelocity).v[2] = local_158.v[2];
+    (paVar14->vVelocity).v[1] = local_158.v[1];
   }
-  return (uint)(uVar17 != 0);
+  return (uint)(uVar15 != 0);
 }
 
 
@@ -2927,7 +2940,7 @@ SlideMoveResult __cdecl AIPhys_SlideMoveWorld(int param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-SlideMoveResult __cdecl AIPhys_SlideMove(int param_1,int param_2)
+SlideMoveResult __cdecl AIPhys_SlideMove(int gravity,int zonly)
 
 {
   bool bVar1;
@@ -2937,7 +2950,7 @@ SlideMoveResult __cdecl AIPhys_SlideMove(int param_1,int param_2)
   
   bVar1 = AIPhys_UseNavmeshCollision();
   if (!bVar1) {
-    SVar2 = AIPhys_SlideMoveWorld(param_1,param_2);
+    SVar2 = AIPhys_SlideMoveWorld(gravity,zonly);
     return SVar2;
   }
   pAVar3 = Nav_GetNavigator(g_entities + g_pPhys->iEntNum);
@@ -2954,10 +2967,10 @@ SlideMoveResult __cdecl AIPhys_SlideMove(int param_1,int param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x66b,
                          ASSERT_TYPE_ASSERT,"( pNav->Get3DNavigator() )","%s");
     }
-    SVar2 = AIPhys_SlideMoveNav3D(param_1,param_2);
+    SVar2 = AIPhys_SlideMoveNav3D(gravity,zonly);
   }
   else {
-    SVar2 = AIPhys_SlideMoveNav2D(param_1,param_2);
+    SVar2 = AIPhys_SlideMoveNav2D(gravity,zonly);
   }
   return SVar2;
 }
@@ -3024,7 +3037,7 @@ SlideMoveResult __cdecl AIPhys_SlideMove(int param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-int __cdecl AIPhys_StepSlideMove_Internal(int param_1,int param_2)
+int __cdecl AIPhys_StepSlideMove_Internal(int gravity,int zonly)
 
 {
   navphys_t nVar1;
@@ -3089,7 +3102,7 @@ int __cdecl AIPhys_StepSlideMove_Internal(int param_1,int param_2)
   fVar40 = (g_pPhys->vVelocity).v[0];
   fVar37 = (g_pPhys->vVelocity).v[1];
   fVar46 = (g_pPhys->vVelocity).v[2];
-  SVar28 = AIPhys_SlideMove(param_1,param_2);
+  SVar28 = AIPhys_SlideMove(gravity,zonly);
   if (SVar28 == SLIDEMOVE_COMPLETE) {
     if (g_pPhys->bSpace != false) {
       return 1;
@@ -3264,7 +3277,7 @@ int __cdecl AIPhys_StepSlideMove_Internal(int param_1,int param_2)
     }
     uVar42 = local_248.v[0];
     uVar45 = local_248.v[1];
-    SVar28 = AIPhys_SlideMove(param_1,param_2);
+    SVar28 = AIPhys_SlideMove(gravity,zonly);
     if (SVar28 == SLIDEMOVE_FAIL) {
       paVar33 = g_pPhys;
       puVar35 = &local_1c8;
@@ -3459,30 +3472,30 @@ LAB_1411d6ce3:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl AIPhys_GetGroundEntDeltas(actor_physics_t *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl AIPhys_GetGroundEntDeltas(actor_physics_t *pPhys,vec3_t *dOrigin,vec3_t *dAngles)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   
   pgVar2 = (gentity_s *)0x0;
-  if ((1 < (ushort)(param_1->groundEntNum - 0x7fe)) &&
-     (iVar1 = G_IsEntityInUse((uint)param_1->groundEntNum), iVar1 != 0)) {
-    pgVar2 = g_entities + param_1->groundEntNum;
+  if ((1 < (ushort)(pPhys->groundEntNum - 0x7fe)) &&
+     (iVar1 = G_IsEntityInUse((uint)pPhys->groundEntNum), iVar1 != 0)) {
+    pgVar2 = g_entities + pPhys->groundEntNum;
   }
   if (pgVar2 != (gentity_s *)0x0) {
-    param_2->v[0] = (pgVar2->r).currentOrigin.v[0] - (param_1->vPrevGroundOrigin).v[0];
-    param_2->v[1] = (pgVar2->r).currentOrigin.v[1] - (param_1->vPrevGroundOrigin).v[1];
-    param_2->v[2] = (pgVar2->r).currentOrigin.v[2] - (param_1->vPrevGroundOrigin).v[2];
-    param_3->v[0] = (pgVar2->r).currentAngles.v[0] - (param_1->vPrevGroundAngles).v[0];
-    param_3->v[1] = (pgVar2->r).currentAngles.v[1] - (param_1->vPrevGroundAngles).v[1];
-    param_3->v[2] = (pgVar2->r).currentAngles.v[2] - (param_1->vPrevGroundAngles).v[2];
+    dOrigin->v[0] = (pgVar2->r).currentOrigin.v[0] - (pPhys->vPrevGroundOrigin).v[0];
+    dOrigin->v[1] = (pgVar2->r).currentOrigin.v[1] - (pPhys->vPrevGroundOrigin).v[1];
+    dOrigin->v[2] = (pgVar2->r).currentOrigin.v[2] - (pPhys->vPrevGroundOrigin).v[2];
+    dAngles->v[0] = (pgVar2->r).currentAngles.v[0] - (pPhys->vPrevGroundAngles).v[0];
+    dAngles->v[1] = (pgVar2->r).currentAngles.v[1] - (pPhys->vPrevGroundAngles).v[1];
+    dAngles->v[2] = (pgVar2->r).currentAngles.v[2] - (pPhys->vPrevGroundAngles).v[2];
   }
   else {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
+    *(undefined8 *)dOrigin = 0;
+    dOrigin->v[2] = 0.0;
+    *(undefined8 *)dAngles = 0;
+    dAngles->v[2] = 0.0;
   }
   return pgVar2 != (gentity_s *)0x0;
 }
@@ -3507,21 +3520,21 @@ bool __cdecl AIPhys_GetGroundEntDeltas(actor_physics_t *param_1,vec3_t *param_2,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AIScriptedInterface::Physics_UpdatePrevGround(actor_physics_t *param_1)
+void __cdecl AIScriptedInterface::Physics_UpdatePrevGround(actor_physics_t *pPhys)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   
-  if (1 < (ushort)(param_1->groundEntNum - 0x7fe)) {
-    iVar1 = G_IsEntityInUse((uint)param_1->groundEntNum);
-    if ((iVar1 != 0) && (pgVar2 = g_entities + param_1->groundEntNum, pgVar2 != (gentity_s *)0x0)) {
-      (param_1->vPrevGroundOrigin).v[0] = (pgVar2->r).currentOrigin.v[0];
-      (param_1->vPrevGroundOrigin).v[1] = (pgVar2->r).currentOrigin.v[1];
-      (param_1->vPrevGroundOrigin).v[2] = (pgVar2->r).currentOrigin.v[2];
-      (param_1->vPrevGroundAngles).v[0] = (pgVar2->r).currentAngles.v[0];
-      (param_1->vPrevGroundAngles).v[1] = (pgVar2->r).currentAngles.v[1];
-      (param_1->vPrevGroundAngles).v[2] = (pgVar2->r).currentAngles.v[2];
+  if (1 < (ushort)(pPhys->groundEntNum - 0x7fe)) {
+    iVar1 = G_IsEntityInUse((uint)pPhys->groundEntNum);
+    if ((iVar1 != 0) && (pgVar2 = g_entities + pPhys->groundEntNum, pgVar2 != (gentity_s *)0x0)) {
+      (pPhys->vPrevGroundOrigin).v[0] = (pgVar2->r).currentOrigin.v[0];
+      (pPhys->vPrevGroundOrigin).v[1] = (pgVar2->r).currentOrigin.v[1];
+      (pPhys->vPrevGroundOrigin).v[2] = (pgVar2->r).currentOrigin.v[2];
+      (pPhys->vPrevGroundAngles).v[0] = (pgVar2->r).currentAngles.v[0];
+      (pPhys->vPrevGroundAngles).v[1] = (pgVar2->r).currentAngles.v[1];
+      (pPhys->vPrevGroundAngles).v[2] = (pgVar2->r).currentAngles.v[2];
     }
   }
   return;
@@ -3574,64 +3587,64 @@ void __cdecl AIScriptedInterface::Physics_UpdatePrevGround(actor_physics_t *para
 int __cdecl AIPhys_WalkMove(void)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *in;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  actor_physics_t *paVar5;
-  int iVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  undefined1 auVar3 [16];
+  actor_physics_t *paVar4;
+  int iVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
-  float fVar12;
+  undefined1 auVar10 [64];
+  float fVar11;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
   ulonglong local_58;
   
-  paVar5 = g_pPhys;
+  paVar4 = g_pPhys;
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  auVar11 = ZEXT464(0x3f800000);
-  fVar7 = 1.0 / g_apl.fFrameTime;
-  pvVar1 = &g_pPhys->vVelocity;
-  pvVar1->v[0] = fVar7 * (g_pPhys->vWishDelta).v[0];
-  (paVar5->vVelocity).v[1] = fVar7 * (paVar5->vWishDelta).v[1];
-  (paVar5->vVelocity).v[2] = 0.0;
-  fVar7 = (paVar5->vVelocity).v[1];
-  fVar9 = pvVar1->v[0];
-  fVar12 = SQRT(fVar9 * fVar9 + fVar7 * fVar7);
-  AIPhys_ClipVelocity(pvVar1,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,pvVar1,1.001);
-  paVar5 = g_pPhys;
-  fVar2 = (g_pPhys->vVelocity).v[1];
-  fVar3 = (g_pPhys->vVelocity).v[0];
-  fVar10 = 0.0;
-  if (0.0 < fVar3 * fVar9 + fVar2 * fVar7) {
-    auVar8 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 +
+  auVar10 = ZEXT464(0x3f800000);
+  fVar6 = 1.0 / g_apl.fFrameTime;
+  in = &g_pPhys->vVelocity;
+  in->v[0] = fVar6 * (g_pPhys->vWishDelta).v[0];
+  (paVar4->vVelocity).v[1] = fVar6 * (paVar4->vWishDelta).v[1];
+  (paVar4->vVelocity).v[2] = 0.0;
+  fVar6 = (paVar4->vVelocity).v[1];
+  fVar8 = in->v[0];
+  fVar11 = SQRT(fVar8 * fVar8 + fVar6 * fVar6);
+  AIPhys_ClipVelocity(in,&g_apl.groundTrace.normal,g_apl.groundTrace.walkable,in,1.001);
+  paVar4 = g_pPhys;
+  fVar1 = (g_pPhys->vVelocity).v[1];
+  fVar2 = (g_pPhys->vVelocity).v[0];
+  fVar9 = 0.0;
+  if (0.0 < fVar2 * fVar8 + fVar1 * fVar6) {
+    auVar7 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1 +
                                 (g_pPhys->vVelocity).v[2] * (g_pPhys->vVelocity).v[2]));
-    auVar4 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar4 = vblendvps_avx(auVar8,auVar11._0_16_,auVar4);
-    fVar7 = auVar11._0_4_ / auVar4._0_4_;
-    (g_pPhys->vVelocity).v[0] = fVar3 * fVar7;
-    (paVar5->vVelocity).v[1] = fVar7 * (paVar5->vVelocity).v[1];
-    (paVar5->vVelocity).v[2] = fVar7 * (paVar5->vVelocity).v[2];
-    (paVar5->vVelocity).v[0] = fVar12 * (paVar5->vVelocity).v[0];
-    (paVar5->vVelocity).v[1] = fVar12 * (paVar5->vVelocity).v[1];
-    (paVar5->vVelocity).v[2] = fVar12 * (paVar5->vVelocity).v[2];
+    auVar3 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar7,auVar10._0_16_,auVar3);
+    fVar6 = auVar10._0_4_ / auVar3._0_4_;
+    (g_pPhys->vVelocity).v[0] = fVar2 * fVar6;
+    (paVar4->vVelocity).v[1] = fVar6 * (paVar4->vVelocity).v[1];
+    (paVar4->vVelocity).v[2] = fVar6 * (paVar4->vVelocity).v[2];
+    (paVar4->vVelocity).v[0] = fVar11 * (paVar4->vVelocity).v[0];
+    (paVar4->vVelocity).v[1] = fVar11 * (paVar4->vVelocity).v[1];
+    (paVar4->vVelocity).v[2] = fVar11 * (paVar4->vVelocity).v[2];
   }
-  if (((((paVar5->vVelocity).v[0] == 0.0) && ((paVar5->vVelocity).v[1] == 0.0)) &&
+  if (((((paVar4->vVelocity).v[0] == 0.0) && ((paVar4->vVelocity).v[1] == 0.0)) &&
       (g_apl.bGroundPlane != 0)) &&
-     (((AIPhys_GetGroundEntDeltas(g_pPhys,&local_78,&local_68), local_78.v[0] == fVar10 &&
-       (local_78.v[1] == fVar10)) && (local_78.v[2] == fVar10)))) {
+     (((AIPhys_GetGroundEntDeltas(g_pPhys,&local_78,&local_68), local_78.v[0] == fVar9 &&
+       (local_78.v[1] == fVar9)) && (local_78.v[2] == fVar9)))) {
     return 1;
   }
   if (level.frameDuration != 0) {
-    auVar4 = vminss_avx(ZEXT416((uint)(10000.0 / (float)level.frameDuration)),
+    auVar3 = vminss_avx(ZEXT416((uint)(10000.0 / (float)level.frameDuration)),
                         ZEXT416((uint)(g_pPhys->vVelocity).v[2]));
-    (g_pPhys->vVelocity).v[2] = auVar4._0_4_;
-    iVar6 = AIPhys_StepSlideMove_Internal(0,0);
-    return iVar6;
+    (g_pPhys->vVelocity).v[2] = auVar3._0_4_;
+    iVar5 = AIPhys_StepSlideMove_Internal(0,0);
+    return iVar5;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
@@ -3652,12 +3665,12 @@ int __cdecl AIPhys_WalkMove(void)
 
 void __cdecl
 AIPhys_DoGroundShapecast
-          (trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,int param_6)
+          (trace_t *trace,vec3_t *start,vec3_t *end,Bounds *bounds,int entNum,int contentmask)
 
 {
   HavokPhysics_CollisionQueryResult *this;
-  hknpShape *phVar1;
-  hkMemoryAllocator *phVar2;
+  hknpShape *shape;
+  hkMemoryAllocator *phVar1;
   undefined1 auStackY_2b8 [32];
   undefined1 local_278 [16];
   undefined4 local_268;
@@ -3677,10 +3690,10 @@ AIPhys_DoGroundShapecast
   this = PhysicsQuery_GetClosestResult(PHYSICS_WORLD_ID_FIRST);
   HavokPhysics_CollisionQueryResult::Reset(this,true);
   HavokPhysics_CollisionQueryResult::Reset(g_physicsQueryStartResult,true);
-  phVar1 = Physics_CreateShapeCapsuleUpAxis
-                     (PHYSICS_WORLD_ID_FIRST,&param_4->midPoint,
-                      (param_4->halfSize).v[2] - (param_4->halfSize).v[0],(param_4->halfSize).v[0],
-                      local_1f8,0x1b0,Temporary);
+  shape = Physics_CreateShapeCapsuleUpAxis
+                    (PHYSICS_WORLD_ID_FIRST,&bounds->midPoint,
+                     (bounds->halfSize).v[2] - (bounds->halfSize).v[0],(bounds->halfSize).v[0],
+                     local_1f8,0x1b0,Temporary);
   local_240._4_4_ = 0.0;
   local_240._8_4_ = 0.016;
   local_240[0xc] = false;
@@ -3688,28 +3701,28 @@ AIPhys_DoGroundShapecast
   local_240._32_16_ = (undefined1  [16])0x0;
   local_210 = All;
   local_20c = false;
-  local_240._0_4_ = param_6;
+  local_240._0_4_ = contentmask;
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_278,(uint)(param_5 != 0x7ff),0);
-  if (param_5 != 0x7ff) {
+            ((HavokPhysics_IgnoreBodies *)local_278,(uint)(entNum != 0x7ff),0);
+  if (entNum != 0x7ff) {
     HavokPhysics_IgnoreBodies::SetIgnoreEntity
-              ((HavokPhysics_IgnoreBodies *)local_278,0,param_5,true,true,false,true,true);
+              ((HavokPhysics_IgnoreBodies *)local_278,0,entNum,true,true,false,true,true);
   }
   local_240._16_8_ = local_278;
-  Physics_Shapecast(PHYSICS_WORLD_ID_FIRST,phVar1,param_2,param_3,&quat_identity,
+  Physics_Shapecast(PHYSICS_WORLD_ID_FIRST,shape,start,end,&quat_identity,
                     (Physics_ShapecastExtendedData *)local_240,this,g_physicsQueryStartResult);
-  Physics_ConvertShapeQueryResultToLegacyTrace(this,g_physicsQueryStartResult,param_1);
-  phVar2 = hkMemHeapAllocator();
+  Physics_ConvertShapeQueryResultToLegacyTrace(this,g_physicsQueryStartResult,trace);
+  phVar1 = hkMemHeapAllocator();
   local_258 = 0;
   if (-1 < (int)local_254) {
-    hkMemoryAllocator::bufFree2(phVar2,local_260,4,local_254 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar1,local_260,4,local_254 & 0x3fffffff);
   }
   local_260 = (void *)0x0;
   local_254 = 0x80000000;
-  phVar2 = hkMemHeapAllocator();
+  phVar1 = hkMemHeapAllocator();
   local_268 = 0;
   if (-1 < (int)local_264) {
-    hkMemoryAllocator::bufFree2(phVar2,(void *)local_278._8_8_,8,local_264 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar1,(void *)local_278._8_8_,8,local_264 & 0x3fffffff);
   }
   return;
 }
@@ -3733,17 +3746,17 @@ AIPhys_DoGroundShapecast
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AIPhys_DoGroundTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl AIPhys_DoGroundTrace(trace_t *trace,vec3_t *start,vec3_t *end)
 
 {
   undefined8 uVar1;
   undefined1 auVar2 [16];
-  int iVar3;
-  undefined1 auVar4 [16];
-  dvar_t *pdVar5;
+  int svEntNum;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
+  hkMemoryAllocator *phVar5;
+  uint contentmask;
   undefined1 auStackY_108 [32];
   Physics_RaycastExtendedData local_c8;
   undefined1 local_a0 [16];
@@ -3759,13 +3772,13 @@ void __cdecl AIPhys_DoGroundTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param
   float fStack_4c;
   ulonglong local_48;
   
-  pdVar5 = DCONST_DVARBOOL_ai_useLegacyGroundTrace;
+  pdVar4 = DCONST_DVARBOOL_ai_useLegacyGroundTrace;
   local_68 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
   auVar2 = *(undefined1 (*) [16])&g_pPhys->bounds;
   uVar1 = *(undefined8 *)((longlong)&(g_pPhys->bounds).halfSize + 4);
-  auVar4 = vshufps_avx(auVar2,auVar2,0xff);
-  fStack_54 = auVar4._0_4_ + -1.5;
+  auVar3 = vshufps_avx(auVar2,auVar2,0xff);
+  fStack_54 = auVar3._0_4_ + -1.5;
   local_60 = auVar2._0_12_;
   fStack_4c = (float)((ulonglong)uVar1 >> 0x20);
   if (fStack_54 < fStack_4c - 5.0) {
@@ -3775,25 +3788,25 @@ void __cdecl AIPhys_DoGroundTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param
     fStack_4c = fStack_4c - 5.0;
   }
   local_50 = (float)uVar1 + -1.5;
-  uVar7 = g_apl.iTraceMask & 0xfdffbfff;
+  contentmask = g_apl.iTraceMask & 0xfdffbfff;
   if (DCONST_DVARBOOL_ai_useLegacyGroundTrace == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ai_useLegacyGroundTrace);
-  if ((pdVar5->current).enabled == false) {
+  if ((pdVar4->current).enabled == false) {
     Sys_ProfBeginNamedEvent(0xffffffff,"AIPhys_DoGroundTrace");
-    AIPhys_DoGroundShapecast(param_1,param_2,param_3,(Bounds *)local_60,g_pPhys->iEntNum,uVar7);
+    AIPhys_DoGroundShapecast(trace,start,end,(Bounds *)local_60,g_pPhys->iEntNum,contentmask);
   }
   else {
     Sys_ProfBeginNamedEvent(0xffffffff,"AIPhys_DoGroundTrace");
-    AIPhys_Trace(param_1,param_2,param_3,(Bounds *)local_60,g_pPhys->iEntNum,uVar7);
+    AIPhys_Trace(trace,start,end,(Bounds *)local_60,g_pPhys->iEntNum,contentmask);
   }
   Sys_ProfEndNamedEvent();
-  if ((param_1->walkable == false) || (param_1->startsolid != false)) {
+  if ((trace->walkable == false) || (trace->startsolid != false)) {
     Sys_ProfBeginNamedEvent(0xffffffff,"AIPhys_DoGroundRaycast");
-    iVar3 = g_pPhys->iEntNum;
+    svEntNum = g_pPhys->iEntNum;
     this = PhysicsQuery_GetClosestResult(PHYSICS_WORLD_ID_FIRST);
     HavokPhysics_CollisionQueryResult::Reset(this,true);
     HavokPhysics_CollisionQueryResult::Reset(g_physicsQueryStartResult,true);
@@ -3803,28 +3816,28 @@ void __cdecl AIPhys_DoGroundTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param
     local_c8.insideHitType = Physics_RaycastInsideHitType_InsideHits;
     local_c8.collectInsideHits = false;
     local_c8.disableBackFacingTriangleHits = true;
-    local_c8.contents = uVar7;
+    local_c8.contents = contentmask;
     HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-              ((HavokPhysics_IgnoreBodies *)local_a0,(uint)(iVar3 != 0x7ff),0);
-    if (iVar3 != 0x7ff) {
+              ((HavokPhysics_IgnoreBodies *)local_a0,(uint)(svEntNum != 0x7ff),0);
+    if (svEntNum != 0x7ff) {
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_a0,0,iVar3,true,true,false,true,true);
+                ((HavokPhysics_IgnoreBodies *)local_a0,0,svEntNum,true,true,false,true,true);
     }
     local_c8.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_a0;
-    Physics_Raycast(PHYSICS_WORLD_ID_FIRST,param_2,param_3,&local_c8,this);
+    Physics_Raycast(PHYSICS_WORLD_ID_FIRST,start,end,&local_c8,this);
     Physics_ConvertRayQueryResultToLegacyTrace
-              (this,(HavokPhysics_CollisionQueryResult *)0x0,(Physics_DetailHitData *)0x0,param_1);
-    phVar6 = hkMemHeapAllocator();
+              (this,(HavokPhysics_CollisionQueryResult *)0x0,(Physics_DetailHitData *)0x0,trace);
+    phVar5 = hkMemHeapAllocator();
     local_80 = 0;
     if (-1 < (int)local_7c) {
-      hkMemoryAllocator::bufFree2(phVar6,local_88,4,local_7c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar5,local_88,4,local_7c & 0x3fffffff);
     }
     local_88 = (void *)0x0;
     local_7c = 0x80000000;
-    phVar6 = hkMemHeapAllocator();
+    phVar5 = hkMemHeapAllocator();
     local_90 = 0;
     if (-1 < (int)local_8c) {
-      hkMemoryAllocator::bufFree2(phVar6,(void *)local_a0._8_8_,8,local_8c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar5,(void *)local_a0._8_8_,8,local_8c & 0x3fffffff);
     }
     Sys_ProfEndNamedEvent();
   }
@@ -3843,7 +3856,7 @@ void __cdecl AIPhys_DoGroundTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl AIPhys_DoTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl AIPhys_DoTrace(trace_t *trace,vec3_t *start,vec3_t *end)
 
 {
   float fVar1;
@@ -3866,7 +3879,7 @@ void __cdecl AIPhys_DoTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3)
     auStack_2c._8_4_ = fVar1;
   }
   Profile_Begin(0x10c);
-  AIPhys_Trace(param_1,param_2,param_3,(Bounds *)local_38,g_pPhys->iEntNum,g_apl.iTraceMask);
+  AIPhys_Trace(trace,start,end,(Bounds *)local_38,g_pPhys->iEntNum,g_apl.iTraceMask);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -3894,7 +3907,7 @@ void __cdecl AIPhys_DoTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AIPhys_GetGroundTraceInfo(vec3_t *param_1,vec3_t *param_2,int param_3)
+void __cdecl AIPhys_GetGroundTraceInfo(vec3_t *start,vec3_t *end,int movingGround)
 
 {
   actor_physics_t *paVar1;
@@ -3904,40 +3917,40 @@ void __cdecl AIPhys_GetGroundTraceInfo(vec3_t *param_1,vec3_t *param_2,int param
   float fVar5;
   
   paVar1 = g_pPhys;
-  param_1->v[0] = (g_pPhys->groundTraceOrigin).v[0];
-  param_1->v[1] = (paVar1->groundTraceOrigin).v[1];
-  param_1->v[2] = (paVar1->groundTraceOrigin).v[2];
-  param_2->v[0] = (paVar1->groundTraceOrigin).v[0];
-  param_2->v[1] = (paVar1->groundTraceOrigin).v[1];
-  param_2->v[2] = (paVar1->groundTraceOrigin).v[2];
-  if ((param_3 != 0) && (1 < (ushort)(paVar1->groundEntNum - 0x7fe))) {
+  start->v[0] = (g_pPhys->groundTraceOrigin).v[0];
+  start->v[1] = (paVar1->groundTraceOrigin).v[1];
+  start->v[2] = (paVar1->groundTraceOrigin).v[2];
+  end->v[0] = (paVar1->groundTraceOrigin).v[0];
+  end->v[1] = (paVar1->groundTraceOrigin).v[1];
+  end->v[2] = (paVar1->groundTraceOrigin).v[2];
+  if ((movingGround != 0) && (1 < (ushort)(paVar1->groundEntNum - 0x7fe))) {
     iVar4 = G_IsEntityInUse((uint)paVar1->groundEntNum);
     paVar2 = g_pPhys;
     if ((iVar4 != 0) && (g_entities + paVar1->groundEntNum != (gentity_s *)0x0)) {
-      param_1->v[0] = (g_pPhys->movingPlatformUp).v[0] * 18.0 + param_1->v[0];
-      param_1->v[1] = (paVar2->movingPlatformUp).v[1] * 18.0 + param_1->v[1];
-      param_1->v[2] = (paVar2->movingPlatformUp).v[2] * 18.0 + param_1->v[2];
-      param_2->v[0] = param_2->v[0] - (paVar2->movingPlatformUp).v[0] * 18.0;
-      param_2->v[1] = param_2->v[1] - (paVar2->movingPlatformUp).v[1] * 18.0;
-      param_2->v[2] = param_2->v[2] - (paVar2->movingPlatformUp).v[2] * 18.0;
+      start->v[0] = (g_pPhys->movingPlatformUp).v[0] * 18.0 + start->v[0];
+      start->v[1] = (paVar2->movingPlatformUp).v[1] * 18.0 + start->v[1];
+      start->v[2] = (paVar2->movingPlatformUp).v[2] * 18.0 + start->v[2];
+      end->v[0] = end->v[0] - (paVar2->movingPlatformUp).v[0] * 18.0;
+      end->v[1] = end->v[1] - (paVar2->movingPlatformUp).v[1] * 18.0;
+      end->v[2] = end->v[2] - (paVar2->movingPlatformUp).v[2] * 18.0;
       return;
     }
   }
   bVar3 = AIPhys_UseNavmeshCollision();
   paVar1 = g_pPhys;
   if (bVar3) {
-    param_1->v[2] = param_1->v[2] + 18.0;
-    param_2->v[2] = param_2->v[2] - 18.0;
+    start->v[2] = start->v[2] + 18.0;
+    end->v[2] = end->v[2] - 18.0;
     return;
   }
-  param_1->v[2] = param_1->v[2] + 10.0;
+  start->v[2] = start->v[2] + 10.0;
   if ((0.0 < (paVar1->vVelocity).v[2]) || (paVar1->groundEntNum == 0x7ff)) {
-    fVar5 = param_2->v[2] - 0.25;
+    fVar5 = end->v[2] - 0.25;
   }
   else {
-    fVar5 = param_2->v[2] - 18.0;
+    fVar5 = end->v[2] - 18.0;
   }
-  param_2->v[2] = fVar5;
+  end->v[2] = fVar5;
   return;
 }
 
@@ -3950,7 +3963,7 @@ void __cdecl AIPhys_GetGroundTraceInfo(vec3_t *param_1,vec3_t *param_2,int param
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl AIPhys_ClearGroundState(int param_1)
+void __cdecl AIPhys_ClearGroundState(int movingGround)
 
 {
   actor_physics_t *paVar1;
@@ -3958,7 +3971,7 @@ void __cdecl AIPhys_ClearGroundState(int param_1)
   paVar1 = g_pPhys;
   g_apl.bIsWalking = 0;
   g_apl.bGroundPlane = 0;
-  if ((param_1 == 0) || (g_pPhys->bSpace != false)) {
+  if ((movingGround == 0) || (g_pPhys->bSpace != false)) {
     g_pPhys->groundEntNum = 0x7ff;
     *(undefined8 *)&paVar1->vPrevGroundOrigin = 0;
     *(undefined8 *)((longlong)&paVar1->vPrevGroundOrigin + 8) = 0;
@@ -4521,7 +4534,7 @@ void __cdecl AIPhys_Footsteps(void)
   bool bVar5;
   bitarray<224> *pbVar6;
   int iVar7;
-  gentity_s *pgVar8;
+  gentity_s *ent;
   undefined1 auStackY_d8 [32];
   AIWrapper local_88;
   bitarray<224> local_38;
@@ -4563,14 +4576,14 @@ void __cdecl AIPhys_Footsteps(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x9be,
                            ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( g_pPhys->iEntNum ))","%s");
       }
-      pgVar8 = level.gentities + g_pPhys->iEntNum;
-      AIWrapper::AIWrapper(&local_88,pgVar8);
+      ent = level.gentities + g_pPhys->iEntNum;
+      AIWrapper::AIWrapper(&local_88,ent);
       if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x9c2,
                            ASSERT_TYPE_ASSERT,"(pAI)","%s");
       }
-      if (pgVar8->sentient == (sentient_s *)0x0) {
+      if (ent->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x9c3,
                            ASSERT_TYPE_ASSERT,"(ent->sentient)","%s");
@@ -4593,9 +4606,9 @@ void __cdecl AIPhys_Footsteps(void)
         local_38.array[6] = pbVar6->array[6] & 0xff8fffff;
       }
       else {
-        Com_Teams_GetEnemyTeamFlags(&local_38,(team_t)*(undefined4 *)&pgVar8->sentient->eTeam);
+        Com_Teams_GetEnemyTeamFlags(&local_38,(team_t)*(undefined4 *)&ent->sentient->eTeam);
       }
-      Actor_BroadcastPointEvent(pgVar8,AI_EV_FOOTSTEP,&local_38,&g_pPhys->vOrigin);
+      Actor_BroadcastPointEvent(ent,AI_EV_FOOTSTEP,&local_38,&g_pPhys->vOrigin);
       g_pPhys->iFootstepTimer = g_pPhys->iFootstepTimer % 500;
     }
     Sys_ProfEndNamedEvent();
@@ -4909,7 +4922,7 @@ void __cdecl AIPhys_DetermineStairsState(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl AIScriptedInterface::Physics_DoMovement(actor_physics_t *param_1)
+int __cdecl AIScriptedInterface::Physics_DoMovement(actor_physics_t *pPhys)
 
 {
   undefined1 auVar1 [16];
@@ -4923,67 +4936,66 @@ int __cdecl AIScriptedInterface::Physics_DoMovement(actor_physics_t *param_1)
   
   Profile_Begin(0x105);
   SV_Profile_BeginEvent(SVPROF_AI_ACTOR_PHYSICS);
-  g_pPhys = param_1;
-  param_1->iHitEntnum = 0x7ff;
-  param_1->iNumTouch = 0;
-  param_1->bDeflected = '\0';
+  g_pPhys = pPhys;
+  pPhys->iHitEntnum = 0x7ff;
+  pPhys->iNumTouch = 0;
+  pPhys->bDeflected = '\0';
   iVar5 = 1;
-  if ((((param_1->groundEntNum == 0x7fe) && (param_1->bHasInited != false)) &&
-      ((param_1->vWishDelta).v[0] == 0.0)) &&
-     (((param_1->vWishDelta).v[1] == 0.0 && ((param_1->vWishDelta).v[2] == 0.0)))) {
-    *(undefined8 *)&param_1->vVelocity = 0;
-    (param_1->vVelocity).v[2] = 0.0;
+  if ((((pPhys->groundEntNum == 0x7fe) && (pPhys->bHasInited != false)) &&
+      ((pPhys->vWishDelta).v[0] == 0.0)) &&
+     (((pPhys->vWishDelta).v[1] == 0.0 && ((pPhys->vWishDelta).v[2] == 0.0)))) {
+    *(undefined8 *)&pPhys->vVelocity = 0;
+    (pPhys->vVelocity).v[2] = 0.0;
     Profile_EndInternal((double *)0x0);
   }
   else {
-    param_1->bHasInited = true;
+    pPhys->bHasInited = true;
     memset(&g_apl,0,0x90);
-    g_apl.iTraceMask = param_1->iTraceMask;
-    g_apl.vPrevOrigin.v[0] = (float)*(undefined4 *)&param_1->vOrigin;
-    g_apl.vPrevOrigin.v[1] = *(float *)((longlong)&param_1->vOrigin + 4);
-    g_apl.vPrevOrigin.v[2] = *(float *)((longlong)&param_1->vOrigin + 8);
-    g_apl.vPrevVelocity.v[0] = (float)*(undefined4 *)&param_1->vVelocity;
-    g_apl.vPrevVelocity.v[1] = *(float *)((longlong)&param_1->vVelocity + 4);
-    g_apl.vPrevVelocity.v[2] = *(float *)((longlong)&param_1->vVelocity + 8);
-    g_apl.fFrameTime = (float)param_1->iMsec * 0.001;
-    if (param_1->iMsec < 1) {
+    g_apl.iTraceMask = pPhys->iTraceMask;
+    g_apl.vPrevOrigin.v[0] = (float)*(undefined4 *)&pPhys->vOrigin;
+    g_apl.vPrevOrigin.v[1] = *(float *)((longlong)&pPhys->vOrigin + 4);
+    g_apl.vPrevOrigin.v[2] = *(float *)((longlong)&pPhys->vOrigin + 8);
+    g_apl.vPrevVelocity.v[0] = (float)*(undefined4 *)&pPhys->vVelocity;
+    g_apl.vPrevVelocity.v[1] = *(float *)((longlong)&pPhys->vVelocity + 4);
+    g_apl.vPrevVelocity.v[2] = *(float *)((longlong)&pPhys->vVelocity + 8);
+    g_apl.fFrameTime = (float)pPhys->iMsec * 0.001;
+    if (pPhys->iMsec < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0xa62,
                          ASSERT_TYPE_ASSERT,"(g_pPhys->iMsec > 0)","%s");
     }
-    param_1->stepMove = false;
-    if (param_1->bIsAlive == 0) {
+    pPhys->stepMove = false;
+    if (pPhys->bIsAlive == 0) {
       g_apl.stepheight = 4.0;
     }
     else {
-      auVar1 = vpcmpeqd_avx(ZEXT416(param_1->stairsState),ZEXT416(0));
+      auVar1 = vpcmpeqd_avx(ZEXT416(pPhys->stairsState),ZEXT416(0));
       auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x41900000),0),SUB6416(ZEXT464(0x41200000),0),auVar1);
       g_apl.stepheight = auVar1._0_4_;
     }
-    param_1->bHasGroundPlane = 0;
-    param_1->groundplaneSlope = 0.0;
-    if (param_1->ePhysicsType == AIPHYS_NOCLIP) {
-      (param_1->vOrigin).v[0] = (param_1->vWishDelta).v[0] + (param_1->vOrigin).v[0];
-      (param_1->vOrigin).v[1] = (param_1->vWishDelta).v[1] + (param_1->vOrigin).v[1];
-      (param_1->vOrigin).v[2] = (param_1->vWishDelta).v[2] + (param_1->vOrigin).v[2];
+    pPhys->bHasGroundPlane = 0;
+    pPhys->groundplaneSlope = 0.0;
+    if (pPhys->ePhysicsType == AIPHYS_NOCLIP) {
+      (pPhys->vOrigin).v[0] = (pPhys->vWishDelta).v[0] + (pPhys->vOrigin).v[0];
+      (pPhys->vOrigin).v[1] = (pPhys->vWishDelta).v[1] + (pPhys->vOrigin).v[1];
+      (pPhys->vOrigin).v[2] = (pPhys->vWishDelta).v[2] + (pPhys->vOrigin).v[2];
       if (g_apl.fFrameTime <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0x7c3,
                            ASSERT_TYPE_ASSERT,"( g_apl.fFrameTime > 0.f )","%s");
       }
       fVar6 = 1.0 / g_apl.fFrameTime;
-      (param_1->vVelocity).v[0] = fVar6 * (param_1->vWishDelta).v[0];
-      (param_1->vVelocity).v[1] = fVar6 * (param_1->vWishDelta).v[1];
-      (param_1->vVelocity).v[2] = fVar6 * (param_1->vWishDelta).v[2];
-      Physics_UpdatePrevGround(param_1);
+      (pPhys->vVelocity).v[0] = fVar6 * (pPhys->vWishDelta).v[0];
+      (pPhys->vVelocity).v[1] = fVar6 * (pPhys->vWishDelta).v[1];
+      (pPhys->vVelocity).v[2] = fVar6 * (pPhys->vWishDelta).v[2];
+      Physics_UpdatePrevGround(pPhys);
       Profile_EndInternal((double *)0x0);
     }
-    else if ((param_1->ePhysicsType - AIPHYS_NOGRAVITY_RELATIVE < 2) && (param_1->bSpace == false))
-    {
+    else if ((pPhys->ePhysicsType - AIPHYS_NOGRAVITY_RELATIVE < 2) && (pPhys->bSpace == false)) {
       fVar6 = 1.0 / g_apl.fFrameTime;
-      (param_1->vVelocity).v[0] = fVar6 * (param_1->vWishDelta).v[0];
-      (param_1->vVelocity).v[1] = fVar6 * (param_1->vWishDelta).v[1];
-      (param_1->vVelocity).v[2] = fVar6 * (param_1->vWishDelta).v[2];
+      (pPhys->vVelocity).v[0] = fVar6 * (pPhys->vWishDelta).v[0];
+      (pPhys->vVelocity).v[1] = fVar6 * (pPhys->vWishDelta).v[1];
+      (pPhys->vVelocity).v[2] = fVar6 * (pPhys->vWishDelta).v[2];
       SVar3 = AIPhys_SlideMove(0,1);
       if ((((SVar3 == SLIDEMOVE_CLIPPED) && (g_pPhys->bStuck != '\0')) &&
           (g_pPhys->iHitEntnum != 0x7ff)) &&
@@ -5097,19 +5109,19 @@ void __thiscall AIScriptedInterface::Physics_GroundTraceOnly(AIScriptedInterface
   aiphys_t aVar1;
   ai_scripted_t *paVar2;
   undefined1 auVar3 [16];
-  actor_physics_t *paVar4;
+  actor_physics_t *pPhys;
   
   Profile_Begin(0x105);
   paVar2 = this->m_pAI;
-  paVar4 = &paVar2->Physics;
-  g_pPhys = paVar4;
+  pPhys = &paVar2->Physics;
+  g_pPhys = pPhys;
   (paVar2->Physics).iHitEntnum = 0x7ff;
   (paVar2->Physics).iNumTouch = 0;
   (paVar2->Physics).bDeflected = '\0';
   (paVar2->Physics).bHasInited = true;
   memset(&g_apl,0,0x90);
   g_apl.iTraceMask = (paVar2->Physics).iTraceMask;
-  g_apl.vPrevOrigin.v[0] = (float)*(undefined4 *)&paVar4->vOrigin;
+  g_apl.vPrevOrigin.v[0] = (float)*(undefined4 *)&pPhys->vOrigin;
   g_apl.vPrevOrigin.v[1] = *(float *)((longlong)&(paVar2->Physics).vOrigin + 4);
   g_apl.vPrevOrigin.v[2] = *(float *)((longlong)&(paVar2->Physics).vOrigin + 8);
   g_apl.vPrevVelocity.v[0] = (float)*(undefined4 *)&(paVar2->Physics).vVelocity;
@@ -5133,22 +5145,22 @@ void __thiscall AIScriptedInterface::Physics_GroundTraceOnly(AIScriptedInterface
        ((1 < aVar1 - AIPHYS_NOGRAVITY_RELATIVE || ((paVar2->Physics).bSpace != false)))) {
       AIPhys_GroundTrace();
       AIPhys_DetermineStairsState();
-      paVar4 = g_pPhys;
+      pPhys = g_pPhys;
       if ((g_apl.bGroundPlane == 0) ||
          ((g_apl.groundTrace.normal.v[2] < 0.3 && (g_pPhys->stairsState == AI_STAIRS_NONE)))) {
         g_pPhys->iSurfaceType = 0;
       }
       else {
         g_pPhys->bHasGroundPlane = 1;
-        paVar4->groundplaneSlope = g_apl.groundTrace.normal.v[2];
-        paVar4->iSurfaceType = g_apl.groundTrace.surfaceFlags >> 0x13 & 0x3f;
-        auVar3 = vpcmpeqd_avx(ZEXT116(1 < (ushort)(paVar4->groundEntNum - 0x7fe)),ZEXT416(0));
+        pPhys->groundplaneSlope = g_apl.groundTrace.normal.v[2];
+        pPhys->iSurfaceType = g_apl.groundTrace.surfaceFlags >> 0x13 & 0x3f;
+        auVar3 = vpcmpeqd_avx(ZEXT116(1 < (ushort)(pPhys->groundEntNum - 0x7fe)),ZEXT416(0));
         auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x41a00000),0),SUB6416(ZEXT464(0x40400000),0),auVar3)
         ;
-        paVar4->stepMove = auVar3._0_4_ < ABS(g_apl.vPrevOrigin.v[2] - (paVar4->vOrigin).v[2]);
+        pPhys->stepMove = auVar3._0_4_ < ABS(g_apl.vPrevOrigin.v[2] - (pPhys->vOrigin).v[2]);
       }
     }
-    Physics_UpdatePrevGround(paVar4);
+    Physics_UpdatePrevGround(pPhys);
     Profile_EndInternal((double *)0x0);
     return;
   }
@@ -5184,7 +5196,7 @@ void __thiscall AIScriptedInterface::Physics_GroundTraceOnly(AIScriptedInterface
 
 void __thiscall
 AIScriptedInterface::Physics_Trace
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,trace_t *param_3)
+          (AIScriptedInterface *this,vec3_t *start,vec3_t *end,trace_t *trace)
 
 {
   actor_physics_t *paVar1;
@@ -5194,7 +5206,7 @@ AIScriptedInterface::Physics_Trace
   paVar1 = g_pPhys;
   g_pPhys = &this->m_pAI->Physics;
   g_apl.iTraceMask = (this->m_pAI->Physics).iTraceMask;
-  AIPhys_DoTrace(param_3,param_1,param_2);
+  AIPhys_DoTrace(trace,start,end);
   g_apl.iTraceMask = iVar2;
   g_pPhys = paVar1;
   return;
@@ -5242,17 +5254,17 @@ bool __thiscall AIScriptedInterface::Physics_CharacterTrace(AIScriptedInterface 
 
 {
   ai_scripted_t *paVar1;
-  nav_space_s *pnVar2;
-  actor_physics_t *paVar3;
+  nav_space_s *pSpace;
+  actor_physics_t *paVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  bool bVar6;
-  AINavLayer AVar7;
-  AINavigator *pAVar8;
+  bool bVar5;
+  AINavLayer layer;
+  AINavigator *pNav;
   AINavigator2D *this_00;
-  PathSpec *pPVar9;
-  AreaHandle *pAVar10;
-  float fVar11;
+  PathSpec *pPVar6;
+  AreaHandle *hHintArea;
+  float fVar7;
   undefined1 auStackY_228 [32];
   AreaHandle local_1e8;
   undefined8 local_1d8;
@@ -5268,8 +5280,8 @@ bool __thiscall AIScriptedInterface::Physics_CharacterTrace(AIScriptedInterface 
   local_1d8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_228;
   bfx::AreaHandle::AreaHandle(&local_1e8);
-  iVar4 = g_apl.iTraceMask;
-  paVar3 = g_pPhys;
+  iVar3 = g_apl.iTraceMask;
+  paVar2 = g_pPhys;
   paVar1 = this->m_pAI;
   g_pPhys = &paVar1->Physics;
   g_apl.iTraceMask = (paVar1->Physics).iTraceMask;
@@ -5279,75 +5291,75 @@ bool __thiscall AIScriptedInterface::Physics_CharacterTrace(AIScriptedInterface 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0xb45,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  pAVar8 = AICommonInterface::GetNavigator((AICommonInterface *)local_1c8.m_pAI);
-  AVar7 = Nav_GetLayer(pAVar8);
-  if (pAVar8 == (AINavigator *)0x0) {
+  pNav = AICommonInterface::GetNavigator((AICommonInterface *)local_1c8.m_pAI);
+  layer = Nav_GetLayer(pNav);
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0xb49,
                        ASSERT_TYPE_ASSERT,"( pNavigator )","%s");
   }
-  pnVar2 = pAVar8->m_pSpace;
-  if (pnVar2 == (nav_space_s *)0x0) {
+  pSpace = pNav->m_pSpace;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0xb4b,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  this_00 = (AINavigator2D *)(**(code **)(pAVar8->_padding_ + 0x250))(pAVar8);
+  this_00 = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
   if (this_00 == (AINavigator2D *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_physics.cpp",0xb4e,
                        ASSERT_TYPE_ASSERT,"( pNav2D )","%s");
   }
-  pPVar9 = AINavigator2D::GetPathSpec(this_00);
-  local_148.m_obstacleMode = pPVar9->m_obstacleMode;
-  local_148.m_obstacleBlockageFlags = pPVar9->m_obstacleBlockageFlags;
-  local_148.m_areaUsageFlags = pPVar9->m_areaUsageFlags;
-  local_148.m_areaPenaltyFlags = pPVar9->m_areaPenaltyFlags;
-  local_148.m_linkUsageFlags = pPVar9->m_linkUsageFlags;
-  local_148.m_usePathSharingPenalty = pPVar9->m_usePathSharingPenalty;
-  local_148._21_3_ = *(undefined3 *)&pPVar9->field_0x15;
-  local_148.m_pathSharingPenalty = pPVar9->m_pathSharingPenalty;
-  local_148.m_maxPathSharingPenalty = pPVar9->m_maxPathSharingPenalty;
-  local_148.m_maxSearchDist = pPVar9->m_maxSearchDist;
-  local_148.m_penaltyTable.m_mode = (pPVar9->m_penaltyTable).m_mode;
+  pPVar6 = AINavigator2D::GetPathSpec(this_00);
+  local_148.m_obstacleMode = pPVar6->m_obstacleMode;
+  local_148.m_obstacleBlockageFlags = pPVar6->m_obstacleBlockageFlags;
+  local_148.m_areaUsageFlags = pPVar6->m_areaUsageFlags;
+  local_148.m_areaPenaltyFlags = pPVar6->m_areaPenaltyFlags;
+  local_148.m_linkUsageFlags = pPVar6->m_linkUsageFlags;
+  local_148.m_usePathSharingPenalty = pPVar6->m_usePathSharingPenalty;
+  local_148._21_3_ = *(undefined3 *)&pPVar6->field_0x15;
+  local_148.m_pathSharingPenalty = pPVar6->m_pathSharingPenalty;
+  local_148.m_maxPathSharingPenalty = pPVar6->m_maxPathSharingPenalty;
+  local_148.m_maxSearchDist = pPVar6->m_maxSearchDist;
+  local_148.m_penaltyTable.m_mode = (pPVar6->m_penaltyTable).m_mode;
   local_148.m_penaltyTable.m_perFlagPenalties._0_8_ =
-       *(undefined8 *)(pPVar9->m_penaltyTable).m_perFlagPenalties;
+       *(undefined8 *)(pPVar6->m_penaltyTable).m_perFlagPenalties;
   local_148.m_penaltyTable.m_perFlagPenalties._8_8_ =
-       *(undefined8 *)((pPVar9->m_penaltyTable).m_perFlagPenalties + 8);
+       *(undefined8 *)((pPVar6->m_penaltyTable).m_perFlagPenalties + 8);
   local_148.m_penaltyTable.m_perFlagPenalties._16_8_ =
-       *(undefined8 *)((pPVar9->m_penaltyTable).m_perFlagPenalties + 0x10);
+       *(undefined8 *)((pPVar6->m_penaltyTable).m_perFlagPenalties + 0x10);
   local_148.m_penaltyTable.m_perFlagPenalties._24_8_ =
-       *(undefined8 *)((pPVar9->m_penaltyTable).m_perFlagPenalties + 0x18);
-  local_148._72_8_ = *(undefined8 *)&(pPVar9->m_penaltyTable).m_fixedPointDenominator;
-  fVar11 = 0.0;
+       *(undefined8 *)((pPVar6->m_penaltyTable).m_perFlagPenalties + 0x18);
+  local_148._72_8_ = *(undefined8 *)&(pPVar6->m_penaltyTable).m_fixedPointDenominator;
+  fVar7 = 0.0;
   local_a8.fraction = 0.0;
-  Nav_GetSpaceUp(pnVar2,&local_158);
-  local_178.v[0] = fVar11;
-  local_178.v[1] = fVar11;
-  local_178.v[2] = fVar11;
-  pAVar10 = AINavigator2D::GetCurArea(this_00);
-  bVar6 = Nav_GetClosestVerticalPosWithHint
-                    (&g_pPhys->vOrigin,&local_158,AVar7,&pnVar2->hSpace,&local_148,&local_178,
-                     pAVar10,&local_1e8);
-  if (bVar6) {
+  Nav_GetSpaceUp(pSpace,&local_158);
+  local_178.v[0] = fVar7;
+  local_178.v[1] = fVar7;
+  local_178.v[2] = fVar7;
+  hHintArea = AINavigator2D::GetCurArea(this_00);
+  bVar5 = Nav_GetClosestVerticalPosWithHint
+                    (&g_pPhys->vOrigin,&local_158,layer,&pSpace->hSpace,&local_148,&local_178,
+                     hHintArea,&local_1e8);
+  if (bVar5) {
     bfx::AreaHandle::AreaHandle(&local_f8.m_hEndArea);
-    iVar5 = g_apl.iTraceMask;
+    iVar4 = g_apl.iTraceMask;
     DropPointToGroundPlane(&local_178,&g_pPhys->vOrigin,&g_pPhys->vOrigin);
     local_168.v[0] = g_apl.fFrameTime * (g_pPhys->vVelocity).v[0] + local_178.v[0];
     local_168.v[1] = g_apl.fFrameTime * (g_pPhys->vVelocity).v[1] + local_178.v[1];
     local_168.v[2] = g_apl.fFrameTime * (g_pPhys->vVelocity).v[2] + local_178.v[2];
-    Nav_Trace(pnVar2,&local_178,&local_168,AVar7,&local_148,&local_f8);
+    Nav_Trace(pSpace,&local_178,&local_168,layer,&local_148,&local_f8);
     Profile_Begin(0x106);
     AIPhys_CharacterTrace
-              (&local_a8,&local_178,&local_168,&g_pPhys->bounds,g_pPhys->iEntNum,iVar5 & 0x2004000);
+              (&local_a8,&local_178,&local_168,&g_pPhys->bounds,g_pPhys->iEntNum,iVar4 & 0x2004000);
     Profile_EndInternal((double *)0x0);
     bfx::AreaHandle::~AreaHandle(&local_f8.m_hEndArea);
   }
-  bVar6 = local_a8.fraction == 1.0;
-  g_pPhys = paVar3;
-  g_apl.iTraceMask = iVar4;
+  bVar5 = local_a8.fraction == 1.0;
+  g_pPhys = paVar2;
+  g_apl.iTraceMask = iVar3;
   bfx::AreaHandle::~AreaHandle(&local_1e8);
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -5387,11 +5399,11 @@ void __thiscall AIScriptedInterface::Physics_HandleMovingPlatformTeleport(AIScri
 
 {
   ai_scripted_t *paVar1;
+  actor_physics_t *pPhys;
   actor_physics_t *paVar2;
-  actor_physics_t *paVar3;
-  int iVar4;
-  ushort uVar5;
-  int iVar6;
+  int iVar3;
+  ushort uVar4;
+  int iVar5;
   undefined1 auStack_b8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -5400,34 +5412,34 @@ void __thiscall AIScriptedInterface::Physics_HandleMovingPlatformTeleport(AIScri
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
   paVar1 = this->m_pAI;
-  paVar3 = g_pPhys;
-  iVar4 = g_apl.iTraceMask;
+  paVar2 = g_pPhys;
+  iVar3 = g_apl.iTraceMask;
   if (((paVar1->Physics).bSpace != false) &&
-     (iVar6 = BGMovingPlatforms::IsMovingPlatform((uint)(paVar1->Physics).groundEntNum),
-     iVar4 = g_apl.iTraceMask, paVar3 = g_pPhys, iVar6 != 0)) {
+     (iVar5 = BGMovingPlatforms::IsMovingPlatform((uint)(paVar1->Physics).groundEntNum),
+     iVar3 = g_apl.iTraceMask, paVar2 = g_pPhys, iVar5 != 0)) {
     g_apl.iTraceMask = (paVar1->Physics).iTraceMask;
     g_pPhys = &paVar1->Physics;
-    iVar6 = AIPhys_IsGroundMoving();
-    AIPhys_GetGroundTraceInfo(&local_88,&local_98,iVar6);
+    iVar5 = AIPhys_IsGroundMoving();
+    AIPhys_GetGroundTraceInfo(&local_88,&local_98,iVar5);
     AIPhys_DoGroundTrace(&local_78,&local_88,&local_98);
     if (g_pPhys->groundEntNum != local_78.hitId) {
-      iVar6 = GMovingPlatforms::TraceHitMovingPlatform(&local_78);
-      if (iVar6 == 0) {
+      iVar5 = GMovingPlatforms::TraceHitMovingPlatform(&local_78);
+      if (iVar5 == 0) {
         g_pPhys->groundEntNum = 0x7ff;
         *(undefined8 *)&g_pPhys->vPrevGroundOrigin = 0;
         *(undefined8 *)((longlong)&g_pPhys->vPrevGroundOrigin + 8) = 0;
         *(undefined8 *)((longlong)&g_pPhys->vPrevGroundAngles + 4) = 0;
       }
       else {
-        uVar5 = truncate_cast<unsigned_short,unsigned_int>(local_78.hitId);
-        paVar2 = g_pPhys;
-        g_pPhys->groundEntNum = uVar5;
-        Physics_UpdatePrevGround(paVar2);
+        uVar4 = truncate_cast<unsigned_short,unsigned_int>(local_78.hitId);
+        pPhys = g_pPhys;
+        g_pPhys->groundEntNum = uVar4;
+        Physics_UpdatePrevGround(pPhys);
       }
     }
   }
-  g_apl.iTraceMask = iVar4;
-  g_pPhys = paVar3;
+  g_apl.iTraceMask = iVar3;
+  g_pPhys = paVar2;
   return;
 }
 

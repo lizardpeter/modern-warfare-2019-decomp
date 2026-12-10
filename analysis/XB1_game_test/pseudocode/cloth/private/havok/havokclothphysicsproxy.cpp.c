@@ -30,7 +30,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokCloth_ExternMeshShapeGeometry::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl HavokCloth_ExternMeshShapeGeometry::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -44,11 +44,11 @@ void __cdecl HavokCloth_ExternMeshShapeGeometry::operator_delete(void *param_1,u
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
   hVar1 = *phVar2->m_heap;
-  uVar3 = (uint)param_2;
-  if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-    uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+  uVar3 = (uint)nbytes;
+  if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+    uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
   }
-  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   return;
 }
 
@@ -67,34 +67,34 @@ HavokCloth_ExternMeshShapeGeometry::getNumTriangles(HavokCloth_ExternMeshShapeGe
 
 void __thiscall
 HavokCloth_ExternMeshShapeGeometry::getTriangleVertices
-          (HavokCloth_ExternMeshShapeGeometry *this,int param_1,hkVector4f *param_2)
+          (HavokCloth_ExternMeshShapeGeometry *this,int index,hkVector4f *verticesOut)
 
 {
   ulong64 *puVar1;
   ulong64 uVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)param_1;
+  lVar3 = (longlong)index;
   puVar1 = (ulong64 *)
            (*(longlong *)&(this->m_geometry).m_vertices +
            (longlong)*(int *)(*(longlong *)&(this->m_geometry).m_triangles + lVar3 * 0x10) * 0x10);
   uVar2 = puVar1[1];
-  (param_2->m_quad).m128_u64[0] = *puVar1;
-  (param_2->m_quad).m128_u64[1] = uVar2;
+  (verticesOut->m_quad).m128_u64[0] = *puVar1;
+  (verticesOut->m_quad).m128_u64[1] = uVar2;
   puVar1 = (ulong64 *)
            (*(longlong *)&(this->m_geometry).m_vertices +
            (longlong)*(int *)(*(longlong *)&(this->m_geometry).m_triangles + 4 + lVar3 * 0x10) *
            0x10);
   uVar2 = puVar1[1];
-  param_2[1].m_quad.m128_u64[0] = *puVar1;
-  param_2[1].m_quad.m128_u64[1] = uVar2;
+  verticesOut[1].m_quad.m128_u64[0] = *puVar1;
+  verticesOut[1].m_quad.m128_u64[1] = uVar2;
   puVar1 = (ulong64 *)
            (*(longlong *)&(this->m_geometry).m_vertices +
            (longlong)*(int *)(*(longlong *)&(this->m_geometry).m_triangles + 8 + lVar3 * 0x10) *
            0x10);
   uVar2 = puVar1[1];
-  param_2[2].m_quad.m128_u64[0] = *puVar1;
-  param_2[2].m_quad.m128_u64[1] = uVar2;
+  verticesOut[2].m_quad.m128_u64[0] = *puVar1;
+  verticesOut[2].m_quad.m128_u64[1] = uVar2;
   return;
 }
 
@@ -103,7 +103,7 @@ HavokCloth_ExternMeshShapeGeometry::getTriangleVertices
 
 ushort __thiscall
 HavokCloth_ExternMeshShapeGeometry::getTriangleShapeTag
-          (HavokCloth_ExternMeshShapeGeometry *this,int param_1)
+          (HavokCloth_ExternMeshShapeGeometry *this,int index)
 
 {
   return this->m_shapeTag;
@@ -114,7 +114,7 @@ HavokCloth_ExternMeshShapeGeometry::getTriangleShapeTag
 
 HavokCloth_ExternMeshShapeGeometry * __thiscall
 HavokCloth_ExternMeshShapeGeometry::HavokCloth_ExternMeshShapeGeometry
-          (HavokCloth_ExternMeshShapeGeometry *this,ClothAsset *param_1)
+          (HavokCloth_ExternMeshShapeGeometry *this,ClothAsset *clothAsset)
 
 {
   hknpMaterialId hVar1;
@@ -145,7 +145,7 @@ HavokCloth_ExternMeshShapeGeometry::HavokCloth_ExternMeshShapeGeometry
   *(undefined8 *)&(this->m_geometry).m_triangles = 0;
   *(undefined4 *)&(this->m_geometry).m_triangles.field_0x8 = 0;
   *(undefined4 *)&(this->m_geometry).m_triangles.field_0xc = 0x80000000;
-  if (param_1 == (ClothAsset *)0x0) {
+  if (clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x3a,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
@@ -154,7 +154,7 @@ HavokCloth_ExternMeshShapeGeometry::HavokCloth_ExternMeshShapeGeometry
   local_30.m_materialCRC = 0;
   hVar1 = HavokPhysics_FindMaterialId(local_res10);
   local_30.m_materialId = *(hknpMaterialId *)CONCAT62(extraout_var,hVar1);
-  local_30.m_userData = (ulonglong)((byte)param_1->surfaceTypeIndex & 0x3f) << 0x13;
+  local_30.m_userData = (ulonglong)((byte)clothAsset->surfaceTypeIndex & 0x3f) << 0x13;
   uVar2 = HavokPhysics_FindShapeTag(&local_30);
   this->m_shapeTag = uVar2;
   return this;
@@ -164,7 +164,7 @@ HavokCloth_ExternMeshShapeGeometry::HavokCloth_ExternMeshShapeGeometry
 // 141F943F0  getTriangleShapeTag  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/mesh/extern/hknpexternmeshshape.h:62)
 
 ushort __thiscall
-hknpExternMeshShapeGeometry::getTriangleShapeTag(hknpExternMeshShapeGeometry *this,int param_1)
+hknpExternMeshShapeGeometry::getTriangleShapeTag(hknpExternMeshShapeGeometry *this,int index)
 
 {
   return 0xffff;
@@ -174,7 +174,7 @@ hknpExternMeshShapeGeometry::getTriangleShapeTag(hknpExternMeshShapeGeometry *th
 // 141F943D0  getTriangleFlags  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/mesh/extern/hknpexternmeshshape.h:65)
 
 int __thiscall
-hknpExternMeshShapeGeometry::getTriangleFlags(hknpExternMeshShapeGeometry *this,int param_1)
+hknpExternMeshShapeGeometry::getTriangleFlags(hknpExternMeshShapeGeometry *this,int index)
 
 {
   return 6;
@@ -202,27 +202,27 @@ int __thiscall hknpExternMeshShapeGeometry::getNumQuads(hknpExternMeshShapeGeome
 
 HavokCloth_PhysicsProxyAction * __thiscall
 HavokCloth_PhysicsProxyAction::HavokCloth_PhysicsProxyAction
-          (HavokCloth_PhysicsProxyAction *this,uint param_1,ClothAsset *param_2,uint param_3,
-          uint param_4)
+          (HavokCloth_PhysicsProxyAction *this,uint globalWorldId,ClothAsset *clothAsset,
+          uint instanceId,uint havokClothInstanceIdx)
 
 {
-  Physics_WorldId PVar1;
-  Physics_WorldId PVar2;
-  ClothAsset *pCVar3;
-  char *pcVar4;
-  hknpMaterialId hVar5;
-  ushort uVar6;
-  int iVar7;
-  uint uVar8;
-  hknpBodyId hVar9;
-  hkMemoryRouter *phVar10;
-  HavokCloth_ExternMeshShapeGeometry *pHVar11;
+  Physics_WorldId worldId;
+  Physics_WorldId worldId_00;
+  ClothAsset *pCVar1;
+  char *pcVar2;
+  hknpMaterialId hVar3;
+  ushort uVar4;
+  int ref;
+  uint uVar5;
+  hknpBodyId hVar6;
+  hkMemoryRouter *phVar7;
+  HavokCloth_ExternMeshShapeGeometry *pHVar8;
   undefined6 extraout_var;
-  HavokCloth_ExternMeshShapeGeometry *pHVar12;
-  char *pcVar13;
+  HavokCloth_ExternMeshShapeGeometry *pHVar9;
+  char *pcVar10;
   undefined4 extraout_var_00;
   undefined4 extraout_var_01;
-  HavokCloth_ExternMeshShapeGeometry *pHVar14;
+  HavokCloth_ExternMeshShapeGeometry *pHVar11;
   undefined1 auStackY_108 [32];
   char local_a8 [8];
   BuildConfig local_a0;
@@ -239,70 +239,70 @@ HavokCloth_PhysicsProxyAction::HavokCloth_PhysicsProxyAction
   local_68 = this;
   hclAction::hclAction((hclAction *)this);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_globalWorldId = param_1;
-  this->m_clothAsset = param_2;
-  this->m_instanceId = param_3;
-  this->m_havokClothInstanceIdx = param_4;
+  this->m_globalWorldId = globalWorldId;
+  this->m_clothAsset = clothAsset;
+  this->m_instanceId = instanceId;
+  this->m_havokClothInstanceIdx = havokClothInstanceIdx;
   _eh_vector_constructor_iterator_
             (this->m_bufferedBulletImpacts,0x10,2,
              hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator>::
              hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator>,
              hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator>::
              ~hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator>);
-  pHVar12 = (HavokCloth_ExternMeshShapeGeometry *)0x0;
+  pHVar9 = (HavokCloth_ExternMeshShapeGeometry *)0x0;
   this->m_bufferedBulletImpactActiveBufferIdx = 0;
   if (this->m_clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x4f,ASSERT_TYPE_ASSERT,"(m_clothAsset)","%s");
   }
-  phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar10 == (hkMemoryRouter *)0x0) {
-    phVar10 = hkMemoryRouter::s_fallbackRouter;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  pHVar11 = (HavokCloth_ExternMeshShapeGeometry *)(**(code **)((longlong)*phVar10->m_heap + 8))();
-  pHVar14 = pHVar12;
-  local_90 = pHVar11;
-  if (pHVar11 != (HavokCloth_ExternMeshShapeGeometry *)0x0) {
-    pCVar3 = this->m_clothAsset;
-    pHVar11->_padding_ = 0;
-    *(undefined4 *)&pHVar11->_padding_ = 0x1ffff;
-    pHVar11->_padding_ = (longlong)&HavokCloth_ExternMeshShapeGeometry::_vftable_;
-    hkCriticalSection::hkCriticalSection(&pHVar11->m_prepGeoCritSec,0);
-    (pHVar11->m_prepGeometry)._padding_ = 0;
-    *(undefined4 *)&(pHVar11->m_prepGeometry)._padding_ = 0x1ffff;
-    (pHVar11->m_prepGeometry)._padding_ = (longlong)hkGeometry::vftable;
-    *(hkReferencedObject **)&(pHVar11->m_prepGeometry).m_vertices = (hkReferencedObject *)0x0;
-    *(undefined4 *)&(pHVar11->m_prepGeometry).m_vertices.field_0x8 = 0;
-    *(undefined4 *)&(pHVar11->m_prepGeometry).m_vertices.field_0xc = 0x80000000;
-    *(undefined8 *)&(pHVar11->m_prepGeometry).m_triangles = 0;
-    *(undefined4 *)&(pHVar11->m_prepGeometry).m_triangles.field_0x8 = 0;
-    *(undefined4 *)&(pHVar11->m_prepGeometry).m_triangles.field_0xc = 0x80000000;
-    (pHVar11->m_geometry)._padding_ = 0;
-    *(undefined4 *)&(pHVar11->m_geometry)._padding_ = 0x1ffff;
-    (pHVar11->m_geometry)._padding_ = (longlong)hkGeometry::vftable;
-    *(undefined8 *)&(pHVar11->m_geometry).m_vertices = 0;
-    *(undefined4 *)&(pHVar11->m_geometry).m_vertices.field_0x8 = 0;
-    *(undefined4 *)&(pHVar11->m_geometry).m_vertices.field_0xc = 0x80000000;
-    *(undefined8 *)&(pHVar11->m_geometry).m_triangles = 0;
-    *(undefined4 *)&(pHVar11->m_geometry).m_triangles.field_0x8 = 0;
-    *(undefined4 *)&(pHVar11->m_geometry).m_triangles.field_0xc = 0x80000000;
-    if (pCVar3 == (ClothAsset *)0x0) {
+  pHVar8 = (HavokCloth_ExternMeshShapeGeometry *)(**(code **)((longlong)*phVar7->m_heap + 8))();
+  pHVar11 = pHVar9;
+  local_90 = pHVar8;
+  if (pHVar8 != (HavokCloth_ExternMeshShapeGeometry *)0x0) {
+    pCVar1 = this->m_clothAsset;
+    pHVar8->_padding_ = 0;
+    *(undefined4 *)&pHVar8->_padding_ = 0x1ffff;
+    pHVar8->_padding_ = (longlong)&HavokCloth_ExternMeshShapeGeometry::_vftable_;
+    hkCriticalSection::hkCriticalSection(&pHVar8->m_prepGeoCritSec,0);
+    (pHVar8->m_prepGeometry)._padding_ = 0;
+    *(undefined4 *)&(pHVar8->m_prepGeometry)._padding_ = 0x1ffff;
+    (pHVar8->m_prepGeometry)._padding_ = (longlong)hkGeometry::vftable;
+    *(hkReferencedObject **)&(pHVar8->m_prepGeometry).m_vertices = (hkReferencedObject *)0x0;
+    *(undefined4 *)&(pHVar8->m_prepGeometry).m_vertices.field_0x8 = 0;
+    *(undefined4 *)&(pHVar8->m_prepGeometry).m_vertices.field_0xc = 0x80000000;
+    *(undefined8 *)&(pHVar8->m_prepGeometry).m_triangles = 0;
+    *(undefined4 *)&(pHVar8->m_prepGeometry).m_triangles.field_0x8 = 0;
+    *(undefined4 *)&(pHVar8->m_prepGeometry).m_triangles.field_0xc = 0x80000000;
+    (pHVar8->m_geometry)._padding_ = 0;
+    *(undefined4 *)&(pHVar8->m_geometry)._padding_ = 0x1ffff;
+    (pHVar8->m_geometry)._padding_ = (longlong)hkGeometry::vftable;
+    *(undefined8 *)&(pHVar8->m_geometry).m_vertices = 0;
+    *(undefined4 *)&(pHVar8->m_geometry).m_vertices.field_0x8 = 0;
+    *(undefined4 *)&(pHVar8->m_geometry).m_vertices.field_0xc = 0x80000000;
+    *(undefined8 *)&(pHVar8->m_geometry).m_triangles = 0;
+    *(undefined4 *)&(pHVar8->m_geometry).m_triangles.field_0x8 = 0;
+    *(undefined4 *)&(pHVar8->m_geometry).m_triangles.field_0xc = 0x80000000;
+    if (pCVar1 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                          ,0x3a,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
     }
     local_88.m_collisionFilterInfo = 0x2080;
     local_88.m_materialCRC = 0;
-    hVar5 = HavokPhysics_FindMaterialId(local_a8);
-    local_88.m_materialId = *(hknpMaterialId *)CONCAT62(extraout_var,hVar5);
-    local_88.m_userData = (ulonglong)((byte)pCVar3->surfaceTypeIndex & 0x3f) << 0x13;
-    uVar6 = HavokPhysics_FindShapeTag(&local_88);
-    pHVar11->m_shapeTag = uVar6;
-    pHVar14 = pHVar11;
+    hVar3 = HavokPhysics_FindMaterialId(local_a8);
+    local_88.m_materialId = *(hknpMaterialId *)CONCAT62(extraout_var,hVar3);
+    local_88.m_userData = (ulonglong)((byte)pCVar1->surfaceTypeIndex & 0x3f) << 0x13;
+    uVar4 = HavokPhysics_FindShapeTag(&local_88);
+    pHVar8->m_shapeTag = uVar4;
+    pHVar11 = pHVar8;
   }
-  this->m_shapeGeometry = pHVar14;
-  if (pHVar14 == (HavokCloth_ExternMeshShapeGeometry *)0x0) {
+  this->m_shapeGeometry = pHVar11;
+  if (pHVar11 == (HavokCloth_ExternMeshShapeGeometry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x53,ASSERT_TYPE_ASSERT,"(m_shapeGeometry)","%s");
@@ -310,48 +310,48 @@ HavokCloth_PhysicsProxyAction::HavokCloth_PhysicsProxyAction
   local_a0.m_mode = OPTIMIZE_BUILD;
   local_a0.m_triangleDegeneracyTolerance = 0.0;
   local_a0.m_minShapeKeyBits = 0xc;
-  phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar10 == (hkMemoryRouter *)0x0) {
-    phVar10 = hkMemoryRouter::s_fallbackRouter;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  local_90 = (HavokCloth_ExternMeshShapeGeometry *)(**(code **)((longlong)*phVar10->m_heap + 8))();
+  local_90 = (HavokCloth_ExternMeshShapeGeometry *)(**(code **)((longlong)*phVar7->m_heap + 8))();
   if (local_90 != (HavokCloth_ExternMeshShapeGeometry *)0x0) {
-    pHVar12 = (HavokCloth_ExternMeshShapeGeometry *)
-              hknpExternMeshShape::hknpExternMeshShape
-                        ((hknpExternMeshShape *)local_90,
-                         (hknpExternMeshShapeGeometry *)this->m_shapeGeometry,&local_a0);
+    pHVar9 = (HavokCloth_ExternMeshShapeGeometry *)
+             hknpExternMeshShape::hknpExternMeshShape
+                       ((hknpExternMeshShape *)local_90,
+                        (hknpExternMeshShapeGeometry *)this->m_shapeGeometry,&local_a0);
   }
-  this->m_shape = (hknpExternMeshShape *)pHVar12;
-  if (pHVar12 == (HavokCloth_ExternMeshShapeGeometry *)0x0) {
+  this->m_shape = (hknpExternMeshShape *)pHVar9;
+  if (pHVar9 == (HavokCloth_ExternMeshShapeGeometry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x5d,ASSERT_TYPE_ASSERT,"(m_shape)","%s");
   }
-  uVar6 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  if (0xff < param_4) {
+  uVar4 = truncate_cast<unsigned_short,unsigned_int>(instanceId);
+  if (0xff < havokClothInstanceIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  iVar7 = Physics_MakeRef(Physics_RefSystem_ClothProxy,Physics_RelationshipSystem_None,
-                          (uchar)param_4,uVar6);
-  pcVar4 = HAVOKCLOTH_PHYSICSPROXY_PHYSICSMATERIAL;
+  ref = Physics_MakeRef(Physics_RefSystem_ClothProxy,Physics_RelationshipSystem_None,
+                        (uchar)havokClothInstanceIdx,uVar4);
+  pcVar2 = HAVOKCLOTH_PHYSICSPROXY_PHYSICSMATERIAL;
   local_60._0_8_ = 0;
   local_60.v[2] = 0.0;
   local_50 = quat_identity;
-  PVar1 = this->m_globalWorldId * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  PVar2 = this->m_globalWorldId * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
-  pcVar13 = va("cloth%i");
-  uVar8 = Physics_InstantiateKeyframedBody
-                    (PVar1,(hknpShape *)this->m_shape,iVar7,pcVar13,pcVar4,0x2080,&local_60,
+  worldId = this->m_globalWorldId * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  worldId_00 = this->m_globalWorldId * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+  pcVar10 = ::va("cloth%i");
+  uVar5 = Physics_InstantiateKeyframedBody
+                    (worldId,(hknpShape *)this->m_shape,ref,pcVar10,pcVar2,0x2080,&local_60,
                      &local_50,true,true,true);
-  this->m_authInstanceId = uVar8;
-  pcVar4 = HAVOKCLOTH_PHYSICSPROXY_PHYSICSMATERIAL;
-  pcVar13 = va("cloth%i");
-  uVar8 = Physics_InstantiateStaticBody
-                    (PVar2,(hknpShape *)this->m_shape,iVar7,pcVar13,pcVar4,0x2080,&local_60,
+  this->m_authInstanceId = uVar5;
+  pcVar2 = HAVOKCLOTH_PHYSICSPROXY_PHYSICSMATERIAL;
+  pcVar10 = ::va("cloth%i");
+  uVar5 = Physics_InstantiateStaticBody
+                    (worldId_00,(hknpShape *)this->m_shape,ref,pcVar10,pcVar2,0x2080,&local_60,
                      &local_50,true,true,true);
-  this->m_detailInstanceId = uVar8;
+  this->m_detailInstanceId = uVar5;
   if (this->m_authInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
@@ -362,27 +362,28 @@ HavokCloth_PhysicsProxyAction::HavokCloth_PhysicsProxyAction
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x72,ASSERT_TYPE_ASSERT,"(m_detailInstanceId != 0xFFFFFFFF)","%s");
   }
-  uVar8 = Physics_GetNumRigidBodys(PVar1,this->m_authInstanceId);
-  if (uVar8 != 1) {
+  uVar5 = Physics_GetNumRigidBodys(worldId,this->m_authInstanceId);
+  if (uVar5 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x75,ASSERT_TYPE_ASSERT,
                        "(Physics_GetNumRigidBodys( clientAuthWorldId, m_authInstanceId ) == 1)","%s"
                       );
   }
-  uVar8 = Physics_GetNumRigidBodys(PVar2,this->m_detailInstanceId);
-  if (uVar8 != 1) {
+  uVar5 = Physics_GetNumRigidBodys(worldId_00,this->m_detailInstanceId);
+  if (uVar5 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x76,ASSERT_TYPE_ASSERT,
                        "(Physics_GetNumRigidBodys( clientDetailWorldId, m_detailInstanceId ) == 1)",
                        "%s");
   }
-  hVar9 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_a8,PVar1,this->m_authInstanceId);
-  (this->m_authBodyId).m_serialAndIndex = *(uint *)CONCAT44(extraout_var_00,hVar9.m_serialAndIndex);
-  hVar9 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_a8,PVar2,this->m_detailInstanceId);
+  hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_a8,worldId,this->m_authInstanceId);
+  (this->m_authBodyId).m_serialAndIndex = *(uint *)CONCAT44(extraout_var_00,hVar6.m_serialAndIndex);
+  hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_a8,worldId_00,this->m_detailInstanceId)
+  ;
   (this->m_detailBodyId).m_serialAndIndex =
-       *(uint *)CONCAT44(extraout_var_01,hVar9.m_serialAndIndex);
+       *(uint *)CONCAT44(extraout_var_01,hVar6.m_serialAndIndex);
   if (((this->m_authBodyId).m_serialAndIndex & 0xffffff) != 0xffffff) {
     if (((this->m_detailBodyId).m_serialAndIndex & 0xffffff) != 0xffffff) {
       return this;
@@ -404,7 +405,7 @@ HavokCloth_PhysicsProxyAction::HavokCloth_PhysicsProxyAction
 
 void __thiscall
 hknpExternMeshShapeGeometry::getQuadVertices
-          (hknpExternMeshShapeGeometry *this,int param_1,hkVector4f *param_2)
+          (hknpExternMeshShapeGeometry *this,int index,hkVector4f *verticesOut)
 
 {
   code *pcVar1;
@@ -439,7 +440,7 @@ hknpExternMeshShapeGeometry::getQuadVertices
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ushort __thiscall
-hknpExternMeshShapeGeometry::getQuadShapeTag(hknpExternMeshShapeGeometry *this,int param_1)
+hknpExternMeshShapeGeometry::getQuadShapeTag(hknpExternMeshShapeGeometry *this,int index)
 
 {
   code *pcVar1;
@@ -472,7 +473,7 @@ hknpExternMeshShapeGeometry::getQuadShapeTag(hknpExternMeshShapeGeometry *this,i
 // 141F94250  getQuadFlags  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/mesh/extern/hknpexternmeshshape.h:85)
 
 int __thiscall
-hknpExternMeshShapeGeometry::getQuadFlags(hknpExternMeshShapeGeometry *this,int param_1)
+hknpExternMeshShapeGeometry::getQuadFlags(hknpExternMeshShapeGeometry *this,int index)
 
 {
   return 1;
@@ -496,7 +497,7 @@ int __thiscall hknpExternMeshShapeGeometry::getNumPrimitives(hknpExternMeshShape
 // 141F941D0  getPrimitiveFlags  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/mesh/extern/hknpexternmeshshape.h:101)
 
 int __thiscall
-hknpExternMeshShapeGeometry::getPrimitiveFlags(hknpExternMeshShapeGeometry *this,int param_1)
+hknpExternMeshShapeGeometry::getPrimitiveFlags(hknpExternMeshShapeGeometry *this,int index)
 
 {
   longlong lVar1;
@@ -504,16 +505,16 @@ hknpExternMeshShapeGeometry::getPrimitiveFlags(hknpExternMeshShapeGeometry *this
   
   iVar2 = (**(code **)(*(longlong *)this + 0x18))();
   lVar1 = *(longlong *)this;
-  if (param_1 < iVar2) {
+  if (index < iVar2) {
                     /* WARNING: Could not recover jumptable at 0x000141f94209. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    iVar2 = (**(code **)(lVar1 + 0x30))(this,param_1);
+    iVar2 = (**(code **)(lVar1 + 0x30))(this,index);
     return iVar2;
   }
   iVar2 = (**(code **)(lVar1 + 0x18))(this);
                     /* WARNING: Could not recover jumptable at 0x000141f94229. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar2 = (**(code **)(lVar1 + 0x50))(this,param_1 - iVar2);
+  iVar2 = (**(code **)(lVar1 + 0x50))(this,index - iVar2);
   return iVar2;
 }
 
@@ -582,8 +583,8 @@ HavokCloth_PhysicsProxyAction::~HavokCloth_PhysicsProxyAction(HavokCloth_Physics
 
 void __thiscall
 HavokCloth_PhysicsProxyAction::apply
-          (HavokCloth_PhysicsProxyAction *this,hclSimClothInstance *param_1,float param_2,
-          hkVector4f *param_3)
+          (HavokCloth_PhysicsProxyAction *this,hclSimClothInstance *simClothInstance,float timeStep,
+          hkVector4f *forceAccumulatorInOut)
 
 {
   float *pfVar1;
@@ -594,38 +595,38 @@ HavokCloth_PhysicsProxyAction::apply
   hclSimClothData *phVar6;
   float fVar7;
   float fVar8;
-  Cloth_OwnerType CVar9;
-  int *piVar10;
-  hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator> *phVar11;
+  Cloth_OwnerType ownerType;
+  int *piVar9;
+  hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator> *phVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
   
   if (this->m_clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x99,ASSERT_TYPE_ASSERT,"(m_clothAsset)","%s");
   }
-  if (param_1 == (hclSimClothInstance *)0x0) {
+  if (simClothInstance == (hclSimClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x9a,ASSERT_TYPE_ASSERT,"(simClothInstance)","%s");
   }
-  fVar15 = 0.0;
-  if (param_2 <= 0.0) {
+  fVar14 = 0.0;
+  if (timeStep <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x9b,ASSERT_TYPE_ASSERT,"(timeStep > 0.f)","%s");
   }
-  if (param_3 == (hkVector4f *)0x0) {
+  if (forceAccumulatorInOut == (hkVector4f *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x9c,ASSERT_TYPE_ASSERT,"(forceAccumulatorInOut)","%s");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_PhysicsProxyAction");
-  phVar6 = param_1->m_simClothData;
-  if (phVar6->m_totalMass != fVar15) {
+  phVar6 = simClothInstance->m_simClothData;
+  if (phVar6->m_totalMass != fVar14) {
     if (phVar6 == (hclSimClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
@@ -634,28 +635,28 @@ HavokCloth_PhysicsProxyAction::apply
     iVar5 = *(int *)&(phVar6->m_triangleIndices).field_0x8;
     if (0 < iVar5 / 3 + (iVar5 >> 0x1f) +
             (int)(((longlong)iVar5 / 3 + ((longlong)iVar5 >> 0x3f) & 0xffffffffU) >> 0x1f)) {
-      CVar9 = Cloth_GetOwnerType(this->m_globalWorldId,this->m_instanceId);
-      Cloth_Debug_Perf_AddPhysicsProxyCount(this->m_globalWorldId,CVar9,1);
-      phVar11 = this->m_bufferedBulletImpacts + this->m_bufferedBulletImpactActiveBufferIdx;
-      if (*(int *)&phVar11->field_0x8 != 0) {
+      ownerType = Cloth_GetOwnerType(this->m_globalWorldId,this->m_instanceId);
+      Cloth_Debug_Perf_AddPhysicsProxyCount(this->m_globalWorldId,ownerType,1);
+      phVar10 = this->m_bufferedBulletImpacts + this->m_bufferedBulletImpactActiveBufferIdx;
+      if (*(int *)&phVar10->field_0x8 != 0) {
         if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                      + 0x6ec) < DAT_151535068) &&
            (_Init_thread_header(&DAT_151535068), DAT_151535068 == -1)) {
           forceScalar = this->m_clothAsset->bulletForce;
           _Init_thread_footer(&DAT_151535068);
         }
-        if (forceScalar <= fVar15) {
+        if (forceScalar <= fVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                              ,0xc6,ASSERT_TYPE_ASSERT,"(forceScalar > 0.f)","%s");
         }
-        piVar10 = *(int **)phVar11;
-        if (piVar10 != piVar10 + (longlong)*(int *)&phVar11->field_0x8 * 8) {
+        piVar9 = *(int **)phVar10;
+        if (piVar9 != piVar9 + (longlong)*(int *)&phVar10->field_0x8 * 8) {
           do {
-            iVar5 = (*piVar10 >> 1) * 3;
+            iVar5 = (*piVar9 >> 1) * 3;
             if (*(int *)&(phVar6->m_triangleIndices).field_0x8 < iVar5) break;
             uVar4 = *(ushort *)(*(longlong *)&phVar6->m_triangleIndices + (longlong)iVar5 * 2);
-            if (*(uint *)&(param_1->m_particlePositions).field_0x8 <= (uint)uVar4) {
+            if (*(uint *)&(simClothInstance->m_particlePositions).field_0x8 <= (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                                  ,0xd6,ASSERT_TYPE_ASSERT,
@@ -664,22 +665,22 @@ HavokCloth_PhysicsProxyAction::apply
                                  "particleId doesn\'t index simClothInstance->getNumberOfParticles()\n\t%i not in [0, %i)"
                                 );
             }
-            pfVar1 = (float *)(piVar10 + 4);
-            fVar12 = forceScalar * (float)piVar10[5];
-            fVar13 = forceScalar * (float)piVar10[6];
-            fVar14 = forceScalar * (float)piVar10[7];
-            piVar10 = piVar10 + 8;
-            phVar2 = param_3 + uVar4;
-            fVar15 = (phVar2->m_quad).m128_f32[1];
+            pfVar1 = (float *)(piVar9 + 4);
+            fVar11 = forceScalar * (float)piVar9[5];
+            fVar12 = forceScalar * (float)piVar9[6];
+            fVar13 = forceScalar * (float)piVar9[7];
+            piVar9 = piVar9 + 8;
+            phVar2 = forceAccumulatorInOut + uVar4;
+            fVar14 = (phVar2->m_quad).m128_f32[1];
             fVar7 = (phVar2->m_quad).m128_f32[2];
             fVar8 = (phVar2->m_quad).m128_f32[3];
-            phVar3 = param_3 + uVar4;
+            phVar3 = forceAccumulatorInOut + uVar4;
             (phVar3->m_quad).m128_f32[0] = forceScalar * *pfVar1 + (phVar2->m_quad).m128_f32[0];
-            (phVar3->m_quad).m128_f32[1] = fVar12 + fVar15;
-            (phVar3->m_quad).m128_f32[2] = fVar13 + fVar7;
-            (phVar3->m_quad).m128_f32[3] = fVar14 + fVar8;
-          } while (piVar10 !=
-                   (int *)((longlong)*(int *)&phVar11->field_0x8 * 0x20 + *(longlong *)phVar11));
+            (phVar3->m_quad).m128_f32[1] = fVar11 + fVar14;
+            (phVar3->m_quad).m128_f32[2] = fVar12 + fVar7;
+            (phVar3->m_quad).m128_f32[3] = fVar13 + fVar8;
+          } while (piVar9 != (int *)((longlong)*(int *)&phVar10->field_0x8 * 0x20 +
+                                    *(longlong *)phVar10));
         }
       }
     }
@@ -693,7 +694,7 @@ HavokCloth_PhysicsProxyAction::apply
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hknpExternMeshShape::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hknpExternMeshShape::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -701,18 +702,18 @@ void __cdecl hknpExternMeshShape::operator_delete(void *param_1,ulong64 param_2)
   uint uVar3;
   undefined8 uVar4;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar4 = 0xfffffffffffffffe;
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
     hVar1 = *phVar2->m_heap;
-    uVar3 = (uint)param_2;
-    if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-      uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+    uVar3 = (uint)nbytes;
+    if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+      uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
     }
-    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   }
   return;
 }
@@ -727,23 +728,23 @@ void __thiscall
 HavokCloth_PhysicsProxyAction::UpdateShapeLocalGeo(HavokCloth_PhysicsProxyAction *this)
 
 {
-  hkArray<hkGeometry::Triangle,hkContainerHeapAllocator> *phVar1;
-  ushort uVar2;
-  int iVar3;
+  hkArray<hkGeometry::Triangle,hkContainerHeapAllocator> *array;
+  ushort uVar1;
+  int iVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  Cloth_OwnerType CVar6;
-  hclClothInstance *phVar7;
-  hkMemoryAllocator *phVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  uint *puVar11;
-  uint uVar12;
-  int *piVar13;
-  ushort uVar14;
-  ushort uVar15;
+  Cloth_OwnerType ownerType;
+  hclClothInstance *phVar5;
+  hkMemoryAllocator *phVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  uint *puVar9;
+  uint uVar10;
+  int *piVar11;
+  ushort uVar12;
+  ushort uVar13;
   hkGeometry *this_00;
-  hkGeometry *phVar16;
+  hkGeometry *phVar14;
   undefined1 auStackY_158 [32];
   int *local_128;
   int local_120;
@@ -774,20 +775,20 @@ HavokCloth_PhysicsProxyAction::UpdateShapeLocalGeo(HavokCloth_PhysicsProxyAction
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0xe7,ASSERT_TYPE_ASSERT,"(m_shape)","%s");
   }
-  phVar7 = HavokCloth_GetClothInstance
+  phVar5 = HavokCloth_GetClothInstance
                      (this->m_globalWorldId,this->m_instanceId,this->m_havokClothInstanceIdx);
-  local_110 = phVar7;
-  if (phVar7 == (hclClothInstance *)0x0) {
+  local_110 = phVar5;
+  if (phVar5 == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0xeb,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
   }
-  if (phVar7->m_clothData != (hclClothData *)0x0) {
+  if (phVar5->m_clothData != (hclClothData *)0x0) {
     local_128 = (int *)0x0;
     local_120 = 0;
     local_11c = 0x80000000;
     hclSimClothUtils::getActiveSimClothBufferIndices
-              (phVar7->m_clothData,phVar7->m_currentState,
+              (phVar5->m_clothData,phVar5->m_currentState,
                (hkArray<int,hkContainerHeapAllocator> *)&local_128);
     this_00 = &this->m_shapeGeometry->m_prepGeometry;
     local_108 = this_00;
@@ -803,137 +804,137 @@ HavokCloth_PhysicsProxyAction::UpdateShapeLocalGeo(HavokCloth_PhysicsProxyAction
       local_b8.m_translation.m_quad.m128_u64[0] = local_d8.m128_u64[0];
       local_b8.m_translation.m_quad.m128_u64[1] = local_d8.m128_u64[1];
       hkTransformf::setInverse(&local_78,&local_b8);
-      piVar13 = local_128;
-      phVar16 = this_00;
+      piVar11 = local_128;
+      phVar14 = this_00;
       if (local_128 != local_128 + local_120) {
         do {
-          lVar4 = *(longlong *)
-                   (*(longlong *)&phVar7->m_buffers +
+          lVar3 = *(longlong *)
+                   (*(longlong *)&phVar5->m_buffers +
                    (longlong)
-                   *(int *)(*(longlong *)(*(longlong *)&phVar7->m_buffers + (longlong)*piVar13 * 8)
+                   *(int *)(*(longlong *)(*(longlong *)&phVar5->m_buffers + (longlong)*piVar11 * 8)
                            + 0x110) * 8);
-          if (lVar4 == 0) {
+          if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                                ,0x11e,ASSERT_TYPE_ASSERT,"(simBuffer)","%s");
           }
-          phVar16 = this_00;
-          if ((((*(longlong *)(lVar4 + 0x18) != 0) && (*(longlong *)(lVar4 + 0x30) != 0)) &&
-              (*(int *)(lVar4 + 0x20) != 0)) && (iVar3 = *(int *)(lVar4 + 0x38), iVar3 != 0)) {
-            uVar12 = *(int *)&(this_00->m_vertices).field_0x8 + *(int *)(lVar4 + 0x20);
-            phVar8 = hkMemHeapAllocator();
-            uVar9 = *(uint *)&(this_00->m_vertices).field_0xc & 0x3fffffff;
-            if ((int)uVar9 < (int)uVar12) {
-              uVar9 = uVar9 * 2;
-              if (0x3ffffffe < uVar9) {
-                uVar9 = 0x3ffffffe;
+          phVar14 = this_00;
+          if ((((*(longlong *)(lVar3 + 0x18) != 0) && (*(longlong *)(lVar3 + 0x30) != 0)) &&
+              (*(int *)(lVar3 + 0x20) != 0)) && (iVar2 = *(int *)(lVar3 + 0x38), iVar2 != 0)) {
+            uVar10 = *(int *)&(this_00->m_vertices).field_0x8 + *(int *)(lVar3 + 0x20);
+            phVar6 = hkMemHeapAllocator();
+            uVar7 = *(uint *)&(this_00->m_vertices).field_0xc & 0x3fffffff;
+            if ((int)uVar7 < (int)uVar10) {
+              uVar7 = uVar7 * 2;
+              if (0x3ffffffe < uVar7) {
+                uVar7 = 0x3ffffffe;
               }
-              if ((int)uVar12 < (int)uVar9) {
-                uVar12 = uVar9;
+              if ((int)uVar10 < (int)uVar7) {
+                uVar10 = uVar7;
               }
-              local_118 = (int)hkArrayUtil::_reserve(phVar8,&this_00->m_vertices,uVar12,0x10);
+              local_118 = (int)hkArrayUtil::_reserve(phVar6,&this_00->m_vertices,uVar10,0x10);
             }
             else {
               local_118 = 0;
             }
-            phVar1 = &this_00->m_triangles;
-            uVar12 = *(int *)&(this_00->m_triangles).field_0x8 + iVar3 * 2;
-            phVar8 = hkMemHeapAllocator();
-            uVar9 = *(uint *)&(this_00->m_triangles).field_0xc & 0x3fffffff;
-            if ((int)uVar9 < (int)uVar12) {
-              uVar9 = uVar9 * 2;
-              if (0x3ffffffe < uVar9) {
-                uVar9 = 0x3ffffffe;
+            array = &this_00->m_triangles;
+            uVar10 = *(int *)&(this_00->m_triangles).field_0x8 + iVar2 * 2;
+            phVar6 = hkMemHeapAllocator();
+            uVar7 = *(uint *)&(this_00->m_triangles).field_0xc & 0x3fffffff;
+            if ((int)uVar7 < (int)uVar10) {
+              uVar7 = uVar7 * 2;
+              if (0x3ffffffe < uVar7) {
+                uVar7 = 0x3ffffffe;
               }
-              if ((int)uVar12 < (int)uVar9) {
-                uVar12 = uVar9;
+              if ((int)uVar10 < (int)uVar7) {
+                uVar10 = uVar7;
               }
-              local_114 = (int)hkArrayUtil::_reserve(phVar8,phVar1,uVar12,0x10);
+              local_114 = (int)hkArrayUtil::_reserve(phVar6,array,uVar10,0x10);
             }
             else {
               local_114 = 0;
             }
-            uVar12 = 0;
-            if (*(int *)(lVar4 + 0x20) != 0) {
+            uVar10 = 0;
+            if (*(int *)(lVar3 + 0x20) != 0) {
               do {
                 local_c8 = (__m128)vlddqu_avx(*(undefined1 (*) [16])
-                                               ((ulonglong)(*(byte *)(lVar4 + 0x24) * uVar12) +
-                                               *(longlong *)(lVar4 + 0x18)));
-                phVar8 = hkMemHeapAllocator();
-                uVar9 = *(uint *)&(this_00->m_vertices).field_0x8;
-                if (uVar9 == (*(uint *)&(this_00->m_vertices).field_0xc & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar8,&this_00->m_vertices,0x10);
-                  uVar9 = *(uint *)&(this_00->m_vertices).field_0x8;
+                                               ((ulonglong)(*(byte *)(lVar3 + 0x24) * uVar10) +
+                                               *(longlong *)(lVar3 + 0x18)));
+                phVar6 = hkMemHeapAllocator();
+                uVar7 = *(uint *)&(this_00->m_vertices).field_0x8;
+                if (uVar7 == (*(uint *)&(this_00->m_vertices).field_0xc & 0x3fffffff)) {
+                  hkArrayUtil::_reserveMore(phVar6,&this_00->m_vertices,0x10);
+                  uVar7 = *(uint *)&(this_00->m_vertices).field_0x8;
                 }
-                lVar5 = *(longlong *)&this_00->m_vertices;
-                *(uint *)&(this_00->m_vertices).field_0x8 = uVar9 + 1;
+                lVar4 = *(longlong *)&this_00->m_vertices;
+                *(uint *)&(this_00->m_vertices).field_0x8 = uVar7 + 1;
                 hkVector4f::setTransformedPos
-                          ((hkVector4f *)((longlong)(int)uVar9 * 0x10 + lVar5),&local_78,
+                          ((hkVector4f *)((longlong)(int)uVar7 * 0x10 + lVar4),&local_78,
                            (hkVector4f *)&local_c8);
-                uVar12 = uVar12 + 1;
-              } while (uVar12 < *(uint *)(lVar4 + 0x20));
+                uVar10 = uVar10 + 1;
+              } while (uVar10 < *(uint *)(lVar3 + 0x20));
             }
-            uVar12 = 0;
-            phVar7 = local_110;
-            if (*(int *)(lVar4 + 0x38) != 0) {
+            uVar10 = 0;
+            phVar5 = local_110;
+            if (*(int *)(lVar3 + 0x38) != 0) {
               do {
-                uVar10 = (ulonglong)(*(byte *)(lVar4 + 0x3c) * uVar12);
-                lVar5 = *(longlong *)(lVar4 + 0x30);
-                if (*(char *)(lVar4 + 0x3d) == '\0') {
-                  uVar14 = *(ushort *)(uVar10 + 4 + lVar5);
-                  uVar15 = *(ushort *)(uVar10 + 8 + lVar5);
+                uVar8 = (ulonglong)(*(byte *)(lVar3 + 0x3c) * uVar10);
+                lVar4 = *(longlong *)(lVar3 + 0x30);
+                if (*(char *)(lVar3 + 0x3d) == '\0') {
+                  uVar12 = *(ushort *)(uVar8 + 4 + lVar4);
+                  uVar13 = *(ushort *)(uVar8 + 8 + lVar4);
                 }
                 else {
-                  uVar14 = *(ushort *)(uVar10 + 2 + lVar5);
-                  uVar15 = *(ushort *)(uVar10 + 4 + lVar5);
+                  uVar12 = *(ushort *)(uVar8 + 2 + lVar4);
+                  uVar13 = *(ushort *)(uVar8 + 4 + lVar4);
                 }
-                uVar2 = *(ushort *)(uVar10 + lVar5);
-                phVar8 = hkMemHeapAllocator();
-                uVar9 = *(uint *)&(this_00->m_triangles).field_0x8;
-                if (uVar9 == (*(uint *)&(this_00->m_triangles).field_0xc & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar8,phVar1,0x10);
-                  uVar9 = *(uint *)&(this_00->m_triangles).field_0x8;
+                uVar1 = *(ushort *)(uVar8 + lVar4);
+                phVar6 = hkMemHeapAllocator();
+                uVar7 = *(uint *)&(this_00->m_triangles).field_0x8;
+                if (uVar7 == (*(uint *)&(this_00->m_triangles).field_0xc & 0x3fffffff)) {
+                  hkArrayUtil::_reserveMore(phVar6,array,0x10);
+                  uVar7 = *(uint *)&(this_00->m_triangles).field_0x8;
                 }
-                puVar11 = (uint *)((longlong)(int)uVar9 * 0x10 + *(longlong *)phVar1);
-                *(uint *)&(this_00->m_triangles).field_0x8 = uVar9 + 1;
-                *puVar11 = (uint)uVar2;
-                puVar11[1] = (uint)uVar14;
-                puVar11[2] = (uint)uVar15;
-                puVar11[3] = 0xffffffff;
-                phVar8 = hkMemHeapAllocator();
-                uVar9 = *(uint *)&(this_00->m_triangles).field_0x8;
-                if (uVar9 == (*(uint *)&(this_00->m_triangles).field_0xc & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar8,phVar1,0x10);
-                  uVar9 = *(uint *)&(this_00->m_triangles).field_0x8;
+                puVar9 = (uint *)((longlong)(int)uVar7 * 0x10 + *(longlong *)array);
+                *(uint *)&(this_00->m_triangles).field_0x8 = uVar7 + 1;
+                *puVar9 = (uint)uVar1;
+                puVar9[1] = (uint)uVar12;
+                puVar9[2] = (uint)uVar13;
+                puVar9[3] = 0xffffffff;
+                phVar6 = hkMemHeapAllocator();
+                uVar7 = *(uint *)&(this_00->m_triangles).field_0x8;
+                if (uVar7 == (*(uint *)&(this_00->m_triangles).field_0xc & 0x3fffffff)) {
+                  hkArrayUtil::_reserveMore(phVar6,array,0x10);
+                  uVar7 = *(uint *)&(this_00->m_triangles).field_0x8;
                 }
-                puVar11 = (uint *)((longlong)(int)uVar9 * 0x10 + *(longlong *)phVar1);
-                *(uint *)&(this_00->m_triangles).field_0x8 = uVar9 + 1;
-                *puVar11 = (uint)uVar2;
-                puVar11[1] = (uint)uVar15;
-                puVar11[2] = (uint)uVar14;
-                puVar11[3] = 0xffffffff;
-                uVar12 = uVar12 + 1;
-                phVar7 = local_110;
-                phVar16 = local_108;
-              } while (uVar12 < *(uint *)(lVar4 + 0x38));
+                puVar9 = (uint *)((longlong)(int)uVar7 * 0x10 + *(longlong *)array);
+                *(uint *)&(this_00->m_triangles).field_0x8 = uVar7 + 1;
+                *puVar9 = (uint)uVar1;
+                puVar9[1] = (uint)uVar13;
+                puVar9[2] = (uint)uVar12;
+                puVar9[3] = 0xffffffff;
+                uVar10 = uVar10 + 1;
+                phVar5 = local_110;
+                phVar14 = local_108;
+              } while (uVar10 < *(uint *)(lVar3 + 0x38));
             }
           }
-          piVar13 = piVar13 + 1;
+          piVar11 = piVar11 + 1;
           this = local_100;
-          this_00 = phVar16;
-        } while (piVar13 != local_128 + local_120);
+          this_00 = phVar14;
+        } while (piVar11 != local_128 + local_120);
       }
-      CVar6 = Cloth_GetOwnerType(this->m_globalWorldId,this->m_instanceId);
-      Cloth_Debug_Perf_AddPhysicsProxyMeshCount(this->m_globalWorldId,CVar6,1);
+      ownerType = Cloth_GetOwnerType(this->m_globalWorldId,this->m_instanceId);
+      Cloth_Debug_Perf_AddPhysicsProxyMeshCount(this->m_globalWorldId,ownerType,1);
       Cloth_Debug_Perf_AddPhysicsProxyMeshTriCount
-                (this->m_globalWorldId,CVar6,*(int *)&(phVar16->m_triangles).field_0x8);
+                (this->m_globalWorldId,ownerType,*(int *)&(phVar14->m_triangles).field_0x8);
       LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_shapeGeometry->m_prepGeoCritSec);
       Sys_ProfEndNamedEvent();
     }
-    phVar8 = hkMemHeapAllocator();
+    phVar6 = hkMemHeapAllocator();
     local_120 = 0;
     if (-1 < (int)local_11c) {
-      hkMemoryAllocator::bufFree2(phVar8,local_128,4,local_11c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar6,local_128,4,local_11c & 0x3fffffff);
     }
     return;
   }
@@ -949,60 +950,60 @@ HavokCloth_PhysicsProxyAction::UpdateShapeLocalGeo(HavokCloth_PhysicsProxyAction
 void __thiscall
 HavokCloth_PhysicsProxyAction::AddBulletImpact
           (HavokCloth_PhysicsProxyAction *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_1,hkVector4f *param_2,
-          hkVector4f *param_3)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKey,hkVector4f *start,
+          hkVector4f *hitPos)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   uint uVar4;
-  hkMemoryAllocator *phVar5;
-  uint *puVar6;
-  hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator> *phVar7;
-  undefined1 auVar8 [16];
+  hkMemoryAllocator *mem;
+  uint *puVar5;
+  hkArray<HavokCloth_PhysicsProxyAction::BulletImpact,hkContainerHeapAllocator> *array;
+  undefined1 auVar6 [16];
+  float fVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
   
   if (((this->m_authBodyId).m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothphysicsproxy.cpp"
                        ,0x14f,ASSERT_TYPE_ASSERT,"(m_authBodyId.isValid())","%s");
   }
-  phVar7 = this->m_bufferedBulletImpacts + (1 - this->m_bufferedBulletImpactActiveBufferIdx);
-  phVar5 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&phVar7->field_0x8;
-  if (uVar4 == (*(uint *)&phVar7->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,phVar7,0x20);
-    uVar4 = *(uint *)&phVar7->field_0x8;
+  array = this->m_bufferedBulletImpacts + (1 - this->m_bufferedBulletImpactActiveBufferIdx);
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&array->field_0x8;
+  if (uVar4 == (*(uint *)&array->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,0x20);
+    uVar4 = *(uint *)&array->field_0x8;
   }
-  puVar6 = (uint *)((longlong)(int)uVar4 * 0x20 + *(longlong *)phVar7);
-  *(uint *)&phVar7->field_0x8 = uVar4 + 1;
-  *puVar6 = (param_1.m_value >> (0x20U - *(char *)((longlong)&this->m_shape->_padding_ + 3) & 0x1f))
-            >> 1;
-  auVar3 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])param_2->m_quad);
+  puVar5 = (uint *)((longlong)(int)uVar4 * 0x20 + *(longlong *)array);
+  *(uint *)&array->field_0x8 = uVar4 + 1;
+  *puVar5 = (shapeKey.m_value >> (0x20U - *(char *)((longlong)&this->m_shape->_padding_ + 3) & 0x1f)
+            ) >> 1;
+  auVar3 = vsubps_avx((undefined1  [16])hitPos->m_quad,(undefined1  [16])start->m_quad);
   auVar2 = vdpps_avx(auVar3,auVar3,0x7f);
-  *(undefined1 (*) [16])(puVar6 + 4) = auVar3;
+  *(undefined1 (*) [16])(puVar5 + 4) = auVar3;
   auVar1 = vcmpps_avx(auVar2,ZEXT816(0) << 0x20,2);
-  auVar8 = vrsqrtps_avx(auVar2);
-  fVar9 = auVar8._0_4_;
-  fVar10 = auVar8._4_4_;
-  fVar11 = auVar8._8_4_;
-  fVar12 = auVar8._12_4_;
-  auVar8._0_4_ = fVar9 * auVar2._0_4_ * fVar9;
-  auVar8._4_4_ = fVar10 * auVar2._4_4_ * fVar10;
-  auVar8._8_4_ = fVar11 * auVar2._8_4_ * fVar11;
-  auVar8._12_4_ = fVar12 * auVar2._12_4_ * fVar12;
-  auVar2 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar8);
-  puVar6[4] = (uint)((float)(~auVar1._0_4_ & (uint)(auVar2._0_4_ * fVar9 * (float)0x3f000000)) *
+  auVar6 = vrsqrtps_avx(auVar2);
+  fVar7 = auVar6._0_4_;
+  fVar8 = auVar6._4_4_;
+  fVar9 = auVar6._8_4_;
+  fVar10 = auVar6._12_4_;
+  auVar6._0_4_ = fVar7 * auVar2._0_4_ * fVar7;
+  auVar6._4_4_ = fVar8 * auVar2._4_4_ * fVar8;
+  auVar6._8_4_ = fVar9 * auVar2._8_4_ * fVar9;
+  auVar6._12_4_ = fVar10 * auVar2._12_4_ * fVar10;
+  auVar2 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar6);
+  puVar5[4] = (uint)((float)(~auVar1._0_4_ & (uint)(auVar2._0_4_ * fVar7 * (float)0x3f000000)) *
                     auVar3._0_4_);
-  puVar6[5] = (uint)((float)(~auVar1._4_4_ & (uint)(auVar2._4_4_ * fVar10 * (float)0x3f000000)) *
+  puVar5[5] = (uint)((float)(~auVar1._4_4_ & (uint)(auVar2._4_4_ * fVar8 * (float)0x3f000000)) *
                     auVar3._4_4_);
-  puVar6[6] = (uint)((float)(~auVar1._8_4_ & (uint)(auVar2._8_4_ * fVar11 * (float)0x3f000000)) *
+  puVar5[6] = (uint)((float)(~auVar1._8_4_ & (uint)(auVar2._8_4_ * fVar9 * (float)0x3f000000)) *
                     auVar3._8_4_);
-  puVar6[7] = (uint)((float)(~auVar1._12_4_ & (uint)(auVar2._12_4_ * fVar12 * (float)0x3f000000)) *
+  puVar5[7] = (uint)((float)(~auVar1._12_4_ & (uint)(auVar2._12_4_ * fVar10 * (float)0x3f000000)) *
                     auVar3._12_4_);
   return;
 }

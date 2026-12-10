@@ -17,10 +17,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140EE6200  PhysPerfTrack_SetDebugDataAsset  (physics/private/core/physicsperformancetracker.cpp:41)
 // global g_PhysPerfTrack_DebugData 14b865c30 HighGlobal PhysicsDebugData * (8)
 
-void __cdecl PhysPerfTrack_SetDebugDataAsset(PhysicsDebugData *param_1)
+void __cdecl PhysPerfTrack_SetDebugDataAsset(PhysicsDebugData *data)
 
 {
-  g_PhysPerfTrack_DebugData = param_1;
+  g_PhysPerfTrack_DebugData = data;
   return;
 }
 
@@ -439,43 +439,43 @@ void __cdecl PhysPerfTrack_ServerWorldsStop(void)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_CheckTessOverflow(GfxCmdBufContext *param_1,uint param_2,uint param_3)
+void __cdecl RB_CheckTessOverflow(GfxCmdBufContext *gfxContext,uint vertexCount,uint indexCount)
 
 {
   materialCommands_t *pmVar1;
   materialCommands_t *pmVar2;
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar1 = R_GetTess(&local_18);
-  if (pmVar1->maxVertices < param_2) {
+  if (pmVar1->maxVertices < vertexCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( ( vertexCount <= tess.maxVertices ) )",
                        "( vertexCount ) = %i");
   }
-  if (pmVar1->maxIndices < param_3) {
+  if (pmVar1->maxIndices < indexCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xc5,
                        ASSERT_TYPE_ASSERT,"( ( indexCount <= tess.maxIndices ) )",
                        "( indexCount ) = %i");
   }
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar2 = R_GetTess(&local_18);
   if ((pmVar2->viewStatsTarget == GFX_VIEW_STATS_2D) &&
-     ((pmVar2->vertexCount + param_2) * 3 < pmVar2->indexCount + param_3)) {
+     ((pmVar2->vertexCount + vertexCount) * 3 < pmVar2->indexCount + indexCount)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xba,
                        ASSERT_TYPE_ASSERT,
                        "(( tess.vertexCount + addedVertexCount ) * 3 >= ( tess.indexCount + addedIndexCount ))"
                        ,"%s");
   }
-  if ((pmVar1->maxVertices < pmVar1->vertexCount + param_2) ||
-     (pmVar1->maxIndices < pmVar1->indexCount + param_3)) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+  if ((pmVar1->maxVertices < pmVar1->vertexCount + vertexCount) ||
+     (pmVar1->maxIndices < pmVar1->indexCount + indexCount)) {
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_TessOverflowInternal
               (&local_18,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(204)");
   }
@@ -1569,7 +1569,7 @@ void __cdecl PhysPerfTrack_BulletClientTraceCountStore(void)
 
 // 140EE2860  PhysPerfTrack_DebugDrawFindMaxValue  (physics/private/core/physicsperformancetracker.cpp:626)
 
-float __cdecl PhysPerfTrack_DebugDrawFindMaxValue(float *param_1)
+float __cdecl PhysPerfTrack_DebugDrawFindMaxValue(float *data)
 
 {
   float fVar1;
@@ -1579,12 +1579,12 @@ float __cdecl PhysPerfTrack_DebugDrawFindMaxValue(float *param_1)
   longlong lVar5;
   undefined1 auVar6 [16];
   
-  fVar1 = *param_1;
+  fVar1 = *data;
   auVar6._4_4_ = fVar1;
   auVar6._0_4_ = fVar1;
   auVar6._8_4_ = fVar1;
   auVar6._12_4_ = fVar1;
-  pauVar3 = (undefined1 (*) [16])(param_1 + 1);
+  pauVar3 = (undefined1 (*) [16])(data + 1);
   lVar5 = 0xf;
   auVar2 = auVar6;
   do {
@@ -1598,12 +1598,12 @@ float __cdecl PhysPerfTrack_DebugDrawFindMaxValue(float *param_1)
   auVar6 = vmaxps_avx(auVar2,auVar6);
   auVar2 = vshufps_avx(auVar6,auVar6,0xf5);
   auVar6 = vmaxss_avx(auVar6,auVar2);
-  auVar6 = vmaxss_avx(ZEXT416((uint)param_1[0x79]),auVar6);
-  auVar6 = vmaxss_avx(ZEXT416((uint)param_1[0x7a]),auVar6);
-  auVar6 = vmaxss_avx(ZEXT416((uint)param_1[0x7b]),auVar6);
-  pfVar4 = param_1 + 0x7d;
+  auVar6 = vmaxss_avx(ZEXT416((uint)data[0x79]),auVar6);
+  auVar6 = vmaxss_avx(ZEXT416((uint)data[0x7a]),auVar6);
+  auVar6 = vmaxss_avx(ZEXT416((uint)data[0x7b]),auVar6);
+  pfVar4 = data + 0x7d;
   lVar5 = 2;
-  auVar6 = vmaxss_avx(ZEXT416((uint)param_1[0x7c]),auVar6);
+  auVar6 = vmaxss_avx(ZEXT416((uint)data[0x7c]),auVar6);
   do {
     fVar1 = *pfVar4;
     pfVar4 = pfVar4 + 1;
@@ -1616,7 +1616,7 @@ float __cdecl PhysPerfTrack_DebugDrawFindMaxValue(float *param_1)
 
 // 140EE2760  PhysPerfTrack_DebugDrawFindMaxValue  (physics/private/core/physicsperformancetracker.cpp:638)
 
-uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(uint *param_1)
+uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(uint *data)
 
 {
   uint uVar1;
@@ -1627,8 +1627,8 @@ uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(uint *param_1)
   uint uVar6;
   undefined1 auVar7 [16];
   
-  auVar2 = vpshufd_avx(ZEXT416(*param_1),0);
-  pauVar3 = (undefined1 (*) [16])(param_1 + 1);
+  auVar2 = vpshufd_avx(ZEXT416(*data),0);
+  pauVar3 = (undefined1 (*) [16])(data + 1);
   lVar4 = 0xf;
   auVar7 = auVar2;
   do {
@@ -1643,7 +1643,7 @@ uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(uint *param_1)
   auVar7 = vpsrldq_avx(auVar2,4);
   auVar2 = vpmaxud_avx(auVar2,auVar7);
   uVar6 = auVar2._0_4_;
-  puVar5 = param_1 + 0x79;
+  puVar5 = data + 0x79;
   lVar4 = 6;
   do {
     uVar1 = *puVar5;
@@ -1660,7 +1660,7 @@ uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(uint *param_1)
 
 // 140EE2800  PhysPerfTrack_DebugDrawFindMaxValue  (physics/private/core/physicsperformancetracker.cpp:650)
 
-uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(long *param_1)
+uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(long *data)
 
 {
   uint uVar1;
@@ -1668,10 +1668,10 @@ uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(long *param_1)
   uint local_res10;
   
   local_res8 = 1;
-  local_res10 = *param_1;
+  local_res10 = *data;
   do {
-    uVar1 = param_1[local_res8];
-    if (param_1[local_res8] < (int)local_res10) {
+    uVar1 = data[local_res8];
+    if (data[local_res8] < (int)local_res10) {
       uVar1 = local_res10;
     }
     local_res8 = local_res8 + 1;
@@ -1747,8 +1747,7 @@ uint __cdecl PhysPerfTrack_DebugDrawFindMaxValue(long *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-PhysPerfTrack_DebugDraw
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+PhysPerfTrack_DebugDraw(ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   uint uVar1;
@@ -1780,8 +1779,8 @@ PhysPerfTrack_DebugDraw
   float fVar26;
   undefined1 auVar27 [64];
   float fVar28;
+  float min;
   float fVar29;
-  float fVar30;
   undefined1 auStackY_3b8 [32];
   int local_358;
   uint local_354;
@@ -1799,41 +1798,40 @@ PhysPerfTrack_DebugDraw
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_physics_debugTrackWorldMeshStats);
   if ((pdVar2->current).enabled != false) {
-    Physics_DrawDebugString
-              (param_1,*param_2,*param_3,"World Mesh raw stats",&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
-    fVar21 = param_4 + *param_2;
-    *param_2 = fVar21;
+    Physics_DrawDebugString(scrPlace,*x,*y,"World Mesh raw stats",&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    fVar21 = tabWidth + *x;
+    *x = fVar21;
     if (g_PhysPerfTrack_DebugData == (PhysicsDebugData *)0x0) {
       pcVar6 = "No data loaded - map might need a re-compile";
     }
     else {
       pcVar6 = va("Total     Verts:%i Tris:%i");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      fVar21 = *param_3;
-      *param_3 = param_5 + fVar21;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      fVar21 = *y;
+      *y = charHeight + fVar21;
       Physics_DrawDebugString
-                (param_1,*param_2,param_5 + fVar21,"--------------------------------",&colorWhite,0,
-                 1,param_5,0);
-      *param_3 = param_5 + *param_3;
+                (scrPlace,*x,charHeight + fVar21,"--------------------------------",&colorWhite,0,1,
+                 charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("General   Verts:%i Tris:%i");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Character Verts:%i Tris:%i");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Item      Verts:%i Tris:%i");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Weapon    Verts:%i Tris:%i");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Misc      Verts:%i Tris:%i");
-      fVar21 = *param_2;
+      fVar21 = *x;
     }
-    Physics_DrawDebugString(param_1,fVar21,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
-    *param_2 = *param_2 - param_4;
+    Physics_DrawDebugString(scrPlace,fVar21,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    *x = *x - tabWidth;
   }
   pdVar2 = DVARINT_physics_debugTrackWorldMeshDisplayArea;
   if (DVARINT_physics_debugTrackWorldMeshDisplayArea == (dvar_t *)0x0) {
@@ -1844,16 +1842,16 @@ PhysPerfTrack_DebugDraw
   Dvar_CheckFrontendServerThread(DVARINT_physics_debugTrackWorldMeshDisplayArea);
   if ((pdVar2->current).integer == 0) goto LAB_140ede88f;
   Physics_DrawDebugString
-            (param_1,*param_2,*param_3,"World collision mesh - display colored by area",&colorWhite,
-             0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
-  fVar21 = param_4 + *param_2;
-  *param_2 = fVar21;
+            (scrPlace,*x,*y,"World collision mesh - display colored by area",&colorWhite,0,1,
+             charHeight,0);
+  *y = charHeight + *y;
+  fVar21 = tabWidth + *x;
+  *x = fVar21;
   if (g_PhysPerfTrack_DebugData == (PhysicsDebugData *)0x0) {
     Physics_DrawDebugString
-              (param_1,fVar21,*param_3,"No data loaded - map might need a re-compile",&colorWhite,0,
-               1,param_5,0);
-    *param_3 = param_5 + *param_3;
+              (scrPlace,fVar21,*y,"No data loaded - map might need a re-compile",&colorWhite,0,1,
+               charHeight,0);
+    *y = charHeight + *y;
   }
   else if ((g_PhysPerfTrack_DebugData->worldMeshDebugData).numMiscWorldMeshDebugDrawBuffers +
            (g_PhysPerfTrack_DebugData->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers +
@@ -1862,14 +1860,14 @@ PhysPerfTrack_DebugDraw
            (g_PhysPerfTrack_DebugData->worldMeshDebugData).numGeneralWorldMeshDebugDrawBuffers == 0)
   {
     Physics_DrawDebugString
-              (param_1,fVar21,*param_3,"No data found - currently only supported on PC",&colorWhite,
-               0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
+              (scrPlace,fVar21,*y,"No data found - currently only supported on PC",&colorWhite,0,1,
+               charHeight,0);
+    *y = charHeight + *y;
   }
   else {
     pcVar6 = va("General   collision geometry - %i verts, %i triangles");
-    Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
+    Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     pdVar2 = DVARINT_physics_debugTrackWorldMeshDisplayArea;
     if (DVARINT_physics_debugTrackWorldMeshDisplayArea == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1892,11 +1890,11 @@ PhysPerfTrack_DebugDraw
       pcVar6 = "Misc      collision geometry - %i verts, %i triangles";
     }
     pcVar6 = va(pcVar6);
-    Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
+    Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
   }
 LAB_140ede882:
-  *param_2 = *param_2 - param_4;
+  *x = *x - tabWidth;
 LAB_140ede88f:
   pdVar2 = DVARBOOL_physics_debugTrackPerfServerWorlds;
   if (DVARBOOL_physics_debugTrackPerfServerWorlds == (dvar_t *)0x0) {
@@ -1907,77 +1905,72 @@ LAB_140ede88f:
   Dvar_CheckFrontendServerThread(DVARBOOL_physics_debugTrackPerfServerWorlds);
   fVar21 = 100.0;
   fVar28 = 512.0;
-  fVar30 = 10.0;
-  fVar29 = 0.0;
+  fVar29 = 10.0;
+  min = 0.0;
   if ((pdVar2->current).enabled != false) {
-    Physics_DrawDebugString
-              (param_1,*param_2,*param_3,"Server World Update",&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
+    Physics_DrawDebugString(scrPlace,*x,*y,"Server World Update",&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     GVar4 = Com_GameMode_GetActiveGameMode();
-    fVar24 = *param_3;
-    *param_3 = param_5 + fVar24;
+    fVar24 = *y;
+    *y = charHeight + fVar24;
     fVar23 = g_budgetsMaxPhysicsServerWorldsAverageTimeGameplay[GVar4] +
              g_budgetsMaxPhysicsServerWorldsAverageTimeBase[GVar4];
     fVar25 = fVar23 * 1.5;
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,fVar25,
+              (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,fVar25,
                s_PhysPerfTrackServerWorldsDetailUpdateTime,0x80,
                s_PhysPerfTrackServerWorldsDetailUpdateTimeStart,&colorMagenta);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,fVar25,
-               s_PhysPerfTrackServerWorldsPostTime,0x80,s_PhysPerfTrackServerWorldsPostTimeStart,
-               &colorCyan);
+              (scrPlace,*x,*y,fVar28,fVar21,min,fVar25,s_PhysPerfTrackServerWorldsPostTime,0x80,
+               s_PhysPerfTrackServerWorldsPostTimeStart,&colorCyan);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,fVar25,
-               s_PhysPerfTrackServerWorldsMainStepTime,0x80,
+              (scrPlace,*x,*y,fVar28,fVar21,min,fVar25,s_PhysPerfTrackServerWorldsMainStepTime,0x80,
                s_PhysPerfTrackServerWorldsMainStepTimeStart,&colorGreen);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,fVar25,
-               s_PhysPerfTrackServerWorldsPreTime,0x80,s_PhysPerfTrackServerWorldsPreTimeStart,
-               &colorYellow);
+              (scrPlace,*x,*y,fVar28,fVar21,min,fVar25,s_PhysPerfTrackServerWorldsPreTime,0x80,
+               s_PhysPerfTrackServerWorldsPreTimeStart,&colorYellow);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,fVar25,s_PhysPerfTrackServerWorldsTime
-               ,0x80,s_PhysPerfTrackServerWorldsTimeStart,&colorRed);
+              (scrPlace,*x,*y,fVar28,fVar21,min,fVar25,s_PhysPerfTrackServerWorldsTime,0x80,
+               s_PhysPerfTrackServerWorldsTimeStart,&colorRed);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                s_PhysPerfTrackServerWorldsDetailUpdateTime,0x80,&colorMagenta);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                s_PhysPerfTrackServerWorldsPostTime,0x80,&colorCyan);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                s_PhysPerfTrackServerWorldsMainStepTime,0x80,&colorGreen);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
-               s_PhysPerfTrackServerWorldsPreTime,0x80,&colorYellow);
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,s_PhysPerfTrackServerWorldsPreTime
+               ,0x80,&colorYellow);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
-               s_PhysPerfTrackServerWorldsTime,0x80,&colorRed);
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,s_PhysPerfTrackServerWorldsTime,
+               0x80,&colorRed);
     fVar23 = fVar23 / fVar25;
-    CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar23,&colorRed);
+    CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar23,&colorRed);
     pcVar6 = va("Average Budget %ius");
-    CG_DebugGraphs_DrawBudgetLabelX
-              (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar23,pcVar6,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+    CG_DebugGraphs_DrawBudgetLabelX(scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar23,pcVar6,&colorRed)
+    ;
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
     pcVar6 = va("%i");
-    CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-    fVar24 = *param_3;
-    *param_3 = fVar21 + fVar24;
+    CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+    fVar24 = *y;
+    *y = fVar21 + fVar24;
     Physics_DrawDebugString
-              (param_1,*param_2,fVar21 + fVar24,
-               "Server World Update Timers - spikes often occur due to Bink",&colorWhite,0,1,param_5
-               ,0);
-    *param_3 = param_5 + *param_3;
-    fVar24 = *param_2;
-    *param_2 = param_4 + fVar24;
-    Physics_DrawDebugString(param_1,param_4 + fVar24,*param_3,"Total",&colorRed,0,1,param_5,0);
-    Physics_DrawDebugString(param_1,*param_2 + 25.0,*param_3,"Pre",&colorYellow,0,1,param_5,0);
-    Physics_DrawDebugString(param_1,*param_2 + 40.0,*param_3,"Main Step",&colorGreen,0,1,param_5,0);
-    Physics_DrawDebugString(param_1,*param_2 + 85.0,*param_3,"Post",&colorCyan,0,1,param_5,0);
-    Physics_DrawDebugString
-              (param_1,*param_2 + 105.0,*param_3,"Detail Update",&colorMagenta,0,1,param_5,0);
-    *param_2 = *param_2 - param_4;
-    *param_3 = param_5 + *param_3 + fVar30;
+              (scrPlace,*x,fVar21 + fVar24,
+               "Server World Update Timers - spikes often occur due to Bink",&colorWhite,0,1,
+               charHeight,0);
+    *y = charHeight + *y;
+    fVar24 = *x;
+    *x = tabWidth + fVar24;
+    Physics_DrawDebugString(scrPlace,tabWidth + fVar24,*y,"Total",&colorRed,0,1,charHeight,0);
+    Physics_DrawDebugString(scrPlace,*x + 25.0,*y,"Pre",&colorYellow,0,1,charHeight,0);
+    Physics_DrawDebugString(scrPlace,*x + 40.0,*y,"Main Step",&colorGreen,0,1,charHeight,0);
+    Physics_DrawDebugString(scrPlace,*x + 85.0,*y,"Post",&colorCyan,0,1,charHeight,0);
+    Physics_DrawDebugString(scrPlace,*x + 105.0,*y,"Detail Update",&colorMagenta,0,1,charHeight,0);
+    *x = *x - tabWidth;
+    *y = charHeight + *y + fVar29;
   }
   pdVar2 = DVARBOOL_physics_debugTrackPerfPMoveHeatmap;
   if (DVARBOOL_physics_debugTrackPerfPMoveHeatmap == (dvar_t *)0x0) {
@@ -1989,35 +1982,34 @@ LAB_140ede88f:
   fVar23 = 450.0;
   fVar24 = 0.013333334;
   if ((pdVar2->current).enabled != false) {
-    Physics_DrawDebugString
-              (param_1,*param_2,*param_3,"PMove heatmap enabled",&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
-    fVar25 = *param_2;
-    *param_2 = param_4 + fVar25;
+    Physics_DrawDebugString(scrPlace,*x,*y,"PMove heatmap enabled",&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    fVar25 = *x;
+    *x = tabWidth + fVar25;
     if (g_PhysPerfTrack_DebugData == (PhysicsDebugData *)0x0) {
       Physics_DrawDebugString
-                (param_1,param_4 + fVar25,*param_3,
+                (scrPlace,tabWidth + fVar25,*y,
                  "No data loaded - map might need a re-compile or connect-paths pass",&colorWhite,0,
-                 1,param_5,0);
-      *param_3 = param_5 + *param_3;
+                 1,charHeight,0);
+      *y = charHeight + *y;
     }
     else {
       pcVar6 = va("Bounds: Mid(%.2f, %.2f, %.2f) Halfsize(%.2f, %.2f, %.2f)");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Sample Count: X:%i Y:%i");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Sample Size: X:%.2f Y:%.2f");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Each sample averages %i traces with length %.2f");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("%i samples averaged a cost of %.2fus");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
       iVar15 = 0;
-      *param_3 = param_5 + *param_3;
+      *y = charHeight + *y;
       memset(local_348,0,300);
       pdVar2 = DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdCheap;
       uVar14 = 0;
@@ -2064,8 +2056,8 @@ LAB_140ede88f:
       }
       Dvar_CheckFrontendServerThread(DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdExpensive);
       fVar25 = (pdVar3->current).value;
-      fVar26 = *param_3;
-      *param_3 = param_5 + fVar26;
+      fVar26 = *y;
+      *y = charHeight + fVar26;
       iVar11 = (int)fVar25;
       if (0x4a < (int)fVar25) {
         iVar11 = 0x4a;
@@ -2077,29 +2069,28 @@ LAB_140ede88f:
         iVar11 = iVar5 + 1;
       }
       CG_DebugGraphs_DrawHistogramData
-                (param_1,*param_2,param_5 + fVar26,fVar23,fVar21,0x4b,iVar5,iVar11,iVar15,local_348)
-      ;
+                (scrPlace,*x,charHeight + fVar26,fVar23,fVar21,0x4b,iVar5,iVar11,iVar15,local_348);
       fVar25 = (float)iVar5 * fVar24;
-      CG_DebugGraphs_DrawBudgetLineY(param_1,*param_2,*param_3,fVar23,fVar21,fVar25,&colorBlue);
+      CG_DebugGraphs_DrawBudgetLineY(scrPlace,*x,*y,fVar23,fVar21,fVar25,&colorBlue);
       fVar26 = (float)iVar11 * fVar24;
-      CG_DebugGraphs_DrawBudgetLineY(param_1,*param_2,*param_3,fVar23,fVar21,fVar26,&colorRed);
+      CG_DebugGraphs_DrawBudgetLineY(scrPlace,*x,*y,fVar23,fVar21,fVar26,&colorRed);
       pcVar6 = va("%i");
       CG_DebugGraphs_DrawBudgetLabelY
-                (param_1,*param_2,*param_3,param_5,fVar23,fVar21,fVar25,pcVar6,&colorBlue);
+                (scrPlace,*x,*y,charHeight,fVar23,fVar21,fVar25,pcVar6,&colorBlue);
       pcVar6 = va("%i");
       CG_DebugGraphs_DrawBudgetLabelY
-                (param_1,*param_2,*param_3,param_5,fVar23,fVar21,fVar26,pcVar6,&colorRed);
-      CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar23,fVar21,&colorWhite);
+                (scrPlace,*x,*y,charHeight,fVar23,fVar21,fVar26,pcVar6,&colorRed);
+      CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar23,fVar21,&colorWhite);
       pcVar6 = va("%.2f");
-      CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar21,pcVar6,&colorWhite);
-      fVar25 = *param_3;
-      *param_3 = fVar21 + fVar25;
+      CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar21,pcVar6,&colorWhite);
+      fVar25 = *y;
+      *y = fVar21 + fVar25;
       Physics_DrawDebugString
-                (param_1,*param_2,fVar21 + fVar25,"PMove heatmap histogram in microseconds",
-                 &colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3 + fVar30;
+                (scrPlace,*x,fVar21 + fVar25,"PMove heatmap histogram in microseconds",&colorWhite,0
+                 ,1,charHeight,0);
+      *y = charHeight + *y + fVar29;
     }
-    *param_2 = *param_2 - param_4;
+    *x = *x - tabWidth;
   }
   pdVar2 = DVARBOOL_physics_debugTrackPerfBulletHeatmap;
   if (DVARBOOL_physics_debugTrackPerfBulletHeatmap == (dvar_t *)0x0) {
@@ -2109,35 +2100,34 @@ LAB_140ede88f:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_physics_debugTrackPerfBulletHeatmap);
   if ((pdVar2->current).enabled != false) {
-    Physics_DrawDebugString
-              (param_1,*param_2,*param_3,"Bullet heatmap enabled",&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
-    fVar25 = *param_2;
-    *param_2 = param_4 + fVar25;
+    Physics_DrawDebugString(scrPlace,*x,*y,"Bullet heatmap enabled",&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    fVar25 = *x;
+    *x = tabWidth + fVar25;
     if (g_PhysPerfTrack_DebugData == (PhysicsDebugData *)0x0) {
       Physics_DrawDebugString
-                (param_1,param_4 + fVar25,*param_3,
+                (scrPlace,tabWidth + fVar25,*y,
                  "No data loaded - map might need a re-compile or connect-paths pass",&colorWhite,0,
-                 1,param_5,0);
-      *param_3 = param_5 + *param_3;
+                 1,charHeight,0);
+      *y = charHeight + *y;
     }
     else {
       pcVar6 = va("Bounds: Mid(%.2f, %.2f, %.2f) Halfsize(%.2f, %.2f, %.2f)");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Sample Count: X:%i Y:%i Z:%i");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Sample Size: X:%.2f Y:%.2f Z:%.2f");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("Each sample ran %i traces and stored the average case");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       pcVar6 = va("%i samples averaged a cost of %.2fus");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar6,&colorWhite,0,1,param_5,0);
+      Physics_DrawDebugString(scrPlace,*x,*y,pcVar6,&colorWhite,0,1,charHeight,0);
       iVar15 = 0;
-      *param_3 = param_5 + *param_3;
+      *y = charHeight + *y;
       memset(local_218,0,300);
       pdVar2 = DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdCheap;
       uVar14 = 0;
@@ -2183,8 +2173,8 @@ LAB_140ede88f:
       }
       Dvar_CheckFrontendServerThread(DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdExpensive);
       fVar25 = (pdVar3->current).value;
-      fVar26 = *param_3;
-      *param_3 = param_5 + fVar26;
+      fVar26 = *y;
+      *y = charHeight + fVar26;
       iVar11 = (int)fVar25;
       if (0x4a < (int)fVar25) {
         iVar11 = 0x4a;
@@ -2196,29 +2186,28 @@ LAB_140ede88f:
         iVar11 = iVar5 + 1;
       }
       CG_DebugGraphs_DrawHistogramData
-                (param_1,*param_2,param_5 + fVar26,fVar23,fVar21,0x4b,iVar5,iVar11,iVar15,local_218)
-      ;
+                (scrPlace,*x,charHeight + fVar26,fVar23,fVar21,0x4b,iVar5,iVar11,iVar15,local_218);
       fVar25 = (float)iVar5 * fVar24;
-      CG_DebugGraphs_DrawBudgetLineY(param_1,*param_2,*param_3,fVar23,fVar21,fVar25,&colorBlue);
+      CG_DebugGraphs_DrawBudgetLineY(scrPlace,*x,*y,fVar23,fVar21,fVar25,&colorBlue);
       fVar24 = (float)iVar11 * fVar24;
-      CG_DebugGraphs_DrawBudgetLineY(param_1,*param_2,*param_3,fVar23,fVar21,fVar24,&colorRed);
+      CG_DebugGraphs_DrawBudgetLineY(scrPlace,*x,*y,fVar23,fVar21,fVar24,&colorRed);
       pcVar6 = va("%i");
       CG_DebugGraphs_DrawBudgetLabelY
-                (param_1,*param_2,*param_3,param_5,fVar23,fVar21,fVar25,pcVar6,&colorBlue);
+                (scrPlace,*x,*y,charHeight,fVar23,fVar21,fVar25,pcVar6,&colorBlue);
       pcVar6 = va("%i");
       CG_DebugGraphs_DrawBudgetLabelY
-                (param_1,*param_2,*param_3,param_5,fVar23,fVar21,fVar24,pcVar6,&colorRed);
-      CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar23,fVar21,&colorWhite);
+                (scrPlace,*x,*y,charHeight,fVar23,fVar21,fVar24,pcVar6,&colorRed);
+      CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar23,fVar21,&colorWhite);
       pcVar6 = va("%.2f");
-      CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar21,pcVar6,&colorWhite);
-      fVar24 = *param_3;
-      *param_3 = fVar21 + fVar24;
+      CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar21,pcVar6,&colorWhite);
+      fVar24 = *y;
+      *y = fVar21 + fVar24;
       Physics_DrawDebugString
-                (param_1,*param_2,fVar21 + fVar24,"Bullet heatmap histogram in microseconds",
-                 &colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3 + fVar30;
+                (scrPlace,*x,fVar21 + fVar24,"Bullet heatmap histogram in microseconds",&colorWhite,
+                 0,1,charHeight,0);
+      *y = charHeight + *y + fVar29;
     }
-    *param_2 = *param_2 - param_4;
+    *x = *x - tabWidth;
   }
   pdVar2 = DVARBOOL_physics_debugTrackPerfPMoveServer;
   if (DVARBOOL_physics_debugTrackPerfPMoveServer == (dvar_t *)0x0) {
@@ -2262,31 +2251,31 @@ LAB_140ede88f:
         auVar27._0_4_ = PhysPerfTrack_DebugDrawFindMaxValue(s_PhysPerfTrackBulletClientTime);
         uVar13 = s_PhysPerfTrackBulletClientTimeStart;
         auVar27._4_60_ = extraout_var_00;
-        fVar24 = *param_3;
+        fVar24 = *y;
         fVar25 = 1.5;
         auVar22 = vmaxss_avx(auVar27._0_16_,ZEXT416((uint)(fVar23 * 1.5)));
         auVar27 = ZEXT1664(auVar22);
-        *param_3 = param_5 + fVar24;
+        *y = charHeight + fVar24;
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,auVar22._0_4_,
+                  (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,auVar22._0_4_,
                    s_PhysPerfTrackBulletClientTime,0x80,uVar13,&colorYellow);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,auVar27._0_4_,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,auVar27._0_4_,
                    s_PhysPerfTrackBulletClientTime,0x80,&colorYellow);
         fVar23 = fVar23 / auVar27._0_4_;
-        CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar23,&colorRed);
+        CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar23,&colorRed);
         pcVar6 = va("%.2f");
         CG_DebugGraphs_DrawBudgetLabelX
-                  (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar23,pcVar6,&colorRed);
-        CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+                  (scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar23,pcVar6,&colorRed);
+        CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
         pcVar6 = va("%i");
-        CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-        fVar24 = *param_3;
-        *param_3 = fVar21 + fVar24;
+        CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+        fVar24 = *y;
+        *y = fVar21 + fVar24;
         Physics_DrawDebugString
-                  (param_1,*param_2,fVar21 + fVar24,"Bullet Client cost - total main thread",
-                   &colorWhite,0,1,param_5,0);
-        *param_3 = param_5 + *param_3 + fVar30;
+                  (scrPlace,*x,fVar21 + fVar24,"Bullet Client cost - total main thread",&colorWhite,
+                   0,1,charHeight,0);
+        *y = charHeight + *y + fVar29;
         GVar4 = Com_GameMode_GetActiveGameMode();
         uVar13 = g_budgetsWeaponMaxPelletsPerFrame[GVar4];
         local_354 = s_PhysPerfTrackBulletClientEventCount[0];
@@ -2309,8 +2298,8 @@ LAB_140ede88f:
           local_358 = local_358 + 1;
           local_354 = uVar18;
         } while (local_358 < 0x7f);
-        fVar24 = *param_3;
-        *param_3 = param_5 + fVar24;
+        fVar24 = *y;
+        *y = charHeight + fVar24;
         fVar23 = (float)uVar13;
         if ((int)uVar17 < (int)(fVar23 * fVar25)) {
           uVar17 = (int)(fVar23 * fVar25);
@@ -2320,33 +2309,32 @@ LAB_140ede88f:
         }
         fVar25 = (float)uVar18;
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,fVar25,
+                  (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,fVar25,
                    s_PhysPerfTrackBulletClientEventCount,0x80,
                    s_PhysPerfTrackBulletClientEventCountStart,&colorGreen);
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,fVar25,
-                   s_PhysPerfTrackBulletClientPelletCount,0x80,
-                   s_PhysPerfTrackBulletClientPelletCountStart,&colorYellow);
+                  (scrPlace,*x,*y,fVar28,fVar21,min,fVar25,s_PhysPerfTrackBulletClientPelletCount,
+                   0x80,s_PhysPerfTrackBulletClientPelletCountStart,&colorYellow);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                    s_PhysPerfTrackBulletClientEventCount,0x80,&colorYellow);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                    s_PhysPerfTrackBulletClientPelletCount,0x80,&colorYellow);
         fVar23 = fVar23 / fVar25;
-        CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar23,&colorRed);
+        CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar23,&colorRed);
         pcVar6 = va("%i");
         CG_DebugGraphs_DrawBudgetLabelX
-                  (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar23,pcVar6,&colorRed);
-        CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+                  (scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar23,pcVar6,&colorRed);
+        CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
         pcVar6 = va("%i");
-        CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-        fVar24 = *param_3;
-        *param_3 = fVar21 + fVar24;
+        CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+        fVar24 = *y;
+        *y = fVar21 + fVar24;
         Physics_DrawDebugString
-                  (param_1,*param_2,fVar21 + fVar24,"Bullet event and pellet count per Client frame"
-                   ,&colorWhite,0,1,param_5,0);
-        *param_3 = param_5 + *param_3 + fVar30;
+                  (scrPlace,*x,fVar21 + fVar24,"Bullet event and pellet count per Client frame",
+                   &colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y + fVar29;
         local_354 = s_PhysPerfTrackBulletClientTraceCount[0];
         local_358 = 1;
         do {
@@ -2357,22 +2345,22 @@ LAB_140ede88f:
           local_358 = local_358 + 1;
           local_354 = uVar13;
         } while (local_358 < 0x7f);
-        fVar24 = *param_3;
-        *param_3 = param_5 + fVar24;
+        fVar24 = *y;
+        *y = charHeight + fVar24;
         if ((int)uVar13 < 10) {
           uVar13 = 10;
         }
         fVar23 = (float)uVar13;
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,fVar23,
+                  (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,fVar23,
                    s_PhysPerfTrackBulletClientTraceCount,0x80,
                    s_PhysPerfTrackBulletClientTraceCountStart,&colorYellow);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar23,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar23,
                    s_PhysPerfTrackBulletClientTraceCount,0x80,&colorYellow);
-        CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+        CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
         pcVar6 = va("%i");
-        CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
+        CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
         pcVar6 = "Bullet trace count per Client frame";
       }
       else {
@@ -2381,38 +2369,38 @@ LAB_140ede88f:
         auVar20._0_4_ = PhysPerfTrack_DebugDrawFindMaxValue(s_PhysPerfTrackBulletServerTime);
         uVar13 = s_PhysPerfTrackBulletServerTimeStart;
         auVar20._4_60_ = extraout_var;
-        fVar24 = *param_3;
+        fVar24 = *y;
         fVar25 = 1.5;
         auVar22 = vmaxss_avx(auVar20._0_16_,ZEXT416((uint)(fVar23 * 1.5)));
         auVar27 = ZEXT1664(auVar22);
-        *param_3 = param_5 + fVar24;
+        *y = charHeight + fVar24;
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,auVar22._0_4_,
+                  (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,auVar22._0_4_,
                    s_PhysPerfTrackBulletServerTime,0x80,uVar13,&colorGreen);
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,auVar27._0_4_,
+                  (scrPlace,*x,*y,fVar28,fVar21,min,auVar27._0_4_,
                    s_PhysPerfTrackBulletServerTraceTime,0x80,
                    s_PhysPerfTrackBulletServerTraceTimeStart,&colorYellow);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,auVar27._0_4_,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,auVar27._0_4_,
                    s_PhysPerfTrackBulletServerTime,0x80,&colorGreen);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,auVar27._0_4_,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,auVar27._0_4_,
                    s_PhysPerfTrackBulletServerTraceTime,0x80,&colorYellow);
         fVar23 = fVar23 / auVar27._0_4_;
-        CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar23,&colorRed);
+        CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar23,&colorRed);
         pcVar6 = va("%.2f");
         CG_DebugGraphs_DrawBudgetLabelX
-                  (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar23,pcVar6,&colorRed);
-        CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+                  (scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar23,pcVar6,&colorRed);
+        CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
         pcVar6 = va("%i");
-        CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-        fVar24 = *param_3;
-        *param_3 = fVar21 + fVar24;
+        CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+        fVar24 = *y;
+        *y = fVar21 + fVar24;
         Physics_DrawDebugString
-                  (param_1,*param_2,fVar21 + fVar24,"Bullet server cost (total and trace)",
-                   &colorWhite,0,1,param_5,0);
-        *param_3 = param_5 + *param_3 + fVar30;
+                  (scrPlace,*x,fVar21 + fVar24,"Bullet server cost (total and trace)",&colorWhite,0,
+                   1,charHeight,0);
+        *y = charHeight + *y + fVar29;
         GVar4 = Com_GameMode_GetActiveGameMode();
         auVar22 = vpshufd_avx(ZEXT416(s_PhysPerfTrackBulletServerEventCount[0]),0);
         lVar16 = 0xf;
@@ -2471,8 +2459,8 @@ LAB_140ede88f:
           uVar18 = uVar1;
           lVar12 = lVar12 + -1;
         } while (lVar12 != 0);
-        fVar24 = *param_3;
-        *param_3 = param_5 + fVar24;
+        fVar24 = *y;
+        *y = charHeight + fVar24;
         fVar23 = (float)uVar13;
         if ((int)uVar17 < (int)(fVar23 * fVar25)) {
           uVar17 = (int)(fVar23 * fVar25);
@@ -2482,34 +2470,33 @@ LAB_140ede88f:
         }
         fVar25 = (float)uVar18;
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,fVar25,
+                  (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,fVar25,
                    s_PhysPerfTrackBulletServerEventCount,0x80,
                    s_PhysPerfTrackBulletServerEventCountStart,&colorGreen);
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,fVar25,
-                   s_PhysPerfTrackBulletServerPelletCount,0x80,
-                   s_PhysPerfTrackBulletServerPelletCountStart,&colorYellow);
+                  (scrPlace,*x,*y,fVar28,fVar21,min,fVar25,s_PhysPerfTrackBulletServerPelletCount,
+                   0x80,s_PhysPerfTrackBulletServerPelletCountStart,&colorYellow);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                    s_PhysPerfTrackBulletServerEventCount,0x80,&colorGreen);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                    s_PhysPerfTrackBulletServerPelletCount,0x80,&colorYellow);
         fVar23 = fVar23 / fVar25;
-        CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar23,&colorRed);
+        CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar23,&colorRed);
         pcVar6 = va("%i");
         CG_DebugGraphs_DrawBudgetLabelX
-                  (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar23,pcVar6,&colorRed);
-        CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+                  (scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar23,pcVar6,&colorRed);
+        CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
         pcVar6 = va("%i");
-        CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-        fVar24 = *param_3;
-        *param_3 = fVar21 + fVar24;
+        CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+        fVar24 = *y;
+        *y = fVar21 + fVar24;
         Physics_DrawDebugString
-                  (param_1,*param_2,fVar21 + fVar24,"Bullet event and pellet count per server frame"
-                   ,&colorWhite,0,1,param_5,0);
-        fVar24 = param_5 + *param_3 + fVar30;
-        *param_3 = fVar24;
+                  (scrPlace,*x,fVar21 + fVar24,"Bullet event and pellet count per server frame",
+                   &colorWhite,0,1,charHeight,0);
+        fVar24 = charHeight + *y + fVar29;
+        *y = fVar24;
         auVar22 = vpshufd_avx(ZEXT416(s_PhysPerfTrackBulletServerTraceCount[0]),0);
         pauVar7 = (undefined1 (*) [16])(s_PhysPerfTrackBulletServerTraceCount + 1);
         auVar19 = auVar22;
@@ -2535,22 +2522,21 @@ LAB_140ede88f:
           uVar13 = uVar17;
           lVar8 = lVar8 + -1;
         } while (lVar8 != 0);
-        fVar24 = fVar24 + param_5;
+        fVar24 = fVar24 + charHeight;
         if ((int)uVar13 < 10) {
           uVar13 = 10;
         }
-        *param_3 = fVar24;
+        *y = fVar24;
         fVar23 = (float)uVar13;
         CG_DebugGraphs_DrawGraphData
-                  (param_1,*param_2,fVar24,fVar28,fVar21,fVar29,fVar23,
-                   s_PhysPerfTrackBulletServerTraceCount,0x80,
-                   s_PhysPerfTrackBulletServerTraceCountStart,&colorYellow);
+                  (scrPlace,*x,fVar24,fVar28,fVar21,min,fVar23,s_PhysPerfTrackBulletServerTraceCount
+                   ,0x80,s_PhysPerfTrackBulletServerTraceCountStart,&colorYellow);
         CG_DebugGraphs_DrawGraphDataRangeLabelX
-                  (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar23,
+                  (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar23,
                    s_PhysPerfTrackBulletServerTraceCount,0x80,&colorYellow);
-        CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+        CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
         pcVar6 = va("%i");
-        CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
+        CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
         pcVar6 = "Bullet trace count per Server frame";
       }
     }
@@ -2588,36 +2574,35 @@ LAB_140ede88f:
       } while (lVar8 != 0);
       auVar22 = vmaxss_avx(auVar22,ZEXT416(0x448ca000));
       auVar27 = ZEXT1664(auVar22);
-      fVar24 = *param_3;
-      *param_3 = param_5 + fVar24;
+      fVar24 = *y;
+      *y = charHeight + fVar24;
       CG_DebugGraphs_DrawGraphData
-                (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,auVar22._0_4_,
+                (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,auVar22._0_4_,
                  s_PhysPerfTrackPMoveClientTime,0x80,uVar13,&colorGreen);
       CG_DebugGraphs_DrawGraphData
-                (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,auVar27._0_4_,
-                 s_PhysPerfTrackPMoveClientTraceTime,0x80,s_PhysPerfTrackPMoveClientTraceTimeStart,
-                 &colorYellow);
+                (scrPlace,*x,*y,fVar28,fVar21,min,auVar27._0_4_,s_PhysPerfTrackPMoveClientTraceTime,
+                 0x80,s_PhysPerfTrackPMoveClientTraceTimeStart,&colorYellow);
       CG_DebugGraphs_DrawGraphDataRangeLabelX
-                (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,auVar27._0_4_,
+                (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,auVar27._0_4_,
                  s_PhysPerfTrackPMoveClientTime,0x80,&colorGreen);
       CG_DebugGraphs_DrawGraphDataRangeLabelX
-                (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,auVar27._0_4_,
+                (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,auVar27._0_4_,
                  s_PhysPerfTrackPMoveClientTraceTime,0x80,&colorYellow);
       fVar24 = 750.0 / auVar27._0_4_;
-      CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar24,&colorRed);
+      CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar24,&colorRed);
       pcVar6 = va("%.2f");
       CG_DebugGraphs_DrawBudgetLabelX
-                (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar24,pcVar6,&colorRed);
-      CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+                (scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar24,pcVar6,&colorRed);
+      CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
       pcVar6 = va("%i");
-      CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-      fVar24 = *param_3;
-      *param_3 = fVar21 + fVar24;
+      CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+      fVar24 = *y;
+      *y = fVar21 + fVar24;
       Physics_DrawDebugString
-                (param_1,*param_2,fVar21 + fVar24,"PMove Client cost (total and trace)",&colorWhite,
-                 0,1,param_5,0);
-      fVar24 = param_5 + *param_3 + fVar30;
-      *param_3 = fVar24;
+                (scrPlace,*x,fVar21 + fVar24,"PMove Client cost (total and trace)",&colorWhite,0,1,
+                 charHeight,0);
+      fVar24 = charHeight + *y + fVar29;
+      *y = fVar24;
       uVar13 = s_PhysPerfTrackPMoveClientCountStart;
       auVar22 = vpshufd_avx(ZEXT416(s_PhysPerfTrackPMoveClientCount[0]),0);
       pauVar7 = (undefined1 (*) [16])(s_PhysPerfTrackPMoveClientCount + 1);
@@ -2647,25 +2632,25 @@ LAB_140ede88f:
         lVar8 = lVar8 + -1;
         uVar17 = uVar18;
       } while (lVar8 != 0);
-      fVar24 = fVar24 + param_5;
-      *param_3 = fVar24;
+      fVar24 = fVar24 + charHeight;
+      *y = fVar24;
       fVar23 = (float)uVar18;
       CG_DebugGraphs_DrawGraphData
-                (param_1,*param_2,fVar24,fVar28,fVar21,fVar29,fVar23,s_PhysPerfTrackPMoveClientCount
-                 ,0x80,uVar13,&colorYellow);
+                (scrPlace,*x,fVar24,fVar28,fVar21,min,fVar23,s_PhysPerfTrackPMoveClientCount,0x80,
+                 uVar13,&colorYellow);
       CG_DebugGraphs_DrawGraphDataRangeLabelX
-                (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar23,
-                 s_PhysPerfTrackPMoveClientCount,0x80,&colorYellow);
-      CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+                (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar23,s_PhysPerfTrackPMoveClientCount,
+                 0x80,&colorYellow);
+      CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
       pcVar6 = va("%i");
-      CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-      fVar24 = *param_3;
-      *param_3 = fVar21 + fVar24;
+      CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+      fVar24 = *y;
+      *y = fVar21 + fVar24;
       Physics_DrawDebugString
-                (param_1,*param_2,fVar21 + fVar24,"PMove count per Client frame",&colorWhite,0,1,
-                 param_5,0);
-      fVar24 = param_5 + *param_3 + fVar30;
-      *param_3 = fVar24;
+                (scrPlace,*x,fVar21 + fVar24,"PMove count per Client frame",&colorWhite,0,1,
+                 charHeight,0);
+      fVar24 = charHeight + *y + fVar29;
+      *y = fVar24;
       uVar13 = s_PhysPerfTrackPMoveClientTraceCountStart;
       auVar22 = vpshufd_avx(ZEXT416(s_PhysPerfTrackPMoveClientTraceCount[0]),0);
       pauVar7 = (undefined1 (*) [16])(s_PhysPerfTrackPMoveClientTraceCount + 1);
@@ -2692,26 +2677,26 @@ LAB_140ede88f:
         uVar17 = uVar18;
         lVar12 = lVar12 + -1;
       } while (lVar12 != 0);
-      fVar24 = fVar24 + param_5;
+      fVar24 = fVar24 + charHeight;
       if ((int)uVar17 < 0x2d) {
         uVar17 = 0x2d;
       }
-      *param_3 = fVar24;
+      *y = fVar24;
       fVar23 = (float)(int)uVar17;
       CG_DebugGraphs_DrawGraphData
-                (param_1,*param_2,fVar24,fVar28,fVar21,fVar29,fVar23,
-                 s_PhysPerfTrackPMoveClientTraceCount,0x80,uVar13,&colorYellow);
+                (scrPlace,*x,fVar24,fVar28,fVar21,min,fVar23,s_PhysPerfTrackPMoveClientTraceCount,
+                 0x80,uVar13,&colorYellow);
       CG_DebugGraphs_DrawGraphDataRangeLabelX
-                (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar23,
+                (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar23,
                  s_PhysPerfTrackPMoveClientTraceCount,0x80,&colorYellow);
       fVar23 = 30.0 / fVar23;
-      CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar23,&colorRed);
+      CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar23,&colorRed);
       pcVar6 = va("%i");
       CG_DebugGraphs_DrawBudgetLabelX
-                (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar23,pcVar6,&colorRed);
-      CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+                (scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar23,pcVar6,&colorRed);
+      CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
       pcVar6 = va("%i");
-      CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
+      CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
       pcVar6 = "PMove trace count per Client frame";
     }
   }
@@ -2751,39 +2736,38 @@ LAB_140ede88f:
       auVar22 = vmaxss_avx(ZEXT416((uint)fVar23),auVar22);
       lVar8 = lVar8 + -1;
     } while (lVar8 != 0);
-    fVar23 = *param_3;
+    fVar23 = *y;
     fVar25 = 1.5;
     auVar22 = vmaxss_avx(ZEXT416((uint)(fVar24 * 1.5)),auVar22);
     auVar27 = ZEXT1664(auVar22);
-    *param_3 = param_5 + fVar23;
+    *y = charHeight + fVar23;
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,param_5 + fVar23,fVar28,fVar21,fVar29,auVar22._0_4_,
+              (scrPlace,*x,charHeight + fVar23,fVar28,fVar21,min,auVar22._0_4_,
                s_PhysPerfTrackPMoveServerTime,0x80,uVar13,&colorGreen);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar28,fVar21,fVar29,auVar27._0_4_,
-               s_PhysPerfTrackPMoveServerTraceTime,0x80,s_PhysPerfTrackPMoveServerTraceTimeStart,
-               &colorYellow);
+              (scrPlace,*x,*y,fVar28,fVar21,min,auVar27._0_4_,s_PhysPerfTrackPMoveServerTraceTime,
+               0x80,s_PhysPerfTrackPMoveServerTraceTimeStart,&colorYellow);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,auVar27._0_4_,
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,auVar27._0_4_,
                s_PhysPerfTrackPMoveServerTime,0x80,&colorGreen);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,auVar27._0_4_,
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,auVar27._0_4_,
                s_PhysPerfTrackPMoveServerTraceTime,0x80,&colorYellow);
     fVar24 = fVar24 / auVar27._0_4_;
-    CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar24,&colorRed);
+    CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar24,&colorRed);
     pcVar6 = va("%.2f");
-    CG_DebugGraphs_DrawBudgetLabelX
-              (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar24,pcVar6,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+    CG_DebugGraphs_DrawBudgetLabelX(scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar24,pcVar6,&colorRed)
+    ;
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
     pcVar6 = va("%i");
-    CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-    fVar24 = *param_3;
-    *param_3 = fVar21 + fVar24;
+    CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+    fVar24 = *y;
+    *y = fVar21 + fVar24;
     Physics_DrawDebugString
-              (param_1,*param_2,fVar21 + fVar24,"PMove server cost (total and trace)",&colorWhite,0,
-               1,param_5,0);
-    fVar24 = param_5 + *param_3 + fVar30;
-    *param_3 = fVar24;
+              (scrPlace,*x,fVar21 + fVar24,"PMove server cost (total and trace)",&colorWhite,0,1,
+               charHeight,0);
+    fVar24 = charHeight + *y + fVar29;
+    *y = fVar24;
     uVar13 = s_PhysPerfTrackPMoveServerCountStart;
     auVar22 = vpshufd_avx(ZEXT416(s_PhysPerfTrackPMoveServerCount[0]),0);
     pauVar7 = (undefined1 (*) [16])(s_PhysPerfTrackPMoveServerCount + 1);
@@ -2813,24 +2797,24 @@ LAB_140ede88f:
       lVar8 = lVar8 + -1;
       uVar17 = uVar18;
     } while (lVar8 != 0);
-    fVar24 = fVar24 + param_5;
-    *param_3 = fVar24;
+    fVar24 = fVar24 + charHeight;
+    *y = fVar24;
     fVar23 = (float)uVar18;
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar24,fVar28,fVar21,fVar29,fVar23,s_PhysPerfTrackPMoveServerCount,
-               0x80,uVar13,&colorYellow);
+              (scrPlace,*x,fVar24,fVar28,fVar21,min,fVar23,s_PhysPerfTrackPMoveServerCount,0x80,
+               uVar13,&colorYellow);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar23,
-               s_PhysPerfTrackPMoveServerCount,0x80,&colorYellow);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar23,s_PhysPerfTrackPMoveServerCount,
+               0x80,&colorYellow);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
     pcVar6 = va("%i");
-    CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
-    fVar24 = *param_3;
-    *param_3 = fVar21 + fVar24;
+    CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
+    fVar24 = *y;
+    *y = fVar21 + fVar24;
     Physics_DrawDebugString
-              (param_1,*param_2,fVar21 + fVar24,"PMove count per server frame",&colorWhite,0,1,
-               param_5,0);
-    *param_3 = param_5 + *param_3 + fVar30;
+              (scrPlace,*x,fVar21 + fVar24,"PMove count per server frame",&colorWhite,0,1,charHeight
+               ,0);
+    *y = charHeight + *y + fVar29;
     GVar4 = Com_GameMode_GetActiveGameMode();
     auVar22 = vpshufd_avx(ZEXT416(s_PhysPerfTrackPMoveServerTraceCount[0]),0);
     iVar15 = g_budgetsMaxAgentsPerMode[GVar4];
@@ -2859,34 +2843,34 @@ LAB_140ede88f:
       uVar13 = uVar17;
       lVar12 = lVar12 + -1;
     } while (lVar12 != 0);
-    fVar24 = *param_3;
-    *param_3 = param_5 + fVar24;
+    fVar24 = *y;
+    *y = charHeight + fVar24;
     fVar23 = (float)((iVar15 + iVar5) * 10);
     if ((int)uVar13 < (int)(fVar23 * fVar25)) {
       uVar13 = (int)(fVar23 * fVar25);
     }
     fVar25 = (float)(int)uVar13;
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,param_5 + fVar24,fVar28,fVar21,fVar29,fVar25,
+              (scrPlace,*x,charHeight + fVar24,fVar28,fVar21,min,fVar25,
                s_PhysPerfTrackPMoveServerTraceCount,0x80,s_PhysPerfTrackPMoveServerTraceCountStart,
                &colorYellow);
     CG_DebugGraphs_DrawGraphDataRangeLabelX
-              (param_1,*param_2,*param_3,fVar28,fVar21,param_5,fVar29,fVar25,
+              (scrPlace,*x,*y,fVar28,fVar21,charHeight,min,fVar25,
                s_PhysPerfTrackPMoveServerTraceCount,0x80,&colorYellow);
     fVar23 = fVar23 / fVar25;
-    CG_DebugGraphs_DrawBudgetLineX(param_1,*param_2,*param_3,fVar28,fVar21,fVar23,&colorRed);
+    CG_DebugGraphs_DrawBudgetLineX(scrPlace,*x,*y,fVar28,fVar21,fVar23,&colorRed);
     pcVar6 = va("%i");
-    CG_DebugGraphs_DrawBudgetLabelX
-              (param_1,*param_2,*param_3,param_5,fVar28,fVar21,fVar23,pcVar6,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar28,fVar21,&colorWhite);
+    CG_DebugGraphs_DrawBudgetLabelX(scrPlace,*x,*y,charHeight,fVar28,fVar21,fVar23,pcVar6,&colorRed)
+    ;
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,fVar28,fVar21,&colorWhite);
     pcVar6 = va("%i");
-    CG_DebugGraphs_DrawAxisLabelY(param_1,*param_2,*param_3,param_5,fVar28,pcVar6,&colorWhite);
+    CG_DebugGraphs_DrawAxisLabelY(scrPlace,*x,*y,charHeight,fVar28,pcVar6,&colorWhite);
     pcVar6 = "PMove trace count per server frame";
   }
-  fVar28 = *param_3;
-  *param_3 = fVar21 + fVar28;
-  Physics_DrawDebugString(param_1,*param_2,fVar21 + fVar28,pcVar6,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3 + fVar30;
+  fVar28 = *y;
+  *y = fVar21 + fVar28;
+  Physics_DrawDebugString(scrPlace,*x,fVar21 + fVar28,pcVar6,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y + fVar29;
   return;
 }
 
@@ -2936,46 +2920,46 @@ LAB_140ede88f:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl PhysPerfTrack_DebugRenderPMoveHeatmap(GfxCmdBufContext *param_1)
+void __cdecl PhysPerfTrack_DebugRenderPMoveHeatmap(GfxCmdBufContext *gfxContext)
 
 {
   float fVar1;
   bool bVar2;
-  GfxCmdBufSourceState *pGVar3;
-  float *pfVar4;
+  GfxCmdBufSourceState *source;
+  float *pfVar3;
+  vec3_t *pvVar4;
   vec3_t *pvVar5;
   vec3_t *pvVar6;
   vec3_t *pvVar7;
-  vec3_t *pvVar8;
-  float fVar9;
+  float fVar8;
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  dvar_t *pdVar13;
   dvar_t *pdVar14;
-  dvar_t *pdVar15;
-  uint uVar16;
-  materialCommands_t *pmVar17;
-  tmat44_t<vec4_t> *ptVar18;
+  uint uVar15;
+  materialCommands_t *pmVar16;
+  tmat44_t<vec4_t> *out;
+  uint uVar17;
+  uint uVar18;
   uint uVar19;
-  uint uVar20;
-  uint uVar21;
-  ulonglong uVar22;
-  PhysicsDebugData *pPVar23;
-  GfxColor GVar24;
-  int iVar25;
-  longlong lVar26;
-  ushort uVar27;
-  ulonglong uVar28;
-  int iVar29;
-  undefined1 auVar30 [16];
-  undefined1 auVar31 [64];
-  undefined1 auVar32 [64];
+  ulonglong uVar20;
+  PhysicsDebugData *pPVar21;
+  GfxColor color;
+  int iVar22;
+  longlong lVar23;
+  ushort uVar24;
+  ulonglong uVar25;
+  int iVar26;
+  undefined1 auVar27 [16];
+  undefined1 auVar28 [64];
+  undefined1 auVar29 [64];
+  undefined1 auVar30 [64];
+  float fVar31;
+  float fVar32;
   undefined1 auVar33 [64];
   float fVar34;
-  float fVar35;
-  undefined1 auVar36 [64];
-  float fVar37;
   undefined1 auStackY_188 [32];
   int local_144;
   GfxCmdBufContext local_138;
@@ -2994,262 +2978,262 @@ void __cdecl PhysPerfTrack_DebugRenderPMoveHeatmap(GfxCmdBufContext *param_1)
                        ,0x46b,ASSERT_TYPE_ASSERT,"(g_PhysPerfTrack_DebugData)","%s");
   }
   if (g_PhysPerfTrack_DebugData->pmoveNumSamples != 0) {
-    local_118 = (undefined1  [8])param_1->source;
-    pGStack_110 = param_1->state;
-    pmVar17 = R_GetTess((GfxCmdBufContext *)local_118);
-    R_ClearScreen(param_1->state,'\x10','\0');
-    pGVar3 = param_1->source;
-    R_Set3D(pGVar3);
-    pGVar3->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
-    ptVar18 = &R_GetActiveMatrixForEdit(pGVar3,0xaa)->m;
-    MatrixIdentity44(ptVar18);
-    ptVar18->m[3].v[0] = ptVar18->m[3].v[0] - (pGVar3->eyeOffset).v[0];
-    (ptVar18->_s_1).row3.v[1] = (ptVar18->_s_1).row3.v[1] - (pGVar3->eyeOffset).v[1];
-    (ptVar18->_s_1).row3.v[2] = (ptVar18->_s_1).row3.v[2] - (pGVar3->eyeOffset).v[2];
-    pdVar14 = DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdCheap;
+    local_118 = (undefined1  [8])gfxContext->source;
+    pGStack_110 = gfxContext->state;
+    pmVar16 = R_GetTess((GfxCmdBufContext *)local_118);
+    R_ClearScreen(gfxContext->state,'\x10','\0');
+    source = gfxContext->source;
+    R_Set3D(source);
+    source->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
+    out = &R_GetActiveMatrixForEdit(source,0xaa)->m;
+    MatrixIdentity44(out);
+    out->m[3].v[0] = out->m[3].v[0] - (source->eyeOffset).v[0];
+    (out->_s_1).row3.v[1] = (out->_s_1).row3.v[1] - (source->eyeOffset).v[1];
+    (out->_s_1).row3.v[2] = (out->_s_1).row3.v[2] - (source->eyeOffset).v[2];
+    pdVar13 = DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdCheap;
     if (DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdCheap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdCheap);
-    pdVar15 = DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdExpensive;
-    fVar34 = (float)g_PhysPerfTrack_DebugData->pmoveNumTracesPerSample * (pdVar14->current).value;
-    auVar13 = vshufps_avx(ZEXT416((uint)fVar34),ZEXT416((uint)fVar34),0);
-    auVar33 = ZEXT1664(auVar13);
+    pdVar14 = DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdExpensive;
+    fVar31 = (float)g_PhysPerfTrack_DebugData->pmoveNumTracesPerSample * (pdVar13->current).value;
+    auVar12 = vshufps_avx(ZEXT416((uint)fVar31),ZEXT416((uint)fVar31),0);
+    auVar30 = ZEXT1664(auVar12);
     if (DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdExpensive == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_physics_debugTrackPerfPMoveHeatmapThresholdExpensive);
-    pdVar14 = DVARBOOL_physics_debugTrackPerfPMoveHeatmapShowCheap;
-    auVar13 = vmaxss_avx(ZEXT416((uint)((float)g_PhysPerfTrack_DebugData->pmoveNumTracesPerSample *
-                                       (pdVar15->current).value)),ZEXT416((uint)(fVar34 + 1.0)));
-    auVar36 = ZEXT1664(auVar13);
+    pdVar13 = DVARBOOL_physics_debugTrackPerfPMoveHeatmapShowCheap;
+    auVar12 = vmaxss_avx(ZEXT416((uint)((float)g_PhysPerfTrack_DebugData->pmoveNumTracesPerSample *
+                                       (pdVar14->current).value)),ZEXT416((uint)(fVar31 + 1.0)));
+    auVar33 = ZEXT1664(auVar12);
     if (DVARBOOL_physics_debugTrackPerfPMoveHeatmapShowCheap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_physics_debugTrackPerfPMoveHeatmapShowCheap);
-    bVar2 = (pdVar14->current).enabled;
-    iVar29 = 0;
-    uVar20 = 0;
+    bVar2 = (pdVar13->current).enabled;
+    iVar26 = 0;
+    uVar18 = 0;
     if (bVar2 == false) {
-      uVar22 = 0;
-      uVar19 = g_PhysPerfTrack_DebugData->pmoveNumSamples;
-      if (uVar19 == 0) {
+      uVar20 = 0;
+      uVar17 = g_PhysPerfTrack_DebugData->pmoveNumSamples;
+      if (uVar17 == 0) {
         return;
       }
-      if (7 < uVar19) {
-        auVar31 = ZEXT1664((undefined1  [16])0x0);
-        auVar32 = ZEXT1664((undefined1  [16])0x0);
+      if (7 < uVar17) {
+        auVar28 = ZEXT1664((undefined1  [16])0x0);
+        auVar29 = ZEXT1664((undefined1  [16])0x0);
         do {
-          iVar25 = (int)uVar22;
-          auVar30._0_4_ = auVar31._0_4_ + 1;
-          auVar30._4_4_ = auVar31._4_4_ + 1;
-          auVar30._8_4_ = auVar31._8_4_ + 1;
-          auVar30._12_4_ = auVar31._12_4_ + 1;
-          auVar13 = vcmpps_avx(auVar33._0_16_,
+          iVar22 = (int)uVar20;
+          auVar27._0_4_ = auVar28._0_4_ + 1;
+          auVar27._4_4_ = auVar28._4_4_ + 1;
+          auVar27._8_4_ = auVar28._8_4_ + 1;
+          auVar27._12_4_ = auVar28._12_4_ + 1;
+          auVar12 = vcmpps_avx(auVar30._0_16_,
                                *(undefined1 (*) [16])
-                                (g_PhysPerfTrack_DebugData->pmoveSampleTimes + uVar22),2);
-          auVar30 = vpand_avx(auVar30,auVar13);
-          auVar12 = vpandn_avx(auVar13,auVar31._0_16_);
-          uVar20 = iVar25 + 8;
-          uVar22 = (ulonglong)uVar20;
-          auVar13 = vcmpps_avx(auVar33._0_16_,
+                                (g_PhysPerfTrack_DebugData->pmoveSampleTimes + uVar20),2);
+          auVar27 = vpand_avx(auVar27,auVar12);
+          auVar11 = vpandn_avx(auVar12,auVar28._0_16_);
+          uVar18 = iVar22 + 8;
+          uVar20 = (ulonglong)uVar18;
+          auVar12 = vcmpps_avx(auVar30._0_16_,
                                *(undefined1 (*) [16])
-                                (g_PhysPerfTrack_DebugData->pmoveSampleTimes + (iVar25 + 4)),2);
-          auVar10._0_4_ = auVar32._0_4_ + 1;
-          auVar10._4_4_ = auVar32._4_4_ + 1;
-          auVar10._8_4_ = auVar32._8_4_ + 1;
-          auVar10._12_4_ = auVar32._12_4_ + 1;
-          auVar12 = vpor_avx(auVar30,auVar12);
-          auVar31 = ZEXT1664(auVar12);
-          auVar30 = vpand_avx(auVar10,auVar13);
-          auVar13 = vpandn_avx(auVar13,auVar32._0_16_);
-          auVar13 = vpor_avx(auVar30,auVar13);
-          auVar32 = ZEXT1664(auVar13);
-        } while (uVar20 < (uVar19 & 0xfffffff8));
-        auVar11._0_4_ = auVar12._0_4_ + auVar13._0_4_;
-        auVar11._4_4_ = auVar12._4_4_ + auVar13._4_4_;
-        auVar11._8_4_ = auVar12._8_4_ + auVar13._8_4_;
-        auVar11._12_4_ = auVar12._12_4_ + auVar13._12_4_;
-        auVar30 = vpsrldq_avx(auVar11,8);
-        auVar13._0_4_ = auVar11._0_4_ + auVar30._0_4_;
-        auVar13._4_4_ = auVar11._4_4_ + auVar30._4_4_;
-        auVar13._8_4_ = auVar11._8_4_ + auVar30._8_4_;
-        auVar13._12_4_ = auVar11._12_4_ + auVar30._12_4_;
-        auVar30 = vpsrldq_avx(auVar13,4);
-        uVar20 = auVar13._0_4_ + auVar30._0_4_;
+                                (g_PhysPerfTrack_DebugData->pmoveSampleTimes + (iVar22 + 4)),2);
+          auVar9._0_4_ = auVar29._0_4_ + 1;
+          auVar9._4_4_ = auVar29._4_4_ + 1;
+          auVar9._8_4_ = auVar29._8_4_ + 1;
+          auVar9._12_4_ = auVar29._12_4_ + 1;
+          auVar11 = vpor_avx(auVar27,auVar11);
+          auVar28 = ZEXT1664(auVar11);
+          auVar27 = vpand_avx(auVar9,auVar12);
+          auVar12 = vpandn_avx(auVar12,auVar29._0_16_);
+          auVar12 = vpor_avx(auVar27,auVar12);
+          auVar29 = ZEXT1664(auVar12);
+        } while (uVar18 < (uVar17 & 0xfffffff8));
+        auVar10._0_4_ = auVar11._0_4_ + auVar12._0_4_;
+        auVar10._4_4_ = auVar11._4_4_ + auVar12._4_4_;
+        auVar10._8_4_ = auVar11._8_4_ + auVar12._8_4_;
+        auVar10._12_4_ = auVar11._12_4_ + auVar12._12_4_;
+        auVar27 = vpsrldq_avx(auVar10,8);
+        auVar12._0_4_ = auVar10._0_4_ + auVar27._0_4_;
+        auVar12._4_4_ = auVar10._4_4_ + auVar27._4_4_;
+        auVar12._8_4_ = auVar10._8_4_ + auVar27._8_4_;
+        auVar12._12_4_ = auVar10._12_4_ + auVar27._12_4_;
+        auVar27 = vpsrldq_avx(auVar12,4);
+        uVar18 = auVar12._0_4_ + auVar27._0_4_;
       }
-      uVar21 = (uint)uVar22;
-      if (uVar21 < uVar19) {
-        if (3 < uVar19 - uVar21) {
-          pfVar4 = g_PhysPerfTrack_DebugData->pmoveSampleTimes;
-          uVar16 = ((uVar19 - uVar21) - 4 >> 2) + 1;
-          uVar28 = (ulonglong)uVar16;
-          uVar21 = uVar21 + uVar16 * 4;
-          lVar26 = uVar22 * 4;
+      uVar19 = (uint)uVar20;
+      if (uVar19 < uVar17) {
+        if (3 < uVar17 - uVar19) {
+          pfVar3 = g_PhysPerfTrack_DebugData->pmoveSampleTimes;
+          uVar15 = ((uVar17 - uVar19) - 4 >> 2) + 1;
+          uVar25 = (ulonglong)uVar15;
+          uVar19 = uVar19 + uVar15 * 4;
+          lVar23 = uVar20 * 4;
           do {
-            uVar16 = uVar20 + 1;
-            if (*(float *)((longlong)pfVar4 + lVar26) < fVar34) {
-              uVar16 = uVar20;
+            uVar15 = uVar18 + 1;
+            if (*(float *)((longlong)pfVar3 + lVar23) < fVar31) {
+              uVar15 = uVar18;
             }
-            uVar20 = uVar16 + 1;
-            if (*(float *)((longlong)pfVar4 + lVar26 + 4) < fVar34) {
-              uVar20 = uVar16;
+            uVar18 = uVar15 + 1;
+            if (*(float *)((longlong)pfVar3 + lVar23 + 4) < fVar31) {
+              uVar18 = uVar15;
             }
-            uVar16 = uVar20 + 1;
-            if (*(float *)(lVar26 + 8 + (longlong)pfVar4) < fVar34) {
-              uVar16 = uVar20;
+            uVar15 = uVar18 + 1;
+            if (*(float *)(lVar23 + 8 + (longlong)pfVar3) < fVar31) {
+              uVar15 = uVar18;
             }
-            uVar20 = uVar16 + 1;
-            if (*(float *)(lVar26 + 0xc + (longlong)pfVar4) < fVar34) {
-              uVar20 = uVar16;
+            uVar18 = uVar15 + 1;
+            if (*(float *)(lVar23 + 0xc + (longlong)pfVar3) < fVar31) {
+              uVar18 = uVar15;
             }
-            uVar28 = uVar28 - 1;
-            lVar26 = lVar26 + 0x10;
-          } while (uVar28 != 0);
+            uVar25 = uVar25 - 1;
+            lVar23 = lVar23 + 0x10;
+          } while (uVar25 != 0);
         }
-        if (uVar21 < uVar19) {
-          uVar22 = (ulonglong)(uVar19 - uVar21);
-          lVar26 = (ulonglong)uVar21 * 4;
+        if (uVar19 < uVar17) {
+          uVar20 = (ulonglong)(uVar17 - uVar19);
+          lVar23 = (ulonglong)uVar19 * 4;
           do {
-            uVar19 = uVar20 + 1;
-            if (*(float *)(lVar26 + (longlong)g_PhysPerfTrack_DebugData->pmoveSampleTimes) < fVar34)
+            uVar17 = uVar18 + 1;
+            if (*(float *)(lVar23 + (longlong)g_PhysPerfTrack_DebugData->pmoveSampleTimes) < fVar31)
             {
-              uVar19 = uVar20;
+              uVar17 = uVar18;
             }
-            uVar20 = uVar19;
-            lVar26 = lVar26 + 4;
-            uVar22 = uVar22 - 1;
-          } while (uVar22 != 0);
+            uVar18 = uVar17;
+            lVar23 = lVar23 + 4;
+            uVar20 = uVar20 - 1;
+          } while (uVar20 != 0);
         }
       }
     }
     else {
-      uVar20 = g_PhysPerfTrack_DebugData->pmoveNumSamples;
+      uVar18 = g_PhysPerfTrack_DebugData->pmoveNumSamples;
     }
-    if (uVar20 != 0) {
-      uVar19 = uVar20 * 6;
-      uVar20 = uVar20 * 4;
-      if (pmVar17->maxVertices < uVar20) {
+    if (uVar18 != 0) {
+      uVar17 = uVar18 * 6;
+      uVar18 = uVar18 * 4;
+      if (pmVar16->maxVertices < uVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                            ,0x4a1,ASSERT_TYPE_ASSERT,"(numVerts <= tess.maxVertices)","%s");
       }
-      if (pmVar17->maxIndices < uVar19) {
+      if (pmVar16->maxIndices < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                            ,0x4a2,ASSERT_TYPE_ASSERT,"(numIndices <= tess.maxIndices)","%s");
       }
-      if (0x20000 < uVar20) {
+      if (0x20000 < uVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                            ,0x4a3,ASSERT_TYPE_ASSERT,"(numVerts <= ( 128 * 1024 ))","%s");
       }
-      if (0x30000 < uVar19) {
+      if (0x30000 < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                            ,0x4a4,ASSERT_TYPE_ASSERT,
                            "(numIndices <= ( ( ( 128 * 1024 ) * 3 ) / 2 ))","%s");
       }
-      local_118 = (undefined1  [8])param_1->source;
-      pGStack_110 = param_1->state;
+      local_118 = (undefined1  [8])gfxContext->source;
+      pGStack_110 = gfxContext->state;
       RB_BeginSurface((GfxCmdBufContext *)local_118,rgp.whiteDepthtestMaterial,TECHNIQUE_DEFAULT,
                       GFX_PRIM_STATS_DEBUG,true);
-      local_118 = (undefined1  [8])param_1->source;
-      pGStack_110 = param_1->state;
-      RB_CheckTessOverflow((GfxCmdBufContext *)local_118,uVar20,uVar19);
-      iVar25 = 0;
+      local_118 = (undefined1  [8])gfxContext->source;
+      pGStack_110 = gfxContext->state;
+      RB_CheckTessOverflow((GfxCmdBufContext *)local_118,uVar18,uVar17);
+      iVar22 = 0;
       local_144 = 0;
-      uVar20 = 0;
-      fVar9 = g_PhysPerfTrack_DebugData->pmoveSampleSizeX * 0.5;
+      uVar18 = 0;
+      fVar8 = g_PhysPerfTrack_DebugData->pmoveSampleSizeX * 0.5;
       local_124 = g_PhysPerfTrack_DebugData->pmoveSampleSizeY * 0.5;
       if (g_PhysPerfTrack_DebugData->pmoveNumSamples != 0) {
-        fVar35 = 255.0;
-        fVar37 = 12.0;
-        pPVar23 = g_PhysPerfTrack_DebugData;
-        iVar25 = 0;
+        fVar32 = 255.0;
+        fVar34 = 12.0;
+        pPVar21 = g_PhysPerfTrack_DebugData;
+        iVar22 = 0;
         do {
-          uVar22 = (ulonglong)uVar20;
-          if ((bVar2 != false) || (fVar34 <= pPVar23->pmoveSampleTimes[uVar22])) {
-            pvVar5 = pPVar23->pmoveSamplePositions;
-            local_108.v[0] = pvVar5[uVar22].v[0] - fVar9;
-            pvVar6 = pPVar23->pmoveSamplePositions;
-            local_f8.v[0] = pvVar6[uVar22].v[0] - fVar9;
-            pvVar7 = pPVar23->pmoveSamplePositions;
-            pvVar8 = pPVar23->pmoveSamplePositions;
-            local_e8.v[0] = pvVar7[uVar22].v[0] + fVar9;
-            local_108.v[1] = *(float *)((longlong)pvVar5 + uVar22 * 0xc + 4) - local_124;
-            local_f8.v[1] = *(float *)((longlong)pvVar6 + uVar22 * 0xc + 4) + local_124;
-            local_e8.v[1] = *(float *)((longlong)pvVar7 + uVar22 * 0xc + 4) - local_124;
-            local_118._4_4_ = *(float *)((longlong)pvVar8 + uVar22 * 0xc + 4) + local_124;
-            local_118._0_4_ = pvVar8[uVar22].v[0] + fVar9;
-            local_108.v[2] = *(float *)((longlong)pvVar5 + uVar22 * 0xc + 8) + fVar37;
-            local_f8.v[2] = *(float *)((longlong)pvVar6 + uVar22 * 0xc + 8) + fVar37;
-            local_e8.v[2] = *(float *)((longlong)pvVar7 + uVar22 * 0xc + 8) + fVar37;
+          uVar20 = (ulonglong)uVar18;
+          if ((bVar2 != false) || (fVar31 <= pPVar21->pmoveSampleTimes[uVar20])) {
+            pvVar4 = pPVar21->pmoveSamplePositions;
+            local_108.v[0] = pvVar4[uVar20].v[0] - fVar8;
+            pvVar5 = pPVar21->pmoveSamplePositions;
+            local_f8.v[0] = pvVar5[uVar20].v[0] - fVar8;
+            pvVar6 = pPVar21->pmoveSamplePositions;
+            pvVar7 = pPVar21->pmoveSamplePositions;
+            local_e8.v[0] = pvVar6[uVar20].v[0] + fVar8;
+            local_108.v[1] = *(float *)((longlong)pvVar4 + uVar20 * 0xc + 4) - local_124;
+            local_f8.v[1] = *(float *)((longlong)pvVar5 + uVar20 * 0xc + 4) + local_124;
+            local_e8.v[1] = *(float *)((longlong)pvVar6 + uVar20 * 0xc + 4) - local_124;
+            local_118._4_4_ = *(float *)((longlong)pvVar7 + uVar20 * 0xc + 4) + local_124;
+            local_118._0_4_ = pvVar7[uVar20].v[0] + fVar8;
+            local_108.v[2] = *(float *)((longlong)pvVar4 + uVar20 * 0xc + 8) + fVar34;
+            local_f8.v[2] = *(float *)((longlong)pvVar5 + uVar20 * 0xc + 8) + fVar34;
+            local_e8.v[2] = *(float *)((longlong)pvVar6 + uVar20 * 0xc + 8) + fVar34;
             pGStack_110 = (GfxCmdBufState *)
                           CONCAT44(pGStack_110._4_4_,
-                                   fVar37 + *(float *)((longlong)pvVar8 + uVar22 * 0xc + 8));
-            fVar1 = pPVar23->pmoveSampleTimes[uVar22];
-            if (fVar34 <= fVar1) {
-              if (fVar1 <= auVar36._0_4_) {
-                uVar19 = (uint)(((fVar1 - fVar34) / (auVar36._0_4_ - fVar34)) * fVar35);
-                GVar24.packed = ((byte)~(byte)uVar19 | 0x600000) << 8 | uVar19 & 0xff;
+                                   fVar34 + *(float *)((longlong)pvVar7 + uVar20 * 0xc + 8));
+            fVar1 = pPVar21->pmoveSampleTimes[uVar20];
+            if (fVar31 <= fVar1) {
+              if (fVar1 <= auVar33._0_4_) {
+                uVar17 = (uint)(((fVar1 - fVar31) / (auVar33._0_4_ - fVar31)) * fVar32);
+                color.packed = ((byte)~(byte)uVar17 | 0x600000) << 8 | uVar17 & 0xff;
               }
               else {
-                GVar24.packed = 0x600000ff;
+                color.packed = 0x600000ff;
               }
             }
             else {
-              GVar24.packed = 0x60ff0000;
+              color.packed = 0x60ff0000;
             }
-            local_138.source = param_1->source;
-            local_138.state = param_1->state;
-            iVar25 = pmVar17->vertexCount + iVar29;
-            RB_SetPolyVert(&local_138,&local_108,GVar24,iVar25);
-            local_138.source = param_1->source;
-            local_138.state = param_1->state;
-            RB_SetPolyVert(&local_138,&local_f8,GVar24,iVar25 + 1);
-            local_138 = *param_1;
-            RB_SetPolyVert(&local_138,&local_e8,GVar24,iVar25 + 2);
-            local_138 = *param_1;
-            RB_SetPolyVert(&local_138,(vec3_t *)local_118,GVar24,iVar25 + 3);
-            iVar25 = local_144 + 1;
-            iVar29 = iVar29 + 4;
-            pPVar23 = g_PhysPerfTrack_DebugData;
-            local_144 = iVar25;
+            local_138.source = gfxContext->source;
+            local_138.state = gfxContext->state;
+            iVar22 = pmVar16->vertexCount + iVar26;
+            RB_SetPolyVert(&local_138,&local_108,color,iVar22);
+            local_138.source = gfxContext->source;
+            local_138.state = gfxContext->state;
+            RB_SetPolyVert(&local_138,&local_f8,color,iVar22 + 1);
+            local_138 = *gfxContext;
+            RB_SetPolyVert(&local_138,&local_e8,color,iVar22 + 2);
+            local_138 = *gfxContext;
+            RB_SetPolyVert(&local_138,(vec3_t *)local_118,color,iVar22 + 3);
+            iVar22 = local_144 + 1;
+            iVar26 = iVar26 + 4;
+            pPVar21 = g_PhysPerfTrack_DebugData;
+            local_144 = iVar22;
           }
-          uVar20 = uVar20 + 1;
-        } while (uVar20 < pPVar23->pmoveNumSamples);
+          uVar18 = uVar18 + 1;
+        } while (uVar18 < pPVar21->pmoveNumSamples);
       }
-      iVar29 = 0;
-      uVar22 = 0;
-      pmVar17->vertexCount = pmVar17->vertexCount + iVar25 * 4;
-      pPVar23 = g_PhysPerfTrack_DebugData;
+      iVar26 = 0;
+      uVar20 = 0;
+      pmVar16->vertexCount = pmVar16->vertexCount + iVar22 * 4;
+      pPVar21 = g_PhysPerfTrack_DebugData;
       if (g_PhysPerfTrack_DebugData->pmoveNumSamples != 0) {
         do {
-          if ((bVar2 != false) || (fVar34 <= pPVar23->pmoveSampleTimes[uVar22])) {
-            uVar27 = (short)iVar29 * 4;
-            uVar20 = pmVar17->indexCount + iVar29 * 6;
-            pmVar17->indices[uVar20] = uVar27;
-            iVar29 = iVar29 + 1;
-            pmVar17->indices[uVar20 + 1] = uVar27 + 1;
-            pmVar17->indices[uVar20 + 2] = uVar27 + 2;
-            pmVar17->indices[uVar20 + 3] = uVar27 + 2;
-            pmVar17->indices[uVar20 + 4] = uVar27 + 1;
-            pmVar17->indices[uVar20 + 5] = uVar27 + 3;
-            pPVar23 = g_PhysPerfTrack_DebugData;
+          if ((bVar2 != false) || (fVar31 <= pPVar21->pmoveSampleTimes[uVar20])) {
+            uVar24 = (short)iVar26 * 4;
+            uVar18 = pmVar16->indexCount + iVar26 * 6;
+            pmVar16->indices[uVar18] = uVar24;
+            iVar26 = iVar26 + 1;
+            pmVar16->indices[uVar18 + 1] = uVar24 + 1;
+            pmVar16->indices[uVar18 + 2] = uVar24 + 2;
+            pmVar16->indices[uVar18 + 3] = uVar24 + 2;
+            pmVar16->indices[uVar18 + 4] = uVar24 + 1;
+            pmVar16->indices[uVar18 + 5] = uVar24 + 3;
+            pPVar21 = g_PhysPerfTrack_DebugData;
           }
-          uVar20 = (int)uVar22 + 1;
-          uVar22 = (ulonglong)uVar20;
-        } while (uVar20 < pPVar23->pmoveNumSamples);
+          uVar18 = (int)uVar20 + 1;
+          uVar20 = (ulonglong)uVar18;
+        } while (uVar18 < pPVar21->pmoveNumSamples);
       }
-      local_138 = *param_1;
-      pmVar17->indexCount = pmVar17->indexCount + iVar29 * 6;
+      local_138 = *gfxContext;
+      pmVar16->indexCount = pmVar16->indexCount + iVar26 * 6;
       RB_EndTessSurfaceInternal
                 (&local_138,
                  "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp(1287)"
@@ -3304,7 +3288,7 @@ void __cdecl PhysPerfTrack_DebugRenderPMoveHeatmap(GfxCmdBufContext *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl PhysPerfTrack_DebugRenderBulletHeatmap(GfxCmdBufContext *param_1)
+void __cdecl PhysPerfTrack_DebugRenderBulletHeatmap(GfxCmdBufContext *gfxContext)
 
 {
   ushort uVar1;
@@ -3314,42 +3298,42 @@ void __cdecl PhysPerfTrack_DebugRenderBulletHeatmap(GfxCmdBufContext *param_1)
   ushort uVar5;
   ushort uVar6;
   bool bVar7;
-  GfxCmdBufSourceState *pGVar8;
-  float *pfVar9;
+  GfxCmdBufSourceState *source;
+  float *pfVar8;
+  vec3_t *pvVar9;
   vec3_t *pvVar10;
   vec3_t *pvVar11;
   vec3_t *pvVar12;
   vec3_t *pvVar13;
   vec3_t *pvVar14;
-  vec3_t *pvVar15;
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
+  dvar_t *pdVar19;
   dvar_t *pdVar20;
-  dvar_t *pdVar21;
+  materialCommands_t *pmVar21;
+  tmat44_t<vec4_t> *out;
   materialCommands_t *pmVar22;
-  tmat44_t<vec4_t> *ptVar23;
-  materialCommands_t *pmVar24;
-  materialCommands_t *pmVar25;
-  ulonglong uVar26;
-  PhysicsDebugData *pPVar27;
-  int iVar28;
-  longlong lVar29;
+  materialCommands_t *pmVar23;
+  ulonglong uVar24;
+  PhysicsDebugData *pPVar25;
+  int iVar26;
+  longlong lVar27;
+  uint uVar28;
+  GfxColor color;
+  ushort uVar29;
   uint uVar30;
-  GfxColor GVar31;
-  ushort uVar32;
-  uint uVar33;
-  int iVar34;
+  int iVar31;
+  longlong lVar32;
+  longlong lVar33;
+  longlong lVar34;
   longlong lVar35;
-  longlong lVar36;
-  longlong lVar37;
-  longlong lVar38;
-  undefined1 auVar39 [16];
+  undefined1 auVar36 [16];
+  undefined1 auVar37 [64];
+  undefined1 auVar38 [64];
+  float fVar39;
   undefined1 auVar40 [64];
-  undefined1 auVar41 [64];
-  float fVar42;
-  undefined1 auVar43 [64];
   undefined1 auStackY_238 [32];
   GfxCmdBufContext local_1e8;
   int local_1d8;
@@ -3389,61 +3373,61 @@ void __cdecl PhysPerfTrack_DebugRenderBulletHeatmap(GfxCmdBufContext *param_1)
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_238;
-  local_170 = param_1;
+  local_170 = gfxContext;
   if (g_PhysPerfTrack_DebugData == (PhysicsDebugData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                        ,0x50f,ASSERT_TYPE_ASSERT,"(g_PhysPerfTrack_DebugData)","%s");
   }
   if (g_PhysPerfTrack_DebugData->bulletNumSamples != 0) {
-    local_e8 = (undefined1  [8])param_1->source;
-    pGStack_e0 = param_1->state;
-    pmVar22 = R_GetTess((GfxCmdBufContext *)local_e8);
-    local_180 = pmVar22;
-    R_ClearScreen(param_1->state,'\x10','\0');
-    pGVar8 = param_1->source;
-    R_Set3D(pGVar8);
-    pGVar8->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
-    ptVar23 = &R_GetActiveMatrixForEdit(pGVar8,0xaa)->m;
-    MatrixIdentity44(ptVar23);
-    ptVar23->m[3].v[0] = ptVar23->m[3].v[0] - (pGVar8->eyeOffset).v[0];
-    (ptVar23->_s_1).row3.v[1] = (ptVar23->_s_1).row3.v[1] - (pGVar8->eyeOffset).v[1];
-    (ptVar23->_s_1).row3.v[2] = (ptVar23->_s_1).row3.v[2] - (pGVar8->eyeOffset).v[2];
-    pdVar20 = DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdCheap;
+    local_e8 = (undefined1  [8])gfxContext->source;
+    pGStack_e0 = gfxContext->state;
+    pmVar21 = R_GetTess((GfxCmdBufContext *)local_e8);
+    local_180 = pmVar21;
+    R_ClearScreen(gfxContext->state,'\x10','\0');
+    source = gfxContext->source;
+    R_Set3D(source);
+    source->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
+    out = &R_GetActiveMatrixForEdit(source,0xaa)->m;
+    MatrixIdentity44(out);
+    out->m[3].v[0] = out->m[3].v[0] - (source->eyeOffset).v[0];
+    (out->_s_1).row3.v[1] = (out->_s_1).row3.v[1] - (source->eyeOffset).v[1];
+    (out->_s_1).row3.v[2] = (out->_s_1).row3.v[2] - (source->eyeOffset).v[2];
+    pdVar19 = DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdCheap;
     if (DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdCheap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdCheap);
-    pdVar21 = DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdExpensive;
-    fVar42 = (pdVar20->current).value;
-    local_168 = vshufps_avx(ZEXT416((uint)fVar42),ZEXT416((uint)fVar42),0);
-    auVar43 = ZEXT1664(local_168);
-    local_1a0 = fVar42;
+    pdVar20 = DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdExpensive;
+    fVar39 = (pdVar19->current).value;
+    local_168 = vshufps_avx(ZEXT416((uint)fVar39),ZEXT416((uint)fVar39),0);
+    auVar40 = ZEXT1664(local_168);
+    local_1a0 = fVar39;
     if (DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdExpensive == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_physics_debugTrackPerfBulletHeatmapThresholdExpensive);
-    pdVar20 = DVARBOOL_physics_debugTrackPerfBulletHeatmapShowCheap;
-    auVar16 = vmaxss_avx(ZEXT416((uint)(fVar42 + 1.0)),ZEXT416((pdVar21->current).unsignedInt));
-    local_19c = auVar16._0_4_;
-    local_198 = local_19c - fVar42;
+    pdVar19 = DVARBOOL_physics_debugTrackPerfBulletHeatmapShowCheap;
+    auVar15 = vmaxss_avx(ZEXT416((uint)(fVar39 + 1.0)),ZEXT416((pdVar20->current).unsignedInt));
+    local_19c = auVar15._0_4_;
+    local_198 = local_19c - fVar39;
     if (DVARBOOL_physics_debugTrackPerfBulletHeatmapShowCheap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_physics_debugTrackPerfBulletHeatmapShowCheap);
-    bVar7 = (pdVar20->current).enabled;
-    if (pmVar22->maxVertices < 0x4180) {
+    bVar7 = (pdVar19->current).enabled;
+    if (pmVar21->maxVertices < 0x4180) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                          ,0x533,ASSERT_TYPE_ASSERT,"(maxVertsPerSurface <= tess.maxVertices)","%s");
     }
-    if (pmVar22->maxIndices < 0x126c0) {
+    if (pmVar21->maxIndices < 0x126c0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                          ,0x534,ASSERT_TYPE_ASSERT,"(maxIndicesPerSurface <= tess.maxIndices)","%s")
@@ -3459,328 +3443,328 @@ void __cdecl PhysPerfTrack_DebugRenderBulletHeatmap(GfxCmdBufContext *param_1)
       local_1c8 = 0;
       do {
         if (local_1cc < local_190) {
-          uVar33 = 0x830;
+          uVar30 = 0x830;
         }
         else if (g_PhysPerfTrack_DebugData->bulletNumSamples == 0x830) {
-          uVar33 = 0x830;
+          uVar30 = 0x830;
         }
         else {
-          uVar33 = g_PhysPerfTrack_DebugData->bulletNumSamples % 0x830;
+          uVar30 = g_PhysPerfTrack_DebugData->bulletNumSamples % 0x830;
         }
-        uVar26 = 0;
-        lVar38 = (longlong)local_1c8;
-        lVar37 = (longlong)(int)uVar33;
+        uVar24 = 0;
+        lVar35 = (longlong)local_1c8;
+        lVar34 = (longlong)(int)uVar30;
         if (bVar7 == false) {
-          iVar28 = 0;
-          iVar34 = iVar28;
-          if ((uVar33 != 0) && (iVar34 = 0, 7 < uVar33)) {
-            auVar40 = ZEXT1664((undefined1  [16])0x0);
-            auVar41 = ZEXT1664((undefined1  [16])0x0);
-            lVar36 = lVar38 * 4 + 0x10;
+          iVar26 = 0;
+          iVar31 = iVar26;
+          if ((uVar30 != 0) && (iVar31 = 0, 7 < uVar30)) {
+            auVar37 = ZEXT1664((undefined1  [16])0x0);
+            auVar38 = ZEXT1664((undefined1  [16])0x0);
+            lVar33 = lVar35 * 4 + 0x10;
             do {
-              auVar16 = vcmpps_avx(auVar43._0_16_,
+              auVar15 = vcmpps_avx(auVar40._0_16_,
                                    *(undefined1 (*) [16])
                                     ((longlong)g_PhysPerfTrack_DebugData->bulletSampleAverageTimes +
-                                    lVar36 + -0x10),2);
-              auVar39._0_4_ = auVar40._0_4_ + 1;
-              auVar39._4_4_ = auVar40._4_4_ + 1;
-              auVar39._8_4_ = auVar40._8_4_ + 1;
-              auVar39._12_4_ = auVar40._12_4_ + 1;
-              auVar39 = vpand_avx(auVar39,auVar16);
-              auVar19 = vpandn_avx(auVar16,auVar40._0_16_);
-              auVar16 = vcmpps_avx(auVar43._0_16_,
+                                    lVar33 + -0x10),2);
+              auVar36._0_4_ = auVar37._0_4_ + 1;
+              auVar36._4_4_ = auVar37._4_4_ + 1;
+              auVar36._8_4_ = auVar37._8_4_ + 1;
+              auVar36._12_4_ = auVar37._12_4_ + 1;
+              auVar36 = vpand_avx(auVar36,auVar15);
+              auVar18 = vpandn_avx(auVar15,auVar37._0_16_);
+              auVar15 = vcmpps_avx(auVar40._0_16_,
                                    *(undefined1 (*) [16])
-                                    (lVar36 + (longlong)
+                                    (lVar33 + (longlong)
                                               g_PhysPerfTrack_DebugData->bulletSampleAverageTimes),2
                                   );
-              auVar17._0_4_ = auVar41._0_4_ + 1;
-              auVar17._4_4_ = auVar41._4_4_ + 1;
-              auVar17._8_4_ = auVar41._8_4_ + 1;
-              auVar17._12_4_ = auVar41._12_4_ + 1;
-              auVar19 = vpor_avx(auVar39,auVar19);
-              auVar40 = ZEXT1664(auVar19);
-              iVar28 = iVar28 + 8;
-              lVar36 = lVar36 + 0x20;
-              uVar26 = uVar26 + 8;
-              auVar39 = vpand_avx(auVar17,auVar16);
-              auVar16 = vpandn_avx(auVar16,auVar41._0_16_);
-              auVar16 = vpor_avx(auVar39,auVar16);
-              auVar41 = ZEXT1664(auVar16);
-            } while ((longlong)uVar26 < (longlong)(int)(uVar33 - (uVar33 & 0x80000007)));
-            auVar18._0_4_ = auVar19._0_4_ + auVar16._0_4_;
-            auVar18._4_4_ = auVar19._4_4_ + auVar16._4_4_;
-            auVar18._8_4_ = auVar19._8_4_ + auVar16._8_4_;
-            auVar18._12_4_ = auVar19._12_4_ + auVar16._12_4_;
-            auVar39 = vpsrldq_avx(auVar18,8);
-            auVar16._0_4_ = auVar18._0_4_ + auVar39._0_4_;
-            auVar16._4_4_ = auVar18._4_4_ + auVar39._4_4_;
-            auVar16._8_4_ = auVar18._8_4_ + auVar39._8_4_;
-            auVar16._12_4_ = auVar18._12_4_ + auVar39._12_4_;
-            auVar39 = vpsrldq_avx(auVar16,4);
-            uVar26 = (ulonglong)(uint)(auVar16._0_4_ + auVar39._0_4_);
-            iVar34 = iVar28;
+              auVar16._0_4_ = auVar38._0_4_ + 1;
+              auVar16._4_4_ = auVar38._4_4_ + 1;
+              auVar16._8_4_ = auVar38._8_4_ + 1;
+              auVar16._12_4_ = auVar38._12_4_ + 1;
+              auVar18 = vpor_avx(auVar36,auVar18);
+              auVar37 = ZEXT1664(auVar18);
+              iVar26 = iVar26 + 8;
+              lVar33 = lVar33 + 0x20;
+              uVar24 = uVar24 + 8;
+              auVar36 = vpand_avx(auVar16,auVar15);
+              auVar15 = vpandn_avx(auVar15,auVar38._0_16_);
+              auVar15 = vpor_avx(auVar36,auVar15);
+              auVar38 = ZEXT1664(auVar15);
+            } while ((longlong)uVar24 < (longlong)(int)(uVar30 - (uVar30 & 0x80000007)));
+            auVar17._0_4_ = auVar18._0_4_ + auVar15._0_4_;
+            auVar17._4_4_ = auVar18._4_4_ + auVar15._4_4_;
+            auVar17._8_4_ = auVar18._8_4_ + auVar15._8_4_;
+            auVar17._12_4_ = auVar18._12_4_ + auVar15._12_4_;
+            auVar36 = vpsrldq_avx(auVar17,8);
+            auVar15._0_4_ = auVar17._0_4_ + auVar36._0_4_;
+            auVar15._4_4_ = auVar17._4_4_ + auVar36._4_4_;
+            auVar15._8_4_ = auVar17._8_4_ + auVar36._8_4_;
+            auVar15._12_4_ = auVar17._12_4_ + auVar36._12_4_;
+            auVar36 = vpsrldq_avx(auVar15,4);
+            uVar24 = (ulonglong)(uint)(auVar15._0_4_ + auVar36._0_4_);
+            iVar31 = iVar26;
           }
-          uVar33 = (uint)uVar26;
-          lVar36 = (longlong)iVar34;
-          if (lVar36 < lVar37) {
-            if (3 < lVar37 - lVar36) {
-              pfVar9 = g_PhysPerfTrack_DebugData->bulletSampleAverageTimes;
-              lVar29 = lVar38 + lVar36;
-              lVar35 = ((lVar37 - lVar36) - 4U >> 2) + 1;
-              lVar36 = lVar36 + lVar35 * 4;
-              lVar29 = lVar29 * 4;
+          uVar30 = (uint)uVar24;
+          lVar33 = (longlong)iVar31;
+          if (lVar33 < lVar34) {
+            if (3 < lVar34 - lVar33) {
+              pfVar8 = g_PhysPerfTrack_DebugData->bulletSampleAverageTimes;
+              lVar27 = lVar35 + lVar33;
+              lVar32 = ((lVar34 - lVar33) - 4U >> 2) + 1;
+              lVar33 = lVar33 + lVar32 * 4;
+              lVar27 = lVar27 * 4;
               do {
-                uVar33 = (uint)uVar26 + 1;
-                if (*(float *)(lVar29 + (longlong)pfVar9) < fVar42) {
-                  uVar33 = (uint)uVar26;
+                uVar30 = (uint)uVar24 + 1;
+                if (*(float *)(lVar27 + (longlong)pfVar8) < fVar39) {
+                  uVar30 = (uint)uVar24;
                 }
-                uVar30 = uVar33 + 1;
-                if (*(float *)(lVar29 + 4 + (longlong)pfVar9) < fVar42) {
-                  uVar30 = uVar33;
+                uVar28 = uVar30 + 1;
+                if (*(float *)(lVar27 + 4 + (longlong)pfVar8) < fVar39) {
+                  uVar28 = uVar30;
                 }
-                uVar33 = uVar30 + 1;
-                if (*(float *)(lVar29 + 8 + (longlong)pfVar9) < fVar42) {
-                  uVar33 = uVar30;
+                uVar30 = uVar28 + 1;
+                if (*(float *)(lVar27 + 8 + (longlong)pfVar8) < fVar39) {
+                  uVar30 = uVar28;
                 }
-                uVar30 = uVar33 + 1;
-                if (*(float *)(lVar29 + 0xc + (longlong)pfVar9) < fVar42) {
-                  uVar30 = uVar33;
+                uVar28 = uVar30 + 1;
+                if (*(float *)(lVar27 + 0xc + (longlong)pfVar8) < fVar39) {
+                  uVar28 = uVar30;
                 }
-                uVar26 = (ulonglong)uVar30;
-                lVar35 = lVar35 + -1;
-                lVar29 = lVar29 + 0x10;
-              } while (lVar35 != 0);
+                uVar24 = (ulonglong)uVar28;
+                lVar32 = lVar32 + -1;
+                lVar27 = lVar27 + 0x10;
+              } while (lVar32 != 0);
             }
-            uVar33 = (uint)uVar26;
-            if (lVar36 < lVar37) {
-              lVar29 = (lVar36 + lVar38) * 4;
-              lVar36 = lVar37 - lVar36;
+            uVar30 = (uint)uVar24;
+            if (lVar33 < lVar34) {
+              lVar27 = (lVar33 + lVar35) * 4;
+              lVar33 = lVar34 - lVar33;
               do {
-                uVar33 = (uint)uVar26 + 1;
+                uVar30 = (uint)uVar24 + 1;
                 if (*(float *)((longlong)g_PhysPerfTrack_DebugData->bulletSampleAverageTimes +
-                              lVar29) < fVar42) {
-                  uVar33 = (uint)uVar26;
+                              lVar27) < fVar39) {
+                  uVar30 = (uint)uVar24;
                 }
-                lVar29 = lVar29 + 4;
-                uVar26 = (ulonglong)uVar33;
-                lVar36 = lVar36 + -1;
-              } while (lVar36 != 0);
+                lVar27 = lVar27 + 4;
+                uVar24 = (ulonglong)uVar30;
+                lVar33 = lVar33 + -1;
+              } while (lVar33 != 0);
             }
           }
         }
-        uVar30 = uVar33 * 0x24;
-        uVar33 = uVar33 * 8;
-        if (uVar33 == 0) {
+        uVar28 = uVar30 * 0x24;
+        uVar30 = uVar30 * 8;
+        if (uVar30 == 0) {
           return;
         }
-        local_1e8 = *param_1;
-        local_188 = lVar38;
-        local_178 = lVar37;
+        local_1e8 = *gfxContext;
+        local_188 = lVar35;
+        local_178 = lVar34;
         RB_BeginSurface(&local_1e8,rgp.whiteDepthtestMaterial,TECHNIQUE_DEFAULT,GFX_PRIM_STATS_DEBUG
                         ,true);
-        local_1e8 = *param_1;
-        auVar40 = ZEXT1664((undefined1  [16])local_1e8);
-        pmVar24 = R_GetTess(&local_1e8);
-        if (pmVar24->maxVertices < uVar33) {
+        local_1e8 = *gfxContext;
+        auVar37 = ZEXT1664((undefined1  [16])local_1e8);
+        pmVar22 = R_GetTess(&local_1e8);
+        if (pmVar22->maxVertices < uVar30) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xc4,
                              ASSERT_TYPE_ASSERT,"( ( vertexCount <= tess.maxVertices ) )",
                              "( vertexCount ) = %i");
         }
-        if (pmVar24->maxIndices < uVar30) {
+        if (pmVar22->maxIndices < uVar28) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xc5,
                              ASSERT_TYPE_ASSERT,"( ( indexCount <= tess.maxIndices ) )",
                              "( indexCount ) = %i");
         }
-        local_1e8 = auVar40._0_16_;
-        pmVar25 = R_GetTess(&local_1e8);
-        if ((pmVar25->viewStatsTarget == GFX_VIEW_STATS_2D) &&
-           ((pmVar25->vertexCount + uVar33) * 3 < pmVar25->indexCount + uVar30)) {
+        local_1e8 = auVar37._0_16_;
+        pmVar23 = R_GetTess(&local_1e8);
+        if ((pmVar23->viewStatsTarget == GFX_VIEW_STATS_2D) &&
+           ((pmVar23->vertexCount + uVar30) * 3 < pmVar23->indexCount + uVar28)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xba,
                              ASSERT_TYPE_ASSERT,
                              "(( tess.vertexCount + addedVertexCount ) * 3 >= ( tess.indexCount + addedIndexCount ))"
                              ,"%s");
         }
-        if ((pmVar24->maxVertices < pmVar24->vertexCount + uVar33) ||
-           (pmVar24->maxIndices < pmVar24->indexCount + uVar30)) {
-          local_1e8 = auVar40._0_16_;
+        if ((pmVar22->maxVertices < pmVar22->vertexCount + uVar30) ||
+           (pmVar22->maxIndices < pmVar22->indexCount + uVar28)) {
+          local_1e8 = auVar37._0_16_;
           RB_TessOverflowInternal
                     (&local_1e8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(204)");
         }
-        pmVar24 = local_180;
-        iVar34 = 0;
+        pmVar22 = local_180;
+        iVar31 = 0;
         local_1d0 = 0;
-        if (lVar37 != 0) {
-          lVar38 = lVar38 * 4;
-          iVar28 = 0;
+        if (lVar34 != 0) {
+          lVar35 = lVar35 * 4;
+          iVar26 = 0;
           local_1d8 = 0;
-          lVar36 = local_188 * 0xc;
-          pPVar27 = g_PhysPerfTrack_DebugData;
+          lVar33 = local_188 * 0xc;
+          pPVar25 = g_PhysPerfTrack_DebugData;
           do {
             if ((bVar7 != false) ||
-               (fVar42 <= *(float *)(lVar38 + (longlong)pPVar27->bulletSampleAverageTimes))) {
-              pvVar10 = pPVar27->bulletSamplePositions;
-              local_18c = *(float *)(lVar36 + 4 + (longlong)pvVar10);
-              local_158.v[0] = *(float *)(lVar36 + (longlong)pvVar10) - local_1d4;
-              local_1b8 = *(float *)(lVar36 + 8 + (longlong)pvVar10);
-              pvVar10 = pPVar27->bulletSamplePositions;
-              local_1c0 = *(float *)(lVar36 + 4 + (longlong)pvVar10);
-              local_148.v[0] = *(float *)(lVar36 + (longlong)pvVar10) - local_1d4;
-              local_1b0 = *(float *)(lVar36 + 8 + (longlong)pvVar10);
-              pvVar10 = pPVar27->bulletSamplePositions;
-              local_1bc = *(float *)(lVar36 + 4 + (longlong)pvVar10);
-              local_1ac = *(float *)(lVar36 + 8 + (longlong)pvVar10);
-              pvVar11 = pPVar27->bulletSamplePositions;
-              local_1a8 = *(float *)(lVar36 + 8 + (longlong)pvVar11);
-              pvVar12 = pPVar27->bulletSamplePositions;
-              local_1a4 = *(float *)(lVar36 + 8 + (longlong)pvVar12);
-              pvVar13 = pPVar27->bulletSamplePositions;
-              pvVar14 = pPVar27->bulletSamplePositions;
-              pvVar15 = pPVar27->bulletSamplePositions;
-              local_138.v[0] = *(float *)(lVar36 + (longlong)pvVar10) + local_1d4;
-              local_128.v[0] = *(float *)(lVar36 + (longlong)pvVar11) + local_1d4;
-              local_118.v[0] = *(float *)(lVar36 + (longlong)pvVar12) - local_1d4;
-              local_108.v[0] = *(float *)(lVar36 + (longlong)pvVar13) - local_1d4;
-              local_f8.v[0] = *(float *)(lVar36 + (longlong)pvVar14) + local_1d4;
+               (fVar39 <= *(float *)(lVar35 + (longlong)pPVar25->bulletSampleAverageTimes))) {
+              pvVar9 = pPVar25->bulletSamplePositions;
+              local_18c = *(float *)(lVar33 + 4 + (longlong)pvVar9);
+              local_158.v[0] = *(float *)(lVar33 + (longlong)pvVar9) - local_1d4;
+              local_1b8 = *(float *)(lVar33 + 8 + (longlong)pvVar9);
+              pvVar9 = pPVar25->bulletSamplePositions;
+              local_1c0 = *(float *)(lVar33 + 4 + (longlong)pvVar9);
+              local_148.v[0] = *(float *)(lVar33 + (longlong)pvVar9) - local_1d4;
+              local_1b0 = *(float *)(lVar33 + 8 + (longlong)pvVar9);
+              pvVar9 = pPVar25->bulletSamplePositions;
+              local_1bc = *(float *)(lVar33 + 4 + (longlong)pvVar9);
+              local_1ac = *(float *)(lVar33 + 8 + (longlong)pvVar9);
+              pvVar10 = pPVar25->bulletSamplePositions;
+              local_1a8 = *(float *)(lVar33 + 8 + (longlong)pvVar10);
+              pvVar11 = pPVar25->bulletSamplePositions;
+              local_1a4 = *(float *)(lVar33 + 8 + (longlong)pvVar11);
+              pvVar12 = pPVar25->bulletSamplePositions;
+              pvVar13 = pPVar25->bulletSamplePositions;
+              pvVar14 = pPVar25->bulletSamplePositions;
+              local_138.v[0] = *(float *)(lVar33 + (longlong)pvVar9) + local_1d4;
+              local_128.v[0] = *(float *)(lVar33 + (longlong)pvVar10) + local_1d4;
+              local_118.v[0] = *(float *)(lVar33 + (longlong)pvVar11) - local_1d4;
+              local_108.v[0] = *(float *)(lVar33 + (longlong)pvVar12) - local_1d4;
+              local_f8.v[0] = *(float *)(lVar33 + (longlong)pvVar13) + local_1d4;
               local_148.v[1] = local_1c4 + local_1c0;
               local_158.v[1] = local_18c - local_1c4;
               local_138.v[1] = local_1bc - local_1c4;
-              local_128.v[1] = *(float *)(lVar36 + 4 + (longlong)pvVar11) + local_1c4;
-              local_118.v[1] = *(float *)(lVar36 + 4 + (longlong)pvVar12) - local_1c4;
-              local_f8.v[1] = *(float *)(lVar36 + 4 + (longlong)pvVar14) - local_1c4;
+              local_128.v[1] = *(float *)(lVar33 + 4 + (longlong)pvVar10) + local_1c4;
+              local_118.v[1] = *(float *)(lVar33 + 4 + (longlong)pvVar11) - local_1c4;
+              local_f8.v[1] = *(float *)(lVar33 + 4 + (longlong)pvVar13) - local_1c4;
               local_158.v[2] = local_1b8 - local_1b4;
               local_138.v[2] = local_1ac - local_1b4;
               local_118.v[2] = local_1b4 + local_1a4;
-              local_108.v[1] = *(float *)(lVar36 + 4 + (longlong)pvVar13) + local_1c4;
-              local_e8._4_4_ = *(float *)(lVar36 + 4 + (longlong)pvVar15) + local_1c4;
-              local_e8._0_4_ = *(float *)(lVar36 + (longlong)pvVar15) + local_1d4;
+              local_108.v[1] = *(float *)(lVar33 + 4 + (longlong)pvVar12) + local_1c4;
+              local_e8._4_4_ = *(float *)(lVar33 + 4 + (longlong)pvVar14) + local_1c4;
+              local_e8._0_4_ = *(float *)(lVar33 + (longlong)pvVar14) + local_1d4;
               local_148.v[2] = local_1b0 - local_1b4;
               local_128.v[2] = local_1a8 - local_1b4;
-              local_108.v[2] = *(float *)(lVar36 + 8 + (longlong)pvVar13) + local_1b4;
-              local_f8.v[2] = *(float *)(lVar36 + 8 + (longlong)pvVar14) + local_1b4;
+              local_108.v[2] = *(float *)(lVar33 + 8 + (longlong)pvVar12) + local_1b4;
+              local_f8.v[2] = *(float *)(lVar33 + 8 + (longlong)pvVar13) + local_1b4;
               pGStack_e0 = (GfxCmdBufState *)
                            CONCAT44(pGStack_e0._4_4_,
-                                    local_1b4 + *(float *)(lVar36 + 8 + (longlong)pvVar15));
-              fVar42 = *(float *)(lVar38 + (longlong)pPVar27->bulletSampleAverageTimes);
-              if (local_1a0 <= fVar42) {
-                if (fVar42 <= local_19c) {
-                  uVar33 = (uint)(((fVar42 - local_1a0) / local_198) * 255.0);
-                  GVar31.packed = ((byte)~(byte)uVar33 | 0x600000) << 8 | uVar33 & 0xff;
+                                    local_1b4 + *(float *)(lVar33 + 8 + (longlong)pvVar14));
+              fVar39 = *(float *)(lVar35 + (longlong)pPVar25->bulletSampleAverageTimes);
+              if (local_1a0 <= fVar39) {
+                if (fVar39 <= local_19c) {
+                  uVar30 = (uint)(((fVar39 - local_1a0) / local_198) * 255.0);
+                  color.packed = ((byte)~(byte)uVar30 | 0x600000) << 8 | uVar30 & 0xff;
                 }
                 else {
-                  GVar31.packed = 0x600000ff;
+                  color.packed = 0x600000ff;
                 }
               }
               else {
-                GVar31.packed = 0x60ff0000;
+                color.packed = 0x60ff0000;
               }
-              local_1e8.source = param_1->source;
-              local_1e8.state = param_1->state;
-              iVar28 = pmVar24->vertexCount + iVar28;
-              fVar42 = local_1a0;
-              RB_SetPolyVert(&local_1e8,&local_158,GVar31,iVar28);
-              local_1e8.source = param_1->source;
-              local_1e8.state = param_1->state;
-              RB_SetPolyVert(&local_1e8,&local_148,GVar31,iVar28 + 1);
-              local_1e8.source = param_1->source;
-              local_1e8.state = param_1->state;
-              RB_SetPolyVert(&local_1e8,&local_138,GVar31,iVar28 + 2);
-              local_1e8.source = param_1->source;
-              local_1e8.state = param_1->state;
-              RB_SetPolyVert(&local_1e8,&local_128,GVar31,iVar28 + 3);
-              local_1e8.source = param_1->source;
-              local_1e8.state = param_1->state;
-              RB_SetPolyVert(&local_1e8,&local_118,GVar31,iVar28 + 4);
-              local_1e8.source = param_1->source;
-              local_1e8.state = param_1->state;
-              RB_SetPolyVert(&local_1e8,&local_108,GVar31,iVar28 + 5);
-              local_1e8.source = param_1->source;
-              local_1e8.state = param_1->state;
-              RB_SetPolyVert(&local_1e8,&local_f8,GVar31,iVar28 + 6);
-              local_1e8 = *param_1;
-              RB_SetPolyVert(&local_1e8,(vec3_t *)local_e8,GVar31,iVar28 + 7);
-              iVar34 = local_1d0 + 1;
-              iVar28 = local_1d8 + 8;
-              pPVar27 = g_PhysPerfTrack_DebugData;
-              local_1d8 = iVar28;
-              local_1d0 = iVar34;
+              local_1e8.source = gfxContext->source;
+              local_1e8.state = gfxContext->state;
+              iVar26 = pmVar22->vertexCount + iVar26;
+              fVar39 = local_1a0;
+              RB_SetPolyVert(&local_1e8,&local_158,color,iVar26);
+              local_1e8.source = gfxContext->source;
+              local_1e8.state = gfxContext->state;
+              RB_SetPolyVert(&local_1e8,&local_148,color,iVar26 + 1);
+              local_1e8.source = gfxContext->source;
+              local_1e8.state = gfxContext->state;
+              RB_SetPolyVert(&local_1e8,&local_138,color,iVar26 + 2);
+              local_1e8.source = gfxContext->source;
+              local_1e8.state = gfxContext->state;
+              RB_SetPolyVert(&local_1e8,&local_128,color,iVar26 + 3);
+              local_1e8.source = gfxContext->source;
+              local_1e8.state = gfxContext->state;
+              RB_SetPolyVert(&local_1e8,&local_118,color,iVar26 + 4);
+              local_1e8.source = gfxContext->source;
+              local_1e8.state = gfxContext->state;
+              RB_SetPolyVert(&local_1e8,&local_108,color,iVar26 + 5);
+              local_1e8.source = gfxContext->source;
+              local_1e8.state = gfxContext->state;
+              RB_SetPolyVert(&local_1e8,&local_f8,color,iVar26 + 6);
+              local_1e8 = *gfxContext;
+              RB_SetPolyVert(&local_1e8,(vec3_t *)local_e8,color,iVar26 + 7);
+              iVar31 = local_1d0 + 1;
+              iVar26 = local_1d8 + 8;
+              pPVar25 = g_PhysPerfTrack_DebugData;
+              local_1d8 = iVar26;
+              local_1d0 = iVar31;
             }
-            lVar36 = lVar36 + 0xc;
-            lVar38 = lVar38 + 4;
-            lVar37 = lVar37 + -1;
-          } while (lVar37 != 0);
-          auVar43 = ZEXT1664(local_168);
-          lVar37 = local_178;
-          pmVar22 = local_180;
-          lVar38 = local_188;
+            lVar33 = lVar33 + 0xc;
+            lVar35 = lVar35 + 4;
+            lVar34 = lVar34 + -1;
+          } while (lVar34 != 0);
+          auVar40 = ZEXT1664(local_168);
+          lVar34 = local_178;
+          pmVar21 = local_180;
+          lVar35 = local_188;
         }
-        iVar28 = 0;
-        pmVar22->vertexCount = pmVar22->vertexCount + iVar34 * 8;
+        iVar26 = 0;
+        pmVar21->vertexCount = pmVar21->vertexCount + iVar31 * 8;
         local_1d8 = 0;
-        if (0 < lVar37) {
-          lVar38 = lVar38 * 4;
+        if (0 < lVar34) {
+          lVar35 = lVar35 * 4;
           do {
             if ((bVar7 != false) ||
-               (fVar42 <= *(float *)(lVar38 + (longlong)
+               (fVar39 <= *(float *)(lVar35 + (longlong)
                                               g_PhysPerfTrack_DebugData->bulletSampleAverageTimes)))
             {
-              uVar32 = (short)iVar28 * 8;
-              uVar33 = pmVar22->indexCount + iVar28 * 0x24;
-              uVar1 = uVar32 + 1;
-              uVar2 = uVar32 + 2;
-              pmVar22->indices[uVar33] = uVar32;
-              uVar3 = uVar32 + 4;
-              uVar4 = uVar32 + 3;
-              uVar5 = uVar32 + 5;
-              uVar6 = uVar32 + 6;
-              pmVar22->indices[uVar33 + 1] = uVar2;
-              pmVar22->indices[uVar33 + 2] = uVar1;
-              pmVar22->indices[uVar33 + 3] = uVar1;
-              pmVar22->indices[uVar33 + 4] = uVar2;
-              pmVar22->indices[uVar33 + 5] = uVar4;
-              pmVar22->indices[uVar33 + 6] = uVar32;
-              pmVar22->indices[uVar33 + 7] = uVar3;
-              pmVar22->indices[uVar33 + 8] = uVar2;
-              pmVar22->indices[uVar33 + 9] = uVar2;
-              pmVar22->indices[uVar33 + 10] = uVar3;
-              pmVar22->indices[uVar33 + 0xb] = uVar6;
-              pmVar22->indices[uVar33 + 0xc] = uVar1;
-              pmVar22->indices[uVar33 + 0xd] = uVar5;
-              pmVar22->indices[uVar33 + 0xe] = uVar32;
-              pmVar22->indices[uVar33 + 0xf] = uVar32;
-              uVar32 = uVar32 + 7;
-              pmVar22->indices[uVar33 + 0x10] = uVar5;
-              pmVar22->indices[uVar33 + 0x11] = uVar3;
-              pmVar22->indices[uVar33 + 0x12] = uVar4;
-              pmVar22->indices[uVar33 + 0x13] = uVar32;
-              pmVar22->indices[uVar33 + 0x14] = uVar1;
-              pmVar22->indices[uVar33 + 0x15] = uVar1;
-              pmVar22->indices[uVar33 + 0x16] = uVar32;
-              pmVar22->indices[uVar33 + 0x17] = uVar5;
-              pmVar22->indices[uVar33 + 0x18] = uVar2;
-              pmVar22->indices[uVar33 + 0x19] = uVar6;
-              pmVar22->indices[uVar33 + 0x1a] = uVar4;
-              pmVar22->indices[uVar33 + 0x1b] = uVar4;
-              pmVar22->indices[uVar33 + 0x1c] = uVar6;
-              pmVar22->indices[uVar33 + 0x1d] = uVar32;
-              pmVar22->indices[uVar33 + 0x1e] = uVar3;
-              pmVar22->indices[uVar33 + 0x1f] = uVar5;
-              pmVar22->indices[uVar33 + 0x20] = uVar6;
-              pmVar22->indices[uVar33 + 0x21] = uVar6;
-              pmVar22->indices[uVar33 + 0x22] = uVar5;
-              iVar28 = local_1d8 + 1;
-              pmVar22->indices[uVar33 + 0x23] = uVar32;
-              local_1d8 = iVar28;
+              uVar29 = (short)iVar26 * 8;
+              uVar30 = pmVar21->indexCount + iVar26 * 0x24;
+              uVar1 = uVar29 + 1;
+              uVar2 = uVar29 + 2;
+              pmVar21->indices[uVar30] = uVar29;
+              uVar3 = uVar29 + 4;
+              uVar4 = uVar29 + 3;
+              uVar5 = uVar29 + 5;
+              uVar6 = uVar29 + 6;
+              pmVar21->indices[uVar30 + 1] = uVar2;
+              pmVar21->indices[uVar30 + 2] = uVar1;
+              pmVar21->indices[uVar30 + 3] = uVar1;
+              pmVar21->indices[uVar30 + 4] = uVar2;
+              pmVar21->indices[uVar30 + 5] = uVar4;
+              pmVar21->indices[uVar30 + 6] = uVar29;
+              pmVar21->indices[uVar30 + 7] = uVar3;
+              pmVar21->indices[uVar30 + 8] = uVar2;
+              pmVar21->indices[uVar30 + 9] = uVar2;
+              pmVar21->indices[uVar30 + 10] = uVar3;
+              pmVar21->indices[uVar30 + 0xb] = uVar6;
+              pmVar21->indices[uVar30 + 0xc] = uVar1;
+              pmVar21->indices[uVar30 + 0xd] = uVar5;
+              pmVar21->indices[uVar30 + 0xe] = uVar29;
+              pmVar21->indices[uVar30 + 0xf] = uVar29;
+              uVar29 = uVar29 + 7;
+              pmVar21->indices[uVar30 + 0x10] = uVar5;
+              pmVar21->indices[uVar30 + 0x11] = uVar3;
+              pmVar21->indices[uVar30 + 0x12] = uVar4;
+              pmVar21->indices[uVar30 + 0x13] = uVar29;
+              pmVar21->indices[uVar30 + 0x14] = uVar1;
+              pmVar21->indices[uVar30 + 0x15] = uVar1;
+              pmVar21->indices[uVar30 + 0x16] = uVar29;
+              pmVar21->indices[uVar30 + 0x17] = uVar5;
+              pmVar21->indices[uVar30 + 0x18] = uVar2;
+              pmVar21->indices[uVar30 + 0x19] = uVar6;
+              pmVar21->indices[uVar30 + 0x1a] = uVar4;
+              pmVar21->indices[uVar30 + 0x1b] = uVar4;
+              pmVar21->indices[uVar30 + 0x1c] = uVar6;
+              pmVar21->indices[uVar30 + 0x1d] = uVar29;
+              pmVar21->indices[uVar30 + 0x1e] = uVar3;
+              pmVar21->indices[uVar30 + 0x1f] = uVar5;
+              pmVar21->indices[uVar30 + 0x20] = uVar6;
+              pmVar21->indices[uVar30 + 0x21] = uVar6;
+              pmVar21->indices[uVar30 + 0x22] = uVar5;
+              iVar26 = local_1d8 + 1;
+              pmVar21->indices[uVar30 + 0x23] = uVar29;
+              local_1d8 = iVar26;
             }
-            lVar38 = lVar38 + 4;
-            lVar37 = lVar37 + -1;
-            param_1 = local_170;
-          } while (lVar37 != 0);
+            lVar35 = lVar35 + 4;
+            lVar34 = lVar34 + -1;
+            gfxContext = local_170;
+          } while (lVar34 != 0);
         }
-        local_1e8 = *param_1;
-        pmVar22->indexCount = pmVar22->indexCount + iVar28 * 0x24;
+        local_1e8 = *gfxContext;
+        pmVar21->indexCount = pmVar21->indexCount + iVar26 * 0x24;
         RB_EndTessSurfaceInternal
                   (&local_1e8,
                    "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp(1544)"
@@ -3825,7 +3809,7 @@ void __cdecl PhysPerfTrack_DebugRenderBulletHeatmap(GfxCmdBufContext *param_1)
 
 void __cdecl
 PhysPerfTrack_DebugRenderWorldMeshByArea
-          (GfxCmdBufContext *param_1,uint param_2,PhysicsWorldMeshDebugDrawBuffer *param_3)
+          (GfxCmdBufContext *gfxContext,uint numBuffers,PhysicsWorldMeshDebugDrawBuffer *buffers)
 
 {
   float fVar1;
@@ -3838,21 +3822,21 @@ PhysPerfTrack_DebugRenderWorldMeshByArea
   materialCommands_t *pmVar8;
   uint uVar9;
   uint uVar10;
-  GfxColor GVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  GfxCmdBufSourceState *pGVar14;
-  GfxCmdBufState *pGVar15;
-  undefined1 auVar16 [64];
+  GfxColor color;
+  uint uVar11;
+  ulonglong uVar12;
+  GfxCmdBufSourceState *pGVar13;
+  GfxCmdBufState *pGVar14;
+  undefined1 auVar15 [64];
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
   GfxCmdBufContext local_98 [7];
   
-  if (param_3 != (PhysicsWorldMeshDebugDrawBuffer *)0x0) {
-    local_98[0] = *param_1;
-    uVar13 = (ulonglong)param_2;
+  if (buffers != (PhysicsWorldMeshDebugDrawBuffer *)0x0) {
+    local_98[0] = *gfxContext;
+    uVar12 = (ulonglong)numBuffers;
     pmVar6 = R_GetTess(local_98);
     pdVar4 = DVARFLT_physics_debugTrackPerfWorldMeshDisplayAreaThresholdCheap;
     if (DVARFLT_physics_debugTrackPerfWorldMeshDisplayAreaThresholdCheap == (dvar_t *)0x0) {
@@ -3863,7 +3847,7 @@ PhysPerfTrack_DebugRenderWorldMeshByArea
     Dvar_CheckFrontendServerThread(DVARFLT_physics_debugTrackPerfWorldMeshDisplayAreaThresholdCheap)
     ;
     pdVar5 = DVARFLT_physics_debugTrackPerfWorldMeshDisplayAreaThresholdExpensive;
-    fVar17 = (pdVar4->current).value;
+    fVar16 = (pdVar4->current).value;
     if (DVARFLT_physics_debugTrackPerfWorldMeshDisplayAreaThresholdExpensive == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3871,47 +3855,47 @@ PhysPerfTrack_DebugRenderWorldMeshByArea
     }
     Dvar_CheckFrontendServerThread
               (DVARFLT_physics_debugTrackPerfWorldMeshDisplayAreaThresholdExpensive);
-    auVar2 = vminss_avx(ZEXT416((uint)(fVar17 - 0.1)),ZEXT416((pdVar5->current).unsignedInt));
-    auVar16 = ZEXT1664(auVar2);
-    fVar18 = fVar17 - auVar2._0_4_;
-    if (param_2 != 0) {
-      fVar19 = 1.0;
-      fVar20 = 255.0;
+    auVar2 = vminss_avx(ZEXT416((uint)(fVar16 - 0.1)),ZEXT416((pdVar5->current).unsignedInt));
+    auVar15 = ZEXT1664(auVar2);
+    fVar17 = fVar16 - auVar2._0_4_;
+    if (numBuffers != 0) {
+      fVar18 = 1.0;
+      fVar19 = 255.0;
       do {
-        if (param_3->numVerts != 0) {
-          if (pmVar6->maxVertices < param_3->numVerts) {
+        if (buffers->numVerts != 0) {
+          if (pmVar6->maxVertices < buffers->numVerts) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                                ,0x62b,ASSERT_TYPE_ASSERT,"(buffer.numVerts <= tess.maxVertices)",
                                "%s");
           }
-          if (pmVar6->maxIndices < param_3->numIndices) {
+          if (pmVar6->maxIndices < buffers->numIndices) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                                ,0x62c,ASSERT_TYPE_ASSERT,"(buffer.numIndices <= tess.maxIndices)",
                                "%s");
           }
-          if (0x20000 < param_3->numVerts) {
+          if (0x20000 < buffers->numVerts) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                                ,0x62d,ASSERT_TYPE_ASSERT,"(buffer.numVerts <= ( 128 * 1024 ))","%s")
             ;
           }
-          if (0x30000 < param_3->numIndices) {
+          if (0x30000 < buffers->numIndices) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                                ,0x62e,ASSERT_TYPE_ASSERT,
                                "(buffer.numIndices <= ( ( ( 128 * 1024 ) * 3 ) / 2 ))","%s");
           }
-          local_98[0] = *param_1;
+          local_98[0] = *gfxContext;
           RB_BeginSurface(local_98,rgp.whiteDepthtestMaterial,TECHNIQUE_DEFAULT,GFX_PRIM_STATS_DEBUG
                           ,true);
-          pGVar14 = param_1->source;
-          pGVar15 = param_1->state;
-          uVar9 = param_3->numIndices;
-          uVar10 = param_3->numVerts;
-          local_98[0].source = pGVar14;
-          local_98[0].state = pGVar15;
+          pGVar13 = gfxContext->source;
+          pGVar14 = gfxContext->state;
+          uVar9 = buffers->numIndices;
+          uVar10 = buffers->numVerts;
+          local_98[0].source = pGVar13;
+          local_98[0].state = pGVar14;
           pmVar7 = R_GetTess(local_98);
           if (pmVar7->maxVertices < uVar10) {
                     /* WARNING: Subroutine does not return */
@@ -3925,8 +3909,8 @@ PhysPerfTrack_DebugRenderWorldMeshByArea
                                ASSERT_TYPE_ASSERT,"( ( indexCount <= tess.maxIndices ) )",
                                "( indexCount ) = %i");
           }
-          local_98[0].source = pGVar14;
-          local_98[0].state = pGVar15;
+          local_98[0].source = pGVar13;
+          local_98[0].state = pGVar14;
           pmVar8 = R_GetTess(local_98);
           if ((pmVar8->viewStatsTarget == GFX_VIEW_STATS_2D) &&
              ((pmVar8->vertexCount + uVar10) * 3 < pmVar8->indexCount + uVar9)) {
@@ -3938,68 +3922,68 @@ PhysPerfTrack_DebugRenderWorldMeshByArea
           }
           if ((pmVar7->maxVertices < pmVar7->vertexCount + uVar10) ||
              (pmVar7->maxIndices < pmVar7->indexCount + uVar9)) {
-            local_98[0].source = pGVar14;
-            local_98[0].state = pGVar15;
+            local_98[0].source = pGVar13;
+            local_98[0].state = pGVar14;
             RB_TessOverflowInternal
                       (local_98,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(204)");
           }
           uVar10 = 0;
           uVar9 = 0;
-          if (param_3->numVerts != 0) {
+          if (buffers->numVerts != 0) {
             do {
               uVar3 = (ulonglong)uVar10 / 3;
-              if (param_3->numAreas <= (uint)uVar3) {
+              if (buffers->numAreas <= (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp"
                                    ,0x63a,ASSERT_TYPE_ASSERT,"(triangleIdx < buffer.numAreas)","%s")
                 ;
               }
-              fVar1 = param_3->areas[uVar3];
-              if (fVar1 <= fVar17) {
-                if (auVar16._0_4_ <= fVar1) {
-                  uVar9 = (uint)((fVar19 - (fVar1 - auVar16._0_4_) / fVar18) * fVar20);
-                  GVar11.packed = ((byte)~(byte)uVar9 | 0x600000) << 8 | uVar9 & 0xff;
+              fVar1 = buffers->areas[uVar3];
+              if (fVar1 <= fVar16) {
+                if (auVar15._0_4_ <= fVar1) {
+                  uVar9 = (uint)((fVar18 - (fVar1 - auVar15._0_4_) / fVar17) * fVar19);
+                  color.packed = ((byte)~(byte)uVar9 | 0x600000) << 8 | uVar9 & 0xff;
                 }
                 else {
-                  GVar11.packed = 0x600000ff;
+                  color.packed = 0x600000ff;
                 }
               }
               else {
-                GVar11.packed = 0x60ff0000;
+                color.packed = 0x60ff0000;
               }
-              local_98[0].source = pGVar14;
-              local_98[0].state = pGVar15;
-              RB_SetPolyVert(local_98,param_3->vertices + uVar10,GVar11,pmVar6->vertexCount + uVar10
-                            );
-              uVar9 = param_3->numVerts;
+              local_98[0].source = pGVar13;
+              local_98[0].state = pGVar14;
+              RB_SetPolyVert(local_98,buffers->vertices + uVar10,color,pmVar6->vertexCount + uVar10)
+              ;
+              uVar9 = buffers->numVerts;
               uVar10 = uVar10 + 1;
             } while (uVar10 < uVar9);
           }
           pmVar6->vertexCount = pmVar6->vertexCount + uVar9;
           uVar10 = 0;
-          uVar9 = param_3->numIndices;
+          uVar9 = buffers->numIndices;
           if (uVar9 / 3 != 0) {
             do {
               uVar9 = uVar10 * 3;
               uVar10 = uVar10 + 1;
-              uVar12 = pmVar6->indexCount + uVar9;
-              pmVar6->indices[uVar12] = param_3->indices[uVar9];
-              pmVar6->indices[uVar12 + 1] = param_3->indices[uVar9 + 2];
-              pmVar6->indices[uVar12 + 2] = param_3->indices[uVar9 + 1];
-              uVar9 = param_3->numIndices;
+              uVar11 = pmVar6->indexCount + uVar9;
+              pmVar6->indices[uVar11] = buffers->indices[uVar9];
+              pmVar6->indices[uVar11 + 1] = buffers->indices[uVar9 + 2];
+              pmVar6->indices[uVar11 + 2] = buffers->indices[uVar9 + 1];
+              uVar9 = buffers->numIndices;
             } while (uVar10 < uVar9 / 3);
           }
           pmVar6->indexCount = pmVar6->indexCount + uVar9;
-          local_98[0].state = pGVar15;
-          local_98[0].source = pGVar14;
+          local_98[0].state = pGVar14;
+          local_98[0].source = pGVar13;
           RB_EndTessSurfaceInternal
                     (local_98,
                      "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformancetracker.cpp(1631)"
                     );
         }
-        param_3 = param_3 + 1;
-        uVar13 = uVar13 - 1;
-      } while (uVar13 != 0);
+        buffers = buffers + 1;
+        uVar12 = uVar12 - 1;
+      } while (uVar12 != 0);
     }
   }
   return;
@@ -4036,17 +4020,17 @@ PhysPerfTrack_DebugRenderWorldMeshByArea
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl PhysPerfTrack_DebugRender(GfxCmdBufContext *param_1)
+void __cdecl PhysPerfTrack_DebugRender(GfxCmdBufContext *gfxContext)
 
 {
   int iVar1;
   dvar_t *pdVar2;
-  tmat44_t<vec4_t> *ptVar3;
-  uint uVar4;
-  PhysicsWorldMeshDebugDrawBuffer *pPVar5;
-  GfxCmdBufSourceState *pGVar6;
-  GfxCmdBufSourceState *pGVar7;
-  GfxCmdBufState *pGVar8;
+  tmat44_t<vec4_t> *out;
+  uint numBuffers;
+  PhysicsWorldMeshDebugDrawBuffer *buffers;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufSourceState *pGVar3;
+  GfxCmdBufState *state;
   GfxCmdBufContext local_38 [2];
   
   pdVar2 = DVARINT_physics_debugTrackWorldMeshDisplayArea;
@@ -4057,19 +4041,19 @@ void __cdecl PhysPerfTrack_DebugRender(GfxCmdBufContext *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_physics_debugTrackWorldMeshDisplayArea);
   if ((g_PhysPerfTrack_DebugData != (PhysicsDebugData *)0x0) && ((pdVar2->current).integer != 0)) {
-    pGVar6 = param_1->source;
-    pGVar8 = param_1->state;
-    R_ClearScreen(pGVar8,'\x10','\0');
-    pGVar7 = pGVar6;
-    R_Set3D(pGVar6);
-    pGVar6->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
-    ptVar3 = &R_GetActiveMatrixForEdit(pGVar6,0xaa)->m;
-    MatrixIdentity44(ptVar3);
-    ptVar3->m[3].v[0] = ptVar3->m[3].v[0] - (pGVar6->eyeOffset).v[0];
-    (ptVar3->_s_1).row3.v[1] = (ptVar3->_s_1).row3.v[1] - (pGVar6->eyeOffset).v[1];
-    (ptVar3->_s_1).row3.v[2] = (ptVar3->_s_1).row3.v[2] - (pGVar6->eyeOffset).v[2];
-    local_38[0].source = pGVar7;
-    local_38[0].state = pGVar8;
+    source = gfxContext->source;
+    state = gfxContext->state;
+    R_ClearScreen(state,'\x10','\0');
+    pGVar3 = source;
+    R_Set3D(source);
+    source->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
+    out = &R_GetActiveMatrixForEdit(source,0xaa)->m;
+    MatrixIdentity44(out);
+    out->m[3].v[0] = out->m[3].v[0] - (source->eyeOffset).v[0];
+    (out->_s_1).row3.v[1] = (out->_s_1).row3.v[1] - (source->eyeOffset).v[1];
+    (out->_s_1).row3.v[2] = (out->_s_1).row3.v[2] - (source->eyeOffset).v[2];
+    local_38[0].source = pGVar3;
+    local_38[0].state = state;
     PhysPerfTrack_DebugRenderWorldMeshByArea
               (local_38,(g_PhysPerfTrack_DebugData->worldMeshDebugData).
                         numGeneralWorldMeshDebugDrawBuffers,
@@ -4083,25 +4067,27 @@ void __cdecl PhysPerfTrack_DebugRender(GfxCmdBufContext *param_1)
     Dvar_CheckFrontendServerThread(DVARINT_physics_debugTrackWorldMeshDisplayArea);
     iVar1 = (pdVar2->current).integer;
     if (iVar1 == 2) {
-      pPVar5 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).characterWorldMeshDebugDrawBuffers;
-      uVar4 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).numCharacterWorldMeshDebugDrawBuffers;
+      buffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).characterWorldMeshDebugDrawBuffers;
+      numBuffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).
+                   numCharacterWorldMeshDebugDrawBuffers;
     }
     else if (iVar1 == 3) {
-      pPVar5 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).itemWorldMeshDebugDrawBuffers;
-      uVar4 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).numItemWorldMeshDebugDrawBuffers;
+      buffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).itemWorldMeshDebugDrawBuffers;
+      numBuffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).numItemWorldMeshDebugDrawBuffers;
     }
     else if (iVar1 == 4) {
-      pPVar5 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers;
-      uVar4 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers;
+      buffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers;
+      numBuffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).
+                   numWeaponWorldMeshDebugDrawBuffers;
     }
     else {
       if (iVar1 != 5) goto LAB_140ee2b06;
-      pPVar5 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).miscWorldMeshDebugDrawBuffers;
-      uVar4 = (g_PhysPerfTrack_DebugData->worldMeshDebugData).numMiscWorldMeshDebugDrawBuffers;
+      buffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).miscWorldMeshDebugDrawBuffers;
+      numBuffers = (g_PhysPerfTrack_DebugData->worldMeshDebugData).numMiscWorldMeshDebugDrawBuffers;
     }
-    local_38[0].source = pGVar7;
-    local_38[0].state = pGVar8;
-    PhysPerfTrack_DebugRenderWorldMeshByArea(local_38,uVar4,pPVar5);
+    local_38[0].source = pGVar3;
+    local_38[0].state = state;
+    PhysPerfTrack_DebugRenderWorldMeshByArea(local_38,numBuffers,buffers);
   }
 LAB_140ee2b06:
   pdVar2 = DVARBOOL_physics_debugTrackPerfPMoveHeatmap;
@@ -4113,8 +4099,8 @@ LAB_140ee2b06:
   Dvar_CheckFrontendServerThread(DVARBOOL_physics_debugTrackPerfPMoveHeatmap);
   if (((pdVar2->current).enabled != false) && (g_PhysPerfTrack_DebugData != (PhysicsDebugData *)0x0)
      ) {
-    local_38[0].source = param_1->source;
-    local_38[0].state = param_1->state;
+    local_38[0].source = gfxContext->source;
+    local_38[0].state = gfxContext->state;
     PhysPerfTrack_DebugRenderPMoveHeatmap(local_38);
   }
   pdVar2 = DVARBOOL_physics_debugTrackPerfBulletHeatmap;
@@ -4122,8 +4108,8 @@ LAB_140ee2b06:
     Dvar_CheckFrontendServerThread(DVARBOOL_physics_debugTrackPerfBulletHeatmap);
     if (((pdVar2->current).enabled != false) &&
        (g_PhysPerfTrack_DebugData != (PhysicsDebugData *)0x0)) {
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = gfxContext->source;
+      local_38[0].state = gfxContext->state;
       PhysPerfTrack_DebugRenderBulletHeatmap(local_38);
     }
     return;

@@ -59,10 +59,10 @@ GfxColorimetry __cdecl R_GetFramebufferColorimetry(void)
 
 // 142225DE0  R_IsColorimetryHDR  (gfx_d3d/r_colorimetry.cpp:65)
 
-bool __cdecl R_IsColorimetryHDR(GfxColorimetry param_1)
+bool __cdecl R_IsColorimetryHDR(GfxColorimetry colorimetry)
 
 {
-  return param_1 == GFX_COLORIMETRY_BT2020_PQ;
+  return colorimetry == GFX_COLORIMETRY_BT2020_PQ;
 }
 
 
@@ -265,10 +265,10 @@ GfxColorimetry __cdecl R_GetSdrDefaultColorimetry(void)
 // ptradd PTRSUB 1526faad8 40 1
 // ptradd PTRSUB 1526faad0 40 1
 
-float __cdecl R_GetDisplayBlacklevel(bool param_1)
+float __cdecl R_GetDisplayBlacklevel(bool apply)
 
 {
-  if ((param_1) && ((r_blacklevelDisable->current).enabled == false)) {
+  if ((apply) && ((r_blacklevelDisable->current).enabled == false)) {
     return (r_blacklevel->current).value;
   }
   return 0.0;
@@ -603,14 +603,14 @@ LAB_142225b29:
 
 // 1422255A0  R_DisplayMappingGetAdjustedHDRMinLum  (gfx_d3d/r_colorimetry.cpp:371)
 
-float __cdecl R_DisplayMappingGetAdjustedHDRMinLum(float param_1)
+float __cdecl R_DisplayMappingGetAdjustedHDRMinLum(float calibratedMinLuminance)
 
 {
   undefined1 auVar1 [16];
   
   auVar1._0_12_ = ZEXT412(0);
   auVar1._12_4_ = 0;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_1 - 0.05)),auVar1);
+  auVar1 = vmaxss_avx(ZEXT416((uint)(calibratedMinLuminance - 0.05)),auVar1);
   return auVar1._0_4_;
 }
 

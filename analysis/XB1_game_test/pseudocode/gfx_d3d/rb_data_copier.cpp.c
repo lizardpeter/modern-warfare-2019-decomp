@@ -124,7 +124,8 @@ void __thiscall RB_BackendDataCopier::ToggleFrame(RB_BackendDataCopier *this)
 
 bool __thiscall
 RB_BackendDataCopier::UpdateSingleQueue
-          (RB_BackendDataCopier *this,ComputeCmdBufState *param_1,uint param_2,bool param_3)
+          (RB_BackendDataCopier *this,ComputeCmdBufState *computeState,uint queueIndex,
+          bool forceAtLeastOne)
 
 {
   ushort uVar1;
@@ -153,18 +154,18 @@ RB_BackendDataCopier::UpdateSingleQueue
   uint uStack_4c;
   long *local_48;
   
-  iVar4 = this->m_copyDestResources[param_2].m_numInplaceBuffers;
+  iVar4 = this->m_copyDestResources[queueIndex].m_numInplaceBuffers;
   lVar15 = (longlong)iVar4;
-  lVar16 = (longlong)this->m_copyDestResources[param_2].m_numBuffers;
-  iVar5 = this->m_copyDestResources[param_2].m_numTextures;
+  lVar16 = (longlong)this->m_copyDestResources[queueIndex].m_numBuffers;
+  iVar5 = this->m_copyDestResources[queueIndex].m_numTextures;
   lVar18 = (longlong)iVar5;
   local_res8 = 0;
   if (0 < lVar16) {
     lVar12 = 0;
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,this->m_copyDestResources[param_2].m_buffers[lVar12],
-                 0xffffffff,
+                ((CmdBufState *)computeState,this->m_copyDestResources[queueIndex].m_buffers[lVar12]
+                 ,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -172,10 +173,10 @@ RB_BackendDataCopier::UpdateSingleQueue
     } while (lVar12 < lVar16);
   }
   if (0 < iVar4) {
-    ppGVar13 = this->m_copyDestResources[param_2].m_inplaceBuffers;
+    ppGVar13 = this->m_copyDestResources[queueIndex].m_inplaceBuffers;
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)*ppGVar13,0xffffffff,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)*ppGVar13,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -184,11 +185,11 @@ RB_BackendDataCopier::UpdateSingleQueue
     } while (lVar15 != 0);
   }
   if (0 < iVar5) {
-    pGVar14 = this->m_copyDestResources[param_2].m_textures;
+    pGVar14 = this->m_copyDestResources[queueIndex].m_textures;
     do {
       pGVar9 = R_Texture_GetResident(*pGVar14);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar9,0xffffffff,
+                ((CmdBufState *)computeState,pGVar9,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -196,8 +197,8 @@ RB_BackendDataCopier::UpdateSingleQueue
       lVar18 = lVar18 + -1;
     } while (lVar18 != 0);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  plVar17 = &this->m_commands[(ulonglong)param_2 - 1].m_allocPtr;
+  R_FlushResourceTransitions((CmdBufState *)computeState);
+  plVar17 = &this->m_commands[(ulonglong)queueIndex - 1].m_allocPtr;
   local_48 = plVar17;
   if (plVar17[0x30005] != plVar17[0x30006]) {
     do {
@@ -251,7 +252,7 @@ RB_BackendDataCopier::UpdateSingleQueue
                            ASSERT_TYPE_ASSERT,"(false)","%s");
       }
       if (((uVar11 != 0) && ((this->m_copyBudget < uVar11 || (this->m_commandsBudget == 0)))) &&
-         ((!param_3 || (local_res8 != 0)))) {
+         ((!forceAtLeastOne || (local_res8 != 0)))) {
         bVar7 = true;
         goto LAB_140aacd36;
       }
@@ -260,7 +261,7 @@ LAB_140aaccc7:
         R_WarnOncePerFrame(R_WARN_GPU_COPIER_BUDGET_TOO_SMALL);
       }
       local_res8 = local_res8 + 1;
-      bVar7 = ProcessNextCommand(this,param_1,param_2);
+      bVar7 = ProcessNextCommand(this,computeState,queueIndex);
       if (!bVar7) break;
       uVar6 = this->m_copyBudget;
       uVar8 = uVar6;
@@ -275,25 +276,25 @@ LAB_140aaccc7:
   }
   bVar7 = false;
 LAB_140aacd36:
-  lVar12 = (longlong)this->m_copyDestResources[param_2].m_numBuffers;
+  lVar12 = (longlong)this->m_copyDestResources[queueIndex].m_numBuffers;
   lVar15 = 0;
-  lVar18 = (longlong)this->m_copyDestResources[param_2].m_numInplaceBuffers;
-  lVar16 = (longlong)this->m_copyDestResources[param_2].m_numTextures;
+  lVar18 = (longlong)this->m_copyDestResources[queueIndex].m_numInplaceBuffers;
+  lVar16 = (longlong)this->m_copyDestResources[queueIndex].m_numTextures;
   if (0 < lVar12) {
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,this->m_copyDestResources[param_2].m_buffers[lVar15],
-                 0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                ((CmdBufState *)computeState,this->m_copyDestResources[queueIndex].m_buffers[lVar15]
+                 ,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       lVar15 = lVar15 + 1;
     } while (lVar15 < lVar12);
   }
   if (0 < lVar18) {
-    ppGVar13 = this->m_copyDestResources[param_2].m_inplaceBuffers;
+    ppGVar13 = this->m_copyDestResources[queueIndex].m_inplaceBuffers;
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)*ppGVar13,0xffffffff,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)*ppGVar13,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -302,18 +303,18 @@ LAB_140aacd36:
     } while (lVar18 != 0);
   }
   if (0 < lVar16) {
-    pGVar14 = this->m_copyDestResources[param_2].m_textures;
+    pGVar14 = this->m_copyDestResources[queueIndex].m_textures;
     do {
       pGVar9 = R_Texture_GetResident(*pGVar14);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar9,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                ((CmdBufState *)computeState,pGVar9,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       pGVar14 = pGVar14 + 1;
       lVar16 = lVar16 + -1;
     } while (lVar16 != 0);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return bVar7;
 }
 
@@ -352,7 +353,7 @@ MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Clear(MPSCQueue<RB_BackendDataCopier
 
 void __thiscall
 MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push
-          (MPSCQueue<RB_BackendDataCopier::Cmd,16384> *this,Cmd *param_1)
+          (MPSCQueue<RB_BackendDataCopier::Cmd,16384> *this,Cmd *item)
 
 {
   long *plVar1;
@@ -378,20 +379,20 @@ MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push
   *plVar1 = *plVar1 + 1;
   UNLOCK();
   if (uVar4 - this->m_readPtr < 0x4000) {
-    uVar10 = *(undefined4 *)&param_1->field_0x4;
-    pGVar7 = (param_1->field1_0x8).memcpyCmd.src;
-    puVar8 = (param_1->field1_0x8).memCommitCmd.vaEnd;
-    CVar9 = (param_1->field1_0x8).memcpyCmd.field2_0x10;
+    uVar10 = *(undefined4 *)&item->field_0x4;
+    pGVar7 = (item->field1_0x8).memcpyCmd.src;
+    puVar8 = (item->field1_0x8).memCommitCmd.vaEnd;
+    CVar9 = (item->field1_0x8).memcpyCmd.field2_0x10;
     plVar1 = &this->m_writePtr;
     pCVar2 = this->m_items + (uVar4 & 0x3fff);
-    pCVar2->cmdType = param_1->cmdType;
+    pCVar2->cmdType = item->cmdType;
     *(undefined4 *)&pCVar2->field_0x4 = uVar10;
     (pCVar2->field1_0x8).memcpyCmd.src = pGVar7;
     (pCVar2->field1_0x8).memCommitCmd.vaEnd = puVar8;
     (pCVar2->field1_0x8).memcpyCmd.field2_0x10 = CVar9;
-    pSVar6 = (param_1->field1_0x8).memCommitCmd.outMemLoan;
+    pSVar6 = (item->field1_0x8).memCommitCmd.outMemLoan;
     ppMVar3 = &this->m_items[uVar4 & 0x3fff].field1_0x8.memCommitCmd.outPageRange;
-    *ppMVar3 = (param_1->field1_0x8).memCommitCmd.outPageRange;
+    *ppMVar3 = (item->field1_0x8).memCommitCmd.outPageRange;
     ppMVar3[1] = (Mem_PageRange *)pSVar6;
     do {
       if (((ulonglong)plVar1 & 3) != 0) {
@@ -451,22 +452,23 @@ MPSCQueue<RB_BackendDataCopier::Cmd,16384>::PopDiscard
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __thiscall RB_BackendDataCopier::Update(RB_BackendDataCopier *this,ComputeCmdBufState *param_1)
+void __thiscall
+RB_BackendDataCopier::Update(RB_BackendDataCopier *this,ComputeCmdBufState *computeState)
 
 {
   bool bVar1;
   uint uVar2;
   
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"RB_BackendDataCopier::Update");
+  R_ProfBeginNamedEvent((CmdBufState *)computeState,"RB_BackendDataCopier::Update");
   uVar2 = 0;
   do {
-    bVar1 = UpdateSingleQueue(this,param_1,this->m_currQueue,true);
+    bVar1 = UpdateSingleQueue(this,computeState,this->m_currQueue,true);
     this->m_currQueue = this->m_currQueue + 1;
     if (this->m_currQueue == 3) {
       this->m_currQueue = 0;
     }
   } while ((!bVar1) && (uVar2 = uVar2 + 1, uVar2 < 3));
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)computeState);
   return;
 }
 
@@ -486,7 +488,7 @@ MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Front(MPSCQueue<RB_BackendDataCopier
 
 // 140AAB920  GetNextCommandCost  (gfx_d3d/rb_data_copier.cpp:134)
 
-uint __thiscall RB_BackendDataCopier::GetNextCommandCost(RB_BackendDataCopier *this,uint param_1)
+uint __thiscall RB_BackendDataCopier::GetNextCommandCost(RB_BackendDataCopier *this,uint queueIndex)
 
 {
   MPSCQueue<RB_BackendDataCopier::Cmd,16384> *this_00;
@@ -504,7 +506,7 @@ uint __thiscall RB_BackendDataCopier::GetNextCommandCost(RB_BackendDataCopier *t
   
   bVar4 = Sys_IsBackendOwnerThread();
   if (bVar4) {
-    this_00 = this->m_commands + param_1;
+    this_00 = this->m_commands + queueIndex;
     MPSCQueue<RB_BackendDataCopier::Cmd,16384>::CheckConsumerThread(this_00);
     LOCK();
     UNLOCK();
@@ -561,26 +563,26 @@ MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Empty(MPSCQueue<RB_BackendDataCopier
 
 void __thiscall
 RB_BackendDataCopier::AddRenderableCopyDest
-          (RB_BackendDataCopier *this,uint param_1,GfxWrappedBuffer *param_2)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxWrappedBuffer *buffer)
 
 {
   int *piVar1;
   int iVar2;
   longlong lVar3;
   
-  iVar2 = this->m_copyDestResources[param_1].m_numBuffers;
+  iVar2 = this->m_copyDestResources[queueIndex].m_numBuffers;
   if (0 < iVar2) {
     lVar3 = 0;
     do {
-      if (this->m_copyDestResources[param_1].m_buffers[lVar3] == param_2) {
+      if (this->m_copyDestResources[queueIndex].m_buffers[lVar3] == buffer) {
         return;
       }
       lVar3 = lVar3 + 1;
     } while (lVar3 < iVar2);
   }
   if (iVar2 < 8) {
-    this->m_copyDestResources[param_1].m_buffers[iVar2] = param_2;
-    piVar1 = &this->m_copyDestResources[param_1].m_numBuffers;
+    this->m_copyDestResources[queueIndex].m_buffers[iVar2] = buffer;
+    piVar1 = &this->m_copyDestResources[queueIndex].m_numBuffers;
     *piVar1 = *piVar1 + 1;
     return;
   }
@@ -595,7 +597,7 @@ RB_BackendDataCopier::AddRenderableCopyDest
 
 void __thiscall
 RB_BackendDataCopier::AddRenderableCopyDest
-          (RB_BackendDataCopier *this,uint param_1,GfxTextureId param_2)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxTextureId texture)
 
 {
   int *piVar1;
@@ -603,12 +605,12 @@ RB_BackendDataCopier::AddRenderableCopyDest
   GfxTextureId *pGVar3;
   longlong lVar4;
   
-  iVar2 = this->m_copyDestResources[param_1].m_numTextures;
+  iVar2 = this->m_copyDestResources[queueIndex].m_numTextures;
   if (0 < iVar2) {
     lVar4 = 0;
-    pGVar3 = this->m_copyDestResources[param_1].m_textures;
+    pGVar3 = this->m_copyDestResources[queueIndex].m_textures;
     do {
-      if (*pGVar3 == param_2) {
+      if (*pGVar3 == texture) {
         return;
       }
       lVar4 = lVar4 + 1;
@@ -616,8 +618,8 @@ RB_BackendDataCopier::AddRenderableCopyDest
     } while (lVar4 < iVar2);
   }
   if (iVar2 < 8) {
-    this->m_copyDestResources[param_1].m_textures[iVar2] = param_2;
-    piVar1 = &this->m_copyDestResources[param_1].m_numTextures;
+    this->m_copyDestResources[queueIndex].m_textures[iVar2] = texture;
+    piVar1 = &this->m_copyDestResources[queueIndex].m_numTextures;
     *piVar1 = *piVar1 + 1;
     return;
   }
@@ -632,7 +634,7 @@ RB_BackendDataCopier::AddRenderableCopyDest
 
 void __thiscall
 RB_BackendDataCopier::AddInPlaceCopyBuffer
-          (RB_BackendDataCopier *this,uint param_1,GfxWrappedRWBuffer *param_2)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxWrappedRWBuffer *buffer)
 
 {
   int *piVar1;
@@ -640,12 +642,12 @@ RB_BackendDataCopier::AddInPlaceCopyBuffer
   GfxWrappedRWBuffer **ppGVar3;
   longlong lVar4;
   
-  iVar2 = this->m_copyDestResources[param_1].m_numInplaceBuffers;
+  iVar2 = this->m_copyDestResources[queueIndex].m_numInplaceBuffers;
   if (0 < iVar2) {
     lVar4 = 0;
-    ppGVar3 = this->m_copyDestResources[param_1].m_inplaceBuffers;
+    ppGVar3 = this->m_copyDestResources[queueIndex].m_inplaceBuffers;
     do {
-      if (*ppGVar3 == param_2) {
+      if (*ppGVar3 == buffer) {
         return;
       }
       lVar4 = lVar4 + 1;
@@ -653,8 +655,8 @@ RB_BackendDataCopier::AddInPlaceCopyBuffer
     } while (lVar4 < iVar2);
   }
   if (iVar2 < 8) {
-    this->m_copyDestResources[param_1].m_inplaceBuffers[iVar2] = param_2;
-    piVar1 = &this->m_copyDestResources[param_1].m_numInplaceBuffers;
+    this->m_copyDestResources[queueIndex].m_inplaceBuffers[iVar2] = buffer;
+    piVar1 = &this->m_copyDestResources[queueIndex].m_numInplaceBuffers;
     *piVar1 = *piVar1 + 1;
     return;
   }
@@ -669,7 +671,7 @@ RB_BackendDataCopier::AddInPlaceCopyBuffer
 
 bool __thiscall
 RB_BackendDataCopier::RemoveRenderableCopyDest
-          (RB_BackendDataCopier *this,uint param_1,GfxWrappedBuffer *param_2)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxWrappedBuffer *buffer)
 
 {
   int *piVar1;
@@ -679,14 +681,14 @@ RB_BackendDataCopier::RemoveRenderableCopyDest
   int iVar5;
   ulonglong uVar6;
   
-  uVar3 = (ulonglong)param_1;
+  uVar3 = (ulonglong)queueIndex;
   uVar4 = 0;
   iVar2 = this->m_copyDestResources[uVar3].m_numBuffers;
   uVar6 = uVar4;
   if (0 < iVar2) {
     do {
       iVar5 = (int)uVar6;
-      if (this->m_copyDestResources[uVar3].m_buffers[uVar4] == param_2) {
+      if (this->m_copyDestResources[uVar3].m_buffers[uVar4] == buffer) {
         if (iVar5 < iVar2 + -1) {
           this->m_copyDestResources[uVar3].m_buffers[iVar5] =
                *(GfxWrappedBuffer **)(&this->m_tempFencesUsed + uVar3 * 0x2c + (longlong)iVar2 * 2);
@@ -707,7 +709,7 @@ RB_BackendDataCopier::RemoveRenderableCopyDest
 
 bool __thiscall
 RB_BackendDataCopier::RemoveRenderableCopyDest
-          (RB_BackendDataCopier *this,uint param_1,GfxTextureId param_2)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxTextureId texture)
 
 {
   int *piVar1;
@@ -717,19 +719,19 @@ RB_BackendDataCopier::RemoveRenderableCopyDest
   int iVar5;
   ulonglong uVar6;
   
-  iVar2 = this->m_copyDestResources[param_1].m_numTextures;
+  iVar2 = this->m_copyDestResources[queueIndex].m_numTextures;
   uVar4 = 0;
   if (0 < iVar2) {
-    pGVar3 = this->m_copyDestResources[param_1].m_textures;
+    pGVar3 = this->m_copyDestResources[queueIndex].m_textures;
     uVar6 = uVar4;
     do {
       iVar5 = (int)uVar6;
-      if (*pGVar3 == param_2) {
+      if (*pGVar3 == texture) {
         if (iVar5 < iVar2 + -1) {
-          this->m_copyDestResources[param_1].m_textures[iVar5] =
-               this->m_copyDestResources[param_1].m_textures[(longlong)iVar2 + -1];
+          this->m_copyDestResources[queueIndex].m_textures[iVar5] =
+               this->m_copyDestResources[queueIndex].m_textures[(longlong)iVar2 + -1];
         }
-        piVar1 = &this->m_copyDestResources[param_1].m_numTextures;
+        piVar1 = &this->m_copyDestResources[queueIndex].m_numTextures;
         *piVar1 = *piVar1 + -1;
         return true;
       }
@@ -746,7 +748,7 @@ RB_BackendDataCopier::RemoveRenderableCopyDest
 
 bool __thiscall
 RB_BackendDataCopier::RemoveInPlaceCopyBuffer
-          (RB_BackendDataCopier *this,uint param_1,GfxWrappedRWBuffer *param_2)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxWrappedRWBuffer *buffer)
 
 {
   int *piVar1;
@@ -756,19 +758,19 @@ RB_BackendDataCopier::RemoveInPlaceCopyBuffer
   int iVar5;
   ulonglong uVar6;
   
-  iVar2 = this->m_copyDestResources[param_1].m_numInplaceBuffers;
+  iVar2 = this->m_copyDestResources[queueIndex].m_numInplaceBuffers;
   uVar4 = 0;
   if (0 < iVar2) {
-    ppGVar3 = this->m_copyDestResources[param_1].m_inplaceBuffers;
+    ppGVar3 = this->m_copyDestResources[queueIndex].m_inplaceBuffers;
     uVar6 = uVar4;
     do {
       iVar5 = (int)uVar6;
-      if (*ppGVar3 == param_2) {
+      if (*ppGVar3 == buffer) {
         if (iVar5 < iVar2 + -1) {
-          this->m_copyDestResources[param_1].m_inplaceBuffers[iVar5] =
-               this->m_copyDestResources[param_1].m_inplaceBuffers[(longlong)iVar2 + -1];
+          this->m_copyDestResources[queueIndex].m_inplaceBuffers[iVar5] =
+               this->m_copyDestResources[queueIndex].m_inplaceBuffers[(longlong)iVar2 + -1];
         }
-        piVar1 = &this->m_copyDestResources[param_1].m_numInplaceBuffers;
+        piVar1 = &this->m_copyDestResources[queueIndex].m_numInplaceBuffers;
         *piVar1 = *piVar1 + -1;
         return true;
       }
@@ -800,57 +802,57 @@ RB_BackendDataCopier::RemoveInPlaceCopyBuffer
 
 void __thiscall
 RB_BackendDataCopier::TransitionCopyDestResourcesPre
-          (RB_BackendDataCopier *this,ComputeCmdBufState *param_1,CopyDestResources *param_2)
+          (RB_BackendDataCopier *this,ComputeCmdBufState *computeState,CopyDestResources *resources)
 
 {
   int iVar1;
-  GfxTexture *pGVar2;
-  longlong lVar3;
-  GfxWrappedRWBuffer **ppGVar4;
-  GfxTextureId *pGVar5;
+  GfxTexture *texture;
+  longlong lVar2;
+  GfxWrappedRWBuffer **ppGVar3;
+  GfxTextureId *pGVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   
-  iVar1 = param_2->m_numBuffers;
-  lVar3 = 0;
-  lVar6 = (longlong)param_2->m_numInplaceBuffers;
-  lVar7 = (longlong)param_2->m_numTextures;
+  iVar1 = resources->m_numBuffers;
+  lVar2 = 0;
+  lVar5 = (longlong)resources->m_numInplaceBuffers;
+  lVar6 = (longlong)resources->m_numTextures;
   if (0 < (longlong)iVar1) {
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,param_2->m_buffers[lVar3],0xffffffff,
+                ((CmdBufState *)computeState,resources->m_buffers[lVar2],0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      lVar3 = lVar3 + 1;
-    } while (lVar3 < iVar1);
+      lVar2 = lVar2 + 1;
+    } while (lVar2 < iVar1);
   }
-  if (0 < lVar6) {
-    ppGVar4 = param_2->m_inplaceBuffers;
+  if (0 < lVar5) {
+    ppGVar3 = resources->m_inplaceBuffers;
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)*ppGVar4,0xffffffff,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)*ppGVar3,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      ppGVar4 = ppGVar4 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      ppGVar3 = ppGVar3 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  if (0 < lVar7) {
-    pGVar5 = param_2->m_textures;
+  if (0 < lVar6) {
+    pGVar4 = resources->m_textures;
     do {
-      pGVar2 = R_Texture_GetResident(*pGVar5);
+      texture = R_Texture_GetResident(*pGVar4);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar2,0xffffffff,
+                ((CmdBufState *)computeState,texture,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      pGVar5 = pGVar5 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      pGVar4 = pGVar4 + 1;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -874,56 +876,56 @@ RB_BackendDataCopier::TransitionCopyDestResourcesPre
 
 void __thiscall
 RB_BackendDataCopier::TransitionCopyDestResourcesPost
-          (RB_BackendDataCopier *this,ComputeCmdBufState *param_1,CopyDestResources *param_2)
+          (RB_BackendDataCopier *this,ComputeCmdBufState *computeState,CopyDestResources *resources)
 
 {
   int iVar1;
-  GfxTexture *pGVar2;
-  longlong lVar3;
-  GfxWrappedRWBuffer **ppGVar4;
-  GfxTextureId *pGVar5;
+  GfxTexture *texture;
+  longlong lVar2;
+  GfxWrappedRWBuffer **ppGVar3;
+  GfxTextureId *pGVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   
-  iVar1 = param_2->m_numBuffers;
-  lVar3 = 0;
-  lVar6 = (longlong)param_2->m_numInplaceBuffers;
-  lVar7 = (longlong)param_2->m_numTextures;
+  iVar1 = resources->m_numBuffers;
+  lVar2 = 0;
+  lVar5 = (longlong)resources->m_numInplaceBuffers;
+  lVar6 = (longlong)resources->m_numTextures;
   if (0 < (longlong)iVar1) {
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,param_2->m_buffers[lVar3],0xffffffff,
+                ((CmdBufState *)computeState,resources->m_buffers[lVar2],0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      lVar3 = lVar3 + 1;
-    } while (lVar3 < iVar1);
+      lVar2 = lVar2 + 1;
+    } while (lVar2 < iVar1);
   }
-  if (0 < lVar6) {
-    ppGVar4 = param_2->m_inplaceBuffers;
+  if (0 < lVar5) {
+    ppGVar3 = resources->m_inplaceBuffers;
     do {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)*ppGVar4,0xffffffff,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)*ppGVar3,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      ppGVar4 = ppGVar4 + 1;
+      ppGVar3 = ppGVar3 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+  }
+  if (0 < lVar6) {
+    pGVar4 = resources->m_textures;
+    do {
+      texture = R_Texture_GetResident(*pGVar4);
+      R_HW_AddResourceTransition
+                ((CmdBufState *)computeState,texture,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                 D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
+                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+      pGVar4 = pGVar4 + 1;
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
   }
-  if (0 < lVar7) {
-    pGVar5 = param_2->m_textures;
-    do {
-      pGVar2 = R_Texture_GetResident(*pGVar5);
-      R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar2,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
-                 D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
-                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      pGVar5 = pGVar5 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
-  }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -949,7 +951,7 @@ RB_BackendDataCopier::TransitionCopyDestResourcesPost
 
 bool __thiscall
 RB_BackendDataCopier::ProcessNextCommand
-          (RB_BackendDataCopier *this,ComputeCmdBufState *param_1,uint param_2)
+          (RB_BackendDataCopier *this,ComputeCmdBufState *computeState,uint queueIndex)
 
 {
   Cmd *pCVar1;
@@ -957,19 +959,19 @@ RB_BackendDataCopier::ProcessNextCommand
   uint uVar3;
   uint uVar4;
   Cmd_u_8 *pCVar5;
-  GfxTextureId GVar6;
-  uint uVar7;
-  uint *puVar8;
-  uint uVar9;
-  Mem_PageRange *pMVar10;
+  GfxTextureId id;
+  uint uVar6;
+  uint *puVar7;
+  uint uVar8;
+  Mem_PageRange *inoutPageRange;
   StreamerMemLoan *this_00;
-  undefined6 uVar11;
-  undefined6 uVar12;
-  uchar *puVar13;
-  bool bVar14;
-  GfxTexture *pGVar15;
-  GfxTexture *pGVar16;
-  uint uVar17;
+  undefined6 uVar9;
+  undefined6 uVar10;
+  uchar *end;
+  bool bVar11;
+  GfxTexture *pGVar12;
+  GfxTexture *pGVar13;
+  uint uVar14;
   undefined1 local_108 [32];
   ushort uStack_8a;
   ushort uStack_86;
@@ -981,99 +983,99 @@ RB_BackendDataCopier::ProcessNextCommand
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)local_108;
-  bVar14 = Sys_IsBackendOwnerThread();
-  if (!bVar14) {
+  bVar11 = Sys_IsBackendOwnerThread();
+  if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (this->m_commands[param_2].m_writePtr == this->m_commands[param_2].m_readPtr) {
+  if (this->m_commands[queueIndex].m_writePtr == this->m_commands[queueIndex].m_readPtr) {
     return true;
   }
-  R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::CheckConsumerThread(this->m_commands + param_2);
+  R_LockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::CheckConsumerThread(this->m_commands + queueIndex);
   LOCK();
   UNLOCK();
-  uVar17 = this->m_commands[param_2].m_readPtr & 0x3fff;
-  pCVar1 = this->m_commands[param_2].m_items + uVar17;
+  uVar14 = this->m_commands[queueIndex].m_readPtr & 0x3fff;
+  pCVar1 = this->m_commands[queueIndex].m_items + uVar14;
   pCVar5 = &pCVar1->field1_0x8;
   uVar3 = *(uint *)((longlong)&pCVar1->field1_0x8 + 4);
-  uVar12 = *(undefined6 *)pCVar5;
-  puVar8 = &(pCVar1->field1_0x8).memcpyCmd.srcDataOffset;
-  uVar4 = *puVar8;
-  GVar6 = (pCVar1->field1_0x8).copyTexRectCmd.dest;
-  puVar13 = *(uchar **)puVar8;
-  puVar8 = (uint *)((longlong)&pCVar1->field1_0x8 + 0x10);
-  uVar7 = *puVar8;
-  uVar9 = *(uint *)((longlong)&pCVar1->field1_0x8 + 0x14);
-  uVar11 = *(undefined6 *)puVar8;
+  uVar10 = *(undefined6 *)pCVar5;
+  puVar7 = &(pCVar1->field1_0x8).memcpyCmd.srcDataOffset;
+  uVar4 = *puVar7;
+  id = (pCVar1->field1_0x8).copyTexRectCmd.dest;
+  end = *(uchar **)puVar7;
+  puVar7 = (uint *)((longlong)&pCVar1->field1_0x8 + 0x10);
+  uVar6 = *puVar7;
+  uVar8 = *(uint *)((longlong)&pCVar1->field1_0x8 + 0x14);
+  uVar9 = *(undefined6 *)puVar7;
   uStack_8a = (ushort)(uVar3 >> 0x10);
   uStack_86 = (ushort)(uVar4 >> 0x10);
-  uStack_7e = (ushort)(uVar7 >> 0x10);
-  uStack_7a = (ushort)(uVar9 >> 0x10);
-  ppMVar2 = &this->m_commands[param_2].m_items[uVar17].field1_0x8.memCommitCmd.outPageRange;
-  pMVar10 = *ppMVar2;
+  uStack_7e = (ushort)(uVar6 >> 0x10);
+  uStack_7a = (ushort)(uVar8 >> 0x10);
+  ppMVar2 = &this->m_commands[queueIndex].m_items[uVar14].field1_0x8.memCommitCmd.outPageRange;
+  inoutPageRange = *ppMVar2;
   this_00 = (StreamerMemLoan *)ppMVar2[1];
-  local_78 = (uint)pMVar10;
-  uVar17 = local_78;
-  uStack_74 = (uint)((ulonglong)pMVar10 >> 0x20);
-  local_78._0_2_ = (ushort)pMVar10;
-  local_78._2_2_ = (ushort)((ulonglong)pMVar10 >> 0x10);
+  local_78 = (uint)inoutPageRange;
+  uVar14 = local_78;
+  uStack_74 = (uint)((ulonglong)inoutPageRange >> 0x20);
+  local_78._0_2_ = (ushort)inoutPageRange;
+  local_78._2_2_ = (ushort)((ulonglong)inoutPageRange >> 0x10);
   switch(pCVar1->cmdType) {
   case CMD_MEM_COPY:
-    R_CopyBufferData(param_1,(GfxWrappedBuffer *)CONCAT26(uStack_7a,*(undefined6 *)puVar8),uVar17,
-                     (GfxWrappedBuffer *)CONCAT26(uStack_8a,*(undefined6 *)pCVar5),uVar4,uStack_74);
+    R_CopyBufferData(computeState,(GfxWrappedBuffer *)CONCAT26(uStack_7a,*(undefined6 *)puVar7),
+                     uVar14,(GfxWrappedBuffer *)CONCAT26(uStack_8a,*(undefined6 *)pCVar5),uVar4,
+                     uStack_74);
     break;
   case CMD_MEM_COPY_INPLACE:
     R_CopyBufferDataInPlace
-              (param_1,(GfxWrappedRWBuffer *)CONCAT26(uStack_7a,*(undefined6 *)puVar8),uVar17,uVar4,
-               uStack_74);
+              (computeState,(GfxWrappedRWBuffer *)CONCAT26(uStack_7a,*(undefined6 *)puVar7),uVar14,
+               uVar4,uStack_74);
     break;
   case CMD_COPY_TEX_RECT:
-    pGVar15 = R_Texture_GetResident((pCVar5->copyTexRectCmd).src);
-    pGVar16 = R_Texture_GetResident(GVar6);
-    R_CopyTextureRect(param_1,pGVar16,pGVar15,uVar7 & 0xffff,(uint)uStack_7e,uVar9 & 0xffff,
+    pGVar12 = R_Texture_GetResident((pCVar5->copyTexRectCmd).src);
+    pGVar13 = R_Texture_GetResident(id);
+    R_CopyTextureRect(computeState,pGVar13,pGVar12,uVar6 & 0xffff,(uint)uStack_7e,uVar8 & 0xffff,
                       (uint)uStack_7a,uVar3 & 0xffff,(uint)uStack_8a,uVar4 & 0xffff,(uint)uStack_86,
                       (uint)(ushort)local_78,(uint)local_78._2_2_);
     break;
   case CMD_COPY_TEX_BOX:
-    pGVar15 = R_Texture_GetResident((pCVar5->copyTexRectCmd).src);
-    pGVar16 = R_Texture_GetResident(GVar6);
-    uStack_74._0_2_ = (ushort)((ulonglong)pMVar10 >> 0x20);
-    R_CopyTextureBox(param_1,pGVar16,pGVar15,uVar7 & 0xffff,(uint)uStack_7e,uVar9 & 0xffff,
+    pGVar12 = R_Texture_GetResident((pCVar5->copyTexRectCmd).src);
+    pGVar13 = R_Texture_GetResident(id);
+    uStack_74._0_2_ = (ushort)((ulonglong)inoutPageRange >> 0x20);
+    R_CopyTextureBox(computeState,pGVar13,pGVar12,uVar6 & 0xffff,(uint)uStack_7e,uVar8 & 0xffff,
                      (uint)uStack_7a,uVar3 & 0xffff,(uint)uStack_8a,uVar4 & 0xffff,(uint)uStack_86,
                      (uint)(ushort)local_78,(uint)local_78._2_2_,(uint)(ushort)uStack_74);
     break;
   case CMD_GPU_WAIT_FOR_COPIES:
-    R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+    R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
     break;
   case CMD_CPU_FENCE:
     *(uint *)CONCAT26(uStack_8a,*(undefined6 *)pCVar5) = uVar4;
     break;
   case CMD_MEM_COMMIT:
-    uVar3 = this->m_numCommitWatFrames[param_2];
+    uVar3 = this->m_numCommitWatFrames[queueIndex];
     uVar4 = this->m_maxCommitWaitFrames;
-    bVar14 = StreamerMemLoan::Ready(this_00);
-    if (bVar14) {
+    bVar11 = StreamerMemLoan::Ready(this_00);
+    if (bVar11) {
       if (uVar4 <= uVar3) goto LAB_140aabff4;
     }
     else {
       if (uVar3 < uVar4) {
-        this->m_numCommitWatFrames[param_2] = this->m_numCommitWatFrames[param_2] + 1;
-        bVar14 = false;
+        this->m_numCommitWatFrames[queueIndex] = this->m_numCommitWatFrames[queueIndex] + 1;
+        bVar11 = false;
         goto LAB_140aac181;
       }
 LAB_140aabff4:
       R_WarnOncePerFrame(R_WARN_FORCE_COMMIT_IN_DATA_COPIER);
     }
-    R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+    R_UnlockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
     Sys_ProfBeginNamedEvent(0xff008008,"Mem_Paged_CommitMemory");
-    bVar14 = Mem_Paged_CommitMemoryPartial
-                       ((uchar *)CONCAT26(uStack_8a,uVar12),puVar13,
-                        (uchar *)CONCAT26(uStack_8a,uVar12),this_00,pMVar10,
-                        (char *)CONCAT26(uStack_7a,uVar11));
+    bVar11 = Mem_Paged_CommitMemoryPartial
+                       ((uchar *)CONCAT26(uStack_8a,uVar10),end,(uchar *)CONCAT26(uStack_8a,uVar10),
+                        this_00,inoutPageRange,(char *)CONCAT26(uStack_7a,uVar9));
     Sys_ProfEndNamedEvent();
-    R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+    R_LockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
     SStack_58.mUpdateID = 0;
     SStack_58.mPages.pages[0] = 0;
     SStack_58.mPages.pages[1] = 0;
@@ -1081,32 +1083,32 @@ LAB_140aabff4:
     SStack_58._20_4_ = 0;
     StreamerMemLoan::operator=(this_00,&SStack_58);
     StreamerMemLoan::~StreamerMemLoan(&SStack_58);
-    if (((!bVar14) || (pMVar10->firstPageID == 0xffffffff)) || (pMVar10->lastPageID == 0xffffffff))
-    {
+    if (((!bVar11) || (inoutPageRange->firstPageID == 0xffffffff)) ||
+       (inoutPageRange->lastPageID == 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x1bb,
                          ASSERT_TYPE_ASSERT,
                          "(commited && ( cmd.memCommitCmd.outPageRange->firstPageID != MEM_PAGE_RANGE_INVALID.firstPageID ) && ( cmd.memCommitCmd.outPageRange->lastPageID != MEM_PAGE_RANGE_INVALID.lastPageID ))"
                          ,"%s");
     }
-    this->m_numCommitWatFrames[param_2] = 0;
+    this->m_numCommitWatFrames[queueIndex] = 0;
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(false)","%s");
   }
-  bVar14 = true;
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::CheckConsumerThread(this->m_commands + param_2);
-  if (this->m_commands[param_2].m_writePtr == this->m_commands[param_2].m_readPtr) {
+  bVar11 = true;
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::CheckConsumerThread(this->m_commands + queueIndex);
+  if (this->m_commands[queueIndex].m_writePtr == this->m_commands[queueIndex].m_readPtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\mpsc_queue.h",0x66,
                        ASSERT_TYPE_ASSERT,"(!Empty())","%s");
   }
-  this->m_commands[param_2].m_readPtr = this->m_commands[param_2].m_readPtr + 1;
+  this->m_commands[queueIndex].m_readPtr = this->m_commands[queueIndex].m_readPtr + 1;
 LAB_140aac181:
-  R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
-  return bVar14;
+  R_UnlockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
+  return bVar11;
 }
 
 
@@ -1114,19 +1116,19 @@ LAB_140aac181:
 
 void __thiscall
 RB_BackendDataCopier::CopyData
-          (RB_BackendDataCopier *this,uint param_1,GfxWrappedBuffer *param_2,uint param_3,
-          GfxWrappedBuffer *param_4,uint param_5,uint param_6)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxWrappedBuffer *srcData,uint srcDataOffset,
+          GfxWrappedBuffer *destData,uint destDataOffset,uint dataSize)
 
 {
   Cmd local_38;
   
-  local_38.field1_0x8.memCommitCmd.allocName = (char *)param_4;
-  local_38.field1_0x8.memcpyCmd.destDataOffset = param_5;
-  local_38.field1_0x8.memcpyCmd.dataSize = param_6;
+  local_38.field1_0x8.memCommitCmd.allocName = (char *)destData;
+  local_38.field1_0x8.memcpyCmd.destDataOffset = destDataOffset;
+  local_38.field1_0x8.memcpyCmd.dataSize = dataSize;
   local_38.cmdType = CMD_MEM_COPY;
-  local_38.field1_0x8.memcpyCmd.src = param_2;
-  local_38.field1_0x8.memcpyCmd.srcDataOffset = param_3;
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_38);
+  local_38.field1_0x8.memcpyCmd.src = srcData;
+  local_38.field1_0x8.memcpyCmd.srcDataOffset = srcDataOffset;
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_38);
   return;
 }
 
@@ -1135,19 +1137,19 @@ RB_BackendDataCopier::CopyData
 
 void __thiscall
 RB_BackendDataCopier::CopyDataInPlace
-          (RB_BackendDataCopier *this,uint param_1,GfxWrappedRWBuffer *param_2,uint param_3,
-          uint param_4,uint param_5)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxWrappedRWBuffer *data,uint srcDataOffset,
+          uint destDataOffset,uint dataSize)
 
 {
   Cmd local_38;
   
-  local_38.field1_0x8.memcpyCmd.destDataOffset = param_4;
-  local_38.field1_0x8.memcpyCmd.dataSize = param_5;
+  local_38.field1_0x8.memcpyCmd.destDataOffset = destDataOffset;
+  local_38.field1_0x8.memcpyCmd.dataSize = dataSize;
   local_38.cmdType = CMD_MEM_COPY_INPLACE;
   local_38.field1_0x8.memcpyCmd.src = (GfxWrappedBuffer *)0x0;
-  local_38.field1_0x8.memcpyCmd.srcDataOffset = param_3;
-  local_38.field1_0x8.memCommitCmd.allocName = (char *)param_2;
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_38);
+  local_38.field1_0x8.memcpyCmd.srcDataOffset = srcDataOffset;
+  local_38.field1_0x8.memCommitCmd.allocName = (char *)data;
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_38);
   return;
 }
 
@@ -1156,53 +1158,54 @@ RB_BackendDataCopier::CopyDataInPlace
 
 void __thiscall
 RB_BackendDataCopier::CopyTexRect
-          (RB_BackendDataCopier *this,uint param_1,GfxTextureId param_2,uint param_3,uint param_4,
-          uint param_5,uint param_6,uint param_7,uint param_8,GfxTextureId param_9,uint param_10,
-          uint param_11,uint param_12,uint param_13)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxTextureId srcTexture,uint srcX,uint srcY,
+          uint width,uint height,uint srcMip,uint srcSlice,GfxTextureId destTexture,uint destX,
+          uint destY,uint destMip,uint destSlice)
 
 {
   bool bVar1;
   Cmd local_48;
   
-  bVar1 = R_Texture_IsResidentId(param_2);
+  bVar1 = R_Texture_IsResidentId(srcTexture);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( srcTexture ))","%s");
   }
-  bVar1 = R_Texture_IsResidentId(param_9);
+  bVar1 = R_Texture_IsResidentId(destTexture);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( destTexture ))","%s");
   }
-  bVar1 = R_Texture_IsDestroyed(param_2);
+  bVar1 = R_Texture_IsDestroyed(srcTexture);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( srcTexture ))","%s");
   }
-  bVar1 = R_Texture_IsDestroyed(param_9);
+  bVar1 = R_Texture_IsDestroyed(destTexture);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x200,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( destTexture ))","%s");
   }
   local_48.cmdType = CMD_COPY_TEX_RECT;
-  local_48.field1_0x8.copyTexRectCmd.dest = param_9;
-  local_48.field1_0x8.copyTexRectCmd.src = param_2;
-  local_48.field1_0x8.copyTexRectCmd.srcX = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  local_48.field1_0x8.copyTexRectCmd.srcY = truncate_cast<unsigned_short,unsigned_int>(param_4);
-  local_48.field1_0x8.copyTexRectCmd.srcMip = truncate_cast<unsigned_short,unsigned_int>(param_7);
-  local_48.field1_0x8.copyTexRectCmd.srcSlice = truncate_cast<unsigned_short,unsigned_int>(param_8);
-  local_48.field1_0x8.copyTexRectCmd.destX = truncate_cast<unsigned_short,unsigned_int>(param_10);
-  local_48.field1_0x8.copyTexRectCmd.destY = truncate_cast<unsigned_short,unsigned_int>(param_11);
-  local_48.field1_0x8.copyTexRectCmd.dstMip = truncate_cast<unsigned_short,unsigned_int>(param_12);
-  local_48.field1_0x8.copyTexRectCmd.dstSlice = truncate_cast<unsigned_short,unsigned_int>(param_13)
+  local_48.field1_0x8.copyTexRectCmd.dest = destTexture;
+  local_48.field1_0x8.copyTexRectCmd.src = srcTexture;
+  local_48.field1_0x8.copyTexRectCmd.srcX = truncate_cast<unsigned_short,unsigned_int>(srcX);
+  local_48.field1_0x8.copyTexRectCmd.srcY = truncate_cast<unsigned_short,unsigned_int>(srcY);
+  local_48.field1_0x8.copyTexRectCmd.srcMip = truncate_cast<unsigned_short,unsigned_int>(srcMip);
+  local_48.field1_0x8.copyTexRectCmd.srcSlice = truncate_cast<unsigned_short,unsigned_int>(srcSlice)
   ;
-  local_48.field1_0x8.copyTexRectCmd.width = truncate_cast<unsigned_short,unsigned_int>(param_5);
-  local_48.field1_0x8.copyTexRectCmd.height = truncate_cast<unsigned_short,unsigned_int>(param_6);
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_48);
+  local_48.field1_0x8.copyTexRectCmd.destX = truncate_cast<unsigned_short,unsigned_int>(destX);
+  local_48.field1_0x8.copyTexRectCmd.destY = truncate_cast<unsigned_short,unsigned_int>(destY);
+  local_48.field1_0x8.copyTexRectCmd.dstMip = truncate_cast<unsigned_short,unsigned_int>(destMip);
+  local_48.field1_0x8.copyTexRectCmd.dstSlice =
+       truncate_cast<unsigned_short,unsigned_int>(destSlice);
+  local_48.field1_0x8.copyTexRectCmd.width = truncate_cast<unsigned_short,unsigned_int>(width);
+  local_48.field1_0x8.copyTexRectCmd.height = truncate_cast<unsigned_short,unsigned_int>(height);
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_48);
   return;
 }
 
@@ -1211,54 +1214,53 @@ RB_BackendDataCopier::CopyTexRect
 
 void __thiscall
 RB_BackendDataCopier::CopyTexRect
-          (RB_BackendDataCopier *this,uint param_1,GfxTextureId param_2,uint param_3,uint param_4,
-          uint param_5,uint param_6,uint param_7,uint param_8,uint param_9,GfxTextureId param_10,
-          uint param_11,uint param_12,uint param_13,uint param_14)
+          (RB_BackendDataCopier *this,uint queueIndex,GfxTextureId srcTexture,uint srcX,uint srcY,
+          uint srcZ,uint srcMip,uint width,uint height,uint depth,GfxTextureId destTexture,
+          uint destX,uint destY,uint destZ,uint destMip)
 
 {
   bool bVar1;
   Cmd local_48;
   
-  bVar1 = R_Texture_IsResidentId(param_2);
+  bVar1 = R_Texture_IsResidentId(srcTexture);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( srcTexture ))","%s");
   }
-  bVar1 = R_Texture_IsResidentId(param_10);
+  bVar1 = R_Texture_IsResidentId(destTexture);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x218,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsResidentId( destTexture ))","%s");
   }
-  bVar1 = R_Texture_IsDestroyed(param_2);
+  bVar1 = R_Texture_IsDestroyed(srcTexture);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x219,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( srcTexture ))","%s");
   }
-  bVar1 = R_Texture_IsDestroyed(param_10);
+  bVar1 = R_Texture_IsDestroyed(destTexture);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_data_copier.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(!R_Texture_IsDestroyed( destTexture ))","%s");
   }
   local_48.cmdType = CMD_COPY_TEX_BOX;
-  local_48.field1_0x8.copyTexRectCmd.dest = param_10;
-  local_48.field1_0x8.copyTexRectCmd.src = param_2;
-  local_48.field1_0x8.copyTexRectCmd.srcX = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  local_48.field1_0x8.copyTexRectCmd.srcY = truncate_cast<unsigned_short,unsigned_int>(param_4);
-  local_48.field1_0x8.copyTexRectCmd.srcMip = truncate_cast<unsigned_short,unsigned_int>(param_5);
-  local_48.field1_0x8.copyTexRectCmd.srcSlice = truncate_cast<unsigned_short,unsigned_int>(param_6);
-  local_48.field1_0x8.copyTexRectCmd.destX = truncate_cast<unsigned_short,unsigned_int>(param_11);
-  local_48.field1_0x8.copyTexRectCmd.destY = truncate_cast<unsigned_short,unsigned_int>(param_12);
-  local_48.field1_0x8.copyTexRectCmd.dstMip = truncate_cast<unsigned_short,unsigned_int>(param_13);
-  local_48.field1_0x8.copyTexRectCmd.dstSlice = truncate_cast<unsigned_short,unsigned_int>(param_14)
-  ;
-  local_48.field1_0x8.copyTexRectCmd.width = truncate_cast<unsigned_short,unsigned_int>(param_7);
-  local_48.field1_0x8.copyTexRectCmd.height = truncate_cast<unsigned_short,unsigned_int>(param_8);
-  local_48.field1_0x8.copyTexBoxCmd.depth = truncate_cast<unsigned_short,unsigned_int>(param_9);
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_48);
+  local_48.field1_0x8.copyTexRectCmd.dest = destTexture;
+  local_48.field1_0x8.copyTexRectCmd.src = srcTexture;
+  local_48.field1_0x8.copyTexRectCmd.srcX = truncate_cast<unsigned_short,unsigned_int>(srcX);
+  local_48.field1_0x8.copyTexRectCmd.srcY = truncate_cast<unsigned_short,unsigned_int>(srcY);
+  local_48.field1_0x8.copyTexRectCmd.srcMip = truncate_cast<unsigned_short,unsigned_int>(srcZ);
+  local_48.field1_0x8.copyTexRectCmd.srcSlice = truncate_cast<unsigned_short,unsigned_int>(srcMip);
+  local_48.field1_0x8.copyTexRectCmd.destX = truncate_cast<unsigned_short,unsigned_int>(destX);
+  local_48.field1_0x8.copyTexRectCmd.destY = truncate_cast<unsigned_short,unsigned_int>(destY);
+  local_48.field1_0x8.copyTexRectCmd.dstMip = truncate_cast<unsigned_short,unsigned_int>(destZ);
+  local_48.field1_0x8.copyTexRectCmd.dstSlice = truncate_cast<unsigned_short,unsigned_int>(destMip);
+  local_48.field1_0x8.copyTexRectCmd.width = truncate_cast<unsigned_short,unsigned_int>(width);
+  local_48.field1_0x8.copyTexRectCmd.height = truncate_cast<unsigned_short,unsigned_int>(height);
+  local_48.field1_0x8.copyTexBoxCmd.depth = truncate_cast<unsigned_short,unsigned_int>(depth);
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_48);
   return;
 }
 
@@ -1267,43 +1269,43 @@ RB_BackendDataCopier::CopyTexRect
 
 void __thiscall
 RB_BackendDataCopier::InsertCPUFence
-          (RB_BackendDataCopier *this,uint param_1,uint *param_2,uint param_3)
+          (RB_BackendDataCopier *this,uint queueIndex,uint *address,uint dataToWrite)
 
 {
   Cmd local_38;
   
   local_38.cmdType = CMD_CPU_FENCE;
-  local_38.field1_0x8.cpuFenceCmd.address = param_2;
-  local_38.field1_0x8.memcpyCmd.srcDataOffset = param_3;
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_38);
+  local_38.field1_0x8.cpuFenceCmd.address = address;
+  local_38.field1_0x8.memcpyCmd.srcDataOffset = dataToWrite;
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_38);
   return;
 }
 
 
 // 140AACF70  WaitForCopiesGPU  (gfx_d3d/rb_data_copier.cpp:572)
 
-void __thiscall RB_BackendDataCopier::WaitForCopiesGPU(RB_BackendDataCopier *this,uint param_1)
+void __thiscall RB_BackendDataCopier::WaitForCopiesGPU(RB_BackendDataCopier *this,uint queueIndex)
 
 {
   Cmd local_38;
   
   local_38.cmdType = CMD_GPU_WAIT_FOR_COPIES;
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_38);
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_38);
   return;
 }
 
 
 // 140AAB0A0  ClearQueue  (gfx_d3d/rb_data_copier.cpp:581)
 
-void __thiscall RB_BackendDataCopier::ClearQueue(RB_BackendDataCopier *this,uint param_1)
+void __thiscall RB_BackendDataCopier::ClearQueue(RB_BackendDataCopier *this,uint queueIndex)
 
 {
   LOCK();
   UNLOCK();
-  this->m_commands[param_1].m_allocPtr = 0;
-  this->m_commands[param_1].m_writePtr = 0;
-  this->m_commands[param_1].m_readPtr = 0;
-  this->m_commands[param_1].m_consumerThreadId = 0;
+  this->m_commands[queueIndex].m_allocPtr = 0;
+  this->m_commands[queueIndex].m_writePtr = 0;
+  this->m_commands[queueIndex].m_readPtr = 0;
+  this->m_commands[queueIndex].m_consumerThreadId = 0;
   return;
 }
 
@@ -1312,21 +1314,21 @@ void __thiscall RB_BackendDataCopier::ClearQueue(RB_BackendDataCopier *this,uint
 
 void __thiscall
 RB_BackendDataCopier::CommitMem
-          (RB_BackendDataCopier *this,uint param_1,uchar *param_2,uchar *param_3,
-          StreamerMemLoan *param_4,Mem_PageRange *param_5,char *param_6)
+          (RB_BackendDataCopier *this,uint queueIndex,uchar *vaStart,uchar *vaEnd,
+          StreamerMemLoan *outMemLoan,Mem_PageRange *outPageRange,char *name)
 
 {
   Cmd local_38;
   
   Sys_ProfBeginNamedEvent(0xff000080,"Prep StreamerMemLoan");
-  local_38.field1_0x8.memCommitCmd.allocName = param_6;
-  local_38.field1_0x8.memCommitCmd.outPageRange = param_5;
+  local_38.field1_0x8.memCommitCmd.allocName = name;
+  local_38.field1_0x8.memCommitCmd.outPageRange = outPageRange;
   local_38.cmdType = CMD_MEM_COMMIT;
-  local_38.field1_0x8.memCommitCmd.outMemLoan = param_4;
-  local_38.field1_0x8.memCommitCmd.vaStart = param_2;
-  local_38.field1_0x8.memCommitCmd.vaEnd = param_3;
-  StreamerMemLoan::TryGrow(param_4,GPU,(longlong)param_3 - (longlong)param_2);
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_38);
+  local_38.field1_0x8.memCommitCmd.outMemLoan = outMemLoan;
+  local_38.field1_0x8.memCommitCmd.vaStart = vaStart;
+  local_38.field1_0x8.memCommitCmd.vaEnd = vaEnd;
+  StreamerMemLoan::TryGrow(outMemLoan,GPU,(longlong)vaEnd - (longlong)vaStart);
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_38);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1359,7 +1361,7 @@ uint __thiscall RB_BackendDataCopier::GetCopyDataPerFrameBudget(RB_BackendDataCo
 
 uint __thiscall
 RB_BackendDataCopier::AllocAndInsertTempFence
-          (RB_BackendDataCopier *this,uint param_1,uint param_2,uint param_3)
+          (RB_BackendDataCopier *this,uint queueIndex,uint initialValue,uint valueToWrite)
 
 {
   uint uVar1;
@@ -1389,35 +1391,35 @@ RB_BackendDataCopier::AllocAndInsertTempFence
   local_48.field1_0x8.cpuFenceCmd.address = this->m_tempFences + uVar2;
   (&this->m_tempFencesUsed)[uVar1 >> 5].array[0] =
        (&this->m_tempFencesUsed)[uVar1 >> 5].array[0] | 0x80000000U >> ((byte)uVar1 & 0x1f);
-  *local_48.field1_0x8.cpuFenceCmd.address = param_2;
-  local_48.field1_0x8.memcpyCmd.srcDataOffset = param_3;
-  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + param_1,&local_48);
+  *local_48.field1_0x8.cpuFenceCmd.address = initialValue;
+  local_48.field1_0x8.memcpyCmd.srcDataOffset = valueToWrite;
+  MPSCQueue<RB_BackendDataCopier::Cmd,16384>::Push(this->m_commands + queueIndex,&local_48);
   return uVar1;
 }
 
 
 // 140AAB060  CheckTempFence  (gfx_d3d/rb_data_copier.cpp:643)
 
-uint __thiscall RB_BackendDataCopier::CheckTempFence(RB_BackendDataCopier *this,uint param_1)
+uint __thiscall RB_BackendDataCopier::CheckTempFence(RB_BackendDataCopier *this,uint fenceId)
 
 {
-  return this->m_tempFences[param_1];
+  return this->m_tempFences[fenceId];
 }
 
 
 // 140AAB7F0  FreeTempFence  (gfx_d3d/rb_data_copier.cpp:649)
 
-void __thiscall RB_BackendDataCopier::FreeTempFence(RB_BackendDataCopier *this,uint param_1)
+void __thiscall RB_BackendDataCopier::FreeTempFence(RB_BackendDataCopier *this,uint fenceId)
 
 {
-  if (0x1f < param_1) {
+  if (0x1f < fenceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  (&this->m_tempFencesUsed)[param_1 >> 5].array[0] =
-       (&this->m_tempFencesUsed)[param_1 >> 5].array[0] & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  (&this->m_tempFencesUsed)[fenceId >> 5].array[0] =
+       (&this->m_tempFencesUsed)[fenceId >> 5].array[0] & ~(0x80000000U >> ((byte)fenceId & 0x1f));
   return;
 }
 

@@ -44,54 +44,54 @@ GEntityData * __thiscall GEntityData::GEntityData(GEntityData *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GEntityData * __thiscall GEntityData::GEntityData(GEntityData *this,GEntityData *param_1)
+GEntityData * __thiscall GEntityData::GEntityData(GEntityData *this,GEntityData *other)
 
 {
-  gentity_s *pgVar1;
-  short sVar2;
+  gentity_s *entState;
+  short sVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  entityState_t *peVar5;
-  BgEntityComponentData *pBVar6;
-  BgEntityComponentData *pBVar7;
-  int iVar8;
+  entityState_t *peVar4;
+  BgEntityComponentData *componentData;
+  BgEntityComponentData *pBVar5;
+  int parentEntNum;
   BgEntityData local_88;
   gentity_s *local_30;
   
   BgEntityData::BgEntityData((BgEntityData *)this);
   this->_padding_ = (longlong)&_vftable_;
-  peVar5 = BgEntityData::GetEntityState((BgEntityData *)param_1);
-  if (peVar5->eType != ET_MISSILE) {
+  peVar4 = BgEntityData::GetEntityState((BgEntityData *)other);
+  if (peVar4->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entitydata.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(other.GetEntityState()->eType == ET_MISSILE)","%s");
   }
-  pBVar6 = BgEntityData::GetComponentData((BgEntityData *)this);
-  pBVar7 = BgEntityData::GetComponentData((BgEntityData *)param_1);
-  *(undefined4 *)(pBVar6 + 1) = *(undefined4 *)(pBVar7 + 1);
-  pBVar6[2] = pBVar7[2];
-  pgVar1 = param_1->m_ent;
-  iVar3 = EntHandle::isDefined(&(pgVar1->r).ownerNum);
-  iVar8 = 0x7ff;
-  if (iVar3 == 0) {
-    iVar3 = 0x7ff;
+  componentData = BgEntityData::GetComponentData((BgEntityData *)this);
+  pBVar5 = BgEntityData::GetComponentData((BgEntityData *)other);
+  *(undefined4 *)(componentData + 1) = *(undefined4 *)(pBVar5 + 1);
+  componentData[2] = pBVar5[2];
+  entState = other->m_ent;
+  iVar2 = EntHandle::isDefined(&(entState->r).ownerNum);
+  parentEntNum = 0x7ff;
+  if (iVar2 == 0) {
+    iVar2 = 0x7ff;
   }
   else {
-    sVar2 = EntHandle::entnum(&(pgVar1->r).ownerNum);
-    iVar3 = (int)sVar2;
+    sVar1 = EntHandle::entnum(&(entState->r).ownerNum);
+    iVar2 = (int)sVar1;
   }
-  iVar4 = EntHandle::isDefined(&pgVar1->parent);
-  if (iVar4 != 0) {
-    sVar2 = EntHandle::entnum(&pgVar1->parent);
-    iVar8 = (int)sVar2;
+  iVar3 = EntHandle::isDefined(&entState->parent);
+  if (iVar3 != 0) {
+    sVar1 = EntHandle::entnum(&entState->parent);
+    parentEntNum = (int)sVar1;
   }
   BgEntityData::BgEntityData
-            (&local_88,&(pgVar1->r).currentOrigin,&(pgVar1->r).currentAngles,&(pgVar1->r).box,
-             &pgVar1->clipmask,&pgVar1->handler,iVar8,iVar3,&pgVar1->s,&pgVar1->flags,&pgVar1->c,
-             pBVar6);
+            (&local_88,&(entState->r).currentOrigin,&(entState->r).currentAngles,&(entState->r).box,
+             &entState->clipmask,&entState->handler,parentEntNum,iVar2,&entState->s,&entState->flags
+             ,&entState->c,componentData);
   local_88._padding_ = (longlong)&_vftable_;
-  if (pgVar1 == (gentity_s *)0x0) {
-    local_30 = pgVar1;
+  if (entState == (gentity_s *)0x0) {
+    local_30 = entState;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entitydata.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
@@ -107,7 +107,7 @@ GEntityData * __thiscall GEntityData::GEntityData(GEntityData *this,GEntityData 
   this->_padding_ = (longlong)local_88.m_components;
   this->_padding_ = (longlong)local_88.m_componentData;
   this->_padding_ = (longlong)local_88.m_handler;
-  this->m_ent = pgVar1;
+  this->m_ent = entState;
   return this;
 }
 
@@ -144,35 +144,35 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 GEntityData * __thiscall
-GEntityData::GEntityData(GEntityData *this,gentity_s *param_1,BgEntityComponentData *param_2)
+GEntityData::GEntityData(GEntityData *this,gentity_s *ent,BgEntityComponentData *componentData)
 
 {
   short sVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
+  int parentEntNum;
   
-  iVar2 = EntHandle::isDefined(&(param_1->r).ownerNum);
-  iVar4 = 0x7ff;
+  iVar2 = EntHandle::isDefined(&(ent->r).ownerNum);
+  parentEntNum = 0x7ff;
   if (iVar2 == 0) {
     iVar2 = 0x7ff;
   }
   else {
-    sVar1 = EntHandle::entnum(&(param_1->r).ownerNum);
+    sVar1 = EntHandle::entnum(&(ent->r).ownerNum);
     iVar2 = (int)sVar1;
   }
-  iVar3 = EntHandle::isDefined(&param_1->parent);
+  iVar3 = EntHandle::isDefined(&ent->parent);
   if (iVar3 != 0) {
-    sVar1 = EntHandle::entnum(&param_1->parent);
-    iVar4 = (int)sVar1;
+    sVar1 = EntHandle::entnum(&ent->parent);
+    parentEntNum = (int)sVar1;
   }
   BgEntityData::BgEntityData
-            ((BgEntityData *)this,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,
-             &(param_1->r).box,&param_1->clipmask,&param_1->handler,iVar4,iVar2,&param_1->s,
-             &param_1->flags,&param_1->c,param_2);
-  this->m_ent = param_1;
+            ((BgEntityData *)this,&(ent->r).currentOrigin,&(ent->r).currentAngles,&(ent->r).box,
+             &ent->clipmask,&ent->handler,parentEntNum,iVar2,&ent->s,&ent->flags,&ent->c,
+             componentData);
+  this->m_ent = ent;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entitydata.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
@@ -296,21 +296,21 @@ bool __thiscall GEntityData::IsLinked(GEntityData *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GEntityData::SetParentEntNum(GEntityData *this,int param_1)
+void __thiscall GEntityData::SetParentEntNum(GEntityData *this,int parentEntNum)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  BgEntityData::SetParentEntNum((BgEntityData *)this,param_1);
-  iVar1 = G_IsEntityInUse(param_1);
+  BgEntityData::SetParentEntNum((BgEntityData *)this,parentEntNum);
+  iVar1 = G_IsEntityInUse(parentEntNum);
   if (iVar1 == 0) {
-    pgVar2 = (gentity_s *)0x0;
+    ent = (gentity_s *)0x0;
   }
   else {
-    pgVar2 = g_entities + param_1;
+    ent = g_entities + parentEntNum;
   }
-  EntHandle::setEnt(&this->m_ent->parent,pgVar2);
+  EntHandle::setEnt(&this->m_ent->parent,ent);
   return;
 }
 
@@ -334,21 +334,21 @@ void __thiscall GEntityData::SetParentEntNum(GEntityData *this,int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GEntityData::SetOwnerEntNum(GEntityData *this,int param_1)
+void __thiscall GEntityData::SetOwnerEntNum(GEntityData *this,int ownerEntNum)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  BgEntityData::SetOwnerEntNum((BgEntityData *)this,param_1);
-  iVar1 = G_IsEntityInUse(param_1);
+  BgEntityData::SetOwnerEntNum((BgEntityData *)this,ownerEntNum);
+  iVar1 = G_IsEntityInUse(ownerEntNum);
   if (iVar1 == 0) {
-    pgVar2 = (gentity_s *)0x0;
+    ent = (gentity_s *)0x0;
   }
   else {
-    pgVar2 = g_entities + param_1;
+    ent = g_entities + ownerEntNum;
   }
-  EntHandle::setEnt(&(this->m_ent->r).ownerNum,pgVar2);
+  EntHandle::setEnt(&(this->m_ent->r).ownerNum,ent);
   return;
 }
 
@@ -400,23 +400,23 @@ GEntityMissileComponentData::GEntityMissileComponentData(GEntityMissileComponent
 
 GEntityMissileComponentData * __thiscall
 GEntityMissileComponentData::GEntityMissileComponentData
-          (GEntityMissileComponentData *this,gentity_s *param_1)
+          (GEntityMissileComponentData *this,gentity_s *ent)
 
 {
   short sVar1;
   int iVar2;
   
-  iVar2 = EntHandle::isDefined(&param_1->missileTargetEnt);
+  iVar2 = EntHandle::isDefined(&ent->missileTargetEnt);
   if (iVar2 == 0) {
     iVar2 = 0x7ff;
   }
   else {
-    sVar1 = EntHandle::entnum(&param_1->missileTargetEnt);
+    sVar1 = EntHandle::entnum(&ent->missileTargetEnt);
     iVar2 = (int)sVar1;
   }
   BgEntityMissileComponentData::BgEntityMissileComponentData
             ((BgEntityMissileComponentData *)this,iVar2);
-  this->m_ent = param_1;
+  this->m_ent = ent;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -442,21 +442,23 @@ GEntityMissileComponentData::GEntityMissileComponentData
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GEntityMissileComponentData::SetMissileTargetEnt(GEntityMissileComponentData *this,int param_1)
+GEntityMissileComponentData::SetMissileTargetEnt
+          (GEntityMissileComponentData *this,int missileTargetEnt)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  BgEntityMissileComponentData::SetMissileTargetEnt((BgEntityMissileComponentData *)this,param_1);
-  iVar1 = G_IsEntityInUse(param_1);
+  BgEntityMissileComponentData::SetMissileTargetEnt
+            ((BgEntityMissileComponentData *)this,missileTargetEnt);
+  iVar1 = G_IsEntityInUse(missileTargetEnt);
   if (iVar1 == 0) {
-    pgVar2 = (gentity_s *)0x0;
+    ent = (gentity_s *)0x0;
   }
   else {
-    pgVar2 = g_entities + param_1;
+    ent = g_entities + missileTargetEnt;
   }
-  EntHandle::setEnt(&this->m_ent->missileTargetEnt,pgVar2);
+  EntHandle::setEnt(&this->m_ent->missileTargetEnt,ent);
   return;
 }
 

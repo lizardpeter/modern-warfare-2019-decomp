@@ -39,17 +39,18 @@ bdRegulationPreference::bdRegulationPreference(bdRegulationPreference *this)
 
 bdRegulationPreference * __thiscall
 bdRegulationPreference::bdRegulationPreference
-          (bdRegulationPreference *this,bdRegulation *param_1,ulong64 param_2,bool param_3)
+          (bdRegulationPreference *this,bdRegulation *regulation,ulong64 clientMessageVersion,
+          bool value)
 
 {
   undefined8 uVar1;
   
-  uVar1 = *(undefined8 *)(param_1->m_name + 8);
-  *(undefined8 *)(this->m_regulation).m_name = *(undefined8 *)param_1->m_name;
+  uVar1 = *(undefined8 *)(regulation->m_name + 8);
+  *(undefined8 *)(this->m_regulation).m_name = *(undefined8 *)regulation->m_name;
   *(undefined8 *)((this->m_regulation).m_name + 8) = uVar1;
-  (this->m_regulation).m_version = param_1->m_version;
-  this->m_clientMessageVersion = param_2;
-  this->m_value = param_3;
+  (this->m_regulation).m_version = regulation->m_version;
+  this->m_clientMessageVersion = clientMessageVersion;
+  this->m_value = value;
   return this;
 }
 
@@ -66,30 +67,27 @@ void __thiscall bdRegulationPreference::~bdRegulationPreference(bdRegulationPref
 // 143690FA0  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdregulationpreference.cpp:36)
 
 bool __thiscall
-bdRegulationPreference::deserializeFromJSON
-          (bdRegulationPreference *this,bdJSONDeserializer *param_1)
+bdRegulationPreference::deserializeFromJSON(bdRegulationPreference *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   bool bVar2;
   bdJSONDeserializer local_30;
   
-  bVar2 = param_1->m_type == BD_JSON_OBJECT;
+  bVar2 = json->m_type == BD_JSON_OBJECT;
   if (!bVar2) goto LAB_1436910b0;
-  bVar2 = bdJSONDeserializer::getUInt64
-                    (param_1,"clientMessageVersion",&this->m_clientMessageVersion);
-  if (((bVar2) && (bVar2 = bdJSONDeserializer::getBoolean(param_1,"value",&this->m_value), bVar2))
-     && (bVar2 = bdJSONDeserializer::getString(param_1,"updated",this->m_updatedTime,0x15), bVar2))
-  {
+  bVar2 = bdJSONDeserializer::getUInt64(json,"clientMessageVersion",&this->m_clientMessageVersion);
+  if (((bVar2) && (bVar2 = bdJSONDeserializer::getBoolean(json,"value",&this->m_value), bVar2)) &&
+     (bVar2 = bdJSONDeserializer::getString(json,"updated",this->m_updatedTime,0x15), bVar2)) {
     bVar2 = true;
   }
   else {
     bVar2 = false;
   }
-  bVar1 = bdJSONDeserializer::hasKey(param_1,"updatedTimestamp");
+  bVar1 = bdJSONDeserializer::hasKey(json,"updatedTimestamp");
   if (bVar1) {
     if (bVar2 != false) {
-      bVar2 = bdJSONDeserializer::getUInt64(param_1,"updatedTimestamp",&this->m_updatedTimestamp);
+      bVar2 = bdJSONDeserializer::getUInt64(json,"updatedTimestamp",&this->m_updatedTimestamp);
       goto LAB_14369104d;
     }
 LAB_143691066:
@@ -97,12 +95,12 @@ LAB_143691066:
   }
   else {
 LAB_14369104d:
-    if ((bVar2 == false) || (bVar2 = bdJSONDeserializer::hasKey(param_1,"regulation"), !bVar2))
+    if ((bVar2 == false) || (bVar2 = bdJSONDeserializer::hasKey(json,"regulation"), !bVar2))
     goto LAB_143691066;
     bVar2 = true;
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  if (((bVar2) && (bVar2 = bdJSONDeserializer::getObject(param_1,"regulation",&local_30), bVar2)) &&
+  if (((bVar2) && (bVar2 = bdJSONDeserializer::getObject(json,"regulation",&local_30), bVar2)) &&
      (bVar2 = bdRegulation::deserializeFromJSON(&this->m_regulation,&local_30), bVar2)) {
     bVar2 = true;
   }

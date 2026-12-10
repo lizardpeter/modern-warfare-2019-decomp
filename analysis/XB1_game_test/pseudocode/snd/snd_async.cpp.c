@@ -22,7 +22,7 @@ void __cdecl SND_AsyncInit(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_BufferSND(SndCommandBuffer *param_1)
+void __cdecl SND_BufferSND(SndCommandBuffer *buffer)
 
 {
   short sVar1;
@@ -32,34 +32,34 @@ void __cdecl SND_BufferSND(SndCommandBuffer *param_1)
   int iVar5;
   uint uVar6;
   
-  if (param_1 == (SndCommandBuffer *)0x0) {
+  if (buffer == (SndCommandBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_async.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  iVar4 = param_1->used;
+  iVar4 = buffer->used;
   iVar5 = 0;
   uVar6 = 0;
   if (0 < iVar4) {
     do {
-      if (iVar4 < (int)((uint)*(ushort *)(param_1->data + (longlong)iVar5 + 6) + iVar5 + 8)) {
+      if (iVar4 < (int)((uint)*(ushort *)(buffer->data + (longlong)iVar5 + 6) + iVar5 + 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_async.cpp",0x6d,
                            ASSERT_TYPE_ASSERT,"(offset + header->size <= buffer->used)","%s");
       }
-      if (*(ushort *)(param_1->data + iVar5) != uVar6) {
+      if (*(ushort *)(buffer->data + iVar5) != uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_async.cpp",0x6e,
                            ASSERT_TYPE_ASSERT,"(header->sequence == sequence)","%s");
       }
       uVar6 = uVar6 + 1;
-      if (*(short *)(param_1->data + (longlong)iVar5 + 2) != 0x1539) {
+      if (*(short *)(buffer->data + (longlong)iVar5 + 2) != 0x1539) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_async.cpp",0x71,
                            ASSERT_TYPE_ASSERT,"(header->magic == 0x1539)","%s");
       }
-      uVar3 = SND_CommandSize((uint)*(ushort *)(param_1->data + (longlong)iVar5 + 4));
-      if (uVar3 != *(ushort *)(param_1->data + (longlong)iVar5 + 6)) {
+      uVar3 = SND_CommandSize((uint)*(ushort *)(buffer->data + (longlong)iVar5 + 4));
+      if (uVar3 != *(ushort *)(buffer->data + (longlong)iVar5 + 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_async.cpp",0x73,
                            ASSERT_TYPE_ASSERT,
@@ -67,14 +67,14 @@ void __cdecl SND_BufferSND(SndCommandBuffer *param_1)
                            "%s");
       }
       bVar2 = SND_GetProcessCommandFlag();
-      if ((bVar2) && (sVar1 = *(short *)(param_1->data + (longlong)iVar5 + 4), sVar1 != 0)) {
+      if ((bVar2) && (sVar1 = *(short *)(buffer->data + (longlong)iVar5 + 4), sVar1 != 0)) {
         if (sVar1 == 1) {
-          SNDL_AddBank(*(SndBank **)(param_1->data + (longlong)iVar5 + 8),
-                       (bool)param_1->data[(longlong)iVar5 + 0x10]);
+          SNDL_AddBank(*(SndBank **)(buffer->data + (longlong)iVar5 + 8),
+                       (bool)buffer->data[(longlong)iVar5 + 0x10]);
         }
         else if (sVar1 == 2) {
-          SNDL_RemoveBank(*(SndBank **)(param_1->data + (longlong)iVar5 + 8),
-                          (bool)param_1->data[(longlong)iVar5 + 0x10]);
+          SNDL_RemoveBank(*(SndBank **)(buffer->data + (longlong)iVar5 + 8),
+                          (bool)buffer->data[(longlong)iVar5 + 0x10]);
         }
         else if (sVar1 == 4) {
           SNDL_Shutdown();
@@ -83,12 +83,12 @@ void __cdecl SND_BufferSND(SndCommandBuffer *param_1)
           Com_PrintError(9,"SOUND invalid SND command %d");
         }
       }
-      iVar4 = param_1->used;
-      iVar5 = iVar5 + 8 + (uint)*(ushort *)(param_1->data + (longlong)iVar5 + 6);
+      iVar4 = buffer->used;
+      iVar5 = iVar5 + 8 + (uint)*(ushort *)(buffer->data + (longlong)iVar5 + 6);
     } while (iVar5 < iVar4);
   }
   if (iVar5 == iVar4) {
-    SND_QueuePutFreeBuffer(param_1->buffers,param_1);
+    SND_QueuePutFreeBuffer(buffer->buffers,buffer);
     return;
   }
                     /* WARNING: Subroutine does not return */

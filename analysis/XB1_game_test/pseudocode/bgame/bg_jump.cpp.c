@@ -41,7 +41,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Jump_GetJumpHeight(playerState_s *param_1)
+float __cdecl Jump_GetJumpHeight(playerState_s *ps)
 
 {
   undefined1 auVar1 [16];
@@ -54,7 +54,7 @@ float __cdecl Jump_GetJumpHeight(playerState_s *param_1)
   undefined1 auVar7 [64];
   
   pdVar2 = DCONST_DVARMPFLT_jump_height;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
     if (DCONST_DVARMPFLT_jump_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -64,7 +64,7 @@ float __cdecl Jump_GetJumpHeight(playerState_s *param_1)
     fVar5 = (pdVar2->current).value;
   }
   else {
-    pSVar4 = BG_GetSuitDef(param_1->suitIndex);
+    pSVar4 = BG_GetSuitDef(ps->suitIndex);
     fVar5 = pSVar4->jump_height;
   }
   pdVar2 = DCONST_DVARMPSPBOOL_jump_subsequentSlowdownEnable;
@@ -86,7 +86,7 @@ float __cdecl Jump_GetJumpHeight(playerState_s *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_jump_subsequentJumpScale);
-    auVar7._0_4_ = powf((pdVar3->current).value,(float)(param_1->jumpState).subsequentJump);
+    auVar7._0_4_ = powf((pdVar3->current).value,(float)(ps->jumpState).subsequentJump);
     pdVar2 = DCONST_DVARFLT_jump_subsequentMinScale;
     auVar7._4_60_ = extraout_var;
     auVar7 = ZEXT1664(auVar7._0_16_);
@@ -134,27 +134,27 @@ float __cdecl Jump_GetJumpHeightClassic(void)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_ClearState(pmove_t *param_1)
+void __cdecl Jump_ClearState(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  int iVar3;
+  playerState_s *ps;
+  bool bVar1;
+  int remainingTime;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x13);
-  if (bVar2) {
-    iVar3 = PM_GetSprintLeftRaw(param_1->weaponMap,ppVar1,(ppVar1->jumpState).jumpTime);
-    PM_SetSprintLeft(param_1->weaponMap,ppVar1,ppVar1->serverTime,iVar3);
+  ps = pm->ps;
+  bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
+  if (bVar1) {
+    remainingTime = PM_GetSprintLeftRaw(pm->weaponMap,ps,(ps->jumpState).jumpTime);
+    PM_SetSprintLeft(pm->weaponMap,ps,ps->serverTime,remainingTime);
   }
-  (ppVar1->pm_flags).m_flags[0] = (ppVar1->pm_flags).m_flags[0] & 0xfff7ffff;
-  (ppVar1->jumpState).jumpOriginZ = 0.0;
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0xfff7ffff;
+  (ps->jumpState).jumpOriginZ = 0.0;
   return;
 }
 
@@ -171,24 +171,24 @@ void __cdecl Jump_ClearState(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_Landed(pmove_t *param_1)
+void __cdecl Jump_Landed(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  int iVar3;
+  playerState_s *ps;
+  bool bVar1;
+  int remainingTime;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x13);
-  if (bVar2) {
-    iVar3 = PM_GetSprintLeftRaw(param_1->weaponMap,ppVar1,(ppVar1->jumpState).jumpTime);
-    PM_SetSprintLeft(param_1->weaponMap,ppVar1,ppVar1->serverTime,iVar3);
+  ps = pm->ps;
+  bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
+  if (bVar1) {
+    remainingTime = PM_GetSprintLeftRaw(pm->weaponMap,ps,(ps->jumpState).jumpTime);
+    PM_SetSprintLeft(pm->weaponMap,ps,ps->serverTime,remainingTime);
   }
   return;
 }
@@ -207,8 +207,7 @@ void __cdecl Jump_Landed(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl
-Jump_GetStepHeight(pmove_t *param_1,playerState_s *param_2,vec3_t *param_3,float *param_4)
+bool __cdecl Jump_GetStepHeight(pmove_t *pm,playerState_s *ps,vec3_t *origin,float *stepSize)
 
 {
   dvar_t *pdVar1;
@@ -218,23 +217,23 @@ Jump_GetStepHeight(pmove_t *param_1,playerState_s *param_2,vec3_t *param_3,float
   float fVar4;
   
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(ps->pm_flags.TestFlag( PMoveFlagsCommon::JUMPING ))",
                        "%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (stepSize == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(stepSize)","%s");
   }
-  this = &param_1->refFrame;
-  fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,param_3);
-  fVar4 = Jump_GetJumpHeight(param_2);
+  this = &pm->refFrame;
+  fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,origin);
+  fVar4 = Jump_GetJumpHeight(ps);
   pdVar1 = DCONST_DVARFLT_jump_stepSize;
-  if (fVar4 + (param_2->jumpState).jumpOriginZ <= fVar3) {
+  if (fVar4 + (ps->jumpState).jumpOriginZ <= fVar3) {
     bVar2 = false;
   }
   else {
@@ -244,15 +243,15 @@ Jump_GetStepHeight(pmove_t *param_1,playerState_s *param_2,vec3_t *param_3,float
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_jump_stepSize);
-    *param_4 = (float)(pdVar1->current).integer;
-    fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,param_3);
-    fVar3 = fVar3 + *param_4;
-    fVar4 = Jump_GetJumpHeight(param_2);
-    if (fVar4 + (param_2->jumpState).jumpOriginZ < fVar3) {
-      fVar3 = Jump_GetJumpHeight(param_2);
-      fVar3 = fVar3 + (param_2->jumpState).jumpOriginZ;
-      fVar4 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,param_3);
-      *param_4 = fVar3 - fVar4;
+    *stepSize = (float)(pdVar1->current).integer;
+    fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,origin);
+    fVar3 = fVar3 + *stepSize;
+    fVar4 = Jump_GetJumpHeight(ps);
+    if (fVar4 + (ps->jumpState).jumpOriginZ < fVar3) {
+      fVar3 = Jump_GetJumpHeight(ps);
+      fVar3 = fVar3 + (ps->jumpState).jumpOriginZ;
+      fVar4 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,origin);
+      *stepSize = fVar3 - fVar4;
     }
     bVar2 = true;
   }
@@ -272,7 +271,7 @@ Jump_GetStepHeight(pmove_t *param_1,playerState_s *param_2,vec3_t *param_3,float
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Jump_IsPlayerAboveMax(pmove_t *param_1,playerState_s *param_2)
+bool __cdecl Jump_IsPlayerAboveMax(pmove_t *pm,playerState_s *ps)
 
 {
   bool bVar1;
@@ -280,7 +279,7 @@ bool __cdecl Jump_IsPlayerAboveMax(pmove_t *param_1,playerState_s *param_2)
   float fVar3;
   
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x7e,
@@ -288,9 +287,9 @@ bool __cdecl Jump_IsPlayerAboveMax(pmove_t *param_1,playerState_s *param_2)
                        "%s");
   }
   fVar2 = WorldUpReferenceFrame::GetUpContribution
-                    ((WorldUpReferenceFrame *)&param_1->refFrame,&param_2->origin);
-  fVar3 = Jump_GetJumpHeight(param_2);
-  return fVar3 + (param_2->jumpState).jumpOriginZ <= fVar2;
+                    ((WorldUpReferenceFrame *)&pm->refFrame,&ps->origin);
+  fVar3 = Jump_GetJumpHeight(ps);
+  return fVar3 + (ps->jumpState).jumpOriginZ <= fVar2;
 }
 
 
@@ -307,13 +306,13 @@ bool __cdecl Jump_IsPlayerAboveMax(pmove_t *param_1,playerState_s *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_ActivateSlowdown(pmove_t *param_1,playerState_s *param_2)
+void __cdecl Jump_ActivateSlowdown(pmove_t *pm,playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   
-  if (param_2->pm_time == 0) {
-    (param_2->pm_flags).m_flags[0] = (param_2->pm_flags).m_flags[0] | 0x80000;
+  if (ps->pm_time == 0) {
+    (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] | 0x80000;
     pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
     if (DCONST_DVARINT_jump_landSlowDownTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -321,7 +320,7 @@ void __cdecl Jump_ActivateSlowdown(pmove_t *param_1,playerState_s *param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-    param_2->pm_time = (pdVar1->current).integer;
+    ps->pm_time = (pdVar1->current).integer;
   }
   return;
 }
@@ -343,7 +342,7 @@ void __cdecl Jump_ActivateSlowdown(pmove_t *param_1,playerState_s *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_ApplySlowdown(pmove_t *param_1,playerState_s *param_2)
+void __cdecl Jump_ApplySlowdown(pmove_t *pm,playerState_s *ps)
 
 {
   dvar_t *pdVar1;
@@ -352,7 +351,7 @@ void __cdecl Jump_ApplySlowdown(pmove_t *param_1,playerState_s *param_2)
   float fVar4;
   
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -367,17 +366,17 @@ void __cdecl Jump_ApplySlowdown(pmove_t *param_1,playerState_s *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-  if ((pdVar1->current).integer < param_2->pm_time) {
-    Jump_ClearState(param_1);
+  if ((pdVar1->current).integer < ps->pm_time) {
+    Jump_ClearState(pm);
     pdVar1 = DCONST_DVARFLT_jump_landSlowDownVelocity;
   }
   else {
-    if (param_2->pm_time != 0) goto LAB_140ff1079;
+    if (ps->pm_time != 0) goto LAB_140ff1079;
     fVar4 = WorldUpReferenceFrame::GetUpContribution
-                      ((WorldUpReferenceFrame *)&param_1->refFrame,&param_2->origin);
+                      ((WorldUpReferenceFrame *)&pm->refFrame,&ps->origin);
     pdVar2 = DCONST_DVARINT_jump_landHigherSlowDownTime;
     pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
-    if (fVar4 < (param_2->jumpState).jumpOriginZ + 18.0) {
+    if (fVar4 < (ps->jumpState).jumpOriginZ + 18.0) {
       if (DCONST_DVARINT_jump_landSlowDownTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -385,7 +384,7 @@ void __cdecl Jump_ApplySlowdown(pmove_t *param_1,playerState_s *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-      param_2->pm_time = (pdVar1->current).integer;
+      ps->pm_time = (pdVar1->current).integer;
       pdVar1 = DCONST_DVARFLT_jump_landSlowDownVelocity;
     }
     else {
@@ -396,7 +395,7 @@ void __cdecl Jump_ApplySlowdown(pmove_t *param_1,playerState_s *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landHigherSlowDownTime);
-      param_2->pm_time = (pdVar2->current).integer;
+      ps->pm_time = (pdVar2->current).integer;
       pdVar1 = DCONST_DVARFLT_jump_landHigherSlowDownVelocity;
     }
   }
@@ -408,11 +407,11 @@ void __cdecl Jump_ApplySlowdown(pmove_t *param_1,playerState_s *param_2)
   Dvar_CheckFrontendServerThread(pdVar1);
   fVar4 = (pdVar1->current).value;
 LAB_140ff1079:
-  bVar3 = Jump_IsJumpSlowDownEnabled(param_2);
+  bVar3 = Jump_IsJumpSlowDownEnabled(ps);
   if (bVar3) {
-    (param_2->velocity).v[0] = fVar4 * (param_2->velocity).v[0];
-    (param_2->velocity).v[1] = fVar4 * (param_2->velocity).v[1];
-    (param_2->velocity).v[2] = fVar4 * (param_2->velocity).v[2];
+    (ps->velocity).v[0] = fVar4 * (ps->velocity).v[0];
+    (ps->velocity).v[1] = fVar4 * (ps->velocity).v[1];
+    (ps->velocity).v[2] = fVar4 * (ps->velocity).v[2];
   }
   return;
 }
@@ -442,13 +441,13 @@ LAB_140ff1079:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl Jump_IsJumpSlowDownEnabled(playerState_s *param_1)
+bool __cdecl Jump_IsJumpSlowDownEnabled(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   SuitDef *pSVar2;
   
-  pSVar2 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
   pdVar1 = DCONST_DVARMPBOOL_jump_slowdownEnable;
   if (pSVar2->jump_slowdownEnable != false) {
     if (DCONST_DVARMPBOOL_jump_slowdownEnable == (dvar_t *)0x0) {
@@ -474,7 +473,7 @@ bool __cdecl Jump_IsJumpSlowDownEnabled(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Jump_GetSlowdownFriction(playerState_s *param_1)
+float __cdecl Jump_GetSlowdownFriction(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
@@ -483,7 +482,7 @@ float __cdecl Jump_GetSlowdownFriction(playerState_s *param_1)
   float fVar4;
   
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -497,14 +496,14 @@ float __cdecl Jump_GetSlowdownFriction(playerState_s *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-  if ((pdVar1->current).integer < param_1->pm_time) {
+  if ((pdVar1->current).integer < ps->pm_time) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,
                        "(ps->pm_time <= Dvar_GetInt_Internal_DebugName( DCONST_DVARINT_jump_landSlowDownTime, \"jump_landSlowDownTime\" ))"
                        ,"%s");
   }
-  bVar3 = Jump_IsJumpSlowDownEnabled(param_1);
+  bVar3 = Jump_IsJumpSlowDownEnabled(ps);
   pdVar1 = DCONST_DVARFLT_jump_landSlowDownFriction;
   if (bVar3) {
     if (DCONST_DVARFLT_jump_landSlowDownFriction == (dvar_t *)0x0) {
@@ -522,7 +521,7 @@ float __cdecl Jump_GetSlowdownFriction(playerState_s *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
     pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
-    if (param_1->pm_time < (pdVar2->current).integer + -100) {
+    if (ps->pm_time < (pdVar2->current).integer + -100) {
       if (DCONST_DVARINT_jump_landSlowDownTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -530,8 +529,8 @@ float __cdecl Jump_GetSlowdownFriction(playerState_s *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-      fVar4 = ((fVar4 - 1.0) * (float)param_1->pm_time) / (float)((pdVar1->current).integer + -100)
-              + 1.0;
+      fVar4 = ((fVar4 - 1.0) * (float)ps->pm_time) / (float)((pdVar1->current).integer + -100) + 1.0
+      ;
     }
   }
   else {
@@ -554,25 +553,25 @@ float __cdecl Jump_GetSlowdownFriction(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl Jump_ReduceFriction(pmove_t *param_1,playerState_s *param_2)
+float __cdecl Jump_ReduceFriction(pmove_t *pm,playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   float fVar3;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",200,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0xc9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -586,11 +585,11 @@ float __cdecl Jump_ReduceFriction(pmove_t *param_1,playerState_s *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-  if (param_2->pm_time <= (pdVar1->current).integer) {
-    fVar3 = Jump_GetSlowdownFriction(param_2);
+  if (ps->pm_time <= (pdVar1->current).integer) {
+    fVar3 = Jump_GetSlowdownFriction(ps);
     return fVar3;
   }
-  Jump_ClearState(param_1);
+  Jump_ClearState(pm);
   return 1.0;
 }
 
@@ -607,7 +606,7 @@ float __cdecl Jump_ReduceFriction(pmove_t *param_1,playerState_s *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_ClampVelocity(pmove_t *param_1,playerState_s *param_2,vec3_t *param_3)
+void __cdecl Jump_ClampVelocity(pmove_t *pm,playerState_s *ps,vec3_t *origin)
 
 {
   bool bVar1;
@@ -616,25 +615,23 @@ void __cdecl Jump_ClampVelocity(pmove_t *param_1,playerState_s *param_2,vec3_t *
   float fVar3;
   
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(ps->pm_flags.TestFlag( PMoveFlagsCommon::JUMPING ))",
                        "%s");
   }
-  this = &param_1->refFrame;
-  fVar2 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&param_2->origin);
-  fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,param_3);
+  this = &pm->refFrame;
+  fVar2 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&ps->origin);
+  fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,origin);
   if (0.0 < fVar2 - fVar3) {
-    fVar2 = Jump_GetJumpHeight(param_2);
-    fVar2 = fVar2 + (param_2->jumpState).jumpOriginZ;
-    fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&param_2->origin)
-    ;
+    fVar2 = Jump_GetJumpHeight(ps);
+    fVar2 = fVar2 + (ps->jumpState).jumpOriginZ;
+    fVar3 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&ps->origin);
     if (0.1 <= fVar2 - fVar3) {
-      fVar3 = SQRT((float)param_2->gravity * (fVar2 - fVar3) * 2.0);
-      fVar2 = WorldUpReferenceFrame::GetUpContribution
-                        ((WorldUpReferenceFrame *)this,&param_2->velocity);
+      fVar3 = SQRT((float)ps->gravity * (fVar2 - fVar3) * 2.0);
+      fVar2 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&ps->velocity);
       if (fVar2 <= fVar3) {
         return;
       }
@@ -642,8 +639,7 @@ void __cdecl Jump_ClampVelocity(pmove_t *param_1,playerState_s *param_2,vec3_t *
     else {
       fVar3 = 0.0;
     }
-    WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,fVar3,&param_2->velocity)
-    ;
+    WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,fVar3,&ps->velocity);
   }
   return;
 }
@@ -658,7 +654,7 @@ void __cdecl Jump_ClampVelocity(pmove_t *param_1,playerState_s *param_2,vec3_t *
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Jump_GetLandFactor(playerState_s *param_1)
+float __cdecl Jump_GetLandFactor(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
@@ -667,7 +663,7 @@ float __cdecl Jump_GetLandFactor(playerState_s *param_1)
   float fVar4;
   
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -681,14 +677,14 @@ float __cdecl Jump_GetLandFactor(playerState_s *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-  if ((pdVar1->current).integer < param_1->pm_time) {
+  if ((pdVar1->current).integer < ps->pm_time) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,
                        "(ps->pm_time <= Dvar_GetInt_Internal_DebugName( DCONST_DVARINT_jump_landSlowDownTime, \"jump_landSlowDownTime\" ))"
                        ,"%s");
   }
-  bVar3 = Jump_IsJumpSlowDownEnabled(param_1);
+  bVar3 = Jump_IsJumpSlowDownEnabled(ps);
   pdVar1 = DCONST_DVARFLT_jump_landSlowDownLandJumpFactor;
   if (bVar3) {
     if (DCONST_DVARFLT_jump_landSlowDownLandJumpFactor == (dvar_t *)0x0) {
@@ -706,7 +702,7 @@ float __cdecl Jump_GetLandFactor(playerState_s *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
     pdVar1 = DCONST_DVARINT_jump_landSlowDownTime;
-    if (param_1->pm_time < (pdVar2->current).integer + -100) {
+    if (ps->pm_time < (pdVar2->current).integer + -100) {
       if (DCONST_DVARINT_jump_landSlowDownTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -714,8 +710,8 @@ float __cdecl Jump_GetLandFactor(playerState_s *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-      fVar4 = ((fVar4 - 1.0) * (float)param_1->pm_time) / (float)((pdVar1->current).integer + -100)
-              + 1.0;
+      fVar4 = ((fVar4 - 1.0) * (float)ps->pm_time) / (float)((pdVar1->current).integer + -100) + 1.0
+      ;
     }
   }
   else {
@@ -755,42 +751,42 @@ float __cdecl Jump_GetLandFactor(playerState_s *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Jump_GetVelocity(pmove_t *param_1,float param_2)
+float __cdecl Jump_GetVelocity(pmove_t *pm,float height)
 
 {
   int iVar1;
-  playerState_s *ppVar2;
-  undefined1 auVar3 [16];
+  playerState_s *ps;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  SuitDef *pSVar7;
-  int iVar8;
-  float fVar9;
+  bool bVar5;
+  SuitDef *pSVar6;
+  int iVar7;
+  float fVar8;
   undefined1 in_register_00001244 [60];
-  float fVar10;
-  undefined1 auVar11 [64];
+  float fVar9;
+  undefined1 auVar10 [64];
   
-  auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_2;
-  auVar11 = ZEXT1664(auVar11._0_16_);
-  if (param_1 == (pmove_t *)0x0) {
+  auVar10._4_60_ = in_register_00001244;
+  auVar10._0_4_ = height;
+  auVar10 = ZEXT1664(auVar10._0_16_);
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 != (playerState_s *)0x0) {
-    bVar6 = Leap_ShouldSprintLeap(param_1);
-    pdVar4 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
-    if (bVar6) {
-      iVar8 = (ppVar2->sprintState).lastSprintStart;
-      iVar1 = (ppVar2->leapState).lastLandTime;
-      fVar10 = 1.0;
-      if (iVar8 <= iVar1) {
-        iVar8 = iVar1;
+  ps = pm->ps;
+  if (ps != (playerState_s *)0x0) {
+    bVar5 = Leap_ShouldSprintLeap(pm);
+    pdVar3 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
+    if (bVar5) {
+      iVar7 = (ps->sprintState).lastSprintStart;
+      iVar1 = (ps->leapState).lastLandTime;
+      fVar9 = 1.0;
+      if (iVar7 <= iVar1) {
+        iVar7 = iVar1;
       }
-      iVar8 = (param_1->cmd).serverTime - iVar8;
+      iVar7 = (pm->cmd).serverTime - iVar7;
       if (DCONST_DVARMPINT_sprintLeap_minSprintTimeMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -798,8 +794,8 @@ float __cdecl Jump_GetVelocity(pmove_t *param_1,float param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_sprintLeap_minSprintTimeMs);
-      pdVar5 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
-      if (iVar8 <= (pdVar4->current).integer) {
+      pdVar4 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
+      if (iVar7 <= (pdVar3->current).integer) {
         if (DCONST_DVARMPINT_sprintLeap_minSprintTimeMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -807,18 +803,18 @@ float __cdecl Jump_GetVelocity(pmove_t *param_1,float param_2)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_sprintLeap_minSprintTimeMs);
-        fVar10 = (float)iVar8 / (float)(pdVar5->current).integer;
+        fVar9 = (float)iVar7 / (float)(pdVar4->current).integer;
       }
-      (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] | 0x80000000;
-      pSVar7 = BG_GetSuitDef(ppVar2->suitIndex);
-      auVar3 = vmaxss_avx(ZEXT416((uint)(fVar10 * pSVar7->sprintLeap_height)),auVar11._0_16_);
-      auVar11 = ZEXT1664(auVar3);
+      (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] | 0x80000000;
+      pSVar6 = BG_GetSuitDef(ps->suitIndex);
+      auVar2 = vmaxss_avx(ZEXT416((uint)(fVar9 * pSVar6->sprintLeap_height)),auVar10._0_16_);
+      auVar10 = ZEXT1664(auVar2);
     }
-    fVar10 = (float)ppVar2->gravity * auVar11._0_4_ * 2.0;
-    bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x13);
-    pdVar4 = DCONST_DVARINT_jump_landSlowDownTime;
-    if (bVar6) {
+    fVar9 = (float)ps->gravity * auVar10._0_4_ * 2.0;
+    bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
+    pdVar3 = DCONST_DVARINT_jump_landSlowDownTime;
+    if (bVar5) {
       if (DCONST_DVARINT_jump_landSlowDownTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -826,17 +822,17 @@ float __cdecl Jump_GetVelocity(pmove_t *param_1,float param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_landSlowDownTime);
-      if (ppVar2->pm_time <= (pdVar4->current).integer) {
-        fVar9 = Jump_GetLandFactor(ppVar2);
-        if (fVar9 == 0.0) {
+      if (ps->pm_time <= (pdVar3->current).integer) {
+        fVar8 = Jump_GetLandFactor(ps);
+        if (fVar8 == 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",300,
                              ASSERT_TYPE_ASSERT,"(factor)","%s");
         }
-        fVar10 = fVar10 / fVar9;
+        fVar9 = fVar9 / fVar8;
       }
     }
-    return SQRT(fVar10);
+    return SQRT(fVar9);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x10f,
@@ -856,16 +852,16 @@ float __cdecl Jump_GetVelocity(pmove_t *param_1,float param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_SetTime(pmove_t *param_1)
+void __cdecl Jump_SetTime(pmove_t *pm)
 
 {
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  (param_1->ps->jumpState).jumpTime = (param_1->cmd).serverTime;
-  param_1->m_flags = param_1->m_flags & 0xfffffffd;
+  (pm->ps->jumpState).jumpTime = (pm->cmd).serverTime;
+  pm->m_flags = pm->m_flags & 0xfffffffd;
   return;
 }
 
@@ -883,19 +879,19 @@ void __cdecl Jump_SetTime(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_Update(pmove_t *param_1)
+void __cdecl Jump_Update(pmove_t *pm)
 
 {
   playerState_s *ppVar1;
   dvar_t *pdVar2;
   
   pdVar2 = DCONST_DVARINT_jump_subsequentSlowdownTime;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x141,
@@ -907,7 +903,7 @@ void __cdecl Jump_Update(pmove_t *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_subsequentSlowdownTime);
-  if ((ppVar1->jumpState).jumpTime + (pdVar2->current).integer < (param_1->cmd).serverTime) {
+  if ((ppVar1->jumpState).jumpTime + (pdVar2->current).integer < (pm->cmd).serverTime) {
     (ppVar1->jumpState).subsequentJump = 0;
   }
   return;
@@ -948,72 +944,72 @@ void __cdecl Jump_Update(pmove_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl Jump_Start(pmove_t *param_1,pml_t *param_2,float param_3)
+bool __cdecl Jump_Start(pmove_t *pm,pml_t *pml,float height)
 
 {
   ushort uVar1;
   int iVar2;
-  playerState_s *ppVar3;
-  undefined1 auVar4 [16];
+  playerState_s *ps;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  SuitDef *pSVar8;
-  Weapon *pWVar9;
-  int iVar10;
+  bool bVar6;
+  SuitDef *pSVar7;
+  Weapon *pWVar8;
+  int iVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_b8 [32];
   WorldUpReferenceFrame local_78;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ground == (BgGroundState *)0x0) {
+  if (pm->ground == (BgGroundState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(pm->ground)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar7 = Leap_ShouldSprintLeap(param_1);
-  fVar11 = Jump_GetVelocity(param_1,param_3);
-  param_1->ground->groundPlane = false;
-  PM_SetAlmostGroundPlane(param_1,false);
-  param_1->ground->walking = false;
-  ppVar3->groundEntityNum = 0x7ff;
-  (param_1->ps->jumpState).jumpTime = (param_1->cmd).serverTime;
-  param_1->m_flags = param_1->m_flags & 0xfffffffd;
-  Jump_UpdateFallTime(param_1,ppVar3);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,ppVar3,param_1->m_bgHandler);
-  fVar12 = WorldUpReferenceFrame::GetUpContribution(&local_78,&ppVar3->origin);
-  (ppVar3->jumpState).jumpOriginZ = fVar12;
-  WorldUpReferenceFrame::SetUpContribution(&local_78,fVar11,&ppVar3->velocity);
-  pdVar5 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
-  if (bVar7) {
-    iVar2 = (ppVar3->leapState).lastLandTime;
-    iVar10 = (ppVar3->sprintState).lastSprintStart;
-    fVar11 = 1.0;
-    if (iVar10 <= iVar2) {
-      iVar10 = iVar2;
+  bVar6 = Leap_ShouldSprintLeap(pm);
+  fVar10 = Jump_GetVelocity(pm,height);
+  pm->ground->groundPlane = false;
+  PM_SetAlmostGroundPlane(pm,false);
+  pm->ground->walking = false;
+  ps->groundEntityNum = 0x7ff;
+  (pm->ps->jumpState).jumpTime = (pm->cmd).serverTime;
+  pm->m_flags = pm->m_flags & 0xfffffffd;
+  Jump_UpdateFallTime(pm,ps);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,ps,pm->m_bgHandler);
+  fVar11 = WorldUpReferenceFrame::GetUpContribution(&local_78,&ps->origin);
+  (ps->jumpState).jumpOriginZ = fVar11;
+  WorldUpReferenceFrame::SetUpContribution(&local_78,fVar10,&ps->velocity);
+  pdVar4 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
+  if (bVar6) {
+    iVar2 = (ps->leapState).lastLandTime;
+    iVar9 = (ps->sprintState).lastSprintStart;
+    fVar10 = 1.0;
+    if (iVar9 <= iVar2) {
+      iVar9 = iVar2;
     }
-    iVar10 = (param_1->cmd).serverTime - iVar10;
+    iVar9 = (pm->cmd).serverTime - iVar9;
     if (DCONST_DVARMPINT_sprintLeap_minSprintTimeMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_sprintLeap_minSprintTimeMs);
-    pdVar6 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
-    if (iVar10 <= (pdVar5->current).integer) {
+    pdVar5 = DCONST_DVARMPINT_sprintLeap_minSprintTimeMs;
+    if (iVar9 <= (pdVar4->current).integer) {
       if (DCONST_DVARMPINT_sprintLeap_minSprintTimeMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1021,37 +1017,36 @@ bool __cdecl Jump_Start(pmove_t *param_1,pml_t *param_2,float param_3)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_sprintLeap_minSprintTimeMs);
-      fVar11 = (float)iVar10 / (float)(pdVar6->current).integer;
+      fVar10 = (float)iVar9 / (float)(pdVar5->current).integer;
     }
-    pSVar8 = BG_GetSuitDef(ppVar3->suitIndex);
-    fVar11 = fVar11 * pSVar8->sprintLeap_forwardVelocityScale + 1.0;
-    fVar12 = WorldUpReferenceFrame::GetUpContribution
-                       ((WorldUpReferenceFrame *)&param_1->refFrame,&ppVar3->velocity);
-    (ppVar3->velocity).v[0] = fVar11 * (ppVar3->velocity).v[0];
-    (ppVar3->velocity).v[1] = fVar11 * (ppVar3->velocity).v[1];
-    (ppVar3->velocity).v[2] = fVar11 * (ppVar3->velocity).v[2];
+    pSVar7 = BG_GetSuitDef(ps->suitIndex);
+    fVar10 = fVar10 * pSVar7->sprintLeap_forwardVelocityScale + 1.0;
+    fVar11 = WorldUpReferenceFrame::GetUpContribution
+                       ((WorldUpReferenceFrame *)&pm->refFrame,&ps->velocity);
+    (ps->velocity).v[0] = fVar10 * (ps->velocity).v[0];
+    (ps->velocity).v[1] = fVar10 * (ps->velocity).v[1];
+    (ps->velocity).v[2] = fVar10 * (ps->velocity).v[2];
     WorldUpReferenceFrame::SetUpContribution
-              ((WorldUpReferenceFrame *)&param_1->refFrame,fVar12,&ppVar3->velocity);
+              ((WorldUpReferenceFrame *)&pm->refFrame,fVar11,&ps->velocity);
   }
-  pdVar5 = DCONST_DVARMPSPBOOL_jump_subsequentSlowdownEnable;
+  pdVar4 = DCONST_DVARMPSPBOOL_jump_subsequentSlowdownEnable;
   if (DCONST_DVARMPSPBOOL_jump_subsequentSlowdownEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_jump_subsequentSlowdownEnable);
-  if (((pdVar5->current).enabled != false) &&
-     (iVar2 = (ppVar3->jumpState).subsequentJump, iVar2 < 7)) {
-    (ppVar3->jumpState).subsequentJump = iVar2 + 1;
+  if (((pdVar4->current).enabled != false) && (iVar2 = (ps->jumpState).subsequentJump, iVar2 < 7)) {
+    (ps->jumpState).subsequentJump = iVar2 + 1;
   }
-  (ppVar3->pm_flags).m_flags[0] = (ppVar3->pm_flags).m_flags[0] & 0xffffcfff;
-  (ppVar3->pm_flags).m_flags[0] = (ppVar3->pm_flags).m_flags[0] | 0x80000;
-  ppVar3->pm_time = 0;
-  (ppVar3->sprintState).sprintButtonUpRequired = 0;
-  pWVar9 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar3);
-  BG_UsingAlternate(ppVar3);
-  pdVar5 = DCONST_DVARFLT_jump_spreadAdd;
-  uVar1 = pWVar9->weaponIdx;
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0xffffcfff;
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] | 0x80000;
+  ps->pm_time = 0;
+  (ps->sprintState).sprintButtonUpRequired = 0;
+  pWVar8 = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+  BG_UsingAlternate(ps);
+  pdVar4 = DCONST_DVARFLT_jump_spreadAdd;
+  uVar1 = pWVar8->weaponIdx;
   if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -1070,12 +1065,12 @@ bool __cdecl Jump_Start(pmove_t *param_1,pml_t *param_2,float param_3)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_jump_spreadAdd);
-    auVar4 = vminss_avx(ZEXT416((uint)((pdVar5->current).value + (ppVar3->weapCommon).aimSpreadScale
-                                      )),ZEXT416(0x437f0000));
-    (ppVar3->weapCommon).aimSpreadScale = auVar4._0_4_;
+    auVar3 = vminss_avx(ZEXT416((uint)((pdVar4->current).value + (ps->weapCommon).aimSpreadScale)),
+                        ZEXT416(0x437f0000));
+    (ps->weapCommon).aimSpreadScale = auVar3._0_4_;
   }
-  PM_Skydive_OnJump(param_1,param_2);
-  return bVar7;
+  PM_Skydive_OnJump(pm,pml);
+  return bVar6;
 }
 
 
@@ -1086,20 +1081,20 @@ bool __cdecl Jump_Start(pmove_t *param_1,pml_t *param_2,float param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Jump_InJumpDebounce(playerState_s *param_1,usercmd_s *param_2)
+bool __cdecl Jump_InJumpDebounce(playerState_s *ps,usercmd_s *cmd)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x1ac,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  return param_2->serverTime - (param_1->jumpState).jumpTime < 500;
+  return cmd->serverTime - (ps->jumpState).jumpTime < 500;
 }
 
 
@@ -1118,30 +1113,30 @@ bool __cdecl Jump_InJumpDebounce(playerState_s *param_1,usercmd_s *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
-bool __cdecl Jump_Check(pmove_t *param_1,pml_t *param_2)
+bool __cdecl Jump_Check(pmove_t *pm,pml_t *pml)
 
 {
   usercmd_s *puVar1;
-  int iVar2;
-  playerState_s *ppVar3;
-  BgWeaponMap *pBVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  bool bVar7;
-  EffectiveStance EVar8;
-  uint uVar9;
-  Weapon *pWVar10;
-  PlayerAnimScriptEventType PVar11;
-  float fVar12;
+  int time;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  dvar_t *pdVar2;
+  bool bVar3;
+  bool bVar4;
+  EffectiveStance EVar5;
+  uint uVar6;
+  Weapon *r_weapon;
+  PlayerAnimScriptEventType event;
+  float height;
   
-  pdVar5 = DVARBOOL_killswitch_weapon_inspect_on_jump;
-  if (param_1 == (pmove_t *)0x0) {
+  pdVar2 = DVARBOOL_killswitch_weapon_inspect_on_jump;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1152,47 +1147,47 @@ bool __cdecl Jump_Check(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_weapon_inspect_on_jump);
-  if (((pdVar5->current).enabled != false) &&
-     (bVar6 = Com_GameMode_SupportsFeature(WEAPON_INSPECT), bVar6)) {
-    pWVar10 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar3);
-    bVar6 = BG_UseLeftTriggerAltFireMode(pWVar10);
-    if (bVar6) {
-      if ((ppVar3 == (playerState_s *)0x0) ||
-         (bVar6 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(&(ppVar3->weapCommon).weapFlags,ACTIVE,0x1d), !bVar6)) {
-        bVar6 = false;
+  if (((pdVar2->current).enabled != false) &&
+     (bVar3 = Com_GameMode_SupportsFeature(WEAPON_INSPECT), bVar3)) {
+    r_weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+    bVar3 = BG_UseLeftTriggerAltFireMode(r_weapon);
+    if (bVar3) {
+      if ((ps == (playerState_s *)0x0) ||
+         (bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x1d), !bVar3)) {
+        bVar3 = false;
       }
       else {
-        bVar6 = true;
+        bVar3 = true;
       }
     }
     else {
-      bVar6 = BG_UsingAlternate(ppVar3);
+      bVar3 = BG_UsingAlternate(ps);
     }
-    bVar6 = BG_GetWeaponInspectEnabled(pWVar10,bVar6);
-    if (bVar6) {
+    bVar3 = BG_GetWeaponInspectEnabled(r_weapon,bVar3);
+    if (bVar3) {
       return false;
     }
   }
-  if (((ppVar3->vehicleState).entity == 0x7ff) &&
-     (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x1a), !bVar6)) {
-    puVar1 = &param_1->cmd;
+  if (((ps->vehicleState).entity == 0x7ff) &&
+     (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,0x1a), !bVar3)) {
+    puVar1 = &pm->cmd;
     if (puVar1 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x1ad,
                          ASSERT_TYPE_ASSERT,"(cmd)","%s");
     }
-    if (((499 < (param_1->cmd).serverTime - (ppVar3->jumpState).jumpTime) &&
-        (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0xf), !bVar6)) &&
-       (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,5), !bVar6)) {
-      bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&ppVar3->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
-      if (bVar6) {
-        bVar6 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
-        if (!bVar6) {
+    if (((499 < (pm->cmd).serverTime - (ps->jumpState).jumpTime) &&
+        (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                 ::TestFlagInternal(&ps->pm_flags,ACTIVE,0xf), !bVar3)) &&
+       (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&ps->pm_flags,ACTIVE,5), !bVar3)) {
+      bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(&ps->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
+      if (bVar3) {
+        bVar3 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
+        if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9d2,
                              ASSERT_TYPE_ASSERT,
@@ -1201,76 +1196,74 @@ bool __cdecl Jump_Check(pmove_t *param_1,pml_t *param_2)
         }
       }
       else {
-        bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x2a);
-        if ((bVar6) && ((ppVar3->groundRefEnt == 0x7ff || (ppVar3->groundRefEnt == 0)))) {
-          bVar6 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
-          if (!bVar6) {
+        bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&ps->pm_flags,ACTIVE,0x2a);
+        if ((bVar3) && ((ps->groundRefEnt == 0x7ff || (ps->groundRefEnt == 0)))) {
+          bVar3 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
+          if (!bVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa0f,
                                ASSERT_TYPE_ASSERT,
                                "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ZEROG ))"
                                ,"%s");
           }
-          bVar6 = BG_IsPlayerZeroGWalking(ppVar3);
-          if (!bVar6) {
+          bVar3 = BG_IsPlayerZeroGWalking(ps);
+          if (!bVar3) {
             return false;
           }
         }
-        if (((ppVar3->pm_type < 7) && (bVar6 = BG_ContextMount_IsActive(ppVar3), !bVar6)) &&
-           (iVar2 = (param_1->cmd).serverTime, (ppVar3->mountState).endTime != iVar2)) {
-          bVar6 = false;
-          bVar7 = Slide_CanDoLateSlideJump(ppVar3,iVar2);
-          if ((bVar7) && (bVar7 = PM_CanStand(ppVar3,param_1,true), bVar7)) {
-            bVar6 = true;
+        if (((ps->pm_type < 7) && (bVar3 = BG_ContextMount_IsActive(ps), !bVar3)) &&
+           (time = (pm->cmd).serverTime, (ps->mountState).endTime != time)) {
+          bVar3 = false;
+          bVar4 = Slide_CanDoLateSlideJump(ps,time);
+          if ((bVar4) && (bVar4 = PM_CanStand(ps,pm,true), bVar4)) {
+            bVar3 = true;
           }
           else {
-            EVar8 = PM_GetEffectiveStance(ppVar3);
-            if ((EVar8 != PM_EFF_STANCE_DEFAULT) &&
-               (bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                        ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x1d), !bVar7)) {
+            EVar5 = PM_GetEffectiveStance(ps);
+            if ((EVar5 != PM_EFF_STANCE_DEFAULT) &&
+               (bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                        ::TestFlagInternal(&ps->pm_flags,ACTIVE,0x1d), !bVar4)) {
               return false;
             }
           }
           if ((puVar1->buttons >> 8 & 1) != 0) {
-            if (bVar6) {
-              Slide_ScaleVelocityBeforeJump(ppVar3);
+            if (bVar3) {
+              Slide_ScaleVelocityBeforeJump(ps);
               BG_AddPredictableEventToPlayerstate
-                        (EV_STANCE_FORCE_STAND,0,(param_1->cmd).serverTime,param_1->weaponMap,ppVar3
-                        );
+                        (EV_STANCE_FORCE_STAND,0,(pm->cmd).serverTime,pm->weaponMap,ps);
             }
-            else if (((uint)(param_1->oldcmd).buttons >> 8 & 1) != 0) {
+            else if (((uint)(pm->oldcmd).buttons >> 8 & 1) != 0) {
               puVar1->buttons = puVar1->buttons & 0xfffffffffffffeff;
               return false;
             }
-            fVar12 = Jump_GetJumpHeight(ppVar3);
-            bVar6 = Jump_Start(param_1,param_2,fVar12);
-            pBVar4 = param_1->weaponMap;
-            uVar9 = PM_GroundSurfaceType(param_1);
-            if (uVar9 != 0) {
-              uVar9 = BG_PackFootstepEventParm(pBVar4,ppVar3,uVar9,FOOTSTEP_ACTION_TYPE_STEP,false);
-              BG_AddPredictableEventToPlayerstate
-                        (EV_JUMP,uVar9,(param_1->cmd).serverTime,pBVar4,ppVar3);
+            height = Jump_GetJumpHeight(ps);
+            bVar3 = Jump_Start(pm,pml,height);
+            weaponMap = pm->weaponMap;
+            uVar6 = PM_GroundSurfaceType(pm);
+            if (uVar6 != 0) {
+              uVar6 = BG_PackFootstepEventParm(weaponMap,ps,uVar6,FOOTSTEP_ACTION_TYPE_STEP,false);
+              BG_AddPredictableEventToPlayerstate(EV_JUMP,uVar6,(pm->cmd).serverTime,weaponMap,ps);
             }
-            bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                    ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-            if (bVar7) {
-              PM_Jump_PushOffLadder(param_1,ppVar3,param_2);
+            bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                    ::TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+            if (bVar4) {
+              PM_Jump_PushOffLadder(pm,ps,pml);
             }
-            bVar7 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-            if (bVar7) {
-              PM_SetJumpStrafeCondition(param_1);
-              if (bVar6) {
-                PVar11 = ANIM_ET_JUMP_LEAP;
+            bVar4 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+            if (bVar4) {
+              PM_SetJumpStrafeCondition(pm);
+              if (bVar3) {
+                event = ANIM_ET_JUMP_LEAP;
               }
               else {
-                bVar6 = PlayerASM_IsEnabled();
-                if ((bVar6) || (PVar11 = ANIM_ET_JUMPBK, -1 < (param_1->cmd).forwardmove)) {
-                  PVar11 = ANIM_ET_JUMP;
+                bVar3 = PlayerASM_IsEnabled();
+                if ((bVar3) || (event = ANIM_ET_JUMPBK, -1 < (pm->cmd).forwardmove)) {
+                  event = ANIM_ET_JUMP;
                 }
               }
-              BG_AnimScriptEvent(param_1->m_bgHandler,ppVar3,PVar11,0,1,&param_2->holdrand);
-              BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar3,AISTATE_COMBAT,ANIM_MT_AIR,0,0);
+              BG_AnimScriptEvent(pm->m_bgHandler,ps,event,0,1,&pml->holdrand);
+              BG_AnimScriptAnimation(pm->m_bgHandler,ps,AISTATE_COMBAT,ANIM_MT_AIR,0,0);
             }
             return true;
           }
@@ -1296,7 +1289,7 @@ bool __cdecl Jump_Check(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Jump_CanDoLateJump(pmove_t *param_1)
+bool __cdecl Jump_CanDoLateJump(pmove_t *pm)
 
 {
   int iVar1;
@@ -1307,12 +1300,12 @@ bool __cdecl Jump_CanDoLateJump(pmove_t *param_1)
   bool bVar6;
   
   pdVar5 = DCONST_DVARINT_jump_lateJumpMinMantleFallDelta;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
+  ppVar3 = pm->ps;
   if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x252,
@@ -1337,7 +1330,7 @@ bool __cdecl Jump_CanDoLateJump(pmove_t *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_lateJumpGraceMs);
-    bVar6 = (param_1->cmd).serverTime - iVar1 < (pdVar4->current).integer;
+    bVar6 = (pm->cmd).serverTime - iVar1 < (pdVar4->current).integer;
   }
   return bVar6;
 }
@@ -1357,7 +1350,7 @@ bool __cdecl Jump_CanDoLateJump(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_HandleLateJump(pmove_t *param_1,pml_t *param_2)
+void __cdecl Jump_HandleLateJump(pmove_t *pm,pml_t *pml)
 
 {
   int iVar1;
@@ -1366,28 +1359,28 @@ void __cdecl Jump_HandleLateJump(pmove_t *param_1,pml_t *param_2)
   dvar_t *pdVar4;
   dvar_t *pdVar5;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x266,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
+  ppVar3 = pm->ps;
   if (ppVar3 != (playerState_s *)0x0) {
-    Jump_UpdateFallTime(param_1,ppVar3);
+    Jump_UpdateFallTime(pm,ppVar3);
     pdVar5 = DCONST_DVARINT_jump_lateJumpMinMantleFallDelta;
     if ((ppVar3->groundEntityNum == 0x7ff) && ((ppVar3->jumpState).jumpTime < ppVar3->fallStartTime)
        ) {
-      ppVar3 = param_1->ps;
+      ppVar3 = pm->ps;
       if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x252,
@@ -1411,8 +1404,8 @@ void __cdecl Jump_HandleLateJump(pmove_t *param_1,pml_t *param_2)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_jump_lateJumpGraceMs);
-        if ((param_1->cmd).serverTime - iVar1 < (pdVar4->current).integer) {
-          Jump_Check(param_1,param_2);
+        if ((pm->cmd).serverTime - iVar1 < (pdVar4->current).integer) {
+          Jump_Check(pm,pml);
         }
       }
     }
@@ -1436,37 +1429,37 @@ void __cdecl Jump_HandleLateJump(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Jump_UpdateFallTime(pmove_t *param_1,playerState_s *param_2)
+void __cdecl Jump_UpdateFallTime(pmove_t *pm,playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x283,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2->groundEntityNum == 0x7ff) {
+  if (ps->groundEntityNum == 0x7ff) {
     bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&param_2->pm_flags,ACTIVE,5);
+            TestFlagInternal(&ps->pm_flags,ACTIVE,5);
     if (!bVar1) {
       bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&param_2->otherFlags,ACTIVE,0x11);
+              ::TestFlagInternal(&ps->otherFlags,ACTIVE,0x11);
       if (bVar1) {
-        param_2->fallStartTime = (param_1->cmd).serverTime;
+        ps->fallStartTime = (pm->cmd).serverTime;
       }
       GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-      ClearFlagInternal(&param_2->otherFlags,ACTIVE,0x11);
+      ClearFlagInternal(&ps->otherFlags,ACTIVE,0x11);
       return;
     }
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-  SetFlagInternal(&param_2->otherFlags,ACTIVE,0x11);
+  SetFlagInternal(&ps->otherFlags,ACTIVE,0x11);
   return;
 }
 
@@ -1478,14 +1471,14 @@ void __cdecl Jump_UpdateFallTime(pmove_t *param_1,playerState_s *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Jump_JumpedThisFrame(playerState_s *param_1,int param_2)
+bool __cdecl Jump_JumpedThisFrame(playerState_s *ps,int serverTime)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_jump.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (param_1->jumpState).jumpTime == param_2;
+  return (ps->jumpState).jumpTime == serverTime;
 }
 

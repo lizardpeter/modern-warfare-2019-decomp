@@ -6,59 +6,60 @@
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_VoiceChat_CacheTalkers(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_VoiceChat_CacheTalkers(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   bool bVar2;
+  int clientNum;
   int iVar3;
   int iVar4;
-  int iVar5;
-  PartyData *pPVar6;
-  char *pcVar7;
-  int iVar8;
-  bool *pbVar9;
-  int iVar10;
+  PartyData *party;
+  char *src;
+  int talkingClientIndex;
+  bool *pbVar5;
+  int iVar6;
   
   memset(s_LUITalkerInfo,0,0x94);
-  iVar10 = 0;
-  iVar3 = 0;
-  pPVar6 = Live_GetGameParty();
-  if (LOCAL_CLIENT_1 < param_1) {
+  iVar6 = 0;
+  clientNum = 0;
+  party = Live_GetGameParty();
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  iVar4 = 0;
-  bVar1 = clientUIActives[(int)param_1].cgameInitCalled;
+  iVar3 = 0;
+  bVar1 = clientUIActives[(int)localClientNum].cgameInitCalled;
   if (bVar1 != false) {
-    iVar3 = CG_GetClientNum(param_1);
-    iVar4 = Party_GetMemberTeam(pPVar6,iVar3);
+    clientNum = CG_GetClientNum(localClientNum);
+    iVar3 = Party_GetMemberTeam(party,clientNum);
   }
-  iVar8 = 0;
-  pbVar9 = &s_LUITalkerInfo[0].isSameTeam;
+  talkingClientIndex = 0;
+  pbVar5 = &s_LUITalkerInfo[0].isSameTeam;
   do {
-    if (3 < iVar10) {
+    if (3 < iVar6) {
       return;
     }
-    if (((bVar1 == false) || (iVar3 != iVar8)) && (bVar2 = CL_IsPlayerTalking(pPVar6,iVar8), bVar2))
-    {
-      pcVar7 = Party_GetMemberName(pPVar6,iVar8);
-      Core_strcpy(s_LUITalkerInfo[iVar10].name,0x24,pcVar7);
-      if ((bVar1 == false) || (iVar5 = Party_GetMemberTeam(pPVar6,iVar8), iVar4 == iVar5)) {
+    if (((bVar1 == false) || (clientNum != talkingClientIndex)) &&
+       (bVar2 = CL_IsPlayerTalking(party,talkingClientIndex), bVar2)) {
+      src = Party_GetMemberName(party,talkingClientIndex);
+      Core_strcpy(s_LUITalkerInfo[iVar6].name,0x24,src);
+      if ((bVar1 == false) ||
+         (iVar4 = Party_GetMemberTeam(party,talkingClientIndex), iVar3 == iVar4)) {
         bVar2 = true;
       }
       else {
         bVar2 = false;
       }
-      iVar10 = iVar10 + 1;
-      *pbVar9 = bVar2;
-      pbVar9 = pbVar9 + 0x25;
+      iVar6 = iVar6 + 1;
+      *pbVar5 = bVar2;
+      pbVar5 = pbVar5 + 0x25;
     }
-    iVar8 = iVar8 + 1;
-  } while (iVar8 < 200);
+    talkingClientIndex = talkingClientIndex + 1;
+  } while (talkingClientIndex < 200);
   return;
 }
 
@@ -97,24 +98,24 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsSelfTalking__(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsSelfTalking(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsSelfTalking(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
-  PartyData *pPVar3;
+  int talkingClientIndex;
+  PartyData *party;
   
-  pPVar3 = Live_GetGameParty();
-  if (LOCAL_CLIENT_1 < param_1) {
+  party = Live_GetGameParty();
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].cgameInitCalled != false) {
-    iVar2 = CG_GetClientNum(param_1);
-    bVar1 = CL_IsPlayerTalking(pPVar3,iVar2);
+  if (clientUIActives[(int)localClientNum].cgameInitCalled != false) {
+    talkingClientIndex = CG_GetClientNum(localClientNum);
+    bVar1 = CL_IsPlayerTalking(party,talkingClientIndex);
     return bVar1;
   }
   return false;
@@ -139,17 +140,17 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_TalkerActive__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_TalkerActive(LocalClientNum_t param_1,uchar param_2)
+bool __cdecl s_LUI_DataBinding_Get_TalkerActive(LocalClientNum_t localClientNum,uchar param)
 
 {
-  if (3 < param_2) {
+  if (3 < param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_voicechat.cpp",
                        0x4b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( param ) < (unsigned)( ( sizeof( *array_counter( s_LUITalkerInfo ) ) + 0 ) )"
                        ,"param doesn\'t index ARRAY_COUNT( s_LUITalkerInfo )\n\t%i not in [0, %i)");
   }
-  return s_LUITalkerInfo[param_2].name[0] != '\0';
+  return s_LUITalkerInfo[param].name[0] != '\0';
 }
 
 
@@ -173,18 +174,18 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_TalkerName__(void)
 
 bool __cdecl
 s_LUI_DataBinding_Get_TalkerName
-          (LocalClientNum_t param_1,uchar param_2,ulong64 param_3,char *param_4)
+          (LocalClientNum_t localClientNum,uchar param,ulong64 outStringSize,char *outString)
 
 {
-  if (3 < param_2) {
+  if (3 < param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_voicechat.cpp",
                        0x53,ASSERT_TYPE_ASSERT,
                        "(unsigned)( param ) < (unsigned)( ( sizeof( *array_counter( s_LUITalkerInfo ) ) + 0 ) )"
                        ,"param doesn\'t index ARRAY_COUNT( s_LUITalkerInfo )\n\t%i not in [0, %i)");
   }
-  if (s_LUITalkerInfo[param_2].name[0] != '\0') {
-    Core_strcpy(param_4,(longlong)(int)param_3,s_LUITalkerInfo[param_2].name);
+  if (s_LUITalkerInfo[param].name[0] != '\0') {
+    Core_strcpy(outString,(longlong)(int)outStringSize,s_LUITalkerInfo[param].name);
     return true;
   }
   return false;
@@ -209,17 +210,17 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_TalkerIsSameTeam__(void
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_TalkerIsSameTeam(LocalClientNum_t param_1,uchar param_2)
+bool __cdecl s_LUI_DataBinding_Get_TalkerIsSameTeam(LocalClientNum_t localClientNum,uchar param)
 
 {
-  if (3 < param_2) {
+  if (3 < param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_voicechat.cpp",
                        0x62,ASSERT_TYPE_ASSERT,
                        "(unsigned)( param ) < (unsigned)( ( sizeof( *array_counter( s_LUITalkerInfo ) ) + 0 ) )"
                        ,"param doesn\'t index ARRAY_COUNT( s_LUITalkerInfo )\n\t%i not in [0, %i)");
   }
-  return s_LUITalkerInfo[param_2].isSameTeam;
+  return s_LUITalkerInfo[param].isSameTeam;
 }
 
 
@@ -229,67 +230,67 @@ bool __cdecl s_LUI_DataBinding_Get_TalkerIsSameTeam(LocalClientNum_t param_1,uch
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_VoiceChat_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_VoiceChat_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   bool bVar2;
+  int clientNum;
   int iVar3;
   int iVar4;
-  int iVar5;
-  PartyData *pPVar6;
-  char *pcVar7;
-  int iVar8;
-  bool *pbVar9;
-  int iVar10;
+  PartyData *party;
+  char *src;
+  int talkingClientIndex;
+  bool *pbVar5;
+  int iVar6;
   
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_DataBinding_VoiceChat_FrameUpdate");
   memset(s_LUITalkerInfo,0,0x94);
-  iVar10 = 0;
-  iVar3 = 0;
-  pPVar6 = Live_GetGameParty();
-  if (LOCAL_CLIENT_1 < param_1) {
+  iVar6 = 0;
+  clientNum = 0;
+  party = Live_GetGameParty();
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = clientUIActives[(int)param_1].cgameInitCalled;
-  iVar4 = 0;
+  bVar1 = clientUIActives[(int)localClientNum].cgameInitCalled;
+  iVar3 = 0;
   if (bVar1 != false) {
-    iVar3 = CG_GetClientNum(param_1);
-    iVar4 = Party_GetMemberTeam(pPVar6,iVar3);
+    clientNum = CG_GetClientNum(localClientNum);
+    iVar3 = Party_GetMemberTeam(party,clientNum);
   }
-  iVar8 = 0;
-  pbVar9 = &s_LUITalkerInfo[0].isSameTeam;
+  talkingClientIndex = 0;
+  pbVar5 = &s_LUITalkerInfo[0].isSameTeam;
   do {
-    if (3 < iVar10) break;
-    if ((bVar1 == false) || (iVar3 != iVar8)) {
-      bVar2 = CL_IsPlayerTalking(pPVar6,iVar8);
+    if (3 < iVar6) break;
+    if ((bVar1 == false) || (clientNum != talkingClientIndex)) {
+      bVar2 = CL_IsPlayerTalking(party,talkingClientIndex);
       if (bVar2) {
-        pcVar7 = Party_GetMemberName(pPVar6,iVar8);
-        Core_strcpy(s_LUITalkerInfo[iVar10].name,0x24,pcVar7);
+        src = Party_GetMemberName(party,talkingClientIndex);
+        Core_strcpy(s_LUITalkerInfo[iVar6].name,0x24,src);
         if (bVar1 == false) {
 LAB_1426112c5:
           bVar2 = true;
         }
         else {
-          iVar5 = Party_GetMemberTeam(pPVar6,iVar8);
-          if (iVar4 == iVar5) goto LAB_1426112c5;
+          iVar4 = Party_GetMemberTeam(party,talkingClientIndex);
+          if (iVar3 == iVar4) goto LAB_1426112c5;
           bVar2 = false;
         }
-        *pbVar9 = bVar2;
-        iVar10 = iVar10 + 1;
-        pbVar9 = pbVar9 + 0x25;
+        *pbVar5 = bVar2;
+        iVar6 = iVar6 + 1;
+        pbVar5 = pbVar5 + 0x25;
       }
     }
-    iVar8 = iVar8 + 1;
-  } while (iVar8 < 200);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsSelfTalking,param_1);
-  LUIBinding::PushParamBool(&s_LUI_DataBinding_TalkerActive,param_1);
-  LUIBinding::PushParamString(&s_LUI_DataBinding_TalkerName,param_1);
-  LUIBinding::PushParamBool(&s_LUI_DataBinding_TalkerIsSameTeam,param_1);
+    talkingClientIndex = talkingClientIndex + 1;
+  } while (talkingClientIndex < 200);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsSelfTalking,localClientNum);
+  LUIBinding::PushParamBool(&s_LUI_DataBinding_TalkerActive,localClientNum);
+  LUIBinding::PushParamString(&s_LUI_DataBinding_TalkerName,localClientNum);
+  LUIBinding::PushParamBool(&s_LUI_DataBinding_TalkerIsSameTeam,localClientNum);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -324,10 +325,10 @@ LAB_1426112c5:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_GetClientNum(LocalClientNum_t param_1)
+int __cdecl CG_GetClientNum(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -335,7 +336,7 @@ int __cdecl CG_GetClientNum(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -349,7 +350,7 @@ int __cdecl CG_GetClientNum(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  return cg_t::ms_cgArray[(int)param_1]->clientNum;
+  return cg_t::ms_cgArray[(int)localClientNum]->clientNum;
 }
 
 

@@ -2,15 +2,15 @@
 
 // 1437BB180  mp_karatsuba_sqr  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_karatsuba_sqr.c:26)
 
-int __cdecl mp_karatsuba_sqr(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_karatsuba_sqr(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   uint *puVar2;
   int iVar3;
+  uint size;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
   mp_int local_a8;
   mp_int local_90;
   mp_int local_78;
@@ -18,44 +18,44 @@ int __cdecl mp_karatsuba_sqr(mp_int *param_1,mp_int *param_2)
   mp_int local_48;
   mp_int local_30;
   
-  uVar4 = param_1->used >> 1;
+  size = a->used >> 1;
   iVar3 = -2;
-  iVar1 = mp_init_size(&local_90,uVar4);
+  iVar1 = mp_init_size(&local_90,size);
   if (iVar1 == 0) {
-    iVar1 = mp_init_size(&local_60,param_1->used - uVar4);
+    iVar1 = mp_init_size(&local_60,a->used - size);
     if (iVar1 == 0) {
-      iVar1 = mp_init_size(&local_a8,param_1->used * 2);
+      iVar1 = mp_init_size(&local_a8,a->used * 2);
       if (iVar1 == 0) {
-        iVar1 = mp_init_size(&local_30,param_1->used * 2);
+        iVar1 = mp_init_size(&local_30,a->used * 2);
         if (iVar1 == 0) {
-          iVar1 = mp_init_size(&local_48,uVar4 * 2);
+          iVar1 = mp_init_size(&local_48,size * 2);
           if (iVar1 == 0) {
-            iVar1 = mp_init_size(&local_78,(param_1->used - uVar4) * 2);
+            iVar1 = mp_init_size(&local_78,(a->used - size) * 2);
             if (iVar1 == 0) {
-              puVar2 = param_1->dp;
-              if (0 < (int)uVar4) {
-                uVar6 = (ulonglong)uVar4;
+              puVar2 = a->dp;
+              if (0 < (int)size) {
+                uVar5 = (ulonglong)size;
                 do {
-                  uVar5 = *puVar2;
+                  uVar4 = *puVar2;
                   puVar2 = puVar2 + 1;
-                  *local_90.dp = uVar5;
+                  *local_90.dp = uVar4;
                   local_90.dp = local_90.dp + 1;
-                  uVar6 = uVar6 - 1;
-                } while (uVar6 != 0);
+                  uVar5 = uVar5 - 1;
+                } while (uVar5 != 0);
               }
-              local_60.used = param_1->used;
-              uVar5 = uVar4;
-              if ((int)uVar4 < local_60.used) {
+              local_60.used = a->used;
+              uVar4 = size;
+              if ((int)size < local_60.used) {
                 do {
-                  uVar5 = uVar5 + 1;
+                  uVar4 = uVar4 + 1;
                   *local_60.dp = *puVar2;
                   local_60.dp = local_60.dp + 1;
-                  local_60.used = param_1->used;
+                  local_60.used = a->used;
                   puVar2 = puVar2 + 1;
-                } while ((int)uVar5 < local_60.used);
+                } while ((int)uVar4 < local_60.used);
               }
-              local_60.used = local_60.used - uVar4;
-              local_90.used = uVar4;
+              local_60.used = local_60.used - size;
+              local_90.used = size;
               mp_clamp(&local_90);
               iVar1 = mp_sqr(&local_90,&local_48);
               if (iVar1 == 0) {
@@ -69,13 +69,13 @@ int __cdecl mp_karatsuba_sqr(mp_int *param_1,mp_int *param_2)
                       if (iVar1 == 0) {
                         iVar1 = s_mp_sub(&local_a8,&local_30,&local_a8);
                         if (iVar1 == 0) {
-                          iVar1 = mp_lshd(&local_a8,uVar4);
+                          iVar1 = mp_lshd(&local_a8,size);
                           if (iVar1 == 0) {
-                            iVar1 = mp_lshd(&local_78,uVar4 * 2);
+                            iVar1 = mp_lshd(&local_78,size * 2);
                             if (iVar1 == 0) {
                               iVar1 = mp_add(&local_48,&local_a8,&local_a8);
                               if (iVar1 == 0) {
-                                iVar1 = mp_add(&local_a8,&local_78,param_2);
+                                iVar1 = mp_add(&local_a8,&local_78,b);
                                 iVar3 = -2;
                                 if (iVar1 == 0) {
                                   iVar3 = 0;

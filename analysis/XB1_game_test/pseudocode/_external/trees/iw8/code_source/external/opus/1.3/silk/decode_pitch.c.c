@@ -2,7 +2,8 @@
 
 // 1435369D0  silk_decode_pitch  (<external>/trees/iw8/code_source/external/opus/1.3/silk/decode_pitch.c:45)
 
-void __cdecl silk_decode_pitch(short param_1,char param_2,int *param_3,int param_4,int param_5)
+void __cdecl
+silk_decode_pitch(short lagIndex,char contourIndex,int *pitch_lags,int Fs_kHz,int nb_subfr)
 
 {
   int iVar1;
@@ -14,18 +15,18 @@ void __cdecl silk_decode_pitch(short param_1,char param_2,int *param_3,int param
   ulonglong uVar7;
   longlong lVar8;
   
-  uVar7 = (ulonglong)(uint)param_5;
-  if (param_4 == 8) {
+  uVar7 = (ulonglong)(uint)nb_subfr;
+  if (Fs_kHz == 8) {
     pacVar5 = (char (*) [34])silk_CB_lags_stage2;
-    if (param_5 != 4) {
+    if (nb_subfr != 4) {
       pacVar5 = (char (*) [34])silk_CB_lags_stage2_10_ms;
     }
     lVar8 = 0xb;
-    if (param_5 != 4) {
+    if (nb_subfr != 4) {
       lVar8 = 3;
     }
   }
-  else if (param_5 == 4) {
+  else if (nb_subfr == 4) {
     pacVar5 = silk_CB_lags_stage3;
     lVar8 = 0x22;
   }
@@ -33,12 +34,12 @@ void __cdecl silk_decode_pitch(short param_1,char param_2,int *param_3,int param
     lVar8 = 0xc;
     pacVar5 = (char (*) [34])silk_CB_lags_stage3_10_ms;
   }
-  iVar2 = (short)param_4 * 2;
-  iVar1 = (short)param_4 * 0x12;
-  if (0 < param_5) {
-    pcVar6 = *pacVar5 + param_2;
+  iVar2 = (short)Fs_kHz * 2;
+  iVar1 = (short)Fs_kHz * 0x12;
+  if (0 < nb_subfr) {
+    pcVar6 = *pacVar5 + contourIndex;
     do {
-      iVar3 = (int)*pcVar6 + param_1 + iVar2;
+      iVar3 = (int)*pcVar6 + lagIndex + iVar2;
       if (iVar1 < iVar2) {
         iVar4 = iVar2;
         if ((iVar3 <= iVar2) && (iVar4 = iVar3, iVar3 < iVar1)) {
@@ -51,9 +52,9 @@ void __cdecl silk_decode_pitch(short param_1,char param_2,int *param_3,int param
           iVar4 = iVar2;
         }
       }
-      *param_3 = iVar4;
+      *pitch_lags = iVar4;
       pcVar6 = pcVar6 + lVar8;
-      param_3 = param_3 + 1;
+      pitch_lags = pitch_lags + 1;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }

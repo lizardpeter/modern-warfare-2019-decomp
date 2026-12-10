@@ -5,11 +5,12 @@
 // global s_iwProfileEndCallback 1564b6228 HighGlobal _func___cdecl_void * (8)
 
 void __cdecl
-hclClothSetIWProfileCallbacks(_func___cdecl_void_char_ptr *param_1,_func___cdecl_void *param_2)
+hclClothSetIWProfileCallbacks
+          (_func___cdecl_void_char_ptr *startCallback,_func___cdecl_void *endCallback)
 
 {
-  s_iwProfileStartCallback = param_1;
-  s_iwProfileEndCallback = param_2;
+  s_iwProfileStartCallback = startCallback;
+  s_iwProfileEndCallback = endCallback;
   return;
 }
 
@@ -17,13 +18,13 @@ hclClothSetIWProfileCallbacks(_func___cdecl_void_char_ptr *param_1,_func___cdecl
 // 142C78F70  hclClothIWProfileStart  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/hclcloth.cpp:22)
 // global s_iwProfileStartCallback 1564b6220 HighGlobal _func___cdecl_void_char_ptr * (8)
 
-void __cdecl hclClothIWProfileStart(char *param_1)
+void __cdecl hclClothIWProfileStart(char *name)
 
 {
   if (s_iwProfileStartCallback != (_func___cdecl_void_char_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142c78f7c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*s_iwProfileStartCallback)(param_1);
+    (*s_iwProfileStartCallback)(name);
     return;
   }
   return;

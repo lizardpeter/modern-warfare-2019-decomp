@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141433DA0  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<int>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<int>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -26,7 +26,7 @@ void __cdecl MSG_PrintField<int>::Print(char *param_1,void *param_2)
 
 // 1414341D0  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<signed_char>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<signed_char>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -36,7 +36,7 @@ void __cdecl MSG_PrintField<signed_char>::Print(char *param_1,void *param_2)
 
 // 1414341F0  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<unsigned___int64>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<unsigned___int64>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -46,7 +46,7 @@ void __cdecl MSG_PrintField<unsigned___int64>::Print(char *param_1,void *param_2
 
 // 141434210  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<enum_UserCommandStateFlags>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<enum_UserCommandStateFlags>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -56,7 +56,7 @@ void __cdecl MSG_PrintField<enum_UserCommandStateFlags>::Print(char *param_1,voi
 
 // 141434450  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<unsigned_short>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<unsigned_short>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -66,7 +66,7 @@ void __cdecl MSG_PrintField<unsigned_short>::Print(char *param_1,void *param_2)
 
 // 141434880  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<bool>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<bool>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -76,7 +76,7 @@ void __cdecl MSG_PrintField<bool>::Print(char *param_1,void *param_2)
 
 // 141434A90  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<signed_char_&>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<signed_char_&>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -86,7 +86,7 @@ void __cdecl MSG_PrintField<signed_char_&>::Print(char *param_1,void *param_2)
 
 // 141434CA0  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<unsigned_char>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<unsigned_char>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -96,7 +96,7 @@ void __cdecl MSG_PrintField<unsigned_char>::Print(char *param_1,void *param_2)
 
 // 1414350A0  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<short>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<short>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -106,7 +106,7 @@ void __cdecl MSG_PrintField<short>::Print(char *param_1,void *param_2)
 
 // 1414352B0  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<short_&>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<short_&>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -116,7 +116,7 @@ void __cdecl MSG_PrintField<short_&>::Print(char *param_1,void *param_2)
 
 // 1414356F0  Print  (qcommon_mp/msg_mp_usercmd.cpp:65)
 
-void __cdecl MSG_PrintField<int_&>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<int_&>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%lld\n");
@@ -126,7 +126,7 @@ void __cdecl MSG_PrintField<int_&>::Print(char *param_1,void *param_2)
 
 // 141432640  Print  (qcommon_mp/msg_mp_usercmd.cpp:76)
 
-void __cdecl MSG_PrintField<float>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<float>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%f\n");
@@ -136,7 +136,7 @@ void __cdecl MSG_PrintField<float>::Print(char *param_1,void *param_2)
 
 // 141432670  Print  (qcommon_mp/msg_mp_usercmd.cpp:87)
 
-void __cdecl MSG_PrintField<Weapon>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<Weapon>::Print(char *name,void *field)
 
 {
   longlong lVar1;
@@ -152,7 +152,7 @@ void __cdecl MSG_PrintField<Weapon>::Print(char *param_1,void *param_2)
 
 // 141432A40  Print  (qcommon_mp/msg_mp_usercmd.cpp:98)
 
-void __cdecl MSG_PrintField<LightSample>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<LightSample>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%d\n");
@@ -162,7 +162,7 @@ void __cdecl MSG_PrintField<LightSample>::Print(char *param_1,void *param_2)
 
 // 141432AA0  Print  (qcommon_mp/msg_mp_usercmd.cpp:108)
 
-void __cdecl MSG_PrintField<UserCmdClientBits>::Print(char *param_1,void *param_2)
+void __cdecl MSG_PrintField<UserCmdClientBits>::Print(char *name,void *field)
 
 {
   Com_Printf(0x10,"[%s]::%d\n");
@@ -174,31 +174,30 @@ void __cdecl MSG_PrintField<UserCmdClientBits>::Print(char *param_1,void *param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,20>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,20>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = *(int *)param_4;
-  iVar2 = *(int *)param_3;
+  iVar1 = *(int *)to;
+  iVar2 = *(int *)from;
   if (iVar2 == iVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBits(param_1,(ulonglong)(*param_2 & 0xfffff) ^ (longlong)*(int *)param_4,0x14);
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,(ulonglong)(*key & 0xfffff) ^ (longlong)*(int *)to,0x14);
   }
   return iVar2 != iVar1;
 }
@@ -209,31 +208,30 @@ MSG_CmdField<int,20>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_short,10>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_short,10>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   short sVar1;
   short sVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  sVar1 = *(short *)param_4;
-  sVar2 = *(short *)param_3;
+  sVar1 = *(short *)to;
+  sVar2 = *(short *)from;
   if (sVar2 == sVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBits(param_1,(ulonglong)((ushort)*param_2 & 0x3ff) ^ (ulonglong)*(ushort *)param_4,10);
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,(ulonglong)((ushort)*key & 0x3ff) ^ (ulonglong)*(ushort *)to,10);
   }
   return sVar2 != sVar1;
 }
@@ -244,32 +242,30 @@ MSG_CmdField<unsigned_short,10>::WriteDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_short,11>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_short,11>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   short sVar1;
   short sVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  sVar1 = *(short *)param_4;
-  sVar2 = *(short *)param_3;
+  sVar1 = *(short *)to;
+  sVar2 = *(short *)from;
   if (sVar2 == sVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBits(param_1,(ulonglong)((ushort)*param_2 & 0x7ff) ^ (ulonglong)*(ushort *)param_4,0xb)
-    ;
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,(ulonglong)((ushort)*key & 0x7ff) ^ (ulonglong)*(ushort *)to,0xb);
   }
   return sVar2 != sVar1;
 }
@@ -279,31 +275,30 @@ MSG_CmdField<unsigned_short,11>::WriteDeltaBitsKey
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int_&,18>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int_&,18>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = *(int *)param_4;
-  iVar2 = *(int *)param_3;
+  iVar1 = *(int *)to;
+  iVar2 = *(int *)from;
   if (iVar2 == iVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBits(param_1,(ulonglong)(*param_2 & 0x3ffff) ^ (longlong)*(int *)param_4,0x12);
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,(ulonglong)(*key & 0x3ffff) ^ (longlong)*(int *)to,0x12);
   }
   return iVar2 != iVar1;
 }
@@ -313,31 +308,30 @@ MSG_CmdField<int_&,18>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *para
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,11>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,11>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = *(int *)param_4;
-  iVar2 = *(int *)param_3;
+  iVar1 = *(int *)to;
+  iVar2 = *(int *)from;
   if (iVar2 == iVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBits(param_1,(ulonglong)(*param_2 & 0x7ff) ^ (longlong)*(int *)param_4,0xb);
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,(ulonglong)(*key & 0x7ff) ^ (longlong)*(int *)to,0xb);
   }
   return iVar2 != iVar1;
 }
@@ -347,8 +341,7 @@ MSG_CmdField<int,11>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,20>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,20>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   uint uVar1;
@@ -356,20 +349,20 @@ MSG_CmdField<int,20>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3
   int iVar3;
   ulonglong uVar4;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar2 = MSG_ReadBit(param_1);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 == 0) {
-    *(undefined4 *)param_4 = *(undefined4 *)param_3;
+    *(undefined4 *)to = *(undefined4 *)from;
   }
   else {
-    uVar1 = *param_2;
-    uVar4 = MSG_ReadBits(param_1,0x14);
+    uVar1 = *key;
+    uVar4 = MSG_ReadBits(msg,0x14);
     iVar3 = truncate_cast<int,__int64>(uVar4 ^ uVar1 & 0xfffff);
-    *(int *)param_4 = iVar3;
+    *(int *)to = iVar3;
   }
   return iVar2 != 0;
 }
@@ -380,8 +373,7 @@ MSG_CmdField<int,20>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_short,10>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_short,10>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   uint uVar1;
@@ -389,20 +381,20 @@ MSG_CmdField<unsigned_short,10>::ReadDeltaBitsKey
   int iVar3;
   ulonglong uVar4;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar3 = MSG_ReadBit(param_1);
+  iVar3 = MSG_ReadBit(msg);
   if (iVar3 == 0) {
-    *(undefined2 *)param_4 = *(undefined2 *)param_3;
+    *(undefined2 *)to = *(undefined2 *)from;
   }
   else {
-    uVar1 = *param_2;
-    uVar4 = MSG_ReadBits(param_1,10);
+    uVar1 = *key;
+    uVar4 = MSG_ReadBits(msg,10);
     uVar2 = truncate_cast<unsigned_short,__int64>(uVar4 ^ uVar1 & 0x3ff);
-    *(ushort *)param_4 = uVar2;
+    *(ushort *)to = uVar2;
   }
   return iVar3 != 0;
 }
@@ -413,8 +405,7 @@ MSG_CmdField<unsigned_short,10>::ReadDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_short,11>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_short,11>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   uint uVar1;
@@ -422,20 +413,20 @@ MSG_CmdField<unsigned_short,11>::ReadDeltaBitsKey
   int iVar3;
   ulonglong uVar4;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar3 = MSG_ReadBit(param_1);
+  iVar3 = MSG_ReadBit(msg);
   if (iVar3 == 0) {
-    *(undefined2 *)param_4 = *(undefined2 *)param_3;
+    *(undefined2 *)to = *(undefined2 *)from;
   }
   else {
-    uVar1 = *param_2;
-    uVar4 = MSG_ReadBits(param_1,0xb);
+    uVar1 = *key;
+    uVar4 = MSG_ReadBits(msg,0xb);
     uVar2 = truncate_cast<unsigned_short,__int64>(uVar4 ^ uVar1 & 0x7ff);
-    *(ushort *)param_4 = uVar2;
+    *(ushort *)to = uVar2;
   }
   return iVar3 != 0;
 }
@@ -445,8 +436,7 @@ MSG_CmdField<unsigned_short,11>::ReadDeltaBitsKey
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int_&,18>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int_&,18>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   uint uVar1;
@@ -454,20 +444,20 @@ MSG_CmdField<int_&,18>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param
   int iVar3;
   ulonglong uVar4;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar2 = MSG_ReadBit(param_1);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 == 0) {
-    *(undefined4 *)param_4 = *(undefined4 *)param_3;
+    *(undefined4 *)to = *(undefined4 *)from;
   }
   else {
-    uVar1 = *param_2;
-    uVar4 = MSG_ReadBits(param_1,0x12);
+    uVar1 = *key;
+    uVar4 = MSG_ReadBits(msg,0x12);
     iVar3 = truncate_cast<int,__int64>(uVar4 ^ uVar1 & 0x3ffff);
-    *(int *)param_4 = iVar3;
+    *(int *)to = iVar3;
   }
   return iVar2 != 0;
 }
@@ -477,8 +467,7 @@ MSG_CmdField<int_&,18>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,11>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,11>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   uint uVar1;
@@ -486,20 +475,20 @@ MSG_CmdField<int,11>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3
   int iVar3;
   ulonglong uVar4;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar2 = MSG_ReadBit(param_1);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 == 0) {
-    *(undefined4 *)param_4 = *(undefined4 *)param_3;
+    *(undefined4 *)to = *(undefined4 *)from;
   }
   else {
-    uVar1 = *param_2;
-    uVar4 = MSG_ReadBits(param_1,0xb);
+    uVar1 = *key;
+    uVar4 = MSG_ReadBits(msg,0xb);
     iVar3 = truncate_cast<int,__int64>(uVar4 ^ uVar1 & 0x7ff);
-    *(int *)param_4 = iVar3;
+    *(int *)to = iVar3;
   }
   return iVar2 != 0;
 }
@@ -507,46 +496,46 @@ MSG_CmdField<int,11>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3
 
 // 141433FD0  Compare  (qcommon_mp/msg_mp_usercmd.cpp:169)
 
-bool __cdecl MSG_CmdField<int,20>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<int,20>::Compare(void *from,void *to)
 
 {
-  return *(int *)param_1 == *(int *)param_2;
+  return *(int *)from == *(int *)to;
 }
 
 
 // 141434440  Compare  (qcommon_mp/msg_mp_usercmd.cpp:169)
 
-bool __cdecl MSG_CmdField<unsigned_short,10>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<unsigned_short,10>::Compare(void *from,void *to)
 
 {
-  return *(short *)param_1 == *(short *)param_2;
+  return *(short *)from == *(short *)to;
 }
 
 
 // 141434680  Compare  (qcommon_mp/msg_mp_usercmd.cpp:169)
 
-bool __cdecl MSG_CmdField<unsigned_short,11>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<unsigned_short,11>::Compare(void *from,void *to)
 
 {
-  return *(short *)param_1 == *(short *)param_2;
+  return *(short *)from == *(short *)to;
 }
 
 
 // 1414356E0  Compare  (qcommon_mp/msg_mp_usercmd.cpp:169)
 
-bool __cdecl MSG_CmdField<int_&,18>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<int_&,18>::Compare(void *from,void *to)
 
 {
-  return *(int *)param_1 == *(int *)param_2;
+  return *(int *)from == *(int *)to;
 }
 
 
 // 141435920  Compare  (qcommon_mp/msg_mp_usercmd.cpp:169)
 
-bool __cdecl MSG_CmdField<int,11>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<int,11>::Compare(void *from,void *to)
 
 {
-  return *(int *)param_1 == *(int *)param_2;
+  return *(int *)from == *(int *)to;
 }
 
 
@@ -556,30 +545,30 @@ bool __cdecl MSG_CmdField<int,11>::Compare(void *param_1,void *param_2)
 
 bool __cdecl
 MSG_CmdField<enum_UserCommandStateFlags,-7>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+          (msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = *(int *)param_4;
-  iVar2 = *(int *)param_3;
+  iVar1 = *(int *)to;
+  iVar2 = *(int *)from;
   if (iVar2 == iVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBits(param_1,(ulonglong)(*param_2 & 0x1fU ^ *(uint *)param_4),5);
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,(ulonglong)(*key & 0x1fU ^ *(uint *)to),5);
   }
   return iVar2 != iVar1;
 }
@@ -591,7 +580,7 @@ MSG_CmdField<enum_UserCommandStateFlags,-7>::WriteDeltaBitsKey
 
 bool __cdecl
 MSG_CmdField<enum_UserCommandStateFlags,-7>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+          (msg_t *msg,int *key,void *from,void *to)
 
 {
   uint uVar1;
@@ -599,26 +588,26 @@ MSG_CmdField<enum_UserCommandStateFlags,-7>::ReadDeltaBitsKey
   int iVar3;
   ulonglong uVar4;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar3 = MSG_ReadBit(param_1);
+  iVar3 = MSG_ReadBit(msg);
   if (iVar3 == 0) {
-    *(undefined4 *)param_4 = *(undefined4 *)param_3;
+    *(undefined4 *)to = *(undefined4 *)from;
     bVar2 = false;
   }
   else {
-    uVar1 = *param_2;
-    uVar4 = MSG_ReadBits(param_1,5);
+    uVar1 = *key;
+    uVar4 = MSG_ReadBits(msg,5);
     uVar4 = uVar4 ^ uVar1 & 0x1f;
     if (((longlong)uVar4 < 0) || (0xffffffff < uVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    *(int *)param_4 = (int)uVar4;
+    *(int *)to = (int)uVar4;
     bVar2 = true;
   }
   return bVar2;
@@ -627,10 +616,10 @@ MSG_CmdField<enum_UserCommandStateFlags,-7>::ReadDeltaBitsKey
 
 // 141433050  Compare  (qcommon_mp/msg_mp_usercmd.cpp:226)
 
-bool __cdecl MSG_CmdField<enum_UserCommandStateFlags,-7>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<enum_UserCommandStateFlags,-7>::Compare(void *from,void *to)
 
 {
-  return *(int *)param_1 == *(int *)param_2;
+  return *(int *)from == *(int *)to;
 }
 
 
@@ -638,31 +627,30 @@ bool __cdecl MSG_CmdField<enum_UserCommandStateFlags,-7>::Compare(void *param_1,
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<float,32>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<float,32>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   float fVar1;
   float fVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  fVar1 = *(float *)param_4;
-  fVar2 = *(float *)param_3;
+  fVar1 = *(float *)to;
+  fVar2 = *(float *)from;
   if (fVar1 == fVar2) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteLong(param_1,*param_2 ^ *(uint *)param_4);
+    MSG_WriteBit1(msg);
+    MSG_WriteLong(msg,*key ^ *(uint *)to);
   }
   return fVar1 != fVar2;
 }
@@ -672,25 +660,24 @@ MSG_CmdField<float,32>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *para
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<float,32>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<float,32>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined4 *)param_4 = *(undefined4 *)param_3;
+    *(undefined4 *)to = *(undefined4 *)from;
   }
   else {
-    uVar2 = MSG_ReadLong(param_1);
-    *(uint *)param_4 = uVar2 ^ *param_2;
+    uVar2 = MSG_ReadLong(msg);
+    *(uint *)to = uVar2 ^ *key;
   }
   return iVar1 != 0;
 }
@@ -698,10 +685,10 @@ MSG_CmdField<float,32>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param
 
 // 141433240  Compare  (qcommon_mp/msg_mp_usercmd.cpp:330)
 
-bool __cdecl MSG_CmdField<float,32>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<float,32>::Compare(void *from,void *to)
 
 {
-  if (*(float *)param_2 == *(float *)param_1) {
+  if (*(float *)to == *(float *)from) {
     return true;
   }
   return false;
@@ -713,31 +700,30 @@ bool __cdecl MSG_CmdField<float,32>::Compare(void *param_1,void *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_short,16>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_short,16>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   short sVar1;
   short sVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  sVar1 = *(short *)param_4;
-  sVar2 = *(short *)param_3;
+  sVar1 = *(short *)to;
+  sVar2 = *(short *)from;
   if (sVar2 == sVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteShort(param_1,(uint)(ushort)((ushort)*param_2 ^ *(ushort *)param_4));
+    MSG_WriteBit1(msg);
+    MSG_WriteShort(msg,(uint)(ushort)((ushort)*key ^ *(ushort *)to));
   }
   return sVar2 != sVar1;
 }
@@ -747,31 +733,30 @@ MSG_CmdField<unsigned_short,16>::WriteDeltaBitsKey
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<short,16>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<short,16>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   short sVar1;
   short sVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  sVar1 = *(short *)param_4;
-  sVar2 = *(short *)param_3;
+  sVar1 = *(short *)to;
+  sVar2 = *(short *)from;
   if (sVar2 == sVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteShort(param_1,(int)(short)((ushort)*param_2 ^ *(ushort *)param_4));
+    MSG_WriteBit1(msg);
+    MSG_WriteShort(msg,(int)(short)((ushort)*key ^ *(ushort *)to));
   }
   return sVar2 != sVar1;
 }
@@ -781,31 +766,30 @@ MSG_CmdField<short,16>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *para
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<short_&,16>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<short_&,16>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   short sVar1;
   short sVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  sVar1 = *(short *)param_4;
-  sVar2 = *(short *)param_3;
+  sVar1 = *(short *)to;
+  sVar2 = *(short *)from;
   if (sVar2 == sVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteShort(param_1,(uint)(ushort)*param_2 ^ (int)*(short *)param_4);
+    MSG_WriteBit1(msg);
+    MSG_WriteShort(msg,(uint)(ushort)*key ^ (int)*(short *)to);
   }
   return sVar2 != sVar1;
 }
@@ -815,31 +799,30 @@ MSG_CmdField<short_&,16>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *pa
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,16>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,16>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = *(int *)param_4;
-  iVar2 = *(int *)param_3;
+  iVar1 = *(int *)to;
+  iVar2 = *(int *)from;
   if (iVar2 == iVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteShort(param_1,(int)(short)*param_2 ^ *(uint *)param_4);
+    MSG_WriteBit1(msg);
+    MSG_WriteShort(msg,(int)(short)*key ^ *(uint *)to);
   }
   return iVar2 != iVar1;
 }
@@ -850,25 +833,24 @@ MSG_CmdField<int,16>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_short,16>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_short,16>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined2 *)param_4 = *(undefined2 *)param_3;
+    *(undefined2 *)to = *(undefined2 *)from;
   }
   else {
-    iVar2 = MSG_ReadShort(param_1);
-    *(ushort *)param_4 = (ushort)iVar2 ^ (ushort)*param_2;
+    iVar2 = MSG_ReadShort(msg);
+    *(ushort *)to = (ushort)iVar2 ^ (ushort)*key;
   }
   return iVar1 != 0;
 }
@@ -878,25 +860,24 @@ MSG_CmdField<unsigned_short,16>::ReadDeltaBitsKey
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<short,16>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<short,16>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined2 *)param_4 = *(undefined2 *)param_3;
+    *(undefined2 *)to = *(undefined2 *)from;
   }
   else {
-    iVar2 = MSG_ReadShort(param_1);
-    *(ushort *)param_4 = (ushort)iVar2 ^ (ushort)*param_2;
+    iVar2 = MSG_ReadShort(msg);
+    *(ushort *)to = (ushort)iVar2 ^ (ushort)*key;
   }
   return iVar1 != 0;
 }
@@ -906,25 +887,24 @@ MSG_CmdField<short,16>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<short_&,16>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<short_&,16>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined2 *)param_4 = *(undefined2 *)param_3;
+    *(undefined2 *)to = *(undefined2 *)from;
   }
   else {
-    iVar2 = MSG_ReadShort(param_1);
-    *(ushort *)param_4 = (ushort)iVar2 ^ (ushort)*param_2;
+    iVar2 = MSG_ReadShort(msg);
+    *(ushort *)to = (ushort)iVar2 ^ (ushort)*key;
   }
   return iVar1 != 0;
 }
@@ -934,25 +914,24 @@ MSG_CmdField<short_&,16>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *par
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,16>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,16>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined4 *)param_4 = *(undefined4 *)param_3;
+    *(undefined4 *)to = *(undefined4 *)from;
   }
   else {
-    iVar2 = MSG_ReadShort(param_1);
-    *(int *)param_4 = (int)(short)((ushort)*param_2 ^ (ushort)iVar2);
+    iVar2 = MSG_ReadShort(msg);
+    *(int *)to = (int)(short)((ushort)*key ^ (ushort)iVar2);
   }
   return iVar1 != 0;
 }
@@ -960,37 +939,37 @@ MSG_CmdField<int,16>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3
 
 // 141434EA0  Compare  (qcommon_mp/msg_mp_usercmd.cpp:383)
 
-bool __cdecl MSG_CmdField<unsigned_short,16>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<unsigned_short,16>::Compare(void *from,void *to)
 
 {
-  return *(short *)param_1 == *(short *)param_2;
+  return *(short *)from == *(short *)to;
 }
 
 
 // 141435090  Compare  (qcommon_mp/msg_mp_usercmd.cpp:383)
 
-bool __cdecl MSG_CmdField<short,16>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<short,16>::Compare(void *from,void *to)
 
 {
-  return *(short *)param_1 == *(short *)param_2;
+  return *(short *)from == *(short *)to;
 }
 
 
 // 1414352A0  Compare  (qcommon_mp/msg_mp_usercmd.cpp:383)
 
-bool __cdecl MSG_CmdField<short_&,16>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<short_&,16>::Compare(void *from,void *to)
 
 {
-  return *(short *)param_1 == *(short *)param_2;
+  return *(short *)from == *(short *)to;
 }
 
 
 // 1414354C0  Compare  (qcommon_mp/msg_mp_usercmd.cpp:383)
 
-bool __cdecl MSG_CmdField<int,16>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<int,16>::Compare(void *from,void *to)
 
 {
-  return *(int *)param_1 == *(int *)param_2;
+  return *(int *)from == *(int *)to;
 }
 
 
@@ -998,32 +977,30 @@ bool __cdecl MSG_CmdField<int,16>::Compare(void *param_1,void *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<signed_char,8>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<signed_char,8>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   char cVar1;
   char cVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  cVar1 = *(char *)param_4;
-  cVar2 = *(char *)param_3;
+  cVar1 = *(char *)to;
+  cVar2 = *(char *)from;
   if (cVar2 == cVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteByte(param_1,(longlong)(char)((byte)*param_2 ^ *(byte *)param_4));
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(longlong)(char)((byte)*key ^ *(byte *)to));
   }
   return cVar2 != cVar1;
 }
@@ -1034,31 +1011,30 @@ MSG_CmdField<signed_char,8>::WriteDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<signed_char_&,8>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<signed_char_&,8>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   char cVar1;
   char cVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  cVar1 = *(char *)param_4;
-  cVar2 = *(char *)param_3;
+  cVar1 = *(char *)to;
+  cVar2 = *(char *)from;
   if (cVar2 == cVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteByte(param_1,(ulonglong)(byte)*param_2 ^ (longlong)*(char *)param_4);
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(ulonglong)(byte)*key ^ (longlong)*(char *)to);
   }
   return cVar2 != cVar1;
 }
@@ -1069,31 +1045,30 @@ MSG_CmdField<signed_char_&,8>::WriteDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_char,8>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_char,8>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   char cVar1;
   char cVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  cVar1 = *(char *)param_4;
-  cVar2 = *(char *)param_3;
+  cVar1 = *(char *)to;
+  cVar2 = *(char *)from;
   if (cVar2 == cVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteByte(param_1,(ulonglong)(byte)((byte)*param_2 ^ *(byte *)param_4));
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(ulonglong)(byte)((byte)*key ^ *(byte *)to));
   }
   return cVar2 != cVar1;
 }
@@ -1103,26 +1078,24 @@ MSG_CmdField<unsigned_char,8>::WriteDeltaBitsKey
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<signed_char,8>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<signed_char,8>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1a2,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined1 *)param_4 = *(undefined1 *)param_3;
+    *(undefined1 *)to = *(undefined1 *)from;
   }
   else {
-    iVar2 = MSG_ReadByte(param_1);
-    *(byte *)param_4 = (byte)iVar2 ^ (byte)*param_2;
+    iVar2 = MSG_ReadByte(msg);
+    *(byte *)to = (byte)iVar2 ^ (byte)*key;
   }
   return iVar1 != 0;
 }
@@ -1133,25 +1106,24 @@ MSG_CmdField<signed_char,8>::ReadDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<signed_char_&,8>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<signed_char_&,8>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1a2,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined1 *)param_4 = *(undefined1 *)param_3;
+    *(undefined1 *)to = *(undefined1 *)from;
   }
   else {
-    iVar2 = MSG_ReadByte(param_1);
-    *(byte *)param_4 = (byte)iVar2 ^ (byte)*param_2;
+    iVar2 = MSG_ReadByte(msg);
+    *(byte *)to = (byte)iVar2 ^ (byte)*key;
   }
   return iVar1 != 0;
 }
@@ -1162,25 +1134,24 @@ MSG_CmdField<signed_char_&,8>::ReadDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned_char,8>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned_char,8>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1a2,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined1 *)param_4 = *(undefined1 *)param_3;
+    *(undefined1 *)to = *(undefined1 *)from;
   }
   else {
-    iVar2 = MSG_ReadByte(param_1);
-    *(byte *)param_4 = (byte)iVar2 ^ (byte)*param_2;
+    iVar2 = MSG_ReadByte(msg);
+    *(byte *)to = (byte)iVar2 ^ (byte)*key;
   }
   return iVar1 != 0;
 }
@@ -1188,28 +1159,28 @@ MSG_CmdField<unsigned_char,8>::ReadDeltaBitsKey
 
 // 1414341C0  Compare  (qcommon_mp/msg_mp_usercmd.cpp:436)
 
-bool __cdecl MSG_CmdField<signed_char,8>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<signed_char,8>::Compare(void *from,void *to)
 
 {
-  return *(char *)param_1 == *(char *)param_2;
+  return *(char *)from == *(char *)to;
 }
 
 
 // 141434A80  Compare  (qcommon_mp/msg_mp_usercmd.cpp:436)
 
-bool __cdecl MSG_CmdField<signed_char_&,8>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<signed_char_&,8>::Compare(void *from,void *to)
 
 {
-  return *(char *)param_1 == *(char *)param_2;
+  return *(char *)from == *(char *)to;
 }
 
 
 // 141434C90  Compare  (qcommon_mp/msg_mp_usercmd.cpp:436)
 
-bool __cdecl MSG_CmdField<unsigned_char,8>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<unsigned_char,8>::Compare(void *from,void *to)
 
 {
-  return *(char *)param_1 == *(char *)param_2;
+  return *(char *)from == *(char *)to;
 }
 
 
@@ -1217,22 +1188,21 @@ bool __cdecl MSG_CmdField<unsigned_char,8>::Compare(void *param_1,void *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<bool,-1>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<bool,-1>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1c1,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1c2,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  MSG_WriteBits(param_1,(ulonglong)((byte)*param_2 & 1) ^ (ulonglong)*(byte *)param_4,1);
-  return *(char *)param_3 != *(char *)param_4;
+  MSG_WriteBits(msg,(ulonglong)((byte)*key & 1) ^ (ulonglong)*(byte *)to,1);
+  return *(char *)from != *(char *)to;
 }
 
 
@@ -1240,22 +1210,21 @@ MSG_CmdField<bool,-1>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,-1>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,-1>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1c1,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1c2,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  MSG_WriteBits(param_1,(ulonglong)((byte)*param_2 & 1) ^ (longlong)*(int *)param_4,1);
-  return *(int *)param_3 != *(int *)param_4;
+  MSG_WriteBits(msg,(ulonglong)((byte)*key & 1) ^ (longlong)*(int *)to,1);
+  return *(int *)from != *(int *)to;
 }
 
 
@@ -1263,24 +1232,23 @@ MSG_CmdField<int,-1>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<bool,-1>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<bool,-1>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   byte bVar1;
-  long64 lVar2;
-  bool bVar3;
+  long64 val;
+  bool bVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1cc,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  lVar2 = MSG_ReadBits(param_1,1);
-  bVar1 = truncate_cast<unsigned_char,__int64>(lVar2);
-  bVar3 = bVar1 != ((byte)*param_2 & 1);
-  *(bool *)param_4 = bVar3;
-  return (bool)*(char *)param_3 != bVar3;
+  val = MSG_ReadBits(msg,1);
+  bVar1 = truncate_cast<unsigned_char,__int64>(val);
+  bVar2 = bVar1 != ((byte)*key & 1);
+  *(bool *)to = bVar2;
+  return (bool)*(char *)from != bVar2;
 }
 
 
@@ -1288,42 +1256,41 @@ MSG_CmdField<bool,-1>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,-1>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,-1>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   byte bVar1;
-  long64 lVar2;
-  uint uVar3;
+  long64 val;
+  uint uVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1cc,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  lVar2 = MSG_ReadBits(param_1,1);
-  bVar1 = truncate_cast<unsigned_char,__int64>(lVar2);
-  uVar3 = (byte)*param_2 & 1 ^ (uint)bVar1;
-  *(uint *)param_4 = uVar3;
-  return *(uint *)param_3 != uVar3;
+  val = MSG_ReadBits(msg,1);
+  bVar1 = truncate_cast<unsigned_char,__int64>(val);
+  uVar2 = (byte)*key & 1 ^ (uint)bVar1;
+  *(uint *)to = uVar2;
+  return *(uint *)from != uVar2;
 }
 
 
 // 141434870  Compare  (qcommon_mp/msg_mp_usercmd.cpp:469)
 
-bool __cdecl MSG_CmdField<bool,-1>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<bool,-1>::Compare(void *from,void *to)
 
 {
-  return *(char *)param_1 == *(char *)param_2;
+  return *(char *)from == *(char *)to;
 }
 
 
 // 141435B00  Compare  (qcommon_mp/msg_mp_usercmd.cpp:469)
 
-bool __cdecl MSG_CmdField<int,-1>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<int,-1>::Compare(void *from,void *to)
 
 {
-  return *(int *)param_1 == *(int *)param_2;
+  return *(int *)from == *(int *)to;
 }
 
 
@@ -1331,36 +1298,35 @@ bool __cdecl MSG_CmdField<int,-1>::Compare(void *param_1,void *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,-2>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,-2>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1e3,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = *(int *)param_3;
-  iVar2 = *(int *)param_4;
+  iVar1 = *(int *)from;
+  iVar2 = *(int *)to;
   uVar3 = iVar2 - iVar1;
   if (uVar3 < 0x100) {
-    MSG_WriteBit1(param_1);
-    MSG_WriteByte(param_1,(ulonglong)(byte)*param_2 ^ (ulonglong)(uVar3 & 0xff));
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(ulonglong)(byte)*key ^ (ulonglong)(uVar3 & 0xff));
   }
   else {
-    MSG_WriteBit0(param_1);
-    MSG_WriteLong(param_1,*param_2 ^ *(uint *)param_4);
+    MSG_WriteBit0(msg);
+    MSG_WriteLong(msg,*key ^ *(uint *)to);
   }
-  *param_2 = *param_2 ^ *(uint *)param_4;
+  *key = *key ^ *(uint *)to;
   return iVar2 == iVar1;
 }
 
@@ -1369,39 +1335,38 @@ MSG_CmdField<int,-2>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<int,-2>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<int,-2>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    uVar2 = MSG_ReadLong(param_1);
-    uVar2 = uVar2 ^ *param_2;
+    uVar2 = MSG_ReadLong(msg);
+    uVar2 = uVar2 ^ *key;
   }
   else {
-    uVar2 = MSG_ReadByte(param_1);
-    uVar2 = ((uint)(byte)*param_2 ^ uVar2 & 0xff) + *(int *)param_3;
+    uVar2 = MSG_ReadByte(msg);
+    uVar2 = ((uint)(byte)*key ^ uVar2 & 0xff) + *(int *)from;
   }
-  *(uint *)param_4 = uVar2;
-  *param_2 = *param_2 ^ uVar2;
-  return *(int *)param_3 != *(int *)param_4;
+  *(uint *)to = uVar2;
+  *key = *key ^ uVar2;
+  return *(int *)from != *(int *)to;
 }
 
 
 // 141433D90  Compare  (qcommon_mp/msg_mp_usercmd.cpp:524)
 
-bool __cdecl MSG_CmdField<int,-2>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<int,-2>::Compare(void *from,void *to)
 
 {
-  return *(int *)param_1 == *(int *)param_2;
+  return *(int *)from == *(int *)to;
 }
 
 
@@ -1410,29 +1375,28 @@ bool __cdecl MSG_CmdField<int,-2>::Compare(void *param_1,void *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<UserCmdClientBits,-6>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<UserCmdClientBits,-6>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x218,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = memcmp(param_3,param_4,0x1c);
+  iVar1 = memcmp(from,to,0x1c);
   if (iVar1 != 0) {
-    MSG_WriteBit1(param_1);
-    MSG_WriteDeltaClientBitsKey(param_1,param_2,param_3,param_4);
+    MSG_WriteBit1(msg);
+    MSG_WriteDeltaClientBitsKey(msg,key,from,to);
   }
   else {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   return iVar1 != 0;
 }
@@ -1443,28 +1407,27 @@ MSG_CmdField<UserCmdClientBits,-6>::WriteDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<UserCmdClientBits,-6>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<UserCmdClientBits,-6>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   undefined8 uVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x22d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar2 = MSG_ReadBit(param_1);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    MSG_ReadDeltaClientBitsKey(param_1,param_2,param_3,param_4);
+    MSG_ReadDeltaClientBitsKey(msg,key,from,to);
   }
   else {
-    uVar1 = *(undefined8 *)((longlong)param_3 + 8);
-    *(undefined8 *)param_4 = *(undefined8 *)param_3;
-    *(undefined8 *)((longlong)param_4 + 8) = uVar1;
-    *(undefined8 *)((longlong)param_4 + 0x10) = *(undefined8 *)((longlong)param_3 + 0x10);
-    *(undefined4 *)((longlong)param_4 + 0x18) = *(undefined4 *)((longlong)param_3 + 0x18);
+    uVar1 = *(undefined8 *)((longlong)from + 8);
+    *(undefined8 *)to = *(undefined8 *)from;
+    *(undefined8 *)((longlong)to + 8) = uVar1;
+    *(undefined8 *)((longlong)to + 0x10) = *(undefined8 *)((longlong)from + 0x10);
+    *(undefined4 *)((longlong)to + 0x18) = *(undefined4 *)((longlong)from + 0x18);
   }
   return iVar2 != 0;
 }
@@ -1472,12 +1435,12 @@ MSG_CmdField<UserCmdClientBits,-6>::ReadDeltaBitsKey
 
 // 141433470  Compare  (qcommon_mp/msg_mp_usercmd.cpp:575)
 
-bool __cdecl MSG_CmdField<UserCmdClientBits,-6>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<UserCmdClientBits,-6>::Compare(void *from,void *to)
 
 {
   int iVar1;
   
-  iVar1 = memcmp(param_1,param_2,0x1c);
+  iVar1 = memcmp(from,to,0x1c);
   return iVar1 == 0;
 }
 
@@ -1487,33 +1450,31 @@ bool __cdecl MSG_CmdField<UserCmdClientBits,-6>::Compare(void *param_1,void *par
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned___int64,-3>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned___int64,-3>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   ulonglong uVar1;
   bool bVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  MSG_WriteBits(param_1,(ulonglong)(*param_2 & 1) ^ *(ulonglong *)param_4,1);
-  uVar1 = *(ulonglong *)param_4 >> 1;
-  bVar2 = *(ulonglong *)param_3 >> 1 == uVar1;
+  MSG_WriteBits(msg,(ulonglong)(*key & 1) ^ *(ulonglong *)to,1);
+  uVar1 = *(ulonglong *)to >> 1;
+  bVar2 = *(ulonglong *)from >> 1 == uVar1;
   if (bVar2) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBits(param_1,((longlong)*param_2 << 0x20 | (longlong)*param_2) & 0x7fffffffffffffffU ^
-                          uVar1,0x3f);
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,((longlong)*key << 0x20 | (longlong)*key) & 0x7fffffffffffffffU ^ uVar1,0x3f);
   }
   return !bVar2;
 }
@@ -1524,8 +1485,7 @@ MSG_CmdField<unsigned___int64,-3>::WriteDeltaBitsKey
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<unsigned___int64,-3>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<unsigned___int64,-3>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
@@ -1533,24 +1493,23 @@ MSG_CmdField<unsigned___int64,-3>::ReadDeltaBitsKey
   long64 lVar3;
   ulong64 uVar4;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x270,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  lVar3 = MSG_ReadBits(param_1,1);
+  lVar3 = MSG_ReadBits(msg,1);
   uVar4 = truncate_cast<unsigned___int64,__int64>(lVar3);
-  *(ulong64 *)param_4 = uVar4 ^ *param_2 & 1;
-  iVar2 = MSG_ReadBit(param_1);
+  *(ulong64 *)to = uVar4 ^ *key & 1;
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 == 0) {
-    *(ulonglong *)param_4 = *(ulonglong *)param_4 | *(ulonglong *)param_3 & 0xfffffffffffffffe;
+    *(ulonglong *)to = *(ulonglong *)to | *(ulonglong *)from & 0xfffffffffffffffe;
   }
   else {
-    iVar1 = *param_2;
-    lVar3 = MSG_ReadBits(param_1,0x3f);
+    iVar1 = *key;
+    lVar3 = MSG_ReadBits(msg,0x3f);
     uVar4 = truncate_cast<unsigned___int64,__int64>(lVar3);
-    *(ulonglong *)param_4 =
-         *(ulonglong *)param_4 | (uVar4 ^ ((longlong)iVar1 << 0x20 | (longlong)iVar1)) * 2;
+    *(ulonglong *)to = *(ulonglong *)to | (uVar4 ^ ((longlong)iVar1 << 0x20 | (longlong)iVar1)) * 2;
   }
   return iVar2 != 0;
 }
@@ -1558,10 +1517,10 @@ MSG_CmdField<unsigned___int64,-3>::ReadDeltaBitsKey
 
 // 141433710  Compare  (qcommon_mp/msg_mp_usercmd.cpp:653)
 
-bool __cdecl MSG_CmdField<unsigned___int64,-3>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<unsigned___int64,-3>::Compare(void *from,void *to)
 
 {
-  return *(longlong *)param_1 == *(longlong *)param_2;
+  return *(longlong *)from == *(longlong *)to;
 }
 
 
@@ -1569,29 +1528,28 @@ bool __cdecl MSG_CmdField<unsigned___int64,-3>::Compare(void *param_1,void *para
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<Weapon,-4>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<Weapon,-4>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x299,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  iVar1 = memcmp(param_3,param_4,0x3c);
+  iVar1 = memcmp(from,to,0x3c);
   if (iVar1 == 0) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteWeapon(param_1,param_4);
+    MSG_WriteBit1(msg);
+    MSG_WriteWeapon(msg,to);
   }
   return iVar1 != 0;
 }
@@ -1601,8 +1559,7 @@ MSG_CmdField<Weapon,-4>::WriteDeltaBitsKey(msg_t *param_1,int *param_2,void *par
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<Weapon,-4>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<Weapon,-4>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   undefined8 uVar1;
@@ -1616,14 +1573,14 @@ MSG_CmdField<Weapon,-4>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *para
   Weapon *pWVar9;
   Weapon local_48;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar8 = MSG_ReadBit(param_1);
+  iVar8 = MSG_ReadBit(msg);
   if (iVar8 != 0) {
-    pWVar9 = MSG_ReadWeapon(&local_48,param_1);
+    pWVar9 = MSG_ReadWeapon(&local_48,msg);
     uVar5 = *(undefined8 *)(pWVar9->stickerIndices + 3);
     uVar6 = *(undefined8 *)(pWVar9->weaponAttachments + 2);
     uVar7 = *(undefined8 *)(pWVar9->weaponAttachments + 10);
@@ -1631,40 +1588,40 @@ MSG_CmdField<Weapon,-4>::ReadDeltaBitsKey(msg_t *param_1,int *param_2,void *para
     uVar4 = *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
     uVar1 = *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
     uVar2 = *(undefined4 *)&pWVar9->weaponCamo;
-    *(undefined8 *)param_4 = *(undefined8 *)pWVar9;
-    *(undefined8 *)((longlong)param_4 + 8) = uVar5;
-    *(undefined8 *)((longlong)param_4 + 0x10) = uVar6;
-    *(undefined8 *)((longlong)param_4 + 0x18) = uVar7;
-    *(undefined8 *)((longlong)param_4 + 0x20) = uVar3;
-    *(undefined8 *)((longlong)param_4 + 0x28) = uVar4;
-    *(undefined8 *)((longlong)param_4 + 0x30) = uVar1;
-    *(undefined4 *)((longlong)param_4 + 0x38) = uVar2;
+    *(undefined8 *)to = *(undefined8 *)pWVar9;
+    *(undefined8 *)((longlong)to + 8) = uVar5;
+    *(undefined8 *)((longlong)to + 0x10) = uVar6;
+    *(undefined8 *)((longlong)to + 0x18) = uVar7;
+    *(undefined8 *)((longlong)to + 0x20) = uVar3;
+    *(undefined8 *)((longlong)to + 0x28) = uVar4;
+    *(undefined8 *)((longlong)to + 0x30) = uVar1;
+    *(undefined4 *)((longlong)to + 0x38) = uVar2;
     return true;
   }
-  uVar1 = *(undefined8 *)((longlong)param_3 + 8);
-  uVar3 = *(undefined8 *)((longlong)param_3 + 0x10);
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x18);
-  *(undefined8 *)param_4 = *(undefined8 *)param_3;
-  *(undefined8 *)((longlong)param_4 + 8) = uVar1;
-  *(undefined8 *)((longlong)param_4 + 0x10) = uVar3;
-  *(undefined8 *)((longlong)param_4 + 0x18) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)param_3 + 0x28);
-  *(undefined8 *)((longlong)param_4 + 0x20) = *(undefined8 *)((longlong)param_3 + 0x20);
-  *(undefined8 *)((longlong)param_4 + 0x28) = uVar1;
-  *(undefined8 *)((longlong)param_4 + 0x30) = *(undefined8 *)((longlong)param_3 + 0x30);
-  *(undefined4 *)((longlong)param_4 + 0x38) = *(undefined4 *)((longlong)param_3 + 0x38);
+  uVar1 = *(undefined8 *)((longlong)from + 8);
+  uVar3 = *(undefined8 *)((longlong)from + 0x10);
+  uVar4 = *(undefined8 *)((longlong)from + 0x18);
+  *(undefined8 *)to = *(undefined8 *)from;
+  *(undefined8 *)((longlong)to + 8) = uVar1;
+  *(undefined8 *)((longlong)to + 0x10) = uVar3;
+  *(undefined8 *)((longlong)to + 0x18) = uVar4;
+  uVar1 = *(undefined8 *)((longlong)from + 0x28);
+  *(undefined8 *)((longlong)to + 0x20) = *(undefined8 *)((longlong)from + 0x20);
+  *(undefined8 *)((longlong)to + 0x28) = uVar1;
+  *(undefined8 *)((longlong)to + 0x30) = *(undefined8 *)((longlong)from + 0x30);
+  *(undefined4 *)((longlong)to + 0x38) = *(undefined4 *)((longlong)from + 0x38);
   return false;
 }
 
 
 // 141433940  Compare  (qcommon_mp/msg_mp_usercmd.cpp:703)
 
-bool __cdecl MSG_CmdField<Weapon,-4>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<Weapon,-4>::Compare(void *from,void *to)
 
 {
   int iVar1;
   
-  iVar1 = memcmp(param_1,param_2,0x3c);
+  iVar1 = memcmp(from,to,0x3c);
   return iVar1 == 0;
 }
 
@@ -1674,32 +1631,31 @@ bool __cdecl MSG_CmdField<Weapon,-4>::Compare(void *param_1,void *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_CmdField<LightSample,-5>::WriteDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+MSG_CmdField<LightSample,-5>::WriteDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   short sVar1;
   short sVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x2ca,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x2cb,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  sVar1 = *(short *)param_3;
-  sVar2 = *(short *)param_4;
+  sVar1 = *(short *)from;
+  sVar2 = *(short *)to;
   if (sVar1 == sVar2) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBool(param_1,*(bool *)param_4);
-    MSG_WriteByte(param_1,(ulonglong)(byte)(*(byte *)((longlong)param_4 + 1) ^ (byte)*param_2));
+    MSG_WriteBit1(msg);
+    MSG_WriteBool(msg,*(bool *)to);
+    MSG_WriteByte(msg,(ulonglong)(byte)(*(byte *)((longlong)to + 1) ^ (byte)*key));
   }
   return sVar1 != sVar2;
 }
@@ -1709,28 +1665,26 @@ MSG_CmdField<LightSample,-5>::WriteDeltaBitsKey
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_CmdField<LightSample,-5>::ReadDeltaBitsKey
-          (msg_t *param_1,int *param_2,void *param_3,void *param_4)
+bool __cdecl MSG_CmdField<LightSample,-5>::ReadDeltaBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x2e3,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    *(undefined2 *)param_4 = *(undefined2 *)param_3;
+    *(undefined2 *)to = *(undefined2 *)from;
   }
   else {
-    iVar2 = MSG_ReadBit(param_1);
-    *(bool *)param_4 = iVar2 != 0;
-    iVar2 = MSG_ReadByte(param_1);
-    *(byte *)((longlong)param_4 + 1) = (byte)iVar2 ^ (byte)*param_2;
+    iVar2 = MSG_ReadBit(msg);
+    *(bool *)to = iVar2 != 0;
+    iVar2 = MSG_ReadByte(msg);
+    *(byte *)((longlong)to + 1) = (byte)iVar2 ^ (byte)*key;
   }
   return iVar1 != 0;
 }
@@ -1738,10 +1692,10 @@ MSG_CmdField<LightSample,-5>::ReadDeltaBitsKey
 
 // 141433B60  Compare  (qcommon_mp/msg_mp_usercmd.cpp:759)
 
-bool __cdecl MSG_CmdField<LightSample,-5>::Compare(void *param_1,void *param_2)
+bool __cdecl MSG_CmdField<LightSample,-5>::Compare(void *from,void *to)
 
 {
-  return *(short *)param_1 == *(short *)param_2;
+  return *(short *)from == *(short *)to;
 }
 
 
@@ -1795,10 +1749,10 @@ void __cdecl MSG_UserCmd_DisableReadData(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_UserCmd_GetBitCount(CmdField *param_1)
+int __cdecl MSG_UserCmd_GetBitCount(CmdField *field)
 
 {
-  switch(param_1->bits) {
+  switch(field->bits) {
   case -7:
     return 6;
   case -6:
@@ -1814,8 +1768,8 @@ int __cdecl MSG_UserCmd_GetBitCount(CmdField *param_1)
   case -1:
     return 1;
   default:
-    if (0 < param_1->bits) {
-      return param_1->bits + 1;
+    if (0 < field->bits) {
+      return field->bits + 1;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x3c5,
@@ -1839,47 +1793,47 @@ int __cdecl MSG_UserCmd_GetBitCount(CmdField *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_UserCmd_PrintCommandReadCounts(fileHandle_t param_1)
+void __cdecl MSG_UserCmd_PrintCommandReadCounts(fileHandle_t file)
 
 {
   int iVar1;
-  CmdField *pCVar2;
-  uint *puVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
-  CmdField *pCVar7;
-  uint *puVar8;
+  CmdField *field;
+  uint *puVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
+  CmdField *field_00;
+  uint *puVar6;
   
-  puVar3 = s_networkUsercmdFieldsReadCount;
-  pCVar7 = USERCMD_FIELDS;
-  iVar5 = 0;
-  puVar8 = s_networkUsercmdFieldsReadCount;
-  pCVar2 = USERCMD_FIELDS;
-  lVar6 = 0x32;
+  puVar2 = s_networkUsercmdFieldsReadCount;
+  field_00 = USERCMD_FIELDS;
+  iVar4 = 0;
+  puVar6 = s_networkUsercmdFieldsReadCount;
+  field = USERCMD_FIELDS;
+  lVar5 = 0x32;
   do {
-    iVar1 = MSG_UserCmd_GetBitCount(pCVar2);
-    uVar4 = *puVar8;
-    puVar8 = puVar8 + 1;
-    pCVar2 = pCVar2 + 1;
-    iVar5 = iVar5 + uVar4 * iVar1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  uVar4 = 0;
-  if (1 < iVar5) {
-    uVar4 = 0;
+    iVar1 = MSG_UserCmd_GetBitCount(field);
+    uVar3 = *puVar6;
+    puVar6 = puVar6 + 1;
+    field = field + 1;
+    iVar4 = iVar4 + uVar3 * iVar1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  uVar3 = 0;
+  if (1 < iVar4) {
+    uVar3 = 0;
   }
   do {
-    MSG_UserCmd_GetBitCount(pCVar7);
-    FS_Printf(param_1,"%i (%s): %u");
-    if (*puVar3 != 0) {
-      FS_Printf(param_1," (%i%%)");
+    MSG_UserCmd_GetBitCount(field_00);
+    FS_Printf(file,"%i (%s): %u");
+    if (*puVar2 != 0) {
+      FS_Printf(file," (%i%%)");
     }
-    FS_Printf(param_1,"\n");
-    uVar4 = uVar4 + 1;
-    pCVar7 = pCVar7 + 1;
-    puVar3 = puVar3 + 1;
-  } while (uVar4 < 0x32);
+    FS_Printf(file,"\n");
+    uVar3 = uVar3 + 1;
+    field_00 = field_00 + 1;
+    puVar2 = puVar2 + 1;
+  } while (uVar3 < 0x32);
   return;
 }
 
@@ -1888,47 +1842,47 @@ void __cdecl MSG_UserCmd_PrintCommandReadCounts(fileHandle_t param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_UserCmd_PrintCommandWriteCounts(fileHandle_t param_1)
+void __cdecl MSG_UserCmd_PrintCommandWriteCounts(fileHandle_t file)
 
 {
   int iVar1;
-  CmdField *pCVar2;
-  uint *puVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
-  CmdField *pCVar7;
-  uint *puVar8;
+  CmdField *field;
+  uint *puVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
+  CmdField *field_00;
+  uint *puVar6;
   
-  puVar3 = s_networkUsercmdFieldsWriteCount;
-  pCVar7 = USERCMD_FIELDS;
-  iVar5 = 0;
-  puVar8 = s_networkUsercmdFieldsWriteCount;
-  pCVar2 = USERCMD_FIELDS;
-  lVar6 = 0x32;
+  puVar2 = s_networkUsercmdFieldsWriteCount;
+  field_00 = USERCMD_FIELDS;
+  iVar4 = 0;
+  puVar6 = s_networkUsercmdFieldsWriteCount;
+  field = USERCMD_FIELDS;
+  lVar5 = 0x32;
   do {
-    iVar1 = MSG_UserCmd_GetBitCount(pCVar2);
-    uVar4 = *puVar8;
-    puVar8 = puVar8 + 1;
-    pCVar2 = pCVar2 + 1;
-    iVar5 = iVar5 + uVar4 * iVar1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  uVar4 = 0;
-  if (1 < iVar5) {
-    uVar4 = 0;
+    iVar1 = MSG_UserCmd_GetBitCount(field);
+    uVar3 = *puVar6;
+    puVar6 = puVar6 + 1;
+    field = field + 1;
+    iVar4 = iVar4 + uVar3 * iVar1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  uVar3 = 0;
+  if (1 < iVar4) {
+    uVar3 = 0;
   }
   do {
-    MSG_UserCmd_GetBitCount(pCVar7);
-    FS_Printf(param_1,"%i (%s): %u");
-    if (*puVar3 != 0) {
-      FS_Printf(param_1," (%i%%)");
+    MSG_UserCmd_GetBitCount(field_00);
+    FS_Printf(file,"%i (%s): %u");
+    if (*puVar2 != 0) {
+      FS_Printf(file," (%i%%)");
     }
-    FS_Printf(param_1,"\n");
-    uVar4 = uVar4 + 1;
-    pCVar7 = pCVar7 + 1;
-    puVar3 = puVar3 + 1;
-  } while (uVar4 < 0x32);
+    FS_Printf(file,"\n");
+    uVar3 = uVar3 + 1;
+    field_00 = field_00 + 1;
+    puVar2 = puVar2 + 1;
+  } while (uVar3 < 0x32);
   return;
 }
 
@@ -1937,47 +1891,47 @@ void __cdecl MSG_UserCmd_PrintCommandWriteCounts(fileHandle_t param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_UserCmd_PrintPredictReadCounts(fileHandle_t param_1)
+void __cdecl MSG_UserCmd_PrintPredictReadCounts(fileHandle_t file)
 
 {
   int iVar1;
-  CmdField *pCVar2;
-  uint *puVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
-  CmdField *pCVar7;
-  uint *puVar8;
+  CmdField *field;
+  uint *puVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
+  CmdField *field_00;
+  uint *puVar6;
   
-  puVar3 = s_networkPredictFieldsReadCount;
-  pCVar7 = PREDICT_FIELDS;
-  iVar5 = 0;
-  puVar8 = s_networkPredictFieldsReadCount;
-  pCVar2 = PREDICT_FIELDS;
-  lVar6 = 0xf;
+  puVar2 = s_networkPredictFieldsReadCount;
+  field_00 = PREDICT_FIELDS;
+  iVar4 = 0;
+  puVar6 = s_networkPredictFieldsReadCount;
+  field = PREDICT_FIELDS;
+  lVar5 = 0xf;
   do {
-    iVar1 = MSG_UserCmd_GetBitCount(pCVar2);
-    uVar4 = *puVar8;
-    puVar8 = puVar8 + 1;
-    pCVar2 = pCVar2 + 1;
-    iVar5 = iVar5 + uVar4 * iVar1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  uVar4 = 0;
-  if (1 < iVar5) {
-    uVar4 = 0;
+    iVar1 = MSG_UserCmd_GetBitCount(field);
+    uVar3 = *puVar6;
+    puVar6 = puVar6 + 1;
+    field = field + 1;
+    iVar4 = iVar4 + uVar3 * iVar1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  uVar3 = 0;
+  if (1 < iVar4) {
+    uVar3 = 0;
   }
   do {
-    MSG_UserCmd_GetBitCount(pCVar7);
-    FS_Printf(param_1,"%i (%s): %u");
-    if (*puVar3 != 0) {
-      FS_Printf(param_1," (%i%%)");
+    MSG_UserCmd_GetBitCount(field_00);
+    FS_Printf(file,"%i (%s): %u");
+    if (*puVar2 != 0) {
+      FS_Printf(file," (%i%%)");
     }
-    FS_Printf(param_1,"\n");
-    uVar4 = uVar4 + 1;
-    pCVar7 = pCVar7 + 1;
-    puVar3 = puVar3 + 1;
-  } while (uVar4 < 0xf);
+    FS_Printf(file,"\n");
+    uVar3 = uVar3 + 1;
+    field_00 = field_00 + 1;
+    puVar2 = puVar2 + 1;
+  } while (uVar3 < 0xf);
   return;
 }
 
@@ -1986,47 +1940,47 @@ void __cdecl MSG_UserCmd_PrintPredictReadCounts(fileHandle_t param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_UserCmd_PrintPredictWriteCounts(fileHandle_t param_1)
+void __cdecl MSG_UserCmd_PrintPredictWriteCounts(fileHandle_t file)
 
 {
   int iVar1;
-  CmdField *pCVar2;
-  uint *puVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
-  CmdField *pCVar7;
-  uint *puVar8;
+  CmdField *field;
+  uint *puVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
+  CmdField *field_00;
+  uint *puVar6;
   
-  puVar3 = s_networkPredictFieldsWriteCount;
-  pCVar7 = PREDICT_FIELDS;
-  iVar5 = 0;
-  puVar8 = s_networkPredictFieldsWriteCount;
-  pCVar2 = PREDICT_FIELDS;
-  lVar6 = 0xf;
+  puVar2 = s_networkPredictFieldsWriteCount;
+  field_00 = PREDICT_FIELDS;
+  iVar4 = 0;
+  puVar6 = s_networkPredictFieldsWriteCount;
+  field = PREDICT_FIELDS;
+  lVar5 = 0xf;
   do {
-    iVar1 = MSG_UserCmd_GetBitCount(pCVar2);
-    uVar4 = *puVar8;
-    puVar8 = puVar8 + 1;
-    pCVar2 = pCVar2 + 1;
-    iVar5 = iVar5 + uVar4 * iVar1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  uVar4 = 0;
-  if (1 < iVar5) {
-    uVar4 = 0;
+    iVar1 = MSG_UserCmd_GetBitCount(field);
+    uVar3 = *puVar6;
+    puVar6 = puVar6 + 1;
+    field = field + 1;
+    iVar4 = iVar4 + uVar3 * iVar1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  uVar3 = 0;
+  if (1 < iVar4) {
+    uVar3 = 0;
   }
   do {
-    MSG_UserCmd_GetBitCount(pCVar7);
-    FS_Printf(param_1,"%i (%s): %u");
-    if (*puVar3 != 0) {
-      FS_Printf(param_1," (%i%%)");
+    MSG_UserCmd_GetBitCount(field_00);
+    FS_Printf(file,"%i (%s): %u");
+    if (*puVar2 != 0) {
+      FS_Printf(file," (%i%%)");
     }
-    FS_Printf(param_1,"\n");
-    uVar4 = uVar4 + 1;
-    pCVar7 = pCVar7 + 1;
-    puVar3 = puVar3 + 1;
-  } while (uVar4 < 0xf);
+    FS_Printf(file,"\n");
+    uVar3 = uVar3 + 1;
+    field_00 = field_00 + 1;
+    puVar2 = puVar2 + 1;
+  } while (uVar3 < 0xf);
   return;
 }
 
@@ -2088,58 +2042,57 @@ void __cdecl MSG_UserCmd_ClearWriteData(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_UserCmd_WriteCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,usercmd_s *param_4)
+bool __cdecl MSG_UserCmd_WriteCommandFields(msg_t *msg,int key,usercmd_s *from,usercmd_s *to)
 
 {
   bool bVar1;
   uint uVar2;
   uint *puVar3;
   uint uVar4;
-  ulonglong uVar5;
-  _func___cdecl_bool_void_ptr_void_ptr **pp_Var6;
-  _func___cdecl_bool_msg_t_ptr_int_ptr_void_ptr_void_ptr **pp_Var7;
+  ulonglong value;
+  _func___cdecl_bool_void_ptr_void_ptr **pp_Var5;
+  _func___cdecl_bool_msg_t_ptr_int_ptr_void_ptr_void_ptr **pp_Var6;
   int local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (param_1 == (msg_t *)0x0) {
+  local_res10[0] = key;
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x42d,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_3 == (usercmd_s *)0x0) {
+  if (from == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x42e,
                        ASSERT_TYPE_ASSERT,"(from != nullptr)","%s");
   }
-  if (param_4 == (usercmd_s *)0x0) {
+  if (to == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x42f,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
   }
-  if (param_3 == (usercmd_s *)0x0) {
+  if (from == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x417,
                        ASSERT_TYPE_ASSERT,"(from != nullptr)","%s");
   }
-  if (param_4 == (usercmd_s *)0x0) {
+  if (to == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x418,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
   }
   uVar4 = 0;
-  pp_Var6 = &USERCMD_FIELDS[0].compare;
+  pp_Var5 = &USERCMD_FIELDS[0].compare;
   uVar2 = 0;
   do {
-    bVar1 = (**pp_Var6)((void *)((longlong)(param_3->weapon).stickerIndices +
-                                (longlong)*(int *)(pp_Var6 + -3) + -0x26),
-                        (void *)((longlong)(param_4->weapon).stickerIndices +
-                                (longlong)*(int *)(pp_Var6 + -3) + -0x26));
+    bVar1 = (**pp_Var5)((void *)((longlong)(from->weapon).stickerIndices +
+                                (longlong)*(int *)(pp_Var5 + -3) + -0x26),
+                        (void *)((longlong)(to->weapon).stickerIndices +
+                                (longlong)*(int *)(pp_Var5 + -3) + -0x26));
     if (!bVar1) {
       uVar4 = uVar2 + 1;
     }
     uVar2 = uVar2 + 1;
-    pp_Var6 = pp_Var6 + 7;
+    pp_Var5 = pp_Var5 + 7;
   } while (uVar2 < 0x32);
   if (0x32 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2153,26 +2106,26 @@ MSG_UserCmd_WriteCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,use
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar5 = (ulonglong)(uVar4 & 0xff);
-  MSG_WriteByte(param_1,uVar5);
+  value = (ulonglong)(uVar4 & 0xff);
+  MSG_WriteByte(msg,value);
   if ((char)uVar4 != '\0') {
     puVar3 = s_networkUsercmdFieldsWriteCount;
-    pp_Var7 = &USERCMD_FIELDS[0].write;
+    pp_Var6 = &USERCMD_FIELDS[0].write;
     do {
-      bVar1 = (**pp_Var7)(param_1,local_res10,
-                          (void *)((longlong)(param_3->weapon).stickerIndices +
-                                  (longlong)*(int *)(pp_Var7 + -2) + -0x26),
-                          (void *)((longlong)(param_4->weapon).stickerIndices +
-                                  (longlong)*(int *)(pp_Var7 + -2) + -0x26));
+      bVar1 = (**pp_Var6)(msg,local_res10,
+                          (void *)((longlong)(from->weapon).stickerIndices +
+                                  (longlong)*(int *)(pp_Var6 + -2) + -0x26),
+                          (void *)((longlong)(to->weapon).stickerIndices +
+                                  (longlong)*(int *)(pp_Var6 + -2) + -0x26));
       if ((bVar1) && (s_networkUsercmdWriteEnabled != false)) {
         *puVar3 = *puVar3 + 1;
       }
-      pp_Var7 = pp_Var7 + 7;
+      pp_Var6 = pp_Var6 + 7;
       puVar3 = puVar3 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      value = value - 1;
+    } while (value != 0);
   }
-  return param_1->overflowed == 0;
+  return msg->overflowed == 0;
 }
 
 
@@ -2181,8 +2134,7 @@ MSG_UserCmd_WriteCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,use
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_UserCmd_ReadCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,usercmd_s *param_4)
+bool __cdecl MSG_UserCmd_ReadCommandFields(msg_t *msg,int key,usercmd_s *from,usercmd_s *to)
 
 {
   usercmd_s *puVar1;
@@ -2210,25 +2162,25 @@ MSG_UserCmd_ReadCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,user
   _func___cdecl_bool_msg_t_ptr_int_ptr_void_ptr_void_ptr **pp_Var23;
   int local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (param_1 == (msg_t *)0x0) {
+  local_res10[0] = key;
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x44c,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_3 == (usercmd_s *)0x0) {
+  if (from == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x44d,
                        ASSERT_TYPE_ASSERT,"(from != nullptr)","%s");
   }
-  if (param_4 == (usercmd_s *)0x0) {
+  if (to == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x44e,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
   }
   lVar20 = 2;
-  puVar18 = param_3;
-  puVar19 = param_4;
+  puVar18 = from;
+  puVar19 = to;
   do {
     puVar1 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
     UVar5 = puVar18->stateFlags;
@@ -2287,19 +2239,19 @@ MSG_UserCmd_ReadCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,user
     puVar19 = puVar1;
   } while (lVar20 != 0);
   puVar1->buttons = puVar2->buttons;
-  iVar17 = MSG_ReadByte(param_1);
+  iVar17 = MSG_ReadByte(msg);
   bVar15 = truncate_cast<unsigned_char,int>(iVar17);
-  if ((bVar15 < 0x33) && (param_1->overflowed == 0)) {
+  if ((bVar15 < 0x33) && (msg->overflowed == 0)) {
     iVar17 = 0;
     if (bVar15 != 0) {
       puVar21 = s_networkUsercmdFieldsReadCount;
       pp_Var23 = &USERCMD_FIELDS[0].read;
       uVar22 = (ulonglong)bVar15;
       do {
-        bVar16 = (**pp_Var23)(param_1,local_res10,
-                              (void *)((longlong)(param_3->weapon).stickerIndices +
+        bVar16 = (**pp_Var23)(msg,local_res10,
+                              (void *)((longlong)(from->weapon).stickerIndices +
                                       (longlong)*(int *)(pp_Var23 + -1) + -0x26),
-                              (void *)((longlong)(param_4->weapon).stickerIndices +
+                              (void *)((longlong)(to->weapon).stickerIndices +
                                       (longlong)*(int *)(pp_Var23 + -1) + -0x26));
         if ((bVar16) && (s_networkUsercmdReadEnabled != false)) {
           *puVar21 = *puVar21 + 1;
@@ -2308,12 +2260,12 @@ MSG_UserCmd_ReadCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,user
         puVar21 = puVar21 + 1;
         uVar22 = uVar22 - 1;
       } while (uVar22 != 0);
-      iVar17 = param_1->overflowed;
+      iVar17 = msg->overflowed;
     }
     bVar16 = iVar17 == 0;
   }
   else {
-    MSG_Discard(param_1);
+    MSG_Discard(msg);
     Com_PrintError(0x10,
                    "MSG_UserCmd_ReadCommandFields : lastChangedField is too large (%u) or message overflowed\n"
                   );
@@ -2327,13 +2279,13 @@ MSG_UserCmd_ReadCommandFields(msg_t *param_1,int param_2,usercmd_s *param_3,user
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_UserCmd_PrintCommandFields(usercmd_s *param_1)
+void __cdecl MSG_UserCmd_PrintCommandFields(usercmd_s *cmd)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  if (param_1 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(cmd != nullptr)","%s");
@@ -2344,7 +2296,7 @@ void __cdecl MSG_UserCmd_PrintCommandFields(usercmd_s *param_1)
   do {
     (**(_func___cdecl_void_char_ptr_void_ptr **)(piVar1 + 8))
               (((CmdField *)(piVar1 + -4))->name,
-               (void *)((longlong)(param_1->weapon).stickerIndices + (longlong)*piVar1 + -0x26));
+               (void *)((longlong)(cmd->weapon).stickerIndices + (longlong)*piVar1 + -0x26));
     piVar1 = piVar1 + 0xe;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -2358,58 +2310,57 @@ void __cdecl MSG_UserCmd_PrintCommandFields(usercmd_s *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_UserCmd_WritePredictedFields(msg_t *param_1,int param_2,CmdPredict *param_3,CmdPredict *param_4)
+bool __cdecl MSG_UserCmd_WritePredictedFields(msg_t *msg,int key,CmdPredict *from,CmdPredict *to)
 
 {
   bool bVar1;
   uint uVar2;
   uint *puVar3;
   uint uVar4;
-  ulonglong uVar5;
-  _func___cdecl_bool_void_ptr_void_ptr **pp_Var6;
-  _func___cdecl_bool_msg_t_ptr_int_ptr_void_ptr_void_ptr **pp_Var7;
+  ulonglong value;
+  _func___cdecl_bool_void_ptr_void_ptr **pp_Var5;
+  _func___cdecl_bool_msg_t_ptr_int_ptr_void_ptr_void_ptr **pp_Var6;
   int local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (param_1 == (msg_t *)0x0) {
+  local_res10[0] = key;
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x485,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_3 == (CmdPredict *)0x0) {
+  if (from == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"(from != nullptr)","%s");
   }
-  if (param_4 == (CmdPredict *)0x0) {
+  if (to == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x487,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
   }
-  if (param_3 == (CmdPredict *)0x0) {
+  if (from == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x417,
                        ASSERT_TYPE_ASSERT,"(from != nullptr)","%s");
   }
-  if (param_4 == (CmdPredict *)0x0) {
+  if (to == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x418,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
   }
   uVar4 = 0;
-  pp_Var6 = &PREDICT_FIELDS[0].compare;
+  pp_Var5 = &PREDICT_FIELDS[0].compare;
   uVar2 = 0;
   do {
-    bVar1 = (**pp_Var6)((void *)((longlong)(param_3->extrapData).packedBobCycle +
-                                (longlong)*(int *)(pp_Var6 + -3) + -0x20),
-                        (void *)((longlong)(param_4->extrapData).packedBobCycle +
-                                (longlong)*(int *)(pp_Var6 + -3) + -0x20));
+    bVar1 = (**pp_Var5)((void *)((longlong)(from->extrapData).packedBobCycle +
+                                (longlong)*(int *)(pp_Var5 + -3) + -0x20),
+                        (void *)((longlong)(to->extrapData).packedBobCycle +
+                                (longlong)*(int *)(pp_Var5 + -3) + -0x20));
     if (!bVar1) {
       uVar4 = uVar2 + 1;
     }
     uVar2 = uVar2 + 1;
-    pp_Var6 = pp_Var6 + 7;
+    pp_Var5 = pp_Var5 + 7;
   } while (uVar2 < 0xf);
   if (0xf < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2423,26 +2374,26 @@ MSG_UserCmd_WritePredictedFields(msg_t *param_1,int param_2,CmdPredict *param_3,
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar5 = (ulonglong)(uVar4 & 0xff);
-  MSG_WriteByte(param_1,uVar5);
+  value = (ulonglong)(uVar4 & 0xff);
+  MSG_WriteByte(msg,value);
   if ((char)uVar4 != '\0') {
     puVar3 = s_networkPredictFieldsWriteCount;
-    pp_Var7 = &PREDICT_FIELDS[0].write;
+    pp_Var6 = &PREDICT_FIELDS[0].write;
     do {
-      bVar1 = (**pp_Var7)(param_1,local_res10,
-                          (void *)((longlong)(param_3->extrapData).packedBobCycle +
-                                  (longlong)*(int *)(pp_Var7 + -2) + -0x20),
-                          (void *)((longlong)(param_4->extrapData).packedBobCycle +
-                                  (longlong)*(int *)(pp_Var7 + -2) + -0x20));
+      bVar1 = (**pp_Var6)(msg,local_res10,
+                          (void *)((longlong)(from->extrapData).packedBobCycle +
+                                  (longlong)*(int *)(pp_Var6 + -2) + -0x20),
+                          (void *)((longlong)(to->extrapData).packedBobCycle +
+                                  (longlong)*(int *)(pp_Var6 + -2) + -0x20));
       if ((bVar1) && (s_networkUsercmdWriteEnabled != false)) {
         *puVar3 = *puVar3 + 1;
       }
-      pp_Var7 = pp_Var7 + 7;
+      pp_Var6 = pp_Var6 + 7;
       puVar3 = puVar3 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      value = value - 1;
+    } while (value != 0);
   }
-  return param_1->overflowed == 0;
+  return msg->overflowed == 0;
 }
 
 
@@ -2451,8 +2402,7 @@ MSG_UserCmd_WritePredictedFields(msg_t *param_1,int param_2,CmdPredict *param_3,
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-MSG_UserCmd_ReadPredictedFields(msg_t *param_1,int param_2,CmdPredict *param_3,CmdPredict *param_4)
+bool __cdecl MSG_UserCmd_ReadPredictedFields(msg_t *msg,int key,CmdPredict *from,CmdPredict *to)
 
 {
   undefined8 uVar1;
@@ -2466,52 +2416,51 @@ MSG_UserCmd_ReadPredictedFields(msg_t *param_1,int param_2,CmdPredict *param_3,C
   _func___cdecl_bool_msg_t_ptr_int_ptr_void_ptr_void_ptr **pp_Var9;
   int local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (param_1 == (msg_t *)0x0) {
+  local_res10[0] = key;
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x4a4,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_3 == (CmdPredict *)0x0) {
+  if (from == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x4a5,
                        ASSERT_TYPE_ASSERT,"(from != nullptr)","%s");
   }
-  if (param_4 == (CmdPredict *)0x0) {
+  if (to == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x4a6,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
   }
-  uVar1 = *(undefined8 *)((longlong)&param_3->origin + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_3->extrapData).offset + 4);
-  iVar6 = (param_3->extrapData).time;
-  iVar3 = (param_3->extrapData).inputTime;
-  *(undefined8 *)&param_4->origin = *(undefined8 *)&param_3->origin;
-  *(undefined8 *)((longlong)&param_4->origin + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_4->extrapData).offset + 4) = uVar2;
-  (param_4->extrapData).time = iVar6;
-  (param_4->extrapData).inputTime = iVar3;
-  iVar6 = param_3->vehActive;
-  iVar3 = param_3->vehTarget;
-  *(undefined8 *)(param_4->extrapData).packedBobCycle =
-       *(undefined8 *)(param_3->extrapData).packedBobCycle;
-  param_4->vehActive = iVar6;
-  param_4->vehTarget = iVar3;
-  *(undefined8 *)&param_4->vehOrigin = *(undefined8 *)&param_3->vehOrigin;
-  (param_4->vehOrigin).v[2] = (param_3->vehOrigin).v[2];
-  iVar6 = MSG_ReadByte(param_1);
+  uVar1 = *(undefined8 *)((longlong)&from->origin + 8);
+  uVar2 = *(undefined8 *)((longlong)&(from->extrapData).offset + 4);
+  iVar6 = (from->extrapData).time;
+  iVar3 = (from->extrapData).inputTime;
+  *(undefined8 *)&to->origin = *(undefined8 *)&from->origin;
+  *(undefined8 *)((longlong)&to->origin + 8) = uVar1;
+  *(undefined8 *)((longlong)&(to->extrapData).offset + 4) = uVar2;
+  (to->extrapData).time = iVar6;
+  (to->extrapData).inputTime = iVar3;
+  iVar6 = from->vehActive;
+  iVar3 = from->vehTarget;
+  *(undefined8 *)(to->extrapData).packedBobCycle = *(undefined8 *)(from->extrapData).packedBobCycle;
+  to->vehActive = iVar6;
+  to->vehTarget = iVar3;
+  *(undefined8 *)&to->vehOrigin = *(undefined8 *)&from->vehOrigin;
+  (to->vehOrigin).v[2] = (from->vehOrigin).v[2];
+  iVar6 = MSG_ReadByte(msg);
   bVar4 = truncate_cast<unsigned_char,int>(iVar6);
-  if ((bVar4 < 0x10) && (param_1->overflowed == 0)) {
+  if ((bVar4 < 0x10) && (msg->overflowed == 0)) {
     iVar6 = 0;
     if (bVar4 != 0) {
       puVar7 = s_networkPredictFieldsReadCount;
       pp_Var9 = &PREDICT_FIELDS[0].read;
       uVar8 = (ulonglong)bVar4;
       do {
-        bVar5 = (**pp_Var9)(param_1,local_res10,
-                            (void *)((longlong)(param_3->extrapData).packedBobCycle +
+        bVar5 = (**pp_Var9)(msg,local_res10,
+                            (void *)((longlong)(from->extrapData).packedBobCycle +
                                     (longlong)*(int *)(pp_Var9 + -1) + -0x20),
-                            (void *)((longlong)(param_4->extrapData).packedBobCycle +
+                            (void *)((longlong)(to->extrapData).packedBobCycle +
                                     (longlong)*(int *)(pp_Var9 + -1) + -0x20));
         if ((bVar5) && (s_networkUsercmdReadEnabled != false)) {
           *puVar7 = *puVar7 + 1;
@@ -2520,12 +2469,12 @@ MSG_UserCmd_ReadPredictedFields(msg_t *param_1,int param_2,CmdPredict *param_3,C
         puVar7 = puVar7 + 1;
         uVar8 = uVar8 - 1;
       } while (uVar8 != 0);
-      iVar6 = param_1->overflowed;
+      iVar6 = msg->overflowed;
     }
     bVar5 = iVar6 == 0;
   }
   else {
-    MSG_Discard(param_1);
+    MSG_Discard(msg);
     Com_PrintError(0x10,
                    "MSG_UserCmd_ReadPredictedFields : lastChangedField is too large (%u) or message overflowed\n"
                   );
@@ -2539,13 +2488,13 @@ MSG_UserCmd_ReadPredictedFields(msg_t *param_1,int param_2,CmdPredict *param_3,C
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_UserCmd_PrintPredictedFields(CmdPredict *param_1)
+void __cdecl MSG_UserCmd_PrintPredictedFields(CmdPredict *predict)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  if (param_1 == (CmdPredict *)0x0) {
+  if (predict == (CmdPredict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_usercmd.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,"(predict != nullptr)","%s");
@@ -2556,7 +2505,7 @@ void __cdecl MSG_UserCmd_PrintPredictedFields(CmdPredict *param_1)
   do {
     (**(_func___cdecl_void_char_ptr_void_ptr **)(piVar1 + 8))
               (((CmdField *)(piVar1 + -4))->name,
-               (void *)((longlong)(param_1->extrapData).packedBobCycle + (longlong)*piVar1 + -0x20))
+               (void *)((longlong)(predict->extrapData).packedBobCycle + (longlong)*piVar1 + -0x20))
     ;
     piVar1 = piVar1 + 0xe;
     lVar2 = lVar2 + -1;

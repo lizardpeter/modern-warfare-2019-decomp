@@ -29,13 +29,13 @@ void __cdecl _dynamic_initializer_for__s_randomInit__(void)
 // 14372CD10  bdGetRandomUChar8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformrandom/bdplatformtrulyrandom-xboxone.cpp:60)
 // global s_provider 1564c5ce8 HighGlobal void * (8)
 
-void __cdecl bdGetRandomUChar8(uchar *param_1,uint param_2)
+void __cdecl bdGetRandomUChar8(uchar *in,uint length)
 
 {
   NTSTATUS NVar1;
   char *lpOutputString;
   
-  NVar1 = BCryptGenRandom(s_provider,param_1,param_2,0);
+  NVar1 = BCryptGenRandom(s_provider,in,length,0);
   if (NVar1 == 0) {
     return;
   }

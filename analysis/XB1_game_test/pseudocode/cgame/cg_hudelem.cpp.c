@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -134,27 +134,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_TranslateHudElemMessage
-          (LocalClientNum_t param_1,char *param_2,char *param_3,char *param_4,int param_5)
+          (LocalClientNum_t localClientNum,char *message,char *messageType,char *hudElemString,
+          int hudElemStringLength)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *srcString;
   undefined1 auStackY_98 [32];
   char local_68 [32];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2 == (char *)0x0) {
+  if (message == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(message)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (hudElemString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(hudElemString)","%s");
   }
-  if (param_5 < 1) {
+  if (hudElemStringLength < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(hudElemStringLength > 0)","%s");
@@ -191,17 +192,17 @@ CG_TranslateHudElemMessage
   local_68[0x1d] = '\0';
   local_68[0x1e] = '\0';
   local_68[0x1f] = '\0';
-  bVar1 = CL_Anonymization_GetGenericGameMessage(param_2,param_3,local_68,0x20);
+  bVar1 = CL_Anonymization_GetGenericGameMessage(message,messageType,local_68,0x20);
   if (bVar1) {
     if (local_68[0] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x60,
                          ASSERT_TYPE_ASSERT,"(anonMsg[0] != \'\\0\')","%s");
     }
-    param_2 = local_68;
+    message = local_68;
   }
-  pcVar2 = SEH_LocalizeTextMessage(param_2,param_3,LOCMSG_SAFE);
-  UI_ReplaceDirective(param_1,pcVar2,param_4,(longlong)param_5,false);
+  srcString = SEH_LocalizeTextMessage(message,messageType,LOCMSG_SAFE);
+  UI_ReplaceDirective(localClientNum,srcString,hudElemString,(longlong)hudElemStringLength,false);
   return;
 }
 
@@ -213,7 +214,8 @@ CG_TranslateHudElemMessage
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-SafeTranslateHudElemString(LocalClientNum_t param_1,int param_2,char *param_3,int param_4)
+SafeTranslateHudElemString
+          (LocalClientNum_t localClientNum,int index,char *hudElemString,int hudElemStringLength)
 
 {
   bool bVar1;
@@ -224,29 +226,29 @@ SafeTranslateHudElemString(LocalClientNum_t param_1,int param_2,char *param_3,in
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_3 == (char *)0x0) {
+  if (hudElemString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"(hudElemString)","%s");
   }
-  if (param_2 == 0) {
+  if (index == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(index)","%s");
   }
   pCVar2 = ClConfigStrings::GetClConfigStrings();
-  pcVar3 = (char *)(**(code **)*pCVar2)(pCVar2,param_2);
+  pcVar3 = (char *)(**(code **)*pCVar2)(pCVar2,index);
   if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(message)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (hudElemString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(hudElemString)","%s");
   }
-  if (param_4 < 1) {
+  if (hudElemStringLength < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(hudElemStringLength > 0)","%s");
@@ -293,22 +295,22 @@ SafeTranslateHudElemString(LocalClientNum_t param_1,int param_2,char *param_3,in
     pcVar3 = local_68;
   }
   pcVar3 = SEH_LocalizeTextMessage(pcVar3,"hudelem string",LOCMSG_SAFE);
-  UI_ReplaceDirective(param_1,pcVar3,param_3,(longlong)param_4,false);
+  UI_ReplaceDirective(localClientNum,pcVar3,hudElemString,(longlong)hudElemStringLength,false);
   return;
 }
 
 
 // 141CCF930  GetHudElemTime  (cgame/cg_hudelem.cpp:129)
 
-int __cdecl GetHudElemTime(hudelem_t *param_1,int param_2)
+int __cdecl GetHudElemTime(hudelem_t *elem,int timeNow)
 
 {
   int iVar1;
   int iVar2;
   
-  switch(param_1->type) {
+  switch(elem->type) {
   case HE_TYPE_TIMER_DOWN:
-    iVar2 = (param_1->time - param_2) + 999;
+    iVar2 = (elem->time - timeNow) + 999;
     iVar1 = 0;
     if (-1 < iVar2) {
       iVar1 = iVar2;
@@ -317,7 +319,7 @@ int __cdecl GetHudElemTime(hudelem_t *param_1,int param_2)
   case HE_TYPE_TIMER_UP:
   case HE_TYPE_TENTHS_TIMER_UP:
   case HE_TYPE_CLOCK_UP:
-    iVar2 = param_2 - param_1->time;
+    iVar2 = timeNow - elem->time;
     iVar1 = 0;
     if (-1 < iVar2) {
       iVar1 = iVar2;
@@ -326,19 +328,19 @@ int __cdecl GetHudElemTime(hudelem_t *param_1,int param_2)
   case HE_TYPE_TIMER_STATIC:
   case HE_TYPE_TENTHS_TIMER_STATIC:
     iVar1 = 0;
-    if (-1 < param_1->time) {
-      iVar1 = param_1->time;
+    if (-1 < elem->time) {
+      iVar1 = elem->time;
     }
     return iVar1;
   case HE_TYPE_TENTHS_TIMER_DOWN:
-    iVar2 = (param_1->time - param_2) + 99;
+    iVar2 = (elem->time - timeNow) + 99;
     iVar1 = 0;
     if (-1 < iVar2) {
       iVar1 = iVar2;
     }
     return iVar1;
   case HE_TYPE_CLOCK_DOWN:
-    iVar2 = param_1->time - param_2;
+    iVar2 = elem->time - timeNow;
     iVar1 = 0;
     if (-1 < iVar2) {
       iVar1 = iVar2;
@@ -356,8 +358,7 @@ int __cdecl GetHudElemTime(hudelem_t *param_1,int param_2)
 // 141CD0C40  HudElemMaterialWidth  (cgame/cg_hudelem.cpp:237)
 // global cg_hudSplitscreenScale 150bcb5a0 HighGlobal float (4)
 
-float __cdecl
-HudElemMaterialWidth(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudelem_t *param_3)
+float __cdecl HudElemMaterialWidth(ScreenPlacement *scrPlace,hudelem_t *elem,cg_hudelem_t *cghe)
 
 {
   int iVar1;
@@ -366,32 +367,32 @@ HudElemMaterialWidth(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudelem_t *p
   float fVar4;
   float fVar5;
   
-  if (param_2->width == 0) {
-    fVar3 = param_3->fontHeight;
+  if (elem->width == 0) {
+    fVar3 = cghe->fontHeight;
   }
   else {
-    fVar3 = (float)param_2->width;
-    if (((byte)param_2->alignScreen & 0xf0) == 0x40) {
-      fVar3 = fVar3 * (param_1->scaleVirtualToFull).v[0];
+    fVar3 = (float)elem->width;
+    if (((byte)elem->alignScreen & 0xf0) == 0x40) {
+      fVar3 = fVar3 * (scrPlace->scaleVirtualToFull).v[0];
     }
     else {
-      fVar3 = fVar3 * cg_hudSplitscreenScale * (param_1->scaleVirtualToReal).v[0];
+      fVar3 = fVar3 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0];
     }
   }
-  iVar1 = param_2->scaleTime;
-  if ((iVar1 < 1) || (iVar2 = param_3->timeNow - param_2->scaleStartTime, iVar1 <= iVar2)) {
+  iVar1 = elem->scaleTime;
+  if ((iVar1 < 1) || (iVar2 = cghe->timeNow - elem->scaleStartTime, iVar1 <= iVar2)) {
     return fVar3;
   }
-  if (param_2->fromWidth == 0) {
-    fVar4 = param_3->fontHeight;
+  if (elem->fromWidth == 0) {
+    fVar4 = cghe->fontHeight;
   }
   else {
-    fVar4 = (float)param_2->fromWidth;
-    if (((byte)param_2->fromAlignScreen & 0xf0) == 0x40) {
-      fVar4 = fVar4 * (param_1->scaleVirtualToFull).v[0];
+    fVar4 = (float)elem->fromWidth;
+    if (((byte)elem->fromAlignScreen & 0xf0) == 0x40) {
+      fVar4 = fVar4 * (scrPlace->scaleVirtualToFull).v[0];
     }
     else {
-      fVar4 = fVar4 * cg_hudSplitscreenScale * (param_1->scaleVirtualToReal).v[0];
+      fVar4 = fVar4 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0];
     }
   }
   if (iVar2 < 1) {
@@ -411,8 +412,7 @@ HudElemMaterialWidth(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudelem_t *p
 // 141CD0A70  HudElemMaterialHeight  (cgame/cg_hudelem.cpp:262)
 // global cg_hudSplitscreenScale 150bcb5a0 HighGlobal float (4)
 
-float __cdecl
-HudElemMaterialHeight(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudelem_t *param_3)
+float __cdecl HudElemMaterialHeight(ScreenPlacement *scrPlace,hudelem_t *elem,cg_hudelem_t *cghe)
 
 {
   int iVar1;
@@ -421,32 +421,32 @@ HudElemMaterialHeight(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudelem_t *
   float fVar4;
   float fVar5;
   
-  if (param_2->height == 0) {
-    fVar3 = param_3->fontHeight;
+  if (elem->height == 0) {
+    fVar3 = cghe->fontHeight;
   }
   else {
-    fVar3 = (float)param_2->height;
-    if (((byte)param_2->alignScreen & 0xf) == 4) {
-      fVar3 = fVar3 * (param_1->scaleVirtualToFull).v[1];
+    fVar3 = (float)elem->height;
+    if (((byte)elem->alignScreen & 0xf) == 4) {
+      fVar3 = fVar3 * (scrPlace->scaleVirtualToFull).v[1];
     }
     else {
-      fVar3 = fVar3 * cg_hudSplitscreenScale * (param_1->scaleVirtualToReal).v[1];
+      fVar3 = fVar3 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
     }
   }
-  iVar1 = param_2->scaleTime;
-  if ((iVar1 < 1) || (iVar2 = param_3->timeNow - param_2->scaleStartTime, iVar1 <= iVar2)) {
+  iVar1 = elem->scaleTime;
+  if ((iVar1 < 1) || (iVar2 = cghe->timeNow - elem->scaleStartTime, iVar1 <= iVar2)) {
     return fVar3;
   }
-  if (param_2->fromHeight == 0) {
-    fVar4 = param_3->fontHeight;
+  if (elem->fromHeight == 0) {
+    fVar4 = cghe->fontHeight;
   }
   else {
-    fVar4 = (float)param_2->fromHeight;
-    if (((byte)param_2->fromAlignScreen & 0xf) == 4) {
-      fVar4 = fVar4 * (param_1->scaleVirtualToFull).v[1];
+    fVar4 = (float)elem->fromHeight;
+    if (((byte)elem->fromAlignScreen & 0xf) == 4) {
+      fVar4 = fVar4 * (scrPlace->scaleVirtualToFull).v[1];
     }
     else {
-      fVar4 = fVar4 * cg_hudSplitscreenScale * (param_1->scaleVirtualToReal).v[1];
+      fVar4 = fVar4 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
     }
   }
   if (iVar2 < 1) {
@@ -465,61 +465,61 @@ HudElemMaterialHeight(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudelem_t *
 
 // 141CCA980  I_strcat<64>  (<external>/workspace/iw8/shared/codware/core/core_string.h:296)
 
-void __cdecl I_strcat<64>(char (*param_1) [64],char *param_2)
+void __cdecl I_strcat<64>(char (*dest) [64],char *src)
 
 {
-  I_strcat(*param_1,0x40,param_2);
+  I_strcat(*dest,0x40,src);
   return;
 }
 
 
 // 141CCA990  AlignHudElemY  (cgame/cg_hudelem.cpp:384)
 
-float __cdecl AlignHudElemY(int param_1,float param_2,float param_3)
+float __cdecl AlignHudElemY(int alignOrg,float y,float height)
 
 {
-  if (2 < (param_1 & 3U)) {
+  if (2 < (alignOrg & 3U)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x184,
                        ASSERT_TYPE_ASSERT,"( ( alignY == 0 || alignY == 1 || alignY == 2 ) )",
                        "( alignOrg ) = %i");
   }
-  return param_2 - param_3 * s_alignScale[param_1 & 3U];
+  return y - height * s_alignScale[alignOrg & 3U];
 }
 
 
 // 141CCF760  GetHudElemOrg  (cgame/cg_hudelem.cpp:395)
 
 void __cdecl
-GetHudElemOrg(ScreenPlacement *param_1,int param_2,int param_3,float param_4,float param_5,
-             float param_6,float param_7,float *param_8,float *param_9)
+GetHudElemOrg(ScreenPlacement *scrPlace,int alignOrg,int alignScreen,float xVirtual,float yVirtual,
+             float width,float height,float *orgX,float *orgY)
 
 {
   uint uVar1;
   float fVar2;
   
-  if (param_8 == (float *)0x0) {
+  if (orgX == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(orgX)","%s");
   }
-  if (param_9 == (float *)0x0) {
+  if (orgY == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x192,
                        ASSERT_TYPE_ASSERT,"(orgY)","%s");
   }
-  fVar2 = ScrPlace_ApplyX(param_1,param_4,param_3 >> 4 & 0xf);
-  uVar1 = param_2 >> 2 & 3;
+  fVar2 = ScrPlace_ApplyX(scrPlace,xVirtual,alignScreen >> 4 & 0xf);
+  uVar1 = alignOrg >> 2 & 3;
   if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x179,
                        ASSERT_TYPE_ASSERT,"( ( alignX == 0 || alignX == 1 || alignX == 2 ) )",
                        "( alignOrg ) = %i");
   }
-  *param_8 = fVar2 - param_6 * s_alignScale[uVar1];
-  fVar2 = ScrPlace_ApplyY(param_1,param_5,param_3 & 0xf);
-  fVar2 = AlignHudElemY(param_2,fVar2,param_7);
-  *param_9 = fVar2;
+  *orgX = fVar2 - width * s_alignScale[uVar1];
+  fVar2 = ScrPlace_ApplyY(scrPlace,yVirtual,alignScreen & 0xf);
+  fVar2 = AlignHudElemY(alignOrg,fVar2,height);
+  *orgY = fVar2;
   return;
 }
 
@@ -529,7 +529,7 @@ GetHudElemOrg(ScreenPlacement *param_1,int param_2,int param_3,float param_4,flo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SetHudElemPos(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudelem_t *param_3)
+void __cdecl SetHudElemPos(ScreenPlacement *scrPlace,hudelem_t *elem,cg_hudelem_t *cghe)
 
 {
   int iVar1;
@@ -545,22 +545,22 @@ void __cdecl SetHudElemPos(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudele
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2 == (hudelem_t *)0x0) {
+  if (elem == (hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,"(elem)","%s");
   }
-  if (param_3 == (cg_hudelem_t *)0x0) {
+  if (cghe == (cg_hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x1d5,
                        ASSERT_TYPE_ASSERT,"(cghe)","%s");
   }
-  iVar1 = param_2->moveTime;
+  iVar1 = elem->moveTime;
   if (iVar1 < 1) {
     fVar5 = 1.0;
   }
   else {
-    iVar3 = param_3->timeNow - param_2->moveStartTime;
+    iVar3 = cghe->timeNow - elem->moveStartTime;
     if (iVar3 < 1) {
       fVar5 = 0.0;
     }
@@ -572,27 +572,27 @@ void __cdecl SetHudElemPos(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudele
     }
   }
   if (fVar5 == 1.0) {
-    GetHudElemOrg(param_1,param_2->alignOrg,param_2->alignScreen,param_2->x,param_2->y,
-                  param_3->width,param_3->height,&param_3->x,&param_3->y);
-    if ((param_2->fontScaleTime < 1) ||
-       (param_2->fontScaleTime <= param_3->timeNow - param_2->fontScaleStartTime)) {
+    GetHudElemOrg(scrPlace,elem->alignOrg,elem->alignScreen,elem->x,elem->y,cghe->width,cghe->height
+                  ,&cghe->x,&cghe->y);
+    if ((elem->fontScaleTime < 1) ||
+       (elem->fontScaleTime <= cghe->timeNow - elem->fontScaleStartTime)) {
       auVar4._0_12_ = ZEXT812(0);
       auVar4._12_4_ = 0;
-      auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(param_3->x + 0.5)),1);
+      auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(cghe->x + 0.5)),1);
       auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar2._0_4_));
-      param_3->x = auVar2._0_4_;
-      auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(param_3->y + 0.5)),1);
+      cghe->x = auVar2._0_4_;
+      auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(cghe->y + 0.5)),1);
       auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar2._0_4_));
-      param_3->y = auVar2._0_4_;
+      cghe->y = auVar2._0_4_;
     }
   }
   else {
-    GetHudElemOrg(param_1,param_2->fromAlignOrg,param_2->fromAlignScreen,param_2->fromX,
-                  param_2->fromY,param_3->width,param_3->height,&local_48,&local_44);
-    GetHudElemOrg(param_1,param_2->alignOrg,param_2->alignScreen,param_2->x,param_2->y,
-                  param_3->width,param_3->height,&local_40,&local_3c);
-    param_3->x = (local_40 - local_48) * fVar5 + local_48;
-    param_3->y = (local_3c - local_44) * fVar5 + local_44;
+    GetHudElemOrg(scrPlace,elem->fromAlignOrg,elem->fromAlignScreen,elem->fromX,elem->fromY,
+                  cghe->width,cghe->height,&local_48,&local_44);
+    GetHudElemOrg(scrPlace,elem->alignOrg,elem->alignScreen,elem->x,elem->y,cghe->width,cghe->height
+                  ,&local_40,&local_3c);
+    cghe->x = (local_40 - local_48) * fVar5 + local_48;
+    cghe->y = (local_3c - local_44) * fVar5 + local_44;
   }
   return;
 }
@@ -600,7 +600,7 @@ void __cdecl SetHudElemPos(ScreenPlacement *param_1,hudelem_t *param_2,cg_hudele
 
 // 141CD0E10  OffsetHudElemY  (cgame/cg_hudelem.cpp:494)
 
-float __cdecl OffsetHudElemY(hudelem_t *param_1,cg_hudelem_t *param_2,float param_3)
+float __cdecl OffsetHudElemY(hudelem_t *elem,cg_hudelem_t *cghe,float offsetY)
 
 {
   int iVar1;
@@ -609,12 +609,12 @@ float __cdecl OffsetHudElemY(hudelem_t *param_1,cg_hudelem_t *param_2,float para
   float fVar4;
   float fVar5;
   
-  iVar1 = param_1->moveTime;
+  iVar1 = elem->moveTime;
   if (iVar1 < 1) {
     fVar5 = 1.0;
   }
   else {
-    iVar2 = param_2->timeNow - param_1->moveStartTime;
+    iVar2 = cghe->timeNow - elem->moveStartTime;
     if (iVar2 < 1) {
       fVar5 = 0.0;
     }
@@ -626,11 +626,11 @@ float __cdecl OffsetHudElemY(hudelem_t *param_1,cg_hudelem_t *param_2,float para
     }
   }
   if (fVar5 == 1.0) {
-    fVar3 = AlignHudElemY(param_1->alignOrg,param_2->y,param_3);
+    fVar3 = AlignHudElemY(elem->alignOrg,cghe->y,offsetY);
   }
   else {
-    fVar3 = AlignHudElemY(param_1->fromAlignOrg,param_2->y,param_3);
-    fVar4 = AlignHudElemY(param_1->alignOrg,param_2->y,param_3);
+    fVar3 = AlignHudElemY(elem->fromAlignOrg,cghe->y,offsetY);
+    fVar4 = AlignHudElemY(elem->alignOrg,cghe->y,offsetY);
     fVar3 = (fVar3 - fVar4) * fVar5 + fVar3;
   }
   return fVar3;
@@ -639,17 +639,17 @@ float __cdecl OffsetHudElemY(hudelem_t *param_1,cg_hudelem_t *param_2,float para
 
 // 141CCD6A0  CopyStringToHudElemString  (cgame/cg_hudelem.cpp:550)
 
-void __cdecl CopyStringToHudElemString(char *param_1,char *param_2)
+void __cdecl CopyStringToHudElemString(char *string,char *hudElemString)
 
 {
   ulonglong _Size;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (hudElemString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x228,
                        ASSERT_TYPE_ASSERT,"(hudElemString)","%s");
@@ -657,13 +657,13 @@ void __cdecl CopyStringToHudElemString(char *param_1,char *param_2)
   _Size = 0xffffffffffffffff;
   do {
     _Size = _Size + 1;
-  } while (param_1[_Size] != '\0');
+  } while (string[_Size] != '\0');
   if (0x3ff < _Size) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14429fa10);
     return;
   }
-  memcpy(param_2,param_1,_Size);
-  param_2[_Size] = '\0';
+  memcpy(hudElemString,string,_Size);
+  hudElemString[_Size] = '\0';
   return;
 }
 
@@ -707,27 +707,27 @@ void __cdecl CopyStringToHudElemString(char *param_1,char *param_2)
 
 void __cdecl
 DrawSingleHudElem2d_GetHudElemInfo
-          (LocalClientNum_t param_1,hudelem_t *param_2,cg_hudelem_t *param_3,char *param_4)
+          (LocalClientNum_t localClientNum,hudelem_t *elem,cg_hudelem_t *cghe,char *hudElemString)
 
 {
   undefined1 auVar1 [16];
   undefined8 uVar2;
   char cVar3;
   int iVar4;
-  ScreenPlacement *pSVar5;
-  GfxFont *pGVar6;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar7;
-  longlong lVar8;
-  CgDrawSystem *pCVar9;
-  char *pcVar10;
-  LocalClientNum_t LVar11;
-  int iVar12;
-  float fVar13;
-  float fVar14;
+  characterInfo_t *pcVar5;
+  longlong lVar6;
+  CgDrawSystem *pCVar7;
+  char *pcVar8;
+  LocalClientNum_t localClientNum_00;
+  int iVar9;
+  float fVar10;
+  float fVar11;
   undefined1 extraout_var [60];
-  float fVar15;
-  undefined1 auVar16 [64];
+  float fVar12;
+  undefined1 auVar13 [64];
   undefined1 auStackY_f8 [32];
   float afStack_b8 [2];
   ScreenPlacement *local_b0;
@@ -735,18 +735,18 @@ DrawSingleHudElem2d_GetHudElemInfo
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pSVar5 = ScrPlace_GetActivePlacement(param_1);
-  local_b0 = pSVar5;
-  switch(param_2->font) {
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  local_b0 = scrPlace;
+  switch(elem->font) {
   case 0:
     iVar4 = 0;
     break;
   case 1:
-    fVar13 = 0.5833333;
+    fVar10 = 0.5833333;
     iVar4 = 4;
     goto LAB_141cce791;
   case 2:
-    fVar13 = 0.375;
+    fVar10 = 0.375;
     iVar4 = 5;
     goto LAB_141cce791;
   case 3:
@@ -759,11 +759,11 @@ DrawSingleHudElem2d_GetHudElemInfo
     iVar4 = 3;
     break;
   case 6:
-    fVar13 = 0.5833333;
+    fVar10 = 0.5833333;
     iVar4 = 9;
     goto LAB_141cce791;
   case 7:
-    fVar13 = 0.375;
+    fVar10 = 0.375;
     iVar4 = 10;
     goto LAB_141cce791;
   default:
@@ -771,34 +771,35 @@ DrawSingleHudElem2d_GetHudElemInfo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"","invalid case");
   }
-  fVar13 = 0.25;
+  fVar10 = 0.25;
 LAB_141cce791:
-  BG_LerpFontScale(param_2,param_3->timeNow,afStack_b8);
-  fVar13 = fVar13 * afStack_b8[0] * cg_hudSplitscreenScale * (pSVar5->scaleVirtualToReal).v[1];
-  param_3->fontScale = fVar13;
-  pGVar6 = UI_GetFontHandle(pSVar5,iVar4,fVar13);
-  param_3->font = pGVar6;
-  iVar4 = UI_TextHeight(pGVar6,param_3->fontScale);
-  param_3->fontHeight = (float)iVar4;
-  param_3->hudElemLabel[0] = '\0';
-  if (param_2->label != 0) {
-    SafeTranslateHudElemString(param_1,param_2->label,param_3->hudElemLabel,0x400);
+  BG_LerpFontScale(elem,cghe->timeNow,afStack_b8);
+  fVar10 = fVar10 * afStack_b8[0] * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
+  cghe->fontScale = fVar10;
+  font = UI_GetFontHandle(scrPlace,iVar4,fVar10);
+  cghe->font = font;
+  iVar4 = UI_TextHeight(font,cghe->fontScale);
+  cghe->fontHeight = (float)iVar4;
+  cghe->hudElemLabel[0] = '\0';
+  if (elem->label != 0) {
+    SafeTranslateHudElemString(localClientNum,elem->label,cghe->hudElemLabel,0x400);
   }
-  param_3->hudElemText[0] = '\0';
-  switch(param_2->type) {
+  cghe->hudElemText[0] = '\0';
+  switch(elem->type) {
   case HE_TYPE_TEXT:
-    if ((param_2->field37_0x94).waypointBackgroundType != 0) {
+    if ((elem->field37_0x94).waypointBackgroundType != 0) {
       SafeTranslateHudElemString
-                (param_1,(param_2->field37_0x94).waypointBackgroundType,param_3->hudElemText,0x400);
+                (localClientNum,(elem->field37_0x94).waypointBackgroundType,cghe->hudElemText,0x400)
+      ;
     }
     break;
   case HE_TYPE_VALUE:
-    Com_sprintf(param_3->hudElemText,0x400,"%g");
+    Com_sprintf(cghe->hudElemText,0x400,"%g");
     break;
   case HE_TYPE_PLAYERNAME:
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_2->value + 0.5)),1);
-    LVar11 = (LocalClientNum_t)auVar1._0_4_;
-    if ((-1 < (int)LVar11) && ((int)LVar11 < cls.maxClients)) {
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(elem->value + 0.5)),1);
+    localClientNum_00 = (LocalClientNum_t)auVar1._0_4_;
+    if ((-1 < (int)localClientNum_00) && ((int)localClientNum_00 < cls.maxClients)) {
       if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -806,14 +807,14 @@ LAB_141cce791:
                            "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                           );
       }
-      if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+      if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+      if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                            ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
@@ -822,7 +823,7 @@ LAB_141cce791:
       }
       this = (CgGlobalsSP *)
              CG_GetLocalClientGlobals
-                       (CgStatic::ms_cgameStaticsArray[(int)param_1]->m_localClientNum);
+                       (CgStatic::ms_cgameStaticsArray[(int)localClientNum]->m_localClientNum);
       if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
@@ -830,11 +831,12 @@ LAB_141cce791:
       }
       cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
       if (cVar3 == '\0') {
-        pcVar7 = CgGlobalsSP::GetCharacterInfo(this,LVar11);
+        pcVar5 = CgGlobalsSP::GetCharacterInfo(this,localClientNum_00);
       }
       else {
         if (*(LocalClientNum_t *)
-             (this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= LVar11) {
+             (this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+            localClientNum_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -843,162 +845,162 @@ LAB_141cce791:
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar7 = (characterInfo_t *)
-                 ((longlong)(int)LVar11 * 0x39c8 +
+        pcVar5 = (characterInfo_t *)
+                 ((longlong)(int)localClientNum_00 * 0x39c8 +
                  *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar7 == (characterInfo_t *)0x0) {
-        pcVar10 = CL_Main_GetPlayerName(LVar11);
+      if (pcVar5 == (characterInfo_t *)0x0) {
+        pcVar8 = CL_Main_GetPlayerName(localClientNum_00);
       }
-      else if (pcVar7->infoValid == 0) {
-        pcVar10 = UI_SafeTranslateString("MP/UNKNOWN_PLAYER");
+      else if (pcVar5->infoValid == 0) {
+        pcVar8 = UI_SafeTranslateString("MP/UNKNOWN_PLAYER");
       }
       else {
-        CG_Players_GetPlayerGamertag(param_1,LVar11,0x2f,acStack_a8);
+        CG_Players_GetPlayerGamertag(localClientNum,localClientNum_00,0x2f,acStack_a8);
         if (acStack_a8[0] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x284,
                              ASSERT_TYPE_ASSERT,"(name[0] != \'\\0\')","%s");
         }
-        pcVar10 = acStack_a8;
+        pcVar8 = acStack_a8;
       }
-      Core_strcpy(param_3->hudElemText,0x400,pcVar10);
-      pSVar5 = local_b0;
+      Core_strcpy(cghe->hudElemText,0x400,pcVar8);
+      scrPlace = local_b0;
     }
     break;
   case HE_TYPE_TIMER_DOWN:
   case HE_TYPE_TIMER_UP:
   case HE_TYPE_TIMER_STATIC:
-    iVar12 = GetHudElemTime(param_2,param_3->timeNow);
-    iVar4 = iVar12 / 1000 >> 0x1f;
-    if ((iVar12 / 1000) / 0xe10 + iVar4 == iVar4) {
-      pcVar10 = va("%i:%02i");
-      CopyStringToHudElemString(pcVar10,param_3->hudElemText);
+    iVar9 = GetHudElemTime(elem,cghe->timeNow);
+    iVar4 = iVar9 / 1000 >> 0x1f;
+    if ((iVar9 / 1000) / 0xe10 + iVar4 == iVar4) {
+      pcVar8 = va("%i:%02i");
+      CopyStringToHudElemString(pcVar8,cghe->hudElemText);
     }
     else {
-      pcVar10 = va("%i:%02i:%02i");
-      CopyStringToHudElemString(pcVar10,param_3->hudElemText);
+      pcVar8 = va("%i:%02i:%02i");
+      CopyStringToHudElemString(pcVar8,cghe->hudElemText);
     }
     break;
   case HE_TYPE_TENTHS_TIMER_DOWN:
   case HE_TYPE_TENTHS_TIMER_UP:
   case HE_TYPE_TENTHS_TIMER_STATIC:
-    iVar4 = GetHudElemTime(param_2,param_3->timeNow);
+    iVar4 = GetHudElemTime(elem,cghe->timeNow);
     if (iVar4 / 3600000 == 0) {
-      pcVar10 = va("%i:%02i.%i");
-      CopyStringToHudElemString(pcVar10,param_3->hudElemText);
+      pcVar8 = va("%i:%02i.%i");
+      CopyStringToHudElemString(pcVar8,cghe->hudElemText);
     }
     else {
-      pcVar10 = va("%i:%02i:%02i.%i");
-      CopyStringToHudElemString(pcVar10,param_3->hudElemText);
+      pcVar8 = va("%i:%02i:%02i.%i");
+      CopyStringToHudElemString(pcVar8,cghe->hudElemText);
     }
     break;
   case HE_TYPE_TEXT_DEV:
-    pCVar9 = CgDrawSystem::GetDrawSystem(param_1);
-    (**(code **)(pCVar9->_padding_ + 0x48))();
+    pCVar7 = CgDrawSystem::GetDrawSystem(localClientNum);
+    (**(code **)(pCVar7->_padding_ + 0x48))();
   }
-  cVar3 = param_3->hudElemLabel[0];
-  if ((cVar3 != '\0') && (param_3->hudElemText[0] != '\0')) {
+  cVar3 = cghe->hudElemLabel[0];
+  if ((cVar3 != '\0') && (cghe->hudElemText[0] != '\0')) {
     iVar4 = 0;
-    iVar12 = 0;
-    lVar8 = 0;
+    iVar9 = 0;
+    lVar6 = 0;
     do {
-      cVar3 = (param_4 + lVar8)[(longlong)param_3 + (0x14 - (longlong)param_4)];
+      cVar3 = (hudElemString + lVar6)[(longlong)cghe + (0x14 - (longlong)hudElemString)];
       if (cVar3 == '\0') break;
-      if (((cVar3 == '&') && (param_3->hudElemLabel[lVar8 + 1] == '&')) &&
-         (param_3->hudElemLabel[lVar8 + 2] == '1')) {
-        iVar12 = iVar12 + 3;
+      if (((cVar3 == '&') && (cghe->hudElemLabel[lVar6 + 1] == '&')) &&
+         (cghe->hudElemLabel[lVar6 + 2] == '1')) {
+        iVar9 = iVar9 + 3;
         break;
       }
       iVar4 = iVar4 + 1;
-      param_4[lVar8] = cVar3;
-      iVar12 = iVar12 + 1;
-      lVar8 = lVar8 + 1;
-    } while (lVar8 < 0x3ff);
-    lVar8 = (longlong)iVar4;
-    if (lVar8 < 0x3ff) {
-      pcVar10 = param_3->hudElemText;
+      hudElemString[lVar6] = cVar3;
+      iVar9 = iVar9 + 1;
+      lVar6 = lVar6 + 1;
+    } while (lVar6 < 0x3ff);
+    lVar6 = (longlong)iVar4;
+    if (lVar6 < 0x3ff) {
+      pcVar8 = cghe->hudElemText;
       do {
-        if (*pcVar10 == '\0') break;
-        param_4[lVar8] = *pcVar10;
+        if (*pcVar8 == '\0') break;
+        hudElemString[lVar6] = *pcVar8;
         iVar4 = iVar4 + 1;
-        lVar8 = lVar8 + 1;
-        pcVar10 = pcVar10 + 1;
-      } while (lVar8 < 0x3ff);
+        lVar6 = lVar6 + 1;
+        pcVar8 = pcVar8 + 1;
+      } while (lVar6 < 0x3ff);
     }
-    lVar8 = (longlong)iVar4;
-    if (lVar8 < 0x3ff) {
-      pcVar10 = param_3->hudElemLabel + iVar12;
+    lVar6 = (longlong)iVar4;
+    if (lVar6 < 0x3ff) {
+      pcVar8 = cghe->hudElemLabel + iVar9;
       do {
-        if (*pcVar10 == '\0') break;
-        param_4[lVar8] = *pcVar10;
+        if (*pcVar8 == '\0') break;
+        hudElemString[lVar6] = *pcVar8;
         iVar4 = iVar4 + 1;
-        lVar8 = lVar8 + 1;
-        pcVar10 = pcVar10 + 1;
-      } while (lVar8 < 0x3ff);
+        lVar6 = lVar6 + 1;
+        pcVar8 = pcVar8 + 1;
+      } while (lVar6 < 0x3ff);
     }
-    lVar8 = 8;
-    param_4[iVar4] = '\0';
-    pcVar10 = param_3->hudElemText;
+    lVar6 = 8;
+    hudElemString[iVar4] = '\0';
+    pcVar8 = cghe->hudElemText;
     do {
-      uVar2 = *(undefined8 *)(param_4 + 8);
-      *(undefined8 *)pcVar10 = *(undefined8 *)param_4;
-      *(undefined8 *)(pcVar10 + 8) = uVar2;
-      uVar2 = *(undefined8 *)(param_4 + 0x18);
-      *(undefined8 *)(pcVar10 + 0x10) = *(undefined8 *)(param_4 + 0x10);
-      *(undefined8 *)(pcVar10 + 0x18) = uVar2;
-      uVar2 = *(undefined8 *)(param_4 + 0x28);
-      *(undefined8 *)(pcVar10 + 0x20) = *(undefined8 *)(param_4 + 0x20);
-      *(undefined8 *)(pcVar10 + 0x28) = uVar2;
-      uVar2 = *(undefined8 *)(param_4 + 0x38);
-      *(undefined8 *)(pcVar10 + 0x30) = *(undefined8 *)(param_4 + 0x30);
-      *(undefined8 *)(pcVar10 + 0x38) = uVar2;
-      uVar2 = *(undefined8 *)(param_4 + 0x48);
-      *(undefined8 *)(pcVar10 + 0x40) = *(undefined8 *)(param_4 + 0x40);
-      *(undefined8 *)(pcVar10 + 0x48) = uVar2;
-      uVar2 = *(undefined8 *)(param_4 + 0x58);
-      *(undefined8 *)(pcVar10 + 0x50) = *(undefined8 *)(param_4 + 0x50);
-      *(undefined8 *)(pcVar10 + 0x58) = uVar2;
-      uVar2 = *(undefined8 *)(param_4 + 0x68);
-      *(undefined8 *)(pcVar10 + 0x60) = *(undefined8 *)(param_4 + 0x60);
-      *(undefined8 *)(pcVar10 + 0x68) = uVar2;
-      uVar2 = *(undefined8 *)(param_4 + 0x78);
-      *(undefined8 *)(pcVar10 + 0x70) = *(undefined8 *)(param_4 + 0x70);
-      *(undefined8 *)(pcVar10 + 0x78) = uVar2;
-      lVar8 = lVar8 + -1;
-      pcVar10 = pcVar10 + 0x80;
-      param_4 = param_4 + 0x80;
-    } while (lVar8 != 0);
-    iVar4 = UI_TextWidth(param_3->hudElemText,0,param_3->font,param_3->fontScale);
-    fVar15 = (float)iVar4;
-    fVar13 = CL_GetScreenAspectRatioDisplayPixel();
-    param_3->textWidth = fVar15 / fVar13;
-    param_3->hudElemLabel[0] = '\0';
-    param_3->labelWidth = 0.0;
-    cVar3 = param_3->hudElemLabel[0];
+      uVar2 = *(undefined8 *)(hudElemString + 8);
+      *(undefined8 *)pcVar8 = *(undefined8 *)hudElemString;
+      *(undefined8 *)(pcVar8 + 8) = uVar2;
+      uVar2 = *(undefined8 *)(hudElemString + 0x18);
+      *(undefined8 *)(pcVar8 + 0x10) = *(undefined8 *)(hudElemString + 0x10);
+      *(undefined8 *)(pcVar8 + 0x18) = uVar2;
+      uVar2 = *(undefined8 *)(hudElemString + 0x28);
+      *(undefined8 *)(pcVar8 + 0x20) = *(undefined8 *)(hudElemString + 0x20);
+      *(undefined8 *)(pcVar8 + 0x28) = uVar2;
+      uVar2 = *(undefined8 *)(hudElemString + 0x38);
+      *(undefined8 *)(pcVar8 + 0x30) = *(undefined8 *)(hudElemString + 0x30);
+      *(undefined8 *)(pcVar8 + 0x38) = uVar2;
+      uVar2 = *(undefined8 *)(hudElemString + 0x48);
+      *(undefined8 *)(pcVar8 + 0x40) = *(undefined8 *)(hudElemString + 0x40);
+      *(undefined8 *)(pcVar8 + 0x48) = uVar2;
+      uVar2 = *(undefined8 *)(hudElemString + 0x58);
+      *(undefined8 *)(pcVar8 + 0x50) = *(undefined8 *)(hudElemString + 0x50);
+      *(undefined8 *)(pcVar8 + 0x58) = uVar2;
+      uVar2 = *(undefined8 *)(hudElemString + 0x68);
+      *(undefined8 *)(pcVar8 + 0x60) = *(undefined8 *)(hudElemString + 0x60);
+      *(undefined8 *)(pcVar8 + 0x68) = uVar2;
+      uVar2 = *(undefined8 *)(hudElemString + 0x78);
+      *(undefined8 *)(pcVar8 + 0x70) = *(undefined8 *)(hudElemString + 0x70);
+      *(undefined8 *)(pcVar8 + 0x78) = uVar2;
+      lVar6 = lVar6 + -1;
+      pcVar8 = pcVar8 + 0x80;
+      hudElemString = hudElemString + 0x80;
+    } while (lVar6 != 0);
+    iVar4 = UI_TextWidth(cghe->hudElemText,0,cghe->font,cghe->fontScale);
+    fVar12 = (float)iVar4;
+    fVar10 = CL_GetScreenAspectRatioDisplayPixel();
+    cghe->textWidth = fVar12 / fVar10;
+    cghe->hudElemLabel[0] = '\0';
+    cghe->labelWidth = 0.0;
+    cVar3 = cghe->hudElemLabel[0];
   }
-  fVar13 = 0.0;
+  fVar10 = 0.0;
   if (cVar3 == '\0') {
-    fVar15 = 0.0;
+    fVar12 = 0.0;
   }
   else {
-    iVar4 = UI_TextWidth(param_3->hudElemLabel,0,param_3->font,param_3->fontScale);
-    fVar15 = (float)iVar4;
-    fVar14 = CL_GetScreenAspectRatioDisplayPixel();
-    fVar15 = fVar15 / fVar14;
+    iVar4 = UI_TextWidth(cghe->hudElemLabel,0,cghe->font,cghe->fontScale);
+    fVar12 = (float)iVar4;
+    fVar11 = CL_GetScreenAspectRatioDisplayPixel();
+    fVar12 = fVar12 / fVar11;
   }
-  param_3->labelWidth = fVar15;
-  if (param_3->hudElemText[0] == '\0') {
-    fVar15 = 0.0;
+  cghe->labelWidth = fVar12;
+  if (cghe->hudElemText[0] == '\0') {
+    fVar12 = 0.0;
   }
   else {
-    iVar4 = UI_TextWidth(param_3->hudElemText,0,param_3->font,param_3->fontScale);
-    auVar16 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar4));
-    fVar15 = CL_GetScreenAspectRatioDisplayPixel();
-    fVar15 = auVar16._0_4_ / fVar15;
+    iVar4 = UI_TextWidth(cghe->hudElemText,0,cghe->font,cghe->fontScale);
+    auVar13 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar4));
+    fVar12 = CL_GetScreenAspectRatioDisplayPixel();
+    fVar12 = auVar13._0_4_ / fVar12;
   }
-  param_3->textWidth = fVar15;
-  switch(param_2->type) {
+  cghe->textWidth = fVar12;
+  switch(elem->type) {
   case HE_TYPE_TEXT:
   case HE_TYPE_VALUE:
   case HE_TYPE_PLAYERNAME:
@@ -1009,24 +1011,24 @@ LAB_141cce791:
   case HE_TYPE_TENTHS_TIMER_UP:
   case HE_TYPE_TENTHS_TIMER_STATIC:
   case HE_TYPE_TEXT_DEV:
-    fVar15 = fVar15 + param_3->labelWidth;
+    fVar12 = fVar12 + cghe->labelWidth;
     break;
   case HE_TYPE_MATERIAL:
   case HE_TYPE_CLOCK_DOWN:
   case HE_TYPE_CLOCK_UP:
-    fVar15 = HudElemMaterialWidth(pSVar5,param_2,param_3);
-    fVar15 = fVar15 + param_3->labelWidth;
+    fVar12 = HudElemMaterialWidth(scrPlace,elem,cghe);
+    fVar12 = fVar12 + cghe->labelWidth;
     break;
   case HE_TYPE_WAYPOINT:
-    fVar15 = (float)param_2->width;
+    fVar12 = (float)elem->width;
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"","invalid case");
   }
-  param_3->width = fVar15;
-  switch(param_2->type) {
+  cghe->width = fVar12;
+  switch(elem->type) {
   case HE_TYPE_TEXT:
   case HE_TYPE_VALUE:
   case HE_TYPE_PLAYERNAME:
@@ -1037,48 +1039,48 @@ LAB_141cce791:
   case HE_TYPE_TENTHS_TIMER_UP:
   case HE_TYPE_TENTHS_TIMER_STATIC:
   case HE_TYPE_TEXT_DEV:
-    auVar16 = ZEXT464((uint)param_3->fontHeight);
+    auVar13 = ZEXT464((uint)cghe->fontHeight);
     break;
   case HE_TYPE_MATERIAL:
   case HE_TYPE_CLOCK_DOWN:
   case HE_TYPE_CLOCK_UP:
-    auVar16._0_4_ = HudElemMaterialHeight(pSVar5,param_2,param_3);
-    auVar16._4_60_ = extraout_var;
+    auVar13._0_4_ = HudElemMaterialHeight(scrPlace,elem,cghe);
+    auVar13._4_60_ = extraout_var;
     break;
   case HE_TYPE_WAYPOINT:
-    auVar16 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)param_2->height));
+    auVar13 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)elem->height));
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x15d,
                        ASSERT_TYPE_ASSERT,"","invalid case");
   }
-  if (param_3->hudElemLabel[0] != '\0') {
-    auVar1 = vmaxss_avx(auVar16._0_16_,ZEXT416((uint)param_3->fontHeight));
-    auVar16 = ZEXT1664(auVar1);
+  if (cghe->hudElemLabel[0] != '\0') {
+    auVar1 = vmaxss_avx(auVar13._0_16_,ZEXT416((uint)cghe->fontHeight));
+    auVar13 = ZEXT1664(auVar1);
   }
-  param_3->height = auVar16._0_4_;
-  iVar4 = param_2->rotationTime;
+  cghe->height = auVar13._0_4_;
+  iVar4 = elem->rotationTime;
   if (iVar4 < 1) {
-    fVar13 = 1.0;
+    fVar10 = 1.0;
   }
   else {
-    iVar12 = param_3->timeNow - param_2->rotationStartTime;
-    if (0 < iVar12) {
-      if (iVar12 < iVar4) {
-        fVar13 = (float)iVar12 / (float)iVar4;
+    iVar9 = cghe->timeNow - elem->rotationStartTime;
+    if (0 < iVar9) {
+      if (iVar9 < iVar4) {
+        fVar10 = (float)iVar9 / (float)iVar4;
       }
       else {
-        fVar13 = 1.0;
+        fVar10 = 1.0;
       }
     }
   }
-  fVar15 = param_2->rotation;
-  if (fVar13 != 1.0) {
-    fVar15 = (fVar15 - param_2->fromRotation) * fVar13 + param_2->fromRotation;
+  fVar12 = elem->rotation;
+  if (fVar10 != 1.0) {
+    fVar12 = (fVar12 - elem->fromRotation) * fVar10 + elem->fromRotation;
   }
-  param_3->rotation = fVar15;
-  SetHudElemPos(pSVar5,param_2,param_3);
+  cghe->rotation = fVar12;
+  SetHudElemPos(scrPlace,elem,cghe);
   return;
 }
 
@@ -1088,7 +1090,9 @@ LAB_141cce791:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl HudElemColorToVec4(LocalClientNum_t param_1,hudelem_color_t *param_2,vec4_t *param_3)
+void __cdecl
+HudElemColorToVec4(LocalClientNum_t localClientNum,hudelem_color_t *hudElemColor,vec4_t *resultColor
+                  )
 
 {
   float fVar1;
@@ -1096,10 +1100,10 @@ void __cdecl HudElemColorToVec4(LocalClientNum_t param_1,hudelem_color_t *param_
   dvar_t *pdVar3;
   bool bVar4;
   
-  param_3->v[0] = (float)(param_2->_s_0).r * 0.003921569;
-  param_3->v[1] = (float)(param_2->_s_0).g * 0.003921569;
-  param_3->v[2] = (float)(param_2->_s_0).b * 0.003921569;
-  param_3->v[3] = (float)(param_2->_s_0).a * 0.003921569;
+  resultColor->v[0] = (float)(hudElemColor->_s_0).r * 0.003921569;
+  resultColor->v[1] = (float)(hudElemColor->_s_0).g * 0.003921569;
+  resultColor->v[2] = (float)(hudElemColor->_s_0).b * 0.003921569;
+  resultColor->v[3] = (float)(hudElemColor->_s_0).a * 0.003921569;
   bVar4 = CL_Pause_IsGamePaused();
   pdVar3 = DVARFLT_hudElemPausedBrightness;
   if (bVar4) {
@@ -1110,13 +1114,13 @@ void __cdecl HudElemColorToVec4(LocalClientNum_t param_1,hudelem_color_t *param_
     }
     Dvar_CheckFrontendServerThread(DVARFLT_hudElemPausedBrightness);
     fVar1 = (pdVar3->current).value;
-    fVar2 = fVar1 * param_3->v[0];
-    param_3->v[2] = fVar1 * param_3->v[2];
-    param_3->v[0] = fVar2;
-    param_3->v[1] = fVar1 * param_3->v[1];
+    fVar2 = fVar1 * resultColor->v[0];
+    resultColor->v[2] = fVar1 * resultColor->v[2];
+    resultColor->v[0] = fVar2;
+    resultColor->v[1] = fVar1 * resultColor->v[1];
   }
   else {
-    fVar2 = param_3->v[0];
+    fVar2 = resultColor->v[0];
   }
   if ((fVar2 < 0.0) || (1.000001 < fVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -1125,21 +1129,21 @@ void __cdecl HudElemColorToVec4(LocalClientNum_t param_1,hudelem_color_t *param_
                        "( 0.0f ) <= ( resultColor[0] ) && ( resultColor[0] ) <= ( 1.000001f )",
                        "resultColor[0] not in [0.0f, 1.000001f]\n\t%g not in [%g, %g]");
   }
-  if ((param_3->v[1] < 0.0) || (1.000001 < param_3->v[1])) {
+  if ((resultColor->v[1] < 0.0) || (1.000001 < resultColor->v[1])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x2dd,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( resultColor[1] ) && ( resultColor[1] ) <= ( 1.000001f )",
                        "resultColor[1] not in [0.0f, 1.000001f]\n\t%g not in [%g, %g]");
   }
-  if ((param_3->v[2] < 0.0) || (1.000001 < param_3->v[2])) {
+  if ((resultColor->v[2] < 0.0) || (1.000001 < resultColor->v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( resultColor[2] ) && ( resultColor[2] ) <= ( 1.000001f )",
                        "resultColor[2] not in [0.0f, 1.000001f]\n\t%g not in [%g, %g]");
   }
-  if ((0.0 <= param_3->v[3]) && (param_3->v[3] <= 1.000001)) {
+  if ((0.0 <= resultColor->v[3]) && (resultColor->v[3] <= 1.000001)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1182,42 +1186,42 @@ void __cdecl HudElemColorToVec4(LocalClientNum_t param_1,hudelem_color_t *param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-DrawHudElemString(LocalClientNum_t param_1,char *param_2,hudelem_t *param_3,cg_hudelem_t *param_4)
+DrawHudElemString(LocalClientNum_t localClientNum,char *text,hudelem_t *elem,cg_hudelem_t *cghe)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  int iVar3;
-  ScreenPlacement *pSVar4;
-  cg_t *pcVar5;
-  int iVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  int strLength;
+  ScreenPlacement *pSVar3;
+  cg_t *cgameGlob;
+  int fxBirthTime;
+  float fVar4;
+  float yScale;
+  float xScale;
+  float fVar5;
   undefined1 auStackY_108 [32];
   vec4_t local_98;
   ulonglong local_88;
   
   pdVar1 = DCONST_DVARBOOL_lui_footage_capture_enabled;
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x2ee,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*text == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x2ef,
                        ASSERT_TYPE_ASSERT,"(text[0])","%s");
   }
-  if (param_3 == (hudelem_t *)0x0) {
+  if (elem == (hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x2f0,
                        ASSERT_TYPE_ASSERT,"(elem)","%s");
   }
-  if (param_4 != (cg_hudelem_t *)0x0) {
-    if ((param_4->color).v[3] == 0.0) {
+  if (cghe != (cg_hudelem_t *)0x0) {
+    if ((cghe->color).v[3] == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x2f3,
                          ASSERT_TYPE_ASSERT,"(cghe->color[3])","%s");
@@ -1225,34 +1229,32 @@ DrawHudElemString(LocalClientNum_t param_1,char *param_2,hudelem_t *param_3,cg_h
     if (DCONST_DVARBOOL_lui_footage_capture_enabled != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
       if (((pdVar1->current).enabled == false) &&
-         ((bVar2 = CG_Draw_IsMPRealismMode(param_1), !bVar2 || ((param_3->flags & 0x20000) != 0))))
-      {
-        pSVar4 = ScrPlace_GetActivePlacement(param_1);
-        fVar7 = OffsetHudElemY(param_3,param_4,param_4->fontHeight - param_4->height);
-        fVar8 = R_NormalizedTextScale(param_4->font,param_4->fontScale);
-        fVar9 = (fVar8 / cg_hudSplitscreenScale) * (pSVar4->scaleRealToVirtual).v[1] *
-                cg_hudSplitscreenScale * (pSVar4->scaleVirtualToReal).v[0];
-        iVar6 = param_3->fxBirthTime;
-        fVar10 = param_4->fontHeight;
-        if ((iVar6 != 0) && (param_4->timeNow < iVar6)) {
-          iVar6 = param_4->timeNow;
+         ((bVar2 = CG_Draw_IsMPRealismMode(localClientNum), !bVar2 || ((elem->flags & 0x20000) != 0)
+          ))) {
+        pSVar3 = ScrPlace_GetActivePlacement(localClientNum);
+        fVar4 = OffsetHudElemY(elem,cghe,cghe->fontHeight - cghe->height);
+        yScale = R_NormalizedTextScale(cghe->font,cghe->fontScale);
+        xScale = (yScale / cg_hudSplitscreenScale) * (pSVar3->scaleRealToVirtual).v[1] *
+                 cg_hudSplitscreenScale * (pSVar3->scaleVirtualToReal).v[0];
+        fxBirthTime = elem->fxBirthTime;
+        fVar5 = cghe->fontHeight;
+        if ((fxBirthTime != 0) && (cghe->timeNow < fxBirthTime)) {
+          fxBirthTime = cghe->timeNow;
         }
-        HudElemColorToVec4(param_1,&param_3->glowColor,&local_98);
-        pcVar5 = CG_GetLocalClientGlobals(param_1);
-        if (iVar6 != 0) {
-          iVar3 = SEH_PrintStrlen(param_2);
+        HudElemColorToVec4(localClientNum,&elem->glowColor,&local_98);
+        cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+        if (fxBirthTime != 0) {
+          strLength = SEH_PrintStrlen(text);
           CL_PlayTextFXPulseSounds
-                    (param_1,param_4->timeNow,iVar3,iVar6,param_3->fxLetterTime,
-                     param_3->fxDecayStartTime,
-                     &pcVar5->hudElemSound[param_3->soundID].lastPlayedTime);
+                    (localClientNum,cghe->timeNow,strLength,fxBirthTime,elem->fxLetterTime,
+                     elem->fxDecayStartTime,&cgameGlob->hudElemSound[elem->soundID].lastPlayedTime);
         }
-        CG_Draw_UpdateScramblerState(pcVar5,param_1);
-        bVar2 = CG_Draw_IsScramblingActive(param_1);
+        CG_Draw_UpdateScramblerState(cgameGlob,localClientNum);
+        bVar2 = CG_Draw_IsScramblingActive(localClientNum);
         if (!bVar2) {
           CL_DrawTextPhysicalWithEffects
-                    (param_2,0x7fffffff,param_4->font,param_4->x,fVar10 + fVar7,fVar9,fVar8,
-                     &param_4->color,3,&local_98,(Material *)0x0,(Material *)0x0,iVar6,
-                     param_3->fxLetterTime);
+                    (text,0x7fffffff,cghe->font,cghe->x,fVar5 + fVar4,xScale,yScale,&cghe->color,3,
+                     &local_98,(Material *)0x0,(Material *)0x0,fxBirthTime,elem->fxLetterTime);
         }
       }
       return;
@@ -1278,56 +1280,55 @@ DrawHudElemString(LocalClientNum_t param_1,char *param_2,hudelem_t *param_3,cg_h
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl DrawHudElemClock(LocalClientNum_t param_1,hudelem_t *param_2,cg_hudelem_t *param_3)
+void __cdecl DrawHudElemClock(LocalClientNum_t localClientNum,hudelem_t *elem,cg_hudelem_t *cghe)
 
 {
   int iVar1;
-  Material *pMVar2;
-  char *pcVar3;
-  Material *pMVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  Material *handle;
+  char *src;
+  Material *material;
+  ScreenPlacement *scrPlace;
+  float fVar2;
+  float w;
+  float h;
+  float y;
+  float s1;
   undefined1 auStackY_118 [32];
   char local_c8 [64];
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
-  fVar10 = 0.0;
-  if ((param_3->color).v[3] == 0.0) {
+  s1 = 0.0;
+  if ((cghe->color).v[3] == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x32b,
                        ASSERT_TYPE_ASSERT,"(cghe->color[3])","%s");
   }
-  pMVar2 = CG_Draw_MaterialHandleForIndex(param_1,param_2->materialIndex);
-  if (pMVar2 != (Material *)0x0) {
-    pcVar3 = Material_GetName(pMVar2);
-    if (pcVar3 == (char *)0x0) {
+  handle = CG_Draw_MaterialHandleForIndex(localClientNum,elem->materialIndex);
+  if (handle != (Material *)0x0) {
+    src = Material_GetName(handle);
+    if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x332,
                          ASSERT_TYPE_ASSERT,"(faceMaterialName)","%s");
     }
-    Core_strcpy(local_c8,0x40,pcVar3);
+    Core_strcpy(local_c8,0x40,src);
     I_strcat(local_c8,0x40,"needle");
-    pMVar4 = Material_RegisterHandle(local_c8,IMAGE_TRACK_HUD);
-    iVar1 = GetHudElemTime(param_2,param_3->timeNow);
-    if (param_2->duration == 0) {
-      fVar6 = (float)iVar1 * 0.006;
+    material = Material_RegisterHandle(local_c8,IMAGE_TRACK_HUD);
+    iVar1 = GetHudElemTime(elem,cghe->timeNow);
+    if (elem->duration == 0) {
+      fVar2 = (float)iVar1 * 0.006;
     }
     else {
-      fVar6 = ((float)iVar1 * 360.0) / (float)param_2->duration;
+      fVar2 = ((float)iVar1 * 360.0) / (float)elem->duration;
     }
-    fVar6 = AngleNormalize360(fVar6);
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
-    fVar7 = HudElemMaterialWidth(pSVar5,param_2,param_3);
-    fVar8 = HudElemMaterialHeight(pSVar5,param_2,param_3);
-    fVar9 = OffsetHudElemY(param_2,param_3,-(param_3->height - fVar8));
-    CL_DrawStretchPicPhysical
-              (param_3->x,fVar9,fVar7,fVar8,fVar10,fVar10,1.0,1.0,&param_3->color,pMVar2);
-    CG_DrawRotatedPicPhysical(pSVar5,param_3->x,fVar9,fVar7,fVar8,fVar6,&param_3->color,pMVar4);
+    fVar2 = AngleNormalize360(fVar2);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    w = HudElemMaterialWidth(scrPlace,elem,cghe);
+    h = HudElemMaterialHeight(scrPlace,elem,cghe);
+    y = OffsetHudElemY(elem,cghe,-(cghe->height - h));
+    CL_DrawStretchPicPhysical(cghe->x,y,w,h,s1,s1,1.0,1.0,&cghe->color,handle);
+    CG_DrawRotatedPicPhysical(scrPlace,cghe->x,y,w,h,fVar2,&cghe->color,material);
   }
   return;
 }
@@ -1364,18 +1365,18 @@ void __cdecl DrawHudElemClock(LocalClientNum_t param_1,hudelem_t *param_2,cg_hud
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl DrawHudElemMaterial(LocalClientNum_t param_1,hudelem_t *param_2,cg_hudelem_t *param_3)
+void __cdecl DrawHudElemMaterial(LocalClientNum_t localClientNum,hudelem_t *elem,cg_hudelem_t *cghe)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  Material *pMVar3;
-  ScreenPlacement *pSVar4;
-  cg_t *pcVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  Material *material;
+  ScreenPlacement *pSVar3;
+  cg_t *cgameGlob;
+  float fVar4;
+  float fVar5;
+  float y;
+  float s1;
   undefined1 auStackY_e8 [32];
   vec2_t local_98;
   float local_90;
@@ -1387,15 +1388,15 @@ void __cdecl DrawHudElemMaterial(LocalClientNum_t param_1,hudelem_t *param_2,cg_
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  fVar9 = 0.0;
-  if ((param_3->color).v[3] == 0.0) {
+  s1 = 0.0;
+  if ((cghe->color).v[3] == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"(cghe->color[3])","%s");
   }
-  pMVar3 = CG_Draw_MaterialHandleForIndex(param_1,param_2->materialIndex);
+  material = CG_Draw_MaterialHandleForIndex(localClientNum,elem->materialIndex);
   pdVar1 = DCONST_DVARBOOL_lui_footage_capture_enabled;
-  if (pMVar3 != (Material *)0x0) {
+  if (material != (Material *)0x0) {
     if (DCONST_DVARBOOL_lui_footage_capture_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1403,41 +1404,41 @@ void __cdecl DrawHudElemMaterial(LocalClientNum_t param_1,hudelem_t *param_2,cg_
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
     if (((pdVar1->current).enabled == false) &&
-       ((bVar2 = CG_Draw_IsMPRealismMode(param_1), !bVar2 || ((param_2->flags & 0x20000) != 0)))) {
-      pSVar4 = ScrPlace_GetActivePlacement(param_1);
-      fVar6 = HudElemMaterialWidth(pSVar4,param_2,param_3);
-      pSVar4 = ScrPlace_GetActivePlacement(param_1);
-      fVar7 = HudElemMaterialHeight(pSVar4,param_2,param_3);
-      fVar8 = OffsetHudElemY(param_2,param_3,-(param_3->height - fVar7));
-      if ((param_2->flags & 0x4000) != 0) {
+       ((bVar2 = CG_Draw_IsMPRealismMode(localClientNum), !bVar2 || ((elem->flags & 0x20000) != 0)))
+       ) {
+      pSVar3 = ScrPlace_GetActivePlacement(localClientNum);
+      fVar4 = HudElemMaterialWidth(pSVar3,elem,cghe);
+      pSVar3 = ScrPlace_GetActivePlacement(localClientNum);
+      fVar5 = HudElemMaterialHeight(pSVar3,elem,cghe);
+      y = OffsetHudElemY(elem,cghe,-(cghe->height - fVar5));
+      if ((elem->flags & 0x4000) != 0) {
         if (g_CG_HudLighting_Public.enable == false) {
           return;
         }
         CG_HudLighting_DrawRequest();
       }
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      CG_Draw_UpdateScramblerState(pcVar5,param_1);
-      bVar2 = CG_Draw_IsScramblingActive(param_1);
+      cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+      CG_Draw_UpdateScramblerState(cgameGlob,localClientNum);
+      bVar2 = CG_Draw_IsScramblingActive(localClientNum);
       if (!bVar2) {
-        if (fVar9 == param_3->rotation) {
-          CL_DrawStretchPicPhysical
-                    (param_3->x,fVar8,fVar6,fVar7,fVar9,fVar9,1.0,1.0,&param_3->color,pMVar3);
+        if (s1 == cghe->rotation) {
+          CL_DrawStretchPicPhysical(cghe->x,y,fVar4,fVar5,s1,s1,1.0,1.0,&cghe->color,material);
         }
         else {
-          fVar6 = fVar6 * 0.5;
-          fVar7 = fVar7 * 0.5;
-          local_98.v[0] = -fVar6;
-          local_98.v[1] = -fVar7;
-          local_90 = fVar6;
+          fVar4 = fVar4 * 0.5;
+          fVar5 = fVar5 * 0.5;
+          local_98.v[0] = -fVar4;
+          local_98.v[1] = -fVar5;
+          local_90 = fVar4;
           local_8c = local_98.v[1];
-          local_88 = fVar6;
-          local_84 = fVar7;
+          local_88 = fVar4;
+          local_84 = fVar5;
           local_80 = local_98.v[0];
-          local_7c = fVar7;
-          pSVar4 = ScrPlace_GetActivePlacement(param_1);
+          local_7c = fVar5;
+          pSVar3 = ScrPlace_GetActivePlacement(localClientNum);
           CG_DrawRotatedQuadPic
-                    (pSVar4,fVar6 + param_3->x,fVar7 + fVar8,&local_98,param_3->rotation,
-                     &param_3->color,pMVar3);
+                    (pSVar3,fVar4 + cghe->x,fVar5 + y,&local_98,cghe->rotation,&cghe->color,material
+                    );
         }
       }
     }
@@ -1470,8 +1471,8 @@ void __cdecl DrawHudElemMaterial(LocalClientNum_t param_1,hudelem_t *param_2,cg_
 
 bool __cdecl
 ClampScreenPosToEdges
-          (LocalClientNum_t param_1,vec2_t *param_2,float param_3,float param_4,float param_5,
-          float param_6,vec2_t *param_7,float *param_8)
+          (LocalClientNum_t localClientNum,vec2_t *inOutPoint,float padLeft,float padRight,
+          float padTop,float padBottom,vec2_t *outNormal,float *outDist)
 
 {
   float fVar1;
@@ -1499,35 +1500,35 @@ ClampScreenPosToEdges
   float fVar24;
   undefined1 auVar22 [64];
   
-  pSVar9 = ScrPlace_GetActivePlacement(param_1);
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[1];
+  pSVar9 = ScrPlace_GetActivePlacement(localClientNum);
+  fVar1 = inOutPoint->v[0];
+  fVar2 = inOutPoint->v[1];
   fVar23 = 0.5;
   fVar11 = (pSVar9->realViewportSize).v[0] * 0.5;
   fVar24 = (pSVar9->realViewportSize).v[1] * 0.5;
   fVar16 = fVar1 - fVar11;
-  param_2->v[0] = fVar16;
+  inOutPoint->v[0] = fVar16;
   fVar15 = fVar2 - fVar24;
-  param_2->v[1] = fVar15;
-  fVar12 = (param_3 + (pSVar9->realAdjustableMin).v[0]) - fVar11;
-  fVar13 = (param_5 + (pSVar9->realAdjustableMin).v[1]) - fVar24;
-  fVar17 = fVar11 - (((pSVar9->realViewportSize).v[0] - (pSVar9->realAdjustableMax).v[0]) + param_4)
-  ;
+  inOutPoint->v[1] = fVar15;
+  fVar12 = (padLeft + (pSVar9->realAdjustableMin).v[0]) - fVar11;
+  fVar13 = (padTop + (pSVar9->realAdjustableMin).v[1]) - fVar24;
+  fVar17 = fVar11 - (((pSVar9->realViewportSize).v[0] - (pSVar9->realAdjustableMax).v[0]) + padRight
+                    );
   bVar6 = false;
-  fVar20 = fVar24 - (((pSVar9->realViewportSize).v[1] - (pSVar9->realAdjustableMax).v[1]) + param_6)
-  ;
+  fVar20 = fVar24 - (((pSVar9->realViewportSize).v[1] - (pSVar9->realAdjustableMax).v[1]) +
+                    padBottom);
   fVar19 = fVar12;
   if ((fVar16 < fVar12) || (fVar19 = fVar17, fVar17 < fVar16)) {
     fVar15 = fVar15 * (fVar19 / fVar16);
     fVar16 = fVar16 * (fVar19 / fVar16);
-    param_2->v[1] = fVar15;
-    param_2->v[0] = fVar16;
+    inOutPoint->v[1] = fVar15;
+    inOutPoint->v[0] = fVar16;
     bVar6 = true;
   }
   fVar19 = fVar13;
   if ((fVar15 < fVar13) || (fVar19 = fVar20, fVar20 < fVar15)) {
-    param_2->v[1] = fVar15 * (fVar19 / fVar15);
-    param_2->v[0] = fVar16 * (fVar19 / fVar15);
+    inOutPoint->v[1] = fVar15 * (fVar19 / fVar15);
+    inOutPoint->v[0] = fVar16 * (fVar19 / fVar15);
     bVar6 = true;
   }
   pdVar7 = DVARBOOL_waypointOffscreenRoundedCorners;
@@ -1551,8 +1552,8 @@ ClampScreenPosToEdges
   fVar23 = ((pSVar9->scaleVirtualToReal).v[1] + (pSVar9->scaleVirtualToReal).v[0]) *
            (pdVar8->current).value * fVar23;
   fVar19 = 0.0;
-  fVar15 = param_2->v[0];
-  fVar16 = param_2->v[1];
+  fVar15 = inOutPoint->v[0];
+  fVar16 = inOutPoint->v[1];
   auVar21 = vpcmpeqd_avx(ZEXT116(fVar15 < 0.0),ZEXT416(0));
   auVar21 = vblendvps_avx(ZEXT416((uint)(fVar23 + fVar12)),ZEXT416((uint)(fVar17 - fVar23)),auVar21)
   ;
@@ -1576,12 +1577,12 @@ ClampScreenPosToEdges
                fVar20,&colorYellow,cgMedia.whiteMaterial);
     fVar20 = auVar22._0_4_;
     CL_DrawStretchPicPhysical
-              ((fVar11 + param_2->v[0]) - fVar20,(fVar24 + param_2->v[1]) - fVar20,fVar17,fVar17,
-               fVar19,fVar19,fVar20,fVar20,&colorGreen,cgMedia.whiteMaterial);
+              ((fVar11 + inOutPoint->v[0]) - fVar20,(fVar24 + inOutPoint->v[1]) - fVar20,fVar17,
+               fVar17,fVar19,fVar19,fVar20,fVar20,&colorGreen,cgMedia.whiteMaterial);
     auVar21 = auVar22._0_16_;
   }
-  fVar17 = param_2->v[0] - fVar12;
-  fVar20 = param_2->v[1] - fVar13;
+  fVar17 = inOutPoint->v[0] - fVar12;
+  fVar20 = inOutPoint->v[1] - fVar13;
   fVar18 = SQRT(fVar20 * fVar20 + fVar17 * fVar17);
   auVar3 = vcmpss_avx(ZEXT416((uint)fVar18),ZEXT416(0x80000000),2);
   auVar3 = vblendvps_avx(ZEXT416((uint)fVar18),auVar21,auVar3);
@@ -1609,28 +1610,28 @@ LAB_141ccd534:
     bVar5 = true;
   }
   if (((bVar4) && (bVar5)) && (fVar23 < fVar18)) {
-    param_2->v[1] = fVar20 * fVar23 + fVar13;
-    param_2->v[0] = fVar17 * fVar23 + fVar12;
+    inOutPoint->v[1] = fVar20 * fVar23 + fVar13;
+    inOutPoint->v[0] = fVar17 * fVar23 + fVar12;
     bVar6 = true;
   }
 LAB_141ccd440:
-  fVar15 = param_2->v[0];
-  param_2->v[0] = fVar11 + fVar15;
-  fVar16 = param_2->v[1];
-  param_2->v[1] = fVar24 + fVar16;
+  fVar15 = inOutPoint->v[0];
+  inOutPoint->v[0] = fVar11 + fVar15;
+  fVar16 = inOutPoint->v[1];
+  inOutPoint->v[1] = fVar24 + fVar16;
   if (bVar6) {
     fVar11 = fVar1 - (fVar11 + fVar15);
     fVar24 = fVar2 - (fVar24 + fVar16);
-    *param_8 = SQRT(fVar24 * fVar24 + fVar11 * fVar11);
-    fVar1 = fVar1 - param_2->v[0];
-    param_7->v[0] = fVar1;
-    fVar2 = fVar2 - param_2->v[1];
+    *outDist = SQRT(fVar24 * fVar24 + fVar11 * fVar11);
+    fVar1 = fVar1 - inOutPoint->v[0];
+    outNormal->v[0] = fVar1;
+    fVar2 = fVar2 - inOutPoint->v[1];
     auVar14 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar2 * fVar2));
     auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
     auVar3 = vblendvps_avx(auVar14,auVar21,auVar3);
     fVar11 = auVar21._0_4_ / auVar3._0_4_;
-    param_7->v[0] = fVar11 * fVar1;
-    param_7->v[1] = fVar11 * fVar2;
+    outNormal->v[0] = fVar11 * fVar1;
+    outNormal->v[1] = fVar11 * fVar2;
   }
   return bVar6;
 }
@@ -1666,7 +1667,7 @@ LAB_141ccd440:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl GetScaleForDistance(LocalClientNum_t param_1,vec3_t *param_2)
+float __cdecl GetScaleForDistance(LocalClientNum_t localClientNum,vec3_t *worldPos)
 
 {
   RefdefView *pRVar1;
@@ -1691,7 +1692,7 @@ float __cdecl GetScaleForDistance(LocalClientNum_t param_1,vec3_t *param_2)
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   pdVar3 = DVARFLT_waypointDistScaleRangeMin;
   pRVar1 = &(pcVar8->refdef).view;
   if (pRVar1 == (RefdefView *)0x0) {
@@ -1713,9 +1714,9 @@ float __cdecl GetScaleForDistance(LocalClientNum_t param_1,vec3_t *param_2)
   local_4c = (float)((uVar6 + 2) * uVar6 ^ (uint)(pcVar8->refdef).view.org.org.v[1]);
   uVar7 = iVar2 + 0x10U ^ uVar7;
   local_48 = (float)((uint)(pcVar8->refdef).view.org.org.v[2] ^ (uVar7 + 2) * uVar7);
-  fVar14 = SQRT((param_2->v[1] - local_4c) * (param_2->v[1] - local_4c) +
-                (param_2->v[0] - local_50) * (param_2->v[0] - local_50) +
-                (param_2->v[2] - local_48) * (param_2->v[2] - local_48));
+  fVar14 = SQRT((worldPos->v[1] - local_4c) * (worldPos->v[1] - local_4c) +
+                (worldPos->v[0] - local_50) * (worldPos->v[0] - local_50) +
+                (worldPos->v[2] - local_48) * (worldPos->v[2] - local_48));
   if (DVARFLT_waypointDistScaleRangeMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1824,53 +1825,53 @@ float __cdecl GetScaleForDistance(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl GetStanceHeightFromDObj(LocalClientNum_t param_1,centity_t *param_2,float *param_3)
+bool __cdecl GetStanceHeightFromDObj(LocalClientNum_t localClientNum,centity_t *cent,float *result)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  DObjAnimMat *pDVar4;
-  longlong lVar5;
-  uint uVar6;
-  DObj *pDVar7;
-  vec3_t *pvVar8;
-  float fVar9;
+  scr_string_t stringValue;
+  int iVar2;
+  DObjAnimMat *pDVar3;
+  longlong lVar4;
+  uint uVar5;
+  DObj *obj;
+  vec3_t *pvVar6;
+  float fVar7;
   byte local_68 [4];
   int local_64;
   vec3_t local_60;
   undefined8 local_50;
   
-  sVar2 = scr_const.aim_highest_bone;
+  stringValue = scr_const.aim_highest_bone;
   local_50 = 0xfffffffffffffffe;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x431,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (result == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x432,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  uVar6 = (uint)(param_2->nextState).number;
-  if (0x9e4 < uVar6) {
+  uVar5 = (uint)(cent->nextState).number;
+  if (0x9e4 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    uVar6 = uVar6 + param_1 * 0x9e5;
-    if (0x13c9 < uVar6) {
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    uVar5 = uVar5 + localClientNum * 0x9e5;
+    if (0x13c9 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar1 = clientObjMap[(int)uVar6];
+    sVar1 = clientObjMap[(int)uVar5];
     if (sVar1 != 0) {
       if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1879,33 +1880,33 @@ bool __cdecl GetStanceHeightFromDObj(LocalClientNum_t param_1,centity_t *param_2
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar7 = (DObj *)(s_objBuf + (uint)(int)sVar1);
-      if (pDVar7 != (DObj *)0x0) {
+      obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
+      if (obj != (DObj *)0x0) {
         if (g_activeRefDef == (refdef_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x75,
                              ASSERT_TYPE_ASSERT,"(g_activeRefDef)","%s");
         }
         local_68[0] = 0xfe;
-        iVar3 = DObjGetBoneIndexInternal(pDVar7,scr_const.aim_highest_bone,local_68,&local_64);
-        if ((iVar3 != 0) &&
-           (pDVar4 = CG_DObjGetLocalBoneMatrix(&param_2->pose,pDVar7,(uint)local_68[0]),
-           pDVar4 != (DObjAnimMat *)0x0)) {
-          fVar9 = (pDVar4->trans).v[2] + (g_activeRefDef->viewOffset).v[2];
-          CG_GetPoseOrigin(&param_2->pose,&local_60);
-          *param_3 = (fVar9 - local_60.v[2]) + MY_BUMP;
-          pvVar8 = &local_60;
-          for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-            *(undefined1 *)pvVar8 = 0;
-            pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
+        iVar2 = DObjGetBoneIndexInternal(obj,scr_const.aim_highest_bone,local_68,&local_64);
+        if ((iVar2 != 0) &&
+           (pDVar3 = CG_DObjGetLocalBoneMatrix(&cent->pose,obj,(uint)local_68[0]),
+           pDVar3 != (DObjAnimMat *)0x0)) {
+          fVar7 = (pDVar3->trans).v[2] + (g_activeRefDef->viewOffset).v[2];
+          CG_GetPoseOrigin(&cent->pose,&local_60);
+          *result = (fVar7 - local_60.v[2]) + MY_BUMP;
+          pvVar6 = &local_60;
+          for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+            *(undefined1 *)pvVar6 = 0;
+            pvVar6 = (vec3_t *)((longlong)pvVar6 + 1);
           }
           return true;
         }
-        SL_ConvertToString(sVar2);
+        SL_ConvertToString(stringValue);
         Com_PrintWarning(0xe,"Cannot find tag [%s] on entity for objective marker.\n");
       }
     }
-    *param_3 = 0.0;
+    *result = 0.0;
     return false;
   }
                     /* WARNING: Subroutine does not return */
@@ -1926,7 +1927,7 @@ bool __cdecl GetStanceHeightFromDObj(LocalClientNum_t param_1,centity_t *param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl CG_GetWaypointOffsetForStance(LocalClientNum_t param_1,centity_t *param_2)
+float __cdecl CG_GetWaypointOffsetForStance(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   entityType_s eVar1;
@@ -1935,13 +1936,13 @@ float __cdecl CG_GetWaypointOffsetForStance(LocalClientNum_t param_1,centity_t *
   float local_res10 [2];
   
   pdVar2 = DVARFLT_waypointPlayerOffsetCrouch;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x44e,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2 != (centity_t *)0xfffffffffffffe70) {
-    if (((param_2->nextState).eType - ET_HELICOPTER & 0xfffd) == 0) {
+  if (cent != (centity_t *)0xfffffffffffffe70) {
+    if (((cent->nextState).eType - ET_HELICOPTER & 0xfffd) == 0) {
       if (DVARFLT_waypointPlayerOffsetCrouch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1952,18 +1953,18 @@ float __cdecl CG_GetWaypointOffsetForStance(LocalClientNum_t param_1,centity_t *
       local_res10[0] = (pdVar2->current).value;
     }
     else {
-      if (param_2 == (centity_t *)0xfffffffffffffe70) {
+      if (cent == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      eVar1 = (param_2->nextState).eType;
+      eVar1 = (cent->nextState).eType;
       if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
         local_res10[0] = 0.0;
-        bVar3 = GetStanceHeightFromDObj(param_1,param_2,local_res10);
+        bVar3 = GetStanceHeightFromDObj(localClientNum,cent,local_res10);
         if (!bVar3) {
           bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagInternal(&param_2->prevState,ACTIVE,4);
+                  ::TestFlagInternal(&cent->prevState,ACTIVE,4);
           if (bVar3) {
             local_res10[0] =
                  Dvar_GetFloat_Internal_DebugName
@@ -1971,7 +1972,7 @@ float __cdecl CG_GetWaypointOffsetForStance(LocalClientNum_t param_1,centity_t *
           }
           else {
             bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagInternal(&param_2->prevState,ACTIVE,3);
+                    ::TestFlagInternal(&cent->prevState,ACTIVE,3);
             if (bVar3) {
               local_res10[0] =
                    Dvar_GetFloat_Internal_DebugName
@@ -2028,18 +2029,18 @@ float __cdecl CG_GetWaypointOffsetForStance(LocalClientNum_t param_1,centity_t *
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl GetWaypointEntPos(LocalClientNum_t param_1,hudelem_t *param_2,vec3_t *param_3)
+bool __cdecl GetWaypointEntPos(LocalClientNum_t localClientNum,hudelem_t *elem,vec3_t *outPos)
 
 {
-  centity_t *pcVar1;
+  centity_t *cent;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  uint uVar4;
-  bool bVar5;
-  cg_t *pcVar6;
-  longlong lVar7;
-  vec3_t *pvVar8;
-  float fVar9;
+  uint uVar3;
+  bool bVar4;
+  cg_t *pcVar5;
+  longlong lVar6;
+  vec3_t *pvVar7;
+  float fVar8;
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   undefined8 local_b8;
@@ -2049,29 +2050,29 @@ bool __cdecl GetWaypointEntPos(LocalClientNum_t param_1,hudelem_t *param_2,vec3_
   
   local_b8 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (hudelem_t *)0x0) {
+  if (elem == (hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x46b,
                        ASSERT_TYPE_ASSERT,"(elem)","%s");
   }
-  if (param_2->type != HE_TYPE_WAYPOINT) {
+  if (elem->type != HE_TYPE_WAYPOINT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x46c,
                        ASSERT_TYPE_ASSERT,"(elem->type == HE_TYPE_WAYPOINT)","%s");
   }
-  if (param_2->targetEntNum == 0x7ff) {
-    fVar9 = param_2->z;
-    fVar2 = param_2->y;
-    param_3->v[0] = param_2->x;
-    param_3->v[1] = fVar2;
-    param_3->v[2] = fVar9;
+  if (elem->targetEntNum == 0x7ff) {
+    fVar8 = elem->z;
+    fVar1 = elem->y;
+    outPos->v[0] = elem->x;
+    outPos->v[1] = fVar1;
+    outPos->v[2] = fVar8;
 LAB_141cd05f6:
-    bVar5 = true;
+    bVar4 = true;
   }
   else {
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    uVar4 = param_2->targetEntNum;
-    if (uVar4 != (int)(pcVar6->predictedPlayerEntity->nextState).number) {
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    uVar3 = elem->targetEntNum;
+    if (uVar3 != (int)(pcVar5->predictedPlayerEntity->nextState).number) {
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -2079,69 +2080,66 @@ LAB_141cd05f6:
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < uVar4) {
+      if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (int)uVar4;
-      if ((pcVar1->flags & 1) != 0) {
-        if ((param_2->flags & 0x2000) == 0) {
-          CG_GetPoseOrigin(&pcVar1->pose,param_3);
-          fVar9 = CG_GetWaypointOffsetForStance(param_1,pcVar1);
-          param_3->v[2] = fVar9 + param_3->v[2];
+      cent = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + (int)uVar3;
+      if ((cent->flags & 1) != 0) {
+        if ((elem->flags & 0x2000) == 0) {
+          CG_GetPoseOrigin(&cent->pose,outPos);
+          fVar8 = CG_GetWaypointOffsetForStance(localClientNum,cent);
+          outPos->v[2] = fVar8 + outPos->v[2];
         }
         else {
-          AnglesToAxis(&(pcVar1->pose).angles,&local_b0);
-          fVar9 = param_2->z;
-          fVar2 = param_2->y;
-          fVar3 = param_2->x;
-          if (&local_88 == param_3) {
+          AnglesToAxis(&(cent->pose).angles,&local_b0);
+          fVar8 = elem->z;
+          fVar1 = elem->y;
+          fVar2 = elem->x;
+          if (&local_88 == outPos) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                                ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
           }
-          param_3->v[0] =
-               fVar2 * (float)local_b0._12_4_ + fVar3 * (float)local_b0._0_4_ +
-               fVar9 * (float)local_b0._24_4_;
-          param_3->v[1] =
-               fVar2 * (float)local_b0._16_4_ + fVar3 * (float)local_b0._4_4_ +
-               fVar9 * (float)local_b0._28_4_;
-          param_3->v[2] =
-               fVar2 * (float)local_b0._20_4_ + fVar3 * (float)local_b0._8_4_ +
-               fVar9 * (float)local_b0._32_4_;
-          CG_GetPoseOrigin(&pcVar1->pose,&local_c8);
-          param_3->v[0] = local_c8.v[0] + param_3->v[0];
-          param_3->v[1] = local_c8.v[1] + param_3->v[1];
-          param_3->v[2] = local_c8.v[2] + param_3->v[2];
-          pvVar8 = &local_c8;
-          for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-            *(undefined1 *)pvVar8 = 0;
-            pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+          outPos->v[0] = fVar1 * (float)local_b0._12_4_ + fVar2 * (float)local_b0._0_4_ +
+                         fVar8 * (float)local_b0._24_4_;
+          outPos->v[1] = fVar1 * (float)local_b0._16_4_ + fVar2 * (float)local_b0._4_4_ +
+                         fVar8 * (float)local_b0._28_4_;
+          outPos->v[2] = fVar1 * (float)local_b0._20_4_ + fVar2 * (float)local_b0._8_4_ +
+                         fVar8 * (float)local_b0._32_4_;
+          CG_GetPoseOrigin(&cent->pose,&local_c8);
+          outPos->v[0] = local_c8.v[0] + outPos->v[0];
+          outPos->v[1] = local_c8.v[1] + outPos->v[1];
+          outPos->v[2] = local_c8.v[2] + outPos->v[2];
+          pvVar7 = &local_c8;
+          for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+            *(undefined1 *)pvVar7 = 0;
+            pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
           }
         }
         goto LAB_141cd05f6;
       }
     }
-    bVar5 = false;
+    bVar4 = false;
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -2154,18 +2152,18 @@ LAB_141cd05f6:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 bool __cdecl
-ScreenPosIsWorthFadingFor(ScreenPlacement *param_1,vec2_t *param_2,WaypointDrawArgs *param_3)
+ScreenPosIsWorthFadingFor(ScreenPlacement *scrPlace,vec2_t *screenPos,WaypointDrawArgs *args)
 
 {
-  if (param_3 == (WaypointDrawArgs *)0x0) {
+  if (args == (WaypointDrawArgs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x494,
                        ASSERT_TYPE_ASSERT,"(args)","%s");
   }
-  if ((((param_3->fadeWhenInScreenCenter) && ((param_1->realAdjustableMin).v[0] <= param_2->v[0]))
-      && (param_2->v[0] <= (param_1->realAdjustableMax).v[0])) &&
-     (((param_1->realAdjustableMin).v[1] <= param_2->v[1] &&
-      (param_2->v[1] <= (param_1->realAdjustableMax).v[1])))) {
+  if ((((args->fadeWhenInScreenCenter) && ((scrPlace->realAdjustableMin).v[0] <= screenPos->v[0]))
+      && (screenPos->v[0] <= (scrPlace->realAdjustableMax).v[0])) &&
+     (((scrPlace->realAdjustableMin).v[1] <= screenPos->v[1] &&
+      (screenPos->v[1] <= (scrPlace->realAdjustableMax).v[1])))) {
     return true;
   }
   return false;
@@ -2209,8 +2207,8 @@ ScreenPosIsWorthFadingFor(ScreenPlacement *param_1,vec2_t *param_2,WaypointDrawA
 
 float __cdecl
 UpdateFadeAndGetAlpha
-          (LocalClientNum_t param_1,WaypointDrawArgs *param_2,ScreenPlacement *param_3,
-          vec2_t *param_4)
+          (LocalClientNum_t localClientNum,WaypointDrawArgs *args,ScreenPlacement *scrPlace,
+          vec2_t *screenPos)
 
 {
   objectiveFadeState oVar1;
@@ -2230,20 +2228,20 @@ UpdateFadeAndGetAlpha
   undefined1 auVar15 [64];
   undefined1 extraout_var [60];
   
-  if (param_2 == (WaypointDrawArgs *)0x0) {
+  if (args == (WaypointDrawArgs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x4d8,
                        ASSERT_TYPE_ASSERT,"(args)","%s");
   }
-  if (param_3 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x4d9,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   pdVar3 = DVARINT_objectiveGlobalFadeState;
-  oVar11 = param_2->inout_fadeState;
-  iVar9 = param_2->inout_fadeCounter;
+  oVar11 = args->inout_fadeState;
+  iVar9 = args->inout_fadeCounter;
   if (DVARINT_objectiveGlobalFadeState == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2252,7 +2250,7 @@ UpdateFadeAndGetAlpha
   Dvar_CheckFrontendServerThread(DVARINT_objectiveGlobalFadeState);
   pdVar4 = DVARBOOL_objectiveHide;
   oVar1 = (pdVar3->current).integer;
-  if (((int)oVar1 < 0) || (param_2->ignoreFadeOverride)) {
+  if (((int)oVar1 < 0) || (args->ignoreFadeOverride)) {
     if (DVARBOOL_objectiveHide == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2268,7 +2266,7 @@ UpdateFadeAndGetAlpha
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_objectiveFadeTooFar);
-      if ((pdVar3->current).value < param_2->fadeDistance) {
+      if ((pdVar3->current).value < args->fadeDistance) {
         if (oVar11 == OBJFS_FULL_OFF) {
           iVar9 = 0;
           oVar11 = OBJFS_FADING_ON;
@@ -2303,7 +2301,7 @@ UpdateFadeAndGetAlpha
     }
   }
   else {
-    oVar2 = param_2->inout_fadeState;
+    oVar2 = args->inout_fadeState;
     oVar11 = oVar1;
     if (oVar2 != oVar1) {
       iVar9 = 0;
@@ -2322,7 +2320,7 @@ UpdateFadeAndGetAlpha
   pdVar4 = DVARFLT_objectiveFadeTimeGoingOn;
   pdVar3 = DVARFLT_objectiveFadeTooClose;
   if (oVar11 == OBJFS_FULL_OFF) {
-    if (((int)oVar1 < 0) || (param_2->ignoreFadeOverride)) {
+    if (((int)oVar1 < 0) || (args->ignoreFadeOverride)) {
       if (DVARFLT_objectiveFadeTooClose == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2330,8 +2328,8 @@ UpdateFadeAndGetAlpha
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_objectiveFadeTooClose);
-      if ((param_2->fadeDistance < (pdVar3->current).value) ||
-         (bVar6 = ScreenPosIsWorthFadingFor(param_3,param_4,param_2), bVar6)) goto LAB_141cd1bb1;
+      if ((args->fadeDistance < (pdVar3->current).value) ||
+         (bVar6 = ScreenPosIsWorthFadingFor(scrPlace,screenPos,args), bVar6)) goto LAB_141cd1bb1;
     }
     else {
 LAB_141cd1bb1:
@@ -2397,8 +2395,8 @@ LAB_141cd1ac8:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x540,
                            ASSERT_TYPE_ASSERT,"(state == OBJFS_FULL_ON)","%s");
       }
-      if (((-1 < (int)oVar1) && (!param_2->ignoreFadeOverride)) ||
-         (bVar6 = ScreenPosIsWorthFadingFor(param_3,param_4,param_2), !bVar6)) {
+      if (((-1 < (int)oVar1) && (!args->ignoreFadeOverride)) ||
+         (bVar6 = ScreenPosIsWorthFadingFor(scrPlace,screenPos,args), !bVar6)) {
         iVar9 = 0;
       }
       pdVar3 = DVARFLT_objectiveFadeTimeWaitOn;
@@ -2460,8 +2458,8 @@ joined_r0x000141cd1c3c:
   auVar14 = vblendvps_avx(auVar13._0_16_,ZEXT416((uint)(auVar15._0_4_ - auVar13._0_4_)),auVar14);
   fVar12 = auVar14._0_4_;
 LAB_141cd1d36:
-  param_2->inout_fadeCounter = iVar9;
-  param_2->inout_fadeState = oVar11;
+  args->inout_fadeCounter = iVar9;
+  args->inout_fadeState = oVar11;
   return fVar12;
 }
 
@@ -2497,7 +2495,8 @@ LAB_141cd1d36:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 float __cdecl
-CG_GetScreenCenterFadeScaler(LocalClientNum_t param_1,ScreenPlacement *param_2,vec2_t *param_3)
+CG_GetScreenCenterFadeScaler
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec2_t *screenPos)
 
 {
   undefined1 auVar1 [16];
@@ -2510,7 +2509,7 @@ CG_GetScreenCenterFadeScaler(LocalClientNum_t param_1,ScreenPlacement *param_2,v
   float fVar8;
   
   pdVar2 = DVARFLT_waypointScreenCenterFadeRadius;
-  if (param_2 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x55d,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
@@ -2522,15 +2521,15 @@ CG_GetScreenCenterFadeScaler(LocalClientNum_t param_1,ScreenPlacement *param_2,v
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointScreenCenterFadeRadius);
   if (0.0 < (pdVar2->current).value) {
-    pSVar4 = ScrPlace_GetActivePlacement(param_1);
+    pSVar4 = ScrPlace_GetActivePlacement(localClientNum);
     pdVar2 = DVARFLT_waypointScreenCenterFadeRadius;
     if (pSVar4 == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x563,
                          ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
     }
-    fVar6 = param_3->v[0] - (pSVar4->realViewportSize).v[0] * 0.5;
-    fVar8 = param_3->v[1] - (pSVar4->realViewportSize).v[1] * 0.5;
+    fVar6 = screenPos->v[0] - (pSVar4->realViewportSize).v[0] * 0.5;
+    fVar8 = screenPos->v[1] - (pSVar4->realViewportSize).v[1] * 0.5;
     auVar7 = ZEXT464((uint)(fVar8 * fVar8 + fVar6 * fVar6));
     if (DVARFLT_waypointScreenCenterFadeRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2539,7 +2538,7 @@ CG_GetScreenCenterFadeScaler(LocalClientNum_t param_1,ScreenPlacement *param_2,v
     }
     Dvar_CheckFrontendServerThread(DVARFLT_waypointScreenCenterFadeRadius);
     if (auVar7._0_4_ < (pdVar2->current).value * (pdVar2->current).value) {
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
       pdVar2 = DVARFLT_waypointScreenCenterFadeRadius;
       if (DVARFLT_waypointScreenCenterFadeRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2612,7 +2611,7 @@ CG_GetScreenCenterFadeScaler(LocalClientNum_t param_1,ScreenPlacement *param_2,v
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
+void __cdecl CG_DrawWaypoint(LocalClientNum_t localClientNum,WaypointDrawArgs *args)
 
 {
   CgCompassSystemMP *this;
@@ -2621,23 +2620,23 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  ScreenPlacement *pSVar6;
-  CgGlobalsMP *pCVar7;
-  GfxFont *pGVar8;
-  byte bVar9;
-  float fVar10;
+  ScreenPlacement *scrPlace;
+  CgGlobalsMP *cgameGlob;
+  GfxFont *font;
+  byte bVar6;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
+  undefined4 uVar10;
   float fVar11;
-  undefined1 auVar12 [64];
-  undefined4 uVar13;
-  float fVar14;
   undefined4 _Y;
+  float fVar12;
+  float padRight;
+  undefined1 auVar13 [64];
+  float padLeft;
+  undefined1 auVar14 [64];
   float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
-  undefined1 auVar21 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_198 [32];
   float local_138;
   float local_134;
@@ -2656,22 +2655,22 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_198;
-  auVar12 = ZEXT464(0x3f800000);
+  auVar9 = ZEXT464(0x3f800000);
   local_128 = 1.0;
-  if (param_2 == (WaypointDrawArgs *)0x0) {
+  if (args == (WaypointDrawArgs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x590,
                        ASSERT_TYPE_ASSERT,"(args)","%s");
   }
-  if (param_2->arrowMaterial == (Material *)0x0) {
+  if (args->arrowMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x591,
                        ASSERT_TYPE_ASSERT,"(args->arrowMaterial)","%s");
   }
-  pSVar6 = ScrPlace_GetActivePlacement(param_1);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
   pdVar2 = DVARFLT_waypointIconWidth;
-  fVar11 = 0.5;
-  fVar10 = ((pSVar6->scaleVirtualToReal).v[1] + (pSVar6->scaleVirtualToReal).v[0]) * 0.5;
+  fVar8 = 0.5;
+  fVar7 = ((scrPlace->scaleVirtualToReal).v[1] + (scrPlace->scaleVirtualToReal).v[0]) * 0.5;
   if (DVARFLT_waypointIconWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2679,7 +2678,7 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointIconWidth);
   pdVar3 = DVARFLT_waypointIconHeight;
-  local_134 = (pdVar2->current).value * param_2->scale * (pSVar6->scaleVirtualToReal).v[0];
+  local_134 = (pdVar2->current).value * args->scale * (scrPlace->scaleVirtualToReal).v[0];
   if (DVARFLT_waypointIconHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2687,10 +2686,10 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointIconHeight);
   pdVar2 = DVARFLT_waypointOffscreenDistanceThresholdAlpha;
-  local_138 = (pdVar3->current).value * param_2->scale * (pSVar6->scaleVirtualToReal).v[1];
-  fVar15 = fVar10 * param_2->arrowFadeDistance;
-  local_12c = param_2->arrowWidth * (pSVar6->scaleVirtualToReal).v[0];
-  local_130 = param_2->arrowHeight * (pSVar6->scaleVirtualToReal).v[1];
+  local_138 = (pdVar3->current).value * args->scale * (scrPlace->scaleVirtualToReal).v[1];
+  fVar12 = fVar7 * args->arrowFadeDistance;
+  local_12c = args->arrowWidth * (scrPlace->scaleVirtualToReal).v[0];
+  local_130 = args->arrowHeight * (scrPlace->scaleVirtualToReal).v[1];
   if (DVARFLT_waypointOffscreenDistanceThresholdAlpha == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2698,9 +2697,9 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointOffscreenDistanceThresholdAlpha);
   pdVar3 = DVARFLT_waypointOffscreenPadLeft;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(fVar10 * (pdVar2->current).value)),ZEXT416(0x3dcccccd));
-  auVar21 = ZEXT1664(auVar1);
-  fVar11 = fVar11 * local_130 + fVar15;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(fVar7 * (pdVar2->current).value)),ZEXT416(0x3dcccccd));
+  auVar16 = ZEXT1664(auVar1);
+  fVar8 = fVar8 * local_130 + fVar12;
   if (DVARFLT_waypointOffscreenPadLeft == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2708,7 +2707,7 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointOffscreenPadLeft);
   pdVar2 = DVARFLT_waypointOffscreenPadRight;
-  auVar19 = ZEXT464((uint)((pdVar3->current).value * (pSVar6->scaleVirtualToReal).v[0] + fVar11));
+  auVar14 = ZEXT464((uint)((pdVar3->current).value * (scrPlace->scaleVirtualToReal).v[0] + fVar8));
   if (DVARFLT_waypointOffscreenPadRight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2716,7 +2715,7 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointOffscreenPadRight);
   pdVar3 = DVARFLT_waypointOffscreenPadTop;
-  auVar17 = ZEXT464((uint)((pdVar2->current).value * (pSVar6->scaleVirtualToReal).v[0] + fVar11));
+  auVar13 = ZEXT464((uint)((pdVar2->current).value * (scrPlace->scaleVirtualToReal).v[0] + fVar8));
   if (DVARFLT_waypointOffscreenPadTop == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2724,15 +2723,15 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointOffscreenPadTop);
   pdVar2 = DVARFLT_waypointOffscreenPadBottom;
-  fVar14 = (pdVar3->current).value * (pSVar6->scaleVirtualToReal).v[1] + fVar11;
+  fVar11 = (pdVar3->current).value * (scrPlace->scaleVirtualToReal).v[1] + fVar8;
   if (DVARFLT_waypointOffscreenPadBottom == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_waypointOffscreenPadBottom);
-  fVar11 = (pSVar6->scaleVirtualToReal).v[1] * (pdVar2->current).value + fVar11;
-  fVar20 = (pSVar6->scaleVirtualToReal).v[1] * param_2->offsetY;
+  fVar8 = (scrPlace->scaleVirtualToReal).v[1] * (pdVar2->current).value + fVar8;
+  fVar15 = (scrPlace->scaleVirtualToReal).v[1] * args->offsetY;
   bVar4 = CL_IsRenderingSplitScreen();
   pdVar2 = DVARFLT_waypointSplitscreenScale;
   if (bVar4) {
@@ -2774,60 +2773,60 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_waypointSplitscreenScale);
-    fVar15 = fVar15 * (pdVar2->current).value;
+    fVar12 = fVar12 * (pdVar2->current).value;
   }
-  _local_118 = *(undefined8 *)&param_2->color4;
-  _uStack_110 = *(undefined8 *)((longlong)&param_2->color4 + 8);
-  CG_WorldPosToScreenPosReal(param_1,pSVar6,&param_2->worldPos,&local_e8);
-  fVar18 = auVar19._0_4_;
-  fVar16 = auVar17._0_4_;
-  bVar9 = param_2->field_0x68;
-  local_e8.v[1] = fVar20 + local_e8.v[1];
+  _local_118 = *(undefined8 *)&args->color4;
+  _uStack_110 = *(undefined8 *)((longlong)&args->color4 + 8);
+  CG_WorldPosToScreenPosReal(localClientNum,scrPlace,&args->worldPos,&local_e8);
+  padLeft = auVar14._0_4_;
+  padRight = auVar13._0_4_;
+  bVar6 = args->field_0x68;
+  local_e8.v[1] = fVar15 + local_e8.v[1];
   local_120._4_4_ = local_e8.v[1];
   local_120._0_4_ = local_e8.v[0];
-  if (param_2->doFadeLogic) {
-    local_128 = UpdateFadeAndGetAlpha(param_1,param_2,pSVar6,(vec2_t *)&local_120);
-    fVar18 = auVar19._0_4_;
-    fVar16 = auVar17._0_4_;
-    bVar9 = param_2->field_0x68;
+  if (args->doFadeLogic) {
+    local_128 = UpdateFadeAndGetAlpha(localClientNum,args,scrPlace,(vec2_t *)&local_120);
+    padLeft = auVar14._0_4_;
+    padRight = auVar13._0_4_;
+    bVar6 = args->field_0x68;
   }
-  fVar20 = auVar21._0_4_;
-  local_124 = param_2->rotation;
-  auVar19 = ZEXT1264(ZEXT812(0));
-  if (((char)bVar9 < '\0') || (param_2->drawClamped)) {
+  fVar15 = auVar16._0_4_;
+  local_124 = args->rotation;
+  auVar14 = ZEXT1264(ZEXT812(0));
+  if (((char)bVar6 < '\0') || (args->drawClamped)) {
     bVar4 = ClampScreenPosToEdges
-                      (param_1,(vec2_t *)&local_120,fVar18,fVar16,fVar14,fVar11,(vec2_t *)&local_108
-                       ,(float *)local_f8);
-    fVar20 = auVar21._0_4_;
-    bVar9 = param_2->field_0x68;
-    fVar11 = (float)local_f8._0_4_;
+                      (localClientNum,(vec2_t *)&local_120,padLeft,padRight,fVar11,fVar8,
+                       (vec2_t *)&local_108,(float *)local_f8);
+    fVar15 = auVar16._0_4_;
+    bVar6 = args->field_0x68;
+    fVar8 = (float)local_f8._0_4_;
   }
   else {
     bVar4 = false;
-    fVar11 = 0.0;
+    fVar8 = 0.0;
   }
   pdVar2 = DVARFLT_waypointOffscreenScaleLength;
-  fVar14 = local_124;
+  fVar11 = local_124;
   _Y = local_108.v[0];
-  uVar13 = local_108.v[1];
-  if ((bVar4 != false) && (auVar19._0_4_ < fVar11)) {
-    if ((bVar9 & 8) == 0) {
-      auVar1 = vpcmpeqd_avx(ZEXT116(bVar9 & 1),ZEXT416(0));
-      auVar1 = vblendvps_avx(auVar12._0_16_,ZEXT416((uint)fStack_10c),auVar1);
+  uVar10 = local_108.v[1];
+  if ((bVar4 != false) && (auVar14._0_4_ < fVar8)) {
+    if ((bVar6 & 8) == 0) {
+      auVar1 = vpcmpeqd_avx(ZEXT116(bVar6 & 1),ZEXT416(0));
+      auVar1 = vblendvps_avx(auVar9._0_16_,ZEXT416((uint)fStack_10c),auVar1);
       local_108.v[3] = (float)auVar1._0_4_;
-      local_108.v[2] = (float)auVar12._0_4_;
-      if (fVar20 <= fVar11) {
-        auVar1 = vpcmpeqd_avx(ZEXT116(bVar9 & 0x10),SUB6416(ZEXT464(0),0));
-        auVar1 = vblendvps_avx(auVar19._0_16_,ZEXT416((uint)fStack_10c),auVar1);
+      local_108.v[2] = (float)auVar9._0_4_;
+      if (fVar15 <= fVar8) {
+        auVar1 = vpcmpeqd_avx(ZEXT116(bVar6 & 0x10),SUB6416(ZEXT464(0),0));
+        auVar1 = vblendvps_avx(auVar14._0_16_,ZEXT416((uint)fStack_10c),auVar1);
         fStack_10c = (float)auVar1._0_4_;
       }
       else {
-        local_108.v[3] = (fVar11 / fVar20) * local_108.v[3];
-        if ((bVar9 & 0x10) != 0) {
+        local_108.v[3] = (fVar8 / fVar15) * local_108.v[3];
+        if ((bVar6 & 0x10) != 0) {
           fStack_10c = local_108.v[2] - local_108.v[3];
         }
       }
-      if ((bVar9 & 2) != 0) {
+      if ((bVar6 & 2) != 0) {
         local_108.v[3] = local_108.v[3] * local_128;
       }
       local_108.v[0] = local_108.v[2];
@@ -2838,85 +2837,83 @@ void __cdecl CG_DrawWaypoint(LocalClientNum_t param_1,WaypointDrawArgs *param_2)
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      fVar20 = local_128;
+      fVar15 = local_128;
       Dvar_CheckFrontendServerThread(DVARFLT_waypointOffscreenScaleLength);
-      fVar10 = fVar10 * (pdVar2->current).value;
-      if (fVar10 <= fVar11) {
-        fVar10 = Dvar_GetFloat_Internal_DebugName
-                           (DVARFLT_waypointOffscreenScaleSmallest,"waypointOffscreenScaleSmallest")
-        ;
+      fVar7 = fVar7 * (pdVar2->current).value;
+      if (fVar7 <= fVar8) {
+        fVar7 = Dvar_GetFloat_Internal_DebugName
+                          (DVARFLT_waypointOffscreenScaleSmallest,"waypointOffscreenScaleSmallest");
       }
       else {
-        fVar11 = fVar11 / fVar10;
-        fVar10 = Dvar_GetFloat_Internal_DebugName
-                           (DVARFLT_waypointOffscreenScaleSmallest,"waypointOffscreenScaleSmallest")
-        ;
-        fVar10 = fVar10 * fVar11 + (auVar12._0_4_ - fVar11);
+        fVar8 = fVar8 / fVar7;
+        fVar7 = Dvar_GetFloat_Internal_DebugName
+                          (DVARFLT_waypointOffscreenScaleSmallest,"waypointOffscreenScaleSmallest");
+        fVar7 = fVar7 * fVar8 + (auVar9._0_4_ - fVar8);
       }
-      local_134 = fVar10 * local_134;
-      local_138 = fVar10 * local_138;
-      fVar10 = 0.0;
-      if (param_2->drawClamped) {
-        local_12c = param_2->scale * local_12c;
-        local_130 = param_2->scale * local_130;
-        fVar10 = SQRT((local_134 * local_134 + local_138 * local_138) * 0.25);
+      local_134 = fVar7 * local_134;
+      local_138 = fVar7 * local_138;
+      fVar7 = 0.0;
+      if (args->drawClamped) {
+        local_12c = args->scale * local_12c;
+        local_130 = args->scale * local_130;
+        fVar7 = SQRT((local_134 * local_134 + local_138 * local_138) * 0.25);
       }
-      local_f8._0_4_ = (float)_Y * (fVar10 + fVar15) + (float)(undefined4)local_120;
-      local_f8._4_4_ = (float)uVar13 * (fVar10 + fVar15) + (float)local_120._4_4_;
+      local_f8._0_4_ = (float)_Y * (fVar7 + fVar12) + (float)(undefined4)local_120;
+      local_f8._4_4_ = (float)uVar10 * (fVar7 + fVar12) + (float)local_120._4_4_;
       ScrPlace_HiResApplyRect((float *)local_f8,(float *)(local_f8 + 4),&local_12c,&local_130);
-      fVar10 = atan2f((float)_Y,-(float)uVar13);
-      fVar11 = 0.5;
+      fVar7 = atan2f((float)_Y,-(float)uVar10);
+      fVar8 = 0.5;
       CL_DrawStretchPicPhysicalRotateXY
                 ((float)local_f8._0_4_ - local_12c * 0.5,(float)local_f8._4_4_ - local_130 * 0.5,
-                 local_12c,local_130,auVar19._0_4_,auVar19._0_4_,auVar12._0_4_,auVar12._0_4_,
-                 fVar10 * 57.295776,false,&local_108,param_2->arrowMaterial);
-      bVar9 = param_2->field_0x68;
-      fVar14 = local_124;
+                 local_12c,local_130,auVar14._0_4_,auVar14._0_4_,auVar9._0_4_,auVar9._0_4_,
+                 fVar7 * 57.295776,false,&local_108,args->arrowMaterial);
+      bVar6 = args->field_0x68;
+      fVar11 = local_124;
       goto LAB_141ccb7c9;
     }
-    fVar10 = atan2f(local_108.v[0],-local_108.v[1]);
-    fVar14 = fVar10 * 57.295776 + 180.0;
+    fVar7 = atan2f(local_108.v[0],-local_108.v[1]);
+    fVar11 = fVar7 * 57.295776 + 180.0;
   }
-  fVar11 = 0.5;
-  fVar20 = local_128;
+  fVar8 = 0.5;
+  fVar15 = local_128;
 LAB_141ccb7c9:
-  if (((((bVar9 & 0x40) != 0) || (bVar4 != false)) || ((bVar9 & 0x20) == 0)) ||
-     (param_2->drawClamped)) {
-    if ((param_2->drawClamped) && (bVar4 != false)) {
-      local_120._4_4_ = (float)uVar13 * fVar15 + (float)local_120._4_4_;
-      local_120._0_4_ = (float)_Y * fVar15 + (float)(undefined4)local_120;
+  if (((((bVar6 & 0x40) != 0) || (bVar4 != false)) || ((bVar6 & 0x20) == 0)) || (args->drawClamped))
+  {
+    if ((args->drawClamped) && (bVar4 != false)) {
+      local_120._4_4_ = (float)uVar10 * fVar12 + (float)local_120._4_4_;
+      local_120._0_4_ = (float)_Y * fVar12 + (float)(undefined4)local_120;
     }
-    else if ((bVar9 & 0x40) != 0) {
+    else if ((bVar6 & 0x40) != 0) {
       local_120._4_4_ = local_e8.v[1];
       local_120._0_4_ = local_e8.v[0];
-      _local_118 = *(undefined8 *)&param_2->color4;
-      _uStack_110 = *(undefined8 *)((longlong)&param_2->color4 + 8);
+      _local_118 = *(undefined8 *)&args->color4;
+      _uStack_110 = *(undefined8 *)((longlong)&args->color4 + 8);
     }
-    if ((bVar9 & 2) != 0) {
-      if ((bVar9 & 4) == 0) {
-        fStack_10c = fVar20 * fStack_10c;
+    if ((bVar6 & 2) != 0) {
+      if ((bVar6 & 4) == 0) {
+        fStack_10c = fVar15 * fStack_10c;
       }
       else {
-        fStack_10c = fVar20;
+        fStack_10c = fVar15;
       }
     }
-    if (!param_2->isConstantSize) {
-      fVar10 = GetScaleForDistance(param_1,&param_2->worldPos);
-      local_134 = fVar10 * local_134;
-      local_138 = fVar10 * local_138;
+    if (!args->isConstantSize) {
+      fVar7 = GetScaleForDistance(localClientNum,&args->worldPos);
+      local_134 = fVar7 * local_134;
+      local_138 = fVar7 * local_138;
     }
-    fVar10 = CG_GetScreenCenterFadeScaler(param_1,pSVar6,(vec2_t *)&local_120);
-    fVar10 = fVar10 * fStack_10c;
-    fStack_10c = fVar10;
-    if (param_2->iconMaterial != (Material *)0x0) {
+    fVar7 = CG_GetScreenCenterFadeScaler(localClientNum,scrPlace,(vec2_t *)&local_120);
+    fVar7 = fVar7 * fStack_10c;
+    fStack_10c = fVar7;
+    if (args->iconMaterial != (Material *)0x0) {
       ScrPlace_HiResApplyRect
                 ((float *)&local_120,(float *)((longlong)&local_120 + 4),&local_134,&local_138);
-      fVar10 = auVar19._0_4_;
-      if (param_2->backgroundIconMaterial != (Material *)0x0) {
+      fVar7 = auVar14._0_4_;
+      if (args->backgroundIconMaterial != (Material *)0x0) {
         bVar4 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
         if ((bVar4) &&
-           (pCVar7 = CgGlobalsMP::GetLocalClientGlobals(param_1),
-           *(char *)((longlong)&pCVar7->_padding_ + 7) != '\0')) {
+           (cgameGlob = CgGlobalsMP::GetLocalClientGlobals(localClientNum),
+           *(char *)((longlong)&cgameGlob->_padding_ + 7) != '\0')) {
           if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a,
@@ -2925,7 +2922,7 @@ LAB_141ccb7c9:
                                "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                               );
           }
-          if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                                ASSERT_TYPE_ASSERT,
@@ -2933,54 +2930,54 @@ LAB_141ccb7c9:
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+          if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0)
+          {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                                ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                                "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                               );
           }
-          this = (CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)param_1];
+          this = (CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
           CgCompassSystemMP::GetDefaultFriendlyCompassColor(this,&local_108);
           local_108.v[3] = fStack_10c;
           if (((local_108.v[0] == local_118) && (local_108.v[1] == fStack_114)) &&
              (local_108.v[2] == (float)uStack_110)) {
-            CgCompassSystemMP::GetFriendlyCompassColor(this,(vec4_t *)&local_118,pCVar7);
+            CgCompassSystemMP::GetFriendlyCompassColor(this,(vec4_t *)&local_118,cgameGlob);
           }
           else {
             CgCompassSystemMP::GetDefaultEnemyCompassColor(this,(vec4_t *)local_f8);
             local_f8._12_4_ = fStack_10c;
             if ((((float)local_f8._0_4_ == local_118) && ((float)local_f8._4_4_ == fStack_114)) &&
                ((float)local_f8._8_4_ == (float)uStack_110)) {
-              CgCompassSystemMP::GetEnemyCompassColor(this,(vec4_t *)&local_118,pCVar7);
+              CgCompassSystemMP::GetEnemyCompassColor(this,(vec4_t *)&local_118,cgameGlob);
             }
           }
         }
-        fVar10 = auVar12._0_4_;
-        if (((local_118 == fVar10) && (fStack_114 == fVar10)) && ((float)uStack_110 == fVar10)) {
+        fVar7 = auVar9._0_4_;
+        if (((local_118 == fVar7) && (fStack_114 == fVar7)) && ((float)uStack_110 == fVar7)) {
           fStack_10c = fStack_10c * 0.7;
         }
         CL_DrawStretchPicPhysicalRotateXY
-                  ((float)(undefined4)local_120 - fVar11 * local_134,
-                   (float)local_120._4_4_ - fVar11 * local_138,local_134,local_138,auVar19._0_4_,
-                   auVar19._0_4_,fVar10,fVar10,fVar14,false,(vec4_t *)&local_118,
-                   param_2->backgroundIconMaterial);
-        fVar10 = auVar19._0_4_;
-        auVar1 = vcmpss_avx(auVar12._0_16_,ZEXT416((uint)(fStack_10c * 2.0)),1);
-        auVar1 = vblendvps_avx(ZEXT416((uint)(fStack_10c * 2.0)),auVar12._0_16_,auVar1);
+                  ((float)(undefined4)local_120 - fVar8 * local_134,
+                   (float)local_120._4_4_ - fVar8 * local_138,local_134,local_138,auVar14._0_4_,
+                   auVar14._0_4_,fVar7,fVar7,fVar11,false,(vec4_t *)&local_118,
+                   args->backgroundIconMaterial);
+        fVar7 = auVar14._0_4_;
+        auVar1 = vcmpss_avx(auVar9._0_16_,ZEXT416((uint)(fStack_10c * 2.0)),1);
+        auVar1 = vblendvps_avx(ZEXT416((uint)(fStack_10c * 2.0)),auVar9._0_16_,auVar1);
         fStack_10c = auVar1._0_4_;
-        uStack_110 = auVar12._0_4_;
+        uStack_110 = auVar9._0_4_;
         fStack_114 = (float)uStack_110;
         local_118 = (float)uStack_110;
       }
       CL_DrawStretchPicPhysicalRotateXY
-                ((float)(undefined4)local_120 - fVar11 * local_134,
-                 (float)local_120._4_4_ - fVar11 * local_138,local_134,local_138,fVar10,fVar10,
-                 auVar12._0_4_,auVar12._0_4_,fVar14,false,(vec4_t *)&local_118,param_2->iconMaterial
-                );
+                ((float)(undefined4)local_120 - fVar8 * local_134,
+                 (float)local_120._4_4_ - fVar8 * local_138,local_134,local_138,fVar7,fVar7,
+                 auVar9._0_4_,auVar9._0_4_,fVar11,false,(vec4_t *)&local_118,args->iconMaterial);
     }
     pdVar2 = DVARFLT_objectiveFontSize;
-    if (param_2->label != (char *)0x0) {
+    if (args->label != (char *)0x0) {
       if (DVARFLT_objectiveFontSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2989,7 +2986,7 @@ LAB_141ccb7c9:
       }
       Dvar_CheckFrontendServerThread(DVARFLT_objectiveFontSize);
       pdVar3 = DVARFLT_objectiveTextOffsetY;
-      fVar10 = (pdVar2->current).value;
+      fVar7 = (pdVar2->current).value;
       if (DVARFLT_objectiveTextOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2997,15 +2994,15 @@ LAB_141ccb7c9:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_objectiveTextOffsetY);
-      fVar15 = (pdVar3->current).value * (pSVar6->scaleVirtualToReal).v[1];
-      pGVar8 = UI_GetFontHandle(pSVar6,2,fVar10);
-      fVar14 = fVar10 * cg_hudSplitscreenScale * (pSVar6->scaleVirtualToReal).v[0];
-      fVar10 = fVar10 * cg_hudSplitscreenScale * (pSVar6->scaleVirtualToReal).v[1];
-      local_120._4_4_ = fVar15 + (float)local_120._4_4_;
-      iVar5 = R_TextWidth(param_2->label,0x7fffffff,pGVar8);
-      CL_DrawTextPhysical(param_2->label,0x7fffffff,pGVar8,
-                          (float)(undefined4)local_120 - (float)iVar5 * fVar14 * fVar11,
-                          (float)local_120._4_4_,fVar14,fVar10,(vec4_t *)&local_118,3);
+      fVar12 = (pdVar3->current).value * (scrPlace->scaleVirtualToReal).v[1];
+      font = UI_GetFontHandle(scrPlace,2,fVar7);
+      fVar11 = fVar7 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0];
+      fVar7 = fVar7 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
+      local_120._4_4_ = fVar12 + (float)local_120._4_4_;
+      iVar5 = R_TextWidth(args->label,0x7fffffff,font);
+      CL_DrawTextPhysical(args->label,0x7fffffff,font,
+                          (float)(undefined4)local_120 - (float)iVar5 * fVar11 * fVar8,
+                          (float)local_120._4_4_,fVar11,fVar7,(vec4_t *)&local_118,3);
     }
   }
   return;
@@ -3046,7 +3043,7 @@ LAB_141ccb7c9:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl DrawViewableWaypoint(LocalClientNum_t param_1,hudelem_t *param_2)
+void __cdecl DrawViewableWaypoint(LocalClientNum_t localClientNum,hudelem_t *elem)
 
 {
   uint uVar1;
@@ -3075,29 +3072,29 @@ void __cdecl DrawViewableWaypoint(LocalClientNum_t param_1,hudelem_t *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (hudelem_t *)0x0) {
+  if (elem == (hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x683,
                        ASSERT_TYPE_ASSERT,"(elem)","%s");
   }
-  if (param_2->type == HE_TYPE_WAYPOINT) {
-    if ((param_2->flags & 0x400) == 0) {
+  if (elem->type == HE_TYPE_WAYPOINT) {
+    if ((elem->flags & 0x400) == 0) {
       memset(&local_b8,0,0x70);
-      iVar3 = CG_GetFlashbangedRemainingTime(param_1);
+      iVar3 = CG_GetFlashbangedRemainingTime(localClientNum);
       if (iVar3 == 0) {
-        pcVar4 = CG_GetLocalClientGlobals(param_1);
-        BG_LerpHudColors(param_2,pcVar4->time,local_c8);
+        pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+        BG_LerpHudColors(elem,pcVar4->time,local_c8);
         if (local_c8[0]._s_0.a != '\0') {
-          HudElemColorToVec4(param_1,local_c8,&local_38);
-          local_a8 = CG_Draw_MaterialHandleForIndex(param_1,param_2->materialIndex);
+          HudElemColorToVec4(localClientNum,local_c8,&local_38);
+          local_a8 = CG_Draw_MaterialHandleForIndex(localClientNum,elem->materialIndex);
           if (local_a8 != (Material *)0x0) {
-            uVar1 = (param_2->field37_0x94).text;
+            uVar1 = (elem->field37_0x94).text;
             local_a0 = cgMedia.objectiveBackgroundDiamond;
             if (((uVar1 != 2) && (local_a0 = cgMedia.objectiveBackgroundCircle, uVar1 != 1)) &&
                (local_a0 = (Material *)0x0, uVar1 == 3)) {
               local_a0 = cgMedia.objectiveBackgroundPentagon;
             }
-            bVar2 = GetWaypointEntPos(param_1,param_2,&local_48);
+            bVar2 = GetWaypointEntPos(localClientNum,elem,&local_48);
             if (bVar2) {
               local_b8.v[0] = local_48.v[0];
               local_b8.v[1] = local_48.v[1];
@@ -3105,7 +3102,7 @@ void __cdecl DrawViewableWaypoint(LocalClientNum_t param_1,hudelem_t *param_2)
               local_98 = local_38._0_8_;
               uStack_90 = local_38._8_8_;
               local_80 = Dvar_GetFloat_Internal_DebugName(DVARFLT_waypointTweakY,"waypointTweakY");
-              uVar1 = param_2->flags;
+              uVar1 = elem->flags;
               local_88 = 0;
               local_4f = ((byte)(uVar1 >> 7) & 1) * '\x02' | (byte)(uVar1 >> 9) & 1 |
                          local_4f & 0xfc;
@@ -3123,11 +3120,11 @@ void __cdecl DrawViewableWaypoint(LocalClientNum_t param_1,hudelem_t *param_2)
               local_68 = Dvar_GetFloat_Internal_DebugName
                                    (DVARFLT_waypointOffscreenPointerDistance,
                                     "waypointOffscreenPointerDistance");
-              local_54 = param_2->rotation;
+              local_54 = elem->rotation;
               local_50 = local_50 & 0xfd;
               local_4f = local_4f | 4;
               local_58 = 0x3f800000;
-              CG_DrawWaypoint(param_1,(WaypointDrawArgs *)&local_b8._s_1);
+              CG_DrawWaypoint(localClientNum,(WaypointDrawArgs *)&local_b8._s_1);
             }
           }
         }
@@ -3173,7 +3170,7 @@ void __cdecl DrawViewableWaypoint(LocalClientNum_t param_1,hudelem_t *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_HudElem_DrawSingleHudElem2d(LocalClientNum_t param_1,hudelem_t *param_2)
+void __cdecl CG_HudElem_DrawSingleHudElem2d(LocalClientNum_t localClientNum,hudelem_t *elem)
 
 {
   cg_t *pcVar1;
@@ -3184,36 +3181,36 @@ void __cdecl CG_HudElem_DrawSingleHudElem2d(LocalClientNum_t param_1,hudelem_t *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_cc8;
-  if (param_2->type == HE_TYPE_WAYPOINT) {
-    if ((param_2->flags & 0x400) == 0) {
-      DrawViewableWaypoint(param_1,param_2);
+  if (elem->type == HE_TYPE_WAYPOINT) {
+    if ((elem->flags & 0x400) == 0) {
+      DrawViewableWaypoint(localClientNum,elem);
     }
   }
   else {
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
     local_c68.timeNow = pcVar1->time;
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar1->nextSnap == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x6e3,
                          ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
     }
-    if (pcVar1->nextSnap->serverTime < param_2->fadeStartTime) {
+    if (pcVar1->nextSnap->serverTime < elem->fadeStartTime) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x6e4,
                          ASSERT_TYPE_ASSERT,
                          "( elem->fadeStartTime ) <= ( cgameGlob->nextSnap->serverTime )",
                          "%s <= %s\n\t%i, %i");
     }
-    BG_LerpHudColors(param_2,local_c68.timeNow,local_c78);
+    BG_LerpHudColors(elem,local_c68.timeNow,local_c78);
     if (local_c78[0]._s_0.a != '\0') {
-      HudElemColorToVec4(param_1,local_c78,&local_c68.color);
-      DrawSingleHudElem2d_GetHudElemInfo(param_1,param_2,&local_c68,local_418);
+      HudElemColorToVec4(localClientNum,local_c78,&local_c68.color);
+      DrawSingleHudElem2d_GetHudElemInfo(localClientNum,elem,&local_c68,local_418);
       if (local_c68.hudElemLabel[0] != '\0') {
-        DrawHudElemString(param_1,local_c68.hudElemLabel,param_2,&local_c68);
+        DrawHudElemString(localClientNum,local_c68.hudElemLabel,elem,&local_c68);
         local_c68.x = local_c68.x + local_c68.labelWidth;
       }
-      switch(param_2->type) {
+      switch(elem->type) {
       case HE_TYPE_TEXT:
       case HE_TYPE_VALUE:
       case HE_TYPE_PLAYERNAME:
@@ -3225,15 +3222,15 @@ void __cdecl CG_HudElem_DrawSingleHudElem2d(LocalClientNum_t param_1,hudelem_t *
       case HE_TYPE_TENTHS_TIMER_STATIC:
       case HE_TYPE_TEXT_DEV:
         if (local_c68.hudElemText[0] != '\0') {
-          DrawHudElemString(param_1,local_c68.hudElemText,param_2,&local_c68);
+          DrawHudElemString(localClientNum,local_c68.hudElemText,elem,&local_c68);
         }
         break;
       case HE_TYPE_MATERIAL:
-        DrawHudElemMaterial(param_1,param_2,&local_c68);
+        DrawHudElemMaterial(localClientNum,elem,&local_c68);
         break;
       case HE_TYPE_CLOCK_DOWN:
       case HE_TYPE_CLOCK_UP:
-        DrawHudElemClock(param_1,param_2,&local_c68);
+        DrawHudElemClock(localClientNum,elem,&local_c68);
         break;
       default:
                     /* WARNING: Subroutine does not return */
@@ -3248,12 +3245,12 @@ void __cdecl CG_HudElem_DrawSingleHudElem2d(LocalClientNum_t param_1,hudelem_t *
 
 // 141CD1F60  compare_hudelems  (cgame/cg_hudelem.cpp:1813)
 
-int __cdecl compare_hudelems(void *param_1,void *param_2)
+int __cdecl compare_hudelems(void *pe0,void *pe1)
 
 {
   float fVar1;
   
-  fVar1 = *(float *)(*(longlong *)param_1 + 0x98) - *(float *)(*(longlong *)param_2 + 0x98);
+  fVar1 = *(float *)(*(longlong *)pe0 + 0x98) - *(float *)(*(longlong *)pe1 + 0x98);
   if (fVar1 < 0.0) {
     return -1;
   }
@@ -3293,7 +3290,7 @@ int __cdecl compare_hudelems(void *param_1,void *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Draw2dHudElems(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_Draw2dHudElems(LocalClientNum_t localClientNum,int uilayer)
 
 {
   int iVar1;
@@ -3314,14 +3311,14 @@ void __cdecl CG_Draw2dHudElems(LocalClientNum_t param_1,int param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_878;
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar8->nextSnap == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x736,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)",
                        "%s\n\tShould not be rendering hud elems without a valid world state");
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
   uVar6 = (**(code **)(*(longlong *)pcVar9 + 0x20))(pcVar9,local_838);
   qsort(local_838,(ulonglong)uVar6,8,compare_hudelems);
   if (0x100 < (ulonglong)(longlong)(int)uVar6) {
@@ -3337,9 +3334,9 @@ void __cdecl CG_Draw2dHudElems(LocalClientNum_t param_1,int param_2)
     bVar12 = true;
     bVar4 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
     if (bVar4) {
-      pCVar10 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+      pCVar10 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
       if (*(char *)((longlong)&pCVar10->_padding_ + 7) != '\0') {
-        this = CgMLGSpectator::GetMLGSpectator(param_1);
+        this = CgMLGSpectator::GetMLGSpectator(localClientNum);
         iVar7 = CgMLGSpectator::GetWaypointsEnabled(this);
         bVar12 = iVar7 != 0;
       }
@@ -3347,7 +3344,7 @@ void __cdecl CG_Draw2dHudElems(LocalClientNum_t param_1,int param_2)
     bVar4 = false;
     bVar5 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
     if (bVar5) {
-      pCVar10 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+      pCVar10 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
       bVar4 = *(char *)((longlong)&pCVar10->_padding_ + 7) != '\0';
     }
     if (0 < (int)uVar6) {
@@ -3356,21 +3353,21 @@ void __cdecl CG_Draw2dHudElems(LocalClientNum_t param_1,int param_2)
         if (((iVar1 < 7) || ((*(byte *)(local_838[lVar11] + 0xb4) & 2) == 0)) &&
            ((pcVar8->renderingThirdPerson == 0 ||
             ((*(uint *)(local_838[lVar11] + 0xb4) & 0x800) == 0)))) {
-          if (param_2 == 0) {
+          if (uilayer == 0) {
             bVar5 = (*(uint *)(local_838[lVar11] + 0xb4) & 0x101) == 0x100;
 LAB_141ccad94:
             if (!bVar5) goto LAB_141ccade1;
           }
           else {
-            if (param_2 == 1) {
+            if (uilayer == 1) {
               bVar5 = (*(uint *)(local_838[lVar11] + 0xb4) & 0x101) == 0x101;
               goto LAB_141ccad94;
             }
-            if (param_2 == 3) {
+            if (uilayer == 3) {
               bVar5 = (*(uint *)(local_838[lVar11] + 0xb4) & 0x101) == 1;
               goto LAB_141ccad94;
             }
-            if (param_2 == 2) {
+            if (uilayer == 2) {
               bVar5 = (*(uint *)(local_838[lVar11] + 0xb4) & 0x101) == 0;
               goto LAB_141ccad94;
             }
@@ -3384,11 +3381,11 @@ LAB_141ccad94:
           }
           if (uVar3 == 0) {
             if ((uVar2 & 4) != 0) {
-              iVar7 = UI_AnyMenuActive(param_1);
+              iVar7 = UI_AnyMenuActive(localClientNum);
               if (iVar7 != 0) goto LAB_141ccade1;
             }
             if ((bVar12) || (*(int *)local_838[lVar11] != 0xd)) {
-              CG_HudElem_DrawSingleHudElem2d(param_1,(hudelem_t *)local_838[lVar11]);
+              CG_HudElem_DrawSingleHudElem2d(localClientNum,(hudelem_t *)local_838[lVar11]);
             }
           }
         }
@@ -3432,20 +3429,21 @@ LAB_141ccade1:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_HudElem_AddDrawSurfForHudElemWaypoint(LocalClientNum_t param_1,hudelem_t *param_2)
+void __cdecl
+CG_HudElem_AddDrawSurfForHudElemWaypoint(LocalClientNum_t localClientNum,hudelem_t *elem)
 
 {
   bool bVar1;
   uint uVar2;
   cg_t *pcVar3;
   Material *pMVar4;
-  ScreenPlacement *pSVar5;
-  int iVar6;
-  uint uVar7;
+  ScreenPlacement *scrPlace;
+  int iVar5;
+  uint uVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_e8 [32];
   hudelem_color_t local_a8 [4];
   FxSprite local_98;
@@ -3453,70 +3451,71 @@ void __cdecl CG_HudElem_AddDrawSurfForHudElemWaypoint(LocalClientNum_t param_1,h
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  BG_LerpHudColors(param_2,pcVar3->time,local_a8);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  BG_LerpHudColors(elem,pcVar3->time,local_a8);
   if (local_a8[0]._s_0.a == 0) {
     return;
   }
-  if ((param_2->flags & 0x400) == 0) {
+  if ((elem->flags & 0x400) == 0) {
     return;
   }
-  pMVar4 = CG_Draw_MaterialHandleForIndex(param_1,param_2->materialIndex);
+  pMVar4 = CG_Draw_MaterialHandleForIndex(localClientNum,elem->materialIndex);
   if (pMVar4 == (Material *)0x0) {
     return;
   }
-  fVar8 = (float)param_2->height;
-  fVar11 = 0.0;
-  fVar10 = fVar8;
-  if (0 < param_2->scaleTime) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    iVar6 = pcVar3->time - param_2->scaleStartTime;
-    fVar10 = fVar8;
-    if ((iVar6 < param_2->scaleTime) && (fVar10 = (float)param_2->fromHeight, 0 < iVar6)) {
-      fVar9 = (float)iVar6 / (float)param_2->scaleTime;
-      if ((fVar9 < fVar11) || (1.0 < fVar9)) {
+  fVar7 = (float)elem->height;
+  fVar10 = 0.0;
+  fVar9 = fVar7;
+  if (0 < elem->scaleTime) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    iVar5 = pcVar3->time - elem->scaleStartTime;
+    fVar9 = fVar7;
+    if ((iVar5 < elem->scaleTime) && (fVar9 = (float)elem->fromHeight, 0 < iVar5)) {
+      fVar8 = (float)iVar5 / (float)elem->scaleTime;
+      if ((fVar8 < fVar10) || (1.0 < fVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hudelem.cpp",0x3a9,
                            ASSERT_TYPE_SANITY,"( 0.0f ) <= ( lerp ) && ( lerp ) <= ( 1.0f )",
                            "lerp not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
       }
-      fVar10 = (fVar8 - fVar10) * fVar9 + fVar10;
+      fVar9 = (fVar7 - fVar9) * fVar8 + fVar9;
     }
   }
-  if (fVar10 == fVar11) {
+  if (fVar9 == fVar10) {
     return;
   }
-  uVar2 = param_2->flags >> 9;
+  uVar2 = elem->flags >> 9;
   if ((uVar2 & 1) != 0) {
-    fVar10 = fVar10 * 0.0043;
+    fVar9 = fVar9 * 0.0043;
   }
-  bVar1 = GetWaypointEntPos(param_1,param_2,&local_98.pos);
+  bVar1 = GetWaypointEntPos(localClientNum,elem,&local_98.pos);
   if (!bVar1) {
     return;
   }
-  fVar8 = Dvar_GetFloat_Internal_DebugName
+  fVar7 = Dvar_GetFloat_Internal_DebugName
                     (DVARFLT_waypointScreenCenterFadeRadius,"waypointScreenCenterFadeRadius");
-  if (fVar11 < fVar8) {
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
-    bVar1 = CG_WorldPosToScreenPosReal(param_1,pSVar5,&local_98.pos,&local_68);
-    if ((bVar1) && (fVar8 = CG_GetScreenCenterFadeScaler(param_1,pSVar5,&local_68), fVar8 != 1.0)) {
-      uVar7 = (uint)((float)(byte)local_a8[0]._3_1_ * fVar8);
-      local_a8[0]._3_1_ = (undefined1)uVar7;
+  if (fVar10 < fVar7) {
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    bVar1 = CG_WorldPosToScreenPosReal(localClientNum,scrPlace,&local_98.pos,&local_68);
+    if ((bVar1) &&
+       (fVar7 = CG_GetScreenCenterFadeScaler(localClientNum,scrPlace,&local_68), fVar7 != 1.0)) {
+      uVar6 = (uint)((float)(byte)local_a8[0]._3_1_ * fVar7);
+      local_a8[0]._3_1_ = (undefined1)uVar6;
       if (local_a8[0]._3_1_ == 0) {
         return;
       }
       goto LAB_141ccc950;
     }
   }
-  uVar7 = (uint)(byte)local_a8[0]._3_1_;
+  uVar6 = (uint)(byte)local_a8[0]._3_1_;
 LAB_141ccc950:
   local_98.rgbaColor.v[0] = (float)(byte)local_a8[0]._0_1_ * 0.003921569;
   local_98.rgbaColor.v[1] = (float)(byte)local_a8[0]._1_1_ * 0.003921569;
   local_98.rgbaColor.v[2] = (float)(byte)local_a8[0]._2_1_ * 0.003921569;
-  local_98.rgbaColor.v[3] = (float)(uVar7 & 0xff) * 0.003921569;
+  local_98.rgbaColor.v[3] = (float)(uVar6 & 0xff) * 0.003921569;
   local_98.material = pMVar4;
-  local_98.radius = fVar10;
-  local_98.minScreenRadius = fVar11;
+  local_98.radius = fVar9;
+  local_98.minScreenRadius = fVar10;
   local_98.flags = -(uint)((uVar2 & 1) != 0) & 3;
   FX_SpriteAdd(&local_98);
   return;
@@ -3552,7 +3551,7 @@ LAB_141ccc950:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AddDrawSurfsFor3dHudElems(LocalClientNum_t param_1)
+void __cdecl CG_AddDrawSurfsFor3dHudElems(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -3566,10 +3565,10 @@ void __cdecl CG_AddDrawSurfsFor3dHudElems(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_858;
-  pCVar3 = CgDrawSystem::GetDrawSystem(param_1);
+  pCVar3 = CgDrawSystem::GetDrawSystem(localClientNum);
   iVar1 = (**(code **)(pCVar3->_padding_ + 0x28))(pCVar3);
   if (iVar1 != 0) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
     uVar2 = (**(code **)(*(longlong *)pcVar4 + 0x20))(pcVar4,local_818);
     uVar6 = (ulonglong)uVar2;
     qsort(local_818,(ulonglong)uVar2,8,compare_hudelems);
@@ -3584,7 +3583,7 @@ void __cdecl CG_AddDrawSurfsFor3dHudElems(LocalClientNum_t param_1)
       puVar5 = local_818;
       do {
         if (((hudelem_t *)*puVar5)->type == HE_TYPE_WAYPOINT) {
-          CG_HudElem_AddDrawSurfForHudElemWaypoint(param_1,(hudelem_t *)*puVar5);
+          CG_HudElem_AddDrawSurfForHudElemWaypoint(localClientNum,(hudelem_t *)*puVar5);
         }
         puVar5 = puVar5 + 1;
         uVar6 = uVar6 - 1;
@@ -3613,7 +3612,7 @@ void __cdecl CG_AddDrawSurfsFor3dHudElems(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CG_ShouldDrawWaypoints(LocalClientNum_t param_1)
+bool __cdecl CG_ShouldDrawWaypoints(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -3623,9 +3622,9 @@ bool __cdecl CG_ShouldDrawWaypoints(LocalClientNum_t param_1)
   
   bVar1 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
   if (bVar1) {
-    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
     if (*(char *)((longlong)&pCVar3->_padding_ + 7) != '\0') {
-      this = CgMLGSpectator::GetMLGSpectator(param_1);
+      this = CgMLGSpectator::GetMLGSpectator(localClientNum);
       iVar2 = CgMLGSpectator::GetWaypointsEnabled(this);
       return iVar2 != 0;
     }

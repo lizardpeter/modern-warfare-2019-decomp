@@ -47,10 +47,10 @@ void __cdecl Ragdoll_XAnimNode_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl Ragdoll_XAnimNode_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl Ragdoll_XAnimNode_PostParse(XAnim_s *anims,uint animIndex)
 
 {
-  if (param_1->entries[param_2].numAnims != 1) {
+  if (anims->entries[animIndex].numAnims != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"","ragdoll xanim node must not have any children");
@@ -64,10 +64,10 @@ bool __cdecl Ragdoll_XAnimNode_PostParse(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Ragdoll_XAnimNode_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl Ragdoll_XAnimNode_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)nodeData = 0;
   return;
 }
 
@@ -114,8 +114,8 @@ void __cdecl Ragdoll_XAnimNode_Init(void *param_1,XAnim_s *param_2,uint param_3)
 
 void __cdecl
 Ragdoll_XAnimNode_Calc
-          (void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5,
-          bool param_6,XAnimCalcBuffer *param_7)
+          (void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+          float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   float fVar1;
@@ -135,13 +135,15 @@ Ragdoll_XAnimNode_Calc
   int iVar15;
   uint uVar16;
   Ragdoll *pRVar17;
-  XAnimCalcBuffer *pXVar18;
-  BoneOrientation *pBVar19;
-  vec4_t *pvVar20;
-  float *pfVar21;
-  ushort *puVar22;
-  scr_string_t *psVar23;
-  int iVar24;
+  XAnimCalcBuffer *calcBuffer;
+  BoneOrientation *pBVar18;
+  vec4_t *pvVar19;
+  float *pfVar20;
+  ushort *puVar21;
+  scr_string_t *psVar22;
+  int boneId;
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
@@ -152,20 +154,18 @@ Ragdoll_XAnimNode_Calc
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
   undefined1 auVar34 [16];
-  undefined1 auVar35 [16];
-  undefined1 auVar36 [16];
-  float fVar37;
-  undefined1 auVar38 [64];
-  undefined1 auVar39 [16];
+  float fVar35;
+  undefined1 auVar36 [64];
+  undefined1 auVar37 [16];
   undefined1 in_ZMM9 [64];
+  float fVar38;
+  float fVar39;
   float fVar40;
   float fVar41;
-  float fVar42;
-  float fVar43;
-  undefined1 auVar44 [16];
-  undefined1 auVar45 [16];
-  undefined1 auVar46 [64];
-  undefined1 auVar47 [64];
+  undefined1 auVar42 [16];
+  undefined1 auVar43 [16];
+  undefined1 auVar44 [64];
+  undefined1 auVar45 [64];
   undefined1 auStackY_1f8 [32];
   __m128 *in_stack_fffffffffffffe28;
   __m128 *in_stack_fffffffffffffe30;
@@ -184,17 +184,17 @@ Ragdoll_XAnimNode_Calc
   undefined1 local_78 [16];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  if (param_3 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3->numModels == '\0') {
+  if (obj->numModels == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(obj->numModels > 0)","%s");
   }
-  iVar15 = *(int *)param_1;
+  iVar15 = *(int *)nodeData;
   if (iVar15 != 0) {
     if (0x3f < iVar15 - 1U) {
                     /* WARNING: Subroutine does not return */
@@ -210,7 +210,7 @@ Ragdoll_XAnimNode_Calc
     }
     if (pRVar17->allocated != false) {
       Profile_Begin(0x21d);
-      pRVar17 = Ragdoll_GetRagdoll(*(int *)param_1);
+      pRVar17 = Ragdoll_GetRagdoll(*(int *)nodeData);
       if (pRVar17 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp",
@@ -218,7 +218,7 @@ Ragdoll_XAnimNode_Calc
       }
       bVar14 = Ragdoll_PoseValid(pRVar17);
       if (bVar14) {
-        iVar15 = strncmp(pRVar17->xmodelAtCreate,(*param_3->models)->name,0x100);
+        iVar15 = strncmp(pRVar17->xmodelAtCreate,(*obj->models)->name,0x100);
         local_78 = in_ZMM9._0_16_;
         if (iVar15 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -228,18 +228,18 @@ Ragdoll_XAnimNode_Calc
                             );
         }
         if (g_activeRefDef == (refdef_t *)0x0) {
-          auVar45._0_12_ = ZEXT812(0);
-          auVar45._12_4_ = 0;
+          auVar43._0_12_ = ZEXT812(0);
+          auVar43._12_4_ = 0;
         }
         else {
-          auVar44._4_8_ = local_148._4_8_;
-          auVar44._0_4_ = (g_activeRefDef->viewOffset).v[0];
-          auVar44._12_4_ = 0;
-          auVar45 = vinsertps_avx(auVar44,ZEXT416((uint)(g_activeRefDef->viewOffset).v[1]),0x10);
-          auVar45 = vinsertps_avx(auVar45,ZEXT416((uint)(g_activeRefDef->viewOffset).v[2]),0x20);
-          local_148 = auVar45;
+          auVar42._4_8_ = local_148._4_8_;
+          auVar42._0_4_ = (g_activeRefDef->viewOffset).v[0];
+          auVar42._12_4_ = 0;
+          auVar43 = vinsertps_avx(auVar42,ZEXT416((uint)(g_activeRefDef->viewOffset).v[1]),0x10);
+          auVar43 = vinsertps_avx(auVar43,ZEXT416((uint)(g_activeRefDef->viewOffset).v[2]),0x20);
+          local_148 = auVar43;
         }
-        auVar46 = ZEXT1664(auVar45);
+        auVar44 = ZEXT1664(auVar43);
         if (pRVar17 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x4f,
@@ -253,21 +253,21 @@ Ragdoll_XAnimNode_Calc
                              0x7c,ASSERT_TYPE_ASSERT,"(bones)","%s");
         }
         fVar1 = (ragdoll_animNodeOverrideWeight->current).value;
-        fVar37 = fVar1;
+        fVar35 = fVar1;
         if (1.0 <= fVar1) {
-          param_7->refCount = param_7->refCount + 1;
-          pXVar18 = param_7;
+          destBuffer->refCount = destBuffer->refCount + 1;
+          calcBuffer = destBuffer;
         }
         else {
-          pXVar18 = XAnimAllocOrReuseCalcBuffer(param_2,param_3,param_7,&local_158);
+          calcBuffer = XAnimAllocOrReuseCalcBuffer(animCalcInfo,obj,destBuffer,&local_158);
           local_78 = in_ZMM9._0_16_;
         }
-        XAnimClearCalcBufferIfEmpty(param_2,param_3,pXVar18);
-        bVar14 = Ragdoll_RequiresAnimationPose(*(int *)param_1);
-        iVar24 = 0;
+        XAnimClearCalcBufferIfEmpty(animCalcInfo,obj,calcBuffer);
+        bVar14 = Ragdoll_RequiresAnimationPose(*(int *)nodeData);
+        boneId = 0;
         local_188 = 0;
         if (bVar14) {
-          uVar16 = DObjGetRootBoneCount(param_3);
+          uVar16 = DObjGetRootBoneCount(obj);
           if (uVar16 != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
@@ -276,156 +276,156 @@ Ragdoll_XAnimNode_Calc
           in_stack_fffffffffffffe30 = &local_138;
           in_stack_fffffffffffffe28 = &local_128;
           XAnimGetLocalBoneTransform
-                    (param_2,param_3,param_7,0,(float4 *)in_stack_fffffffffffffe28,
+                    (animCalcInfo,obj,destBuffer,0,(float4 *)in_stack_fffffffffffffe28,
                      (float4 *)in_stack_fffffffffffffe30);
-          auVar45 = local_148;
-          auVar28._0_4_ = auVar46._0_4_ + local_138.m128_f32[0];
-          auVar28._4_4_ = auVar46._4_4_ + local_138.m128_f32[1];
-          auVar28._8_4_ = auVar46._8_4_ + local_138.m128_f32[2];
-          auVar28._12_4_ = auVar46._12_4_ + local_138.m128_f32[3];
-          auVar47 = ZEXT1664(CONCAT412(local_128.m128_f32[3] * 1.0,
+          auVar43 = local_148;
+          auVar26._0_4_ = auVar44._0_4_ + local_138.m128_f32[0];
+          auVar26._4_4_ = auVar44._4_4_ + local_138.m128_f32[1];
+          auVar26._8_4_ = auVar44._8_4_ + local_138.m128_f32[2];
+          auVar26._12_4_ = auVar44._12_4_ + local_138.m128_f32[3];
+          auVar45 = ZEXT1664(CONCAT412(local_128.m128_f32[3] * 1.0,
                                        CONCAT48(local_128.m128_f32[2] * -1.0,
                                                 CONCAT44(local_128.m128_f32[1] * -1.0,
                                                          local_128.m128_f32[0] * -1.0))));
-          local_148._4_4_ = vextractps_avx(auVar28,1);
-          local_148._0_4_ = auVar28._0_4_;
-          local_148._8_4_ = vextractps_avx(auVar28,2);
-          local_148._12_4_ = auVar45._12_4_;
+          local_148._4_4_ = vextractps_avx(auVar26,1);
+          local_148._0_4_ = auVar26._0_4_;
+          local_148._8_4_ = vextractps_avx(auVar26,2);
+          local_148._12_4_ = auVar43._12_4_;
           local_118.m128_f32 = local_128.m128_f32;
           Ragdoll_SetAnimPoseRootOrientation(pRVar17,(vec4_t *)&local_118,(vec3_t *)local_148);
-          pBVar19 = Ragdoll_GetAnimPoseBoneOrientationsForWrite(pRVar17);
-          if (pBVar19 == (BoneOrientation *)0x0) {
+          pBVar18 = Ragdoll_GetAnimPoseBoneOrientationsForWrite(pRVar17);
+          if (pBVar18 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
                                ,0xb5,ASSERT_TYPE_ASSERT,"(animBoneOrientations)","%s");
           }
           local_1a0 = 0;
           if (0 < local_198) {
-            psVar23 = pRVar17->boneNames;
-            puVar22 = &(pRVar17->state).bones[0].animBone;
+            psVar22 = pRVar17->boneNames;
+            puVar21 = &(pRVar17->state).bones[0].animBone;
             local_170 = local_198;
             do {
-              pvVar20 = &pBVar19->orientation;
-              uVar2 = *puVar22;
-              if ((uint)param_3->numBones <= (uint)uVar2) {
-                SL_ConvertToString(*psVar23);
+              pvVar19 = &pBVar18->orientation;
+              uVar2 = *puVar21;
+              if ((uint)obj->numBones <= (uint)uVar2) {
+                SL_ConvertToString(*psVar22);
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
                                    ,0xc4,ASSERT_TYPE_ASSERT,"(boneIdx < obj->numBones)",
                                    "%s\n\tRagdoll %i using model %s used to have bone %s as %i, but this is out of range now"
                                   );
               }
-              bVar14 = XAnimTestPartBit(&param_2->ignorePartBits,(uint)uVar2);
+              bVar14 = XAnimTestPartBit(&animCalcInfo->ignorePartBits,(uint)uVar2);
               if (!bVar14) {
                 in_stack_fffffffffffffe30 = &local_108;
                 in_stack_fffffffffffffe28 = &local_f8;
                 XAnimGetLocalBoneTransform
-                          (param_2,param_3,param_7,(uint)uVar2,(float4 *)&local_f8,
+                          (animCalcInfo,obj,destBuffer,(uint)uVar2,(float4 *)&local_f8,
                            (float4 *)in_stack_fffffffffffffe30);
                 auVar11._4_4_ = local_138.m128_i32[1];
                 auVar11._0_4_ = local_138.m128_i32[0];
                 auVar11._8_4_ = local_138.m128_i32[2];
                 auVar11._12_4_ = local_138.m128_i32[3];
                 auVar11 = vsubps_avx((undefined1  [16])local_108,auVar11);
-                auVar45 = vshufps_avx(auVar11,auVar11,0xd2);
-                auVar44 = vshufps_avx(auVar11,auVar11,0xc9);
-                auVar25 = auVar47._0_16_;
-                auVar28 = vshufps_avx(auVar25,auVar25,0xc9);
-                fVar37 = auVar28._0_4_;
-                auVar33._0_4_ = auVar45._0_4_ * fVar37;
-                fVar5 = auVar28._4_4_;
-                auVar33._4_4_ = auVar45._4_4_ * fVar5;
-                fVar7 = auVar28._8_4_;
-                auVar33._8_4_ = auVar45._8_4_ * fVar7;
-                fVar9 = auVar28._12_4_;
-                auVar33._12_4_ = auVar45._12_4_ * fVar9;
-                auVar45 = vshufps_avx(auVar25,auVar25,0xd2);
-                fVar4 = auVar45._0_4_;
-                auVar30._0_4_ = auVar44._0_4_ * fVar4;
-                fVar6 = auVar45._4_4_;
-                auVar30._4_4_ = auVar44._4_4_ * fVar6;
-                fVar8 = auVar45._8_4_;
-                auVar30._8_4_ = auVar44._8_4_ * fVar8;
-                fVar10 = auVar45._12_4_;
-                auVar30._12_4_ = auVar44._12_4_ * fVar10;
-                auVar45 = vsubps_avx(auVar33,auVar30);
-                auVar36._0_4_ = auVar45._0_4_ + auVar45._0_4_;
-                auVar36._4_4_ = auVar45._4_4_ + auVar45._4_4_;
-                auVar36._8_4_ = auVar45._8_4_ + auVar45._8_4_;
-                auVar36._12_4_ = auVar45._12_4_ + auVar45._12_4_;
-                auVar45 = vshufps_avx(auVar25,auVar25,0xff);
-                fVar40 = auVar45._0_4_;
-                fVar41 = auVar45._4_4_;
-                fVar42 = auVar45._8_4_;
-                fVar43 = auVar45._12_4_;
-                auVar45 = vshufps_avx(auVar36,auVar36,0xc9);
-                auVar31._0_4_ = auVar45._0_4_ * fVar4;
-                auVar31._4_4_ = auVar45._4_4_ * fVar6;
-                auVar31._8_4_ = auVar45._8_4_ * fVar8;
-                auVar31._12_4_ = auVar45._12_4_ * fVar10;
-                auVar45 = vshufps_avx(auVar36,auVar36,0xd2);
-                auVar34._0_4_ = auVar45._0_4_ * fVar37;
-                auVar34._4_4_ = auVar45._4_4_ * fVar5;
-                auVar34._8_4_ = auVar45._8_4_ * fVar7;
-                auVar34._12_4_ = auVar45._12_4_ * fVar9;
-                auVar45 = vsubps_avx(auVar34,auVar31);
-                auVar39._0_4_ = auVar45._0_4_ + fVar40 * auVar36._0_4_ + auVar11._0_4_;
-                auVar39._4_4_ = auVar45._4_4_ + fVar41 * auVar36._4_4_ + auVar11._4_4_;
-                auVar39._8_4_ = auVar45._8_4_ + fVar42 * auVar36._8_4_ + auVar11._8_4_;
-                auVar39._12_4_ = auVar45._12_4_ + fVar43 * auVar36._12_4_ + auVar11._12_4_;
-                auVar45 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xd2);
-                auVar35._0_4_ = auVar45._0_4_ * fVar37;
-                auVar35._4_4_ = auVar45._4_4_ * fVar5;
-                auVar35._8_4_ = auVar45._8_4_ * fVar7;
-                auVar35._12_4_ = auVar45._12_4_ * fVar9;
-                auVar45 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xc9);
-                auVar32._0_4_ = auVar45._0_4_ * fVar4;
-                auVar32._4_4_ = auVar45._4_4_ * fVar6;
-                auVar32._8_4_ = auVar45._8_4_ * fVar8;
-                auVar32._12_4_ = auVar45._12_4_ * fVar10;
-                auVar28 = vsubps_avx(auVar35,auVar32);
-                auVar25._0_4_ = local_f8.m128_f32[0] * auVar47._0_4_;
-                auVar25._4_4_ = local_f8.m128_f32[1] * auVar47._4_4_;
-                auVar25._8_4_ = local_f8.m128_f32[2] * auVar47._8_4_;
-                auVar25._12_4_ = local_f8.m128_f32[3] * auVar47._12_4_;
-                auVar45 = vinsertps_avx(auVar25,auVar25,8);
-                auVar45 = vhaddps_avx(auVar45,auVar45);
-                auVar44 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xff);
-                auVar26._0_4_ = auVar44._0_4_ * fVar40;
-                auVar26._4_4_ = auVar44._4_4_ * fVar41;
-                auVar26._8_4_ = auVar44._8_4_ * fVar42;
-                auVar26._12_4_ = auVar44._12_4_ * fVar43;
-                auVar45 = vhaddps_avx(auVar45,auVar45);
-                auVar45 = vsubps_avx(auVar26,auVar45);
-                auVar27._0_4_ =
-                     auVar28._0_4_ + auVar47._0_4_ * auVar44._0_4_ + local_f8.m128_f32[0] * fVar40;
-                auVar27._4_4_ =
-                     auVar28._4_4_ + auVar47._4_4_ * auVar44._4_4_ + local_f8.m128_f32[1] * fVar41;
-                auVar27._8_4_ =
-                     auVar28._8_4_ + auVar47._8_4_ * auVar44._8_4_ + local_f8.m128_f32[2] * fVar42;
-                auVar27._12_4_ =
-                     auVar28._12_4_ +
-                     auVar47._12_4_ * auVar44._12_4_ + local_f8.m128_f32[3] * fVar43;
-                vVar3 = (vec4_t_s_1)vblendps_avx(auVar45,auVar27,7);
-                auVar45 = vshufps_avx(auVar39,auVar39,0x55);
-                auVar44 = vshufps_avx(auVar39,auVar39,0xaa);
-                *(uint *)((longlong)pvVar20[-1].v + 8) = auVar45._0_4_;
-                *(float *)((longlong)pvVar20[-1].v + 4) = auVar39._0_4_;
-                *(uint *)((longlong)pvVar20[-1].v + 0xc) = auVar44._0_4_;
-                if (((((uint)auVar39._0_4_ & 0x7f800000) == 0x7f800000) ||
-                    ((auVar45._0_4_ & 0x7f800000) == 0x7f800000)) ||
-                   ((auVar44._0_4_ & 0x7f800000) == 0x7f800000)) {
+                auVar43 = vshufps_avx(auVar11,auVar11,0xd2);
+                auVar42 = vshufps_avx(auVar11,auVar11,0xc9);
+                auVar23 = auVar45._0_16_;
+                auVar26 = vshufps_avx(auVar23,auVar23,0xc9);
+                fVar35 = auVar26._0_4_;
+                auVar31._0_4_ = auVar43._0_4_ * fVar35;
+                fVar5 = auVar26._4_4_;
+                auVar31._4_4_ = auVar43._4_4_ * fVar5;
+                fVar7 = auVar26._8_4_;
+                auVar31._8_4_ = auVar43._8_4_ * fVar7;
+                fVar9 = auVar26._12_4_;
+                auVar31._12_4_ = auVar43._12_4_ * fVar9;
+                auVar43 = vshufps_avx(auVar23,auVar23,0xd2);
+                fVar4 = auVar43._0_4_;
+                auVar28._0_4_ = auVar42._0_4_ * fVar4;
+                fVar6 = auVar43._4_4_;
+                auVar28._4_4_ = auVar42._4_4_ * fVar6;
+                fVar8 = auVar43._8_4_;
+                auVar28._8_4_ = auVar42._8_4_ * fVar8;
+                fVar10 = auVar43._12_4_;
+                auVar28._12_4_ = auVar42._12_4_ * fVar10;
+                auVar43 = vsubps_avx(auVar31,auVar28);
+                auVar34._0_4_ = auVar43._0_4_ + auVar43._0_4_;
+                auVar34._4_4_ = auVar43._4_4_ + auVar43._4_4_;
+                auVar34._8_4_ = auVar43._8_4_ + auVar43._8_4_;
+                auVar34._12_4_ = auVar43._12_4_ + auVar43._12_4_;
+                auVar43 = vshufps_avx(auVar23,auVar23,0xff);
+                fVar38 = auVar43._0_4_;
+                fVar39 = auVar43._4_4_;
+                fVar40 = auVar43._8_4_;
+                fVar41 = auVar43._12_4_;
+                auVar43 = vshufps_avx(auVar34,auVar34,0xc9);
+                auVar29._0_4_ = auVar43._0_4_ * fVar4;
+                auVar29._4_4_ = auVar43._4_4_ * fVar6;
+                auVar29._8_4_ = auVar43._8_4_ * fVar8;
+                auVar29._12_4_ = auVar43._12_4_ * fVar10;
+                auVar43 = vshufps_avx(auVar34,auVar34,0xd2);
+                auVar32._0_4_ = auVar43._0_4_ * fVar35;
+                auVar32._4_4_ = auVar43._4_4_ * fVar5;
+                auVar32._8_4_ = auVar43._8_4_ * fVar7;
+                auVar32._12_4_ = auVar43._12_4_ * fVar9;
+                auVar43 = vsubps_avx(auVar32,auVar29);
+                auVar37._0_4_ = auVar43._0_4_ + fVar38 * auVar34._0_4_ + auVar11._0_4_;
+                auVar37._4_4_ = auVar43._4_4_ + fVar39 * auVar34._4_4_ + auVar11._4_4_;
+                auVar37._8_4_ = auVar43._8_4_ + fVar40 * auVar34._8_4_ + auVar11._8_4_;
+                auVar37._12_4_ = auVar43._12_4_ + fVar41 * auVar34._12_4_ + auVar11._12_4_;
+                auVar43 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xd2);
+                auVar33._0_4_ = auVar43._0_4_ * fVar35;
+                auVar33._4_4_ = auVar43._4_4_ * fVar5;
+                auVar33._8_4_ = auVar43._8_4_ * fVar7;
+                auVar33._12_4_ = auVar43._12_4_ * fVar9;
+                auVar43 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xc9);
+                auVar30._0_4_ = auVar43._0_4_ * fVar4;
+                auVar30._4_4_ = auVar43._4_4_ * fVar6;
+                auVar30._8_4_ = auVar43._8_4_ * fVar8;
+                auVar30._12_4_ = auVar43._12_4_ * fVar10;
+                auVar26 = vsubps_avx(auVar33,auVar30);
+                auVar23._0_4_ = local_f8.m128_f32[0] * auVar45._0_4_;
+                auVar23._4_4_ = local_f8.m128_f32[1] * auVar45._4_4_;
+                auVar23._8_4_ = local_f8.m128_f32[2] * auVar45._8_4_;
+                auVar23._12_4_ = local_f8.m128_f32[3] * auVar45._12_4_;
+                auVar43 = vinsertps_avx(auVar23,auVar23,8);
+                auVar43 = vhaddps_avx(auVar43,auVar43);
+                auVar42 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xff);
+                auVar24._0_4_ = auVar42._0_4_ * fVar38;
+                auVar24._4_4_ = auVar42._4_4_ * fVar39;
+                auVar24._8_4_ = auVar42._8_4_ * fVar40;
+                auVar24._12_4_ = auVar42._12_4_ * fVar41;
+                auVar43 = vhaddps_avx(auVar43,auVar43);
+                auVar43 = vsubps_avx(auVar24,auVar43);
+                auVar25._0_4_ =
+                     auVar26._0_4_ + auVar45._0_4_ * auVar42._0_4_ + local_f8.m128_f32[0] * fVar38;
+                auVar25._4_4_ =
+                     auVar26._4_4_ + auVar45._4_4_ * auVar42._4_4_ + local_f8.m128_f32[1] * fVar39;
+                auVar25._8_4_ =
+                     auVar26._8_4_ + auVar45._8_4_ * auVar42._8_4_ + local_f8.m128_f32[2] * fVar40;
+                auVar25._12_4_ =
+                     auVar26._12_4_ +
+                     auVar45._12_4_ * auVar42._12_4_ + local_f8.m128_f32[3] * fVar41;
+                vVar3 = (vec4_t_s_1)vblendps_avx(auVar43,auVar25,7);
+                auVar43 = vshufps_avx(auVar37,auVar37,0x55);
+                auVar42 = vshufps_avx(auVar37,auVar37,0xaa);
+                *(uint *)((longlong)pvVar19[-1].v + 8) = auVar43._0_4_;
+                *(float *)((longlong)pvVar19[-1].v + 4) = auVar37._0_4_;
+                *(uint *)((longlong)pvVar19[-1].v + 0xc) = auVar42._0_4_;
+                if (((((uint)auVar37._0_4_ & 0x7f800000) == 0x7f800000) ||
+                    ((auVar43._0_4_ & 0x7f800000) == 0x7f800000)) ||
+                   ((auVar42._0_4_ & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
                                      ,0xd5,ASSERT_TYPE_SANITY,
                                      "( !IS_NAN( ( animBoneOrientation->origin )[0] ) && !IS_NAN( ( animBoneOrientation->origin )[1] ) && !IS_NAN( ( animBoneOrientation->origin )[2] ) )"
                                      ,"%s");
                 }
-                pvVar20->_s_1 = vVar3;
+                pvVar19->_s_1 = vVar3;
                 if (((((uint)vVar3.x & 0x7f800000) == 0x7f800000) ||
-                    (((uint)pvVar20->v[1] & 0x7f800000) == 0x7f800000)) ||
-                   ((((uint)pvVar20->v[2] & 0x7f800000) == 0x7f800000 ||
-                    (((uint)pvVar20->v[3] & 0x7f800000) == 0x7f800000)))) {
+                    (((uint)pvVar19->v[1] & 0x7f800000) == 0x7f800000)) ||
+                   ((((uint)pvVar19->v[2] & 0x7f800000) == 0x7f800000 ||
+                    (((uint)pvVar19->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
                                      ,0xd7,ASSERT_TYPE_SANITY,
@@ -433,16 +433,16 @@ Ragdoll_XAnimNode_Calc
                                      ,"%s");
                 }
                 Ragdoll_SetDebugAnimationPoseBone
-                          (pRVar17,(BoneOrientation *)((longlong)pvVar20[-1].v + 4),iVar24);
+                          (pRVar17,(BoneOrientation *)((longlong)pvVar19[-1].v + 4),boneId);
                 local_1a0 = local_1a0 + 1;
               }
-              iVar24 = iVar24 + 1;
-              psVar23 = psVar23 + 1;
-              pBVar19 = (BoneOrientation *)(pvVar20 + 1);
-              puVar22 = puVar22 + 0x18;
+              boneId = boneId + 1;
+              psVar22 = psVar22 + 1;
+              pBVar18 = (BoneOrientation *)(pvVar19 + 1);
+              puVar21 = puVar21 + 0x18;
               local_170 = local_170 + -1;
             } while (local_170 != 0);
-            fVar37 = fVar1;
+            fVar35 = fVar1;
             if ((local_1a0 != 0) && (local_1a0 != iVar15)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
@@ -452,25 +452,25 @@ Ragdoll_XAnimNode_Calc
             }
           }
         }
-        if (0.0 < fVar37) {
-          pBVar19 = Ragdoll_GetPhysicsPoseBoneOrientations(pRVar17);
+        if (0.0 < fVar35) {
+          pBVar18 = Ragdoll_GetPhysicsPoseBoneOrientations(pRVar17);
           bVar14 = Ragdoll_PoseValid(pRVar17);
           if (!bVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
                                ,0xe7,ASSERT_TYPE_ASSERT,"(Ragdoll_PoseValid( ragdoll ))","%s");
           }
-          if (pBVar19 == (BoneOrientation *)0x0) {
+          if (pBVar18 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_xanimnode.cpp"
                                ,0xe8,ASSERT_TYPE_ASSERT,"(boneOrientations)","%s");
           }
           if (0 < local_198) {
-            puVar22 = &(pRVar17->state).bones[0].animBone;
-            pfVar21 = (pBVar19->origin).v + 2;
+            puVar21 = &(pRVar17->state).bones[0].animBone;
+            pfVar20 = (pBVar18->origin).v + 2;
             do {
-              uVar2 = *puVar22;
-              bVar14 = XAnimTestPartBit(&param_2->ignorePartBits,(uint)uVar2);
+              uVar2 = *puVar21;
+              bVar14 = XAnimTestPartBit(&animCalcInfo->ignorePartBits,(uint)uVar2);
               if (!bVar14) {
                 bVar14 = Com_GameMode_SupportsFeature(PHYSICS_RAGDOLL_MOVER_FIXES);
                 pdVar12 = DVARBOOL_physics_killswitchEnableRagdollFrameDelayFixOnMovers;
@@ -486,9 +486,9 @@ Ragdoll_XAnimNode_Calc
                             (DVARBOOL_physics_killswitchEnableRagdollFrameDelayFixOnMovers);
                   pdVar13 = DCONST_DVARBOOL_ragdoll_debugRagdollMoverOffset;
                   if ((pdVar12->current).enabled == false) goto LAB_14144810f;
-                  fVar37 = (pRVar17->associatedMoverOffset).v[0] + pfVar21[-2];
-                  auVar38 = ZEXT464((uint)((pRVar17->associatedMoverOffset).v[2] + *pfVar21));
-                  auVar47 = ZEXT464((uint)((pRVar17->associatedMoverOffset).v[1] + pfVar21[-1]));
+                  fVar35 = (pRVar17->associatedMoverOffset).v[0] + pfVar20[-2];
+                  auVar36 = ZEXT464((uint)((pRVar17->associatedMoverOffset).v[2] + *pfVar20));
+                  auVar45 = ZEXT464((uint)((pRVar17->associatedMoverOffset).v[1] + pfVar20[-1]));
                   if (DCONST_DVARBOOL_ragdoll_debugRagdollMoverOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",
@@ -496,8 +496,8 @@ Ragdoll_XAnimNode_Calc
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ragdoll_debugRagdollMoverOffset);
-                  auVar44 = auVar38._0_16_;
-                  auVar45 = auVar47._0_16_;
+                  auVar42 = auVar36._0_16_;
+                  auVar43 = auVar45._0_16_;
                   if (((pdVar13->current).enabled != false) && (local_188 == 0)) {
                     in_stack_fffffffffffffe30 =
                          (__m128 *)(double)(pRVar17->associatedMoverOffset).v[2];
@@ -532,36 +532,38 @@ Ragdoll_XAnimNode_Calc
                     Com_Printf(0x14,
                                "[%d] RAGDOLL ANIM NODE: Mover offset [%6.2f %6.2f %6.2f] applied to ragdoll %d. Ragdoll Root Bone [%6.2f %6.2f %6.2f] \n"
                               );
-                    auVar44 = auVar38._0_16_;
-                    auVar45 = auVar47._0_16_;
+                    auVar42 = auVar36._0_16_;
+                    auVar43 = auVar45._0_16_;
                   }
                 }
                 else {
 LAB_14144810f:
-                  fVar37 = pfVar21[-2];
-                  auVar45 = ZEXT416((uint)pfVar21[-1]);
-                  auVar44 = ZEXT416((uint)*pfVar21);
+                  fVar35 = pfVar20[-2];
+                  auVar43 = ZEXT416((uint)pfVar20[-1]);
+                  auVar42 = ZEXT416((uint)*pfVar20);
                 }
-                auVar29._4_8_ = local_148._4_8_;
-                auVar29._0_4_ = fVar37;
-                auVar29._12_4_ = 0;
-                auVar45 = vinsertps_avx(auVar29,auVar45,0x10);
-                local_148 = vinsertps_avx(auVar45,auVar44,0x20);
-                vsubps_avx(local_148,auVar46._0_16_);
+                auVar27._4_8_ = local_148._4_8_;
+                auVar27._0_4_ = fVar35;
+                auVar27._12_4_ = 0;
+                auVar43 = vinsertps_avx(auVar27,auVar43,0x10);
+                local_148 = vinsertps_avx(auVar43,auVar42,0x20);
+                vsubps_avx(local_148,auVar44._0_16_);
                 XAnimSetLocalBoneTransform
-                          (param_2,param_3,pXVar18,(uint)uVar2,(float4 *)in_stack_fffffffffffffe28,
-                           (float4 *)in_stack_fffffffffffffe30,param_5);
+                          (animCalcInfo,obj,calcBuffer,(uint)uVar2,
+                           (float4 *)in_stack_fffffffffffffe28,(float4 *)in_stack_fffffffffffffe30,
+                           weightScale);
               }
               local_188 = local_188 + 1;
-              pfVar21 = pfVar21 + 7;
-              puVar22 = puVar22 + 0x18;
+              pfVar20 = pfVar20 + 7;
+              puVar21 = puVar21 + 0x18;
               local_198 = local_198 + -1;
-              fVar37 = fVar1;
+              fVar35 = fVar1;
             } while (local_198 != 0);
           }
-          XAnimCalcFinalizeBuffer(param_2,param_3,fVar37,pXVar18,param_7,param_6,true,OVERLAY);
+          XAnimCalcFinalizeBuffer
+                    (animCalcInfo,obj,fVar35,calcBuffer,destBuffer,bNormQuat,true,OVERLAY);
         }
-        XAnimFreeCalcBuffer(param_2,param_3,pXVar18);
+        XAnimFreeCalcBuffer(animCalcInfo,obj,calcBuffer);
         Profile_EndInternal((double *)0x0);
       }
       else {
@@ -605,45 +607,45 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimRagdollNode>(void)
 
 // 141448610  XAnimTestPartBit  (xanim/xanim_client.h:269)
 
-bool __cdecl XAnimTestPartBit(DObjPartBits *param_1,int param_2)
+bool __cdecl XAnimTestPartBit(DObjPartBits *partBits,int boneIndex)
 
 {
-  if (((uint)param_2 >> 0xf & 1) != 0) {
-    return (bool)((byte)(*(uint *)&param_1->field_0x1c >> 1) & 1);
+  if (((uint)boneIndex >> 0xf & 1) != 0) {
+    return (bool)((byte)(*(uint *)&partBits->field_0x1c >> 1) & 1);
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)boneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(&param_1->field_0x0 + (ulonglong)((uint)param_2 >> 5) * 4) &
-         0x80000000U >> ((byte)param_2 & 0x1f)) != 0;
+  return (*(uint *)(&partBits->field_0x0 + (ulonglong)((uint)boneIndex >> 5) * 4) &
+         0x80000000U >> ((byte)boneIndex & 0x1f)) != 0;
 }
 
 
 // 141448580  Ragdoll_XAnimNode_Read  (ragdoll/ragdoll_xanimnode.cpp:305)
 
-void __cdecl Ragdoll_XAnimNode_Read(void *param_1,MemoryFile *param_2)
+void __cdecl Ragdoll_XAnimNode_Read(void *nodeData,MemoryFile *memFile)
 
 {
   undefined4 local_res8 [8];
   
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)param_1 = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)nodeData = local_res8[0];
   return;
 }
 
 
 // 1414485C0  Ragdoll_XAnimNode_Write  (ragdoll/ragdoll_xanimnode.cpp:312)
 
-void __cdecl Ragdoll_XAnimNode_Write(void *param_1,MemoryFile *param_2)
+void __cdecl Ragdoll_XAnimNode_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined4 local_res8 [8];
   
-  local_res8[0] = *(undefined4 *)param_1;
-  MemFile_WriteData(param_2,4,local_res8);
+  local_res8[0] = *(undefined4 *)nodeData;
+  MemFile_WriteData(memFile,4,local_res8);
   return;
 }
 

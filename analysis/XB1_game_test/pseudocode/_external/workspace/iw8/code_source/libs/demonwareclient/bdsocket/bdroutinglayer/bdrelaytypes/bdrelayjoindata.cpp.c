@@ -34,8 +34,8 @@ bdRelayJoinData * __thiscall bdRelayJoinData::bdRelayJoinData(bdRelayJoinData *t
 
 bdRelayJoinData * __thiscall
 bdRelayJoinData::bdRelayJoinData
-          (bdRelayJoinData *this,uchar *param_1,uchar *param_2,ulong64 param_3,uint param_4,
-          ulong64 param_5,bdAddr *param_6)
+          (bdRelayJoinData *this,uchar *verification,uchar *secret,ulong64 relayID,uint routingID,
+          ulong64 joinID,bdAddr *relayAddr)
 
 {
   undefined8 uVar1;
@@ -57,19 +57,19 @@ bdRelayJoinData::bdRelayJoinData
   this->m_secret[0xd] = '\0';
   this->m_secret[0xe] = '\0';
   this->m_secret[0xf] = '\0';
-  this->m_routingID = param_4;
-  this->m_joinID = param_5;
-  this->m_relayID = param_3;
-  bdAddr::bdAddr(&this->m_relayAddr,param_6);
-  bdHandleAssert(param_1 != (uchar *)0x0,"verification != BD_NULL",
+  this->m_routingID = routingID;
+  this->m_joinID = joinID;
+  this->m_relayID = relayID;
+  bdAddr::bdAddr(&this->m_relayAddr,relayAddr);
+  bdHandleAssert(verification != (uchar *)0x0,"verification != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelaytypes\\bdrelayjoindata.cpp"
                  ,"bdRelayJoinData::bdRelayJoinData",0x24,"Verification cannot be NULL.");
-  uVar1 = *(undefined8 *)(param_1 + 8);
-  *(undefined8 *)this->m_verification = *(undefined8 *)param_1;
+  uVar1 = *(undefined8 *)(verification + 8);
+  *(undefined8 *)this->m_verification = *(undefined8 *)verification;
   *(undefined8 *)(this->m_verification + 8) = uVar1;
-  if (param_2 != (uchar *)0x0) {
-    uVar1 = *(undefined8 *)(param_2 + 8);
-    *(undefined8 *)this->m_secret = *(undefined8 *)param_2;
+  if (secret != (uchar *)0x0) {
+    uVar1 = *(undefined8 *)(secret + 8);
+    *(undefined8 *)this->m_secret = *(undefined8 *)secret;
     *(undefined8 *)(this->m_secret + 8) = uVar1;
   }
   return this;
@@ -80,7 +80,7 @@ bdRelayJoinData::bdRelayJoinData
 
 bool __thiscall
 bdRelayJoinData::serialize
-          (bdRelayJoinData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayJoinData *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
@@ -88,8 +88,8 @@ bdRelayJoinData::serialize
   ulonglong uVar3;
   uint local_res20 [2];
   
-  uVar2 = param_3 + 1;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  uVar2 = offset + 1;
+  if ((bufferSize < uVar2) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -99,19 +99,19 @@ bdRelayJoinData::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_14374fa49:
-    if (param_2 < uVar2) goto LAB_14374fa4d;
+    if (bufferSize < uVar2) goto LAB_14374fa4d;
 LAB_14374fa56:
     bVar1 = bdBytePacker::appendBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_secret,0x10);
+                      (buffer,bufferSize,local_res20[0],local_res20,this->m_secret,0x10);
     if (bVar1) {
       bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                        (param_1,param_2,local_res20[0],local_res20,&this->m_relayID);
+                        (buffer,bufferSize,local_res20[0],local_res20,&this->m_relayID);
       if (bVar1) {
         uVar3 = (ulonglong)local_res20[0];
         uVar2 = local_res20[0] + 4;
-        if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+        if ((bufferSize < uVar2) && (buffer != (void *)0x0)) {
           bVar1 = false;
         }
         else {
@@ -122,22 +122,23 @@ LAB_14374fa56:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                        ,"bdBytePacker::appendBasicType",0x37,
                        "Not enough room left to write %u bytes.");
-        if (param_1 == (void *)0x0) {
+        if (buffer == (void *)0x0) {
 LAB_14374fb1c:
-          if (param_2 < uVar2) goto LAB_14374fb20;
+          if (bufferSize < uVar2) goto LAB_14374fb20;
         }
         else {
-          if (uVar2 <= param_2) {
-            *(uint *)((longlong)param_1 + uVar3) = this->m_routingID;
+          if (uVar2 <= bufferSize) {
+            *(uint *)((longlong)buffer + uVar3) = this->m_routingID;
             goto LAB_14374fb1c;
           }
 LAB_14374fb20:
-          if (param_1 != (void *)0x0) goto LAB_14374fb7b;
+          if (buffer != (void *)0x0) goto LAB_14374fb7b;
         }
         bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                          (param_1,param_2,local_res20[0],local_res20,&this->m_joinID);
+                          (buffer,bufferSize,local_res20[0],local_res20,&this->m_joinID);
         if (bVar1) {
-          bVar1 = bdAddr::serialize(&this->m_relayAddr,param_1,param_2,local_res20[0],local_res20);
+          bVar1 = bdAddr::serialize(&this->m_relayAddr,buffer,bufferSize,local_res20[0],local_res20)
+          ;
           if (bVar1) {
             bVar1 = true;
             goto LAB_14374fb7d;
@@ -147,20 +148,20 @@ LAB_14374fb20:
     }
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_version;
+    if (uVar2 <= bufferSize) {
+      *(uchar *)((longlong)buffer + (ulonglong)offset) = this->m_version;
       goto LAB_14374fa49;
     }
 LAB_14374fa4d:
-    if (param_1 == (void *)0x0) goto LAB_14374fa56;
+    if (buffer == (void *)0x0) goto LAB_14374fa56;
   }
 LAB_14374fb7b:
   bVar1 = false;
 LAB_14374fb7d:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -169,29 +170,29 @@ LAB_14374fb7d:
 
 bool __thiscall
 bdRelayJoinData::deserialize
-          (bdRelayJoinData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayJoinData *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,local_res20,&this->m_version);
+                    (buffer,bufferSize,offset,local_res20,&this->m_version);
   if ((bVar1) && (this->m_version == '\x01')) {
     bVar1 = bdBytePacker::removeBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_secret,0x10);
+                      (buffer,bufferSize,local_res20[0],local_res20,this->m_secret,0x10);
     if (bVar1) {
       bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                        (param_1,param_2,local_res20[0],local_res20,&this->m_relayID);
+                        (buffer,bufferSize,local_res20[0],local_res20,&this->m_relayID);
       if (bVar1) {
         bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                          (param_1,param_2,local_res20[0],local_res20,&this->m_routingID);
+                          (buffer,bufferSize,local_res20[0],local_res20,&this->m_routingID);
         if (bVar1) {
           bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                            (param_1,param_2,local_res20[0],local_res20,&this->m_joinID);
+                            (buffer,bufferSize,local_res20[0],local_res20,&this->m_joinID);
           if (bVar1) {
-            bVar1 = bdAddr::deserialize(&this->m_relayAddr,param_1,param_2,local_res20[0],
+            bVar1 = bdAddr::deserialize(&this->m_relayAddr,buffer,bufferSize,local_res20[0],
                                         local_res20);
             if (bVar1) {
               bVar1 = true;
@@ -205,9 +206,9 @@ bdRelayJoinData::deserialize
   bVar1 = false;
 LAB_14374f27b:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -216,7 +217,7 @@ LAB_14374f27b:
 
 bool __thiscall
 bdRelayJoinData::serializeInitJoin
-          (bdRelayJoinData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayJoinData *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
@@ -224,8 +225,8 @@ bdRelayJoinData::serializeInitJoin
   ulonglong uVar3;
   uint local_res20 [2];
   
-  uVar2 = param_3 + 1;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  uVar2 = offset + 1;
+  if ((bufferSize < uVar2) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -235,16 +236,16 @@ bdRelayJoinData::serializeInitJoin
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_14374fdc9:
-    if (param_2 < uVar2) goto LAB_14374fdcd;
+    if (bufferSize < uVar2) goto LAB_14374fdcd;
 LAB_14374fdd6:
     bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                      (param_1,param_2,local_res20[0],local_res20,&this->m_relayID);
+                      (buffer,bufferSize,local_res20[0],local_res20,&this->m_relayID);
     if (bVar1) {
       uVar3 = (ulonglong)local_res20[0];
       uVar2 = local_res20[0] + 4;
-      if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+      if ((bufferSize < uVar2) && (buffer != (void *)0x0)) {
         bVar1 = false;
       }
       else {
@@ -255,22 +256,22 @@ LAB_14374fdd6:
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if (param_1 == (void *)0x0) {
+      if (buffer == (void *)0x0) {
 LAB_14374fe69:
-        if (param_2 < uVar2) goto LAB_14374fe6d;
+        if (bufferSize < uVar2) goto LAB_14374fe6d;
       }
       else {
-        if (uVar2 <= param_2) {
-          *(uint *)((longlong)param_1 + uVar3) = this->m_routingID;
+        if (uVar2 <= bufferSize) {
+          *(uint *)((longlong)buffer + uVar3) = this->m_routingID;
           goto LAB_14374fe69;
         }
 LAB_14374fe6d:
-        if (param_1 != (void *)0x0) goto LAB_14374fec8;
+        if (buffer != (void *)0x0) goto LAB_14374fec8;
       }
       bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                        (param_1,param_2,local_res20[0],local_res20,&this->m_joinID);
+                        (buffer,bufferSize,local_res20[0],local_res20,&this->m_joinID);
       if (bVar1) {
-        bVar1 = bdAddr::serialize(&this->m_relayAddr,param_1,param_2,local_res20[0],local_res20);
+        bVar1 = bdAddr::serialize(&this->m_relayAddr,buffer,bufferSize,local_res20[0],local_res20);
         if (bVar1) {
           bVar1 = true;
           goto LAB_14374feca;
@@ -279,20 +280,20 @@ LAB_14374fe6d:
     }
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_version;
+    if (uVar2 <= bufferSize) {
+      *(uchar *)((longlong)buffer + (ulonglong)offset) = this->m_version;
       goto LAB_14374fdc9;
     }
 LAB_14374fdcd:
-    if (param_1 == (void *)0x0) goto LAB_14374fdd6;
+    if (buffer == (void *)0x0) goto LAB_14374fdd6;
   }
 LAB_14374fec8:
   bVar1 = false;
 LAB_14374feca:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -301,27 +302,27 @@ LAB_14374feca:
 
 bool __thiscall
 bdRelayJoinData::deserializeInitJoin
-          (bdRelayJoinData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayJoinData *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,local_res20,&this->m_version);
+                    (buffer,bufferSize,offset,local_res20,&this->m_version);
   if ((bVar1) && (this->m_version == '\x01')) {
     bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                      (param_1,param_2,local_res20[0],local_res20,&this->m_relayID);
+                      (buffer,bufferSize,local_res20[0],local_res20,&this->m_relayID);
     if (bVar1) {
       bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                        (param_1,param_2,local_res20[0],local_res20,&this->m_routingID);
+                        (buffer,bufferSize,local_res20[0],local_res20,&this->m_routingID);
       if (bVar1) {
         bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                          (param_1,param_2,local_res20[0],local_res20,&this->m_joinID);
+                          (buffer,bufferSize,local_res20[0],local_res20,&this->m_joinID);
         if (bVar1) {
-          bVar1 = bdAddr::deserialize(&this->m_relayAddr,param_1,param_2,local_res20[0],local_res20)
-          ;
+          bVar1 = bdAddr::deserialize(&this->m_relayAddr,buffer,bufferSize,local_res20[0],
+                                      local_res20);
           if (bVar1) {
             bVar1 = true;
             goto LAB_14374f48d;
@@ -333,9 +334,9 @@ bdRelayJoinData::deserializeInitJoin
   bVar1 = false;
 LAB_14374f48d:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -344,15 +345,15 @@ LAB_14374f48d:
 
 bool __thiscall
 bdRelayJoinData::serializeEncrypted
-          (bdRelayJoinData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayJoinData *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   uint local_res20 [2];
   
-  uVar2 = param_3 + 1;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  uVar2 = offset + 1;
+  if ((bufferSize < uVar2) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -362,30 +363,30 @@ bdRelayJoinData::serializeEncrypted
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_14374fca3:
-    if (param_2 < uVar2) goto LAB_14374fca7;
+    if (bufferSize < uVar2) goto LAB_14374fca7;
 LAB_14374fcac:
-    bVar1 = bdBytePacker::appendBuffer(param_1,param_2,local_res20[0],local_res20,this,0x56);
+    bVar1 = bdBytePacker::appendBuffer(buffer,bufferSize,local_res20[0],local_res20,this,0x56);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14374fcd7;
     }
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_version;
+    if (uVar2 <= bufferSize) {
+      *(uchar *)((longlong)buffer + (ulonglong)offset) = this->m_version;
       goto LAB_14374fca3;
     }
 LAB_14374fca7:
-    if (param_1 == (void *)0x0) goto LAB_14374fcac;
+    if (buffer == (void *)0x0) goto LAB_14374fcac;
   }
   bVar1 = false;
 LAB_14374fcd7:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -394,17 +395,17 @@ LAB_14374fcd7:
 
 bool __thiscall
 bdRelayJoinData::deserializeEncrypted
-          (bdRelayJoinData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayJoinData *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,local_res20,&this->m_version);
+                    (buffer,bufferSize,offset,local_res20,&this->m_version);
   if ((bVar1) && (this->m_version == '\x01')) {
-    bVar1 = bdBytePacker::removeBuffer(param_1,param_2,local_res20[0],local_res20,this,0x56);
+    bVar1 = bdBytePacker::removeBuffer(buffer,bufferSize,local_res20[0],local_res20,this,0x56);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14374f361;
@@ -413,9 +414,9 @@ bdRelayJoinData::deserializeEncrypted
   bVar1 = false;
 LAB_14374f361:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -426,7 +427,7 @@ LAB_14374f361:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRelayJoinData::encrypt(bdRelayJoinData *this,uchar *param_1)
+bool __thiscall bdRelayJoinData::encrypt(bdRelayJoinData *this,uchar *relaySecret)
 
 {
   bool bVar1;
@@ -449,7 +450,7 @@ bool __thiscall bdRelayJoinData::encrypt(bdRelayJoinData *this,uchar *param_1)
   local_f8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_148;
   bdCypherAESGCM::bdCypherAESGCM(&local_c8);
-  bVar1 = bdCypherAESGCM::init(&local_c8,param_1,0x10);
+  bVar1 = bdCypherAESGCM::init(&local_c8,relaySecret,0x10);
   pbVar4 = (bdTrulyRandomImpl *)0x0;
   local_108[0] = 0;
   if (((bVar1) &&
@@ -539,7 +540,7 @@ LAB_14374f76c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRelayJoinData::decrypt(bdRelayJoinData *this,uchar *param_1)
+bool __thiscall bdRelayJoinData::decrypt(bdRelayJoinData *this,uchar *relaySecret)
 
 {
   uint uVar1;
@@ -557,7 +558,7 @@ bool __thiscall bdRelayJoinData::decrypt(bdRelayJoinData *this,uchar *param_1)
   local_e8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
   bdCypherAESGCM::bdCypherAESGCM(&local_b8);
-  bVar2 = bdCypherAESGCM::init(&local_b8,param_1,0x10);
+  bVar2 = bdCypherAESGCM::init(&local_b8,relaySecret,0x10);
   bdAuthenticationTag::bdAuthenticationTag(&local_e0);
   if ((((bVar2) &&
        (bVar2 = bdAuthenticationTag::setTag(&local_e0,this->m_encrypted + 0x46,'\x10'), bVar2)) &&
@@ -625,7 +626,7 @@ LAB_14374f074:
 // 14374EB10  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdrelayjoindata.cpp:175)
 
 bdRelayJoinData * __thiscall
-bdRelayJoinData::operator=(bdRelayJoinData *this,bdRelayJoinData *param_1)
+bdRelayJoinData::operator=(bdRelayJoinData *this,bdRelayJoinData *other)
 
 {
   undefined8 uVar1;
@@ -635,74 +636,74 @@ bdRelayJoinData::operator=(bdRelayJoinData *this,bdRelayJoinData *param_1)
   uint uVar5;
   undefined4 uVar6;
   
-  uVar1 = *(undefined8 *)(param_1->m_encrypted + 8);
-  uVar2 = *(undefined8 *)(param_1->m_encrypted + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_encrypted + 0x18);
-  *(undefined8 *)this->m_encrypted = *(undefined8 *)param_1->m_encrypted;
+  uVar1 = *(undefined8 *)(other->m_encrypted + 8);
+  uVar2 = *(undefined8 *)(other->m_encrypted + 0x10);
+  uVar3 = *(undefined8 *)(other->m_encrypted + 0x18);
+  *(undefined8 *)this->m_encrypted = *(undefined8 *)other->m_encrypted;
   *(undefined8 *)(this->m_encrypted + 8) = uVar1;
   *(undefined8 *)(this->m_encrypted + 0x10) = uVar2;
   *(undefined8 *)(this->m_encrypted + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_encrypted + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_encrypted + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_encrypted + 0x38);
-  *(undefined8 *)(this->m_encrypted + 0x20) = *(undefined8 *)(param_1->m_encrypted + 0x20);
+  uVar1 = *(undefined8 *)(other->m_encrypted + 0x28);
+  uVar2 = *(undefined8 *)(other->m_encrypted + 0x30);
+  uVar3 = *(undefined8 *)(other->m_encrypted + 0x38);
+  *(undefined8 *)(this->m_encrypted + 0x20) = *(undefined8 *)(other->m_encrypted + 0x20);
   *(undefined8 *)(this->m_encrypted + 0x28) = uVar1;
   *(undefined8 *)(this->m_encrypted + 0x30) = uVar2;
   *(undefined8 *)(this->m_encrypted + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_encrypted + 0x48);
-  *(undefined8 *)(this->m_encrypted + 0x40) = *(undefined8 *)(param_1->m_encrypted + 0x40);
+  uVar1 = *(undefined8 *)(other->m_encrypted + 0x48);
+  *(undefined8 *)(this->m_encrypted + 0x40) = *(undefined8 *)(other->m_encrypted + 0x40);
   *(undefined8 *)(this->m_encrypted + 0x48) = uVar1;
-  *(undefined4 *)(this->m_encrypted + 0x50) = *(undefined4 *)(param_1->m_encrypted + 0x50);
-  *(undefined2 *)(this->m_encrypted + 0x54) = *(undefined2 *)(param_1->m_encrypted + 0x54);
-  this->m_version = param_1->m_version;
-  uVar1 = *(undefined8 *)(param_1->m_secret + 8);
-  *(undefined8 *)this->m_secret = *(undefined8 *)param_1->m_secret;
+  *(undefined4 *)(this->m_encrypted + 0x50) = *(undefined4 *)(other->m_encrypted + 0x50);
+  *(undefined2 *)(this->m_encrypted + 0x54) = *(undefined2 *)(other->m_encrypted + 0x54);
+  this->m_version = other->m_version;
+  uVar1 = *(undefined8 *)(other->m_secret + 8);
+  *(undefined8 *)this->m_secret = *(undefined8 *)other->m_secret;
   *(undefined8 *)(this->m_secret + 8) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_verification + 8);
-  *(undefined8 *)this->m_verification = *(undefined8 *)param_1->m_verification;
+  uVar1 = *(undefined8 *)(other->m_verification + 8);
+  *(undefined8 *)this->m_verification = *(undefined8 *)other->m_verification;
   *(undefined8 *)(this->m_verification + 8) = uVar1;
-  this->m_relayID = param_1->m_relayID;
-  this->m_routingID = param_1->m_routingID;
-  this->m_joinID = param_1->m_joinID;
-  lVar4 = (param_1->m_relayAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x10);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x18);
+  this->m_relayID = other->m_relayID;
+  this->m_routingID = other->m_routingID;
+  this->m_joinID = other->m_joinID;
+  lVar4 = (other->m_relayAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x10);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x18);
   *(undefined8 *)&(this->m_relayAddr).m_address.inUn =
-       *(undefined8 *)&(param_1->m_relayAddr).m_address.inUn;
+       *(undefined8 *)&(other->m_relayAddr).m_address.inUn;
   (this->m_relayAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar4;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x10) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x18) = uVar2;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x28);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x30);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x38);
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x28);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x30);
+  uVar3 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x20);
+       *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x28) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x30) = uVar2;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x48);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x50);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x58);
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x48);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x50);
+  uVar3 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x40);
+       *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x48) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x50) = uVar2;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x58) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x68);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x70);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x78);
+  uVar1 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x68);
+  uVar2 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x70);
+  uVar3 = *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_relayAddr).m_address.inUn + 0x60);
+       *(undefined8 *)((longlong)&(other->m_relayAddr).m_address.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x68) = uVar1;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x70) = uVar2;
   *(undefined8 *)((longlong)&(this->m_relayAddr).m_address.inUn + 0x78) = uVar3;
-  uVar5 = (param_1->m_relayAddr).m_relayRoute.m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_1->m_relayAddr).m_relayRoute.field_0xc;
-  (this->m_relayAddr).m_relayRoute.m_relayID = (param_1->m_relayAddr).m_relayRoute.m_relayID;
+  uVar5 = (other->m_relayAddr).m_relayRoute.m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(other->m_relayAddr).m_relayRoute.field_0xc;
+  (this->m_relayAddr).m_relayRoute.m_relayID = (other->m_relayAddr).m_relayRoute.m_relayID;
   (this->m_relayAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_relayAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&(param_1->m_relayAddr).field_0x94;
-  (this->m_relayAddr).m_type = (param_1->m_relayAddr).m_type;
+  uVar6 = *(undefined4 *)&(other->m_relayAddr).field_0x94;
+  (this->m_relayAddr).m_type = (other->m_relayAddr).m_type;
   *(undefined4 *)&(this->m_relayAddr).field_0x94 = uVar6;
   return this;
 }
@@ -710,22 +711,22 @@ bdRelayJoinData::operator=(bdRelayJoinData *this,bdRelayJoinData *param_1)
 
 // 14374EC10  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdrelayjoindata.cpp:189)
 
-bool __thiscall bdRelayJoinData::operator==(bdRelayJoinData *this,bdRelayJoinData *param_1)
+bool __thiscall bdRelayJoinData::operator==(bdRelayJoinData *this,bdRelayJoinData *other)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = memcmp(this,param_1,0x56);
-  if ((((((iVar2 == 0) && (this->m_version == param_1->m_version)) &&
-        (*(longlong *)this->m_secret == *(longlong *)param_1->m_secret)) &&
-       ((*(longlong *)(this->m_secret + 8) == *(longlong *)(param_1->m_secret + 8) &&
-        (*(longlong *)this->m_verification == *(longlong *)param_1->m_verification)))) &&
-      ((*(longlong *)(this->m_verification + 8) == *(longlong *)(param_1->m_verification + 8) &&
-       ((this->m_relayID == param_1->m_relayID && (this->m_routingID == param_1->m_routingID))))))
-     && (this->m_joinID == param_1->m_joinID)) {
-    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(param_1->m_relayAddr).m_address,
-                                true);
+  iVar2 = memcmp(this,other,0x56);
+  if ((((((iVar2 == 0) && (this->m_version == other->m_version)) &&
+        (*(longlong *)this->m_secret == *(longlong *)other->m_secret)) &&
+       ((*(longlong *)(this->m_secret + 8) == *(longlong *)(other->m_secret + 8) &&
+        (*(longlong *)this->m_verification == *(longlong *)other->m_verification)))) &&
+      ((*(longlong *)(this->m_verification + 8) == *(longlong *)(other->m_verification + 8) &&
+       ((this->m_relayID == other->m_relayID && (this->m_routingID == other->m_routingID)))))) &&
+     (this->m_joinID == other->m_joinID)) {
+    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(other->m_relayAddr).m_address,true)
+    ;
     if (bVar1) {
       return true;
     }
@@ -736,22 +737,22 @@ bool __thiscall bdRelayJoinData::operator==(bdRelayJoinData *this,bdRelayJoinDat
 
 // 14374ECF0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdrelayjoindata.cpp:204)
 
-bool __thiscall bdRelayJoinData::operator!=(bdRelayJoinData *this,bdRelayJoinData *param_1)
+bool __thiscall bdRelayJoinData::operator!=(bdRelayJoinData *this,bdRelayJoinData *other)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = memcmp(this,param_1,0x56);
-  if ((((((iVar2 == 0) && (this->m_version == param_1->m_version)) &&
-        (*(longlong *)this->m_secret == *(longlong *)param_1->m_secret)) &&
-       ((*(longlong *)(this->m_secret + 8) == *(longlong *)(param_1->m_secret + 8) &&
-        (*(longlong *)this->m_verification == *(longlong *)param_1->m_verification)))) &&
-      ((*(longlong *)(this->m_verification + 8) == *(longlong *)(param_1->m_verification + 8) &&
-       ((this->m_relayID == param_1->m_relayID && (this->m_routingID == param_1->m_routingID))))))
-     && (this->m_joinID == param_1->m_joinID)) {
-    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(param_1->m_relayAddr).m_address,
-                                true);
+  iVar2 = memcmp(this,other,0x56);
+  if ((((((iVar2 == 0) && (this->m_version == other->m_version)) &&
+        (*(longlong *)this->m_secret == *(longlong *)other->m_secret)) &&
+       ((*(longlong *)(this->m_secret + 8) == *(longlong *)(other->m_secret + 8) &&
+        (*(longlong *)this->m_verification == *(longlong *)other->m_verification)))) &&
+      ((*(longlong *)(this->m_verification + 8) == *(longlong *)(other->m_verification + 8) &&
+       ((this->m_relayID == other->m_relayID && (this->m_routingID == other->m_routingID)))))) &&
+     (this->m_joinID == other->m_joinID)) {
+    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(other->m_relayAddr).m_address,true)
+    ;
     if (bVar1) {
       return false;
     }
@@ -762,14 +763,14 @@ bool __thiscall bdRelayJoinData::operator!=(bdRelayJoinData *this,bdRelayJoinDat
 
 // 14374F970  isSameRoute  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdrelayjoindata.cpp:209)
 
-bool __thiscall bdRelayJoinData::isSameRoute(bdRelayJoinData *this,bdRelayJoinData *param_1)
+bool __thiscall bdRelayJoinData::isSameRoute(bdRelayJoinData *this,bdRelayJoinData *other)
 
 {
   bool bVar1;
   
-  if ((this->m_relayID == param_1->m_relayID) && (this->m_routingID == param_1->m_routingID)) {
-    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(param_1->m_relayAddr).m_address,
-                                true);
+  if ((this->m_relayID == other->m_relayID) && (this->m_routingID == other->m_routingID)) {
+    bVar1 = bdSockAddr::compare(&(this->m_relayAddr).m_address,&(other->m_relayAddr).m_address,true)
+    ;
     if (bVar1) {
       return true;
     }
@@ -825,10 +826,10 @@ ulong64 __thiscall bdRelayJoinData::getJoinID(bdRelayJoinData *this)
 
 // 14374FF70  setJoinID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdrelayjoindata.cpp:244)
 
-void __thiscall bdRelayJoinData::setJoinID(bdRelayJoinData *this,ulong64 param_1)
+void __thiscall bdRelayJoinData::setJoinID(bdRelayJoinData *this,ulong64 joinID)
 
 {
-  this->m_joinID = param_1;
+  this->m_joinID = joinID;
   return;
 }
 

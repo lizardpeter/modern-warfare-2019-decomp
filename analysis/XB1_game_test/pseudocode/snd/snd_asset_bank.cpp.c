@@ -2,7 +2,7 @@
 
 // 14274AA80  SND_AssetBankHeaderSwap  (snd/snd_asset_bank.cpp:10)
 
-void __cdecl SND_AssetBankHeaderSwap(SndAssetBankHeader *param_1)
+void __cdecl SND_AssetBankHeaderSwap(SndAssetBankHeader *header)
 
 {
   return;
@@ -11,19 +11,19 @@ void __cdecl SND_AssetBankHeaderSwap(SndAssetBankHeader *param_1)
 
 // 14274B110  SND_ChecksumToString  (snd/snd_asset_bank.cpp:28)
 
-void __cdecl SND_ChecksumToString(uchar *param_1,char *param_2)
+void __cdecl SND_ChecksumToString(uchar *checksum,char *string)
 
 {
-  char *pcVar1;
-  longlong lVar2;
+  char *src;
+  longlong lVar1;
   
-  *param_2 = '\0';
-  lVar2 = 0;
+  *string = '\0';
+  lVar1 = 0;
   do {
-    pcVar1 = va("%02x");
-    I_strcat(param_2,0x21,pcVar1);
-    lVar2 = lVar2 + 1;
-  } while (lVar2 < 0x10);
+    src = va("%02x");
+    I_strcat(string,0x21,src);
+    lVar1 = lVar1 + 1;
+  } while (lVar1 < 0x10);
   return;
 }
 
@@ -34,7 +34,7 @@ void __cdecl SND_ChecksumToString(uchar *param_1,char *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-SND_AssetBankValidateHeader(char *param_1,SndAssetBankHeader *param_2,long64 param_3,uchar *param_4)
+SND_AssetBankValidateHeader(char *filename,SndAssetBankHeader *header,long64 size,uchar *checksum)
 
 {
   bool bVar1;
@@ -54,84 +54,84 @@ SND_AssetBankValidateHeader(char *param_1,SndAssetBankHeader *param_2,long64 par
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_d8;
-  local_a0 = param_2;
-  local_98 = param_4;
-  local_88 = param_1;
-  if (param_2->magic == 0xdeadbeef) {
+  local_a0 = header;
+  local_98 = checksum;
+  local_88 = filename;
+  if (header->magic == 0xdeadbeef) {
     Com_PrintError(9,"ERROR: Sound asset bank \'%s\' was written incompletely.\n");
     bVar1 = false;
   }
-  else if (param_2->magic == 0x23585532) {
-    if (param_2->version == 10) {
-      if (param_2->buildVersion == 0x10) {
-        if (param_2->entrySize == 0x2c) {
-          if (param_3 != 0) {
-            if (param_2->fileSize != param_3) {
+  else if (header->magic == 0x23585532) {
+    if (header->version == 10) {
+      if (header->buildVersion == 0x10) {
+        if (header->entrySize == 0x2c) {
+          if (size != 0) {
+            if (header->fileSize != size) {
               Com_PrintError(9,"ERROR: Sound asset bank \'%s\' was truncated.\n");
               return false;
             }
-            if ((param_2->entryCount != 0) &&
-               ((param_3 < param_2->entryOffset || (param_2->entryOffset == 0)))) {
-              local_b8 = (undefined4)param_3;
+            if ((header->entryCount != 0) &&
+               ((size < header->entryOffset || (header->entryOffset == 0)))) {
+              local_b8 = (undefined4)size;
               Com_PrintError(9,
                              "ERROR: Sound asset bank \'%s\' had invalid layout offset. ofs %d siz %d\n"
                             );
               return false;
             }
-            if (param_3 < param_2->checksumOffset) {
+            if (size < header->checksumOffset) {
               Com_PrintError(9,"ERROR: Sound asset bank \'%s\' had invalid checksum offset.\n");
               return false;
             }
           }
-          if (param_3 - 0x2b0U < (ulonglong)param_2->assetSectionSize) {
+          if (size - 0x2b0U < (ulonglong)header->assetSectionSize) {
             Com_PrintError(9,"ERROR: Sound asset bank \'%s\' had invalid asset section size.\n");
             bVar1 = false;
           }
           else {
-            if (param_4 != (uchar *)0x0) {
-              local_90 = param_2->checksumChecksum;
-              local_a8 = param_4[0xd];
+            if (checksum != (uchar *)0x0) {
+              local_90 = header->checksumChecksum;
+              local_a8 = checksum[0xd];
               uVar5 = 0;
               uVar6 = uVar5;
-              if (param_4[7] == param_2->checksumChecksum[7]) {
+              if (checksum[7] == header->checksumChecksum[7]) {
                 uVar6 = (ulonglong)
-                        (param_4[6] == param_2->checksumChecksum[6] &&
-                        (param_4[5] == param_2->checksumChecksum[5] &&
-                        (param_4[4] == param_2->checksumChecksum[4] &&
-                        (param_4[3] == param_2->checksumChecksum[3] &&
-                        (param_4[2] == param_2->checksumChecksum[2] &&
-                        (param_4[1] == param_2->checksumChecksum[1] && *param_4 == *local_90))))));
+                        (checksum[6] == header->checksumChecksum[6] &&
+                        (checksum[5] == header->checksumChecksum[5] &&
+                        (checksum[4] == header->checksumChecksum[4] &&
+                        (checksum[3] == header->checksumChecksum[3] &&
+                        (checksum[2] == header->checksumChecksum[2] &&
+                        (checksum[1] == header->checksumChecksum[1] && *checksum == *local_90))))));
               }
               uVar4 = uVar5;
-              if (param_4[8] == param_2->checksumChecksum[8]) {
+              if (checksum[8] == header->checksumChecksum[8]) {
                 uVar4 = uVar6;
               }
               uVar6 = uVar5;
-              if (param_4[9] == param_2->checksumChecksum[9]) {
+              if (checksum[9] == header->checksumChecksum[9]) {
                 uVar6 = uVar4;
               }
               uVar4 = uVar5;
-              if (param_4[10] == param_2->checksumChecksum[10]) {
+              if (checksum[10] == header->checksumChecksum[10]) {
                 uVar4 = uVar6;
               }
               uVar6 = uVar5;
-              if (param_4[0xb] == param_2->checksumChecksum[0xb]) {
+              if (checksum[0xb] == header->checksumChecksum[0xb]) {
                 uVar6 = uVar4;
               }
               uVar4 = uVar5;
-              if (param_4[0xc] == param_2->checksumChecksum[0xc]) {
+              if (checksum[0xc] == header->checksumChecksum[0xc]) {
                 uVar4 = uVar6;
               }
               uVar6 = uVar5;
-              if (local_a8 == param_2->checksumChecksum[0xd]) {
+              if (local_a8 == header->checksumChecksum[0xd]) {
                 uVar6 = uVar4;
               }
               uVar4 = uVar5;
-              if (param_4[0xe] == param_2->checksumChecksum[0xe]) {
+              if (checksum[0xe] == header->checksumChecksum[0xe]) {
                 uVar4 = uVar6;
               }
               cVar3 = '\0';
-              if (param_4[0xf] == param_2->checksumChecksum[0xf]) {
+              if (checksum[0xf] == header->checksumChecksum[0xf]) {
                 cVar3 = (char)uVar4;
               }
               if (cVar3 == '\0') {
@@ -189,7 +189,7 @@ SND_AssetBankValidateHeader(char *param_1,SndAssetBankHeader *param_2,long64 par
 
 // 14274A860  SND_AssetBankEntrySwap  (snd/snd_asset_bank.cpp:132)
 
-void __cdecl SND_AssetBankEntrySwap(SndAssetBankEntry *param_1)
+void __cdecl SND_AssetBankEntrySwap(SndAssetBankEntry *entry)
 
 {
   return;
@@ -198,34 +198,34 @@ void __cdecl SND_AssetBankEntrySwap(SndAssetBankEntry *param_1)
 
 // 14274AA90  SND_AssetBankValidateEntry  (snd/snd_asset_bank.cpp:145)
 
-bool __cdecl SND_AssetBankValidateEntry(char *param_1,long64 param_2,SndAssetBankEntry *param_3)
+bool __cdecl SND_AssetBankValidateEntry(char *name,long64 fileSize,SndAssetBankEntry *entry)
 
 {
-  char *pcVar1;
+  char *fmt;
   
-  if (param_3->id == 0) {
+  if (entry->id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_asset_bank.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(entry->id)","%s");
   }
-  if (param_3->offset != 0) {
-    if (param_3->size + param_3->hybridPcmSize == 0) {
+  if (entry->offset != 0) {
+    if (entry->size + entry->hybridPcmSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_asset_bank.cpp",0x94,
                          ASSERT_TYPE_ASSERT,"(entry->size+entry->hybridPcmSize > 0)","%s");
     }
-    if ((((longlong)(ulonglong)param_3->size < param_2) &&
-        ((longlong)(ulonglong)param_3->seekTableSize < param_2)) &&
-       ((longlong)(ulonglong)param_3->hybridPcmSize < param_2)) {
-      if ((longlong)param_3->offset < param_2) {
+    if ((((longlong)(ulonglong)entry->size < fileSize) &&
+        ((longlong)(ulonglong)entry->seekTableSize < fileSize)) &&
+       ((longlong)(ulonglong)entry->hybridPcmSize < fileSize)) {
+      if ((longlong)entry->offset < fileSize) {
         return true;
       }
-      pcVar1 = "ERROR: Sound asset bank \'%s\' had an invalid entry offset.\n";
+      fmt = "ERROR: Sound asset bank \'%s\' had an invalid entry offset.\n";
     }
     else {
-      pcVar1 = "ERROR: Sound asset bank \'%s\' had an invalid entry size.\n";
+      fmt = "ERROR: Sound asset bank \'%s\' had an invalid entry size.\n";
     }
-    Com_PrintError(9,pcVar1);
+    Com_PrintError(9,fmt);
     return false;
   }
                     /* WARNING: Subroutine does not return */
@@ -236,21 +236,20 @@ bool __cdecl SND_AssetBankValidateEntry(char *param_1,long64 param_2,SndAssetBan
 
 // 14274B180  SND_EntryCompare  (snd/snd_asset_bank.cpp:167)
 
-int __cdecl SND_EntryCompare(void *param_1,void *param_2)
+int __cdecl SND_EntryCompare(void *va,void *vb)
 
 {
-  if (*(uint *)param_2 < *(uint *)param_1) {
+  if (*(uint *)vb < *(uint *)va) {
     return 1;
   }
-  return -(uint)(*(uint *)param_1 < *(uint *)param_2);
+  return -(uint)(*(uint *)va < *(uint *)vb);
 }
 
 
 // 14274A870  SND_AssetBankFindEntry  (snd/snd_asset_bank.cpp:191)
 
 bool __cdecl
-SND_AssetBankFindEntry
-          (uint param_1,SndAssetBankEntry *param_2,uint param_3,SndAssetBankEntry **param_4)
+SND_AssetBankFindEntry(uint id,SndAssetBankEntry *entries,uint entryCount,SndAssetBankEntry **entry)
 
 {
   uint uVar1;
@@ -258,28 +257,28 @@ SND_AssetBankFindEntry
   int iVar3;
   int iVar4;
   
-  if (param_1 == 0) {
+  if (id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_asset_bank.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(id)","%s");
   }
-  iVar4 = param_3 - 1;
+  iVar4 = entryCount - 1;
   iVar3 = 0;
   if (-1 < iVar4) {
     do {
       iVar2 = (iVar3 + iVar4) / 2;
-      if ((int)param_3 <= iVar2) {
+      if ((int)entryCount <= iVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_asset_bank.cpp",199,
                            ASSERT_TYPE_ASSERT,"(index < (int)entryCount)","%s");
       }
-      uVar1 = param_2[iVar2].id;
-      if (uVar1 < param_1) {
+      uVar1 = entries[iVar2].id;
+      if (uVar1 < id) {
         iVar3 = iVar2 + 1;
       }
       else {
-        if (uVar1 <= param_1) {
-          *param_4 = param_2 + iVar2;
+        if (uVar1 <= id) {
+          *entry = entries + iVar2;
           return true;
         }
         iVar4 = iVar2 + -1;
@@ -292,59 +291,59 @@ SND_AssetBankFindEntry
 
 // 14274A9E0  SND_AssetBankGetFrameRate  (snd/snd_asset_bank.cpp:224)
 
-uint __cdecl SND_AssetBankGetFrameRate(SndAssetBankEntry *param_1)
+uint __cdecl SND_AssetBankGetFrameRate(SndAssetBankEntry *entry)
 
 {
-  return param_1->frameRate;
+  return entry->frameRate;
 }
 
 
 // 14274A9F0  SND_AssetBankGetLengthMs  (snd/snd_asset_bank.cpp:229)
 
-uint __cdecl SND_AssetBankGetLengthMs(SndAssetBankEntry *param_1)
+uint __cdecl SND_AssetBankGetLengthMs(SndAssetBankEntry *entry)
 
 {
-  if (param_1 == (SndAssetBankEntry *)0x0) {
+  if (entry == (SndAssetBankEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_asset_bank.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(entry)","%s");
   }
-  return (uint)(((ulonglong)param_1->frameCount * 1000) / (ulonglong)(uint)param_1->frameRate);
+  return (uint)(((ulonglong)entry->frameCount * 1000) / (ulonglong)(uint)entry->frameRate);
 }
 
 
 // 14274A9B0  SND_AssetBankGetChannelCount  (snd/snd_asset_bank.cpp:235)
 
-uint __cdecl SND_AssetBankGetChannelCount(SndAssetBankEntry *param_1)
+uint __cdecl SND_AssetBankGetChannelCount(SndAssetBankEntry *entry)
 
 {
-  return (uint)param_1->channelCount;
+  return (uint)entry->channelCount;
 }
 
 
 // 14274A9C0  SND_AssetBankGetFormat  (snd/snd_asset_bank.cpp:240)
 
-uint __cdecl SND_AssetBankGetFormat(SndAssetBankEntry *param_1)
+uint __cdecl SND_AssetBankGetFormat(SndAssetBankEntry *entry)
 
 {
-  return (uint)param_1->format;
+  return (uint)entry->format;
 }
 
 
 // 14274AA70  SND_AssetBankGetLooping  (snd/snd_asset_bank.cpp:245)
 
-bool __cdecl SND_AssetBankGetLooping(SndAssetBankEntry *param_1)
+bool __cdecl SND_AssetBankGetLooping(SndAssetBankEntry *entry)
 
 {
-  return param_1->looping != '\0';
+  return entry->looping != '\0';
 }
 
 
 // 14274A9D0  SND_AssetBankGetFrameCount  (snd/snd_asset_bank.cpp:250)
 
-uint __cdecl SND_AssetBankGetFrameCount(SndAssetBankEntry *param_1)
+uint __cdecl SND_AssetBankGetFrameCount(SndAssetBankEntry *entry)
 
 {
-  return param_1->frameCount;
+  return entry->frameCount;
 }
 

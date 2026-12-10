@@ -3,7 +3,7 @@
 // 142C47FF0  hkDisplayAABB  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/shape/hkdisplayaabb.cpp:15)
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
-hkDisplayAABB * __thiscall hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this,hkAabb *param_1)
+hkDisplayAABB * __thiscall hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this,hkAabb *aabb)
 
 {
   ulong64 uVar1;
@@ -19,11 +19,11 @@ hkDisplayAABB * __thiscall hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this,hkAa
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x22];
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x23];
   this->_padding_ = (longlong)vftable;
-  uVar1 = (param_1->m_min).m_quad.m128_u64[1];
-  (this->m_minExtent).m_quad.m128_u64[0] = (param_1->m_min).m_quad.m128_u64[0];
+  uVar1 = (aabb->m_min).m_quad.m128_u64[1];
+  (this->m_minExtent).m_quad.m128_u64[0] = (aabb->m_min).m_quad.m128_u64[0];
   (this->m_minExtent).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_max).m_quad.m128_u64[1];
-  (this->m_maxExtent).m_quad.m128_u64[0] = (param_1->m_max).m_quad.m128_u64[0];
+  uVar1 = (aabb->m_max).m_quad.m128_u64[1];
+  (this->m_maxExtent).m_quad.m128_u64[0] = (aabb->m_max).m_quad.m128_u64[0];
   (this->m_maxExtent).m_quad.m128_u64[1] = uVar1;
   return this;
 }
@@ -33,7 +33,7 @@ hkDisplayAABB * __thiscall hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this,hkAa
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
 hkDisplayAABB * __thiscall
-hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this,hkVector4f *param_1,hkVector4f *param_2)
+hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this,hkVector4f *min,hkVector4f *max)
 
 {
   ulong64 uVar1;
@@ -49,11 +49,11 @@ hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this,hkVector4f *param_1,hkVector4f 
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x22];
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x23];
   this->_padding_ = (longlong)vftable;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_minExtent).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (min->m_quad).m128_u64[1];
+  (this->m_minExtent).m_quad.m128_u64[0] = (min->m_quad).m128_u64[0];
   (this->m_minExtent).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_maxExtent).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (max->m_quad).m128_u64[1];
+  (this->m_maxExtent).m_quad.m128_u64[0] = (max->m_quad).m128_u64[0];
   (this->m_maxExtent).m_quad.m128_u64[1] = uVar1;
   return this;
 }
@@ -84,17 +84,16 @@ hkDisplayAABB * __thiscall hkDisplayAABB::hkDisplayAABB(hkDisplayAABB *this)
 
 // 142C48CD0  setExtents  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/shape/hkdisplayaabb.cpp:31)
 
-void __thiscall
-hkDisplayAABB::setExtents(hkDisplayAABB *this,hkVector4f *param_1,hkVector4f *param_2)
+void __thiscall hkDisplayAABB::setExtents(hkDisplayAABB *this,hkVector4f *min,hkVector4f *max)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_minExtent).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (min->m_quad).m128_u64[1];
+  (this->m_minExtent).m_quad.m128_u64[0] = (min->m_quad).m128_u64[0];
   (this->m_minExtent).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_maxExtent).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (max->m_quad).m128_u64[1];
+  (this->m_maxExtent).m_quad.m128_u64[0] = (max->m_quad).m128_u64[0];
   (this->m_maxExtent).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -327,7 +326,7 @@ hkVector4f * __thiscall hkDisplayAABB::getMaxExtent(hkDisplayAABB *this)
 
 void __thiscall
 hkDisplayAABB::getWireframeGeometry
-          (hkDisplayAABB *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplayAABB *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   undefined1 auVar1 [16];
@@ -340,7 +339,7 @@ hkDisplayAABB::getWireframeGeometry
   uint uVar8;
   longlong lVar9;
   
-  uVar4 = param_1->m_capacityAndFlags & 0x3fffffff;
+  uVar4 = lines->m_capacityAndFlags & 0x3fffffff;
   if (uVar4 < 0x18) {
     uVar4 = uVar4 * 2;
     if (0x3ffffffe < uVar4) {
@@ -350,9 +349,9 @@ hkDisplayAABB::getWireframeGeometry
     if (0x18 < uVar4) {
       uVar8 = uVar4;
     }
-    hkArrayUtil::_reserve(param_2,param_1,uVar8,0x10);
+    hkArrayUtil::_reserve(a,lines,uVar8,0x10);
   }
-  param_1->m_size = 0x18;
+  lines->m_size = 0x18;
   auVar1 = *(undefined1 (*) [16])(this->m_minExtent).m_quad.m128_f32;
   auVar2 = *(undefined1 (*) [16])(this->m_maxExtent).m_quad.m128_f32;
   iVar6 = 0;
@@ -364,11 +363,11 @@ hkDisplayAABB::getWireframeGeometry
     if (0 < iVar5) {
       iVar6 = iVar6 + 2;
       auVar3 = vblendvps_avx(auVar1,auVar2,hkVector4fComparison_maskToComparison32._0_16_);
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar9) = auVar3;
       auVar3 = vblendvps_avx(auVar1,auVar2,
                              *(undefined1 (*) [16])
                               (hkVector4fComparison_maskToComparison32 + iVar5 * 4));
-      *(undefined1 (*) [16])((longlong)&param_1->m_data[1].m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data[1].m_quad + lVar9) = auVar3;
       lVar9 = lVar9 + 0x20;
     }
     iVar5 = iVar5 * 2;
@@ -379,11 +378,11 @@ hkDisplayAABB::getWireframeGeometry
     if (1 < (int)(uVar4 ^ 1)) {
       iVar6 = iVar6 + 2;
       auVar3 = vblendvps_avx(auVar1,auVar2,hkVector4fComparison_maskToComparison32._16_16_);
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar9) = auVar3;
       auVar3 = vblendvps_avx(auVar1,auVar2,
                              *(undefined1 (*) [16])
                               (hkVector4fComparison_maskToComparison32 + (int)((uVar4 ^ 1) * 4)));
-      *(undefined1 (*) [16])((longlong)&param_1->m_data[1].m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data[1].m_quad + lVar9) = auVar3;
       lVar9 = lVar9 + 0x20;
     }
     uVar4 = uVar4 * 2;
@@ -394,11 +393,11 @@ hkDisplayAABB::getWireframeGeometry
     if (2 < (int)(uVar4 ^ 2)) {
       iVar6 = iVar6 + 2;
       auVar3 = vblendvps_avx(auVar1,auVar2,hkVector4fComparison_maskToComparison32._32_16_);
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar9) = auVar3;
       auVar3 = vblendvps_avx(auVar1,auVar2,
                              *(undefined1 (*) [16])
                               (hkVector4fComparison_maskToComparison32 + (int)((uVar4 ^ 2) * 4)));
-      *(undefined1 (*) [16])((longlong)&param_1->m_data[1].m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data[1].m_quad + lVar9) = auVar3;
       lVar9 = lVar9 + 0x20;
     }
     uVar4 = uVar4 * 2;
@@ -408,11 +407,11 @@ hkDisplayAABB::getWireframeGeometry
     if (3 < (int)(uVar7 ^ 3)) {
       iVar6 = iVar6 + 2;
       auVar3 = vblendvps_avx(auVar1,auVar2,hkVector4fComparison_maskToComparison32._48_16_);
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar9) = auVar3;
       auVar3 = vblendvps_avx(auVar1,auVar2,
                              *(undefined1 (*) [16])
                               (hkVector4fComparison_maskToComparison32 + (int)((uVar7 ^ 3) * 4)));
-      *(undefined1 (*) [16])((longlong)&param_1->m_data[1].m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data[1].m_quad + lVar9) = auVar3;
       lVar9 = lVar9 + 0x20;
     }
     uVar7 = uVar7 * 2;
@@ -424,11 +423,11 @@ hkDisplayAABB::getWireframeGeometry
     if (4 < (int)(uVar4 ^ 4)) {
       iVar6 = iVar6 + 2;
       auVar3 = vblendvps_avx(auVar1,auVar2,hkVector4fComparison_maskToComparison32._64_16_);
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar9) = auVar3;
       auVar3 = vblendvps_avx(auVar1,auVar2,
                              *(undefined1 (*) [16])
                               (hkVector4fComparison_maskToComparison32 + (int)((uVar4 ^ 4) * 4)));
-      *(undefined1 (*) [16])((longlong)&param_1->m_data[1].m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data[1].m_quad + lVar9) = auVar3;
       lVar9 = lVar9 + 0x20;
     }
     uVar4 = uVar4 * 2;
@@ -438,11 +437,11 @@ hkDisplayAABB::getWireframeGeometry
     if (5 < (int)(uVar7 ^ 5)) {
       iVar6 = iVar6 + 2;
       auVar3 = vblendvps_avx(auVar1,auVar2,hkVector4fComparison_maskToComparison32._80_16_);
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar9) = auVar3;
       auVar3 = vblendvps_avx(auVar1,auVar2,
                              *(undefined1 (*) [16])
                               (hkVector4fComparison_maskToComparison32 + (int)((uVar7 ^ 5) * 4)));
-      *(undefined1 (*) [16])((longlong)&param_1->m_data[1].m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data[1].m_quad + lVar9) = auVar3;
       lVar9 = lVar9 + 0x20;
     }
     uVar7 = uVar7 * 2;
@@ -451,11 +450,11 @@ hkDisplayAABB::getWireframeGeometry
   do {
     if (6 < (int)(uVar8 ^ 6)) {
       auVar3 = vblendvps_avx(auVar1,auVar2,hkVector4fComparison_maskToComparison32._96_16_);
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar9) = auVar3;
       auVar3 = vblendvps_avx(auVar1,auVar2,
                              *(undefined1 (*) [16])
                               (hkVector4fComparison_maskToComparison32 + (int)((uVar8 ^ 6) * 4)));
-      *(undefined1 (*) [16])((longlong)&param_1->m_data[1].m_quad + lVar9) = auVar3;
+      *(undefined1 (*) [16])((longlong)&lines->m_data[1].m_quad + lVar9) = auVar3;
       lVar9 = lVar9 + 0x20;
     }
     uVar8 = uVar8 * 2;

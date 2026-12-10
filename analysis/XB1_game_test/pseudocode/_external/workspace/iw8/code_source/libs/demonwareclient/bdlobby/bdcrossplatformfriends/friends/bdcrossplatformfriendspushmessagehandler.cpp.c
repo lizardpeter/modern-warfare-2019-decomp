@@ -71,7 +71,7 @@ bdStructFixedSizeString<1020>::bdStructFixedSizeString<1020>(bdStructFixedSizeSt
 
 void __thiscall
 bdCrossPlatformFriendsPushMessageHandler::handlePushMessage
-          (bdCrossPlatformFriendsPushMessageHandler *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformFriendsPushMessageHandler *this,bdDemonataPushMessage *message)
 
 {
   bool bVar1;
@@ -87,19 +87,19 @@ bdCrossPlatformFriendsPushMessageHandler::handlePushMessage
   ulonglong uVar4;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_5c8;
-  pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+  pcVar2 = bdDemonataPushMessage::getSchema(message);
   pcVar2 = strstr(pcVar2,"InviteCreatedPushMessage");
   if (pcVar2 == (char *)0x0) {
-    pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+    pcVar2 = bdDemonataPushMessage::getSchema(message);
     pcVar2 = strstr(pcVar2,"InviteAcceptedPushMessage");
     if (pcVar2 == (char *)0x0) {
-      pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+      pcVar2 = bdDemonataPushMessage::getSchema(message);
       pcVar2 = strstr(pcVar2,"InviteRejectedPushMessage");
       if (pcVar2 == (char *)0x0) {
-        pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+        pcVar2 = bdDemonataPushMessage::getSchema(message);
         pcVar2 = strstr(pcVar2,"FriendshipRevokedPushMessage");
         if (pcVar2 == (char *)0x0) {
-          bdDemonataPushMessage::getSchema(param_1);
+          bdDemonataPushMessage::getSchema(message);
           bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformFriendsPushMessageHandler",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdcrossplatformfriendspushmessagehandler.cpp"
                        ,"bdCrossPlatformFriendsPushMessageHandler::handlePushMessage",0x47,
@@ -110,13 +110,13 @@ bdCrossPlatformFriendsPushMessageHandler::handlePushMessage
                     ((bdStructFixedSizeString<16> *)local_578);
           bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_578 + 0x18));
           bVar1 = bdCrossPlatformFriendsFriendshipRevokedPushMessage::initFromMessage
-                            ((bdCrossPlatformFriendsFriendshipRevokedPushMessage *)local_578,param_1
+                            ((bdCrossPlatformFriendsFriendshipRevokedPushMessage *)local_578,message
                             );
           if (bVar1) {
             (**(code **)((longlong)*this + 0x28))(this,local_578);
           }
           else {
-            bdDemonataPushMessage::getSchema(param_1);
+            bdDemonataPushMessage::getSchema(message);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformFriendsPushMessageHandler",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdcrossplatformfriendspushmessagehandler.cpp"
                          ,"bdCrossPlatformFriendsPushMessageHandler::handlePushMessage",0x42,
@@ -133,12 +133,12 @@ bdCrossPlatformFriendsPushMessageHandler::handlePushMessage
                   ((bdStructFixedSizeString<16> *)local_578);
         bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_578 + 0x18));
         bVar1 = bdCrossPlatformFriendsInviteRejectedPushMessage::initFromMessage
-                          ((bdCrossPlatformFriendsInviteRejectedPushMessage *)local_578,param_1);
+                          ((bdCrossPlatformFriendsInviteRejectedPushMessage *)local_578,message);
         if (bVar1) {
           (**(code **)((longlong)*this + 0x20))(this,local_578);
         }
         else {
-          bdDemonataPushMessage::getSchema(param_1);
+          bdDemonataPushMessage::getSchema(message);
           bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformFriendsPushMessageHandler",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdcrossplatformfriendspushmessagehandler.cpp"
                        ,"bdCrossPlatformFriendsPushMessageHandler::handlePushMessage",0x35,
@@ -155,12 +155,12 @@ bdCrossPlatformFriendsPushMessageHandler::handlePushMessage
                 ((bdStructFixedSizeString<16> *)local_578);
       bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_578 + 0x18));
       bVar1 = bdCrossPlatformFriendsInviteAcceptedPushMessage::initFromMessage
-                        ((bdCrossPlatformFriendsInviteAcceptedPushMessage *)local_578,param_1);
+                        ((bdCrossPlatformFriendsInviteAcceptedPushMessage *)local_578,message);
       if (bVar1) {
         (**(code **)((longlong)*this + 0x18))(this,local_578);
       }
       else {
-        bdDemonataPushMessage::getSchema(param_1);
+        bdDemonataPushMessage::getSchema(message);
         bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformFriendsPushMessageHandler",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdcrossplatformfriendspushmessagehandler.cpp"
                      ,"bdCrossPlatformFriendsPushMessageHandler::handlePushMessage",0x28,
@@ -193,12 +193,12 @@ bdCrossPlatformFriendsPushMessageHandler::handlePushMessage
     memcpy(local_438 + 0x10,"",_Size);
     local_438[_Size + 0x10] = 0;
     bVar1 = bdCrossPlatformFriendsInviteCreatedPushMessage::initFromMessage
-                      ((bdCrossPlatformFriendsInviteCreatedPushMessage *)local_518,param_1);
+                      ((bdCrossPlatformFriendsInviteCreatedPushMessage *)local_518,message);
     if (bVar1) {
       (**(code **)((longlong)*this + 0x10))(this,local_518);
     }
     else {
-      bdDemonataPushMessage::getSchema(param_1);
+      bdDemonataPushMessage::getSchema(message);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformFriendsPushMessageHandler",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdcrossplatformfriendspushmessagehandler.cpp"
                    ,"bdCrossPlatformFriendsPushMessageHandler::handlePushMessage",0x1b,
@@ -242,12 +242,12 @@ bdStructFixedSizeString<1020>::~bdStructFixedSizeString<1020>(bdStructFixedSizeS
 // 1435C9C60  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<16> * __thiscall
-bdStructFixedSizeString<16>::operator=(bdStructFixedSizeString<16> *this,char *param_1)
+bdStructFixedSizeString<16>::operator=(bdStructFixedSizeString<16> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -265,12 +265,12 @@ bdStructFixedSizeString<16>::operator=(bdStructFixedSizeString<16> *this,char *p
 // 1435C9D30  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<1020> * __thiscall
-bdStructFixedSizeString<1020>::operator=(bdStructFixedSizeString<1020> *this,char *param_1)
+bdStructFixedSizeString<1020>::operator=(bdStructFixedSizeString<1020> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x3fd);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x3fd);
   if (0x3fc < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -343,12 +343,12 @@ bdCrossPlatformFriendsInviteCreatedPushMessage::bdCrossPlatformFriendsInviteCrea
 
 // 1435C9E00  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<16>::copy(bdStructFixedSizeString<16> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<16>::copy(bdStructFixedSizeString<16> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -365,13 +365,12 @@ void __thiscall bdStructFixedSizeString<16>::copy(bdStructFixedSizeString<16> *t
 
 // 1435C9EC0  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall
-bdStructFixedSizeString<1020>::copy(bdStructFixedSizeString<1020> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<1020>::copy(bdStructFixedSizeString<1020> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x3fd);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x3fd);
   if (0x3fc < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -393,15 +392,15 @@ bdStructFixedSizeString<1020>::copy(bdStructFixedSizeString<1020> *this,char *pa
 
 bool __thiscall
 bdCrossPlatformFriendsInviteCreatedPushMessage::initFromMessage
-          (bdCrossPlatformFriendsInviteCreatedPushMessage *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformFriendsInviteCreatedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   longlong lVar1;
   bool bVar2;
-  bdUserAccountID *pbVar3;
-  bdUserDetails *pbVar4;
-  ulonglong uVar5;
-  size_t sVar7;
+  bdUserAccountID *other;
+  bdUserDetails *other_00;
+  ulonglong uVar3;
+  size_t sVar5;
   bdStructFixedSizeString<1020> *_Dst;
   undefined1 auStackY_5d8 [32];
   ulong64 local_598;
@@ -413,12 +412,12 @@ bdCrossPlatformFriendsInviteCreatedPushMessage::initFromMessage
   bdUserDetails local_4c8;
   char local_438 [1024];
   ulonglong local_38;
-  ulonglong uVar6;
+  ulonglong uVar4;
   
   local_550 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_5d8;
   bdJSONDeserializer::bdJSONDeserializer(&local_570);
-  bVar2 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_570);
+  bVar2 = bdDemonataPushMessage::getBodyAsJSON(message,&local_570);
   if (!bVar2) goto LAB_1435cafbc;
   local_4c8._16_8_ = 0;
   local_4c8._24_8_ = 0;
@@ -426,21 +425,21 @@ bdCrossPlatformFriendsInviteCreatedPushMessage::initFromMessage
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar6 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar5 = uVar6 + 1;
-    lVar1 = uVar6 - 0x17;
-    uVar6 = uVar5;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 - 0x17;
+    uVar4 = uVar3;
   } while (local_4c8.m_accountType[lVar1] != '\0');
   if (this != (bdCrossPlatformFriendsInviteCreatedPushMessage *)0x0) {
-    sVar7 = 0x10;
-    if (uVar5 < 0x10) {
-      sVar7 = uVar5;
+    sVar5 = 0x10;
+    if (uVar3 < 0x10) {
+      sVar5 = uVar3;
     }
-    memcpy(this,&local_4c8.field_0x10,sVar7);
-    (this->m_context).m_buffer[sVar7] = '\0';
+    memcpy(this,&local_4c8.field_0x10,sVar5);
+    (this->m_context).m_buffer[sVar5] = '\0';
   }
-  if (0x10 < uVar5) {
+  if (0x10 < uVar3) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<16>::copy",0x56,
@@ -470,14 +469,14 @@ bdCrossPlatformFriendsInviteCreatedPushMessage::initFromMessage
       bVar2 = bdJSONDeserializer::getString(&local_590,"message",local_438,0x3fd);
       if (!bVar2) goto LAB_1435cafae;
     }
-    pbVar3 = bdUserAccountID::bdUserAccountID
-                       ((bdUserAccountID *)local_548,&local_598,&local_4c8.field_0x10);
-    bdUserAccountID::operator=(&this->m_invitingUser,pbVar3);
+    other = bdUserAccountID::bdUserAccountID
+                      ((bdUserAccountID *)local_548,&local_598,&local_4c8.field_0x10);
+    bdUserAccountID::operator=(&this->m_invitingUser,other);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_548 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_548 + 0x38));
-    pbVar4 = bdUserDetails::bdUserDetails
-                       ((bdUserDetails *)local_548,&local_598,&local_4c8.field_0x10);
-    bdUserDetails::operator=(&this->m_invitingUserDetails,pbVar4);
+    other_00 = bdUserDetails::bdUserDetails
+                         ((bdUserDetails *)local_548,&local_598,&local_4c8.field_0x10);
+    bdUserDetails::operator=(&this->m_invitingUserDetails,other_00);
     bdUserDetails::~bdUserDetails(&local_4c8);
     bdReferencable::~bdReferencable((bdReferencable *)&local_4c8);
     bdUserDetails::setUsernameWithOptionalHash
@@ -486,21 +485,21 @@ bdCrossPlatformFriendsInviteCreatedPushMessage::initFromMessage
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    uVar6 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar5 = uVar6 + 1;
-      lVar1 = uVar6 + 1;
-      uVar6 = uVar5;
+      uVar3 = uVar4 + 1;
+      lVar1 = uVar4 + 1;
+      uVar4 = uVar3;
     } while (local_438[lVar1] != '\0');
     if (_Dst != (bdStructFixedSizeString<1020> *)0x0) {
-      sVar7 = 0x3fc;
-      if (uVar5 < 0x3fc) {
-        sVar7 = uVar5;
+      sVar5 = 0x3fc;
+      if (uVar3 < 0x3fc) {
+        sVar5 = uVar3;
       }
-      memcpy(_Dst,local_438,sVar7);
-      _Dst->m_buffer[sVar7] = '\0';
+      memcpy(_Dst,local_438,sVar5);
+      _Dst->m_buffer[sVar5] = '\0';
     }
-    if (0x3fc < uVar5) {
+    if (0x3fc < uVar3) {
       bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                      ,"bdStructFixedSizeString<1020>::copy",0x56,
@@ -587,13 +586,13 @@ bdCrossPlatformFriendsInviteAcceptedPushMessage::bdCrossPlatformFriendsInviteAcc
 
 bool __thiscall
 bdCrossPlatformFriendsInviteAcceptedPushMessage::initFromMessage
-          (bdCrossPlatformFriendsInviteAcceptedPushMessage *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformFriendsInviteAcceptedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   longlong lVar1;
   bool bVar2;
-  bdUserAccountID *pbVar3;
-  ulonglong uVar4;
+  bdUserAccountID *other;
+  ulonglong uVar3;
   size_t _Size;
   undefined1 auStackY_118 [32];
   ulong64 local_d8;
@@ -604,12 +603,12 @@ bdCrossPlatformFriendsInviteAcceptedPushMessage::initFromMessage
   char local_38 [8];
   ulonglong local_30;
   ulonglong local_28;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   local_90 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
   bdJSONDeserializer::bdJSONDeserializer(&local_b0);
-  bVar2 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_b0);
+  bVar2 = bdDemonataPushMessage::getBodyAsJSON(message,&local_b0);
   if (!bVar2) goto LAB_1435cab28;
   local_38[0] = '\0';
   local_38[1] = '\0';
@@ -624,21 +623,21 @@ bdCrossPlatformFriendsInviteAcceptedPushMessage::initFromMessage
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while (local_38[lVar1] != '\0');
   if (this != (bdCrossPlatformFriendsInviteAcceptedPushMessage *)0x0) {
     _Size = 0x10;
-    if (uVar4 < 0x10) {
-      _Size = uVar4;
+    if (uVar3 < 0x10) {
+      _Size = uVar3;
     }
     memcpy(this,local_38,_Size);
     (this->m_context).m_buffer[_Size] = '\0';
   }
-  if (0x10 < uVar4) {
+  if (0x10 < uVar3) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<16>::copy",0x56,
@@ -672,8 +671,8 @@ bdCrossPlatformFriendsInviteAcceptedPushMessage::initFromMessage
 LAB_1435caae3:
       bVar2 = false;
     }
-    pbVar3 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,&local_d8,local_38);
-    bdUserAccountID::operator=(&this->m_acceptingUser,pbVar3);
+    other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,&local_d8,local_38);
+    bdUserAccountID::operator=(&this->m_acceptingUser,other);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
   }
@@ -731,13 +730,13 @@ bdCrossPlatformFriendsInviteRejectedPushMessage::bdCrossPlatformFriendsInviteRej
 
 bool __thiscall
 bdCrossPlatformFriendsInviteRejectedPushMessage::initFromMessage
-          (bdCrossPlatformFriendsInviteRejectedPushMessage *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformFriendsInviteRejectedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   longlong lVar1;
   bool bVar2;
-  bdUserAccountID *pbVar3;
-  ulonglong uVar4;
+  bdUserAccountID *other;
+  ulonglong uVar3;
   size_t _Size;
   undefined1 auStackY_118 [32];
   ulong64 local_d8;
@@ -748,12 +747,12 @@ bdCrossPlatformFriendsInviteRejectedPushMessage::initFromMessage
   char local_38 [8];
   ulonglong local_30;
   ulonglong local_28;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   local_90 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
   bdJSONDeserializer::bdJSONDeserializer(&local_b0);
-  bVar2 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_b0);
+  bVar2 = bdDemonataPushMessage::getBodyAsJSON(message,&local_b0);
   if (!bVar2) goto LAB_1435cb318;
   local_38[0] = '\0';
   local_38[1] = '\0';
@@ -768,21 +767,21 @@ bdCrossPlatformFriendsInviteRejectedPushMessage::initFromMessage
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while (local_38[lVar1] != '\0');
   if (this != (bdCrossPlatformFriendsInviteRejectedPushMessage *)0x0) {
     _Size = 0x10;
-    if (uVar4 < 0x10) {
-      _Size = uVar4;
+    if (uVar3 < 0x10) {
+      _Size = uVar3;
     }
     memcpy(this,local_38,_Size);
     (this->m_context).m_buffer[_Size] = '\0';
   }
-  if (0x10 < uVar4) {
+  if (0x10 < uVar3) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<16>::copy",0x56,
@@ -816,8 +815,8 @@ bdCrossPlatformFriendsInviteRejectedPushMessage::initFromMessage
 LAB_1435cb2d3:
       bVar2 = false;
     }
-    pbVar3 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,&local_d8,local_38);
-    bdUserAccountID::operator=(&this->m_rejectingUser,pbVar3);
+    other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,&local_d8,local_38);
+    bdUserAccountID::operator=(&this->m_rejectingUser,other);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
   }
@@ -876,13 +875,13 @@ bdCrossPlatformFriendsFriendshipRevokedPushMessage
 
 bool __thiscall
 bdCrossPlatformFriendsFriendshipRevokedPushMessage::initFromMessage
-          (bdCrossPlatformFriendsFriendshipRevokedPushMessage *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformFriendsFriendshipRevokedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   longlong lVar1;
   bool bVar2;
-  bdUserAccountID *pbVar3;
-  ulonglong uVar4;
+  bdUserAccountID *other;
+  ulonglong uVar3;
   size_t _Size;
   undefined1 auStackY_118 [32];
   ulong64 local_d8;
@@ -893,12 +892,12 @@ bdCrossPlatformFriendsFriendshipRevokedPushMessage::initFromMessage
   char local_38 [8];
   ulonglong local_30;
   ulonglong local_28;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   local_90 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
   bdJSONDeserializer::bdJSONDeserializer(&local_b0);
-  bVar2 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_b0);
+  bVar2 = bdDemonataPushMessage::getBodyAsJSON(message,&local_b0);
   if (!bVar2) goto LAB_1435ca848;
   local_38[0] = '\0';
   local_38[1] = '\0';
@@ -913,21 +912,21 @@ bdCrossPlatformFriendsFriendshipRevokedPushMessage::initFromMessage
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while (local_38[lVar1] != '\0');
   if (this != (bdCrossPlatformFriendsFriendshipRevokedPushMessage *)0x0) {
     _Size = 0x10;
-    if (uVar4 < 0x10) {
-      _Size = uVar4;
+    if (uVar3 < 0x10) {
+      _Size = uVar3;
     }
     memcpy(this,local_38,_Size);
     (this->m_context).m_buffer[_Size] = '\0';
   }
-  if (0x10 < uVar4) {
+  if (0x10 < uVar3) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<16>::copy",0x56,
@@ -961,8 +960,8 @@ bdCrossPlatformFriendsFriendshipRevokedPushMessage::initFromMessage
 LAB_1435ca803:
       bVar2 = false;
     }
-    pbVar3 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,&local_d8,local_38);
-    bdUserAccountID::operator=(&this->m_revokingUser,pbVar3);
+    other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,&local_d8,local_38);
+    bdUserAccountID::operator=(&this->m_revokingUser,other);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
   }

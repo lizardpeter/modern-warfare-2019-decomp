@@ -6,7 +6,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkDisplayMesh * __thiscall hkDisplayMesh::hkDisplayMesh(hkDisplayMesh *this,hkMeshBody *param_1)
+hkDisplayMesh * __thiscall hkDisplayMesh::hkDisplayMesh(hkDisplayMesh *this,hkMeshBody *mesh)
 
 {
   undefined1 auStack_1a8 [32];
@@ -28,14 +28,14 @@ hkDisplayMesh * __thiscall hkDisplayMesh::hkDisplayMesh(hkDisplayMesh *this,hkMe
   *(__m128 *)&this->field_0x50 = g_vectorfConstants[0x22];
   *(__m128 *)&this->field_0x60 = g_vectorfConstants[0x23];
   *(undefined ***)this = vftable;
-  (this->m_mesh).m_ptr = param_1;
-  if (param_1 != (hkMeshBody *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_mesh).m_ptr = mesh;
+  if (mesh != (hkMeshBody *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)mesh);
   }
   *(undefined8 *)&this->m_meshAsTagfile = 0;
   *(undefined4 *)&(this->m_meshAsTagfile).field_0x8 = 0;
   *(undefined4 *)&(this->m_meshAsTagfile).field_0xc = 0x80000000;
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,&local_148);
+  (**(code **)(*(longlong *)mesh + 0x20))(mesh,&local_148);
   hkMatrixDecompositionImpl<float>::decomposeMatrix(&local_148,(Decomposition *)&local_108);
   hkRotationImpl<float>::set(&local_188,local_f8);
   *(undefined8 *)&this->field_0x30 = local_188._0_8_;
@@ -72,7 +72,7 @@ void __thiscall hkDisplayMesh::buildGeometry(hkDisplayMesh *this)
 
 void __thiscall
 hkDisplayMesh::getWireframeGeometry
-          (hkDisplayMesh *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplayMesh *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   return;

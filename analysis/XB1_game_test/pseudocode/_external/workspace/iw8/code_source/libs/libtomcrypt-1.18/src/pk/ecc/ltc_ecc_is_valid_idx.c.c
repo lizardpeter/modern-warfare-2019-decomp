@@ -2,7 +2,7 @@
 
 // 143A94360  ltc_ecc_is_valid_idx  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/ecc/ltc_ecc_is_valid_idx.c:29)
 
-int __cdecl ltc_ecc_is_valid_idx(int param_1)
+int __cdecl ltc_ecc_is_valid_idx(int n)
 
 {
   ltc_ecc_set_type *plVar1;
@@ -14,7 +14,7 @@ int __cdecl ltc_ecc_is_valid_idx(int param_1)
     iVar2 = iVar2 + 1;
     plVar1 = plVar1 + 1;
   } while (plVar1->size != 0);
-  if ((-2 < param_1) && (param_1 < iVar2)) {
+  if ((-2 < n) && (n < iVar2)) {
     return 1;
   }
   return 0;

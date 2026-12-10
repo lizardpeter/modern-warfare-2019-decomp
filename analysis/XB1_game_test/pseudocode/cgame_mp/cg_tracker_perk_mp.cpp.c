@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -165,25 +165,25 @@ void __cdecl CG_TrackerPerk_OnInitGame(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_TrackerPerk_ProcessNoteTrack(LocalClientNum_t param_1,int param_2,XAnimNotify *param_3)
+CG_TrackerPerk_ProcessNoteTrack(LocalClientNum_t localClientNum,int entNum,XAnimNotify *notify)
 
 {
   bool bVar1;
   bool bVar2;
   dvar_t *pdVar3;
   int iVar4;
-  char *pcVar5;
-  cg_t *pcVar6;
+  char *s0;
+  cg_t *pcVar5;
   
   pdVar3 = DCONST_DVARBOOL_perk_trackerPro_useFootStepNotetracks;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",0x30
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( LOCAL_CLIENT_COUNT )",
                        "localClientNum doesn\'t index LOCAL_CLIENT_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_3 == (XAnimNotify *)0x0) {
+  if (notify == (XAnimNotify *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",0x31
                        ,ASSERT_TYPE_ASSERT,"(notify)","%s");
@@ -195,35 +195,36 @@ CG_TrackerPerk_ProcessNoteTrack(LocalClientNum_t param_1,int param_2,XAnimNotify
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_perk_trackerPro_useFootStepNotetracks);
   if ((pdVar3->current).enabled != false) {
-    if (param_2 < 0) {
+    if (entNum < 0) {
       return;
     }
     iVar4 = ComCharacterLimits::GetCharacterMaxCount();
-    if (param_2 < iVar4) {
-      pcVar5 = SL_ConvertToString(param_3->noteName);
-      iVar4 = I_stricmp(pcVar5,"footstep_right_large");
-      if ((iVar4 == 0) || (iVar4 = I_stricmp(pcVar5,"footstep_right_small"), iVar4 == 0)) {
+    if (entNum < iVar4) {
+      s0 = SL_ConvertToString(notify->noteName);
+      iVar4 = I_stricmp(s0,"footstep_right_large");
+      if ((iVar4 == 0) || (iVar4 = I_stricmp(s0,"footstep_right_small"), iVar4 == 0)) {
         bVar1 = true;
       }
       else {
         bVar1 = false;
       }
-      iVar4 = I_stricmp(pcVar5,"footstep_left_large");
-      if ((iVar4 == 0) || (iVar4 = I_stricmp(pcVar5,"footstep_left_small"), iVar4 == 0)) {
+      iVar4 = I_stricmp(s0,"footstep_left_large");
+      if ((iVar4 == 0) || (iVar4 = I_stricmp(s0,"footstep_left_small"), iVar4 == 0)) {
         bVar2 = true;
       }
       else {
         bVar2 = false;
       }
       if ((bVar1) || (bVar2)) {
-        pcVar6 = CG_GetLocalClientGlobals(param_1);
-        iVar4 = pcVar6->time;
+        pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+        iVar4 = pcVar5->time;
         if (bVar2) {
-          s_footstepTrackingFXInfoList[(int)param_1][param_2].lastLeftFootStepNoteTrackTime = iVar4;
+          s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastLeftFootStepNoteTrackTime =
+               iVar4;
         }
         if (bVar1) {
-          s_footstepTrackingFXInfoList[(int)param_1][param_2].lastRightFootStepNoteTrackTime = iVar4
-          ;
+          s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastRightFootStepNoteTrackTime =
+               iVar4;
         }
       }
       return;
@@ -268,13 +269,14 @@ CG_TrackerPerk_ProcessNoteTrack(LocalClientNum_t param_1,int param_2,XAnimNotify
 
 bool __cdecl
 CG_TrackerPerk_FindGround
-          (LocalClientNum_t param_1,int param_2,bool param_3,vec3_t *param_4,vec3_t *param_5)
+          (LocalClientNum_t localClientNum,int entNum,bool isInAir,vec3_t *fxPos,
+          vec3_t *outGroundPos)
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
-  CgHandler *pCVar3;
-  float fVar4;
+  CgHandler *handler;
+  float fVar3;
   undefined1 auStackY_198 [32];
   vec3_t local_138;
   vec3_t local_128;
@@ -284,10 +286,10 @@ CG_TrackerPerk_FindGround
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_198;
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pCVar3 = CgHandler::getHandler(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  handler = CgHandler::getHandler(localClientNum);
   WorldUpReferenceFrame::WorldUpReferenceFrame
-            (&local_108,&pcVar2->predictedPlayerState,(BgHandler *)pCVar3);
+            (&local_108,&pcVar2->predictedPlayerState,(BgHandler *)handler);
   WorldUpReferenceFrame::GetUpVector(&local_108,&local_118);
   pdVar1 = DCONST_DVARFLT_perk_trackerPro_groundtraceDist;
   if (DCONST_DVARFLT_perk_trackerPro_groundtraceDist == (dvar_t *)0x0) {
@@ -296,30 +298,30 @@ CG_TrackerPerk_FindGround
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_perk_trackerPro_groundtraceDist);
-  fVar4 = -(pdVar1->current).value;
-  local_138.v[0] = local_118.v[0] * 5.0 + param_4->v[0];
-  local_138.v[1] = local_118.v[1] * 5.0 + param_4->v[1];
-  local_138.v[2] = local_118.v[2] * 5.0 + param_4->v[2];
-  local_128.v[0] = fVar4 * local_118.v[0] + param_4->v[0];
-  local_128.v[1] = fVar4 * local_118.v[1] + param_4->v[1];
-  local_128.v[2] = fVar4 * local_118.v[2] + param_4->v[2];
-  if (((!param_3) &&
+  fVar3 = -(pdVar1->current).value;
+  local_138.v[0] = local_118.v[0] * 5.0 + fxPos->v[0];
+  local_138.v[1] = local_118.v[1] * 5.0 + fxPos->v[1];
+  local_138.v[2] = local_118.v[2] * 5.0 + fxPos->v[2];
+  local_128.v[0] = fVar3 * local_118.v[0] + fxPos->v[0];
+  local_128.v[1] = fVar3 * local_118.v[1] + fxPos->v[1];
+  local_128.v[2] = fVar3 * local_118.v[2] + fxPos->v[2];
+  if (((!isInAir) &&
       (PhysicsQuery_LegacyTrace
-                 (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,&local_d8,&local_138,&local_128,
-                  &bounds_origin,param_2,0,0x10491,1,(uchar *)0x0,All), local_d8.startsolid == false
-      )) && (local_d8.fraction < 1.0)) {
-    param_5->v[0] = (local_128.v[0] - local_138.v[0]) * local_d8.fraction + local_138.v[0];
-    param_5->v[1] = (local_128.v[1] - local_138.v[1]) * local_d8.fraction + local_138.v[1];
-    param_5->v[2] = (local_128.v[2] - local_138.v[2]) * local_d8.fraction + local_138.v[2];
+                 (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,&local_d8,&local_138,
+                  &local_128,&bounds_origin,entNum,0,0x10491,1,(uchar *)0x0,All),
+      local_d8.startsolid == false)) && (local_d8.fraction < 1.0)) {
+    outGroundPos->v[0] = (local_128.v[0] - local_138.v[0]) * local_d8.fraction + local_138.v[0];
+    outGroundPos->v[1] = (local_128.v[1] - local_138.v[1]) * local_d8.fraction + local_138.v[1];
+    outGroundPos->v[2] = (local_128.v[2] - local_138.v[2]) * local_d8.fraction + local_138.v[2];
     return true;
   }
   pdVar1 = DCONST_DVARFLT_perk_trackerPro_fxSpawnDistanceFromAnkleInAir;
   if (DCONST_DVARFLT_perk_trackerPro_fxSpawnDistanceFromAnkleInAir != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_perk_trackerPro_fxSpawnDistanceFromAnkleInAir);
-    fVar4 = -(pdVar1->current).value;
-    param_5->v[0] = fVar4 * local_118.v[0] + param_4->v[0];
-    param_5->v[1] = fVar4 * local_118.v[1] + param_4->v[1];
-    param_5->v[2] = fVar4 * local_118.v[2] + param_4->v[2];
+    fVar3 = -(pdVar1->current).value;
+    outGroundPos->v[0] = fVar3 * local_118.v[0] + fxPos->v[0];
+    outGroundPos->v[1] = fVar3 * local_118.v[1] + fxPos->v[1];
+    outGroundPos->v[2] = fVar3 * local_118.v[2] + fxPos->v[2];
     return false;
   }
                     /* WARNING: Subroutine does not return */
@@ -377,7 +379,7 @@ CG_TrackerPerk_FindGround
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t localClientNum,int entNum)
 
 {
   short sVar1;
@@ -395,21 +397,21 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
   int iVar11;
   CgMLGCameraManager *this_01;
   characterInfo_t *pcVar12;
-  centity_t *pcVar13;
-  centity_t *pcVar14;
-  OmnvarData *pOVar15;
-  OmnvarDef *pOVar16;
-  dvar_t *pdVar17;
-  FXRegisteredDef *pFVar18;
-  longlong lVar19;
-  char *pcVar20;
-  DObj *pDVar21;
-  FXRegisteredDef *pFVar22;
-  vec3_t *pvVar23;
-  scr_string_t sVar24;
-  uint uVar25;
-  float fVar26;
-  float fVar27;
+  centity_t *cent;
+  centity_t *pose;
+  OmnvarData *pOVar13;
+  OmnvarDef *pOVar14;
+  dvar_t *pdVar15;
+  FXRegisteredDef *pFVar16;
+  longlong lVar17;
+  char *dvarName;
+  DObj *obj;
+  FXRegisteredDef *def;
+  vec3_t *pvVar18;
+  scr_string_t tagName;
+  uint uVar19;
+  float fVar20;
+  float fVar21;
   undefined1 auStackY_198 [32];
   vec3_t local_140;
   vec3_t local_130;
@@ -431,20 +433,20 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
   
   local_118 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",0x8a
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( LOCAL_CLIENT_COUNT )",
                        "localClientNum doesn\'t index LOCAL_CLIENT_COUNT\n\t%i not in [0, %i)");
   }
-  if ((uint)cls.maxClients <= (uint)param_2) {
+  if ((uint)cls.maxClients <= (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",0x8b
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( cls.maxClients )",
                        "entNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -458,16 +460,16 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
                        "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                       );
   }
-  pcVar3 = cg_t::ms_cgArray[(int)param_1];
+  pcVar3 = cg_t::ms_cgArray[(int)localClientNum];
   iVar11 = (pcVar3->predictedPlayerState).clientNum;
   if (pcVar3->m_isMLGSpectator != false) {
     this = pcVar3->m_mlgSpectatorPtr;
-    bVar6 = CgMLGSpectator::IsTetheredToPlayer(this,param_1);
+    bVar6 = CgMLGSpectator::IsTetheredToPlayer(this,localClientNum);
     if (!bVar6) {
       return;
     }
     this_01 = CgMLGSpectator::GetCameraManager(this);
-    iVar11 = CgMLGCameraManager::GetFocusedPlayer(this_01,param_1);
+    iVar11 = CgMLGCameraManager::GetFocusedPlayer(this_01,localClientNum);
   }
   if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -476,36 +478,36 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                       );
   }
-  this_00 = CgStatic::ms_cgameStaticsArray[(int)param_1];
+  this_00 = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
   pcVar12 = CgStatic::GetCharacterInfo(this_00,iVar11);
   if (pcVar12 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",0x9f
                        ,ASSERT_TYPE_ASSERT,"(localPlayerCharInfo)","%s");
   }
-  _local_100 = CgStatic::GetCharacterInfo(this_00,param_2);
+  _local_100 = CgStatic::GetCharacterInfo(this_00,entNum);
   if ((characterInfo_t *)_local_100 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",0xa2
                        ,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  pcVar13 = CG_GetEntity(param_1,param_2);
-  pdVar17 = DCONST_DVARBOOL_perk_trackerPro_suppressLinkedPlayers;
-  if (pcVar13 == (centity_t *)0x0) {
+  cent = CG_GetEntity(localClientNum,entNum);
+  pdVar15 = DCONST_DVARBOOL_perk_trackerPro_suppressLinkedPlayers;
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",0xa5
                        ,ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -519,7 +521,7 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  if (pcVar13 == (centity_t *)0xfffffffffffffe70) {
+  if (cent == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4,
                        ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
@@ -533,28 +535,27 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_perk_trackerPro_suppressLinkedPlayers);
-  if (((pdVar17->current).enabled != false) && ((pcVar13->nextState).clientLinkInfo.parentId != 0))
-  {
+  if (((pdVar15->current).enabled != false) && ((cent->nextState).clientLinkInfo.parentId != 0)) {
     return;
   }
-  bVar6 = CG_GameInterface_ShouldSkipTrackerUpdateForEntity(param_1,param_2);
+  bVar6 = CG_GameInterface_ShouldSkipTrackerUpdateForEntity(localClientNum,entNum);
   if (bVar6) {
     return;
   }
-  CG_GetPoseOrigin(&pcVar13->pose,&local_140);
+  CG_GetPoseOrigin(&cent->pose,&local_140);
   local_f0._0_8_ = *(undefined8 *)&(pcVar3->refdef).viewOffset;
   local_f0.v[2] = (pcVar3->refdef).viewOffset.v[2];
   if (pcVar3->m_isMLGSpectator != false) {
-    pcVar14 = CG_GetEntity(param_1,iVar11);
-    if (pcVar14 == (centity_t *)0x0) {
+    pose = CG_GetEntity(localClientNum,iVar11);
+    if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",
                          0xcc,ASSERT_TYPE_ASSERT,"(localCent)","%s");
     }
-    CG_GetPoseOrigin(&pcVar14->pose,&local_f0);
+    CG_GetPoseOrigin(&pose->pose,&local_f0);
   }
-  pdVar17 = DCONST_DVARFLT_perk_trackerPro_maxDistance;
-  fVar27 = (local_140.v[1] - local_f0.v[1]) * (local_140.v[1] - local_f0.v[1]) +
+  pdVar15 = DCONST_DVARFLT_perk_trackerPro_maxDistance;
+  fVar21 = (local_140.v[1] - local_f0.v[1]) * (local_140.v[1] - local_f0.v[1]) +
            (local_140.v[0] - local_f0.v[0]) * (local_140.v[0] - local_f0.v[0]) +
            (local_140.v[2] - local_f0.v[2]) * (local_140.v[2] - local_f0.v[2]);
   if (DCONST_DVARFLT_perk_trackerPro_maxDistance == (dvar_t *)0x0) {
@@ -563,17 +564,17 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_perk_trackerPro_maxDistance);
-  if (fVar27 <= (pdVar17->current).value * (pdVar17->current).value) {
-    bVar6 = CG_IsCharacterInAir((characterInfo_t *)_local_100,pcVar13);
+  if (fVar21 <= (pdVar15->current).value * (pdVar15->current).value) {
+    bVar6 = CG_IsCharacterInAir((characterInfo_t *)_local_100,cent);
     iVar11 = pcVar3->time;
     bVar7 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_perk_trackerPro_useFootStepNotetracks,
                        "perk_trackerPro_useFootStepNotetracks");
     if (bVar7) {
-      if (s_footstepTrackingFXInfoList[(int)param_1][param_2].lastLeftFootStepNoteTrackTime < iVar11
-         ) {
-        if (s_footstepTrackingFXInfoList[(int)param_1][param_2].lastRightFootStepNoteTrackTime <
-            iVar11) goto LAB_141f1240b;
+      if (s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastLeftFootStepNoteTrackTime <
+          iVar11) {
+        if (s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastRightFootStepNoteTrackTime
+            < iVar11) goto LAB_141f1240b;
         bVar7 = false;
       }
       else {
@@ -581,50 +582,50 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
       }
     }
     else {
-      if (s_footstepTrackingFXInfoList[(int)param_1][param_2].playedFirstFX != false) {
+      if (s_footstepTrackingFXInfoList[(int)localClientNum][entNum].playedFirstFX != false) {
         if (bVar6) {
-          pcVar20 = "perk_trackerPro_fxGapDistanceAir";
-          pdVar17 = DCONST_DVARFLT_perk_trackerPro_fxGapDistanceAir;
+          dvarName = "perk_trackerPro_fxGapDistanceAir";
+          pdVar15 = DCONST_DVARFLT_perk_trackerPro_fxGapDistanceAir;
         }
         else {
-          pcVar20 = "perk_trackerPro_fxGapDistanceGround";
-          pdVar17 = DCONST_DVARFLT_perk_trackerPro_fxGapDistanceGround;
+          dvarName = "perk_trackerPro_fxGapDistanceGround";
+          pdVar15 = DCONST_DVARFLT_perk_trackerPro_fxGapDistanceGround;
         }
-        fVar26 = Dvar_GetFloat_Internal_DebugName(pdVar17,pcVar20);
-        fVar27 = local_140.v[0] -
-                 s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFXPlayPos.v[0];
+        fVar20 = Dvar_GetFloat_Internal_DebugName(pdVar15,dvarName);
+        fVar21 = local_140.v[0] -
+                 s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFXPlayPos.v[0];
         fVar4 = local_140.v[1] -
-                s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFXPlayPos.v[1];
+                s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFXPlayPos.v[1];
         fVar5 = local_140.v[2] -
-                s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFXPlayPos.v[2];
-        if (fVar27 * fVar27 + fVar4 * fVar4 + fVar5 * fVar5 < fVar26 * fVar26) goto LAB_141f1240b;
+                s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFXPlayPos.v[2];
+        if (fVar21 * fVar21 + fVar4 * fVar4 + fVar5 * fVar5 < fVar20 * fVar20) goto LAB_141f1240b;
       }
-      bVar7 = s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFootWasLeft == false;
+      bVar7 = s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFootWasLeft == false;
     }
-    if (0x9e4 < (uint)param_2) {
+    if (0x9e4 < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar25 = param_1 * 0x9e5 + param_2;
-    if (0x13c9 < uVar25) {
+    uVar19 = localClientNum * 0x9e5 + entNum;
+    if (0x13c9 < uVar19) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar1 = clientObjMap[(int)uVar25];
+    sVar1 = clientObjMap[(int)uVar19];
     if (sVar1 == 0) {
-      pDVar21 = (DObj *)0x0;
+      obj = (DObj *)0x0;
     }
     else {
       if (s_objCount <= (uint)(int)sVar1) {
@@ -634,46 +635,46 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar21 = (DObj *)(s_objBuf + (uint)(int)sVar1);
+      obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
     }
-    sVar24 = scr_const.j_ankle_le;
+    tagName = scr_const.j_ankle_le;
     if (bVar7 == false) {
-      sVar24 = scr_const.j_ankle_ri;
+      tagName = scr_const.j_ankle_ri;
     }
-    iVar11 = CG_DObjGetWorldTagPos(&pcVar13->pose,pDVar21,sVar24,&local_110);
+    iVar11 = CG_DObjGetWorldTagPos(&cent->pose,obj,tagName,&local_110);
     if (iVar11 == 0) {
       Com_PrintWarning(0x10,
                        "Tracker Pro Perk: Could not find tag %s in entity %d with type %d. Using the origin of the entity.\n"
                       );
       local_110.v[2] = local_140.v[2];
     }
-    bVar8 = CG_TrackerPerk_FindGround(param_1,param_2,bVar6,&local_110,&local_130);
+    bVar8 = CG_TrackerPerk_FindGround(localClientNum,entNum,bVar6,&local_110,&local_130);
     if ((bVar8) ||
        (bVar8 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_perk_trackerPro_drawInAir,"perk_trackerPro_drawInAir"),
        bVar8)) {
-      if (pcVar13 == (centity_t *)0x0) {
+      if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x228,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      local_e0.v[0] = (pcVar13->pose).angles.v[0];
-      local_e0.v[1] = (pcVar13->pose).angles.v[1];
-      local_e0.v[2] = (pcVar13->pose).angles.v[2];
+      local_e0.v[0] = (cent->pose).angles.v[0];
+      local_e0.v[1] = (cent->pose).angles.v[1];
+      local_e0.v[2] = (cent->pose).angles.v[2];
       AnglesToAxis(&local_e0,&local_80);
-      uVar25 = BG_GetPerkNetworkPriorityIndex(0x38);
-      if ((int)uVar25 < 0) {
+      uVar19 = BG_GetPerkNetworkPriorityIndex(0x38);
+      if ((int)uVar19 < 0) {
         bVar8 = false;
       }
       else {
-        if (0x3f < uVar25) {
+        if (0x3f < uVar19) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        bVar8 = (((bitarray<64> *)(_local_100 + 0xad8))->array[uVar25 >> 5] &
-                0x80000000U >> ((byte)uVar25 & 0x1f)) != 0;
+        bVar8 = (((bitarray<64> *)(_local_100 + 0xad8))->array[uVar19 >> 5] &
+                0x80000000U >> ((byte)uVar19 & 0x1f)) != 0;
       }
       bVar9 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_perk_trackerPro_debug,"perk_trackerPro_debug");
@@ -686,18 +687,18 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
         local_110.v[0] = local_130.v[0];
         local_110.v[1] = local_130.v[1];
         local_110.v[2] = local_130.v[2];
-        fVar27 = 5.0;
+        fVar21 = 5.0;
         fStack_fc = local_d0.v[1] * 5.0 + local_130.v[1];
         local_100 = local_d0.v[0] * 5.0 + local_130.v[0];
         local_f8 = local_d0.v[2] * 5.0 + local_130.v[2];
         CL_AddDebugLine(&local_110,(vec3_t *)&local_100,&colorRed,0,iVar11,0);
-        fStack_fc = fVar27 * local_c0.v[1] + local_110.v[1];
-        local_100 = fVar27 * local_c0.v[0] + local_110.v[0];
-        local_f8 = fVar27 * local_c0.v[2] + local_110.v[2];
+        fStack_fc = fVar21 * local_c0.v[1] + local_110.v[1];
+        local_100 = fVar21 * local_c0.v[0] + local_110.v[0];
+        local_f8 = fVar21 * local_c0.v[2] + local_110.v[2];
         CL_AddDebugLine(&local_110,(vec3_t *)&local_100,&colorGreen,0,iVar11,0);
-        fStack_fc = fVar27 * local_b0.v[1] + local_110.v[1];
-        local_100 = fVar27 * local_b0.v[0] + local_110.v[0];
-        local_f8 = fVar27 * local_b0.v[2] + local_110.v[2];
+        fStack_fc = fVar21 * local_b0.v[1] + local_110.v[1];
+        local_100 = fVar21 * local_b0.v[0] + local_110.v[0];
+        local_f8 = fVar21 * local_b0.v[2] + local_110.v[2];
         CL_AddDebugLine(&local_110,(vec3_t *)&local_100,&colorBlue,0,iVar11,0);
         local_90.v[0] = -2.0;
         local_90.v[1] = -2.0;
@@ -708,88 +709,88 @@ void __cdecl CG_TrackerPerk_UpdateEntity(LocalClientNum_t param_1,int param_2)
         CL_AddDebugBox(&local_80,&local_110,&local_90,&local_a0,&colorCyan,0,iVar11,0);
       }
       cVar10 = '\0';
-      uVar25 = pcVar3[1].predictedPlayerState.pm_type;
-      if (uVar25 != 0xffffffff) {
-        pOVar15 = CG_Omnvar_GetData(param_1,uVar25);
-        pOVar16 = BG_Omnvar_GetDef(pcVar3[1].predictedPlayerState.pm_type);
-        if (pOVar16 == (OmnvarDef *)0x0) {
+      uVar19 = pcVar3[1].predictedPlayerState.pm_type;
+      if (uVar19 != 0xffffffff) {
+        pOVar13 = CG_Omnvar_GetData(localClientNum,uVar19);
+        pOVar14 = BG_Omnvar_GetDef(pcVar3[1].predictedPlayerState.pm_type);
+        if (pOVar14 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe0,
                              ASSERT_TYPE_ASSERT,"(def)","%s");
         }
-        if (pOVar15 == (OmnvarData *)0x0) {
+        if (pOVar13 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe1,
                              ASSERT_TYPE_ASSERT,"(data)","%s");
         }
-        if (pOVar16->type != OMNVAR_TYPE_BOOL) {
+        if (pOVar14->type != OMNVAR_TYPE_BOOL) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe2,
                              ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_BOOL)","%s");
         }
-        cVar10 = (pOVar15->current).enabled;
+        cVar10 = (pOVar13->current).enabled;
       }
       if (bVar7 == false) {
         if (bVar6) {
           if (bVar8) {
-            pFVar18 = &cgMedia.fxTrackerProRightFootShortDurationInAir;
-            pFVar22 = &cgMedia.fxTrackerProNightRightFootShortDurationInAir;
+            pFVar16 = &cgMedia.fxTrackerProRightFootShortDurationInAir;
+            def = &cgMedia.fxTrackerProNightRightFootShortDurationInAir;
           }
           else {
-            pFVar22 = &cgMedia.fxTrackerProNightRightFootNormalDurationInAir;
-            pFVar18 = &cgMedia.fxTrackerProRightFootNormalDurationInAir;
+            def = &cgMedia.fxTrackerProNightRightFootNormalDurationInAir;
+            pFVar16 = &cgMedia.fxTrackerProRightFootNormalDurationInAir;
           }
         }
         else if (bVar8) {
-          pFVar18 = &cgMedia.fxTrackerProRightFootShortDurationOnGround;
-          pFVar22 = &cgMedia.fxTrackerProNightRightFootShortDurationOnGround;
+          pFVar16 = &cgMedia.fxTrackerProRightFootShortDurationOnGround;
+          def = &cgMedia.fxTrackerProNightRightFootShortDurationOnGround;
         }
         else {
-          pFVar22 = &cgMedia.fxTrackerProNightRightFootNormalDurationOnGround;
-          pFVar18 = &cgMedia.fxTrackerProRightFootNormalDurationOnGround;
+          def = &cgMedia.fxTrackerProNightRightFootNormalDurationOnGround;
+          pFVar16 = &cgMedia.fxTrackerProRightFootNormalDurationOnGround;
         }
       }
       else if (bVar6) {
         if (bVar8) {
-          pFVar18 = &cgMedia.fxTrackerProLeftFootShortDurationInAir;
-          pFVar22 = &cgMedia.fxTrackerProNightLeftFootShortDurationInAir;
+          pFVar16 = &cgMedia.fxTrackerProLeftFootShortDurationInAir;
+          def = &cgMedia.fxTrackerProNightLeftFootShortDurationInAir;
         }
         else {
-          pFVar22 = &cgMedia.fxTrackerProNightLeftFootNormalDurationInAir;
-          pFVar18 = &cgMedia.fxTrackerProLeftFootNormalDurationInAir;
+          def = &cgMedia.fxTrackerProNightLeftFootNormalDurationInAir;
+          pFVar16 = &cgMedia.fxTrackerProLeftFootNormalDurationInAir;
         }
       }
       else if (bVar8) {
-        pFVar18 = &cgMedia.fxTrackerProLeftFootShortDurationOnGround;
-        pFVar22 = &cgMedia.fxTrackerProNightLeftFootShortDurationOnGround;
+        pFVar16 = &cgMedia.fxTrackerProLeftFootShortDurationOnGround;
+        def = &cgMedia.fxTrackerProNightLeftFootShortDurationOnGround;
       }
       else {
-        pFVar22 = &cgMedia.fxTrackerProNightLeftFootNormalDurationOnGround;
-        pFVar18 = &cgMedia.fxTrackerProLeftFootNormalDurationOnGround;
+        def = &cgMedia.fxTrackerProNightLeftFootNormalDurationOnGround;
+        pFVar16 = &cgMedia.fxTrackerProLeftFootNormalDurationOnGround;
       }
       if (cVar10 == '\0') {
-        pFVar22 = pFVar18;
+        def = pFVar16;
       }
       FX_PlayOrientedEffectWithMarkEntity
-                (param_1,pFVar22,pcVar3->time,&local_130,&local_80,1,0x7ff,false,0xfe,
+                (localClientNum,def,pcVar3->time,&local_130,&local_80,1,0x7ff,false,0xfe,
                  MARK_MATERIAL_OVERRIDE_NONE);
-      s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFootWasLeft = bVar7;
-      s_footstepTrackingFXInfoList[(int)param_1][param_2].playedFirstFX = true;
-      s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFXPlayPos.v[0] = local_140.v[0];
-      s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFXPlayPos.v[1] = local_140.v[1];
-      s_footstepTrackingFXInfoList[(int)param_1][param_2].lastFXPlayPos.v[2] = local_140.v[2];
+      s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFootWasLeft = bVar7;
+      s_footstepTrackingFXInfoList[(int)localClientNum][entNum].playedFirstFX = true;
+      s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFXPlayPos.v[0] = local_140.v[0];
+      s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFXPlayPos.v[1] = local_140.v[1];
+      s_footstepTrackingFXInfoList[(int)localClientNum][entNum].lastFXPlayPos.v[2] = local_140.v[2];
     }
-    pvVar23 = &local_130;
-    for (lVar19 = 0xc; lVar19 != 0; lVar19 = lVar19 + -1) {
-      *(undefined1 *)pvVar23 = 0;
-      pvVar23 = (vec3_t *)((longlong)&(pvVar23->_s_1).x + 1);
+    pvVar18 = &local_130;
+    for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
+      *(undefined1 *)pvVar18 = 0;
+      pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
     }
   }
 LAB_141f1240b:
-  pvVar23 = &local_140;
-  for (lVar19 = 0xc; lVar19 != 0; lVar19 = lVar19 + -1) {
-    *(undefined1 *)pvVar23 = 0;
-    pvVar23 = (vec3_t *)((longlong)&(pvVar23->_s_1).x + 1);
+  pvVar18 = &local_140;
+  for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
+    *(undefined1 *)pvVar18 = 0;
+    pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
   }
   return;
 }
@@ -805,20 +806,20 @@ LAB_141f1240b:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_TrackerPerk_OnEntityShutdown(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_TrackerPerk_OnEntityShutdown(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   short sVar1;
   FootStepTrackingFXInfo *pFVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_tracker_perk_mp.cpp",
                        0x1d8,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( LOCAL_CLIENT_COUNT )",
                        "localClientNum doesn\'t index LOCAL_CLIENT_COUNT\n\t%i not in [0, %i)");
   }
-  sVar1 = (param_2->nextState).number;
+  sVar1 = (cent->nextState).number;
   if (-1 < sVar1) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
@@ -826,10 +827,10 @@ void __cdecl CG_TrackerPerk_OnEntityShutdown(LocalClientNum_t param_1,centity_t 
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
     if ((int)sVar1 < (int)ComCharacterLimits::ms_gameData.m_characterCount) {
-      *(undefined8 *)&s_footstepTrackingFXInfoList[(int)param_1][sVar1].lastFXPlayPos = 0;
+      *(undefined8 *)&s_footstepTrackingFXInfoList[(int)localClientNum][sVar1].lastFXPlayPos = 0;
       *(undefined8 *)
-       ((longlong)&s_footstepTrackingFXInfoList[(int)param_1][sVar1].lastFXPlayPos + 8) = 0;
-      pFVar2 = s_footstepTrackingFXInfoList[(int)param_1] + sVar1;
+       ((longlong)&s_footstepTrackingFXInfoList[(int)localClientNum][sVar1].lastFXPlayPos + 8) = 0;
+      pFVar2 = s_footstepTrackingFXInfoList[(int)localClientNum] + sVar1;
       pFVar2->lastRightFootStepNoteTrackTime = 0;
       pFVar2->lastFootWasLeft = false;
       pFVar2->playedFirstFX = false;

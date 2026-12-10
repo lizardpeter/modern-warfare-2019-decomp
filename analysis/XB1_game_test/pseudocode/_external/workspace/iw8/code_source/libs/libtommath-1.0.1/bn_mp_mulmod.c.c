@@ -2,17 +2,17 @@
 
 // 1437B8520  mp_mulmod  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_mulmod.c:20)
 
-int __cdecl mp_mulmod(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4)
+int __cdecl mp_mulmod(mp_int *a,mp_int *b,mp_int *c,mp_int *d)
 
 {
   int iVar1;
   mp_int local_28;
   
-  iVar1 = mp_init_size(&local_28,param_3->used);
+  iVar1 = mp_init_size(&local_28,c->used);
   if (iVar1 == 0) {
-    iVar1 = mp_mul(param_1,param_2,&local_28);
+    iVar1 = mp_mul(a,b,&local_28);
     if (iVar1 == 0) {
-      iVar1 = mp_mod(&local_28,param_3,param_4);
+      iVar1 = mp_mod(&local_28,c,d);
     }
     mp_clear(&local_28);
   }

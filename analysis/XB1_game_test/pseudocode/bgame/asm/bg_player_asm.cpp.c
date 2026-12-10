@@ -2,21 +2,21 @@
 
 // 1402972E0  Com_BitCheckAssert  (<external>/workspace/iw8/shared/codware/core/core_bitset.h:11)
 
-bool __cdecl Com_BitCheckAssert(uint *param_1,int param_2,int param_3)
+bool __cdecl Com_BitCheckAssert(uint *array,int bitNum,int size)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((param_3 != 0) && ((uint)(param_3 * 8) <= (uint)param_2)) {
+  if ((size != 0) && ((uint)(size * 8) <= (uint)bitNum)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  return (param_1[(longlong)param_2 >> 5] >> (param_2 & 0x1fU) & 1) != 0;
+  return (array[(longlong)bitNum >> 5] >> (bitNum & 0x1fU) & 1) != 0;
 }
 
 
@@ -267,24 +267,24 @@ BgPlayer_Asm::GetAssetMap(BgPlayer_Asm *this)
 
 void __thiscall
 BgPlayer_Asm::RunFunction_asm_with_params
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,int param_5,int param_6,ASM_Function_Param *param_7,bool param_8)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,
+          int entNum,int funcID,int numParams,ASM_Function_Param *pParams,bool bBuiltin)
 
 {
-  BgStatic *pBVar1;
+  BgStatic *bgStatic;
   PlayerASM_Parameters local_68;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (!param_8) {
+  if (!bBuiltin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(bBuiltin)","%s");
   }
-  if (0xc6 < (uint)param_5) {
+  if (0xc6 < (uint)funcID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x57,
                        ASSERT_TYPE_ASSERT,
@@ -293,32 +293,32 @@ BgPlayer_Asm::RunFunction_asm_with_params
                        "funcID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                       );
   }
-  pBVar1 = BgStatic::GetActiveStatics();
-  local_68.ci = BG_GetCharacterInfo(pBVar1,param_4);
+  bgStatic = BgStatic::GetActiveStatics();
+  local_68.ci = BG_GetCharacterInfo(bgStatic,entNum);
   if (local_68.ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xd6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  local_68.numParams = param_6;
-  local_68.pParams = param_7;
+  local_68.numParams = numParams;
+  local_68.pParams = pParams;
   local_68.stateName = 0;
   local_68.noteName = 0;
-  local_68.slot = *(PlayerASM_AnimSlot *)&param_2[1].m_pASM;
-  local_68.entNum = param_4;
+  local_68.slot = *(PlayerASM_AnimSlot *)&pInst[1].m_pASM;
+  local_68.entNum = entNum;
   local_68.pAsm = this;
-  local_68.asmName = param_3;
-  (*s_PlayerASMBuiltinFuncs[param_5].m_Func)((PlayerASM_Context *)param_1,&local_68);
+  local_68.asmName = asmName;
+  (*s_PlayerASMBuiltinFuncs[funcID].m_Func)((PlayerASM_Context *)context,&local_68);
   return;
 }
 
@@ -334,8 +334,8 @@ BgPlayer_Asm::RunFunction_asm_with_params
 
 void __thiscall
 BgPlayer_Asm::RunFunction_asm
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,ASM_Function *param_5)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,
+          int entNum,ASM_Function *pFunc)
 
 {
   (**(code **)(*(longlong *)this + 0xa0))();
@@ -371,29 +371,29 @@ BgPlayer_Asm::RunFunction_asm
 
 void __thiscall
 BgPlayer_Asm::RunFunction_asm_state
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,scr_string_t param_5,ASM_Function *param_6)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,
+          int entNum,scr_string_t stateName,ASM_Function *pFunc)
 
 {
-  BgStatic *pBVar1;
+  BgStatic *bgStatic;
   PlayerASM_Parameters local_68;
   
-  if (param_6 == (ASM_Function *)0x0) {
+  if (pFunc == (ASM_Function *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(pFunc)","%s");
   }
-  if (param_6->m_bBuiltin == false) {
+  if (pFunc->m_bBuiltin == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(pFunc->m_bBuiltin)","%s");
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (0xc6 < (uint)param_6->m_FuncID) {
+  if (0xc6 < (uint)pFunc->m_FuncID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x74,
                        ASSERT_TYPE_ASSERT,
@@ -402,32 +402,32 @@ BgPlayer_Asm::RunFunction_asm_state
                        "pFunc->m_FuncID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                       );
   }
-  pBVar1 = BgStatic::GetActiveStatics();
-  local_68.ci = BG_GetCharacterInfo(pBVar1,param_4);
+  bgStatic = BgStatic::GetActiveStatics();
+  local_68.ci = BG_GetCharacterInfo(bgStatic,entNum);
   if (local_68.ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xd6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  local_68.numParams = param_6->m_NumParams;
-  local_68.pParams = param_6->m_Params;
-  local_68.slot = *(PlayerASM_AnimSlot *)&param_2[1].m_pASM;
-  local_68.stateName = param_5;
-  local_68.entNum = param_4;
+  local_68.numParams = pFunc->m_NumParams;
+  local_68.pParams = pFunc->m_Params;
+  local_68.slot = *(PlayerASM_AnimSlot *)&pInst[1].m_pASM;
+  local_68.stateName = stateName;
+  local_68.entNum = entNum;
   local_68.noteName = 0;
   local_68.pAsm = this;
-  local_68.asmName = param_3;
-  (*s_PlayerASMBuiltinFuncs[param_6->m_FuncID].m_Func)((PlayerASM_Context *)param_1,&local_68);
+  local_68.asmName = asmName;
+  (*s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_Func)((PlayerASM_Context *)context,&local_68);
   return;
 }
 
@@ -460,20 +460,20 @@ BgPlayer_Asm::RunFunction_asm_state
 
 void __thiscall
 BgPlayer_Asm::RunFunction_asm_state_with_params
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,scr_string_t param_5,int param_6,int param_7,ASM_Function_Param *param_8,
-          bool param_9)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,
+          int entNum,scr_string_t stateName,int funcID,int numParams,ASM_Function_Param *pParams,
+          bool bBuiltin)
 
 {
-  BgStatic *pBVar1;
+  BgStatic *bgStatic;
   PlayerASM_Parameters local_68;
   
-  if (!param_9) {
+  if (!bBuiltin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(bBuiltin)","%s");
   }
-  if (0xc6 < (uint)param_6) {
+  if (0xc6 < (uint)funcID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,
@@ -482,37 +482,37 @@ BgPlayer_Asm::RunFunction_asm_state_with_params
                        "funcID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pBVar1 = BgStatic::GetActiveStatics();
-  local_68.ci = BG_GetCharacterInfo(pBVar1,param_4);
+  bgStatic = BgStatic::GetActiveStatics();
+  local_68.ci = BG_GetCharacterInfo(bgStatic,entNum);
   if (local_68.ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xd6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  local_68.numParams = param_7;
-  local_68.pParams = param_8;
-  local_68.slot = *(PlayerASM_AnimSlot *)&param_2[1].m_pASM;
-  local_68.stateName = param_5;
-  local_68.entNum = param_4;
+  local_68.numParams = numParams;
+  local_68.pParams = pParams;
+  local_68.slot = *(PlayerASM_AnimSlot *)&pInst[1].m_pASM;
+  local_68.stateName = stateName;
+  local_68.entNum = entNum;
   local_68.noteName = 0;
   local_68.pAsm = this;
-  local_68.asmName = param_3;
-  (*s_PlayerASMBuiltinFuncs[param_6].m_Func)((PlayerASM_Context *)param_1,&local_68);
+  local_68.asmName = asmName;
+  (*s_PlayerASMBuiltinFuncs[funcID].m_Func)((PlayerASM_Context *)context,&local_68);
   return;
 }
 
@@ -528,8 +528,8 @@ BgPlayer_Asm::RunFunction_asm_state_with_params
 
 bool __thiscall
 BgPlayer_Asm::RunTransitionFunction
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,scr_string_t param_5,scr_string_t param_6,ASM_Transition *param_7)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,
+          int entNum,scr_string_t stateName,scr_string_t toStateName,ASM_Transition *pTransition)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -567,31 +567,31 @@ BgPlayer_Asm::RunTransitionFunction
 
 void __thiscall
 BgPlayer_Asm::RunChooseAnimFunction_with_params
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,scr_string_t param_5,int param_6,int param_7,ASM_Function_Param *param_8,
-          bool param_9,int *param_10)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,
+          int entNum,scr_string_t stateName,int funcID,int numParams,ASM_Function_Param *pParams,
+          bool bBuiltin,int *outEntryIndex)
 
 {
   int iVar1;
-  BgStatic *pBVar2;
+  BgStatic *bgStatic;
   PlayerASM_Parameters local_68;
   
-  if (!param_9) {
+  if (!bBuiltin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(bBuiltin)","%s");
   }
-  if (param_10 == (int *)0x0) {
+  if (outEntryIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(outEntryIndex)","%s");
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (0xc6 < (uint)param_6) {
+  if (0xc6 < (uint)funcID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,
@@ -600,33 +600,33 @@ BgPlayer_Asm::RunChooseAnimFunction_with_params
                        "funcID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                       );
   }
-  pBVar2 = BgStatic::GetActiveStatics();
-  local_68.ci = BG_GetCharacterInfo(pBVar2,param_4);
+  bgStatic = BgStatic::GetActiveStatics();
+  local_68.ci = BG_GetCharacterInfo(bgStatic,entNum);
   if (local_68.ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xd6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  local_68.numParams = param_7;
-  local_68.pParams = param_8;
-  local_68.slot = *(PlayerASM_AnimSlot *)&param_2[1].m_pASM;
-  local_68.stateName = param_5;
-  local_68.entNum = param_4;
+  local_68.numParams = numParams;
+  local_68.pParams = pParams;
+  local_68.slot = *(PlayerASM_AnimSlot *)&pInst[1].m_pASM;
+  local_68.stateName = stateName;
+  local_68.entNum = entNum;
   local_68.noteName = 0;
   local_68.pAsm = this;
-  local_68.asmName = param_3;
-  iVar1 = (*s_PlayerASMBuiltinFuncs[param_6].m_Func)((PlayerASM_Context *)param_1,&local_68);
-  *param_10 = iVar1;
+  local_68.asmName = asmName;
+  iVar1 = (*s_PlayerASMBuiltinFuncs[funcID].m_Func)((PlayerASM_Context *)context,&local_68);
+  *outEntryIndex = iVar1;
   return;
 }
 
@@ -642,18 +642,18 @@ BgPlayer_Asm::RunChooseAnimFunction_with_params
 
 void __thiscall
 BgPlayer_Asm::RunChooseAnimFunction
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,scr_string_t param_5,ASM_Function *param_6,int *param_7)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,
+          int entNum,scr_string_t stateName,ASM_Function *pFunc,int *outEntryIndex)
 
 {
-  if (param_6 == (ASM_Function *)0x0) {
+  if (pFunc == (ASM_Function *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(pFunc)","%s");
   }
   (**(code **)(*(longlong *)this + 0xd0))
-            (this,param_1,param_2,param_3,param_4,param_5,param_6->m_FuncID,param_6->m_NumParams,
-             param_6->m_Params,param_6->m_bBuiltin,param_7);
+            (this,context,pInst,asmName,entNum,stateName,pFunc->m_FuncID,pFunc->m_NumParams,
+             pFunc->m_Params,pFunc->m_bBuiltin,outEntryIndex);
   return;
 }
 
@@ -668,15 +668,15 @@ BgPlayer_Asm::RunChooseAnimFunction
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-PlayerASM_Instance * __cdecl GetPlayerASMInstance(ASM_Instance *param_1)
+PlayerASM_Instance * __cdecl GetPlayerASMInstance(ASM_Instance *pInst)
 
 {
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xd6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  return (PlayerASM_Instance *)param_1;
+  return (PlayerASM_Instance *)pInst;
 }
 
 
@@ -689,15 +689,15 @@ PlayerASM_Instance * __cdecl GetPlayerASMInstance(ASM_Instance *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __thiscall BgPlayer_Asm::GetEventParamTableID(BgPlayer_Asm *this,ASM_Instance *param_1)
+uint __thiscall BgPlayer_Asm::GetEventParamTableID(BgPlayer_Asm *this,ASM_Instance *pInst)
 
 {
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  return param_1->m_EventParamTableID;
+  return pInst->m_EventParamTableID;
 }
 
 
@@ -710,16 +710,15 @@ uint __thiscall BgPlayer_Asm::GetEventParamTableID(BgPlayer_Asm *this,ASM_Instan
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __thiscall
-BgPlayer_Asm::GetEphemeralEventParamTableID(BgPlayer_Asm *this,ASM_Instance *param_1)
+uint __thiscall BgPlayer_Asm::GetEphemeralEventParamTableID(BgPlayer_Asm *this,ASM_Instance *pInst)
 
 {
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  return param_1->m_EphemeralEventParamTableID;
+  return pInst->m_EphemeralEventParamTableID;
 }
 
 
@@ -733,39 +732,39 @@ BgPlayer_Asm::GetEphemeralEventParamTableID(BgPlayer_Asm *this,ASM_Instance *par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __thiscall
-BgPlayer_Asm::irand(BgPlayer_Asm *this,ASM_Instance *param_1,int param_2,int param_3,uint *param_4)
+BgPlayer_Asm::irand(BgPlayer_Asm *this,ASM_Instance *pInst,int min,int max,uint *holdrand)
 
 {
   uint *puVar1;
   int iVar2;
   
-  puVar1 = param_4;
-  if (param_4 == (uint *)0x0) {
-    param_4._0_4_ = param_1->m_EntNum * 7 + param_1->m_CurState;
-    BG_srand((uint *)&param_4);
-    puVar1 = (uint *)CONCAT44(param_4._4_4_,(int)param_4);
-    param_4 = (uint *)&param_4;
+  puVar1 = holdrand;
+  if (holdrand == (uint *)0x0) {
+    holdrand._0_4_ = pInst->m_EntNum * 7 + pInst->m_CurState;
+    BG_srand((uint *)&holdrand);
+    puVar1 = (uint *)CONCAT44(holdrand._4_4_,(int)holdrand);
+    holdrand = (uint *)&holdrand;
   }
-  iVar2 = BG_irand(param_2,param_3,param_4);
-  param_4 = puVar1;
+  iVar2 = BG_irand(min,max,holdrand);
+  holdrand = puVar1;
   return iVar2;
 }
 
 
 // 14029D8B0  irandWithSeed  (bgame/asm/bg_player_asm.cpp:246)
 
-int __cdecl BgPlayer_Asm::irandWithSeed(uint *param_1,int param_2,int param_3)
+int __cdecl BgPlayer_Asm::irandWithSeed(uint *seed,int min,int max)
 
 {
   int iVar1;
   
-  if (param_1 == (uint *)0x0) {
+  if (seed == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(seed)","%s");
   }
-  BG_srand(param_1);
-  iVar1 = BG_irand(param_2,param_3,param_1);
+  BG_srand(seed);
+  iVar1 = BG_irand(min,max,seed);
   return iVar1;
 }
 
@@ -780,7 +779,7 @@ int __cdecl BgPlayer_Asm::irandWithSeed(uint *param_1,int param_2,int param_3)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-BgPlayer_Asm::EnterStateFunc(BgPlayer_Asm *this,ASM_Instance *param_1,ASM_State *param_2)
+BgPlayer_Asm::EnterStateFunc(BgPlayer_Asm *this,ASM_Instance *pInst,ASM_State *pState)
 
 {
   return;
@@ -798,16 +797,16 @@ BgPlayer_Asm::EnterStateFunc(BgPlayer_Asm *this,ASM_Instance *param_1,ASM_State 
 
 void __thiscall
 BgPlayer_Asm::ProcessFlags
-          (BgPlayer_Asm *this,ASM_Instance *param_1,ASM_State *param_2,ASM_State *param_3,
-          ASM_Transition *param_4)
+          (BgPlayer_Asm *this,ASM_Instance *pInst,ASM_State *pState,ASM_State *pPrevState,
+          ASM_Transition *pTransition)
 
 {
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x105,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_2 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
@@ -825,21 +824,21 @@ BgPlayer_Asm::ProcessFlags
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __thiscall BgPlayer_Asm::InstanceAllocate(BgPlayer_Asm *this,ASM_Context *param_1)
+ASM_Instance * __thiscall BgPlayer_Asm::InstanceAllocate(BgPlayer_Asm *this,ASM_Context *context)
 
 {
   ASM_Instance *this_00;
   uint uVar1;
   
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
   uVar1 = 0;
   do {
-    if (param_1[(longlong)(int)uVar1 * 200 + 0xe1] == (ASM_Context)0x0) {
-      this_00 = (ASM_Instance *)(param_1 + (longlong)(int)uVar1 * 200 + 0x28);
+    if (context[(longlong)(int)uVar1 * 200 + 0xe1] == (ASM_Context)0x0) {
+      this_00 = (ASM_Instance *)(context + (longlong)(int)uVar1 * 200 + 0x28);
       ASM_Instance::InitInstance(this_00);
       *(char *)&this_00[1].m_pASM = (char)uVar1;
       *(undefined1 *)((longlong)&this_00[1].m_pASM + 1) = 0;
@@ -866,56 +865,56 @@ BgPlayer_Asm::GetLooseFileMap(void)
 // 140296260  BuildStateMap  (bgame/asm/bg_player_asm.cpp:306)
 // global ms_asmStateMap 148a84d00 HighGlobal undefined8 (8)
 
-void __cdecl BgPlayer_Asm::BuildStateMap(ASM *param_1)
+void __cdecl BgPlayer_Asm::BuildStateMap(ASM *pASM)
 
 {
   scr_string_t sVar1;
   scr_string_t sVar2;
   scr_string_t sVar3;
   PlayerASM_StateMapKey PVar4;
-  red_black_tree_node_base *prVar5;
+  red_black_tree_node_base *p_insert;
+  PlayerASM_StateMapKey PVar5;
   PlayerASM_StateMapKey PVar6;
-  PlayerASM_StateMapKey PVar7;
-  short sVar8;
-  ulonglong uVar9;
-  bool bVar10;
+  short sVar7;
+  ulonglong uVar8;
+  bool bVar9;
   undefined8 local_48;
   short local_40;
   
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  uVar9 = 0;
-  if (0 < param_1->m_NumStates) {
+  uVar8 = 0;
+  if (0 < pASM->m_NumStates) {
     do {
-      sVar1 = param_1->m_Name;
-      sVar8 = (short)uVar9;
-      sVar2 = param_1->m_States[uVar9].m_Name;
+      sVar1 = pASM->m_Name;
+      sVar7 = (short)uVar8;
+      sVar2 = pASM->m_States[uVar8].m_Name;
       if (0x3ff < (ulonglong)ms_asmStateMap._49192_8_) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143caeea0);
       }
       local_48 = CONCAT44(sVar2,sVar1);
-      bVar10 = true;
+      bVar9 = true;
       PVar4 = (PlayerASM_StateMapKey)&ms_asmStateMap.field_0xc008;
-      PVar7 = (PlayerASM_StateMapKey)ms_asmStateMap._49168_8_;
-      while (PVar7 != (PlayerASM_StateMapKey)0x0) {
-        bVar10 = sVar1 < *(scr_string_t *)((longlong)PVar7 + 0x20);
-        if (sVar1 == *(scr_string_t *)((longlong)PVar7 + 0x20)) {
-          bVar10 = sVar2 < *(scr_string_t *)((longlong)PVar7 + 0x24);
+      PVar6 = (PlayerASM_StateMapKey)ms_asmStateMap._49168_8_;
+      while (PVar6 != (PlayerASM_StateMapKey)0x0) {
+        bVar9 = sVar1 < *(scr_string_t *)((longlong)PVar6 + 0x20);
+        if (sVar1 == *(scr_string_t *)((longlong)PVar6 + 0x20)) {
+          bVar9 = sVar2 < *(scr_string_t *)((longlong)PVar6 + 0x24);
         }
-        PVar4 = PVar7;
-        if (bVar10) {
-          PVar7 = *(PlayerASM_StateMapKey *)((longlong)PVar7 + 0x10);
+        PVar4 = PVar6;
+        if (bVar9) {
+          PVar6 = *(PlayerASM_StateMapKey *)((longlong)PVar6 + 0x10);
         }
         else {
-          PVar7 = *(PlayerASM_StateMapKey *)((longlong)PVar7 + 0x18);
+          PVar6 = *(PlayerASM_StateMapKey *)((longlong)PVar6 + 0x18);
         }
       }
-      PVar7 = PVar4;
-      local_40 = sVar8;
-      if (bVar10) {
+      PVar6 = PVar4;
+      local_40 = sVar7;
+      if (bVar9) {
         if (PVar4 != (PlayerASM_StateMapKey)ms_asmStateMap._49176_8_) {
           if (PVar4 == (PlayerASM_StateMapKey)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -926,67 +925,67 @@ void __cdecl BgPlayer_Asm::BuildStateMap(ASM *param_1)
              ((PlayerASM_StateMapKey)
               *(pair<PlayerASM_StateMapKey,unsigned_short> **)
                (*(longlong *)((longlong)PVar4 + 8) + 8) == PVar4)) {
-            PVar7 = ((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar4 + 0x18))->first;
+            PVar6 = ((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar4 + 0x18))->first;
           }
           else {
-            PVar7 = *(PlayerASM_StateMapKey *)((longlong)PVar4 + 0x10);
-            if (PVar7 == (PlayerASM_StateMapKey)0x0) {
-              PVar7 = *(PlayerASM_StateMapKey *)((longlong)PVar4 + 8);
-              PVar6 = PVar7;
+            PVar6 = *(PlayerASM_StateMapKey *)((longlong)PVar4 + 0x10);
+            if (PVar6 == (PlayerASM_StateMapKey)0x0) {
+              PVar6 = *(PlayerASM_StateMapKey *)((longlong)PVar4 + 8);
+              PVar5 = PVar6;
               if (PVar4 == (PlayerASM_StateMapKey)
                            *(pair<PlayerASM_StateMapKey,unsigned_short> **)
-                            &(((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar7 + 0xc)
+                            &(((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar6 + 0xc)
                               )->first).stateName) {
                 do {
-                  PVar7 = *(PlayerASM_StateMapKey *)((longlong)PVar6 + 8);
-                  bVar10 = PVar6 == *(PlayerASM_StateMapKey *)
-                                     &(((pair<PlayerASM_StateMapKey,unsigned_short> *)
-                                       ((longlong)PVar7 + 0xc))->first).stateName;
-                  PVar6 = PVar7;
-                } while (bVar10);
+                  PVar6 = *(PlayerASM_StateMapKey *)((longlong)PVar5 + 8);
+                  bVar9 = PVar5 == *(PlayerASM_StateMapKey *)
+                                    &(((pair<PlayerASM_StateMapKey,unsigned_short> *)
+                                      ((longlong)PVar6 + 0xc))->first).stateName;
+                  PVar5 = PVar6;
+                } while (bVar9);
               }
             }
             else {
-              for (PVar6 = ((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar7 + 0x18))
-                           ->first; PVar6 != (PlayerASM_StateMapKey)0x0;
-                  PVar6 = *(PlayerASM_StateMapKey *)((longlong)PVar6 + 0x18)) {
-                PVar7 = PVar6;
+              for (PVar5 = ((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar6 + 0x18))
+                           ->first; PVar5 != (PlayerASM_StateMapKey)0x0;
+                  PVar5 = *(PlayerASM_StateMapKey *)((longlong)PVar5 + 0x18)) {
+                PVar6 = PVar5;
               }
             }
           }
           goto LAB_140296416;
         }
-        prVar5 = (red_black_tree_node_base *)&stack0x00000010;
-        bVar10 = true;
+        p_insert = (red_black_tree_node_base *)&stack0x00000010;
+        bVar9 = true;
 LAB_14029646c:
         ntl::
         red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_short>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_>,1024,8>,ntl::return_pair_first<PlayerASM_StateMapKey,unsigned_short>,ntl::less<PlayerASM_StateMapKey,PlayerASM_StateMapKey>_>
         ::insert_node((red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_short>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_>,1024,8>,ntl::return_pair_first<PlayerASM_StateMapKey,unsigned_short>,ntl::less<PlayerASM_StateMapKey,PlayerASM_StateMapKey>_>
-                       *)&ms_asmStateMap,prVar5,(pair<PlayerASM_StateMapKey,unsigned_short> *)PVar4,
-                      SUB81(&local_48,0),bVar10);
+                       *)&ms_asmStateMap,p_insert,
+                      (pair<PlayerASM_StateMapKey,unsigned_short> *)PVar4,SUB81(&local_48,0),bVar9);
       }
       else {
 LAB_140296416:
-        if (PVar7 == (PlayerASM_StateMapKey)0x0) {
+        if (PVar6 == (PlayerASM_StateMapKey)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
         sVar3 = *(scr_string_t *)
-                 &((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar7 + 0x18))->second;
-        bVar10 = sVar3 < sVar1;
+                 &((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar6 + 0x18))->second;
+        bVar9 = sVar3 < sVar1;
         if (sVar3 == sVar1) {
-          bVar10 = (((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar7 + 0x24))->first)
-                   .asmName < sVar2;
+          bVar9 = (((pair<PlayerASM_StateMapKey,unsigned_short> *)((longlong)PVar6 + 0x24))->first).
+                  asmName < sVar2;
         }
-        if (bVar10) {
-          prVar5 = (red_black_tree_node_base *)&stack0x00000018;
-          bVar10 = false;
+        if (bVar9) {
+          p_insert = (red_black_tree_node_base *)&stack0x00000018;
+          bVar9 = false;
           goto LAB_14029646c;
         }
       }
-      uVar9 = (ulonglong)(ushort)(sVar8 + 1U);
-    } while ((int)(uint)(ushort)(sVar8 + 1U) < param_1->m_NumStates);
+      uVar8 = (ulonglong)(ushort)(sVar7 + 1U);
+    } while ((int)(uint)(ushort)(sVar7 + 1U) < pASM->m_NumStates);
   }
   return;
 }
@@ -994,11 +993,11 @@ LAB_140296416:
 
 // 140299CE0  Register  (bgame/asm/bg_player_asm.cpp:327)
 
-void __cdecl BgPlayer_Asm::Register(ASM *param_1,bool param_2)
+void __cdecl BgPlayer_Asm::Register(ASM *pASM,bool bLooseFile)
 
 {
-  Common_Asm::Register(&ms_asmMap,&ms_asmLooseFileMap,param_1,param_2);
-  BuildStateMap(param_1);
+  Common_Asm::Register(&ms_asmMap,&ms_asmLooseFileMap,pASM,bLooseFile);
+  BuildStateMap(pASM);
   return;
 }
 
@@ -1096,12 +1095,12 @@ void __cdecl BgPlayer_Asm::ValidateAssets(void)
 // 14029B4B0  Shutdown  (bgame/asm/bg_player_asm.cpp:377)
 // global ms_asmStateMap 148a84ce8 HighGlobal undefined8 (8)
 
-void __thiscall BgPlayer_Asm::Shutdown(BgPlayer_Asm *this,bool param_1)
+void __thiscall BgPlayer_Asm::Shutdown(BgPlayer_Asm *this,bool fullShutdown)
 
 {
   undefined8 *puVar1;
   
-  if ((param_1) &&
+  if ((fullShutdown) &&
      (Common_Asm::Shutdown(&ms_asmMap,&ms_asmLooseFileMap),
      puVar1 = (undefined8 *)ms_asmStateMap._49168_8_, ms_asmStateMap._49192_8_ != 0)) {
     while (puVar1 != (undefined8 *)0x0) {
@@ -1148,7 +1147,7 @@ void __cdecl BgPlayer_Asm::MyChanges(void)
 // 140299FF0  Release  (bgame/asm/bg_player_asm.cpp:402)
 // global DCONST_DVARBOOL_playerasm_enable 14bb2f9e8 HighGlobal dvar_t * (8)
 
-void __cdecl BgPlayer_Asm::Release(ASM *param_1,bool param_2)
+void __cdecl BgPlayer_Asm::Release(ASM *pASM,bool bUnlockPackfileData)
 
 {
   dvar_t *pdVar1;
@@ -1157,7 +1156,7 @@ void __cdecl BgPlayer_Asm::Release(ASM *param_1,bool param_2)
   if (DCONST_DVARBOOL_playerasm_enable != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerasm_enable);
     if ((pdVar1->current).enabled != false) {
-      Common_Asm::Release(&ms_asmMap,&ms_asmLooseFileMap,param_1,param_2);
+      Common_Asm::Release(&ms_asmMap,&ms_asmLooseFileMap,pASM,bUnlockPackfileData);
     }
   }
   return;
@@ -1169,7 +1168,7 @@ void __cdecl BgPlayer_Asm::Release(ASM *param_1,bool param_2)
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl BgPlayer_Asm::RegisterBgInstance(BgPlayer_Asm *param_1)
+void __cdecl BgPlayer_Asm::RegisterBgInstance(BgPlayer_Asm *playerAsm)
 
 {
   BgPlayer_Asm *pBVar1;
@@ -1182,8 +1181,8 @@ void __cdecl BgPlayer_Asm::RegisterBgInstance(BgPlayer_Asm *param_1)
   BgPlayer_Asm *local_res8;
   longlong local_res10;
   
-  local_res8 = param_1;
-  if (param_1 == (BgPlayer_Asm *)0x0) {
+  local_res8 = playerAsm;
+  if (playerAsm == (BgPlayer_Asm *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"(playerAsm)","%s");
@@ -1193,7 +1192,7 @@ void __cdecl BgPlayer_Asm::RegisterBgInstance(BgPlayer_Asm *param_1)
   local_res10 = lVar4;
   if (ms_bgInstances._136_8_ != 0) {
     do {
-      if (*(BgPlayer_Asm **)(lVar2 + 0x20) < param_1) {
+      if (*(BgPlayer_Asm **)(lVar2 + 0x20) < playerAsm) {
         lVar3 = *(longlong *)(lVar2 + 0x18);
       }
       else {
@@ -1204,7 +1203,7 @@ void __cdecl BgPlayer_Asm::RegisterBgInstance(BgPlayer_Asm *param_1)
     } while (lVar3 != 0);
     local_res10 = lVar4;
     if ((lVar4 != 0x148a78ca8) &&
-       (local_res10 = 0x148a78ca8, *(BgPlayer_Asm **)(lVar4 + 0x20) <= param_1)) {
+       (local_res10 = 0x148a78ca8, *(BgPlayer_Asm **)(lVar4 + 0x20) <= playerAsm)) {
       local_res10 = lVar4;
     }
   }
@@ -1217,7 +1216,7 @@ void __cdecl BgPlayer_Asm::RegisterBgInstance(BgPlayer_Asm *param_1)
   pBVar1 = (BgPlayer_Asm *)&ms_bgInstances.field_0x80;
   pBVar6 = (BgPlayer_Asm *)ms_bgInstances._136_8_;
   while (pBVar6 != (BgPlayer_Asm *)0x0) {
-    bVar7 = param_1 < *(BgPlayer_Asm **)(pBVar6 + 1);
+    bVar7 = playerAsm < *(BgPlayer_Asm **)(pBVar6 + 1);
     pBVar1 = pBVar6;
     if (bVar7) {
       pBVar6 = *(BgPlayer_Asm **)&pBVar6->field_0x10;
@@ -1267,7 +1266,7 @@ void __cdecl BgPlayer_Asm::RegisterBgInstance(BgPlayer_Asm *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (param_1 <= *(BgPlayer_Asm **)(pBVar6 + 1)) {
+  if (playerAsm <= *(BgPlayer_Asm **)(pBVar6 + 1)) {
     return;
   }
   bVar7 = false;
@@ -1285,7 +1284,7 @@ LAB_140299f2a:
 // global ms_bgInstances 148a78cb0 HighGlobal undefined8 (8)
 // global ms_bgInstances 148a78ca0 HighGlobal undefined4 (4)
 
-void __cdecl BgPlayer_Asm::RemoveBgInstance(BgPlayer_Asm *param_1)
+void __cdecl BgPlayer_Asm::RemoveBgInstance(BgPlayer_Asm *playerAsm)
 
 {
   longlong lVar1;
@@ -1295,7 +1294,7 @@ void __cdecl BgPlayer_Asm::RemoveBgInstance(BgPlayer_Asm *param_1)
   longlong lVar5;
   red_black_tree_node_base *this;
   
-  if (param_1 == (BgPlayer_Asm *)0x0) {
+  if (playerAsm == (BgPlayer_Asm *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"(playerAsm)","%s");
@@ -1305,7 +1304,7 @@ void __cdecl BgPlayer_Asm::RemoveBgInstance(BgPlayer_Asm *param_1)
   lVar2 = lVar5;
   if (ms_bgInstances._136_8_ != 0) {
     do {
-      if (*(BgPlayer_Asm **)(lVar1 + 0x20) < param_1) {
+      if (*(BgPlayer_Asm **)(lVar1 + 0x20) < playerAsm) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -1316,7 +1315,7 @@ void __cdecl BgPlayer_Asm::RemoveBgInstance(BgPlayer_Asm *param_1)
     } while (lVar2 != 0);
     if (lVar5 == 0x148a78ca8) goto LAB_14029a110;
     lVar2 = 0x148a78ca8;
-    if (*(BgPlayer_Asm **)(lVar5 + 0x20) <= param_1) {
+    if (*(BgPlayer_Asm **)(lVar5 + 0x20) <= playerAsm) {
       lVar2 = lVar5;
     }
   }
@@ -1325,7 +1324,7 @@ void __cdecl BgPlayer_Asm::RemoveBgInstance(BgPlayer_Asm *param_1)
     prVar3 = (red_black_tree_node_base *)ms_bgInstances._136_8_;
     if (ms_bgInstances._136_8_ != 0) {
       do {
-        if (*(BgPlayer_Asm **)(prVar3 + 1) < param_1) {
+        if (*(BgPlayer_Asm **)(prVar3 + 1) < playerAsm) {
           prVar4 = prVar3->mp_right;
         }
         else {
@@ -1335,7 +1334,7 @@ void __cdecl BgPlayer_Asm::RemoveBgInstance(BgPlayer_Asm *param_1)
         prVar3 = prVar4;
       } while (prVar4 != (red_black_tree_node_base *)0x0);
       if ((this != (red_black_tree_node_base *)&ms_bgInstances.field_0x80) &&
-         (*(BgPlayer_Asm **)(this + 1) <= param_1)) {
+         (*(BgPlayer_Asm **)(this + 1) <= playerAsm)) {
         if (ms_bgInstances._160_8_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
@@ -1409,49 +1408,49 @@ LAB_14029a110:
 
 bool __thiscall
 BgPlayer_Asm::TrySwitchToState
-          (BgPlayer_Asm *this,characterInfo_t *param_1,PlayerASM_Context *param_2,
-          ASM_Instance *param_3,ASM_State *param_4,int param_5,int param_6,
-          ASM_Function_Param *param_7,PlayerAnimScriptEventType param_8,PlayerASM_AnimSlot param_9)
+          (BgPlayer_Asm *this,characterInfo_t *ci,PlayerASM_Context *context,ASM_Instance *pInst,
+          ASM_State *pCurState,int stateIndex,int numParams,ASM_Function_Param *params,
+          PlayerAnimScriptEventType eventType,PlayerASM_AnimSlot slot)
 
 {
-  ASM *pAVar1;
-  bool bVar2;
-  uint uVar3;
-  playerState_s *ppVar4;
-  ASM_State *pAVar5;
+  ASM *pASM;
+  bool bVar1;
+  uint uVar2;
+  playerState_s *ppVar3;
+  ASM_State *pState;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x1af,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_3 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar1 = param_3->m_pASM;
-  if (pAVar1 == (ASM *)0x0) {
+  pASM = pInst->m_pASM;
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if (pAVar1->m_Mode == ASM_MODE_PLAYER) {
-    if ((((param_9 != PRIMARY) || (param_3->m_bPrimary != false)) &&
-        (bVar2 = Com_BitCheckAssert((param_1->clientEvents).events,param_8,0x20), bVar2)) &&
-       (param_5 != -1)) {
-      ppVar4 = BG_PlayerASM_GetPlayerState(param_2);
-      if (ppVar4 == (playerState_s *)0x0) {
+  if (pASM->m_Mode == ASM_MODE_PLAYER) {
+    if ((((slot != PRIMARY) || (pInst->m_bPrimary != false)) &&
+        (bVar1 = Com_BitCheckAssert((ci->clientEvents).events,eventType,0x20), bVar1)) &&
+       (stateIndex != -1)) {
+      ppVar3 = BG_PlayerASM_GetPlayerState(context);
+      if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x1be,ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      uVar3 = BG_PlayerASM_GetAnim(param_1,param_9);
-      if (((uVar3 == 0) || ((ppVar4->animState).slot[param_9].m_Timer == 0)) ||
-         (bVar2 = Com_BitCheckAssert((param_1->clientEvents).force,param_8,0x20), bVar2)) {
-        pAVar5 = Common_Asm::Utils::GetState(pAVar1,param_5);
+      uVar2 = BG_PlayerASM_GetAnim(ci,slot);
+      if (((uVar2 == 0) || ((ppVar3->animState).slot[slot].m_Timer == 0)) ||
+         (bVar1 = Com_BitCheckAssert((ci->clientEvents).force,eventType,0x20), bVar1)) {
+        pState = Common_Asm::Utils::GetState(pASM,stateIndex);
         Common_Asm::SetState
-                  ((Common_Asm *)this,(ASM_Context *)param_2,param_3,pAVar5,param_6,param_7);
+                  ((Common_Asm *)this,(ASM_Context *)context,pInst,pState,numParams,params);
         return true;
       }
     }
@@ -1493,22 +1492,22 @@ BgPlayer_Asm::TrySwitchToState
 
 bool __thiscall
 BgPlayer_Asm::UpdateState
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pCurState)
 
 {
   ASM *pAVar1;
   Player_ASM_State *pPVar2;
   bool bVar3;
-  char *pcVar4;
-  BgStatic *pBVar5;
-  characterInfo_t *pcVar6;
-  ulonglong *puVar7;
-  uint uVar8;
+  char *str;
+  BgStatic *bgStatic;
+  characterInfo_t *ci;
+  ulonglong *puVar4;
+  uint uVar5;
   undefined1 auStackY_c8 [32];
   ulonglong local_78 [7];
   
   local_78[4] = __security_cookie ^ (ulonglong)auStackY_c8;
-  pAVar1 = param_2->m_pASM;
+  pAVar1 = pInst->m_pASM;
   local_78[0] = 0;
   local_78[1] = 0;
   local_78[2] = 0;
@@ -1523,63 +1522,62 @@ BgPlayer_Asm::UpdateState
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(pASM->m_Mode == ASM_MODE_PLAYER)","%s");
   }
-  if (param_3 == (ASM_State *)0x0) {
+  if (pCurState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(pCurState)","%s");
   }
-  SL_ConvertToString(param_3->m_Name);
-  pcVar4 = va("%s %s");
-  Sys_ProfBeginNamedEvent(0xffffffff,pcVar4);
+  SL_ConvertToString(pCurState->m_Name);
+  str = ::va("%s %s");
+  Sys_ProfBeginNamedEvent(0xffffffff,str);
   local_78[0] = local_78[0] | 0x4400004001;
-  pBVar5 = BgStatic::GetActiveStatics();
-  pcVar6 = BG_GetCharacterInfo(pBVar5,param_2->m_EntNum);
-  if (pcVar6 == (characterInfo_t *)0x0) {
+  bgStatic = BgStatic::GetActiveStatics();
+  ci = BG_GetCharacterInfo(bgStatic,pInst->m_EntNum);
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (&pcVar6->clientEvents == (events_t *)0x0) {
+  if (&ci->clientEvents == (events_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_mp.h",0x411,
                        ASSERT_TYPE_ASSERT,"(array)","%s");
   }
-  uVar8 = 0;
-  puVar7 = local_78;
+  uVar5 = 0;
+  puVar4 = local_78;
   do {
-    if (((uint)*puVar7 &
-        *(uint *)(((longlong)&pcVar6->clientEvents - (longlong)local_78) + (longlong)puVar7)) != 0)
-    {
-      if (param_1 == (ASM_Context *)0x0) {
+    if (((uint)*puVar4 &
+        *(uint *)(((longlong)&ci->clientEvents - (longlong)local_78) + (longlong)puVar4)) != 0) {
+      if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100
                            ,ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      bVar3 = TrySwitchToState(this,pcVar6,(PlayerASM_Context *)param_1,param_2,param_3,
-                               param_3->m_DeathState,param_3->m_DeathNumParams,
-                               param_3->m_DeathParams,ANIM_ET_DEATH,PRIMARY);
+      bVar3 = TrySwitchToState(this,ci,(PlayerASM_Context *)context,pInst,pCurState,
+                               pCurState->m_DeathState,pCurState->m_DeathNumParams,
+                               pCurState->m_DeathParams,ANIM_ET_DEATH,PRIMARY);
       if ((!bVar3) &&
-         (bVar3 = TrySwitchToState(this,pcVar6,(PlayerASM_Context *)param_1,param_2,param_3,
-                                   param_3->m_PainState,param_3->m_PainNumParams,
-                                   param_3->m_PainParams,ANIM_ET_FLINCH,SECONDARY), !bVar3)) {
-        pPVar2 = (param_3->u).m_PlayerState;
-        bVar3 = TrySwitchToState(this,pcVar6,(PlayerASM_Context *)param_1,param_2,param_3,
+         (bVar3 = TrySwitchToState(this,ci,(PlayerASM_Context *)context,pInst,pCurState,
+                                   pCurState->m_PainState,pCurState->m_PainNumParams,
+                                   pCurState->m_PainParams,ANIM_ET_FLINCH,SECONDARY), !bVar3)) {
+        pPVar2 = (pCurState->u).m_PlayerState;
+        bVar3 = TrySwitchToState(this,ci,(PlayerASM_Context *)context,pInst,pCurState,
                                  pPVar2->m_ScriptedAnimState,pPVar2->m_ScriptedAnimNumParams,
                                  pPVar2->m_ScriptedAnimParams,ANIM_ET_SCRIPTED_SCENE,bVar3);
         if ((!bVar3) &&
-           (bVar3 = TrySwitchToState(this,pcVar6,(PlayerASM_Context *)param_1,param_2,param_3,
-                                     param_3->m_ExecutionState,param_3->m_ExecutionNumParams,
-                                     param_3->m_ExecutionParams,ANIM_ET_EXECUTION,bVar3), !bVar3))
+           (bVar3 = TrySwitchToState(this,ci,(PlayerASM_Context *)context,pInst,pCurState,
+                                     pCurState->m_ExecutionState,pCurState->m_ExecutionNumParams,
+                                     pCurState->m_ExecutionParams,ANIM_ET_EXECUTION,bVar3), !bVar3))
         break;
       }
       Sys_ProfEndNamedEvent();
       return true;
     }
-    uVar8 = uVar8 + 1;
-    puVar7 = (ulonglong *)((longlong)puVar7 + 4);
-  } while (uVar8 < 8);
-  if (((param_3->u).m_AIState)->m_PowerDownState != -1) {
-    (**(code **)(*(longlong *)this + 0xb0))(this,param_1,param_2,pAVar1->m_Name);
+    uVar5 = uVar5 + 1;
+    puVar4 = (ulonglong *)((longlong)puVar4 + 4);
+  } while (uVar5 < 8);
+  if (((pCurState->u).m_AIState)->m_PowerDownState != -1) {
+    (**(code **)(*(longlong *)this + 0xb0))(this,context,pInst,pAVar1->m_Name);
   }
   Sys_ProfEndNamedEvent();
   return false;
@@ -1598,23 +1596,23 @@ BgPlayer_Asm::UpdateState
 
 void __thiscall
 BgPlayer_Asm::RunNotetrackHandler
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,int param_2,scr_string_t param_3,
-          scr_string_t param_4)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,int entNum,scr_string_t stateName,
+          scr_string_t noteName)
 
 {
-  PlayerASM_Instance *pPVar1;
+  PlayerASM_Instance *pInst;
   undefined4 in_register_00000084;
   
-  pPVar1 = (PlayerASM_Instance *)
-           (**(code **)(*(longlong *)this + 0x18))
-                     (this,param_1,CONCAT44(in_register_00000084,param_2));
-  if (pPVar1 == (PlayerASM_Instance *)0x0) {
+  pInst = (PlayerASM_Instance *)
+          (**(code **)(*(longlong *)this + 0x18))
+                    (this,context,CONCAT44(in_register_00000084,entNum));
+  if (pInst == (PlayerASM_Instance *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143caf0d0);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xdc,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  RunNotetrackHandler(this,param_1,pPVar1,param_3,param_4);
+  RunNotetrackHandler(this,context,pInst,stateName,noteName);
   return;
 }
 
@@ -1643,34 +1641,34 @@ BgPlayer_Asm::RunNotetrackHandler
 
 void __thiscall
 BgPlayer_Asm::RunNotetrackHandler
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,PlayerASM_Instance *param_2,
-          scr_string_t param_3,scr_string_t param_4)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,PlayerASM_Instance *pInst,
+          scr_string_t stateName,scr_string_t noteName)
 
 {
   uint *puVar1;
   scr_string_t sVar2;
   longlong lVar3;
-  BgStatic *pBVar4;
+  BgStatic *bgStatic;
   PlayerASM_Parameters local_68;
   
-  if (param_2 == (PlayerASM_Instance *)0x0) {
+  if (pInst == (PlayerASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == 0) {
+  if (stateName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(stateName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_4 == 0) {
+  if (noteName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x21e,
                        ASSERT_TYPE_ASSERT,"(noteName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  lVar3 = (**(code **)(*(longlong *)this + 0x48))(this,param_2->_padding_);
+  lVar3 = (**(code **)(*(longlong *)this + 0x48))(this,pInst->_padding_);
   if ((lVar3 != 0) && (puVar1 = (uint *)(lVar3 + 0x58), *(int *)(lVar3 + 0x58) != -1)) {
     sVar2 = *(scr_string_t *)(lVar3 + 0xc);
     if (puVar1 == (uint *)0x0) {
@@ -1692,22 +1690,22 @@ BgPlayer_Asm::RunNotetrackHandler
                          "pFunc->m_FuncID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                         );
     }
-    pBVar4 = BgStatic::GetActiveStatics();
-    local_68.ci = BG_GetCharacterInfo(pBVar4,(int)param_2->_padding_);
+    bgStatic = BgStatic::GetActiveStatics();
+    local_68.ci = BG_GetCharacterInfo(bgStatic,(int)pInst->_padding_);
     if (local_68.ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x8f,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
-    local_68.asmName = *(scr_string_t *)(param_2->_padding_ + 8);
-    local_68.entNum = (int)param_2->_padding_;
+    local_68.asmName = *(scr_string_t *)(pInst->_padding_ + 8);
+    local_68.entNum = (int)pInst->_padding_;
     local_68.numParams = *(int *)(lVar3 + 0x5c);
     local_68.pParams = *(ASM_Function_Param **)(lVar3 + 0x60);
-    local_68.slot = param_2->m_slot;
-    local_68.noteName = param_4;
+    local_68.slot = pInst->m_slot;
+    local_68.noteName = noteName;
     local_68.pAsm = this;
     local_68.stateName = sVar2;
-    (*s_PlayerASMBuiltinFuncs[(int)*puVar1].m_Func)(param_1,&local_68);
+    (*s_PlayerASMBuiltinFuncs[(int)*puVar1].m_Func)(context,&local_68);
   }
   return;
 }
@@ -1716,14 +1714,14 @@ BgPlayer_Asm::RunNotetrackHandler
 // 140299950  Init  (bgame/asm/bg_player_asm.cpp:561)
 // global ms_asmStateMap 148a84ce8 HighGlobal undefined8 (8)
 
-void __thiscall BgPlayer_Asm::Init(BgPlayer_Asm *this,bool param_1,bool param_2)
+void __thiscall BgPlayer_Asm::Init(BgPlayer_Asm *this,bool fullInit,bool bServerThreadStartup)
 
 {
   undefined8 *puVar1;
-  ASM_Mode AVar2;
+  ASM_Mode mode;
   
   (**(code **)(*(longlong *)this + 0x108))();
-  if (param_1) {
+  if (fullInit) {
     puVar1 = (undefined8 *)ms_asmStateMap._49168_8_;
     if (ms_asmStateMap._49192_8_ != 0) {
       while (puVar1 != (undefined8 *)0x0) {
@@ -1742,8 +1740,8 @@ void __thiscall BgPlayer_Asm::Init(BgPlayer_Asm *this,bool param_1,bool param_2)
       ms_asmStateMap._49184_8_ = 0x148a84ce0;
       ms_asmStateMap._49192_8_ = 0;
     }
-    AVar2 = Common_Asm::GetMode((Common_Asm *)this);
-    ASM_LoadAll(AVar2,param_2);
+    mode = Common_Asm::GetMode((Common_Asm *)this);
+    ASM_LoadAll(mode,bServerThreadStartup);
     ValidateAssets();
     memset(ms_debugExecutionBuffer,0,0x50a8);
   }
@@ -1779,26 +1777,26 @@ bool __cdecl PlayerASM_IsEnabled(void)
 
 // 140298FB0  GetAssetBySuit  (bgame/asm/bg_player_asm.cpp:619)
 
-ASM * __thiscall BgPlayer_Asm::GetAssetBySuit(BgPlayer_Asm *this,int param_1)
+ASM * __thiscall BgPlayer_Asm::GetAssetBySuit(BgPlayer_Asm *this,int suitIndex)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  ASM *pAVar3;
+  scr_string_t asmName;
+  ASM *pAVar2;
   
   bVar1 = Common_Asm::ShouldLooseFileLoad();
   if (!bVar1) {
-    pAVar3 = BG_PlayerASM_GetAssetBySuit(param_1);
-    return pAVar3;
+    pAVar2 = BG_PlayerASM_GetAssetBySuit(suitIndex);
+    return pAVar2;
   }
-  sVar2 = BG_PlayerASM_GetAssetNameBySuit(param_1);
-  if (sVar2 == 0) {
+  asmName = BG_PlayerASM_GetAssetNameBySuit(suitIndex);
+  if (asmName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x270,
                        ASSERT_TYPE_ASSERT,"(asmName != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,sVar2);
-  return pAVar3;
+  pAVar2 = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  return pAVar2;
 }
 
 
@@ -1820,17 +1818,17 @@ ASM * __thiscall BgPlayer_Asm::GetAssetBySuit(BgPlayer_Asm *this,int param_1)
 
 void __thiscall
 BgPlayer_Asm::SetupInstanceState<1>
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,int param_2,playerState_s *param_3,
-          entityState_t *param_4)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,int suitIndex,playerState_s *fromPs,
+          entityState_t *es)
 
 {
-  int iVar1;
-  undefined1 uVar2;
-  uint uVar3;
-  scr_string_t sVar4;
-  ASM *pAVar5;
-  longlong lVar6;
-  ASM_Instance *pAVar7;
+  int entNum;
+  undefined1 uVar1;
+  uint uVar2;
+  scr_string_t sVar3;
+  ASM *pAVar4;
+  longlong lVar5;
+  ASM_Instance *pAVar6;
   uint local_res20 [2];
   uint local_48;
   uint local_44;
@@ -1839,92 +1837,92 @@ BgPlayer_Asm::SetupInstanceState<1>
   uint local_38 [4];
   
   Profile_Begin(0x1bb);
-  if (param_3 == (playerState_s *)0x0) {
+  if (fromPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x284,
                        ASSERT_TYPE_ASSERT,"((usePlayerState && fromPs) || (!usePlayerState && es))",
                        "%s");
   }
-  pAVar5 = GetAssetBySuit(this,param_2);
-  if (pAVar5 == (ASM *)0x0) {
+  pAVar4 = GetAssetBySuit(this,suitIndex);
+  if (pAVar4 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(asmAsset)","%s");
   }
-  iVar1 = param_3->clientNum;
-  uVar3 = BG_PlayerASM_UnpackAnimFromPs(param_3,PRIMARY,&local_48,local_res20,&local_3c);
-  if (uVar3 == 0) {
-    if (pAVar5->m_Name == 0) {
+  entNum = fromPs->clientNum;
+  uVar2 = BG_PlayerASM_UnpackAnimFromPs(fromPs,PRIMARY,&local_48,local_res20,&local_3c);
+  if (uVar2 == 0) {
+    if (pAVar4->m_Name == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x292
                          ,ASSERT_TYPE_ASSERT,"(assetName != ( static_cast< scr_string_t >( 0 ) ))",
                          "%s");
     }
     Common_Asm::Instantiate
-              ((Common_Asm *)this,(ASM_Context *)param_1,iVar1,pAVar5->m_Name,true,
+              ((Common_Asm *)this,(ASM_Context *)context,entNum,pAVar4->m_Name,true,
                (scrContext_t *)0x0);
   }
   else {
-    ASM_Instance::InitInstance((ASM_Instance *)param_1->instances);
-    *(undefined1 *)&param_1->instances[0]._padding_ = 1;
-    uVar2 = (**(code **)(*(longlong *)this + 0x100))(this,param_1->instances);
-    *(undefined1 *)&param_1->instances[0]._padding_ = uVar2;
-    *(int *)&param_1->instances[0]._padding_ = iVar1;
-    param_1->instances[0]._padding_ = (longlong)pAVar5;
-    param_1->instances[0].m_slot = PRIMARY;
-    sVar4 = BG_PlayerASM_GetStateNameFromIndex(local_48,local_res20[0]);
-    if (sVar4 == 0) {
+    ASM_Instance::InitInstance((ASM_Instance *)context->instances);
+    *(undefined1 *)&context->instances[0]._padding_ = 1;
+    uVar1 = (**(code **)(*(longlong *)this + 0x100))(this,context->instances);
+    *(undefined1 *)&context->instances[0]._padding_ = uVar1;
+    *(int *)&context->instances[0]._padding_ = entNum;
+    context->instances[0]._padding_ = (longlong)pAVar4;
+    context->instances[0].m_slot = PRIMARY;
+    sVar3 = BG_PlayerASM_GetStateNameFromIndex(local_48,local_res20[0]);
+    if (sVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2a4
                          ,ASSERT_TYPE_ASSERT,"(stateName != ( static_cast< scr_string_t >( 0 ) ))",
                          "%s");
     }
-    lVar6 = (**(code **)(*(longlong *)this + 0x48))(this,param_1->instances[0]._padding_);
-    if (lVar6 == 0) {
+    lVar5 = (**(code **)(*(longlong *)this + 0x48))(this,context->instances[0]._padding_);
+    if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2a7
                          ,ASSERT_TYPE_ASSERT,"(state)","%s");
     }
-    *(undefined4 *)&param_1->instances[0]._padding_ = *(undefined4 *)(lVar6 + 0x10);
-    if (param_1->instances[0]._padding_ == 0) {
+    *(undefined4 *)&context->instances[0]._padding_ = *(undefined4 *)(lVar5 + 0x10);
+    if (context->instances[0]._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2ab
                          ,ASSERT_TYPE_ASSERT,"(toInst->m_pASM)","%s");
     }
-    *(undefined4 *)&param_1->instances[0]._padding_ = 0;
-    uVar3 = BG_PlayerASM_UnpackAnimFromPs(param_3,SECONDARY,&local_40,&local_44,local_38);
-    if ((uVar3 != 0) && (0 < *(int *)(lVar6 + 0x30))) {
-      if (**(scr_string_t **)(lVar6 + 0x28) == 0) {
+    *(undefined4 *)&context->instances[0]._padding_ = 0;
+    uVar2 = BG_PlayerASM_UnpackAnimFromPs(fromPs,SECONDARY,&local_40,&local_44,local_38);
+    if ((uVar2 != 0) && (0 < *(int *)(lVar5 + 0x30))) {
+      if (**(scr_string_t **)(lVar5 + 0x28) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2c4,ASSERT_TYPE_ASSERT,
                            "(subAssetName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      pAVar5 = Common_Asm::GetASM((Common_Asm *)this,**(scr_string_t **)(lVar6 + 0x28));
-      if (pAVar5 == (ASM *)0x0) {
+      pAVar4 = Common_Asm::GetASM((Common_Asm *)this,**(scr_string_t **)(lVar5 + 0x28));
+      if (pAVar4 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2c7,ASSERT_TYPE_ASSERT,"(subAsmAsset)","%s");
       }
-      pAVar7 = Common_Asm::AddSubtree
-                         ((Common_Asm *)this,(ASM_Context *)param_1,
-                          (ASM_Instance *)param_1->instances,pAVar5);
-      pAVar7->m_pASM = pAVar5;
-      sVar4 = BG_PlayerASM_GetStateNameFromIndex(local_40,local_44);
-      if (sVar4 == 0) {
+      pAVar6 = Common_Asm::AddSubtree
+                         ((Common_Asm *)this,(ASM_Context *)context,
+                          (ASM_Instance *)context->instances,pAVar4);
+      pAVar6->m_pASM = pAVar4;
+      sVar3 = BG_PlayerASM_GetStateNameFromIndex(local_40,local_44);
+      if (sVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2ce,ASSERT_TYPE_ASSERT,
                            "(subStateName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      lVar6 = (**(code **)(*(longlong *)this + 0x48))(this,pAVar7->m_pASM);
-      if (lVar6 == 0) {
+      lVar5 = (**(code **)(*(longlong *)this + 0x48))(this,pAVar6->m_pASM);
+      if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2d1,ASSERT_TYPE_ASSERT,"(subtreeState)","%s");
       }
-      pAVar7->m_CurState = *(int *)(lVar6 + 0x10);
-      *(undefined1 *)&pAVar7[1].m_pASM = 1;
+      pAVar6->m_CurState = *(int *)(lVar5 + 0x10);
+      *(undefined1 *)&pAVar6[1].m_pASM = 1;
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -1950,18 +1948,18 @@ BgPlayer_Asm::SetupInstanceState<1>
 
 void __thiscall
 BgPlayer_Asm::SetupInstanceState<0>
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,int param_2,playerState_s *param_3,
-          entityState_t *param_4)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,int suitIndex,playerState_s *fromPs,
+          entityState_t *es)
 
 {
-  int iVar1;
-  entityState_t *peVar2;
-  undefined1 uVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  ASM *pAVar6;
-  longlong lVar7;
-  ASM_Instance *pAVar8;
+  int entNum;
+  entityState_t *es_00;
+  undefined1 uVar1;
+  uint uVar2;
+  scr_string_t sVar3;
+  ASM *pAVar4;
+  longlong lVar5;
+  ASM_Instance *pAVar6;
   uint local_38;
   uint local_34;
   uint local_30;
@@ -1969,93 +1967,93 @@ BgPlayer_Asm::SetupInstanceState<0>
   uint local_28 [4];
   
   Profile_Begin(0x1bb);
-  peVar2 = param_4;
-  if (param_4 == (entityState_t *)0x0) {
+  es_00 = es;
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x284,
                        ASSERT_TYPE_ASSERT,"((usePlayerState && fromPs) || (!usePlayerState && es))",
                        "%s");
   }
-  pAVar6 = GetAssetBySuit(this,param_2);
-  if (pAVar6 == (ASM *)0x0) {
+  pAVar4 = GetAssetBySuit(this,suitIndex);
+  if (pAVar4 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(asmAsset)","%s");
   }
-  iVar1 = peVar2->clientNum;
-  uVar4 = BG_PlayerASM_UnpackAnimFromEntity(peVar2,PRIMARY,&local_34,&local_38,&local_2c);
-  if (uVar4 == 0) {
-    if (pAVar6->m_Name == 0) {
+  entNum = es_00->clientNum;
+  uVar2 = BG_PlayerASM_UnpackAnimFromEntity(es_00,PRIMARY,&local_34,&local_38,&local_2c);
+  if (uVar2 == 0) {
+    if (pAVar4->m_Name == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x292
                          ,ASSERT_TYPE_ASSERT,"(assetName != ( static_cast< scr_string_t >( 0 ) ))",
                          "%s");
     }
     Common_Asm::Instantiate
-              ((Common_Asm *)this,(ASM_Context *)param_1,iVar1,pAVar6->m_Name,true,
+              ((Common_Asm *)this,(ASM_Context *)context,entNum,pAVar4->m_Name,true,
                (scrContext_t *)0x0);
   }
   else {
-    ASM_Instance::InitInstance((ASM_Instance *)param_1->instances);
-    *(undefined1 *)&param_1->instances[0]._padding_ = 1;
-    uVar3 = (**(code **)(*(longlong *)this + 0x100))(this,param_1->instances);
-    *(undefined1 *)&param_1->instances[0]._padding_ = uVar3;
-    *(int *)&param_1->instances[0]._padding_ = iVar1;
-    param_1->instances[0]._padding_ = (longlong)pAVar6;
-    param_1->instances[0].m_slot = PRIMARY;
-    sVar5 = BG_PlayerASM_GetStateNameFromIndex(local_34,local_38);
-    if (sVar5 == 0) {
+    ASM_Instance::InitInstance((ASM_Instance *)context->instances);
+    *(undefined1 *)&context->instances[0]._padding_ = 1;
+    uVar1 = (**(code **)(*(longlong *)this + 0x100))(this,context->instances);
+    *(undefined1 *)&context->instances[0]._padding_ = uVar1;
+    *(int *)&context->instances[0]._padding_ = entNum;
+    context->instances[0]._padding_ = (longlong)pAVar4;
+    context->instances[0].m_slot = PRIMARY;
+    sVar3 = BG_PlayerASM_GetStateNameFromIndex(local_34,local_38);
+    if (sVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2a4
                          ,ASSERT_TYPE_ASSERT,"(stateName != ( static_cast< scr_string_t >( 0 ) ))",
                          "%s");
     }
-    lVar7 = (**(code **)(*(longlong *)this + 0x48))(this,param_1->instances[0]._padding_);
-    if (lVar7 == 0) {
+    lVar5 = (**(code **)(*(longlong *)this + 0x48))(this,context->instances[0]._padding_);
+    if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2a7
                          ,ASSERT_TYPE_ASSERT,"(state)","%s");
     }
-    *(undefined4 *)&param_1->instances[0]._padding_ = *(undefined4 *)(lVar7 + 0x10);
-    if (param_1->instances[0]._padding_ == 0) {
+    *(undefined4 *)&context->instances[0]._padding_ = *(undefined4 *)(lVar5 + 0x10);
+    if (context->instances[0]._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2ab
                          ,ASSERT_TYPE_ASSERT,"(toInst->m_pASM)","%s");
     }
-    *(undefined4 *)&param_1->instances[0]._padding_ = 0;
-    uVar4 = BG_PlayerASM_UnpackAnimFromEntity(peVar2,SECONDARY,&local_30,(uint *)&param_4,local_28);
-    if ((uVar4 != 0) && (0 < *(int *)(lVar7 + 0x30))) {
-      if (**(scr_string_t **)(lVar7 + 0x28) == 0) {
+    *(undefined4 *)&context->instances[0]._padding_ = 0;
+    uVar2 = BG_PlayerASM_UnpackAnimFromEntity(es_00,SECONDARY,&local_30,(uint *)&es,local_28);
+    if ((uVar2 != 0) && (0 < *(int *)(lVar5 + 0x30))) {
+      if (**(scr_string_t **)(lVar5 + 0x28) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2c4,ASSERT_TYPE_ASSERT,
                            "(subAssetName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      pAVar6 = Common_Asm::GetASM((Common_Asm *)this,**(scr_string_t **)(lVar7 + 0x28));
-      if (pAVar6 == (ASM *)0x0) {
+      pAVar4 = Common_Asm::GetASM((Common_Asm *)this,**(scr_string_t **)(lVar5 + 0x28));
+      if (pAVar4 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2c7,ASSERT_TYPE_ASSERT,"(subAsmAsset)","%s");
       }
-      pAVar8 = Common_Asm::AddSubtree
-                         ((Common_Asm *)this,(ASM_Context *)param_1,
-                          (ASM_Instance *)param_1->instances,pAVar6);
-      pAVar8->m_pASM = pAVar6;
-      sVar5 = BG_PlayerASM_GetStateNameFromIndex(local_30,(int)param_4);
-      if (sVar5 == 0) {
+      pAVar6 = Common_Asm::AddSubtree
+                         ((Common_Asm *)this,(ASM_Context *)context,
+                          (ASM_Instance *)context->instances,pAVar4);
+      pAVar6->m_pASM = pAVar4;
+      sVar3 = BG_PlayerASM_GetStateNameFromIndex(local_30,(int)es);
+      if (sVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2ce,ASSERT_TYPE_ASSERT,
                            "(subStateName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      lVar7 = (**(code **)(*(longlong *)this + 0x48))(this,pAVar8->m_pASM);
-      if (lVar7 == 0) {
+      lVar5 = (**(code **)(*(longlong *)this + 0x48))(this,pAVar6->m_pASM);
+      if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x2d1,ASSERT_TYPE_ASSERT,"(subtreeState)","%s");
       }
-      pAVar8->m_CurState = *(int *)(lVar7 + 0x10);
-      *(undefined1 *)&pAVar8[1].m_pASM = 1;
+      pAVar6->m_CurState = *(int *)(lVar5 + 0x10);
+      *(undefined1 *)&pAVar6[1].m_pASM = 1;
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -2070,18 +2068,18 @@ red_black_tree_iterator<BgPlayer_Asm_*,ntl::red_black_tree_node<BgPlayer_Asm_*>,
 ntl::
 red_black_tree<BgPlayer_Asm_*,BgPlayer_Asm_*,ntl::fixed_pool_allocator<ntl::red_black_tree_node<BgPlayer_Asm_*>,3,8>,ntl::return_input<BgPlayer_Asm_*>,ntl::less<BgPlayer_Asm_*,BgPlayer_Asm_*>_>
 ::insert_node(red_black_tree<BgPlayer_Asm_*,BgPlayer_Asm_*,ntl::fixed_pool_allocator<ntl::red_black_tree_node<BgPlayer_Asm_*>,3,8>,ntl::return_input<BgPlayer_Asm_*>,ntl::less<BgPlayer_Asm_*,BgPlayer_Asm_*>_>
-              *this,red_black_tree_node_base *param_1,BgPlayer_Asm **param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,BgPlayer_Asm **r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  red_black_tree_node_base *prVar2;
-  ulonglong uVar3;
+  red_black_tree_node_base *p_node;
+  ulonglong uVar2;
   undefined7 in_register_00000089;
   char in_stack_00000030;
   uint uStack_44;
   
-  if (param_2 == (BgPlayer_Asm **)0x0) {
+  if (r_element == (BgPlayer_Asm **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -2099,37 +2097,38 @@ red_black_tree<BgPlayer_Asm_*,BgPlayer_Asm_*,ntl::fixed_pool_allocator<ntl::red_
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar2 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar2;
-  uVar3 = *(ulonglong *)CONCAT71(in_register_00000089,param_3);
-  *(ulonglong *)prVar2 = (ulonglong)uStack_44 << 0x20;
-  prVar2->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar2->mp_left = (red_black_tree_node_base *)0x0;
-  prVar2->mp_right = (red_black_tree_node_base *)0x0;
-  *(ulonglong *)(prVar2 + 1) = uVar3;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar2;
-    (this->m_endNodeBase).mp_parent = prVar2;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = *(ulonglong *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  *(ulonglong *)(p_node + 1) = uVar2;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
     if ((in_stack_00000030 == '\0') &&
-       ((param_4 || (*(BgPlayer_Asm **)CONCAT71(in_register_00000089,param_3) < param_2[4])))) {
-      param_2[2] = (BgPlayer_Asm *)prVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar2;
+       ((hintInsertLessElement ||
+        (*(BgPlayer_Asm **)CONCAT71(in_register_00000089,hintElementLessInsert) < r_element[4])))) {
+      r_element[2] = (BgPlayer_Asm *)p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_14029d533;
     }
-    param_2[3] = (BgPlayer_Asm *)prVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_14029d533;
+    r_element[3] = (BgPlayer_Asm *)p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_14029d533;
   }
-  (this->m_endNodeBase).mp_right = prVar2;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_14029d533:
-  red_black_tree_node_base::rebalance(prVar2,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar2;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<BgPlayer_Asm_*,ntl::red_black_tree_node<BgPlayer_Asm_*>,BgPlayer_Asm_*_*,BgPlayer_Asm_*_&>
-          )(red_black_tree_node<BgPlayer_Asm_*> *)param_1;
+          )(red_black_tree_node<BgPlayer_Asm_*> *)p_insert;
 }
 
 
@@ -2140,24 +2139,25 @@ red_black_tree_iterator<PlayerASM_StateMapKey,ntl::red_black_tree_node<ntl::pair
 ntl::
 red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_short>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_>,1024,8>,ntl::return_pair_first<PlayerASM_StateMapKey,unsigned_short>,ntl::less<PlayerASM_StateMapKey,PlayerASM_StateMapKey>_>
 ::insert_node(red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_short>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_>,1024,8>,ntl::return_pair_first<PlayerASM_StateMapKey,unsigned_short>,ntl::less<PlayerASM_StateMapKey,PlayerASM_StateMapKey>_>
-              *this,red_black_tree_node_base *param_1,
-             pair<PlayerASM_StateMapKey,unsigned_short> *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<PlayerASM_StateMapKey,unsigned_short> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
   uint uVar2;
-  PlayerASM_StateMapKey PVar3;
+  PlayerASM_StateMapKey p_node;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   undefined7 in_register_00000089;
-  uint *puVar6;
-  bool bVar7;
+  uint *puVar5;
+  bool bVar6;
   char in_stack_00000030;
   uint uStack_44;
   undefined4 uStack_1c;
   
-  puVar6 = (uint *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<PlayerASM_StateMapKey,unsigned_short> *)0x0) {
+  puVar5 = (uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<PlayerASM_StateMapKey,unsigned_short> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -2175,51 +2175,51 @@ red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_sh
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  PVar3 = (PlayerASM_StateMapKey)*plVar1;
-  *plVar1 = *(longlong *)PVar3;
-  uVar2 = puVar6[2];
-  uVar4 = puVar6[0];
-  uVar5 = puVar6[1];
-  *(ulonglong *)PVar3 = (ulonglong)uStack_44 << 0x20;
-  *(pair<PlayerASM_StateMapKey,unsigned_short> **)((longlong)PVar3 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)PVar3 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)PVar3 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)PVar3 + 0x20))->m_color = uVar4;
-  *(uint *)&((red_black_tree_node_base *)((longlong)PVar3 + 0x20))->field_0x4 = uVar5;
-  ((red_black_tree_node_base *)((longlong)PVar3 + 0x20))->mp_parent =
+  p_node = (PlayerASM_StateMapKey)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = puVar5[2];
+  uVar3 = puVar5[0];
+  uVar4 = puVar5[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(pair<PlayerASM_StateMapKey,unsigned_short> **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = uVar3;
+  *(uint *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = uVar4;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->mp_parent =
        (red_black_tree_node_base *)CONCAT44(uStack_1c,uVar2);
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)PVar3;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)PVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
     if (in_stack_00000030 == '\0') {
-      if (!param_4) {
-        bVar7 = *puVar6 < *(uint *)&param_2[2].second;
-        if (*puVar6 == *(uint *)&param_2[2].second) {
-          bVar7 = puVar6[1] < param_2[3].first.asmName;
+      if (!hintInsertLessElement) {
+        bVar6 = *puVar5 < *(uint *)&r_element[2].second;
+        if (*puVar5 == *(uint *)&r_element[2].second) {
+          bVar6 = puVar5[1] < r_element[3].first.asmName;
         }
-        if (!bVar7) goto LAB_14029d785;
+        if (!bVar6) goto LAB_14029d785;
       }
-      *(PlayerASM_StateMapKey *)&param_2[1].first.stateName = PVar3;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)PVar3;
+      *(PlayerASM_StateMapKey *)&r_element[1].first.stateName = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_14029d799;
     }
 LAB_14029d785:
-    param_2[2].first = PVar3;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_14029d799;
+    r_element[2].first = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_14029d799;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)PVar3;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_14029d799:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)PVar3,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = PVar3.asmName;
-  *(scr_string_t *)&param_1->field_0x4 = PVar3.stateName;
+  p_insert->m_color = p_node.asmName;
+  *(scr_string_t *)&p_insert->field_0x4 = p_node.stateName;
   return (red_black_tree_iterator<PlayerASM_StateMapKey,ntl::red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_>,ntl::pair<PlayerASM_StateMapKey,unsigned_short>_*,ntl::pair<PlayerASM_StateMapKey,unsigned_short>_&>
-          )(red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *)p_insert;
 }
 
 
@@ -2241,53 +2241,52 @@ LAB_14029d799:
 
 void __thiscall
 BgPlayer_Asm::ClearInstanceState
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,ASM_Instance *param_2,
-          playerState_s *param_3)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,ASM_Instance *pInst,playerState_s *ps)
 
 {
-  uint uVar1;
-  bool bVar2;
-  scr_string_t sVar3;
-  ASM *pAVar4;
+  uint suitIndex;
+  bool bVar1;
+  scr_string_t asmName;
+  ASM *pAVar2;
   
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2df,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (1 < (uint)param_2->m_NumSubtrees) {
+  if (1 < (uint)pInst->m_NumSubtrees) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2e1,
                        ASSERT_TYPE_ASSERT,
                        "(pInst->m_NumSubtrees < static_cast<uint>( PlayerASM_AnimSlot::COUNT ))",
                        "%s");
   }
-  if (param_3 == (playerState_s *)0xffffffffffffff14) {
+  if (ps == (playerState_s *)0xffffffffffffff14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2e5,
                        ASSERT_TYPE_ASSERT,"(primaryState)","%s");
   }
-  uVar1 = param_3->suitIndex;
-  bVar2 = Common_Asm::ShouldLooseFileLoad();
-  if (bVar2) {
-    sVar3 = BG_PlayerASM_GetAssetNameBySuit(uVar1);
-    if (sVar3 == 0) {
+  suitIndex = ps->suitIndex;
+  bVar1 = Common_Asm::ShouldLooseFileLoad();
+  if (bVar1) {
+    asmName = BG_PlayerASM_GetAssetNameBySuit(suitIndex);
+    if (asmName == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x270
                          ,ASSERT_TYPE_ASSERT,"(asmName != ( static_cast< scr_string_t >( 0 ) ))",
                          "%s");
     }
-    pAVar4 = Common_Asm::GetASM((Common_Asm *)this,sVar3);
+    pAVar2 = Common_Asm::GetASM((Common_Asm *)this,asmName);
   }
   else {
-    pAVar4 = BG_PlayerASM_GetAssetBySuit(uVar1);
+    pAVar2 = BG_PlayerASM_GetAssetBySuit(suitIndex);
   }
-  if (pAVar4->m_Name != param_2->m_pASM->m_Name) {
+  if (pAVar2->m_Name != pInst->m_pASM->m_Name) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2e6,
                        ASSERT_TYPE_ASSERT,
@@ -2295,7 +2294,7 @@ BgPlayer_Asm::ClearInstanceState
   }
                     /* WARNING: Could not recover jumptable at 0x000140297260. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this + 0x50))(this,param_1,param_3->clientNum);
+  (**(code **)(*(longlong *)this + 0x50))(this,context,ps->clientNum);
   return;
 }
 
@@ -2306,17 +2305,17 @@ void __thiscall
 ntl::
 red_black_tree<BgPlayer_Asm_*,BgPlayer_Asm_*,ntl::fixed_pool_allocator<ntl::red_black_tree_node<BgPlayer_Asm_*>,3,8>,ntl::return_input<BgPlayer_Asm_*>,ntl::less<BgPlayer_Asm_*,BgPlayer_Asm_*>_>
 ::erase_tree(red_black_tree<BgPlayer_Asm_*,BgPlayer_Asm_*,ntl::fixed_pool_allocator<ntl::red_black_tree_node<BgPlayer_Asm_*>,3,8>,ntl::return_input<BgPlayer_Asm_*>,ntl::less<BgPlayer_Asm_*,BgPlayer_Asm_*>_>
-             *this,red_black_tree_node<BgPlayer_Asm_*> *param_1)
+             *this,red_black_tree_node<BgPlayer_Asm_*> *p_node)
 
 {
   red_black_tree_node<BgPlayer_Asm_*> *prVar1;
   
-  while (param_1 != (red_black_tree_node<BgPlayer_Asm_*> *)0x0) {
-    erase_tree(this,(red_black_tree_node<BgPlayer_Asm_*> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<BgPlayer_Asm_*> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<BgPlayer_Asm_*> *)0x0) {
+    erase_tree(this,(red_black_tree_node<BgPlayer_Asm_*> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<BgPlayer_Asm_*> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2328,19 +2327,19 @@ void __thiscall
 ntl::
 red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_short>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_>,1024,8>,ntl::return_pair_first<PlayerASM_StateMapKey,unsigned_short>,ntl::less<PlayerASM_StateMapKey,PlayerASM_StateMapKey>_>
 ::erase_tree(red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_short>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_>,1024,8>,ntl::return_pair_first<PlayerASM_StateMapKey,unsigned_short>,ntl::less<PlayerASM_StateMapKey,PlayerASM_StateMapKey>_>
-             *this,red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *)
-                    param_1->_padding_);
+                    p_node->_padding_);
     prVar1 = (red_black_tree_node<ntl::pair<PlayerASM_StateMapKey,unsigned_short>_> *)
-             param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+             p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2358,20 +2357,20 @@ red_black_tree<PlayerASM_StateMapKey,ntl::pair<PlayerASM_StateMapKey,unsigned_sh
 
 void __thiscall
 BgPlayer_Asm::UpdateTimersAndEvents
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,playerState_s *param_2,int param_3)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,playerState_s *ps,int delta)
 
 {
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x2ef,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 != 0) {
-    if ((param_2->animState).slot[0].packedAnim != 0) {
-      UpdateTimersAndEventsSlot(this,param_1,param_2,PRIMARY,param_3);
+  if (delta != 0) {
+    if ((ps->animState).slot[0].packedAnim != 0) {
+      UpdateTimersAndEventsSlot(this,context,ps,PRIMARY,delta);
     }
-    if ((param_2->animState).slot[1].packedAnim != 0) {
-      UpdateTimersAndEventsSlot(this,param_1,param_2,SECONDARY,param_3);
+    if ((ps->animState).slot[1].packedAnim != 0) {
+      UpdateTimersAndEventsSlot(this,context,ps,SECONDARY,delta);
     }
   }
   return;
@@ -2404,35 +2403,35 @@ BgPlayer_Asm::UpdateTimersAndEvents
 
 void __thiscall
 BgPlayer_Asm::UpdateTimersAndEventsSlot
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,playerState_s *param_2,
-          PlayerASM_AnimSlot param_3,int param_4)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,playerState_s *ps,PlayerASM_AnimSlot slot,
+          int deltaTime)
 
 {
   ushort uVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  float fVar4;
-  scr_string_t sVar5;
-  bool bVar6;
-  bool bVar7;
+  float currentTime;
+  scr_string_t notifyName;
+  bool bVar4;
+  bool bVar5;
+  uint uVar6;
+  int iVar7;
   uint uVar8;
-  int iVar9;
+  Animset *pAnimset;
+  BgStatic *bgStatic;
+  characterInfo_t *pcVar9;
+  XAnim_s *anims;
+  XAnimParts *parts;
   uint uVar10;
-  Animset *pAVar11;
-  BgStatic *pBVar12;
-  characterInfo_t *pcVar13;
-  XAnim_s *pXVar14;
-  XAnimParts *pXVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  longlong lVar18;
+  ulonglong uVar11;
+  longlong lVar12;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
-  float fVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
+  float fVar16;
+  undefined1 auVar17 [64];
+  float fVar18;
   XAnimNotifyHandle local_f8 [2];
   scr_string_t local_f4;
   uint local_f0;
@@ -2449,58 +2448,58 @@ BgPlayer_Asm::UpdateTimersAndEventsSlot
   AnimsetAnim *local_b0;
   AnimsetAlias *local_a8;
   longlong local_a0;
-  float fVar19;
+  float fVar13;
   
-  if (param_1 == (PlayerASM_Context *)0x0) {
+  if (context == (PlayerASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x309,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   Profile_Begin(0x1b4);
-  local_c8 = (param_2->animState).slot + param_3;
+  local_c8 = (ps->animState).slot + slot;
   if (local_c8 == (PlayerASM_InstanceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x316,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  uVar8 = BG_PlayerASM_UnpackAnimFromPs(param_2,param_3,&local_ec,&local_f0,&local_e8);
-  pAVar11 = BG_PlayerASM_GetAnimsetByIndex(local_ec);
-  if (pAVar11 == (Animset *)0x0) {
+  uVar6 = BG_PlayerASM_UnpackAnimFromPs(ps,slot,&local_ec,&local_f0,&local_e8);
+  pAnimset = BG_PlayerASM_GetAnimsetByIndex(local_ec);
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (pAVar11->mode != ASM_MODE_PLAYER) {
+  if (pAnimset->mode != ASM_MODE_PLAYER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(pAnimset->mode == ASM_MODE_PLAYER)","%s");
   }
   local_f8[0].m_notifyIndex = 0xffff;
-  pBVar12 = BgStatic::GetActiveStatics();
-  pcVar13 = BG_GetCharacterInfo(pBVar12,param_2->clientNum);
-  local_d0 = pcVar13;
-  if (pcVar13 == (characterInfo_t *)0x0) {
+  bgStatic = BgStatic::GetActiveStatics();
+  pcVar9 = BG_GetCharacterInfo(bgStatic,ps->clientNum);
+  local_d0 = pcVar9;
+  if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x323,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  lVar18 = (ulonglong)param_3 * 5;
+  lVar12 = (ulonglong)slot * 5;
+  uVar8 = 0;
+  uVar11 = 0;
+  fVar16 = 0.0;
   uVar10 = 0;
-  uVar17 = 0;
-  fVar22 = 0.0;
-  uVar16 = 0;
-  local_a0 = lVar18;
-  if ((uVar8 == 0) ||
-     (bVar6 = BG_PlayerASM_IsAnimEntryValid(pAVar11,local_f0,local_e8), uVar16 = 0, !bVar6))
+  local_a0 = lVar12;
+  if ((uVar6 == 0) ||
+     (bVar4 = BG_PlayerASM_IsAnimEntryValid(pAnimset,local_f0,local_e8), uVar10 = 0, !bVar4))
   goto LAB_14029ce1b;
-  local_e4 = fVar22;
-  BG_Animset_GetAliasAndAnimFromStateIndexAndEntry(pAVar11,local_f0,local_e8,&local_a8,&local_b0);
-  local_f4 = BG_PlayerASM_GetNotify(pAVar11,local_f0);
+  local_e4 = fVar16;
+  BG_Animset_GetAliasAndAnimFromStateIndexAndEntry(pAnimset,local_f0,local_e8,&local_a8,&local_b0);
+  local_f4 = BG_PlayerASM_GetNotify(pAnimset,local_f0);
   if (local_f4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x33e,
@@ -2508,71 +2507,71 @@ BgPlayer_Asm::UpdateTimersAndEventsSlot
                        "%s");
   }
   uVar1 = (local_b0->anim).field0_0x0._s_0.index;
-  pXVar14 = BG_PlayerASM_GetAnims(local_ec);
-  if (pXVar14 == (XAnim_s *)0x0) {
+  anims = BG_PlayerASM_GetAnims(local_ec);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x343,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  fVar24 = ((local_a8->u).m_PlayerAnimsetAlias)->duration;
-  fVar19 = ((local_a8->u).m_PlayerAnimsetAlias)->rate;
-  bVar6 = fVar22 < fVar24;
-  if (fVar24 <= fVar22) {
-    iVar9 = 0x32;
+  fVar18 = ((local_a8->u).m_PlayerAnimsetAlias)->duration;
+  fVar13 = ((local_a8->u).m_PlayerAnimsetAlias)->rate;
+  bVar4 = fVar16 < fVar18;
+  if (fVar18 <= fVar16) {
+    iVar7 = 0x32;
   }
   else {
-    iVar9 = (int)(fVar24 * 1000.0);
+    iVar7 = (int)(fVar18 * 1000.0);
   }
-  uVar16 = (iVar9 * 5 + 0xfa) * 2;
-  if (0x7ffff < uVar16) {
+  uVar10 = (iVar7 * 5 + 0xfa) * 2;
+  if (0x7ffff < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x34b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( duration ) < (unsigned)( PLAYER_ASM_MAX_TIMER_VALUE )",
                        "duration doesn\'t index PLAYER_ASM_MAX_TIMER_VALUE\n\t%i not in [0, %i)");
   }
-  bVar7 = BG_PlayerASM_GetLeadAnimationInfo
-                    (local_d0,local_ec,uVar8,param_3,pXVar14,(uint)uVar1,fVar19,&local_e0,&local_d8,
+  bVar5 = BG_PlayerASM_GetLeadAnimationInfo
+                    (local_d0,local_ec,uVar6,slot,anims,(uint)uVar1,fVar13,&local_e0,&local_d8,
                      &local_e4);
-  if ((bVar7) && (local_e0 != 0xffffffff)) {
-    bVar7 = true;
+  if ((bVar5) && (local_e0 != 0xffffffff)) {
+    bVar5 = true;
   }
   else {
-    bVar7 = false;
+    bVar5 = false;
   }
-  auVar21 = ZEXT464(0x3f800000);
-  fVar24 = 0.001;
-  uVar8 = local_c8->m_Timer;
-  local_dc = uVar8;
-  if (bVar7) {
-    if (bVar6) {
-      XAnimGetAnimDebugName(pXVar14,(uint)uVar1);
+  auVar15 = ZEXT464(0x3f800000);
+  fVar18 = 0.001;
+  uVar6 = local_c8->m_Timer;
+  local_dc = uVar6;
+  if (bVar5) {
+    if (bVar4) {
+      XAnimGetAnimDebugName(anims,(uint)uVar1);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143caf4d0);
     }
-    uVar10 = 0x7ffff;
-    if (uVar8 == 0x7ffff) {
-      fVar19 = auVar21._0_4_;
+    uVar8 = 0x7ffff;
+    if (uVar6 == 0x7ffff) {
+      fVar13 = auVar15._0_4_;
     }
     else {
-      fVar19 = (float)uVar8 * 1.9073486e-06;
+      fVar13 = (float)uVar6 * 1.9073486e-06;
     }
-    fVar19 = (float)param_4 * fVar24 * local_e4 + fVar19;
-    if (fVar19 < fVar22) {
+    fVar13 = (float)deltaTime * fVar18 * local_e4 + fVar13;
+    if (fVar13 < fVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.h",
                          0xb6,ASSERT_TYPE_ASSERT,"(value >= 0.f)","%s");
     }
-    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar19 * 524288.0)),1);
-    uVar17 = (ulonglong)(uint)(int)auVar3._0_4_;
+    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar13 * 524288.0)),1);
+    uVar11 = (ulonglong)(uint)(int)auVar3._0_4_;
     if (0x7ffff < (int)auVar3._0_4_) {
-      uVar17 = 0x7ffff;
+      uVar11 = 0x7ffff;
     }
   }
   else {
-    uVar17 = (ulonglong)(uVar8 + param_4 * 10);
-    local_d8 = BG_PlayerASM_GetXAnimParts(pXVar14,(uint)uVar1,(uint *)0x0);
+    uVar11 = (ulonglong)(uVar6 + deltaTime * 10);
+    local_d8 = BG_PlayerASM_GetXAnimParts(anims,(uint)uVar1,(uint *)0x0);
     if ((local_d8 != (XAnimParts *)0x0) &&
-       (uVar10 = BG_PlayerASM_GetXAnimLength(local_d8,fVar19), 0x7ffff < uVar10)) {
+       (uVar8 = BG_PlayerASM_GetXAnimLength(local_d8,fVar13), 0x7ffff < uVar8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x366
                          ,ASSERT_TYPE_ASSERT,
@@ -2581,67 +2580,68 @@ BgPlayer_Asm::UpdateTimersAndEventsSlot
                         );
     }
   }
-  local_b8 = GetInstanceBySlot(this,param_1,param_3);
-  sVar5 = local_f4;
-  uVar8 = (uint)uVar17;
-  fVar19 = auVar21._0_4_;
-  local_c0 = param_1;
+  local_b8 = GetInstanceBySlot(this,context,slot);
+  notifyName = local_f4;
+  uVar6 = (uint)uVar11;
+  fVar13 = auVar15._0_4_;
+  local_c0 = context;
   if (local_d8 == (XAnimParts *)0x0) {
-    if (uVar16 <= uVar8) {
-      uVar17 = (ulonglong)uVar16;
-      pXVar15 = (XAnimParts *)0x0;
-      fVar24 = (float)param_4 * fVar24;
-      fVar4 = fVar19;
+    if (uVar10 <= uVar6) {
+      uVar11 = (ulonglong)uVar10;
+      parts = (XAnimParts *)0x0;
+      fVar18 = (float)deltaTime * fVar18;
+      currentTime = fVar13;
       goto LAB_14029cd99;
     }
   }
   else {
     if ((local_d8->numframes == 0) || (local_d8->notifyCount == '\0')) {
-      bVar7 = false;
+      bVar5 = false;
     }
     else {
-      bVar7 = true;
+      bVar5 = true;
     }
-    if (bVar6) {
-      if ((uVar16 < uVar8) && (uVar17 = (ulonglong)uVar16, bVar7)) {
+    if (bVar4) {
+      if ((uVar10 < uVar6) && (uVar11 = (ulonglong)uVar10, bVar5)) {
         XAnimProcessNotifyFromParts
-                  ((XAnimParts *)0x0,fVar19,fVar19,0,local_f4,0,(float)param_4 * fVar24,&local_c0,
+                  ((XAnimParts *)0x0,fVar13,fVar13,0,local_f4,0,(float)deltaTime * fVar18,&local_c0,
                    BG_PlayerASM_AddNotify,local_f8);
       }
     }
     else if ((local_d8->flags & 1) == 0) {
-      if (uVar10 < uVar8) {
-        uVar17 = (ulonglong)uVar10;
+      if (uVar8 < uVar6) {
+        uVar11 = (ulonglong)uVar8;
       }
     }
     else {
-      uVar17 = uVar17 % (ulonglong)uVar10;
+      uVar11 = uVar11 % (ulonglong)uVar8;
     }
-    fVar19 = auVar21._0_4_ / (float)uVar10;
-    auVar20 = ZEXT1664(CONCAT124(auVar21._4_12_,fVar19));
-    auVar23._0_4_ = I_fclamp((float)local_dc * fVar19,0.0,auVar21._0_4_);
-    auVar23._4_60_ = extraout_var;
-    auVar23 = ZEXT1664(auVar23._0_16_);
-    auVar20._0_4_ = I_fclamp((float)uVar17 * auVar20._0_4_,0.0,auVar21._0_4_);
-    auVar20._4_60_ = extraout_var_00;
-    if (bVar7) {
-      fVar24 = (float)param_4 * fVar24;
-      auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar20._0_16_,2);
-      auVar3 = vblendvps_avx(auVar20._0_16_,auVar21._0_16_,auVar3);
-      auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar23._0_16_,2);
-      auVar2 = vblendvps_avx(auVar23._0_16_,auVar21._0_16_,auVar2);
-      fVar19 = auVar2._0_4_;
-      pXVar15 = local_d8;
-      fVar4 = auVar3._0_4_;
+    fVar13 = auVar15._0_4_ / (float)uVar8;
+    auVar14 = ZEXT1664(CONCAT124(auVar15._4_12_,fVar13));
+    auVar17._0_4_ = I_fclamp((float)local_dc * fVar13,0.0,auVar15._0_4_);
+    auVar17._4_60_ = extraout_var;
+    auVar17 = ZEXT1664(auVar17._0_16_);
+    auVar14._0_4_ = I_fclamp((float)uVar11 * auVar14._0_4_,0.0,auVar15._0_4_);
+    auVar14._4_60_ = extraout_var_00;
+    if (bVar5) {
+      fVar18 = (float)deltaTime * fVar18;
+      auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar14._0_16_,2);
+      auVar3 = vblendvps_avx(auVar14._0_16_,auVar15._0_16_,auVar3);
+      auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x3f7ffffe),0),auVar17._0_16_,2);
+      auVar2 = vblendvps_avx(auVar17._0_16_,auVar15._0_16_,auVar2);
+      fVar13 = auVar2._0_4_;
+      parts = local_d8;
+      currentTime = auVar3._0_4_;
 LAB_14029cd99:
       XAnimProcessNotifyFromParts
-                (pXVar15,fVar19,fVar4,0,sVar5,0,fVar24,&local_c0,BG_PlayerASM_AddNotify,local_f8);
+                (parts,fVar13,currentTime,0,notifyName,0,fVar18,&local_c0,BG_PlayerASM_AddNotify,
+                 local_f8);
     }
   }
-  uVar16 = (uint)uVar17;
-  pcVar13 = local_d0;
-  lVar18 = local_a0;
-  if (0x7ffff < uVar16) {
+  uVar10 = (uint)uVar11;
+  pcVar9 = local_d0;
+  lVar12 = local_a0;
+  if (0x7ffff < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x3a4,
                        ASSERT_TYPE_ASSERT,
@@ -2649,11 +2649,11 @@ LAB_14029cd99:
                        "newTimer doesn\'t index PLAYER_ASM_MAX_TIMER_VALUE\n\t%i not in [0, %i)");
   }
 LAB_14029ce1b:
-  local_c8->m_Timer = uVar16;
-  if (uVar10 != 0) {
-    fVar22 = (float)uVar17 / (float)uVar10;
+  local_c8->m_Timer = uVar10;
+  if (uVar8 != 0) {
+    fVar16 = (float)uVar11 / (float)uVar8;
   }
-  *(float *)((pcVar13->playerASMLocomotion).animCache[0].bindingIndexes + lVar18 * 4 + 6) = fVar22;
+  *(float *)((pcVar9->playerASMLocomotion).animCache[0].bindingIndexes + lVar12 * 4 + 6) = fVar16;
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -2674,23 +2674,23 @@ LAB_14029ce1b:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __thiscall BgPlayer_Asm::ClearClientEvents(BgPlayer_Asm *this,int param_1)
+void __thiscall BgPlayer_Asm::ClearClientEvents(BgPlayer_Asm *this,int entNum)
 
 {
-  int iVar1;
-  BgStatic *pBVar2;
-  characterInfo_t *pcVar3;
+  int serverTime;
+  BgStatic *bgStatic;
+  characterInfo_t *pcVar1;
   
-  pBVar2 = BgStatic::GetActiveStatics();
-  pcVar3 = BG_GetCharacterInfo(pBVar2,param_1);
-  if (pcVar3 == (characterInfo_t *)0x0) {
+  bgStatic = BgStatic::GetActiveStatics();
+  pcVar1 = BG_GetCharacterInfo(bgStatic,entNum);
+  if (pcVar1 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  iVar1 = (**(code **)(*(longlong *)this + 8))(this);
-  BG_PlayerASM_DebugAnimEventLog_AddEntry(param_1,iVar1,&pcVar3->clientEvents);
-  memset(&pcVar3->clientEvents,0,100);
+  serverTime = (**(code **)(*(longlong *)this + 8))(this);
+  BG_PlayerASM_DebugAnimEventLog_AddEntry(entNum,serverTime,&pcVar1->clientEvents);
+  memset(&pcVar1->clientEvents,0,100);
   return;
 }
 
@@ -2715,33 +2715,33 @@ void __thiscall BgPlayer_Asm::ClearClientEvents(BgPlayer_Asm *this,int param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __thiscall
-BgPlayer_Asm::UpdateAngles(BgPlayer_Asm *this,playerState_s *param_1,PmoveASMArgs *param_2)
+BgPlayer_Asm::UpdateAngles(BgPlayer_Asm *this,playerState_s *ps,PmoveASMArgs *pmoveArgs)
 
 {
   short sVar1;
   int iVar2;
-  BgStatic *pBVar3;
-  characterInfo_t *pcVar4;
-  float fVar5;
-  float fVar6;
+  BgStatic *bgStatic;
+  characterInfo_t *ci;
+  float fVar3;
+  float fVar4;
   
-  pBVar3 = BgStatic::GetActiveStatics();
-  pcVar4 = BG_GetCharacterInfo(pBVar3,param_1->clientNum);
-  fVar5 = BG_MovementDirToDegrees(param_1->movementDir);
-  fVar6 = AngleDelta(fVar5,pcVar4->lerpMoveDir);
-  pcVar4->deltaLerpMoveDir = fVar6;
-  pcVar4->lerpMoveDir = fVar5;
-  iVar2 = BG_GetAnimMoveSpeed(param_1,pcVar4,param_2);
-  pcVar4->speed = iVar2;
+  bgStatic = BgStatic::GetActiveStatics();
+  ci = BG_GetCharacterInfo(bgStatic,ps->clientNum);
+  fVar3 = BG_MovementDirToDegrees(ps->movementDir);
+  fVar4 = AngleDelta(fVar3,ci->lerpMoveDir);
+  ci->deltaLerpMoveDir = fVar4;
+  ci->lerpMoveDir = fVar3;
+  iVar2 = BG_GetAnimMoveSpeed(ps,ci,pmoveArgs);
+  ci->speed = iVar2;
   if (0xffff < iVar2 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->moveSpeedForAnimBlend = (short)iVar2;
-  sVar1 = BG_PlayerASM_GetVelocityDir(param_1,param_2->handler);
-  fVar5 = BG_MovementDirToDegrees((int)sVar1);
-  BG_PlayerASM_UpdateAngles(fVar5,pcVar4);
+  ps->moveSpeedForAnimBlend = (short)iVar2;
+  sVar1 = BG_PlayerASM_GetVelocityDir(ps,pmoveArgs->handler);
+  fVar3 = BG_MovementDirToDegrees((int)sVar1);
+  BG_PlayerASM_UpdateAngles(fVar3,ci);
   return;
 }
 
@@ -2776,23 +2776,23 @@ BgPlayer_Asm::UpdateAngles(BgPlayer_Asm *this,playerState_s *param_1,PmoveASMArg
 
 bool __thiscall
 BgPlayer_Asm::TickPS
-          (BgPlayer_Asm *this,playerState_s *param_1,PmoveASMArgs *param_2,bool param_3,bool param_4
-          )
+          (BgPlayer_Asm *this,playerState_s *ps,PmoveASMArgs *pmoveArgs,bool bCheckTransitionsOnly,
+          bool bForceUpdateOnNewState)
 
 {
-  int iVar1;
-  char cVar2;
+  int entNum;
+  char cVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  short sVar5;
-  int iVar6;
-  BgStatic *pBVar7;
-  characterInfo_t *pcVar8;
-  ASM_Instance *pAVar9;
+  short sVar4;
+  int iVar5;
+  BgStatic *pBVar6;
+  characterInfo_t *pcVar7;
+  ASM_Instance *pInst;
   PlayerASM_Instance *this_00;
-  longlong lVar10;
-  float fVar11;
-  float fVar12;
+  longlong lVar8;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_288 [32];
   undefined8 local_238;
   float local_230;
@@ -2806,84 +2806,84 @@ BgPlayer_Asm::TickPS
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_288;
   this_00 = local_200;
-  lVar10 = 2;
+  lVar8 = 2;
   do {
     PlayerASM_Instance::PlayerASM_Instance(this_00);
     this_00 = this_00 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
-  if (param_1 == (playerState_s *)0x0) {
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar1 = param_1->clientNum;
+  entNum = ps->clientNum;
   local_218 = 0;
-  local_228.ps = param_1;
-  local_220 = param_1;
+  local_228.ps = ps;
+  local_220 = ps;
   memset(local_200,0,400);
-  local_208 = param_2->holdrand;
+  local_208 = pmoveArgs->holdrand;
   local_210 = this;
-  cVar2 = (**(code **)((longlong)*param_2->handler + 0x1c0))();
-  Profile_Begin(0x1b6 - (uint)(cVar2 != '\0'));
-  (**(code **)((longlong)*param_2->handler + 0x1a8))();
-  pBVar7 = BgStatic::GetActiveStatics();
-  pcVar8 = BG_GetCharacterInfo(pBVar7,param_1->clientNum);
-  fVar11 = BG_MovementDirToDegrees(param_1->movementDir);
-  fVar12 = AngleDelta(fVar11,pcVar8->lerpMoveDir);
-  pcVar8->deltaLerpMoveDir = fVar12;
-  pcVar8->lerpMoveDir = fVar11;
-  iVar6 = BG_GetAnimMoveSpeed(param_1,pcVar8,param_2);
-  pcVar8->speed = iVar6;
-  if (0xffff < iVar6 + 0x8000U) {
+  cVar1 = (**(code **)((longlong)*pmoveArgs->handler + 0x1c0))();
+  Profile_Begin(0x1b6 - (uint)(cVar1 != '\0'));
+  (**(code **)((longlong)*pmoveArgs->handler + 0x1a8))();
+  pBVar6 = BgStatic::GetActiveStatics();
+  pcVar7 = BG_GetCharacterInfo(pBVar6,ps->clientNum);
+  fVar9 = BG_MovementDirToDegrees(ps->movementDir);
+  fVar10 = AngleDelta(fVar9,pcVar7->lerpMoveDir);
+  pcVar7->deltaLerpMoveDir = fVar10;
+  pcVar7->lerpMoveDir = fVar9;
+  iVar5 = BG_GetAnimMoveSpeed(ps,pcVar7,pmoveArgs);
+  pcVar7->speed = iVar5;
+  if (0xffff < iVar5 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->moveSpeedForAnimBlend = (short)iVar6;
-  sVar5 = BG_PlayerASM_GetVelocityDir(param_1,param_2->handler);
-  fVar11 = BG_MovementDirToDegrees((int)sVar5);
-  BG_PlayerASM_UpdateAngles(fVar11,pcVar8);
-  SetupInstanceState<1>
-            (this,(PlayerASM_Context *)&local_228,param_1->suitIndex,param_1,(entityState_t *)0x0);
-  pAVar9 = (ASM_Instance *)(**(code **)(*(longlong *)this + 0x18))(this,&local_228);
-  if (pAVar9 == (ASM_Instance *)0x0) {
+  ps->moveSpeedForAnimBlend = (short)iVar5;
+  sVar4 = BG_PlayerASM_GetVelocityDir(ps,pmoveArgs->handler);
+  fVar9 = BG_MovementDirToDegrees((int)sVar4);
+  BG_PlayerASM_UpdateAngles(fVar9,pcVar7);
+  SetupInstanceState<1>(this,(PlayerASM_Context *)&local_228,ps->suitIndex,ps,(entityState_t *)0x0);
+  pInst = (ASM_Instance *)(**(code **)(*(longlong *)this + 0x18))(this,&local_228);
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x3ee,
                        ASSERT_TYPE_ASSERT,"(pInst)",
                        "%s\n\tNot running an ASM instance for entity %d");
   }
-  iVar6 = param_2->delta;
-  if (iVar6 != 0) {
-    if ((param_1->animState).slot[0].packedAnim != 0) {
-      UpdateTimersAndEventsSlot(this,(PlayerASM_Context *)&local_228,param_1,PRIMARY,iVar6);
+  iVar5 = pmoveArgs->delta;
+  if (iVar5 != 0) {
+    if ((ps->animState).slot[0].packedAnim != 0) {
+      UpdateTimersAndEventsSlot(this,(PlayerASM_Context *)&local_228,ps,PRIMARY,iVar5);
     }
-    if ((param_1->animState).slot[1].packedAnim != 0) {
-      UpdateTimersAndEventsSlot(this,(PlayerASM_Context *)&local_228,param_1,SECONDARY,iVar6);
+    if ((ps->animState).slot[1].packedAnim != 0) {
+      UpdateTimersAndEventsSlot(this,(PlayerASM_Context *)&local_228,ps,SECONDARY,iVar5);
     }
   }
-  bVar4 = false;
-  bVar3 = DebugOverrideStates(this,pAVar9,iVar1,(PlayerASM_Context *)&local_228);
-  if (!bVar3) {
-    bVar4 = Common_Asm::Tick((Common_Asm *)this,(ASM_Context *)&local_228,iVar1,param_3,param_4);
+  bVar3 = false;
+  bVar2 = DebugOverrideStates(this,pInst,entNum,(PlayerASM_Context *)&local_228);
+  if (!bVar2) {
+    bVar3 = Common_Asm::Tick((Common_Asm *)this,(ASM_Context *)&local_228,entNum,
+                             bCheckTransitionsOnly,bForceUpdateOnNewState);
   }
-  ClearInstanceState(this,(PlayerASM_Context *)&local_228,pAVar9,param_1);
-  local_230 = (param_1->origin).v[2];
-  local_238 = *(undefined8 *)&param_1->origin;
-  (**(code **)(*(longlong *)this + 0x68))(this,pAVar9,&local_238,param_2->delta);
-  pBVar7 = BgStatic::GetActiveStatics();
-  pcVar8 = BG_GetCharacterInfo(pBVar7,iVar1);
-  if (pcVar8 == (characterInfo_t *)0x0) {
+  ClearInstanceState(this,(PlayerASM_Context *)&local_228,pInst,ps);
+  local_230 = (ps->origin).v[2];
+  local_238 = *(undefined8 *)&ps->origin;
+  (**(code **)(*(longlong *)this + 0x68))(this,pInst,&local_238,pmoveArgs->delta);
+  pBVar6 = BgStatic::GetActiveStatics();
+  pcVar7 = BG_GetCharacterInfo(pBVar6,entNum);
+  if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  iVar6 = (**(code **)(*(longlong *)this + 8))(this);
-  BG_PlayerASM_DebugAnimEventLog_AddEntry(iVar1,iVar6,&pcVar8->clientEvents);
-  memset(&pcVar8->clientEvents,0,100);
-  (**(code **)((longlong)*param_2->handler + 0x1b0))();
+  iVar5 = (**(code **)(*(longlong *)this + 8))(this);
+  BG_PlayerASM_DebugAnimEventLog_AddEntry(entNum,iVar5,&pcVar7->clientEvents);
+  memset(&pcVar7->clientEvents,0,100);
+  (**(code **)((longlong)*pmoveArgs->handler + 0x1b0))();
   Profile_EndInternal((double *)0x0);
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -2908,46 +2908,46 @@ BgPlayer_Asm::TickPS
 
 bool __thiscall
 BgPlayer_Asm::DebugOverrideStates
-          (BgPlayer_Asm *this,ASM_Instance *param_1,int param_2,PlayerASM_Context *param_3)
+          (BgPlayer_Asm *this,ASM_Instance *pInst,int entNum,PlayerASM_Context *context)
 
 {
-  ASM_Instance *pAVar1;
+  ASM_Instance *pInst_00;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  scr_string_t sVar4;
+  scr_string_t sVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
   
-  pdVar2 = DCONST_DVARINT_playerasm_debug_override_entnum;
-  if (param_1 == (ASM_Instance *)0x0) {
+  pdVar1 = DCONST_DVARINT_playerasm_debug_override_entnum;
+  if (pInst == (ASM_Instance *)0x0) {
     return false;
   }
-  bVar8 = false;
   bVar7 = false;
+  bVar6 = false;
   if (DCONST_DVARINT_playerasm_debug_override_entnum == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_playerasm_debug_override_entnum);
-  pdVar3 = DVARSTR_playerasm_debug_override_main_state_name;
-  if (param_2 == (pdVar2->current).integer) {
+  pdVar2 = DVARSTR_playerasm_debug_override_main_state_name;
+  if (entNum == (pdVar1->current).integer) {
     if (DVARSTR_playerasm_debug_override_main_state_name == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_playerasm_debug_override_main_state_name);
-    pdVar2 = DVARSTR_playerasm_debug_override_main_state_name;
-    lVar6 = -1;
+    pdVar1 = DVARSTR_playerasm_debug_override_main_state_name;
     lVar5 = -1;
+    lVar4 = -1;
     do {
-      lVar5 = lVar5 + 1;
-    } while ((pdVar3->current).string[lVar5] != '\0');
-    bVar7 = bVar8;
-    if ((int)lVar5 != 0) {
+      lVar4 = lVar4 + 1;
+    } while ((pdVar2->current).string[lVar4] != '\0');
+    bVar6 = bVar7;
+    if ((int)lVar4 != 0) {
       if (DVARSTR_playerasm_debug_override_main_state_name == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -2955,32 +2955,32 @@ BgPlayer_Asm::DebugOverrideStates
                           );
       }
       Dvar_CheckFrontendServerThread(DVARSTR_playerasm_debug_override_main_state_name);
-      sVar4 = SL_GetString((pdVar2->current).string,0);
-      if (sVar4 != 0) {
-        lVar5 = (**(code **)(*(longlong *)this + 0x48))(this);
-        if (lVar5 != 0) {
-          if (*(int *)(lVar5 + 0x10) != param_1->m_CurState) {
+      sVar3 = SL_GetString((pdVar1->current).string,0);
+      if (sVar3 != 0) {
+        lVar4 = (**(code **)(*(longlong *)this + 0x48))(this);
+        if (lVar4 != 0) {
+          if (*(int *)(lVar4 + 0x10) != pInst->m_CurState) {
             Common_Asm::EnterState
-                      ((Common_Asm *)this,(ASM_Context *)param_3,param_1,*(int *)(lVar5 + 0x10),
+                      ((Common_Asm *)this,(ASM_Context *)context,pInst,*(int *)(lVar4 + 0x10),
                        (ASM_Transition *)0x0,(ASM_TransitionList *)0x0);
           }
-          bVar7 = true;
+          bVar6 = true;
         }
-        SL_RemoveRefToString(sVar4);
+        SL_RemoveRefToString(sVar3);
       }
     }
-    pdVar2 = DVARSTR_playerasm_debug_override_sub_state_name;
+    pdVar1 = DVARSTR_playerasm_debug_override_sub_state_name;
     if (DVARSTR_playerasm_debug_override_sub_state_name == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_playerasm_debug_override_sub_state_name);
-    pdVar3 = DVARSTR_playerasm_debug_override_sub_state_name;
+    pdVar2 = DVARSTR_playerasm_debug_override_sub_state_name;
     do {
-      lVar6 = lVar6 + 1;
-    } while ((pdVar2->current).string[lVar6] != '\0');
-    if ((int)lVar6 != 0) {
+      lVar5 = lVar5 + 1;
+    } while ((pdVar1->current).string[lVar5] != '\0');
+    if ((int)lVar5 != 0) {
       if (DVARSTR_playerasm_debug_override_sub_state_name == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -2988,24 +2988,24 @@ BgPlayer_Asm::DebugOverrideStates
                           );
       }
       Dvar_CheckFrontendServerThread(DVARSTR_playerasm_debug_override_sub_state_name);
-      sVar4 = SL_GetString((pdVar3->current).string,0);
-      if (sVar4 != 0) {
-        pAVar1 = param_1->m_Subtrees[0];
-        if ((pAVar1 != (ASM_Instance *)0x0) &&
-           (lVar5 = (**(code **)(*(longlong *)this + 0x48))(this,pAVar1->m_pASM,sVar4), lVar5 != 0))
-        {
-          if (*(int *)(lVar5 + 0x10) != pAVar1->m_CurState) {
+      sVar3 = SL_GetString((pdVar2->current).string,0);
+      if (sVar3 != 0) {
+        pInst_00 = pInst->m_Subtrees[0];
+        if ((pInst_00 != (ASM_Instance *)0x0) &&
+           (lVar4 = (**(code **)(*(longlong *)this + 0x48))(this,pInst_00->m_pASM,sVar3), lVar4 != 0
+           )) {
+          if (*(int *)(lVar4 + 0x10) != pInst_00->m_CurState) {
             Common_Asm::EnterState
-                      ((Common_Asm *)this,(ASM_Context *)param_3,pAVar1,*(int *)(lVar5 + 0x10),
+                      ((Common_Asm *)this,(ASM_Context *)context,pInst_00,*(int *)(lVar4 + 0x10),
                        (ASM_Transition *)0x0,(ASM_TransitionList *)0x0);
           }
-          bVar7 = true;
+          bVar6 = true;
         }
-        SL_RemoveRefToString(sVar4);
+        SL_RemoveRefToString(sVar3);
       }
     }
   }
-  return bVar7;
+  return bVar6;
 }
 
 
@@ -3028,15 +3028,16 @@ BgPlayer_Asm::DebugOverrideStates
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-BgPlayer_Asm::EnterDefaultState(BgPlayer_Asm *this,playerState_s *param_1,bool param_2,bool param_3)
+BgPlayer_Asm::EnterDefaultState
+          (BgPlayer_Asm *this,playerState_s *ps,bool bOnlySubASMs,bool bExcludeSubASMs)
 
 {
   int iVar1;
-  ASM_Instance *pAVar2;
-  int iVar3;
+  ASM_Instance *pInst;
+  int iVar2;
   PlayerASM_Instance *this_00;
-  longlong lVar4;
-  ASM_Instance **ppAVar5;
+  longlong lVar3;
+  ASM_Instance **ppAVar4;
   undefined1 auStackY_248 [32];
   PlayerASM_Context_u_0 local_208;
   playerState_s *local_200;
@@ -3048,46 +3049,45 @@ BgPlayer_Asm::EnterDefaultState(BgPlayer_Asm *this,playerState_s *param_1,bool p
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
   this_00 = local_1e0;
-  lVar4 = 2;
+  lVar3 = 2;
   do {
     PlayerASM_Instance::PlayerASM_Instance(this_00);
     this_00 = this_00 + 1;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  iVar1 = param_1->clientNum;
-  iVar3 = 0;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  iVar1 = ps->clientNum;
+  iVar2 = 0;
   local_1f0 = 0;
   local_1e8 = 0;
   local_1f8 = 0;
-  local_208.ps = param_1;
-  local_200 = param_1;
+  local_208.ps = ps;
+  local_200 = ps;
   memset(local_1e0,0,400);
-  SetupInstanceState<1>
-            (this,(PlayerASM_Context *)&local_208,param_1->suitIndex,param_1,(entityState_t *)0x0);
-  lVar4 = (**(code **)(*(longlong *)this + 0x18))(this,&local_208);
-  if (lVar4 == 0) {
+  SetupInstanceState<1>(this,(PlayerASM_Context *)&local_208,ps->suitIndex,ps,(entityState_t *)0x0);
+  lVar3 = (**(code **)(*(longlong *)this + 0x18))(this,&local_208);
+  if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x458,
                        ASSERT_TYPE_ASSERT,"(GetInstance( &context, entNum ))",
                        "%s\n\tNot running an ASM instance for entity %d");
   }
-  pAVar2 = (ASM_Instance *)(**(code **)(*(longlong *)this + 0x18))(this,&local_208,iVar1);
-  if (!param_2) {
+  pInst = (ASM_Instance *)(**(code **)(*(longlong *)this + 0x18))(this,&local_208,iVar1);
+  if (!bOnlySubASMs) {
     Common_Asm::EnterState
-              ((Common_Asm *)this,(ASM_Context *)&local_208,pAVar2,pAVar2->m_pASM->m_StartState,
+              ((Common_Asm *)this,(ASM_Context *)&local_208,pInst,pInst->m_pASM->m_StartState,
                (ASM_Transition *)0x0,(ASM_TransitionList *)0x0);
   }
-  if ((!param_3) && (0 < pAVar2->m_NumSubtrees)) {
-    ppAVar5 = pAVar2->m_Subtrees;
+  if ((!bExcludeSubASMs) && (0 < pInst->m_NumSubtrees)) {
+    ppAVar4 = pInst->m_Subtrees;
     do {
       Common_Asm::EnterState
-                ((Common_Asm *)this,(ASM_Context *)&local_208,*ppAVar5,
-                 (*ppAVar5)->m_pASM->m_StartState,(ASM_Transition *)0x0,(ASM_TransitionList *)0x0);
-      iVar3 = iVar3 + 1;
-      ppAVar5 = ppAVar5 + 1;
-    } while (iVar3 < pAVar2->m_NumSubtrees);
+                ((Common_Asm *)this,(ASM_Context *)&local_208,*ppAVar4,
+                 (*ppAVar4)->m_pASM->m_StartState,(ASM_Transition *)0x0,(ASM_TransitionList *)0x0);
+      iVar2 = iVar2 + 1;
+      ppAVar4 = ppAVar4 + 1;
+    } while (iVar2 < pInst->m_NumSubtrees);
   }
-  ClearInstanceState(this,(PlayerASM_Context *)&local_208,pAVar2,param_1);
+  ClearInstanceState(this,(PlayerASM_Context *)&local_208,pInst,ps);
   return;
 }
 
@@ -3102,20 +3102,20 @@ BgPlayer_Asm::EnterDefaultState(BgPlayer_Asm *this,playerState_s *param_1,bool p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-BgPlayer_Asm::StateInterruptsSubtrees(BgPlayer_Asm *this,ASM_Instance *param_1,ASM_State *param_2)
+BgPlayer_Asm::StateInterruptsSubtrees(BgPlayer_Asm *this,ASM_Instance *pInst,ASM_State *pCurState)
 
 {
-  if (param_2 == (ASM_State *)0x0) {
+  if (pCurState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x471,
                        ASSERT_TYPE_ASSERT,"(pCurState)","%s");
   }
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x472,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if ((param_1->m_bPrimary != false) && ((param_2->m_Flags & 1) != 0)) {
+  if ((pInst->m_bPrimary != false) && ((pCurState->m_Flags & 1) != 0)) {
     return true;
   }
   return false;
@@ -3131,7 +3131,7 @@ BgPlayer_Asm::StateInterruptsSubtrees(BgPlayer_Asm *this,ASM_Instance *param_1,A
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uchar __thiscall BgPlayer_Asm::AllocEphemeralTableIndex(BgPlayer_Asm *this,ASM_Instance *param_1)
+uchar __thiscall BgPlayer_Asm::AllocEphemeralTableIndex(BgPlayer_Asm *this,ASM_Instance *pInst)
 
 {
   return 0xff;
@@ -3166,20 +3166,20 @@ void __thiscall BgPlayer_Asm::ValidateEphemeralEventTablesNotInUse(BgPlayer_Asm 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_Instance * __thiscall
-BgPlayer_Asm::GetInstance(BgPlayer_Asm *this,ASM_Context *param_1,int param_2)
+BgPlayer_Asm::GetInstance(BgPlayer_Asm *this,ASM_Context *context,int entNum)
 
 {
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x497,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_1[0xe1] == (ASM_Context)0x0) {
+  if (context[0xe1] == (ASM_Context)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x49b,
                        ASSERT_TYPE_ASSERT,"(pInst->m_bInUse)","%s");
   }
-  return (ASM_Instance *)(param_1 + 0x28);
+  return (ASM_Instance *)(context + 0x28);
 }
 
 
@@ -3195,30 +3195,30 @@ BgPlayer_Asm::GetInstance(BgPlayer_Asm *this,ASM_Context *param_1,int param_2)
 
 PlayerASM_Instance * __thiscall
 BgPlayer_Asm::GetInstanceBySlot
-          (BgPlayer_Asm *this,PlayerASM_Context *param_1,PlayerASM_AnimSlot param_2)
+          (BgPlayer_Asm *this,PlayerASM_Context *context,PlayerASM_AnimSlot slot)
 
 {
   PlayerASM_Instance *pPVar1;
   
-  if (param_1 == (PlayerASM_Context *)0x0) {
+  if (context == (PlayerASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4a3,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4a4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  pPVar1 = param_1->instances + param_2;
+  pPVar1 = context->instances + slot;
   if (*(char *)((longlong)&pPVar1->_padding_ + 1) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4a8,
                        ASSERT_TYPE_ASSERT,"(pInst->m_bInUse)","%s");
   }
-  if (pPVar1->m_slot != param_2) {
+  if (pPVar1->m_slot != slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"( pInst->m_slot ) == ( slot )","%s == %s\n\t%i, %i");
@@ -3237,19 +3237,19 @@ BgPlayer_Asm::GetInstanceBySlot
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_Instance * __thiscall
-BgPlayer_Asm::GetInstanceIfExists(BgPlayer_Asm *this,ASM_Context *param_1,int param_2)
+BgPlayer_Asm::GetInstanceIfExists(BgPlayer_Asm *this,ASM_Context *context,int entNum)
 
 {
   ASM_Instance *pAVar1;
   
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4b1,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
   pAVar1 = (ASM_Instance *)0x0;
-  if (param_1[0xe1] != (ASM_Context)0x0) {
-    pAVar1 = (ASM_Instance *)(param_1 + 0x28);
+  if (context[0xe1] != (ASM_Context)0x0) {
+    pAVar1 = (ASM_Instance *)(context + 0x28);
   }
   return pAVar1;
 }
@@ -3265,19 +3265,19 @@ BgPlayer_Asm::GetInstanceIfExists(BgPlayer_Asm *this,ASM_Context *param_1,int pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_Instance * __thiscall
-BgPlayer_Asm::GetInstanceIfExists(BgPlayer_Asm *this,ASM_Context *param_1,int param_2)
+BgPlayer_Asm::GetInstanceIfExists(BgPlayer_Asm *this,ASM_Context *context,int entNum)
 
 {
   ASM_Instance *pAVar1;
   
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4c1,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
   pAVar1 = (ASM_Instance *)0x0;
-  if (param_1[0xe1] != (ASM_Context)0x0) {
-    pAVar1 = (ASM_Instance *)(param_1 + 0x28);
+  if (context[0xe1] != (ASM_Context)0x0) {
+    pAVar1 = (ASM_Instance *)(context + 0x28);
   }
   return pAVar1;
 }
@@ -3294,25 +3294,25 @@ BgPlayer_Asm::GetInstanceIfExists(BgPlayer_Asm *this,ASM_Context *param_1,int pa
 
 ASM_Instance * __thiscall
 BgPlayer_Asm::GetInstanceByAssetName
-          (BgPlayer_Asm *this,ASM_Context *param_1,int param_2,scr_string_t param_3)
+          (BgPlayer_Asm *this,ASM_Context *context,int entNum,scr_string_t asmName)
 
 {
-  ASM_Instance *pAVar1;
+  ASM_Instance *pInst;
   
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  pAVar1 = (ASM_Instance *)(param_1 + 0x28);
-  if (param_1[0xe1] == (ASM_Context)0x0) {
+  pInst = (ASM_Instance *)(context + 0x28);
+  if (context[0xe1] == (ASM_Context)0x0) {
     return (ASM_Instance *)0x0;
   }
-  if ((pAVar1->m_pASM->m_Name != param_3) &&
-     (pAVar1 = Common_Asm::Utils::GetSubtree(pAVar1,param_3), pAVar1 == (ASM_Instance *)0x0)) {
+  if ((pInst->m_pASM->m_Name != asmName) &&
+     (pInst = Common_Asm::Utils::GetSubtree(pInst,asmName), pInst == (ASM_Instance *)0x0)) {
     return (ASM_Instance *)0x0;
   }
-  return pAVar1;
+  return pInst;
 }
 
 
@@ -3334,42 +3334,42 @@ BgPlayer_Asm::GetInstanceByAssetName
 
 void __thiscall
 BgPlayer_Asm::TerminateFunc
-          (BgPlayer_Asm *this,ASM_State *param_1,ASM_Context *param_2,ASM *param_3,
-          ASM_Instance *param_4,bool param_5)
+          (BgPlayer_Asm *this,ASM_State *pState,ASM_Context *context,ASM *pASM,ASM_Instance *pInst,
+          bool forceTerminateFunc)
 
 {
   PlayerASM_Instance *pPVar1;
   
-  if (param_1 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4e9,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_3 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4ea,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if (param_4 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4eb,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if ((param_1->m_TerminateFunc).m_FuncID == -1) {
-    if (param_5) {
-      if (param_2 == (ASM_Context *)0x0) {
+  if ((pState->m_TerminateFunc).m_FuncID == -1) {
+    if (forceTerminateFunc) {
+      if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100
                            ,ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      pPVar1 = GetPlayerASMInstance(param_4);
-      BG_PlayerASM_ClearState((PlayerASM_Context *)param_2,pPVar1->m_slot);
+      pPVar1 = GetPlayerASMInstance(pInst);
+      BG_PlayerASM_ClearState((PlayerASM_Context *)context,pPVar1->m_slot);
     }
   }
   else {
     (**(code **)(*(longlong *)this + 0xb0))
-              (this,param_2,param_4,param_3->m_Name,param_4->m_EntNum,param_1->m_Name,
-               &param_1->m_TerminateFunc);
+              (this,context,pInst,pASM->m_Name,pInst->m_EntNum,pState->m_Name,
+               &pState->m_TerminateFunc);
   }
   return;
 }
@@ -3379,7 +3379,7 @@ BgPlayer_Asm::TerminateFunc
 // global ms_asmStateMap 148a84ce8 HighGlobal undefined8 (8)
 
 ASM_State * __thiscall
-BgPlayer_Asm::GetStateByName(BgPlayer_Asm *this,ASM *param_1,scr_string_t param_2)
+BgPlayer_Asm::GetStateByName(BgPlayer_Asm *this,ASM *pASM,scr_string_t stateName)
 
 {
   scr_string_t sVar1;
@@ -3388,19 +3388,19 @@ BgPlayer_Asm::GetStateByName(BgPlayer_Asm *this,ASM *param_1,scr_string_t param_
   longlong lVar4;
   bool bVar5;
   
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x4fe,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  sVar1 = param_1->m_Name;
+  sVar1 = pASM->m_Name;
   lVar4 = 0x148a84ce0;
   lVar2 = ms_asmStateMap._49168_8_;
   if (ms_asmStateMap._49168_8_ != 0) {
     do {
       bVar5 = *(scr_string_t *)(lVar2 + 0x20) < sVar1;
       if (*(scr_string_t *)(lVar2 + 0x20) == sVar1) {
-        bVar5 = *(scr_string_t *)(lVar2 + 0x24) < param_2;
+        bVar5 = *(scr_string_t *)(lVar2 + 0x24) < stateName;
       }
       if (bVar5) {
         lVar3 = *(longlong *)(lVar2 + 0x18);
@@ -3414,7 +3414,7 @@ BgPlayer_Asm::GetStateByName(BgPlayer_Asm *this,ASM *param_1,scr_string_t param_
     if (lVar4 != 0x148a84ce0) {
       bVar5 = sVar1 < *(scr_string_t *)(lVar4 + 0x20);
       if (sVar1 == *(scr_string_t *)(lVar4 + 0x20)) {
-        bVar5 = param_2 < *(scr_string_t *)(lVar4 + 0x24);
+        bVar5 = stateName < *(scr_string_t *)(lVar4 + 0x24);
       }
       if (!bVar5) {
         if (lVar4 == 0) {
@@ -3422,8 +3422,8 @@ BgPlayer_Asm::GetStateByName(BgPlayer_Asm *this,ASM *param_1,scr_string_t param_
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if ((uint)*(ushort *)(lVar4 + 0x28) < (uint)param_1->m_NumStates) {
-          return param_1->m_States + *(ushort *)(lVar4 + 0x28);
+        if ((uint)*(ushort *)(lVar4 + 0x28) < (uint)pASM->m_NumStates) {
+          return pASM->m_States + *(ushort *)(lVar4 + 0x28);
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
@@ -3453,36 +3453,36 @@ BgPlayer_Asm::GetStateByName(BgPlayer_Asm *this,ASM *param_1,scr_string_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall BgPlayer_Asm::FreeInstance(BgPlayer_Asm *this,ASM_Context *param_1,int param_2)
+void __thiscall BgPlayer_Asm::FreeInstance(BgPlayer_Asm *this,ASM_Context *context,int entNum)
 
 {
-  PlayerASM_Instance *this_00;
+  PlayerASM_Instance *pInst;
   longlong *plVar1;
   int iVar2;
   
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  this_00 = GetInstanceBySlot(this,(PlayerASM_Context *)param_1,PRIMARY);
-  if (this_00 != (PlayerASM_Instance *)0x0) {
-    if (*(char *)((longlong)&this_00->_padding_ + 1) == '\0') {
+  pInst = GetInstanceBySlot(this,(PlayerASM_Context *)context,PRIMARY);
+  if (pInst != (PlayerASM_Instance *)0x0) {
+    if (*(char *)((longlong)&pInst->_padding_ + 1) == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x51b
                          ,ASSERT_TYPE_ASSERT,"(pInst->m_bInUse)","%s");
     }
-    Common_Asm::ClearEvents((Common_Asm *)this,(ASM_Instance *)this_00);
+    Common_Asm::ClearEvents((Common_Asm *)this,(ASM_Instance *)pInst);
     iVar2 = 0;
-    if (0 < (int)this_00->_padding_) {
-      plVar1 = &this_00->_padding_;
+    if (0 < (int)pInst->_padding_) {
+      plVar1 = &pInst->_padding_;
       do {
         Common_Asm::ClearEvents((Common_Asm *)this,(ASM_Instance *)*plVar1);
         iVar2 = iVar2 + 1;
         plVar1 = plVar1 + 1;
-      } while (iVar2 < (int)this_00->_padding_);
+      } while (iVar2 < (int)pInst->_padding_);
     }
-    ASM_Instance::FreeInstance((ASM_Instance *)this_00);
+    ASM_Instance::FreeInstance((ASM_Instance *)pInst);
   }
   return;
 }
@@ -3501,8 +3501,8 @@ void __thiscall BgPlayer_Asm::FreeInstance(BgPlayer_Asm *this,ASM_Context *param
 
 ASM_Transition * __thiscall
 BgPlayer_Asm::CheckTransitions
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3,
-          ASM_TransitionList *param_4)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pState,
+          ASM_TransitionList *pOutTransitionList)
 
 {
   ASM_Transition *pAVar1;
@@ -3523,18 +3523,19 @@ BgPlayer_Asm::CheckTransitions
   local_70.array[7] = 0;
   local_70.array[8] = 0;
   local_70.array[9] = 0;
-  if (param_2->m_pASM == (ASM *)0x0) {
+  if (pInst->m_pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x533,
                        ASSERT_TYPE_ASSERT,"(pInst->m_pASM)","%s");
   }
-  if (0x13f < param_2->m_pASM->m_NumStates) {
+  if (0x13f < pInst->m_pASM->m_NumStates) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x534,
                        ASSERT_TYPE_ASSERT,"( pInst->m_pASM->m_NumStates ) < ( (320) )",
                        "%s < %s\n\t%i, %i");
   }
-  pAVar1 = CheckTransitionsInternal(this,param_1,param_2,param_3,param_4,0,local_78,&local_70);
+  pAVar1 = CheckTransitionsInternal
+                     (this,context,pInst,pState,pOutTransitionList,0,local_78,&local_70);
   return pAVar1;
 }
 
@@ -3569,26 +3570,27 @@ BgPlayer_Asm::CheckTransitions
 
 ASM_Transition * __thiscall
 BgPlayer_Asm::CheckTransitionsInternal
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3,
-          ASM_TransitionList *param_4,uint param_5,uint *param_6,bitarray<320> *param_7)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pState,
+          ASM_TransitionList *pOutTransitionList,uint depth,uint *inOutNumExecTransitions,
+          bitarray<320> *pInOutVisitedStates)
 
 {
-  ASM_Function *pAVar1;
-  uint uVar2;
-  ASM *pAVar3;
+  ASM_Function *pFunc;
+  uint uVar1;
+  ASM *pASM;
+  bool bVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  bool bVar6;
-  int iVar7;
-  ASM_State *pAVar8;
-  BgStatic *pBVar9;
-  ASM_State *pAVar10;
-  ASM_Transition *pAVar11;
-  bool bVar12;
-  int *piVar13;
-  ASM_Transition *pAVar14;
-  bool bVar15;
-  bool bVar16;
+  int iVar5;
+  ASM_State *pAVar6;
+  BgStatic *bgStatic;
+  ASM_State *pState_00;
+  ASM_Transition *pAVar7;
+  bool bVar8;
+  int *piVar9;
+  ASM_Transition *pTransition;
+  bool isPassthrough;
+  bool bVar10;
   undefined1 auStackY_1a8 [32];
   uint local_140;
   PlayerASM_Parameters local_f8;
@@ -3596,88 +3598,88 @@ BgPlayer_Asm::CheckTransitionsInternal
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x53d,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x53e,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_7 == (bitarray<320> *)0x0) {
+  if (pInOutVisitedStates == (bitarray<320> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x53f,
                        ASSERT_TYPE_ASSERT,"(pInOutVisitedStates)","%s");
   }
-  pAVar11 = (ASM_Transition *)0x0;
-  bVar4 = Common_Asm::PreCheckTransitions((Common_Asm *)this,param_1,param_2,param_3,0x18,local_b8);
-  pAVar8 = Common_Asm::Utils::GetState(param_2->m_pASM,param_2->m_CurState);
-  pAVar3 = param_2->m_pASM;
-  pBVar9 = BgStatic::GetActiveStatics();
-  local_f8.ci = BG_GetCharacterInfo(pBVar9,param_2->m_EntNum);
+  pAVar7 = (ASM_Transition *)0x0;
+  bVar2 = Common_Asm::PreCheckTransitions((Common_Asm *)this,context,pInst,pState,0x18,local_b8);
+  pAVar6 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+  pASM = pInst->m_pASM;
+  bgStatic = BgStatic::GetActiveStatics();
+  local_f8.ci = BG_GetCharacterInfo(bgStatic,pInst->m_EntNum);
   if (local_f8.ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x54e,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1 == (ASM_Context *)0x0) {
+  if (context == (ASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0x100,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  local_f8.asmName = pAVar3->m_Name;
-  local_f8.entNum = param_2->m_EntNum;
-  local_f8.slot = *(PlayerASM_AnimSlot *)&param_2[1].m_pASM;
+  local_f8.asmName = pASM->m_Name;
+  local_f8.entNum = pInst->m_EntNum;
+  local_f8.slot = *(PlayerASM_AnimSlot *)&pInst[1].m_pASM;
   local_f8.noteName = 0;
   local_f8.numParams = 0;
   local_f8.pParams = (ASM_Function_Param *)0x0;
-  local_f8.stateName = pAVar8->m_Name;
+  local_f8.stateName = pAVar6->m_Name;
   local_140 = 0;
   local_f8.pAsm = this;
-  if (0 < param_3->m_NumTransitions) {
-    piVar13 = local_b8;
+  if (0 < pState->m_NumTransitions) {
+    piVar9 = local_b8;
     do {
-      iVar7 = (int)pAVar11;
-      if (bVar4) {
-        iVar7 = *piVar13;
+      iVar5 = (int)pAVar7;
+      if (bVar2) {
+        iVar5 = *piVar9;
       }
-      pAVar14 = param_3->m_Transitions + iVar7;
-      pAVar10 = Common_Asm::Utils::GetState(pAVar3,pAVar14->m_ToStateID);
-      if (pAVar10 == (ASM_State *)0x0) {
+      pTransition = pState->m_Transitions + iVar5;
+      pState_00 = Common_Asm::Utils::GetState(pASM,pTransition->m_ToStateID);
+      if (pState_00 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                            0x565,ASSERT_TYPE_ASSERT,"(pToState)","%s");
       }
-      if (pAVar10->m_Type - 2U < 4) {
-        uVar2 = pAVar10->m_ID;
-        bVar15 = true;
-        if (0x13f < uVar2) {
+      if (pState_00->m_Type - 2U < 4) {
+        uVar1 = pState_00->m_ID;
+        isPassthrough = true;
+        if (0x13f < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((param_7->array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) == 0)
+        if ((pInOutVisitedStates->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0)
         goto LAB_140296a6d;
       }
       else {
-        bVar15 = false;
+        isPassthrough = false;
 LAB_140296a6d:
-        bVar5 = ASM_TransitionList::Push(param_4,pAVar14);
-        pAVar1 = &pAVar14->m_FuncName;
-        if (pAVar1 == (ASM_Function *)0x0) {
+        bVar3 = ASM_TransitionList::Push(pOutTransitionList,pTransition);
+        pFunc = &pTransition->m_FuncName;
+        if (pFunc == (ASM_Function *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                              0x574,ASSERT_TYPE_ASSERT,"(pFunc)","%s");
         }
-        if ((pAVar14->m_FuncName).m_bBuiltin == false) {
+        if ((pTransition->m_FuncName).m_bBuiltin == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                              0x575,ASSERT_TYPE_ASSERT,"(pFunc->m_bBuiltin)","%s");
         }
-        if (0xc6 < (uint)pAVar1->m_FuncID) {
+        if (0xc6 < (uint)pFunc->m_FuncID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                              0x576,ASSERT_TYPE_ASSERT,
@@ -3686,65 +3688,67 @@ LAB_140296a6d:
                              "pFunc->m_FuncID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                             );
         }
-        local_f8.numParams = (pAVar14->m_FuncName).m_NumParams;
-        local_f8.pParams = (pAVar14->m_FuncName).m_Params;
-        bVar16 = false;
-        bVar6 = BG_PlayerASM_IsUpdateNeededForFunction(param_1,param_2,&local_f8,pAVar14,pAVar1);
-        if (bVar6) {
-          iVar7 = (*s_PlayerASMBuiltinFuncs[pAVar1->m_FuncID].m_Func)
-                            ((PlayerASM_Context *)param_1,&local_f8);
-          bVar6 = (pAVar14->m_FuncName).m_bNegate;
-          bVar16 = iVar7 != 0;
-          bVar12 = !bVar16;
-          if (bVar6 == false) {
-            bVar12 = bVar16;
+        local_f8.numParams = (pTransition->m_FuncName).m_NumParams;
+        local_f8.pParams = (pTransition->m_FuncName).m_Params;
+        bVar10 = false;
+        bVar4 = BG_PlayerASM_IsUpdateNeededForFunction(context,pInst,&local_f8,pTransition,pFunc);
+        if (bVar4) {
+          iVar5 = (*s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_Func)
+                            ((PlayerASM_Context *)context,&local_f8);
+          bVar4 = (pTransition->m_FuncName).m_bNegate;
+          bVar10 = iVar5 != 0;
+          bVar8 = !bVar10;
+          if (bVar4 == false) {
+            bVar8 = bVar10;
           }
           DebugRender_Transition
-                    ((PlayerASM_Context *)param_1,(PlayerASM_Instance *)param_2,
-                     param_2->m_bPrimary == false,*param_6,pAVar1,pAVar8->m_Name,param_3->m_Name,
-                     pAVar10->m_Name,bVar12,bVar6,bVar15,param_5);
-          *param_6 = *param_6 + 1;
+                    ((PlayerASM_Context *)context,(PlayerASM_Instance *)pInst,
+                     pInst->m_bPrimary == false,*inOutNumExecTransitions,pFunc,pAVar6->m_Name,
+                     pState->m_Name,pState_00->m_Name,bVar8,bVar4,isPassthrough,depth);
+          *inOutNumExecTransitions = *inOutNumExecTransitions + 1;
         }
-        bVar12 = false;
-        bVar6 = (bool)(bVar16 ^ 1);
-        if ((pAVar14->m_FuncName).m_bNegate == false) {
-          bVar6 = bVar16;
+        bVar8 = false;
+        bVar4 = (bool)(bVar10 ^ 1);
+        if ((pTransition->m_FuncName).m_bNegate == false) {
+          bVar4 = bVar10;
         }
-        if (bVar6) {
-          bVar12 = true;
-          pAVar11 = pAVar14;
-          if (bVar15 != false) {
-            uVar2 = pAVar10->m_ID;
-            if (0x13f < uVar2) {
+        if (bVar4) {
+          bVar8 = true;
+          pAVar7 = pTransition;
+          if (isPassthrough != false) {
+            uVar1 = pState_00->m_ID;
+            if (0x13f < uVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            param_7->array[uVar2 >> 5] =
-                 param_7->array[uVar2 >> 5] | 0x80000000U >> ((byte)uVar2 & 0x1f);
-            pAVar11 = CheckTransitionsInternal
-                                (this,param_1,param_2,pAVar10,param_4,param_5 + 1,param_6,param_7);
+            pInOutVisitedStates->array[uVar1 >> 5] =
+                 pInOutVisitedStates->array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
+            pAVar7 = CheckTransitionsInternal
+                               (this,context,pInst,pState_00,pOutTransitionList,depth + 1,
+                                inOutNumExecTransitions,pInOutVisitedStates);
           }
-          if (pAVar11 != (ASM_Transition *)0x0) goto LAB_140296dac;
+          if (pAVar7 != (ASM_Transition *)0x0) goto LAB_140296dac;
         }
-        if ((bVar5) && (pAVar11 = ASM_TransitionList::Pop(param_4), pAVar11 != pAVar14)) {
+        if ((bVar3) && (pAVar7 = ASM_TransitionList::Pop(pOutTransitionList), pAVar7 != pTransition)
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",
                              0x5ae,ASSERT_TYPE_ASSERT,"( pTransitionListTop ) == ( pTransition )",
                              "%s == %s\n\t%p, %p");
         }
-        if ((param_3->m_Type == 3) && (bVar12)) break;
+        if ((pState->m_Type == 3) && (bVar8)) break;
       }
       local_140 = local_140 + 1;
-      pAVar11 = (ASM_Transition *)(ulonglong)local_140;
-      piVar13 = piVar13 + 1;
-    } while ((int)local_140 < param_3->m_NumTransitions);
-    pAVar11 = (ASM_Transition *)0x0;
+      pAVar7 = (ASM_Transition *)(ulonglong)local_140;
+      piVar9 = piVar9 + 1;
+    } while ((int)local_140 < pState->m_NumTransitions);
+    pAVar7 = (ASM_Transition *)0x0;
   }
 LAB_140296dac:
-  Common_Asm::PostCheckTransitions((Common_Asm *)this,param_1,param_2,param_3);
-  return pAVar11;
+  Common_Asm::PostCheckTransitions((Common_Asm *)this,context,pInst,pState);
+  return pAVar7;
 }
 
 
@@ -3758,7 +3762,7 @@ LAB_140296dac:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-BgPlayer_Asm::FireEvent(BgPlayer_Asm *this,ASM_Instance *param_1,scr_string_t param_2)
+BgPlayer_Asm::FireEvent(BgPlayer_Asm *this,ASM_Instance *pInst,scr_string_t eventName)
 
 {
   byte bVar1;
@@ -3766,41 +3770,41 @@ BgPlayer_Asm::FireEvent(BgPlayer_Asm *this,ASM_Instance *param_1,scr_string_t pa
   int iVar3;
   ulonglong uVar4;
   int *piVar5;
-  ASM_Event *pAVar6;
-  int iVar7;
+  ASM_Event *to;
+  int iVar6;
   
-  iVar7 = -1;
+  iVar6 = -1;
   iVar3 = 0x7fffffff;
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x5c3,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_FireEvent");
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xd6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  bVar1 = *(byte *)((longlong)&param_1[1].m_pASM + 1);
+  bVar1 = *(byte *)((longlong)&pInst[1].m_pASM + 1);
   iVar2 = 0;
   if (bVar1 != 0) {
-    piVar5 = &param_1->m_EventTable[0].m_Time;
+    piVar5 = &pInst->m_EventTable[0].m_Time;
     do {
       if ((((ASM_Event *)(piVar5 + -2))->m_Name != 0) && (*piVar5 < iVar3)) {
         iVar3 = *piVar5;
-        iVar7 = iVar2;
+        iVar6 = iVar2;
       }
-      if ((param_2 != 0) && (((ASM_Event *)(piVar5 + -2))->m_Name == param_2)) {
-        pAVar6 = param_1->m_EventTable + iVar2;
-        if (pAVar6 != (ASM_Event *)0x0) goto LAB_140298dc6;
+      if ((eventName != 0) && (((ASM_Event *)(piVar5 + -2))->m_Name == eventName)) {
+        to = pInst->m_EventTable + iVar2;
+        if (to != (ASM_Event *)0x0) goto LAB_140298dc6;
         break;
       }
       iVar2 = iVar2 + 1;
       piVar5 = piVar5 + 3;
     } while (iVar2 < (int)(uint)bVar1);
-    if ((-1 < iVar7) && (bVar1 == 8)) {
-      uVar4 = (ulonglong)iVar7;
+    if ((-1 < iVar6) && (bVar1 == 8)) {
+      uVar4 = (ulonglong)iVar6;
       goto LAB_140298dc2;
     }
   }
@@ -3813,16 +3817,16 @@ BgPlayer_Asm::FireEvent(BgPlayer_Asm *this,ASM_Instance *param_1,scr_string_t pa
                        "playerInst->m_NumEvents doesn\'t index MAX_ASM_EVENTS_PER_TABLE\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = *(byte *)((longlong)&param_1[1].m_pASM + 1);
+  bVar1 = *(byte *)((longlong)&pInst[1].m_pASM + 1);
   uVar4 = (ulonglong)bVar1;
-  *(byte *)((longlong)&param_1[1].m_pASM + 1) = bVar1 + 1;
+  *(byte *)((longlong)&pInst[1].m_pASM + 1) = bVar1 + 1;
 LAB_140298dc2:
-  pAVar6 = param_1->m_EventTable + uVar4;
+  to = pInst->m_EventTable + uVar4;
 LAB_140298dc6:
-  Scr_SetString(&pAVar6->m_Name,param_2);
-  pAVar6->m_ParamID = -1;
+  Scr_SetString(&to->m_Name,eventName);
+  to->m_ParamID = -1;
   iVar3 = (**(code **)(*(longlong *)this + 8))(this);
-  pAVar6->m_Time = iVar3;
+  to->m_Time = iVar3;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -3838,7 +3842,7 @@ LAB_140298dc6:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_History * __thiscall BgPlayer_Asm::GetHistoryObject(BgPlayer_Asm *this,ASM_Instance *param_1)
+ASM_History * __thiscall BgPlayer_Asm::GetHistoryObject(BgPlayer_Asm *this,ASM_Instance *pInst)
 
 {
   dvar_t *pdVar1;
@@ -3854,7 +3858,7 @@ ASM_History * __thiscall BgPlayer_Asm::GetHistoryObject(BgPlayer_Asm *this,ASM_I
   if ((pdVar1->current).enabled == false) {
     return (ASM_History *)0x0;
   }
-  pAVar2 = ASM_GetHistoryObject((short)param_1->m_EntNum);
+  pAVar2 = ASM_GetHistoryObject((short)pInst->m_EntNum);
   return pAVar2;
 }
 
@@ -3874,21 +3878,21 @@ ASM_History * __thiscall BgPlayer_Asm::GetHistoryObject(BgPlayer_Asm *this,ASM_I
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-BgPlayer_Asm::DebugRender(BgPlayer_Asm *this,ASM_Instance *param_1,vec3_t *param_2,int param_3)
+BgPlayer_Asm::DebugRender(BgPlayer_Asm *this,ASM_Instance *pInst,vec3_t *drawPos,int dTime)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
+  bool bFromServer;
   bool bVar4;
   bool bVar5;
-  bool bVar6;
-  int iVar7;
-  undefined1 auVar8 [16];
+  int duration;
+  undefined1 auVar6 [16];
   vec3_t local_48;
   
   pdVar2 = DVARINT_playerasm_debugMode;
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x60c,
                        ASSERT_TYPE_ASSERT,"( pInst )","%s");
@@ -3905,15 +3909,15 @@ BgPlayer_Asm::DebugRender(BgPlayer_Asm *this,ASM_Instance *param_1,vec3_t *param
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_playerasm_debugHistoryEnabled);
-      bVar6 = (pdVar3->current).enabled;
-      bVar4 = ASM_IsServerThread();
+      bVar5 = (pdVar3->current).enabled;
+      bFromServer = ASM_IsServerThread();
       pdVar2 = DVARINT_playerasm_debugEntNum;
       if (iVar1 == 1) {
-        if (!bVar4) {
+        if (!bFromServer) {
           return;
         }
       }
-      else if ((iVar1 == 2) && (bVar4)) {
+      else if ((iVar1 == 2) && (bFromServer)) {
         return;
       }
       if (DVARINT_playerasm_debugEntNum == (dvar_t *)0x0) {
@@ -3923,20 +3927,20 @@ BgPlayer_Asm::DebugRender(BgPlayer_Asm *this,ASM_Instance *param_1,vec3_t *param
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_playerasm_debugEntNum);
-      if (param_1->m_EntNum == (pdVar2->current).integer) {
-        auVar8._0_12_ = ZEXT812(0);
-        auVar8._12_4_ = 0;
-        auVar8 = vroundss_avx(auVar8,ZEXT416((uint)((float)param_3 * 0.02)),2);
-        iVar7 = (int)auVar8._0_4_;
-        if (bVar4) {
-          iVar7 = iVar7 * 2;
+      if (pInst->m_EntNum == (pdVar2->current).integer) {
+        auVar6._0_12_ = ZEXT812(0);
+        auVar6._12_4_ = 0;
+        auVar6 = vroundss_avx(auVar6,ZEXT416((uint)((float)dTime * 0.02)),2);
+        duration = (int)auVar6._0_4_;
+        if (bFromServer) {
+          duration = duration * 2;
         }
-        if ((iVar1 == 3) && (!bVar4)) {
-          if (bVar6 == false) {
-            param_2->v[2] = param_2->v[2] - 15.0;
+        if ((iVar1 == 3) && (!bFromServer)) {
+          if (bVar5 == false) {
+            drawPos->v[2] = drawPos->v[2] - 15.0;
           }
           else {
-            param_2->v[0] = param_2->v[0] - 120.0;
+            drawPos->v[0] = drawPos->v[0] - 120.0;
           }
         }
         pdVar2 = DVARBOOL_playerasm_debugTransitionsEnabled;
@@ -3948,21 +3952,21 @@ BgPlayer_Asm::DebugRender(BgPlayer_Asm *this,ASM_Instance *param_1,vec3_t *param
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_playerasm_debugTransitionsEnabled);
         if (((pdVar2->current).enabled == false) &&
+           (bVar4 = Dvar_GetBool_Internal_DebugName
+                              (DVARBOOL_playerasm_debugAliasFunctionsEnabled,
+                               "playerasm_debugAliasFunctionsEnabled"), !bVar4)) {
+          local_48._0_8_ = *(undefined8 *)drawPos;
+          local_48.v[2] = drawPos->v[2];
+          Common_Asm::Utils::DebugRender_States3D(pInst,bVar5,&local_48,bFromServer,duration);
+        }
+        if (((bFromServer) &&
+            (bVar5 = Dvar_GetBool_Internal_DebugName
+                               (DVARBOOL_playerasm_debugTransitionsEnabled,
+                                "playerasm_debugTransitionsEnabled"), !bVar5)) &&
            (bVar5 = Dvar_GetBool_Internal_DebugName
                               (DVARBOOL_playerasm_debugAliasFunctionsEnabled,
                                "playerasm_debugAliasFunctionsEnabled"), !bVar5)) {
-          local_48._0_8_ = *(undefined8 *)param_2;
-          local_48.v[2] = param_2->v[2];
-          Common_Asm::Utils::DebugRender_States3D(param_1,bVar6,&local_48,bVar4,iVar7);
-        }
-        if (((bVar4) &&
-            (bVar6 = Dvar_GetBool_Internal_DebugName
-                               (DVARBOOL_playerasm_debugTransitionsEnabled,
-                                "playerasm_debugTransitionsEnabled"), !bVar6)) &&
-           (bVar6 = Dvar_GetBool_Internal_DebugName
-                              (DVARBOOL_playerasm_debugAliasFunctionsEnabled,
-                               "playerasm_debugAliasFunctionsEnabled"), !bVar6)) {
-          Common_Asm::Utils::DebugRender_EntDetails(param_1,(ASM_EphemeralEvent *)0x0,true,iVar7);
+          Common_Asm::Utils::DebugRender_EntDetails(pInst,(ASM_EphemeralEvent *)0x0,true,duration);
         }
       }
     }
@@ -4004,25 +4008,26 @@ BgPlayer_Asm::DebugRender(BgPlayer_Asm *this,ASM_Instance *param_1,vec3_t *param
 
 void __cdecl
 BgPlayer_Asm::DebugRender_Transition
-          (PlayerASM_Context *param_1,PlayerASM_Instance *param_2,PlayerASM_AnimSlot param_3,
-          uint param_4,ASM_Function *param_5,scr_string_t param_6,scr_string_t param_7,
-          scr_string_t param_8,bool param_9,bool param_10,bool param_11,int param_12)
+          (PlayerASM_Context *playerContext,PlayerASM_Instance *pInst,PlayerASM_AnimSlot slot,
+          uint numExecutedTransitions,ASM_Function *pFunc,scr_string_t originatingStateName,
+          scr_string_t currentStateName,scr_string_t toStateName,bool result,bool isNegate,
+          bool isPassthrough,int depth)
 
 {
   int *piVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  ASM_Function_Param *pAVar4;
+  scr_string_t stringValue;
+  ASM_Function_Param *pAVar3;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  int iVar8;
-  char *pcVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  longlong lVar12;
-  char *pcVar13;
-  char *pcVar14;
+  bool bVar6;
+  int iVar7;
+  char *src;
+  ulonglong uVar8;
+  uint uVar9;
+  longlong lVar10;
+  char *dest;
+  char *destPos;
   undefined1 auStackY_988 [32];
   int local_918 [2];
   char *local_910;
@@ -4040,17 +4045,17 @@ BgPlayer_Asm::DebugRender_Transition
   char local_458 [1024];
   ulonglong local_58;
   
-  pdVar6 = DVARBOOL_playerasm_debugTransitionsEnabled;
+  pdVar5 = DVARBOOL_playerasm_debugTransitionsEnabled;
   local_58 = __security_cookie ^ (ulonglong)auStackY_988;
-  if (param_2 == (PlayerASM_Instance *)0x0) {
+  if (pInst == (PlayerASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x650,
                        ASSERT_TYPE_ASSERT,"( pInst )","%s");
   }
   if (DVARBOOL_playerasm_debugTransitionsEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_playerasm_debugTransitionsEnabled);
-    pdVar5 = DVARINT_playerasm_debugMode;
-    if ((pdVar6->current).enabled != false) {
+    pdVar4 = DVARINT_playerasm_debugMode;
+    if ((pdVar5->current).enabled != false) {
       if (DVARINT_playerasm_debugMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4058,16 +4063,16 @@ BgPlayer_Asm::DebugRender_Transition
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_playerasm_debugMode);
-      iVar8 = (pdVar5->current).integer;
-      if (iVar8 != 0) {
-        bVar7 = ASM_IsServerThread();
-        pdVar6 = DVARINT_playerasm_debugEntNum;
-        if (iVar8 == 1) {
-          if (!bVar7) {
+      iVar7 = (pdVar4->current).integer;
+      if (iVar7 != 0) {
+        bVar6 = ASM_IsServerThread();
+        pdVar5 = DVARINT_playerasm_debugEntNum;
+        if (iVar7 == 1) {
+          if (!bVar6) {
             return;
           }
         }
-        else if ((iVar8 == 2) && (bVar7)) {
+        else if ((iVar7 == 2) && (bVar6)) {
           return;
         }
         if (DVARINT_playerasm_debugEntNum == (dvar_t *)0x0) {
@@ -4077,48 +4082,48 @@ BgPlayer_Asm::DebugRender_Transition
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_playerasm_debugEntNum);
-        if ((int)param_2->_padding_ == (pdVar6->current).integer) {
-          lVar12 = 0;
+        if ((int)pInst->_padding_ == (pdVar5->current).integer) {
+          lVar10 = 0;
           local_918[1] = 0;
-          if (!bVar7) {
-            lVar12 = 0x2854;
+          if (!bVar6) {
+            lVar10 = 0x2854;
           }
-          if (*(uint *)((longlong)(ms_debugExecutionBuffer[0].buffer + 2) + lVar12) < 5) {
+          if (*(uint *)((longlong)(ms_debugExecutionBuffer[0].buffer + 2) + lVar10) < 5) {
             Sys_EnterCriticalSection(CRITSECT_DEBUG_PLAYERASM_EXEC);
-            if ((param_4 == 0) && (param_3 == PRIMARY)) {
-              piVar1 = (int *)((longlong)(ms_debugExecutionBuffer[0].buffer + 2) + lVar12);
+            if ((numExecutedTransitions == 0) && (slot == PRIMARY)) {
+              piVar1 = (int *)((longlong)(ms_debugExecutionBuffer[0].buffer + 2) + lVar10);
               *piVar1 = *piVar1 + 1;
             }
-            iVar8 = *(int *)((longlong)(ms_debugExecutionBuffer[0].buffer + 2) + lVar12);
-            if (iVar8 != 0) {
-              uVar11 = iVar8 - 1;
-              pcVar13 = ms_debugExecutionBuffer[0].buffer[param_3][uVar11].text + lVar12;
-              pcVar14 = ms_debugExecutionBuffer[0].buffer[param_3][uVar11].text + lVar12 + 0x400;
-              if (param_1->useEntityState == false) {
-                iVar8 = ((param_1->field1_0x8).const_ps)->serverTime;
+            iVar7 = *(int *)((longlong)(ms_debugExecutionBuffer[0].buffer + 2) + lVar10);
+            if (iVar7 != 0) {
+              uVar9 = iVar7 - 1;
+              dest = ms_debugExecutionBuffer[0].buffer[slot][uVar9].text + lVar10;
+              destPos = ms_debugExecutionBuffer[0].buffer[slot][uVar9].text + lVar10 + 0x400;
+              if (playerContext->useEntityState == false) {
+                iVar7 = ((playerContext->field1_0x8).const_ps)->serverTime;
               }
               else {
-                iVar8 = -1;
+                iVar7 = -1;
               }
-              *(int *)(ms_debugExecutionBuffer[0].buffer[param_3][uVar11].text + lVar12 + 0x404) =
-                   iVar8;
-              local_910 = pcVar14;
-              local_908 = pcVar13;
-              if (param_4 == 0) {
-                pcVar14[0] = '\0';
-                pcVar14[1] = '\0';
-                pcVar14[2] = '\0';
-                pcVar14[3] = '\0';
-                SL_ConvertToString(param_6);
-                pcVar13 = local_908;
-                pcVar14 = local_910;
+              *(int *)(ms_debugExecutionBuffer[0].buffer[slot][uVar9].text + lVar10 + 0x404) = iVar7
+              ;
+              local_910 = destPos;
+              local_908 = dest;
+              if (numExecutedTransitions == 0) {
+                destPos[0] = '\0';
+                destPos[1] = '\0';
+                destPos[2] = '\0';
+                destPos[3] = '\0';
+                SL_ConvertToString(originatingStateName);
+                dest = local_908;
+                destPos = local_910;
                 Com_sprintfPos_truncate
                           (local_908,0x400,(int *)local_910,"%s[%d] %s %s %s %d: \'%s\'\n ");
               }
-              uVar11 = 0xffffffff;
-              if (((0 < param_5->m_NumParams) &&
-                  (uVar2 = s_PlayerASMBuiltinFuncs[param_5->m_FuncID].m_ConditionType,
-                  -1 < (int)uVar2)) && (uVar11 = uVar2, 0x3e < uVar2)) {
+              uVar9 = 0xffffffff;
+              if (((0 < pFunc->m_NumParams) &&
+                  (uVar2 = s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_ConditionType, -1 < (int)uVar2
+                  )) && (uVar9 = uVar2, 0x3e < uVar2)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp"
                                    ,0x6ae,ASSERT_TYPE_ASSERT,
@@ -4129,45 +4134,45 @@ BgPlayer_Asm::DebugRender_Transition
               }
               local_8d8[0] = '\0';
               local_918[0] = 0;
-              if (0 < param_12) {
-                uVar10 = (ulonglong)(uint)param_12;
+              if (0 < depth) {
+                uVar8 = (ulonglong)(uint)depth;
                 do {
                   Com_sprintfPos_truncate(local_8d8,0x80,local_918,"--");
-                  uVar10 = uVar10 - 1;
-                } while (uVar10 != 0);
+                  uVar8 = uVar8 - 1;
+                } while (uVar8 != 0);
               }
-              if ((int)uVar11 < 0) {
+              if ((int)uVar9 < 0) {
                 local_858[0] = '\0';
-                if (0 < param_5->m_NumParams) {
-                  sVar3 = (param_5->m_Params->u).m_String;
-                  if (((int)sVar3 < 1) ||
-                     (s_PlayerASMBuiltinFuncs[param_5->m_FuncID].m_Func != PlayerASM_EventFired)) {
+                if (0 < pFunc->m_NumParams) {
+                  stringValue = (pFunc->m_Params->u).m_String;
+                  if (((int)stringValue < 1) ||
+                     (s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_Func != PlayerASM_EventFired)) {
                     Com_sprintf(local_858,0x400,"%i");
                   }
                   else {
-                    pcVar9 = SL_ConvertToString(sVar3);
-                    Core_strcpy(local_858,0x400,pcVar9);
+                    src = SL_ConvertToString(stringValue);
+                    Core_strcpy(local_858,0x400,src);
                   }
                 }
-                SL_ConvertToString(param_8);
+                SL_ConvertToString(toStateName);
               }
               else {
-                pAVar4 = param_5->m_Params;
-                local_900 = pAVar4->u;
-                local_8fc = pAVar4[1].u;
-                local_8f8 = pAVar4[2].u;
-                local_8f4 = pAVar4[3].u;
-                local_8f0 = pAVar4[4].u;
-                local_8ec = pAVar4[5].u;
-                local_8e8 = pAVar4[6].u;
-                local_8e4 = pAVar4[7].u;
+                pAVar3 = pFunc->m_Params;
+                local_900 = pAVar3->u;
+                local_8fc = pAVar3[1].u;
+                local_8f8 = pAVar3[2].u;
+                local_8f4 = pAVar3[3].u;
+                local_8f0 = pAVar3[4].u;
+                local_8ec = pAVar3[5].u;
+                local_8e8 = pAVar3[6].u;
+                local_8e4 = pAVar3[7].u;
                 BG_Animation_PrintConditional
-                          (local_858,0x400,local_918 + 1,uVar11,false,(uint (*) [8])&local_900,"");
+                          (local_858,0x400,local_918 + 1,uVar9,false,(uint (*) [8])&local_900,"");
                 I_strlwr(local_858);
-                SL_ConvertToString(param_8);
+                SL_ConvertToString(toStateName);
               }
               Com_sprintf_truncate(local_458,0x3e,"[%.2d]%s%s%s(%s)=>[%s]");
-              Com_sprintfPos_truncate(pcVar13,0x400,(int *)pcVar14,"%s%s\n");
+              Com_sprintfPos_truncate(dest,0x400,(int *)destPos,"%s%s\n");
             }
             Sys_LeaveCriticalSection(CRITSECT_DEBUG_PLAYERASM_EXEC);
           }
@@ -4214,24 +4219,25 @@ BgPlayer_Asm::DebugRender_Transition
 
 void __cdecl
 BgPlayer_Asm::DebugRender_FunctionExecution
-          (PlayerASM_Instance *param_1,PlayerASM_AnimSlot param_2,uint param_3,ASM_Function *param_4
-          ,scr_string_t param_5,scr_string_t param_6,bool param_7,bool param_8)
+          (PlayerASM_Instance *pInst,PlayerASM_AnimSlot slot,uint numExecutedFunctions,
+          ASM_Function *pFunc,scr_string_t stateName,scr_string_t aliasName,bool result,
+          bool isNegate)
 
 {
-  uint uVar1;
-  scr_string_t sVar2;
-  ASM_Function_Param *pAVar3;
-  undefined1 auVar4 [16];
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
-  int iVar8;
-  dvar_t *pdVar9;
-  char *pcVar10;
-  vec4_t *pvVar11;
-  vec4_t *pvVar12;
-  float fVar13;
-  float fVar14;
+  uint conditionType;
+  scr_string_t stringValue;
+  ASM_Function_Param *pAVar1;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
+  bool bVar4;
+  int duration;
+  int iVar5;
+  dvar_t *pdVar6;
+  char *pcVar7;
+  vec4_t *color;
+  vec4_t *color_00;
+  float x;
+  float fVar8;
   undefined1 auStackY_8e8 [32];
   int local_898 [2];
   ASM_Function_Param_Value local_890;
@@ -4246,9 +4252,9 @@ BgPlayer_Asm::DebugRender_FunctionExecution
   char local_468 [1024];
   ulonglong local_68;
   
-  pdVar9 = DVARBOOL_playerasm_debugAliasFunctionsEnabled;
+  pdVar6 = DVARBOOL_playerasm_debugAliasFunctionsEnabled;
   local_68 = __security_cookie ^ (ulonglong)auStackY_8e8;
-  if (param_1 == (PlayerASM_Instance *)0x0) {
+  if (pInst == (PlayerASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x6f0,
                        ASSERT_TYPE_ASSERT,"( pInst )","%s");
@@ -4259,8 +4265,8 @@ BgPlayer_Asm::DebugRender_FunctionExecution
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_playerasm_debugAliasFunctionsEnabled);
-  pdVar5 = DVARINT_playerasm_debugMode;
-  if ((pdVar9->current).enabled == false) {
+  pdVar3 = DVARINT_playerasm_debugMode;
+  if ((pdVar6->current).enabled == false) {
     return;
   }
   if (DVARINT_playerasm_debugMode == (dvar_t *)0x0) {
@@ -4269,18 +4275,18 @@ BgPlayer_Asm::DebugRender_FunctionExecution
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playerasm_debugMode);
-  iVar8 = (pdVar5->current).integer;
-  if (iVar8 == 0) {
+  iVar5 = (pdVar3->current).integer;
+  if (iVar5 == 0) {
     return;
   }
-  bVar6 = ASM_IsServerThread();
-  pdVar9 = DVARINT_playerasm_debugEntNum;
-  if (iVar8 == 1) {
-    if (!bVar6) {
+  bVar4 = ASM_IsServerThread();
+  pdVar6 = DVARINT_playerasm_debugEntNum;
+  if (iVar5 == 1) {
+    if (!bVar4) {
       return;
     }
   }
-  else if ((iVar8 == 2) && (bVar6)) {
+  else if ((iVar5 == 2) && (bVar4)) {
     return;
   }
   if (DVARINT_playerasm_debugEntNum == (dvar_t *)0x0) {
@@ -4289,98 +4295,99 @@ BgPlayer_Asm::DebugRender_FunctionExecution
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playerasm_debugEntNum);
-  if ((int)param_1->_padding_ != (pdVar9->current).integer) {
+  if ((int)pInst->_padding_ != (pdVar6->current).integer) {
     return;
   }
-  if (bVar6) {
-    pcVar10 = "playerasm_debugAliasFunctionDurationServer";
-    pdVar9 = DCONST_DVARINT_playerasm_debugAliasFunctionDurationServer;
+  if (bVar4) {
+    pcVar7 = "playerasm_debugAliasFunctionDurationServer";
+    pdVar6 = DCONST_DVARINT_playerasm_debugAliasFunctionDurationServer;
   }
   else {
-    pcVar10 = "playerasm_debugAliasFunctionDurationClient";
-    pdVar9 = DCONST_DVARINT_playerasm_debugAliasFunctionDurationClient;
+    pcVar7 = "playerasm_debugAliasFunctionDurationClient";
+    pdVar6 = DCONST_DVARINT_playerasm_debugAliasFunctionDurationClient;
   }
-  iVar7 = Dvar_GetInt_Internal_DebugName(pdVar9,pcVar10);
-  pvVar11 = &colorRed;
+  duration = Dvar_GetInt_Internal_DebugName(pdVar6,pcVar7);
+  color = &colorRed;
   local_898[0] = 0;
-  if (param_4 == (ASM_Function *)0x0) {
-    pvVar12 = &colorRed;
+  if (pFunc == (ASM_Function *)0x0) {
+    color_00 = &colorRed;
   }
   else {
-    pvVar12 = &colorWhite;
-    if (param_7) {
-      pvVar12 = &colorGreen;
+    color_00 = &colorWhite;
+    if (result) {
+      color_00 = &colorGreen;
     }
   }
-  if ((iVar8 != 3) || (bVar6)) {
-    fVar14 = 150.0;
+  if ((iVar5 != 3) || (bVar4)) {
+    fVar8 = 150.0;
   }
   else {
-    fVar14 = 500.0;
+    fVar8 = 500.0;
   }
-  iVar8 = Dvar_GetInt_Internal_DebugName
+  iVar5 = Dvar_GetInt_Internal_DebugName
                     (DCONST_DVARINT_playerasm_debugExecutionOffsetY,
                      "playerasm_debugExecutionOffsetY");
-  fVar14 = (float)iVar8 + fVar14 + (float)param_3 * 17.0;
-  auVar4 = vpcmpeqd_avx(ZEXT116(param_2),ZEXT416(0));
-  auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x445ac000),0),SUB6416(ZEXT464(0x42c80000),0),auVar4);
-  fVar13 = auVar4._0_4_;
-  if (param_4 == (ASM_Function *)0x0) {
-    SL_ConvertToString(param_6);
+  fVar8 = (float)iVar5 + fVar8 + (float)numExecutedFunctions * 17.0;
+  auVar2 = vpcmpeqd_avx(ZEXT116(slot),ZEXT416(0));
+  auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x445ac000),0),SUB6416(ZEXT464(0x42c80000),0),auVar2);
+  x = auVar2._0_4_;
+  if (pFunc == (ASM_Function *)0x0) {
+    SL_ConvertToString(aliasName);
     Com_sprintf(local_468,0x400,"[--][%s]: SUCCESS\n ");
-    CL_AddDebugString2D(fVar13,fVar14,&colorRed,1.2,local_468,(uint)bVar6,iVar7);
+    CL_AddDebugString2D(x,fVar8,&colorRed,1.2,local_468,(uint)bVar4,duration);
     return;
   }
-  if (param_3 == 0) {
-    SL_ConvertToString(param_5);
+  if (numExecutedFunctions == 0) {
+    SL_ConvertToString(stateName);
     Com_sprintf(local_468,0x400,"%s %s: \'%s\'\n ");
-    if (bVar6) {
-      pvVar11 = &colorOrange;
+    if (bVar4) {
+      color = &colorOrange;
     }
-    CL_AddDebugString2D(fVar13 - 10.0,fVar14 - 16.0,pvVar11,1.2,local_468,(uint)bVar6,iVar7);
+    CL_AddDebugString2D(x - 10.0,fVar8 - 16.0,color,1.2,local_468,(uint)bVar4,duration);
   }
-  if ((0 < param_4->m_NumParams) &&
-     (uVar1 = s_PlayerASMBuiltinFuncs[param_4->m_FuncID].m_ConditionType, -1 < (int)uVar1)) {
-    if (0x3e < uVar1) {
+  if ((0 < pFunc->m_NumParams) &&
+     (conditionType = s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_ConditionType,
+     -1 < (int)conditionType)) {
+    if (0x3e < conditionType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.cpp",0x73f
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( conditionType ) < (unsigned)( NUM_ANIM_CONDITIONS )",
                          "conditionType doesn\'t index NUM_ANIM_CONDITIONS\n\t%i not in [0, %i)");
     }
-    if (-1 < (int)uVar1) {
-      pAVar3 = param_4->m_Params;
-      local_890 = pAVar3->u;
-      local_88c = pAVar3[1].u;
-      local_888 = pAVar3[2].u;
-      local_884 = pAVar3[3].u;
-      local_880 = pAVar3[4].u;
-      local_87c = pAVar3[5].u;
-      local_878 = pAVar3[6].u;
-      local_874 = pAVar3[7].u;
+    if (-1 < (int)conditionType) {
+      pAVar1 = pFunc->m_Params;
+      local_890 = pAVar1->u;
+      local_88c = pAVar1[1].u;
+      local_888 = pAVar1[2].u;
+      local_884 = pAVar1[3].u;
+      local_880 = pAVar1[4].u;
+      local_87c = pAVar1[5].u;
+      local_878 = pAVar1[6].u;
+      local_874 = pAVar1[7].u;
       BG_Animation_PrintConditional
-                (local_868,0x400,local_898,uVar1,false,(uint (*) [8])&local_890,"");
+                (local_868,0x400,local_898,conditionType,false,(uint (*) [8])&local_890,"");
       I_strlwr(local_868);
-      SL_ConvertToString(param_6);
+      SL_ConvertToString(aliasName);
       goto LAB_140298080;
     }
   }
   local_868[0] = '\0';
-  if (0 < param_4->m_NumParams) {
-    sVar2 = (param_4->m_Params->u).m_String;
-    if (((int)sVar2 < 1) ||
-       (s_PlayerASMBuiltinFuncs[param_4->m_FuncID].m_Func != PlayerASM_EventFired)) {
+  if (0 < pFunc->m_NumParams) {
+    stringValue = (pFunc->m_Params->u).m_String;
+    if (((int)stringValue < 1) ||
+       (s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_Func != PlayerASM_EventFired)) {
       Com_sprintf(local_868,0x400,"%i");
     }
     else {
-      pcVar10 = SL_ConvertToString(sVar2);
-      Core_strcpy(local_868,0x400,pcVar10);
+      pcVar7 = SL_ConvertToString(stringValue);
+      Core_strcpy(local_868,0x400,pcVar7);
     }
   }
-  SL_ConvertToString(param_6);
+  SL_ConvertToString(aliasName);
 LAB_140298080:
   Com_sprintf(local_468,0x400,"[%.2d][%s]: %s%s(%s)\n ");
-  CL_AddDebugString2D(fVar13,fVar14,pvVar12,1.2,local_468,(uint)bVar6,iVar7);
+  CL_AddDebugString2D(x,fVar8,color_00,1.2,local_468,(uint)bVar4,duration);
   return;
 }
 

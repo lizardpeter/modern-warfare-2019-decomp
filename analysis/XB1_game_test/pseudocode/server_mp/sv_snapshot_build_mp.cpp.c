@@ -37,9 +37,9 @@ void __cdecl SV_SnapshotMP_ClearBaselineFlagForAllClients(void)
 
 {
   SvClient *pSVar1;
-  uint uVar2;
+  uint clientNum;
   
-  uVar2 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
       if (SvClient::ms_allocatedType != MP) {
@@ -47,11 +47,11 @@ void __cdecl SV_SnapshotMP_ClearBaselineFlagForAllClients(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar1 = SvClient::GetCommonClient(uVar2);
-      uVar2 = uVar2 + 1;
+      pSVar1 = SvClient::GetCommonClient(clientNum);
+      clientNum = clientNum + 1;
       *(undefined1 *)&pSVar1[0x25a].lastUsercmd.weapon.weaponIdx = 0;
       pSVar1[0x25a].lastUsercmd.inputTime = -1;
-    } while ((int)uVar2 < (int)SvClient::ms_clientCount);
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -78,8 +78,8 @@ void __cdecl SV_SnapshotMP_ClearBaselineFlagForAllClients(void)
 
 void __cdecl
 SV_BuildServerSnapshot_AddEntityToSnapshot
-          (SvSnapshotFrameBuffers *param_1,int *param_2,int *param_3,entityState_t *param_4,
-          void *param_5)
+          (SvSnapshotFrameBuffers *snapBuffer,int *lastNoDeltaEntNum,int *snapFullEntityCount,
+          entityState_t *ent,void *clientMask)
 
 {
   undefined8 uVar1;
@@ -111,27 +111,27 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
   ulonglong uVar27;
   
   uVar20 = g_svSnapshotData.clientMaskSize;
-  if (param_4 == (entityState_t *)0x0) {
+  if (ent == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x7f,ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_5 == (void *)0x0) {
+  if (clientMask == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x80,ASSERT_TYPE_ASSERT,"( clientMask )","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (lastNoDeltaEntNum == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x81,ASSERT_TYPE_ASSERT,"( lastNoDeltaEntNum )","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (snapFullEntityCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x82,ASSERT_TYPE_ASSERT,"( snapFullEntityCount )","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (lastNoDeltaEntNum == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x51,ASSERT_TYPE_ASSERT,"( lastNoDeltaEntNum )","%s");
@@ -146,23 +146,23 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
                        "g_svSnapshotData.nextNoDeltaEntity == g_svSnapshotData.nextNoDeltaEntityClientMask\n\t%i, %i"
                       );
   }
-  uVar27 = (ulonglong)*param_2;
-  if (*param_2 < g_svSnapshotData.nextNoDeltaEntity) {
+  uVar27 = (ulonglong)*lastNoDeltaEntNum;
+  if (*lastNoDeltaEntNum < g_svSnapshotData.nextNoDeltaEntity) {
     peVar25 = g_svSnapshotData.noDeltaEntities + uVar27;
     do {
       iVar26 = (int)uVar27;
-      if (peVar25->number == param_4->number) {
-        iVar22 = memcmp(g_svSnapshotData.noDeltaEntities + iVar26,param_4,0xf8);
+      if (peVar25->number == ent->number) {
+        iVar22 = memcmp(g_svSnapshotData.noDeltaEntities + iVar26,ent,0xf8);
         if (iVar22 == 0) {
           iVar22 = memcmp((void *)((ulonglong)(uVar20 * iVar26) +
-                                  (longlong)g_svSnapshotData.noDeltaEntityClientMaskData),param_5,
-                          (ulonglong)uVar20);
+                                  (longlong)g_svSnapshotData.noDeltaEntityClientMaskData),clientMask
+                          ,(ulonglong)uVar20);
           bVar4 = false;
           if (iVar22 == 0) {
             bVar4 = true;
           }
         }
-        *param_2 = iVar26;
+        *lastNoDeltaEntNum = iVar26;
         break;
       }
       uVar27 = (ulonglong)(iVar26 + 1U);
@@ -171,9 +171,9 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
   }
   puVar23 = (ushort *)
             SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                      (param_1,ENTITIES,param_1->m_nextBufferIndex[0]);
-  param_1->m_nextBufferIndex[0] = param_1->m_nextBufferIndex[0] + 1;
-  if (0x7ffffffffffffffd < param_1->m_nextBufferIndex[0]) {
+                      (snapBuffer,ENTITIES,snapBuffer->m_nextBufferIndex[0]);
+  snapBuffer->m_nextBufferIndex[0] = snapBuffer->m_nextBufferIndex[0] + 1;
+  if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x12e,ASSERT_TYPE_ASSERT,
@@ -191,7 +191,7 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
                          "g_svSnapshotData.nextNoDeltaEntity == g_svSnapshotData.nextNoDeltaEntityClientMask\n\t%i, %i"
                         );
     }
-    if ((uint)g_svSnapshotData.nextNoDeltaEntity <= (uint)*param_2) {
+    if ((uint)g_svSnapshotData.nextNoDeltaEntity <= (uint)*lastNoDeltaEntNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                          ,0x8b,ASSERT_TYPE_ASSERT,
@@ -200,7 +200,7 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
                          "*lastNoDeltaEntNum doesn\'t index g_svSnapshotData.nextNoDeltaEntity\n\t%i not in [0, %i)"
                         );
     }
-    if (g_svSnapshotData.noDeltaEntities[*param_2].number != param_4->number) {
+    if (g_svSnapshotData.noDeltaEntities[*lastNoDeltaEntNum].number != ent->number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                          ,0x8c,ASSERT_TYPE_ASSERT,
@@ -209,23 +209,23 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
                          "g_svSnapshotData.noDeltaEntities[*lastNoDeltaEntNum].number == ent->number\n\t%i, %i"
                         );
     }
-    uVar21 = truncate_cast<unsigned_short,int>(*param_2 + 0x800);
+    uVar21 = truncate_cast<unsigned_short,int>(*lastNoDeltaEntNum + 0x800);
     *puVar23 = uVar21;
   }
   else {
-    if (0x7ff < *param_3) {
+    if (0x7ff < *snapFullEntityCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                          ,0x91,ASSERT_TYPE_ASSERT,"( *snapFullEntityCount ) < ( (( 2048 )) )",
                          "*snapFullEntityCount < SNAPSHOT_ENTITY_UNCHANGED_OFFSET\n\t%i, %i");
     }
-    uVar21 = truncate_cast<unsigned_short,int>(*param_3);
+    uVar21 = truncate_cast<unsigned_short,int>(*snapFullEntityCount);
     *puVar23 = uVar21;
-    *param_3 = *param_3 + 1;
+    *snapFullEntityCount = *snapFullEntityCount + 1;
     puVar24 = SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                        (param_1,ENTITY_STATES,param_1->m_nextBufferIndex[1]);
-    param_1->m_nextBufferIndex[1] = param_1->m_nextBufferIndex[1] + 1;
-    if (0x7ffffffffffffffd < param_1->m_nextBufferIndex[1]) {
+                        (snapBuffer,ENTITY_STATES,snapBuffer->m_nextBufferIndex[1]);
+    snapBuffer->m_nextBufferIndex[1] = snapBuffer->m_nextBufferIndex[1] + 1;
+    if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                          0x12e,ASSERT_TYPE_ASSERT,
@@ -233,24 +233,24 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
                          "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                         );
     }
-    uVar1 = *(undefined8 *)&param_4->eType;
-    *(undefined8 *)puVar24 = *(undefined8 *)param_4;
+    uVar1 = *(undefined8 *)&ent->eType;
+    *(undefined8 *)puVar24 = *(undefined8 *)ent;
     *(undefined8 *)(puVar24 + 8) = uVar1;
-    uVar1 = *(undefined8 *)&(param_4->lerp).pos.trDuration;
-    *(undefined8 *)(puVar24 + 0x10) = *(undefined8 *)&(param_4->lerp).pos;
+    uVar1 = *(undefined8 *)&(ent->lerp).pos.trDuration;
+    *(undefined8 *)(puVar24 + 0x10) = *(undefined8 *)&(ent->lerp).pos;
     *(undefined8 *)(puVar24 + 0x18) = uVar1;
-    uVar1 = *(undefined8 *)&(param_4->lerp).pos.trDelta;
-    *(undefined8 *)(puVar24 + 0x20) = *(undefined8 *)((longlong)&(param_4->lerp).pos.trBase + 4);
+    uVar1 = *(undefined8 *)&(ent->lerp).pos.trDelta;
+    *(undefined8 *)(puVar24 + 0x20) = *(undefined8 *)((longlong)&(ent->lerp).pos.trBase + 4);
     *(undefined8 *)(puVar24 + 0x28) = uVar1;
-    uVar5 = (param_4->lerp).apos.field_0x4;
-    uVar6 = (param_4->lerp).apos.field_0x5;
-    uVar7 = (param_4->lerp).apos.field_0x6;
-    uVar8 = (param_4->lerp).apos.field_0x7;
-    uVar9 = (param_4->lerp).apos.field_0x8;
-    uVar10 = (param_4->lerp).apos.field_0x9;
-    uVar11 = (param_4->lerp).apos.field_0xa;
-    uVar12 = (param_4->lerp).apos.field_0xb;
-    *(undefined8 *)(puVar24 + 0x30) = *(undefined8 *)((longlong)&(param_4->lerp).pos.trDelta + 8);
+    uVar5 = (ent->lerp).apos.field_0x4;
+    uVar6 = (ent->lerp).apos.field_0x5;
+    uVar7 = (ent->lerp).apos.field_0x6;
+    uVar8 = (ent->lerp).apos.field_0x7;
+    uVar9 = (ent->lerp).apos.field_0x8;
+    uVar10 = (ent->lerp).apos.field_0x9;
+    uVar11 = (ent->lerp).apos.field_0xa;
+    uVar12 = (ent->lerp).apos.field_0xb;
+    *(undefined8 *)(puVar24 + 0x30) = *(undefined8 *)((longlong)&(ent->lerp).pos.trDelta + 8);
     puVar24[0x38] = uVar5;
     puVar24[0x39] = uVar6;
     puVar24[0x3a] = uVar7;
@@ -259,22 +259,22 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
     puVar24[0x3d] = uVar10;
     puVar24[0x3e] = uVar11;
     puVar24[0x3f] = uVar12;
-    uVar5 = (param_4->lerp).apos.field_0xd;
-    uVar6 = (param_4->lerp).apos.field_0xe;
-    uVar7 = (param_4->lerp).apos.field_0xf;
-    uVar8 = (param_4->lerp).apos.field_0x10;
-    uVar9 = (param_4->lerp).apos.field_0x11;
-    uVar10 = (param_4->lerp).apos.field_0x12;
-    uVar11 = (param_4->lerp).apos.field_0x13;
-    uVar12 = (param_4->lerp).apos.field_0x14;
-    uVar13 = (param_4->lerp).apos.field_0x15;
-    uVar14 = (param_4->lerp).apos.field_0x16;
-    uVar15 = (param_4->lerp).apos.field_0x17;
-    uVar16 = (param_4->lerp).apos.field_0x18;
-    uVar17 = (param_4->lerp).apos.field_0x19;
-    uVar18 = (param_4->lerp).apos.field_0x1a;
-    uVar19 = (param_4->lerp).apos.field_0x1b;
-    puVar24[0x40] = (param_4->lerp).apos.field_0xc;
+    uVar5 = (ent->lerp).apos.field_0xd;
+    uVar6 = (ent->lerp).apos.field_0xe;
+    uVar7 = (ent->lerp).apos.field_0xf;
+    uVar8 = (ent->lerp).apos.field_0x10;
+    uVar9 = (ent->lerp).apos.field_0x11;
+    uVar10 = (ent->lerp).apos.field_0x12;
+    uVar11 = (ent->lerp).apos.field_0x13;
+    uVar12 = (ent->lerp).apos.field_0x14;
+    uVar13 = (ent->lerp).apos.field_0x15;
+    uVar14 = (ent->lerp).apos.field_0x16;
+    uVar15 = (ent->lerp).apos.field_0x17;
+    uVar16 = (ent->lerp).apos.field_0x18;
+    uVar17 = (ent->lerp).apos.field_0x19;
+    uVar18 = (ent->lerp).apos.field_0x1a;
+    uVar19 = (ent->lerp).apos.field_0x1b;
+    puVar24[0x40] = (ent->lerp).apos.field_0xc;
     puVar24[0x41] = uVar5;
     puVar24[0x42] = uVar6;
     puVar24[0x43] = uVar7;
@@ -290,15 +290,15 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
     puVar24[0x4d] = uVar17;
     puVar24[0x4e] = uVar18;
     puVar24[0x4f] = uVar19;
-    uVar5 = (param_4->lerp).apos.field_0x1d;
-    uVar6 = (param_4->lerp).apos.field_0x1e;
-    uVar7 = (param_4->lerp).apos.field_0x1f;
-    uVar8 = (param_4->lerp).apos.field_0x20;
-    uVar9 = (param_4->lerp).apos.field_0x21;
-    uVar10 = (param_4->lerp).apos.field_0x22;
-    uVar11 = (param_4->lerp).apos.field_0x23;
-    LVar2 = (param_4->lerp).u.loopFx;
-    puVar24[0x50] = (param_4->lerp).apos.field_0x1c;
+    uVar5 = (ent->lerp).apos.field_0x1d;
+    uVar6 = (ent->lerp).apos.field_0x1e;
+    uVar7 = (ent->lerp).apos.field_0x1f;
+    uVar8 = (ent->lerp).apos.field_0x20;
+    uVar9 = (ent->lerp).apos.field_0x21;
+    uVar10 = (ent->lerp).apos.field_0x22;
+    uVar11 = (ent->lerp).apos.field_0x23;
+    LVar2 = (ent->lerp).u.loopFx;
+    puVar24[0x50] = (ent->lerp).apos.field_0x1c;
     puVar24[0x51] = uVar5;
     puVar24[0x52] = uVar6;
     puVar24[0x53] = uVar7;
@@ -307,36 +307,36 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
     puVar24[0x56] = uVar10;
     puVar24[0x57] = uVar11;
     *(LerpEntityStateLoopFx *)(puVar24 + 0x58) = LVar2;
-    uVar1 = *(undefined8 *)((longlong)&(param_4->lerp).u + 0x10);
-    *(undefined8 *)(puVar24 + 0x60) = *(undefined8 *)((longlong)&(param_4->lerp).u + 8);
+    uVar1 = *(undefined8 *)((longlong)&(ent->lerp).u + 0x10);
+    *(undefined8 *)(puVar24 + 0x60) = *(undefined8 *)((longlong)&(ent->lerp).u + 8);
     *(undefined8 *)(puVar24 + 0x68) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_4->lerp).u + 0x20);
-    *(undefined8 *)(puVar24 + 0x70) = *(undefined8 *)((longlong)&(param_4->lerp).u + 0x18);
+    uVar1 = *(undefined8 *)((longlong)&(ent->lerp).u + 0x20);
+    *(undefined8 *)(puVar24 + 0x70) = *(undefined8 *)((longlong)&(ent->lerp).u + 0x18);
     *(undefined8 *)(puVar24 + 0x78) = uVar1;
-    uVar1 = *(undefined8 *)&param_4->time2;
-    *(undefined8 *)(puVar24 + 0x80) = *(undefined8 *)((longlong)&param_4->staticState + 4);
+    uVar1 = *(undefined8 *)&ent->time2;
+    *(undefined8 *)(puVar24 + 0x80) = *(undefined8 *)((longlong)&ent->staticState + 4);
     *(undefined8 *)(puVar24 + 0x88) = uVar1;
-    uVar1 = *(undefined8 *)&param_4->eventSequence;
-    *(undefined8 *)(puVar24 + 0x90) = *(undefined8 *)&param_4->clientNum;
+    uVar1 = *(undefined8 *)&ent->eventSequence;
+    *(undefined8 *)(puVar24 + 0x90) = *(undefined8 *)&ent->clientNum;
     *(undefined8 *)(puVar24 + 0x98) = uVar1;
-    EVar3 = param_4->events[1];
-    *(EntityEvent *)(puVar24 + 0xa0) = param_4->events[0];
+    EVar3 = ent->events[1];
+    *(EntityEvent *)(puVar24 + 0xa0) = ent->events[0];
     *(EntityEvent *)(puVar24 + 0xa8) = EVar3;
-    EVar3 = param_4->events[3];
-    *(EntityEvent *)(puVar24 + 0xb0) = param_4->events[2];
+    EVar3 = ent->events[3];
+    *(EntityEvent *)(puVar24 + 0xb0) = ent->events[2];
     *(EntityEvent *)(puVar24 + 0xb8) = EVar3;
-    uVar1 = *(undefined8 *)&param_4->un;
-    *(undefined8 *)(puVar24 + 0xc0) = *(undefined8 *)&param_4->index;
+    uVar1 = *(undefined8 *)&ent->un;
+    *(undefined8 *)(puVar24 + 0xc0) = *(undefined8 *)&ent->index;
     *(undefined8 *)(puVar24 + 200) = uVar1;
-    uVar5 = (param_4->partBits).field_0x0;
-    uVar6 = (param_4->partBits).field_0x1;
-    uVar7 = (param_4->partBits).field_0x2;
-    uVar8 = (param_4->partBits).field_0x3;
-    uVar9 = (param_4->partBits).field_0x4;
-    uVar10 = (param_4->partBits).field_0x5;
-    uVar11 = (param_4->partBits).field_0x6;
-    uVar12 = (param_4->partBits).field_0x7;
-    *(undefined8 *)(puVar24 + 0xd0) = *(undefined8 *)&(param_4->animInfo).field1_0x4;
+    uVar5 = (ent->partBits).field_0x0;
+    uVar6 = (ent->partBits).field_0x1;
+    uVar7 = (ent->partBits).field_0x2;
+    uVar8 = (ent->partBits).field_0x3;
+    uVar9 = (ent->partBits).field_0x4;
+    uVar10 = (ent->partBits).field_0x5;
+    uVar11 = (ent->partBits).field_0x6;
+    uVar12 = (ent->partBits).field_0x7;
+    *(undefined8 *)(puVar24 + 0xd0) = *(undefined8 *)&(ent->animInfo).field1_0x4;
     puVar24[0xd8] = uVar5;
     puVar24[0xd9] = uVar6;
     puVar24[0xda] = uVar7;
@@ -345,22 +345,22 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
     puVar24[0xdd] = uVar10;
     puVar24[0xde] = uVar11;
     puVar24[0xdf] = uVar12;
-    uVar5 = (param_4->partBits).field_0x9;
-    uVar6 = (param_4->partBits).field_0xa;
-    uVar7 = (param_4->partBits).field_0xb;
-    uVar8 = (param_4->partBits).field_0xc;
-    uVar9 = (param_4->partBits).field_0xd;
-    uVar10 = (param_4->partBits).field_0xe;
-    uVar11 = (param_4->partBits).field_0xf;
-    uVar12 = (param_4->partBits).field_0x10;
-    uVar13 = (param_4->partBits).field_0x11;
-    uVar14 = (param_4->partBits).field_0x12;
-    uVar15 = (param_4->partBits).field_0x13;
-    uVar16 = (param_4->partBits).field_0x14;
-    uVar17 = (param_4->partBits).field_0x15;
-    uVar18 = (param_4->partBits).field_0x16;
-    uVar19 = (param_4->partBits).field_0x17;
-    puVar24[0xe0] = (param_4->partBits).field_0x8;
+    uVar5 = (ent->partBits).field_0x9;
+    uVar6 = (ent->partBits).field_0xa;
+    uVar7 = (ent->partBits).field_0xb;
+    uVar8 = (ent->partBits).field_0xc;
+    uVar9 = (ent->partBits).field_0xd;
+    uVar10 = (ent->partBits).field_0xe;
+    uVar11 = (ent->partBits).field_0xf;
+    uVar12 = (ent->partBits).field_0x10;
+    uVar13 = (ent->partBits).field_0x11;
+    uVar14 = (ent->partBits).field_0x12;
+    uVar15 = (ent->partBits).field_0x13;
+    uVar16 = (ent->partBits).field_0x14;
+    uVar17 = (ent->partBits).field_0x15;
+    uVar18 = (ent->partBits).field_0x16;
+    uVar19 = (ent->partBits).field_0x17;
+    puVar24[0xe0] = (ent->partBits).field_0x8;
     puVar24[0xe1] = uVar5;
     puVar24[0xe2] = uVar6;
     puVar24[0xe3] = uVar7;
@@ -376,14 +376,14 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
     puVar24[0xed] = uVar17;
     puVar24[0xee] = uVar18;
     puVar24[0xef] = uVar19;
-    uVar5 = (param_4->partBits).field_0x19;
-    uVar6 = (param_4->partBits).field_0x1a;
-    uVar7 = (param_4->partBits).field_0x1b;
-    uVar8 = (param_4->partBits).field_0x1c;
-    uVar9 = (param_4->partBits).field_0x1d;
-    uVar10 = (param_4->partBits).field_0x1e;
-    uVar11 = (param_4->partBits).field_0x1f;
-    puVar24[0xf0] = (param_4->partBits).field_0x18;
+    uVar5 = (ent->partBits).field_0x19;
+    uVar6 = (ent->partBits).field_0x1a;
+    uVar7 = (ent->partBits).field_0x1b;
+    uVar8 = (ent->partBits).field_0x1c;
+    uVar9 = (ent->partBits).field_0x1d;
+    uVar10 = (ent->partBits).field_0x1e;
+    uVar11 = (ent->partBits).field_0x1f;
+    puVar24[0xf0] = (ent->partBits).field_0x18;
     puVar24[0xf1] = uVar5;
     puVar24[0xf2] = uVar6;
     puVar24[0xf3] = uVar7;
@@ -392,9 +392,9 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
     puVar24[0xf6] = uVar10;
     puVar24[0xf7] = uVar11;
     puVar24 = SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                        (param_1,ENTITY_CLIENTMASK,param_1->m_nextBufferIndex[2]);
-    param_1->m_nextBufferIndex[2] = param_1->m_nextBufferIndex[2] + 1;
-    if (0x7ffffffffffffffd < param_1->m_nextBufferIndex[2]) {
+                        (snapBuffer,ENTITY_CLIENTMASK,snapBuffer->m_nextBufferIndex[2]);
+    snapBuffer->m_nextBufferIndex[2] = snapBuffer->m_nextBufferIndex[2] + 1;
+    if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[2]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                          0x12e,ASSERT_TYPE_ASSERT,
@@ -402,7 +402,7 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
                          "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                         );
     }
-    memcpy(puVar24,param_5,(ulonglong)g_svSnapshotData.clientMaskSize);
+    memcpy(puVar24,clientMask,(ulonglong)g_svSnapshotData.clientMaskSize);
   }
   return;
 }
@@ -431,28 +431,28 @@ SV_BuildServerSnapshot_AddEntityToSnapshot
 
 void __cdecl
 SV_BuildServerSnapshot_AddEntitiesClientsCanSee
-          (SvSnapshotFrameBuffers *param_1,serverSnapshot_t *param_2)
+          (SvSnapshotFrameBuffers *snapBuffer,serverSnapshot_t *serverFrame)
 
 {
   bool bVar1;
   SvGameGlobals *pSVar2;
   SvGameGlobals *pSVar3;
   uint uVar4;
-  gentity_s *pgVar5;
+  gentity_s *ent;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  uint uVar8;
+  uint inCurrentNumEntities;
   uint local_res8 [2];
   serverSnapshot_t *local_res10;
   int local_res18 [2];
   
-  local_res10 = param_2;
-  if (param_1 == (SvSnapshotFrameBuffers *)0x0) {
+  local_res10 = serverFrame;
+  if (snapBuffer == (SvSnapshotFrameBuffers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0xa4,ASSERT_TYPE_ASSERT,"( snapBuffer )","%s");
   }
-  if (param_2 == (serverSnapshot_t *)0x0) {
+  if (serverFrame == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0xa5,ASSERT_TYPE_ASSERT,"( serverFrame )","%s");
@@ -463,7 +463,7 @@ SV_BuildServerSnapshot_AddEntitiesClientsCanSee
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0xa6,ASSERT_TYPE_ASSERT,"( SV_Loaded() )","%s");
   }
-  uVar8 = 0;
+  inCurrentNumEntities = 0;
   local_res18[0] = 0;
   local_res8[0] = 0;
   if (SvGameGlobals::ms_allocatedType != MP) {
@@ -474,16 +474,16 @@ SV_BuildServerSnapshot_AddEntitiesClientsCanSee
                       );
   }
   pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
-  iVar7 = 0;
+  iVar6 = 0;
   uVar4 = 0;
   if (0 < pSVar2->num_entities) {
     do {
       SvGameGlobals::GetSvGameGlobalsCommon();
-      iVar6 = iVar7 + 1;
+      iVar5 = iVar6 + 1;
       SvGameGlobals::GetSvGameGlobalsCommon();
       pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-      pgVar5 = pSVar3->gentities + iVar7;
-      bVar1 = SV_SnapshotMP_CanClientsSeeEntity(pgVar5);
+      ent = pSVar3->gentities + iVar6;
+      bVar1 = SV_SnapshotMP_CanClientsSeeEntity(ent);
       if (bVar1) {
         if (g_svSnapshotData.maxSnapshotEntities == 0) {
                     /* WARNING: Subroutine does not return */
@@ -492,25 +492,25 @@ SV_BuildServerSnapshot_AddEntitiesClientsCanSee
                              "%s");
         }
         bVar1 = SV_SnapshotMP_CheckMaxServerEntitiesReached
-                          (uVar8,g_svSnapshotData.maxSnapshotEntities);
-        param_2 = local_res10;
+                          (inCurrentNumEntities,g_svSnapshotData.maxSnapshotEntities);
+        serverFrame = local_res10;
         uVar4 = local_res8[0];
         if (bVar1) break;
         SV_BuildServerSnapshot_AddEntityToSnapshot
-                  (param_1,local_res18,(int *)local_res8,&pgVar5->s,&pgVar5->clientMask);
-        uVar8 = uVar8 + 1;
+                  (snapBuffer,local_res18,(int *)local_res8,&ent->s,&ent->clientMask);
+        inCurrentNumEntities = inCurrentNumEntities + 1;
       }
-      param_2 = local_res10;
+      serverFrame = local_res10;
       uVar4 = local_res8[0];
-      iVar7 = iVar6;
-    } while (iVar6 < pSVar2->num_entities);
+      iVar6 = iVar5;
+    } while (iVar5 < pSVar2->num_entities);
   }
-  if ((int)uVar4 <= (int)uVar8) {
-    (param_2->entries).m_count[0] = uVar8;
-    (param_2->entries).m_count[1] = uVar4;
-    (param_2->entries).m_count[2] = uVar4;
-    SV_UpdateEntityCountLogging(uVar8);
-    g_svSnapshotData.activeSnapEntities = uVar8;
+  if ((int)uVar4 <= (int)inCurrentNumEntities) {
+    (serverFrame->entries).m_count[0] = inCurrentNumEntities;
+    (serverFrame->entries).m_count[1] = uVar4;
+    (serverFrame->entries).m_count[2] = uVar4;
+    SV_UpdateEntityCountLogging(inCurrentNumEntities);
+    g_svSnapshotData.activeSnapEntities = inCurrentNumEntities;
     g_svSnapshotData.activeSnapFullEntities = uVar4;
     return;
   }
@@ -524,17 +524,17 @@ SV_BuildServerSnapshot_AddEntitiesClientsCanSee
 // 1416AD260  SetFirst  (server_mp/sv_snapshot_mp_types.h:179)
 
 void __thiscall
-SvSnapshotEntries::SetFirst(SvSnapshotEntries *this,SvSnapshotBufferType param_1,long64 param_2)
+SvSnapshotEntries::SetFirst(SvSnapshotEntries *this,SvSnapshotBufferType type,long64 first)
 
 {
-  if (UMBRA_GATES < param_1) {
+  if (UMBRA_GATES < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0xb5,ASSERT_TYPE_ASSERT,
                        "(unsigned)( typeIndex ) < (unsigned)( ( sizeof( *array_counter( m_first ) ) + 0 ) )"
                        ,"typeIndex doesn\'t index ARRAY_COUNT( m_first )\n\t%i not in [0, %i)");
   }
-  this->m_first[(int)param_1] = param_2;
+  this->m_first[(int)type] = first;
   return;
 }
 
@@ -542,17 +542,17 @@ SvSnapshotEntries::SetFirst(SvSnapshotEntries *this,SvSnapshotBufferType param_1
 // 1416AD1C0  SetCount  (server_mp/sv_snapshot_mp_types.h:186)
 
 void __thiscall
-SvSnapshotEntries::SetCount(SvSnapshotEntries *this,SvSnapshotBufferType param_1,uint param_2)
+SvSnapshotEntries::SetCount(SvSnapshotEntries *this,SvSnapshotBufferType type,uint count)
 
 {
-  if (UMBRA_GATES < param_1) {
+  if (UMBRA_GATES < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0xbc,ASSERT_TYPE_ASSERT,
                        "(unsigned)( typeIndex ) < (unsigned)( ( sizeof( *array_counter( m_count ) ) + 0 ) )"
                        ,"typeIndex doesn\'t index ARRAY_COUNT( m_count )\n\t%i not in [0, %i)");
   }
-  this->m_count[(int)param_1] = param_2;
+  this->m_count[(int)type] = count;
   return;
 }
 
@@ -582,7 +582,7 @@ SvSnapshotEntries::SetCount(SvSnapshotEntries *this,SvSnapshotBufferType param_1
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_LogConstBaselineEfficiency(uint param_1)
+void __cdecl SV_LogConstBaselineEfficiency(uint entityCount)
 
 {
   uint uVar1;
@@ -593,24 +593,24 @@ void __cdecl SV_LogConstBaselineEfficiency(uint param_1)
   entityState_t *_Buf2;
   char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
-  ulong64 uVar9;
-  uint uVar10;
+  char *value;
+  ulong64 userId;
+  uint uVar8;
   short *_Buf1;
-  ulonglong uVar12;
+  ulonglong uVar10;
+  ulonglong uVar11;
+  longlong lVar12;
   ulonglong uVar13;
-  longlong lVar14;
+  int iVar14;
   ulonglong uVar15;
-  int iVar16;
-  ulonglong uVar17;
+  ulonglong uVar16;
+  int iVar17;
   ulonglong uVar18;
-  int iVar19;
-  ulonglong uVar20;
-  ulonglong uVar21;
-  float fVar22;
-  float fVar23;
-  double dVar24;
-  float fVar25;
+  ulonglong uVar19;
+  float fVar20;
+  float fVar21;
+  double dVar22;
+  float value_00;
   undefined1 auStack_1248 [32];
   char *local_1228;
   char *local_1220;
@@ -626,86 +626,86 @@ void __cdecl SV_LogConstBaselineEfficiency(uint param_1)
   DLogContext local_11c8;
   undefined1 local_1068 [4096];
   ulonglong local_68;
-  ulonglong uVar11;
+  ulonglong uVar9;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_1248;
   local_11d8 = NetConstBaselines_GetEntityArrayCountUsed();
   local_11d4 = g_svSnapshotData.nextNoDeltaEntity * 0xf8;
-  uVar21 = 0;
+  uVar19 = 0;
   iVar5 = 0;
-  uVar20 = uVar21;
+  uVar18 = uVar19;
   if (local_11d8 == 0) {
-    uVar20 = (ulonglong)local_11d4;
+    uVar18 = (ulonglong)local_11d4;
   }
-  iVar19 = (int)uVar20;
-  uVar10 = local_11d8;
-  if (param_1 < local_11d8) {
-    uVar10 = param_1;
+  iVar17 = (int)uVar18;
+  uVar8 = local_11d8;
+  if (entityCount < local_11d8) {
+    uVar8 = entityCount;
   }
-  iVar16 = iVar5;
-  if (uVar10 != 0) {
-    uVar18 = (ulonglong)uVar10;
-    uVar12 = uVar21;
-    uVar13 = uVar21;
-    uVar17 = uVar21;
+  iVar14 = iVar5;
+  if (uVar8 != 0) {
+    uVar16 = (ulonglong)uVar8;
+    uVar10 = uVar19;
+    uVar11 = uVar19;
+    uVar15 = uVar19;
     do {
-      _Buf1 = (short *)((longlong)(&((g_svSnapshotData.noDeltaEntities)->lerp).eFlags + -3) + uVar13
+      _Buf1 = (short *)((longlong)(&((g_svSnapshotData.noDeltaEntities)->lerp).eFlags + -3) + uVar11
                        );
       _Buf2 = NetConstBaselines_GetEntity(*_Buf1);
       if (_Buf2 == (entityState_t *)0x0) {
-        uVar17 = (ulonglong)((int)uVar17 + 1);
+        uVar15 = (ulonglong)((int)uVar15 + 1);
       }
       else {
         iVar5 = memcmp(_Buf1,_Buf2,0xf8);
         if (iVar5 == 0) {
-          uVar12 = (ulonglong)((int)uVar12 + 1);
+          uVar10 = (ulonglong)((int)uVar10 + 1);
         }
         else {
           iVar5 = -1;
-          lVar14 = (longlong)_Buf2 - (longlong)_Buf1;
-          uVar11 = uVar21;
-          uVar15 = uVar21;
+          lVar12 = (longlong)_Buf2 - (longlong)_Buf1;
+          uVar9 = uVar19;
+          uVar13 = uVar19;
           do {
-            iVar19 = iVar5;
-            if (((char)*_Buf1 != *(char *)(lVar14 + (longlong)_Buf1)) &&
-               (uVar15 = (ulonglong)((int)uVar15 + 1), iVar19 = (int)uVar11, iVar5 != -1)) {
-              iVar19 = iVar5;
+            iVar17 = iVar5;
+            if (((char)*_Buf1 != *(char *)(lVar12 + (longlong)_Buf1)) &&
+               (uVar13 = (ulonglong)((int)uVar13 + 1), iVar17 = (int)uVar9, iVar5 != -1)) {
+              iVar17 = iVar5;
             }
-            iVar5 = iVar19;
-            uVar10 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar10;
+            iVar5 = iVar17;
+            uVar8 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar8;
             _Buf1 = (short *)((longlong)_Buf1 + 1);
-          } while ((int)uVar10 < 0xf8);
-          uVar20 = (ulonglong)(uint)((int)uVar20 + (int)uVar15);
+          } while ((int)uVar8 < 0xf8);
+          uVar18 = (ulonglong)(uint)((int)uVar18 + (int)uVar13);
         }
       }
-      iVar19 = (int)uVar20;
-      iVar16 = (int)uVar17;
-      iVar5 = (int)uVar12;
-      uVar13 = uVar13 + 0xf8;
-      uVar18 = uVar18 - 1;
-    } while (uVar18 != 0);
+      iVar17 = (int)uVar18;
+      iVar14 = (int)uVar15;
+      iVar5 = (int)uVar10;
+      uVar11 = uVar11 + 0xf8;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
   uVar1 = local_11d4;
-  uVar10 = local_11d8;
-  fVar23 = 100.0;
-  fVar22 = 0.0;
+  uVar8 = local_11d8;
+  fVar21 = 100.0;
+  fVar20 = 0.0;
   if (local_11d4 == 0) {
-    fVar25 = 0.0;
+    value_00 = 0.0;
   }
   else {
-    fVar25 = ((float)(int)(local_11d4 - iVar19) * 100.0) / (float)(int)local_11d4;
+    value_00 = ((float)(int)(local_11d4 - iVar17) * 100.0) / (float)(int)local_11d4;
   }
   if (local_11d8 != 0) {
-    fVar22 = ((float)iVar5 * 100.0) / (float)local_11d8;
+    fVar20 = ((float)iVar5 * 100.0) / (float)local_11d8;
   }
   uVar4 = NetConstBaselines_GetEntityArrayCountUsed();
   SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  local_1200 = (double)(fVar23 - fVar25);
-  local_1218 = (char *)CONCAT44(local_1218._4_4_,iVar16);
-  local_1220 = (char *)(double)fVar22;
+  local_1200 = (double)(fVar21 - value_00);
+  local_1218 = (char *)CONCAT44(local_1218._4_4_,iVar14);
+  local_1220 = (char *)(double)fVar20;
   local_1228 = (char *)CONCAT44(local_1228._4_4_,uVar4);
-  local_1210 = iVar19;
+  local_1210 = iVar17;
   local_1208 = uVar1;
   Com_Printf(0x10,
              "[Snapshot] SV_LogConstBaselineEfficiency: SvPersistentGlobalsMP::GetTime() %d : %d of %d (%.2f%%) file based entities were matched, %d missed in the local baseline (total: %d bytes of %d different (%.2f%%) )\n"
@@ -724,15 +724,15 @@ void __cdecl SV_LogConstBaselineEfficiency(uint param_1)
   pcVar7 = SV_GameMP_GetGameType();
   local_1228 = SV_GameMP_GetHostName();
   uVar1 = local_11d4;
-  dVar24 = (double)fVar25;
-  local_11e8 = (uint)(uVar10 == 0);
+  dVar22 = (double)value_00;
+  local_11e8 = (uint)(uVar8 == 0);
   local_11f8 = local_11d4;
-  local_1200 = (double)CONCAT44(local_1200._4_4_,iVar19);
+  local_1200 = (double)CONCAT44(local_1200._4_4_,iVar17);
   local_1210 = (uint)bVar2;
   local_1220 = pcVar7;
   local_1218 = pcVar6;
   local_1208 = uVar4;
-  local_11f0 = dVar24;
+  local_11f0 = dVar22;
   Com_Printf(0x10,
              "[Snapshot] posting to blackbox table \"network_health_monitor\" - version %d, platform %s, hostname %s, gametype %s, mapname %s, baselinePassedValidityCheck %d, entitiesInBaseline %d, baselineBytesDifferentTotal %d, baselineBytesTotal %d, baselinePercentageCorrect %0.2f, baselineFileMissing %d\n"
             );
@@ -740,30 +740,30 @@ void __cdecl SV_LogConstBaselineEfficiency(uint param_1)
   bVar2 = SV_NetConstBaselines_GetBaselineValidState();
   pcVar6 = SV_Game_GetMapName();
   pcVar7 = SV_GameMP_GetGameType();
-  pcVar8 = SV_GameMP_GetHostName();
+  value = SV_GameMP_GetHostName();
   iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  uVar9 = DLog_GetUserId(iVar5);
+  userId = DLog_GetUserId(iVar5);
   bVar3 = DLog_IsActive();
-  if (((bVar3) && (bVar3 = DLog_CreateContext(&local_11c8,uVar9,local_1068,0x1000), bVar3)) &&
+  if (((bVar3) && (bVar3 = DLog_CreateContext(&local_11c8,userId,local_1068,0x1000), bVar3)) &&
      (bVar3 = DLog_IsActive(), bVar3)) {
     bVar3 = DLog_BeginEvent(&local_11c8,"network_health_monitor");
     local_11c8.autoEndEvent = true;
     if ((((bVar3) && (bVar3 = DLog_Int32(&local_11c8,"version",5), bVar3)) &&
         ((bVar3 = DLog_String(&local_11c8,"platform","xb3",false), bVar3 &&
-         ((bVar3 = DLog_String(&local_11c8,"hostname",pcVar8,false), bVar3 &&
+         ((bVar3 = DLog_String(&local_11c8,"hostname",value,false), bVar3 &&
           (bVar3 = DLog_String(&local_11c8,"gametype",pcVar7,false), bVar3)))))) &&
        ((bVar3 = DLog_String(&local_11c8,"mapname",pcVar6,false), bVar3 &&
         (((((bVar2 = DLog_Bool(&local_11c8,"baselinePassedValidityCheck",bVar2), bVar2 &&
             (bVar2 = DLog_Int32(&local_11c8,"entitiesInBaseline",local_11d8), bVar2)) &&
-           (bVar2 = DLog_Int32(&local_11c8,"baselineBytesDifferentTotal",iVar19), bVar2)) &&
+           (bVar2 = DLog_Int32(&local_11c8,"baselineBytesDifferentTotal",iVar17), bVar2)) &&
           ((bVar2 = DLog_Int32(&local_11c8,"baselineBytesTotal",uVar1), bVar2 &&
-           (bVar2 = DLog_Float32(&local_11c8,"baselinePercentageCorrect",fVar25), bVar2)))) &&
-         (bVar2 = DLog_Bool(&local_11c8,"baselineFileMissing",uVar10 == 0), bVar2)))))) {
+           (bVar2 = DLog_Float32(&local_11c8,"baselinePercentageCorrect",value_00), bVar2)))) &&
+         (bVar2 = DLog_Bool(&local_11c8,"baselineFileMissing",uVar8 == 0), bVar2)))))) {
       DLog_RecordContext(&local_11c8);
     }
   }
   SV_NetConstBaselines_GetBaselineValidState();
-  local_1228 = (char *)dVar24;
+  local_1228 = (char *)dVar22;
   SV_BandwidthProfile_RecordEvent(-1,"constBaseline:valid %d,entitiesCorrect %f,bytesCorrect %f");
   return;
 }
@@ -772,11 +772,10 @@ void __cdecl SV_LogConstBaselineEfficiency(uint param_1)
 // 1416A7840  GetBufferNextIndex  (server_mp/sv_snapshot_mp_types.h:287)
 
 long64 __thiscall
-SvSnapshotFrameBuffers::GetBufferNextIndex
-          (SvSnapshotFrameBuffers *this,SvSnapshotBufferType param_1)
+SvSnapshotFrameBuffers::GetBufferNextIndex(SvSnapshotFrameBuffers *this,SvSnapshotBufferType type)
 
 {
-  if (UMBRA_GATES < param_1) {
+  if (UMBRA_GATES < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x121,ASSERT_TYPE_ASSERT,
@@ -785,7 +784,7 @@ SvSnapshotFrameBuffers::GetBufferNextIndex
                        "typeIndex doesn\'t index ARRAY_COUNT( m_nextBufferIndex )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_nextBufferIndex[(int)param_1];
+  return this->m_nextBufferIndex[(int)type];
 }
 
 
@@ -793,18 +792,18 @@ SvSnapshotFrameBuffers::GetBufferNextIndex
 
 uchar * __thiscall
 SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
-          (SvSnapshotFrameBuffers *this,SvSnapshotBufferType param_1,uint param_2)
+          (SvSnapshotFrameBuffers *this,SvSnapshotBufferType type,uint arraySize)
 
 {
   uchar *puVar1;
   uchar *puVar2;
   
-  if (param_2 == 0) {
+  if (arraySize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x136,ASSERT_TYPE_ASSERT,"( arraySize > 0 )","%s");
   }
-  if (UMBRA_GATES < param_1) {
+  if (UMBRA_GATES < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x139,ASSERT_TYPE_ASSERT,
@@ -813,9 +812,9 @@ SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
                        "typeIndex doesn\'t index ARRAY_COUNT( m_nextBufferIndex )\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = GetBufferEntryAtIndex(this,param_1,this->m_nextBufferIndex[param_1]);
-  this->m_nextBufferIndex[param_1] = this->m_nextBufferIndex[param_1] + (ulonglong)param_2;
-  if (0x7ffffffffffffffd < this->m_nextBufferIndex[param_1]) {
+  puVar1 = GetBufferEntryAtIndex(this,type,this->m_nextBufferIndex[type]);
+  this->m_nextBufferIndex[type] = this->m_nextBufferIndex[type] + (ulonglong)arraySize;
+  if (0x7ffffffffffffffd < this->m_nextBufferIndex[type]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x13e,ASSERT_TYPE_ASSERT,
@@ -823,7 +822,7 @@ SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
                        "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                       );
   }
-  puVar2 = GetBufferEntryAtIndex(this,param_1,this->m_nextBufferIndex[param_1] + -1);
+  puVar2 = GetBufferEntryAtIndex(this,type,this->m_nextBufferIndex[type] + -1);
   if (puVar2 < puVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
@@ -840,18 +839,18 @@ SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
 
 long64 __thiscall
 SvSnapshotFrameBuffers::EnsureContiguousArray
-          (SvSnapshotFrameBuffers *this,SvSnapshotBufferType param_1,uint param_2)
+          (SvSnapshotFrameBuffers *this,SvSnapshotBufferType type,uint arraySize)
 
 {
   longlong lVar1;
   int iVar2;
   
-  if (param_2 == 0) {
+  if (arraySize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x147,ASSERT_TYPE_ASSERT,"( arraySize > 0 )","%s");
   }
-  if (UMBRA_GATES < param_1) {
+  if (UMBRA_GATES < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x14a,ASSERT_TYPE_ASSERT,
@@ -860,15 +859,14 @@ SvSnapshotFrameBuffers::EnsureContiguousArray
                        "typeIndex doesn\'t index ARRAY_COUNT( m_nextBufferIndex )\n\t%i not in [0, %i)"
                       );
   }
-  lVar1 = this->m_nextBufferIndex[param_1];
-  iVar2 = this->m_numBufferEntries[param_1] -
-          (int)(lVar1 % (longlong)this->m_numBufferEntries[param_1]);
-  if ((int)param_2 <= iVar2) {
+  lVar1 = this->m_nextBufferIndex[type];
+  iVar2 = this->m_numBufferEntries[type] - (int)(lVar1 % (longlong)this->m_numBufferEntries[type]);
+  if ((int)arraySize <= iVar2) {
     return lVar1;
   }
   lVar1 = iVar2 + lVar1;
-  this->m_nextBufferIndex[param_1] = lVar1;
-  if (lVar1 % (longlong)this->m_numBufferEntries[param_1] != 0) {
+  this->m_nextBufferIndex[type] = lVar1;
+  if (lVar1 % (longlong)this->m_numBufferEntries[type] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x154,ASSERT_TYPE_ASSERT,
@@ -876,7 +874,7 @@ SvSnapshotFrameBuffers::EnsureContiguousArray
                        "m_nextBufferIndex[typeIndex] % m_numBufferEntries[typeIndex] == 0\n\t%i, %i"
                       );
   }
-  if (0x7ffffffffffffffd < this->m_nextBufferIndex[param_1]) {
+  if (0x7ffffffffffffffd < this->m_nextBufferIndex[type]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x155,ASSERT_TYPE_ASSERT,
@@ -884,7 +882,7 @@ SvSnapshotFrameBuffers::EnsureContiguousArray
                        "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                       );
   }
-  return this->m_nextBufferIndex[param_1];
+  return this->m_nextBufferIndex[type];
 }
 
 
@@ -896,10 +894,11 @@ SvSnapshotFrameBuffers::EnsureContiguousArray
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,char *param_12,
-          char *param_13,bool param_14,char *param_15,int param_16,char *param_17,int param_18,
-          char *param_19,int param_20,char *param_21,float param_22,char *param_23,bool param_24)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,char *<args_9>,
+          char *<args_10>,bool <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>
+          ,char *<args_16>,int <args_17>,char *<args_18>,float <args_19>,char *<args_20>,
+          bool <args_21>)
 
 {
   bool bVar1;
@@ -921,32 +920,32 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
   
   uStack_48 = 0x1416a6fc7;
   local_58 = __security_cookie ^ (ulonglong)auStack_1228;
-  local_1200 = param_7;
-  local_1208 = param_8;
-  local_11f0 = param_9;
-  local_11f8 = param_10;
-  local_11e0 = param_11;
-  local_11e8 = param_12;
-  local_11d8 = param_17;
-  local_11d0 = param_19;
-  local_11c8 = param_21;
-  local_11c0 = param_23;
+  local_1200 = <args_4>;
+  local_1208 = <args_5>;
+  local_11f0 = <args_6>;
+  local_11f8 = <args_7>;
+  local_11e0 = <args_8>;
+  local_11e8 = <args_9>;
+  local_11d8 = <args_14>;
+  local_11d0 = <args_16>;
+  local_11c8 = <args_18>;
+  local_11c0 = <args_20>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
          ((bVar1 = DLog_String(&local_11b8,local_1200,local_1208,false), bVar1 &&
           (bVar1 = DLog_String(&local_11b8,local_11f0,local_11f8,false), bVar1)))))) &&
        ((bVar1 = DLog_String(&local_11b8,local_11e0,local_11e8,false), bVar1 &&
-        (((((bVar1 = DLog_Bool(&local_11b8,param_13,param_14), bVar1 &&
-            (bVar1 = DLog_Int32(&local_11b8,param_15,param_16), bVar1)) &&
-           (bVar1 = DLog_Int32(&local_11b8,local_11d8,param_18), bVar1)) &&
-          ((bVar1 = DLog_Int32(&local_11b8,local_11d0,param_20), bVar1 &&
-           (bVar1 = DLog_Float32(&local_11b8,local_11c8,param_22), bVar1)))) &&
-         ((bVar1 = DLog_Bool(&local_11b8,local_11c0,param_24), bVar1 &&
+        (((((bVar1 = DLog_Bool(&local_11b8,<args_10>,<args_11>), bVar1 &&
+            (bVar1 = DLog_Int32(&local_11b8,<args_12>,<args_13>), bVar1)) &&
+           (bVar1 = DLog_Int32(&local_11b8,local_11d8,<args_15>), bVar1)) &&
+          ((bVar1 = DLog_Int32(&local_11b8,local_11d0,<args_17>), bVar1 &&
+           (bVar1 = DLog_Float32(&local_11b8,local_11c8,<args_19>), bVar1)))) &&
+         ((bVar1 = DLog_Bool(&local_11b8,local_11c0,<args_21>), bVar1 &&
           (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))))) {
       return true;
     }
@@ -959,18 +958,19 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,char *param_12,
-          char *param_13,bool param_14,char *param_15,int param_16,char *param_17,int param_18,
-          char *param_19,int param_20,char *param_21,float param_22,char *param_23,bool param_24)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,char *<args_9>,
+          char *<args_10>,bool <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>
+          ,char *<args_16>,int <args_17>,char *<args_18>,float <args_19>,char *<args_20>,
+          bool <args_21>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_RecordEvent<4096,char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                     param_10,param_11,param_12,param_13,param_14,param_15,param_16,param_17,
-                     param_18,param_19,param_20,param_21,param_22,param_23,param_24);
+                    (userId,name,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                     <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>);
   return bVar1;
 }
 
@@ -1046,20 +1046,20 @@ void __cdecl SV_SnapshotMP_CreateBaselineIfNeeded(void)
   ClientBits *pCVar23;
   longlong lVar24;
   SvPersistentGlobalsMP *pSVar25;
-  GWeaponMap *pGVar26;
+  GWeaponMap *src;
+  char *pcVar26;
   char *pcVar27;
-  char *pcVar28;
-  uint uVar29;
+  uint uVar28;
   void *_Dst;
-  gentity_s *pgVar30;
-  ulonglong uVar31;
-  uint uVar32;
-  entityState_t *peVar33;
-  uint uVar34;
-  longlong lVar35;
+  gentity_s *ent;
+  ulonglong uVar29;
+  uint entityCount;
+  entityState_t *peVar30;
+  uint uVar31;
+  longlong lVar32;
   
-  uVar34 = g_svSnapshotData.nextNoDeltaEntityClientMask;
-  uVar32 = g_svSnapshotData.nextNoDeltaEntity;
+  uVar31 = g_svSnapshotData.nextNoDeltaEntityClientMask;
+  entityCount = g_svSnapshotData.nextNoDeltaEntity;
   if (g_svSnapshotData.baselineCreated == 0) {
     if (g_svSnapshotData.nextNoDeltaEntity != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1088,24 +1088,24 @@ void __cdecl SV_SnapshotMP_CreateBaselineIfNeeded(void)
                         );
     }
     pSVar21 = SvGameGlobals::GetSvGameGlobalsCommon();
-    uVar31 = (ulonglong)(int)SvClient::ms_clientCount;
+    uVar29 = (ulonglong)(int)SvClient::ms_clientCount;
     if ((int)SvClient::ms_clientCount < pSVar21->num_entities) {
-      lVar35 = uVar31 * 0x5b0;
+      lVar32 = uVar29 * 0x5b0;
       do {
         SvGameGlobals::GetSvGameGlobalsCommon();
         SvGameGlobals::GetSvGameGlobalsCommon();
         pSVar22 = SvGameGlobals::GetSvGameGlobalsCommon();
-        pgVar30 = (gentity_s *)((longlong)(&(pSVar22->gentities->s).lerp.eFlags + -3) + lVar35);
-        uVar29 = 0;
-        pCVar23 = &pgVar30->clientMask;
+        ent = (gentity_s *)((longlong)(&(pSVar22->gentities->s).lerp.eFlags + -3) + lVar32);
+        uVar28 = 0;
+        pCVar23 = &ent->clientMask;
         do {
           if (*(int *)pCVar23 != 0) goto LAB_1416acdc9;
-          uVar29 = uVar29 + 1;
+          uVar28 = uVar28 + 1;
           pCVar23 = (ClientBits *)&pCVar23->field_0x4;
-        } while (uVar29 < 7);
-        bVar20 = SV_SnapshotMP_CanClientsSeeEntity(pgVar30);
+        } while (uVar28 < 7);
+        bVar20 = SV_SnapshotMP_CanClientsSeeEntity(ent);
         if (bVar20) {
-          if ((int)(pgVar30->s).number < (int)SvClient::ms_clientCount) {
+          if ((int)(ent->s).number < (int)SvClient::ms_clientCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                                ,0x1b3,ASSERT_TYPE_ASSERT,
@@ -1118,7 +1118,7 @@ void __cdecl SV_SnapshotMP_CreateBaselineIfNeeded(void)
                                ,0x1b5,ASSERT_TYPE_ASSERT,"( g_svSnapshotData.maxNoDeltaEntities )",
                                "%s");
           }
-          if (uVar32 == g_svSnapshotData.maxNoDeltaEntities) {
+          if (entityCount == g_svSnapshotData.maxNoDeltaEntities) {
             Com_PrintError(1,
                            "Hit maxNoDeltaEntities[%d] in baseline snapshot - ignoring the rest.\n")
             ;
@@ -1128,121 +1128,121 @@ void __cdecl SV_SnapshotMP_CreateBaselineIfNeeded(void)
                        pSVar25->time);
             break;
           }
-          sVar4 = (pgVar30->s).otherEntityNum;
-          sVar5 = (pgVar30->s).attackerEntityNum;
-          sVar6 = (pgVar30->s).groundEntityNum;
-          eVar7 = (pgVar30->s).eType;
-          uVar8 = (pgVar30->s).surfType;
-          bVar20 = (pgVar30->s).inAltWeaponMode;
-          GVar9.m_flags[0] = (pgVar30->s).lerp.eFlags.m_flags[0];
-          lVar24 = (longlong)(int)uVar32;
-          uVar32 = uVar32 + 1;
-          uVar29 = g_svSnapshotData.clientMaskSize * uVar34;
-          uVar34 = uVar34 + 1;
-          peVar33 = g_svSnapshotData.noDeltaEntities + lVar24;
-          _Dst = (void *)((ulonglong)uVar29 + (longlong)g_svSnapshotData.noDeltaEntityClientMaskData
+          sVar4 = (ent->s).otherEntityNum;
+          sVar5 = (ent->s).attackerEntityNum;
+          sVar6 = (ent->s).groundEntityNum;
+          eVar7 = (ent->s).eType;
+          uVar8 = (ent->s).surfType;
+          bVar20 = (ent->s).inAltWeaponMode;
+          GVar9.m_flags[0] = (ent->s).lerp.eFlags.m_flags[0];
+          lVar24 = (longlong)(int)entityCount;
+          entityCount = entityCount + 1;
+          uVar28 = g_svSnapshotData.clientMaskSize * uVar31;
+          uVar31 = uVar31 + 1;
+          peVar30 = g_svSnapshotData.noDeltaEntities + lVar24;
+          _Dst = (void *)((ulonglong)uVar28 + (longlong)g_svSnapshotData.noDeltaEntityClientMaskData
                          );
-          peVar33->number = (pgVar30->s).number;
-          peVar33->otherEntityNum = sVar4;
-          peVar33->attackerEntityNum = sVar5;
-          peVar33->groundEntityNum = sVar6;
-          peVar33->eType = eVar7;
-          peVar33->surfType = uVar8;
-          peVar33->inAltWeaponMode = bVar20;
-          (peVar33->lerp).eFlags =
+          peVar30->number = (ent->s).number;
+          peVar30->otherEntityNum = sVar4;
+          peVar30->attackerEntityNum = sVar5;
+          peVar30->groundEntityNum = sVar6;
+          peVar30->eType = eVar7;
+          peVar30->surfType = uVar8;
+          peVar30->inAltWeaponMode = bVar20;
+          (peVar30->lerp).eFlags =
                (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
                 )GVar9.m_flags[0];
-          uVar10 = *(undefined3 *)&(pgVar30->s).lerp.pos.field_0x1;
-          iVar11 = (pgVar30->s).lerp.pos.trTime;
-          uVar1 = *(undefined8 *)&(pgVar30->s).lerp.pos.trDuration;
-          (peVar33->lerp).pos.trType = (pgVar30->s).lerp.pos.trType;
-          *(undefined3 *)&(peVar33->lerp).pos.field_0x1 = uVar10;
-          (peVar33->lerp).pos.trTime = iVar11;
-          *(undefined8 *)&(peVar33->lerp).pos.trDuration = uVar1;
-          uVar1 = *(undefined8 *)&(pgVar30->s).lerp.pos.trDelta;
-          *(undefined8 *)((longlong)&(peVar33->lerp).pos.trBase + 4) =
-               *(undefined8 *)((longlong)&(pgVar30->s).lerp.pos.trBase + 4);
-          *(undefined8 *)&(peVar33->lerp).pos.trDelta = uVar1;
-          uVar1 = *(undefined8 *)&(pgVar30->s).lerp.apos.field_0x4;
-          *(undefined8 *)((longlong)&(peVar33->lerp).pos.trDelta + 8) =
-               *(undefined8 *)((longlong)&(pgVar30->s).lerp.pos.trDelta + 8);
-          *(undefined8 *)&(peVar33->lerp).apos.field_0x4 = uVar1;
-          uVar1 = *(undefined8 *)&(pgVar30->s).lerp.apos.field_0x14;
-          *(undefined8 *)&(peVar33->lerp).apos.field_0xc =
-               *(undefined8 *)&(pgVar30->s).lerp.apos.field_0xc;
-          *(undefined8 *)&(peVar33->lerp).apos.field_0x14 = uVar1;
-          LVar2 = (pgVar30->s).lerp.u.loopFx;
-          *(undefined8 *)&(peVar33->lerp).apos.field_0x1c =
-               *(undefined8 *)&(pgVar30->s).lerp.apos.field_0x1c;
-          (peVar33->lerp).u.loopFx = LVar2;
-          uVar1 = *(undefined8 *)((longlong)&(pgVar30->s).lerp.u + 0x10);
-          *(undefined8 *)((longlong)&(peVar33->lerp).u + 8) =
-               *(undefined8 *)((longlong)&(pgVar30->s).lerp.u + 8);
-          *(undefined8 *)((longlong)&(peVar33->lerp).u + 0x10) = uVar1;
-          uVar1 = *(undefined8 *)((longlong)&(pgVar30->s).lerp.u + 0x20);
-          *(undefined8 *)((longlong)&(peVar33->lerp).u + 0x18) =
-               *(undefined8 *)((longlong)&(pgVar30->s).lerp.u + 0x18);
-          *(undefined8 *)((longlong)&(peVar33->lerp).u + 0x20) = uVar1;
-          iVar11 = (pgVar30->s).time2;
-          iVar12 = (pgVar30->s).loopSound;
-          *(undefined8 *)((longlong)&peVar33->staticState + 4) =
-               *(undefined8 *)((longlong)&(pgVar30->s).staticState + 4);
-          peVar33->time2 = iVar11;
-          peVar33->loopSound = iVar12;
-          HVar13 = (pgVar30->s).hudData;
-          EVar14 = (pgVar30->s).eventSequence;
-          uVar29 = (pgVar30->s).eventParm;
-          peVar33->clientNum = (pgVar30->s).clientNum;
-          peVar33->hudData = HVar13;
-          peVar33->eventSequence = EVar14;
-          peVar33->eventParm = uVar29;
-          EVar3 = (pgVar30->s).events[1];
-          peVar33->events[0] = (pgVar30->s).events[0];
-          peVar33->events[1] = EVar3;
-          EVar3 = (pgVar30->s).events[3];
-          peVar33->events[2] = (pgVar30->s).events[2];
-          peVar33->events[3] = EVar3;
-          uVar29 = (pgVar30->s).eventParm2;
-          uVar15 = (pgVar30->s).un;
-          iVar11 = (pgVar30->s).animInfo.animTime;
-          peVar33->index = (pgVar30->s).index;
-          peVar33->eventParm2 = uVar29;
-          peVar33->un = uVar15;
-          (peVar33->animInfo).animTime = iVar11;
-          uVar1 = *(undefined8 *)&(pgVar30->s).partBits;
-          *(undefined8 *)&(peVar33->animInfo).field1_0x4 =
-               *(undefined8 *)&(pgVar30->s).animInfo.field1_0x4;
-          *(undefined8 *)&peVar33->partBits = uVar1;
-          uVar1 = *(undefined8 *)&(pgVar30->s).partBits.field_0x10;
-          *(undefined8 *)&(peVar33->partBits).field_0x8 =
-               *(undefined8 *)&(pgVar30->s).partBits.field_0x8;
-          *(undefined8 *)&(peVar33->partBits).field_0x10 = uVar1;
-          *(undefined8 *)&(peVar33->partBits).field_0x18 =
-               *(undefined8 *)&(pgVar30->s).partBits.field_0x18;
-          memcpy(_Dst,&pgVar30->clientMask,(ulonglong)g_svSnapshotData.clientMaskSize);
+          uVar10 = *(undefined3 *)&(ent->s).lerp.pos.field_0x1;
+          iVar11 = (ent->s).lerp.pos.trTime;
+          uVar1 = *(undefined8 *)&(ent->s).lerp.pos.trDuration;
+          (peVar30->lerp).pos.trType = (ent->s).lerp.pos.trType;
+          *(undefined3 *)&(peVar30->lerp).pos.field_0x1 = uVar10;
+          (peVar30->lerp).pos.trTime = iVar11;
+          *(undefined8 *)&(peVar30->lerp).pos.trDuration = uVar1;
+          uVar1 = *(undefined8 *)&(ent->s).lerp.pos.trDelta;
+          *(undefined8 *)((longlong)&(peVar30->lerp).pos.trBase + 4) =
+               *(undefined8 *)((longlong)&(ent->s).lerp.pos.trBase + 4);
+          *(undefined8 *)&(peVar30->lerp).pos.trDelta = uVar1;
+          uVar1 = *(undefined8 *)&(ent->s).lerp.apos.field_0x4;
+          *(undefined8 *)((longlong)&(peVar30->lerp).pos.trDelta + 8) =
+               *(undefined8 *)((longlong)&(ent->s).lerp.pos.trDelta + 8);
+          *(undefined8 *)&(peVar30->lerp).apos.field_0x4 = uVar1;
+          uVar1 = *(undefined8 *)&(ent->s).lerp.apos.field_0x14;
+          *(undefined8 *)&(peVar30->lerp).apos.field_0xc =
+               *(undefined8 *)&(ent->s).lerp.apos.field_0xc;
+          *(undefined8 *)&(peVar30->lerp).apos.field_0x14 = uVar1;
+          LVar2 = (ent->s).lerp.u.loopFx;
+          *(undefined8 *)&(peVar30->lerp).apos.field_0x1c =
+               *(undefined8 *)&(ent->s).lerp.apos.field_0x1c;
+          (peVar30->lerp).u.loopFx = LVar2;
+          uVar1 = *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x10);
+          *(undefined8 *)((longlong)&(peVar30->lerp).u + 8) =
+               *(undefined8 *)((longlong)&(ent->s).lerp.u + 8);
+          *(undefined8 *)((longlong)&(peVar30->lerp).u + 0x10) = uVar1;
+          uVar1 = *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x20);
+          *(undefined8 *)((longlong)&(peVar30->lerp).u + 0x18) =
+               *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x18);
+          *(undefined8 *)((longlong)&(peVar30->lerp).u + 0x20) = uVar1;
+          iVar11 = (ent->s).time2;
+          iVar12 = (ent->s).loopSound;
+          *(undefined8 *)((longlong)&peVar30->staticState + 4) =
+               *(undefined8 *)((longlong)&(ent->s).staticState + 4);
+          peVar30->time2 = iVar11;
+          peVar30->loopSound = iVar12;
+          HVar13 = (ent->s).hudData;
+          EVar14 = (ent->s).eventSequence;
+          uVar28 = (ent->s).eventParm;
+          peVar30->clientNum = (ent->s).clientNum;
+          peVar30->hudData = HVar13;
+          peVar30->eventSequence = EVar14;
+          peVar30->eventParm = uVar28;
+          EVar3 = (ent->s).events[1];
+          peVar30->events[0] = (ent->s).events[0];
+          peVar30->events[1] = EVar3;
+          EVar3 = (ent->s).events[3];
+          peVar30->events[2] = (ent->s).events[2];
+          peVar30->events[3] = EVar3;
+          uVar28 = (ent->s).eventParm2;
+          uVar15 = (ent->s).un;
+          iVar11 = (ent->s).animInfo.animTime;
+          peVar30->index = (ent->s).index;
+          peVar30->eventParm2 = uVar28;
+          peVar30->un = uVar15;
+          (peVar30->animInfo).animTime = iVar11;
+          uVar1 = *(undefined8 *)&(ent->s).partBits;
+          *(undefined8 *)&(peVar30->animInfo).field1_0x4 =
+               *(undefined8 *)&(ent->s).animInfo.field1_0x4;
+          *(undefined8 *)&peVar30->partBits = uVar1;
+          uVar1 = *(undefined8 *)&(ent->s).partBits.field_0x10;
+          *(undefined8 *)&(peVar30->partBits).field_0x8 =
+               *(undefined8 *)&(ent->s).partBits.field_0x8;
+          *(undefined8 *)&(peVar30->partBits).field_0x10 = uVar1;
+          *(undefined8 *)&(peVar30->partBits).field_0x18 =
+               *(undefined8 *)&(ent->s).partBits.field_0x18;
+          memcpy(_Dst,&ent->clientMask,(ulonglong)g_svSnapshotData.clientMaskSize);
         }
 LAB_1416acdc9:
-        uVar29 = (int)uVar31 + 1;
-        uVar31 = (ulonglong)uVar29;
-        lVar35 = lVar35 + 0x5b0;
-      } while ((int)uVar29 < pSVar21->num_entities);
+        uVar28 = (int)uVar29 + 1;
+        uVar29 = (ulonglong)uVar28;
+        lVar32 = lVar32 + 0x5b0;
+      } while ((int)uVar28 < pSVar21->num_entities);
     }
-    if (uVar32 != uVar34) {
+    if (entityCount != uVar31) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                          ,0x1cd,ASSERT_TYPE_ASSERT,
                          "( nextNoDeltaEntity ) == ( nextNoDeltaEntityClientMask )",
                          "nextNoDeltaEntity == nextNoDeltaEntityClientMask\n\t%i, %i");
     }
-    g_svSnapshotData.nextNoDeltaEntity = uVar32;
-    g_svSnapshotData.nextNoDeltaEntityClientMask = uVar34;
+    g_svSnapshotData.nextNoDeltaEntity = entityCount;
+    g_svSnapshotData.nextNoDeltaEntityClientMask = uVar31;
     if (g_svSnapshotData.noDeltaWeapons == (GSnapshotWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                          ,0x1d2,ASSERT_TYPE_ASSERT,"( g_svSnapshotData.noDeltaWeapons )","%s");
     }
-    pGVar26 = GWeaponMap::GetInstance();
-    GSnapshotWeaponMap::CopyFromMap(g_svSnapshotData.noDeltaWeapons,(BgWeaponMap *)pGVar26);
+    src = GWeaponMap::GetInstance();
+    GSnapshotWeaponMap::CopyFromMap(g_svSnapshotData.noDeltaWeapons,(BgWeaponMap *)src);
     pbVar19 = g_svSnapshotData.noDeltaUmbraGateStates;
     uVar17 = level.umbraGateStates.array._24_8_;
     uVar16 = level.umbraGateStates.array._16_8_;
@@ -1269,10 +1269,10 @@ LAB_1416acdc9:
       bVar20 = Com_GeneratingConstBaselines();
       pdVar18 = DVARBOOL_sv_generateConstBaselines;
       if (bVar20) {
-        pcVar27 = SV_GameMP_GetGameType();
-        pcVar28 = SV_Game_GetMapName();
+        pcVar26 = SV_GameMP_GetGameType();
+        pcVar27 = SV_Game_GetMapName();
         NetConstBaselines_WriteBaselineDataToFile
-                  (uVar32,g_svSnapshotData.noDeltaEntities,pcVar28,pcVar27);
+                  (entityCount,g_svSnapshotData.noDeltaEntities,pcVar27,pcVar26);
         Com_Printf(0x10,
                    "[Snapshot] SV_WriteConstBaselineFileIfNeeded copied [%d entities, %zu bytes per entity]\n"
                   );
@@ -1282,11 +1282,11 @@ LAB_1416acdc9:
       if ((DVARBOOL_sv_generateConstBaselines == (dvar_t *)0x0) ||
          (Dvar_CheckFrontendServerThread(DVARBOOL_sv_generateConstBaselines),
          (pdVar18->current).enabled == false)) {
-        pcVar27 = SV_GameMP_GetGameType();
-        pcVar28 = SV_Game_GetMapName();
-        bVar20 = NetConstBaselines_ReadBaselineDataFromFile(pcVar28,pcVar27);
+        pcVar26 = SV_GameMP_GetGameType();
+        pcVar27 = SV_Game_GetMapName();
+        bVar20 = NetConstBaselines_ReadBaselineDataFromFile(pcVar27,pcVar26);
         SV_NetConstBaselines_SetBaselineValidState(bVar20);
-        SV_LogConstBaselineEfficiency(uVar32);
+        SV_LogConstBaselineEfficiency(entityCount);
       }
       else {
         Com_Printf(0x10,
@@ -1331,21 +1331,21 @@ void __cdecl SV_SnapshotMP_ResetBaseline(void)
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,float param_9,char *param_10,bool param_11)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,float <args_5>,char *<args_6>,bool <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -1361,19 +1361,19 @@ DLog_Columns<int,char_const_*,int,char_const_*,int,char_const_*,float,char_const
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          float param_7,char *param_8,bool param_9)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,bool <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -1388,17 +1388,17 @@ DLog_Columns<int,char_const_*,int,char_const_*,float,char_const_*,bool>
 
 bool __cdecl
 DLog_Columns<int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,float param_5,char *param_6,
-          bool param_7)
+          (DLogContext *context,char *name,int value,char *<args_0>,float <args_1>,char *<args_2>,
+          bool <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1412,35 +1412,35 @@ DLog_Columns<int,char_const_*,float,char_const_*,bool>
 
 bool __cdecl
 DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,char *param_12,
-          bool param_13,char *param_14,int param_15,char *param_16,int param_17,char *param_18,
-          int param_19,char *param_20,float param_21,char *param_22,bool param_23)
+          (DLogContext *context,char *name,int value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,
+          int <args_15>,char *<args_16>,float <args_17>,char *<args_18>,bool <args_19>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int32(param_1,param_16,param_17);
+                bVar1 = DLog_Int32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int32(param_1,param_18,param_19);
+                  bVar1 = DLog_Int32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Float32(param_1,param_20,param_21);
+                    bVar1 = DLog_Float32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Bool(param_1,param_22,param_23);
+                      bVar1 = DLog_Bool(context,<args_18>,<args_19>);
                       if (bVar1) {
                         return true;
                       }
@@ -1462,14 +1462,14 @@ DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_
 
 bool __cdecl
 DLog_Columns<float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,bool param_5)
+          (DLogContext *context,char *name,float value,char *<args_0>,bool <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -1482,33 +1482,33 @@ DLog_Columns<float,char_const_*,bool>
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,bool param_11,
-          char *param_12,int param_13,char *param_14,int param_15,char *param_16,int param_17,
-          char *param_18,float param_19,char *param_20,bool param_21)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          int <args_9>,char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,
+          float <args_15>,char *<args_16>,bool <args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int32(param_1,param_16,param_17);
+                bVar1 = DLog_Int32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Float32(param_1,param_18,param_19);
+                  bVar1 = DLog_Float32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Bool(param_1,param_20,param_21);
+                    bVar1 = DLog_Bool(context,<args_16>,<args_17>);
                     if (bVar1) {
                       return true;
                     }
@@ -1529,31 +1529,31 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,bool param_9,char *param_10,int param_11,
-          char *param_12,int param_13,char *param_14,int param_15,char *param_16,float param_17,
-          char *param_18,bool param_19)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,bool <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          int <args_9>,char *<args_10>,int <args_11>,char *<args_12>,float <args_13>,char *<args_14>
+          ,bool <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -1573,28 +1573,28 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,bool param_7,char *param_8,int param_9,char *param_10,int param_11,
-          char *param_12,int param_13,char *param_14,float param_15,char *param_16,bool param_17)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          int <args_9>,char *<args_10>,float <args_11>,char *<args_12>,bool <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -1613,26 +1613,26 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,bool param_5,char *param_6
-          ,int param_7,char *param_8,int param_9,char *param_10,int param_11,char *param_12,
-          float param_13,char *param_14,bool param_15)
+          (DLogContext *context,char *name,char *value,char *<args_0>,bool <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,bool <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -1650,24 +1650,24 @@ DLog_Columns<char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,ch
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,int param_9,char *param_10,float param_11,char *param_12,
-          bool param_13)
+          (DLogContext *context,char *name,bool value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          bool <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -1684,34 +1684,35 @@ DLog_Columns<bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,bool,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,float,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,char *param_12,
-          char *param_13,bool param_14,char *param_15,int param_16,char *param_17,int param_18,
-          char *param_19,int param_20,char *param_21,float param_22,char *param_23,bool param_24)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>
+          ,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,char *<args_9>
+          ,char *<args_10>,bool <args_11>,char *<args_12>,int <args_13>,char *<args_14>,
+          int <args_15>,char *<args_16>,int <args_17>,char *<args_18>,float <args_19>,
+          char *<args_20>,bool <args_21>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) &&
-         (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-        ((((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-           (bVar1 = DLog_String(param_1,param_9,param_10,false), bVar1)) &&
-          ((bVar1 = DLog_String(param_1,param_11,param_12,false), bVar1 &&
-           ((bVar1 = DLog_Bool(param_1,param_13,param_14), bVar1 &&
-            (bVar1 = DLog_Int32(param_1,param_15,param_16), bVar1)))))) &&
-         (bVar1 = DLog_Int32(param_1,param_17,param_18), bVar1)))) &&
-       (((bVar1 = DLog_Int32(param_1,param_19,param_20), bVar1 &&
-         (bVar1 = DLog_Float32(param_1,param_21,param_22), bVar1)) &&
-        (bVar1 = DLog_Bool(param_1,param_23,param_24), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
+         (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+        ((((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+           (bVar1 = DLog_String(context,<args_6>,<args_7>,false), bVar1)) &&
+          ((bVar1 = DLog_String(context,<args_8>,<args_9>,false), bVar1 &&
+           ((bVar1 = DLog_Bool(context,<args_10>,<args_11>), bVar1 &&
+            (bVar1 = DLog_Int32(context,<args_12>,<args_13>), bVar1)))))) &&
+         (bVar1 = DLog_Int32(context,<args_14>,<args_15>), bVar1)))) &&
+       (((bVar1 = DLog_Int32(context,<args_16>,<args_17>), bVar1 &&
+         (bVar1 = DLog_Float32(context,<args_18>,<args_19>), bVar1)) &&
+        (bVar1 = DLog_Bool(context,<args_20>,<args_21>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1757,7 +1758,8 @@ DLog_Event<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotIdentifier *param_2)
+void __cdecl
+SV_BuildServerSnapshot_SaveSnapshotForTime(int currentTime,SvSnapshotIdentifier *buildInfo)
 
 {
   undefined8 uVar1;
@@ -1767,7 +1769,7 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
   uint *puVar5;
   bool bVar6;
   SvPersistentGlobalsMP *pSVar7;
-  SvSnapshotFrameBuffers *this;
+  SvSnapshotFrameBuffers *snapBuffer;
   SvClient *pSVar8;
   uint *puVar9;
   clientState_t *pcVar10;
@@ -1775,21 +1777,21 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
   short *psVar12;
   agentState_s *paVar13;
   EntityLoDs *pEVar14;
-  GWeaponMap *this_00;
+  GWeaponMap *this;
   uchar *puVar15;
   ScriptableReplicatedInstance *_Src;
   long64 lVar16;
-  ScriptablePartWorldState *pSVar17;
-  ScriptablePartData *pSVar18;
-  ScriptableReplicatedLimits *pSVar19;
-  uint *puVar20;
-  uint uVar21;
-  uint uVar22;
-  uint uVar23;
-  ushort uVar24;
-  longlong lVar25;
-  longlong lVar26;
-  SvSnapshotEntries *this_01;
+  ScriptablePartWorldState *r_partWorldState;
+  ScriptablePartData *scriptableParts;
+  ScriptableReplicatedLimits *replicatedLimits;
+  uint *puVar17;
+  uint uVar18;
+  uint uVar19;
+  uint uVar20;
+  ushort mapEntryIndex;
+  longlong lVar21;
+  longlong lVar22;
+  SvSnapshotEntries *this_00;
   undefined1 auStackY_4c8 [32];
   WeaponMapEntry local_470;
   int local_428 [48];
@@ -1800,12 +1802,12 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
   memset(local_368,0,800);
   memset(local_428,0,0xc0);
   Sys_ProfBeginNamedEvent(0xff0000ff,"SV_BuildServerSnapshot_SaveSnapshotForTime");
-  if (param_2 == (SvSnapshotIdentifier *)0x0) {
+  if (buildInfo == (SvSnapshotIdentifier *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x246,ASSERT_TYPE_ASSERT,"( buildInfo )","%s");
   }
-  if (param_1 != param_2->serverTime) {
+  if (currentTime != buildInfo->serverTime) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x247,ASSERT_TYPE_ASSERT,"( currentTime ) == ( buildInfo->serverTime )",
@@ -1838,50 +1840,50 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
     }
   }
   g_svSnapshotData.serverSnapshotTimes[g_svSnapshotData.nextServerSnapshotIndex] =
-       param_2->serverTime;
-  lVar26 = (longlong)g_svSnapshotData.nextServerSnapshotIndex;
-  this_01 = &g_svSnapshotData.snapshots[lVar26].entries;
-  memset(this_01,0,0x80);
+       buildInfo->serverTime;
+  lVar22 = (longlong)g_svSnapshotData.nextServerSnapshotIndex;
+  this_00 = &g_svSnapshotData.snapshots[lVar22].entries;
+  memset(this_00,0,0x80);
   g_svSnapshotData.nextServerSnapshotIndex = g_svSnapshotData.nextServerSnapshotIndex + 1U & 0x3f;
-  if (this_01 == (SvSnapshotEntries *)0x0) {
+  if (this_00 == (SvSnapshotEntries *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x24e,ASSERT_TYPE_ASSERT,"( serverFrame != nullptr )","%s");
   }
-  this_01->m_storageType = param_2->storageType;
-  this = SvSnapshotEntries::GetStorageBuffer(this_01);
-  uVar21 = 0;
+  this_00->m_storageType = buildInfo->storageType;
+  snapBuffer = SvSnapshotEntries::GetStorageBuffer(this_00);
+  uVar18 = 0;
   do {
-    lVar25 = (longlong)(int)uVar21;
-    if (9 < uVar21) {
+    lVar21 = (longlong)(int)uVar18;
+    if (9 < uVar18) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                          0xb5,ASSERT_TYPE_ASSERT,
                          "(unsigned)( typeIndex ) < (unsigned)( ( sizeof( *array_counter( m_first ) ) + 0 ) )"
                          ,"typeIndex doesn\'t index ARRAY_COUNT( m_first )\n\t%i not in [0, %i)");
     }
-    *(long64 *)(lVar26 * 0x80 + 0x14e945788 + lVar25 * 8) = this->m_nextBufferIndex[lVar25];
-    if (9 < uVar21) {
+    *(long64 *)(lVar22 * 0x80 + 0x14e945788 + lVar21 * 8) = snapBuffer->m_nextBufferIndex[lVar21];
+    if (9 < uVar18) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                          0xbc,ASSERT_TYPE_ASSERT,
                          "(unsigned)( typeIndex ) < (unsigned)( ( sizeof( *array_counter( m_count ) ) + 0 ) )"
                          ,"typeIndex doesn\'t index ARRAY_COUNT( m_count )\n\t%i not in [0, %i)");
     }
-    uVar21 = uVar21 + 1;
-    *(undefined4 *)(lVar26 * 0x80 + 0x14e9457d8 + lVar25 * 4) = 0;
-  } while (uVar21 < 10);
-  SV_BuildServerSnapshot_AddEntitiesClientsCanSee(this,(serverSnapshot_t *)this_01);
-  uVar21 = 0;
-  uVar23 = 0;
+    uVar18 = uVar18 + 1;
+    *(undefined4 *)(lVar22 * 0x80 + 0x14e9457d8 + lVar21 * 4) = 0;
+  } while (uVar18 < 10);
+  SV_BuildServerSnapshot_AddEntitiesClientsCanSee(snapBuffer,(serverSnapshot_t *)this_00);
+  uVar18 = 0;
+  uVar20 = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      pSVar8 = SvClient::GetCommonClient(uVar21);
+      pSVar8 = SvClient::GetCommonClient(uVar18);
       if (CS_RECONNECTING < pSVar8->state) {
         puVar9 = (uint *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                                   (this,CLIENTS,this->m_nextBufferIndex[4]);
-        this->m_nextBufferIndex[4] = this->m_nextBufferIndex[4] + 1;
-        if (0x7ffffffffffffffd < this->m_nextBufferIndex[4]) {
+                                   (snapBuffer,CLIENTS,snapBuffer->m_nextBufferIndex[4]);
+        snapBuffer->m_nextBufferIndex[4] = snapBuffer->m_nextBufferIndex[4] + 1;
+        if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[4]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h"
                              ,0x12e,ASSERT_TYPE_ASSERT,
@@ -1889,50 +1891,50 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
                              "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                             );
         }
-        pcVar10 = G_MainMP_GetClientState(uVar21);
-        lVar25 = 3;
+        pcVar10 = G_MainMP_GetClientState(uVar18);
+        lVar21 = 3;
         puVar5 = puVar9;
         do {
-          puVar20 = puVar5;
+          puVar17 = puVar5;
           pcVar11 = pcVar10;
           uVar1 = *(undefined8 *)&pcVar11->modelindex;
-          *(undefined8 *)puVar20 = *(undefined8 *)pcVar11;
-          *(undefined8 *)(puVar20 + 2) = uVar1;
+          *(undefined8 *)puVar17 = *(undefined8 *)pcVar11;
+          *(undefined8 *)(puVar17 + 2) = uVar1;
           uVar1 = *(undefined8 *)pcVar11->weaponShotCount;
-          *(undefined8 *)(puVar20 + 4) = *(undefined8 *)&pcVar11->doNotSimulateTracers;
-          *(undefined8 *)(puVar20 + 6) = uVar1;
+          *(undefined8 *)(puVar17 + 4) = *(undefined8 *)&pcVar11->doNotSimulateTracers;
+          *(undefined8 *)(puVar17 + 6) = uVar1;
           uVar1 = *(undefined8 *)&pcVar11->animLinkedToType;
-          *(undefined8 *)(puVar20 + 8) = *(undefined8 *)pcVar11->isWeaponSmoking;
-          *(undefined8 *)(puVar20 + 10) = uVar1;
+          *(undefined8 *)(puVar17 + 8) = *(undefined8 *)pcVar11->isWeaponSmoking;
+          *(undefined8 *)(puVar17 + 10) = uVar1;
           uVar1 = *(undefined8 *)(pcVar11->attachModelIndex + 3);
-          *(undefined8 *)(puVar20 + 0xc) = *(undefined8 *)(pcVar11->attachModelIndex + 1);
-          *(undefined8 *)(puVar20 + 0xe) = uVar1;
+          *(undefined8 *)(puVar17 + 0xc) = *(undefined8 *)(pcVar11->attachModelIndex + 1);
+          *(undefined8 *)(puVar17 + 0xe) = uVar1;
           uVar1 = *(undefined8 *)(pcVar11->attachModelIndex + 7);
-          *(undefined8 *)(puVar20 + 0x10) = *(undefined8 *)(pcVar11->attachModelIndex + 5);
-          *(undefined8 *)(puVar20 + 0x12) = uVar1;
+          *(undefined8 *)(puVar17 + 0x10) = *(undefined8 *)(pcVar11->attachModelIndex + 5);
+          *(undefined8 *)(puVar17 + 0x12) = uVar1;
           uVar1 = *(undefined8 *)(pcVar11->attachTagIndex + 2);
-          *(undefined8 *)(puVar20 + 0x14) = *(undefined8 *)pcVar11->attachTagIndex;
-          *(undefined8 *)(puVar20 + 0x16) = uVar1;
+          *(undefined8 *)(puVar17 + 0x14) = *(undefined8 *)pcVar11->attachTagIndex;
+          *(undefined8 *)(puVar17 + 0x16) = uVar1;
           uVar1 = *(undefined8 *)(pcVar11->attachTagIndex + 6);
-          *(undefined8 *)(puVar20 + 0x18) = *(undefined8 *)(pcVar11->attachTagIndex + 4);
-          *(undefined8 *)(puVar20 + 0x1a) = uVar1;
+          *(undefined8 *)(puVar17 + 0x18) = *(undefined8 *)(pcVar11->attachTagIndex + 4);
+          *(undefined8 *)(puVar17 + 0x1a) = uVar1;
           uVar1 = *(undefined8 *)pcVar11->name;
-          *(undefined8 *)(puVar20 + 0x1c) = *(undefined8 *)(pcVar11->attachTagIndex + 8);
-          *(undefined8 *)(puVar20 + 0x1e) = uVar1;
-          lVar25 = lVar25 + -1;
+          *(undefined8 *)(puVar17 + 0x1c) = *(undefined8 *)(pcVar11->attachTagIndex + 8);
+          *(undefined8 *)(puVar17 + 0x1e) = uVar1;
+          lVar21 = lVar21 + -1;
           pcVar10 = (clientState_t *)(pcVar11->name + 8);
-          puVar5 = puVar20 + 0x20;
-        } while (lVar25 != 0);
+          puVar5 = puVar17 + 0x20;
+        } while (lVar21 != 0);
         uVar1 = *(undefined8 *)(pcVar11->name + 0x10);
-        *(undefined8 *)(puVar20 + 0x20) = *(undefined8 *)(pcVar11->name + 8);
-        *(undefined8 *)(puVar20 + 0x22) = uVar1;
-        *(undefined8 *)(puVar20 + 0x24) = *(undefined8 *)(pcVar11->name + 0x18);
-        if (*puVar9 != uVar21) {
+        *(undefined8 *)(puVar17 + 0x20) = *(undefined8 *)(pcVar11->name + 8);
+        *(undefined8 *)(puVar17 + 0x22) = uVar1;
+        *(undefined8 *)(puVar17 + 0x24) = *(undefined8 *)(pcVar11->name + 0x18);
+        if (*puVar9 != uVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x267,ASSERT_TYPE_ASSERT,"( clientState->clientIndex == i )","%s");
         }
-        uVar23 = uVar23 + 1;
+        uVar20 = uVar20 + 1;
         if (local_368[(int)*puVar9] != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
@@ -1941,20 +1943,20 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
         }
         local_368[(int)*puVar9] = 1;
       }
-      uVar21 = uVar21 + 1;
-    } while ((int)uVar21 < (int)SvClient::ms_clientCount);
+      uVar18 = uVar18 + 1;
+    } while ((int)uVar18 < (int)SvClient::ms_clientCount);
   }
-  g_svSnapshotData.snapshots[lVar26].entries.m_count[4] = uVar23;
-  uVar23 = 0;
+  g_svSnapshotData.snapshots[lVar22].entries.m_count[4] = uVar20;
+  uVar20 = 0;
   pSVar7 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  uVar21 = 0;
+  uVar18 = 0;
   if (0 < pSVar7->agentCount) {
     do {
-      if (pSVar7->agents[(int)uVar21].entityNum != 0x7ff) {
+      if (pSVar7->agents[(int)uVar18].entityNum != 0x7ff) {
         psVar12 = (short *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                                     (this,AGENTS,this->m_nextBufferIndex[5]);
-        this->m_nextBufferIndex[5] = this->m_nextBufferIndex[5] + 1;
-        if (0x7ffffffffffffffd < this->m_nextBufferIndex[5]) {
+                                     (snapBuffer,AGENTS,snapBuffer->m_nextBufferIndex[5]);
+        snapBuffer->m_nextBufferIndex[5] = snapBuffer->m_nextBufferIndex[5] + 1;
+        if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[5]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h"
                              ,0x12e,ASSERT_TYPE_ASSERT,
@@ -1962,7 +1964,7 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
                              "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                             );
         }
-        paVar13 = G_MainMP_GetAgentState(uVar21);
+        paVar13 = G_MainMP_GetAgentState(uVar18);
         uVar1 = *(undefined8 *)&paVar13->team;
         *(undefined8 *)psVar12 = *(undefined8 *)paVar13;
         *(undefined8 *)(psVar12 + 4) = uVar1;
@@ -2017,7 +2019,7 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x74,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar21) {
+        if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar18) {
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -2036,14 +2038,14 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0xa8,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if ((int)*psVar12 != ComCharacterLimits::ms_gameData.m_clientCount + uVar21) {
+        if ((int)*psVar12 != ComCharacterLimits::ms_gameData.m_clientCount + uVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x27b,ASSERT_TYPE_ASSERT,
                              "( agentState->entityNum == ComCharacterLimits::GetEntityIndexFromAgentIndex( i ) )"
                              ,"%s");
         }
-        uVar23 = uVar23 + 1;
+        uVar20 = uVar20 + 1;
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -2066,13 +2068,13 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0xa8,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        uVar22 = (int)*psVar12 - ComCharacterLimits::ms_gameData.m_clientCount;
+        uVar19 = (int)*psVar12 - ComCharacterLimits::ms_gameData.m_clientCount;
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x74,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar22) {
+        if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar19) {
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -2086,35 +2088,35 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
                              "agentIndex doesn\'t index ComCharacterLimits::GetAgentMaxCount()\n\t%i not in [0, %i)"
                             );
         }
-        if (local_428[(int)uVar22] != 0) {
+        if (local_428[(int)uVar19] != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x281,ASSERT_TYPE_ASSERT,"( !agentIndex[thisAgentIndex] )","%s");
         }
-        local_428[(int)uVar22] = 1;
+        local_428[(int)uVar19] = 1;
       }
-      uVar21 = uVar21 + 1;
-    } while ((int)uVar21 < pSVar7->agentCount);
+      uVar18 = uVar18 + 1;
+    } while ((int)uVar18 < pSVar7->agentCount);
   }
-  g_svSnapshotData.snapshots[lVar26].entries.m_count[5] = uVar23;
+  g_svSnapshotData.snapshots[lVar22].entries.m_count[5] = uVar20;
   if (g_svSnapshotData.useNetfieldLoD != 0) {
-    if (this->m_bufferData[3] == (uchar *)0x0) {
+    if (snapBuffer->m_bufferData[3] == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                          ,0x289,ASSERT_TYPE_ASSERT,
                          "( snapBuffer->GetBuferData( SvSnapshotBufferType::ENTITY_LODS ) != nullptr )"
                          ,"%s");
     }
-    uVar21 = 0;
-    uVar23 = 0;
+    uVar18 = 0;
+    uVar20 = 0;
     if (0 < (int)SvClient::ms_clientCount) {
       do {
-        pSVar8 = SvClient::GetCommonClient(uVar23);
+        pSVar8 = SvClient::GetCommonClient(uVar20);
         if (CS_RECONNECTING < pSVar8->state) {
           puVar9 = (uint *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                                     (this,ENTITY_LODS,this->m_nextBufferIndex[3]);
-          this->m_nextBufferIndex[3] = this->m_nextBufferIndex[3] + 1;
-          if (0x7ffffffffffffffd < this->m_nextBufferIndex[3]) {
+                                     (snapBuffer,ENTITY_LODS,snapBuffer->m_nextBufferIndex[3]);
+          snapBuffer->m_nextBufferIndex[3] = snapBuffer->m_nextBufferIndex[3] + 1;
+          if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[3]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h"
                                ,0x12e,ASSERT_TYPE_ASSERT,
@@ -2122,8 +2124,8 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
                                "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                               );
           }
-          *puVar9 = uVar23;
-          pEVar14 = G_ActiveMP_GetEntityLoD(uVar23);
+          *puVar9 = uVar20;
+          pEVar14 = G_ActiveMP_GetEntityLoD(uVar20);
           puVar9[1] = *(uint *)pEVar14;
           puVar9[2] = *(uint *)&pEVar14->field_0x4;
           puVar9[3] = *(uint *)&pEVar14->field_0x8;
@@ -2188,31 +2190,31 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
           puVar9[0x3e] = *(uint *)&pEVar14->field_0xf4;
           puVar9[0x3f] = *(uint *)&pEVar14->field_0xf8;
           puVar9[0x40] = *(uint *)&pEVar14->field_0xfc;
-          SV_EntitiesLoD_Validate((short)uVar23,(EntityLoDs *)(puVar9 + 1));
-          uVar21 = uVar21 + 1;
+          SV_EntitiesLoD_Validate((short)uVar20,(EntityLoDs *)(puVar9 + 1));
+          uVar18 = uVar18 + 1;
         }
-        uVar23 = uVar23 + 1;
-      } while ((int)uVar23 < (int)SvClient::ms_clientCount);
+        uVar20 = uVar20 + 1;
+      } while ((int)uVar20 < (int)SvClient::ms_clientCount);
     }
-    g_svSnapshotData.snapshots[lVar26].entries.m_count[3] = uVar21;
+    g_svSnapshotData.snapshots[lVar22].entries.m_count[3] = uVar18;
   }
-  uVar21 = 0;
-  this_00 = GWeaponMap::GetInstance();
+  uVar18 = 0;
+  this = GWeaponMap::GetInstance();
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  uVar23 = (uint)BgWeaponMap::ms_runtimeSize;
-  uVar24 = 1;
-  if (1 < (int)(uVar23 - 1)) {
+  uVar20 = (uint)BgWeaponMap::ms_runtimeSize;
+  mapEntryIndex = 1;
+  if (1 < (int)(uVar20 - 1)) {
     do {
-      bVar6 = GWeaponMap::TryGetWeaponEntry(this_00,uVar24,&local_470);
+      bVar6 = GWeaponMap::TryGetWeaponEntry(this,mapEntryIndex,&local_470);
       if (bVar6) {
         puVar15 = SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                            (this,WEAPONS,this->m_nextBufferIndex[8]);
-        this->m_nextBufferIndex[8] = this->m_nextBufferIndex[8] + 1;
-        if (0x7ffffffffffffffd < this->m_nextBufferIndex[8]) {
+                            (snapBuffer,WEAPONS,snapBuffer->m_nextBufferIndex[8]);
+        snapBuffer->m_nextBufferIndex[8] = snapBuffer->m_nextBufferIndex[8] + 1;
+        if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[8]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h"
                              ,0x12e,ASSERT_TYPE_ASSERT,
@@ -2234,7 +2236,7 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
         *(undefined8 *)(puVar15 + 0x20) = local_470.weapon.attachmentVariationIndices._3_8_;
         *(undefined8 *)(puVar15 + 0x28) = local_470.weapon.attachmentVariationIndices._11_8_;
         *(undefined8 *)(puVar15 + 0x30) = local_470.weapon.attachmentVariationIndices._19_8_;
-        uVar21 = uVar21 + 1;
+        uVar18 = uVar18 + 1;
         puVar15[0x38] = local_470.weapon.attachmentVariationIndices[0x1b];
         puVar15[0x39] = local_470.weapon.attachmentVariationIndices[0x1c];
         puVar15[0x3a] = local_470.weapon.weaponCamo;
@@ -2242,40 +2244,41 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
         puVar15[0x3c] = local_470.weapon.scopeVariation;
         puVar15[0x3d] = local_470.weapon.visualAttachmentHighAddr;
       }
-      uVar24 = uVar24 + 1;
-    } while ((int)(uint)uVar24 < (int)(uVar23 - 1));
+      mapEntryIndex = mapEntryIndex + 1;
+    } while ((int)(uint)mapEntryIndex < (int)(uVar20 - 1));
   }
-  g_svSnapshotData.snapshots[lVar26].entries.m_count[8] = uVar21;
+  g_svSnapshotData.snapshots[lVar22].entries.m_count[8] = uVar18;
   Sys_ProfBeginNamedEvent(0xff0000ff,"SV_BuildServerSnapshot_AddScriptables");
-  uVar21 = ScriptableSv_GetReplicatedInstanceLimit();
-  if (uVar21 != 0) {
+  uVar18 = ScriptableSv_GetReplicatedInstanceLimit();
+  if (uVar18 != 0) {
     _Src = ScriptableSv_GetReplicatedInstances();
-    lVar16 = SvSnapshotFrameBuffers::EnsureContiguousArray(this,SCRIPTABLE_INSTANCES,uVar21);
-    g_svSnapshotData.snapshots[lVar26].entries.m_first[6] = lVar16;
-    puVar15 = SvSnapshotFrameBuffers::AllocateNextBufferEntryArray(this,SCRIPTABLE_INSTANCES,uVar21)
-    ;
-    memcpy(puVar15,_Src,(ulonglong)uVar21 << 5);
+    lVar16 = SvSnapshotFrameBuffers::EnsureContiguousArray(snapBuffer,SCRIPTABLE_INSTANCES,uVar18);
+    g_svSnapshotData.snapshots[lVar22].entries.m_first[6] = lVar16;
+    puVar15 = SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
+                        (snapBuffer,SCRIPTABLE_INSTANCES,uVar18);
+    memcpy(puVar15,_Src,(ulonglong)uVar18 << 5);
   }
-  uVar23 = ScriptableSv_GetTotalReplicatedPartsLimit();
-  if (uVar23 != 0) {
-    pSVar17 = ScriptableSv_GetPartWorldState();
-    lVar16 = SvSnapshotFrameBuffers::EnsureContiguousArray(this,SCRIPTABLE_PARTS,uVar23);
-    g_svSnapshotData.snapshots[lVar26].entries.m_first[7] = lVar16;
-    pSVar18 = (ScriptablePartData *)
-              SvSnapshotFrameBuffers::AllocateNextBufferEntryArray(this,SCRIPTABLE_PARTS,uVar23);
-    pSVar19 = ScriptableSv_GetReplicatedLimits();
-    ScriptableCommon_CopyScriptableParts(pSVar17,pSVar18,pSVar19);
+  uVar20 = ScriptableSv_GetTotalReplicatedPartsLimit();
+  if (uVar20 != 0) {
+    r_partWorldState = ScriptableSv_GetPartWorldState();
+    lVar16 = SvSnapshotFrameBuffers::EnsureContiguousArray(snapBuffer,SCRIPTABLE_PARTS,uVar20);
+    g_svSnapshotData.snapshots[lVar22].entries.m_first[7] = lVar16;
+    scriptableParts =
+         (ScriptablePartData *)
+         SvSnapshotFrameBuffers::AllocateNextBufferEntryArray(snapBuffer,SCRIPTABLE_PARTS,uVar20);
+    replicatedLimits = ScriptableSv_GetReplicatedLimits();
+    ScriptableCommon_CopyScriptableParts(r_partWorldState,scriptableParts,replicatedLimits);
   }
-  g_svSnapshotData.snapshots[lVar26].entries.m_count[6] = uVar21;
-  g_svSnapshotData.snapshots[lVar26].entries.m_count[7] = uVar23;
+  g_svSnapshotData.snapshots[lVar22].entries.m_count[6] = uVar18;
+  g_svSnapshotData.snapshots[lVar22].entries.m_count[7] = uVar20;
   Sys_ProfEndNamedEvent();
   puVar9 = (uint *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
-                             (this,UMBRA_GATES,this->m_nextBufferIndex[9]);
-  this->m_nextBufferIndex[9] = this->m_nextBufferIndex[9] + 1;
+                             (snapBuffer,UMBRA_GATES,snapBuffer->m_nextBufferIndex[9]);
+  snapBuffer->m_nextBufferIndex[9] = snapBuffer->m_nextBufferIndex[9] + 1;
   uVar3 = level.umbraGateStates.array._24_8_;
   uVar2 = level.umbraGateStates.array._16_8_;
   uVar1 = level.umbraGateStates.array._8_8_;
-  if (0x7ffffffffffffffd < this->m_nextBufferIndex[9]) {
+  if (0x7ffffffffffffffd < snapBuffer->m_nextBufferIndex[9]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h",
                        0x12e,ASSERT_TYPE_ASSERT,
@@ -2290,7 +2293,7 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
   uVar1 = level.umbraGateStates.array._40_8_;
   *(undefined8 *)(puVar9 + 8) = level.umbraGateStates.array._32_8_;
   *(undefined8 *)(puVar9 + 10) = uVar1;
-  g_svSnapshotData.snapshots[lVar26].entries.m_count[9] = 1;
+  g_svSnapshotData.snapshots[lVar22].entries.m_count[9] = 1;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -2318,8 +2321,8 @@ void __cdecl SV_BuildServerSnapshot_SaveSnapshotForTime(int param_1,SvSnapshotId
 
 void __cdecl
 SV_SnapshotBuildMP_AddCachedEntities
-          (SvSnapshotFrameBuffers *param_1,serverSnapshot_t *param_2,int param_3,int param_4,
-          int param_5,int param_6)
+          (SvSnapshotFrameBuffers *snapBuffer,serverSnapshot_t *serverFrame,int entCount,
+          int firstEntityIndex,int entClientMaskCount,int firstEntClientMaskIndex)
 
 {
   bool bVar1;
@@ -2337,30 +2340,30 @@ SV_SnapshotBuildMP_AddCachedEntities
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_40d8;
-  uVar3 = (ulonglong)(uint)param_3;
-  local_4088 = param_1;
-  local_4080 = param_2;
+  uVar3 = (ulonglong)(uint)entCount;
+  local_4088 = snapBuffer;
+  local_4080 = serverFrame;
   bVar1 = SV_Loaded();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x2c9,ASSERT_TYPE_ASSERT,"( SV_Loaded() )","%s");
   }
-  if (param_1 == (SvSnapshotFrameBuffers *)0x0) {
+  if (snapBuffer == (SvSnapshotFrameBuffers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x2ca,ASSERT_TYPE_ASSERT,"( snapBuffer )","%s");
   }
-  if (param_2 == (serverSnapshot_t *)0x0) {
+  if (serverFrame == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x2cb,ASSERT_TYPE_ASSERT,"( serverFrame )","%s");
   }
   memset(local_4058,0,0x4000);
   iVar4 = 0;
-  if (0 < param_3) {
+  if (0 < entCount) {
     do {
-      peVar5 = g_svSnapshotData.cachedSnapshotEntities + (param_4 + iVar4) % 0x2a30;
+      peVar5 = g_svSnapshotData.cachedSnapshotEntities + (firstEntityIndex + iVar4) % 0x2a30;
       if (0x7ff < (ushort)peVar5->number) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
@@ -2376,9 +2379,9 @@ SV_SnapshotBuildMP_AddCachedEntities
       }
       iVar4 = iVar4 + 1;
       local_4058[peVar5->number] = (longlong)peVar5;
-      param_1 = local_4088;
-      param_2 = local_4080;
-    } while (iVar4 < param_3);
+      snapBuffer = local_4088;
+      serverFrame = local_4080;
+    } while (iVar4 < entCount);
   }
   local_4088 = (SvSnapshotFrameBuffers *)((ulonglong)local_4088 & 0xffffffff00000000);
   local_4080 = (serverSnapshot_t *)((ulonglong)local_4080 & 0xffffffff00000000);
@@ -2392,32 +2395,32 @@ SV_SnapshotBuildMP_AddCachedEntities
                        "( g_svSnapshotData.clientMaskSize ) <= ( entClientMaskBits.BYTE_COUNT )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_4 == param_6) {
-    if (param_3 != param_5) {
+  if (firstEntityIndex == firstEntClientMaskIndex) {
+    if (entCount != entClientMaskCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                          ,0x2e4,ASSERT_TYPE_ASSERT,"( entCount ) == ( entClientMaskCount )",
                          "entCount == entClientMaskCount\n\t%i, %i");
     }
     uVar2 = 0;
-    if (0 < param_3) {
-      iVar4 = param_6 - param_4;
+    if (0 < entCount) {
+      iVar4 = firstEntClientMaskIndex - firstEntityIndex;
       do {
         SV_BuildServerSnapshot_AddEntityToSnapshot
-                  (param_1,(int *)&local_4080,(int *)&local_4088,
-                   g_svSnapshotData.cachedSnapshotEntities + (uint)(param_4 % 0x2a30),
+                  (snapBuffer,(int *)&local_4080,(int *)&local_4088,
+                   g_svSnapshotData.cachedSnapshotEntities + (uint)(firstEntityIndex % 0x2a30),
                    (void *)((ulonglong)
-                            (((iVar4 + param_4) % 0x2a30) * g_svSnapshotData.clientMaskSize) +
-                           (longlong)g_svSnapshotData.cachedSnapshotEntityClientMask));
-        param_4 = param_4 + 1;
+                            (((iVar4 + firstEntityIndex) % 0x2a30) * g_svSnapshotData.clientMaskSize
+                            ) + (longlong)g_svSnapshotData.cachedSnapshotEntityClientMask));
+        firstEntityIndex = firstEntityIndex + 1;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
       uVar2 = (uint)local_4088;
     }
-    if ((int)uVar2 <= param_3) {
-      (param_2->entries).m_count[0] = param_3;
-      (param_2->entries).m_count[1] = uVar2;
-      (param_2->entries).m_count[2] = uVar2;
+    if ((int)uVar2 <= entCount) {
+      (serverFrame->entries).m_count[0] = entCount;
+      (serverFrame->entries).m_count[1] = uVar2;
+      (serverFrame->entries).m_count[2] = uVar2;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2467,43 +2470,43 @@ SV_SnapshotBuildMP_AddCachedEntities
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentifier *param_2)
+SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int currentTime,SvSnapshotIdentifier *buildInfo)
 
 {
   ulonglong *puVar1;
   bitarray<384> *pbVar2;
   uint uVar3;
-  uint uVar4;
+  uint arraySize;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
+  undefined4 uVar7;
   undefined4 uVar8;
   undefined4 uVar9;
-  undefined4 uVar10;
-  uchar uVar11;
-  bitarray<384> *pbVar12;
+  uchar uVar10;
+  bitarray<384> *pbVar11;
+  bool bVar12;
   bool bVar13;
-  bool bVar14;
-  ThreadContext TVar15;
-  void *pvVar16;
-  char *pcVar17;
+  ThreadContext threadContext;
+  void *pvVar14;
+  char *pcVar15;
   SvSnapshotFrameBuffers *this;
-  long64 lVar18;
-  uint *puVar19;
-  longlong lVar20;
-  short *psVar21;
-  uchar *puVar22;
-  uint *puVar23;
-  uint *puVar24;
-  int iVar25;
-  SvSnapshotBufferType SVar26;
-  cachedClientState_t *pcVar27;
-  cachedClientState_t *pcVar28;
-  cachedAgent_s *pcVar29;
-  cachedEntityLoD_t *pcVar30;
-  WeaponMapEntry *pWVar31;
+  long64 lVar16;
+  uint *puVar17;
+  longlong lVar18;
+  short *psVar19;
+  uchar *puVar20;
+  uint *puVar21;
+  uint *puVar22;
+  int iVar23;
+  SvSnapshotBufferType SVar24;
+  cachedClientState_t *pcVar25;
+  cachedClientState_t *pcVar26;
+  cachedAgent_s *pcVar27;
+  cachedEntityLoD_t *pcVar28;
+  WeaponMapEntry *pWVar29;
   SvSnapshotEntries *this_00;
-  SvSnapshotBufferType SVar32;
+  SvSnapshotBufferType SVar30;
   ScriptableReplicatedInstance *_Src;
   ScriptablePartData *_Src_00;
   undefined1 auStackY_4a8 [32];
@@ -2518,21 +2521,21 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
   
   local_430 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  if (param_2 == (SvSnapshotIdentifier *)0x0) {
+  if (buildInfo == (SvSnapshotIdentifier *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x32e,ASSERT_TYPE_ASSERT,"( buildInfo )","%s");
   }
-  bVar14 = param_2->archiveUsePOTG;
+  bVar13 = buildInfo->archiveUsePOTG;
   if (SvStaticGlobals::ms_svStaticGlobals.state != SS_GAME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x338,ASSERT_TYPE_ASSERT,"( svs->state == SvState::SS_GAME )","%s");
   }
-  iVar25 = param_2->serverTime;
-  pvVar16 = Sys_GetValue(0);
-  puVar19 = (uint *)((longlong)pvVar16 + 0x3968);
-  if (2 < *puVar19 + 1) {
+  iVar23 = buildInfo->serverTime;
+  pvVar14 = Sys_GetValue(0);
+  puVar17 = (uint *)((longlong)pvVar14 + 0x3968);
+  if (2 < *puVar17 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
                        ASSERT_TYPE_ASSERT,
@@ -2541,8 +2544,8 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar3 = *puVar19;
-  *puVar19 = uVar3 + 1;
+  uVar3 = *puVar17;
+  *puVar17 = uVar3 + 1;
   if (2 < uVar3 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
@@ -2552,8 +2555,8 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = (ulonglong *)((longlong)pvVar16 + 0x828);
-  if (*puVar1 < (longlong)pvVar16 + 0x28U) {
+  puVar1 = (ulonglong *)((longlong)pvVar14 + 0x828);
+  if (*puVar1 < (longlong)pvVar14 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -2566,31 +2569,31 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
                        ASSERT_TYPE_ASSERT,
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
-  *(uint **)*puVar1 = puVar19;
-  if (*puVar1 <= (longlong)pvVar16 + 0x28U) {
+  *(uint **)*puVar1 = puVar17;
+  if (*puVar1 <= (longlong)pvVar14 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar5 = rdtsc();
-  *(int *)((longlong)pvVar16 + (longlong)(int)*puVar19 * 4 + 0x3970) = (int)uVar5;
-  bVar13 = Sys_HasValidCurrentThreadContext();
-  if (bVar13) {
-    TVar15 = Sys_GetCurrentThreadContext();
+  uVar4 = rdtsc();
+  *(int *)((longlong)pvVar14 + (longlong)(int)*puVar17 * 4 + 0x3970) = (int)uVar4;
+  bVar12 = Sys_HasValidCurrentThreadContext();
+  if (bVar12) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar15 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar15,0x13b,(char *)0x0,0);
-  pcVar17 = va("SV_SaveSnapshotForArchivedTime(%d)");
-  Sys_ProfBeginNamedEvent(0xffff0000,pcVar17);
-  local_458[0] = param_1 - iVar25;
-  bVar13 = SV_SnapshotMP_GetCachedSnapshotWorldState(bVar14,local_458,&local_450);
-  if (bVar13) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x13b,(char *)0x0,0);
+  pcVar15 = va("SV_SaveSnapshotForArchivedTime(%d)");
+  Sys_ProfBeginNamedEvent(0xffff0000,pcVar15);
+  local_458[0] = currentTime - iVar23;
+  bVar12 = SV_SnapshotMP_GetCachedSnapshotWorldState(bVar13,local_458,&local_450);
+  if (bVar12) {
     local_448[0] = local_458[0];
-    bVar14 = SV_SnapshotMP_GetCachedSnapshotWeaponMap(bVar14,local_448,&local_438);
-    if (bVar14) {
+    bVar13 = SV_SnapshotMP_GetCachedSnapshotWeaponMap(bVar13,local_448,&local_438);
+    if (bVar13) {
       if (local_448[0] == local_458[0]) {
         if (local_450->archivedFrame != local_438->archivedFrame) {
                     /* WARNING: Subroutine does not return */
@@ -2599,14 +2602,14 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
                              "( cachedWorldStateFrame->archivedFrame ) == ( cachedWeaponMapFrame->archivedFrame )"
                              ,"%s == %s\n\t%i, %i");
         }
-        iVar25 = param_2->serverTime;
-        if (local_458[0] != param_1 - iVar25) {
+        iVar23 = buildInfo->serverTime;
+        if (local_458[0] != currentTime - iVar23) {
           Com_PrintWarning(0x10,
                            "Failed to get cached snapshot for time %i, we asked for offset %i and got time %i instead\n"
                           );
-          iVar25 = param_2->serverTime;
+          iVar23 = buildInfo->serverTime;
         }
-        g_svSnapshotData.serverSnapshotTimes[g_svSnapshotData.nextServerSnapshotIndex] = iVar25;
+        g_svSnapshotData.serverSnapshotTimes[g_svSnapshotData.nextServerSnapshotIndex] = iVar23;
         this_00 = &g_svSnapshotData.snapshots[g_svSnapshotData.nextServerSnapshotIndex].entries;
         local_440 = this_00;
         memset(this_00,0,0x80);
@@ -2617,27 +2620,27 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x35c,ASSERT_TYPE_ASSERT,"( serverFrame != nullptr )","%s");
         }
-        this_00->m_storageType = param_2->storageType;
+        this_00->m_storageType = buildInfo->storageType;
         this = SvSnapshotEntries::GetStorageBuffer(this_00);
-        SVar32 = ENTITIES;
-        SVar26 = SVar32;
+        SVar30 = ENTITIES;
+        SVar24 = SVar30;
         do {
-          lVar18 = SvSnapshotFrameBuffers::GetBufferNextIndex(this,SVar26);
-          SvSnapshotEntries::SetFirst(this_00,SVar26,lVar18);
-          SvSnapshotEntries::SetCount(this_00,SVar26,0);
-          SVar26 = SVar26 + ENTITY_STATES;
-        } while (SVar26 < COUNT);
+          lVar16 = SvSnapshotFrameBuffers::GetBufferNextIndex(this,SVar24);
+          SvSnapshotEntries::SetFirst(this_00,SVar24,lVar16);
+          SvSnapshotEntries::SetCount(this_00,SVar24,0);
+          SVar24 = SVar24 + ENTITY_STATES;
+        } while (SVar24 < COUNT);
         SV_SnapshotBuildMP_AddCachedEntities
                   (this,(serverSnapshot_t *)this_00,local_450->num_entities,local_450->first_entity,
                    local_450->num_entityClientMask,local_450->first_entityClientMask);
         memset(local_428,0,0x3e0);
-        SVar26 = SVar32;
+        SVar24 = SVar30;
         if (0 < local_450->num_clientStates) {
           do {
-            pcVar27 = g_svSnapshotData.cachedSnapshotClientStates +
-                      (int)(local_450->first_clientState + SVar26) %
+            pcVar25 = g_svSnapshotData.cachedSnapshotClientStates +
+                      (int)(local_450->first_clientState + SVar24) %
                       g_svSnapshotData.numCachedSnapshotClientStates;
-            puVar19 = (uint *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
+            puVar17 = (uint *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
                                         (this,CLIENTS,this->m_nextBufferIndex[4]);
             this->m_nextBufferIndex[4] = this->m_nextBufferIndex[4] + 1;
             if (0x7ffffffffffffffd < this->m_nextBufferIndex[4]) {
@@ -2648,44 +2651,44 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
                                  "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                                 );
             }
-            lVar20 = 3;
-            puVar24 = puVar19;
+            lVar18 = 3;
+            puVar22 = puVar17;
             do {
-              pcVar28 = pcVar27;
-              puVar23 = puVar24;
-              uVar5 = *(undefined8 *)&(pcVar28->cs).modelindex;
-              *(undefined8 *)puVar23 = *(undefined8 *)&pcVar28->cs;
-              *(undefined8 *)(puVar23 + 2) = uVar5;
-              uVar5 = *(undefined8 *)(pcVar28->cs).weaponShotCount;
-              *(undefined8 *)(puVar23 + 4) = *(undefined8 *)&(pcVar28->cs).doNotSimulateTracers;
-              *(undefined8 *)(puVar23 + 6) = uVar5;
-              uVar5 = *(undefined8 *)&(pcVar28->cs).animLinkedToType;
-              *(undefined8 *)(puVar23 + 8) = *(undefined8 *)(pcVar28->cs).isWeaponSmoking;
-              *(undefined8 *)(puVar23 + 10) = uVar5;
-              uVar5 = *(undefined8 *)((pcVar28->cs).attachModelIndex + 3);
-              *(undefined8 *)(puVar23 + 0xc) = *(undefined8 *)((pcVar28->cs).attachModelIndex + 1);
-              *(undefined8 *)(puVar23 + 0xe) = uVar5;
-              uVar5 = *(undefined8 *)((pcVar28->cs).attachModelIndex + 7);
-              *(undefined8 *)(puVar23 + 0x10) = *(undefined8 *)((pcVar28->cs).attachModelIndex + 5);
-              *(undefined8 *)(puVar23 + 0x12) = uVar5;
-              uVar5 = *(undefined8 *)((pcVar28->cs).attachTagIndex + 2);
-              *(undefined8 *)(puVar23 + 0x14) = *(undefined8 *)(pcVar28->cs).attachTagIndex;
-              *(undefined8 *)(puVar23 + 0x16) = uVar5;
-              uVar5 = *(undefined8 *)((pcVar28->cs).attachTagIndex + 6);
-              *(undefined8 *)(puVar23 + 0x18) = *(undefined8 *)((pcVar28->cs).attachTagIndex + 4);
-              *(undefined8 *)(puVar23 + 0x1a) = uVar5;
-              uVar5 = *(undefined8 *)(pcVar28->cs).name;
-              *(undefined8 *)(puVar23 + 0x1c) = *(undefined8 *)((pcVar28->cs).attachTagIndex + 8);
-              *(undefined8 *)(puVar23 + 0x1e) = uVar5;
-              pcVar27 = (cachedClientState_t *)((pcVar28->cs).name + 8);
-              lVar20 = lVar20 + -1;
-              puVar24 = puVar23 + 0x20;
-            } while (lVar20 != 0);
-            uVar5 = *(undefined8 *)((pcVar28->cs).name + 0x10);
-            *(undefined8 *)(puVar23 + 0x20) = *(undefined8 *)&pcVar27->cs;
-            *(undefined8 *)(puVar23 + 0x22) = uVar5;
-            *(undefined8 *)(puVar23 + 0x24) = *(undefined8 *)((pcVar28->cs).name + 0x18);
-            if (0xf7 < *puVar19) {
+              pcVar26 = pcVar25;
+              puVar21 = puVar22;
+              uVar4 = *(undefined8 *)&(pcVar26->cs).modelindex;
+              *(undefined8 *)puVar21 = *(undefined8 *)&pcVar26->cs;
+              *(undefined8 *)(puVar21 + 2) = uVar4;
+              uVar4 = *(undefined8 *)(pcVar26->cs).weaponShotCount;
+              *(undefined8 *)(puVar21 + 4) = *(undefined8 *)&(pcVar26->cs).doNotSimulateTracers;
+              *(undefined8 *)(puVar21 + 6) = uVar4;
+              uVar4 = *(undefined8 *)&(pcVar26->cs).animLinkedToType;
+              *(undefined8 *)(puVar21 + 8) = *(undefined8 *)(pcVar26->cs).isWeaponSmoking;
+              *(undefined8 *)(puVar21 + 10) = uVar4;
+              uVar4 = *(undefined8 *)((pcVar26->cs).attachModelIndex + 3);
+              *(undefined8 *)(puVar21 + 0xc) = *(undefined8 *)((pcVar26->cs).attachModelIndex + 1);
+              *(undefined8 *)(puVar21 + 0xe) = uVar4;
+              uVar4 = *(undefined8 *)((pcVar26->cs).attachModelIndex + 7);
+              *(undefined8 *)(puVar21 + 0x10) = *(undefined8 *)((pcVar26->cs).attachModelIndex + 5);
+              *(undefined8 *)(puVar21 + 0x12) = uVar4;
+              uVar4 = *(undefined8 *)((pcVar26->cs).attachTagIndex + 2);
+              *(undefined8 *)(puVar21 + 0x14) = *(undefined8 *)(pcVar26->cs).attachTagIndex;
+              *(undefined8 *)(puVar21 + 0x16) = uVar4;
+              uVar4 = *(undefined8 *)((pcVar26->cs).attachTagIndex + 6);
+              *(undefined8 *)(puVar21 + 0x18) = *(undefined8 *)((pcVar26->cs).attachTagIndex + 4);
+              *(undefined8 *)(puVar21 + 0x1a) = uVar4;
+              uVar4 = *(undefined8 *)(pcVar26->cs).name;
+              *(undefined8 *)(puVar21 + 0x1c) = *(undefined8 *)((pcVar26->cs).attachTagIndex + 8);
+              *(undefined8 *)(puVar21 + 0x1e) = uVar4;
+              pcVar25 = (cachedClientState_t *)((pcVar26->cs).name + 8);
+              lVar18 = lVar18 + -1;
+              puVar22 = puVar21 + 0x20;
+            } while (lVar18 != 0);
+            uVar4 = *(undefined8 *)((pcVar26->cs).name + 0x10);
+            *(undefined8 *)(puVar21 + 0x20) = *(undefined8 *)&pcVar25->cs;
+            *(undefined8 *)(puVar21 + 0x22) = uVar4;
+            *(undefined8 *)(puVar21 + 0x24) = *(undefined8 *)((pcVar26->cs).name + 0x18);
+            if (0xf7 < *puVar17) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                                  ,0x379,ASSERT_TYPE_ASSERT,
@@ -2694,25 +2697,25 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
                                  "clientState->clientIndex doesn\'t index ARRAY_COUNT( characterIndex )\n\t%i not in [0, %i)"
                                 );
             }
-            if (local_428[(int)*puVar19] != 0) {
+            if (local_428[(int)*puVar17] != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                                  ,0x37a,ASSERT_TYPE_ASSERT,
                                  "( !characterIndex[clientState->clientIndex] )","%s");
             }
-            local_428[(int)*puVar19] = 1;
-            SVar26 = SVar26 + ENTITY_STATES;
+            local_428[(int)*puVar17] = 1;
+            SVar24 = SVar24 + ENTITY_STATES;
             this_00 = local_440;
-          } while ((int)SVar26 < local_450->num_clientStates);
+          } while ((int)SVar24 < local_450->num_clientStates);
         }
         this_00->m_count[4] = local_450->num_clientStates;
-        SVar26 = SVar32;
+        SVar24 = SVar30;
         if (0 < local_450->num_agents) {
           do {
-            pcVar29 = g_svSnapshotData.cachedSnapshotAgents +
-                      (int)(local_450->first_agent + SVar26) %
+            pcVar27 = g_svSnapshotData.cachedSnapshotAgents +
+                      (int)(local_450->first_agent + SVar24) %
                       g_svSnapshotData.numCachedSnapshotAgents;
-            psVar21 = (short *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
+            psVar19 = (short *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
                                          (this,AGENTS,this->m_nextBufferIndex[5]);
             this->m_nextBufferIndex[5] = this->m_nextBufferIndex[5] + 1;
             if (0x7ffffffffffffffd < this->m_nextBufferIndex[5]) {
@@ -2723,71 +2726,71 @@ SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(int param_1,SvSnapshotIdentif
                                  "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                                 );
             }
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).team;
-            *(undefined8 *)psVar21 = *(undefined8 *)&pcVar29->agentState;
-            *(undefined8 *)(psVar21 + 4) = uVar5;
-            uVar5 = *(undefined8 *)(pcVar29->agentState).weaponShotCount;
-            *(undefined8 *)(psVar21 + 8) = *(undefined8 *)&(pcVar29->agentState).dualWielding;
-            *(undefined8 *)(psVar21 + 0xc) = uVar5;
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).animLinkedToType;
-            *(undefined8 *)(psVar21 + 0x10) = *(undefined8 *)(pcVar29->agentState).isWeaponSmoking;
-            *(undefined8 *)(psVar21 + 0x14) = uVar5;
-            uVar5 = *(undefined8 *)((pcVar29->agentState).attachModelIndex + 2);
-            *(undefined8 *)(psVar21 + 0x18) = *(undefined8 *)(pcVar29->agentState).attachModelIndex;
-            *(undefined8 *)(psVar21 + 0x1c) = uVar5;
-            uVar5 = *(undefined8 *)((pcVar29->agentState).attachModelIndex + 6);
-            *(undefined8 *)(psVar21 + 0x20) =
-                 *(undefined8 *)((pcVar29->agentState).attachModelIndex + 4);
-            *(undefined8 *)(psVar21 + 0x24) = uVar5;
-            uVar5 = *(undefined8 *)((pcVar29->agentState).attachTagIndex + 1);
-            *(undefined8 *)(psVar21 + 0x28) =
-                 *(undefined8 *)((pcVar29->agentState).attachModelIndex + 8);
-            *(undefined8 *)(psVar21 + 0x2c) = uVar5;
-            uVar5 = *(undefined8 *)((pcVar29->agentState).attachTagIndex + 5);
-            *(undefined8 *)(psVar21 + 0x30) =
-                 *(undefined8 *)((pcVar29->agentState).attachTagIndex + 3);
-            *(undefined8 *)(psVar21 + 0x34) = uVar5;
-            uVar5 = *(undefined8 *)(pcVar29->agentState).perks.array;
-            *(undefined8 *)(psVar21 + 0x38) =
-                 *(undefined8 *)((pcVar29->agentState).attachTagIndex + 7);
-            *(undefined8 *)(psVar21 + 0x3c) = uVar5;
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).compressedAnimData.distanceZ;
-            *(undefined8 *)(psVar21 + 0x40) =
-                 *(undefined8 *)&(pcVar29->agentState).compressedAnimData;
-            *(undefined8 *)(psVar21 + 0x44) = uVar5;
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).name;
-            *(undefined8 *)(psVar21 + 0x48) =
-                 *(undefined8 *)&(pcVar29->agentState).compressedAnimData.endScriptAnimTableIndex;
-            *(undefined8 *)(psVar21 + 0x4c) = uVar5;
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).aimState;
-            *(undefined8 *)(psVar21 + 0x50) = *(undefined8 *)&(pcVar29->agentState).gunAdditiveIndex
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).team;
+            *(undefined8 *)psVar19 = *(undefined8 *)&pcVar27->agentState;
+            *(undefined8 *)(psVar19 + 4) = uVar4;
+            uVar4 = *(undefined8 *)(pcVar27->agentState).weaponShotCount;
+            *(undefined8 *)(psVar19 + 8) = *(undefined8 *)&(pcVar27->agentState).dualWielding;
+            *(undefined8 *)(psVar19 + 0xc) = uVar4;
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).animLinkedToType;
+            *(undefined8 *)(psVar19 + 0x10) = *(undefined8 *)(pcVar27->agentState).isWeaponSmoking;
+            *(undefined8 *)(psVar19 + 0x14) = uVar4;
+            uVar4 = *(undefined8 *)((pcVar27->agentState).attachModelIndex + 2);
+            *(undefined8 *)(psVar19 + 0x18) = *(undefined8 *)(pcVar27->agentState).attachModelIndex;
+            *(undefined8 *)(psVar19 + 0x1c) = uVar4;
+            uVar4 = *(undefined8 *)((pcVar27->agentState).attachModelIndex + 6);
+            *(undefined8 *)(psVar19 + 0x20) =
+                 *(undefined8 *)((pcVar27->agentState).attachModelIndex + 4);
+            *(undefined8 *)(psVar19 + 0x24) = uVar4;
+            uVar4 = *(undefined8 *)((pcVar27->agentState).attachTagIndex + 1);
+            *(undefined8 *)(psVar19 + 0x28) =
+                 *(undefined8 *)((pcVar27->agentState).attachModelIndex + 8);
+            *(undefined8 *)(psVar19 + 0x2c) = uVar4;
+            uVar4 = *(undefined8 *)((pcVar27->agentState).attachTagIndex + 5);
+            *(undefined8 *)(psVar19 + 0x30) =
+                 *(undefined8 *)((pcVar27->agentState).attachTagIndex + 3);
+            *(undefined8 *)(psVar19 + 0x34) = uVar4;
+            uVar4 = *(undefined8 *)(pcVar27->agentState).perks.array;
+            *(undefined8 *)(psVar19 + 0x38) =
+                 *(undefined8 *)((pcVar27->agentState).attachTagIndex + 7);
+            *(undefined8 *)(psVar19 + 0x3c) = uVar4;
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).compressedAnimData.distanceZ;
+            *(undefined8 *)(psVar19 + 0x40) =
+                 *(undefined8 *)&(pcVar27->agentState).compressedAnimData;
+            *(undefined8 *)(psVar19 + 0x44) = uVar4;
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).name;
+            *(undefined8 *)(psVar19 + 0x48) =
+                 *(undefined8 *)&(pcVar27->agentState).compressedAnimData.endScriptAnimTableIndex;
+            *(undefined8 *)(psVar19 + 0x4c) = uVar4;
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).aimState;
+            *(undefined8 *)(psVar19 + 0x50) = *(undefined8 *)&(pcVar27->agentState).gunAdditiveIndex
             ;
-            *(undefined8 *)(psVar21 + 0x54) = uVar5;
-            uVar5 = *(undefined8 *)(pcVar29->agentState).chargedWeaponInfo.weaponChargeAmount;
-            *(undefined8 *)(psVar21 + 0x58) = *(undefined8 *)&(pcVar29->agentState).civilianFocus;
-            *(undefined8 *)(psVar21 + 0x5c) = uVar5;
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).canEmitFootsteps;
-            *(undefined8 *)(psVar21 + 0x60) =
-                 *(undefined8 *)&(pcVar29->agentState).footstepActionType;
-            *(undefined8 *)(psVar21 + 100) = uVar5;
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).executionStance;
-            *(undefined8 *)(psVar21 + 0x68) =
-                 *(undefined8 *)&(pcVar29->agentState).playerASM_scripted_anim_start_time;
-            *(undefined8 *)(psVar21 + 0x6c) = uVar5;
-            uVar5 = *(undefined8 *)&(pcVar29->agentState).carryObjectFlags;
-            *(undefined8 *)(psVar21 + 0x70) =
-                 *(undefined8 *)&(pcVar29->agentState).vehicleAnimStateSeat;
-            *(undefined8 *)(psVar21 + 0x74) = uVar5;
-            *(undefined8 *)(psVar21 + 0x78) =
-                 *(undefined8 *)&(pcVar29->agentState).serverDobjHeldWeapon;
-            *(undefined4 *)(psVar21 + 0x7c) =
-                 *(undefined4 *)&(pcVar29->agentState).serverDobjHideWeapon;
+            *(undefined8 *)(psVar19 + 0x54) = uVar4;
+            uVar4 = *(undefined8 *)(pcVar27->agentState).chargedWeaponInfo.weaponChargeAmount;
+            *(undefined8 *)(psVar19 + 0x58) = *(undefined8 *)&(pcVar27->agentState).civilianFocus;
+            *(undefined8 *)(psVar19 + 0x5c) = uVar4;
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).canEmitFootsteps;
+            *(undefined8 *)(psVar19 + 0x60) =
+                 *(undefined8 *)&(pcVar27->agentState).footstepActionType;
+            *(undefined8 *)(psVar19 + 100) = uVar4;
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).executionStance;
+            *(undefined8 *)(psVar19 + 0x68) =
+                 *(undefined8 *)&(pcVar27->agentState).playerASM_scripted_anim_start_time;
+            *(undefined8 *)(psVar19 + 0x6c) = uVar4;
+            uVar4 = *(undefined8 *)&(pcVar27->agentState).carryObjectFlags;
+            *(undefined8 *)(psVar19 + 0x70) =
+                 *(undefined8 *)&(pcVar27->agentState).vehicleAnimStateSeat;
+            *(undefined8 *)(psVar19 + 0x74) = uVar4;
+            *(undefined8 *)(psVar19 + 0x78) =
+                 *(undefined8 *)&(pcVar27->agentState).serverDobjHeldWeapon;
+            *(undefined4 *)(psVar19 + 0x7c) =
+                 *(undefined4 *)&(pcVar27->agentState).serverDobjHideWeapon;
             if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                  ,0xa8,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
             }
-            if ((int)*psVar21 < (int)ComCharacterLimits::ms_gameData.m_clientCount) {
+            if ((int)*psVar19 < (int)ComCharacterLimits::ms_gameData.m_clientCount) {
 LAB_1416aa0da:
               if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -2812,18 +2815,18 @@ LAB_1416aa0da:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                  ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
             }
-            if ((int)(ComCharacterLimits::ms_gameData.m_characterCount - 1) < (int)*psVar21)
+            if ((int)(ComCharacterLimits::ms_gameData.m_characterCount - 1) < (int)*psVar19)
             goto LAB_1416aa0da;
-            if (local_428[*psVar21] != 0) {
+            if (local_428[*psVar19] != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                                  ,0x389,ASSERT_TYPE_ASSERT,
                                  "( !characterIndex[agentState->entityNum] )","%s");
             }
-            local_428[*psVar21] = 1;
-            SVar26 = SVar26 + ENTITY_STATES;
+            local_428[*psVar19] = 1;
+            SVar24 = SVar24 + ENTITY_STATES;
             this_00 = local_440;
-          } while ((int)SVar26 < local_450->num_agents);
+          } while ((int)SVar24 < local_450->num_agents);
         }
         this_00->m_count[5] = local_450->num_agents;
         if (g_svSnapshotData.useNetfieldLoD != 0) {
@@ -2840,13 +2843,13 @@ LAB_1416aa0da:
                                ,0x392,ASSERT_TYPE_ASSERT,
                                "( g_svSnapshotData.cachedSnapshotEntityLoD != nullptr )","%s");
           }
-          SVar26 = SVar32;
+          SVar24 = SVar30;
           if (0 < local_450->num_entityLoD) {
             do {
-              pcVar30 = g_svSnapshotData.cachedSnapshotEntityLoD +
-                        (int)(local_450->first_entityLoD + SVar26) %
+              pcVar28 = g_svSnapshotData.cachedSnapshotEntityLoD +
+                        (int)(local_450->first_entityLoD + SVar24) %
                         g_svSnapshotData.numCachedSnapshotEntityLoD;
-              puVar19 = (uint *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
+              puVar17 = (uint *)SvSnapshotFrameBuffers::GetBufferEntryAtIndex
                                           (this,ENTITY_LODS,this->m_nextBufferIndex[3]);
               this->m_nextBufferIndex[3] = this->m_nextBufferIndex[3] + 1;
               if (0x7ffffffffffffffd < this->m_nextBufferIndex[3]) {
@@ -2857,77 +2860,77 @@ LAB_1416aa0da:
                                    "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                                   );
               }
-              lVar20 = 2;
-              puVar24 = puVar19;
+              lVar18 = 2;
+              puVar22 = puVar17;
               do {
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x0;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x4;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x8;
-                puVar24[0] = (pcVar30->lodInfo).clientIndex;
-                puVar24[1] = uVar8;
-                puVar24[2] = uVar9;
-                puVar24[3] = uVar10;
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x10;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x14;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x18;
-                puVar24[4] = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0xc;
-                puVar24[5] = uVar8;
-                puVar24[6] = uVar9;
-                puVar24[7] = uVar10;
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x20;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x24;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x28;
-                puVar24[8] = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x1c;
-                puVar24[9] = uVar8;
-                puVar24[10] = uVar9;
-                puVar24[0xb] = uVar10;
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x30;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x34;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x38;
-                puVar24[0xc] = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x2c;
-                puVar24[0xd] = uVar8;
-                puVar24[0xe] = uVar9;
-                puVar24[0xf] = uVar10;
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x40;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x44;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x48;
-                puVar24[0x10] = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x3c;
-                puVar24[0x11] = uVar8;
-                puVar24[0x12] = uVar9;
-                puVar24[0x13] = uVar10;
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x50;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x54;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x58;
-                puVar24[0x14] = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x4c;
-                puVar24[0x15] = uVar8;
-                puVar24[0x16] = uVar9;
-                puVar24[0x17] = uVar10;
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x60;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x64;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x68;
-                puVar24[0x18] = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x5c;
-                puVar24[0x19] = uVar8;
-                puVar24[0x1a] = uVar9;
-                puVar24[0x1b] = uVar10;
-                puVar23 = puVar24 + 0x20;
-                uVar8 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x70;
-                uVar9 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x74;
-                uVar10 = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x78;
-                puVar24[0x1c] = *(undefined4 *)&(pcVar30->lodInfo).clientEntityLoD.field_0x6c;
-                puVar24[0x1d] = uVar8;
-                puVar24[0x1e] = uVar9;
-                puVar24[0x1f] = uVar10;
-                pcVar30 = (cachedEntityLoD_t *)&(pcVar30->lodInfo).clientEntityLoD.field_0x7c;
-                lVar20 = lVar20 + -1;
-                puVar24 = puVar23;
-              } while (lVar20 != 0);
-              *puVar23 = *(uint *)pcVar30;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x0;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x4;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x8;
+                puVar22[0] = (pcVar28->lodInfo).clientIndex;
+                puVar22[1] = uVar7;
+                puVar22[2] = uVar8;
+                puVar22[3] = uVar9;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x10;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x14;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x18;
+                puVar22[4] = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0xc;
+                puVar22[5] = uVar7;
+                puVar22[6] = uVar8;
+                puVar22[7] = uVar9;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x20;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x24;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x28;
+                puVar22[8] = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x1c;
+                puVar22[9] = uVar7;
+                puVar22[10] = uVar8;
+                puVar22[0xb] = uVar9;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x30;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x34;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x38;
+                puVar22[0xc] = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x2c;
+                puVar22[0xd] = uVar7;
+                puVar22[0xe] = uVar8;
+                puVar22[0xf] = uVar9;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x40;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x44;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x48;
+                puVar22[0x10] = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x3c;
+                puVar22[0x11] = uVar7;
+                puVar22[0x12] = uVar8;
+                puVar22[0x13] = uVar9;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x50;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x54;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x58;
+                puVar22[0x14] = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x4c;
+                puVar22[0x15] = uVar7;
+                puVar22[0x16] = uVar8;
+                puVar22[0x17] = uVar9;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x60;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x64;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x68;
+                puVar22[0x18] = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x5c;
+                puVar22[0x19] = uVar7;
+                puVar22[0x1a] = uVar8;
+                puVar22[0x1b] = uVar9;
+                puVar21 = puVar22 + 0x20;
+                uVar7 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x70;
+                uVar8 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x74;
+                uVar9 = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x78;
+                puVar22[0x1c] = *(undefined4 *)&(pcVar28->lodInfo).clientEntityLoD.field_0x6c;
+                puVar22[0x1d] = uVar7;
+                puVar22[0x1e] = uVar8;
+                puVar22[0x1f] = uVar9;
+                pcVar28 = (cachedEntityLoD_t *)&(pcVar28->lodInfo).clientEntityLoD.field_0x7c;
+                lVar18 = lVar18 + -1;
+                puVar22 = puVar21;
+              } while (lVar18 != 0);
+              *puVar21 = *(uint *)pcVar28;
               if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                    ,0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
               }
-              if (ComCharacterLimits::ms_gameData.m_clientCount <= *puVar19) {
+              if (ComCharacterLimits::ms_gameData.m_clientCount <= *puVar17) {
                 if (ComCharacterLimits::ms_isGameDataValid != false) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
@@ -2941,14 +2944,14 @@ LAB_1416aa0da:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                    ,0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
               }
-              SVar26 = SVar26 + ENTITY_STATES;
+              SVar24 = SVar24 + ENTITY_STATES;
               this_00 = local_440;
-            } while ((int)SVar26 < local_450->num_entityLoD);
+            } while ((int)SVar24 < local_450->num_entityLoD);
           }
           this_00->m_count[3] = local_450->num_entityLoD;
         }
         uVar3 = local_450->scriptableInstCount;
-        uVar4 = local_450->scriptablePartCount;
+        arraySize = local_450->scriptablePartCount;
         _Src = g_svSnapshotData.scriptableSnapshots.cachedInstances +
                (local_450->scriptableInstFirstIndex %
                 (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedInstCount &
@@ -2958,25 +2961,25 @@ LAB_1416aa0da:
                    (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedPartCount &
                   0xffffffff);
         if (uVar3 != 0) {
-          lVar18 = SvSnapshotFrameBuffers::EnsureContiguousArray(this,SCRIPTABLE_INSTANCES,uVar3);
-          this_00->m_first[6] = lVar18;
-          puVar22 = SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
+          lVar16 = SvSnapshotFrameBuffers::EnsureContiguousArray(this,SCRIPTABLE_INSTANCES,uVar3);
+          this_00->m_first[6] = lVar16;
+          puVar20 = SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
                               (this,SCRIPTABLE_INSTANCES,uVar3);
-          memcpy(puVar22,_Src,(ulonglong)uVar3 << 5);
+          memcpy(puVar20,_Src,(ulonglong)uVar3 << 5);
         }
-        if (uVar4 != 0) {
-          lVar18 = SvSnapshotFrameBuffers::EnsureContiguousArray(this,SCRIPTABLE_PARTS,uVar4);
-          this_00->m_first[7] = lVar18;
-          puVar22 = SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
-                              (this,SCRIPTABLE_PARTS,uVar4);
-          memcpy(puVar22,_Src_00,(ulonglong)uVar4);
+        if (arraySize != 0) {
+          lVar16 = SvSnapshotFrameBuffers::EnsureContiguousArray(this,SCRIPTABLE_PARTS,arraySize);
+          this_00->m_first[7] = lVar16;
+          puVar20 = SvSnapshotFrameBuffers::AllocateNextBufferEntryArray
+                              (this,SCRIPTABLE_PARTS,arraySize);
+          memcpy(puVar20,_Src_00,(ulonglong)arraySize);
         }
         this_00->m_count[6] = uVar3;
-        this_00->m_count[7] = uVar4;
-        puVar22 = SvSnapshotFrameBuffers::GetBufferEntryAtIndex
+        this_00->m_count[7] = arraySize;
+        puVar20 = SvSnapshotFrameBuffers::GetBufferEntryAtIndex
                             (this,UMBRA_GATES,this->m_nextBufferIndex[9]);
         this->m_nextBufferIndex[9] = this->m_nextBufferIndex[9] + 1;
-        pbVar12 = g_svSnapshotData.cachedSnapshotUmbraGateStates;
+        pbVar11 = g_svSnapshotData.cachedSnapshotUmbraGateStates;
         if (0x7ffffffffffffffd < this->m_nextBufferIndex[9]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h"
@@ -2985,26 +2988,26 @@ LAB_1416aa0da:
                              "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                             );
         }
-        iVar25 = local_450->umbraGateStatesIndex % g_svSnapshotData.numCachedSnapshotUmbraGateStates
+        iVar23 = local_450->umbraGateStatesIndex % g_svSnapshotData.numCachedSnapshotUmbraGateStates
         ;
-        pbVar2 = g_svSnapshotData.cachedSnapshotUmbraGateStates + iVar25;
-        uVar5 = *(undefined8 *)(pbVar2->array + 2);
-        uVar6 = *(undefined8 *)(pbVar2->array + 4);
-        uVar7 = *(undefined8 *)(pbVar2->array + 6);
-        *(undefined8 *)puVar22 = *(undefined8 *)pbVar2->array;
-        *(undefined8 *)(puVar22 + 8) = uVar5;
-        *(undefined8 *)(puVar22 + 0x10) = uVar6;
-        *(undefined8 *)(puVar22 + 0x18) = uVar7;
-        uVar5 = *(undefined8 *)(pbVar12[iVar25].array + 8 + 2);
-        *(undefined8 *)(puVar22 + 0x20) = *(undefined8 *)(pbVar12[iVar25].array + 8);
-        *(undefined8 *)(puVar22 + 0x28) = uVar5;
+        pbVar2 = g_svSnapshotData.cachedSnapshotUmbraGateStates + iVar23;
+        uVar4 = *(undefined8 *)(pbVar2->array + 2);
+        uVar5 = *(undefined8 *)(pbVar2->array + 4);
+        uVar6 = *(undefined8 *)(pbVar2->array + 6);
+        *(undefined8 *)puVar20 = *(undefined8 *)pbVar2->array;
+        *(undefined8 *)(puVar20 + 8) = uVar4;
+        *(undefined8 *)(puVar20 + 0x10) = uVar5;
+        *(undefined8 *)(puVar20 + 0x18) = uVar6;
+        uVar4 = *(undefined8 *)(pbVar11[iVar23].array + 8 + 2);
+        *(undefined8 *)(puVar20 + 0x20) = *(undefined8 *)(pbVar11[iVar23].array + 8);
+        *(undefined8 *)(puVar20 + 0x28) = uVar4;
         this_00->m_count[9] = 1;
         if (0 < local_438->num_weapons) {
           do {
-            pWVar31 = g_svSnapshotData.cachedSnapshotWeapons +
-                      ((longlong)(int)(local_438->first_weapon + SVar32) %
+            pWVar29 = g_svSnapshotData.cachedSnapshotWeapons +
+                      ((longlong)(int)(local_438->first_weapon + SVar30) %
                        (longlong)g_svSnapshotData.numCachedSnapshotWeapons & 0xffffffff);
-            puVar22 = SvSnapshotFrameBuffers::GetBufferEntryAtIndex
+            puVar20 = SvSnapshotFrameBuffers::GetBufferEntryAtIndex
                                 (this,WEAPONS,this->m_nextBufferIndex[8]);
             this->m_nextBufferIndex[8] = this->m_nextBufferIndex[8] + 1;
             if (0x7ffffffffffffffd < this->m_nextBufferIndex[8]) {
@@ -3015,59 +3018,59 @@ LAB_1416aa0da:
                                  "%s\n\tThis should never hit, map should always be restarted first in SV_MainMP_Frame"
                                 );
             }
-            uVar5 = *(undefined8 *)((pWVar31->weapon).stickerIndices + 2);
-            uVar6 = *(undefined8 *)(pWVar31->weapon).weaponAttachments;
-            uVar7 = *(undefined8 *)((pWVar31->weapon).weaponAttachments + 8);
-            *(undefined8 *)puVar22 = *(undefined8 *)pWVar31;
-            *(undefined8 *)(puVar22 + 8) = uVar5;
-            *(undefined8 *)(puVar22 + 0x10) = uVar6;
-            *(undefined8 *)(puVar22 + 0x18) = uVar7;
-            uVar5 = *(undefined8 *)((pWVar31->weapon).attachmentVariationIndices + 0xb);
-            *(undefined8 *)(puVar22 + 0x20) =
-                 *(undefined8 *)((pWVar31->weapon).attachmentVariationIndices + 3);
-            *(undefined8 *)(puVar22 + 0x28) = uVar5;
-            *(undefined8 *)(puVar22 + 0x30) =
-                 *(undefined8 *)((pWVar31->weapon).attachmentVariationIndices + 0x13);
-            *(undefined4 *)(puVar22 + 0x38) =
-                 *(undefined4 *)((pWVar31->weapon).attachmentVariationIndices + 0x1b);
-            uVar11 = (pWVar31->weapon).visualAttachmentHighAddr;
-            puVar22[0x3c] = (pWVar31->weapon).scopeVariation;
-            puVar22[0x3d] = uVar11;
-            SVar32 = SVar32 + ENTITY_STATES;
+            uVar4 = *(undefined8 *)((pWVar29->weapon).stickerIndices + 2);
+            uVar5 = *(undefined8 *)(pWVar29->weapon).weaponAttachments;
+            uVar6 = *(undefined8 *)((pWVar29->weapon).weaponAttachments + 8);
+            *(undefined8 *)puVar20 = *(undefined8 *)pWVar29;
+            *(undefined8 *)(puVar20 + 8) = uVar4;
+            *(undefined8 *)(puVar20 + 0x10) = uVar5;
+            *(undefined8 *)(puVar20 + 0x18) = uVar6;
+            uVar4 = *(undefined8 *)((pWVar29->weapon).attachmentVariationIndices + 0xb);
+            *(undefined8 *)(puVar20 + 0x20) =
+                 *(undefined8 *)((pWVar29->weapon).attachmentVariationIndices + 3);
+            *(undefined8 *)(puVar20 + 0x28) = uVar4;
+            *(undefined8 *)(puVar20 + 0x30) =
+                 *(undefined8 *)((pWVar29->weapon).attachmentVariationIndices + 0x13);
+            *(undefined4 *)(puVar20 + 0x38) =
+                 *(undefined4 *)((pWVar29->weapon).attachmentVariationIndices + 0x1b);
+            uVar10 = (pWVar29->weapon).visualAttachmentHighAddr;
+            puVar20[0x3c] = (pWVar29->weapon).scopeVariation;
+            puVar20[0x3d] = uVar10;
+            SVar30 = SVar30 + ENTITY_STATES;
             this_00 = local_440;
-          } while ((int)SVar32 < local_438->num_weapons);
+          } while ((int)SVar30 < local_438->num_weapons);
         }
         this_00->m_count[8] = local_438->num_weapons;
-        bVar14 = true;
+        bVar13 = true;
         goto LAB_1416aa679;
       }
-      pcVar17 = "Failed to find weapon map for world state at time %i, we asked for offset %i\n";
+      pcVar15 = "Failed to find weapon map for world state at time %i, we asked for offset %i\n";
     }
     else {
-      pcVar17 = "Failed to get cached weapon map for time %i, we asked for offset %i\n";
+      pcVar15 = "Failed to get cached weapon map for time %i, we asked for offset %i\n";
     }
   }
   else {
-    pcVar17 = "Failed to get cached world state snapshot for time %i, we asked for offset %i\n";
+    pcVar15 = "Failed to get cached world state snapshot for time %i, we asked for offset %i\n";
   }
-  Com_PrintWarning(0x10,pcVar17);
-  bVar14 = false;
+  Com_PrintWarning(0x10,pcVar15);
+  bVar13 = false;
 LAB_1416aa679:
   Sys_ProfEndNamedEvent();
   Profile_EndInternal((double *)0x0);
-  return bVar14;
+  return bVar13;
 }
 
 
 // 1416A8380  SV_BuildClientSnapshot_IsInvalidFrame  (server_mp/sv_snapshot_build_mp.cpp:952)
 
-int __cdecl SV_BuildClientSnapshot_IsInvalidFrame(serverSnapshot_t *param_1)
+int __cdecl SV_BuildClientSnapshot_IsInvalidFrame(serverSnapshot_t *serverFrame)
 
 {
   bool bVar1;
   
-  if (param_1 != (serverSnapshot_t *)0x0) {
-    bVar1 = SvSnapshotEntries::HasValidEntries(&param_1->entries,false);
+  if (serverFrame != (serverSnapshot_t *)0x0) {
+    bVar1 = SvSnapshotEntries::HasValidEntries(&serverFrame->entries,false);
     if (bVar1) {
       return 0;
     }
@@ -3078,17 +3081,18 @@ int __cdecl SV_BuildClientSnapshot_IsInvalidFrame(serverSnapshot_t *param_1)
 
 // 1416A8DC0  SV_BuildClientSnapshot_PrintIsInvalidFrame  (server_mp/sv_snapshot_build_mp.cpp:968)
 
-void __cdecl SV_BuildClientSnapshot_PrintIsInvalidFrame(serverSnapshot_t *param_1,uint param_2)
+void __cdecl
+SV_BuildClientSnapshot_PrintIsInvalidFrame(serverSnapshot_t *serverFrame,uint serverTime)
 
 {
   bool bVar1;
   
-  if (param_1 == (serverSnapshot_t *)0x0) {
+  if (serverFrame == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x3ca,ASSERT_TYPE_ASSERT,"( serverFrame != nullptr )","%s");
   }
-  bVar1 = SvSnapshotEntries::HasValidEntries(&param_1->entries,true);
+  bVar1 = SvSnapshotEntries::HasValidEntries(&serverFrame->entries,true);
   if (!bVar1) {
     Com_Printf(0xf,"[Snapshot] SV_BuildClientSnapshot: Invalid frame for server time %d..\n");
   }
@@ -3133,7 +3137,7 @@ void __cdecl SV_BuildClientSnapshot_PrintIsInvalidFrame(serverSnapshot_t *param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_BuildClientSnapshot_PopulateOmnvars(clientSnapshot_t *param_1,int param_2)
+void __cdecl SV_BuildClientSnapshot_PopulateOmnvars(clientSnapshot_t *frame,int clientNum)
 
 {
   OmnvarData *pOVar1;
@@ -3148,7 +3152,7 @@ void __cdecl SV_BuildClientSnapshot_PopulateOmnvars(clientSnapshot_t *param_1,in
   OmnvarData *_Src_00;
   ulonglong uVar8;
   
-  if (param_1 == (clientSnapshot_t *)0x0) {
+  if (frame == (clientSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x3f6,ASSERT_TYPE_ASSERT,"( frame )","%s");
@@ -3166,7 +3170,7 @@ void __cdecl SV_BuildClientSnapshot_PopulateOmnvars(clientSnapshot_t *param_1,in
                        "( gamescopeCount + clientscopeCount ) <= ( BG_Omnvar_PerSnapCount() )",
                        "gamescopeCount + clientscopeCount <= BG_Omnvar_PerSnapCount()\n\t%i, %i");
   }
-  if (199 < (uint)param_2) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x3fd,ASSERT_TYPE_ASSERT,
@@ -3175,26 +3179,26 @@ void __cdecl SV_BuildClientSnapshot_PopulateOmnvars(clientSnapshot_t *param_1,in
                        "clientNum doesn\'t index ARRAY_COUNT( g_svSnapshotData.nextOmnvarsIdx )\n\t%i not in [0, %i)"
                       );
   }
-  param_1->omnvarsIdx = g_svSnapshotData.nextOmnvarsIdx[param_2];
-  g_svSnapshotData.nextOmnvarsIdx[param_2] = g_svSnapshotData.nextOmnvarsIdx[param_2] + 1;
+  frame->omnvarsIdx = g_svSnapshotData.nextOmnvarsIdx[clientNum];
+  g_svSnapshotData.nextOmnvarsIdx[clientNum] = g_svSnapshotData.nextOmnvarsIdx[clientNum] + 1;
   pOVar1 = g_svSnapshotData.omnvars;
-  iVar2 = param_1->omnvarsIdx;
+  iVar2 = frame->omnvarsIdx;
   uVar7 = BG_Omnvar_PerSnapCount();
   _Size = uVar8 * 8;
-  pOVar1 = pOVar1 + (int)((g_svSnapshotData.omnvarsPerClientCount * param_2 +
+  pOVar1 = pOVar1 + (int)((g_svSnapshotData.omnvarsPerClientCount * clientNum +
                           iVar2 % g_svSnapshotData.omnvarsPerClientCount) * uVar7);
   memcpy(pOVar1,level.gameOmnvars,_Size);
-  if ((uint)param_2 < (uint)level.maxclients) {
-    _Src_00 = level.clients[param_2].sess.omnvars;
+  if ((uint)clientNum < (uint)level.maxclients) {
+    _Src_00 = level.clients[clientNum].sess.omnvars;
     if (_Src_00 == (OmnvarData *)0x0) {
       BG_Omnvar_LoadClientscopeDefaults(pOVar1 + uVar8);
     }
     else {
       if ((uVar6 != 0) &&
          (bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::TestFlagInternal(&(param_1->ps).otherFlags,GameModeFlagValues::ms_mpValue,0x21),
+                  ::TestFlagInternal(&(frame->ps).otherFlags,GameModeFlagValues::ms_mpValue,0x21),
          bVar3)) {
-        if ((uint)level.maxclients <= (uint)(param_1->ps).clientNum) {
+        if ((uint)level.maxclients <= (uint)(frame->ps).clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x413,ASSERT_TYPE_ASSERT,
@@ -3202,7 +3206,7 @@ void __cdecl SV_BuildClientSnapshot_PopulateOmnvars(clientSnapshot_t *param_1,in
                              "frame->ps.clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)"
                             );
         }
-        _Src = level.clients[(param_1->ps).clientNum].sess.omnvars;
+        _Src = level.clients[(frame->ps).clientNum].sess.omnvars;
         if (_Src != (OmnvarData *)0x0) {
           memcpy(pOVar1 + uVar8,_Src,(ulonglong)uVar6 * 8);
           uVar5 = uVar5 - uVar6;
@@ -3244,49 +3248,49 @@ void __cdecl SV_BuildClientSnapshot_PopulateOmnvars(clientSnapshot_t *param_1,in
 
 void __cdecl
 SV_BuildClientSnapshot_PopulatePlayerstateCopy
-          (clientSnapshot_t *param_1,int param_2,SvClientMP *param_3)
+          (clientSnapshot_t *frame,int clientNum,SvClientMP *client)
 
 {
   bool bVar1;
   playerState_s *_Src;
-  GWeaponMap *pGVar2;
-  SvClient *pSVar3;
+  GWeaponMap *src;
+  SvClient *pSVar2;
   
-  if (param_1 == (clientSnapshot_t *)0x0) {
+  if (frame == (clientSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x447,ASSERT_TYPE_ASSERT,"( frame )","%s");
   }
-  if (param_3 != (SvClientMP *)0x0) {
-    _Src = SV_GameMP_GetEffectivePlayerstateForClientNum(param_2);
-    pGVar2 = GWeaponMap::GetInstance();
-    GSnapshotWeaponMap::CopyFromMap(&param_1->weaponMap,(BgWeaponMap *)pGVar2);
-    if (((param_3->_padding_ == 0) ||
-        (pSVar3 = SvClient::GetCommonClient(param_2), pSVar3->state == CS_ZOMBIE)) ||
+  if (client != (SvClientMP *)0x0) {
+    _Src = SV_GameMP_GetEffectivePlayerstateForClientNum(clientNum);
+    src = GWeaponMap::GetInstance();
+    GSnapshotWeaponMap::CopyFromMap(&frame->weaponMap,(BgWeaponMap *)src);
+    if (((client->_padding_ == 0) ||
+        (pSVar2 = SvClient::GetCommonClient(clientNum), pSVar2->state == CS_ZOMBIE)) ||
        (SvStaticGlobals::ms_svStaticGlobals.state != SS_GAME)) {
-      memset(param_1,0,0x53a4);
+      memset(frame,0,0x53a4);
     }
     else {
-      memcpy(param_1,_Src,0x53a4);
+      memcpy(frame,_Src,0x53a4);
       bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagStrict(&(param_1->ps).otherFlags,SPECTATE);
+              ::TestFlagStrict(&(frame->ps).otherFlags,SPECTATE);
       if (!bVar1) {
-        SvClientMP::GetPredictedOrigin(param_3,(param_1->ps).commandTime,&param_1->predictedResult);
+        SvClientMP::GetPredictedOrigin(client,(frame->ps).commandTime,&frame->predictedResult);
         return;
       }
     }
-    (param_1->predictedResult).commandTime = 0;
-    (param_1->predictedResult).vehicleTargetEntity = 0;
-    (param_1->predictedResult).hasVehicleData = false;
-    (param_1->predictedResult).field_0x7 = 0;
-    *(undefined8 *)&(param_1->predictedResult).origin = 0;
-    *(undefined8 *)((longlong)&(param_1->predictedResult).origin + 8) = 0;
-    *(undefined8 *)((longlong)&(param_1->predictedResult).vehicleOrigin + 4) = 0;
-    *(undefined8 *)&(param_1->predictedResult).extrapData.offset = 0;
-    *(undefined8 *)((longlong)&(param_1->predictedResult).extrapData.offset + 8) = 0;
-    (param_1->predictedResult).extrapData.inputTime = 0;
-    (param_1->predictedResult).extrapData.packedBobCycle[0] = 0;
-    (param_1->predictedResult).extrapData.packedBobCycle[1] = 0;
+    (frame->predictedResult).commandTime = 0;
+    (frame->predictedResult).vehicleTargetEntity = 0;
+    (frame->predictedResult).hasVehicleData = false;
+    (frame->predictedResult).field_0x7 = 0;
+    *(undefined8 *)&(frame->predictedResult).origin = 0;
+    *(undefined8 *)((longlong)&(frame->predictedResult).origin + 8) = 0;
+    *(undefined8 *)((longlong)&(frame->predictedResult).vehicleOrigin + 4) = 0;
+    *(undefined8 *)&(frame->predictedResult).extrapData.offset = 0;
+    *(undefined8 *)((longlong)&(frame->predictedResult).extrapData.offset + 8) = 0;
+    (frame->predictedResult).extrapData.inputTime = 0;
+    (frame->predictedResult).extrapData.packedBobCycle[0] = 0;
+    (frame->predictedResult).extrapData.packedBobCycle[1] = 0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3305,7 +3309,7 @@ SV_BuildClientSnapshot_PopulatePlayerstateCopy
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_BuildClientSnapshot_HandleKillcam(SvClientMP *param_1)
+void __cdecl SV_BuildClientSnapshot_HandleKillcam(SvClientMP *client)
 
 {
   bool bVar1;
@@ -3326,35 +3330,34 @@ void __cdecl SV_BuildClientSnapshot_HandleKillcam(SvClientMP *param_1)
   if ((pdVar2->current).enabled != false) {
     iVar7 = -1;
     bVar1 = false;
-    if ((((-1 < param_1->deltaMessage) && (param_1->isInKillcam != false)) &&
-        (param_1->_padding_ != 0)) &&
-       (*(int *)(*(longlong *)(param_1->_padding_ + 0x150) + 0x55cc) == 0)) {
+    if ((((-1 < client->deltaMessage) && (client->isInKillcam != false)) && (client->_padding_ != 0)
+        ) && (*(int *)(*(longlong *)(client->_padding_ + 0x150) + 0x55cc) == 0)) {
       iVar5 = 0;
       iVar3 = SV_SnapshotMP_GetPacketBackupCount();
       if (0 < iVar3) {
         do {
-          uVar6 = param_1->messageAcknowledge - iVar5;
+          uVar6 = client->messageAcknowledge - iVar5;
           if ((int)uVar6 < 0) break;
           uVar4 = uVar6 & 0x3f;
-          if ((param_1->m_frameInfo[uVar4].snapshotClientStorageType == FULL) &&
-             (param_1->m_frameInfo[uVar4].sentKillcam == false)) {
-            if (param_1->m_frameInfo[uVar4].sentTime < 1) {
+          if ((client->m_frameInfo[uVar4].snapshotClientStorageType == FULL) &&
+             (client->m_frameInfo[uVar4].sentKillcam == false)) {
+            if (client->m_frameInfo[uVar4].sentTime < 1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                                  ,0x4a3,ASSERT_TYPE_ASSERT,"( frameInfo->sentTime > 0 )","%s");
             }
-            if (param_1->m_frameInfo[uVar4].ackedTime < 1) {
+            if (client->m_frameInfo[uVar4].ackedTime < 1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                                  ,0x4a4,ASSERT_TYPE_ASSERT,"( frameInfo->ackedTime > 0 )","%s");
             }
-            iVar7 = param_1->deltaMessage;
+            iVar7 = client->deltaMessage;
             bVar1 = true;
-            iVar3 = (param_1->netchan).outgoingSequence;
-            param_1->killcamOverrideDeltaMessage = true;
-            param_1->killcamOverrideSequenceNumber = uVar6;
-            param_1->deltaMessage = uVar6;
-            param_1->killcamSequenceResume = iVar3;
+            iVar3 = (client->netchan).outgoingSequence;
+            client->killcamOverrideDeltaMessage = true;
+            client->killcamOverrideSequenceNumber = uVar6;
+            client->deltaMessage = uVar6;
+            client->killcamSequenceResume = iVar3;
             break;
           }
           iVar5 = iVar5 + 1;
@@ -3362,17 +3365,16 @@ void __cdecl SV_BuildClientSnapshot_HandleKillcam(SvClientMP *param_1)
         } while (iVar5 < iVar3);
       }
     }
-    if (param_1->killcamOverrideDeltaMessage != false) {
-      if ((-1 < param_1->deltaMessage) && (param_1->deltaMessage < param_1->killcamSequenceResume))
-      {
+    if (client->killcamOverrideDeltaMessage != false) {
+      if ((-1 < client->deltaMessage) && (client->deltaMessage < client->killcamSequenceResume)) {
         iVar3 = SV_SnapshotMP_GetPacketBackupCount();
-        if ((param_1->netchan).outgoingSequence - param_1->killcamOverrideSequenceNumber <
-            iVar3 + -1) {
-          param_1->deltaMessage = param_1->killcamOverrideSequenceNumber;
+        if ((client->netchan).outgoingSequence - client->killcamOverrideSequenceNumber < iVar3 + -1)
+        {
+          client->deltaMessage = client->killcamOverrideSequenceNumber;
           goto LAB_1416a7c55;
         }
       }
-      param_1->killcamOverrideDeltaMessage = false;
+      client->killcamOverrideDeltaMessage = false;
       if (bVar1) {
         if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -3380,13 +3382,13 @@ void __cdecl SV_BuildClientSnapshot_HandleKillcam(SvClientMP *param_1)
                              ,0x4d4,ASSERT_TYPE_ASSERT,"( ( originalDeltaMessage >= 0 ) )",
                              "%s\n\t( originalDeltaMessage ) = %i");
         }
-        param_1->deltaMessage = iVar7;
+        client->deltaMessage = iVar7;
       }
     }
   }
 LAB_1416a7c55:
-  if (param_1->_padding_ != 0) {
-    param_1->isInKillcam = *(int *)(*(longlong *)(param_1->_padding_ + 0x150) + 0x55cc) != 0;
+  if (client->_padding_ != 0) {
+    client->isInKillcam = *(int *)(*(longlong *)(client->_padding_ + 0x150) + 0x55cc) != 0;
   }
   return;
 }
@@ -3405,10 +3407,10 @@ LAB_1416a7c55:
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_BuildClientSnapshot_AssignBaselineIndices(clientSnapshot_t *param_1)
+void __cdecl SV_BuildClientSnapshot_AssignBaselineIndices(clientSnapshot_t *nextSnap)
 
 {
-  if (param_1 == (clientSnapshot_t *)0x0) {
+  if (nextSnap == (clientSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x4f2,ASSERT_TYPE_ASSERT,"( nextSnap )","%s");
@@ -3427,8 +3429,8 @@ void __cdecl SV_BuildClientSnapshot_AssignBaselineIndices(clientSnapshot_t *para
                        "g_svSnapshotData.nextNoDeltaEntity == g_svSnapshotData.nextNoDeltaEntityClientMask\n\t%i, %i"
                       );
   }
-  param_1->baselineSnap = true;
-  SV_SnapshotMP_AssignBaselineIndices(&param_1->serverEntries);
+  nextSnap->baselineSnap = true;
+  SV_SnapshotMP_AssignBaselineIndices(&nextSnap->serverEntries);
   return;
 }
 
@@ -3480,7 +3482,7 @@ void __cdecl SV_BuildClientSnapshot_AssignBaselineIndices(clientSnapshot_t *para
 
 void __cdecl
 SV_BuildClientSnapshot_InitClientSnapshotForClient
-          (SvClientMP *param_1,int param_2,SvSnapshotIdentifier *param_3)
+          (SvClientMP *client,int currentTime,SvSnapshotIdentifier *snapInfo)
 
 {
   ScoreInfo *pSVar1;
@@ -3493,43 +3495,43 @@ SV_BuildClientSnapshot_InitClientSnapshotForClient
   SvDemo *pSVar8;
   int iVar9;
   bool bVar10;
-  uint uVar11;
-  clientSnapshot_t *_Src;
-  int *piVar12;
-  ushort *puVar13;
-  uint uVar14;
-  MLGSpectatorClientInfo *pMVar16;
+  uint clientIndex;
+  clientSnapshot_t *frame;
+  int *piVar11;
+  ushort *puVar12;
+  uint uVar13;
+  MLGSpectatorClientInfo *pMVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar15;
+  ulonglong uVar14;
   
-  if (param_1 == (SvClientMP *)0x0) {
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x514,ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (param_2 < param_3->serverTime) {
+  if (currentTime < snapInfo->serverTime) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x516,ASSERT_TYPE_ASSERT,"( currentTime ) >= ( snapInfo->serverTime )",
                        "currentTime >= snapInfo->serverTime\n\t%i, %i");
   }
-  uVar11 = SV_Client_GetMpClientIndex(param_1);
-  SV_BuildClientSnapshot_HandleKillcam(param_1);
-  _Src = SvClientMP::AllocateSnapshotForSequence
-                   (param_1,(param_1->netchan).outgoingSequence,param_3->storageType);
-  _Src->serverTime = param_2;
-  _Src->timeDelta = param_2 - param_3->serverTime;
-  _Src->cmdTargetError = param_1->cmdTargetError;
-  SV_BuildClientSnapshot_PopulatePlayerstateCopy(_Src,uVar11,param_1);
-  (_Src->scores).teamScores[0] = level.teamScores[1];
-  (_Src->scores).teamScores[1] = level.teamScores[2];
-  piVar12 = level.teamPlacements;
+  clientIndex = SV_Client_GetMpClientIndex(client);
+  SV_BuildClientSnapshot_HandleKillcam(client);
+  frame = SvClientMP::AllocateSnapshotForSequence
+                    (client,(client->netchan).outgoingSequence,snapInfo->storageType);
+  frame->serverTime = currentTime;
+  frame->timeDelta = currentTime - snapInfo->serverTime;
+  frame->cmdTargetError = client->cmdTargetError;
+  SV_BuildClientSnapshot_PopulatePlayerstateCopy(frame,clientIndex,client);
+  (frame->scores).teamScores[0] = level.teamScores[1];
+  (frame->scores).teamScores[1] = level.teamScores[2];
+  piVar11 = level.teamPlacements;
   do {
-    *(int *)((longlong)&_Src[-0x30bd1].scores.clientScores[0x65].extrascore1 + (longlong)piVar12) =
-         *piVar12;
-    piVar12 = piVar12 + 1;
-  } while ((longlong)piVar12 < 0x14a69aba8);
+    *(int *)((longlong)&frame[-0x30bd1].scores.clientScores[0x65].extrascore1 + (longlong)piVar11) =
+         *piVar11;
+    piVar11 = piVar11 + 1;
+  } while ((longlong)piVar11 < 0x14a69aba8);
   if (200 < SvClient::ms_clientCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
@@ -3539,128 +3541,128 @@ SV_BuildClientSnapshot_InitClientSnapshotForClient
                        "SvClient::GetClientCount() <= ARRAY_COUNT( frame->scores.clientScores )\n\t%i, %i"
                       );
   }
-  uVar17 = 0;
+  uVar16 = 0;
   if (0 < (int)SvClient::ms_clientCount) {
-    puVar13 = &(_Src->scores).clientScores[0].adrenaline;
-    uVar15 = uVar17;
-    uVar18 = uVar17;
+    puVar12 = &(frame->scores).clientScores[0].adrenaline;
+    uVar14 = uVar16;
+    uVar17 = uVar16;
     do {
       pgVar7 = level.clients;
       puVar2 = (undefined8 *)
-               ((longlong)&((ScoreInfo *)(&((level.clients)->sess).cs + 1))->ping + uVar18);
+               ((longlong)&((ScoreInfo *)(&((level.clients)->sess).cs + 1))->ping + uVar17);
       uVar4 = *puVar2;
       uVar5 = puVar2[1];
-      pSVar1 = (ScoreInfo *)(puVar13 + -0xb);
+      pSVar1 = (ScoreInfo *)(puVar12 + -0xb);
       pSVar1->ping = (short)uVar4;
       pSVar1->status = (char)((ulonglong)uVar4 >> 0x10);
       pSVar1->field_0x3 = (char)((ulonglong)uVar4 >> 0x18);
       pSVar1->score = (short)((ulonglong)uVar4 >> 0x20);
       pSVar1->kills = (short)((ulonglong)uVar4 >> 0x30);
-      *(undefined8 *)(puVar13 + -7) = uVar5;
-      *(undefined8 *)(puVar13 + -3) =
-           *(undefined8 *)((longlong)(pgVar7->sess).weaponHudIconOverrides + (uVar18 - 0x7c));
-      puVar13[1] = *(ushort *)((longlong)(pgVar7->sess).weaponHudIconOverrides + (uVar18 - 0x74));
-      if (level.clients[(int)uVar11].sess.cs.isMLGSpectator == false) {
-        *(undefined4 *)puVar13 = 0;
+      *(undefined8 *)(puVar12 + -7) = uVar5;
+      *(undefined8 *)(puVar12 + -3) =
+           *(undefined8 *)((longlong)(pgVar7->sess).weaponHudIconOverrides + (uVar17 - 0x7c));
+      puVar12[1] = *(ushort *)((longlong)(pgVar7->sess).weaponHudIconOverrides + (uVar17 - 0x74));
+      if (level.clients[(int)clientIndex].sess.cs.isMLGSpectator == false) {
+        *(undefined4 *)puVar12 = 0;
       }
-      uVar14 = (int)uVar15 + 1;
-      uVar15 = (ulonglong)uVar14;
-      uVar18 = uVar18 + 0xfc50;
-      puVar13 = puVar13 + 0xd;
-    } while ((int)uVar14 < (int)SvClient::ms_clientCount);
+      uVar13 = (int)uVar14 + 1;
+      uVar14 = (ulonglong)uVar13;
+      uVar17 = uVar17 + 0xfc50;
+      puVar12 = puVar12 + 0xd;
+    } while ((int)uVar13 < (int)SvClient::ms_clientCount);
   }
-  SV_BuildClientSnapshot_PopulateOmnvars(_Src,uVar11);
-  SV_StreamSync_PopulateClientSnapshot(uVar11,&_Src->streamSync);
-  if (level.clients[(int)uVar11].sess.cs.isMLGSpectator == false) {
-    _Src->mlgSpectatorInfoIndex = g_svSnapshotData.nextSnapshotMLGSpectatorInfo;
-    _Src->mlgSpectatorInfoCount = 0;
+  SV_BuildClientSnapshot_PopulateOmnvars(frame,clientIndex);
+  SV_StreamSync_PopulateClientSnapshot(clientIndex,&frame->streamSync);
+  if (level.clients[(int)clientIndex].sess.cs.isMLGSpectator == false) {
+    frame->mlgSpectatorInfoIndex = g_svSnapshotData.nextSnapshotMLGSpectatorInfo;
+    frame->mlgSpectatorInfoCount = 0;
   }
   else {
     LOCK();
     UNLOCK();
     iVar9 = g_svSnapshotData.nextSnapshotMLGSpectatorInfo + SvClient::ms_clientCount;
-    _Src->mlgSpectatorInfoIndex = g_svSnapshotData.nextSnapshotMLGSpectatorInfo;
+    frame->mlgSpectatorInfoIndex = g_svSnapshotData.nextSnapshotMLGSpectatorInfo;
     g_svSnapshotData.nextSnapshotMLGSpectatorInfo = iVar9;
-    uVar15 = uVar17;
+    uVar14 = uVar16;
     if (0 < (int)SvClient::ms_clientCount) {
       do {
-        pMVar16 = g_svSnapshotData.mlgSpectatorClientInfo +
-                  (_Src->mlgSpectatorInfoIndex + (int)uVar17) %
+        pMVar15 = g_svSnapshotData.mlgSpectatorClientInfo +
+                  (frame->mlgSpectatorInfoIndex + (int)uVar16) %
                   g_svSnapshotData.numSnapshotMLGSpectatorInfo;
         puVar2 = (undefined8 *)
                  ((longlong)((level.clients)->mlgSpectatorClientInfo).killstreakIndexes +
-                 (uVar15 - 0xc));
-        if (pMVar16 == (MLGSpectatorClientInfo *)0x0) {
+                 (uVar14 - 0xc));
+        if (pMVar15 == (MLGSpectatorClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x43a,ASSERT_TYPE_ASSERT,"( mlgSpectatorClientInfo )","%s");
         }
         uVar4 = *puVar2;
         uVar5 = puVar2[1];
-        pMVar16->mlgMessageSent = (int)uVar4;
-        pMVar16->damageDone = (int)((ulonglong)uVar4 >> 0x20);
-        pMVar16->killstreakPoints = (int)uVar5;
-        pMVar16->killstreakIndexes[0] = (int)((ulonglong)uVar5 >> 0x20);
+        pMVar15->mlgMessageSent = (int)uVar4;
+        pMVar15->damageDone = (int)((ulonglong)uVar4 >> 0x20);
+        pMVar15->killstreakPoints = (int)uVar5;
+        pMVar15->killstreakIndexes[0] = (int)((ulonglong)uVar5 >> 0x20);
         uVar4 = puVar2[3];
-        *(undefined8 *)(pMVar16->killstreakIndexes + 1) = puVar2[2];
-        *(undefined8 *)(pMVar16->killstreakIndexes + 3) = uVar4;
+        *(undefined8 *)(pMVar15->killstreakIndexes + 1) = puVar2[2];
+        *(undefined8 *)(pMVar15->killstreakIndexes + 3) = uVar4;
         uVar4 = puVar2[5];
-        *(undefined8 *)(pMVar16->killstreakAvailability + 1) = puVar2[4];
-        *(undefined8 *)(pMVar16->killstreakAvailability + 3) = uVar4;
+        *(undefined8 *)(pMVar15->killstreakAvailability + 1) = puVar2[4];
+        *(undefined8 *)(pMVar15->killstreakAvailability + 3) = uVar4;
         uVar4 = puVar2[7];
-        *(undefined8 *)(pMVar16->inClipAmmo + 1) = puVar2[6];
-        *(undefined8 *)(pMVar16->outClipAmmo + 1) = uVar4;
+        *(undefined8 *)(pMVar15->inClipAmmo + 1) = puVar2[6];
+        *(undefined8 *)(pMVar15->outClipAmmo + 1) = uVar4;
         uVar4 = puVar2[8];
         uVar5 = puVar2[9];
-        pMVar16->powerSecondaryAmmo = (int)uVar4;
-        pMVar16->currentWeaponUsed = (int)((ulonglong)uVar4 >> 0x20);
-        pMVar16->powerPrimaryProgress = (int)uVar5;
-        pMVar16->powerSecondaryProgress = (int)((ulonglong)uVar5 >> 0x20);
+        pMVar15->powerSecondaryAmmo = (int)uVar4;
+        pMVar15->currentWeaponUsed = (int)((ulonglong)uVar4 >> 0x20);
+        pMVar15->powerPrimaryProgress = (int)uVar5;
+        pMVar15->powerSecondaryProgress = (int)((ulonglong)uVar5 >> 0x20);
         uVar4 = puVar2[10];
         uVar5 = puVar2[0xb];
-        pMVar16->nextKillstreakCost = (int)uVar4;
-        pMVar16->consecutiveKills = (int)((ulonglong)uVar4 >> 0x20);
-        pMVar16->superMeterProgress = (int)uVar5;
-        pMVar16->dominationPoint = (int)((ulonglong)uVar5 >> 0x20);
+        pMVar15->nextKillstreakCost = (int)uVar4;
+        pMVar15->consecutiveKills = (int)((ulonglong)uVar4 >> 0x20);
+        pMVar15->superMeterProgress = (int)uVar5;
+        pMVar15->dominationPoint = (int)((ulonglong)uVar5 >> 0x20);
         uVar4 = puVar2[0xc];
         uVar5 = puVar2[0xd];
-        pMVar16->isGametypeVIP = (int)uVar4;
-        pMVar16->isNoteworthyKillstreakActive = (int)((ulonglong)uVar4 >> 0x20);
-        pMVar16->isSpecialActive = (int)uVar5;
-        pMVar16->isBeingRevived = (int)((ulonglong)uVar5 >> 0x20);
+        pMVar15->isGametypeVIP = (int)uVar4;
+        pMVar15->isNoteworthyKillstreakActive = (int)((ulonglong)uVar4 >> 0x20);
+        pMVar15->isSpecialActive = (int)uVar5;
+        pMVar15->isBeingRevived = (int)((ulonglong)uVar5 >> 0x20);
         uVar4 = puVar2[0xe];
         uVar5 = puVar2[0xf];
-        pMVar16->isSpecialist = (int)uVar4;
-        pMVar16->hasSpecialistBonus = (int)((ulonglong)uVar4 >> 0x20);
-        *(undefined8 *)pMVar16->weaponHandles = uVar5;
+        pMVar15->isSpecialist = (int)uVar4;
+        pMVar15->hasSpecialistBonus = (int)((ulonglong)uVar4 >> 0x20);
+        *(undefined8 *)pMVar15->weaponHandles = uVar5;
         uVar4 = puVar2[0x11];
-        *(undefined8 *)pMVar16->loadoutIndicies = puVar2[0x10];
-        *(undefined8 *)(pMVar16->loadoutIndicies + 2) = uVar4;
+        *(undefined8 *)pMVar15->loadoutIndicies = puVar2[0x10];
+        *(undefined8 *)(pMVar15->loadoutIndicies + 2) = uVar4;
         uVar4 = puVar2[0x13];
-        *(undefined8 *)(pMVar16->loadoutIndicies + 4) = puVar2[0x12];
-        *(undefined8 *)(pMVar16->loadoutIndicies + 6) = uVar4;
+        *(undefined8 *)(pMVar15->loadoutIndicies + 4) = puVar2[0x12];
+        *(undefined8 *)(pMVar15->loadoutIndicies + 6) = uVar4;
         uVar4 = puVar2[0x15];
-        *(undefined8 *)(pMVar16->loadoutIndicies + 8) = puVar2[0x14];
-        *(undefined8 *)(pMVar16->loadoutIndicies + 10) = uVar4;
+        *(undefined8 *)(pMVar15->loadoutIndicies + 8) = puVar2[0x14];
+        *(undefined8 *)(pMVar15->loadoutIndicies + 10) = uVar4;
         uVar4 = puVar2[0x17];
-        *(undefined8 *)pMVar16->extraPower = puVar2[0x16];
-        *(undefined8 *)&pMVar16->followDroneActive = uVar4;
+        *(undefined8 *)pMVar15->extraPower = puVar2[0x16];
+        *(undefined8 *)&pMVar15->followDroneActive = uVar4;
         vVar6 = *(vec2_t *)(puVar2 + 0x19);
-        *(undefined8 *)((longlong)&pMVar16->locationSelectorCursor + 4) = puVar2[0x18];
-        pMVar16->clientViewAngles = vVar6;
+        *(undefined8 *)((longlong)&pMVar15->locationSelectorCursor + 4) = puVar2[0x18];
+        pMVar15->clientViewAngles = vVar6;
         uVar4 = puVar2[0x1a];
-        uVar14 = (int)uVar17 + 1;
-        uVar17 = (ulonglong)uVar14;
-        pMVar16->clientFoV = (char)uVar4;
-        pMVar16->cameraTypeMLGSpectator = (char)((ulonglong)uVar4 >> 8);
-        *(short *)&pMVar16->field_0xd2 = (short)((ulonglong)uVar4 >> 0x10);
-        pMVar16->cameraAerialFocusedClient = (int)((ulonglong)uVar4 >> 0x20);
-        uVar15 = uVar15 + 0xfc50;
-      } while ((int)uVar14 < (int)SvClient::ms_clientCount);
+        uVar13 = (int)uVar16 + 1;
+        uVar16 = (ulonglong)uVar13;
+        pMVar15->clientFoV = (char)uVar4;
+        pMVar15->cameraTypeMLGSpectator = (char)((ulonglong)uVar4 >> 8);
+        *(short *)&pMVar15->field_0xd2 = (short)((ulonglong)uVar4 >> 0x10);
+        pMVar15->cameraAerialFocusedClient = (int)((ulonglong)uVar4 >> 0x20);
+        uVar14 = uVar14 + 0xfc50;
+      } while ((int)uVar13 < (int)SvClient::ms_clientCount);
     }
-    _Src->mlgSpectatorInfoCount = SvClient::ms_clientCount;
+    frame->mlgSpectatorInfoCount = SvClient::ms_clientCount;
   }
-  if ((param_1->demorecording != false) && (param_1->demoBaselineSent == false)) {
+  if ((client->demorecording != false) && (client->demoBaselineSent == false)) {
     bVar10 = BG_GameInterface_GameModeIsMP(SvDemo::ms_allocatedType);
     pSVar8 = SvDemo::ms_gServerDemoSystem;
     if (!bVar10) {
@@ -3669,10 +3671,10 @@ SV_BuildClientSnapshot_InitClientSnapshotForClient
                          ASSERT_TYPE_ASSERT,"( BG_GameInterface_GameModeIsMP( ms_allocatedType ) )",
                          "%s");
     }
-    memcpy(SvDemo::ms_gServerDemoSystem + 0xdd3c3,_Src,0x6c78);
+    memcpy(SvDemo::ms_gServerDemoSystem + 0xdd3c3,frame,0x6c78);
     SV_BuildClientSnapshot_AssignBaselineIndices((clientSnapshot_t *)(pSVar8 + 0xdd3c3));
     cVar3 = pSVar8[0xde14f].field_0x4;
-    *(uint *)(pSVar8 + 0xde152) = uVar11;
+    *(uint *)(pSVar8 + 0xde152) = clientIndex;
     if (cVar3 == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
@@ -3707,8 +3709,8 @@ SV_BuildClientSnapshot_InitClientSnapshotForClient
 
 void __cdecl
 SV_BuildClientSnapshot_PopulateClientSnapWithServerSnap
-          (int param_1,serverSnapshot_t *param_2,SvSnapshotIdentifier *param_3,
-          clientSnapshot_t *param_4)
+          (int clientIndex,serverSnapshot_t *serverSnap,SvSnapshotIdentifier *snapInfo,
+          clientSnapshot_t *outNextSnap)
 
 {
   long64 lVar1;
@@ -3720,95 +3722,96 @@ SV_BuildClientSnapshot_PopulateClientSnapWithServerSnap
   bool bVar7;
   BuildClientMessageRequest *pBVar8;
   
-  if (param_2 == (serverSnapshot_t *)0x0) {
+  if (serverSnap == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x542,ASSERT_TYPE_ASSERT,"( serverSnap )","%s");
   }
-  if (param_4 == (clientSnapshot_t *)0x0) {
+  if (outNextSnap == (clientSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x543,ASSERT_TYPE_ASSERT,"( outNextSnap )","%s");
   }
-  if (param_2 != (serverSnapshot_t *)0x0) {
-    bVar7 = SvSnapshotEntries::HasValidEntries(&param_2->entries,false);
+  if (serverSnap != (serverSnapshot_t *)0x0) {
+    bVar7 = SvSnapshotEntries::HasValidEntries(&serverSnap->entries,false);
     if (bVar7) {
-      pBVar8 = g_svSnapshotData.clientMsgRequest + param_1;
-      if (param_1 != pBVar8->clientIndex) {
+      pBVar8 = g_svSnapshotData.clientMsgRequest + clientIndex;
+      if (clientIndex != pBVar8->clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                            ,0x547,ASSERT_TYPE_ASSERT,
                            "( clientIndex ) == ( static_cast<int>(buildRequest->clientIndex) )",
                            "clientIndex == static_cast<int>(buildRequest->clientIndex)\n\t%i, %i");
       }
-      (param_4->serverEntries).m_storageType = (param_2->entries).m_storageType;
-      lVar1 = (param_2->entries).m_first[1];
-      lVar2 = (param_2->entries).m_first[2];
-      lVar3 = (param_2->entries).m_first[3];
-      (param_4->serverEntries).m_first[0] = (param_2->entries).m_first[0];
-      (param_4->serverEntries).m_first[1] = lVar1;
-      (param_4->serverEntries).m_first[2] = lVar2;
-      (param_4->serverEntries).m_first[3] = lVar3;
-      lVar1 = (param_2->entries).m_first[5];
-      lVar2 = (param_2->entries).m_first[6];
-      lVar3 = (param_2->entries).m_first[7];
-      (param_4->serverEntries).m_first[4] = (param_2->entries).m_first[4];
-      (param_4->serverEntries).m_first[5] = lVar1;
-      (param_4->serverEntries).m_first[6] = lVar2;
-      (param_4->serverEntries).m_first[7] = lVar3;
-      lVar1 = (param_2->entries).m_first[9];
-      (param_4->serverEntries).m_first[8] = (param_2->entries).m_first[8];
-      (param_4->serverEntries).m_first[9] = lVar1;
-      uVar4 = *(undefined8 *)((param_2->entries).m_count + 2);
-      uVar5 = *(undefined8 *)((param_2->entries).m_count + 4);
-      uVar6 = *(undefined8 *)((param_2->entries).m_count + 6);
-      *(undefined8 *)(param_4->serverEntries).m_count = *(undefined8 *)(param_2->entries).m_count;
-      *(undefined8 *)((param_4->serverEntries).m_count + 2) = uVar4;
-      *(undefined8 *)((param_4->serverEntries).m_count + 4) = uVar5;
-      *(undefined8 *)((param_4->serverEntries).m_count + 6) = uVar6;
-      *(undefined8 *)((param_4->serverEntries).m_count + 8) =
-           *(undefined8 *)((param_2->entries).m_count + 8);
+      (outNextSnap->serverEntries).m_storageType = (serverSnap->entries).m_storageType;
+      lVar1 = (serverSnap->entries).m_first[1];
+      lVar2 = (serverSnap->entries).m_first[2];
+      lVar3 = (serverSnap->entries).m_first[3];
+      (outNextSnap->serverEntries).m_first[0] = (serverSnap->entries).m_first[0];
+      (outNextSnap->serverEntries).m_first[1] = lVar1;
+      (outNextSnap->serverEntries).m_first[2] = lVar2;
+      (outNextSnap->serverEntries).m_first[3] = lVar3;
+      lVar1 = (serverSnap->entries).m_first[5];
+      lVar2 = (serverSnap->entries).m_first[6];
+      lVar3 = (serverSnap->entries).m_first[7];
+      (outNextSnap->serverEntries).m_first[4] = (serverSnap->entries).m_first[4];
+      (outNextSnap->serverEntries).m_first[5] = lVar1;
+      (outNextSnap->serverEntries).m_first[6] = lVar2;
+      (outNextSnap->serverEntries).m_first[7] = lVar3;
+      lVar1 = (serverSnap->entries).m_first[9];
+      (outNextSnap->serverEntries).m_first[8] = (serverSnap->entries).m_first[8];
+      (outNextSnap->serverEntries).m_first[9] = lVar1;
+      uVar4 = *(undefined8 *)((serverSnap->entries).m_count + 2);
+      uVar5 = *(undefined8 *)((serverSnap->entries).m_count + 4);
+      uVar6 = *(undefined8 *)((serverSnap->entries).m_count + 6);
+      *(undefined8 *)(outNextSnap->serverEntries).m_count =
+           *(undefined8 *)(serverSnap->entries).m_count;
+      *(undefined8 *)((outNextSnap->serverEntries).m_count + 2) = uVar4;
+      *(undefined8 *)((outNextSnap->serverEntries).m_count + 4) = uVar5;
+      *(undefined8 *)((outNextSnap->serverEntries).m_count + 6) = uVar6;
+      *(undefined8 *)((outNextSnap->serverEntries).m_count + 8) =
+           *(undefined8 *)((serverSnap->entries).m_count + 8);
       if (pBVar8->hasAckedBaselineData == false) {
-        if (param_3->storageType != FULL) {
+        if (snapInfo->storageType != FULL) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x55c,ASSERT_TYPE_ASSERT,
                              "( snapInfo->storageType ) == ( SvSnapshotStorageType::FULL )",
                              "snapInfo->storageType == SvSnapshotStorageType::FULL\n\t%i, %i");
         }
-        SV_BuildClientSnapshot_AssignBaselineIndices(param_4);
+        SV_BuildClientSnapshot_AssignBaselineIndices(outNextSnap);
       }
       else {
-        param_4->baselineSnap = false;
-        if ((param_2->entries).m_first[0] == -10000000) {
+        outNextSnap->baselineSnap = false;
+        if ((serverSnap->entries).m_first[0] == -10000000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x551,ASSERT_TYPE_ASSERT,
                              "( serverSnap->entries.GetFirst( SvSnapshotBufferType::ENTITIES ) != NODELTA_ENTINDEX_OFFSET )"
                              ,"%s");
         }
-        if ((param_2->entries).m_first[8] == 0x7fffffff) {
+        if ((serverSnap->entries).m_first[8] == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x552,ASSERT_TYPE_ASSERT,
                              "( serverSnap->entries.GetFirst( SvSnapshotBufferType::WEAPONS ) != 0x7FFFFFFF )"
                              ,"%s");
         }
-        if ((param_2->entries).m_first[6] == 0x7fffffffffffffff) {
+        if ((serverSnap->entries).m_first[6] == 0x7fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x553,ASSERT_TYPE_ASSERT,
                              "( serverSnap->entries.GetFirst( SvSnapshotBufferType::SCRIPTABLE_INSTANCES ) != SCRIPTABLE_SNAPSHOT_NODELTA_INDEX )"
                              ,"%s");
         }
-        if ((param_2->entries).m_first[7] == 0x7fffffffffffffff) {
+        if ((serverSnap->entries).m_first[7] == 0x7fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x554,ASSERT_TYPE_ASSERT,
                              "( serverSnap->entries.GetFirst( SvSnapshotBufferType::SCRIPTABLE_PARTS ) != SCRIPTABLE_SNAPSHOT_NODELTA_INDEX )"
                              ,"%s");
         }
-        if ((param_2->entries).m_first[9] == 0x7fffffff) {
+        if ((serverSnap->entries).m_first[9] == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp"
                              ,0x557,ASSERT_TYPE_ASSERT,
@@ -3835,31 +3838,31 @@ SV_BuildClientSnapshot_PopulateClientSnapWithServerSnap
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_BuildClientSnapshot_PopulateFinalSnapshot(SvClientMP *param_1,int param_2)
+void __cdecl SV_BuildClientSnapshot_PopulateFinalSnapshot(SvClientMP *client,int currentTime)
 
 {
-  uint uVar1;
-  clientSnapshot_t *pcVar2;
+  uint clientIndex;
+  clientSnapshot_t *nextSnap;
   
-  if (param_1 == (SvClientMP *)0x0) {
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_build_mp.cpp",
                        0x567,ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  uVar1 = SV_Client_GetMpClientIndex(param_1);
-  SV_SnapWorkersMP_UpdateBaselineAcknowledge(param_1,param_2,param_2);
-  SV_SnapWorkersMP_UpdateScriptableAcknowledge(param_1,uVar1);
-  pcVar2 = SvClientMP::AllocateSnapshotForSequence(param_1,(param_1->netchan).outgoingSequence,FULL)
+  clientIndex = SV_Client_GetMpClientIndex(client);
+  SV_SnapWorkersMP_UpdateBaselineAcknowledge(client,currentTime,currentTime);
+  SV_SnapWorkersMP_UpdateScriptableAcknowledge(client,clientIndex);
+  nextSnap = SvClientMP::AllocateSnapshotForSequence(client,(client->netchan).outgoingSequence,FULL)
   ;
-  pcVar2->serverTime = param_2;
-  pcVar2->timeDelta = 0;
-  if (param_1->hasAckedBaselineData == false) {
-    SV_BuildClientSnapshot_AssignBaselineIndices(pcVar2);
+  nextSnap->serverTime = currentTime;
+  nextSnap->timeDelta = 0;
+  if (client->hasAckedBaselineData == false) {
+    SV_BuildClientSnapshot_AssignBaselineIndices(nextSnap);
   }
   else {
-    pcVar2->baselineSnap = false;
+    nextSnap->baselineSnap = false;
   }
-  SV_BuildClientSnapshot_PopulatePlayerstateCopy(pcVar2,uVar1,param_1);
+  SV_BuildClientSnapshot_PopulatePlayerstateCopy(nextSnap,clientIndex,client);
   return;
 }
 

@@ -34,7 +34,7 @@ bdUPnPTelemetry * __thiscall bdUPnPTelemetry::bdUPnPTelemetry(bdUPnPTelemetry *t
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUPnPTelemetry::setDevice(bdUPnPTelemetry *this,bdUPnPDevice *param_1)
+void __thiscall bdUPnPTelemetry::setDevice(bdUPnPTelemetry *this,bdUPnPDevice *device)
 
 {
   long64 lVar1;
@@ -50,7 +50,7 @@ void __thiscall bdUPnPTelemetry::setDevice(bdUPnPTelemetry *this,bdUPnPDevice *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  pbVar8 = bdUPnPDevice::getDeviceAddr(param_1,&local_b8);
+  pbVar8 = bdUPnPDevice::getDeviceAddr(device,&local_b8);
   lVar1 = (pbVar8->m_address).inUn.m_sockaddrStorage.__ss_align;
   uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x10);
   uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x18);
@@ -90,7 +90,7 @@ void __thiscall bdUPnPTelemetry::setDevice(bdUPnPTelemetry *this,bdUPnPDevice *p
   uVar6 = *(undefined4 *)&pbVar8->field_0x94;
   (this->m_device).addr.m_type = pbVar8->m_type;
   *(undefined4 *)&(this->m_device).addr.field_0x94 = uVar6;
-  pbVar8 = bdUPnPDevice::getExternalAddr(param_1,&local_b8);
+  pbVar8 = bdUPnPDevice::getExternalAddr(device,&local_b8);
   lVar1 = (pbVar8->m_address).inUn.m_sockaddrStorage.__ss_align;
   uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x10);
   uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x18);
@@ -131,7 +131,7 @@ void __thiscall bdUPnPTelemetry::setDevice(bdUPnPTelemetry *this,bdUPnPDevice *p
   uVar6 = *(undefined4 *)&pbVar8->field_0x94;
   (this->m_device).externalAddr.m_type = pbVar8->m_type;
   *(undefined4 *)&(this->m_device).externalAddr.field_0x94 = uVar6;
-  bVar7 = bdUPnPDevice::getPortStatus(param_1);
+  bVar7 = bdUPnPDevice::getPortStatus(device);
   (this->m_device).portStatus = (uchar)bVar7;
   return;
 }
@@ -140,7 +140,7 @@ void __thiscall bdUPnPTelemetry::setDevice(bdUPnPTelemetry *this,bdUPnPDevice *p
 // 143A6C640  addDiscoveredDevice  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdupnptelemetry.cpp:30)
 
 void __thiscall
-bdUPnPTelemetry::addDiscoveredDevice(bdUPnPTelemetry *this,bdAddr *param_1,char *param_2)
+bdUPnPTelemetry::addDiscoveredDevice(bdUPnPTelemetry *this,bdAddr *addr,char *serverField)
 
 {
   bdAddr *pbVar1;
@@ -159,51 +159,51 @@ bdUPnPTelemetry::addDiscoveredDevice(bdUPnPTelemetry *this,bdAddr *param_1,char 
     this->m_discoveredDeviceCount = uVar3 + 1;
     fVar10 = bdStopwatch::getElapsedTimeInSeconds(&this->m_age);
     this->m_discoveredDevices[uVar3].msSinceStart = (uint)(longlong)(fVar10 * 1000.0);
-    lVar4 = (param_1->m_address).inUn.m_sockaddrStorage.__ss_align;
-    uVar5 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10);
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18);
+    lVar4 = (addr->m_address).inUn.m_sockaddrStorage.__ss_align;
+    uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x10);
+    uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x18);
     pbVar1 = &this->m_discoveredDevices[uVar3].address;
-    *(undefined8 *)&(pbVar1->m_address).inUn = *(undefined8 *)&(param_1->m_address).inUn;
+    *(undefined8 *)&(pbVar1->m_address).inUn = *(undefined8 *)&(addr->m_address).inUn;
     (pbVar1->m_address).inUn.m_sockaddrStorage.__ss_align = lVar4;
     *(undefined8 *)((longlong)&(pbVar1->m_address).inUn + 0x10) = uVar5;
     *(undefined8 *)((longlong)&(pbVar1->m_address).inUn + 0x18) = uVar6;
-    uVar5 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28);
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38);
+    uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x28);
+    uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x30);
+    uVar7 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x38);
     puVar2 = (undefined8 *)
              ((longlong)&this->m_discoveredDevices[uVar3].address.m_address.inUn + 0x20);
-    *puVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20);
+    *puVar2 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x20);
     puVar2[1] = uVar5;
     puVar2[2] = uVar6;
     puVar2[3] = uVar7;
-    uVar5 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48);
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58);
+    uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x48);
+    uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x50);
+    uVar7 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x58);
     puVar2 = (undefined8 *)
              ((longlong)&this->m_discoveredDevices[uVar3].address.m_address.inUn + 0x40);
-    *puVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40);
+    *puVar2 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x40);
     puVar2[1] = uVar5;
     puVar2[2] = uVar6;
     puVar2[3] = uVar7;
-    uVar5 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68);
-    uVar6 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70);
-    uVar7 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78);
+    uVar5 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x68);
+    uVar6 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x70);
+    uVar7 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x78);
     puVar2 = (undefined8 *)
              ((longlong)&this->m_discoveredDevices[uVar3].address.m_address.inUn + 0x60);
-    *puVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60);
+    *puVar2 = *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x60);
     puVar2[1] = uVar5;
     puVar2[2] = uVar6;
     puVar2[3] = uVar7;
-    uVar8 = (param_1->m_relayRoute).m_relayRoutingID;
-    uVar9 = *(undefined4 *)&(param_1->m_relayRoute).field_0xc;
+    uVar8 = (addr->m_relayRoute).m_relayRoutingID;
+    uVar9 = *(undefined4 *)&(addr->m_relayRoute).field_0xc;
     pbVar1 = &this->m_discoveredDevices[uVar3].address;
-    (pbVar1->m_relayRoute).m_relayID = (param_1->m_relayRoute).m_relayID;
+    (pbVar1->m_relayRoute).m_relayID = (addr->m_relayRoute).m_relayID;
     (pbVar1->m_relayRoute).m_relayRoutingID = uVar8;
     *(undefined4 *)&(pbVar1->m_relayRoute).field_0xc = uVar9;
-    uVar9 = *(undefined4 *)&param_1->field_0x94;
-    this->m_discoveredDevices[uVar3].address.m_type = param_1->m_type;
+    uVar9 = *(undefined4 *)&addr->field_0x94;
+    this->m_discoveredDevices[uVar3].address.m_type = addr->m_type;
     *(undefined4 *)&this->m_discoveredDevices[uVar3].address.field_0x94 = uVar9;
-    bdStrlcpy(this->m_discoveredDevices[uVar3].serverField,param_2,0x80);
+    bdStrlcpy(this->m_discoveredDevices[uVar3].serverField,serverField,0x80);
   }
   return;
 }
@@ -211,14 +211,14 @@ bdUPnPTelemetry::addDiscoveredDevice(bdUPnPTelemetry *this,bdAddr *param_1,char 
 
 // 143A6C8B0  setResult  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdupnptelemetry.cpp:41)
 
-void __thiscall bdUPnPTelemetry::setResult(bdUPnPTelemetry *this,bdUPnPTelemetryResultType param_1)
+void __thiscall bdUPnPTelemetry::setResult(bdUPnPTelemetry *this,bdUPnPTelemetryResultType result)
 
 {
   float fVar1;
   
   fVar1 = bdStopwatch::getElapsedTimeInSeconds(&this->m_age);
   this->m_duration = (uint)(longlong)(fVar1 * 1000.0);
-  this->m_result = (uchar)param_1;
+  this->m_result = (uchar)result;
   return;
 }
 

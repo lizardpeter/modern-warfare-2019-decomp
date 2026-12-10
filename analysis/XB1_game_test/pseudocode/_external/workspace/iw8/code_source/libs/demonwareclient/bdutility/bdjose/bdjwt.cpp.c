@@ -21,10 +21,10 @@ bdJWT * __thiscall bdJWT::bdJWT(bdJWT *this)
 
 // 143A6FFC0  bdJWT  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjwt.cpp:43)
 
-bdJWT * __thiscall bdJWT::bdJWT(bdJWT *this,bdJWTClaim *param_1,uint param_2)
+bdJWT * __thiscall bdJWT::bdJWT(bdJWT *this,bdJWTClaim *claims,uint numClaims)
 
 {
-  this->m_claims = param_1;
+  this->m_claims = claims;
   this->m_expiration = -0x8000000000000000;
   this->m_notBefore = -0x8000000000000000;
   this->m_issuedAt = -0x8000000000000000;
@@ -32,7 +32,7 @@ bdJWT * __thiscall bdJWT::bdJWT(bdJWT *this,bdJWTClaim *param_1,uint param_2)
   this->m_subject = (char *)0x0;
   this->m_audience = (char *)0x0;
   this->m_jwtId = (char *)0x0;
-  this->m_numClaims = param_2;
+  this->m_numClaims = numClaims;
   this->m_initialized = true;
   return this;
 }
@@ -49,11 +49,11 @@ void __thiscall bdJWT::~bdJWT(bdJWT *this)
 
 // 143A70550  setClaims  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjwt.cpp:53)
 
-bool __thiscall bdJWT::setClaims(bdJWT *this,bdJWTClaim *param_1,uint param_2)
+bool __thiscall bdJWT::setClaims(bdJWT *this,bdJWTClaim *claims,uint numClaims)
 
 {
-  this->m_claims = param_1;
-  this->m_numClaims = param_2;
+  this->m_claims = claims;
+  this->m_numClaims = numClaims;
   this->m_initialized = true;
   return true;
 }
@@ -61,27 +61,28 @@ bool __thiscall bdJWT::setClaims(bdJWT *this,bdJWTClaim *param_1,uint param_2)
 
 // 143A70630  setRegisteredClaim  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjwt.cpp:63)
 
-bool __thiscall bdJWT::setRegisteredClaim(bdJWT *this,bdJWTRegisteredClaim param_1,long64 param_2)
+bool __thiscall
+bdJWT::setRegisteredClaim(bdJWT *this,bdJWTRegisteredClaim claim,long64 integerClaim)
 
 {
-  if (param_1 == EXPIRATION) {
-    this->m_expiration = param_2;
+  if (claim == EXPIRATION) {
+    this->m_expiration = integerClaim;
     this->m_initialized = true;
     return true;
   }
-  if (param_1 != NOT_BEFORE) {
-    if (param_1 != ISSUED_AT) {
+  if (claim != NOT_BEFORE) {
+    if (claim != ISSUED_AT) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdJWT",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjwt.cpp"
                    ,"bdJWT::setRegisteredClaim",0x47,
                    "bdJWT: Attempt to set non-integer claim to integer value");
       return false;
     }
-    this->m_issuedAt = param_2;
+    this->m_issuedAt = integerClaim;
     this->m_initialized = true;
     return true;
   }
-  this->m_notBefore = param_2;
+  this->m_notBefore = integerClaim;
   this->m_initialized = true;
   return true;
 }
@@ -89,32 +90,32 @@ bool __thiscall bdJWT::setRegisteredClaim(bdJWT *this,bdJWTRegisteredClaim param
 
 // 143A70570  setRegisteredClaim  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdutility/bdjose/bdjwt.cpp:86)
 
-bool __thiscall bdJWT::setRegisteredClaim(bdJWT *this,bdJWTRegisteredClaim param_1,char *param_2)
+bool __thiscall bdJWT::setRegisteredClaim(bdJWT *this,bdJWTRegisteredClaim claim,char *stringClaim)
 
 {
-  if (param_1 == ISSUER) {
-    this->m_issuer = param_2;
+  if (claim == ISSUER) {
+    this->m_issuer = stringClaim;
     this->m_initialized = true;
     return true;
   }
-  if (param_1 == SUBJECT) {
-    this->m_subject = param_2;
+  if (claim == SUBJECT) {
+    this->m_subject = stringClaim;
     this->m_initialized = true;
     return true;
   }
-  if (param_1 == AUDIENCE) {
-    this->m_audience = param_2;
+  if (claim == AUDIENCE) {
+    this->m_audience = stringClaim;
     this->m_initialized = true;
     return true;
   }
-  if (param_1 != JWT_ID) {
+  if (claim != JWT_ID) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJWT",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdutility\\bdjose\\bdjwt.cpp"
                  ,"bdJWT::setRegisteredClaim",0x5f,
                  "bdJWT: Attempt to set integer claim to non-integer value");
     return false;
   }
-  this->m_jwtId = param_2;
+  this->m_jwtId = stringClaim;
   this->m_initialized = true;
   return true;
 }
@@ -125,7 +126,7 @@ bool __thiscall bdJWT::setRegisteredClaim(bdJWT *this,bdJWTRegisteredClaim param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJWT::encode(bdJWT *this,char *param_1,uint param_2,uint *param_3)
+bool __thiscall bdJWT::encode(bdJWT *this,char *dest,uint destLen,uint *outLen)
 
 {
   bdJWTClaimType bVar1;
@@ -150,7 +151,7 @@ bool __thiscall bdJWT::encode(bdJWT *this,char *param_1,uint param_2,uint *param
                  ,"bdJWT::encode",0x99,"bdJWT: Cannot encode JWT without setting claims");
     goto LAB_143a703f4;
   }
-  bdJSONSerializer::bdJSONSerializer(&local_168,param_1,param_2);
+  bdJSONSerializer::bdJSONSerializer(&local_168,dest,destLen);
   bVar4 = bdJSONSerializer::writeBeginObject(&local_168);
   uVar8 = 0;
   if (this->m_numClaims != 0) {
@@ -234,9 +235,9 @@ LAB_143a702ca:
     bVar4 = bdJSONSerializer::writeEndObject(&local_168);
     if (!bVar4) goto LAB_143a703a3;
     bVar4 = true;
-    if (param_3 != (uint *)0x0) {
+    if (outLen != (uint *)0x0) {
       uVar7 = bdJSONSerializer::length(&local_168);
-      *param_3 = uVar7;
+      *outLen = uVar7;
     }
   }
   else {

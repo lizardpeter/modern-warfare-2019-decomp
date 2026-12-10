@@ -4,7 +4,7 @@
 // global migrationGlob 14cede840 HighGlobal uchar * (8)
 // global migrationGlob 14cede848 HighGlobal uint (4)
 
-void __cdecl Migration_Init(uchar *param_1,uint param_2)
+void __cdecl Migration_Init(uchar *migrationBuffer,uint migrationBufferSize)
 
 {
   if (migrationGlob.buffer != (uchar *)0x0) {
@@ -12,25 +12,25 @@ void __cdecl Migration_Init(uchar *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\migration.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(!migrationGlob.buffer)","%s");
   }
-  if (param_1 == (uchar *)0x0) {
+  if (migrationBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\migration.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(migrationBuffer)","%s");
   }
-  if (param_2 == 0) {
+  if (migrationBufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\migration.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"(migrationBufferSize)","%s");
   }
-  migrationGlob.buffer = param_1;
-  if (param_2 < 0x1a7000) {
+  migrationGlob.buffer = migrationBuffer;
+  if (migrationBufferSize < 0x1a7000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\migration.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"( migrationBufferSize ) >= ( (1692 * 1024) )",
                        "%s >= %s\n\t%i, %i");
   }
   migrationGlob.size = 0x1a7000;
-  memset(param_1,0xaa,0x1a7000);
+  memset(migrationBuffer,0xaa,0x1a7000);
   return;
 }
 

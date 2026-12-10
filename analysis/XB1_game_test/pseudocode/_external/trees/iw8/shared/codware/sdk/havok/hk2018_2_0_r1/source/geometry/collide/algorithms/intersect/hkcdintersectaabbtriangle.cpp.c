@@ -4,8 +4,7 @@
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 uint __cdecl
-hkcdIntersectAabbTriangle
-          (hkAabb *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4)
+hkcdIntersectAabbTriangle(hkAabb *aabb,hkVector4f *triA,hkVector4f *triB,hkVector4f *triC)
 
 {
   __m128 _Var1;
@@ -46,11 +45,11 @@ hkcdIntersectAabbTriangle
   uint uStack_b0;
   uint uStack_ac;
   
-  _Var1 = param_2->m_quad;
-  _Var2 = param_3->m_quad;
-  _Var3 = param_4->m_quad;
-  auVar4 = *(undefined1 (*) [16])(param_1->m_max).m_quad.m128_f32;
-  auVar8 = *(undefined1 (*) [16])(param_1->m_min).m_quad.m128_f32;
+  _Var1 = triA->m_quad;
+  _Var2 = triB->m_quad;
+  _Var3 = triC->m_quad;
+  auVar4 = *(undefined1 (*) [16])(aabb->m_max).m_quad.m128_f32;
+  auVar8 = *(undefined1 (*) [16])(aabb->m_min).m_quad.m128_f32;
   auVar16 = vminps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var2);
   auVar32 = vminps_avx(auVar16,(undefined1  [16])_Var3);
   auVar16 = vmaxps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var2);

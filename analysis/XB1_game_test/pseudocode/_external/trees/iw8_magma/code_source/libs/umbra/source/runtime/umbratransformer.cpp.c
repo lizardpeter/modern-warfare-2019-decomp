@@ -89,7 +89,7 @@ void __cdecl Umbra::_dynamic_initializer_for__SIMDMaskABBA__(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Umbra::Transformer::setScissor(Transformer *this,Vector4i *param_1)
+void __thiscall Umbra::Transformer::setScissor(Transformer *this,Vector4i *rect)
 
 {
   float *pfVar1;
@@ -134,17 +134,17 @@ void __thiscall Umbra::Transformer::setScissor(Transformer *this,Vector4i *param
   undefined1 auVar27 [64];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_178;
-  iVar16 = param_1->j;
-  iVar14 = param_1->k;
-  iVar7 = param_1->l;
-  (this->m_scissor).i = param_1->i;
+  iVar16 = rect->j;
+  iVar14 = rect->k;
+  iVar7 = rect->l;
+  (this->m_scissor).i = rect->i;
   (this->m_scissor).j = iVar16;
   (this->m_scissor).k = iVar14;
   (this->m_scissor).l = iVar7;
-  iVar16 = param_1->i;
-  iVar14 = param_1->j;
-  fVar21 = 64.0 / (float)(param_1->k - iVar16);
-  fVar23 = 64.0 / (float)(param_1->l - iVar14);
+  iVar16 = rect->i;
+  iVar14 = rect->j;
+  fVar21 = 64.0 / (float)(rect->k - iVar16);
+  fVar23 = 64.0 / (float)(rect->l - iVar14);
   Matrix4x4::ident(&local_d8);
   auVar31 = ZEXT464(0x3f800000);
   local_d8.m[0][3] = (fVar21 - 1.0) - (float)iVar16 * 0.015625 * 2.0 * fVar21;
@@ -297,8 +297,8 @@ void __thiscall Umbra::Transformer::setScissor(Transformer *this,Vector4i *param
 
 void __thiscall
 Umbra::Transformer::init
-          (Transformer *this,ImpCameraTransform *param_1,Vector3 *param_2,int param_3,int param_4,
-          int param_5)
+          (Transformer *this,ImpCameraTransform *camera,Vector3 *prediction,int threadId,
+          int numThreads,int xSplits)
 
 {
   int *piVar1;
@@ -328,66 +328,66 @@ Umbra::Transformer::init
   __m128 local_58 [3];
   undefined1 auVar23 [64];
   
-  if (0xf < param_4 - 1U) {
+  if (0xf < numThreads - 1U) {
     _wassert(L"numThreads >= 1 && numThreads <= ((1<<6) / 16) * ((1<<6) / 16)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratransformer.cpp"
              ,0x88);
   }
-  this->m_xSplits = param_5;
-  this->m_threadId = param_3;
-  this->m_numThreads = param_4;
-  if (param_1->m_separate != false) {
-    ImpCameraTransform::update(param_1);
+  this->m_xSplits = xSplits;
+  this->m_threadId = threadId;
+  this->m_numThreads = numThreads;
+  if (camera->m_separate != false) {
+    ImpCameraTransform::update(camera);
   }
   auVar22._0_12_ = ZEXT812(0);
   auVar22._12_4_ = 0;
   auVar23 = ZEXT1664(auVar22);
   this->m_hasPrediction =
-       0.0 < param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-             param_2->v[2] * param_2->v[2];
-  auVar19 = vinsertps_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)param_2->v[1]),0x10);
-  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)param_2->v[2]),0x20);
+       0.0 < prediction->v[0] * prediction->v[0] + prediction->v[1] * prediction->v[1] +
+             prediction->v[2] * prediction->v[2];
+  auVar19 = vinsertps_avx(ZEXT416((uint)prediction->v[0]),ZEXT416((uint)prediction->v[1]),0x10);
+  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)prediction->v[2]),0x20);
   local_58[0] = (__m128)vinsertps_avx(auVar19,auVar22,0x30);
   this->m_predictionSIMD = local_58[0];
-  this->m_depthRange = param_1->m_depthRange;
-  *(undefined8 *)(this->m_cameraPos).v = *(undefined8 *)(param_1->m_position).v;
-  (this->m_cameraPos).v[2] = (param_1->m_position).v[2];
-  (this->m_worldToClip).m[0][0] = (param_1->m_transform).m[0][0];
-  (this->m_worldToClip).m[0][1] = (param_1->m_transform).m[0][1];
-  (this->m_worldToClip).m[0][2] = (param_1->m_transform).m[0][2];
-  (this->m_worldToClip).m[0][3] = (param_1->m_transform).m[0][3];
-  (this->m_worldToClip).m[1][0] = (param_1->m_transform).m[1][0];
-  (this->m_worldToClip).m[1][1] = (param_1->m_transform).m[1][1];
-  (this->m_worldToClip).m[1][2] = (param_1->m_transform).m[1][2];
-  (this->m_worldToClip).m[1][3] = (param_1->m_transform).m[1][3];
-  (this->m_worldToClip).m[2][0] = (param_1->m_transform).m[2][0];
-  (this->m_worldToClip).m[2][1] = (param_1->m_transform).m[2][1];
-  (this->m_worldToClip).m[2][2] = (param_1->m_transform).m[2][2];
-  (this->m_worldToClip).m[2][3] = (param_1->m_transform).m[2][3];
-  (this->m_worldToClip).m[3][0] = (param_1->m_transform).m[3][0];
-  (this->m_worldToClip).m[3][1] = (param_1->m_transform).m[3][1];
-  (this->m_worldToClip).m[3][2] = (param_1->m_transform).m[3][2];
-  (this->m_worldToClip).m[3][3] = (param_1->m_transform).m[3][3];
+  this->m_depthRange = camera->m_depthRange;
+  *(undefined8 *)(this->m_cameraPos).v = *(undefined8 *)(camera->m_position).v;
+  (this->m_cameraPos).v[2] = (camera->m_position).v[2];
+  (this->m_worldToClip).m[0][0] = (camera->m_transform).m[0][0];
+  (this->m_worldToClip).m[0][1] = (camera->m_transform).m[0][1];
+  (this->m_worldToClip).m[0][2] = (camera->m_transform).m[0][2];
+  (this->m_worldToClip).m[0][3] = (camera->m_transform).m[0][3];
+  (this->m_worldToClip).m[1][0] = (camera->m_transform).m[1][0];
+  (this->m_worldToClip).m[1][1] = (camera->m_transform).m[1][1];
+  (this->m_worldToClip).m[1][2] = (camera->m_transform).m[1][2];
+  (this->m_worldToClip).m[1][3] = (camera->m_transform).m[1][3];
+  (this->m_worldToClip).m[2][0] = (camera->m_transform).m[2][0];
+  (this->m_worldToClip).m[2][1] = (camera->m_transform).m[2][1];
+  (this->m_worldToClip).m[2][2] = (camera->m_transform).m[2][2];
+  (this->m_worldToClip).m[2][3] = (camera->m_transform).m[2][3];
+  (this->m_worldToClip).m[3][0] = (camera->m_transform).m[3][0];
+  (this->m_worldToClip).m[3][1] = (camera->m_transform).m[3][1];
+  (this->m_worldToClip).m[3][2] = (camera->m_transform).m[3][2];
+  (this->m_worldToClip).m[3][3] = (camera->m_transform).m[3][3];
   fVar18 = Matrix4x4::det(&this->m_worldToClip);
-  piVar1 = &param_1->m_userPlaneCount;
+  piVar1 = &camera->m_userPlaneCount;
   this->m_flipPortalWinding = fVar18 < auVar23._0_4_;
   this->m_planeCount = *piVar1 + 6;
-  (this->m_worldToClipTranspose).m[0][0] = (param_1->m_transform).m[0][0];
-  (this->m_worldToClipTranspose).m[0][1] = (param_1->m_transform).m[0][1];
-  (this->m_worldToClipTranspose).m[0][2] = (param_1->m_transform).m[0][2];
-  (this->m_worldToClipTranspose).m[0][3] = (param_1->m_transform).m[0][3];
-  (this->m_worldToClipTranspose).m[1][0] = (param_1->m_transform).m[1][0];
-  (this->m_worldToClipTranspose).m[1][1] = (param_1->m_transform).m[1][1];
-  (this->m_worldToClipTranspose).m[1][2] = (param_1->m_transform).m[1][2];
-  (this->m_worldToClipTranspose).m[1][3] = (param_1->m_transform).m[1][3];
-  (this->m_worldToClipTranspose).m[2][0] = (param_1->m_transform).m[2][0];
-  (this->m_worldToClipTranspose).m[2][1] = (param_1->m_transform).m[2][1];
-  (this->m_worldToClipTranspose).m[2][2] = (param_1->m_transform).m[2][2];
-  (this->m_worldToClipTranspose).m[2][3] = (param_1->m_transform).m[2][3];
-  (this->m_worldToClipTranspose).m[3][0] = (param_1->m_transform).m[3][0];
-  (this->m_worldToClipTranspose).m[3][1] = (param_1->m_transform).m[3][1];
-  (this->m_worldToClipTranspose).m[3][2] = (param_1->m_transform).m[3][2];
-  (this->m_worldToClipTranspose).m[3][3] = (param_1->m_transform).m[3][3];
+  (this->m_worldToClipTranspose).m[0][0] = (camera->m_transform).m[0][0];
+  (this->m_worldToClipTranspose).m[0][1] = (camera->m_transform).m[0][1];
+  (this->m_worldToClipTranspose).m[0][2] = (camera->m_transform).m[0][2];
+  (this->m_worldToClipTranspose).m[0][3] = (camera->m_transform).m[0][3];
+  (this->m_worldToClipTranspose).m[1][0] = (camera->m_transform).m[1][0];
+  (this->m_worldToClipTranspose).m[1][1] = (camera->m_transform).m[1][1];
+  (this->m_worldToClipTranspose).m[1][2] = (camera->m_transform).m[1][2];
+  (this->m_worldToClipTranspose).m[1][3] = (camera->m_transform).m[1][3];
+  (this->m_worldToClipTranspose).m[2][0] = (camera->m_transform).m[2][0];
+  (this->m_worldToClipTranspose).m[2][1] = (camera->m_transform).m[2][1];
+  (this->m_worldToClipTranspose).m[2][2] = (camera->m_transform).m[2][2];
+  (this->m_worldToClipTranspose).m[2][3] = (camera->m_transform).m[2][3];
+  (this->m_worldToClipTranspose).m[3][0] = (camera->m_transform).m[3][0];
+  (this->m_worldToClipTranspose).m[3][1] = (camera->m_transform).m[3][1];
+  (this->m_worldToClipTranspose).m[3][2] = (camera->m_transform).m[3][2];
+  (this->m_worldToClipTranspose).m[3][3] = (camera->m_transform).m[3][3];
   Matrix4x4::transpose(&this->m_worldToClipTranspose);
   auVar19 = vinsertps_avx(ZEXT416((uint)(this->m_worldToClip).m[2][0]),
                           ZEXT416((uint)(this->m_worldToClip).m[2][1]),0x10);
@@ -453,7 +453,7 @@ Umbra::Transformer::init
   if (0 < *piVar1) {
     pVVar10 = this->m_frustumPlanes + 6;
     do {
-      puVar2 = (undefined8 *)((longlong)param_1 + (-0xa0 - (longlong)this) + (longlong)pVVar10);
+      puVar2 = (undefined8 *)((longlong)camera + (-0xa0 - (longlong)this) + (longlong)pVVar10);
       uVar5 = puVar2[1];
       *(undefined8 *)pVVar10->v = *puVar2;
       *(undefined8 *)(pVVar10->v + 2) = uVar5;
@@ -461,15 +461,15 @@ Umbra::Transformer::init
       pVVar10 = pVVar10 + 1;
     } while (iVar11 < *piVar1);
   }
-  if (param_5 == 0) {
+  if (xSplits == 0) {
     iVar13 = 1;
     local_res8 = 1;
     iStackX_c = 1;
-    iVar11 = param_4 * param_4;
+    iVar11 = numThreads * numThreads;
     do {
       iVar12 = iVar13 + -2;
       iVar14 = 2;
-      iVar7 = iVar12 * iVar13 - param_4;
+      iVar7 = iVar12 * iVar13 - numThreads;
       do {
         if (((-1 < iVar7) && (iVar7 < iVar11)) &&
            (iVar11 = iVar7, iStackX_c = iVar12, local_res8 = iVar13, iVar7 == 0))
@@ -482,11 +482,11 @@ Umbra::Transformer::init
     } while (iVar13 < 5);
   }
   else {
-    local_res8 = param_4;
-    if (param_5 <= param_4) {
-      local_res8 = param_5;
+    local_res8 = numThreads;
+    if (xSplits <= numThreads) {
+      local_res8 = xSplits;
     }
-    iStackX_c = (local_res8 + -1 + param_4) / local_res8;
+    iStackX_c = (local_res8 + -1 + numThreads) / local_res8;
   }
 LAB_14293a875:
   if (3 < local_res8 - 1U) {
@@ -501,12 +501,12 @@ LAB_14293a875:
   }
   iVar15 = (int)(4 % (longlong)local_res8);
   iVar7 = (int)(4 / (longlong)iStackX_c);
-  iVar11 = param_3 / iStackX_c;
-  iVar13 = param_3 % iStackX_c;
+  iVar11 = threadId / iStackX_c;
+  iVar13 = threadId % iStackX_c;
   iVar12 = iVar11 + 1;
   iVar14 = iVar13 + 1;
-  if ((param_3 + iStackX_c < local_res8 * iStackX_c) &&
-     (iVar12 = iVar11 + 1, param_4 <= param_3 + iStackX_c)) {
+  if ((threadId + iStackX_c < local_res8 * iStackX_c) &&
+     (iVar12 = iVar11 + 1, numThreads <= threadId + iStackX_c)) {
     iVar12 = iVar11 + 2;
   }
   iVar8 = iVar11;
@@ -538,7 +538,7 @@ LAB_14293a875:
 
 // 14293AAF0  init  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbratransformer.cpp:220)
 
-void __thiscall Umbra::Transformer::init(Transformer *this,Vector4 *param_1,int param_2)
+void __thiscall Umbra::Transformer::init(Transformer *this,Vector4 *planes,int numPlanes)
 
 {
   __m128 _Var1;
@@ -553,18 +553,18 @@ void __thiscall Umbra::Transformer::init(Transformer *this,Vector4 *param_1,int 
   this->m_numThreads = 1;
   this->m_threadId = 0;
   this->m_hasPrediction = false;
-  this->m_planeCount = param_2;
+  this->m_planeCount = numPlanes;
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
   *(undefined1 (*) [16])(this->m_predictionSIMD).m128_f32 = auVar7;
-  if (0 < param_2) {
+  if (0 < numPlanes) {
     piVar4 = this->m_planeIndices;
     p_Var5 = (__m128 *)this->m_frustumPlanes;
     p_Var3 = this->m_clipPlanesSIMD;
     do {
-      uVar2 = *(undefined8 *)(p_Var3->m128_i8 + (longlong)param_1 + (-0x1e0 - (longlong)this) + 8);
+      uVar2 = *(undefined8 *)(p_Var3->m128_i8 + (longlong)planes + (-0x1e0 - (longlong)this) + 8);
       *(undefined8 *)((Vector4 *)(p_Var3 + -0x16))->v =
-           *(undefined8 *)(p_Var3->m128_i8 + (longlong)param_1 + (-0x1e0 - (longlong)this));
+           *(undefined8 *)(p_Var3->m128_i8 + (longlong)planes + (-0x1e0 - (longlong)this));
       *(undefined8 *)((longlong)p_Var3 + -0x158) = uVar2;
       *piVar4 = iVar6;
       _Var1 = *p_Var5;
@@ -575,7 +575,7 @@ void __thiscall Umbra::Transformer::init(Transformer *this,Vector4 *param_1,int 
       piVar4 = piVar4 + 1;
       p_Var3[0x16] = _Var1;
       p_Var3 = p_Var3 + 1;
-    } while (iVar6 < param_2);
+    } while (iVar6 < numPlanes);
   }
   (this->m_frustumBoundsMinSIMD).m128_u64[0] = 0xff7fffffff7fffff;
   (this->m_frustumBoundsMinSIMD).m128_u64[1] = 0xff7fffffff7fffff;
@@ -709,8 +709,7 @@ Umbra::Transformer::classifyPlane(Transformer *this,__m128 *__return_storage_ptr
 
 bool __thiscall
 Umbra::Transformer::computeActivePlaneSet
-          (Transformer *this,ActivePlaneSet *param_1,ActivePlaneSet *param_2,__m128 *param_3,
-          __m128 *param_4)
+          (Transformer *this,ActivePlaneSet *result,ActivePlaneSet *planeSet,__m128 *mn,__m128 *mx)
 
 {
   __m128 *p_Var1;
@@ -739,21 +738,21 @@ Umbra::Transformer::computeActivePlaneSet
   local_38 = __security_cookie ^ (ulonglong)(afStack_a0 + 2);
   iVar18 = this->m_planeCount;
   piVar13 = this->m_planeIndices;
-  if (param_2 != (ActivePlaneSet *)0x0) {
-    iVar18 = param_2->numPlanes;
-    piVar13 = param_2->planeTable;
+  if (planeSet != (ActivePlaneSet *)0x0) {
+    iVar18 = planeSet->numPlanes;
+    piVar13 = planeSet->planeTable;
   }
   uVar12 = 0;
   lVar16 = (longlong)iVar18;
   if (0 < iVar18) {
-    uVar3 = param_3->m128_u32[0];
-    uVar4 = param_3->m128_u32[1];
-    uVar5 = param_3->m128_u32[2];
-    uVar6 = param_3->m128_u32[3];
-    uVar7 = param_4->m128_u32[0];
-    uVar8 = param_4->m128_u32[1];
-    uVar9 = param_4->m128_u32[2];
-    uVar10 = param_4->m128_u32[3];
+    uVar3 = mn->m128_u32[0];
+    uVar4 = mn->m128_u32[1];
+    uVar5 = mn->m128_u32[2];
+    uVar6 = mn->m128_u32[3];
+    uVar7 = mx->m128_u32[0];
+    uVar8 = mx->m128_u32[1];
+    uVar9 = mx->m128_u32[2];
+    uVar10 = mx->m128_u32[3];
     uVar14 = uVar12;
     uVar19 = uVar12;
     do {
@@ -782,7 +781,7 @@ Umbra::Transformer::computeActivePlaneSet
   }
   uVar14 = uVar12;
   if (3 < lVar16) {
-    piVar11 = param_1->planeTable;
+    piVar11 = result->planeTable;
     lVar17 = (lVar16 - 4U >> 2) + 1;
     piVar15 = piVar13 + 2;
     uVar14 = lVar17 * 4;
@@ -815,7 +814,7 @@ Umbra::Transformer::computeActivePlaneSet
   if ((longlong)uVar14 < lVar16) {
     piVar11 = piVar13 + uVar14;
     lVar16 = lVar16 - uVar14;
-    piVar15 = param_1->planeTable + iVar18;
+    piVar15 = result->planeTable + iVar18;
     do {
       if (*(float *)((longlong)piVar11 + (longlong)afStack_a0 + (8 - (longlong)piVar13)) <= 0.0) {
         uVar12 = (ulonglong)((int)uVar12 + 1);
@@ -827,7 +826,7 @@ Umbra::Transformer::computeActivePlaneSet
       lVar16 = lVar16 + -1;
     } while (lVar16 != 0);
   }
-  param_1->numPlanes = iVar18;
+  result->numPlanes = iVar18;
   return 0 < iVar18;
 }
 
@@ -839,7 +838,7 @@ Umbra::Transformer::computeActivePlaneSet
 
 bool __thiscall
 Umbra::Transformer::frustumTestBoundsFully
-          (Transformer *this,ActivePlaneSet *param_1,__m128 *param_2,__m128 *param_3)
+          (Transformer *this,ActivePlaneSet *planeSet,__m128 *mn,__m128 *mx)
 
 {
   int *piVar1;
@@ -872,20 +871,20 @@ Umbra::Transformer::frustumTestBoundsFully
   uVar16 = this->m_planeCount;
   piVar17 = this->m_planeIndices;
   auVar26 = ZEXT1664(___xmm_3f8000003f8000003f8000003f800000);
-  if (param_1 != (ActivePlaneSet *)0x0) {
-    uVar16 = param_1->numPlanes;
-    piVar17 = param_1->planeTable;
+  if (planeSet != (ActivePlaneSet *)0x0) {
+    uVar16 = planeSet->numPlanes;
+    piVar17 = planeSet->planeTable;
   }
   if (3 < (int)uVar16) {
     uVar15 = (ulonglong)(uVar16 >> 2);
-    uVar6 = param_2->m128_u32[0];
-    uVar7 = param_2->m128_u32[1];
-    uVar8 = param_2->m128_u32[2];
-    uVar9 = param_2->m128_u32[3];
-    uVar10 = param_3->m128_u32[0];
-    uVar11 = param_3->m128_u32[1];
-    uVar12 = param_3->m128_u32[2];
-    uVar13 = param_3->m128_u32[3];
+    uVar6 = mn->m128_u32[0];
+    uVar7 = mn->m128_u32[1];
+    uVar8 = mn->m128_u32[2];
+    uVar9 = mn->m128_u32[3];
+    uVar10 = mx->m128_u32[0];
+    uVar11 = mx->m128_u32[1];
+    uVar12 = mx->m128_u32[2];
+    uVar13 = mx->m128_u32[3];
     uVar16 = uVar16 + (uVar16 >> 2) * -4;
     do {
       iVar14 = *piVar17;
@@ -981,17 +980,17 @@ Umbra::Transformer::frustumTestBoundsFully
         p_Var4 = this->m_clipPlaneClass + iVar14;
         p_Var5 = this->m_clipPlanesSIMD + iVar14;
         auVar22._0_4_ =
-             (float)(p_Var4->m128_u32[0] & param_2->m128_u32[0] |
-                    ~p_Var4->m128_u32[0] & param_3->m128_u32[0]) * p_Var5->m128_f32[0];
+             (float)(p_Var4->m128_u32[0] & mn->m128_u32[0] | ~p_Var4->m128_u32[0] & mx->m128_u32[0])
+             * p_Var5->m128_f32[0];
         auVar22._4_4_ =
-             (float)(p_Var4->m128_u32[1] & param_2->m128_u32[1] |
-                    ~p_Var4->m128_u32[1] & param_3->m128_u32[1]) * p_Var5->m128_f32[1];
+             (float)(p_Var4->m128_u32[1] & mn->m128_u32[1] | ~p_Var4->m128_u32[1] & mx->m128_u32[1])
+             * p_Var5->m128_f32[1];
         auVar22._8_4_ =
-             (float)(p_Var4->m128_u32[2] & param_2->m128_u32[2] |
-                    ~p_Var4->m128_u32[2] & param_3->m128_u32[2]) * p_Var5->m128_f32[2];
+             (float)(p_Var4->m128_u32[2] & mn->m128_u32[2] | ~p_Var4->m128_u32[2] & mx->m128_u32[2])
+             * p_Var5->m128_f32[2];
         auVar22._12_4_ =
-             (float)(p_Var4->m128_u32[3] & param_2->m128_u32[3] |
-                    ~p_Var4->m128_u32[3] & param_3->m128_u32[3]) * p_Var5->m128_f32[3];
+             (float)(p_Var4->m128_u32[3] & mn->m128_u32[3] | ~p_Var4->m128_u32[3] & mx->m128_u32[3])
+             * p_Var5->m128_f32[3];
         auVar19 = vhaddps_avx(auVar22,auVar22);
         auVar19 = vhaddps_avx(auVar19,auVar19);
         auVar18 = vminps_avx(auVar18,auVar19);
@@ -1001,17 +1000,17 @@ Umbra::Transformer::frustumTestBoundsFully
       p_Var4 = this->m_clipPlaneClass + iVar14;
       p_Var5 = this->m_clipPlanesSIMD + iVar14;
       auVar23._0_4_ =
-           (float)(p_Var4->m128_u32[0] & param_2->m128_u32[0] |
-                  ~p_Var4->m128_u32[0] & param_3->m128_u32[0]) * p_Var5->m128_f32[0];
+           (float)(p_Var4->m128_u32[0] & mn->m128_u32[0] | ~p_Var4->m128_u32[0] & mx->m128_u32[0]) *
+           p_Var5->m128_f32[0];
       auVar23._4_4_ =
-           (float)(p_Var4->m128_u32[1] & param_2->m128_u32[1] |
-                  ~p_Var4->m128_u32[1] & param_3->m128_u32[1]) * p_Var5->m128_f32[1];
+           (float)(p_Var4->m128_u32[1] & mn->m128_u32[1] | ~p_Var4->m128_u32[1] & mx->m128_u32[1]) *
+           p_Var5->m128_f32[1];
       auVar23._8_4_ =
-           (float)(p_Var4->m128_u32[2] & param_2->m128_u32[2] |
-                  ~p_Var4->m128_u32[2] & param_3->m128_u32[2]) * p_Var5->m128_f32[2];
+           (float)(p_Var4->m128_u32[2] & mn->m128_u32[2] | ~p_Var4->m128_u32[2] & mx->m128_u32[2]) *
+           p_Var5->m128_f32[2];
       auVar23._12_4_ =
-           (float)(p_Var4->m128_u32[3] & param_2->m128_u32[3] |
-                  ~p_Var4->m128_u32[3] & param_3->m128_u32[3]) * p_Var5->m128_f32[3];
+           (float)(p_Var4->m128_u32[3] & mn->m128_u32[3] | ~p_Var4->m128_u32[3] & mx->m128_u32[3]) *
+           p_Var5->m128_f32[3];
       auVar19 = vhaddps_avx(auVar23,auVar23);
       auVar19 = vhaddps_avx(auVar19,auVar19);
       auVar18 = vminps_avx(auVar18,auVar19);
@@ -1019,17 +1018,17 @@ Umbra::Transformer::frustumTestBoundsFully
     p_Var4 = this->m_clipPlaneClass + *piVar17;
     p_Var5 = this->m_clipPlanesSIMD + *piVar17;
     auVar24._0_4_ =
-         (float)(p_Var4->m128_u32[0] & param_2->m128_u32[0] |
-                ~p_Var4->m128_u32[0] & param_3->m128_u32[0]) * p_Var5->m128_f32[0];
+         (float)(p_Var4->m128_u32[0] & mn->m128_u32[0] | ~p_Var4->m128_u32[0] & mx->m128_u32[0]) *
+         p_Var5->m128_f32[0];
     auVar24._4_4_ =
-         (float)(p_Var4->m128_u32[1] & param_2->m128_u32[1] |
-                ~p_Var4->m128_u32[1] & param_3->m128_u32[1]) * p_Var5->m128_f32[1];
+         (float)(p_Var4->m128_u32[1] & mn->m128_u32[1] | ~p_Var4->m128_u32[1] & mx->m128_u32[1]) *
+         p_Var5->m128_f32[1];
     auVar24._8_4_ =
-         (float)(p_Var4->m128_u32[2] & param_2->m128_u32[2] |
-                ~p_Var4->m128_u32[2] & param_3->m128_u32[2]) * p_Var5->m128_f32[2];
+         (float)(p_Var4->m128_u32[2] & mn->m128_u32[2] | ~p_Var4->m128_u32[2] & mx->m128_u32[2]) *
+         p_Var5->m128_f32[2];
     auVar24._12_4_ =
-         (float)(p_Var4->m128_u32[3] & param_2->m128_u32[3] |
-                ~p_Var4->m128_u32[3] & param_3->m128_u32[3]) * p_Var5->m128_f32[3];
+         (float)(p_Var4->m128_u32[3] & mn->m128_u32[3] | ~p_Var4->m128_u32[3] & mx->m128_u32[3]) *
+         p_Var5->m128_f32[3];
     auVar19 = vhaddps_avx(auVar24,auVar24);
     auVar19 = vhaddps_avx(auVar19,auVar19);
     auVar18 = vminps_avx(auVar18,auVar19);
@@ -1046,19 +1045,18 @@ LAB_142939f55:
 // 14293B1B0  transformClipXYToRaster  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbratransformer.cpp:375)
 
 Vector2i __thiscall
-Umbra::Transformer::transformClipXYToRaster(Transformer *this,Vector2 *param_1,bool param_2)
+Umbra::Transformer::transformClipXYToRaster(Transformer *this,Vector2 *clipXY,bool roundUp)
 
 {
   float fVar1;
   undefined7 in_register_00000081;
   byte in_R9B;
   
-  fVar1 = *(float *)(CONCAT71(in_register_00000081,param_2) + 4);
-  param_1->v[0] =
-       (float)(int)((*(float *)CONCAT71(in_register_00000081,param_2) + 1.0) * 32.0 + (float)in_R9B)
-  ;
-  param_1->v[1] = (float)(int)((fVar1 + 1.0) * 32.0 + (float)in_R9B);
-  return (Vector2i)param_1;
+  fVar1 = *(float *)(CONCAT71(in_register_00000081,roundUp) + 4);
+  clipXY->v[0] = (float)(int)((*(float *)CONCAT71(in_register_00000081,roundUp) + 1.0) * 32.0 +
+                             (float)in_R9B);
+  clipXY->v[1] = (float)(int)((fVar1 + 1.0) * 32.0 + (float)in_R9B);
+  return (Vector2i)clipXY;
 }
 
 
@@ -1075,8 +1073,8 @@ Umbra::Transformer::transformClipXYToRaster(Transformer *this,Vector2 *param_1,b
 
 void __thiscall
 Umbra::Transformer::frustumShrinkBox
-          (Transformer *this,ActivePlaneSet *param_1,__m128 *param_2,__m128 *param_3,__m128 *param_4
-          ,__m128 *param_5)
+          (Transformer *this,ActivePlaneSet *planeSet,__m128 *mn,__m128 *mx,__m128 *mnOut,
+          __m128 *mxOut)
 
 {
   int *piVar1;
@@ -1152,16 +1150,16 @@ Umbra::Transformer::frustumShrinkBox
     iVar9 = this->m_planeCount;
     piVar10 = this->m_planeIndices;
     local_28 = in_ZMM6._0_16_;
-    if (param_1 != (ActivePlaneSet *)0x0) {
-      iVar9 = param_1->numPlanes;
-      piVar10 = param_1->planeTable;
+    if (planeSet != (ActivePlaneSet *)0x0) {
+      iVar9 = planeSet->numPlanes;
+      piVar10 = planeSet->planeTable;
     }
     for (; (0 < iVar9 && (*piVar10 < 2)); piVar10 = piVar10 + 1) {
       iVar9 = iVar9 + -1;
     }
-    _Var32.m128_f32 = (float  [4])vmaxps_avx(*param_2,this->m_frustumBoundsMinSIMD);
-    *param_2 = _Var32;
-    local_ba8.m128_f32 = (float  [4])vminps_avx(*param_3,this->m_frustumBoundsMaxSIMD);
+    _Var32.m128_f32 = (float  [4])vmaxps_avx(*mn,this->m_frustumBoundsMinSIMD);
+    *mn = _Var32;
+    local_ba8.m128_f32 = (float  [4])vminps_avx(*mx,this->m_frustumBoundsMaxSIMD);
     uVar34 = local_ba8.m128_u32[0];
     uVar35 = local_ba8.m128_u32[1];
     uVar36 = local_ba8.m128_u32[2];
@@ -1171,9 +1169,9 @@ Umbra::Transformer::frustumShrinkBox
     uVar16 = SIMDMaskABAA.m128_u32[2];
     uVar3 = SIMDMaskABAA.m128_u32[3];
                     /* WARNING: Store size is inaccurate */
-    *(__m128 *)param_3->m128_f32 = local_ba8;
+    *(__m128 *)mx->m128_f32 = local_ba8;
                     /* WARNING: Load size is inaccurate */
-    local_c18 = *(__m128 *)param_2->m128_f32;
+    local_c18 = *(__m128 *)mn->m128_f32;
     uVar4 = local_c18.m128_u32[0];
     uVar5 = local_c18.m128_u32[1];
     uVar6 = local_c18.m128_u32[2];
@@ -1321,16 +1319,16 @@ Umbra::Transformer::frustumShrinkBox
       _Var30 = local_c18;
       _Var32 = local_ba8;
     }
-    *param_4 = _Var30;
-    *param_5 = _Var32;
+    *mnOut = _Var30;
+    *mxOut = _Var32;
   }
   else {
-    uVar8 = param_2->m128_u64[1];
-    param_4->m128_u64[0] = param_2->m128_u64[0];
-    param_4->m128_u64[1] = uVar8;
-    uVar8 = param_3->m128_u64[1];
-    param_5->m128_u64[0] = param_3->m128_u64[0];
-    param_5->m128_u64[1] = uVar8;
+    uVar8 = mn->m128_u64[1];
+    mnOut->m128_u64[0] = mn->m128_u64[0];
+    mnOut->m128_u64[1] = uVar8;
+    uVar8 = mx->m128_u64[1];
+    mxOut->m128_u64[0] = mx->m128_u64[0];
+    mxOut->m128_u64[1] = uVar8;
   }
   return;
 }

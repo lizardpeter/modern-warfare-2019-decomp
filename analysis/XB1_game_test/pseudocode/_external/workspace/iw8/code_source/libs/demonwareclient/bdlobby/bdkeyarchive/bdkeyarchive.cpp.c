@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdKeyArchive * __thiscall
-bdKeyArchive::bdKeyArchive(bdKeyArchive *this,bdRemoteTaskManager *param_1)
+bdKeyArchive::bdKeyArchive(bdKeyArchive *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -30,8 +30,8 @@ void __thiscall bdKeyArchive::~bdKeyArchive(bdKeyArchive *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdKeyArchive::write(bdKeyArchive *this,ulong64 param_1,ushort param_2,bdKeyValuePair *param_3,
-                   uint param_4)
+bdKeyArchive::write(bdKeyArchive *this,ulong64 entityID,ushort category,
+                   bdKeyValuePair *keyValuePairs,uint numValues)
 
 {
   char cVar1;
@@ -51,8 +51,8 @@ bdKeyArchive::write(bdKeyArchive *this,ulong64 param_1,ushort param_2,bdKeyValue
   int local_54;
   
   uVar6 = 0;
-  *(undefined8 *)param_1 = 0;
-  uVar7 = (undefined7)(CONCAT62(in_register_00000082,param_2) >> 8);
+  *(undefined8 *)entityID = 0;
+  uVar7 = (undefined7)(CONCAT62(in_register_00000082,category) >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'\x0f','\x01',0x400,0xffff);
   cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,8,CONCAT71(uVar7,1));
   if (cVar1 != '\0') {
@@ -60,7 +60,7 @@ bdKeyArchive::write(bdKeyArchive *this,ulong64 param_1,ushort param_2,bdKeyValue
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,CONCAT62(in_register_00000082,param_2));
+      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,CONCAT62(in_register_00000082,category));
       local_68 = true;
       if (bVar2) goto LAB_1436d4dff;
     }
@@ -73,7 +73,7 @@ LAB_1436d4dff:
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt16(local_60.m_ptr,(ushort)param_3);
+      bVar2 = bdByteBuffer::writeUInt16(local_60.m_ptr,(ushort)keyValuePairs);
       local_68 = true;
       if (bVar2) goto LAB_1436d4e3d;
     }
@@ -81,12 +81,12 @@ LAB_1436d4dff:
   }
 LAB_1436d4e3d:
   if (in_stack_00000030 != 0) {
-    pcVar4 = (char *)(CONCAT44(in_stack_0000002c,param_4) + 0x20);
+    pcVar4 = (char *)(CONCAT44(in_stack_0000002c,numValues) + 0x20);
     do {
       if ((*(longlong *)(pcVar4 + 8) != 0) || (*pcVar4 != '\x01')) {
         bdBufferParams::addSerializable
                   ((bdBufferParams *)local_78,
-                   (bdSerializable *)(uVar6 * 0x40 + 0x10 + CONCAT44(in_stack_0000002c,param_4)));
+                   (bdSerializable *)(uVar6 * 0x40 + 0x10 + CONCAT44(in_stack_0000002c,numValues)));
       }
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
@@ -94,7 +94,7 @@ LAB_1436d4e3d:
     } while (uVar5 < in_stack_00000030);
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityID,
                      (bdTaskParams *)local_78);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","key archive",
@@ -102,7 +102,7 @@ LAB_1436d4e3d:
                  ,"bdKeyArchive::write",0x3b,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityID;
 }
 
 
@@ -111,8 +111,8 @@ LAB_1436d4e3d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdKeyArchive::read(bdKeyArchive *this,ulong64 param_1,ushort param_2,bool param_3,
-                  bdKeyValuePair *param_4,uint param_5)
+bdKeyArchive::read(bdKeyArchive *this,ulong64 entityID,ushort category,bool readDedicated,
+                  bdKeyValuePair *keyValuePairs,uint numValues)
 
 {
   bdTaskResult *pbVar1;
@@ -128,8 +128,8 @@ bdKeyArchive::read(bdKeyArchive *this,ulong64 param_1,ushort param_2,bool param_
   uint in_stack_00000038;
   bdTaskParams local_78;
   
-  *(undefined8 *)param_1 = 0;
-  uVar7 = (undefined7)(CONCAT62(in_register_00000082,param_2) >> 8);
+  *(undefined8 *)entityID = 0;
+  uVar7 = (undefined7)(CONCAT62(in_register_00000082,category) >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x0f','\x02',0x400,0xffff);
   cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar7,1));
   if (cVar2 != '\0') {
@@ -138,7 +138,8 @@ bdKeyArchive::read(bdKeyArchive *this,ulong64 param_1,ushort param_2,bool param_
     }
     if ((char)local_78._padding_ != '\0') {
       bVar3 = bdByteBuffer::writeUInt64
-                        ((bdByteBuffer *)local_78._padding_,CONCAT62(in_register_00000082,param_2));
+                        ((bdByteBuffer *)local_78._padding_,CONCAT62(in_register_00000082,category))
+      ;
       local_78._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436d43b1;
     }
@@ -153,7 +154,7 @@ LAB_1436d43b1:
     if ((char)local_78._padding_ != '\0') {
       bVar3 = bdByteBuffer::writeUInt16
                         ((bdByteBuffer *)local_78._padding_,
-                         (ushort)CONCAT71(in_register_00000089,param_3));
+                         (ushort)CONCAT71(in_register_00000089,readDedicated));
       local_78._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436d43ef;
     }
@@ -166,7 +167,7 @@ LAB_1436d43ef:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,param_4._0_1_);
+      bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,keyValuePairs._0_1_);
       local_78._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436d442e;
     }
@@ -174,7 +175,7 @@ LAB_1436d43ef:
   }
 LAB_1436d442e:
   if (in_stack_00000038 != 0) {
-    puVar5 = (ushort *)&((bdTaskResult *)CONCAT44(in_stack_00000034,param_5))[1].field_0x2;
+    puVar5 = (ushort *)&((bdTaskResult *)CONCAT44(in_stack_00000034,numValues))[1].field_0x2;
     uVar6 = (ulonglong)in_stack_00000038;
     do {
       cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,2,1);
@@ -195,7 +196,7 @@ LAB_1436d447d:
     } while (uVar6 != 0);
   }
   if ((local_78.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_stack_00000034,param_5),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_stack_00000034,numValues),
      local_78.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -206,14 +207,14 @@ LAB_1436d447d:
   }
   local_78.m_taskResults = pbVar1;
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityID,&local_78);
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","key archive",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdkeyarchive\\bdkeyarchive.cpp"
                  ,"bdKeyArchive::read",0x5e,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityID;
 }
 
 
@@ -223,8 +224,8 @@ LAB_1436d447d:
 
 bdReference<bdRemoteTask> __thiscall
 bdKeyArchive::readAll
-          (bdKeyArchive *this,ulong64 param_1,ushort param_2,bool param_3,bdKeyValuePair *param_4,
-          uint param_5)
+          (bdKeyArchive *this,ulong64 entityID,ushort category,bool readDedicated,
+          bdKeyValuePair *keyValuePairs,uint numValues)
 
 {
   char cVar1;
@@ -236,8 +237,8 @@ bdKeyArchive::readAll
   undefined4 in_stack_00000034;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  uVar4 = (undefined7)(CONCAT62(in_register_00000082,param_2) >> 8);
+  *(undefined8 *)entityID = 0;
+  uVar4 = (undefined7)(CONCAT62(in_register_00000082,category) >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x0f','\x03',0x400,0xffff);
   cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
@@ -246,7 +247,8 @@ bdKeyArchive::readAll
     }
     if ((char)local_68._padding_ != '\0') {
       bVar2 = bdByteBuffer::writeUInt64
-                        ((bdByteBuffer *)local_68._padding_,CONCAT62(in_register_00000082,param_2));
+                        ((bdByteBuffer *)local_68._padding_,CONCAT62(in_register_00000082,category))
+      ;
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436d469d;
     }
@@ -261,7 +263,7 @@ LAB_1436d469d:
     if ((char)local_68._padding_ != '\0') {
       bVar2 = bdByteBuffer::writeUInt16
                         ((bdByteBuffer *)local_68._padding_,
-                         (ushort)CONCAT71(in_register_00000089,param_3));
+                         (ushort)CONCAT71(in_register_00000089,readDedicated));
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436d46db;
     }
@@ -274,7 +276,7 @@ LAB_1436d46db:
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_68._padding_,param_4._0_1_);
+      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_68._padding_,keyValuePairs._0_1_);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436d471a;
     }
@@ -283,7 +285,7 @@ LAB_1436d46db:
 LAB_1436d471a:
   if ((local_68.m_taskResults == (bdTaskResult *)0x0) &&
      (local_68.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_68.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_00000034,param_5);
+    local_68.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_00000034,numValues);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -293,14 +295,14 @@ LAB_1436d471a:
     local_68._padding_._0_1_ = '\0';
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityID,&local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","key archive",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdkeyarchive\\bdkeyarchive.cpp"
                  ,"bdKeyArchive::readAll",0x7c,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityID;
 }
 
 
@@ -310,8 +312,9 @@ LAB_1436d471a:
 
 bdReference<bdRemoteTask> __thiscall
 bdKeyArchive::readMultipleEntityIDs
-          (bdKeyArchive *this,ulong64 *param_1,uint param_2,ushort param_3,bool param_4,
-          ushort *param_5,uint param_6,bdEntityIDKeyArchiveMap **param_7)
+          (bdKeyArchive *this,ulong64 *entityIDs,uint numEntityIDs,ushort category,
+          bool readDedicated,ushort *keysToRead,uint numKeysToRead,
+          bdEntityIDKeyArchiveMap **entityIDKeyArchiveMaps)
 
 {
   longlong *plVar1;
@@ -321,10 +324,10 @@ bdKeyArchive::readMultipleEntityIDs
   bdLobbyErrorCode bVar5;
   ulong64 *puVar6;
   ushort *puVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  uint u;
+  ulonglong uVar8;
   undefined4 in_register_00000084;
-  undefined7 uVar10;
+  undefined7 uVar9;
   undefined6 in_register_0000008a;
   undefined1 in_stack_00000029;
   undefined4 in_stack_0000003c;
@@ -333,27 +336,27 @@ bdKeyArchive::readMultipleEntityIDs
   undefined8 local_78;
   bdTaskParams local_68;
   
-  puVar6 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
+  puVar6 = (ulong64 *)CONCAT44(in_register_00000084,numEntityIDs);
   local_78 = 0xfffffffffffffffe;
-  uVar9 = CONCAT62(in_register_0000008a,param_3) & 0xffffffff;
-  *param_1 = 0;
-  uVar10 = (undefined7)((ulonglong)puVar6 >> 8);
+  uVar8 = CONCAT62(in_register_0000008a,category) & 0xffffffff;
+  *entityIDs = 0;
+  uVar9 = (undefined7)((ulonglong)puVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x0f','\x05',0x400,0xffff);
-  cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar10,1));
-  uVar8 = (uint)CONCAT62(in_register_0000008a,param_3);
+  cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar9,1));
+  u = (uint)CONCAT62(in_register_0000008a,category);
   if (cVar3 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,uVar8);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,u);
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_1436d4926;
     }
     local_68._padding_._0_1_ = '\0';
   }
 LAB_1436d4926:
-  if (uVar8 != 0) {
+  if (u != 0) {
     do {
       cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,8,1);
       if (cVar3 != '\0') {
@@ -369,8 +372,8 @@ LAB_1436d4926:
       }
 LAB_1436d496b:
       puVar6 = puVar6 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,2,1);
   if (cVar3 != '\0') {
@@ -378,7 +381,7 @@ LAB_1436d496b:
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_68._padding_,_param_4);
+      bVar4 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_68._padding_,_readDedicated);
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_1436d49b4;
     }
@@ -391,7 +394,7 @@ LAB_1436d49b4:
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeBool((bdByteBuffer *)local_68._padding_,param_5._0_1_);
+      bVar4 = bdByteBuffer::writeBool((bdByteBuffer *)local_68._padding_,keysToRead._0_1_);
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_1436d49f3;
     }
@@ -399,21 +402,22 @@ LAB_1436d49b4:
   }
 LAB_1436d49f3:
   cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,4,1);
-  uVar9 = (ulonglong)param_7 & 0xffffffff;
+  uVar8 = (ulonglong)entityIDKeyArchiveMaps & 0xffffffff;
   if (cVar3 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,(uint)param_7);
+      bVar4 = bdByteBuffer::writeUInt32
+                        ((bdByteBuffer *)local_68._padding_,(uint)entityIDKeyArchiveMaps);
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_1436d4a33;
     }
     local_68._padding_._0_1_ = '\0';
   }
 LAB_1436d4a33:
-  if ((uint)param_7 != 0) {
-    puVar7 = (ushort *)CONCAT44(in_stack_0000003c,param_6);
+  if ((uint)entityIDKeyArchiveMaps != 0) {
+    puVar7 = (ushort *)CONCAT44(in_stack_0000003c,numKeysToRead);
     do {
       cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,2,1);
       if (cVar3 != '\0') {
@@ -429,8 +433,8 @@ LAB_1436d4a33:
       }
 LAB_1436d4a79:
       puVar7 = puVar7 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   if ((char)local_68._padding_ == '\0') {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -455,9 +459,9 @@ LAB_1436d4a79:
        ((bdByteBuffer *)local_68._padding_ != (bdByteBuffer *)0x0)) &&
       (*(uchar **)(local_68._padding_ + 0x18) != (uchar *)0x0)))) {
     bVar5 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_80);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityIDs,&local_80);
     if (bVar5 == BD_NO_ERROR) {
-      bdRemoteTask::setTaskResultList((bdRemoteTask *)*param_1,in_stack_00000048,uVar8);
+      bdRemoteTask::setTaskResultList((bdRemoteTask *)*entityIDs,in_stack_00000048,u);
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","key archive",
@@ -485,7 +489,7 @@ LAB_1436d4a79:
     }
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityIDs;
 }
 
 
@@ -495,15 +499,16 @@ LAB_1436d4a79:
 
 bdReference<bdRemoteTask> __thiscall
 bdKeyArchive::writeMultipleEntityIDs
-          (bdKeyArchive *this,ulong64 *param_1,bdKeyValuePair *param_2,uint param_3,ushort param_4)
+          (bdKeyArchive *this,ulong64 *entityIDs,bdKeyValuePair *keyValuePairs,uint numItems,
+          ushort category)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
-  bdKeyValuePair *pbVar4;
-  ulonglong uVar5;
-  undefined7 uVar6;
+  bdKeyValuePair *keyValuePair;
+  ulonglong uVar4;
+  undefined7 uVar5;
   undefined4 in_register_0000008c;
   undefined2 in_stack_0000002a;
   ushort in_stack_00000030;
@@ -516,36 +521,36 @@ bdKeyArchive::writeMultipleEntityIDs
   undefined1 local_58 [48];
   bdReferencable local_28;
   
-  pbVar4 = (bdKeyValuePair *)CONCAT44(in_register_0000008c,param_3);
+  keyValuePair = (bdKeyValuePair *)CONCAT44(in_register_0000008c,numItems);
   local_68 = 0xfffffffffffffffe;
-  *param_1 = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  *entityIDs = 0;
+  uVar5 = (undefined7)((ulonglong)keyValuePairs >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_b8,'\x0f','\x06',0x400,0xffff);
-  cVar1 = (**(code **)(local_b8._0_8_ + 8))(local_b8,4,CONCAT71(uVar6,1));
-  uVar5 = (ulonglong)_param_4;
+  cVar1 = (**(code **)(local_b8._0_8_ + 8))(local_b8,4,CONCAT71(uVar5,1));
+  uVar4 = (ulonglong)_category;
   if (cVar1 != '\0') {
     if (local_98 != false) {
       local_94 = local_94 + -1;
     }
     if (local_a8 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_a0.m_ptr,_param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_a0.m_ptr,_category);
       local_a8 = true;
       if (bVar2) goto LAB_1436d51d3;
     }
     local_a8 = false;
   }
 LAB_1436d51d3:
-  if (_param_4 != 0) {
+  if (_category != 0) {
     do {
       bdEntityIDKeyValueTriplet::bdEntityIDKeyValueTriplet
-                ((bdEntityIDKeyValueTriplet *)local_58,*(ulong64 *)param_2,pbVar4);
+                ((bdEntityIDKeyValueTriplet *)local_58,*(ulong64 *)keyValuePairs,keyValuePair);
       bdBufferParams::addSerializable((bdBufferParams *)local_b8,(bdSerializable *)local_58);
       bdSerializable::~bdSerializable((bdSerializable *)(local_58 + 0x10));
       bdReferencable::~bdReferencable(&local_28);
-      pbVar4 = pbVar4 + 1;
-      param_2 = (bdKeyValuePair *)&param_2->field_0x8;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      keyValuePair = keyValuePair + 1;
+      keyValuePairs = (bdKeyValuePair *)&keyValuePairs->field_0x8;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   cVar1 = (**(code **)(local_b8._0_8_ + 8))(local_b8,2,1);
   if (cVar1 != '\0') {
@@ -561,7 +566,7 @@ LAB_1436d51d3:
   }
 LAB_1436d525a:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityIDs,
                      (bdTaskParams *)local_b8);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","key archive",
@@ -569,7 +574,7 @@ LAB_1436d525a:
                  ,"bdKeyArchive::writeMultipleEntityIDs",0xd5,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_b8);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityIDs;
 }
 
 
@@ -579,17 +584,17 @@ LAB_1436d525a:
 
 bdReference<bdRemoteTask> __thiscall
 bdKeyArchive::writeMultipleEntityIDs
-          (bdKeyArchive *this,bdEntityIDKeyValueTriplet *param_1,uint param_2,ushort param_3)
+          (bdKeyArchive *this,bdEntityIDKeyValueTriplet *triplets,uint numTriplets,ushort category)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
-  bdSerializable *pbVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  bdSerializable *param;
+  uint u;
+  ulonglong uVar4;
   undefined4 in_register_00000084;
-  undefined7 uVar7;
+  undefined7 uVar5;
   undefined6 in_register_0000008a;
   ushort in_stack_00000028;
   undefined1 local_68 [16];
@@ -598,31 +603,31 @@ bdKeyArchive::writeMultipleEntityIDs
   bool local_48;
   int local_44;
   
-  pbVar4 = (bdSerializable *)CONCAT44(in_register_00000084,param_2);
-  uVar6 = CONCAT62(in_register_0000008a,param_3) & 0xffffffff;
-  *(undefined8 *)param_1 = 0;
-  uVar7 = (undefined7)((ulonglong)pbVar4 >> 8);
+  param = (bdSerializable *)CONCAT44(in_register_00000084,numTriplets);
+  uVar4 = CONCAT62(in_register_0000008a,category) & 0xffffffff;
+  *(undefined8 *)triplets = 0;
+  uVar5 = (undefined7)((ulonglong)param >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x0f','\x06',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
-  uVar5 = (uint)CONCAT62(in_register_0000008a,param_3);
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
+  u = (uint)CONCAT62(in_register_0000008a,category);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,uVar5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,u);
       local_58 = true;
       if (bVar2) goto LAB_1436d4ffb;
     }
     local_58 = false;
   }
 LAB_1436d4ffb:
-  if (uVar5 != 0) {
+  if (u != 0) {
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_68,pbVar4);
-      pbVar4 = pbVar4 + 2;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_68,param);
+      param = param + 2;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,2,1);
   if (cVar1 != '\0') {
@@ -638,7 +643,7 @@ LAB_1436d4ffb:
   }
 LAB_1436d5054:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)triplets,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","key archive",
@@ -646,7 +651,7 @@ LAB_1436d5054:
                  ,"bdKeyArchive::writeMultipleEntityIDs",0xf3,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)triplets;
 }
 
 

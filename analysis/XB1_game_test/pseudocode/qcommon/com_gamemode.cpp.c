@@ -26,10 +26,10 @@ void __cdecl Com_GameMode_Init(void)
 // 140F60A50  Com_GameMode_SupportsFeature_Internal  (qcommon/com_gamemode.cpp:457)
 
 bool __cdecl
-Com_GameMode_SupportsFeature_Internal(Com_GameMode_Feature param_1,GameModeType param_2)
+Com_GameMode_SupportsFeature_Internal(Com_GameMode_Feature featureType,GameModeType gameMode)
 
 {
-  if (WEAPON_DISABLE_FIRST_RAISE < param_1) {
+  if (WEAPON_DISABLE_FIRST_RAISE < featureType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,
@@ -37,7 +37,7 @@ Com_GameMode_SupportsFeature_Internal(Com_GameMode_Feature param_1,GameModeType 
                        "featureType doesn\'t index Com_GameMode_Feature::COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (CP < param_2) {
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,
@@ -46,16 +46,16 @@ Com_GameMode_SupportsFeature_Internal(Com_GameMode_Feature param_1,GameModeType 
                        "gameModeIndex doesn\'t index ARRAY_COUNT( S_GAME_MODE_FEATURE_BITS )\n\t%i not in [0, %i)"
                       );
   }
-  return (S_GAME_MODE_FEATURE_BITS[param_2] & S_COM_GAMEMODE_FEATURESUPPORT[param_1]) != 0;
+  return (S_GAME_MODE_FEATURE_BITS[gameMode] & S_COM_GAMEMODE_FEATURESUPPORT[featureType]) != 0;
 }
 
 
 // 140F60A40  Com_GameMode_SupportsFeature  (qcommon/com_gamemode.cpp:473)
 
-bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature param_1,GameModeType param_2)
+bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature featureType,GameModeType gameMode)
 
 {
-  if (WEAPON_DISABLE_FIRST_RAISE < param_1) {
+  if (WEAPON_DISABLE_FIRST_RAISE < featureType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,
@@ -63,7 +63,7 @@ bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature param_1,GameModeT
                        "featureType doesn\'t index Com_GameMode_Feature::COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (CP < param_2) {
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,
@@ -72,14 +72,14 @@ bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature param_1,GameModeT
                        "gameModeIndex doesn\'t index ARRAY_COUNT( S_GAME_MODE_FEATURE_BITS )\n\t%i not in [0, %i)"
                       );
   }
-  return (S_GAME_MODE_FEATURE_BITS[param_2] & S_COM_GAMEMODE_FEATURESUPPORT[param_1]) != 0;
+  return (S_GAME_MODE_FEATURE_BITS[gameMode] & S_COM_GAMEMODE_FEATURESUPPORT[featureType]) != 0;
 }
 
 
 // 140F609D0  Com_GameMode_SupportsFeature  (qcommon/com_gamemode.cpp:479)
 // global s_gameModeData 14b8d9e90 HighGlobal GameModeType (1)
 
-bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature param_1)
+bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature featureType)
 
 {
   bool bVar1;
@@ -96,7 +96,7 @@ bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature param_1)
                         );
     }
   }
-  bVar1 = Com_GameMode_SupportsFeature_Internal(param_1,s_gameModeData.activeGameMode);
+  bVar1 = Com_GameMode_SupportsFeature_Internal(featureType,s_gameModeData.activeGameMode);
   return bVar1;
 }
 
@@ -104,7 +104,7 @@ bool __cdecl Com_GameMode_SupportsFeature(Com_GameMode_Feature param_1)
 // 140F60BA0  Com_GameMode_SupportsMap  (qcommon/com_gamemode.cpp:485)
 // global s_gameModeData 14b8d9e90 HighGlobal GameModeType (1)
 
-bool __cdecl Com_GameMode_SupportsMap(char *param_1)
+bool __cdecl Com_GameMode_SupportsMap(char *mapName)
 
 {
   bool bVar1;
@@ -122,9 +122,9 @@ bool __cdecl Com_GameMode_SupportsMap(char *param_1)
     }
   }
   if (s_gameModeData.activeGameMode == SP) {
-    bVar1 = Com_IsMpMap(param_1);
+    bVar1 = Com_IsMpMap(mapName);
     if (!bVar1) {
-      bVar1 = Com_IsCpMap(param_1);
+      bVar1 = Com_IsCpMap(mapName);
       if (!bVar1) {
         return true;
       }
@@ -132,11 +132,11 @@ bool __cdecl Com_GameMode_SupportsMap(char *param_1)
   }
   else {
     if (s_gameModeData.activeGameMode == MP) {
-      bVar1 = Com_IsMpMap(param_1);
+      bVar1 = Com_IsMpMap(mapName);
       return bVar1;
     }
     if (s_gameModeData.activeGameMode == CP) {
-      bVar1 = Com_IsCpMap(param_1);
+      bVar1 = Com_IsCpMap(mapName);
       return bVar1;
     }
   }
@@ -146,7 +146,7 @@ bool __cdecl Com_GameMode_SupportsMap(char *param_1)
 
 // 140F602B0  Com_GameMode_IsCoopGameType  (qcommon/com_gamemode.cpp:512)
 
-bool __cdecl Com_GameMode_IsCoopGameType(char *param_1)
+bool __cdecl Com_GameMode_IsCoopGameType(char *gameType)
 
 {
   byte bVar1;
@@ -157,26 +157,26 @@ bool __cdecl Com_GameMode_IsCoopGameType(char *param_1)
   byte *pbVar6;
   longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (gameType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x201,
                        ASSERT_TYPE_ASSERT,"(gameType)","%s");
   }
-  iVar3 = I_strcmp("aliens",param_1);
-  if (((iVar3 == 0) || (iVar3 = I_strcmp("ship",param_1), iVar3 == 0)) ||
-     (iVar3 = I_strcmp("zombie",param_1), iVar3 == 0)) {
+  iVar3 = I_strcmp("aliens",gameType);
+  if (((iVar3 == 0) || (iVar3 = I_strcmp("ship",gameType), iVar3 == 0)) ||
+     (iVar3 = I_strcmp("zombie",gameType), iVar3 == 0)) {
     return true;
   }
   pbVar6 = &s_cp_;
   iVar3 = 1;
-  if (param_1 == (char *)0x0) {
+  if (gameType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 3;
   while( true ) {
-    bVar1 = (param_1 + -0x143d11f14)[(longlong)pbVar6];
+    bVar1 = (gameType + -0x143d11f14)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -227,10 +227,10 @@ char * __cdecl Com_GameMode_GetActiveGameModeStr(void)
 
 // 140F601B0  Com_GameMode_GetGameModeStr  (qcommon/com_gamemode.cpp:534)
 
-char * __cdecl Com_GameMode_GetGameModeStr(GameModeType param_1)
+char * __cdecl Com_GameMode_GetGameModeStr(GameModeType gameMode)
 
 {
-  if (CP < param_1) {
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x217,
                        ASSERT_TYPE_ASSERT,
@@ -239,7 +239,7 @@ char * __cdecl Com_GameMode_GetGameModeStr(GameModeType param_1)
                        "gameMode doesn\'t index ARRAY_COUNT( G_GAME_MODE_STRINGS )\n\t%i not in [0, %i)"
                       );
   }
-  return G_GAME_MODE_STRINGS[param_1];
+  return G_GAME_MODE_STRINGS[gameMode];
 }
 
 
@@ -297,15 +297,15 @@ GameModeType __cdecl Com_GameMode_GetLUIModeTransition(void)
 // global ms_spValue 14b8d9e70 HighGlobal FlagMode (4)
 // global ms_mpValue 14b8d9e74 HighGlobal FlagMode (4)
 
-void __cdecl Com_GameMode_SetActiveGameMode(GameModeType param_1)
+void __cdecl Com_GameMode_SetActiveGameMode(GameModeType gameMode)
 
 {
-  if (s_gameModeData.activeGameMode != param_1) {
+  if (s_gameModeData.activeGameMode != gameMode) {
     Dvar_SetString_Internal(DVARSTR_ui_saved_mapname,"");
   }
-  s_gameModeData.activeGameMode = param_1;
-  s_gameModeData.desiredGameMode = param_1;
-  if (CP < param_1) {
+  s_gameModeData.activeGameMode = gameMode;
+  s_gameModeData.desiredGameMode = gameMode;
+  if (CP < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,
@@ -314,13 +314,13 @@ void __cdecl Com_GameMode_SetActiveGameMode(GameModeType param_1)
                        "s_gameModeData.activeGameMode doesn\'t index ARRAY_COUNT( G_GAME_MODE_STRINGS )\n\t%i not in [0, %i)"
                       );
   }
-  CrashReport_AddKVP("GameMode",G_GAME_MODE_STRINGS[param_1]);
+  CrashReport_AddKVP("GameMode",G_GAME_MODE_STRINGS[gameMode]);
   GameModeFlagValues::ms_spValue = INACTIVE;
   GameModeFlagValues::ms_mpValue = INACTIVE;
-  if (param_1 == SP) {
+  if (gameMode == SP) {
     GameModeFlagValues::ms_spValue = ACTIVE;
   }
-  else if ((param_1 == MP) || (param_1 == CP)) {
+  else if ((gameMode == MP) || (gameMode == CP)) {
     GameModeFlagValues::ms_mpValue = ACTIVE;
     return;
   }
@@ -331,25 +331,25 @@ void __cdecl Com_GameMode_SetActiveGameMode(GameModeType param_1)
 // 140F60810  Com_GameMode_SetLaunchGameMode  (qcommon/com_gamemode.cpp:620)
 // global s_gameModeData 14b8d9e90 HighGlobal GameModeType (1)
 
-void __cdecl Com_GameMode_SetLaunchGameMode(GameModeType param_1,bool param_2)
+void __cdecl Com_GameMode_SetLaunchGameMode(GameModeType gameMode,bool wasGameRunning)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (s_gameModeData.activeGameMode == param_1) {
-    s_gameModeData.desiredGameMode = param_1;
+  if (s_gameModeData.activeGameMode == gameMode) {
+    s_gameModeData.desiredGameMode = gameMode;
     return;
   }
-  if (param_2) {
+  if (wasGameRunning) {
     Com_Printf(0x10,"SetLaunchGameMode setting game mode to %d.\n");
   }
-  if (s_gameModeData.activeGameMode == param_1) {
-    s_gameModeData.desiredGameMode = param_1;
+  if (s_gameModeData.activeGameMode == gameMode) {
+    s_gameModeData.desiredGameMode = gameMode;
     return;
   }
   iVar2 = Sys_AreThreadsSuspended();
-  if (param_1 == NONE) {
+  if (gameMode == NONE) {
     if ((iVar2 == 0) && (bVar1 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
@@ -362,7 +362,7 @@ void __cdecl Com_GameMode_SetLaunchGameMode(GameModeType param_1,bool param_2)
                      "SetDesiredGameMode failed to set game mode to NONE, no game mode is active.\n"
                     );
 joined_r0x000140f6093a:
-      if (!param_2) {
+      if (!wasGameRunning) {
         return;
       }
       Com_PrintError(0x10,"SetDesiredGameMode failed to start game mode %d.\n");
@@ -384,10 +384,10 @@ joined_r0x000140f6093a:
       goto joined_r0x000140f6093a;
     }
   }
-  if (param_2) {
+  if (wasGameRunning) {
     Com_Printf(0x10,"SetDesiredGameMode setting game mode to %d.\n");
   }
-  s_gameModeData.desiredGameMode = param_1;
+  s_gameModeData.desiredGameMode = gameMode;
   return;
 }
 
@@ -395,10 +395,10 @@ joined_r0x000140f6093a:
 // 140F60720  Com_GameMode_SetInviteGameMode  (qcommon/com_gamemode.cpp:642)
 // global s_gameModeData 14b8d9e90 HighGlobal GameModeType (1)
 
-void __cdecl Com_GameMode_SetInviteGameMode(GameModeType param_1)
+void __cdecl Com_GameMode_SetInviteGameMode(GameModeType gameMode)
 
 {
-  if (3 < param_1) {
+  if (3 < gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,
@@ -407,17 +407,17 @@ void __cdecl Com_GameMode_SetInviteGameMode(GameModeType param_1)
                        "gameModeIndex doesn\'t index ARRAY_COUNT( S_GAME_MODE_FEATURE_BITS )\n\t%i not in [0, %i)"
                       );
   }
-  if ((S_GAME_MODE_FEATURE_BITS[(uint)param_1] & 6) == 0) {
+  if ((S_GAME_MODE_FEATURE_BITS[(uint)gameMode] & 6) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x283,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature_Internal( Com_GameMode_Feature::INVITE_PROCESSING, gameMode ))"
                        ,"%s");
   }
-  if (s_gameModeData.activeGameMode != param_1) {
+  if (s_gameModeData.activeGameMode != gameMode) {
     Com_Printf(0x10,"SetInviteGameMode setting game mode to %d.\n");
   }
-  s_gameModeData.desiredGameMode = param_1;
+  s_gameModeData.desiredGameMode = gameMode;
   return;
 }
 
@@ -425,18 +425,18 @@ void __cdecl Com_GameMode_SetInviteGameMode(GameModeType param_1)
 // 140F605A0  Com_GameMode_SetDesiredGameMode  (qcommon/com_gamemode.cpp:657)
 // global s_gameModeData 14b8d9e90 HighGlobal GameModeType (1)
 
-void __cdecl Com_GameMode_SetDesiredGameMode(GameModeType param_1,bool param_2)
+void __cdecl Com_GameMode_SetDesiredGameMode(GameModeType gameMode,bool wasGameRunning)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (s_gameModeData.activeGameMode == param_1) {
-    s_gameModeData.desiredGameMode = param_1;
+  if (s_gameModeData.activeGameMode == gameMode) {
+    s_gameModeData.desiredGameMode = gameMode;
     return;
   }
   iVar2 = Sys_AreThreadsSuspended();
-  if (param_1 == NONE) {
+  if (gameMode == NONE) {
     if ((iVar2 == 0) && (bVar1 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
@@ -449,7 +449,7 @@ void __cdecl Com_GameMode_SetDesiredGameMode(GameModeType param_1,bool param_2)
                      "SetDesiredGameMode failed to set game mode to NONE, no game mode is active.\n"
                     );
 joined_r0x000140f6069f:
-      if (!param_2) {
+      if (!wasGameRunning) {
         return;
       }
       Com_PrintError(0x10,"SetDesiredGameMode failed to start game mode %d.\n");
@@ -471,10 +471,10 @@ joined_r0x000140f6069f:
       goto joined_r0x000140f6069f;
     }
   }
-  if (param_2) {
+  if (wasGameRunning) {
     Com_Printf(0x10,"SetDesiredGameMode setting game mode to %d.\n");
   }
-  s_gameModeData.desiredGameMode = param_1;
+  s_gameModeData.desiredGameMode = gameMode;
   return;
 }
 
@@ -506,80 +506,80 @@ bool __cdecl Com_GameMode_IsGameModeChangePending(void)
 void __cdecl Com_GameMode_ErrorCleanup(void)
 
 {
-  GameModeType GVar1;
+  GameModeType gameMode;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
+  bool bVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  uint uVar7;
+  uint uVar6;
   Online_PatchStreamer *this;
-  uint uVar8;
-  GameModeType GVar9;
-  CCSPatchType CVar10;
+  uint uVar7;
+  GameModeType GVar8;
+  CCSPatchType patchType;
   
   if ((s_gameModeData.activeGameMode == NONE) || (s_gameModeData.desiredGameMode != NONE)) {
     return;
   }
   Xb3MultiplayerManager::Allocate(&Xb3MultiplayerManager::ms_xb3MultiplayerManager);
-  pdVar2 = DVARBOOL_com_gamemode_stress_enabled;
+  pdVar1 = DVARBOOL_com_gamemode_stress_enabled;
   if (DVARBOOL_com_gamemode_stress_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_com_gamemode_stress_enabled);
-  CVar10 = CCS_PATCH;
-  if (((pdVar2->current).enabled != false) &&
-     (iVar5 = Sys_Milliseconds(), pdVar2 = DVARINT_com_gamemode_stress_jitter_max,
-     s_gameModeData.devNextStressTime <= iVar5)) {
+  patchType = CCS_PATCH;
+  if (((pdVar1->current).enabled != false) &&
+     (iVar4 = Sys_Milliseconds(), pdVar1 = DVARINT_com_gamemode_stress_jitter_max,
+     s_gameModeData.devNextStressTime <= iVar4)) {
     if (DVARINT_com_gamemode_stress_jitter_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_com_gamemode_stress_jitter_max);
-    pdVar3 = DVARINT_com_gamemode_stress_jitter_min;
-    iVar6 = (pdVar2->current).integer;
+    pdVar2 = DVARINT_com_gamemode_stress_jitter_min;
+    iVar5 = (pdVar1->current).integer;
     if (DVARINT_com_gamemode_stress_jitter_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_com_gamemode_stress_jitter_min);
-    iVar6 = I_irand((pdVar3->current).integer,iVar6);
-    s_gameModeData.devNextStressTime = iVar6 + iVar5;
-    uVar7 = I_irand(0,4);
-    uVar8 = 0;
-    GVar9 = NONE;
-    if (uVar7 != 0) {
+    iVar5 = I_irand((pdVar2->current).integer,iVar5);
+    s_gameModeData.devNextStressTime = iVar5 + iVar4;
+    uVar6 = I_irand(0,4);
+    uVar7 = 0;
+    GVar8 = NONE;
+    if (uVar6 != 0) {
       do {
-        if (GVar9 != s_gameModeData.activeGameMode) {
-          uVar8 = uVar8 + 1;
+        if (GVar8 != s_gameModeData.activeGameMode) {
+          uVar7 = uVar7 + 1;
         }
-        GVar9 = GVar9 + SP;
-      } while (uVar8 < uVar7);
+        GVar8 = GVar8 + SP;
+      } while (uVar7 < uVar6);
     }
-    s_gameModeData.desiredGameMode = (GameModeType)uVar8;
+    s_gameModeData.desiredGameMode = (GameModeType)uVar7;
   }
-  iVar5 = Sys_AreThreadsSuspended();
-  if ((iVar5 == 0) && (bVar4 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar4)) {
+  iVar4 = Sys_AreThreadsSuspended();
+  if ((iVar4 == 0) && (bVar3 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
                        ASSERT_TYPE_ASSERT,"( !IsActivelyLoadingDatabaseThread() )",
                        "Can\'t access the active game mode from the database thread for thread safety reasons. Use DBFeatureFlags instead."
                       );
   }
-  GVar9 = s_gameModeData.activeGameMode;
-  GVar1 = s_gameModeData.desiredGameMode;
+  GVar8 = s_gameModeData.activeGameMode;
+  gameMode = s_gameModeData.desiredGameMode;
   if (s_gameModeData.desiredGameMode != s_gameModeData.activeGameMode) {
     Com_Printf(0x10,"Com_GameMode_UpdateGameMode %i Starting\n");
     rdtsc();
     R_DisableRemoteScreenUpdate(true);
-    if (GVar9 != NONE) {
+    if (GVar8 != NONE) {
       Com_FrontEndScene_OnExitGameMode();
-      iVar5 = Sys_AreThreadsSuspended();
-      if ((iVar5 == 0) && (bVar4 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar4)) {
+      iVar4 = Sys_AreThreadsSuspended();
+      if ((iVar4 == 0) && (bVar3 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
                            ASSERT_TYPE_ASSERT,"( !IsActivelyLoadingDatabaseThread() )",
@@ -605,21 +605,21 @@ void __cdecl Com_GameMode_ErrorCleanup(void)
       GameModeFlagValues::ms_spValue = INACTIVE;
       GameModeFlagValues::ms_mpValue = INACTIVE;
       Dvar_DeregisterGamemodeDvars();
-      bVar4 = Dvar_ValidatePermanentDvars();
-      if (!bVar4) {
+      bVar3 = Dvar_ValidatePermanentDvars();
+      if (!bVar3) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee0e60);
       }
-      Com_FastFile_OnExitGameMode(GVar9);
+      Com_FastFile_OnExitGameMode(GVar8);
     }
-    if (GVar1 != NONE) {
-      bVar4 = Dvar_ValidatePermanentDvars();
-      if (!bVar4) {
+    if (gameMode != NONE) {
+      bVar3 = Dvar_ValidatePermanentDvars();
+      if (!bVar3) {
         s_gameModeData._0_2_ = s_gameModeData._0_2_ & 0xff;
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee0da0);
       }
-      Com_GameMode_SetActiveGameMode(GVar1);
-      iVar5 = Sys_AreThreadsSuspended();
-      if ((iVar5 == 0) && (bVar4 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar4)) {
+      Com_GameMode_SetActiveGameMode(gameMode);
+      iVar4 = Sys_AreThreadsSuspended();
+      if ((iVar4 == 0) && (bVar3 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
                            ASSERT_TYPE_ASSERT,"( !IsActivelyLoadingDatabaseThread() )",
@@ -641,15 +641,15 @@ void __cdecl Com_GameMode_ErrorCleanup(void)
       }
       s_gameModeData.devDesiredMapName[0] = '\0';
       Com_FrontEndScene_OnEnterGameMode();
-      Com_FastFile_OnEnterGameMode(GVar1);
+      Com_FastFile_OnEnterGameMode(gameMode);
     }
     do {
       this = Online_PatchStreamer::GetInstance();
-      Online_PatchStreamer::ProcessDownloadActions(this,CVar10,GVar1,true,true);
-      CVar10 = CVar10 + CCS_COMMS;
-    } while ((int)CVar10 < 2);
-    LUI_UpdateGameMode(GVar1,GVar9);
-    if (GVar1 != s_gameModeData.activeGameMode) {
+      Online_PatchStreamer::ProcessDownloadActions(this,patchType,gameMode,true,true);
+      patchType = patchType + CCS_COMMS;
+    } while ((int)patchType < 2);
+    LUI_UpdateGameMode(gameMode,GVar8);
+    if (gameMode != s_gameModeData.activeGameMode) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x3c5,
                          ASSERT_TYPE_ASSERT,
@@ -668,20 +668,20 @@ void __cdecl Com_GameMode_ErrorCleanup(void)
 // 140F5FFC0  Com_GameMode_DevSetDesiredGameModeStr  (qcommon/com_gamemode.cpp:760)
 // global s_gameModeData 14b8d9e91 HighGlobal GameModeType (1)
 
-void __cdecl Com_GameMode_DevSetDesiredGameModeStr(char *param_1)
+void __cdecl Com_GameMode_DevSetDesiredGameModeStr(char *gameModeStr)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (gameModeStr == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x2f9,
                        ASSERT_TYPE_ASSERT,"(gameModeStr)","%s");
   }
   uVar2 = 0;
   do {
-    iVar1 = I_strnicmp(param_1,G_GAME_MODE_STRINGS[(int)uVar2],0x7fffffff);
+    iVar1 = I_strnicmp(gameModeStr,G_GAME_MODE_STRINGS[(int)uVar2],0x7fffffff);
     if (iVar1 == 0) {
       s_gameModeData.desiredGameMode = (GameModeType)uVar2;
       return;
@@ -696,25 +696,25 @@ void __cdecl Com_GameMode_DevSetDesiredGameModeStr(char *param_1)
 // 140F5FF10  Com_GameMode_DevHandleDevMap  (qcommon/com_gamemode.cpp:777)
 // global s_gameModeData 14b8d9e91 HighGlobal GameModeType (1)
 
-void __cdecl Com_GameMode_DevHandleDevMap(char *param_1)
+void __cdecl Com_GameMode_DevHandleDevMap(char *mapName)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
-  bVar1 = Com_IsCpMap(param_1);
+  bVar1 = Com_IsCpMap(mapName);
   if (bVar1) {
     s_gameModeData.desiredGameMode = CP;
   }
   else {
-    bVar1 = Com_IsMpMap(param_1);
+    bVar1 = Com_IsMpMap(mapName);
     s_gameModeData.desiredGameMode = bVar1 + SP;
   }
-  Core_strcpy(s_gameModeData.devDesiredMapName,0x40,param_1);
+  Core_strcpy(s_gameModeData.devDesiredMapName,0x40,mapName);
   return;
 }
 
@@ -736,77 +736,77 @@ void __cdecl Com_GameMode_DevHandleDevMap(char *param_1)
 void __cdecl Com_GameMode_UpdateGameMode(void)
 
 {
-  GameModeType GVar1;
+  GameModeType gameMode;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
+  bool bVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  uint uVar7;
+  uint uVar6;
   Online_PatchStreamer *this;
-  uint uVar8;
-  GameModeType GVar9;
-  CCSPatchType CVar10;
+  uint uVar7;
+  GameModeType GVar8;
+  CCSPatchType patchType;
   
   Xb3MultiplayerManager::Allocate(&Xb3MultiplayerManager::ms_xb3MultiplayerManager);
-  pdVar2 = DVARBOOL_com_gamemode_stress_enabled;
+  pdVar1 = DVARBOOL_com_gamemode_stress_enabled;
   if (DVARBOOL_com_gamemode_stress_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_com_gamemode_stress_enabled);
-  CVar10 = CCS_PATCH;
-  if (((pdVar2->current).enabled != false) &&
-     (iVar5 = Sys_Milliseconds(), pdVar2 = DVARINT_com_gamemode_stress_jitter_max,
-     s_gameModeData.devNextStressTime <= iVar5)) {
+  patchType = CCS_PATCH;
+  if (((pdVar1->current).enabled != false) &&
+     (iVar4 = Sys_Milliseconds(), pdVar1 = DVARINT_com_gamemode_stress_jitter_max,
+     s_gameModeData.devNextStressTime <= iVar4)) {
     if (DVARINT_com_gamemode_stress_jitter_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_com_gamemode_stress_jitter_max);
-    pdVar3 = DVARINT_com_gamemode_stress_jitter_min;
-    iVar6 = (pdVar2->current).integer;
+    pdVar2 = DVARINT_com_gamemode_stress_jitter_min;
+    iVar5 = (pdVar1->current).integer;
     if (DVARINT_com_gamemode_stress_jitter_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_com_gamemode_stress_jitter_min);
-    iVar6 = I_irand((pdVar3->current).integer,iVar6);
-    s_gameModeData.devNextStressTime = iVar6 + iVar5;
-    uVar7 = I_irand(0,4);
-    uVar8 = 0;
-    GVar9 = NONE;
-    if (uVar7 != 0) {
+    iVar5 = I_irand((pdVar2->current).integer,iVar5);
+    s_gameModeData.devNextStressTime = iVar5 + iVar4;
+    uVar6 = I_irand(0,4);
+    uVar7 = 0;
+    GVar8 = NONE;
+    if (uVar6 != 0) {
       do {
-        if (GVar9 != s_gameModeData.activeGameMode) {
-          uVar8 = uVar8 + 1;
+        if (GVar8 != s_gameModeData.activeGameMode) {
+          uVar7 = uVar7 + 1;
         }
-        GVar9 = GVar9 + SP;
-      } while (uVar8 < uVar7);
+        GVar8 = GVar8 + SP;
+      } while (uVar7 < uVar6);
     }
-    s_gameModeData.desiredGameMode = (GameModeType)uVar8;
+    s_gameModeData.desiredGameMode = (GameModeType)uVar7;
   }
-  iVar5 = Sys_AreThreadsSuspended();
-  if ((iVar5 == 0) && (bVar4 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar4)) {
+  iVar4 = Sys_AreThreadsSuspended();
+  if ((iVar4 == 0) && (bVar3 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
                        ASSERT_TYPE_ASSERT,"( !IsActivelyLoadingDatabaseThread() )",
                        "Can\'t access the active game mode from the database thread for thread safety reasons. Use DBFeatureFlags instead."
                       );
   }
-  GVar9 = s_gameModeData.activeGameMode;
-  GVar1 = s_gameModeData.desiredGameMode;
+  GVar8 = s_gameModeData.activeGameMode;
+  gameMode = s_gameModeData.desiredGameMode;
   if (s_gameModeData.desiredGameMode != s_gameModeData.activeGameMode) {
     Com_Printf(0x10,"Com_GameMode_UpdateGameMode %i Starting\n");
     rdtsc();
     R_DisableRemoteScreenUpdate(true);
-    if (GVar9 != NONE) {
+    if (GVar8 != NONE) {
       Com_FrontEndScene_OnExitGameMode();
-      iVar5 = Sys_AreThreadsSuspended();
-      if ((iVar5 == 0) && (bVar4 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar4)) {
+      iVar4 = Sys_AreThreadsSuspended();
+      if ((iVar4 == 0) && (bVar3 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
                            ASSERT_TYPE_ASSERT,"( !IsActivelyLoadingDatabaseThread() )",
@@ -832,21 +832,21 @@ void __cdecl Com_GameMode_UpdateGameMode(void)
       GameModeFlagValues::ms_spValue = INACTIVE;
       GameModeFlagValues::ms_mpValue = INACTIVE;
       Dvar_DeregisterGamemodeDvars();
-      bVar4 = Dvar_ValidatePermanentDvars();
-      if (!bVar4) {
+      bVar3 = Dvar_ValidatePermanentDvars();
+      if (!bVar3) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee0e60);
       }
-      Com_FastFile_OnExitGameMode(GVar9);
+      Com_FastFile_OnExitGameMode(GVar8);
     }
-    if (GVar1 != NONE) {
-      bVar4 = Dvar_ValidatePermanentDvars();
-      if (!bVar4) {
+    if (gameMode != NONE) {
+      bVar3 = Dvar_ValidatePermanentDvars();
+      if (!bVar3) {
         s_gameModeData._0_2_ = s_gameModeData._0_2_ & 0xff;
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee0da0);
       }
-      Com_GameMode_SetActiveGameMode(GVar1);
-      iVar5 = Sys_AreThreadsSuspended();
-      if ((iVar5 == 0) && (bVar4 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar4)) {
+      Com_GameMode_SetActiveGameMode(gameMode);
+      iVar4 = Sys_AreThreadsSuspended();
+      if ((iVar4 == 0) && (bVar3 = Sys_IsDatabaseThreadAndActivelyLoading(), bVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x22f,
                            ASSERT_TYPE_ASSERT,"( !IsActivelyLoadingDatabaseThread() )",
@@ -868,15 +868,15 @@ void __cdecl Com_GameMode_UpdateGameMode(void)
       }
       s_gameModeData.devDesiredMapName[0] = '\0';
       Com_FrontEndScene_OnEnterGameMode();
-      Com_FastFile_OnEnterGameMode(GVar1);
+      Com_FastFile_OnEnterGameMode(gameMode);
     }
     do {
       this = Online_PatchStreamer::GetInstance();
-      Online_PatchStreamer::ProcessDownloadActions(this,CVar10,GVar1,true,true);
-      CVar10 = CVar10 + CCS_COMMS;
-    } while ((int)CVar10 < 2);
-    LUI_UpdateGameMode(GVar1,GVar9);
-    if (GVar1 != s_gameModeData.activeGameMode) {
+      Online_PatchStreamer::ProcessDownloadActions(this,patchType,gameMode,true,true);
+      patchType = patchType + CCS_COMMS;
+    } while ((int)patchType < 2);
+    LUI_UpdateGameMode(gameMode,GVar8);
+    if (gameMode != s_gameModeData.activeGameMode) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode.cpp",0x3c5,
                          ASSERT_TYPE_ASSERT,
@@ -896,15 +896,15 @@ void __cdecl Com_GameMode_UpdateGameMode(void)
 // global ms_spValue 14b8d9e70 HighGlobal FlagMode (4)
 // global ms_mpValue 14b8d9e74 HighGlobal FlagMode (4)
 
-void __cdecl GameModeFlagValues::UpdateGameModeValues(GameModeType param_1)
+void __cdecl GameModeFlagValues::UpdateGameModeValues(GameModeType gameMode)
 
 {
   ms_spValue = INACTIVE;
   ms_mpValue = INACTIVE;
-  if (param_1 == SP) {
+  if (gameMode == SP) {
     ms_spValue = ACTIVE;
   }
-  else if ((param_1 == MP) || (param_1 == CP)) {
+  else if ((gameMode == MP) || (gameMode == CP)) {
     ms_mpValue = ACTIVE;
     return;
   }

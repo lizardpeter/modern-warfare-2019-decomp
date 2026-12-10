@@ -34,18 +34,18 @@ void __cdecl _dynamic_initializer_for__s_lastReadHandle__(void)
 // global s_lastSystemErrorOp 14a2ab5d8 HighGlobal int (4)
 // global s_lastSystemErrorCode 14a2ab5dc HighGlobal int (4)
 
-void __cdecl DiskFS_GetLastSystemError(int *param_1,int *param_2)
+void __cdecl DiskFS_GetLastSystemError(int *outOpID,int *outOpCode)
 
 {
-  *param_1 = s_lastSystemErrorOp;
-  *param_2 = s_lastSystemErrorCode;
+  *outOpID = s_lastSystemErrorOp;
+  *outOpCode = s_lastSystemErrorCode;
   return;
 }
 
 
 // 140C147F0  UNUSED_VAR<enum_FileStreamPriority>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_FileStreamPriority>(FileStreamPriority *param_1)
+void __cdecl UNUSED_VAR<enum_FileStreamPriority>(FileStreamPriority *__formal)
 
 {
   return;
@@ -65,16 +65,16 @@ DiskFile * __thiscall DiskFile::DiskFile(DiskFile *this)
 
 // 140C14C50  Initialize  (database/db_filesys_disk.cpp:86)
 
-void __thiscall DiskFile::Initialize(DiskFile *this,sysFileHandle_t param_1,int param_2)
+void __thiscall DiskFile::Initialize(DiskFile *this,sysFileHandle_t handle,int flags)
 
 {
-  if (param_1.handle == -1) {
+  if (handle.handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(handle != INVALID_SYS_FILE_HANDLE)","%s");
   }
-  (this->m_handle).handle = param_1.handle;
-  this->m_flags = param_2;
+  (this->m_handle).handle = handle.handle;
+  this->m_flags = flags;
   this->m_lastReadEndOffset = 0xffffffffffffffff;
   this->m_lastStartReadTime = 0;
   return;
@@ -114,7 +114,7 @@ bool __thiscall DiskFile::InUse(DiskFile *this)
 // 140C149B0  BeginDelayRead  (database/db_filesys_disk.cpp:136)
 // global s_lastReadHandle 14a2ab5d0 HighGlobal void * (8)
 
-ulong64 __thiscall DiskFile::BeginDelayRead(DiskFile *this,ulong64 param_1,ulong64 param_2)
+ulong64 __thiscall DiskFile::BeginDelayRead(DiskFile *this,ulong64 offset,ulong64 size)
 
 {
   void *extraout_RAX;
@@ -123,7 +123,7 @@ ulong64 __thiscall DiskFile::BeginDelayRead(DiskFile *this,ulong64 param_1,ulong
   
   if (s_lastReadHandle == (void *)(this->m_handle).handle) {
     pvVar1 = s_lastReadHandle;
-    if (this->m_lastReadEndOffset == param_1) goto LAB_140c149f9;
+    if (this->m_lastReadEndOffset == offset) goto LAB_140c149f9;
   }
   else {
     s_lastReadHandle = (void *)(this->m_handle).handle;
@@ -134,17 +134,17 @@ LAB_140c149f9:
   uVar2 = rdtsc();
   uVar2 = CONCAT44((int)((ulonglong)pvVar1 >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000;
   this->m_lastStartReadTime = uVar2;
-  this->m_lastReadEndOffset = param_1 + param_2;
+  this->m_lastReadEndOffset = offset + size;
   return uVar2;
 }
 
 
 // 140C15480  WaitDelayRead  (database/db_filesys_disk.cpp:155)
 
-void __thiscall DiskFile::WaitDelayRead(DiskFile *this,ulong64 param_1)
+void __thiscall DiskFile::WaitDelayRead(DiskFile *this,ulong64 numBytesRead)
 
 {
-  DB_DelayLoading_OnWait(this->m_lastStartReadTime,param_1);
+  DB_DelayLoading_OnWait(this->m_lastStartReadTime,numBytesRead);
   return;
 }
 
@@ -181,51 +181,51 @@ ulong64 __thiscall DiskFile::Size(DiskFile *this)
 
 // 140C14800  truncate_cast<unsigned_long,unsigned___int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-ulong __cdecl truncate_cast<unsigned_long,unsigned___int64>(ulong64 param_1)
+ulong __cdecl truncate_cast<unsigned_long,unsigned___int64>(ulong64 val)
 
 {
-  if (0xffffffff < param_1) {
+  if (0xffffffff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (ulong)param_1;
+  return (ulong)val;
 }
 
 
 // 140C14F40  Seek  (database/db_filesys_disk.cpp:410)
 
-ulong64 __thiscall DiskFile::Seek(DiskFile *this,ulong64 param_1)
+ulong64 __thiscall DiskFile::Seek(DiskFile *this,ulong64 pos)
 
 {
   BOOL BVar1;
   LARGE_INTEGER local_res8;
   
-  if (((this->m_flags & 0x10) != 0) && ((param_1 & 0xfff) != 0)) {
+  if (((this->m_flags & 0x10) != 0) && ((pos & 0xfff) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x1a1,
                        ASSERT_TYPE_ASSERT,"(IsAligned( pos, 4096 ))","%s");
   }
   local_res8.QuadPart = 0;
-  BVar1 = SetFilePointerEx((HANDLE)(this->m_handle).handle,(LARGE_INTEGER)param_1,&local_res8,0);
+  BVar1 = SetFilePointerEx((HANDLE)(this->m_handle).handle,(LARGE_INTEGER)pos,&local_res8,0);
   if (BVar1 == 0) {
     return 0xffffffffffffffff;
   }
-  if (local_res8.QuadPart != param_1) {
+  if (local_res8.QuadPart != pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"(liResult.QuadPart == int64_t(pos))","%s");
   }
-  return param_1;
+  return pos;
 }
 
 
 // 140C15060  SetName  (database/db_filesys_disk.cpp:447)
 
-void __thiscall DiskFile::SetName(DiskFile *this,char *param_1)
+void __thiscall DiskFile::SetName(DiskFile *this,char *name)
 
 {
-  Core_strcpy(this->m_filename,0x100,param_1);
+  Core_strcpy(this->m_filename,0x100,name);
   return;
 }
 
@@ -243,8 +243,8 @@ char * __thiscall DiskFile::GetName(DiskFile *this)
 
 FileSysResult __thiscall
 DiskFile::ReadBlocking
-          (DiskFile *this,ulong64 param_1,ulong64 param_2,void *param_3,ulong64 *param_4,
-          FileStreamPriority param_5,int param_6)
+          (DiskFile *this,ulong64 offset,ulong64 size,void *dest,ulong64 *outNumBytesRead,
+          FileStreamPriority priority,int endDeadline)
 
 {
   bool bVar1;
@@ -254,33 +254,33 @@ DiskFile::ReadBlocking
   FileSysResult FVar4;
   DWORD local_res8 [2];
   
-  BeginDelayRead(this,param_1,param_2);
+  BeginDelayRead(this,offset,size);
   if ((this->m_flags & 0x10) != 0) {
-    if ((param_1 & 0xfff) != 0) {
+    if ((offset & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x1da
                          ,ASSERT_TYPE_ASSERT,"(IsAligned( offset, 4096 ))","%s");
     }
-    if ((param_2 & 0xfff) != 0) {
+    if ((size & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x1db
                          ,ASSERT_TYPE_ASSERT,"(IsAligned( size, 4096 ))","%s");
     }
-    if (((ulonglong)param_3 & 0xfff) != 0) {
+    if (((ulonglong)dest & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x1dc
                          ,ASSERT_TYPE_ASSERT,"(IsAligned( dest, 4096 ))","%s");
     }
-    bVar1 = XB3XMem_IsInAuxMem(param_3);
+    bVar1 = XB3XMem_IsInAuxMem(dest);
     if (bVar1) {
       Sys_Error((ObfuscateErrorText)0x143d69550);
     }
   }
-  Seek(this,param_1);
+  Seek(this,offset);
   FVar4 = FILESYSRESULT_SUCCESS;
   local_res8[0] = 0;
-  nNumberOfBytesToRead = truncate_cast<unsigned_long,unsigned___int64>(param_2);
-  BVar2 = ReadFile((HANDLE)(this->m_handle).handle,param_3,nNumberOfBytesToRead,local_res8,
+  nNumberOfBytesToRead = truncate_cast<unsigned_long,unsigned___int64>(size);
+  BVar2 = ReadFile((HANDLE)(this->m_handle).handle,dest,nNumberOfBytesToRead,local_res8,
                    (LPOVERLAPPED)0x0);
   if (BVar2 == 0) {
     DVar3 = GetLastError();
@@ -297,8 +297,8 @@ DiskFile::ReadBlocking
     }
   }
 LAB_140c14ea8:
-  if (param_4 != (ulong64 *)0x0) {
-    *param_4 = (ulonglong)local_res8[0];
+  if (outNumBytesRead != (ulong64 *)0x0) {
+    *outNumBytesRead = (ulonglong)local_res8[0];
   }
   DB_DelayLoading_OnWait(this->m_lastStartReadTime,(ulonglong)local_res8[0]);
   return FVar4;
@@ -316,28 +316,30 @@ bool __thiscall DiskFile::IsAsync(DiskFile *this)
 
 // 140C14AF0  DiskReadCallback  (database/db_filesys_disk.cpp:591)
 
-void __cdecl DiskReadCallback(ulong param_1,ulong param_2,_OVERLAPPED *param_3)
+void __cdecl
+DiskReadCallback(ulong dwErrorCode,ulong dwNumberOfBytesTransferred,_OVERLAPPED *pOverlapped)
 
 {
   char cVar1;
   
-  if (param_1 == 0) {
+  if (dwErrorCode == 0) {
     cVar1 = '\0';
   }
-  else if (param_1 == 0x26) {
+  else if (dwErrorCode == 0x26) {
     cVar1 = '\x01';
   }
   else {
-    cVar1 = (param_1 == 0x3e5) + '\x02';
+    cVar1 = (dwErrorCode == 0x3e5) + '\x02';
   }
-  if (*(char *)&param_3[1].hEvent == '\0') {
+  if (*(char *)&pOverlapped[1].hEvent == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"(readContext->m_inUse)","%s");
   }
-  (*(code *)param_3[1].InternalHigh)(param_3[1].field2_0x10.Pointer,cVar1,(ulonglong)param_2);
-  *(undefined1 *)&param_3[1].hEvent = 0;
-  DB_DelayLoading_OnWait(param_3[1].Internal,(ulonglong)param_2);
+  (*(code *)pOverlapped[1].InternalHigh)
+            (pOverlapped[1].field2_0x10.Pointer,cVar1,(ulonglong)dwNumberOfBytesTransferred);
+  *(undefined1 *)&pOverlapped[1].hEvent = 0;
+  DB_DelayLoading_OnWait(pOverlapped[1].Internal,(ulonglong)dwNumberOfBytesTransferred);
   return;
 }
 
@@ -345,9 +347,9 @@ void __cdecl DiskReadCallback(ulong param_1,ulong param_2,_OVERLAPPED *param_3)
 // 140C150F0  StartRead  (database/db_filesys_disk.cpp:658)
 
 DiskReadContext * __thiscall
-DiskFile::StartRead(DiskFile *this,DiskReadContext *param_1,ulong64 param_2,ulong64 param_3,
-                   void *param_4,_func___cdecl_void_void_ptr_FileSysResult_ulong64 *param_5,
-                   void *param_6,FileStreamPriority param_7,int param_8)
+DiskFile::StartRead(DiskFile *this,DiskReadContext *readContext,ulong64 offset,ulong64 size,
+                   void *dest,_func___cdecl_void_void_ptr_FileSysResult_ulong64 *cbfn,
+                   void *cbContext,FileStreamPriority priority,int endDeadline)
 
 {
   bool bVar1;
@@ -357,72 +359,72 @@ DiskFile::StartRead(DiskFile *this,DiskReadContext *param_1,ulong64 param_2,ulon
   ulong64 uVar4;
   DiskReadContext *pDVar5;
   
-  if (param_1 == (DiskReadContext *)0x0) {
+  if (readContext == (DiskReadContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x293,
                        ASSERT_TYPE_ASSERT,"(readContext)","%s");
   }
-  if (param_1->m_inUse == false) {
+  if (readContext->m_inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"(readContext->m_inUse)","%s");
   }
-  if (param_5 == (_func___cdecl_void_void_ptr_FileSysResult_ulong64 *)0x0) {
+  if (cbfn == (_func___cdecl_void_void_ptr_FileSysResult_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x295,
                        ASSERT_TYPE_ASSERT,"(cbfn)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"DiskFile::StartRead");
-  param_1->m_callback = param_5;
-  param_1->m_callbackContext = param_6;
+  readContext->m_callback = cbfn;
+  readContext->m_callbackContext = cbContext;
   if ((this->m_flags & 0x10) != 0) {
-    if ((param_2 & 0xfff) != 0) {
+    if ((offset & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x2a3
                          ,ASSERT_TYPE_ASSERT,"(IsAligned( offset, 4096 ))","%s");
     }
-    if ((param_3 & 0xfff) != 0) {
+    if ((size & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x2a4
                          ,ASSERT_TYPE_ASSERT,"(IsAligned( size, 4096 ))","%s");
     }
-    if (((ulonglong)param_4 & 0xfff) != 0) {
+    if (((ulonglong)dest & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x2a5
                          ,ASSERT_TYPE_ASSERT,"(IsAligned( dest, 4096 ))","%s");
     }
-    bVar1 = XB3XMem_IsInAuxMem(param_4);
+    bVar1 = XB3XMem_IsInAuxMem(dest);
     if (bVar1) {
       Sys_Error((ObfuscateErrorText)0x143d69550);
     }
   }
   pDVar5 = (DiskReadContext *)0x0;
-  (param_1->m_overlapped).Internal = 0;
-  (param_1->m_overlapped).InternalHigh = 0;
-  (param_1->m_overlapped).hEvent = (void *)0x0;
-  (param_1->m_overlapped).field2_0x10 = (_OVERLAPPED_u_16)param_2;
-  nNumberOfBytesToRead = truncate_cast<unsigned_long,unsigned___int64>(param_3);
-  BVar2 = ReadFileEx((HANDLE)(this->m_handle).handle,param_4,nNumberOfBytesToRead,
-                     (LPOVERLAPPED)param_1,DiskReadCallback);
+  (readContext->m_overlapped).Internal = 0;
+  (readContext->m_overlapped).InternalHigh = 0;
+  (readContext->m_overlapped).hEvent = (void *)0x0;
+  (readContext->m_overlapped).field2_0x10 = (_OVERLAPPED_u_16)offset;
+  nNumberOfBytesToRead = truncate_cast<unsigned_long,unsigned___int64>(size);
+  BVar2 = ReadFileEx((HANDLE)(this->m_handle).handle,dest,nNumberOfBytesToRead,
+                     (LPOVERLAPPED)readContext,DiskReadCallback);
   if (BVar2 == 0) {
     DVar3 = GetLastError();
     if (DVar3 != 0) {
       if (DVar3 == 0x26) {
-        (*param_5)(param_6,FILESYSRESULT_EOF,0);
-        param_1->m_inUse = false;
+        (*cbfn)(cbContext,FILESYSRESULT_EOF,0);
+        readContext->m_inUse = false;
         goto LAB_140c15384;
       }
       if (DVar3 != 0x3e5) {
         Com_PrintError(10,"Windows File error \'%s\' %08x\n");
         Com_PrintError(10,"DiskFile::StartRead call to ReadFileEx error for \'%s\': %d\n");
-        param_1->m_inUse = false;
+        readContext->m_inUse = false;
         goto LAB_140c15384;
       }
     }
   }
-  uVar4 = BeginDelayRead(this,param_2,param_3);
-  param_1->m_lastStartReadTime = uVar4;
-  pDVar5 = param_1;
+  uVar4 = BeginDelayRead(this,offset,size);
+  readContext->m_lastStartReadTime = uVar4;
+  pDVar5 = readContext;
 LAB_140c15384:
   Sys_ProfEndNamedEvent();
   return pDVar5;
@@ -489,25 +491,25 @@ Type __thiscall DiskFS::GetType(DiskFS *this)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 DB_IFileSysFile * __thiscall
-DiskFS::OpenFile(DiskFS *this,Sys_Folder param_1,char *param_2,int param_3)
+DiskFS::OpenFile(DiskFS *this,Sys_Folder folder,char *filename,int flags)
 
 {
   sysFileHandle_t sVar1;
   longlong lVar2;
-  DB_IFileSysFile *pDVar3;
+  DB_IFileSysFile *dest;
   
   Sys_ProfBeginNamedEvent(0xff808080,"DiskFS::OpenFile");
-  sVar1 = Sys_CreateFile(param_1,param_2,param_3);
+  sVar1 = Sys_CreateFile(folder,filename,flags);
   if (sVar1.handle == -1) {
-    pDVar3 = (DB_IFileSysFile *)0x0;
+    dest = (DB_IFileSysFile *)0x0;
   }
   else {
     Sys_EnterCriticalSection(CRITSECT_FILESYS_DISK);
     lVar2 = 0;
-    pDVar3 = (DB_IFileSysFile *)this->m_files;
-    while (*(longlong *)(pDVar3 + 0x110) != -1) {
+    dest = (DB_IFileSysFile *)this->m_files;
+    while (*(longlong *)(dest + 0x110) != -1) {
       lVar2 = lVar2 + 1;
-      pDVar3 = pDVar3 + 0x120;
+      dest = dest + 0x120;
       if (0xff < lVar2) {
         Sys_Error((ObfuscateErrorText)0x143dfccf0);
 LAB_140c1409c:
@@ -516,21 +518,21 @@ LAB_140c1409c:
                            0x331,ASSERT_TYPE_ASSERT,"(file != 0)","%s");
       }
     }
-    if (pDVar3 == (DB_IFileSysFile *)0x0) goto LAB_140c1409c;
+    if (dest == (DB_IFileSysFile *)0x0) goto LAB_140c1409c;
     if (sVar1.handle == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x57,
                          ASSERT_TYPE_ASSERT,"(handle != INVALID_SYS_FILE_HANDLE)","%s");
     }
-    *(long64 *)(pDVar3 + 0x110) = sVar1.handle;
-    *(int *)(pDVar3 + 0x118) = param_3;
-    *(undefined8 *)(pDVar3 + 0x100) = 0xffffffffffffffff;
-    *(undefined8 *)(pDVar3 + 0x108) = 0;
-    Core_strcpy((char *)pDVar3,0x100,param_2);
+    *(long64 *)(dest + 0x110) = sVar1.handle;
+    *(int *)(dest + 0x118) = flags;
+    *(undefined8 *)(dest + 0x100) = 0xffffffffffffffff;
+    *(undefined8 *)(dest + 0x108) = 0;
+    Core_strcpy((char *)dest,0x100,filename);
     Sys_LeaveCriticalSection(CRITSECT_FILESYS_DISK);
   }
   Sys_ProfEndNamedEvent();
-  return pDVar3;
+  return dest;
 }
 
 
@@ -539,7 +541,7 @@ LAB_140c1409c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __thiscall DiskFS::Size(DiskFS *this,DB_IFileSysFile *param_1)
+ulong64 __thiscall DiskFS::Size(DiskFS *this,DB_IFileSysFile *handle)
 
 {
   BOOL BVar1;
@@ -551,7 +553,7 @@ ulong64 __thiscall DiskFS::Size(DiskFS *this,DB_IFileSysFile *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x357,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
@@ -559,8 +561,7 @@ ulong64 __thiscall DiskFS::Size(DiskFS *this,DB_IFileSysFile *param_1)
   local_28 = 0;
   local_20 = 0;
   local_18 = 0;
-  BVar1 = GetFileInformationByHandleEx(*(HANDLE *)(param_1 + 0x110),FileStandardInfo,&local_28,0x18)
-  ;
+  BVar1 = GetFileInformationByHandleEx(*(HANDLE *)(handle + 0x110),FileStandardInfo,&local_28,0x18);
   uVar2 = 0;
   if (BVar1 != 0) {
     uVar2 = local_20;
@@ -571,17 +572,17 @@ ulong64 __thiscall DiskFS::Size(DiskFS *this,DB_IFileSysFile *param_1)
 
 // 140C142A0  Seek  (database/db_filesys_disk.cpp:861)
 
-ulong64 __thiscall DiskFS::Seek(DiskFS *this,DB_IFileSysFile *param_1,ulong64 param_2)
+ulong64 __thiscall DiskFS::Seek(DiskFS *this,DB_IFileSysFile *handle,ulong64 pos)
 
 {
   ulong64 uVar1;
   
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x35f,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  uVar1 = DiskFile::Seek((DiskFile *)param_1,param_2);
+  uVar1 = DiskFile::Seek((DiskFile *)handle,pos);
   return uVar1;
 }
 
@@ -591,18 +592,18 @@ ulong64 __thiscall DiskFS::Seek(DiskFS *this,DB_IFileSysFile *param_1,ulong64 pa
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall DiskFS::Close(DiskFS *this,DB_IFileSysFile *param_1)
+void __thiscall DiskFS::Close(DiskFS *this,DB_IFileSysFile *handle)
 
 {
-  if (param_1 != (DB_IFileSysFile *)0x0) {
+  if (handle != (DB_IFileSysFile *)0x0) {
     LOCK();
-    if (*(void **)(param_1 + 0x110) == s_lastReadHandle) {
+    if (*(void **)(handle + 0x110) == s_lastReadHandle) {
       s_lastReadHandle = (void *)0xffffffffffffffff;
     }
     UNLOCK();
-    Sys_CloseFile((sysFileHandle_t)*(long64 *)(param_1 + 0x110));
+    Sys_CloseFile((sysFileHandle_t)*(long64 *)(handle + 0x110));
     Sys_EnterCriticalSection(CRITSECT_FILESYS_DISK);
-    *(undefined8 *)(param_1 + 0x110) = 0xffffffffffffffff;
+    *(undefined8 *)(handle + 0x110) = 0xffffffffffffffff;
     Sys_LeaveCriticalSection(CRITSECT_FILESYS_DISK);
     return;
   }
@@ -614,14 +615,14 @@ void __thiscall DiskFS::Close(DiskFS *this,DB_IFileSysFile *param_1)
 
 // 140C143E0  Exists  (database/db_filesys_disk.cpp:877)
 
-bool __thiscall DiskFS::Exists(DiskFS *this,Sys_Folder param_1,char *param_2)
+bool __thiscall DiskFS::Exists(DiskFS *this,Sys_Folder folder,char *filename)
 
 {
-  sysFileHandle_t sVar1;
+  sysFileHandle_t handle;
   
-  sVar1 = Sys_CreateFile(param_1,param_2,0);
-  if (sVar1.handle != -1) {
-    Sys_CloseFile(sVar1);
+  handle = Sys_CreateFile(folder,filename,0);
+  if (handle.handle != -1) {
+    Sys_CloseFile(handle);
     return true;
   }
   return false;
@@ -652,19 +653,19 @@ DiskFile * __thiscall DiskFS::AllocFile(DiskFS *this)
 
 // 140C15470  ToHandle  (database/db_filesys_disk.cpp:904)
 
-DB_IFileSysFile * __thiscall DiskFS::ToHandle(DiskFS *this,DiskFile *param_1)
+DB_IFileSysFile * __thiscall DiskFS::ToHandle(DiskFS *this,DiskFile *in)
 
 {
-  return (DB_IFileSysFile *)param_1;
+  return (DB_IFileSysFile *)in;
 }
 
 
 // 140C15460  ToFile  (database/db_filesys_disk.cpp:910)
 
-DiskFile * __thiscall DiskFS::ToFile(DiskFS *this,DB_IFileSysFile *param_1)
+DiskFile * __thiscall DiskFS::ToFile(DiskFS *this,DB_IFileSysFile *in)
 
 {
-  return (DiskFile *)param_1;
+  return (DiskFile *)in;
 }
 
 
@@ -704,25 +705,25 @@ DB_FileSysInterface * __cdecl DB_DiskFSInitialize(void)
 
 FileSysResult __thiscall
 DiskFS::ReadBlocking
-          (DiskFS *this,DB_IFileSysFile *param_1,ulong64 param_2,ulong64 param_3,void *param_4,
-          ulong64 *param_5,FileStreamPriority param_6,int param_7)
+          (DiskFS *this,DB_IFileSysFile *handle,ulong64 offset,ulong64 size,void *dest,
+          ulong64 *numBytesRead,FileStreamPriority priority,int endDeadline)
 
 {
   FileSysResult FVar1;
   
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x3af,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  if ((*(uint *)(param_1 + 0x118) >> 3 & 1) != 0) {
+  if ((*(uint *)(handle + 0x118) >> 3 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x3b3,
                        ASSERT_TYPE_ASSERT,"(!file->IsAsync())","%s");
   }
-  if ((*(uint *)(param_1 + 0x118) >> 3 & 1) == 0) {
+  if ((*(uint *)(handle + 0x118) >> 3 & 1) == 0) {
     FVar1 = DiskFile::ReadBlocking
-                      ((DiskFile *)param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+                      ((DiskFile *)handle,offset,size,dest,numBytesRead,priority,endDeadline);
   }
   else {
     Com_PrintError(10,
@@ -739,35 +740,35 @@ DiskFS::ReadBlocking
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 FileReadContext * __thiscall
-DiskFS::StartRead(DiskFS *this,DB_IFileSysFile *param_1,ulong64 param_2,ulong64 param_3,
-                 void *param_4,_func___cdecl_void_void_ptr_FileSysResult_ulong64 *param_5,
-                 void *param_6,FileStreamPriority param_7,int param_8)
+DiskFS::StartRead(DiskFS *this,DB_IFileSysFile *handle,ulong64 offset,ulong64 size,void *dest,
+                 _func___cdecl_void_void_ptr_FileSysResult_ulong64 *cbfn,void *cbContext,
+                 FileStreamPriority priority,int endDeadline)
 
 {
   DiskReadContext *pDVar1;
   DiskReadContext *pDVar2;
   
-  if (param_5 == (_func___cdecl_void_void_ptr_FileSysResult_ulong64 *)0x0) {
+  if (cbfn == (_func___cdecl_void_void_ptr_FileSysResult_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x3c2,
                        ASSERT_TYPE_ASSERT,"(cbfn)","%s");
   }
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  if (param_5 == (_func___cdecl_void_void_ptr_FileSysResult_ulong64 *)0x0) {
+  if (cbfn == (_func___cdecl_void_void_ptr_FileSysResult_ulong64 *)0x0) {
     Com_PrintError(10,"DiskFS::StartRead called without a completion callback.\n");
     pDVar1 = (DiskReadContext *)0x0;
   }
   else {
-    if ((*(uint *)(param_1 + 0x118) >> 3 & 1) == 0) {
+    if ((*(uint *)(handle + 0x118) >> 3 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_disk.cpp",0x3cd
                          ,ASSERT_TYPE_ASSERT,"(file->IsAsync())","%s");
     }
-    if ((*(uint *)(param_1 + 0x118) >> 3 & 1) == 0) {
+    if ((*(uint *)(handle + 0x118) >> 3 & 1) == 0) {
       Com_PrintError(10,
                      "DiskFS::StartRead trying to use an async read with a file opened without the async flag. Use DiskFs::ReadBlocking instead.\n"
                     );
@@ -789,8 +790,8 @@ DiskFS::StartRead(DiskFS *this,DB_IFileSysFile *param_1,ulong64 param_2,ulong64 
       pDVar1 = (DiskReadContext *)0x0;
 LAB_140c146f0:
       Sys_LeaveCriticalSection(CRITSECT_FILESYS_DISK);
-      pDVar1 = DiskFile::StartRead((DiskFile *)param_1,pDVar1,param_2,param_3,param_4,param_5,
-                                   param_6,param_7,param_8);
+      pDVar1 = DiskFile::StartRead((DiskFile *)handle,pDVar1,offset,size,dest,cbfn,cbContext,
+                                   priority,endDeadline);
     }
   }
   return (FileReadContext *)pDVar1;
@@ -799,7 +800,7 @@ LAB_140c146f0:
 
 // 140C147E0  Cancel  (database/db_filesys_disk.cpp:989)
 
-void __thiscall DiskFS::Cancel(DiskFS *this,FileReadContext *param_1)
+void __thiscall DiskFS::Cancel(DiskFS *this,FileReadContext *readHandle)
 
 {
   return;

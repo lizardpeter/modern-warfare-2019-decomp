@@ -20,14 +20,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerCards_AllocateMemory(HunkUser *param_1,uint param_2,uint param_3)
+void __cdecl
+CG_PlayerCards_AllocateMemory(HunkUser *hunkUser,uint maxLocalClients,uint maxCharacters)
 
 {
   s_playerCardCache =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(param_2 * param_3 * 0xb0b8),8,"CG_PlayerCards_AllocateMemory")
-  ;
-  s_playerCardCacheNumSlots = param_3;
+                 (hunkUser,(ulonglong)(maxLocalClients * maxCharacters * 0xb0b8),8,
+                  "CG_PlayerCards_AllocateMemory");
+  s_playerCardCacheNumSlots = maxCharacters;
   return;
 }
 
@@ -55,7 +56,8 @@ void __cdecl CG_PlayerCards_ShutdownMemory(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-PlayerProfileData * __cdecl PlayerCard_GetCachedProfileData(LocalClientNum_t param_1,uint param_2)
+PlayerProfileData * __cdecl
+PlayerCard_GetCachedProfileData(LocalClientNum_t localClientNum,uint characterIndex)
 
 {
   if (s_playerCardCache == (PlayerProfileData *)0x0) {
@@ -68,7 +70,7 @@ PlayerProfileData * __cdecl PlayerCard_GetCachedProfileData(LocalClientNum_t par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_client.cpp",
                        0x7e,ASSERT_TYPE_ASSERT,"(s_playerCardCacheNumSlots)","%s");
   }
-  if (s_playerCardCacheNumSlots <= param_2) {
+  if (s_playerCardCacheNumSlots <= characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_client.cpp",
                        0x7f,ASSERT_TYPE_ASSERT,
@@ -76,7 +78,7 @@ PlayerProfileData * __cdecl PlayerCard_GetCachedProfileData(LocalClientNum_t par
                        "characterIndex doesn\'t index s_playerCardCacheNumSlots\n\t%i not in [0, %i)"
                       );
   }
-  return s_playerCardCache + (s_playerCardCacheNumSlots * param_1 + param_2);
+  return s_playerCardCache + (s_playerCardCacheNumSlots * localClientNum + characterIndex);
 }
 
 
@@ -88,7 +90,7 @@ PlayerProfileData * __cdecl PlayerCard_GetCachedProfileData(LocalClientNum_t par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PlayerCard_InitGame(LocalClientNum_t param_1)
+void __cdecl CG_PlayerCard_InitGame(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -124,8 +126,8 @@ void __cdecl CG_PlayerCard_InitGame(LocalClientNum_t param_1)
                            "characterIndex doesn\'t index s_playerCardCacheNumSlots\n\t%i not in [0, %i)"
                           );
       }
-      memcpy(s_playerCardCache + (s_playerCardCacheNumSlots * param_1 + uVar1),&g_DefaultPlayerData,
-             0xb0b8);
+      memcpy(s_playerCardCache + (s_playerCardCacheNumSlots * localClientNum + uVar1),
+             &g_DefaultPlayerData,0xb0b8);
       uVar1 = uVar1 + 1;
     } while (uVar1 < s_playerCardCacheNumSlots);
   }
@@ -160,29 +162,29 @@ void __cdecl CG_PlayerCard_InitGame(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl PlayerCardData_GetCurTime(LocalClientNum_t param_1)
+int __cdecl PlayerCardData_GetCurTime(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
-      pcVar2 = CG_GetLocalClientGlobals(param_1);
+    if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+      pcVar2 = CG_GetLocalClientGlobals(localClientNum);
       return pcVar2->time;
     }
   }
@@ -231,7 +233,7 @@ int __cdecl PlayerCardData_GetCurTime(LocalClientNum_t param_1)
 
 void __cdecl
 PlayerCards_PopulatePlayerDataForClient
-          (LocalClientNum_t param_1,int param_2,PlayerProfileData *param_3)
+          (LocalClientNum_t localClientNum,int clientNum,PlayerProfileData *playercard)
 
 {
   int iVar1;
@@ -249,7 +251,7 @@ PlayerCards_PopulatePlayerDataForClient
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -257,22 +259,22 @@ PlayerCards_PopulatePlayerDataForClient
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                       );
   }
-  this = CgStatic::ms_cgameStaticsArray[(int)param_1];
-  pcVar7 = CgStatic::GetCharacterInfo(this,param_2);
+  this = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
+  pcVar7 = CgStatic::GetCharacterInfo(this,clientNum);
   if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_client.cpp",
@@ -280,13 +282,13 @@ PlayerCards_PopulatePlayerDataForClient
   }
   if (pcVar7->infoValid != 0) {
     bVar4 = Com_GameMode_SupportsFeature(AGENTS);
-    if ((bVar4) && (cls.maxClients <= param_2)) {
+    if ((bVar4) && (cls.maxClients <= clientNum)) {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)param_2) {
+      if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)clientNum) {
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -307,61 +309,61 @@ PlayerCards_PopulatePlayerDataForClient
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < (uint)param_2) {
+      if (0x7ff < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      if ((CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[param_2].flags & 1) != 0)
-      {
-        iVar5 = CL_GetAgentName(param_1,param_2,
-                                (int)CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities
-                                     [param_2].nextState.otherEntityNum,local_68,0x24);
+      if ((CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[clientNum].flags &
+          1) != 0) {
+        iVar5 = CL_GetAgentName(localClientNum,clientNum,
+                                (int)CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->
+                                     m_entities[clientNum].nextState.otherEntityNum,local_68,0x24);
         if (iVar5 != 0) {
-          Core_strcpy(param_3->name,0x24,local_68);
+          Core_strcpy(playercard->name,0x24,local_68);
         }
       }
     }
     else {
-      piVar8 = (int *)(**(code **)(this->_padding_ + 0xd0))(this,param_2);
+      piVar8 = (int *)(**(code **)(this->_padding_ + 0xd0))(this,clientNum);
       if (piVar8 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_client.cpp"
                            ,199,ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
-      param_3->rank_mp = piVar8[0x1a];
-      param_3->prestige_mp = piVar8[0x1b];
-      param_3->rank_alien = piVar8[0x1c];
-      param_3->prestige_alien = piVar8[0x1d];
+      playercard->rank_mp = piVar8[0x1a];
+      playercard->prestige_mp = piVar8[0x1b];
+      playercard->rank_alien = piVar8[0x1c];
+      playercard->prestige_alien = piVar8[0x1d];
       uVar2 = pcVar7->field_0xd;
       sVar3 = pcVar7->_padding_;
-      param_3->team = pcVar7->team;
-      param_3->field_0x11 = uVar2;
-      param_3->_padding_ = sVar3;
-      CG_Players_GetPlayerGamertag(param_1,param_2,0x2f,param_3->name);
+      playercard->team = pcVar7->team;
+      playercard->field_0x11 = uVar2;
+      playercard->_padding_ = sVar3;
+      CG_Players_GetPlayerGamertag(localClientNum,clientNum,0x2f,playercard->name);
       pcVar9 = CgStatic::GetCharacterInfo(this,pcVar6->clientNum);
       if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_client.cpp"
                            ,0xd4,ASSERT_TYPE_ASSERT,"(localCharacterInfo)","%s");
       }
-      if ((param_2 == pcVar6->clientNum) ||
+      if ((clientNum == pcVar6->clientNum) ||
          ((iVar5._0_1_ = pcVar9->team, iVar5._1_1_ = pcVar9->field_0xd,
           iVar5._2_2_ = pcVar9->_padding_, iVar5 != 0 &&
           (iVar1._0_1_ = pcVar7->team, iVar1._1_1_ = pcVar7->field_0xd,
@@ -371,11 +373,11 @@ PlayerCards_PopulatePlayerDataForClient
       else {
         iVar5 = 0;
       }
-      param_3->myParty = iVar5;
-      bVar4 = CL_Anonymization_ShouldAnonymizeClient(param_1,param_2);
+      playercard->myParty = iVar5;
+      bVar4 = CL_Anonymization_ShouldAnonymizeClient(localClientNum,clientNum);
       if (!bVar4) {
-        Core_strcpy(param_3->clanAbbrev,6,(char *)(piVar8 + 0x1f));
-        param_3->clanTagType = *(uchar *)((longlong)piVar8 + 0x85);
+        Core_strcpy(playercard->clanAbbrev,6,(char *)(piVar8 + 0x1f));
+        playercard->clanTagType = *(uchar *)((longlong)piVar8 + 0x85);
       }
     }
   }
@@ -388,7 +390,7 @@ PlayerCards_PopulatePlayerDataForClient
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-PlayerProfileData * __cdecl PlayerCards_GetTheaterPlayerData(LocalClientNum_t param_1)
+PlayerProfileData * __cdecl PlayerCards_GetTheaterPlayerData(LocalClientNum_t localClientNum)
 
 {
   return &g_DefaultPlayerData;
@@ -400,7 +402,7 @@ PlayerProfileData * __cdecl PlayerCards_GetTheaterPlayerData(LocalClientNum_t pa
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 int __cdecl
-PlayerCardData_GetMultInternalVal(DDLContext *param_1,char *param_2,char *param_3,char *param_4)
+PlayerCardData_GetMultInternalVal(DDLContext *buffer,char *maxKey,char *currentKey,char *index)
 
 {
   char *pcVar1;
@@ -413,18 +415,18 @@ PlayerCardData_GetMultInternalVal(DDLContext *param_1,char *param_2,char *param_
   
   uVar5 = 0;
   local_res10 = 0;
-  if (param_2 != (char *)0x0) {
-    cVar2 = *param_2;
+  if (maxKey != (char *)0x0) {
+    cVar2 = *maxKey;
     while (cVar2 != '\0') {
-      param_2 = param_2 + 1;
+      maxKey = maxKey + 1;
       local_res10 = local_res10 * 0x1f + (int)cVar2;
-      cVar2 = *param_2;
+      cVar2 = *maxKey;
     }
   }
-  if (param_4 != (char *)0x0) {
+  if (index != (char *)0x0) {
     local_res14 = 0;
-    cVar2 = *param_4;
-    pcVar1 = param_4;
+    cVar2 = *index;
+    pcVar1 = index;
     while (cVar2 != '\0') {
       pcVar1 = pcVar1 + 1;
       local_res14 = local_res14 * 0x1f + (int)cVar2;
@@ -432,18 +434,18 @@ PlayerCardData_GetMultInternalVal(DDLContext *param_1,char *param_2,char *param_
     }
   }
   iVar3 = Com_PlayerData_GetInternalInt
-                    (&local_res10,(param_4 != (char *)0x0) + 1,param_1,STATSGROUP_FIRST);
-  if (param_3 != (char *)0x0) {
-    cVar2 = *param_3;
+                    (&local_res10,(index != (char *)0x0) + 1,buffer,STATSGROUP_FIRST);
+  if (currentKey != (char *)0x0) {
+    cVar2 = *currentKey;
     while (cVar2 != '\0') {
-      param_3 = param_3 + 1;
+      currentKey = currentKey + 1;
       uVar5 = uVar5 * 0x1f + (int)cVar2;
-      cVar2 = *param_3;
+      cVar2 = *currentKey;
     }
   }
   local_res10 = uVar5;
   iVar4 = Com_PlayerData_GetInternalInt
-                    (&local_res10,(param_4 != (char *)0x0) + 1,param_1,STATSGROUP_FIRST);
+                    (&local_res10,(index != (char *)0x0) + 1,buffer,STATSGROUP_FIRST);
   return iVar3 - iVar4;
 }
 
@@ -453,13 +455,14 @@ PlayerCardData_GetMultInternalVal(DDLContext *param_1,char *param_2,char *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PlayerCards_SetCachedPlayerData(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl
+PlayerCards_SetCachedPlayerData(LocalClientNum_t localClientNum,int clientNum,int cardSlot)
 
 {
-  PlayerProfileData *pPVar1;
+  PlayerProfileData *playercard;
   
-  pPVar1 = PlayerCard_GetCachedProfileData(param_1,param_3);
-  PlayerCards_PopulatePlayerDataForClient(param_1,param_2,pPVar1);
+  playercard = PlayerCard_GetCachedProfileData(localClientNum,cardSlot);
+  PlayerCards_PopulatePlayerDataForClient(localClientNum,clientNum,playercard);
   return;
 }
 

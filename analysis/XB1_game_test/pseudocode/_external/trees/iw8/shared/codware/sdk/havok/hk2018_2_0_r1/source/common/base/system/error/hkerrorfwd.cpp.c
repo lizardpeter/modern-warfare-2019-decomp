@@ -4,15 +4,15 @@
 // global singleton 1564aebf0 HighGlobal RefPtrNoDtor<hkErrorRouter> (8)
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 
-int __cdecl hkErrorFwd::messageReport(int param_1,char *param_2,char *param_3,int param_4)
+int __cdecl hkErrorFwd::messageReport(int id,char *description,char *file,int line)
 
 {
   int iVar1;
   
   (**(code **)(*(longlong *)hkErrorRouter::singleton + 0x18))
-            (hkErrorRouter::singleton,0,param_1,param_2,param_3,param_4);
+            (hkErrorRouter::singleton,0,id,description,file,line);
   iVar1 = (**(code **)(*(longlong *)hkError::singleton + 0x18))
-                    (hkError::singleton,0,param_1,param_2,param_3,param_4);
+                    (hkError::singleton,0,id,description,file,line);
   return iVar1;
 }
 
@@ -21,15 +21,15 @@ int __cdecl hkErrorFwd::messageReport(int param_1,char *param_2,char *param_3,in
 // global singleton 1564aebf0 HighGlobal RefPtrNoDtor<hkErrorRouter> (8)
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 
-int __cdecl hkErrorFwd::messageWarning(int param_1,char *param_2,char *param_3,int param_4)
+int __cdecl hkErrorFwd::messageWarning(int id,char *description,char *file,int line)
 
 {
   int iVar1;
   
   (**(code **)(*(longlong *)hkErrorRouter::singleton + 0x18))
-            (hkErrorRouter::singleton,1,param_1,param_2,param_3,param_4);
+            (hkErrorRouter::singleton,1,id,description,file,line);
   iVar1 = (**(code **)(*(longlong *)hkError::singleton + 0x18))
-                    (hkError::singleton,1,param_1,param_2,param_3,param_4);
+                    (hkError::singleton,1,id,description,file,line);
   return iVar1;
 }
 
@@ -38,15 +38,15 @@ int __cdecl hkErrorFwd::messageWarning(int param_1,char *param_2,char *param_3,i
 // global singleton 1564aebf0 HighGlobal RefPtrNoDtor<hkErrorRouter> (8)
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 
-int __cdecl hkErrorFwd::messageAssert(int param_1,char *param_2,char *param_3,int param_4)
+int __cdecl hkErrorFwd::messageAssert(int id,char *description,char *file,int line)
 
 {
   int iVar1;
   
   (**(code **)(*(longlong *)hkErrorRouter::singleton + 0x18))
-            (hkErrorRouter::singleton,2,param_1,param_2,param_3,param_4);
+            (hkErrorRouter::singleton,2,id,description,file,line);
   iVar1 = (**(code **)(*(longlong *)hkError::singleton + 0x18))
-                    (hkError::singleton,2,param_1,param_2,param_3,param_4);
+                    (hkError::singleton,2,id,description,file,line);
   return iVar1;
 }
 
@@ -55,15 +55,15 @@ int __cdecl hkErrorFwd::messageAssert(int param_1,char *param_2,char *param_3,in
 // global singleton 1564aebf0 HighGlobal RefPtrNoDtor<hkErrorRouter> (8)
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 
-int __cdecl hkErrorFwd::messageError(int param_1,char *param_2,char *param_3,int param_4)
+int __cdecl hkErrorFwd::messageError(int id,char *description,char *file,int line)
 
 {
   int iVar1;
   
   (**(code **)(*(longlong *)hkErrorRouter::singleton + 0x18))
-            (hkErrorRouter::singleton,3,param_1,param_2,param_3,param_4);
+            (hkErrorRouter::singleton,3,id,description,file,line);
   iVar1 = (**(code **)(*(longlong *)hkError::singleton + 0x18))
-                    (hkError::singleton,3,param_1,param_2,param_3,param_4);
+                    (hkError::singleton,3,id,description,file,line);
   return iVar1;
 }
 
@@ -75,8 +75,7 @@ int __cdecl hkErrorFwd::messageError(int param_1,char *param_2,char *param_3,int
 
 int __cdecl
 hkErrorFwd::messageAssert
-          (int param_1,char *param_2,char *param_3,int param_4,char *param_5,
-          VarArgsTypeArray<0> *param_6)
+          (int id,char *cond,char *file,int line,char *format,VarArgsTypeArray<0> *argTypes)
 
 {
   int iVar1;
@@ -90,14 +89,14 @@ hkErrorFwd::messageAssert
   local_158._padding_ = (longlong)local_158.m_vars;
   local_158._padding_ = (longlong)&local_48;
   local_1f8[0] = &stack0x00000038;
-  hkVarArgs::FixedArray<16>::unpack(&local_158,param_6,local_1f8);
+  hkVarArgs::FixedArray<16>::unpack(&local_158,argTypes,local_1f8);
   local_1e8.m_string._padding_._4_4_ = 0x80000080;
   local_1e8.m_string._padding_ = (longlong)&local_1e8.m_string.m_storage;
   local_1e8.m_string._padding_._0_4_ = 1;
   local_1e8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  hkStringBuf::setJoin(&local_1e8,param_2,": ",(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
-  hkStringBuf::appendFormatV(&local_1e8,param_5,(Vector *)&local_158);
-  iVar1 = messageAssert(param_1,(char *)local_1e8.m_string._padding_,param_3,param_4);
+  hkStringBuf::setJoin(&local_1e8,cond,": ",(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
+  hkStringBuf::appendFormatV(&local_1e8,format,(Vector *)&local_158);
+  iVar1 = messageAssert(id,(char *)local_1e8.m_string._padding_,file,line);
   local_1e8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_1e8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -113,15 +112,15 @@ hkErrorFwd::messageAssert
 // global singleton 1564aebf0 HighGlobal RefPtrNoDtor<hkErrorRouter> (8)
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 
-void __cdecl hkErrorFwd::messageFatalError(int param_1,char *param_2,char *param_3,int param_4)
+void __cdecl hkErrorFwd::messageFatalError(int id,char *description,char *file,int line)
 
 {
   code *pcVar1;
   
   (**(code **)(*(longlong *)hkErrorRouter::singleton + 0x18))
-            (hkErrorRouter::singleton,4,param_1,param_2,param_3,param_4);
+            (hkErrorRouter::singleton,4,id,description,file,line);
   (**(code **)(*(longlong *)hkError::singleton + 0x18))
-            (hkError::singleton,4,param_1,param_2,param_3,param_4);
+            (hkError::singleton,4,id,description,file,line);
   pcVar1 = (code *)swi(0x29);
   (*pcVar1)(7);
   return;
@@ -135,8 +134,7 @@ void __cdecl hkErrorFwd::messageFatalError(int param_1,char *param_2,char *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkErrorFwd::messageFatalError
-          (int param_1,char *param_2,int param_3,char *param_4,VarArgsTypeArray<0> *param_5)
+hkErrorFwd::messageFatalError(int id,char *file,int line,char *format,VarArgsTypeArray<0> *argTypes)
 
 {
   hkArray<char,hkContainerTempAllocator> *phVar1;
@@ -153,7 +151,7 @@ hkErrorFwd::messageFatalError
   local_1148._padding_ = (longlong)local_1148.m_vars;
   local_1148._padding_ = (longlong)local_1038;
   local_11e8[0] = &stack0x00000030;
-  hkVarArgs::FixedArray<16>::unpack(&local_1148,param_5,local_11e8);
+  hkVarArgs::FixedArray<16>::unpack(&local_1148,argTypes,local_11e8);
   local_11d8.m_string._padding_ = (longlong)&local_11d8.m_string.m_storage;
   local_1038[0].m_addr._0_1_ = 0;
   local_11d8.m_string._padding_._4_4_ = 0x80000080;
@@ -163,8 +161,8 @@ hkErrorFwd::messageFatalError
   *(AddrAndType **)phVar1 = local_1038;
   *(undefined4 *)&phVar1->field_0x8 = 1;
   *(undefined4 *)&phVar1->field_0xc = 0x80001000;
-  hkStringBuf::formatV(&local_11d8,param_4,(Vector *)&local_1148);
-  messageFatalError(param_1,(char *)local_11d8.m_string._padding_,param_2,param_3);
+  hkStringBuf::formatV(&local_11d8,format,(Vector *)&local_1148);
+  messageFatalError(id,(char *)local_11d8.m_string._padding_,file,line);
   local_11d8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_11d8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -180,14 +178,13 @@ hkErrorFwd::messageFatalError
 // global singleton 1564aebf0 HighGlobal RefPtrNoDtor<hkErrorRouter> (8)
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 
-void __cdecl hkErrorFwd::setEnabled(int param_1,bool param_2)
+void __cdecl hkErrorFwd::setEnabled(int id,bool enabled)
 
 {
-  (**(code **)(*(longlong *)hkErrorRouter::singleton + 0x20))
-            (hkErrorRouter::singleton,param_1,param_2);
+  (**(code **)(*(longlong *)hkErrorRouter::singleton + 0x20))(hkErrorRouter::singleton,id,enabled);
                     /* WARNING: Could not recover jumptable at 0x000142b1447c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)hkError::singleton + 0x20))(hkError::singleton,param_1,param_2);
+  (**(code **)(*(longlong *)hkError::singleton + 0x20))(hkError::singleton,id,enabled);
   return;
 }
 

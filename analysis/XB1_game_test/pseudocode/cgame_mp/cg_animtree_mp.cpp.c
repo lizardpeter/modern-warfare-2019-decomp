@@ -52,19 +52,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_AnimTreeMP_SetDObjInfo(LocalClientNum_t param_1,int param_2,int param_3,XModel *param_4)
+CG_AnimTreeMP_SetDObjInfo(LocalClientNum_t localClientNum,int iEntNum,int iEntType,XModel *pXModel)
 
 {
   cg_t *pcVar1;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"((iEntNum >= 0) && (iEntNum < (( 2048 ) + 0)))","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pcVar1->iEntityLastType[param_2] = param_3;
-  pcVar1->pEntityLastXModel[param_2] = param_4;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1->iEntityLastType[iEntNum] = iEntType;
+  pcVar1->pEntityLastXModel[iEntNum] = pXModel;
   return;
 }
 
@@ -97,20 +97,21 @@ CG_AnimTreeMP_SetDObjInfo(LocalClientNum_t param_1,int param_2,int param_3,XMode
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __cdecl
-CG_AnimTreeMP_CheckDObjInfoMatches(LocalClientNum_t param_1,int param_2,int param_3,XModel *param_4)
+CG_AnimTreeMP_CheckDObjInfoMatches
+          (LocalClientNum_t localClientNum,int iEntNum,int iEntType,XModel *pXModel)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"((iEntNum >= 0) && (iEntNum < (( 2048 ) + 0)))","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if ((pcVar2->iEntityLastType[param_2] == param_3) &&
-     (pcVar2->pEntityLastXModel[param_2] == param_4)) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if ((pcVar2->iEntityLastType[iEntNum] == iEntType) &&
+     (pcVar2->pEntityLastXModel[iEntNum] == pXModel)) {
     iVar1 = 1;
   }
   else {
@@ -147,7 +148,8 @@ CG_AnimTreeMP_CheckDObjInfoMatches(LocalClientNum_t param_1,int param_2,int para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AnimTreeMP_SetDObjWeaponID(LocalClientNum_t param_1,int param_2,Weapon *param_3)
+void __cdecl
+CG_AnimTreeMP_SetDObjWeaponID(LocalClientNum_t localClientNum,int iEntNum,Weapon *iWeaponID)
 
 {
   Weapon *pWVar1;
@@ -162,37 +164,37 @@ void __cdecl CG_AnimTreeMP_SetDObjWeaponID(LocalClientNum_t param_1,int param_2,
   uchar uVar10;
   cg_t *pcVar11;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iEntNum ) < (unsigned)( ( 2048 ) )",
                        "iEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
-  uVar5 = param_3->stickerIndices[0];
-  uVar6 = param_3->stickerIndices[1];
-  uVar7 = param_3->stickerIndices[2];
-  uVar2 = *(undefined8 *)(param_3->stickerIndices + 3);
-  uVar3 = *(undefined8 *)(param_3->weaponAttachments + 2);
-  uVar4 = *(undefined8 *)(param_3->weaponAttachments + 10);
-  pWVar1 = pcVar11->iEntityLastWeaponID + param_2;
-  pWVar1->weaponIdx = param_3->weaponIdx;
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+  uVar5 = iWeaponID->stickerIndices[0];
+  uVar6 = iWeaponID->stickerIndices[1];
+  uVar7 = iWeaponID->stickerIndices[2];
+  uVar2 = *(undefined8 *)(iWeaponID->stickerIndices + 3);
+  uVar3 = *(undefined8 *)(iWeaponID->weaponAttachments + 2);
+  uVar4 = *(undefined8 *)(iWeaponID->weaponAttachments + 10);
+  pWVar1 = pcVar11->iEntityLastWeaponID + iEntNum;
+  pWVar1->weaponIdx = iWeaponID->weaponIdx;
   pWVar1->stickerIndices[0] = uVar5;
   pWVar1->stickerIndices[1] = uVar6;
   pWVar1->stickerIndices[2] = uVar7;
   *(undefined8 *)(pWVar1->stickerIndices + 3) = uVar2;
   *(undefined8 *)(pWVar1->weaponAttachments + 2) = uVar3;
   *(undefined8 *)(pWVar1->weaponAttachments + 10) = uVar4;
-  uVar2 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
+  uVar2 = *(undefined8 *)(iWeaponID->attachmentVariationIndices + 0xd);
   *(undefined8 *)(pWVar1->attachmentVariationIndices + 5) =
-       *(undefined8 *)(param_3->attachmentVariationIndices + 5);
+       *(undefined8 *)(iWeaponID->attachmentVariationIndices + 5);
   *(undefined8 *)(pWVar1->attachmentVariationIndices + 0xd) = uVar2;
   *(undefined8 *)(pWVar1->attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-  uVar8 = param_3->weaponLootId;
-  uVar9 = param_3->scopeVariation;
-  uVar10 = param_3->visualAttachmentHighAddr;
-  pWVar1->weaponCamo = param_3->weaponCamo;
+       *(undefined8 *)(iWeaponID->attachmentVariationIndices + 0x15);
+  uVar8 = iWeaponID->weaponLootId;
+  uVar9 = iWeaponID->scopeVariation;
+  uVar10 = iWeaponID->visualAttachmentHighAddr;
+  pWVar1->weaponCamo = iWeaponID->weaponCamo;
   pWVar1->weaponLootId = uVar8;
   pWVar1->scopeVariation = uVar9;
   pWVar1->visualAttachmentHighAddr = uVar10;
@@ -227,20 +229,21 @@ void __cdecl CG_AnimTreeMP_SetDObjWeaponID(LocalClientNum_t param_1,int param_2,
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_AnimTreeMP_CheckDObjWeaponID(LocalClientNum_t param_1,int param_2,Weapon *param_3)
+int __cdecl
+CG_AnimTreeMP_CheckDObjWeaponID(LocalClientNum_t localClientNum,int iEntNum,Weapon *iWeaponID)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iEntNum ) < (unsigned)( ( 2048 ) )",
                        "iEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  iVar1 = memcmp(pcVar2->iEntityLastWeaponID + param_2,param_3,0x3c);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  iVar1 = memcmp(pcVar2->iEntityLastWeaponID + iEntNum,iWeaponID,0x3c);
   return (int)(iVar1 == 0);
 }
 
@@ -274,31 +277,32 @@ int __cdecl CG_AnimTreeMP_CheckDObjWeaponID(LocalClientNum_t param_1,int param_2
 
 void __cdecl
 CG_AnimTreeMP_SetDObjAvatarInfo
-          (LocalClientNum_t param_1,int param_2,int param_3,XModel *param_4,uint param_5)
+          (LocalClientNum_t localClientNum,int iEntNum,int iEntType,XModel *pXModel,
+          uint iHeadModelIndex)
 
 {
   cg_t *pcVar1;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iEntNum ) < (unsigned)( ( 2048 ) )",
                        "iEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < param_5) {
+  if (0x7ff < iHeadModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iHeadModelIndex ) < (unsigned)( 2048 )",
                        "iHeadModelIndex doesn\'t index MAX_MODEL_GAME_CACHE\n\t%i not in [0, %i)");
   }
-  if (param_4 == (XModel *)0x0) {
+  if (pXModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(pXModel)","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pcVar1->iEntityLastHeadModel[param_2] = param_5;
-  CG_AnimTreeMP_SetDObjInfo(param_1,param_2,param_3,param_4);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1->iEntityLastHeadModel[iEntNum] = iHeadModelIndex;
+  CG_AnimTreeMP_SetDObjInfo(localClientNum,iEntNum,iEntType,pXModel);
   return;
 }
 
@@ -332,38 +336,39 @@ CG_AnimTreeMP_SetDObjAvatarInfo
 
 bool __cdecl
 CG_AnimTreeMP_CheckDObjAvatarInfoMatches
-          (LocalClientNum_t param_1,int param_2,int param_3,XModel *param_4,uint param_5)
+          (LocalClientNum_t localClientNum,int iEntNum,int iEntType,XModel *pXModel,
+          uint iHeadModelIndex)
 
 {
   cg_t *pcVar1;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iEntNum ) < (unsigned)( ( 2048 ) )",
                        "iEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < param_5) {
+  if (0x7ff < iHeadModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iHeadModelIndex ) < (unsigned)( 2048 )",
                        "iHeadModelIndex doesn\'t index MAX_MODEL_GAME_CACHE\n\t%i not in [0, %i)");
   }
-  if (param_4 == (XModel *)0x0) {
+  if (pXModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(pXModel)","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar1->iEntityLastHeadModel[param_2] == param_5) {
-    if (0x7ff < (uint)param_2) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar1->iEntityLastHeadModel[iEntNum] == iHeadModelIndex) {
+    if (0x7ff < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x40,
                          ASSERT_TYPE_ASSERT,"((iEntNum >= 0) && (iEntNum < (( 2048 ) + 0)))","%s");
     }
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
-    if ((pcVar1->iEntityLastType[param_2] == param_3) &&
-       (pcVar1->pEntityLastXModel[param_2] == param_4)) {
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+    if ((pcVar1->iEntityLastType[iEntNum] == iEntType) &&
+       (pcVar1->pEntityLastXModel[iEntNum] == pXModel)) {
       return true;
     }
   }
@@ -400,21 +405,21 @@ CG_AnimTreeMP_CheckDObjAvatarInfoMatches
 
 void __cdecl
 CG_AnimTreeMP_SetDObjAnimInfo
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,float param_5)
+          (LocalClientNum_t localClientNum,int entNum,int animIndex,int animTime,float animRate)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (0x7ff < (uint)param_2) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( (( 2048 ) + 0) )",
                        "entNum doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1->entityLastXAnimIndex[param_2] = param_3;
-  pcVar1->entityLastXAnimTime[param_2] = param_4;
-  pcVar1->entityLastXAnimRate[param_2] = param_5;
+  pcVar1->entityLastXAnimIndex[entNum] = animIndex;
+  pcVar1->entityLastXAnimTime[entNum] = animTime;
+  pcVar1->entityLastXAnimRate[entNum] = animRate;
   return;
 }
 
@@ -423,10 +428,10 @@ CG_AnimTreeMP_SetDObjAnimInfo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_AnimTreeMP_ClearDObjAnimInfo(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_AnimTreeMP_ClearDObjAnimInfo(LocalClientNum_t localClientNum,int entNum)
 
 {
-  CG_AnimTreeMP_SetDObjAnimInfo(param_1,param_2,0,0,1.0);
+  CG_AnimTreeMP_SetDObjAnimInfo(localClientNum,entNum,0,0,1.0);
   return;
 }
 
@@ -460,22 +465,22 @@ void __cdecl CG_AnimTreeMP_ClearDObjAnimInfo(LocalClientNum_t param_1,int param_
 
 bool __cdecl
 CG_AnimTreeMP_DObjAnimInfoIsEqual
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,float param_5)
+          (LocalClientNum_t localClientNum,int entNum,int animIndex,int animTime,float animRate)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (0x7ff < (uint)param_2) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( (( 2048 ) + 0) )",
                        "entNum doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  if (((pcVar2->entityLastXAnimIndex[param_2] == param_3) &&
-      (pcVar2->entityLastXAnimTime[param_2] == param_4)) &&
-     (param_5 == pcVar2->entityLastXAnimRate[param_2])) {
+  if (((pcVar2->entityLastXAnimIndex[entNum] == animIndex) &&
+      (pcVar2->entityLastXAnimTime[entNum] == animTime)) &&
+     (animRate == pcVar2->entityLastXAnimRate[entNum])) {
     bVar1 = true;
   }
   else {
@@ -505,7 +510,7 @@ CG_AnimTreeMP_DObjAnimInfoIsEqual
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_AnimTreeMP_SafeDObjFree(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_AnimTreeMP_SafeDObjFree(LocalClientNum_t localClientNum,int entIndex)
 
 {
   entityType_s eVar1;
@@ -513,30 +518,30 @@ void __cdecl CG_AnimTreeMP_SafeDObjFree(LocalClientNum_t param_1,int param_2)
   centity_t *pcVar3;
   DObj *pDVar4;
   
-  pcVar3 = CG_GetEntity(param_1,param_2);
+  pcVar3 = CG_GetEntity(localClientNum,entIndex);
   if ((pcVar3->nextState).eType == ET_SCRIPTMOVER) {
-    CG_AnimTreeMP_FreeScriptModelAnim(param_1,(int)(pcVar3->nextState).number);
+    CG_AnimTreeMP_FreeScriptModelAnim(localClientNum,(int)(pcVar3->nextState).number);
   }
-  pDVar4 = Com_GetClientDObj(param_2,param_1);
+  pDVar4 = Com_GetClientDObj(entIndex,localClientNum);
   if (pDVar4 != (DObj *)0x0) {
-    CG_Entity_DestroyPhysics(param_1,param_2);
-    CG_Entity_DestroyCloth(param_1,param_2);
+    CG_Entity_DestroyPhysics(localClientNum,entIndex);
+    CG_Entity_DestroyCloth(localClientNum,entIndex);
   }
-  if (param_2 != 0x7ff) {
-    iVar2 = ScriptableCl_IsReservedScriptableEntity(param_1,param_2);
+  if (entIndex != 0x7ff) {
+    iVar2 = ScriptableCl_IsReservedScriptableEntity(localClientNum,entIndex);
     if ((iVar2 != 0) &&
        ((eVar1 = (pcVar3->nextState).eType, ET_ACTOR_CORPSE < eVar1 ||
         ((0x2e0006U >> (eVar1 & 0x1f) & 1) == 0)))) {
-      ScriptableCl_UnbindEntityReservedDef(param_1,param_2);
+      ScriptableCl_UnbindEntityReservedDef(localClientNum,entIndex);
     }
   }
-  Com_SafeClientDObjFree(param_2,param_1);
-  CG_AnimTreeMP_SetDObjInfo(param_1,param_2,0,(XModel *)0x0);
+  Com_SafeClientDObjFree(entIndex,localClientNum);
+  CG_AnimTreeMP_SetDObjInfo(localClientNum,entIndex,0,(XModel *)0x0);
   if (pcVar3->tree != (XAnimTree *)0x0) {
     XAnimFreeAnimTreeByType(pcVar3->tree);
     pcVar3->tree = (XAnimTree *)0x0;
   }
-  CG_AnimTreeMP_SetDObjAnimInfo(param_1,param_2,0,0,1.0);
+  CG_AnimTreeMP_SetDObjAnimInfo(localClientNum,entIndex,0,0,1.0);
   return;
 }
 
@@ -568,7 +573,7 @@ void __cdecl CG_AnimTreeMP_SafeDObjFree(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AnimTreeMP_FreeEntityDObjInfo(LocalClientNum_t param_1)
+void __cdecl CG_AnimTreeMP_FreeEntityDObjInfo(LocalClientNum_t localClientNum)
 
 {
   entityType_s eVar1;
@@ -576,56 +581,56 @@ void __cdecl CG_AnimTreeMP_FreeEntityDObjInfo(LocalClientNum_t param_1)
   centity_t *pcVar3;
   DObj *pDVar4;
   cg_t *pcVar5;
-  uint uVar6;
+  uint entityIndex;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   
-  uVar6 = 0;
-  lVar7 = 0xa3320;
-  lVar8 = 0x7f320;
+  entityIndex = 0;
+  lVar6 = 0xa3320;
+  lVar7 = 0x7f320;
   while( true ) {
-    pcVar3 = CG_GetEntity(param_1,uVar6);
+    pcVar3 = CG_GetEntity(localClientNum,entityIndex);
     if ((pcVar3->nextState).eType == ET_SCRIPTMOVER) {
-      CG_AnimTreeMP_FreeScriptModelAnim(param_1,(int)(pcVar3->nextState).number);
+      CG_AnimTreeMP_FreeScriptModelAnim(localClientNum,(int)(pcVar3->nextState).number);
     }
-    pDVar4 = Com_GetClientDObj(uVar6,param_1);
+    pDVar4 = Com_GetClientDObj(entityIndex,localClientNum);
     if (pDVar4 != (DObj *)0x0) {
-      CG_Entity_DestroyPhysics(param_1,uVar6);
-      CG_Entity_DestroyCloth(param_1,uVar6);
+      CG_Entity_DestroyPhysics(localClientNum,entityIndex);
+      CG_Entity_DestroyCloth(localClientNum,entityIndex);
     }
-    if (uVar6 != 0x7ff) {
-      iVar2 = ScriptableCl_IsReservedScriptableEntity(param_1,uVar6);
+    if (entityIndex != 0x7ff) {
+      iVar2 = ScriptableCl_IsReservedScriptableEntity(localClientNum,entityIndex);
       if ((iVar2 != 0) &&
          ((eVar1 = (pcVar3->nextState).eType, ET_ACTOR_CORPSE < eVar1 ||
           ((0x2e0006U >> (eVar1 & 0x1f) & 1) == 0)))) {
-        ScriptableCl_UnbindEntityReservedDef(param_1,uVar6);
+        ScriptableCl_UnbindEntityReservedDef(localClientNum,entityIndex);
       }
     }
-    Com_SafeClientDObjFree(uVar6,param_1);
-    if (0x7ff < uVar6) break;
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    *(undefined4 *)(lVar7 + -0x26004 + (longlong)pcVar5) = 0;
-    *(undefined8 *)((longlong)(pcVar5->predictedPlayerState).pm_flags.m_flags + lVar8 + -0x1c) = 0;
+    Com_SafeClientDObjFree(entityIndex,localClientNum);
+    if (0x7ff < entityIndex) break;
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    *(undefined4 *)(lVar6 + -0x26004 + (longlong)pcVar5) = 0;
+    *(undefined8 *)((longlong)(pcVar5->predictedPlayerState).pm_flags.m_flags + lVar7 + -0x1c) = 0;
     if (pcVar3->tree != (XAnimTree *)0x0) {
       XAnimFreeAnimTreeByType(pcVar3->tree);
       pcVar3->tree = (XAnimTree *)0x0;
     }
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    if (0x7ff < uVar6) {
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x95,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( (( 2048 ) + 0) )",
                          "entNum doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    *(undefined4 *)((longlong)(pcVar5->predictedPlayerState).pm_flags.m_flags + lVar7 + -0x1c) = 0;
-    uVar6 = uVar6 + 1;
-    *(undefined4 *)((longlong)(pcVar5->predictedPlayerState).objectives[0x14].entNum + lVar7 + 0x18)
+    *(undefined4 *)((longlong)(pcVar5->predictedPlayerState).pm_flags.m_flags + lVar6 + -0x1c) = 0;
+    entityIndex = entityIndex + 1;
+    *(undefined4 *)((longlong)(pcVar5->predictedPlayerState).objectives[0x14].entNum + lVar6 + 0x18)
          = 0;
-    lVar8 = lVar8 + 8;
-    *(undefined4 *)((longlong)&(pcVar5->predictedPlayerState).hud.current[0x16].soundID + lVar7) =
+    lVar7 = lVar7 + 8;
+    *(undefined4 *)((longlong)&(pcVar5->predictedPlayerState).hud.current[0x16].soundID + lVar6) =
          0x3f800000;
-    lVar7 = lVar7 + 4;
-    if (0x7ff < (int)uVar6) {
+    lVar6 = lVar6 + 4;
+    if (0x7ff < (int)entityIndex) {
       return;
     }
   }
@@ -656,29 +661,29 @@ void __cdecl CG_AnimTreeMP_FreeEntityDObjInfo(LocalClientNum_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl CG_AnimTreeMP_FreeScriptModelAnim(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_AnimTreeMP_FreeScriptModelAnim(LocalClientNum_t localClientNum,int entIndex)
 
 {
   dvar_t *pdVar1;
-  DObj *pDVar2;
-  XAnimTree *pXVar3;
-  centity_t *pcVar4;
-  float fVar5;
+  DObj *obj;
+  XAnimTree *animTree;
+  centity_t *pcVar2;
+  float animRate;
   
   pdVar1 = DVARBOOL_killswitch_fix_dangling_client_anims_enabled;
   if (DVARBOOL_killswitch_fix_dangling_client_anims_enabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_fix_dangling_client_anims_enabled);
-    fVar5 = 1.0;
+    animRate = 1.0;
     if ((pdVar1->current).enabled != false) {
-      CG_AnimTreeMP_SetDObjAnimInfo(param_1,param_2,0,0,1.0);
+      CG_AnimTreeMP_SetDObjAnimInfo(localClientNum,entIndex,0,0,1.0);
     }
-    pDVar2 = Com_GetClientDObj(param_2,param_1);
-    if ((pDVar2 != (DObj *)0x0) && (pXVar3 = DObjGetTree(pDVar2), pXVar3 != (XAnimTree *)0x0)) {
-      DObjSetTree(pDVar2,(XAnimTree *)0x0);
-      XAnimFreeAnimTreeByType(pXVar3);
-      pcVar4 = CG_GetEntity(param_1,param_2);
-      pcVar4->tree = (XAnimTree *)0x0;
-      CG_AnimTreeMP_SetDObjAnimInfo(param_1,param_2,0,0,fVar5);
+    obj = Com_GetClientDObj(entIndex,localClientNum);
+    if ((obj != (DObj *)0x0) && (animTree = DObjGetTree(obj), animTree != (XAnimTree *)0x0)) {
+      DObjSetTree(obj,(XAnimTree *)0x0);
+      XAnimFreeAnimTreeByType(animTree);
+      pcVar2 = CG_GetEntity(localClientNum,entIndex);
+      pcVar2->tree = (XAnimTree *)0x0;
+      CG_AnimTreeMP_SetDObjAnimInfo(localClientNum,entIndex,0,0,animRate);
     }
     return;
   }
@@ -714,33 +719,33 @@ void __cdecl CG_AnimTreeMP_FreeScriptModelAnim(LocalClientNum_t param_1,int para
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl CG_AnimTreeMP_ClearScriptModelAnims(LocalClientNum_t param_1)
+void __cdecl CG_AnimTreeMP_ClearScriptModelAnims(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   CgSnapshotMP *pCVar2;
-  DObj *pDVar3;
-  XAnimTree *pXVar4;
-  centity_t *pcVar5;
-  int iVar6;
-  int iVar7;
-  entityState_t *peVar8;
-  float fVar9;
+  DObj *obj;
+  XAnimTree *animTree;
+  centity_t *pcVar3;
+  int iVar4;
+  int entNum;
+  entityState_t *peVar5;
+  float animRate;
   
-  pCVar2 = CG_SnapshotMP_GetNextSnap(param_1);
+  pCVar2 = CG_SnapshotMP_GetNextSnap(localClientNum);
   if (pCVar2 == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"(snap)","%s");
   }
-  iVar6 = 0;
+  iVar4 = 0;
   if (0 < pCVar2->numEntities) {
-    peVar8 = pCVar2->entities;
-    fVar9 = 1.0;
+    peVar5 = pCVar2->entities;
+    animRate = 1.0;
     do {
       pdVar1 = DVARBOOL_killswitch_fix_dangling_client_anims_enabled;
-      if (peVar8->eType == ET_SCRIPTMOVER) {
-        iVar7 = (int)peVar8->number;
+      if (peVar5->eType == ET_SCRIPTMOVER) {
+        entNum = (int)peVar5->number;
         if (DVARBOOL_killswitch_fix_dangling_client_anims_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -749,20 +754,20 @@ void __cdecl CG_AnimTreeMP_ClearScriptModelAnims(LocalClientNum_t param_1)
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_fix_dangling_client_anims_enabled);
         if ((pdVar1->current).enabled != false) {
-          CG_AnimTreeMP_SetDObjAnimInfo(param_1,iVar7,0,0,fVar9);
+          CG_AnimTreeMP_SetDObjAnimInfo(localClientNum,entNum,0,0,animRate);
         }
-        pDVar3 = Com_GetClientDObj(iVar7,param_1);
-        if ((pDVar3 != (DObj *)0x0) && (pXVar4 = DObjGetTree(pDVar3), pXVar4 != (XAnimTree *)0x0)) {
-          DObjSetTree(pDVar3,(XAnimTree *)0x0);
-          XAnimFreeAnimTreeByType(pXVar4);
-          pcVar5 = CG_GetEntity(param_1,iVar7);
-          pcVar5->tree = (XAnimTree *)0x0;
-          CG_AnimTreeMP_SetDObjAnimInfo(param_1,iVar7,0,0,fVar9);
+        obj = Com_GetClientDObj(entNum,localClientNum);
+        if ((obj != (DObj *)0x0) && (animTree = DObjGetTree(obj), animTree != (XAnimTree *)0x0)) {
+          DObjSetTree(obj,(XAnimTree *)0x0);
+          XAnimFreeAnimTreeByType(animTree);
+          pcVar3 = CG_GetEntity(localClientNum,entNum);
+          pcVar3->tree = (XAnimTree *)0x0;
+          CG_AnimTreeMP_SetDObjAnimInfo(localClientNum,entNum,0,0,animRate);
         }
       }
-      iVar6 = iVar6 + 1;
-      peVar8 = peVar8 + 1;
-    } while (iVar6 < pCVar2->numEntities);
+      iVar4 = iVar4 + 1;
+      peVar5 = peVar5 + 1;
+    } while (iVar4 < pCVar2->numEntities);
   }
   return;
 }
@@ -797,7 +802,7 @@ void __cdecl CG_AnimTreeMP_ClearScriptModelAnims(LocalClientNum_t param_1)
 
 float __cdecl
 CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
-          (LocalClientNum_t param_1,LerpEntityStateScriptMover *param_2)
+          (LocalClientNum_t localClientNum,LerpEntityStateScriptMover *lerpState)
 
 {
   cg_t *pcVar1;
@@ -807,8 +812,8 @@ CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
   undefined1 auVar5 [16];
   undefined1 auVar6 [64];
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  iVar3 = param_2->animPauseTime;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  iVar3 = lerpState->animPauseTime;
   if (0 < iVar3) {
     iVar2 = 1;
     if (1 < pcVar1->time) {
@@ -820,9 +825,9 @@ CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
 LAB_141e4332c:
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
-  auVar5 = vmaxss_avx(ZEXT416((uint)((float)(iVar3 - param_2->animStartTime) * 0.001)),auVar5);
+  auVar5 = vmaxss_avx(ZEXT416((uint)((float)(iVar3 - lerpState->animStartTime) * 0.001)),auVar5);
   auVar6 = ZEXT1664(auVar5);
-  fVar4 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat(param_2->animRateQuantized);
+  fVar4 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat(lerpState->animRateQuantized);
   return fVar4 * auVar6._0_4_;
 }
 
@@ -854,19 +859,19 @@ LAB_141e4332c:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AnimTreeMP_InitializeDObjAnimInfo(cg_t *param_1)
+void __cdecl CG_AnimTreeMP_InitializeDObjAnimInfo(cg_t *cgameGlob)
 
 {
   float *pfVar1;
   longlong lVar2;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x145,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   lVar2 = 0x80;
-  pfVar1 = param_1->entityLastXAnimRate;
+  pfVar1 = cgameGlob->entityLastXAnimRate;
   do {
     pfVar1[0] = 1.0;
     pfVar1[1] = 1.0;
@@ -899,26 +904,26 @@ void __cdecl CG_AnimTreeMP_InitializeDObjAnimInfo(cg_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl CG_AnimTreeMP_ShouldScrubScriptMoverAnim(centity_t *param_1)
+bool __cdecl CG_AnimTreeMP_ShouldScrubScriptMoverAnim(centity_t *cent)
 
 {
   XAnimParts *pXVar1;
   char *local_res8;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->nextState).eType != ET_SCRIPTMOVER) {
+  if ((cent->nextState).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_SCRIPTMOVER)","%s");
   }
-  if (((param_1->nextState).lerp.u.ragdollConstraint.useImpalingSpikeVFX >> 6 & 1) == 0) {
+  if (((cent->nextState).lerp.u.ragdollConstraint.useImpalingSpikeVFX >> 6 & 1) == 0) {
     return false;
   }
-  if (0 < (param_1->nextState).lerp.u.anonymous.data[5]) {
+  if (0 < (cent->nextState).lerp.u.anonymous.data[5]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,
@@ -926,7 +931,7 @@ bool __cdecl CG_AnimTreeMP_ShouldScrubScriptMoverAnim(centity_t *param_1)
                        "Anim pausing is not supported within scripted animations.");
   }
   NetConstStrings_GetNameFromIndexPlusOne
-            (NETCONSTSTRINGTYPE_ANIM,(param_1->nextState).lerp.u.sound.transientSoundbankBits1,
+            (NETCONSTSTRINGTYPE_ANIM,(cent->nextState).lerp.u.sound.transientSoundbankBits1,
              &local_res8);
   pXVar1 = XAnimFindData(local_res8);
   if (pXVar1 == (XAnimParts *)0x0) {
@@ -967,39 +972,39 @@ bool __cdecl CG_AnimTreeMP_ShouldScrubScriptMoverAnim(centity_t *param_1)
 
 void __cdecl
 CG_AnimTreeMP_UpdateDObjAnimPause
-          (LocalClientNum_t param_1,centity_t *param_2,LerpEntityStateScriptMover *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,LerpEntityStateScriptMover *lerpState)
 
 {
   int iVar1;
   cg_t *pcVar2;
-  float fVar3;
+  float rate;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 == (LerpEntityStateScriptMover *)0x0) {
+  if (lerpState == (LerpEntityStateScriptMover *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x16c,
                        ASSERT_TYPE_ASSERT,"(lerpState)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (0 < param_3->animPauseTime) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (0 < lerpState->animPauseTime) {
     iVar1 = 1;
     if (1 < pcVar2->time) {
       iVar1 = pcVar2->time;
     }
-    if (param_3->animPauseTime <= iVar1) {
-      iVar1 = XAnimIsSimpleBlendTree(param_2->tree);
-      fVar3 = 0.0;
+    if (lerpState->animPauseTime <= iVar1) {
+      iVar1 = XAnimIsSimpleBlendTree(cent->tree);
+      rate = 0.0;
       goto LAB_141e43b81;
     }
   }
-  fVar3 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat(param_3->animRateQuantized);
-  iVar1 = XAnimIsSimpleBlendTree(param_2->tree);
+  rate = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat(lerpState->animRateQuantized);
+  iVar1 = XAnimIsSimpleBlendTree(cent->tree);
 LAB_141e43b81:
-  XAnimSetAnimRate(param_2->tree,0,XANIM_SUBTREE_DEFAULT,(iVar1 != 0) + 1,fVar3);
+  XAnimSetAnimRate(cent->tree,0,XANIM_SUBTREE_DEFAULT,(iVar1 != 0) + 1,rate);
   return;
 }
 
@@ -1026,66 +1031,67 @@ LAB_141e43b81:
 
 void __cdecl
 CG_AnimTreeMP_UpdateScriptModelAnim_Interpolate
-          (LocalClientNum_t param_1,centity_t *param_2,DObj *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,DObj *dobj)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   int iVar3;
-  XAnimTree *pXVar4;
-  uint uVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
-  float fVar10;
+  XAnimTree *tree;
+  uint animIndex;
+  float fVar4;
+  float fVar5;
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [64];
+  float fVar8;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 != (DObj *)0x0) {
-    pXVar4 = DObjGetTree(param_3);
-    if (pXVar4 != (XAnimTree *)0x0) {
-      fVar6 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
-                        ((param_2->nextState).lerp.u.scriptMover.animRateQuantized);
-      iVar3 = XAnimIsSimpleBlendTree(pXVar4);
-      uVar5 = (iVar3 != 0) + 1;
-      bVar2 = CG_AnimTreeMP_ShouldScrubScriptMoverAnim(param_2);
+  if (dobj != (DObj *)0x0) {
+    tree = DObjGetTree(dobj);
+    if (tree != (XAnimTree *)0x0) {
+      fVar4 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
+                        ((cent->nextState).lerp.u.scriptMover.animRateQuantized);
+      iVar3 = XAnimIsSimpleBlendTree(tree);
+      animIndex = (iVar3 != 0) + 1;
+      bVar2 = CG_AnimTreeMP_ShouldScrubScriptMoverAnim(cent);
       if (bVar2) {
-        fVar6 = CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
-                          (param_1,&(param_2->nextState).lerp.u.scriptMover);
-        fVar7 = XAnimGetLength(pXVar4->anims,uVar5);
-        auVar9 = ZEXT1264(ZEXT812(0));
-        if (0.0 < fVar7) {
-          auVar8 = ZEXT464(0x3f800000);
-          fVar10 = 1.0 / fVar7;
-          bVar2 = XAnimIsLooped(pXVar4->anims,uVar5);
+        fVar4 = CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
+                          (localClientNum,&(cent->nextState).lerp.u.scriptMover);
+        fVar5 = XAnimGetLength(tree->anims,animIndex);
+        auVar7 = ZEXT1264(ZEXT812(0));
+        if (0.0 < fVar5) {
+          auVar6 = ZEXT464(0x3f800000);
+          fVar8 = 1.0 / fVar5;
+          bVar2 = XAnimIsLooped(tree->anims,animIndex);
           if (bVar2) {
-            fVar6 = fmodf(fVar6,fVar7);
-            auVar8 = ZEXT464((uint)(fVar6 * fVar10));
+            fVar4 = fmodf(fVar4,fVar5);
+            auVar6 = ZEXT464((uint)(fVar4 * fVar8));
           }
           else {
-            auVar1 = vcmpss_avx(auVar9._0_16_,ZEXT416((uint)(fVar6 - fVar7)),2);
-            auVar1 = vblendvps_avx(ZEXT416((uint)(fVar10 * fVar6)),auVar8._0_16_,auVar1);
-            auVar8 = ZEXT1664(auVar1);
+            auVar1 = vcmpss_avx(auVar7._0_16_,ZEXT416((uint)(fVar4 - fVar5)),2);
+            auVar1 = vblendvps_avx(ZEXT416((uint)(fVar8 * fVar4)),auVar6._0_16_,auVar1);
+            auVar6 = ZEXT1664(auVar1);
           }
         }
         else {
-          auVar8 = ZEXT864(0) << 0x20;
+          auVar6 = ZEXT864(0) << 0x20;
         }
-        XAnimSetAnimRate(pXVar4,0,XANIM_SUBTREE_DEFAULT,uVar5,auVar9._0_4_);
-        XAnimSetScrubbedNotetracks(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar5,true);
-        XAnimSetTime(pXVar4,0,XANIM_SUBTREE_DEFAULT,uVar5,auVar8._0_4_);
+        XAnimSetAnimRate(tree,0,XANIM_SUBTREE_DEFAULT,animIndex,auVar7._0_4_);
+        XAnimSetScrubbedNotetracks(cent->tree,0,XANIM_SUBTREE_DEFAULT,animIndex,true);
+        XAnimSetTime(tree,0,XANIM_SUBTREE_DEFAULT,animIndex,auVar6._0_4_);
       }
       else {
-        fVar7 = XAnimGetRate(pXVar4,0,XANIM_SUBTREE_DEFAULT,uVar5);
-        if (fVar7 == 0.0) {
-          XAnimSetAnimRate(pXVar4,0,XANIM_SUBTREE_DEFAULT,uVar5,fVar6);
-          XAnimSetScrubbedNotetracks(pXVar4,0,XANIM_SUBTREE_DEFAULT,uVar5,false);
+        fVar5 = XAnimGetRate(tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+        if (fVar5 == 0.0) {
+          XAnimSetAnimRate(tree,0,XANIM_SUBTREE_DEFAULT,animIndex,fVar4);
+          XAnimSetScrubbedNotetracks(tree,0,XANIM_SUBTREE_DEFAULT,animIndex,false);
         }
-        CG_AnimTreeMP_UpdateDObjAnimPause(param_1,param_2,&(param_2->nextState).lerp.u.scriptMover);
+        CG_AnimTreeMP_UpdateDObjAnimPause(localClientNum,cent,&(cent->nextState).lerp.u.scriptMover)
+        ;
       }
     }
     return;
@@ -1125,7 +1131,7 @@ CG_AnimTreeMP_UpdateScriptModelAnim_Interpolate
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 void __cdecl
-CG_AnimTreeMP_UpdateScriptModelAnim(LocalClientNum_t param_1,centity_t *param_2,DObj *param_3)
+CG_AnimTreeMP_UpdateScriptModelAnim(LocalClientNum_t localClientNum,centity_t *cent,DObj *dobj)
 
 {
   short sVar1;
@@ -1138,42 +1144,42 @@ CG_AnimTreeMP_UpdateScriptModelAnim(LocalClientNum_t param_1,centity_t *param_2,
   cg_t *pcVar8;
   XAnim_s *pXVar9;
   uint uVar10;
-  uint uVar11;
+  uint notifyType;
+  float animRate;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [16];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [16];
   char *local_88;
   char *local_80;
   undefined1 extraout_var [60];
-  undefined1 auVar18 [64];
+  undefined1 auVar16 [64];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  fVar12 = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
-                     ((param_2->nextState).lerp.u.scriptMover.animRateQuantized);
-  pXVar7 = DObjGetTree(param_3);
-  uVar10 = (param_2->nextState).lerp.u.sound.transientSoundbankBits1;
+  animRate = BG_AnimTreeMP_ConvertScriptModelAnimRateIntToFloat
+                       ((cent->nextState).lerp.u.scriptMover.animRateQuantized);
+  pXVar7 = DObjGetTree(dobj);
+  uVar10 = (cent->nextState).lerp.u.sound.transientSoundbankBits1;
   if (uVar10 == 0) {
-    if ((param_2->nextState).lerp.u.anonymous.data[4] != 0) {
+    if ((cent->nextState).lerp.u.anonymous.data[4] != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x1c1,
                          ASSERT_TYPE_ASSERT,"(!nextLerp->animStartTime)",
                          "%s\n\tNo anim index, expected no start time but had time %i, type: %u, anim rate: %f"
                         );
     }
-    fVar13 = 1.0;
-    if (fVar12 != 1.0) {
+    fVar11 = 1.0;
+    if (animRate != 1.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x1c2,
                          ASSERT_TYPE_ASSERT,"(animRateRaw == 1.0f)",
@@ -1181,19 +1187,19 @@ CG_AnimTreeMP_UpdateScriptModelAnim(LocalClientNum_t param_1,centity_t *param_2,
                         );
     }
     if (pXVar7 != (XAnimTree *)0x0) {
-      if (pXVar7 != param_2->tree) {
+      if (pXVar7 != cent->tree) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",
                            0x1c6,ASSERT_TYPE_ASSERT,"(animTree == cent->tree)","%s");
       }
       XAnimFreeAnimTreeByType(pXVar7);
-      DObjSetTree(param_3,(XAnimTree *)0x0);
-      sVar1 = (param_2->nextState).number;
-      param_2->tree = (XAnimTree *)0x0;
-      CG_AnimTreeMP_SetDObjAnimInfo(param_1,(int)sVar1,0,0,fVar13);
+      DObjSetTree(dobj,(XAnimTree *)0x0);
+      sVar1 = (cent->nextState).number;
+      cent->tree = (XAnimTree *)0x0;
+      CG_AnimTreeMP_SetDObjAnimInfo(localClientNum,(int)sVar1,0,0,fVar11);
     }
-    uVar2 = (param_2->nextState).number;
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
+    uVar2 = (cent->nextState).number;
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
     if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0xa7,
@@ -1202,7 +1208,7 @@ CG_AnimTreeMP_UpdateScriptModelAnim(LocalClientNum_t param_1,centity_t *param_2,
     }
     if (((pcVar8->entityLastXAnimIndex[(short)uVar2] != 0) ||
         (pcVar8->entityLastXAnimTime[(short)uVar2] != 0)) ||
-       (fVar13 != pcVar8->entityLastXAnimRate[(short)uVar2])) {
+       (fVar11 != pcVar8->entityLastXAnimRate[(short)uVar2])) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",0x1ce,
                          ASSERT_TYPE_ASSERT,
@@ -1211,94 +1217,95 @@ CG_AnimTreeMP_UpdateScriptModelAnim(LocalClientNum_t param_1,centity_t *param_2,
     }
   }
   else {
-    uVar11 = 0;
-    if ((param_2->nextState).eType == ET_SCRIPTMOVER) {
-      uVar11 = 6;
+    notifyType = 0;
+    if ((cent->nextState).eType == ET_SCRIPTMOVER) {
+      notifyType = 6;
     }
     NetConstStrings_GetNameFromIndexPlusOne(NETCONSTSTRINGTYPE_ANIM,uVar10,&local_88);
     if (((pXVar7 != (XAnimTree *)0x0) &&
-        ((*(byte *)((longlong)&(param_2->nextState).lerp.u + 8) & 1) != 0)) &&
+        ((*(byte *)((longlong)&(cent->nextState).lerp.u + 8) & 1) != 0)) &&
        (bVar4 = CG_AnimTreeMP_DObjAnimInfoIsEqual
-                          (param_1,(int)(param_2->nextState).number,
-                           (param_2->nextState).lerp.u.anonymous.data[3],
-                           (param_2->nextState).lerp.u.anonymous.data[4],fVar12), !bVar4)) {
-      if (pXVar7 != param_2->tree) {
+                          (localClientNum,(int)(cent->nextState).number,
+                           (cent->nextState).lerp.u.anonymous.data[3],
+                           (cent->nextState).lerp.u.anonymous.data[4],animRate), !bVar4)) {
+      if (pXVar7 != cent->tree) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",
                            0x1db,ASSERT_TYPE_ASSERT,"(animTree == cent->tree)","%s");
       }
       XAnimFreeAnimTreeByType(pXVar7);
-      DObjSetTree(param_3,(XAnimTree *)0x0);
-      param_2->tree = (XAnimTree *)0x0;
+      DObjSetTree(dobj,(XAnimTree *)0x0);
+      cent->tree = (XAnimTree *)0x0;
       pXVar7 = (XAnimTree *)0x0;
     }
-    bVar4 = CG_AnimTreeMP_ShouldScrubScriptMoverAnim(param_2);
+    bVar4 = CG_AnimTreeMP_ShouldScrubScriptMoverAnim(cent);
     if (pXVar7 == (XAnimTree *)0x0) {
-      fVar13 = CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
-                         (param_1,&(param_2->nextState).lerp.u.scriptMover);
+      fVar11 = CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
+                         (localClientNum,&(cent->nextState).lerp.u.scriptMover);
       pXVar7 = XAnimCreateSimpleTree(local_88,CLIENT);
-      param_2->tree = pXVar7;
+      cent->tree = pXVar7;
       if (pXVar7 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",
                            0x1eb,ASSERT_TYPE_ASSERT,"(cent->tree)","%s");
       }
-      DObjSetTree(param_3,param_2->tree);
-      XAnimPlaySimpleTreeAnim(param_3,fVar13,fVar12,0,uVar11);
+      DObjSetTree(dobj,cent->tree);
+      XAnimPlaySimpleTreeAnim(dobj,fVar11,animRate,0,notifyType);
       CG_AnimTreeMP_SetDObjAnimInfo
-                (param_1,(int)(param_2->nextState).number,
-                 (param_2->nextState).lerp.u.anonymous.data[3],
-                 (param_2->nextState).lerp.u.anonymous.data[4],fVar12);
+                (localClientNum,(int)(cent->nextState).number,
+                 (cent->nextState).lerp.u.anonymous.data[3],
+                 (cent->nextState).lerp.u.anonymous.data[4],animRate);
       if (bVar4) {
-        XAnimSetAnimRate(param_2->tree,0,XANIM_SUBTREE_DEFAULT,1,0.0);
-        XAnimSetScrubbedNotetracks(param_2->tree,0,XANIM_SUBTREE_DEFAULT,1,true);
+        XAnimSetAnimRate(cent->tree,0,XANIM_SUBTREE_DEFAULT,1,0.0);
+        XAnimSetScrubbedNotetracks(cent->tree,0,XANIM_SUBTREE_DEFAULT,1,true);
       }
       else {
-        CG_AnimTreeMP_UpdateDObjAnimPause(param_1,param_2,&(param_2->nextState).lerp.u.scriptMover);
+        CG_AnimTreeMP_UpdateDObjAnimPause(localClientNum,cent,&(cent->nextState).lerp.u.scriptMover)
+        ;
       }
-      if ((*(int *)&(param_2->nextState).lerp.pos == 0x16) &&
-         ((param_2->nextState).clientLinkInfo.parentId == 0)) {
-        CG_EntityMP_CalcLerpPositions(param_1,param_2);
+      if ((*(int *)&(cent->nextState).lerp.pos == 0x16) &&
+         ((cent->nextState).clientLinkInfo.parentId == 0)) {
+        CG_EntityMP_CalcLerpPositions(localClientNum,cent);
       }
     }
     else {
       bVar5 = CG_AnimTreeMP_DObjAnimInfoIsEqual
-                        (param_1,(int)(param_2->nextState).number,
-                         (param_2->nextState).lerp.u.anonymous.data[3],
-                         (param_2->nextState).lerp.u.anonymous.data[4],fVar12);
+                        (localClientNum,(int)(cent->nextState).number,
+                         (cent->nextState).lerp.u.anonymous.data[3],
+                         (cent->nextState).lerp.u.anonymous.data[4],animRate);
       if (bVar5) {
-        CG_AnimTreeMP_UpdateScriptModelAnim_Interpolate(param_1,param_2,param_3);
+        CG_AnimTreeMP_UpdateScriptModelAnim_Interpolate(localClientNum,cent,dobj);
       }
       else {
-        fVar13 = CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
-                           (param_1,&(param_2->nextState).lerp.u.scriptMover);
-        auVar3 = vpcmpeqd_avx(ZEXT416((param_2->nextState).lerp.u.ragdollConstraint.
-                                      useImpalingSpikeVFX & 2),ZEXT416(0));
+        fVar11 = CG_AnimTreeMP_GetCurrentScriptModelXAnimTime
+                           (localClientNum,&(cent->nextState).lerp.u.scriptMover);
+        auVar3 = vpcmpeqd_avx(ZEXT416((cent->nextState).lerp.u.ragdollConstraint.useImpalingSpikeVFX
+                                      & 2),ZEXT416(0));
         auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f000000),0),SUB6416(ZEXT464(0x3e4ccccd),0),auVar3)
         ;
         iVar6 = XAnimIsSimpleBlendTree(pXVar7);
         if (iVar6 == 0) {
           local_80 = XAnimGetSimpleTreeAnimName(pXVar7);
           uVar10 = 1;
-          fVar14 = XAnimGetTime(pXVar7,0,XANIM_SUBTREE_DEFAULT,1);
+          fVar12 = XAnimGetTime(pXVar7,0,XANIM_SUBTREE_DEFAULT,1);
           pXVar9 = XAnimGetAnims(pXVar7);
-          fVar15 = XAnimGetLength(pXVar9,1);
+          fVar13 = XAnimGetLength(pXVar9,1);
         }
         else {
           local_80 = XAnimGetSimpleBlendTreeToAnimName(pXVar7);
-          fVar14 = XAnimGetTime(pXVar7,0,XANIM_SUBTREE_DEFAULT,2);
+          fVar12 = XAnimGetTime(pXVar7,0,XANIM_SUBTREE_DEFAULT,2);
           pXVar9 = XAnimGetAnims(pXVar7);
-          fVar15 = XAnimGetLength(pXVar9,2);
+          fVar13 = XAnimGetLength(pXVar9,2);
           uVar10 = 2;
         }
-        fVar15 = fVar15 * fVar14;
-        auVar16._0_4_ = XAnimGetRate(pXVar7,0,XANIM_SUBTREE_DEFAULT,uVar10);
-        auVar16._4_60_ = extraout_var;
-        auVar17._0_12_ = ZEXT812(0);
-        auVar17._12_4_ = 0;
-        auVar18 = ZEXT1664(auVar17);
-        auVar17 = vcmpss_avx(auVar16._0_16_,auVar17,0);
-        auVar17 = vblendvps_avx(auVar16._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar17);
+        fVar13 = fVar13 * fVar12;
+        auVar14._0_4_ = XAnimGetRate(pXVar7,0,XANIM_SUBTREE_DEFAULT,uVar10);
+        auVar14._4_60_ = extraout_var;
+        auVar15._0_12_ = ZEXT812(0);
+        auVar15._12_4_ = 0;
+        auVar16 = ZEXT1664(auVar15);
+        auVar15 = vcmpss_avx(auVar14._0_16_,auVar15,0);
+        auVar15 = vblendvps_avx(auVar14._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar15);
         XAnimFreeAnimTreeByType(pXVar7);
         pXVar7 = XAnimCreateSimpleBlendTree(local_80,local_88,CLIENT);
         if (pXVar7 == (XAnimTree *)0x0) {
@@ -1306,18 +1313,18 @@ CG_AnimTreeMP_UpdateScriptModelAnim(LocalClientNum_t param_1,centity_t *param_2,
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_animtree_mp.cpp",
                              0x22a,ASSERT_TYPE_ASSERT,"(animTree)","%s");
         }
-        DObjSetTree(param_3,pXVar7);
-        param_2->tree = pXVar7;
+        DObjSetTree(dobj,pXVar7);
+        cent->tree = pXVar7;
         XAnimPlaySimpleBlendTreeAnim
-                  (param_3,fVar15,auVar17._0_4_,fVar13,fVar12,auVar3._0_4_,0,uVar11);
+                  (dobj,fVar13,auVar15._0_4_,fVar11,animRate,auVar3._0_4_,0,notifyType);
         if (bVar4) {
-          XAnimSetAnimRate(param_2->tree,0,XANIM_SUBTREE_DEFAULT,2,auVar18._0_4_);
-          XAnimSetScrubbedNotetracks(param_2->tree,0,XANIM_SUBTREE_DEFAULT,2,true);
+          XAnimSetAnimRate(cent->tree,0,XANIM_SUBTREE_DEFAULT,2,auVar16._0_4_);
+          XAnimSetScrubbedNotetracks(cent->tree,0,XANIM_SUBTREE_DEFAULT,2,true);
         }
         CG_AnimTreeMP_SetDObjAnimInfo
-                  (param_1,(int)(param_2->nextState).number,
-                   (param_2->nextState).lerp.u.anonymous.data[3],
-                   (param_2->nextState).lerp.u.anonymous.data[4],fVar12);
+                  (localClientNum,(int)(cent->nextState).number,
+                   (cent->nextState).lerp.u.anonymous.data[3],
+                   (cent->nextState).lerp.u.anonymous.data[4],animRate);
       }
     }
   }

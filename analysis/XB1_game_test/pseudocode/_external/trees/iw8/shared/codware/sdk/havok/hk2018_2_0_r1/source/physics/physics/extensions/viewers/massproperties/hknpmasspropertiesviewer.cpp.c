@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hknpVdbMassProperties_const_>
-          (Var *this,hknpVdbMassProperties *param_1,UnusedType param_2)
+          (Var *this,hknpVdbMassProperties *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hknpVdbMassProperties_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpVdbMassProperties *)0x0) {
+  if (addr == (hknpVdbMassProperties *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpVdbMassProperties::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpVdbMassProperties::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -47,7 +47,7 @@ hkReflect::Var::Var<hknpVdbMassProperties_const_>
 
 hknpVdbMassProperties * __thiscall
 hknpVdbMassProperties::hknpVdbMassProperties
-          (hknpVdbMassProperties *this,hknpBody *param_1,hknpMotion *param_2)
+          (hknpVdbMassProperties *this,hknpBody *body,hknpMotion *motion)
 
 {
   undefined4 uVar1;
@@ -61,7 +61,7 @@ hknpVdbMassProperties::hknpVdbMassProperties
   undefined1 auVar9 [16];
   
   auVar5._8_8_ = 0;
-  auVar5._0_8_ = *(ulonglong *)param_2->m_inverseInertia;
+  auVar5._0_8_ = *(ulonglong *)motion->m_inverseInertia;
   auVar5 = vpunpcklwd_avx((undefined1  [16])0x0,auVar5);
   auVar7 = vrcpps_avx(auVar5);
   auVar6._0_4_ = auVar7._0_4_ * auVar5._0_4_;
@@ -69,13 +69,13 @@ hknpVdbMassProperties::hknpVdbMassProperties
   auVar6._8_4_ = auVar7._8_4_ * auVar5._8_4_;
   auVar6._12_4_ = auVar7._12_4_ * auVar5._12_4_;
   auVar5 = vcmpps_avx(auVar5,ZEXT816(0),0);
-  uVar1 = *(undefined4 *)&(param_1->m_transform).m_rotation.field_0x2c;
+  uVar1 = *(undefined4 *)&(body->m_transform).m_rotation.field_0x2c;
   auVar8._4_4_ = uVar1;
   auVar8._0_4_ = uVar1;
   auVar8._8_4_ = uVar1;
   auVar8._12_4_ = uVar1;
   auVar6 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar6);
-  uVar1 = *(undefined4 *)&(param_1->m_transform).m_rotation.field_0x1c;
+  uVar1 = *(undefined4 *)&(body->m_transform).m_rotation.field_0x1c;
   auVar4._4_4_ = uVar1;
   auVar4._0_4_ = uVar1;
   auVar4._8_4_ = uVar1;
@@ -84,7 +84,7 @@ hknpVdbMassProperties::hknpVdbMassProperties
   auVar9._4_4_ = ~auVar5._4_4_ & (uint)(auVar6._4_4_ * auVar7._4_4_);
   auVar9._8_4_ = ~auVar5._8_4_ & (uint)(auVar6._8_4_ * auVar7._8_4_);
   auVar9._12_4_ = ~auVar5._12_4_ & (uint)(auVar6._12_4_ * auVar7._12_4_);
-  uVar1 = *(undefined4 *)&(param_1->m_transform).m_rotation.field_0xc;
+  uVar1 = *(undefined4 *)&(body->m_transform).m_rotation.field_0xc;
   auVar7._4_4_ = uVar1;
   auVar7._0_4_ = uVar1;
   auVar7._8_4_ = uVar1;
@@ -126,7 +126,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::call(MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-       *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+       *this,hknpWorld *p0,hknpBodyId *p1,int p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fee5fb. Too many branches */
@@ -143,7 +143,7 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::call(void *this,hknpWorld *param_1,hknpBodyId param_2,Enum param_3)
+::call(void *this,hknpWorld *p0,hknpBodyId p1,Enum p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fee61b. Too many branches */
@@ -161,20 +161,20 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
 
 void __thiscall
 hknpMassPropertiesViewerEx::onBodiesAdded
-          (hknpMassPropertiesViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpMassPropertiesViewerEx *this,hknpWorld *world,hknpBodyId *ids,int numIds)
 
 {
   undefined1 *puVar1;
   int iVar2;
-  undefined1 uVar3;
-  byte bVar4;
-  longlong *plVar5;
-  hknpBody *phVar6;
-  hknpMotion *phVar7;
-  ulong64 uVar8;
-  hkPackInt<4> hVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
+  undefined1 __formal;
+  byte bVar3;
+  longlong *plVar4;
+  hknpBody *body;
+  hknpMotion *motion;
+  ulong64 uVar5;
+  hkPackInt<4> hVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
   hknpMotionId local_res20 [2];
   ulong64 local_b8;
   hkPackInt<4> local_b0;
@@ -184,42 +184,41 @@ hknpMassPropertiesViewerEx::onBodiesAdded
   Var local_78;
   hknpVdbMassProperties local_60;
   
-  uVar11 = 0;
+  uVar8 = 0;
   iVar2 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
   if (0 < iVar2) {
-    plVar5 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
-    uVar10 = uVar11;
+    plVar4 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
+    uVar7 = uVar8;
     do {
-      if ((hknpWorld *)*plVar5 == param_1) {
-        hVar9 = (hkPackInt<4>)((ulonglong)(((uint)uVar11 ^ (uint)this) & 0xf) ^ (ulonglong)this);
+      if ((hknpWorld *)*plVar4 == world) {
+        hVar6 = (hkPackInt<4>)((ulonglong)(((uint)uVar8 ^ (uint)this) & 0xf) ^ (ulonglong)this);
         goto LAB_142fee7df;
       }
-      uVar11 = (ulonglong)((uint)uVar11 + 1);
-      uVar10 = uVar10 + 1;
-      plVar5 = plVar5 + 2;
-    } while ((longlong)uVar10 < (longlong)iVar2);
+      uVar8 = (ulonglong)((uint)uVar8 + 1);
+      uVar7 = uVar7 + 1;
+      plVar4 = plVar4 + 2;
+    } while ((longlong)uVar7 < (longlong)iVar2);
   }
-  hVar9 = (hkPackInt<4>)((ulonglong)this | 0xf);
+  hVar6 = (hkPackInt<4>)((ulonglong)this | 0xf);
 LAB_142fee7df:
-  if (0 < param_3) {
-    uVar3 = local_res20[0]._0_1_;
-    puVar1 = &param_1->field_0x20;
-    uVar11 = (ulonglong)(uint)param_3;
+  if (0 < numIds) {
+    __formal = local_res20[0]._0_1_;
+    puVar1 = &world->field_0x20;
+    uVar8 = (ulonglong)(uint)numIds;
     do {
-      phVar6 = (hknpBody *)
-               (**(code **)(*(longlong *)puVar1 + 0x68))(puVar1,param_2->m_serialAndIndex);
-      if ((*(byte *)&phVar6->m_flags & 2) != 0) {
-        local_res20[0] = phVar6->m_motionId;
-        local_b0 = hVar9;
-        bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
+      body = (hknpBody *)(**(code **)(*(longlong *)puVar1 + 0x68))(puVar1,ids->m_serialAndIndex);
+      if ((*(byte *)&body->m_flags & 2) != 0) {
+        local_res20[0] = body->m_motionId;
+        local_b0 = hVar6;
+        bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                            (Type *)&hknpVdbMassProperties::typeData);
         local_b8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                              (&local_b0,(uint *)local_res20);
-        local_b8 = ((ulonglong)bVar4 << 0x26) + local_b8;
-        phVar7 = (hknpMotion *)(**(code **)(*(longlong *)puVar1 + 200))(puVar1,phVar6->m_motionId);
-        hknpVdbMassProperties::hknpVdbMassProperties(&local_60,phVar6,phVar7);
-        hkReflect::Var::Var<hknpVdbMassProperties_const_>(&local_78,&local_60,(UnusedType)uVar3);
+        local_b8 = ((ulonglong)bVar3 << 0x26) + local_b8;
+        motion = (hknpMotion *)(**(code **)(*(longlong *)puVar1 + 200))(puVar1,body->m_motionId);
+        hknpVdbMassProperties::hknpVdbMassProperties(&local_60,body,motion);
+        hkReflect::Var::Var<hknpVdbMassProperties_const_>(&local_78,&local_60,(UnusedType)__formal);
         local_a8.m_begin = &local_78;
         local_a8.m_end = (Var *)&local_60;
         local_98.m_begin = &local_b8;
@@ -227,26 +226,26 @@ LAB_142fee7df:
         hkServerObjectHandler::addObjects
                   ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),&local_98,
                    &local_a8,(hkObjectFlags)0x3,hknpMassPropertiesViewer::s_tag);
-        local_res20[0] = (hknpMotionId)(phVar6->m_id).m_serialAndIndex;
-        local_b0 = hVar9;
-        bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        local_res20[0] = (hknpMotionId)(body->m_id).m_serialAndIndex;
+        local_b0 = hVar6;
+        bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                            (Type *)&hknpVdbBody::typeData);
         local_88.m_begin = &local_b8;
         local_88.m_end = (ulong64 *)&local_b0;
-        uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
+        uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                           (&local_b0,(uint *)local_res20);
         hkServerObjectHandler::connect
                   ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x28),
-                   ((ulonglong)bVar4 << 0x26) + uVar8,&local_88,hknpMassPropertiesViewer::s_tag);
+                   ((ulonglong)bVar3 << 0x26) + uVar5,&local_88,hknpMassPropertiesViewer::s_tag);
         if (((ulonglong)local_78.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)local_78.m_impl & 0xfffffffffffffffe));
         }
       }
-      param_2 = param_2 + 1;
-      uVar11 = uVar11 - 1;
-    } while (uVar11 != 0);
+      ids = ids + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   return;
 }
@@ -258,20 +257,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::matchMethod(MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -283,20 +282,20 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
 uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::matchMethod(void *this,void *param_1,int param_2)
+::matchMethod(void *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)((longlong)this + 0x18)) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)((longlong)this + 0x20))))) {
+  if ((*(longlong *)methodData == *(longlong *)((longlong)this + 0x18)) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)((longlong)this + 0x20))))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -309,7 +308,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::subscribe(MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *signal)
 
 {
   pmf_8bb77506 local_18;
@@ -317,7 +316,7 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            (param_1,(hknpMassPropertiesViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMassPropertiesViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -327,7 +326,7 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::subscribe(void *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionType::Enum> *param_1)
+::subscribe(void *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionType::Enum> *signal)
 
 {
   pmf_41f5a791 local_18;
@@ -335,7 +334,7 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
   local_18._0_8_ = *(undefined8 *)((longlong)this + 0x18);
   local_18._8_8_ = *(undefined8 *)((longlong)this + 0x20);
   subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-            (param_1,*(hknpMassPropertiesViewerEx **)((longlong)this + 0x10),&local_18,"Unnamed");
+            (signal,*(hknpMassPropertiesViewerEx **)((longlong)this + 0x10),&local_18,"Unnamed");
   return;
 }
 
@@ -346,11 +345,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::getMethod(MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -360,11 +359,11 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::getMethod(void *this,void **param_1,int *param_2)
+::getMethod(void *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = (void *)((longlong)this + 0x18);
-  *param_2 = 0x10;
+  *methodDataOut = (void *)((longlong)this + 0x18);
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -375,7 +374,7 @@ MemberSlot<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::
 
 void __thiscall
 hknpMassPropertiesViewerEx::onBodiesRemoved
-          (hknpMassPropertiesViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpMassPropertiesViewerEx *this,hknpWorld *world,hknpBodyId *ids,int numIds)
 
 {
   int iVar1;
@@ -398,7 +397,7 @@ hknpMassPropertiesViewerEx::onBodiesRemoved
     plVar5 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
     uVar7 = uVar6;
     do {
-      if ((hknpWorld *)*plVar5 == param_1) {
+      if ((hknpWorld *)*plVar5 == world) {
         local_48 = (hkPackInt<4>)(((uint)uVar6 ^ (uint)local_res8) & 0xf ^ local_res8);
         goto LAB_142feea86;
       }
@@ -409,11 +408,11 @@ hknpMassPropertiesViewerEx::onBodiesRemoved
   }
   local_48 = (hkPackInt<4>)(local_res8 | 0xf);
 LAB_142feea86:
-  if (0 < param_3) {
-    uVar6 = (ulonglong)(uint)param_3;
+  if (0 < numIds) {
+    uVar6 = (ulonglong)(uint)numIds;
     do {
-      lVar3 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                        (&param_1->field_0x20,param_2->m_serialAndIndex);
+      lVar3 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                        (&world->field_0x20,ids->m_serialAndIndex);
       local_res20[0] = *(uint *)(lVar3 + 0x40);
       bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
@@ -429,7 +428,7 @@ LAB_142feea86:
       plVar5 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
       local_28 = &stack0x00000010;
       (**(code **)(*plVar5 + 0x10))(plVar5,&local_30,3);
-      param_2 = param_2 + 1;
+      ids = ids + 1;
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
@@ -443,14 +442,15 @@ LAB_142feea86:
 
 void __thiscall
 hknpMassPropertiesViewerEx::onBodyMotionTypeChanged
-          (hknpMassPropertiesViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,Enum param_3)
+          (hknpMassPropertiesViewerEx *this,hknpWorld *world,hknpBodyId bodyId,
+          Enum originalMotionType)
 
 {
   hknpBodyId local_res18 [4];
   
-  local_res18[0].m_serialAndIndex = param_2.m_serialAndIndex;
-  onBodiesRemoved(this,param_1,local_res18,1);
-  onBodiesAdded(this,param_1,local_res18,1);
+  local_res18[0].m_serialAndIndex = bodyId.m_serialAndIndex;
+  onBodiesRemoved(this,world,local_res18,1);
+  onBodiesAdded(this,world,local_res18,1);
   return;
 }
 
@@ -458,11 +458,11 @@ hknpMassPropertiesViewerEx::onBodyMotionTypeChanged
 // 142FEEC30  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/massproperties/hknpmasspropertiesviewer.cpp:104)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpMassPropertiesViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpMassPropertiesViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Mass Properties",create,
+                    (factory,"Physics/Rigid Bodies/Mass Properties",create,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -473,7 +473,7 @@ void __cdecl hknpMassPropertiesViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpMassPropertiesViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpMassPropertiesViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -488,7 +488,7 @@ hknpMassPropertiesViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hknpMassPropertiesViewer *)0x0;
   if (phVar2 != (hknpMassPropertiesViewer *)0x0) {
-    phVar3 = hknpMassPropertiesViewer(phVar2,param_1);
+    phVar3 = hknpMassPropertiesViewer(phVar2,contexts);
   }
   phVar2 = (hknpMassPropertiesViewer *)&phVar3->field_0x18;
   if (phVar3 == (hknpMassPropertiesViewer *)0x0) {
@@ -503,13 +503,13 @@ hknpMassPropertiesViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
 hknpMassPropertiesViewer * __thiscall
 hknpMassPropertiesViewer::hknpMassPropertiesViewer
           (hknpMassPropertiesViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -536,20 +536,20 @@ void __thiscall hknpMassPropertiesViewer::~hknpMassPropertiesViewer(hknpMassProp
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMassPropertiesViewer::addToObjectHandler(hknpMassPropertiesViewer *this,hknpWorld *param_1)
+hknpMassPropertiesViewer::addToObjectHandler(hknpMassPropertiesViewer *this,hknpWorld *world)
 
 {
   int iVar1;
   byte bVar2;
   uint uVar3;
   longlong *plVar4;
-  hknpMotion *phVar5;
-  ulong64 uVar6;
-  hkPackInt<4> hVar7;
-  ulonglong uVar8;
-  longlong lVar9;
-  uint uVar10;
-  hknpBody *phVar11;
+  hknpMotion *motion;
+  ulong64 uVar5;
+  hkPackInt<4> hVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  uint uVar9;
+  hknpBody *body;
   UnusedType local_res8;
   hknpMotionId local_res18 [2];
   ulong64 local_res20;
@@ -560,58 +560,58 @@ hknpMassPropertiesViewer::addToObjectHandler(hknpMassPropertiesViewer *this,hknp
   Var local_88;
   hknpVdbMassProperties local_70;
   
-  uVar10 = 0;
+  uVar9 = 0;
   iVar1 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
   if (0 < iVar1) {
     plVar4 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
-    lVar9 = 0;
+    lVar8 = 0;
     do {
-      if ((hknpWorld *)*plVar4 == param_1) {
-        hVar7 = (hkPackInt<4>)((ulonglong)((uVar10 ^ (uint)this) & 0xf) ^ (ulonglong)this);
+      if ((hknpWorld *)*plVar4 == world) {
+        hVar6 = (hkPackInt<4>)((ulonglong)((uVar9 ^ (uint)this) & 0xf) ^ (ulonglong)this);
         goto LAB_142fee23c;
       }
-      uVar10 = uVar10 + 1;
-      lVar9 = lVar9 + 1;
+      uVar9 = uVar9 + 1;
+      lVar8 = lVar8 + 1;
       plVar4 = plVar4 + 2;
-    } while (lVar9 < iVar1);
+    } while (lVar8 < iVar1);
   }
-  hVar7 = (hkPackInt<4>)((ulonglong)this | 0xf);
+  hVar6 = (hkPackInt<4>)((ulonglong)this | 0xf);
 LAB_142fee23c:
-  uVar8 = 0;
-  lVar9 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-  uVar10 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-  if ((param_1->m_bodyManager).m_bodies.m_numAllocated != 0) {
-    if ((*(byte *)(lVar9 + 0x44) & 0xf) == 0) {
-      uVar8 = 1;
-      if (1 < uVar10) {
+  uVar7 = 0;
+  lVar8 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+  uVar9 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+  if ((world->m_bodyManager).m_bodies.m_numAllocated != 0) {
+    if ((*(byte *)(lVar8 + 0x44) & 0xf) == 0) {
+      uVar7 = 1;
+      if (1 < uVar9) {
         do {
-          if ((*(byte *)(uVar8 * 0xb0 + 0x44 + lVar9) & 0xf) != 0) {
-            if ((int)uVar8 != -1) goto LAB_142fee2b9;
+          if ((*(byte *)(uVar7 * 0xb0 + 0x44 + lVar8) & 0xf) != 0) {
+            if ((int)uVar7 != -1) goto LAB_142fee2b9;
             break;
           }
-          uVar3 = (int)uVar8 + 1;
-          uVar8 = (ulonglong)uVar3;
-        } while (uVar3 < uVar10);
+          uVar3 = (int)uVar7 + 1;
+          uVar7 = (ulonglong)uVar3;
+        } while (uVar3 < uVar9);
       }
     }
     else {
 LAB_142fee2b9:
       local_res8 = SUB81(this,0);
       do {
-        phVar11 = (hknpBody *)(uVar8 * 0xb0 + lVar9);
-        if (((*(byte *)&phVar11->m_flags & 2) != 0) && (phVar11->m_broadPhaseId != 0xffffffff)) {
-          local_res18[0] = phVar11->m_motionId;
-          local_c8 = hVar7;
+        body = (hknpBody *)(uVar7 * 0xb0 + lVar8);
+        if (((*(byte *)&body->m_flags & 2) != 0) && (body->m_broadPhaseId != 0xffffffff)) {
+          local_res18[0] = body->m_motionId;
+          local_c8 = hVar6;
           bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                             (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                              (Type *)&hknpVdbMassProperties::typeData);
           local_res20 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                                   (&local_c8,(uint *)local_res18);
           local_res20 = ((ulonglong)bVar2 << 0x26) + local_res20;
-          phVar5 = (hknpMotion *)
-                   (**(code **)(*(longlong *)&param_1->field_0x20 + 200))
-                             (&param_1->field_0x20,phVar11->m_motionId);
-          hknpVdbMassProperties::hknpVdbMassProperties(&local_70,phVar11,phVar5);
+          motion = (hknpMotion *)
+                   (**(code **)(*(longlong *)&world->field_0x20 + 200))
+                             (&world->field_0x20,body->m_motionId);
+          hknpVdbMassProperties::hknpVdbMassProperties(&local_70,body,motion);
           hkReflect::Var::Var<hknpVdbMassProperties_const_>(&local_88,&local_70,local_res8);
           local_c0.m_begin = &local_88;
           local_c0.m_end = (Var *)&local_70;
@@ -620,29 +620,29 @@ LAB_142fee2b9:
           hkServerObjectHandler::addObjects
                     ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),&local_b0,
                      &local_c0,(hkObjectFlags)0x3,s_tag);
-          local_res18[0] = (hknpMotionId)(phVar11->m_id).m_serialAndIndex;
-          local_c8 = hVar7;
+          local_res18[0] = (hknpMotionId)(body->m_id).m_serialAndIndex;
+          local_c8 = hVar6;
           bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                             (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                              (Type *)&hknpVdbBody::typeData);
           local_98.m_begin = &local_res20;
           local_98.m_end = (ulong64 *)&stack0x00000028;
-          uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
+          uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                             (&local_c8,(uint *)local_res18);
           hkServerObjectHandler::connect
                     ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x28),
-                     ((ulonglong)bVar2 << 0x26) + uVar6,&local_98,s_tag);
+                     ((ulonglong)bVar2 << 0x26) + uVar5,&local_98,s_tag);
           if (((ulonglong)local_88.m_impl & 1) != 0) {
             hkReflect::Detail::Impl::removeReference
                       ((Impl *)((ulonglong)local_88.m_impl & 0xfffffffffffffffe));
           }
         }
-        uVar3 = (uint)uVar8;
+        uVar3 = (uint)uVar7;
         do {
           uVar3 = uVar3 + 1;
-          if (uVar10 <= uVar3) goto LAB_142fee46c;
-          uVar8 = (ulonglong)uVar3;
-        } while ((*(byte *)(uVar8 * 0xb0 + 0x44 + lVar9) & 0xf) == 0);
+          if (uVar9 <= uVar3) goto LAB_142fee46c;
+          uVar7 = (ulonglong)uVar3;
+        } while ((*(byte *)(uVar7 * 0xb0 + 0x44 + lVar8) & 0xf) == 0);
       } while (uVar3 != 0xffffffff);
     }
   }
@@ -651,21 +651,21 @@ LAB_142fee46c:
   local_98.m_begin = (ulong64 *)hknpMassPropertiesViewerEx::onBodiesAdded;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesAdded,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesAdded,
              (hknpMassPropertiesViewerEx *)this,(pmf_8bb77506 *)&local_98,"hknpMassPropertiesViewer"
             );
   local_98.m_end = (ulong64 *)((ulonglong)local_98.m_end & 0xffffffff00000000);
   local_98.m_begin = (ulong64 *)hknpMassPropertiesViewerEx::onBodiesRemoved;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesRemoved,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesRemoved,
              (hknpMassPropertiesViewerEx *)this,(pmf_8bb77506 *)&local_98,"hknpMassPropertiesViewer"
             );
   local_98.m_end = (ulong64 *)((ulonglong)local_98.m_end & 0xffffffff00000000);
   local_98.m_begin = (ulong64 *)hknpMassPropertiesViewerEx::onBodyMotionTypeChanged;
   hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
   subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-            (&(param_1->m_signals).m_bodyMotionTypeChanged,(hknpMassPropertiesViewerEx *)this,
+            (&(world->m_signals).m_bodyMotionTypeChanged,(hknpMassPropertiesViewerEx *)this,
              (pmf_41f5a791 *)&local_98,"hknpMassPropertiesViewer");
   return;
 }
@@ -678,8 +678,8 @@ LAB_142fee46c:
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpMassPropertiesViewerEx *param_1,
-          pmf_8bb77506 *param_2,char *param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpMassPropertiesViewerEx *object,
+          pmf_8bb77506 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -693,11 +693,11 @@ subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMassPropertiesViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMassPropertiesViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -719,7 +719,7 @@ subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-          (void *this,hknpMassPropertiesViewerEx *param_1,pmf_41f5a791 *param_2,char *param_3)
+          (void *this,hknpMassPropertiesViewerEx *object,pmf_41f5a791 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -733,11 +733,11 @@ subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = *(ulonglong *)this & 0xfffffffffffffffc;
-    *(hknpMassPropertiesViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMassPropertiesViewerEx **)&pSVar4->field_0x10 = object;
     *(ulonglong *)this = *(ulonglong *)this & 3;
     *(ulonglong *)this = *(ulonglong *)this | (ulonglong)pSVar4;
     *(undefined ***)pSVar4 =
@@ -757,7 +757,7 @@ subscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMassPropertiesViewer::removeFromObjectHandler(hknpMassPropertiesViewer *this,hknpWorld *param_1)
+hknpMassPropertiesViewer::removeFromObjectHandler(hknpMassPropertiesViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -782,7 +782,7 @@ hknpMassPropertiesViewer::removeFromObjectHandler(hknpMassPropertiesViewer *this
   phStack_40 = (hkPackInt<4> *)local_58.m_end;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   unsubscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesAdded,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesAdded,
              (hknpMassPropertiesViewerEx *)local_res8,(pmf_8bb77506 *)this);
   local_58.m_end = (ulong64 *)((ulonglong)local_58.m_end & 0xffffffff00000000);
   local_58.m_begin = (ulong64 *)hknpMassPropertiesViewerEx::onBodiesRemoved;
@@ -790,7 +790,7 @@ hknpMassPropertiesViewer::removeFromObjectHandler(hknpMassPropertiesViewer *this
   phStack_40 = (hkPackInt<4> *)local_58.m_end;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   unsubscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesRemoved,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesRemoved,
              (hknpMassPropertiesViewerEx *)local_res8,(pmf_8bb77506 *)this);
   local_58.m_end = (ulong64 *)((ulonglong)local_58.m_end & 0xffffffff00000000);
   local_58.m_begin = (ulong64 *)hknpMassPropertiesViewerEx::onBodyMotionTypeChanged;
@@ -798,7 +798,7 @@ hknpMassPropertiesViewer::removeFromObjectHandler(hknpMassPropertiesViewer *this
   phStack_40 = (hkPackInt<4> *)local_58.m_end;
   hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
   unsubscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-            (&(param_1->m_signals).m_bodyMotionTypeChanged,(hknpMassPropertiesViewerEx *)local_res8,
+            (&(world->m_signals).m_bodyMotionTypeChanged,(hknpMassPropertiesViewerEx *)local_res8,
              (pmf_41f5a791 *)this);
   uVar6 = 0;
   iVar1 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
@@ -806,7 +806,7 @@ hknpMassPropertiesViewer::removeFromObjectHandler(hknpMassPropertiesViewer *this
     plVar5 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
     lVar4 = 0;
     do {
-      if ((hknpWorld *)*plVar5 == param_1) {
+      if ((hknpWorld *)*plVar5 == world) {
         hVar7 = (hkPackInt<4>)
                 ((ulonglong)((uVar6 ^ local_res8[0]) & 0xf) ^ CONCAT44(local_res8[1],local_res8[0]))
         ;
@@ -819,9 +819,9 @@ hknpMassPropertiesViewer::removeFromObjectHandler(hknpMassPropertiesViewer *this
   }
   hVar7 = (hkPackInt<4>)(CONCAT44(local_res8[1],local_res8[0]) | 0xf);
 LAB_142feed3b:
-  lVar4 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-  uVar6 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-  if ((param_1->m_bodyManager).m_bodies.m_numAllocated == 0) {
+  lVar4 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+  uVar6 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+  if ((world->m_bodyManager).m_bodies.m_numAllocated == 0) {
     return;
   }
   if ((*(byte *)(lVar4 + 0x44) & 0xf) == 0) {
@@ -878,14 +878,14 @@ LAB_142feed3b:
 hkBool __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 unsubscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpMassPropertiesViewerEx *param_1,
-          pmf_8bb77506 *param_2)
+          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpMassPropertiesViewerEx *object,
+          pmf_8bb77506 *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -894,13 +894,13 @@ unsubscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx:
 hkBool __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 unsubscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-          (void *this,hknpMassPropertiesViewerEx *param_1,pmf_41f5a791 *param_2)
+          (void *this,hknpMassPropertiesViewerEx *object,pmf_41f5a791 *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal(this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal(this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -915,7 +915,7 @@ unsubscribe<hknpMassPropertiesViewerEx,void_(__cdecl_hknpMassPropertiesViewerEx:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hknpMassPropertiesViewer::step(hknpMassPropertiesViewer *this,float param_1)
+void __thiscall hknpMassPropertiesViewer::step(hknpMassPropertiesViewer *this,float deltaTime)
 
 {
   longlong lVar1;
@@ -997,7 +997,7 @@ void __thiscall hknpMassPropertiesViewer::step(hknpMassPropertiesViewer *this,fl
   undefined1 auVar35 [64];
   
   auVar32._4_60_ = in_register_00001244;
-  auVar32._0_4_ = param_1;
+  auVar32._0_4_ = deltaTime;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_338;
   auVar32 = ZEXT1664(auVar32._0_16_);
   local_2d8 = this;

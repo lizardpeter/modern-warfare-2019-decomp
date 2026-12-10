@@ -90,7 +90,7 @@ uint __thiscall Mem_PageTree<262144>::Alloc(Mem_PageTree<262144> *this)
 
 // 140B5F0D0  UNUSED_VAR<long>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<long>(T_HRESULT *param_1)
+void __cdecl UNUSED_VAR<long>(T_HRESULT *__formal)
 
 {
   return;
@@ -99,7 +99,7 @@ void __cdecl UNUSED_VAR<long>(T_HRESULT *param_1)
 
 // 140B5F0E0  UNUSED_VAR<enum_CommitMode>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_CommitMode>(CommitMode *param_1)
+void __cdecl UNUSED_VAR<enum_CommitMode>(CommitMode *__formal)
 
 {
   return;
@@ -108,7 +108,7 @@ void __cdecl UNUSED_VAR<enum_CommitMode>(CommitMode *param_1)
 
 // 140B5F0F0  UNUSED_VAR<enum_Mem_Pool>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_Mem_Pool>(Mem_Pool *param_1)
+void __cdecl UNUSED_VAR<enum_Mem_Pool>(Mem_Pool *__formal)
 
 {
   return;
@@ -117,7 +117,7 @@ void __cdecl UNUSED_VAR<enum_Mem_Pool>(Mem_Pool *param_1)
 
 // 140B5F100  UNUSED_VAR<enum_PageSource>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_PageSource>(PageSource *param_1)
+void __cdecl UNUSED_VAR<enum_PageSource>(PageSource *__formal)
 
 {
   return;
@@ -126,7 +126,7 @@ void __cdecl UNUSED_VAR<enum_PageSource>(PageSource *param_1)
 
 // 140B5F3E0  Free  (memory/mem_pagetree.h:107)
 
-void __thiscall Mem_PageTree<262144>::Free(Mem_PageTree<262144> *this,uint param_1)
+void __thiscall Mem_PageTree<262144>::Free(Mem_PageTree<262144> *this,uint pageIndex)
 
 {
   ulonglong uVar1;
@@ -140,9 +140,9 @@ void __thiscall Mem_PageTree<262144>::Free(Mem_PageTree<262144> *this,uint param
   uVar6 = 0x1000;
   pMVar5 = this;
   while( true ) {
-    uVar1 = param_1 / uVar6;
+    uVar1 = pageIndex / uVar6;
     iVar4 = iVar4 + -1;
-    param_1 = (uint)((ulonglong)param_1 % uVar6);
+    pageIndex = (uint)((ulonglong)pageIndex % uVar6);
     if (0x1040 < (uint)((longlong)pMVar5 - (longlong)this >> 3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",0x80,
@@ -186,27 +186,27 @@ uint __thiscall Mem_PageTree<262144>::GetFreeCount(Mem_PageTree<262144> *this)
 
 // 140B6B440  SetRange  (memory/mem_pagetree.h:150)
 
-void __thiscall Mem_PageTree<262144>::SetRange(Mem_PageTree<262144> *this,uint param_1,uint param_2)
+void __thiscall Mem_PageTree<262144>::SetRange(Mem_PageTree<262144> *this,uint min,uint max)
 
 {
-  if (0x3ffff < param_1) {
+  if (0x3ffff < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",0x98,
                        ASSERT_TYPE_ASSERT,"(unsigned)( min ) < (unsigned)( PAGE_TABLE_SIZE )",
                        "min doesn\'t index PAGE_TABLE_SIZE\n\t%i not in [0, %i)");
   }
-  if (0x40000 < param_2) {
+  if (0x40000 < max) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",0x99,
                        ASSERT_TYPE_ASSERT,"( max ) <= ( PAGE_TABLE_SIZE )","%s <= %s\n\t%u, %u");
   }
-  if (param_2 <= param_1) {
+  if (max <= min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",0x9a,
                        ASSERT_TYPE_ASSERT,"( min ) < ( max )","%s < %s\n\t%u, %u");
   }
-  this->m_rangeMin = param_1;
-  this->m_rangeMax = param_2;
+  this->m_rangeMin = min;
+  this->m_rangeMax = max;
   return;
 }
 
@@ -236,12 +236,13 @@ ulong64 __cdecl Mem_Paged_GetVirtualReserveSize(void)
 
 // 140B6B0C0  Mem_Paged_VirtualAllocReserve  (memory/mem_paged.cpp:484)
 
-void * __cdecl Mem_Paged_VirtualAllocReserve(ulong64 param_1,ulong param_2,ulong param_3)
+void * __cdecl
+Mem_Paged_VirtualAllocReserve(ulong64 size,ulong allocationType,ulong protectionFlags)
 
 {
   LPVOID pvVar1;
   
-  pvVar1 = VirtualAlloc((LPVOID)0x0,param_1,param_2 | 0x2000,param_3);
+  pvVar1 = VirtualAlloc((LPVOID)0x0,size,allocationType | 0x2000,protectionFlags);
   if (pvVar1 == (LPVOID)0x0) {
     GetLastError();
                     /* WARNING: Subroutine does not return */
@@ -257,13 +258,13 @@ void * __cdecl Mem_Paged_VirtualAllocReserve(ulong64 param_1,ulong param_2,ulong
 // 140B6AFF0  Mem_Paged_VirtualAllocCommit  (memory/mem_paged.cpp:493)
 
 void * __cdecl
-Mem_Paged_VirtualAllocCommit(void *param_1,ulong64 param_2,ulong param_3,ulong param_4)
+Mem_Paged_VirtualAllocCommit(void *address,ulong64 size,ulong allocationType,ulong protectionFlags)
 
 {
   LPVOID pvVar1;
   
-  pvVar1 = VirtualAlloc(param_1,param_2,param_3 | 0x1000,param_4);
-  if (pvVar1 != param_1) {
+  pvVar1 = VirtualAlloc(address,size,allocationType | 0x1000,protectionFlags);
+  if (pvVar1 != address) {
     GetLastError();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x1f0,
@@ -281,7 +282,7 @@ Mem_Paged_VirtualAllocCommit(void *param_1,ulong64 param_2,ulong param_3,ulong p
 
 /* WARNING: Removing unreachable block (ram,0x000140b67d45) */
 
-void * __cdecl Mem_Paged_PreInitReserveAddressRange(ulong64 param_1)
+void * __cdecl Mem_Paged_PreInitReserveAddressRange(ulong64 sizeInBytes)
 
 {
   void *pvVar1;
@@ -291,12 +292,12 @@ void * __cdecl Mem_Paged_PreInitReserveAddressRange(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(!s_memPaged.isInitialized)","%s");
   }
-  if (param_1 == 0) {
+  if (sizeInBytes == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(sizeInBytes > 0)","%s");
   }
-  if ((short)param_1 != 0) {
+  if ((short)sizeInBytes != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"(IsAligned( sizeInBytes, MEM_PHYSICAL_PAGE_SIZE ))","%s")
@@ -304,12 +305,12 @@ void * __cdecl Mem_Paged_PreInitReserveAddressRange(ulong64 param_1)
   }
   LOCK();
   UNLOCK();
-  if (s_memPaged.preInitReserveSize + param_1 < 0x8000001) {
-    s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + param_1;
-    pvVar1 = Mem_Paged_VirtualAllocReserve(param_1,0x60000000,4);
+  if (s_memPaged.preInitReserveSize + sizeInBytes < 0x8000001) {
+    s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + sizeInBytes;
+    pvVar1 = Mem_Paged_VirtualAllocReserve(sizeInBytes,0x60000000,4);
     return pvVar1;
   }
-  s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + param_1;
+  s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + sizeInBytes;
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x202,
                      ASSERT_TYPE_ASSERT,"( startOffset + sizeInBytes ) <= ( MAX_PRE_INIT_SIZE )",
@@ -320,7 +321,7 @@ void * __cdecl Mem_Paged_PreInitReserveAddressRange(ulong64 param_1)
 // 140B67AA0  Mem_Paged_PreInitCommitMemory  (memory/mem_paged.cpp:537)
 // global s_memPaged 149eca820 HighGlobal bool (1)
 
-void __cdecl Mem_Paged_PreInitCommitMemory(uchar *param_1,uchar *param_2)
+void __cdecl Mem_Paged_PreInitCommitMemory(uchar *start,uchar *end)
 
 {
   uchar *puVar1;
@@ -330,19 +331,19 @@ void __cdecl Mem_Paged_PreInitCommitMemory(uchar *param_1,uchar *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(!s_memPaged.isInitialized)","%s");
   }
-  if (param_2 <= param_1) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x21b,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
-  if ((short)((longlong)param_2 - (longlong)param_1) != 0) {
+  if ((short)((longlong)end - (longlong)start) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end - start, MEM_PHYSICAL_PAGE_SIZE ))","%s")
     ;
   }
-  puVar1 = VirtualAlloc(param_1,(longlong)param_2 - (longlong)param_1,0x60001000,4);
-  if (puVar1 != param_1) {
+  puVar1 = VirtualAlloc(start,(longlong)end - (longlong)start,0x60001000,4);
+  if (puVar1 != start) {
     GetLastError();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x1f0,
@@ -438,7 +439,7 @@ void __cdecl Mem_Paged_ReleaseLock(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl PageTree_Alloc(PageSource param_1)
+uint __cdecl PageTree_Alloc(PageSource source)
 
 {
   uint uVar1;
@@ -526,7 +527,7 @@ uint __cdecl PageTree_Alloc(PageSource param_1)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global s_memPaged 149ed2ec8 HighGlobal uint (4)
 
-uint __cdecl Mem_Paged_GetFreePageCountForCommit_AlreadyLocked(Mem_Pool param_1)
+uint __cdecl Mem_Paged_GetFreePageCountForCommit_AlreadyLocked(Mem_Pool pool)
 
 {
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
@@ -541,13 +542,13 @@ uint __cdecl Mem_Paged_GetFreePageCountForCommit_AlreadyLocked(Mem_Pool param_1)
 
 // 140B64D80  Mem_Paged_GetFreePageCountForCommit  (memory/mem_paged.cpp:704)
 
-uint __cdecl Mem_Paged_GetFreePageCountForCommit(Mem_Pool param_1)
+uint __cdecl Mem_Paged_GetFreePageCountForCommit(Mem_Pool pool)
 
 {
   uint uVar1;
   
   Mem_Paged_AcquireLock();
-  uVar1 = Mem_Paged_GetFreePageCountForCommit_AlreadyLocked(param_1);
+  uVar1 = Mem_Paged_GetFreePageCountForCommit_AlreadyLocked(pool);
   Mem_Paged_ReleaseLock();
   return uVar1;
 }
@@ -569,13 +570,13 @@ void __cdecl Mem_Paged_InitPageTable(void)
   PhysicalPageTableEntry *pPVar2;
   uint *puVar3;
   longlong lVar4;
-  ulong64 _Size;
+  ulong64 size;
   SIZE_T dwSize;
   
   XVar1 = Sys_GetXB3ConsoleType();
   if (XVar1 == XB3_CONSOLE_DURANGO) {
     s_memPaged.pageTableSize = 0x28000;
-    _Size = 0x280000;
+    size = 0x280000;
   }
   else {
     XVar1 = Sys_GetXB3ConsoleType();
@@ -586,7 +587,7 @@ void __cdecl Mem_Paged_InitPageTable(void)
       ;
     }
     s_memPaged.pageTableSize = 0x40000;
-    _Size = 0x400000;
+    size = 0x400000;
   }
   if (s_memPaged.isInitialized != false) {
                     /* WARNING: Subroutine does not return */
@@ -595,15 +596,15 @@ void __cdecl Mem_Paged_InitPageTable(void)
   }
   LOCK();
   UNLOCK();
-  if (0x8000000 < s_memPaged.preInitReserveSize + _Size) {
-    s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + _Size;
+  if (0x8000000 < s_memPaged.preInitReserveSize + size) {
+    s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + size;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x202,
                        ASSERT_TYPE_ASSERT,"( startOffset + sizeInBytes ) <= ( MAX_PRE_INIT_SIZE )",
                        "%s <= %s\n\t%lli, %lli");
   }
-  s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + _Size;
-  lpAddress = Mem_Paged_VirtualAllocReserve(_Size,0x60000000,4);
+  s_memPaged.preInitReserveSize = s_memPaged.preInitReserveSize + size;
+  lpAddress = Mem_Paged_VirtualAllocReserve(size,0x60000000,4);
   s_memPaged.pageTable = lpAddress;
   if (lpAddress == (PhysicalPageTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -629,7 +630,7 @@ void __cdecl Mem_Paged_InitPageTable(void)
   }
   pPVar2 = VirtualAlloc(lpAddress,dwSize,0x60001000,4);
   if (pPVar2 == lpAddress) {
-    memset(s_memPaged.pageTable,0xff,_Size);
+    memset(s_memPaged.pageTable,0xff,size);
     lVar4 = 0x40;
     puVar3 = s_memPaged.subPageHashAnchorTable;
     do {
@@ -670,21 +671,21 @@ void __cdecl Mem_Paged_InitPageTable(void)
 void __cdecl Mem_Paged_ThreadCheck(void)
 
 {
-  ThreadContext TVar1;
-  ThreadContext *pTVar2;
-  uint uVar3;
+  ThreadContext threadContext;
+  ThreadContext *pTVar1;
+  uint uVar2;
   
-  TVar1 = Sys_GetCurrentThreadContext();
-  uVar3 = 0;
-  pTVar2 = ALLOWED_THREADS;
+  threadContext = Sys_GetCurrentThreadContext();
+  uVar2 = 0;
+  pTVar1 = ALLOWED_THREADS;
   do {
-    if (TVar1 == *pTVar2) {
+    if (threadContext == *pTVar1) {
       return;
     }
-    uVar3 = uVar3 + 1;
-    pTVar2 = pTVar2 + 1;
-  } while (uVar3 < 5);
-  Sys_GetThreadContextName(TVar1);
+    uVar2 = uVar2 + 1;
+    pTVar1 = pTVar1 + 1;
+  } while (uVar2 < 5);
+  Sys_GetThreadContextName(threadContext);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x31d,
                      ASSERT_TYPE_ASSERT,"",
@@ -773,10 +774,10 @@ void __cdecl Mem_Paged_PopThreadContextCommitting(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl Mem_Paged_IsThreadContextCommitting(ThreadContext param_1)
+bool __cdecl Mem_Paged_IsThreadContextCommitting(ThreadContext context)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < context) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x33e,
                        ASSERT_TYPE_ASSERT,
@@ -785,7 +786,7 @@ bool __cdecl Mem_Paged_IsThreadContextCommitting(ThreadContext param_1)
                        "context doesn\'t index ARRAY_COUNT( s_memPaged.isThreadCommitting )\n\t%i not in [0, %i)"
                       );
   }
-  return s_memPaged.isThreadCommitting[(int)param_1] != 0;
+  return s_memPaged.isThreadCommitting[(int)context] != 0;
 }
 
 
@@ -814,7 +815,7 @@ ulong64 __cdecl Mem_Paged_GetPageTableWaste(void)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
+void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint reserveMemorySize)
 
 {
   ulonglong uVar1;
@@ -829,7 +830,7 @@ void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
   ulonglong uVar10;
   ulonglong uVar11;
   Mem_PageTree<262144> *pMVar12;
-  uint uVar13;
+  uint min;
   uint uStack_100e8;
   ulonglong uStack_100e0;
   uint uStack_100d8;
@@ -842,7 +843,7 @@ void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
   ulonglong uStack_10078;
   ulonglong auStack_10038 [8194];
   
-  if (param_1 == 0) {
+  if (reserveMemorySize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(reserveMemorySize)","%s");
@@ -887,7 +888,7 @@ void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
                        "%s >= %s\n\t%llu, %llu");
   }
   pvStack_100c8 = GetCurrentProcess();
-  uVar13 = 0xffffffff;
+  min = 0xffffffff;
   uStack_100e8 = 0;
   uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uStack_10078 >> 0x10);
   uVar6 = truncate_cast<unsigned_int,unsigned___int64>(uStack_10080 - uVar11 >> 0x10);
@@ -947,7 +948,8 @@ void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
   if (uVar6 < uVar5) {
     uVar5 = uVar6;
   }
-  uVar7 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(param_1 + 0xffff >> 0x10));
+  uVar7 = truncate_cast<unsigned_int,unsigned___int64>
+                    ((ulonglong)(reserveMemorySize + 0xffff >> 0x10));
   if (uVar5 <= uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x429,
@@ -1005,8 +1007,8 @@ void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
                               );
           }
           uStack_100d8 = uVar6;
-          if (uVar13 < uVar6) {
-            uStack_100d8 = uVar13;
+          if (min < uVar6) {
+            uStack_100d8 = min;
           }
           pMVar12 = s_memPaged.pageTree;
           iVar3 = 3;
@@ -1051,7 +1053,7 @@ void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
           uStack_100d0 = uStack_100d0 + 1;
           uVar5 = uStack_100d4;
           uStack_100e8 = uVar6;
-          uVar13 = uStack_100d8;
+          min = uStack_100d8;
         } while (uStack_100d0 < uStack_100e0);
       }
       if (0xffffffff < uStack_100e0) {
@@ -1077,14 +1079,14 @@ void __cdecl Mem_Paged_GrabPhysicalPages_XB3(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x448,
                        ASSERT_TYPE_ASSERT,"(TitleMemoryStatus( &titleMemStatus ))","%s");
   }
-  if (uStack_10078 < param_1) {
+  if (uStack_10078 < reserveMemorySize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",1099,
                        ASSERT_TYPE_ASSERT,"( titleMemStatus.ullAvailMem >= reserveMemorySize )",
                        "After grabbing physical pages expected the OS to still have %.1f MBs physical memory left, but it only has %.1f MBs!"
                       );
   }
-  Mem_PageTree<262144>::SetRange(s_memPaged.pageTree,uVar13,uVar6 + 1);
+  Mem_PageTree<262144>::SetRange(s_memPaged.pageTree,min,uVar6 + 1);
   return;
 }
 
@@ -1096,28 +1098,28 @@ void __cdecl Mem_Paged_GrabVirtualMemory(void)
 
 {
   ulong64 uVar1;
-  LPVOID pvVar2;
+  LPVOID ptr;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   SIZE_T dwSize;
   
-  lVar4 = 0;
+  lVar3 = 0;
   s_memPaged.virtualMem.end[0] = 0;
   s_memPaged.virtualMem.begin[0] = 0;
   do {
-    if (*(short *)((longlong)s_poolReserveSizes + lVar4) != 0) {
+    if (*(short *)((longlong)s_poolReserveSizes + lVar3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x4b9,
                          ASSERT_TYPE_ASSERT,
                          "(IsAligned( s_poolReserveSizes[poolIndex - 1], MEM_PHYSICAL_PAGE_SIZE ))",
                          "%s");
     }
-    lVar3 = *(longlong *)((longlong)s_memPaged.virtualMem.begin + lVar4) +
-            *(longlong *)((longlong)s_poolReserveSizes + lVar4);
-    *(longlong *)((longlong)s_memPaged.virtualMem.end + lVar4 + 8) = lVar3;
-    *(longlong *)((longlong)s_memPaged.virtualMem.begin + lVar4 + 8) = lVar3;
-    lVar4 = lVar4 + 8;
-  } while (lVar4 < 0x10);
+    lVar2 = *(longlong *)((longlong)s_memPaged.virtualMem.begin + lVar3) +
+            *(longlong *)((longlong)s_poolReserveSizes + lVar3);
+    *(longlong *)((longlong)s_memPaged.virtualMem.end + lVar3 + 8) = lVar2;
+    *(longlong *)((longlong)s_memPaged.virtualMem.begin + lVar3 + 8) = lVar2;
+    lVar3 = lVar3 + 8;
+  } while (lVar3 < 0x10);
   dwSize = s_memPaged.virtualMem.begin[2] + 0x200000000;
   uVar1 = Mem_Paged_GetVirtualReserveSize();
   if (dwSize != uVar1) {
@@ -1132,8 +1134,8 @@ void __cdecl Mem_Paged_GrabVirtualMemory(void)
                        ASSERT_TYPE_ASSERT,"(IsAligned( virtualMemorySize, MEM_PHYSICAL_PAGE_SIZE ))"
                        ,"%s");
   }
-  pvVar2 = VirtualAlloc((LPVOID)0x0,dwSize,0x70002000,4);
-  if (pvVar2 == (LPVOID)0x0) {
+  ptr = VirtualAlloc((LPVOID)0x0,dwSize,0x70002000,4);
+  if (ptr == (LPVOID)0x0) {
     GetLastError();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x1e7,
@@ -1141,9 +1143,9 @@ void __cdecl Mem_Paged_GrabVirtualMemory(void)
                        "Failed to reserve %zu bytes, alloc type=%u, protection flags=%u, GetLastError=%d"
                       );
   }
-  IWMem_Allocator_CreateFixed
-            (&s_memPaged.iwMemReserved,"Reserved Mem_Paged",PageReserve,pvVar2,dwSize);
-  s_memPaged.virtualMem.base = (ulong64)pvVar2;
+  IWMem_Allocator_CreateFixed(&s_memPaged.iwMemReserved,"Reserved Mem_Paged",PageReserve,ptr,dwSize)
+  ;
+  s_memPaged.virtualMem.base = (ulong64)ptr;
   s_memPaged.virtualMem.size = dwSize;
   Com_Printf(0x10,"Mem_Paged reserved a virtual address space of %zu bytes, %.1f MBs, %.1f GBs\n");
   return;
@@ -1153,11 +1155,11 @@ void __cdecl Mem_Paged_GrabVirtualMemory(void)
 // 140B66EB0  Mem_Paged_IsInVirtualGrab  (memory/mem_paged.cpp:1272)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 
-bool __cdecl Mem_Paged_IsInVirtualGrab(void *param_1)
+bool __cdecl Mem_Paged_IsInVirtualGrab(void *ptr)
 
 {
-  if ((s_memPaged.virtualMem.base <= param_1) &&
-     (param_1 < (void *)(s_memPaged.virtualMem.base + s_memPaged.virtualMem.size))) {
+  if ((s_memPaged.virtualMem.base <= ptr) &&
+     (ptr < (void *)(s_memPaged.virtualMem.base + s_memPaged.virtualMem.size))) {
     return true;
   }
   return false;
@@ -1167,21 +1169,20 @@ bool __cdecl Mem_Paged_IsInVirtualGrab(void *param_1)
 // 140B66DF0  Mem_Paged_IsInPoolVARange  (memory/mem_paged.cpp:1279)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 
-bool __cdecl Mem_Paged_IsInPoolVARange(Mem_Pool param_1,void *param_2)
+bool __cdecl Mem_Paged_IsInPoolVARange(Mem_Pool poolIndex,void *ptr)
 
 {
   bool bVar1;
   
-  bVar1 = Mem_Paged_IsInVirtualGrab(param_2);
+  bVar1 = Mem_Paged_IsInVirtualGrab(ptr);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x500,
                        ASSERT_TYPE_ASSERT,"( ( Mem_Paged_IsInVirtualGrab( ptr ) ) )","( ptr ) = %p")
     ;
   }
-  if (((void *)(s_memPaged.virtualMem.begin[(int)param_1] + s_memPaged.virtualMem.base) <= param_2)
-     && (param_2 < (void *)(s_memPaged.virtualMem.base + s_memPaged.virtualMem.end[(int)param_1])))
-  {
+  if (((void *)(s_memPaged.virtualMem.begin[(int)poolIndex] + s_memPaged.virtualMem.base) <= ptr) &&
+     (ptr < (void *)(s_memPaged.virtualMem.base + s_memPaged.virtualMem.end[(int)poolIndex]))) {
     return true;
   }
   return false;
@@ -1191,14 +1192,14 @@ bool __cdecl Mem_Paged_IsInPoolVARange(Mem_Pool param_1,void *param_2)
 // 140B650B0  Mem_Paged_GetPoolFromPtr  (memory/mem_paged.cpp:1292)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 
-Mem_Pool __cdecl Mem_Paged_GetPoolFromPtr(void *param_1)
+Mem_Pool __cdecl Mem_Paged_GetPoolFromPtr(void *ptr)
 
 {
   bool bVar1;
   ulong64 *puVar2;
   Mem_Pool MVar3;
   
-  bVar1 = Mem_Paged_IsInVirtualGrab(param_1);
+  bVar1 = Mem_Paged_IsInVirtualGrab(ptr);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x50d,
@@ -1208,15 +1209,15 @@ Mem_Pool __cdecl Mem_Paged_GetPoolFromPtr(void *param_1)
   MVar3 = MEM_POOL_MAIN;
   puVar2 = s_memPaged.virtualMem.end;
   while( true ) {
-    bVar1 = Mem_Paged_IsInVirtualGrab(param_1);
+    bVar1 = Mem_Paged_IsInVirtualGrab(ptr);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x500,
                          ASSERT_TYPE_ASSERT,"( ( Mem_Paged_IsInVirtualGrab( ptr ) ) )",
                          "( ptr ) = %p");
     }
-    if (((void *)(puVar2[-3] + s_memPaged.virtualMem.base) <= param_1) &&
-       (param_1 < (void *)(s_memPaged.virtualMem.base + *puVar2))) break;
+    if (((void *)(puVar2[-3] + s_memPaged.virtualMem.base) <= ptr) &&
+       (ptr < (void *)(s_memPaged.virtualMem.base + *puVar2))) break;
     MVar3 = MVar3 + MEM_POOL_GPU_PRIVATE;
     puVar2 = puVar2 + 1;
     if (0x149eca867 < (longlong)puVar2) {
@@ -1271,7 +1272,7 @@ void __cdecl Mem_Paged_Init(void)
   bool bVar1;
   XB3ConsoleType XVar2;
   int iVar3;
-  uint uVar4;
+  uint reserveMemorySize;
   undefined1 auStackY_68 [32];
   StreamerMemPageCounts local_18;
   ulonglong local_10;
@@ -1296,11 +1297,11 @@ void __cdecl Mem_Paged_Init(void)
   }
   Mem_Paged_InitPageTable();
   XVar2 = Sys_GetXB3ConsoleType();
-  uVar4 = 0x2a400000;
+  reserveMemorySize = 0x2a400000;
   if (XVar2 == XB3_CONSOLE_DURANGO) {
-    uVar4 = 0x21800000;
+    reserveMemorySize = 0x21800000;
   }
-  Mem_Paged_GrabPhysicalPages_XB3(uVar4);
+  Mem_Paged_GrabPhysicalPages_XB3(reserveMemorySize);
   if (s_memPaged.totalPhysicalPageCount <= s_memPaged.pageTableSize) {
     Mem_Paged_GetPageTableWaste();
     Com_Printf(0x10,
@@ -1352,13 +1353,13 @@ bool __cdecl Mem_Paged_IsInitialized(void)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 // global s_memPaged 149ed7ef0 HighGlobal IWMemID (8)
 
-ulong64 __cdecl Mem_Paged_ReserveVirtualAddressRange(Mem_Pool param_1,ulong64 param_2,char *param_3)
+ulong64 __cdecl Mem_Paged_ReserveVirtualAddressRange(Mem_Pool pool,ulong64 size,char *debugName)
 
 {
   ulonglong uVar1;
   bool bVar2;
   ulong64 uVar3;
-  void *pvVar4;
+  void *ptr;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -1371,22 +1372,22 @@ ulong64 __cdecl Mem_Paged_ReserveVirtualAddressRange(Mem_Pool param_1,ulong64 pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x585,
                        ASSERT_TYPE_ASSERT,"(Mem_Paged_IsInitialized())","%s");
   }
-  if (MEM_POOL_GPU_CPU_READ_ONLY < param_1) {
+  if (MEM_POOL_GPU_CPU_READ_ONLY < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x586,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pool ) < (unsigned)( MEM_POOL_COUNT )",
                        "pool doesn\'t index MEM_POOL_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 != 0) {
-    if ((short)param_2 != 0) {
+  if (size != 0) {
+    if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x588,
                          ASSERT_TYPE_ASSERT,"(IsAligned( size, MEM_PHYSICAL_PAGE_SIZE ))","%s");
     }
-    uVar3 = s_memPaged.virtualMem.end[(int)param_1];
-    uVar1 = uVar3 + param_2;
-    if (s_poolReserveSizes[(int)param_1] + s_memPaged.virtualMem.begin[(int)param_1] < uVar1) {
-      if (MEM_POOL_GPU_CPU_READ_ONLY < param_1) {
+    uVar3 = s_memPaged.virtualMem.end[(int)pool];
+    uVar1 = uVar3 + size;
+    if (s_poolReserveSizes[(int)pool] + s_memPaged.virtualMem.begin[(int)pool] < uVar1) {
+      if (MEM_POOL_GPU_CPU_READ_ONLY < pool) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x5c8,
                            ASSERT_TYPE_ASSERT,"(unsigned)( pool ) < (unsigned)( MEM_POOL_COUNT )",
@@ -1397,22 +1398,22 @@ ulong64 __cdecl Mem_Paged_ReserveVirtualAddressRange(Mem_Pool param_1,ulong64 pa
                  "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x591,
                  "Exceeded virtual reserve for pool \'%s\' while trying to reserve virtual address range \'%s\' of size %zu! Need another %zu bytes. Please bump reserve in s_poolReserveSizes[%d]."
                 );
-      uVar3 = s_memPaged.virtualMem.end[(int)param_1];
+      uVar3 = s_memPaged.virtualMem.end[(int)pool];
     }
-    pvVar4 = (void *)(s_memPaged.virtualMem.base + uVar3);
-    if ((short)pvVar4 == 0) {
-      s_memPaged.virtualMem.end[(int)param_1] = uVar1;
+    ptr = (void *)(s_memPaged.virtualMem.base + uVar3);
+    if ((short)ptr == 0) {
+      s_memPaged.virtualMem.end[(int)pool] = uVar1;
       uVar3 = s_memPaged.virtualMem.reservationCount;
       if (s_memPaged.virtualMem.reservationCount < 0x1e) {
-        s_memPaged.virtualMem.reservations[s_memPaged.virtualMem.reservationCount].name = param_3;
-        s_memPaged.virtualMem.reservations[uVar3].base = (ulong64)pvVar4;
-        s_memPaged.virtualMem.reservations[uVar3].size = param_2;
-        s_memPaged.virtualMem.reservations[uVar3].pool = param_1;
+        s_memPaged.virtualMem.reservations[s_memPaged.virtualMem.reservationCount].name = debugName;
+        s_memPaged.virtualMem.reservations[uVar3].base = (ulong64)ptr;
+        s_memPaged.virtualMem.reservations[uVar3].size = size;
+        s_memPaged.virtualMem.reservations[uVar3].pool = pool;
         s_memPaged.virtualMem.reservationCount = s_memPaged.virtualMem.reservationCount + 1;
-        IWMem_Profile_Push(param_3);
-        IWMem_Alloc(s_memPaged.iwMemReserved,pvVar4,param_2);
+        IWMem_Profile_Push(debugName);
+        IWMem_Alloc(s_memPaged.iwMemReserved,ptr,size);
         IWMem_Profile_Pop();
-        return (ulong64)pvVar4;
+        return (ulong64)ptr;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x59b,
@@ -1438,7 +1439,7 @@ ulong64 __cdecl Mem_Paged_ReserveVirtualAddressRange(Mem_Pool param_1,ulong64 pa
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global s_memPaged 149ecac28 HighGlobal ulong64 (8)
 
-Reservation * __cdecl Mem_Paged_FindVirtualAddressRangeFromRange(uchar *param_1,uchar *param_2)
+Reservation * __cdecl Mem_Paged_FindVirtualAddressRangeFromRange(uchar *start,uchar *end)
 
 {
   ulong64 *puVar1;
@@ -1459,7 +1460,7 @@ Reservation * __cdecl Mem_Paged_FindVirtualAddressRangeFromRange(uchar *param_1,
   if (s_memPaged.virtualMem.reservationCount != 0) {
     puVar1 = &s_memPaged.virtualMem.reservations[0].size;
     do {
-      if (((uchar *)puVar1[-1] <= param_1) && (param_2 <= (uchar *)puVar1[-1] + *puVar1)) {
+      if (((uchar *)puVar1[-1] <= start) && (end <= (uchar *)puVar1[-1] + *puVar1)) {
         return (Reservation *)(puVar1 + -2);
       }
       uVar2 = uVar2 + 1;
@@ -1472,16 +1473,16 @@ Reservation * __cdecl Mem_Paged_FindVirtualAddressRangeFromRange(uchar *param_1,
 
 // 140B65210  Mem_Paged_GetPoolName  (memory/mem_paged.cpp:1479)
 
-char * __cdecl Mem_Paged_GetPoolName(Mem_Pool param_1)
+char * __cdecl Mem_Paged_GetPoolName(Mem_Pool pool)
 
 {
-  if (MEM_POOL_GPU_CPU_READ_ONLY < param_1) {
+  if (MEM_POOL_GPU_CPU_READ_ONLY < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x5c8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pool ) < (unsigned)( MEM_POOL_COUNT )",
                        "pool doesn\'t index MEM_POOL_COUNT\n\t%i not in [0, %i)");
   }
-  return s_poolNames[(int)param_1];
+  return s_poolNames[(int)pool];
 }
 
 
@@ -1610,7 +1611,8 @@ void __cdecl Mem_Paged_FlushBatchContext(void)
 
 void __cdecl
 Mem_Paged_AddPageMapToBatchContext
-          (ulong64 param_1,Mem_Pool param_2,uint param_3,PageSource param_4,bool param_5)
+          (ulong64 address,Mem_Pool pool,uint pageIndex,PageSource pageSource,
+          bool needsPageSourceRemap)
 
 {
   uint uVar1;
@@ -1628,7 +1630,7 @@ Mem_Paged_AddPageMapToBatchContext
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x716,
                        ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
   }
-  if (param_5) {
+  if (needsPageSourceRemap) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x71b,
                        ASSERT_TYPE_ASSERT,"(!needsPageSourceRemap)","%s");
@@ -1639,7 +1641,7 @@ Mem_Paged_AddPageMapToBatchContext
     lVar7 = (longlong)iVar3;
     do {
       uVar1 = puVar6[1];
-      if (((((uVar1 & 3) != 0) || ((uVar1 >> 0x1b & 3) != param_4)) || (uVar1 >> 0x1d != param_2))
+      if (((((uVar1 & 3) != 0) || ((uVar1 >> 0x1b & 3) != pageSource)) || (uVar1 >> 0x1d != pool))
          || ((uVar1 & 0x7fffffc) == 0x2000)) break;
       if (0x1fff < (uVar1 & 0x7fffffc)) {
                     /* WARNING: Subroutine does not return */
@@ -1650,20 +1652,20 @@ Mem_Paged_AddPageMapToBatchContext
       uVar4 = *(ulonglong *)(puVar6 + -2);
       uVar1 = puVar6[1];
       uVar8 = (ulonglong)(uVar1 >> 2 & 0x1ffffff) * 0x10000 + uVar4;
-      if ((uVar4 <= param_1) && (param_1 < uVar8)) break;
-      if (uVar4 == param_1 + 0x10000) {
+      if ((uVar4 <= address) && (address < uVar8)) break;
+      if (uVar4 == address + 0x10000) {
         uVar5 = *puVar6;
-        if (param_3 + 1 == uVar5) {
-          *(ulong64 *)(puVar6 + -2) = param_1;
-          *puVar6 = param_3;
+        if (pageIndex + 1 == uVar5) {
+          *(ulong64 *)(puVar6 + -2) = address;
+          *puVar6 = pageIndex;
           goto LAB_140b5f9e8;
         }
-        if (uVar8 == param_1) goto LAB_140b5f90e;
+        if (uVar8 == address) goto LAB_140b5f90e;
       }
-      else if (uVar8 == param_1) {
+      else if (uVar8 == address) {
         uVar5 = *puVar6;
 LAB_140b5f90e:
-        if ((uVar1 >> 2 & 0x1ffffff) + uVar5 == param_3) {
+        if ((uVar1 >> 2 & 0x1ffffff) + uVar5 == pageIndex) {
 LAB_140b5f9e8:
           puVar6[1] = (uVar1 + 4 ^ uVar1) & 0x7fffffc ^ uVar1;
           return;
@@ -1679,9 +1681,9 @@ LAB_140b5f9e8:
   }
   uVar4 = (ulonglong)s_memPaged.batchContext.entryCount;
   if (s_memPaged.batchContext.entryCount < 0x400) {
-    s_memPaged.batchContext.entries[uVar4].address = param_1;
-    s_memPaged.subPageHashAnchorTable[uVar4 * 4 + 0x407] = (param_2 * 4 | param_4 & 3) << 0x1b | 4;
-    s_memPaged.subPageHashAnchorTable[uVar4 * 4 + 0x406] = param_3;
+    s_memPaged.batchContext.entries[uVar4].address = address;
+    s_memPaged.subPageHashAnchorTable[uVar4 * 4 + 0x407] = (pool * 4 | pageSource & 3) << 0x1b | 4;
+    s_memPaged.subPageHashAnchorTable[uVar4 * 4 + 0x406] = pageIndex;
     s_memPaged.batchContext.entryCount = s_memPaged.batchContext.entryCount + 1;
     return;
   }
@@ -1700,7 +1702,7 @@ LAB_140b5f9e8:
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global s_memPaged 149ed7ee8 HighGlobal uint (4)
 
-void __cdecl Mem_Paged_AddPageUnmapToBatchContext(ulong64 param_1,ulong64 param_2)
+void __cdecl Mem_Paged_AddPageUnmapToBatchContext(ulong64 address,ulong64 size)
 
 {
   int iVar1;
@@ -1718,7 +1720,7 @@ void __cdecl Mem_Paged_AddPageUnmapToBatchContext(ulong64 param_1,ulong64 param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x76d,
                        ASSERT_TYPE_ASSERT,"(IsAligned( size, MEM_PHYSICAL_PAGE_SIZE ))","%s");
@@ -1731,16 +1733,16 @@ void __cdecl Mem_Paged_AddPageUnmapToBatchContext(ulong64 param_1,ulong64 param_
       if (pBVar8->operation != 1) break;
       uVar5 = pBVar8->address;
       uVar6 = pBVar8->pageCount * 0x10000 + uVar5;
-      if ((uVar5 <= param_1) && (param_1 < uVar6)) break;
-      if (uVar5 == param_1 + param_2) {
-        pBVar8->address = param_1;
+      if ((uVar5 <= address) && (address < uVar6)) break;
+      if (uVar5 == address + size) {
+        pBVar8->address = address;
 LAB_140b5fc5b:
-        uVar4 = truncate_cast<unsigned_int,unsigned___int64>(param_2 >> 0x10);
+        uVar4 = truncate_cast<unsigned_int,unsigned___int64>(size >> 0x10);
         uVar2 = *(uint *)&pBVar8->field_0xc;
         *(uint *)&pBVar8->field_0xc = (((uVar2 >> 2) + uVar4) * 4 ^ uVar2) & 0x7fffffc ^ uVar2;
         return;
       }
-      if (uVar6 == param_1) goto LAB_140b5fc5b;
+      if (uVar6 == address) goto LAB_140b5fc5b;
       pBVar8 = pBVar8 + -1;
       bVar3 = 0 < lVar7;
       lVar7 = lVar7 + -1;
@@ -1752,8 +1754,8 @@ LAB_140b5fc5b:
   if (s_memPaged.batchContext.entryCount < 0x400) {
     uVar5 = (ulonglong)s_memPaged.batchContext.entryCount;
     s_memPaged.subPageHashAnchorTable[uVar5 * 4 + 0x407] =
-         ((uint)(param_2 >> 0x10) & 0x1ffffff) << 2 | 1;
-    s_memPaged.batchContext.entries[uVar5].address = param_1;
+         ((uint)(size >> 0x10) & 0x1ffffff) << 2 | 1;
+    s_memPaged.batchContext.entries[uVar5].address = address;
     s_memPaged.subPageHashAnchorTable[uVar5 * 4 + 0x406] = 0;
     s_memPaged.batchContext.entryCount = s_memPaged.batchContext.entryCount + 1;
     return;
@@ -1771,44 +1773,44 @@ LAB_140b5fc5b:
 // 140B65000  Mem_Paged_GetPhysicalPageIndexFromID  (memory/mem_paged.cpp:2072)
 // global s_memPaged 149ecacb4 HighGlobal uint (4)
 
-uint __cdecl Mem_Paged_GetPhysicalPageIndexFromID(Mem_PageID param_1)
+uint __cdecl Mem_Paged_GetPhysicalPageIndexFromID(Mem_PageID pageID)
 
 {
-  if (param_1 == 0xffffffff) {
+  if (pageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x819,
                        ASSERT_TYPE_ASSERT,"(pageID < MEM_PAGEID_INVALID)","%s");
   }
-  if (s_memPaged.pageTableSize <= param_1) {
+  if (s_memPaged.pageTableSize <= pageID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x81b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pageIndex ) < (unsigned)( s_memPaged.pageTableSize )",
                        "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)");
   }
-  return param_1;
+  return pageID;
 }
 
 
 // 140B64F50  Mem_Paged_GetPhysicalPageIDFromIndex  (memory/mem_paged.cpp:2081)
 // global s_memPaged 149ecacb4 HighGlobal uint (4)
 
-Mem_PageID __cdecl Mem_Paged_GetPhysicalPageIDFromIndex(uint param_1)
+Mem_PageID __cdecl Mem_Paged_GetPhysicalPageIDFromIndex(uint pageIndex)
 
 {
-  if (s_memPaged.pageTableSize <= param_1) {
+  if (s_memPaged.pageTableSize <= pageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x822,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pageIndex ) < (unsigned)( s_memPaged.pageTableSize )",
                        "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)");
   }
-  if (param_1 == 0xffffffff) {
+  if (pageIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x824,
                        ASSERT_TYPE_ASSERT,"(pageID < MEM_PAGEID_INVALID)","%s");
   }
-  return param_1;
+  return pageIndex;
 }
 
 
@@ -1817,32 +1819,32 @@ Mem_PageID __cdecl Mem_Paged_GetPhysicalPageIDFromIndex(uint param_1)
 // global s_memPaged 149ecacb8 HighGlobal PhysicalPageTableEntry * (8)
 // ptradd PTRADD 149ecacb8 -1 16
 
-PhysicalPageTableEntry * __cdecl Mem_Paged_GetPageTableEntry(uint param_1)
+PhysicalPageTableEntry * __cdecl Mem_Paged_GetPageTableEntry(uint pageIndex)
 
 {
-  if (s_memPaged.pageTableSize <= param_1) {
+  if (s_memPaged.pageTableSize <= pageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x832,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pageIndex ) < (unsigned)( s_memPaged.pageTableSize )",
                        "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)");
   }
-  return s_memPaged.pageTable + param_1;
+  return s_memPaged.pageTable + pageIndex;
 }
 
 
 // 140B655F0  Mem_Paged_GetVirtualPageIndexFromVirtualAddress  (memory/mem_paged.cpp:2105)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 
-uint __cdecl Mem_Paged_GetVirtualPageIndexFromVirtualAddress(ulong64 param_1)
+uint __cdecl Mem_Paged_GetVirtualPageIndexFromVirtualAddress(ulong64 virtualAddress)
 
 {
   uint uVar1;
   
-  if ((s_memPaged.virtualMem.base <= param_1) &&
-     (param_1 < s_memPaged.virtualMem.size + s_memPaged.virtualMem.base)) {
+  if ((s_memPaged.virtualMem.base <= virtualAddress) &&
+     (virtualAddress < s_memPaged.virtualMem.size + s_memPaged.virtualMem.base)) {
     uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                      (param_1 - s_memPaged.virtualMem.base >> 0x10);
+                      (virtualAddress - s_memPaged.virtualMem.base >> 0x10);
     return uVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -1859,7 +1861,7 @@ uint __cdecl Mem_Paged_GetVirtualPageIndexFromVirtualAddress(ulong64 param_1)
 // ptradd PTRADD 149ecacb8 -1 16
 
 PhysicalPageTableEntry * __cdecl
-Mem_Paged_GetRefCountedPageTableEntryIfMapped(ulong64 param_1,uint *param_2)
+Mem_Paged_GetRefCountedPageTableEntryIfMapped(ulong64 virtualAddress,uint *optOutPrevPageIndex)
 
 {
   uint uVar1;
@@ -1868,14 +1870,14 @@ Mem_Paged_GetRefCountedPageTableEntryIfMapped(ulong64 param_1,uint *param_2)
   uint uVar4;
   PhysicalPageTableEntry *pPVar5;
   
-  uVar4 = Mem_Paged_GetVirtualPageIndexFromVirtualAddress(param_1);
+  uVar4 = Mem_Paged_GetVirtualPageIndexFromVirtualAddress(virtualAddress);
   uVar3 = s_memPaged.subPageHashAnchorTable[uVar4 & 0x3ff];
   uVar2 = 0x7ffff;
   while( true ) {
     uVar1 = uVar3;
     if (uVar1 == 0x7ffff) {
-      if (param_2 != (uint *)0x0) {
-        *param_2 = uVar2;
+      if (optOutPrevPageIndex != (uint *)0x0) {
+        *optOutPrevPageIndex = uVar2;
       }
       return (PhysicalPageTableEntry *)0x0;
     }
@@ -1906,10 +1908,10 @@ Mem_Paged_GetRefCountedPageTableEntryIfMapped(ulong64 param_1,uint *param_2)
                          ASSERT_TYPE_ASSERT,"(pageTableEntry.refCount < PTE_REF_COUNT_MAX)","%s");
     }
     if (pPVar5->virtualPageIndex == uVar4) {
-      if (param_2 == (uint *)0x0) {
+      if (optOutPrevPageIndex == (uint *)0x0) {
         return pPVar5;
       }
-      *param_2 = uVar2;
+      *optOutPrevPageIndex = uVar2;
       return pPVar5;
     }
     uVar3 = pPVar5->nextPageIndex;
@@ -1926,24 +1928,26 @@ Mem_Paged_GetRefCountedPageTableEntryIfMapped(ulong64 param_1,uint *param_2)
 // global s_memPaged 149ecacb8 HighGlobal PhysicalPageTableEntry * (8)
 // ptradd PTRADD 149ecacb8 -1 16
 
-void __cdecl Mem_Paged_DebugFixupFirstPageIndex(uint param_1,uint param_2,uint param_3)
+void __cdecl
+Mem_Paged_DebugFixupFirstPageIndex
+          (uint beginPageIndex,uint newFirstPageIndex,uint oldFirstPageIndex)
 
 {
   PhysicalPageTableEntry *pPVar1;
   
   while( true ) {
-    if (s_memPaged.pageTableSize <= param_1) {
+    if (s_memPaged.pageTableSize <= beginPageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x832,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( pageIndex ) < (unsigned)( s_memPaged.pageTableSize )",
                          "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)");
     }
-    pPVar1 = s_memPaged.pageTable + param_1;
-    if (pPVar1->firstPageIndex != param_3) break;
+    pPVar1 = s_memPaged.pageTable + beginPageIndex;
+    if (pPVar1->firstPageIndex != oldFirstPageIndex) break;
     pPVar1->firstPageIndex = 0;
-    *(uint *)&pPVar1->field_0x8 = *(uint *)&pPVar1->field_0x8 | param_2 & 0x7ffff;
-    param_1 = pPVar1->nextPageIndex;
+    *(uint *)&pPVar1->field_0x8 = *(uint *)&pPVar1->field_0x8 | newFirstPageIndex & 0x7ffff;
+    beginPageIndex = pPVar1->nextPageIndex;
     if (pPVar1->isEndOfCommitChain != 0) {
       return;
     }
@@ -1966,31 +1970,31 @@ void __cdecl Mem_Paged_DebugFixupFirstPageIndex(uint param_1,uint param_2,uint p
 
 void __cdecl
 Mem_Paged_RemoveFromPageTable
-          (void *param_1,ulong64 param_2,void *param_3,Mem_PageRange *param_4,
-          BatchUnmapResult *param_5)
+          (void *virtualAddress,ulong64 size,void *firstPageAddress,Mem_PageRange *inoutPageRange,
+          BatchUnmapResult *result)
 
 {
   uint uVar1;
-  Mem_PageID MVar2;
+  Mem_PageID pageID;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
-  undefined8 uVar5;
+  undefined8 uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  Mem_PageID MVar8;
-  uint uVar9;
+  Mem_PageID MVar7;
+  uint uVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  Mem_PageTree<262144> *pMVar13;
-  ulonglong uVar14;
-  int iVar15;
-  char *pcVar16;
-  Mem_PageID MVar17;
-  ulonglong uVar18;
-  PhysicalPageTableEntry *pPVar19;
-  ulonglong uVar20;
-  bool bVar21;
+  uint uVar11;
+  Mem_PageTree<262144> *pMVar12;
+  ulonglong uVar13;
+  int iVar14;
+  char *expr;
+  Mem_PageID beginPageIndex;
+  ulonglong uVar15;
+  PhysicalPageTableEntry *pPVar16;
+  ulonglong uVar17;
+  bool bVar18;
   
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x1c4) == 0) {
@@ -1998,100 +2002,100 @@ Mem_Paged_RemoveFromPageTable
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x886,
                        ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
   }
-  if (param_4 == (Mem_PageRange *)0x0) {
+  if (inoutPageRange == (Mem_PageRange *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x887,
                        ASSERT_TYPE_ASSERT,"(inoutPageRange)","%s");
   }
-  MVar2 = param_4->lastPageID;
-  MVar8 = param_4->firstPageID;
-  uVar6 = Mem_Paged_GetPhysicalPageIndexFromID(MVar2);
-  if ((s_memPaged.pageTable + uVar6)->isEndOfCommitChain == 0) {
+  pageID = inoutPageRange->lastPageID;
+  MVar7 = inoutPageRange->firstPageID;
+  uVar5 = Mem_Paged_GetPhysicalPageIndexFromID(pageID);
+  if ((s_memPaged.pageTable + uVar5)->isEndOfCommitChain == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x88b,
                        ASSERT_TYPE_ASSERT,
                        "(Mem_Paged_GetPageTableEntry( lastPageID ).isEndOfCommitChain)","%s");
   }
-  uVar6 = truncate_cast<unsigned_int,unsigned___int64>
-                    ((ulonglong)((longlong)param_1 - (longlong)param_3) >> 0x10);
-  uVar7 = truncate_cast<unsigned_int,unsigned___int64>(param_2 >> 0x10);
-  uVar7 = uVar7 + uVar6;
-  if (uVar7 == 0) {
+  uVar5 = truncate_cast<unsigned_int,unsigned___int64>
+                    ((ulonglong)((longlong)virtualAddress - (longlong)firstPageAddress) >> 0x10);
+  uVar6 = truncate_cast<unsigned_int,unsigned___int64>(size >> 0x10);
+  uVar6 = uVar6 + uVar5;
+  if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x892,
                        ASSERT_TYPE_ASSERT,"(numPagesToWalk > 0)","%s");
   }
-  bVar21 = uVar6 == 0;
-  MVar8 = Mem_Paged_GetPhysicalPageIndexFromID(MVar8);
-  if ((short)param_3 != 0) {
+  bVar18 = uVar5 == 0;
+  MVar7 = Mem_Paged_GetPhysicalPageIndexFromID(MVar7);
+  if ((short)firstPageAddress != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x899,
                        ASSERT_TYPE_ASSERT,"(IsAligned( addressWalk, MEM_PHYSICAL_PAGE_SIZE ))","%s")
     ;
   }
-  MVar17 = MVar8;
-  uVar12 = 0;
+  beginPageIndex = MVar7;
+  uVar11 = 0;
   while( true ) {
-    if (s_memPaged.pageTableSize <= MVar17) {
+    if (s_memPaged.pageTableSize <= beginPageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x832,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( pageIndex ) < (unsigned)( s_memPaged.pageTableSize )",
                          "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)");
     }
-    uVar1 = uVar12 + 1;
-    pPVar19 = s_memPaged.pageTable + MVar17;
-    uVar18 = *(ulonglong *)pPVar19;
-    uVar4 = ((ulonglong *)pPVar19)->isEndOfCommitChain;
-    if (uVar1 != uVar7) {
-      if (pPVar19->isEndOfCommitChain != 0) {
+    uVar1 = uVar11 + 1;
+    pPVar16 = s_memPaged.pageTable + beginPageIndex;
+    uVar15 = *(ulonglong *)pPVar16;
+    uVar3 = ((ulonglong *)pPVar16)->isEndOfCommitChain;
+    if (uVar1 != uVar6) {
+      if (pPVar16->isEndOfCommitChain != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8a6,
                            ASSERT_TYPE_ASSERT,"( !isEndOfCommitChain )",
                            "You are decomitting too much data and overran the end of the previous commit"
                           );
       }
-      uVar18 = *(ulonglong *)pPVar19;
+      uVar15 = *(ulonglong *)pPVar16;
     }
-    if (pPVar19->commitMode != 0) {
+    if (pPVar16->commitMode != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8ac,
                          ASSERT_TYPE_ASSERT,
                          "(pageTableEntry.commitMode == static_cast<uint>( CommitMode::ONCE ))","%s"
                         );
     }
-    if (pPVar19->firstPageIndex != MVar8) {
+    if (pPVar16->firstPageIndex != MVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8ad,
                          ASSERT_TYPE_ASSERT,"(pageTableEntry.firstPageIndex == firstPageIndex)","%s"
                         );
     }
-    if ((param_3 < s_memPaged.virtualMem.base) ||
-       ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= param_3)) {
+    if ((firstPageAddress < s_memPaged.virtualMem.base) ||
+       ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= firstPageAddress)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                          ASSERT_TYPE_ASSERT,
                          "(virtualAddress >= s_memPaged.virtualMem.base && virtualAddress < s_memPaged.virtualMem.base + s_memPaged.virtualMem.size)"
                          ,"%s");
     }
-    uVar9 = truncate_cast<unsigned_int,unsigned___int64>
-                      ((longlong)param_3 - s_memPaged.virtualMem.base >> 0x10);
-    if (pPVar19->virtualPageIndex != uVar9) {
+    uVar8 = truncate_cast<unsigned_int,unsigned___int64>
+                      ((longlong)firstPageAddress - s_memPaged.virtualMem.base >> 0x10);
+    if (pPVar16->virtualPageIndex != uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8ae,
                          ASSERT_TYPE_ASSERT,
                          "(pageTableEntry.virtualPageIndex == Mem_Paged_GetVirtualPageIndexFromVirtualAddress( addressWalk ))"
                          ,"%s");
     }
-    if (uVar12 < uVar6) {
-      if (bVar21) {
+    if (uVar11 < uVar5) {
+      if (bVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8b2,
                            ASSERT_TYPE_ASSERT,"(!frontal)","%s");
       }
-      if (uVar12 == uVar6 - 1) {
-        *(ulonglong *)pPVar19 = *(undefined8 *)pPVar19 | 0x200000;
-        if (s_memPaged.pageTableSize <= MVar17) {
+      if (uVar11 == uVar5 - 1) {
+        *(ulonglong *)pPVar16 = *(undefined8 *)pPVar16 | 0x200000;
+        if (s_memPaged.pageTableSize <= beginPageIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x822,
                              ASSERT_TYPE_ASSERT,
@@ -2099,34 +2103,34 @@ Mem_Paged_RemoveFromPageTable
                              "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                             );
         }
-        if (MVar17 == 0xffffffff) {
+        if (beginPageIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x824,
                              ASSERT_TYPE_ASSERT,"(pageID < MEM_PAGEID_INVALID)","%s");
         }
-        param_4->lastPageID = MVar17;
+        inoutPageRange->lastPageID = beginPageIndex;
       }
-      else if (((undefined8 *)pPVar19)->isEndOfCommitChain != 0) {
+      else if (((undefined8 *)pPVar16)->isEndOfCommitChain != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8bc,
                            ASSERT_TYPE_ASSERT,"(!pageTableEntry.isEndOfCommitChain)","%s");
       }
     }
     else {
-      pPVar19->firstPageIndex = 0x7ffff;
-      uVar20 = (ulonglong)MVar17;
-      pPVar19->nextPageIndex = 0x7ffff;
-      pPVar19->refCount = 0x1fff;
-      pPVar19->virtualPageIndex = 0x3fffff;
-      pPVar19->isEndOfCommitChain = 0;
-      iVar15 = 3;
-      uVar14 = 0x1000;
-      pMVar13 = s_memPaged.pageTree;
+      pPVar16->firstPageIndex = 0x7ffff;
+      uVar17 = (ulonglong)beginPageIndex;
+      pPVar16->nextPageIndex = 0x7ffff;
+      pPVar16->refCount = 0x1fff;
+      pPVar16->virtualPageIndex = 0x3fffff;
+      pPVar16->isEndOfCommitChain = 0;
+      iVar14 = 3;
+      uVar13 = 0x1000;
+      pMVar12 = s_memPaged.pageTree;
       do {
-        uVar3 = uVar20 / uVar14;
-        uVar20 = uVar20 % uVar14;
-        iVar15 = iVar15 + -1;
-        if (0x1040 < (uint)((longlong)(pMVar13 + -0x2893b) + 0x26c8 >> 3)) {
+        uVar2 = uVar17 / uVar13;
+        uVar17 = uVar17 % uVar13;
+        iVar14 = iVar14 + -1;
+        if (0x1040 < (uint)((longlong)(pMVar12 + -0x2893b) + 0x26c8 >> 3)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",0x80,
                              ASSERT_TYPE_ASSERT,
@@ -2134,63 +2138,63 @@ Mem_Paged_RemoveFromPageTable
                              "entry - m_freePageTree doesn\'t index PAGE_TREE_SIZE\n\t%i not in [0, %i)"
                             );
         }
-        if ((iVar15 == 0) && ((pMVar13->m_freePageTree[0] >> (uVar3 & 0x3f) & 1) != 0)) {
+        if ((iVar14 == 0) && ((pMVar12->m_freePageTree[0] >> (uVar2 & 0x3f) & 1) != 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",0x81,
                              ASSERT_TYPE_ASSERT,
                              "(level > 0 || ( *entry & Mem_PageTreeNode( 1U ) << index ) == 0)","%s"
                             );
         }
-        pMVar13->m_freePageTree[0] = pMVar13->m_freePageTree[0] | 1L << (uVar3 & 0x3f);
-        uVar10 = (ulonglong)((int)uVar14 - 1);
-        uVar11 = uVar10 / 0x3f;
-        uVar14 = uVar14 >> 6;
-        pMVar13 = (Mem_PageTree<262144> *)
-                  (pMVar13->m_freePageTree +
-                  ((int)((uVar10 - uVar11 >> 1) + uVar11 >> 5) * (int)uVar3 + 1));
-      } while (iVar15 != 0);
+        pMVar12->m_freePageTree[0] = pMVar12->m_freePageTree[0] | 1L << (uVar2 & 0x3f);
+        uVar9 = (ulonglong)((int)uVar13 - 1);
+        uVar10 = uVar9 / 0x3f;
+        uVar13 = uVar13 >> 6;
+        pMVar12 = (Mem_PageTree<262144> *)
+                  (pMVar12->m_freePageTree +
+                  ((int)((uVar9 - uVar10 >> 1) + uVar10 >> 5) * (int)uVar2 + 1));
+      } while (iVar14 != 0);
       if (s_memPaged.pageTree[0].m_freePages == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",0x88,
                            ASSERT_TYPE_ASSERT,"(m_freePages != 0xffffffffui32)","%s");
       }
       s_memPaged.pageTree[0].m_freePages = s_memPaged.pageTree[0].m_freePages + 1;
-      param_5->unmappedPageCountBySource[pPVar19->pageSource] =
-           param_5->unmappedPageCountBySource[pPVar19->pageSource] + 1;
+      result->unmappedPageCountBySource[pPVar16->pageSource] =
+           result->unmappedPageCountBySource[pPVar16->pageSource] + 1;
     }
-    if (uVar1 == uVar7) break;
-    param_3 = (void *)((longlong)param_3 + 0x10000);
-    MVar17 = (Mem_PageID)(uVar18 >> 2) & 0x7ffff;
-    uVar12 = uVar1;
+    if (uVar1 == uVar6) break;
+    firstPageAddress = (void *)((longlong)firstPageAddress + 0x10000);
+    beginPageIndex = (Mem_PageID)(uVar15 >> 2) & 0x7ffff;
+    uVar11 = uVar1;
   }
-  if (bVar21) {
-    if (uVar4 != 0) {
-      param_4->firstPageID = 0xffffffff;
-      param_4->lastPageID = 0xffffffff;
+  if (bVar18) {
+    if (uVar3 != 0) {
+      inoutPageRange->firstPageID = 0xffffffff;
+      inoutPageRange->lastPageID = 0xffffffff;
       return;
     }
   }
   else {
-    if (pPVar19->isEndOfCommitChain == 0) {
+    if (pPVar16->isEndOfCommitChain == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8d2,
                          ASSERT_TYPE_ASSERT,"( frontal || isEndOfCommitChain )",
                          "You can only decommit at the beginning or end of the memory you previously committed"
                         );
     }
-    if (MVar2 == 0xffffffff) {
+    if (pageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x819,
                          ASSERT_TYPE_ASSERT,"(pageID < MEM_PAGEID_INVALID)","%s");
     }
-    if (s_memPaged.pageTableSize <= MVar2) {
+    if (s_memPaged.pageTableSize <= pageID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x81b,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( pageIndex ) < (unsigned)( s_memPaged.pageTableSize )",
                          "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)");
     }
-    if (MVar17 != MVar2) {
+    if (beginPageIndex != pageID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8d3,
                          ASSERT_TYPE_ASSERT,
@@ -2198,41 +2202,41 @@ Mem_Paged_RemoveFromPageTable
                          ,"%s");
     }
   }
-  if (s_memPaged.pageTableSize <= MVar8) {
+  if (s_memPaged.pageTableSize <= MVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x822,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pageIndex ) < (unsigned)( s_memPaged.pageTableSize )",
                        "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)");
   }
-  if (MVar8 != 0xffffffff) {
-    if (param_4->firstPageID != MVar8) {
+  if (MVar7 != 0xffffffff) {
+    if (inoutPageRange->firstPageID != MVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8dc,
                          ASSERT_TYPE_ASSERT,
                          "(inoutPageRange->firstPageID == Mem_Paged_GetPhysicalPageIDFromIndex( firstPageIndex ))"
                          ,"%s");
     }
-    if (bVar21) {
-      Mem_Paged_DebugFixupFirstPageIndex(MVar17,MVar17,MVar8);
-      MVar8 = Mem_Paged_GetPhysicalPageIDFromIndex(MVar17);
-      param_4->firstPageID = MVar8;
-      if (param_4->lastPageID == MVar2) {
+    if (bVar18) {
+      Mem_Paged_DebugFixupFirstPageIndex(beginPageIndex,beginPageIndex,MVar7);
+      MVar7 = Mem_Paged_GetPhysicalPageIDFromIndex(beginPageIndex);
+      inoutPageRange->firstPageID = MVar7;
+      if (inoutPageRange->lastPageID == pageID) {
         return;
       }
-      iVar15 = 0x8e1;
-      pcVar16 = "(inoutPageRange->lastPageID == lastPageID)";
+      iVar14 = 0x8e1;
+      expr = "(inoutPageRange->lastPageID == lastPageID)";
     }
     else {
-      if (param_4->lastPageID != MVar2) {
+      if (inoutPageRange->lastPageID != pageID) {
         return;
       }
-      iVar15 = 0x8e5;
-      pcVar16 = "(inoutPageRange->lastPageID != lastPageID)";
+      iVar14 = 0x8e5;
+      expr = "(inoutPageRange->lastPageID != lastPageID)";
     }
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",iVar15,
-                       ASSERT_TYPE_ASSERT,pcVar16,"%s");
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",iVar14,
+                       ASSERT_TYPE_ASSERT,expr,"%s");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x824,
@@ -2247,7 +2251,8 @@ Mem_Paged_RemoveFromPageTable
 // ptradd PTRADD 149ecacb8 -1 16
 // ptradd PTRADD 149ecacb8 -1 16
 
-void __cdecl Mem_Paged_UnmapRefCountedPages(void *param_1,ulong64 param_2,BatchUnmapResult *param_3)
+void __cdecl
+Mem_Paged_UnmapRefCountedPages(void *virtualAddress,ulong64 size,BatchUnmapResult *result)
 
 {
   undefined8 uVar1;
@@ -2264,27 +2269,27 @@ void __cdecl Mem_Paged_UnmapRefCountedPages(void *param_1,ulong64 param_2,BatchU
   BatchUnmapResult *local_res18;
   ulonglong local_res20;
   
-  local_res18 = param_3;
-  if ((short)param_1 != 0) {
+  local_res18 = result;
+  if ((short)virtualAddress != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8f5,
                        ASSERT_TYPE_ASSERT,
                        "(IsAligned( reinterpret_cast<uintptr_t>( virtualAddress ), MEM_PHYSICAL_PAGE_SIZE ))"
                        ,"%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x8f6,
                        ASSERT_TYPE_ASSERT,"(IsAligned( size, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  uVar3 = truncate_cast<unsigned_int,unsigned___int64>(param_2 >> 0x10);
-  param_3->unmappedPageCount = 0;
+  uVar3 = truncate_cast<unsigned_int,unsigned___int64>(size >> 0x10);
+  result->unmappedPageCount = 0;
   if (uVar3 != 0) {
     uVar10 = (ulonglong)uVar3;
     do {
       local_res10[0] = 0x7ffff;
       local_res20 = uVar10;
-      pPVar4 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)param_1,local_res10);
+      pPVar4 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)virtualAddress,local_res10);
       if (pPVar4 == (PhysicalPageTableEntry *)0x0) {
         Stream_Logger_Dump((uchar *)0xffffffffffffffff);
                     /* WARNING: Subroutine does not return */
@@ -2292,8 +2297,8 @@ void __cdecl Mem_Paged_UnmapRefCountedPages(void *param_1,ulong64 param_2,BatchU
                            ASSERT_TYPE_ASSERT,"( pageTableEntry )",
                            "Trying to decommit unmapped page @ 0x%016zx");
       }
-      if ((param_1 < s_memPaged.virtualMem.base) ||
-         ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= param_1)) {
+      if ((virtualAddress < s_memPaged.virtualMem.base) ||
+         ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= virtualAddress)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                            ASSERT_TYPE_ASSERT,
@@ -2301,7 +2306,7 @@ void __cdecl Mem_Paged_UnmapRefCountedPages(void *param_1,ulong64 param_2,BatchU
                            ,"%s");
       }
       uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                        ((longlong)param_1 - s_memPaged.virtualMem.base >> 0x10);
+                        ((longlong)virtualAddress - s_memPaged.virtualMem.base >> 0x10);
       if (pPVar4->virtualPageIndex != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x907,
@@ -2313,7 +2318,7 @@ void __cdecl Mem_Paged_UnmapRefCountedPages(void *param_1,ulong64 param_2,BatchU
       uVar5 = (((undefined8 *)pPVar4)->refCount - 1 << 0x2c ^ uVar1) & 0x1fff00000000000 ^ uVar1;
       *(ulonglong *)pPVar4 = uVar5;
       if ((uVar5 & 0x1fff00000000000) == 0) {
-        Mem_Paged_AddPageUnmapToBatchContext((ulong64)param_1,0x10000);
+        Mem_Paged_AddPageUnmapToBatchContext((ulong64)virtualAddress,0x10000);
         uVar10 = (longlong)pPVar4 - (longlong)s_memPaged.pageTable >> 4;
         if (((longlong)uVar10 < 0) || (0xffffffff < uVar10)) {
                     /* WARNING: Subroutine does not return */
@@ -2393,7 +2398,7 @@ void __cdecl Mem_Paged_UnmapRefCountedPages(void *param_1,ulong64 param_2,BatchU
              local_res18->unmappedPageCountBySource[pPVar4->pageSource] + 1;
         uVar10 = local_res20;
       }
-      param_1 = (void *)((longlong)param_1 + 0x10000);
+      virtualAddress = (void *)((longlong)virtualAddress + 0x10000);
       uVar10 = uVar10 - 1;
     } while (uVar10 != 0);
   }
@@ -2410,7 +2415,7 @@ void __cdecl Mem_Paged_UnmapRefCountedPages(void *param_1,ulong64 param_2,BatchU
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-BatchUnmapResult __cdecl Mem_Paged_BatchUnmapPages(BatchUnmapParams *param_1)
+BatchUnmapResult __cdecl Mem_Paged_BatchUnmapPages(BatchUnmapParams *params)
 
 {
   uint uVar1;
@@ -2420,40 +2425,40 @@ BatchUnmapResult __cdecl Mem_Paged_BatchUnmapPages(BatchUnmapParams *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_48;
-  if (param_1->pageRange == (Mem_PageRange *)0x0) {
+  if (params->pageRange == (Mem_PageRange *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x93d,
                        ASSERT_TYPE_ASSERT,"(params.pageRange)","%s");
   }
-  if (param_1->virtualAddress == (void *)0x0) {
+  if (params->virtualAddress == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x93e,
                        ASSERT_TYPE_ASSERT,"(params.virtualAddress)","%s");
   }
-  if (param_1->size == 0) {
+  if (params->size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x93f,
                        ASSERT_TYPE_ASSERT,"(params.size)","%s");
   }
-  if (param_1->firstPageAddress == (void *)0x0) {
+  if (params->firstPageAddress == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x940,
                        ASSERT_TYPE_ASSERT,"(params.firstPageAddress)","%s");
   }
-  if ((short)param_1->size != 0) {
+  if ((short)params->size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x941,
                        ASSERT_TYPE_ASSERT,"(IsAligned( params.size, MEM_PHYSICAL_PAGE_SIZE ))","%s")
     ;
   }
-  if (*(short *)&param_1->virtualAddress != 0) {
+  if (*(short *)&params->virtualAddress != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x942,
                        ASSERT_TYPE_ASSERT,
                        "(IsAligned( reinterpret_cast<uintptr_t>( params.virtualAddress ), MEM_PHYSICAL_PAGE_SIZE ))"
                        ,"%s");
   }
-  if (*(short *)&param_1->firstPageAddress != 0) {
+  if (*(short *)&params->firstPageAddress != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x943,
                        ASSERT_TYPE_ASSERT,
@@ -2461,8 +2466,8 @@ BatchUnmapResult __cdecl Mem_Paged_BatchUnmapPages(BatchUnmapParams *param_1)
                        ,"%s");
   }
   pRVar2 = Mem_Paged_FindVirtualAddressRangeFromRange
-                     (param_1->virtualAddress,
-                      (uchar *)((longlong)param_1->virtualAddress + param_1->size));
+                     (params->virtualAddress,
+                      (uchar *)((longlong)params->virtualAddress + params->size));
   if (pRVar2 == (Reservation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x945,
@@ -2472,7 +2477,7 @@ BatchUnmapResult __cdecl Mem_Paged_BatchUnmapPages(BatchUnmapParams *param_1)
                        "Passed in virtual address range outside of any virtual address reservation!"
                       );
   }
-  if (param_1->virtualAddress < param_1->firstPageAddress) {
+  if (params->virtualAddress < params->firstPageAddress) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x947,
                        ASSERT_TYPE_ASSERT,"(params.firstPageAddress <= params.virtualAddress)","%s")
@@ -2486,21 +2491,21 @@ BatchUnmapResult __cdecl Mem_Paged_BatchUnmapPages(BatchUnmapParams *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x950,
                        ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
   }
-  if (param_1->mode == ONCE) {
-    Mem_Paged_AddPageUnmapToBatchContext((ulong64)param_1->virtualAddress,param_1->size);
+  if (params->mode == ONCE) {
+    Mem_Paged_AddPageUnmapToBatchContext((ulong64)params->virtualAddress,params->size);
     Mem_Paged_RemoveFromPageTable
-              (param_1->virtualAddress,param_1->size,param_1->firstPageAddress,param_1->pageRange,
+              (params->virtualAddress,params->size,params->firstPageAddress,params->pageRange,
                &local_18);
-    uVar1 = truncate_cast<unsigned_int,unsigned___int64>(param_1->size >> 0x10);
+    uVar1 = truncate_cast<unsigned_int,unsigned___int64>(params->size >> 0x10);
     local_18.unmappedPageCount = uVar1;
   }
   else {
-    if (param_1->mode != REF_COUNTED) {
+    if (params->mode != REF_COUNTED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x95f,
                          ASSERT_TYPE_ASSERT,"(params.mode == CommitMode::REF_COUNTED)","%s");
     }
-    Mem_Paged_UnmapRefCountedPages(param_1->virtualAddress,param_1->size,&local_18);
+    Mem_Paged_UnmapRefCountedPages(params->virtualAddress,params->size,&local_18);
   }
   IWMem_Allocator_SetFreeMem
             (s_memPaged.iwMemFree,(ulonglong)s_memPaged.pageTree[0].m_freePages << 0x10);
@@ -2521,7 +2526,7 @@ BatchUnmapResult __cdecl Mem_Paged_BatchUnmapPages(BatchUnmapParams *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
+uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *params)
 
 {
   undefined8 uVar1;
@@ -2532,14 +2537,14 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
   CommitMode CVar5;
   Mem_PageID MVar6;
   uint uVar7;
-  StreamMemPool SVar8;
-  Reservation *pRVar9;
-  PhysicalPageTableEntry *pPVar10;
+  StreamMemPool poolPreference;
+  Reservation *pRVar8;
+  PhysicalPageTableEntry *pPVar9;
+  ulonglong uVar10;
+  uint pageIndex;
   ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
-  void *pvVar15;
+  ulonglong uVar12;
+  void *virtualAddress;
   undefined1 auStackY_b8 [32];
   uint local_68;
   BatchUnmapParams local_60;
@@ -2547,21 +2552,21 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1->pageRange == (Mem_PageRange *)0x0) {
+  if (params->pageRange == (Mem_PageRange *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9a1,
                        ASSERT_TYPE_ASSERT,"(params.pageRange)","%s");
   }
-  if (param_1->neededPages == 0) {
+  if (params->neededPages == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9a2,
                        ASSERT_TYPE_ASSERT,"(params.neededPages > 0)","%s");
   }
-  pRVar9 = Mem_Paged_FindVirtualAddressRangeFromRange
-                     (param_1->virtualAddress,
-                      (uchar *)((longlong)param_1->virtualAddress +
-                               (ulonglong)param_1->neededPages * 0x10000));
-  if (pRVar9 == (Reservation *)0x0) {
+  pRVar8 = Mem_Paged_FindVirtualAddressRangeFromRange
+                     (params->virtualAddress,
+                      (uchar *)((longlong)params->virtualAddress +
+                               (ulonglong)params->neededPages * 0x10000));
+  if (pRVar8 == (Reservation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9a4,
                        ASSERT_TYPE_ASSERT,
@@ -2570,49 +2575,49 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
                        "Passed in virtual address range outside of any virtual address reservation!"
                       );
   }
-  uVar13 = (ulonglong)_tls_index;
-  param_1->pageRange->firstPageID = 0xffffffff;
-  param_1->pageRange->lastPageID = 0xffffffff;
-  if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x1c4) == 0) {
+  uVar11 = (ulonglong)_tls_index;
+  params->pageRange->firstPageID = 0xffffffff;
+  params->pageRange->lastPageID = 0xffffffff;
+  if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar11 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9aa,
                        ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
   }
-  pvVar15 = param_1->virtualAddress;
-  if ((short)pvVar15 != 0) {
+  virtualAddress = params->virtualAddress;
+  if ((short)virtualAddress != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9ad,
                        ASSERT_TYPE_ASSERT,"(IsAligned( address, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  MVar6 = param_1->neededPages;
+  MVar6 = params->neededPages;
   uVar4 = 0;
   local_38.firstPageID = MVar6;
   local_68 = 0;
   uVar7 = 0x7ffff;
   uVar3 = 1;
-  uVar11 = 0x7ffff;
+  uVar10 = 0x7ffff;
   do {
-    uVar12 = (uint)uVar11;
+    pageIndex = (uint)uVar10;
     if (MVar6 == 0) {
-      pPVar10 = Mem_Paged_GetPageTableEntry(uVar12);
-      if (param_1->mode == ONCE) {
-        if (pPVar10->isEndOfCommitChain == 0) {
+      pPVar9 = Mem_Paged_GetPageTableEntry(pageIndex);
+      if (params->mode == ONCE) {
+        if (pPVar9->isEndOfCommitChain == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa6a,
                              ASSERT_TYPE_ASSERT,
                              "(params.mode != CommitMode::ONCE || lastPageTableEntry.isEndOfCommitChain)"
                              ,"%s");
         }
-        if ((param_1->mode == ONCE) && (pPVar10->firstPageIndex != uVar7)) {
+        if ((params->mode == ONCE) && (pPVar9->firstPageIndex != uVar7)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa6d,
                              ASSERT_TYPE_ASSERT,
                              "(lastPageTableEntry.firstPageIndex == firstPageIndex)","%s");
         }
       }
-      uVar13 = (longlong)pvVar15 - 0x10000;
-      if ((uVar13 < s_memPaged.virtualMem.base) ||
-         (s_memPaged.virtualMem.size + s_memPaged.virtualMem.base <= uVar13)) {
+      uVar11 = (longlong)virtualAddress - 0x10000;
+      if ((uVar11 < s_memPaged.virtualMem.base) ||
+         (s_memPaged.virtualMem.size + s_memPaged.virtualMem.base <= uVar11)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                            ASSERT_TYPE_ASSERT,
@@ -2620,8 +2625,8 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
                            ,"%s");
       }
       uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                        (uVar13 - s_memPaged.virtualMem.base >> 0x10);
-      if (pPVar10->virtualPageIndex != uVar3) {
+                        (uVar11 - s_memPaged.virtualMem.base >> 0x10);
+      if (pPVar9->virtualPageIndex != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa6f,
                            ASSERT_TYPE_ASSERT,
@@ -2629,11 +2634,11 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
                            ,"%s");
       }
       MVar6 = Mem_Paged_GetPhysicalPageIDFromIndex(uVar7);
-      param_1->pageRange->firstPageID = MVar6;
-      MVar6 = Mem_Paged_GetPhysicalPageIDFromIndex(uVar12);
-      param_1->pageRange->lastPageID = MVar6;
-      if (param_1->pageRange->firstPageID != 0xffffffff) {
-        if (param_1->pageRange->lastPageID == 0xffffffff) {
+      params->pageRange->firstPageID = MVar6;
+      MVar6 = Mem_Paged_GetPhysicalPageIDFromIndex(pageIndex);
+      params->pageRange->lastPageID = MVar6;
+      if (params->pageRange->firstPageID != 0xffffffff) {
+        if (params->pageRange->lastPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa8b,
                              ASSERT_TYPE_ASSERT,
@@ -2642,26 +2647,26 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
         IWMem_Allocator_SetFreeMem
                   (s_memPaged.iwMemFree,(ulonglong)s_memPaged.pageTree[0].m_freePages << 0x10);
         if (uVar4 != 0) {
-          bVar2 = StreamerMemLoan::Ready(param_1->loan);
+          bVar2 = StreamerMemLoan::Ready(params->loan);
           if (!bVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xaa0,
                                ASSERT_TYPE_ASSERT,"(params.loan->Ready())","%s");
           }
-          uVar7 = StreamerMemLoan::TotalPages(param_1->loan);
+          uVar7 = StreamerMemLoan::TotalPages(params->loan);
           if (uVar7 < uVar4) {
-            StreamerMemLoan::TotalPages(param_1->loan);
+            StreamerMemLoan::TotalPages(params->loan);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xaa1,
                                ASSERT_TYPE_ASSERT,
                                "( pagesFromStreamer ) <= ( params.loan->TotalPages() )",
                                "%s <= %s\n\t%u, %u");
           }
-          this = param_1->loan;
+          this = params->loan;
           local_38.firstPageID = 0;
           local_38.lastPageID = 0;
-          SVar8 = Stream_Alloc_GetStreamMemPoolFromMemPool(param_1->pool);
-          StreamerMemLoan::TakePages(this,SVar8,uVar4,(StreamerMemPageCounts *)&local_38);
+          poolPreference = Stream_Alloc_GetStreamMemPoolFromMemPool(params->pool);
+          StreamerMemLoan::TakePages(this,poolPreference,uVar4,(StreamerMemPageCounts *)&local_38);
         }
         return uVar4;
       }
@@ -2670,14 +2675,14 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
                          ASSERT_TYPE_ASSERT,"(params.pageRange->firstPageID != MEM_PAGEID_INVALID)",
                          "%s");
     }
-    if (param_1->mode == REF_COUNTED) {
-      pPVar10 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)pvVar15,(uint *)0x0);
-      if (pPVar10 == (PhysicalPageTableEntry *)0x0) {
-        uVar13 = (ulonglong)_tls_index;
+    if (params->mode == REF_COUNTED) {
+      pPVar9 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)virtualAddress,(uint *)0x0);
+      if (pPVar9 == (PhysicalPageTableEntry *)0x0) {
+        uVar11 = (ulonglong)_tls_index;
         goto LAB_140b6082b;
       }
-      if ((pvVar15 < s_memPaged.virtualMem.base) ||
-         ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= pvVar15)) {
+      if ((virtualAddress < s_memPaged.virtualMem.base) ||
+         ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= virtualAddress)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                            ASSERT_TYPE_ASSERT,
@@ -2685,36 +2690,36 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
                            ,"%s");
       }
       uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                        ((longlong)pvVar15 - s_memPaged.virtualMem.base >> 0x10);
-      if (pPVar10->virtualPageIndex != uVar3) {
+                        ((longlong)virtualAddress - s_memPaged.virtualMem.base >> 0x10);
+      if (pPVar9->virtualPageIndex != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9c2,
                            ASSERT_TYPE_ASSERT,
                            "(mappedEntry->virtualPageIndex == Mem_Paged_GetVirtualPageIndexFromVirtualAddress( address ))"
                            ,"%s");
       }
-      if (pPVar10->refCount == 0) {
+      if (pPVar9->refCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9c3,
                            ASSERT_TYPE_ASSERT,"( mappedEntry->refCount ) > ( 0 )",
                            "%s > %s\n\t%u, %u");
       }
-      if (0x1ffe < pPVar10->refCount) {
+      if (0x1ffe < pPVar9->refCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9c4,
                            ASSERT_TYPE_ASSERT,"( mappedEntry->refCount ) < ( PTE_REF_COUNT_MAX )",
                            "%s < %s\n\t%u, %u");
       }
-      uVar1 = *(undefined8 *)pPVar10;
-      *(ulonglong *)pPVar10 = (uVar1 + 0x100000000000 ^ uVar1) & 0x1fff00000000000 ^ uVar1;
-      uVar3 = ((undefined8 *)pPVar10)->pageSource;
-      uVar14 = (longlong)pPVar10 - (longlong)s_memPaged.pageTable >> 4;
-      if (((longlong)uVar14 < 0) || (0xffffffff < uVar14)) {
+      uVar1 = *(undefined8 *)pPVar9;
+      *(ulonglong *)pPVar9 = (uVar1 + 0x100000000000 ^ uVar1) & 0x1fff00000000000 ^ uVar1;
+      uVar3 = ((undefined8 *)pPVar9)->pageSource;
+      uVar12 = (longlong)pPVar9 - (longlong)s_memPaged.pageTable >> 4;
+      if (((longlong)uVar12 < 0) || (0xffffffff < uVar12)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (s_memPaged.pageTableSize <= (uint)uVar14) {
+      if (s_memPaged.pageTableSize <= (uint)uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x844,
                            ASSERT_TYPE_ASSERT,
@@ -2722,32 +2727,32 @@ uint __cdecl Mem_Paged_BatchMapPages(BatchMapParams *param_1)
                            "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)")
         ;
       }
-      if ((uVar7 == 0x7ffff) && (uVar7 = (uint)uVar14, uVar12 != 0x7ffff)) {
+      if ((uVar7 == 0x7ffff) && (uVar7 = (uint)uVar12, pageIndex != 0x7ffff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x9cd,
                            ASSERT_TYPE_ASSERT,"(lastPageIndex == INVALID_PHYSICAL_PAGE_INDEX)","%s")
         ;
       }
-      uVar14 = uVar14 & 0xffffffff;
+      uVar12 = uVar12 & 0xffffffff;
     }
     else {
 LAB_140b6082b:
-      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x1c4) == 0) {
+      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar11 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x288,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
       uVar4 = PageTree_Alloc(DEFAULT);
-      uVar14 = (ulonglong)uVar4;
+      uVar12 = (ulonglong)uVar4;
       if (uVar4 == 0xffffffff) {
-        if (pvVar15 == param_1->virtualAddress) {
+        if (virtualAddress == params->virtualAddress) {
           if (uVar7 != 0x7ffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa01,
                                ASSERT_TYPE_ASSERT,"(firstPageIndex == INVALID_PHYSICAL_PAGE_INDEX)",
                                "%s");
           }
-          if (uVar12 != 0x7ffff) {
+          if (pageIndex != 0x7ffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa02,
                                ASSERT_TYPE_ASSERT,"(lastPageIndex == INVALID_PHYSICAL_PAGE_INDEX)",
@@ -2763,17 +2768,17 @@ LAB_140b6082b:
           }
           MVar6 = Mem_Paged_GetPhysicalPageIDFromIndex(uVar7);
           local_38.firstPageID = MVar6;
-          MVar6 = Mem_Paged_GetPhysicalPageIDFromIndex(uVar12);
+          MVar6 = Mem_Paged_GetPhysicalPageIDFromIndex(pageIndex);
           local_38.lastPageID = MVar6;
-          local_60.mode = param_1->mode;
-          local_60.virtualAddress = param_1->virtualAddress;
-          local_60.size = (longlong)pvVar15 - (longlong)local_60.virtualAddress;
+          local_60.mode = params->mode;
+          local_60.virtualAddress = params->virtualAddress;
+          local_60.size = (longlong)virtualAddress - (longlong)local_60.virtualAddress;
           local_60.pageRange = &local_38;
           local_60.firstPageAddress = local_60.virtualAddress;
           Mem_Paged_BatchUnmapPages(&local_60);
           Mem_Paged_FlushBatchContext();
         }
-        if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x1c4) != 0)
+        if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar11 * 8) + 0x1c4) != 0)
         {
           Mem_Error_CannotAlloc_Dev
                     (MEM_PAGED,"Mem_Paged_BatchMapPages",
@@ -2787,15 +2792,15 @@ LAB_140b6082b:
       }
       if (uVar7 == 0x7ffff) {
         uVar7 = uVar4;
-        if (uVar12 != 0x7ffff) {
+        if (pageIndex != 0x7ffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa23,
                              ASSERT_TYPE_ASSERT,"(lastPageIndex == INVALID_PHYSICAL_PAGE_INDEX)",
                              "%s");
         }
       }
-      else if (param_1->mode == ONCE) {
-        if (s_memPaged.pageTableSize <= uVar12) {
+      else if (params->mode == ONCE) {
+        if (s_memPaged.pageTableSize <= pageIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x832,
                              ASSERT_TYPE_ASSERT,
@@ -2803,28 +2808,28 @@ LAB_140b6082b:
                              "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                             );
         }
-        pPVar10 = s_memPaged.pageTable + uVar11;
-        if (pPVar10->isEndOfCommitChain == 0) {
+        pPVar9 = s_memPaged.pageTable + uVar10;
+        if (pPVar9->isEndOfCommitChain == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa2e,
                              ASSERT_TYPE_ASSERT,"(lastPageTableEntry.isEndOfCommitChain)","%s");
         }
-        if (pPVar10->firstPageIndex != uVar7) {
+        if (pPVar9->firstPageIndex != uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa2f,
                              ASSERT_TYPE_ASSERT,
                              "(lastPageTableEntry.firstPageIndex == firstPageIndex)","%s");
         }
-        if (pPVar10->pageSource != uVar3) {
+        if (pPVar9->pageSource != uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa30,
                              ASSERT_TYPE_ASSERT,
                              "(static_cast<PageSource>( lastPageTableEntry.pageSource ) == lastPageSource)"
                              ,"%s");
         }
-        uVar13 = (longlong)pvVar15 - 0x10000;
-        if ((uVar13 < s_memPaged.virtualMem.base) ||
-           (s_memPaged.virtualMem.size + s_memPaged.virtualMem.base <= uVar13)) {
+        uVar11 = (longlong)virtualAddress - 0x10000;
+        if ((uVar11 < s_memPaged.virtualMem.base) ||
+           (s_memPaged.virtualMem.size + s_memPaged.virtualMem.base <= uVar11)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                              ASSERT_TYPE_ASSERT,
@@ -2832,23 +2837,23 @@ LAB_140b6082b:
                              ,"%s");
         }
         uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                          (uVar13 - s_memPaged.virtualMem.base >> 0x10);
-        if (pPVar10->virtualPageIndex != uVar3) {
+                          (uVar11 - s_memPaged.virtualMem.base >> 0x10);
+        if (pPVar9->virtualPageIndex != uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa31,
                              ASSERT_TYPE_ASSERT,
                              "(lastPageTableEntry.virtualPageIndex == Mem_Paged_GetVirtualPageIndexFromVirtualAddress( address - MEM_PHYSICAL_PAGE_SIZE ))"
                              ,"%s");
         }
-        if (pPVar10->commitMode != 0) {
+        if (pPVar9->commitMode != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa32,
                              ASSERT_TYPE_ASSERT,
                              "(lastPageTableEntry.commitMode == static_cast<uint>( CommitMode::ONCE ))"
                              ,"%s");
         }
-        pPVar10->nextPageIndex = uVar4;
-        pPVar10->isEndOfCommitChain = 0;
+        pPVar9->nextPageIndex = uVar4;
+        pPVar9->isEndOfCommitChain = 0;
       }
       if (s_memPaged.pageTableSize <= uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2858,42 +2863,42 @@ LAB_140b6082b:
                            "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)")
         ;
       }
-      pPVar10 = s_memPaged.pageTable + uVar14;
-      if (pPVar10->nextPageIndex != 0x7ffff) {
+      pPVar9 = s_memPaged.pageTable + uVar12;
+      if (pPVar9->nextPageIndex != 0x7ffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa38,
                            ASSERT_TYPE_ASSERT,
                            "(pageTableEntry.nextPageIndex == INVALID_PHYSICAL_PAGE_INDEX)","%s");
       }
-      if (pPVar10->firstPageIndex != 0x7ffff) {
+      if (pPVar9->firstPageIndex != 0x7ffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa39,
                            ASSERT_TYPE_ASSERT,
                            "(pageTableEntry.firstPageIndex == INVALID_PHYSICAL_PAGE_INDEX)","%s");
       }
-      if (pPVar10->virtualPageIndex != 0x3fffff) {
+      if (pPVar9->virtualPageIndex != 0x3fffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa3a,
                            ASSERT_TYPE_ASSERT,
                            "(pageTableEntry.virtualPageIndex == INVALID_VIRTUAL_PAGE_INDEX)","%s");
       }
-      pPVar10->pageSource = 0;
-      CVar5 = param_1->mode;
+      pPVar9->pageSource = 0;
+      CVar5 = params->mode;
       if (CVar5 == ONCE) {
-        *(uint *)&pPVar10->field_0x8 =
-             *(uint *)&pPVar10->field_0x8 ^ (pPVar10->firstPageIndex ^ uVar7) & 0x7ffff;
-        CVar5 = param_1->mode;
+        *(uint *)&pPVar9->field_0x8 =
+             *(uint *)&pPVar9->field_0x8 ^ (pPVar9->firstPageIndex ^ uVar7) & 0x7ffff;
+        CVar5 = params->mode;
       }
-      *(CommitMode *)&pPVar10->field_0x8 =
-           (CVar5 << 0x13 ^ *(uint *)&pPVar10->field_0x8) & 0x80000 ^ *(uint *)&pPVar10->field_0x8;
-      if (pPVar10->refCount != 0x1fff) {
+      *(CommitMode *)&pPVar9->field_0x8 =
+           (CVar5 << 0x13 ^ *(uint *)&pPVar9->field_0x8) & 0x80000 ^ *(uint *)&pPVar9->field_0x8;
+      if (pPVar9->refCount != 0x1fff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa48,
                            ASSERT_TYPE_ASSERT,"( pageTableEntry.refCount ) == ( PTE_REF_COUNT_MAX )"
                            ,"%s == %s\n\t%u, %u");
       }
-      if ((pvVar15 < s_memPaged.virtualMem.base) ||
-         ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= pvVar15)) {
+      if ((virtualAddress < s_memPaged.virtualMem.base) ||
+         ((void *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= virtualAddress)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                            ASSERT_TYPE_ASSERT,
@@ -2901,37 +2906,37 @@ LAB_140b6082b:
                            ,"%s");
       }
       uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                        ((longlong)pvVar15 - s_memPaged.virtualMem.base >> 0x10);
-      uVar13 = *(ulonglong *)pPVar10;
-      pPVar10->virtualPageIndex = uVar3;
-      if (param_1->mode == ONCE) {
-        *(ulonglong *)pPVar10 =
-             uVar13 & 0xfe000000003fffff | (ulonglong)(uVar3 & 0x3fffff) << 0x16 | 0x200000;
+                        ((longlong)virtualAddress - s_memPaged.virtualMem.base >> 0x10);
+      uVar11 = *(ulonglong *)pPVar9;
+      pPVar9->virtualPageIndex = uVar3;
+      if (params->mode == ONCE) {
+        *(ulonglong *)pPVar9 =
+             uVar11 & 0xfe000000003fffff | (ulonglong)(uVar3 & 0x3fffff) << 0x16 | 0x200000;
       }
       else {
-        if (param_1->mode != REF_COUNTED) {
+        if (params->mode != REF_COUNTED) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xa51,
                              ASSERT_TYPE_ASSERT,"(params.mode == CommitMode::REF_COUNTED)","%s");
         }
-        uVar13 = *(ulonglong *)pPVar10;
-        uVar11 = uVar13 & 0xfe001fffffdfffff | 0x100000000000;
-        *(ulonglong *)pPVar10 = uVar11;
-        *(ulonglong *)pPVar10 =
-             (s_memPaged.subPageHashAnchorTable[(uint)(uVar11 >> 0x16) & 0x3ff] << 2 ^
-             (uint)(uVar13 & 0xfe001fffffdfffff)) & 0x1ffffc ^ uVar11;
-        s_memPaged.subPageHashAnchorTable[(uint)(uVar11 >> 0x16) & 0x3ff] = uVar4;
+        uVar11 = *(ulonglong *)pPVar9;
+        uVar10 = uVar11 & 0xfe001fffffdfffff | 0x100000000000;
+        *(ulonglong *)pPVar9 = uVar10;
+        *(ulonglong *)pPVar9 =
+             (s_memPaged.subPageHashAnchorTable[(uint)(uVar10 >> 0x16) & 0x3ff] << 2 ^
+             (uint)(uVar11 & 0xfe001fffffdfffff)) & 0x1ffffc ^ uVar10;
+        s_memPaged.subPageHashAnchorTable[(uint)(uVar10 >> 0x16) & 0x3ff] = uVar4;
       }
-      Mem_Paged_AddPageMapToBatchContext((ulong64)pvVar15,param_1->pool,uVar4,DEFAULT,false);
+      Mem_Paged_AddPageMapToBatchContext((ulong64)virtualAddress,params->pool,uVar4,DEFAULT,false);
       uVar3 = 0;
       uVar4 = local_68 + 1;
       local_68 = uVar4;
     }
-    uVar13 = (ulonglong)_tls_index;
-    pvVar15 = (void *)((longlong)pvVar15 + 0x10000);
+    uVar11 = (ulonglong)_tls_index;
+    virtualAddress = (void *)((longlong)virtualAddress + 0x10000);
     MVar6 = local_38.firstPageID - 1;
     local_38.firstPageID = MVar6;
-    uVar11 = uVar14;
+    uVar10 = uVar12;
   } while( true );
 }
 
@@ -2942,7 +2947,8 @@ LAB_140b6082b:
 
 bool __cdecl
 Mem_Paged_RequestPagesFromStreamerAndAcquireLock
-          (StreamerMemLoan *param_1,CommitMode param_2,Mem_Pool param_3,uint param_4,uint *param_5)
+          (StreamerMemLoan *loan,CommitMode commitMode,Mem_Pool pool,uint neededPages,
+          uint *outPageDeficit)
 
 {
   bool bVar1;
@@ -2955,31 +2961,31 @@ Mem_Paged_RequestPagesFromStreamerAndAcquireLock
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xab0,
                        ASSERT_TYPE_ASSERT,"(!Mem_Paged_IsLocked())","%s");
   }
-  uVar2 = StreamerMemLoan::TotalPages(param_1);
-  if (uVar2 < param_4) {
+  uVar2 = StreamerMemLoan::TotalPages(loan);
+  if (uVar2 < neededPages) {
     if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                 0x1c4) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xaec,
                          ASSERT_TYPE_ASSERT,"(!Mem_Paged_IsLocked())","%s");
     }
-    SVar3 = Stream_Alloc_GetStreamMemPoolFromMemPool(param_3);
-    bVar1 = StreamerMemLoan::MakeReady(param_1,SVar3,(ulonglong)param_4 << 0x10);
+    SVar3 = Stream_Alloc_GetStreamMemPoolFromMemPool(pool);
+    bVar1 = StreamerMemLoan::MakeReady(loan,SVar3,(ulonglong)neededPages << 0x10);
     if (!bVar1) {
-      uVar2 = StreamerMemLoan::TotalPages(param_1);
-      if (param_4 - uVar2 == 0) {
+      uVar2 = StreamerMemLoan::TotalPages(loan);
+      if (neededPages - uVar2 == 0) {
         uVar2 = 0;
       }
       else {
-        uVar2 = (uint)((ulonglong)(param_4 - uVar2) + 0xffff >> 0x10);
+        uVar2 = (uint)((ulonglong)(neededPages - uVar2) + 0xffff >> 0x10);
       }
-      *param_5 = uVar2;
+      *outPageDeficit = uVar2;
       return false;
     }
   }
   else {
-    SVar3 = Stream_Alloc_GetStreamMemPoolFromMemPool(param_3);
-    bVar1 = StreamerMemLoan::MakeReady(param_1,SVar3,(ulonglong)param_4 << 0x10);
+    SVar3 = Stream_Alloc_GetStreamMemPoolFromMemPool(pool);
+    bVar1 = StreamerMemLoan::MakeReady(loan,SVar3,(ulonglong)neededPages << 0x10);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xab6,
@@ -2988,7 +2994,7 @@ Mem_Paged_RequestPagesFromStreamerAndAcquireLock
                          ,"%s");
     }
   }
-  *param_5 = 0;
+  *outPageDeficit = 0;
   Mem_Paged_AcquireLock();
   return true;
 }
@@ -3009,23 +3015,23 @@ Mem_Paged_RequestPagesFromStreamerAndAcquireLock
 
 bool __cdecl
 Mem_Paged_CommitMemoryPartialInternal
-          (uchar *param_1,uchar *param_2,uchar *param_3,Mem_Pool param_4,StreamerMemLoan *param_5,
-          Mem_PageRange *param_6,char *param_7)
+          (uchar *start,uchar *end,uchar *firstPageAddress,Mem_Pool pool,
+          StreamerMemLoan *optionalLoan,Mem_PageRange *inoutPageRange,char *name)
 
 {
-  uchar *puVar1;
-  Mem_PageID MVar2;
-  bool bVar3;
-  Mem_Pool MVar4;
-  uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  Mem_PageID MVar8;
-  Mem_PageID MVar9;
-  Mem_PageID MVar10;
-  ulonglong uVar11;
-  PhysicalPageTableEntry *pPVar12;
-  Mem_PageID MVar13;
+  uchar *virtualAddress;
+  Mem_PageID pageID;
+  bool bVar1;
+  Mem_Pool MVar2;
+  uint uVar3;
+  uint uVar4;
+  uint beginPageIndex;
+  Mem_PageID MVar5;
+  Mem_PageID pageID_00;
+  Mem_PageID MVar6;
+  ulonglong uVar7;
+  PhysicalPageTableEntry *pPVar8;
+  Mem_PageID pageID_01;
   undefined1 auStackY_118 [32];
   Mem_PageRange local_c8;
   Mem_PageRange local_c0;
@@ -3038,49 +3044,49 @@ Mem_Paged_CommitMemoryPartialInternal
   
   local_78 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_c0 = (Mem_PageRange)param_7;
+  local_c0 = (Mem_PageRange)name;
   Mem_Paged_ThreadCheck();
-  if ((param_1 < param_3) && (param_3 != param_2)) {
+  if ((start < firstPageAddress) && (firstPageAddress != end)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb02,
                        ASSERT_TYPE_ASSERT,"(!frontal || firstPageAddress == end)","%s");
   }
-  if ((short)param_1 != 0) {
+  if ((short)start != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb04,
                        ASSERT_TYPE_ASSERT,"(IsAligned( start, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)end != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb05,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if (param_2 <= param_1) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb06,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
-  MVar4 = Mem_Paged_GetPoolFromPtr(param_2 + -1);
-  if (MVar4 != param_4) {
-    Mem_Paged_GetPoolFromPtr(param_2 + -1);
+  MVar2 = Mem_Paged_GetPoolFromPtr(end + -1);
+  if (MVar2 != pool) {
+    Mem_Paged_GetPoolFromPtr(end + -1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb07,
                        ASSERT_TYPE_ASSERT,"( Mem_Paged_GetPoolFromPtr( end - 1 ) ) == ( pool )",
                        "%s == %s\n\t%i, %i");
   }
-  MVar4 = Mem_Paged_GetPoolFromPtr(param_3);
-  if (MVar4 != param_4) {
-    Mem_Paged_GetPoolFromPtr(param_3);
+  MVar2 = Mem_Paged_GetPoolFromPtr(firstPageAddress);
+  if (MVar2 != pool) {
+    Mem_Paged_GetPoolFromPtr(firstPageAddress);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb08,
                        ASSERT_TYPE_ASSERT,
                        "( Mem_Paged_GetPoolFromPtr( firstPageAddress ) ) == ( pool )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_6 != (Mem_PageRange *)0x0) {
-    uVar5 = truncate_cast<unsigned_int,unsigned___int64>
-                      ((ulonglong)((longlong)param_2 - (longlong)param_1) >> 0x10);
-    if (uVar5 == 0) {
+  if (inoutPageRange != (Mem_PageRange *)0x0) {
+    uVar3 = truncate_cast<unsigned_int,unsigned___int64>
+                      ((ulonglong)((longlong)end - (longlong)start) >> 0x10);
+    if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb0c,
                          ASSERT_TYPE_ASSERT,"(neededPages > 0)","%s");
@@ -3091,25 +3097,24 @@ Mem_Paged_CommitMemoryPartialInternal
     local_70.mPages.pages[1] = 0;
     local_70.mCookie = 0xc0c0beef;
     local_b0 = &local_70;
-    if (param_5 != (StreamerMemLoan *)0x0) {
-      local_b0 = param_5;
+    if (optionalLoan != (StreamerMemLoan *)0x0) {
+      local_b0 = optionalLoan;
     }
-    bVar3 = Mem_Paged_RequestPagesFromStreamerAndAcquireLock(local_b0,ONCE,param_4,uVar5,local_b8);
-    if (bVar3) {
-      uVar11 = (ulonglong)_tls_index;
-      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar11 * 8) + 0x1c4) == 0) {
+    bVar1 = Mem_Paged_RequestPagesFromStreamerAndAcquireLock(local_b0,ONCE,pool,uVar3,local_b8);
+    if (bVar1) {
+      uVar7 = (ulonglong)_tls_index;
+      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb1b,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
-      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar11 * 8) + 0x1c4) == 0) {
+      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x2a5,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
-      if (s_memPaged.pageTree[0].m_freePages < uVar5) {
-        if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar11 * 8) + 0x1c4) != 0)
-        {
+      if (s_memPaged.pageTree[0].m_freePages < uVar3) {
+        if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x1c4) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb1c,
                              ASSERT_TYPE_ASSERT,
@@ -3120,8 +3125,8 @@ Mem_Paged_CommitMemoryPartialInternal
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x2a5,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
-      if (param_6->firstPageID == 0xffffffff) {
-        if (param_6->lastPageID != 0xffffffff) {
+      if (inoutPageRange->firstPageID == 0xffffffff) {
+        if (inoutPageRange->lastPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb38,
                              ASSERT_TYPE_ASSERT,"(inoutPageRange->lastPageID == MEM_PAGEID_INVALID)"
@@ -3129,26 +3134,26 @@ Mem_Paged_CommitMemoryPartialInternal
         }
       }
       else {
-        if (param_6->lastPageID == 0xffffffff) {
+        if (inoutPageRange->lastPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb24,
                              ASSERT_TYPE_ASSERT,"(inoutPageRange->lastPageID != MEM_PAGEID_INVALID)"
                              ,"%s");
         }
-        uVar6 = Mem_Paged_GetPhysicalPageIndexFromID(param_6->lastPageID);
-        pPVar12 = s_memPaged.pageTable + uVar6;
-        if (pPVar12->isEndOfCommitChain == 0) {
+        uVar4 = Mem_Paged_GetPhysicalPageIndexFromID(inoutPageRange->lastPageID);
+        pPVar8 = s_memPaged.pageTable + uVar4;
+        if (pPVar8->isEndOfCommitChain == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb28,
                              ASSERT_TYPE_ASSERT,"(lastPageEntry.isEndOfCommitChain)","%s");
         }
-        MVar8 = param_6->firstPageID;
-        if (MVar8 == 0xffffffff) {
+        MVar5 = inoutPageRange->firstPageID;
+        if (MVar5 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x819,
                              ASSERT_TYPE_ASSERT,"(pageID < MEM_PAGEID_INVALID)","%s");
         }
-        if (s_memPaged.pageTableSize <= MVar8) {
+        if (s_memPaged.pageTableSize <= MVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x81b,
                              ASSERT_TYPE_ASSERT,
@@ -3156,13 +3161,13 @@ Mem_Paged_CommitMemoryPartialInternal
                              "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                             );
         }
-        if (pPVar12->firstPageIndex != MVar8) {
-          if (param_6->firstPageID == 0xffffffff) {
+        if (pPVar8->firstPageIndex != MVar5) {
+          if (inoutPageRange->firstPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x819,
                                ASSERT_TYPE_ASSERT,"(pageID < MEM_PAGEID_INVALID)","%s");
           }
-          if (param_6->firstPageID < s_memPaged.pageTableSize) {
+          if (inoutPageRange->firstPageID < s_memPaged.pageTableSize) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb29,
                                ASSERT_TYPE_ASSERT,
@@ -3176,26 +3181,27 @@ Mem_Paged_CommitMemoryPartialInternal
                              "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                             );
         }
-        if (param_1 < param_3) {
-          if (param_3 != param_2) {
+        if (start < firstPageAddress) {
+          if (firstPageAddress != end) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb2c,
                                ASSERT_TYPE_ASSERT,"(firstPageAddress == end)","%s");
           }
-          uVar6 = Mem_Paged_GetPhysicalPageIndexFromID(param_6->firstPageID);
-          pPVar12 = s_memPaged.pageTable + uVar6;
-          if ((param_3 < s_memPaged.virtualMem.base) ||
-             ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= param_3)) {
+          uVar4 = Mem_Paged_GetPhysicalPageIndexFromID(inoutPageRange->firstPageID);
+          pPVar8 = s_memPaged.pageTable + uVar4;
+          if ((firstPageAddress < s_memPaged.virtualMem.base) ||
+             ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= firstPageAddress
+             )) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                                ASSERT_TYPE_ASSERT,
                                "(virtualAddress >= s_memPaged.virtualMem.base && virtualAddress < s_memPaged.virtualMem.base + s_memPaged.virtualMem.size)"
                                ,"%s");
           }
-          uVar6 = truncate_cast<unsigned_int,unsigned___int64>
-                            ((longlong)param_3 - s_memPaged.virtualMem.base >> 0x10);
-          if (pPVar12->virtualPageIndex != uVar6) {
-            Mem_Paged_GetVirtualPageIndexFromVirtualAddress((ulong64)param_3);
+          uVar4 = truncate_cast<unsigned_int,unsigned___int64>
+                            ((longlong)firstPageAddress - s_memPaged.virtualMem.base >> 0x10);
+          if (pPVar8->virtualPageIndex != uVar4) {
+            Mem_Paged_GetVirtualPageIndexFromVirtualAddress((ulong64)firstPageAddress);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb2f,
                                ASSERT_TYPE_ASSERT,
@@ -3204,19 +3210,20 @@ Mem_Paged_CommitMemoryPartialInternal
           }
         }
         else {
-          puVar1 = param_1 + -0x10000;
-          if ((puVar1 < s_memPaged.virtualMem.base) ||
-             ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= puVar1)) {
+          virtualAddress = start + -0x10000;
+          if ((virtualAddress < s_memPaged.virtualMem.base) ||
+             ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= virtualAddress))
+          {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                                ASSERT_TYPE_ASSERT,
                                "(virtualAddress >= s_memPaged.virtualMem.base && virtualAddress < s_memPaged.virtualMem.base + s_memPaged.virtualMem.size)"
                                ,"%s");
           }
-          uVar6 = truncate_cast<unsigned_int,unsigned___int64>
-                            ((longlong)puVar1 - s_memPaged.virtualMem.base >> 0x10);
-          if (pPVar12->virtualPageIndex != uVar6) {
-            Mem_Paged_GetVirtualPageIndexFromVirtualAddress((ulong64)puVar1);
+          uVar4 = truncate_cast<unsigned_int,unsigned___int64>
+                            ((longlong)virtualAddress - s_memPaged.virtualMem.base >> 0x10);
+          if (pPVar8->virtualPageIndex != uVar4) {
+            Mem_Paged_GetVirtualPageIndexFromVirtualAddress((ulong64)virtualAddress);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb33,
                                ASSERT_TYPE_ASSERT,
@@ -3230,59 +3237,59 @@ Mem_Paged_CommitMemoryPartialInternal
       local_a8.pageRange = &local_c8;
       local_a8.loan = local_b0;
       local_a8.name = (char *)local_c0;
-      local_a8.virtualAddress = param_1;
-      local_a8.neededPages = uVar5;
-      local_a8.pool = param_4;
+      local_a8.virtualAddress = start;
+      local_a8.neededPages = uVar3;
+      local_a8.pool = pool;
       Mem_Paged_BatchMapPages(&local_a8);
-      local_c0 = *param_6;
-      MVar8 = local_c0.firstPageID;
-      if ((param_1 < param_3) || (MVar9 = MVar8, MVar8 == 0xffffffff)) {
-        MVar9 = local_c8.firstPageID;
+      local_c0 = *inoutPageRange;
+      MVar5 = local_c0.firstPageID;
+      if ((start < firstPageAddress) || (pageID_00 = MVar5, MVar5 == 0xffffffff)) {
+        pageID_00 = local_c8.firstPageID;
       }
-      if ((param_3 <= param_1) || (MVar10 = local_c0.lastPageID, local_c0.lastPageID == 0xffffffff))
-      {
-        MVar10 = local_c8.lastPageID;
+      if ((firstPageAddress <= start) ||
+         (MVar6 = local_c0.lastPageID, local_c0.lastPageID == 0xffffffff)) {
+        MVar6 = local_c8.lastPageID;
       }
       Mem_Paged_FlushBatchContext();
       if (local_c0.lastPageID != 0xffffffff) {
-        MVar13 = local_c8.firstPageID;
-        MVar2 = local_c0.lastPageID;
-        if (param_1 < param_3) {
-          MVar13 = MVar8;
-          MVar2 = local_c8.lastPageID;
+        pageID_01 = local_c8.firstPageID;
+        pageID = local_c0.lastPageID;
+        if (start < firstPageAddress) {
+          pageID_01 = MVar5;
+          pageID = local_c8.lastPageID;
         }
-        uVar5 = Mem_Paged_GetPhysicalPageIndexFromID(MVar2);
-        pPVar12 = s_memPaged.pageTable + uVar5;
-        if (pPVar12->isEndOfCommitChain == 0) {
+        uVar3 = Mem_Paged_GetPhysicalPageIndexFromID(pageID);
+        pPVar8 = s_memPaged.pageTable + uVar3;
+        if (pPVar8->isEndOfCommitChain == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb5f,
                              ASSERT_TYPE_ASSERT,"(frontLastPageEntry.isEndOfCommitChain)","%s");
         }
-        uVar5 = Mem_Paged_GetPhysicalPageIndexFromID(MVar13);
-        pPVar12->nextPageIndex = uVar5;
-        pPVar12->isEndOfCommitChain = 0;
-        uVar5 = Mem_Paged_GetPhysicalPageIndexFromID(MVar13);
-        uVar6 = Mem_Paged_GetPhysicalPageIndexFromID(MVar9);
-        uVar7 = Mem_Paged_GetPhysicalPageIndexFromID(MVar13);
-        Mem_Paged_DebugFixupFirstPageIndex(uVar7,uVar6,uVar5);
+        uVar3 = Mem_Paged_GetPhysicalPageIndexFromID(pageID_01);
+        pPVar8->nextPageIndex = uVar3;
+        pPVar8->isEndOfCommitChain = 0;
+        uVar3 = Mem_Paged_GetPhysicalPageIndexFromID(pageID_01);
+        uVar4 = Mem_Paged_GetPhysicalPageIndexFromID(pageID_00);
+        beginPageIndex = Mem_Paged_GetPhysicalPageIndexFromID(pageID_01);
+        Mem_Paged_DebugFixupFirstPageIndex(beginPageIndex,uVar4,uVar3);
       }
       Mem_Paged_ReleaseLock();
-      param_6->firstPageID = MVar9;
-      param_6->lastPageID = MVar10;
-      if (MVar9 == 0xffffffff) {
+      inoutPageRange->firstPageID = pageID_00;
+      inoutPageRange->lastPageID = MVar6;
+      if (pageID_00 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb6e,
                            ASSERT_TYPE_ASSERT,"(inoutPageRange->firstPageID != MEM_PAGEID_INVALID)",
                            "%s");
       }
-      if (param_6->lastPageID == 0xffffffff) {
+      if (inoutPageRange->lastPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb6f,
                            ASSERT_TYPE_ASSERT,"(inoutPageRange->lastPageID != MEM_PAGEID_INVALID)",
                            "%s");
       }
       Mem_Paged_PopThreadContextCommitting();
-      bVar3 = true;
+      bVar1 = true;
     }
     else {
       if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
@@ -3292,10 +3299,10 @@ Mem_Paged_CommitMemoryPartialInternal
                            ASSERT_TYPE_ASSERT,"(!Mem_Paged_IsLocked())","%s");
       }
       Mem_Paged_PopThreadContextCommitting();
-      bVar3 = false;
+      bVar1 = false;
     }
     StreamerMemLoan::~StreamerMemLoan(&local_70);
-    return bVar3;
+    return bVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb09,
@@ -3313,83 +3320,83 @@ Mem_Paged_CommitMemoryPartialInternal
 // ptradd PTRADD 149ecacb8 -1 16
 
 bool __cdecl
-Mem_Paged_MapMemory(uchar *param_1,uchar *param_2,Mem_PageRange *param_3,Mem_MapRange *param_4,
-                   uint param_5)
+Mem_Paged_MapMemory(uchar *start,uchar *end,Mem_PageRange *pageRange,Mem_MapRange *mapRanges,
+                   uint mapRangeCount)
 
 {
   uint uVar1;
-  Mem_Pool MVar2;
-  uint uVar3;
-  PhysicalPageTableEntry *pPVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  Mem_Pool pool;
+  uint uVar2;
+  PhysicalPageTableEntry *pPVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  uint uVar6;
   uchar *local_res8;
   ulonglong local_50;
   
-  if ((short)param_1 != 0) {
+  if ((short)start != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb82,
                        ASSERT_TYPE_ASSERT,"(IsAligned( start, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)end != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb83,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if (param_2 <= param_1) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb84,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
-  if (param_3->firstPageID == 0xffffffff) {
+  if (pageRange->firstPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb85,
                        ASSERT_TYPE_ASSERT,"(pageRange->firstPageID != MEM_PAGEID_INVALID)","%s");
   }
-  if (param_3->lastPageID == 0xffffffff) {
+  if (pageRange->lastPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb86,
                        ASSERT_TYPE_ASSERT,"(pageRange->lastPageID != MEM_PAGEID_INVALID)","%s");
   }
   Mem_Paged_AcquireLock();
-  uVar1 = Mem_Paged_GetPhysicalPageIndexFromID(param_3->firstPageID);
-  pPVar4 = s_memPaged.pageTable + uVar1;
-  if (pPVar4->commitMode != 0) {
+  uVar1 = Mem_Paged_GetPhysicalPageIndexFromID(pageRange->firstPageID);
+  pPVar3 = s_memPaged.pageTable + uVar1;
+  if (pPVar3->commitMode != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb8b,
                        ASSERT_TYPE_ASSERT,
                        "(pageEntry->commitMode == static_cast<uint>( CommitMode::ONCE ))","%s");
   }
-  MVar2 = Mem_Paged_GetPoolFromPtr(param_1);
-  uVar1 = Mem_Paged_GetPhysicalPageIndexFromID(param_3->firstPageID);
-  uVar7 = 0;
+  pool = Mem_Paged_GetPoolFromPtr(start);
+  uVar1 = Mem_Paged_GetPhysicalPageIndexFromID(pageRange->firstPageID);
+  uVar6 = 0;
   Mem_Paged_FlushBatchContext();
-  local_50 = (ulonglong)param_5;
-  local_res8 = param_1;
-  if (param_5 != 0) {
+  local_50 = (ulonglong)mapRangeCount;
+  local_res8 = start;
+  if (mapRangeCount != 0) {
     do {
-      uVar3 = param_4->pageOffset;
-      uVar5 = param_4->pageCount + uVar3;
-      if (uVar7 != uVar3) {
-        uVar3 = uVar3 - uVar7;
-        uVar7 = uVar7 + uVar3;
-        uVar6 = (ulonglong)uVar3;
+      uVar2 = mapRanges->pageOffset;
+      uVar4 = mapRanges->pageCount + uVar2;
+      if (uVar6 != uVar2) {
+        uVar2 = uVar2 - uVar6;
+        uVar6 = uVar6 + uVar2;
+        uVar5 = (ulonglong)uVar2;
         do {
-          if (pPVar4 == (PhysicalPageTableEntry *)0x0) {
+          if (pPVar3 == (PhysicalPageTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb9d,
                                ASSERT_TYPE_ASSERT,"(pageEntry)","%s");
           }
-          if (pPVar4->refCount != 0) {
+          if (pPVar3->refCount != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xb9f,
                                ASSERT_TYPE_ASSERT,"( pageEntry->refCount ) == ( 0 )",
                                "%s == %s\n\t%u, %u");
           }
-          uVar1 = pPVar4->nextPageIndex;
-          if (pPVar4->nextPageIndex == 0x7ffff) {
-            pPVar4 = (PhysicalPageTableEntry *)0x0;
+          uVar1 = pPVar3->nextPageIndex;
+          if (pPVar3->nextPageIndex == 0x7ffff) {
+            pPVar3 = (PhysicalPageTableEntry *)0x0;
           }
           else {
             if (s_memPaged.pageTableSize <= uVar1) {
@@ -3400,32 +3407,32 @@ Mem_Paged_MapMemory(uchar *param_1,uchar *param_2,Mem_PageRange *param_3,Mem_Map
                                  "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                                 );
             }
-            pPVar4 = s_memPaged.pageTable + uVar1;
+            pPVar3 = s_memPaged.pageTable + uVar1;
           }
-          uVar6 = uVar6 - 1;
-          param_1 = local_res8;
-        } while (uVar6 != 0);
+          uVar5 = uVar5 - 1;
+          start = local_res8;
+        } while (uVar5 != 0);
       }
-      if (uVar7 != uVar5) {
-        uVar5 = uVar5 - uVar7;
-        uVar7 = uVar7 + uVar5;
-        uVar6 = (ulonglong)uVar5;
+      if (uVar6 != uVar4) {
+        uVar4 = uVar4 - uVar6;
+        uVar6 = uVar6 + uVar4;
+        uVar5 = (ulonglong)uVar4;
         do {
-          if (pPVar4 == (PhysicalPageTableEntry *)0x0) {
+          if (pPVar3 == (PhysicalPageTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xba7,
                                ASSERT_TYPE_ASSERT,"(pageEntry)","%s");
           }
-          if (pPVar4->refCount != 0) {
+          if (pPVar3->refCount != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xba9,
                                ASSERT_TYPE_ASSERT,"( pageEntry->refCount ) == ( 0 )",
                                "%s == %s\n\t%u, %u");
           }
-          Mem_Paged_AddPageMapToBatchContext((ulong64)param_1,MVar2,uVar1,pPVar4->pageSource,false);
-          uVar1 = pPVar4->nextPageIndex;
-          if (pPVar4->nextPageIndex == 0x7ffff) {
-            pPVar4 = (PhysicalPageTableEntry *)0x0;
+          Mem_Paged_AddPageMapToBatchContext((ulong64)start,pool,uVar1,pPVar3->pageSource,false);
+          uVar1 = pPVar3->nextPageIndex;
+          if (pPVar3->nextPageIndex == 0x7ffff) {
+            pPVar3 = (PhysicalPageTableEntry *)0x0;
           }
           else {
             if (s_memPaged.pageTableSize <= uVar1) {
@@ -3436,19 +3443,19 @@ Mem_Paged_MapMemory(uchar *param_1,uchar *param_2,Mem_PageRange *param_3,Mem_Map
                                  "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                                 );
             }
-            pPVar4 = s_memPaged.pageTable + uVar1;
+            pPVar3 = s_memPaged.pageTable + uVar1;
           }
-          param_1 = param_1 + 0x10000;
-          uVar6 = uVar6 - 1;
-          local_res8 = param_1;
-        } while (uVar6 != 0);
+          start = start + 0x10000;
+          uVar5 = uVar5 - 1;
+          local_res8 = start;
+        } while (uVar5 != 0);
       }
-      param_4 = param_4 + 1;
+      mapRanges = mapRanges + 1;
       local_50 = local_50 - 1;
     } while (local_50 != 0);
   }
   Mem_Paged_FlushBatchContext();
-  if (param_1 != param_2) {
+  if (start != end) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbb6,
                        ASSERT_TYPE_ASSERT,"(address == addressEnd)","%s");
@@ -3474,28 +3481,29 @@ Mem_Paged_MapMemory(uchar *param_1,uchar *param_2,Mem_PageRange *param_3,Mem_Map
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global s_memPaged 149ed7ee8 HighGlobal uint (4)
 
-void __cdecl Mem_Paged_UnmapMemory(uchar *param_1,uchar *param_2,Mem_MapRange *param_3,uint param_4)
+void __cdecl
+Mem_Paged_UnmapMemory(uchar *start,uchar *end,Mem_MapRange *mapRanges,uint mapRangeCount)
 
 {
   uint uVar1;
   ulonglong uVar2;
   uint *puVar3;
   
-  uVar2 = (ulonglong)param_4;
+  uVar2 = (ulonglong)mapRangeCount;
   Mem_Paged_AcquireLock();
   Mem_Paged_FlushBatchContext();
-  if (param_4 != 0) {
-    puVar3 = &param_3->pageCount;
+  if (mapRangeCount != 0) {
+    puVar3 = &mapRanges->pageCount;
     do {
       uVar1 = *puVar3;
-      Mem_Paged_AddPageUnmapToBatchContext((ulong64)param_1,(ulonglong)uVar1 * 0x10000);
-      param_1 = param_1 + (ulonglong)uVar1 * 0x10000;
+      Mem_Paged_AddPageUnmapToBatchContext((ulong64)start,(ulonglong)uVar1 * 0x10000);
+      start = start + (ulonglong)uVar1 * 0x10000;
       puVar3 = puVar3 + 2;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
   Mem_Paged_FlushBatchContext();
-  if (param_1 != param_2) {
+  if (start != end) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbd1,
                        ASSERT_TYPE_ASSERT,"(address == addressEnd)","%s");
@@ -3521,7 +3529,7 @@ void __cdecl Mem_Paged_UnmapMemory(uchar *param_1,uchar *param_2,Mem_MapRange *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Mem_Paged_MapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *param_3,uint param_4)
+bool __cdecl Mem_Paged_MapESRAM(uchar *start,uchar *end,Mem_MapRange *mapRanges,uint mapRangeCount)
 
 {
   int iVar1;
@@ -3534,27 +3542,27 @@ bool __cdecl Mem_Paged_MapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_878;
-  uVar3 = (ulonglong)param_4;
-  if ((short)param_1 != 0) {
+  uVar3 = (ulonglong)mapRangeCount;
+  if ((short)start != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbda,
                        ASSERT_TYPE_ASSERT,"(IsAligned( start, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)end != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbdb,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if (param_2 <= param_1) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbdc,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
   uVar5 = 0;
-  if (param_4 != 0) {
+  if (mapRangeCount != 0) {
     do {
-      uVar2 = param_3->pageOffset;
-      uVar4 = param_3->pageCount + uVar2;
+      uVar2 = mapRanges->pageOffset;
+      uVar4 = mapRanges->pageCount + uVar2;
       if (0x200 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbe8,
@@ -3564,24 +3572,25 @@ bool __cdecl Mem_Paged_MapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *para
         local_838[uVar5] = uVar2;
         uVar5 = (ulonglong)((int)uVar5 + 1);
       }
-      param_3 = param_3 + 1;
+      mapRanges = mapRanges + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  if (uVar5 != (ulonglong)((longlong)param_2 - (longlong)param_1) >> 0x10) {
+  if (uVar5 != (ulonglong)((longlong)end - (longlong)start) >> 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbed,
                        ASSERT_TYPE_ASSERT,
                        "(esramPageIndex == ( end - start ) / MEM_PHYSICAL_PAGE_SIZE)","%s");
   }
-  iVar1 = D3DMapEsramMemory(1,param_1,uVar5,local_838);
+  iVar1 = D3DMapEsramMemory(1,start,uVar5,local_838);
   return iVar1 == 0;
 }
 
 
 // 140B6A580  Mem_Paged_UnmapESRAM  (memory/mem_paged.cpp:3061)
 
-void __cdecl Mem_Paged_UnmapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *param_3,uint param_4)
+void __cdecl
+Mem_Paged_UnmapESRAM(uchar *start,uchar *end,Mem_MapRange *mapRanges,uint mapRangeCount)
 
 {
   undefined1 auVar1 [16];
@@ -3602,7 +3611,7 @@ void __cdecl Mem_Paged_UnmapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *pa
   iVar4 = 0;
   uVar6 = 0;
   uVar7 = 0;
-  if (7 < param_4) {
+  if (7 < mapRangeCount) {
     iVar5 = 2;
     iVar12 = 0;
     iVar13 = 0;
@@ -3610,12 +3619,12 @@ void __cdecl Mem_Paged_UnmapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *pa
     do {
       uVar9 = (int)uVar10 + 8;
       uVar7 = (ulonglong)uVar9;
-      iVar12 = param_3[uVar10].pageCount + iVar12;
+      iVar12 = mapRanges[uVar10].pageCount + iVar12;
       uVar6 = iVar5 + 2;
       iVar5 = iVar5 + 8;
-      iVar13 = param_3[uVar6].pageCount + iVar13;
+      iVar13 = mapRanges[uVar6].pageCount + iVar13;
       uVar10 = uVar7;
-    } while (uVar9 < (param_4 & 0xfffffff8));
+    } while (uVar9 < (mapRangeCount & 0xfffffff8));
     auVar11 = vpsrldq_avx(ZEXT416((uint)(iVar13 + iVar12)),8);
     auVar1._0_4_ = iVar13 + iVar12 + auVar11._0_4_;
     auVar1._4_4_ = auVar11._4_4_;
@@ -3625,10 +3634,10 @@ void __cdecl Mem_Paged_UnmapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *pa
     uVar6 = auVar1._0_4_ + auVar11._0_4_;
   }
   uVar9 = (uint)uVar7;
-  if (uVar9 < param_4) {
-    if (1 < param_4 - uVar9) {
-      uVar3 = ((param_4 - uVar9) - 2 >> 1) + 1;
-      puVar2 = &param_3[uVar7 + 1].pageCount;
+  if (uVar9 < mapRangeCount) {
+    if (1 < mapRangeCount - uVar9) {
+      uVar3 = ((mapRangeCount - uVar9) - 2 >> 1) + 1;
+      puVar2 = &mapRanges[uVar7 + 1].pageCount;
       uVar7 = (ulonglong)uVar3;
       uVar9 = uVar9 + uVar3 * 2;
       do {
@@ -3638,18 +3647,18 @@ void __cdecl Mem_Paged_UnmapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *pa
         uVar7 = uVar7 - 1;
       } while (uVar7 != 0);
     }
-    if (uVar9 < param_4) {
-      uVar6 = uVar6 + param_3[uVar9].pageCount;
+    if (uVar9 < mapRangeCount) {
+      uVar6 = uVar6 + mapRanges[uVar9].pageCount;
     }
     uVar6 = uVar6 + iVar4 + iVar8;
   }
-  if ((ulonglong)uVar6 != (ulonglong)((longlong)param_2 - (longlong)param_1) >> 0x10) {
+  if ((ulonglong)uVar6 != (ulonglong)((longlong)end - (longlong)start) >> 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xbfe,
                        ASSERT_TYPE_ASSERT,
                        "(esramPageCount == ( end - start ) / MEM_PHYSICAL_PAGE_SIZE)","%s");
   }
-  iVar4 = D3DMapEsramMemory(1,param_1);
+  iVar4 = D3DMapEsramMemory(1,start);
   if (iVar4 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc01,
@@ -3663,16 +3672,16 @@ void __cdecl Mem_Paged_UnmapESRAM(uchar *param_1,uchar *param_2,Mem_MapRange *pa
 
 bool __cdecl
 Mem_Paged_CommitMemoryPartial
-          (uchar *param_1,uchar *param_2,uchar *param_3,StreamerMemLoan *param_4,
-          Mem_PageRange *param_5,char *param_6)
+          (uchar *start,uchar *end,uchar *firstPageAddress,StreamerMemLoan *optionalLoan,
+          Mem_PageRange *inoutPageRange,char *name)
 
 {
   bool bVar1;
-  Mem_Pool MVar2;
+  Mem_Pool pool;
   
-  MVar2 = Mem_Paged_GetPoolFromPtr(param_1);
+  pool = Mem_Paged_GetPoolFromPtr(start);
   bVar1 = Mem_Paged_CommitMemoryPartialInternal
-                    (param_1,param_2,param_3,MVar2,param_4,param_5,param_6);
+                    (start,end,firstPageAddress,pool,optionalLoan,inoutPageRange,name);
   return bVar1;
 }
 
@@ -3688,10 +3697,10 @@ Mem_Paged_DecommitMemoryPartial
           Mem_PageRange *param_4)
 
 {
+  Mem_Pool pool;
   Mem_Pool MVar1;
-  Mem_Pool MVar2;
-  StreamMemPool SVar3;
-  BatchUnmapResult BVar4;
+  StreamMemPool pool_00;
+  BatchUnmapResult BVar2;
   undefined1 auStackY_d8 [32];
   BatchUnmapParams local_78;
   ulonglong local_50;
@@ -3713,17 +3722,17 @@ Mem_Paged_DecommitMemoryPartial
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc21,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
-  MVar1 = Mem_Paged_GetPoolFromPtr(param_1);
-  MVar2 = Mem_Paged_GetPoolFromPtr(param_2 + -1);
-  if (MVar2 != MVar1) {
+  pool = Mem_Paged_GetPoolFromPtr(param_1);
+  MVar1 = Mem_Paged_GetPoolFromPtr(param_2 + -1);
+  if (MVar1 != pool) {
     Mem_Paged_GetPoolFromPtr(param_2 + -1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc25,
                        ASSERT_TYPE_ASSERT,"( Mem_Paged_GetPoolFromPtr( end - 1 ) ) == ( pool )",
                        "%s == %s\n\t%i, %i");
   }
-  MVar2 = Mem_Paged_GetPoolFromPtr(param_3);
-  if (MVar2 != MVar1) {
+  MVar1 = Mem_Paged_GetPoolFromPtr(param_3);
+  if (MVar1 != pool) {
     Mem_Paged_GetPoolFromPtr(param_3);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc26,
@@ -3755,15 +3764,15 @@ Mem_Paged_DecommitMemoryPartial
   local_78.firstPageAddress = param_3;
   Mem_Paged_AcquireLock();
   Mem_Paged_FlushBatchContext();
-  BVar4 = Mem_Paged_BatchUnmapPages(&local_78);
+  BVar2 = Mem_Paged_BatchUnmapPages(&local_78);
   Mem_Paged_FlushBatchContext();
   Mem_Paged_ReleaseLock();
   local_78.mode = ONCE;
   local_78._4_4_ = 0;
   local_78.virtualAddress = (void *)0x0;
   local_78.size = CONCAT44(local_78.size._4_4_,0xc0c0beef);
-  SVar3 = Stream_Alloc_GetStreamMemPoolFromMemPool(MVar1);
-  StreamerMemLoan::GivePages((StreamerMemLoan *)&local_78,SVar3,BVar4.unmappedPageCount);
+  pool_00 = Stream_Alloc_GetStreamMemPoolFromMemPool(pool);
+  StreamerMemLoan::GivePages((StreamerMemLoan *)&local_78,pool_00,BVar2.unmappedPageCount);
   StreamerMemLoan::StreamerMemLoan(__return_storage_ptr__,(StreamerMemLoan *)&local_78);
   StreamerMemLoan::~StreamerMemLoan((StreamerMemLoan *)&local_78);
   return __return_storage_ptr__;
@@ -3787,13 +3796,13 @@ void __cdecl Mem_Paged_BatchFlush(void)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 
-void __cdecl Mem_Paged_PrintSubPageMemoryRefCounts(uchar *param_1,uchar *param_2)
+void __cdecl Mem_Paged_PrintSubPageMemoryRefCounts(uchar *start,uchar *end)
 
 {
   uint uVar1;
   PhysicalPageTableEntry *pPVar2;
+  ulonglong virtualAddress;
   ulonglong uVar3;
-  ulonglong uVar4;
   uint local_res8 [2];
   
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
@@ -3802,21 +3811,21 @@ void __cdecl Mem_Paged_PrintSubPageMemoryRefCounts(uchar *param_1,uchar *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc54,
                        ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
   }
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)start & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc55,
                        ASSERT_TYPE_ASSERT,"(IsAligned( start, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)end & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc56,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (param_1 < param_2) {
-    uVar3 = (ulonglong)param_1 & 0xffffffffffff0000;
+  if (start < end) {
+    virtualAddress = (ulonglong)start & 0xffffffffffff0000;
     uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                      ((ulonglong)(param_2 + (0xffff - uVar3)) >> 0x10);
-    uVar4 = (ulonglong)uVar1;
+                      ((ulonglong)(end + (0xffff - virtualAddress)) >> 0x10);
+    uVar3 = (ulonglong)uVar1;
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc5c,
@@ -3826,13 +3835,13 @@ void __cdecl Mem_Paged_PrintSubPageMemoryRefCounts(uchar *param_1,uchar *param_2
     if (uVar1 != 0) {
       do {
         local_res8[0] = 0x7ffff;
-        pPVar2 = Mem_Paged_GetRefCountedPageTableEntryIfMapped(uVar3,local_res8);
+        pPVar2 = Mem_Paged_GetRefCountedPageTableEntryIfMapped(virtualAddress,local_res8);
         if (pPVar2 == (PhysicalPageTableEntry *)0x0) {
           Com_Printf(0,"    page 0x%016zx unmapped\n");
         }
         else {
-          if ((uVar3 < s_memPaged.virtualMem.base) ||
-             (s_memPaged.virtualMem.size + s_memPaged.virtualMem.base <= uVar3)) {
+          if ((virtualAddress < s_memPaged.virtualMem.base) ||
+             (s_memPaged.virtualMem.size + s_memPaged.virtualMem.base <= virtualAddress)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                                ASSERT_TYPE_ASSERT,
@@ -3840,7 +3849,7 @@ void __cdecl Mem_Paged_PrintSubPageMemoryRefCounts(uchar *param_1,uchar *param_2
                                ,"%s");
           }
           uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                            (uVar3 - s_memPaged.virtualMem.base >> 0x10);
+                            (virtualAddress - s_memPaged.virtualMem.base >> 0x10);
           if (pPVar2->virtualPageIndex != uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc68,
@@ -3850,9 +3859,9 @@ void __cdecl Mem_Paged_PrintSubPageMemoryRefCounts(uchar *param_1,uchar *param_2
           }
           Com_Printf(0,"    page 0x%016zx ref count %u\n");
         }
-        uVar3 = uVar3 + 0x10000;
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        virtualAddress = virtualAddress + 0x10000;
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
     return;
   }
@@ -3865,7 +3874,7 @@ void __cdecl Mem_Paged_PrintSubPageMemoryRefCounts(uchar *param_1,uchar *param_2
 // 140B61B20  Mem_Paged_CheckUnaliasedCommittedSubPageMemory  (memory/mem_paged.cpp:3190)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 
-void __cdecl Mem_Paged_CheckUnaliasedCommittedSubPageMemory(uchar *param_1,uchar *param_2)
+void __cdecl Mem_Paged_CheckUnaliasedCommittedSubPageMemory(uchar *start,uchar *end)
 
 {
   Mem_Pool MVar1;
@@ -3873,66 +3882,67 @@ void __cdecl Mem_Paged_CheckUnaliasedCommittedSubPageMemory(uchar *param_1,uchar
   uint uVar3;
   uint uVar4;
   PhysicalPageTableEntry *pPVar5;
-  char *pcVar6;
-  int iVar7;
-  uchar *puVar8;
-  char *pcVar9;
-  uchar *puVar10;
-  uint uVar11;
+  char *fmt;
+  int line;
+  uchar *addressOfInterest;
+  char *expr;
+  uchar *puVar6;
+  uint uVar7;
   uint local_res8 [2];
   
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)start & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc77,
                        ASSERT_TYPE_ASSERT,"(IsAligned( start, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)end & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc78,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (param_2 <= param_1) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc79,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
   Mem_Paged_AcquireLock();
-  MVar1 = Mem_Paged_GetPoolFromPtr(param_1);
-  MVar2 = Mem_Paged_GetPoolFromPtr(param_2 + -1);
+  MVar1 = Mem_Paged_GetPoolFromPtr(start);
+  MVar2 = Mem_Paged_GetPoolFromPtr(end + -1);
   if (MVar2 != MVar1) {
-    Mem_Paged_GetPoolFromPtr(param_2 + -1);
+    Mem_Paged_GetPoolFromPtr(end + -1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc7e,
                        ASSERT_TYPE_ASSERT,"( Mem_Paged_GetPoolFromPtr( end - 1 ) ) == ( pool )",
                        "%s == %s\n\t%i, %i");
   }
-  puVar10 = (uchar *)((ulonglong)param_1 & 0xffffffffffff0000);
+  puVar6 = (uchar *)((ulonglong)start & 0xffffffffffff0000);
   uVar3 = truncate_cast<unsigned_int,unsigned___int64>
                     ((ulonglong)
-                     ((longlong)((ulonglong)(param_2 + 0xffff) & 0xffffffffffff0000) -
-                     (longlong)puVar10) >> 0x10);
+                     ((longlong)((ulonglong)(end + 0xffff) & 0xffffffffffff0000) - (longlong)puVar6)
+                     >> 0x10);
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc83,
                        ASSERT_TYPE_ASSERT,"(pageCount > 0)","%s");
   }
-  uVar11 = 0;
-  puVar8 = puVar10;
+  uVar7 = 0;
+  addressOfInterest = puVar6;
   if (uVar3 != 0) {
     do {
       local_res8[0] = 0x7ffff;
-      pPVar5 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)puVar8,local_res8);
+      pPVar5 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)addressOfInterest,local_res8);
       if (pPVar5 == (PhysicalPageTableEntry *)0x0) {
         Com_PrintError(0,"Trying to walk unmapped page @ 0x%zx for sub-page alloc [0x%p, 0x%p)!\n");
-        Mem_Paged_PrintSubPageMemoryRefCounts(param_1,param_2);
-        Stream_Logger_Dump(puVar8);
+        Mem_Paged_PrintSubPageMemoryRefCounts(start,end);
+        Stream_Logger_Dump(addressOfInterest);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc90,
                            ASSERT_TYPE_ASSERT,"( pageTableEntry )",
                            "Trying to walk unmapped page @ 0x%016zx");
       }
-      if ((puVar8 < s_memPaged.virtualMem.base) ||
-         ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= puVar8)) {
+      if ((addressOfInterest < s_memPaged.virtualMem.base) ||
+         ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= addressOfInterest))
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a,
                            ASSERT_TYPE_ASSERT,
@@ -3940,7 +3950,7 @@ void __cdecl Mem_Paged_CheckUnaliasedCommittedSubPageMemory(uchar *param_1,uchar
                            ,"%s");
       }
       uVar4 = truncate_cast<unsigned_int,unsigned___int64>
-                        ((longlong)puVar8 - s_memPaged.virtualMem.base >> 0x10);
+                        ((longlong)addressOfInterest - s_memPaged.virtualMem.base >> 0x10);
       if (pPVar5->virtualPageIndex != uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xc93,
@@ -3948,26 +3958,26 @@ void __cdecl Mem_Paged_CheckUnaliasedCommittedSubPageMemory(uchar *param_1,uchar
                            "(pageTableEntry->virtualPageIndex == Mem_Paged_GetVirtualPageIndexFromVirtualAddress( addressWalk ))"
                            ,"%s");
       }
-      if (((uVar11 == 0) && (param_1 != puVar10)) ||
-         ((uVar11 == uVar3 - 1 &&
-          (param_2 != (uchar *)((ulonglong)(param_2 + 0xffff) & 0xffffffffffff0000))))) {
+      if (((uVar7 == 0) && (start != puVar6)) ||
+         ((uVar7 == uVar3 - 1 && (end != (uchar *)((ulonglong)(end + 0xffff) & 0xffffffffffff0000)))
+         )) {
         uVar4 = SUB84(*(undefined8 *)pPVar5,4);
         if (((undefined8 *)pPVar5)->refCount == 0) {
           Com_PrintError(0,
                          "Expected page 0x%zx for sub-page alloc [0x%p, 0x%p) to have ref count >= 1 but it was 0!\n"
                         );
-          Mem_Paged_PrintSubPageMemoryRefCounts(param_1,param_2);
-          Stream_Logger_Dump(puVar8);
+          Mem_Paged_PrintSubPageMemoryRefCounts(start,end);
+          Stream_Logger_Dump(addressOfInterest);
           uVar4 = (uint)((ulonglong)*(undefined8 *)pPVar5 >> 0x20);
         }
         if ((uVar4 >> 0xc & 0x1fff) == 0) {
-          pcVar9 = "( pageTableEntry->refCount ) >= ( 1 )";
-          iVar7 = 0xc9e;
-          pcVar6 = "%s >= %s\n\t%u, %u";
+          expr = "( pageTableEntry->refCount ) >= ( 1 )";
+          line = 0xc9e;
+          fmt = "%s >= %s\n\t%u, %u";
 LAB_140b61f51:
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",iVar7,
-                             ASSERT_TYPE_ASSERT,pcVar9,pcVar6);
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",line,
+                             ASSERT_TYPE_ASSERT,expr,fmt);
         }
       }
       else {
@@ -3976,20 +3986,20 @@ LAB_140b61f51:
           Com_PrintError(0,
                          "Expected page 0x%zx for sub-page alloc [0x%p, 0x%p) to have ref count == 1 but it was %u!\n"
                         );
-          Mem_Paged_PrintSubPageMemoryRefCounts(param_1,param_2);
-          Stream_Logger_Dump(puVar8);
+          Mem_Paged_PrintSubPageMemoryRefCounts(start,end);
+          Stream_Logger_Dump(addressOfInterest);
           uVar4 = (uint)((ulonglong)*(undefined8 *)pPVar5 >> 0x20);
         }
         if ((uVar4 >> 0xc & 0x1fff) != 1) {
-          pcVar9 = "( pageTableEntry->refCount ) == ( 1 )";
-          iVar7 = 0xca9;
-          pcVar6 = "%s == %s\n\t%u, %u";
+          expr = "( pageTableEntry->refCount ) == ( 1 )";
+          line = 0xca9;
+          fmt = "%s == %s\n\t%u, %u";
           goto LAB_140b61f51;
         }
       }
-      puVar8 = puVar8 + 0x10000;
-      uVar11 = uVar11 + 1;
-    } while (uVar11 < uVar3);
+      addressOfInterest = addressOfInterest + 0x10000;
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < uVar3);
   }
   Mem_Paged_ReleaseLock();
   return;
@@ -3999,46 +4009,48 @@ LAB_140b61f51:
 // 140B620C0  Mem_Paged_CheckUnaliasedDecommittedSubPageMemory  (memory/mem_paged.cpp:3252)
 // global s_memPaged 149eca828 HighGlobal ulong64 (8)
 
-void __cdecl Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(uchar *param_1,uchar *param_2)
+void __cdecl Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(uchar *start,uchar *end)
 
 {
   uint uVar1;
   uint uVar2;
   PhysicalPageTableEntry *pPVar3;
   ulonglong uVar4;
-  uchar *puVar5;
-  uint uVar6;
+  uchar *addressOfInterest;
+  uint uVar5;
   uint local_res8 [2];
   
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)start & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xcb5,
                        ASSERT_TYPE_ASSERT,"(IsAligned( start, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)end & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xcb6,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (param_2 <= param_1) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xcb7,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
-  puVar5 = (uchar *)((ulonglong)param_1 & 0xffffffffffff0000);
+  addressOfInterest = (uchar *)((ulonglong)start & 0xffffffffffff0000);
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                    ((ulonglong)(param_2 + (0xffff - (longlong)puVar5)) >> 0x10);
+                    ((ulonglong)(end + (0xffff - (longlong)addressOfInterest)) >> 0x10);
   if (uVar1 != 0) {
     Mem_Paged_AcquireLock();
-    uVar6 = 0;
+    uVar5 = 0;
     if (uVar1 != 0) {
       do {
         local_res8[0] = 0x7ffff;
-        pPVar3 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)puVar5,local_res8);
-        if ((uVar6 == 0) || (uVar6 == uVar1 - 1)) {
+        pPVar3 = Mem_Paged_GetRefCountedPageTableEntryIfMapped
+                           ((ulong64)addressOfInterest,local_res8);
+        if ((uVar5 == 0) || (uVar5 == uVar1 - 1)) {
           if (pPVar3 != (PhysicalPageTableEntry *)0x0) {
-            if ((puVar5 < s_memPaged.virtualMem.base) ||
-               ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= puVar5)) {
+            if ((addressOfInterest < s_memPaged.virtualMem.base) ||
+               ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <=
+                addressOfInterest)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a
                                  ,ASSERT_TYPE_ASSERT,
@@ -4046,7 +4058,7 @@ void __cdecl Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(uchar *param_1,uch
                                  ,"%s");
             }
             uVar2 = truncate_cast<unsigned_int,unsigned___int64>
-                              ((longlong)puVar5 - s_memPaged.virtualMem.base >> 0x10);
+                              ((longlong)addressOfInterest - s_memPaged.virtualMem.base >> 0x10);
             if (pPVar3->virtualPageIndex != uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xcca
@@ -4059,8 +4071,8 @@ void __cdecl Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(uchar *param_1,uch
               Com_PrintError(0,
                              "Expected page 0x%zx for sub-page alloc [0x%p, 0x%p) to have ref count == 0 but it was %u!\n"
                             );
-              Mem_Paged_PrintSubPageMemoryRefCounts(param_1,param_2);
-              Stream_Logger_Dump(puVar5);
+              Mem_Paged_PrintSubPageMemoryRefCounts(start,end);
+              Stream_Logger_Dump(addressOfInterest);
               uVar4 = *(ulonglong *)pPVar3;
             }
             if ((uVar4 >> 0x2c & 0x1fff) == 0) {
@@ -4075,15 +4087,15 @@ void __cdecl Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(uchar *param_1,uch
           Com_PrintError(0,
                          "Trying to reserve already mapped page @ 0x%zx with ref count %u for range [0x%p, 0x%p)\n"
                         );
-          Mem_Paged_PrintSubPageMemoryRefCounts(param_1,param_2);
-          Stream_Logger_Dump(puVar5);
+          Mem_Paged_PrintSubPageMemoryRefCounts(start,end);
+          Stream_Logger_Dump(addressOfInterest);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xcf5,
                              ASSERT_TYPE_ASSERT,"(pageTableEntry == nullptr)","%s");
         }
-        puVar5 = puVar5 + 0x10000;
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < uVar1);
+        addressOfInterest = addressOfInterest + 0x10000;
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < uVar1);
     }
     Mem_Paged_ReleaseLock();
     return;
@@ -4105,15 +4117,15 @@ void __cdecl Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(uchar *param_1,uch
 
 bool __cdecl
 Mem_Paged_CommitSubPageMemoryInternal
-          (bool param_1,uchar *param_2,uchar *param_3,StreamerMemLoan *param_4,uint *param_5,
-          char *param_6)
+          (bool flushBatchContext,uchar *start,uchar *end,StreamerMemLoan *optionalLoan,
+          uint *outPageDeficitOrCommitCount,char *name)
 
 {
   bool bVar1;
+  Mem_Pool pool;
   Mem_Pool MVar2;
-  Mem_Pool MVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  uint uVar3;
+  ulonglong uVar4;
   undefined1 auStackY_108 [32];
   uint local_b4;
   StreamerMemLoan *local_b0;
@@ -4126,40 +4138,40 @@ Mem_Paged_CommitSubPageMemoryInternal
   
   local_70 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_a8 = param_6;
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  local_a8 = name;
+  if (((ulonglong)start & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd03,
                        ASSERT_TYPE_ASSERT,"(IsAligned( start, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (((ulonglong)param_3 & 0xf) != 0) {
+  if (((ulonglong)end & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd04,
                        ASSERT_TYPE_ASSERT,"(IsAligned( end, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (param_3 <= param_2) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd05,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outPageDeficitOrCommitCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd06,
                        ASSERT_TYPE_ASSERT,"(outPageDeficitOrCommitCount)","%s");
   }
-  MVar2 = Mem_Paged_GetPoolFromPtr(param_2);
-  MVar3 = Mem_Paged_GetPoolFromPtr(param_3 + -1);
-  if (MVar3 != MVar2) {
-    Mem_Paged_GetPoolFromPtr(param_3 + -1);
+  pool = Mem_Paged_GetPoolFromPtr(start);
+  MVar2 = Mem_Paged_GetPoolFromPtr(end + -1);
+  if (MVar2 != pool) {
+    Mem_Paged_GetPoolFromPtr(end + -1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd09,
                        ASSERT_TYPE_ASSERT,"( Mem_Paged_GetPoolFromPtr( end - 1 ) ) == ( pool )",
                        "%s == %s\n\t%i, %i");
   }
-  uVar4 = truncate_cast<unsigned_int,unsigned___int64>
-                    (((ulonglong)(param_3 + 0xffff) & 0xffffffffffff0000) -
-                     (longlong)((ulonglong)param_2 & 0xffffffffffff0000) >> 0x10);
-  if (uVar4 == 0) {
+  uVar3 = truncate_cast<unsigned_int,unsigned___int64>
+                    (((ulonglong)(end + 0xffff) & 0xffffffffffff0000) -
+                     (longlong)((ulonglong)start & 0xffffffffffff0000) >> 0x10);
+  if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd0f,
                        ASSERT_TYPE_ASSERT,"(neededPages > 0)","%s");
@@ -4170,25 +4182,25 @@ Mem_Paged_CommitSubPageMemoryInternal
   local_60.mPages.pages[1] = 0;
   local_60.mCookie = 0xc0c0beef;
   local_b0 = &local_60;
-  if (param_4 != (StreamerMemLoan *)0x0) {
-    local_b0 = param_4;
+  if (optionalLoan != (StreamerMemLoan *)0x0) {
+    local_b0 = optionalLoan;
   }
   bVar1 = Mem_Paged_RequestPagesFromStreamerAndAcquireLock
-                    (local_b0,REF_COUNTED,MVar2,uVar4,&local_b4);
+                    (local_b0,REF_COUNTED,pool,uVar3,&local_b4);
   if (bVar1) {
-    uVar5 = (ulonglong)_tls_index;
-    if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x1c4) == 0) {
+    uVar4 = (ulonglong)_tls_index;
+    if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd1e,
                          ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
     }
-    if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x1c4) == 0) {
+    if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x2a5,
                          ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
     }
-    if (s_memPaged.pageTree[0].m_freePages < uVar4) {
-      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x1c4) == 0) {
+    if (s_memPaged.pageTree[0].m_freePages < uVar3) {
+      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x2a5,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
@@ -4199,18 +4211,18 @@ Mem_Paged_CommitSubPageMemoryInternal
                          "( Mem_Paged_GetFreePageCountForCommit_AlreadyLocked( pool ) ) >= ( neededPages )"
                          ,"%s >= %s\n\t%u, %u");
     }
-    if (param_1) {
+    if (flushBatchContext) {
       Mem_Paged_FlushBatchContext();
     }
     local_a0.mode = REF_COUNTED;
     local_a0.pageRange = &local_68;
     local_a0.loan = local_b0;
     local_a0.name = local_a8;
-    local_a0.virtualAddress = (void *)((ulonglong)param_2 & 0xffffffffffff0000);
-    local_a0.neededPages = uVar4;
-    local_a0.pool = MVar2;
-    uVar4 = Mem_Paged_BatchMapPages(&local_a0);
-    *param_5 = uVar4;
+    local_a0.virtualAddress = (void *)((ulonglong)start & 0xffffffffffff0000);
+    local_a0.neededPages = uVar3;
+    local_a0.pool = pool;
+    uVar3 = Mem_Paged_BatchMapPages(&local_a0);
+    *outPageDeficitOrCommitCount = uVar3;
     if (s_memPaged.subPagesAllocated < s_memPaged.subPagesUsed) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd45,
@@ -4218,9 +4230,9 @@ Mem_Paged_CommitSubPageMemoryInternal
                          "( s_memPaged.subPagesAllocated ) >= ( s_memPaged.subPagesUsed )",
                          "%s >= %s\n\t%zu, %zu");
     }
-    s_memPaged.subPagesAllocated = s_memPaged.subPagesAllocated + (ulonglong)uVar4 * 0x1000;
+    s_memPaged.subPagesAllocated = s_memPaged.subPagesAllocated + (ulonglong)uVar3 * 0x1000;
     s_memPaged.subPagesUsed =
-         s_memPaged.subPagesUsed + ((ulonglong)((longlong)param_3 - (longlong)param_2) >> 4);
+         s_memPaged.subPagesUsed + ((ulonglong)((longlong)end - (longlong)start) >> 4);
     if (s_memPaged.subPagesAllocated < s_memPaged.subPagesUsed) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd48,
@@ -4228,8 +4240,8 @@ Mem_Paged_CommitSubPageMemoryInternal
                          "( s_memPaged.subPagesAllocated ) >= ( s_memPaged.subPagesUsed )",
                          "%s >= %s\n\t%zu, %zu");
     }
-    Mem_Paged_CheckUnaliasedCommittedSubPageMemory(param_2,param_3);
-    if (param_1) {
+    Mem_Paged_CheckUnaliasedCommittedSubPageMemory(start,end);
+    if (flushBatchContext) {
       Mem_Paged_FlushBatchContext();
     }
     Mem_Paged_ReleaseLock();
@@ -4243,7 +4255,7 @@ Mem_Paged_CommitSubPageMemoryInternal
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd19,
                          ASSERT_TYPE_ASSERT,"(!Mem_Paged_IsLocked())","%s");
     }
-    *param_5 = local_b4;
+    *outPageDeficitOrCommitCount = local_b4;
     Mem_Paged_PopThreadContextCommitting();
     bVar1 = false;
   }
@@ -4256,12 +4268,14 @@ Mem_Paged_CommitSubPageMemoryInternal
 
 bool __cdecl
 Mem_Paged_CommitSubPageMemory
-          (uchar *param_1,uchar *param_2,StreamerMemLoan *param_3,uint *param_4,char *param_5)
+          (uchar *start,uchar *end,StreamerMemLoan *optionalLoan,uint *outPageDeficitOrCommitCount,
+          char *name)
 
 {
   bool bVar1;
   
-  bVar1 = Mem_Paged_CommitSubPageMemoryInternal(true,param_1,param_2,param_3,param_4,param_5);
+  bVar1 = Mem_Paged_CommitSubPageMemoryInternal
+                    (true,start,end,optionalLoan,outPageDeficitOrCommitCount,name);
   return bVar1;
 }
 
@@ -4270,12 +4284,14 @@ Mem_Paged_CommitSubPageMemory
 
 bool __cdecl
 Mem_Paged_BatchCommitSubPageMemory
-          (uchar *param_1,uchar *param_2,StreamerMemLoan *param_3,uint *param_4,char *param_5)
+          (uchar *start,uchar *end,StreamerMemLoan *optionalLoan,uint *outPageDeficitOrCommitCount,
+          char *name)
 
 {
   bool bVar1;
   
-  bVar1 = Mem_Paged_CommitSubPageMemoryInternal(false,param_1,param_2,param_3,param_4,param_5);
+  bVar1 = Mem_Paged_CommitSubPageMemoryInternal
+                    (false,start,end,optionalLoan,outPageDeficitOrCommitCount,name);
   return bVar1;
 }
 
@@ -4291,10 +4307,10 @@ Mem_Paged_DecommitSubPageMemoryInternal
           (StreamerMemLoan *__return_storage_ptr__,bool param_1,uchar *param_2,uchar *param_3)
 
 {
+  Mem_Pool pool;
   Mem_Pool MVar1;
-  Mem_Pool MVar2;
-  StreamMemPool SVar3;
-  BatchUnmapResult BVar4;
+  StreamMemPool pool_00;
+  BatchUnmapResult BVar2;
   undefined1 auStackY_c8 [32];
   Mem_PageRange local_78;
   undefined8 local_70;
@@ -4319,9 +4335,9 @@ Mem_Paged_DecommitSubPageMemoryInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd6b,
                        ASSERT_TYPE_ASSERT,"(start < end)","%s");
   }
-  MVar1 = Mem_Paged_GetPoolFromPtr(param_2);
-  MVar2 = Mem_Paged_GetPoolFromPtr(param_3 + -1);
-  if (MVar2 != MVar1) {
+  pool = Mem_Paged_GetPoolFromPtr(param_2);
+  MVar1 = Mem_Paged_GetPoolFromPtr(param_3 + -1);
+  if (MVar1 != pool) {
     Mem_Paged_GetPoolFromPtr(param_3 + -1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd6e,
@@ -4339,7 +4355,7 @@ Mem_Paged_DecommitSubPageMemoryInternal
     Mem_Paged_FlushBatchContext();
   }
   Mem_Paged_CheckUnaliasedCommittedSubPageMemory(param_2,param_3);
-  BVar4 = Mem_Paged_BatchUnmapPages(&local_68);
+  BVar2 = Mem_Paged_BatchUnmapPages(&local_68);
   if (s_memPaged.subPagesAllocated < s_memPaged.subPagesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xd89,
@@ -4348,7 +4364,7 @@ Mem_Paged_DecommitSubPageMemoryInternal
                        "%s >= %s\n\t%zu, %zu");
   }
   s_memPaged.subPagesAllocated =
-       s_memPaged.subPagesAllocated + ((ulonglong)BVar4 & 0xffffffff) * -0x1000;
+       s_memPaged.subPagesAllocated + ((ulonglong)BVar2 & 0xffffffff) * -0x1000;
   s_memPaged.subPagesUsed =
        s_memPaged.subPagesUsed - ((ulonglong)((longlong)param_3 - (longlong)param_2) >> 4);
   if (s_memPaged.subPagesAllocated < s_memPaged.subPagesUsed) {
@@ -4367,8 +4383,8 @@ Mem_Paged_DecommitSubPageMemoryInternal
   local_68._4_4_ = 0;
   local_68.virtualAddress = (void *)0x0;
   local_68.size = CONCAT44(local_68.size._4_4_,0xc0c0beef);
-  SVar3 = Stream_Alloc_GetStreamMemPoolFromMemPool(MVar1);
-  StreamerMemLoan::GivePages((StreamerMemLoan *)&local_68,SVar3,BVar4.unmappedPageCount);
+  pool_00 = Stream_Alloc_GetStreamMemPoolFromMemPool(pool);
+  StreamerMemLoan::GivePages((StreamerMemLoan *)&local_68,pool_00,BVar2.unmappedPageCount);
   StreamerMemLoan::StreamerMemLoan(__return_storage_ptr__,(StreamerMemLoan *)&local_68);
   StreamerMemLoan::~StreamerMemLoan((StreamerMemLoan *)&local_68);
   return __return_storage_ptr__;
@@ -4410,19 +4426,20 @@ Mem_Paged_BatchDecommitSubPageMemory
 
 uint __cdecl
 Mem_Paged_RemapSubPageMemoryInternal
-          (bool param_1,uchar *param_2,uchar *param_3,uint param_4,bool param_5)
+          (bool flushBatchContext,uchar *src,uchar *dst,uint pageCount,
+          bool allowPartiallyCommittedRemaps)
 
 {
+  Mem_Pool pool;
   Mem_Pool MVar1;
-  Mem_Pool MVar2;
-  uint uVar3;
-  PhysicalPageTableEntry *pPVar4;
-  uint uVar5;
-  PhysicalPageTableEntry *pPVar6;
-  ulonglong uVar7;
-  uint *puVar8;
-  PageSource PVar9;
-  uint uVar10;
+  uint uVar2;
+  PhysicalPageTableEntry *pPVar3;
+  uint uVar4;
+  PhysicalPageTableEntry *pPVar5;
+  ulonglong uVar6;
+  uint *puVar7;
+  PageSource pageSource;
+  uint uVar8;
   undefined1 auStackY_8d8 [32];
   uint local_884;
   uint local_880;
@@ -4438,67 +4455,67 @@ Mem_Paged_RemapSubPageMemoryInternal
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8d8;
-  local_868 = param_4;
-  local_858 = param_3;
-  if (param_2 == param_3) {
+  local_868 = pageCount;
+  local_858 = dst;
+  if (src == dst) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xdad,
                        ASSERT_TYPE_ASSERT,"(src != dst)","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)src != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xdae,
                        ASSERT_TYPE_ASSERT,"(IsAligned( src, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if ((short)param_3 != 0) {
+  if ((short)dst != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xdaf,
                        ASSERT_TYPE_ASSERT,"(IsAligned( dst, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  if (param_4 == 0) {
+  if (pageCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xdb0,
                        ASSERT_TYPE_ASSERT,"(pageCount > 0)","%s");
   }
-  MVar1 = Mem_Paged_GetPoolFromPtr(param_2);
-  PVar9 = COUNT;
-  local_870 = MVar1;
+  pool = Mem_Paged_GetPoolFromPtr(src);
+  pageSource = COUNT;
+  local_870 = pool;
   Mem_Paged_AcquireLock();
-  if (param_1) {
+  if (flushBatchContext) {
     Mem_Paged_FlushBatchContext();
   }
-  uVar10 = param_4 + 0x1ff >> 9;
+  uVar8 = pageCount + 0x1ff >> 9;
   local_884 = 0;
-  local_86c = uVar10;
-  if (uVar10 == 0) {
+  local_86c = uVar8;
+  if (uVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xdc9,
                        ASSERT_TYPE_ASSERT,"(batchCount >= 1)","%s");
   }
   local_87c = 0;
-  uVar3 = 0;
-  if (param_4 + 0x1ff >> 9 != 0) {
-    local_864 = uVar10 - 1;
-    uVar5 = local_864;
+  uVar2 = 0;
+  if (pageCount + 0x1ff >> 9 != 0) {
+    local_864 = uVar8 - 1;
+    uVar4 = local_864;
     do {
-      if (local_87c < uVar5) {
-        uVar3 = 0x200;
+      if (local_87c < uVar4) {
+        uVar2 = 0x200;
 LAB_140b68cc3:
-        uVar7 = (ulonglong)uVar3;
-        puVar8 = local_848;
-        local_860 = uVar7;
+        uVar6 = (ulonglong)uVar2;
+        puVar7 = local_848;
+        local_860 = uVar6;
         do {
-          local_878 = (uchar *)uVar7;
-          MVar2 = Mem_Paged_GetPoolFromPtr(param_2);
-          if (MVar2 != MVar1) {
+          local_878 = (uchar *)uVar6;
+          MVar1 = Mem_Paged_GetPoolFromPtr(src);
+          if (MVar1 != pool) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xdd4,
                                ASSERT_TYPE_ASSERT,
                                "(Mem_Paged_GetPoolFromPtr( reinterpret_cast<void*>( srcAddressWalk ) ) == pool)"
                                ,"%s");
           }
-          MVar2 = Mem_Paged_GetPoolFromPtr(param_3);
-          if (MVar2 != MVar1) {
+          MVar1 = Mem_Paged_GetPoolFromPtr(dst);
+          if (MVar1 != pool) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xdd5,
                                ASSERT_TYPE_ASSERT,
@@ -4506,60 +4523,60 @@ LAB_140b68cc3:
                                ,"%s");
           }
           local_880 = 0x7ffff;
-          pPVar4 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)param_2,&local_880);
-          if (param_5) {
-            if (pPVar4 != (PhysicalPageTableEntry *)0x0) goto LAB_140b68dc5;
-            *puVar8 = 0x7ffff;
-            local_878 = (uchar *)uVar7;
+          pPVar3 = Mem_Paged_GetRefCountedPageTableEntryIfMapped((ulong64)src,&local_880);
+          if (allowPartiallyCommittedRemaps) {
+            if (pPVar3 != (PhysicalPageTableEntry *)0x0) goto LAB_140b68dc5;
+            *puVar7 = 0x7ffff;
+            local_878 = (uchar *)uVar6;
           }
           else {
-            if (pPVar4 == (PhysicalPageTableEntry *)0x0) {
+            if (pPVar3 == (PhysicalPageTableEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xde1
                                  ,ASSERT_TYPE_ASSERT,"( pageTableEntry )",
                                  "Trying to remap unmapped page @ 0x%016zx");
             }
 LAB_140b68dc5:
-            if (pPVar4->refCount != 1) {
+            if (pPVar3->refCount != 1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xde2
                                  ,ASSERT_TYPE_ASSERT,"( pageTableEntry->refCount ) == ( 1 )",
                                  "%s == %s\n\t%u, %u");
             }
-            if ((param_2 < s_memPaged.virtualMem.base) ||
-               ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= param_2)) {
+            if ((src < s_memPaged.virtualMem.base) ||
+               ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= src)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a
                                  ,ASSERT_TYPE_ASSERT,
                                  "(virtualAddress >= s_memPaged.virtualMem.base && virtualAddress < s_memPaged.virtualMem.base + s_memPaged.virtualMem.size)"
                                  ,"%s");
             }
-            uVar10 = truncate_cast<unsigned_int,unsigned___int64>
-                               ((longlong)param_2 - s_memPaged.virtualMem.base >> 0x10);
-            if (pPVar4->virtualPageIndex != uVar10) {
+            uVar8 = truncate_cast<unsigned_int,unsigned___int64>
+                              ((longlong)src - s_memPaged.virtualMem.base >> 0x10);
+            if (pPVar3->virtualPageIndex != uVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xde3
                                  ,ASSERT_TYPE_ASSERT,
                                  "(pageTableEntry->virtualPageIndex == Mem_Paged_GetVirtualPageIndexFromVirtualAddress( srcAddressWalk ))"
                                  ,"%s");
             }
-            if ((PVar9 != COUNT) && (pPVar4->pageSource != PVar9)) {
+            if ((pageSource != COUNT) && (pPVar3->pageSource != pageSource)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xde5
                                  ,ASSERT_TYPE_ASSERT,
                                  "(pageSource == PageSource::COUNT || static_cast<PageSource>( pageTableEntry->pageSource ) == pageSource)"
                                  ,"%s");
             }
-            PVar9 = pPVar4->pageSource;
-            uVar7 = (longlong)pPVar4 - (longlong)s_memPaged.pageTable >> 4;
-            uVar10 = (uint)uVar7;
-            if (((longlong)uVar7 < 0) || (0xffffffff < uVar7)) {
+            pageSource = pPVar3->pageSource;
+            uVar6 = (longlong)pPVar3 - (longlong)s_memPaged.pageTable >> 4;
+            uVar8 = (uint)uVar6;
+            if (((longlong)uVar6 < 0) || (0xffffffff < uVar6)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            if (s_memPaged.pageTableSize <= uVar10) {
+            if (s_memPaged.pageTableSize <= uVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x844
                                  ,ASSERT_TYPE_ASSERT,
@@ -4567,21 +4584,21 @@ LAB_140b68dc5:
                                  "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                                 );
             }
-            *puVar8 = uVar10;
-            if ((param_3 < s_memPaged.virtualMem.base) ||
-               ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= param_3)) {
+            *puVar7 = uVar8;
+            if ((dst < s_memPaged.virtualMem.base) ||
+               ((uchar *)(s_memPaged.virtualMem.size + s_memPaged.virtualMem.base) <= dst)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x83a
                                  ,ASSERT_TYPE_ASSERT,
                                  "(virtualAddress >= s_memPaged.virtualMem.base && virtualAddress < s_memPaged.virtualMem.base + s_memPaged.virtualMem.size)"
                                  ,"%s");
             }
-            uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                              ((longlong)param_3 - s_memPaged.virtualMem.base >> 0x10);
+            uVar2 = truncate_cast<unsigned_int,unsigned___int64>
+                              ((longlong)dst - s_memPaged.virtualMem.base >> 0x10);
             if (local_880 == 0x7ffff) {
               s_memPaged.subPageHashAnchorTable
-              [(uint)((ulonglong)*(undefined8 *)pPVar4 >> 0x16) & 0x3ff] =
-                   ((undefined8 *)pPVar4)->nextPageIndex;
+              [(uint)((ulonglong)*(undefined8 *)pPVar3 >> 0x16) & 0x3ff] =
+                   ((undefined8 *)pPVar3)->nextPageIndex;
             }
             else {
               if (s_memPaged.pageTableSize <= local_880) {
@@ -4593,70 +4610,73 @@ LAB_140b68dc5:
                                    "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                                   );
               }
-              pPVar6 = s_memPaged.pageTable + local_880;
-              *(ulonglong *)pPVar6 =
-                   *(ulonglong *)pPVar6 ^
-                   (ulonglong)((*(uint *)pPVar6 ^ *(uint *)pPVar4) & 0x1ffffc);
+              pPVar5 = s_memPaged.pageTable + local_880;
+              *(ulonglong *)pPVar5 =
+                   *(ulonglong *)pPVar5 ^
+                   (ulonglong)((*(uint *)pPVar5 ^ *(uint *)pPVar3) & 0x1ffffc);
             }
-            *(ulonglong *)pPVar4 =
-                 *(ulonglong *)pPVar4 ^
+            *(ulonglong *)pPVar3 =
+                 *(ulonglong *)pPVar3 ^
                  (ulonglong)
-                 ((s_memPaged.subPageHashAnchorTable[uVar3 & 0x3ff] << 2 ^ *(uint *)pPVar4) &
+                 ((s_memPaged.subPageHashAnchorTable[uVar2 & 0x3ff] << 2 ^ *(uint *)pPVar3) &
                  0x1ffffc);
-            s_memPaged.subPageHashAnchorTable[uVar3 & 0x3ff] = uVar10;
-            pPVar4->virtualPageIndex = 0;
-            *(ulonglong *)pPVar4 = *(ulonglong *)pPVar4 | (ulonglong)(uVar3 & 0x3fffff) << 0x16;
-            Mem_Paged_AddPageUnmapToBatchContext((ulong64)param_2,0x10000);
-            MVar1 = local_870;
+            s_memPaged.subPageHashAnchorTable[uVar2 & 0x3ff] = uVar8;
+            pPVar3->virtualPageIndex = 0;
+            *(ulonglong *)pPVar3 = *(ulonglong *)pPVar3 | (ulonglong)(uVar2 & 0x3fffff) << 0x16;
+            Mem_Paged_AddPageUnmapToBatchContext((ulong64)src,0x10000);
+            pool = local_870;
           }
-          param_2 = param_2 + 0x10000;
-          param_3 = param_3 + 0x10000;
-          puVar8 = puVar8 + 1;
-          uVar7 = (longlong)local_878 - 1;
-        } while (uVar7 != 0);
-        puVar8 = local_848;
-        param_3 = local_858;
-        local_878 = param_2;
+          src = src + 0x10000;
+          dst = dst + 0x10000;
+          puVar7 = puVar7 + 1;
+          uVar6 = (longlong)local_878 - 1;
+        } while (uVar6 != 0);
+        puVar7 = local_848;
+        dst = local_858;
+        local_878 = src;
         do {
-          if (*puVar8 != 0x7ffff) {
-            Mem_Paged_AddPageMapToBatchContext((ulong64)param_3,MVar1,*puVar8,PVar9,false);
+          if (*puVar7 != 0x7ffff) {
+            Mem_Paged_AddPageMapToBatchContext((ulong64)dst,pool,*puVar7,pageSource,false);
             local_884 = local_884 + 1;
           }
-          param_3 = param_3 + 0x10000;
-          puVar8 = puVar8 + 1;
+          dst = dst + 0x10000;
+          puVar7 = puVar7 + 1;
           local_860 = local_860 - 1;
         } while (local_860 != 0);
         local_860 = 0;
-        param_2 = local_878;
-        param_4 = local_868;
-        uVar10 = local_86c;
-        local_858 = param_3;
-        uVar5 = local_864;
+        src = local_878;
+        pageCount = local_868;
+        uVar8 = local_86c;
+        local_858 = dst;
+        uVar4 = local_864;
       }
       else {
-        uVar3 = param_4 & 0x1ff;
-        if (uVar3 != 0) goto LAB_140b68cc3;
+        uVar2 = pageCount & 0x1ff;
+        if (uVar2 != 0) goto LAB_140b68cc3;
       }
       local_87c = local_87c + 1;
-      uVar3 = local_884;
-    } while (local_87c < uVar10);
+      uVar2 = local_884;
+    } while (local_87c < uVar8);
   }
-  if (param_1) {
+  if (flushBatchContext) {
     Mem_Paged_FlushBatchContext();
   }
   Mem_Paged_ReleaseLock();
-  return uVar3;
+  return uVar2;
 }
 
 
 // 140B68AD0  Mem_Paged_RemapSubPageMemory  (memory/mem_paged.cpp:3615)
 
-uint __cdecl Mem_Paged_RemapSubPageMemory(uchar *param_1,uchar *param_2,uint param_3,bool param_4)
+uint __cdecl
+Mem_Paged_RemapSubPageMemory
+          (uchar *src,uchar *dst,uint pageCount,bool allowPartiallyCommittedRemaps)
 
 {
   uint uVar1;
   
-  uVar1 = Mem_Paged_RemapSubPageMemoryInternal(true,param_1,param_2,param_3,param_4);
+  uVar1 = Mem_Paged_RemapSubPageMemoryInternal(true,src,dst,pageCount,allowPartiallyCommittedRemaps)
+  ;
   return uVar1;
 }
 
@@ -4664,12 +4684,14 @@ uint __cdecl Mem_Paged_RemapSubPageMemory(uchar *param_1,uchar *param_2,uint par
 // 140B616D0  Mem_Paged_BatchRemapSubPageMemory  (memory/mem_paged.cpp:3621)
 
 uint __cdecl
-Mem_Paged_BatchRemapSubPageMemory(uchar *param_1,uchar *param_2,uint param_3,bool param_4)
+Mem_Paged_BatchRemapSubPageMemory
+          (uchar *src,uchar *dst,uint pageCount,bool allowPartiallyCommittedRemaps)
 
 {
   uint uVar1;
   
-  uVar1 = Mem_Paged_RemapSubPageMemoryInternal(false,param_1,param_2,param_3,param_4);
+  uVar1 = Mem_Paged_RemapSubPageMemoryInternal
+                    (false,src,dst,pageCount,allowPartiallyCommittedRemaps);
   return uVar1;
 }
 
@@ -4715,21 +4737,21 @@ ulong64 __cdecl Mem_Paged_GetSubPageAllocTotal(void)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Mem_Paged_ReleasePhysicalPages(uint param_1)
+void __cdecl Mem_Paged_ReleasePhysicalPages(uint pageCount)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
   uint uVar4;
-  StreamMemPool SVar5;
-  HANDLE pvVar6;
-  uint *puVar7;
-  ulonglong uVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  ulonglong uVar12;
+  StreamMemPool poolPreference;
+  HANDLE pvVar5;
+  uint *puVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  ulonglong uVar11;
   undefined1 auStackY_20c8 [32];
   uint local_2078 [2];
   undefined8 local_2070;
@@ -4748,35 +4770,34 @@ void __cdecl Mem_Paged_ReleasePhysicalPages(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xe42,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (s_memPaged.totalPhysicalPageCount < param_1) {
+  if (s_memPaged.totalPhysicalPageCount < pageCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xe43,
                        ASSERT_TYPE_ASSERT,"( pageCount ) <= ( s_memPaged.totalPhysicalPageCount )",
                        "%s <= %s\n\t%u, %u");
   }
-  uVar8 = 0;
-  if (param_1 != 0) {
+  uVar7 = 0;
+  if (pageCount != 0) {
     local_2058.mUpdateID = 0;
     local_2058.mPages.pages[0] = 0;
     local_2058.mPages.pages[1] = 0;
     local_2058.mCookie = 0xc0c0beef;
     bVar1 = Mem_Paged_RequestPagesFromStreamerAndAcquireLock
-                      (&local_2058,ONCE,MEM_POOL_GPU_PRIVATE,param_1,local_2078);
+                      (&local_2058,ONCE,MEM_POOL_GPU_PRIVATE,pageCount,local_2078);
     if (bVar1) {
-      uVar10 = (ulonglong)_tls_index;
-      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x1c4) == 0) {
+      uVar9 = (ulonglong)_tls_index;
+      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xe58,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
-      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x1c4) == 0) {
+      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x2a5,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
-      if (s_memPaged.pageTree[0].m_freePages < param_1) {
-        if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x1c4) != 0)
-        {
+      if (s_memPaged.pageTree[0].m_freePages < pageCount) {
+        if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x1c4) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xe59,
                              ASSERT_TYPE_ASSERT,
@@ -4787,14 +4808,14 @@ void __cdecl Mem_Paged_ReleasePhysicalPages(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x2a5,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
-      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x1c4) == 0) {
+      if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x1c4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x288,
                            ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
       }
-      uVar10 = uVar8;
-      uVar12 = uVar8;
-      if (param_1 != 0) {
+      uVar9 = uVar7;
+      uVar11 = uVar7;
+      if (pageCount != 0) {
         do {
           uVar2 = PageTree_Alloc(DEFAULT);
           if (uVar2 == 0xffffffff) {
@@ -4812,9 +4833,9 @@ void __cdecl Mem_Paged_ReleasePhysicalPages(uint param_1)
                                "pageIndex doesn\'t index s_memPaged.pageTableSize\n\t%i not in [0, %i)"
                               );
           }
-          if (uVar10 == 0x400) {
-            pvVar6 = GetCurrentProcess();
-            iVar3 = FreeTitlePhysicalPages(pvVar6,0x400);
+          if (uVar9 == 0x400) {
+            pvVar5 = GetCurrentProcess();
+            iVar3 = FreeTitlePhysicalPages(pvVar5,0x400);
             if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xe6b
@@ -4822,42 +4843,42 @@ void __cdecl Mem_Paged_ReleasePhysicalPages(uint param_1)
             }
             uVar4 = truncate_cast<unsigned_int,unsigned___int64>(0x400);
             s_memPaged.totalPhysicalPageCount = s_memPaged.totalPhysicalPageCount - uVar4;
-            uVar10 = uVar8;
+            uVar9 = uVar7;
           }
-          local_2038[uVar10] = (longlong)(int)uVar2;
-          uVar10 = uVar10 + 1;
-          uVar2 = (int)uVar12 + 1;
-          uVar12 = (ulonglong)uVar2;
-        } while (uVar2 < param_1);
-        if (uVar10 != 0) {
-          pvVar6 = GetCurrentProcess();
-          iVar3 = FreeTitlePhysicalPages(pvVar6,uVar10);
+          local_2038[uVar9] = (longlong)(int)uVar2;
+          uVar9 = uVar9 + 1;
+          uVar2 = (int)uVar11 + 1;
+          uVar11 = (ulonglong)uVar2;
+        } while (uVar2 < pageCount);
+        if (uVar9 != 0) {
+          pvVar5 = GetCurrentProcess();
+          iVar3 = FreeTitlePhysicalPages(pvVar5,uVar9);
           if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xe7b,
                                ASSERT_TYPE_ASSERT,"","FreeTitlePhysicalPages failed");
           }
-          uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar10);
+          uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar9);
           s_memPaged.totalPhysicalPageCount = s_memPaged.totalPhysicalPageCount - uVar2;
         }
       }
       local_2068[0].pages[0] = 0;
       local_2068[0].pages[1] = 0;
-      SVar5 = Stream_Alloc_GetStreamMemPoolFromMemPool(MEM_POOL_GPU_PRIVATE);
-      StreamerMemLoan::TakePages(&local_2058,SVar5,param_1,local_2068);
-      puVar7 = local_2068[0].pages;
-      lVar9 = 2;
-      lVar11 = 2;
+      poolPreference = Stream_Alloc_GetStreamMemPoolFromMemPool(MEM_POOL_GPU_PRIVATE);
+      StreamerMemLoan::TakePages(&local_2058,poolPreference,pageCount,local_2068);
+      puVar6 = local_2068[0].pages;
+      lVar8 = 2;
+      lVar10 = 2;
       do {
-        uVar2 = (int)uVar8 + *puVar7;
-        uVar8 = (ulonglong)uVar2;
-        puVar7 = puVar7 + 1;
-        lVar11 = lVar11 + -1;
-      } while (lVar11 != 0);
-      if (uVar2 != param_1) {
+        uVar2 = (int)uVar7 + *puVar6;
+        uVar7 = (ulonglong)uVar2;
+        puVar6 = puVar6 + 1;
+        lVar10 = lVar10 + -1;
+      } while (lVar10 != 0);
+      if (uVar2 != pageCount) {
         do {
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0xe87,
                            ASSERT_TYPE_ASSERT,"( pagesTaken.TotalPages() ) == ( pageCount )",
@@ -4899,13 +4920,13 @@ Mem_Paged_AllocatePhysicalPages(StreamerMemLoan *__return_storage_ptr__,uint par
   ulonglong uVar1;
   bool bVar2;
   int iVar3;
-  StreamMemPool SVar4;
+  StreamMemPool pool;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  Mem_PageTree<262144> *pMVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  Mem_PageTree<262144> *pMVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  ulonglong uVar9;
   undefined1 auStackY_20e8 [32];
   StreamerMemLoan *local_2090;
   uint local_2088;
@@ -4943,7 +4964,7 @@ Mem_Paged_AllocatePhysicalPages(StreamerMemLoan *__return_storage_ptr__,uint par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x288,
                          ASSERT_TYPE_ASSERT,"(Mem_Paged_IsLocked())","%s");
     }
-    uVar9 = param_1;
+    uVar8 = param_1;
     if (local_2090 != (StreamerMemLoan *)0x0) {
       do {
         iVar3 = AllocateTitlePhysicalPages(local_2080,0x20000000,&local_2090,local_2048);
@@ -4963,21 +4984,21 @@ Mem_Paged_AllocatePhysicalPages(StreamerMemLoan *__return_storage_ptr__,uint par
         local_2078 = (StreamerMemLoan *)0x0;
         if (local_2090 != (StreamerMemLoan *)0x0) {
           do {
-            uVar10 = local_2048[(longlong)local_2078];
-            if (0xffffffff < uVar10) {
+            uVar9 = local_2048[(longlong)local_2078];
+            if (0xffffffff < uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            pMVar7 = s_memPaged.pageTree;
+            pMVar6 = s_memPaged.pageTree;
             iVar3 = 3;
-            uVar8 = 0x1000;
+            uVar7 = 0x1000;
             do {
               iVar3 = iVar3 + -1;
-              uVar1 = (uVar10 & 0xffffffff) / uVar8;
-              uVar10 = (uVar10 & 0xffffffff) % uVar8;
-              if (0x1040 < (uint)((longlong)(pMVar7 + -0x2893b) + 0x26c8 >> 3)) {
+              uVar1 = (uVar9 & 0xffffffff) / uVar7;
+              uVar9 = (uVar9 & 0xffffffff) % uVar7;
+              if (0x1040 < (uint)((longlong)(pMVar6 + -0x2893b) + 0x26c8 >> 3)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",
                                    0x80,ASSERT_TYPE_ASSERT,
@@ -4986,20 +5007,20 @@ Mem_Paged_AllocatePhysicalPages(StreamerMemLoan *__return_storage_ptr__,uint par
                                    "entry - m_freePageTree doesn\'t index PAGE_TREE_SIZE\n\t%i not in [0, %i)"
                                   );
               }
-              if ((iVar3 == 0) && ((pMVar7->m_freePageTree[0] >> (uVar1 & 0x3f) & 1) != 0)) {
+              if ((iVar3 == 0) && ((pMVar6->m_freePageTree[0] >> (uVar1 & 0x3f) & 1) != 0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pagetree.h",
                                    0x81,ASSERT_TYPE_ASSERT,
                                    "(level > 0 || ( *entry & Mem_PageTreeNode( 1U ) << index ) == 0)"
                                    ,"%s");
               }
-              pMVar7->m_freePageTree[0] = pMVar7->m_freePageTree[0] | 1L << (uVar1 & 0x3f);
-              uVar5 = (ulonglong)((int)uVar8 - 1);
-              uVar6 = uVar5 / 0x3f;
-              pMVar7 = (Mem_PageTree<262144> *)
-                       (pMVar7->m_freePageTree +
-                       ((int)((uVar5 - uVar6 >> 1) + uVar6 >> 5) * (int)uVar1 + 1));
-              uVar8 = uVar8 >> 6;
+              pMVar6->m_freePageTree[0] = pMVar6->m_freePageTree[0] | 1L << (uVar1 & 0x3f);
+              uVar4 = (ulonglong)((int)uVar7 - 1);
+              uVar5 = uVar4 / 0x3f;
+              pMVar6 = (Mem_PageTree<262144> *)
+                       (pMVar6->m_freePageTree +
+                       ((int)((uVar4 - uVar5 >> 1) + uVar5 >> 5) * (int)uVar1 + 1));
+              uVar7 = uVar7 >> 6;
             } while (iVar3 != 0);
             if (s_memPaged.pageTree[0].m_freePages == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -5009,7 +5030,7 @@ Mem_Paged_AllocatePhysicalPages(StreamerMemLoan *__return_storage_ptr__,uint par
             s_memPaged.pageTree[0].m_freePages = s_memPaged.pageTree[0].m_freePages + 1;
             local_2078 = (StreamerMemLoan *)((longlong)&local_2078->mUpdateID + 1);
             __return_storage_ptr__ = local_2070;
-            uVar9 = local_2088;
+            uVar8 = local_2088;
           } while (local_2078 < local_2090);
         }
         if ((StreamerMemLoan *)0xffffffff < local_2090) {
@@ -5017,11 +5038,11 @@ Mem_Paged_AllocatePhysicalPages(StreamerMemLoan *__return_storage_ptr__,uint par
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        local_2088 = uVar9 - (int)local_2090;
+        local_2088 = uVar8 - (int)local_2090;
         if ((StreamerMemLoan *)(ulonglong)local_2088 < local_2090) {
           local_2090 = (StreamerMemLoan *)(ulonglong)local_2088;
         }
-        uVar9 = local_2088;
+        uVar8 = local_2088;
       } while (local_2090 != (StreamerMemLoan *)0x0);
       local_2090 = (StreamerMemLoan *)0x0;
     }
@@ -5031,8 +5052,8 @@ Mem_Paged_AllocatePhysicalPages(StreamerMemLoan *__return_storage_ptr__,uint par
   local_2060.mPages.pages[0] = 0;
   local_2060.mPages.pages[1] = 0;
   local_2060.mCookie = 0xc0c0beef;
-  SVar4 = Stream_Alloc_GetStreamMemPoolFromMemPool(MEM_POOL_GPU_PRIVATE);
-  StreamerMemLoan::GivePages(&local_2060,SVar4,param_1);
+  pool = Stream_Alloc_GetStreamMemPoolFromMemPool(MEM_POOL_GPU_PRIVATE);
+  StreamerMemLoan::GivePages(&local_2060,pool,param_1);
   StreamerMemLoan::StreamerMemLoan(__return_storage_ptr__,&local_2060);
   StreamerMemLoan::~StreamerMemLoan(&local_2060);
   return __return_storage_ptr__;
@@ -5080,9 +5101,9 @@ void __cdecl Mem_Paged_Dump(void)
 {
   ulong64 uVar1;
   ulong64 *puVar2;
-  ulong64 uVar3;
-  uint uVar4;
-  ulong64 uVar5;
+  ulong64 size;
+  uint uVar3;
+  ulong64 uVar4;
   
   Mem_Paged_AcquireLock();
   Com_MemDumpStatsLine("Mem_Paged total",(ulonglong)s_memPaged.totalPhysicalPageCount << 0x10);
@@ -5091,21 +5112,21 @@ void __cdecl Mem_Paged_Dump(void)
             ("Mem_Paged page table size",(ulonglong)s_memPaged.pageTableSize * 0x10 + 0x8218);
   uVar1 = Mem_Paged_GetPageTableWaste();
   Com_MemDumpStatsLine("Mem_Paged page table waste",uVar1);
-  uVar5 = 0;
+  uVar4 = 0;
   puVar2 = s_poolReserveSizes;
-  uVar1 = uVar5;
-  uVar3 = uVar5;
+  uVar1 = uVar4;
+  size = uVar4;
   do {
-    uVar3 = uVar3 + *puVar2;
+    size = size + *puVar2;
     puVar2 = puVar2 + 1;
     uVar1 = uVar1 + 1;
   } while (uVar1 != 3);
-  Com_MemDumpStatsLine("Mem_Paged virtual reserve",uVar3);
+  Com_MemDumpStatsLine("Mem_Paged virtual reserve",size);
   Com_MemDumpPrintf("Mem_Paged reserved virtual address ranges per memory pool:\n");
-  uVar4 = 0;
-  uVar1 = uVar5;
+  uVar3 = 0;
+  uVar1 = uVar4;
   do {
-    if (2 < uVar4) {
+    if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_paged.cpp",0x5c8,
                          ASSERT_TYPE_ASSERT,"(unsigned)( pool ) < (unsigned)( MEM_POOL_COUNT )",
@@ -5113,9 +5134,9 @@ void __cdecl Mem_Paged_Dump(void)
     }
     Com_MemDumpPrintf("      %016zx - %016zx (size: %8.1f MBs, max possible size: %8.1f MBs)  %s\n")
     ;
-    uVar4 = (int)uVar1 + 1;
-    uVar1 = (ulong64)uVar4;
-  } while ((int)uVar4 < 3);
+    uVar3 = (int)uVar1 + 1;
+    uVar1 = (ulong64)uVar3;
+  } while ((int)uVar3 < 3);
   Com_MemDumpPrintf("Mem_Paged reserved virtual address ranges:\n");
   if (s_memPaged.virtualMem.reservationCount != 0) {
     puVar2 = &s_memPaged.virtualMem.reservations[0].size;
@@ -5127,9 +5148,9 @@ void __cdecl Mem_Paged_Dump(void)
                            "pool doesn\'t index MEM_POOL_COUNT\n\t%i not in [0, %i)");
       }
       Com_MemDumpPrintf("  %2zu: %016zx - %016zx (size: %8.1f MBs)  %s, pool: %s\n");
-      uVar5 = uVar5 + 1;
+      uVar4 = uVar4 + 1;
       puVar2 = puVar2 + 4;
-    } while (uVar5 < s_memPaged.virtualMem.reservationCount);
+    } while (uVar4 < s_memPaged.virtualMem.reservationCount);
   }
   Mem_Paged_ReleaseLock();
   return;
@@ -5142,26 +5163,26 @@ void __thiscall
 MemPagedUnmapStreamerMemLoan::~MemPagedUnmapStreamerMemLoan(MemPagedUnmapStreamerMemLoan *this)
 
 {
-  undefined1 *puVar1;
-  ulonglong uVar2;
-  int *piVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  undefined1 *pages;
+  ulonglong uVar1;
+  int *piVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  puVar1 = &this->field_0x8;
-  DecrementStreamerMemLoanPages((StreamerMemPageCounts *)puVar1);
-  uVar2 = 0;
-  piVar3 = (int *)puVar1;
-  uVar5 = uVar2;
-  if (puVar1 <= &this->field_0x10) {
+  pages = &this->field_0x8;
+  DecrementStreamerMemLoanPages((StreamerMemPageCounts *)pages);
+  uVar1 = 0;
+  piVar2 = (int *)pages;
+  uVar4 = uVar1;
+  if (pages <= &this->field_0x10) {
     do {
-      uVar4 = (int)uVar5 + *piVar3;
-      uVar5 = (ulonglong)uVar4;
-      piVar3 = piVar3 + 1;
-      uVar2 = uVar2 + 1;
-    } while (uVar2 != 2);
-    if (uVar4 != 0) {
-      Stream_Alloc_ReturnPagesFromMemPaged((StreamerMemPageCounts *)puVar1,*(StreamUpdateId *)this);
+      uVar3 = (int)uVar4 + *piVar2;
+      uVar4 = (ulonglong)uVar3;
+      piVar2 = piVar2 + 1;
+      uVar1 = uVar1 + 1;
+    } while (uVar1 != 2);
+    if (uVar3 != 0) {
+      Stream_Alloc_ReturnPagesFromMemPaged((StreamerMemPageCounts *)pages,*(StreamUpdateId *)this);
     }
   }
   return;

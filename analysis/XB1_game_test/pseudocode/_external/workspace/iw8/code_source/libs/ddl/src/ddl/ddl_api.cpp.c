@@ -2,23 +2,22 @@
 
 // 143798BB0  IsBufferValid  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:36)
 
-bool __cdecl IsBufferValid(DDLState *param_1,DDLContext *param_2)
+bool __cdecl IsBufferValid(DDLState *state,DDLContext *ddlContext)
 
 {
   DDLDef *pDVar1;
   bool bVar2;
   
-  if ((((param_2 != (DDLContext *)0x0) && (pDVar1 = param_2->def, pDVar1 != (DDLDef *)0x0)) &&
+  if ((((ddlContext != (DDLContext *)0x0) && (pDVar1 = ddlContext->def, pDVar1 != (DDLDef *)0x0)) &&
       (pDVar1->name != (char *)0x0)) &&
-     ((((param_2->buff != (void *)0x0 && (param_1 != (DDLState *)0x0)) &&
-       ((param_1->member != (DDLMember *)0x0 &&
-        ((param_1->isValid != false && (param_1->ddlDef == pDVar1)))))) &&
-      (param_1->member->type != 9)))) {
-    bVar2 = DDL::DDL_Lookup_IsArrayRoot(param_1);
+     ((((ddlContext->buff != (void *)0x0 && (state != (DDLState *)0x0)) &&
+       ((state->member != (DDLMember *)0x0 &&
+        ((state->isValid != false && (state->ddlDef == pDVar1)))))) && (state->member->type != 9))))
+  {
+    bVar2 = DDL::DDL_Lookup_IsArrayRoot(state);
     if (!bVar2) {
-      bVar2 = DDL::DDL_Lookup_IsEnumArrayRoot(param_1);
-      if (((!bVar2) && (param_1->offset < param_1->ddlDef->bitSize)) &&
-         (param_1->member->type != 0xb)) {
+      bVar2 = DDL::DDL_Lookup_IsEnumArrayRoot(state);
+      if (((!bVar2) && (state->offset < state->ddlDef->bitSize)) && (state->member->type != 0xb)) {
         return true;
       }
     }
@@ -45,34 +44,34 @@ bool __cdecl IsBufferValid(DDLState *param_1,DDLContext *param_2)
 // global s_configParams 156670ba8 HighGlobal _func___cdecl_uint_char_ptr_int * (8)
 // global s_configParams 156670be0 HighGlobal _func___cdecl_DDLFile_ptr_char_ptr * (8)
 
-bool __cdecl DDL_Init(DDLConfigParams *param_1)
+bool __cdecl DDL_Init(DDLConfigParams *appFuncs)
 
 {
   code *pcVar1;
   
-  s_configParams.m_scratchBuff = param_1->m_scratchBuff;
-  s_configParams.m_scratchBuffSize = param_1->m_scratchBuffSize;
-  s_configParams._12_4_ = *(undefined4 *)&param_1->field_0xc;
-  s_configParams.m_descriptorPath = param_1->m_descriptorPath;
-  s_configParams.m_guidSeed = param_1->m_guidSeed;
-  s_configParams.f_accessCallback = param_1->f_accessCallback;
-  s_configParams.f_print = param_1->f_print;
-  s_configParams.f_err = param_1->f_err;
-  s_configParams.f_warn = param_1->f_warn;
-  pcVar1 = param_1->f_stringHash;
-  s_configParams.f_assert = param_1->f_assert;
-  s_configParams.f_alloc = param_1->f_alloc;
-  s_configParams.f_fileWriteOpen = param_1->f_fileWriteOpen;
+  s_configParams.m_scratchBuff = appFuncs->m_scratchBuff;
+  s_configParams.m_scratchBuffSize = appFuncs->m_scratchBuffSize;
+  s_configParams._12_4_ = *(undefined4 *)&appFuncs->field_0xc;
+  s_configParams.m_descriptorPath = appFuncs->m_descriptorPath;
+  s_configParams.m_guidSeed = appFuncs->m_guidSeed;
+  s_configParams.f_accessCallback = appFuncs->f_accessCallback;
+  s_configParams.f_print = appFuncs->f_print;
+  s_configParams.f_err = appFuncs->f_err;
+  s_configParams.f_warn = appFuncs->f_warn;
+  pcVar1 = appFuncs->f_stringHash;
+  s_configParams.f_assert = appFuncs->f_assert;
+  s_configParams.f_alloc = appFuncs->f_alloc;
+  s_configParams.f_fileWriteOpen = appFuncs->f_fileWriteOpen;
   s_ddlInitialized = true;
-  s_configParams.f_fileWriteClose = param_1->f_fileWriteClose;
-  s_configParams.f_fileReadOpen = param_1->f_fileReadOpen;
-  s_configParams.f_fileReadFree = param_1->f_fileReadFree;
-  s_configParams.f_doesAssetExist = param_1->f_doesAssetExist;
+  s_configParams.f_fileWriteClose = appFuncs->f_fileWriteClose;
+  s_configParams.f_fileReadOpen = appFuncs->f_fileReadOpen;
+  s_configParams.f_fileReadFree = appFuncs->f_fileReadFree;
+  s_configParams.f_doesAssetExist = appFuncs->f_doesAssetExist;
   if (pcVar1 == (_func___cdecl_uint_char_ptr_int *)0x0) {
     pcVar1 = DDL::DDL_HashStringDefault;
   }
   s_configParams.f_stringHash = pcVar1;
-  s_configParams.f_getAsset = param_1->f_getAsset;
+  s_configParams.f_getAsset = appFuncs->f_getAsset;
   return true;
 }
 
@@ -136,8 +135,8 @@ DDLHeader * __cdecl DDL_GetHeader(DDLHeader *__return_storage_ptr__,void *param_
 // 143795B80  DDL_CreateContext  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:151)
 
 bool __cdecl
-DDL_CreateContext(void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
-                 _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *param_5,void *param_6)
+DDL_CreateContext(void *buff,int len,DDLDef *ddlDef,DDLContext *ddlContext,
+                 _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *accessCB,void *userData)
 
 {
   ulong64 uVar1;
@@ -147,15 +146,14 @@ DDL_CreateContext(void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
   DDLConfigParams *pDVar5;
   DDLHeader DStack_28;
   
-  if (((param_1 != (void *)0x0) && (param_4 != (DDLContext *)0x0)) && (param_3->byteSize <= param_2)
-     ) {
-    param_4->accessCB = param_5;
-    param_4->len = param_2;
-    param_4->buff = param_1;
-    param_4->userData = param_6;
-    param_4->obfuscated = false;
-    param_4->randomInt = 0;
-    pDVar3 = DDL::DDL_Header_Get(&DStack_28,param_1,param_3->minimalHeader);
+  if (((buff != (void *)0x0) && (ddlContext != (DDLContext *)0x0)) && (ddlDef->byteSize <= len)) {
+    ddlContext->accessCB = accessCB;
+    ddlContext->len = len;
+    ddlContext->buff = buff;
+    ddlContext->userData = userData;
+    ddlContext->obfuscated = false;
+    ddlContext->randomInt = 0;
+    pDVar3 = DDL::DDL_Header_Get(&DStack_28,buff,ddlDef->minimalHeader);
     DStack_28.isMinimal = pDVar3->isMinimal;
     DStack_28._1_1_ = pDVar3->field_0x1;
     DStack_28.magic = pDVar3->magic;
@@ -172,15 +170,15 @@ DDL_CreateContext(void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
     if (((ushort)DStack_28._16_4_ != 0) &&
        ((DStack_28.isMinimal != false ||
         (((DStack_28.magic == 0x7376 && (DStack_28.buildId == '\a')) && (uVar1 != 0)))))) {
-      if (((ushort)DStack_28._16_4_ == param_3->version) &&
-         ((DStack_28.isMinimal != false || (uVar1 == param_3->guid)))) {
-        param_4->def = param_3;
+      if (((ushort)DStack_28._16_4_ == ddlDef->version) &&
+         ((DStack_28.isMinimal != false || (uVar1 == ddlDef->guid)))) {
+        ddlContext->def = ddlDef;
         return true;
       }
-      pDVar4 = DDL_GetDef(param_3->name,DStack_28._16_4_ & 0xffff);
-      param_4->def = pDVar4;
+      pDVar4 = DDL_GetDef(ddlDef->name,DStack_28._16_4_ & 0xffff);
+      ddlContext->def = pDVar4;
       if (((pDVar4 != (DDLDef *)0x0) && (pDVar5 = DDL_GetConfig(), pDVar5 != (DDLConfigParams *)0x0)
-          ) && (bVar2 = DDL::DDL_Convert(param_4,param_3,pDVar5->m_scratchBuff,
+          ) && (bVar2 = DDL::DDL_Convert(ddlContext,ddlDef,pDVar5->m_scratchBuff,
                                          pDVar5->m_scratchBuffSize), bVar2)) {
         return true;
       }
@@ -193,26 +191,25 @@ DDL_CreateContext(void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
 // 143797390  DDL_ResetContext  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:156)
 
 bool __cdecl
-DDL_ResetContext(void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
-                _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *param_5,void *param_6)
+DDL_ResetContext(void *buff,int len,DDLDef *ddlDef,DDLContext *ddlContext,
+                _func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *accessCB,void *userData)
 
 {
   bool bVar1;
   
-  if (((param_1 == (void *)0x0) || (param_4 == (DDLContext *)0x0)) || (param_2 < param_3->byteSize))
-  {
+  if (((buff == (void *)0x0) || (ddlContext == (DDLContext *)0x0)) || (len < ddlDef->byteSize)) {
     bVar1 = false;
   }
   else {
-    memset(param_1,0,(longlong)param_2);
-    param_4->accessCB = param_5;
-    param_4->userData = param_6;
-    param_4->buff = param_1;
-    param_4->len = param_2;
-    param_4->def = param_3;
-    param_4->obfuscated = false;
-    param_4->randomInt = 0;
-    DDL::DDL_Header_Init(param_3,param_4);
+    memset(buff,0,(longlong)len);
+    ddlContext->accessCB = accessCB;
+    ddlContext->userData = userData;
+    ddlContext->buff = buff;
+    ddlContext->len = len;
+    ddlContext->def = ddlDef;
+    ddlContext->obfuscated = false;
+    ddlContext->randomInt = 0;
+    DDL::DDL_Header_Init(ddlDef,ddlContext);
     bVar1 = true;
   }
   return bVar1;
@@ -221,18 +218,18 @@ DDL_ResetContext(void *param_1,int param_2,DDLDef *param_3,DDLContext *param_4,
 
 // 143798120  DDL_UpdateChecksum  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:161)
 
-int __cdecl DDL_UpdateChecksum(DDLContext *param_1)
+int __cdecl DDL_UpdateChecksum(DDLContext *ddlContext)
 
 {
   int iVar1;
   bool bVar2;
   uint uVar3;
   
-  iVar1 = param_1->def->headerByteSize;
+  iVar1 = ddlContext->def->headerByteSize;
   uVar3 = DDL::DDL_BlockChecksum32
-                    ((void *)((longlong)iVar1 + (longlong)param_1->buff),
-                     param_1->def->byteSize - iVar1,0);
-  bVar2 = DDL::SetHeaderComponent(param_1,DDL_HEADER_CHECKSUM,(ulonglong)uVar3,false);
+                    ((void *)((longlong)iVar1 + (longlong)ddlContext->buff),
+                     ddlContext->def->byteSize - iVar1,0);
+  bVar2 = DDL::SetHeaderComponent(ddlContext,DDL_HEADER_CHECKSUM,(ulonglong)uVar3,false);
   if (!bVar2) {
     uVar3 = 0;
   }
@@ -242,14 +239,14 @@ int __cdecl DDL_UpdateChecksum(DDLContext *param_1)
 
 // 143797EA0  DDL_StateIsEnumArrayMember  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:168)
 
-bool __cdecl DDL_StateIsEnumArrayMember(DDLState *param_1)
+bool __cdecl DDL_StateIsEnumArrayMember(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex != -1)) &&
-     (param_1->arrayIndex != -1)) {
+     (state->arrayIndex != -1)) {
     return true;
   }
   return false;
@@ -258,14 +255,14 @@ bool __cdecl DDL_StateIsEnumArrayMember(DDLState *param_1)
 
 // 143797EB0  DDL_StateIsEnumArrayRoot  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:173)
 
-bool __cdecl DDL_StateIsEnumArrayRoot(DDLState *param_1)
+bool __cdecl DDL_StateIsEnumArrayRoot(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex != -1)) &&
-     (param_1->arrayIndex == -1)) {
+     (state->arrayIndex == -1)) {
     return true;
   }
   return false;
@@ -274,14 +271,14 @@ bool __cdecl DDL_StateIsEnumArrayRoot(DDLState *param_1)
 
 // 143797E80  DDL_StateIsArrayMember  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:178)
 
-bool __cdecl DDL_StateIsArrayMember(DDLState *param_1)
+bool __cdecl DDL_StateIsArrayMember(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex == -1)) &&
-     (param_1->arrayIndex != -1)) {
+     (state->arrayIndex != -1)) {
     return true;
   }
   return false;
@@ -290,14 +287,14 @@ bool __cdecl DDL_StateIsArrayMember(DDLState *param_1)
 
 // 143797E90  DDL_StateIsArrayRoot  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:183)
 
-bool __cdecl DDL_StateIsArrayRoot(DDLState *param_1)
+bool __cdecl DDL_StateIsArrayRoot(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex == -1)) &&
-     (param_1->arrayIndex == -1)) {
+     (state->arrayIndex == -1)) {
     return true;
   }
   return false;
@@ -306,10 +303,10 @@ bool __cdecl DDL_StateIsArrayRoot(DDLState *param_1)
 
 // 143797F60  DDL_StateIsStructRoot  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:188)
 
-bool __cdecl DDL_StateIsStructRoot(DDLState *param_1)
+bool __cdecl DDL_StateIsStructRoot(DDLState *state)
 
 {
-  if ((param_1->member != (DDLMember *)0x0) && (param_1->member->type == 9)) {
+  if ((state->member != (DDLMember *)0x0) && (state->member->type == 9)) {
     return true;
   }
   return false;
@@ -318,11 +315,11 @@ bool __cdecl DDL_StateIsStructRoot(DDLState *param_1)
 
 // 143797F30  DDL_StateIsRoot  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:193)
 
-bool __cdecl DDL_StateIsRoot(DDLState *param_1)
+bool __cdecl DDL_StateIsRoot(DDLState *state)
 
 {
-  if ((((param_1->arrayIndex == -1) && (param_1->member == (DDLMember *)0x0)) &&
-      (param_1->offset == 0)) && (param_1->isValid != false)) {
+  if ((((state->arrayIndex == -1) && (state->member == (DDLMember *)0x0)) && (state->offset == 0))
+     && (state->isValid != false)) {
     return true;
   }
   return false;
@@ -331,17 +328,17 @@ bool __cdecl DDL_StateIsRoot(DDLState *param_1)
 
 // 143797EC0  DDL_StateIsLeaf  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:198)
 
-bool __cdecl DDL_StateIsLeaf(DDLState *param_1)
+bool __cdecl DDL_StateIsLeaf(DDLState *state)
 
 {
   bool bVar1;
   
-  if (((((param_1->arrayIndex != -1) || (param_1->member != (DDLMember *)0x0)) ||
-       (param_1->offset != 0)) || (param_1->isValid == false)) &&
-     ((param_1->member == (DDLMember *)0x0 || (param_1->member->type != 9)))) {
-    bVar1 = DDL::DDL_Lookup_IsArrayRoot(param_1);
+  if (((((state->arrayIndex != -1) || (state->member != (DDLMember *)0x0)) || (state->offset != 0))
+      || (state->isValid == false)) &&
+     ((state->member == (DDLMember *)0x0 || (state->member->type != 9)))) {
+    bVar1 = DDL::DDL_Lookup_IsArrayRoot(state);
     if (!bVar1) {
-      bVar1 = DDL::DDL_Lookup_IsEnumArrayRoot(param_1);
+      bVar1 = DDL::DDL_Lookup_IsEnumArrayRoot(state);
       if (!bVar1) {
         return true;
       }
@@ -353,55 +350,55 @@ bool __cdecl DDL_StateIsLeaf(DDLState *param_1)
 
 // 143797DC0  DDL_StateGetArraySize  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:208)
 
-int __cdecl DDL_StateGetArraySize(DDLState *param_1)
+int __cdecl DDL_StateGetArraySize(DDLState *state)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Lookup_IsArrayRoot(param_1);
+  bVar1 = DDL::DDL_Lookup_IsArrayRoot(state);
   if (!bVar1) {
-    bVar1 = DDL::DDL_Lookup_IsEnumArrayRoot(param_1);
+    bVar1 = DDL::DDL_Lookup_IsEnumArrayRoot(state);
     if (!bVar1) {
       return 0;
     }
   }
-  return param_1->member->arraySize;
+  return state->member->arraySize;
 }
 
 
 // 143797E00  DDL_StateGetBitSize  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:218)
 
-int __cdecl DDL_StateGetBitSize(DDLState *param_1)
+int __cdecl DDL_StateGetBitSize(DDLState *state)
 
 {
   bool bVar1;
   
-  if ((((param_1->arrayIndex == -1) && (param_1->member == (DDLMember *)0x0)) &&
-      (param_1->offset == 0)) && (param_1->isValid != false)) {
-    return param_1->ddlDef->bitSize;
+  if ((((state->arrayIndex == -1) && (state->member == (DDLMember *)0x0)) && (state->offset == 0))
+     && (state->isValid != false)) {
+    return state->ddlDef->bitSize;
   }
-  bVar1 = DDL::DDL_Lookup_IsArrayRoot(param_1);
+  bVar1 = DDL::DDL_Lookup_IsArrayRoot(state);
   if (!bVar1) {
-    bVar1 = DDL::DDL_Lookup_IsEnumArrayRoot(param_1);
+    bVar1 = DDL::DDL_Lookup_IsEnumArrayRoot(state);
     if (!bVar1) {
-      return param_1->member->bitSize / param_1->member->arraySize;
+      return state->member->bitSize / state->member->arraySize;
     }
   }
-  return param_1->member->bitSize;
+  return state->member->bitSize;
 }
 
 
 // 143797D80  DDL_StateCopy  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:233)
 
-bool __cdecl DDL_StateCopy(DDLState *param_1,DDLState *param_2)
+bool __cdecl DDL_StateCopy(DDLState *fromState,DDLState *toState)
 
 {
-  if ((param_1 != (DDLState *)0x0) && (param_2 != (DDLState *)0x0)) {
-    param_2->member = param_1->member;
-    param_2->ddlDef = param_1->ddlDef;
-    param_2->arrayIndex = param_1->arrayIndex;
-    param_2->offset = param_1->offset;
-    param_2->isValid = param_1->isValid;
+  if ((fromState != (DDLState *)0x0) && (toState != (DDLState *)0x0)) {
+    toState->member = fromState->member;
+    toState->ddlDef = fromState->ddlDef;
+    toState->arrayIndex = fromState->arrayIndex;
+    toState->offset = fromState->offset;
+    toState->isValid = fromState->isValid;
     return true;
   }
   return false;
@@ -410,32 +407,32 @@ bool __cdecl DDL_StateCopy(DDLState *param_1,DDLState *param_2)
 
 // 143795B90  DDL_DirtyReset  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:259)
 
-void __cdecl DDL_DirtyReset(DDLContext *param_1)
+void __cdecl DDL_DirtyReset(DDLContext *ddlContext)
 
 {
-  DDL::DDL_Header_FlagSet(param_1,DDL_FLAG_DIRTY,false);
+  DDL::DDL_Header_FlagSet(ddlContext,DDL_FLAG_DIRTY,false);
   return;
 }
 
 
 // 143797510  DDL_SetDirtyBit  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:264)
 
-void __cdecl DDL_SetDirtyBit(DDLContext *param_1,bool param_2)
+void __cdecl DDL_SetDirtyBit(DDLContext *ddlContext,bool value)
 
 {
-  DDL::DDL_Header_FlagSet(param_1,DDL_FLAG_DIRTY,param_2);
+  DDL::DDL_Header_FlagSet(ddlContext,DDL_FLAG_DIRTY,value);
   return;
 }
 
 
 // 143796C00  DDL_IsDirty  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:269)
 
-bool __cdecl DDL_IsDirty(DDLContext *param_1)
+bool __cdecl DDL_IsDirty(DDLContext *ddlContext)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Header_FlagGet(param_1,DDL_FLAG_DIRTY);
+  bVar1 = DDL::DDL_Header_FlagGet(ddlContext,DDL_FLAG_DIRTY);
   return bVar1;
 }
 
@@ -445,81 +442,81 @@ bool __cdecl DDL_IsDirty(DDLContext *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL_IsChecksumValid(void *param_1,DDLDef *param_2)
+bool __cdecl DDL_IsChecksumValid(void *buff,DDLDef *def)
 
 {
   ushort *puVar1;
   DDLDef **ppDVar2;
-  char *pcVar3;
-  DDLDef *pDVar4;
-  bool bVar5;
+  char *fileName;
+  DDLDef *pDVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  DDLHeader *pDVar8;
-  DDLFile *pDVar9;
-  DDLDef *pDVar10;
-  uint uVar11;
+  DDLHeader *pDVar7;
+  DDLFile *pDVar8;
+  DDLDef *pDVar9;
+  uint uVar10;
   undefined1 auStack_168 [32];
   DDLHeader local_148;
   char local_128 [256];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_168;
-  pDVar8 = DDL::DDL_Header_Get(&local_148,param_1,param_2->minimalHeader);
-  if ((ushort)*(uint *)&pDVar8->version != param_2->version) {
-    pcVar3 = param_2->name;
-    uVar11 = *(uint *)&pDVar8->version & 0xffff;
-    pDVar9 = DDL::DDL_GetAsset(pcVar3);
-    if (pDVar9 == (DDLFile *)0x0) {
+  pDVar7 = DDL::DDL_Header_Get(&local_148,buff,def->minimalHeader);
+  if ((ushort)*(uint *)&pDVar7->version != def->version) {
+    fileName = def->name;
+    uVar10 = *(uint *)&pDVar7->version & 0xffff;
+    pDVar8 = DDL::DDL_GetAsset(fileName);
+    if (pDVar8 == (DDLFile *)0x0) {
       return false;
     }
-    param_2 = pDVar9->ddlDef;
-    if (uVar11 == 0) {
-      if (param_2 == (DDLDef *)0x0) {
+    def = pDVar8->ddlDef;
+    if (uVar10 == 0) {
+      if (def == (DDLDef *)0x0) {
         return false;
       }
-      pDVar10 = param_2->next;
-      while (pDVar4 = param_2, param_2 = pDVar4, pDVar10 != (DDLDef *)0x0) {
-        puVar1 = &pDVar10->version;
-        ppDVar2 = &pDVar10->next;
-        param_2 = pDVar10;
-        pDVar10 = *ppDVar2;
-        if (*puVar1 <= pDVar4->version) {
-          param_2 = pDVar4;
+      pDVar9 = def->next;
+      while (pDVar3 = def, def = pDVar3, pDVar9 != (DDLDef *)0x0) {
+        puVar1 = &pDVar9->version;
+        ppDVar2 = &pDVar9->next;
+        def = pDVar9;
+        pDVar9 = *ppDVar2;
+        if (*puVar1 <= pDVar3->version) {
+          def = pDVar3;
         }
       }
     }
     else {
-      for (; param_2 != (DDLDef *)0x0; param_2 = param_2->next) {
-        if (param_2->version == uVar11) goto LAB_143796b56;
+      for (; def != (DDLDef *)0x0; def = def->next) {
+        if (def->version == uVar10) goto LAB_143796b56;
       }
-      pDVar10 = (DDLDef *)0x0;
-      iVar6 = DDL::DDL_strlen(pcVar3);
-      iVar7 = DDL::DDL_strlen(".ddl");
-      DDL::DDL_strncpy(local_128,0x100,pcVar3,(longlong)(iVar6 - iVar7));
+      pDVar9 = (DDLDef *)0x0;
+      iVar5 = DDL::DDL_strlen(fileName);
+      iVar6 = DDL::DDL_strlen(".ddl");
+      DDL::DDL_strncpy(local_128,0x100,fileName,(longlong)(iVar5 - iVar6));
       DDL::DDL_strcat(local_128,0x100,"_archive.ddl");
-      bVar5 = DDL::DDL_DoesAssetExist(local_128);
-      param_2 = pDVar10;
-      if ((bVar5) && (pDVar9 = DDL::DDL_GetAsset(local_128), pDVar9 != (DDLFile *)0x0)) {
-        for (pDVar4 = pDVar9->ddlDef;
-            (param_2 = pDVar10, pDVar4 != (DDLDef *)0x0 &&
-            (param_2 = pDVar4, pDVar4->version != uVar11)); pDVar4 = pDVar4->next) {
+      bVar4 = DDL::DDL_DoesAssetExist(local_128);
+      def = pDVar9;
+      if ((bVar4) && (pDVar8 = DDL::DDL_GetAsset(local_128), pDVar8 != (DDLFile *)0x0)) {
+        for (pDVar3 = pDVar8->ddlDef;
+            (def = pDVar9, pDVar3 != (DDLDef *)0x0 && (def = pDVar3, pDVar3->version != uVar10));
+            pDVar3 = pDVar3->next) {
         }
       }
     }
   }
 LAB_143796b56:
-  if (param_2 == (DDLDef *)0x0) {
+  if (def == (DDLDef *)0x0) {
     return false;
   }
-  bVar5 = DDL::DDL_Header_IsDataChecksumValid(param_1,param_2);
-  return bVar5;
+  bVar4 = DDL::DDL_Header_IsDataChecksumValid(buff,def);
+  return bVar4;
 }
 
 
 // 143796F60  DDL_IterateArray  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:295)
 
-bool __cdecl DDL_IterateArray(DDLState *param_1)
+bool __cdecl DDL_IterateArray(DDLState *state)
 
 {
   int iVar1;
@@ -527,26 +524,26 @@ bool __cdecl DDL_IterateArray(DDLState *param_1)
   bool bVar3;
   bool bVar4;
   
-  if (((param_1 == (DDLState *)0x0) || (param_1->isValid == false)) ||
-     (param_1->ddlDef == (DDLDef *)0x0)) {
+  if (((state == (DDLState *)0x0) || (state->isValid == false)) || (state->ddlDef == (DDLDef *)0x0))
+  {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   bVar3 = false;
-  if (param_1 != (DDLState *)0x0) {
+  if (state != (DDLState *)0x0) {
     bVar3 = bVar4;
   }
-  if (((bVar3) && (pDVar2 = param_1->member, pDVar2 != (DDLMember *)0x0)) &&
+  if (((bVar3) && (pDVar2 = state->member, pDVar2 != (DDLMember *)0x0)) &&
      (pDVar2->isArray != false)) {
-    iVar1 = param_1->arrayIndex + 1;
+    iVar1 = state->arrayIndex + 1;
     if (iVar1 < pDVar2->arraySize) {
-      if (param_1->arrayIndex != -1) {
-        param_1->offset = param_1->offset + pDVar2->bitSize / pDVar2->arraySize;
+      if (state->arrayIndex != -1) {
+        state->offset = state->offset + pDVar2->bitSize / pDVar2->arraySize;
       }
-      param_1->arrayIndex = iVar1;
-      param_1->isValid = true;
+      state->arrayIndex = iVar1;
+      state->isValid = true;
       return true;
     }
   }
@@ -556,23 +553,23 @@ bool __cdecl DDL_IterateArray(DDLState *param_1)
 
 // 143797050  DDL_MoveToNextMember  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:300)
 
-bool __cdecl DDL_MoveToNextMember(DDLState *param_1)
+bool __cdecl DDL_MoveToNextMember(DDLState *state)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Lookup_MoveToNextMember(param_1,false,true);
+  bVar1 = DDL::DDL_Lookup_MoveToNextMember(state,false,true);
   return bVar1;
 }
 
 
 // 143796440  DDL_GetType  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:305)
 
-DDLType __cdecl DDL_GetType(DDLState *param_1)
+DDLType __cdecl DDL_GetType(DDLState *state)
 
 {
-  if ((param_1 != (DDLState *)0x0) && (param_1->member != (DDLMember *)0x0)) {
-    return param_1->member->type;
+  if ((state != (DDLState *)0x0) && (state->member != (DDLMember *)0x0)) {
+    return state->member->type;
   }
   return DDL_INVALID_TYPE;
 }
@@ -580,30 +577,32 @@ DDLType __cdecl DDL_GetType(DDLState *param_1)
 
 // 143796FD0  DDL_MoveToName  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:313)
 
-bool __cdecl DDL_MoveToName(DDLState *param_1,DDLState *param_2,char *param_3)
+bool __cdecl DDL_MoveToName(DDLState *fromState,DDLState *toState,char *name)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Lookup_MoveToName(param_1,param_2,param_3,false);
+  bVar1 = DDL::DDL_Lookup_MoveToName(fromState,toState,name,false);
   return bVar1;
 }
 
 
 // 143796FE0  DDL_MoveToName  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:318)
 
-bool __cdecl DDL_MoveToName(DDLState *param_1,DDLState *param_2,char *param_3,bool param_4)
+bool __cdecl
+DDL_MoveToName(DDLState *fromState,DDLState *toState,char *name,bool suppressPrintErrorOnMissing)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint nameHash;
   
-  if ((param_3 == (char *)0x0) || (*param_3 == '_')) {
+  if ((name == (char *)0x0) || (*name == '_')) {
     bVar1 = false;
   }
   else {
-    uVar2 = DDL::DDL_HashString(param_3,0);
-    bVar1 = DDL::DDL_Lookup_MoveToNameHash(param_1,param_2,param_3,uVar2,param_4);
+    nameHash = DDL::DDL_HashString(name,0);
+    bVar1 = DDL::DDL_Lookup_MoveToNameHash
+                      (fromState,toState,name,nameHash,suppressPrintErrorOnMissing);
   }
   return bVar1;
 }
@@ -611,60 +610,60 @@ bool __cdecl DDL_MoveToName(DDLState *param_1,DDLState *param_2,char *param_3,bo
 
 // 143797020  DDL_MoveToNameHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:323)
 
-bool __cdecl DDL_MoveToNameHash(DDLState *param_1,DDLState *param_2,uint param_3,char *param_4)
+bool __cdecl DDL_MoveToNameHash(DDLState *fromState,DDLState *toState,uint nameHash,char *name)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Lookup_MoveToNameHash(param_1,param_2,param_4,param_3,false);
+  bVar1 = DDL::DDL_Lookup_MoveToNameHash(fromState,toState,name,nameHash,false);
   return bVar1;
 }
 
 
 // 143796FC0  DDL_MoveToIndex  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:328)
 
-bool __cdecl DDL_MoveToIndex(DDLState *param_1,DDLState *param_2,int param_3)
+bool __cdecl DDL_MoveToIndex(DDLState *fromState,DDLState *toState,int index)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Lookup_MoveToIndex(param_1,param_2,param_3,false);
+  bVar1 = DDL::DDL_Lookup_MoveToIndex(fromState,toState,index,false);
   return bVar1;
 }
 
 
 // 143797060  DDL_MoveToPath  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:333)
 
-bool __cdecl DDL_MoveToPath(DDLState *param_1,DDLState *param_2,int param_3,char **param_4)
+bool __cdecl DDL_MoveToPath(DDLState *fromState,DDLState *toState,int depth,char **path)
 
 {
   bool bVar1;
-  int iVar2;
-  longlong lVar3;
+  int index;
+  longlong lVar2;
   
-  if ((param_1 != (DDLState *)0x0) && (param_2 != (DDLState *)0x0)) {
-    param_2->member = param_1->member;
-    param_2->ddlDef = param_1->ddlDef;
-    param_2->arrayIndex = param_1->arrayIndex;
-    param_2->offset = param_1->offset;
-    param_2->isValid = param_1->isValid;
+  if ((fromState != (DDLState *)0x0) && (toState != (DDLState *)0x0)) {
+    toState->member = fromState->member;
+    toState->ddlDef = fromState->ddlDef;
+    toState->arrayIndex = fromState->arrayIndex;
+    toState->offset = fromState->offset;
+    toState->isValid = fromState->isValid;
   }
-  if (0 < param_3) {
-    lVar3 = 0;
+  if (0 < depth) {
+    lVar2 = 0;
     do {
-      bVar1 = DDL::DDL_Lookup_IsArrayRoot(param_2);
+      bVar1 = DDL::DDL_Lookup_IsArrayRoot(toState);
       if (bVar1) {
-        iVar2 = atoi(param_4[lVar3]);
-        bVar1 = DDL::DDL_Lookup_MoveToIndex(param_2,param_2,iVar2,false);
+        index = atoi(path[lVar2]);
+        bVar1 = DDL::DDL_Lookup_MoveToIndex(toState,toState,index,false);
       }
       else {
-        bVar1 = DDL::DDL_Lookup_MoveToName(param_2,param_2,param_4[lVar3],false);
+        bVar1 = DDL::DDL_Lookup_MoveToName(toState,toState,path[lVar2],false);
       }
       if (bVar1 == false) {
         return false;
       }
-      lVar3 = lVar3 + 1;
-    } while (lVar3 < param_3);
+      lVar2 = lVar2 + 1;
+    } while (lVar2 < depth);
   }
   return true;
 }
@@ -672,32 +671,31 @@ bool __cdecl DDL_MoveToPath(DDLState *param_1,DDLState *param_2,int param_3,char
 
 // 143797220  DDL_MoveToPathHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:361)
 
-bool __cdecl
-DDL_MoveToPathHash(DDLState *param_1,DDLState *param_2,int param_3,DDLPathStep *param_4)
+bool __cdecl DDL_MoveToPathHash(DDLState *fromState,DDLState *toState,int depth,DDLPathStep *path)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  if ((param_1 != (DDLState *)0x0) && (param_2 != (DDLState *)0x0)) {
-    param_2->member = param_1->member;
-    param_2->ddlDef = param_1->ddlDef;
-    param_2->arrayIndex = param_1->arrayIndex;
-    param_2->offset = param_1->offset;
-    param_2->isValid = param_1->isValid;
+  if ((fromState != (DDLState *)0x0) && (toState != (DDLState *)0x0)) {
+    toState->member = fromState->member;
+    toState->ddlDef = fromState->ddlDef;
+    toState->arrayIndex = fromState->arrayIndex;
+    toState->offset = fromState->offset;
+    toState->isValid = fromState->isValid;
   }
-  if (0 < param_3) {
+  if (0 < depth) {
     lVar2 = 0;
     do {
-      bVar1 = DDL::DDL_Lookup_MoveToNameHash(param_2,param_2,(char *)0x0,param_4[lVar2].hash,false);
+      bVar1 = DDL::DDL_Lookup_MoveToNameHash(toState,toState,(char *)0x0,path[lVar2].hash,false);
       if ((!bVar1) ||
-         (((bVar1 = DDL::DDL_Lookup_IsArrayRoot(param_2), bVar1 && (-1 < param_4[lVar2].index)) &&
-          (bVar1 = DDL::DDL_Lookup_MoveToIndex(param_2,param_2,param_4[lVar2].index,false), !bVar1))
-         )) {
+         (((bVar1 = DDL::DDL_Lookup_IsArrayRoot(toState), bVar1 && (-1 < path[lVar2].index)) &&
+          (bVar1 = DDL::DDL_Lookup_MoveToIndex(toState,toState,path[lVar2].index,false), !bVar1))))
+      {
         return false;
       }
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_3);
+    } while (lVar2 < depth);
   }
   return true;
 }
@@ -705,46 +703,46 @@ DDL_MoveToPathHash(DDLState *param_1,DDLState *param_2,int param_3,DDLPathStep *
 
 // 143796FF0  DDL_MoveToNameByHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:385)
 
-bool __cdecl DDL_MoveToNameByHash(DDLState *param_1,DDLState *param_2,uint param_3,char *param_4)
+bool __cdecl DDL_MoveToNameByHash(DDLState *fromState,DDLState *toState,uint nameHash,char *name)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Lookup_MoveToNameHash(param_1,param_2,param_4,param_3,false);
+  bVar1 = DDL::DDL_Lookup_MoveToNameHash(fromState,toState,name,nameHash,false);
   return bVar1;
 }
 
 
 // 143797140  DDL_MoveToPathByHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:390)
 
-bool __cdecl DDL_MoveToPathByHash(DDLState *param_1,DDLState *param_2,int param_3,uint *param_4)
+bool __cdecl DDL_MoveToPathByHash(DDLState *fromState,DDLState *toState,int depth,uint *path)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  if ((param_1 != (DDLState *)0x0) && (param_2 != (DDLState *)0x0)) {
-    param_2->member = param_1->member;
-    param_2->ddlDef = param_1->ddlDef;
-    param_2->arrayIndex = param_1->arrayIndex;
-    param_2->offset = param_1->offset;
-    param_2->isValid = param_1->isValid;
+  if ((fromState != (DDLState *)0x0) && (toState != (DDLState *)0x0)) {
+    toState->member = fromState->member;
+    toState->ddlDef = fromState->ddlDef;
+    toState->arrayIndex = fromState->arrayIndex;
+    toState->offset = fromState->offset;
+    toState->isValid = fromState->isValid;
   }
-  if (0 < param_3) {
+  if (0 < depth) {
     lVar2 = 0;
     do {
-      bVar1 = DDL::DDL_Lookup_IsArrayRoot(param_2);
+      bVar1 = DDL::DDL_Lookup_IsArrayRoot(toState);
       if (bVar1) {
-        bVar1 = DDL::DDL_Lookup_MoveToIndex(param_2,param_2,param_4[lVar2],false);
+        bVar1 = DDL::DDL_Lookup_MoveToIndex(toState,toState,path[lVar2],false);
       }
       else {
-        bVar1 = DDL::DDL_Lookup_MoveToNameHash(param_2,param_2,(char *)0x0,param_4[lVar2],false);
+        bVar1 = DDL::DDL_Lookup_MoveToNameHash(toState,toState,(char *)0x0,path[lVar2],false);
       }
       if (bVar1 == false) {
         return false;
       }
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_3);
+    } while (lVar2 < depth);
   }
   return true;
 }
@@ -752,17 +750,17 @@ bool __cdecl DDL_MoveToPathByHash(DDLState *param_1,DDLState *param_2,int param_
 
 // 1437978E0  DDL_SetUInt  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:423)
 
-bool __cdecl DDL_SetUInt(DDLState *param_1,DDLContext *param_2,uint param_3)
+bool __cdecl DDL_SetUInt(DDLState *state,DDLContext *ddlContext,uint val)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
   
-  bVar2 = IsBufferValid(param_1,param_2);
+  bVar2 = IsBufferValid(state,ddlContext);
   if (bVar2) {
-    pDVar1 = param_1->member;
+    pDVar1 = state->member;
     bVar2 = DDL::DDL_Buffer_WriteBits
-                      (param_2,param_1->offset,param_3,pDVar1->bitSize / pDVar1->arraySize,
+                      (ddlContext,state->offset,val,pDVar1->bitSize / pDVar1->arraySize,
                        pDVar1->limitSize);
     return bVar2;
   }
@@ -772,19 +770,19 @@ bool __cdecl DDL_SetUInt(DDLState *param_1,DDLContext *param_2,uint param_3)
 
 // 1437964B0  DDL_GetUInt  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:435)
 
-uint __cdecl DDL_GetUInt(DDLState *param_1,DDLContext *param_2)
+uint __cdecl DDL_GetUInt(DDLState *state,DDLContext *ddlContext)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
   uint uVar3;
   
-  bVar2 = IsBufferValid(param_1,param_2);
+  bVar2 = IsBufferValid(state,ddlContext);
   if (bVar2) {
-    pDVar1 = param_1->member;
+    pDVar1 = state->member;
     uVar3 = DDL::DDL_Buffer_ReadBits
-                      (param_2,param_1->offset,pDVar1->bitSize / pDVar1->arraySize,pDVar1->limitSize
-                      );
+                      (ddlContext,state->offset,pDVar1->bitSize / pDVar1->arraySize,
+                       pDVar1->limitSize);
     return uVar3;
   }
   return 0;
@@ -793,31 +791,31 @@ uint __cdecl DDL_GetUInt(DDLState *param_1,DDLContext *param_2)
 
 // 1437976D0  DDL_SetInt  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:447)
 
-bool __cdecl DDL_SetInt(DDLState *param_1,DDLContext *param_2,int param_3)
+bool __cdecl DDL_SetInt(DDLState *state,DDLContext *ddlContext,int val)
 
 {
   int iVar1;
   bool bVar2;
-  uint uVar3;
+  uint val_00;
   
-  if ((param_1->member->type == 3) && (iVar1 = param_1->member->limitSize, iVar1 < 0x20)) {
-    uVar3 = (1 << ((char)iVar1 - 1U & 0x1f)) - 1;
-    if ((int)uVar3 < param_3) {
-      bVar2 = DDL_SetUInt(param_1,param_2,uVar3);
+  if ((state->member->type == 3) && (iVar1 = state->member->limitSize, iVar1 < 0x20)) {
+    val_00 = (1 << ((char)iVar1 - 1U & 0x1f)) - 1;
+    if ((int)val_00 < val) {
+      bVar2 = DDL_SetUInt(state,ddlContext,val_00);
       return bVar2;
     }
-    if (param_3 < (int)-uVar3) {
-      param_3 = -uVar3;
+    if (val < (int)-val_00) {
+      val = -val_00;
     }
   }
-  bVar2 = DDL_SetUInt(param_1,param_2,param_3);
+  bVar2 = DDL_SetUInt(state,ddlContext,val);
   return bVar2;
 }
 
 
 // 1437961E0  DDL_GetInt  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:468)
 
-int __cdecl DDL_GetInt(DDLState *param_1,DDLContext *param_2)
+int __cdecl DDL_GetInt(DDLState *state,DDLContext *ddlContext)
 
 {
   int iVar1;
@@ -826,17 +824,17 @@ int __cdecl DDL_GetInt(DDLState *param_1,DDLContext *param_2)
   uint uVar4;
   byte bVar5;
   
-  bVar3 = IsBufferValid(param_1,param_2);
+  bVar3 = IsBufferValid(state,ddlContext);
   if (bVar3) {
-    pDVar2 = param_1->member;
+    pDVar2 = state->member;
     uVar4 = DDL::DDL_Buffer_ReadBits
-                      (param_2,param_1->offset,pDVar2->bitSize / pDVar2->arraySize,pDVar2->limitSize
-                      );
+                      (ddlContext,state->offset,pDVar2->bitSize / pDVar2->arraySize,
+                       pDVar2->limitSize);
   }
   else {
     uVar4 = 0;
   }
-  if (((param_1->member->type == 3) && (iVar1 = param_1->member->limitSize, iVar1 < 0x20)) &&
+  if (((state->member->type == 3) && (iVar1 = state->member->limitSize, iVar1 < 0x20)) &&
      ((uVar4 >> (iVar1 - 1U & 0x1f) & 1) != 0)) {
     bVar5 = 0x20 - (char)iVar1;
     uVar4 = (int)(uVar4 << (bVar5 & 0x1f)) >> (bVar5 & 0x1f);
@@ -847,14 +845,14 @@ int __cdecl DDL_GetInt(DDLState *param_1,DDLContext *param_2)
 
 // 143797410  DDL_SetByte  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:485)
 
-bool __cdecl DDL_SetByte(DDLState *param_1,DDLContext *param_2,uchar param_3)
+bool __cdecl DDL_SetByte(DDLState *state,DDLContext *ddlContext,uchar val)
 
 {
   bool bVar1;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    bVar1 = DDL::DDL_Buffer_WriteBits8(param_2,param_1->offset,param_3);
+    bVar1 = DDL::DDL_Buffer_WriteBits8(ddlContext,state->offset,val);
     return bVar1;
   }
   return false;
@@ -866,44 +864,44 @@ bool __cdecl DDL_SetByte(DDLState *param_1,DDLContext *param_2,uchar param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-Object * __cdecl __abi_winrt_cast_to(bool param_1,Object *param_2,_GUID *param_3)
+Object * __cdecl __abi_winrt_cast_to(bool __isDynamicCastArg,Object *__objArg,_GUID *__guidArg)
 
 {
-  int iVar1;
-  Object *pOVar2;
+  int __hrArg;
+  Object *pOVar1;
   undefined1 auStack_38 [32];
   Object *local_18;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_38;
   local_18 = (Object *)0x0;
-  pOVar2 = (Object *)0x0;
-  if (param_2 != (Object *)0x0) {
-    iVar1 = (**(code **)*param_2)(param_2,param_3,&local_18);
-    if ((param_1) && (iVar1 != 0)) {
+  pOVar1 = (Object *)0x0;
+  if (__objArg != (Object *)0x0) {
+    __hrArg = (**(code **)*__objArg)(__objArg,__guidArg,&local_18);
+    if ((__isDynamicCastArg) && (__hrArg != 0)) {
       return (Object *)0x0;
     }
-    pOVar2 = local_18;
-    if (iVar1 < 0) {
+    pOVar1 = local_18;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
-  return pOVar2;
+  return pOVar1;
 }
 
 
 // 143795CA0  DDL_GetByte  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:497)
 
-uchar __cdecl DDL_GetByte(DDLState *param_1,DDLContext *param_2)
+uchar __cdecl DDL_GetByte(DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
   uchar uVar2;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    uVar2 = DDL::DDL_Buffer_ReadBits8(param_2,param_1->offset);
+    uVar2 = DDL::DDL_Buffer_ReadBits8(ddlContext,state->offset);
     return uVar2;
   }
   return '\0';
@@ -912,14 +910,14 @@ uchar __cdecl DDL_GetByte(DDLState *param_1,DDLContext *param_2)
 
 // 143797730  DDL_SetShort  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:509)
 
-bool __cdecl DDL_SetShort(DDLState *param_1,DDLContext *param_2,ushort param_3)
+bool __cdecl DDL_SetShort(DDLState *state,DDLContext *ddlContext,ushort val)
 
 {
   bool bVar1;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    bVar1 = DDL::DDL_Buffer_WriteBits16(param_2,param_1->offset,param_3);
+    bVar1 = DDL::DDL_Buffer_WriteBits16(ddlContext,state->offset,val);
     return bVar1;
   }
   return false;
@@ -928,15 +926,15 @@ bool __cdecl DDL_SetShort(DDLState *param_1,DDLContext *param_2,ushort param_3)
 
 // 1437962B0  DDL_GetShort  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:521)
 
-ushort __cdecl DDL_GetShort(DDLState *param_1,DDLContext *param_2)
+ushort __cdecl DDL_GetShort(DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
   ushort uVar2;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    uVar2 = DDL::DDL_Buffer_ReadBits16(param_2,param_1->offset);
+    uVar2 = DDL::DDL_Buffer_ReadBits16(ddlContext,state->offset);
     return uVar2;
   }
   return 0;
@@ -945,14 +943,14 @@ ushort __cdecl DDL_GetShort(DDLState *param_1,DDLContext *param_2)
 
 // 143797870  DDL_SetUInt64  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:533)
 
-bool __cdecl DDL_SetUInt64(DDLState *param_1,DDLContext *param_2,ulong64 param_3)
+bool __cdecl DDL_SetUInt64(DDLState *state,DDLContext *ddlContext,ulong64 val)
 
 {
   bool bVar1;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    bVar1 = DDL::DDL_Buffer_WriteBits64(param_2,param_1->offset,param_3);
+    bVar1 = DDL::DDL_Buffer_WriteBits64(ddlContext,state->offset,val);
     return bVar1;
   }
   return false;
@@ -961,14 +959,14 @@ bool __cdecl DDL_SetUInt64(DDLState *param_1,DDLContext *param_2,ulong64 param_3
 
 // 143797660  DDL_SetHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:545)
 
-bool __cdecl DDL_SetHash(DDLState *param_1,DDLContext *param_2,ulong64 param_3)
+bool __cdecl DDL_SetHash(DDLState *state,DDLContext *ddlContext,ulong64 val)
 
 {
   bool bVar1;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    bVar1 = DDL::DDL_Buffer_WriteBits64(param_2,param_1->offset,param_3);
+    bVar1 = DDL::DDL_Buffer_WriteBits64(ddlContext,state->offset,val);
     return bVar1;
   }
   return false;
@@ -977,15 +975,15 @@ bool __cdecl DDL_SetHash(DDLState *param_1,DDLContext *param_2,ulong64 param_3)
 
 // 143796460  DDL_GetUInt64  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:550)
 
-ulong64 __cdecl DDL_GetUInt64(DDLState *param_1,DDLContext *param_2)
+ulong64 __cdecl DDL_GetUInt64(DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
   ulong64 uVar2;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    uVar2 = DDL::DDL_Buffer_ReadBits64(param_2,param_1->offset);
+    uVar2 = DDL::DDL_Buffer_ReadBits64(ddlContext,state->offset);
     return uVar2;
   }
   return 0;
@@ -994,15 +992,15 @@ ulong64 __cdecl DDL_GetUInt64(DDLState *param_1,DDLContext *param_2)
 
 // 143796160  DDL_GetHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:562)
 
-ulong64 __cdecl DDL_GetHash(DDLState *param_1,DDLContext *param_2)
+ulong64 __cdecl DDL_GetHash(DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
   ulong64 uVar2;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    uVar2 = DDL::DDL_Buffer_ReadBits64(param_2,param_1->offset);
+    uVar2 = DDL::DDL_Buffer_ReadBits64(ddlContext,state->offset);
     return uVar2;
   }
   return 0;
@@ -1011,54 +1009,54 @@ ulong64 __cdecl DDL_GetHash(DDLState *param_1,DDLContext *param_2)
 
 // 1437973D0  DDL_SetBool  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:567)
 
-bool __cdecl DDL_SetBool(DDLState *param_1,DDLContext *param_2,bool param_3)
+bool __cdecl DDL_SetBool(DDLState *state,DDLContext *ddlContext,bool val)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Buffer_WriteBits(param_2,param_1->offset,(uint)param_3,1,0);
+  bVar1 = DDL::DDL_Buffer_WriteBits(ddlContext,state->offset,(uint)val,1,0);
   return bVar1;
 }
 
 
 // 143795C60  DDL_GetBool  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:573)
 
-bool __cdecl DDL_GetBool(DDLState *param_1,DDLContext *param_2)
+bool __cdecl DDL_GetBool(DDLState *state,DDLContext *ddlContext)
 
 {
   uint uVar1;
   
-  uVar1 = DDL::DDL_Buffer_ReadBits(param_2,param_1->offset,1,0);
+  uVar1 = DDL::DDL_Buffer_ReadBits(ddlContext,state->offset,1,0);
   return uVar1 != 0;
 }
 
 
 // 143797640  DDL_SetFloat  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:579)
 
-bool __cdecl DDL_SetFloat(DDLState *param_1,DDLContext *param_2,float param_3)
+bool __cdecl DDL_SetFloat(DDLState *state,DDLContext *ddlContext,float val)
 
 {
   bool bVar1;
   
-  bVar1 = DDL_SetUInt(param_1,param_2,(uint)param_3);
+  bVar1 = DDL_SetUInt(state,ddlContext,(uint)val);
   return bVar1;
 }
 
 
 // 1437960E0  DDL_GetFloat  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:585)
 
-float __cdecl DDL_GetFloat(DDLState *param_1,DDLContext *param_2)
+float __cdecl DDL_GetFloat(DDLState *state,DDLContext *ddlContext)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
   float fVar3;
   
-  bVar2 = IsBufferValid(param_1,param_2);
+  bVar2 = IsBufferValid(state,ddlContext);
   if (bVar2) {
-    pDVar1 = param_1->member;
+    pDVar1 = state->member;
     fVar3 = (float)DDL::DDL_Buffer_ReadBits
-                             (param_2,param_1->offset,pDVar1->bitSize / pDVar1->arraySize,
+                             (ddlContext,state->offset,pDVar1->bitSize / pDVar1->arraySize,
                               pDVar1->limitSize);
     return fVar3;
   }
@@ -1068,46 +1066,45 @@ float __cdecl DDL_GetFloat(DDLState *param_1,DDLContext *param_2)
 
 // 1437975F0  DDL_SetFixedPoint  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:591)
 
-bool __cdecl DDL_SetFixedPoint(DDLState *param_1,DDLContext *param_2,float param_3)
+bool __cdecl DDL_SetFixedPoint(DDLState *state,DDLContext *ddlContext,float val)
 
 {
   bool bVar1;
   
-  bVar1 = DDL_SetUInt(param_1,param_2,
+  bVar1 = DDL_SetUInt(state,ddlContext,
                       (uint)(longlong)
-                            (param_3 /
-                            (float)(1.0 / (double)(1L << ((byte)param_1->member->rangeLimit & 0x3f))
-                                   )));
+                            (val / (float)(1.0 / (double)(1L << ((byte)state->member->rangeLimit &
+                                                                0x3f)))));
   return bVar1;
 }
 
 
 // 143796040  DDL_GetFixedPoint  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:599)
 
-float __cdecl DDL_GetFixedPoint(DDLState *param_1,DDLContext *param_2)
+float __cdecl DDL_GetFixedPoint(DDLState *state,DDLContext *ddlContext)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
   uint uVar3;
   
-  bVar2 = IsBufferValid(param_1,param_2);
+  bVar2 = IsBufferValid(state,ddlContext);
   if (bVar2) {
-    pDVar1 = param_1->member;
+    pDVar1 = state->member;
     uVar3 = DDL::DDL_Buffer_ReadBits
-                      (param_2,param_1->offset,pDVar1->bitSize / pDVar1->arraySize,pDVar1->limitSize
-                      );
+                      (ddlContext,state->offset,pDVar1->bitSize / pDVar1->arraySize,
+                       pDVar1->limitSize);
   }
   else {
     uVar3 = 0;
   }
-  return (float)(1.0 / (double)(1L << ((byte)param_1->member->rangeLimit & 0x3f))) * (float)uVar3;
+  return (float)(1.0 / (double)(1L << ((byte)state->member->rangeLimit & 0x3f))) * (float)uVar3;
 }
 
 
 // 1437977A0  DDL_SetString  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:605)
 
-bool __cdecl DDL_SetString(DDLState *param_1,DDLContext *param_2,char *param_3)
+bool __cdecl DDL_SetString(DDLState *state,DDLContext *ddlContext,char *val)
 
 {
   bool bVar1;
@@ -1115,17 +1112,17 @@ bool __cdecl DDL_SetString(DDLState *param_1,DDLContext *param_2,char *param_3)
   int iVar3;
   int iVar4;
   
-  bVar1 = IsBufferValid(param_1,param_2);
-  if ((bVar1) && (param_3 != (char *)0x0)) {
-    iVar2 = DDL::DDL_strlen(param_3);
-    iVar3 = param_1->member->bitSize / param_1->member->arraySize;
+  bVar1 = IsBufferValid(state,ddlContext);
+  if ((bVar1) && (val != (char *)0x0)) {
+    iVar2 = DDL::DDL_strlen(val);
+    iVar3 = state->member->bitSize / state->member->arraySize;
     iVar4 = (int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3;
     iVar3 = iVar4;
     if ((iVar2 <= iVar4) && (iVar3 = iVar2, iVar2 < iVar4)) {
       iVar3 = iVar2 + 1;
     }
     if (0 < iVar3) {
-      DDL::DDL_Buffer_WriteBitsRaw(param_2,param_1->offset,(uchar *)param_3,iVar3 * 8,iVar4 * 8);
+      DDL::DDL_Buffer_WriteBitsRaw(ddlContext,state->offset,(uchar *)val,iVar3 * 8,iVar4 * 8);
       return true;
     }
   }
@@ -1137,25 +1134,25 @@ bool __cdecl DDL_SetString(DDLState *param_1,DDLContext *param_2,char *param_3)
 // global s_currentStringResult 148741438 HighGlobal char * (8)
 // ptradd PTRADD 148741438 -1 1
 
-char * __cdecl DDL_GetString(DDLState *param_1,DDLContext *param_2)
+char * __cdecl DDL_GetString(DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
   uchar uVar2;
   int iVar3;
   longlong lVar4;
-  int iVar5;
+  int offset;
   char *_Dst;
   
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (!bVar1) {
     return "";
   }
-  iVar3 = param_1->member->arraySize;
+  iVar3 = state->member->arraySize;
   if (iVar3 < 2) {
     iVar3 = 1;
   }
-  iVar3 = param_1->member->bitSize / iVar3;
+  iVar3 = state->member->bitSize / iVar3;
   iVar3 = (int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3;
   _Dst = s_stringResult;
   if ((int)s_currentStringResult + -0x5666fb5f + iVar3 < 0x1001) {
@@ -1163,13 +1160,13 @@ char * __cdecl DDL_GetString(DDLState *param_1,DDLContext *param_2)
   }
   s_currentStringResult = _Dst;
   memset(_Dst,0,(longlong)(iVar3 + 1));
-  iVar5 = param_1->offset;
+  offset = state->offset;
   if (0 < iVar3) {
     lVar4 = 0;
     do {
-      uVar2 = DDL::DDL_Buffer_ReadBits8(param_2,iVar5);
+      uVar2 = DDL::DDL_Buffer_ReadBits8(ddlContext,offset);
       _Dst = s_currentStringResult;
-      iVar5 = iVar5 + 8;
+      offset = offset + 8;
       s_currentStringResult[lVar4] = uVar2;
       if (uVar2 == '\0') break;
       lVar4 = lVar4 + 1;
@@ -1183,28 +1180,28 @@ char * __cdecl DDL_GetString(DDLState *param_1,DDLContext *param_2)
 
 // 143796CD0  DDL_IsEnumValueValid  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:690)
 
-bool __cdecl DDL_IsEnumValueValid(DDLDef *param_1,char *param_2,char *param_3)
+bool __cdecl DDL_IsEnumValueValid(DDLDef *def,char *enumName,char *val)
 
 {
-  uint uVar1;
+  uint hashValue;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  longlong lVar4;
+  longlong lVar3;
   
-  uVar1 = DDL::DDL_HashString(param_3,0);
-  iVar3 = 0;
-  if (0 < param_1->enumCount) {
-    lVar4 = 0;
+  hashValue = DDL::DDL_HashString(val,0);
+  iVar2 = 0;
+  if (0 < def->enumCount) {
+    lVar3 = 0;
     do {
-      iVar2 = DDL::DDL_strcmp(*(char **)((longlong)&param_1->enumList->name + lVar4),param_2);
-      if (iVar2 == 0) break;
-      iVar3 = iVar3 + 1;
-      lVar4 = lVar4 + 0x28;
-    } while (iVar3 < param_1->enumCount);
+      iVar1 = DDL::DDL_strcmp(*(char **)((longlong)&def->enumList->name + lVar3),enumName);
+      if (iVar1 == 0) break;
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 0x28;
+    } while (iVar2 < def->enumCount);
   }
-  if (iVar3 < param_1->enumCount) {
-    iVar3 = DDL::DDL_Lookup_FindEnumIndexByHash(param_1,iVar3,uVar1);
-    return iVar3 != -1;
+  if (iVar2 < def->enumCount) {
+    iVar2 = DDL::DDL_Lookup_FindEnumIndexByHash(def,iVar2,hashValue);
+    return iVar2 != -1;
   }
   return false;
 }
@@ -1212,7 +1209,7 @@ bool __cdecl DDL_IsEnumValueValid(DDLDef *param_1,char *param_2,char *param_3)
 
 // 143796C10  DDL_IsEnumValueHashValid  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:695)
 
-bool __cdecl DDL_IsEnumValueHashValid(DDLDef *param_1,char *param_2,uint param_3)
+bool __cdecl DDL_IsEnumValueHashValid(DDLDef *def,char *enumName,uint valHash)
 
 {
   int iVar1;
@@ -1220,17 +1217,17 @@ bool __cdecl DDL_IsEnumValueHashValid(DDLDef *param_1,char *param_2,uint param_3
   longlong lVar3;
   
   iVar2 = 0;
-  if (0 < param_1->enumCount) {
+  if (0 < def->enumCount) {
     lVar3 = 0;
     do {
-      iVar1 = DDL::DDL_strcmp(*(char **)((longlong)&param_1->enumList->name + lVar3),param_2);
+      iVar1 = DDL::DDL_strcmp(*(char **)((longlong)&def->enumList->name + lVar3),enumName);
       if (iVar1 == 0) break;
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 0x28;
-    } while (iVar2 < param_1->enumCount);
+    } while (iVar2 < def->enumCount);
   }
-  if (iVar2 < param_1->enumCount) {
-    iVar2 = DDL::DDL_Lookup_FindEnumIndexByHash(param_1,iVar2,param_3);
+  if (iVar2 < def->enumCount) {
+    iVar2 = DDL::DDL_Lookup_FindEnumIndexByHash(def,iVar2,valHash);
     return iVar2 != -1;
   }
   return false;
@@ -1239,135 +1236,134 @@ bool __cdecl DDL_IsEnumValueHashValid(DDLDef *param_1,char *param_2,uint param_3
 
 // 143797520  DDL_SetEnum  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:717)
 
-bool __cdecl DDL_SetEnum(DDLState *param_1,DDLContext *param_2,char *param_3)
+bool __cdecl DDL_SetEnum(DDLState *state,DDLContext *ddlContext,char *val)
 
 {
   bool bVar1;
   uint uVar2;
   
-  uVar2 = DDL::DDL_HashString(param_3,0);
-  uVar2 = DDL::DDL_Lookup_FindEnumIndexByHash(param_1->ddlDef,param_1->member->externalIndex,uVar2);
+  uVar2 = DDL::DDL_HashString(val,0);
+  uVar2 = DDL::DDL_Lookup_FindEnumIndexByHash(state->ddlDef,state->member->externalIndex,uVar2);
   if (uVar2 == 0xffffffff) {
     return false;
   }
-  bVar1 = DDL_SetUInt(param_1,param_2,uVar2);
+  bVar1 = DDL_SetUInt(state,ddlContext,uVar2);
   return bVar1;
 }
 
 
 // 143797590  DDL_SetEnumByHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:731)
 
-bool __cdecl DDL_SetEnumByHash(DDLState *param_1,DDLContext *param_2,uint param_3)
+bool __cdecl DDL_SetEnumByHash(DDLState *state,DDLContext *ddlContext,uint hash)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint val;
   
-  uVar2 = DDL::DDL_Lookup_FindEnumIndexByHash
-                    (param_1->ddlDef,param_1->member->externalIndex,param_3);
-  if (uVar2 == 0xffffffff) {
+  val = DDL::DDL_Lookup_FindEnumIndexByHash(state->ddlDef,state->member->externalIndex,hash);
+  if (val == 0xffffffff) {
     return false;
   }
-  bVar1 = DDL_SetUInt(param_1,param_2,uVar2);
+  bVar1 = DDL_SetUInt(state,ddlContext,val);
   return bVar1;
 }
 
 
 // 143795FD0  DDL_GetEnumHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:744)
 
-uint __cdecl DDL_GetEnumHash(DDLState *param_1,DDLContext *param_2)
+uint __cdecl DDL_GetEnumHash(DDLState *state,DDLContext *ddlContext)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
   uint uVar3;
-  char *pcVar4;
+  char *str;
   
-  bVar2 = IsBufferValid(param_1,param_2);
+  bVar2 = IsBufferValid(state,ddlContext);
   if (bVar2) {
-    pDVar1 = param_1->member;
+    pDVar1 = state->member;
     uVar3 = DDL::DDL_Buffer_ReadBits
-                      (param_2,param_1->offset,pDVar1->bitSize / pDVar1->arraySize,pDVar1->limitSize
-                      );
+                      (ddlContext,state->offset,pDVar1->bitSize / pDVar1->arraySize,
+                       pDVar1->limitSize);
   }
   else {
     uVar3 = 0;
   }
-  pcVar4 = DDL::DDL_Lookup_GetEnumString(param_1,uVar3);
-  uVar3 = DDL::DDL_HashString(pcVar4,0);
+  str = DDL::DDL_Lookup_GetEnumString(state,uVar3);
+  uVar3 = DDL::DDL_HashString(str,0);
   return uVar3;
 }
 
 
 // 143795F60  DDL_GetEnum  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:749)
 
-char * __cdecl DDL_GetEnum(DDLState *param_1,DDLContext *param_2)
+char * __cdecl DDL_GetEnum(DDLState *state,DDLContext *ddlContext)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint enumValue;
+  char *pcVar3;
   
-  bVar2 = IsBufferValid(param_1,param_2);
+  bVar2 = IsBufferValid(state,ddlContext);
   if (bVar2) {
-    pDVar1 = param_1->member;
-    uVar3 = DDL::DDL_Buffer_ReadBits
-                      (param_2,param_1->offset,pDVar1->bitSize / pDVar1->arraySize,pDVar1->limitSize
-                      );
+    pDVar1 = state->member;
+    enumValue = DDL::DDL_Buffer_ReadBits
+                          (ddlContext,state->offset,pDVar1->bitSize / pDVar1->arraySize,
+                           pDVar1->limitSize);
   }
   else {
-    uVar3 = 0;
+    enumValue = 0;
   }
-  pcVar4 = DDL::DDL_Lookup_GetEnumString(param_1,uVar3);
-  return pcVar4;
+  pcVar3 = DDL::DDL_Lookup_GetEnumString(state,enumValue);
+  return pcVar3;
 }
 
 
 // 1437973A0  DDL_SetBits  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:756)
 
-bool __cdecl DDL_SetBits(DDLContext *param_1,int param_2,int param_3,uint param_4)
+bool __cdecl DDL_SetBits(DDLContext *ddlContext,int bitOffset,int bitSize,uint val)
 
 {
   bool bVar1;
   
-  bVar1 = DDL::DDL_Buffer_WriteBits(param_1,param_2,param_4,param_3,0);
+  bVar1 = DDL::DDL_Buffer_WriteBits(ddlContext,bitOffset,val,bitSize,0);
   return bVar1;
 }
 
 
 // 143795C50  DDL_GetBits  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:761)
 
-uint __cdecl DDL_GetBits(DDLContext *param_1,int param_2,int param_3)
+uint __cdecl DDL_GetBits(DDLContext *ddlContext,int bitOffset,int bitSize)
 
 {
   uint uVar1;
   
-  uVar1 = DDL::DDL_Buffer_ReadBits(param_1,param_2,param_3,0);
+  uVar1 = DDL::DDL_Buffer_ReadBits(ddlContext,bitOffset,bitSize,0);
   return uVar1;
 }
 
 
 // 143797480  DDL_SetBytes  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:766)
 
-bool __cdecl DDL_SetBytes(DDLContext *param_1,int param_2,uchar *param_3,int param_4)
+bool __cdecl DDL_SetBytes(DDLContext *ddlContext,int byteOffset,uchar *val,int size)
 
 {
   bool bVar1;
   longlong lVar2;
-  int iVar3;
+  int offset;
   
-  iVar3 = param_2 * 8;
-  if (0 < param_4) {
+  offset = byteOffset * 8;
+  if (0 < size) {
     lVar2 = 0;
     do {
-      bVar1 = DDL::DDL_Buffer_WriteBits8(param_1,iVar3,param_3[lVar2]);
+      bVar1 = DDL::DDL_Buffer_WriteBits8(ddlContext,offset,val[lVar2]);
       if (!bVar1) {
         return false;
       }
-      iVar3 = iVar3 + 8;
+      offset = offset + 8;
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_4);
+    } while (lVar2 < size);
   }
   return true;
 }
@@ -1375,23 +1371,23 @@ bool __cdecl DDL_SetBytes(DDLContext *param_1,int param_2,uchar *param_3,int par
 
 // 143795CF0  DDL_GetBytes  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:782)
 
-bool __cdecl DDL_GetBytes(DDLContext *param_1,int param_2,uchar *param_3,int param_4)
+bool __cdecl DDL_GetBytes(DDLContext *ddlContext,int byteOffset,uchar *val,int size)
 
 {
   uchar uVar1;
   longlong lVar2;
-  int iVar3;
+  int offset;
   
-  if (param_3 != (uchar *)0x0) {
-    iVar3 = param_2 * 8;
-    if (0 < param_4) {
+  if (val != (uchar *)0x0) {
+    offset = byteOffset * 8;
+    if (0 < size) {
       lVar2 = 0;
       do {
-        uVar1 = DDL::DDL_Buffer_ReadBits8(param_1,iVar3);
-        param_3[lVar2] = uVar1;
-        iVar3 = iVar3 + 8;
+        uVar1 = DDL::DDL_Buffer_ReadBits8(ddlContext,offset);
+        val[lVar2] = uVar1;
+        offset = offset + 8;
         lVar2 = lVar2 + 1;
-      } while (lVar2 < param_4);
+      } while (lVar2 < size);
     }
     return true;
   }
@@ -1401,87 +1397,87 @@ bool __cdecl DDL_GetBytes(DDLContext *param_1,int param_2,uchar *param_3,int par
 
 // 143797970  DDL_SetValue  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:806)
 
-bool __cdecl DDL_SetValue(DDLState *param_1,DDLContext *param_2,DDLValue param_3)
+bool __cdecl DDL_SetValue(DDLState *state,DDLContext *ddlContext,DDLValue val)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
-  uint uVar3;
+  uint val_00;
+  int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
-  float fVar7;
+  float val_01;
   
-  bVar2 = IsBufferValid(param_1,param_2);
+  bVar2 = IsBufferValid(state,ddlContext);
   if (bVar2) {
-    pDVar1 = param_1->member;
-    fVar7 = (float)param_3.uintValue;
+    pDVar1 = state->member;
+    val_01 = (float)val.uintValue;
     switch(pDVar1->type) {
     case 0:
-      bVar2 = IsBufferValid(param_1,param_2);
+      bVar2 = IsBufferValid(state,ddlContext);
       if (bVar2) {
-        bVar2 = DDL::DDL_Buffer_WriteBits8(param_2,param_1->offset,(uchar)param_3.uint64Value);
+        bVar2 = DDL::DDL_Buffer_WriteBits8(ddlContext,state->offset,(uchar)val.uint64Value);
         return bVar2;
       }
       break;
     case 1:
-      bVar2 = IsBufferValid(param_1,param_2);
+      bVar2 = IsBufferValid(state,ddlContext);
       if (bVar2) {
-        bVar2 = DDL::DDL_Buffer_WriteBits16(param_2,param_1->offset,(ushort)param_3.uint64Value);
+        bVar2 = DDL::DDL_Buffer_WriteBits16(ddlContext,state->offset,(ushort)val.uint64Value);
         return bVar2;
       }
       break;
     case 2:
     case 10:
-      bVar2 = DDL_SetUInt(param_1,param_2,(uint)fVar7);
+      bVar2 = DDL_SetUInt(state,ddlContext,(uint)val_01);
       return bVar2;
     case 3:
       if (pDVar1->limitSize < 0x20) {
-        uVar3 = (1 << ((char)pDVar1->limitSize - 1U & 0x1f)) - 1;
-        if ((int)uVar3 < (int)fVar7) {
-          bVar2 = DDL_SetUInt(param_1,param_2,uVar3);
+        val_00 = (1 << ((char)pDVar1->limitSize - 1U & 0x1f)) - 1;
+        if ((int)val_00 < (int)val_01) {
+          bVar2 = DDL_SetUInt(state,ddlContext,val_00);
           return bVar2;
         }
-        param_3.uint64Value = param_3.uint64Value & 0xffffffff;
-        if ((int)fVar7 < (int)-uVar3) {
-          param_3.uint64Value._4_4_ = 0;
-          param_3.intValue = -uVar3;
+        val.uint64Value = val.uint64Value & 0xffffffff;
+        if ((int)val_01 < (int)-val_00) {
+          val.uint64Value._4_4_ = 0;
+          val.intValue = -val_00;
         }
       }
-      bVar2 = DDL_SetUInt(param_1,param_2,param_3.uintValue);
+      bVar2 = DDL_SetUInt(state,ddlContext,val.uintValue);
       return bVar2;
     case 4:
-      bVar2 = DDL_SetUInt64(param_1,param_2,param_3.uint64Value);
+      bVar2 = DDL_SetUInt64(state,ddlContext,val.uint64Value);
       return bVar2;
     case 5:
-      bVar2 = IsBufferValid(param_1,param_2);
+      bVar2 = IsBufferValid(state,ddlContext);
       if (bVar2) {
-        bVar2 = DDL::DDL_Buffer_WriteBits64(param_2,param_1->offset,param_3.uint64Value);
+        bVar2 = DDL::DDL_Buffer_WriteBits64(ddlContext,state->offset,val.uint64Value);
         return bVar2;
       }
       break;
     case 6:
-      bVar2 = DDL_SetUInt(param_1,param_2,(uint)fVar7);
+      bVar2 = DDL_SetUInt(state,ddlContext,(uint)val_01);
       return bVar2;
     case 7:
-      bVar2 = DDL_SetUInt(param_1,param_2,
+      bVar2 = DDL_SetUInt(state,ddlContext,
                           (uint)(longlong)
-                                (fVar7 / (float)(1.0 / (double)(1L << ((byte)pDVar1->rangeLimit &
-                                                                      0x3f)))));
+                                (val_01 / (float)(1.0 / (double)(1L << ((byte)pDVar1->rangeLimit &
+                                                                       0x3f)))));
       return bVar2;
     case 8:
-      bVar2 = IsBufferValid(param_1,param_2);
-      if ((bVar2) && (param_3.uint64Value != 0)) {
-        iVar4 = DDL::DDL_strlen(param_3.stringPtr);
-        iVar5 = param_1->member->bitSize / param_1->member->arraySize;
-        iVar6 = (int)(iVar5 + (iVar5 >> 0x1f & 7U)) >> 3;
-        iVar5 = iVar6;
-        if ((iVar4 <= iVar6) && (iVar5 = iVar4, iVar4 < iVar6)) {
-          iVar5 = iVar4 + 1;
+      bVar2 = IsBufferValid(state,ddlContext);
+      if ((bVar2) && (val.uint64Value != 0)) {
+        iVar3 = DDL::DDL_strlen(val.stringPtr);
+        iVar4 = state->member->bitSize / state->member->arraySize;
+        iVar5 = (int)(iVar4 + (iVar4 >> 0x1f & 7U)) >> 3;
+        iVar4 = iVar5;
+        if ((iVar3 <= iVar5) && (iVar4 = iVar3, iVar3 < iVar5)) {
+          iVar4 = iVar3 + 1;
         }
-        if (0 < iVar5) {
+        if (0 < iVar4) {
           DDL::DDL_Buffer_WriteBitsRaw
-                    (param_2,param_1->offset,(uchar *)param_3.stringPtr,iVar5 * 8,iVar6 * 8);
+                    (ddlContext,state->offset,(uchar *)val.stringPtr,iVar4 * 8,iVar5 * 8);
           return true;
         }
       }
@@ -1493,7 +1489,7 @@ bool __cdecl DDL_SetValue(DDLState *param_1,DDLContext *param_2,DDLValue param_3
 
 // 143796520  DDL_GetValue  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:839)
 
-DDLValue __cdecl DDL_GetValue(DDLState *param_1,DDLContext *param_2)
+DDLValue __cdecl DDL_GetValue(DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
@@ -1501,42 +1497,42 @@ DDLValue __cdecl DDL_GetValue(DDLState *param_1,DDLContext *param_2)
   DDLValue local_res18;
   
   local_res18 = (DDLValue)0x0;
-  bVar1 = IsBufferValid(param_1,param_2);
+  bVar1 = IsBufferValid(state,ddlContext);
   if (bVar1) {
-    switch(param_1->member->type) {
+    switch(state->member->type) {
     case 0:
-      local_res18.uintValue._0_1_ = DDL_GetByte(param_1,param_2);
+      local_res18.uintValue._0_1_ = DDL_GetByte(state,ddlContext);
       local_res18.uint64Value._1_7_ = 0;
       return (DDLValue)local_res18.uint64Value;
     case 1:
-      local_res18.uintValue._0_2_ = DDL_GetShort(param_1,param_2);
+      local_res18.uintValue._0_2_ = DDL_GetShort(state,ddlContext);
       local_res18.uint64Value._2_6_ = 0;
       return (DDLValue)local_res18.uint64Value;
     case 2:
     case 10:
-      local_res18.uintValue = DDL_GetUInt(param_1,param_2);
+      local_res18.uintValue = DDL_GetUInt(state,ddlContext);
       local_res18.uint64Value._4_4_ = 0;
       return (DDLValue)local_res18.uint64Value;
     case 3:
-      local_res18.intValue = DDL_GetInt(param_1,param_2);
+      local_res18.intValue = DDL_GetInt(state,ddlContext);
       local_res18.uint64Value._4_4_ = 0;
       return (DDLValue)local_res18.uint64Value;
     case 4:
-      DVar2.uint64Value = DDL_GetUInt64(param_1,param_2);
+      DVar2.uint64Value = DDL_GetUInt64(state,ddlContext);
       return (DDLValue)DVar2.uint64Value;
     case 5:
-      DVar2.uint64Value = DDL_GetHash(param_1,param_2);
+      DVar2.uint64Value = DDL_GetHash(state,ddlContext);
       return (DDLValue)DVar2.uint64Value;
     case 6:
-      local_res18.fixedPointValue = DDL_GetFloat(param_1,param_2);
+      local_res18.fixedPointValue = DDL_GetFloat(state,ddlContext);
       local_res18.uint64Value._4_4_ = 0;
       return (DDLValue)local_res18.uint64Value;
     case 7:
-      local_res18.fixedPointValue = DDL_GetFixedPoint(param_1,param_2);
+      local_res18.fixedPointValue = DDL_GetFixedPoint(state,ddlContext);
       local_res18.uint64Value._4_4_ = 0;
       return (DDLValue)local_res18.uint64Value;
     case 8:
-      local_res18.stringPtr = DDL_GetString(param_1,param_2);
+      local_res18.stringPtr = DDL_GetString(state,ddlContext);
     }
   }
   return (DDLValue)local_res18.uint64Value;
@@ -1548,7 +1544,7 @@ DDLValue __cdecl DDL_GetValue(DDLState *param_1,DDLContext *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL_GetStateAtOffset(DDLState *param_1,DDLDef *param_2,int param_3)
+bool __cdecl DDL_GetStateAtOffset(DDLState *resultState,DDLDef *ddl,int offset)
 
 {
   DDLMember *pDVar1;
@@ -1557,13 +1553,13 @@ bool __cdecl DDL_GetStateAtOffset(DDLState *param_1,DDLDef *param_2,int param_3)
   ulonglong uStack_10;
   
   uStack_10 = __security_cookie ^ (ulonglong)auStackY_48;
-  param_1->ddlDef = param_2;
-  param_1->offset = 0;
-  pDVar1 = DDL::FindInStruct(param_2->structList,param_2,0,param_3,aiStack_18,false);
-  param_1->arrayIndex = aiStack_18[0];
-  param_1->member = pDVar1;
+  resultState->ddlDef = ddl;
+  resultState->offset = 0;
+  pDVar1 = DDL::FindInStruct(ddl->structList,ddl,0,offset,aiStack_18,false);
+  resultState->arrayIndex = aiStack_18[0];
+  resultState->member = pDVar1;
   if (pDVar1 != (DDLMember *)0x0) {
-    param_1->isValid = true;
+    resultState->isValid = true;
     return true;
   }
   return false;
@@ -1572,14 +1568,14 @@ bool __cdecl DDL_GetStateAtOffset(DDLState *param_1,DDLDef *param_2,int param_3)
 
 // 143796720  DDL_GetValueStr  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:897)
 
-char * __cdecl DDL_GetValueStr(DDLState *param_1,DDLContext *param_2)
+char * __cdecl DDL_GetValueStr(DDLState *state,DDLContext *ddlContext)
 
 {
   char *pcVar1;
   
-  pcVar1 = (char *)DDL_GetValue(param_1,param_2);
-  if (param_1->member != (DDLMember *)0x0) {
-    switch(param_1->member->type) {
+  pcVar1 = (char *)DDL_GetValue(state,ddlContext);
+  if (state->member != (DDLMember *)0x0) {
+    switch(state->member->type) {
     case 0:
     case 1:
     case 3:
@@ -1603,7 +1599,7 @@ char * __cdecl DDL_GetValueStr(DDLState *param_1,DDLContext *param_2)
 switchD_143796768_caseD_8:
       return pcVar1;
     case 10:
-      pcVar1 = DDL::DDL_Lookup_GetEnumString(param_1,(int)pcVar1);
+      pcVar1 = DDL::DDL_Lookup_GetEnumString(state,(int)pcVar1);
       return pcVar1;
     }
   }
@@ -1613,43 +1609,43 @@ switchD_143796768_caseD_8:
 
 // 143797C50  DDL_SetValueStr  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:902)
 
-bool __cdecl DDL_SetValueStr(DDLState *param_1,DDLContext *param_2,char *param_3)
+bool __cdecl DDL_SetValueStr(DDLState *state,DDLContext *ddlContext,char *val)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint hashValue;
   DDLValue local_res8;
   
-  switch(param_1->member->type) {
+  switch(state->member->type) {
   case 0:
   case 1:
   case 3:
-    local_res8.intValue = atoi(param_3);
+    local_res8.intValue = atoi(val);
     break;
   case 2:
-    local_res8.uintValue = DDL::DDL_atoui(param_3);
+    local_res8.uintValue = DDL::DDL_atoui(val);
     break;
   case 4:
   case 5:
-    local_res8.uintValue = DDL::DDL_atoui(param_3);
+    local_res8.uintValue = DDL::DDL_atoui(val);
     local_res8.uint64Value._4_4_ = 0;
     break;
   case 6:
   case 7:
-    local_res8.fixedPointValue = DDL::DDL_atof(param_3);
+    local_res8.fixedPointValue = DDL::DDL_atof(val);
     break;
   case 8:
-    local_res8.stringPtr = param_3;
+    local_res8.stringPtr = val;
     break;
   default:
     local_res8.uint64Value = (ulonglong)(uint)local_res8._4_4_ << 0x20;
     break;
   case 10:
-    uVar2 = DDL::DDL_HashString(param_3,0);
+    hashValue = DDL::DDL_HashString(val,0);
     local_res8.intValue =
-         DDL::DDL_Lookup_FindEnumIndexByHash(param_1->ddlDef,param_1->member->externalIndex,uVar2);
+         DDL::DDL_Lookup_FindEnumIndexByHash(state->ddlDef,state->member->externalIndex,hashValue);
   }
-  bVar1 = DDL_SetValue(param_1,param_2,local_res8);
+  bVar1 = DDL_SetValue(state,ddlContext,local_res8);
   return bVar1;
 }
 
@@ -1660,7 +1656,7 @@ bool __cdecl DDL_SetValueStr(DDLState *param_1,DDLContext *param_2,char *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DDL_GetPaths(DDLDef *param_1,int param_2,int param_3,DDLContext *param_4)
+void __cdecl DDL_GetPaths(DDLDef *ddlDef,int startByte,int endByte,DDLContext *ddlContext)
 
 {
   undefined1 auStackY_78 [32];
@@ -1668,23 +1664,23 @@ void __cdecl DDL_GetPaths(DDLDef *param_1,int param_2,int param_3,DDLContext *pa
   ulonglong uStack_28;
   
   uStack_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  DDL_GetRootState(&DStack_48,param_1);
+  DDL_GetRootState(&DStack_48,ddlDef);
   DDL::s_pathStackTop = -1;
   DDL::DDL_Converter_TraverseStructForPaths
-            (param_1->structList,param_4,&DStack_48,param_2 * 8,param_3 * 8 + 7);
+            (ddlDef->structList,ddlContext,&DStack_48,startByte * 8,endByte * 8 + 7);
   return;
 }
 
 
 // 143798240  DDL_ValidateHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:912)
 
-bool __cdecl DDL_ValidateHash(char *param_1,uint param_2)
+bool __cdecl DDL_ValidateHash(char *str,uint expectedHash)
 
 {
   uint uVar1;
   
-  uVar1 = DDL::DDL_HashString(param_1,0);
-  return param_2 == uVar1;
+  uVar1 = DDL::DDL_HashString(str,0);
+  return expectedHash == uVar1;
 }
 
 
@@ -1715,8 +1711,9 @@ void __cdecl DDL_PopPath(void)
 
 int __cdecl
 DDL_WriteMemberAsText
-          (DDLState *param_1,DDLContext *param_2,_func___cdecl_void_char_ptr_int_void_ptr *param_3,
-          bool param_4,char *param_5,void *param_6)
+          (DDLState *ddlState,DDLContext *ddlContext,
+          _func___cdecl_void_char_ptr_int_void_ptr *func_AppendToOutput,bool nonZeroOnly,
+          char *separator,void *userData)
 
 {
   DDLDef *pDVar1;
@@ -1750,18 +1747,18 @@ DDL_WriteMemberAsText
   local_58 = __security_cookie ^ (ulonglong)auStackY_1118;
   uVar18 = 0;
   local_10e0 = 0;
-  bVar4 = DDL::DDL_Lookup_IsArrayRoot(param_1);
-  bVar5 = DDL::DDL_Lookup_IsEnumArrayRoot(param_1);
-  if ((param_1->member == (DDLMember *)0x0) || (bVar2 = true, param_1->member->type != 9)) {
+  bVar4 = DDL::DDL_Lookup_IsArrayRoot(ddlState);
+  bVar5 = DDL::DDL_Lookup_IsEnumArrayRoot(ddlState);
+  if ((ddlState->member == (DDLMember *)0x0) || (bVar2 = true, ddlState->member->type != 9)) {
     bVar2 = false;
   }
-  pDVar1 = param_1->ddlDef;
-  bVar6 = DDL::DDL_Lookup_IsArrayMember(param_1);
+  pDVar1 = ddlState->ddlDef;
+  bVar6 = DDL::DDL_Lookup_IsArrayMember(ddlState);
   if (bVar6) {
     DDL::DDL_sprintf(local_1098,0x40,"[%d]");
   }
   else {
-    bVar6 = DDL::DDL_Lookup_IsEnumArrayMember(param_1);
+    bVar6 = DDL::DDL_Lookup_IsEnumArrayMember(ddlState);
     if (bVar6) {
       pcVar13 = "[%s]";
     }
@@ -1795,25 +1792,26 @@ DDL_WriteMemberAsText
   if ((bVar4) || (bVar5)) {
     iVar14 = 0;
     local_10e0 = uVar18;
-    if (0 < param_1->member->arraySize) {
+    if (0 < ddlState->member->arraySize) {
       do {
         local_10b8[0] = false;
         local_10b8._4_4_ = 0;
         local_10b8._8_4_ = -1;
         local_10b8._16_16_ = (undefined1  [16])0x0;
-        DDL::DDL_Lookup_MoveToIndex(param_1,(DDLState *)local_10b8,iVar14,false);
+        DDL::DDL_Lookup_MoveToIndex(ddlState,(DDLState *)local_10b8,iVar14,false);
         iVar10 = DDL_WriteMemberAsText
-                           ((DDLState *)local_10b8,param_2,param_3,param_4,param_5,param_6);
+                           ((DDLState *)local_10b8,ddlContext,func_AppendToOutput,nonZeroOnly,
+                            separator,userData);
         uVar18 = (ulonglong)(uint)((int)uVar18 + iVar10);
         iVar14 = iVar14 + 1;
         iVar10 = s_pathLength;
         local_10e0 = uVar18;
-      } while (iVar14 < param_1->member->arraySize);
+      } while (iVar14 < ddlState->member->arraySize);
     }
     goto joined_r0x00014379865e;
   }
   if (bVar2) {
-    iVar14 = param_1->member->externalIndex;
+    iVar14 = ddlState->member->externalIndex;
     pDVar11 = pDVar1->structList;
     if (0 < pDVar11[iVar14].memberCount) {
       lVar16 = 0;
@@ -1824,9 +1822,10 @@ DDL_WriteMemberAsText
         local_10b8._16_16_ = (undefined1  [16])0x0;
         pcVar13 = *(char **)((longlong)&(pDVar11[iVar14].members)->name + lVar16);
         if (*pcVar13 != '_') {
-          DDL::DDL_Lookup_MoveToName(param_1,(DDLState *)local_10b8,pcVar13,false);
+          DDL::DDL_Lookup_MoveToName(ddlState,(DDLState *)local_10b8,pcVar13,false);
           iVar10 = DDL_WriteMemberAsText
-                             ((DDLState *)local_10b8,param_2,param_3,param_4,param_5,param_6);
+                             ((DDLState *)local_10b8,ddlContext,func_AppendToOutput,nonZeroOnly,
+                              separator,userData);
           local_10e0 = (ulonglong)(uint)((int)local_10e0 + iVar10);
           pDVar11 = pDVar1->structList;
         }
@@ -1838,32 +1837,32 @@ DDL_WriteMemberAsText
     }
     goto joined_r0x00014379865e;
   }
-  switch(param_1->member->type) {
+  switch(ddlState->member->type) {
   case 0:
-    uVar7 = DDL_GetByte(param_1,param_2);
-    if ((param_4) && (uVar7 == '\0')) goto switchD_1437986b8_caseD_9;
+    uVar7 = DDL_GetByte(ddlState,ddlContext);
+    if ((nonZeroOnly) && (uVar7 == '\0')) goto switchD_1437986b8_caseD_9;
     break;
   case 1:
-    uVar8 = DDL_GetShort(param_1,param_2);
-    if ((param_4) && (uVar8 == 0)) goto switchD_1437986b8_caseD_9;
+    uVar8 = DDL_GetShort(ddlState,ddlContext);
+    if ((nonZeroOnly) && (uVar8 == 0)) goto switchD_1437986b8_caseD_9;
     goto LAB_143798717;
   case 2:
-    uVar17 = DDL_GetUInt(param_1,param_2);
-    if ((param_4) && (uVar17 == 0)) goto switchD_1437986b8_caseD_9;
+    uVar17 = DDL_GetUInt(ddlState,ddlContext);
+    if ((nonZeroOnly) && (uVar17 == 0)) goto switchD_1437986b8_caseD_9;
 LAB_143798717:
     pcVar13 = "%s%s %u\n";
     goto LAB_1437986dd;
   case 3:
-    iVar10 = DDL_GetInt(param_1,param_2);
-    if ((param_4) && (iVar10 == 0)) goto switchD_1437986b8_caseD_9;
+    iVar10 = DDL_GetInt(ddlState,ddlContext);
+    if ((nonZeroOnly) && (iVar10 == 0)) goto switchD_1437986b8_caseD_9;
     break;
   case 4:
-    uVar9 = DDL_GetUInt64(param_1,param_2);
+    uVar9 = DDL_GetUInt64(ddlState,ddlContext);
     goto LAB_143798786;
   case 5:
-    uVar9 = DDL_GetHash(param_1,param_2);
+    uVar9 = DDL_GetHash(ddlState,ddlContext);
 LAB_143798786:
-    if ((param_4) && (uVar9 == 0)) {
+    if ((nonZeroOnly) && (uVar9 == 0)) {
 switchD_1437986b8_caseD_9:
       DDL_PopPath();
       return 0;
@@ -1872,25 +1871,25 @@ switchD_1437986b8_caseD_9:
     DDL::DDL_sprintf(acStack_1058,0x1000,"%s");
     goto LAB_1437988a6;
   case 6:
-    fVar19 = DDL_GetFloat(param_1,param_2);
+    fVar19 = DDL_GetFloat(ddlState,ddlContext);
     goto LAB_1437987e1;
   case 7:
-    fVar19 = DDL_GetFixedPoint(param_1,param_2);
+    fVar19 = DDL_GetFixedPoint(ddlState,ddlContext);
 LAB_1437987e1:
-    if ((param_4) && (fVar19 == 0.0)) goto switchD_1437986b8_caseD_9;
+    if ((nonZeroOnly) && (fVar19 == 0.0)) goto switchD_1437986b8_caseD_9;
     pcVar13 = "%s%s %f\n";
     goto LAB_1437986dd;
   case 8:
-    pcVar13 = DDL_GetString(param_1,param_2);
-    if ((param_4) && (*pcVar13 == '\0')) goto switchD_1437986b8_caseD_9;
+    pcVar13 = DDL_GetString(ddlState,ddlContext);
+    if ((nonZeroOnly) && (*pcVar13 == '\0')) goto switchD_1437986b8_caseD_9;
     pcVar13 = "%s%s %s\n";
     goto LAB_1437986dd;
   default:
     goto switchD_1437986b8_caseD_9;
   case 10:
-    pcVar13 = DDL_GetEnum(param_1,param_2);
+    pcVar13 = DDL_GetEnum(ddlState,ddlContext);
     if (((pcVar13 == (char *)0x0) || (*pcVar13 == '\0')) ||
-       ((uVar17 = DDL_GetUInt(param_1,param_2), param_4 && (uVar17 == 0))))
+       ((uVar17 = DDL_GetUInt(ddlState,ddlContext), nonZeroOnly && (uVar17 == 0))))
     goto switchD_1437986b8_caseD_9;
     DDL::DDL_sprintf(acStack_1058,0x1000,"%s%s %s\n");
     goto LAB_1437988a6;
@@ -1904,7 +1903,7 @@ LAB_1437988a6:
     lVar16 = uVar12 + 1;
     uVar12 = local_10e0;
   } while (acStack_1058[lVar16] != '\0');
-  (*param_3)(acStack_1058,(int)local_10e0,param_6);
+  (*func_AppendToOutput)(acStack_1058,(int)local_10e0,userData);
   iVar10 = s_pathLength;
 joined_r0x00014379865e:
   while (((0 < iVar10 && (s_pathLength = iVar10, s_path[iVar10] != '.')) && (s_path[iVar10] != '['))
@@ -1930,64 +1929,66 @@ LAB_14379894b:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DDL_WriteAsText(DDLContext *param_1,_func___cdecl_void_char_ptr_int_void_ptr *param_2,bool param_3,
-               char *param_4,void *param_5)
+DDL_WriteAsText(DDLContext *ddlContext,_func___cdecl_void_char_ptr_int_void_ptr *func_AppendToOutput
+               ,bool nonZeroOnly,char *separator,void *userData)
 
 {
   DDLDef *pDVar1;
-  char *pcVar2;
-  int iVar3;
-  DDLStruct *pDVar4;
+  char *name;
+  int iVar2;
+  DDLStruct *pDVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  uint uVar6;
+  ulonglong uVar7;
   undefined1 auStackY_c8 [32];
   undefined1 local_90 [32];
   DDLState local_70;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pDVar1 = param_1->def;
-  uVar5 = 0;
-  iVar3 = 0;
+  pDVar1 = ddlContext->def;
+  uVar4 = 0;
+  iVar2 = 0;
   s_path[0] = '\0';
   local_90[0] = 1;
   local_70._0_8_ = ZEXT48((uint)local_90._0_4_);
   local_70._12_4_ = local_90._12_4_;
   local_70.arrayIndex = -1;
   local_70.member = (DDLMember *)0x0;
-  pDVar4 = pDVar1->structList;
+  pDVar3 = pDVar1->structList;
   s_pathLength = 0;
-  uVar6 = uVar5;
-  uVar8 = uVar5;
+  uVar5 = uVar4;
+  uVar7 = uVar4;
   local_70.ddlDef = pDVar1;
-  if (0 < pDVar4->memberCount) {
+  if (0 < pDVar3->memberCount) {
     do {
       local_90._0_4_ = local_90._0_4_ & 0xffffff00;
       local_90._4_4_ = 0;
       local_90._8_4_ = -1;
       local_90._16_16_ = (undefined1  [16])0x0;
-      pcVar2 = *(char **)((longlong)&pDVar4->members->name + uVar5);
-      if (*pcVar2 != '_') {
-        DDL::DDL_Lookup_MoveToName(&local_70,(DDLState *)local_90,pcVar2,false);
-        iVar3 = DDL_WriteMemberAsText((DDLState *)local_90,param_1,param_2,param_3,param_4,param_5);
-        uVar6 = (ulonglong)(uint)((int)uVar6 + iVar3);
-        pDVar4 = pDVar1->structList;
+      name = *(char **)((longlong)&pDVar3->members->name + uVar4);
+      if (*name != '_') {
+        DDL::DDL_Lookup_MoveToName(&local_70,(DDLState *)local_90,name,false);
+        iVar2 = DDL_WriteMemberAsText
+                          ((DDLState *)local_90,ddlContext,func_AppendToOutput,nonZeroOnly,separator
+                           ,userData);
+        uVar5 = (ulonglong)(uint)((int)uVar5 + iVar2);
+        pDVar3 = pDVar1->structList;
       }
-      iVar3 = (int)uVar6;
-      uVar7 = (int)uVar8 + 1;
-      uVar5 = uVar5 + 0x30;
-      uVar8 = (ulonglong)uVar7;
-    } while ((int)uVar7 < pDVar4->memberCount);
+      iVar2 = (int)uVar5;
+      uVar6 = (int)uVar7 + 1;
+      uVar4 = uVar4 + 0x30;
+      uVar7 = (ulonglong)uVar6;
+    } while ((int)uVar6 < pDVar3->memberCount);
   }
-  return iVar3;
+  return iVar2;
 }
 
 
 // 143797F80  DDL_StrToVal  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1227)
 
-DDLValue __cdecl DDL_StrToVal(DDLState *param_1,char *param_2)
+DDLValue __cdecl DDL_StrToVal(DDLState *state,char *v)
 
 {
   DDLValue DVar1;
@@ -2000,40 +2001,39 @@ DDLValue __cdecl DDL_StrToVal(DDLState *param_1,char *param_2)
   float fVar8;
   uint uStackX_c;
   
-  switch(param_1->member->type) {
+  switch(state->member->type) {
   case 0:
   case 1:
   case 3:
-    iVar6 = atoi(param_2);
+    iVar6 = atoi(v);
     DVar2.uint64Value._4_4_ = uStackX_c;
     DVar2.intValue = iVar6;
     return (DDLValue)DVar2.uint64Value;
   case 2:
-    uVar5 = DDL::DDL_atoui(param_2);
+    uVar5 = DDL::DDL_atoui(v);
     DVar1.uint64Value._4_4_ = uStackX_c;
     DVar1.uintValue = uVar5;
     return (DDLValue)DVar1.uint64Value;
   case 4:
   case 5:
-    DVar7._0_4_ = DDL::DDL_atoui(param_2);
+    DVar7._0_4_ = DDL::DDL_atoui(v);
     DVar7.uint64Value._4_4_ = 0;
     return (DDLValue)DVar7.uint64Value;
   case 6:
   case 7:
-    fVar8 = DDL::DDL_atof(param_2);
+    fVar8 = DDL::DDL_atof(v);
     DVar3.uint64Value._4_4_ = uStackX_c;
     DVar3.fixedPointValue = fVar8;
     return (DDLValue)DVar3.uint64Value;
   case 8:
     goto switchD_143797fb0_caseD_8;
   default:
-    param_2 = (char *)((ulonglong)uStackX_c << 0x20);
+    v = (char *)((ulonglong)uStackX_c << 0x20);
 switchD_143797fb0_caseD_8:
-    return (DDLValue)param_2;
+    return (DDLValue)v;
   case 10:
-    uVar5 = DDL::DDL_HashString(param_2,0);
-    iVar6 = DDL::DDL_Lookup_FindEnumIndexByHash
-                      (param_1->ddlDef,param_1->member->externalIndex,uVar5);
+    uVar5 = DDL::DDL_HashString(v,0);
+    iVar6 = DDL::DDL_Lookup_FindEnumIndexByHash(state->ddlDef,state->member->externalIndex,uVar5);
     DVar4.uint64Value._4_4_ = uStackX_c;
     DVar4.intValue = iVar6;
     return (DDLValue)DVar4.uint64Value;
@@ -2043,15 +2043,15 @@ switchD_143797fb0_caseD_8:
 
 // 143798130  DDL_ValToStr  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1272)
 
-char * __cdecl DDL_ValToStr(DDLState *param_1,DDLValue param_2)
+char * __cdecl DDL_ValToStr(DDLState *state,DDLValue val)
 
 {
   char *pcVar1;
   
-  if (param_1->member == (DDLMember *)0x0) {
+  if (state->member == (DDLMember *)0x0) {
     return (char *)0x0;
   }
-  switch(param_1->member->type) {
+  switch(state->member->type) {
   case 0:
   case 1:
   case 3:
@@ -2069,11 +2069,11 @@ char * __cdecl DDL_ValToStr(DDLState *param_1,DDLValue param_2)
     pcVar1 = DDL::DDL_va("%f");
     return pcVar1;
   case 8:
-    return (char *)param_2.uint64Value;
+    return (char *)val.uint64Value;
   default:
     return "";
   case 10:
-    pcVar1 = DDL::DDL_Lookup_GetEnumString(param_1,param_2.intValue);
+    pcVar1 = DDL::DDL_Lookup_GetEnumString(state,val.intValue);
     return pcVar1;
   }
 }
@@ -2081,70 +2081,71 @@ char * __cdecl DDL_ValToStr(DDLState *param_1,DDLValue param_2)
 
 // 1437958F0  DDL_Copy  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1311)
 
-bool __cdecl DDL_Copy(DDLState *param_1,DDLContext *param_2,DDLState *param_3,DDLContext *param_4)
+bool __cdecl
+DDL_Copy(DDLState *fromState,DDLContext *fromDDLContext,DDLState *toState,DDLContext *toDDLContext)
 
 {
   int iVar1;
   uint uVar2;
-  int iVar3;
-  uint uVar4;
-  int iVar5;
-  DDLMember **ppDVar6;
-  int iVar7;
-  bool bVar8;
+  int bitSize;
+  uint uVar3;
+  int iVar4;
+  DDLMember **ppDVar5;
+  int offset;
+  bool bVar6;
   
-  if ((param_2->buff != (void *)0x0) && (param_4->buff != (void *)0x0)) {
-    if (((param_1->arrayIndex == -1) &&
-        ((((param_1->member == (DDLMember *)0x0 && (param_1->offset == 0)) &&
-          (param_1->isValid != false)) &&
-         ((param_3->arrayIndex == -1 && (param_3->member == (DDLMember *)0x0)))))) &&
-       ((param_3->offset == 0 && (param_3->isValid != false)))) {
-      bVar8 = param_1->ddlDef == param_3->ddlDef;
+  if ((fromDDLContext->buff != (void *)0x0) && (toDDLContext->buff != (void *)0x0)) {
+    if (((fromState->arrayIndex == -1) &&
+        ((((fromState->member == (DDLMember *)0x0 && (fromState->offset == 0)) &&
+          (fromState->isValid != false)) &&
+         ((toState->arrayIndex == -1 && (toState->member == (DDLMember *)0x0)))))) &&
+       ((toState->offset == 0 && (toState->isValid != false)))) {
+      bVar6 = fromState->ddlDef == toState->ddlDef;
     }
     else {
-      iVar1 = param_1->member->bitSize;
-      bVar8 = DDL::DDL_Lookup_IsArrayRoot(param_1);
-      if ((!bVar8) && (bVar8 = DDL::DDL_Lookup_IsEnumArrayRoot(param_1), !bVar8)) {
-        iVar1 = iVar1 / param_1->member->arraySize;
+      iVar1 = fromState->member->bitSize;
+      bVar6 = DDL::DDL_Lookup_IsArrayRoot(fromState);
+      if ((!bVar6) && (bVar6 = DDL::DDL_Lookup_IsEnumArrayRoot(fromState), !bVar6)) {
+        iVar1 = iVar1 / fromState->member->arraySize;
       }
-      iVar5 = param_3->member->bitSize;
-      bVar8 = DDL::DDL_Lookup_IsArrayRoot(param_3);
-      if ((!bVar8) && (bVar8 = DDL::DDL_Lookup_IsEnumArrayRoot(param_3), !bVar8)) {
-        iVar5 = iVar5 / param_3->member->arraySize;
+      iVar4 = toState->member->bitSize;
+      bVar6 = DDL::DDL_Lookup_IsArrayRoot(toState);
+      if ((!bVar6) && (bVar6 = DDL::DDL_Lookup_IsEnumArrayRoot(toState), !bVar6)) {
+        iVar4 = iVar4 / toState->member->arraySize;
       }
-      bVar8 = iVar1 == iVar5;
+      bVar6 = iVar1 == iVar4;
     }
-    ppDVar6 = &param_1->member;
-    if (bVar8) {
-      if ((((((param_1->arrayIndex == -1) && (*ppDVar6 == (DDLMember *)0x0)) &&
-            (param_1->offset == 0)) &&
-           (((param_1->isValid != false && (param_2->buff != (void *)0x0)) &&
-            ((param_3->arrayIndex == -1 &&
-             ((param_3->member == (DDLMember *)0x0 && (param_3->offset == 0)))))))) &&
-          (param_3->isValid != false)) &&
-         ((param_4->buff != (void *)0x0 && (param_2->len == param_4->len)))) {
-        memcpy(param_4->buff,param_2->buff,(longlong)param_4->len);
+    ppDVar5 = &fromState->member;
+    if (bVar6) {
+      if ((((((fromState->arrayIndex == -1) && (*ppDVar5 == (DDLMember *)0x0)) &&
+            (fromState->offset == 0)) &&
+           (((fromState->isValid != false && (fromDDLContext->buff != (void *)0x0)) &&
+            ((toState->arrayIndex == -1 &&
+             ((toState->member == (DDLMember *)0x0 && (toState->offset == 0)))))))) &&
+          (toState->isValid != false)) &&
+         ((toDDLContext->buff != (void *)0x0 && (fromDDLContext->len == toDDLContext->len)))) {
+        memcpy(toDDLContext->buff,fromDDLContext->buff,(longlong)toDDLContext->len);
         return true;
       }
-      iVar1 = (*ppDVar6)->bitSize;
-      bVar8 = DDL::DDL_Lookup_IsArrayRoot(param_1);
-      if ((!bVar8) && (bVar8 = DDL::DDL_Lookup_IsEnumArrayRoot(param_1), !bVar8)) {
-        iVar1 = iVar1 / (*ppDVar6)->arraySize;
+      iVar1 = (*ppDVar5)->bitSize;
+      bVar6 = DDL::DDL_Lookup_IsArrayRoot(fromState);
+      if ((!bVar6) && (bVar6 = DDL::DDL_Lookup_IsEnumArrayRoot(fromState), !bVar6)) {
+        iVar1 = iVar1 / (*ppDVar5)->arraySize;
       }
-      iVar5 = param_1->offset;
-      iVar7 = param_3->offset;
-      uVar4 = iVar1 >> 0x1f & 0x1f;
-      uVar2 = iVar1 + uVar4;
-      iVar3 = (uVar2 & 0x1f) - uVar4;
+      iVar4 = fromState->offset;
+      offset = toState->offset;
+      uVar3 = iVar1 >> 0x1f & 0x1f;
+      uVar2 = iVar1 + uVar3;
+      bitSize = (uVar2 & 0x1f) - uVar3;
       for (iVar1 = (int)uVar2 >> 5; iVar1 != 0; iVar1 = iVar1 + -1) {
-        uVar2 = DDL::DDL_Buffer_ReadBits(param_2,iVar5,0x20,0);
-        DDL::DDL_Buffer_WriteBits(param_4,iVar7,uVar2,0x20,0);
-        iVar5 = iVar5 + 0x20;
-        iVar7 = iVar7 + 0x20;
+        uVar2 = DDL::DDL_Buffer_ReadBits(fromDDLContext,iVar4,0x20,0);
+        DDL::DDL_Buffer_WriteBits(toDDLContext,offset,uVar2,0x20,0);
+        iVar4 = iVar4 + 0x20;
+        offset = offset + 0x20;
       }
-      if (iVar3 != 0) {
-        uVar2 = DDL::DDL_Buffer_ReadBits(param_2,iVar5,iVar3,0);
-        DDL::DDL_Buffer_WriteBits(param_4,iVar7,uVar2,iVar3,0);
+      if (bitSize != 0) {
+        uVar2 = DDL::DDL_Buffer_ReadBits(fromDDLContext,iVar4,bitSize,0);
+        DDL::DDL_Buffer_WriteBits(toDDLContext,offset,uVar2,bitSize,0);
       }
       return true;
     }
@@ -2155,26 +2156,26 @@ bool __cdecl DDL_Copy(DDLState *param_1,DDLContext *param_2,DDLState *param_3,DD
 
 // 143798AF0  DDL_Zero  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1360)
 
-bool __cdecl DDL_Zero(DDLState *param_1,DDLContext *param_2)
+bool __cdecl DDL_Zero(DDLState *state,DDLContext *ddlContext)
 
 {
   int iVar1;
   uint uVar2;
-  int iVar3;
-  uint uVar4;
-  int iVar5;
+  int bitSize;
+  uint uVar3;
+  int offset;
   
-  iVar1 = DDL_StateGetBitSize(param_1);
-  iVar5 = param_1->offset;
-  uVar4 = iVar1 >> 0x1f & 0x1f;
-  uVar2 = iVar1 + uVar4;
-  iVar3 = (uVar2 & 0x1f) - uVar4;
+  iVar1 = DDL_StateGetBitSize(state);
+  offset = state->offset;
+  uVar3 = iVar1 >> 0x1f & 0x1f;
+  uVar2 = iVar1 + uVar3;
+  bitSize = (uVar2 & 0x1f) - uVar3;
   for (iVar1 = (int)uVar2 >> 5; iVar1 != 0; iVar1 = iVar1 + -1) {
-    DDL::DDL_Buffer_WriteBits(param_2,iVar5,0,0x20,0);
-    iVar5 = iVar5 + 0x20;
+    DDL::DDL_Buffer_WriteBits(ddlContext,offset,0,0x20,0);
+    offset = offset + 0x20;
   }
-  if (iVar3 != 0) {
-    DDL::DDL_Buffer_WriteBits(param_2,iVar5,0,iVar3,0);
+  if (bitSize != 0) {
+    DDL::DDL_Buffer_WriteBits(ddlContext,offset,0,bitSize,0);
   }
   return true;
 }
@@ -2182,29 +2183,30 @@ bool __cdecl DDL_Zero(DDLState *param_1,DDLContext *param_2)
 
 // 143796EB0  DDL_IsZero  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1381)
 
-bool __cdecl DDL_IsZero(DDLState *param_1,DDLContext *param_2)
+bool __cdecl DDL_IsZero(DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
+  int bitSize;
+  uint uVar4;
+  int offset;
   
-  iVar2 = DDL_StateGetBitSize(param_1);
-  iVar6 = param_1->offset;
-  uVar5 = iVar2 >> 0x1f & 0x1f;
-  uVar3 = iVar2 + uVar5;
-  iVar4 = (uVar3 & 0x1f) - uVar5;
+  iVar2 = DDL_StateGetBitSize(state);
+  offset = state->offset;
+  uVar4 = iVar2 >> 0x1f & 0x1f;
+  uVar3 = iVar2 + uVar4;
+  bitSize = (uVar3 & 0x1f) - uVar4;
   iVar2 = (int)uVar3 >> 5;
   while (iVar2 != 0) {
     iVar2 = iVar2 + -1;
-    uVar3 = DDL::DDL_Buffer_ReadBits(param_2,iVar6,0x20,0);
+    uVar3 = DDL::DDL_Buffer_ReadBits(ddlContext,offset,0x20,0);
     if (uVar3 != 0) goto LAB_143796f1c;
-    iVar6 = iVar6 + 0x20;
+    offset = offset + 0x20;
   }
-  if ((iVar4 == 0) || (uVar3 = DDL::DDL_Buffer_ReadBits(param_2,iVar6,iVar4,0), uVar3 == 0)) {
+  if ((bitSize == 0) || (uVar3 = DDL::DDL_Buffer_ReadBits(ddlContext,offset,bitSize,0), uVar3 == 0))
+  {
     bVar1 = true;
   }
   else {
@@ -2218,37 +2220,37 @@ LAB_143796f1c:
 // 143796DA0  DDL_IsEqual  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1406)
 
 bool __cdecl
-DDL_IsEqual(DDLState *param_1,DDLContext *param_2,DDLState *param_3,DDLContext *param_4)
+DDL_IsEqual(DDLState *stateA,DDLContext *ddlContextA,DDLState *stateB,DDLContext *ddlContextB)
 
 {
   int iVar1;
   uint uVar2;
-  int iVar3;
-  uint uVar4;
-  int iVar5;
-  int iVar6;
+  int bitSize;
+  uint uVar3;
+  int offset;
+  int offset_00;
   
-  iVar1 = DDL_StateGetBitSize(param_1);
-  iVar6 = param_1->offset;
-  iVar5 = param_3->offset;
-  uVar4 = iVar1 >> 0x1f & 0x1f;
-  uVar2 = iVar1 + uVar4;
-  iVar3 = (uVar2 & 0x1f) - uVar4;
+  iVar1 = DDL_StateGetBitSize(stateA);
+  offset_00 = stateA->offset;
+  offset = stateB->offset;
+  uVar3 = iVar1 >> 0x1f & 0x1f;
+  uVar2 = iVar1 + uVar3;
+  bitSize = (uVar2 & 0x1f) - uVar3;
   iVar1 = (int)uVar2 >> 5;
   while (iVar1 != 0) {
     iVar1 = iVar1 + -1;
-    uVar2 = DDL::DDL_Buffer_ReadBits(param_2,iVar6,0x20,0);
-    uVar4 = DDL::DDL_Buffer_ReadBits(param_4,iVar5,0x20,0);
-    if (uVar2 != uVar4) {
+    uVar2 = DDL::DDL_Buffer_ReadBits(ddlContextA,offset_00,0x20,0);
+    uVar3 = DDL::DDL_Buffer_ReadBits(ddlContextB,offset,0x20,0);
+    if (uVar2 != uVar3) {
       return false;
     }
-    iVar6 = iVar6 + 0x20;
-    iVar5 = iVar5 + 0x20;
+    offset_00 = offset_00 + 0x20;
+    offset = offset + 0x20;
   }
-  if (iVar3 != 0) {
-    uVar2 = DDL::DDL_Buffer_ReadBits(param_2,iVar6,iVar3,0);
-    uVar4 = DDL::DDL_Buffer_ReadBits(param_4,iVar5,iVar3,0);
-    if (uVar2 != uVar4) {
+  if (bitSize != 0) {
+    uVar2 = DDL::DDL_Buffer_ReadBits(ddlContextA,offset_00,bitSize,0);
+    uVar3 = DDL::DDL_Buffer_ReadBits(ddlContextB,offset,bitSize,0);
+    if (uVar2 != uVar3) {
       return false;
     }
   }
@@ -2258,7 +2260,7 @@ DDL_IsEqual(DDLState *param_1,DDLContext *param_2,DDLState *param_3,DDLContext *
 
 // 143796860  DDL_Increment  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1443)
 
-bool __cdecl DDL_Increment(DDLState *param_1,DDLContext *param_2,int param_3)
+bool __cdecl DDL_Increment(DDLState *state,DDLContext *ddlContext,int incVal)
 
 {
   int iVar1;
@@ -2267,10 +2269,10 @@ bool __cdecl DDL_Increment(DDLState *param_1,DDLContext *param_2,int param_3)
   DDLValue DVar4;
   DDLValue local_res20;
   
-  bVar3 = IsBufferValid(param_1,param_2);
+  bVar3 = IsBufferValid(state,ddlContext);
   if (bVar3) {
     bVar3 = false;
-    iVar1 = param_1->member->type;
+    iVar1 = state->member->type;
     if (-1 < iVar1) {
       if (iVar1 < 3) {
         bVar3 = true;
@@ -2278,20 +2280,20 @@ bool __cdecl DDL_Increment(DDLState *param_1,DDLContext *param_2,int param_3)
       else if (iVar1 != 3) {
         return false;
       }
-      DVar4 = DDL_GetValue(param_1,param_2);
+      DVar4 = DDL_GetValue(state,ddlContext);
       iVar1 = DVar4.intValue;
       if (bVar3) {
-        if ((uint)(iVar1 + param_3) <= param_1->member->rangeLimit) {
+        if ((uint)(iVar1 + incVal) <= state->member->rangeLimit) {
 LAB_1437968f2:
           local_res20._4_4_ = (undefined4)((ulonglong)DVar4 >> 0x20);
-          local_res20.intValue = iVar1 + param_3;
-          bVar3 = DDL_SetValue(param_1,param_2,local_res20);
+          local_res20.intValue = iVar1 + incVal;
+          bVar3 = DDL_SetValue(state,ddlContext,local_res20);
           return bVar3;
         }
       }
       else {
-        uVar2 = param_1->member->rangeLimit;
-        if ((iVar1 + param_3 <= (int)uVar2) && ((int)-uVar2 <= iVar1 + param_3)) goto LAB_1437968f2;
+        uVar2 = state->member->rangeLimit;
+        if ((iVar1 + incVal <= (int)uVar2) && ((int)-uVar2 <= iVar1 + incVal)) goto LAB_1437968f2;
       }
     }
   }
@@ -2301,26 +2303,27 @@ LAB_1437968f2:
 
 // 1437980F0  DDL_TransferInit  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1500)
 
-bool __cdecl DDL_TransferInit(DDLTransferQueue *param_1,uchar *param_2,uint param_3,uint param_4)
+bool __cdecl
+DDL_TransferInit(DDLTransferQueue *queue,uchar *buffer,uint bufferSize,uint userDataSize)
 
 {
-  if (((param_1 != (DDLTransferQueue *)0x0) && (param_2 != (uchar *)0x0)) &&
-     (param_4 + 0x10 <= param_3)) {
-    param_1->buffer = param_2;
-    param_1->bufferSize = param_3;
-    param_2[8] = '\0';
-    param_2[9] = '\0';
-    param_2[10] = '\0';
-    param_2[0xb] = '\0';
-    param_2[0xc] = '\0';
-    param_2[0xd] = '\0';
-    param_2[0xe] = '\0';
-    param_2[0xf] = '\0';
-    *(short *)(param_2 + 4) = (short)param_4;
-    param_1->commandCount = 0;
-    param_1->initialized = true;
-    param_1->head = param_1->buffer + (ulonglong)param_4 + 0x10;
-    param_1->cursor = param_1->buffer + (ulonglong)param_4 + 0x10;
+  if (((queue != (DDLTransferQueue *)0x0) && (buffer != (uchar *)0x0)) &&
+     (userDataSize + 0x10 <= bufferSize)) {
+    queue->buffer = buffer;
+    queue->bufferSize = bufferSize;
+    buffer[8] = '\0';
+    buffer[9] = '\0';
+    buffer[10] = '\0';
+    buffer[0xb] = '\0';
+    buffer[0xc] = '\0';
+    buffer[0xd] = '\0';
+    buffer[0xe] = '\0';
+    buffer[0xf] = '\0';
+    *(short *)(buffer + 4) = (short)userDataSize;
+    queue->commandCount = 0;
+    queue->initialized = true;
+    queue->head = queue->buffer + (ulonglong)userDataSize + 0x10;
+    queue->cursor = queue->buffer + (ulonglong)userDataSize + 0x10;
     return true;
   }
   return false;
@@ -2329,19 +2332,19 @@ bool __cdecl DDL_TransferInit(DDLTransferQueue *param_1,uchar *param_2,uint para
 
 // 143798110  DDL_TransferShutdown  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1505)
 
-bool __cdecl DDL_TransferShutdown(DDLTransferQueue *param_1)
+bool __cdecl DDL_TransferShutdown(DDLTransferQueue *queue)
 
 {
-  if (param_1 == (DDLTransferQueue *)0x0) {
+  if (queue == (DDLTransferQueue *)0x0) {
     return false;
   }
-  param_1->buffer = (uchar *)0x0;
-  param_1->cursor = (uchar *)0x0;
-  param_1->head = (uchar *)0x0;
-  param_1->bufferSize = 0;
-  param_1->initialized = false;
-  *(undefined3 *)&param_1->field_0x1d = 0;
-  *(undefined8 *)&param_1->commandCount = 0;
+  queue->buffer = (uchar *)0x0;
+  queue->cursor = (uchar *)0x0;
+  queue->head = (uchar *)0x0;
+  queue->bufferSize = 0;
+  queue->initialized = false;
+  *(undefined3 *)&queue->field_0x1d = 0;
+  *(undefined8 *)&queue->commandCount = 0;
   return true;
 }
 
@@ -2350,7 +2353,7 @@ bool __cdecl DDL_TransferShutdown(DDLTransferQueue *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x00014379d8c3) */
 
-bool __cdecl DDL_TransferEnqueue(DDLTransferQueue *param_1,DDLState *param_2,DDLContext *param_3)
+bool __cdecl DDL_TransferEnqueue(DDLTransferQueue *queue,DDLState *state,DDLContext *context)
 
 {
   ushort uVar1;
@@ -2361,33 +2364,33 @@ bool __cdecl DDL_TransferEnqueue(DDLTransferQueue *param_1,DDLState *param_2,DDL
   int iVar6;
   uint uVar7;
   ulonglong uVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  uchar *puVar13;
-  uchar *puVar12;
+  int bitOffset;
+  uint uVar9;
+  int bitSize;
+  uchar *puVar11;
+  uchar *puVar10;
   
-  if (((param_1->initialized == false) || (param_2 == (DDLState *)0x0)) ||
-     (param_3 == (DDLContext *)0x0)) {
+  if (((queue->initialized == false) || (state == (DDLState *)0x0)) ||
+     (context == (DDLContext *)0x0)) {
 LAB_14379d959:
     bVar2 = false;
   }
   else {
-    iVar9 = param_2->offset;
-    uVar4 = (longlong)param_2->member->bitSize / (longlong)param_2->member->arraySize;
-    piVar5 = (int *)param_1->head;
+    bitOffset = state->offset;
+    uVar4 = (longlong)state->member->bitSize / (longlong)state->member->arraySize;
+    piVar5 = (int *)queue->head;
     uVar8 = uVar4 & 0xffffffff;
     uVar3 = (uint)(uVar4 >> 3) & 0x1fffffff;
     if ((uVar4 & 7) != 0) {
       uVar3 = uVar3 + 1;
     }
-    puVar13 = (uchar *)0x0;
+    puVar11 = (uchar *)0x0;
     uVar7 = (uint)uVar4;
-    puVar12 = puVar13;
-    if (param_1->commandCount != 0) {
+    puVar10 = puVar11;
+    if (queue->commandCount != 0) {
       do {
         uVar1 = *(ushort *)(piVar5 + 1);
-        if (*piVar5 == iVar9) {
+        if (*piVar5 == bitOffset) {
           if (uVar1 != uVar7) goto LAB_14379d959;
           break;
         }
@@ -2395,38 +2398,38 @@ LAB_14379d959:
         if ((uVar1 & 7) != 0) {
           uVar4 = (ulonglong)((uVar1 >> 3) + 1);
         }
-        uVar10 = (int)puVar12 + 1;
-        puVar12 = (uchar *)(ulonglong)uVar10;
+        uVar9 = (int)puVar10 + 1;
+        puVar10 = (uchar *)(ulonglong)uVar9;
         piVar5 = (int *)((longlong)piVar5 + uVar4 + 8);
-      } while (uVar10 < param_1->commandCount);
+      } while (uVar9 < queue->commandCount);
     }
-    if (piVar5 == (int *)param_1->cursor) {
-      if ((ulonglong)(longlong)param_1->bufferSize <=
-          ((ulonglong)(uVar3 + 8) - (longlong)param_1->buffer) + (longlong)param_1->cursor)
+    if (piVar5 == (int *)queue->cursor) {
+      if ((ulonglong)(longlong)queue->bufferSize <=
+          ((ulonglong)(uVar3 + 8) - (longlong)queue->buffer) + (longlong)queue->cursor)
       goto LAB_14379d959;
-      *piVar5 = iVar9;
+      *piVar5 = bitOffset;
       *(short *)(piVar5 + 1) = (short)uVar8;
-      param_1->cursor = param_1->cursor + (uVar3 + 8);
-      param_1->commandCount = param_1->commandCount + 1;
+      queue->cursor = queue->cursor + (uVar3 + 8);
+      queue->commandCount = queue->commandCount + 1;
     }
     piVar5 = piVar5 + 2;
     while (0 < (int)uVar7) {
       iVar6 = (int)uVar8;
-      iVar11 = 8;
+      bitSize = 8;
       if (iVar6 < 9) {
-        iVar11 = iVar6;
+        bitSize = iVar6;
       }
-      uVar3 = DDL_GetBits(param_3,iVar9,iVar11);
+      uVar3 = DDL_GetBits(context,bitOffset,bitSize);
       uVar7 = iVar6 - 8;
       uVar8 = (ulonglong)uVar7;
       *(char *)piVar5 = (char)uVar3;
-      iVar9 = iVar9 + 8;
+      bitOffset = bitOffset + 8;
       piVar5 = (int *)((longlong)piVar5 + 1);
     }
-    if (param_1->initialized != false) {
-      puVar13 = param_1->buffer;
+    if (queue->initialized != false) {
+      puVar11 = queue->buffer;
     }
-    *(int *)(puVar13 + 0xc) = *(int *)(puVar13 + 0xc) + 1;
+    *(int *)(puVar11 + 0xc) = *(int *)(puVar11 + 0xc) + 1;
     bVar2 = true;
   }
   return bVar2;
@@ -2435,13 +2438,13 @@ LAB_14379d959:
 
 // 1437980C0  DDL_TransferClear  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1515)
 
-void __cdecl DDL_TransferClear(DDLTransferQueue *param_1)
+void __cdecl DDL_TransferClear(DDLTransferQueue *queue)
 
 {
   uchar *puVar1;
   
-  if (param_1->initialized != false) {
-    puVar1 = param_1->buffer;
+  if (queue->initialized != false) {
+    puVar1 = queue->buffer;
     puVar1[8] = '\0';
     puVar1[9] = '\0';
     puVar1[10] = '\0';
@@ -2450,8 +2453,8 @@ void __cdecl DDL_TransferClear(DDLTransferQueue *param_1)
     puVar1[0xd] = '\0';
     puVar1[0xe] = '\0';
     puVar1[0xf] = '\0';
-    param_1->cursor = param_1->head;
-    param_1->commandCount = 0;
+    queue->cursor = queue->head;
+    queue->commandCount = 0;
   }
   return;
 }
@@ -2460,26 +2463,26 @@ void __cdecl DDL_TransferClear(DDLTransferQueue *param_1)
 // 143798100  DDL_TransferSerialize  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1520)
 
 uchar * __cdecl
-DDL_TransferSerialize(DDLTransferQueue *param_1,void *param_2,uint param_3,ulong64 *param_4)
+DDL_TransferSerialize(DDLTransferQueue *queue,void *userData,uint userDataSize,ulong64 *outSize)
 
 {
   uchar *puVar1;
   uint uVar2;
   ulong64 uVar3;
   
-  if ((param_1->initialized != false) && (param_1->commandCount != 0)) {
-    puVar1 = param_1->buffer;
-    if (*(ushort *)(puVar1 + 4) != param_3) {
+  if ((queue->initialized != false) && (queue->commandCount != 0)) {
+    puVar1 = queue->buffer;
+    if (*(ushort *)(puVar1 + 4) != userDataSize) {
       return (uchar *)0x0;
     }
-    memcpy(puVar1 + 0x10,param_2,(ulonglong)param_3);
-    uVar3 = (longlong)param_1->cursor - (longlong)param_1->buffer;
-    *param_4 = uVar3;
-    uVar2 = DDL::DDL_BlockChecksum32(param_1->buffer + 0x10,(int)uVar3 + -0x10,0);
+    memcpy(puVar1 + 0x10,userData,(ulonglong)userDataSize);
+    uVar3 = (longlong)queue->cursor - (longlong)queue->buffer;
+    *outSize = uVar3;
+    uVar2 = DDL::DDL_BlockChecksum32(queue->buffer + 0x10,(int)uVar3 + -0x10,0);
     *(uint *)(puVar1 + 8) = uVar2;
-    return param_1->buffer;
+    return queue->buffer;
   }
-  *param_4 = 0;
+  *outSize = 0;
   return (uchar *)0x0;
 }
 
@@ -2487,7 +2490,7 @@ DDL_TransferSerialize(DDLTransferQueue *param_1,void *param_2,uint param_3,ulong
 // 1437980D0  DDL_TransferDeserialize  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1525)
 
 bool __cdecl
-DDL_TransferDeserialize(uchar *param_1,ulong64 param_2,DDLContext *param_3,void *param_4)
+DDL_TransferDeserialize(uchar *buffer,ulong64 len,DDLContext *ddlContext,void *outHeader)
 
 {
   ushort *puVar1;
@@ -2495,50 +2498,50 @@ DDL_TransferDeserialize(uchar *param_1,ulong64 param_2,DDLContext *param_3,void 
   bool bVar3;
   ulonglong uVar4;
   uint uVar5;
-  int iVar6;
-  longlong lVar7;
-  int *piVar8;
-  uint uVar9;
+  int bitOffset;
+  longlong lVar6;
+  int *piVar7;
+  uint bitSize;
   int *_Src;
-  uint uVar10;
+  uint uVar8;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
 LAB_14379d7dd:
     bVar3 = false;
   }
   else {
-    uVar2 = *(ushort *)(param_1 + 4);
+    uVar2 = *(ushort *)(buffer + 4);
     uVar4 = (ulonglong)uVar2;
-    _Src = (int *)(param_1 + 0x10);
+    _Src = (int *)(buffer + 0x10);
     if (uVar2 != 0) {
-      memcpy(param_4,_Src,(ulonglong)uVar2);
-      uVar4 = (ulonglong)*(ushort *)(param_1 + 4);
+      memcpy(outHeader,_Src,(ulonglong)uVar2);
+      uVar4 = (ulonglong)*(ushort *)(buffer + 4);
       _Src = (int *)((longlong)_Src + uVar4);
     }
-    uVar10 = 0;
-    lVar7 = (param_2 - uVar4) + -0x10;
-    while (lVar7 != 0) {
-      uVar10 = uVar10 + 1;
-      if (*(uint *)(param_1 + 0xc) < uVar10) goto LAB_14379d7dd;
+    uVar8 = 0;
+    lVar6 = (len - uVar4) + -0x10;
+    while (lVar6 != 0) {
+      uVar8 = uVar8 + 1;
+      if (*(uint *)(buffer + 0xc) < uVar8) goto LAB_14379d7dd;
       puVar1 = (ushort *)(_Src + 1);
       uVar5 = (uint)*puVar1;
-      piVar8 = _Src + 2;
-      iVar6 = *_Src;
-      lVar7 = lVar7 + -8;
-      _Src = piVar8;
+      piVar7 = _Src + 2;
+      bitOffset = *_Src;
+      lVar6 = lVar6 + -8;
+      _Src = piVar7;
       if (*puVar1 != 0) {
         do {
-          uVar9 = 8;
+          bitSize = 8;
           if ((int)uVar5 < 9) {
-            uVar9 = uVar5;
+            bitSize = uVar5;
           }
-          bVar3 = DDL_SetBits(param_3,iVar6,uVar9,(int)(char)(uchar)*piVar8);
+          bVar3 = DDL_SetBits(ddlContext,bitOffset,bitSize,(int)(char)(uchar)*piVar7);
           if (!bVar3) goto LAB_14379d7dd;
-          piVar8 = (int *)((longlong)piVar8 + 1);
+          piVar7 = (int *)((longlong)piVar7 + 1);
           uVar5 = uVar5 - 8;
-          iVar6 = iVar6 + 8;
-          lVar7 = lVar7 + -1;
-          _Src = piVar8;
+          bitOffset = bitOffset + 8;
+          lVar6 = lVar6 + -1;
+          _Src = piVar7;
         } while (0 < (int)uVar5);
       }
     }
@@ -2550,19 +2553,21 @@ LAB_14379d7dd:
 
 // 143795BA0  DDL_ForceConvert  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1532)
 
-bool __cdecl DDL_ForceConvert(DDLContext *param_1,DDLDef *param_2,void *param_3,int param_4)
+bool __cdecl
+DDL_ForceConvert(DDLContext *ddlContext,DDLDef *toDef,void *scratchBuff,int scratchBuffSize)
 
 {
   bool bVar1;
   bool bVar2;
   
-  bVar1 = param_1->obfuscated;
+  bVar1 = ddlContext->obfuscated;
   if (bVar1 != false) {
-    DDL::DDL_Buffer_LocallyUnObfuscate(param_1,param_1->buff,param_1->len);
+    DDL::DDL_Buffer_LocallyUnObfuscate(ddlContext,ddlContext->buff,ddlContext->len);
   }
-  bVar2 = DDL::DDL_Convert(param_1,param_2,param_3,param_4);
+  bVar2 = DDL::DDL_Convert(ddlContext,toDef,scratchBuff,scratchBuffSize);
   if (bVar1 != false) {
-    DDL::DDL_Buffer_LocallyObfuscate(param_1,param_1->buff,param_1->len,param_1->randomInt);
+    DDL::DDL_Buffer_LocallyObfuscate
+              (ddlContext,ddlContext->buff,ddlContext->len,ddlContext->randomInt);
   }
   return bVar2;
 }
@@ -2584,10 +2589,10 @@ DDLState * __cdecl DDL_GetRootState(DDLState *__return_storage_ptr__,DDLDef *par
 
 // 143795C90  DDL_GetBufferSize  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1561)
 
-int __cdecl DDL_GetBufferSize(DDLDef *param_1)
+int __cdecl DDL_GetBufferSize(DDLDef *ddlDef)
 
 {
-  return param_1->byteSize;
+  return ddlDef->byteSize;
 }
 
 
@@ -2596,7 +2601,7 @@ int __cdecl DDL_GetBufferSize(DDLDef *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-DDLDef * __cdecl DDL_GetDef(char *param_1,int param_2)
+DDLDef * __cdecl DDL_GetDef(char *fileName,int version)
 
 {
   ushort *puVar1;
@@ -2613,11 +2618,11 @@ DDLDef * __cdecl DDL_GetDef(char *param_1,int param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  pDVar7 = DDL::DDL_GetAsset(param_1);
+  pDVar7 = DDL::DDL_GetAsset(fileName);
   pDVar8 = (DDLDef *)0x0;
   if (pDVar7 != (DDLFile *)0x0) {
     pDVar8 = pDVar7->ddlDef;
-    if (param_2 == 0) {
+    if (version == 0) {
       if (pDVar8 != (DDLDef *)0x0) {
         pDVar9 = pDVar8->next;
         while (pDVar3 = pDVar8, pDVar8 = pDVar3, pDVar9 != (DDLDef *)0x0) {
@@ -2633,21 +2638,21 @@ DDLDef * __cdecl DDL_GetDef(char *param_1,int param_2)
     }
     else {
       for (; pDVar8 != (DDLDef *)0x0; pDVar8 = pDVar8->next) {
-        if ((uint)pDVar8->version == param_2) {
+        if ((uint)pDVar8->version == version) {
           return pDVar8;
         }
       }
       pDVar9 = (DDLDef *)0x0;
-      iVar5 = DDL::DDL_strlen(param_1);
+      iVar5 = DDL::DDL_strlen(fileName);
       iVar6 = DDL::DDL_strlen(".ddl");
-      DDL::DDL_strncpy(local_118,0x100,param_1,(longlong)(iVar5 - iVar6));
+      DDL::DDL_strncpy(local_118,0x100,fileName,(longlong)(iVar5 - iVar6));
       DDL::DDL_strcat(local_118,0x100,"_archive.ddl");
       bVar4 = DDL::DDL_DoesAssetExist(local_118);
       pDVar8 = pDVar9;
       if ((bVar4) && (pDVar7 = DDL::DDL_GetAsset(local_118), pDVar7 != (DDLFile *)0x0)) {
         for (pDVar3 = pDVar7->ddlDef;
             (pDVar8 = pDVar9, pDVar3 != (DDLDef *)0x0 &&
-            (pDVar8 = pDVar3, (uint)pDVar3->version != param_2)); pDVar3 = pDVar3->next) {
+            (pDVar8 = pDVar3, (uint)pDVar3->version != version)); pDVar3 = pDVar3->next) {
         }
       }
     }
@@ -2658,7 +2663,7 @@ DDLDef * __cdecl DDL_GetDef(char *param_1,int param_2)
 
 // 143796F70  DDL_LocallyObfuscate  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1633)
 
-void __cdecl DDL_LocallyObfuscate(DDLContext *param_1,uchar *param_2,uint param_3,uint param_4)
+void __cdecl DDL_LocallyObfuscate(DDLContext *ddlContext,uchar *start,uint size,uint randomInt)
 
 {
   int iVar1;
@@ -2666,24 +2671,24 @@ void __cdecl DDL_LocallyObfuscate(DDLContext *param_1,uchar *param_2,uint param_
   uint uVar3;
   ulonglong uVar4;
   
-  if (((param_1->obfuscated == false) && (param_2 == param_1->buff)) &&
-     (param_2 + param_3 == (uchar *)((longlong)param_1->buff + (longlong)param_1->len))) {
-    param_1->randomInt = param_4;
-    iVar1 = DDL::DDL_Header_GetBitSize(param_1->def);
+  if (((ddlContext->obfuscated == false) && (start == ddlContext->buff)) &&
+     (start + size == (uchar *)((longlong)ddlContext->buff + (longlong)ddlContext->len))) {
+    ddlContext->randomInt = randomInt;
+    iVar1 = DDL::DDL_Header_GetBitSize(ddlContext->def);
     iVar1 = (int)(iVar1 + (iVar1 >> 0x1f & 7U)) >> 3;
-    uVar3 = param_3 - iVar1;
+    uVar3 = size - iVar1;
     if (0 < (int)uVar3) {
-      pbVar2 = param_2 + iVar1;
+      pbVar2 = start + iVar1;
       uVar4 = (ulonglong)uVar3;
       do {
-        uVar3 = param_1->randomInt ^ (uint)pbVar2;
+        uVar3 = ddlContext->randomInt ^ (uint)pbVar2;
         iVar1 = (uVar3 + 6) * uVar3;
         *pbVar2 = (byte)((uint)iVar1 >> 8) ^ *pbVar2 ^ (byte)iVar1;
         pbVar2 = pbVar2 + 1;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    param_1->obfuscated = true;
+    ddlContext->obfuscated = true;
   }
   return;
 }
@@ -2691,7 +2696,7 @@ void __cdecl DDL_LocallyObfuscate(DDLContext *param_1,uchar *param_2,uint param_
 
 // 143796F90  DDL_LocallyUnObfuscate  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_api.cpp:1638)
 
-void __cdecl DDL_LocallyUnObfuscate(DDLContext *param_1,uchar *param_2,uint param_3)
+void __cdecl DDL_LocallyUnObfuscate(DDLContext *ddlContext,uchar *start,uint size)
 
 {
   int iVar1;
@@ -2699,23 +2704,23 @@ void __cdecl DDL_LocallyUnObfuscate(DDLContext *param_1,uchar *param_2,uint para
   uint uVar3;
   ulonglong uVar4;
   
-  if (((param_1->obfuscated != false) && (param_2 == param_1->buff)) &&
-     (param_2 + param_3 == (uchar *)((longlong)param_1->buff + (longlong)param_1->len))) {
-    iVar1 = DDL::DDL_Header_GetBitSize(param_1->def);
+  if (((ddlContext->obfuscated != false) && (start == ddlContext->buff)) &&
+     (start + size == (uchar *)((longlong)ddlContext->buff + (longlong)ddlContext->len))) {
+    iVar1 = DDL::DDL_Header_GetBitSize(ddlContext->def);
     iVar1 = (int)(iVar1 + (iVar1 >> 0x1f & 7U)) >> 3;
-    uVar3 = param_3 - iVar1;
+    uVar3 = size - iVar1;
     if (0 < (int)uVar3) {
-      pbVar2 = param_2 + iVar1;
+      pbVar2 = start + iVar1;
       uVar4 = (ulonglong)uVar3;
       do {
-        uVar3 = param_1->randomInt ^ (uint)pbVar2;
+        uVar3 = ddlContext->randomInt ^ (uint)pbVar2;
         iVar1 = (uVar3 + 6) * uVar3;
         *pbVar2 = (byte)((uint)iVar1 >> 8) ^ *pbVar2 ^ (byte)iVar1;
         pbVar2 = pbVar2 + 1;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    param_1->obfuscated = false;
+    ddlContext->obfuscated = false;
   }
   return;
 }
@@ -2725,10 +2730,10 @@ void __cdecl DDL_LocallyUnObfuscate(DDLContext *param_1,uchar *param_2,uint para
 
 void __cdecl
 DDL_LocallyObfuscateRange
-          (DDLContext *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5)
+          (DDLContext *ddlContext,uchar *start,uint size,uchar *rangeStart,uint rangeSize)
 
 {
-  DDL::DDL_Buffer_CommonObfuscateRange(param_1,param_2,param_3,param_4,param_5,true);
+  DDL::DDL_Buffer_CommonObfuscateRange(ddlContext,start,size,rangeStart,rangeSize,true);
   return;
 }
 
@@ -2737,10 +2742,10 @@ DDL_LocallyObfuscateRange
 
 void __cdecl
 DDL_LocallyUnObfuscateRange
-          (DDLContext *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5)
+          (DDLContext *ddlContext,uchar *start,uint size,uchar *rangeStart,uint rangeSize)
 
 {
-  DDL::DDL_Buffer_CommonObfuscateRange(param_1,param_2,param_3,param_4,param_5,false);
+  DDL::DDL_Buffer_CommonObfuscateRange(ddlContext,start,size,rangeStart,rangeSize,false);
   return;
 }
 
@@ -2749,8 +2754,8 @@ DDL_LocallyUnObfuscateRange
 
 void __cdecl
 DDL_LocallyUnObfuscateRangeIntoDest
-          (uchar *param_1,DDLContext *param_2,uchar *param_3,uint param_4,uchar *param_5,
-          uint param_6)
+          (uchar *dest,DDLContext *ddlContext,uchar *start,uint size,uchar *rangeStart,
+          uint rangeSize)
 
 {
   byte bVar1;
@@ -2762,23 +2767,23 @@ DDL_LocallyUnObfuscateRangeIntoDest
   ulonglong uVar7;
   uint uVar8;
   
-  if ((((param_2->obfuscated != false) && (puVar2 = param_2->buff, param_3 == puVar2)) &&
-      (param_3 + param_4 == puVar2 + param_2->len)) &&
-     ((puVar2 <= param_5 && (param_5 + param_6 <= puVar2 + param_2->len)))) {
-    iVar3 = DDL::DDL_Header_GetBitSize(param_2->def);
-    uVar8 = (int)param_5 - (int)puVar2;
+  if ((((ddlContext->obfuscated != false) && (puVar2 = ddlContext->buff, start == puVar2)) &&
+      (start + size == puVar2 + ddlContext->len)) &&
+     ((puVar2 <= rangeStart && (rangeStart + rangeSize <= puVar2 + ddlContext->len)))) {
+    iVar3 = DDL::DDL_Header_GetBitSize(ddlContext->def);
+    uVar8 = (int)rangeStart - (int)puVar2;
     uVar5 = 0;
-    if (param_5 < puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) {
-      uVar5 = (int)(puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) - (int)param_5;
-      memcpy(param_1,param_3 + uVar8,(ulonglong)uVar5);
+    if (rangeStart < puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) {
+      uVar5 = (int)(puVar2 + ((int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3)) - (int)rangeStart;
+      memcpy(dest,start + uVar8,(ulonglong)uVar5);
       uVar8 = uVar8 + uVar5;
     }
-    if (0 < (int)(param_6 - uVar5)) {
-      pbVar4 = param_3 + uVar8;
-      uVar7 = (ulonglong)(param_6 - uVar5);
-      pbVar6 = param_1 + uVar5;
+    if (0 < (int)(rangeSize - uVar5)) {
+      pbVar4 = start + uVar8;
+      uVar7 = (ulonglong)(rangeSize - uVar5);
+      pbVar6 = dest + uVar5;
       do {
-        uVar5 = param_2->randomInt ^ (uint)pbVar4;
+        uVar5 = ddlContext->randomInt ^ (uint)pbVar4;
         iVar3 = (uVar5 + 6) * uVar5;
         bVar1 = *pbVar4;
         pbVar4 = pbVar4 + 1;

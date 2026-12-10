@@ -13,7 +13,7 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this)
 
 // 143579280  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:31)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONType param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONType type)
 
 {
   bdJSONObject *this_00;
@@ -21,11 +21,11 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONType p
   bdJSONArray *this_01;
   bdString *this_02;
   
-  this->m_type = param_1;
+  this->m_type = type;
   pbVar1 = (bdJSONObject *)0x0;
   (this->field1_0x8).m_string = (bdString *)0x0;
-  if (0 < (int)param_1) {
-    if ((int)param_1 < 4) {
+  if (0 < (int)type) {
+    if ((int)type < 4) {
       this_02 = bdMemory::allocate(8);
       if (this_02 != (bdString *)0x0) {
         pbVar1 = (bdJSONObject *)bdString::bdString(this_02);
@@ -33,7 +33,7 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONType p
       (this->field1_0x8).m_string = (bdString *)pbVar1;
     }
     else {
-      if (param_1 == BD_JSON_ARRAY) {
+      if (type == BD_JSON_ARRAY) {
         this_01 = bdMemory::allocate(0x10);
         if (this_01 != (bdJSONArray *)0x0) {
           pbVar1 = (bdJSONObject *)bdJSONArray::bdJSONArray(this_01);
@@ -41,7 +41,7 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONType p
         (this->field1_0x8).m_string = (bdString *)pbVar1;
         return this;
       }
-      if (param_1 == BD_JSON_OBJECT) {
+      if (type == BD_JSON_OBJECT) {
         this_00 = bdMemory::allocate(0x20);
         if (this_00 != (bdJSONObject *)0x0) {
           pbVar1 = bdJSONObject::bdJSONObject(this_00);
@@ -57,20 +57,20 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONType p
 
 // 1435794F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonarray.h:35)
 
-void __cdecl bdJSONArray::operator_delete(void *param_1)
+void __cdecl bdJSONArray::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143579510  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.h:36)
 
-void __cdecl bdJSONObject::operator_delete(void *param_1)
+void __cdecl bdJSONObject::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -100,10 +100,10 @@ void __thiscall bdJSONValue::~bdJSONValue(bdJSONValue *this)
 
 // 143579530  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.h:53)
 
-void __cdecl bdString::operator_delete(void *param_1)
+void __cdecl bdString::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -160,46 +160,46 @@ LAB_14357a09e:
 
 // 143579190  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:84)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,uint param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,uint number)
 
 {
   this->m_type = BD_JSON_NULL;
   (this->field1_0x8).m_string = (bdString *)0x0;
-  assignNumber(this,(ulonglong)param_1);
+  assignNumber(this,(ulonglong)number);
   return this;
 }
 
 
 // 1435793C0  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:91)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,ulong64 param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,ulong64 number)
 
 {
   this->m_type = BD_JSON_NUMBER;
   (this->field1_0x8).m_string = (bdString *)0x0;
-  assignNumber(this,param_1);
+  assignNumber(this,number);
   return this;
 }
 
 
 // 143579760  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:96)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,uint param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,uint number)
 
 {
   cleanup(this);
-  assignNumber(this,(ulonglong)param_1);
+  assignNumber(this,(ulonglong)number);
   return this;
 }
 
 
 // 1435798A0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:101)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,ulong64 param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,ulong64 number)
 
 {
   cleanup(this);
-  assignNumber(this,param_1);
+  assignNumber(this,number);
   return this;
 }
 
@@ -209,7 +209,7 @@ bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,ulong64 param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,ulong64 param_1)
+bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,ulong64 number)
 
 {
   int iVar1;
@@ -239,46 +239,46 @@ bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,ulong64 param_1)
 
 // 143579720  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:122)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,int param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,int number)
 
 {
   cleanup(this);
-  assignNumber(this,(longlong)param_1);
+  assignNumber(this,(longlong)number);
   return this;
 }
 
 
 // 143579150  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:129)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,int param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,int number)
 
 {
   this->m_type = BD_JSON_NUMBER;
   (this->field1_0x8).m_string = (bdString *)0x0;
-  assignNumber(this,(longlong)param_1);
+  assignNumber(this,(longlong)number);
   return this;
 }
 
 
 // 143579390  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:136)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,long64 param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,long64 number)
 
 {
   this->m_type = BD_JSON_NUMBER;
   (this->field1_0x8).m_string = (bdString *)0x0;
-  assignNumber(this,param_1);
+  assignNumber(this,number);
   return this;
 }
 
 
 // 143579860  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:141)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,long64 param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,long64 number)
 
 {
   cleanup(this);
-  assignNumber(this,param_1);
+  assignNumber(this,number);
   return this;
 }
 
@@ -288,7 +288,7 @@ bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,long64 param_1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,long64 param_1)
+bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,long64 number)
 
 {
   int iVar1;
@@ -318,23 +318,23 @@ bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,long64 param_1)
 
 // 1435791C0  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:164)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,double param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,double number)
 
 {
   this->m_type = BD_JSON_NUMBER;
   (this->field1_0x8).m_string = (bdString *)0x0;
-  assignNumber(this,param_1);
+  assignNumber(this,number);
   return this;
 }
 
 
 // 1435797A0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:169)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,double param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,double number)
 
 {
   cleanup(this);
-  assignNumber(this,param_1);
+  assignNumber(this,number);
   return this;
 }
 
@@ -344,7 +344,7 @@ bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,double param_1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,double param_1)
+bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,double number)
 
 {
   int iVar1;
@@ -374,23 +374,23 @@ bool __thiscall bdJSONValue::assignNumber(bdJSONValue *this,double param_1)
 
 // 1435793F0  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:192)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bool param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bool boolean)
 
 {
   bdString *this_00;
   bdString *pbVar1;
-  char *pcVar2;
+  char *str;
   
   this->m_type = BD_JSON_BOOLEAN;
   pbVar1 = (bdString *)0x0;
   (this->field1_0x8).m_string = (bdString *)0x0;
   this_00 = bdMemory::allocate(8);
   if (this_00 != (bdString *)0x0) {
-    pcVar2 = "false";
-    if (param_1) {
-      pcVar2 = "true";
+    str = "false";
+    if (boolean) {
+      str = "true";
     }
-    pbVar1 = bdString::bdString(this_00,pcVar2);
+    pbVar1 = bdString::bdString(this_00,str);
   }
   (this->field1_0x8).m_string = pbVar1;
   return this;
@@ -399,23 +399,23 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bool param_1
 
 // 1435798E0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:197)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bool param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bool boolean)
 
 {
   bdString *this_00;
   bdString *pbVar1;
-  char *pcVar2;
+  char *str;
   
   cleanup(this);
   this->m_type = BD_JSON_BOOLEAN;
   this_00 = bdMemory::allocate(8);
   pbVar1 = (bdString *)0x0;
   if (this_00 != (bdString *)0x0) {
-    pcVar2 = "false";
-    if (param_1) {
-      pcVar2 = "true";
+    str = "false";
+    if (boolean) {
+      str = "true";
     }
-    pbVar1 = bdString::bdString(this_00,pcVar2);
+    pbVar1 = bdString::bdString(this_00,str);
   }
   (this->field1_0x8).m_string = pbVar1;
   return this;
@@ -424,7 +424,7 @@ bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bool param_1)
 
 // 143579090  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:208)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdString *param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdString *str)
 
 {
   bdString *this_00;
@@ -436,11 +436,11 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdString *pa
   (this->field1_0x8).m_string = (bdString *)0x0;
   this_00 = bdMemory::allocate(8);
   if (this_00 != (bdString *)0x0) {
-    pcVar1 = bdString::getBuffer(param_1);
+    pcVar1 = bdString::getBuffer(str);
     pbVar2 = bdString::bdString(this_00,pcVar1);
   }
   (this->field1_0x8).m_string = pbVar2;
-  pcVar1 = bdString::getBuffer(param_1);
+  pcVar1 = bdString::getBuffer(str);
   bdJSONUtility::escapeString(pcVar1,(char *)0x0,0,false);
   return this;
 }
@@ -448,7 +448,7 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdString *pa
 
 // 143579670  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:215)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bdString *param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bdString *str)
 
 {
   bdString *this_00;
@@ -460,11 +460,11 @@ bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bdString *para
   this_00 = bdMemory::allocate(8);
   pbVar2 = (bdString *)0x0;
   if (this_00 != (bdString *)0x0) {
-    pcVar1 = bdString::getBuffer(param_1);
+    pcVar1 = bdString::getBuffer(str);
     pbVar2 = bdString::bdString(this_00,pcVar1);
   }
   (this->field1_0x8).m_string = pbVar2;
-  pcVar1 = bdString::getBuffer(param_1);
+  pcVar1 = bdString::getBuffer(str);
   bdJSONUtility::escapeString(pcVar1,(char *)0x0,0,false);
   return this;
 }
@@ -472,7 +472,7 @@ bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bdString *para
 
 // 1435791F0  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:228)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,char *param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,char *str)
 
 {
   bdString *this_00;
@@ -483,17 +483,17 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,char *param_
   this->m_type = BD_JSON_STRING;
   this_00 = bdMemory::allocate(8);
   if (this_00 != (bdString *)0x0) {
-    pbVar1 = bdString::bdString(this_00,param_1);
+    pbVar1 = bdString::bdString(this_00,str);
   }
   (this->field1_0x8).m_string = pbVar1;
-  bdJSONUtility::escapeString(param_1,(char *)0x0,0,false);
+  bdJSONUtility::escapeString(str,(char *)0x0,0,false);
   return this;
 }
 
 
 // 1435797E0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:236)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,char *param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,char *str)
 
 {
   bdString *this_00;
@@ -504,17 +504,17 @@ bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,char *param_1)
   this_00 = bdMemory::allocate(8);
   pbVar1 = (bdString *)0x0;
   if (this_00 != (bdString *)0x0) {
-    pbVar1 = bdString::bdString(this_00,param_1);
+    pbVar1 = bdString::bdString(this_00,str);
   }
   (this->field1_0x8).m_string = pbVar1;
-  bdJSONUtility::escapeString(param_1,(char *)0x0,0,false);
+  bdJSONUtility::escapeString(str,(char *)0x0,0,false);
   return this;
 }
 
 
 // 143579010  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:249)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONObject *param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONObject *object)
 
 {
   bdJSONObject *this_00;
@@ -525,7 +525,7 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONObject
   this->m_type = BD_JSON_OBJECT;
   this_00 = bdMemory::allocate(0x20);
   if (this_00 != (bdJSONObject *)0x0) {
-    pbVar1 = bdJSONObject::bdJSONObject(this_00,param_1);
+    pbVar1 = bdJSONObject::bdJSONObject(this_00,object);
   }
   (this->field1_0x8).m_string = (bdString *)pbVar1;
   return this;
@@ -534,7 +534,7 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONObject
 
 // 143578F90  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:258)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONArray *param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONArray *array)
 
 {
   bdJSONArray *this_00;
@@ -545,7 +545,7 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONArray 
   this->m_type = BD_JSON_ARRAY;
   this_00 = bdMemory::allocate(0x10);
   if (this_00 != (bdJSONArray *)0x0) {
-    pbVar1 = bdJSONArray::bdJSONArray(this_00,param_1);
+    pbVar1 = bdJSONArray::bdJSONArray(this_00,array);
   }
   (this->field1_0x8).m_string = (bdString *)pbVar1;
   return this;
@@ -554,44 +554,44 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONArray 
 
 // 143578E60  bdJSONValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:267)
 
-bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONValue *param_1)
+bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONValue *other)
 
 {
   bdJSONType bVar1;
   bdString *this_00;
-  char *pcVar2;
-  bdJSONObject *pbVar3;
+  char *str;
+  bdJSONObject *pbVar2;
   bdJSONObject *this_01;
   bdJSONArray *this_02;
-  bdJSONArray *pbVar4;
+  bdJSONArray *other_00;
   
-  this->m_type = param_1->m_type;
-  pbVar3 = (bdJSONObject *)0x0;
+  this->m_type = other->m_type;
+  pbVar2 = (bdJSONObject *)0x0;
   (this->field1_0x8).m_string = (bdString *)0x0;
-  bVar1 = param_1->m_type;
+  bVar1 = other->m_type;
   if (bVar1 != BD_JSON_NULL) {
     if (bVar1 == BD_JSON_ARRAY) {
       this_02 = bdMemory::allocate(0x10);
       if (this_02 != (bdJSONArray *)0x0) {
-        pbVar4 = getArray(param_1);
-        pbVar3 = (bdJSONObject *)bdJSONArray::bdJSONArray(this_02,pbVar4);
+        other_00 = getArray(other);
+        pbVar2 = (bdJSONObject *)bdJSONArray::bdJSONArray(this_02,other_00);
       }
     }
     else if (bVar1 == BD_JSON_OBJECT) {
       this_01 = bdMemory::allocate(0x20);
       if (this_01 != (bdJSONObject *)0x0) {
-        pbVar3 = getObject(param_1);
-        pbVar3 = bdJSONObject::bdJSONObject(this_01,pbVar3);
+        pbVar2 = getObject(other);
+        pbVar2 = bdJSONObject::bdJSONObject(this_01,pbVar2);
       }
     }
     else {
       this_00 = bdMemory::allocate(8);
       if (this_00 != (bdString *)0x0) {
-        pcVar2 = bdString::getBuffer((param_1->field1_0x8).m_string);
-        pbVar3 = (bdJSONObject *)bdString::bdString(this_00,pcVar2);
+        str = bdString::getBuffer((other->field1_0x8).m_string);
+        pbVar2 = (bdJSONObject *)bdString::bdString(this_00,str);
       }
     }
-    (this->field1_0x8).m_string = (bdString *)pbVar3;
+    (this->field1_0x8).m_string = (bdString *)pbVar2;
   }
   return this;
 }
@@ -599,48 +599,48 @@ bdJSONValue * __thiscall bdJSONValue::bdJSONValue(bdJSONValue *this,bdJSONValue 
 
 // 143579550  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:285)
 
-bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bdJSONValue *param_1)
+bdJSONValue * __thiscall bdJSONValue::operator=(bdJSONValue *this,bdJSONValue *other)
 
 {
   bdJSONType bVar1;
   bdString *this_00;
-  char *pcVar2;
-  bdJSONObject *pbVar3;
+  char *str;
+  bdJSONObject *pbVar2;
   bdJSONObject *this_01;
   bdJSONArray *this_02;
-  bdJSONArray *pbVar4;
+  bdJSONArray *other_00;
   
-  if (this != param_1) {
+  if (this != other) {
     cleanup(this);
-    bVar1 = param_1->m_type;
+    bVar1 = other->m_type;
     if (bVar1 != BD_JSON_NULL) {
       if (bVar1 == BD_JSON_ARRAY) {
         this_02 = bdMemory::allocate(0x10);
-        pbVar3 = (bdJSONObject *)0x0;
+        pbVar2 = (bdJSONObject *)0x0;
         if (this_02 != (bdJSONArray *)0x0) {
-          pbVar4 = getArray(param_1);
-          pbVar3 = (bdJSONObject *)bdJSONArray::bdJSONArray(this_02,pbVar4);
+          other_00 = getArray(other);
+          pbVar2 = (bdJSONObject *)bdJSONArray::bdJSONArray(this_02,other_00);
         }
       }
       else if (bVar1 == BD_JSON_OBJECT) {
         this_01 = bdMemory::allocate(0x20);
-        pbVar3 = (bdJSONObject *)0x0;
+        pbVar2 = (bdJSONObject *)0x0;
         if (this_01 != (bdJSONObject *)0x0) {
-          pbVar3 = getObject(param_1);
-          pbVar3 = bdJSONObject::bdJSONObject(this_01,pbVar3);
+          pbVar2 = getObject(other);
+          pbVar2 = bdJSONObject::bdJSONObject(this_01,pbVar2);
         }
       }
       else {
         this_00 = bdMemory::allocate(8);
-        pbVar3 = (bdJSONObject *)0x0;
+        pbVar2 = (bdJSONObject *)0x0;
         if (this_00 != (bdString *)0x0) {
-          pcVar2 = bdString::getBuffer((param_1->field1_0x8).m_string);
-          pbVar3 = (bdJSONObject *)bdString::bdString(this_00,pcVar2);
+          str = bdString::getBuffer((other->field1_0x8).m_string);
+          pbVar2 = (bdJSONObject *)bdString::bdString(this_00,str);
         }
       }
-      (this->field1_0x8).m_string = (bdString *)pbVar3;
+      (this->field1_0x8).m_string = (bdString *)pbVar2;
     }
-    this->m_type = param_1->m_type;
+    this->m_type = other->m_type;
   }
   return this;
 }
@@ -703,7 +703,7 @@ bdJSONArray * __thiscall bdJSONValue::getArray(bdJSONValue *this)
 
 // 143579C70  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:341)
 
-bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,char *param_1)
+bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,char *key)
 
 {
   bdJSONValue *pbVar1;
@@ -724,14 +724,14 @@ bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,char *param_1
   if ((this->field1_0x8).m_object == (bdJSONObject *)0x0) {
     return this;
   }
-  pbVar1 = bdJSONObject::operator[]((this->field1_0x8).m_object,param_1);
+  pbVar1 = bdJSONObject::operator[]((this->field1_0x8).m_object,key);
   return pbVar1;
 }
 
 
 // 143579AF0  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:354)
 
-bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,uint param_1)
+bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,uint index)
 
 {
   bdJSONObject *pbVar1;
@@ -753,17 +753,17 @@ bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,uint param_1)
   if (pbVar1 == (bdJSONObject *)0x0) {
     return this;
   }
-  bdHandleAssert(param_1 < (pbVar1->m_map).m_threshold,"rangeCheck(i)",
+  bdHandleAssert(index < (pbVar1->m_map).m_threshold,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdJSONValue>::operator []",0x68,
                  "bdArray<T>::operator[], rangecheck failed");
-  return (bdJSONValue *)((ulonglong)param_1 * 0x10 + *(longlong *)&pbVar1->m_map);
+  return (bdJSONValue *)((ulonglong)index * 0x10 + *(longlong *)&pbVar1->m_map);
 }
 
 
 // 143579970  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:367)
 
-bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,int param_1)
+bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,int index)
 
 {
   bdJSONObject *pbVar1;
@@ -785,17 +785,17 @@ bdJSONValue * __thiscall bdJSONValue::operator[](bdJSONValue *this,int param_1)
   if (pbVar1 == (bdJSONObject *)0x0) {
     return this;
   }
-  bdHandleAssert((uint)param_1 < (pbVar1->m_map).m_threshold,"rangeCheck(i)",
+  bdHandleAssert((uint)index < (pbVar1->m_map).m_threshold,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdJSONValue>::operator []",0x68,
                  "bdArray<T>::operator[], rangecheck failed");
-  return (bdJSONValue *)((ulonglong)(uint)param_1 * 0x10 + *(longlong *)&pbVar1->m_map);
+  return (bdJSONValue *)((ulonglong)(uint)index * 0x10 + *(longlong *)&pbVar1->m_map);
 }
 
 
 // 14357A1E0  getBool  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:373)
 
-bool __thiscall bdJSONValue::getBool(bdJSONValue *this,bool *param_1)
+bool __thiscall bdJSONValue::getBool(bdJSONValue *this,bool *value)
 
 {
   int iVar1;
@@ -805,13 +805,13 @@ bool __thiscall bdJSONValue::getBool(bdJSONValue *this,bool *param_1)
     pcVar2 = bdString::getBuffer((this->field1_0x8).m_string);
     iVar1 = strncmp(pcVar2,"true",4);
     if (iVar1 == 0) {
-      *param_1 = true;
+      *value = true;
       return true;
     }
     pcVar2 = bdString::getBuffer((this->field1_0x8).m_string);
     iVar1 = strncmp(pcVar2,"false",5);
     if (iVar1 == 0) {
-      *param_1 = false;
+      *value = false;
       return true;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONValue",
@@ -824,7 +824,7 @@ bool __thiscall bdJSONValue::getBool(bdJSONValue *this,bool *param_1)
 
 // 14357A390  getInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:397)
 
-bool __thiscall bdJSONValue::getInt32(bdJSONValue *this,int *param_1)
+bool __thiscall bdJSONValue::getInt32(bdJSONValue *this,int *value)
 
 {
   long lVar1;
@@ -839,14 +839,14 @@ bool __thiscall bdJSONValue::getInt32(bdJSONValue *this,int *param_1)
   }
   _Str = bdString::getBuffer((this->field1_0x8).m_string);
   lVar1 = strtol(_Str,(char **)0x0,10);
-  *param_1 = lVar1;
+  *value = lVar1;
   return true;
 }
 
 
 // 14357A750  getUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:413)
 
-bool __thiscall bdJSONValue::getUInt32(bdJSONValue *this,uint *param_1)
+bool __thiscall bdJSONValue::getUInt32(bdJSONValue *this,uint *value)
 
 {
   ulong uVar1;
@@ -861,14 +861,14 @@ bool __thiscall bdJSONValue::getUInt32(bdJSONValue *this,uint *param_1)
   }
   _Str = bdString::getBuffer((this->field1_0x8).m_string);
   uVar1 = strtoul(_Str,(char **)0x0,10);
-  *param_1 = uVar1;
+  *value = uVar1;
   return true;
 }
 
 
 // 14357A450  getInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:429)
 
-bool __thiscall bdJSONValue::getInt64(bdJSONValue *this,long64 *param_1)
+bool __thiscall bdJSONValue::getInt64(bdJSONValue *this,long64 *value)
 
 {
   char *_String;
@@ -883,14 +883,14 @@ bool __thiscall bdJSONValue::getInt64(bdJSONValue *this,long64 *param_1)
   }
   _String = bdString::getBuffer((this->field1_0x8).m_string);
   lVar1 = _strtoi64(_String,(char **)0x0,10);
-  *param_1 = lVar1;
+  *value = lVar1;
   return true;
 }
 
 
 // 14357A810  getUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:445)
 
-bool __thiscall bdJSONValue::getUInt64(bdJSONValue *this,ulong64 *param_1)
+bool __thiscall bdJSONValue::getUInt64(bdJSONValue *this,ulong64 *value)
 
 {
   char *_String;
@@ -905,14 +905,14 @@ bool __thiscall bdJSONValue::getUInt64(bdJSONValue *this,ulong64 *param_1)
   }
   _String = bdString::getBuffer((this->field1_0x8).m_string);
   uVar1 = _strtoui64(_String,(char **)0x0,10);
-  *param_1 = uVar1;
+  *value = uVar1;
   return true;
 }
 
 
 // 14357A2E0  getFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:461)
 
-bool __thiscall bdJSONValue::getFloat64(bdJSONValue *this,double *param_1)
+bool __thiscall bdJSONValue::getFloat64(bdJSONValue *this,double *value)
 
 {
   char *_Str;
@@ -927,18 +927,18 @@ bool __thiscall bdJSONValue::getFloat64(bdJSONValue *this,double *param_1)
   }
   _Str = bdString::getBuffer((this->field1_0x8).m_string);
   dVar1 = strtod(_Str,(char **)0x0);
-  *param_1 = dVar1;
+  *value = dVar1;
   return true;
 }
 
 
 // 14357A610  getString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:477)
 
-bool __thiscall bdJSONValue::getString(bdJSONValue *this,bdString *param_1)
+bool __thiscall bdJSONValue::getString(bdJSONValue *this,bdString *value)
 
 {
   if (this->m_type == BD_JSON_STRING) {
-    bdString::operator=(param_1,(this->field1_0x8).m_string);
+    bdString::operator=(value,(this->field1_0x8).m_string);
     return true;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONValue",
@@ -971,149 +971,149 @@ bdString * __thiscall bdJSONValue::getString(bdJSONValue *this)
 // 14357B510  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:509)
 // global BD_JSON_CONFIG 1564c4c55 HighGlobal bool (1)
 
-int __thiscall bdJSONValue::serialize(bdJSONValue *this,char *param_1,uint param_2)
+int __thiscall bdJSONValue::serialize(bdJSONValue *this,char *outBuffer,uint outBufferSz)
 
 {
-  ulonglong uVar1;
-  bool bVar2;
-  int iVar3;
-  int iVar4;
-  ulong64 uVar5;
-  bdLogMessageType bVar6;
-  char *pcVar7;
-  char *pcVar8;
-  uint uVar9;
+  ulonglong maxlen;
+  bool invalidUTF8ReplacePolicy;
+  int iVar1;
+  int iVar2;
+  ulong64 uVar3;
+  bdLogMessageType type;
+  char *pcVar4;
+  char *channel;
+  uint line;
   
-  bVar2 = ::BD_JSON_CONFIG.m_utf8Replace;
-  uVar1 = (ulonglong)param_2;
-  iVar4 = -1;
-  if (param_1 == (char *)0x0) {
+  invalidUTF8ReplacePolicy = ::BD_JSON_CONFIG.m_utf8Replace;
+  maxlen = (ulonglong)outBufferSz;
+  iVar2 = -1;
+  if (outBuffer == (char *)0x0) {
     switch(this->m_type) {
     case BD_JSON_NULL:
-      iVar4 = 4;
+      iVar2 = 4;
       break;
     case BD_JSON_STRING:
-      pcVar7 = bdString::getBuffer((this->field1_0x8).m_string);
-      iVar3 = bdJSONUtility::escapeString(pcVar7,(char *)0x0,0,bVar2);
-      if (iVar3 != -1) {
-        iVar4 = iVar3 + 2;
+      pcVar4 = bdString::getBuffer((this->field1_0x8).m_string);
+      iVar1 = bdJSONUtility::escapeString(pcVar4,(char *)0x0,0,invalidUTF8ReplacePolicy);
+      if (iVar1 != -1) {
+        iVar2 = iVar1 + 2;
       }
       break;
     case BD_JSON_NUMBER:
     case BD_JSON_BOOLEAN:
-      uVar5 = bdString::getLength((this->field1_0x8).m_string);
-      iVar4 = (int)uVar5;
+      uVar3 = bdString::getLength((this->field1_0x8).m_string);
+      iVar2 = (int)uVar3;
       break;
     case BD_JSON_ARRAY:
-      iVar4 = bdJSONArray::serialize((this->field1_0x8).m_array,(char *)0x0,0);
+      iVar2 = bdJSONArray::serialize((this->field1_0x8).m_array,(char *)0x0,0);
       break;
     case BD_JSON_OBJECT:
-      iVar4 = bdJSONObject::serialize((this->field1_0x8).m_object,(char *)0x0,0);
+      iVar2 = bdJSONObject::serialize((this->field1_0x8).m_object,(char *)0x0,0);
       break;
     default:
       bdHandleAssert(false,"\"false\" && false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonvalue.cpp"
                      ,"bdJSONValue::serialize",0x21a,
                      "Error: Unknown bdJSONType[%d] - cannot serialize");
-      pcVar8 = "BD_ASSERT";
-      pcVar7 = "err/";
-      bVar6 = BD_LOG_ERROR;
-      uVar9 = 0x21a;
+      channel = "BD_ASSERT";
+      pcVar4 = "err/";
+      type = BD_LOG_ERROR;
+      line = 0x21a;
 LAB_14357b780:
-      bdLogMessage(bVar6,pcVar7,pcVar8,
+      bdLogMessage(type,pcVar4,channel,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonvalue.cpp"
-                   ,"bdJSONValue::serialize",uVar9,
-                   "Error: Unknown bdJSONType[%d] - cannot serialize");
+                   ,"bdJSONValue::serialize",line,"Error: Unknown bdJSONType[%d] - cannot serialize"
+                  );
     }
   }
   else {
-    if (param_2 == 0) {
+    if (outBufferSz == 0) {
       return -1;
     }
     switch(this->m_type) {
     case BD_JSON_NULL:
-      if (4 < param_2) {
-        iVar4 = bdSnprintf(param_1,uVar1,"%s");
+      if (4 < outBufferSz) {
+        iVar2 = bdSnprintf(outBuffer,maxlen,"%s");
       }
       break;
     case BD_JSON_STRING:
-      pcVar7 = bdString::getBuffer((this->field1_0x8).m_string);
-      iVar3 = bdJSONUtility::escapeString(pcVar7,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
-      if ((iVar3 != -1) && (iVar3 + 2U < param_2)) {
-        *param_1 = '\"';
-        iVar3 = bdJSONUtility::escapeString
-                          (pcVar7,param_1 + 1,param_2 - 1,::BD_JSON_CONFIG.m_utf8Replace);
-        iVar4 = iVar3 + 2;
-        param_1[iVar3 + 1] = '\"';
-        param_1[iVar4] = '\0';
+      pcVar4 = bdString::getBuffer((this->field1_0x8).m_string);
+      iVar1 = bdJSONUtility::escapeString(pcVar4,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+      if ((iVar1 != -1) && (iVar1 + 2U < outBufferSz)) {
+        *outBuffer = '\"';
+        iVar1 = bdJSONUtility::escapeString
+                          (pcVar4,outBuffer + 1,outBufferSz - 1,::BD_JSON_CONFIG.m_utf8Replace);
+        iVar2 = iVar1 + 2;
+        outBuffer[iVar1 + 1] = '\"';
+        outBuffer[iVar2] = '\0';
       }
       break;
     case BD_JSON_NUMBER:
     case BD_JSON_BOOLEAN:
-      pcVar7 = bdString::getBuffer((this->field1_0x8).m_string);
-      uVar5 = bdStrlen(pcVar7);
-      if (uVar5 < uVar1) {
-        iVar4 = bdSnprintf(param_1,uVar1,"%s");
+      pcVar4 = bdString::getBuffer((this->field1_0x8).m_string);
+      uVar3 = bdStrlen(pcVar4);
+      if (uVar3 < maxlen) {
+        iVar2 = bdSnprintf(outBuffer,maxlen,"%s");
       }
       break;
     case BD_JSON_ARRAY:
-      iVar4 = bdJSONArray::serialize((this->field1_0x8).m_array,param_1,param_2);
+      iVar2 = bdJSONArray::serialize((this->field1_0x8).m_array,outBuffer,outBufferSz);
       break;
     case BD_JSON_OBJECT:
-      iVar4 = bdJSONObject::serialize((this->field1_0x8).m_object,param_1,param_2);
+      iVar2 = bdJSONObject::serialize((this->field1_0x8).m_object,outBuffer,outBufferSz);
       break;
     default:
-      uVar9 = 0x24d;
-      pcVar8 = "bdJSON/bdJSONValue";
-      pcVar7 = "warn/";
-      bVar6 = BD_LOG_WARNING;
+      line = 0x24d;
+      channel = "bdJSON/bdJSONValue";
+      pcVar4 = "warn/";
+      type = BD_LOG_WARNING;
       goto LAB_14357b780;
     }
   }
-  return iVar4;
+  return iVar2;
 }
 
 
 // 14357B8A0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:599)
 
-bool __thiscall bdJSONValue::serialize(bdJSONValue *this,bdString *param_1)
+bool __thiscall bdJSONValue::serialize(bdJSONValue *this,bdString *outJSON)
 
 {
-  uint uVar1;
+  uint outBufferSz;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
-  ulonglong uVar6;
+  char *outBuffer;
+  char *pcVar3;
+  ulonglong uVar4;
   
-  iVar2 = serialize(this,(char *)0x0,0);
-  if (0 < iVar2) {
-    uVar1 = iVar2 + 1;
-    pcVar4 = (char *)0x0;
-    if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
-      pcVar4 = bdMemory::allocate((ulonglong)uVar1);
-      pcVar5 = pcVar4;
+  iVar1 = serialize(this,(char *)0x0,0);
+  if (0 < iVar1) {
+    outBufferSz = iVar1 + 1;
+    outBuffer = (char *)0x0;
+    if (outBufferSz != 0) {
+      uVar4 = (ulonglong)outBufferSz;
+      outBuffer = bdMemory::allocate((ulonglong)outBufferSz);
+      pcVar3 = outBuffer;
       do {
-        *pcVar5 = '\0';
-        pcVar5 = pcVar5 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        *pcVar3 = '\0';
+        pcVar3 = pcVar3 + 1;
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    bdHandleAssert(uVar1 != 0,"rangeCheck(i)",
+    bdHandleAssert(outBufferSz != 0,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                    ,"bdFastArray<char>::operator []",0x50,
                    "bdFastArray<T>::operator[], rangecheck failed");
-    iVar3 = serialize(this,pcVar4,uVar1);
-    if (iVar3 == iVar2) {
-      bdHandleAssert(uVar1 != 0,"rangeCheck(i)",
+    iVar2 = serialize(this,outBuffer,outBufferSz);
+    if (iVar2 == iVar1) {
+      bdHandleAssert(outBufferSz != 0,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<char>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      bdString::operator=(param_1,pcVar4);
+      bdString::operator=(outJSON,outBuffer);
     }
-    bdMemory::deallocate(pcVar4);
-    if (iVar3 == iVar2) {
+    bdMemory::deallocate(outBuffer);
+    if (iVar2 == iVar1) {
       return true;
     }
   }
@@ -1129,48 +1129,48 @@ bool __thiscall bdJSONValue::serialize(bdJSONValue *this,bdString *param_1)
 bdString __thiscall bdJSONValue::serialize(bdJSONValue *this)
 
 {
-  uint uVar1;
+  uint outBufferSz;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  char *outBuffer;
+  char *pcVar3;
   bdString *in_RDX;
-  ulonglong uVar6;
+  ulonglong uVar4;
   
-  pcVar4 = (char *)0x0;
+  outBuffer = (char *)0x0;
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONValue",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonvalue.cpp",
                "bdJSONValue::serialize",0x272,
                "`bdString bdJSONValue::serialize()` is deprecated in favor of `bdBool serialize(bdString&)`"
               );
   bdString::bdString(in_RDX);
-  iVar2 = serialize(this,(char *)0x0,0);
-  if (0 < iVar2) {
-    uVar1 = iVar2 + 1;
-    if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
-      pcVar4 = bdMemory::allocate((ulonglong)uVar1);
-      pcVar5 = pcVar4;
+  iVar1 = serialize(this,(char *)0x0,0);
+  if (0 < iVar1) {
+    outBufferSz = iVar1 + 1;
+    if (outBufferSz != 0) {
+      uVar4 = (ulonglong)outBufferSz;
+      outBuffer = bdMemory::allocate((ulonglong)outBufferSz);
+      pcVar3 = outBuffer;
       do {
-        *pcVar5 = '\0';
-        pcVar5 = pcVar5 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        *pcVar3 = '\0';
+        pcVar3 = pcVar3 + 1;
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    bdHandleAssert(uVar1 != 0,"rangeCheck(i)",
+    bdHandleAssert(outBufferSz != 0,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                    ,"bdFastArray<char>::operator []",0x50,
                    "bdFastArray<T>::operator[], rangecheck failed");
-    iVar3 = serialize(this,pcVar4,uVar1);
-    if (iVar3 == iVar2) {
-      bdHandleAssert(uVar1 != 0,"rangeCheck(i)",
+    iVar2 = serialize(this,outBuffer,outBufferSz);
+    if (iVar2 == iVar1) {
+      bdHandleAssert(outBufferSz != 0,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<char>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      bdString::operator=(in_RDX,pcVar4);
+      bdString::operator=(in_RDX,outBuffer);
     }
-    bdMemory::deallocate(pcVar4);
-    if (iVar3 == iVar2) {
+    bdMemory::deallocate(outBuffer);
+    if (iVar2 == iVar1) {
       return (bdString)(char *)in_RDX;
     }
   }
@@ -1183,12 +1183,12 @@ bdString __thiscall bdJSONValue::serialize(bdJSONValue *this)
 
 // 14357A920  parse  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:635)
 
-bool __thiscall bdJSONValue::parse(bdJSONValue *this,char *param_1,char **param_2)
+bool __thiscall bdJSONValue::parse(bdJSONValue *this,char *jsonStr,char **outPtr)
 
 {
   bool bVar1;
   
-  bVar1 = parseValue(param_1,param_2,this);
+  bVar1 = parseValue(jsonStr,outPtr,this);
   if (!bVar1) {
     cleanup(this);
   }
@@ -1198,14 +1198,14 @@ bool __thiscall bdJSONValue::parse(bdJSONValue *this,char *param_1,char **param_
 
 // 14357A8D0  parse  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:647)
 
-bool __thiscall bdJSONValue::parse(bdJSONValue *this,bdString *param_1)
+bool __thiscall bdJSONValue::parse(bdJSONValue *this,bdString *jsonStr)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *jsonPtr;
   
-  pcVar2 = bdString::getBuffer(param_1);
-  bVar1 = parseValue(pcVar2,(char **)0x0,this);
+  jsonPtr = bdString::getBuffer(jsonStr);
+  bVar1 = parseValue(jsonPtr,(char **)0x0,this);
   if (!bVar1) {
     cleanup(this);
   }
@@ -1224,7 +1224,7 @@ bdJSONType __thiscall bdJSONValue::getType(bdJSONValue *this)
 
 // 14357AF60  parseValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:664)
 
-bool __cdecl bdJSONValue::parseValue(char *param_1,char **param_2,bdJSONValue *param_3)
+bool __cdecl bdJSONValue::parseValue(char *jsonPtr,char **outPtr,bdJSONValue *target)
 
 {
   byte bVar1;
@@ -1236,26 +1236,26 @@ bool __cdecl bdJSONValue::parseValue(char *param_1,char **param_2,bdJSONValue *p
   byte *pbVar3;
   bdString *this_03;
   bdString *pbVar4;
-  byte *pbVar5;
+  byte *start;
   byte *local_res8;
   
   bVar2 = false;
-  cleanup(param_3);
-  if (param_1 == (char *)0x0) {
+  cleanup(target);
+  if (jsonPtr == (char *)0x0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONValue",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonvalue.cpp",
                  "bdJSONValue::parseValue",0x29d,"Error: Unable to parse JSON: NULL ptr");
     return false;
   }
-  while ((bVar1 = *param_1, bVar1 < 0x21 &&
+  while ((bVar1 = *jsonPtr, bVar1 < 0x21 &&
          ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-    param_1 = param_1 + 1;
+    jsonPtr = jsonPtr + 1;
   }
-  pbVar5 = (byte *)param_1;
-  local_res8 = (byte *)param_1;
+  start = (byte *)jsonPtr;
+  local_res8 = (byte *)jsonPtr;
   switch(bVar1) {
   case 0x22:
-    bVar2 = parseString((char **)&local_res8,param_3);
+    bVar2 = parseString((char **)&local_res8,target);
     break;
   default:
     goto switchD_14357b02f_caseD_23;
@@ -1271,18 +1271,18 @@ bool __cdecl bdJSONValue::parseValue(char *param_1,char **param_2,bdJSONValue *p
   case 0x38:
   case 0x39:
     while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-      pbVar5 = pbVar5 + 1;
-      bVar1 = *pbVar5;
+      start = start + 1;
+      bVar1 = *start;
     }
-    pbVar3 = (byte *)bdJSONUtility::skipNumber((char *)pbVar5,(bool *)0x0);
-    cleanup(param_3);
+    pbVar3 = (byte *)bdJSONUtility::skipNumber((char *)start,(bool *)0x0);
+    cleanup(target);
     this_03 = bdMemory::allocate(8);
     pbVar4 = (bdString *)0x0;
     if (this_03 != (bdString *)0x0) {
-      pbVar4 = bdString::bdString(this_03,(char *)pbVar5,(longlong)pbVar3 - (longlong)pbVar5);
+      pbVar4 = bdString::bdString(this_03,(char *)start,(longlong)pbVar3 - (longlong)start);
     }
-    (param_3->field1_0x8).m_string = pbVar4;
-    param_3->m_type = BD_JSON_NUMBER;
+    (target->field1_0x8).m_string = pbVar4;
+    target->m_type = BD_JSON_NUMBER;
     bVar2 = true;
     local_res8 = pbVar3;
     goto LAB_14357b142;
@@ -1292,14 +1292,14 @@ bool __cdecl bdJSONValue::parseValue(char *param_1,char **param_2,bdJSONValue *p
     if (this_01 != (bdJSONArray *)0x0) {
       this_02 = bdJSONArray::bdJSONArray(this_01);
     }
-    (param_3->field1_0x8).m_array = this_02;
-    param_3->m_type = BD_JSON_ARRAY;
+    (target->field1_0x8).m_array = this_02;
+    target->m_type = BD_JSON_ARRAY;
     bVar2 = bdJSONArray::parse(this_02,(char *)local_res8,(char **)&local_res8);
     break;
   case 0x66:
   case 0x6e:
   case 0x74:
-    bVar2 = parseLiteral(param_1,(char **)&local_res8,param_3);
+    bVar2 = parseLiteral(jsonPtr,(char **)&local_res8,target);
     break;
   case 0x7b:
     this = bdMemory::allocate(0x20);
@@ -1307,21 +1307,21 @@ bool __cdecl bdJSONValue::parseValue(char *param_1,char **param_2,bdJSONValue *p
     if (this != (bdJSONObject *)0x0) {
       this_00 = bdJSONObject::bdJSONObject(this);
     }
-    (param_3->field1_0x8).m_object = this_00;
-    param_3->m_type = BD_JSON_OBJECT;
+    (target->field1_0x8).m_object = this_00;
+    target->m_type = BD_JSON_OBJECT;
     bVar2 = bdJSONObject::parse(this_00,(char *)local_res8,(char **)&local_res8);
   }
   if (bVar2 == false) {
 switchD_14357b02f_caseD_23:
-    cleanup(param_3);
+    cleanup(target);
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONValue",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonvalue.cpp",
                  "bdJSONValue::parseValue",0x2ca,"Error: Unable to parse JSON: [%s]");
   }
   else {
 LAB_14357b142:
-    if (param_2 != (char **)0x0) {
-      *param_2 = (char *)local_res8;
+    if (outPtr != (char **)0x0) {
+      *outPtr = (char *)local_res8;
     }
   }
   return bVar2;
@@ -1330,7 +1330,7 @@ LAB_14357b142:
 
 // 14357A980  parseLiteral  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:725)
 
-bool __cdecl bdJSONValue::parseLiteral(char *param_1,char **param_2,bdJSONValue *param_3)
+bool __cdecl bdJSONValue::parseLiteral(char *jsonPtr,char **outPtr,bdJSONValue *target)
 
 {
   bool bVar1;
@@ -1338,13 +1338,13 @@ bool __cdecl bdJSONValue::parseLiteral(char *param_1,char **param_2,bdJSONValue 
   bdString *pbVar3;
   bdString *pbVar4;
   
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (jsonPtr != (char *)0x0) {
+    while (((byte)*jsonPtr < 0x21 && ((0x100002600U >> ((longlong)*jsonPtr & 0x3fU) & 1) != 0))) {
+      jsonPtr = jsonPtr + 1;
     }
   }
-  cleanup(param_3);
-  if ((byte *)param_1 == (byte *)0x0) {
+  cleanup(target);
+  if ((byte *)jsonPtr == (byte *)0x0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONValue",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonvalue.cpp",
                  "bdJSONValue::parseLiteral",0x2ff,
@@ -1353,42 +1353,42 @@ LAB_14357ab3e:
     bVar1 = false;
   }
   else {
-    iVar2 = strncmp(param_1,"true",4);
+    iVar2 = strncmp(jsonPtr,"true",4);
     if (iVar2 == 0) {
-      param_3->m_type = BD_JSON_BOOLEAN;
+      target->m_type = BD_JSON_BOOLEAN;
       pbVar3 = bdMemory::allocate(8);
       pbVar4 = (bdString *)0x0;
       if (pbVar3 != (bdString *)0x0) {
         pbVar4 = bdString::bdString(pbVar3,"true");
       }
-      (param_3->field1_0x8).m_string = pbVar4;
+      (target->field1_0x8).m_string = pbVar4;
     }
     else {
-      iVar2 = strncmp(param_1,"false",5);
+      iVar2 = strncmp(jsonPtr,"false",5);
       if (iVar2 == 0) {
-        param_3->m_type = BD_JSON_BOOLEAN;
+        target->m_type = BD_JSON_BOOLEAN;
         pbVar3 = bdMemory::allocate(8);
         pbVar4 = (bdString *)0x0;
         if (pbVar3 != (bdString *)0x0) {
           pbVar4 = bdString::bdString(pbVar3,"false");
         }
-        (param_3->field1_0x8).m_string = pbVar4;
-        if (param_2 != (char **)0x0) {
-          *param_2 = param_1 + 5;
+        (target->field1_0x8).m_string = pbVar4;
+        if (outPtr != (char **)0x0) {
+          *outPtr = jsonPtr + 5;
         }
         return true;
       }
-      iVar2 = strncmp(param_1,"null",4);
+      iVar2 = strncmp(jsonPtr,"null",4);
       if (iVar2 != 0) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONValue",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonvalue.cpp"
                      ,"bdJSONValue::parseLiteral",0x2fa,"Error: unable to parse JSON literal [%s]");
         goto LAB_14357ab3e;
       }
-      param_3->m_type = BD_JSON_NULL;
+      target->m_type = BD_JSON_NULL;
     }
-    if (param_2 != (char **)0x0) {
-      *param_2 = param_1 + 4;
+    if (outPtr != (char **)0x0) {
+      *outPtr = jsonPtr + 4;
     }
     bVar1 = true;
   }
@@ -1398,120 +1398,120 @@ LAB_14357ab3e:
 
 // 14357ABE0  parseNumber  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:776)
 
-bool __cdecl bdJSONValue::parseNumber(char **param_1,bdJSONValue *param_2)
+bool __cdecl bdJSONValue::parseNumber(char **json,bdJSONValue *target)
 
 {
   char *pcVar1;
   bdString *this;
   bdString *pbVar2;
-  byte *pbVar3;
+  byte *start;
   
-  pbVar3 = (byte *)*param_1;
-  if (pbVar3 != (byte *)0x0) {
-    while ((*pbVar3 < 0x21 && ((0x100002600U >> ((longlong)(char)*pbVar3 & 0x3fU) & 1) != 0))) {
-      pbVar3 = pbVar3 + 1;
+  start = (byte *)*json;
+  if (start != (byte *)0x0) {
+    while ((*start < 0x21 && ((0x100002600U >> ((longlong)(char)*start & 0x3fU) & 1) != 0))) {
+      start = start + 1;
     }
   }
-  pcVar1 = bdJSONUtility::skipNumber((char *)pbVar3,(bool *)0x0);
-  cleanup(param_2);
+  pcVar1 = bdJSONUtility::skipNumber((char *)start,(bool *)0x0);
+  cleanup(target);
   this = bdMemory::allocate(8);
   pbVar2 = (bdString *)0x0;
   if (this != (bdString *)0x0) {
-    pbVar2 = bdString::bdString(this,(char *)pbVar3,(longlong)pcVar1 - (longlong)pbVar3);
+    pbVar2 = bdString::bdString(this,(char *)start,(longlong)pcVar1 - (longlong)start);
   }
-  (param_2->field1_0x8).m_string = pbVar2;
-  param_2->m_type = BD_JSON_NUMBER;
-  *param_1 = pcVar1;
+  (target->field1_0x8).m_string = pbVar2;
+  target->m_type = BD_JSON_NUMBER;
+  *json = pcVar1;
   return true;
 }
 
 
 // 14357ACE0  parseString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.cpp:791)
 
-bool __cdecl bdJSONValue::parseString(char **param_1,bdJSONValue *param_2)
+bool __cdecl bdJSONValue::parseString(char **json,bdJSONValue *target)
 
 {
   int iVar1;
   byte *pbVar2;
+  bdString *outBuffer;
+  char *input;
   bdString *pbVar3;
-  char *pcVar4;
-  bdString *pbVar5;
-  bdString *pbVar6;
-  byte bVar7;
-  byte *pbVar8;
-  bool bVar9;
-  ulonglong uVar10;
-  byte *pbVar11;
-  uint uVar12;
+  bdString *pbVar4;
+  byte bVar5;
+  byte *pbVar6;
+  bool bVar7;
+  ulonglong uVar8;
+  byte *pbVar9;
+  uint outBufferSz;
   bdString local_res18;
   bdString *local_res20;
   
-  bVar9 = false;
-  pbVar11 = (byte *)*param_1;
-  if (pbVar11 != (byte *)0x0) {
-    while ((*pbVar11 < 0x21 && ((0x100002600U >> ((longlong)(char)*pbVar11 & 0x3fU) & 1) != 0))) {
-      pbVar11 = pbVar11 + 1;
+  bVar7 = false;
+  pbVar9 = (byte *)*json;
+  if (pbVar9 != (byte *)0x0) {
+    while ((*pbVar9 < 0x21 && ((0x100002600U >> ((longlong)(char)*pbVar9 & 0x3fU) & 1) != 0))) {
+      pbVar9 = pbVar9 + 1;
     }
   }
-  if (*pbVar11 == 0x22) {
-    pbVar11 = pbVar11 + 1;
-    pbVar8 = pbVar11;
-    if (*pbVar11 != 0) {
-      bVar7 = *pbVar11;
+  if (*pbVar9 == 0x22) {
+    pbVar9 = pbVar9 + 1;
+    pbVar6 = pbVar9;
+    if (*pbVar9 != 0) {
+      bVar5 = *pbVar9;
       do {
-        if (bVar7 == 0x22) goto LAB_14357ad74;
-        pbVar2 = pbVar8 + 1;
-        if (bVar7 != 0x5c) {
-          pbVar2 = pbVar8;
+        if (bVar5 == 0x22) goto LAB_14357ad74;
+        pbVar2 = pbVar6 + 1;
+        if (bVar5 != 0x5c) {
+          pbVar2 = pbVar6;
         }
-        pbVar8 = pbVar2 + 1;
-        bVar7 = *pbVar8;
-      } while (bVar7 != 0);
+        pbVar6 = pbVar2 + 1;
+        bVar5 = *pbVar6;
+      } while (bVar5 != 0);
     }
-    if (*pbVar8 == 0x22) {
+    if (*pbVar6 == 0x22) {
 LAB_14357ad74:
-      cleanup(param_2);
-      bdString::bdString(&local_res18,(char *)pbVar11,(longlong)pbVar8 - (longlong)pbVar11);
-      uVar12 = ((int)pbVar8 - (int)pbVar11) + 1;
-      pbVar6 = (bdString *)0x0;
-      pbVar3 = pbVar6;
-      if (uVar12 != 0) {
-        uVar10 = (ulonglong)uVar12;
-        pbVar3 = bdMemory::allocate((ulonglong)uVar12);
-        pbVar5 = pbVar3;
+      cleanup(target);
+      bdString::bdString(&local_res18,(char *)pbVar9,(longlong)pbVar6 - (longlong)pbVar9);
+      outBufferSz = ((int)pbVar6 - (int)pbVar9) + 1;
+      pbVar4 = (bdString *)0x0;
+      outBuffer = pbVar4;
+      if (outBufferSz != 0) {
+        uVar8 = (ulonglong)outBufferSz;
+        outBuffer = bdMemory::allocate((ulonglong)outBufferSz);
+        pbVar3 = outBuffer;
         do {
-          *(undefined1 *)&pbVar5->m_string = 0;
-          pbVar5 = (bdString *)((longlong)&pbVar5->m_string + 1);
-          uVar10 = uVar10 - 1;
-        } while (uVar10 != 0);
+          *(undefined1 *)&pbVar3->m_string = 0;
+          pbVar3 = (bdString *)((longlong)&pbVar3->m_string + 1);
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
       }
-      bdHandleAssert(uVar12 != 0,"rangeCheck(i)",
+      bdHandleAssert(outBufferSz != 0,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<char>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      pcVar4 = bdString::getBuffer(&local_res18);
-      iVar1 = bdJSONUtility::deescapeString(pcVar4,(char *)pbVar3,uVar12);
-      bVar9 = false;
+      input = bdString::getBuffer(&local_res18);
+      iVar1 = bdJSONUtility::deescapeString(input,(char *)outBuffer,outBufferSz);
+      bVar7 = false;
       if (iVar1 != -1) {
-        pbVar5 = bdMemory::allocate(8);
-        local_res20 = pbVar5;
-        if (pbVar5 != (bdString *)0x0) {
-          bdHandleAssert(uVar12 != 0,"rangeCheck(i)",
+        pbVar3 = bdMemory::allocate(8);
+        local_res20 = pbVar3;
+        if (pbVar3 != (bdString *)0x0) {
+          bdHandleAssert(outBufferSz != 0,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<char>::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
-          pbVar6 = bdString::bdString(pbVar5,(char *)pbVar3);
+          pbVar4 = bdString::bdString(pbVar3,(char *)outBuffer);
         }
-        (param_2->field1_0x8).m_data = pbVar6;
-        param_2->m_type = BD_JSON_STRING;
-        *param_1 = (char *)(pbVar8 + 1);
-        bVar9 = true;
+        (target->field1_0x8).m_data = pbVar4;
+        target->m_type = BD_JSON_STRING;
+        *json = (char *)(pbVar6 + 1);
+        bVar7 = true;
       }
-      bdMemory::deallocate(pbVar3);
+      bdMemory::deallocate(outBuffer);
       bdString::~bdString(&local_res18);
     }
   }
-  return bVar9;
+  return bVar7;
 }
 
 

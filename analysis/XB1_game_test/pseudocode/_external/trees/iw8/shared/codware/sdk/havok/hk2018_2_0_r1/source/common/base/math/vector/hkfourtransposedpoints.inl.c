@@ -4,8 +4,8 @@
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::set
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3,hkVector4f *param_4)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *vA,hkVector4f *vB,hkVector4f *vC,
+          hkVector4f *vD)
 
 {
   __m128 _Var1;
@@ -15,13 +15,13 @@ hkFourTransposedPointsImpl<float>::set
   __m128 _Var5;
   hkVector4f hVar6;
   
-  _Var1 = param_3->m_quad;
-  auVar3 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_2->m_quad,0x44);
-  _Var2 = param_4->m_quad;
+  _Var1 = vC->m_quad;
+  auVar3 = vshufps_avx((undefined1  [16])vA->m_quad,(undefined1  [16])vB->m_quad,0x44);
+  _Var2 = vD->m_quad;
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var2,0x44);
   _Var5 = (__m128)vshufps_avx(auVar3,auVar4,0x88);
   hVar6.m_quad = (__m128)vshufps_avx(auVar3,auVar4,0xdd);
-  auVar3 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_2->m_quad,0xee);
+  auVar3 = vshufps_avx((undefined1  [16])vA->m_quad,(undefined1  [16])vB->m_quad,0xee);
   this->m_vertices[0].m_quad = _Var5;
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var2,0xee);
   this->m_vertices[1].m_quad = hVar6.m_quad;
@@ -35,8 +35,8 @@ hkFourTransposedPointsImpl<float>::set
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::set
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2,
-          hkVector4d *param_3,hkVector4d *param_4)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *vA,hkVector4d *vB,hkVector4d *vC,
+          hkVector4d *vD)
 
 {
   undefined1 auVar1 [16];
@@ -56,17 +56,17 @@ hkFourTransposedPointsImpl<double>::set
   double dStack_30;
   double dStack_28;
   
-  _Var6 = (param_2->m_quad).xy;
-  _Var7 = (param_1->m_quad).xy;
+  _Var6 = (vB->m_quad).xy;
+  _Var7 = (vA->m_quad).xy;
   auVar1 = vunpckhpd_avx((undefined1  [16])_Var7.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
   auVar3 = vunpcklpd_avx((undefined1  [16])_Var7.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
-  _Stack_50 = (param_2->m_quad).zw;
-  _Stack_70 = (param_1->m_quad).zw;
+  _Stack_50 = (vB->m_quad).zw;
+  _Stack_70 = (vA->m_quad).zw;
   _Var6.m128d_f64 = _Stack_70.m128d_f64;
-  local_40 = (param_3->m_quad).xy;
-  _Var7 = (param_4->m_quad).xy;
-  auVar4 = vunpcklpd_avx((undefined1  [16])(param_3->m_quad).zw.m128d_f64,
-                         (undefined1  [16])(param_4->m_quad).zw.m128d_f64);
+  local_40 = (vC->m_quad).xy;
+  _Var7 = (vD->m_quad).xy;
+  auVar4 = vunpcklpd_avx((undefined1  [16])(vC->m_quad).zw.m128d_f64,
+                         (undefined1  [16])(vD->m_quad).zw.m128d_f64);
   auVar5 = vunpcklpd_avx((undefined1  [16])local_40.m128d_f64,(undefined1  [16])_Var7.m128d_f64);
   auVar2 = vunpckhpd_avx((undefined1  [16])local_40.m128d_f64,(undefined1  [16])_Var7.m128d_f64);
   local_80 = auVar3._0_8_;
@@ -102,8 +102,8 @@ hkFourTransposedPointsImpl<double>::set
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setTransformedInverseDir
-          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *m,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -127,21 +127,21 @@ hkFourTransposedPointsImpl<float>::setTransformedInverseDir
   float fVar19;
   float fVar20;
   
-  _Var1 = (param_1->m_col0).m_quad;
-  _Var2 = (param_1->m_col1).m_quad;
-  fVar9 = param_2->m_vertices[1].m_quad.m128_f32[0];
-  fVar10 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar11 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar12 = param_2->m_vertices[1].m_quad.m128_f32[3];
-  _Var3 = (param_1->m_col2).m_quad;
-  fVar13 = param_2->m_vertices[2].m_quad.m128_f32[0];
-  fVar14 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar15 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar16 = param_2->m_vertices[2].m_quad.m128_f32[3];
-  fVar17 = param_2->m_vertices[0].m_quad.m128_f32[0];
-  fVar18 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar19 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar20 = param_2->m_vertices[0].m_quad.m128_f32[3];
+  _Var1 = (m->m_col0).m_quad;
+  _Var2 = (m->m_col1).m_quad;
+  fVar9 = v->m_vertices[1].m_quad.m128_f32[0];
+  fVar10 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar11 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar12 = v->m_vertices[1].m_quad.m128_f32[3];
+  _Var3 = (m->m_col2).m_quad;
+  fVar13 = v->m_vertices[2].m_quad.m128_f32[0];
+  fVar14 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar15 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar16 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar17 = v->m_vertices[0].m_quad.m128_f32[0];
+  fVar18 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar19 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar20 = v->m_vertices[0].m_quad.m128_f32[3];
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -183,8 +183,8 @@ hkFourTransposedPointsImpl<float>::setTransformedInverseDir
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setTransformedInverseDir
-          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *m,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
@@ -210,30 +210,30 @@ hkFourTransposedPointsImpl<double>::setTransformedInverseDir
   double dVar21;
   double dVar22;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64;
-  dVar5 = param_2->m_vertices[0].m_quad.xy.m128d_f64[0];
-  dVar6 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar7 = param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  dVar8 = param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar9 = param_2->m_vertices[0].m_quad.zw.m128d_f64[0];
-  dVar10 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar11 = param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  dVar12 = param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar13 = param_2->m_vertices[2].m_quad.xy.m128d_f64[0];
-  dVar14 = param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar15 = param_2->m_vertices[2].m_quad.zw.m128d_f64[0];
-  dVar16 = param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(m->m_col0).m_quad.xy.m128d_f64;
+  dVar5 = v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  dVar6 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar7 = v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  dVar8 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar9 = v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  dVar10 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar11 = v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  dVar12 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar13 = v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  dVar14 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar15 = v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  dVar16 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   dVar20 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar17 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64;
+  dVar17 = (m->m_col0).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(m->m_col1).m_quad.xy.m128d_f64;
   auVar3 = vunpckhpd_avx(auVar1,auVar1);
   dVar21 = auVar1._0_8_;
-  dVar18 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64;
+  dVar18 = (m->m_col1).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(m->m_col2).m_quad.xy.m128d_f64;
   auVar4 = vunpckhpd_avx(auVar1,auVar1);
   dVar22 = auVar1._0_8_;
-  dVar19 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
+  dVar19 = (m->m_col2).m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
        auVar2._0_8_ * dVar7 + dVar5 * dVar20 + dVar17 * dVar13;
   this->m_vertices[0].m_quad.xy.m128d_f64[1] =
@@ -266,8 +266,8 @@ hkFourTransposedPointsImpl<double>::setTransformedInverseDir
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setTransformedInversePos
-          (hkFourTransposedPointsImpl<float> *this,hkTransformf *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkTransformf *m,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -276,15 +276,15 @@ hkFourTransposedPointsImpl<float>::setTransformedInversePos
   undefined1 local_28 [16];
   undefined1 local_18 [16];
   
-  _Var1 = (param_1->m_translation).m_quad;
+  _Var1 = (m->m_translation).m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  local_38.m128_f32 = (float  [4])vsubps_avx(param_2->m_vertices[0].m_quad,auVar2);
+  local_38.m128_f32 = (float  [4])vsubps_avx(v->m_vertices[0].m_quad,auVar2);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  local_28 = vsubps_avx((undefined1  [16])param_2->m_vertices[1].m_quad,auVar2);
+  local_28 = vsubps_avx((undefined1  [16])v->m_vertices[1].m_quad,auVar2);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  local_18 = vsubps_avx((undefined1  [16])param_2->m_vertices[2].m_quad,auVar2);
+  local_18 = vsubps_avx((undefined1  [16])v->m_vertices[2].m_quad,auVar2);
   setTransformedInverseDir
-            (this,(hkMatrix3Impl<float> *)param_1,(hkFourTransposedPointsImpl<float> *)&local_38);
+            (this,(hkMatrix3Impl<float> *)m,(hkFourTransposedPointsImpl<float> *)&local_38);
   return;
 }
 
@@ -293,8 +293,8 @@ hkFourTransposedPointsImpl<float>::setTransformedInversePos
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setTransformedInversePos
-          (hkFourTransposedPointsImpl<double> *this,hkTransformd *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkTransformd *m,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
@@ -306,23 +306,23 @@ hkFourTransposedPointsImpl<double>::setTransformedInversePos
   undefined1 auVar7 [32];
   hkFourTransposedPointsImpl<double> local_80;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_translation).m_quad.xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(m->m_translation).m_quad.xy.m128d_f64;
   auVar3._8_8_ = auVar1._0_8_;
   auVar3._0_8_ = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar2 = (param_1->m_translation).m_quad.zw.m128d_f64[0];
+  dVar2 = (m->m_translation).m_quad.zw.m128d_f64[0];
   auVar6._8_8_ = dVar2;
   auVar6._0_8_ = dVar2;
   auVar4._16_16_ = auVar3;
   auVar4._0_16_ = auVar3;
-  local_80.m_vertices[0].m_quad = (hkQuadDouble64)vsubpd_avx(param_2->m_vertices[0].m_quad,auVar4);
+  local_80.m_vertices[0].m_quad = (hkQuadDouble64)vsubpd_avx(v->m_vertices[0].m_quad,auVar4);
   auVar5._16_16_ = auVar1;
   auVar5._0_16_ = auVar1;
   auVar7._16_16_ = auVar6;
   auVar7._0_16_ = auVar6;
-  local_80.m_vertices[2].m_quad = (hkQuadDouble64)vsubpd_avx(param_2->m_vertices[2].m_quad,auVar7);
-  local_80.m_vertices[1].m_quad = (hkQuadDouble64)vsubpd_avx(param_2->m_vertices[1].m_quad,auVar5);
-  setTransformedInverseDir(this,(hkMatrix3Impl<double> *)param_1,&local_80);
+  local_80.m_vertices[2].m_quad = (hkQuadDouble64)vsubpd_avx(v->m_vertices[2].m_quad,auVar7);
+  local_80.m_vertices[1].m_quad = (hkQuadDouble64)vsubpd_avx(v->m_vertices[1].m_quad,auVar5);
+  setTransformedInverseDir(this,(hkMatrix3Impl<double> *)m,&local_80);
   return;
 }
 
@@ -331,8 +331,8 @@ hkFourTransposedPointsImpl<double>::setTransformedInversePos
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::extract
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3,hkVector4f *param_4)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *vA,hkVector4f *vB,hkVector4f *vC,
+          hkVector4f *vD)
 
 {
   undefined1 auVar1 [16];
@@ -344,29 +344,29 @@ hkFourTransposedPointsImpl<float>::extract
   undefined1 auVar7 [16];
   
   uVar6 = this->m_vertices[0].m_quad.m128_u64[1];
-  (param_1->m_quad).m128_u64[0] = this->m_vertices[0].m_quad.m128_u64[0];
-  (param_1->m_quad).m128_u64[1] = uVar6;
+  (vA->m_quad).m128_u64[0] = this->m_vertices[0].m_quad.m128_u64[0];
+  (vA->m_quad).m128_u64[1] = uVar6;
   uVar6 = this->m_vertices[1].m_quad.m128_u64[1];
-  (param_2->m_quad).m128_u64[0] = this->m_vertices[1].m_quad.m128_u64[0];
-  (param_2->m_quad).m128_u64[1] = uVar6;
+  (vB->m_quad).m128_u64[0] = this->m_vertices[1].m_quad.m128_u64[0];
+  (vB->m_quad).m128_u64[1] = uVar6;
   uVar6 = this->m_vertices[2].m_quad.m128_u64[1];
-  (param_3->m_quad).m128_u64[0] = this->m_vertices[2].m_quad.m128_u64[0];
-  (param_3->m_quad).m128_u64[1] = uVar6;
+  (vC->m_quad).m128_u64[0] = this->m_vertices[2].m_quad.m128_u64[0];
+  (vC->m_quad).m128_u64[1] = uVar6;
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
-  *(undefined1 (*) [16])(param_4->m_quad).m128_f32 = auVar7;
-  auVar1 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_2->m_quad,0x44);
-  auVar2 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_2->m_quad,0xee);
-  auVar3 = vshufps_avx((undefined1  [16])param_3->m_quad,auVar7,0x44);
-  auVar7 = vshufps_avx((undefined1  [16])param_3->m_quad,auVar7,0xee);
+  *(undefined1 (*) [16])(vD->m_quad).m128_f32 = auVar7;
+  auVar1 = vshufps_avx((undefined1  [16])vA->m_quad,(undefined1  [16])vB->m_quad,0x44);
+  auVar2 = vshufps_avx((undefined1  [16])vA->m_quad,(undefined1  [16])vB->m_quad,0xee);
+  auVar3 = vshufps_avx((undefined1  [16])vC->m_quad,auVar7,0x44);
+  auVar7 = vshufps_avx((undefined1  [16])vC->m_quad,auVar7,0xee);
   _Var4 = (__m128)vshufps_avx(auVar1,auVar3,0x88);
-  param_1->m_quad = _Var4;
+  vA->m_quad = _Var4;
   _Var4 = (__m128)vshufps_avx(auVar1,auVar3,0xdd);
-  param_2->m_quad = _Var4;
+  vB->m_quad = _Var4;
   _Var4 = (__m128)vshufps_avx(auVar2,auVar7,0x88);
   _Var5 = (__m128)vshufps_avx(auVar2,auVar7,0xdd);
-  param_3->m_quad = _Var4;
-  param_4->m_quad = _Var5;
+  vC->m_quad = _Var4;
+  vD->m_quad = _Var5;
   return;
 }
 
@@ -375,8 +375,8 @@ hkFourTransposedPointsImpl<float>::extract
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::extract
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2,
-          hkVector4d *param_3,hkVector4d *param_4)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *vA,hkVector4d *vB,hkVector4d *vC,
+          hkVector4d *vD)
 
 {
   undefined1 auVar1 [16];
@@ -389,50 +389,50 @@ hkFourTransposedPointsImpl<double>::extract
   dVar4 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar5 = this->m_vertices[0].m_quad.zw.m128d_f64[0];
   dVar6 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
-  (param_1->m_quad).xy.m128d_f64[0] = this->m_vertices[0].m_quad.xy.m128d_f64[0];
-  (param_1->m_quad).xy.m128d_f64[1] = dVar4;
-  (param_1->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_1->m_quad).zw.m128d_f64[1] = dVar6;
+  (vA->m_quad).xy.m128d_f64[0] = this->m_vertices[0].m_quad.xy.m128d_f64[0];
+  (vA->m_quad).xy.m128d_f64[1] = dVar4;
+  (vA->m_quad).zw.m128d_f64[0] = dVar5;
+  (vA->m_quad).zw.m128d_f64[1] = dVar6;
   dVar4 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar5 = this->m_vertices[1].m_quad.zw.m128d_f64[0];
   dVar6 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] = this->m_vertices[1].m_quad.xy.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[1] = dVar4;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar6;
+  (vB->m_quad).xy.m128d_f64[0] = this->m_vertices[1].m_quad.xy.m128d_f64[0];
+  (vB->m_quad).xy.m128d_f64[1] = dVar4;
+  (vB->m_quad).zw.m128d_f64[0] = dVar5;
+  (vB->m_quad).zw.m128d_f64[1] = dVar6;
   dVar4 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   dVar5 = this->m_vertices[2].m_quad.zw.m128d_f64[0];
   dVar6 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
-  (param_3->m_quad).xy.m128d_f64[0] = this->m_vertices[2].m_quad.xy.m128d_f64[0];
-  (param_3->m_quad).xy.m128d_f64[1] = dVar4;
-  (param_3->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_3->m_quad).zw.m128d_f64[1] = dVar6;
-  (param_4->m_quad).xy.m128d_f64[0] = 0.0;
-  (param_4->m_quad).xy.m128d_f64[1] = 0.0;
-  (param_4->m_quad).zw.m128d_f64[0] = 0.0;
-  (param_4->m_quad).zw.m128d_f64[1] = 0.0;
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64;
-  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64 = auVar2;
-  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).zw.m128d_f64;
-  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(param_3->m_quad).zw.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_4->m_quad).zw.m128d_f64 = auVar2;
-  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(param_3->m_quad).zw.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_3->m_quad).zw.m128d_f64 = auVar1;
-  auVar3 = vunpcklpd_avx(*(undefined1 (*) [16])(param_3->m_quad).xy.m128d_f64,
-                         *(undefined1 (*) [16])(param_4->m_quad).xy.m128d_f64);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64;
-  auVar2 = *(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64;
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar3;
-  auVar3 = vunpckhpd_avx(*(undefined1 (*) [16])(param_3->m_quad).xy.m128d_f64,
-                         *(undefined1 (*) [16])(param_4->m_quad).xy.m128d_f64);
-  *(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64 = auVar3;
+  (vC->m_quad).xy.m128d_f64[0] = this->m_vertices[2].m_quad.xy.m128d_f64[0];
+  (vC->m_quad).xy.m128d_f64[1] = dVar4;
+  (vC->m_quad).zw.m128d_f64[0] = dVar5;
+  (vC->m_quad).zw.m128d_f64[1] = dVar6;
+  (vD->m_quad).xy.m128d_f64[0] = 0.0;
+  (vD->m_quad).xy.m128d_f64[1] = 0.0;
+  (vD->m_quad).zw.m128d_f64[0] = 0.0;
+  (vD->m_quad).zw.m128d_f64[1] = 0.0;
+  auVar1 = *(undefined1 (*) [16])(vB->m_quad).xy.m128d_f64;
+  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(vA->m_quad).xy.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vB->m_quad).xy.m128d_f64 = auVar2;
+  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(vA->m_quad).xy.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vA->m_quad).xy.m128d_f64 = auVar1;
+  auVar1 = *(undefined1 (*) [16])(vD->m_quad).zw.m128d_f64;
+  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(vC->m_quad).zw.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vD->m_quad).zw.m128d_f64 = auVar2;
+  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(vC->m_quad).zw.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vC->m_quad).zw.m128d_f64 = auVar1;
+  auVar3 = vunpcklpd_avx(*(undefined1 (*) [16])(vC->m_quad).xy.m128d_f64,
+                         *(undefined1 (*) [16])(vD->m_quad).xy.m128d_f64);
+  auVar1 = *(undefined1 (*) [16])(vA->m_quad).zw.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(vB->m_quad).zw.m128d_f64;
+  *(undefined1 (*) [16])(vA->m_quad).zw.m128d_f64 = auVar3;
+  auVar3 = vunpckhpd_avx(*(undefined1 (*) [16])(vC->m_quad).xy.m128d_f64,
+                         *(undefined1 (*) [16])(vD->m_quad).xy.m128d_f64);
+  *(undefined1 (*) [16])(vB->m_quad).zw.m128d_f64 = auVar3;
   auVar3 = vunpcklpd_avx(auVar1,auVar2);
   auVar1 = vunpckhpd_avx(auVar1,auVar2);
-  *(undefined1 (*) [16])(param_3->m_quad).xy.m128d_f64 = auVar3;
-  *(undefined1 (*) [16])(param_4->m_quad).xy.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(vC->m_quad).xy.m128d_f64 = auVar3;
+  *(undefined1 (*) [16])(vD->m_quad).xy.m128d_f64 = auVar1;
   return;
 }
 
@@ -441,8 +441,8 @@ hkFourTransposedPointsImpl<double>::extract
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setRotatedDir
-          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *m,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -466,21 +466,21 @@ hkFourTransposedPointsImpl<float>::setRotatedDir
   float fVar19;
   float fVar20;
   
-  fVar9 = param_2->m_vertices[2].m_quad.m128_f32[0];
-  fVar10 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar11 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar12 = param_2->m_vertices[2].m_quad.m128_f32[3];
-  fVar13 = param_2->m_vertices[0].m_quad.m128_f32[0];
-  fVar14 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar15 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar16 = param_2->m_vertices[0].m_quad.m128_f32[3];
-  _Var1 = (param_1->m_col2).m_quad;
-  _Var2 = (param_1->m_col0).m_quad;
-  fVar17 = param_2->m_vertices[1].m_quad.m128_f32[0];
-  fVar18 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar19 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar20 = param_2->m_vertices[1].m_quad.m128_f32[3];
-  _Var3 = (param_1->m_col1).m_quad;
+  fVar9 = v->m_vertices[2].m_quad.m128_f32[0];
+  fVar10 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar11 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar12 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar13 = v->m_vertices[0].m_quad.m128_f32[0];
+  fVar14 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar15 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar16 = v->m_vertices[0].m_quad.m128_f32[3];
+  _Var1 = (m->m_col2).m_quad;
+  _Var2 = (m->m_col0).m_quad;
+  fVar17 = v->m_vertices[1].m_quad.m128_f32[0];
+  fVar18 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar19 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar20 = v->m_vertices[1].m_quad.m128_f32[3];
+  _Var3 = (m->m_col1).m_quad;
   auVar4 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
   auVar5 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
@@ -522,8 +522,8 @@ hkFourTransposedPointsImpl<float>::setRotatedDir
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setRotatedDir
-          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *m,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
@@ -548,30 +548,30 @@ hkFourTransposedPointsImpl<double>::setRotatedDir
   double dVar20;
   double dVar21;
   
-  dVar4 = param_2->m_vertices[0].m_quad.xy.m128d_f64[0];
-  dVar5 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64;
+  dVar4 = v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  dVar5 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(m->m_col0).m_quad.xy.m128d_f64;
   dVar19 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar6 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  dVar7 = param_2->m_vertices[0].m_quad.zw.m128d_f64[0];
-  dVar8 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64;
-  dVar9 = param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  dVar10 = param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar11 = param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  dVar12 = param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar6 = (m->m_col0).m_quad.zw.m128d_f64[0];
+  dVar7 = v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  dVar8 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(m->m_col1).m_quad.xy.m128d_f64;
+  dVar9 = v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  dVar10 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar11 = v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  dVar12 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar20 = auVar1._0_8_;
   auVar3 = vunpckhpd_avx(auVar1,auVar1);
-  dVar13 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64;
+  dVar13 = (m->m_col1).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(m->m_col2).m_quad.xy.m128d_f64;
   dVar21 = auVar1._0_8_;
-  dVar14 = param_2->m_vertices[2].m_quad.xy.m128d_f64[0];
-  dVar15 = param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar16 = param_2->m_vertices[2].m_quad.zw.m128d_f64[0];
-  dVar17 = param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar14 = v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  dVar15 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar16 = v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  dVar17 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar18 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
+  dVar18 = (m->m_col2).m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar14 * dVar21 + dVar11 * dVar20 + dVar4 * dVar19;
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar15 * dVar21 + dVar12 * dVar20 + dVar5 * dVar19;
   this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar16 * dVar21 + dVar9 * dVar20 + dVar7 * dVar19;
@@ -596,7 +596,7 @@ hkFourTransposedPointsImpl<double>::setRotatedDir
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __cdecl hkFourTransposedPointsImpl<float>::operator_new(ulong64 param_1)
+void * __cdecl hkFourTransposedPointsImpl<float>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -608,18 +608,17 @@ void * __cdecl hkFourTransposedPointsImpl<float>::operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e7cce. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
 
 // 1438E7CE0  operator_new  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void * __cdecl hkFourTransposedPointsImpl<float>::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl hkFourTransposedPointsImpl<float>::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -627,7 +626,7 @@ void * __cdecl hkFourTransposedPointsImpl<float>::operator_new(ulong64 param_1,v
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __cdecl hkFourTransposedPointsImpl<double>::operator_new(ulong64 param_1)
+void * __cdecl hkFourTransposedPointsImpl<double>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -639,24 +638,23 @@ void * __cdecl hkFourTransposedPointsImpl<double>::operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001438e7d1e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
 
 // 1438E7D30  operator_new  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void * __cdecl hkFourTransposedPointsImpl<double>::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl hkFourTransposedPointsImpl<double>::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
 // 1438E7D40  operator_delete  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void __cdecl hkFourTransposedPointsImpl<float>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkFourTransposedPointsImpl<float>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -667,17 +665,17 @@ void __cdecl hkFourTransposedPointsImpl<float>::operator_delete(void *param_1,vo
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkFourTransposedPointsImpl<float>::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hkFourTransposedPointsImpl<float>::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -685,7 +683,7 @@ void __cdecl hkFourTransposedPointsImpl<float>::operator_delete(void *param_1,ul
 
 // 1438E7DB0  operator_delete  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void __cdecl hkFourTransposedPointsImpl<double>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkFourTransposedPointsImpl<double>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -696,17 +694,17 @@ void __cdecl hkFourTransposedPointsImpl<double>::operator_delete(void *param_1,v
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkFourTransposedPointsImpl<double>::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hkFourTransposedPointsImpl<double>::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -714,7 +712,7 @@ void __cdecl hkFourTransposedPointsImpl<double>::operator_delete(void *param_1,u
 
 // 1438E7E40  operator_new[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void * __cdecl hkFourTransposedPointsImpl<float>::operator_new__(ulong64 param_1,void *param_2)
+void * __cdecl hkFourTransposedPointsImpl<float>::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -728,7 +726,7 @@ void * __cdecl hkFourTransposedPointsImpl<float>::operator_new__(ulong64 param_1
 
 // 1438E7E50  operator_new[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void * __cdecl hkFourTransposedPointsImpl<double>::operator_new__(ulong64 param_1,void *param_2)
+void * __cdecl hkFourTransposedPointsImpl<double>::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -742,7 +740,7 @@ void * __cdecl hkFourTransposedPointsImpl<double>::operator_new__(ulong64 param_
 
 // 1438E7E60  operator_delete[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void __cdecl hkFourTransposedPointsImpl<float>::operator_delete__(void *param_1,void *param_2)
+void __cdecl hkFourTransposedPointsImpl<float>::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -755,7 +753,7 @@ void __cdecl hkFourTransposedPointsImpl<float>::operator_delete__(void *param_1,
 
 // 1438E7E70  operator_delete[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.h:38)
 
-void __cdecl hkFourTransposedPointsImpl<double>::operator_delete__(void *param_1,void *param_2)
+void __cdecl hkFourTransposedPointsImpl<double>::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -773,8 +771,8 @@ void __cdecl hkFourTransposedPointsImpl<double>::operator_delete__(void *param_1
 
 void __cdecl
 hkFourTransposedPointsImpl<float>::copyVertexData
-          (hkVector4f *param_1,int param_2,
-          hkArray<hkFourTransposedPointsImpl<float>,hkContainerHeapAllocator> *param_3)
+          (hkVector4f *src,int numVerts,
+          hkArray<hkFourTransposedPointsImpl<float>,hkContainerHeapAllocator> *pointsOut)
 
 {
   undefined8 *puVar1;
@@ -785,20 +783,20 @@ hkFourTransposedPointsImpl<float>::copyVertexData
   undefined8 uVar6;
   ulong64 uVar7;
   ulong64 uVar8;
-  hkMemoryAllocator *phVar9;
-  undefined1 (*pauVar10) [16];
-  undefined8 *puVar11;
-  uint uVar12;
-  __m128 *p_Var13;
-  ulong64 *puVar14;
+  hkMemoryAllocator *mem;
+  undefined1 (*pauVar9) [16];
+  undefined8 *puVar10;
+  uint uVar11;
+  __m128 *p_Var12;
+  ulong64 *puVar13;
+  longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
+  int iVar16;
   int iVar17;
-  int iVar18;
-  uint uVar19;
+  uint numElem;
+  longlong lVar18;
+  int iVar19;
   longlong lVar20;
-  int iVar21;
-  longlong lVar22;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined1 auStack_a8 [32];
@@ -811,86 +809,86 @@ hkFourTransposedPointsImpl<float>::copyVertexData
   undefined8 uStack_30;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
-  iVar21 = param_2 >> 2;
-  iVar17 = param_2 + 3 >> 2;
-  phVar9 = hkMemHeapAllocator();
-  iVar18 = *(int *)&param_3->field_0x8;
-  lVar22 = (longlong)iVar18;
-  uVar12 = *(uint *)&param_3->field_0xc & 0x3fffffff;
-  uVar19 = iVar18 + iVar17;
-  if ((int)uVar12 < (int)uVar19) {
-    uVar12 = uVar12 * 2;
-    if (0x3ffffffe < uVar12) {
-      uVar12 = 0x3ffffffe;
+  iVar19 = numVerts >> 2;
+  iVar16 = numVerts + 3 >> 2;
+  mem = hkMemHeapAllocator();
+  iVar17 = *(int *)&pointsOut->field_0x8;
+  lVar20 = (longlong)iVar17;
+  uVar11 = *(uint *)&pointsOut->field_0xc & 0x3fffffff;
+  numElem = iVar17 + iVar16;
+  if ((int)uVar11 < (int)numElem) {
+    uVar11 = uVar11 * 2;
+    if (0x3ffffffe < uVar11) {
+      uVar11 = 0x3ffffffe;
     }
-    if ((int)uVar19 < (int)uVar12) {
-      uVar19 = uVar12;
+    if ((int)numElem < (int)uVar11) {
+      numElem = uVar11;
     }
-    hkArrayUtil::_reserve(phVar9,param_3,uVar19,0x30);
-    iVar18 = *(int *)&param_3->field_0x8;
+    hkArrayUtil::_reserve(mem,pointsOut,numElem,0x30);
+    iVar17 = *(int *)&pointsOut->field_0x8;
   }
   local_38 = unaff_XMM6_Qa;
   uStack_30 = unaff_XMM6_Qb;
-  lVar22 = lVar22 * 0x30 + *(longlong *)param_3;
-  *(int *)&param_3->field_0x8 = iVar18 + iVar17;
-  lVar20 = (longlong)iVar21;
-  if (0 < iVar21) {
-    p_Var13 = &param_1[2].m_quad;
-    pauVar10 = (undefined1 (*) [16])(lVar22 + 0x20);
-    lVar15 = lVar20;
+  lVar20 = lVar20 * 0x30 + *(longlong *)pointsOut;
+  *(int *)&pointsOut->field_0x8 = iVar17 + iVar16;
+  lVar18 = (longlong)iVar19;
+  if (0 < iVar19) {
+    p_Var12 = &src[2].m_quad;
+    pauVar9 = (undefined1 (*) [16])(lVar20 + 0x20);
+    lVar14 = lVar18;
     do {
-      auVar3 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])p_Var13[-1],0x44);
-      _Var2 = *p_Var13;
-      auVar4 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])p_Var13[1],0x44);
+      auVar3 = vshufps_avx((undefined1  [16])src->m_quad,(undefined1  [16])p_Var12[-1],0x44);
+      _Var2 = *p_Var12;
+      auVar4 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])p_Var12[1],0x44);
       auVar5 = vshufps_avx(auVar3,auVar4,0x88);
       auVar3 = vshufps_avx(auVar3,auVar4,0xdd);
-      auVar4 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])p_Var13[-1],0xee);
-      pauVar10[-2] = auVar5;
-      auVar5 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])p_Var13[1],0xee);
-      pauVar10[-1] = auVar3;
+      auVar4 = vshufps_avx((undefined1  [16])src->m_quad,(undefined1  [16])p_Var12[-1],0xee);
+      pauVar9[-2] = auVar5;
+      auVar5 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])p_Var12[1],0xee);
+      pauVar9[-1] = auVar3;
       auVar3 = vshufps_avx(auVar4,auVar5,0x88);
-      param_1 = param_1 + 4;
-      p_Var13 = p_Var13 + 4;
-      *pauVar10 = auVar3;
-      pauVar10 = pauVar10 + 3;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      src = src + 4;
+      p_Var12 = p_Var12 + 4;
+      *pauVar9 = auVar3;
+      pauVar9 = pauVar9 + 3;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
   }
-  iVar18 = param_2 + iVar21 * -4;
-  if (0 < iVar18) {
-    lVar16 = (longlong)iVar18;
-    puVar11 = (undefined8 *)local_88;
-    lVar15 = lVar16;
+  iVar17 = numVerts + iVar19 * -4;
+  if (0 < iVar17) {
+    lVar15 = (longlong)iVar17;
+    puVar10 = (undefined8 *)local_88;
+    lVar14 = lVar15;
     do {
-      puVar1 = (undefined8 *)(((longlong)param_1 - (longlong)local_88) + (longlong)puVar11);
+      puVar1 = (undefined8 *)(((longlong)src - (longlong)local_88) + (longlong)puVar10);
       uVar6 = puVar1[1];
-      *puVar11 = *puVar1;
-      puVar11[1] = uVar6;
-      puVar11 = puVar11 + 2;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
-    if (lVar16 < 4) {
-      uVar7 = param_1[lVar16 + -1].m_quad.m128_u64[0];
-      uVar8 = param_1[lVar16 + -1].m_quad.m128_u64[1];
-      puVar14 = (ulong64 *)(local_88 + lVar16 * 0x10);
-      lVar16 = 4 - lVar16;
+      *puVar10 = *puVar1;
+      puVar10[1] = uVar6;
+      puVar10 = puVar10 + 2;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
+    if (lVar15 < 4) {
+      uVar7 = src[lVar15 + -1].m_quad.m128_u64[0];
+      uVar8 = src[lVar15 + -1].m_quad.m128_u64[1];
+      puVar13 = (ulong64 *)(local_88 + lVar15 * 0x10);
+      lVar15 = 4 - lVar15;
       do {
-        *puVar14 = uVar7;
-        puVar14[1] = uVar8;
-        puVar14 = puVar14 + 2;
-        lVar16 = lVar16 + -1;
-      } while (lVar16 != 0);
+        *puVar13 = uVar7;
+        puVar13[1] = uVar8;
+        puVar13 = puVar13 + 2;
+        lVar15 = lVar15 + -1;
+      } while (lVar15 != 0);
     }
     auVar3 = vshufps_avx(local_88,local_78,0x44);
     auVar4 = vshufps_avx(local_68,local_58,0x44);
     auVar5 = vshufps_avx(auVar3,auVar4,0x88);
     auVar3 = vshufps_avx(auVar3,auVar4,0xdd);
     auVar4 = vshufps_avx(local_88,local_78,0xee);
-    *(undefined1 (*) [16])(lVar22 + lVar20 * 0x30) = auVar5;
+    *(undefined1 (*) [16])(lVar20 + lVar18 * 0x30) = auVar5;
     auVar5 = vshufps_avx(local_68,local_58,0xee);
-    *(undefined1 (*) [16])(lVar22 + 0x10 + lVar20 * 0x30) = auVar3;
+    *(undefined1 (*) [16])(lVar20 + 0x10 + lVar18 * 0x30) = auVar3;
     auVar3 = vshufps_avx(auVar4,auVar5,0x88);
-    *(undefined1 (*) [16])(lVar22 + 0x20 + lVar20 * 0x30) = auVar3;
+    *(undefined1 (*) [16])(lVar20 + 0x20 + lVar18 * 0x30) = auVar3;
   }
   return;
 }
@@ -903,8 +901,8 @@ hkFourTransposedPointsImpl<float>::copyVertexData
 
 void __cdecl
 hkFourTransposedPointsImpl<double>::copyVertexData
-          (hkVector4d *param_1,int param_2,
-          hkArray<hkFourTransposedPointsImpl<double>,hkContainerHeapAllocator> *param_3)
+          (hkVector4d *src,int numVerts,
+          hkArray<hkFourTransposedPointsImpl<double>,hkContainerHeapAllocator> *pointsOut)
 
 {
   undefined1 auVar1 [16];
@@ -919,21 +917,21 @@ hkFourTransposedPointsImpl<double>::copyVertexData
   undefined1 auVar10 [32];
   undefined1 auVar11 [32];
   undefined1 auVar12 [16];
-  hkMemoryAllocator *phVar13;
-  hkQuadDouble64 *phVar14;
-  double *pdVar15;
-  uint uVar16;
-  undefined8 *puVar17;
+  hkMemoryAllocator *mem;
+  hkQuadDouble64 *phVar13;
+  double *pdVar14;
+  uint uVar15;
+  undefined8 *puVar16;
+  longlong lVar17;
   longlong lVar18;
-  longlong lVar19;
-  int iVar20;
-  uint uVar21;
-  longlong lVar22;
-  int iVar23;
-  int iVar24;
+  int iVar19;
+  uint numElem;
+  longlong lVar20;
+  int iVar21;
+  int iVar22;
+  __m128d _Var23;
+  __m128d _Var24;
   __m128d _Var25;
-  __m128d _Var26;
-  __m128d _Var27;
   undefined1 auStack_168 [40];
   undefined1 local_140 [16];
   __m128d _Stack_130;
@@ -947,93 +945,93 @@ hkFourTransposedPointsImpl<double>::copyVertexData
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStack_168;
-  iVar24 = param_2 >> 2;
-  iVar23 = param_2 + 3 >> 2;
-  phVar13 = hkMemHeapAllocator();
-  iVar20 = *(int *)&param_3->field_0x8;
-  lVar22 = (longlong)iVar20;
-  uVar16 = *(uint *)&param_3->field_0xc & 0x3fffffff;
-  uVar21 = iVar20 + iVar23;
-  if ((int)uVar16 < (int)uVar21) {
-    uVar16 = uVar16 * 2;
-    if (0x3ffffffe < uVar16) {
-      uVar16 = 0x3ffffffe;
+  iVar22 = numVerts >> 2;
+  iVar21 = numVerts + 3 >> 2;
+  mem = hkMemHeapAllocator();
+  iVar19 = *(int *)&pointsOut->field_0x8;
+  lVar20 = (longlong)iVar19;
+  uVar15 = *(uint *)&pointsOut->field_0xc & 0x3fffffff;
+  numElem = iVar19 + iVar21;
+  if ((int)uVar15 < (int)numElem) {
+    uVar15 = uVar15 * 2;
+    if (0x3ffffffe < uVar15) {
+      uVar15 = 0x3ffffffe;
     }
-    if ((int)uVar21 < (int)uVar16) {
-      uVar21 = uVar16;
+    if ((int)numElem < (int)uVar15) {
+      numElem = uVar15;
     }
-    hkArrayUtil::_reserve(phVar13,param_3,uVar21,0x60);
-    iVar20 = *(int *)&param_3->field_0x8;
+    hkArrayUtil::_reserve(mem,pointsOut,numElem,0x60);
+    iVar19 = *(int *)&pointsOut->field_0x8;
   }
-  *(int *)&param_3->field_0x8 = iVar20 + iVar23;
-  lVar22 = lVar22 * 0x60 + *(longlong *)param_3;
-  if (0 < iVar24) {
-    phVar14 = &param_1[2].m_quad;
-    puVar17 = (undefined8 *)(lVar22 + 0x40);
-    lVar18 = (longlong)iVar24;
+  *(int *)&pointsOut->field_0x8 = iVar19 + iVar21;
+  lVar20 = lVar20 * 0x60 + *(longlong *)pointsOut;
+  if (0 < iVar22) {
+    phVar13 = &src[2].m_quad;
+    puVar16 = (undefined8 *)(lVar20 + 0x40);
+    lVar17 = (longlong)iVar22;
     do {
-      _Var25 = phVar14[-1].xy;
-      _Var26 = (param_1->m_quad).xy;
-      local_120 = vunpckhpd_avx((undefined1  [16])_Var26.m128d_f64,
-                                (undefined1  [16])_Var25.m128d_f64);
-      local_140 = vunpcklpd_avx((undefined1  [16])_Var26.m128d_f64,
-                                (undefined1  [16])_Var25.m128d_f64);
-      _Stack_110 = phVar14[-1].zw;
-      _Var26.m128d_f64 = _Stack_110.m128d_f64;
-      _Stack_130 = (param_1->m_quad).zw;
-      _Var25.m128d_f64 = _Stack_130.m128d_f64;
-      local_100 = (*phVar14).xy;
-      _Var27 = phVar14[1].xy;
-      auStack_f0 = vunpcklpd_avx((undefined1  [16])(*phVar14).zw.m128d_f64,
-                                 (undefined1  [16])phVar14[1].zw.m128d_f64);
-      _Stack_130.m128d_f64 = (double  [2])vunpcklpd_avx(local_100.m128d_f64,_Var27.m128d_f64);
-      _Stack_110.m128d_f64 = (double  [2])vunpckhpd_avx(local_100.m128d_f64,_Var27.m128d_f64);
+      _Var23 = phVar13[-1].xy;
+      _Var24 = (src->m_quad).xy;
+      local_120 = vunpckhpd_avx((undefined1  [16])_Var24.m128d_f64,
+                                (undefined1  [16])_Var23.m128d_f64);
+      local_140 = vunpcklpd_avx((undefined1  [16])_Var24.m128d_f64,
+                                (undefined1  [16])_Var23.m128d_f64);
+      _Stack_110 = phVar13[-1].zw;
+      _Var24.m128d_f64 = _Stack_110.m128d_f64;
+      _Stack_130 = (src->m_quad).zw;
+      _Var23.m128d_f64 = _Stack_130.m128d_f64;
+      local_100 = (*phVar13).xy;
+      _Var25 = phVar13[1].xy;
+      auStack_f0 = vunpcklpd_avx((undefined1  [16])(*phVar13).zw.m128d_f64,
+                                 (undefined1  [16])phVar13[1].zw.m128d_f64);
+      _Stack_130.m128d_f64 = (double  [2])vunpcklpd_avx(local_100.m128d_f64,_Var25.m128d_f64);
+      _Stack_110.m128d_f64 = (double  [2])vunpckhpd_avx(local_100.m128d_f64,_Var25.m128d_f64);
       auVar10 = _local_120;
       auVar9 = _local_140;
-      local_100.m128d_f64 = (double  [2])vunpcklpd_avx(_Var25.m128d_f64,_Var26.m128d_f64);
-      puVar17[-8] = local_140._0_8_;
-      puVar17[-7] = local_140._8_8_;
-      puVar17[-6] = _Stack_130.m128d_f64[0];
-      puVar17[-5] = _Stack_130.m128d_f64[1];
+      local_100.m128d_f64 = (double  [2])vunpcklpd_avx(_Var23.m128d_f64,_Var24.m128d_f64);
+      puVar16[-8] = local_140._0_8_;
+      puVar16[-7] = local_140._8_8_;
+      puVar16[-6] = _Stack_130.m128d_f64[0];
+      puVar16[-5] = _Stack_130.m128d_f64[1];
       auVar11 = _local_100;
-      param_1 = param_1 + 4;
-      phVar14 = phVar14 + 4;
-      *puVar17 = local_100.m128d_f64[0];
-      puVar17[1] = local_100.m128d_f64[1];
-      puVar17[2] = auStack_f0._0_8_;
-      puVar17[3] = auStack_f0._8_8_;
-      puVar17[-4] = local_120._0_8_;
-      puVar17[-3] = local_120._8_8_;
-      puVar17[-2] = _Stack_110.m128d_f64[0];
-      puVar17[-1] = _Stack_110.m128d_f64[1];
-      puVar17 = puVar17 + 0xc;
-      lVar18 = lVar18 + -1;
+      src = src + 4;
+      phVar13 = phVar13 + 4;
+      *puVar16 = local_100.m128d_f64[0];
+      puVar16[1] = local_100.m128d_f64[1];
+      puVar16[2] = auStack_f0._0_8_;
+      puVar16[3] = auStack_f0._8_8_;
+      puVar16[-4] = local_120._0_8_;
+      puVar16[-3] = local_120._8_8_;
+      puVar16[-2] = _Stack_110.m128d_f64[0];
+      puVar16[-1] = _Stack_110.m128d_f64[1];
+      puVar16 = puVar16 + 0xc;
+      lVar17 = lVar17 + -1;
       _local_140 = auVar9;
       _local_120 = auVar10;
       _local_100 = auVar11;
-    } while (lVar18 != 0);
+    } while (lVar17 != 0);
   }
-  iVar20 = param_2 + iVar24 * -4;
-  if (0 < iVar20) {
-    lVar18 = (longlong)iVar20;
-    if (0 < lVar18) {
-      memcpy(local_e0,param_1,lVar18 << 5);
+  iVar19 = numVerts + iVar22 * -4;
+  if (0 < iVar19) {
+    lVar17 = (longlong)iVar19;
+    if (0 < lVar17) {
+      memcpy(local_e0,src,lVar17 << 5);
     }
-    if (lVar18 < 4) {
-      lVar19 = 4 - lVar18;
-      pdVar15 = local_e0 + lVar18 * 4;
+    if (lVar17 < 4) {
+      lVar18 = 4 - lVar17;
+      pdVar14 = local_e0 + lVar17 * 4;
       do {
-        phVar14 = &param_1[lVar18 + -1].m_quad;
-        dVar6 = (phVar14->xy).m128d_f64[1];
-        dVar7 = (phVar14->zw).m128d_f64[0];
-        dVar8 = (phVar14->zw).m128d_f64[1];
-        *pdVar15 = (phVar14->xy).m128d_f64[0];
-        pdVar15[1] = dVar6;
-        pdVar15[2] = dVar7;
-        pdVar15[3] = dVar8;
-        lVar19 = lVar19 + -1;
-        pdVar15 = pdVar15 + 4;
-      } while (lVar19 != 0);
+        phVar13 = &src[lVar17 + -1].m_quad;
+        dVar6 = (phVar13->xy).m128d_f64[1];
+        dVar7 = (phVar13->zw).m128d_f64[0];
+        dVar8 = (phVar13->zw).m128d_f64[1];
+        *pdVar14 = (phVar13->xy).m128d_f64[0];
+        pdVar14[1] = dVar6;
+        pdVar14[2] = dVar7;
+        pdVar14[3] = dVar8;
+        lVar18 = lVar18 + -1;
+        pdVar14 = pdVar14 + 4;
+      } while (lVar18 != 0);
     }
     auVar1 = vunpckhpd_avx(local_e0._0_16_,local_e0._32_16_);
     auVar3 = vunpcklpd_avx(local_e0._0_16_,local_e0._32_16_);
@@ -1053,26 +1051,26 @@ hkFourTransposedPointsImpl<double>::copyVertexData
     local_120._8_8_ = auVar1._8_8_;
     _Stack_110.m128d_f64[0] = auVar2._0_8_;
     _Stack_110.m128d_f64[1] = auVar2._8_8_;
-    lVar18 = (longlong)iVar24 * 0x60;
-    puVar17 = (undefined8 *)(lVar18 + lVar22);
-    *puVar17 = local_100.m128d_f64[0];
-    puVar17[1] = local_100.m128d_f64[1];
-    puVar17[2] = auStack_f0._0_8_;
-    puVar17[3] = auStack_f0._8_8_;
+    lVar17 = (longlong)iVar22 * 0x60;
+    puVar16 = (undefined8 *)(lVar17 + lVar20);
+    *puVar16 = local_100.m128d_f64[0];
+    puVar16[1] = local_100.m128d_f64[1];
+    puVar16[2] = auStack_f0._0_8_;
+    puVar16[3] = auStack_f0._8_8_;
     local_140._0_8_ = auVar3._0_8_;
     local_140._8_8_ = auVar3._8_8_;
     _Stack_130.m128d_f64[0] = auVar4._0_8_;
     _Stack_130.m128d_f64[1] = auVar4._8_8_;
-    puVar17 = (undefined8 *)(lVar18 + 0x40 + lVar22);
-    *puVar17 = local_140._0_8_;
-    puVar17[1] = local_140._8_8_;
-    puVar17[2] = _Stack_130.m128d_f64[0];
-    puVar17[3] = _Stack_130.m128d_f64[1];
-    puVar17 = (undefined8 *)(lVar18 + 0x20 + lVar22);
-    *puVar17 = local_120._0_8_;
-    puVar17[1] = local_120._8_8_;
-    puVar17[2] = _Stack_110.m128d_f64[0];
-    puVar17[3] = _Stack_110.m128d_f64[1];
+    puVar16 = (undefined8 *)(lVar17 + 0x40 + lVar20);
+    *puVar16 = local_140._0_8_;
+    puVar16[1] = local_140._8_8_;
+    puVar16[2] = _Stack_130.m128d_f64[0];
+    puVar16[3] = _Stack_130.m128d_f64[1];
+    puVar16 = (undefined8 *)(lVar17 + 0x20 + lVar20);
+    *puVar16 = local_120._0_8_;
+    puVar16[1] = local_120._8_8_;
+    puVar16[2] = _Stack_110.m128d_f64[0];
+    puVar16[3] = _Stack_110.m128d_f64[1];
   }
   return;
 }
@@ -1082,8 +1080,8 @@ hkFourTransposedPointsImpl<double>::copyVertexData
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::extractWithW
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *wABCD,hkVector4f *vA,hkVector4f *vB,
+          hkVector4f *vC,hkVector4f *vD)
 
 {
   __m128 _Var1;
@@ -1095,28 +1093,28 @@ hkFourTransposedPointsImpl<float>::extractWithW
   ulong64 uVar7;
   
   uVar7 = this->m_vertices[0].m_quad.m128_u64[1];
-  (param_2->m_quad).m128_u64[0] = this->m_vertices[0].m_quad.m128_u64[0];
-  (param_2->m_quad).m128_u64[1] = uVar7;
+  (vA->m_quad).m128_u64[0] = this->m_vertices[0].m_quad.m128_u64[0];
+  (vA->m_quad).m128_u64[1] = uVar7;
   uVar7 = this->m_vertices[1].m_quad.m128_u64[1];
-  (param_3->m_quad).m128_u64[0] = this->m_vertices[1].m_quad.m128_u64[0];
-  (param_3->m_quad).m128_u64[1] = uVar7;
+  (vB->m_quad).m128_u64[0] = this->m_vertices[1].m_quad.m128_u64[0];
+  (vB->m_quad).m128_u64[1] = uVar7;
   uVar7 = this->m_vertices[2].m_quad.m128_u64[1];
-  (param_4->m_quad).m128_u64[0] = this->m_vertices[2].m_quad.m128_u64[0];
-  (param_4->m_quad).m128_u64[1] = uVar7;
-  _Var1 = param_1->m_quad;
-  param_5->m_quad = _Var1;
-  auVar2 = vshufps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])param_3->m_quad,0x44);
-  auVar3 = vshufps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])param_3->m_quad,0xee);
-  auVar4 = vshufps_avx((undefined1  [16])param_4->m_quad,(undefined1  [16])_Var1,0x44);
-  auVar5 = vshufps_avx((undefined1  [16])param_4->m_quad,(undefined1  [16])_Var1,0xee);
+  (vC->m_quad).m128_u64[0] = this->m_vertices[2].m_quad.m128_u64[0];
+  (vC->m_quad).m128_u64[1] = uVar7;
+  _Var1 = wABCD->m_quad;
+  vD->m_quad = _Var1;
+  auVar2 = vshufps_avx((undefined1  [16])vA->m_quad,(undefined1  [16])vB->m_quad,0x44);
+  auVar3 = vshufps_avx((undefined1  [16])vA->m_quad,(undefined1  [16])vB->m_quad,0xee);
+  auVar4 = vshufps_avx((undefined1  [16])vC->m_quad,(undefined1  [16])_Var1,0x44);
+  auVar5 = vshufps_avx((undefined1  [16])vC->m_quad,(undefined1  [16])_Var1,0xee);
   _Var1 = (__m128)vshufps_avx(auVar2,auVar4,0x88);
-  param_2->m_quad = _Var1;
+  vA->m_quad = _Var1;
   _Var1 = (__m128)vshufps_avx(auVar2,auVar4,0xdd);
-  param_3->m_quad = _Var1;
+  vB->m_quad = _Var1;
   _Var1 = (__m128)vshufps_avx(auVar3,auVar5,0x88);
   _Var6 = (__m128)vshufps_avx(auVar3,auVar5,0xdd);
-  param_4->m_quad = _Var1;
-  param_5->m_quad = _Var6;
+  vC->m_quad = _Var1;
+  vD->m_quad = _Var6;
   return;
 }
 
@@ -1125,8 +1123,8 @@ hkFourTransposedPointsImpl<float>::extractWithW
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::extractWithW
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2,
-          hkVector4d *param_3,hkVector4d *param_4,hkVector4d *param_5)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *wABCD,hkVector4d *vA,hkVector4d *vB,
+          hkVector4d *vC,hkVector4d *vD)
 
 {
   undefined1 auVar1 [16];
@@ -1139,53 +1137,53 @@ hkFourTransposedPointsImpl<double>::extractWithW
   dVar4 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar5 = this->m_vertices[0].m_quad.zw.m128d_f64[0];
   dVar6 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] = this->m_vertices[0].m_quad.xy.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[1] = dVar4;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar6;
+  (vA->m_quad).xy.m128d_f64[0] = this->m_vertices[0].m_quad.xy.m128d_f64[0];
+  (vA->m_quad).xy.m128d_f64[1] = dVar4;
+  (vA->m_quad).zw.m128d_f64[0] = dVar5;
+  (vA->m_quad).zw.m128d_f64[1] = dVar6;
   dVar4 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar5 = this->m_vertices[1].m_quad.zw.m128d_f64[0];
   dVar6 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
-  (param_3->m_quad).xy.m128d_f64[0] = this->m_vertices[1].m_quad.xy.m128d_f64[0];
-  (param_3->m_quad).xy.m128d_f64[1] = dVar4;
-  (param_3->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_3->m_quad).zw.m128d_f64[1] = dVar6;
+  (vB->m_quad).xy.m128d_f64[0] = this->m_vertices[1].m_quad.xy.m128d_f64[0];
+  (vB->m_quad).xy.m128d_f64[1] = dVar4;
+  (vB->m_quad).zw.m128d_f64[0] = dVar5;
+  (vB->m_quad).zw.m128d_f64[1] = dVar6;
   dVar4 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   dVar5 = this->m_vertices[2].m_quad.zw.m128d_f64[0];
   dVar6 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
-  (param_4->m_quad).xy.m128d_f64[0] = this->m_vertices[2].m_quad.xy.m128d_f64[0];
-  (param_4->m_quad).xy.m128d_f64[1] = dVar4;
-  (param_4->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_4->m_quad).zw.m128d_f64[1] = dVar6;
-  dVar4 = (param_1->m_quad).xy.m128d_f64[1];
-  dVar5 = (param_1->m_quad).zw.m128d_f64[0];
-  dVar6 = (param_1->m_quad).zw.m128d_f64[1];
-  (param_5->m_quad).xy.m128d_f64[0] = (param_1->m_quad).xy.m128d_f64[0];
-  (param_5->m_quad).xy.m128d_f64[1] = dVar4;
-  (param_5->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_5->m_quad).zw.m128d_f64[1] = dVar6;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).xy.m128d_f64;
-  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_3->m_quad).xy.m128d_f64 = auVar2;
-  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64 = auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_5->m_quad).zw.m128d_f64;
-  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(param_4->m_quad).zw.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_5->m_quad).zw.m128d_f64 = auVar2;
-  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(param_4->m_quad).zw.m128d_f64,auVar1);
-  *(undefined1 (*) [16])(param_4->m_quad).zw.m128d_f64 = auVar1;
-  auVar3 = vunpcklpd_avx(*(undefined1 (*) [16])(param_4->m_quad).xy.m128d_f64,
-                         *(undefined1 (*) [16])(param_5->m_quad).xy.m128d_f64);
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64;
-  auVar2 = *(undefined1 (*) [16])(param_3->m_quad).zw.m128d_f64;
-  *(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64 = auVar3;
-  auVar3 = vunpckhpd_avx(*(undefined1 (*) [16])(param_4->m_quad).xy.m128d_f64,
-                         *(undefined1 (*) [16])(param_5->m_quad).xy.m128d_f64);
-  *(undefined1 (*) [16])(param_3->m_quad).zw.m128d_f64 = auVar3;
+  (vC->m_quad).xy.m128d_f64[0] = this->m_vertices[2].m_quad.xy.m128d_f64[0];
+  (vC->m_quad).xy.m128d_f64[1] = dVar4;
+  (vC->m_quad).zw.m128d_f64[0] = dVar5;
+  (vC->m_quad).zw.m128d_f64[1] = dVar6;
+  dVar4 = (wABCD->m_quad).xy.m128d_f64[1];
+  dVar5 = (wABCD->m_quad).zw.m128d_f64[0];
+  dVar6 = (wABCD->m_quad).zw.m128d_f64[1];
+  (vD->m_quad).xy.m128d_f64[0] = (wABCD->m_quad).xy.m128d_f64[0];
+  (vD->m_quad).xy.m128d_f64[1] = dVar4;
+  (vD->m_quad).zw.m128d_f64[0] = dVar5;
+  (vD->m_quad).zw.m128d_f64[1] = dVar6;
+  auVar1 = *(undefined1 (*) [16])(vB->m_quad).xy.m128d_f64;
+  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(vA->m_quad).xy.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vB->m_quad).xy.m128d_f64 = auVar2;
+  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(vA->m_quad).xy.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vA->m_quad).xy.m128d_f64 = auVar1;
+  auVar1 = *(undefined1 (*) [16])(vD->m_quad).zw.m128d_f64;
+  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(vC->m_quad).zw.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vD->m_quad).zw.m128d_f64 = auVar2;
+  auVar1 = vunpcklpd_avx(*(undefined1 (*) [16])(vC->m_quad).zw.m128d_f64,auVar1);
+  *(undefined1 (*) [16])(vC->m_quad).zw.m128d_f64 = auVar1;
+  auVar3 = vunpcklpd_avx(*(undefined1 (*) [16])(vC->m_quad).xy.m128d_f64,
+                         *(undefined1 (*) [16])(vD->m_quad).xy.m128d_f64);
+  auVar1 = *(undefined1 (*) [16])(vA->m_quad).zw.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(vB->m_quad).zw.m128d_f64;
+  *(undefined1 (*) [16])(vA->m_quad).zw.m128d_f64 = auVar3;
+  auVar3 = vunpckhpd_avx(*(undefined1 (*) [16])(vC->m_quad).xy.m128d_f64,
+                         *(undefined1 (*) [16])(vD->m_quad).xy.m128d_f64);
+  *(undefined1 (*) [16])(vB->m_quad).zw.m128d_f64 = auVar3;
   auVar3 = vunpcklpd_avx(auVar1,auVar2);
   auVar1 = vunpckhpd_avx(auVar1,auVar2);
-  *(undefined1 (*) [16])(param_4->m_quad).xy.m128d_f64 = auVar3;
-  *(undefined1 (*) [16])(param_5->m_quad).xy.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(vC->m_quad).xy.m128d_f64 = auVar3;
+  *(undefined1 (*) [16])(vD->m_quad).xy.m128d_f64 = auVar1;
   return;
 }
 
@@ -1197,7 +1195,7 @@ hkFourTransposedPointsImpl<double>::extractWithW
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::extract
-          (hkFourTransposedPointsImpl<float> *this,int param_1,hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,int index,hkVector4f *vI)
 
 {
   __m128 _Var1;
@@ -1224,9 +1222,9 @@ hkFourTransposedPointsImpl<float>::extract
   auVar2 = vshufps_avx((undefined1  [16])this->m_vertices[2].m_quad,auVar6,0xee);
   local_38 = vshufps_avx(auVar3,auVar2,0x88);
   local_28 = vshufps_avx(auVar3,auVar2,0xdd);
-  uVar5 = *(ulong64 *)(local_58 + (longlong)param_1 * 0x10 + 8);
-  (param_2->m_quad).m128_u64[0] = *(ulong64 *)(local_58 + (longlong)param_1 * 0x10);
-  (param_2->m_quad).m128_u64[1] = uVar5;
+  uVar5 = *(ulong64 *)(local_58 + (longlong)index * 0x10 + 8);
+  (vI->m_quad).m128_u64[0] = *(ulong64 *)(local_58 + (longlong)index * 0x10);
+  (vI->m_quad).m128_u64[1] = uVar5;
   return;
 }
 
@@ -1238,7 +1236,7 @@ hkFourTransposedPointsImpl<float>::extract
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::extract
-          (hkFourTransposedPointsImpl<double> *this,int param_1,hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,int index,hkVector4d *vI)
 
 {
   hkQuadDouble64 hVar1;
@@ -1279,15 +1277,15 @@ hkFourTransposedPointsImpl<double>::extract
   _Stack_90.m128d_f64 = (double  [2])vunpcklpd_avx(local_60.m128d_f64,auVar9);
   _Stack_70.m128d_f64 = (double  [2])vunpckhpd_avx(local_60.m128d_f64,auVar9);
   local_60.m128d_f64 = (double  [2])vunpcklpd_avx(_Var6.m128d_f64,_Var8.m128d_f64);
-  lVar5 = (longlong)param_1;
+  lVar5 = (longlong)index;
   local_40 = vunpckhpd_avx((undefined1  [16])_Var6.m128d_f64,(undefined1  [16])_Var8.m128d_f64);
   dVar2 = *(double *)(local_a0 + lVar5 * 0x20 + 8);
   dVar3 = (&_Stack_90)[lVar5 * 2].m128d_f64[0];
   dVar4 = (&_Stack_90)[lVar5 * 2].m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] = *(double *)(local_a0 + lVar5 * 0x20);
-  (param_2->m_quad).xy.m128d_f64[1] = dVar2;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar3;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar4;
+  (vI->m_quad).xy.m128d_f64[0] = *(double *)(local_a0 + lVar5 * 0x20);
+  (vI->m_quad).xy.m128d_f64[1] = dVar2;
+  (vI->m_quad).zw.m128d_f64[0] = dVar3;
+  (vI->m_quad).zw.m128d_f64[1] = dVar4;
   return;
 }
 
@@ -1295,23 +1293,22 @@ hkFourTransposedPointsImpl<double>::extract
 // 1438EA870  setAll  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:72)
 
 void __thiscall
-hkFourTransposedPointsImpl<float>::setAll
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+hkFourTransposedPointsImpl<float>::setAll(hkFourTransposedPointsImpl<float> *this,hkVector4f *v)
 
 {
   float fVar1;
   
-  fVar1 = (param_1->m_quad).m128_f32[0];
+  fVar1 = (v->m_quad).m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[0] = fVar1;
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar1;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar1;
-  fVar1 = (param_1->m_quad).m128_f32[1];
+  fVar1 = (v->m_quad).m128_f32[1];
   this->m_vertices[1].m_quad.m128_f32[0] = fVar1;
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar1;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar1;
-  fVar1 = (param_1->m_quad).m128_f32[2];
+  fVar1 = (v->m_quad).m128_f32[2];
   this->m_vertices[2].m_quad.m128_f32[0] = fVar1;
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar1;
@@ -1323,23 +1320,22 @@ hkFourTransposedPointsImpl<float>::setAll
 // 1438EA8A0  setAll  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:72)
 
 void __thiscall
-hkFourTransposedPointsImpl<double>::setAll
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+hkFourTransposedPointsImpl<double>::setAll(hkFourTransposedPointsImpl<double> *this,hkVector4d *v)
 
 {
   double dVar1;
   
-  dVar1 = (param_1->m_quad).xy.m128d_f64[0];
+  dVar1 = (v->m_quad).xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar1;
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1;
   this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar1;
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar1 = (v->m_quad).xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] = dVar1;
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1;
   this->m_vertices[1].m_quad.zw.m128d_f64[0] = dVar1;
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar1 = (v->m_quad).zw.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] = dVar1;
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1;
   this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar1;
@@ -1352,7 +1348,7 @@ hkFourTransposedPointsImpl<double>::setAll
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::computeAabbDistanceSq
-          (hkFourTransposedPointsImpl<float> *this,hkAabb *param_1,hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkAabb *aabb,hkVector4f *distancesOut)
 
 {
   __m128 _Var1;
@@ -1362,8 +1358,8 @@ hkFourTransposedPointsImpl<float>::computeAabbDistanceSq
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  _Var1 = (param_1->m_min).m_quad;
-  _Var2 = (param_1->m_max).m_quad;
+  _Var1 = (aabb->m_min).m_quad;
+  _Var2 = (aabb->m_max).m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar3 = vmaxps_avx(auVar3,(undefined1  [16])this->m_vertices[0].m_quad);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
@@ -1379,13 +1375,13 @@ hkFourTransposedPointsImpl<float>::computeAabbDistanceSq
   auVar5 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
   auVar3 = vminps_avx(auVar5,auVar3);
   auVar3 = vsubps_avx(auVar3,(undefined1  [16])this->m_vertices[2].m_quad);
-  (param_2->m_quad).m128_f32[0] =
+  (distancesOut->m_quad).m128_f32[0] =
        auVar4._0_4_ * auVar4._0_4_ + auVar6._0_4_ * auVar6._0_4_ + auVar3._0_4_ * auVar3._0_4_;
-  (param_2->m_quad).m128_f32[1] =
+  (distancesOut->m_quad).m128_f32[1] =
        auVar4._4_4_ * auVar4._4_4_ + auVar6._4_4_ * auVar6._4_4_ + auVar3._4_4_ * auVar3._4_4_;
-  (param_2->m_quad).m128_f32[2] =
+  (distancesOut->m_quad).m128_f32[2] =
        auVar4._8_4_ * auVar4._8_4_ + auVar6._8_4_ * auVar6._8_4_ + auVar3._8_4_ * auVar3._8_4_;
-  (param_2->m_quad).m128_f32[3] =
+  (distancesOut->m_quad).m128_f32[3] =
        auVar4._12_4_ * auVar4._12_4_ + auVar6._12_4_ * auVar6._12_4_ + auVar3._12_4_ * auVar3._12_4_
   ;
   return;
@@ -1396,7 +1392,7 @@ hkFourTransposedPointsImpl<float>::computeAabbDistanceSq
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::computeAabbDistanceSq
-          (hkFourTransposedPointsImpl<double> *this,hkAabb *param_1,hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkAabb *aabb,hkVector4d *distancesOut)
 
 {
   __m128 _Var1;
@@ -1411,11 +1407,11 @@ hkFourTransposedPointsImpl<double>::computeAabbDistanceSq
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  _Var1 = (param_1->m_min).m_quad;
+  _Var1 = (aabb->m_min).m_quad;
   auVar2 = vcvtps2pd_avx((undefined1  [16])_Var1);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x4e);
   auVar5 = vcvtps2pd_avx(auVar5);
-  _Var1 = (param_1->m_max).m_quad;
+  _Var1 = (aabb->m_max).m_quad;
   auVar3 = vcvtps2pd_avx((undefined1  [16])_Var1);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x4e);
   auVar6 = vcvtps2pd_avx(auVar6);
@@ -1447,13 +1443,13 @@ hkFourTransposedPointsImpl<double>::computeAabbDistanceSq
   auVar6 = vsubpd_avx(auVar2,*(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64);
   auVar2 = vminpd_avx(auVar11,auVar5);
   auVar2 = vsubpd_avx(auVar2,*(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64);
-  (param_2->m_quad).xy.m128d_f64[0] =
+  (distancesOut->m_quad).xy.m128d_f64[0] =
        auVar6._0_8_ * auVar6._0_8_ + auVar3._0_8_ * auVar3._0_8_ + auVar7._0_8_ * auVar7._0_8_;
-  (param_2->m_quad).xy.m128d_f64[1] =
+  (distancesOut->m_quad).xy.m128d_f64[1] =
        auVar6._8_8_ * auVar6._8_8_ + auVar3._8_8_ * auVar3._8_8_ + auVar7._8_8_ * auVar7._8_8_;
-  (param_2->m_quad).zw.m128d_f64[0] =
+  (distancesOut->m_quad).zw.m128d_f64[0] =
        auVar2._0_8_ * auVar2._0_8_ + auVar9._0_8_ * auVar9._0_8_ + auVar4._0_8_ * auVar4._0_8_;
-  (param_2->m_quad).zw.m128d_f64[1] =
+  (distancesOut->m_quad).zw.m128d_f64[1] =
        auVar2._8_8_ * auVar2._8_8_ + auVar9._8_8_ * auVar9._8_8_ + auVar4._8_8_ * auVar4._8_8_;
   return;
 }
@@ -1463,8 +1459,8 @@ hkFourTransposedPointsImpl<double>::computeAabbDistanceSq
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setAdd
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkVector4f *a)
 
 {
   __m128 _Var1;
@@ -1474,28 +1470,28 @@ hkFourTransposedPointsImpl<float>::setAdd
   float fVar5;
   float fVar6;
   
-  _Var1 = param_2->m_quad;
+  _Var1 = a->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar4 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar5 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar6 = param_1->m_vertices[0].m_quad.m128_f32[3];
-  this->m_vertices[0].m_quad.m128_f32[0] = auVar2._0_4_ + param_1->m_vertices[0].m_quad.m128_f32[0];
+  fVar4 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar5 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar6 = v->m_vertices[0].m_quad.m128_f32[3];
+  this->m_vertices[0].m_quad.m128_f32[0] = auVar2._0_4_ + v->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = auVar2._4_4_ + fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = auVar2._8_4_ + fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = auVar2._12_4_ + fVar6;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  fVar4 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar5 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar6 = param_1->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar5 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar6 = v->m_vertices[1].m_quad.m128_f32[3];
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  this->m_vertices[1].m_quad.m128_f32[0] = auVar2._0_4_ + param_1->m_vertices[1].m_quad.m128_f32[0];
+  this->m_vertices[1].m_quad.m128_f32[0] = auVar2._0_4_ + v->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = auVar2._4_4_ + fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = auVar2._8_4_ + fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = auVar2._12_4_ + fVar6;
-  fVar4 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar5 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar6 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  this->m_vertices[2].m_quad.m128_f32[0] = auVar3._0_4_ + param_1->m_vertices[2].m_quad.m128_f32[0];
+  fVar4 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar5 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar6 = v->m_vertices[2].m_quad.m128_f32[3];
+  this->m_vertices[2].m_quad.m128_f32[0] = auVar3._0_4_ + v->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = auVar3._4_4_ + fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = auVar3._8_4_ + fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = auVar3._12_4_ + fVar6;
@@ -1507,8 +1503,8 @@ hkFourTransposedPointsImpl<float>::setAdd
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setAdd
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkVector4d *a)
 
 {
   undefined1 auVar1 [16];
@@ -1516,33 +1512,29 @@ hkFourTransposedPointsImpl<double>::setAdd
   double dVar3;
   double dVar4;
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_quad).xy.m128d_f64;
   dVar4 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar2 = (param_2->m_quad).zw.m128d_f64[0];
-  dVar3 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar4 + param_1->m_vertices[0].m_quad.xy.m128d_f64[0]
-  ;
+  dVar2 = (a->m_quad).zw.m128d_f64[0];
+  dVar3 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar4 + v->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar4 + dVar3;
-  dVar3 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar4 + param_1->m_vertices[0].m_quad.zw.m128d_f64[0]
-  ;
+  dVar3 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar4 + v->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar4 + dVar3;
-  dVar3 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       auVar1._0_8_ + param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
+       auVar1._0_8_ + v->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = auVar1._8_8_ + dVar3;
-  dVar3 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       auVar1._0_8_ + param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
+       auVar1._0_8_ + v->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = auVar1._8_8_ + dVar3;
-  dVar3 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  this->m_vertices[2].m_quad.xy.m128d_f64[0] = dVar2 + param_1->m_vertices[2].m_quad.xy.m128d_f64[0]
-  ;
+  dVar3 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  this->m_vertices[2].m_quad.xy.m128d_f64[0] = dVar2 + v->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar2 + dVar3;
-  dVar3 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar2 + param_1->m_vertices[2].m_quad.zw.m128d_f64[0]
-  ;
+  dVar3 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
+  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar2 + v->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar2 + dVar3;
   return;
 }
@@ -1581,7 +1573,7 @@ typeRegNode__(void)
 
 void __cdecl
 hkFourTransposedPointsImpl<float>::getOriginalVertices
-          (hkFourTransposedPointsImpl<float> *param_1,int param_2,hkcdVertex *param_3)
+          (hkFourTransposedPointsImpl<float> *verts4in,int numVertices,hkcdVertex *verticesOut)
 
 {
   __m128 _Var1;
@@ -1600,11 +1592,11 @@ hkFourTransposedPointsImpl<float>::getOriginalVertices
   longlong lVar14;
   uint uVar15;
   
-  uVar15 = param_2 + 3U >> 2;
+  uVar15 = numVertices + 3U >> 2;
   if (uVar15 != 0) {
     uVar13 = (ulonglong)uVar15;
-    p_Var11 = &param_1->m_vertices[2].m_quad;
-    phVar10 = param_3 + 2;
+    p_Var11 = &verts4in->m_vertices[2].m_quad;
+    phVar10 = verticesOut + 2;
     auVar8 = g_intVectorConstants[5];
     do {
       auVar3 = vshufps_avx((undefined1  [16])p_Var11[-2],(undefined1  [16])p_Var11[-1],0x44);
@@ -1630,13 +1622,13 @@ hkFourTransposedPointsImpl<float>::getOriginalVertices
       auVar8 = auVar2;
     } while (uVar13 != 0);
   }
-  lVar14 = (longlong)param_2;
+  lVar14 = (longlong)numVertices;
   if (lVar14 < (int)(uVar15 * 4)) {
     lVar12 = (int)(uVar15 * 4) - lVar14;
-    phVar10 = param_3 + lVar14;
+    phVar10 = verticesOut + lVar14;
     do {
-      uVar9 = *(undefined8 *)&param_3[lVar14 + -1].field_0x8;
-      *(undefined8 *)phVar10 = *(undefined8 *)(param_3 + lVar14 + -1);
+      uVar9 = *(undefined8 *)&verticesOut[lVar14 + -1].field_0x8;
+      *(undefined8 *)phVar10 = *(undefined8 *)(verticesOut + lVar14 + -1);
       *(undefined8 *)&phVar10->field_0x8 = uVar9;
       lVar12 = lVar12 + -1;
       phVar10 = phVar10 + 1;
@@ -1651,7 +1643,7 @@ hkFourTransposedPointsImpl<float>::getOriginalVertices
 
 void __cdecl
 hkFourTransposedPointsImpl<double>::getOriginalVertices
-          (hkFourTransposedPointsImpl<double> *param_1,int param_2,hkcdVertex *param_3)
+          (hkFourTransposedPointsImpl<double> *verts4in,int numVertices,hkcdVertex *verticesOut)
 
 {
   undefined1 auVar1 [16];
@@ -1672,11 +1664,11 @@ hkFourTransposedPointsImpl<double>::getOriginalVertices
   longlong lVar16;
   ulonglong uVar17;
   
-  uVar12 = param_2 + 3U >> 2;
+  uVar12 = numVertices + 3U >> 2;
   if (uVar12 != 0) {
     uVar17 = (ulonglong)uVar12;
-    p_Var14 = &param_1->m_vertices[2].m_quad.zw;
-    phVar13 = param_3 + 2;
+    p_Var14 = &verts4in->m_vertices[2].m_quad.zw;
+    phVar13 = verticesOut + 2;
     auVar10 = g_intVectorConstants[5];
     do {
       auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p_Var14 + -5));
@@ -1711,13 +1703,13 @@ hkFourTransposedPointsImpl<double>::getOriginalVertices
       auVar10 = auVar5;
     } while (uVar17 != 0);
   }
-  lVar16 = (longlong)param_2;
+  lVar16 = (longlong)numVertices;
   if (lVar16 < (int)(uVar12 * 4)) {
     lVar15 = (int)(uVar12 * 4) - lVar16;
-    phVar13 = param_3 + lVar16;
+    phVar13 = verticesOut + lVar16;
     do {
-      uVar11 = *(undefined8 *)&param_3[lVar16 + -1].field_0x8;
-      *(undefined8 *)phVar13 = *(undefined8 *)(param_3 + lVar16 + -1);
+      uVar11 = *(undefined8 *)&verticesOut[lVar16 + -1].field_0x8;
+      *(undefined8 *)phVar13 = *(undefined8 *)(verticesOut + lVar16 + -1);
       *(undefined8 *)&phVar13->field_0x8 = uVar11;
       lVar15 = lVar15 + -1;
       phVar13 = phVar13 + 1;
@@ -1731,8 +1723,8 @@ hkFourTransposedPointsImpl<double>::getOriginalVertices
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setSub
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkVector4f *a)
 
 {
   __m128 _Var1;
@@ -1740,15 +1732,15 @@ hkFourTransposedPointsImpl<float>::setSub
   __m128 _Var3;
   hkVector4f hVar4;
   
-  _Var1 = param_2->m_quad;
+  _Var1 = a->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  _Var3.m128_f32 = (float  [4])vsubps_avx(param_1->m_vertices[0].m_quad,auVar2);
+  _Var3.m128_f32 = (float  [4])vsubps_avx(v->m_vertices[0].m_quad,auVar2);
   this->m_vertices[0].m_quad = _Var3;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[1].m_quad,auVar2);
+  hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[1].m_quad,auVar2);
   this->m_vertices[1].m_quad = hVar4.m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[2].m_quad,auVar2);
+  hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[2].m_quad,auVar2);
   this->m_vertices[2].m_quad = hVar4.m_quad;
   return;
 }
@@ -1758,8 +1750,8 @@ hkFourTransposedPointsImpl<float>::setSub
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setSub
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkVector4d *a)
 
 {
   undefined1 auVar1 [16];
@@ -1768,24 +1760,24 @@ hkFourTransposedPointsImpl<double>::setSub
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_quad).xy.m128d_f64;
   auVar4._8_8_ = auVar1._0_8_;
   auVar4._0_8_ = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar3 = (param_2->m_quad).zw.m128d_f64[0];
+  dVar3 = (a->m_quad).zw.m128d_f64[0];
   auVar5._8_8_ = dVar3;
   auVar5._0_8_ = dVar3;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64,auVar4);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64,auVar4);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64,auVar4);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64,auVar4);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64,auVar2);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64,auVar2);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64,auVar2);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64,auVar2);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64,auVar5);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64,auVar5);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64,auVar5);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64,auVar5);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -1795,8 +1787,8 @@ hkFourTransposedPointsImpl<double>::setSub
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setSub
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *a,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -1804,15 +1796,15 @@ hkFourTransposedPointsImpl<float>::setSub
   __m128 _Var3;
   hkVector4f hVar4;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = a->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  _Var3.m128_f32 = (float  [4])vsubps_avx(auVar2,param_2->m_vertices[0].m_quad);
+  _Var3.m128_f32 = (float  [4])vsubps_avx(auVar2,v->m_vertices[0].m_quad);
   this->m_vertices[0].m_quad = _Var3;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  hVar4.m_quad = (__m128)vsubps_avx(auVar2,(undefined1  [16])param_2->m_vertices[1].m_quad);
+  hVar4.m_quad = (__m128)vsubps_avx(auVar2,(undefined1  [16])v->m_vertices[1].m_quad);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   this->m_vertices[1].m_quad = hVar4.m_quad;
-  hVar4.m_quad = (__m128)vsubps_avx(auVar2,(undefined1  [16])param_2->m_vertices[2].m_quad);
+  hVar4.m_quad = (__m128)vsubps_avx(auVar2,(undefined1  [16])v->m_vertices[2].m_quad);
   this->m_vertices[2].m_quad = hVar4.m_quad;
   return;
 }
@@ -1822,8 +1814,8 @@ hkFourTransposedPointsImpl<float>::setSub
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setSub
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *a,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
@@ -1832,24 +1824,24 @@ hkFourTransposedPointsImpl<double>::setSub
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_quad).xy.m128d_f64;
   auVar4._8_8_ = auVar1._0_8_;
   auVar4._0_8_ = auVar1._0_8_;
-  auVar5 = vsubpd_avx(auVar4,*(undefined1 (*) [16])param_2->m_vertices[0].m_quad.xy.m128d_f64);
+  auVar5 = vsubpd_avx(auVar4,*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64);
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar3 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar3 = (a->m_quad).zw.m128d_f64[0];
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar5;
   auVar5._8_8_ = dVar3;
   auVar5._0_8_ = dVar3;
-  auVar1 = vsubpd_avx(auVar4,*(undefined1 (*) [16])param_2->m_vertices[0].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar4,*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(auVar2,*(undefined1 (*) [16])param_2->m_vertices[1].m_quad.xy.m128d_f64);
+  auVar1 = vsubpd_avx(auVar2,*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(auVar2,*(undefined1 (*) [16])param_2->m_vertices[1].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar2,*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(auVar5,*(undefined1 (*) [16])param_2->m_vertices[2].m_quad.xy.m128d_f64);
+  auVar1 = vsubpd_avx(auVar5,*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(auVar5,*(undefined1 (*) [16])param_2->m_vertices[2].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar5,*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -1887,21 +1879,20 @@ hkFourTransposedPointsImpl<double>::getExactType
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setSub
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *a)
 
 {
   __m128 _Var1;
   hkVector4f hVar2;
   
-  _Var1.m128_f32 =
-       (float  [4])vsubps_avx(param_1->m_vertices[0].m_quad,param_2->m_vertices[0].m_quad);
+  _Var1.m128_f32 = (float  [4])vsubps_avx(v->m_vertices[0].m_quad,a->m_vertices[0].m_quad);
   this->m_vertices[0].m_quad = _Var1;
-  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[1].m_quad,
-                                    (undefined1  [16])param_2->m_vertices[1].m_quad);
+  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[1].m_quad,
+                                    (undefined1  [16])a->m_vertices[1].m_quad);
   this->m_vertices[1].m_quad = hVar2.m_quad;
-  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[2].m_quad,
-                                    (undefined1  [16])param_2->m_vertices[2].m_quad);
+  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[2].m_quad,
+                                    (undefined1  [16])a->m_vertices[2].m_quad);
   this->m_vertices[2].m_quad = hVar2.m_quad;
   return;
 }
@@ -1911,29 +1902,29 @@ hkFourTransposedPointsImpl<float>::setSub
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setSub
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *a)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.xy.m128d_f64);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[0].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[0].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.xy.m128d_f64);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[1].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[1].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.xy.m128d_f64);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[2].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[2].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -1943,7 +1934,7 @@ hkFourTransposedPointsImpl<double>::setSub
 
 char __thiscall
 hkFourTransposedPointsImpl<float>::operator==
-          (hkFourTransposedPointsImpl<float> *this,TraitBool<1> *param_1)
+          (hkFourTransposedPointsImpl<float> *this,TraitBool<1> *__formal)
 
 {
   return '\x01';
@@ -1954,7 +1945,7 @@ hkFourTransposedPointsImpl<float>::operator==
 
 char __thiscall
 hkFourTransposedPointsImpl<double>::operator==
-          (hkFourTransposedPointsImpl<double> *this,TraitBool<1> *param_1)
+          (hkFourTransposedPointsImpl<double> *this,TraitBool<1> *__formal)
 
 {
   return '\x01';
@@ -1985,8 +1976,8 @@ hkFourTransposedPointsImpl<double>::reflectValidate(hkFourTransposedPointsImpl<d
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setAdd
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *a)
 
 {
   float fVar1;
@@ -1996,36 +1987,36 @@ hkFourTransposedPointsImpl<float>::setAdd
   float fVar5;
   float fVar6;
   
-  fVar1 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[0].m_quad.m128_f32[3];
-  fVar4 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar5 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar6 = param_2->m_vertices[0].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[0].m_quad.m128_f32[3];
+  fVar4 = a->m_vertices[0].m_quad.m128_f32[1];
+  fVar5 = a->m_vertices[0].m_quad.m128_f32[2];
+  fVar6 = a->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_1->m_vertices[0].m_quad.m128_f32[0] + param_2->m_vertices[0].m_quad.m128_f32[0];
+       v->m_vertices[0].m_quad.m128_f32[0] + a->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 + fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 + fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar5 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar6 = param_2->m_vertices[1].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = a->m_vertices[1].m_quad.m128_f32[1];
+  fVar5 = a->m_vertices[1].m_quad.m128_f32[2];
+  fVar6 = a->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] + param_2->m_vertices[1].m_quad.m128_f32[0];
+       v->m_vertices[1].m_quad.m128_f32[0] + a->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 + fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 + fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar5 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar6 = param_2->m_vertices[2].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar4 = a->m_vertices[2].m_quad.m128_f32[1];
+  fVar5 = a->m_vertices[2].m_quad.m128_f32[2];
+  fVar6 = a->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_1->m_vertices[2].m_quad.m128_f32[0] + param_2->m_vertices[2].m_quad.m128_f32[0];
+       v->m_vertices[2].m_quad.m128_f32[0] + a->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 + fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 + fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 + fVar6;
@@ -2037,48 +2028,42 @@ hkFourTransposedPointsImpl<float>::setAdd
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setAdd
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *a)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar2 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar2 = a->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] + param_2->m_vertices[0].m_quad.xy.m128d_f64[0]
-  ;
+       v->m_vertices[0].m_quad.xy.m128d_f64[0] + a->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar2 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar2 = a->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0] + param_2->m_vertices[0].m_quad.zw.m128d_f64[0]
-  ;
+       v->m_vertices[0].m_quad.zw.m128d_f64[0] + a->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar2 = param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar2 = a->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0] + param_2->m_vertices[1].m_quad.xy.m128d_f64[0]
-  ;
+       v->m_vertices[1].m_quad.xy.m128d_f64[0] + a->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar2 = param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar2 = a->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] + param_2->m_vertices[1].m_quad.zw.m128d_f64[0]
-  ;
+       v->m_vertices[1].m_quad.zw.m128d_f64[0] + a->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar1 = a->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar2 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_2->m_vertices[2].m_quad.xy.m128d_f64[0] + param_1->m_vertices[2].m_quad.xy.m128d_f64[0]
-  ;
+       a->m_vertices[2].m_quad.xy.m128d_f64[0] + v->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar2 = param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar2 = a->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0] + param_2->m_vertices[2].m_quad.zw.m128d_f64[0]
-  ;
+       v->m_vertices[2].m_quad.zw.m128d_f64[0] + a->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
   return;
 }
@@ -2088,8 +2073,8 @@ hkFourTransposedPointsImpl<double>::setAdd
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setMulC
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkVector4f *a)
 
 {
   __m128 _Var1;
@@ -2099,28 +2084,28 @@ hkFourTransposedPointsImpl<float>::setMulC
   float fVar5;
   float fVar6;
   
-  _Var1 = param_2->m_quad;
+  _Var1 = a->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar4 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar5 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar6 = param_1->m_vertices[0].m_quad.m128_f32[3];
-  this->m_vertices[0].m_quad.m128_f32[0] = auVar2._0_4_ * param_1->m_vertices[0].m_quad.m128_f32[0];
+  fVar4 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar5 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar6 = v->m_vertices[0].m_quad.m128_f32[3];
+  this->m_vertices[0].m_quad.m128_f32[0] = auVar2._0_4_ * v->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = auVar2._4_4_ * fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = auVar2._8_4_ * fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = auVar2._12_4_ * fVar6;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  fVar4 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar5 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar6 = param_1->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar5 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar6 = v->m_vertices[1].m_quad.m128_f32[3];
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  this->m_vertices[1].m_quad.m128_f32[0] = auVar2._0_4_ * param_1->m_vertices[1].m_quad.m128_f32[0];
+  this->m_vertices[1].m_quad.m128_f32[0] = auVar2._0_4_ * v->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = auVar2._4_4_ * fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = auVar2._8_4_ * fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = auVar2._12_4_ * fVar6;
-  fVar4 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar5 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar6 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  this->m_vertices[2].m_quad.m128_f32[0] = auVar3._0_4_ * param_1->m_vertices[2].m_quad.m128_f32[0];
+  fVar4 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar5 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar6 = v->m_vertices[2].m_quad.m128_f32[3];
+  this->m_vertices[2].m_quad.m128_f32[0] = auVar3._0_4_ * v->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = auVar3._4_4_ * fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = auVar3._8_4_ * fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = auVar3._12_4_ * fVar6;
@@ -2132,8 +2117,8 @@ hkFourTransposedPointsImpl<float>::setMulC
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setMulC
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkVector4d *a)
 
 {
   undefined1 auVar1 [16];
@@ -2141,33 +2126,29 @@ hkFourTransposedPointsImpl<double>::setMulC
   double dVar3;
   double dVar4;
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_quad).xy.m128d_f64;
   dVar4 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar2 = (param_2->m_quad).zw.m128d_f64[0];
-  dVar3 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar4 * param_1->m_vertices[0].m_quad.xy.m128d_f64[0]
-  ;
+  dVar2 = (a->m_quad).zw.m128d_f64[0];
+  dVar3 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar4 * v->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar4 * dVar3;
-  dVar3 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar4 * param_1->m_vertices[0].m_quad.zw.m128d_f64[0]
-  ;
+  dVar3 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar4 * v->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar4 * dVar3;
-  dVar3 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       auVar1._0_8_ * param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
+       auVar1._0_8_ * v->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = auVar1._8_8_ * dVar3;
-  dVar3 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       auVar1._0_8_ * param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
+       auVar1._0_8_ * v->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = auVar1._8_8_ * dVar3;
-  dVar3 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  this->m_vertices[2].m_quad.xy.m128d_f64[0] = dVar2 * param_1->m_vertices[2].m_quad.xy.m128d_f64[0]
-  ;
+  dVar3 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  this->m_vertices[2].m_quad.xy.m128d_f64[0] = dVar2 * v->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar2 * dVar3;
-  dVar3 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar2 * param_1->m_vertices[2].m_quad.zw.m128d_f64[0]
-  ;
+  dVar3 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
+  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar2 * v->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar2 * dVar3;
   return;
 }
@@ -2177,8 +2158,8 @@ hkFourTransposedPointsImpl<double>::setMulC
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setMulT
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkVector4f *a)
 
 {
   float fVar1;
@@ -2188,36 +2169,36 @@ hkFourTransposedPointsImpl<float>::setMulT
   float fVar5;
   float fVar6;
   
-  fVar1 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[0].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_quad).m128_f32[1];
-  fVar5 = (param_2->m_quad).m128_f32[2];
-  fVar6 = (param_2->m_quad).m128_f32[3];
+  fVar1 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[0].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_1->m_vertices[0].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0];
+       v->m_vertices[0].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_quad).m128_f32[1];
-  fVar5 = (param_2->m_quad).m128_f32[2];
-  fVar6 = (param_2->m_quad).m128_f32[3];
+  fVar1 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0];
+       v->m_vertices[1].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_quad).m128_f32[1];
-  fVar5 = (param_2->m_quad).m128_f32[2];
-  fVar6 = (param_2->m_quad).m128_f32[3];
+  fVar1 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_1->m_vertices[2].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0];
+       v->m_vertices[2].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -2229,42 +2210,42 @@ hkFourTransposedPointsImpl<float>::setMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setMulT
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkVector4d *a)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] * (param_2->m_quad).xy.m128d_f64[0];
+       v->m_vertices[0].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0];
+       v->m_vertices[0].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0] * (param_2->m_quad).xy.m128d_f64[0];
+       v->m_vertices[1].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0];
+       v->m_vertices[1].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_2->m_quad).xy.m128d_f64[0];
+       v->m_vertices[2].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0];
+       v->m_vertices[2].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
   return;
 }
@@ -2274,8 +2255,8 @@ hkFourTransposedPointsImpl<double>::setMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setMul
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *a)
 
 {
   float fVar1;
@@ -2285,36 +2266,36 @@ hkFourTransposedPointsImpl<float>::setMul
   float fVar5;
   float fVar6;
   
-  fVar1 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[0].m_quad.m128_f32[3];
-  fVar4 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar5 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar6 = param_2->m_vertices[0].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[0].m_quad.m128_f32[3];
+  fVar4 = a->m_vertices[0].m_quad.m128_f32[1];
+  fVar5 = a->m_vertices[0].m_quad.m128_f32[2];
+  fVar6 = a->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_1->m_vertices[0].m_quad.m128_f32[0] * param_2->m_vertices[0].m_quad.m128_f32[0];
+       v->m_vertices[0].m_quad.m128_f32[0] * a->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar5 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar6 = param_2->m_vertices[1].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = a->m_vertices[1].m_quad.m128_f32[1];
+  fVar5 = a->m_vertices[1].m_quad.m128_f32[2];
+  fVar6 = a->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] * param_2->m_vertices[1].m_quad.m128_f32[0];
+       v->m_vertices[1].m_quad.m128_f32[0] * a->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar5 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar6 = param_2->m_vertices[2].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar4 = a->m_vertices[2].m_quad.m128_f32[1];
+  fVar5 = a->m_vertices[2].m_quad.m128_f32[2];
+  fVar6 = a->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_1->m_vertices[2].m_quad.m128_f32[0] * param_2->m_vertices[2].m_quad.m128_f32[0];
+       v->m_vertices[2].m_quad.m128_f32[0] * a->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -2326,48 +2307,42 @@ hkFourTransposedPointsImpl<float>::setMul
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setMul
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *a)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar2 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar2 = a->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] * param_2->m_vertices[0].m_quad.xy.m128d_f64[0]
-  ;
+       v->m_vertices[0].m_quad.xy.m128d_f64[0] * a->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar2 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar2 = a->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0] * param_2->m_vertices[0].m_quad.zw.m128d_f64[0]
-  ;
+       v->m_vertices[0].m_quad.zw.m128d_f64[0] * a->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar2 = param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar2 = a->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0] * param_2->m_vertices[1].m_quad.xy.m128d_f64[0]
-  ;
+       v->m_vertices[1].m_quad.xy.m128d_f64[0] * a->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar2 = param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar2 = a->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] * param_2->m_vertices[1].m_quad.zw.m128d_f64[0]
-  ;
+       v->m_vertices[1].m_quad.zw.m128d_f64[0] * a->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar1 = a->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar2 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_2->m_vertices[2].m_quad.xy.m128d_f64[0] * param_1->m_vertices[2].m_quad.xy.m128d_f64[0]
-  ;
+       a->m_vertices[2].m_quad.xy.m128d_f64[0] * v->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar2 = param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar2 = a->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0] * param_2->m_vertices[2].m_quad.zw.m128d_f64[0]
-  ;
+       v->m_vertices[2].m_quad.zw.m128d_f64[0] * a->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
   return;
 }
@@ -2377,8 +2352,8 @@ hkFourTransposedPointsImpl<double>::setMul
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setMul
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkSimdFloat32 *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *a,
+          hkSimdFloat32 *b)
 
 {
   float fVar1;
@@ -2388,36 +2363,36 @@ hkFourTransposedPointsImpl<float>::setMul
   float fVar5;
   float fVar6;
   
-  fVar1 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[0].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_real).m128_f32[1];
-  fVar5 = (param_2->m_real).m128_f32[2];
-  fVar6 = (param_2->m_real).m128_f32[3];
+  fVar1 = a->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = a->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = a->m_vertices[0].m_quad.m128_f32[3];
+  fVar4 = (b->m_real).m128_f32[1];
+  fVar5 = (b->m_real).m128_f32[2];
+  fVar6 = (b->m_real).m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_1->m_vertices[0].m_quad.m128_f32[0] * (param_2->m_real).m128_f32[0];
+       a->m_vertices[0].m_quad.m128_f32[0] * (b->m_real).m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_real).m128_f32[1];
-  fVar5 = (param_2->m_real).m128_f32[2];
-  fVar6 = (param_2->m_real).m128_f32[3];
+  fVar1 = a->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = a->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = a->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = (b->m_real).m128_f32[1];
+  fVar5 = (b->m_real).m128_f32[2];
+  fVar6 = (b->m_real).m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] * (param_2->m_real).m128_f32[0];
+       a->m_vertices[1].m_quad.m128_f32[0] * (b->m_real).m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_real).m128_f32[1];
-  fVar5 = (param_2->m_real).m128_f32[2];
-  fVar6 = (param_2->m_real).m128_f32[3];
+  fVar1 = a->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = a->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = a->m_vertices[2].m_quad.m128_f32[3];
+  fVar4 = (b->m_real).m128_f32[1];
+  fVar5 = (b->m_real).m128_f32[2];
+  fVar6 = (b->m_real).m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_1->m_vertices[2].m_quad.m128_f32[0] * (param_2->m_real).m128_f32[0];
+       a->m_vertices[2].m_quad.m128_f32[0] * (b->m_real).m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -2429,42 +2404,42 @@ hkFourTransposedPointsImpl<float>::setMul
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setMul
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkSimdDouble64 *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *a,
+          hkSimdDouble64 *b)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_real).m128d_f64[1];
+  dVar1 = a->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar2 = (b->m_real).m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+       a->m_vertices[0].m_quad.xy.m128d_f64[0] * (b->m_real).m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_real).m128d_f64[1];
+  dVar1 = a->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar2 = (b->m_real).m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+       a->m_vertices[0].m_quad.zw.m128d_f64[0] * (b->m_real).m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_real).m128d_f64[1];
+  dVar1 = a->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar2 = (b->m_real).m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+       a->m_vertices[1].m_quad.xy.m128d_f64[0] * (b->m_real).m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_real).m128d_f64[1];
+  dVar1 = a->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar2 = (b->m_real).m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+       a->m_vertices[1].m_quad.zw.m128d_f64[0] * (b->m_real).m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_real).m128d_f64[1];
+  dVar1 = a->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar2 = (b->m_real).m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+       a->m_vertices[2].m_quad.xy.m128d_f64[0] * (b->m_real).m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_real).m128d_f64[1];
+  dVar1 = a->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar2 = (b->m_real).m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+       a->m_vertices[2].m_quad.zw.m128d_f64[0] * (b->m_real).m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
   return;
 }
@@ -2474,21 +2449,20 @@ hkFourTransposedPointsImpl<double>::setMul
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setMin
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *a)
 
 {
   __m128 _Var1;
   hkVector4f hVar2;
   
-  _Var1.m128_f32 =
-       (float  [4])vminps_avx(param_1->m_vertices[0].m_quad,param_2->m_vertices[0].m_quad);
+  _Var1.m128_f32 = (float  [4])vminps_avx(v->m_vertices[0].m_quad,a->m_vertices[0].m_quad);
   this->m_vertices[0].m_quad = _Var1;
-  hVar2.m_quad = (__m128)vminps_avx((undefined1  [16])param_1->m_vertices[1].m_quad,
-                                    (undefined1  [16])param_2->m_vertices[1].m_quad);
+  hVar2.m_quad = (__m128)vminps_avx((undefined1  [16])v->m_vertices[1].m_quad,
+                                    (undefined1  [16])a->m_vertices[1].m_quad);
   this->m_vertices[1].m_quad = hVar2.m_quad;
-  hVar2.m_quad = (__m128)vminps_avx((undefined1  [16])param_1->m_vertices[2].m_quad,
-                                    (undefined1  [16])param_2->m_vertices[2].m_quad);
+  hVar2.m_quad = (__m128)vminps_avx((undefined1  [16])v->m_vertices[2].m_quad,
+                                    (undefined1  [16])a->m_vertices[2].m_quad);
   this->m_vertices[2].m_quad = hVar2.m_quad;
   return;
 }
@@ -2498,29 +2472,29 @@ hkFourTransposedPointsImpl<float>::setMin
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setMin
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *a)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = vminpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.xy.m128d_f64);
+  auVar1 = vminpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[0].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vminpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.zw.m128d_f64);
+  auVar1 = vminpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[0].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vminpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.xy.m128d_f64);
+  auVar1 = vminpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[1].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vminpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.zw.m128d_f64);
+  auVar1 = vminpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[1].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vminpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.xy.m128d_f64);
+  auVar1 = vminpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[2].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vminpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.zw.m128d_f64);
+  auVar1 = vminpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[2].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -2530,21 +2504,20 @@ hkFourTransposedPointsImpl<double>::setMin
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setMax
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *a)
 
 {
   __m128 _Var1;
   hkVector4f hVar2;
   
-  _Var1.m128_f32 =
-       (float  [4])vmaxps_avx(param_1->m_vertices[0].m_quad,param_2->m_vertices[0].m_quad);
+  _Var1.m128_f32 = (float  [4])vmaxps_avx(v->m_vertices[0].m_quad,a->m_vertices[0].m_quad);
   this->m_vertices[0].m_quad = _Var1;
-  hVar2.m_quad = (__m128)vmaxps_avx((undefined1  [16])param_1->m_vertices[1].m_quad,
-                                    (undefined1  [16])param_2->m_vertices[1].m_quad);
+  hVar2.m_quad = (__m128)vmaxps_avx((undefined1  [16])v->m_vertices[1].m_quad,
+                                    (undefined1  [16])a->m_vertices[1].m_quad);
   this->m_vertices[1].m_quad = hVar2.m_quad;
-  hVar2.m_quad = (__m128)vmaxps_avx((undefined1  [16])param_1->m_vertices[2].m_quad,
-                                    (undefined1  [16])param_2->m_vertices[2].m_quad);
+  hVar2.m_quad = (__m128)vmaxps_avx((undefined1  [16])v->m_vertices[2].m_quad,
+                                    (undefined1  [16])a->m_vertices[2].m_quad);
   this->m_vertices[2].m_quad = hVar2.m_quad;
   return;
 }
@@ -2554,29 +2527,29 @@ hkFourTransposedPointsImpl<float>::setMax
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setMax
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *a)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.xy.m128d_f64);
+  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[0].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.zw.m128d_f64);
+  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[0].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.xy.m128d_f64);
+  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[1].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.zw.m128d_f64);
+  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[1].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.xy.m128d_f64);
+  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[2].m_quad.xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.zw.m128d_f64);
+  auVar1 = vmaxpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64,
+                      *(undefined1 (*) [16])a->m_vertices[2].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -2586,7 +2559,7 @@ hkFourTransposedPointsImpl<double>::setMax
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::horizontalMin
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *minOut)
 
 {
   undefined1 auVar1 [16];
@@ -2595,7 +2568,7 @@ hkFourTransposedPointsImpl<float>::horizontalMin
   auVar1 = vminps_avx((undefined1  [16])this->m_vertices[0].m_quad,
                       (undefined1  [16])this->m_vertices[1].m_quad);
   _Var2.m128_f32 = (float  [4])vminps_avx(auVar1,this->m_vertices[2].m_quad);
-  param_1->m_quad = _Var2;
+  minOut->m_quad = _Var2;
   return;
 }
 
@@ -2604,7 +2577,7 @@ hkFourTransposedPointsImpl<float>::horizontalMin
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::horizontalMin
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *minOut)
 
 {
   undefined1 auVar1 [16];
@@ -2615,9 +2588,9 @@ hkFourTransposedPointsImpl<double>::horizontalMin
   auVar2 = vminpd_avx(*(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64,
                       *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64);
   auVar1 = vminpd_avx(auVar1,*(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(minOut->m_quad).xy.m128d_f64 = auVar1;
   auVar1 = vminpd_avx(auVar2,*(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(minOut->m_quad).zw.m128d_f64 = auVar1;
   return;
 }
 
@@ -2626,7 +2599,7 @@ hkFourTransposedPointsImpl<double>::horizontalMin
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::horizontalMax
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *maxOut)
 
 {
   undefined1 auVar1 [16];
@@ -2635,7 +2608,7 @@ hkFourTransposedPointsImpl<float>::horizontalMax
   auVar1 = vmaxps_avx((undefined1  [16])this->m_vertices[0].m_quad,
                       (undefined1  [16])this->m_vertices[1].m_quad);
   _Var2.m128_f32 = (float  [4])vmaxps_avx(auVar1,this->m_vertices[2].m_quad);
-  param_1->m_quad = _Var2;
+  maxOut->m_quad = _Var2;
   return;
 }
 
@@ -2644,7 +2617,7 @@ hkFourTransposedPointsImpl<float>::horizontalMax
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::horizontalMax
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *maxOut)
 
 {
   undefined1 auVar1 [16];
@@ -2655,9 +2628,9 @@ hkFourTransposedPointsImpl<double>::horizontalMax
   auVar2 = vmaxpd_avx(*(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64,
                       *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64);
   auVar1 = vmaxpd_avx(auVar1,*(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(maxOut->m_quad).xy.m128d_f64 = auVar1;
   auVar1 = vmaxpd_avx(auVar2,*(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(maxOut->m_quad).zw.m128d_f64 = auVar1;
   return;
 }
 
@@ -2666,7 +2639,7 @@ hkFourTransposedPointsImpl<double>::horizontalMax
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setOuterProduct
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *b,hkVector4f *c)
 
 {
   float fVar1;
@@ -2674,27 +2647,27 @@ hkFourTransposedPointsImpl<float>::setOuterProduct
   float fVar3;
   float fVar4;
   
-  fVar1 = (param_1->m_quad).m128_f32[0];
-  fVar2 = (param_2->m_quad).m128_f32[1];
-  fVar3 = (param_2->m_quad).m128_f32[2];
-  fVar4 = (param_2->m_quad).m128_f32[3];
-  this->m_vertices[0].m_quad.m128_f32[0] = fVar1 * (param_2->m_quad).m128_f32[0];
+  fVar1 = (b->m_quad).m128_f32[0];
+  fVar2 = (c->m_quad).m128_f32[1];
+  fVar3 = (c->m_quad).m128_f32[2];
+  fVar4 = (c->m_quad).m128_f32[3];
+  this->m_vertices[0].m_quad.m128_f32[0] = fVar1 * (c->m_quad).m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar2;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar1 * fVar3;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar1 * fVar4;
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  fVar2 = (param_2->m_quad).m128_f32[1];
-  fVar3 = (param_2->m_quad).m128_f32[2];
-  fVar4 = (param_2->m_quad).m128_f32[3];
-  this->m_vertices[1].m_quad.m128_f32[0] = fVar1 * (param_2->m_quad).m128_f32[0];
+  fVar1 = (b->m_quad).m128_f32[1];
+  fVar2 = (c->m_quad).m128_f32[1];
+  fVar3 = (c->m_quad).m128_f32[2];
+  fVar4 = (c->m_quad).m128_f32[3];
+  this->m_vertices[1].m_quad.m128_f32[0] = fVar1 * (c->m_quad).m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar2;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar1 * fVar3;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar1 * fVar4;
-  fVar1 = (param_1->m_quad).m128_f32[2];
-  fVar2 = (param_2->m_quad).m128_f32[1];
-  fVar3 = (param_2->m_quad).m128_f32[2];
-  fVar4 = (param_2->m_quad).m128_f32[3];
-  this->m_vertices[2].m_quad.m128_f32[0] = fVar1 * (param_2->m_quad).m128_f32[0];
+  fVar1 = (b->m_quad).m128_f32[2];
+  fVar2 = (c->m_quad).m128_f32[1];
+  fVar3 = (c->m_quad).m128_f32[2];
+  fVar4 = (c->m_quad).m128_f32[3];
+  this->m_vertices[2].m_quad.m128_f32[0] = fVar1 * (c->m_quad).m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar2;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar1 * fVar3;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar1 * fVar4;
@@ -2706,32 +2679,32 @@ hkFourTransposedPointsImpl<float>::setOuterProduct
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setOuterProduct
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *b,hkVector4d *c)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = (param_1->m_quad).xy.m128d_f64[0];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
-  this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar1 * (param_2->m_quad).xy.m128d_f64[0];
+  dVar1 = (b->m_quad).xy.m128d_f64[0];
+  dVar2 = (c->m_quad).xy.m128d_f64[1];
+  this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar1 * (c->m_quad).xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
-  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar1 * (param_2->m_quad).zw.m128d_f64[0];
+  dVar2 = (c->m_quad).zw.m128d_f64[1];
+  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar1 * (c->m_quad).zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
-  this->m_vertices[1].m_quad.xy.m128d_f64[0] = dVar1 * (param_2->m_quad).xy.m128d_f64[0];
+  dVar1 = (b->m_quad).xy.m128d_f64[1];
+  dVar2 = (c->m_quad).xy.m128d_f64[1];
+  this->m_vertices[1].m_quad.xy.m128d_f64[0] = dVar1 * (c->m_quad).xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
-  this->m_vertices[1].m_quad.zw.m128d_f64[0] = dVar1 * (param_2->m_quad).zw.m128d_f64[0];
+  dVar2 = (c->m_quad).zw.m128d_f64[1];
+  this->m_vertices[1].m_quad.zw.m128d_f64[0] = dVar1 * (c->m_quad).zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[0];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
-  this->m_vertices[2].m_quad.xy.m128d_f64[0] = dVar1 * (param_2->m_quad).xy.m128d_f64[0];
+  dVar1 = (b->m_quad).zw.m128d_f64[0];
+  dVar2 = (c->m_quad).xy.m128d_f64[1];
+  this->m_vertices[2].m_quad.xy.m128d_f64[0] = dVar1 * (c->m_quad).xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
-  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar1 * (param_2->m_quad).zw.m128d_f64[0];
+  dVar2 = (c->m_quad).zw.m128d_f64[1];
+  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar1 * (c->m_quad).zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
   return;
 }
@@ -2741,7 +2714,7 @@ hkFourTransposedPointsImpl<double>::setOuterProduct
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::addOuterProduct
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *b,hkVector4f *c)
 
 {
   float fVar1;
@@ -2752,39 +2725,39 @@ hkFourTransposedPointsImpl<float>::addOuterProduct
   float fVar6;
   float fVar7;
   
-  fVar1 = (param_1->m_quad).m128_f32[0];
-  fVar2 = (param_2->m_quad).m128_f32[1];
-  fVar3 = (param_2->m_quad).m128_f32[2];
-  fVar4 = (param_2->m_quad).m128_f32[3];
+  fVar1 = (b->m_quad).m128_f32[0];
+  fVar2 = (c->m_quad).m128_f32[1];
+  fVar3 = (c->m_quad).m128_f32[2];
+  fVar4 = (c->m_quad).m128_f32[3];
   fVar5 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar6 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar7 = this->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       fVar1 * (param_2->m_quad).m128_f32[0] + this->m_vertices[0].m_quad.m128_f32[0];
+       fVar1 * (c->m_quad).m128_f32[0] + this->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar2 + fVar5;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar1 * fVar3 + fVar6;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar1 * fVar4 + fVar7;
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  fVar2 = (param_2->m_quad).m128_f32[1];
-  fVar3 = (param_2->m_quad).m128_f32[2];
-  fVar4 = (param_2->m_quad).m128_f32[3];
+  fVar1 = (b->m_quad).m128_f32[1];
+  fVar2 = (c->m_quad).m128_f32[1];
+  fVar3 = (c->m_quad).m128_f32[2];
+  fVar4 = (c->m_quad).m128_f32[3];
   fVar5 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar6 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar7 = this->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       fVar1 * (param_2->m_quad).m128_f32[0] + this->m_vertices[1].m_quad.m128_f32[0];
+       fVar1 * (c->m_quad).m128_f32[0] + this->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar2 + fVar5;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar1 * fVar3 + fVar6;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar1 * fVar4 + fVar7;
-  fVar1 = (param_1->m_quad).m128_f32[2];
-  fVar2 = (param_2->m_quad).m128_f32[1];
-  fVar3 = (param_2->m_quad).m128_f32[2];
-  fVar4 = (param_2->m_quad).m128_f32[3];
+  fVar1 = (b->m_quad).m128_f32[2];
+  fVar2 = (c->m_quad).m128_f32[1];
+  fVar3 = (c->m_quad).m128_f32[2];
+  fVar4 = (c->m_quad).m128_f32[3];
   fVar5 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar6 = this->m_vertices[2].m_quad.m128_f32[2];
   fVar7 = this->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       fVar1 * (param_2->m_quad).m128_f32[0] + this->m_vertices[2].m_quad.m128_f32[0];
+       fVar1 * (c->m_quad).m128_f32[0] + this->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar2 + fVar5;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar1 * fVar3 + fVar6;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar1 * fVar4 + fVar7;
@@ -2796,45 +2769,45 @@ hkFourTransposedPointsImpl<float>::addOuterProduct
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::addOuterProduct
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *b,hkVector4d *c)
 
 {
   double dVar1;
   double dVar2;
   double dVar3;
   
-  dVar1 = (param_1->m_quad).xy.m128d_f64[0];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = (b->m_quad).xy.m128d_f64[0];
+  dVar2 = (c->m_quad).xy.m128d_f64[1];
   dVar3 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       dVar1 * (param_2->m_quad).xy.m128d_f64[0] + this->m_vertices[0].m_quad.xy.m128d_f64[0];
+       dVar1 * (c->m_quad).xy.m128d_f64[0] + this->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar2 = (c->m_quad).zw.m128d_f64[1];
   dVar3 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       dVar1 * (param_2->m_quad).zw.m128d_f64[0] + this->m_vertices[0].m_quad.zw.m128d_f64[0];
+       dVar1 * (c->m_quad).zw.m128d_f64[0] + this->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = (b->m_quad).xy.m128d_f64[1];
+  dVar2 = (c->m_quad).xy.m128d_f64[1];
   dVar3 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       dVar1 * (param_2->m_quad).xy.m128d_f64[0] + this->m_vertices[1].m_quad.xy.m128d_f64[0];
+       dVar1 * (c->m_quad).xy.m128d_f64[0] + this->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar2 = (c->m_quad).zw.m128d_f64[1];
   dVar3 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       dVar1 * (param_2->m_quad).zw.m128d_f64[0] + this->m_vertices[1].m_quad.zw.m128d_f64[0];
+       dVar1 * (c->m_quad).zw.m128d_f64[0] + this->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[0];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = (b->m_quad).zw.m128d_f64[0];
+  dVar2 = (c->m_quad).xy.m128d_f64[1];
   dVar3 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       dVar1 * (param_2->m_quad).xy.m128d_f64[0] + this->m_vertices[2].m_quad.xy.m128d_f64[0];
+       dVar1 * (c->m_quad).xy.m128d_f64[0] + this->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar2 = (c->m_quad).zw.m128d_f64[1];
   dVar3 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       dVar1 * (param_2->m_quad).zw.m128d_f64[0] + this->m_vertices[2].m_quad.zw.m128d_f64[0];
+       dVar1 * (c->m_quad).zw.m128d_f64[0] + this->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
   return;
 }
@@ -2844,7 +2817,7 @@ hkFourTransposedPointsImpl<double>::addOuterProduct
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::subOuterProduct
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *b,hkVector4f *c)
 
 {
   float fVar1;
@@ -2854,25 +2827,25 @@ hkFourTransposedPointsImpl<float>::subOuterProduct
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  fVar1 = (param_1->m_quad).m128_f32[0];
-  auVar4._0_4_ = fVar1 * (param_2->m_quad).m128_f32[0];
-  auVar4._4_4_ = fVar1 * (param_2->m_quad).m128_f32[1];
-  auVar4._8_4_ = fVar1 * (param_2->m_quad).m128_f32[2];
-  auVar4._12_4_ = fVar1 * (param_2->m_quad).m128_f32[3];
+  fVar1 = (b->m_quad).m128_f32[0];
+  auVar4._0_4_ = fVar1 * (c->m_quad).m128_f32[0];
+  auVar4._4_4_ = fVar1 * (c->m_quad).m128_f32[1];
+  auVar4._8_4_ = fVar1 * (c->m_quad).m128_f32[2];
+  auVar4._12_4_ = fVar1 * (c->m_quad).m128_f32[3];
   _Var2.m128_f32 = (float  [4])vsubps_avx(this->m_vertices[0].m_quad,auVar4);
   this->m_vertices[0].m_quad = _Var2;
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  auVar5._0_4_ = fVar1 * (param_2->m_quad).m128_f32[0];
-  auVar5._4_4_ = fVar1 * (param_2->m_quad).m128_f32[1];
-  auVar5._8_4_ = fVar1 * (param_2->m_quad).m128_f32[2];
-  auVar5._12_4_ = fVar1 * (param_2->m_quad).m128_f32[3];
+  fVar1 = (b->m_quad).m128_f32[1];
+  auVar5._0_4_ = fVar1 * (c->m_quad).m128_f32[0];
+  auVar5._4_4_ = fVar1 * (c->m_quad).m128_f32[1];
+  auVar5._8_4_ = fVar1 * (c->m_quad).m128_f32[2];
+  auVar5._12_4_ = fVar1 * (c->m_quad).m128_f32[3];
   hVar3.m_quad = (__m128)vsubps_avx((undefined1  [16])this->m_vertices[1].m_quad,auVar5);
   this->m_vertices[1].m_quad = hVar3.m_quad;
-  fVar1 = (param_1->m_quad).m128_f32[2];
-  auVar6._0_4_ = fVar1 * (param_2->m_quad).m128_f32[0];
-  auVar6._4_4_ = fVar1 * (param_2->m_quad).m128_f32[1];
-  auVar6._8_4_ = fVar1 * (param_2->m_quad).m128_f32[2];
-  auVar6._12_4_ = fVar1 * (param_2->m_quad).m128_f32[3];
+  fVar1 = (b->m_quad).m128_f32[2];
+  auVar6._0_4_ = fVar1 * (c->m_quad).m128_f32[0];
+  auVar6._4_4_ = fVar1 * (c->m_quad).m128_f32[1];
+  auVar6._8_4_ = fVar1 * (c->m_quad).m128_f32[2];
+  auVar6._12_4_ = fVar1 * (c->m_quad).m128_f32[3];
   hVar3.m_quad = (__m128)vsubps_avx((undefined1  [16])this->m_vertices[2].m_quad,auVar6);
   this->m_vertices[2].m_quad = hVar3.m_quad;
   return;
@@ -2883,7 +2856,7 @@ hkFourTransposedPointsImpl<float>::subOuterProduct
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::subOuterProduct
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *b,hkVector4d *c)
 
 {
   double dVar1;
@@ -2894,34 +2867,34 @@ hkFourTransposedPointsImpl<double>::subOuterProduct
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  dVar1 = (param_1->m_quad).xy.m128d_f64[0];
-  auVar2._0_8_ = dVar1 * (param_2->m_quad).xy.m128d_f64[0];
-  auVar2._8_8_ = dVar1 * (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = (b->m_quad).xy.m128d_f64[0];
+  auVar2._0_8_ = dVar1 * (c->m_quad).xy.m128d_f64[0];
+  auVar2._8_8_ = dVar1 * (c->m_quad).xy.m128d_f64[1];
   auVar3 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64,auVar2);
   auVar2 = *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar3;
-  auVar3._0_8_ = dVar1 * (param_2->m_quad).zw.m128d_f64[0];
-  auVar3._8_8_ = dVar1 * (param_2->m_quad).zw.m128d_f64[1];
+  auVar3._0_8_ = dVar1 * (c->m_quad).zw.m128d_f64[0];
+  auVar3._8_8_ = dVar1 * (c->m_quad).zw.m128d_f64[1];
   auVar2 = vsubpd_avx(auVar2,auVar3);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar2;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
-  auVar4._0_8_ = dVar1 * (param_2->m_quad).xy.m128d_f64[0];
-  auVar4._8_8_ = dVar1 * (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = (b->m_quad).xy.m128d_f64[1];
+  auVar4._0_8_ = dVar1 * (c->m_quad).xy.m128d_f64[0];
+  auVar4._8_8_ = dVar1 * (c->m_quad).xy.m128d_f64[1];
   auVar3 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64,auVar4);
   auVar2 = *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar3;
-  auVar6._0_8_ = dVar1 * (param_2->m_quad).zw.m128d_f64[0];
-  auVar6._8_8_ = dVar1 * (param_2->m_quad).zw.m128d_f64[1];
+  auVar6._0_8_ = dVar1 * (c->m_quad).zw.m128d_f64[0];
+  auVar6._8_8_ = dVar1 * (c->m_quad).zw.m128d_f64[1];
   auVar2 = vsubpd_avx(auVar2,auVar6);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar2;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[0];
-  auVar5._0_8_ = dVar1 * (param_2->m_quad).xy.m128d_f64[0];
-  auVar5._8_8_ = dVar1 * (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = (b->m_quad).zw.m128d_f64[0];
+  auVar5._0_8_ = dVar1 * (c->m_quad).xy.m128d_f64[0];
+  auVar5._8_8_ = dVar1 * (c->m_quad).xy.m128d_f64[1];
   auVar3 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64,auVar5);
   auVar2 = *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar3;
-  auVar7._0_8_ = dVar1 * (param_2->m_quad).zw.m128d_f64[0];
-  auVar7._8_8_ = dVar1 * (param_2->m_quad).zw.m128d_f64[1];
+  auVar7._0_8_ = dVar1 * (c->m_quad).zw.m128d_f64[0];
+  auVar7._8_8_ = dVar1 * (c->m_quad).zw.m128d_f64[1];
   auVar2 = vsubpd_avx(auVar2,auVar7);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar2;
   return;
@@ -2932,7 +2905,7 @@ hkFourTransposedPointsImpl<double>::subOuterProduct
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::dot3
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *a,hkVector4f *dotOut)
 
 {
   __m128 _Var1;
@@ -2949,7 +2922,7 @@ hkFourTransposedPointsImpl<float>::dot3
   float fVar12;
   float fVar13;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = a->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   fVar5 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar6 = this->m_vertices[2].m_quad.m128_f32[2];
@@ -2962,15 +2935,15 @@ hkFourTransposedPointsImpl<float>::dot3
   fVar11 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar12 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar13 = this->m_vertices[0].m_quad.m128_f32[3];
-  (param_2->m_quad).m128_f32[0] =
+  (dotOut->m_quad).m128_f32[0] =
        auVar3._0_4_ * this->m_vertices[1].m_quad.m128_f32[0] +
        auVar4._0_4_ * this->m_vertices[0].m_quad.m128_f32[0] +
        auVar2._0_4_ * this->m_vertices[2].m_quad.m128_f32[0];
-  (param_2->m_quad).m128_f32[1] =
-       auVar3._4_4_ * fVar8 + auVar4._4_4_ * fVar11 + auVar2._4_4_ * fVar5;
-  (param_2->m_quad).m128_f32[2] =
-       auVar3._8_4_ * fVar9 + auVar4._8_4_ * fVar12 + auVar2._8_4_ * fVar6;
-  (param_2->m_quad).m128_f32[3] =
+  (dotOut->m_quad).m128_f32[1] = auVar3._4_4_ * fVar8 + auVar4._4_4_ * fVar11 + auVar2._4_4_ * fVar5
+  ;
+  (dotOut->m_quad).m128_f32[2] = auVar3._8_4_ * fVar9 + auVar4._8_4_ * fVar12 + auVar2._8_4_ * fVar6
+  ;
+  (dotOut->m_quad).m128_f32[3] =
        auVar3._12_4_ * fVar10 + auVar4._12_4_ * fVar13 + auVar2._12_4_ * fVar7;
   return;
 }
@@ -2980,7 +2953,7 @@ hkFourTransposedPointsImpl<float>::dot3
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::dot3
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *a,hkVector4d *dotOut)
 
 {
   undefined1 auVar1 [16];
@@ -2996,26 +2969,26 @@ hkFourTransposedPointsImpl<double>::dot3
   double dVar11;
   double dVar12;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_quad).xy.m128d_f64;
   dVar12 = auVar1._0_8_;
   dVar2 = this->m_vertices[0].m_quad.xy.m128d_f64[0];
   dVar3 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar4 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar5 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar5 = (a->m_quad).zw.m128d_f64[0];
   dVar6 = this->m_vertices[1].m_quad.xy.m128d_f64[0];
   dVar7 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar8 = this->m_vertices[2].m_quad.xy.m128d_f64[0];
   dVar9 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   dVar10 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
   dVar11 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).zw.m128d_f64[0] =
+  (dotOut->m_quad).zw.m128d_f64[0] =
        auVar1._0_8_ * this->m_vertices[1].m_quad.zw.m128d_f64[0] +
        dVar12 * this->m_vertices[0].m_quad.zw.m128d_f64[0] +
        dVar5 * this->m_vertices[2].m_quad.zw.m128d_f64[0];
-  (param_2->m_quad).zw.m128d_f64[1] = auVar1._8_8_ * dVar10 + dVar12 * dVar4 + dVar5 * dVar11;
-  (param_2->m_quad).xy.m128d_f64[0] = auVar1._0_8_ * dVar6 + dVar12 * dVar2 + dVar5 * dVar8;
-  (param_2->m_quad).xy.m128d_f64[1] = auVar1._8_8_ * dVar7 + dVar12 * dVar3 + dVar5 * dVar9;
+  (dotOut->m_quad).zw.m128d_f64[1] = auVar1._8_8_ * dVar10 + dVar12 * dVar4 + dVar5 * dVar11;
+  (dotOut->m_quad).xy.m128d_f64[0] = auVar1._0_8_ * dVar6 + dVar12 * dVar2 + dVar5 * dVar8;
+  (dotOut->m_quad).xy.m128d_f64[1] = auVar1._8_8_ * dVar7 + dVar12 * dVar3 + dVar5 * dVar9;
   return;
 }
 
@@ -3024,8 +2997,8 @@ hkFourTransposedPointsImpl<double>::dot3
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::dot3
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *a,
+          hkVector4f *dotOut)
 
 {
   float fVar1;
@@ -3047,31 +3020,31 @@ hkFourTransposedPointsImpl<float>::dot3
   float fVar17;
   float fVar18;
   
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar5 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar6 = param_1->m_vertices[0].m_quad.m128_f32[3];
+  fVar1 = a->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = a->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = a->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = a->m_vertices[0].m_quad.m128_f32[1];
+  fVar5 = a->m_vertices[0].m_quad.m128_f32[2];
+  fVar6 = a->m_vertices[0].m_quad.m128_f32[3];
   fVar7 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar8 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar9 = this->m_vertices[0].m_quad.m128_f32[3];
   fVar10 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar11 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar12 = this->m_vertices[1].m_quad.m128_f32[3];
-  fVar13 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar14 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar15 = param_1->m_vertices[2].m_quad.m128_f32[3];
+  fVar13 = a->m_vertices[2].m_quad.m128_f32[1];
+  fVar14 = a->m_vertices[2].m_quad.m128_f32[2];
+  fVar15 = a->m_vertices[2].m_quad.m128_f32[3];
   fVar16 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar17 = this->m_vertices[2].m_quad.m128_f32[2];
   fVar18 = this->m_vertices[2].m_quad.m128_f32[3];
-  (param_2->m_quad).m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] * this->m_vertices[1].m_quad.m128_f32[0] +
-       param_1->m_vertices[0].m_quad.m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0] +
-       param_1->m_vertices[2].m_quad.m128_f32[0] * this->m_vertices[2].m_quad.m128_f32[0];
-  (param_2->m_quad).m128_f32[1] = fVar1 * fVar10 + fVar4 * fVar7 + fVar13 * fVar16;
-  (param_2->m_quad).m128_f32[2] = fVar2 * fVar11 + fVar5 * fVar8 + fVar14 * fVar17;
-  (param_2->m_quad).m128_f32[3] = fVar3 * fVar12 + fVar6 * fVar9 + fVar15 * fVar18;
+  (dotOut->m_quad).m128_f32[0] =
+       a->m_vertices[1].m_quad.m128_f32[0] * this->m_vertices[1].m_quad.m128_f32[0] +
+       a->m_vertices[0].m_quad.m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0] +
+       a->m_vertices[2].m_quad.m128_f32[0] * this->m_vertices[2].m_quad.m128_f32[0];
+  (dotOut->m_quad).m128_f32[1] = fVar1 * fVar10 + fVar4 * fVar7 + fVar13 * fVar16;
+  (dotOut->m_quad).m128_f32[2] = fVar2 * fVar11 + fVar5 * fVar8 + fVar14 * fVar17;
+  (dotOut->m_quad).m128_f32[3] = fVar3 * fVar12 + fVar6 * fVar9 + fVar15 * fVar18;
   return;
 }
 
@@ -3080,8 +3053,8 @@ hkFourTransposedPointsImpl<float>::dot3
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::dot3
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *a,
+          hkVector4d *dotOut)
 
 {
   double dVar1;
@@ -3103,31 +3076,31 @@ hkFourTransposedPointsImpl<double>::dot3
   double dVar17;
   double dVar18;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar1 = a->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar2 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar3 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar4 = param_1->m_vertices[0].m_quad.zw.m128d_f64[0];
-  dVar5 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar4 = a->m_vertices[0].m_quad.zw.m128d_f64[0];
+  dVar5 = a->m_vertices[0].m_quad.zw.m128d_f64[1];
   dVar6 = this->m_vertices[0].m_quad.zw.m128d_f64[0];
   dVar7 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar8 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar8 = a->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar9 = this->m_vertices[1].m_quad.zw.m128d_f64[0];
   dVar10 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar11 = param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
-  dVar12 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar11 = a->m_vertices[1].m_quad.zw.m128d_f64[0];
+  dVar12 = a->m_vertices[1].m_quad.zw.m128d_f64[1];
   dVar13 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar14 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar14 = a->m_vertices[2].m_quad.xy.m128d_f64[1];
   dVar15 = this->m_vertices[2].m_quad.zw.m128d_f64[0];
   dVar16 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar17 = param_1->m_vertices[2].m_quad.zw.m128d_f64[0];
-  dVar18 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] =
-       this->m_vertices[2].m_quad.xy.m128d_f64[0] * param_1->m_vertices[2].m_quad.xy.m128d_f64[0] +
-       this->m_vertices[1].m_quad.xy.m128d_f64[0] * param_1->m_vertices[1].m_quad.xy.m128d_f64[0] +
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[1] = dVar13 * dVar14 + dVar3 * dVar8 + dVar1 * dVar2;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar15 * dVar17 + dVar9 * dVar11 + dVar4 * dVar6;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar16 * dVar18 + dVar10 * dVar12 + dVar5 * dVar7;
+  dVar17 = a->m_vertices[2].m_quad.zw.m128d_f64[0];
+  dVar18 = a->m_vertices[2].m_quad.zw.m128d_f64[1];
+  (dotOut->m_quad).xy.m128d_f64[0] =
+       this->m_vertices[2].m_quad.xy.m128d_f64[0] * a->m_vertices[2].m_quad.xy.m128d_f64[0] +
+       this->m_vertices[1].m_quad.xy.m128d_f64[0] * a->m_vertices[1].m_quad.xy.m128d_f64[0] +
+       a->m_vertices[0].m_quad.xy.m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
+  (dotOut->m_quad).xy.m128d_f64[1] = dVar13 * dVar14 + dVar3 * dVar8 + dVar1 * dVar2;
+  (dotOut->m_quad).zw.m128d_f64[0] = dVar15 * dVar17 + dVar9 * dVar11 + dVar4 * dVar6;
+  (dotOut->m_quad).zw.m128d_f64[1] = dVar16 * dVar18 + dVar10 * dVar12 + dVar5 * dVar7;
   return;
 }
 
@@ -3136,8 +3109,8 @@ hkFourTransposedPointsImpl<double>::dot3
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setAddMul
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2,hkVector4f *param_3)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkVector4f *dir,hkVector4f *distances)
 
 {
   float fVar1;
@@ -3148,39 +3121,39 @@ hkFourTransposedPointsImpl<float>::setAddMul
   float fVar6;
   float fVar7;
   
-  fVar1 = (param_2->m_quad).m128_f32[0];
-  fVar2 = (param_3->m_quad).m128_f32[1];
-  fVar3 = (param_3->m_quad).m128_f32[2];
-  fVar4 = (param_3->m_quad).m128_f32[3];
-  fVar5 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar6 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar7 = param_1->m_vertices[0].m_quad.m128_f32[3];
+  fVar1 = (dir->m_quad).m128_f32[0];
+  fVar2 = (distances->m_quad).m128_f32[1];
+  fVar3 = (distances->m_quad).m128_f32[2];
+  fVar4 = (distances->m_quad).m128_f32[3];
+  fVar5 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar6 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar7 = v->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       fVar1 * (param_3->m_quad).m128_f32[0] + param_1->m_vertices[0].m_quad.m128_f32[0];
+       fVar1 * (distances->m_quad).m128_f32[0] + v->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar2 + fVar5;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar1 * fVar3 + fVar6;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar1 * fVar4 + fVar7;
-  fVar1 = (param_2->m_quad).m128_f32[1];
-  fVar2 = (param_3->m_quad).m128_f32[1];
-  fVar3 = (param_3->m_quad).m128_f32[2];
-  fVar4 = (param_3->m_quad).m128_f32[3];
-  fVar5 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar6 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar7 = param_1->m_vertices[1].m_quad.m128_f32[3];
+  fVar1 = (dir->m_quad).m128_f32[1];
+  fVar2 = (distances->m_quad).m128_f32[1];
+  fVar3 = (distances->m_quad).m128_f32[2];
+  fVar4 = (distances->m_quad).m128_f32[3];
+  fVar5 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar6 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar7 = v->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       fVar1 * (param_3->m_quad).m128_f32[0] + param_1->m_vertices[1].m_quad.m128_f32[0];
+       fVar1 * (distances->m_quad).m128_f32[0] + v->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar2 + fVar5;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar1 * fVar3 + fVar6;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar1 * fVar4 + fVar7;
-  fVar1 = (param_2->m_quad).m128_f32[2];
-  fVar2 = (param_3->m_quad).m128_f32[1];
-  fVar3 = (param_3->m_quad).m128_f32[2];
-  fVar4 = (param_3->m_quad).m128_f32[3];
-  fVar5 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar6 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar7 = param_1->m_vertices[2].m_quad.m128_f32[3];
+  fVar1 = (dir->m_quad).m128_f32[2];
+  fVar2 = (distances->m_quad).m128_f32[1];
+  fVar3 = (distances->m_quad).m128_f32[2];
+  fVar4 = (distances->m_quad).m128_f32[3];
+  fVar5 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar6 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar7 = v->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       fVar1 * (param_3->m_quad).m128_f32[0] + param_1->m_vertices[2].m_quad.m128_f32[0];
+       fVar1 * (distances->m_quad).m128_f32[0] + v->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar2 + fVar5;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar1 * fVar3 + fVar6;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar1 * fVar4 + fVar7;
@@ -3192,46 +3165,46 @@ hkFourTransposedPointsImpl<float>::setAddMul
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setAddMul
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2,hkVector4d *param_3)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkVector4d *dir,hkVector4d *distances)
 
 {
   double dVar1;
   double dVar2;
   double dVar3;
   
-  dVar1 = (param_2->m_quad).xy.m128d_f64[0];
-  dVar2 = (param_3->m_quad).xy.m128d_f64[1];
-  dVar3 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar1 = (dir->m_quad).xy.m128d_f64[0];
+  dVar2 = (distances->m_quad).xy.m128d_f64[1];
+  dVar3 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       dVar1 * (param_3->m_quad).xy.m128d_f64[0] + param_1->m_vertices[0].m_quad.xy.m128d_f64[0];
+       dVar1 * (distances->m_quad).xy.m128d_f64[0] + v->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar2 = (param_3->m_quad).zw.m128d_f64[1];
-  dVar3 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar2 = (distances->m_quad).zw.m128d_f64[1];
+  dVar3 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       dVar1 * (param_3->m_quad).zw.m128d_f64[0] + param_1->m_vertices[0].m_quad.zw.m128d_f64[0];
+       dVar1 * (distances->m_quad).zw.m128d_f64[0] + v->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = (param_2->m_quad).xy.m128d_f64[1];
-  dVar2 = (param_3->m_quad).xy.m128d_f64[1];
-  dVar3 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar1 = (dir->m_quad).xy.m128d_f64[1];
+  dVar2 = (distances->m_quad).xy.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       dVar1 * (param_3->m_quad).xy.m128d_f64[0] + param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
+       dVar1 * (distances->m_quad).xy.m128d_f64[0] + v->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar2 = (param_3->m_quad).zw.m128d_f64[1];
-  dVar3 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar2 = (distances->m_quad).zw.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       dVar1 * (param_3->m_quad).zw.m128d_f64[0] + param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
+       dVar1 * (distances->m_quad).zw.m128d_f64[0] + v->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = (param_2->m_quad).zw.m128d_f64[0];
-  dVar2 = (param_3->m_quad).xy.m128d_f64[1];
-  dVar3 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar1 = (dir->m_quad).zw.m128d_f64[0];
+  dVar2 = (distances->m_quad).xy.m128d_f64[1];
+  dVar3 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       dVar1 * (param_3->m_quad).xy.m128d_f64[0] + param_1->m_vertices[2].m_quad.xy.m128d_f64[0];
+       dVar1 * (distances->m_quad).xy.m128d_f64[0] + v->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar2 = (param_3->m_quad).zw.m128d_f64[1];
-  dVar3 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar2 = (distances->m_quad).zw.m128d_f64[1];
+  dVar3 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       dVar1 * (param_3->m_quad).zw.m128d_f64[0] + param_1->m_vertices[2].m_quad.zw.m128d_f64[0];
+       dVar1 * (distances->m_quad).zw.m128d_f64[0] + v->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
   return;
 }
@@ -3241,8 +3214,8 @@ hkFourTransposedPointsImpl<double>::setAddMul
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setAabbProjection
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkAabb *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,hkAabb *aabb
+          )
 
 {
   __m128 _Var1;
@@ -3252,20 +3225,20 @@ hkFourTransposedPointsImpl<float>::setAabbProjection
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  _Var1 = (param_2->m_min).m_quad;
-  _Var2 = (param_2->m_max).m_quad;
+  _Var1 = (aabb->m_min).m_quad;
+  _Var2 = (aabb->m_max).m_quad;
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  auVar5 = vmaxps_avx(auVar5,(undefined1  [16])param_1->m_vertices[0].m_quad);
+  auVar5 = vmaxps_avx(auVar5,(undefined1  [16])v->m_vertices[0].m_quad);
   auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
   _Var3 = (__m128)vminps_avx(auVar6,auVar5);
   this->m_vertices[0].m_quad = _Var3;
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  auVar5 = vmaxps_avx(auVar5,(undefined1  [16])param_1->m_vertices[1].m_quad);
+  auVar5 = vmaxps_avx(auVar5,(undefined1  [16])v->m_vertices[1].m_quad);
   auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
   hVar4.m_quad = (__m128)vminps_avx(auVar6,auVar5);
   this->m_vertices[1].m_quad = hVar4.m_quad;
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  auVar5 = vmaxps_avx(auVar5,(undefined1  [16])param_1->m_vertices[2].m_quad);
+  auVar5 = vmaxps_avx(auVar5,(undefined1  [16])v->m_vertices[2].m_quad);
   auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
   hVar4.m_quad = (__m128)vminps_avx(auVar6,auVar5);
   this->m_vertices[2].m_quad = hVar4.m_quad;
@@ -3277,8 +3250,8 @@ hkFourTransposedPointsImpl<float>::setAabbProjection
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setAabbProjection
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkAabb *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkAabb *aabb)
 
 {
   __m128 _Var1;
@@ -3290,11 +3263,11 @@ hkFourTransposedPointsImpl<double>::setAabbProjection
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   
-  _Var1 = (param_2->m_min).m_quad;
+  _Var1 = (aabb->m_min).m_quad;
   auVar2 = vcvtps2pd_avx((undefined1  [16])_Var1);
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x4e);
   auVar3 = vcvtps2pd_avx(auVar3);
-  _Var1 = (param_2->m_max).m_quad;
+  _Var1 = (aabb->m_max).m_quad;
   auVar7 = vcvtps2pd_avx((undefined1  [16])_Var1);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x4e);
   auVar4 = vcvtps2pd_avx(auVar4);
@@ -3303,23 +3276,23 @@ hkFourTransposedPointsImpl<double>::setAabbProjection
   auVar8 = vunpckhpd_avx(auVar7,auVar7);
   auVar5._8_8_ = auVar2._0_8_;
   auVar5._0_8_ = auVar2._0_8_;
-  auVar7 = vmaxpd_avx(auVar5,*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64);
-  auVar5 = vmaxpd_avx(auVar5,*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64);
+  auVar7 = vmaxpd_avx(auVar5,*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64);
+  auVar5 = vmaxpd_avx(auVar5,*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64);
   auVar5 = vminpd_avx(auVar6,auVar5);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar5;
   auVar7 = vminpd_avx(auVar6,auVar7);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar7;
   auVar7 = vunpckhpd_avx(auVar2,auVar2);
-  auVar2 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64);
-  auVar7 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64);
+  auVar2 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64);
+  auVar7 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64);
   auVar2 = vminpd_avx(auVar8,auVar2);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar2;
   auVar2 = vminpd_avx(auVar8,auVar7);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar2;
   auVar7._8_8_ = auVar3._0_8_;
   auVar7._0_8_ = auVar3._0_8_;
-  auVar2 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64);
-  auVar3 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64);
+  auVar2 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64);
+  auVar3 = vmaxpd_avx(auVar7,*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64);
   auVar8._8_8_ = auVar4._0_8_;
   auVar8._0_8_ = auVar4._0_8_;
   auVar2 = vminpd_avx(auVar8,auVar2);
@@ -3334,8 +3307,8 @@ hkFourTransposedPointsImpl<double>::setAabbProjection
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setSubMul
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2,hkVector4f *param_3)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkVector4f *dir,hkVector4f *distances)
 
 {
   float fVar1;
@@ -3345,26 +3318,26 @@ hkFourTransposedPointsImpl<float>::setSubMul
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  fVar1 = (param_2->m_quad).m128_f32[0];
-  auVar4._0_4_ = fVar1 * (param_3->m_quad).m128_f32[0];
-  auVar4._4_4_ = fVar1 * (param_3->m_quad).m128_f32[1];
-  auVar4._8_4_ = fVar1 * (param_3->m_quad).m128_f32[2];
-  auVar4._12_4_ = fVar1 * (param_3->m_quad).m128_f32[3];
-  _Var2.m128_f32 = (float  [4])vsubps_avx(param_1->m_vertices[0].m_quad,auVar4);
+  fVar1 = (dir->m_quad).m128_f32[0];
+  auVar4._0_4_ = fVar1 * (distances->m_quad).m128_f32[0];
+  auVar4._4_4_ = fVar1 * (distances->m_quad).m128_f32[1];
+  auVar4._8_4_ = fVar1 * (distances->m_quad).m128_f32[2];
+  auVar4._12_4_ = fVar1 * (distances->m_quad).m128_f32[3];
+  _Var2.m128_f32 = (float  [4])vsubps_avx(v->m_vertices[0].m_quad,auVar4);
   this->m_vertices[0].m_quad = _Var2;
-  fVar1 = (param_2->m_quad).m128_f32[1];
-  auVar5._0_4_ = fVar1 * (param_3->m_quad).m128_f32[0];
-  auVar5._4_4_ = fVar1 * (param_3->m_quad).m128_f32[1];
-  auVar5._8_4_ = fVar1 * (param_3->m_quad).m128_f32[2];
-  auVar5._12_4_ = fVar1 * (param_3->m_quad).m128_f32[3];
-  hVar3.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[1].m_quad,auVar5);
+  fVar1 = (dir->m_quad).m128_f32[1];
+  auVar5._0_4_ = fVar1 * (distances->m_quad).m128_f32[0];
+  auVar5._4_4_ = fVar1 * (distances->m_quad).m128_f32[1];
+  auVar5._8_4_ = fVar1 * (distances->m_quad).m128_f32[2];
+  auVar5._12_4_ = fVar1 * (distances->m_quad).m128_f32[3];
+  hVar3.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[1].m_quad,auVar5);
   this->m_vertices[1].m_quad = hVar3.m_quad;
-  fVar1 = (param_2->m_quad).m128_f32[2];
-  auVar6._0_4_ = fVar1 * (param_3->m_quad).m128_f32[0];
-  auVar6._4_4_ = fVar1 * (param_3->m_quad).m128_f32[1];
-  auVar6._8_4_ = fVar1 * (param_3->m_quad).m128_f32[2];
-  auVar6._12_4_ = fVar1 * (param_3->m_quad).m128_f32[3];
-  hVar3.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[2].m_quad,auVar6);
+  fVar1 = (dir->m_quad).m128_f32[2];
+  auVar6._0_4_ = fVar1 * (distances->m_quad).m128_f32[0];
+  auVar6._4_4_ = fVar1 * (distances->m_quad).m128_f32[1];
+  auVar6._8_4_ = fVar1 * (distances->m_quad).m128_f32[2];
+  auVar6._12_4_ = fVar1 * (distances->m_quad).m128_f32[3];
+  hVar3.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[2].m_quad,auVar6);
   this->m_vertices[2].m_quad = hVar3.m_quad;
   return;
 }
@@ -3374,8 +3347,8 @@ hkFourTransposedPointsImpl<float>::setSubMul
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setSubMul
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2,hkVector4d *param_3)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkVector4d *dir,hkVector4d *distances)
 
 {
   double dVar1;
@@ -3386,32 +3359,32 @@ hkFourTransposedPointsImpl<double>::setSubMul
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  dVar1 = (param_2->m_quad).xy.m128d_f64[0];
-  auVar2._0_8_ = dVar1 * (param_3->m_quad).xy.m128d_f64[0];
-  auVar2._8_8_ = dVar1 * (param_3->m_quad).xy.m128d_f64[1];
-  auVar2 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64,auVar2);
+  dVar1 = (dir->m_quad).xy.m128d_f64[0];
+  auVar2._0_8_ = dVar1 * (distances->m_quad).xy.m128d_f64[0];
+  auVar2._8_8_ = dVar1 * (distances->m_quad).xy.m128d_f64[1];
+  auVar2 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64,auVar2);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar2;
-  auVar3._0_8_ = dVar1 * (param_3->m_quad).zw.m128d_f64[0];
-  auVar3._8_8_ = dVar1 * (param_3->m_quad).zw.m128d_f64[1];
-  auVar2 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64,auVar3);
+  auVar3._0_8_ = dVar1 * (distances->m_quad).zw.m128d_f64[0];
+  auVar3._8_8_ = dVar1 * (distances->m_quad).zw.m128d_f64[1];
+  auVar2 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64,auVar3);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar2;
-  dVar1 = (param_2->m_quad).xy.m128d_f64[1];
-  auVar4._0_8_ = dVar1 * (param_3->m_quad).xy.m128d_f64[0];
-  auVar4._8_8_ = dVar1 * (param_3->m_quad).xy.m128d_f64[1];
-  auVar2 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64,auVar4);
+  dVar1 = (dir->m_quad).xy.m128d_f64[1];
+  auVar4._0_8_ = dVar1 * (distances->m_quad).xy.m128d_f64[0];
+  auVar4._8_8_ = dVar1 * (distances->m_quad).xy.m128d_f64[1];
+  auVar2 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64,auVar4);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar2;
-  auVar6._0_8_ = dVar1 * (param_3->m_quad).zw.m128d_f64[0];
-  auVar6._8_8_ = dVar1 * (param_3->m_quad).zw.m128d_f64[1];
-  auVar2 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64,auVar6);
+  auVar6._0_8_ = dVar1 * (distances->m_quad).zw.m128d_f64[0];
+  auVar6._8_8_ = dVar1 * (distances->m_quad).zw.m128d_f64[1];
+  auVar2 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64,auVar6);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar2;
-  dVar1 = (param_2->m_quad).zw.m128d_f64[0];
-  auVar5._0_8_ = dVar1 * (param_3->m_quad).xy.m128d_f64[0];
-  auVar5._8_8_ = dVar1 * (param_3->m_quad).xy.m128d_f64[1];
-  auVar2 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64,auVar5);
+  dVar1 = (dir->m_quad).zw.m128d_f64[0];
+  auVar5._0_8_ = dVar1 * (distances->m_quad).xy.m128d_f64[0];
+  auVar5._8_8_ = dVar1 * (distances->m_quad).xy.m128d_f64[1];
+  auVar2 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64,auVar5);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar2;
-  auVar7._0_8_ = dVar1 * (param_3->m_quad).zw.m128d_f64[0];
-  auVar7._8_8_ = dVar1 * (param_3->m_quad).zw.m128d_f64[1];
-  auVar2 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64,auVar7);
+  auVar7._0_8_ = dVar1 * (distances->m_quad).zw.m128d_f64[0];
+  auVar7._8_8_ = dVar1 * (distances->m_quad).zw.m128d_f64[1];
+  auVar2 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64,auVar7);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar2;
   return;
 }
@@ -3421,7 +3394,7 @@ hkFourTransposedPointsImpl<double>::setSubMul
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::dot4xyz1
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *a,hkVector4f *dotOut)
 
 {
   float fVar1;
@@ -3438,21 +3411,21 @@ hkFourTransposedPointsImpl<float>::dot4xyz1
   float fVar12;
   float fVar13;
   
-  fVar13 = (param_1->m_quad).m128_f32[3];
-  (param_2->m_quad).m128_f32[0] = fVar13;
-  (param_2->m_quad).m128_f32[1] = fVar13;
-  (param_2->m_quad).m128_f32[2] = fVar13;
-  (param_2->m_quad).m128_f32[3] = fVar13;
-  fVar1 = (param_1->m_quad).m128_f32[0];
+  fVar13 = (a->m_quad).m128_f32[3];
+  (dotOut->m_quad).m128_f32[0] = fVar13;
+  (dotOut->m_quad).m128_f32[1] = fVar13;
+  (dotOut->m_quad).m128_f32[2] = fVar13;
+  (dotOut->m_quad).m128_f32[3] = fVar13;
+  fVar1 = (a->m_quad).m128_f32[0];
   fVar10 = fVar1 * this->m_vertices[0].m_quad.m128_f32[0] + fVar13;
   fVar11 = fVar1 * this->m_vertices[0].m_quad.m128_f32[1] + fVar13;
   fVar12 = fVar1 * this->m_vertices[0].m_quad.m128_f32[2] + fVar13;
   fVar13 = fVar1 * this->m_vertices[0].m_quad.m128_f32[3] + fVar13;
-  (param_2->m_quad).m128_f32[0] = fVar10;
-  (param_2->m_quad).m128_f32[1] = fVar11;
-  (param_2->m_quad).m128_f32[2] = fVar12;
-  (param_2->m_quad).m128_f32[3] = fVar13;
-  _Var2 = param_1->m_quad;
+  (dotOut->m_quad).m128_f32[0] = fVar10;
+  (dotOut->m_quad).m128_f32[1] = fVar11;
+  (dotOut->m_quad).m128_f32[2] = fVar12;
+  (dotOut->m_quad).m128_f32[3] = fVar13;
+  _Var2 = a->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
   fVar1 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[2].m_quad.m128_f32[2];
@@ -3461,12 +3434,12 @@ hkFourTransposedPointsImpl<float>::dot4xyz1
   fVar7 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar8 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar9 = this->m_vertices[1].m_quad.m128_f32[3];
-  (param_2->m_quad).m128_f32[0] =
+  (dotOut->m_quad).m128_f32[0] =
        auVar3._0_4_ * this->m_vertices[2].m_quad.m128_f32[0] +
        auVar4._0_4_ * this->m_vertices[1].m_quad.m128_f32[0] + fVar10;
-  (param_2->m_quad).m128_f32[1] = auVar3._4_4_ * fVar1 + auVar4._4_4_ * fVar7 + fVar11;
-  (param_2->m_quad).m128_f32[2] = auVar3._8_4_ * fVar5 + auVar4._8_4_ * fVar8 + fVar12;
-  (param_2->m_quad).m128_f32[3] = auVar3._12_4_ * fVar6 + auVar4._12_4_ * fVar9 + fVar13;
+  (dotOut->m_quad).m128_f32[1] = auVar3._4_4_ * fVar1 + auVar4._4_4_ * fVar7 + fVar11;
+  (dotOut->m_quad).m128_f32[2] = auVar3._8_4_ * fVar5 + auVar4._8_4_ * fVar8 + fVar12;
+  (dotOut->m_quad).m128_f32[3] = auVar3._12_4_ * fVar6 + auVar4._12_4_ * fVar9 + fVar13;
   return;
 }
 
@@ -3475,7 +3448,7 @@ hkFourTransposedPointsImpl<float>::dot4xyz1
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::dot4xyz1
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *a,hkVector4d *dotOut)
 
 {
   double dVar1;
@@ -3491,34 +3464,34 @@ hkFourTransposedPointsImpl<double>::dot4xyz1
   double dVar11;
   double dVar12;
   
-  dVar10 = (param_1->m_quad).zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] = dVar10;
-  (param_2->m_quad).xy.m128d_f64[1] = dVar10;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar10;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar10;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[0];
+  dVar10 = (a->m_quad).zw.m128d_f64[1];
+  (dotOut->m_quad).xy.m128d_f64[0] = dVar10;
+  (dotOut->m_quad).xy.m128d_f64[1] = dVar10;
+  (dotOut->m_quad).zw.m128d_f64[0] = dVar10;
+  (dotOut->m_quad).zw.m128d_f64[1] = dVar10;
+  dVar1 = (a->m_quad).xy.m128d_f64[0];
   dVar11 = dVar1 * this->m_vertices[0].m_quad.xy.m128d_f64[0] + dVar10;
   dVar12 = dVar1 * this->m_vertices[0].m_quad.xy.m128d_f64[1] + dVar10;
-  (param_2->m_quad).xy.m128d_f64[0] = dVar11;
-  (param_2->m_quad).xy.m128d_f64[1] = dVar12;
+  (dotOut->m_quad).xy.m128d_f64[0] = dVar11;
+  (dotOut->m_quad).xy.m128d_f64[1] = dVar12;
   dVar9 = dVar1 * this->m_vertices[0].m_quad.zw.m128d_f64[0] + dVar10;
   dVar10 = dVar1 * this->m_vertices[0].m_quad.zw.m128d_f64[1] + dVar10;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar9;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar10;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
+  (dotOut->m_quad).zw.m128d_f64[0] = dVar9;
+  (dotOut->m_quad).zw.m128d_f64[1] = dVar10;
+  dVar1 = (a->m_quad).xy.m128d_f64[1];
   dVar2 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar3 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar3 = (a->m_quad).zw.m128d_f64[0];
   dVar4 = this->m_vertices[1].m_quad.xy.m128d_f64[0];
   dVar5 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar6 = this->m_vertices[2].m_quad.xy.m128d_f64[0];
   dVar7 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   dVar8 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).zw.m128d_f64[0] =
+  (dotOut->m_quad).zw.m128d_f64[0] =
        dVar9 + dVar3 * this->m_vertices[2].m_quad.zw.m128d_f64[0] +
                dVar1 * this->m_vertices[1].m_quad.zw.m128d_f64[0];
-  (param_2->m_quad).zw.m128d_f64[1] = dVar10 + dVar3 * dVar8 + dVar1 * dVar2;
-  (param_2->m_quad).xy.m128d_f64[0] = dVar11 + dVar3 * dVar6 + dVar1 * dVar4;
-  (param_2->m_quad).xy.m128d_f64[1] = dVar12 + dVar3 * dVar7 + dVar1 * dVar5;
+  (dotOut->m_quad).zw.m128d_f64[1] = dVar10 + dVar3 * dVar8 + dVar1 * dVar2;
+  (dotOut->m_quad).xy.m128d_f64[0] = dVar11 + dVar3 * dVar6 + dVar1 * dVar4;
+  (dotOut->m_quad).xy.m128d_f64[1] = dVar12 + dVar3 * dVar7 + dVar1 * dVar5;
   return;
 }
 
@@ -3526,7 +3499,7 @@ hkFourTransposedPointsImpl<double>::dot4xyz1
 // 1438E8600  add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:336)
 
 void __thiscall
-hkFourTransposedPointsImpl<float>::add(hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+hkFourTransposedPointsImpl<float>::add(hkFourTransposedPointsImpl<float> *this,hkVector4f *a)
 
 {
   __m128 _Var1;
@@ -3535,7 +3508,7 @@ hkFourTransposedPointsImpl<float>::add(hkFourTransposedPointsImpl<float> *this,h
   float fVar4;
   float fVar5;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = a->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   fVar3 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar4 = this->m_vertices[0].m_quad.m128_f32[2];
@@ -3567,8 +3540,7 @@ hkFourTransposedPointsImpl<float>::add(hkFourTransposedPointsImpl<float> *this,h
 // 1438E86B0  add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:336)
 
 void __thiscall
-hkFourTransposedPointsImpl<double>::add
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+hkFourTransposedPointsImpl<double>::add(hkFourTransposedPointsImpl<double> *this,hkVector4d *a)
 
 {
   undefined1 auVar1 [16];
@@ -3578,10 +3550,10 @@ hkFourTransposedPointsImpl<double>::add
   double dVar5;
   double dVar6;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_quad).xy.m128d_f64;
   dVar6 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar2 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar2 = (a->m_quad).zw.m128d_f64[0];
   dVar3 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar4 = this->m_vertices[0].m_quad.zw.m128d_f64[0];
   dVar5 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
@@ -3612,7 +3584,7 @@ hkFourTransposedPointsImpl<double>::add
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::add
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v)
 
 {
   float fVar1;
@@ -3622,36 +3594,36 @@ hkFourTransposedPointsImpl<float>::add
   float fVar5;
   float fVar6;
   
-  fVar1 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[0].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[0].m_quad.m128_f32[3];
   fVar4 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_1->m_vertices[0].m_quad.m128_f32[0] + this->m_vertices[0].m_quad.m128_f32[0];
+       v->m_vertices[0].m_quad.m128_f32[0] + this->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 + fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 + fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[1].m_quad.m128_f32[3];
   fVar4 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] + this->m_vertices[1].m_quad.m128_f32[0];
+       v->m_vertices[1].m_quad.m128_f32[0] + this->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 + fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 + fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[2].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[2].m_quad.m128_f32[3];
   fVar4 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[2].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_1->m_vertices[2].m_quad.m128_f32[0] + this->m_vertices[2].m_quad.m128_f32[0];
+       v->m_vertices[2].m_quad.m128_f32[0] + this->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 + fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 + fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 + fVar6;
@@ -3663,41 +3635,41 @@ hkFourTransposedPointsImpl<float>::add
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::add
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar2 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] + this->m_vertices[0].m_quad.xy.m128d_f64[0];
+       v->m_vertices[0].m_quad.xy.m128d_f64[0] + this->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
   dVar2 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0] + this->m_vertices[0].m_quad.zw.m128d_f64[0];
+       v->m_vertices[0].m_quad.zw.m128d_f64[0] + this->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar2 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0] + this->m_vertices[1].m_quad.xy.m128d_f64[0];
+       v->m_vertices[1].m_quad.xy.m128d_f64[0] + this->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
   dVar2 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] + this->m_vertices[1].m_quad.zw.m128d_f64[0];
+       v->m_vertices[1].m_quad.zw.m128d_f64[0] + this->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
   dVar2 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.xy.m128d_f64[0] + this->m_vertices[2].m_quad.xy.m128d_f64[0];
+       v->m_vertices[2].m_quad.xy.m128d_f64[0] + this->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   dVar2 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0] + this->m_vertices[2].m_quad.zw.m128d_f64[0];
+       v->m_vertices[2].m_quad.zw.m128d_f64[0] + this->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
   return;
 }
@@ -3706,7 +3678,7 @@ hkFourTransposedPointsImpl<double>::add
 // 1438EC170  sub  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:357)
 
 void __thiscall
-hkFourTransposedPointsImpl<float>::sub(hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+hkFourTransposedPointsImpl<float>::sub(hkFourTransposedPointsImpl<float> *this,hkVector4f *a)
 
 {
   __m128 _Var1;
@@ -3715,7 +3687,7 @@ hkFourTransposedPointsImpl<float>::sub(hkFourTransposedPointsImpl<float> *this,h
   __m128 _Var4;
   hkVector4f hVar5;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = a->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   _Var4.m128_f32 = (float  [4])vsubps_avx(this->m_vertices[0].m_quad,auVar3);
@@ -3732,8 +3704,7 @@ hkFourTransposedPointsImpl<float>::sub(hkFourTransposedPointsImpl<float> *this,h
 // 1438EC230  sub  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:357)
 
 void __thiscall
-hkFourTransposedPointsImpl<double>::sub
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+hkFourTransposedPointsImpl<double>::sub(hkFourTransposedPointsImpl<double> *this,hkVector4d *a)
 
 {
   undefined1 auVar1 [16];
@@ -3746,11 +3717,11 @@ hkFourTransposedPointsImpl<double>::sub
   undefined1 auVar8 [16];
   undefined1 auVar9 [32];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_quad).xy.m128d_f64;
   auVar5._8_8_ = auVar1._0_8_;
   auVar5._0_8_ = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar4 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar4 = (a->m_quad).zw.m128d_f64[0];
   auVar8._8_8_ = dVar4;
   auVar8._0_8_ = dVar4;
   auVar6._16_16_ = auVar5;
@@ -3773,19 +3744,19 @@ hkFourTransposedPointsImpl<double>::sub
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::sub
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
   hkVector4f hVar2;
   
-  _Var1.m128_f32 = (float  [4])vsubps_avx(this->m_vertices[0].m_quad,param_1->m_vertices[0].m_quad);
+  _Var1.m128_f32 = (float  [4])vsubps_avx(this->m_vertices[0].m_quad,v->m_vertices[0].m_quad);
   this->m_vertices[0].m_quad = _Var1;
   hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])this->m_vertices[1].m_quad,
-                                    (undefined1  [16])param_1->m_vertices[1].m_quad);
+                                    (undefined1  [16])v->m_vertices[1].m_quad);
   this->m_vertices[1].m_quad = hVar2.m_quad;
   hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])this->m_vertices[2].m_quad,
-                                    (undefined1  [16])param_1->m_vertices[2].m_quad);
+                                    (undefined1  [16])v->m_vertices[2].m_quad);
   this->m_vertices[2].m_quad = hVar2.m_quad;
   return;
 }
@@ -3795,29 +3766,29 @@ hkFourTransposedPointsImpl<float>::sub
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::sub
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64);
   auVar1 = *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar2;
-  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64);
   auVar1 = *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar2;
-  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64);
   auVar1 = *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar2;
-  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -3826,8 +3797,7 @@ hkFourTransposedPointsImpl<double>::sub
 // 1438E9EC0  mul  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:380)
 
 void __thiscall
-hkFourTransposedPointsImpl<float>::mul
-          (hkFourTransposedPointsImpl<float> *this,hkSimdFloat32 *param_1)
+hkFourTransposedPointsImpl<float>::mul(hkFourTransposedPointsImpl<float> *this,hkSimdFloat32 *a)
 
 {
   float fVar1;
@@ -3837,36 +3807,36 @@ hkFourTransposedPointsImpl<float>::mul
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_real).m128_f32[1];
-  fVar2 = (param_1->m_real).m128_f32[2];
-  fVar3 = (param_1->m_real).m128_f32[3];
+  fVar1 = (a->m_real).m128_f32[1];
+  fVar2 = (a->m_real).m128_f32[2];
+  fVar3 = (a->m_real).m128_f32[3];
   fVar4 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       (param_1->m_real).m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0];
+       (a->m_real).m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6;
   fVar1 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar2 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar3 = this->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
+  fVar4 = (a->m_real).m128_f32[1];
+  fVar5 = (a->m_real).m128_f32[2];
+  fVar6 = (a->m_real).m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       this->m_vertices[1].m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+       this->m_vertices[1].m_quad.m128_f32[0] * (a->m_real).m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6;
   fVar1 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar2 = this->m_vertices[2].m_quad.m128_f32[2];
   fVar3 = this->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
+  fVar4 = (a->m_real).m128_f32[1];
+  fVar5 = (a->m_real).m128_f32[2];
+  fVar6 = (a->m_real).m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       this->m_vertices[2].m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+       this->m_vertices[2].m_quad.m128_f32[0] * (a->m_real).m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -3877,8 +3847,7 @@ hkFourTransposedPointsImpl<float>::mul
 // 1438E9F70  mul  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:380)
 
 void __thiscall
-hkFourTransposedPointsImpl<double>::mul
-          (hkFourTransposedPointsImpl<double> *this,hkSimdDouble64 *param_1)
+hkFourTransposedPointsImpl<double>::mul(hkFourTransposedPointsImpl<double> *this,hkSimdDouble64 *a)
 
 {
   double dVar1;
@@ -3886,35 +3855,35 @@ hkFourTransposedPointsImpl<double>::mul
   double dVar3;
   double dVar4;
   
-  dVar1 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (a->m_real).m128d_f64[1];
   dVar2 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar3 = this->m_vertices[0].m_quad.zw.m128d_f64[0];
   dVar4 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       (param_1->m_real).m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
+       (a->m_real).m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_real).m128d_f64[0];
+  dVar1 = (a->m_real).m128d_f64[1];
+  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar3 * (a->m_real).m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   dVar1 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar2 = (a->m_real).m128d_f64[1];
   dVar3 = this->m_vertices[1].m_quad.zw.m128d_f64[0];
   dVar4 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       this->m_vertices[1].m_quad.xy.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       this->m_vertices[1].m_quad.xy.m128d_f64[0] * (a->m_real).m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  this->m_vertices[1].m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_real).m128d_f64[0];
+  dVar1 = (a->m_real).m128d_f64[1];
+  this->m_vertices[1].m_quad.zw.m128d_f64[0] = dVar3 * (a->m_real).m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   dVar1 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar2 = (a->m_real).m128d_f64[1];
   dVar3 = this->m_vertices[2].m_quad.zw.m128d_f64[0];
   dVar4 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       this->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       this->m_vertices[2].m_quad.xy.m128d_f64[0] * (a->m_real).m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_real).m128d_f64[0];
+  dVar1 = (a->m_real).m128d_f64[1];
+  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar3 * (a->m_real).m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   return;
 }
@@ -3924,7 +3893,7 @@ hkFourTransposedPointsImpl<double>::mul
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::mul
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v)
 
 {
   float fVar1;
@@ -3934,36 +3903,36 @@ hkFourTransposedPointsImpl<float>::mul
   float fVar5;
   float fVar6;
   
-  fVar1 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[0].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[0].m_quad.m128_f32[3];
   fVar4 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_1->m_vertices[0].m_quad.m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0];
+       v->m_vertices[0].m_quad.m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[1].m_quad.m128_f32[3];
   fVar4 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] * this->m_vertices[1].m_quad.m128_f32[0];
+       v->m_vertices[1].m_quad.m128_f32[0] * this->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[2].m_quad.m128_f32[3];
+  fVar1 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = v->m_vertices[2].m_quad.m128_f32[3];
   fVar4 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[2].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_1->m_vertices[2].m_quad.m128_f32[0] * this->m_vertices[2].m_quad.m128_f32[0];
+       v->m_vertices[2].m_quad.m128_f32[0] * this->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -3975,41 +3944,41 @@ hkFourTransposedPointsImpl<float>::mul
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::mul
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar2 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
+       v->m_vertices[0].m_quad.xy.m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
   dVar2 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0] * this->m_vertices[0].m_quad.zw.m128d_f64[0];
+       v->m_vertices[0].m_quad.zw.m128d_f64[0] * this->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar2 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0] * this->m_vertices[1].m_quad.xy.m128d_f64[0];
+       v->m_vertices[1].m_quad.xy.m128d_f64[0] * this->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
   dVar2 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] * this->m_vertices[1].m_quad.zw.m128d_f64[0];
+       v->m_vertices[1].m_quad.zw.m128d_f64[0] * this->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
   dVar2 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.xy.m128d_f64[0] * this->m_vertices[2].m_quad.xy.m128d_f64[0];
+       v->m_vertices[2].m_quad.xy.m128d_f64[0] * this->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   dVar2 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0] * this->m_vertices[2].m_quad.zw.m128d_f64[0];
+       v->m_vertices[2].m_quad.zw.m128d_f64[0] * this->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
   return;
 }
@@ -4019,8 +3988,8 @@ hkFourTransposedPointsImpl<double>::mul
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setAddMulT
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2,hkVector4f *param_3)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *u,hkVector4f *a)
 
 {
   float fVar1;
@@ -4033,48 +4002,48 @@ hkFourTransposedPointsImpl<float>::setAddMulT
   float fVar8;
   float fVar9;
   
-  fVar1 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_2->m_vertices[0].m_quad.m128_f32[3];
-  fVar4 = (param_3->m_quad).m128_f32[1];
-  fVar5 = (param_3->m_quad).m128_f32[2];
-  fVar6 = (param_3->m_quad).m128_f32[3];
-  fVar7 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar8 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar9 = param_1->m_vertices[0].m_quad.m128_f32[3];
+  fVar1 = u->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = u->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = u->m_vertices[0].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
+  fVar7 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar8 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar9 = v->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_2->m_vertices[0].m_quad.m128_f32[0] * (param_3->m_quad).m128_f32[0] +
-       param_1->m_vertices[0].m_quad.m128_f32[0];
+       u->m_vertices[0].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0] +
+       v->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4 + fVar7;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5 + fVar8;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6 + fVar9;
-  fVar1 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_2->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = (param_3->m_quad).m128_f32[1];
-  fVar5 = (param_3->m_quad).m128_f32[2];
-  fVar6 = (param_3->m_quad).m128_f32[3];
-  fVar7 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar8 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar9 = param_1->m_vertices[1].m_quad.m128_f32[3];
+  fVar1 = u->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = u->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = u->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
+  fVar7 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar8 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar9 = v->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_2->m_vertices[1].m_quad.m128_f32[0] * (param_3->m_quad).m128_f32[0] +
-       param_1->m_vertices[1].m_quad.m128_f32[0];
+       u->m_vertices[1].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0] +
+       v->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4 + fVar7;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5 + fVar8;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6 + fVar9;
-  fVar1 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_2->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = (param_3->m_quad).m128_f32[1];
-  fVar5 = (param_3->m_quad).m128_f32[2];
-  fVar6 = (param_3->m_quad).m128_f32[3];
-  fVar7 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar8 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar9 = param_1->m_vertices[2].m_quad.m128_f32[3];
+  fVar1 = u->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = u->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = u->m_vertices[2].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
+  fVar7 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar8 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar9 = v->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_2->m_vertices[2].m_quad.m128_f32[0] * (param_3->m_quad).m128_f32[0] +
-       param_1->m_vertices[2].m_quad.m128_f32[0];
+       u->m_vertices[2].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0] +
+       v->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4 + fVar7;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5 + fVar8;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 * fVar6 + fVar9;
@@ -4086,55 +4055,55 @@ hkFourTransposedPointsImpl<float>::setAddMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setAddMulT
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2,hkVector4d *param_3)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *u,hkVector4d *a)
 
 {
   double dVar1;
   double dVar2;
   double dVar3;
   
-  dVar1 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_3->m_quad).xy.m128d_f64[1];
-  dVar3 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar1 = u->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
+  dVar3 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_2->m_vertices[0].m_quad.xy.m128d_f64[0] * (param_3->m_quad).xy.m128d_f64[0] +
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0];
+       u->m_vertices[0].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0] +
+       v->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_3->m_quad).zw.m128d_f64[1];
-  dVar3 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar1 = u->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
+  dVar3 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_2->m_vertices[0].m_quad.zw.m128d_f64[0] * (param_3->m_quad).zw.m128d_f64[0] +
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0];
+       u->m_vertices[0].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0] +
+       v->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_3->m_quad).xy.m128d_f64[1];
-  dVar3 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar1 = u->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       param_2->m_vertices[1].m_quad.xy.m128d_f64[0] * (param_3->m_quad).xy.m128d_f64[0] +
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
+       u->m_vertices[1].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0] +
+       v->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_3->m_quad).zw.m128d_f64[1];
-  dVar3 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar1 = u->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
+  dVar3 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_2->m_vertices[1].m_quad.zw.m128d_f64[0] * (param_3->m_quad).zw.m128d_f64[0] +
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
+       u->m_vertices[1].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0] +
+       v->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_3->m_quad).xy.m128d_f64[1];
-  dVar3 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar1 = u->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
+  dVar3 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_2->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_3->m_quad).xy.m128d_f64[0] +
-       param_1->m_vertices[2].m_quad.xy.m128d_f64[0];
+       u->m_vertices[2].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0] +
+       v->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_3->m_quad).zw.m128d_f64[1];
-  dVar3 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar1 = u->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
+  dVar3 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_2->m_vertices[2].m_quad.zw.m128d_f64[0] * (param_3->m_quad).zw.m128d_f64[0] +
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0];
+       u->m_vertices[2].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0] +
+       v->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
   return;
 }
@@ -4144,8 +4113,8 @@ hkFourTransposedPointsImpl<double>::setAddMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setSubMulT
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2,hkVector4f *param_3)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *u,hkVector4f *a)
 
 {
   __m128 _Var1;
@@ -4154,23 +4123,23 @@ hkFourTransposedPointsImpl<float>::setSubMulT
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar3._0_4_ = param_2->m_vertices[0].m_quad.m128_f32[0] * (param_3->m_quad).m128_f32[0];
-  auVar3._4_4_ = param_2->m_vertices[0].m_quad.m128_f32[1] * (param_3->m_quad).m128_f32[1];
-  auVar3._8_4_ = param_2->m_vertices[0].m_quad.m128_f32[2] * (param_3->m_quad).m128_f32[2];
-  auVar3._12_4_ = param_2->m_vertices[0].m_quad.m128_f32[3] * (param_3->m_quad).m128_f32[3];
-  _Var1.m128_f32 = (float  [4])vsubps_avx(param_1->m_vertices[0].m_quad,auVar3);
+  auVar3._0_4_ = u->m_vertices[0].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
+  auVar3._4_4_ = u->m_vertices[0].m_quad.m128_f32[1] * (a->m_quad).m128_f32[1];
+  auVar3._8_4_ = u->m_vertices[0].m_quad.m128_f32[2] * (a->m_quad).m128_f32[2];
+  auVar3._12_4_ = u->m_vertices[0].m_quad.m128_f32[3] * (a->m_quad).m128_f32[3];
+  _Var1.m128_f32 = (float  [4])vsubps_avx(v->m_vertices[0].m_quad,auVar3);
   this->m_vertices[0].m_quad = _Var1;
-  auVar4._0_4_ = param_2->m_vertices[1].m_quad.m128_f32[0] * (param_3->m_quad).m128_f32[0];
-  auVar4._4_4_ = param_2->m_vertices[1].m_quad.m128_f32[1] * (param_3->m_quad).m128_f32[1];
-  auVar4._8_4_ = param_2->m_vertices[1].m_quad.m128_f32[2] * (param_3->m_quad).m128_f32[2];
-  auVar4._12_4_ = param_2->m_vertices[1].m_quad.m128_f32[3] * (param_3->m_quad).m128_f32[3];
-  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[1].m_quad,auVar4);
+  auVar4._0_4_ = u->m_vertices[1].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
+  auVar4._4_4_ = u->m_vertices[1].m_quad.m128_f32[1] * (a->m_quad).m128_f32[1];
+  auVar4._8_4_ = u->m_vertices[1].m_quad.m128_f32[2] * (a->m_quad).m128_f32[2];
+  auVar4._12_4_ = u->m_vertices[1].m_quad.m128_f32[3] * (a->m_quad).m128_f32[3];
+  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[1].m_quad,auVar4);
   this->m_vertices[1].m_quad = hVar2.m_quad;
-  auVar5._0_4_ = param_2->m_vertices[2].m_quad.m128_f32[0] * (param_3->m_quad).m128_f32[0];
-  auVar5._4_4_ = param_2->m_vertices[2].m_quad.m128_f32[1] * (param_3->m_quad).m128_f32[1];
-  auVar5._8_4_ = param_2->m_vertices[2].m_quad.m128_f32[2] * (param_3->m_quad).m128_f32[2];
-  auVar5._12_4_ = param_2->m_vertices[2].m_quad.m128_f32[3] * (param_3->m_quad).m128_f32[3];
-  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1->m_vertices[2].m_quad,auVar5);
+  auVar5._0_4_ = u->m_vertices[2].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
+  auVar5._4_4_ = u->m_vertices[2].m_quad.m128_f32[1] * (a->m_quad).m128_f32[1];
+  auVar5._8_4_ = u->m_vertices[2].m_quad.m128_f32[2] * (a->m_quad).m128_f32[2];
+  auVar5._12_4_ = u->m_vertices[2].m_quad.m128_f32[3] * (a->m_quad).m128_f32[3];
+  hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])v->m_vertices[2].m_quad,auVar5);
   this->m_vertices[2].m_quad = hVar2.m_quad;
   return;
 }
@@ -4180,8 +4149,8 @@ hkFourTransposedPointsImpl<float>::setSubMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setSubMulT
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2,hkVector4d *param_3)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *u,hkVector4d *a)
 
 {
   undefined1 auVar1 [16];
@@ -4191,29 +4160,29 @@ hkFourTransposedPointsImpl<double>::setSubMulT
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  auVar1._0_8_ = param_2->m_vertices[0].m_quad.xy.m128d_f64[0] * (param_3->m_quad).xy.m128d_f64[0];
-  auVar1._8_8_ = param_2->m_vertices[0].m_quad.xy.m128d_f64[1] * (param_3->m_quad).xy.m128d_f64[1];
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.xy.m128d_f64,auVar1);
+  auVar1._0_8_ = u->m_vertices[0].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
+  auVar1._8_8_ = u->m_vertices[0].m_quad.xy.m128d_f64[1] * (a->m_quad).xy.m128d_f64[1];
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.xy.m128d_f64,auVar1);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar1;
-  auVar2._0_8_ = param_2->m_vertices[0].m_quad.zw.m128d_f64[0] * (param_3->m_quad).zw.m128d_f64[0];
-  auVar2._8_8_ = param_2->m_vertices[0].m_quad.zw.m128d_f64[1] * (param_3->m_quad).zw.m128d_f64[1];
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[0].m_quad.zw.m128d_f64,auVar2);
+  auVar2._0_8_ = u->m_vertices[0].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
+  auVar2._8_8_ = u->m_vertices[0].m_quad.zw.m128d_f64[1] * (a->m_quad).zw.m128d_f64[1];
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[0].m_quad.zw.m128d_f64,auVar2);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar3._0_8_ = param_2->m_vertices[1].m_quad.xy.m128d_f64[0] * (param_3->m_quad).xy.m128d_f64[0];
-  auVar3._8_8_ = param_2->m_vertices[1].m_quad.xy.m128d_f64[1] * (param_3->m_quad).xy.m128d_f64[1];
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.xy.m128d_f64,auVar3);
+  auVar3._0_8_ = u->m_vertices[1].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
+  auVar3._8_8_ = u->m_vertices[1].m_quad.xy.m128d_f64[1] * (a->m_quad).xy.m128d_f64[1];
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.xy.m128d_f64,auVar3);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar1;
-  auVar5._0_8_ = param_2->m_vertices[1].m_quad.zw.m128d_f64[0] * (param_3->m_quad).zw.m128d_f64[0];
-  auVar5._8_8_ = param_2->m_vertices[1].m_quad.zw.m128d_f64[1] * (param_3->m_quad).zw.m128d_f64[1];
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[1].m_quad.zw.m128d_f64,auVar5);
+  auVar5._0_8_ = u->m_vertices[1].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
+  auVar5._8_8_ = u->m_vertices[1].m_quad.zw.m128d_f64[1] * (a->m_quad).zw.m128d_f64[1];
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[1].m_quad.zw.m128d_f64,auVar5);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar4._0_8_ = param_2->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_3->m_quad).xy.m128d_f64[0];
-  auVar4._8_8_ = param_2->m_vertices[2].m_quad.xy.m128d_f64[1] * (param_3->m_quad).xy.m128d_f64[1];
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.xy.m128d_f64,auVar4);
+  auVar4._0_8_ = u->m_vertices[2].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
+  auVar4._8_8_ = u->m_vertices[2].m_quad.xy.m128d_f64[1] * (a->m_quad).xy.m128d_f64[1];
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.xy.m128d_f64,auVar4);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar1;
-  auVar6._0_8_ = param_2->m_vertices[2].m_quad.zw.m128d_f64[0] * (param_3->m_quad).zw.m128d_f64[0];
-  auVar6._8_8_ = param_2->m_vertices[2].m_quad.zw.m128d_f64[1] * (param_3->m_quad).zw.m128d_f64[1];
-  auVar1 = vsubpd_avx(*(undefined1 (*) [16])param_1->m_vertices[2].m_quad.zw.m128d_f64,auVar6);
+  auVar6._0_8_ = u->m_vertices[2].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
+  auVar6._8_8_ = u->m_vertices[2].m_quad.zw.m128d_f64[1] * (a->m_quad).zw.m128d_f64[1];
+  auVar1 = vsubpd_avx(*(undefined1 (*) [16])v->m_vertices[2].m_quad.zw.m128d_f64,auVar6);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -4223,8 +4192,8 @@ hkFourTransposedPointsImpl<double>::setSubMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::addMulT
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *u,
+          hkVector4f *a)
 
 {
   float fVar1;
@@ -4237,47 +4206,47 @@ hkFourTransposedPointsImpl<float>::addMulT
   float fVar8;
   float fVar9;
   
-  fVar1 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[0].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_quad).m128_f32[1];
-  fVar5 = (param_2->m_quad).m128_f32[2];
-  fVar6 = (param_2->m_quad).m128_f32[3];
+  fVar1 = u->m_vertices[0].m_quad.m128_f32[1];
+  fVar2 = u->m_vertices[0].m_quad.m128_f32[2];
+  fVar3 = u->m_vertices[0].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   fVar7 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar8 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar9 = this->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       param_1->m_vertices[0].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0] +
+       u->m_vertices[0].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0] +
        this->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4 + fVar7;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5 + fVar8;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6 + fVar9;
-  fVar1 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_quad).m128_f32[1];
-  fVar5 = (param_2->m_quad).m128_f32[2];
-  fVar6 = (param_2->m_quad).m128_f32[3];
+  fVar1 = u->m_vertices[1].m_quad.m128_f32[1];
+  fVar2 = u->m_vertices[1].m_quad.m128_f32[2];
+  fVar3 = u->m_vertices[1].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   fVar7 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar8 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar9 = this->m_vertices[1].m_quad.m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       param_1->m_vertices[1].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0] +
+       u->m_vertices[1].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0] +
        this->m_vertices[1].m_quad.m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4 + fVar7;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5 + fVar8;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6 + fVar9;
-  fVar1 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar2 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar3 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = (param_2->m_quad).m128_f32[1];
-  fVar5 = (param_2->m_quad).m128_f32[2];
-  fVar6 = (param_2->m_quad).m128_f32[3];
+  fVar1 = u->m_vertices[2].m_quad.m128_f32[1];
+  fVar2 = u->m_vertices[2].m_quad.m128_f32[2];
+  fVar3 = u->m_vertices[2].m_quad.m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   fVar7 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar8 = this->m_vertices[2].m_quad.m128_f32[2];
   fVar9 = this->m_vertices[2].m_quad.m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       param_1->m_vertices[2].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0] +
+       u->m_vertices[2].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0] +
        this->m_vertices[2].m_quad.m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4 + fVar7;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5 + fVar8;
@@ -4290,54 +4259,54 @@ hkFourTransposedPointsImpl<float>::addMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::addMulT
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *u,
+          hkVector4d *a)
 
 {
   double dVar1;
   double dVar2;
   double dVar3;
   
-  dVar1 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = u->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
   dVar3 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.xy.m128d_f64[0] * (param_2->m_quad).xy.m128d_f64[0] +
+       u->m_vertices[0].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0] +
        this->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar1 = u->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
   dVar3 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[0].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0] +
+       u->m_vertices[0].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0] +
        this->m_vertices[0].m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = (param_2->m_quad).xy.m128d_f64[1];
-  dVar2 = param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_quad).xy.m128d_f64[1];
+  dVar2 = u->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar3 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       (param_2->m_quad).xy.m128d_f64[0] * param_1->m_vertices[1].m_quad.xy.m128d_f64[0] +
+       (a->m_quad).xy.m128d_f64[0] * u->m_vertices[1].m_quad.xy.m128d_f64[0] +
        this->m_vertices[1].m_quad.xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar1 = u->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
   dVar3 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0] +
+       u->m_vertices[1].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0] +
        this->m_vertices[1].m_quad.zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
+  dVar1 = u->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
   dVar3 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_2->m_quad).xy.m128d_f64[0] +
+       u->m_vertices[2].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0] +
        this->m_vertices[2].m_quad.xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2 + dVar3;
-  dVar1 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar2 = (param_2->m_quad).zw.m128d_f64[1];
+  dVar1 = u->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar2 = (a->m_quad).zw.m128d_f64[1];
   dVar3 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.zw.m128d_f64[0] =
-       param_1->m_vertices[2].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0] +
+       u->m_vertices[2].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0] +
        this->m_vertices[2].m_quad.zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar1 * dVar2 + dVar3;
   return;
@@ -4348,8 +4317,8 @@ hkFourTransposedPointsImpl<double>::addMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::subMulT
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *u,
+          hkVector4f *a)
 
 {
   __m128 _Var1;
@@ -4358,22 +4327,22 @@ hkFourTransposedPointsImpl<float>::subMulT
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar3._0_4_ = param_1->m_vertices[0].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0];
-  auVar3._4_4_ = param_1->m_vertices[0].m_quad.m128_f32[1] * (param_2->m_quad).m128_f32[1];
-  auVar3._8_4_ = param_1->m_vertices[0].m_quad.m128_f32[2] * (param_2->m_quad).m128_f32[2];
-  auVar3._12_4_ = param_1->m_vertices[0].m_quad.m128_f32[3] * (param_2->m_quad).m128_f32[3];
+  auVar3._0_4_ = u->m_vertices[0].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
+  auVar3._4_4_ = u->m_vertices[0].m_quad.m128_f32[1] * (a->m_quad).m128_f32[1];
+  auVar3._8_4_ = u->m_vertices[0].m_quad.m128_f32[2] * (a->m_quad).m128_f32[2];
+  auVar3._12_4_ = u->m_vertices[0].m_quad.m128_f32[3] * (a->m_quad).m128_f32[3];
   _Var1.m128_f32 = (float  [4])vsubps_avx(this->m_vertices[0].m_quad,auVar3);
   this->m_vertices[0].m_quad = _Var1;
-  auVar4._0_4_ = param_1->m_vertices[1].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0];
-  auVar4._4_4_ = param_1->m_vertices[1].m_quad.m128_f32[1] * (param_2->m_quad).m128_f32[1];
-  auVar4._8_4_ = param_1->m_vertices[1].m_quad.m128_f32[2] * (param_2->m_quad).m128_f32[2];
-  auVar4._12_4_ = param_1->m_vertices[1].m_quad.m128_f32[3] * (param_2->m_quad).m128_f32[3];
+  auVar4._0_4_ = u->m_vertices[1].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
+  auVar4._4_4_ = u->m_vertices[1].m_quad.m128_f32[1] * (a->m_quad).m128_f32[1];
+  auVar4._8_4_ = u->m_vertices[1].m_quad.m128_f32[2] * (a->m_quad).m128_f32[2];
+  auVar4._12_4_ = u->m_vertices[1].m_quad.m128_f32[3] * (a->m_quad).m128_f32[3];
   hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])this->m_vertices[1].m_quad,auVar4);
   this->m_vertices[1].m_quad = hVar2.m_quad;
-  auVar5._0_4_ = param_1->m_vertices[2].m_quad.m128_f32[0] * (param_2->m_quad).m128_f32[0];
-  auVar5._4_4_ = param_1->m_vertices[2].m_quad.m128_f32[1] * (param_2->m_quad).m128_f32[1];
-  auVar5._8_4_ = param_1->m_vertices[2].m_quad.m128_f32[2] * (param_2->m_quad).m128_f32[2];
-  auVar5._12_4_ = param_1->m_vertices[2].m_quad.m128_f32[3] * (param_2->m_quad).m128_f32[3];
+  auVar5._0_4_ = u->m_vertices[2].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
+  auVar5._4_4_ = u->m_vertices[2].m_quad.m128_f32[1] * (a->m_quad).m128_f32[1];
+  auVar5._8_4_ = u->m_vertices[2].m_quad.m128_f32[2] * (a->m_quad).m128_f32[2];
+  auVar5._12_4_ = u->m_vertices[2].m_quad.m128_f32[3] * (a->m_quad).m128_f32[3];
   hVar2.m_quad = (__m128)vsubps_avx((undefined1  [16])this->m_vertices[2].m_quad,auVar5);
   this->m_vertices[2].m_quad = hVar2.m_quad;
   return;
@@ -4384,8 +4353,8 @@ hkFourTransposedPointsImpl<float>::subMulT
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::subMulT
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *u,
+          hkVector4d *a)
 
 {
   undefined1 auVar1 [16];
@@ -4395,31 +4364,31 @@ hkFourTransposedPointsImpl<double>::subMulT
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  auVar1._0_8_ = param_1->m_vertices[0].m_quad.xy.m128d_f64[0] * (param_2->m_quad).xy.m128d_f64[0];
-  auVar1._8_8_ = param_1->m_vertices[0].m_quad.xy.m128d_f64[1] * (param_2->m_quad).xy.m128d_f64[1];
+  auVar1._0_8_ = u->m_vertices[0].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
+  auVar1._8_8_ = u->m_vertices[0].m_quad.xy.m128d_f64[1] * (a->m_quad).xy.m128d_f64[1];
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64,auVar1);
   auVar1 = *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar2;
-  auVar2._0_8_ = param_1->m_vertices[0].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0];
-  auVar2._8_8_ = param_1->m_vertices[0].m_quad.zw.m128d_f64[1] * (param_2->m_quad).zw.m128d_f64[1];
+  auVar2._0_8_ = u->m_vertices[0].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
+  auVar2._8_8_ = u->m_vertices[0].m_quad.zw.m128d_f64[1] * (a->m_quad).zw.m128d_f64[1];
   auVar1 = vsubpd_avx(auVar1,auVar2);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar3._0_8_ = (param_2->m_quad).xy.m128d_f64[0] * param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar3._8_8_ = (param_2->m_quad).xy.m128d_f64[1] * param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  auVar3._0_8_ = (a->m_quad).xy.m128d_f64[0] * u->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar3._8_8_ = (a->m_quad).xy.m128d_f64[1] * u->m_vertices[1].m_quad.xy.m128d_f64[1];
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64,auVar3);
   auVar1 = *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar2;
-  auVar4._0_8_ = param_1->m_vertices[1].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0];
-  auVar4._8_8_ = param_1->m_vertices[1].m_quad.zw.m128d_f64[1] * (param_2->m_quad).zw.m128d_f64[1];
+  auVar4._0_8_ = u->m_vertices[1].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
+  auVar4._8_8_ = u->m_vertices[1].m_quad.zw.m128d_f64[1] * (a->m_quad).zw.m128d_f64[1];
   auVar1 = vsubpd_avx(auVar1,auVar4);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar5._0_8_ = param_1->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_2->m_quad).xy.m128d_f64[0];
-  auVar5._8_8_ = param_1->m_vertices[2].m_quad.xy.m128d_f64[1] * (param_2->m_quad).xy.m128d_f64[1];
+  auVar5._0_8_ = u->m_vertices[2].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
+  auVar5._8_8_ = u->m_vertices[2].m_quad.xy.m128d_f64[1] * (a->m_quad).xy.m128d_f64[1];
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64,auVar5);
   auVar1 = *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar2;
-  auVar6._0_8_ = param_1->m_vertices[2].m_quad.zw.m128d_f64[0] * (param_2->m_quad).zw.m128d_f64[0];
-  auVar6._8_8_ = param_1->m_vertices[2].m_quad.zw.m128d_f64[1] * (param_2->m_quad).zw.m128d_f64[1];
+  auVar6._0_8_ = u->m_vertices[2].m_quad.zw.m128d_f64[0] * (a->m_quad).zw.m128d_f64[0];
+  auVar6._8_8_ = u->m_vertices[2].m_quad.zw.m128d_f64[1] * (a->m_quad).zw.m128d_f64[1];
   auVar1 = vsubpd_avx(auVar1,auVar6);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
@@ -4429,7 +4398,7 @@ hkFourTransposedPointsImpl<double>::subMulT
 // 1438E9FE0  mulT  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:439)
 
 void __thiscall
-hkFourTransposedPointsImpl<float>::mulT(hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+hkFourTransposedPointsImpl<float>::mulT(hkFourTransposedPointsImpl<float> *this,hkVector4f *a)
 
 {
   float fVar1;
@@ -4439,36 +4408,36 @@ hkFourTransposedPointsImpl<float>::mulT(hkFourTransposedPointsImpl<float> *this,
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  fVar2 = (param_1->m_quad).m128_f32[2];
-  fVar3 = (param_1->m_quad).m128_f32[3];
+  fVar1 = (a->m_quad).m128_f32[1];
+  fVar2 = (a->m_quad).m128_f32[2];
+  fVar3 = (a->m_quad).m128_f32[3];
   fVar4 = this->m_vertices[0].m_quad.m128_f32[1];
   fVar5 = this->m_vertices[0].m_quad.m128_f32[2];
   fVar6 = this->m_vertices[0].m_quad.m128_f32[3];
   this->m_vertices[0].m_quad.m128_f32[0] =
-       (param_1->m_quad).m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0];
+       (a->m_quad).m128_f32[0] * this->m_vertices[0].m_quad.m128_f32[0];
   this->m_vertices[0].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[0].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[0].m_quad.m128_f32[3] = fVar3 * fVar6;
   fVar1 = this->m_vertices[1].m_quad.m128_f32[1];
   fVar2 = this->m_vertices[1].m_quad.m128_f32[2];
   fVar3 = this->m_vertices[1].m_quad.m128_f32[3];
-  fVar4 = (param_1->m_quad).m128_f32[1];
-  fVar5 = (param_1->m_quad).m128_f32[2];
-  fVar6 = (param_1->m_quad).m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   this->m_vertices[1].m_quad.m128_f32[0] =
-       this->m_vertices[1].m_quad.m128_f32[0] * (param_1->m_quad).m128_f32[0];
+       this->m_vertices[1].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
   this->m_vertices[1].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[1].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[1].m_quad.m128_f32[3] = fVar3 * fVar6;
   fVar1 = this->m_vertices[2].m_quad.m128_f32[1];
   fVar2 = this->m_vertices[2].m_quad.m128_f32[2];
   fVar3 = this->m_vertices[2].m_quad.m128_f32[3];
-  fVar4 = (param_1->m_quad).m128_f32[1];
-  fVar5 = (param_1->m_quad).m128_f32[2];
-  fVar6 = (param_1->m_quad).m128_f32[3];
+  fVar4 = (a->m_quad).m128_f32[1];
+  fVar5 = (a->m_quad).m128_f32[2];
+  fVar6 = (a->m_quad).m128_f32[3];
   this->m_vertices[2].m_quad.m128_f32[0] =
-       this->m_vertices[2].m_quad.m128_f32[0] * (param_1->m_quad).m128_f32[0];
+       this->m_vertices[2].m_quad.m128_f32[0] * (a->m_quad).m128_f32[0];
   this->m_vertices[2].m_quad.m128_f32[1] = fVar1 * fVar4;
   this->m_vertices[2].m_quad.m128_f32[2] = fVar2 * fVar5;
   this->m_vertices[2].m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -4479,8 +4448,7 @@ hkFourTransposedPointsImpl<float>::mulT(hkFourTransposedPointsImpl<float> *this,
 // 1438EA020  mulT  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:439)
 
 void __thiscall
-hkFourTransposedPointsImpl<double>::mulT
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+hkFourTransposedPointsImpl<double>::mulT(hkFourTransposedPointsImpl<double> *this,hkVector4d *a)
 
 {
   double dVar1;
@@ -4488,35 +4456,35 @@ hkFourTransposedPointsImpl<double>::mulT
   double dVar3;
   double dVar4;
   
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar1 = (a->m_quad).xy.m128d_f64[1];
   dVar2 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   dVar3 = this->m_vertices[0].m_quad.zw.m128d_f64[0];
   dVar4 = this->m_vertices[0].m_quad.zw.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
-       (param_1->m_quad).xy.m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
+       (a->m_quad).xy.m128d_f64[0] * this->m_vertices[0].m_quad.xy.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[1];
-  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_quad).zw.m128d_f64[0];
+  dVar1 = (a->m_quad).zw.m128d_f64[1];
+  this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar3 * (a->m_quad).zw.m128d_f64[0];
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   dVar1 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
   dVar3 = this->m_vertices[1].m_quad.zw.m128d_f64[0];
   dVar4 = this->m_vertices[1].m_quad.zw.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
-       this->m_vertices[1].m_quad.xy.m128d_f64[0] * (param_1->m_quad).xy.m128d_f64[0];
+       this->m_vertices[1].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
   this->m_vertices[1].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[1];
-  this->m_vertices[1].m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_quad).zw.m128d_f64[0];
+  dVar1 = (a->m_quad).zw.m128d_f64[1];
+  this->m_vertices[1].m_quad.zw.m128d_f64[0] = dVar3 * (a->m_quad).zw.m128d_f64[0];
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   dVar1 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar2 = (a->m_quad).xy.m128d_f64[1];
   dVar3 = this->m_vertices[2].m_quad.zw.m128d_f64[0];
   dVar4 = this->m_vertices[2].m_quad.zw.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
-       this->m_vertices[2].m_quad.xy.m128d_f64[0] * (param_1->m_quad).xy.m128d_f64[0];
+       this->m_vertices[2].m_quad.xy.m128d_f64[0] * (a->m_quad).xy.m128d_f64[0];
   this->m_vertices[2].m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[1];
-  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_quad).zw.m128d_f64[0];
+  dVar1 = (a->m_quad).zw.m128d_f64[1];
+  this->m_vertices[2].m_quad.zw.m128d_f64[0] = dVar3 * (a->m_quad).zw.m128d_f64[0];
   this->m_vertices[2].m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   return;
 }
@@ -4526,8 +4494,8 @@ hkFourTransposedPointsImpl<double>::mulT
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setCross
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *n,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -4552,19 +4520,19 @@ hkFourTransposedPointsImpl<float>::setCross
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   
-  _Var1 = param_1->m_quad;
-  fVar4 = param_2->m_vertices[2].m_quad.m128_f32[0];
-  fVar5 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar6 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar7 = param_2->m_vertices[2].m_quad.m128_f32[3];
-  fVar8 = param_2->m_vertices[1].m_quad.m128_f32[0];
-  fVar9 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar10 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar11 = param_2->m_vertices[1].m_quad.m128_f32[3];
-  fVar12 = param_2->m_vertices[0].m_quad.m128_f32[0];
-  fVar13 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar14 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar15 = param_2->m_vertices[0].m_quad.m128_f32[3];
+  _Var1 = n->m_quad;
+  fVar4 = v->m_vertices[2].m_quad.m128_f32[0];
+  fVar5 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar6 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar7 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar8 = v->m_vertices[1].m_quad.m128_f32[0];
+  fVar9 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar10 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar11 = v->m_vertices[1].m_quad.m128_f32[3];
+  fVar12 = v->m_vertices[0].m_quad.m128_f32[0];
+  fVar13 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar14 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar15 = v->m_vertices[0].m_quad.m128_f32[3];
   auVar21 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar18 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
@@ -4606,8 +4574,8 @@ hkFourTransposedPointsImpl<float>::setCross
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setCross
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *n,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   double dVar1;
@@ -4639,41 +4607,41 @@ hkFourTransposedPointsImpl<double>::setCross
   double dStack_b0;
   double dStack_a8;
   
-  auVar3 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar3 = *(undefined1 (*) [16])(n->m_quad).xy.m128d_f64;
   auVar8 = vunpckhpd_avx(auVar3,auVar3);
   dVar15 = auVar8._0_8_;
-  auVar5._0_8_ = dVar15 * param_2->m_vertices[2].m_quad.xy.m128d_f64[0];
+  auVar5._0_8_ = dVar15 * v->m_vertices[2].m_quad.xy.m128d_f64[0];
   dVar16 = auVar8._8_8_;
-  auVar5._8_8_ = dVar16 * param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  auVar12._0_8_ = dVar15 * param_2->m_vertices[2].m_quad.zw.m128d_f64[0];
-  auVar12._8_8_ = dVar16 * param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar5._8_8_ = dVar16 * v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  auVar12._0_8_ = dVar15 * v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  auVar12._8_8_ = dVar16 * v->m_vertices[2].m_quad.zw.m128d_f64[1];
   dVar2 = auVar3._0_8_;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[0];
-  auVar10._0_8_ = dVar2 * param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar10._8_8_ = dVar2 * param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
-  auVar11._0_8_ = dVar2 * param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  auVar11._8_8_ = dVar2 * param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  auVar3._0_8_ = dVar1 * param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar3._8_8_ = dVar1 * param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
-  auVar8._0_8_ = dVar1 * param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  auVar8._8_8_ = dVar1 * param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  auVar13._0_8_ = dVar1 * param_2->m_vertices[0].m_quad.xy.m128d_f64[0];
-  auVar13._8_8_ = dVar1 * param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
-  auVar14._0_8_ = dVar1 * param_2->m_vertices[0].m_quad.zw.m128d_f64[0];
-  auVar14._8_8_ = dVar1 * param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar1 = (n->m_quad).zw.m128d_f64[0];
+  auVar10._0_8_ = dVar2 * v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar10._8_8_ = dVar2 * v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  auVar11._0_8_ = dVar2 * v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  auVar11._8_8_ = dVar2 * v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  auVar3._0_8_ = dVar1 * v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar3._8_8_ = dVar1 * v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  auVar8._0_8_ = dVar1 * v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  auVar8._8_8_ = dVar1 * v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  auVar13._0_8_ = dVar1 * v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  auVar13._8_8_ = dVar1 * v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  auVar14._0_8_ = dVar1 * v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  auVar14._8_8_ = dVar1 * v->m_vertices[0].m_quad.zw.m128d_f64[1];
   auVar3 = vsubpd_avx(auVar5,auVar3);
   auVar8 = vsubpd_avx(auVar12,auVar8);
-  auVar6._0_8_ = dVar2 * param_2->m_vertices[2].m_quad.xy.m128d_f64[0];
-  auVar6._8_8_ = dVar2 * param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
+  auVar6._0_8_ = dVar2 * v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  auVar6._8_8_ = dVar2 * v->m_vertices[2].m_quad.xy.m128d_f64[1];
   auVar5 = vsubpd_avx(auVar13,auVar6);
-  auVar4._0_8_ = dVar2 * param_2->m_vertices[2].m_quad.zw.m128d_f64[0];
-  auVar4._8_8_ = dVar2 * param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar4._0_8_ = dVar2 * v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  auVar4._8_8_ = dVar2 * v->m_vertices[2].m_quad.zw.m128d_f64[1];
   auVar4 = vsubpd_avx(auVar14,auVar4);
-  auVar9._0_8_ = dVar15 * param_2->m_vertices[0].m_quad.xy.m128d_f64[0];
-  auVar9._8_8_ = dVar16 * param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
+  auVar9._0_8_ = dVar15 * v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  auVar9._8_8_ = dVar16 * v->m_vertices[0].m_quad.xy.m128d_f64[1];
   auVar6 = vsubpd_avx(auVar10,auVar9);
-  auVar7._0_8_ = dVar15 * param_2->m_vertices[0].m_quad.zw.m128d_f64[0];
-  auVar7._8_8_ = dVar16 * param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
+  auVar7._0_8_ = dVar15 * v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  auVar7._8_8_ = dVar16 * v->m_vertices[0].m_quad.zw.m128d_f64[1];
   local_100 = auVar3._0_8_;
   dStack_f8 = auVar3._8_8_;
   dStack_f0 = auVar8._0_8_;
@@ -4707,8 +4675,8 @@ hkFourTransposedPointsImpl<double>::setCross
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setCross
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkVector4f *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkVector4f *n)
 
 {
   __m128 _Var1;
@@ -4733,19 +4701,19 @@ hkFourTransposedPointsImpl<float>::setCross
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   
-  _Var1 = param_2->m_quad;
-  fVar4 = param_1->m_vertices[2].m_quad.m128_f32[0];
-  fVar5 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar6 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar7 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  fVar8 = param_1->m_vertices[1].m_quad.m128_f32[0];
-  fVar9 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar10 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar11 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar12 = param_1->m_vertices[0].m_quad.m128_f32[0];
-  fVar13 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar14 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar15 = param_1->m_vertices[0].m_quad.m128_f32[3];
+  _Var1 = n->m_quad;
+  fVar4 = v->m_vertices[2].m_quad.m128_f32[0];
+  fVar5 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar6 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar7 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar8 = v->m_vertices[1].m_quad.m128_f32[0];
+  fVar9 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar10 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar11 = v->m_vertices[1].m_quad.m128_f32[3];
+  fVar12 = v->m_vertices[0].m_quad.m128_f32[0];
+  fVar13 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar14 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar15 = v->m_vertices[0].m_quad.m128_f32[3];
   auVar21 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar18 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
@@ -4787,8 +4755,8 @@ hkFourTransposedPointsImpl<float>::setCross
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setCross
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkVector4d *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkVector4d *n)
 
 {
   double dVar1;
@@ -4820,41 +4788,41 @@ hkFourTransposedPointsImpl<double>::setCross
   double dStack_b0;
   double dStack_a8;
   
-  auVar3 = *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64;
+  auVar3 = *(undefined1 (*) [16])(n->m_quad).xy.m128d_f64;
   dVar2 = auVar3._0_8_;
-  auVar10._0_8_ = dVar2 * param_1->m_vertices[2].m_quad.xy.m128d_f64[0];
-  auVar10._8_8_ = dVar2 * param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  auVar11._0_8_ = dVar2 * param_1->m_vertices[2].m_quad.zw.m128d_f64[0];
-  auVar11._8_8_ = dVar2 * param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar10._0_8_ = dVar2 * v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  auVar10._8_8_ = dVar2 * v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  auVar11._0_8_ = dVar2 * v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  auVar11._8_8_ = dVar2 * v->m_vertices[2].m_quad.zw.m128d_f64[1];
   auVar3 = vunpckhpd_avx(auVar3,auVar3);
-  dVar1 = (param_2->m_quad).zw.m128d_f64[0];
+  dVar1 = (n->m_quad).zw.m128d_f64[0];
   dVar15 = auVar3._0_8_;
-  auVar8._0_8_ = dVar15 * param_1->m_vertices[2].m_quad.zw.m128d_f64[0];
+  auVar8._0_8_ = dVar15 * v->m_vertices[2].m_quad.zw.m128d_f64[0];
   dVar16 = auVar3._8_8_;
-  auVar8._8_8_ = dVar16 * param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  auVar12._0_8_ = dVar15 * param_1->m_vertices[0].m_quad.xy.m128d_f64[0];
-  auVar12._8_8_ = dVar16 * param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  auVar13._0_8_ = dVar15 * param_1->m_vertices[0].m_quad.zw.m128d_f64[0];
-  auVar13._8_8_ = dVar16 * param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  auVar3._0_8_ = dVar15 * param_1->m_vertices[2].m_quad.xy.m128d_f64[0];
-  auVar3._8_8_ = dVar16 * param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  auVar5._0_8_ = dVar1 * param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar5._8_8_ = dVar1 * param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
-  auVar14._0_8_ = dVar1 * param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
-  auVar14._8_8_ = dVar1 * param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  auVar8._8_8_ = dVar16 * v->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar12._0_8_ = dVar15 * v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  auVar12._8_8_ = dVar16 * v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  auVar13._0_8_ = dVar15 * v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  auVar13._8_8_ = dVar16 * v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  auVar3._0_8_ = dVar15 * v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  auVar3._8_8_ = dVar16 * v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  auVar5._0_8_ = dVar1 * v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar5._8_8_ = dVar1 * v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  auVar14._0_8_ = dVar1 * v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  auVar14._8_8_ = dVar1 * v->m_vertices[1].m_quad.zw.m128d_f64[1];
   auVar3 = vsubpd_avx(auVar5,auVar3);
   auVar5 = vsubpd_avx(auVar14,auVar8);
-  auVar6._0_8_ = dVar1 * param_1->m_vertices[0].m_quad.xy.m128d_f64[0];
-  auVar6._8_8_ = dVar1 * param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
+  auVar6._0_8_ = dVar1 * v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  auVar6._8_8_ = dVar1 * v->m_vertices[0].m_quad.xy.m128d_f64[1];
   auVar6 = vsubpd_avx(auVar10,auVar6);
-  auVar4._0_8_ = dVar1 * param_1->m_vertices[0].m_quad.zw.m128d_f64[0];
-  auVar4._8_8_ = dVar1 * param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
+  auVar4._0_8_ = dVar1 * v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  auVar4._8_8_ = dVar1 * v->m_vertices[0].m_quad.zw.m128d_f64[1];
   auVar4 = vsubpd_avx(auVar11,auVar4);
-  auVar9._0_8_ = dVar2 * param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar9._8_8_ = dVar2 * param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  auVar9._0_8_ = dVar2 * v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar9._8_8_ = dVar2 * v->m_vertices[1].m_quad.xy.m128d_f64[1];
   auVar8 = vsubpd_avx(auVar12,auVar9);
-  auVar7._0_8_ = dVar2 * param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
-  auVar7._8_8_ = dVar2 * param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  auVar7._0_8_ = dVar2 * v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  auVar7._8_8_ = dVar2 * v->m_vertices[1].m_quad.zw.m128d_f64[1];
   local_100 = auVar3._0_8_;
   dStack_f8 = auVar3._8_8_;
   dStack_f0 = auVar5._0_8_;
@@ -4888,8 +4856,8 @@ hkFourTransposedPointsImpl<double>::setCross
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setCross
-          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkFourTransposedPointsImpl<float> *v,
+          hkFourTransposedPointsImpl<float> *n)
 
 {
   __m128 _Var1;
@@ -4925,34 +4893,34 @@ hkFourTransposedPointsImpl<float>::setCross
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   
-  fVar3 = param_2->m_vertices[2].m_quad.m128_f32[0];
-  fVar4 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar5 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar6 = param_2->m_vertices[2].m_quad.m128_f32[3];
-  fVar7 = param_1->m_vertices[2].m_quad.m128_f32[0];
-  fVar8 = param_1->m_vertices[2].m_quad.m128_f32[1];
-  fVar9 = param_1->m_vertices[2].m_quad.m128_f32[2];
-  fVar10 = param_1->m_vertices[2].m_quad.m128_f32[3];
-  fVar11 = param_1->m_vertices[1].m_quad.m128_f32[0];
-  fVar12 = param_1->m_vertices[1].m_quad.m128_f32[1];
-  fVar13 = param_1->m_vertices[1].m_quad.m128_f32[2];
-  fVar14 = param_1->m_vertices[1].m_quad.m128_f32[3];
-  fVar15 = param_2->m_vertices[1].m_quad.m128_f32[0];
-  fVar16 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar17 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar18 = param_2->m_vertices[1].m_quad.m128_f32[3];
-  fVar19 = param_1->m_vertices[0].m_quad.m128_f32[0];
-  fVar20 = param_1->m_vertices[0].m_quad.m128_f32[1];
-  fVar21 = param_1->m_vertices[0].m_quad.m128_f32[2];
-  fVar22 = param_1->m_vertices[0].m_quad.m128_f32[3];
+  fVar3 = n->m_vertices[2].m_quad.m128_f32[0];
+  fVar4 = n->m_vertices[2].m_quad.m128_f32[1];
+  fVar5 = n->m_vertices[2].m_quad.m128_f32[2];
+  fVar6 = n->m_vertices[2].m_quad.m128_f32[3];
+  fVar7 = v->m_vertices[2].m_quad.m128_f32[0];
+  fVar8 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar9 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar10 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar11 = v->m_vertices[1].m_quad.m128_f32[0];
+  fVar12 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar13 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar14 = v->m_vertices[1].m_quad.m128_f32[3];
+  fVar15 = n->m_vertices[1].m_quad.m128_f32[0];
+  fVar16 = n->m_vertices[1].m_quad.m128_f32[1];
+  fVar17 = n->m_vertices[1].m_quad.m128_f32[2];
+  fVar18 = n->m_vertices[1].m_quad.m128_f32[3];
+  fVar19 = v->m_vertices[0].m_quad.m128_f32[0];
+  fVar20 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar21 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar22 = v->m_vertices[0].m_quad.m128_f32[3];
   auVar27._0_4_ = fVar7 * fVar15;
   auVar27._4_4_ = fVar8 * fVar16;
   auVar27._8_4_ = fVar9 * fVar17;
   auVar27._12_4_ = fVar10 * fVar18;
-  fVar23 = param_2->m_vertices[0].m_quad.m128_f32[0];
-  fVar24 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar25 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar26 = param_2->m_vertices[0].m_quad.m128_f32[3];
+  fVar23 = n->m_vertices[0].m_quad.m128_f32[0];
+  fVar24 = n->m_vertices[0].m_quad.m128_f32[1];
+  fVar25 = n->m_vertices[0].m_quad.m128_f32[2];
+  fVar26 = n->m_vertices[0].m_quad.m128_f32[3];
   auVar30._0_4_ = fVar3 * fVar11;
   auVar30._4_4_ = fVar4 * fVar12;
   auVar30._8_4_ = fVar5 * fVar13;
@@ -4987,8 +4955,8 @@ hkFourTransposedPointsImpl<float>::setCross
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setCross
-          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkFourTransposedPointsImpl<double> *v,
+          hkFourTransposedPointsImpl<double> *n)
 
 {
   double dVar1;
@@ -5028,55 +4996,47 @@ hkFourTransposedPointsImpl<double>::setCross
   double dStack_d0;
   double dStack_c8;
   
-  dVar1 = param_1->m_vertices[2].m_quad.xy.m128d_f64[0];
-  dVar2 = param_1->m_vertices[2].m_quad.xy.m128d_f64[1];
-  auVar24._0_8_ =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[0] * param_2->m_vertices[2].m_quad.xy.m128d_f64[0]
-  ;
-  auVar24._8_8_ =
-       param_1->m_vertices[1].m_quad.xy.m128d_f64[1] * param_2->m_vertices[2].m_quad.xy.m128d_f64[1]
-  ;
-  auVar23._0_8_ =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[0] * param_2->m_vertices[2].m_quad.zw.m128d_f64[0]
-  ;
-  auVar23._8_8_ =
-       param_1->m_vertices[1].m_quad.zw.m128d_f64[1] * param_2->m_vertices[2].m_quad.zw.m128d_f64[1]
-  ;
-  auVar13._0_8_ = dVar1 * param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar13._8_8_ = dVar2 * param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar3 = param_2->m_vertices[0].m_quad.xy.m128d_f64[0];
-  dVar4 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar5 = param_1->m_vertices[2].m_quad.zw.m128d_f64[0];
-  dVar6 = param_1->m_vertices[2].m_quad.zw.m128d_f64[1];
-  dVar7 = param_1->m_vertices[0].m_quad.xy.m128d_f64[0];
-  dVar8 = param_1->m_vertices[0].m_quad.xy.m128d_f64[1];
-  auVar17._0_8_ = dVar5 * param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  auVar17._8_8_ = dVar6 * param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar9 = param_2->m_vertices[0].m_quad.zw.m128d_f64[0];
-  dVar10 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar11 = param_1->m_vertices[0].m_quad.zw.m128d_f64[0];
-  dVar12 = param_1->m_vertices[0].m_quad.zw.m128d_f64[1];
-  auVar20._0_8_ = dVar7 * param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar20._8_8_ = dVar8 * param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
-  auVar19._0_8_ = dVar11 * param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  auVar19._8_8_ = dVar12 * param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar1 = v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  dVar2 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  auVar24._0_8_ = v->m_vertices[1].m_quad.xy.m128d_f64[0] * n->m_vertices[2].m_quad.xy.m128d_f64[0];
+  auVar24._8_8_ = v->m_vertices[1].m_quad.xy.m128d_f64[1] * n->m_vertices[2].m_quad.xy.m128d_f64[1];
+  auVar23._0_8_ = v->m_vertices[1].m_quad.zw.m128d_f64[0] * n->m_vertices[2].m_quad.zw.m128d_f64[0];
+  auVar23._8_8_ = v->m_vertices[1].m_quad.zw.m128d_f64[1] * n->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar13._0_8_ = dVar1 * n->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar13._8_8_ = dVar2 * n->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar3 = n->m_vertices[0].m_quad.xy.m128d_f64[0];
+  dVar4 = n->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar5 = v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  dVar6 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar7 = v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  dVar8 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  auVar17._0_8_ = dVar5 * n->m_vertices[1].m_quad.zw.m128d_f64[0];
+  auVar17._8_8_ = dVar6 * n->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar9 = n->m_vertices[0].m_quad.zw.m128d_f64[0];
+  dVar10 = n->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar11 = v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  dVar12 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  auVar20._0_8_ = dVar7 * n->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar20._8_8_ = dVar8 * n->m_vertices[1].m_quad.xy.m128d_f64[1];
+  auVar19._0_8_ = dVar11 * n->m_vertices[1].m_quad.zw.m128d_f64[0];
+  auVar19._8_8_ = dVar12 * n->m_vertices[1].m_quad.zw.m128d_f64[1];
   auVar22._0_8_ = dVar1 * dVar3;
   auVar22._8_8_ = dVar2 * dVar4;
   auVar13 = vsubpd_avx(auVar24,auVar13);
   auVar17 = vsubpd_avx(auVar23,auVar17);
-  auVar15._0_8_ = dVar7 * param_2->m_vertices[2].m_quad.xy.m128d_f64[0];
-  auVar15._8_8_ = dVar8 * param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
+  auVar15._0_8_ = dVar7 * n->m_vertices[2].m_quad.xy.m128d_f64[0];
+  auVar15._8_8_ = dVar8 * n->m_vertices[2].m_quad.xy.m128d_f64[1];
   auVar15 = vsubpd_avx(auVar22,auVar15);
-  auVar14._0_8_ = dVar11 * param_2->m_vertices[2].m_quad.zw.m128d_f64[0];
-  auVar14._8_8_ = dVar12 * param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
-  auVar18._0_8_ = dVar3 * param_1->m_vertices[1].m_quad.xy.m128d_f64[0];
-  auVar18._8_8_ = dVar4 * param_1->m_vertices[1].m_quad.xy.m128d_f64[1];
+  auVar14._0_8_ = dVar11 * n->m_vertices[2].m_quad.zw.m128d_f64[0];
+  auVar14._8_8_ = dVar12 * n->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar18._0_8_ = dVar3 * v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  auVar18._8_8_ = dVar4 * v->m_vertices[1].m_quad.xy.m128d_f64[1];
   auVar21._0_8_ = dVar5 * dVar9;
   auVar21._8_8_ = dVar6 * dVar10;
   auVar14 = vsubpd_avx(auVar21,auVar14);
   auVar18 = vsubpd_avx(auVar20,auVar18);
-  auVar16._0_8_ = dVar9 * param_1->m_vertices[1].m_quad.zw.m128d_f64[0];
-  auVar16._8_8_ = dVar10 * param_1->m_vertices[1].m_quad.zw.m128d_f64[1];
+  auVar16._0_8_ = dVar9 * v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  auVar16._8_8_ = dVar10 * v->m_vertices[1].m_quad.zw.m128d_f64[1];
   local_120 = auVar13._0_8_;
   dStack_118 = auVar13._8_8_;
   dStack_110 = auVar17._0_8_;
@@ -5109,8 +5069,7 @@ hkFourTransposedPointsImpl<double>::setCross
 // 1438E9A20  flipSigns  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkfourtransposedpoints.inl:511)
 
 void __thiscall
-hkFourTransposedPointsImpl<float>::flipSigns
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+hkFourTransposedPointsImpl<float>::flipSigns(hkFourTransposedPointsImpl<float> *this,hkVector4f *a)
 
 {
   uint uVar1;
@@ -5118,7 +5077,7 @@ hkFourTransposedPointsImpl<float>::flipSigns
   uint uVar3;
   undefined1 auVar4 [16];
   
-  auVar4 = vpsrld_avx((undefined1  [16])param_1->m_quad,0x1f);
+  auVar4 = vpsrld_avx((undefined1  [16])a->m_quad,0x1f);
   auVar4 = vpslld_avx(auVar4,0x1f);
   uVar1 = this->m_vertices[0].m_quad.m128_u32[1];
   uVar2 = this->m_vertices[0].m_quad.m128_u32[2];
@@ -5127,7 +5086,7 @@ hkFourTransposedPointsImpl<float>::flipSigns
   this->m_vertices[0].m_quad.m128_u32[1] = auVar4._4_4_ ^ uVar1;
   this->m_vertices[0].m_quad.m128_u32[2] = auVar4._8_4_ ^ uVar2;
   this->m_vertices[0].m_quad.m128_u32[3] = auVar4._12_4_ ^ uVar3;
-  auVar4 = vpsrld_avx((undefined1  [16])param_1->m_quad,0x1f);
+  auVar4 = vpsrld_avx((undefined1  [16])a->m_quad,0x1f);
   auVar4 = vpslld_avx(auVar4,0x1f);
   uVar1 = this->m_vertices[1].m_quad.m128_u32[1];
   uVar2 = this->m_vertices[1].m_quad.m128_u32[2];
@@ -5136,7 +5095,7 @@ hkFourTransposedPointsImpl<float>::flipSigns
   this->m_vertices[1].m_quad.m128_u32[1] = auVar4._4_4_ ^ uVar1;
   this->m_vertices[1].m_quad.m128_u32[2] = auVar4._8_4_ ^ uVar2;
   this->m_vertices[1].m_quad.m128_u32[3] = auVar4._12_4_ ^ uVar3;
-  auVar4 = vpsrld_avx((undefined1  [16])param_1->m_quad,0x1f);
+  auVar4 = vpsrld_avx((undefined1  [16])a->m_quad,0x1f);
   auVar4 = vpslld_avx(auVar4,0x1f);
   uVar1 = this->m_vertices[2].m_quad.m128_u32[1];
   uVar2 = this->m_vertices[2].m_quad.m128_u32[2];
@@ -5153,16 +5112,16 @@ hkFourTransposedPointsImpl<float>::flipSigns
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::flipSigns
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *a)
 
 {
   double dVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64,0x3f);
+  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(a->m_quad).xy.m128d_f64,0x3f);
   auVar3 = vpsllq_avx(auVar2,0x3f);
-  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64,0x3f);
+  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(a->m_quad).zw.m128d_f64,0x3f);
   auVar2 = vpsllq_avx(auVar2,0x3f);
   dVar1 = this->m_vertices[0].m_quad.xy.m128d_f64[1];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
@@ -5172,9 +5131,9 @@ hkFourTransposedPointsImpl<double>::flipSigns
   this->m_vertices[0].m_quad.zw.m128d_f64[0] =
        (double)(auVar2._0_8_ ^ (ulonglong)this->m_vertices[0].m_quad.zw.m128d_f64[0]);
   this->m_vertices[0].m_quad.zw.m128d_f64[1] = (double)(auVar2._8_8_ ^ (ulonglong)dVar1);
-  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64,0x3f);
+  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(a->m_quad).xy.m128d_f64,0x3f);
   auVar3 = vpsllq_avx(auVar2,0x3f);
-  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64,0x3f);
+  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(a->m_quad).zw.m128d_f64,0x3f);
   auVar2 = vpsllq_avx(auVar2,0x3f);
   dVar1 = this->m_vertices[1].m_quad.xy.m128d_f64[1];
   this->m_vertices[1].m_quad.xy.m128d_f64[0] =
@@ -5184,9 +5143,9 @@ hkFourTransposedPointsImpl<double>::flipSigns
   this->m_vertices[1].m_quad.zw.m128d_f64[0] =
        (double)(auVar2._0_8_ ^ (ulonglong)this->m_vertices[1].m_quad.zw.m128d_f64[0]);
   this->m_vertices[1].m_quad.zw.m128d_f64[1] = (double)(auVar2._8_8_ ^ (ulonglong)dVar1);
-  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64,0x3f);
+  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(a->m_quad).xy.m128d_f64,0x3f);
   auVar3 = vpsllq_avx(auVar2,0x3f);
-  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64,0x3f);
+  auVar2 = vpsrlq_avx(*(undefined1 (*) [16])(a->m_quad).zw.m128d_f64,0x3f);
   auVar2 = vpsllq_avx(auVar2,0x3f);
   dVar1 = this->m_vertices[2].m_quad.xy.m128d_f64[1];
   this->m_vertices[2].m_quad.xy.m128d_f64[0] =
@@ -5204,8 +5163,8 @@ hkFourTransposedPointsImpl<double>::flipSigns
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::setSelect
-          (hkFourTransposedPointsImpl<float> *this,hkVector4fComparison *param_1,
-          hkFourTransposedPointsImpl<float> *param_2,hkFourTransposedPointsImpl<float> *param_3)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4fComparison *mask,
+          hkFourTransposedPointsImpl<float> *trueVecs,hkFourTransposedPointsImpl<float> *falseVecs)
 
 {
   __m128 _Var1;
@@ -5213,15 +5172,15 @@ hkFourTransposedPointsImpl<float>::setSelect
   
   _Var1.m128_f32 =
        (float  [4])
-       vblendvps_avx(param_3->m_vertices[0].m_quad,param_2->m_vertices[0].m_quad,param_1->m_mask);
+       vblendvps_avx(falseVecs->m_vertices[0].m_quad,trueVecs->m_vertices[0].m_quad,mask->m_mask);
   this->m_vertices[0].m_quad = _Var1;
-  hVar2.m_quad = (__m128)vblendvps_avx((undefined1  [16])param_3->m_vertices[1].m_quad,
-                                       (undefined1  [16])param_2->m_vertices[1].m_quad,
-                                       (undefined1  [16])param_1->m_mask);
+  hVar2.m_quad = (__m128)vblendvps_avx((undefined1  [16])falseVecs->m_vertices[1].m_quad,
+                                       (undefined1  [16])trueVecs->m_vertices[1].m_quad,
+                                       (undefined1  [16])mask->m_mask);
   this->m_vertices[1].m_quad = hVar2.m_quad;
-  hVar2.m_quad = (__m128)vblendvps_avx((undefined1  [16])param_3->m_vertices[2].m_quad,
-                                       (undefined1  [16])param_2->m_vertices[2].m_quad,
-                                       (undefined1  [16])param_1->m_mask);
+  hVar2.m_quad = (__m128)vblendvps_avx((undefined1  [16])falseVecs->m_vertices[2].m_quad,
+                                       (undefined1  [16])trueVecs->m_vertices[2].m_quad,
+                                       (undefined1  [16])mask->m_mask);
   this->m_vertices[2].m_quad = hVar2.m_quad;
   return;
 }
@@ -5231,35 +5190,36 @@ hkFourTransposedPointsImpl<float>::setSelect
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::setSelect
-          (hkFourTransposedPointsImpl<double> *this,hkVector4dComparison *param_1,
-          hkFourTransposedPointsImpl<double> *param_2,hkFourTransposedPointsImpl<double> *param_3)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4dComparison *mask,
+          hkFourTransposedPointsImpl<double> *trueVecs,hkFourTransposedPointsImpl<double> *falseVecs
+          )
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])param_3->m_vertices[0].m_quad.xy.m128d_f64,
-                         *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.xy.m128d_f64,
-                         *(undefined1 (*) [16])(param_1->m_mask).xy.m128d_f64);
+  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])falseVecs->m_vertices[0].m_quad.xy.m128d_f64,
+                         *(undefined1 (*) [16])trueVecs->m_vertices[0].m_quad.xy.m128d_f64,
+                         *(undefined1 (*) [16])(mask->m_mask).xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])param_3->m_vertices[0].m_quad.zw.m128d_f64,
-                         *(undefined1 (*) [16])param_2->m_vertices[0].m_quad.zw.m128d_f64,
-                         *(undefined1 (*) [16])(param_1->m_mask).zw.m128d_f64);
+  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])falseVecs->m_vertices[0].m_quad.zw.m128d_f64,
+                         *(undefined1 (*) [16])trueVecs->m_vertices[0].m_quad.zw.m128d_f64,
+                         *(undefined1 (*) [16])(mask->m_mask).zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[0].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])param_3->m_vertices[1].m_quad.xy.m128d_f64,
-                         *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.xy.m128d_f64,
-                         *(undefined1 (*) [16])(param_1->m_mask).xy.m128d_f64);
+  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])falseVecs->m_vertices[1].m_quad.xy.m128d_f64,
+                         *(undefined1 (*) [16])trueVecs->m_vertices[1].m_quad.xy.m128d_f64,
+                         *(undefined1 (*) [16])(mask->m_mask).xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])param_3->m_vertices[1].m_quad.zw.m128d_f64,
-                         *(undefined1 (*) [16])param_2->m_vertices[1].m_quad.zw.m128d_f64,
-                         *(undefined1 (*) [16])(param_1->m_mask).zw.m128d_f64);
+  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])falseVecs->m_vertices[1].m_quad.zw.m128d_f64,
+                         *(undefined1 (*) [16])trueVecs->m_vertices[1].m_quad.zw.m128d_f64,
+                         *(undefined1 (*) [16])(mask->m_mask).zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[1].m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])param_3->m_vertices[2].m_quad.xy.m128d_f64,
-                         *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.xy.m128d_f64,
-                         *(undefined1 (*) [16])(param_1->m_mask).xy.m128d_f64);
+  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])falseVecs->m_vertices[2].m_quad.xy.m128d_f64,
+                         *(undefined1 (*) [16])trueVecs->m_vertices[2].m_quad.xy.m128d_f64,
+                         *(undefined1 (*) [16])(mask->m_mask).xy.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.xy.m128d_f64 = auVar1;
-  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])param_3->m_vertices[2].m_quad.zw.m128d_f64,
-                         *(undefined1 (*) [16])param_2->m_vertices[2].m_quad.zw.m128d_f64,
-                         *(undefined1 (*) [16])(param_1->m_mask).zw.m128d_f64);
+  auVar1 = vblendvpd_avx(*(undefined1 (*) [16])falseVecs->m_vertices[2].m_quad.zw.m128d_f64,
+                         *(undefined1 (*) [16])trueVecs->m_vertices[2].m_quad.zw.m128d_f64,
+                         *(undefined1 (*) [16])(mask->m_mask).zw.m128d_f64);
   *(undefined1 (*) [16])this->m_vertices[2].m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -5295,8 +5255,8 @@ void __cdecl
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::_setTransformedInverseDir
-          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *m,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -5320,21 +5280,21 @@ hkFourTransposedPointsImpl<float>::_setTransformedInverseDir
   float fVar19;
   float fVar20;
   
-  _Var1 = (param_1->m_col0).m_quad;
-  _Var2 = (param_1->m_col1).m_quad;
-  fVar9 = param_2->m_vertices[1].m_quad.m128_f32[0];
-  fVar10 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar11 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar12 = param_2->m_vertices[1].m_quad.m128_f32[3];
-  _Var3 = (param_1->m_col2).m_quad;
-  fVar13 = param_2->m_vertices[2].m_quad.m128_f32[0];
-  fVar14 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar15 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar16 = param_2->m_vertices[2].m_quad.m128_f32[3];
-  fVar17 = param_2->m_vertices[0].m_quad.m128_f32[0];
-  fVar18 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar19 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar20 = param_2->m_vertices[0].m_quad.m128_f32[3];
+  _Var1 = (m->m_col0).m_quad;
+  _Var2 = (m->m_col1).m_quad;
+  fVar9 = v->m_vertices[1].m_quad.m128_f32[0];
+  fVar10 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar11 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar12 = v->m_vertices[1].m_quad.m128_f32[3];
+  _Var3 = (m->m_col2).m_quad;
+  fVar13 = v->m_vertices[2].m_quad.m128_f32[0];
+  fVar14 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar15 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar16 = v->m_vertices[2].m_quad.m128_f32[3];
+  fVar17 = v->m_vertices[0].m_quad.m128_f32[0];
+  fVar18 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar19 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar20 = v->m_vertices[0].m_quad.m128_f32[3];
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -5376,8 +5336,8 @@ hkFourTransposedPointsImpl<float>::_setTransformedInverseDir
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::_setTransformedInverseDir
-          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *m,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
@@ -5403,30 +5363,30 @@ hkFourTransposedPointsImpl<double>::_setTransformedInverseDir
   double dVar21;
   double dVar22;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64;
-  dVar5 = param_2->m_vertices[0].m_quad.xy.m128d_f64[0];
-  dVar6 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
-  dVar7 = param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  dVar8 = param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
-  dVar9 = param_2->m_vertices[0].m_quad.zw.m128d_f64[0];
-  dVar10 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
-  dVar11 = param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  dVar12 = param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar13 = param_2->m_vertices[2].m_quad.xy.m128d_f64[0];
-  dVar14 = param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar15 = param_2->m_vertices[2].m_quad.zw.m128d_f64[0];
-  dVar16 = param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(m->m_col0).m_quad.xy.m128d_f64;
+  dVar5 = v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  dVar6 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  dVar7 = v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  dVar8 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar9 = v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  dVar10 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  dVar11 = v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  dVar12 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar13 = v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  dVar14 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar15 = v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  dVar16 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   dVar20 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar17 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64;
+  dVar17 = (m->m_col0).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(m->m_col1).m_quad.xy.m128d_f64;
   auVar3 = vunpckhpd_avx(auVar1,auVar1);
   dVar21 = auVar1._0_8_;
-  dVar18 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64;
+  dVar18 = (m->m_col1).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(m->m_col2).m_quad.xy.m128d_f64;
   auVar4 = vunpckhpd_avx(auVar1,auVar1);
   dVar22 = auVar1._0_8_;
-  dVar19 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
+  dVar19 = (m->m_col2).m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] =
        auVar2._0_8_ * dVar7 + dVar5 * dVar20 + dVar17 * dVar13;
   this->m_vertices[0].m_quad.xy.m128d_f64[1] =
@@ -5459,8 +5419,8 @@ hkFourTransposedPointsImpl<double>::_setTransformedInverseDir
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::_setTransformedInversePos
-          (hkFourTransposedPointsImpl<float> *this,hkTransformf *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkTransformf *m,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -5469,15 +5429,15 @@ hkFourTransposedPointsImpl<float>::_setTransformedInversePos
   undefined1 local_28 [16];
   undefined1 local_18 [16];
   
-  _Var1 = (param_1->m_translation).m_quad;
+  _Var1 = (m->m_translation).m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  local_38.m128_f32 = (float  [4])vsubps_avx(param_2->m_vertices[0].m_quad,auVar2);
+  local_38.m128_f32 = (float  [4])vsubps_avx(v->m_vertices[0].m_quad,auVar2);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  local_28 = vsubps_avx((undefined1  [16])param_2->m_vertices[1].m_quad,auVar2);
+  local_28 = vsubps_avx((undefined1  [16])v->m_vertices[1].m_quad,auVar2);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  local_18 = vsubps_avx((undefined1  [16])param_2->m_vertices[2].m_quad,auVar2);
+  local_18 = vsubps_avx((undefined1  [16])v->m_vertices[2].m_quad,auVar2);
   setTransformedInverseDir
-            (this,(hkMatrix3Impl<float> *)param_1,(hkFourTransposedPointsImpl<float> *)&local_38);
+            (this,(hkMatrix3Impl<float> *)m,(hkFourTransposedPointsImpl<float> *)&local_38);
   return;
 }
 
@@ -5486,8 +5446,8 @@ hkFourTransposedPointsImpl<float>::_setTransformedInversePos
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::_setTransformedInversePos
-          (hkFourTransposedPointsImpl<double> *this,hkTransformd *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkTransformd *m,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
@@ -5499,23 +5459,23 @@ hkFourTransposedPointsImpl<double>::_setTransformedInversePos
   undefined1 auVar7 [32];
   hkFourTransposedPointsImpl<double> local_80;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_translation).m_quad.xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(m->m_translation).m_quad.xy.m128d_f64;
   auVar3._8_8_ = auVar1._0_8_;
   auVar3._0_8_ = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar2 = (param_1->m_translation).m_quad.zw.m128d_f64[0];
+  dVar2 = (m->m_translation).m_quad.zw.m128d_f64[0];
   auVar6._8_8_ = dVar2;
   auVar6._0_8_ = dVar2;
   auVar4._16_16_ = auVar3;
   auVar4._0_16_ = auVar3;
-  local_80.m_vertices[0].m_quad = (hkQuadDouble64)vsubpd_avx(param_2->m_vertices[0].m_quad,auVar4);
+  local_80.m_vertices[0].m_quad = (hkQuadDouble64)vsubpd_avx(v->m_vertices[0].m_quad,auVar4);
   auVar5._16_16_ = auVar1;
   auVar5._0_16_ = auVar1;
   auVar7._16_16_ = auVar6;
   auVar7._0_16_ = auVar6;
-  local_80.m_vertices[2].m_quad = (hkQuadDouble64)vsubpd_avx(param_2->m_vertices[2].m_quad,auVar7);
-  local_80.m_vertices[1].m_quad = (hkQuadDouble64)vsubpd_avx(param_2->m_vertices[1].m_quad,auVar5);
-  setTransformedInverseDir(this,(hkMatrix3Impl<double> *)param_1,&local_80);
+  local_80.m_vertices[2].m_quad = (hkQuadDouble64)vsubpd_avx(v->m_vertices[2].m_quad,auVar7);
+  local_80.m_vertices[1].m_quad = (hkQuadDouble64)vsubpd_avx(v->m_vertices[1].m_quad,auVar5);
+  setTransformedInverseDir(this,(hkMatrix3Impl<double> *)m,&local_80);
   return;
 }
 
@@ -5524,8 +5484,8 @@ hkFourTransposedPointsImpl<double>::_setTransformedInversePos
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::_setRotatedDir
-          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *param_1,
-          hkFourTransposedPointsImpl<float> *param_2)
+          (hkFourTransposedPointsImpl<float> *this,hkMatrix3Impl<float> *m,
+          hkFourTransposedPointsImpl<float> *v)
 
 {
   __m128 _Var1;
@@ -5549,21 +5509,21 @@ hkFourTransposedPointsImpl<float>::_setRotatedDir
   float fVar19;
   float fVar20;
   
-  fVar9 = param_2->m_vertices[0].m_quad.m128_f32[0];
-  fVar10 = param_2->m_vertices[0].m_quad.m128_f32[1];
-  fVar11 = param_2->m_vertices[0].m_quad.m128_f32[2];
-  fVar12 = param_2->m_vertices[0].m_quad.m128_f32[3];
-  fVar13 = param_2->m_vertices[2].m_quad.m128_f32[0];
-  fVar14 = param_2->m_vertices[2].m_quad.m128_f32[1];
-  fVar15 = param_2->m_vertices[2].m_quad.m128_f32[2];
-  fVar16 = param_2->m_vertices[2].m_quad.m128_f32[3];
-  _Var1 = (param_1->m_col0).m_quad;
-  _Var2 = (param_1->m_col2).m_quad;
-  fVar17 = param_2->m_vertices[1].m_quad.m128_f32[0];
-  fVar18 = param_2->m_vertices[1].m_quad.m128_f32[1];
-  fVar19 = param_2->m_vertices[1].m_quad.m128_f32[2];
-  fVar20 = param_2->m_vertices[1].m_quad.m128_f32[3];
-  _Var3 = (param_1->m_col1).m_quad;
+  fVar9 = v->m_vertices[0].m_quad.m128_f32[0];
+  fVar10 = v->m_vertices[0].m_quad.m128_f32[1];
+  fVar11 = v->m_vertices[0].m_quad.m128_f32[2];
+  fVar12 = v->m_vertices[0].m_quad.m128_f32[3];
+  fVar13 = v->m_vertices[2].m_quad.m128_f32[0];
+  fVar14 = v->m_vertices[2].m_quad.m128_f32[1];
+  fVar15 = v->m_vertices[2].m_quad.m128_f32[2];
+  fVar16 = v->m_vertices[2].m_quad.m128_f32[3];
+  _Var1 = (m->m_col0).m_quad;
+  _Var2 = (m->m_col2).m_quad;
+  fVar17 = v->m_vertices[1].m_quad.m128_f32[0];
+  fVar18 = v->m_vertices[1].m_quad.m128_f32[1];
+  fVar19 = v->m_vertices[1].m_quad.m128_f32[2];
+  fVar20 = v->m_vertices[1].m_quad.m128_f32[3];
+  _Var3 = (m->m_col1).m_quad;
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar5 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0);
   auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
@@ -5605,8 +5565,8 @@ hkFourTransposedPointsImpl<float>::_setRotatedDir
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::_setRotatedDir
-          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *param_1,
-          hkFourTransposedPointsImpl<double> *param_2)
+          (hkFourTransposedPointsImpl<double> *this,hkMatrix3Impl<double> *m,
+          hkFourTransposedPointsImpl<double> *v)
 
 {
   undefined1 auVar1 [16];
@@ -5631,30 +5591,30 @@ hkFourTransposedPointsImpl<double>::_setRotatedDir
   double dVar20;
   double dVar21;
   
-  dVar4 = param_2->m_vertices[0].m_quad.xy.m128d_f64[0];
-  dVar5 = param_2->m_vertices[0].m_quad.xy.m128d_f64[1];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64;
+  dVar4 = v->m_vertices[0].m_quad.xy.m128d_f64[0];
+  dVar5 = v->m_vertices[0].m_quad.xy.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(m->m_col0).m_quad.xy.m128d_f64;
   dVar19 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar6 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  dVar7 = param_2->m_vertices[0].m_quad.zw.m128d_f64[0];
-  dVar8 = param_2->m_vertices[0].m_quad.zw.m128d_f64[1];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64;
-  dVar9 = param_2->m_vertices[1].m_quad.zw.m128d_f64[0];
-  dVar10 = param_2->m_vertices[1].m_quad.zw.m128d_f64[1];
-  dVar11 = param_2->m_vertices[1].m_quad.xy.m128d_f64[0];
-  dVar12 = param_2->m_vertices[1].m_quad.xy.m128d_f64[1];
+  dVar6 = (m->m_col0).m_quad.zw.m128d_f64[0];
+  dVar7 = v->m_vertices[0].m_quad.zw.m128d_f64[0];
+  dVar8 = v->m_vertices[0].m_quad.zw.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(m->m_col1).m_quad.xy.m128d_f64;
+  dVar9 = v->m_vertices[1].m_quad.zw.m128d_f64[0];
+  dVar10 = v->m_vertices[1].m_quad.zw.m128d_f64[1];
+  dVar11 = v->m_vertices[1].m_quad.xy.m128d_f64[0];
+  dVar12 = v->m_vertices[1].m_quad.xy.m128d_f64[1];
   dVar20 = auVar1._0_8_;
   auVar3 = vunpckhpd_avx(auVar1,auVar1);
-  dVar13 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64;
+  dVar13 = (m->m_col1).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(m->m_col2).m_quad.xy.m128d_f64;
   dVar21 = auVar1._0_8_;
-  dVar14 = param_2->m_vertices[2].m_quad.xy.m128d_f64[0];
-  dVar15 = param_2->m_vertices[2].m_quad.xy.m128d_f64[1];
-  dVar16 = param_2->m_vertices[2].m_quad.zw.m128d_f64[0];
-  dVar17 = param_2->m_vertices[2].m_quad.zw.m128d_f64[1];
+  dVar14 = v->m_vertices[2].m_quad.xy.m128d_f64[0];
+  dVar15 = v->m_vertices[2].m_quad.xy.m128d_f64[1];
+  dVar16 = v->m_vertices[2].m_quad.zw.m128d_f64[0];
+  dVar17 = v->m_vertices[2].m_quad.zw.m128d_f64[1];
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar18 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
+  dVar18 = (m->m_col2).m_quad.zw.m128d_f64[0];
   this->m_vertices[0].m_quad.xy.m128d_f64[0] = dVar14 * dVar21 + dVar11 * dVar20 + dVar4 * dVar19;
   this->m_vertices[0].m_quad.xy.m128d_f64[1] = dVar15 * dVar21 + dVar12 * dVar20 + dVar5 * dVar19;
   this->m_vertices[0].m_quad.zw.m128d_f64[0] = dVar16 * dVar21 + dVar9 * dVar20 + dVar7 * dVar19;
@@ -5849,7 +5809,7 @@ hkFourTransposedPointsImpl<double>::normalize(hkFourTransposedPointsImpl<double>
 
 void __thiscall
 hkFourTransposedPointsImpl<float>::computeAverage
-          (hkFourTransposedPointsImpl<float> *this,hkVector4f *param_1)
+          (hkFourTransposedPointsImpl<float> *this,hkVector4f *avgOut)
 
 {
   __m128 _Var1;
@@ -5871,13 +5831,10 @@ hkFourTransposedPointsImpl<float>::computeAverage
   auVar6 = vshufps_avx(auVar2,auVar3,0xdd);
   auVar2 = vshufps_avx(auVar2,auVar3,0x88);
   auVar3 = vshufps_avx(auVar4,auVar7,0x88);
-  (param_1->m_quad).m128_f32[0] = (auVar6._0_4_ + auVar2._0_4_ + auVar5._0_4_ + auVar3._0_4_) * 0.25
-  ;
-  (param_1->m_quad).m128_f32[1] = (auVar6._4_4_ + auVar2._4_4_ + auVar5._4_4_ + auVar3._4_4_) * 0.25
-  ;
-  (param_1->m_quad).m128_f32[2] = (auVar6._8_4_ + auVar2._8_4_ + auVar5._8_4_ + auVar3._8_4_) * 0.25
-  ;
-  (param_1->m_quad).m128_f32[3] =
+  (avgOut->m_quad).m128_f32[0] = (auVar6._0_4_ + auVar2._0_4_ + auVar5._0_4_ + auVar3._0_4_) * 0.25;
+  (avgOut->m_quad).m128_f32[1] = (auVar6._4_4_ + auVar2._4_4_ + auVar5._4_4_ + auVar3._4_4_) * 0.25;
+  (avgOut->m_quad).m128_f32[2] = (auVar6._8_4_ + auVar2._8_4_ + auVar5._8_4_ + auVar3._8_4_) * 0.25;
+  (avgOut->m_quad).m128_f32[3] =
        (auVar6._12_4_ + auVar2._12_4_ + auVar5._12_4_ + auVar3._12_4_) * 0.25;
   return;
 }
@@ -5887,7 +5844,7 @@ hkFourTransposedPointsImpl<float>::computeAverage
 
 void __thiscall
 hkFourTransposedPointsImpl<double>::computeAverage
-          (hkFourTransposedPointsImpl<double> *this,hkVector4d *param_1)
+          (hkFourTransposedPointsImpl<double> *this,hkVector4d *avgOut)
 
 {
   hkQuadDouble64 hVar1;
@@ -5923,13 +5880,13 @@ hkFourTransposedPointsImpl<double>::computeAverage
                         );
   auVar4 = vunpckhpd_avx((undefined1  [16])_Stack_b0.m128d_f64,(undefined1  [16])_Stack_90.m128d_f64
                         );
-  (param_1->m_quad).zw.m128d_f64[0] =
+  (avgOut->m_quad).zw.m128d_f64[0] =
        (auVar11._0_8_ + auVar7._0_8_ + auVar6._0_8_ + auVar3._0_8_) * 0.25;
-  (param_1->m_quad).zw.m128d_f64[1] =
+  (avgOut->m_quad).zw.m128d_f64[1] =
        (auVar11._8_8_ + auVar7._8_8_ + auVar6._8_8_ + auVar3._8_8_) * 0.25;
-  (param_1->m_quad).xy.m128d_f64[0] =
+  (avgOut->m_quad).xy.m128d_f64[0] =
        (auVar8._0_8_ + auVar4._0_8_ + auVar5._0_8_ + auVar2._0_8_) * 0.25;
-  (param_1->m_quad).xy.m128d_f64[1] =
+  (avgOut->m_quad).xy.m128d_f64[1] =
        (auVar8._8_8_ + auVar4._8_8_ + auVar5._8_8_ + auVar2._8_8_) * 0.25;
   return;
 }

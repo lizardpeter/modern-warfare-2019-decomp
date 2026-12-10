@@ -2,10 +2,10 @@
 
 // 1428188D0  VoiceCodec_GetEncodeBitrate  (voice/voice_codec_opus.cpp:30)
 
-int __cdecl VoiceCodec_GetEncodeBitrate(int param_1)
+int __cdecl VoiceCodec_GetEncodeBitrate(int quality)
 
 {
-  switch(param_1) {
+  switch(quality) {
   case 1:
     return 4000;
   case 2:
@@ -159,13 +159,13 @@ void __cdecl VoiceCodec_Shutdown(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl VoiceCodec_Encode_Allocate(LocalClientNum_t param_1,int param_2)
+bool __cdecl VoiceCodec_Encode_Allocate(LocalClientNum_t localClientNum,int quality)
 
 {
   OpusEncoder **ppOVar1;
   int iVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x73,
                        ASSERT_TYPE_ASSERT,
@@ -174,8 +174,8 @@ bool __cdecl VoiceCodec_Encode_Allocate(LocalClientNum_t param_1,int param_2)
                        "localClientNum doesn\'t index ARRAY_COUNT( s_encoder )\n\t%i not in [0, %i)"
                       );
   }
-  ppOVar1 = s_encoder + (int)param_1;
-  if (s_encoder[(int)param_1] == (OpusEncoder *)0x0) {
+  ppOVar1 = s_encoder + (int)localClientNum;
+  if (s_encoder[(int)localClientNum] == (OpusEncoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(s_encoder[localClientNum] != 0)","%s");
@@ -184,8 +184,8 @@ bool __cdecl VoiceCodec_Encode_Allocate(LocalClientNum_t param_1,int param_2)
   if (iVar2 == 0) {
     iVar2 = opus_encoder_ctl(*ppOVar1,0xfb8);
     if (iVar2 == 0) {
-      VoiceCodec_GetEncodeBitrate(param_2);
-      VoiceCodec_GetEncodeBitrate(param_2);
+      VoiceCodec_GetEncodeBitrate(quality);
+      VoiceCodec_GetEncodeBitrate(quality);
       iVar2 = opus_encoder_ctl(*ppOVar1,0xfa2);
       if (iVar2 == 0) {
         iVar2 = opus_encoder_ctl(*ppOVar1,0xfaa);
@@ -211,12 +211,13 @@ bool __cdecl VoiceCodec_Encode_Allocate(LocalClientNum_t param_1,int param_2)
 
 int __cdecl
 VoiceCodec_Encode_Sample
-          (LocalClientNum_t param_1,short *param_2,int param_3,uchar *param_4,int param_5)
+          (LocalClientNum_t localClientNum,short *buffer_in,int samples_in,uchar *buffer_out,
+          int maxLength)
 
 {
   int iVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,
@@ -225,32 +226,32 @@ VoiceCodec_Encode_Sample
                        "localClientNum doesn\'t index ARRAY_COUNT( s_encoder )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_encoder[(int)param_1] == (OpusEncoder *)0x0) {
+  if (s_encoder[(int)localClientNum] == (OpusEncoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(s_encoder[localClientNum] != 0)","%s");
   }
-  if (param_2 == (short *)0x0) {
+  if (buffer_in == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(buffer_in)","%s");
   }
-  if (param_3 < 1) {
+  if (samples_in < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"( ( samples_in > 0 ) )","( samples_in ) = %i");
   }
-  if (param_4 == (uchar *)0x0) {
+  if (buffer_out == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(buffer_out)","%s");
   }
-  if (param_5 < 1) {
+  if (maxLength < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"( ( maxLength > 0 ) )","( maxLength ) = %i");
   }
-  iVar1 = opus_encode(s_encoder[(int)param_1],param_2,param_3,param_4,param_5);
+  iVar1 = opus_encode(s_encoder[(int)localClientNum],buffer_in,samples_in,buffer_out,maxLength);
   return iVar1;
 }
 
@@ -261,12 +262,13 @@ VoiceCodec_Encode_Sample
 
 int __cdecl
 VoiceCodec_Encode_SampleFloat
-          (LocalClientNum_t param_1,float *param_2,int param_3,uchar *param_4,int param_5)
+          (LocalClientNum_t localClientNum,float *buffer_in,int samples_in,uchar *buffer_out,
+          int maxLength)
 
 {
   int iVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,
@@ -275,44 +277,45 @@ VoiceCodec_Encode_SampleFloat
                        "localClientNum doesn\'t index ARRAY_COUNT( s_encoder )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_encoder[(int)param_1] == (OpusEncoder *)0x0) {
+  if (s_encoder[(int)localClientNum] == (OpusEncoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,"(s_encoder[localClientNum] != 0)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (buffer_in == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(buffer_in)","%s");
   }
-  if (param_3 < 1) {
+  if (samples_in < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"( ( samples_in > 0 ) )","( samples_in ) = %i");
   }
-  if (param_4 == (uchar *)0x0) {
+  if (buffer_out == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(buffer_out)","%s");
   }
-  if (param_5 < 1) {
+  if (maxLength < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"( ( maxLength > 0 ) )","( maxLength ) = %i");
   }
-  iVar1 = opus_encode_float(s_encoder[(int)param_1],param_2,param_3,param_4,param_5);
+  iVar1 = opus_encode_float(s_encoder[(int)localClientNum],buffer_in,samples_in,buffer_out,maxLength
+                           );
   return iVar1;
 }
 
 
 // 142817E90  VoiceCodec_Decode_Allocate  (voice/voice_codec_opus.cpp:183)
 
-bool __cdecl VoiceCodec_Decode_Allocate(uint param_1)
+bool __cdecl VoiceCodec_Decode_Allocate(uint decoderIndex)
 
 {
   int iVar1;
   
-  if (4 < param_1) {
+  if (4 < decoderIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,
@@ -320,12 +323,12 @@ bool __cdecl VoiceCodec_Decode_Allocate(uint param_1)
                        ,"decoderIndex doesn\'t index ARRAY_COUNT( s_decoder )\n\t%i not in [0, %i)")
     ;
   }
-  if (s_decoder[param_1] == (OpusDecoder *)0x0) {
+  if (s_decoder[decoderIndex] == (OpusDecoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(s_decoder[decoderIndex] != 0)","%s");
   }
-  iVar1 = opus_decoder_init(s_decoder[param_1],16000,1);
+  iVar1 = opus_decoder_init(s_decoder[decoderIndex],16000,1);
   return iVar1 == 0;
 }
 
@@ -333,12 +336,12 @@ bool __cdecl VoiceCodec_Decode_Allocate(uint param_1)
 // 142817F70  VoiceCodec_Decode_Sample  (voice/voice_codec_opus.cpp:197)
 
 int __cdecl
-VoiceCodec_Decode_Sample(uint param_1,uchar *param_2,int param_3,short *param_4,int param_5)
+VoiceCodec_Decode_Sample(uint decoderIndex,uchar *buffer,int maxLength,short *out,int frame_size)
 
 {
   int iVar1;
   
-  if (4 < param_1) {
+  if (4 < decoderIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,
@@ -346,22 +349,22 @@ VoiceCodec_Decode_Sample(uint param_1,uchar *param_2,int param_3,short *param_4,
                        ,"decoderIndex doesn\'t index ARRAY_COUNT( s_decoder )\n\t%i not in [0, %i)")
     ;
   }
-  if (s_decoder[param_1] == (OpusDecoder *)0x0) {
+  if (s_decoder[decoderIndex] == (OpusDecoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",199,
                        ASSERT_TYPE_ASSERT,"(s_decoder[decoderIndex] != 0)","%s");
   }
-  if (param_4 == (short *)0x0) {
+  if (out == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xca,
                        ASSERT_TYPE_ASSERT,"(out)","%s");
   }
-  if (param_5 < 1) {
+  if (frame_size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"( ( frame_size > 0 ) )","( frame_size ) = %i");
   }
-  iVar1 = opus_decode(s_decoder[param_1],param_2,param_3,param_4,param_5,0);
+  iVar1 = opus_decode(s_decoder[decoderIndex],buffer,maxLength,out,frame_size,0);
   return iVar1;
 }
 
@@ -369,12 +372,13 @@ VoiceCodec_Decode_Sample(uint param_1,uchar *param_2,int param_3,short *param_4,
 // 142818120  VoiceCodec_Decode_SampleFloat  (voice/voice_codec_opus.cpp:212)
 
 int __cdecl
-VoiceCodec_Decode_SampleFloat(uint param_1,uchar *param_2,int param_3,float *param_4,int param_5)
+VoiceCodec_Decode_SampleFloat
+          (uint decoderIndex,uchar *buffer,int maxLength,float *out,int frame_size)
 
 {
   int iVar1;
   
-  if (4 < param_1) {
+  if (4 < decoderIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,
@@ -382,22 +386,22 @@ VoiceCodec_Decode_SampleFloat(uint param_1,uchar *param_2,int param_3,float *par
                        ,"decoderIndex doesn\'t index ARRAY_COUNT( s_decoder )\n\t%i not in [0, %i)")
     ;
   }
-  if (s_decoder[param_1] == (OpusDecoder *)0x0) {
+  if (s_decoder[decoderIndex] == (OpusDecoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(s_decoder[decoderIndex] != 0)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (out == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(out)","%s");
   }
-  if (param_5 < 1) {
+  if (frame_size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_codec_opus.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"( ( frame_size > 0 ) )","( frame_size ) = %i");
   }
-  iVar1 = opus_decode_float(s_decoder[param_1],param_2,param_3,param_4,param_5,0);
+  iVar1 = opus_decode_float(s_decoder[decoderIndex],buffer,maxLength,out,frame_size,0);
   return iVar1;
 }
 

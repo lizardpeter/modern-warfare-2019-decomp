@@ -4,13 +4,13 @@
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-int __cdecl expr_numiszero(ExpDesc *param_1)
+int __cdecl expr_numiszero(ExpDesc *e)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if (param_1->k != VKLAST) {
+  if (e->k != VKLAST) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x5d,"(((e))->k == VKNUM)");
@@ -20,20 +20,20 @@ int __cdecl expr_numiszero(ExpDesc *param_1)
       return iVar2;
     }
   }
-  return (int)(((ulonglong)(param_1->u).sval & 0x7fffffffffffffff) == 0);
+  return (int)(((ulonglong)(e->u).sval & 0x7fffffffffffffff) == 0);
 }
 
 
 // 1438188A0  my_lua_assert  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/luaconf.h:155)
 
-void __cdecl my_lua_assert(int param_1,char *param_2,int param_3,char *param_4,char *param_5)
+void __cdecl my_lua_assert(int expr,char *filename,int line,char *exprText,char *originalFmt)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if (param_1 == 0) {
-    iVar2 = CoreAssert_Handler_AssertTypeAssert(param_2,param_3,param_4);
+  if (expr == 0) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert(filename,line,exprText);
     if (iVar2 != 0) {
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
@@ -46,36 +46,36 @@ void __cdecl my_lua_assert(int param_1,char *param_2,int param_3,char *param_4,c
 
 // 143814880  err_syntax  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:169)
 
-void __cdecl err_syntax(LexState *param_1,ErrMsg param_2)
+void __cdecl err_syntax(LexState *ls,ErrMsg em)
 
 {
                     /* WARNING: Subroutine does not return */
-  lj_lex_error(param_1,param_1->tok,param_2);
+  lj_lex_error(ls,ls->tok,em);
 }
 
 
 // 1438148A0  err_token  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:174)
 
-void __cdecl err_token(LexState *param_1,int param_2)
+void __cdecl err_token(LexState *ls,int tok)
 
 {
-  lj_lex_token2str(param_1,param_2);
+  lj_lex_token2str(ls,tok);
                     /* WARNING: Subroutine does not return */
-  lj_lex_error(param_1,param_1->tok,LJ_ERR_XTOKEN);
+  lj_lex_error(ls,ls->tok,LJ_ERR_XTOKEN);
 }
 
 
 // 143814830  err_limit  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:179)
 
-void __cdecl err_limit(FuncState *param_1,uint param_2,char *param_3)
+void __cdecl err_limit(FuncState *fs,uint limit,char *what)
 
 {
-  if (param_1->linedefined == 0) {
+  if (fs->linedefined == 0) {
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1->ls,0,LJ_ERR_XLIMM);
+    lj_lex_error(fs->ls,0,LJ_ERR_XLIMM);
   }
                     /* WARNING: Subroutine does not return */
-  lj_lex_error(param_1->ls,0,LJ_ERR_XLIMF);
+  lj_lex_error(fs->ls,0,LJ_ERR_XLIMF);
 }
 
 
@@ -83,81 +83,81 @@ void __cdecl err_limit(FuncState *param_1,uint param_2,char *param_3)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-uint __cdecl const_num(FuncState *param_1,ExpDesc *param_2)
+uint __cdecl const_num(FuncState *fs,ExpDesc *e)
 
 {
-  lua_State *plVar1;
-  code *pcVar2;
-  int iVar3;
-  uint uVar4;
-  TValue *pTVar5;
-  TValue TVar6;
+  lua_State *L;
+  code *pcVar1;
+  int iVar2;
+  uint uVar3;
+  TValue *pTVar4;
+  TValue TVar5;
   
-  plVar1 = param_1->L;
-  if (param_2->k != VKLAST) {
-    iVar3 = CoreAssert_Handler_AssertTypeAssert
+  L = fs->L;
+  if (e->k != VKLAST) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0xcb,"((e)->k == VKNUM)");
-    if (iVar3 != 0) {
-      pcVar2 = (code *)swi(3);
-      uVar4 = (*pcVar2)();
-      return uVar4;
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      uVar3 = (*pcVar1)();
+      return uVar3;
     }
   }
-  pTVar5 = lj_tab_set(plVar1,param_1->kt,(TValue *)param_2);
-  if ((pTVar5->_s_4).it == 0) {
-    return (pTVar5->u32).lo;
+  pTVar4 = lj_tab_set(L,fs->kt,(TValue *)e);
+  if ((pTVar4->_s_4).it == 0) {
+    return (pTVar4->u32).lo;
   }
-  TVar6._s_4.it = 0;
-  TVar6._s_4.i = param_1->nkn;
-  *pTVar5 = TVar6;
-  uVar4 = param_1->nkn;
-  param_1->nkn = uVar4 + 1;
-  return uVar4;
+  TVar5._s_4.it = 0;
+  TVar5._s_4.i = fs->nkn;
+  *pTVar4 = TVar5;
+  uVar3 = fs->nkn;
+  fs->nkn = uVar3 + 1;
+  return uVar3;
 }
 
 
 // 143814600  const_gc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:213)
 
-uint __cdecl const_gc(FuncState *param_1,GCobj *param_2,uint param_3)
+uint __cdecl const_gc(FuncState *fs,GCobj *gc,uint itype)
 
 {
-  lua_State *plVar1;
-  code *pcVar2;
-  int iVar3;
-  uint uVar4;
-  TValue *pTVar5;
-  TValue TVar6;
+  lua_State *L;
+  code *pcVar1;
+  int iVar2;
+  uint uVar3;
+  TValue *pTVar4;
+  TValue TVar5;
   TValue local_res8;
   
-  plVar1 = param_1->L;
-  local_res8.u64 = (ulonglong)param_3 << 0x2f | (ulonglong)param_2;
-  uVar4 = (int)local_res8._s_4.it >> 0xf;
-  if ((0xfffffff6 < uVar4 + 4) &&
-     ((~uVar4 != (uint)*(byte *)(((ulonglong)param_2 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((plVar1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)param_2 & 0x7fffffffffff) + 8) & 3) != 0)))) {
-    iVar3 = CoreAssert_Handler_AssertTypeAssert
+  L = fs->L;
+  local_res8.u64 = (ulonglong)itype << 0x2f | (ulonglong)gc;
+  uVar3 = (int)local_res8._s_4.it >> 0xf;
+  if ((0xfffffff6 < uVar3 + 4) &&
+     ((~uVar3 != (uint)*(byte *)(((ulonglong)gc & 0x7fffffffffff) + 9) ||
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)gc & 0x7fffffffffff) + 8) & 3)
+       != 0)))) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
                        "!((((uint32_t)((o)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o)->it64 >> 47)) == ((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
                       );
-    if (iVar3 != 0) {
-      pcVar2 = (code *)swi(3);
-      uVar4 = (*pcVar2)();
-      return uVar4;
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      uVar3 = (*pcVar1)();
+      return uVar3;
     }
   }
-  pTVar5 = lj_tab_set(plVar1,param_1->kt,&local_res8);
-  if ((pTVar5->_s_4).it == 0) {
-    return (pTVar5->u32).lo;
+  pTVar4 = lj_tab_set(L,fs->kt,&local_res8);
+  if ((pTVar4->_s_4).it == 0) {
+    return (pTVar4->u32).lo;
   }
-  TVar6._s_4.it = 0;
-  TVar6._s_4.i = param_1->nkgc;
-  *pTVar5 = TVar6;
-  uVar4 = param_1->nkgc;
-  param_1->nkgc = uVar4 + 1;
-  return uVar4;
+  TVar5._s_4.it = 0;
+  TVar5._s_4.i = fs->nkgc;
+  *pTVar4 = TVar5;
+  uVar3 = fs->nkgc;
+  fs->nkgc = uVar3 + 1;
+  return uVar3;
 }
 
 
@@ -165,14 +165,14 @@ uint __cdecl const_gc(FuncState *param_1,GCobj *param_2,uint param_3)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-uint __cdecl const_str(FuncState *param_1,ExpDesc *param_2)
+uint __cdecl const_str(FuncState *fs,ExpDesc *e)
 
 {
   code *pcVar1;
   int iVar2;
   uint uVar3;
   
-  if ((param_2->k != VKSTR) && (param_2->k != VGLOBAL)) {
+  if ((e->k != VKSTR) && (e->k != VGLOBAL)) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0xe4,"((e)->k == VKSTR) || e->k == VGLOBAL");
@@ -182,38 +182,38 @@ uint __cdecl const_str(FuncState *param_1,ExpDesc *param_2)
       return uVar3;
     }
   }
-  uVar3 = const_gc(param_1,(GCobj *)(param_2->u).sval,0xfffffffb);
+  uVar3 = const_gc(fs,(GCobj *)(e->u).sval,0xfffffffb);
   return uVar3;
 }
 
 
 // 143812D50  lj_parse_keepstr  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:234)
 
-GCstr * __cdecl lj_parse_keepstr(LexState *param_1,char *param_2,ulong64 param_3)
+GCstr * __cdecl lj_parse_keepstr(LexState *ls,char *str,ulong64 len)
 
 {
-  lua_State *plVar1;
-  ulong64 uVar2;
-  GCstr *pGVar3;
-  TValue *pTVar4;
+  lua_State *L;
+  ulong64 uVar1;
+  GCstr *key;
+  TValue *pTVar2;
   
-  plVar1 = param_1->L;
-  pGVar3 = lj_str_new(plVar1,param_2,param_3);
-  pTVar4 = lj_tab_setstr(plVar1,param_1->fs->kt,pGVar3);
-  if (pTVar4->u64 == 0xffffffffffffffff) {
-    pTVar4->u64 = 0xfffeffffffffffff;
+  L = ls->L;
+  key = lj_str_new(L,str,len);
+  pTVar2 = lj_tab_setstr(L,ls->fs->kt,key);
+  if (pTVar2->u64 == 0xffffffffffffffff) {
+    pTVar2->u64 = 0xfffeffffffffffff;
   }
-  uVar2 = (plVar1->glref).ptr64;
-  if (*(ulonglong *)(uVar2 + 0x38) <= *(ulonglong *)(uVar2 + 0x30)) {
-    lj_gc_step(plVar1);
+  uVar1 = (L->glref).ptr64;
+  if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
+    lj_gc_step(L);
   }
-  return pGVar3;
+  return key;
 }
 
 
 // 143818460  jmp_patchtestreg  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:280)
 
-int __cdecl jmp_patchtestreg(FuncState *param_1,uint param_2,uint param_3)
+int __cdecl jmp_patchtestreg(FuncState *fs,uint pc,uint reg)
 
 {
   BCInsLine *pBVar1;
@@ -222,16 +222,16 @@ int __cdecl jmp_patchtestreg(FuncState *param_1,uint param_2,uint param_3)
   uint uVar4;
   char cVar5;
   
-  pBVar3 = param_1->bcbase;
-  uVar4 = param_2 - 1;
-  if (param_2 == 0) {
+  pBVar3 = fs->bcbase;
+  uVar4 = pc - 1;
+  if (pc == 0) {
     uVar4 = 0;
   }
   uVar2 = pBVar3[uVar4].ins;
   pBVar1 = pBVar3 + uVar4;
-  cVar5 = (char)param_3;
+  cVar5 = (char)reg;
   if ((uVar2 & 0xff) - 0xc < 2) {
-    if ((param_3 != 0xff) && (param_3 != uVar2 >> 0x10)) {
+    if ((reg != 0xff) && (reg != uVar2 >> 0x10)) {
       *(char *)((longlong)&pBVar1->ins + 1) = cVar5;
       return 1;
     }
@@ -242,12 +242,12 @@ int __cdecl jmp_patchtestreg(FuncState *param_1,uint param_2,uint param_3)
     if ((char)(uVar2 >> 8) != -1) {
       return 0;
     }
-    if (param_3 == 0xff) {
-      pBVar1->ins = (uint)*(byte *)((longlong)&pBVar3[param_2].ins + 1) << 8 | 0x80000058;
+    if (reg == 0xff) {
+      pBVar1->ins = (uint)*(byte *)((longlong)&pBVar3[pc].ins + 1) << 8 | 0x80000058;
       return 1;
     }
     *(char *)((longlong)&pBVar1->ins + 1) = cVar5;
-    if (*(byte *)((longlong)&pBVar1[1].ins + 1) <= param_3) {
+    if (*(byte *)((longlong)&pBVar1[1].ins + 1) <= reg) {
       *(char *)((longlong)&pBVar1[1].ins + 1) = cVar5 + '\x01';
       return 1;
     }
@@ -258,7 +258,7 @@ int __cdecl jmp_patchtestreg(FuncState *param_1,uint param_2,uint param_3)
 
 // 143818280  jmp_dropval  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:306)
 
-void __cdecl jmp_dropval(FuncState *param_1,uint param_2)
+void __cdecl jmp_dropval(FuncState *fs,uint list)
 
 {
   uint uVar1;
@@ -267,11 +267,11 @@ void __cdecl jmp_dropval(FuncState *param_1,uint param_2)
   int iVar4;
   BCInsLine *pBVar5;
   
-  if (param_2 != 0xffffffff) {
-    pBVar5 = param_1->bcbase;
+  if (list != 0xffffffff) {
+    pBVar5 = fs->bcbase;
     do {
-      uVar1 = param_2 - 1;
-      if (param_2 == 0) {
+      uVar1 = list - 1;
+      if (list == 0) {
         uVar1 = 0;
       }
       uVar3 = pBVar5[uVar1].ins;
@@ -281,11 +281,11 @@ void __cdecl jmp_dropval(FuncState *param_1,uint param_2)
         *(char *)&pBVar2->ins = (char)uVar3 + '\x02';
       }
       else if ((char)(uVar3 >> 8) == -1) {
-        pBVar2->ins = (uint)*(byte *)((longlong)&pBVar5[param_2].ins + 1) << 8 | 0x80000058;
+        pBVar2->ins = (uint)*(byte *)((longlong)&pBVar5[list].ins + 1) << 8 | 0x80000058;
       }
-      pBVar5 = param_1->bcbase;
-      iVar4 = *(ushort *)((longlong)&pBVar5[param_2].ins + 2) - 0x8000;
-    } while ((iVar4 != -1) && (param_2 = param_2 + 1 + iVar4, param_2 != 0xffffffff));
+      pBVar5 = fs->bcbase;
+      iVar4 = *(ushort *)((longlong)&pBVar5[list].ins + 2) - 0x8000;
+    } while ((iVar4 != -1) && (list = list + 1 + iVar4, list != 0xffffffff));
   }
   return;
 }
@@ -293,7 +293,7 @@ void __cdecl jmp_dropval(FuncState *param_1,uint param_2)
 
 // 1438183C0  jmp_patchins  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:313)
 
-void __cdecl jmp_patchins(FuncState *param_1,uint param_2,uint param_3)
+void __cdecl jmp_patchins(FuncState *fs,uint pc,uint dest)
 
 {
   BCInsLine *pBVar1;
@@ -301,9 +301,9 @@ void __cdecl jmp_patchins(FuncState *param_1,uint param_2,uint param_3)
   int iVar3;
   uint uVar4;
   
-  pBVar1 = param_1->bcbase;
-  uVar4 = (param_3 - param_2) + 0x7fff;
-  if (param_3 == 0xffffffff) {
+  pBVar1 = fs->bcbase;
+  uVar4 = (dest - pc) + 0x7fff;
+  if (dest == 0xffffffff) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x13c,"dest != (~(BCPos)0)");
@@ -314,44 +314,44 @@ void __cdecl jmp_patchins(FuncState *param_1,uint param_2,uint param_3)
     }
   }
   if (uVar4 < 0x10000) {
-    *(short *)((longlong)&pBVar1[param_2].ins + 2) = (short)uVar4;
+    *(short *)((longlong)&pBVar1[pc].ins + 2) = (short)uVar4;
     return;
   }
                     /* WARNING: Subroutine does not return */
-  err_syntax(param_1->ls,LJ_ERR_XJUMP);
+  err_syntax(fs->ls,LJ_ERR_XJUMP);
 }
 
 
 // 143818220  jmp_append  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:324)
 
-void __cdecl jmp_append(FuncState *param_1,uint *param_2,uint param_3)
+void __cdecl jmp_append(FuncState *fs,uint *l1,uint l2)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint pc;
   
-  if (param_3 == 0xffffffff) {
+  if (l2 == 0xffffffff) {
     return;
   }
-  if (*param_2 == 0xffffffff) {
-    *param_2 = param_3;
+  if (*l1 == 0xffffffff) {
+    *l1 = l2;
     return;
   }
-  uVar1 = *param_2;
+  uVar1 = *l1;
   do {
-    uVar2 = uVar1;
-    uVar1 = (uint)*(ushort *)((longlong)&param_1->bcbase[uVar2].ins + 2);
+    pc = uVar1;
+    uVar1 = (uint)*(ushort *)((longlong)&fs->bcbase[pc].ins + 2);
     if (uVar1 == 0x7fff) break;
-    uVar1 = (uVar1 - 0x7fff) + uVar2;
+    uVar1 = (uVar1 - 0x7fff) + pc;
   } while (uVar1 != 0xffffffff);
-  jmp_patchins(param_1,uVar2,param_3);
+  jmp_patchins(fs,pc,l2);
   return;
 }
 
 
 // 143818520  jmp_patchval  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:341)
 
-void __cdecl jmp_patchval(FuncState *param_1,uint param_2,uint param_3,uint param_4,uint param_5)
+void __cdecl jmp_patchval(FuncState *fs,uint list,uint vtarget,uint reg,uint dtarget)
 
 {
   BCInsLine *pBVar1;
@@ -361,20 +361,20 @@ void __cdecl jmp_patchval(FuncState *param_1,uint param_2,uint param_3,uint para
   uint uVar5;
   
   do {
-    if (param_2 == 0xffffffff) {
+    if (list == 0xffffffff) {
       return;
     }
     uVar5 = 0xffffffff;
-    uVar4 = (uint)*(ushort *)((longlong)&param_1->bcbase[param_2].ins + 2);
+    uVar4 = (uint)*(ushort *)((longlong)&fs->bcbase[list].ins + 2);
     if (uVar4 != 0x7fff) {
-      uVar5 = (uVar4 - 0x7fff) + param_2;
+      uVar5 = (uVar4 - 0x7fff) + list;
     }
-    uVar4 = param_2;
-    iVar3 = jmp_patchtestreg(param_1,param_2,param_4);
-    pBVar1 = param_1->bcbase;
+    uVar4 = list;
+    iVar3 = jmp_patchtestreg(fs,list,reg);
+    pBVar1 = fs->bcbase;
     if (iVar3 == 0) {
-      uVar4 = (param_5 - uVar4) + 0x7fff;
-      if ((param_5 == 0xffffffff) &&
+      uVar4 = (dtarget - uVar4) + 0x7fff;
+      if ((dtarget == 0xffffffff) &&
          (iVar3 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x13c,"dest != (~(BCPos)0)"), iVar3 != 0)) {
@@ -384,12 +384,12 @@ void __cdecl jmp_patchval(FuncState *param_1,uint param_2,uint param_3,uint para
       }
       if (0xffff < uVar4) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(param_1->ls,LJ_ERR_XJUMP);
+        err_syntax(fs->ls,LJ_ERR_XJUMP);
       }
     }
     else {
-      uVar4 = (param_3 - uVar4) + 0x7fff;
-      if ((param_3 == 0xffffffff) &&
+      uVar4 = (vtarget - uVar4) + 0x7fff;
+      if ((vtarget == 0xffffffff) &&
          (iVar3 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x13c,"dest != (~(BCPos)0)"), iVar3 != 0)) {
@@ -399,56 +399,56 @@ void __cdecl jmp_patchval(FuncState *param_1,uint param_2,uint param_3,uint para
       }
       if (0xffff < uVar4) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(param_1->ls,LJ_ERR_XJUMP);
+        err_syntax(fs->ls,LJ_ERR_XJUMP);
       }
     }
-    *(short *)((longlong)&pBVar1[param_2].ins + 2) = (short)uVar4;
-    param_2 = uVar5;
+    *(short *)((longlong)&pBVar1[list].ins + 2) = (short)uVar4;
+    list = uVar5;
   } while( true );
 }
 
 
 // 1438186C0  jmp_tohere  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:354)
 
-void __cdecl jmp_tohere(FuncState *param_1,uint param_2)
+void __cdecl jmp_tohere(FuncState *fs,uint list)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint pc;
   
-  param_1->lasttarget = param_1->pc;
-  if (param_2 == 0xffffffff) {
+  fs->lasttarget = fs->pc;
+  if (list == 0xffffffff) {
     return;
   }
-  if (param_1->jpc == 0xffffffff) {
-    param_1->jpc = param_2;
+  if (fs->jpc == 0xffffffff) {
+    fs->jpc = list;
     return;
   }
-  uVar1 = param_1->jpc;
+  uVar1 = fs->jpc;
   do {
-    uVar2 = uVar1;
-    uVar1 = (uint)*(ushort *)((longlong)&param_1->bcbase[uVar2].ins + 2);
+    pc = uVar1;
+    uVar1 = (uint)*(ushort *)((longlong)&fs->bcbase[pc].ins + 2);
     if (uVar1 == 0x7fff) break;
-    uVar1 = (uVar1 - 0x7fff) + uVar2;
+    uVar1 = (uVar1 - 0x7fff) + pc;
   } while (uVar1 != 0xffffffff);
-  jmp_patchins(param_1,uVar2,param_2);
+  jmp_patchins(fs,pc,list);
   return;
 }
 
 
 // 143818320  jmp_patch  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:361)
 
-void __cdecl jmp_patch(FuncState *param_1,uint param_2,uint param_3)
+void __cdecl jmp_patch(FuncState *fs,uint list,uint target)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if (param_3 == param_1->pc) {
-    jmp_tohere(param_1,param_2);
+  if (target == fs->pc) {
+    jmp_tohere(fs,list);
     return;
   }
-  if (param_1->pc <= param_3) {
+  if (fs->pc <= target) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x16d,"target < fs->pc");
@@ -458,41 +458,40 @@ void __cdecl jmp_patch(FuncState *param_1,uint param_2,uint param_3)
       return;
     }
   }
-  jmp_patchval(param_1,param_2,param_3,0xff,param_3);
+  jmp_patchval(fs,list,target,0xff,target);
   return;
 }
 
 
 // 1438145B0  bcreg_reserve  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:385)
 
-void __cdecl bcreg_reserve(FuncState *param_1,uint param_2)
+void __cdecl bcreg_reserve(FuncState *fs,uint n)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->freereg + param_2;
-  if (param_1->framesize < uVar1) {
+  uVar1 = fs->freereg + n;
+  if (fs->framesize < uVar1) {
     if (0xf9 < uVar1) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1->ls,LJ_ERR_XSLOTS);
+      err_syntax(fs->ls,LJ_ERR_XSLOTS);
     }
-    param_1->framesize = (uchar)uVar1;
+    fs->framesize = (uchar)uVar1;
   }
-  param_1->freereg = uVar1;
+  fs->freereg = uVar1;
   return;
 }
 
 
 // 143814560  bcreg_free  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:392)
 
-void __cdecl bcreg_free(FuncState *param_1,uint param_2)
+void __cdecl bcreg_free(FuncState *fs,uint reg)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if ((param_1->nactvar <= param_2) &&
-     (param_1->freereg = param_1->freereg - 1, param_2 != param_1->freereg)) {
+  if ((fs->nactvar <= reg) && (fs->freereg = fs->freereg - 1, reg != fs->freereg)) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x18b,"reg == fs->freereg");
@@ -510,15 +509,15 @@ void __cdecl bcreg_free(FuncState *param_1,uint param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_free(FuncState *param_1,ExpDesc *param_2)
+void __cdecl expr_free(FuncState *fs,ExpDesc *e)
 
 {
   uint uVar1;
   code *pcVar2;
   int iVar3;
   
-  if (((param_2->k == VNONRELOC) && (uVar1 = (param_2->u).s.info, param_1->nactvar <= uVar1)) &&
-     (param_1->freereg = param_1->freereg - 1, uVar1 != param_1->freereg)) {
+  if (((e->k == VNONRELOC) && (uVar1 = (e->u).s.info, fs->nactvar <= uVar1)) &&
+     (fs->freereg = fs->freereg - 1, uVar1 != fs->freereg)) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x18b,"reg == fs->freereg");
@@ -534,33 +533,33 @@ void __cdecl expr_free(FuncState *param_1,ExpDesc *param_2)
 
 // 143812FC0  bcemit_INS  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:410)
 
-uint __cdecl bcemit_INS(FuncState *param_1,uint param_2)
+uint __cdecl bcemit_INS(FuncState *fs,uint ins)
 
 {
-  uint uVar1;
-  LexState *pLVar2;
-  BCInsLine *pBVar3;
-  longlong lVar4;
+  uint vtarget;
+  LexState *pLVar1;
+  BCInsLine *pBVar2;
+  longlong lVar3;
   
-  uVar1 = param_1->pc;
-  pLVar2 = param_1->ls;
-  jmp_patchval(param_1,param_1->jpc,uVar1,0xff,uVar1);
-  param_1->jpc = 0xffffffff;
-  if (param_1->bclim <= uVar1) {
-    lVar4 = (longlong)param_1->bcbase - (longlong)pLVar2->bcstack >> 3;
-    if (0x3ffffff < pLVar2->sizebcstack) {
+  vtarget = fs->pc;
+  pLVar1 = fs->ls;
+  jmp_patchval(fs,fs->jpc,vtarget,0xff,vtarget);
+  fs->jpc = 0xffffffff;
+  if (fs->bclim <= vtarget) {
+    lVar3 = (longlong)fs->bcbase - (longlong)pLVar1->bcstack >> 3;
+    if (0x3ffffff < pLVar1->sizebcstack) {
                     /* WARNING: Subroutine does not return */
-      err_limit(param_1,0x4000000,"bytecode instructions");
+      err_limit(fs,0x4000000,"bytecode instructions");
     }
-    pBVar3 = lj_mem_grow(param_1->L,pLVar2->bcstack,&pLVar2->sizebcstack,0x4000000,8);
-    pLVar2->bcstack = pBVar3;
-    param_1->bclim = pLVar2->sizebcstack - (int)lVar4;
-    param_1->bcbase = pLVar2->bcstack + lVar4;
+    pBVar2 = lj_mem_grow(fs->L,pLVar1->bcstack,&pLVar1->sizebcstack,0x4000000,8);
+    pLVar1->bcstack = pBVar2;
+    fs->bclim = pLVar1->sizebcstack - (int)lVar3;
+    fs->bcbase = pLVar1->bcstack + lVar3;
   }
-  param_1->bcbase[uVar1].ins = param_2;
-  param_1->bcbase[uVar1].line = pLVar2->lastline;
-  param_1->pc = uVar1 + 1;
-  return uVar1;
+  fs->bcbase[vtarget].ins = ins;
+  fs->bcbase[vtarget].line = pLVar1->lastline;
+  fs->pc = vtarget + 1;
+  return vtarget;
 }
 
 
@@ -568,7 +567,7 @@ uint __cdecl bcemit_INS(FuncState *param_1,uint param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_discharge(FuncState *param_1,ExpDesc *param_2)
+void __cdecl expr_discharge(FuncState *fs,ExpDesc *e)
 
 {
   ExpKind EVar1;
@@ -577,41 +576,40 @@ void __cdecl expr_discharge(FuncState *param_1,ExpDesc *param_2)
   uint uVar4;
   uint uVar5;
   
-  EVar1 = param_2->k;
+  EVar1 = e->k;
   if (EVar1 == VUPVAL) {
-    uVar5 = (param_2->u).s.info << 0x10 | 0x2d;
+    uVar5 = (e->u).s.info << 0x10 | 0x2d;
   }
   else if (EVar1 == VGLOBAL) {
-    uVar5 = const_str(param_1,param_2);
+    uVar5 = const_str(fs,e);
     uVar5 = uVar5 << 0x10 | 0x36;
   }
   else {
     if (EVar1 != VINDEXED) {
       if (EVar1 == VCALL) {
-        (param_2->u).s.info = (param_2->u).s.aux;
+        (e->u).s.info = (e->u).s.aux;
       }
       else if (EVar1 != VLOCAL) {
         return;
       }
-      param_2->k = VNONRELOC;
+      e->k = VNONRELOC;
       return;
     }
-    uVar5 = (param_2->u).s.aux;
+    uVar5 = (e->u).s.aux;
     if ((int)uVar5 < 0) {
-      uVar4 = (param_2->u).s.info;
+      uVar4 = (e->u).s.info;
       uVar5 = (uVar4 << 8 | ~uVar5) << 0x10 | 0x39;
     }
     else if (uVar5 < 0x100) {
-      bcreg_free(param_1,uVar5);
-      uVar4 = (param_2->u).s.info;
+      bcreg_free(fs,uVar5);
+      uVar4 = (e->u).s.info;
       uVar5 = (uVar4 << 8 | uVar5) << 0x10 | 0x38;
     }
     else {
-      uVar4 = (param_2->u).s.info;
+      uVar4 = (e->u).s.info;
       uVar5 = (uVar4 << 8 | uVar5 - 0x100) << 0x10 | 0x3a;
     }
-    if (((param_1->nactvar <= uVar4) &&
-        (param_1->freereg = param_1->freereg - 1, uVar4 != param_1->freereg)) &&
+    if (((fs->nactvar <= uVar4) && (fs->freereg = fs->freereg - 1, uVar4 != fs->freereg)) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                            ,0x18b,"reg == fs->freereg"), iVar3 != 0)) {
@@ -620,16 +618,16 @@ void __cdecl expr_discharge(FuncState *param_1,ExpDesc *param_2)
       return;
     }
   }
-  uVar5 = bcemit_INS(param_1,uVar5);
-  (param_2->u).s.info = uVar5;
-  param_2->k = VRELOCABLE;
+  uVar5 = bcemit_INS(fs,uVar5);
+  (e->u).s.info = uVar5;
+  e->k = VRELOCABLE;
   return;
 }
 
 
 // 143813EC0  bcemit_nil  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:471)
 
-void __cdecl bcemit_nil(FuncState *param_1,uint param_2,uint param_3)
+void __cdecl bcemit_nil(FuncState *fs,uint from,uint n)
 
 {
   uint uVar1;
@@ -637,41 +635,41 @@ void __cdecl bcemit_nil(FuncState *param_1,uint param_2,uint param_3)
   uint uVar3;
   BCInsLine *pBVar4;
   
-  if (param_1->lasttarget < param_1->pc) {
-    uVar1 = param_1->pc - 1;
-    pBVar4 = param_1->bcbase;
+  if (fs->lasttarget < fs->pc) {
+    uVar1 = fs->pc - 1;
+    pBVar4 = fs->bcbase;
     bVar2 = *(byte *)((longlong)&pBVar4[uVar1].ins + 1);
     uVar3 = pBVar4[uVar1].ins;
     if ((uVar3 & 0xff) == 0x2b) {
       if ((uVar3 & 0xffff0000) == 0) {
-        if (param_2 == bVar2) {
-          if (param_3 == 1) {
+        if (from == bVar2) {
+          if (n == 1) {
             return;
           }
         }
         else {
-          if (param_2 != bVar2 + 1) goto LAB_143813f56;
-          param_3 = param_3 + 1;
-          param_2 = (uint)bVar2;
+          if (from != bVar2 + 1) goto LAB_143813f56;
+          n = n + 1;
+          from = (uint)bVar2;
         }
-        pBVar4[uVar1].ins = (((param_2 - 1) + param_3) * 0x100 | param_2) << 8 | 0x2c;
+        pBVar4[uVar1].ins = (((from - 1) + n) * 0x100 | from) << 8 | 0x2c;
         return;
       }
     }
-    else if ((((uVar3 & 0xff) == 0x2c) && (bVar2 <= param_2)) && (param_2 <= (uVar3 >> 0x10) + 1)) {
-      if ((param_2 - 1) + param_3 <= uVar3 >> 0x10) {
+    else if ((((uVar3 & 0xff) == 0x2c) && (bVar2 <= from)) && (from <= (uVar3 >> 0x10) + 1)) {
+      if ((from - 1) + n <= uVar3 >> 0x10) {
         return;
       }
-      *(short *)((longlong)&pBVar4[uVar1].ins + 2) = (short)param_3 + -1 + (short)param_2;
+      *(short *)((longlong)&pBVar4[uVar1].ins + 2) = (short)n + -1 + (short)from;
       return;
     }
   }
 LAB_143813f56:
-  if (param_3 == 1) {
-    bcemit_INS(param_1,param_2 << 8 | 0x2b);
+  if (n == 1) {
+    bcemit_INS(fs,from << 8 | 0x2b);
     return;
   }
-  bcemit_INS(param_1,(param_2 | ((param_2 - 1) + param_3) * 0x100) << 8 | 0x2c);
+  bcemit_INS(fs,(from | ((from - 1) + n) * 0x100) << 8 | 0x2c);
   return;
 }
 
@@ -680,7 +678,7 @@ LAB_143813f56:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_toreg_nobranch(FuncState *param_1,ExpDesc *param_2,uint param_3)
+void __cdecl expr_toreg_nobranch(FuncState *fs,ExpDesc *e,uint reg)
 
 {
   ExpKind EVar1;
@@ -688,14 +686,14 @@ void __cdecl expr_toreg_nobranch(FuncState *param_1,ExpDesc *param_2,uint param_
   uint uVar3;
   int iVar4;
   
-  expr_discharge(param_1,param_2);
-  EVar1 = param_2->k;
+  expr_discharge(fs,e);
+  EVar1 = e->k;
   if (EVar1 == VKSTR) {
-    uVar3 = const_gc(param_1,(GCobj *)(param_2->u).sval,0xfffffffb);
-    uVar3 = (uVar3 << 8 | param_3) << 8 | 0x27;
+    uVar3 = const_gc(fs,(GCobj *)(e->u).sval,0xfffffffb);
+    uVar3 = (uVar3 << 8 | reg) << 8 | 0x27;
   }
   else if (EVar1 == VKLAST) {
-    if (0xfffffff1 < (uint)((int)(param_2->u).s.aux >> 0xf)) {
+    if (0xfffffff1 < (uint)((int)(e->u).s.aux >> 0xf)) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x3ca,"(((uint32_t)((o)->it64 >> 47)) < (~13u))");
@@ -705,32 +703,32 @@ void __cdecl expr_toreg_nobranch(FuncState *param_1,ExpDesc *param_2,uint param_
         return;
       }
     }
-    uVar3 = (uint)(double)param_2->u;
-    if ((uVar3 == (int)(short)uVar3) && ((double)param_2->u == (double)(int)uVar3)) {
-      uVar3 = ((uVar3 & 0xffff) << 8 | param_3) << 8 | 0x29;
+    uVar3 = (uint)(double)e->u;
+    if ((uVar3 == (int)(short)uVar3) && ((double)e->u == (double)(int)uVar3)) {
+      uVar3 = ((uVar3 & 0xffff) << 8 | reg) << 8 | 0x29;
     }
     else {
-      uVar3 = const_num(param_1,param_2);
-      uVar3 = (uVar3 << 8 | param_3) << 8 | 0x2a;
+      uVar3 = const_num(fs,e);
+      uVar3 = (uVar3 << 8 | reg) << 8 | 0x2a;
     }
   }
   else {
     if (EVar1 == VRELOCABLE) {
-      *(char *)((longlong)&param_1->bcbase[(param_2->u).s.info].ins + 1) = (char)param_3;
-      (param_2->u).s.info = param_3;
-      param_2->k = VNONRELOC;
+      *(char *)((longlong)&fs->bcbase[(e->u).s.info].ins + 1) = (char)reg;
+      (e->u).s.info = reg;
+      e->k = VNONRELOC;
       return;
     }
     if (EVar1 == VNONRELOC) {
-      uVar3 = (param_2->u).s.info;
-      if (param_3 == uVar3) goto LAB_143816d29;
-      uVar3 = (uVar3 << 8 | param_3) << 8 | 0x12;
+      uVar3 = (e->u).s.info;
+      if (reg == uVar3) goto LAB_143816d29;
+      uVar3 = (uVar3 << 8 | reg) << 8 | 0x12;
     }
     else {
       if (EVar1 == VKNIL) {
-        bcemit_nil(param_1,param_3,1);
-        (param_2->u).s.info = param_3;
-        param_2->k = VNONRELOC;
+        bcemit_nil(fs,reg,1);
+        (e->u).s.info = reg;
+        e->k = VNONRELOC;
         return;
       }
       if (2 < (int)EVar1) {
@@ -746,13 +744,13 @@ void __cdecl expr_toreg_nobranch(FuncState *param_1,ExpDesc *param_2,uint param_
         }
         return;
       }
-      uVar3 = (EVar1 << 8 | param_3) << 8 | 0x2b;
+      uVar3 = (EVar1 << 8 | reg) << 8 | 0x2b;
     }
   }
-  bcemit_INS(param_1,uVar3);
+  bcemit_INS(fs,uVar3);
 LAB_143816d29:
-  (param_2->u).s.info = param_3;
-  param_2->k = VNONRELOC;
+  (e->u).s.info = reg;
+  e->k = VNONRELOC;
   return;
 }
 
@@ -761,7 +759,7 @@ LAB_143816d29:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_toreg(FuncState *param_1,ExpDesc *param_2,uint param_3)
+void __cdecl expr_toreg(FuncState *fs,ExpDesc *e,uint reg)
 
 {
   uint uVar1;
@@ -770,24 +768,24 @@ void __cdecl expr_toreg(FuncState *param_1,ExpDesc *param_2,uint param_3)
   uint uVar4;
   int iVar5;
   
-  expr_toreg_nobranch(param_1,param_2,param_3);
-  if ((param_2->k == VJMP) && (uVar4 = (param_2->u).s.info, uVar4 != 0xffffffff)) {
-    if (param_2->t == 0xffffffff) {
-      param_2->t = uVar4;
+  expr_toreg_nobranch(fs,e,reg);
+  if ((e->k == VJMP) && (uVar4 = (e->u).s.info, uVar4 != 0xffffffff)) {
+    if (e->t == 0xffffffff) {
+      e->t = uVar4;
     }
     else {
-      uVar2 = param_2->t;
+      uVar2 = e->t;
       do {
         uVar3 = uVar2;
-        uVar2 = (uint)*(ushort *)((longlong)&param_1->bcbase[uVar3].ins + 2);
+        uVar2 = (uint)*(ushort *)((longlong)&fs->bcbase[uVar3].ins + 2);
         if (uVar2 == 0x7fff) break;
         uVar2 = (uVar2 - 0x7fff) + uVar3;
       } while (uVar2 != 0xffffffff);
-      jmp_patchins(param_1,uVar3,uVar4);
+      jmp_patchins(fs,uVar3,uVar4);
     }
   }
-  uVar4 = param_2->t;
-  uVar2 = param_2->f;
+  uVar4 = e->t;
+  uVar2 = e->f;
   if (uVar4 == uVar2) goto LAB_143816b3c;
   uVar3 = 0xffffffff;
   if (uVar4 != 0xffffffff) {
@@ -796,9 +794,9 @@ void __cdecl expr_toreg(FuncState *param_1,ExpDesc *param_2,uint param_3)
       if (uVar4 == 0) {
         uVar1 = 0;
       }
-      uVar1 = param_1->bcbase[uVar1].ins;
+      uVar1 = fs->bcbase[uVar1].ins;
       if ((1 < (uVar1 & 0xff) - 0xc) && ((uVar1 & 0xff00) != 0xff00)) goto LAB_143816a92;
-      iVar5 = *(ushort *)((longlong)&param_1->bcbase[uVar4].ins + 2) - 0x8000;
+      iVar5 = *(ushort *)((longlong)&fs->bcbase[uVar4].ins + 2) - 0x8000;
     } while ((iVar5 != -1) && (uVar4 = uVar4 + 1 + iVar5, uVar4 != 0xffffffff));
   }
   uVar4 = 0xffffffff;
@@ -808,34 +806,34 @@ void __cdecl expr_toreg(FuncState *param_1,ExpDesc *param_2,uint param_3)
       if (uVar2 == 0) {
         uVar4 = 0;
       }
-      uVar4 = param_1->bcbase[uVar4].ins;
+      uVar4 = fs->bcbase[uVar4].ins;
       if ((1 < (uVar4 & 0xff) - 0xc) && ((uVar4 & 0xff00) != 0xff00)) goto LAB_143816a92;
-      iVar5 = *(ushort *)((longlong)&param_1->bcbase[uVar2].ins + 2) - 0x8000;
+      iVar5 = *(ushort *)((longlong)&fs->bcbase[uVar2].ins + 2) - 0x8000;
       uVar4 = 0xffffffff;
     } while ((iVar5 != -1) && (uVar2 = uVar2 + 1 + iVar5, uVar2 != 0xffffffff));
   }
 LAB_143816afb:
-  uVar2 = param_1->pc;
-  param_1->lasttarget = uVar2;
-  jmp_patchval(param_1,param_2->f,uVar2,param_3,uVar3);
-  jmp_patchval(param_1,param_2->t,uVar2,param_3,uVar4);
+  uVar2 = fs->pc;
+  fs->lasttarget = uVar2;
+  jmp_patchval(fs,e->f,uVar2,reg,uVar3);
+  jmp_patchval(fs,e->t,uVar2,reg,uVar4);
 LAB_143816b3c:
-  param_2->t = 0xffffffff;
-  param_2->f = 0xffffffff;
-  (param_2->u).s.info = param_3;
-  param_2->k = VNONRELOC;
+  e->t = 0xffffffff;
+  e->f = 0xffffffff;
+  (e->u).s.info = reg;
+  e->k = VNONRELOC;
   return;
 LAB_143816a92:
-  if (param_2->k == VJMP) {
+  if (e->k == VJMP) {
     uVar2 = 0xffffffff;
   }
   else {
-    uVar2 = bcemit_jmp(param_1);
+    uVar2 = bcemit_jmp(fs);
   }
-  uVar3 = bcemit_INS(param_1,param_3 << 8 | 0x1002b);
-  bcemit_INS(param_1,param_1->freereg << 8 | 0x80010058);
-  uVar4 = bcemit_INS(param_1,param_3 << 8 | 0x2002b);
-  jmp_tohere(param_1,uVar2);
+  uVar3 = bcemit_INS(fs,reg << 8 | 0x1002b);
+  bcemit_INS(fs,fs->freereg << 8 | 0x80010058);
+  uVar4 = bcemit_INS(fs,reg << 8 | 0x2002b);
+  jmp_tohere(fs,uVar2);
   goto LAB_143816afb;
 }
 
@@ -844,37 +842,37 @@ LAB_143816a92:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_tonextreg(FuncState *param_1,ExpDesc *param_2)
+void __cdecl expr_tonextreg(FuncState *fs,ExpDesc *e)
 
 {
   uint uVar1;
-  uint uVar2;
-  code *pcVar3;
-  int iVar4;
+  uint reg;
+  code *pcVar2;
+  int iVar3;
   
-  expr_discharge(param_1,param_2);
-  if (((param_2->k == VNONRELOC) && (uVar1 = (param_2->u).s.info, param_1->nactvar <= uVar1)) &&
-     (param_1->freereg = param_1->freereg - 1, uVar1 != param_1->freereg)) {
-    iVar4 = CoreAssert_Handler_AssertTypeAssert
+  expr_discharge(fs,e);
+  if (((e->k == VNONRELOC) && (uVar1 = (e->u).s.info, fs->nactvar <= uVar1)) &&
+     (fs->freereg = fs->freereg - 1, uVar1 != fs->freereg)) {
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x18b,"reg == fs->freereg");
-    if (iVar4 != 0) {
-      pcVar3 = (code *)swi(3);
-      (*pcVar3)();
+    if (iVar3 != 0) {
+      pcVar2 = (code *)swi(3);
+      (*pcVar2)();
       return;
     }
   }
-  uVar2 = param_1->freereg;
-  uVar1 = uVar2 + 1;
-  if (param_1->framesize < uVar1) {
+  reg = fs->freereg;
+  uVar1 = reg + 1;
+  if (fs->framesize < uVar1) {
     if (0xf9 < uVar1) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1->ls,LJ_ERR_XSLOTS);
+      err_syntax(fs->ls,LJ_ERR_XSLOTS);
     }
-    param_1->framesize = (uchar)uVar1;
+    fs->framesize = (uchar)uVar1;
   }
-  param_1->freereg = uVar1;
-  expr_toreg(param_1,param_2,uVar2);
+  fs->freereg = uVar1;
+  expr_toreg(fs,e,reg);
   return;
 }
 
@@ -883,24 +881,24 @@ void __cdecl expr_tonextreg(FuncState *param_1,ExpDesc *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-uint __cdecl expr_toanyreg(FuncState *param_1,ExpDesc *param_2)
+uint __cdecl expr_toanyreg(FuncState *fs,ExpDesc *e)
 
 {
-  uint uVar1;
+  uint reg;
   
-  expr_discharge(param_1,param_2);
-  if (param_2->k == VNONRELOC) {
-    uVar1 = (param_2->u).s.info;
-    if (param_2->t == param_2->f) {
-      return uVar1;
+  expr_discharge(fs,e);
+  if (e->k == VNONRELOC) {
+    reg = (e->u).s.info;
+    if (e->t == e->f) {
+      return reg;
     }
-    if (param_1->nactvar <= uVar1) {
-      expr_toreg(param_1,param_2,uVar1);
-      return (param_2->u).s.info;
+    if (fs->nactvar <= reg) {
+      expr_toreg(fs,e,reg);
+      return (e->u).s.info;
     }
   }
-  expr_tonextreg(param_1,param_2);
-  return (param_2->u).s.info;
+  expr_tonextreg(fs,e);
+  return (e->u).s.info;
 }
 
 
@@ -908,29 +906,29 @@ uint __cdecl expr_toanyreg(FuncState *param_1,ExpDesc *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_toval(FuncState *param_1,ExpDesc *param_2)
+void __cdecl expr_toval(FuncState *fs,ExpDesc *e)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = param_2->t;
-  uVar2 = param_2->f;
-  expr_discharge(param_1,param_2);
+  uVar1 = e->t;
+  uVar2 = e->f;
+  expr_discharge(fs,e);
   if (uVar1 == uVar2) {
     return;
   }
-  if (param_2->k == VNONRELOC) {
-    if (param_2->t == param_2->f) {
+  if (e->k == VNONRELOC) {
+    if (e->t == e->f) {
       return;
     }
-    uVar1 = (param_2->u).s.info;
-    if (param_1->nactvar <= uVar1) {
-      expr_toreg(param_1,param_2,uVar1);
+    uVar1 = (e->u).s.info;
+    if (fs->nactvar <= uVar1) {
+      expr_toreg(fs,e,uVar1);
       return;
     }
   }
-  expr_tonextreg(param_1,param_2);
+  expr_tonextreg(fs,e);
   return;
 }
 
@@ -939,7 +937,7 @@ void __cdecl expr_toval(FuncState *param_1,ExpDesc *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl bcemit_store(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
+void __cdecl bcemit_store(FuncState *fs,ExpDesc *var,ExpDesc *e)
 
 {
   uchar *puVar1;
@@ -949,12 +947,12 @@ void __cdecl bcemit_store(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
   uint uVar5;
   uint uVar6;
   
-  EVar2 = param_2->k;
+  EVar2 = var->k;
   if (EVar2 == VLOCAL) {
-    puVar1 = &param_1->ls->vstack[(param_2->u).s.aux].info;
+    puVar1 = &fs->ls->vstack[(var->u).s.aux].info;
     *puVar1 = *puVar1 | 1;
-    if (((param_3->k == VNONRELOC) && (uVar6 = (param_3->u).s.info, param_1->nactvar <= uVar6)) &&
-       ((param_1->freereg = param_1->freereg - 1, uVar6 != param_1->freereg &&
+    if (((e->k == VNONRELOC) && (uVar6 = (e->u).s.info, fs->nactvar <= uVar6)) &&
+       ((fs->freereg = fs->freereg - 1, uVar6 != fs->freereg &&
         (iVar4 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                             ,0x18b,"reg == fs->freereg"), iVar4 != 0)))) {
@@ -962,33 +960,33 @@ void __cdecl bcemit_store(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
       (*pcVar3)();
       return;
     }
-    expr_toreg(param_1,param_3,(param_2->u).s.info);
+    expr_toreg(fs,e,(var->u).s.info);
     return;
   }
   if (EVar2 == VUPVAL) {
-    puVar1 = &param_1->ls->vstack[(param_2->u).s.aux].info;
+    puVar1 = &fs->ls->vstack[(var->u).s.aux].info;
     *puVar1 = *puVar1 | 1;
-    expr_toval(param_1,param_3);
-    EVar2 = param_3->k;
+    expr_toval(fs,e);
+    EVar2 = e->k;
     if ((int)EVar2 < 3) {
-      uVar6 = (EVar2 << 8 | (param_2->u).s.info) << 8 | 0x31;
+      uVar6 = (EVar2 << 8 | (var->u).s.info) << 8 | 0x31;
     }
     else if (EVar2 == VKSTR) {
-      uVar6 = const_str(param_1,param_3);
-      uVar6 = ((param_2->u).s.info | uVar6 << 8) << 8 | 0x2f;
+      uVar6 = const_str(fs,e);
+      uVar6 = ((var->u).s.info | uVar6 << 8) << 8 | 0x2f;
     }
     else if (EVar2 == VKLAST) {
-      uVar6 = const_num(param_1,param_3);
-      uVar6 = ((param_2->u).s.info | uVar6 << 8) << 8 | 0x30;
+      uVar6 = const_num(fs,e);
+      uVar6 = ((var->u).s.info | uVar6 << 8) << 8 | 0x30;
     }
     else {
-      uVar6 = expr_toanyreg(param_1,param_3);
-      uVar6 = (uVar6 << 8 | (param_2->u).s.info) << 8 | 0x2e;
+      uVar6 = expr_toanyreg(fs,e);
+      uVar6 = (uVar6 << 8 | (var->u).s.info) << 8 | 0x2e;
     }
   }
   else if (EVar2 == VGLOBAL) {
-    uVar6 = expr_toanyreg(param_1,param_3);
-    uVar5 = const_str(param_1,param_2);
+    uVar6 = expr_toanyreg(fs,e);
+    uVar5 = const_str(fs,var);
     uVar6 = (uVar5 << 8 | uVar6) << 8 | 0x37;
   }
   else {
@@ -1000,24 +998,24 @@ void __cdecl bcemit_store(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
       (*pcVar3)();
       return;
     }
-    uVar5 = expr_toanyreg(param_1,param_3);
-    uVar6 = (param_2->u).s.aux;
+    uVar5 = expr_toanyreg(fs,e);
+    uVar6 = (var->u).s.aux;
     if ((int)uVar6 < 0) {
-      uVar6 = (((param_2->u).s.info << 8 | ~uVar6) << 8 | uVar5) << 8 | 0x3d;
+      uVar6 = (((var->u).s.info << 8 | ~uVar6) << 8 | uVar5) << 8 | 0x3d;
     }
     else if (uVar6 < 0x100) {
-      if (((param_3->k == VNONRELOC) && (param_1->nactvar <= uVar5)) && (uVar5 <= uVar6)) {
-        bcreg_free(param_1,uVar6);
+      if (((e->k == VNONRELOC) && (fs->nactvar <= uVar5)) && (uVar5 <= uVar6)) {
+        bcreg_free(fs,uVar6);
       }
-      uVar6 = (((param_2->u).s.info << 8 | uVar6) << 8 | uVar5) << 8 | 0x3c;
+      uVar6 = (((var->u).s.info << 8 | uVar6) << 8 | uVar5) << 8 | 0x3c;
     }
     else {
-      uVar6 = (((param_2->u).s.info << 8 | uVar6 - 0x100) << 8 | uVar5) << 8 | 0x3e;
+      uVar6 = (((var->u).s.info << 8 | uVar6 - 0x100) << 8 | uVar5) << 8 | 0x3e;
     }
   }
-  bcemit_INS(param_1,uVar6);
-  if (((param_3->k == VNONRELOC) && (uVar6 = (param_3->u).s.info, param_1->nactvar <= uVar6)) &&
-     ((param_1->freereg = param_1->freereg - 1, uVar6 != param_1->freereg &&
+  bcemit_INS(fs,uVar6);
+  if (((e->k == VNONRELOC) && (uVar6 = (e->u).s.info, fs->nactvar <= uVar6)) &&
+     ((fs->freereg = fs->freereg - 1, uVar6 != fs->freereg &&
       (iVar4 = CoreAssert_Handler_AssertTypeAssert
                          ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                           ,0x18b,"reg == fs->freereg"), iVar4 != 0)))) {
@@ -1033,7 +1031,7 @@ void __cdecl bcemit_store(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl bcemit_method(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
+void __cdecl bcemit_method(FuncState *fs,ExpDesc *e,ExpDesc *key)
 
 {
   uint uVar1;
@@ -1041,23 +1039,23 @@ void __cdecl bcemit_method(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
   int iVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
+  uint reg;
   
-  expr_discharge(param_1,param_2);
-  if (param_2->k == VNONRELOC) {
-    uVar6 = (param_2->u).s.info;
-    if (param_2->t == param_2->f) goto LAB_143813c8e;
-    if (uVar6 < param_1->nactvar) goto LAB_143813c81;
-    expr_toreg(param_1,param_2,uVar6);
+  expr_discharge(fs,e);
+  if (e->k == VNONRELOC) {
+    reg = (e->u).s.info;
+    if (e->t == e->f) goto LAB_143813c8e;
+    if (reg < fs->nactvar) goto LAB_143813c81;
+    expr_toreg(fs,e,reg);
   }
   else {
 LAB_143813c81:
-    expr_tonextreg(param_1,param_2);
+    expr_tonextreg(fs,e);
   }
-  uVar6 = (param_2->u).s.info;
+  reg = (e->u).s.info;
 LAB_143813c8e:
-  if (((param_2->k == VNONRELOC) && (param_1->nactvar <= uVar6)) &&
-     (param_1->freereg = param_1->freereg - 1, uVar6 != param_1->freereg)) {
+  if (((e->k == VNONRELOC) && (fs->nactvar <= reg)) &&
+     (fs->freereg = fs->freereg - 1, reg != fs->freereg)) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x18b,"reg == fs->freereg");
@@ -1067,9 +1065,9 @@ LAB_143813c8e:
       return;
     }
   }
-  uVar1 = param_1->freereg;
-  bcemit_INS(param_1,uVar1 * 0x100 + 0x200 | uVar6 << 0x10 | 0x12);
-  if (param_3->k != VKSTR) {
+  uVar1 = fs->freereg;
+  bcemit_INS(fs,uVar1 * 0x100 + 0x200 | reg << 0x10 | 0x12);
+  if (key->k != VKSTR) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x29a,"((key)->k == VKSTR)");
@@ -1079,7 +1077,7 @@ LAB_143813c8e:
       return;
     }
   }
-  if ((param_3->k != VKSTR) && (param_3->k != VGLOBAL)) {
+  if ((key->k != VKSTR) && (key->k != VGLOBAL)) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0xe4,"((e)->k == VKSTR) || e->k == VGLOBAL");
@@ -1089,74 +1087,74 @@ LAB_143813c8e:
       return;
     }
   }
-  uVar4 = const_gc(param_1,(GCobj *)(param_3->u).sval,0xfffffffb);
+  uVar4 = const_gc(fs,(GCobj *)(key->u).sval,0xfffffffb);
   if (uVar4 < 0x100) {
-    uVar5 = param_1->freereg + 3;
-    if (param_1->framesize < uVar5) {
+    uVar5 = fs->freereg + 3;
+    if (fs->framesize < uVar5) {
       if (0xf9 < uVar5) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(param_1->ls,LJ_ERR_XSLOTS);
+        err_syntax(fs->ls,LJ_ERR_XSLOTS);
       }
-      param_1->framesize = (uchar)uVar5;
+      fs->framesize = (uchar)uVar5;
     }
-    param_1->freereg = uVar5;
-    bcemit_INS(param_1,((uVar6 << 8 | uVar4) << 8 | uVar1) << 8 | 0x39);
+    fs->freereg = uVar5;
+    bcemit_INS(fs,((reg << 8 | uVar4) << 8 | uVar1) << 8 | 0x39);
   }
   else {
-    uVar5 = param_1->freereg + 4;
-    if (param_1->framesize < uVar5) {
+    uVar5 = fs->freereg + 4;
+    if (fs->framesize < uVar5) {
       if (0xf9 < uVar5) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(param_1->ls,LJ_ERR_XSLOTS);
+        err_syntax(fs->ls,LJ_ERR_XSLOTS);
       }
-      param_1->framesize = (uchar)uVar5;
+      fs->framesize = (uchar)uVar5;
     }
-    param_1->freereg = uVar5;
-    bcemit_INS(param_1,uVar1 * 0x100 + 0x300 | uVar4 << 0x10 | 0x27);
-    bcemit_INS(param_1,(uVar1 + 3) * 0x10000 | (uVar6 << 0x10 | uVar1) << 8 | 0x38);
-    param_1->freereg = param_1->freereg - 1;
+    fs->freereg = uVar5;
+    bcemit_INS(fs,uVar1 * 0x100 + 0x300 | uVar4 << 0x10 | 0x27);
+    bcemit_INS(fs,(uVar1 + 3) * 0x10000 | (reg << 0x10 | uVar1) << 8 | 0x38);
+    fs->freereg = fs->freereg - 1;
   }
-  (param_2->u).s.info = uVar1;
-  param_2->k = VNONRELOC;
+  (e->u).s.info = uVar1;
+  e->k = VNONRELOC;
   return;
 }
 
 
 // 143813B40  bcemit_jmp  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:685)
 
-uint __cdecl bcemit_jmp(FuncState *param_1)
+uint __cdecl bcemit_jmp(FuncState *fs)
 
 {
+  uint dest;
+  uint pc;
   uint uVar1;
   uint uVar2;
-  uint uVar3;
-  uint uVar4;
   
-  uVar1 = param_1->jpc;
-  uVar4 = param_1->pc;
-  uVar3 = uVar4 - 1;
-  param_1->jpc = 0xffffffff;
-  if (((int)uVar3 < (int)param_1->lasttarget) || ((char)param_1->bcbase[uVar3].ins != '2')) {
-    uVar3 = bcemit_INS(param_1,param_1->freereg << 8 | 0x7fff0058);
+  dest = fs->jpc;
+  uVar2 = fs->pc;
+  uVar1 = uVar2 - 1;
+  fs->jpc = 0xffffffff;
+  if (((int)uVar1 < (int)fs->lasttarget) || ((char)fs->bcbase[uVar1].ins != '2')) {
+    uVar1 = bcemit_INS(fs,fs->freereg << 8 | 0x7fff0058);
   }
   else {
-    *(undefined2 *)((longlong)&param_1->bcbase[uVar3].ins + 2) = 0x7fff;
-    param_1->lasttarget = uVar4;
+    *(undefined2 *)((longlong)&fs->bcbase[uVar1].ins + 2) = 0x7fff;
+    fs->lasttarget = uVar2;
   }
-  if (uVar1 != 0xffffffff) {
-    if (uVar3 == 0xffffffff) {
-      return uVar1;
+  if (dest != 0xffffffff) {
+    if (uVar1 == 0xffffffff) {
+      return dest;
     }
-    uVar4 = uVar3;
+    uVar2 = uVar1;
     do {
-      uVar2 = uVar4;
-      uVar4 = (uint)*(ushort *)((longlong)&param_1->bcbase[uVar2].ins + 2);
-      if (uVar4 == 0x7fff) break;
-      uVar4 = (uVar4 - 0x7fff) + uVar2;
-    } while (uVar4 != 0xffffffff);
-    jmp_patchins(param_1,uVar2,uVar1);
+      pc = uVar2;
+      uVar2 = (uint)*(ushort *)((longlong)&fs->bcbase[pc].ins + 2);
+      if (uVar2 == 0x7fff) break;
+      uVar2 = (uVar2 - 0x7fff) + pc;
+    } while (uVar2 != 0xffffffff);
+    jmp_patchins(fs,pc,dest);
   }
-  return uVar3;
+  return uVar1;
 }
 
 
@@ -1164,7 +1162,7 @@ uint __cdecl bcemit_jmp(FuncState *param_1)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-uint __cdecl bcemit_branch(FuncState *param_1,ExpDesc *param_2,int param_3)
+uint __cdecl bcemit_branch(FuncState *fs,ExpDesc *e,int cond)
 
 {
   uint uVar1;
@@ -1172,32 +1170,32 @@ uint __cdecl bcemit_branch(FuncState *param_1,ExpDesc *param_2,int param_3)
   uint uVar3;
   int iVar4;
   
-  if (param_2->k == VRELOCABLE) {
-    uVar3 = (param_2->u).s.info;
-    uVar1 = param_1->bcbase[uVar3].ins;
+  if (e->k == VRELOCABLE) {
+    uVar3 = (e->u).s.info;
+    uVar1 = fs->bcbase[uVar3].ins;
     if ((char)uVar1 == '\x13') {
-      param_1->bcbase[uVar3].ins = (param_3 != 0) + 0xe | uVar1 & 0xffff0000;
-      uVar3 = bcemit_jmp(param_1);
+      fs->bcbase[uVar3].ins = (cond != 0) + 0xe | uVar1 & 0xffff0000;
+      uVar3 = bcemit_jmp(fs);
       return uVar3;
     }
   }
-  else if (param_2->k == VNONRELOC) goto LAB_1438136e2;
-  uVar1 = param_1->freereg;
+  else if (e->k == VNONRELOC) goto LAB_1438136e2;
+  uVar1 = fs->freereg;
   uVar3 = uVar1 + 1;
-  if (param_1->framesize < uVar3) {
+  if (fs->framesize < uVar3) {
     if (0xf9 < uVar3) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1->ls,LJ_ERR_XSLOTS);
+      err_syntax(fs->ls,LJ_ERR_XSLOTS);
     }
-    param_1->framesize = (uchar)uVar3;
+    fs->framesize = (uchar)uVar3;
   }
-  param_1->freereg = uVar3;
-  expr_toreg_nobranch(param_1,param_2,uVar1);
+  fs->freereg = uVar3;
+  expr_toreg_nobranch(fs,e,uVar1);
 LAB_1438136e2:
-  bcemit_INS(param_1,0xd - (param_3 != 0) | (param_2->u).s.info << 0x10 | 0xff00);
-  uVar3 = bcemit_jmp(param_1);
-  if (((param_2->k == VNONRELOC) && (uVar1 = (param_2->u).s.info, param_1->nactvar <= uVar1)) &&
-     (param_1->freereg = param_1->freereg - 1, uVar1 != param_1->freereg)) {
+  bcemit_INS(fs,0xd - (cond != 0) | (e->u).s.info << 0x10 | 0xff00);
+  uVar3 = bcemit_jmp(fs);
+  if (((e->k == VNONRELOC) && (uVar1 = (e->u).s.info, fs->nactvar <= uVar1)) &&
+     (fs->freereg = fs->freereg - 1, uVar1 != fs->freereg)) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x18b,"reg == fs->freereg");
@@ -1215,48 +1213,48 @@ LAB_1438136e2:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl bcemit_branch_t(FuncState *param_1,ExpDesc *param_2)
+void __cdecl bcemit_branch_t(FuncState *fs,ExpDesc *e)
 
 {
   ExpKind EVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
+  uint pc;
   
-  expr_discharge(param_1,param_2);
-  EVar1 = param_2->k;
+  expr_discharge(fs,e);
+  EVar1 = e->k;
   if (EVar1 - VKTRUE < 3) {
     uVar2 = 0xffffffff;
   }
   else if (EVar1 == VJMP) {
-    uVar2 = (param_2->u).s.info - 1;
-    *(byte *)&param_1->bcbase[uVar2].ins = (byte)param_1->bcbase[uVar2].ins ^ 1;
-    uVar2 = (param_2->u).s.info;
+    uVar2 = (e->u).s.info - 1;
+    *(byte *)&fs->bcbase[uVar2].ins = (byte)fs->bcbase[uVar2].ins ^ 1;
+    uVar2 = (e->u).s.info;
   }
   else if (EVar1 < VKTRUE) {
-    expr_toreg_nobranch(param_1,param_2,0xff);
-    uVar2 = bcemit_jmp(param_1);
+    expr_toreg_nobranch(fs,e,0xff);
+    uVar2 = bcemit_jmp(fs);
   }
   else {
-    uVar2 = bcemit_branch(param_1,param_2,0);
+    uVar2 = bcemit_branch(fs,e,0);
   }
   if (uVar2 != 0xffffffff) {
-    if (param_2->f == 0xffffffff) {
-      param_2->f = uVar2;
+    if (e->f == 0xffffffff) {
+      e->f = uVar2;
     }
     else {
-      uVar3 = param_2->f;
+      uVar3 = e->f;
       do {
-        uVar4 = uVar3;
-        uVar3 = (uint)*(ushort *)((longlong)&param_1->bcbase[uVar4].ins + 2);
+        pc = uVar3;
+        uVar3 = (uint)*(ushort *)((longlong)&fs->bcbase[pc].ins + 2);
         if (uVar3 == 0x7fff) break;
-        uVar3 = (uVar3 - 0x7fff) + uVar4;
+        uVar3 = (uVar3 - 0x7fff) + pc;
       } while (uVar3 != 0xffffffff);
-      jmp_patchins(param_1,uVar4,uVar2);
+      jmp_patchins(fs,pc,uVar2);
     }
   }
-  jmp_tohere(param_1,param_2->t);
-  param_2->t = 0xffffffff;
+  jmp_tohere(fs,e->t);
+  e->t = 0xffffffff;
   return;
 }
 
@@ -1265,7 +1263,7 @@ void __cdecl bcemit_branch_t(FuncState *param_1,ExpDesc *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl bcemit_arith(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,ExpDesc *param_4)
+void __cdecl bcemit_arith(FuncState *fs,BinOpr opr,ExpDesc *e1,ExpDesc *e2)
 
 {
   code *pcVar1;
@@ -1275,11 +1273,10 @@ void __cdecl bcemit_arith(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
   uint uVar5;
   uint uVar6;
   GCstr *pGVar7;
-  <anonymous_tag_0011E3C4> <Var8;
+  <anonymous_tag_0011E3C4> y;
   
-  if ((((param_3->k == VKLAST) && (param_3->t == param_3->f)) && (param_4->k == VKLAST)) &&
-     (param_4->t == param_4->f)) {
-    if (0xfffffff1 < (uint)((int)(param_4->u).s.aux >> 0xf)) {
+  if ((((e1->k == VKLAST) && (e1->t == e1->f)) && (e2->k == VKLAST)) && (e2->t == e2->f)) {
+    if (0xfffffff1 < (uint)((int)(e2->u).s.aux >> 0xf)) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x3ca,"(((uint32_t)((o)->it64 >> 47)) < (~13u))");
@@ -1289,8 +1286,8 @@ void __cdecl bcemit_arith(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
         return;
       }
     }
-    <Var8 = param_4->u;
-    if (0xfffffff1 < (uint)((int)(param_3->u).s.aux >> 0xf)) {
+    y = e2->u;
+    if (0xfffffff1 < (uint)((int)(e1->u).s.aux >> 0xf)) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x3ca,"(((uint32_t)((o)->it64 >> 47)) < (~13u))");
@@ -1300,29 +1297,29 @@ void __cdecl bcemit_arith(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
         return;
       }
     }
-    pGVar7 = (GCstr *)lj_vm_foldarith(param_3->u,<Var8.sval,param_2);
+    pGVar7 = (GCstr *)lj_vm_foldarith(e1->u,y.sval,opr);
     if (pGVar7 != (GCstr *)0x8000000000000000) {
-      (param_3->u).sval = pGVar7;
+      (e1->u).sval = pGVar7;
       return;
     }
   }
-  if (param_2 == OPR_POW) {
+  if (opr == OPR_POW) {
     uVar5 = 0x25;
-    uVar3 = expr_toanyreg(param_1,param_4);
+    uVar3 = expr_toanyreg(fs,e2);
   }
   else {
-    uVar5 = param_2 + 0x20;
-    expr_toval(param_1,param_4);
-    if (param_4->k == VKLAST) {
-      uVar3 = const_num(param_1,param_4);
+    uVar5 = opr + 0x20;
+    expr_toval(fs,e2);
+    if (e2->k == VKLAST) {
+      uVar3 = const_num(fs,e2);
       if (0xff < uVar3) goto LAB_143813281;
-      uVar5 = param_2 + 0x16;
+      uVar5 = opr + 0x16;
     }
     else {
 LAB_143813281:
-      uVar3 = expr_toanyreg(param_1,param_4);
+      uVar3 = expr_toanyreg(fs,e2);
     }
-    if ((param_3->k - VKLAST & 0xfffffff7) != 0) {
+    if ((e1->k - VKLAST & 0xfffffff7) != 0) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0x326,"((e1)->k == VKNUM) || e1->k == VNONRELOC");
@@ -1332,28 +1329,28 @@ LAB_143813281:
         return;
       }
     }
-    expr_toval(param_1,param_3);
-    if ((param_3->k == VKLAST) && (param_4->k != VKLAST)) {
-      uVar6 = const_num(param_1,param_3);
+    expr_toval(fs,e1);
+    if ((e1->k == VKLAST) && (e2->k != VKLAST)) {
+      uVar6 = const_num(fs,e1);
       if (uVar6 < 0x100) {
         uVar5 = uVar5 - 5;
         goto LAB_14381320b;
       }
     }
   }
-  uVar4 = expr_toanyreg(param_1,param_3);
+  uVar4 = expr_toanyreg(fs,e1);
   uVar6 = uVar3;
   uVar3 = uVar4;
 LAB_14381320b:
-  if ((param_3->k == VNONRELOC) && (param_1->nactvar <= (param_3->u).s.info)) {
-    param_1->freereg = param_1->freereg - 1;
+  if ((e1->k == VNONRELOC) && (fs->nactvar <= (e1->u).s.info)) {
+    fs->freereg = fs->freereg - 1;
   }
-  if ((param_4->k == VNONRELOC) && (param_1->nactvar <= (param_4->u).s.info)) {
-    param_1->freereg = param_1->freereg - 1;
+  if ((e2->k == VNONRELOC) && (fs->nactvar <= (e2->u).s.info)) {
+    fs->freereg = fs->freereg - 1;
   }
-  uVar5 = bcemit_INS(param_1,(uVar3 << 8 | uVar6) << 0x10 | uVar5);
-  (param_3->u).s.info = uVar5;
-  param_3->k = VRELOCABLE;
+  uVar5 = bcemit_INS(fs,(uVar3 << 8 | uVar6) << 0x10 | uVar5);
+  (e1->u).s.info = uVar5;
+  e1->k = VRELOCABLE;
   return;
 }
 
@@ -1362,88 +1359,88 @@ LAB_14381320b:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl bcemit_comp(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,ExpDesc *param_4)
+void __cdecl bcemit_comp(FuncState *fs,BinOpr opr,ExpDesc *e1,ExpDesc *e2)
 
 {
   ExpKind EVar1;
   uint uVar2;
   uint uVar3;
-  ExpDesc *pEVar4;
-  ExpDesc *pEVar5;
-  uint uVar6;
+  ExpDesc *e;
+  ExpDesc *e_00;
+  uint uVar4;
   
-  expr_toval(param_1,param_3);
-  if (param_2 - OPR_NE < 2) {
-    uVar3 = (uint)(param_2 != OPR_EQ);
-    uVar6 = uVar3 + 4;
-    pEVar4 = param_3;
-    pEVar5 = param_4;
-    if (4 < (int)param_3->k) {
-      pEVar4 = param_4;
-      pEVar5 = param_3;
+  expr_toval(fs,e1);
+  if (opr - OPR_NE < 2) {
+    uVar3 = (uint)(opr != OPR_EQ);
+    uVar4 = uVar3 + 4;
+    e = e1;
+    e_00 = e2;
+    if (4 < (int)e1->k) {
+      e = e2;
+      e_00 = e1;
     }
-    expr_discharge(param_1,pEVar5);
-    if (pEVar5->k == VNONRELOC) {
-      uVar2 = (pEVar5->u).s.info;
-      if (pEVar5->t != pEVar5->f) {
-        if (uVar2 < param_1->nactvar) goto LAB_1438139bf;
-        expr_toreg(param_1,pEVar5,uVar2);
+    expr_discharge(fs,e_00);
+    if (e_00->k == VNONRELOC) {
+      uVar2 = (e_00->u).s.info;
+      if (e_00->t != e_00->f) {
+        if (uVar2 < fs->nactvar) goto LAB_1438139bf;
+        expr_toreg(fs,e_00,uVar2);
         goto LAB_1438139ca;
       }
     }
     else {
 LAB_1438139bf:
-      expr_tonextreg(param_1,pEVar5);
+      expr_tonextreg(fs,e_00);
 LAB_1438139ca:
-      uVar2 = (pEVar5->u).s.info;
+      uVar2 = (e_00->u).s.info;
     }
-    expr_toval(param_1,pEVar4);
-    EVar1 = pEVar4->k;
+    expr_toval(fs,e);
+    EVar1 = e->k;
     if (-1 < (int)EVar1) {
       if ((int)EVar1 < 3) {
-        uVar6 = (EVar1 << 8 | uVar2) << 8 | uVar3 + 10;
+        uVar4 = (EVar1 << 8 | uVar2) << 8 | uVar3 + 10;
         goto LAB_143813a53;
       }
       if (EVar1 == VKSTR) {
-        uVar6 = const_str(param_1,pEVar4);
-        uVar6 = (uVar6 << 8 | uVar2) << 8 | uVar3 + 6;
+        uVar4 = const_str(fs,e);
+        uVar4 = (uVar4 << 8 | uVar2) << 8 | uVar3 + 6;
         goto LAB_143813a53;
       }
       if (EVar1 == VKLAST) {
-        uVar6 = const_num(param_1,pEVar4);
-        uVar6 = (uVar6 << 8 | uVar2) << 8 | uVar3 + 8;
+        uVar4 = const_num(fs,e);
+        uVar4 = (uVar4 << 8 | uVar2) << 8 | uVar3 + 8;
         goto LAB_143813a53;
       }
     }
-    uVar3 = expr_toanyreg(param_1,pEVar4);
+    uVar3 = expr_toanyreg(fs,e);
     uVar3 = uVar3 << 8;
   }
   else {
-    uVar6 = param_2 - OPR_LT;
-    pEVar4 = param_4;
-    pEVar5 = param_3;
-    if ((uVar6 & 1) != 0) {
-      uVar6 = uVar6 ^ 3;
-      expr_toval(param_1,param_4);
-      pEVar4 = param_3;
-      pEVar5 = param_4;
+    uVar4 = opr - OPR_LT;
+    e = e2;
+    e_00 = e1;
+    if ((uVar4 & 1) != 0) {
+      uVar4 = uVar4 ^ 3;
+      expr_toval(fs,e2);
+      e = e1;
+      e_00 = e2;
     }
-    uVar2 = expr_toanyreg(param_1,pEVar4);
-    uVar3 = expr_toanyreg(param_1,pEVar5);
+    uVar2 = expr_toanyreg(fs,e);
+    uVar3 = expr_toanyreg(fs,e_00);
     uVar2 = uVar2 << 8;
   }
-  uVar6 = (uVar3 | uVar2) << 8 | uVar6;
+  uVar4 = (uVar3 | uVar2) << 8 | uVar4;
 LAB_143813a53:
-  if ((pEVar5->k == VNONRELOC) && (param_1->nactvar <= (pEVar5->u).s.info)) {
-    param_1->freereg = param_1->freereg - 1;
+  if ((e_00->k == VNONRELOC) && (fs->nactvar <= (e_00->u).s.info)) {
+    fs->freereg = fs->freereg - 1;
   }
-  if ((pEVar4->k == VNONRELOC) && (param_1->nactvar <= (pEVar4->u).s.info)) {
-    param_1->freereg = param_1->freereg - 1;
+  if ((e->k == VNONRELOC) && (fs->nactvar <= (e->u).s.info)) {
+    fs->freereg = fs->freereg - 1;
   }
-  bcemit_INS(param_1,uVar6);
-  uVar6 = bcemit_jmp(param_1);
-  (param_3->u).s.info = uVar6;
-  param_3->k = VJMP;
+  bcemit_INS(fs,uVar4);
+  uVar4 = bcemit_jmp(fs);
+  (e1->u).s.info = uVar4;
+  e1->k = VJMP;
   return;
 }
 
@@ -1452,7 +1449,7 @@ LAB_143813a53:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl bcemit_binop(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,ExpDesc *param_4)
+void __cdecl bcemit_binop(FuncState *fs,BinOpr op,ExpDesc *e1,ExpDesc *e2)
 
 {
   code *pcVar1;
@@ -1461,14 +1458,14 @@ void __cdecl bcemit_binop(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
   int iVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
+  uint pc;
   
-  if ((int)param_2 < 6) {
-    bcemit_arith(param_1,param_2,param_3,param_4);
+  if ((int)op < 6) {
+    bcemit_arith(fs,op,e1,e2);
   }
   else {
-    if (param_2 == OPR_AND) {
-      if ((param_3->t != 0xffffffff) &&
+    if (op == OPR_AND) {
+      if ((e1->t != 0xffffffff) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x37b,"e1->t == (~(BCPos)0)"), iVar4 != 0)) {
@@ -1476,28 +1473,28 @@ void __cdecl bcemit_binop(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
         (*pcVar1)();
         return;
       }
-      expr_discharge(param_1,param_4);
-      uVar5 = param_3->f;
+      expr_discharge(fs,e2);
+      uVar5 = e1->f;
       if (uVar5 != 0xffffffff) {
-        if (param_4->f == 0xffffffff) {
-          param_4->f = uVar5;
+        if (e2->f == 0xffffffff) {
+          e2->f = uVar5;
         }
         else {
-          uVar6 = param_4->f;
+          uVar6 = e2->f;
           do {
-            uVar7 = uVar6;
-            uVar6 = (uint)*(ushort *)((longlong)&param_1->bcbase[uVar7].ins + 2);
+            pc = uVar6;
+            uVar6 = (uint)*(ushort *)((longlong)&fs->bcbase[pc].ins + 2);
             if (uVar6 == 0x7fff) break;
-            uVar6 = (uVar6 - 0x7fff) + uVar7;
+            uVar6 = (uVar6 - 0x7fff) + pc;
           } while (uVar6 != 0xffffffff);
-          jmp_patchins(param_1,uVar7,uVar5);
+          jmp_patchins(fs,pc,uVar5);
         }
       }
     }
     else {
-      if (param_2 != OPR_OR) {
-        if (param_2 != OPR_CONCAT) {
-          if ((5 < param_2 - OPR_NE) &&
+      if (op != OPR_OR) {
+        if (op != OPR_CONCAT) {
+          if ((5 < op - OPR_NE) &&
              (iVar4 = CoreAssert_Handler_AssertTypeAssert
                                 ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                                  ,0x394,
@@ -1507,13 +1504,12 @@ void __cdecl bcemit_binop(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
             (*pcVar1)();
             return;
           }
-          bcemit_comp(param_1,param_2,param_3,param_4);
+          bcemit_comp(fs,op,e1,e2);
           return;
         }
-        expr_toval(param_1,param_4);
-        if ((param_4->k == VRELOCABLE) &&
-           (uVar5 = param_1->bcbase[(param_4->u).s.info].ins, (char)uVar5 == '&')) {
-          if (((param_3->u).s.info != (uVar5 >> 0x18) - 1) &&
+        expr_toval(fs,e2);
+        if ((e2->k == VRELOCABLE) && (uVar5 = fs->bcbase[(e2->u).s.info].ins, (char)uVar5 == '&')) {
+          if (((e1->u).s.info != (uVar5 >> 0x18) - 1) &&
              (iVar4 = CoreAssert_Handler_AssertTypeAssert
                                 ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                                  ,0x387,
@@ -1523,22 +1519,21 @@ void __cdecl bcemit_binop(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
             (*pcVar1)();
             return;
           }
-          expr_free(param_1,param_3);
-          *(undefined1 *)((longlong)&param_1->bcbase[(param_4->u).s.info].ins + 3) =
-               *(undefined1 *)&param_3->u;
-          (param_3->u).s.info = (param_4->u).s.info;
-          param_3->k = VRELOCABLE;
+          expr_free(fs,e1);
+          *(undefined1 *)((longlong)&fs->bcbase[(e2->u).s.info].ins + 3) = *(undefined1 *)&e1->u;
+          (e1->u).s.info = (e2->u).s.info;
+          e1->k = VRELOCABLE;
           return;
         }
-        expr_tonextreg(param_1,param_4);
-        expr_free(param_1,param_4);
-        expr_free(param_1,param_3);
-        uVar5 = bcemit_INS(param_1,((param_3->u).s.info << 8 | (param_4->u).s.info) << 0x10 | 0x26);
-        (param_3->u).s.info = uVar5;
-        param_3->k = VRELOCABLE;
+        expr_tonextreg(fs,e2);
+        expr_free(fs,e2);
+        expr_free(fs,e1);
+        uVar5 = bcemit_INS(fs,((e1->u).s.info << 8 | (e2->u).s.info) << 0x10 | 0x26);
+        (e1->u).s.info = uVar5;
+        e1->k = VRELOCABLE;
         return;
       }
-      if ((param_3->f != 0xffffffff) &&
+      if ((e1->f != 0xffffffff) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x380,"e1->f == (~(BCPos)0)"), iVar4 != 0)) {
@@ -1546,17 +1541,17 @@ void __cdecl bcemit_binop(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
         (*pcVar1)();
         return;
       }
-      expr_discharge(param_1,param_4);
-      jmp_append(param_1,&param_4->t,param_3->t);
+      expr_discharge(fs,e2);
+      jmp_append(fs,&e2->t,e1->t);
     }
-    EVar2 = param_4->k;
-    uVar5 = param_4->t;
-    param_3->u = param_4->u;
-    param_3->k = EVar2;
-    param_3->t = uVar5;
-    uVar3 = *(undefined4 *)&param_4->field_0x14;
-    param_3->f = param_4->f;
-    *(undefined4 *)&param_3->field_0x14 = uVar3;
+    EVar2 = e2->k;
+    uVar5 = e2->t;
+    e1->u = e2->u;
+    e1->k = EVar2;
+    e1->t = uVar5;
+    uVar3 = *(undefined4 *)&e2->field_0x14;
+    e1->f = e2->f;
+    *(undefined4 *)&e1->field_0x14 = uVar3;
   }
   return;
 }
@@ -1566,127 +1561,126 @@ void __cdecl bcemit_binop(FuncState *param_1,BinOpr param_2,ExpDesc *param_3,Exp
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl bcemit_unop(FuncState *param_1,BCOp param_2,ExpDesc *param_3)
+void __cdecl bcemit_unop(FuncState *fs,BCOp op,ExpDesc *e)
 
 {
-  uint uVar1;
-  ExpKind EVar2;
-  code *pcVar3;
-  uint uVar4;
-  int iVar5;
+  uint list;
+  ExpKind EVar1;
+  code *pcVar2;
+  uint uVar3;
+  int iVar4;
   
-  if (param_2 == BC_NOT) {
-    uVar4 = param_3->f;
-    uVar1 = param_3->t;
-    param_3->f = uVar1;
-    param_3->t = uVar4;
-    jmp_dropval(param_1,uVar1);
-    jmp_dropval(param_1,param_3->t);
-    expr_discharge(param_1,param_3);
-    EVar2 = param_3->k;
-    if (EVar2 < VKTRUE) {
-      param_3->k = VKTRUE;
+  if (op == BC_NOT) {
+    uVar3 = e->f;
+    list = e->t;
+    e->f = list;
+    e->t = uVar3;
+    jmp_dropval(fs,list);
+    jmp_dropval(fs,e->t);
+    expr_discharge(fs,e);
+    EVar1 = e->k;
+    if (EVar1 < VKTRUE) {
+      e->k = VKTRUE;
       return;
     }
-    if ((int)EVar2 < 5) {
-      param_3->k = VKFALSE;
+    if ((int)EVar1 < 5) {
+      e->k = VKFALSE;
       return;
     }
-    if (EVar2 == VJMP) {
-      uVar4 = (param_3->u).s.info - 1;
-      *(byte *)&param_1->bcbase[uVar4].ins = (byte)param_1->bcbase[uVar4].ins ^ 1;
+    if (EVar1 == VJMP) {
+      uVar3 = (e->u).s.info - 1;
+      *(byte *)&fs->bcbase[uVar3].ins = (byte)fs->bcbase[uVar3].ins ^ 1;
       return;
     }
-    if (EVar2 == VRELOCABLE) {
-      bcreg_reserve(param_1,1);
-      *(char *)((longlong)&param_1->bcbase[(param_3->u).s.info].ins + 1) =
-           (char)param_1->freereg + -1;
-      uVar4 = param_1->freereg;
-      param_3->k = VNONRELOC;
-      (param_3->u).s.info = uVar4 - 1;
+    if (EVar1 == VRELOCABLE) {
+      bcreg_reserve(fs,1);
+      *(char *)((longlong)&fs->bcbase[(e->u).s.info].ins + 1) = (char)fs->freereg + -1;
+      uVar3 = fs->freereg;
+      e->k = VNONRELOC;
+      (e->u).s.info = uVar3 - 1;
     }
-    else if (EVar2 != VNONRELOC) {
-      iVar5 = CoreAssert_Handler_AssertTypeAssert
+    else if (EVar1 != VNONRELOC) {
+      iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0x3b1,"e->k == VNONRELOC");
-      if (iVar5 != 0) {
-        pcVar3 = (code *)swi(3);
-        (*pcVar3)();
+      if (iVar4 != 0) {
+        pcVar2 = (code *)swi(3);
+        (*pcVar2)();
         return;
       }
     }
   }
   else {
-    if (1 < param_2 - BC_UNM) {
-      iVar5 = CoreAssert_Handler_AssertTypeAssert
+    if (1 < op - BC_UNM) {
+      iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0x3b4,"op == BC_UNM || op == BC_LEN");
-      if (iVar5 != 0) {
-        pcVar3 = (code *)swi(3);
-        (*pcVar3)();
+      if (iVar4 != 0) {
+        pcVar2 = (code *)swi(3);
+        (*pcVar2)();
         return;
       }
     }
-    if (((param_2 == BC_UNM) && (param_3->t == param_3->f)) && (param_3->k == VKLAST)) {
-      iVar5 = expr_numiszero(param_3);
-      if (iVar5 == 0) {
-        if (param_3->k != VKLAST) {
-          iVar5 = CoreAssert_Handler_AssertTypeAssert
+    if (((op == BC_UNM) && (e->t == e->f)) && (e->k == VKLAST)) {
+      iVar4 = expr_numiszero(e);
+      if (iVar4 == 0) {
+        if (e->k != VKLAST) {
+          iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x3c2,"(((e))->k == VKNUM)");
-          if (iVar5 != 0) {
-            pcVar3 = (code *)swi(3);
-            (*pcVar3)();
+          if (iVar4 != 0) {
+            pcVar2 = (code *)swi(3);
+            (*pcVar2)();
             return;
           }
         }
-        (param_3->u).sval = (GCstr *)((ulonglong)(param_3->u).sval ^ 0x8000000000000000);
+        (e->u).sval = (GCstr *)((ulonglong)(e->u).sval ^ 0x8000000000000000);
         return;
       }
     }
-    expr_toanyreg(param_1,param_3);
+    expr_toanyreg(fs,e);
   }
-  if (((param_3->k == VNONRELOC) && (uVar4 = (param_3->u).s.info, param_1->nactvar <= uVar4)) &&
-     (param_1->freereg = param_1->freereg - 1, uVar4 != param_1->freereg)) {
-    iVar5 = CoreAssert_Handler_AssertTypeAssert
+  if (((e->k == VNONRELOC) && (uVar3 = (e->u).s.info, fs->nactvar <= uVar3)) &&
+     (fs->freereg = fs->freereg - 1, uVar3 != fs->freereg)) {
+    iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x18b,"reg == fs->freereg");
-    if (iVar5 != 0) {
-      pcVar3 = (code *)swi(3);
-      (*pcVar3)();
+    if (iVar4 != 0) {
+      pcVar2 = (code *)swi(3);
+      (*pcVar2)();
       return;
     }
   }
-  uVar4 = bcemit_INS(param_1,(param_3->u).s.info << 0x10 | param_2);
-  (param_3->u).s.info = uVar4;
-  param_3->k = VRELOCABLE;
+  uVar3 = bcemit_INS(fs,(e->u).s.info << 0x10 | op);
+  (e->u).s.info = uVar3;
+  e->k = VRELOCABLE;
   return;
 }
 
 
 // 143818750  lex_match  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1005)
 
-void __cdecl lex_match(LexState *param_1,int param_2,int param_3,int param_4)
+void __cdecl lex_match(LexState *ls,int what,int who,int line)
 
 {
-  if (param_1->tok == param_2) {
-    lj_lex_next(param_1);
+  if (ls->tok == what) {
+    lj_lex_next(ls);
     return;
   }
-  if (param_4 != param_1->linenumber) {
-    lj_lex_token2str(param_1,param_2);
-    lj_lex_token2str(param_1,param_3);
+  if (line != ls->linenumber) {
+    lj_lex_token2str(ls,what);
+    lj_lex_token2str(ls,who);
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+    lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
   }
                     /* WARNING: Subroutine does not return */
-  err_token(param_1,param_2);
+  err_token(ls,what);
 }
 
 
 // 1438187F0  lex_str  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1019)
 
-GCstr * __cdecl lex_str(LexState *param_1)
+GCstr * __cdecl lex_str(LexState *ls)
 
 {
   ulonglong uVar1;
@@ -1694,11 +1688,11 @@ GCstr * __cdecl lex_str(LexState *param_1)
   int iVar3;
   GCstr *pGVar4;
   
-  if ((param_1->tok != 0x11f) && (param_1->tok != 0x10a)) {
+  if ((ls->tok != 0x11f) && (ls->tok != 0x10a)) {
                     /* WARNING: Subroutine does not return */
-    err_token(param_1,0x11f);
+    err_token(ls,0x11f);
   }
-  if ((int)(param_1->tokval)._s_4.it >> 0xf != -5) {
+  if ((int)(ls->tokval)._s_4.it >> 0xf != -5) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x3ff,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))");
@@ -1708,58 +1702,58 @@ GCstr * __cdecl lex_str(LexState *param_1)
       return pGVar4;
     }
   }
-  uVar1 = (param_1->tokval).u64;
-  lj_lex_next(param_1);
+  uVar1 = (ls->tokval).u64;
+  lj_lex_next(ls);
   return (GCstr *)(uVar1 & 0x7fffffffffff);
 }
 
 
 // 14381BF30  var_new  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1034)
 
-void __cdecl var_new(LexState *param_1,uint param_2,GCstr *param_3)
+void __cdecl var_new(LexState *ls,uint n,GCstr *name)
 
 {
   uint uVar1;
   uint uVar2;
-  FuncState *pFVar3;
-  code *pcVar4;
-  int iVar5;
-  VarInfo *pVVar6;
-  TValue *pTVar7;
+  FuncState *fs;
+  code *pcVar3;
+  int iVar4;
+  VarInfo *pVVar5;
+  TValue *pTVar6;
   
-  pFVar3 = param_1->fs;
-  uVar1 = param_1->vtop;
-  if (199 < pFVar3->nactvar + param_2) {
+  fs = ls->fs;
+  uVar1 = ls->vtop;
+  if (199 < fs->nactvar + n) {
                     /* WARNING: Subroutine does not return */
-    err_limit(pFVar3,200,"local variables");
+    err_limit(fs,200,"local variables");
   }
-  uVar2 = param_1->sizevstack;
+  uVar2 = ls->sizevstack;
   if (uVar2 <= uVar1) {
     if (0xffc3 < uVar2) {
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,0,LJ_ERR_XLIMC);
+      lj_lex_error(ls,0,LJ_ERR_XLIMC);
     }
-    pVVar6 = lj_mem_grow(param_1->L,param_1->vstack,&param_1->sizevstack,0xffc4,0x18);
-    param_1->vstack = pVVar6;
+    pVVar5 = lj_mem_grow(ls->L,ls->vstack,&ls->sizevstack,0xffc4,0x18);
+    ls->vstack = pVVar5;
   }
-  if ((GCstr *)0x6 < param_3) {
-    pTVar7 = lj_tab_getstr(pFVar3->kt,param_3);
-    if (pTVar7 == (TValue *)0x0) {
-      iVar5 = CoreAssert_Handler_AssertTypeAssert
+  if ((GCstr *)0x6 < name) {
+    pTVar6 = lj_tab_getstr(fs->kt,name);
+    if (pTVar6 == (TValue *)0x0) {
+      iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0x414,
                          "(uintptr_t)name < VARNAME__MAX || lj_tab_getstr(fs->kt, name) != ((void *)0)"
                         );
-      if (iVar5 != 0) {
-        pcVar4 = (code *)swi(3);
-        (*pcVar4)();
+      if (iVar4 != 0) {
+        pcVar3 = (code *)swi(3);
+        (*pcVar3)();
         return;
       }
     }
   }
-  param_1->vstack[uVar1].name.gcptr64 = (ulong64)param_3;
-  pFVar3->varmap[pFVar3->nactvar + param_2] = (ushort)uVar1;
-  param_1->vtop = uVar1 + 1;
+  ls->vstack[uVar1].name.gcptr64 = (ulong64)name;
+  fs->varmap[fs->nactvar + n] = (ushort)uVar1;
+  ls->vtop = uVar1 + 1;
   return;
 }
 
@@ -1768,7 +1762,7 @@ void __cdecl var_new(LexState *param_1,uint param_2,GCstr *param_3)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-uint __cdecl var_lookup_(FuncState *param_1,GCstr *param_2,ExpDesc *param_3,int param_4)
+uint __cdecl var_lookup_(FuncState *fs,GCstr *name,ExpDesc *e,int first)
 
 {
   byte bVar1;
@@ -1781,37 +1775,37 @@ uint __cdecl var_lookup_(FuncState *param_1,GCstr *param_2,ExpDesc *param_3,int 
   longlong lVar8;
   uint uVar9;
   
-  if (param_1 == (FuncState *)0x0) {
-    param_3->k = VGLOBAL;
-    param_3->t = 0xffffffff;
-    param_3->f = 0xffffffff;
-    (param_3->u).sval = param_2;
+  if (fs == (FuncState *)0x0) {
+    e->k = VGLOBAL;
+    e->t = 0xffffffff;
+    e->f = 0xffffffff;
+    (e->u).sval = name;
   }
   else {
-    uVar9 = param_1->nactvar - 1;
+    uVar9 = fs->nactvar - 1;
     if (-1 < (int)uVar9) {
       lVar8 = (longlong)(int)uVar9;
-      puVar7 = param_1->varmap + lVar8;
+      puVar7 = fs->varmap + lVar8;
       do {
-        if (param_2 == (GCstr *)param_1->ls->vstack[*puVar7].name.gcptr64) {
+        if (name == (GCstr *)fs->ls->vstack[*puVar7].name.gcptr64) {
           if (-1 < (int)uVar9) {
-            param_3->k = VLOCAL;
-            (param_3->u).s.info = uVar9;
-            param_3->t = 0xffffffff;
-            param_3->f = 0xffffffff;
-            if ((param_4 == 0) && (pFVar6 = param_1->bl, pFVar6 != (FuncScope *)0x0)) {
+            e->k = VLOCAL;
+            (e->u).s.info = uVar9;
+            e->t = 0xffffffff;
+            e->f = 0xffffffff;
+            if ((first == 0) && (pFVar6 = fs->bl, pFVar6 != (FuncScope *)0x0)) {
               while (uVar9 < pFVar6->nactvar) {
                 pFVar6 = pFVar6->prev;
                 if (pFVar6 == (FuncScope *)0x0) {
-                  uVar2 = param_1->varmap[uVar9];
-                  *(uint *)((longlong)&param_3->u + 4) = (uint)uVar2;
+                  uVar2 = fs->varmap[uVar9];
+                  *(uint *)((longlong)&e->u + 4) = (uint)uVar2;
                   return (uint)uVar2;
                 }
               }
               pFVar6->flags = pFVar6->flags | 8;
             }
-            uVar2 = param_1->varmap[uVar9];
-            *(uint *)((longlong)&param_3->u + 4) = (uint)uVar2;
+            uVar2 = fs->varmap[uVar9];
+            *(uint *)((longlong)&e->u + 4) = (uint)uVar2;
             return (uint)uVar2;
           }
           break;
@@ -1821,12 +1815,12 @@ uint __cdecl var_lookup_(FuncState *param_1,GCstr *param_2,ExpDesc *param_3,int 
         lVar8 = lVar8 + -1;
       } while (-1 < lVar8);
     }
-    uVar9 = var_lookup_(param_1->prev,param_2,param_3,0);
+    uVar9 = var_lookup_(fs->prev,name,e,0);
     if (-1 < (int)uVar9) {
-      bVar1 = param_1->nuv;
+      bVar1 = fs->nuv;
       uVar5 = 0;
       if (bVar1 != 0) {
-        puVar7 = param_1->uvmap;
+        puVar7 = fs->uvmap;
         do {
           if (*puVar7 == uVar9) goto LAB_14381be6e;
           uVar5 = uVar5 + 1;
@@ -1835,9 +1829,9 @@ uint __cdecl var_lookup_(FuncState *param_1,GCstr *param_2,ExpDesc *param_3,int 
       }
       if (0x3b < bVar1) {
                     /* WARNING: Subroutine does not return */
-        err_limit(param_1,0x3c,"upvalues");
+        err_limit(fs,0x3c,"upvalues");
       }
-      if ((1 < param_3->k - VLOCAL) &&
+      if ((1 < e->k - VLOCAL) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,1099,"e->k == VLOCAL || e->k == VUPVAL"), iVar4 != 0)) {
@@ -1845,17 +1839,17 @@ uint __cdecl var_lookup_(FuncState *param_1,GCstr *param_2,ExpDesc *param_3,int 
         uVar9 = (*pcVar3)();
         return uVar9;
       }
-      param_1->uvmap[bVar1] = (ushort)uVar9;
+      fs->uvmap[bVar1] = (ushort)uVar9;
       uVar5 = uVar9;
-      if (param_3->k != VLOCAL) {
-        uVar5 = (param_3->u).s.info + 0xffc4;
+      if (e->k != VLOCAL) {
+        uVar5 = (e->u).s.info + 0xffc4;
       }
-      param_1->uvtmp[bVar1] = (ushort)uVar5;
-      param_1->nuv = bVar1 + 1;
+      fs->uvtmp[bVar1] = (ushort)uVar5;
+      fs->nuv = bVar1 + 1;
       uVar5 = (uint)bVar1;
 LAB_14381be6e:
-      (param_3->u).s.info = uVar5 & 0xff;
-      param_3->k = VUPVAL;
+      (e->u).s.info = uVar5 & 0xff;
+      e->k = VUPVAL;
       return uVar9;
     }
   }
@@ -1865,7 +1859,7 @@ LAB_14381be6e:
 
 // 143817F40  gola_new  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1142)
 
-uint __cdecl gola_new(LexState *param_1,GCstr *param_2,uchar param_3,uint param_4)
+uint __cdecl gola_new(LexState *ls,GCstr *name,uchar info,uint pc)
 
 {
   uint uVar1;
@@ -1876,19 +1870,19 @@ uint __cdecl gola_new(LexState *param_1,GCstr *param_2,uchar param_3,uint param_
   VarInfo *pVVar6;
   TValue *pTVar7;
   
-  uVar5 = param_1->vtop;
-  pFVar2 = param_1->fs;
-  uVar1 = param_1->sizevstack;
+  uVar5 = ls->vtop;
+  pFVar2 = ls->fs;
+  uVar1 = ls->sizevstack;
   if (uVar1 <= uVar5) {
     if (0xffc3 < uVar1) {
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,0,LJ_ERR_XLIMC);
+      lj_lex_error(ls,0,LJ_ERR_XLIMC);
     }
-    pVVar6 = lj_mem_grow(param_1->L,param_1->vstack,&param_1->sizevstack,0xffc4,0x18);
-    param_1->vstack = pVVar6;
+    pVVar6 = lj_mem_grow(ls->L,ls->vstack,&ls->sizevstack,0xffc4,0x18);
+    ls->vstack = pVVar6;
   }
-  if (param_2 != (GCstr *)0x1) {
-    pTVar7 = lj_tab_getstr(pFVar2->kt,param_2);
+  if (name != (GCstr *)0x1) {
+    pTVar7 = lj_tab_getstr(pFVar2->kt,name);
     if (pTVar7 == (TValue *)0x0) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
@@ -1902,59 +1896,59 @@ uint __cdecl gola_new(LexState *param_1,GCstr *param_2,uchar param_3,uint param_
       }
     }
   }
-  param_1->vstack[uVar5].name.gcptr64 = (ulong64)param_2;
-  param_1->vstack[uVar5].startpc = param_4;
-  param_1->vstack[uVar5].slot = (uchar)pFVar2->nactvar;
-  param_1->vstack[uVar5].info = param_3;
-  param_1->vtop = uVar5 + 1;
+  ls->vstack[uVar5].name.gcptr64 = (ulong64)name;
+  ls->vstack[uVar5].startpc = pc;
+  ls->vstack[uVar5].slot = (uchar)pFVar2->nactvar;
+  ls->vstack[uVar5].info = info;
+  ls->vtop = uVar5 + 1;
   return uVar5;
 }
 
 
 // 143817C50  gola_close  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1176)
 
-void __cdecl gola_close(LexState *param_1,VarInfo *param_2)
+void __cdecl gola_close(LexState *ls,VarInfo *vg)
 
 {
-  uint uVar1;
-  FuncState *pFVar2;
-  code *pcVar3;
-  int iVar4;
-  uint uVar5;
-  BCInsLine *pBVar6;
+  uint target;
+  FuncState *fs;
+  code *pcVar1;
+  int iVar2;
+  uint uVar3;
+  BCInsLine *pBVar4;
   
-  pFVar2 = param_1->fs;
-  uVar1 = param_2->startpc;
-  pBVar6 = pFVar2->bcbase + uVar1;
-  if ((param_2->info & 2) == 0) {
-    iVar4 = CoreAssert_Handler_AssertTypeAssert
+  fs = ls->fs;
+  target = vg->startpc;
+  pBVar4 = fs->bcbase + target;
+  if ((vg->info & 2) == 0) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x49c,"((vg)->info & 0x02)");
-    if (iVar4 != 0) {
-      pcVar3 = (code *)swi(3);
-      (*pcVar3)();
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  uVar5 = pBVar6->ins & 0xff;
-  if ((uVar5 != 0x58) && (uVar5 != 0x32)) {
-    iVar4 = CoreAssert_Handler_AssertTypeAssert
+  uVar3 = pBVar4->ins & 0xff;
+  if ((uVar3 != 0x58) && (uVar3 != 0x32)) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x49d,"((BCOp)((*ip)&0xff)) == BC_JMP || ((BCOp)((*ip)&0xff)) == BC_UCLO");
-    if (iVar4 != 0) {
-      pcVar3 = (code *)swi(3);
-      (*pcVar3)();
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  *(uchar *)((longlong)&pBVar6->ins + 1) = param_2->slot;
-  if ((char)pBVar6->ins == 'X') {
-    uVar5 = (uint)*(ushort *)((longlong)&pFVar2->bcbase[uVar1].ins + 2);
-    if ((uVar5 != 0x7fff) && (uVar5 = (uVar5 - 0x7fff) + uVar1, uVar5 != 0xffffffff)) {
-      jmp_patch(pFVar2,uVar5,uVar1);
+  *(uchar *)((longlong)&pBVar4->ins + 1) = vg->slot;
+  if ((char)pBVar4->ins == 'X') {
+    uVar3 = (uint)*(ushort *)((longlong)&fs->bcbase[target].ins + 2);
+    if ((uVar3 != 0x7fff) && (uVar3 = (uVar3 - 0x7fff) + target, uVar3 != 0xffffffff)) {
+      jmp_patch(fs,uVar3,target);
     }
-    *(undefined1 *)&pBVar6->ins = 0x32;
-    *(undefined2 *)((longlong)&pBVar6->ins + 2) = 0x7fff;
+    *(undefined1 *)&pBVar4->ins = 0x32;
+    *(undefined2 *)((longlong)&pBVar4->ins + 2) = 0x7fff;
   }
   return;
 }
@@ -1962,106 +1956,106 @@ void __cdecl gola_close(LexState *param_1,VarInfo *param_2)
 
 // 1438180A0  gola_resolve  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1193)
 
-void __cdecl gola_resolve(LexState *param_1,FuncScope *param_2,uint param_3)
+void __cdecl gola_resolve(LexState *ls,FuncScope *bl,uint idx)
 
 {
   VarInfo *pVVar1;
-  uint uVar2;
-  FuncState *pFVar3;
-  VarInfo *pVVar4;
+  uint list;
+  FuncState *fs;
+  VarInfo *pVVar2;
   
-  pVVar4 = param_1->vstack + param_2->vstart;
-  pVVar1 = param_1->vstack + param_3;
+  pVVar2 = ls->vstack + bl->vstart;
+  pVVar1 = ls->vstack + idx;
   do {
-    if (pVVar1 <= pVVar4) {
+    if (pVVar1 <= pVVar2) {
       return;
     }
-    if (((pVVar4->name).gcptr64 == (pVVar1->name).gcptr64) && ((pVVar4->info & 2) != 0)) {
-      pFVar3 = param_1->fs;
-      if (pVVar4->slot < pVVar1->slot) {
-        my_lua_assert((uint)(6 < param_1->vstack[pFVar3->varmap[pVVar4->slot]].name.gcptr64),
+    if (((pVVar2->name).gcptr64 == (pVVar1->name).gcptr64) && ((pVVar2->info & 2) != 0)) {
+      fs = ls->fs;
+      if (pVVar2->slot < pVVar1->slot) {
+        my_lua_assert((uint)(6 < ls->vstack[fs->varmap[pVVar2->slot]].name.gcptr64),
                       "c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                       ,0x4b0,"(uintptr_t)name >= VARNAME__MAX","(uintptr_t)name >= VARNAME__MAX");
-        param_1->linenumber = param_1->fs->bcbase[pVVar4->startpc].line;
-        my_lua_assert((uint)((pVVar4->name).gcptr64 != 1),
+        ls->linenumber = ls->fs->bcbase[pVVar2->startpc].line;
+        my_lua_assert((uint)((pVVar2->name).gcptr64 != 1),
                       "c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                       ,0x4b2,"(&((GCobj *)((vg->name)).gcptr64)->str) != ((GCstr *)(uintptr_t)1)",
                       "(&((GCobj *)((vg->name)).gcptr64)->str) != ((GCstr *)(uintptr_t)1)");
                     /* WARNING: Subroutine does not return */
-        lj_lex_error(param_1,0,LJ_ERR_XGSCOPE);
+        lj_lex_error(ls,0,LJ_ERR_XGSCOPE);
       }
-      uVar2 = pVVar4->startpc;
-      (pVVar4->name).gcptr64 = 0;
-      *(uchar *)((longlong)&pFVar3->bcbase[uVar2].ins + 1) = pVVar1->slot;
-      jmp_patch(pFVar3,uVar2,pVVar1->startpc);
+      list = pVVar2->startpc;
+      (pVVar2->name).gcptr64 = 0;
+      *(uchar *)((longlong)&fs->bcbase[list].ins + 1) = pVVar1->slot;
+      jmp_patch(fs,list,pVVar1->startpc);
     }
-    pVVar4 = pVVar4 + 1;
+    pVVar2 = pVVar2 + 1;
   } while( true );
 }
 
 
 // 143817D80  gola_fixup  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1212)
 
-void __cdecl gola_fixup(LexState *param_1,FuncScope *param_2)
+void __cdecl gola_fixup(LexState *ls,FuncScope *bl)
 
 {
   uchar *puVar1;
   VarInfo *pVVar2;
-  uint uVar3;
-  ulong64 uVar4;
-  FuncState *pFVar5;
-  VarInfo *pVVar6;
-  byte bVar7;
-  VarInfo *pVVar8;
+  uint list;
+  ulong64 uVar3;
+  FuncState *fs;
+  VarInfo *vg;
+  byte bVar4;
+  VarInfo *vg_00;
   
-  pVVar8 = param_1->vstack + param_2->vstart;
-  pVVar2 = param_1->vstack + param_1->vtop;
-  if (pVVar8 < pVVar2) {
+  vg_00 = ls->vstack + bl->vstart;
+  pVVar2 = ls->vstack + ls->vtop;
+  if (vg_00 < pVVar2) {
     do {
-      uVar4 = (pVVar8->name).gcptr64;
-      if (uVar4 != 0) {
-        if ((pVVar8->info & 4) == 0) {
-          if ((pVVar8->info & 2) != 0) {
-            if (param_2->prev == (FuncScope *)0x0) {
-              param_1->linenumber = param_1->fs->bcbase[pVVar8->startpc].line;
-              if (uVar4 == 1) {
+      uVar3 = (vg_00->name).gcptr64;
+      if (uVar3 != 0) {
+        if ((vg_00->info & 4) == 0) {
+          if ((vg_00->info & 2) != 0) {
+            if (bl->prev == (FuncScope *)0x0) {
+              ls->linenumber = ls->fs->bcbase[vg_00->startpc].line;
+              if (uVar3 == 1) {
                     /* WARNING: Subroutine does not return */
-                lj_lex_error(param_1,0,LJ_ERR_XBREAK);
+                lj_lex_error(ls,0,LJ_ERR_XBREAK);
               }
                     /* WARNING: Subroutine does not return */
-              lj_lex_error(param_1,0,LJ_ERR_XLUNDEF);
+              lj_lex_error(ls,0,LJ_ERR_XLUNDEF);
             }
-            bVar7 = 4;
-            if (uVar4 == 1) {
-              bVar7 = 2;
+            bVar4 = 4;
+            if (uVar3 == 1) {
+              bVar4 = 2;
             }
-            puVar1 = &param_2->prev->flags;
-            *puVar1 = *puVar1 | bVar7;
-            pVVar8->slot = param_2->nactvar;
-            if ((param_2->flags & 8) != 0) {
-              gola_close(param_1,pVVar8);
+            puVar1 = &bl->prev->flags;
+            *puVar1 = *puVar1 | bVar4;
+            vg_00->slot = bl->nactvar;
+            if ((bl->flags & 8) != 0) {
+              gola_close(ls,vg_00);
             }
           }
         }
         else {
-          (pVVar8->name).gcptr64 = 0;
-          pVVar6 = pVVar8;
-          while (pVVar6 = pVVar6 + 1, pVVar6 < pVVar2) {
-            if (((pVVar6->name).gcptr64 == uVar4) && ((pVVar6->info & 2) != 0)) {
-              if (((param_2->flags & 8) != 0) && (pVVar8->slot < pVVar6->slot)) {
-                gola_close(param_1,pVVar6);
+          (vg_00->name).gcptr64 = 0;
+          vg = vg_00;
+          while (vg = vg + 1, vg < pVVar2) {
+            if (((vg->name).gcptr64 == uVar3) && ((vg->info & 2) != 0)) {
+              if (((bl->flags & 8) != 0) && (vg_00->slot < vg->slot)) {
+                gola_close(ls,vg);
               }
-              pFVar5 = param_1->fs;
-              uVar3 = pVVar6->startpc;
-              (pVVar6->name).gcptr64 = 0;
-              *(uchar *)((longlong)&pFVar5->bcbase[uVar3].ins + 1) = pVVar8->slot;
-              jmp_patch(pFVar5,uVar3,pVVar8->startpc);
+              fs = ls->fs;
+              list = vg->startpc;
+              (vg->name).gcptr64 = 0;
+              *(uchar *)((longlong)&fs->bcbase[list].ins + 1) = vg_00->slot;
+              jmp_patch(fs,list,vg_00->startpc);
             }
           }
         }
       }
-      pVVar8 = pVVar8 + 1;
-    } while (pVVar8 < pVVar2);
+      vg_00 = vg_00 + 1;
+    } while (vg_00 < pVVar2);
   }
   return;
 }
@@ -2069,61 +2063,61 @@ void __cdecl gola_fixup(LexState *param_1,FuncScope *param_2)
 
 // 143817B00  fscope_end  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1271)
 
-void __cdecl fscope_end(FuncState *param_1)
+void __cdecl fscope_end(FuncState *fs)
 
 {
-  FuncScope *pFVar1;
-  LexState *pLVar2;
-  FuncState *pFVar3;
-  code *pcVar4;
-  int iVar5;
-  uint uVar6;
-  byte bVar7;
+  FuncScope *bl;
+  LexState *ls;
+  FuncState *pFVar1;
+  code *pcVar2;
+  int iVar3;
+  uint idx;
+  byte bVar4;
   
-  pFVar1 = param_1->bl;
-  pLVar2 = param_1->ls;
-  param_1->bl = pFVar1->prev;
-  pFVar3 = pLVar2->fs;
-  bVar7 = pFVar1->nactvar;
-  if ((uint)bVar7 < pFVar3->nactvar) {
+  bl = fs->bl;
+  ls = fs->ls;
+  fs->bl = bl->prev;
+  pFVar1 = ls->fs;
+  bVar4 = bl->nactvar;
+  if ((uint)bVar4 < pFVar1->nactvar) {
     do {
-      pFVar3->nactvar = pFVar3->nactvar - 1;
-      pLVar2->vstack[pFVar3->varmap[pFVar3->nactvar]].endpc = pFVar3->pc;
-    } while ((uint)bVar7 < pFVar3->nactvar);
+      pFVar1->nactvar = pFVar1->nactvar - 1;
+      ls->vstack[pFVar1->varmap[pFVar1->nactvar]].endpc = pFVar1->pc;
+    } while ((uint)bVar4 < pFVar1->nactvar);
   }
-  param_1->freereg = param_1->nactvar;
-  if (((uint)pFVar1->nactvar != param_1->nactvar) &&
-     (iVar5 = CoreAssert_Handler_AssertTypeAssert
+  fs->freereg = fs->nactvar;
+  if (((uint)bl->nactvar != fs->nactvar) &&
+     (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                         ,0x4fd,"bl->nactvar == fs->nactvar"), iVar5 != 0)) {
-    pcVar4 = (code *)swi(3);
-    (*pcVar4)();
+                         ,0x4fd,"bl->nactvar == fs->nactvar"), iVar3 != 0)) {
+    pcVar2 = (code *)swi(3);
+    (*pcVar2)();
     return;
   }
-  bVar7 = pFVar1->flags;
-  if ((bVar7 & 0x18) == 8) {
-    bcemit_INS(param_1,(uint)pFVar1->nactvar << 8 | 0x80000032);
-    bVar7 = pFVar1->flags;
+  bVar4 = bl->flags;
+  if ((bVar4 & 0x18) == 8) {
+    bcemit_INS(fs,(uint)bl->nactvar << 8 | 0x80000032);
+    bVar4 = bl->flags;
   }
-  if ((bVar7 & 2) != 0) {
-    if ((bVar7 & 1) == 0) goto LAB_143817be9;
-    uVar6 = gola_new(pLVar2,(GCstr *)0x1,'\x04',param_1->pc);
-    pLVar2->vtop = uVar6;
-    gola_resolve(pLVar2,pFVar1,uVar6);
-    bVar7 = pFVar1->flags;
+  if ((bVar4 & 2) != 0) {
+    if ((bVar4 & 1) == 0) goto LAB_143817be9;
+    idx = gola_new(ls,(GCstr *)0x1,'\x04',fs->pc);
+    ls->vtop = idx;
+    gola_resolve(ls,bl,idx);
+    bVar4 = bl->flags;
   }
-  if ((bVar7 & 4) == 0) {
+  if ((bVar4 & 4) == 0) {
     return;
   }
 LAB_143817be9:
-  gola_fixup(pLVar2,pFVar1);
+  gola_fixup(ls,bl);
   return;
 }
 
 
 // 1438174C0  fs_fixup_k  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1338)
 
-void __cdecl fs_fixup_k(FuncState *param_1,GCproto *param_2,void *param_3)
+void __cdecl fs_fixup_k(FuncState *fs,GCproto *pt,void *kptr)
 
 {
   ushort uVar1;
@@ -2135,40 +2129,39 @@ void __cdecl fs_fixup_k(FuncState *param_1,GCproto *param_2,void *param_3)
   uint uVar7;
   ushort uVar8;
   ushort uVar9;
-  GCobj *pGVar10;
-  ulonglong *puVar11;
-  TValue *pTVar12;
+  GCobj *v;
+  ulonglong *puVar10;
+  TValue *pTVar11;
+  ulonglong uVar12;
   ulonglong uVar13;
-  ulonglong uVar14;
   
-  if ((0x10000 < param_1->nkn) || (0x10000 < param_1->nkgc)) {
+  if ((0x10000 < fs->nkn) || (0x10000 < fs->nkgc)) {
                     /* WARNING: Subroutine does not return */
-    err_limit(param_1,0x10000,"constants");
+    err_limit(fs,0x10000,"constants");
   }
-  (param_2->k).ptr64 = (ulong64)param_3;
-  param_2->sizekn = param_1->nkn;
-  param_2->sizekgc = param_1->nkgc;
-  pGVar2 = param_1->kt;
-  uVar14 = 0;
+  (pt->k).ptr64 = (ulong64)kptr;
+  pt->sizekn = fs->nkn;
+  pt->sizekgc = fs->nkgc;
+  pGVar2 = fs->kt;
+  uVar13 = 0;
   uVar3 = (pGVar2->array).ptr64;
   if (pGVar2->asize != 0) {
     do {
-      if (*(int *)(uVar3 + 4 + uVar14 * 8) == 0) {
-        *(double *)((longlong)param_3 + (ulonglong)*(uint *)(uVar3 + uVar14 * 8) * 8) =
-             (double)uVar14;
+      if (*(int *)(uVar3 + 4 + uVar13 * 8) == 0) {
+        *(double *)((longlong)kptr + (ulonglong)*(uint *)(uVar3 + uVar13 * 8) * 8) = (double)uVar13;
       }
-      uVar7 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)uVar7;
+      uVar7 = (int)uVar13 + 1;
+      uVar13 = (ulonglong)uVar7;
     } while (uVar7 < pGVar2->asize);
   }
-  puVar11 = (ulonglong *)((pGVar2->node).ptr64 + 8);
-  uVar14 = (ulonglong)(pGVar2->hmask + 1);
+  puVar10 = (ulonglong *)((pGVar2->node).ptr64 + 8);
+  uVar13 = (ulonglong)(pGVar2->hmask + 1);
   do {
-    if (*(int *)((longlong)puVar11 + -4) == 0) {
-      uVar13 = puVar11[-1];
-      uVar7 = (uint)((longlong)*puVar11 >> 0x2f);
+    if (*(int *)((longlong)puVar10 + -4) == 0) {
+      uVar12 = puVar10[-1];
+      uVar7 = (uint)((longlong)*puVar10 >> 0x2f);
       if (uVar7 < 0xfffffff2) {
-        *(ulonglong *)((longlong)param_3 + (ulonglong)(uint)uVar13 * 8) = *puVar11;
+        *(ulonglong *)((longlong)kptr + (ulonglong)(uint)uVar12 * 8) = *puVar10;
       }
       else {
         if ((uVar7 + 4 < 0xfffffff7) &&
@@ -2181,13 +2174,13 @@ void __cdecl fs_fixup_k(FuncState *param_1,GCproto *param_2,void *param_3)
           (*pcVar5)();
           return;
         }
-        pGVar10 = (GCobj *)(*puVar11 & 0x7fffffffffff);
-        *(GCobj **)((longlong)param_3 + ~(ulonglong)(uint)uVar13 * 8) = pGVar10;
-        if ((((pGVar10->gch).marked & 3) != 0) && ((param_2->marked & 4) != 0)) {
-          lj_gc_barrierf((global_State *)(param_1->L->glref).ptr64,(GCobj *)param_2,pGVar10);
+        v = (GCobj *)(*puVar10 & 0x7fffffffffff);
+        *(GCobj **)((longlong)kptr + ~(ulonglong)(uint)uVar12 * 8) = v;
+        if ((((v->gch).marked & 3) != 0) && ((pt->marked & 4) != 0)) {
+          lj_gc_barrierf((global_State *)(fs->L->glref).ptr64,(GCobj *)pt,v);
         }
-        if ((int)((longlong)*puVar11 >> 0x2f) == -8) {
-          if (((pGVar10->gch).gct != '\a') &&
+        if ((int)((longlong)*puVar10 >> 0x2f) == -8) {
+          if (((v->gch).gct != '\a') &&
              (iVar6 = CoreAssert_Handler_AssertTypeAssert
                                 ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                                  ,0x567,"(o)->gch.gct == ~(~7u)"), iVar6 != 0)) {
@@ -2195,12 +2188,12 @@ void __cdecl fs_fixup_k(FuncState *param_1,GCproto *param_2,void *param_3)
             (*pcVar5)();
             return;
           }
-          pTVar12 = (pGVar10->th).top;
-          pVVar4 = param_1->ls->vstack;
-          if ((pGVar10->pt).sizeuv != 0) {
-            uVar13 = (ulonglong)(pGVar10->pt).sizeuv;
+          pTVar11 = (v->th).top;
+          pVVar4 = fs->ls->vstack;
+          if ((v->pt).sizeuv != 0) {
+            uVar12 = (ulonglong)(v->pt).sizeuv;
             do {
-              uVar1 = *(ushort *)pTVar12;
+              uVar1 = *(ushort *)pTVar11;
               if (uVar1 < 0xffc4) {
                 uVar8 = (ushort)pVVar4[uVar1].slot;
                 uVar9 = uVar8 | 0xc000;
@@ -2211,17 +2204,17 @@ void __cdecl fs_fixup_k(FuncState *param_1,GCproto *param_2,void *param_3)
               else {
                 uVar9 = uVar1 + 0x3c;
               }
-              *(ushort *)pTVar12 = uVar9;
-              pTVar12 = (TValue *)((longlong)&(pTVar12->gcr).gcptr64 + 2);
-              uVar13 = uVar13 - 1;
-            } while (uVar13 != 0);
+              *(ushort *)pTVar11 = uVar9;
+              pTVar11 = (TValue *)((longlong)&(pTVar11->gcr).gcptr64 + 2);
+              uVar12 = uVar12 - 1;
+            } while (uVar12 != 0);
           }
         }
       }
     }
-    puVar11 = puVar11 + 3;
-    uVar14 = uVar14 - 1;
-    if (uVar14 == 0) {
+    puVar10 = puVar10 + 3;
+    uVar13 = uVar13 - 1;
+    if (uVar13 == 0) {
       return;
     }
   } while( true );
@@ -2230,99 +2223,99 @@ void __cdecl fs_fixup_k(FuncState *param_1,GCproto *param_2,void *param_3)
 
 // 1438178B0  fs_prep_var  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1440)
 
-ulong64 __cdecl fs_prep_var(LexState *param_1,FuncState *param_2,ulong64 *param_3)
+ulong64 __cdecl fs_prep_var(LexState *ls,FuncState *fs,ulong64 *ofsvar)
 
 {
-  SBuf *pSVar1;
-  VarInfo *pVVar2;
-  ulong64 uVar3;
+  SBuf *sb;
+  VarInfo *pVVar1;
+  ulong64 uVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  char *pcVar6;
+  char *pcVar5;
+  uint sz;
+  VarInfo *pVVar6;
   uint uVar7;
-  VarInfo *pVVar8;
-  uint uVar9;
   ulonglong _Size;
-  char *pcVar10;
-  ulonglong uVar11;
-  ushort *puVar12;
+  char *pcVar8;
+  ulonglong uVar9;
+  ushort *puVar10;
   
-  pcVar6 = (char *)(param_1->sb).b.ptr64;
-  pSVar1 = &param_1->sb;
-  pVVar2 = param_1->vstack;
-  (pSVar1->p).ptr64 = (ulong64)pcVar6;
-  pcVar10 = pcVar6;
-  if (param_2->nuv != 0) {
-    uVar11 = (ulonglong)param_2->nuv;
-    puVar12 = param_2->uvmap;
+  pcVar5 = (char *)(ls->sb).b.ptr64;
+  sb = &ls->sb;
+  pVVar1 = ls->vstack;
+  (sb->p).ptr64 = (ulong64)pcVar5;
+  pcVar8 = pcVar5;
+  if (fs->nuv != 0) {
+    uVar9 = (ulonglong)fs->nuv;
+    puVar10 = fs->uvmap;
     do {
-      uVar3 = pVVar2[*puVar12].name.gcptr64;
-      uVar9 = *(int *)(uVar3 + 0x10) + 1;
-      if ((uint)((int)(param_1->sb).e.ptr64 - (int)pcVar10) < uVar9) {
-        pcVar6 = lj_buf_more2(pSVar1,uVar9);
+      uVar2 = pVVar1[*puVar10].name.gcptr64;
+      uVar7 = *(int *)(uVar2 + 0x10) + 1;
+      if ((uint)((int)(ls->sb).e.ptr64 - (int)pcVar8) < uVar7) {
+        pcVar5 = lj_buf_more2(sb,uVar7);
       }
-      memcpy(pcVar6,(void *)(uVar3 + 0x18),(ulonglong)uVar9);
-      pcVar6 = pcVar6 + uVar9;
-      puVar12 = puVar12 + 1;
-      (pSVar1->p).ptr64 = (ulong64)pcVar6;
-      pcVar10 = (char *)((ulonglong)pcVar6 & 0xffffffff);
-      uVar11 = uVar11 - 1;
-    } while (uVar11 != 0);
+      memcpy(pcVar5,(void *)(uVar2 + 0x18),(ulonglong)uVar7);
+      pcVar5 = pcVar5 + uVar7;
+      puVar10 = puVar10 + 1;
+      (sb->p).ptr64 = (ulong64)pcVar5;
+      pcVar8 = (char *)((ulonglong)pcVar5 & 0xffffffff);
+      uVar9 = uVar9 - 1;
+    } while (uVar9 != 0);
   }
-  *param_3 = (ulonglong)(uint)((int)pcVar10 - (int)(param_1->sb).b.ptr64);
-  uVar9 = param_1->vtop;
-  uVar4 = 0;
-  for (pVVar8 = pVVar2 + param_2->vbase; pVVar8 < pVVar2 + uVar9; pVVar8 = pVVar8 + 1) {
-    uVar5 = uVar4;
-    if ((pVVar8->info & 6) == 0) {
-      uVar5 = (int)(param_1->sb).e.ptr64 - (int)(pSVar1->p).ptr64;
-      uVar11 = (pVVar8->name).gcptr64;
-      if (uVar11 < 7) {
-        if (uVar5 < 0xb) {
-          pcVar6 = lj_buf_more2(pSVar1,0xb);
-          *pcVar6 = (char)uVar11;
-          pcVar6 = pcVar6 + 1;
+  *ofsvar = (ulonglong)(uint)((int)pcVar8 - (int)(ls->sb).b.ptr64);
+  uVar7 = ls->vtop;
+  uVar3 = 0;
+  for (pVVar6 = pVVar1 + fs->vbase; pVVar6 < pVVar1 + uVar7; pVVar6 = pVVar6 + 1) {
+    uVar4 = uVar3;
+    if ((pVVar6->info & 6) == 0) {
+      uVar4 = (int)(ls->sb).e.ptr64 - (int)(sb->p).ptr64;
+      uVar9 = (pVVar6->name).gcptr64;
+      if (uVar9 < 7) {
+        if (uVar4 < 0xb) {
+          pcVar5 = lj_buf_more2(sb,0xb);
+          *pcVar5 = (char)uVar9;
+          pcVar5 = pcVar5 + 1;
         }
         else {
-          pcVar6 = (char *)(pSVar1->p).ptr64;
-          *pcVar6 = (char)uVar11;
-          pcVar6 = pcVar6 + 1;
+          pcVar5 = (char *)(sb->p).ptr64;
+          *pcVar5 = (char)uVar9;
+          pcVar5 = pcVar5 + 1;
         }
       }
       else {
-        _Size = (ulonglong)(*(int *)(uVar11 + 0x10) + 1);
-        uVar7 = *(int *)(uVar11 + 0x10) + 0xb;
-        if (uVar5 < uVar7) {
-          pcVar6 = lj_buf_more2(pSVar1,uVar7);
+        _Size = (ulonglong)(*(int *)(uVar9 + 0x10) + 1);
+        sz = *(int *)(uVar9 + 0x10) + 0xb;
+        if (uVar4 < sz) {
+          pcVar5 = lj_buf_more2(sb,sz);
         }
         else {
-          pcVar6 = (char *)(pSVar1->p).ptr64;
+          pcVar5 = (char *)(sb->p).ptr64;
         }
-        memcpy(pcVar6,(void *)(uVar11 + 0x18),_Size);
-        pcVar6 = pcVar6 + _Size;
+        memcpy(pcVar5,(void *)(uVar9 + 0x18),_Size);
+        pcVar5 = pcVar5 + _Size;
       }
-      uVar5 = pVVar8->startpc;
-      pcVar6 = lj_strfmt_wuleb128(pcVar6,uVar5 - uVar4);
-      pcVar6 = lj_strfmt_wuleb128(pcVar6,pVVar8->endpc - uVar5);
-      (pSVar1->p).ptr64 = (ulong64)pcVar6;
+      uVar4 = pVVar6->startpc;
+      pcVar5 = lj_strfmt_wuleb128(pcVar5,uVar4 - uVar3);
+      pcVar5 = lj_strfmt_wuleb128(pcVar5,pVVar6->endpc - uVar4);
+      (sb->p).ptr64 = (ulong64)pcVar5;
     }
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
-  if ((int)(param_1->sb).e.ptr64 == (int)(pSVar1->p).ptr64) {
-    pcVar6 = lj_buf_more2(pSVar1,1);
+  if ((int)(ls->sb).e.ptr64 == (int)(sb->p).ptr64) {
+    pcVar5 = lj_buf_more2(sb,1);
   }
   else {
-    pcVar6 = (char *)(pSVar1->p).ptr64;
+    pcVar5 = (char *)(sb->p).ptr64;
   }
-  *pcVar6 = '\0';
-  (pSVar1->p).ptr64 = (ulong64)(pcVar6 + 1);
-  return (ulonglong)(uint)((int)(pcVar6 + 1) - (int)(param_1->sb).b.ptr64);
+  *pcVar5 = '\0';
+  (sb->p).ptr64 = (ulong64)(pcVar5 + 1);
+  return (ulonglong)(uint)((int)(pcVar5 + 1) - (int)(ls->sb).b.ptr64);
 }
 
 
 // 143816E80  fs_finish  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1551)
 
-GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
+GCproto * __cdecl fs_finish(LexState *ls,int line)
 
 {
   uchar *puVar1;
@@ -2338,22 +2331,22 @@ GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
   int iVar11;
   GCproto *pGVar12;
   ulong64 uVar13;
-  long64 lVar14;
-  sbyte sVar15;
-  uint *puVar16;
-  void *pvVar17;
-  BCInsLine *pBVar18;
-  longlong lVar19;
+  long64 argbase;
+  sbyte sVar14;
+  uint *puVar15;
+  void *pvVar16;
+  BCInsLine *pBVar17;
+  longlong lVar18;
+  ulonglong uVar19;
   ulonglong uVar20;
   ulonglong uVar21;
-  ulonglong uVar22;
-  int iVar23;
+  int iVar22;
   ulong64 local_60;
   lua_State *local_58;
   
-  pFVar3 = param_1->fs;
-  plVar4 = param_1->L;
-  iVar23 = param_2 - pFVar3->linedefined;
+  pFVar3 = ls->fs;
+  plVar4 = ls->L;
+  iVar22 = line - pFVar3->linedefined;
   uVar2 = pFVar3->pc;
   local_58 = plVar4;
   if (((uVar2 <= pFVar3->lasttarget) || (uVar7 = pFVar3->bcbase[uVar2 - 1].ins & 0xff, uVar7 < 0x43)
@@ -2375,36 +2368,36 @@ GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
     return pGVar12;
   }
   if (((pFVar3->flags & 0x40) != 0) && (uVar7 = 1, 1 < uVar2)) {
-    lVar19 = 8;
+    lVar18 = 8;
     do {
-      uVar10 = *(uint *)((longlong)&pFVar3->bcbase->ins + lVar19);
+      uVar10 = *(uint *)((longlong)&pFVar3->bcbase->ins + lVar18);
       uVar9 = uVar10 & 0xff;
       if (uVar9 == 0x32) break;
       if ((0x42 < uVar9) && ((uVar9 < 0x45 || (uVar9 - 0x49 < 4)))) {
         uVar10 = bcemit_INS(pFVar3,uVar10);
-        pFVar3->bcbase[uVar10].line = *(int *)((longlong)&pFVar3->bcbase->line + lVar19);
+        pFVar3->bcbase[uVar10].line = *(int *)((longlong)&pFVar3->bcbase->line + lVar18);
         uVar10 = uVar10 + (0x7fff - uVar7);
         if (0xffff < uVar10) {
                     /* WARNING: Subroutine does not return */
           err_syntax(pFVar3->ls,LJ_ERR_XFIXUP);
         }
-        *(uint *)((longlong)&pFVar3->bcbase->ins + lVar19) = uVar10 * 0x10000 | 0x32;
+        *(uint *)((longlong)&pFVar3->bcbase->ins + lVar18) = uVar10 * 0x10000 | 0x32;
       }
       uVar7 = uVar7 + 1;
-      lVar19 = lVar19 + 8;
+      lVar18 = lVar18 + 8;
     } while (uVar7 < uVar2);
   }
-  uVar20 = 0;
-  sVar15 = 0;
+  uVar19 = 0;
+  sVar14 = 0;
   uVar2 = pFVar3->nkn;
-  uVar21 = ((ulonglong)pFVar3->pc + (ulonglong)pFVar3->nkgc * 2) * 4 + 0x6f & 0xfffffffffffffff8;
-  lVar19 = ((ulonglong)pFVar3->nuv + 1 & 0xfffffffffffffffe) * 2;
-  if (0xff < iVar23) {
-    sVar15 = (0xffff < iVar23) + 1;
+  uVar20 = ((ulonglong)pFVar3->pc + (ulonglong)pFVar3->nkgc * 2) * 4 + 0x6f & 0xfffffffffffffff8;
+  lVar18 = ((ulonglong)pFVar3->nuv + 1 & 0xfffffffffffffffe) * 2;
+  if (0xff < iVar22) {
+    sVar14 = (0xffff < iVar22) + 1;
   }
-  uVar9 = pFVar3->pc - 1 << sVar15;
-  uVar13 = fs_prep_var(param_1,pFVar3,&local_60);
-  uVar7 = (int)uVar21 + uVar2 * 8 + (int)lVar19 + uVar9 + (int)uVar13;
+  uVar9 = pFVar3->pc - 1 << sVar14;
+  uVar13 = fs_prep_var(ls,pFVar3,&local_60);
+  uVar7 = (int)uVar20 + uVar2 * 8 + (int)lVar18 + uVar9 + (int)uVar13;
   pGVar12 = lj_mem_newgco(plVar4,(ulonglong)uVar7);
   pGVar12->gct = '\a';
   pGVar12->sizept = uVar7;
@@ -2412,10 +2405,10 @@ GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
   pGVar12->flags = pFVar3->flags & 0x9f;
   pGVar12->numparams = pFVar3->numparams;
   pGVar12->framesize = pFVar3->framesize;
-  (pGVar12->chunkname).gcptr64 = (ulong64)param_1->chunkname;
-  *(undefined4 *)((longlong)pGVar12 + uVar21 + (ulonglong)(pFVar3->nkgc + 1) * -8) = 0;
+  (pGVar12->chunkname).gcptr64 = (ulong64)ls->chunkname;
+  *(undefined4 *)((longlong)pGVar12 + uVar20 + (ulonglong)(pFVar3->nkgc + 1) * -8) = 0;
   uVar7 = pFVar3->pc;
-  pBVar18 = pFVar3->bcbase;
+  pBVar17 = pFVar3->bcbase;
   pGVar12->sizebc = uVar7;
   uVar10 = 0x59;
   if ((pFVar3->flags & 2) != 0) {
@@ -2423,63 +2416,63 @@ GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
   }
   *(uint *)&pGVar12[1].nextgc.gcptr64 = uVar10 | (uint)pFVar3->framesize << 8;
   if (1 < uVar7) {
-    puVar16 = (uint *)((longlong)&pGVar12[1].nextgc.gcptr64 + 4);
-    uVar22 = (ulonglong)(uVar7 - 1);
+    puVar15 = (uint *)((longlong)&pGVar12[1].nextgc.gcptr64 + 4);
+    uVar21 = (ulonglong)(uVar7 - 1);
     do {
-      pBVar18 = pBVar18 + 1;
-      *puVar16 = pBVar18->ins;
-      puVar16 = puVar16 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      pBVar17 = pBVar17 + 1;
+      *puVar15 = pBVar17->ins;
+      puVar15 = puVar15 + 1;
+      uVar21 = uVar21 - 1;
+    } while (uVar21 != 0);
   }
-  fs_fixup_k(pFVar3,pGVar12,(void *)((longlong)&(pGVar12->nextgc).gcptr64 + uVar21));
-  pvVar17 = (void *)((longlong)&(&pGVar12->nextgc)[uVar2].gcptr64 + uVar21);
-  (pGVar12->uv).ptr64 = (ulong64)pvVar17;
+  fs_fixup_k(pFVar3,pGVar12,(void *)((longlong)&(pGVar12->nextgc).gcptr64 + uVar20));
+  pvVar16 = (void *)((longlong)&(&pGVar12->nextgc)[uVar2].gcptr64 + uVar20);
+  (pGVar12->uv).ptr64 = (ulong64)pvVar16;
   pGVar12->sizeuv = pFVar3->nuv;
-  memcpy(pvVar17,pFVar3->uvtmp,(ulonglong)pFVar3->nuv * 2);
+  memcpy(pvVar16,pFVar3->uvtmp,(ulonglong)pFVar3->nuv * 2);
   iVar8 = pFVar3->linedefined;
   uVar7 = pFVar3->pc - 1;
-  pBVar18 = pFVar3->bcbase;
-  uVar13 = (longlong)&(&pGVar12->nextgc)[uVar2].gcptr64 + lVar19 + uVar21;
+  pBVar17 = pFVar3->bcbase;
+  uVar13 = (longlong)&(&pGVar12->nextgc)[uVar2].gcptr64 + lVar18 + uVar20;
   pGVar12->firstline = iVar8;
-  pGVar12->numline = iVar23;
+  pGVar12->numline = iVar22;
   (pGVar12->lineinfo).ptr64 = uVar13;
-  if (iVar23 < 0x100) {
+  if (iVar22 < 0x100) {
     do {
-      uVar10 = pBVar18[uVar20 + 1].line - iVar8;
+      uVar10 = pBVar17[uVar19 + 1].line - iVar8;
       if ((0xff < uVar10) &&
-         (iVar23 = CoreAssert_Handler_AssertTypeAssert
+         (iVar22 = CoreAssert_Handler_AssertTypeAssert
                              ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                              ,0x58a,"delta >= 0 && delta < 256"), iVar23 != 0)) {
+                              ,0x58a,"delta >= 0 && delta < 256"), iVar22 != 0)) {
         pcVar6 = (code *)swi(3);
         pGVar12 = (GCproto *)(*pcVar6)();
         return pGVar12;
       }
-      *(char *)(uVar20 + uVar13) = (char)uVar10;
-      uVar10 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar10;
+      *(char *)(uVar19 + uVar13) = (char)uVar10;
+      uVar10 = (int)uVar19 + 1;
+      uVar19 = (ulonglong)uVar10;
     } while (uVar10 < uVar7);
   }
-  else if (iVar23 < 0x10000) {
+  else if (iVar22 < 0x10000) {
     do {
-      uVar10 = pBVar18[uVar20 + 1].line - iVar8;
+      uVar10 = pBVar17[uVar19 + 1].line - iVar8;
       if ((0xffff < uVar10) &&
-         (iVar23 = CoreAssert_Handler_AssertTypeAssert
+         (iVar22 = CoreAssert_Handler_AssertTypeAssert
                              ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                              ,0x591,"delta >= 0 && delta < 65536"), iVar23 != 0)) {
+                              ,0x591,"delta >= 0 && delta < 65536"), iVar22 != 0)) {
         pcVar6 = (code *)swi(3);
         pGVar12 = (GCproto *)(*pcVar6)();
         return pGVar12;
       }
-      *(short *)(uVar13 + uVar20 * 2) = (short)uVar10;
-      uVar10 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar10;
+      *(short *)(uVar13 + uVar19 * 2) = (short)uVar10;
+      uVar10 = (int)uVar19 + 1;
+      uVar19 = (ulonglong)uVar10;
     } while (uVar10 < uVar7);
   }
   else {
     do {
-      iVar23 = pBVar18[uVar20 + 1].line - iVar8;
-      if ((iVar23 < 0) &&
+      iVar22 = pBVar17[uVar19 + 1].line - iVar8;
+      if ((iVar22 < 0) &&
          (iVar11 = CoreAssert_Handler_AssertTypeAssert
                              ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                               ,0x598,"delta >= 0"), iVar11 != 0)) {
@@ -2487,20 +2480,20 @@ GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
         pGVar12 = (GCproto *)(*pcVar6)();
         return pGVar12;
       }
-      *(int *)(uVar13 + uVar20 * 4) = iVar23;
-      uVar10 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar10;
+      *(int *)(uVar13 + uVar19 * 4) = iVar22;
+      uVar10 = (int)uVar19 + 1;
+      uVar19 = (ulonglong)uVar10;
     } while (uVar10 < uVar7);
   }
-  pvVar17 = (void *)((longlong)&(&pGVar12->nextgc)[uVar2].gcptr64 +
-                    (ulonglong)uVar9 + lVar19 + uVar21);
-  (pGVar12->uvinfo).ptr64 = (ulong64)pvVar17;
-  (pGVar12->varinfo).ptr64 = local_60 + (longlong)pvVar17;
-  memcpy(pvVar17,(void *)(param_1->sb).b.ptr64,
-         (ulonglong)(uint)((int)(param_1->sb).p.ptr64 - (int)(param_1->sb).b.ptr64));
+  pvVar16 = (void *)((longlong)&(&pGVar12->nextgc)[uVar2].gcptr64 +
+                    (ulonglong)uVar9 + lVar18 + uVar20);
+  (pGVar12->uvinfo).ptr64 = (ulong64)pvVar16;
+  (pGVar12->varinfo).ptr64 = local_60 + (longlong)pvVar16;
+  memcpy(pvVar16,(void *)(ls->sb).b.ptr64,
+         (ulonglong)(uint)((int)(ls->sb).p.ptr64 - (int)(ls->sb).b.ptr64));
   plVar4 = local_58;
   if (((*(byte *)((local_58->glref).ptr64 + 0xd3) & 1) != 0) &&
-     (lVar14 = lj_vmevent_prepare(local_58,LJ_VMEVENT_BC), lVar14 != 0)) {
+     (argbase = lj_vmevent_prepare(local_58,LJ_VMEVENT_BC), argbase != 0)) {
     pTVar5 = plVar4->top;
     plVar4->top = pTVar5 + 1;
     pTVar5->_s_4 = (TValue_s_4)((ulonglong)pGVar12 | 0xfffc000000000000);
@@ -2509,25 +2502,25 @@ GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
        (((~uVar2 != (uint)*(byte *)(((ulonglong)pGVar12 & 0x7fffffffffff) + 9) ||
          ((~*(byte *)((plVar4->glref).ptr64 + 0x40) &
            *(byte *)(((ulonglong)pGVar12 & 0x7fffffffffff) + 8) & 3) != 0)) &&
-        (iVar23 = CoreAssert_Handler_AssertTypeAssert
+        (iVar22 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                              ,0x36e,
                              "!((((uint32_t)((o)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o)->it64 >> 47)) == ((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
-                            ), iVar23 != 0)))) {
+                            ), iVar22 != 0)))) {
       pcVar6 = (code *)swi(3);
       pGVar12 = (GCproto *)(*pcVar6)();
       return pGVar12;
     }
-    lj_vmevent_call(plVar4,lVar14);
+    lj_vmevent_call(plVar4,argbase);
   }
   plVar4->top = plVar4->top + -1;
-  param_1->vtop = pFVar3->vbase;
+  ls->vtop = pFVar3->vbase;
   pFVar3 = pFVar3->prev;
-  param_1->fs = pFVar3;
-  if (((pFVar3 == (FuncState *)0x0) && (param_1->tok != 0x121)) &&
-     (iVar23 = CoreAssert_Handler_AssertTypeAssert
+  ls->fs = pFVar3;
+  if (((pFVar3 == (FuncState *)0x0) && (ls->tok != 0x121)) &&
+     (iVar22 = CoreAssert_Handler_AssertTypeAssert
                          ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                          ,0x63a,"ls->fs != ((void *)0) || ls->tok == TK_eof"), iVar23 != 0)) {
+                          ,0x63a,"ls->fs != ((void *)0) || ls->tok == TK_eof"), iVar22 != 0)) {
     pcVar6 = (code *)swi(3);
     pGVar12 = (GCproto *)(*pcVar6)();
     return pGVar12;
@@ -2538,54 +2531,54 @@ GCproto * __cdecl fs_finish(LexState *param_1,int param_2)
 
 // 143817770  fs_init  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1600)
 
-void __cdecl fs_init(LexState *param_1,FuncState *param_2)
+void __cdecl fs_init(LexState *ls,FuncState *fs)
 
 {
-  lua_State *plVar1;
-  code *pcVar2;
-  uint uVar3;
-  int iVar4;
-  GCtab *pGVar5;
+  lua_State *L;
+  code *pcVar1;
+  uint uVar2;
+  int iVar3;
+  GCtab *pGVar4;
   
-  plVar1 = param_1->L;
-  param_2->prev = param_1->fs;
-  param_1->fs = param_2;
-  param_2->ls = param_1;
-  param_2->vbase = param_1->vtop;
-  param_2->pc = 0;
-  param_2->lasttarget = 0;
-  param_2->freereg = 0;
-  param_2->nactvar = 0;
-  param_2->nkn = 0;
-  param_2->nkgc = 0;
-  param_2->bl = (FuncScope *)0x0;
-  param_2->flags = '\0';
-  param_2->L = plVar1;
-  param_2->jpc = 0xffffffff;
-  param_2->framesize = '\x01';
-  param_2->nuv = '\0';
-  pGVar5 = lj_tab_new(plVar1,0,0);
-  param_2->kt = pGVar5;
-  plVar1->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffa000000000000);
-  uVar3 = (int)SUB84((ulonglong)pGVar5 | 0xfffa000000000000,4) >> 0xf;
-  if ((0xfffffff6 < uVar3 + 4) &&
-     ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((plVar1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
-    iVar4 = CoreAssert_Handler_AssertTypeAssert
+  L = ls->L;
+  fs->prev = ls->fs;
+  ls->fs = fs;
+  fs->ls = ls;
+  fs->vbase = ls->vtop;
+  fs->pc = 0;
+  fs->lasttarget = 0;
+  fs->freereg = 0;
+  fs->nactvar = 0;
+  fs->nkn = 0;
+  fs->nkgc = 0;
+  fs->bl = (FuncScope *)0x0;
+  fs->flags = '\0';
+  fs->L = L;
+  fs->jpc = 0xffffffff;
+  fs->framesize = '\x01';
+  fs->nuv = '\0';
+  pGVar4 = lj_tab_new(L,0,0);
+  fs->kt = pGVar4;
+  L->top->_s_4 = (TValue_s_4)((ulonglong)pGVar4 | 0xfffa000000000000);
+  uVar2 = (int)SUB84((ulonglong)pGVar4 | 0xfffa000000000000,4) >> 0xf;
+  if ((0xfffffff6 < uVar2 + 4) &&
+     ((~uVar2 != (uint)*(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 9) ||
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
                        "!((((uint32_t)((o)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o)->it64 >> 47)) == ((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
                       );
-    if (iVar4 != 0) {
-      pcVar2 = (code *)swi(3);
-      (*pcVar2)();
+    if (iVar3 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  plVar1->top = plVar1->top + 1;
-  if ((TValue *)(plVar1->maxstack).ptr64 <= plVar1->top) {
-    lj_state_growstack1(plVar1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -2595,16 +2588,16 @@ void __cdecl fs_init(LexState *param_1,FuncState *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_index(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
+void __cdecl expr_index(FuncState *fs,ExpDesc *t,ExpDesc *e)
 
 {
   code *pcVar1;
   int iVar2;
   uint uVar3;
   
-  param_2->k = VINDEXED;
-  if (param_3->k == VKLAST) {
-    if (0xfffffff1 < (uint)((int)(param_3->u).s.aux >> 0xf)) {
+  t->k = VINDEXED;
+  if (e->k == VKLAST) {
+    if (0xfffffff1 < (uint)((int)(e->u).s.aux >> 0xf)) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x3ca,"(((uint32_t)((o)->it64 >> 47)) < (~13u))");
@@ -2614,33 +2607,33 @@ void __cdecl expr_index(FuncState *param_1,ExpDesc *param_2,ExpDesc *param_3)
         return;
       }
     }
-    uVar3 = (uint)(double)param_3->u;
-    if ((uVar3 == (uVar3 & 0xff)) && ((double)param_3->u == (double)(int)uVar3)) {
-      (param_2->u).s.aux = uVar3 + 0x100;
+    uVar3 = (uint)(double)e->u;
+    if ((uVar3 == (uVar3 & 0xff)) && ((double)e->u == (double)(int)uVar3)) {
+      (t->u).s.aux = uVar3 + 0x100;
       return;
     }
   }
-  else if (param_3->k == VKSTR) {
-    uVar3 = const_str(param_1,param_3);
+  else if (e->k == VKSTR) {
+    uVar3 = const_str(fs,e);
     if (uVar3 < 0x100) {
-      (param_2->u).s.aux = ~uVar3;
+      (t->u).s.aux = ~uVar3;
       return;
     }
   }
-  expr_discharge(param_1,param_3);
-  if (param_3->k == VNONRELOC) {
-    uVar3 = (param_3->u).s.info;
-    if (param_3->t == param_3->f) goto LAB_143815214;
-    if (uVar3 < param_1->nactvar) goto LAB_143815207;
-    expr_toreg(param_1,param_3,uVar3);
+  expr_discharge(fs,e);
+  if (e->k == VNONRELOC) {
+    uVar3 = (e->u).s.info;
+    if (e->t == e->f) goto LAB_143815214;
+    if (uVar3 < fs->nactvar) goto LAB_143815207;
+    expr_toreg(fs,e,uVar3);
   }
   else {
 LAB_143815207:
-    expr_tonextreg(param_1,param_3);
+    expr_tonextreg(fs,e);
   }
-  uVar3 = (param_3->u).s.info;
+  uVar3 = (e->u).s.info;
 LAB_143815214:
-  (param_2->u).s.aux = uVar3;
+  (t->u).s.aux = uVar3;
   return;
 }
 
@@ -2649,33 +2642,33 @@ LAB_143815214:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_field(LexState *param_1,ExpDesc *param_2)
+void __cdecl expr_field(LexState *ls,ExpDesc *v)
 
 {
-  uint uVar1;
-  FuncState *pFVar2;
+  uint reg;
+  FuncState *fs;
   <anonymous_tag_0011E3C4> local_28;
   undefined4 local_20;
   undefined8 local_1c;
   
-  pFVar2 = param_1->fs;
-  expr_discharge(pFVar2,param_2);
-  if (param_2->k == VNONRELOC) {
-    if (param_2->t == param_2->f) goto LAB_14381503f;
-    uVar1 = (param_2->u).s.info;
-    if (pFVar2->nactvar <= uVar1) {
-      expr_toreg(pFVar2,param_2,uVar1);
+  fs = ls->fs;
+  expr_discharge(fs,v);
+  if (v->k == VNONRELOC) {
+    if (v->t == v->f) goto LAB_14381503f;
+    reg = (v->u).s.info;
+    if (fs->nactvar <= reg) {
+      expr_toreg(fs,v,reg);
       goto LAB_14381503f;
     }
   }
-  expr_tonextreg(pFVar2,param_2);
+  expr_tonextreg(fs,v);
 LAB_14381503f:
-  lj_lex_next(param_1);
+  lj_lex_next(ls);
   local_20 = 3;
   local_28.sval = (GCstr *)((ulonglong)local_28.s.aux << 0x20);
   local_1c = 0xffffffffffffffff;
-  local_28.sval = lex_str(param_1);
-  expr_index(pFVar2,param_2,(ExpDesc *)&local_28.s);
+  local_28.sval = lex_str(ls);
+  expr_index(fs,v,(ExpDesc *)&local_28.s);
   return;
 }
 
@@ -2684,20 +2677,20 @@ LAB_14381503f:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_kvalue(TValue *param_1,ExpDesc *param_2)
+void __cdecl expr_kvalue(TValue *v,ExpDesc *e)
 
 {
   ExpKind EVar1;
   code *pcVar2;
   int iVar3;
   
-  EVar1 = param_2->k;
+  EVar1 = e->k;
   if ((int)EVar1 < 3) {
-    param_1->u64 = ~((ulonglong)EVar1 << 0x2f);
+    v->u64 = ~((ulonglong)EVar1 << 0x2f);
     return;
   }
   if (EVar1 == VKSTR) {
-    param_1->u64 = (ulonglong)(param_2->u).sval | 0xfffd800000000000;
+    v->u64 = (ulonglong)(e->u).sval | 0xfffd800000000000;
     return;
   }
   if (EVar1 != VKLAST) {
@@ -2710,7 +2703,7 @@ void __cdecl expr_kvalue(TValue *param_1,ExpDesc *param_2)
       return;
     }
   }
-  if (0xfffffff2 < (uint)((int)(param_2->u).s.aux >> 0xf)) {
+  if (0xfffffff2 < (uint)((int)(e->u).s.aux >> 0xf)) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x69f,
@@ -2722,7 +2715,7 @@ void __cdecl expr_kvalue(TValue *param_1,ExpDesc *param_2)
       return;
     }
   }
-  if (param_2->k != VKLAST) {
+  if (e->k != VKLAST) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x6a0,"(((e))->k == VKNUM)");
@@ -2732,7 +2725,7 @@ void __cdecl expr_kvalue(TValue *param_1,ExpDesc *param_2)
       return;
     }
   }
-  (param_1->gcr).gcptr64 = (ulong64)param_2->u;
+  (v->gcr).gcptr64 = (ulong64)e->u;
   return;
 }
 
@@ -2741,29 +2734,29 @@ void __cdecl expr_kvalue(TValue *param_1,ExpDesc *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_table(LexState *param_1,ExpDesc *param_2)
+void __cdecl expr_table(LexState *ls,ExpDesc *e)
 
 {
-  FuncState *pFVar1;
-  ulong64 uVar2;
-  lua_State *plVar3;
-  code *pcVar4;
-  bool bVar5;
+  FuncState *fs;
+  ulong64 uVar1;
+  lua_State *plVar2;
+  code *pcVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  GCobj *pGVar8;
-  TValue *pTVar9;
-  TValue TVar10;
-  char cVar11;
-  uint uVar12;
-  uint uVar13;
-  ExpKind EVar14;
-  BCInsLine *pBVar15;
-  FuncState *pFVar16;
-  ulonglong uVar17;
-  undefined4 uVar18;
-  ushort uVar19;
-  short sVar20;
+  GCobj *gc;
+  TValue *pTVar7;
+  TValue TVar8;
+  char cVar9;
+  uint uVar10;
+  uint uVar11;
+  ExpKind EVar12;
+  BCInsLine *pBVar13;
+  FuncState *fs_00;
+  ulonglong uVar14;
+  undefined4 reg;
+  ushort uVar15;
+  short sVar16;
   uint local_res8;
   int local_res18;
   TValue local_b8;
@@ -2784,314 +2777,314 @@ void __cdecl expr_table(LexState *param_1,ExpDesc *param_2)
   undefined4 local_58;
   undefined8 local_54;
   
-  pFVar16 = param_1->fs;
-  local_74 = param_1->linenumber;
-  sVar20 = 1;
-  iVar6 = 0;
-  pGVar8 = (GCobj *)0x0;
-  bVar5 = false;
+  fs_00 = ls->fs;
+  local_74 = ls->linenumber;
+  sVar16 = 1;
+  iVar5 = 0;
+  gc = (GCobj *)0x0;
+  bVar4 = false;
   local_7c = 0;
-  local_a0 = pFVar16->freereg;
+  local_a0 = fs_00->freereg;
   local_res8 = 1;
   local_78 = local_a0;
-  local_68 = pFVar16;
-  local_80 = bcemit_INS(pFVar16,local_a0 << 8 | 0x34);
-  param_2->k = VNONRELOC;
-  (param_2->u).s.info = local_a0;
-  param_2->t = 0xffffffff;
-  param_2->f = 0xffffffff;
-  uVar12 = pFVar16->freereg + 1;
-  if (pFVar16->framesize < uVar12) {
-    if (0xf9 < uVar12) {
+  local_68 = fs_00;
+  local_80 = bcemit_INS(fs_00,local_a0 << 8 | 0x34);
+  e->k = VNONRELOC;
+  (e->u).s.info = local_a0;
+  e->t = 0xffffffff;
+  e->f = 0xffffffff;
+  uVar10 = fs_00->freereg + 1;
+  if (fs_00->framesize < uVar10) {
+    if (0xf9 < uVar10) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(pFVar16->ls,LJ_ERR_XSLOTS);
+      err_syntax(fs_00->ls,LJ_ERR_XSLOTS);
     }
-    pFVar16->framesize = (uchar)uVar12;
+    fs_00->framesize = (uchar)uVar10;
   }
   local_a0 = local_a0 + 1;
-  pFVar16->freereg = uVar12;
-  if (param_1->tok != 0x7b) {
+  fs_00->freereg = uVar10;
+  if (ls->tok != 0x7b) {
                     /* WARNING: Subroutine does not return */
-    err_token(param_1,0x7b);
+    err_token(ls,0x7b);
   }
-  lj_lex_next(param_1);
-  iVar7 = param_1->tok;
-  local_res18 = iVar6;
-  while (iVar7 != 0x7d) {
-    iVar6 = 0;
-    if (iVar7 == 0x5b) {
-      lj_lex_next(param_1);
-      expr_binop(param_1,(ExpDesc *)&local_b8.gcr,0);
-      pFVar1 = param_1->fs;
+  lj_lex_next(ls);
+  iVar6 = ls->tok;
+  local_res18 = iVar5;
+  while (iVar6 != 0x7d) {
+    iVar5 = 0;
+    if (iVar6 == 0x5b) {
+      lj_lex_next(ls);
+      expr_binop(ls,(ExpDesc *)&local_b8.gcr,0);
+      fs = ls->fs;
       if ((int)local_ac == local_ac._4_4_) {
-        expr_discharge(pFVar1,(ExpDesc *)&local_b8.gcr);
+        expr_discharge(fs,(ExpDesc *)&local_b8.gcr);
       }
       else {
-        expr_discharge(pFVar1,(ExpDesc *)&local_b8.gcr);
+        expr_discharge(fs,(ExpDesc *)&local_b8.gcr);
         if (local_b0 == 0xc) {
           if ((int)local_ac != local_ac._4_4_) {
-            if (local_b8.u32.lo < pFVar1->nactvar) goto LAB_143815e3c;
-            expr_toreg(pFVar1,(ExpDesc *)&local_b8.gcr,local_b8.u32.lo);
+            if (local_b8.u32.lo < fs->nactvar) goto LAB_143815e3c;
+            expr_toreg(fs,(ExpDesc *)&local_b8.gcr,local_b8.u32.lo);
           }
         }
         else {
 LAB_143815e3c:
-          expr_discharge(pFVar1,(ExpDesc *)&local_b8.gcr);
-          if (((local_b0 == 0xc) && (pFVar1->nactvar <= local_b8.u32.lo)) &&
-             ((pFVar1->freereg = pFVar1->freereg - 1, local_b8._s_4.i != pFVar1->freereg &&
-              (iVar7 = CoreAssert_Handler_AssertTypeAssert
+          expr_discharge(fs,(ExpDesc *)&local_b8.gcr);
+          if (((local_b0 == 0xc) && (fs->nactvar <= local_b8.u32.lo)) &&
+             ((fs->freereg = fs->freereg - 1, local_b8._s_4.i != fs->freereg &&
+              (iVar6 = CoreAssert_Handler_AssertTypeAssert
                                  ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                                  ,0x18b,"reg == fs->freereg"), iVar7 != 0)))) {
-            pcVar4 = (code *)swi(3);
-            (*pcVar4)();
+                                  ,0x18b,"reg == fs->freereg"), iVar6 != 0)))) {
+            pcVar3 = (code *)swi(3);
+            (*pcVar3)();
             return;
           }
-          uVar12 = pFVar1->freereg;
-          uVar13 = uVar12 + 1;
-          if (pFVar1->framesize < uVar13) {
-            if (0xf9 < uVar13) {
+          uVar10 = fs->freereg;
+          uVar11 = uVar10 + 1;
+          if (fs->framesize < uVar11) {
+            if (0xf9 < uVar11) {
                     /* WARNING: Subroutine does not return */
-              err_syntax(pFVar1->ls,LJ_ERR_XSLOTS);
+              err_syntax(fs->ls,LJ_ERR_XSLOTS);
             }
-            pFVar1->framesize = (uchar)uVar13;
+            fs->framesize = (uchar)uVar11;
           }
-          pFVar1->freereg = uVar13;
-          expr_toreg(pFVar1,(ExpDesc *)&local_b8.gcr,uVar12);
+          fs->freereg = uVar11;
+          expr_toreg(fs,(ExpDesc *)&local_b8.gcr,uVar10);
         }
       }
-      if (param_1->tok != 0x5d) {
+      if (ls->tok != 0x5d) {
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x5d);
+        err_token(ls,0x5d);
       }
-      lj_lex_next(param_1);
+      lj_lex_next(ls);
       if (4 < (int)local_b0) {
-        expr_index(pFVar16,param_2,(ExpDesc *)&local_b8.gcr);
+        expr_index(fs_00,e,(ExpDesc *)&local_b8.gcr);
       }
       if ((local_b0 == 4) && ((local_b8.u64 & 0x7fffffffffffffff) == 0)) {
-        bVar5 = true;
+        bVar4 = true;
       }
       else {
         local_res18 = local_res18 + 1;
       }
-      if (param_1->tok != 0x3d) {
+      if (ls->tok != 0x3d) {
 LAB_1438165c6:
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x3d);
+        err_token(ls,0x3d);
       }
-      lj_lex_next(param_1);
+      lj_lex_next(ls);
     }
-    else if (((iVar7 == 0x11f) || (iVar7 == 0x10a)) &&
-            (iVar7 = lj_lex_lookahead(param_1), iVar7 == 0x3d)) {
+    else if (((iVar6 == 0x11f) || (iVar6 == 0x10a)) && (iVar6 = lj_lex_lookahead(ls), iVar6 == 0x3d)
+            ) {
       local_b0 = 3;
       local_b8.u64 = local_b8.u64 & 0xffffffff00000000;
       local_ac = 0xffffffffffffffff;
-      local_b8 = (TValue)lex_str(param_1);
-      if (param_1->tok != 0x3d) goto LAB_1438165c6;
-      lj_lex_next(param_1);
+      local_b8 = (TValue)lex_str(ls);
+      if (ls->tok != 0x3d) goto LAB_1438165c6;
+      lj_lex_next(ls);
       local_res18 = local_res18 + 1;
     }
     else {
       local_b8.n = (double)(int)local_res8;
       local_res8 = local_res8 + 1;
       local_b0 = 4;
-      iVar6 = 1;
+      iVar5 = 1;
       local_ac = 0xffffffffffffffff;
-      bVar5 = true;
+      bVar4 = true;
     }
-    expr_binop(param_1,(ExpDesc *)&local_98.s,0);
+    expr_binop(ls,(ExpDesc *)&local_98.s,0);
     if ((((int)local_b0 < 5) && (local_b0 != 0)) &&
        ((local_b0 == 3 || ((local_90 < 5 && (local_8c == local_88)))))) {
-      if (pGVar8 == (GCobj *)0x0) {
+      if (gc == (GCobj *)0x0) {
         if (local_res18 == 0) {
-          uVar12 = 0;
+          uVar10 = 0;
         }
         else if (local_res18 == 1) {
-          uVar12 = 1;
+          uVar10 = 1;
         }
         else {
-          iVar6 = 0x1f;
+          iVar5 = 0x1f;
           if (local_res18 - 1U != 0) {
-            for (; local_res18 - 1U >> iVar6 == 0; iVar6 = iVar6 + -1) {
+            for (; local_res18 - 1U >> iVar5 == 0; iVar5 = iVar5 + -1) {
             }
           }
-          uVar12 = iVar6 + 1;
+          uVar10 = iVar5 + 1;
         }
-        uVar13 = 0;
-        if (bVar5) {
-          uVar13 = local_res8;
+        uVar11 = 0;
+        if (bVar4) {
+          uVar11 = local_res8;
         }
-        pGVar8 = (GCobj *)lj_tab_new(pFVar16->L,uVar13,uVar12);
-        uVar12 = const_gc(pFVar16,pGVar8,0xfffffff4);
-        pFVar16->bcbase[local_80].ins = (uVar12 << 8 | local_78) << 8 | 0x35;
+        gc = (GCobj *)lj_tab_new(fs_00->L,uVar11,uVar10);
+        uVar10 = const_gc(fs_00,gc,0xfffffff4);
+        fs_00->bcbase[local_80].ins = (uVar10 << 8 | local_78) << 8 | 0x35;
       }
-      iVar6 = 0;
+      iVar5 = 0;
       if ((int)local_b0 < 3) {
-        TVar10.u64 = ~((ulonglong)local_b0 << 0x2f);
+        TVar8.u64 = ~((ulonglong)local_b0 << 0x2f);
       }
       else if (local_b0 == 3) {
-        TVar10.u64 = local_b8.u64 | 0xfffd800000000000;
+        TVar8.u64 = local_b8.u64 | 0xfffd800000000000;
       }
       else {
         if ((local_b0 != 4) &&
-           (iVar7 = CoreAssert_Handler_AssertTypeAssert
+           (iVar6 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                               ,0x69f,"(((e))->k == VKNUM)"), iVar7 != 0)) {
-          pcVar4 = (code *)swi(3);
-          (*pcVar4)();
+                               ,0x69f,"(((e))->k == VKNUM)"), iVar6 != 0)) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
         if ((0xfffffff2 < (uint)((int)local_b8._s_4.it >> 0xf)) &&
-           (iVar7 = CoreAssert_Handler_AssertTypeAssert
+           (iVar6 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                                ,0x69f,
                                "(((uint32_t)(((my_lua_assert(((((e))->k == VKNUM)), \"c:\\\\workspace\\\\iw8\\\\code_source\\\\external\\\\luajit\\\\2.1.0-beta3\\\\src\\\\lj_parse.c\", 1695, \"(((e))->k == VKNUM)\", \"(((e))->k == VKNUM)\"), (&(e)->u.nval)))->it64 >> 47)) <= (~13u))"
-                              ), iVar7 != 0)) {
-          pcVar4 = (code *)swi(3);
-          (*pcVar4)();
+                              ), iVar6 != 0)) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
-        TVar10 = local_b8;
+        TVar8 = local_b8;
         if ((local_b0 != 4) &&
-           (iVar7 = CoreAssert_Handler_AssertTypeAssert
+           (iVar6 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                               ,0x6a0,"(((e))->k == VKNUM)"), TVar10 = local_b8, iVar7 != 0)) {
-          pcVar4 = (code *)swi(3);
-          (*pcVar4)();
+                               ,0x6a0,"(((e))->k == VKNUM)"), TVar8 = local_b8, iVar6 != 0)) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
       }
-      local_70 = TVar10;
-      pTVar9 = lj_tab_set(pFVar16->L,&pGVar8->tab,&local_70);
-      if (((pGVar8->gch).marked & 4) != 0) {
-        uVar2 = (pFVar16->L->glref).ptr64;
-        if (((~*(byte *)(uVar2 + 0x40) & (pGVar8->gch).marked & 3) != 0) &&
-           (iVar7 = CoreAssert_Handler_AssertTypeAssert
+      local_70 = TVar8;
+      pTVar7 = lj_tab_set(fs_00->L,&gc->tab,&local_70);
+      if (((gc->gch).marked & 4) != 0) {
+        uVar1 = (fs_00->L->glref).ptr64;
+        if (((~*(byte *)(uVar1 + 0x40) & (gc->gch).marked & 3) != 0) &&
+           (iVar6 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                                ,0x54,
                                "((o)->gch.marked & 0x04) && !((o)->gch.marked & (g->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02))"
-                              ), iVar7 != 0)) {
-          pcVar4 = (code *)swi(3);
-          (*pcVar4)();
+                              ), iVar6 != 0)) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
-        if (((*(char *)(uVar2 + 0x41) == '\x05') || (*(char *)(uVar2 + 0x41) == '\0')) &&
-           (iVar7 = CoreAssert_Handler_AssertTypeAssert
+        if (((*(char *)(uVar1 + 0x41) == '\x05') || (*(char *)(uVar1 + 0x41) == '\0')) &&
+           (iVar6 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                                ,0x55,"g->gc.state != GCSfinalize && g->gc.state != GCSpause"),
-           iVar7 != 0)) {
-          pcVar4 = (code *)swi(3);
-          (*pcVar4)();
+           iVar6 != 0)) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
-        (pGVar8->gch).marked = (pGVar8->gch).marked & 0xfb;
-        (pGVar8->gch).gclist.gcptr64 = *(ulong64 *)(uVar2 + 0x60);
-        *(GCobj **)(uVar2 + 0x60) = pGVar8;
+        (gc->gch).marked = (gc->gch).marked & 0xfb;
+        (gc->gch).gclist.gcptr64 = *(ulong64 *)(uVar1 + 0x60);
+        *(GCobj **)(uVar1 + 0x60) = gc;
       }
       if ((4 < local_90) || (local_8c != local_88)) {
-        plVar3 = pFVar16->L;
-        pTVar9->_s_4 = (TValue_s_4)((ulonglong)pGVar8 | 0xfffa000000000000);
-        uVar12 = (int)SUB84((ulonglong)pGVar8 | 0xfffa000000000000,4) >> 0xf;
-        if (((0xfffffff6 < uVar12 + 4) &&
-            ((~uVar12 != (uint)*(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 9) ||
-             ((~*(byte *)((plVar3->glref).ptr64 + 0x40) &
-               *(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 8) & 3) != 0)))) &&
-           (iVar7 = CoreAssert_Handler_AssertTypeAssert
+        plVar2 = fs_00->L;
+        pTVar7->_s_4 = (TValue_s_4)((ulonglong)gc | 0xfffa000000000000);
+        uVar10 = (int)SUB84((ulonglong)gc | 0xfffa000000000000,4) >> 0xf;
+        if (((0xfffffff6 < uVar10 + 4) &&
+            ((~uVar10 != (uint)*(byte *)(((ulonglong)gc & 0x7fffffffffff) + 9) ||
+             ((~*(byte *)((plVar2->glref).ptr64 + 0x40) &
+               *(byte *)(((ulonglong)gc & 0x7fffffffffff) + 8) & 3) != 0)))) &&
+           (iVar6 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                                ,0x36e,
                                "!((((uint32_t)((o)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o)->it64 >> 47)) == ((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
-                              ), iVar7 != 0)) {
-          pcVar4 = (code *)swi(3);
-          (*pcVar4)();
+                              ), iVar6 != 0)) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
         local_7c = 1;
         goto LAB_143816231;
       }
-      expr_kvalue(pTVar9,(ExpDesc *)&local_98.s);
+      expr_kvalue(pTVar7,(ExpDesc *)&local_98.s);
     }
     else {
 LAB_143816231:
       if (local_90 != 0xd) {
-        expr_discharge(pFVar16,(ExpDesc *)&local_98.s);
+        expr_discharge(fs_00,(ExpDesc *)&local_98.s);
         if (local_90 == 0xc) {
           if (local_8c != local_88) {
-            uVar18 = local_98.s.info;
-            if (local_98.s.info < pFVar16->nactvar) goto LAB_14381625f;
+            reg = local_98.s.info;
+            if (local_98.s.info < fs_00->nactvar) goto LAB_14381625f;
             goto LAB_1438162c7;
           }
         }
         else {
 LAB_14381625f:
-          expr_discharge(pFVar16,(ExpDesc *)&local_98.s);
-          if ((((local_90 == 0xc) && (pFVar16->nactvar <= local_98.s.info)) &&
-              (pFVar16->freereg = pFVar16->freereg - 1, local_98.s.info != pFVar16->freereg)) &&
-             (iVar6 = CoreAssert_Handler_AssertTypeAssert
+          expr_discharge(fs_00,(ExpDesc *)&local_98.s);
+          if ((((local_90 == 0xc) && (fs_00->nactvar <= local_98.s.info)) &&
+              (fs_00->freereg = fs_00->freereg - 1, local_98.s.info != fs_00->freereg)) &&
+             (iVar5 = CoreAssert_Handler_AssertTypeAssert
                                 ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                                 ,0x18b,"reg == fs->freereg"), iVar6 != 0)) {
-            pcVar4 = (code *)swi(3);
-            (*pcVar4)();
+                                 ,0x18b,"reg == fs->freereg"), iVar5 != 0)) {
+            pcVar3 = (code *)swi(3);
+            (*pcVar3)();
             return;
           }
-          uVar18 = pFVar16->freereg;
-          uVar12 = uVar18 + 1;
-          if (pFVar16->framesize < uVar12) {
-            if (0xf9 < uVar12) {
+          reg = fs_00->freereg;
+          uVar10 = reg + 1;
+          if (fs_00->framesize < uVar10) {
+            if (0xf9 < uVar10) {
                     /* WARNING: Subroutine does not return */
-              err_syntax(pFVar16->ls,LJ_ERR_XSLOTS);
+              err_syntax(fs_00->ls,LJ_ERR_XSLOTS);
             }
-            pFVar16->framesize = (uchar)uVar12;
+            fs_00->framesize = (uchar)uVar10;
           }
-          pFVar16->freereg = uVar12;
+          fs_00->freereg = uVar10;
 LAB_1438162c7:
-          expr_toreg(pFVar16,(ExpDesc *)&local_98.s,uVar18);
+          expr_toreg(fs_00,(ExpDesc *)&local_98.s,reg);
         }
-        iVar6 = 0;
+        iVar5 = 0;
       }
       if ((int)local_b0 < 5) {
-        expr_index(pFVar16,param_2,(ExpDesc *)&local_b8.gcr);
+        expr_index(fs_00,e,(ExpDesc *)&local_b8.gcr);
       }
-      bcemit_store(pFVar16,param_2,(ExpDesc *)&local_98.s);
+      bcemit_store(fs_00,e,(ExpDesc *)&local_98.s);
     }
-    pFVar16->freereg = local_a0;
-    iVar7 = param_1->tok;
-    if ((iVar7 != 0x2c) && (iVar7 != 0x3b)) {
-      if (iVar7 != 0x7d) {
-        if (local_74 != param_1->linenumber) {
-          lj_lex_token2str(param_1,0x7d);
-          lj_lex_token2str(param_1,0x7b);
+    fs_00->freereg = local_a0;
+    iVar6 = ls->tok;
+    if ((iVar6 != 0x2c) && (iVar6 != 0x3b)) {
+      if (iVar6 != 0x7d) {
+        if (local_74 != ls->linenumber) {
+          lj_lex_token2str(ls,0x7d);
+          lj_lex_token2str(ls,0x7b);
                     /* WARNING: Subroutine does not return */
-          lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+          lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
         }
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x7d);
+        err_token(ls,0x7d);
       }
       break;
     }
-    lj_lex_next(param_1);
-    iVar7 = param_1->tok;
+    lj_lex_next(ls);
+    iVar6 = ls->tok;
   }
-  lj_lex_next(param_1);
-  uVar12 = local_a0;
-  if (iVar6 == 0) goto LAB_143816414;
-  uVar13 = pFVar16->pc - 1;
-  pBVar15 = pFVar16->bcbase + uVar13;
-  if (*(byte *)((longlong)&pFVar16->bcbase[uVar13].ins + 1) == local_a0) {
-    cVar11 = '>';
+  lj_lex_next(ls);
+  uVar10 = local_a0;
+  if (iVar5 == 0) goto LAB_143816414;
+  uVar11 = fs_00->pc - 1;
+  pBVar13 = fs_00->bcbase + uVar11;
+  if (*(byte *)((longlong)&fs_00->bcbase[uVar11].ins + 1) == local_a0) {
+    cVar9 = '>';
     if (0x100 < local_res8) {
-      cVar11 = '<';
+      cVar9 = '<';
     }
-    if ((char)pBVar15->ins != cVar11) goto LAB_143816385;
+    if ((char)pBVar13->ins != cVar9) goto LAB_143816385;
   }
   else {
 LAB_143816385:
-    iVar6 = CoreAssert_Handler_AssertTypeAssert
+    iVar5 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x6e9,
                        "((BCReg)(((ilp->ins)>>8)&0xff)) == freg && ((BCOp)((ilp->ins)&0xff)) == (narr > 256 ? BC_TSETV : BC_TSETB)"
                       );
-    if (iVar6 != 0) {
-      pcVar4 = (code *)swi(3);
-      (*pcVar4)();
+    if (iVar5 != 0) {
+      pcVar3 = (code *)swi(3);
+      (*pcVar3)();
       return;
     }
   }
@@ -3100,89 +3093,89 @@ LAB_143816385:
   local_54 = 0xffffffffffffffff;
   local_60._s_4.it = 0x43300000;
   if (0x100 < local_res8) {
-    pFVar16->pc = pFVar16->pc - 1;
-    pBVar15 = pBVar15 + -1;
+    fs_00->pc = fs_00->pc - 1;
+    pBVar13 = pBVar13 + -1;
   }
-  pTVar9 = lj_tab_set(pFVar16->L,pFVar16->kt,&local_60);
-  if ((pTVar9->_s_4).it == 0) {
-    uVar13 = (pTVar9->u32).lo;
+  pTVar7 = lj_tab_set(fs_00->L,fs_00->kt,&local_60);
+  if ((pTVar7->_s_4).it == 0) {
+    uVar11 = (pTVar7->u32).lo;
   }
   else {
-    TVar10._s_4.it = 0;
-    TVar10._s_4.i = pFVar16->nkn;
-    *pTVar9 = TVar10;
-    uVar13 = pFVar16->nkn;
-    pFVar16->nkn = uVar13 + 1;
+    TVar8._s_4.it = 0;
+    TVar8._s_4.i = fs_00->nkn;
+    *pTVar7 = TVar8;
+    uVar11 = fs_00->nkn;
+    fs_00->nkn = uVar11 + 1;
   }
-  pBVar15->ins = (uVar13 << 8 | uVar12) << 8 | 0x3f;
-  *(undefined1 *)((longlong)&pBVar15[-1].ins + 3) = 0;
+  pBVar13->ins = (uVar11 << 8 | uVar10) << 8 | 0x3f;
+  *(undefined1 *)((longlong)&pBVar13[-1].ins + 3) = 0;
 LAB_143816414:
-  if (local_80 == pFVar16->pc - 1) {
-    (param_2->u).s.info = local_80;
-    EVar14 = VRELOCABLE;
-    pFVar16->freereg = pFVar16->freereg - 1;
+  if (local_80 == fs_00->pc - 1) {
+    (e->u).s.info = local_80;
+    EVar12 = VRELOCABLE;
+    fs_00->freereg = fs_00->freereg - 1;
   }
   else {
-    EVar14 = VNONRELOC;
+    EVar12 = VNONRELOC;
   }
-  param_2->k = EVar14;
-  if (pGVar8 == (GCobj *)0x0) {
-    if (bVar5) {
+  e->k = EVar12;
+  if (gc == (GCobj *)0x0) {
+    if (bVar4) {
       if (local_res8 < 3) {
-        uVar19 = 3;
+        uVar15 = 3;
       }
       else {
-        uVar19 = (ushort)local_res8;
+        uVar15 = (ushort)local_res8;
         if (0x7ff < local_res8) {
-          uVar19 = 0x7ff;
+          uVar15 = 0x7ff;
         }
       }
     }
     else {
-      uVar19 = 0;
+      uVar15 = 0;
     }
     if (local_res18 == 0) {
-      sVar20 = 0;
+      sVar16 = 0;
     }
     else if (local_res18 != 1) {
-      iVar6 = 0x1f;
+      iVar5 = 0x1f;
       if (local_res18 - 1U != 0) {
-        for (; local_res18 - 1U >> iVar6 == 0; iVar6 = iVar6 + -1) {
+        for (; local_res18 - 1U >> iVar5 == 0; iVar5 = iVar5 + -1) {
         }
       }
-      sVar20 = (short)iVar6 + 1;
+      sVar16 = (short)iVar5 + 1;
     }
-    *(ushort *)((longlong)&pFVar16->bcbase[local_80].ins + 2) = sVar20 << 0xb | uVar19;
+    *(ushort *)((longlong)&fs_00->bcbase[local_80].ins + 2) = sVar16 << 0xb | uVar15;
   }
   else {
-    if ((bVar5) && ((pGVar8->pt).sizekgc < local_res8)) {
-      lj_tab_reasize(pFVar16->L,&pGVar8->tab,local_res8 - 1);
+    if ((bVar4) && ((gc->pt).sizekgc < local_res8)) {
+      lj_tab_reasize(fs_00->L,&gc->tab,local_res8 - 1);
     }
     if (local_7c != 0) {
-      pTVar9 = (pGVar8->th).top;
-      uVar17 = (ulonglong)((pGVar8->pt).sizekn + 1);
+      pTVar7 = (gc->th).top;
+      uVar14 = (ulonglong)((gc->pt).sizekn + 1);
       do {
-        if ((int)(pTVar9->_s_4).it >> 0xf == -0xc) {
-          if (((GCobj *)((ulonglong)pTVar9->_s_4 & 0x7fffffffffff) != pGVar8) &&
-             (iVar6 = CoreAssert_Handler_AssertTypeAssert
+        if ((int)(pTVar7->_s_4).it >> 0xf == -0xc) {
+          if (((GCobj *)((ulonglong)pTVar7->_s_4 & 0x7fffffffffff) != gc) &&
+             (iVar5 = CoreAssert_Handler_AssertTypeAssert
                                 ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                                  ,0x707,
                                  "(my_lua_assert(((((uint32_t)((&n->val)->it64 >> 47)) == (~11u))), \"c:\\\\workspace\\\\iw8\\\\code_source\\\\external\\\\luajit\\\\2.1.0-beta3\\\\src\\\\lj_parse.c\", 1799, \"(((uint32_t)((&n->val)->it64 >> 47)) == (~11u))\", \"(((uint32_t)((&n->val)->it64 >> 47)) == (~11u))\"), (&((GCobj *)((((&n->val)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->tab)) == t"
-                                ), iVar6 != 0)) {
-            pcVar4 = (code *)swi(3);
-            (*pcVar4)();
+                                ), iVar5 != 0)) {
+            pcVar3 = (code *)swi(3);
+            (*pcVar3)();
             return;
           }
-          pTVar9->u64 = 0xffffffffffffffff;
+          pTVar7->u64 = 0xffffffffffffffff;
         }
-        pTVar9 = pTVar9 + 3;
-        uVar17 = uVar17 - 1;
-        pFVar16 = local_68;
-      } while (uVar17 != 0);
+        pTVar7 = pTVar7 + 3;
+        uVar14 = uVar14 - 1;
+        fs_00 = local_68;
+      } while (uVar14 != 0);
     }
-    uVar2 = (pFVar16->L->glref).ptr64;
-    if (*(ulonglong *)(uVar2 + 0x38) <= *(ulonglong *)(uVar2 + 0x30)) {
-      lj_gc_step(pFVar16->L);
+    uVar1 = (fs_00->L->glref).ptr64;
+    if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
+      lj_gc_step(fs_00->L);
     }
   }
   return;
@@ -3191,96 +3184,96 @@ LAB_143816414:
 
 // 14381ABA0  parse_params  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:1810)
 
-uint __cdecl parse_params(LexState *param_1,int param_2)
+uint __cdecl parse_params(LexState *ls,int needself)
 
 {
   ushort uVar1;
   uint uVar2;
   FuncState *pFVar3;
-  lua_State *plVar4;
-  ulong64 uVar5;
-  FuncState *pFVar6;
-  VarInfo *pVVar7;
-  code *pcVar8;
-  int iVar9;
-  GCstr *pGVar10;
-  TValue *pTVar11;
+  lua_State *L;
+  ulong64 uVar4;
+  FuncState *pFVar5;
+  VarInfo *pVVar6;
+  code *pcVar7;
+  int iVar8;
+  GCstr *pGVar9;
+  TValue *pTVar10;
+  uint uVar11;
   uint uVar12;
   uint uVar13;
-  uint uVar14;
   
-  pFVar3 = param_1->fs;
-  uVar12 = 0;
-  if (param_1->tok != 0x28) {
+  pFVar3 = ls->fs;
+  uVar11 = 0;
+  if (ls->tok != 0x28) {
                     /* WARNING: Subroutine does not return */
-    err_token(param_1,0x28);
+    err_token(ls,0x28);
   }
-  lj_lex_next(param_1);
-  if (param_2 != 0) {
-    plVar4 = param_1->L;
-    pGVar10 = lj_str_new(plVar4,"self",4);
-    pTVar11 = lj_tab_setstr(plVar4,param_1->fs->kt,pGVar10);
-    if (pTVar11->u64 == 0xffffffffffffffff) {
-      pTVar11->u64 = 0xfffeffffffffffff;
+  lj_lex_next(ls);
+  if (needself != 0) {
+    L = ls->L;
+    pGVar9 = lj_str_new(L,"self",4);
+    pTVar10 = lj_tab_setstr(L,ls->fs->kt,pGVar9);
+    if (pTVar10->u64 == 0xffffffffffffffff) {
+      pTVar10->u64 = 0xfffeffffffffffff;
     }
-    uVar5 = (plVar4->glref).ptr64;
-    if (*(ulonglong *)(uVar5 + 0x38) <= *(ulonglong *)(uVar5 + 0x30)) {
-      lj_gc_step(plVar4);
+    uVar4 = (L->glref).ptr64;
+    if (*(ulonglong *)(uVar4 + 0x38) <= *(ulonglong *)(uVar4 + 0x30)) {
+      lj_gc_step(L);
     }
-    var_new(param_1,0,pGVar10);
-    uVar12 = 1;
+    var_new(ls,0,pGVar9);
+    uVar11 = 1;
   }
-  if (param_1->tok != 0x29) {
-    while ((iVar9 = param_1->tok, iVar9 == 0x11f || (iVar9 == 0x10a))) {
-      pGVar10 = lex_str(param_1);
-      var_new(param_1,uVar12,pGVar10);
-      uVar12 = uVar12 + 1;
-      if (param_1->tok != 0x2c) goto LAB_14381ac8e;
-      lj_lex_next(param_1);
+  if (ls->tok != 0x29) {
+    while ((iVar8 = ls->tok, iVar8 == 0x11f || (iVar8 == 0x10a))) {
+      pGVar9 = lex_str(ls);
+      var_new(ls,uVar11,pGVar9);
+      uVar11 = uVar11 + 1;
+      if (ls->tok != 0x2c) goto LAB_14381ac8e;
+      lj_lex_next(ls);
     }
-    if (iVar9 != 0x118) {
+    if (iVar8 != 0x118) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1,LJ_ERR_XPARAM);
+      err_syntax(ls,LJ_ERR_XPARAM);
     }
-    lj_lex_next(param_1);
+    lj_lex_next(ls);
     pFVar3->flags = pFVar3->flags | 2;
   }
 LAB_14381ac8e:
-  pFVar6 = param_1->fs;
-  uVar13 = pFVar6->nactvar;
-  for (uVar14 = uVar12; uVar14 != 0; uVar14 = uVar14 - 1) {
-    uVar1 = pFVar6->varmap[uVar13];
-    pVVar7 = param_1->vstack;
-    uVar2 = pFVar6->pc;
-    pVVar7[uVar1].slot = (uchar)uVar13;
-    uVar13 = uVar13 + 1;
-    pVVar7[uVar1].startpc = uVar2;
-    pVVar7[uVar1].info = '\0';
+  pFVar5 = ls->fs;
+  uVar12 = pFVar5->nactvar;
+  for (uVar13 = uVar11; uVar13 != 0; uVar13 = uVar13 - 1) {
+    uVar1 = pFVar5->varmap[uVar12];
+    pVVar6 = ls->vstack;
+    uVar2 = pFVar5->pc;
+    pVVar6[uVar1].slot = (uchar)uVar12;
+    uVar12 = uVar12 + 1;
+    pVVar6[uVar1].startpc = uVar2;
+    pVVar6[uVar1].info = '\0';
   }
-  pFVar6->nactvar = uVar13;
-  if ((pFVar3->nactvar != uVar12) &&
-     (iVar9 = CoreAssert_Handler_AssertTypeAssert
+  pFVar5->nactvar = uVar12;
+  if ((pFVar3->nactvar != uVar11) &&
+     (iVar8 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                         ,0x726,"fs->nactvar == nparams"), iVar9 != 0)) {
-    pcVar8 = (code *)swi(3);
-    uVar12 = (*pcVar8)();
-    return uVar12;
+                         ,0x726,"fs->nactvar == nparams"), iVar8 != 0)) {
+    pcVar7 = (code *)swi(3);
+    uVar11 = (*pcVar7)();
+    return uVar11;
   }
-  uVar13 = pFVar3->freereg + uVar12;
-  if (pFVar3->framesize < uVar13) {
-    if (0xf9 < uVar13) {
+  uVar12 = pFVar3->freereg + uVar11;
+  if (pFVar3->framesize < uVar12) {
+    if (0xf9 < uVar12) {
                     /* WARNING: Subroutine does not return */
       err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
     }
-    pFVar3->framesize = (uchar)uVar13;
+    pFVar3->framesize = (uchar)uVar12;
   }
-  pFVar3->freereg = uVar13;
-  if (param_1->tok != 0x29) {
+  pFVar3->freereg = uVar12;
+  if (ls->tok != 0x29) {
                     /* WARNING: Subroutine does not return */
-    err_token(param_1,0x29);
+    err_token(ls,0x29);
   }
-  lj_lex_next(param_1);
-  return uVar12;
+  lj_lex_next(ls);
+  return uVar11;
 }
 
 
@@ -3290,16 +3283,16 @@ LAB_14381ac8e:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_body(LexState *param_1,ExpDesc *param_2,int param_3,int param_4)
+void __cdecl parse_body(LexState *ls,ExpDesc *e,int needself,int line)
 
 {
-  FuncState *pFVar1;
-  code *pcVar2;
-  byte bVar3;
-  int iVar4;
-  uint uVar5;
-  GCobj *pGVar6;
-  longlong lVar7;
+  FuncState *fs;
+  code *pcVar1;
+  byte bVar2;
+  int iVar3;
+  uint uVar4;
+  GCobj *gc;
+  longlong lVar5;
   undefined1 auStack_368 [32];
   char *local_348;
   int local_340;
@@ -3308,61 +3301,61 @@ void __cdecl parse_body(LexState *param_1,ExpDesc *param_2,int param_3,int param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_368;
-  pFVar1 = param_1->fs;
-  lVar7 = (longlong)pFVar1->bcbase - (longlong)param_1->bcstack >> 3;
-  fs_init(param_1,&local_328);
+  fs = ls->fs;
+  lVar5 = (longlong)fs->bcbase - (longlong)ls->bcstack >> 3;
+  fs_init(ls,&local_328);
   local_338.nactvar = (uchar)local_328.nactvar;
   local_338.flags = '\0';
   local_338.vstart = (local_328.ls)->vtop;
   local_338.prev = local_328.bl;
   local_328.bl = &local_338;
   if (local_328.freereg != local_328.nactvar) {
-    iVar4 = CoreAssert_Handler_AssertTypeAssert
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x4f2,"fs->freereg == fs->nactvar");
-    if (iVar4 != 0) {
-      pcVar2 = (code *)swi(3);
-      (*pcVar2)();
+    if (iVar3 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  local_328.linedefined = param_4;
-  uVar5 = parse_params(param_1,param_3);
-  local_328.numparams = (uchar)uVar5;
-  local_328.bcbase = pFVar1->bcbase + pFVar1->pc;
-  local_328.bclim = pFVar1->bclim - pFVar1->pc;
+  local_328.linedefined = line;
+  uVar4 = parse_params(ls,needself);
+  local_328.numparams = (uchar)uVar4;
+  local_328.bcbase = fs->bcbase + fs->pc;
+  local_328.bclim = fs->bclim - fs->pc;
   bcemit_INS(&local_328,0x59);
-  parse_chunk(param_1);
-  iVar4 = param_1->linenumber;
-  if (param_1->tok != 0x106) {
-    if (param_4 == iVar4) {
+  parse_chunk(ls);
+  iVar3 = ls->linenumber;
+  if (ls->tok != 0x106) {
+    if (line == iVar3) {
                     /* WARNING: Subroutine does not return */
-      err_token(param_1,0x106);
+      err_token(ls,0x106);
     }
-    lj_lex_token2str(param_1,0x106);
-    local_348 = lj_lex_token2str(param_1,0x109);
-    local_340 = param_4;
+    lj_lex_token2str(ls,0x106);
+    local_348 = lj_lex_token2str(ls,0x109);
+    local_340 = line;
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+    lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
   }
-  param_1->lastline = iVar4;
-  pGVar6 = (GCobj *)fs_finish(param_1,iVar4);
-  pFVar1->bcbase = param_1->bcstack + lVar7;
-  pFVar1->bclim = param_1->sizebcstack - (int)lVar7;
-  uVar5 = const_gc(pFVar1,pGVar6,0xfffffff8);
-  uVar5 = bcemit_INS(pFVar1,uVar5 << 0x10 | 0x33);
-  (param_2->u).s.info = uVar5;
-  param_2->k = VRELOCABLE;
-  param_2->t = 0xffffffff;
-  param_2->f = 0xffffffff;
-  bVar3 = pFVar1->flags;
-  if ((bVar3 & 1) == 0) {
-    if ((bVar3 & 0x20) != 0) {
-      bVar3 = bVar3 | 0x40;
+  ls->lastline = iVar3;
+  gc = (GCobj *)fs_finish(ls,iVar3);
+  fs->bcbase = ls->bcstack + lVar5;
+  fs->bclim = ls->sizebcstack - (int)lVar5;
+  uVar4 = const_gc(fs,gc,0xfffffff8);
+  uVar4 = bcemit_INS(fs,uVar4 << 0x10 | 0x33);
+  (e->u).s.info = uVar4;
+  e->k = VRELOCABLE;
+  e->t = 0xffffffff;
+  e->f = 0xffffffff;
+  bVar2 = fs->flags;
+  if ((bVar2 & 1) == 0) {
+    if ((bVar2 & 0x20) != 0) {
+      bVar2 = bVar2 | 0x40;
     }
-    pFVar1->flags = bVar3 | 1;
+    fs->flags = bVar2 | 1;
   }
-  lj_lex_next(param_1);
+  lj_lex_next(ls);
   return;
 }
 
@@ -3371,120 +3364,119 @@ void __cdecl parse_body(LexState *param_1,ExpDesc *param_2,int param_3,int param
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_args(LexState *param_1,ExpDesc *param_2)
+void __cdecl parse_args(LexState *ls,ExpDesc *e)
 
 {
-  int iVar1;
-  uint uVar2;
-  FuncState *pFVar3;
-  FuncState *pFVar4;
-  code *pcVar5;
-  int iVar6;
-  uint uVar7;
+  int line;
+  uint uVar1;
+  FuncState *fs;
+  FuncState *fs_00;
+  code *pcVar2;
+  int iVar3;
+  uint uVar4;
   <anonymous_tag_0011E3C4> local_28;
   int local_20;
   undefined8 local_1c;
   
-  iVar6 = param_1->tok;
-  pFVar3 = param_1->fs;
-  iVar1 = param_1->linenumber;
-  if (iVar6 == 0x28) {
-    if (iVar1 != param_1->lastline) {
+  iVar3 = ls->tok;
+  fs = ls->fs;
+  line = ls->linenumber;
+  if (iVar3 == 0x28) {
+    if (line != ls->lastline) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1,LJ_ERR_XAMBIG);
+      err_syntax(ls,LJ_ERR_XAMBIG);
     }
-    lj_lex_next(param_1);
-    if (param_1->tok == 0x29) {
+    lj_lex_next(ls);
+    if (ls->tok == 0x29) {
       local_20 = 0xe;
     }
     else {
       while( true ) {
-        expr_binop(param_1,(ExpDesc *)&local_28.s,0);
-        if (param_1->tok != 0x2c) break;
-        lj_lex_next(param_1);
-        pFVar4 = param_1->fs;
-        expr_discharge(pFVar4,(ExpDesc *)&local_28.s);
-        if (((local_20 == 0xc) && (pFVar4->nactvar <= local_28.s.info)) &&
-           (pFVar4->freereg = pFVar4->freereg - 1, local_28.s.info != pFVar4->freereg)) {
-          iVar6 = CoreAssert_Handler_AssertTypeAssert
+        expr_binop(ls,(ExpDesc *)&local_28.s,0);
+        if (ls->tok != 0x2c) break;
+        lj_lex_next(ls);
+        fs_00 = ls->fs;
+        expr_discharge(fs_00,(ExpDesc *)&local_28.s);
+        if (((local_20 == 0xc) && (fs_00->nactvar <= local_28.s.info)) &&
+           (fs_00->freereg = fs_00->freereg - 1, local_28.s.info != fs_00->freereg)) {
+          iVar3 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x18b,"reg == fs->freereg");
-          if (iVar6 != 0) {
-            pcVar5 = (code *)swi(3);
-            (*pcVar5)();
+          if (iVar3 != 0) {
+            pcVar2 = (code *)swi(3);
+            (*pcVar2)();
             return;
           }
         }
-        uVar2 = pFVar4->freereg;
-        uVar7 = uVar2 + 1;
-        if (pFVar4->framesize < uVar7) {
-          if (0xf9 < uVar7) {
+        uVar1 = fs_00->freereg;
+        uVar4 = uVar1 + 1;
+        if (fs_00->framesize < uVar4) {
+          if (0xf9 < uVar4) {
                     /* WARNING: Subroutine does not return */
-            err_syntax(pFVar4->ls,LJ_ERR_XSLOTS);
+            err_syntax(fs_00->ls,LJ_ERR_XSLOTS);
           }
-          pFVar4->framesize = (uchar)uVar7;
+          fs_00->framesize = (uchar)uVar4;
         }
-        pFVar4->freereg = uVar7;
-        expr_toreg(pFVar4,(ExpDesc *)&local_28.s,uVar2);
+        fs_00->freereg = uVar4;
+        expr_toreg(fs_00,(ExpDesc *)&local_28.s,uVar1);
       }
       if (local_20 == 0xd) {
-        *(undefined1 *)((longlong)&pFVar3->bcbase[(ulonglong)local_28.sval & 0xffffffff].ins + 3) =
-             0;
+        *(undefined1 *)((longlong)&fs->bcbase[(ulonglong)local_28.sval & 0xffffffff].ins + 3) = 0;
       }
     }
-    lex_match(param_1,0x29,0x28,iVar1);
+    lex_match(ls,0x29,0x28,line);
   }
-  else if (iVar6 == 0x7b) {
-    expr_table(param_1,(ExpDesc *)&local_28.s);
+  else if (iVar3 == 0x7b) {
+    expr_table(ls,(ExpDesc *)&local_28.s);
   }
   else {
-    if (iVar6 != 0x120) {
+    if (iVar3 != 0x120) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1,LJ_ERR_XFUNARG);
+      err_syntax(ls,LJ_ERR_XFUNARG);
     }
     local_20 = 3;
     local_1c = 0xffffffffffffffff;
-    if ((int)(param_1->tokval)._s_4.it >> 0xf != -5) {
-      iVar6 = CoreAssert_Handler_AssertTypeAssert
+    if ((int)(ls->tokval)._s_4.it >> 0xf != -5) {
+      iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0x777,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))");
-      if (iVar6 != 0) {
-        pcVar5 = (code *)swi(3);
-        (*pcVar5)();
+      if (iVar3 != 0) {
+        pcVar2 = (code *)swi(3);
+        (*pcVar2)();
         return;
       }
     }
-    local_28.sval = (GCstr *)((param_1->tokval).u64 & 0x7fffffffffff);
-    lj_lex_next(param_1);
+    local_28.sval = (GCstr *)((ls->tokval).u64 & 0x7fffffffffff);
+    lj_lex_next(ls);
   }
-  if (param_2->k != VNONRELOC) {
-    iVar6 = CoreAssert_Handler_AssertTypeAssert
+  if (e->k != VNONRELOC) {
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x77d,"e->k == VNONRELOC");
-    if (iVar6 != 0) {
-      pcVar5 = (code *)swi(3);
-      (*pcVar5)();
+    if (iVar3 != 0) {
+      pcVar2 = (code *)swi(3);
+      (*pcVar2)();
       return;
     }
   }
-  uVar2 = (param_2->u).s.info;
+  uVar1 = (e->u).s.info;
   if (local_20 == 0xd) {
-    uVar7 = (((local_28.s.aux - uVar2) + -2) * 0x100 | uVar2) << 8 | 0x2000041;
+    uVar4 = (((local_28.s.aux - uVar1) + -2) * 0x100 | uVar1) << 8 | 0x2000041;
   }
   else {
     if (local_20 != 0xe) {
-      expr_tonextreg(pFVar3,(ExpDesc *)&local_28.s);
+      expr_tonextreg(fs,(ExpDesc *)&local_28.s);
     }
-    uVar7 = (((pFVar3->freereg - uVar2) + -1) * 0x100 | uVar2) << 8 | 0x2000042;
+    uVar4 = (((fs->freereg - uVar1) + -1) * 0x100 | uVar1) << 8 | 0x2000042;
   }
-  uVar7 = bcemit_INS(pFVar3,uVar7);
-  (param_2->u).s.info = uVar7;
-  (param_2->u).s.aux = uVar2;
-  param_2->k = VCALL;
-  param_2->t = 0xffffffff;
-  param_2->f = 0xffffffff;
-  pFVar3->bcbase[pFVar3->pc - 1].line = iVar1;
-  pFVar3->freereg = uVar2 + 1;
+  uVar4 = bcemit_INS(fs,uVar4);
+  (e->u).s.info = uVar4;
+  (e->u).s.aux = uVar1;
+  e->k = VCALL;
+  e->t = 0xffffffff;
+  e->f = 0xffffffff;
+  fs->bcbase[fs->pc - 1].line = line;
+  fs->freereg = uVar1 + 1;
   return;
 }
 
@@ -3493,137 +3485,137 @@ void __cdecl parse_args(LexState *param_1,ExpDesc *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_primary(LexState *param_1,ExpDesc *param_2)
+void __cdecl expr_primary(LexState *ls,ExpDesc *v)
 
 {
-  uint uVar1;
-  FuncState *pFVar2;
-  FuncState *pFVar3;
-  code *pcVar4;
-  int iVar5;
-  GCstr *pGVar6;
-  uint uVar7;
+  uint reg;
+  FuncState *fs;
+  FuncState *fs_00;
+  code *pcVar1;
+  int iVar2;
+  GCstr *name;
+  uint uVar3;
   <anonymous_tag_0011E3C4> local_28;
   int local_20;
   undefined8 local_1c;
   
-  iVar5 = param_1->tok;
-  pFVar2 = param_1->fs;
-  if (iVar5 == 0x28) {
-    iVar5 = param_1->linenumber;
-    lj_lex_next(param_1);
-    expr_binop(param_1,param_2,0);
-    if (param_1->tok != 0x29) {
-      if (iVar5 == param_1->linenumber) {
+  iVar2 = ls->tok;
+  fs = ls->fs;
+  if (iVar2 == 0x28) {
+    iVar2 = ls->linenumber;
+    lj_lex_next(ls);
+    expr_binop(ls,v,0);
+    if (ls->tok != 0x29) {
+      if (iVar2 == ls->linenumber) {
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x29);
+        err_token(ls,0x29);
       }
-      lj_lex_token2str(param_1,0x29);
-      lj_lex_token2str(param_1,0x28);
+      lj_lex_token2str(ls,0x29);
+      lj_lex_token2str(ls,0x28);
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+      lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
     }
-    lj_lex_next(param_1);
-    expr_discharge(param_1->fs,param_2);
+    lj_lex_next(ls);
+    expr_discharge(ls->fs,v);
   }
   else {
-    if ((iVar5 != 0x11f) && (iVar5 != 0x10a)) {
+    if ((iVar2 != 0x11f) && (iVar2 != 0x10a)) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1,LJ_ERR_XSYMBOL);
+      err_syntax(ls,LJ_ERR_XSYMBOL);
     }
-    pGVar6 = lex_str(param_1);
-    var_lookup_(param_1->fs,pGVar6,param_2,1);
+    name = lex_str(ls);
+    var_lookup_(ls->fs,name,v,1);
   }
   do {
     while( true ) {
-      while (iVar5 = param_1->tok, iVar5 == 0x2e) {
-        expr_field(param_1,param_2);
+      while (iVar2 = ls->tok, iVar2 == 0x2e) {
+        expr_field(ls,v);
       }
-      if (iVar5 == 0x5b) break;
-      if (iVar5 == 0x3a) {
-        lj_lex_next(param_1);
+      if (iVar2 == 0x5b) break;
+      if (iVar2 == 0x3a) {
+        lj_lex_next(ls);
         local_20 = 3;
         local_1c = 0xffffffffffffffff;
-        local_28.sval = lex_str(param_1);
-        bcemit_method(pFVar2,param_2,(ExpDesc *)&local_28.s);
-        parse_args(param_1,param_2);
+        local_28.sval = lex_str(ls);
+        bcemit_method(fs,v,(ExpDesc *)&local_28.s);
+        parse_args(ls,v);
       }
       else {
-        if (((iVar5 != 0x28) && (iVar5 != 0x120)) && (iVar5 != 0x7b)) {
+        if (((iVar2 != 0x28) && (iVar2 != 0x120)) && (iVar2 != 0x7b)) {
           return;
         }
-        expr_tonextreg(pFVar2,param_2);
-        uVar7 = pFVar2->freereg + 1;
-        if (pFVar2->framesize < uVar7) {
-          if (0xf9 < uVar7) {
+        expr_tonextreg(fs,v);
+        uVar3 = fs->freereg + 1;
+        if (fs->framesize < uVar3) {
+          if (0xf9 < uVar3) {
                     /* WARNING: Subroutine does not return */
-            err_syntax(pFVar2->ls,LJ_ERR_XSLOTS);
+            err_syntax(fs->ls,LJ_ERR_XSLOTS);
           }
-          pFVar2->framesize = (uchar)uVar7;
+          fs->framesize = (uchar)uVar3;
         }
-        pFVar2->freereg = uVar7;
-        parse_args(param_1,param_2);
+        fs->freereg = uVar3;
+        parse_args(ls,v);
       }
     }
-    expr_discharge(pFVar2,param_2);
-    if (param_2->k == VNONRELOC) {
-      if (param_2->t != param_2->f) {
-        uVar7 = (param_2->u).s.info;
-        if (uVar7 < pFVar2->nactvar) goto LAB_1438155b9;
-        expr_toreg(pFVar2,param_2,uVar7);
+    expr_discharge(fs,v);
+    if (v->k == VNONRELOC) {
+      if (v->t != v->f) {
+        uVar3 = (v->u).s.info;
+        if (uVar3 < fs->nactvar) goto LAB_1438155b9;
+        expr_toreg(fs,v,uVar3);
       }
     }
     else {
 LAB_1438155b9:
-      expr_tonextreg(pFVar2,param_2);
+      expr_tonextreg(fs,v);
     }
-    lj_lex_next(param_1);
-    expr_binop(param_1,(ExpDesc *)&local_28.s,0);
-    pFVar3 = param_1->fs;
+    lj_lex_next(ls);
+    expr_binop(ls,(ExpDesc *)&local_28.s,0);
+    fs_00 = ls->fs;
     if ((int)local_1c == local_1c._4_4_) {
-      expr_discharge(pFVar3,(ExpDesc *)&local_28.s);
+      expr_discharge(fs_00,(ExpDesc *)&local_28.s);
     }
     else {
-      expr_discharge(pFVar3,(ExpDesc *)&local_28.s);
+      expr_discharge(fs_00,(ExpDesc *)&local_28.s);
       if (local_20 == 0xc) {
         if ((int)local_1c != local_1c._4_4_) {
-          if (local_28.s.info < pFVar3->nactvar) goto LAB_143815629;
-          expr_toreg(pFVar3,(ExpDesc *)&local_28.s,local_28.s.info);
+          if (local_28.s.info < fs_00->nactvar) goto LAB_143815629;
+          expr_toreg(fs_00,(ExpDesc *)&local_28.s,local_28.s.info);
         }
       }
       else {
 LAB_143815629:
-        expr_discharge(pFVar3,(ExpDesc *)&local_28.s);
-        if (((local_20 == 0xc) && (pFVar3->nactvar <= local_28.s.info)) &&
-           (pFVar3->freereg = pFVar3->freereg - 1, local_28.s.info != pFVar3->freereg)) {
-          iVar5 = CoreAssert_Handler_AssertTypeAssert
+        expr_discharge(fs_00,(ExpDesc *)&local_28.s);
+        if (((local_20 == 0xc) && (fs_00->nactvar <= local_28.s.info)) &&
+           (fs_00->freereg = fs_00->freereg - 1, local_28.s.info != fs_00->freereg)) {
+          iVar2 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x18b,"reg == fs->freereg");
-          if (iVar5 != 0) {
-            pcVar4 = (code *)swi(3);
-            (*pcVar4)();
+          if (iVar2 != 0) {
+            pcVar1 = (code *)swi(3);
+            (*pcVar1)();
             return;
           }
         }
-        uVar1 = pFVar3->freereg;
-        uVar7 = uVar1 + 1;
-        if (pFVar3->framesize < uVar7) {
-          if (0xf9 < uVar7) {
+        reg = fs_00->freereg;
+        uVar3 = reg + 1;
+        if (fs_00->framesize < uVar3) {
+          if (0xf9 < uVar3) {
                     /* WARNING: Subroutine does not return */
-            err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
+            err_syntax(fs_00->ls,LJ_ERR_XSLOTS);
           }
-          pFVar3->framesize = (uchar)uVar7;
+          fs_00->framesize = (uchar)uVar3;
         }
-        pFVar3->freereg = uVar7;
-        expr_toreg(pFVar3,(ExpDesc *)&local_28.s,uVar1);
+        fs_00->freereg = uVar3;
+        expr_toreg(fs_00,(ExpDesc *)&local_28.s,reg);
       }
     }
-    if (param_1->tok != 0x5d) {
+    if (ls->tok != 0x5d) {
                     /* WARNING: Subroutine does not return */
-      err_token(param_1,0x5d);
+      err_token(ls,0x5d);
     }
-    lj_lex_next(param_1);
-    expr_index(pFVar2,param_2,(ExpDesc *)&local_28.s);
+    lj_lex_next(ls);
+    expr_index(fs,v,(ExpDesc *)&local_28.s);
   } while( true );
 }
 
@@ -3632,107 +3624,107 @@ LAB_143815629:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_simple(LexState *param_1,ExpDesc *param_2)
+void __cdecl expr_simple(LexState *ls,ExpDesc *v)
 
 {
   TValue_s_4 TVar1;
   lua_State *plVar2;
-  FuncState *pFVar3;
-  code *pcVar4;
-  int iVar5;
+  FuncState *fs;
+  code *pcVar3;
+  int iVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   
-  switch(param_1->tok) {
+  switch(ls->tok) {
   case 0x7b:
-    expr_table(param_1,param_2);
+    expr_table(ls,v);
     return;
   default:
-    expr_primary(param_1,param_2);
+    expr_primary(ls,v);
     return;
   case 0x107:
-    param_2->k = VKFALSE;
-    (param_2->u).s.info = 0;
-    param_2->t = 0xffffffff;
-    param_2->f = 0xffffffff;
-    lj_lex_next(param_1);
+    v->k = VKFALSE;
+    (v->u).s.info = 0;
+    v->t = 0xffffffff;
+    v->f = 0xffffffff;
+    lj_lex_next(ls);
     return;
   case 0x109:
-    lj_lex_next(param_1);
-    parse_body(param_1,param_2,0,param_1->linenumber);
+    lj_lex_next(ls);
+    parse_body(ls,v,0,ls->linenumber);
     return;
   case 0x10e:
-    param_2->t = 0xffffffff;
-    param_2->f = 0xffffffff;
-    param_2->k = VKNIL;
-    (param_2->u).s.info = 0;
-    lj_lex_next(param_1);
+    v->t = 0xffffffff;
+    v->f = 0xffffffff;
+    v->k = VKNIL;
+    (v->u).s.info = 0;
+    lj_lex_next(ls);
     return;
   case 0x114:
-    param_2->k = VKTRUE;
-    (param_2->u).s.info = 0;
-    param_2->t = 0xffffffff;
-    param_2->f = 0xffffffff;
-    lj_lex_next(param_1);
+    v->k = VKTRUE;
+    (v->u).s.info = 0;
+    v->t = 0xffffffff;
+    v->f = 0xffffffff;
+    lj_lex_next(ls);
     return;
   case 0x118:
-    pFVar3 = param_1->fs;
-    if ((pFVar3->flags & 2) == 0) {
+    fs = ls->fs;
+    if ((fs->flags & 2) == 0) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(param_1,LJ_ERR_XDOTS);
+      err_syntax(ls,LJ_ERR_XDOTS);
     }
-    bcreg_reserve(pFVar3,1);
-    uVar7 = pFVar3->freereg - 1;
-    uVar6 = bcemit_INS(pFVar3,((uint)pFVar3->numparams << 8 | uVar7) << 8 | 0x2000047);
-    (param_2->u).s.aux = uVar7;
-    (param_2->u).s.info = uVar6;
-    param_2->k = VCALL;
-    param_2->t = 0xffffffff;
-    param_2->f = 0xffffffff;
+    bcreg_reserve(fs,1);
+    uVar6 = fs->freereg - 1;
+    uVar5 = bcemit_INS(fs,((uint)fs->numparams << 8 | uVar6) << 8 | 0x2000047);
+    (v->u).s.aux = uVar6;
+    (v->u).s.info = uVar5;
+    v->k = VCALL;
+    v->t = 0xffffffff;
+    v->f = 0xffffffff;
     break;
   case 0x11e:
-    param_2->k = VKLAST;
-    (param_2->u).s.info = 0;
-    param_2->t = 0xffffffff;
-    param_2->f = 0xffffffff;
-    TVar1 = (param_1->tokval)._s_4;
-    plVar2 = param_1->L;
-    *(uint *)&param_2->u = TVar1.i;
-    *(uint *)((longlong)&param_2->u + 4) = TVar1.it;
-    uVar6 = (int)TVar1.it >> 0xf;
-    if ((0xfffffff6 < uVar6 + 4) &&
-       (((~uVar6 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
+    v->k = VKLAST;
+    (v->u).s.info = 0;
+    v->t = 0xffffffff;
+    v->f = 0xffffffff;
+    TVar1 = (ls->tokval)._s_4;
+    plVar2 = ls->L;
+    *(uint *)&v->u = TVar1.i;
+    *(uint *)((longlong)&v->u + 4) = TVar1.it;
+    uVar5 = (int)TVar1.it >> 0xf;
+    if ((0xfffffff6 < uVar5 + 4) &&
+       (((~uVar5 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
          ((~*(byte *)((plVar2->glref).ptr64 + 0x40) &
            *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)) &&
-        (iVar5 = CoreAssert_Handler_AssertTypeAssert
+        (iVar4 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                             ,0x39d,
                             "!((((uint32_t)((o1)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o1)->it64 >> 47)) == ((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
-                           ), iVar5 != 0)))) {
-      pcVar4 = (code *)swi(3);
-      (*pcVar4)();
+                           ), iVar4 != 0)))) {
+      pcVar3 = (code *)swi(3);
+      (*pcVar3)();
       return;
     }
     break;
   case 0x120:
-    param_2->k = VKSTR;
-    (param_2->u).s.info = 0;
-    param_2->t = 0xffffffff;
-    param_2->f = 0xffffffff;
-    if (((int)(param_1->tokval)._s_4.it >> 0xf != -5) &&
-       (iVar5 = CoreAssert_Handler_AssertTypeAssert
+    v->k = VKSTR;
+    (v->u).s.info = 0;
+    v->t = 0xffffffff;
+    v->f = 0xffffffff;
+    if (((int)(ls->tokval)._s_4.it >> 0xf != -5) &&
+       (iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                           ,0x7be,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))"), iVar5 != 0)
+                           ,0x7be,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))"), iVar4 != 0)
        ) {
-      pcVar4 = (code *)swi(3);
-      (*pcVar4)();
+      pcVar3 = (code *)swi(3);
+      (*pcVar3)();
       return;
     }
-    (param_2->u).sval = (GCstr *)((param_1->tokval).u64 & 0x7fffffffffff);
-    lj_lex_next(param_1);
+    (v->u).sval = (GCstr *)((ls->tokval).u64 & 0x7fffffffffff);
+    lj_lex_next(ls);
     return;
   }
-  lj_lex_next(param_1);
+  lj_lex_next(ls);
   return;
 }
 
@@ -3741,181 +3733,181 @@ void __cdecl expr_simple(LexState *param_1,ExpDesc *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-BinOpr __cdecl expr_binop(LexState *param_1,ExpDesc *param_2,uint param_3)
+BinOpr __cdecl expr_binop(LexState *ls,ExpDesc *v,uint limit)
 
 {
   int iVar1;
   ExpKind EVar2;
-  FuncState *pFVar3;
-  uint uVar4;
-  BinOpr BVar5;
+  FuncState *fs;
+  uint uVar3;
+  BinOpr BVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  BinOpr BVar8;
-  BCOp BVar9;
+  BinOpr op;
+  BCOp op_00;
   ExpDesc EStack_38;
   
-  param_1->level = param_1->level + 1;
-  if (199 < param_1->level) {
+  ls->level = ls->level + 1;
+  if (199 < ls->level) {
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1,0,LJ_ERR_XLEVELS);
+    lj_lex_error(ls,0,LJ_ERR_XLEVELS);
   }
-  iVar1 = param_1->tok;
+  iVar1 = ls->tok;
   if (iVar1 == 0x10f) {
-    BVar9 = BC_NOT;
+    op_00 = BC_NOT;
 LAB_143814939:
-    lj_lex_next(param_1);
-    expr_binop(param_1,param_2,8);
-    bcemit_unop(param_1->fs,BVar9,param_2);
+    lj_lex_next(ls);
+    expr_binop(ls,v,8);
+    bcemit_unop(ls->fs,op_00,v);
   }
   else {
     if (iVar1 == 0x2d) {
-      BVar9 = BC_UNM;
+      op_00 = BC_UNM;
       goto LAB_143814939;
     }
     if (iVar1 == 0x23) {
-      BVar9 = BC_LEN;
+      op_00 = BC_LEN;
       goto LAB_143814939;
     }
-    expr_simple(param_1,param_2);
+    expr_simple(ls,v);
   }
-  BVar8 = OPR_EQ;
-  switch(param_1->tok) {
+  op = OPR_EQ;
+  switch(ls->tok) {
   case 0x25:
-    BVar8 = OPR_MOD;
+    op = OPR_MOD;
     break;
   default:
-    BVar5 = OPR_NOBINOPR;
+    BVar4 = OPR_NOBINOPR;
     goto LAB_143814bf0;
   case 0x2a:
-    BVar8 = OPR_MUL;
+    op = OPR_MUL;
     break;
   case 0x2b:
-    BVar8 = OPR_ADD;
+    op = OPR_ADD;
     break;
   case 0x2d:
-    BVar8 = OPR_SUB;
+    op = OPR_SUB;
     break;
   case 0x2f:
-    BVar8 = OPR_DIV;
+    op = OPR_DIV;
     break;
   case 0x3c:
-    BVar8 = OPR_LT;
+    op = OPR_LT;
     break;
   case 0x3e:
-    BVar8 = OPR_GT;
+    op = OPR_GT;
     break;
   case 0x5e:
-    BVar8 = OPR_POW;
+    op = OPR_POW;
     break;
   case 0x101:
-    BVar8 = OPR_AND;
+    op = OPR_AND;
     break;
   case 0x110:
-    BVar8 = OPR_OR;
+    op = OPR_OR;
     break;
   case 0x117:
-    BVar8 = OPR_CONCAT;
+    op = OPR_CONCAT;
     break;
   case 0x119:
     break;
   case 0x11a:
-    BVar8 = OPR_GE;
+    op = OPR_GE;
     break;
   case 0x11b:
-    BVar8 = OPR_LE;
+    op = OPR_LE;
     break;
   case 0x11c:
-    BVar8 = OPR_NE;
+    op = OPR_NE;
   }
   do {
-    BVar5 = BVar8;
-    if (priority[(int)BVar8].left <= param_3) break;
-    lj_lex_next(param_1);
-    pFVar3 = param_1->fs;
-    if (BVar8 == OPR_AND) {
-      bcemit_branch_t(pFVar3,param_2);
+    BVar4 = op;
+    if (priority[(int)op].left <= limit) break;
+    lj_lex_next(ls);
+    fs = ls->fs;
+    if (op == OPR_AND) {
+      bcemit_branch_t(fs,v);
     }
-    else if (BVar8 == OPR_OR) {
-      expr_discharge(pFVar3,param_2);
-      EVar2 = param_2->k;
+    else if (op == OPR_OR) {
+      expr_discharge(fs,v);
+      EVar2 = v->k;
       if (EVar2 < VKTRUE) {
-        uVar4 = 0xffffffff;
+        uVar3 = 0xffffffff;
       }
       else if (EVar2 == VJMP) {
-        uVar4 = (param_2->u).s.info;
+        uVar3 = (v->u).s.info;
       }
       else if (EVar2 - VKTRUE < 3) {
-        expr_toreg_nobranch(pFVar3,param_2,0xff);
-        uVar4 = bcemit_jmp(pFVar3);
+        expr_toreg_nobranch(fs,v,0xff);
+        uVar3 = bcemit_jmp(fs);
       }
       else {
-        uVar4 = bcemit_branch(pFVar3,param_2,1);
+        uVar3 = bcemit_branch(fs,v,1);
       }
-      if (uVar4 != 0xffffffff) {
-        if (param_2->t == 0xffffffff) {
-          param_2->t = uVar4;
+      if (uVar3 != 0xffffffff) {
+        if (v->t == 0xffffffff) {
+          v->t = uVar3;
         }
         else {
-          uVar6 = param_2->t;
+          uVar5 = v->t;
           do {
-            uVar7 = uVar6;
-            uVar6 = (uint)*(ushort *)((longlong)&pFVar3->bcbase[uVar7].ins + 2);
-            if (uVar6 == 0x7fff) break;
-            uVar6 = (uVar6 - 0x7fff) + uVar7;
-          } while (uVar6 != 0xffffffff);
-          jmp_patchins(pFVar3,uVar7,uVar4);
+            uVar6 = uVar5;
+            uVar5 = (uint)*(ushort *)((longlong)&fs->bcbase[uVar6].ins + 2);
+            if (uVar5 == 0x7fff) break;
+            uVar5 = (uVar5 - 0x7fff) + uVar6;
+          } while (uVar5 != 0xffffffff);
+          jmp_patchins(fs,uVar6,uVar3);
         }
       }
-      uVar4 = param_2->f;
-      pFVar3->lasttarget = pFVar3->pc;
-      if (uVar4 != 0xffffffff) {
-        if (pFVar3->jpc == 0xffffffff) {
-          pFVar3->jpc = uVar4;
-          param_2->f = 0xffffffff;
+      uVar3 = v->f;
+      fs->lasttarget = fs->pc;
+      if (uVar3 != 0xffffffff) {
+        if (fs->jpc == 0xffffffff) {
+          fs->jpc = uVar3;
+          v->f = 0xffffffff;
           goto LAB_143814bb4;
         }
-        uVar6 = pFVar3->jpc;
+        uVar5 = fs->jpc;
         do {
-          uVar7 = uVar6;
-          uVar6 = (uint)*(ushort *)((longlong)&pFVar3->bcbase[uVar7].ins + 2);
-          if (uVar6 == 0x7fff) break;
-          uVar6 = (uVar6 - 0x7fff) + uVar7;
-        } while (uVar6 != 0xffffffff);
-        jmp_patchins(pFVar3,uVar7,uVar4);
+          uVar6 = uVar5;
+          uVar5 = (uint)*(ushort *)((longlong)&fs->bcbase[uVar6].ins + 2);
+          if (uVar5 == 0x7fff) break;
+          uVar5 = (uVar5 - 0x7fff) + uVar6;
+        } while (uVar5 != 0xffffffff);
+        jmp_patchins(fs,uVar6,uVar3);
       }
-      param_2->f = 0xffffffff;
+      v->f = 0xffffffff;
     }
     else {
-      if (BVar8 == OPR_CONCAT) goto LAB_143814ba9;
-      if (BVar8 - OPR_NE < 2) {
-        if ((4 < (int)param_2->k) || (param_2->t != param_2->f)) {
-          expr_discharge(pFVar3,param_2);
-          if (param_2->k == VNONRELOC) {
-            if (param_2->t != param_2->f) {
-              uVar4 = (param_2->u).s.info;
-              if (uVar4 < pFVar3->nactvar) goto LAB_143814ba9;
-              expr_toreg(pFVar3,param_2,uVar4);
+      if (op == OPR_CONCAT) goto LAB_143814ba9;
+      if (op - OPR_NE < 2) {
+        if ((4 < (int)v->k) || (v->t != v->f)) {
+          expr_discharge(fs,v);
+          if (v->k == VNONRELOC) {
+            if (v->t != v->f) {
+              uVar3 = (v->u).s.info;
+              if (uVar3 < fs->nactvar) goto LAB_143814ba9;
+              expr_toreg(fs,v,uVar3);
             }
           }
           else {
 LAB_143814ba9:
-            expr_tonextreg(pFVar3,param_2);
+            expr_tonextreg(fs,v);
           }
         }
       }
-      else if ((param_2->k != VKLAST) || (param_2->t != param_2->f)) {
-        expr_toanyreg(pFVar3,param_2);
+      else if ((v->k != VKLAST) || (v->t != v->f)) {
+        expr_toanyreg(fs,v);
       }
     }
 LAB_143814bb4:
-    BVar5 = expr_binop(param_1,&EStack_38,(uint)priority[(int)BVar8].right);
-    bcemit_binop(param_1->fs,BVar8,param_2,&EStack_38);
-    BVar8 = BVar5;
-  } while (BVar5 != OPR_NOBINOPR);
+    BVar4 = expr_binop(ls,&EStack_38,(uint)priority[(int)op].right);
+    bcemit_binop(ls->fs,op,v,&EStack_38);
+    op = BVar4;
+  } while (BVar4 != OPR_NOBINOPR);
 LAB_143814bf0:
-  param_1->level = param_1->level - 1;
-  return BVar5;
+  ls->level = ls->level - 1;
+  return BVar4;
 }
 
 
@@ -3923,42 +3915,42 @@ LAB_143814bf0:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl expr_next(LexState *param_1)
+void __cdecl expr_next(LexState *ls)
 
 {
   uint uVar1;
-  uint uVar2;
-  FuncState *pFVar3;
-  code *pcVar4;
-  int iVar5;
+  uint reg;
+  FuncState *fs;
+  code *pcVar2;
+  int iVar3;
   <anonymous_tag_0011E3C4> local_28;
   int local_20;
   
-  expr_binop(param_1,(ExpDesc *)&local_28.s,0);
-  pFVar3 = param_1->fs;
-  expr_discharge(pFVar3,(ExpDesc *)&local_28.s);
-  if (((local_20 == 0xc) && (pFVar3->nactvar <= local_28.s.info)) &&
-     (pFVar3->freereg = pFVar3->freereg - 1, local_28.s.info != pFVar3->freereg)) {
-    iVar5 = CoreAssert_Handler_AssertTypeAssert
+  expr_binop(ls,(ExpDesc *)&local_28.s,0);
+  fs = ls->fs;
+  expr_discharge(fs,(ExpDesc *)&local_28.s);
+  if (((local_20 == 0xc) && (fs->nactvar <= local_28.s.info)) &&
+     (fs->freereg = fs->freereg - 1, local_28.s.info != fs->freereg)) {
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x18b,"reg == fs->freereg");
-    if (iVar5 != 0) {
-      pcVar4 = (code *)swi(3);
-      (*pcVar4)();
+    if (iVar3 != 0) {
+      pcVar2 = (code *)swi(3);
+      (*pcVar2)();
       return;
     }
   }
-  uVar2 = pFVar3->freereg;
-  uVar1 = uVar2 + 1;
-  if (pFVar3->framesize < uVar1) {
+  reg = fs->freereg;
+  uVar1 = reg + 1;
+  if (fs->framesize < uVar1) {
     if (0xf9 < uVar1) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
+      err_syntax(fs->ls,LJ_ERR_XSLOTS);
     }
-    pFVar3->framesize = (uchar)uVar1;
+    fs->framesize = (uchar)uVar1;
   }
-  pFVar3->freereg = uVar1;
-  expr_toreg(pFVar3,(ExpDesc *)&local_28.s,uVar2);
+  fs->freereg = uVar1;
+  expr_toreg(fs,(ExpDesc *)&local_28.s,reg);
   return;
 }
 
@@ -3967,57 +3959,57 @@ void __cdecl expr_next(LexState *param_1)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl assign_adjust(LexState *param_1,uint param_2,uint param_3,ExpDesc *param_4)
+void __cdecl assign_adjust(LexState *ls,uint nvars,uint nexps,ExpDesc *e)
 
 {
   uint *puVar1;
   uint uVar2;
+  uint from;
+  FuncState *fs;
   uint uVar3;
-  FuncState *pFVar4;
-  uint uVar5;
-  int iVar6;
+  int iVar4;
   
-  pFVar4 = param_1->fs;
-  uVar5 = param_2 - param_3;
-  if (param_4->k == VCALL) {
-    iVar6 = 0;
-    if (-1 < (int)(uVar5 + 1)) {
-      iVar6 = uVar5 + 1;
+  fs = ls->fs;
+  uVar3 = nvars - nexps;
+  if (e->k == VCALL) {
+    iVar4 = 0;
+    if (-1 < (int)(uVar3 + 1)) {
+      iVar4 = uVar3 + 1;
     }
-    *(char *)((longlong)&pFVar4->bcbase[(param_4->u).s.info].ins + 3) = (char)iVar6 + '\x01';
-    if (1 < iVar6) {
-      uVar5 = iVar6 + -1 + pFVar4->freereg;
-      if (pFVar4->framesize < uVar5) {
-        if (0xf9 < uVar5) {
+    *(char *)((longlong)&fs->bcbase[(e->u).s.info].ins + 3) = (char)iVar4 + '\x01';
+    if (1 < iVar4) {
+      uVar3 = iVar4 + -1 + fs->freereg;
+      if (fs->framesize < uVar3) {
+        if (0xf9 < uVar3) {
                     /* WARNING: Subroutine does not return */
-          err_syntax(pFVar4->ls,LJ_ERR_XSLOTS);
+          err_syntax(fs->ls,LJ_ERR_XSLOTS);
         }
-        pFVar4->framesize = (uchar)uVar5;
+        fs->framesize = (uchar)uVar3;
       }
-      pFVar4->freereg = uVar5;
+      fs->freereg = uVar3;
     }
   }
   else {
-    if (param_4->k != VVOID) {
-      expr_tonextreg(pFVar4,param_4);
+    if (e->k != VVOID) {
+      expr_tonextreg(fs,e);
     }
-    if (0 < (int)uVar5) {
-      uVar3 = pFVar4->freereg;
-      uVar2 = uVar3 + uVar5;
-      if (pFVar4->framesize < uVar2) {
+    if (0 < (int)uVar3) {
+      from = fs->freereg;
+      uVar2 = from + uVar3;
+      if (fs->framesize < uVar2) {
         if (0xf9 < uVar2) {
                     /* WARNING: Subroutine does not return */
-          err_syntax(pFVar4->ls,LJ_ERR_XSLOTS);
+          err_syntax(fs->ls,LJ_ERR_XSLOTS);
         }
-        pFVar4->framesize = (uchar)uVar2;
+        fs->framesize = (uchar)uVar2;
       }
-      pFVar4->freereg = uVar2;
-      bcemit_nil(pFVar4,uVar3,uVar5);
+      fs->freereg = uVar2;
+      bcemit_nil(fs,from,uVar3);
     }
   }
-  if (param_2 < param_3) {
-    puVar1 = &param_1->fs->freereg;
-    *puVar1 = *puVar1 + (param_2 - param_3);
+  if (nvars < nexps) {
+    puVar1 = &ls->fs->freereg;
+    *puVar1 = *puVar1 + (nvars - nexps);
   }
   return;
 }
@@ -4027,18 +4019,18 @@ void __cdecl assign_adjust(LexState *param_1,uint param_2,uint param_3,ExpDesc *
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_assignment(LexState *param_1,LHSVarList *param_2,uint param_3)
+void __cdecl parse_assignment(LexState *ls,LHSVarList *lh,uint nvars)
 
 {
   uint *puVar1;
-  uint uVar2;
-  code *pcVar3;
-  bool bVar4;
-  int iVar5;
-  LHSVarList *pLVar6;
-  uint uVar7;
-  FuncState *pFVar8;
-  uint uVar9;
+  uint reg;
+  code *pcVar2;
+  bool bVar3;
+  int iVar4;
+  LHSVarList *pLVar5;
+  uint uVar6;
+  FuncState *pFVar7;
+  uint uVar8;
   <anonymous_tag_0011E3C4> local_58;
   int local_50;
   undefined8 local_4c;
@@ -4046,92 +4038,92 @@ void __cdecl parse_assignment(LexState *param_1,LHSVarList *param_2,uint param_3
   int local_38;
   LHSVarList *local_28;
   
-  if (3 < (param_2->v).k - VLOCAL) {
+  if (3 < (lh->v).k - VLOCAL) {
                     /* WARNING: Subroutine does not return */
-    err_syntax(param_1,LJ_ERR_XSYNTAX);
+    err_syntax(ls,LJ_ERR_XSYNTAX);
   }
-  if (param_1->tok == 0x2c) {
-    lj_lex_next(param_1);
-    local_28 = param_2;
-    expr_primary(param_1,(ExpDesc *)&local_40.s);
+  if (ls->tok == 0x2c) {
+    lj_lex_next(ls);
+    local_28 = lh;
+    expr_primary(ls,(ExpDesc *)&local_40.s);
     if (local_38 == 6) {
-      pFVar8 = param_1->fs;
-      bVar4 = false;
-      uVar9 = pFVar8->freereg;
-      pLVar6 = param_2;
+      pFVar7 = ls->fs;
+      bVar3 = false;
+      uVar8 = pFVar7->freereg;
+      pLVar5 = lh;
       do {
-        if ((pLVar6->v).k == VINDEXED) {
-          if ((pLVar6->v).u.s.info == local_40.s.info) {
-            (pLVar6->v).u.s.info = uVar9;
-            bVar4 = true;
+        if ((pLVar5->v).k == VINDEXED) {
+          if ((pLVar5->v).u.s.info == local_40.s.info) {
+            (pLVar5->v).u.s.info = uVar8;
+            bVar3 = true;
           }
-          if ((pLVar6->v).u.s.aux == local_40.s.info) {
-            (pLVar6->v).u.s.aux = uVar9;
-            bVar4 = true;
+          if ((pLVar5->v).u.s.aux == local_40.s.info) {
+            (pLVar5->v).u.s.aux = uVar8;
+            bVar3 = true;
           }
         }
-        pLVar6 = pLVar6->prev;
-      } while (pLVar6 != (LHSVarList *)0x0);
-      if (bVar4) {
-        bcemit_INS(pFVar8,(local_40.s.info << 8 | uVar9) << 8 | 0x12);
-        uVar9 = pFVar8->freereg + 1;
-        if (pFVar8->framesize < uVar9) {
-          if (0xf9 < uVar9) {
+        pLVar5 = pLVar5->prev;
+      } while (pLVar5 != (LHSVarList *)0x0);
+      if (bVar3) {
+        bcemit_INS(pFVar7,(local_40.s.info << 8 | uVar8) << 8 | 0x12);
+        uVar8 = pFVar7->freereg + 1;
+        if (pFVar7->framesize < uVar8) {
+          if (0xf9 < uVar8) {
                     /* WARNING: Subroutine does not return */
-            err_syntax(pFVar8->ls,LJ_ERR_XSLOTS);
+            err_syntax(pFVar7->ls,LJ_ERR_XSLOTS);
           }
-          pFVar8->framesize = (uchar)uVar9;
+          pFVar7->framesize = (uchar)uVar8;
         }
-        pFVar8->freereg = uVar9;
+        pFVar7->freereg = uVar8;
       }
     }
-    if (199 < param_1->level + param_3) {
+    if (199 < ls->level + nvars) {
                     /* WARNING: Subroutine does not return */
-      err_limit(param_1->fs,200,"variable names");
+      err_limit(ls->fs,200,"variable names");
     }
-    parse_assignment(param_1,(LHSVarList *)&local_40.s,param_3 + 1);
+    parse_assignment(ls,(LHSVarList *)&local_40.s,nvars + 1);
   }
   else {
-    if (param_1->tok != 0x3d) {
+    if (ls->tok != 0x3d) {
                     /* WARNING: Subroutine does not return */
-      err_token(param_1,0x3d);
+      err_token(ls,0x3d);
     }
-    lj_lex_next(param_1);
-    uVar9 = 1;
-    expr_binop(param_1,(ExpDesc *)&local_58.s,0);
-    while (param_1->tok == 0x2c) {
-      lj_lex_next(param_1);
-      pFVar8 = param_1->fs;
-      expr_discharge(pFVar8,(ExpDesc *)&local_58.s);
-      if (((local_50 == 0xc) && (pFVar8->nactvar <= local_58.s.info)) &&
-         (pFVar8->freereg = pFVar8->freereg - 1, local_58.s.info != pFVar8->freereg)) {
-        iVar5 = CoreAssert_Handler_AssertTypeAssert
+    lj_lex_next(ls);
+    uVar8 = 1;
+    expr_binop(ls,(ExpDesc *)&local_58.s,0);
+    while (ls->tok == 0x2c) {
+      lj_lex_next(ls);
+      pFVar7 = ls->fs;
+      expr_discharge(pFVar7,(ExpDesc *)&local_58.s);
+      if (((local_50 == 0xc) && (pFVar7->nactvar <= local_58.s.info)) &&
+         (pFVar7->freereg = pFVar7->freereg - 1, local_58.s.info != pFVar7->freereg)) {
+        iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                            ,0x18b,"reg == fs->freereg");
-        if (iVar5 != 0) {
-          pcVar3 = (code *)swi(3);
-          (*pcVar3)();
+        if (iVar4 != 0) {
+          pcVar2 = (code *)swi(3);
+          (*pcVar2)();
           return;
         }
       }
-      uVar2 = pFVar8->freereg;
-      uVar7 = uVar2 + 1;
-      if (pFVar8->framesize < uVar7) {
-        if (0xf9 < uVar7) {
+      reg = pFVar7->freereg;
+      uVar6 = reg + 1;
+      if (pFVar7->framesize < uVar6) {
+        if (0xf9 < uVar6) {
                     /* WARNING: Subroutine does not return */
-          err_syntax(pFVar8->ls,LJ_ERR_XSLOTS);
+          err_syntax(pFVar7->ls,LJ_ERR_XSLOTS);
         }
-        pFVar8->framesize = (uchar)uVar7;
+        pFVar7->framesize = (uchar)uVar6;
       }
-      pFVar8->freereg = uVar7;
-      expr_toreg(pFVar8,(ExpDesc *)&local_58.s,uVar2);
-      expr_binop(param_1,(ExpDesc *)&local_58.s,0);
-      uVar9 = uVar9 + 1;
+      pFVar7->freereg = uVar6;
+      expr_toreg(pFVar7,(ExpDesc *)&local_58.s,reg);
+      expr_binop(ls,(ExpDesc *)&local_58.s,0);
+      uVar8 = uVar8 + 1;
     }
-    if (uVar9 == param_3) {
+    if (uVar8 == nvars) {
       if (local_50 == 0xd) {
-        if ((char)param_1->fs->bcbase[local_58.s.info].ins == 'G') {
-          puVar1 = &param_1->fs->freereg;
+        if ((char)ls->fs->bcbase[local_58.s.info].ins == 'G') {
+          puVar1 = &ls->fs->freereg;
           *puVar1 = *puVar1 - 1;
           local_50 = 0xb;
         }
@@ -4140,17 +4132,17 @@ void __cdecl parse_assignment(LexState *param_1,LHSVarList *param_2,uint param_3
           local_50 = 0xc;
         }
       }
-      pFVar8 = param_1->fs;
+      pFVar7 = ls->fs;
       goto LAB_143818dff;
     }
-    assign_adjust(param_1,param_3,uVar9,(ExpDesc *)&local_58.s);
+    assign_adjust(ls,nvars,uVar8,(ExpDesc *)&local_58.s);
   }
-  pFVar8 = param_1->fs;
-  local_58.s.info = pFVar8->freereg - 1;
+  pFVar7 = ls->fs;
+  local_58.s.info = pFVar7->freereg - 1;
   local_50 = 0xc;
   local_4c = 0xffffffffffffffff;
 LAB_143818dff:
-  bcemit_store(pFVar8,&param_2->v,(ExpDesc *)&local_58.s);
+  bcemit_store(pFVar7,&lh->v,(ExpDesc *)&local_58.s);
   return;
 }
 
@@ -4159,7 +4151,7 @@ LAB_143818dff:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_local(LexState *param_1)
+void __cdecl parse_local(LexState *ls)
 
 {
   ushort uVar1;
@@ -4170,38 +4162,38 @@ void __cdecl parse_local(LexState *param_1)
   ulonglong uVar6;
   code *pcVar7;
   int iVar8;
-  GCstr *pGVar9;
+  GCstr *name;
+  uint uVar9;
   uint uVar10;
   uint uVar11;
-  uint uVar12;
   <anonymous_tag_0011E3C4> local_28;
   int local_20;
   
-  if (param_1->tok != 0x109) {
+  if (ls->tok != 0x109) {
+    uVar10 = 0;
     uVar11 = 0;
-    uVar12 = 0;
     while( true ) {
-      if ((param_1->tok != 0x11f) && (param_1->tok != 0x10a)) {
+      if ((ls->tok != 0x11f) && (ls->tok != 0x10a)) {
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x11f);
+        err_token(ls,0x11f);
       }
-      if (((int)(param_1->tokval)._s_4.it >> 0xf != -5) &&
+      if (((int)(ls->tokval)._s_4.it >> 0xf != -5) &&
          (iVar8 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x3ff,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))"),
          iVar8 != 0)) break;
-      uVar6 = (param_1->tokval).u64;
-      lj_lex_next(param_1);
-      var_new(param_1,uVar12,(GCstr *)(uVar6 & 0x7fffffffffff));
-      uVar12 = uVar12 + 1;
-      if (param_1->tok != 0x2c) {
-        if (param_1->tok == 0x3d) {
-          lj_lex_next(param_1);
-          uVar11 = 1;
-          expr_binop(param_1,(ExpDesc *)&local_28.s,0);
-          while (param_1->tok == 0x2c) {
-            lj_lex_next(param_1);
-            pFVar3 = param_1->fs;
+      uVar6 = (ls->tokval).u64;
+      lj_lex_next(ls);
+      var_new(ls,uVar11,(GCstr *)(uVar6 & 0x7fffffffffff));
+      uVar11 = uVar11 + 1;
+      if (ls->tok != 0x2c) {
+        if (ls->tok == 0x3d) {
+          lj_lex_next(ls);
+          uVar10 = 1;
+          expr_binop(ls,(ExpDesc *)&local_28.s,0);
+          while (ls->tok == 0x2c) {
+            lj_lex_next(ls);
+            pFVar3 = ls->fs;
             expr_discharge(pFVar3,(ExpDesc *)&local_28.s);
             if ((((local_20 == 0xc) && (pFVar3->nactvar <= local_28.s.info)) &&
                 (pFVar3->freereg = pFVar3->freereg - 1, local_28.s.info != pFVar3->freereg)) &&
@@ -4213,68 +4205,68 @@ void __cdecl parse_local(LexState *param_1)
               return;
             }
             uVar2 = pFVar3->freereg;
-            uVar10 = uVar2 + 1;
-            if (pFVar3->framesize < uVar10) {
-              if (0xf9 < uVar10) {
+            uVar9 = uVar2 + 1;
+            if (pFVar3->framesize < uVar9) {
+              if (0xf9 < uVar9) {
                     /* WARNING: Subroutine does not return */
                 err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
               }
-              pFVar3->framesize = (uchar)uVar10;
+              pFVar3->framesize = (uchar)uVar9;
             }
-            pFVar3->freereg = uVar10;
+            pFVar3->freereg = uVar9;
             expr_toreg(pFVar3,(ExpDesc *)&local_28.s,uVar2);
-            expr_binop(param_1,(ExpDesc *)&local_28.s,0);
-            uVar11 = uVar11 + 1;
+            expr_binop(ls,(ExpDesc *)&local_28.s,0);
+            uVar10 = uVar10 + 1;
           }
         }
         else {
           local_20 = 0xe;
         }
-        assign_adjust(param_1,uVar12,uVar11,(ExpDesc *)&local_28.s);
-        pFVar3 = param_1->fs;
-        uVar11 = pFVar3->nactvar;
-        for (; uVar12 != 0; uVar12 = uVar12 - 1) {
-          uVar1 = pFVar3->varmap[uVar11];
-          pVVar5 = param_1->vstack;
+        assign_adjust(ls,uVar11,uVar10,(ExpDesc *)&local_28.s);
+        pFVar3 = ls->fs;
+        uVar10 = pFVar3->nactvar;
+        for (; uVar11 != 0; uVar11 = uVar11 - 1) {
+          uVar1 = pFVar3->varmap[uVar10];
+          pVVar5 = ls->vstack;
           uVar2 = pFVar3->pc;
-          pVVar5[uVar1].slot = (uchar)uVar11;
-          uVar11 = uVar11 + 1;
+          pVVar5[uVar1].slot = (uchar)uVar10;
+          uVar10 = uVar10 + 1;
           pVVar5[uVar1].startpc = uVar2;
           pVVar5[uVar1].info = '\0';
         }
-        pFVar3->nactvar = uVar11;
+        pFVar3->nactvar = uVar10;
         return;
       }
-      lj_lex_next(param_1);
+      lj_lex_next(ls);
     }
     pcVar7 = (code *)swi(3);
     (*pcVar7)();
     return;
   }
-  lj_lex_next(param_1);
-  pFVar3 = param_1->fs;
-  pGVar9 = lex_str(param_1);
-  var_new(param_1,0,pGVar9);
-  uVar11 = pFVar3->freereg;
-  uVar12 = uVar11 + 1;
-  if (pFVar3->framesize < uVar12) {
-    if (0xf9 < uVar12) {
+  lj_lex_next(ls);
+  pFVar3 = ls->fs;
+  name = lex_str(ls);
+  var_new(ls,0,name);
+  uVar10 = pFVar3->freereg;
+  uVar11 = uVar10 + 1;
+  if (pFVar3->framesize < uVar11) {
+    if (0xf9 < uVar11) {
                     /* WARNING: Subroutine does not return */
       err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
     }
-    pFVar3->framesize = (uchar)uVar12;
+    pFVar3->framesize = (uchar)uVar11;
   }
-  pFVar3->freereg = uVar12;
-  pFVar4 = param_1->fs;
-  pVVar5 = param_1->vstack;
-  uVar12 = pFVar4->nactvar;
-  uVar1 = pFVar4->varmap[uVar12];
+  pFVar3->freereg = uVar11;
+  pFVar4 = ls->fs;
+  pVVar5 = ls->vstack;
+  uVar11 = pFVar4->nactvar;
+  uVar1 = pFVar4->varmap[uVar11];
   uVar2 = pFVar4->pc;
-  pVVar5[uVar1].slot = (uchar)uVar12;
+  pVVar5[uVar1].slot = (uchar)uVar11;
   pVVar5[uVar1].startpc = uVar2;
   pVVar5[uVar1].info = '\0';
-  pFVar4->nactvar = uVar12 + 1;
-  parse_body(param_1,(ExpDesc *)&local_28.s,0,param_1->linenumber);
+  pFVar4->nactvar = uVar11 + 1;
+  parse_body(ls,(ExpDesc *)&local_28.s,0,ls->linenumber);
   if ((((local_20 == 0xc) && (pFVar3->nactvar <= local_28.s.info)) &&
       (pFVar3->freereg = pFVar3->freereg - 1, local_28.s.info != pFVar3->freereg)) &&
      (iVar8 = CoreAssert_Handler_AssertTypeAssert
@@ -4284,8 +4276,8 @@ void __cdecl parse_local(LexState *param_1)
     (*pcVar7)();
     return;
   }
-  expr_toreg(pFVar3,(ExpDesc *)&local_28.s,uVar11);
-  param_1->vstack[pFVar3->varmap[pFVar3->nactvar - 1]].startpc = pFVar3->pc;
+  expr_toreg(pFVar3,(ExpDesc *)&local_28.s,uVar10);
+  ls->vstack[pFVar3->varmap[pFVar3->nactvar - 1]].startpc = pFVar3->pc;
   return;
 }
 
@@ -4294,17 +4286,17 @@ void __cdecl parse_local(LexState *param_1)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_func(LexState *param_1,int param_2)
+void __cdecl parse_func(LexState *ls,int line)
 
 {
   FuncState *pFVar1;
   code *pcVar2;
   int iVar3;
-  GCstr *pGVar4;
-  uint uVar5;
-  <anonymous_tag_0011E3C4> <Var6;
-  undefined4 uVar7;
-  int iVar8;
+  GCstr *name;
+  uint uVar4;
+  <anonymous_tag_0011E3C4> gc;
+  undefined4 uVar5;
+  int needself;
   <anonymous_tag_0011E3C4> local_78;
   int local_70;
   int local_6c;
@@ -4314,17 +4306,17 @@ void __cdecl parse_func(LexState *param_1,int param_2)
   undefined8 local_54;
   ExpDesc local_48;
   
-  iVar8 = 0;
-  lj_lex_next(param_1);
-  pGVar4 = lex_str(param_1);
-  var_lookup_(param_1->fs,pGVar4,(ExpDesc *)&local_78.s,1);
-  iVar3 = param_1->tok;
+  needself = 0;
+  lj_lex_next(ls);
+  name = lex_str(ls);
+  var_lookup_(ls->fs,name,(ExpDesc *)&local_78.s,1);
+  iVar3 = ls->tok;
   while (iVar3 == 0x2e) {
-    pFVar1 = param_1->fs;
+    pFVar1 = ls->fs;
     expr_discharge(pFVar1,(ExpDesc *)&local_78.s);
     if (local_70 == 0xc) {
       if (local_6c != local_68) {
-        uVar7 = local_78.s.info;
+        uVar5 = local_78.s.info;
         if (local_78.s.info < pFVar1->nactvar) goto LAB_143819d49;
         goto LAB_143819db1;
       }
@@ -4341,28 +4333,28 @@ LAB_143819d49:
         (*pcVar2)();
         return;
       }
-      uVar7 = pFVar1->freereg;
-      uVar5 = uVar7 + 1;
-      if (pFVar1->framesize < uVar5) {
-        if (0xf9 < uVar5) {
+      uVar5 = pFVar1->freereg;
+      uVar4 = uVar5 + 1;
+      if (pFVar1->framesize < uVar4) {
+        if (0xf9 < uVar4) {
                     /* WARNING: Subroutine does not return */
           err_syntax(pFVar1->ls,LJ_ERR_XSLOTS);
         }
-        pFVar1->framesize = (uchar)uVar5;
+        pFVar1->framesize = (uchar)uVar4;
       }
-      pFVar1->freereg = uVar5;
+      pFVar1->freereg = uVar4;
 LAB_143819db1:
-      expr_toreg(pFVar1,(ExpDesc *)&local_78.s,uVar7);
+      expr_toreg(pFVar1,(ExpDesc *)&local_78.s,uVar5);
     }
-    lj_lex_next(param_1);
+    lj_lex_next(ls);
     local_58 = 3;
     local_60.s = local_60.s & 0xffffffff00000000;
     local_54 = 0xffffffffffffffff;
-    if ((param_1->tok != 0x11f) && (param_1->tok != 0x10a)) {
+    if ((ls->tok != 0x11f) && (ls->tok != 0x10a)) {
                     /* WARNING: Subroutine does not return */
-      err_token(param_1,0x11f);
+      err_token(ls,0x11f);
     }
-    if (((int)(param_1->tokval)._s_4.it >> 0xf != -5) &&
+    if (((int)(ls->tokval)._s_4.it >> 0xf != -5) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                            ,0x3ff,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))"), iVar3 != 0)
@@ -4371,21 +4363,21 @@ LAB_143819db1:
       (*pcVar2)();
       return;
     }
-    <Var6.sval = (GCstr *)((param_1->tokval).u64 & 0x7fffffffffff);
-    lj_lex_next(param_1);
+    gc.sval = (GCstr *)((ls->tokval).u64 & 0x7fffffffffff);
+    lj_lex_next(ls);
     local_70 = 9;
-    local_60.sval = <Var6.sval;
+    local_60.sval = gc.sval;
     if (local_58 == 4) {
-      uVar5 = (uint)(double)<Var6;
-      if ((uVar5 == (uVar5 & 0xff)) && ((double)<Var6 == (double)(int)uVar5)) {
-        local_78.s.aux = uVar5 + 0x100;
+      uVar4 = (uint)(double)gc;
+      if ((uVar4 == (uVar4 & 0xff)) && ((double)gc == (double)(int)uVar4)) {
+        local_78.s.aux = uVar4 + 0x100;
       }
       else {
 LAB_143819e8d:
         expr_discharge(pFVar1,(ExpDesc *)&local_60.s);
         if (local_58 == 0xc) {
           if ((int)local_54 != local_54._4_4_) {
-            uVar7 = local_60.s.info;
+            uVar5 = local_60.s.info;
             if (local_60.s.info < pFVar1->nactvar) goto LAB_143819eb1;
             goto LAB_143819f19;
           }
@@ -4402,32 +4394,32 @@ LAB_143819eb1:
             (*pcVar2)();
             return;
           }
-          uVar7 = pFVar1->freereg;
-          uVar5 = uVar7 + 1;
-          if (pFVar1->framesize < uVar5) {
-            if (0xf9 < uVar5) {
+          uVar5 = pFVar1->freereg;
+          uVar4 = uVar5 + 1;
+          if (pFVar1->framesize < uVar4) {
+            if (0xf9 < uVar4) {
                     /* WARNING: Subroutine does not return */
               err_syntax(pFVar1->ls,LJ_ERR_XSLOTS);
             }
-            pFVar1->framesize = (uchar)uVar5;
+            pFVar1->framesize = (uchar)uVar4;
           }
-          pFVar1->freereg = uVar5;
+          pFVar1->freereg = uVar4;
 LAB_143819f19:
-          expr_toreg(pFVar1,(ExpDesc *)&local_60.s,uVar7);
+          expr_toreg(pFVar1,(ExpDesc *)&local_60.s,uVar5);
         }
         local_78.s.aux = local_60.s.info;
       }
     }
     else {
-      if ((local_58 != 3) || (uVar5 = const_gc(pFVar1,(GCobj *)<Var6.sval,0xfffffffb), 0xff < uVar5)
-         ) goto LAB_143819e8d;
-      local_78.s.aux = ~uVar5;
+      if ((local_58 != 3) || (uVar4 = const_gc(pFVar1,(GCobj *)gc.sval,0xfffffffb), 0xff < uVar4))
+      goto LAB_143819e8d;
+      local_78.s.aux = ~uVar4;
     }
-    iVar3 = param_1->tok;
+    iVar3 = ls->tok;
   }
   if (iVar3 != 0x3a) goto LAB_14381a021;
-  pFVar1 = param_1->fs;
-  iVar8 = 1;
+  pFVar1 = ls->fs;
+  needself = 1;
   expr_discharge(pFVar1,(ExpDesc *)&local_78.s);
   if (local_70 == 0xc) {
     if (local_6c != local_68) {
@@ -4439,7 +4431,7 @@ LAB_143819f19:
 LAB_143819f6f:
     expr_discharge(pFVar1,(ExpDesc *)&local_78.s);
     if (((local_70 == 0xc) && (pFVar1->nactvar <= local_78.s.info)) &&
-       ((uVar5 = pFVar1->freereg - 1, pFVar1->freereg = uVar5, local_78.s.info != uVar5 &&
+       ((uVar4 = pFVar1->freereg - 1, pFVar1->freereg = uVar4, local_78.s.info != uVar4 &&
         (iVar3 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                             ,0x18b,"reg == fs->freereg"), iVar3 != 0)))) {
@@ -4448,29 +4440,29 @@ LAB_143819f6f:
       return;
     }
     local_78.s.info = pFVar1->freereg;
-    uVar5 = local_78.s.info + 1;
-    if (pFVar1->framesize < uVar5) {
-      if (0xf9 < uVar5) {
+    uVar4 = local_78.s.info + 1;
+    if (pFVar1->framesize < uVar4) {
+      if (0xf9 < uVar4) {
                     /* WARNING: Subroutine does not return */
         err_syntax(pFVar1->ls,LJ_ERR_XSLOTS);
       }
-      pFVar1->framesize = (uchar)uVar5;
+      pFVar1->framesize = (uchar)uVar4;
     }
-    pFVar1->freereg = uVar5;
+    pFVar1->freereg = uVar4;
 LAB_143819fde:
     expr_toreg(pFVar1,(ExpDesc *)&local_78.s,local_78.s.info);
   }
-  lj_lex_next(param_1);
+  lj_lex_next(ls);
   local_58 = 3;
   local_60.s = local_60.s & 0xffffffff00000000;
   local_54 = 0xffffffffffffffff;
-  local_60.sval = lex_str(param_1);
+  local_60.sval = lex_str(ls);
   expr_index(pFVar1,(ExpDesc *)&local_78.s,(ExpDesc *)&local_60.s);
 LAB_14381a021:
-  parse_body(param_1,&local_48,iVar8,param_2);
-  pFVar1 = param_1->fs;
+  parse_body(ls,&local_48,needself,line);
+  pFVar1 = ls->fs;
   bcemit_store(pFVar1,(ExpDesc *)&local_78.s,&local_48);
-  pFVar1->bcbase[pFVar1->pc - 1].line = param_2;
+  pFVar1->bcbase[pFVar1->pc - 1].line = line;
   return;
 }
 
@@ -4479,217 +4471,258 @@ LAB_14381a021:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_return(LexState *param_1)
+void __cdecl parse_return(LexState *ls)
 
 {
   BCInsLine *pBVar1;
-  FuncState *pFVar2;
-  FuncState *pFVar3;
-  code *pcVar4;
-  int iVar5;
-  uint uVar6;
-  uint uVar7;
-  int iVar8;
-  undefined4 uVar9;
-  ulonglong uVar10;
+  FuncState *fs;
+  FuncState *fs_00;
+  code *pcVar2;
+  int iVar3;
+  uint uVar4;
+  uint uVar5;
+  int iVar6;
+  undefined4 reg;
+  ulonglong uVar7;
   <anonymous_tag_0011E3C4> local_28;
   int local_20;
   int local_1c;
   int local_18;
   
-  pFVar2 = param_1->fs;
-  lj_lex_next(param_1);
-  pFVar2->flags = pFVar2->flags | 0x20;
-  uVar7 = param_1->tok - 0x104;
-  if (((uVar7 < 0x1e) && ((0x20020007U >> (uVar7 & 0x1f) & 1) != 0)) || (param_1->tok == 0x3b)) {
-    uVar7 = 0x1004b;
+  fs = ls->fs;
+  lj_lex_next(ls);
+  fs->flags = fs->flags | 0x20;
+  uVar5 = ls->tok - 0x104;
+  if (((uVar5 < 0x1e) && ((0x20020007U >> (uVar5 & 0x1f) & 1) != 0)) || (ls->tok == 0x3b)) {
+    uVar5 = 0x1004b;
     goto LAB_14381b2d9;
   }
-  iVar8 = 1;
-  expr_binop(param_1,(ExpDesc *)&local_28.s,0);
-  while (param_1->tok == 0x2c) {
-    lj_lex_next(param_1);
-    pFVar3 = param_1->fs;
-    expr_discharge(pFVar3,(ExpDesc *)&local_28.s);
-    if (((local_20 == 0xc) && (pFVar3->nactvar <= local_28.s.info)) &&
-       (pFVar3->freereg = pFVar3->freereg - 1, local_28.s.info != pFVar3->freereg)) {
-      iVar5 = CoreAssert_Handler_AssertTypeAssert
+  iVar6 = 1;
+  expr_binop(ls,(ExpDesc *)&local_28.s,0);
+  while (ls->tok == 0x2c) {
+    lj_lex_next(ls);
+    fs_00 = ls->fs;
+    expr_discharge(fs_00,(ExpDesc *)&local_28.s);
+    if (((local_20 == 0xc) && (fs_00->nactvar <= local_28.s.info)) &&
+       (fs_00->freereg = fs_00->freereg - 1, local_28.s.info != fs_00->freereg)) {
+      iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0x18b,"reg == fs->freereg");
-      if (iVar5 != 0) {
-        pcVar4 = (code *)swi(3);
-        (*pcVar4)();
+      if (iVar3 != 0) {
+        pcVar2 = (code *)swi(3);
+        (*pcVar2)();
         return;
       }
     }
-    uVar7 = pFVar3->freereg;
-    uVar6 = uVar7 + 1;
-    if (pFVar3->framesize < uVar6) {
-      if (0xf9 < uVar6) {
+    uVar5 = fs_00->freereg;
+    uVar4 = uVar5 + 1;
+    if (fs_00->framesize < uVar4) {
+      if (0xf9 < uVar4) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
+        err_syntax(fs_00->ls,LJ_ERR_XSLOTS);
       }
-      pFVar3->framesize = (uchar)uVar6;
+      fs_00->framesize = (uchar)uVar4;
     }
-    pFVar3->freereg = uVar6;
-    expr_toreg(pFVar3,(ExpDesc *)&local_28.s,uVar7);
-    expr_binop(param_1,(ExpDesc *)&local_28.s,0);
-    iVar8 = iVar8 + 1;
+    fs_00->freereg = uVar4;
+    expr_toreg(fs_00,(ExpDesc *)&local_28.s,uVar5);
+    expr_binop(ls,(ExpDesc *)&local_28.s,0);
+    iVar6 = iVar6 + 1;
   }
-  uVar10 = (ulonglong)local_28.s.info;
-  if (iVar8 == 1) {
+  uVar7 = (ulonglong)local_28.s.info;
+  if (iVar6 == 1) {
     if (local_20 != 0xd) {
-      expr_discharge(pFVar2,(ExpDesc *)&local_28.s);
+      expr_discharge(fs,(ExpDesc *)&local_28.s);
       if (local_20 == 0xc) {
         if (local_1c != local_18) {
-          uVar9 = local_28.s.info;
-          if (local_28.s.info < pFVar2->nactvar) goto LAB_14381b206;
+          reg = local_28.s.info;
+          if (local_28.s.info < fs->nactvar) goto LAB_14381b206;
           goto LAB_14381b271;
         }
       }
       else {
 LAB_14381b206:
-        expr_discharge(pFVar2,(ExpDesc *)&local_28.s);
-        if (((local_20 == 0xc) && (pFVar2->nactvar <= local_28.s.info)) &&
-           (pFVar2->freereg = pFVar2->freereg - 1, local_28.s.info != pFVar2->freereg)) {
-          iVar8 = CoreAssert_Handler_AssertTypeAssert
+        expr_discharge(fs,(ExpDesc *)&local_28.s);
+        if (((local_20 == 0xc) && (fs->nactvar <= local_28.s.info)) &&
+           (fs->freereg = fs->freereg - 1, local_28.s.info != fs->freereg)) {
+          iVar6 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                              ,0x18b,"reg == fs->freereg");
-          if (iVar8 != 0) {
-            pcVar4 = (code *)swi(3);
-            (*pcVar4)();
+          if (iVar6 != 0) {
+            pcVar2 = (code *)swi(3);
+            (*pcVar2)();
             return;
           }
         }
-        uVar9 = pFVar2->freereg;
-        uVar7 = uVar9 + 1;
-        if (pFVar2->framesize < uVar7) {
-          if (0xf9 < uVar7) {
+        reg = fs->freereg;
+        uVar5 = reg + 1;
+        if (fs->framesize < uVar5) {
+          if (0xf9 < uVar5) {
                     /* WARNING: Subroutine does not return */
-            err_syntax(pFVar2->ls,LJ_ERR_XSLOTS);
+            err_syntax(fs->ls,LJ_ERR_XSLOTS);
           }
-          pFVar2->framesize = (uchar)uVar7;
+          fs->framesize = (uchar)uVar5;
         }
-        pFVar2->freereg = uVar7;
+        fs->freereg = uVar5;
 LAB_14381b271:
-        expr_toreg(pFVar2,(ExpDesc *)&local_28.s,uVar9);
+        expr_toreg(fs,(ExpDesc *)&local_28.s,reg);
       }
-      uVar7 = local_28.s.info << 8 | 0x2004c;
+      uVar5 = local_28.s.info << 8 | 0x2004c;
       goto LAB_14381b2d9;
     }
-    pBVar1 = pFVar2->bcbase + uVar10;
-    if ((char)pFVar2->bcbase[uVar10].ins != 'G') {
-      pFVar2->pc = pFVar2->pc - 1;
-      uVar7 = (uint)*(ushort *)((longlong)&pBVar1->ins + 1) << 8 | (byte)pBVar1->ins + 2;
+    pBVar1 = fs->bcbase + uVar7;
+    if ((char)fs->bcbase[uVar7].ins != 'G') {
+      fs->pc = fs->pc - 1;
+      uVar5 = (uint)*(ushort *)((longlong)&pBVar1->ins + 1) << 8 | (byte)pBVar1->ins + 2;
       goto LAB_14381b2d9;
     }
   }
   else if (local_20 != 0xd) {
-    expr_tonextreg(pFVar2,(ExpDesc *)&local_28.s);
-    uVar7 = (iVar8 + 1) * 0x10000 | pFVar2->nactvar << 8 | 0x4a;
+    expr_tonextreg(fs,(ExpDesc *)&local_28.s);
+    uVar5 = (iVar6 + 1) * 0x10000 | fs->nactvar << 8 | 0x4a;
     goto LAB_14381b2d9;
   }
-  *(undefined1 *)((longlong)&pFVar2->bcbase[uVar10].ins + 3) = 0;
-  uVar7 = (local_28.s.aux - pFVar2->nactvar) * 0x10000 | pFVar2->nactvar << 8 | 0x49;
+  *(undefined1 *)((longlong)&fs->bcbase[uVar7].ins + 3) = 0;
+  uVar5 = (local_28.s.aux - fs->nactvar) * 0x10000 | fs->nactvar << 8 | 0x49;
 LAB_14381b2d9:
-  if ((pFVar2->flags & 1) != 0) {
-    bcemit_INS(pFVar2,0x80000032);
+  if ((fs->flags & 1) != 0) {
+    bcemit_INS(fs,0x80000032);
   }
-  bcemit_INS(pFVar2,uVar7);
+  bcemit_INS(fs,uVar5);
   return;
 }
 
 
 // 143819260  parse_break  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2345)
 
-void __cdecl parse_break(LexState *param_1)
+void __cdecl parse_break(LexState *ls)
 
 {
   uchar *puVar1;
-  uint uVar2;
+  uint pc;
   
-  puVar1 = &param_1->fs->bl->flags;
+  puVar1 = &ls->fs->bl->flags;
   *puVar1 = *puVar1 | 2;
-  uVar2 = bcemit_jmp(param_1->fs);
-  gola_new(param_1,(GCstr *)0x1,'\x02',uVar2);
+  pc = bcemit_jmp(ls->fs);
+  gola_new(ls,(GCstr *)0x1,'\x02',pc);
   return;
 }
 
 
 // 14381A600  parse_label  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2364)
 
-void __cdecl parse_label(LexState *param_1)
+void __cdecl parse_label(LexState *ls)
 
 {
   uchar *puVar1;
   FuncState *pFVar2;
+  uint idx;
   uint uVar3;
-  uint uVar4;
-  GCstr *pGVar5;
-  int iVar6;
-  VarInfo *pVVar7;
+  GCstr *name;
+  int iVar4;
+  VarInfo *pVVar5;
   
-  pFVar2 = param_1->fs;
+  pFVar2 = ls->fs;
   pFVar2->lasttarget = pFVar2->pc;
   puVar1 = &pFVar2->bl->flags;
   *puVar1 = *puVar1 | 4;
-  lj_lex_next(param_1);
-  pGVar5 = lex_str(param_1);
-  pVVar7 = param_1->vstack + param_1->fs->bl->vstart;
+  lj_lex_next(ls);
+  name = lex_str(ls);
+  pVVar5 = ls->vstack + ls->fs->bl->vstart;
   while( true ) {
-    if (param_1->vstack + param_1->vtop <= pVVar7) {
-      uVar3 = gola_new(param_1,pGVar5,'\x04',pFVar2->pc);
-      if (param_1->tok != 0x11d) {
+    if (ls->vstack + ls->vtop <= pVVar5) {
+      idx = gola_new(ls,name,'\x04',pFVar2->pc);
+      if (ls->tok != 0x11d) {
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x11d);
+        err_token(ls,0x11d);
       }
-      lj_lex_next(param_1);
-      iVar6 = param_1->tok;
-      if (iVar6 == 0x11d) {
-        uVar4 = param_1->level;
+      lj_lex_next(ls);
+      iVar4 = ls->tok;
+      if (iVar4 == 0x11d) {
+        uVar3 = ls->level;
         do {
-          param_1->level = uVar4 + 1;
-          if (199 < uVar4 + 1) {
+          ls->level = uVar3 + 1;
+          if (199 < uVar3 + 1) {
                     /* WARNING: Subroutine does not return */
-            lj_lex_error(param_1,0,LJ_ERR_XLEVELS);
+            lj_lex_error(ls,0,LJ_ERR_XLEVELS);
           }
-          parse_label(param_1);
-          param_1->level = param_1->level - 1;
-          iVar6 = param_1->tok;
-          uVar4 = param_1->level;
-        } while (iVar6 == 0x11d);
+          parse_label(ls);
+          ls->level = ls->level - 1;
+          iVar4 = ls->tok;
+          uVar3 = ls->level;
+        } while (iVar4 == 0x11d);
       }
-      if ((iVar6 - 0x104U < 3) || (iVar6 == 0x121)) {
-        param_1->vstack[uVar3].slot = pFVar2->bl->nactvar;
+      if ((iVar4 - 0x104U < 3) || (iVar4 == 0x121)) {
+        ls->vstack[idx].slot = pFVar2->bl->nactvar;
       }
-      gola_resolve(param_1,pFVar2->bl,uVar3);
+      gola_resolve(ls,pFVar2->bl,idx);
       return;
     }
-    if (((GCstr *)(pVVar7->name).gcptr64 == pGVar5) && ((pVVar7->info & 4) != 0)) break;
-    pVVar7 = pVVar7 + 1;
+    if (((GCstr *)(pVVar5->name).gcptr64 == name) && ((pVVar5->info & 4) != 0)) break;
+    pVVar5 = pVVar5 + 1;
   }
                     /* WARNING: Subroutine does not return */
-  lj_lex_error(param_1,0,LJ_ERR_XLDUP);
+  lj_lex_error(ls,0,LJ_ERR_XLDUP);
 }
 
 
 // 143818F50  parse_block  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2398)
 
-void __cdecl parse_block(LexState *param_1)
+void __cdecl parse_block(LexState *ls)
 
 {
-  FuncState *pFVar1;
-  code *pcVar2;
-  int iVar3;
+  FuncState *fs;
+  code *pcVar1;
+  int iVar2;
   FuncScope local_18;
   
-  pFVar1 = param_1->fs;
-  local_18.nactvar = (uchar)pFVar1->nactvar;
+  fs = ls->fs;
+  local_18.nactvar = (uchar)fs->nactvar;
   local_18.flags = '\0';
-  local_18.vstart = pFVar1->ls->vtop;
-  local_18.prev = pFVar1->bl;
-  pFVar1->bl = &local_18;
-  if (pFVar1->freereg != pFVar1->nactvar) {
+  local_18.vstart = fs->ls->vtop;
+  local_18.prev = fs->bl;
+  fs->bl = &local_18;
+  if (fs->freereg != fs->nactvar) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
+                      ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
+                       ,0x4f2,"fs->freereg == fs->nactvar");
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
+      return;
+    }
+  }
+  parse_chunk(ls);
+  fscope_end(fs);
+  return;
+}
+
+
+// 14381ADE0  parse_repeat  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2428)
+
+/* WARNING: Enum "ExpKind": Some values do not have unique names */
+
+void __cdecl parse_repeat(LexState *ls,int line)
+
+{
+  uchar *puVar1;
+  uint target;
+  FuncState *fs;
+  code *pcVar2;
+  int iVar3;
+  uint pc;
+  FuncScope local_48;
+  FuncScope local_38;
+  ExpDesc local_28;
+  
+  fs = ls->fs;
+  target = fs->pc;
+  local_38.nactvar = (uchar)fs->nactvar;
+  fs->lasttarget = target;
+  local_38.flags = '\x01';
+  local_38.vstart = fs->ls->vtop;
+  local_38.prev = fs->bl;
+  fs->bl = &local_38;
+  if (fs->freereg != fs->nactvar) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x4f2,"fs->freereg == fs->nactvar");
@@ -4699,223 +4732,182 @@ void __cdecl parse_block(LexState *param_1)
       return;
     }
   }
-  parse_chunk(param_1);
-  fscope_end(pFVar1);
-  return;
-}
-
-
-// 14381ADE0  parse_repeat  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2428)
-
-/* WARNING: Enum "ExpKind": Some values do not have unique names */
-
-void __cdecl parse_repeat(LexState *param_1,int param_2)
-
-{
-  uchar *puVar1;
-  uint uVar2;
-  FuncState *pFVar3;
-  code *pcVar4;
-  int iVar5;
-  uint uVar6;
-  FuncScope local_48;
-  FuncScope local_38;
-  ExpDesc local_28;
-  
-  pFVar3 = param_1->fs;
-  uVar2 = pFVar3->pc;
-  local_38.nactvar = (uchar)pFVar3->nactvar;
-  pFVar3->lasttarget = uVar2;
-  local_38.flags = '\x01';
-  local_38.vstart = pFVar3->ls->vtop;
-  local_38.prev = pFVar3->bl;
-  pFVar3->bl = &local_38;
-  if (pFVar3->freereg != pFVar3->nactvar) {
-    iVar5 = CoreAssert_Handler_AssertTypeAssert
-                      ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                       ,0x4f2,"fs->freereg == fs->nactvar");
-    if (iVar5 != 0) {
-      pcVar4 = (code *)swi(3);
-      (*pcVar4)();
-      return;
-    }
-  }
-  local_48.nactvar = (uchar)pFVar3->nactvar;
+  local_48.nactvar = (uchar)fs->nactvar;
   local_48.flags = 0;
-  local_48.vstart = pFVar3->ls->vtop;
-  local_48.prev = pFVar3->bl;
-  pFVar3->bl = &local_48;
-  if (pFVar3->freereg != pFVar3->nactvar) {
-    iVar5 = CoreAssert_Handler_AssertTypeAssert
+  local_48.vstart = fs->ls->vtop;
+  local_48.prev = fs->bl;
+  fs->bl = &local_48;
+  if (fs->freereg != fs->nactvar) {
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x4f2,"fs->freereg == fs->nactvar");
-    if (iVar5 != 0) {
-      pcVar4 = (code *)swi(3);
-      (*pcVar4)();
+    if (iVar3 != 0) {
+      pcVar2 = (code *)swi(3);
+      (*pcVar2)();
       return;
     }
   }
-  lj_lex_next(param_1);
-  bcemit_INS(pFVar3,pFVar3->nactvar << 8 | 0x55);
-  parse_chunk(param_1);
-  if (param_1->tok == 0x115) {
-    lj_lex_next(param_1);
-    expr_binop(param_1,&local_28,0);
+  lj_lex_next(ls);
+  bcemit_INS(fs,fs->nactvar << 8 | 0x55);
+  parse_chunk(ls);
+  if (ls->tok == 0x115) {
+    lj_lex_next(ls);
+    expr_binop(ls,&local_28,0);
     if (local_28.k == VKNIL) {
       local_28.k = VKFALSE;
     }
-    bcemit_branch_t(param_1->fs,&local_28);
+    bcemit_branch_t(ls->fs,&local_28);
     if ((local_48.flags & 8) == 0) {
-      fscope_end(pFVar3);
+      fscope_end(fs);
     }
     else {
-      puVar1 = &param_1->fs->bl->flags;
+      puVar1 = &ls->fs->bl->flags;
       *puVar1 = *puVar1 | 2;
-      uVar6 = bcemit_jmp(param_1->fs);
-      gola_new(param_1,(GCstr *)0x1,'\x02',uVar6);
-      jmp_tohere(pFVar3,local_28.f);
-      fscope_end(pFVar3);
-      local_28.f = bcemit_jmp(pFVar3);
+      pc = bcemit_jmp(ls->fs);
+      gola_new(ls,(GCstr *)0x1,'\x02',pc);
+      jmp_tohere(fs,local_28.f);
+      fscope_end(fs);
+      local_28.f = bcemit_jmp(fs);
     }
-    jmp_patch(pFVar3,local_28.f,uVar2);
-    jmp_patchins(pFVar3,uVar2,pFVar3->pc);
-    fscope_end(pFVar3);
+    jmp_patch(fs,local_28.f,target);
+    jmp_patchins(fs,target,fs->pc);
+    fscope_end(fs);
     return;
   }
-  if (param_2 != param_1->linenumber) {
-    lj_lex_token2str(param_1,0x115);
-    lj_lex_token2str(param_1,0x111);
+  if (line != ls->linenumber) {
+    lj_lex_token2str(ls,0x115);
+    lj_lex_token2str(ls,0x111);
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+    lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
   }
                     /* WARNING: Subroutine does not return */
-  err_token(param_1,0x115);
+  err_token(ls,0x115);
 }
 
 
 // 143819930  parse_for_num  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2455)
 
-void __cdecl parse_for_num(LexState *param_1,GCstr *param_2,int param_3)
+void __cdecl parse_for_num(LexState *ls,GCstr *varname,int line)
 
 {
   ushort uVar1;
   uint uVar2;
+  FuncState *fs;
   FuncState *pFVar3;
-  FuncState *pFVar4;
-  VarInfo *pVVar5;
-  code *pcVar6;
-  uint uVar7;
-  int iVar8;
+  VarInfo *pVVar4;
+  code *pcVar5;
+  uint uVar6;
+  int iVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
   FuncScope local_18;
   
-  pFVar3 = param_1->fs;
-  uVar10 = pFVar3->freereg;
-  var_new(param_1,0,(GCstr *)0x1);
-  var_new(param_1,1,(GCstr *)0x2);
-  var_new(param_1,2,(GCstr *)0x3);
-  var_new(param_1,3,param_2);
-  if (param_1->tok != 0x3d) {
+  fs = ls->fs;
+  uVar9 = fs->freereg;
+  var_new(ls,0,(GCstr *)0x1);
+  var_new(ls,1,(GCstr *)0x2);
+  var_new(ls,2,(GCstr *)0x3);
+  var_new(ls,3,varname);
+  if (ls->tok != 0x3d) {
                     /* WARNING: Subroutine does not return */
-    err_token(param_1,0x3d);
+    err_token(ls,0x3d);
   }
-  lj_lex_next(param_1);
-  expr_next(param_1);
-  if (param_1->tok != 0x2c) {
+  lj_lex_next(ls);
+  expr_next(ls);
+  if (ls->tok != 0x2c) {
                     /* WARNING: Subroutine does not return */
-    err_token(param_1,0x2c);
+    err_token(ls,0x2c);
   }
-  lj_lex_next(param_1);
-  expr_next(param_1);
-  if (param_1->tok == 0x2c) {
-    lj_lex_next(param_1);
-    expr_next(param_1);
+  lj_lex_next(ls);
+  expr_next(ls);
+  if (ls->tok == 0x2c) {
+    lj_lex_next(ls);
+    expr_next(ls);
   }
   else {
-    bcemit_INS(pFVar3,pFVar3->freereg << 8 | 0x10029);
-    uVar7 = pFVar3->freereg + 1;
-    if (pFVar3->framesize < uVar7) {
-      if (0xf9 < uVar7) {
+    bcemit_INS(fs,fs->freereg << 8 | 0x10029);
+    uVar6 = fs->freereg + 1;
+    if (fs->framesize < uVar6) {
+      if (0xf9 < uVar6) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
+        err_syntax(fs->ls,LJ_ERR_XSLOTS);
       }
-      pFVar3->framesize = (uchar)uVar7;
+      fs->framesize = (uchar)uVar6;
     }
-    pFVar3->freereg = uVar7;
+    fs->freereg = uVar6;
   }
-  pFVar4 = param_1->fs;
-  pVVar5 = param_1->vstack;
-  uVar7 = pFVar4->nactvar;
-  uVar1 = pFVar4->varmap[uVar7];
-  uVar9 = pFVar4->pc;
-  pVVar5[uVar1].slot = (uchar)uVar7;
-  pVVar5[uVar1].startpc = uVar9;
-  pVVar5[uVar1].info = '\0';
-  pVVar5 = param_1->vstack;
-  uVar1 = pFVar4->varmap[uVar7 + 1];
-  pVVar5[uVar1].startpc = pFVar4->pc;
-  pVVar5[uVar1].slot = (uchar)(uVar7 + 1);
-  pVVar5[uVar1].info = '\0';
-  pVVar5 = param_1->vstack;
-  uVar1 = pFVar4->varmap[uVar7 + 2];
-  pVVar5[uVar1].startpc = pFVar4->pc;
-  pVVar5[uVar1].slot = (uchar)(uVar7 + 2);
-  pVVar5[uVar1].info = '\0';
-  pFVar4->nactvar = uVar7 + 3;
-  if (param_1->tok == 0x103) {
-    lj_lex_next(param_1);
-    uVar10 = uVar10 << 8;
-    uVar7 = bcemit_INS(pFVar3,uVar10 | 0x7fff004d);
-    local_18.nactvar = (uchar)pFVar3->nactvar;
+  pFVar3 = ls->fs;
+  pVVar4 = ls->vstack;
+  uVar6 = pFVar3->nactvar;
+  uVar1 = pFVar3->varmap[uVar6];
+  uVar8 = pFVar3->pc;
+  pVVar4[uVar1].slot = (uchar)uVar6;
+  pVVar4[uVar1].startpc = uVar8;
+  pVVar4[uVar1].info = '\0';
+  pVVar4 = ls->vstack;
+  uVar1 = pFVar3->varmap[uVar6 + 1];
+  pVVar4[uVar1].startpc = pFVar3->pc;
+  pVVar4[uVar1].slot = (uchar)(uVar6 + 1);
+  pVVar4[uVar1].info = '\0';
+  pVVar4 = ls->vstack;
+  uVar1 = pFVar3->varmap[uVar6 + 2];
+  pVVar4[uVar1].startpc = pFVar3->pc;
+  pVVar4[uVar1].slot = (uchar)(uVar6 + 2);
+  pVVar4[uVar1].info = '\0';
+  pFVar3->nactvar = uVar6 + 3;
+  if (ls->tok == 0x103) {
+    lj_lex_next(ls);
+    uVar9 = uVar9 << 8;
+    uVar6 = bcemit_INS(fs,uVar9 | 0x7fff004d);
+    local_18.nactvar = (uchar)fs->nactvar;
     local_18.flags = '\0';
-    local_18.vstart = pFVar3->ls->vtop;
-    local_18.prev = pFVar3->bl;
-    pFVar3->bl = &local_18;
-    if (pFVar3->freereg != pFVar3->nactvar) {
-      iVar8 = CoreAssert_Handler_AssertTypeAssert
+    local_18.vstart = fs->ls->vtop;
+    local_18.prev = fs->bl;
+    fs->bl = &local_18;
+    if (fs->freereg != fs->nactvar) {
+      iVar7 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0x4f2,"fs->freereg == fs->nactvar");
-      if (iVar8 != 0) {
-        pcVar6 = (code *)swi(3);
-        (*pcVar6)();
+      if (iVar7 != 0) {
+        pcVar5 = (code *)swi(3);
+        (*pcVar5)();
         return;
       }
     }
-    pFVar4 = param_1->fs;
-    pVVar5 = param_1->vstack;
-    uVar9 = pFVar4->nactvar;
-    uVar1 = pFVar4->varmap[uVar9];
-    uVar2 = pFVar4->pc;
-    pVVar5[uVar1].slot = (uchar)uVar9;
-    pVVar5[uVar1].startpc = uVar2;
-    pVVar5[uVar1].info = '\0';
-    pFVar4->nactvar = uVar9 + 1;
-    uVar9 = pFVar3->freereg + 1;
-    if (pFVar3->framesize < uVar9) {
-      if (0xf9 < uVar9) {
+    pFVar3 = ls->fs;
+    pVVar4 = ls->vstack;
+    uVar8 = pFVar3->nactvar;
+    uVar1 = pFVar3->varmap[uVar8];
+    uVar2 = pFVar3->pc;
+    pVVar4[uVar1].slot = (uchar)uVar8;
+    pVVar4[uVar1].startpc = uVar2;
+    pVVar4[uVar1].info = '\0';
+    pFVar3->nactvar = uVar8 + 1;
+    uVar8 = fs->freereg + 1;
+    if (fs->framesize < uVar8) {
+      if (0xf9 < uVar8) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
+        err_syntax(fs->ls,LJ_ERR_XSLOTS);
       }
-      pFVar3->framesize = (uchar)uVar9;
+      fs->framesize = (uchar)uVar8;
     }
-    pFVar3->freereg = uVar9;
-    parse_block(param_1);
-    fscope_end(pFVar3);
-    uVar10 = bcemit_INS(pFVar3,uVar10 | 0x7fff004f);
-    pFVar3->bcbase[uVar10].line = param_3;
-    jmp_patchins(pFVar3,uVar10,uVar7 + 1);
-    jmp_patchins(pFVar3,uVar7,pFVar3->pc);
+    fs->freereg = uVar8;
+    parse_block(ls);
+    fscope_end(fs);
+    uVar9 = bcemit_INS(fs,uVar9 | 0x7fff004f);
+    fs->bcbase[uVar9].line = line;
+    jmp_patchins(fs,uVar9,uVar6 + 1);
+    jmp_patchins(fs,uVar6,fs->pc);
     return;
   }
                     /* WARNING: Subroutine does not return */
-  err_token(param_1,0x103);
+  err_token(ls,0x103);
 }
 
 
 // 14381BAA0  predict_next  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2496)
 
-int __cdecl predict_next(LexState *param_1,FuncState *param_2,uint param_3)
+int __cdecl predict_next(LexState *ls,FuncState *fs,uint pc)
 
 {
   uint uVar1;
@@ -4928,16 +4920,16 @@ int __cdecl predict_next(LexState *param_1,FuncState *param_2,uint param_3)
   longlong lVar8;
   longlong lVar9;
   ushort *puVar10;
-  char *pcVar11;
+  char *expr;
   
-  uVar1 = param_2->bcbase[param_3].ins;
+  uVar1 = fs->bcbase[pc].ins;
   uVar4 = uVar1 & 0xff;
   if (uVar4 == 0x12) {
-    puVar10 = param_2->varmap + (uVar1 >> 0x10);
-    if (*(char *)(param_1->vstack[param_2->varmap[uVar1 >> 0x10]].name.gcptr64 + 9) == '\x04')
+    puVar10 = fs->varmap + (uVar1 >> 0x10);
+    if (*(char *)(ls->vstack[fs->varmap[uVar1 >> 0x10]].name.gcptr64 + 9) == '\x04')
     goto LAB_14381bbed;
     iVar5 = 0x9c6;
-    pcVar11 = 
+    expr = 
     "(((GCobj *)(((ls)->vstack[(fs)->varmap[(((BCReg)((ins)>>16)))]]).name).gcptr64))->gch.gct == ~(~4u)"
     ;
   }
@@ -4946,12 +4938,12 @@ int __cdecl predict_next(LexState *param_1,FuncState *param_2,uint param_3)
       if (uVar4 != 0x36) {
         return 0;
       }
-      pGVar6 = lj_str_new(param_1->L,"pairs",5);
-      pTVar7 = lj_tab_getstr(param_2->kt,pGVar6);
+      pGVar6 = lj_str_new(ls->L,"pairs",5);
+      pTVar7 = lj_tab_getstr(fs->kt,pGVar6);
       if (((pTVar7 == (TValue *)0x0) || ((pTVar7->_s_4).it != 0)) ||
          ((pTVar7->_s_4).i != uVar1 >> 0x10)) {
-        pGVar6 = lj_str_new(param_1->L,"next",4);
-        pTVar7 = lj_tab_getstr(param_2->kt,pGVar6);
+        pGVar6 = lj_str_new(ls->L,"next",4);
+        pTVar7 = lj_tab_getstr(fs->kt,pGVar6);
         if (pTVar7 == (TValue *)0x0) {
           return 0;
         }
@@ -4964,15 +4956,15 @@ int __cdecl predict_next(LexState *param_1,FuncState *param_2,uint param_3)
       }
       return 1;
     }
-    puVar10 = param_2->uvmap + (uVar1 >> 0x10);
-    if (*(char *)(param_1->vstack[*puVar10].name.gcptr64 + 9) == '\x04') goto LAB_14381bbed;
+    puVar10 = fs->uvmap + (uVar1 >> 0x10);
+    if (*(char *)(ls->vstack[*puVar10].name.gcptr64 + 9) == '\x04') goto LAB_14381bbed;
     iVar5 = 0x9c9;
-    pcVar11 = 
+    expr = 
     "(((GCobj *)(ls->vstack[fs->uvmap[((BCReg)((ins)>>16))]].name).gcptr64))->gch.gct == ~(~4u)";
   }
   iVar5 = CoreAssert_Handler_AssertTypeAssert
                     ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                     ,iVar5,pcVar11);
+                     ,iVar5,expr);
   if (iVar5 != 0) {
     pcVar3 = (code *)swi(3);
     iVar5 = (*pcVar3)();
@@ -4980,7 +4972,7 @@ int __cdecl predict_next(LexState *param_1,FuncState *param_2,uint param_3)
   }
 LAB_14381bbed:
   lVar9 = 0;
-  uVar2 = param_1->vstack[*puVar10].name.gcptr64;
+  uVar2 = ls->vstack[*puVar10].name.gcptr64;
   if (*(int *)(uVar2 + 0x10) == 5) {
     do {
       lVar8 = lVar9 + 1;
@@ -5010,175 +5002,175 @@ LAB_14381bbed:
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_for_iter(LexState *param_1,GCstr *param_2)
+void __cdecl parse_for_iter(LexState *ls,GCstr *indexname)
 
 {
   ushort uVar1;
-  FuncState *pFVar2;
-  ulonglong uVar3;
-  FuncState *pFVar4;
-  VarInfo *pVVar5;
-  code *pcVar6;
+  FuncState *fs;
+  ulonglong uVar2;
+  FuncState *pFVar3;
+  VarInfo *pVVar4;
+  code *pcVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
+  uint uVar8;
   uint uVar9;
   uint uVar10;
   uint uVar11;
   uint uVar12;
   uint uVar13;
-  uint uVar14;
   FuncScope local_58;
   <anonymous_tag_0011E3C4> local_48;
   int local_40;
   
-  pFVar2 = param_1->fs;
-  uVar11 = 4;
-  uVar9 = pFVar2->pc;
-  uVar13 = pFVar2->freereg + 3;
-  var_new(param_1,0,(GCstr *)&DAT_00000004);
-  uVar14 = 1;
-  var_new(param_1,1,(GCstr *)0x5);
-  var_new(param_1,2,(GCstr *)0x6);
-  var_new(param_1,3,param_2);
-  while (param_1->tok == 0x2c) {
-    lj_lex_next(param_1);
-    if ((param_1->tok != 0x11f) && (param_1->tok != 0x10a)) {
+  fs = ls->fs;
+  uVar10 = 4;
+  uVar8 = fs->pc;
+  uVar12 = fs->freereg + 3;
+  var_new(ls,0,(GCstr *)&DAT_00000004);
+  uVar13 = 1;
+  var_new(ls,1,(GCstr *)0x5);
+  var_new(ls,2,(GCstr *)0x6);
+  var_new(ls,3,indexname);
+  while (ls->tok == 0x2c) {
+    lj_lex_next(ls);
+    if ((ls->tok != 0x11f) && (ls->tok != 0x10a)) {
                     /* WARNING: Subroutine does not return */
-      err_token(param_1,0x11f);
+      err_token(ls,0x11f);
     }
-    if (((int)(param_1->tokval)._s_4.it >> 0xf != -5) &&
+    if (((int)(ls->tokval)._s_4.it >> 0xf != -5) &&
+       (iVar6 = CoreAssert_Handler_AssertTypeAssert
+                          ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
+                           ,0x3ff,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))"), iVar6 != 0)
+       ) {
+      pcVar5 = (code *)swi(3);
+      (*pcVar5)();
+      return;
+    }
+    uVar2 = (ls->tokval).u64;
+    lj_lex_next(ls);
+    var_new(ls,uVar10,(GCstr *)(uVar2 & 0x7fffffffffff));
+    uVar10 = uVar10 + 1;
+  }
+  if (ls->tok != 0x10c) {
+                    /* WARNING: Subroutine does not return */
+    err_token(ls,0x10c);
+  }
+  lj_lex_next(ls);
+  iVar6 = ls->linenumber;
+  expr_binop(ls,(ExpDesc *)&local_48.s,0);
+  while (ls->tok == 0x2c) {
+    lj_lex_next(ls);
+    pFVar3 = ls->fs;
+    expr_discharge(pFVar3,(ExpDesc *)&local_48.s);
+    if ((((local_40 == 0xc) && (pFVar3->nactvar <= local_48.s.info)) &&
+        (pFVar3->freereg = pFVar3->freereg - 1, local_48.s.info != pFVar3->freereg)) &&
        (iVar7 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                           ,0x3ff,"(((uint32_t)((&ls->tokval)->it64 >> 47)) == (~4u))"), iVar7 != 0)
-       ) {
-      pcVar6 = (code *)swi(3);
-      (*pcVar6)();
+                           ,0x18b,"reg == fs->freereg"), iVar7 != 0)) {
+      pcVar5 = (code *)swi(3);
+      (*pcVar5)();
       return;
     }
-    uVar3 = (param_1->tokval).u64;
-    lj_lex_next(param_1);
-    var_new(param_1,uVar11,(GCstr *)(uVar3 & 0x7fffffffffff));
-    uVar11 = uVar11 + 1;
-  }
-  if (param_1->tok != 0x10c) {
+    uVar11 = pFVar3->freereg;
+    uVar9 = uVar11 + 1;
+    if (pFVar3->framesize < uVar9) {
+      if (0xf9 < uVar9) {
                     /* WARNING: Subroutine does not return */
-    err_token(param_1,0x10c);
-  }
-  lj_lex_next(param_1);
-  iVar7 = param_1->linenumber;
-  expr_binop(param_1,(ExpDesc *)&local_48.s,0);
-  while (param_1->tok == 0x2c) {
-    lj_lex_next(param_1);
-    pFVar4 = param_1->fs;
-    expr_discharge(pFVar4,(ExpDesc *)&local_48.s);
-    if ((((local_40 == 0xc) && (pFVar4->nactvar <= local_48.s.info)) &&
-        (pFVar4->freereg = pFVar4->freereg - 1, local_48.s.info != pFVar4->freereg)) &&
-       (iVar8 = CoreAssert_Handler_AssertTypeAssert
-                          ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                           ,0x18b,"reg == fs->freereg"), iVar8 != 0)) {
-      pcVar6 = (code *)swi(3);
-      (*pcVar6)();
-      return;
-    }
-    uVar12 = pFVar4->freereg;
-    uVar10 = uVar12 + 1;
-    if (pFVar4->framesize < uVar10) {
-      if (0xf9 < uVar10) {
-                    /* WARNING: Subroutine does not return */
-        err_syntax(pFVar4->ls,LJ_ERR_XSLOTS);
+        err_syntax(pFVar3->ls,LJ_ERR_XSLOTS);
       }
-      pFVar4->framesize = (uchar)uVar10;
+      pFVar3->framesize = (uchar)uVar9;
     }
-    pFVar4->freereg = uVar10;
-    expr_toreg(pFVar4,(ExpDesc *)&local_48.s,uVar12);
-    expr_binop(param_1,(ExpDesc *)&local_48.s,0);
-    uVar14 = uVar14 + 1;
+    pFVar3->freereg = uVar9;
+    expr_toreg(pFVar3,(ExpDesc *)&local_48.s,uVar11);
+    expr_binop(ls,(ExpDesc *)&local_48.s,0);
+    uVar13 = uVar13 + 1;
   }
-  assign_adjust(param_1,3,uVar14,(ExpDesc *)&local_48.s);
-  uVar14 = pFVar2->freereg + 4;
-  if (pFVar2->framesize < uVar14) {
-    if (0xf9 < uVar14) {
+  assign_adjust(ls,3,uVar13,(ExpDesc *)&local_48.s);
+  uVar13 = fs->freereg + 4;
+  if (fs->framesize < uVar13) {
+    if (0xf9 < uVar13) {
                     /* WARNING: Subroutine does not return */
-      err_syntax(pFVar2->ls,LJ_ERR_XSLOTS);
+      err_syntax(fs->ls,LJ_ERR_XSLOTS);
     }
-    pFVar2->framesize = (uchar)uVar14;
+    fs->framesize = (uchar)uVar13;
   }
-  if ((uVar11 < 6) && (iVar8 = predict_next(param_1,pFVar2,uVar9), iVar8 != 0)) {
-    uVar9 = 0x48;
-    uVar14 = 0x46;
+  if ((uVar10 < 6) && (iVar7 = predict_next(ls,fs,uVar8), iVar7 != 0)) {
+    uVar8 = 0x48;
+    uVar13 = 0x46;
   }
   else {
-    uVar9 = 0x58;
-    uVar14 = 0x45;
+    uVar8 = 0x58;
+    uVar13 = 0x45;
   }
-  pFVar4 = param_1->fs;
-  pVVar5 = param_1->vstack;
-  uVar12 = pFVar4->nactvar;
-  uVar1 = pFVar4->varmap[uVar12];
-  uVar10 = pFVar4->pc;
-  pVVar5[uVar1].slot = (uchar)uVar12;
-  pVVar5[uVar1].startpc = uVar10;
-  pVVar5[uVar1].info = '\0';
-  pVVar5 = param_1->vstack;
-  uVar1 = pFVar4->varmap[uVar12 + 1];
-  pVVar5[uVar1].startpc = pFVar4->pc;
-  pVVar5[uVar1].slot = (uchar)(uVar12 + 1);
-  pVVar5[uVar1].info = '\0';
-  pVVar5 = param_1->vstack;
-  uVar1 = pFVar4->varmap[uVar12 + 2];
-  pVVar5[uVar1].startpc = pFVar4->pc;
-  pVVar5[uVar1].slot = (uchar)(uVar12 + 2);
-  pVVar5[uVar1].info = '\0';
-  pFVar4->nactvar = uVar12 + 3;
-  if (param_1->tok == 0x103) {
-    lj_lex_next(param_1);
-    uVar9 = bcemit_INS(pFVar2,(uVar13 | 0x7fff00) << 8 | uVar9);
-    local_58.nactvar = (uchar)pFVar2->nactvar;
+  pFVar3 = ls->fs;
+  pVVar4 = ls->vstack;
+  uVar11 = pFVar3->nactvar;
+  uVar1 = pFVar3->varmap[uVar11];
+  uVar9 = pFVar3->pc;
+  pVVar4[uVar1].slot = (uchar)uVar11;
+  pVVar4[uVar1].startpc = uVar9;
+  pVVar4[uVar1].info = '\0';
+  pVVar4 = ls->vstack;
+  uVar1 = pFVar3->varmap[uVar11 + 1];
+  pVVar4[uVar1].startpc = pFVar3->pc;
+  pVVar4[uVar1].slot = (uchar)(uVar11 + 1);
+  pVVar4[uVar1].info = '\0';
+  pVVar4 = ls->vstack;
+  uVar1 = pFVar3->varmap[uVar11 + 2];
+  pVVar4[uVar1].startpc = pFVar3->pc;
+  pVVar4[uVar1].slot = (uchar)(uVar11 + 2);
+  pVVar4[uVar1].info = '\0';
+  pFVar3->nactvar = uVar11 + 3;
+  if (ls->tok == 0x103) {
+    lj_lex_next(ls);
+    uVar8 = bcemit_INS(fs,(uVar12 | 0x7fff00) << 8 | uVar8);
+    local_58.nactvar = (uchar)fs->nactvar;
     local_58.flags = '\0';
-    local_58.vstart = pFVar2->ls->vtop;
-    local_58.prev = pFVar2->bl;
-    pFVar2->bl = &local_58;
-    if ((pFVar2->freereg != pFVar2->nactvar) &&
-       (iVar8 = CoreAssert_Handler_AssertTypeAssert
+    local_58.vstart = fs->ls->vtop;
+    local_58.prev = fs->bl;
+    fs->bl = &local_58;
+    if ((fs->freereg != fs->nactvar) &&
+       (iVar7 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                           ,0x4f2,"fs->freereg == fs->nactvar"), iVar8 != 0)) {
-      pcVar6 = (code *)swi(3);
-      (*pcVar6)();
+                           ,0x4f2,"fs->freereg == fs->nactvar"), iVar7 != 0)) {
+      pcVar5 = (code *)swi(3);
+      (*pcVar5)();
       return;
     }
-    pFVar4 = param_1->fs;
-    uVar12 = pFVar4->nactvar;
-    for (iVar8 = uVar11 - 3; iVar8 != 0; iVar8 = iVar8 + -1) {
-      uVar1 = pFVar4->varmap[uVar12];
-      pVVar5 = param_1->vstack;
-      uVar10 = pFVar4->pc;
-      pVVar5[uVar1].slot = (uchar)uVar12;
-      uVar12 = uVar12 + 1;
-      pVVar5[uVar1].startpc = uVar10;
-      pVVar5[uVar1].info = '\0';
+    pFVar3 = ls->fs;
+    uVar11 = pFVar3->nactvar;
+    for (iVar7 = uVar10 - 3; iVar7 != 0; iVar7 = iVar7 + -1) {
+      uVar1 = pFVar3->varmap[uVar11];
+      pVVar4 = ls->vstack;
+      uVar9 = pFVar3->pc;
+      pVVar4[uVar1].slot = (uchar)uVar11;
+      uVar11 = uVar11 + 1;
+      pVVar4[uVar1].startpc = uVar9;
+      pVVar4[uVar1].info = '\0';
     }
-    pFVar4->nactvar = uVar12;
-    uVar12 = (pFVar2->freereg - 3) + uVar11;
-    if (pFVar2->framesize < uVar12) {
-      if (0xf9 < uVar12) {
+    pFVar3->nactvar = uVar11;
+    uVar11 = (fs->freereg - 3) + uVar10;
+    if (fs->framesize < uVar11) {
+      if (0xf9 < uVar11) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(pFVar2->ls,LJ_ERR_XSLOTS);
+        err_syntax(fs->ls,LJ_ERR_XSLOTS);
       }
-      pFVar2->framesize = (uchar)uVar12;
+      fs->framesize = (uchar)uVar11;
     }
-    pFVar2->freereg = uVar12;
-    parse_block(param_1);
-    fscope_end(pFVar2);
-    jmp_patchins(pFVar2,uVar9,pFVar2->pc);
-    bcemit_INS(pFVar2,((uVar11 - 2) * 0x10000 | uVar13 | 0x300) << 8 | uVar14);
-    uVar11 = bcemit_INS(pFVar2,uVar13 * 0x100 | 0x7fff0052);
-    pFVar2->bcbase[uVar11 - 1].line = iVar7;
-    pFVar2->bcbase[uVar11].line = iVar7;
-    jmp_patchins(pFVar2,uVar11,uVar9 + 1);
+    fs->freereg = uVar11;
+    parse_block(ls);
+    fscope_end(fs);
+    jmp_patchins(fs,uVar8,fs->pc);
+    bcemit_INS(fs,((uVar10 - 2) * 0x10000 | uVar12 | 0x300) << 8 | uVar13);
+    uVar10 = bcemit_INS(fs,uVar12 * 0x100 | 0x7fff0052);
+    fs->bcbase[uVar10 - 1].line = iVar6;
+    fs->bcbase[uVar10].line = iVar6;
+    jmp_patchins(fs,uVar10,uVar8 + 1);
     return;
   }
                     /* WARNING: Subroutine does not return */
-  err_token(param_1,0x103);
+  err_token(ls,0x103);
 }
 
 
@@ -5186,24 +5178,24 @@ void __cdecl parse_for_iter(LexState *param_1,GCstr *param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-uint __cdecl parse_then(LexState *param_1)
+uint __cdecl parse_then(LexState *ls)
 
 {
   ExpDesc local_28;
   
-  lj_lex_next(param_1);
-  expr_binop(param_1,&local_28,0);
+  lj_lex_next(ls);
+  expr_binop(ls,&local_28,0);
   if (local_28.k == VKNIL) {
     local_28.k = VKFALSE;
   }
-  bcemit_branch_t(param_1->fs,&local_28);
-  if (param_1->tok == 0x113) {
-    lj_lex_next(param_1);
-    parse_block(param_1);
+  bcemit_branch_t(ls->fs,&local_28);
+  if (ls->tok == 0x113) {
+    lj_lex_next(ls);
+    parse_block(ls);
     return local_28.f;
   }
                     /* WARNING: Subroutine does not return */
-  err_token(param_1,0x113);
+  err_token(ls,0x113);
 }
 
 
@@ -5211,138 +5203,138 @@ uint __cdecl parse_then(LexState *param_1)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-void __cdecl parse_if(LexState *param_1,int param_2)
+void __cdecl parse_if(LexState *ls,int line)
 
 {
-  FuncState *pFVar1;
-  FuncState *pFVar2;
-  code *pcVar3;
+  FuncState *fs;
+  FuncState *fs_00;
+  code *pcVar1;
+  uint uVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
+  int iVar6;
   uint uVar7;
-  int iVar8;
-  uint uVar9;
   FuncScope local_48;
   ExpDesc local_38;
   
-  pFVar1 = param_1->fs;
-  uVar5 = parse_then(param_1);
-  iVar8 = param_1->tok;
-  uVar7 = 0xffffffff;
-  while (iVar8 == 0x105) {
-    uVar6 = bcemit_jmp(pFVar1);
-    uVar9 = uVar7;
-    if ((uVar6 != 0xffffffff) && (uVar9 = uVar6, uVar7 != 0xffffffff)) {
-      uVar9 = uVar7;
+  fs = ls->fs;
+  uVar3 = parse_then(ls);
+  iVar6 = ls->tok;
+  uVar5 = 0xffffffff;
+  while (iVar6 == 0x105) {
+    uVar4 = bcemit_jmp(fs);
+    uVar7 = uVar5;
+    if ((uVar4 != 0xffffffff) && (uVar7 = uVar4, uVar5 != 0xffffffff)) {
+      uVar7 = uVar5;
       do {
-        uVar4 = uVar9;
-        uVar9 = (uint)*(ushort *)((longlong)&pFVar1->bcbase[uVar4].ins + 2);
-        if (uVar9 == 0x7fff) break;
-        uVar9 = (uVar9 - 0x7fff) + uVar4;
-      } while (uVar9 != 0xffffffff);
-      uVar9 = (uVar6 - uVar4) + 0x7fff;
-      if (0xffff < uVar9) {
+        uVar2 = uVar7;
+        uVar7 = (uint)*(ushort *)((longlong)&fs->bcbase[uVar2].ins + 2);
+        if (uVar7 == 0x7fff) break;
+        uVar7 = (uVar7 - 0x7fff) + uVar2;
+      } while (uVar7 != 0xffffffff);
+      uVar7 = (uVar4 - uVar2) + 0x7fff;
+      if (0xffff < uVar7) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(pFVar1->ls,LJ_ERR_XJUMP);
+        err_syntax(fs->ls,LJ_ERR_XJUMP);
       }
-      *(short *)((longlong)&pFVar1->bcbase[uVar4].ins + 2) = (short)uVar9;
-      uVar9 = uVar7;
+      *(short *)((longlong)&fs->bcbase[uVar2].ins + 2) = (short)uVar7;
+      uVar7 = uVar5;
     }
-    pFVar1->lasttarget = pFVar1->pc;
-    if (uVar5 != 0xffffffff) {
-      if (pFVar1->jpc == 0xffffffff) {
-        pFVar1->jpc = uVar5;
+    fs->lasttarget = fs->pc;
+    if (uVar3 != 0xffffffff) {
+      if (fs->jpc == 0xffffffff) {
+        fs->jpc = uVar3;
       }
       else {
-        uVar7 = pFVar1->jpc;
+        uVar5 = fs->jpc;
         do {
-          uVar6 = uVar7;
-          uVar7 = (uint)*(ushort *)((longlong)&pFVar1->bcbase[uVar6].ins + 2);
-          if (uVar7 == 0x7fff) break;
-          uVar7 = (uVar7 - 0x7fff) + uVar6;
-        } while (uVar7 != 0xffffffff);
-        uVar5 = (uVar5 - uVar6) + 0x7fff;
-        if (0xffff < uVar5) {
+          uVar4 = uVar5;
+          uVar5 = (uint)*(ushort *)((longlong)&fs->bcbase[uVar4].ins + 2);
+          if (uVar5 == 0x7fff) break;
+          uVar5 = (uVar5 - 0x7fff) + uVar4;
+        } while (uVar5 != 0xffffffff);
+        uVar3 = (uVar3 - uVar4) + 0x7fff;
+        if (0xffff < uVar3) {
                     /* WARNING: Subroutine does not return */
-          err_syntax(pFVar1->ls,LJ_ERR_XJUMP);
+          err_syntax(fs->ls,LJ_ERR_XJUMP);
         }
-        *(short *)((longlong)&pFVar1->bcbase[uVar6].ins + 2) = (short)uVar5;
+        *(short *)((longlong)&fs->bcbase[uVar4].ins + 2) = (short)uVar3;
       }
     }
-    lj_lex_next(param_1);
-    expr_binop(param_1,&local_38,0);
+    lj_lex_next(ls);
+    expr_binop(ls,&local_38,0);
     if (local_38.k == VKNIL) {
       local_38.k = VKFALSE;
     }
-    bcemit_branch_t(param_1->fs,&local_38);
-    uVar5 = local_38.f;
-    if (param_1->tok != 0x113) {
+    bcemit_branch_t(ls->fs,&local_38);
+    uVar3 = local_38.f;
+    if (ls->tok != 0x113) {
                     /* WARNING: Subroutine does not return */
-      err_token(param_1,0x113);
+      err_token(ls,0x113);
     }
-    lj_lex_next(param_1);
-    pFVar2 = param_1->fs;
-    local_48.nactvar = (uchar)pFVar2->nactvar;
+    lj_lex_next(ls);
+    fs_00 = ls->fs;
+    local_48.nactvar = (uchar)fs_00->nactvar;
     local_48.flags = '\0';
-    local_48.vstart = pFVar2->ls->vtop;
-    local_48.prev = pFVar2->bl;
-    pFVar2->bl = &local_48;
-    if ((pFVar2->freereg != pFVar2->nactvar) &&
-       (iVar8 = CoreAssert_Handler_AssertTypeAssert
+    local_48.vstart = fs_00->ls->vtop;
+    local_48.prev = fs_00->bl;
+    fs_00->bl = &local_48;
+    if ((fs_00->freereg != fs_00->nactvar) &&
+       (iVar6 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
-                           ,0x4f2,"fs->freereg == fs->nactvar"), iVar8 != 0)) {
-      pcVar3 = (code *)swi(3);
-      (*pcVar3)();
+                           ,0x4f2,"fs->freereg == fs->nactvar"), iVar6 != 0)) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
-    parse_chunk(param_1);
-    fscope_end(pFVar2);
-    uVar7 = uVar9;
-    iVar8 = param_1->tok;
+    parse_chunk(ls);
+    fscope_end(fs_00);
+    uVar5 = uVar7;
+    iVar6 = ls->tok;
   }
-  uVar9 = uVar7;
-  if (iVar8 == 0x104) {
-    uVar6 = bcemit_jmp(pFVar1);
-    if ((uVar6 != 0xffffffff) && (uVar9 = uVar6, uVar7 != 0xffffffff)) {
-      uVar9 = uVar7;
+  uVar7 = uVar5;
+  if (iVar6 == 0x104) {
+    uVar4 = bcemit_jmp(fs);
+    if ((uVar4 != 0xffffffff) && (uVar7 = uVar4, uVar5 != 0xffffffff)) {
+      uVar7 = uVar5;
       do {
-        uVar4 = uVar9;
-        uVar9 = (uint)*(ushort *)((longlong)&pFVar1->bcbase[uVar4].ins + 2);
-        if (uVar9 == 0x7fff) break;
-        uVar9 = (uVar9 - 0x7fff) + uVar4;
-      } while (uVar9 != 0xffffffff);
-      jmp_patchins(pFVar1,uVar4,uVar6);
-      uVar9 = uVar7;
+        uVar2 = uVar7;
+        uVar7 = (uint)*(ushort *)((longlong)&fs->bcbase[uVar2].ins + 2);
+        if (uVar7 == 0x7fff) break;
+        uVar7 = (uVar7 - 0x7fff) + uVar2;
+      } while (uVar7 != 0xffffffff);
+      jmp_patchins(fs,uVar2,uVar4);
+      uVar7 = uVar5;
     }
-    jmp_tohere(pFVar1,uVar5);
-    lj_lex_next(param_1);
-    parse_block(param_1);
+    jmp_tohere(fs,uVar3);
+    lj_lex_next(ls);
+    parse_block(ls);
   }
-  else if ((uVar5 != 0xffffffff) && (uVar9 = uVar5, uVar7 != 0xffffffff)) {
-    uVar9 = uVar7;
+  else if ((uVar3 != 0xffffffff) && (uVar7 = uVar3, uVar5 != 0xffffffff)) {
+    uVar7 = uVar5;
     do {
-      uVar6 = uVar9;
-      uVar9 = (uint)*(ushort *)((longlong)&pFVar1->bcbase[uVar6].ins + 2);
-      if (uVar9 == 0x7fff) break;
-      uVar9 = (uVar9 - 0x7fff) + uVar6;
-    } while (uVar9 != 0xffffffff);
-    jmp_patchins(pFVar1,uVar6,uVar5);
-    uVar9 = uVar7;
+      uVar4 = uVar7;
+      uVar7 = (uint)*(ushort *)((longlong)&fs->bcbase[uVar4].ins + 2);
+      if (uVar7 == 0x7fff) break;
+      uVar7 = (uVar7 - 0x7fff) + uVar4;
+    } while (uVar7 != 0xffffffff);
+    jmp_patchins(fs,uVar4,uVar3);
+    uVar7 = uVar5;
   }
-  jmp_tohere(pFVar1,uVar9);
-  if (param_1->tok == 0x106) {
-    lj_lex_next(param_1);
+  jmp_tohere(fs,uVar7);
+  if (ls->tok == 0x106) {
+    lj_lex_next(ls);
     return;
   }
-  if (param_2 != param_1->linenumber) {
-    lj_lex_token2str(param_1,0x106);
-    lj_lex_token2str(param_1,0x10b);
+  if (line != ls->linenumber) {
+    lj_lex_token2str(ls,0x106);
+    lj_lex_token2str(ls,0x10b);
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+    lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
   }
                     /* WARNING: Subroutine does not return */
-  err_token(param_1,0x106);
+  err_token(ls,0x106);
 }
 
 
@@ -5350,7 +5342,7 @@ void __cdecl parse_if(LexState *param_1,int param_2)
 
 /* WARNING: Enum "ExpKind": Some values do not have unique names */
 
-int __cdecl parse_stmt(LexState *param_1)
+int __cdecl parse_stmt(LexState *ls)
 
 {
   uchar *puVar1;
@@ -5358,30 +5350,30 @@ int __cdecl parse_stmt(LexState *param_1)
   code *pcVar3;
   int iVar4;
   int iVar5;
+  uint pc;
+  uint list;
   uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  GCstr *pGVar9;
-  VarInfo *pVVar10;
+  GCstr *pGVar7;
+  VarInfo *pVVar8;
   FuncScope FStack_38;
   <anonymous_tag_0011E3C4> local_28;
   int local_20;
   uint uStack_18;
   undefined8 local_10;
   
-  iVar5 = param_1->linenumber;
-  switch(param_1->tok) {
+  iVar5 = ls->linenumber;
+  switch(ls->tok) {
   case 0x102:
-    lj_lex_next(param_1);
-    parse_break(param_1);
+    lj_lex_next(ls);
+    parse_break(ls);
     return 1;
   case 0x103:
-    lj_lex_next(param_1);
-    parse_block(param_1);
-    lex_match(param_1,0x106,0x103,iVar5);
+    lj_lex_next(ls);
+    parse_block(ls);
+    lex_match(ls,0x106,0x103,iVar5);
     break;
   case 0x108:
-    pFVar2 = param_1->fs;
+    pFVar2 = ls->fs;
     FStack_38.nactvar = (uchar)pFVar2->nactvar;
     FStack_38.flags = '\x01';
     FStack_38.vstart = pFVar2->ls->vtop;
@@ -5395,92 +5387,92 @@ int __cdecl parse_stmt(LexState *param_1)
       iVar5 = (*pcVar3)();
       return iVar5;
     }
-    lj_lex_next(param_1);
-    pGVar9 = lex_str(param_1);
-    iVar4 = param_1->tok;
+    lj_lex_next(ls);
+    pGVar7 = lex_str(ls);
+    iVar4 = ls->tok;
     if (iVar4 == 0x3d) {
-      parse_for_num(param_1,pGVar9,iVar5);
+      parse_for_num(ls,pGVar7,iVar5);
     }
     else {
       if ((iVar4 != 0x2c) && (iVar4 != 0x10c)) {
                     /* WARNING: Subroutine does not return */
-        err_syntax(param_1,LJ_ERR_XFOR);
+        err_syntax(ls,LJ_ERR_XFOR);
       }
-      parse_for_iter(param_1,pGVar9);
+      parse_for_iter(ls,pGVar7);
     }
-    if (param_1->tok != 0x106) {
-      if (iVar5 == param_1->linenumber) {
+    if (ls->tok != 0x106) {
+      if (iVar5 == ls->linenumber) {
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x106);
+        err_token(ls,0x106);
       }
-      lj_lex_token2str(param_1,0x106);
-      lj_lex_token2str(param_1,0x108);
+      lj_lex_token2str(ls,0x106);
+      lj_lex_token2str(ls,0x108);
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+      lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
     }
-    lj_lex_next(param_1);
+    lj_lex_next(ls);
     fscope_end(pFVar2);
     break;
   case 0x109:
-    parse_func(param_1,iVar5);
+    parse_func(ls,iVar5);
     break;
   case 0x10a:
-    iVar5 = lj_lex_lookahead(param_1);
+    iVar5 = lj_lex_lookahead(ls);
     if (iVar5 == 0x11f) {
-      lj_lex_next(param_1);
-      pFVar2 = param_1->fs;
-      pGVar9 = lex_str(param_1);
-      pVVar10 = param_1->vstack + param_1->fs->bl->vstart;
+      lj_lex_next(ls);
+      pFVar2 = ls->fs;
+      pGVar7 = lex_str(ls);
+      pVVar8 = ls->vstack + ls->fs->bl->vstart;
       do {
-        if (param_1->vstack + param_1->vtop <= pVVar10) {
+        if (ls->vstack + ls->vtop <= pVVar8) {
 LAB_14381b74d:
           puVar1 = &pFVar2->bl->flags;
           *puVar1 = *puVar1 | 4;
-          uVar8 = bcemit_jmp(pFVar2);
-          gola_new(param_1,pGVar9,'\x02',uVar8);
+          uVar6 = bcemit_jmp(pFVar2);
+          gola_new(ls,pGVar7,'\x02',uVar6);
           return 0;
         }
-        if (((GCstr *)(pVVar10->name).gcptr64 == pGVar9) && ((pVVar10->info & 4) != 0)) {
-          bcemit_INS(pFVar2,(uint)pVVar10->slot << 8 | 0x7fff0055);
+        if (((GCstr *)(pVVar8->name).gcptr64 == pGVar7) && ((pVVar8->info & 4) != 0)) {
+          bcemit_INS(pFVar2,(uint)pVVar8->slot << 8 | 0x7fff0055);
           goto LAB_14381b74d;
         }
-        pVVar10 = pVVar10 + 1;
+        pVVar8 = pVVar8 + 1;
       } while( true );
     }
   default:
-    pFVar2 = param_1->fs;
-    expr_primary(param_1,(ExpDesc *)&local_28.s);
+    pFVar2 = ls->fs;
+    expr_primary(ls,(ExpDesc *)&local_28.s);
     if (local_20 == 0xd) {
       *(undefined1 *)((longlong)&pFVar2->bcbase[local_28.s.info].ins + 3) = 1;
     }
     else {
       local_10 = 0;
-      parse_assignment(param_1,(LHSVarList *)&local_28.s,1);
+      parse_assignment(ls,(LHSVarList *)&local_28.s,1);
     }
     break;
   case 0x10b:
-    parse_if(param_1,iVar5);
+    parse_if(ls,iVar5);
     break;
   case 0x10d:
-    lj_lex_next(param_1);
-    parse_local(param_1);
+    lj_lex_next(ls);
+    parse_local(ls);
     break;
   case 0x111:
-    parse_repeat(param_1,iVar5);
+    parse_repeat(ls,iVar5);
     break;
   case 0x112:
-    parse_return(param_1);
+    parse_return(ls);
     return 1;
   case 0x116:
-    pFVar2 = param_1->fs;
-    lj_lex_next(param_1);
-    uVar8 = pFVar2->pc;
-    pFVar2->lasttarget = uVar8;
-    expr_binop(param_1,(ExpDesc *)&local_28.s,0);
+    pFVar2 = ls->fs;
+    lj_lex_next(ls);
+    uVar6 = pFVar2->pc;
+    pFVar2->lasttarget = uVar6;
+    expr_binop(ls,(ExpDesc *)&local_28.s,0);
     if (local_20 == 0) {
       local_20 = 1;
     }
-    bcemit_branch_t(param_1->fs,(ExpDesc *)&local_28.s);
+    bcemit_branch_t(ls->fs,(ExpDesc *)&local_28.s);
     FStack_38.nactvar = (uchar)pFVar2->nactvar;
     FStack_38.flags = '\x01';
     FStack_38.vstart = pFVar2->ls->vtop;
@@ -5494,32 +5486,32 @@ LAB_14381b74d:
       iVar5 = (*pcVar3)();
       return iVar5;
     }
-    if (param_1->tok != 0x103) {
+    if (ls->tok != 0x103) {
                     /* WARNING: Subroutine does not return */
-      err_token(param_1,0x103);
+      err_token(ls,0x103);
     }
-    lj_lex_next(param_1);
-    uVar6 = bcemit_INS(pFVar2,pFVar2->nactvar << 8 | 0x55);
-    parse_block(param_1);
-    uVar7 = bcemit_jmp(pFVar2);
-    jmp_patch(pFVar2,uVar7,uVar8);
-    if (param_1->tok != 0x106) {
-      if (iVar5 == param_1->linenumber) {
+    lj_lex_next(ls);
+    pc = bcemit_INS(pFVar2,pFVar2->nactvar << 8 | 0x55);
+    parse_block(ls);
+    list = bcemit_jmp(pFVar2);
+    jmp_patch(pFVar2,list,uVar6);
+    if (ls->tok != 0x106) {
+      if (iVar5 == ls->linenumber) {
                     /* WARNING: Subroutine does not return */
-        err_token(param_1,0x106);
+        err_token(ls,0x106);
       }
-      lj_lex_token2str(param_1,0x106);
-      lj_lex_token2str(param_1,0x116);
+      lj_lex_token2str(ls,0x106);
+      lj_lex_token2str(ls,0x116);
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,param_1->tok,LJ_ERR_XMATCH);
+      lj_lex_error(ls,ls->tok,LJ_ERR_XMATCH);
     }
-    lj_lex_next(param_1);
+    lj_lex_next(ls);
     fscope_end(pFVar2);
     jmp_tohere(pFVar2,uStack_18);
-    jmp_patchins(pFVar2,uVar6,pFVar2->pc);
+    jmp_patchins(pFVar2,pc,pFVar2->pc);
     break;
   case 0x11d:
-    parse_label(param_1);
+    parse_label(ls);
   }
   return 0;
 }
@@ -5527,7 +5519,7 @@ LAB_14381b74d:
 
 // 1438192B0  parse_chunk  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_parse.c:2680)
 
-void __cdecl parse_chunk(LexState *param_1)
+void __cdecl parse_chunk(LexState *ls)
 
 {
   FuncState *pFVar1;
@@ -5536,19 +5528,19 @@ void __cdecl parse_chunk(LexState *param_1)
   int iVar4;
   int iVar5;
   
-  param_1->level = param_1->level + 1;
-  if (199 < param_1->level) {
+  ls->level = ls->level + 1;
+  if (199 < ls->level) {
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1,0,LJ_ERR_XLEVELS);
+    lj_lex_error(ls,0,LJ_ERR_XLEVELS);
   }
   do {
-    uVar3 = param_1->tok - 0x104;
+    uVar3 = ls->tok - 0x104;
     if ((uVar3 < 0x1e) && ((0x20020007U >> (uVar3 & 0x1f) & 1) != 0)) break;
-    iVar4 = parse_stmt(param_1);
-    if (param_1->tok == 0x3b) {
-      lj_lex_next(param_1);
+    iVar4 = parse_stmt(ls);
+    if (ls->tok == 0x3b) {
+      lj_lex_next(ls);
     }
-    pFVar1 = param_1->fs;
+    pFVar1 = ls->fs;
     if ((((uint)pFVar1->framesize < pFVar1->freereg) || (pFVar1->freereg < pFVar1->nactvar)) &&
        (iVar5 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
@@ -5559,9 +5551,9 @@ void __cdecl parse_chunk(LexState *param_1)
       (*pcVar2)();
       return;
     }
-    param_1->fs->freereg = param_1->fs->nactvar;
+    ls->fs->freereg = ls->fs->nactvar;
   } while (iVar4 == 0);
-  param_1->level = param_1->level - 1;
+  ls->level = ls->level - 1;
   return;
 }
 
@@ -5571,52 +5563,52 @@ void __cdecl parse_chunk(LexState *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-GCproto * __cdecl lj_parse(LexState *param_1)
+GCproto * __cdecl lj_parse(LexState *ls)
 
 {
-  lua_State *plVar1;
-  code *pcVar2;
-  uint uVar3;
-  int iVar4;
-  GCstr *pGVar5;
-  GCproto *pGVar6;
-  ulong64 uVar7;
+  lua_State *L;
+  code *pcVar1;
+  uint uVar2;
+  int iVar3;
+  GCstr *pGVar4;
+  GCproto *pGVar5;
+  ulong64 lenx;
   undefined1 auStack_328 [32];
   FuncScope local_308;
   FuncState local_2f8;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_328;
-  plVar1 = param_1->L;
-  uVar7 = 0xffffffffffffffff;
+  L = ls->L;
+  lenx = 0xffffffffffffffff;
   do {
-    uVar7 = uVar7 + 1;
-  } while (param_1->chunkarg[uVar7] != '\0');
-  pGVar5 = lj_str_new(plVar1,param_1->chunkarg,uVar7);
-  param_1->chunkname = pGVar5;
-  plVar1->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffd800000000000);
-  uVar3 = (int)SUB84((ulonglong)pGVar5 | 0xfffd800000000000,4) >> 0xf;
-  if ((0xfffffff6 < uVar3 + 4) &&
-     ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((plVar1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
-    iVar4 = CoreAssert_Handler_AssertTypeAssert
+    lenx = lenx + 1;
+  } while (ls->chunkarg[lenx] != '\0');
+  pGVar4 = lj_str_new(L,ls->chunkarg,lenx);
+  ls->chunkname = pGVar4;
+  L->top->_s_4 = (TValue_s_4)((ulonglong)pGVar4 | 0xfffd800000000000);
+  uVar2 = (int)SUB84((ulonglong)pGVar4 | 0xfffd800000000000,4) >> 0xf;
+  if ((0xfffffff6 < uVar2 + 4) &&
+     ((~uVar2 != (uint)*(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 9) ||
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
                        "!((((uint32_t)((o)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o)->it64 >> 47)) == ((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
                       );
-    if (iVar4 != 0) {
-      pcVar2 = (code *)swi(3);
-      pGVar6 = (GCproto *)(*pcVar2)();
-      return pGVar6;
+    if (iVar3 != 0) {
+      pcVar1 = (code *)swi(3);
+      pGVar5 = (GCproto *)(*pcVar1)();
+      return pGVar5;
     }
   }
-  plVar1->top = plVar1->top + 1;
-  if ((TValue *)(plVar1->maxstack).ptr64 <= plVar1->top) {
-    lj_state_growstack1(plVar1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
-  param_1->level = 0;
-  fs_init(param_1,&local_2f8);
+  ls->level = 0;
+  fs_init(ls,&local_2f8);
   local_2f8.flags = local_2f8.flags | 2;
   local_308.nactvar = (uchar)local_2f8.nactvar;
   local_2f8.linedefined = 0;
@@ -5628,54 +5620,54 @@ GCproto * __cdecl lj_parse(LexState *param_1)
   local_308.prev = local_2f8.bl;
   local_2f8.bl = &local_308;
   if (local_2f8.freereg != local_2f8.nactvar) {
-    iVar4 = CoreAssert_Handler_AssertTypeAssert
+    iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                        ,0x4f2,"fs->freereg == fs->nactvar");
-    if (iVar4 != 0) {
-      pcVar2 = (code *)swi(3);
-      pGVar6 = (GCproto *)(*pcVar2)();
-      return pGVar6;
+    if (iVar3 != 0) {
+      pcVar1 = (code *)swi(3);
+      pGVar5 = (GCproto *)(*pcVar1)();
+      return pGVar5;
     }
   }
   bcemit_INS(&local_2f8,0x5c);
-  lj_lex_next(param_1);
-  parse_chunk(param_1);
-  if (param_1->tok == 0x121) {
-    pGVar6 = fs_finish(param_1,param_1->linenumber);
-    plVar1->top = plVar1->top + -1;
+  lj_lex_next(ls);
+  parse_chunk(ls);
+  if (ls->tok == 0x121) {
+    pGVar5 = fs_finish(ls,ls->linenumber);
+    L->top = L->top + -1;
     if (local_2f8.prev != (FuncState *)0x0) {
-      iVar4 = CoreAssert_Handler_AssertTypeAssert
+      iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0xaa2,"fs.prev == ((void *)0)");
-      if (iVar4 != 0) {
-        pcVar2 = (code *)swi(3);
-        pGVar6 = (GCproto *)(*pcVar2)();
-        return pGVar6;
+      if (iVar3 != 0) {
+        pcVar1 = (code *)swi(3);
+        pGVar5 = (GCproto *)(*pcVar1)();
+        return pGVar5;
       }
     }
-    if (param_1->fs != (FuncState *)0x0) {
-      iVar4 = CoreAssert_Handler_AssertTypeAssert
+    if (ls->fs != (FuncState *)0x0) {
+      iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0xaa3,"ls->fs == ((void *)0)");
-      if (iVar4 != 0) {
-        pcVar2 = (code *)swi(3);
-        pGVar6 = (GCproto *)(*pcVar2)();
-        return pGVar6;
+      if (iVar3 != 0) {
+        pcVar1 = (code *)swi(3);
+        pGVar5 = (GCproto *)(*pcVar1)();
+        return pGVar5;
       }
     }
-    if (pGVar6->sizeuv != '\0') {
-      iVar4 = CoreAssert_Handler_AssertTypeAssert
+    if (pGVar5->sizeuv != '\0') {
+      iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_parse.c"
                          ,0xaa4,"pt->sizeuv == 0");
-      if (iVar4 != 0) {
-        pcVar2 = (code *)swi(3);
-        pGVar6 = (GCproto *)(*pcVar2)();
-        return pGVar6;
+      if (iVar3 != 0) {
+        pcVar1 = (code *)swi(3);
+        pGVar5 = (GCproto *)(*pcVar1)();
+        return pGVar5;
       }
     }
-    return pGVar6;
+    return pGVar5;
   }
                     /* WARNING: Subroutine does not return */
-  err_token(param_1,0x121);
+  err_token(ls,0x121);
 }
 

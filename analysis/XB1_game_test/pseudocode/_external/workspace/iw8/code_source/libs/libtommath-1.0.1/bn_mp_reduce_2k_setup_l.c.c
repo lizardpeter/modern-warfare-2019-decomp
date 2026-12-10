@@ -2,7 +2,7 @@
 
 // 1437BEC70  mp_reduce_2k_setup_l  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_reduce_2k_setup_l.c:20)
 
-int __cdecl mp_reduce_2k_setup_l(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_reduce_2k_setup_l(mp_int *a,mp_int *d)
 
 {
   int iVar1;
@@ -10,10 +10,10 @@ int __cdecl mp_reduce_2k_setup_l(mp_int *param_1,mp_int *param_2)
   
   iVar1 = mp_init(&local_28);
   if (iVar1 == 0) {
-    iVar1 = mp_count_bits(param_1);
+    iVar1 = mp_count_bits(a);
     iVar1 = mp_2expt(&local_28,iVar1);
     if (iVar1 == 0) {
-      iVar1 = s_mp_sub(&local_28,param_1,param_2);
+      iVar1 = s_mp_sub(&local_28,a,d);
     }
     mp_clear(&local_28);
   }

@@ -22,7 +22,7 @@ ProfileStack * __cdecl Profile_GetStack(void)
 
 // 14141FEA0  Sys_MarkAffinitySetBool  (qcommon/threads.cpp:912)
 
-void __cdecl Sys_MarkAffinitySetBool(void *param_1)
+void __cdecl Sys_MarkAffinitySetBool(void *srcThreadHandle)
 
 {
   void **ppvVar1;
@@ -31,7 +31,7 @@ void __cdecl Sys_MarkAffinitySetBool(void *param_1)
   uVar2 = 0;
   ppvVar1 = threadHandle;
   do {
-    if (*ppvVar1 == param_1) break;
+    if (*ppvVar1 == srcThreadHandle) break;
     uVar2 = uVar2 + 1;
     ppvVar1 = ppvVar1 + 1;
   } while (uVar2 < 0x1c);
@@ -51,16 +51,16 @@ void __cdecl Sys_MarkAffinitySetBool(void *param_1)
 
 // 141422F70  Sys_TempThreadPriorityAtLeastNormalBegin  (qcommon/threads.cpp:1023)
 
-void __cdecl Sys_TempThreadPriorityAtLeastNormalBegin(TempThreadPriority *param_1)
+void __cdecl Sys_TempThreadPriorityAtLeastNormalBegin(TempThreadPriority *tempPriority)
 
 {
   int iVar1;
   HANDLE hThread;
   
   hThread = GetCurrentThread();
-  param_1->threadHandle = hThread;
+  tempPriority->threadHandle = hThread;
   iVar1 = GetThreadPriority(hThread);
-  param_1->oldPriority = iVar1;
+  tempPriority->oldPriority = iVar1;
   if (iVar1 < 0) {
     SetThreadPriority(hThread,0);
   }
@@ -70,16 +70,16 @@ void __cdecl Sys_TempThreadPriorityAtLeastNormalBegin(TempThreadPriority *param_
 
 // 141423050  Sys_TempThreadPriorityNormalBegin  (qcommon/threads.cpp:1040)
 
-void __cdecl Sys_TempThreadPriorityNormalBegin(TempThreadPriority *param_1)
+void __cdecl Sys_TempThreadPriorityNormalBegin(TempThreadPriority *tempPriority)
 
 {
   int iVar1;
   HANDLE hThread;
   
   hThread = GetCurrentThread();
-  param_1->threadHandle = hThread;
+  tempPriority->threadHandle = hThread;
   iVar1 = GetThreadPriority(hThread);
-  param_1->oldPriority = iVar1;
+  tempPriority->oldPriority = iVar1;
   if (iVar1 != 0) {
     SetThreadPriority(hThread,0);
   }
@@ -89,20 +89,20 @@ void __cdecl Sys_TempThreadPriorityNormalBegin(TempThreadPriority *param_1)
 
 // 141422FC0  Sys_TempThreadPriorityEnd  (qcommon/threads.cpp:1057)
 
-void __cdecl Sys_TempThreadPriorityEnd(TempThreadPriority *param_1)
+void __cdecl Sys_TempThreadPriorityEnd(TempThreadPriority *tempPriority)
 
 {
   HANDLE hThread;
   
   hThread = GetCurrentThread();
-  if (hThread != param_1->threadHandle) {
+  if (hThread != tempPriority->threadHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x426,
                        ASSERT_TYPE_ASSERT,"(currentThreadHandle == tempPriority->threadHandle)","%s"
                       );
   }
-  if (param_1->oldPriority != 0) {
-    SetThreadPriority(hThread,param_1->oldPriority);
+  if (tempPriority->oldPriority != 0) {
+    SetThreadPriority(hThread,tempPriority->oldPriority);
   }
   return;
 }
@@ -112,13 +112,13 @@ void __cdecl Sys_TempThreadPriorityEnd(TempThreadPriority *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl Sys_Sleep(int param_1)
+void __cdecl Sys_Sleep(int msec)
 
 {
   DWORD DVar1;
-  uint uVar2;
+  uint color;
   
-  if ((param_1 != 0) &&
+  if ((msec != 0) &&
      (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x3f0) != 0)) {
     DVar1 = GetCurrentProcessorNumber();
@@ -130,12 +130,12 @@ void __cdecl Sys_Sleep(int param_1)
                          "Sys_Sleep( %d ) on DB core while g_blockDatabaseThread set");
     }
   }
-  uVar2 = 0xffff0000;
-  if (param_1 != 0) {
-    uVar2 = 0xffffff00;
+  color = 0xffff0000;
+  if (msec != 0) {
+    color = 0xffffff00;
   }
-  Sys_ProfBeginNamedEvent(uVar2,"Sys_Sleep");
-  Sleep(param_1);
+  Sys_ProfBeginNamedEvent(color,"Sys_Sleep");
+  Sleep(msec);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -160,78 +160,78 @@ threadId_t __cdecl Sys_GetCurrentThreadId(void)
 
 // 141420CE0  Sys_SetEvent  (qcommon/threads.cpp:1121)
 
-void __cdecl Sys_SetEvent(void **param_1)
+void __cdecl Sys_SetEvent(void **event)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141420ce3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  SetEvent(*param_1);
+  SetEvent(*event);
   return;
 }
 
 
 // 141420720  Sys_ResetEvent  (qcommon/threads.cpp:1127)
 
-void __cdecl Sys_ResetEvent(void **param_1)
+void __cdecl Sys_ResetEvent(void **event)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141420723. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  ResetEvent(*param_1);
+  ResetEvent(*event);
   return;
 }
 
 
 // 14141E1B0  Sys_CreateEvent  (qcommon/threads.cpp:1133)
 
-void __cdecl Sys_CreateEvent(int param_1,int param_2,void **param_3)
+void __cdecl Sys_CreateEvent(int manualReset,int initialState,void **event)
 
 {
   HANDLE pvVar1;
   
-  pvVar1 = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,param_1,param_2,(LPCWSTR)0x0);
-  *param_3 = pvVar1;
+  pvVar1 = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,manualReset,initialState,(LPCWSTR)0x0);
+  *event = pvVar1;
   return;
 }
 
 
 // 14141E1A0  Sys_CloseEvent  (qcommon/threads.cpp:1139)
 
-void __cdecl Sys_CloseEvent(void **param_1)
+void __cdecl Sys_CloseEvent(void **event)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014141e1a3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CloseHandle(*param_1);
+  CloseHandle(*event);
   return;
 }
 
 
 // 141424210  Sys_WaitForSingleObjectTimeout  (qcommon/threads.cpp:1145)
 
-int __cdecl Sys_WaitForSingleObjectTimeout(void **param_1,uint param_2)
+int __cdecl Sys_WaitForSingleObjectTimeout(void **event,uint msec)
 
 {
   DWORD DVar1;
   
-  if (param_2 == 0xffffffff) {
+  if (msec == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x47b,
                        ASSERT_TYPE_ASSERT,"( msec != 0xFFFFFFFF )","%s");
   }
-  DVar1 = WaitForSingleObject(*param_1,param_2);
+  DVar1 = WaitForSingleObject(*event,msec);
   return (int)(DVar1 == 0);
 }
 
 
 // 1414241B0  Sys_WaitForSingleObject  (qcommon/threads.cpp:1152)
 
-void __cdecl Sys_WaitForSingleObject(void **param_1)
+void __cdecl Sys_WaitForSingleObject(void **event)
 
 {
   DWORD DVar1;
   
-  DVar1 = WaitForSingleObject(*param_1,0xffffffff);
+  DVar1 = WaitForSingleObject(*event,0xffffffff);
   if (DVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x485,
@@ -265,7 +265,7 @@ uint __cdecl Sys_GetPhysicalCoreCount(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Sys_SetThreadName(void *param_1,char *param_2)
+void __cdecl Sys_SetThreadName(void *dstThreadHandle,char *threadName)
 
 {
   undefined1 auStack_e8 [32];
@@ -283,13 +283,13 @@ void __cdecl Sys_SetThreadName(void *param_1,char *param_2)
   local_b8[0] = 0x1000;
   local_a8 = 0xffffffff;
   local_a4 = 0;
-  local_c8 = param_1;
-  local_c0 = param_2;
-  local_b0 = param_2;
+  local_c8 = dstThreadHandle;
+  local_c0 = threadName;
+  local_b0 = threadName;
   RaiseException(0x406d1388,0,3,(ULONG_PTR *)local_b8);
-  mbstowcs(local_98,param_2,0x40);
+  mbstowcs(local_98,threadName,0x40);
   local_1a = 0;
-  SetThreadName(param_1,local_98);
+  SetThreadName(dstThreadHandle,local_98);
   return;
 }
 
@@ -375,27 +375,27 @@ void __cdecl Sys_InitMainThread(void)
 
 {
   uint uVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *srcThreadHandle;
+  ulonglong uVar2;
   HANDLE hSourceProcessHandle;
   HANDLE hSourceHandle;
   
   threadId[0] = Sys_GetCurrentThreadId();
-  uVar3 = (ulonglong)_tls_index;
-  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 1000) = 0;
+  uVar2 = (ulonglong)_tls_index;
+  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 1000) = 0;
   hSourceProcessHandle = GetCurrentProcess();
   hSourceHandle = GetCurrentThread();
   DuplicateHandle(hSourceProcessHandle,hSourceHandle,hSourceProcessHandle,threadHandle,0,0,2);
-  pvVar2 = threadHandle[0];
+  srcThreadHandle = threadHandle[0];
   SetThreadAffinityMask(threadHandle[0],1);
-  Sys_MarkAffinitySetBool(pvVar2);
-  Sys_MarkAffinitySetBool(pvVar2);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   Sys_SetThreadName(threadHandle[0],"Main");
   uVar1 = vstmxcsr_avx();
   vldmxcsr_avx(uVar1 | 0x40);
   uVar1 = vstmxcsr_avx();
   vldmxcsr_avx(uVar1 | 0x8000);
-  *(void *(**) [3])(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x3f8) =
+  *(void *(**) [3])(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x3f8) =
        g_threadValues;
   Com_InitThreadData(THREAD_CONTEXT_MAIN);
   return;
@@ -441,7 +441,7 @@ void __cdecl Sys_CheckSuspendThread(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_InitThread(ThreadContext param_1)
+void __cdecl Sys_InitThread(ThreadContext threadContext)
 
 {
   if (*(longlong *)
@@ -453,9 +453,9 @@ void __cdecl Sys_InitThread(ThreadContext param_1)
   }
   *(void *(**) [3])
    (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x3f8) =
-       g_threadValues + (int)param_1;
-  Com_InitThreadData(param_1);
-  Profile_InitContext(param_1);
+       g_threadValues + (int)threadContext;
+  Com_InitThreadData(threadContext);
+  Profile_InitContext(threadContext);
   return;
 }
 
@@ -466,12 +466,12 @@ void __cdecl Sys_InitThread(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_SetThreadContext(ThreadContext param_1)
+void __cdecl Sys_SetThreadContext(ThreadContext threadContext)
 
 {
   *(ThreadContext *)
-   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 1000) = param_1
-  ;
+   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 1000) =
+       threadContext;
   return;
 }
 
@@ -482,60 +482,61 @@ void __cdecl Sys_SetThreadContext(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-ulong __cdecl Sys_ThreadMain(void *param_1)
+ulong __cdecl Sys_ThreadMain(void *parameter)
 
 {
   uint uVar1;
-  ThreadContext TVar2;
+  ThreadContext threadContext;
   
-  TVar2 = (ThreadContext)param_1;
+  threadContext = (ThreadContext)parameter;
   *(ThreadContext *)
-   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 1000) = TVar2;
-  if (THREAD_CONTEXT_IMAGE_RECORD < TVar2) {
+   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 1000) =
+       threadContext;
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x755,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  if (threadFunc[(int)TVar2] == (_func___cdecl_void_uint *)0x0) {
+  if (threadFunc[(int)threadContext] == (_func___cdecl_void_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x756,
                        ASSERT_TYPE_ASSERT,"(threadFunc[threadContext])","%s");
   }
-  Sys_SetThreadName(threadHandle[(int)TVar2],s_threadNames[(int)TVar2]);
+  Sys_SetThreadName(threadHandle[(int)threadContext],s_threadNames[(int)threadContext]);
   uVar1 = vstmxcsr_avx();
   vldmxcsr_avx(uVar1 | 0x40);
   uVar1 = vstmxcsr_avx();
   vldmxcsr_avx(uVar1 | 0x8000);
-  Sys_InitThread(TVar2);
-  (*threadFunc[(int)TVar2])(TVar2);
+  Sys_InitThread(threadContext);
+  (*threadFunc[(int)threadContext])(threadContext);
   return 0;
 }
 
 
 // 14141E1E0  Sys_CreateThread  (qcommon/threads.cpp:1915)
 
-void __cdecl Sys_CreateThread(_func___cdecl_void_uint *param_1,uint param_2)
+void __cdecl Sys_CreateThread(_func___cdecl_void_uint *function,uint threadContext)
 
 {
   uint uVar1;
   HANDLE pvVar2;
   LPVOID lpParameter;
   
-  lpParameter = (LPVOID)(ulonglong)param_2;
+  lpParameter = (LPVOID)(ulonglong)threadContext;
   if (threadFunc[(longlong)lpParameter] != (_func___cdecl_void_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x77e,
                        ASSERT_TYPE_ASSERT,"(threadFunc[threadContext] == 0)","%s");
   }
-  if (0x1b < param_2) {
+  if (0x1b < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x77f,
                        ASSERT_TYPE_ASSERT,"(threadContext < THREAD_CONTEXT_COUNT)","%s");
   }
   uVar1 = s_threadStackSize[(longlong)lpParameter];
-  threadFunc[(longlong)lpParameter] = param_1;
+  threadFunc[(longlong)lpParameter] = function;
   pvVar2 = CreateThread((LPSECURITY_ATTRIBUTES)0x0,(ulonglong)uVar1,Sys_ThreadMain,lpParameter,4,
                         threadId + (longlong)lpParameter);
   threadHandle[(longlong)lpParameter] = pvVar2;
@@ -584,25 +585,25 @@ void __cdecl Sys_TitleServerThreadData(void)
 // global s_nextFrameDataBackendSetupDoneEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adef8 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnRenderThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnRenderThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   renderPausedEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
   noThreadOwnershipEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,0,(LPCWSTR)0x0);
   rendererRunningEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,1,(LPCWSTR)0x0);
   s_backendEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
   s_nextFrameDataBackendSetupDoneEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,1,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,1);
+  Sys_CreateThread(function,1);
   if (threadHandle[1] == (void *)0x0) {
     return false;
   }
   SetThreadPriority(threadHandle[1],0);
-  pvVar1 = threadHandle[1];
+  srcThreadHandle = threadHandle[1];
   SetThreadAffinityMask(threadHandle[1],8);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[1] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -648,10 +649,10 @@ void __cdecl Sys_InitServerEvents(void)
 // global serverNetworkCompletedEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adf18 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnServerThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnServerThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   if (g_serverContextOwnership != 0) {
                     /* WARNING: Subroutine does not return */
@@ -665,14 +666,14 @@ bool __cdecl Sys_SpawnServerThread(_func___cdecl_void_uint *param_1)
   clientSaveComplete = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,1,(LPCWSTR)0x0);
   allowServerNetworkEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,1,(LPCWSTR)0x0);
   serverNetworkCompletedEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,1,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,5);
-  pvVar1 = threadHandle[5];
+  Sys_CreateThread(function,5);
+  srcThreadHandle = threadHandle[5];
   if (threadHandle[5] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[5],0x20);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   SetThreadPriority(threadHandle[5],0);
   if (threadHandle[5] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -687,18 +688,18 @@ bool __cdecl Sys_SpawnServerThread(_func___cdecl_void_uint *param_1)
 // 141421EB0  Sys_SpawnNetworkThread  (qcommon/threads.cpp:2125)
 // global threadHandle 14d2adf20 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnNetworkThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnNetworkThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
-  Sys_CreateThread(param_1,6);
-  pvVar1 = threadHandle[6];
+  Sys_CreateThread(function,6);
+  srcThreadHandle = threadHandle[6];
   if (threadHandle[6] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[6],0x40);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   Sys_MarkAffinitySetBool(threadHandle[6]);
   SetThreadPriority(threadHandle[6],1);
   if (threadHandle[6] == (void *)0x0) {
@@ -714,19 +715,19 @@ bool __cdecl Sys_SpawnNetworkThread(_func___cdecl_void_uint *param_1)
 // 1414214D0  Sys_SpawnBootTimeTaskThread  (qcommon/threads.cpp:2151)
 // global threadHandle 14d2adf88 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnBootTimeTaskThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnBootTimeTaskThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
-  Sys_CreateThread(param_1,0x13);
-  pvVar1 = threadHandle[0x13];
+  Sys_CreateThread(function,0x13);
+  srcThreadHandle = threadHandle[0x13];
   if (threadHandle[0x13] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[0x13],0x20);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   SetThreadPriority(threadHandle[0x13],-1);
   if (threadHandle[0x13] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -743,21 +744,21 @@ bool __cdecl Sys_SpawnBootTimeTaskThread(_func___cdecl_void_uint *param_1)
 // global s_databaseReadyEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adf28 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnDatabaseThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnDatabaseThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   s_wakeDatabaseEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,0,(LPCWSTR)0x0);
   s_databaseReadyEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,1,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,7);
-  pvVar1 = threadHandle[7];
+  Sys_CreateThread(function,7);
+  srcThreadHandle = threadHandle[7];
   if (threadHandle[7] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[7],2);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   SetThreadPriority(threadHandle[7],0);
   if (threadHandle[7] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -773,20 +774,20 @@ bool __cdecl Sys_SpawnDatabaseThread(_func___cdecl_void_uint *param_1)
 // global s_imageReportReadyEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adfc8 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnImageTrackingThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnImageTrackingThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   s_imageReportReadyEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0x1b);
-  pvVar1 = threadHandle[0x1b];
+  Sys_CreateThread(function,0x1b);
+  srcThreadHandle = threadHandle[0x1b];
   if (threadHandle[0x1b] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[0x1b],2);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   SetThreadPriority(threadHandle[0x1b],0);
   if (threadHandle[0x1b] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -813,20 +814,20 @@ void __cdecl Sys_InitCmdEvents(void)
 
 // 141422A00  Sys_SpawnWorkerThread  (qcommon/threads.cpp:2236)
 
-bool __cdecl Sys_SpawnWorkerThread(_func___cdecl_void_uint *param_1,uint param_2)
+bool __cdecl Sys_SpawnWorkerThread(_func___cdecl_void_uint *function,uint threadIndex)
 
 {
   HANDLE hThread;
   void *hThread_00;
   
-  if (threadHandle[(longlong)(int)param_2 + 2] == (void *)0x0) {
-    Sys_CreateThread(param_1,param_2 + 2);
-    hThread = threadHandle[(longlong)(int)param_2 + 2];
+  if (threadHandle[(longlong)(int)threadIndex + 2] == (void *)0x0) {
+    Sys_CreateThread(function,threadIndex + 2);
+    hThread = threadHandle[(longlong)(int)threadIndex + 2];
     if (hThread != (HANDLE)0x0) {
       SetThreadPriority(hThread,0);
-      hThread_00 = threadHandle[(longlong)(int)param_2 + 2];
+      hThread_00 = threadHandle[(longlong)(int)threadIndex + 2];
       SetThreadAffinityMask
-                (hThread_00,(ulonglong)(uint)(1 << ((byte)hardwareThread[param_2] & 0x1f)));
+                (hThread_00,(ulonglong)(uint)(1 << ((byte)hardwareThread[threadIndex] & 0x1f)));
       Sys_MarkAffinitySetBool(hThread_00);
       Sys_MarkAffinitySetBool(hThread_00);
     }
@@ -842,10 +843,10 @@ bool __cdecl Sys_SpawnWorkerThread(_func___cdecl_void_uint *param_1,uint param_2
 // 141421810  Sys_SpawnDevHostThread  (qcommon/threads.cpp:2271)
 // global threadHandle 14d2adf98 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnDevHostThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnDevHostThread(_func___cdecl_void_uint *function)
 
 {
-  Sys_CreateThread(param_1,0x15);
+  Sys_CreateThread(function,0x15);
   if (threadHandle[0x15] == (void *)0x0) {
     return false;
   }
@@ -858,24 +859,24 @@ bool __cdecl Sys_SpawnDevHostThread(_func___cdecl_void_uint *param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_SuspendThread(ThreadContext param_1)
+void __cdecl Sys_SuspendThread(ThreadContext threadContext)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x962,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  if (threadHandle[(int)param_1] == (void *)0x0) {
+  if (threadHandle[(int)threadContext] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x963,
                        ASSERT_TYPE_ASSERT,"(threadHandle[threadContext])","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000141422e08. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  SuspendThread(threadHandle[(int)param_1]);
+  SuspendThread(threadHandle[(int)threadContext]);
   return;
 }
 
@@ -884,24 +885,24 @@ void __cdecl Sys_SuspendThread(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ResumeThread(ThreadContext param_1)
+void __cdecl Sys_ResumeThread(ThreadContext threadContext)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x972,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  if (threadHandle[(int)param_1] == (void *)0x0) {
+  if (threadHandle[(int)threadContext] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
                        ASSERT_TYPE_ASSERT,"(threadHandle[threadContext])","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001414208a8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  ResumeThread(threadHandle[(int)param_1]);
+  ResumeThread(threadHandle[(int)threadContext]);
   return;
 }
 
@@ -910,25 +911,25 @@ void __cdecl Sys_ResumeThread(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ResumeThreadForShutdown(ThreadContext param_1)
+void __cdecl Sys_ResumeThreadForShutdown(ThreadContext threadContext)
 
 {
   DWORD DVar1;
   
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x97d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  if (threadHandle[(int)param_1] == (void *)0x0) {
+  if (threadHandle[(int)threadContext] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x97e,
                        ASSERT_TYPE_ASSERT,"(threadHandle[threadContext])","%s");
   }
   do {
-    DVar1 = ResumeThread(threadHandle[(int)param_1]);
+    DVar1 = ResumeThread(threadHandle[(int)threadContext]);
   } while (DVar1 != 0);
   return;
 }
@@ -938,32 +939,32 @@ void __cdecl Sys_ResumeThreadForShutdown(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ShutdownThread(ThreadContext param_1)
+void __cdecl Sys_ShutdownThread(ThreadContext threadContext)
 
 {
   int iVar1;
   DWORD local_res8 [2];
   
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x98d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  if (threadHandle[(int)param_1] != (void *)0x0) {
-    if (threadFunc[(int)param_1] != (_func___cdecl_void_uint *)0x0) {
+  if (threadHandle[(int)threadContext] != (void *)0x0) {
+    if (threadFunc[(int)threadContext] != (_func___cdecl_void_uint *)0x0) {
       local_res8[0] = 0x103;
-      iVar1 = GetExitCodeThread(threadHandle[(int)param_1],local_res8);
+      iVar1 = GetExitCodeThread(threadHandle[(int)threadContext],local_res8);
       while ((iVar1 != 0 && (local_res8[0] == 0x103))) {
         Sys_ProfBeginNamedEvent(0xffff0000,"Sys_Sleep");
         Sleep(0);
         Sys_ProfEndNamedEvent();
-        iVar1 = GetExitCodeThread(threadHandle[(int)param_1],local_res8);
+        iVar1 = GetExitCodeThread(threadHandle[(int)threadContext],local_res8);
       }
-      CloseHandle(threadHandle[(int)param_1]);
-      threadHandle[(int)param_1] = (void *)0x0;
-      threadFunc[(int)param_1] = (_func___cdecl_void_uint *)0x0;
+      CloseHandle(threadHandle[(int)threadContext]);
+      threadHandle[(int)threadContext] = (void *)0x0;
+      threadFunc[(int)threadContext] = (_func___cdecl_void_uint *)0x0;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -980,10 +981,10 @@ void __cdecl Sys_ShutdownThread(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-int __cdecl Sys_ThreadExists(ThreadContext param_1)
+int __cdecl Sys_ThreadExists(ThreadContext threadContext)
 
 {
-  return (int)(threadHandle[(int)param_1] != (void *)0x0);
+  return (int)(threadHandle[(int)threadContext] != (void *)0x0);
 }
 
 
@@ -991,17 +992,17 @@ int __cdecl Sys_ThreadExists(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ShutdownThreadRequest(ThreadContext param_1)
+void __cdecl Sys_ShutdownThreadRequest(ThreadContext threadContext)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x9ab,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  threadShutdownRequestFlag[(int)param_1] = true;
+  threadShutdownRequestFlag[(int)threadContext] = true;
   return;
 }
 
@@ -1010,17 +1011,17 @@ void __cdecl Sys_ShutdownThreadRequest(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ShutdownThreadDone(ThreadContext param_1)
+void __cdecl Sys_ShutdownThreadDone(ThreadContext threadContext)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x9b1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  threadShutdownCompleteFlag[(int)param_1] = true;
+  threadShutdownCompleteFlag[(int)threadContext] = true;
   return;
 }
 
@@ -1029,17 +1030,17 @@ void __cdecl Sys_ShutdownThreadDone(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl Sys_ThreadIsShutdownDone(ThreadContext param_1)
+bool __cdecl Sys_ThreadIsShutdownDone(ThreadContext threadContext)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x9b7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  return threadShutdownCompleteFlag[(int)param_1];
+  return threadShutdownCompleteFlag[(int)threadContext];
 }
 
 
@@ -1047,17 +1048,17 @@ bool __cdecl Sys_ThreadIsShutdownDone(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl Sys_ThreadIsShutdownRequested(ThreadContext param_1)
+bool __cdecl Sys_ThreadIsShutdownRequested(ThreadContext threadContext)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x9bd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  return threadShutdownRequestFlag[(int)param_1];
+  return threadShutdownRequestFlag[(int)threadContext];
 }
 
 
@@ -1065,13 +1066,13 @@ bool __cdecl Sys_ThreadIsShutdownRequested(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ClearThreadShutdownRequest(ThreadContext param_1)
+void __cdecl Sys_ClearThreadShutdownRequest(ThreadContext threadContext)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)(int)param_1;
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  uVar1 = (ulonglong)(int)threadContext;
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x9c3,
                        ASSERT_TYPE_ASSERT,
@@ -1102,17 +1103,17 @@ void __cdecl Sys_ClearThreadShutdownRequest(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-char * __cdecl Sys_GetThreadContextName(ThreadContext param_1)
+char * __cdecl Sys_GetThreadContextName(ThreadContext threadContext)
 
 {
-  if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+  if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x9ce,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                        "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  return s_threadNames[(int)param_1];
+  return s_threadNames[(int)threadContext];
 }
 
 
@@ -1233,7 +1234,7 @@ void __cdecl Sys_FrontEndSleep(void)
 // 14141F960  Sys_IsRendererReady  (qcommon/threads.cpp:2564)
 // global smpData 14d2ae0a8 HighGlobal void * (8)
 
-bool __cdecl Sys_IsRendererReady(void *param_1)
+bool __cdecl Sys_IsRendererReady(void *__formal)
 
 {
   return smpData == (void *)0x0;
@@ -1243,7 +1244,7 @@ bool __cdecl Sys_IsRendererReady(void *param_1)
 // 14141F8F0  Sys_IsRendererReady2  (qcommon/threads.cpp:2570)
 // global g_renderWaitCount 14d2ae064 HighGlobal long (4)
 
-bool __cdecl Sys_IsRendererReady2(void *param_1)
+bool __cdecl Sys_IsRendererReady2(void *__formal)
 
 {
   if (2 < (uint)g_renderWaitCount) {
@@ -1278,7 +1279,7 @@ bool __cdecl Sys_IsRendererReady2(void *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl Sys_WakeRenderer(GfxBackEndData *param_1)
+void __cdecl Sys_WakeRenderer(GfxBackEndData *data)
 
 {
   if (1 < (uint)g_renderWaitCount) {
@@ -1291,7 +1292,7 @@ void __cdecl Sys_WakeRenderer(GfxBackEndData *param_1)
   g_renderWaitCount = g_renderWaitCount + 1;
   UNLOCK();
   if (smpData == (void *)0x0) {
-    smpData = param_1;
+    smpData = data;
     Sys_ProfBeginNamedEvent(0xff008008,"set smpData");
     Sys_ProfEndNamedEvent();
     if (s_backendEvent != (void *)0x0) {
@@ -1681,13 +1682,13 @@ void __cdecl Sys_ServerCompleted(void)
 /* WARNING: Removing unreachable block (ram,0x0001414246a2) */
 /* WARNING: Removing unreachable block (ram,0x000141424644) */
 
-int __cdecl Sys_WaitStartServer(int param_1,int param_2)
+int __cdecl Sys_WaitStartServer(int timeout,int interval)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == 0) {
+  if (timeout == 0) {
     iVar1 = 0;
   }
   else {
@@ -1711,12 +1712,12 @@ int __cdecl Sys_WaitStartServer(int param_1,int param_2)
       g_serverContextOwnership = 0;
     }
     UNLOCK();
-    if (param_1 == 0) {
+    if (timeout == 0) {
       return 0;
     }
-    Sys_Sleep(param_2);
+    Sys_Sleep(interval);
     iVar2 = Sys_Milliseconds();
-    if (param_1 <= iVar2 - iVar1) {
+    if (timeout <= iVar2 - iVar1) {
       return 0;
     }
   } while( true );
@@ -1751,18 +1752,18 @@ bool __cdecl Sys_IsNetworkThread(void)
 
 // 14141FBD0  Sys_IsWorkerThread  (qcommon/threads.cpp:2855)
 
-bool __cdecl Sys_IsWorkerThread(uint param_1)
+bool __cdecl Sys_IsWorkerThread(uint workerIndex)
 
 {
   threadId_t tVar1;
   
-  if (2 < param_1) {
+  if (2 < workerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xb29,
                        ASSERT_TYPE_ASSERT,"(workerIndex < 3)","%s");
   }
   tVar1 = Sys_GetCurrentThreadId();
-  return tVar1 == threadId[param_1 + 2];
+  return tVar1 == threadId[workerIndex + 2];
 }
 
 
@@ -2148,12 +2149,12 @@ bool __cdecl Sys_IsDatabaseReady(void)
 // 141422F00  Sys_SyncWaitDatabaseReady  (qcommon/threads.cpp:3088)
 // global s_databaseReadyEvent 14d2ae048 HighGlobal void * (8)
 
-bool __cdecl Sys_SyncWaitDatabaseReady(void *param_1)
+bool __cdecl Sys_SyncWaitDatabaseReady(void *userData)
 
 {
   DWORD DVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (userData != (void *)0x0) {
     Sys_LoadingKeepAlive();
     Sys_LoadingProcessEvents();
   }
@@ -2399,7 +2400,7 @@ bool __cdecl Sys_TLSInitialized(void)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl Sys_SetValue(int param_1,void *param_2)
+void __cdecl Sys_SetValue(int valueIndex,void *data)
 
 {
   if (*(longlong *)
@@ -2411,7 +2412,7 @@ void __cdecl Sys_SetValue(int param_1,void *param_2)
   }
   *(void **)(*(longlong *)
               (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
-              0x3f8) + (longlong)param_1 * 8) = param_2;
+              0x3f8) + (longlong)valueIndex * 8) = data;
   return;
 }
 
@@ -2420,7 +2421,7 @@ void __cdecl Sys_SetValue(int param_1,void *param_2)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void * __cdecl Sys_GetValue(int param_1)
+void * __cdecl Sys_GetValue(int valueIndex)
 
 {
   if (*(longlong *)
@@ -2432,7 +2433,7 @@ void * __cdecl Sys_GetValue(int param_1)
   }
   return *(void **)(*(longlong *)
                      (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
-                     + 0x3f8) + (longlong)param_1 * 8);
+                     + 0x3f8) + (longlong)valueIndex * 8);
 }
 
 
@@ -2827,7 +2828,7 @@ void __cdecl Sys_PopUnblockDatabaseThread(void)
 // 14141DB40  Sys_CheckBackendEvent  (qcommon/threads.cpp:3528)
 // global s_backendEvent 14d2ae090 HighGlobal void * (8)
 
-bool __cdecl Sys_CheckBackendEvent(void *param_1)
+bool __cdecl Sys_CheckBackendEvent(void *__formal)
 
 {
   DWORD DVar1;
@@ -2841,7 +2842,7 @@ bool __cdecl Sys_CheckBackendEvent(void *param_1)
 // 14141DD90  Sys_CheckNextFrameDataBackendSetupDone  (qcommon/threads.cpp:3536)
 // global s_nextFrameDataBackendSetupDoneEvent 14d2ae098 HighGlobal void * (8)
 
-bool __cdecl Sys_CheckNextFrameDataBackendSetupDone(void *param_1)
+bool __cdecl Sys_CheckNextFrameDataBackendSetupDone(void *__formal)
 
 {
   DWORD DVar1;
@@ -2933,25 +2934,25 @@ int __cdecl Sys_AreThreadsSuspended(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void * __cdecl Sys_GetSoundThreadHandle(ThreadContext param_1)
+void * __cdecl Sys_GetSoundThreadHandle(ThreadContext context)
 
 {
-  if ((int)param_1 < 10) {
+  if ((int)context < 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe61,
                        ASSERT_TYPE_ASSERT,"(context >= THREAD_CONTEXT_AD_INTERFACE)","%s");
   }
-  if (0xb < (int)param_1) {
+  if (0xb < (int)context) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe62,
                        ASSERT_TYPE_ASSERT,"(context <= THREAD_CONTEXT_AD_MIX)","%s");
   }
-  if (threadHandle[(int)param_1] == (void *)0x0) {
+  if (threadHandle[(int)context] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe64,
                        ASSERT_TYPE_ASSERT,"(threadHandle[context])","%s");
   }
-  return threadHandle[(int)param_1];
+  return threadHandle[(int)context];
 }
 
 
@@ -2960,33 +2961,34 @@ void * __cdecl Sys_GetSoundThreadHandle(ThreadContext param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 void __cdecl
-Sys_SpawnSoundThread(ThreadContext param_1,_func___cdecl_void_uint *param_2,int param_3,int param_4)
+Sys_SpawnSoundThread
+          (ThreadContext context,_func___cdecl_void_uint *function,int priority,int affinity)
 
 {
   void *hThread;
   
-  if ((int)param_1 < 10) {
+  if ((int)context < 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe6a,
                        ASSERT_TYPE_ASSERT,"(context >= THREAD_CONTEXT_AD_INTERFACE)","%s");
   }
-  if (0xb < (int)param_1) {
+  if (0xb < (int)context) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe6b,
                        ASSERT_TYPE_ASSERT,"(context <= THREAD_CONTEXT_AD_MIX)","%s");
   }
-  Sys_CreateThread(param_2,param_1);
-  if (threadHandle[(int)param_1] == (void *)0x0) {
+  Sys_CreateThread(function,context);
+  if (threadHandle[(int)context] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe6f,
                        ASSERT_TYPE_ASSERT,"(threadHandle[context])","%s");
   }
-  SetThreadPriority(threadHandle[(int)param_1],param_3);
-  hThread = threadHandle[(int)param_1];
-  SetThreadAffinityMask(hThread,(ulonglong)(uint)(1 << ((byte)param_4 & 0x1f)));
+  SetThreadPriority(threadHandle[(int)context],priority);
+  hThread = threadHandle[(int)context];
+  SetThreadAffinityMask(hThread,(ulonglong)(uint)(1 << ((byte)affinity & 0x1f)));
   Sys_MarkAffinitySetBool(hThread);
   Sys_MarkAffinitySetBool(hThread);
-  Sys_ResumeThread(param_1);
+  Sys_ResumeThread(context);
   return;
 }
 
@@ -2995,23 +2997,23 @@ Sys_SpawnSoundThread(ThreadContext param_1,_func___cdecl_void_uint *param_2,int 
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl Sys_IsSoundThread(ThreadContext param_1)
+bool __cdecl Sys_IsSoundThread(ThreadContext context)
 
 {
   threadId_t tVar1;
   
-  if ((int)param_1 < 10) {
+  if ((int)context < 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe7e,
                        ASSERT_TYPE_ASSERT,"(context >= THREAD_CONTEXT_AD_INTERFACE)","%s");
   }
-  if (0xb < (int)param_1) {
+  if (0xb < (int)context) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe7f,
                        ASSERT_TYPE_ASSERT,"(context <= THREAD_CONTEXT_AD_MIX)","%s");
   }
   tVar1 = Sys_GetCurrentThreadId();
-  return tVar1 == threadId[(int)param_1];
+  return tVar1 == threadId[(int)context];
 }
 
 
@@ -3019,21 +3021,21 @@ bool __cdecl Sys_IsSoundThread(ThreadContext param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ClearSoundThread(ThreadContext param_1)
+void __cdecl Sys_ClearSoundThread(ThreadContext context)
 
 {
-  if ((int)param_1 < 10) {
+  if ((int)context < 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe86,
                        ASSERT_TYPE_ASSERT,"(context >= THREAD_CONTEXT_AD_INTERFACE)","%s");
   }
-  if (0xb < (int)param_1) {
+  if (0xb < (int)context) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xe87,
                        ASSERT_TYPE_ASSERT,"(context <= THREAD_CONTEXT_AD_MIX)","%s");
   }
-  threadHandle[(int)param_1] = (void *)0x0;
-  threadFunc[(int)param_1] = (_func___cdecl_void_uint *)0x0;
+  threadHandle[(int)context] = (void *)0x0;
+  threadFunc[(int)context] = (_func___cdecl_void_uint *)0x0;
   return;
 }
 
@@ -3041,25 +3043,25 @@ void __cdecl Sys_ClearSoundThread(ThreadContext param_1)
 // 1414216D0  Sys_SpawnDecodeThread  (qcommon/threads.cpp:3780)
 // global threadHandle 14d2adf50 HighGlobal void * (8)
 
-void __cdecl Sys_SpawnDecodeThread(_func___cdecl_void_uint *param_1)
+void __cdecl Sys_SpawnDecodeThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   if (threadHandle[0xc] != (void *)0x0) {
     return;
   }
-  Sys_CreateThread(param_1,0xc);
+  Sys_CreateThread(function,0xc);
   if (threadHandle[0xc] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xec9,
                        ASSERT_TYPE_ASSERT,"(threadHandle[THREAD_CONTEXT_SOUND_DECODE])","%s");
   }
   SetThreadPriority(threadHandle[0xc],1);
-  pvVar1 = threadHandle[0xc];
+  srcThreadHandle = threadHandle[0xc];
   SetThreadAffinityMask(threadHandle[0xc],0x40);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[0xc] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -3088,7 +3090,7 @@ bool __cdecl Sys_IsDecodeThread(void)
 // 141423E50  Sys_UpdateSoundThreadAffinities  (qcommon/threads.cpp:3811)
 // global threadHandle 14d2adf50 HighGlobal void * (8)
 
-void __cdecl Sys_UpdateSoundThreadAffinities(bool param_1)
+void __cdecl Sys_UpdateSoundThreadAffinities(bool lowUse)
 
 {
   void *pvVar1;
@@ -3096,14 +3098,14 @@ void __cdecl Sys_UpdateSoundThreadAffinities(bool param_1)
   
   pvVar1 = threadHandle[0xc];
   dwThreadAffinityMask = 0x40;
-  if (param_1) {
+  if (lowUse) {
     dwThreadAffinityMask = 1;
   }
   SetThreadAffinityMask(threadHandle[0xc],dwThreadAffinityMask);
   Sys_MarkAffinitySetBool(pvVar1);
   Sys_MarkAffinitySetBool(pvVar1);
   pvVar1 = threadHandle[10];
-  SetThreadAffinityMask(threadHandle[10],(ulonglong)(uint)(1 << !param_1 * '\x04' + 2));
+  SetThreadAffinityMask(threadHandle[10],(ulonglong)(uint)(1 << !lowUse * '\x04' + 2));
   Sys_MarkAffinitySetBool(pvVar1);
   Sys_MarkAffinitySetBool(pvVar1);
   pvVar1 = threadHandle[0xb];
@@ -3117,18 +3119,18 @@ void __cdecl Sys_UpdateSoundThreadAffinities(bool param_1)
 // 141422930  Sys_SpawnVideoStreamingThread  (qcommon/threads.cpp:3861)
 // global threadHandle 14d2adf30 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnVideoStreamingThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnVideoStreamingThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
-  Sys_CreateThread(param_1,8);
-  pvVar1 = threadHandle[8];
+  Sys_CreateThread(function,8);
+  srcThreadHandle = threadHandle[8];
   if (threadHandle[8] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[8],0xf);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   SetThreadPriority(threadHandle[8],1);
   if (threadHandle[8] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3157,23 +3159,23 @@ bool __cdecl Sys_IsVideoStreamingThread(void)
 // global gameSaveEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adf60 HighGlobal void * (8)
 
-void __cdecl Sys_SpawnGameSaveThread(_func___cdecl_void_uint *param_1)
+void __cdecl Sys_SpawnGameSaveThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   gameSaveEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0xe);
+  Sys_CreateThread(function,0xe);
   if (threadHandle[0xe] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xfbb,
                        ASSERT_TYPE_ASSERT,"(0 != threadHandle[THREAD_CONTEXT_SAVE_GAME])","%s");
   }
   SetThreadPriority(threadHandle[0xe],-1);
-  pvVar1 = threadHandle[0xe];
+  srcThreadHandle = threadHandle[0xe];
   SetThreadAffinityMask(threadHandle[0xe],0x20);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[0xe] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -3245,23 +3247,23 @@ bool __cdecl Sys_IsGameSaveThread(void)
 // global s_saveTaskEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adf68 HighGlobal void * (8)
 
-void __cdecl Sys_SpawnSaveTasksThread(_func___cdecl_void_uint *param_1)
+void __cdecl Sys_SpawnSaveTasksThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   s_saveTaskEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0xf);
+  Sys_CreateThread(function,0xf);
   if (threadHandle[0xf] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0xfe7,
                        ASSERT_TYPE_ASSERT,"(0 != threadHandle[THREAD_CONTEXT_SAVE_TASKS])","%s");
   }
   SetThreadPriority(threadHandle[0xf],-1);
-  pvVar1 = threadHandle[0xf];
+  srcThreadHandle = threadHandle[0xf];
   SetThreadAffinityMask(threadHandle[0xf],0x20);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[0xf] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -3310,13 +3312,13 @@ void __cdecl Sys_SetSaveTasksEvent(void)
 // global saveGameSecondaryEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adf78 HighGlobal void * (8)
 
-void __cdecl Sys_SpawnSaveGameSecondaryThread(_func___cdecl_void_uint *param_1)
+void __cdecl Sys_SpawnSaveGameSecondaryThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   saveGameSecondaryEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0x11);
+  Sys_CreateThread(function,0x11);
   if (threadHandle[0x11] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x1042,
@@ -3324,10 +3326,10 @@ void __cdecl Sys_SpawnSaveGameSecondaryThread(_func___cdecl_void_uint *param_1)
                        "%s");
   }
   SetThreadPriority(threadHandle[0x11],0);
-  pvVar1 = threadHandle[0x11];
+  srcThreadHandle = threadHandle[0x11];
   SetThreadAffinityMask(threadHandle[0x11],2);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[0x11] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -3387,22 +3389,22 @@ void __cdecl Sys_SetSaveGameSecondaryEvent(void)
 // global g_saveHistoryDoneEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adf58 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnServerDemoThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnServerDemoThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   g_saveHistoryEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
   g_saveHistoryDoneEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,1,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0xd);
+  Sys_CreateThread(function,0xd);
   if (threadHandle[0xd] == (void *)0x0) {
     return false;
   }
   SetThreadPriority(threadHandle[0xd],0);
-  pvVar1 = threadHandle[0xd];
+  srcThreadHandle = threadHandle[0xd];
   SetThreadAffinityMask(threadHandle[0xd],0x10);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[0xd] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -3495,20 +3497,20 @@ void __cdecl Sys_SetSaveHistoryEvent(void)
 // 141421AB0  Sys_SpawnGPUInterruptThread  (qcommon/threads.cpp:4277)
 // global threadHandle 14d2adf80 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnGPUInterruptThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnGPUInterruptThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
-  Sys_CreateThread(param_1,0x12);
+  Sys_CreateThread(function,0x12);
   if (threadHandle[0x12] == (void *)0x0) {
     return false;
   }
   SetThreadPriority(threadHandle[0x12],2);
-  pvVar1 = threadHandle[0x12];
+  srcThreadHandle = threadHandle[0x12];
   SetThreadAffinityMask(threadHandle[0x12],8);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[0x12] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -3919,21 +3921,21 @@ bool __cdecl Sys_IsUpdateScreenThread(void)
 // global statsWriteEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adf70 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnStatsWriteThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnStatsWriteThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   statsWriteEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,0,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0x10);
+  Sys_CreateThread(function,0x10);
   if (threadHandle[0x10] == (void *)0x0) {
     return false;
   }
   SetThreadPriority(threadHandle[0x10],-1);
-  pvVar1 = threadHandle[0x10];
+  srcThreadHandle = threadHandle[0x10];
   SetThreadAffinityMask(threadHandle[0x10],0x20);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   if (threadHandle[0x10] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x973,
@@ -4025,22 +4027,22 @@ void __cdecl Sys_TryInitBinkIOThread(void)
 // global s_fileStreamEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adfa0 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnFileStreamThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnFileStreamThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   s_fileStreamCompletedEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,0,(LPCWSTR)0x0);
   s_fileStreamDatabasePausedReading = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,0,(LPCWSTR)0x0);
   s_fileStreamEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0x16);
-  pvVar1 = threadHandle[0x16];
+  Sys_CreateThread(function,0x16);
+  srcThreadHandle = threadHandle[0x16];
   if (threadHandle[0x16] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[0x16],2);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   SetThreadPriority(threadHandle[0x16],2);
   if (threadHandle[0x16] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4147,21 +4149,21 @@ bool __cdecl Sys_IsFileStreamThread(void)
 // global s_fileStreamAsyncEvent register:00000000 HighGlobal void * (8)
 // global threadHandle 14d2adfa8 HighGlobal void * (8)
 
-bool __cdecl Sys_SpawnFileStreamAsyncThread(_func___cdecl_void_uint *param_1)
+bool __cdecl Sys_SpawnFileStreamAsyncThread(_func___cdecl_void_uint *function)
 
 {
-  void *pvVar1;
+  void *srcThreadHandle;
   
   s_fileStreamAsyncCompletedEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,1,0,(LPCWSTR)0x0);
   s_fileStreamAsyncEvent = CreateEventW((LPSECURITY_ATTRIBUTES)0x0,0,0,(LPCWSTR)0x0);
-  Sys_CreateThread(param_1,0x17);
-  pvVar1 = threadHandle[0x17];
+  Sys_CreateThread(function,0x17);
+  srcThreadHandle = threadHandle[0x17];
   if (threadHandle[0x17] == (void *)0x0) {
     return false;
   }
   SetThreadAffinityMask(threadHandle[0x17],2);
-  Sys_MarkAffinitySetBool(pvVar1);
-  Sys_MarkAffinitySetBool(pvVar1);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
+  Sys_MarkAffinitySetBool(srcThreadHandle);
   SetThreadPriority(threadHandle[0x17],2);
   if (threadHandle[0x17] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4176,10 +4178,10 @@ bool __cdecl Sys_SpawnFileStreamAsyncThread(_func___cdecl_void_uint *param_1)
 // 141420CF0  Sys_SetFileStreamAsyncPaused  (qcommon/threads.cpp:5123)
 // global s_fileStreamAsyncPaused 14d2adaed HighGlobal bool (1)
 
-void __cdecl Sys_SetFileStreamAsyncPaused(bool param_1)
+void __cdecl Sys_SetFileStreamAsyncPaused(bool paused)
 
 {
-  s_fileStreamAsyncPaused = param_1;
+  s_fileStreamAsyncPaused = paused;
   return;
 }
 
@@ -4249,14 +4251,15 @@ void __cdecl Sys_WakeFileStreamAsync(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl Sys_SpawnIndyFsWorkerThread(_func___cdecl_void_uint *param_1,ThreadContext param_2)
+bool __cdecl
+Sys_SpawnIndyFsWorkerThread(_func___cdecl_void_uint *function,ThreadContext threadContext)
 
 {
-  Sys_CreateThread(param_1,param_2);
-  if (threadHandle[(int)param_2] == (void *)0x0) {
+  Sys_CreateThread(function,threadContext);
+  if (threadHandle[(int)threadContext] == (void *)0x0) {
     return false;
   }
-  Sys_ResumeThread(param_2);
+  Sys_ResumeThread(threadContext);
   return true;
 }
 
@@ -4266,19 +4269,20 @@ bool __cdecl Sys_SpawnIndyFsWorkerThread(_func___cdecl_void_uint *param_1,Thread
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 bool __cdecl
-Sys_SpawnIndyFsWorkerThread(_func___cdecl_void_uint *param_1,ThreadContext param_2,uint param_3)
+Sys_SpawnIndyFsWorkerThread
+          (_func___cdecl_void_uint *function,ThreadContext threadContext,uint affinityMask)
 
 {
   void *hThread;
   
-  Sys_CreateThread(param_1,param_2);
-  hThread = threadHandle[(int)param_2];
+  Sys_CreateThread(function,threadContext);
+  hThread = threadHandle[(int)threadContext];
   if (hThread == (void *)0x0) {
     return false;
   }
-  SetThreadAffinityMask(hThread,(ulonglong)param_3);
+  SetThreadAffinityMask(hThread,(ulonglong)affinityMask);
   Sys_MarkAffinitySetBool(hThread);
-  Sys_ResumeThread(param_2);
+  Sys_ResumeThread(threadContext);
   return true;
 }
 
@@ -4289,7 +4293,7 @@ Sys_SpawnIndyFsWorkerThread(_func___cdecl_void_uint *param_1,ThreadContext param
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_JoinIndyFsWorkerThread(ThreadContext param_1)
+void __cdecl Sys_JoinIndyFsWorkerThread(ThreadContext threadContext)
 
 {
   DWORD DVar1;
@@ -4297,14 +4301,14 @@ void __cdecl Sys_JoinIndyFsWorkerThread(ThreadContext param_1)
   
   uVar2 = (ulonglong)_tls_index;
   while( true ) {
-    if (THREAD_CONTEXT_IMAGE_RECORD < param_1) {
+    if (THREAD_CONTEXT_IMAGE_RECORD < threadContext) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads.cpp",0x9b7,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( threadContext ) < (unsigned)( THREAD_CONTEXT_COUNT )",
                          "threadContext doesn\'t index THREAD_CONTEXT_COUNT\n\t%i not in [0, %i)");
     }
-    if (threadShutdownCompleteFlag[(int)param_1] != false) break;
+    if (threadShutdownCompleteFlag[(int)threadContext] != false) break;
     if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x3f0) != 0) {
       DVar1 = GetCurrentProcessorNumber();
       if (DVar1 == 1) {

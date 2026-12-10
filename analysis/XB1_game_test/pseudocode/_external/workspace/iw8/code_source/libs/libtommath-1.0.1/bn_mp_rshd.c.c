@@ -2,7 +2,7 @@
 
 // 1437BBD40  mp_rshd  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_rshd.c:20)
 
-void __cdecl mp_rshd(mp_int *param_1,int param_2)
+void __cdecl mp_rshd(mp_int *a,int b)
 
 {
   uint uVar1;
@@ -11,34 +11,34 @@ void __cdecl mp_rshd(mp_int *param_1,int param_2)
   int iVar4;
   uint *puVar5;
   
-  if (0 < param_2) {
-    iVar4 = param_1->used;
-    if (iVar4 <= param_2) {
-      mp_zero(param_1);
+  if (0 < b) {
+    iVar4 = a->used;
+    if (iVar4 <= b) {
+      mp_zero(a);
       return;
     }
-    puVar3 = param_1->dp;
+    puVar3 = a->dp;
     iVar2 = 0;
-    puVar5 = puVar3 + param_2;
-    if (0 < iVar4 - param_2) {
+    puVar5 = puVar3 + b;
+    if (0 < iVar4 - b) {
       do {
         uVar1 = *puVar5;
         puVar5 = puVar5 + 1;
         *puVar3 = uVar1;
         iVar2 = iVar2 + 1;
-        iVar4 = param_1->used;
+        iVar4 = a->used;
         puVar3 = puVar3 + 1;
-      } while (iVar2 < iVar4 - param_2);
+      } while (iVar2 < iVar4 - b);
     }
     if (iVar2 < iVar4) {
       do {
         *puVar3 = 0;
         puVar3 = puVar3 + 1;
-        iVar4 = param_1->used;
+        iVar4 = a->used;
         iVar2 = iVar2 + 1;
       } while (iVar2 < iVar4);
     }
-    param_1->used = iVar4 - param_2;
+    a->used = iVar4 - b;
   }
   return;
 }

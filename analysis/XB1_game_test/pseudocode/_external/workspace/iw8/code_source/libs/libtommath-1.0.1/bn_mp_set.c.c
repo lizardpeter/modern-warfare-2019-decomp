@@ -2,12 +2,12 @@
 
 // 1437BCC00  mp_set  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_set.c:20)
 
-void __cdecl mp_set(mp_int *param_1,uint param_2)
+void __cdecl mp_set(mp_int *a,uint b)
 
 {
-  mp_zero(param_1);
-  *param_1->dp = param_2 & 0xfffffff;
-  param_1->used = (uint)(*param_1->dp != 0);
+  mp_zero(a);
+  *a->dp = b & 0xfffffff;
+  a->used = (uint)(*a->dp != 0);
   return;
 }
 

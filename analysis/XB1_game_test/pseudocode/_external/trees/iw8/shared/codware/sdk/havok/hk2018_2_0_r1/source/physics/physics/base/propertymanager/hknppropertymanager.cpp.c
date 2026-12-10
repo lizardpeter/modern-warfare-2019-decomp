@@ -32,7 +32,7 @@ getIterator(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMap
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 PropertyBuffer * __cdecl
-hknpPropertyManager::PropertyBuffer::construct(int param_1,int param_2,PropertyBuffer *param_3)
+hknpPropertyManager::PropertyBuffer::construct(int propertySize,int capacity,PropertyBuffer *source)
 
 {
   hkBitField *phVar1;
@@ -43,16 +43,16 @@ hknpPropertyManager::PropertyBuffer::construct(int param_1,int param_2,PropertyB
   undefined1 auVar6 [16];
   uint uVar7;
   hkMemoryRouter *phVar8;
-  PropertyBuffer *pPVar9;
-  ulonglong uVar10;
-  undefined4 *puVar11;
-  int iVar12;
-  uint uVar13;
-  undefined4 *puVar14;
-  void *pvVar15;
+  PropertyBuffer *dst;
+  ulonglong uVar9;
+  undefined4 *puVar10;
+  int num;
+  uint uVar11;
+  undefined4 *puVar12;
+  void *dst_00;
   
-  uVar13 = param_2 + 0x1f >> 5;
-  iVar2 = uVar13 * 4;
+  uVar11 = capacity + 0x1f >> 5;
+  iVar2 = uVar11 * 4;
   uVar7 = iVar2 + 0x28U & 0x8000000f;
   if ((int)uVar7 < 0) {
     uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
@@ -61,48 +61,48 @@ hknpPropertyManager::PropertyBuffer::construct(int param_1,int param_2,PropertyB
   if ((int)uVar7 < 0) {
     uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
   }
-  iVar12 = param_1 * param_2 + uVar7 + 0x28 + iVar2;
+  num = propertySize * capacity + uVar7 + 0x28 + iVar2;
   phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar8 == (hkMemoryRouter *)0x0) {
     phVar8 = hkMemoryRouter::s_fallbackRouter;
   }
-  pPVar9 = hkMemoryAllocator::blockAlloc2(phVar8->m_heap,1,iVar12);
-  hkString::memSet(pPVar9,0,iVar12);
-  phVar1 = &pPVar9->m_occupancy;
-  pPVar9->m_bufferSize = iVar12;
-  pPVar9->m_propertySize = param_1;
+  dst = hkMemoryAllocator::blockAlloc2(phVar8->m_heap,1,num);
+  hkString::memSet(dst,0,num);
+  phVar1 = &dst->m_occupancy;
+  dst->m_bufferSize = num;
+  dst->m_propertySize = propertySize;
   if (phVar1 != (hkBitField *)0x0) {
-    *(uint *)&(pPVar9->m_occupancy).field_0x8 = uVar13;
-    *(PropertyBuffer **)phVar1 = pPVar9 + 1;
-    *(uint *)&(pPVar9->m_occupancy).field_0xc = uVar13 | 0x80000000;
-    *(int *)&(pPVar9->m_occupancy).field_0x10 = param_2;
+    *(uint *)&(dst->m_occupancy).field_0x8 = uVar11;
+    *(PropertyBuffer **)phVar1 = dst + 1;
+    *(uint *)&(dst->m_occupancy).field_0xc = uVar11 | 0x80000000;
+    *(int *)&(dst->m_occupancy).field_0x10 = capacity;
   }
-  pvVar15 = (void *)((longlong)&pPVar9[1].m_bufferSize + (longlong)(int)uVar7 + (longlong)iVar2);
-  pPVar9->m_properties = pvVar15;
-  if (param_3 != (PropertyBuffer *)0x0) {
+  dst_00 = (void *)((longlong)&dst[1].m_bufferSize + (longlong)(int)uVar7 + (longlong)iVar2);
+  dst->m_properties = dst_00;
+  if (source != (PropertyBuffer *)0x0) {
     auVar5 = vpmaxsd_avx(ZEXT416(0),ZEXT416(0));
-    auVar6 = vpminsd_avx(ZEXT416(*(uint *)&(pPVar9->m_occupancy).field_0x8),
-                         ZEXT416(*(uint *)&(param_3->m_occupancy).field_0x8));
+    auVar6 = vpminsd_avx(ZEXT416(*(uint *)&(dst->m_occupancy).field_0x8),
+                         ZEXT416(*(uint *)&(source->m_occupancy).field_0x8));
     uVar7 = auVar6._0_4_ - auVar5._0_4_;
     lVar3 = (longlong)auVar5._0_4_ * 4;
-    puVar11 = (undefined4 *)(*(longlong *)&param_3->m_occupancy + lVar3);
-    puVar14 = (undefined4 *)(*(longlong *)phVar1 + lVar3);
+    puVar10 = (undefined4 *)(*(longlong *)&source->m_occupancy + lVar3);
+    puVar12 = (undefined4 *)(*(longlong *)phVar1 + lVar3);
     if (0 < (int)uVar7) {
-      uVar10 = (ulonglong)uVar7;
+      uVar9 = (ulonglong)uVar7;
       do {
-        uVar4 = *puVar11;
-        puVar11 = puVar11 + 1;
-        *puVar14 = uVar4;
-        puVar14 = puVar14 + 1;
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
-      pvVar15 = pPVar9->m_properties;
+        uVar4 = *puVar10;
+        puVar10 = puVar10 + 1;
+        *puVar12 = uVar4;
+        puVar12 = puVar12 + 1;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
+      dst_00 = dst->m_properties;
     }
-    auVar5 = vpminsd_avx(ZEXT416(*(uint *)&(pPVar9->m_occupancy).field_0x10),
-                         ZEXT416(*(uint *)&(param_3->m_occupancy).field_0x10));
-    hkString::memCpy(pvVar15,param_3->m_properties,auVar5._0_4_ * param_1);
+    auVar5 = vpminsd_avx(ZEXT416(*(uint *)&(dst->m_occupancy).field_0x10),
+                         ZEXT416(*(uint *)&(source->m_occupancy).field_0x10));
+    hkString::memCpy(dst_00,source->m_properties,auVar5._0_4_ * propertySize);
   }
-  return pPVar9;
+  return dst;
 }
 
 
@@ -111,10 +111,10 @@ hknpPropertyManager::PropertyBuffer::construct(int param_1,int param_2,PropertyB
 ushort * __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 getKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-       *this,Dummy *param_1)
+       *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].key;
+  return &this->m_elem[(int)it].key;
 }
 
 
@@ -123,10 +123,10 @@ getKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpera
 PropertyBuffer ** __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 getValue(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-         *this,Dummy *param_1)
+         *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].val;
+  return &this->m_elem[(int)it].val;
 }
 
 
@@ -135,10 +135,10 @@ getValue(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpe
 void __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 setValue(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-         *this,Dummy *param_1,PropertyBuffer **param_2)
+         *this,Dummy *it,PropertyBuffer **val)
 
 {
-  this->m_elem[(int)param_1].val = *param_2;
+  this->m_elem[(int)it].val = *val;
   return;
 }
 
@@ -149,7 +149,7 @@ setValue(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpe
 
 void * __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-operator_new(ulong64 param_1)
+operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -161,8 +161,7 @@ operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000142f64fbe. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -171,10 +170,10 @@ operator_new(ulong64 param_1)
 
 void * __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-operator_new(ulong64 param_1,void *param_2)
+operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -182,7 +181,7 @@ operator_new(ulong64 param_1,void *param_2)
 
 void __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-operator_delete(void *param_1,void *param_2)
+operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -195,17 +194,17 @@ operator_delete(void *param_1,void *param_2)
 
 void __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-operator_delete(void *param_1,ulong64 param_2)
+operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -215,7 +214,7 @@ operator_delete(void *param_1,ulong64 param_2)
 
 void * __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-operator_new__(ulong64 param_1,void *param_2)
+operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -231,7 +230,7 @@ operator_new__(ulong64 param_1,void *param_2)
 
 void __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-operator_delete__(void *param_1,void *param_2)
+operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -246,18 +245,18 @@ operator_delete__(void *param_1,void *param_2)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hknpPropertyManager::PropertyBuffer::destruct(PropertyBuffer *param_1)
+void __cdecl hknpPropertyManager::PropertyBuffer::destruct(PropertyBuffer *buffer)
 
 {
-  int iVar1;
-  hkMemoryRouter *phVar2;
+  int num;
+  hkMemoryRouter *phVar1;
   
-  iVar1 = param_1->m_bufferSize;
-  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar2 == (hkMemoryRouter *)0x0) {
-    phVar2 = hkMemoryRouter::s_fallbackRouter;
+  num = buffer->m_bufferSize;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  hkMemoryAllocator::blockFree2(phVar2->m_heap,param_1,1,iVar1);
+  hkMemoryAllocator::blockFree2(phVar1->m_heap,buffer,1,num);
   return;
 }
 
@@ -269,10 +268,10 @@ __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
           (hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
-  init(this,param_1,param_2);
+  init(this,ptr,sizeInBytes);
   return this;
 }
 
@@ -282,14 +281,14 @@ hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<u
 Dummy * __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 getNext(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-        *this,Dummy *param_1)
+        *this,Dummy *it)
 
 {
   int iVar1;
   Pair *pPVar2;
   longlong lVar3;
   
-  iVar1 = (int)param_1 + 1;
+  iVar1 = (int)it + 1;
   if (iVar1 <= this->m_hashMod) {
     lVar3 = (longlong)iVar1;
     pPVar2 = this->m_elem + lVar3;
@@ -306,8 +305,7 @@ getNext(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOper
 
 // 142F65450  clearProperty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/propertymanager/hknppropertymanager.cpp:53)
 
-void __thiscall
-hknpPropertyManager::clearProperty(hknpPropertyManager *this,uint param_1,ushort param_2)
+void __thiscall hknpPropertyManager::clearProperty(hknpPropertyManager *this,uint index,ushort key)
 
 {
   uint *puVar1;
@@ -317,14 +315,14 @@ hknpPropertyManager::clearProperty(hknpPropertyManager *this,uint param_1,ushort
   ushort local_res18 [4];
   longlong local_res20;
   
-  local_res18[0] = param_2;
+  local_res18[0] = key;
   hVar2 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
           ::get((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                  *)&this->m_propertyMap,local_res8,(PropertyBuffer **)local_res18);
-  if ((-1 < *(int *)CONCAT44(extraout_var,hVar2.m_code)) &&
-     (param_1 < *(uint *)(local_res20 + 0x18))) {
-    puVar1 = (uint *)(*(longlong *)(local_res20 + 8) + ((longlong)(int)param_1 >> 5) * 4);
-    *puVar1 = *puVar1 & ~(1 << ((byte)param_1 & 0x1f));
+  if ((-1 < *(int *)CONCAT44(extraout_var,hVar2.m_code)) && (index < *(uint *)(local_res20 + 0x18)))
+  {
+    puVar1 = (uint *)(*(longlong *)(local_res20 + 8) + ((longlong)(int)index >> 5) * 4);
+    *puVar1 = *puVar1 & ~(1 << ((byte)index & 0x1f));
   }
   return;
 }
@@ -335,16 +333,16 @@ hknpPropertyManager::clearProperty(hknpPropertyManager *this,uint param_1,ushort
 void __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 init(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-     *this,void *param_1,int param_2)
+     *this,void *ptr,int sizeInBytes)
 
 {
   longlong lVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  uVar2 = (uint)param_2 >> 4;
+  uVar2 = (uint)sizeInBytes >> 4;
   uVar3 = (ulonglong)uVar2;
-  this->m_elem = param_1;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
   this->m_hashMod = uVar2 - 1;
   if (uVar2 != 0) {
@@ -361,8 +359,7 @@ init(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperati
 
 // 142F654D0  clearPropertyFromAllItems  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/propertymanager/hknppropertymanager.cpp:65)
 
-void __thiscall
-hknpPropertyManager::clearPropertyFromAllItems(hknpPropertyManager *this,ushort param_1)
+void __thiscall hknpPropertyManager::clearPropertyFromAllItems(hknpPropertyManager *this,ushort key)
 
 {
   hkResult hVar1;
@@ -371,7 +368,7 @@ hknpPropertyManager::clearPropertyFromAllItems(hknpPropertyManager *this,ushort 
   ushort local_res10 [4];
   PropertyBuffer *local_res18;
   
-  local_res10[0] = param_1;
+  local_res10[0] = key;
   hVar1 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
           ::get((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                  *)&this->m_propertyMap,local_res8,(PropertyBuffer **)local_res10);
@@ -391,13 +388,13 @@ hknpPropertyManager::clearPropertyFromAllItems(hknpPropertyManager *this,ushort 
 hkBool __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 isValid(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-        *this,Dummy *param_1)
+        *this,Dummy *it)
 
 {
   int in_R8D;
   
-  *param_1 = (Dummy)(in_R8D <= this->m_hashMod);
-  return (hkBool)(char)param_1;
+  *it = (Dummy)(in_R8D <= this->m_hashMod);
+  return (hkBool)(char)it;
 }
 
 
@@ -408,7 +405,7 @@ __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
           (hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-           *this,InternalInitializer param_1)
+           *this,InternalInitializer ii)
 
 {
   return this;
@@ -445,7 +442,7 @@ clear(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperat
 // 142F652E0  clearAllPropertiesFromItem  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/propertymanager/hknppropertymanager.cpp:75)
 
 void __thiscall
-hknpPropertyManager::clearAllPropertiesFromItem(hknpPropertyManager *this,uint param_1)
+hknpPropertyManager::clearAllPropertiesFromItem(hknpPropertyManager *this,uint index)
 
 {
   uint *puVar1;
@@ -469,9 +466,9 @@ hknpPropertyManager::clearAllPropertiesFromItem(hknpPropertyManager *this,uint p
   if (iVar4 <= *(int *)&(this->m_propertyMap).field_0xc) {
     do {
       lVar5 = *(longlong *)(*(longlong *)&this->m_propertyMap + 8 + (longlong)iVar4 * 0x10);
-      if (param_1 < *(uint *)(lVar5 + 0x18)) {
-        puVar1 = (uint *)(*(longlong *)(lVar5 + 8) + ((longlong)(int)param_1 >> 5) * 4);
-        *puVar1 = *puVar1 & ~(1 << ((byte)param_1 & 0x1f));
+      if (index < *(uint *)(lVar5 + 0x18)) {
+        puVar1 = (uint *)(*(longlong *)(lVar5 + 8) + ((longlong)(int)index >> 5) * 4);
+        *puVar1 = *puVar1 & ~(1 << ((byte)index & 0x1f));
       }
       iVar2 = *(int *)&(this->m_propertyMap).field_0xc;
       iVar4 = iVar4 + 1;
@@ -547,12 +544,12 @@ void __thiscall hknpPropertyManager::clear(hknpPropertyManager *this)
 void __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 clearAndDeallocate(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-                   *this,hkMemoryAllocator *param_1)
+                   *this,hkMemoryAllocator *alloc)
 
 {
   clear(this);
   if ((this->m_elem != (Pair *)0x0) && (-1 < this->m_numElems)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,(this->m_hashMod + 1) * 0x10);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,(this->m_hashMod + 1) * 0x10);
   }
   this->m_hashMod = -1;
   this->m_elem = (Pair *)0x0;
@@ -563,68 +560,67 @@ clearAndDeallocate(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_
 
 // 142F65760  copyFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/propertymanager/hknppropertymanager.cpp:98)
 
-void __thiscall
-hknpPropertyManager::copyFrom(hknpPropertyManager *this,hknpPropertyManager *param_1)
+void __thiscall hknpPropertyManager::copyFrom(hknpPropertyManager *this,hknpPropertyManager *other)
 
 {
   uint uVar1;
   int iVar2;
-  int iVar3;
-  PropertyBuffer *pPVar4;
-  hkMemoryAllocator *phVar5;
-  short *psVar6;
-  longlong lVar7;
-  ushort *puVar8;
-  int iVar9;
+  int capacity;
+  PropertyBuffer *source;
+  hkMemoryAllocator *phVar3;
+  short *psVar4;
+  longlong lVar5;
+  ushort *puVar6;
+  int iVar7;
   ushort local_res8 [4];
   PropertyBuffer *local_res10;
   
   hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
   clear((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
          *)&this->m_propertyMap);
-  uVar1 = *(uint *)&(param_1->m_propertyMap).field_0x8;
-  phVar5 = hkMemHeapAllocator();
+  uVar1 = *(uint *)&(other->m_propertyMap).field_0x8;
+  phVar3 = hkMemHeapAllocator();
   hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
   reserve((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-           *)&this->m_propertyMap,phVar5,uVar1 & 0x7fffffff);
-  iVar2 = *(int *)&(param_1->m_propertyMap).field_0xc;
-  iVar9 = 0;
-  iVar3 = param_1->m_capacity;
+           *)&this->m_propertyMap,phVar3,uVar1 & 0x7fffffff);
+  iVar2 = *(int *)&(other->m_propertyMap).field_0xc;
+  iVar7 = 0;
+  capacity = other->m_capacity;
   if (-1 < iVar2) {
-    psVar6 = *(short **)&param_1->m_propertyMap;
-    lVar7 = 0;
+    psVar4 = *(short **)&other->m_propertyMap;
+    lVar5 = 0;
     do {
-      if (*psVar6 != -1) break;
-      iVar9 = iVar9 + 1;
-      lVar7 = lVar7 + 1;
-      psVar6 = psVar6 + 8;
-    } while (lVar7 <= iVar2);
+      if (*psVar4 != -1) break;
+      iVar7 = iVar7 + 1;
+      lVar5 = lVar5 + 1;
+      psVar4 = psVar4 + 8;
+    } while (lVar5 <= iVar2);
   }
-  if (iVar9 <= iVar2) {
+  if (iVar7 <= iVar2) {
     do {
-      puVar8 = (ushort *)((longlong)iVar9 * 0x10 + *(longlong *)&param_1->m_propertyMap);
-      local_res8[0] = *puVar8;
-      pPVar4 = *(PropertyBuffer **)(puVar8 + 4);
-      local_res10 = PropertyBuffer::construct(pPVar4->m_propertySize,iVar3,pPVar4);
-      phVar5 = hkMemHeapAllocator();
+      puVar6 = (ushort *)((longlong)iVar7 * 0x10 + *(longlong *)&other->m_propertyMap);
+      local_res8[0] = *puVar6;
+      source = *(PropertyBuffer **)(puVar6 + 4);
+      local_res10 = PropertyBuffer::construct(source->m_propertySize,capacity,source);
+      phVar3 = hkMemHeapAllocator();
       hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
       ::insert((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-                *)&this->m_propertyMap,phVar5,local_res8,&local_res10);
-      iVar2 = *(int *)&(param_1->m_propertyMap).field_0xc;
-      iVar9 = iVar9 + 1;
-      if (iVar9 <= iVar2) {
-        lVar7 = (longlong)iVar9;
-        psVar6 = (short *)(lVar7 * 0x10 + *(longlong *)&param_1->m_propertyMap);
+                *)&this->m_propertyMap,phVar3,local_res8,&local_res10);
+      iVar2 = *(int *)&(other->m_propertyMap).field_0xc;
+      iVar7 = iVar7 + 1;
+      if (iVar7 <= iVar2) {
+        lVar5 = (longlong)iVar7;
+        psVar4 = (short *)(lVar5 * 0x10 + *(longlong *)&other->m_propertyMap);
         do {
-          if (*psVar6 != -1) break;
-          iVar9 = iVar9 + 1;
-          lVar7 = lVar7 + 1;
-          psVar6 = psVar6 + 8;
-        } while (lVar7 <= iVar2);
+          if (*psVar4 != -1) break;
+          iVar7 = iVar7 + 1;
+          lVar5 = lVar5 + 1;
+          psVar4 = psVar4 + 8;
+        } while (lVar5 <= iVar2);
       }
-    } while (iVar9 <= iVar2);
+    } while (iVar7 <= iVar2);
   }
-  this->m_capacity = iVar3;
+  this->m_capacity = capacity;
   return;
 }
 
@@ -634,15 +630,15 @@ hknpPropertyManager::copyFrom(hknpPropertyManager *this,hknpPropertyManager *par
 hkBool __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 hasKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-       *this,ushort *param_1)
+       *this,ushort *key)
 
 {
   Dummy *pDVar1;
   ushort *in_R8;
   
   pDVar1 = findKey(this,in_R8);
-  *(bool *)param_1 = (int)pDVar1 <= this->m_hashMod;
-  return (hkBool)(char)param_1;
+  *(bool *)key = (int)pDVar1 <= this->m_hashMod;
+  return (hkBool)(char)key;
 }
 
 
@@ -651,12 +647,12 @@ hasKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpera
 bool __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 contains(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-         *this,ushort *param_1)
+         *this,ushort *key)
 
 {
   Dummy *pDVar1;
   
-  pDVar1 = findKey(this,param_1);
+  pDVar1 = findKey(this,key);
   return (int)pDVar1 <= this->m_hashMod;
 }
 
@@ -716,7 +712,7 @@ int __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 _findEmptyPositionInternal
           (hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-           *this,hkMemoryAllocator *param_1,ushort *param_2,uint *param_3)
+           *this,hkMemoryAllocator *alloc,ushort *key,uint *wasNewKeyOut)
 
 {
   ushort uVar1;
@@ -725,10 +721,10 @@ _findEmptyPositionInternal
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
-  uVar1 = *param_2;
+  *wasNewKeyOut = 1;
+  uVar1 = *key;
   uVar3 = (uint)uVar1 * -0x61c8864f;
   uVar3 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 |
           (uint)uVar1 * -0x4f000000) & this->m_hashMod;
@@ -742,7 +738,7 @@ _findEmptyPositionInternal
     uVar3 = uVar3 + 1 & this->m_hashMod;
     uVar2 = this->m_elem[uVar3].key;
   }
-  *param_3 = 0;
+  *wasNewKeyOut = 0;
   return uVar3;
 }
 
@@ -766,10 +762,10 @@ wasReallocated(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hk
 
 uint __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-isPower2(uint param_1)
+isPower2(uint v)
 
 {
-  return (uint)((param_1 & param_1 - 1) == 0);
+  return (uint)((v & v - 1) == 0);
 }
 
 
@@ -778,15 +774,15 @@ isPower2(uint param_1)
 uint __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 insert(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-       *this,hkMemoryAllocator *param_1,ushort *param_2,PropertyBuffer **param_3)
+       *this,hkMemoryAllocator *alloc,ushort *key,PropertyBuffer **val)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
-  this->m_elem[iVar1].key = *param_2;
-  this->m_elem[iVar1].val = *param_3;
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
+  this->m_elem[iVar1].key = *key;
+  this->m_elem[iVar1].val = *val;
   return local_res8[0];
 }
 
@@ -796,8 +792,7 @@ insert(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpera
 uint __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 tryInsert(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-          *this,hkMemoryAllocator *param_1,ushort *param_2,PropertyBuffer **param_3,
-         hkResult *param_4)
+          *this,hkMemoryAllocator *alloc,ushort *key,PropertyBuffer **val,hkResult *res)
 
 {
   int iVar1;
@@ -807,17 +802,17 @@ tryInsert(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOp
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    hVar2 = resizeTable(this,&local_res8,(int)param_1);
+    hVar2 = resizeTable(this,&local_res8,(int)alloc);
     iVar1 = *(int *)CONCAT44(extraout_var,hVar2.m_code);
-    param_4->m_code = iVar1;
+    res->m_code = iVar1;
     if (iVar1 < 0) {
       return 0;
     }
   }
   else {
-    param_4->m_code = 0;
+    res->m_code = 0;
   }
-  uVar3 = insert(this,param_1,param_2,param_3);
+  uVar3 = insert(this,alloc,key,val);
   return uVar3;
 }
 
@@ -827,7 +822,7 @@ tryInsert(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOp
 Dummy * __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 findKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-        *this,ushort *param_1)
+        *this,ushort *key)
 
 {
   ushort uVar1;
@@ -837,7 +832,7 @@ findKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOper
   
   uVar3 = this->m_hashMod;
   if (0 < (int)uVar3) {
-    uVar1 = *param_1;
+    uVar1 = *key;
     uVar4 = (uint)uVar1 * -0x61c8864f;
     uVar4 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 |
             (uint)uVar1 * -0x4f000000) & uVar3;
@@ -859,7 +854,7 @@ findKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOper
 Dummy * __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 findOrInsertKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-                *this,hkMemoryAllocator *param_1,ushort *param_2,PropertyBuffer **param_3)
+                *this,hkMemoryAllocator *alloc,ushort *key,PropertyBuffer **val)
 
 {
   ushort uVar1;
@@ -871,10 +866,10 @@ findOrInsertKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,h
   
   uVar5 = this->m_hashMod;
   if ((int)uVar5 < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
     uVar5 = this->m_hashMod;
   }
-  uVar1 = *param_2;
+  uVar1 = *key;
   uVar4 = (uint)uVar1 * -0x61c8864f;
   uVar4 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 |
           (uint)uVar1 * -0x4f000000) & uVar5;
@@ -883,7 +878,7 @@ findOrInsertKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,h
   while( true ) {
     if (uVar2 == 0xffff) {
       pPVar3[uVar4].key = uVar1;
-      this->m_elem[uVar4].val = *param_3;
+      this->m_elem[uVar4].val = *val;
       this->m_numElems = this->m_numElems + 1;
       return (Dummy *)(ulonglong)uVar4;
     }
@@ -900,24 +895,24 @@ findOrInsertKey(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,h
 hkResult __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 get(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-    *this,ushort *param_1,PropertyBuffer **param_2)
+    *this,ushort *key,PropertyBuffer **out)
 
 {
   Pair *pPVar1;
   Dummy *pDVar2;
   undefined8 *in_R9;
   
-  pDVar2 = findKey(this,(ushort *)param_2);
+  pDVar2 = findKey(this,(ushort *)out);
   if ((int)pDVar2 <= this->m_hashMod) {
     pPVar1 = this->m_elem;
-    param_1[0] = 0;
-    param_1[1] = 0;
+    key[0] = 0;
+    key[1] = 0;
     *in_R9 = pPVar1[(int)pDVar2].val;
-    return (hkResult)(int)param_1;
+    return (hkResult)(int)key;
   }
-  param_1[0] = 0x200;
-  param_1[1] = 0x8004;
-  return (hkResult)(int)param_1;
+  key[0] = 0x200;
+  key[1] = 0x8004;
+  return (hkResult)(int)key;
 }
 
 
@@ -926,7 +921,7 @@ get(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperatio
 PropertyBuffer ** __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 getWithDefault(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-               *this,ushort *param_1,PropertyBuffer **param_2)
+               *this,ushort *key,PropertyBuffer **def)
 
 {
   ushort uVar1;
@@ -938,7 +933,7 @@ getWithDefault(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hk
   
   uVar3 = this->m_hashMod;
   if (0 < (int)uVar3) {
-    uVar1 = *param_1;
+    uVar1 = *key;
     pPVar4 = this->m_elem;
     uVar5 = (uint)uVar1 * -0x61c8864f;
     uVar5 = (uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 |
@@ -954,7 +949,7 @@ getWithDefault(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hk
       uVar2 = pPVar4[uVar6].key;
     }
   }
-  return param_2;
+  return def;
 }
 
 
@@ -963,7 +958,7 @@ getWithDefault(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hk
 void __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 remove(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-       *this,Dummy *param_1)
+       *this,Dummy *it)
 
 {
   ushort uVar1;
@@ -976,16 +971,16 @@ remove(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpera
   uint uVar8;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key = 0xffff;
+  this->m_elem[(ulonglong)it & 0xffffffff].key = 0xffff;
   uVar2 = this->m_hashMod;
   pPVar3 = this->m_elem;
-  uVar7 = uVar2 + (int)param_1 & uVar2;
+  uVar7 = uVar2 + (int)it & uVar2;
   uVar1 = pPVar3[uVar7].key;
   while (uVar1 != 0xffff) {
     uVar7 = uVar7 + uVar2 & uVar2;
     uVar1 = pPVar3[uVar7].key;
   }
-  uVar5 = (int)param_1 + 1U & uVar2;
+  uVar5 = (int)it + 1U & uVar2;
   uVar6 = (ulonglong)uVar5;
   uVar7 = uVar7 + 1 & uVar2;
   uVar1 = pPVar3[uVar6].key;
@@ -993,12 +988,12 @@ remove(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpera
     uVar4 = (uint)pPVar3[uVar6].key * -0x61c8864f;
     uVar4 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 |
             (uint)pPVar3[uVar6].key * -0x4f000000) & uVar2;
-    uVar8 = (uint)param_1;
+    uVar8 = (uint)it;
     if ((((uVar5 < uVar7) || (uVar4 <= uVar8)) &&
         ((uVar8 <= uVar5 || ((uVar4 <= uVar8 && (uVar5 < uVar4)))))) &&
        ((uVar4 <= uVar8 || (uVar7 <= uVar4)))) {
-      hkMemUtil::memCpy(pPVar3 + ((ulonglong)param_1 & 0xffffffff),pPVar3 + uVar6,0x10);
-      param_1 = (Dummy *)(ulonglong)uVar5;
+      hkMemUtil::memCpy(pPVar3 + ((ulonglong)it & 0xffffffff),pPVar3 + uVar6,0x10);
+      it = (Dummy *)(ulonglong)uVar5;
       this->m_elem[uVar6].key = 0xffff;
       uVar2 = this->m_hashMod;
       pPVar3 = this->m_elem;
@@ -1016,22 +1011,22 @@ remove(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpera
 hkResult __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 remove(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-       *this,ushort *param_1)
+       *this,ushort *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   ushort *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    param_1[0] = 0;
-    param_1[1] = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    key[0] = 0;
+    key[1] = 0;
+    return (hkResult)(int)key;
   }
-  param_1[0] = 0x200;
-  param_1[1] = 0x8004;
-  return (hkResult)(int)param_1;
+  key[0] = 0x200;
+  key[1] = 0x8004;
+  return (hkResult)(int)key;
 }
 
 
@@ -1040,19 +1035,19 @@ remove(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOpera
 void __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 reserve(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-        *this,hkMemoryAllocator *param_1,int param_2)
+        *this,hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
@@ -1062,7 +1057,7 @@ reserve(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOper
 hkResult __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 resizeTable(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-            *this,hkMemoryAllocator *param_1,int param_2)
+            *this,hkMemoryAllocator *alloc,int newcap)
 
 {
   Pair *pPVar1;
@@ -1073,25 +1068,25 @@ resizeTable(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMap
   int iVar6;
   Pair *pPVar7;
   undefined4 in_register_00000084;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc_00;
   int in_R9D;
-  int iVar9;
+  int iVar8;
   uint local_res8 [2];
   hkMemoryAllocator *local_res10;
   Pair *local_res18;
   int local_res20;
   
-  phVar8 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,param_2);
+  alloc_00 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,newcap);
   local_res20 = this->m_numElems;
   pPVar1 = this->m_elem;
   iVar2 = 8;
   if (8 < in_R9D) {
     iVar2 = in_R9D;
   }
-  iVar9 = this->m_hashMod + 1;
-  local_res10 = param_1;
+  iVar8 = this->m_hashMod + 1;
+  local_res10 = alloc;
   local_res18 = pPVar1;
-  pPVar3 = (Pair *)(**(code **)((longlong)*phVar8 + 8))(phVar8,iVar2 << 4);
+  pPVar3 = (Pair *)(**(code **)((longlong)*alloc_00 + 8))(alloc_00,iVar2 << 4);
   if (pPVar3 != (Pair *)0x0) {
     this->m_elem = pPVar3;
     lVar5 = (longlong)iVar2;
@@ -1105,31 +1100,31 @@ resizeTable(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMap
     }
     iVar6 = 0;
     this->m_numElems = 0;
-    lVar5 = (longlong)iVar9;
+    lVar5 = (longlong)iVar8;
     this->m_hashMod = iVar2 + -1;
     pPVar3 = pPVar1;
     pPVar7 = pPVar1;
-    if (0 < iVar9) {
+    if (0 < iVar8) {
       do {
         if (pPVar7->key != 0xffff) {
-          iVar2 = _findEmptyPositionInternal(this,phVar8,&pPVar1[iVar6].key,local_res8);
+          iVar2 = _findEmptyPositionInternal(this,alloc_00,&pPVar1[iVar6].key,local_res8);
           hkMemUtil::memCpy(this->m_elem + iVar2,pPVar1 + iVar6,0x10);
         }
         iVar6 = iVar6 + 1;
         lVar5 = lVar5 + -1;
         pPVar3 = local_res18;
         pPVar7 = pPVar7 + 1;
-        param_1 = local_res10;
+        alloc = local_res10;
       } while (lVar5 != 0);
     }
     if (-1 < local_res20) {
-      (**(code **)((longlong)*phVar8 + 0x10))(phVar8,pPVar3,iVar9 * 0x10);
+      (**(code **)((longlong)*alloc_00 + 0x10))(alloc_00,pPVar3,iVar8 * 0x10);
     }
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0;
+    return (hkResult)(int)alloc;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0x80040200;
+  return (hkResult)(int)alloc;
 }
 
 
@@ -1183,12 +1178,12 @@ isOk(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperati
 void __thiscall
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
 setOwnedData(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-             *this,void *param_1,int param_2,int param_3)
+             *this,void *ptr,int size,int capacity)
 
 {
-  this->m_elem = param_1;
-  this->m_numElems = param_2 | 0x80000000;
-  this->m_hashMod = param_3 + -1;
+  this->m_elem = ptr;
+  this->m_numElems = size | 0x80000000;
+  this->m_hashMod = capacity + -1;
   return;
 }
 
@@ -1197,16 +1192,16 @@ setOwnedData(hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMa
 
 int __cdecl
 hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>::
-getSizeInBytesFor(int param_1)
+getSizeInBytesFor(int numOfKeys)
 
 {
   int iVar1;
   
   iVar1 = 8;
-  if (8 < param_1 * 2) {
+  if (8 < numOfKeys * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_1 * 2);
+    } while (iVar1 < numOfKeys * 2);
   }
   return iVar1 << 4;
 }

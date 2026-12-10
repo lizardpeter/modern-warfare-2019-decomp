@@ -3,8 +3,7 @@
 // 14373B4A0  bdAddrHandle  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandle.cpp:15)
 
 bdAddrHandle * __thiscall
-bdAddrHandle::bdAddrHandle
-          (bdAddrHandle *this,bdReference<bdCommonAddr> param_1,bdSecurityID *param_2)
+bdAddrHandle::bdAddrHandle(bdAddrHandle *this,bdReference<bdCommonAddr> ca,bdSecurityID *secID)
 
 {
   int *piVar1;
@@ -14,28 +13,28 @@ bdAddrHandle::bdAddrHandle
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  local_res20 = (param_1.m_ptr)->_padding_;
+  local_res20 = (ca.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
-  bdEndpoint::bdEndpoint(&this->m_endpoint,(bdCommonAddr *)&local_res20,param_2);
+  bdEndpoint::bdEndpoint(&this->m_endpoint,(bdCommonAddr *)&local_res20,secID);
   this->m_status = BD_ADDR_NOT_RESOLVED;
   bdAddr::bdAddr(&this->m_realAddr);
   this->m_userData = (void *)0x0;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((ca.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((ca.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(ca.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (ca.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -44,19 +43,19 @@ bdAddrHandle::bdAddrHandle
 
 // 14373B5E0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandle.cpp:19)
 
-bool __thiscall bdAddrHandle::operator==(bdAddrHandle *this,bdAddrHandle *param_1)
+bool __thiscall bdAddrHandle::operator==(bdAddrHandle *this,bdAddrHandle *other)
 
 {
   bool bVar1;
   
-  bVar1 = bdEndpoint::operator==(&this->m_endpoint,&param_1->m_endpoint);
+  bVar1 = bdEndpoint::operator==(&this->m_endpoint,&other->m_endpoint);
   return bVar1;
 }
 
 
 // 14373B7A0  setRealAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandle.cpp:29)
 
-void __thiscall bdAddrHandle::setRealAddr(bdAddrHandle *this,bdAddr *param_1)
+void __thiscall bdAddrHandle::setRealAddr(bdAddrHandle *this,bdAddr *realAddr)
 
 {
   long64 lVar1;
@@ -66,44 +65,44 @@ void __thiscall bdAddrHandle::setRealAddr(bdAddrHandle *this,bdAddr *param_1)
   uint uVar5;
   undefined4 uVar6;
   
-  lVar1 = (param_1->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18);
-  *(undefined8 *)&(this->m_realAddr).m_address.inUn = *(undefined8 *)&(param_1->m_address).inUn;
+  lVar1 = (realAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x18);
+  *(undefined8 *)&(this->m_realAddr).m_address.inUn = *(undefined8 *)&(realAddr->m_address).inUn;
   (this->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20);
+       *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40);
+       *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60);
+       *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_1->m_relayRoute).m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_1->m_relayRoute).field_0xc;
-  (this->m_realAddr).m_relayRoute.m_relayID = (param_1->m_relayRoute).m_relayID;
+  uVar5 = (realAddr->m_relayRoute).m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(realAddr->m_relayRoute).field_0xc;
+  (this->m_realAddr).m_relayRoute.m_relayID = (realAddr->m_relayRoute).m_relayID;
   (this->m_realAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_realAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&param_1->field_0x94;
-  (this->m_realAddr).m_type = param_1->m_type;
+  uVar6 = *(undefined4 *)&realAddr->field_0x94;
+  (this->m_realAddr).m_type = realAddr->m_type;
   *(undefined4 *)&(this->m_realAddr).field_0x94 = uVar6;
   this->m_status = BD_ADDR_RESOLVED;
   return;
@@ -112,10 +111,10 @@ void __thiscall bdAddrHandle::setRealAddr(bdAddrHandle *this,bdAddr *param_1)
 
 // 14373B770  getSecID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandle.cpp:35)
 
-void __thiscall bdAddrHandle::getSecID(bdAddrHandle *this,bdSecurityID *param_1)
+void __thiscall bdAddrHandle::getSecID(bdAddrHandle *this,bdSecurityID *secID)
 
 {
-  *(undefined8 *)param_1->ab = *(undefined8 *)(this->m_endpoint).m_secID.ab;
+  *(undefined8 *)secID->ab = *(undefined8 *)(this->m_endpoint).m_secID.ab;
   return;
 }
 
@@ -172,10 +171,10 @@ bool __thiscall bdAddrHandle::isResolved(bdAddrHandle *this)
 
 // 14373B810  setUserData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandle.cpp:69)
 
-void __thiscall bdAddrHandle::setUserData(bdAddrHandle *this,void *param_1)
+void __thiscall bdAddrHandle::setUserData(bdAddrHandle *this,void *userData)
 
 {
-  this->m_userData = param_1;
+  this->m_userData = userData;
   return;
 }
 
@@ -192,12 +191,12 @@ void * __thiscall bdAddrHandle::getUserData(bdAddrHandle *this)
 // 14373B6C0  getHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandle.cpp:79)
 
 uint __thiscall
-bdAddrHandleHashingClass::getHash(bdAddrHandleHashingClass *this,bdReference<bdAddrHandle> *param_1)
+bdAddrHandleHashingClass::getHash(bdAddrHandleHashingClass *this,bdReference<bdAddrHandle> *other)
 
 {
   uint uVar1;
   
-  uVar1 = bdEndpoint::getHash(&param_1->m_ptr->m_endpoint);
+  uVar1 = bdEndpoint::getHash(&other->m_ptr->m_endpoint);
   return uVar1;
 }
 

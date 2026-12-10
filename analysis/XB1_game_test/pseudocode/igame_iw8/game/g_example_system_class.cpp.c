@@ -38,10 +38,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140B2AF70  AllocateMemory  (igame_iw8/game/g_example_system_class.cpp:34)
 // global ms_instance register:00000000 HighGlobal GExampleSystemClass * (8)
 
-void __cdecl GExampleSystemClass::AllocateMemory(HunkUser *param_1)
+void __cdecl GExampleSystemClass::AllocateMemory(HunkUser *hunkUser)
 
 {
-  ms_instance = Mem_HunkUser_AllocInternal(param_1,0x10,8,"GExampleSystemClass::AllocateMemory");
+  ms_instance = Mem_HunkUser_AllocInternal(hunkUser,0x10,8,"GExampleSystemClass::AllocateMemory");
   *(undefined8 *)&ms_instance->field_0x8 = 0;
   *(undefined ***)ms_instance = &_vftable_;
   return;
@@ -89,7 +89,7 @@ GExampleSystemClass * __cdecl GExampleSystemClass::GetInstance(void)
 
 // 140B2B0B0  Save  (igame_iw8/game/g_example_system_class.cpp:74)
 
-void __thiscall GExampleSystemClass::Save(GExampleSystemClass *this,MemoryFile *param_1)
+void __thiscall GExampleSystemClass::Save(GExampleSystemClass *this,MemoryFile *memFile)
 
 {
   return;
@@ -98,7 +98,7 @@ void __thiscall GExampleSystemClass::Save(GExampleSystemClass *this,MemoryFile *
 
 // 140B2B0A0  Load  (igame_iw8/game/g_example_system_class.cpp:79)
 
-void __thiscall GExampleSystemClass::Load(GExampleSystemClass *this,MemoryFile *param_1)
+void __thiscall GExampleSystemClass::Load(GExampleSystemClass *this,MemoryFile *memFile)
 
 {
   return;

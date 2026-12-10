@@ -36,25 +36,25 @@ hkpBallAndSocketConstraintData::hkpBallAndSocketConstraintData(hkpBallAndSocketC
 
 void __thiscall
 hkpBallAndSocketConstraintData::setInWorldSpace
-          (hkpBallAndSocketConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3)
+          (hkpBallAndSocketConstraintData *this,hkTransformf *bodyATransform,
+          hkTransformf *bodyBTransform,hkVector4f *pivot)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  auVar3 = vsubps_avx((undefined1  [16])param_3->m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
-  auVar1 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar3,0x72);
-  auVar2 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar3,0x71);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar3,0x74);
+  auVar3 = vsubps_avx((undefined1  [16])pivot->m_quad,
+                      (undefined1  [16])(bodyATransform->m_translation).m_quad);
+  auVar1 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar3,0x72);
+  auVar2 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar3,0x71);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar3,0x74);
   (this->m_atoms).m_pivots.m_translationA.m_quad = (__m128)(auVar1 | auVar2 | auVar3);
-  auVar3 = vsubps_avx((undefined1  [16])param_3->m_quad,
-                      (undefined1  [16])(param_2->m_translation).m_quad);
-  auVar1 = vdpps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar3,0x71);
-  auVar2 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x10,auVar3,0x72);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x20,auVar3,0x74);
+  auVar3 = vsubps_avx((undefined1  [16])pivot->m_quad,
+                      (undefined1  [16])(bodyBTransform->m_translation).m_quad);
+  auVar1 = vdpps_avx(*(undefined1 (*) [16])&bodyBTransform->m_rotation,auVar3,0x71);
+  auVar2 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10,auVar3,0x72);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20,auVar3,0x74);
   (this->m_atoms).m_pivots.m_translationB.m_quad = (__m128)(auVar2 | auVar1 | auVar3);
   return;
 }
@@ -64,16 +64,16 @@ hkpBallAndSocketConstraintData::setInWorldSpace
 
 void __thiscall
 hkpBallAndSocketConstraintData::setInBodySpace
-          (hkpBallAndSocketConstraintData *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkpBallAndSocketConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_atoms).m_pivots.m_translationA.m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (pivotA->m_quad).m128_u64[1];
+  (this->m_atoms).m_pivots.m_translationA.m_quad.m128_u64[0] = (pivotA->m_quad).m128_u64[0];
   (this->m_atoms).m_pivots.m_translationA.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_atoms).m_pivots.m_translationB.m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (pivotB->m_quad).m128_u64[1];
+  (this->m_atoms).m_pivots.m_translationB.m_quad.m128_u64[0] = (pivotB->m_quad).m128_u64[0];
   (this->m_atoms).m_pivots.m_translationB.m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -82,10 +82,11 @@ hkpBallAndSocketConstraintData::setInBodySpace
 // 14309ADF0  setBreachImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ballandsocket/hkpballandsocketconstraintdata.cpp:36)
 
 void __thiscall
-hkpBallAndSocketConstraintData::setBreachImpulse(hkpBallAndSocketConstraintData *this,float param_1)
+hkpBallAndSocketConstraintData::setBreachImpulse
+          (hkpBallAndSocketConstraintData *this,float breachImpulse)
 
 {
-  (this->m_atoms).m_ballSocket.m_breachImpulse = param_1;
+  (this->m_atoms).m_ballSocket.m_breachImpulse = breachImpulse;
   return;
 }
 
@@ -104,11 +105,11 @@ hkpBallAndSocketConstraintData::getBreachImpulse(hkpBallAndSocketConstraintData 
 
 void __thiscall
 hkpBallAndSocketConstraintData::setMaximumLinearImpulse
-          (hkpBallAndSocketConstraintData *this,float param_1)
+          (hkpBallAndSocketConstraintData *this,float maxLinearImpulse)
 
 {
-  (this->m_atoms).m_setupStabilization.m_maxLinImpulse = param_1;
-  (this->m_atoms).m_ballSocket.m_enableLinearImpulseLimit.m_bool = param_1 < 3.40282e+38;
+  (this->m_atoms).m_setupStabilization.m_maxLinImpulse = maxLinearImpulse;
+  (this->m_atoms).m_ballSocket.m_enableLinearImpulseLimit.m_bool = maxLinearImpulse < 3.40282e+38;
   return;
 }
 
@@ -127,10 +128,10 @@ hkpBallAndSocketConstraintData::getMaximumLinearImpulse(hkpBallAndSocketConstrai
 
 void __thiscall
 hkpBallAndSocketConstraintData::setMaximumAngularImpulse
-          (hkpBallAndSocketConstraintData *this,float param_1)
+          (hkpBallAndSocketConstraintData *this,float maxAngularImpulse)
 
 {
-  (this->m_atoms).m_setupStabilization.m_maxAngImpulse = param_1;
+  (this->m_atoms).m_setupStabilization.m_maxAngImpulse = maxAngularImpulse;
   return;
 }
 
@@ -148,10 +149,10 @@ hkpBallAndSocketConstraintData::getMaximumAngularImpulse(hkpBallAndSocketConstra
 // 14309ADD0  setBodyToNotify  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/ballandsocket/hkpballandsocketconstraintdata.cpp:67)
 
 void __thiscall
-hkpBallAndSocketConstraintData::setBodyToNotify(hkpBallAndSocketConstraintData *this,int param_1)
+hkpBallAndSocketConstraintData::setBodyToNotify(hkpBallAndSocketConstraintData *this,int bodyIdx)
 
 {
-  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)param_1 & 0x1f);
+  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)bodyIdx & 0x1f);
   return;
 }
 
@@ -170,10 +171,10 @@ hkpBallAndSocketConstraintData::getNotifiedBodyIndex(hkpBallAndSocketConstraintD
 
 void __thiscall
 hkpBallAndSocketConstraintData::getConstraintInfo
-          (hkpBallAndSocketConstraintData *this,ConstraintInfo *param_1)
+          (hkpBallAndSocketConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x60,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x60,infoOut);
   return;
 }
 
@@ -182,16 +183,17 @@ hkpBallAndSocketConstraintData::getConstraintInfo
 
 void __thiscall
 hkpBallAndSocketConstraintData::getRuntimeInfo
-          (hkpBallAndSocketConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpBallAndSocketConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  if ((param_1.m_bool == '\0') && ((this->m_atoms).m_ballSocket.m_breachImpulse == 3.40282e+38)) {
-    param_2->m_sizeOfExternalRuntime = 0;
-    param_2->m_numSolverResults = 0;
+  if ((wantRuntime.m_bool == '\0') && ((this->m_atoms).m_ballSocket.m_breachImpulse == 3.40282e+38))
+  {
+    infoOut->m_sizeOfExternalRuntime = 0;
+    infoOut->m_numSolverResults = 0;
     return;
   }
-  param_2->m_numSolverResults = 3;
-  param_2->m_sizeOfExternalRuntime = 0x18;
+  infoOut->m_numSolverResults = 3;
+  infoOut->m_sizeOfExternalRuntime = 0x18;
   return;
 }
 
@@ -226,14 +228,14 @@ int __thiscall hkpBallAndSocketConstraintData::getType(hkpBallAndSocketConstrain
 
 void __thiscall
 hkpBallAndSocketConstraintData::setSolvingMethod
-          (hkpBallAndSocketConstraintData *this,SolvingMethod param_1)
+          (hkpBallAndSocketConstraintData *this,SolvingMethod method)
 
 {
-  if (param_1 == METHOD_STABILIZED) {
+  if (method == METHOD_STABILIZED) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\x01';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\0';
   }
-  else if (param_1 == METHOD_OLD) {
+  else if (method == METHOD_OLD) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\0';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\x01';
     return;
@@ -246,14 +248,14 @@ hkpBallAndSocketConstraintData::setSolvingMethod
 
 hkResult __thiscall
 hkpBallAndSocketConstraintData::getInertiaStabilizationFactor
-          (hkpBallAndSocketConstraintData *this,float *param_1)
+          (hkpBallAndSocketConstraintData *this,float *inertiaStabilizationFactorOut)
 
 {
   float *in_R8;
   
   *in_R8 = (this->m_atoms).m_ballSocket.m_inertiaStabilizationFactor;
-  *param_1 = 0.0;
-  return (hkResult)(int)param_1;
+  *inertiaStabilizationFactorOut = 0.0;
+  return (hkResult)(int)inertiaStabilizationFactorOut;
 }
 
 
@@ -261,7 +263,7 @@ hkpBallAndSocketConstraintData::getInertiaStabilizationFactor
 
 hkResult __thiscall
 hkpBallAndSocketConstraintData::setInertiaStabilizationFactor
-          (hkpBallAndSocketConstraintData *this,float param_1)
+          (hkpBallAndSocketConstraintData *this,float inertiaStabilizationFactorIn)
 
 {
   undefined4 *in_RDX;
@@ -286,8 +288,8 @@ hkpBallAndSocketConstraintData::setInertiaStabilizationFactor
 
 void __thiscall
 hkpBallAndSocketConstraintData::getAppliedLinearImpulse
-          (hkpBallAndSocketConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpBallAndSocketConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
@@ -295,10 +297,10 @@ hkpBallAndSocketConstraintData::getAppliedLinearImpulse
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)param_3),0);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 8)),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x10)),0x20);
-  param_4->m_quad = _Var1;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)runtimeIn),0);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 8)),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x10)),0x20);
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -307,8 +309,8 @@ hkpBallAndSocketConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpBallAndSocketConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpBallAndSocketConstraintData *this,hkpConstraintRuntime *param_1,
-          AppliedImpulses *param_2)
+          (hkpBallAndSocketConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -317,13 +319,13 @@ hkpBallAndSocketConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)param_1,param_2,
-             local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)runtime,
+             impulseOut,local_res10,local_res8);
   return;
 }
 

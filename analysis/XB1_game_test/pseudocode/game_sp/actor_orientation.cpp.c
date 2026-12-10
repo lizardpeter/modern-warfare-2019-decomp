@@ -2,21 +2,20 @@
 
 // 140DCD2E0  SetDesiredLookAngles  (game_sp/actor_orientation.cpp:31)
 
-void __cdecl
-AIScriptedInterface::SetDesiredLookAngles(ai_orient_t *param_1,float param_2,float param_3)
+void __cdecl AIScriptedInterface::SetDesiredLookAngles(ai_orient_t *pOrient,float fPitch,float fYaw)
 
 {
   float fVar1;
   
-  if (param_1 == (ai_orient_t *)0x0) {
+  if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(pOrient)","%s");
   }
-  fVar1 = AngleNormalize360(param_2);
-  param_1->fDesiredLookPitch = fVar1;
-  fVar1 = AngleNormalize360(param_3);
-  param_1->fDesiredLookYaw = fVar1;
+  fVar1 = AngleNormalize360(fPitch);
+  pOrient->fDesiredLookPitch = fVar1;
+  fVar1 = AngleNormalize360(fYaw);
+  pOrient->fDesiredLookYaw = fVar1;
   return;
 }
 
@@ -37,54 +36,54 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140DCD250  SetDesiredBodyYaw  (game_sp/actor_orientation.cpp:49)
 
-void __cdecl AIScriptedInterface::SetDesiredBodyYaw(ai_orient_t *param_1,float param_2)
+void __cdecl AIScriptedInterface::SetDesiredBodyYaw(ai_orient_t *pOrient,float fAngle)
 
 {
   float fVar1;
   
-  if (param_1 == (ai_orient_t *)0x0) {
+  if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(pOrient)","%s");
   }
-  fVar1 = AngleNormalize360(param_2);
-  (param_1->vDesiredAngles).v[1] = fVar1;
+  fVar1 = AngleNormalize360(fAngle);
+  (pOrient->vDesiredAngles).v[1] = fVar1;
   return;
 }
 
 
 // 140DCD130  SetDesiredBodyPitch  (game_sp/actor_orientation.cpp:65)
 
-void __cdecl AIScriptedInterface::SetDesiredBodyPitch(ai_orient_t *param_1,float param_2)
+void __cdecl AIScriptedInterface::SetDesiredBodyPitch(ai_orient_t *pOrient,float fAngle)
 
 {
   float fVar1;
   
-  if (param_1 == (ai_orient_t *)0x0) {
+  if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(pOrient)","%s");
   }
-  fVar1 = AngleNormalize360(param_2);
-  (param_1->vDesiredAngles).v[0] = fVar1;
+  fVar1 = AngleNormalize360(fAngle);
+  (pOrient->vDesiredAngles).v[0] = fVar1;
   return;
 }
 
 
 // 140DCD1C0  SetDesiredBodyRoll  (game_sp/actor_orientation.cpp:81)
 
-void __cdecl AIScriptedInterface::SetDesiredBodyRoll(ai_orient_t *param_1,float param_2)
+void __cdecl AIScriptedInterface::SetDesiredBodyRoll(ai_orient_t *pOrient,float fAngle)
 
 {
   float fVar1;
   
-  if (param_1 == (ai_orient_t *)0x0) {
+  if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(pOrient)","%s");
   }
-  fVar1 = AngleNormalize360(param_2);
-  (param_1->vDesiredAngles).v[2] = fVar1;
+  fVar1 = AngleNormalize360(fAngle);
+  (pOrient->vDesiredAngles).v[2] = fVar1;
   return;
 }
 
@@ -113,43 +112,44 @@ void __cdecl AIScriptedInterface::SetDesiredBodyRoll(ai_orient_t *param_1,float 
 
 void __thiscall
 AIScriptedInterface::SetDesiredBodyAngles
-          (AIScriptedInterface *this,ai_orient_t *param_1,vec3_t *param_2,int param_3)
+          (AIScriptedInterface *this,ai_orient_t *pOrient,vec3_t *vDesiredAngles,
+          int bSetBodyPitchAndRoll)
 
 {
   float fVar1;
   float fVar2;
   undefined1 auVar3 [64];
   
-  if (param_1 == (ai_orient_t *)0x0) {
+  if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",100,
                        ASSERT_TYPE_ASSERT,"(pOrient)","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
-    fVar2 = param_2->v[1];
-    if (param_1 == (ai_orient_t *)0x0) {
+  if (((((uint)vDesiredAngles->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)vDesiredAngles->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)vDesiredAngles->v[2] & 0x7f800000) != 0x7f800000)) {
+    fVar2 = vDesiredAngles->v[1];
+    if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x24
                          ,ASSERT_TYPE_ASSERT,"(pOrient)","%s");
     }
-    fVar1 = AngleNormalize360(param_2->v[0]);
-    param_1->fDesiredLookPitch = fVar1;
+    fVar1 = AngleNormalize360(vDesiredAngles->v[0]);
+    pOrient->fDesiredLookPitch = fVar1;
     fVar2 = AngleNormalize360(fVar2);
-    param_1->fDesiredLookYaw = fVar2;
-    fVar2 = AngleNormalize360(param_2->v[1]);
-    (param_1->vDesiredAngles).v[1] = fVar2;
-    if (param_3 == 0) {
+    pOrient->fDesiredLookYaw = fVar2;
+    fVar2 = AngleNormalize360(vDesiredAngles->v[1]);
+    (pOrient->vDesiredAngles).v[1] = fVar2;
+    if (bSetBodyPitchAndRoll == 0) {
       auVar3 = ZEXT1264(ZEXT812(0));
-      SetDesiredBodyPitch(param_1,0.0);
+      SetDesiredBodyPitch(pOrient,0.0);
       fVar2 = auVar3._0_4_;
     }
     else {
-      SetDesiredBodyPitch(param_1,param_2->v[0]);
-      fVar2 = param_2->v[2];
+      SetDesiredBodyPitch(pOrient,vDesiredAngles->v[0]);
+      fVar2 = vDesiredAngles->v[2];
     }
-    SetDesiredBodyRoll(param_1,fVar2);
+    SetDesiredBodyRoll(pOrient,fVar2);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -185,7 +185,7 @@ AIScriptedInterface::SetDesiredBodyAngles
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::SetLookAngles(AIScriptedInterface *this,float param_1,float param_2)
+AIScriptedInterface::SetLookAngles(AIScriptedInterface *this,float fPitch,float fYaw)
 
 {
   ai_scripted_t *paVar1;
@@ -199,9 +199,9 @@ AIScriptedInterface::SetLookAngles(AIScriptedInterface *this,float param_1,float
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  local_48.v[0] = AngleNormalize360(param_1);
+  local_48.v[0] = AngleNormalize360(fPitch);
   *(undefined4 *)&this->m_pAI->_padding_ = local_48.v[0];
-  local_48.v[1] = AngleNormalize360(param_2);
+  local_48.v[1] = AngleNormalize360(fYaw);
   *(undefined4 *)((longlong)&this->m_pAI->_padding_ + 4) = local_48.v[1];
   paVar1 = this->m_pAI;
   local_48.v[2] = 0.0;
@@ -233,7 +233,7 @@ AIScriptedInterface::SetLookAngles(AIScriptedInterface *this,float param_1,float
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::SetBodyAngles(AIScriptedInterface *this,vec3_t *param_1)
+void __thiscall AIScriptedInterface::SetBodyAngles(AIScriptedInterface *this,vec3_t *angles)
 
 {
   longlong lVar1;
@@ -241,18 +241,18 @@ void __thiscall AIScriptedInterface::SetBodyAngles(AIScriptedInterface *this,vec
   float fVar3;
   float fVar4;
   
-  if ((((uint)param_1->v[0] & 0x7f800000) != 0x7f800000) &&
-     (((uint)param_1->v[1] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)param_1->v[2] & 0x7f800000) != 0x7f800000) {
+  if ((((uint)angles->v[0] & 0x7f800000) != 0x7f800000) &&
+     (((uint)angles->v[1] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)angles->v[2] & 0x7f800000) != 0x7f800000) {
       lVar1 = (**(code **)(this->_padding_ + 0x70))(this);
       if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",
                            0x97,ASSERT_TYPE_ASSERT,"(ent)","%s");
       }
-      fVar2 = AngleNormalize360(param_1->v[2]);
-      fVar3 = AngleNormalize360(param_1->v[1]);
-      fVar4 = AngleNormalize360(param_1->v[0]);
+      fVar2 = AngleNormalize360(angles->v[2]);
+      fVar3 = AngleNormalize360(angles->v[1]);
+      fVar4 = AngleNormalize360(angles->v[0]);
       *(float *)(lVar1 + 0x140) = fVar3;
       *(float *)(lVar1 + 0x144) = fVar2;
       *(float *)(lVar1 + 0x13c) = fVar4;
@@ -292,7 +292,8 @@ void __thiscall AIScriptedInterface::SetBodyAngles(AIScriptedInterface *this,vec
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::ForcePitchAndYawDeltas(AIScriptedInterface *this,float param_1,float param_2)
+AIScriptedInterface::ForcePitchAndYawDeltas
+          (AIScriptedInterface *this,float pitchDelta,float yawDelta)
 
 {
   ai_scripted_t *paVar1;
@@ -309,9 +310,9 @@ AIScriptedInterface::ForcePitchAndYawDeltas(AIScriptedInterface *this,float para
   ulonglong local_48;
   
   auVar4._4_60_ = in_register_00001284;
-  auVar4._0_4_ = param_2;
+  auVar4._0_4_ = yawDelta;
   auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_1;
+  auVar5._0_4_ = pitchDelta;
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
   auVar4 = ZEXT1664(auVar4._0_16_);
   auVar5 = ZEXT1664(auVar5._0_16_);
@@ -393,14 +394,14 @@ void __thiscall AIScriptedInterface::UpdateLookAngles(AIScriptedInterface *this)
   paVar3 = this->m_pAI;
   aVar2 = (paVar3->ScriptOrient).eMode;
   fVar1 = *(float *)((longlong)&paVar3->_padding_ + 4);
-  if (level.frameDuration != 0) {
+  if (::level.frameDuration != 0) {
     lVar7 = 0x9a4;
     if (aVar2 == AI_ORIENT_INVALID) {
       lVar7 = 0x98c;
     }
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
-    auVar4 = vcvtdq2ps_avx(ZEXT416((uint)level.frameDuration));
+    auVar4 = vcvtdq2ps_avx(ZEXT416((uint)::level.frameDuration));
     fVar9 = auVar4._0_4_;
     fVar8 = fVar9 * 0.8;
     fVar5 = (*(float *)((longlong)&paVar3->_padding_ + lVar7) - *(float *)&paVar3->_padding_) *
@@ -440,7 +441,7 @@ void __thiscall AIScriptedInterface::UpdateLookAngles(AIScriptedInterface *this)
 
 void __cdecl
 AIScriptedInterface::LerpAnglesWithQuaternions
-          (vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+          (vec3_t *currentAngles,vec3_t *desiredAngles,float lerpSpeed,vec3_t *outAngles)
 
 {
   float fVar1;
@@ -453,20 +454,20 @@ AIScriptedInterface::LerpAnglesWithQuaternions
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_b8;
-  AnglesToQuat(param_1,&local_88);
-  AnglesToQuat(param_2,&local_98);
+  AnglesToQuat(currentAngles,&local_88);
+  AnglesToQuat(desiredAngles,&local_98);
   fVar2 = ABS(local_98.v[0] * local_88.v[0] + local_98.v[1] * local_88.v[1] +
               local_98.v[2] * local_88.v[2] + local_98.v[3] * local_88.v[3]);
-  fVar1 = cosf(param_3);
+  fVar1 = cosf(lerpSpeed);
   if (fVar2 <= fVar1) {
-    QuatLerp(&local_88,&local_98,param_3,&local_78);
+    QuatLerp(&local_88,&local_98,lerpSpeed,&local_78);
     QuatToAxis(&local_78,&local_68);
-    AxisToAngles(&local_68,param_4);
+    AxisToAngles(&local_68,outAngles);
   }
   else {
-    param_4->v[0] = param_2->v[0];
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
+    outAngles->v[0] = desiredAngles->v[0];
+    outAngles->v[1] = desiredAngles->v[1];
+    outAngles->v[2] = desiredAngles->v[2];
   }
   return;
 }
@@ -540,12 +541,12 @@ void __thiscall AIScriptedInterface::UpdateBodyAngle(AIScriptedInterface *this)
     fVar6 = (paVar1->ScriptOrient).vDesiredAngles.v[2];
   }
   *(float *)((longlong)&paVar1->_padding_ + 4) = fVar6;
-  iVar3 = level.frameDuration;
+  iVar3 = ::level.frameDuration;
   lVar2 = paVar1->_padding_;
   local_88.v[0] = *(float *)(lVar2 + 0x13c);
   local_88.v[1] = *(float *)(lVar2 + 0x140);
   local_88.v[2] = *(float *)(lVar2 + 0x144);
-  if (level.frameDuration == 0) {
+  if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
@@ -568,7 +569,7 @@ void __thiscall AIScriptedInterface::UpdateBodyAngle(AIScriptedInterface *this)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",
                            299,ASSERT_TYPE_ASSERT,"(m_pAI->turnRate > 0)","%s");
       }
-      iVar5 = BG_ActorIsProne(&this->m_pAI->ProneInfo,level.time);
+      iVar5 = BG_ActorIsProne(&this->m_pAI->ProneInfo,::level.time);
       if (iVar5 == 0) {
         fVar7 = this->m_pAI->turnRate;
       }
@@ -646,7 +647,7 @@ void __thiscall AIScriptedInterface::UpdateBodyAngle(AIScriptedInterface *this)
 
 bool __thiscall
 AIScriptedInterface::CheckGunBlockedByWallWhileMoving
-          (AIScriptedInterface *this,vec3_t *param_1,vec2_t *param_2)
+          (AIScriptedInterface *this,vec3_t *predictedMovePos,vec2_t *dir)
 
 {
   longlong lVar1;
@@ -691,10 +692,10 @@ AIScriptedInterface::CheckGunBlockedByWallWhileMoving
     stack0xffffffffffffffd0 = 0x4120000000000000;
     (**(code **)(this->_padding_ + 0x88))(this,&local_68);
     local_58.v[2] = local_68.v[2] - 5.0;
-    local_68.v[0] = param_1->v[0];
-    local_68.v[1] = param_1->v[1];
-    local_58.v[0] = param_2->v[0] * 40.0 + local_68.v[0];
-    local_58.v[1] = param_2->v[1] * 40.0 + local_68.v[1];
+    local_68.v[0] = predictedMovePos->v[0];
+    local_68.v[1] = predictedMovePos->v[1];
+    local_58.v[0] = dir->v[0] * 40.0 + local_68.v[0];
+    local_58.v[1] = dir->v[1] * 40.0 + local_68.v[1];
     auVar2 = vmaxss_avx(ZEXT416((uint)vStack_2c.v[2]),ZEXT416((uint)vStack_2c.v[0]));
     vStack_2c.v[2] = (float)auVar2._0_4_;
     iVar9 = PhysicsQuery_LegacySightTrace
@@ -736,7 +737,7 @@ AIScriptedInterface::CheckGunBlockedByWallWhileMoving
 
 void __cdecl
 AIScriptedInterface::GetDesiredLookDirFromMoveAndFacingDir3D
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+          (vec3_t *moveDir,vec3_t *dirToFace,vec3_t *outDesiredDir)
 
 {
   float fVar1;
@@ -756,8 +757,8 @@ AIScriptedInterface::GetDesiredLookDirFromMoveAndFacingDir3D
   undefined1 auVar12 [64];
   
   local_90 = __security_cookie ^ (ulonglong)auStack_c8;
-  fVar1 = vectoyaw((vec2_t *)param_2);
-  fVar2 = vectoyaw((vec2_t *)param_1);
+  fVar1 = vectoyaw((vec2_t *)dirToFace);
+  fVar2 = vectoyaw((vec2_t *)moveDir);
   auVar5 = ZEXT464(0x43340000);
   auVar10 = ZEXT464(0x42b40000);
   auVar9 = ZEXT464(0xc2b40000);
@@ -785,8 +786,8 @@ AIScriptedInterface::GetDesiredLookDirFromMoveAndFacingDir3D
   else {
     auVar8 = ZEXT1664(auVar5._0_16_);
   }
-  fVar1 = vectopitch(param_2);
-  fVar2 = vectopitch(param_1);
+  fVar1 = vectopitch(dirToFace);
+  fVar2 = vectopitch(moveDir);
   fVar1 = (fVar2 - fVar1) * 0.0027777778;
   auVar4._4_8_ = SUB128(ZEXT812(0),4);
   auVar4._0_4_ = fVar1 + 0.5;
@@ -799,10 +800,10 @@ AIScriptedInterface::GetDesiredLookDirFromMoveAndFacingDir3D
     auVar3 = vblendvps_avx(auVar10._0_16_,auVar9._0_16_,auVar3);
     auVar5 = ZEXT1664(auVar3);
   }
-  vectoangles(param_1,&local_a0);
+  vectoangles(moveDir,&local_a0);
   local_a0.v[0] = auVar5._0_4_ + local_a0.v[0];
   local_a0.v[1] = auVar8._0_4_ + local_a0.v[1];
-  AngleVectors(&local_a0,param_3,(vec3_t *)0x0,(vec3_t *)0x0);
+  AngleVectors(&local_a0,outDesiredDir,(vec3_t *)0x0,(vec3_t *)0x0);
   return;
 }
 
@@ -845,7 +846,7 @@ AIScriptedInterface::GetDesiredLookDirFromMoveAndFacingDir3D
 
 void __thiscall
 AIScriptedInterface::FaceVectorSnapToMovementQuadrant3D
-          (AIScriptedInterface *this,ai_orient_t *param_1,vec3_t *param_2,bool param_3)
+          (AIScriptedInterface *this,ai_orient_t *pOrient,vec3_t *lookAtPos,bool enemyVisible)
 
 {
   longlong lVar1;
@@ -948,9 +949,9 @@ LAB_140dcb44c:
         fVar13 = (float)local_170._8_4_ * 15.0 + fVar13;
         fVar7 = (float)local_170._4_4_ * 15.0 + fVar7;
       }
-      fVar5 = param_2->v[0] - fVar5;
-      fVar13 = param_2->v[2] - fVar13;
-      fVar7 = param_2->v[1] - fVar7;
+      fVar5 = lookAtPos->v[0] - fVar5;
+      fVar13 = lookAtPos->v[2] - fVar13;
+      fVar7 = lookAtPos->v[1] - fVar7;
       auVar8 = ZEXT416((uint)SQRT((float)local_170._0_4_ * (float)local_170._0_4_ +
                                   (float)local_170._4_4_ * (float)local_170._4_4_ +
                                   (float)local_170._8_4_ * (float)local_170._8_4_));
@@ -1035,9 +1036,9 @@ LAB_140dcb44c:
       goto LAB_140dcb914;
     }
   }
-  local_138 = param_2->v[2] - fVar6;
-  fStack_13c = param_2->v[1] - fVar7;
-  local_140 = param_2->v[0] - fVar5;
+  local_138 = lookAtPos->v[2] - fVar6;
+  fStack_13c = lookAtPos->v[1] - fVar7;
+  local_140 = lookAtPos->v[0] - fVar5;
 LAB_140dcb914:
   AnglesToAxis((vec3_t *)(this->m_pAI->_padding_ + 0x13c),&local_110);
   GenerateAxisFromForwardVector((vec3_t *)&local_140,&local_110,&local_e8);
@@ -1053,7 +1054,7 @@ LAB_140dcb914:
   auVar9 = vroundss_avx(auVar12,ZEXT416((uint)(local_150.v[2] * 10.0 + fVar19)),1);
   auVar9 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar9._0_4_));
   local_150.v[2] = auVar9._0_4_ * 0.1;
-  if (level.frameDuration == 0) {
+  if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
@@ -1061,8 +1062,8 @@ LAB_140dcb914:
   }
   LerpAnglesWithQuaternions
             ((vec3_t *)(this->m_pAI->_padding_ + 0x13c),&local_150,
-             this->m_pAI->turnRate * 0.008726646 * (float)level.frameDuration,&local_150);
-  (**(code **)(this->_padding_ + 0x440))(this,param_1,&local_150,1);
+             this->m_pAI->turnRate * 0.008726646 * (float)::level.frameDuration,&local_150);
+  (**(code **)(this->_padding_ + 0x440))(this,pOrient,&local_150,1);
   return;
 }
 
@@ -1093,7 +1094,7 @@ LAB_140dcb914:
 
 void __thiscall
 AIScriptedInterface::FaceVectorSnapToMovementQuadrant
-          (AIScriptedInterface *this,ai_orient_t *param_1,vec3_t *param_2,bool param_3)
+          (AIScriptedInterface *this,ai_orient_t *pOrient,vec3_t *lookAtPos,bool enemyVisible)
 
 {
   longlong *plVar1;
@@ -1111,7 +1112,7 @@ AIScriptedInterface::FaceVectorSnapToMovementQuadrant
   cVar3 = (**(code **)(this->_padding_ + 0x18))();
   if ((cVar3 != '\0') && (bVar4 = AICommonInterface::Use3DPathing((AICommonInterface *)this), bVar4)
      ) {
-    FaceVectorSnapToMovementQuadrant3D(this,param_1,param_2,param_3);
+    FaceVectorSnapToMovementQuadrant3D(this,pOrient,lookAtPos,enemyVisible);
     return;
   }
   bVar4 = AICommonInterface::HasPath((AICommonInterface *)this);
@@ -1124,22 +1125,22 @@ AIScriptedInterface::FaceVectorSnapToMovementQuadrant
   }
   if (cVar3 == '\0') {
     lVar2 = this->m_pAI->_padding_;
-    local_68.v[0] = param_2->v[0] - *(float *)(lVar2 + 0x130);
-    local_68.v[1] = param_2->v[1] - *(float *)(lVar2 + 0x134);
-    local_68.v[2] = param_2->v[2] - *(float *)(lVar2 + 0x138);
+    local_68.v[0] = lookAtPos->v[0] - *(float *)(lVar2 + 0x130);
+    local_68.v[1] = lookAtPos->v[1] - *(float *)(lVar2 + 0x134);
+    local_68.v[2] = lookAtPos->v[2] - *(float *)(lVar2 + 0x138);
     vectoangles(&local_68,&local_58);
   }
   else {
     GetPathLookaheadDir(this,&local_48);
     (**(code **)(this->_padding_ + 0x518))(this,&local_48,local_38);
     lVar2 = this->m_pAI->_padding_;
-    local_68.v[0] = param_2->v[0] - *(float *)(lVar2 + 0x130);
-    local_68.v[1] = param_2->v[1] - *(float *)(lVar2 + 0x134);
-    local_68.v[2] = param_2->v[2] - *(float *)(lVar2 + 0x138);
+    local_68.v[0] = lookAtPos->v[0] - *(float *)(lVar2 + 0x130);
+    local_68.v[1] = lookAtPos->v[1] - *(float *)(lVar2 + 0x134);
+    local_68.v[2] = lookAtPos->v[2] - *(float *)(lVar2 + 0x138);
     vectoangles(&local_68,&local_58);
     AdjustFacingForStrafe(this,&local_58);
   }
-  (**(code **)(this->_padding_ + 0x440))(this,param_1,&local_58,0);
+  (**(code **)(this->_padding_ + 0x440))(this,pOrient,&local_58,0);
   return;
 }
 
@@ -1257,7 +1258,7 @@ bool __thiscall AIScriptedInterface::ShouldFaceGoalNode(AIScriptedInterface *thi
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::FaceVector(AIScriptedInterface *this,ai_orient_t *param_1,vec3_t *param_2)
+AIScriptedInterface::FaceVector(AIScriptedInterface *this,ai_orient_t *pOrient,vec3_t *v)
 
 {
   longlong lVar1;
@@ -1270,26 +1271,26 @@ AIScriptedInterface::FaceVector(AIScriptedInterface *this,ai_orient_t *param_1,v
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (((param_2->v[0] == 0.0) && (param_2->v[1] == 0.0)) && (param_2->v[2] == 0.0)) {
+  if (((v->v[0] == 0.0) && (v->v[1] == 0.0)) && (v->v[2] == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x28f,
                        ASSERT_TYPE_ASSERT,"(v[0] || v[1] || v[2])","%s");
   }
-  if ((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-     (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000) {
+  if ((((uint)v->v[0] & 0x7f800000) != 0x7f800000) && (((uint)v->v[1] & 0x7f800000) != 0x7f800000))
+  {
+    if (((uint)v->v[2] & 0x7f800000) != 0x7f800000) {
       cVar2 = (**(code **)(this->_padding_ + 0x18))(this);
       if (cVar2 == '\0') {
-        vectoangles(param_2,&local_80);
+        vectoangles(v,&local_80);
       }
       else {
         AnglesToAxis((vec3_t *)(this->m_pAI->_padding_ + 0x13c),&local_70);
-        GenerateAxisFromForwardVector(param_2,&local_70,&local_48);
+        GenerateAxisFromForwardVector(v,&local_70,&local_48);
         AxisToAngles(&local_48,&local_80);
       }
       lVar1 = this->_padding_;
       uVar3 = (**(code **)(lVar1 + 0x18))(this);
-      (**(code **)(lVar1 + 0x440))(this,param_1,&local_80,uVar3);
+      (**(code **)(lVar1 + 0x440))(this,pOrient,&local_80,uVar3);
       return;
     }
   }
@@ -1324,7 +1325,7 @@ AIScriptedInterface::FaceVector(AIScriptedInterface *this,ai_orient_t *param_1,v
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::FaceGoalNode(AIScriptedInterface *this,ai_orient_t *param_1)
+void __thiscall AIScriptedInterface::FaceGoalNode(AIScriptedInterface *this,ai_orient_t *pOrient)
 
 {
   pathnode_t *this_00;
@@ -1371,7 +1372,7 @@ void __thiscall AIScriptedInterface::FaceGoalNode(AIScriptedInterface *this,ai_o
     }
     lVar1 = this->_padding_;
     uVar3 = (**(code **)(lVar1 + 0x18))(this);
-    (**(code **)(lVar1 + 0x440))(this,param_1,&local_c8,uVar3);
+    (**(code **)(lVar1 + 0x440))(this,pOrient,&local_c8,uVar3);
   }
   return;
 }
@@ -1401,7 +1402,7 @@ void __thiscall AIScriptedInterface::FaceGoalNode(AIScriptedInterface *this,ai_o
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::FaceMotion(AIScriptedInterface *this,ai_orient_t *param_1)
+void __thiscall AIScriptedInterface::FaceMotion(AIScriptedInterface *this,ai_orient_t *pOrient)
 
 {
   ai_scripted_t *paVar1;
@@ -1475,7 +1476,7 @@ LAB_140dcab9e:
           local_f0.v[0] = local_f0.v[0] * fVar9;
           local_f0.v[2] = local_f0.v[2] * fVar9;
           local_f0.v[1] = local_f0.v[1] * fVar9;
-          AngleVectors(&param_1->vDesiredAngles,&local_d0,(vec3_t *)0x0,(vec3_t *)0x0);
+          AngleVectors(&pOrient->vDesiredAngles,&local_d0,(vec3_t *)0x0,(vec3_t *)0x0);
           fVar9 = local_d0.v[1] * local_f0.v[1] + local_d0.v[0] * local_f0.v[0] +
                   local_d0.v[2] * local_f0.v[2];
         }
@@ -1488,7 +1489,7 @@ LAB_140dcada1:
           fVar9 = auVar14._0_4_ / auVar11._0_4_;
           local_f0.v[0] = local_f0.v[0] * fVar9;
           local_f0.v[1] = local_f0.v[1] * fVar9;
-          YawVectors((param_1->vDesiredAngles).v[1],&local_d0,(vec3_t *)0x0);
+          YawVectors((pOrient->vDesiredAngles).v[1],&local_d0,(vec3_t *)0x0);
           fVar9 = local_d0.v[1] * local_f0.v[1] + local_d0.v[0] * local_f0.v[0];
         }
         if (0.9 <= fVar9) goto LAB_140dcae20;
@@ -1500,7 +1501,7 @@ LAB_140dcada1:
         if (25.0 < ABS((fVar9 - auVar14._0_4_) * 360.0)) {
           *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 2) = 0;
           AdjustFacingForStrafe(this,&local_e0);
-          (**(code **)(this->_padding_ + 0x440))(this,param_1,&local_e0,0);
+          (**(code **)(this->_padding_ + 0x440))(this,pOrient,&local_e0,0);
           return;
         }
       }
@@ -1563,7 +1564,7 @@ LAB_140dcae20:
   uVar5 = (**(code **)(lVar7 + 0x18))(this);
   pvVar8 = &local_c0;
 LAB_140dcafbc:
-  (**(code **)(lVar7 + 0x440))(this,param_1,pvVar8,uVar5);
+  (**(code **)(lVar7 + 0x440))(this,pOrient,pvVar8,uVar5);
   return;
 }
 
@@ -1595,11 +1596,11 @@ LAB_140dcafbc:
 void __thiscall AIScriptedInterface::SetAnglesToLikelyEnemyPath(AIScriptedInterface *this)
 
 {
-  vec3_t *pvVar1;
-  ai_scripted_t *paVar2;
-  longlong lVar3;
-  bool bVar4;
-  char cVar5;
+  vec3_t *angles;
+  ai_scripted_t *paVar1;
+  longlong lVar2;
+  bool bVar3;
+  char cVar4;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   tmat33_t<vec3_t> local_68;
@@ -1612,32 +1613,32 @@ void __thiscall AIScriptedInterface::SetAnglesToLikelyEnemyPath(AIScriptedInterf
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x33e,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  bVar4 = tacpoint_ref_t::IsDefined((tacpoint_ref_t *)&this->m_pAI->_padding_);
-  if (!bVar4) {
+  bVar3 = tacpoint_ref_t::IsDefined((tacpoint_ref_t *)&this->m_pAI->_padding_);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x33f,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sight.faceLikelyEnemyTacPoint.IsDefined())","%s")
     ;
   }
-  paVar2 = this->m_pAI;
-  lVar3 = paVar2->_padding_;
-  local_78.v[0] = *(float *)((longlong)&paVar2->_padding_ + 4) - *(float *)(lVar3 + 0x130);
-  local_78.v[1] = *(float *)&paVar2->_padding_ - *(float *)(lVar3 + 0x134);
-  local_78.v[2] = *(float *)((longlong)&paVar2->_padding_ + 4) - *(float *)(lVar3 + 0x138);
-  cVar5 = (**(code **)(this->_padding_ + 0x18))(this);
-  if ((cVar5 == '\0') ||
+  paVar1 = this->m_pAI;
+  lVar2 = paVar1->_padding_;
+  local_78.v[0] = *(float *)((longlong)&paVar1->_padding_ + 4) - *(float *)(lVar2 + 0x130);
+  local_78.v[1] = *(float *)&paVar1->_padding_ - *(float *)(lVar2 + 0x134);
+  local_78.v[2] = *(float *)((longlong)&paVar1->_padding_ + 4) - *(float *)(lVar2 + 0x138);
+  cVar4 = (**(code **)(this->_padding_ + 0x18))(this);
+  if ((cVar4 == '\0') ||
      (local_78.v[1] * local_78.v[1] + local_78.v[0] * local_78.v[0] + local_78.v[2] * local_78.v[2]
       < 1.0)) {
-    paVar2 = this->m_pAI;
-    pvVar1 = (vec3_t *)((longlong)&paVar2->_padding_ + 4);
+    paVar1 = this->m_pAI;
+    angles = (vec3_t *)((longlong)&paVar1->_padding_ + 4);
     if (local_78.v[1] * local_78.v[1] + local_78.v[0] * local_78.v[0] < 1.0) {
-      lVar3 = paVar2->_padding_;
-      pvVar1->v[0] = *(float *)(lVar3 + 0x13c);
-      *(undefined4 *)&paVar2->_padding_ = *(undefined4 *)(lVar3 + 0x140);
-      *(undefined4 *)((longlong)&paVar2->_padding_ + 4) = *(undefined4 *)(lVar3 + 0x144);
+      lVar2 = paVar1->_padding_;
+      angles->v[0] = *(float *)(lVar2 + 0x13c);
+      *(undefined4 *)&paVar1->_padding_ = *(undefined4 *)(lVar2 + 0x140);
+      *(undefined4 *)((longlong)&paVar1->_padding_ + 4) = *(undefined4 *)(lVar2 + 0x144);
     }
     else {
-      vectoangles(&local_78,pvVar1);
+      vectoangles(&local_78,angles);
     }
   }
   else {
@@ -1701,10 +1702,10 @@ bool __thiscall AIScriptedInterface::GetAnglesToLikelyEnemyPath(AIScriptedInterf
   int iVar9;
   ai_scripted_t *paVar10;
   tacpoint_t *ptVar11;
-  tacpoint_t *ptVar12;
-  sentient_s *psVar13;
-  int iVar14;
-  int iVar15;
+  tacpoint_t *pPoint1;
+  sentient_s *pOtherGuy;
+  int iVar12;
+  int iVar13;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
@@ -1720,53 +1721,53 @@ bool __thiscall AIScriptedInterface::GetAnglesToLikelyEnemyPath(AIScriptedInterf
     if (bVar8) {
       bVar8 = HadPath(this);
       if (!bVar8) {
-        iVar14 = level.time + 0xfa;
+        iVar12 = ::level.time + 0xfa;
         paVar10 = this->m_pAI;
-        if (level.time + 500 < *(int *)((longlong)&paVar10->_padding_ + 4)) {
-          *(int *)((longlong)&paVar10->_padding_ + 4) = level.time + 500;
+        if (::level.time + 500 < *(int *)((longlong)&paVar10->_padding_ + 4)) {
+          *(int *)((longlong)&paVar10->_padding_ + 4) = ::level.time + 500;
           paVar10 = this->m_pAI;
         }
-        if (iVar14 < (int)paVar10->_padding_) {
-          *(int *)((longlong)&paVar10->_padding_ + 4) = iVar14;
+        if (iVar12 < (int)paVar10->_padding_) {
+          *(int *)((longlong)&paVar10->_padding_ + 4) = iVar12;
         }
       }
-      iVar15 = 0xfa;
-      iVar14 = 500;
+      iVar13 = 0xfa;
+      iVar12 = 500;
     }
     else {
-      iVar15 = 500;
-      iVar14 = 3000;
+      iVar13 = 500;
+      iVar12 = 3000;
     }
     bVar8 = tacpoint_ref_t::IsDefined((tacpoint_ref_t *)&this->m_pAI->_padding_);
     paVar10 = this->m_pAI;
     if (bVar8) {
-      if (level.time < (int)paVar10->_padding_) {
+      if (::level.time < (int)paVar10->_padding_) {
         return true;
       }
-      if (level.time < *(int *)((longlong)&paVar10->_padding_ + 4)) {
+      if (::level.time < *(int *)((longlong)&paVar10->_padding_ + 4)) {
         ptVar11 = tacpoint_ref_t::GetPoint((tacpoint_ref_t *)&paVar10->_padding_);
-        ptVar12 = Sentient_NearestTacPoint((sentient_s *)this->m_pAI->_padding_);
-        if ((ptVar12 != (tacpoint_t *)0x0) && (bVar8 = TacVisGraph_HasVis(ptVar12,ptVar11), bVar8))
+        pPoint1 = Sentient_NearestTacPoint((sentient_s *)this->m_pAI->_padding_);
+        if ((pPoint1 != (tacpoint_t *)0x0) && (bVar8 = TacVisGraph_HasVis(pPoint1,ptVar11), bVar8))
         {
           SetAnglesToLikelyEnemyPath(this);
-          *(int *)&this->m_pAI->_padding_ = level.time + iVar15;
+          *(int *)&this->m_pAI->_padding_ = ::level.time + iVar13;
           return true;
         }
       }
       paVar10 = this->m_pAI;
     }
-    else if (level.time < *(int *)((longlong)&paVar10->_padding_ + 4)) {
+    else if (::level.time < *(int *)((longlong)&paVar10->_padding_ + 4)) {
       return false;
     }
     tacpoint_ref_t::SetPoint((tacpoint_ref_t *)&paVar10->_padding_,(tacpoint_t *)0x0);
-    psVar13 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-    if ((psVar13 == (sentient_s *)0x0) || (iVar9 = G_EntIsLinked(psVar13->ent), iVar9 != 0)) {
-      iVar14 = level.time + iVar15;
+    pOtherGuy = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+    if ((pOtherGuy == (sentient_s *)0x0) || (iVar9 = G_EntIsLinked(pOtherGuy->ent), iVar9 != 0)) {
+      iVar12 = ::level.time + iVar13;
     }
     else {
-      lVar1 = ((longlong)psVar13 - (longlong)level.sentients) +
+      lVar1 = ((longlong)pOtherGuy - (longlong)::level.sentients) +
               SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                     SEXT816((longlong)psVar13 - (longlong)level.sentients),8);
+                     SEXT816((longlong)pOtherGuy - (longlong)::level.sentients),8);
       lVar2 = this->m_pAI->_padding_;
       bVar8 = AICommonInterface::NearClaimNode((AICommonInterface *)this,15.0);
       if (bVar8) {
@@ -1787,27 +1788,27 @@ bool __thiscall AIScriptedInterface::GetAnglesToLikelyEnemyPath(AIScriptedInterf
         local_38.v[1] = *(float *)(lVar3 + 0x134);
         local_38.v[2] = *(float *)(lVar3 + 0x138);
       }
-      pgVar4 = psVar13->ent;
+      pgVar4 = pOtherGuy->ent;
       fVar5 = (pgVar4->r).currentOrigin.v[0] - local_38.v[0];
       fVar6 = (pgVar4->r).currentOrigin.v[1] - local_38.v[1];
       fVar7 = (pgVar4->r).currentOrigin.v[2] - local_38.v[2];
       if (fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7 <= 262144.0) {
         ptVar11 = Sentient_FindLastTacPointOnPathWithVis
-                            ((sentient_s *)this->m_pAI->_padding_,psVar13,
+                            ((sentient_s *)this->m_pAI->_padding_,pOtherGuy,
                              (sentient_info_t *)(((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0x40 + lVar2),
                              &local_38,(vec3_t *)((longlong)&this->m_pAI->_padding_ + 4));
         tacpoint_ref_t::SetPoint((tacpoint_ref_t *)&this->m_pAI->_padding_,ptVar11);
         bVar8 = tacpoint_ref_t::IsDefined((tacpoint_ref_t *)&this->m_pAI->_padding_);
         if (bVar8) {
           SetAnglesToLikelyEnemyPath(this);
-          *(int *)((longlong)&this->m_pAI->_padding_ + 4) = level.time + iVar14;
-          *(int *)&this->m_pAI->_padding_ = level.time + iVar15;
+          *(int *)((longlong)&this->m_pAI->_padding_ + 4) = ::level.time + iVar12;
+          *(int *)&this->m_pAI->_padding_ = ::level.time + iVar13;
           return true;
         }
       }
-      iVar14 = level.time + iVar14;
+      iVar12 = ::level.time + iVar12;
     }
-    *(int *)((longlong)&this->m_pAI->_padding_ + 4) = iVar14;
+    *(int *)((longlong)&this->m_pAI->_padding_ + 4) = iVar12;
     *(undefined4 *)&this->m_pAI->_padding_ = *(undefined4 *)((longlong)&this->m_pAI->_padding_ + 4);
     return false;
   }
@@ -1854,12 +1855,12 @@ bool __thiscall AIScriptedInterface::GetAnglesToLikelyEnemyPath(AIScriptedInterf
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::FaceLikelyEnemyPath(AIScriptedInterface *this,ai_orient_t *param_1)
+AIScriptedInterface::FaceLikelyEnemyPath(AIScriptedInterface *this,ai_orient_t *pOrient)
 
 {
   longlong lVar1;
   ai_scripted_t *paVar2;
-  pathnode_t *this_00;
+  pathnode_t *node;
   bool bVar3;
   char cVar4;
   undefined1 uVar5;
@@ -1870,7 +1871,7 @@ AIScriptedInterface::FaceLikelyEnemyPath(AIScriptedInterface *this,ai_orient_t *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  if (level.time < (int)this->m_pAI->_padding_) {
+  if (::level.time < (int)this->m_pAI->_padding_) {
     lVar1 = this->m_pAI->_padding_;
     local_28.v[0] = *(float *)(lVar1 + 0x13c);
     local_28.v[1] = *(float *)(lVar1 + 0x140);
@@ -1887,21 +1888,21 @@ AIScriptedInterface::FaceLikelyEnemyPath(AIScriptedInterface *this,ai_orient_t *
       AdjustFacingForStrafe(this,&local_38);
     }
     else {
-      this_00 = *(pathnode_t **)(paVar2->_padding_ + 0x70);
-      if (this_00 == (pathnode_t *)0x0) {
+      node = *(pathnode_t **)(paVar2->_padding_ + 0x70);
+      if (node == (pathnode_t *)0x0) {
         return;
       }
-      if (((this_00->constant).spawnflags & 0x8000) == 0) {
+      if (((node->constant).spawnflags & 0x8000) == 0) {
         return;
       }
       bVar3 = AICommonInterface::PointNearNode
-                        ((AICommonInterface *)this,(vec3_t *)(paVar2->_padding_ + 0x130),this_00);
+                        ((AICommonInterface *)this,(vec3_t *)(paVar2->_padding_ + 0x130),node);
       if (!bVar3) {
         return;
       }
       cVar4 = (**(code **)(this->_padding_ + 0x18))(this);
-      if ((cVar4 == '\0') || (iVar6 = Path_NodeIgnoresAngles(this_00), iVar6 == 0)) {
-        pathnode_t::GetAngles(this_00,&local_38);
+      if ((cVar4 == '\0') || (iVar6 = Path_NodeIgnoresAngles(node), iVar6 == 0)) {
+        pathnode_t::GetAngles(node,&local_38);
       }
       else {
         lVar1 = this->m_pAI->_padding_;
@@ -1912,7 +1913,7 @@ AIScriptedInterface::FaceLikelyEnemyPath(AIScriptedInterface *this,ai_orient_t *
     }
     lVar1 = this->_padding_;
     uVar5 = (**(code **)(lVar1 + 0x18))(this);
-    (**(code **)(lVar1 + 0x440))(this,param_1,&local_38,uVar5);
+    (**(code **)(lVar1 + 0x440))(this,pOrient,&local_38,uVar5);
   }
   return;
 }
@@ -1943,23 +1944,23 @@ AIScriptedInterface::FaceLikelyEnemyPath(AIScriptedInterface *this,ai_orient_t *
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::AdjustFacingForStrafe(AIScriptedInterface *this,vec3_t *param_1)
+AIScriptedInterface::AdjustFacingForStrafe(AIScriptedInterface *this,vec3_t *desiredAngles)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *vec;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  ai_scripted_t *paVar4;
-  longlong *plVar5;
-  longlong lVar6;
+  ai_scripted_t *paVar3;
+  longlong *plVar4;
+  longlong lVar5;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  float fVar9;
+  float fVar8;
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar13 [64];
   undefined1 auStack_a8 [32];
   undefined1 local_88;
   undefined8 local_78;
@@ -1974,69 +1975,69 @@ AIScriptedInterface::AdjustFacingForStrafe(AIScriptedInterface *this,vec3_t *par
   
   local_78 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStack_a8;
-  paVar4 = this->m_pAI;
-  if (paVar4->eAnimMode == AI_ANIM_MOVE_CODE) {
-    pvVar1 = &(paVar4->Physics).vWishDelta;
-    fVar9 = (paVar4->Physics).vWishDelta.v[1];
-    fVar2 = pvVar1->v[0];
-    fVar3 = (paVar4->Physics).vWishDelta.v[2];
-    if (fVar2 * fVar2 + fVar9 * fVar9 + fVar3 * fVar3 < 0.001) {
+  paVar3 = this->m_pAI;
+  if (paVar3->eAnimMode == AI_ANIM_MOVE_CODE) {
+    vec = &(paVar3->Physics).vWishDelta;
+    fVar8 = (paVar3->Physics).vWishDelta.v[1];
+    fVar1 = vec->v[0];
+    fVar2 = (paVar3->Physics).vWishDelta.v[2];
+    if (fVar1 * fVar1 + fVar8 * fVar8 + fVar2 * fVar2 < 0.001) {
       return;
     }
-    fVar9 = vectoyaw((vec2_t *)pvVar1);
+    fVar8 = vectoyaw((vec2_t *)vec);
   }
   else {
-    fVar9 = (paVar4->Physics).vWishDelta.v[1];
-    fVar2 = (paVar4->Physics).vWishDelta.v[0];
-    fVar3 = (paVar4->Physics).vWishDelta.v[2];
-    auVar7 = vmaxss_avx(ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar9 * fVar9 + fVar3 * fVar3)),
+    fVar8 = (paVar3->Physics).vWishDelta.v[1];
+    fVar1 = (paVar3->Physics).vWishDelta.v[0];
+    fVar2 = (paVar3->Physics).vWishDelta.v[2];
+    auVar6 = vmaxss_avx(ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar8 * fVar8 + fVar2 * fVar2)),
                         ZEXT416(0x3f800000));
-    auVar14 = ZEXT1664(auVar7);
+    auVar13 = ZEXT1664(auVar6);
     bfx::AreaHandle::AreaHandle(&local_4c);
     bfx::LinkHandle::LinkHandle(&local_3c);
-    plVar5 = (longlong *)this->m_pAI->_padding_;
+    plVar4 = (longlong *)this->m_pAI->_padding_;
     local_88 = 0;
-    (**(code **)(*plVar5 + 0x1a0))(plVar5,auVar14._0_8_,1,&local_60);
-    lVar6 = this->m_pAI->_padding_;
-    local_70.v[0] = local_60 - *(float *)(lVar6 + 0x130);
-    local_70.v[1] = local_5c - *(float *)(lVar6 + 0x134);
-    local_68 = local_58 - *(float *)(lVar6 + 0x138);
-    fVar9 = vectoyaw(&local_70);
+    (**(code **)(*plVar4 + 0x1a0))(plVar4,auVar13._0_8_,1,&local_60);
+    lVar5 = this->m_pAI->_padding_;
+    local_70.v[0] = local_60 - *(float *)(lVar5 + 0x130);
+    local_70.v[1] = local_5c - *(float *)(lVar5 + 0x134);
+    local_68 = local_58 - *(float *)(lVar5 + 0x138);
+    fVar8 = vectoyaw(&local_70);
     bfx::LinkHandle::~LinkHandle(&local_3c);
     bfx::AreaHandle::~AreaHandle(&local_4c);
   }
-  paVar4 = this->m_pAI;
-  if (paVar4->bPredictedFaceMotionChanged == false) {
-    fVar2 = ((fVar9 - param_1->v[1]) - (paVar4->animData).strafeBlendYaw) * 0.0027777778;
-    auVar13._0_12_ = ZEXT812(0);
-    auVar13._12_4_ = 0;
-    auVar7._8_8_ = 0;
-    auVar7._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar10._4_12_ = SUB1612(auVar7 << 0x40,4);
-    auVar10._0_4_ = fVar2 + 0.5;
-    auVar7 = vroundss_avx(auVar13,auVar10,1);
-    fVar2 = (fVar2 - auVar7._0_4_) * 360.0;
-    if ((ABS(fVar2) <= 45.0) || (paVar4->bStrafeReverse != false)) {
-      fVar9 = (fVar9 - param_1->v[1]) * 0.0027777778;
-      auVar8._8_8_ = 0;
-      auVar8._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar11._4_12_ = SUB1612(auVar8 << 0x40,4);
-      auVar11._0_4_ = fVar9 + 0.5;
-      auVar7 = vroundss_avx(auVar13,auVar11,1);
-      (paVar4->animData).strafeBlendYaw = (fVar9 - auVar7._0_4_) * 360.0;
+  paVar3 = this->m_pAI;
+  if (paVar3->bPredictedFaceMotionChanged == false) {
+    fVar1 = ((fVar8 - desiredAngles->v[1]) - (paVar3->animData).strafeBlendYaw) * 0.0027777778;
+    auVar12._0_12_ = ZEXT812(0);
+    auVar12._12_4_ = 0;
+    auVar6._8_8_ = 0;
+    auVar6._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+    auVar9._4_12_ = SUB1612(auVar6 << 0x40,4);
+    auVar9._0_4_ = fVar1 + 0.5;
+    auVar6 = vroundss_avx(auVar12,auVar9,1);
+    fVar1 = (fVar1 - auVar6._0_4_) * 360.0;
+    if ((ABS(fVar1) <= 45.0) || (paVar3->bStrafeReverse != false)) {
+      fVar8 = (fVar8 - desiredAngles->v[1]) * 0.0027777778;
+      auVar7._8_8_ = 0;
+      auVar7._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+      auVar10._4_12_ = SUB1612(auVar7 << 0x40,4);
+      auVar10._0_4_ = fVar8 + 0.5;
+      auVar6 = vroundss_avx(auVar12,auVar10,1);
+      (paVar3->animData).strafeBlendYaw = (fVar8 - auVar6._0_4_) * 360.0;
     }
     else {
-      fVar9 = I_fclamp(fVar2,-45.0,45.0);
-      (this->m_pAI->animData).strafeBlendYaw = fVar9 + (this->m_pAI->animData).strafeBlendYaw;
+      fVar8 = I_fclamp(fVar1,-45.0,45.0);
+      (this->m_pAI->animData).strafeBlendYaw = fVar8 + (this->m_pAI->animData).strafeBlendYaw;
     }
   }
   else {
-    fVar9 = (fVar9 - *(float *)(paVar4->_padding_ + 0x140)) * 0.0027777778;
-    auVar12._4_8_ = SUB128(ZEXT812(0),4);
-    auVar12._0_4_ = fVar9 + 0.5;
-    auVar12._12_4_ = 0;
-    auVar7 = vroundss_avx(ZEXT816(0),auVar12,1);
-    (paVar4->animData).strafeBlendYaw = (fVar9 - auVar7._0_4_) * 360.0;
+    fVar8 = (fVar8 - *(float *)(paVar3->_padding_ + 0x140)) * 0.0027777778;
+    auVar11._4_8_ = SUB128(ZEXT812(0),4);
+    auVar11._0_4_ = fVar8 + 0.5;
+    auVar11._12_4_ = 0;
+    auVar6 = vroundss_avx(ZEXT816(0),auVar11,1);
+    (paVar3->animData).strafeBlendYaw = (fVar8 - auVar6._0_4_) * 360.0;
   }
   return;
 }
@@ -2044,7 +2045,7 @@ AIScriptedInterface::AdjustFacingForStrafe(AIScriptedInterface *this,vec3_t *par
 
 // 140DCC7A0  GetMinDistToFaceMotion  (game_sp/actor_orientation.cpp:1071)
 
-float __cdecl GetMinDistToFaceMotion(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+float __cdecl GetMinDistToFaceMotion(vec3_t *lookaheadDir,vec3_t *forwardDir,vec3_t *pathDir)
 
 {
   float fVar1;
@@ -2060,11 +2061,11 @@ float __cdecl GetMinDistToFaceMotion(vec3_t *param_1,vec3_t *param_2,vec3_t *par
   float fVar11;
   undefined1 auVar12 [16];
   
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[0];
-  fVar3 = param_3->v[1];
-  fVar4 = param_1->v[1];
-  fVar5 = param_1->v[0];
+  fVar1 = forwardDir->v[1];
+  fVar2 = forwardDir->v[0];
+  fVar3 = pathDir->v[1];
+  fVar4 = lookaheadDir->v[1];
+  fVar5 = lookaheadDir->v[0];
   auVar9 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4));
   auVar10 = SUB6416(ZEXT464(0x80000000),0);
   auVar7 = vcmpss_avx(auVar9,auVar10,2);
@@ -2076,7 +2077,7 @@ float __cdecl GetMinDistToFaceMotion(vec3_t *param_1,vec3_t *param_2,vec3_t *par
   auVar7 = vblendvps_avx(auVar9,auVar12,auVar7);
   fVar8 = 1.0 / auVar7._0_4_;
   fVar2 = fVar2 * fVar8;
-  fVar6 = param_3->v[0];
+  fVar6 = pathDir->v[0];
   fVar1 = fVar1 * fVar8;
   auVar9 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar3 * fVar3));
   auVar7 = vcmpss_avx(auVar9,auVar10,2);
@@ -2129,7 +2130,7 @@ float __cdecl GetMinDistToFaceMotion(vec3_t *param_1,vec3_t *param_2,vec3_t *par
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::FaceEnemy(AIScriptedInterface *this,ai_orient_t *param_1)
+void __thiscall AIScriptedInterface::FaceEnemy(AIScriptedInterface *this,ai_orient_t *pOrient)
 
 {
   longlong *plVar1;
@@ -2143,15 +2144,15 @@ void __thiscall AIScriptedInterface::FaceEnemy(AIScriptedInterface *this,ai_orie
   sentient_s *psVar9;
   vec3_t *pvVar10;
   ai_scripted_t *paVar11;
-  sentient_info_t *psVar12;
-  undefined8 uVar13;
+  sentient_info_t *pInfo;
+  undefined8 uVar12;
   undefined1 extraout_var [60];
+  float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
+  undefined1 auVar15 [16];
+  float fVar16;
   float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  undefined1 auVar18 [64];
   undefined1 auStackY_178 [32];
   vec3_t local_148;
   vec3_t local_138;
@@ -2171,7 +2172,7 @@ void __thiscall AIScriptedInterface::FaceEnemy(AIScriptedInterface *this,ai_orie
   
   local_128 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_178;
-  uVar13 = 1;
+  uVar12 = 1;
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x450,
@@ -2193,31 +2194,31 @@ void __thiscall AIScriptedInterface::FaceEnemy(AIScriptedInterface *this,ai_orie
                        ASSERT_TYPE_ASSERT,"( m_pAI->pNavigator )","%s");
   }
   pgVar8 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-  *(int *)&this->m_pAI->_padding_ = level.time;
-  if (((param_1->eMode == AI_ORIENT_TO_ENEMY) && (pgVar8 != (gentity_s *)0x0)) &&
+  *(int *)&this->m_pAI->_padding_ = ::level.time;
+  if (((pOrient->eMode == AI_ORIENT_TO_ENEMY) && (pgVar8 != (gentity_s *)0x0)) &&
      (((this->m_pAI->blackboard).m_bMeleeChargeRequested != false ||
       (((this->m_pAI->blackboard).m_bMeleeRequested != false ||
        (cVar4 = (**(code **)(this->_padding_ + 0x4a8))(this), cVar4 != '\0')))))) {
     local_100.v[0] = (pgVar8->r).currentOrigin.v[0];
     local_100.v[1] = (pgVar8->r).currentOrigin.v[1];
     local_100.v[2] = (pgVar8->r).currentOrigin.v[2];
-    uVar13 = 1;
+    uVar12 = 1;
   }
   else {
     bVar5 = ShouldFaceGoalNode(this);
     if (bVar5) {
-      FaceGoalNode(this,param_1);
-      local_110.v[0] = (param_1->vDesiredAngles).v[0];
-      local_110.v[1] = (param_1->vDesiredAngles).v[1];
-      local_110.v[2] = (param_1->vDesiredAngles).v[2];
+      FaceGoalNode(this,pOrient);
+      local_110.v[0] = (pOrient->vDesiredAngles).v[0];
+      local_110.v[1] = (pOrient->vDesiredAngles).v[1];
+      local_110.v[2] = (pOrient->vDesiredAngles).v[2];
       AdjustFacingForStrafe(this,&local_110);
-      (**(code **)(this->_padding_ + 0x440))(this,param_1,&local_110,0);
+      (**(code **)(this->_padding_ + 0x440))(this,pOrient,&local_110,0);
       return;
     }
     *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 2) = 0;
     if (*(char *)((longlong)&this->m_pAI->_padding_ + 7) != '\0') {
       pvVar10 = (vec3_t *)&this->m_pAI->_padding_;
-      uVar13 = 0;
+      uVar12 = 0;
       goto LAB_140dca230;
     }
     bVar5 = AICommonInterface::HasPath((AICommonInterface *)this);
@@ -2227,7 +2228,7 @@ void __thiscall AIScriptedInterface::FaceEnemy(AIScriptedInterface *this,ai_orie
       plVar1 = (longlong *)this->m_pAI->_padding_;
       (**(code **)(*plVar1 + 0x1a0))
                 (plVar1,*(undefined4 *)((longlong)&this->m_pAI->_padding_ + 4),0,local_b8);
-      (**(code **)(this->_padding_ + 0x4d0))(this,param_1,local_b8,0);
+      (**(code **)(this->_padding_ + 0x4d0))(this,pOrient,local_b8,0);
       bfx::LinkHandle::~LinkHandle(&local_94);
       bfx::AreaHandle::~AreaHandle(&local_a4);
       return;
@@ -2236,26 +2237,26 @@ void __thiscall AIScriptedInterface::FaceEnemy(AIScriptedInterface *this,ai_orie
       bVar5 = AICommonInterface::HasPath((AICommonInterface *)this);
       if (!bVar5) {
 LAB_140dca016:
-        FaceLikelyEnemyPath(this,param_1);
+        FaceLikelyEnemyPath(this,pOrient);
         return;
       }
       plVar1 = (longlong *)this->m_pAI->_padding_;
       (**(code **)(*plVar1 + 0x1b0))(plVar1,&local_f0);
       lVar2 = this->m_pAI->_padding_;
-      fVar17 = local_f0.v[0] - *(float *)(lVar2 + 0x130);
-      fVar18 = local_f0.v[1] - *(float *)(lVar2 + 0x134);
-      fVar15 = local_f0.v[2] - *(float *)(lVar2 + 0x138);
-      auVar16 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar17 * fVar17 + fVar15 * fVar15));
-      auVar3 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-      auVar19 = ZEXT464(0x3f800000);
-      auVar3 = vblendvps_avx(auVar16,auVar19._0_16_,auVar3);
-      fVar14 = 1.0 / auVar3._0_4_;
-      fVar17 = fVar14 * fVar17;
-      fVar18 = fVar14 * fVar18;
-      fVar14 = fVar14 * fVar15;
-      local_120.v[0] = fVar17;
-      local_120.v[1] = fVar18;
-      local_120.v[2] = fVar14;
+      fVar16 = local_f0.v[0] - *(float *)(lVar2 + 0x130);
+      fVar17 = local_f0.v[1] - *(float *)(lVar2 + 0x134);
+      fVar14 = local_f0.v[2] - *(float *)(lVar2 + 0x138);
+      auVar15 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar16 * fVar16 + fVar14 * fVar14));
+      auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+      auVar18 = ZEXT464(0x3f800000);
+      auVar3 = vblendvps_avx(auVar15,auVar18._0_16_,auVar3);
+      fVar13 = 1.0 / auVar3._0_4_;
+      fVar16 = fVar13 * fVar16;
+      fVar17 = fVar13 * fVar17;
+      fVar13 = fVar13 * fVar14;
+      local_120.v[0] = fVar16;
+      local_120.v[1] = fVar17;
+      local_120.v[2] = fVar13;
       AngleVectors((vec3_t *)(lVar2 + 0x13c),&local_110,(vec3_t *)0x0,(vec3_t *)0x0);
       paVar11 = this->m_pAI;
       if ((paVar11->blackboard).m_bForceStrafe == false) {
@@ -2265,28 +2266,28 @@ LAB_140dca016:
         local_e0 = local_e0 - *(float *)(lVar2 + 0x130);
         local_dc = local_dc - *(float *)(lVar2 + 0x134);
         local_d8 = local_d8 - *(float *)(lVar2 + 0x138);
-        auVar16 = ZEXT416((uint)SQRT(local_dc * local_dc + local_e0 * local_e0 + local_d8 * local_d8
+        auVar15 = ZEXT416((uint)SQRT(local_dc * local_dc + local_e0 * local_e0 + local_d8 * local_d8
                                     ));
-        auVar3 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-        auVar3 = vblendvps_avx(auVar16,auVar19._0_16_,auVar3);
-        fVar15 = auVar19._0_4_ / auVar3._0_4_;
-        local_148.v[2] = fVar15 * local_d8;
-        auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar15 * local_e0)),ZEXT416((uint)(fVar15 * local_dc))
+        auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+        auVar3 = vblendvps_avx(auVar15,auVar18._0_16_,auVar3);
+        fVar14 = auVar18._0_4_ / auVar3._0_4_;
+        local_148.v[2] = fVar14 * local_d8;
+        auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar14 * local_e0)),ZEXT416((uint)(fVar14 * local_dc))
                               );
         local_148._0_8_ = auVar3._0_8_;
         local_138.v[2] = local_110.v[2];
         local_c8._0_8_ = CONCAT44(local_120.v[1],local_120.v[0]);
         local_c8.v[2] = local_120.v[2];
-        auVar19._0_4_ = GetMinDistToFaceMotion(&local_c8,&local_138,&local_148);
-        auVar19._4_60_ = extraout_var;
+        auVar18._0_4_ = GetMinDistToFaceMotion(&local_c8,&local_138,&local_148);
+        auVar18._4_60_ = extraout_var;
         plVar1 = (longlong *)this->m_pAI->_padding_;
-        cVar4 = (**(code **)(*plVar1 + 0xd8))(plVar1,auVar19._0_8_);
+        cVar4 = (**(code **)(*plVar1 + 0xd8))(plVar1,auVar18._0_8_);
         if (cVar4 == '\0') goto LAB_140dca016;
         lVar2 = this->m_pAI->_padding_;
-        local_120.v[0] = fVar17 * 60.0 + *(float *)(lVar2 + 0x130);
-        local_120.v[1] = fVar18 * 60.0 + *(float *)(lVar2 + 0x134);
-        local_120.v[2] = fVar14 * 60.0 + *(float *)(lVar2 + 0x138);
-        uVar13 = 0;
+        local_120.v[0] = fVar16 * 60.0 + *(float *)(lVar2 + 0x130);
+        local_120.v[1] = fVar17 * 60.0 + *(float *)(lVar2 + 0x134);
+        local_120.v[2] = fVar13 * 60.0 + *(float *)(lVar2 + 0x138);
+        uVar12 = 0;
         pvVar10 = &local_120;
       }
       else if ((paVar11->blackboard).m_bStrafeFacingPosValid == false) {
@@ -2294,14 +2295,14 @@ LAB_140dca016:
         local_120.v[0] = local_110.v[0] * 60.0 + *(float *)(lVar2 + 0x130);
         local_120.v[1] = local_110.v[1] * 60.0 + *(float *)(lVar2 + 0x134);
         local_120.v[2] = local_110.v[2] * 60.0 + *(float *)(lVar2 + 0x138);
-        uVar13 = 0;
+        uVar12 = 0;
         pvVar10 = &local_120;
       }
       else {
         local_120.v[0] = (paVar11->blackboard).m_forceStrafeFacingPos.v[0];
         local_120.v[1] = (paVar11->blackboard).m_forceStrafeFacingPos.v[1];
         local_120.v[2] = (paVar11->blackboard).m_forceStrafeFacingPos.v[2];
-        uVar13 = 0;
+        uVar12 = 0;
         pvVar10 = &local_120;
       }
       goto LAB_140dca230;
@@ -2311,38 +2312,38 @@ LAB_140dca016:
        (bVar5 = AICommonInterface::HasPath((AICommonInterface *)this), bVar5)) {
       pgVar8 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
       Sentient_GetLastKnownEnemyPos((sentient_s *)this->m_pAI->_padding_,pgVar8,&local_100);
-      uVar13 = 1;
+      uVar12 = 1;
     }
     else {
       psVar9 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
       if ((psVar9 != (sentient_s *)0x0) &&
-         (lVar2 = ((longlong)psVar9 - (longlong)level.sentients) +
+         (lVar2 = ((longlong)psVar9 - (longlong)::level.sentients) +
                   SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                         SEXT816((longlong)psVar9 - (longlong)level.sentients),8),
-         psVar12 = (sentient_info_t *)
-                   (((lVar2 >> 7) - (lVar2 >> 0x3f)) * 0x40 + this->m_pAI->_padding_),
-         (psVar12->VisCache).bVisible == false)) {
-        uVar13 = 0;
+                         SEXT816((longlong)psVar9 - (longlong)::level.sentients),8),
+         pInfo = (sentient_info_t *)
+                 (((lVar2 >> 7) - (lVar2 >> 0x3f)) * 0x40 + this->m_pAI->_padding_),
+         (pInfo->VisCache).bVisible == false)) {
+        uVar12 = 0;
         bVar5 = UsingCoverNodes(this);
         if (!bVar5) {
-          SentientInfo_GetLastKnownPos(psVar12,&local_c8);
-          uVar13 = 0;
+          SentientInfo_GetLastKnownPos(pInfo,&local_c8);
+          uVar12 = 0;
           pvVar10 = &local_c8;
           goto LAB_140dca230;
         }
-        if ((psVar12->VisCache).iLastVisTime == 0) {
-          if (psVar12->lastKnownPosTime <= level.time + -500) {
-            FaceLikelyEnemyPath(this,param_1);
+        if ((pInfo->VisCache).iLastVisTime == 0) {
+          if (pInfo->lastKnownPosTime <= ::level.time + -500) {
+            FaceLikelyEnemyPath(this,pOrient);
             return;
           }
           pgVar8 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
           Sentient_GetLastKnownEnemyPos((sentient_s *)this->m_pAI->_padding_,pgVar8,&local_100);
-          uVar13 = 0;
+          uVar12 = 0;
           goto LAB_140dca228;
         }
         bVar5 = AICommonInterface::HasPath((AICommonInterface *)this);
         if (!bVar5) {
-          if (level.time - (psVar12->VisCache).iLastVisTime < 10000) {
+          if (::level.time - (pInfo->VisCache).iLastVisTime < 10000) {
             return;
           }
           goto LAB_140dca016;
@@ -2362,31 +2363,31 @@ LAB_140dca016:
           local_110.v[0] = local_f0.v[0] * 256.0 + *(float *)(lVar2 + 0x130);
           local_110.v[1] = local_f0.v[1] * 256.0 + *(float *)(lVar2 + 0x134);
           local_110.v[2] = local_f0.v[2] * 256.0 + *(float *)(lVar2 + 0x138);
-          uVar13 = 0;
+          uVar12 = 0;
           pvVar10 = &local_110;
           goto LAB_140dca230;
         }
         iVar7 = AICommonInterface::RecentlyKnownEnemy((AICommonInterface *)this,500);
-        if (((iVar7 == 0) && (*(int *)(this->m_pAI->_padding_ + 0x74) + 300 < level.time)) &&
-           ((500 < level.time - (psVar12->VisCache).iLastVisTime &&
+        if (((iVar7 == 0) && (*(int *)(this->m_pAI->_padding_ + 0x74) + 300 < ::level.time)) &&
+           ((500 < ::level.time - (pInfo->VisCache).iLastVisTime &&
             ((bVar5 = GetAnglesToLikelyEnemyPath(this), bVar5 &&
              (pvVar10 = &tacpoint_ref_t::GetPoint((tacpoint_ref_t *)&this->m_pAI->_padding_)->m_Pos,
-             iVar7 = level.time, pvVar10 != (vec3_t *)0x0)))))) {
+             iVar7 = ::level.time, pvVar10 != (vec3_t *)0x0)))))) {
           paVar11 = this->m_pAI;
           lVar2 = paVar11->_padding_;
-          fVar17 = *(float *)(lVar2 + 0x130) - ((vec3_t *)&(pvVar10->_s_1).x)->v[0];
-          fVar18 = *(float *)(lVar2 + 0x134) - (pvVar10->_s_1).y;
-          fVar14 = *(float *)(lVar2 + 0x138) - (pvVar10->_s_1).z;
-          if (fVar18 * fVar18 + fVar17 * fVar17 + fVar14 * fVar14 < 1024.0) {
-            if (level.time < *(int *)((longlong)&paVar11->_padding_ + 4)) {
-              *(int *)((longlong)&paVar11->_padding_ + 4) = level.time;
+          fVar16 = *(float *)(lVar2 + 0x130) - ((vec3_t *)&(pvVar10->_s_1).x)->v[0];
+          fVar17 = *(float *)(lVar2 + 0x134) - (pvVar10->_s_1).y;
+          fVar13 = *(float *)(lVar2 + 0x138) - (pvVar10->_s_1).z;
+          if (fVar17 * fVar17 + fVar16 * fVar16 + fVar13 * fVar13 < 1024.0) {
+            if (::level.time < *(int *)((longlong)&paVar11->_padding_ + 4)) {
+              *(int *)((longlong)&paVar11->_padding_ + 4) = ::level.time;
               paVar11 = this->m_pAI;
             }
             if (iVar7 < (int)paVar11->_padding_) {
               *(int *)((longlong)&paVar11->_padding_ + 4) = iVar7;
             }
           }
-          uVar13 = 0;
+          uVar12 = 0;
           goto LAB_140dca230;
         }
       }
@@ -2397,7 +2398,7 @@ LAB_140dca016:
 LAB_140dca228:
   pvVar10 = &local_100;
 LAB_140dca230:
-  (**(code **)(this->_padding_ + 0x4d0))(this,param_1,pvVar10,uVar13);
+  (**(code **)(this->_padding_ + 0x4d0))(this,pOrient,pvVar10,uVar12);
   return;
 }
 
@@ -2425,7 +2426,7 @@ LAB_140dca230:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::FaceEnemyOrMotion(AIScriptedInterface *this,ai_orient_t *param_1)
+AIScriptedInterface::FaceEnemyOrMotion(AIScriptedInterface *this,ai_orient_t *pOrient)
 
 {
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -2433,16 +2434,16 @@ AIScriptedInterface::FaceEnemyOrMotion(AIScriptedInterface *this,ai_orient_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x512,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (ai_orient_t *)0x0) {
+  if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x513,
                        ASSERT_TYPE_ASSERT,"(pOrient)","%s");
   }
   if (*(char *)((longlong)&this->m_pAI->_padding_ + 6) != '\0') {
-    FaceMotion(this,param_1);
+    FaceMotion(this,pOrient);
     return;
   }
-  FaceEnemy(this,param_1);
+  FaceEnemy(this,pOrient);
   return;
 }
 
@@ -2476,7 +2477,7 @@ void __thiscall AIScriptedInterface::DecideOrientation(AIScriptedInterface *this
   ai_scripted_t *paVar2;
   bool bVar3;
   longlong lVar4;
-  ai_orient_t *paVar5;
+  ai_orient_t *pOrient;
   
   Sys_ProfBeginNamedEvent(0xff808080,"AI_DecideOrientation");
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -2494,7 +2495,7 @@ void __thiscall AIScriptedInterface::DecideOrientation(AIScriptedInterface *this
   if ((paVar2->ScriptOrient).eMode == AI_ORIENT_INVALID) {
     lVar4 = 0x97c;
   }
-  paVar5 = (ai_orient_t *)((longlong)&paVar2->_padding_ + lVar4);
+  pOrient = (ai_orient_t *)((longlong)&paVar2->_padding_ + lVar4);
   cVar1 = *(char *)((longlong)&paVar2->_padding_ + 6);
   bVar3 = ShouldStrafe(this);
   if (bVar3) {
@@ -2505,14 +2506,14 @@ void __thiscall AIScriptedInterface::DecideOrientation(AIScriptedInterface *this
   }
   this->m_pAI->bPredictedFaceMotionChanged =
        cVar1 != *(char *)((longlong)&this->m_pAI->_padding_ + 6);
-  switch(paVar5->eMode) {
+  switch(pOrient->eMode) {
   case AI_ORIENT_DONT_CHANGE:
   case AI_ORIENT_DONT_CHANGE_RELATIVE:
     *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 2) =
          *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 6);
     break;
   case AI_ORIENT_TO_MOTION:
-    FaceMotion(this,paVar5);
+    FaceMotion(this,pOrient);
     break;
   case AI_ORIENT_TO_ENEMY:
     goto LAB_140dc9769;
@@ -2522,27 +2523,27 @@ void __thiscall AIScriptedInterface::DecideOrientation(AIScriptedInterface *this
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",
                          0x512,ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
     }
-    if (paVar5 == (ai_orient_t *)0x0) {
+    if (pOrient == (ai_orient_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",
                          0x513,ASSERT_TYPE_ASSERT,"(pOrient)","%s");
     }
     if (*(char *)((longlong)&this->m_pAI->_padding_ + 6) != '\0') {
-      FaceMotion(this,paVar5);
+      FaceMotion(this,pOrient);
       break;
     }
 LAB_140dc9769:
-    FaceEnemy(this,paVar5);
+    FaceEnemy(this,pOrient);
     break;
   case AI_ORIENT_TO_GOAL:
-    FaceGoalNode(this,paVar5);
+    FaceGoalNode(this,pOrient);
     break;
   case AI_ORIENT_CURRENT_ANGLES:
     *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 2) =
          *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 6);
     lVar4 = this->m_pAI->_padding_;
-    *(undefined8 *)&paVar5->vDesiredAngles = *(undefined8 *)(lVar4 + 0x13c);
-    (paVar5->vDesiredAngles).v[2] = *(float *)(lVar4 + 0x144);
+    *(undefined8 *)&pOrient->vDesiredAngles = *(undefined8 *)(lVar4 + 0x13c);
+    (pOrient->vDesiredAngles).v[2] = *(float *)(lVar4 + 0x144);
     break;
   default:
                     /* WARNING: Subroutine does not return */
@@ -2608,15 +2609,15 @@ bool __thiscall AIScriptedInterface::ShouldStrafe(AIScriptedInterface *this)
   ai_reacquire_state_t aVar9;
   ulonglong uVar10;
   gentity_s *pgVar11;
-  sentient_s *psVar12;
+  sentient_s *sentient;
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
   undefined1 extraout_var [60];
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [64];
-  float fVar18;
-  undefined1 auVar19 [64];
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [64];
+  float fVar17;
+  undefined1 auVar18 [64];
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -2656,13 +2657,13 @@ bool __thiscall AIScriptedInterface::ShouldStrafe(AIScriptedInterface *this)
   if (iVar8 != 0) {
     return false;
   }
-  auVar17 = ZEXT464(0x42c80000);
+  auVar16 = ZEXT464(0x42c80000);
   plVar2 = (longlong *)this->m_pAI->_padding_;
-  cVar7 = (**(code **)(*plVar2 + 0x100))(plVar2,auVar17._0_8_);
+  cVar7 = (**(code **)(*plVar2 + 0x100))(plVar2,auVar16._0_8_);
   if (cVar7 != '\0') {
     return false;
   }
-  cVar7 = (**(code **)(this->_padding_ + 0x430))(this,auVar17._0_8_);
+  cVar7 = (**(code **)(this->_padding_ + 0x430))(this,auVar16._0_8_);
   if (cVar7 != '\0') {
     return false;
   }
@@ -2689,56 +2690,56 @@ bool __thiscall AIScriptedInterface::ShouldStrafe(AIScriptedInterface *this)
     *(undefined1 *)((longlong)&paVar1->_padding_ + 7) = 0;
     return true;
   }
-  fVar13 = Nav_GetPathDistToGoal((AINavigator *)paVar1->_padding_);
-  fVar18 = 64.0;
+  fVar12 = Nav_GetPathDistToGoal((AINavigator *)paVar1->_padding_);
+  fVar17 = 64.0;
   if (*(char *)((longlong)&this->m_pAI->_padding_ + 6) == '\0') {
-    fVar15 = fVar18;
+    fVar14 = fVar17;
     if ((this->m_pAI->speedScaleMode != NONE) &&
-       (fVar14 = GetTargetSpeed(this), fVar15 = fVar18, fVar14 <= 60.0)) {
-      fVar15 = 40.0;
+       (fVar13 = GetTargetSpeed(this), fVar14 = fVar17, fVar13 <= 60.0)) {
+      fVar14 = 40.0;
     }
-    if (fVar13 < fVar15) goto LAB_140dce3a4;
+    if (fVar12 < fVar14) goto LAB_140dce3a4;
   }
   bVar6 = IsDoingReacquire(this);
-  if (((!bVar6) || (auVar17._0_4_ <= fVar13)) && (bVar6 = ShouldFaceGoalNode(this), !bVar6)) {
+  if (((!bVar6) || (auVar16._0_4_ <= fVar12)) && (bVar6 = ShouldFaceGoalNode(this), !bVar6)) {
     pgVar11 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
     if (pgVar11 != (gentity_s *)0x0) {
       iVar8 = 2000;
       if (*(char *)((longlong)&this->m_pAI->_padding_ + 6) != '\0') {
         iVar8 = 2000;
-        if (*(int *)(this->m_pAI->_padding_ + 0x74) < level.time) {
+        if (*(int *)(this->m_pAI->_padding_ + 0x74) < ::level.time) {
           iVar8 = 200;
         }
       }
-      psVar12 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-      if (psVar12 == (sentient_s *)0x0) {
+      sentient = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+      if (sentient == (sentient_s *)0x0) {
         iVar8 = AICommonInterface::CanSeeEnemy((AICommonInterface *)this);
       }
       else {
-        iVar8 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,psVar12,iVar8);
+        iVar8 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,sentient,iVar8);
       }
       if (iVar8 != 0) {
         AICommonInterface::GetTargetPosition((AICommonInterface *)this,&local_b8);
         paVar1 = this->m_pAI;
         lVar3 = paVar1->_padding_;
-        auVar17 = ZEXT464((uint)paVar1->maxFaceEnemyDist);
-        fVar15 = local_b8.v[0] - *(float *)(lVar3 + 0x130);
-        fVar14 = local_b8.v[1] - *(float *)(lVar3 + 0x134);
+        auVar16 = ZEXT464((uint)paVar1->maxFaceEnemyDist);
+        fVar14 = local_b8.v[0] - *(float *)(lVar3 + 0x130);
+        fVar13 = local_b8.v[1] - *(float *)(lVar3 + 0x134);
         fVar5 = local_b8.v[2] - *(float *)(lVar3 + 0x138);
-        fVar15 = fVar14 * fVar14 + fVar15 * fVar15 + fVar5 * fVar5;
-        if (level.time - paVar1->iLastSetEnemyTime < 0xbb9) {
-          auVar16 = vmaxss_avx(ZEXT416((uint)paVar1->maxFaceNewEnemyDist),
+        fVar14 = fVar13 * fVar13 + fVar14 * fVar14 + fVar5 * fVar5;
+        if (::level.time - paVar1->iLastSetEnemyTime < 0xbb9) {
+          auVar15 = vmaxss_avx(ZEXT416((uint)paVar1->maxFaceNewEnemyDist),
                                ZEXT416((uint)paVar1->maxFaceEnemyDist));
-          auVar17 = ZEXT1664(auVar16);
+          auVar16 = ZEXT1664(auVar15);
         }
-        fVar14 = GetTargetSpeed(this);
-        auVar16 = auVar17._0_16_;
-        if ((fVar14 < 80.0) && (88.0 < this->m_pAI->script_desiredSpeed)) {
-          auVar16 = vmaxss_avx(ZEXT416((uint)this->m_pAI->maxFaceEnemyDistSlow),auVar16);
+        fVar13 = GetTargetSpeed(this);
+        auVar15 = auVar16._0_16_;
+        if ((fVar13 < 80.0) && (88.0 < this->m_pAI->script_desiredSpeed)) {
+          auVar15 = vmaxss_avx(ZEXT416((uint)this->m_pAI->maxFaceEnemyDistSlow),auVar15);
         }
         auVar4 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)&this->m_pAI->_padding_ + 6)),ZEXT416(0));
-        auVar16 = vblendvps_avx(auVar16,ZEXT416((uint)(auVar16._0_4_ + fVar18)),auVar4);
-        if (fVar15 < auVar16._0_4_ * auVar16._0_4_) {
+        auVar15 = vblendvps_avx(auVar15,ZEXT416((uint)(auVar15._0_4_ + fVar17)),auVar4);
+        if (fVar14 < auVar15._0_4_ * auVar15._0_4_) {
           *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 7) = 0;
           return true;
         }
@@ -2748,24 +2749,24 @@ bool __thiscall AIScriptedInterface::ShouldStrafe(AIScriptedInterface *this)
     (**(code **)(*plVar2 + 0x38))(plVar2,&local_88);
     plVar2 = (longlong *)this->m_pAI->_padding_;
     (**(code **)(*plVar2 + 0x30))(plVar2,&local_98);
-    auVar19 = ZEXT464((uint)(local_98 - local_88));
+    auVar18 = ZEXT464((uint)(local_98 - local_88));
     local_a8.v[2] = local_90 - local_80;
-    auVar17 = ZEXT464((uint)(local_94 - local_84));
+    auVar16 = ZEXT464((uint)(local_94 - local_84));
     Nav_GetLookaheadDir((AINavigator *)this->m_pAI->_padding_,&local_68);
     AngleVectors((vec3_t *)(this->m_pAI->_padding_ + 0x13c),&local_78,(vec3_t *)0x0,(vec3_t *)0x0);
     local_b8.v[2] = local_a8.v[2];
-    auVar16 = vunpcklps_avx(auVar19._0_16_,auVar17._0_16_);
-    local_b8._0_8_ = auVar16._0_8_;
+    auVar15 = vunpcklps_avx(auVar18._0_16_,auVar16._0_16_);
+    local_b8._0_8_ = auVar15._0_8_;
     local_c8._0_8_ = local_78._0_8_;
     local_c8.v[2] = local_78.v[2];
     local_a8._0_8_ = local_68._0_8_;
     local_a8.v[2] = local_68.v[2];
-    auVar17._0_4_ = GetMinDistToFaceMotion(&local_a8,&local_c8,&local_b8);
-    auVar17._4_60_ = extraout_var;
-    auVar19 = ZEXT1664(auVar17._0_16_);
+    auVar16._0_4_ = GetMinDistToFaceMotion(&local_a8,&local_c8,&local_b8);
+    auVar16._4_60_ = extraout_var;
+    auVar18 = ZEXT1664(auVar16._0_16_);
     plVar2 = (longlong *)this->m_pAI->_padding_;
-    cVar7 = (**(code **)(*plVar2 + 0xf0))(plVar2,auVar17._0_8_);
-    if (((cVar7 != '\0') || (auVar19._0_4_ <= fVar13)) &&
+    cVar7 = (**(code **)(*plVar2 + 0xf0))(plVar2,auVar16._0_8_);
+    if (((cVar7 != '\0') || (auVar18._0_4_ <= fVar12)) &&
        (bVar6 = ShouldCautiousStrafe(this), !bVar6)) {
       return false;
     }
@@ -3096,8 +3097,7 @@ void __thiscall AIScriptedInterface::PredictOrientation(AIScriptedInterface *thi
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall
-AIScriptedInterface::SetOrientMode(AIScriptedInterface *this,ai_orient_mode_t param_1)
+void __thiscall AIScriptedInterface::SetOrientMode(AIScriptedInterface *this,ai_orient_mode_t eMode)
 
 {
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -3105,13 +3105,13 @@ AIScriptedInterface::SetOrientMode(AIScriptedInterface *this,ai_orient_mode_t pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x6d5,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (6 < param_1 - AI_ORIENT_DONT_CHANGE) {
+  if (6 < eMode - AI_ORIENT_DONT_CHANGE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_orientation.cpp",0x6d6,
                        ASSERT_TYPE_ASSERT,"(eMode > AI_ORIENT_INVALID && eMode < AI_ORIENT_COUNT)",
                        "%s");
   }
-  (this->m_pAI->CodeOrient).eMode = param_1;
+  (this->m_pAI->CodeOrient).eMode = eMode;
   return;
 }
 

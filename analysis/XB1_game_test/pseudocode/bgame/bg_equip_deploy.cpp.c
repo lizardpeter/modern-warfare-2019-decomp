@@ -41,7 +41,7 @@ DeployTestResults * __thiscall DeployTestResults::DeployTestResults(DeployTestRe
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __cdecl BG_Deploy_IsTraceContentsValid(trace_t *param_1)
+bool __cdecl BG_Deploy_IsTraceContentsValid(trace_t *r_trace)
 
 {
   dvar_t *pdVar1;
@@ -61,14 +61,14 @@ bool __cdecl BG_Deploy_IsTraceContentsValid(trace_t *param_1)
   if ((pdVar1->current).enabled != false) {
     uVar4 = 2;
   }
-  if ((param_1->contents & uVar4) == 0) {
-    if ((((param_1->contents & 0x10U) != 0) && (uVar3 = Trace_GetGlassHitId(param_1), uVar3 != 0))
-       && (bVar2 = Com_IsSurfaceTypeBreakableGlass(param_1->surfaceFlags), bVar2)) {
+  if ((r_trace->contents & uVar4) == 0) {
+    if ((((r_trace->contents & 0x10U) != 0) && (uVar3 = Trace_GetGlassHitId(r_trace), uVar3 != 0))
+       && (bVar2 = Com_IsSurfaceTypeBreakableGlass(r_trace->surfaceFlags), bVar2)) {
       return false;
     }
-    if (param_1->hitSubType != TRACE_HITSUBTYPE_COVERWALL) {
+    if (r_trace->hitSubType != TRACE_HITSUBTYPE_COVERWALL) {
       uVar5 = 0;
-      while ((param_1->surfaceFlags >> 0x13 & 0x3fU) !=
+      while ((r_trace->surfaceFlags >> 0x13 & 0x3fU) !=
              *(uint *)((longlong)s_equipDeployFailSurfaces + uVar5)) {
         uVar5 = uVar5 + 4;
         if (0x17 < uVar5) {
@@ -120,23 +120,22 @@ bool __cdecl BG_Deploy_IsTraceContentsValid(trace_t *param_1)
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
 bool __cdecl
-BG_Deploy_EdgeSnap(BgHandler *param_1,playerState_s *param_2,vec3_t *param_3,
-                  tmat33_t<vec3_t> *param_4,WeaponDef *param_5,vec3_t *param_6,
-                  tmat33_t<vec3_t> *param_7)
+BG_Deploy_EdgeSnap(BgHandler *pmoveHandler,playerState_s *ps,vec3_t *origin,tmat33_t<vec3_t> *axis,
+                  WeaponDef *weapDef,vec3_t *outPos,tmat33_t<vec3_t> *outAxis)
 
 {
-  EdgeId EVar1;
-  dvar_t *pdVar2;
-  ulong64 uVar3;
-  ulonglong uVar4;
-  undefined4 uVar5;
-  float fVar6;
-  undefined4 uVar7;
-  uint uVar8;
+  EdgeId edgeId;
+  dvar_t *pdVar1;
+  ulong64 uVar2;
+  ulonglong uVar3;
+  undefined4 uVar4;
+  float fVar5;
+  undefined4 uVar6;
+  uint uVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_438 [32];
   ulong64 local_3f8;
   vec3_t *local_3f0;
@@ -158,59 +157,59 @@ BG_Deploy_EdgeSnap(BgHandler *param_1,playerState_s *param_2,vec3_t *param_3,
   EdgeId local_e8 [6];
   ulonglong local_b8;
   
-  pdVar2 = DCONST_DVARFLT_deploy_offsetForwardOnEdge;
+  pdVar1 = DCONST_DVARFLT_deploy_offsetForwardOnEdge;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_438;
-  local_3f0 = param_6;
+  local_3f0 = outPos;
   if (DCONST_DVARFLT_deploy_offsetForwardOnEdge == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_deploy_offsetForwardOnEdge);
-  fVar12 = (float)(pdVar2->current).integer;
-  fVar9 = edgeMaxDistFactor * param_5->deployMaxDistance;
-  uVar4 = 0;
+  fVar11 = (float)(pdVar1->current).integer;
+  fVar8 = edgeMaxDistFactor * weapDef->deployMaxDistance;
+  uVar3 = 0;
   local_3f8 = 0;
-  if (DISTANCE_AT_YAW < param_5->deployType) {
+  if (DISTANCE_AT_YAW < weapDef->deployType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( weapDef->deployType ) < (unsigned)( DeployType::COUNT )",
                        "weapDef->deployType doesn\'t index DeployType::COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_5->deployType == LOOK_AT) || (param_5->deployType != DISTANCE_AT_YAW)) {
-    local_390.v[0] = param_4->m[2].v[0];
-    local_3a0.v[0] = (float)*(undefined4 *)param_4;
-    local_3a0.v[1] = (param_4->_s_1).row0.v[1];
-    local_3a0.v[2] = (param_4->_s_1).row0.v[2];
-    local_390.v[1] = (param_4->_s_1).row2.v[1];
-    local_390.v[2] = (param_4->_s_1).row2.v[2];
+  if ((weapDef->deployType == LOOK_AT) || (weapDef->deployType != DISTANCE_AT_YAW)) {
+    local_390.v[0] = axis->m[2].v[0];
+    local_3a0.v[0] = (float)*(undefined4 *)axis;
+    local_3a0.v[1] = (axis->_s_1).row0.v[1];
+    local_3a0.v[2] = (axis->_s_1).row0.v[2];
+    local_390.v[1] = (axis->_s_1).row2.v[1];
+    local_390.v[2] = (axis->_s_1).row2.v[2];
   }
   else {
-    local_3b0.v[1] = (param_2->viewangles).v[1];
+    local_3b0.v[1] = (ps->viewangles).v[1];
     local_3b0.v[0] = 0.0;
     local_3b0.v[2] = 0.0;
     AngleVectors(&local_3b0,&local_3a0,(vec3_t *)0x0,&local_390);
   }
-  local_370.v[0] = local_3a0.v[0] * frustumNearDist + param_3->v[0];
-  local_370.v[1] = local_3a0.v[1] * frustumNearDist + param_3->v[1];
-  local_370.v[2] = local_3a0.v[2] * frustumNearDist + param_3->v[2];
-  local_380.v[0] = local_3a0.v[0] * fVar9 + param_3->v[0];
-  local_380.v[1] = local_3a0.v[1] * fVar9 + param_3->v[1];
-  local_380.v[2] = local_3a0.v[2] * fVar9 + param_3->v[2];
+  local_370.v[0] = local_3a0.v[0] * frustumNearDist + origin->v[0];
+  local_370.v[1] = local_3a0.v[1] * frustumNearDist + origin->v[1];
+  local_370.v[2] = local_3a0.v[2] * frustumNearDist + origin->v[2];
+  local_380.v[0] = local_3a0.v[0] * fVar8 + origin->v[0];
+  local_380.v[1] = local_3a0.v[1] * fVar8 + origin->v[1];
+  local_380.v[2] = local_3a0.v[2] * fVar8 + origin->v[2];
   EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
             (&local_318,&local_370,frustumHalfWidthNear,frustumHalfHeightNear,&local_380,
              frustumHalfWidthFar,frustumHalfHeightFar,&local_390);
   EdgeOctreeQueryFrustum::SetDistanceCenterBias(&local_318,queryBiasCenterline);
   EdgeOctreeQueryFrustum::SetAxisBias(&local_318,identityMatrix33.m + 2,queryBiasUp);
-  uVar8 = 0x80000000;
+  uVar7 = 0x80000000;
   local_360.v[1] = -0.0;
-  fVar10 = param_5->deployMaxHeightAboveEye + param_3->v[2];
+  fVar9 = weapDef->deployMaxHeightAboveEye + origin->v[2];
   local_360.v[0] = -0.0;
   local_360.v[2] = -1.0;
-  local_350.v[0] = fVar10 * 0.0 + (param_2->origin).v[0];
-  local_350.v[1] = fVar10 * 0.0 + (param_2->origin).v[1];
-  local_350.v[2] = fVar10 * 1.0 + (param_2->origin).v[2];
+  local_350.v[0] = fVar9 * 0.0 + (ps->origin).v[0];
+  local_350.v[1] = fVar9 * 0.0 + (ps->origin).v[1];
+  local_350.v[2] = fVar9 * 1.0 + (ps->origin).v[2];
   EdgeOctreeQueryShape::SetUserClipPlanes
             ((EdgeOctreeQueryShape *)&local_318,1,&local_350,&local_360);
   local_3e8.m_bucket = queryDbType;
@@ -218,29 +217,29 @@ BG_Deploy_EdgeSnap(BgHandler *param_1,playerState_s *param_2,vec3_t *param_3,
   local_3e8.m_hint = 0xfffff8;
   local_3e8.m_flags = 1;
   EdgeOctreeQuery<EdgeOctreeQueryFrustum>::Execute
-            (&local_3e8,param_1,local_e8,local_118,local_100,6,&local_3f8,(uint *)0x0);
-  fVar9 = fVar9 * fVar9;
-  uVar3 = maxEdgeCandidates;
+            (&local_3e8,pmoveHandler,local_e8,local_118,local_100,6,&local_3f8,(uint *)0x0);
+  fVar8 = fVar8 * fVar8;
+  uVar2 = maxEdgeCandidates;
   if (local_3f8 < maxEdgeCandidates) {
-    uVar3 = local_3f8;
+    uVar2 = local_3f8;
   }
-  fVar10 = edgeMinLength * edgeMinLength;
-  if (uVar3 != 0) {
-    fVar11 = 1.0;
-    local_3f8 = uVar3;
+  fVar9 = edgeMinLength * edgeMinLength;
+  if (uVar2 != 0) {
+    fVar10 = 1.0;
+    local_3f8 = uVar2;
     do {
-      EVar1 = local_e8[uVar4];
-      fVar6 = local_118[uVar4];
+      edgeId = local_e8[uVar3];
+      fVar5 = local_118[uVar3];
       Edge_CalculateVectors
-                (param_1,EVar1,fVar6,identityMatrix33.m + 2,param_4,&local_340,local_330,&local_3d0)
-      ;
-      local_3d0.v[0] = (float)((uint)local_3d0.v[0] ^ uVar8);
-      local_3d0.v[1] = (float)((uint)local_3d0.v[1] ^ uVar8);
-      local_3d0.v[2] = (float)((uint)local_3d0.v[2] ^ uVar8);
-      if (fVar11 - (local_3d0.v[1] * 0.0 + local_3d0.v[0] * 0.0 + local_3d0.v[2] * 1.0) <=
+                (pmoveHandler,edgeId,fVar5,identityMatrix33.m + 2,axis,&local_340,local_330,
+                 &local_3d0);
+      local_3d0.v[0] = (float)((uint)local_3d0.v[0] ^ uVar7);
+      local_3d0.v[1] = (float)((uint)local_3d0.v[1] ^ uVar7);
+      local_3d0.v[2] = (float)((uint)local_3d0.v[2] ^ uVar7);
+      if (fVar10 - (local_3d0.v[1] * 0.0 + local_3d0.v[0] * 0.0 + local_3d0.v[2] * 1.0) <=
           cosThresholdVerticality) {
-        Edge_CalculatePoint(param_1,EVar1,fVar6,&local_3c0);
-        if (DISTANCE_AT_YAW < param_5->deployType) {
+        Edge_CalculatePoint(pmoveHandler,edgeId,fVar5,&local_3c0);
+        if (DISTANCE_AT_YAW < weapDef->deployType) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x5d
                              ,ASSERT_TYPE_ASSERT,
@@ -248,46 +247,46 @@ BG_Deploy_EdgeSnap(BgHandler *param_1,playerState_s *param_2,vec3_t *param_3,
                              "weapDef->deployType doesn\'t index DeployType::COUNT\n\t%i not in [0, %i)"
                             );
         }
-        if ((param_5->deployType == LOOK_AT) || (param_5->deployType != DISTANCE_AT_YAW)) {
-          fVar6 = local_3c0.v[0] - param_3->v[0];
-          uVar5 = local_3c0.v[2];
-          uVar7 = local_3c0.v[1];
+        if ((weapDef->deployType == LOOK_AT) || (weapDef->deployType != DISTANCE_AT_YAW)) {
+          fVar5 = local_3c0.v[0] - origin->v[0];
+          uVar4 = local_3c0.v[2];
+          uVar6 = local_3c0.v[1];
         }
         else {
-          ProjectPointOnPlane(&local_3c0,param_3,&local_390,&local_3b0);
-          fVar6 = local_3b0.v[0] - param_3->v[0];
-          uVar5 = local_3b0.v[2];
-          uVar7 = local_3b0.v[1];
+          ProjectPointOnPlane(&local_3c0,origin,&local_390,&local_3b0);
+          fVar5 = local_3b0.v[0] - origin->v[0];
+          uVar4 = local_3b0.v[2];
+          uVar6 = local_3b0.v[1];
         }
-        if ((((float)uVar7 - param_3->v[1]) * ((float)uVar7 - param_3->v[1]) + fVar6 * fVar6 +
-             ((float)uVar5 - param_3->v[2]) * ((float)uVar5 - param_3->v[2]) <= fVar9) &&
-           (fVar6 = Edge_CalculateLengthSq(EVar1), pdVar2 = DCONST_DVARBOOL_deploy_debug,
-           fVar10 <= fVar6)) {
+        if ((((float)uVar6 - origin->v[1]) * ((float)uVar6 - origin->v[1]) + fVar5 * fVar5 +
+             ((float)uVar4 - origin->v[2]) * ((float)uVar4 - origin->v[2]) <= fVar8) &&
+           (fVar5 = Edge_CalculateLengthSq(edgeId), pdVar1 = DCONST_DVARBOOL_deploy_debug,
+           fVar9 <= fVar5)) {
           if (DCONST_DVARBOOL_deploy_debug != (dvar_t *)0x0) {
             Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_deploy_debug);
-            if ((pdVar2->current).enabled != false) {
-              (**(code **)((longlong)*param_1 + 0x188))
-                        (param_1,1,local_e8 + uVar4,local_118 + uVar4);
+            if ((pdVar1->current).enabled != false) {
+              (**(code **)((longlong)*pmoveHandler + 0x188))
+                        (pmoveHandler,1,local_e8 + uVar3,local_118 + uVar3);
             }
-            *(uint *)param_7 = (uint)local_340.v[0] ^ uVar8;
-            (param_7->_s_1).row0.v[1] = (float)((uint)local_340.v[1] ^ uVar8);
-            (param_7->_s_1).row0.v[2] = (float)((uint)local_340.v[2] ^ uVar8);
-            param_7->m[1].v[0] = (float)local_330[0]._0_4_;
-            (param_7->_s_1).row1.v[1] = (float)local_330[0]._4_4_;
-            (param_7->_s_1).row1.v[2] = (float)local_330[0]._8_4_;
-            param_7->m[2].v[0] = local_3d0.v[0];
-            (param_7->_s_1).row2.v[2] = local_3d0.v[2];
-            (param_7->_s_1).row2.v[1] = local_3d0.v[1];
-            GenerateAxisFromUpVector(identityMatrix33.m + 2,param_7,param_7);
-            fVar9 = edgeSnapCylPosOffset * local_3d0.v[0] + local_3c0.v[0];
-            fVar10 = edgeSnapCylPosOffset * local_3d0.v[1] + local_3c0.v[1];
-            fVar11 = edgeSnapCylPosOffset * local_3d0.v[2] + local_3c0.v[2];
-            local_3f0->v[2] = fVar11;
-            local_3f0->v[0] = fVar9;
-            local_3f0->v[1] = fVar10;
-            local_3f0->v[0] = fVar12 * *(float *)param_7 + fVar9;
-            local_3f0->v[1] = fVar12 * (param_7->_s_1).row0.v[1] + fVar10;
-            local_3f0->v[2] = fVar12 * (param_7->_s_1).row0.v[2] + fVar11;
+            *(uint *)outAxis = (uint)local_340.v[0] ^ uVar7;
+            (outAxis->_s_1).row0.v[1] = (float)((uint)local_340.v[1] ^ uVar7);
+            (outAxis->_s_1).row0.v[2] = (float)((uint)local_340.v[2] ^ uVar7);
+            outAxis->m[1].v[0] = (float)local_330[0]._0_4_;
+            (outAxis->_s_1).row1.v[1] = (float)local_330[0]._4_4_;
+            (outAxis->_s_1).row1.v[2] = (float)local_330[0]._8_4_;
+            outAxis->m[2].v[0] = local_3d0.v[0];
+            (outAxis->_s_1).row2.v[2] = local_3d0.v[2];
+            (outAxis->_s_1).row2.v[1] = local_3d0.v[1];
+            GenerateAxisFromUpVector(identityMatrix33.m + 2,outAxis,outAxis);
+            fVar8 = edgeSnapCylPosOffset * local_3d0.v[0] + local_3c0.v[0];
+            fVar9 = edgeSnapCylPosOffset * local_3d0.v[1] + local_3c0.v[1];
+            fVar10 = edgeSnapCylPosOffset * local_3d0.v[2] + local_3c0.v[2];
+            local_3f0->v[2] = fVar10;
+            local_3f0->v[0] = fVar8;
+            local_3f0->v[1] = fVar9;
+            local_3f0->v[0] = fVar11 * *(float *)outAxis + fVar8;
+            local_3f0->v[1] = fVar11 * (outAxis->_s_1).row0.v[1] + fVar9;
+            local_3f0->v[2] = fVar11 * (outAxis->_s_1).row0.v[2] + fVar10;
             return true;
           }
                     /* WARNING: Subroutine does not return */
@@ -296,8 +295,8 @@ BG_Deploy_EdgeSnap(BgHandler *param_1,playerState_s *param_2,vec3_t *param_3,
                              "%s\n\tDvar %s accessed after deregistration");
         }
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < local_3f8);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < local_3f8);
   }
   return false;
 }
@@ -331,8 +330,8 @@ BG_Deploy_EdgeSnap(BgHandler *param_1,playerState_s *param_2,vec3_t *param_3,
 
 bool __cdecl
 BG_Deploy_CalcTestPoint
-          (vec3_t *param_1,tmat33_t<vec3_t> *param_2,playerState_s *param_3,WeaponDef *param_4,
-          Physics_WorldId param_5,int param_6,vec3_t *param_7,trace_t *param_8)
+          (vec3_t *viewOrigin,tmat33_t<vec3_t> *viewAxis,playerState_s *ps,WeaponDef *weapDef,
+          Physics_WorldId worldId,int traceMask,vec3_t *outTestPoint,trace_t *outTrace)
 
 {
   float fVar1;
@@ -351,30 +350,30 @@ BG_Deploy_CalcTestPoint
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (DISTANCE_AT_YAW < param_4->deployType) {
+  if (DISTANCE_AT_YAW < weapDef->deployType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( weapDef->deployType ) < (unsigned)( DeployType::COUNT )",
                        "weapDef->deployType doesn\'t index DeployType::COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_4->deployType == LOOK_AT) || (param_4->deployType != DISTANCE_AT_YAW)) {
-    fVar7 = param_4->deployMaxDistance;
-    local_b8.v[0] = fVar7 * *(float *)param_2 + param_1->v[0];
-    local_b8.v[1] = fVar7 * (param_2->_s_1).row0.v[1] + param_1->v[1];
-    local_b8.v[2] = fVar7 * (param_2->_s_1).row0.v[2] + param_1->v[2];
+  if ((weapDef->deployType == LOOK_AT) || (weapDef->deployType != DISTANCE_AT_YAW)) {
+    fVar7 = weapDef->deployMaxDistance;
+    local_b8.v[0] = fVar7 * *(float *)viewAxis + viewOrigin->v[0];
+    local_b8.v[1] = fVar7 * (viewAxis->_s_1).row0.v[1] + viewOrigin->v[1];
+    local_b8.v[2] = fVar7 * (viewAxis->_s_1).row0.v[2] + viewOrigin->v[2];
     PhysicsQuery_LegacyTraceSkipEntities
-              (param_5,param_8,param_1,&local_b8,&bounds_origin,&param_3->clientNum,1,1,param_6,0,
+              (worldId,outTrace,viewOrigin,&local_b8,&bounds_origin,&ps->clientNum,1,1,traceMask,0,
                (uchar *)0x0,All);
-    fVar7 = param_8->fraction;
-    param_7->v[0] = (local_b8.v[0] - param_1->v[0]) * fVar7 + param_1->v[0];
-    param_7->v[1] = (local_b8.v[1] - param_1->v[1]) * fVar7 + param_1->v[1];
-    param_7->v[2] = (local_b8.v[2] - param_1->v[2]) * fVar7 + param_1->v[2];
+    fVar7 = outTrace->fraction;
+    outTestPoint->v[0] = (local_b8.v[0] - viewOrigin->v[0]) * fVar7 + viewOrigin->v[0];
+    outTestPoint->v[1] = (local_b8.v[1] - viewOrigin->v[1]) * fVar7 + viewOrigin->v[1];
+    outTestPoint->v[2] = (local_b8.v[2] - viewOrigin->v[2]) * fVar7 + viewOrigin->v[2];
     pdVar4 = DVARBOOL_deploy_allowInWater;
-    if (1.0 <= param_8->fraction) {
+    if (1.0 <= outTrace->fraction) {
       return false;
     }
-    if ((param_8->contents & 0x800U) != 0) {
+    if ((outTrace->contents & 0x800U) != 0) {
       return false;
     }
     if (DVARBOOL_deploy_allowInWater == (dvar_t *)0x0) {
@@ -386,50 +385,50 @@ BG_Deploy_CalcTestPoint
     cVar5 = (pdVar4->current).enabled;
   }
   else {
-    local_a8.v[1] = (param_3->viewangles).v[1];
-    fVar7 = param_1->v[2];
-    fVar8 = (param_3->origin).v[2];
+    local_a8.v[1] = (ps->viewangles).v[1];
+    fVar7 = viewOrigin->v[2];
+    fVar8 = (ps->origin).v[2];
     local_a8.v[0] = 0.0;
     local_a8.v[2] = 0.0;
     AngleVectors(&local_a8,&local_98,(vec3_t *)0x0,&local_88);
-    fVar6 = param_4->deployMaxDistance;
-    local_b8.v[0] = fVar6 * local_98.v[0] + param_1->v[0];
-    local_b8.v[1] = fVar6 * local_98.v[1] + param_1->v[1];
-    local_b8.v[2] = fVar6 * local_98.v[2] + param_1->v[2];
+    fVar6 = weapDef->deployMaxDistance;
+    local_b8.v[0] = fVar6 * local_98.v[0] + viewOrigin->v[0];
+    local_b8.v[1] = fVar6 * local_98.v[1] + viewOrigin->v[1];
+    local_b8.v[2] = fVar6 * local_98.v[2] + viewOrigin->v[2];
     PhysicsQuery_LegacyTraceSkipEntities
-              (param_5,param_8,param_1,&local_b8,&bounds_origin,&param_3->clientNum,1,1,param_6,0,
+              (worldId,outTrace,viewOrigin,&local_b8,&bounds_origin,&ps->clientNum,1,1,traceMask,0,
                (uchar *)0x0,All);
-    fVar6 = param_8->fraction;
-    fVar1 = (local_b8.v[0] - param_1->v[0]) * fVar6 + param_1->v[0];
-    param_7->v[0] = fVar1;
-    fVar2 = (local_b8.v[1] - param_1->v[1]) * fVar6 + param_1->v[1];
-    param_7->v[1] = fVar2;
-    fVar3 = (local_b8.v[2] - param_1->v[2]) * fVar6 + param_1->v[2];
-    param_7->v[2] = fVar3;
-    fVar6 = param_8->fraction;
+    fVar6 = outTrace->fraction;
+    fVar1 = (local_b8.v[0] - viewOrigin->v[0]) * fVar6 + viewOrigin->v[0];
+    outTestPoint->v[0] = fVar1;
+    fVar2 = (local_b8.v[1] - viewOrigin->v[1]) * fVar6 + viewOrigin->v[1];
+    outTestPoint->v[1] = fVar2;
+    fVar3 = (local_b8.v[2] - viewOrigin->v[2]) * fVar6 + viewOrigin->v[2];
+    outTestPoint->v[2] = fVar3;
+    fVar6 = outTrace->fraction;
     if (1.0 <= fVar6) {
       fVar7 = (fVar8 - fVar7) - belowDist;
       local_b8.v[0] = fVar7 * local_88.v[0] + fVar1;
       local_b8.v[1] = fVar7 * local_88.v[1] + fVar2;
       local_b8.v[2] = fVar7 * local_88.v[2] + fVar3;
       PhysicsQuery_LegacyTraceSkipEntities
-                (param_5,param_8,param_7,&local_b8,&bounds_origin,&param_3->clientNum,1,1,param_6,0,
-                 (uchar *)0x0,All);
-      fVar7 = param_8->fraction;
-      param_7->v[0] = (local_b8.v[0] - param_7->v[0]) * fVar7 + param_7->v[0];
-      param_7->v[1] = (local_b8.v[1] - param_7->v[1]) * fVar7 + param_7->v[1];
-      param_7->v[2] = (local_b8.v[2] - param_7->v[2]) * fVar7 + param_7->v[2];
-      fVar6 = param_8->fraction;
+                (worldId,outTrace,outTestPoint,&local_b8,&bounds_origin,&ps->clientNum,1,1,traceMask
+                 ,0,(uchar *)0x0,All);
+      fVar7 = outTrace->fraction;
+      outTestPoint->v[0] = (local_b8.v[0] - outTestPoint->v[0]) * fVar7 + outTestPoint->v[0];
+      outTestPoint->v[1] = (local_b8.v[1] - outTestPoint->v[1]) * fVar7 + outTestPoint->v[1];
+      outTestPoint->v[2] = (local_b8.v[2] - outTestPoint->v[2]) * fVar7 + outTestPoint->v[2];
+      fVar6 = outTrace->fraction;
     }
     if (1.0 <= fVar6) {
       return false;
     }
-    if ((param_8->contents & 0x800U) != 0) {
+    if ((outTrace->contents & 0x800U) != 0) {
       return false;
     }
     cVar5 = Dvar_GetBool_Internal_DebugName(DVARBOOL_deploy_allowInWater,"deploy_allowInWater");
   }
-  if ((cVar5 == '\0') && ((param_8->contents & 0x20) != 0)) {
+  if ((cVar5 == '\0') && ((outTrace->contents & 0x20) != 0)) {
     return false;
   }
   return true;
@@ -471,8 +470,8 @@ BG_Deploy_CalcTestPoint
 
 bool __cdecl
 BG_Deploy_TestLocation
-          (BgHandler *param_1,Physics_WorldId param_2,playerState_s *param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5,WeaponDef *param_6,DeployTestResults *param_7)
+          (BgHandler *pmoveHandler,Physics_WorldId worldId,playerState_s *ps,vec3_t *viewOrigin,
+          tmat33_t<vec3_t> *playerViewAxis,WeaponDef *weapDef,DeployTestResults *outResults)
 
 {
   uint uVar1;
@@ -483,17 +482,17 @@ BG_Deploy_TestLocation
   bool bVar6;
   bool bVar7;
   ushort uVar8;
-  int iVar9;
-  hknpShape *phVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  bool bVar13;
-  ulonglong uVar14;
+  int val;
+  hknpShape *shape;
+  uint uVar9;
+  vec3_t *in1;
+  bool bVar10;
+  ulonglong uVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
+  float max;
   undefined1 auStackY_3f8 [32];
   bool local_398;
   bool local_396;
@@ -524,29 +523,29 @@ BG_Deploy_TestLocation
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_3f8;
-  if (param_6 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_7 == (DeployTestResults *)0x0) {
+  if (outResults == (DeployTestResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(outResults)","%s");
   }
-  local_2d0.v[0] = param_4->v[0];
-  local_2d0.v[1] = param_4->v[1];
-  local_2d0.v[2] = param_4->v[2];
+  local_2d0.v[0] = viewOrigin->v[0];
+  local_2d0.v[1] = viewOrigin->v[1];
+  local_2d0.v[2] = viewOrigin->v[2];
   bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_3->pm_flags,ACTIVE,0x13);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
   pdVar2 = DCONST_DVARBOOL_deploy_testMissileClip;
-  if ((bVar4) && (param_3->pm_time == 0)) {
-    local_2d0.v[2] = ((param_3->jumpState).jumpOriginZ - (param_3->origin).v[2]) + local_2d0.v[2];
+  if ((bVar4) && (ps->pm_time == 0)) {
+    local_2d0.v[2] = ((ps->jumpState).jumpOriginZ - (ps->origin).v[2]) + local_2d0.v[2];
   }
-  bVar4 = param_6->deployRequireOnNavmesh;
-  uVar11 = 0x800113;
+  bVar4 = weapDef->deployRequireOnNavmesh;
+  uVar9 = 0x800113;
   if (bVar4 != false) {
-    uVar11 = 0x830113;
+    uVar9 = 0x830113;
   }
   if (DCONST_DVARBOOL_deploy_testMissileClip == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -555,8 +554,8 @@ BG_Deploy_TestLocation
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_deploy_testMissileClip);
   pdVar3 = DVARBOOL_deploy_allowInWater;
-  if (((pdVar2->current).enabled != false) && (uVar11 = 0x800193, bVar4 != false)) {
-    uVar11 = 0x830193;
+  if (((pdVar2->current).enabled != false) && (uVar9 = 0x800193, bVar4 != false)) {
+    uVar9 = 0x830193;
   }
   if (DVARBOOL_deploy_allowInWater == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -564,51 +563,51 @@ BG_Deploy_TestLocation
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_deploy_allowInWater);
-  uVar1 = uVar11 | 0x20;
+  uVar1 = uVar9 | 0x20;
   if ((pdVar3->current).enabled != false) {
-    uVar1 = uVar11;
+    uVar1 = uVar9;
   }
   bVar4 = BG_Deploy_CalcTestPoint
-                    (&local_2d0,param_5,param_3,param_6,param_2,uVar1,&local_2a0,&local_258);
-  fVar19 = 1.0;
+                    (&local_2d0,playerViewAxis,ps,weapDef,worldId,uVar1,&local_2a0,&local_258);
+  max = 1.0;
   if (!bVar4) {
-    param_7->passRangeTest = false;
-    MatrixSet43(&param_7->transform,&local_2a0,param_5,1.0);
-    if (param_6->deployEdgeSnap == false) {
+    outResults->passRangeTest = false;
+    MatrixSet43(&outResults->transform,&local_2a0,playerViewAxis,1.0);
+    if (weapDef->deployEdgeSnap == false) {
       return false;
     }
   }
   bVar5 = BG_Deploy_IsTraceContentsValid(&local_258);
-  GenerateAxisFromUpVector(&local_258.normal,param_5,&local_308);
-  bVar6 = Physics_IsPredictiveWorld(param_2);
+  GenerateAxisFromUpVector(&local_258.normal,playerViewAxis,&local_308);
+  bVar6 = Physics_IsPredictiveWorld(worldId);
   if ((!bVar6) || (bVar6 = Sys_IsMainThread(), bVar6)) {
     bVar6 = false;
   }
   else {
     bVar6 = true;
-    Physics_LockWorld(param_2);
+    Physics_LockWorld(worldId);
   }
-  fVar17 = 0.5;
-  local_290.v[2] = param_6->deployCylinderHeight * 0.5;
-  fVar18 = 0.0;
+  fVar14 = 0.5;
+  local_290.v[2] = weapDef->deployCylinderHeight * 0.5;
+  fVar15 = 0.0;
   local_290.v[0] = 0.0;
   local_290.v[1] = 0.0;
-  phVar10 = Physics_CreateShapeCylinder
-                      (&local_290,local_290.v[2],param_6->deployCylinderRadius,0x20,true);
-  if (phVar10 == (hknpShape *)0x0) {
+  shape = Physics_CreateShapeCylinder
+                    (&local_290,local_290.v[2],weapDef->deployCylinderRadius,0x20,true);
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  fVar16 = 0.125;
-  fStack_26c = fVar17 * param_6->deployCylinderHeight;
-  fStack_274 = param_6->deployCylinderRadius;
+  fVar13 = 0.125;
+  fStack_26c = fVar14 * weapDef->deployCylinderHeight;
+  fStack_274 = weapDef->deployCylinderRadius;
   uStack_27c = 0;
   fStack_278 = fStack_26c + 0.0;
   local_328.v[0] = local_258.normal.v[0] * 0.125 + local_2a0.v[0];
   local_328.v[1] = local_258.normal.v[1] * 0.125 + local_2a0.v[1];
   local_360._8_4_ = 0.016;
-  uVar14 = 0;
+  uVar11 = 0;
   local_360[0xc] = false;
   local_328.v[2] = local_258.normal.v[2] * 0.125 + local_2a0.v[2];
   local_360._32_16_ = (undefined1  [16])0x0;
@@ -618,38 +617,38 @@ BG_Deploy_TestLocation
   local_32c = false;
   local_330 = All;
   local_360._0_4_ = uVar1;
-  local_360._4_4_ = fVar18;
+  local_360._4_4_ = fVar15;
   local_270 = fStack_274;
-  if (((param_6->deployEdgeSnap != false) &&
-      (bVar7 = BG_Deploy_EdgeSnap(param_1,param_3,&local_2d0,param_5,param_6,&local_328,&local_308),
-      !bVar7)) && (!bVar4)) {
-    MatrixSet43(&param_7->transform,&local_2a0,param_5,fVar19);
-    Physics_ReleaseShape(param_2,phVar10,false);
+  if (((weapDef->deployEdgeSnap != false) &&
+      (bVar7 = BG_Deploy_EdgeSnap(pmoveHandler,ps,&local_2d0,playerViewAxis,weapDef,&local_328,
+                                  &local_308), !bVar7)) && (!bVar4)) {
+    MatrixSet43(&outResults->transform,&local_2a0,playerViewAxis,max);
+    Physics_ReleaseShape(worldId,shape,false);
     return false;
   }
-  fVar17 = -1.0;
-  if (param_6->deployAlwaysUpright != false) {
+  fVar14 = -1.0;
+  if (weapDef->deployAlwaysUpright != false) {
     AxisToAngles(&local_308,&local_318);
-    local_318.v[0] = fVar18;
-    local_318.v[2] = fVar18;
+    local_318.v[0] = fVar15;
+    local_318.v[2] = fVar15;
     AnglesToAxis(&local_318,&local_308);
-    fVar15 = I_fclamp(local_258.normal.v[1] * 0.0 + local_258.normal.v[0] * 0.0 +
-                      local_258.normal.v[2] * 1.0,fVar17,fVar19);
-    if ((fVar15 < fVar17) || (fVar19 < fVar15)) {
+    fVar12 = I_fclamp(local_258.normal.v[1] * 0.0 + local_258.normal.v[0] * 0.0 +
+                      local_258.normal.v[2] * 1.0,fVar14,max);
+    if ((fVar12 < fVar14) || (max < fVar12)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x1ac,
                          ASSERT_TYPE_ASSERT,
                          "( -1.0f ) <= ( normalDotUp ) && ( normalDotUp ) <= ( 1.0f )",
                          "normalDotUp not in [-1.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    if (1e-06 < fVar15) {
-      fVar18 = (SQRT(fVar19 - fVar15 * fVar15) * param_6->deployCylinderRadius) / fVar15;
+    if (1e-06 < fVar12) {
+      fVar15 = (SQRT(max - fVar12 * fVar12) * weapDef->deployCylinderRadius) / fVar12;
     }
   }
   pdVar2 = DCONST_DVARFLT_deploy_penTestSurfaceOffset;
   if (0.002 <= ABS(((float)local_308._0_4_ * (float)local_308._0_4_ +
                     (float)local_308._4_4_ * (float)local_308._4_4_ +
-                   (float)local_308._8_4_ * (float)local_308._8_4_) - fVar19)) {
+                   (float)local_308._8_4_ * (float)local_308._8_4_) - max)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( endAxis[0] ))",
@@ -657,7 +656,7 @@ BG_Deploy_TestLocation
   }
   if (0.002 <= ABS(((float)local_308._12_4_ * (float)local_308._12_4_ +
                     (float)local_308._16_4_ * (float)local_308._16_4_ +
-                   (float)local_308._20_4_ * (float)local_308._20_4_) - fVar19)) {
+                   (float)local_308._20_4_ * (float)local_308._20_4_) - max)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( endAxis[1] ))",
@@ -665,7 +664,7 @@ BG_Deploy_TestLocation
   }
   if (0.002 <= ABS(((float)local_308._24_4_ * (float)local_308._24_4_ +
                     (float)local_308._28_4_ * (float)local_308._28_4_ +
-                   (float)local_308._32_4_ * (float)local_308._32_4_) - fVar19)) {
+                   (float)local_308._32_4_ * (float)local_308._32_4_) - max)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equip_deploy.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( endAxis[2] ))",
@@ -677,34 +676,34 @@ BG_Deploy_TestLocation
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_deploy_penTestSurfaceOffset);
-  fVar18 = fVar18 + (pdVar2->current).value;
-  local_2c0.v[0] = fVar18 * (float)local_308._24_4_ + local_328.v[0];
-  local_2c0.v[1] = fVar18 * (float)local_308._28_4_ + local_328.v[1];
-  local_2c0.v[2] = fVar18 * (float)local_308._32_4_ + local_328.v[2];
+  fVar15 = fVar15 + (pdVar2->current).value;
+  local_2c0.v[0] = fVar15 * (float)local_308._24_4_ + local_328.v[0];
+  local_2c0.v[1] = fVar15 * (float)local_308._28_4_ + local_328.v[1];
+  local_2c0.v[2] = fVar15 * (float)local_308._32_4_ + local_328.v[2];
   AxisToQuat(&local_308,&local_268);
   PhysicsQuery_ImmediateShapecastClosest
-            (param_2,phVar10,&local_2c0,&local_328,&local_268,
+            (worldId,shape,&local_2c0,&local_328,&local_268,
              (Physics_ShapecastExtendedData *)local_360,&local_1a8);
   local_398 = false;
   if (local_1a8.isValid != false) {
-    if ((local_1a8.fraction <= fVar16) || (fVar19 <= local_1a8.fraction)) goto LAB_1402aa760;
+    if ((local_1a8.fraction <= fVar13) || (max <= local_1a8.fraction)) goto LAB_1402aa760;
     local_328.v[0] = (local_328.v[0] - local_2c0.v[0]) * local_1a8.fraction + local_2c0.v[0];
     local_328.v[1] = (local_328.v[1] - local_2c0.v[1]) * local_1a8.fraction + local_2c0.v[1];
     local_328.v[2] = (local_328.v[2] - local_2c0.v[2]) * local_1a8.fraction + local_2c0.v[2];
     local_258.hitType = TRACE_HITTYPE_ENTITY;
-    iVar9 = Physics_GetEntityNum(local_1a8.ref);
-    uVar8 = truncate_cast<unsigned_short,int>(iVar9);
+    val = Physics_GetEntityNum(local_1a8.ref);
+    uVar8 = truncate_cast<unsigned_short,int>(val);
     local_258.hitId = (uint)uVar8;
   }
   local_398 = true;
 LAB_1402aa760:
   local_396 = true;
-  if (param_6->deployRequireNoOverhang != false) {
-    MatrixSet43(&local_1f8,&local_328,&local_308,param_6->deployCylinderRadius);
-    uVar11 = 0x80000000;
-    pvVar12 = s_overhangTestPoints;
+  if (weapDef->deployRequireNoOverhang != false) {
+    MatrixSet43(&local_1f8,&local_328,&local_308,weapDef->deployCylinderRadius);
+    uVar9 = 0x80000000;
+    in1 = s_overhangTestPoints;
     do {
-      MatrixTransformVector43(pvVar12,&local_1f8,&local_2b0);
+      MatrixTransformVector43(in1,&local_1f8,&local_2b0);
       pdVar2 = DCONST_DVARFLT_deploy_overhangTestOffset;
       if (DCONST_DVARFLT_deploy_overhangTestOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -713,15 +712,15 @@ LAB_1402aa760:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_deploy_overhangTestOffset);
-      fVar18 = (float)((pdVar2->current).unsignedInt ^ uVar11);
-      local_318.v[0] = fVar18 * (float)local_308._24_4_ + local_2b0.v[0];
-      local_318.v[1] = fVar18 * (float)local_308._28_4_ + local_2b0.v[1];
-      local_318.v[2] = fVar18 * (float)local_308._32_4_ + local_2b0.v[2];
+      fVar15 = (float)((pdVar2->current).unsignedInt ^ uVar9);
+      local_318.v[0] = fVar15 * (float)local_308._24_4_ + local_2b0.v[0];
+      local_318.v[1] = fVar15 * (float)local_308._28_4_ + local_2b0.v[1];
+      local_318.v[2] = fVar15 * (float)local_308._32_4_ + local_2b0.v[2];
       PhysicsQuery_LegacyTraceSkipEntities
-                (param_2,&local_158,&local_2b0,&local_318,&bounds_origin,&param_3->clientNum,1,1,
-                 uVar1,0,(uchar *)0x0,All);
+                (worldId,&local_158,&local_2b0,&local_318,&bounds_origin,&ps->clientNum,1,1,uVar1,0,
+                 (uchar *)0x0,All);
       pdVar2 = DCONST_DVARBOOL_deploy_debug;
-      if (fVar19 <= local_158.fraction) {
+      if (max <= local_158.fraction) {
         if (DCONST_DVARBOOL_deploy_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -730,7 +729,8 @@ LAB_1402aa760:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_deploy_debug);
         if ((pdVar2->current).enabled != false) {
-          (**(code **)((longlong)*param_1 + 0x120))(param_1,&local_2b0,&local_318,&colorRed);
+          (**(code **)((longlong)*pmoveHandler + 0x120))
+                    (pmoveHandler,&local_2b0,&local_318,&colorRed);
         }
         local_396 = false;
         break;
@@ -743,7 +743,8 @@ LAB_1402aa760:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_deploy_debug);
       if ((pdVar2->current).enabled != false) {
-        (**(code **)((longlong)*param_1 + 0x120))(param_1,&local_2b0,&local_318,&colorGreen);
+        (**(code **)((longlong)*pmoveHandler + 0x120))
+                  (pmoveHandler,&local_2b0,&local_318,&colorGreen);
       }
       if ((bVar5 == false) || (bVar4 = BG_Deploy_IsTraceContentsValid(&local_158), !bVar4)) {
         bVar5 = false;
@@ -751,30 +752,30 @@ LAB_1402aa760:
       else {
         bVar5 = true;
       }
-      uVar14 = uVar14 + 0xc;
-      pvVar12 = pvVar12 + 1;
-    } while (uVar14 < 0x30);
+      uVar11 = uVar11 + 0xc;
+      in1 = in1 + 1;
+    } while (uVar11 < 0x30);
   }
   bVar4 = true;
-  fVar18 = I_fclamp((float)local_308._24_4_ * 0.0 + (float)local_308._28_4_ * 0.0 +
-                    (float)local_308._32_4_ * 1.0,fVar17,fVar19);
+  fVar15 = I_fclamp((float)local_308._24_4_ * 0.0 + (float)local_308._28_4_ * 0.0 +
+                    (float)local_308._32_4_ * 1.0,fVar14,max);
   pdVar2 = DCONST_DVARFLT_deploy_maxWalkableSlopeAngle;
-  if (param_6->deployRequireOnWalkableSurface != false) {
+  if (weapDef->deployRequireOnWalkableSurface != false) {
     if (DCONST_DVARFLT_deploy_maxWalkableSlopeAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_deploy_maxWalkableSlopeAngle);
-    fVar15 = 0.017453292;
-    fVar16 = cosf((90.0 - (pdVar2->current).value) * 0.017453292);
-    fVar16 = I_fclamp(fVar16,fVar17,fVar19);
-    bVar4 = fVar16 <= fVar18;
-    fVar18 = I_fclamp(local_258.normal.v[1] * 0.0 + local_258.normal.v[0] * 0.0 +
-                      local_258.normal.v[2] * 1.0,fVar17,fVar19);
-    fVar16 = cosf(fVar15 * param_6->deployMaxSlope);
-    fVar17 = I_fclamp(fVar16,fVar17,fVar19);
-    if (fVar18 < fVar17) {
+    fVar12 = 0.017453292;
+    fVar13 = cosf((90.0 - (pdVar2->current).value) * 0.017453292);
+    fVar13 = I_fclamp(fVar13,fVar14,max);
+    bVar4 = fVar13 <= fVar15;
+    fVar15 = I_fclamp(local_258.normal.v[1] * 0.0 + local_258.normal.v[0] * 0.0 +
+                      local_258.normal.v[2] * 1.0,fVar14,max);
+    fVar13 = cosf(fVar12 * weapDef->deployMaxSlope);
+    fVar14 = I_fclamp(fVar13,fVar14,max);
+    if (fVar15 < fVar14) {
       bVar4 = false;
     }
   }
@@ -786,7 +787,7 @@ LAB_1402aa760:
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_deploy_maxSkyDistanceRayCheck);
   pdVar3 = DCONST_DVARBOOL_deploy_testMissileClip;
-  fVar18 = (pdVar2->current).value;
+  fVar15 = (pdVar2->current).value;
   if (DCONST_DVARBOOL_deploy_testMissileClip == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -794,24 +795,24 @@ LAB_1402aa760:
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_deploy_testMissileClip);
   pdVar2 = DVARBOOL_deploy_allowInWater;
-  uVar11 = 0x183;
+  uVar9 = 0x183;
   if ((pdVar3->current).enabled == false) {
-    uVar11 = 0x103;
+    uVar9 = 0x103;
   }
   if (DVARBOOL_deploy_allowInWater != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_deploy_allowInWater);
-    local_2e0.v[0] = fVar18 * 0.0 + local_328.v[0];
-    local_2e0.v[1] = fVar18 * 0.0 + local_328.v[1];
-    uVar1 = uVar11 | 0x20;
+    local_2e0.v[0] = fVar15 * 0.0 + local_328.v[0];
+    local_2e0.v[1] = fVar15 * 0.0 + local_328.v[1];
+    uVar1 = uVar9 | 0x20;
     if ((pdVar2->current).enabled != false) {
-      uVar1 = uVar11;
+      uVar1 = uVar9;
     }
-    local_2e0.v[2] = fVar18 * 1.0 + local_328.v[2];
+    local_2e0.v[2] = fVar15 * 1.0 + local_328.v[2];
     PhysicsQuery_LegacyTraceSkipEntities
-              (param_2,&local_f8,&local_328,&local_2e0,&bounds_origin,&param_3->clientNum,1,1,uVar1,
-               0,(uchar *)0x0,All);
+              (worldId,&local_f8,&local_328,&local_2e0,&bounds_origin,&ps->clientNum,1,1,uVar1,0,
+               (uchar *)0x0,All);
     pdVar2 = DCONST_DVARFLT_deploy_maxSkyDistanceShapeCheck;
-    if (local_f8.fraction == fVar19) {
+    if (local_f8.fraction == max) {
       if (DCONST_DVARFLT_deploy_maxSkyDistanceShapeCheck == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -819,16 +820,16 @@ LAB_1402aa760:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_deploy_maxSkyDistanceShapeCheck);
-      fVar18 = (pdVar2->current).value;
-      local_2e0.v[0] = fVar18 * 0.0 + local_328.v[0];
-      local_2e0.v[1] = fVar18 * 0.0 + local_328.v[1];
-      local_2e0.v[2] = fVar18 * 1.0 + local_328.v[2];
+      fVar15 = (pdVar2->current).value;
+      local_2e0.v[0] = fVar15 * 0.0 + local_328.v[0];
+      local_2e0.v[1] = fVar15 * 0.0 + local_328.v[1];
+      local_2e0.v[2] = fVar15 * 1.0 + local_328.v[2];
       local_360._0_4_ = uVar1;
       PhysicsQuery_ImmediateShapecastClosest
-                (param_2,phVar10,&local_328,&local_2e0,&local_268,
+                (worldId,shape,&local_328,&local_2e0,&local_268,
                  (Physics_ShapecastExtendedData *)local_360,
                  (PhysicsQuery_ShapecastHit *)&local_1f8._s_1);
-      if ((local_1f8._0_1_ == '\0') || ((float)local_1f8._4_4_ == fVar19)) {
+      if ((local_1f8._0_1_ == '\0') || ((float)local_1f8._4_4_ == max)) {
         bVar7 = true;
       }
       else {
@@ -838,39 +839,39 @@ LAB_1402aa760:
     else {
       bVar7 = false;
     }
-    if ((param_6->deployRequireSkyAbove == false) || (bVar7 != false)) {
-      bVar13 = true;
+    if ((weapDef->deployRequireSkyAbove == false) || (bVar7 != false)) {
+      bVar10 = true;
     }
     else {
-      bVar13 = false;
+      bVar10 = false;
     }
-    if (phVar10 != (hknpShape *)0x0) {
-      Physics_ReleaseShape(param_2,phVar10,false);
+    if (shape != (hknpShape *)0x0) {
+      Physics_ReleaseShape(worldId,shape,false);
     }
     if (bVar6) {
-      Physics_UnlockWorld(param_2);
+      Physics_UnlockWorld(worldId);
     }
-    bVar6 = local_328.v[2] - local_2d0.v[2] < param_6->deployMaxHeightAboveEye;
+    bVar6 = local_328.v[2] - local_2d0.v[2] < weapDef->deployMaxHeightAboveEye;
     if (bVar6) {
-      param_7->passCylinderTest = local_398;
-      *(ulonglong *)&(param_7->equipBounds).midPoint = CONCAT44(uStack_27c,local_280);
-      *(ulonglong *)((longlong)&(param_7->equipBounds).midPoint + 8) =
+      outResults->passCylinderTest = local_398;
+      *(ulonglong *)&(outResults->equipBounds).midPoint = CONCAT44(uStack_27c,local_280);
+      *(ulonglong *)((longlong)&(outResults->equipBounds).midPoint + 8) =
            CONCAT44(fStack_274,fStack_278);
-      param_7->passOverhangTest = local_396;
-      *(ulonglong *)((longlong)&(param_7->equipBounds).halfSize + 4) =
+      outResults->passOverhangTest = local_396;
+      *(ulonglong *)((longlong)&(outResults->equipBounds).halfSize + 4) =
            CONCAT44(fStack_26c,local_270);
-      param_7->passRangeTest = true;
-      param_7->passWalkableTest = bVar4;
-      param_7->passSkyTest = bVar13;
-      param_7->passMaterialTest = bVar5;
+      outResults->passRangeTest = true;
+      outResults->passWalkableTest = bVar4;
+      outResults->passSkyTest = bVar10;
+      outResults->passMaterialTest = bVar5;
       uVar8 = Trace_GetEntityHitId(&local_258);
-      param_7->hitEntityNum = (uint)uVar8;
-      MatrixSet43(&param_7->transform,&local_328,&local_308,fVar19);
-      param_7->isSkyVisible = bVar7;
+      outResults->hitEntityNum = (uint)uVar8;
+      MatrixSet43(&outResults->transform,&local_328,&local_308,max);
+      outResults->isSkyVisible = bVar7;
     }
     else {
-      param_7->passRangeTest = false;
-      MatrixSet43(&param_7->transform,&local_2a0,param_5,fVar19);
+      outResults->passRangeTest = false;
+      MatrixSet43(&outResults->transform,&local_2a0,playerViewAxis,max);
     }
     return bVar6;
   }
@@ -884,7 +885,8 @@ LAB_1402aa760:
 // global THRESHOLD_TO_CONSIDER_ON_GROUND 14503a59c HighGlobal float (4)
 
 void __cdecl
-BG_Deploy_ComputeFXOffset(float param_1,float param_2,tmat43_t<vec3_t> *param_3,vec3_t *param_4)
+BG_Deploy_ComputeFXOffset
+          (float playerZ,float desiredHeightOffset,tmat43_t<vec3_t> *transform,vec3_t *outFxOffset)
 
 {
   undefined1 auVar1 [16];
@@ -892,13 +894,13 @@ BG_Deploy_ComputeFXOffset(float param_1,float param_2,tmat43_t<vec3_t> *param_3,
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_2;
-  param_4->v[2] = 0.0;
-  *(undefined8 *)param_4 = 0;
-  auVar1 = vcmpss_avx(ZEXT416((uint)((param_3->_s_1).row3.v[2] - param_1)),
+  auVar2._0_4_ = desiredHeightOffset;
+  outFxOffset->v[2] = 0.0;
+  *(undefined8 *)outFxOffset = 0;
+  auVar1 = vcmpss_avx(ZEXT416((uint)((transform->_s_1).row3.v[2] - playerZ)),
                       ZEXT416((uint)THRESHOLD_TO_CONSIDER_ON_GROUND),1);
-  auVar1 = vblendvps_avx(ZEXT416((uint)param_4->v[2]),auVar2._0_16_,auVar1);
-  param_4->v[2] = auVar1._0_4_;
+  auVar1 = vblendvps_avx(ZEXT416((uint)outFxOffset->v[2]),auVar2._0_16_,auVar1);
+  outFxOffset->v[2] = auVar1._0_4_;
   return;
 }
 

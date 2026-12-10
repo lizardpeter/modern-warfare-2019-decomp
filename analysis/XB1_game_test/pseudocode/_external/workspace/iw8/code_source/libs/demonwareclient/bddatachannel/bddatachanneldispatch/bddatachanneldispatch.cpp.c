@@ -2,14 +2,14 @@
 
 // 14355E480  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.inl:48)
 
-void __thiscall bdByteBuffer::init(bdByteBuffer *this,uint param_1)
+void __thiscall bdByteBuffer::init(bdByteBuffer *this,uint size)
 
 {
   bdHandleAssert(this->m_data == (uchar *)0x0,"m_data == BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
                  ,"bdByteBuffer::init",0x31,"Buffer already allocated. init() called twice?");
-  this->m_size = param_1;
-  if (param_1 != 0) {
+  this->m_size = size;
+  if (size != 0) {
     (**(code **)(this->_padding_ + 8))(this);
   }
   this->m_writePtr = this->m_data;
@@ -23,21 +23,22 @@ void __thiscall bdByteBuffer::init(bdByteBuffer *this,uint param_1)
 
 bdDataChannelDispatch * __thiscall
 bdDataChannelDispatch::bdDataChannelDispatch
-          (bdDataChannelDispatch *this,char *param_1,bdDataChannelUserInfoV2 *param_2,char *param_3,
-          char *param_4,ulong64 param_5,char *param_6,schar *param_7,uint param_8)
+          (bdDataChannelDispatch *this,char *ingestionEndpoint,bdDataChannelUserInfoV2 *userInfo,
+          char *authToken,char *client,ulong64 titleId,char *msgName,schar *msgSchemaGuid,
+          uint msgSchemaGuidSize)
 
 {
-  char *pcVar1;
+  char *dst;
+  undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
-  undefined8 uVar4;
-  longlong lVar5;
-  ulonglong uVar6;
-  bdDataChannelUserInfo *pbVar7;
-  ulong64 uVar8;
-  char *pcVar9;
-  bdHTTP *pbVar10;
-  ulonglong uVar11;
+  longlong lVar4;
+  ulonglong uVar5;
+  bdDataChannelUserInfo *pbVar6;
+  ulong64 uVar7;
+  char *pcVar8;
+  bdHTTP *pbVar9;
+  ulonglong uVar10;
   size_t _Size;
   
   bdDataChannelBase::bdDataChannelBase((bdDataChannelBase *)this,(bdDataChannelManagerBase *)0x0);
@@ -50,76 +51,77 @@ bdDataChannelDispatch::bdDataChannelDispatch
   this->m_hasData = false;
   this->m_lastPostTime = 0;
   this->m_userInfo = (bdDataChannelUserInfo *)0x0;
-  this->m_titleId = param_5;
+  this->m_titleId = titleId;
   this->m_msgSchemaGuidSize = 0;
   this->m_useMsgEnvelope = true;
   (this->m_data).m_ptr = (bdByteBuffer *)0x0;
   bdUUIDGenerator::bdUUIDGenerator(&this->m_uuidGenerator);
-  bdHandleAssert(param_5 != 0,"titleId > 0",
+  bdHandleAssert(titleId != 0,"titleId > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x39,
                  "The \'titleId\' must be valid and non-zero.");
-  bdHandleAssert(param_4 != (char *)0x0,"client != BD_NULL",
+  bdHandleAssert(client != (char *)0x0,"client != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x3b,
                  "The client name must not be null.");
-  bdHandleAssert(param_4 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(client != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar6 + 1;
-  } while (param_4[uVar6] != '\0');
-  bdHandleAssert(uVar6 < 0x40,"bdStrlen(client) < BD_DATACHANNEL_MAX_CLIENT_NAME_LENGTH",
+    uVar5 = uVar5 + 1;
+  } while (client[uVar5] != '\0');
+  bdHandleAssert(uVar5 < 0x40,"bdStrlen(client) < BD_DATACHANNEL_MAX_CLIENT_NAME_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x3d,
                  "The length of \'client\' cannot be longer than 64.");
-  bdStrlcpy(this->m_client,param_4,0x40);
-  bdHandleAssert(param_6 != (char *)0x0,"msgName != BD_NULL",
+  bdStrlcpy(this->m_client,client,0x40);
+  bdHandleAssert(msgName != (char *)0x0,"msgName != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x40,
                  "The payload name must not be null.");
-  bdHandleAssert(param_6 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(msgName != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar6 + 1;
-  } while (param_6[uVar6] != '\0');
-  bdHandleAssert(uVar6 < 0x40,"bdStrlen(msgName) < BD_DATACHANNEL_MAX_CATEGORY_LENGTH",
+    uVar5 = uVar5 + 1;
+  } while (msgName[uVar5] != '\0');
+  bdHandleAssert(uVar5 < 0x40,"bdStrlen(msgName) < BD_DATACHANNEL_MAX_CATEGORY_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x42,
                  "The length of \'msgName\' cannot be longer than 64");
-  bdStrlcpy(this->m_msgName,param_6,0x40);
+  bdStrlcpy(this->m_msgName,msgName,0x40);
   bdHandleAssert(this->m_msgSchemaGuid != (schar *)0x0,"m_msgSchemaGuid != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x45,
                  "The m_msgSchemaGuid must not be null.");
-  bdHandleAssert(param_8 < 0x21,"msgSchemaGuidSize <= BD_DATACHANNEL_MAX_SCHEMA_GUID_LENGTH",
+  bdHandleAssert(msgSchemaGuidSize < 0x21,
+                 "msgSchemaGuidSize <= BD_DATACHANNEL_MAX_SCHEMA_GUID_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x47,
                  "The length of \'msgSchemaGuid\' cannot be longer than 32");
-  uVar2 = *(undefined8 *)(param_7 + 8);
-  uVar3 = *(undefined8 *)(param_7 + 0x10);
-  uVar4 = *(undefined8 *)(param_7 + 0x18);
-  *(undefined8 *)this->m_msgSchemaGuid = *(undefined8 *)param_7;
-  *(undefined8 *)(this->m_msgSchemaGuid + 8) = uVar2;
-  *(undefined8 *)(this->m_msgSchemaGuid + 0x10) = uVar3;
-  *(undefined8 *)(this->m_msgSchemaGuid + 0x18) = uVar4;
-  this->m_msgSchemaGuidSize = param_8;
-  pbVar7 = (bdDataChannelUserInfo *)(**(code **)(*(longlong *)param_2 + 0x20))(param_2);
-  this->m_userInfo = pbVar7;
-  uVar8 = bdDataChannelUserInfoV2::getUserId(param_2);
-  this->m_userId = uVar8;
-  pcVar1 = this->m_userAcctType;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  uVar1 = *(undefined8 *)(msgSchemaGuid + 8);
+  uVar2 = *(undefined8 *)(msgSchemaGuid + 0x10);
+  uVar3 = *(undefined8 *)(msgSchemaGuid + 0x18);
+  *(undefined8 *)this->m_msgSchemaGuid = *(undefined8 *)msgSchemaGuid;
+  *(undefined8 *)(this->m_msgSchemaGuid + 8) = uVar1;
+  *(undefined8 *)(this->m_msgSchemaGuid + 0x10) = uVar2;
+  *(undefined8 *)(this->m_msgSchemaGuid + 0x18) = uVar3;
+  this->m_msgSchemaGuidSize = msgSchemaGuidSize;
+  pbVar6 = (bdDataChannelUserInfo *)(**(code **)(*(longlong *)userInfo + 0x20))(userInfo);
+  this->m_userInfo = pbVar6;
+  uVar7 = bdDataChannelUserInfoV2::getUserId(userInfo);
+  this->m_userId = uVar7;
+  dst = this->m_userAcctType;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_userAcctType[8] = '\0';
   this->m_userAcctType[9] = '\0';
   this->m_userAcctType[10] = '\0';
@@ -144,43 +146,43 @@ bdDataChannelDispatch::bdDataChannelDispatch
   this->m_userAcctType[0x1d] = '\0';
   this->m_userAcctType[0x1e] = '\0';
   this->m_userAcctType[0x1f] = '\0';
-  pcVar9 = bdDataChannelUserInfoV2::acctTypeEnumToString(param_2);
-  bdStrlcpy(pcVar1,pcVar9,0x20);
-  pcVar9 = this->m_httpError;
+  pcVar8 = bdDataChannelUserInfoV2::acctTypeEnumToString(userInfo);
+  bdStrlcpy(dst,pcVar8,0x20);
+  pcVar8 = this->m_httpError;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar11 = uVar6 + 1;
-    lVar5 = uVar6 + 1;
-    uVar6 = uVar11;
-  } while ("No Error"[lVar5] != '\0');
-  if (pcVar9 != (char *)0x0) {
+    uVar10 = uVar5 + 1;
+    lVar4 = uVar5 + 1;
+    uVar5 = uVar10;
+  } while ("No Error"[lVar4] != '\0');
+  if (pcVar8 != (char *)0x0) {
     _Size = 0xfe;
-    if (uVar11 < 0xfe) {
-      _Size = uVar11;
+    if (uVar10 < 0xfe) {
+      _Size = uVar10;
     }
-    memcpy(pcVar9,"No Error",_Size);
-    pcVar9[_Size] = '\0';
+    memcpy(pcVar8,"No Error",_Size);
+    pcVar8[_Size] = '\0';
   }
   memset(this->m_httpDownloadBuffer,0,0x400);
   bdDataChannelUtilities::buildEndpointURLV2
-            (this->m_endpoint,param_1,this->m_client,this->m_userId,param_5,pcVar1,this->m_msgName,
-             bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME);
-  setAuthToken(this,param_3);
-  pbVar10 = bdHTTPUtility::newHTTP(0,0);
-  this->m_http = pbVar10;
+            (this->m_endpoint,ingestionEndpoint,this->m_client,this->m_userId,titleId,dst,
+             this->m_msgName,bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME);
+  setAuthToken(this,authToken);
+  pbVar9 = bdHTTPUtility::newHTTP(0,0);
+  this->m_http = pbVar9;
   return this;
 }
 
 
 // 14355E150  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.h:60)
 
-void __cdecl bdByteBuffer::operator_delete(void *param_1)
+void __cdecl bdByteBuffer::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -190,8 +192,9 @@ void __cdecl bdByteBuffer::operator_delete(void *param_1)
 
 bdDataChannelDispatch * __thiscall
 bdDataChannelDispatch::bdDataChannelDispatch
-          (bdDataChannelDispatch *this,char *param_1,char *param_2,char *param_3,ulong64 param_4,
-          ulong64 param_5,char *param_6,schar *param_7,uint param_8,char *param_9)
+          (bdDataChannelDispatch *this,char *ingestionEndpoint,char *authToken,char *client,
+          ulong64 userId,ulong64 titleId,char *msgName,schar *msgSchemaGuid,uint msgSchemaGuidSize,
+          char *userAcctType)
 
 {
   char *_Dst;
@@ -214,73 +217,73 @@ bdDataChannelDispatch::bdDataChannelDispatch
   this->m_hasData = false;
   this->m_lastPostTime = 0;
   this->m_userInfo = (bdDataChannelUserInfo *)0x0;
-  this->m_userId = param_4;
-  this->m_titleId = param_5;
+  this->m_userId = userId;
+  this->m_titleId = titleId;
   this->m_msgSchemaGuidSize = 0;
   this->m_useMsgEnvelope = true;
   (this->m_data).m_ptr = (bdByteBuffer *)0x0;
   bdUUIDGenerator::bdUUIDGenerator(&this->m_uuidGenerator);
-  bdHandleAssert(param_5 != 0,"titleId > 0",
+  bdHandleAssert(titleId != 0,"titleId > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x73,
                  "The \'titleId\' must be valid and non-zero.");
-  bdHandleAssert(param_3 != (char *)0x0,"client != BD_NULL",
+  bdHandleAssert(client != (char *)0x0,"client != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x75,
                  "The client name must not be null.");
-  bdHandleAssert(param_3 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(client != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar5 = 0xffffffffffffffff;
   do {
     uVar5 = uVar5 + 1;
-  } while (param_3[uVar5] != '\0');
+  } while (client[uVar5] != '\0');
   bdHandleAssert(uVar5 < 0x40,"bdStrlen(client) < BD_DATACHANNEL_MAX_CLIENT_NAME_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x77,
                  "The length of \'client\' cannot be longer than 64.");
-  bdStrlcpy(this->m_client,param_3,0x40);
-  bdHandleAssert(param_6 != (char *)0x0,"msgName != BD_NULL",
+  bdStrlcpy(this->m_client,client,0x40);
+  bdHandleAssert(msgName != (char *)0x0,"msgName != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x7a,
                  "The payload name must not be null.");
-  bdHandleAssert(param_6 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(msgName != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar5 = 0xffffffffffffffff;
   do {
     uVar5 = uVar5 + 1;
-  } while (param_6[uVar5] != '\0');
+  } while (msgName[uVar5] != '\0');
   bdHandleAssert(uVar5 < 0x40,"bdStrlen(msgName) < BD_DATACHANNEL_MAX_CATEGORY_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x7c,
                  "The length of \'msgName\' cannot be longer than 64");
-  bdStrlcpy(this->m_msgName,param_6,0x40);
-  uVar1 = *(undefined8 *)(param_7 + 8);
-  uVar2 = *(undefined8 *)(param_7 + 0x10);
-  uVar3 = *(undefined8 *)(param_7 + 0x18);
-  *(undefined8 *)this->m_msgSchemaGuid = *(undefined8 *)param_7;
+  bdStrlcpy(this->m_msgName,msgName,0x40);
+  uVar1 = *(undefined8 *)(msgSchemaGuid + 8);
+  uVar2 = *(undefined8 *)(msgSchemaGuid + 0x10);
+  uVar3 = *(undefined8 *)(msgSchemaGuid + 0x18);
+  *(undefined8 *)this->m_msgSchemaGuid = *(undefined8 *)msgSchemaGuid;
   *(undefined8 *)(this->m_msgSchemaGuid + 8) = uVar1;
   *(undefined8 *)(this->m_msgSchemaGuid + 0x10) = uVar2;
   *(undefined8 *)(this->m_msgSchemaGuid + 0x18) = uVar3;
-  this->m_msgSchemaGuidSize = param_8;
-  bdHandleAssert(param_9 != (char *)0x0,"userAcctType != BD_NULL",
+  this->m_msgSchemaGuidSize = msgSchemaGuidSize;
+  bdHandleAssert(userAcctType != (char *)0x0,"userAcctType != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x82,
                  "The \'userAcctType\' must not be null.");
-  bdHandleAssert(param_9 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(userAcctType != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar5 = 0xffffffffffffffff;
   do {
     uVar5 = uVar5 + 1;
-  } while (param_9[uVar5] != '\0');
+  } while (userAcctType[uVar5] != '\0');
   bdHandleAssert(uVar5 < 0x21,
                  "bdStrlen(userAcctType) <= BD_DATACHANNEL_MAX_USER_ACCOUNT_TYPE_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0x84,
                  "The \'userAcctType\' must not be longer than 32 in length.");
-  bdStrlcpy(this->m_userAcctType,param_9,0x20);
+  bdStrlcpy(this->m_userAcctType,userAcctType,0x20);
   _Dst = this->m_httpError;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -301,9 +304,10 @@ bdDataChannelDispatch::bdDataChannelDispatch
   }
   memset(this->m_httpDownloadBuffer,0,0x400);
   bdDataChannelUtilities::buildEndpointURLV2
-            (this->m_endpoint,param_1,this->m_client,this->m_userId,param_5,this->m_userAcctType,
-             this->m_msgName,bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME);
-  setAuthToken(this,param_2);
+            (this->m_endpoint,ingestionEndpoint,this->m_client,this->m_userId,titleId,
+             this->m_userAcctType,this->m_msgName,
+             bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME);
+  setAuthToken(this,authToken);
   pbVar6 = bdHTTPUtility::newHTTP(0,0);
   this->m_http = pbVar6;
   return this;
@@ -314,8 +318,8 @@ bdDataChannelDispatch::bdDataChannelDispatch
 
 bdDataChannelDispatch * __thiscall
 bdDataChannelDispatch::bdDataChannelDispatch
-          (bdDataChannelDispatch *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          char *param_5,bdDataChannelContentType param_6,bool param_7)
+          (bdDataChannelDispatch *this,char *ingestionEndpoint,char *authToken,char *bucket,
+          char *category,char *client,bdDataChannelContentType contentType,bool isDLog)
 
 {
   char *pcVar1;
@@ -327,8 +331,8 @@ bdDataChannelDispatch::bdDataChannelDispatch
   
   bdDataChannelBase::bdDataChannelBase((bdDataChannelBase *)this,(bdDataChannelManagerBase *)0x0);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_contentType = param_6;
-  this->m_isDLog = param_7;
+  this->m_contentType = contentType;
+  this->m_isDLog = isDLog;
   this->m_http = (bdHTTP *)0x0;
   this->m_currentStatus = BD_DISPATCH_STATUS_NOT_READY;
   this->m_httpStatusCode = 0;
@@ -339,55 +343,55 @@ bdDataChannelDispatch::bdDataChannelDispatch
   this->m_useMsgEnvelope = false;
   (this->m_data).m_ptr = (bdByteBuffer *)0x0;
   bdUUIDGenerator::bdUUIDGenerator(&this->m_uuidGenerator);
-  bdHandleAssert(param_1 != (char *)0x0,"ingestionEndpoint != BD_NULL",
+  bdHandleAssert(ingestionEndpoint != (char *)0x0,"ingestionEndpoint != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xa7,
                  "Error in arguement list: \'ingestionEndpoint\' cannot be null.");
-  bdHandleAssert(param_3 != (char *)0x0,"bucket != BD_NULL",
+  bdHandleAssert(bucket != (char *)0x0,"bucket != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xa9,"The bucket must not be null."
                 );
-  bdHandleAssert(param_3 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(bucket != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar3 = 0xffffffffffffffff;
   do {
     uVar3 = uVar3 + 1;
-  } while (param_3[uVar3] != '\0');
+  } while (bucket[uVar3] != '\0');
   bdHandleAssert(uVar3 < 0x40,"bdStrlen(bucket) < BD_DATACHANNEL_MAX_BUCKET_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xaa,
                  "The length of the bucket string is longer than the buffer.");
-  bdStrlcpy(this->m_bucket,param_3,0x40);
-  bdHandleAssert(param_4 != (char *)0x0,"category != BD_NULL",
+  bdStrlcpy(this->m_bucket,bucket,0x40);
+  bdHandleAssert(category != (char *)0x0,"category != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xad,
                  "The category must not be null.");
-  bdHandleAssert(param_4 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(category != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar3 = 0xffffffffffffffff;
   do {
     uVar3 = uVar3 + 1;
-  } while (param_4[uVar3] != '\0');
+  } while (category[uVar3] != '\0');
   bdHandleAssert(uVar3 < 0x40,"bdStrlen(category) < BD_DATACHANNEL_MAX_CATEGORY_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xae,
                  "The length of the category string is longer than the buffer.");
   pcVar1 = this->m_category;
-  bdStrlcpy(pcVar1,param_4,0x40);
-  if (param_1 != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  bdStrlcpy(pcVar1,category,0x40);
+  if (ingestionEndpoint != (char *)0x0) {
+    if (authToken == (char *)0x0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdDataChannel/bdDataChannelDispatch",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                    ,"bdDataChannelDispatch::bdDataChannelDispatch",0xb5,
                    "You are submitting a data channel request without an authToken! This will fail in production!"
                   );
-      buildEndpointURL(this->m_endpoint,false,param_1,this->m_bucket,pcVar1,param_5,0);
+      buildEndpointURL(this->m_endpoint,false,ingestionEndpoint,this->m_bucket,pcVar1,client,0);
     }
     else {
-      buildEndpointURL(this->m_endpoint,true,param_1,this->m_bucket,pcVar1,param_5,0);
-      setAuthToken(this,param_2);
+      buildEndpointURL(this->m_endpoint,true,ingestionEndpoint,this->m_bucket,pcVar1,client,0);
+      setAuthToken(this,authToken);
     }
     pcVar1 = this->m_httpError;
     bdHandleAssert(true,"s != BD_NULL",
@@ -419,8 +423,9 @@ bdDataChannelDispatch::bdDataChannelDispatch
 
 bdDataChannelDispatch * __thiscall
 bdDataChannelDispatch::bdDataChannelDispatch
-          (bdDataChannelDispatch *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          char *param_5,ulong64 param_6,bdDataChannelContentType param_7,bool param_8)
+          (bdDataChannelDispatch *this,char *ingestionEndpoint,char *authToken,char *bucket,
+          char *category,char *client,ulong64 userid,bdDataChannelContentType contentType,
+          bool isDLog)
 
 {
   char *_Dst;
@@ -432,8 +437,8 @@ bdDataChannelDispatch::bdDataChannelDispatch
   
   bdDataChannelBase::bdDataChannelBase((bdDataChannelBase *)this,(bdDataChannelManagerBase *)0x0);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_contentType = param_7;
-  this->m_isDLog = param_8;
+  this->m_contentType = contentType;
+  this->m_isDLog = isDLog;
   this->m_http = (bdHTTP *)0x0;
   this->m_currentStatus = BD_DISPATCH_STATUS_NOT_READY;
   this->m_httpStatusCode = 0;
@@ -444,39 +449,39 @@ bdDataChannelDispatch::bdDataChannelDispatch
   this->m_useMsgEnvelope = false;
   (this->m_data).m_ptr = (bdByteBuffer *)0x0;
   bdUUIDGenerator::bdUUIDGenerator(&this->m_uuidGenerator);
-  bdHandleAssert(param_3 != (char *)0x0,"bucket != BD_NULL",
+  bdHandleAssert(bucket != (char *)0x0,"bucket != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xdb,"The bucket must not be null."
                 );
-  bdHandleAssert(param_3 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(bucket != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar4 = -1;
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_3[uVar2] != '\0');
+  } while (bucket[uVar2] != '\0');
   bdHandleAssert(uVar2 < 0x40,"bdStrlen(bucket) < BD_DATACHANNEL_MAX_BUCKET_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xdc,
                  "The length of the bucket string is longer than the buffer.");
-  bdStrlcpy(this->m_bucket,param_3,0x40);
-  bdHandleAssert(param_4 != (char *)0x0,"category != BD_NULL",
+  bdStrlcpy(this->m_bucket,bucket,0x40);
+  bdHandleAssert(category != (char *)0x0,"category != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xdf,
                  "The category must not be null.");
-  bdHandleAssert(param_4 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(category != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_4[uVar2] != '\0');
+  } while (category[uVar2] != '\0');
   bdHandleAssert(uVar2 < 0x40,"bdStrlen(category) < BD_DATACHANNEL_MAX_CATEGORY_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::bdDataChannelDispatch",0xe0,
                  "The length of the category string is longer than the buffer.");
-  bdStrlcpy(this->m_category,param_4,0x40);
+  bdStrlcpy(this->m_category,category,0x40);
   _Dst = this->m_httpError;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -496,15 +501,15 @@ bdDataChannelDispatch::bdDataChannelDispatch
     _Dst[_Size] = '\0';
   }
   memset(this->m_httpDownloadBuffer,0,0x400);
-  bdHandleAssert(param_2 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(authToken != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   do {
     lVar4 = lVar4 + 1;
-  } while (param_2[lVar4] != '\0');
-  buildEndpointURL(this->m_endpoint,lVar4 != 0,param_1,this->m_bucket,this->m_category,param_5,
-                   param_6);
-  setAuthToken(this,param_2);
+  } while (authToken[lVar4] != '\0');
+  buildEndpointURL(this->m_endpoint,lVar4 != 0,ingestionEndpoint,this->m_bucket,this->m_category,
+                   client,userid);
+  setAuthToken(this,authToken);
   return this;
 }
 
@@ -616,13 +621,13 @@ bool __thiscall bdDataChannelDispatch::reset(bdDataChannelDispatch *this)
 
 // 14355EC40  setAuthToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneldispatch/bddatachanneldispatch.cpp:277)
 
-bool __thiscall bdDataChannelDispatch::setAuthToken(bdDataChannelDispatch *this,char *param_1)
+bool __thiscall bdDataChannelDispatch::setAuthToken(bdDataChannelDispatch *this,char *authToken)
 
 {
   bool bVar1;
   
-  if (param_1 != (char *)0x0) {
-    bVar1 = bdDataChannelUtilities::buildAuthToken(this->m_authToken,param_1,0x1030);
+  if (authToken != (char *)0x0) {
+    bVar1 = bdDataChannelUtilities::buildAuthToken(this->m_authToken,authToken,0x1030);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14355ec73;
@@ -648,24 +653,24 @@ LAB_14355ec73:
 
 bool __thiscall
 bdDataChannelDispatch::write
-          (bdDataChannelDispatch *this,uchar *param_1,uint param_2,bdMsgSerializationType param_3,
-          bdMsgCompressionType param_4)
+          (bdDataChannelDispatch *this,uchar *data,uint size,
+          bdMsgSerializationType msgSerializationType,bdMsgCompressionType msgCompressionType)
 
 {
   longlong *plVar1;
   bdReference<bdByteBuffer> *pbVar2;
-  bdDataChannelContentType bVar3;
-  longlong lVar4;
-  bool bVar5;
-  uint uVar6;
-  int iVar7;
-  ulong64 uVar8;
-  long64 lVar9;
-  bdByteBuffer *pbVar10;
+  bdDataChannelContentType contentType;
+  longlong lVar3;
+  bool bVar4;
+  uint uVar5;
+  int iVar6;
+  ulong64 uVar7;
+  long64 lVar8;
+  bdByteBuffer *pbVar9;
   bdReferencable *this_00;
-  bdByteBuffer *pbVar11;
+  bdByteBuffer *pbVar10;
   size_t _Size;
-  ulonglong uVar12;
+  ulonglong uVar11;
   char *_Dst;
   undefined1 auStackY_428 [32];
   bdByteBuffer *local_3b0;
@@ -686,41 +691,41 @@ bdDataChannelDispatch::write
   bdReferencable local_80;
   uchar local_68 [16];
   ulonglong local_58;
-  ulonglong uVar13;
+  ulonglong uVar12;
   
   local_3a0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_428;
-  bdHandleAssert(param_1 != (uchar *)0x0,"data != BD_NULL",
+  bdHandleAssert(data != (uchar *)0x0,"data != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::write",0x125,"No Data provided");
-  bdHandleAssert(param_2 != 0,"size > 0",
+  bdHandleAssert(size != 0,"size > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::write",0x126,"Data Size must be > 0");
-  bVar5 = false;
-  if (((this->m_currentStatus - BD_DISPATCH_STATUS_THROTTLED < 2) || (param_1 == (uchar *)0x0)) ||
-     (param_2 == 0)) {
+  bVar4 = false;
+  if (((this->m_currentStatus - BD_DISPATCH_STATUS_THROTTLED < 2) || (data == (uchar *)0x0)) ||
+     (size == 0)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdDataChannel/bdDataChannelDispatch",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                  ,"bdDataChannelDispatch::write",0x176,
                  "bdDataChannel::write(): Invalid arguments! data valid: %s size: %u throttled: %s")
     ;
-    if (((this->m_currentStatus != BD_DISPATCH_STATUS_THROTTLED) && (param_2 == 0)) &&
+    if (((this->m_currentStatus != BD_DISPATCH_STATUS_THROTTLED) && (size == 0)) &&
        (this->m_currentStatus != BD_DISPATCH_STATUS_FAILED)) {
       this->m_currentStatus = BD_DISPATCH_STATUS_FAILED;
       _Dst = this->m_httpError;
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
-      uVar13 = 0xffffffffffffffff;
+      uVar12 = 0xffffffffffffffff;
       do {
-        uVar12 = uVar13 + 1;
-        lVar4 = uVar13 + 1;
-        uVar13 = uVar12;
-      } while ("Attempting to write an empty payload!"[lVar4] != '\0');
+        uVar11 = uVar12 + 1;
+        lVar3 = uVar12 + 1;
+        uVar12 = uVar11;
+      } while ("Attempting to write an empty payload!"[lVar3] != '\0');
       if (_Dst != (char *)0x0) {
         _Size = 0xfe;
-        if (uVar12 < 0xfe) {
-          _Size = uVar12;
+        if (uVar11 < 0xfe) {
+          _Size = uVar11;
         }
         memcpy(_Dst,"Attempting to write an empty payload!",_Size);
         _Dst[_Size] = '\0';
@@ -728,47 +733,47 @@ bdDataChannelDispatch::write
     }
   }
   else if (this->m_useMsgEnvelope == false) {
-    pbVar10 = bdMemory::allocate(0x38);
-    local_3a8 = pbVar10;
-    if (pbVar10 == (bdByteBuffer *)0x0) {
-      pbVar10 = (bdByteBuffer *)0x0;
+    pbVar9 = bdMemory::allocate(0x38);
+    local_3a8 = pbVar9;
+    if (pbVar9 == (bdByteBuffer *)0x0) {
+      pbVar9 = (bdByteBuffer *)0x0;
     }
     else {
-      *(undefined4 *)&pbVar10->_padding_ = 0;
-      pbVar10->_padding_ = (longlong)&bdByteBuffer::_vftable_;
-      pbVar10->m_size = param_2;
-      pbVar10->m_data = (uchar *)0x0;
-      pbVar10->m_typeChecked = false;
-      pbVar10->m_typeCheckedCopy = false;
-      pbVar10->m_allocatedData = false;
-      bdByteBuffer::init(pbVar10,param_2);
-      memcpy(pbVar10->m_data,param_1,(ulonglong)param_2);
+      *(undefined4 *)&pbVar9->_padding_ = 0;
+      pbVar9->_padding_ = (longlong)&bdByteBuffer::_vftable_;
+      pbVar9->m_size = size;
+      pbVar9->m_data = (uchar *)0x0;
+      pbVar9->m_typeChecked = false;
+      pbVar9->m_typeCheckedCopy = false;
+      pbVar9->m_allocatedData = false;
+      bdByteBuffer::init(pbVar9,size);
+      memcpy(pbVar9->m_data,data,(ulonglong)size);
     }
-    pbVar11 = (this->m_data).m_ptr;
-    if (pbVar11 != (bdByteBuffer *)0x0) {
-      LOCK();
-      plVar1 = &pbVar11->_padding_;
-      lVar4 = *plVar1;
-      *(int *)plVar1 = (int)*plVar1 + -1;
-      UNLOCK();
-      if (((int)lVar4 == 1) && (pbVar11 = (this->m_data).m_ptr, pbVar11 != (bdByteBuffer *)0x0)) {
-        (**(code **)pbVar11->_padding_)(pbVar11,1);
-      }
-    }
-    (this->m_data).m_ptr = pbVar10;
-    pbVar11 = (bdByteBuffer *)0x0;
+    pbVar10 = (this->m_data).m_ptr;
     if (pbVar10 != (bdByteBuffer *)0x0) {
       LOCK();
-      *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
+      plVar1 = &pbVar10->_padding_;
+      lVar3 = *plVar1;
+      *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      pbVar11 = (this->m_data).m_ptr;
+      if (((int)lVar3 == 1) && (pbVar10 = (this->m_data).m_ptr, pbVar10 != (bdByteBuffer *)0x0)) {
+        (**(code **)pbVar10->_padding_)(pbVar10,1);
+      }
     }
-    bVar5 = internalWrite(this,pbVar11->m_data,pbVar11->m_size,this->m_contentType);
+    (this->m_data).m_ptr = pbVar9;
+    pbVar10 = (bdByteBuffer *)0x0;
+    if (pbVar9 != (bdByteBuffer *)0x0) {
+      LOCK();
+      *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
+      UNLOCK();
+      pbVar10 = (this->m_data).m_ptr;
+    }
+    bVar4 = internalWrite(this,pbVar10->m_data,pbVar10->m_size,this->m_contentType);
   }
   else {
-    uVar8 = bdPlatformTiming::getHiResTimeStamp();
-    lVar9 = bdPlatformTiming::getPOSIXTimestamp();
-    uVar8 = lVar9 * 1000000 + uVar8 % 1000000;
+    uVar7 = bdPlatformTiming::getHiResTimeStamp();
+    lVar8 = bdPlatformTiming::getPOSIXTimestamp();
+    uVar7 = lVar8 * 1000000 + uVar7 % 1000000;
     local_68[0] = '\0';
     local_68[1] = '\0';
     local_68[2] = '\0';
@@ -786,42 +791,42 @@ bdDataChannelDispatch::write
     local_68[0xe] = '\0';
     local_68[0xf] = '\0';
     bdUUIDGenerator::generateV1(&this->m_uuidGenerator,local_68,this->m_userId);
-    uVar6 = bdMessageEnvelope::getMaxBaseByteSize();
-    uVar6 = param_2 + uVar6;
-    pbVar10 = bdMemory::allocate(0x38);
-    if (pbVar10 == (bdByteBuffer *)0x0) {
-      pbVar10 = (bdByteBuffer *)0x0;
+    uVar5 = bdMessageEnvelope::getMaxBaseByteSize();
+    uVar5 = size + uVar5;
+    pbVar9 = bdMemory::allocate(0x38);
+    if (pbVar9 == (bdByteBuffer *)0x0) {
+      pbVar9 = (bdByteBuffer *)0x0;
     }
     else {
-      *(undefined4 *)&pbVar10->_padding_ = 0;
-      pbVar10->_padding_ = (longlong)&bdByteBuffer::_vftable_;
-      pbVar10->m_size = uVar6;
-      pbVar10->m_data = (uchar *)0x0;
-      pbVar10->m_typeChecked = false;
-      pbVar10->m_typeCheckedCopy = false;
-      pbVar10->m_allocatedData = false;
-      local_3a8 = pbVar10;
-      bdByteBuffer::init(pbVar10,uVar6);
+      *(undefined4 *)&pbVar9->_padding_ = 0;
+      pbVar9->_padding_ = (longlong)&bdByteBuffer::_vftable_;
+      pbVar9->m_size = uVar5;
+      pbVar9->m_data = (uchar *)0x0;
+      pbVar9->m_typeChecked = false;
+      pbVar9->m_typeCheckedCopy = false;
+      pbVar9->m_allocatedData = false;
+      local_3a8 = pbVar9;
+      bdByteBuffer::init(pbVar9,uVar5);
     }
-    if (pbVar10 != (bdByteBuffer *)0x0) {
+    if (pbVar9 != (bdByteBuffer *)0x0) {
       LOCK();
-      *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
+      *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
       UNLOCK();
       LOCK();
-      *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
+      *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
       UNLOCK();
     }
-    local_3b0 = pbVar10;
-    local_3a8 = pbVar10;
+    local_3b0 = pbVar9;
+    local_3a8 = pbVar9;
     bdStructBufferSerializer::bdStructBufferSerializer
-              (&local_398,(bdByteBuffer *)&local_3b0,uVar6,0);
+              (&local_398,(bdByteBuffer *)&local_3b0,uVar5,0);
     if ((this->m_userInfo == (bdDataChannelUserInfo *)0x0) ||
-       (iVar7 = (**(code **)(*(longlong *)this->m_userInfo + 0x38))(), iVar7 != 2)) {
+       (iVar6 = (**(code **)(*(longlong *)this->m_userInfo + 0x38))(), iVar6 != 2)) {
       bdMessageEnvelope::bdMessageEnvelope
                 ((bdMessageEnvelope *)local_198,this->m_titleId,this->m_userId,this->m_userAcctType,
-                 uVar8,local_68,this->m_msgName,this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,
-                 param_1,param_2,param_3,param_4);
-      bVar5 = bdStructBufferSerializer::writeObject
+                 uVar7,local_68,this->m_msgName,this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,data
+                 ,size,msgSerializationType,msgCompressionType);
+      bVar4 = bdStructBufferSerializer::writeObject
                         (&local_398,1,(bdStructBufferSerializable *)local_198);
       bdStructBufferSerializable::~bdStructBufferSerializable(&local_c0);
       bdReferencable::~bdReferencable(&local_90);
@@ -834,9 +839,10 @@ bdDataChannelDispatch::write
     else {
       bdMessageEnvelopeV2::bdMessageEnvelopeV2
                 ((bdMessageEnvelopeV2 *)local_2b8,this->m_titleId,
-                 (bdDataChannelUserInfoV2 *)this->m_userInfo,uVar8,local_68,this->m_msgName,
-                 this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,param_1,param_2,param_3,param_4);
-      bVar5 = bdStructBufferSerializer::writeObject
+                 (bdDataChannelUserInfoV2 *)this->m_userInfo,uVar7,local_68,this->m_msgName,
+                 this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,data,size,msgSerializationType,
+                 msgCompressionType);
+      bVar4 = bdStructBufferSerializer::writeObject
                         (&local_398,1,(bdStructBufferSerializable *)local_2b8);
       bdStructBufferSerializable::~bdStructBufferSerializable(&local_1e0);
       bdReferencable::~bdReferencable(&local_1c0);
@@ -847,25 +853,25 @@ bdDataChannelDispatch::write
       this_00 = &local_1b0;
     }
     bdReferencable::~bdReferencable(this_00);
-    if ((bVar5 == false) ||
-       (uVar6 = bdStructBufferSerializer::getWrittenSize(&local_398), uVar6 == 0)) {
+    if ((bVar4 == false) ||
+       (uVar5 = bdStructBufferSerializer::getWrittenSize(&local_398), uVar5 == 0)) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdDataChannel/bdDataChannelDispatch",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                    ,"bdDataChannelDispatch::write",0x161,
                    "Cannot serialize the provided data in DW message envelope wireformat, failed to store data."
                   );
       bdStructBufferSerializer::~bdStructBufferSerializer(&local_398);
-      if (pbVar10 != (bdByteBuffer *)0x0) {
+      if (pbVar9 != (bdByteBuffer *)0x0) {
         LOCK();
-        plVar1 = &pbVar10->_padding_;
-        lVar4 = *plVar1;
+        plVar1 = &pbVar9->_padding_;
+        lVar3 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar4 == 1) {
-          (**(code **)pbVar10->_padding_)(pbVar10,1);
+        if ((int)lVar3 == 1) {
+          (**(code **)pbVar9->_padding_)(pbVar9,1);
         }
       }
-      bVar5 = false;
+      bVar4 = false;
     }
     else {
       pbVar2 = &this->m_data;
@@ -873,42 +879,42 @@ bdDataChannelDispatch::write
         if (pbVar2->m_ptr != (bdByteBuffer *)0x0) {
           LOCK();
           plVar1 = &pbVar2->m_ptr->_padding_;
-          lVar4 = *plVar1;
+          lVar3 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if (((int)lVar4 == 1) && (pbVar11 = pbVar2->m_ptr, pbVar11 != (bdByteBuffer *)0x0)) {
-            (**(code **)pbVar11->_padding_)(pbVar11,1);
+          if (((int)lVar3 == 1) && (pbVar10 = pbVar2->m_ptr, pbVar10 != (bdByteBuffer *)0x0)) {
+            (**(code **)pbVar10->_padding_)(pbVar10,1);
           }
         }
-        pbVar2->m_ptr = pbVar10;
-        if (pbVar10 != (bdByteBuffer *)0x0) {
+        pbVar2->m_ptr = pbVar9;
+        if (pbVar9 != (bdByteBuffer *)0x0) {
           LOCK();
-          *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
+          *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
           UNLOCK();
         }
       }
-      bVar3 = this->m_contentType;
-      uVar6 = bdStructBufferSerializer::getWrittenSize(&local_398);
-      bVar5 = internalWrite(this,pbVar2->m_ptr->m_data,uVar6,bVar3);
+      contentType = this->m_contentType;
+      uVar5 = bdStructBufferSerializer::getWrittenSize(&local_398);
+      bVar4 = internalWrite(this,pbVar2->m_ptr->m_data,uVar5,contentType);
       bdStructBufferSerializer::getWrittenSize(&local_398);
       bdLogMessage(BD_LOG_INFO,"info/","bdDataChannel/bdDataChannelDispatch",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneldispatch\\bddatachanneldispatch.cpp"
                    ,"bdDataChannelDispatch::write",0x168,
                    "bdDataChannelDispatch::write dataSize:%u, endpoint:%s");
       bdStructBufferSerializer::~bdStructBufferSerializer(&local_398);
-      if (pbVar10 != (bdByteBuffer *)0x0) {
+      if (pbVar9 != (bdByteBuffer *)0x0) {
         LOCK();
-        plVar1 = &pbVar10->_padding_;
-        lVar4 = *plVar1;
+        plVar1 = &pbVar9->_padding_;
+        lVar3 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar4 == 1) {
-          (**(code **)pbVar10->_padding_)(pbVar10,1);
+        if ((int)lVar3 == 1) {
+          (**(code **)pbVar9->_padding_)(pbVar9,1);
         }
       }
     }
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -916,7 +922,7 @@ bdDataChannelDispatch::write
 
 bool __thiscall
 bdDataChannelDispatch::internalWrite
-          (bdDataChannelDispatch *this,uchar *param_1,uint param_2,bdDataChannelContentType param_3)
+          (bdDataChannelDispatch *this,uchar *data,uint size,bdDataChannelContentType contentType)
 
 {
   char *_Dst;
@@ -930,7 +936,7 @@ bdDataChannelDispatch::internalWrite
   char *pcVar9;
   ulonglong uVar6;
   
-  if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
+  if ((data != (uchar *)0x0) && (size != 0)) {
     if (this->m_currentStatus != BD_DISPATCH_STATUS_PENDING) {
       this->m_currentStatus = BD_DISPATCH_STATUS_PENDING;
       pcVar9 = this->m_httpError;
@@ -953,16 +959,16 @@ bdDataChannelDispatch::internalWrite
       }
     }
     pcVar9 = (char *)0x0;
-    if (param_3 == BD_CONTENT_TYPE_TEXT) {
+    if (contentType == BD_CONTENT_TYPE_TEXT) {
       pcVar9 = "application/x-www-form-urlencoded";
     }
-    else if (param_3 == BD_CONTENT_TYPE_BINARY) {
+    else if (contentType == BD_CONTENT_TYPE_BINARY) {
       pcVar9 = "application/octet-stream";
     }
-    else if (param_3 == BD_CONTENT_TYPE_JSON) {
+    else if (contentType == BD_CONTENT_TYPE_JSON) {
       pcVar9 = "application/json";
     }
-    else if (param_3 == BD_CONTENT_TYPE_PROTO) {
+    else if (contentType == BD_CONTENT_TYPE_PROTO) {
       pcVar9 = "application/x-protobuf";
     }
     else {
@@ -1001,12 +1007,12 @@ bdDataChannelDispatch::internalWrite
       bVar3 = true;
     }
     if (((bVar3) &&
-        (((param_3 != BD_CONTENT_TYPE_PROTO ||
+        (((contentType != BD_CONTENT_TYPE_PROTO ||
           (cVar2 = (**(code **)(this->m_http->_padding_ + 0x18))
                              (this->m_http,"Content-Type-Schema","metrics-v1.proto"), cVar2 != '\0')
           ) && (bVar3 = bdDataChannelUtilities::generateSecureHeaders
                                   (this->m_http,"*/*",this->m_authToken), bVar3)))) &&
-       (((bVar3 = bdHTTP::setUploadData(this->m_http,param_1,param_2), bVar3 &&
+       (((bVar3 = bdHTTP::setUploadData(this->m_http,data,size), bVar3 &&
          (bVar3 = bdHTTP::setDownloadBuffer(this->m_http,this->m_httpDownloadBuffer,0x400), bVar3))
         && (iVar4 = (**(code **)(this->m_http->_padding_ + 0x50))(), iVar4 == 3)))) {
       bVar3 = true;
@@ -1052,14 +1058,14 @@ bdDataChannelDispatch::internalWrite
 // 14355ED40  setStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneldispatch/bddatachanneldispatch.cpp:440)
 
 bool __thiscall
-bdDataChannelDispatch::setStatus(bdDataChannelDispatch *this,bdDispatchStatus param_1,char *param_2)
+bdDataChannelDispatch::setStatus(bdDataChannelDispatch *this,bdDispatchStatus status,char *error)
 
 {
   ulong64 uVar1;
   
-  if (this->m_currentStatus != param_1) {
-    this->m_currentStatus = param_1;
-    uVar1 = bdStrlcpy(this->m_httpError,param_2,0xff);
+  if (this->m_currentStatus != status) {
+    this->m_currentStatus = status;
+    uVar1 = bdStrlcpy(this->m_httpError,error,0xff);
     return uVar1 != 0;
   }
   return true;
@@ -1104,7 +1110,7 @@ char * __thiscall bdDataChannelDispatch::getErrorString(bdDataChannelDispatch *t
 
 // 14355ED30  setKeepAlive  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneldispatch/bddatachanneldispatch.cpp:473)
 
-void __thiscall bdDataChannelDispatch::setKeepAlive(bdDataChannelDispatch *this,bool param_1)
+void __thiscall bdDataChannelDispatch::setKeepAlive(bdDataChannelDispatch *this,bool keepAlive)
 
 {
   return;

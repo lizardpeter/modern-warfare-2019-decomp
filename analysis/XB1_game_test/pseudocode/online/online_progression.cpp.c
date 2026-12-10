@@ -62,11 +62,11 @@ void __cdecl CL_GiveXP(void)
 
 {
   int iVar1;
+  uint controllerIndex;
   uint uVar2;
-  uint uVar3;
   OnlineChallengesManager *this;
-  char *pcVar4;
-  XUID XVar5;
+  char *eventParams;
+  XUID XVar3;
   undefined1 local_res8 [8];
   
   iVar1 = Cmd_Argc();
@@ -74,8 +74,8 @@ void __cdecl CL_GiveXP(void)
     Com_Printf(0,"usage: givexp [player_xp][operator][weapon][weapon_xp]\n");
     return;
   }
-  uVar2 = Cmd_LocalControllerIndex();
-  if (8 < uVar2) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x40,
                        ASSERT_TYPE_ASSERT,
@@ -88,12 +88,12 @@ void __cdecl CL_GiveXP(void)
   Cmd_ArgInt(4);
   Cmd_ArgInt(5);
   this = OnlineChallengesManager::GetInstance();
-  uVar3 = LiveStorage_GetUTC();
-  pcVar4 = va("%d,%s,%s,%d,%d");
-  XVar5 = Live_GetXuid((int)local_res8);
+  uVar2 = LiveStorage_GetUTC();
+  eventParams = va("%d,%s,%s,%d,%d");
+  XVar3 = Live_GetXuid((int)local_res8);
                     /* WARNING: Load size is inaccurate */
   OnlineChallengesManager::RecordEventForPlayer
-            (this,uVar2,(XUID)*XVar5.m_id,"mp_addxp",pcVar4,(ulonglong)uVar3);
+            (this,controllerIndex,(XUID)*XVar3.m_id,"mp_addxp",eventParams,(ulonglong)uVar2);
   return;
 }
 
@@ -120,7 +120,7 @@ void __thiscall OnlineProgression::OnUnregistered(OnlineProgression *this)
 
 // 140E2D2C0  OutputCurrentState  (online/online_progression.cpp:96)
 
-void __thiscall OnlineProgression::OutputCurrentState(OnlineProgression *this,int param_1)
+void __thiscall OnlineProgression::OutputCurrentState(OnlineProgression *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"PROGRESSION DUMP START controllerIndex %d\n");
@@ -318,27 +318,27 @@ void __thiscall OnlineProgression::Frame(OnlineProgression *this)
 
 // 140E2D140  ControllerFrame  (online/online_progression.cpp:127)
 
-void __thiscall OnlineProgression::ControllerFrame(OnlineProgression *this,int param_1)
+void __thiscall OnlineProgression::ControllerFrame(OnlineProgression *this,int controllerIndex)
 
 {
   bool bVar1;
   ONLINE_USER_STATE_STAGE OVar2;
   
-  bVar1 = FenceManager_IsFencePassing(param_1,FENCE_DW_TIME);
+  bVar1 = FenceManager_IsFencePassing(controllerIndex,FENCE_DW_TIME);
   if (!bVar1) {
     return;
   }
-  OVar2 = this->m_userStateStage[param_1];
+  OVar2 = this->m_userStateStage[controllerIndex];
   if (OVar2 == ONLINE_USER_STATE_STAGE_NEED) {
     OVar2 = ONLINE_USER_STATE_STAGE_NEED;
   }
   else if ((OVar2 != ONLINE_USER_STATE_STAGE_NEED_TOKENS) &&
           (OVar2 != ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX)) goto LAB_140e2d191;
-  GetUserState(this,param_1,OVar2);
+  GetUserState(this,controllerIndex,OVar2);
 LAB_140e2d191:
-  bVar1 = Online_Retry::ShouldRetry(this->m_getUserStateRetry + param_1);
+  bVar1 = Online_Retry::ShouldRetry(this->m_getUserStateRetry + controllerIndex);
   if (bVar1) {
-    OVar2 = this->m_userStateStage[param_1];
+    OVar2 = this->m_userStateStage[controllerIndex];
     if (OVar2 == ONLINE_USER_STATE_STAGE_RETRYING) {
       OVar2 = ONLINE_USER_STATE_STAGE_NEED;
     }
@@ -351,7 +351,7 @@ LAB_140e2d191:
       }
       OVar2 = ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX;
     }
-    GetUserState(this,param_1,OVar2);
+    GetUserState(this,controllerIndex,OVar2);
   }
   return;
 }
@@ -372,17 +372,18 @@ void __thiscall OnlineProgression::~OnlineProgression(OnlineProgression *this)
 // 140E2D210  OnSignedIn  (online/online_progression.cpp:163)
 
 void __thiscall
-OnlineProgression::OnSignedIn(OnlineProgression *this,int param_1,GenericSignInState param_2)
+OnlineProgression::OnSignedIn
+          (OnlineProgression *this,int controllerIndex,GenericSignInState signinState)
 
 {
-  this->m_tokenExpiryTime[param_1][0] = 0;
-  this->m_tokenExpiryTime[param_1][1] = 0;
-  this->m_tokenExpiryTime[param_1][2] = 0;
-  this->m_tokenExpiryTime[param_1][3] = 0;
-  this->m_getUserStateRetry[param_1].m_numRetries = 0;
-  this->m_getUserStateRetry[param_1].m_nextRetry = 0;
-  this->m_getUserStateRetry[param_1].m_retrying = false;
-  this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_NEED;
+  this->m_tokenExpiryTime[controllerIndex][0] = 0;
+  this->m_tokenExpiryTime[controllerIndex][1] = 0;
+  this->m_tokenExpiryTime[controllerIndex][2] = 0;
+  this->m_tokenExpiryTime[controllerIndex][3] = 0;
+  this->m_getUserStateRetry[controllerIndex].m_numRetries = 0;
+  this->m_getUserStateRetry[controllerIndex].m_nextRetry = 0;
+  this->m_getUserStateRetry[controllerIndex].m_retrying = false;
+  this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_NEED;
   return;
 }
 
@@ -390,30 +391,35 @@ OnlineProgression::OnSignedIn(OnlineProgression *this,int param_1,GenericSignInS
 // 140E2D260  OnSignedOut  (online/online_progression.cpp:175)
 
 void __thiscall
-OnlineProgression::OnSignedOut(OnlineProgression *this,int param_1,GenericSignOutState param_2)
+OnlineProgression::OnSignedOut
+          (OnlineProgression *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  this->m_playerProgression[param_1].rank = 0;
-  this->m_levelProgression[param_1].rank = 0;
-  this->m_playerProgression[param_1].xp = 0;
-  this->m_levelProgression[param_1].xp = 0;
-  this->m_seasonChallengeCount[param_1] = 0;
-  memset(this->m_seasonProgression + param_1,0,0x70);
-  memset(this->m_seasonChallenges + param_1,0,0x2bc0);
-  this->m_brTutorialRewards[param_1] = (bool  [4])0x0;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 0) =
-       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 4) =
-       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 8) =
-       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 0xc)
-       = ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  this->m_playerProgression[controllerIndex].rank = 0;
+  this->m_levelProgression[controllerIndex].rank = 0;
+  this->m_playerProgression[controllerIndex].xp = 0;
+  this->m_levelProgression[controllerIndex].xp = 0;
+  this->m_seasonChallengeCount[controllerIndex] = 0;
+  memset(this->m_seasonProgression + controllerIndex,0,0x70);
+  memset(this->m_seasonChallenges + controllerIndex,0,0x2bc0);
+  this->m_brTutorialRewards[controllerIndex] = (bool  [4])0x0;
   *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
-   ((longlong)(this->m_gamesOfSummerRewards + param_1) + 0x10) =
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0) =
        ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
   *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
-   ((longlong)(this->m_gamesOfSummerRewards + param_1) + 0x14) =
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 4) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 8) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0xc) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0x10) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0x14) =
        ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
   return;
 }
@@ -421,7 +427,7 @@ OnlineProgression::OnSignedOut(OnlineProgression *this,int param_1,GenericSignOu
 
 // 140E2D270  OnDisconnect  (online/online_progression.cpp:181)
 
-void __thiscall OnlineProgression::OnDisconnect(OnlineProgression *this,ONLINE_DISCONNECT param_1)
+void __thiscall OnlineProgression::OnDisconnect(OnlineProgression *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -447,30 +453,34 @@ void __thiscall OnlineProgression::OnResume(OnlineProgression *this)
 
 // 140E31030  ResetProgression  (online/online_progression.cpp:197)
 
-void __thiscall OnlineProgression::ResetProgression(OnlineProgression *this,int param_1)
+void __thiscall OnlineProgression::ResetProgression(OnlineProgression *this,int controllerIndex)
 
 {
-  this->m_playerProgression[param_1].rank = 0;
-  this->m_levelProgression[param_1].rank = 0;
-  this->m_playerProgression[param_1].xp = 0;
-  this->m_levelProgression[param_1].xp = 0;
-  this->m_seasonChallengeCount[param_1] = 0;
-  memset(this->m_seasonProgression + param_1,0,0x70);
-  memset(this->m_seasonChallenges + param_1,0,0x2bc0);
-  this->m_brTutorialRewards[param_1] = (bool  [4])0x0;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 0) =
-       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 4) =
-       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 8) =
-       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
-  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)((longlong)(this->m_gamesOfSummerRewards + param_1) + 0xc)
-       = ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  this->m_playerProgression[controllerIndex].rank = 0;
+  this->m_levelProgression[controllerIndex].rank = 0;
+  this->m_playerProgression[controllerIndex].xp = 0;
+  this->m_levelProgression[controllerIndex].xp = 0;
+  this->m_seasonChallengeCount[controllerIndex] = 0;
+  memset(this->m_seasonProgression + controllerIndex,0,0x70);
+  memset(this->m_seasonChallenges + controllerIndex,0,0x2bc0);
+  this->m_brTutorialRewards[controllerIndex] = (bool  [4])0x0;
   *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
-   ((longlong)(this->m_gamesOfSummerRewards + param_1) + 0x10) =
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0) =
        ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
   *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
-   ((longlong)(this->m_gamesOfSummerRewards + param_1) + 0x14) =
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 4) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 8) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0xc) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0x10) =
+       ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
+  *(ONLINE_GAMES_OF_SUMMER_REWARD_TYPES *)
+   ((longlong)(this->m_gamesOfSummerRewards + controllerIndex) + 0x14) =
        ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_NONE;
   return;
 }
@@ -485,7 +495,7 @@ void __thiscall OnlineProgression::ResetProgression(OnlineProgression *this,int 
 
 void __thiscall
 OnlineProgression::OnGetProgressionComplete
-          (OnlineProgression *this,int param_1,bdAchievementState *param_2)
+          (OnlineProgression *this,int controllerIndex,bdAchievementState *state)
 
 {
   byte bVar1;
@@ -515,16 +525,16 @@ OnlineProgression::OnGetProgressionComplete
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  lVar14 = (longlong)param_1;
+  lVar14 = (longlong)controllerIndex;
   iVar5 = 0;
-  uVar7 = bdAchievementState::getId(param_2);
+  uVar7 = bdAchievementState::getId(state);
   pdVar3 = DVARINT_current_season;
   if (uVar7 == 1000000) {
     uVar16 = 0;
-    uVar4 = bdAchievementState::getNumMultiProgresses(param_2);
+    uVar4 = bdAchievementState::getNumMultiProgresses(state);
     if (uVar4 != 0) {
 LAB_140e2fe74:
-      pbVar8 = bdAchievementState::getMultiProgress(param_2,uVar16);
+      pbVar8 = bdAchievementState::getMultiProgress(state,uVar16);
       local_a0 = &bdAchievementProgress::_vbtable_;
       bdReferencable::bdReferencable
                 (&local_60,
@@ -574,7 +584,7 @@ LAB_140e2fe74:
       local_68 = pbVar8->m_targetProgress;
       bdAchievementProgress::getAchievementCurrentProgress((bdAchievementProgress *)local_a8);
       bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
-      bdAchievementState::getName(param_2);
+      bdAchievementState::getName(state);
       Com_Printf(0x19,"(%s) %s = %ld\n");
       pcVar9 = bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
       pbVar13 = &s_xp;
@@ -627,7 +637,7 @@ LAB_140e3001a:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_update_player_data_once_when_done);
     if ((pdVar3->current).enabled == false) {
-      UpdatePlayerStats(this,param_1);
+      UpdatePlayerStats(this,controllerIndex);
     }
   }
   else if (uVar7 - 0xf4629 < 7) {
@@ -640,10 +650,10 @@ LAB_140e3001a:
     Dvar_CheckFrontendServerThread(DVARINT_current_season);
     iVar5 = (pdVar3->current).integer + 0xf4629;
     uVar16 = 0;
-    uVar4 = bdAchievementState::getNumMultiProgresses(param_2);
+    uVar4 = bdAchievementState::getNumMultiProgresses(state);
     if (uVar4 != 0) {
       do {
-        pbVar8 = bdAchievementState::getMultiProgress(param_2,uVar16);
+        pbVar8 = bdAchievementState::getMultiProgress(state,uVar16);
         local_a0 = &bdAchievementProgress::_vbtable_;
         bdReferencable::bdReferencable
                   (&local_60,
@@ -693,7 +703,7 @@ LAB_140e3001a:
         local_68 = pbVar8->m_targetProgress;
         bdAchievementProgress::getAchievementCurrentProgress((bdAchievementProgress *)local_a8);
         bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
-        bdAchievementState::getName(param_2);
+        bdAchievementState::getName(state);
         Com_Printf(0x19,"(%s) %s = %ld\n");
         pcVar9 = bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
         iVar6 = I_stricmp(pcVar9,"xp");
@@ -736,7 +746,7 @@ LAB_140e3001a:
                   ((bdStructBufferSerializable *)&local_98);
         bdReferencable::~bdReferencable(&local_60);
         uVar16 = uVar16 + 1;
-        uVar4 = bdAchievementState::getNumMultiProgresses(param_2);
+        uVar4 = bdAchievementState::getNumMultiProgresses(state);
       } while (uVar16 < uVar4);
     }
     pdVar3 = DVARBOOL_online_challenge_update_player_data_once_when_done;
@@ -747,7 +757,7 @@ LAB_140e3001a:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_update_player_data_once_when_done);
     if ((pdVar3->current).enabled == false) {
-      UpdatePlayerStats(this,param_1);
+      UpdatePlayerStats(this,controllerIndex);
     }
   }
   else {
@@ -756,9 +766,9 @@ LAB_140e3001a:
       pSVar12 = this->m_seasonChallenges[lVar14];
       do {
         if (uVar7 == ((SeasonChallenge *)&pSVar12->id)->id) {
-          bdAchievementState::getProgress(param_2);
+          bdAchievementState::getProgress(state);
           Com_Printf(0x19,"Updated Season Challenge %lu with Progress %d\n");
-          uVar4 = bdAchievementState::getProgress(param_2);
+          uVar4 = bdAchievementState::getProgress(state);
           this->m_seasonChallenges[lVar14][iVar5].progress = (ulonglong)uVar4;
           return;
         }
@@ -776,10 +786,10 @@ LAB_140e3001a:
                         );
     }
     if (this->m_seasonChallengeCount[lVar14] < 700) {
-      bdAchievementState::getProgress(param_2);
+      bdAchievementState::getProgress(state);
       Com_Printf(0x19,"Added New Season Challenge %lu with Progress %d\n");
       this->m_seasonChallenges[lVar14][this->m_seasonChallengeCount[lVar14]].id = uVar7;
-      uVar4 = bdAchievementState::getProgress(param_2);
+      uVar4 = bdAchievementState::getProgress(state);
       this->m_seasonChallenges[lVar14][this->m_seasonChallengeCount[lVar14]].progress =
            (ulonglong)uVar4;
       this->m_seasonChallengeCount[lVar14] = this->m_seasonChallengeCount[lVar14] + 1;
@@ -814,7 +824,7 @@ LAB_140e2ffda:
   bdStructBufferSerializable::~bdStructBufferSerializable((bdStructBufferSerializable *)&local_98);
   bdReferencable::~bdReferencable(&local_60);
   uVar16 = uVar16 + 1;
-  uVar4 = bdAchievementState::getNumMultiProgresses(param_2);
+  uVar4 = bdAchievementState::getNumMultiProgresses(state);
   if (uVar4 <= uVar16) goto LAB_140e3001a;
   goto LAB_140e2fe74;
 }
@@ -828,16 +838,16 @@ LAB_140e2ffda:
 
 bool __thiscall
 OnlineProgression::UpdateProgression
-          (OnlineProgression *this,int param_1,bdJSONDeserializer *param_2,bool param_3)
+          (OnlineProgression *this,int controllerIndex,bdJSONDeserializer *json,bool complete)
 
 {
   uint uVar1;
   bool bVar2;
   SeasonChallenge *pSVar3;
   int iVar4;
-  PlayerProgression *pPVar5;
-  ulong64 *puVar6;
-  longlong lVar7;
+  PlayerProgression *value;
+  ulong64 *value_00;
+  longlong value_01;
   ulong64 local_88;
   ulong64 local_80;
   ulong64 local_78 [2];
@@ -845,38 +855,38 @@ OnlineProgression::UpdateProgression
   bdJSONDeserializer local_48;
   
   local_78[1] = 0xfffffffffffffffe;
-  lVar7 = (longlong)param_1;
+  value_01 = (longlong)controllerIndex;
   bdJSONDeserializer::bdJSONDeserializer(&local_48);
-  bVar2 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_88);
+  bVar2 = bdJSONDeserializer::getUInt64(json,"id_",&local_88);
   if (bVar2) {
     if (local_88 == 1000000) {
-      bVar2 = bdJSONDeserializer::getObject(param_2,"multiProgress",&local_48);
+      bVar2 = bdJSONDeserializer::getObject(json,"multiProgress",&local_48);
       if (bVar2) {
-        pPVar5 = this->m_playerProgression + lVar7;
+        value = this->m_playerProgression + value_01;
         bdJSONDeserializer::bdJSONDeserializer(&local_68);
         bVar2 = bdJSONDeserializer::getObject(&local_48,"xp",&local_68);
         if (bVar2) {
-          bdJSONDeserializer::getUInt64(&local_68,"value",&pPVar5->xp);
+          bdJSONDeserializer::getUInt64(&local_68,"value",&value->xp);
         }
         bVar2 = bdJSONDeserializer::getObject(&local_48,"rank",&local_68);
         if (bVar2) {
-          bdJSONDeserializer::getUInt64(&local_68,"value",&pPVar5->rank);
+          bdJSONDeserializer::getUInt64(&local_68,"value",&value->rank);
         }
-        if (param_3) {
+        if (complete) {
           Com_Printf(0x19,"Ranked Up: Player Progression is now XP %lu, Rank %lu\n");
           bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"player_ranked_up",LUI_luaVM);
           if (bVar2) {
             LUI_SetTableBool("immediate",true,LUI_luaVM);
-            LUI_SetTableInt("xp",pPVar5->xp,LUI_luaVM);
-            LUI_SetTableInt("rank",pPVar5->rank,LUI_luaVM);
-            LUI_SetTableInt("controller",lVar7,LUI_luaVM);
+            LUI_SetTableInt("xp",value->xp,LUI_luaVM);
+            LUI_SetTableInt("rank",value->rank,LUI_luaVM);
+            LUI_SetTableInt("controller",value_01,LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
           }
           bVar2 = Dvar_GetBool_Internal_DebugName
                             (DVARBOOL_online_challenge_update_player_data_once_when_done,
                              "online_challenge_update_player_data_once_when_done");
           if (!bVar2) {
-            UpdatePlayerStats(this,param_1);
+            UpdatePlayerStats(this,controllerIndex);
           }
         }
         else {
@@ -888,19 +898,19 @@ OnlineProgression::UpdateProgression
       }
     }
     else if (local_88 - 0xf4629 < 7) {
-      bVar2 = bdJSONDeserializer::getObject(param_2,"multiProgress",&local_48);
+      bVar2 = bdJSONDeserializer::getObject(json,"multiProgress",&local_48);
       if (bVar2) {
-        puVar6 = (ulong64 *)((lVar7 * 7 + -0xf461d + local_88) * 0x10 + (longlong)this);
+        value_00 = (ulong64 *)((value_01 * 7 + -0xf461d + local_88) * 0x10 + (longlong)this);
         local_80 = 0;
         local_78[0] = 0;
         bdJSONDeserializer::bdJSONDeserializer(&local_68);
         bVar2 = bdJSONDeserializer::getObject(&local_48,"xp",&local_68);
         if (bVar2) {
-          bdJSONDeserializer::getUInt64(&local_68,"value",puVar6);
+          bdJSONDeserializer::getUInt64(&local_68,"value",value_00);
         }
         bVar2 = bdJSONDeserializer::getObject(&local_48,"rank",&local_68);
         if (bVar2) {
-          bdJSONDeserializer::getUInt64(&local_68,"value",puVar6 + 1);
+          bdJSONDeserializer::getUInt64(&local_68,"value",value_00 + 1);
         }
         bVar2 = bdJSONDeserializer::getObject(&local_48,"level_xp",&local_68);
         if (bVar2) {
@@ -910,34 +920,34 @@ OnlineProgression::UpdateProgression
         if (bVar2) {
           bdJSONDeserializer::getUInt64(&local_68,"value",&local_80);
         }
-        if (this->m_levelProgression[lVar7].rank < local_80) {
+        if (this->m_levelProgression[value_01].rank < local_80) {
           Com_Printf(0x19,"Leveled Up: Player Level is now XP %lu, Rank %lu\n");
           bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"player_leveled_up",LUI_luaVM);
           if (bVar2) {
             LUI_SetTableBool("immediate",true,LUI_luaVM);
             LUI_SetTableInt("xp",local_78[0],LUI_luaVM);
             LUI_SetTableInt("level",local_80,LUI_luaVM);
-            LUI_SetTableInt("controller",lVar7,LUI_luaVM);
+            LUI_SetTableInt("controller",value_01,LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
           }
         }
-        this->m_levelProgression[lVar7].rank = local_80;
-        this->m_levelProgression[lVar7].xp = local_78[0];
-        if (param_3) {
+        this->m_levelProgression[value_01].rank = local_80;
+        this->m_levelProgression[value_01].xp = local_78[0];
+        if (complete) {
           Com_Printf(0x19,"Ranked Up: Season Progression is now XP %lu, Rank %lu\n");
           bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"season_ranked_up",LUI_luaVM);
           if (bVar2) {
             LUI_SetTableBool("immediate",true,LUI_luaVM);
-            LUI_SetTableInt("xp",*puVar6,LUI_luaVM);
-            LUI_SetTableInt("rank",puVar6[1],LUI_luaVM);
-            LUI_SetTableInt("controller",lVar7,LUI_luaVM);
+            LUI_SetTableInt("xp",*value_00,LUI_luaVM);
+            LUI_SetTableInt("rank",value_00[1],LUI_luaVM);
+            LUI_SetTableInt("controller",value_01,LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
           }
           bVar2 = Dvar_GetBool_Internal_DebugName
                             (DVARBOOL_online_challenge_update_player_data_once_when_done,
                              "online_challenge_update_player_data_once_when_done");
           if (!bVar2) {
-            UpdatePlayerStats(this,param_1);
+            UpdatePlayerStats(this,controllerIndex);
           }
         }
         else {
@@ -949,26 +959,26 @@ OnlineProgression::UpdateProgression
       }
     }
     else {
-      bVar2 = bdJSONDeserializer::getUInt64(param_2,"progress",local_78);
+      bVar2 = bdJSONDeserializer::getUInt64(json,"progress",local_78);
       if (bVar2) {
-        if (param_3) {
+        if (complete) {
           Com_Printf(0x19,"Completed: Season Challenge %lu is now complete\n");
           bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"season_challenge_complete",LUI_luaVM);
           if (bVar2) {
             LUI_SetTableBool("immediate",true,LUI_luaVM);
             LUI_SetTableInt("id",local_88,LUI_luaVM);
-            LUI_SetTableInt("controller",lVar7,LUI_luaVM);
+            LUI_SetTableInt("controller",value_01,LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
           }
         }
         iVar4 = 0;
-        uVar1 = this->m_seasonChallengeCount[lVar7];
+        uVar1 = this->m_seasonChallengeCount[value_01];
         if (0 < (int)uVar1) {
-          pSVar3 = this->m_seasonChallenges[lVar7];
+          pSVar3 = this->m_seasonChallenges[value_01];
           do {
             if (local_88 == ((SeasonChallenge *)&pSVar3->id)->id) {
               Com_Printf(0x19,"Updated Season Challenge %lu with Progress %lu\n");
-              this->m_seasonChallenges[lVar7][iVar4].progress = local_78[0];
+              this->m_seasonChallenges[value_01][iVar4].progress = local_78[0];
               goto LAB_140e3265f;
             }
             iVar4 = iVar4 + 1;
@@ -984,15 +994,15 @@ OnlineProgression::UpdateProgression
                              "m_seasonChallengeCount[controllerIndex] doesn\'t index MAX_SEASON_CHALLENGES\n\t%i not in [0, %i)"
                             );
         }
-        if (this->m_seasonChallengeCount[lVar7] < 700) {
+        if (this->m_seasonChallengeCount[value_01] < 700) {
           Com_Printf(0x19,"Adding Season Challenge %lu with Progress %lu\n");
-          this->m_seasonChallenges[lVar7][this->m_seasonChallengeCount[lVar7]].id = local_88;
-          this->m_seasonChallenges[lVar7][this->m_seasonChallengeCount[lVar7]].progress =
+          this->m_seasonChallenges[value_01][this->m_seasonChallengeCount[value_01]].id = local_88;
+          this->m_seasonChallenges[value_01][this->m_seasonChallengeCount[value_01]].progress =
                local_78[0];
-          this->m_seasonChallengeCount[lVar7] = this->m_seasonChallengeCount[lVar7] + 1;
+          this->m_seasonChallengeCount[value_01] = this->m_seasonChallengeCount[value_01] + 1;
 LAB_140e3265f:
-          if (param_3) {
-            SendSeasonChallengesComplete(this,param_1);
+          if (complete) {
+            SendSeasonChallengesComplete(this,controllerIndex);
           }
           bVar2 = true;
           goto LAB_140e326a8;
@@ -1010,23 +1020,24 @@ LAB_140e326a8:
 // 140E2F1B0  GetSeasonProgression  (online/online_progression.cpp:499)
 
 SeasonProgression * __thiscall
-OnlineProgression::GetSeasonProgression(OnlineProgression *this,int param_1,int param_2)
+OnlineProgression::GetSeasonProgression(OnlineProgression *this,int controllerIndex,int season)
 
 {
-  if (6 < (uint)param_2) {
+  if (6 < (uint)season) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",500,
                        ASSERT_TYPE_ASSERT,"(unsigned)( season ) < (unsigned)( 7 )",
                        "season doesn\'t index MAX_SEASONS\n\t%i not in [0, %i)");
   }
-  return this->m_seasonProgression[param_1] + param_2;
+  return this->m_seasonProgression[controllerIndex] + season;
 }
 
 
 // 140E2F120  GetSeasonChallengeProgress  (online/online_progression.cpp:507)
 
 ulong64 __thiscall
-OnlineProgression::GetSeasonChallengeProgress(OnlineProgression *this,int param_1,int param_2)
+OnlineProgression::GetSeasonChallengeProgress
+          (OnlineProgression *this,int controllerIndex,int challenge_id)
 
 {
   SeasonChallenge *pSVar1;
@@ -1034,17 +1045,17 @@ OnlineProgression::GetSeasonChallengeProgress(OnlineProgression *this,int param_
   ulonglong uVar3;
   
   uVar2 = 0;
-  if (0 < (longlong)this->m_seasonChallengeCount[param_1]) {
-    pSVar1 = this->m_seasonChallenges[param_1];
+  if (0 < (longlong)this->m_seasonChallengeCount[controllerIndex]) {
+    pSVar1 = this->m_seasonChallenges[controllerIndex];
     uVar3 = uVar2;
     do {
-      if ((longlong)param_2 == ((SeasonChallenge *)&pSVar1->id)->id) {
-        return this->m_seasonChallenges[param_1][(int)uVar3].progress;
+      if ((longlong)challenge_id == ((SeasonChallenge *)&pSVar1->id)->id) {
+        return this->m_seasonChallenges[controllerIndex][(int)uVar3].progress;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
       uVar2 = uVar2 + 1;
       pSVar1 = pSVar1 + 1;
-    } while ((longlong)uVar2 < (longlong)this->m_seasonChallengeCount[param_1]);
+    } while ((longlong)uVar2 < (longlong)this->m_seasonChallengeCount[controllerIndex]);
   }
   return 0;
 }
@@ -1054,23 +1065,23 @@ OnlineProgression::GetSeasonChallengeProgress(OnlineProgression *this,int param_
 
 void __thiscall
 OnlineProgression::SetPlayerBRTutorialReward
-          (OnlineProgression *this,int param_1,ONLINE_BR_TUTORIAL_REWARD param_2,bool param_3)
+          (OnlineProgression *this,int controllerIndex,ONLINE_BR_TUTORIAL_REWARD reward,bool value)
 
 {
-  if (ONLINE_BR_TUTORIAL_REWARD_BLOOD_MONEY_ONBOARDING < param_2) {
+  if (ONLINE_BR_TUTORIAL_REWARD_BLOOD_MONEY_ONBOARDING < reward) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x208,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( reward ) < (unsigned)( ONLINE_BR_TUTORIAL_REWARD_MAX )",
                        "reward doesn\'t index ONLINE_BR_TUTORIAL_REWARD_MAX\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x209,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  this->m_brTutorialRewards[param_1][(int)param_2] = param_3;
+  this->m_brTutorialRewards[controllerIndex][(int)reward] = value;
   return;
 }
 
@@ -1079,23 +1090,23 @@ OnlineProgression::SetPlayerBRTutorialReward
 
 bool __thiscall
 OnlineProgression::GetPlayerBRTutorialReward
-          (OnlineProgression *this,int param_1,ONLINE_BR_TUTORIAL_REWARD param_2)
+          (OnlineProgression *this,int controllerIndex,ONLINE_BR_TUTORIAL_REWARD reward)
 
 {
-  if (ONLINE_BR_TUTORIAL_REWARD_BLOOD_MONEY_ONBOARDING < param_2) {
+  if (ONLINE_BR_TUTORIAL_REWARD_BLOOD_MONEY_ONBOARDING < reward) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x210,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( reward ) < (unsigned)( ONLINE_BR_TUTORIAL_REWARD_MAX )",
                        "reward doesn\'t index ONLINE_BR_TUTORIAL_REWARD_MAX\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x211,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_brTutorialRewards[param_1][(int)param_2];
+  return this->m_brTutorialRewards[controllerIndex][(int)reward];
 }
 
 
@@ -1103,11 +1114,11 @@ OnlineProgression::GetPlayerBRTutorialReward
 
 void __thiscall
 OnlineProgression::SetPlayerTrialsOfSummerReward
-          (OnlineProgression *this,int param_1,int param_2,
-          ONLINE_GAMES_OF_SUMMER_REWARD_TYPES param_3)
+          (OnlineProgression *this,int controllerIndex,int trialId,
+          ONLINE_GAMES_OF_SUMMER_REWARD_TYPES bestMedal)
 
 {
-  if (ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_GOLD < param_3) {
+  if (ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_GOLD < bestMedal) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x218,
                        ASSERT_TYPE_ASSERT,
@@ -1116,20 +1127,20 @@ OnlineProgression::SetPlayerTrialsOfSummerReward
                        "bestMedal doesn\'t index ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_MAX\n\t%i not in [0, %i)"
                       );
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x219,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (5 < (uint)param_2) {
+  if (5 < (uint)trialId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( trialId ) < (unsigned)( 6 )",
                        "trialId doesn\'t index ONLINE_GAMES_OF_SUMMER_MAX_TRIALS\n\t%i not in [0, %i)"
                       );
   }
-  this->m_gamesOfSummerRewards[param_1][param_2] = param_3;
+  this->m_gamesOfSummerRewards[controllerIndex][trialId] = bestMedal;
   return;
 }
 
@@ -1137,23 +1148,24 @@ OnlineProgression::SetPlayerTrialsOfSummerReward
 // 140E2F040  GetPlayerTrialsOfSummerReward  (online/online_progression.cpp:544)
 
 ONLINE_GAMES_OF_SUMMER_REWARD_TYPES __thiscall
-OnlineProgression::GetPlayerTrialsOfSummerReward(OnlineProgression *this,int param_1,int param_2)
+OnlineProgression::GetPlayerTrialsOfSummerReward
+          (OnlineProgression *this,int controllerIndex,int trialId)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x221,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (5 < (uint)param_2) {
+  if (5 < (uint)trialId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"(unsigned)( trialId ) < (unsigned)( 6 )",
                        "trialId doesn\'t index ONLINE_GAMES_OF_SUMMER_MAX_TRIALS\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_gamesOfSummerRewards[param_1][param_2];
+  return this->m_gamesOfSummerRewards[controllerIndex][trialId];
 }
 
 
@@ -1164,17 +1176,17 @@ OnlineProgression::GetPlayerTrialsOfSummerReward(OnlineProgression *this,int par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __thiscall OnlineProgression::UpdatePlayerStats(OnlineProgression *this,int param_1)
+void __thiscall OnlineProgression::UpdatePlayerStats(OnlineProgression *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  StatsSource SVar3;
-  DDLType DVar4;
-  int iVar5;
-  char *pcVar6;
-  DDLState *pDVar7;
-  int iVar8;
+  StatsSource statsSource;
+  DDLType DVar3;
+  int iVar4;
+  char *pcVar5;
+  DDLState *pDVar6;
+  int val;
   undefined1 auStackY_168 [32];
   int local_128 [2];
   undefined1 local_120 [16];
@@ -1188,37 +1200,39 @@ void __thiscall OnlineProgression::UpdatePlayerStats(OnlineProgression *this,int
   local_120._0_8_ = ((ulonglong)local_120._0_8_ >> 8 & 0xffffff) << 8;
   local_120._8_4_ = -1;
   auStack_110 = (undefined1  [16])0x0;
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar2 = CL_PlayerData_GetDDLBuffer(&local_100,param_1,SVar3,STATSGROUP_RANKEDLOADOUTS);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar2 = CL_PlayerData_GetDDLBuffer
+                    (&local_100,controllerIndex,statsSource,STATSGROUP_RANKEDLOADOUTS);
   if (bVar2) {
-    pcVar6 = va("squadMembers.player_xp");
-    Com_ParseNavStrings(pcVar6,local_a8,0x10,local_128);
-    pDVar7 = DDL_GetRootState(&local_d0,local_100.def);
-    local_120[0] = pDVar7->isValid;
-    local_120._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
-    local_120._4_4_ = pDVar7->offset;
-    local_120._8_4_ = pDVar7->arrayIndex;
-    local_120._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
-    auStack_110._0_8_ = pDVar7->member;
-    auStack_110._8_8_ = pDVar7->ddlDef;
+    pcVar5 = ::va("squadMembers.player_xp");
+    Com_ParseNavStrings(pcVar5,local_a8,0x10,local_128);
+    pDVar6 = DDL_GetRootState(&local_d0,local_100.def);
+    local_120[0] = pDVar6->isValid;
+    local_120._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
+    local_120._4_4_ = pDVar6->offset;
+    local_120._8_4_ = pDVar6->arrayIndex;
+    local_120._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
+    auStack_110._0_8_ = pDVar6->member;
+    auStack_110._8_8_ = pDVar6->ddlDef;
     bVar2 = DDL_MoveToPath((DDLState *)local_120,(DDLState *)local_120,local_128[0],local_a8);
-    if ((bVar2) && (DVar4 = DDL_GetType((DDLState *)local_120), DVar4 == DDL_INT_TYPE)) {
-      DDL_SetInt((DDLState *)local_120,&local_100,(int)this->m_playerProgression[param_1].xp);
+    if ((bVar2) && (DVar3 = DDL_GetType((DDLState *)local_120), DVar3 == DDL_INT_TYPE)) {
+      DDL_SetInt((DDLState *)local_120,&local_100,(int)this->m_playerProgression[controllerIndex].xp
+                );
     }
-    pcVar6 = va("squadMembers.season_rank");
-    Com_ParseNavStrings(pcVar6,local_a8,0x10,local_128);
-    pDVar7 = DDL_GetRootState(&local_d0,local_100.def);
-    local_120[0] = pDVar7->isValid;
-    local_120._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
-    local_120._4_4_ = pDVar7->offset;
-    local_120._8_4_ = pDVar7->arrayIndex;
-    local_120._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
-    auStack_110._0_8_ = pDVar7->member;
-    auStack_110._8_8_ = pDVar7->ddlDef;
+    pcVar5 = ::va("squadMembers.season_rank");
+    Com_ParseNavStrings(pcVar5,local_a8,0x10,local_128);
+    pDVar6 = DDL_GetRootState(&local_d0,local_100.def);
+    local_120[0] = pDVar6->isValid;
+    local_120._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
+    local_120._4_4_ = pDVar6->offset;
+    local_120._8_4_ = pDVar6->arrayIndex;
+    local_120._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
+    auStack_110._0_8_ = pDVar6->member;
+    auStack_110._8_8_ = pDVar6->ddlDef;
     bVar2 = DDL_MoveToPath((DDLState *)local_120,(DDLState *)local_120,local_128[0],local_a8);
     if ((bVar2) &&
-       (DVar4 = DDL_GetType((DDLState *)local_120), pdVar1 = DVARINT_current_season,
-       DVar4 == DDL_INT_TYPE)) {
+       (DVar3 = DDL_GetType((DDLState *)local_120), pdVar1 = DVARINT_current_season,
+       DVar3 == DDL_INT_TYPE)) {
       if (DVARINT_current_season == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1226,17 +1240,17 @@ void __thiscall OnlineProgression::UpdatePlayerStats(OnlineProgression *this,int
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_current_season);
-      if (this->m_seasonProgression[param_1][(pdVar1->current).integer].xp == 0) {
-        iVar8 = 0;
+      if (this->m_seasonProgression[controllerIndex][(pdVar1->current).integer].xp == 0) {
+        val = 0;
       }
       else {
-        iVar5 = (int)this->m_seasonProgression[param_1][(pdVar1->current).integer].rank + 1;
-        iVar8 = 100;
-        if (iVar5 < 100) {
-          iVar8 = iVar5;
+        iVar4 = (int)this->m_seasonProgression[controllerIndex][(pdVar1->current).integer].rank + 1;
+        val = 100;
+        if (iVar4 < 100) {
+          val = iVar4;
         }
       }
-      DDL_SetInt((DDLState *)local_120,&local_100,iVar8);
+      DDL_SetInt((DDLState *)local_120,&local_100,val);
     }
   }
   return;
@@ -1247,7 +1261,8 @@ void __thiscall OnlineProgression::UpdatePlayerStats(OnlineProgression *this,int
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineProgression::SendTokenActivationMessage(OnlineProgression *this,int param_1)
+void __thiscall
+OnlineProgression::SendTokenActivationMessage(OnlineProgression *this,int controllerIndex)
 
 {
   uint uVar1;
@@ -1264,19 +1279,19 @@ void __thiscall OnlineProgression::SendTokenActivationMessage(OnlineProgression 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x25b,
                        ASSERT_TYPE_ASSERT,"(consumbleTable)","%s");
   }
-  pcVar2 = va("%d");
+  pcVar2 = ::va("%d");
   pcVar2 = StringTable_Lookup(local_res8,6,pcVar2,0);
   this_00 = Online_Loot::GetInstance();
   uVar1 = atoi(pcVar2);
-  Online_Loot::UpdateItemInInventory(this_00,param_1,uVar1,-1,false);
-  pcVar2 = va("%d");
+  Online_Loot::UpdateItemInInventory(this_00,controllerIndex,uVar1,-1,false);
+  pcVar2 = ::va("%d");
   pcVar2 = StringTable_Lookup(local_res8,6,pcVar2,7);
   this_01 = OnlineChallengesManager::GetInstance();
   uVar1 = LiveStorage_GetUTC();
   XVar3 = Live_GetXuid((int)local_res18);
                     /* WARNING: Load size is inaccurate */
   OnlineChallengesManager::RecordEventForPlayer
-            (this_01,param_1,(XUID)*XVar3.m_id,pcVar2,"",(ulonglong)uVar1);
+            (this_01,controllerIndex,(XUID)*XVar3.m_id,pcVar2,"",(ulonglong)uVar1);
   return;
 }
 
@@ -1287,49 +1302,49 @@ void __thiscall OnlineProgression::SendTokenActivationMessage(OnlineProgression 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnlineProgression::OnActivateAchievementComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineProgression::OnActivateAchievementComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  uint uVar2;
-  char *pcVar3;
+  int controllerIndex;
+  uint uVar1;
+  char *pcVar2;
   Online_Loot *this;
   OnlineChallengesManager *this_00;
-  XUID XVar4;
+  XUID XVar3;
   StringTable *local_res18;
   undefined1 local_res20 [8];
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x269,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"activateAchievement - Success\n");
-    iVar1 = param_1->m_controllerIndex;
+    controllerIndex = pTask->m_controllerIndex;
     StringTable_GetAsset("loot/consumable_ids.csv",&local_res18);
     if (local_res18 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",
                          0x25b,ASSERT_TYPE_ASSERT,"(consumbleTable)","%s");
     }
-    pcVar3 = va("%d");
-    pcVar3 = StringTable_Lookup(local_res18,6,pcVar3,0);
+    pcVar2 = ::va("%d");
+    pcVar2 = StringTable_Lookup(local_res18,6,pcVar2,0);
     this = Online_Loot::GetInstance();
-    uVar2 = atoi(pcVar3);
-    Online_Loot::UpdateItemInInventory(this,iVar1,uVar2,-1,false);
-    pcVar3 = va("%d");
-    pcVar3 = StringTable_Lookup(local_res18,6,pcVar3,7);
+    uVar1 = atoi(pcVar2);
+    Online_Loot::UpdateItemInInventory(this,controllerIndex,uVar1,-1,false);
+    pcVar2 = ::va("%d");
+    pcVar2 = StringTable_Lookup(local_res18,6,pcVar2,7);
     this_00 = OnlineChallengesManager::GetInstance();
-    uVar2 = LiveStorage_GetUTC();
-    XVar4 = Live_GetXuid((int)local_res20);
+    uVar1 = LiveStorage_GetUTC();
+    XVar3 = Live_GetXuid((int)local_res20);
                     /* WARNING: Load size is inaccurate */
     OnlineChallengesManager::RecordEventForPlayer
-              (this_00,iVar1,(XUID)*XVar4.m_id,pcVar3,"",(ulonglong)uVar2);
+              (this_00,controllerIndex,(XUID)*XVar3.m_id,pcVar2,"",(ulonglong)uVar1);
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"activateAchievement - Error\n");
-    ActivationFailed(&s_instance,param_1->m_controllerIndex);
+    ActivationFailed(&s_instance,pTask->m_controllerIndex);
     return;
   }
   return;
@@ -1341,13 +1356,13 @@ OnlineProgression::OnActivateAchievementComplete(GenericTask *param_1,eTaskManag
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineProgression::ActivationFailed(OnlineProgression *this,int param_1)
+void __thiscall OnlineProgression::ActivationFailed(OnlineProgression *this,int controllerIndex)
 
 {
   bool bVar1;
   LocalClientNum_t local_res18 [4];
   
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (bVar1) {
     bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"token_activation_failed",LUI_luaVM);
     if (bVar1) {
@@ -1367,7 +1382,8 @@ void __thiscall OnlineProgression::ActivationFailed(OnlineProgression *this,int 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineProgression::ActivateToken(OnlineProgression *this,int param_1,int param_2)
+void __thiscall
+OnlineProgression::ActivateToken(OnlineProgression *this,int controllerIndex,int tokenChallengeID)
 
 {
   longlong *plVar1;
@@ -1377,9 +1393,9 @@ void __thiscall OnlineProgression::ActivateToken(OnlineProgression *this,int par
   bool bVar5;
   uint uVar6;
   DWServicesAccess *pDVar7;
-  char *pcVar8;
+  char *context;
   DWAchievementEngine *this_00;
-  bdReference<bdRemoteTask> bVar9;
+  bdReference<bdRemoteTask> bVar8;
   TaskManager *this_01;
   undefined1 auStack_198 [32];
   int local_178;
@@ -1412,15 +1428,16 @@ void __thiscall OnlineProgression::ActivateToken(OnlineProgression *this,int par
   uVar6 = LiveStorage_GetUTC();
   pDVar7 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar7);
-  pcVar8 = va("%u");
+  context = ::va("%u");
   local_178 = 1;
   bdActivateAchievementRequest::bdActivateAchievementRequest
-            ((bdActivateAchievementRequest *)local_f8,pcVar8,(longlong)param_2,(ulonglong)uVar6);
+            ((bdActivateAchievementRequest *)local_f8,context,(longlong)tokenChallengeID,
+             (ulonglong)uVar6);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,param_1);
-  bVar9 = DWAchievementEngine::activateAchievement
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,controllerIndex);
+  bVar8 = DWAchievementEngine::activateAchievement
                     (this_00,(bdActivateAchievementRequest *)&local_128);
-  if (bVar9.m_ptr != (bdRemoteTask *)(local_168 + 0x20)) {
+  if (bVar8.m_ptr != (bdRemoteTask *)(local_168 + 0x20)) {
     if ((bdRemoteTask *)local_168._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_168._32_8_ + 8);
@@ -1431,7 +1448,7 @@ void __thiscall OnlineProgression::ActivateToken(OnlineProgression *this,int par
         (**(code **)*(longlong *)local_168._32_8_)(local_168._32_8_,1);
       }
     }
-    local_168._32_8_ = (bVar9.m_ptr)->_padding_;
+    local_168._32_8_ = (bVar8.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_168._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_168._32_8_)->_padding_ =
@@ -1451,7 +1468,7 @@ void __thiscall OnlineProgression::ActivateToken(OnlineProgression *this,int par
   }
   if ((bdRemoteTask *)local_168._32_8_ == (bdRemoteTask *)0x0) {
     Com_PrintError(0xe,"%s failed for controllerIndex %d\n");
-    bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)&local_120);
+    bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)&local_120);
     if ((bVar5) &&
        (bVar5 = LUI_BeginEvent(LOCAL_CLIENT_0,"token_activation_failed",LUI_luaVM), bVar5)) {
       LUI_SetTableBool("immediate",true,LUI_luaVM);
@@ -1461,18 +1478,18 @@ void __thiscall OnlineProgression::ActivateToken(OnlineProgression *this,int par
   else {
     local_118.m_localTaskId = 0;
     local_118.m_task = (GenericTask *)0x0;
-    local_168._0_4_ = param_1;
+    local_168._0_4_ = controllerIndex;
     local_140 = OnActivateAchievementComplete;
-    this->m_currentChallengeToken[param_1] = param_2;
+    this->m_currentChallengeToken[controllerIndex] = tokenChallengeID;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_168,&local_118);
     if (bVar5) {
-      local_178 = param_1;
+      local_178 = controllerIndex;
       Com_Printf(0xe,"%s - CreateTask created task id %d controllerIndex %d!\n");
     }
     else {
       Com_PrintError(0xe,"%s - CreateTask failed for controllerIndex %d!\n");
-      ActivationFailed(&s_instance,param_1);
+      ActivationFailed(&s_instance,controllerIndex);
     }
   }
   bdStructFixedSizeString<100>::~bdStructFixedSizeString<100>(&local_c8);
@@ -1515,24 +1532,25 @@ void __thiscall OnlineProgression::ActivateToken(OnlineProgression *this,int par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineProgression::TokenComplete(OnlineProgression *this,int param_1,bdJSONDeserializer *param_2)
+OnlineProgression::TokenComplete
+          (OnlineProgression *this,int controllerIndex,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   int local_res20 [2];
   LocalClientNum_t local_18 [4];
   
-  bVar1 = bdJSONDeserializer::hasKey(param_2,"id_");
+  bVar1 = bdJSONDeserializer::hasKey(json,"id_");
   if (bVar1) {
-    bdJSONDeserializer::getInt32(param_2,"id_",local_res20);
-    if (local_res20[0] != this->m_currentChallengeToken[param_1]) {
+    bdJSONDeserializer::getInt32(json,"id_",local_res20);
+    if (local_res20[0] != this->m_currentChallengeToken[controllerIndex]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",
                          0x2c9,ASSERT_TYPE_ASSERT,"",
                          "Activated token and a different ID was returned.");
     }
-    this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_NEED_TOKENS;
-    bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_18);
+    this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_NEED_TOKENS;
+    bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_18);
     if (bVar1) {
       bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"token_activation_success",LUI_luaVM);
       if (bVar1) {
@@ -1550,10 +1568,10 @@ OnlineProgression::TokenComplete(OnlineProgression *this,int param_1,bdJSONDeser
 
 void __thiscall
 OnlineProgression::RequestUserState
-          (OnlineProgression *this,int param_1,ONLINE_USER_STATE_STAGE param_2)
+          (OnlineProgression *this,int controllerIndex,ONLINE_USER_STATE_STAGE stage)
 
 {
-  this->m_userStateStage[param_1] = param_2;
+  this->m_userStateStage[controllerIndex] = stage;
   return;
 }
 
@@ -1563,44 +1581,45 @@ OnlineProgression::RequestUserState
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnlineProgression::OnGetUserStateComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineProgression::OnGetUserStateComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  ONLINE_USER_STATE_STAGE OVar2;
+  int controllerIndex;
+  ONLINE_USER_STATE_STAGE OVar1;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",0x2d7,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  iVar1 = param_1->m_controllerIndex;
-  OVar2 = s_instance.m_userStateStage[iVar1];
-  if (param_2 == TASKSTATE_SUCCESS) {
+  controllerIndex = pTask->m_controllerIndex;
+  OVar1 = s_instance.m_userStateStage[controllerIndex];
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"GetUserState - Success\n");
-    ParseUserState(&s_instance,iVar1);
-    s_instance.m_getUserStateRetry[iVar1].m_numRetries = 0;
-    s_instance.m_getUserStateRetry[iVar1].m_nextRetry = 0;
-    s_instance.m_getUserStateRetry[iVar1].m_retrying = false;
-    if (OVar2 == ONLINE_USER_STATE_STAGE_FETCHING) {
-      s_instance.m_userStateStage[iVar1] = ONLINE_USER_STATE_STAGE_INITIAL_DOWNLOAD_COMPLETE;
+    ParseUserState(&s_instance,controllerIndex);
+    s_instance.m_getUserStateRetry[controllerIndex].m_numRetries = 0;
+    s_instance.m_getUserStateRetry[controllerIndex].m_nextRetry = 0;
+    s_instance.m_getUserStateRetry[controllerIndex].m_retrying = false;
+    if (OVar1 == ONLINE_USER_STATE_STAGE_FETCHING) {
+      s_instance.m_userStateStage[controllerIndex] =
+           ONLINE_USER_STATE_STAGE_INITIAL_DOWNLOAD_COMPLETE;
     }
-    else if ((OVar2 == ONLINE_USER_STATE_STAGE_FETCHING_TOKENS) ||
-            (OVar2 == ONLINE_USER_STATE_STAGE_FETCHING_DAILY_INDEX)) {
-      s_instance.m_userStateStage[iVar1] = ONLINE_USER_STATE_STAGE_COMPLETE;
+    else if ((OVar1 == ONLINE_USER_STATE_STAGE_FETCHING_TOKENS) ||
+            (OVar1 == ONLINE_USER_STATE_STAGE_FETCHING_DAILY_INDEX)) {
+      s_instance.m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_COMPLETE;
     }
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"GetUserState - Error\n");
-    Online_Retry::SetNextRetry(s_instance.m_getUserStateRetry + iVar1);
-    if (OVar2 == ONLINE_USER_STATE_STAGE_FETCHING) {
-      s_instance.m_userStateStage[iVar1] = ONLINE_USER_STATE_STAGE_RETRYING;
+    Online_Retry::SetNextRetry(s_instance.m_getUserStateRetry + controllerIndex);
+    if (OVar1 == ONLINE_USER_STATE_STAGE_FETCHING) {
+      s_instance.m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_RETRYING;
     }
-    else if (OVar2 == ONLINE_USER_STATE_STAGE_FETCHING_TOKENS) {
-      s_instance.m_userStateStage[iVar1] = ONLINE_USER_STATE_STAGE_RETRYING_TOKENS;
+    else if (OVar1 == ONLINE_USER_STATE_STAGE_FETCHING_TOKENS) {
+      s_instance.m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_RETRYING_TOKENS;
     }
-    else if (OVar2 == ONLINE_USER_STATE_STAGE_FETCHING_DAILY_INDEX) {
-      s_instance.m_userStateStage[iVar1] = ONLINE_USER_STATE_STAGE_RETRYING_DAILY_INDEX;
+    else if (OVar1 == ONLINE_USER_STATE_STAGE_FETCHING_DAILY_INDEX) {
+      s_instance.m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_RETRYING_DAILY_INDEX;
     }
   }
   return;
@@ -1614,7 +1633,8 @@ OnlineProgression::OnGetUserStateComplete(GenericTask *param_1,eTaskManagerTaskS
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineProgression::GetUserState(OnlineProgression *this,int param_1,ONLINE_USER_STATE_STAGE param_2)
+OnlineProgression::GetUserState
+          (OnlineProgression *this,int controllerIndex,ONLINE_USER_STATE_STAGE stage)
 
 {
   longlong *plVar1;
@@ -1660,10 +1680,10 @@ OnlineProgression::GetUserState(OnlineProgression *this,int param_1,ONLINE_USER_
   local_ac = 0;
   pDVar6 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar6);
-  pcVar7 = va("%u");
+  pcVar7 = ::va("%u");
   bdGetUserStateRequest::bdGetUserStateRequest((bdGetUserStateRequest *)local_80,pcVar7);
   pDVar6 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar6,param_1);
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar6,controllerIndex);
   bVar8 = DWAchievementEngine::getUserState
                     (this_00,(bdGetUserStateRequest *)&local_a8,(bdGetUserStateResponse *)local_80);
   if (bVar8.m_ptr != (bdRemoteTask *)(local_e8 + 0x20)) {
@@ -1701,36 +1721,36 @@ OnlineProgression::GetUserState(OnlineProgression *this,int param_1,ONLINE_USER_
   else {
     local_a0.m_localTaskId = 0;
     local_a0.m_task = (GenericTask *)0x0;
-    local_e8._0_4_ = param_1;
+    local_e8._0_4_ = controllerIndex;
     local_c0 = OnGetUserStateComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_e8,&local_a0);
     if (bVar5) {
-      local_f8 = param_1;
+      local_f8 = controllerIndex;
       Com_Printf(0xe,"%s - CreateTask created task id %d controllerIndex %d!\n");
-      if (param_2 == ONLINE_USER_STATE_STAGE_NEED) {
-        this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_FETCHING;
+      if (stage == ONLINE_USER_STATE_STAGE_NEED) {
+        this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_FETCHING;
       }
-      else if (param_2 == ONLINE_USER_STATE_STAGE_NEED_TOKENS) {
-        this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_FETCHING_TOKENS;
+      else if (stage == ONLINE_USER_STATE_STAGE_NEED_TOKENS) {
+        this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_FETCHING_TOKENS;
       }
-      else if (param_2 == ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX) {
-        this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_FETCHING_DAILY_INDEX;
+      else if (stage == ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX) {
+        this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_FETCHING_DAILY_INDEX;
       }
       goto LAB_140e2f495;
     }
     pcVar7 = "%s - CreateTask failed for controllerIndex %d!\n";
   }
   Com_PrintError(0xe,pcVar7);
-  Online_Retry::SetNextRetry(this->m_getUserStateRetry + param_1);
-  if (param_2 == ONLINE_USER_STATE_STAGE_NEED) {
-    this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_RETRYING;
+  Online_Retry::SetNextRetry(this->m_getUserStateRetry + controllerIndex);
+  if (stage == ONLINE_USER_STATE_STAGE_NEED) {
+    this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_RETRYING;
   }
-  else if (param_2 == ONLINE_USER_STATE_STAGE_NEED_TOKENS) {
-    this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_RETRYING_TOKENS;
+  else if (stage == ONLINE_USER_STATE_STAGE_NEED_TOKENS) {
+    this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_RETRYING_TOKENS;
   }
-  else if (param_2 == ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX) {
-    this->m_userStateStage[param_1] = ONLINE_USER_STATE_STAGE_RETRYING_DAILY_INDEX;
+  else if (stage == ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX) {
+    this->m_userStateStage[controllerIndex] = ONLINE_USER_STATE_STAGE_RETRYING_DAILY_INDEX;
   }
 LAB_140e2f495:
   bdStructFixedSizeString<20>::~bdStructFixedSizeString<20>((bdStructFixedSizeString<20> *)local_70)
@@ -1771,7 +1791,7 @@ LAB_140e2f495:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall OnlineProgression::ParseUserState(OnlineProgression *this,int param_1)
+void __thiscall OnlineProgression::ParseUserState(OnlineProgression *this,int controllerIndex)
 
 {
   undefined1 auVar1 [16];
@@ -1785,10 +1805,10 @@ void __thiscall OnlineProgression::ParseUserState(OnlineProgression *this,int pa
   OnlineScheduledChallenges *pOVar9;
   OnlineQuests *pOVar10;
   longlong lVar11;
-  int iVar12;
-  char **ppcVar13;
+  int season;
+  char **ppcVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
   undefined1 auStackY_118 [32];
   ONLINE_GAMES_OF_SUMMER_REWARD_TYPES local_d8 [2];
   bdJSONDeserializer local_d0;
@@ -1811,64 +1831,65 @@ void __thiscall OnlineProgression::ParseUserState(OnlineProgression *this,int pa
   local_60 = "battlepass4_owned";
   local_58 = "battlepass5_owned";
   local_50 = "battlepass6_owned";
-  pcVar7 = bdGetUserStateResponse::getUserState(this->m_getUserResponse + param_1);
+  pcVar7 = bdGetUserStateResponse::getUserState(this->m_getUserResponse + controllerIndex);
   bdJSONDeserializer::parse(&local_d0,pcVar7);
   if (local_d0.m_parsed != false) {
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"player_xp_end_time");
     if (bVar6) {
-      bdJSONDeserializer::getUInt64(&local_d0,"player_xp_end_time",this->m_tokenExpiryTime[param_1])
-      ;
-      uVar14 = this->m_tokenExpiryTime[param_1][0];
+      bdJSONDeserializer::getUInt64
+                (&local_d0,"player_xp_end_time",this->m_tokenExpiryTime[controllerIndex]);
+      uVar13 = this->m_tokenExpiryTime[controllerIndex][0];
       auVar1._8_8_ = 0;
-      auVar1._0_8_ = uVar14;
+      auVar1._0_8_ = uVar13;
       lVar11 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar1,8);
-      this->m_tokenExpiryTime[param_1][0] = (uVar14 - lVar11 >> 1) + lVar11 >> 9;
+      this->m_tokenExpiryTime[controllerIndex][0] = (uVar13 - lVar11 >> 1) + lVar11 >> 9;
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"weapon_xp_end_time");
     if (bVar6) {
       bdJSONDeserializer::getUInt64
-                (&local_d0,"weapon_xp_end_time",this->m_tokenExpiryTime[param_1] + 1);
-      uVar14 = this->m_tokenExpiryTime[param_1][1];
+                (&local_d0,"weapon_xp_end_time",this->m_tokenExpiryTime[controllerIndex] + 1);
+      uVar13 = this->m_tokenExpiryTime[controllerIndex][1];
       auVar2._8_8_ = 0;
-      auVar2._0_8_ = uVar14;
+      auVar2._0_8_ = uVar13;
       lVar11 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar2,8);
-      this->m_tokenExpiryTime[param_1][1] = (uVar14 - lVar11 >> 1) + lVar11 >> 9;
+      this->m_tokenExpiryTime[controllerIndex][1] = (uVar13 - lVar11 >> 1) + lVar11 >> 9;
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"keys_end_time");
     if (bVar6) {
-      bdJSONDeserializer::getUInt64(&local_d0,"keys_end_time",this->m_tokenExpiryTime[param_1] + 2);
-      uVar14 = this->m_tokenExpiryTime[param_1][2];
+      bdJSONDeserializer::getUInt64
+                (&local_d0,"keys_end_time",this->m_tokenExpiryTime[controllerIndex] + 2);
+      uVar13 = this->m_tokenExpiryTime[controllerIndex][2];
       auVar3._8_8_ = 0;
-      auVar3._0_8_ = uVar14;
+      auVar3._0_8_ = uVar13;
       lVar11 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar3,8);
-      this->m_tokenExpiryTime[param_1][2] = (uVar14 - lVar11 >> 1) + lVar11 >> 9;
+      this->m_tokenExpiryTime[controllerIndex][2] = (uVar13 - lVar11 >> 1) + lVar11 >> 9;
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"battle_xp_end_time");
     if (bVar6) {
       bdJSONDeserializer::getUInt64
-                (&local_d0,"battle_xp_end_time",this->m_tokenExpiryTime[param_1] + 3);
-      uVar14 = this->m_tokenExpiryTime[param_1][3];
+                (&local_d0,"battle_xp_end_time",this->m_tokenExpiryTime[controllerIndex] + 3);
+      uVar13 = this->m_tokenExpiryTime[controllerIndex][3];
       auVar4._8_8_ = 0;
-      auVar4._0_8_ = uVar14;
+      auVar4._0_8_ = uVar13;
       lVar11 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar4,8);
-      this->m_tokenExpiryTime[param_1][3] = (uVar14 - lVar11 >> 1) + lVar11 >> 9;
+      this->m_tokenExpiryTime[controllerIndex][3] = (uVar13 - lVar11 >> 1) + lVar11 >> 9;
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"br_tutorial_rewarded");
-    uVar14 = 0;
+    uVar13 = 0;
     if (bVar6) {
       bdJSONDeserializer::bdJSONDeserializer(&local_a8);
       bdJSONDeserializer::getFieldByKey(&local_d0,"br_tutorial_rewarded",&local_a8,true);
-      ppcVar13 = s_ONLINE_BR_TUTORIAL_REWARD_KEYS;
+      ppcVar12 = s_ONLINE_BR_TUTORIAL_REWARD_KEYS;
       lVar11 = 4;
-      uVar15 = uVar14;
+      uVar14 = uVar13;
       do {
-        bVar6 = bdJSONDeserializer::hasKey(&local_a8,*ppcVar13);
+        bVar6 = bdJSONDeserializer::hasKey(&local_a8,*ppcVar12);
         if (bVar6) {
           bdJSONDeserializer::getBoolean
-                    (&local_a8,*ppcVar13,this->m_brTutorialRewards[param_1] + uVar15);
+                    (&local_a8,*ppcVar12,this->m_brTutorialRewards[controllerIndex] + uVar14);
         }
-        uVar15 = uVar15 + 1;
-        ppcVar13 = ppcVar13 + 1;
+        uVar14 = uVar14 + 1;
+        ppcVar12 = ppcVar12 + 1;
         lVar11 = lVar11 + -1;
       } while (lVar11 != 0);
       bdJSONDeserializer::~bdJSONDeserializer(&local_a8);
@@ -1886,68 +1907,68 @@ void __thiscall OnlineProgression::ParseUserState(OnlineProgression *this,int pa
       if ((pdVar5->current).enabled != false) {
         bdJSONDeserializer::bdJSONDeserializer(&local_a8);
         bdJSONDeserializer::getFieldByKey(&local_d0,"games_of_summer_rewarded",&local_a8,true);
-        uVar15 = uVar14;
+        uVar14 = uVar13;
         do {
-          bVar6 = bdJSONDeserializer::hasKey(&local_a8,s_ONLINE_GAMES_OF_SUMMER_TRIAL_KEYS[uVar15]);
+          bVar6 = bdJSONDeserializer::hasKey(&local_a8,s_ONLINE_GAMES_OF_SUMMER_TRIAL_KEYS[uVar14]);
           if (bVar6) {
             bdJSONDeserializer::getInt32
-                      (&local_a8,s_ONLINE_GAMES_OF_SUMMER_TRIAL_KEYS[uVar15],(int *)local_d8);
-            this->m_gamesOfSummerRewards[param_1][uVar15] = local_d8[0];
+                      (&local_a8,s_ONLINE_GAMES_OF_SUMMER_TRIAL_KEYS[uVar14],(int *)local_d8);
+            this->m_gamesOfSummerRewards[controllerIndex][uVar14] = local_d8[0];
           }
-          uVar15 = uVar15 + 1;
-        } while ((longlong)uVar15 < 6);
+          uVar14 = uVar14 + 1;
+        } while ((longlong)uVar14 < 6);
         bdJSONDeserializer::~bdJSONDeserializer(&local_a8);
       }
     }
-    ppcVar13 = local_80;
+    ppcVar12 = local_80;
     do {
       pOVar8 = OnlineBattlepass::GetInstance();
-      iVar12 = (int)uVar14;
-      OnlineBattlepass::SetOwnsBattlepass(pOVar8,param_1,iVar12,false);
-      pcVar7 = *ppcVar13;
+      season = (int)uVar13;
+      OnlineBattlepass::SetOwnsBattlepass(pOVar8,controllerIndex,season,false);
+      pcVar7 = *ppcVar12;
       bVar6 = bdJSONDeserializer::hasKey(&local_d0,pcVar7);
       if (bVar6) {
         local_b0[0] = 0;
         bdJSONDeserializer::getInt32(&local_d0,pcVar7,local_b0);
         pOVar8 = OnlineBattlepass::GetInstance();
-        OnlineBattlepass::SetOwnsBattlepass(pOVar8,param_1,iVar12,local_b0[0] != 0);
+        OnlineBattlepass::SetOwnsBattlepass(pOVar8,controllerIndex,season,local_b0[0] != 0);
       }
-      uVar14 = (ulonglong)(iVar12 + 1U);
-      ppcVar13 = ppcVar13 + 1;
-    } while ((int)(iVar12 + 1U) < 7);
+      uVar13 = (ulonglong)(season + 1U);
+      ppcVar12 = ppcVar12 + 1;
+    } while ((int)(season + 1U) < 7);
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"daily_index");
     if (bVar6) {
       bdJSONDeserializer::getInt32(&local_d0,"daily_index",(int *)local_d8);
       pOVar9 = OnlineScheduledChallenges::GetInstance();
-      OnlineScheduledChallenges::SetDailyCurrentIndex(pOVar9,param_1,local_d8[0]);
+      OnlineScheduledChallenges::SetDailyCurrentIndex(pOVar9,controllerIndex,local_d8[0]);
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"br_daily_index");
     if (bVar6) {
       bdJSONDeserializer::getInt32(&local_d0,"br_daily_index",(int *)local_d8);
       pOVar9 = OnlineScheduledChallenges::GetInstance();
-      OnlineScheduledChallenges::SetBRDailyCurrentIndex(pOVar9,param_1,local_d8[0]);
+      OnlineScheduledChallenges::SetBRDailyCurrentIndex(pOVar9,controllerIndex,local_d8[0]);
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"cp_daily_index");
     if (bVar6) {
       bdJSONDeserializer::getInt32(&local_d0,"cp_daily_index",(int *)local_d8);
       pOVar9 = OnlineScheduledChallenges::GetInstance();
-      OnlineScheduledChallenges::SetCPDailyCurrentIndex(pOVar9,param_1,local_d8[0]);
+      OnlineScheduledChallenges::SetCPDailyCurrentIndex(pOVar9,controllerIndex,local_d8[0]);
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"special_event_day");
     if (bVar6) {
       bdJSONDeserializer::getInt32(&local_d0,"special_event_day",(int *)local_d8);
       pOVar9 = OnlineScheduledChallenges::GetInstance();
-      OnlineScheduledChallenges::SetSpecialEventDay(pOVar9,param_1,local_d8[0]);
+      OnlineScheduledChallenges::SetSpecialEventDay(pOVar9,controllerIndex,local_d8[0]);
     }
     bVar6 = bdJSONDeserializer::hasKey(&local_d0,"br_special_event_day");
     if (bVar6) {
       bdJSONDeserializer::getInt32(&local_d0,"br_special_event_day",(int *)local_d8);
       pOVar9 = OnlineScheduledChallenges::GetInstance();
-      OnlineScheduledChallenges::SetBRSpecialEventDay(pOVar9,param_1,local_d8[0]);
+      OnlineScheduledChallenges::SetBRSpecialEventDay(pOVar9,controllerIndex,local_d8[0]);
     }
   }
   pOVar10 = OnlineQuests::GetInstance();
-  pOVar10->m_hasBattlepassData[param_1] = true;
+  pOVar10->m_hasBattlepassData[controllerIndex] = true;
   bdJSONDeserializer::~bdJSONDeserializer(&local_d0);
   return;
 }
@@ -1957,7 +1978,8 @@ void __thiscall OnlineProgression::ParseUserState(OnlineProgression *this,int pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineProgression::CheckSinglePlayerRewards(OnlineProgression *this,int param_1)
+void __thiscall
+OnlineProgression::CheckSinglePlayerRewards(OnlineProgression *this,int controllerIndex)
 
 {
   char cVar1;
@@ -1971,16 +1993,16 @@ void __thiscall OnlineProgression::CheckSinglePlayerRewards(OnlineProgression *t
   char *pcVar9;
   OnlineChallengesManager *this_00;
   XUID XVar10;
-  int iVar11;
-  longlong lVar12;
+  int row;
+  longlong lVar11;
   StringTable *local_res18;
   undefined1 local_res20 [8];
   GamerProfileData local_48;
   
-  DVar4 = dwGetLogOnStatus(param_1);
+  DVar4 = dwGetLogOnStatus(controllerIndex);
   if (DVar4 == DW_LIVE_CONNECTED) {
     pOVar7 = Online_Loot::GetInstance();
-    bVar3 = Online_Loot::HasInventory(pOVar7,param_1);
+    bVar3 = Online_Loot::HasInventory(pOVar7,controllerIndex);
     if (bVar3) {
       StringTable_GetAsset("sp_reward_ids.csv",&local_res18);
       if (local_res18 == (StringTable *)0x0) {
@@ -1989,35 +2011,35 @@ void __thiscall OnlineProgression::CheckSinglePlayerRewards(OnlineProgression *t
                            0x3c8,ASSERT_TYPE_ASSERT,"(rewardTable)","%s");
       }
       iVar5 = StringTable_GetRowCount(local_res18);
-      pGVar8 = GamerProfile_GetDataByName(&local_48,param_1,"missionhighestdifficulty");
-      iVar11 = 0;
+      pGVar8 = GamerProfile_GetDataByName(&local_48,controllerIndex,"missionhighestdifficulty");
+      row = 0;
       pcVar2 = (pGVar8->u).stringVal;
       if (0 < iVar5) {
-        lVar12 = 0;
+        lVar11 = 0;
         do {
-          if (0x3f < iVar11) {
+          if (0x3f < row) {
             return;
           }
-          cVar1 = pcVar2[lVar12];
-          pcVar9 = StringTable_GetColumnValueForRow(local_res18,iVar11,1);
+          cVar1 = pcVar2[lVar11];
+          pcVar9 = StringTable_GetColumnValueForRow(local_res18,row,1);
           uVar6 = atoi(pcVar9);
           if (cVar1 != '0') {
             pOVar7 = Online_Loot::GetInstance();
-            uVar6 = Online_Loot::GetItemQuantity(pOVar7,param_1,uVar6);
+            uVar6 = Online_Loot::GetItemQuantity(pOVar7,controllerIndex,uVar6);
             if (uVar6 == 0) {
               this_00 = OnlineChallengesManager::GetInstance();
               uVar6 = LiveStorage_GetUTC();
-              pcVar9 = va("%d");
+              pcVar9 = ::va("%d");
               XVar10 = Live_GetXuid((int)local_res20);
                     /* WARNING: Load size is inaccurate */
               OnlineChallengesManager::RecordEventForPlayer
-                        (this_00,param_1,(XUID)*XVar10.m_id,"sp_mission_complete",pcVar9,
+                        (this_00,controllerIndex,(XUID)*XVar10.m_id,"sp_mission_complete",pcVar9,
                          (ulonglong)uVar6);
             }
           }
-          iVar11 = iVar11 + 1;
-          lVar12 = lVar12 + 1;
-        } while (lVar12 < iVar5);
+          row = row + 1;
+          lVar11 = lVar11 + 1;
+        } while (lVar11 < iVar5);
       }
     }
   }
@@ -2034,7 +2056,8 @@ void __thiscall OnlineProgression::CheckSinglePlayerRewards(OnlineProgression *t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineProgression::SendSeasonChallengesComplete(OnlineProgression *this,int param_1)
+void __thiscall
+OnlineProgression::SendSeasonChallengesComplete(OnlineProgression *this,int controllerIndex)
 
 {
   int *piVar1;
@@ -2050,10 +2073,10 @@ void __thiscall OnlineProgression::SendSeasonChallengesComplete(OnlineProgressio
   SeasonChallenge *pSVar10;
   longlong lVar11;
   ulong64 uVar12;
+  int row;
   int iVar13;
   int iVar14;
   int iVar15;
-  int iVar16;
   undefined1 auStackY_14d8 [32];
   StringTable *local_1490;
   StringTable *local_1488;
@@ -2095,7 +2118,7 @@ void __thiscall OnlineProgression::SendSeasonChallengesComplete(OnlineProgressio
     bdAchievementEvent::bdAchievementEvent
               ((bdAchievementEvent *)local_1468,"seasons",(ulonglong)uVar3);
     bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1468,"version",1);
-    iVar14 = 0;
+    iVar13 = 0;
     while( true ) {
       pdVar2 = DVARINT_current_season;
       if (DVARINT_current_season == (dvar_t *)0x0) {
@@ -2105,9 +2128,9 @@ void __thiscall OnlineProgression::SendSeasonChallengesComplete(OnlineProgressio
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_current_season);
-      if (((pdVar2->current).integer < iVar14) || (6 < iVar14)) break;
-      iVar16 = 0;
-      pcVar6 = va("mp/progression/elder%d_progression.csv");
+      if (((pdVar2->current).integer < iVar13) || (6 < iVar13)) break;
+      iVar15 = 0;
+      pcVar6 = ::va("mp/progression/elder%d_progression.csv");
       StringTable_GetAsset(pcVar6,&local_1490);
       if (local_1490 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2115,59 +2138,59 @@ void __thiscall OnlineProgression::SendSeasonChallengesComplete(OnlineProgressio
                            0x3ef,ASSERT_TYPE_ASSERT,"(seasonTable)","%s");
       }
       iVar4 = StringTable_GetRowCount(local_1490);
-      iVar13 = 0;
-      iVar15 = 0;
+      row = 0;
+      iVar14 = 0;
       if (0 < iVar4) {
         do {
-          pcVar6 = StringTable_GetColumnValueForRow(local_1490,iVar13,8);
+          pcVar6 = StringTable_GetColumnValueForRow(local_1490,row,8);
           iVar5 = atoi(pcVar6);
-          iVar16 = iVar15;
+          iVar15 = iVar14;
           if (0 < iVar5) {
             lVar11 = 0;
-            if (0 < (longlong)this->m_seasonChallengeCount[param_1]) {
-              pSVar10 = this->m_seasonChallenges[param_1];
+            if (0 < (longlong)this->m_seasonChallengeCount[controllerIndex]) {
+              pSVar10 = this->m_seasonChallenges[controllerIndex];
               do {
                 if ((longlong)iVar5 == ((SeasonChallenge *)&pSVar10->id)->id) {
-                  uVar12 = this->m_seasonChallenges[param_1][lVar11].progress;
+                  uVar12 = this->m_seasonChallenges[controllerIndex][lVar11].progress;
                   goto LAB_140e31397;
                 }
                 lVar11 = lVar11 + 1;
                 pSVar10 = pSVar10 + 1;
-              } while (lVar11 < this->m_seasonChallengeCount[param_1]);
+              } while (lVar11 < this->m_seasonChallengeCount[controllerIndex]);
             }
             uVar12 = 0;
 LAB_140e31397:
-            pcVar6 = va("%d");
+            pcVar6 = ::va("%d");
             pcVar6 = StringTable_Lookup(local_1488,0,pcVar6,4);
             iVar5 = atoi(pcVar6);
             if ((ulonglong)(longlong)iVar5 <= uVar12) {
-              iVar16 = iVar15 + 1;
+              iVar15 = iVar14 + 1;
             }
           }
-          iVar13 = iVar13 + 1;
-          iVar15 = iVar16;
-        } while (iVar13 < iVar4);
+          row = row + 1;
+          iVar14 = iVar15;
+        } while (row < iVar4);
       }
-      pcVar6 = va("season%d");
-      bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1468,pcVar6,(longlong)iVar16);
-      iVar14 = iVar14 + 1;
+      pcVar6 = ::va("season%d");
+      bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1468,pcVar6,(longlong)iVar15);
+      iVar13 = iVar13 + 1;
     }
     local_1478 = (bdAchievementEvent *)local_1468;
     pDVar7 = DWServicesAccess::GetInstance();
     DWServicesAccess::GetTitleID(pDVar7);
-    pcVar6 = va("%u");
+    pcVar6 = ::va("%u");
     bdReportEventsRequest::bdReportEventsRequest
               ((bdReportEventsRequest *)local_1148,pcVar6,1,&local_1478,(char *)0x0);
     pDVar7 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,param_1);
+    this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,controllerIndex);
     DWAchievementEngine::reportEvents(this_00,(bdReportEventsRequest *)&local_1480);
     if (local_1480 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_1480 + 1);
-      iVar14 = *piVar1;
+      iVar13 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar14 == 1) && (local_1480 != (undefined8 *)0x0)) {
+      if ((iVar13 == 1) && (local_1480 != (undefined8 *)0x0)) {
         (**(code **)*local_1480)();
       }
     }
@@ -2246,35 +2269,35 @@ LAB_140e31397:
 
 // 140E2D380  LUI_CoD_LuaCall_GetPlayerXP  (online/online_progression.cpp:1048)
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerXP(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerXP(lua_State *luaVM)
 
 {
   ulong64 uVar1;
   int iVar2;
-  double dVar3;
+  double n;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerXP( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerXP( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerXP( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerXP( <controllerIndex> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   uVar1 = OnlineProgression::s_instance.m_playerProgression[iVar2].xp;
-  dVar3 = (double)(longlong)uVar1;
+  n = (double)(longlong)uVar1;
   if ((longlong)uVar1 < 0) {
-    dVar3 = dVar3 + 1.8446744073709552e+19;
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2284,35 +2307,35 @@ int __cdecl LUI_CoD_LuaCall_GetPlayerXP(lua_State *param_1)
 
 // 140E2D470  LUI_CoD_LuaCall_GetPlayerRank  (online/online_progression.cpp:1070)
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerRank(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerRank(lua_State *luaVM)
 
 {
   ulong64 uVar1;
   int iVar2;
-  double dVar3;
+  double n;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerRank( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerRank( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerRank( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerRank( <controllerIndex> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   uVar1 = OnlineProgression::s_instance.m_playerProgression[iVar2].rank;
-  dVar3 = (double)(longlong)uVar1;
+  n = (double)(longlong)uVar1;
   if ((longlong)uVar1 < 0) {
-    dVar3 = dVar3 + 1.8446744073709552e+19;
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2322,42 +2345,42 @@ int __cdecl LUI_CoD_LuaCall_GetPlayerRank(lua_State *param_1)
 
 // 140E2D560  LUI_CoD_LuaCall_GetSeasonXP  (online/online_progression.cpp:1092)
 
-int __cdecl LUI_CoD_LuaCall_GetSeasonXP(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetSeasonXP(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  SeasonProgression *pSVar3;
-  double dVar4;
+  int season;
+  SeasonProgression *pSVar2;
+  double n;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonXP( <controllerIndex><season> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonXP( <controllerIndex><season> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonXP( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonXP( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonXP( <season> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonXP( <season> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  pSVar3 = OnlineProgression::GetSeasonProgression(&OnlineProgression::s_instance,iVar1,iVar2);
-  dVar4 = (double)(longlong)pSVar3->xp;
-  if ((longlong)pSVar3->xp < 0) {
-    dVar4 = dVar4 + 1.8446744073709552e+19;
+  iVar1 = lui_tointeger32(luaVM,1);
+  season = lui_tointeger32(luaVM,2);
+  pSVar2 = OnlineProgression::GetSeasonProgression(&OnlineProgression::s_instance,iVar1,season);
+  n = (double)(longlong)pSVar2->xp;
+  if ((longlong)pSVar2->xp < 0) {
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar4);
-  iVar1 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2367,42 +2390,42 @@ int __cdecl LUI_CoD_LuaCall_GetSeasonXP(lua_State *param_1)
 
 // 140E2D690  LUI_CoD_LuaCall_GetSeasonRank  (online/online_progression.cpp:1117)
 
-int __cdecl LUI_CoD_LuaCall_GetSeasonRank(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetSeasonRank(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  SeasonProgression *pSVar3;
-  double dVar4;
+  int season;
+  SeasonProgression *pSVar2;
+  double n;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonRank( <controllerIndex><season> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonRank( <controllerIndex><season> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonRank( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonRank( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonRank( <season> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonRank( <season> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  pSVar3 = OnlineProgression::GetSeasonProgression(&OnlineProgression::s_instance,iVar1,iVar2);
-  dVar4 = (double)(longlong)pSVar3->rank;
-  if ((longlong)pSVar3->rank < 0) {
-    dVar4 = dVar4 + 1.8446744073709552e+19;
+  iVar1 = lui_tointeger32(luaVM,1);
+  season = lui_tointeger32(luaVM,2);
+  pSVar2 = OnlineProgression::GetSeasonProgression(&OnlineProgression::s_instance,iVar1,season);
+  n = (double)(longlong)pSVar2->rank;
+  if ((longlong)pSVar2->rank < 0) {
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar4);
-  iVar1 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2412,45 +2435,45 @@ int __cdecl LUI_CoD_LuaCall_GetSeasonRank(lua_State *param_1)
 
 // 140E2D7C0  LUI_CoD_LuaCall_GetSeasonChallengeProgress  (online/online_progression.cpp:1142)
 
-int __cdecl LUI_CoD_LuaCall_GetSeasonChallengeProgress(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetSeasonChallengeProgress(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  ulong64 uVar3;
-  double dVar4;
+  int challenge_id;
+  ulong64 uVar2;
+  double n;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OnlineProgression.GetSeasonChallengeProgress( <controllerIndex><challenge_id> )\n"
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonChallengeProgress( <controllerIndex> )\n")
-    ;
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonChallengeProgress( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetSeasonChallengeProgress( <challenge_id> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetSeasonChallengeProgress( <challenge_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  uVar3 = OnlineProgression::GetSeasonChallengeProgress(&OnlineProgression::s_instance,iVar1,iVar2);
-  dVar4 = (double)(longlong)uVar3;
-  if ((longlong)uVar3 < 0) {
-    dVar4 = dVar4 + 1.8446744073709552e+19;
+  iVar1 = lui_tointeger32(luaVM,1);
+  challenge_id = lui_tointeger32(luaVM,2);
+  uVar2 = OnlineProgression::GetSeasonChallengeProgress
+                    (&OnlineProgression::s_instance,iVar1,challenge_id);
+  n = (double)(longlong)uVar2;
+  if ((longlong)uVar2 < 0) {
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar4);
-  iVar1 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2462,38 +2485,38 @@ int __cdecl LUI_CoD_LuaCall_GetSeasonChallengeProgress(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetTokenAmount(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetTokenAmount(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   Online_Loot *this;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetTokenAmount( <controllerIndex><token_id> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetTokenAmount( <controllerIndex><token_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetTokenAmount( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetTokenAmount( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetTokenAmount( <token_id> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetTokenAmount( <token_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  uVar2 = lui_tointeger32(param_1,2);
+  iVar1 = lui_tointeger32(luaVM,1);
+  uVar2 = lui_tointeger32(luaVM,2);
   this = Online_Loot::GetInstance();
   uVar2 = Online_Loot::GetItemQuantity(this,iVar1,uVar2);
-  lua_pushnumber(param_1,(double)uVar2);
-  iVar1 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,(double)uVar2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2503,35 +2526,35 @@ int __cdecl LUI_CoD_LuaCall_GetTokenAmount(lua_State *param_1)
 
 // 140E2DA20  LUI_CoD_LuaCall_ActivateToken  (online/online_progression.cpp:1172)
 
-int __cdecl LUI_CoD_LuaCall_ActivateToken(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ActivateToken(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
+  int tokenChallengeID;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.ActivateToken( <controllerIndex><token_id> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.ActivateToken( <controllerIndex><token_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.ActivateToken( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.ActivateToken( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.ActivateToken( <challenge_token_id> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.ActivateToken( <challenge_token_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  OnlineProgression::ActivateToken(&OnlineProgression::s_instance,iVar1,iVar2);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  tokenChallengeID = lui_tointeger32(luaVM,2);
+  OnlineProgression::ActivateToken(&OnlineProgression::s_instance,iVar1,tokenChallengeID);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2541,43 +2564,43 @@ int __cdecl LUI_CoD_LuaCall_ActivateToken(lua_State *param_1)
 
 // 140E2DB20  LUI_CoD_LuaCall_GetTokenExpirations  (online/online_progression.cpp:1187)
 
-int __cdecl LUI_CoD_LuaCall_GetTokenExpirations(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetTokenExpirations(lua_State *luaVM)
 
 {
   int iVar1;
   ulong64 (*pauVar2) [4];
   longlong lVar3;
+  double n;
   double dVar4;
-  double dVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetTokenExpirations( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetTokenExpirations( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetTokenExpirations( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetTokenExpirations( <controllerIndex> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  dVar5 = 1.8446744073709552e+19;
+  iVar1 = lui_tointeger32(luaVM,1);
+  dVar4 = 1.8446744073709552e+19;
   lVar3 = 4;
   pauVar2 = OnlineProgression::s_instance.m_tokenExpiryTime + iVar1;
   do {
-    dVar4 = (double)(longlong)(*pauVar2)[0];
+    n = (double)(longlong)(*pauVar2)[0];
     if ((longlong)(*pauVar2)[0] < 0) {
-      dVar4 = dVar4 + dVar5;
+      n = n + dVar4;
     }
-    lua_pushnumber(param_1,dVar4);
+    lua_pushnumber(luaVM,n);
     pauVar2 = (ulong64 (*) [4])(*pauVar2 + 1);
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2587,18 +2610,18 @@ int __cdecl LUI_CoD_LuaCall_GetTokenExpirations(lua_State *param_1)
 
 // 140E2DC50  LUI_CoD_LuaCall_CheckSinglePlayerRewards  (online/online_progression.cpp:1203)
 
-int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2610,7 +2633,7 @@ int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(lua_State *luaVM)
 
 {
   char cVar1;
@@ -2625,23 +2648,23 @@ int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(lua_State *param_1)
   char *pcVar10;
   OnlineChallengesManager *this;
   XUID XVar11;
-  int iVar12;
-  longlong lVar13;
+  int row;
+  longlong lVar12;
   StringTable *local_res10;
   undefined1 local_res18 [16];
   GamerProfileData local_48;
   
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.CheckSinglePlayerRewards( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.CheckSinglePlayerRewards( <controllerIndex> )\n");
   }
-  iVar4 = lua_isnumber(param_1,1);
+  iVar4 = lua_isnumber(luaVM,1);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.CheckSinglePlayerRewards( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.CheckSinglePlayerRewards( <controllerIndex> )\n");
   }
-  iVar4 = lui_tointeger32(param_1,1);
+  iVar4 = lui_tointeger32(luaVM,1);
   DVar5 = dwGetLogOnStatus(iVar4);
   if (DVar5 == DW_LIVE_CONNECTED) {
     pOVar8 = Online_Loot::GetInstance();
@@ -2655,16 +2678,16 @@ int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(lua_State *param_1)
       }
       iVar6 = StringTable_GetRowCount(local_res10);
       pGVar9 = GamerProfile_GetDataByName(&local_48,iVar4,"missionhighestdifficulty");
-      iVar12 = 0;
+      row = 0;
       pcVar2 = (pGVar9->u).stringVal;
       if (0 < iVar6) {
-        lVar13 = 0;
+        lVar12 = 0;
         do {
-          if (0x3f < iVar12) {
+          if (0x3f < row) {
             return 0;
           }
-          cVar1 = pcVar2[lVar13];
-          pcVar10 = StringTable_GetColumnValueForRow(local_res10,iVar12,1);
+          cVar1 = pcVar2[lVar12];
+          pcVar10 = StringTable_GetColumnValueForRow(local_res10,row,1);
           uVar7 = atoi(pcVar10);
           if (cVar1 != '0') {
             pOVar8 = Online_Loot::GetInstance();
@@ -2680,9 +2703,9 @@ int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(lua_State *param_1)
                          (ulonglong)uVar7);
             }
           }
-          iVar12 = iVar12 + 1;
-          lVar13 = lVar13 + 1;
-        } while (lVar13 < iVar6);
+          row = row + 1;
+          lVar12 = lVar12 + 1;
+        } while (lVar12 < iVar6);
         return 0;
       }
       return 0;
@@ -2694,35 +2717,35 @@ int __cdecl LUI_CoD_LuaCall_CheckSinglePlayerRewards_impl(lua_State *param_1)
 
 // 140E2DCB0  LUI_CoD_LuaCall_GetPlayerLevelXP  (online/online_progression.cpp:1216)
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerLevelXP(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerLevelXP(lua_State *luaVM)
 
 {
   ulong64 uVar1;
   int iVar2;
-  double dVar3;
+  double n;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerLevelXP( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerLevelXP( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerLevelXP( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerLevelXP( <controllerIndex> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   uVar1 = OnlineProgression::s_instance.m_levelProgression[iVar2].xp;
-  dVar3 = (double)(longlong)uVar1;
+  n = (double)(longlong)uVar1;
   if ((longlong)uVar1 < 0) {
-    dVar3 = dVar3 + 1.8446744073709552e+19;
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2732,35 +2755,35 @@ int __cdecl LUI_CoD_LuaCall_GetPlayerLevelXP(lua_State *param_1)
 
 // 140E2DDA0  LUI_CoD_LuaCall_GetPlayerLevelRank  (online/online_progression.cpp:1229)
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerLevelRank(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerLevelRank(lua_State *luaVM)
 
 {
   ulong64 uVar1;
   int iVar2;
-  double dVar3;
+  double n;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerLevel( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerLevel( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineProgression.GetPlayerLevel( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OnlineProgression.GetPlayerLevel( <controllerIndex> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   uVar1 = OnlineProgression::s_instance.m_levelProgression[iVar2].rank;
-  dVar3 = (double)(longlong)uVar1;
+  n = (double)(longlong)uVar1;
   if ((longlong)uVar1 < 0) {
-    dVar3 = dVar3 + 1.8446744073709552e+19;
+    n = n + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2770,33 +2793,33 @@ int __cdecl LUI_CoD_LuaCall_GetPlayerLevelRank(lua_State *param_1)
 
 // 140E2DE90  LUI_CoD_LuaCall_GetPlayerBROnboardingRewarded  (online/online_progression.cpp:1242)
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerBROnboardingRewarded(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerBROnboardingRewarded(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
 LAB_140e2dec3:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OnlineProgression.GetPlayerBROnboardingRewarded( <controllerIndex>, <rewardId> )\n"
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140e2dec3;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_140e2dec3;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        uVar2 = lui_tointeger32(param_1,1);
-        uVar3 = lui_tointeger32(param_1,2);
+        uVar2 = lui_tointeger32(luaVM,1);
+        uVar3 = lui_tointeger32(luaVM,2);
         if (3 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp",
@@ -2819,12 +2842,12 @@ LAB_140e2dec3:
   }
   uVar2 = 0;
 LAB_140e2dfcc:
-  lua_pushboolean(param_1,uVar2);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,uVar2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2834,45 +2857,45 @@ LAB_140e2dfcc:
 
 // 140E2E070  LUI_CoD_LuaCall_RewardPlayerBROnboarding  (online/online_progression.cpp:1264)
 
-int __cdecl LUI_CoD_LuaCall_RewardPlayerBROnboarding(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RewardPlayerBROnboarding(lua_State *luaVM)
 
 {
   int iVar1;
+  uint controllerIndex;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
   OnlineChallengesManager *this;
-  XUID XVar5;
+  XUID XVar4;
   char local_res10 [8];
   undefined1 local_res18 [8];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              uVar2 = lui_tointeger32(param_1,1);
-              uVar3 = lui_tointeger32(param_1,2);
-              if (9 < (int)uVar3) {
+              controllerIndex = lui_tointeger32(luaVM,1);
+              uVar2 = lui_tointeger32(luaVM,2);
+              if (9 < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
-                luaL_error(param_1,"Rewards over 10 not supported");
+                luaL_error(luaVM,"Rewards over 10 not supported");
               }
               sprintf_s<2>((char (*) [2])local_res10,"%d");
               this = OnlineChallengesManager::GetInstance();
-              uVar4 = LiveStorage_GetUTC();
-              XVar5 = Live_GetXuid((int)local_res18);
+              uVar3 = LiveStorage_GetUTC();
+              XVar4 = Live_GetXuid((int)local_res18);
                     /* WARNING: Load size is inaccurate */
               OnlineChallengesManager::RecordEventForPlayer
-                        (this,uVar2,(XUID)*XVar5.m_id,"br_tutorial_complete",local_res10,
-                         (ulonglong)uVar4);
-              if (3 < uVar3) {
+                        (this,controllerIndex,(XUID)*XVar4.m_id,"br_tutorial_complete",local_res10,
+                         (ulonglong)uVar3);
+              if (3 < uVar2) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp"
                                    ,0x208,ASSERT_TYPE_ASSERT,
@@ -2881,7 +2904,7 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerBROnboarding(lua_State *param_1)
                                    "reward doesn\'t index ONLINE_BR_TUTORIAL_REWARD_MAX\n\t%i not in [0, %i)"
                                   );
               }
-              if (7 < uVar2) {
+              if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp"
                                    ,0x209,ASSERT_TYPE_ASSERT,
@@ -2889,15 +2912,16 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerBROnboarding(lua_State *param_1)
                                    "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)"
                                   );
               }
-              OnlineProgression::s_instance.m_brTutorialRewards[(int)uVar2][(int)uVar3] = true;
+              OnlineProgression::s_instance.m_brTutorialRewards[(int)controllerIndex][(int)uVar2] =
+                   true;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2906,7 +2930,7 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerBROnboarding(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: OnlineProgression.RewardPlayerBROnboarding( <controllerIndex>, <rewardId> )\n")
   ;
 }
@@ -2914,37 +2938,37 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerBROnboarding(lua_State *param_1)
 
 // 140E2E2D0  LUI_CoD_LuaCall_GetPlayerTrialEventRewarded  (online/online_progression.cpp:1286)
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerTrialEventRewarded(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerTrialEventRewarded(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
-  double dVar4;
+  double n;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
 LAB_140e2e303:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OnlineProgression.GetPlayerTrialEventRewarded( <controllerIndex>, <trialId> )\n"
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140e2e303;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_140e2e303;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        uVar2 = lui_tointeger32(param_1,1);
-        uVar3 = lui_tointeger32(param_1,2);
+        uVar2 = lui_tointeger32(luaVM,1);
+        uVar3 = lui_tointeger32(luaVM,2);
         if (5 < (int)uVar3) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,"Rewards over 5 not supported");
+          luaL_error(luaVM,"Rewards over 5 not supported");
         }
         if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2960,20 +2984,20 @@ LAB_140e2e303:
                              "trialId doesn\'t index ONLINE_GAMES_OF_SUMMER_MAX_TRIALS\n\t%i not in [0, %i)"
                             );
         }
-        dVar4 = (double)(int)OnlineProgression::s_instance.m_gamesOfSummerRewards[(int)uVar2]
-                             [(int)uVar3];
+        n = (double)(int)OnlineProgression::s_instance.m_gamesOfSummerRewards[(int)uVar2]
+                         [(int)uVar3];
         goto LAB_140e2e42b;
       }
     }
   }
-  dVar4 = 0.0;
+  n = 0.0;
 LAB_140e2e42b:
-  lua_pushnumber(param_1,dVar4);
-  iVar1 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,n);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2983,18 +3007,18 @@ LAB_140e2e42b:
 
 // 140E2E4E0  LUI_CoD_LuaCall_RewardPlayerForTrialEvent  (online/online_progression.cpp:1311)
 
-int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3004,55 +3028,55 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent(lua_State *param_1)
 
 // 140E2F8C0  LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl  (online/online_progression.cpp:1312)
 
-int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(lua_State *luaVM)
 
 {
   int iVar1;
+  uint controllerIndex;
   uint uVar2;
-  uint uVar3;
-  ONLINE_GAMES_OF_SUMMER_REWARD_TYPES OVar4;
-  uint uVar5;
+  ONLINE_GAMES_OF_SUMMER_REWARD_TYPES OVar3;
+  uint uVar4;
   OnlineChallengesManager *this;
-  XUID XVar6;
+  XUID XVar5;
   char local_res10 [8];
   undefined1 local_res18 [8];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  uVar2 = lui_tointeger32(param_1,1);
-                  uVar3 = lui_tointeger32(param_1,2);
-                  OVar4 = lui_tointeger32(param_1,3);
-                  if (5 < (int)uVar3) {
+                  controllerIndex = lui_tointeger32(luaVM,1);
+                  uVar2 = lui_tointeger32(luaVM,2);
+                  OVar3 = lui_tointeger32(luaVM,3);
+                  if (5 < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
-                    luaL_error(param_1,"Rewards over 5 not supported");
+                    luaL_error(luaVM,"Rewards over 5 not supported");
                   }
-                  if (3 < (int)OVar4) {
+                  if (3 < (int)OVar3) {
                     /* WARNING: Subroutine does not return */
-                    luaL_error(param_1,"Rewards over 3 not supported");
+                    luaL_error(luaVM,"Rewards over 3 not supported");
                   }
                   sprintf_s<4>((char (*) [4])local_res10,"%d,%d");
                   this = OnlineChallengesManager::GetInstance();
-                  uVar5 = LiveStorage_GetUTC();
-                  XVar6 = Live_GetXuid((int)local_res18);
+                  uVar4 = LiveStorage_GetUTC();
+                  XVar5 = Live_GetXuid((int)local_res18);
                     /* WARNING: Load size is inaccurate */
                   OnlineChallengesManager::RecordEventForPlayer
-                            (this,uVar2,(XUID)*XVar6.m_id,"games_of_summer_complete",local_res10,
-                             (ulonglong)uVar5);
-                  if (ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_GOLD < OVar4) {
+                            (this,controllerIndex,(XUID)*XVar5.m_id,"games_of_summer_complete",
+                             local_res10,(ulonglong)uVar4);
+                  if (ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_GOLD < OVar3) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp"
                                        ,0x218,ASSERT_TYPE_ASSERT,
@@ -3061,7 +3085,7 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(lua_State *param_1)
                                        "bestMedal doesn\'t index ONLINE_GAMES_OF_SUMMER_REWARD_TYPES_MAX\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (7 < uVar2) {
+                  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp"
                                        ,0x219,ASSERT_TYPE_ASSERT,
@@ -3069,7 +3093,7 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(lua_State *param_1)
                                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (5 < uVar3) {
+                  if (5 < uVar2) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_progression.cpp"
                                        ,0x21a,ASSERT_TYPE_ASSERT,
@@ -3077,8 +3101,8 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(lua_State *param_1)
                                        "trialId doesn\'t index ONLINE_GAMES_OF_SUMMER_MAX_TRIALS\n\t%i not in [0, %i)"
                                       );
                   }
-                  OnlineProgression::s_instance.m_gamesOfSummerRewards[(int)uVar2][(int)uVar3] =
-                       OVar4;
+                  OnlineProgression::s_instance.m_gamesOfSummerRewards[(int)controllerIndex]
+                  [(int)uVar2] = OVar3;
                 }
               }
             }
@@ -3089,7 +3113,7 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: OnlineProgression.RewardPlayerForTrialEvent( <controllerIndex>, <trialId>, <bestMedal> )\n"
             );
 }
@@ -3097,18 +3121,18 @@ int __cdecl LUI_CoD_LuaCall_RewardPlayerForTrialEvent_impl(lua_State *param_1)
 
 // 140E2D280  RegisterLuaFunctions  (online/online_progression.cpp:1365)
 
-void __thiscall OnlineProgression::RegisterLuaFunctions(OnlineProgression *this,lua_State *param_1)
+void __thiscall OnlineProgression::RegisterLuaFunctions(OnlineProgression *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"OnlineProgression",progression_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"OnlineProgression",progression_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
 
 // 140E2E540  sprintf_s<2>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:1850)
 
-int __cdecl sprintf_s<2>(char (*param_1) [2],char *param_2)
+int __cdecl sprintf_s<2>(char (*_Buffer) [2],char *_Format)
 
 {
   int iVar1;
@@ -3116,7 +3140,7 @@ int __cdecl sprintf_s<2>(char (*param_1) [2],char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf_s(*puVar2,param_1,2,param_2,0,local_res18);
+  iVar1 = __stdio_common_vsprintf_s(*puVar2,_Buffer,2,_Format,0,local_res18);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -3126,7 +3150,7 @@ int __cdecl sprintf_s<2>(char (*param_1) [2],char *param_2)
 
 // 140E2E5C0  sprintf_s<4>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:1850)
 
-int __cdecl sprintf_s<4>(char (*param_1) [4],char *param_2)
+int __cdecl sprintf_s<4>(char (*_Buffer) [4],char *_Format)
 
 {
   int iVar1;
@@ -3134,7 +3158,7 @@ int __cdecl sprintf_s<4>(char (*param_1) [4],char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf_s(*puVar2,param_1,4,param_2,0,local_res18);
+  iVar1 = __stdio_common_vsprintf_s(*puVar2,_Buffer,4,_Format,0,local_res18);
   if (iVar1 < 0) {
     iVar1 = -1;
   }

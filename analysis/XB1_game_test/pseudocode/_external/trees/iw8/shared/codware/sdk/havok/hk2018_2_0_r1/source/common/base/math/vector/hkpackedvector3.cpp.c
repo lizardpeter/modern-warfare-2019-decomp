@@ -9,7 +9,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4f *param_1)
+void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4f *vIn)
 
 {
   undefined1 auVar1 [16];
@@ -18,7 +18,7 @@ void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4f *param_1)
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(vIn->m_quad).m128_f32;
   auVar2 = vblendps_avx(auVar1,(undefined1  [16])g_vectorfConstants[0x27],8);
   auVar5._0_4_ = auVar2._0_4_ * (float)0x3f800089;
   auVar5._4_4_ = auVar2._4_4_ * (float)0x3f800089;
@@ -60,7 +60,7 @@ void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4f *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4d *param_1)
+void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4d *vIn)
 
 {
   undefined1 auVar1 [16];
@@ -68,8 +68,8 @@ void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4d *param_1)
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64);
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64);
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(vIn->m_quad).xy.m128d_f64);
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(vIn->m_quad).zw.m128d_f64);
   auVar2 = vmovlhps_avx(auVar1,auVar2);
   auVar1 = vblendps_avx(auVar2,(undefined1  [16])g_vectorfConstants[0x27],8);
   auVar4._0_4_ = auVar1._0_4_ * (float)0x3f800089;
@@ -112,7 +112,7 @@ void __thiscall hkPackedVector3::pack(hkPackedVector3 *this,hkVector4d *param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4f *param_1)
+void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4f *vIn)
 
 {
   undefined1 auVar1 [16];
@@ -122,7 +122,7 @@ void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4f *para
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(vIn->m_quad).m128_f32;
   auVar2 = vblendps_avx(auVar1,(undefined1  [16])g_vectorfConstants[0x27],8);
   auVar6._0_4_ = auVar2._0_4_ * (float)0x3f808889;
   auVar6._4_4_ = auVar2._4_4_ * (float)0x3f808889;
@@ -168,7 +168,7 @@ void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4f *para
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4d *param_1)
+void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4d *vIn)
 
 {
   undefined1 auVar1 [16];
@@ -177,8 +177,8 @@ void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4d *para
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64);
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64);
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(vIn->m_quad).xy.m128d_f64);
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(vIn->m_quad).zw.m128d_f64);
   auVar2 = vmovlhps_avx(auVar1,auVar2);
   auVar1 = vblendps_avx(auVar2,(undefined1  [16])g_vectorfConstants[0x27],8);
   auVar5._0_4_ = auVar1._0_4_ * (float)0x3f808889;
@@ -226,8 +226,7 @@ void __thiscall hkPackedVector8_3::pack(hkPackedVector8_3 *this,hkVector4d *para
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall
-hkPackedVector4_6::_pack<5>(hkPackedVector4_6 *this,hkVector4f *param_1,hkVector4f *param_2)
+void __thiscall hkPackedVector4_6::_pack<5>(hkPackedVector4_6 *this,hkVector4f *v0,hkVector4f *v1)
 
 {
   undefined1 auVar1 [16];
@@ -242,8 +241,8 @@ hkPackedVector4_6::_pack<5>(hkPackedVector4_6 *this,hkVector4f *param_1,hkVector
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  auVar8 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar8 = *(undefined1 (*) [16])(v1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(v0->m_quad).m128_f32;
   auVar2 = vblendps_avx(auVar1,(undefined1  [16])g_vectorfConstants[0x27],8);
   auVar10._0_4_ = auVar2._0_4_ * (float)0x3f888889;
   auVar10._4_4_ = auVar2._4_4_ * (float)0x3f888889;
@@ -338,8 +337,7 @@ hkPackedVector4_6::_pack<5>(hkPackedVector4_6 *this,hkVector4f *param_1,hkVector
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall
-hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4f *param_1,hkVector4f *param_2)
+void __thiscall hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4f *v0,hkVector4f *v1)
 
 {
   undefined1 auVar1 [16];
@@ -354,8 +352,8 @@ hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4f *param_1,hkVector4f 
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  auVar8 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar8 = *(undefined1 (*) [16])(v1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(v0->m_quad).m128_f32;
   auVar2 = vblendps_avx(auVar1,(undefined1  [16])g_vectorfConstants[0x27],8);
   auVar10._0_4_ = auVar2._0_4_ * (float)0x3f888889;
   auVar10._4_4_ = auVar2._4_4_ * (float)0x3f888889;
@@ -442,8 +440,7 @@ hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4f *param_1,hkVector4f 
 
 // 1438D6500  pack5  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkpackedvector3.cpp:229)
 
-void __thiscall
-hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4d *param_1,hkVector4d *param_2)
+void __thiscall hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4d *v0,hkVector4d *v1)
 
 {
   undefined1 auVar1 [16];
@@ -451,11 +448,11 @@ hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4d *param_1,hkVector4d 
   __m128 local_28;
   __m128 local_18;
   
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64);
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64);
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(v0->m_quad).xy.m128d_f64);
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(v0->m_quad).zw.m128d_f64);
   local_18 = (__m128)vmovlhps_avx(auVar1,auVar2);
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64);
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64);
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(v1->m_quad).xy.m128d_f64);
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(v1->m_quad).zw.m128d_f64);
   local_28 = (__m128)vmovlhps_avx(auVar1,auVar2);
   pack5(this,(hkVector4f *)&local_18,(hkVector4f *)&local_28);
   return;
@@ -465,8 +462,7 @@ hkPackedVector4_6::pack5(hkPackedVector4_6 *this,hkVector4d *param_1,hkVector4d 
 // 1438D6800  unpack5  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkpackedvector3.cpp:236)
 // global hkPackedVector4_6_v0Mask 1449e7e70 HighGlobal uint[4] (16)
 
-void __thiscall
-hkPackedVector4_6::unpack5(hkPackedVector4_6 *this,hkVector4d *param_1,hkVector4d *param_2)
+void __thiscall hkPackedVector4_6::unpack5(hkPackedVector4_6 *this,hkVector4d *v0,hkVector4d *v1)
 
 {
   byte bVar1;
@@ -490,7 +486,7 @@ hkPackedVector4_6::unpack5(hkPackedVector4_6 *this,hkVector4d *param_1,hkVector4
   auVar6._12_4_ = auVar2._12_4_ * auVar3._12_4_;
   auVar2 = vcvtdq2ps_avx(auVar5);
   auVar3 = vcvtps2pd_avx(auVar6);
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar3;
+  *(undefined1 (*) [16])(v0->m_quad).xy.m128d_f64 = auVar3;
   auVar3 = vpshufd_avx(ZEXT416(((bVar1 & 7) + 0x4d + uVar4) * 0x800000),0);
   auVar5._0_4_ = auVar2._0_4_ * auVar3._0_4_;
   auVar5._4_4_ = auVar2._4_4_ * auVar3._4_4_;
@@ -498,12 +494,12 @@ hkPackedVector4_6::unpack5(hkPackedVector4_6 *this,hkVector4d *param_1,hkVector4
   auVar5._12_4_ = auVar2._12_4_ * auVar3._12_4_;
   auVar2 = vshufps_avx(auVar6,auVar6,0x4e);
   auVar2 = vcvtps2pd_avx(auVar2);
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar2;
+  *(undefined1 (*) [16])(v0->m_quad).zw.m128d_f64 = auVar2;
   auVar2 = vshufps_avx(auVar5,auVar5,0x4e);
   auVar2 = vcvtps2pd_avx(auVar2);
   auVar3 = vcvtps2pd_avx(auVar5);
-  *(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64 = auVar2;
-  *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64 = auVar3;
+  *(undefined1 (*) [16])(v1->m_quad).zw.m128d_f64 = auVar2;
+  *(undefined1 (*) [16])(v1->m_quad).xy.m128d_f64 = auVar3;
   return;
 }
 

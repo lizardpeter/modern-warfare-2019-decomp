@@ -24,16 +24,16 @@ CgExampleSystemClass::CgExampleSystemClass(CgExampleSystemClass *this)
 // 140B28770  Allocate  (igame_iw8/cgame/cg_example_system_class.cpp:30)
 // global ms_allocatedCount 149e87f60 HighGlobal int (4)
 
-void __cdecl CgExampleSystemClass::Allocate(HunkUser *param_1,int param_2)
+void __cdecl CgExampleSystemClass::Allocate(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgExampleSystemClass *_Dst;
   longlong lVar1;
   
   _Dst = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)(param_2 << 4),8,"CgExampleSystemClass::Allocate");
-  memset(_Dst,0,(longlong)(param_2 << 4));
-  if (0 < param_2) {
+                   (hunkUser,(longlong)(maxLocalClients << 4),8,"CgExampleSystemClass::Allocate");
+  memset(_Dst,0,(longlong)(maxLocalClients << 4));
+  if (0 < maxLocalClients) {
     lVar1 = 0;
     do {
       if (ms_instance[lVar1] != (CgExampleSystemClass *)0x0) {
@@ -46,9 +46,9 @@ void __cdecl CgExampleSystemClass::Allocate(HunkUser *param_1,int param_2)
       ms_instance[lVar1] = _Dst;
       lVar1 = lVar1 + 1;
       _Dst = _Dst + 1;
-    } while (lVar1 < param_2);
+    } while (lVar1 < maxLocalClients);
   }
-  ms_allocatedCount = param_2;
+  ms_allocatedCount = maxLocalClients;
   return;
 }
 
@@ -111,15 +111,15 @@ void __cdecl CgExampleSystemClass::Free(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgExampleSystemClass * __cdecl CgExampleSystemClass::GetInstance(LocalClientNum_t param_1)
+CgExampleSystemClass * __cdecl CgExampleSystemClass::GetInstance(LocalClientNum_t localClientNum)
 
 {
-  if (ms_instance[(int)param_1] == (CgExampleSystemClass *)0x0) {
+  if (ms_instance[(int)localClientNum] == (CgExampleSystemClass *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\igame_iw8\\cgame\\cg_example_system_class.cpp"
                        ,0x47,ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  return ms_instance[(int)param_1];
+  return ms_instance[(int)localClientNum];
 }
 
 

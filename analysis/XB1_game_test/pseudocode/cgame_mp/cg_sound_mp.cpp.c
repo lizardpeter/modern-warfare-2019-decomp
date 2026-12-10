@@ -140,7 +140,8 @@ void __cdecl CgSoundSystemMP::ClearSoundPlaybackTracking(void)
 
 void __cdecl
 CgSoundSystemMP::UpdateSoundPlaybackTracking
-          (LocalClientNum_t param_1,int param_2,vec3_t *param_3,char *param_4,bool param_5)
+          (LocalClientNum_t localClientNum,int entitynum,vec3_t *origin,char *aliasname,bool looping
+          )
 
 {
   cg_t *pcVar1;
@@ -154,7 +155,7 @@ CgSoundSystemMP::UpdateSoundPlaybackTracking
                        "%s\n\tMust be called after client allocation");
   }
   if (cls.m_localClientsActive.activeCount != 1) {
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
     ppcVar2 = &s_SoundPlaybackTracking[1].aliasname;
     iVar3 = 0;
     do {
@@ -175,15 +176,15 @@ CgSoundSystemMP::UpdateSoundPlaybackTracking
       iVar3 = iVar3 + 4;
     } while ((longlong)ppcVar2 < 0x15150e118);
     if (iVar3 < 0x40) {
-      s_SoundPlaybackTracking[iVar3].entitynum = param_2;
-      s_SoundPlaybackTracking[iVar3].localClientNum = param_1;
-      s_SoundPlaybackTracking[iVar3].aliasname = param_4;
+      s_SoundPlaybackTracking[iVar3].entitynum = entitynum;
+      s_SoundPlaybackTracking[iVar3].localClientNum = localClientNum;
+      s_SoundPlaybackTracking[iVar3].aliasname = aliasname;
       s_SoundPlaybackTracking[iVar3].wasInKillcam = pcVar1->inKillCam;
-      s_SoundPlaybackTracking[iVar3].looping = (uint)param_5;
+      s_SoundPlaybackTracking[iVar3].looping = (uint)looping;
       s_SoundPlaybackTracking[iVar3].frameCount = 0;
-      s_SoundPlaybackTracking[iVar3].origin.v[0] = param_3->v[0];
-      s_SoundPlaybackTracking[iVar3].origin.v[1] = param_3->v[1];
-      s_SoundPlaybackTracking[iVar3].origin.v[2] = param_3->v[2];
+      s_SoundPlaybackTracking[iVar3].origin.v[0] = origin->v[0];
+      s_SoundPlaybackTracking[iVar3].origin.v[1] = origin->v[1];
+      s_SoundPlaybackTracking[iVar3].origin.v[2] = origin->v[2];
     }
   }
   return;
@@ -218,19 +219,19 @@ CgSoundSystemMP::UpdateSoundPlaybackTracking
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CgSoundSystemMP::GetClientNumForLocalClient(LocalClientNum_t param_1)
+int __cdecl CgSoundSystemMP::GetClientNumForLocalClient(LocalClientNum_t clientNum)
 
 {
   cg_t *pcVar1;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_sound_mp.cpp",0x70,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "clientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(clientNum);
   return (pcVar1->predictedPlayerState).clientNum;
 }
 
@@ -239,14 +240,14 @@ int __cdecl CgSoundSystemMP::GetClientNumForLocalClient(LocalClientNum_t param_1
 // global createfx 14cdc9dc8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14cdc9dc8 40 1
 
-char * __cdecl CgSoundSystemMP::GetSoundAliasNameFromIndex(uint param_1)
+char * __cdecl CgSoundSystemMP::GetSoundAliasNameFromIndex(uint soundAliasIndex)
 
 {
   bool bVar1;
   char *pcVar2;
   char *local_res10 [3];
   
-  bVar1 = SND_FindPrecachedAliasFromIndex((ushort)param_1,local_res10);
+  bVar1 = SND_FindPrecachedAliasFromIndex((ushort)soundAliasIndex,local_res10);
   if (bVar1) {
     return local_res10[0];
   }
@@ -256,8 +257,8 @@ char * __cdecl CgSoundSystemMP::GetSoundAliasNameFromIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,"(createfx)","%s");
   }
   if ((((createfx->current).string != (char *)0x0) && (*(createfx->current).string != '\0')) &&
-     (param_1 < 0x100)) {
-    pcVar2 = CL_GetConfigString(param_1 + 0x110);
+     (soundAliasIndex < 0x100)) {
+    pcVar2 = CL_GetConfigString(soundAliasIndex + 0x110);
     return pcVar2;
   }
   Com_PrintError(9,"Failed to find sound alias for index: %d\n");
@@ -292,18 +293,19 @@ char * __cdecl CgSoundSystemMP::GetSoundAliasNameFromIndex(uint param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CgSoundSystemMP::AllowClientSoundsInFinalKillcam(LocalClientNum_t param_1)
+bool __cdecl CgSoundSystemMP::AllowClientSoundsInFinalKillcam(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   cg_t *pcVar2;
   int local_res8 [8];
   
-  if (param_1 != LOCAL_CLIENT_0) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+  if (localClientNum != LOCAL_CLIENT_0) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2->inKillCam != 0) {
       iVar1 = CG_GetOmnvar_IntegerByName
-                        (param_1,"post_game_state",local_res8,(OmnvarDef **)0x0,(OmnvarData **)0x0);
+                        (localClientNum,"post_game_state",local_res8,(OmnvarDef **)0x0,
+                         (OmnvarData **)0x0);
       if ((iVar1 != 0) && (local_res8[0] - 3U < 2)) {
         return false;
       }
@@ -345,7 +347,7 @@ bool __cdecl CgSoundSystemMP::AllowClientSoundsInFinalKillcam(LocalClientNum_t p
 
 bool __cdecl
 CgSoundSystemMP::ShouldPlaySoundOnLocalClient
-          (LocalClientNum_t param_1,int param_2,vec3_t *param_3,char *param_4)
+          (LocalClientNum_t localClientNum,int entitynum,vec3_t *origin,char *aliasname)
 
 {
   byte bVar1;
@@ -366,7 +368,7 @@ CgSoundSystemMP::ShouldPlaySoundOnLocalClient
   connstate_t *pcVar16;
   longlong lVar17;
   longlong lVar18;
-  float fVar19;
+  float epsilon;
   uint local_68 [2];
   cg_t *local_60;
   
@@ -379,7 +381,7 @@ CgSoundSystemMP::ShouldPlaySoundOnLocalClient
   if (cls.m_localClientsActive.activeCount == 1) {
     return true;
   }
-  local_60 = CG_GetLocalClientGlobals(param_1);
+  local_60 = CG_GetLocalClientGlobals(localClientNum);
   if ((local_60->inKillCam == 0) && (LVar13 = LOCAL_CLIENT_0, 0 < cl_maxLocalClients)) {
     pcVar16 = &clientUIActives[0].connectionState;
     do {
@@ -400,8 +402,8 @@ CgSoundSystemMP::ShouldPlaySoundOnLocalClient
                              "clientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
         }
         pcVar9 = CG_GetLocalClientGlobals(LVar13);
-        if ((pcVar9->predictedPlayerState).clientNum == param_2) {
-          return LVar13 == param_1;
+        if ((pcVar9->predictedPlayerState).clientNum == entitynum) {
+          return LVar13 == localClientNum;
         }
       }
       LVar13 = LVar13 + LOCAL_CLIENT_1;
@@ -409,12 +411,12 @@ CgSoundSystemMP::ShouldPlaySoundOnLocalClient
     } while ((int)LVar13 < cl_maxLocalClients);
   }
   pcVar9 = local_60;
-  if ((((param_1 == LOCAL_CLIENT_0) ||
-       (pcVar10 = CG_GetLocalClientGlobals(param_1), pcVar10->inKillCam == 0)) ||
+  if ((((localClientNum == LOCAL_CLIENT_0) ||
+       (pcVar10 = CG_GetLocalClientGlobals(localClientNum), pcVar10->inKillCam == 0)) ||
       (iVar7 = CG_GetOmnvar_IntegerByName
-                         (param_1,"post_game_state",(int *)local_68,(OmnvarDef **)0x0,
+                         (localClientNum,"post_game_state",(int *)local_68,(OmnvarDef **)0x0,
                           (OmnvarData **)0x0), iVar7 == 0)) || (1 < local_68[0] - 3)) {
-    fVar19 = 1.0;
+    epsilon = 1.0;
     iVar7 = 0;
     lVar15 = 0;
     do {
@@ -423,11 +425,11 @@ CgSoundSystemMP::ShouldPlaySoundOnLocalClient
       LVar13 = s_SoundPlaybackTracking[lVar15].localClientNum;
       iVar4 = pcVar9->inKillCam;
       iVar5 = s_SoundPlaybackTracking[lVar15].wasInKillcam;
-      bVar6 = VecNCompareCustomEpsilon(param_3->v,s_SoundPlaybackTracking[lVar15].origin.v,fVar19,3)
+      bVar6 = VecNCompareCustomEpsilon(origin->v,s_SoundPlaybackTracking[lVar15].origin.v,epsilon,3)
       ;
       pbVar14 = (byte *)s_SoundPlaybackTracking[lVar15].aliasname;
       local_68[0] = (uint)bVar6;
-      if (param_4 == (char *)0x0) {
+      if (aliasname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -437,7 +439,7 @@ CgSoundSystemMP::ShouldPlaySoundOnLocalClient
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar18 = (longlong)param_4 - (longlong)pbVar14;
+      lVar18 = (longlong)aliasname - (longlong)pbVar14;
       lVar17 = 0x7fffffff;
       while( true ) {
         bVar1 = pbVar14[lVar18];
@@ -467,7 +469,7 @@ CgSoundSystemMP::ShouldPlaySoundOnLocalClient
       }
       iVar8 = 0;
 LAB_141f0c93f:
-      if (((param_2 == iVar3) && (param_1 != LVar13)) &&
+      if (((entitynum == iVar3) && (localClientNum != LVar13)) &&
          ((iVar4 == iVar5 && ((local_68[0] != 0 && (iVar8 == 0)))))) goto LAB_141f0c98e;
       iVar7 = iVar7 + 1;
       lVar15 = lVar15 + 1;
@@ -510,13 +512,13 @@ LAB_141f0c98e:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-uint __thiscall CgSoundSystemMP::PlayLocalSoundAliasByName(CgSoundSystemMP *this,char *param_1)
+uint __thiscall CgSoundSystemMP::PlayLocalSoundAliasByName(CgSoundSystemMP *this,char *aliasname)
 
 {
   bool bVar1;
   uint uVar2;
   cg_t *pcVar3;
-  SndAliasList *pSVar4;
+  SndAliasList *aliasList;
   
   bVar1 = Sys_IsMainThreadEntityWorker();
   if (bVar1) {
@@ -528,21 +530,21 @@ uint __thiscall CgSoundSystemMP::PlayLocalSoundAliasByName(CgSoundSystemMP *this
   }
   pcVar3 = CG_GetLocalClientGlobals(*(LocalClientNum_t *)&this->field_0x8);
   if (pcVar3 != (cg_t *)0xfffffffffffffff8) {
-    pSVar4 = SND_FindAlias(param_1);
-    if (((pSVar4 == (SndAliasList *)0x0) || (pSVar4->aliasName == (char *)0x0)) ||
+    aliasList = SND_FindAlias(aliasname);
+    if (((aliasList == (SndAliasList *)0x0) || (aliasList->aliasName == (char *)0x0)) ||
        (bVar1 = ShouldPlaySoundOnLocalClient
                           (*(LocalClientNum_t *)&this->field_0x8,
                            (pcVar3->predictedPlayerState).clientNum,
-                           &(pcVar3->predictedPlayerState).origin,pSVar4->aliasName), !bVar1)) {
+                           &(pcVar3->predictedPlayerState).origin,aliasList->aliasName), !bVar1)) {
       uVar2 = 0;
     }
     else {
-      uVar2 = SND_PlayLocalSoundAlias(*(LocalClientNum_t *)&this->field_0x8,pSVar4,SASYS_CGAME);
+      uVar2 = SND_PlayLocalSoundAlias(*(LocalClientNum_t *)&this->field_0x8,aliasList,SASYS_CGAME);
       if (uVar2 != 0) {
         UpdateSoundPlaybackTracking
                   (*(LocalClientNum_t *)&this->field_0x8,(pcVar3->predictedPlayerState).clientNum,
-                   &(pcVar3->predictedPlayerState).origin,pSVar4->aliasName,
-                   (bool)((byte)pSVar4->head->flags & 1));
+                   &(pcVar3->predictedPlayerState).origin,aliasList->aliasName,
+                   (bool)((byte)aliasList->head->flags & 1));
       }
     }
     return uVar2;
@@ -556,17 +558,18 @@ uint __thiscall CgSoundSystemMP::PlayLocalSoundAliasByName(CgSoundSystemMP *this
 // 141F0BA00  PlaySoundAliasByName  (cgame_mp/cg_sound_mp.cpp:273)
 
 uint __thiscall
-CgSoundSystemMP::PlaySoundAliasByName(CgSoundSystemMP *this,int param_1,vec3_t *param_2,int param_3)
+CgSoundSystemMP::PlaySoundAliasByName
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,int soundString)
 
 {
   uint uVar1;
-  char *pcVar2;
-  SndAliasList *pSVar3;
+  char *name;
+  SndAliasList *pSVar2;
   
-  pcVar2 = GetSoundAliasNameFromIndex(param_3);
-  pSVar3 = SND_FindAlias(pcVar2);
+  name = GetSoundAliasNameFromIndex(soundString);
+  pSVar2 = SND_FindAlias(name);
   uVar1 = (**(code **)(*(longlong *)this + 0x18))
-                    (this,param_1,param_2,pSVar3,0x3f800000,0x3f800000,0);
+                    (this,entitynum,origin,pSVar2,0x3f800000,0x3f800000,0);
   return uVar1;
 }
 
@@ -575,15 +578,15 @@ CgSoundSystemMP::PlaySoundAliasByName(CgSoundSystemMP *this,int param_1,vec3_t *
 
 uint __thiscall
 CgSoundSystemMP::PlaySoundAliasByName2
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,char *param_3)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,char *aliasname)
 
 {
   uint uVar1;
   SndAliasList *pSVar2;
   
-  pSVar2 = SND_FindAlias(param_3);
+  pSVar2 = SND_FindAlias(aliasname);
   uVar1 = (**(code **)(*(longlong *)this + 0x18))
-                    (this,param_1,param_2,pSVar2,0x3f800000,0x3f800000,0);
+                    (this,entitynum,origin,pSVar2,0x3f800000,0x3f800000,0);
   return uVar1;
 }
 
@@ -594,29 +597,29 @@ CgSoundSystemMP::PlaySoundAliasByName2
 
 uint __thiscall
 CgSoundSystemMP::PlaySoundAliasScaled
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,float param_4,
-          float param_5,int param_6)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,
+          float volumeScale,float pitch,int timeshift)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if ((((param_3 == (SndAliasList *)0x0) || (param_3->aliasName == (char *)0x0)) ||
+  if ((((aliasList == (SndAliasList *)0x0) || (aliasList->aliasName == (char *)0x0)) ||
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-      !bVar1)) ||
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), !bVar1)) ||
      (bVar1 = CG_EntityWorkers_TryAddPlaySoundAliasScaledRequest
-                        (param_1,param_2,param_3,param_4,param_5,param_6), bVar1)) {
+                        (entitynum,origin,aliasList,volumeScale,pitch,timeshift), bVar1)) {
     uVar2 = 0;
   }
   else {
     uVar2 = SND_PlayScaledSoundAlias
-                      (param_3,*(LocalClientNum_t *)&this->field_0x8,param_1,param_4,param_5,param_2
-                       ,0,SASYS_CGAME);
+                      (aliasList,*(LocalClientNum_t *)&this->field_0x8,entitynum,volumeScale,pitch,
+                       origin,0,SASYS_CGAME);
     if (uVar2 != 0) {
       UpdateSoundPlaybackTracking
-                (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-                 (bool)((byte)param_3->head->flags & 1));
+                (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+                 (bool)((byte)aliasList->head->flags & 1));
     }
   }
   return uVar2;
@@ -629,24 +632,24 @@ CgSoundSystemMP::PlaySoundAliasScaled
 
 void __thiscall
 CgSoundSystemMP::PlaySoundAliasScaledAsync
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,float param_4,
-          float param_5,int param_6)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,
+          float volumeScale,float pitch,int timeshift)
 
 {
   bool bVar1;
   
-  if ((((param_3 != (SndAliasList *)0x0) && (param_3->aliasName != (char *)0x0)) &&
+  if ((((aliasList != (SndAliasList *)0x0) && (aliasList->aliasName != (char *)0x0)) &&
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-      bVar1)) &&
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), bVar1)) &&
      (bVar1 = CG_EntityWorkers_TryAddPlaySoundAliasScaledRequest
-                        (param_1,param_2,param_3,param_4,param_5,param_6), !bVar1)) {
+                        (entitynum,origin,aliasList,volumeScale,pitch,timeshift), !bVar1)) {
     SND_PlayScaledSoundAliasAsync
-              (param_3,*(LocalClientNum_t *)&this->field_0x8,param_1,param_4,param_5,param_2,0,
+              (aliasList,*(LocalClientNum_t *)&this->field_0x8,entitynum,volumeScale,pitch,origin,0,
                SASYS_CGAME);
     UpdateSoundPlaybackTracking
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-               (bool)((byte)param_3->head->flags & 1));
+              (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+               (bool)((byte)aliasList->head->flags & 1));
   }
   return;
 }
@@ -658,24 +661,24 @@ CgSoundSystemMP::PlaySoundAliasScaledAsync
 
 void __thiscall
 CgSoundSystemMP::PlayBlendedSoundAliasAsync
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,
-          SndAliasList *param_4,float param_5,float param_6,float param_7)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList0,
+          SndAliasList *aliasList1,float lerp,float volumeScale,float pitch)
 
 {
   bool bVar1;
   
-  if ((((param_3 != (SndAliasList *)0x0) && (param_3->aliasName != (char *)0x0)) &&
+  if ((((aliasList0 != (SndAliasList *)0x0) && (aliasList0->aliasName != (char *)0x0)) &&
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-      bVar1)) &&
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList0->aliasName), bVar1)) &&
      (bVar1 = CG_EntityWorkers_TryAddPlayBlendedSoundAliasRequest
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7), !bVar1)) {
+                        (entitynum,origin,aliasList0,aliasList1,lerp,volumeScale,pitch), !bVar1)) {
     SND_PlayBlendedSoundAliasAsync
-              (param_3,param_4,param_5,*(LocalClientNum_t *)&this->field_0x8,param_1,param_6,param_7
-               ,param_2,0,SASYS_CGAME);
+              (aliasList0,aliasList1,lerp,*(LocalClientNum_t *)&this->field_0x8,entitynum,
+               volumeScale,pitch,origin,0,SASYS_CGAME);
     UpdateSoundPlaybackTracking
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-               (bool)((byte)param_3->head->flags & 1));
+              (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList0->aliasName,
+               (bool)((byte)aliasList0->head->flags & 1));
   }
   return;
 }
@@ -688,11 +691,11 @@ CgSoundSystemMP::PlayBlendedSoundAliasAsync
 
 void __thiscall
 CgSoundSystemMP::PlayWeaponSound
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,Weapon *param_4,
-          bool param_5,bool param_6,int param_7,long64 param_8,float param_9,
-          SndWeapShotCountId param_10,
-          GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *param_11,
-          bool param_12,PlayerHandIndex param_13,bool param_14)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,Weapon *weapon
+          ,bool isAlternate,bool isPlayer,int autoSimId,long64 autoSimTimeStamp,float autoSimDistSq,
+          SndWeapShotCountId shotCount,
+          GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *pm_flags,
+          bool isDualWield,PlayerHandIndex hand,bool isHyperBurstSound)
 
 {
   bool bVar1;
@@ -705,18 +708,18 @@ CgSoundSystemMP::PlayWeaponSound
                        "%s\n\tPlayWeaponSound should not be called from entity worker thread. Sound was \'%s\'"
                       );
   }
-  if (((param_3 != (SndAliasList *)0x0) && (param_3->aliasName != (char *)0x0)) &&
+  if (((aliasList != (SndAliasList *)0x0) && (aliasList->aliasName != (char *)0x0)) &&
      (bVar1 = ShouldPlaySoundOnLocalClient
-                        (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-     bVar1)) {
+                        (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName
+                        ), bVar1)) {
     bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(param_11,ACTIVE,0);
-    SND_PlayWeaponSound(param_3,*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_4,
-                        param_5,param_6,param_7,param_8,param_9,param_10,bVar1,param_12,param_13,
-                        param_14);
+            TestFlagInternal(pm_flags,ACTIVE,0);
+    SND_PlayWeaponSound(aliasList,*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,weapon,
+                        isAlternate,isPlayer,autoSimId,autoSimTimeStamp,autoSimDistSq,shotCount,
+                        bVar1,isDualWield,hand,isHyperBurstSound);
     UpdateSoundPlaybackTracking
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-               (bool)((byte)param_3->head->flags & 1));
+              (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+               (bool)((byte)aliasList->head->flags & 1));
   }
   return;
 }
@@ -751,27 +754,27 @@ CgSoundSystemMP::PlayWeaponSound
 
 void __thiscall
 CgSoundSystemMP::PlayWhizbyAndImpactSfx
-          (CgSoundSystemMP *this,CgSfxImpactInfo *param_1,bool param_2,int param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6,int param_7,Weapon *param_8,bool param_9,int param_10,
-          SndHitmarkerType param_11)
+          (CgSoundSystemMP *this,CgSfxImpactInfo *inSfxInfo,bool playWhizby,int whizbyEnt,
+          vec3_t *initialPos,vec3_t *start,vec3_t *end,int surfType,Weapon *inWeapon,
+          bool isAlternate,int hitImpactDelayOverride,SndHitmarkerType hitmarkerType)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
   int local_res8 [2];
   
-  LVar1 = *(LocalClientNum_t *)&this->field_0x8;
-  if ((((LVar1 != LOCAL_CLIENT_0) &&
-       (pcVar3 = CG_GetLocalClientGlobals(LVar1), pcVar3->inKillCam != 0)) &&
-      (iVar2 = CG_GetOmnvar_IntegerByName
-                         (LVar1,"post_game_state",local_res8,(OmnvarDef **)0x0,(OmnvarData **)0x0),
-      iVar2 != 0)) && (local_res8[0] - 3U < 2)) {
+  localClientNum = *(LocalClientNum_t *)&this->field_0x8;
+  if ((((localClientNum != LOCAL_CLIENT_0) &&
+       (pcVar2 = CG_GetLocalClientGlobals(localClientNum), pcVar2->inKillCam != 0)) &&
+      (iVar1 = CG_GetOmnvar_IntegerByName
+                         (localClientNum,"post_game_state",local_res8,(OmnvarDef **)0x0,
+                          (OmnvarData **)0x0), iVar1 != 0)) && (local_res8[0] - 3U < 2)) {
     return;
   }
   CgSoundSystem::PlayWhizbyAndImpactSfx_Internal
-            ((CgSoundSystem *)this,param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,
-             param_9,param_10,param_11);
+            ((CgSoundSystem *)this,inSfxInfo,playWhizby,whizbyEnt,initialPos,start,end,surfType,
+             inWeapon,isAlternate,hitImpactDelayOverride,hitmarkerType);
   return;
 }
 
@@ -782,29 +785,30 @@ CgSoundSystemMP::PlayWhizbyAndImpactSfx
 
 uint __thiscall
 CgSoundSystemMP::PlaySurfaceSound
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,int param_4,
-          float param_5,float param_6,int param_7)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,
+          int surfaceType,float volumeScale,float pitch,int fadeTime)
 
 {
   bool bVar1;
   uint uVar2;
-  ulong64 uVar3;
+  ulong64 sndEnt;
   
-  if ((((param_3 == (SndAliasList *)0x0) || (param_3->aliasName == (char *)0x0)) ||
+  if ((((aliasList == (SndAliasList *)0x0) || (aliasList->aliasName == (char *)0x0)) ||
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-      !bVar1)) ||
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), !bVar1)) ||
      (bVar1 = CG_EntityWorkers_TryAddSurfaceSoundRequest
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7), bVar1)) {
+                        (entitynum,origin,aliasList,surfaceType,volumeScale,pitch,fadeTime), bVar1))
+  {
     uVar2 = 0;
   }
   else {
-    uVar3 = CG_GenerateSndEntHandle(*(LocalClientNum_t *)&this->field_0x8,param_1);
-    uVar2 = SND_PlaySurfaceSound(param_3,param_4,uVar3,param_5,param_6,param_7,param_2);
+    sndEnt = CG_GenerateSndEntHandle(*(LocalClientNum_t *)&this->field_0x8,entitynum);
+    uVar2 = SND_PlaySurfaceSound(aliasList,surfaceType,sndEnt,volumeScale,pitch,fadeTime,origin);
     if (uVar2 != 0) {
       UpdateSoundPlaybackTracking
-                (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-                 (bool)((byte)param_3->head->flags & 1));
+                (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+                 (bool)((byte)aliasList->head->flags & 1));
     }
   }
   return uVar2;
@@ -817,24 +821,25 @@ CgSoundSystemMP::PlaySurfaceSound
 
 void __thiscall
 CgSoundSystemMP::PlaySurfaceSoundAsync
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,int param_4,
-          float param_5,float param_6,int param_7)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,
+          int surfaceType,float volumeScale,float pitch,int fadeTime)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 sndEnt;
   
-  if ((((param_3 != (SndAliasList *)0x0) && (param_3->aliasName != (char *)0x0)) &&
+  if ((((aliasList != (SndAliasList *)0x0) && (aliasList->aliasName != (char *)0x0)) &&
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-      bVar1)) &&
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), bVar1)) &&
      (bVar1 = CG_EntityWorkers_TryAddSurfaceSoundRequest
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7), !bVar1)) {
-    uVar2 = CG_GenerateSndEntHandle(*(LocalClientNum_t *)&this->field_0x8,param_1);
-    SND_PlaySurfaceSoundAsync(param_3,param_4,uVar2,param_5,param_6,param_7,param_2);
+                        (entitynum,origin,aliasList,surfaceType,volumeScale,pitch,fadeTime), !bVar1)
+     ) {
+    sndEnt = CG_GenerateSndEntHandle(*(LocalClientNum_t *)&this->field_0x8,entitynum);
+    SND_PlaySurfaceSoundAsync(aliasList,surfaceType,sndEnt,volumeScale,pitch,fadeTime,origin);
     UpdateSoundPlaybackTracking
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-               (bool)((byte)param_3->head->flags & 1));
+              (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+               (bool)((byte)aliasList->head->flags & 1));
   }
   return;
 }
@@ -846,27 +851,29 @@ CgSoundSystemMP::PlaySurfaceSoundAsync
 
 uint __thiscall
 CgSoundSystemMP::PlaySurfaceSoundOnSndEnt
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,ulong64 param_3,SndAliasList *param_4,
-          int param_5,float param_6,float param_7,int param_8)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,ulong64 sndEntHandle,
+          SndAliasList *aliasList,int surfaceType,float volumeScale,float pitch,int fadeTime)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if ((((param_4 == (SndAliasList *)0x0) || (param_4->aliasName == (char *)0x0)) ||
+  if ((((aliasList == (SndAliasList *)0x0) || (aliasList->aliasName == (char *)0x0)) ||
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_4->aliasName),
-      !bVar1)) ||
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), !bVar1)) ||
      (bVar1 = CG_EntityWorkers_TryAddSurfaceSoundOnSndEntRequest
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8), bVar1)) {
+                        (entitynum,origin,sndEntHandle,aliasList,surfaceType,volumeScale,pitch,
+                         fadeTime), bVar1)) {
     uVar2 = 0;
   }
   else {
-    uVar2 = SND_PlaySurfaceSound(param_4,param_5,param_3,param_6,param_7,param_8,param_2);
+    uVar2 = SND_PlaySurfaceSound
+                      (aliasList,surfaceType,sndEntHandle,volumeScale,pitch,fadeTime,origin);
     if (uVar2 != 0) {
       UpdateSoundPlaybackTracking
-                (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_4->aliasName,
-                 (bool)((byte)param_4->head->flags & 1));
+                (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+                 (bool)((byte)aliasList->head->flags & 1));
     }
   }
   return uVar2;
@@ -879,23 +886,23 @@ CgSoundSystemMP::PlaySurfaceSoundOnSndEnt
 
 void __thiscall
 CgSoundSystemMP::PlaySurfaceSoundOnSndEntAsync
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,ulong64 param_3,SndAliasList *param_4,
-          int param_5,float param_6,float param_7,int param_8)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,ulong64 sndEntHandle,
+          SndAliasList *aliasList,int surfaceType,float volumeScale,float pitch,int fadeTime)
 
 {
   bool bVar1;
   
-  if ((((param_4 != (SndAliasList *)0x0) && (param_4->aliasName != (char *)0x0)) &&
+  if ((((aliasList != (SndAliasList *)0x0) && (aliasList->aliasName != (char *)0x0)) &&
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_4->aliasName),
-      bVar1)) &&
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), bVar1)) &&
      (bVar1 = CG_EntityWorkers_TryAddSurfaceSoundOnSndEntRequest
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8), !bVar1))
-  {
-    SND_PlaySurfaceSoundAsync(param_4,param_5,param_3,param_6,param_7,param_8,param_2);
+                        (entitynum,origin,sndEntHandle,aliasList,surfaceType,volumeScale,pitch,
+                         fadeTime), !bVar1)) {
+    SND_PlaySurfaceSoundAsync(aliasList,surfaceType,sndEntHandle,volumeScale,pitch,fadeTime,origin);
     UpdateSoundPlaybackTracking
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_4->aliasName,
-               (bool)((byte)param_4->head->flags & 1));
+              (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+               (bool)((byte)aliasList->head->flags & 1));
   }
   return;
 }
@@ -905,19 +912,19 @@ CgSoundSystemMP::PlaySurfaceSoundOnSndEntAsync
 
 uint __thiscall
 CgSoundSystemMP::PlaySurfaceSoundByIndex
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,int param_3,int param_4,float param_5,
-          float param_6,int param_7)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,int soundString,int surfaceType,
+          float volumeScale,float pitch,int fadeTime)
 
 {
   uint uVar1;
-  char *pcVar2;
-  SndAliasList *pSVar3;
+  char *name;
+  SndAliasList *pSVar2;
   
-  pcVar2 = GetSoundAliasNameFromIndex(param_3);
-  pSVar3 = SND_FindAlias(pcVar2);
+  name = GetSoundAliasNameFromIndex(soundString);
+  pSVar2 = SND_FindAlias(name);
                     /* WARNING: Could not recover jumptable at 0x000141f0c028. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(*(longlong *)this + 0x40))(this,param_1,param_2,pSVar3);
+  uVar1 = (**(code **)(*(longlong *)this + 0x40))(this,entitynum,origin,pSVar2);
   return uVar1;
 }
 
@@ -928,33 +935,33 @@ CgSoundSystemMP::PlaySurfaceSoundByIndex
 
 uint __thiscall
 CgSoundSystemMP::PlayContextSoundByIndex
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,int param_3,int param_4,int param_5,
-          float param_6,float param_7)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,int soundString,int contextIndex,
+          int contextIndex2,float volumeScale,float pitch)
 
 {
   bool bVar1;
   uint uVar2;
-  char *pcVar3;
-  SndAliasList *pSVar4;
+  char *name;
+  SndAliasList *aliasList;
   
-  pcVar3 = GetSoundAliasNameFromIndex(param_3);
-  pSVar4 = SND_FindAlias(pcVar3);
+  name = GetSoundAliasNameFromIndex(soundString);
+  aliasList = SND_FindAlias(name);
   bVar1 = Sys_IsMainThreadEntityWorker();
   if (!bVar1) {
-    if (((pSVar4 == (SndAliasList *)0x0) || (pSVar4->aliasName == (char *)0x0)) ||
+    if (((aliasList == (SndAliasList *)0x0) || (aliasList->aliasName == (char *)0x0)) ||
        (bVar1 = ShouldPlaySoundOnLocalClient
-                          (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,pSVar4->aliasName),
-       !bVar1)) {
+                          (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                           aliasList->aliasName), !bVar1)) {
       uVar2 = 0;
     }
     else {
       uVar2 = SND_PlayContextSound
-                        (pSVar4,0,param_4,param_5,*(LocalClientNum_t *)&this->field_0x8,param_1,
-                         param_6,param_7,param_2);
+                        (aliasList,0,contextIndex,contextIndex2,
+                         *(LocalClientNum_t *)&this->field_0x8,entitynum,volumeScale,pitch,origin);
       if (uVar2 != 0) {
         UpdateSoundPlaybackTracking
-                  (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,pSVar4->aliasName,
-                   (bool)((byte)pSVar4->head->flags & 1));
+                  (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+                   (bool)((byte)aliasList->head->flags & 1));
       }
     }
     return uVar2;
@@ -973,27 +980,27 @@ CgSoundSystemMP::PlayContextSoundByIndex
 
 uint __thiscall
 CgSoundSystemMP::PlayContextSound
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,int param_4,
-          int param_5,int param_6,float param_7,float param_8)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,
+          int surfaceType,int contextIndex,int contextIndex2,float volumeScale,float pitch)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (((param_3 == (SndAliasList *)0x0) || (param_3->aliasName == (char *)0x0)) ||
+  if (((aliasList == (SndAliasList *)0x0) || (aliasList->aliasName == (char *)0x0)) ||
      (bVar1 = ShouldPlaySoundOnLocalClient
-                        (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-     !bVar1)) {
+                        (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName
+                        ), !bVar1)) {
     uVar2 = 0;
   }
   else {
     uVar2 = SND_PlayContextSound
-                      (param_3,param_4,param_5,param_6,*(LocalClientNum_t *)&this->field_0x8,param_1
-                       ,param_7,param_8,param_2);
+                      (aliasList,surfaceType,contextIndex,contextIndex2,
+                       *(LocalClientNum_t *)&this->field_0x8,entitynum,volumeScale,pitch,origin);
     if (uVar2 != 0) {
       UpdateSoundPlaybackTracking
-                (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-                 (bool)((byte)param_3->head->flags & 1));
+                (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+                 (bool)((byte)aliasList->head->flags & 1));
     }
   }
   return uVar2;
@@ -1006,24 +1013,24 @@ CgSoundSystemMP::PlayContextSound
 
 void __thiscall
 CgSoundSystemMP::PlayExplosionSoundAsync
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,int param_4,
-          uint param_5)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,
+          int surfaceType,uint reflectionClass)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 sndEnt;
   
-  if ((((param_3 != (SndAliasList *)0x0) && (param_3->aliasName != (char *)0x0)) &&
+  if ((((aliasList != (SndAliasList *)0x0) && (aliasList->aliasName != (char *)0x0)) &&
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-      bVar1)) &&
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), bVar1)) &&
      (bVar1 = CG_EntityWorkers_TryAddPlayExplosionSoundRequest
-                        (param_1,param_2,param_3,param_4,param_5), !bVar1)) {
-    uVar2 = CG_GenerateSndEntHandle(*(LocalClientNum_t *)&this->field_0x8,param_1);
-    SND_PlayExplosionSoundAsync(param_3,param_4,uVar2,param_2,param_5);
+                        (entitynum,origin,aliasList,surfaceType,reflectionClass), !bVar1)) {
+    sndEnt = CG_GenerateSndEntHandle(*(LocalClientNum_t *)&this->field_0x8,entitynum);
+    SND_PlayExplosionSoundAsync(aliasList,surfaceType,sndEnt,origin,reflectionClass);
     UpdateSoundPlaybackTracking
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-               (bool)((byte)param_3->head->flags & 1));
+              (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+               (bool)((byte)aliasList->head->flags & 1));
   }
   return;
 }
@@ -1035,27 +1042,27 @@ CgSoundSystemMP::PlayExplosionSoundAsync
 
 void __thiscall
 CgSoundSystemMP::UpdateVehicleSound
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,SndAliasList *param_3,float param_4,
-          float param_5,float param_6,float param_7,int param_8,float param_9)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,SndAliasList *aliasList,float throttle
+          ,float brake,float rpm,float speed,int gear,float distanceScale)
 
 {
   bool bVar1;
   vec3_t local_68 [8];
   
-  if ((((param_3 != (SndAliasList *)0x0) && (param_3->aliasName != (char *)0x0)) &&
+  if ((((aliasList != (SndAliasList *)0x0) && (aliasList->aliasName != (char *)0x0)) &&
       (bVar1 = ShouldPlaySoundOnLocalClient
-                         (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName),
-      bVar1)) &&
+                         (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,
+                          aliasList->aliasName), bVar1)) &&
      (bVar1 = CG_EntityWorkers_TryAddUpdateVehicleSound
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9),
+                        (entitynum,origin,aliasList,throttle,brake,rpm,speed,gear,distanceScale),
      !bVar1)) {
-    local_68[0]._0_8_ = *(undefined8 *)param_2;
-    local_68[0]._8_4_ = param_2->v[2];
-    SND_UpdateVehicle(param_3,*(LocalClientNum_t *)&this->field_0x8,param_1,local_68,param_4,param_5
-                      ,param_6,param_7,param_8,param_9);
+    local_68[0]._0_8_ = *(undefined8 *)origin;
+    local_68[0]._8_4_ = origin->v[2];
+    SND_UpdateVehicle(aliasList,*(LocalClientNum_t *)&this->field_0x8,entitynum,local_68,throttle,
+                      brake,rpm,speed,gear,distanceScale);
     UpdateSoundPlaybackTracking
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,param_2,param_3->aliasName,
-               (bool)((byte)param_3->head->flags & 1));
+              (*(LocalClientNum_t *)&this->field_0x8,entitynum,origin,aliasList->aliasName,
+               (bool)((byte)aliasList->head->flags & 1));
   }
   return;
 }
@@ -1080,7 +1087,7 @@ CgSoundSystemMP::UpdateVehicleSound
 
 uint __thiscall
 CgSoundSystemMP::PlayEntitySoundAliasCompassPing
-          (CgSoundSystemMP *this,int param_1,vec3_t *param_2,float param_3)
+          (CgSoundSystemMP *this,int entitynum,vec3_t *origin,float distancePercent)
 
 {
   uint uVar1;
@@ -1094,18 +1101,19 @@ CgSoundSystemMP::PlayEntitySoundAliasCompassPing
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgSoundSystemMP::StopSoundAliasByName(CgSoundSystemMP *this,int param_1,int param_2)
+void __thiscall
+CgSoundSystemMP::StopSoundAliasByName(CgSoundSystemMP *this,int entitynum,int soundString)
 
 {
-  SndAliasLookup SVar1;
+  SndAliasLookup lookup;
   
-  SVar1.name = GetSoundAliasNameFromIndex(param_2);
-  if (SVar1.name == (char *)0x0) {
+  lookup.name = GetSoundAliasNameFromIndex(soundString);
+  if (lookup.name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_sound_mp.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"(aliasLookup.name)","%s");
   }
-  CgSoundSystem::StopSoundAlias((CgSoundSystem *)this,param_1,SVar1);
+  CgSoundSystem::StopSoundAlias((CgSoundSystem *)this,entitynum,lookup);
   return;
 }
 
@@ -1113,18 +1121,18 @@ void __thiscall CgSoundSystemMP::StopSoundAliasByName(CgSoundSystemMP *this,int 
 // 141F0AFD0  GetSoundAliasListByName  (cgame_mp/cg_sound_mp.cpp:671)
 
 SndAliasList * __thiscall
-CgSoundSystemMP::GetSoundAliasListByName(CgSoundSystemMP *this,int param_1)
+CgSoundSystemMP::GetSoundAliasListByName(CgSoundSystemMP *this,int soundString)
 
 {
-  char *pcVar1;
-  SndAliasList *pSVar2;
+  char *name;
+  SndAliasList *pSVar1;
   
-  pcVar1 = GetSoundAliasNameFromIndex(param_1);
-  if (pcVar1 == (char *)0x0) {
+  name = GetSoundAliasNameFromIndex(soundString);
+  if (name == (char *)0x0) {
     return (SndAliasList *)0x0;
   }
-  pSVar2 = SND_FindAlias(pcVar1);
-  return pSVar2;
+  pSVar1 = SND_FindAlias(name);
+  return pSVar1;
 }
 
 
@@ -1136,7 +1144,7 @@ CgSoundSystemMP::GetSoundAliasListByName(CgSoundSystemMP *this,int param_1)
 
 void __thiscall
 CgSoundSystemMP::PlayClientSideReactiveSounds
-          (CgSoundSystemMP *this,vec3_t *param_1,float param_2,float param_3)
+          (CgSoundSystemMP *this,vec3_t *origin,float radius,float delay)
 
 {
   uint uVar1;
@@ -1165,8 +1173,8 @@ CgSoundSystemMP::PlayClientSideReactiveSounds
                       );
   }
   CgClientSideEffectsSystem::ReactiveEnts_Fire
-            (CgClientSideEffectsSystem::ms_cseSystemArray[(int)uVar1],param_1,param_2,param_3,
-             Explosion);
+            (CgClientSideEffectsSystem::ms_cseSystemArray[(int)uVar1],origin,radius,delay,Explosion)
+  ;
   return;
 }
 

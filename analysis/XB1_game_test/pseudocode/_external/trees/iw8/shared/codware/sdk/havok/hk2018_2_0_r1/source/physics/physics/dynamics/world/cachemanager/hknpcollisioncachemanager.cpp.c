@@ -4,23 +4,24 @@
 
 hknpCollisionCacheManager * __thiscall
 hknpCollisionCacheManager::hknpCollisionCacheManager
-          (hknpCollisionCacheManager *this,hkThreadLocalBlockStreamAllocator *param_1,int param_2)
+          (hknpCollisionCacheManager *this,hkThreadLocalBlockStreamAllocator *tlAllocator,
+          int numLinkCells)
 
 {
-  hknpGrid<hkBlockStream::Range> *phVar1;
-  hknpGrid<hkBlockStream::LinkedRange> *phVar2;
-  uint uVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  longlong lVar7;
-  undefined8 *puVar8;
-  int iVar9;
-  longlong lVar10;
+  hknpGrid<hkBlockStream::Range> *array;
+  hknpGrid<hkBlockStream::LinkedRange> *array_00;
+  uint uVar1;
+  int iVar2;
+  hkMemoryAllocator *phVar3;
+  uint uVar4;
+  longlong lVar5;
+  undefined8 *puVar6;
+  int iVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  ulonglong uVar10;
   ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
   
   *(undefined4 *)&(this->m_cacheGrid).m_entries.field_0xc = 0x80000000;
   *(undefined8 *)&(this->m_cacheGrid).m_entries = 0;
@@ -94,194 +95,194 @@ hknpCollisionCacheManager::hknpCollisionCacheManager
        (longlong)(this->m_deferedManifolds).m_blocks.m_storage;
   *(undefined4 *)((longlong)&(this->m_deferedManifolds).m_blocks._padding_ + 4) = 0x80000018;
   hknpCollisionCacheStreams::init
-            (&this->m_existingCacheStream,param_1,"hknpCollisionCacheManager::m_existingCacheStream"
-            );
+            (&this->m_existingCacheStream,tlAllocator,
+             "hknpCollisionCacheManager::m_existingCacheStream");
   hknpCollisionCacheStreams::init
-            (&this->m_thisFrameOutput,param_1,"hknpCollisionCacheManager::m_thisFrameOutput");
-  hkBlockStream::init((hkBlockStream *)&this->m_randomAccessCacheStream,param_1,
+            (&this->m_thisFrameOutput,tlAllocator,"hknpCollisionCacheManager::m_thisFrameOutput");
+  hkBlockStream::init((hkBlockStream *)&this->m_randomAccessCacheStream,tlAllocator,
                       "hknpCollisionCacheManager::m_randomAccessCacheStream");
   hknpCollisionCacheStreams::init
-            (&this->m_newCacheStream,param_1,"hknpCollisionCacheManager::m_newCacheStream");
+            (&this->m_newCacheStream,tlAllocator,"hknpCollisionCacheManager::m_newCacheStream");
   hknpCollisionCacheStreams::init
-            (&this->m_inactiveCacheStream,param_1,"hknpCollisionCacheManager::m_inactiveCacheStream"
-            );
-  hkBlockStream::init(&this->m_deferedManifolds,param_1,
+            (&this->m_inactiveCacheStream,tlAllocator,
+             "hknpCollisionCacheManager::m_inactiveCacheStream");
+  hkBlockStream::init(&this->m_deferedManifolds,tlAllocator,
                       "hknpCollisionCacheManager::m_deferedManifolds");
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_cacheGrid).m_entries.field_0xc & 0x3fffffff;
-  if ((int)uVar6 < param_2) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_cacheGrid).m_entries.field_0xc & 0x3fffffff;
+  if ((int)uVar4 < numLinkCells) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar3 = param_2;
-    if (param_2 < (int)uVar6) {
-      uVar3 = uVar6;
+    uVar1 = numLinkCells;
+    if (numLinkCells < (int)uVar4) {
+      uVar1 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,this,uVar3,0x10);
+    hkArrayUtil::_reserve(phVar3,this,uVar1,0x10);
   }
-  iVar9 = *(int *)&(this->m_cacheGrid).m_entries.field_0x8;
-  iVar4 = param_2 - iVar9;
-  lVar10 = (longlong)iVar9 * 0x10 + *(longlong *)&(this->m_cacheGrid).m_entries;
-  lVar7 = (longlong)iVar4;
-  if (0 < iVar4) {
+  iVar7 = *(int *)&(this->m_cacheGrid).m_entries.field_0x8;
+  iVar2 = numLinkCells - iVar7;
+  lVar8 = (longlong)iVar7 * 0x10 + *(longlong *)&(this->m_cacheGrid).m_entries;
+  lVar5 = (longlong)iVar2;
+  if (0 < iVar2) {
     do {
-      if (lVar10 != 0) {
-        *(undefined4 *)(lVar10 + 0xc) = 0;
+      if (lVar8 != 0) {
+        *(undefined4 *)(lVar8 + 0xc) = 0;
       }
-      lVar10 = lVar10 + 0x10;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      lVar8 = lVar8 + 0x10;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  *(int *)&(this->m_cacheGrid).m_entries.field_0x8 = param_2;
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_cacheGrid).m_lastEntries.field_0xc & 0x3fffffff;
-  if ((int)uVar6 < param_2) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  *(int *)&(this->m_cacheGrid).m_entries.field_0x8 = numLinkCells;
+  phVar3 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_cacheGrid).m_lastEntries.field_0xc & 0x3fffffff;
+  if ((int)uVar4 < numLinkCells) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar3 = param_2;
-    if (param_2 < (int)uVar6) {
-      uVar3 = uVar6;
+    uVar1 = numLinkCells;
+    if (numLinkCells < (int)uVar4) {
+      uVar1 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,&(this->m_cacheGrid).m_lastEntries,uVar3,8);
+    hkArrayUtil::_reserve(phVar3,&(this->m_cacheGrid).m_lastEntries,uVar1,8);
   }
-  uVar12 = 0;
-  *(int *)&(this->m_cacheGrid).m_lastEntries.field_0x8 = param_2;
-  uVar11 = uVar12;
-  uVar13 = uVar12;
-  uVar14 = uVar12;
+  uVar10 = 0;
+  *(int *)&(this->m_cacheGrid).m_lastEntries.field_0x8 = numLinkCells;
+  uVar9 = uVar10;
+  uVar11 = uVar10;
+  uVar12 = uVar10;
   if (0 < *(int *)&(this->m_cacheGrid).m_entries.field_0x8) {
     do {
-      lVar7 = *(longlong *)&(this->m_cacheGrid).m_entries;
-      uVar6 = (int)uVar11 + 1;
-      *(undefined8 *)(uVar14 + lVar7) = 0;
-      *(undefined4 *)(uVar14 + 0xc + lVar7) = 0;
-      *(longlong *)(uVar13 + *(longlong *)&(this->m_cacheGrid).m_lastEntries) =
-           (longlong)(int)uVar11 * 0x10 + *(longlong *)&(this->m_cacheGrid).m_entries;
-      uVar11 = (ulonglong)uVar6;
-      uVar13 = uVar13 + 8;
-      uVar14 = uVar14 + 0x10;
-    } while ((int)uVar6 < *(int *)&(this->m_cacheGrid).m_entries.field_0x8);
+      lVar5 = *(longlong *)&(this->m_cacheGrid).m_entries;
+      uVar4 = (int)uVar9 + 1;
+      *(undefined8 *)(uVar12 + lVar5) = 0;
+      *(undefined4 *)(uVar12 + 0xc + lVar5) = 0;
+      *(longlong *)(uVar11 + *(longlong *)&(this->m_cacheGrid).m_lastEntries) =
+           (longlong)(int)uVar9 * 0x10 + *(longlong *)&(this->m_cacheGrid).m_entries;
+      uVar9 = (ulonglong)uVar4;
+      uVar11 = uVar11 + 8;
+      uVar12 = uVar12 + 0x10;
+    } while ((int)uVar4 < *(int *)&(this->m_cacheGrid).m_entries.field_0x8);
   }
-  phVar5 = hkMemHeapAllocator();
-  phVar1 = &this->m_randomAccessCacheGrid;
-  uVar6 = *(uint *)&(this->m_randomAccessCacheGrid).m_entries.field_0xc & 0x3fffffff;
-  if ((int)uVar6 < param_2) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  array = &this->m_randomAccessCacheGrid;
+  uVar4 = *(uint *)&(this->m_randomAccessCacheGrid).m_entries.field_0xc & 0x3fffffff;
+  if ((int)uVar4 < numLinkCells) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar3 = param_2;
-    if (param_2 < (int)uVar6) {
-      uVar3 = uVar6;
+    uVar1 = numLinkCells;
+    if (numLinkCells < (int)uVar4) {
+      uVar1 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,phVar1,uVar3,0x10);
+    hkArrayUtil::_reserve(phVar3,array,uVar1,0x10);
   }
-  iVar9 = *(int *)&(this->m_randomAccessCacheGrid).m_entries.field_0x8;
-  iVar4 = param_2 - iVar9;
-  lVar10 = (longlong)iVar9 * 0x10 + *(longlong *)&phVar1->m_entries;
-  lVar7 = (longlong)iVar4;
-  if (0 < iVar4) {
+  iVar7 = *(int *)&(this->m_randomAccessCacheGrid).m_entries.field_0x8;
+  iVar2 = numLinkCells - iVar7;
+  lVar8 = (longlong)iVar7 * 0x10 + *(longlong *)&array->m_entries;
+  lVar5 = (longlong)iVar2;
+  if (0 < iVar2) {
     do {
-      if (lVar10 != 0) {
-        *(undefined4 *)(lVar10 + 0xc) = 0;
+      if (lVar8 != 0) {
+        *(undefined4 *)(lVar8 + 0xc) = 0;
       }
-      lVar10 = lVar10 + 0x10;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      lVar8 = lVar8 + 0x10;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  *(int *)&(this->m_randomAccessCacheGrid).m_entries.field_0x8 = param_2;
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_randomAccessCacheGrid).m_lastEntries.field_0xc & 0x3fffffff;
-  if ((int)uVar6 < param_2) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  *(int *)&(this->m_randomAccessCacheGrid).m_entries.field_0x8 = numLinkCells;
+  phVar3 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_randomAccessCacheGrid).m_lastEntries.field_0xc & 0x3fffffff;
+  if ((int)uVar4 < numLinkCells) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar3 = param_2;
-    if (param_2 < (int)uVar6) {
-      uVar3 = uVar6;
+    uVar1 = numLinkCells;
+    if (numLinkCells < (int)uVar4) {
+      uVar1 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,&(this->m_randomAccessCacheGrid).m_lastEntries,uVar3,8);
+    hkArrayUtil::_reserve(phVar3,&(this->m_randomAccessCacheGrid).m_lastEntries,uVar1,8);
   }
-  *(int *)&(this->m_randomAccessCacheGrid).m_lastEntries.field_0x8 = param_2;
-  uVar11 = uVar12;
-  uVar13 = uVar12;
-  uVar14 = uVar12;
+  *(int *)&(this->m_randomAccessCacheGrid).m_lastEntries.field_0x8 = numLinkCells;
+  uVar9 = uVar10;
+  uVar11 = uVar10;
+  uVar12 = uVar10;
   if (0 < *(int *)&(this->m_randomAccessCacheGrid).m_entries.field_0x8) {
     do {
-      lVar7 = *(longlong *)&phVar1->m_entries;
-      uVar6 = (int)uVar11 + 1;
-      *(undefined8 *)(uVar14 + lVar7) = 0;
-      *(undefined4 *)(uVar14 + 0xc + lVar7) = 0;
-      *(longlong *)(uVar13 + *(longlong *)&(this->m_randomAccessCacheGrid).m_lastEntries) =
-           (longlong)(int)uVar11 * 0x10 + *(longlong *)&phVar1->m_entries;
-      uVar11 = (ulonglong)uVar6;
-      uVar13 = uVar13 + 8;
-      uVar14 = uVar14 + 0x10;
-    } while ((int)uVar6 < *(int *)&(this->m_randomAccessCacheGrid).m_entries.field_0x8);
+      lVar5 = *(longlong *)&array->m_entries;
+      uVar4 = (int)uVar9 + 1;
+      *(undefined8 *)(uVar12 + lVar5) = 0;
+      *(undefined4 *)(uVar12 + 0xc + lVar5) = 0;
+      *(longlong *)(uVar11 + *(longlong *)&(this->m_randomAccessCacheGrid).m_lastEntries) =
+           (longlong)(int)uVar9 * 0x10 + *(longlong *)&array->m_entries;
+      uVar9 = (ulonglong)uVar4;
+      uVar11 = uVar11 + 8;
+      uVar12 = uVar12 + 0x10;
+    } while ((int)uVar4 < *(int *)&(this->m_randomAccessCacheGrid).m_entries.field_0x8);
   }
-  phVar5 = hkMemHeapAllocator();
-  phVar2 = &this->m_deferedManifoldGrid;
-  uVar6 = *(uint *)&(this->m_deferedManifoldGrid).m_entries.field_0xc & 0x3fffffff;
-  if ((int)uVar6 < param_2) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  array_00 = &this->m_deferedManifoldGrid;
+  uVar4 = *(uint *)&(this->m_deferedManifoldGrid).m_entries.field_0xc & 0x3fffffff;
+  if ((int)uVar4 < numLinkCells) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar3 = param_2;
-    if (param_2 < (int)uVar6) {
-      uVar3 = uVar6;
+    uVar1 = numLinkCells;
+    if (numLinkCells < (int)uVar4) {
+      uVar1 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,phVar2,uVar3,0x20);
+    hkArrayUtil::_reserve(phVar3,array_00,uVar1,0x20);
   }
-  iVar9 = *(int *)&(this->m_deferedManifoldGrid).m_entries.field_0x8;
-  iVar4 = param_2 - iVar9;
-  lVar7 = (longlong)iVar4;
-  if (0 < iVar4) {
-    puVar8 = (undefined8 *)((longlong)iVar9 * 0x20 + *(longlong *)&phVar2->m_entries + 0x10);
+  iVar7 = *(int *)&(this->m_deferedManifoldGrid).m_entries.field_0x8;
+  iVar2 = numLinkCells - iVar7;
+  lVar5 = (longlong)iVar2;
+  if (0 < iVar2) {
+    puVar6 = (undefined8 *)((longlong)iVar7 * 0x20 + *(longlong *)&array_00->m_entries + 0x10);
     do {
-      if (puVar8 != (undefined8 *)&DAT_00000010) {
-        *(undefined4 *)((longlong)puVar8 + -4) = 0;
-        *puVar8 = 0;
+      if (puVar6 != (undefined8 *)&DAT_00000010) {
+        *(undefined4 *)((longlong)puVar6 + -4) = 0;
+        *puVar6 = 0;
       }
-      puVar8 = puVar8 + 4;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      puVar6 = puVar6 + 4;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  *(int *)&(this->m_deferedManifoldGrid).m_entries.field_0x8 = param_2;
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_deferedManifoldGrid).m_lastEntries.field_0xc & 0x3fffffff;
-  if ((int)uVar6 < param_2) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  *(int *)&(this->m_deferedManifoldGrid).m_entries.field_0x8 = numLinkCells;
+  phVar3 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_deferedManifoldGrid).m_lastEntries.field_0xc & 0x3fffffff;
+  if ((int)uVar4 < numLinkCells) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar3 = param_2;
-    if (param_2 < (int)uVar6) {
-      uVar3 = uVar6;
+    uVar1 = numLinkCells;
+    if (numLinkCells < (int)uVar4) {
+      uVar1 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,&(this->m_deferedManifoldGrid).m_lastEntries,uVar3,8);
+    hkArrayUtil::_reserve(phVar3,&(this->m_deferedManifoldGrid).m_lastEntries,uVar1,8);
   }
-  *(int *)&(this->m_deferedManifoldGrid).m_lastEntries.field_0x8 = param_2;
-  uVar11 = uVar12;
-  uVar13 = uVar12;
+  *(int *)&(this->m_deferedManifoldGrid).m_lastEntries.field_0x8 = numLinkCells;
+  uVar9 = uVar10;
+  uVar11 = uVar10;
   if (0 < *(int *)&(this->m_deferedManifoldGrid).m_entries.field_0x8) {
     do {
-      lVar7 = *(longlong *)&phVar2->m_entries;
-      iVar9 = (int)uVar12;
-      uVar6 = iVar9 + 1;
-      uVar12 = (ulonglong)uVar6;
-      *(undefined8 *)(uVar13 + lVar7) = 0;
-      *(undefined4 *)(uVar13 + 0xc + lVar7) = 0;
-      *(undefined8 *)(uVar13 + 0x10 + lVar7) = 0;
-      *(longlong *)(uVar11 + *(longlong *)&(this->m_deferedManifoldGrid).m_lastEntries) =
-           (longlong)iVar9 * 0x20 + *(longlong *)&phVar2->m_entries;
-      uVar11 = uVar11 + 8;
-      uVar13 = uVar13 + 0x20;
-    } while ((int)uVar6 < *(int *)&(this->m_deferedManifoldGrid).m_entries.field_0x8);
+      lVar5 = *(longlong *)&array_00->m_entries;
+      iVar7 = (int)uVar10;
+      uVar4 = iVar7 + 1;
+      uVar10 = (ulonglong)uVar4;
+      *(undefined8 *)(uVar11 + lVar5) = 0;
+      *(undefined4 *)(uVar11 + 0xc + lVar5) = 0;
+      *(undefined8 *)(uVar11 + 0x10 + lVar5) = 0;
+      *(longlong *)(uVar9 + *(longlong *)&(this->m_deferedManifoldGrid).m_lastEntries) =
+           (longlong)iVar7 * 0x20 + *(longlong *)&array_00->m_entries;
+      uVar9 = uVar9 + 8;
+      uVar11 = uVar11 + 0x20;
+    } while ((int)uVar4 < *(int *)&(this->m_deferedManifoldGrid).m_entries.field_0x8);
   }
   return this;
 }
@@ -346,15 +347,15 @@ hknpCollisionCacheManager::~hknpCollisionCacheManager(hknpCollisionCacheManager 
 
 void __thiscall
 hknpCollisionCacheManager::clear
-          (hknpCollisionCacheManager *this,hkThreadLocalBlockStreamAllocator *param_1)
+          (hknpCollisionCacheManager *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
-  hknpCollisionCacheStreams::clear(&this->m_existingCacheStream,param_1);
-  hknpCollisionCacheStreams::clear(&this->m_thisFrameOutput,param_1);
-  hkBlockStream::clear((hkBlockStream *)&this->m_randomAccessCacheStream,param_1);
-  hknpCollisionCacheStreams::clear(&this->m_newCacheStream,param_1);
-  hknpCollisionCacheStreams::clear(&this->m_inactiveCacheStream,param_1);
-  hkBlockStream::clear(&this->m_deferedManifolds,param_1);
+  hknpCollisionCacheStreams::clear(&this->m_existingCacheStream,tlAllocator);
+  hknpCollisionCacheStreams::clear(&this->m_thisFrameOutput,tlAllocator);
+  hkBlockStream::clear((hkBlockStream *)&this->m_randomAccessCacheStream,tlAllocator);
+  hknpCollisionCacheStreams::clear(&this->m_newCacheStream,tlAllocator);
+  hknpCollisionCacheStreams::clear(&this->m_inactiveCacheStream,tlAllocator);
+  hkBlockStream::clear(&this->m_deferedManifolds,tlAllocator);
   return;
 }
 
@@ -363,9 +364,9 @@ hknpCollisionCacheManager::clear
 
 void __thiscall
 hknpCollisionCacheManager::dispatchBodyPairs
-          (hknpCollisionCacheManager *this,hknpWorldEx *param_1,
-          hkThreadLocalBlockStreamAllocator *param_2,Range *param_3,
-          hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *param_4)
+          (hknpCollisionCacheManager *this,hknpWorldEx *world,
+          hkThreadLocalBlockStreamAllocator *threadBlockAllocator,Range *newBodyPairsRange,
+          hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *cacheRangesOut)
 
 {
   Writer local_38;
@@ -373,10 +374,10 @@ hknpCollisionCacheManager::dispatchBodyPairs
   local_38.m_accessSize.member = 0;
   local_38.m_blockStream = (hkBlockStream *)0x0;
   hkBlockStream::Writer::setToEndOfStream
-            (&local_38,param_2,(hkBlockStream *)&this->m_newCacheStream);
+            (&local_38,threadBlockAllocator,(hkBlockStream *)&this->m_newCacheStream);
   hknpCollisionDispatcher::dispatchBodyPairs
-            (*(hknpCollisionDispatcher **)&param_1->field_0x618,param_1,param_3,
-             (hknpCollisionCacheWriter *)&local_38,param_4);
+            (*(hknpCollisionDispatcher **)&world->field_0x618,world,newBodyPairsRange,
+             (hknpCollisionCacheWriter *)&local_38,cacheRangesOut);
   hkBlockStream::Writer::finalize(&local_38);
   return;
 }
@@ -388,7 +389,7 @@ hknpCollisionCacheManager::dispatchBodyPairs
 
 void __cdecl
 `anonymous_namespace'::gatherStreamStatistics
-          (Statistics *param_1,hknpCollisionDetector **param_2,hknpCollisionCacheStreams *param_3)
+          (Statistics *stats,hknpCollisionDetector **detectors,hknpCollisionCacheStreams *stream)
 
 {
   hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator> *this;
@@ -412,10 +413,10 @@ void __cdecl
   Reader local_80;
   Reader local_68;
   
-  hkBlockStream::Reader::setToStartOfStream(&local_68,(hkBlockStream *)param_3);
+  hkBlockStream::Reader::setToStartOfStream(&local_68,(hkBlockStream *)stream);
   if ((uint *)local_68.m_currentByteLocation != (uint *)0x0) {
-    this = &param_1->m_totalBytesPerBody;
-    this_00 = &param_1->m_numCachesPerBody;
+    this = &stats->m_totalBytesPerBody;
+    this_00 = &stats->m_numCachesPerBody;
     puVar7 = (uint *)local_68.m_currentByteLocation;
     do {
       local_res18[0] = puVar7[1] & 0xffffff;
@@ -457,8 +458,8 @@ void __cdecl
       hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_>::insert
                 ((hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_> *)this,phVar2,
                  local_res20,local_98);
-      if (((param_2[(byte)puVar7[2]] != (hknpCollisionDetector *)0x0) &&
-          (param_2[(byte)puVar7[2]]->m_useChildCaches != 0)) && (puVar7[0xb] != 0)) {
+      if (((detectors[(byte)puVar7[2]] != (hknpCollisionDetector *)0x0) &&
+          (detectors[(byte)puVar7[2]]->m_useChildCaches != 0)) && (puVar7[0xb] != 0)) {
         local_80.m_currentBlock = *(Block **)(puVar7 + 8);
         local_80.m_numElementsToReadInThisBlock = (int)*(ushort *)((longlong)puVar7 + 0x2a);
         local_80.m_numElementsToReadInOtherBlocks =
@@ -469,7 +470,7 @@ void __cdecl
         }
         local_80.m_currentByteLocation = (char *)puVar8;
         if (puVar8 != (uchar *)0x0) {
-          this_01 = &param_1->m_numChildCachesPerBodyA;
+          this_01 = &stats->m_numChildCachesPerBodyA;
           do {
             local_90 = (hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
                         *)((ulonglong)local_90 & 0xffffffff00000000);
@@ -514,7 +515,7 @@ void __cdecl
             pDVar3 = hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
                      ::findKey((hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
                                 *)this_01,local_res18);
-            if (*(int *)&(param_1->m_numChildCachesPerBodyA).field_0xc < (int)pDVar3) {
+            if (*(int *)&(stats->m_numChildCachesPerBodyA).field_0xc < (int)pDVar3) {
               phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
               if (phVar4 == (hkMemoryRouter *)0x0) {
                 phVar4 = hkMemoryRouter::s_fallbackRouter;
@@ -580,19 +581,18 @@ void __cdecl
 // 142F61420  copy<hknpBodyIdPair>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
 void __cdecl
-hkArrayBase<hknpBodyIdPair>::copy<hknpBodyIdPair>
-          (hknpBodyIdPair *param_1,hknpBodyIdPair *param_2,int param_3)
+hkArrayBase<hknpBodyIdPair>::copy<hknpBodyIdPair>(hknpBodyIdPair *dst,hknpBodyIdPair *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      *param_1 = *(hknpBodyIdPair *)(lVar1 + (longlong)param_1);
-      param_1 = param_1 + 1;
+      *dst = *(hknpBodyIdPair *)(lVar1 + (longlong)dst);
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -604,8 +604,8 @@ hkArrayBase<hknpBodyIdPair>::copy<hknpBodyIdPair>
 
 void __thiscall
 hknpCollisionCacheManager::consumeForcedNewBodyPairs
-          (hknpCollisionCacheManager *this,hknpSimulationThreadContext *param_1,
-          hkTypedBlockStream<hknpBodyIdPair> *param_2)
+          (hknpCollisionCacheManager *this,hknpSimulationThreadContext *threadContext,
+          hkTypedBlockStream<hknpBodyIdPair> *activeStream)
 
 {
   uint *puVar1;
@@ -620,11 +620,11 @@ hknpCollisionCacheManager::consumeForcedNewBodyPairs
   longlong lVar10;
   Writer local_38;
   
-  phVar4 = param_1->m_world;
+  phVar4 = threadContext->m_world;
   local_38.m_accessSize.member = 0;
   local_38.m_blockStream = (hkBlockStream *)0x0;
   hkBlockStream::Writer::setToEndOfStream
-            (&local_38,param_1->m_blockAllocator,(hkBlockStream *)param_2);
+            (&local_38,threadContext->m_blockAllocator,(hkBlockStream *)activeStream);
   lVar10 = (longlong)*(int *)&(this->m_forcedNewBodyPairs).field_0x8;
   if (0 < lVar10) {
     lVar9 = 0;
@@ -672,24 +672,24 @@ hknpCollisionCacheManager::consumeForcedNewBodyPairs
 
 void __thiscall
 hknpCollisionCacheManager::gatherStatistics
-          (hknpCollisionCacheManager *this,hknpWorld *param_1,Statistics *param_2)
+          (hknpCollisionCacheManager *this,hknpWorld *world,Statistics *collector)
 
 {
   byte bVar1;
-  hknpCollisionDetector **pphVar2;
+  hknpCollisionDetector **detectors;
   
-  bVar1 = (param_2->m_cacheTypes).m_storage;
-  pphVar2 = param_1->m_modifierManager->m_collisionDetectors;
+  bVar1 = (collector->m_cacheTypes).m_storage;
+  detectors = world->m_modifierManager->m_collisionDetectors;
   if ((bVar1 & 1) != 0) {
-    `anonymous_namespace'::gatherStreamStatistics(param_2,pphVar2,&this->m_existingCacheStream);
-    bVar1 = (param_2->m_cacheTypes).m_storage;
+    `anonymous_namespace'::gatherStreamStatistics(collector,detectors,&this->m_existingCacheStream);
+    bVar1 = (collector->m_cacheTypes).m_storage;
   }
   if ((bVar1 & 2) != 0) {
-    `anonymous_namespace'::gatherStreamStatistics(param_2,pphVar2,&this->m_inactiveCacheStream);
-    bVar1 = (param_2->m_cacheTypes).m_storage;
+    `anonymous_namespace'::gatherStreamStatistics(collector,detectors,&this->m_inactiveCacheStream);
+    bVar1 = (collector->m_cacheTypes).m_storage;
   }
   if ((bVar1 & 4) != 0) {
-    `anonymous_namespace'::gatherStreamStatistics(param_2,pphVar2,&this->m_newCacheStream);
+    `anonymous_namespace'::gatherStreamStatistics(collector,detectors,&this->m_newCacheStream);
   }
   return;
 }
@@ -699,29 +699,31 @@ hknpCollisionCacheManager::gatherStatistics
 
 void __thiscall
 hknpCollisionCacheManager::copyFrom
-          (hknpCollisionCacheManager *this,hknpCollisionCacheManager *param_1,
-          hkBlockStreamAllocator *param_2,hknpModifierManager *param_3)
+          (hknpCollisionCacheManager *this,hknpCollisionCacheManager *other,
+          hkBlockStreamAllocator *blockStreamAllocator,hknpModifierManager *otherModifierManager)
 
 {
-  int iVar1;
-  hknpBodyIdPair *phVar2;
-  hkMemoryAllocator *phVar3;
+  int numElem;
+  hknpBodyIdPair *src;
+  hkMemoryAllocator *mem;
   hkThreadLocalBlockStreamAllocator local_58;
   
-  hkThreadLocalBlockStreamAllocator::hkThreadLocalBlockStreamAllocator(&local_58,param_2);
+  hkThreadLocalBlockStreamAllocator::hkThreadLocalBlockStreamAllocator
+            (&local_58,blockStreamAllocator);
   hknpCollisionCacheStreams::setFromCopy
-            (&this->m_existingCacheStream,param_3,&local_58,&param_1->m_existingCacheStream);
+            (&this->m_existingCacheStream,otherModifierManager,&local_58,
+             &other->m_existingCacheStream);
   hknpCollisionCacheStreams::setFromCopy
-            (&this->m_newCacheStream,param_3,&local_58,&param_1->m_newCacheStream);
-  iVar1 = *(int *)&(param_1->m_forcedNewBodyPairs).field_0x8;
-  phVar2 = *(hknpBodyIdPair **)&param_1->m_forcedNewBodyPairs;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_forcedNewBodyPairs).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar3,&this->m_forcedNewBodyPairs,iVar1,8);
+            (&this->m_newCacheStream,otherModifierManager,&local_58,&other->m_newCacheStream);
+  numElem = *(int *)&(other->m_forcedNewBodyPairs).field_0x8;
+  src = *(hknpBodyIdPair **)&other->m_forcedNewBodyPairs;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_forcedNewBodyPairs).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,&this->m_forcedNewBodyPairs,numElem,8);
   }
   hkArrayBase<hknpBodyIdPair>::copy<hknpBodyIdPair>
-            (*(hknpBodyIdPair **)&this->m_forcedNewBodyPairs,phVar2,iVar1);
-  *(int *)&(this->m_forcedNewBodyPairs).field_0x8 = iVar1;
+            (*(hknpBodyIdPair **)&this->m_forcedNewBodyPairs,src,numElem);
+  *(int *)&(this->m_forcedNewBodyPairs).field_0x8 = numElem;
   hkThreadLocalBlockStreamAllocator::~hkThreadLocalBlockStreamAllocator(&local_58);
   return;
 }
@@ -731,15 +733,15 @@ hknpCollisionCacheManager::copyFrom
 
 bool __cdecl
 hknpCollisionCacheManager::isActivationLink
-          (hknpBody *param_1,hknpBody *param_2,hknpMaterial *param_3,bool param_4)
+          (hknpBody *bodyA,hknpBody *bodyB,hknpMaterial *materials,bool linkStaticBodies)
 
 {
-  if ((((param_4) ||
-       (((*(byte *)&param_1->m_flags & 2) != 0 && ((*(byte *)&param_2->m_flags & 2) != 0)))) &&
-      (param_1->m_broadPhaseId != 0xffffffff)) &&
-     (((param_2->m_broadPhaseId != 0xffffffff &&
-       (param_3[(ushort)param_1->m_materialId].m_triggerType.m_storage == '\0')) &&
-      (param_3[(ushort)param_2->m_materialId].m_triggerType.m_storage == '\0')))) {
+  if ((((linkStaticBodies) ||
+       (((*(byte *)&bodyA->m_flags & 2) != 0 && ((*(byte *)&bodyB->m_flags & 2) != 0)))) &&
+      (bodyA->m_broadPhaseId != 0xffffffff)) &&
+     (((bodyB->m_broadPhaseId != 0xffffffff &&
+       (materials[(ushort)bodyA->m_materialId].m_triggerType.m_storage == '\0')) &&
+      (materials[(ushort)bodyB->m_materialId].m_triggerType.m_storage == '\0')))) {
     return true;
   }
   return false;
@@ -825,16 +827,16 @@ void __thiscall hknpCollisionCacheManager::Statistics::~Statistics(Statistics *t
 
 uint __thiscall
 hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_>::insert
-          (hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_> *this,
-          hkMemoryAllocator *param_1,uint *param_2,int *param_3)
+          (hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_> *this,hkMemoryAllocator *alloc
+          ,uint *key,int *val)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
-  this->m_elem[iVar1].key = *param_2;
-  this->m_elem[iVar1].val = *param_3;
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
+  this->m_elem[iVar1].key = *key;
+  this->m_elem[iVar1].val = *val;
   return local_res8[0];
 }
 
@@ -844,16 +846,16 @@ hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_>::insert
 uint __thiscall
 hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
 ::insert(hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
-         *this,hkMemoryAllocator *param_1,uint *param_2,
-        hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator> **param_3)
+         *this,hkMemoryAllocator *alloc,uint *key,
+        hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator> **val)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
-  this->m_elem[iVar1].key = *param_2;
-  this->m_elem[iVar1].val = *param_3;
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
+  this->m_elem[iVar1].key = *key;
+  this->m_elem[iVar1].val = *val;
   return local_res8[0];
 }
 
@@ -863,7 +865,7 @@ hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkCo
 Dummy * __thiscall
 hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
 ::findKey(hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
-          *this,uint *param_1)
+          *this,uint *key)
 
 {
   uint uVar1;
@@ -873,7 +875,7 @@ hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkCo
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     uVar3 = uVar2 * -0x61c8864f;
     uVar4 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | uVar2 * -0x4f000000)
             & uVar1;
@@ -894,8 +896,7 @@ hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkCo
 
 int * __thiscall
 hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_>::getWithDefault
-          (hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_> *this,uint *param_1,
-          int *param_2)
+          (hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_> *this,uint *key,int *def)
 
 {
   uint uVar1;
@@ -906,7 +907,7 @@ hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_>::getWithDefault
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     pPVar3 = this->m_elem;
     uVar4 = uVar2 * -0x61c8864f;
     uVar5 = (ulonglong)
@@ -921,7 +922,7 @@ hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_>::getWithDefault
       uVar4 = pPVar3[uVar5].key;
     }
   }
-  return param_2;
+  return def;
 }
 
 
@@ -930,9 +931,9 @@ hkMapBase<unsigned_int,int,hkMapOperations<unsigned_int>_>::getWithDefault
 hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator> ** __thiscall
 hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
 ::getWithDefault(hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>_*,hkMapOperations<unsigned_int>_>
-                 *this,uint *param_1,
-                hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator>
-                **param_2)
+                 *this,uint *key,
+                hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkContainerHeapAllocator> **def
+                )
 
 {
   uint uVar1;
@@ -944,7 +945,7 @@ hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkCo
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     pPVar3 = this->m_elem;
     uVar4 = uVar2 * -0x61c8864f;
     uVar5 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar2 * -0x4f000000)
@@ -960,7 +961,7 @@ hkMapBase<unsigned_int,hkMap<unsigned_int,int,hkMapOperations<unsigned_int>,hkCo
       uVar4 = pPVar3[uVar6].key;
     }
   }
-  return param_2;
+  return def;
 }
 
 

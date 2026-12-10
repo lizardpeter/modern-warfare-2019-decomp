@@ -3,57 +3,57 @@
 // 14320FA50  add_log_output  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/shared/logger/log.cpp:10)
 
 void __thiscall
-xbox::services::logger::add_log_output(logger *this,shared_ptr<xbox::services::log_output> *param_1)
+xbox::services::logger::add_log_output(logger *this,shared_ptr<xbox::services::log_output> *output)
 
 {
   int *piVar1;
   undefined1 *puVar2;
   longlong *plVar3;
   int iVar4;
-  shared_ptr<xbox::services::log_output> *psVar5;
-  longlong *plVar6;
-  longlong lVar7;
+  shared_ptr<xbox::services::log_output> *_Whereptr;
+  longlong *plVar5;
+  longlong lVar6;
   
-  psVar5 = *(shared_ptr<xbox::services::log_output> **)&(this->m_log_outputs).field_0x8;
-  if (*(shared_ptr<xbox::services::log_output> **)&(this->m_log_outputs).field_0x10 == psVar5) {
+  _Whereptr = *(shared_ptr<xbox::services::log_output> **)&(this->m_log_outputs).field_0x8;
+  if (*(shared_ptr<xbox::services::log_output> **)&(this->m_log_outputs).field_0x10 == _Whereptr) {
     std::
     vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
     ::_Emplace_reallocate<std::shared_ptr<xbox::services::log_output>_&>
-              (&this->m_log_outputs,psVar5,param_1);
+              (&this->m_log_outputs,_Whereptr,output);
   }
   else {
-    *(undefined8 *)psVar5 = 0;
-    *(undefined8 *)&psVar5->field_0x8 = 0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    *(undefined8 *)_Whereptr = 0;
+    *(undefined8 *)&_Whereptr->field_0x8 = 0;
+    if (*(longlong *)&output->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&output->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    *(undefined8 *)psVar5 = *(undefined8 *)param_1;
-    *(undefined8 *)&psVar5->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+    *(undefined8 *)_Whereptr = *(undefined8 *)output;
+    *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&output->field_0x8;
     puVar2 = &(this->m_log_outputs).field_0x8;
     *(longlong *)puVar2 = *(longlong *)puVar2 + 0x10;
   }
-  if (*(int *)(*(longlong *)param_1 + 8) == 0) {
-    *(log_level *)(*(longlong *)param_1 + 0xc) = this->m_logLevel;
+  if (*(int *)(*(longlong *)output + 8) == 0) {
+    *(log_level *)(*(longlong *)output + 0xc) = this->m_logLevel;
   }
-  plVar6 = *(longlong **)&param_1->field_0x8;
-  if (plVar6 != (longlong *)0x0) {
+  plVar5 = *(longlong **)&output->field_0x8;
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    plVar3 = plVar6 + 1;
-    lVar7 = *plVar3;
+    plVar3 = plVar5 + 1;
+    lVar6 = *plVar3;
     *(int *)plVar3 = (int)*plVar3 + -1;
     UNLOCK();
-    if ((int)lVar7 == 1) {
-      (**(code **)*plVar6)(plVar6);
+    if ((int)lVar6 == 1) {
+      (**(code **)*plVar5)(plVar5);
       LOCK();
-      piVar1 = (int *)((longlong)plVar6 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar4 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar4 == 1) {
-        (**(code **)(*plVar6 + 8))(plVar6);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -63,17 +63,17 @@ xbox::services::logger::add_log_output(logger *this,shared_ptr<xbox::services::l
 
 // 14320FBA0  set_log_level  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/shared/logger/log.cpp:19)
 
-void __thiscall xbox::services::logger::set_log_level(logger *this,log_level param_1)
+void __thiscall xbox::services::logger::set_log_level(logger *this,log_level level)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   
-  this->m_logLevel = param_1;
+  this->m_logLevel = level;
   plVar1 = *(longlong **)&(this->m_log_outputs).field_0x8;
   for (plVar2 = *(longlong **)&this->m_log_outputs; plVar2 != plVar1; plVar2 = plVar2 + 2) {
     if (*(int *)(*plVar2 + 8) == 0) {
-      *(log_level *)(*plVar2 + 0xc) = param_1;
+      *(log_level *)(*plVar2 + 0xc) = level;
     }
   }
   return;
@@ -82,7 +82,7 @@ void __thiscall xbox::services::logger::set_log_level(logger *this,log_level par
 
 // 14320F9F0  add_log  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/shared/logger/log.cpp:32)
 
-void __thiscall xbox::services::logger::add_log(logger *this,log_entry *param_1)
+void __thiscall xbox::services::logger::add_log(logger *this,log_entry *logEntry)
 
 {
   longlong *plVar1;
@@ -92,8 +92,8 @@ void __thiscall xbox::services::logger::add_log(logger *this,log_entry *param_1)
   plVar1 = *(longlong **)&(this->m_log_outputs).field_0x8;
   for (plVar3 = *(longlong **)&this->m_log_outputs; plVar3 != plVar1; plVar3 = plVar3 + 2) {
     puVar2 = (undefined8 *)*plVar3;
-    if ((int)param_1->m_logLevel <= *(int *)((longlong)puVar2 + 0xc)) {
-      (**(code **)*puVar2)(puVar2,param_1);
+    if ((int)logEntry->m_logLevel <= *(int *)((longlong)puVar2 + 0xc)) {
+      (**(code **)*puVar2)(puVar2,logEntry);
     }
   }
   return;
@@ -102,7 +102,7 @@ void __thiscall xbox::services::logger::add_log(logger *this,log_entry *param_1)
 
 // 14320F950  operator+=  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/shared/logger/log.cpp:43)
 
-void __thiscall xbox::services::logger::operator+=(logger *this,log_entry *param_1)
+void __thiscall xbox::services::logger::operator+=(logger *this,log_entry *logEntry)
 
 {
   longlong *plVar1;
@@ -112,8 +112,8 @@ void __thiscall xbox::services::logger::operator+=(logger *this,log_entry *param
   plVar1 = *(longlong **)&(this->m_log_outputs).field_0x8;
   for (plVar3 = *(longlong **)&this->m_log_outputs; plVar3 != plVar1; plVar3 = plVar3 + 2) {
     puVar2 = (undefined8 *)*plVar3;
-    if ((int)param_1->m_logLevel <= *(int *)((longlong)puVar2 + 0xc)) {
-      (**(code **)*puVar2)(puVar2,param_1);
+    if ((int)logEntry->m_logLevel <= *(int *)((longlong)puVar2 + 0xc)) {
+      (**(code **)*puVar2)(puVar2,logEntry);
     }
   }
   return;
@@ -127,8 +127,8 @@ std::
 vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
 ::_Emplace_reallocate<std::shared_ptr<xbox::services::log_output>_&>
           (vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
-           *this,shared_ptr<xbox::services::log_output> *param_1,
-          shared_ptr<xbox::services::log_output> *param_2)
+           *this,shared_ptr<xbox::services::log_output> *_Whereptr,
+          shared_ptr<xbox::services::log_output> *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -141,20 +141,20 @@ vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_pt
   ulonglong uVar8;
   ulong64 uVar9;
   shared_ptr<xbox::services::log_output> *psVar10;
-  shared_ptr<xbox::services::log_output> *psVar11;
-  void *pvVar12;
-  longlong lVar13;
-  shared_ptr<xbox::services::log_output> *psVar14;
-  shared_ptr<xbox::services::log_output> *psVar15;
+  shared_ptr<xbox::services::log_output> *_First;
+  void *ptr;
+  longlong lVar11;
+  shared_ptr<xbox::services::log_output> *psVar12;
+  shared_ptr<xbox::services::log_output> *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -164,10 +164,10 @@ vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_pt
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<xbox::services::log_output> *)0x0;
+        psVar12 = (shared_ptr<xbox::services::log_output> *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_14320f695;
     }
@@ -184,75 +184,75 @@ vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_pt
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<xbox::services::log_output> *)
+  psVar12 = (shared_ptr<xbox::services::log_output> *)
             ((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_14320f695:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<xbox::services::log_output> **)&this->field_0x8;
-  psVar15 = *(shared_ptr<xbox::services::log_output> **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  psVar13 = *(shared_ptr<xbox::services::log_output> **)this;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
-      } while ((shared_ptr<xbox::services::log_output> *)((longlong)psVar11 + lVar13) != psVar10);
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
+      } while ((shared_ptr<xbox::services::log_output> *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
-      } while ((shared_ptr<xbox::services::log_output> *)((longlong)psVar10 + lVar13) != param_1);
+      } while ((shared_ptr<xbox::services::log_output> *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
               (psVar10,psVar10,(allocator<std::shared_ptr<xbox::services::log_output>_> *)this);
     psVar10 = *(shared_ptr<xbox::services::log_output> **)&this->field_0x8;
-    psVar11 = (shared_ptr<xbox::services::log_output> *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<xbox::services::log_output> *)(puVar3 + 2);
+    _First = (shared_ptr<xbox::services::log_output> *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<xbox::services::log_output> *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
-        psVar4 = (shared_ptr<xbox::services::log_output> *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
+        psVar4 = (shared_ptr<xbox::services::log_output> *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
-            (psVar11,psVar11,(allocator<std::shared_ptr<xbox::services::log_output>_> *)this);
+            (_First,_First,(allocator<std::shared_ptr<xbox::services::log_output>_> *)this);
   if (*(shared_ptr<xbox::services::log_output> **)this !=
       (shared_ptr<xbox::services::log_output> *)0x0) {
     _Destroy_range<std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
@@ -261,20 +261,20 @@ LAB_14320f695:
                (allocator<std::shared_ptr<xbox::services::log_output>_> *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
-  *(shared_ptr<xbox::services::log_output> **)this = psVar14;
-  *(shared_ptr<xbox::services::log_output> **)&this->field_0x8 = psVar14 + uVar1;
-  *(shared_ptr<xbox::services::log_output> **)&this->field_0x10 = psVar14 + uVar6;
+  *(shared_ptr<xbox::services::log_output> **)this = psVar12;
+  *(shared_ptr<xbox::services::log_output> **)&this->field_0x8 = psVar12 + uVar1;
+  *(shared_ptr<xbox::services::log_output> **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<xbox::services::log_output> *)(*(longlong *)this + uVar8);
 }
 
@@ -306,23 +306,23 @@ void `std::
 void __thiscall
 std::allocator<std::shared_ptr<xbox::services::log_output>_>::deallocate
           (allocator<std::shared_ptr<xbox::services::log_output>_> *this,
-          shared_ptr<xbox::services::log_output> *param_1,ulong64 param_2)
+          shared_ptr<xbox::services::log_output> *_Ptr,ulong64 _Count)
 
 {
-  shared_ptr<xbox::services::log_output> *psVar1;
-  ulong64 uVar2;
+  shared_ptr<xbox::services::log_output> *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<xbox::services::log_output> **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<xbox::services::log_output> **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -331,9 +331,9 @@ std::allocator<std::shared_ptr<xbox::services::log_output>_>::deallocate
 
 void __cdecl
 std::_Destroy_range<std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
-          (shared_ptr<xbox::services::log_output> *param_1,
-          shared_ptr<xbox::services::log_output> *param_2,
-          allocator<std::shared_ptr<xbox::services::log_output>_> *param_3)
+          (shared_ptr<xbox::services::log_output> *_First,
+          shared_ptr<xbox::services::log_output> *_Last,
+          allocator<std::shared_ptr<xbox::services::log_output>_> *_Al)
 
 {
   longlong *plVar1;
@@ -342,8 +342,8 @@ std::_Destroy_range<std::allocator<std::shared_ptr<xbox::services::log_output>_>
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -409,12 +409,12 @@ void __thiscall
 std::
 vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
 ::_Destroy(vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
-           *this,shared_ptr<xbox::services::log_output> *param_1,
-          shared_ptr<xbox::services::log_output> *param_2)
+           *this,shared_ptr<xbox::services::log_output> *_First,
+          shared_ptr<xbox::services::log_output> *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
-            (param_1,param_2,(allocator<std::shared_ptr<xbox::services::log_output>_> *)this);
+            (_First,_Last,(allocator<std::shared_ptr<xbox::services::log_output>_> *)this);
   return;
 }
 

@@ -43,17 +43,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-VehicleDef * __cdecl BG_Vehicle_Register(char *param_1)
+VehicleDef * __cdecl BG_Vehicle_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_load_obj.cpp",0x233,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VEHICLE,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VEHICLE,name,1);
   return (VehicleDef *)XVar1.physicsLibrary;
 }
 
@@ -61,23 +61,24 @@ VehicleDef * __cdecl BG_Vehicle_Register(char *param_1)
 // 141087BD0  BG_Vehicle_Type_Compatible_GameProfile  (bgame/bg_vehicle_load_obj.cpp:572)
 
 bool __cdecl
-BG_Vehicle_Type_Compatible_GameProfile(VehicleType param_1,VehiclePhysicsGameProfile param_2)
+BG_Vehicle_Type_Compatible_GameProfile(VehicleType vehType,VehiclePhysicsGameProfile gameProfile)
 
 {
-  if (param_1 == VEH_TREADED) {
-    return param_2 < VEH_GAMEPROFILE_JEEP;
+  if (vehType == VEH_TREADED) {
+    return gameProfile < VEH_GAMEPROFILE_JEEP;
   }
-  if (param_1 == VEH_CAR) {
-    if ((3 < (byte)(param_2 - VEH_GAMEPROFILE_JEEP)) && (param_2 != VEH_GAMEPROFILE_TWOWHEELED)) {
+  if (vehType == VEH_CAR) {
+    if ((3 < (byte)(gameProfile - VEH_GAMEPROFILE_JEEP)) &&
+       (gameProfile != VEH_GAMEPROFILE_TWOWHEELED)) {
       return false;
     }
   }
   else {
-    if (param_1 == VEH_AIRCRAFT) {
-      return (byte)(param_2 - VEH_GAMEPROFILE_FIXEDWING) < 3;
+    if (vehType == VEH_AIRCRAFT) {
+      return (byte)(gameProfile - VEH_GAMEPROFILE_FIXEDWING) < 3;
     }
-    if (param_1 == VEH_SEACRAFT) {
-      return param_2 == VEH_GAMEPROFILE_BOAT;
+    if (vehType == VEH_SEACRAFT) {
+      return gameProfile == VEH_GAMEPROFILE_BOAT;
     }
   }
   return true;

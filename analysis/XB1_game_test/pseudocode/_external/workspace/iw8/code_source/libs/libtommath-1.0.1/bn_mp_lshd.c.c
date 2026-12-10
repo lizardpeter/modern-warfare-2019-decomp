@@ -2,7 +2,7 @@
 
 // 1437B97B0  mp_lshd  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_lshd.c:20)
 
-int __cdecl mp_lshd(mp_int *param_1,int param_2)
+int __cdecl mp_lshd(mp_int *a,int b)
 
 {
   uint uVar1;
@@ -13,19 +13,19 @@ int __cdecl mp_lshd(mp_int *param_1,int param_2)
   uint *puVar6;
   ulonglong uVar7;
   
-  lVar4 = (longlong)param_2;
-  if (0 < param_2) {
-    iVar2 = param_1->used + param_2;
-    if ((param_1->alloc < iVar2) && (iVar2 = mp_grow(param_1,iVar2), iVar2 != 0)) {
+  lVar4 = (longlong)b;
+  if (0 < b) {
+    iVar2 = a->used + b;
+    if ((a->alloc < iVar2) && (iVar2 = mp_grow(a,iVar2), iVar2 != 0)) {
       return iVar2;
     }
-    param_1->used = param_1->used + param_2;
-    iVar2 = param_1->used;
-    puVar6 = param_1->dp;
+    a->used = a->used + b;
+    iVar2 = a->used;
+    puVar6 = a->dp;
     puVar3 = puVar6 + (longlong)iVar2 + -1;
     puVar5 = puVar6 + (iVar2 - lVar4) + -1;
-    if (param_2 <= iVar2 + -1) {
-      uVar7 = (ulonglong)(((iVar2 + -1) - param_2) + 1);
+    if (b <= iVar2 + -1) {
+      uVar7 = (ulonglong)(((iVar2 + -1) - b) + 1);
       do {
         uVar1 = *puVar5;
         puVar5 = puVar5 + -1;
@@ -33,9 +33,9 @@ int __cdecl mp_lshd(mp_int *param_1,int param_2)
         puVar3 = puVar3 + -1;
         uVar7 = uVar7 - 1;
       } while (uVar7 != 0);
-      puVar6 = param_1->dp;
+      puVar6 = a->dp;
     }
-    if (0 < param_2) {
+    if (0 < b) {
       for (; lVar4 != 0; lVar4 = lVar4 + -1) {
         *puVar6 = 0;
         puVar6 = puVar6 + 1;

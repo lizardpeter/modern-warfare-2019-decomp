@@ -41,10 +41,10 @@ void * __thiscall hkImage::getDataPointer<void>(hkImage *this)
 
 // 142E076B0  toFourCc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkddsfileformat.cpp:141)
 
-uint __cdecl `anonymous_namespace'::toFourCc(Enum param_1)
+uint __cdecl `anonymous_namespace'::toFourCc(Enum format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case R32_G32_B32_A32_FLOAT:
     return 0x74;
   default:
@@ -77,66 +77,66 @@ uint __cdecl `anonymous_namespace'::toFourCc(Enum param_1)
 
 // 142E06AF0  fromFourCc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkddsfileformat.cpp:186)
 
-Enum __cdecl `anonymous_namespace'::fromFourCc(uint param_1)
+Enum __cdecl `anonymous_namespace'::fromFourCc(uint fourCc)
 
 {
-  if (param_1 < 0x32495442) {
-    if (param_1 == 0x32495441) {
+  if (fourCc < 0x32495442) {
+    if (fourCc == 0x32495441) {
       return BC5_UNSIGNED_NORMALIZED;
     }
-    if (param_1 < 0x70) {
-      if (param_1 == 0x6f) {
+    if (fourCc < 0x70) {
+      if (fourCc == 0x6f) {
         return R16_FLOAT;
       }
-      if (param_1 == 0x24) {
+      if (fourCc == 0x24) {
         return R16_G16_B16_A16_UNSIGNED_NORMALIZED;
       }
     }
-    else if (param_1 < 0x74) {
-      if (param_1 == 0x73) {
+    else if (fourCc < 0x74) {
+      if (fourCc == 0x73) {
         return R32_G32_FLOAT;
       }
-      if (param_1 == 0x70) {
+      if (fourCc == 0x70) {
         return R16_G16_FLOAT;
       }
-      if (param_1 == 0x71) {
+      if (fourCc == 0x71) {
         return R16_G16_B16_A16_FLOAT;
       }
-      if (param_1 == 0x72) {
+      if (fourCc == 0x72) {
         return R32_FLOAT;
       }
     }
     else {
-      if (param_1 == 0x74) {
+      if (fourCc == 0x74) {
         return R32_G32_B32_A32_FLOAT;
       }
-      if (param_1 == 0x31495441) {
+      if (fourCc == 0x31495441) {
         return BC4_UNSIGNED_NORMALIZED;
       }
-      if (param_1 == 0x31545844) {
+      if (fourCc == 0x31545844) {
         return BC1_UNSIGNED_NORMALIZED;
       }
     }
   }
-  else if (param_1 < 0x53344343) {
-    if (param_1 == 0x53344342) {
+  else if (fourCc < 0x53344343) {
+    if (fourCc == 0x53344342) {
       return BC4_SIGNED_NORMALIZED;
     }
-    if ((param_1 + 0xcdaba7bc & 0xfeffffff) == 0) {
+    if ((fourCc + 0xcdaba7bc & 0xfeffffff) == 0) {
       return BC2_UNSIGNED_NORMALIZED;
     }
-    if ((param_1 + 0xcbaba7bc & 0xfeffffff) == 0) {
+    if ((fourCc + 0xcbaba7bc & 0xfeffffff) == 0) {
       return BC3_UNSIGNED_NORMALIZED;
     }
   }
   else {
-    if (param_1 == 0x53354342) {
+    if (fourCc == 0x53354342) {
       return BC5_SIGNED_NORMALIZED;
     }
-    if (param_1 == 0x55344342) {
+    if (fourCc == 0x55344342) {
       return BC4_UNSIGNED_NORMALIZED;
     }
-    if (param_1 == 0x55354342) {
+    if (fourCc == 0x55354342) {
       return BC5_UNSIGNED_NORMALIZED;
     }
   }
@@ -150,7 +150,7 @@ Enum __cdecl `anonymous_namespace'::fromFourCc(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
+hkResult __cdecl readDdsInfo(ReadBuffer *buffer,hkDdsFileInfo *out_fileInfo)
 
 {
   void *pvVar1;
@@ -170,9 +170,9 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pvVar1 = (param_1->m_state).m_cur;
-  if ((longlong)(param_1->m_state).m_end - (longlong)pvVar1 < 0x80) {
-    lVar5 = hkIo::ReadBuffer::implRead(param_1,param_2,0x80);
+  pvVar1 = (buffer->m_state).m_cur;
+  if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 0x80) {
+    lVar5 = hkIo::ReadBuffer::implRead(buffer,out_fileInfo,0x80);
     if (lVar5 != 0x80) {
       if ((char)s_debugLog._padding_ == '\0') {
         return (hkResult)-0x7ffbfe00;
@@ -187,10 +187,10 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
     }
   }
   else {
-    hkMemUtil::memCpy(param_2,pvVar1,0x80);
-    (param_1->m_state).m_cur = (void *)((longlong)(param_1->m_state).m_cur + 0x80);
+    hkMemUtil::memCpy(out_fileInfo,pvVar1,0x80);
+    (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 0x80);
   }
-  if (*(int *)param_2 != 0x20534444) {
+  if (*(int *)out_fileInfo != 0x20534444) {
     if ((char)s_debugLog._padding_ == '\0') {
       return (hkResult)-0x7ffbfe00;
     }
@@ -202,9 +202,9 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
     pMVar4->m_locColumn = 0;
     goto LAB_142e07110;
   }
-  if (*(int *)&param_2->field_0x4 == 0x7c) {
-    param_2->m_pitch = (bool)((byte)(*(uint *)&param_2->field_0x8 >> 3) & 1);
-    if (*(int *)&param_2->field_0x4c != 0x20) {
+  if (*(int *)&out_fileInfo->field_0x4 == 0x7c) {
+    out_fileInfo->m_pitch = (bool)((byte)(*(uint *)&out_fileInfo->field_0x8 >> 3) & 1);
+    if (*(int *)&out_fileInfo->field_0x4c != 0x20) {
       if ((char)s_debugLog._padding_ == '\0') {
         return (hkResult)-0x7ffbfe00;
       }
@@ -219,8 +219,8 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
       pMVar4->m_locColumn = 0;
       goto LAB_142e07110;
     }
-    if ((*(uint *)&param_2->field_0x50 & 4) == 0) {
-      if ((*(uint *)&param_2->field_0x50 & 0x20043) == 0) {
+    if ((*(uint *)&out_fileInfo->field_0x50 & 4) == 0) {
+      if ((*(uint *)&out_fileInfo->field_0x50 & 0x20043) == 0) {
         if ((char)s_debugLog._padding_ == '\0') {
           return (hkResult)-0x7ffbfe00;
         }
@@ -234,9 +234,9 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
         goto LAB_142e07110;
       }
       EVar2 = hkImageFormat::fromPixelMaskAndCount
-                        (*(uint *)&param_2->field_0x5c,*(uint *)&param_2->field_0x60,
-                         *(uint *)&param_2->field_0x64,*(uint *)&param_2->field_0x68,
-                         *(uint *)&param_2->field_0x58);
+                        (*(uint *)&out_fileInfo->field_0x5c,*(uint *)&out_fileInfo->field_0x60,
+                         *(uint *)&out_fileInfo->field_0x64,*(uint *)&out_fileInfo->field_0x68,
+                         *(uint *)&out_fileInfo->field_0x58);
       if (EVar2 == INVALID) {
         if ((char)s_debugLog._padding_ == '\0') {
           return (hkResult)-0x7ffbfe00;
@@ -255,12 +255,12 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
       }
     }
     else {
-      uVar3 = *(uint *)&param_2->field_0x54;
+      uVar3 = *(uint *)&out_fileInfo->field_0x54;
       uVar6 = uVar3 >> 0x10;
       if (uVar3 == 0x30315844) {
-        pvVar1 = (param_1->m_state).m_cur;
-        if ((longlong)(param_1->m_state).m_end - (longlong)pvVar1 < 0x14) {
-          lVar5 = hkIo::ReadBuffer::implRead(param_1,local_50,0x14);
+        pvVar1 = (buffer->m_state).m_cur;
+        if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 0x14) {
+          lVar5 = hkIo::ReadBuffer::implRead(buffer,local_50,0x14);
           if (lVar5 != 0x14) {
             if ((char)s_debugLog._padding_ == '\0') {
               return (hkResult)-0x7ffbfe00;
@@ -276,7 +276,7 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
         }
         else {
           hkMemUtil::memCpy(local_50,pvVar1,0x14);
-          (param_1->m_state).m_cur = (void *)((longlong)(param_1->m_state).m_cur + 0x14);
+          (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 0x14);
         }
         EVar2 = hkImageFormat::fromDxgiFormat(local_50[0]);
         if (EVar2 == INVALID) {
@@ -317,12 +317,12 @@ hkResult __cdecl readDdsInfo(ReadBuffer *param_1,hkDdsFileInfo *param_2)
         }
       }
     }
-    param_2->m_pixelFormat = EVar2;
-    param_2->m_complex = (bool)((byte)(*(uint *)&param_2->field_0x6c >> 3) & 1);
-    uVar6 = *(uint *)&param_2->field_0x70 >> 9;
-    uVar3 = *(uint *)&param_2->field_0x70 >> 0x15;
-    param_2->m_cubeMap = (bool)((byte)uVar6 & 1);
-    param_2->m_volume = (bool)((byte)uVar3 & 1);
+    out_fileInfo->m_pixelFormat = EVar2;
+    out_fileInfo->m_complex = (bool)((byte)(*(uint *)&out_fileInfo->field_0x6c >> 3) & 1);
+    uVar6 = *(uint *)&out_fileInfo->field_0x70 >> 9;
+    uVar3 = *(uint *)&out_fileInfo->field_0x70 >> 0x15;
+    out_fileInfo->m_cubeMap = (bool)((byte)uVar6 & 1);
+    out_fileInfo->m_volume = (bool)((byte)uVar3 & 1);
     if (((uVar3 & 1) == 0) || ((uVar6 & 1) == 0)) {
       return (hkResult)0;
     }
@@ -361,7 +361,7 @@ LAB_142e07110:
 
 hkResult __thiscall
 hkDdsFileFormat::readImageHeader
-          (hkDdsFileFormat *this,ReadBufferAdapter *param_1,hkImageHeader *param_2)
+          (hkDdsFileFormat *this,ReadBufferAdapter *stream,hkImageHeader *out_header)
 
 {
   uint uVar1;
@@ -386,10 +386,10 @@ hkDdsFileFormat::readImageHeader
   local_118.m_state.m_offsetAtStart = 0;
   local_118.m_attached.m_bool = '\0';
   local_118.m_impl.m_object = (ReadBufferImpl *)0x0;
-  hkIo::ReadBuffer::attach(&local_118,(ReadBufferAdapter *)param_2);
+  hkIo::ReadBuffer::attach(&local_118,(ReadBufferAdapter *)out_header);
   hVar4 = readDdsInfo(&local_118,&local_b8);
   if (hVar4.m_code < 0) {
-    *(undefined4 *)&(param_1->m_impl).m_object = 0x80040200;
+    *(undefined4 *)&(stream->m_impl).m_object = 0x80040200;
   }
   else {
     phVar5 = hkImageHeader::hkImageHeader(&local_d8);
@@ -418,10 +418,10 @@ hkDdsFileFormat::readImageHeader
     else {
       in_R9[1] = 6;
     }
-    *(undefined4 *)&(param_1->m_impl).m_object = 0;
+    *(undefined4 *)&(stream->m_impl).m_object = 0;
   }
   hkIo::ReadBuffer::~ReadBuffer(&local_118);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)stream;
 }
 
 
@@ -432,16 +432,16 @@ hkDdsFileFormat::readImageHeader
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkDdsFileFormat::readImage(hkDdsFileFormat *this,ReadBufferAdapter *param_1,hkImage *param_2)
+hkDdsFileFormat::readImage(hkDdsFileFormat *this,ReadBufferAdapter *stream,hkImage *image)
 
 {
   undefined1 auVar1 [16];
   hkResult hVar2;
   uint uVar3;
   Message *pMVar4;
-  void *pvVar5;
+  void *buf;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   hkImage *in_R9;
   undefined1 auStack_188 [32];
   hkImageHeader local_168;
@@ -460,7 +460,7 @@ hkDdsFileFormat::readImage(hkDdsFileFormat *this,ReadBufferAdapter *param_1,hkIm
   local_148.m_state.m_offsetAtStart = 0;
   local_148.m_attached.m_bool = '\0';
   local_148.m_impl.m_object = (ReadBufferImpl *)0x0;
-  hkIo::ReadBuffer::attach(&local_148,(ReadBufferAdapter *)param_2);
+  hkIo::ReadBuffer::attach(&local_148,(ReadBufferAdapter *)image);
   hVar2 = readDdsInfo(&local_148,&local_c8);
   if (-1 < hVar2.m_code) {
     hkImageHeader::hkImageHeader(&local_168);
@@ -495,18 +495,18 @@ hkDdsFileFormat::readImage(hkDdsFileFormat *this,ReadBufferAdapter *param_1,hkIm
       }
     }
     uVar3 = *(uint *)&(in_R9->m_data).field_0x8;
-    uVar7 = (ulonglong)uVar3;
-    pvVar5 = hkImage::getDataPointer<void>(in_R9);
-    if ((longlong)local_148.m_state.m_end - (longlong)local_148.m_state.m_cur < (longlong)uVar7) {
-      uVar6 = hkIo::ReadBuffer::implRead(&local_148,pvVar5,(ulonglong)uVar3);
+    uVar6 = (ulonglong)uVar3;
+    buf = hkImage::getDataPointer<void>(in_R9);
+    if ((longlong)local_148.m_state.m_end - (longlong)local_148.m_state.m_cur < (longlong)uVar6) {
+      uVar5 = hkIo::ReadBuffer::implRead(&local_148,buf,(ulonglong)uVar3);
     }
     else {
-      hkMemUtil::memCpy(pvVar5,local_148.m_state.m_cur,(ulonglong)uVar3);
-      local_148.m_state.m_cur = (void *)((longlong)local_148.m_state.m_cur + uVar7);
-      uVar6 = (ulonglong)uVar3;
+      hkMemUtil::memCpy(buf,local_148.m_state.m_cur,(ulonglong)uVar3);
+      local_148.m_state.m_cur = (void *)((longlong)local_148.m_state.m_cur + uVar6);
+      uVar5 = (ulonglong)uVar3;
     }
-    if (uVar6 == uVar7) {
-      *(undefined4 *)&(param_1->m_impl).m_object = 0;
+    if (uVar5 == uVar6) {
+      *(undefined4 *)&(stream->m_impl).m_object = 0;
       goto LAB_142e073eb;
     }
     if ((char)::s_debugLog._padding_ != '\0') {
@@ -523,23 +523,23 @@ LAB_142e073dc:
     }
   }
 LAB_142e073e5:
-  *(undefined4 *)&(param_1->m_impl).m_object = 0x80040200;
+  *(undefined4 *)&(stream->m_impl).m_object = 0x80040200;
 LAB_142e073eb:
   hkIo::ReadBuffer::~ReadBuffer(&local_148);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)stream;
 }
 
 
 // 142E08010  writeImage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkddsfileformat.cpp:427)
 
 hkResult __thiscall
-hkDdsFileFormat::writeImage(hkDdsFileFormat *this,WriteBufferAdapter *param_1,hkImage *param_2)
+hkDdsFileFormat::writeImage(hkDdsFileFormat *this,WriteBufferAdapter *stream,hkImage *image)
 
 {
   bool in_R9B;
   
-  writeImage(this,param_1,param_2,in_R9B);
-  return (hkResult)(int)param_1;
+  writeImage(this,stream,image,in_R9B);
+  return (hkResult)(int)stream;
 }
 
 
@@ -551,32 +551,32 @@ hkDdsFileFormat::writeImage(hkDdsFileFormat *this,WriteBufferAdapter *param_1,hk
 
 hkResult __thiscall
 hkDdsFileFormat::writeImage
-          (hkDdsFileFormat *this,WriteBufferAdapter *param_1,hkImage *param_2,bool param_3)
+          (hkDdsFileFormat *this,WriteBufferAdapter *stream,hkImage *image,bool forceDxt10)
 
 {
   void *pvVar1;
   uint uVar2;
-  Enum EVar3;
-  uint uVar4;
-  undefined8 uVar5;
-  bool bVar6;
+  Enum format;
+  uint uVar3;
+  undefined8 dst;
+  bool bVar4;
+  uint uVar5;
+  uint uVar6;
   uint uVar7;
   uint uVar8;
   uint uVar9;
   uint uVar10;
-  uint uVar11;
-  uint uVar12;
-  Enum EVar13;
-  Message *pMVar14;
-  long64 lVar15;
-  void *pvVar16;
-  ulonglong uVar17;
-  uint uVar18;
-  uint uVar19;
+  Enum EVar11;
+  Message *pMVar12;
+  long64 lVar13;
+  void *p;
+  ulonglong n;
+  uint uVar14;
+  uint uVar15;
   undefined7 in_register_00000089;
   hkImage *this_00;
-  char cVar20;
-  uint uVar21;
+  char cVar16;
+  uint uVar17;
   char in_stack_00000028;
   undefined1 auStackY_1b8 [32];
   uint local_158;
@@ -606,152 +606,152 @@ hkDdsFileFormat::writeImage
   uint local_58;
   ulonglong local_48;
   
-  this_00 = (hkImage *)CONCAT71(in_register_00000089,param_3);
+  this_00 = (hkImage *)CONCAT71(in_register_00000089,forceDxt10);
   local_48 = __security_cookie ^ (ulonglong)auStackY_1b8;
   hkIo::Detail::WriteBufferState::WriteBufferState((WriteBufferState *)local_108);
   local_108._48_16_ = (undefined1  [16])0x0;
-  hkIo::WriteBuffer::attach((WriteBuffer *)local_108,(WriteBufferAdapter *)param_2);
-  uVar7 = (uint)this_00->_padding_;
+  hkIo::WriteBuffer::attach((WriteBuffer *)local_108,(WriteBufferAdapter *)image);
+  uVar5 = (uint)this_00->_padding_;
   uVar2 = *(uint *)((longlong)&this_00->_padding_ + 4);
-  EVar3 = (Enum)this_00->_padding_;
+  format = (Enum)this_00->_padding_;
   local_b8 = 1;
   if (1 < *(uint *)((longlong)&this_00->_padding_ + 4)) {
     local_b8 = *(undefined4 *)((longlong)&this_00->_padding_ + 4);
   }
-  uVar4 = (uint)this_00->_padding_;
-  uVar18 = 1;
+  uVar3 = (uint)this_00->_padding_;
+  uVar14 = 1;
   if (1 < (uint)this_00->_padding_) {
-    uVar18 = (uint)this_00->_padding_;
+    uVar14 = (uint)this_00->_padding_;
   }
-  uVar21 = 1;
+  uVar17 = 1;
   if (1 < *(uint *)((longlong)&this_00->_padding_ + 4)) {
-    uVar21 = *(uint *)((longlong)&this_00->_padding_ + 4);
+    uVar17 = *(uint *)((longlong)&this_00->_padding_ + 4);
   }
   hkString::memSet(&local_c8,0,0x80);
   hkString::memSet(&local_158,0,0x14);
-  if (1 < uVar7) {
-    local_ac = uVar7;
+  if (1 < uVar5) {
+    local_ac = uVar5;
   }
-  uVar19 = 0x21007;
-  if (uVar7 < 2) {
-    uVar19 = 0x1007;
+  uVar15 = 0x21007;
+  if (uVar5 < 2) {
+    uVar15 = 0x1007;
   }
   local_c8 = 0x20534444;
   local_c4 = 0x7c;
-  local_bc = uVar18;
-  if (uVar21 < 2) {
+  local_bc = uVar14;
+  if (uVar17 < 2) {
 LAB_142e07991:
-    bVar6 = hkImageFormat::isCompressed((Enum)this_00->_padding_);
-    uVar8 = 0;
-    if (bVar6) {
+    bVar4 = hkImageFormat::isCompressed((Enum)this_00->_padding_);
+    uVar6 = 0;
+    if (bVar4) {
       local_b4 = 0;
-      uVar9 = 0x80000;
+      uVar7 = 0x80000;
     }
     else {
-      uVar9 = 1;
+      uVar7 = 1;
       if (1 < *(uint *)((longlong)&this_00->_padding_ + 4)) {
-        uVar9 = *(uint *)((longlong)&this_00->_padding_ + 4);
+        uVar7 = *(uint *)((longlong)&this_00->_padding_ + 4);
       }
-      local_b4 = hkImageFormat::getRowPitch((Enum)this_00->_padding_,uVar9);
-      uVar9 = 8;
+      local_b4 = hkImageFormat::getRowPitch((Enum)this_00->_padding_,uVar7);
+      uVar7 = 8;
     }
-    uVar10 = 0x1000;
+    uVar8 = 0x1000;
     if (uVar2 < 2) {
 LAB_142e07a91:
-      cVar20 = '\x01';
-      if (uVar4 < 2) {
-        cVar20 = in_stack_00000028;
+      cVar16 = '\x01';
+      if (uVar3 < 2) {
+        cVar16 = in_stack_00000028;
       }
       local_7c = 0x20;
-      uVar11 = uVar10 | 8;
-      if (uVar4 < 2) {
-        uVar11 = uVar10;
+      uVar9 = uVar8 | 8;
+      if (uVar3 < 2) {
+        uVar9 = uVar8;
       }
-      uVar10 = uVar11 | 8;
-      if (uVar21 < 2) {
-        uVar10 = uVar11;
+      uVar8 = uVar9 | 8;
+      if (uVar17 < 2) {
+        uVar8 = uVar9;
       }
-      local_5c = uVar10 | 0x400008;
-      if (uVar7 < 2) {
-        local_5c = uVar10;
+      local_5c = uVar8 | 0x400008;
+      if (uVar5 < 2) {
+        local_5c = uVar8;
       }
-      local_58 = uVar8 | 0x200000;
-      if (uVar21 < 2) {
-        local_58 = uVar8;
+      local_58 = uVar6 | 0x200000;
+      if (uVar17 < 2) {
+        local_58 = uVar6;
       }
-      local_c0 = uVar9 | uVar19;
-      uVar7 = hkImageFormat::getChannelMask(EVar3,R);
-      uVar19 = hkImageFormat::getChannelMask(EVar3,G);
-      uVar8 = hkImageFormat::getChannelMask(EVar3,B);
-      uVar9 = hkImageFormat::getChannelMask(EVar3,A);
-      uVar10 = hkImageFormat::getBitsPerPixel(EVar3);
-      uVar11 = `anonymous_namespace'::toFourCc(EVar3);
-      uVar12 = hkImageFormat::toDxgiFormat(EVar3);
-      if (cVar20 == '\0') {
-        if ((((uVar9 == 0 && uVar8 == 0) && uVar19 == 0) && uVar7 == 0) ||
-           (EVar13 = hkImageFormat::fromPixelMaskAndCount(uVar7,uVar19,uVar8,uVar9,uVar10),
-           EVar3 != EVar13)) {
-          if (uVar11 == 0) {
-            cVar20 = '\x01';
+      local_c0 = uVar7 | uVar15;
+      uVar5 = hkImageFormat::getChannelMask(format,R);
+      uVar15 = hkImageFormat::getChannelMask(format,G);
+      uVar6 = hkImageFormat::getChannelMask(format,B);
+      uVar7 = hkImageFormat::getChannelMask(format,A);
+      uVar8 = hkImageFormat::getBitsPerPixel(format);
+      uVar9 = `anonymous_namespace'::toFourCc(format);
+      uVar10 = hkImageFormat::toDxgiFormat(format);
+      if (cVar16 == '\0') {
+        if ((((uVar7 == 0 && uVar6 == 0) && uVar15 == 0) && uVar5 == 0) ||
+           (EVar11 = hkImageFormat::fromPixelMaskAndCount(uVar5,uVar15,uVar6,uVar7,uVar8),
+           format != EVar11)) {
+          if (uVar9 == 0) {
+            cVar16 = '\x01';
             goto LAB_142e07bd9;
           }
           local_78 = 4;
-          cVar20 = '\0';
-          local_74 = uVar11;
+          cVar16 = '\0';
+          local_74 = uVar9;
         }
         else {
-          cVar20 = '\0';
+          cVar16 = '\0';
           local_78 = 0x41;
-          local_70 = uVar10;
-          local_6c = uVar7;
-          local_68 = uVar19;
-          local_64 = uVar8;
-          local_60 = uVar9;
+          local_70 = uVar8;
+          local_6c = uVar5;
+          local_68 = uVar15;
+          local_64 = uVar6;
+          local_60 = uVar7;
         }
       }
       else {
 LAB_142e07bd9:
-        if (uVar12 == 0) {
+        if (uVar10 == 0) {
           if ((char)::s_debugLog._padding_ != '\0') {
-            hkImageFormat::getName(EVar3);
+            hkImageFormat::getName(format);
             hkLog::Message::Message(&local_140,(Origin *)&::s_debugLog,Error);
-            pMVar14 = hkLog::Message::setText
+            pMVar12 = hkLog::Message::setText
                                 (&local_140,
                                  "The image needs to be written as a DXT10 file, but no matching DXGI format was found for \'{}\'."
                                  ,(VarArgsTypeArray<0> *)
                                   &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::typesArray)
             ;
-            pMVar14->m_locLine = 0x249;
-            pMVar14->m_locColumn = 0;
+            pMVar12->m_locLine = 0x249;
+            pMVar12->m_locColumn = 0;
             goto LAB_142e07e26;
           }
           goto LAB_142e07e3b;
         }
         local_74 = 0x30315844;
         local_78 = 4;
-        if (uVar21 < 2) {
-          local_154 = (1 < uVar18) + 2;
+        if (uVar17 < 2) {
+          local_154 = (1 < uVar14) + 2;
         }
         else {
           local_154 = 4;
         }
         local_148 = 0;
-        local_158 = uVar12;
-        local_14c = uVar4;
+        local_158 = uVar10;
+        local_14c = uVar3;
         if (1 < uVar2) {
           local_150 = 4;
         }
       }
       if ((ulonglong)local_108._8_8_ < (void *)(local_108._0_8_ + 0x80)) {
-        lVar15 = hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_108,&local_c8,0x80);
-        if (lVar15 != 0x80) {
+        lVar13 = hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_108,&local_c8,0x80);
+        if (lVar13 != 0x80) {
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_140,(Origin *)&::s_debugLog,Error);
-            pMVar14 = hkLog::Message::setText
+            pMVar12 = hkLog::Message::setText
                                 (&local_140,"Failed to write image header.",
                                  &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-            pMVar14->m_locLine = 0x26d;
-            pMVar14->m_locColumn = 0;
+            pMVar12->m_locLine = 0x26d;
+            pMVar12->m_locColumn = 0;
             goto LAB_142e07e26;
           }
           goto LAB_142e07e3b;
@@ -761,18 +761,18 @@ LAB_142e07bd9:
         hkMemUtil::memCpy((void *)local_108._0_8_,&local_c8,0x80);
         local_108._0_8_ = (void *)(local_108._0_8_ + 0x80);
       }
-      if (cVar20 != '\0') {
+      if (cVar16 != '\0') {
         pvVar1 = (void *)(local_108._0_8_ + 0x14);
         if ((ulonglong)local_108._8_8_ < pvVar1) {
-          lVar15 = hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_108,&local_158,0x14);
-          if (lVar15 != 0x14) {
+          lVar13 = hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_108,&local_158,0x14);
+          if (lVar13 != 0x14) {
             if ((char)::s_debugLog._padding_ != '\0') {
               hkLog::Message::Message(&local_140,(Origin *)&::s_debugLog,Error);
-              pMVar14 = hkLog::Message::setText
+              pMVar12 = hkLog::Message::setText
                                   (&local_140,"Failed to write image DX10 header.",
                                    &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-              pMVar14->m_locLine = 0x275;
-              pMVar14->m_locColumn = 0;
+              pMVar12->m_locLine = 0x275;
+              pMVar12->m_locColumn = 0;
               goto LAB_142e07e26;
             }
             goto LAB_142e07e3b;
@@ -783,85 +783,85 @@ LAB_142e07bd9:
           local_108._0_8_ = pvVar1;
         }
       }
-      uVar5 = local_108._0_8_;
-      uVar17 = (ulonglong)*(uint *)&(this_00->m_data).field_0x8;
-      pvVar16 = hkImage::getDataPointer<void>(this_00);
-      pvVar1 = (void *)(uVar5 + uVar17);
+      dst = local_108._0_8_;
+      n = (ulonglong)*(uint *)&(this_00->m_data).field_0x8;
+      p = hkImage::getDataPointer<void>(this_00);
+      pvVar1 = (void *)(dst + n);
       if ((ulonglong)local_108._8_8_ < pvVar1) {
-        uVar17 = hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_108,pvVar16,uVar17);
+        n = hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_108,p,n);
       }
       else {
-        hkMemUtil::memCpy((void *)uVar5,pvVar16,uVar17);
+        hkMemUtil::memCpy((void *)dst,p,n);
         local_108._0_8_ = pvVar1;
       }
-      if (uVar17 == *(uint *)&(this_00->m_data).field_0x8) {
-        *(undefined4 *)&(param_1->m_impl).m_ptr = 0;
+      if (n == *(uint *)&(this_00->m_data).field_0x8) {
+        *(undefined4 *)&(stream->m_impl).m_ptr = 0;
         goto LAB_142e07e49;
       }
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_140,(Origin *)&::s_debugLog,Error);
-        pMVar14 = hkLog::Message::setText
+        pMVar12 = hkLog::Message::setText
                             (&local_140,"Failed to write image data.",
                              &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar14->m_locLine = 0x27c;
-        pMVar14->m_locColumn = 0;
+        pMVar12->m_locLine = 0x27c;
+        pMVar12->m_locColumn = 0;
 LAB_142e07e26:
-        pMVar14->m_locFilename = "FileFormats\\hkDdsFileFormat.cpp";
+        pMVar12->m_locFilename = "FileFormats\\hkDdsFileFormat.cpp";
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_140);
       }
     }
     else if (uVar2 == 6) {
-      if (uVar21 < 2) {
-        uVar10 = 0x1008;
-        uVar8 = 0xfe00;
+      if (uVar17 < 2) {
+        uVar8 = 0x1008;
+        uVar6 = 0xfe00;
         goto LAB_142e07a91;
       }
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_140,(Origin *)&::s_debugLog,Error);
-        pMVar14 = hkLog::Message::setText
+        pMVar12 = hkLog::Message::setText
                             (&local_140,
                              "The image is both a cubemap and volume texture. This is not supported."
                              ,&hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar14->m_locLine = 0x1fc;
-        pMVar14->m_locColumn = 0;
+        pMVar12->m_locLine = 0x1fc;
+        pMVar12->m_locColumn = 0;
         goto LAB_142e07e26;
       }
     }
     else if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_140,(Origin *)&::s_debugLog,Error);
-      pMVar14 = hkLog::Message::setText
+      pMVar12 = hkLog::Message::setText
                           (&local_140,
                            "The image is a cubemap, but has {} faces instead of the expected 6.",
                            (VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,unsigned_int>::typesArray);
-      pMVar14->m_locLine = 0x1f6;
-      pMVar14->m_locColumn = 0;
+      pMVar12->m_locLine = 0x1f6;
+      pMVar12->m_locColumn = 0;
       goto LAB_142e07e26;
     }
   }
   else {
-    if (uVar4 < 2) {
-      uVar19 = uVar19 | 0x800000;
-      local_b0 = uVar21;
+    if (uVar3 < 2) {
+      uVar15 = uVar15 | 0x800000;
+      local_b0 = uVar17;
       goto LAB_142e07991;
     }
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_140,(Origin *)&::s_debugLog,Error);
-      pMVar14 = hkLog::Message::setText
+      pMVar12 = hkLog::Message::setText
                           (&local_140,
                            "The image is both an array and volume texture. This is not supported.",
                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar14->m_locLine = 0x1dc;
-      pMVar14->m_locColumn = 0;
+      pMVar12->m_locLine = 0x1dc;
+      pMVar12->m_locColumn = 0;
       goto LAB_142e07e26;
     }
   }
 LAB_142e07e3b:
-  *(undefined4 *)&(param_1->m_impl).m_ptr = 0x80040200;
+  *(undefined4 *)&(stream->m_impl).m_ptr = 0x80040200;
 LAB_142e07e49:
   hkIo::WriteBuffer::~WriteBuffer((WriteBuffer *)local_108);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)stream;
 }
 
 

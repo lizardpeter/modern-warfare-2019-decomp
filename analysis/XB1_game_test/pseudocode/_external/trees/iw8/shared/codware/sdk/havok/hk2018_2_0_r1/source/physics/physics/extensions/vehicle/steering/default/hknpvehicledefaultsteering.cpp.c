@@ -26,44 +26,43 @@ hknpVehicleDefaultSteering::hknpVehicleDefaultSteering(hknpVehicleDefaultSteerin
 
 void __thiscall
 hknpVehicleDefaultSteering::calcMainSteeringAngle
-          (hknpVehicleDefaultSteering *this,float param_1,hknpVehicleInstance *param_2,
-          FilteredDriverInputOutput *param_3,SteeringAnglesOutput *param_4)
+          (hknpVehicleDefaultSteering *this,float deltaTime,hknpVehicleInstance *vehicle,
+          FilteredDriverInputOutput *filteredInfoOutput,SteeringAnglesOutput *steeringOutput)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  hkMatrix3Impl<float> *phVar3;
-  longlong lVar4;
-  undefined1 auVar5 [16];
-  float fVar6;
+  hkMatrix3Impl<float> *a;
+  longlong lVar3;
+  undefined1 auVar4 [16];
+  float fVar5;
   undefined1 auStack_48 [32];
   __m128 local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  fVar6 = param_3->m_steeringWheelInput * this->m_maxSteeringAngle;
-  param_4->m_mainSteeringAngle = fVar6;
-  param_4->m_mainSteeringAngleAssumingNoReduction = fVar6;
-  phVar3 = (hkMatrix3Impl<float> *)
-           (**(code **)((longlong)*param_2->m_world + 0x68))
-                     (param_2->m_world,(int)param_2->_padding_);
+  fVar5 = filteredInfoOutput->m_steeringWheelInput * this->m_maxSteeringAngle;
+  steeringOutput->m_mainSteeringAngle = fVar5;
+  steeringOutput->m_mainSteeringAngleAssumingNoReduction = fVar5;
+  a = (hkMatrix3Impl<float> *)
+      (**(code **)((longlong)*vehicle->m_world + 0x68))(vehicle->m_world,(int)vehicle->_padding_);
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_28,phVar3,
-             (hkVector4f *)&(param_2->m_data->m_chassisOrientation).field_0x10);
-  lVar4 = (**(code **)((longlong)*param_2->m_world + 0x68))
-                    (param_2->m_world,(int)param_2->_padding_);
-  lVar4 = (**(code **)((longlong)*param_2->m_world + 200))
-                    (param_2->m_world,*(undefined4 *)(lVar4 + 0x40));
-  auVar1 = vdpps_avx(*(undefined1 (*) [16])(lVar4 + 0x40),(undefined1  [16])local_28,0x7f);
+            ((hkVector4f *)&local_28,a,
+             (hkVector4f *)&(vehicle->m_data->m_chassisOrientation).field_0x10);
+  lVar3 = (**(code **)((longlong)*vehicle->m_world + 0x68))
+                    (vehicle->m_world,(int)vehicle->_padding_);
+  lVar3 = (**(code **)((longlong)*vehicle->m_world + 200))
+                    (vehicle->m_world,*(undefined4 *)(lVar3 + 0x40));
+  auVar1 = vdpps_avx(*(undefined1 (*) [16])(lVar3 + 0x40),(undefined1  [16])local_28,0x7f);
   if (this->m_maxSpeedFullSteeringAngle < auVar1._0_4_) {
     auVar2 = vrcpps_avx(auVar1);
-    auVar5._0_4_ = auVar1._0_4_ * auVar2._0_4_;
-    auVar5._4_4_ = auVar1._4_4_ * auVar2._4_4_;
-    auVar5._8_4_ = auVar1._8_4_ * auVar2._8_4_;
-    auVar5._12_4_ = auVar1._12_4_ * auVar2._12_4_;
-    auVar1 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar5);
-    fVar6 = auVar1._0_4_ * auVar2._0_4_ * this->m_maxSpeedFullSteeringAngle;
-    param_4->m_mainSteeringAngle = fVar6 * fVar6 * param_4->m_mainSteeringAngle;
+    auVar4._0_4_ = auVar1._0_4_ * auVar2._0_4_;
+    auVar4._4_4_ = auVar1._4_4_ * auVar2._4_4_;
+    auVar4._8_4_ = auVar1._8_4_ * auVar2._8_4_;
+    auVar4._12_4_ = auVar1._12_4_ * auVar2._12_4_;
+    auVar1 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar4);
+    fVar5 = auVar1._0_4_ * auVar2._0_4_ * this->m_maxSpeedFullSteeringAngle;
+    steeringOutput->m_mainSteeringAngle = fVar5 * fVar5 * steeringOutput->m_mainSteeringAngle;
   }
   return;
 }
@@ -73,8 +72,8 @@ hknpVehicleDefaultSteering::calcMainSteeringAngle
 
 void __thiscall
 hknpVehicleDefaultSteering::calcSteering
-          (hknpVehicleDefaultSteering *this,float param_1,hknpVehicleInstance *param_2,
-          FilteredDriverInputOutput *param_3,SteeringAnglesOutput *param_4)
+          (hknpVehicleDefaultSteering *this,float deltaTime,hknpVehicleInstance *vehicle,
+          FilteredDriverInputOutput *filteredInfoOutput,SteeringAnglesOutput *steeringOutput)
 
 {
   longlong lVar1;
@@ -86,11 +85,11 @@ hknpVehicleDefaultSteering::calcSteering
     lVar1 = 0;
     do {
       if (*(char *)(lVar1 + *(longlong *)&this->m_doesWheelSteer) == '\0') {
-        *(undefined4 *)((param_4->m_wheelsSteeringAngle)._padding_ + lVar1 * 4) = 0;
+        *(undefined4 *)((steeringOutput->m_wheelsSteeringAngle)._padding_ + lVar1 * 4) = 0;
       }
       else {
-        *(float *)((param_4->m_wheelsSteeringAngle)._padding_ + lVar1 * 4) =
-             param_4->m_mainSteeringAngle;
+        *(float *)((steeringOutput->m_wheelsSteeringAngle)._padding_ + lVar1 * 4) =
+             steeringOutput->m_mainSteeringAngle;
       }
       iVar2 = iVar2 + 1;
       lVar1 = lVar1 + 1;

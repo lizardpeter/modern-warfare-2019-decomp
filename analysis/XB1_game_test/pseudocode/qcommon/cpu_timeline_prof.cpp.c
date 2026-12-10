@@ -4,26 +4,26 @@
 
 /* WARNING: Removing unreachable block (ram,0x000140f7aeea) */
 
-int __thiscall CPUTimelineProfiler::Samples::Init(Samples *this,uchar *param_1,int param_2)
+int __thiscall CPUTimelineProfiler::Samples::Init(Samples *this,uchar *memory,int numSamples)
 
 {
-  this->m_numSamples = param_2;
-  this->m_base = (SampleBase *)param_1;
-  this->m_cpuStats = (SampleCPUStats *)(param_1 + param_2 * 0x20);
-  this->m_name = (char (*) [32])(param_1 + param_2 * 0x40);
-  return param_2 * 0x60;
+  this->m_numSamples = numSamples;
+  this->m_base = (SampleBase *)memory;
+  this->m_cpuStats = (SampleCPUStats *)(memory + numSamples * 0x20);
+  this->m_name = (char (*) [32])(memory + numSamples * 0x40);
+  return numSamples * 0x60;
 }
 
 
 // 140F7AE40  Init  (qcommon/cpu_timeline_prof.cpp:287)
 
-int __thiscall CPUTimelineProfiler::Events::Init(Events *this,uchar *param_1,int param_2)
+int __thiscall CPUTimelineProfiler::Events::Init(Events *this,uchar *memory,int numEvents)
 
 {
-  this->m_numEvents = param_2;
-  this->m_name = (char (*) [32])(param_1 + param_2 * 0x10);
-  this->m_base = (EventBase *)param_1;
-  return param_2 * 0x30;
+  this->m_numEvents = numEvents;
+  this->m_name = (char (*) [32])(memory + numEvents * 0x10);
+  this->m_base = (EventBase *)memory;
+  return numEvents * 0x30;
 }
 
 
@@ -31,7 +31,7 @@ int __thiscall CPUTimelineProfiler::Events::Init(Events *this,uchar *param_1,int
 
 /* WARNING: Removing unreachable block (ram,0x000140f7abbe) */
 
-void __thiscall CPUTimelineProfiler::Init(CPUTimelineProfiler *this,char *param_1)
+void __thiscall CPUTimelineProfiler::Init(CPUTimelineProfiler *this,char *cmdLine)
 
 {
   uint uVar1;
@@ -104,8 +104,8 @@ void __thiscall CPUTimelineProfiler::Init(CPUTimelineProfiler *this,char *param_
   this->m_frameWritePtr = 0;
   this->m_frameReadPtr = 0;
   uVar5 = Mem_Paged_GetDevMemorySize();
-  if (((param_1 == (char *)0x0) ||
-      (pcVar6 = I_stristr(param_1,"useCpuProfiler"), pcVar6 == (char *)0x0)) && (uVar5 < 0x30000000)
+  if (((cmdLine == (char *)0x0) ||
+      (pcVar6 = I_stristr(cmdLine,"useCpuProfiler"), pcVar6 == (char *)0x0)) && (uVar5 < 0x30000000)
      ) {
     this->m_enabled = false;
   }
@@ -187,21 +187,21 @@ void __thiscall CPUTimelineProfiler::Shutdown(CPUTimelineProfiler *this)
 // 140F7A300  EnableCPUStatsCounters  (qcommon/cpu_timeline_prof.cpp:383)
 
 void __thiscall
-CPUTimelineProfiler::EnableCPUStatsCounters(CPUTimelineProfiler *this,CPUStatsSet param_1)
+CPUTimelineProfiler::EnableCPUStatsCounters(CPUTimelineProfiler *this,CPUStatsSet counterSet)
 
 {
   undefined4 uVar1;
   undefined8 uVar2;
   
-  if (param_1 == CPU_STATS_DISABLED) {
+  if (counterSet == CPU_STATS_DISABLED) {
     return;
   }
-  if (param_1 == CPU_STATS_DCACHE) {
+  if (counterSet == CPU_STATS_DCACHE) {
     uVar2 = 3;
     uVar1 = 2;
   }
   else {
-    if (param_1 != CPU_STATS_ICACHE) goto LAB_140f7a337;
+    if (counterSet != CPU_STATS_ICACHE) goto LAB_140f7a337;
     uVar2 = 10;
     uVar1 = 9;
   }
@@ -226,25 +226,25 @@ void __thiscall CPUTimelineProfiler::DisableCPUStatsCounters(CPUTimelineProfiler
 
 void __cdecl
 CPUTimelineProfiler::GetStatsFromCounter
-          (SampleCPUStats *param_1,CPUStatsSet param_2,ulong64 *param_3,ulong64 *param_4,
-          ulong64 *param_5)
+          (SampleCPUStats *stats,CPUStatsSet statsSet,ulong64 *cacheAccesses,ulong64 *l2CacheMisses,
+          ulong64 *instructionsRetired)
 
 {
-  if (param_2 == CPU_STATS_DCACHE) {
-    *param_4 = param_1->m_counters[1];
-    *param_3 = param_1->m_counters[0];
-    *param_5 = param_1->m_counters[3];
+  if (statsSet == CPU_STATS_DCACHE) {
+    *l2CacheMisses = stats->m_counters[1];
+    *cacheAccesses = stats->m_counters[0];
+    *instructionsRetired = stats->m_counters[3];
     return;
   }
-  if (param_2 == CPU_STATS_ICACHE) {
-    *param_3 = param_1->m_counters[1] + param_1->m_counters[0];
-    *param_4 = param_1->m_counters[0];
-    *param_5 = param_1->m_counters[3];
+  if (statsSet == CPU_STATS_ICACHE) {
+    *cacheAccesses = stats->m_counters[1] + stats->m_counters[0];
+    *l2CacheMisses = stats->m_counters[0];
+    *instructionsRetired = stats->m_counters[3];
     return;
   }
-  *param_3 = 0;
-  *param_4 = 0;
-  *param_5 = 0;
+  *cacheAccesses = 0;
+  *l2CacheMisses = 0;
+  *instructionsRetired = 0;
   return;
 }
 
@@ -262,15 +262,16 @@ int __thiscall CPUTimelineProfiler::GetNumBufferedFrames(CPUTimelineProfiler *th
 
 void __thiscall
 CPUTimelineProfiler::GetBufferedFrameRange
-          (CPUTimelineProfiler *this,int param_1,ulong64 *param_2,ulong64 *param_3,bool *param_4)
+          (CPUTimelineProfiler *this,int bufferedFrame,ulong64 *frameStart,ulong64 *frameEnd,
+          bool *breakpointTriggered)
 
 {
   uint uVar1;
   
-  uVar1 = this->m_frameReadPtr + param_1 & 7;
-  *param_2 = this->m_frames[uVar1].m_startTime;
-  *param_3 = this->m_frames[uVar1].m_endTime;
-  *param_4 = this->m_frames[uVar1].m_breakpointTriggered != 0;
+  uVar1 = this->m_frameReadPtr + bufferedFrame & 7;
+  *frameStart = this->m_frames[uVar1].m_startTime;
+  *frameEnd = this->m_frames[uVar1].m_endTime;
+  *breakpointTriggered = this->m_frames[uVar1].m_breakpointTriggered != 0;
   return;
 }
 
@@ -279,87 +280,88 @@ CPUTimelineProfiler::GetBufferedFrameRange
 
 int __thiscall
 CPUTimelineProfiler::GetSamplesForTimeRange
-          (CPUTimelineProfiler *this,ulong64 param_1,ulong64 param_2,Samples *param_3,int param_4,
-          bool *param_5)
+          (CPUTimelineProfiler *this,ulong64 startTime,ulong64 endTime,Samples *samples,
+          int maxEvents,bool *threadAllocatorOOMStatus)
 
 {
   int iVar1;
   uint uVar2;
   longlong lVar3;
   int iVar4;
-  uint uVar5;
+  uint firstSample;
   SampleAllocator *this_00;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  int iVar8;
-  longlong lVar9;
+  int destShift;
+  longlong lVar7;
   
   this_00 = &this->m_threadData[0].m_sampleAllocator;
-  iVar8 = 0;
-  lVar9 = 0;
+  destShift = 0;
+  lVar7 = 0;
   do {
-    if (param_5 != (bool *)0x0) {
-      param_5[lVar9] = (bool)this_00->field_0x18;
+    if (threadAllocatorOOMStatus != (bool *)0x0) {
+      threadAllocatorOOMStatus[lVar7] = (bool)this_00->field_0x18;
     }
-    uVar6 = *(int *)&this_00->field_0x8 - *(int *)&this_00->field_0xc;
+    uVar5 = *(int *)&this_00->field_0x8 - *(int *)&this_00->field_0xc;
     Sys_ProfBeginNamedEvent(0xff4169e1,"prof begin iter");
-    uVar5 = 0;
-    if (0 < (int)uVar6) {
-      uVar7 = uVar6;
+    firstSample = 0;
+    if (0 < (int)uVar5) {
+      uVar6 = uVar5;
       do {
-        uVar2 = (int)uVar7 / 2;
+        uVar2 = (int)uVar6 / 2;
         if (*(ulonglong *)
              ((longlong)
-              (int)(uVar2 + *(int *)&this_00->field_0xc + uVar5 & *(uint *)&this_00->field_0x14) *
-              0x20 + 8 + **(longlong **)this_00) < param_1) {
-          uVar5 = uVar5 + 1 + uVar2;
-          uVar2 = uVar7 + (-1 - uVar2);
+              (int)(uVar2 + *(int *)&this_00->field_0xc + firstSample &
+                   *(uint *)&this_00->field_0x14) * 0x20 + 8 + **(longlong **)this_00) < startTime)
+        {
+          firstSample = firstSample + 1 + uVar2;
+          uVar2 = uVar6 + (-1 - uVar2);
         }
-        uVar7 = uVar2;
-      } while (0 < (int)uVar7);
+        uVar6 = uVar2;
+      } while (0 < (int)uVar6);
     }
     Sys_ProfEndNamedEvent();
-    if (uVar5 != uVar6) {
+    if (firstSample != uVar5) {
       Sys_ProfBeginNamedEvent(0xff008008,"prof end iter");
       iVar4 = 0;
-      if (0 < (int)uVar6) {
-        uVar7 = uVar6;
+      if (0 < (int)uVar5) {
+        uVar6 = uVar5;
         do {
-          uVar2 = (int)uVar7 / 2;
+          uVar2 = (int)uVar6 / 2;
           if (*(ulonglong *)
                ((longlong)
                 (int)(uVar2 + *(int *)&this_00->field_0xc + iVar4 & *(uint *)&this_00->field_0x14) *
-                0x20 + 8 + **(longlong **)this_00) < param_2) {
+                0x20 + 8 + **(longlong **)this_00) < endTime) {
             iVar4 = iVar4 + 1 + uVar2;
-            uVar2 = uVar7 + (-1 - uVar2);
+            uVar2 = uVar6 + (-1 - uVar2);
           }
-          uVar7 = uVar2;
-        } while (0 < (int)uVar7);
+          uVar6 = uVar2;
+        } while (0 < (int)uVar6);
       }
-      if (iVar4 < (int)uVar6) {
+      if (iVar4 < (int)uVar5) {
         do {
           lVar3 = (longlong)
                   (int)(*(int *)&this_00->field_0xc + 1 + iVar4 & *(uint *)&this_00->field_0x14) *
                   0x20;
           if ((*(char *)(lVar3 + 0x1a + *(longlong *)(this_00 + -0x12)) == '\0') &&
-             (param_2 < *(ulonglong *)(lVar3 + *(longlong *)(this_00 + -0x12)))) break;
+             (endTime < *(ulonglong *)(lVar3 + *(longlong *)(this_00 + -0x12)))) break;
           iVar4 = iVar4 + 1;
-        } while (iVar4 < (int)uVar6);
+        } while (iVar4 < (int)uVar5);
       }
       Sys_ProfEndNamedEvent();
-      iVar1 = (iVar4 - uVar5) + iVar8;
-      if (param_4 < iVar1) {
-        return iVar8;
+      iVar1 = (iVar4 - firstSample) + destShift;
+      if (maxEvents < iVar1) {
+        return destShift;
       }
       Sys_ProfBeginNamedEvent(0xffff69b4,"prof copy samples internal");
-      SampleAllocator::CopySamples(this_00,uVar5,iVar4 - uVar5,param_3,iVar8);
+      SampleAllocator::CopySamples(this_00,firstSample,iVar4 - firstSample,samples,destShift);
       Sys_ProfEndNamedEvent();
-      iVar8 = iVar1;
+      destShift = iVar1;
     }
-    lVar9 = lVar9 + 1;
+    lVar7 = lVar7 + 1;
     this_00 = this_00 + 0x14;
-    if (0x1b < lVar9) {
-      return iVar8;
+    if (0x1b < lVar7) {
+      return destShift;
     }
   } while( true );
 }
@@ -369,18 +371,18 @@ CPUTimelineProfiler::GetSamplesForTimeRange
 
 void __thiscall
 CPUTimelineProfiler::Allocator<CPUTimelineProfiler::Events>::Init
-          (Allocator<CPUTimelineProfiler::Events> *this,Events *param_1,int param_2)
+          (Allocator<CPUTimelineProfiler::Events> *this,Events *allocPool,int poolSize)
 
 {
-  if ((param_2 & param_2 - 1U) != 0) {
+  if ((poolSize & poolSize - 1U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cpu_timeline_prof.h",0x1f0,
                        ASSERT_TYPE_ASSERT,"(( poolSize & ( poolSize - 1 ) ) == 0)","%s");
   }
-  this->m_allocPool = param_1;
-  this->m_mask = param_2 - 1;
+  this->m_allocPool = allocPool;
+  this->m_mask = poolSize - 1;
   this->m_readPtr = 0;
-  this->m_size = param_2;
+  this->m_size = poolSize;
   this->m_writePtr = 0;
   this->m_oom = false;
   return;
@@ -391,18 +393,18 @@ CPUTimelineProfiler::Allocator<CPUTimelineProfiler::Events>::Init
 
 void __thiscall
 CPUTimelineProfiler::Allocator<CPUTimelineProfiler::Samples>::Init
-          (Allocator<CPUTimelineProfiler::Samples> *this,Samples *param_1,int param_2)
+          (Allocator<CPUTimelineProfiler::Samples> *this,Samples *allocPool,int poolSize)
 
 {
-  if ((param_2 & param_2 - 1U) != 0) {
+  if ((poolSize & poolSize - 1U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cpu_timeline_prof.h",0x1f0,
                        ASSERT_TYPE_ASSERT,"(( poolSize & ( poolSize - 1 ) ) == 0)","%s");
   }
-  this->m_allocPool = param_1;
-  this->m_mask = param_2 - 1;
+  this->m_allocPool = allocPool;
+  this->m_mask = poolSize - 1;
   this->m_readPtr = 0;
-  this->m_size = param_2;
+  this->m_size = poolSize;
   this->m_writePtr = 0;
   this->m_oom = false;
   return;
@@ -413,29 +415,29 @@ CPUTimelineProfiler::Allocator<CPUTimelineProfiler::Samples>::Init
 
 int __thiscall
 CPUTimelineProfiler::GetEventsForTimeRange
-          (CPUTimelineProfiler *this,ulong64 param_1,ulong64 param_2,Events *param_3,int param_4,
-          bool *param_5)
+          (CPUTimelineProfiler *this,ulong64 startTime,ulong64 endTime,Events *events,int maxEvents,
+          bool *threadAllocatorOOMStatus)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   int iVar4;
-  int iVar5;
+  int destShift;
   EventAllocator *this_00;
-  int iVar6;
-  uint uVar7;
-  longlong lVar8;
+  int iVar5;
+  uint firstEvent;
+  longlong lVar6;
   
-  iVar5 = 0;
+  destShift = 0;
   Sys_ProfBeginNamedEvent(0xffff69b4,"prof copy events");
-  lVar8 = 0;
+  lVar6 = 0;
   this_00 = &this->m_threadData[0].m_eventAllocator;
   do {
-    if (param_5 != (bool *)0x0) {
-      param_5[lVar8] = (bool)this_00->field_0x18;
+    if (threadAllocatorOOMStatus != (bool *)0x0) {
+      threadAllocatorOOMStatus[lVar6] = (bool)this_00->field_0x18;
     }
-    uVar7 = 0;
+    firstEvent = 0;
     iVar4 = *(int *)&this_00->field_0xc;
     uVar3 = *(int *)&this_00->field_0x8 - iVar4;
     if (0 < (int)uVar3) {
@@ -444,39 +446,39 @@ CPUTimelineProfiler::GetEventsForTimeRange
         uVar1 = (int)uVar2 / 2;
         if (*(ulonglong *)
              (**(longlong **)this_00 +
-             (longlong)(int)(uVar1 + iVar4 + uVar7 & *(uint *)&this_00->field_0x14) * 0x10) <
-            param_1) {
-          uVar7 = uVar7 + 1 + uVar1;
+             (longlong)(int)(uVar1 + iVar4 + firstEvent & *(uint *)&this_00->field_0x14) * 0x10) <
+            startTime) {
+          firstEvent = firstEvent + 1 + uVar1;
           uVar1 = uVar2 + (-1 - uVar1);
         }
         uVar2 = uVar1;
       } while (0 < (int)uVar2);
     }
-    if (uVar7 != uVar3) {
-      iVar6 = 0;
+    if (firstEvent != uVar3) {
+      iVar5 = 0;
       if (0 < (int)uVar3) {
         do {
           uVar2 = (int)uVar3 / 2;
           if (*(ulonglong *)
                (**(longlong **)this_00 +
-               (longlong)(int)(uVar2 + iVar4 + iVar6 & *(uint *)&this_00->field_0x14) * 0x10) <
-              param_2) {
-            iVar6 = iVar6 + 1 + uVar2;
+               (longlong)(int)(uVar2 + iVar4 + iVar5 & *(uint *)&this_00->field_0x14) * 0x10) <
+              endTime) {
+            iVar5 = iVar5 + 1 + uVar2;
             uVar2 = uVar3 + (-1 - uVar2);
           }
           uVar3 = uVar2;
         } while (0 < (int)uVar3);
       }
-      iVar4 = (iVar6 - uVar7) + iVar5;
-      if (param_4 < iVar4) break;
-      EventAllocator::CopyEvents(this_00,uVar7,iVar6 - uVar7,param_3,iVar5);
-      iVar5 = iVar4;
+      iVar4 = (iVar5 - firstEvent) + destShift;
+      if (maxEvents < iVar4) break;
+      EventAllocator::CopyEvents(this_00,firstEvent,iVar5 - firstEvent,events,destShift);
+      destShift = iVar4;
     }
-    lVar8 = lVar8 + 1;
+    lVar6 = lVar6 + 1;
     this_00 = this_00 + 0x14;
-  } while (lVar8 < 0x1c);
+  } while (lVar6 < 0x1c);
   Sys_ProfEndNamedEvent();
-  return iVar5;
+  return destShift;
 }
 
 
@@ -591,7 +593,7 @@ void __thiscall CPUTimelineProfiler::TriggerFrameBreakpoint(CPUTimelineProfiler 
 
 void __thiscall
 CPUTimelineProfiler::SampleAllocator::CopySamples
-          (SampleAllocator *this,uint param_1,uint param_2,Samples *param_3,int param_4)
+          (SampleAllocator *this,uint firstSample,uint numSamples,Samples *samples,int destShift)
 
 {
   uint uVar1;
@@ -602,33 +604,33 @@ CPUTimelineProfiler::SampleAllocator::CopySamples
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 != 0) {
-    uVar2 = param_1 + *(int *)&this->field_0xc;
+  if (numSamples != 0) {
+    uVar2 = firstSample + *(int *)&this->field_0xc;
     uVar1 = *(uint *)&this->field_0x14 & uVar2;
-    lVar5 = (longlong)param_4;
+    lVar5 = (longlong)destShift;
     lVar6 = (ulonglong)uVar1 * 0x20;
-    uVar2 = uVar2 + param_2 & *(uint *)&this->field_0x14;
+    uVar2 = uVar2 + numSamples & *(uint *)&this->field_0x14;
     if (uVar1 < uVar2) {
-      sVar3 = (ulonglong)param_2 << 5;
-      memcpy(param_3->m_base + lVar5,(void *)(**(longlong **)this + lVar6),sVar3);
-      memcpy(param_3->m_name + lVar5,(void *)(*(longlong *)(*(longlong *)this + 8) + lVar6),sVar3);
-      memcpy(param_3->m_cpuStats + lVar5,(void *)(*(longlong *)(*(longlong *)this + 0x10) + lVar6),
+      sVar3 = (ulonglong)numSamples << 5;
+      memcpy(samples->m_base + lVar5,(void *)(**(longlong **)this + lVar6),sVar3);
+      memcpy(samples->m_name + lVar5,(void *)(*(longlong *)(*(longlong *)this + 8) + lVar6),sVar3);
+      memcpy(samples->m_cpuStats + lVar5,(void *)(*(longlong *)(*(longlong *)this + 0x10) + lVar6),
              sVar3);
     }
     else {
       lVar4 = (longlong)(int)(*(int *)&this->field_0x10 - uVar1);
       sVar3 = lVar4 << 5;
-      memcpy(param_3->m_base + lVar5,(void *)(**(longlong **)this + lVar6),sVar3);
-      memcpy(param_3->m_name + lVar5,(void *)(*(longlong *)(*(longlong *)this + 8) + lVar6),sVar3);
-      lVar4 = lVar4 + param_4;
+      memcpy(samples->m_base + lVar5,(void *)(**(longlong **)this + lVar6),sVar3);
+      memcpy(samples->m_name + lVar5,(void *)(*(longlong *)(*(longlong *)this + 8) + lVar6),sVar3);
+      lVar4 = lVar4 + destShift;
       _Size = (longlong)(int)uVar2 << 5;
-      memcpy(param_3->m_base + lVar4,(void *)**(undefined8 **)this,_Size);
-      memcpy(param_3->m_name + lVar4,*(void **)(*(longlong *)this + 8),_Size);
-      memcpy(param_3->m_cpuStats + lVar5,(void *)(*(longlong *)(*(longlong *)this + 0x10) + lVar6),
+      memcpy(samples->m_base + lVar4,(void *)**(undefined8 **)this,_Size);
+      memcpy(samples->m_name + lVar4,*(void **)(*(longlong *)this + 8),_Size);
+      memcpy(samples->m_cpuStats + lVar5,(void *)(*(longlong *)(*(longlong *)this + 0x10) + lVar6),
              sVar3);
-      memcpy(param_3->m_cpuStats + lVar4,*(void **)(*(longlong *)this + 0x10),_Size);
+      memcpy(samples->m_cpuStats + lVar4,*(void **)(*(longlong *)this + 0x10),_Size);
     }
-    param_3->m_numSamples = param_2;
+    samples->m_numSamples = numSamples;
   }
   return;
 }
@@ -638,26 +640,26 @@ CPUTimelineProfiler::SampleAllocator::CopySamples
 
 int __thiscall
 CPUTimelineProfiler::SampleAllocator::EndTimeUpperBound
-          (SampleAllocator *this,int param_1,int param_2,ulong64 param_3)
+          (SampleAllocator *this,int start,int end,ulong64 time)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar2 = param_2 - param_1;
+  iVar2 = end - start;
   if (0 < iVar2) {
     do {
       iVar1 = iVar2 / 2;
       if (*(ulonglong *)
-           ((longlong)(int)(*(int *)&this->field_0xc + iVar1 + param_1 & *(uint *)&this->field_0x14)
-            * 0x20 + 8 + **(longlong **)this) < param_3) {
-        param_1 = param_1 + 1 + iVar1;
+           ((longlong)(int)(*(int *)&this->field_0xc + iVar1 + start & *(uint *)&this->field_0x14) *
+            0x20 + 8 + **(longlong **)this) < time) {
+        start = start + 1 + iVar1;
         iVar1 = iVar2 + (-1 - iVar1);
       }
       iVar2 = iVar1;
     } while (0 < iVar2);
   }
-  return param_1;
+  return start;
 }
 
 
@@ -665,7 +667,7 @@ CPUTimelineProfiler::SampleAllocator::EndTimeUpperBound
 
 void __thiscall
 CPUTimelineProfiler::EventAllocator::CopyEvents
-          (EventAllocator *this,uint param_1,uint param_2,Events *param_3,int param_4)
+          (EventAllocator *this,uint firstEvent,uint numEvents,Events *events,int destShift)
 
 {
   uint uVar1;
@@ -676,31 +678,31 @@ CPUTimelineProfiler::EventAllocator::CopyEvents
   ulonglong uVar4;
   longlong lVar5;
   
-  if (param_2 != 0) {
-    uVar2 = param_1 + *(int *)&this->field_0xc;
+  if (numEvents != 0) {
+    uVar2 = firstEvent + *(int *)&this->field_0xc;
     uVar1 = *(uint *)&this->field_0x14 & uVar2;
-    lVar5 = (longlong)param_4;
-    uVar2 = uVar2 + param_2 & *(uint *)&this->field_0x14;
+    lVar5 = (longlong)destShift;
+    uVar2 = uVar2 + numEvents & *(uint *)&this->field_0x14;
     if (uVar1 < uVar2) {
-      uVar4 = (ulonglong)param_2;
-      memcpy(param_3->m_base + lVar5,(void *)((ulonglong)uVar1 * 0x10 + **(longlong **)this),
-             (ulonglong)param_2 << 4);
+      uVar4 = (ulonglong)numEvents;
+      memcpy(events->m_base + lVar5,(void *)((ulonglong)uVar1 * 0x10 + **(longlong **)this),
+             (ulonglong)numEvents << 4);
       _Src = (void *)(*(longlong *)(*(longlong *)this + 8) + (ulonglong)uVar1 * 0x20);
-      _Dst = param_3->m_name + lVar5;
+      _Dst = events->m_name + lVar5;
     }
     else {
       lVar3 = (longlong)(int)(*(int *)&this->field_0x10 - uVar1);
-      memcpy(param_3->m_base + lVar5,(void *)((ulonglong)uVar1 * 0x10 + **(longlong **)this),
+      memcpy(events->m_base + lVar5,(void *)((ulonglong)uVar1 * 0x10 + **(longlong **)this),
              lVar3 << 4);
-      memcpy(param_3->m_name + lVar5,
+      memcpy(events->m_name + lVar5,
              (void *)(*(longlong *)(*(longlong *)this + 8) + (ulonglong)uVar1 * 0x20),lVar3 << 5);
       uVar4 = (ulonglong)(int)uVar2;
-      memcpy(param_3->m_base + lVar3 + lVar5,(void *)**(undefined8 **)this,uVar4 << 4);
-      _Dst = param_3->m_name + lVar3 + lVar5;
+      memcpy(events->m_base + lVar3 + lVar5,(void *)**(undefined8 **)this,uVar4 << 4);
+      _Dst = events->m_name + lVar3 + lVar5;
       _Src = *(void **)(*(longlong *)this + 8);
     }
     memcpy(_Dst,_Src,uVar4 << 5);
-    param_3->m_numEvents = param_2;
+    events->m_numEvents = numEvents;
   }
   return;
 }
@@ -710,27 +712,27 @@ CPUTimelineProfiler::EventAllocator::CopyEvents
 
 int __thiscall
 CPUTimelineProfiler::EventAllocator::TimeUpperBound
-          (EventAllocator *this,int param_1,int param_2,ulong64 param_3)
+          (EventAllocator *this,int start,int end,ulong64 time)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar2 = param_2 - param_1;
+  iVar2 = end - start;
   if (0 < iVar2) {
     do {
       iVar1 = iVar2 / 2;
       if (*(ulonglong *)
            (**(longlong **)this +
-           (longlong)(int)(*(int *)&this->field_0xc + iVar1 + param_1 & *(uint *)&this->field_0x14)
-           * 0x10) < param_3) {
-        param_1 = param_1 + 1 + iVar1;
+           (longlong)(int)(*(int *)&this->field_0xc + iVar1 + start & *(uint *)&this->field_0x14) *
+           0x10) < time) {
+        start = start + 1 + iVar1;
         iVar1 = iVar2 + (-1 - iVar1);
       }
       iVar2 = iVar1;
     } while (0 < iVar2);
   }
-  return param_1;
+  return start;
 }
 
 

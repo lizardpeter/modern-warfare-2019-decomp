@@ -4,7 +4,8 @@
 
 int __cdecl
 bfx::CalcTangentFromPointToCircle
-          (Vec3 *param_1,Vec3 *param_2,float param_3,Vec3 *param_4,Vec3 *param_5,Vec3 *param_6)
+          (Vec3 *point,Vec3 *circleCenter,float circleRadius,Vec3 *circleNorm,Vec3 *vTouch1,
+          Vec3 *vTouch2)
 
 {
   float fVar1;
@@ -22,20 +23,20 @@ bfx::CalcTangentFromPointToCircle
   int iVar13;
   float fVar14;
   
-  fVar1 = param_1->m_x;
-  fVar2 = param_1->m_y;
-  fVar3 = param_4->m_y;
-  fVar4 = param_4->m_x;
-  fVar5 = param_4->m_z;
-  fVar6 = param_1->m_z;
-  fVar7 = (param_2->m_y - fVar2) * fVar3 + (param_2->m_x - fVar1) * fVar4 +
-          (param_2->m_z - fVar6) * fVar5;
-  fVar10 = param_2->m_x - fVar4 * fVar7;
-  fVar11 = param_2->m_z - fVar5 * fVar7;
-  fVar12 = param_2->m_y - fVar3 * fVar7;
+  fVar1 = point->m_x;
+  fVar2 = point->m_y;
+  fVar3 = circleNorm->m_y;
+  fVar4 = circleNorm->m_x;
+  fVar5 = circleNorm->m_z;
+  fVar6 = point->m_z;
+  fVar7 = (circleCenter->m_y - fVar2) * fVar3 + (circleCenter->m_x - fVar1) * fVar4 +
+          (circleCenter->m_z - fVar6) * fVar5;
+  fVar10 = circleCenter->m_x - fVar4 * fVar7;
+  fVar11 = circleCenter->m_z - fVar5 * fVar7;
+  fVar12 = circleCenter->m_y - fVar3 * fVar7;
   fVar7 = (fVar1 - fVar10) * (fVar1 - fVar10) + (fVar2 - fVar12) * (fVar2 - fVar12) +
           (fVar6 - fVar11) * (fVar6 - fVar11);
-  fVar8 = param_3 * param_3;
+  fVar8 = circleRadius * circleRadius;
   if (fVar8 <= fVar7) {
     if (9.536743e-07 < fVar7 - fVar8) {
       fVar14 = 1.0 / SQRT(fVar7);
@@ -43,25 +44,25 @@ bfx::CalcTangentFromPointToCircle
       fVar2 = (fVar12 - fVar2) * fVar14;
       fVar1 = (fVar10 - fVar1) * fVar14;
       fVar6 = (fVar11 - fVar6) * fVar14;
-      fVar8 = SQRT(fVar7 - fVar8) * fVar14 * param_3;
+      fVar8 = SQRT(fVar7 - fVar8) * fVar14 * circleRadius;
       fVar10 = fVar10 - fVar9 * fVar1;
       fVar7 = (fVar5 * fVar2 - fVar3 * fVar6) * fVar8;
       fVar12 = fVar12 - fVar9 * fVar2;
-      param_5->m_x = fVar10 - fVar7;
+      vTouch1->m_x = fVar10 - fVar7;
       fVar5 = (fVar4 * fVar6 - fVar5 * fVar1) * fVar8;
-      param_5->m_y = fVar12 - fVar5;
+      vTouch1->m_y = fVar12 - fVar5;
       fVar11 = fVar11 - fVar9 * fVar6;
       fVar8 = (fVar3 * fVar1 - fVar4 * fVar2) * fVar8;
-      param_5->m_z = fVar11 - fVar8;
-      param_6->m_x = fVar7 + fVar10;
-      param_6->m_y = fVar5 + fVar12;
-      param_6->m_z = fVar8 + fVar11;
+      vTouch1->m_z = fVar11 - fVar8;
+      vTouch2->m_x = fVar7 + fVar10;
+      vTouch2->m_y = fVar5 + fVar12;
+      vTouch2->m_z = fVar8 + fVar11;
       iVar13 = 2;
     }
     else {
-      param_5->m_x = fVar1;
-      param_5->m_y = param_1->m_y;
-      param_5->m_z = param_1->m_z;
+      vTouch1->m_x = fVar1;
+      vTouch1->m_y = point->m_y;
+      vTouch1->m_z = point->m_z;
       iVar13 = 1;
     }
   }
@@ -76,7 +77,8 @@ bfx::CalcTangentFromPointToCircle
 
 int __cdecl
 bfx::Reference_CalcTangentFromPointToCircle
-          (Vec3 *param_1,Vec3 *param_2,float param_3,Vec3 *param_4,Vec3 *param_5,Vec3 *param_6)
+          (Vec3 *point,Vec3 *circleCenter,float circleRadius,Vec3 *circleNorm,Vec3 *vTouch1,
+          Vec3 *vTouch2)
 
 {
   undefined1 auVar1 [16];
@@ -97,26 +99,26 @@ bfx::Reference_CalcTangentFromPointToCircle
   float fVar17;
   undefined1 auVar11 [64];
   
-  fVar10 = param_1->m_x;
-  fVar15 = param_4->m_y;
-  fVar16 = param_4->m_x;
-  fVar17 = param_4->m_z;
-  fVar7 = (param_2->m_y - param_1->m_y) * fVar15 + (param_2->m_x - fVar10) * fVar16 +
-          (param_2->m_z - param_1->m_z) * fVar17;
-  fVar2 = param_2->m_x - fVar16 * fVar7;
-  fVar3 = param_2->m_y - fVar15 * fVar7;
-  fVar4 = param_2->m_z - fVar17 * fVar7;
-  fVar14 = param_1->m_z - fVar4;
-  fVar13 = param_1->m_y - fVar3;
+  fVar10 = point->m_x;
+  fVar15 = circleNorm->m_y;
+  fVar16 = circleNorm->m_x;
+  fVar17 = circleNorm->m_z;
+  fVar7 = (circleCenter->m_y - point->m_y) * fVar15 + (circleCenter->m_x - fVar10) * fVar16 +
+          (circleCenter->m_z - point->m_z) * fVar17;
+  fVar2 = circleCenter->m_x - fVar16 * fVar7;
+  fVar3 = circleCenter->m_y - fVar15 * fVar7;
+  fVar4 = circleCenter->m_z - fVar17 * fVar7;
+  fVar14 = point->m_z - fVar4;
+  fVar13 = point->m_y - fVar3;
   fVar12 = fVar10 - fVar2;
   fVar7 = fVar12 * fVar12 + fVar13 * fVar13 + fVar14 * fVar14;
-  if (param_3 * param_3 <= fVar7) {
-    if (9.536743e-07 < fVar7 - param_3 * param_3) {
+  if (circleRadius * circleRadius <= fVar7) {
+    if (9.536743e-07 < fVar7 - circleRadius * circleRadius) {
       fVar6 = 1.0;
       auVar9 = ZEXT464((uint)SQRT(fVar7));
       fVar10 = 1.0 / SQRT(fVar7);
       auVar11 = ZEXT464((uint)fVar10);
-      fVar10 = fVar10 * param_3;
+      fVar10 = fVar10 * circleRadius;
       if (fVar10 <= 1.0) {
         auVar1 = vmaxss_avx(ZEXT416((uint)fVar10),ZEXT416(0xbf800000));
         fVar6 = auVar1._0_4_;
@@ -132,24 +134,24 @@ bfx::Reference_CalcTangentFromPointToCircle
       fVar12 = fVar12 * fVar7;
       auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar10));
       __libm_sse2_sincosf_();
-      fVar6 = auVar9._0_4_ * param_3;
+      fVar6 = auVar9._0_4_ * circleRadius;
       auVar1 = vshufps_avx(auVar9._0_16_,auVar9._0_16_,1);
-      fVar10 = auVar1._0_4_ * param_3;
+      fVar10 = auVar1._0_4_ * circleRadius;
       fVar7 = (fVar15 * fVar14 - fVar17 * fVar13) * fVar6;
-      param_5->m_x = (fVar2 - fVar7) + fVar12 * fVar10;
+      vTouch1->m_x = (fVar2 - fVar7) + fVar12 * fVar10;
       fVar17 = (fVar17 * fVar12 - fVar16 * fVar14) * fVar6;
-      param_5->m_y = (fVar3 - fVar17) + fVar13 * fVar10;
+      vTouch1->m_y = (fVar3 - fVar17) + fVar13 * fVar10;
       fVar6 = (fVar16 * fVar13 - fVar15 * fVar12) * fVar6;
-      param_5->m_z = (fVar4 - fVar6) + fVar14 * fVar10;
-      param_6->m_x = fVar7 + fVar2 + fVar12 * fVar10;
-      param_6->m_y = fVar17 + fVar3 + fVar13 * fVar10;
-      param_6->m_z = fVar6 + fVar4 + fVar14 * fVar10;
+      vTouch1->m_z = (fVar4 - fVar6) + fVar14 * fVar10;
+      vTouch2->m_x = fVar7 + fVar2 + fVar12 * fVar10;
+      vTouch2->m_y = fVar17 + fVar3 + fVar13 * fVar10;
+      vTouch2->m_z = fVar6 + fVar4 + fVar14 * fVar10;
       iVar5 = 2;
     }
     else {
-      param_5->m_x = fVar10;
-      param_5->m_y = param_1->m_y;
-      param_5->m_z = param_1->m_z;
+      vTouch1->m_x = fVar10;
+      vTouch1->m_y = point->m_y;
+      vTouch1->m_z = point->m_z;
       iVar5 = 1;
     }
   }
@@ -162,7 +164,7 @@ bfx::Reference_CalcTangentFromPointToCircle
 
 // 142ADDB00  SortedInsertIntoArray  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrvo.cpp:98)
 
-void __cdecl bfx::RVOWedge::SortedInsertIntoArray(Array<bfx::RVOWedge> *param_1,RVOWedge *param_2)
+void __cdecl bfx::RVOWedge::SortedInsertIntoArray(Array<bfx::RVOWedge> *theArray,RVOWedge *wedgeIn)
 
 {
   RVOWedge RVar1;
@@ -176,7 +178,7 @@ void __cdecl bfx::RVOWedge::SortedInsertIntoArray(Array<bfx::RVOWedge> *param_1,
   undefined1 auVar9 [64];
   float local_res8;
   
-  RVar1 = *param_2;
+  RVar1 = *wedgeIn;
   auVar7._8_8_ = 0;
   auVar7._0_4_ = RVar1.m_leftAngle;
   auVar7._4_4_ = RVar1.m_rightAngle;
@@ -187,13 +189,13 @@ void __cdecl bfx::RVOWedge::SortedInsertIntoArray(Array<bfx::RVOWedge> *param_1,
   if (local_res8 < fVar8) {
     local_res8 = local_res8 + 6.2831855;
   }
-  pRVar3 = param_1->m_data;
-  iVar4 = param_1->m_size;
+  pRVar3 = theArray->m_data;
+  iVar4 = theArray->m_size;
   pRVar2 = pRVar3 + iVar4;
   pRVar6 = pRVar3;
   do {
     if (pRVar6 == pRVar2) {
-      iVar5 = param_1->m_cap;
+      iVar5 = theArray->m_cap;
       if (iVar5 == iVar4) {
         if (iVar5 == 0) {
           iVar5 = 1;
@@ -201,8 +203,8 @@ void __cdecl bfx::RVOWedge::SortedInsertIntoArray(Array<bfx::RVOWedge> *param_1,
         else {
           iVar5 = iVar5 * 2;
         }
-        Array<bfx::RVOWedge>::expand_cap(param_1,iVar5);
-        pRVar2 = param_1->m_data + param_1->m_size;
+        Array<bfx::RVOWedge>::expand_cap(theArray,iVar5);
+        pRVar2 = theArray->m_data + theArray->m_size;
         if (pRVar2 != (RVOWedge *)0x0) {
           pRVar2->m_leftAngle = local_res8;
           pRVar2->m_rightAngle = auVar9._0_4_;
@@ -213,11 +215,11 @@ void __cdecl bfx::RVOWedge::SortedInsertIntoArray(Array<bfx::RVOWedge> *param_1,
         pRVar2->m_rightAngle = fVar8;
       }
 LAB_142addc5f:
-      param_1->m_size = param_1->m_size + 1;
+      theArray->m_size = theArray->m_size + 1;
       return;
     }
     if (fVar8 < pRVar6->m_rightAngle) {
-      iVar5 = param_1->m_cap;
+      iVar5 = theArray->m_cap;
       if (iVar5 != iVar4) {
         pRVar3 = pRVar3 + iVar4;
         pRVar2 = pRVar3;
@@ -227,9 +229,9 @@ LAB_142addc5f:
             pRVar3 = pRVar3 + -1;
             pRVar2 = pRVar2 + -1;
           } while (pRVar3 != pRVar6);
-          iVar4 = param_1->m_size;
+          iVar4 = theArray->m_size;
         }
-        param_1->m_size = iVar4 + 1;
+        theArray->m_size = iVar4 + 1;
         pRVar6->m_leftAngle = local_res8;
         pRVar6->m_rightAngle = fVar8;
         return;
@@ -240,9 +242,9 @@ LAB_142addc5f:
       else {
         iVar5 = iVar5 * 2;
       }
-      Array<bfx::RVOWedge>::expand_cap(param_1,iVar5);
-      pRVar2 = param_1->m_data + ((longlong)pRVar6 - (longlong)pRVar3 >> 3);
-      pRVar3 = param_1->m_data + param_1->m_size;
+      Array<bfx::RVOWedge>::expand_cap(theArray,iVar5);
+      pRVar2 = theArray->m_data + ((longlong)pRVar6 - (longlong)pRVar3 >> 3);
+      pRVar3 = theArray->m_data + theArray->m_size;
       pRVar6 = pRVar3;
       for (; pRVar3 != pRVar2; pRVar3 = pRVar3 + -1) {
         pRVar6 = pRVar6 + -1;
@@ -264,7 +266,7 @@ LAB_142addc5f:
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::RVOWedge::MergeOverlaps(Array<bfx::RVOWedge> *param_1)
+void __cdecl bfx::RVOWedge::MergeOverlaps(Array<bfx::RVOWedge> *theArray)
 
 {
   MemoryManager *this;
@@ -273,156 +275,155 @@ void __cdecl bfx::RVOWedge::MergeOverlaps(Array<bfx::RVOWedge> *param_1)
   RVOWedge *pRVar3;
   longlong lVar4;
   RVOWedge *pRVar5;
-  int iVar6;
-  uint uVar7;
-  RVOWedge *pRVar8;
-  undefined8 *puVar9;
+  int size;
+  uint uVar6;
+  RVOWedge *pRVar7;
+  undefined8 *puVar8;
+  RVOWedge *ptr;
+  uint uVar9;
   RVOWedge *pRVar10;
-  uint uVar11;
-  RVOWedge *pRVar12;
-  RVOWedge *pRVar13;
-  int iVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
+  RVOWedge *pRVar11;
+  int size_00;
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
   Array<bfx::RVOWedge> local_58 [2];
   
-  if (param_1->m_size != 0) {
-    pRVar3 = param_1->m_data;
+  if (theArray->m_size != 0) {
+    pRVar3 = theArray->m_data;
     pRVar5 = (RVOWedge *)0x0;
-    uVar11 = 0;
+    uVar9 = 0;
     local_58[0].m_cap = 0;
     local_58[0].m_data = (RVOWedge *)0x0;
     local_58[0].m_size = 0;
     local_58[0].m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
-    auVar18 = ZEXT464(0x7f7fffff);
-    auVar17 = ZEXT464(0xff7fffff);
-    pRVar10 = pRVar5;
-    if (pRVar3 != pRVar3 + param_1->m_size) {
-      iVar14 = 1;
-      pRVar8 = pRVar5;
-      pRVar12 = pRVar5;
-      pRVar13 = pRVar5;
+    auVar15 = ZEXT464(0x7f7fffff);
+    auVar14 = ZEXT464(0xff7fffff);
+    ptr = pRVar5;
+    if (pRVar3 != pRVar3 + theArray->m_size) {
+      size_00 = 1;
+      pRVar7 = pRVar5;
+      pRVar10 = pRVar5;
+      pRVar11 = pRVar5;
       do {
-        uVar11 = (uint)pRVar12;
-        if ((int)pRVar13 == 0) {
-          auVar17 = ZEXT464((uint)pRVar3->m_leftAngle);
-          auVar18 = ZEXT464((uint)pRVar3->m_rightAngle);
-          pRVar13 = (RVOWedge *)0x1;
+        uVar9 = (uint)pRVar10;
+        if ((int)pRVar11 == 0) {
+          auVar14 = ZEXT464((uint)pRVar3->m_leftAngle);
+          auVar15 = ZEXT464((uint)pRVar3->m_rightAngle);
+          pRVar11 = (RVOWedge *)0x1;
         }
-        else if (pRVar3->m_rightAngle <= auVar17._0_4_) {
-          auVar16 = vminss_avx(ZEXT416((uint)pRVar3->m_rightAngle),auVar18._0_16_);
-          auVar18 = ZEXT1664(auVar16);
-          auVar16 = vmaxss_avx(ZEXT416((uint)pRVar3->m_leftAngle),auVar17._0_16_);
-          auVar17 = ZEXT1664(auVar16);
-          pRVar13 = (RVOWedge *)(ulonglong)((int)pRVar13 + 1);
+        else if (pRVar3->m_rightAngle <= auVar14._0_4_) {
+          auVar13 = vminss_avx(ZEXT416((uint)pRVar3->m_rightAngle),auVar15._0_16_);
+          auVar15 = ZEXT1664(auVar13);
+          auVar13 = vmaxss_avx(ZEXT416((uint)pRVar3->m_leftAngle),auVar14._0_16_);
+          auVar14 = ZEXT1664(auVar13);
+          pRVar11 = (RVOWedge *)(ulonglong)((int)pRVar11 + 1);
         }
         else {
-          uVar7 = (uint)pRVar8;
-          if (uVar7 == uVar11) {
-            iVar6 = iVar14;
-            if (uVar7 != 0) {
-              iVar6 = uVar7 * 2;
+          uVar6 = (uint)pRVar7;
+          if (uVar6 == uVar9) {
+            size = size_00;
+            if (uVar6 != 0) {
+              size = uVar6 * 2;
             }
-            Array<bfx::RVOWedge>::expand_cap(local_58,iVar6);
-            pRVar8 = (RVOWedge *)(ulonglong)(uint)local_58[0].m_cap;
-            pRVar12 = local_58[0].m_data + local_58[0].m_size;
-            pRVar10 = local_58[0].m_data;
+            Array<bfx::RVOWedge>::expand_cap(local_58,size);
+            pRVar7 = (RVOWedge *)(ulonglong)(uint)local_58[0].m_cap;
+            pRVar10 = local_58[0].m_data + local_58[0].m_size;
+            ptr = local_58[0].m_data;
           }
           else {
-            pRVar12 = pRVar10 + (int)uVar11;
-            local_58[0].m_size = uVar11;
+            pRVar10 = ptr + (int)uVar9;
+            local_58[0].m_size = uVar9;
           }
-          if (pRVar12 != (RVOWedge *)0x0) {
-            pRVar12->m_rightAngle = auVar18._0_4_;
-            pRVar12->m_leftAngle = auVar17._0_4_;
+          if (pRVar10 != (RVOWedge *)0x0) {
+            pRVar10->m_rightAngle = auVar15._0_4_;
+            pRVar10->m_leftAngle = auVar14._0_4_;
           }
-          auVar17 = ZEXT464((uint)pRVar3->m_leftAngle);
-          auVar18 = ZEXT464((uint)pRVar3->m_rightAngle);
+          auVar14 = ZEXT464((uint)pRVar3->m_leftAngle);
+          auVar15 = ZEXT464((uint)pRVar3->m_rightAngle);
           local_58[0].m_size = local_58[0].m_size + 1;
-          pRVar12 = (RVOWedge *)(ulonglong)(uint)local_58[0].m_size;
-          pRVar13 = (RVOWedge *)0x1;
+          pRVar10 = (RVOWedge *)(ulonglong)(uint)local_58[0].m_size;
+          pRVar11 = (RVOWedge *)0x1;
         }
-        uVar11 = (uint)pRVar12;
+        uVar9 = (uint)pRVar10;
         pRVar3 = pRVar3 + 1;
-      } while (pRVar3 != param_1->m_data + param_1->m_size);
-      if ((int)pRVar13 != 0) {
-        uVar7 = (uint)pRVar8;
-        if (uVar7 == uVar11) {
-          if (uVar7 != 0) {
-            iVar14 = uVar7 * 2;
+      } while (pRVar3 != theArray->m_data + theArray->m_size);
+      if ((int)pRVar11 != 0) {
+        uVar6 = (uint)pRVar7;
+        if (uVar6 == uVar9) {
+          if (uVar6 != 0) {
+            size_00 = uVar6 * 2;
           }
-          Array<bfx::RVOWedge>::expand_cap(local_58,iVar14);
+          Array<bfx::RVOWedge>::expand_cap(local_58,size_00);
           pRVar3 = local_58[0].m_data + local_58[0].m_size;
-          pRVar10 = local_58[0].m_data;
-          uVar11 = local_58[0].m_size;
+          ptr = local_58[0].m_data;
+          uVar9 = local_58[0].m_size;
         }
         else {
-          pRVar3 = pRVar10 + (int)uVar11;
+          pRVar3 = ptr + (int)uVar9;
         }
         if (pRVar3 != (RVOWedge *)0x0) {
-          pRVar3->m_rightAngle = auVar18._0_4_;
-          pRVar3->m_leftAngle = auVar17._0_4_;
+          pRVar3->m_rightAngle = auVar15._0_4_;
+          pRVar3->m_leftAngle = auVar14._0_4_;
         }
-        uVar11 = uVar11 + 1;
+        uVar9 = uVar9 + 1;
       }
-      if ((1 < uVar11) &&
-         (fVar15 = pRVar10[(longlong)(int)uVar11 + -1].m_leftAngle, 3.1415927 <= fVar15)) {
-        auVar17 = ZEXT464((uint)fVar15);
-        if (uVar11 != 1) {
-          auVar16._0_12_ = ZEXT812(0);
-          auVar16._12_4_ = 0;
-          pRVar3 = pRVar10;
-          pRVar8 = pRVar5;
+      if ((1 < uVar9) && (fVar12 = ptr[(longlong)(int)uVar9 + -1].m_leftAngle, 3.1415927 <= fVar12))
+      {
+        auVar14 = ZEXT464((uint)fVar12);
+        if (uVar9 != 1) {
+          auVar13._0_12_ = ZEXT812(0);
+          auVar13._12_4_ = 0;
+          pRVar3 = ptr;
+          pRVar7 = pRVar5;
           do {
-            uVar7 = (uint)pRVar8;
-            if (fVar15 < pRVar3->m_rightAngle + 6.2831855) break;
+            uVar6 = (uint)pRVar7;
+            if (fVar12 < pRVar3->m_rightAngle + 6.2831855) break;
             fVar1 = pRVar3->m_leftAngle + 6.2831855;
-            auVar2 = vcmpss_avx(auVar16,ZEXT416((uint)(auVar17._0_4_ - fVar1)),2);
-            auVar2 = vblendvps_avx(ZEXT416((uint)fVar1),auVar17._0_16_,auVar2);
-            uVar7 = uVar7 + 1;
-            pRVar8 = (RVOWedge *)(ulonglong)uVar7;
+            auVar2 = vcmpss_avx(auVar13,ZEXT416((uint)(auVar14._0_4_ - fVar1)),2);
+            auVar2 = vblendvps_avx(ZEXT416((uint)fVar1),auVar14._0_16_,auVar2);
+            uVar6 = uVar6 + 1;
+            pRVar7 = (RVOWedge *)(ulonglong)uVar6;
             pRVar3 = pRVar3 + 1;
-            auVar17 = ZEXT464(auVar2._0_4_);
-          } while (uVar7 < uVar11 - 1);
-          fVar15 = auVar17._0_4_;
-          if (uVar7 != 0) {
-            uVar11 = uVar11 - uVar7;
-            lVar4 = (longlong)(int)uVar11;
-            if (0 < (int)uVar11) {
-              pRVar3 = pRVar10;
+            auVar14 = ZEXT464(auVar2._0_4_);
+          } while (uVar6 < uVar9 - 1);
+          fVar12 = auVar14._0_4_;
+          if (uVar6 != 0) {
+            uVar9 = uVar9 - uVar6;
+            lVar4 = (longlong)(int)uVar9;
+            if (0 < (int)uVar9) {
+              pRVar3 = ptr;
               do {
-                *pRVar3 = pRVar3[(int)uVar7];
+                *pRVar3 = pRVar3[(int)uVar6];
                 pRVar3 = pRVar3 + 1;
                 lVar4 = lVar4 + -1;
               } while (lVar4 != 0);
             }
           }
         }
-        pRVar10[(longlong)(int)uVar11 + -1].m_leftAngle = fVar15;
+        ptr[(longlong)(int)uVar9 + -1].m_leftAngle = fVar12;
       }
     }
-    if (local_58 != param_1) {
-      if (param_1->m_cap < (int)uVar11) {
-        Array<bfx::RVOWedge>::expand_cap(param_1,uVar11);
+    if (local_58 != theArray) {
+      if (theArray->m_cap < (int)uVar9) {
+        Array<bfx::RVOWedge>::expand_cap(theArray,uVar9);
       }
-      param_1->m_size = uVar11;
+      theArray->m_size = uVar9;
       pRVar3 = pRVar5;
-      if (0 < (int)uVar11) {
+      if (0 < (int)uVar9) {
         do {
-          puVar9 = (undefined8 *)((longlong)&pRVar5->m_leftAngle + (longlong)param_1->m_data);
-          if (puVar9 != (undefined8 *)0x0) {
-            *puVar9 = *(undefined8 *)
-                       ((longlong)&pRVar10->m_leftAngle + (longlong)&pRVar5->m_leftAngle);
+          puVar8 = (undefined8 *)((longlong)&pRVar5->m_leftAngle + (longlong)theArray->m_data);
+          if (puVar8 != (undefined8 *)0x0) {
+            *puVar8 = *(undefined8 *)((longlong)&ptr->m_leftAngle + (longlong)&pRVar5->m_leftAngle);
           }
-          uVar11 = (int)pRVar3 + 1;
+          uVar9 = (int)pRVar3 + 1;
           pRVar5 = pRVar5 + 1;
-          pRVar3 = (RVOWedge *)(ulonglong)uVar11;
-        } while ((int)uVar11 < param_1->m_size);
+          pRVar3 = (RVOWedge *)(ulonglong)uVar9;
+        } while ((int)uVar9 < theArray->m_size);
       }
     }
-    if ((pRVar10 != (RVOWedge *)0x0) && ((local_58[0].m_flags >> 8 & 1) == 0)) {
+    if ((ptr != (RVOWedge *)0x0) && ((local_58[0].m_flags >> 8 & 1) == 0)) {
       this = g_pCurInstance->m_pMemoryManager;
       if (this->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142add663. Too many branches */
@@ -430,7 +431,7 @@ void __cdecl bfx::RVOWedge::MergeOverlaps(Array<bfx::RVOWedge> *param_1)
         (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
         return;
       }
-      MemoryManager::Free(this,pRVar10);
+      MemoryManager::Free(this,ptr);
     }
   }
   return;
@@ -440,7 +441,9 @@ void __cdecl bfx::RVOWedge::MergeOverlaps(Array<bfx::RVOWedge> *param_1)
 // 142ADD1B0  MakeWedgeHelper  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrvo.cpp:219)
 
 RVOWedge __cdecl
-bfx::MakeWedgeHelper(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Vec3 *param_5)
+bfx::MakeWedgeHelper
+          (Vec3 *velCircPtLeft,Vec3 *velCircPtRight,Vec3 *velocityCircleCenter,Vec3 *myForward,
+          Vec3 *myLeft)
 
 {
   float fVar1;
@@ -457,25 +460,25 @@ bfx::MakeWedgeHelper(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Vec
   float fVar12;
   float *in_stack_00000030;
   
-  fVar4 = param_2->m_y - param_4->m_y;
-  fVar1 = param_2->m_x - param_4->m_x;
-  fVar2 = param_2->m_z - param_4->m_z;
-  fVar3 = param_3->m_x - param_4->m_x;
+  fVar4 = velCircPtRight->m_y - myForward->m_y;
+  fVar1 = velCircPtRight->m_x - myForward->m_x;
+  fVar2 = velCircPtRight->m_z - myForward->m_z;
+  fVar3 = velocityCircleCenter->m_x - myForward->m_x;
   fVar5 = in_stack_00000030[1];
   fVar6 = *in_stack_00000030;
   fVar8 = in_stack_00000030[2];
-  fVar12 = param_3->m_z - param_4->m_z;
-  fVar9 = param_5->m_y;
-  fVar7 = param_5->m_x;
-  fVar10 = param_5->m_z;
-  fVar11 = param_3->m_y - param_4->m_y;
+  fVar12 = velocityCircleCenter->m_z - myForward->m_z;
+  fVar9 = myLeft->m_y;
+  fVar7 = myLeft->m_x;
+  fVar10 = myLeft->m_z;
+  fVar11 = velocityCircleCenter->m_y - myForward->m_y;
   fVar4 = atan2f(fVar1 * fVar6 + fVar4 * fVar5 + fVar2 * fVar8,
                  fVar1 * fVar7 + fVar4 * fVar9 + fVar2 * fVar10);
-  param_1->m_x = fVar4;
+  velCircPtLeft->m_x = fVar4;
   fVar5 = atan2f(fVar6 * fVar3 + fVar11 * fVar5 + fVar12 * fVar8,
                  fVar7 * fVar3 + fVar11 * fVar9 + fVar12 * fVar10);
-  param_1->m_y = fVar5;
-  return (RVOWedge)param_1;
+  velCircPtLeft->m_y = fVar5;
+  return (RVOWedge)velCircPtLeft;
 }
 
 
@@ -483,7 +486,8 @@ bfx::MakeWedgeHelper(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Vec
 
 bool __cdecl
 bfx::CircleIsCompletelyOutsideCone
-          (Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,float param_5)
+          (Vec3 *coneApex,Vec3 *vLeftSideDirection,Vec3 *vRightSideDirection,
+          Vec3 *velocityCircleCenter,float velocityCircleRadius)
 
 {
   float fVar1;
@@ -494,21 +498,25 @@ bfx::CircleIsCompletelyOutsideCone
   float fVar6;
   float fVar7;
   
-  fVar1 = param_2->m_y;
-  fVar2 = param_2->m_x;
-  fVar3 = param_2->m_z;
-  fVar5 = param_4->m_x - param_1->m_x;
-  fVar6 = param_4->m_y - param_1->m_y;
-  fVar7 = param_4->m_z - param_1->m_z;
+  fVar1 = vLeftSideDirection->m_y;
+  fVar2 = vLeftSideDirection->m_x;
+  fVar3 = vLeftSideDirection->m_z;
+  fVar5 = velocityCircleCenter->m_x - coneApex->m_x;
+  fVar6 = velocityCircleCenter->m_y - coneApex->m_y;
+  fVar7 = velocityCircleCenter->m_z - coneApex->m_z;
   fVar4 = fVar1 * fVar6 + fVar2 * fVar5 + fVar3 * fVar7;
   if ((fVar4 <= 0.0) ||
-     (fVar4 * fVar4 <= (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) * param_5 * param_5)) {
-    fVar1 = param_3->m_y;
-    fVar2 = param_3->m_x;
-    fVar3 = param_3->m_z;
+     (fVar4 * fVar4 <=
+      (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) * velocityCircleRadius * velocityCircleRadius)
+     ) {
+    fVar1 = vRightSideDirection->m_y;
+    fVar2 = vRightSideDirection->m_x;
+    fVar3 = vRightSideDirection->m_z;
     fVar4 = fVar1 * fVar6 + fVar2 * fVar5 + fVar3 * fVar7;
     if ((fVar4 <= 0.0) ||
-       (fVar4 * fVar4 <= (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) * param_5 * param_5)) {
+       (fVar4 * fVar4 <=
+        (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) *
+        velocityCircleRadius * velocityCircleRadius)) {
       return false;
     }
   }
@@ -520,7 +528,8 @@ bfx::CircleIsCompletelyOutsideCone
 
 bool __cdecl
 bfx::CircleIsCompletelyInsideCone
-          (Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,float param_5)
+          (Vec3 *coneApex,Vec3 *vLeftSideDirection,Vec3 *vRightSideDirection,
+          Vec3 *velocityCircleCenter,float velocityCircleRadius)
 
 {
   float fVar1;
@@ -535,21 +544,24 @@ bfx::CircleIsCompletelyInsideCone
   float fVar10;
   bool bVar11;
   
-  fVar8 = param_4->m_x - param_1->m_x;
-  fVar9 = param_4->m_y - param_1->m_y;
-  fVar10 = param_4->m_z - param_1->m_z;
-  fVar1 = param_3->m_y;
-  fVar2 = param_3->m_x;
-  fVar3 = param_3->m_z;
-  fVar4 = param_2->m_y;
-  fVar5 = param_2->m_x;
-  fVar6 = param_2->m_z;
+  fVar8 = velocityCircleCenter->m_x - coneApex->m_x;
+  fVar9 = velocityCircleCenter->m_y - coneApex->m_y;
+  fVar10 = velocityCircleCenter->m_z - coneApex->m_z;
+  fVar1 = vRightSideDirection->m_y;
+  fVar2 = vRightSideDirection->m_x;
+  fVar3 = vRightSideDirection->m_z;
+  fVar4 = vLeftSideDirection->m_y;
+  fVar5 = vLeftSideDirection->m_x;
+  fVar6 = vLeftSideDirection->m_z;
   fVar7 = fVar4 * fVar9 + fVar5 * fVar8 + fVar6 * fVar10;
   fVar8 = fVar1 * fVar9 + fVar2 * fVar8 + fVar3 * fVar10;
   if ((((0.0 <= fVar7) ||
-       (fVar7 * fVar7 <= (fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6) * param_5 * param_5)) ||
-      (0.0 <= fVar8)) ||
-     (fVar8 * fVar8 <= (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) * param_5 * param_5)) {
+       (fVar7 * fVar7 <=
+        (fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6) *
+        velocityCircleRadius * velocityCircleRadius)) || (0.0 <= fVar8)) ||
+     (fVar8 * fVar8 <=
+      (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) * velocityCircleRadius * velocityCircleRadius)
+     ) {
     bVar11 = false;
   }
   else {
@@ -563,7 +575,8 @@ bfx::CircleIsCompletelyInsideCone
 
 bool __cdecl
 bfx::CollideLineAndSphere2Results
-          (Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,float param_4,float *param_5,float *param_6)
+          (Vec3 *lineStart,Vec3 *normalizedLineDir,Vec3 *spherePos,float radius,float *retvalDist1,
+          float *retvalDist2)
 
 {
   float fVar1;
@@ -571,19 +584,19 @@ bfx::CollideLineAndSphere2Results
   float fVar3;
   float fVar4;
   
-  *param_5 = 3.4028235e+38;
-  *param_6 = 3.4028235e+38;
-  fVar1 = (param_3->m_y - param_1->m_y) * param_2->m_y +
-          (param_3->m_x - param_1->m_x) * param_2->m_x +
-          (param_3->m_z - param_1->m_z) * param_2->m_z;
-  fVar2 = (fVar1 * param_2->m_y + param_1->m_y) - param_3->m_y;
-  fVar3 = (fVar1 * param_2->m_x + param_1->m_x) - param_3->m_x;
-  fVar4 = (fVar1 * param_2->m_z + param_1->m_z) - param_3->m_z;
+  *retvalDist1 = 3.4028235e+38;
+  *retvalDist2 = 3.4028235e+38;
+  fVar1 = (spherePos->m_y - lineStart->m_y) * normalizedLineDir->m_y +
+          (spherePos->m_x - lineStart->m_x) * normalizedLineDir->m_x +
+          (spherePos->m_z - lineStart->m_z) * normalizedLineDir->m_z;
+  fVar2 = (fVar1 * normalizedLineDir->m_y + lineStart->m_y) - spherePos->m_y;
+  fVar3 = (fVar1 * normalizedLineDir->m_x + lineStart->m_x) - spherePos->m_x;
+  fVar4 = (fVar1 * normalizedLineDir->m_z + lineStart->m_z) - spherePos->m_z;
   fVar2 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
-  fVar3 = param_4 * param_4;
+  fVar3 = radius * radius;
   if (fVar2 <= fVar3) {
-    *param_5 = SQRT(fVar3 - fVar2) + fVar1;
-    *param_6 = fVar1 - SQRT(fVar3 - fVar2);
+    *retvalDist1 = SQRT(fVar3 - fVar2) + fVar1;
+    *retvalDist2 = fVar1 - SQRT(fVar3 - fVar2);
   }
   return fVar2 <= fVar3;
 }
@@ -592,9 +605,9 @@ bfx::CollideLineAndSphere2Results
 // 142ADC4A0  MakeWedge  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrvo.cpp:334)
 
 int __cdecl
-bfx::MakeWedge(RVOWedge *param_1,RVOWedge *param_2,Vec3 *param_3,Vec3 *param_4,Vec3 *param_5,
-              Vec3 *param_6,Vec3 *param_7,Vec3 *param_8,Vec3 *param_9,float param_10,
-              RVODebugDrawInfo *param_11)
+bfx::MakeWedge(RVOWedge *wedgeOut1,RVOWedge *wedgeOut2,Vec3 *startPos1,Vec3 *startPos2,Vec3 *myPos,
+              Vec3 *myNorm,Vec3 *myForward,Vec3 *myLeft,Vec3 *velocityCircleCenter,
+              float velocityCircleRadius,RVODebugDrawInfo *pDebugInfo)
 
 {
   ulonglong uVar1;
@@ -609,17 +622,17 @@ bfx::MakeWedge(RVOWedge *param_1,RVOWedge *param_2,Vec3 *param_3,Vec3 *param_4,V
   float fVar10;
   bool bVar11;
   RVODebugDrawInfo *pRVar12;
-  Vec3 *pVVar13;
-  RVOWedge RVar14;
-  int iVar15;
+  Vec3 *myForward_00;
+  RVOWedge RVar13;
+  int iVar14;
+  float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
+  undefined1 auVar17 [16];
+  float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
   Vec3 local_128;
   Vec3 local_118;
   Vec3 local_108;
@@ -631,202 +644,207 @@ bfx::MakeWedge(RVOWedge *param_1,RVOWedge *param_2,Vec3 *param_3,Vec3 *param_4,V
   float local_d8;
   float local_d4;
   
-  pRVar12 = param_11;
-  pVVar13 = param_9;
-  if (param_11 != (RVODebugDrawInfo *)0x0) {
+  pRVar12 = pDebugInfo;
+  myForward_00 = velocityCircleCenter;
+  if (pDebugInfo != (RVODebugDrawInfo *)0x0) {
     pRVar12->m_isValidVelCircPt[0] = false;
     pRVar12->m_isValidVelCircPt[1] = false;
     pRVar12->m_isValidVelCircPt[2] = false;
     pRVar12->m_isValidVelCircPt[3] = false;
-    (param_11->m_startPos1).m_x = param_3->m_x;
-    (param_11->m_startPos1).m_y = param_3->m_y;
-    (param_11->m_startPos1).m_z = param_3->m_z;
-    (param_11->m_startPos2).m_x = param_4->m_x;
-    (param_11->m_startPos2).m_y = param_4->m_y;
-    (param_11->m_startPos2).m_z = param_4->m_z;
-    (param_11->m_myPos).m_x = param_5->m_x;
-    (param_11->m_myPos).m_y = param_5->m_y;
-    (param_11->m_myPos).m_z = param_5->m_z;
-    (param_11->m_velocityCircleCenter).m_x = param_9->m_x;
-    (param_11->m_velocityCircleCenter).m_y = param_9->m_y;
-    (param_11->m_velocityCircleCenter).m_z = param_9->m_z;
-    param_11->m_velocityCircleRadius = param_10;
-    param_11->m_numWedges = 0;
+    (pDebugInfo->m_startPos1).m_x = startPos1->m_x;
+    (pDebugInfo->m_startPos1).m_y = startPos1->m_y;
+    (pDebugInfo->m_startPos1).m_z = startPos1->m_z;
+    (pDebugInfo->m_startPos2).m_x = startPos2->m_x;
+    (pDebugInfo->m_startPos2).m_y = startPos2->m_y;
+    (pDebugInfo->m_startPos2).m_z = startPos2->m_z;
+    (pDebugInfo->m_myPos).m_x = myPos->m_x;
+    (pDebugInfo->m_myPos).m_y = myPos->m_y;
+    (pDebugInfo->m_myPos).m_z = myPos->m_z;
+    (pDebugInfo->m_velocityCircleCenter).m_x = velocityCircleCenter->m_x;
+    (pDebugInfo->m_velocityCircleCenter).m_y = velocityCircleCenter->m_y;
+    (pDebugInfo->m_velocityCircleCenter).m_z = velocityCircleCenter->m_z;
+    pDebugInfo->m_velocityCircleRadius = velocityCircleRadius;
+    pDebugInfo->m_numWedges = 0;
   }
-  local_d4 = param_5->m_z;
-  fVar21 = param_5->m_x;
-  uVar1._0_4_ = param_6->m_y;
-  uVar1._4_4_ = param_6->m_z;
-  fVar16 = param_6->m_x;
-  fVar22 = param_5->m_y;
-  fVar23 = param_5->m_z;
-  fVar3 = param_3->m_x - fVar21;
-  local_e4 = param_3->m_z - local_d4;
-  fVar4 = param_3->m_y - fVar22;
-  fVar5 = param_4->m_x - fVar21;
-  fVar6 = param_4->m_y - fVar22;
-  fVar7 = param_4->m_z - local_d4;
+  local_d4 = myPos->m_z;
+  fVar20 = myPos->m_x;
+  uVar1._0_4_ = myNorm->m_y;
+  uVar1._4_4_ = myNorm->m_z;
+  fVar15 = myNorm->m_x;
+  fVar21 = myPos->m_y;
+  fVar22 = myPos->m_z;
+  fVar3 = startPos1->m_x - fVar20;
+  local_e4 = startPos1->m_z - local_d4;
+  fVar4 = startPos1->m_y - fVar21;
+  fVar5 = startPos2->m_x - fVar20;
+  fVar6 = startPos2->m_y - fVar21;
+  fVar7 = startPos2->m_z - local_d4;
   fVar8 = local_e4 * (float)uVar1 - fVar4 * uVar1._4_4_;
-  fVar20 = fVar3 * uVar1._4_4_ - local_e4 * fVar16;
-  fVar19 = fVar4 * fVar16 - fVar3 * (float)uVar1;
+  fVar19 = fVar3 * uVar1._4_4_ - local_e4 * fVar15;
+  fVar18 = fVar4 * fVar15 - fVar3 * (float)uVar1;
   fVar9 = uVar1._4_4_ * fVar6 - (float)uVar1 * fVar7;
-  local_e8 = (float)uVar1 * fVar5 - fVar16 * fVar6;
-  local_e0 = param_9->m_x;
-  local_dc = param_9->m_y;
-  fVar17 = fVar16 * fVar7 - uVar1._4_4_ * fVar5;
-  uVar1._0_4_ = param_5->m_x;
-  uVar1._4_4_ = param_5->m_y;
-  auVar18._8_8_ = 0;
-  auVar18._0_8_ = uVar1;
-  auVar18 = vshufps_avx(auVar18,auVar18,0x55);
-  fVar10 = local_dc - auVar18._0_4_;
-  local_d8 = param_9->m_z;
-  fVar16 = fVar10 * fVar20 + (local_e0 - (float)uVar1) * fVar8 + (local_d8 - fVar23) * fVar19;
-  fVar2 = param_10 * param_10;
-  fVar8 = (fVar20 * fVar20 + fVar8 * fVar8 + fVar19 * fVar19) * fVar2;
-  if ((0.0 < fVar16) && (fVar8 < fVar16 * fVar16)) {
+  local_e8 = (float)uVar1 * fVar5 - fVar15 * fVar6;
+  local_e0 = velocityCircleCenter->m_x;
+  local_dc = velocityCircleCenter->m_y;
+  fVar16 = fVar15 * fVar7 - uVar1._4_4_ * fVar5;
+  uVar1._0_4_ = myPos->m_x;
+  uVar1._4_4_ = myPos->m_y;
+  auVar17._8_8_ = 0;
+  auVar17._0_8_ = uVar1;
+  auVar17 = vshufps_avx(auVar17,auVar17,0x55);
+  fVar10 = local_dc - auVar17._0_4_;
+  local_d8 = velocityCircleCenter->m_z;
+  fVar15 = fVar10 * fVar19 + (local_e0 - (float)uVar1) * fVar8 + (local_d8 - fVar22) * fVar18;
+  fVar2 = velocityCircleRadius * velocityCircleRadius;
+  fVar8 = (fVar19 * fVar19 + fVar8 * fVar8 + fVar18 * fVar18) * fVar2;
+  if ((0.0 < fVar15) && (fVar8 < fVar15 * fVar15)) {
     return 0;
   }
-  fVar20 = fVar17 * fVar10 + fVar9 * (local_e0 - (float)uVar1) + (param_9->m_z - fVar23) * local_e8;
-  fVar19 = (fVar17 * fVar17 + fVar9 * fVar9 + local_e8 * local_e8) * fVar2;
-  if ((0.0 < fVar20) && (fVar19 < fVar20 * fVar20)) {
+  fVar19 = fVar16 * fVar10 + fVar9 * (local_e0 - (float)uVar1) +
+           (velocityCircleCenter->m_z - fVar22) * local_e8;
+  fVar18 = (fVar16 * fVar16 + fVar9 * fVar9 + local_e8 * local_e8) * fVar2;
+  if ((0.0 < fVar19) && (fVar18 < fVar19 * fVar19)) {
     return 0;
   }
-  if ((((fVar16 < 0.0) && (fVar8 < fVar16 * fVar16)) && (fVar20 < 0.0)) &&
-     (fVar19 < fVar20 * fVar20)) {
-    param_1->m_leftAngle = 3.1415927;
-    param_1->m_rightAngle = -3.1415927;
+  if ((((fVar15 < 0.0) && (fVar8 < fVar15 * fVar15)) && (fVar19 < 0.0)) &&
+     (fVar18 < fVar19 * fVar19)) {
+    wedgeOut1->m_leftAngle = 3.1415927;
+    wedgeOut1->m_rightAngle = -3.1415927;
     return 1;
   }
-  fVar16 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + local_e4 * local_e4);
-  if (fVar16 < 1.0842022e-19) {
-    fVar16 = 0.0;
+  fVar15 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + local_e4 * local_e4);
+  if (fVar15 < 1.0842022e-19) {
+    fVar15 = 0.0;
   }
   else {
-    fVar16 = 1.0 / fVar16;
+    fVar15 = 1.0 / fVar15;
   }
-  param_11._0_4_ = local_e4 * fVar16;
-  fVar3 = fVar3 * fVar16;
-  fVar4 = fVar4 * fVar16;
-  fVar16 = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7);
-  if (fVar16 < 1.0842022e-19) {
-    fVar16 = 0.0;
+  pDebugInfo._0_4_ = local_e4 * fVar15;
+  fVar3 = fVar3 * fVar15;
+  fVar4 = fVar4 * fVar15;
+  fVar15 = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7);
+  if (fVar15 < 1.0842022e-19) {
+    fVar15 = 0.0;
   }
   else {
-    fVar16 = 1.0 / fVar16;
+    fVar15 = 1.0 / fVar15;
   }
-  fVar5 = fVar5 * fVar16;
+  fVar5 = fVar5 * fVar15;
+  fVar18 = 3.4028235e+38;
+  fVar6 = fVar6 * fVar15;
+  fVar7 = fVar7 * fVar15;
+  fVar15 = fVar3 * (local_e0 - fVar20) + fVar4 * (local_dc - fVar21) +
+           pDebugInfo._0_4_ * (local_d8 - local_d4);
+  fVar8 = (fVar4 * fVar15 + fVar21) - velocityCircleCenter->m_y;
+  fVar19 = (fVar3 * fVar15 + fVar20) - local_e0;
+  fVar9 = (fVar15 * pDebugInfo._0_4_ + local_d4) - velocityCircleCenter->m_z;
+  fVar8 = fVar8 * fVar8 + fVar19 * fVar19 + fVar9 * fVar9;
+  velocityCircleRadius = 3.4028235e+38;
   fVar19 = 3.4028235e+38;
-  fVar6 = fVar6 * fVar16;
-  fVar7 = fVar7 * fVar16;
-  fVar16 = fVar3 * (local_e0 - fVar21) + fVar4 * (local_dc - fVar22) +
-           param_11._0_4_ * (local_d8 - local_d4);
-  fVar8 = (fVar4 * fVar16 + fVar22) - param_9->m_y;
-  fVar20 = (fVar3 * fVar16 + fVar21) - local_e0;
-  fVar9 = (fVar16 * param_11._0_4_ + local_d4) - param_9->m_z;
-  fVar8 = fVar8 * fVar8 + fVar20 * fVar20 + fVar9 * fVar9;
-  param_10 = 3.4028235e+38;
-  fVar20 = 3.4028235e+38;
   if (fVar8 <= fVar2) {
-    param_10 = fVar16 - SQRT(fVar2 - fVar8);
-    fVar20 = SQRT(fVar2 - fVar8) + fVar16;
+    velocityCircleRadius = fVar15 - SQRT(fVar2 - fVar8);
+    fVar19 = SQRT(fVar2 - fVar8) + fVar15;
   }
-  fVar16 = (param_9->m_x - fVar21) * fVar5 + (param_9->m_y - fVar22) * fVar6 +
-           (param_9->m_z - local_d4) * fVar7;
-  fVar9 = (fVar16 * fVar6 + fVar22) - param_9->m_y;
-  fVar17 = (fVar16 * fVar5 + fVar21) - param_9->m_x;
-  fVar10 = (fVar16 * fVar7 + local_d4) - param_9->m_z;
-  fVar9 = fVar17 * fVar17 + fVar9 * fVar9 + fVar10 * fVar10;
-  fVar17 = 3.4028235e+38;
+  fVar15 = (velocityCircleCenter->m_x - fVar20) * fVar5 +
+           (velocityCircleCenter->m_y - fVar21) * fVar6 +
+           (velocityCircleCenter->m_z - local_d4) * fVar7;
+  fVar9 = (fVar15 * fVar6 + fVar21) - velocityCircleCenter->m_y;
+  fVar16 = (fVar15 * fVar5 + fVar20) - velocityCircleCenter->m_x;
+  fVar10 = (fVar15 * fVar7 + local_d4) - velocityCircleCenter->m_z;
+  fVar9 = fVar16 * fVar16 + fVar9 * fVar9 + fVar10 * fVar10;
+  fVar16 = 3.4028235e+38;
   bVar11 = fVar9 <= fVar2;
   if (bVar11) {
-    fVar17 = SQRT(fVar2 - fVar9);
-    fVar19 = fVar17 + fVar16;
-    fVar17 = fVar16 - fVar17;
+    fVar16 = SQRT(fVar2 - fVar9);
+    fVar18 = fVar16 + fVar15;
+    fVar16 = fVar15 - fVar16;
   }
   if (fVar8 <= fVar2) {
 LAB_142adc9da:
-    if (((bVar11) && (fVar20 < 0.0)) && (fVar19 < 0.0)) {
+    if (((bVar11) && (fVar19 < 0.0)) && (fVar18 < 0.0)) {
       return 0;
     }
-    local_f8.m_x = fVar20 * fVar3 + fVar21;
-    local_f8.m_z = fVar20 * param_11._0_4_ + local_d4;
-    local_f8.m_y = fVar20 * fVar4 + fVar22;
-    local_118.m_x = param_10 * fVar3 + fVar21;
-    local_118.m_y = param_10 * fVar4 + fVar22;
-    local_118.m_z = param_10 * param_11._0_4_ + param_5->m_z;
-    fVar16 = param_5->m_z;
+    local_f8.m_x = fVar19 * fVar3 + fVar20;
+    local_f8.m_z = fVar19 * pDebugInfo._0_4_ + local_d4;
+    local_f8.m_y = fVar19 * fVar4 + fVar21;
+    local_118.m_x = velocityCircleRadius * fVar3 + fVar20;
+    local_118.m_y = velocityCircleRadius * fVar4 + fVar21;
+    local_118.m_z = velocityCircleRadius * pDebugInfo._0_4_ + myPos->m_z;
+    fVar15 = myPos->m_z;
   }
   else {
     if (!bVar11) {
       return 0;
     }
-    fVar16 = local_d4;
+    fVar15 = local_d4;
     if (fVar8 <= fVar2) goto LAB_142adc9da;
   }
   if (bVar11) {
-    uVar1._0_4_ = fVar19 * fVar5 + fVar21;
-    uVar1._4_4_ = fVar19 * fVar6 + fVar22;
-    fVar23 = fVar19 * fVar7 + fVar16;
-    local_108.m_x = fVar17 * fVar5 + param_5->m_x;
-    local_108.m_y = fVar17 * fVar6 + param_5->m_y;
-    local_108.m_z = fVar17 * fVar7 + fVar16;
+    uVar1._0_4_ = fVar18 * fVar5 + fVar20;
+    uVar1._4_4_ = fVar18 * fVar6 + fVar21;
+    fVar22 = fVar18 * fVar7 + fVar15;
+    local_108.m_x = fVar16 * fVar5 + myPos->m_x;
+    local_108.m_y = fVar16 * fVar6 + myPos->m_y;
+    local_108.m_z = fVar16 * fVar7 + fVar15;
     local_128.m_y = uVar1._4_4_;
     local_128.m_x = (float)uVar1;
   }
   else {
     local_128._0_8_ = uVar1;
   }
-  param_9._0_4_ = fVar7;
-  local_128.m_z = fVar23;
+  velocityCircleCenter._0_4_ = fVar7;
+  local_128.m_z = fVar22;
   if (fVar2 < fVar8) {
 LAB_142adcd20:
     if (!bVar11) {
       return 0;
     }
-    if (fVar19 <= 0.0) {
+    if (fVar18 <= 0.0) {
       return 0;
     }
-    if (fVar17 <= 0.0) {
+    if (fVar16 <= 0.0) {
       return 0;
     }
-    RVar14 = MakeWedgeHelper((Vec3 *)&param_9,&local_108,&local_128,pVVar13,param_7);
-    iVar15 = 1;
-    *param_1 = *(RVOWedge *)RVar14;
+    RVar13 = MakeWedgeHelper((Vec3 *)&velocityCircleCenter,&local_108,&local_128,myForward_00,
+                             myForward);
+    iVar14 = 1;
+    *wedgeOut1 = *(RVOWedge *)RVar13;
     if (pRVar12 == (RVODebugDrawInfo *)0x0) {
       return 1;
     }
     pRVar12->m_numWedges = pRVar12->m_numWedges + 1;
     pRVar12->m_velCircPt[0].m_x = (float)uVar1;
     pRVar12->m_velCircPt[0].m_y = uVar1._4_4_;
-    pRVar12->m_velCircPt[0].m_z = fVar23;
+    pRVar12->m_velCircPt[0].m_z = fVar22;
     local_118.m_x = local_108.m_x;
     local_118.m_y = local_108.m_y;
     local_118.m_z = local_108.m_z;
   }
   else {
     if (bVar11) {
-      if (0.0 < fVar20) {
-        if (((0.0 < param_10) && (0.0 < fVar19)) && (0.0 < fVar17)) {
-          fVar21 = local_f8.m_x;
-          fVar16 = local_f8.m_y;
-          fVar22 = local_f8.m_z;
-          RVar14 = MakeWedgeHelper((Vec3 *)&param_9,&local_f8,&local_128,pVVar13,param_7);
-          *param_1 = *(RVOWedge *)RVar14;
+      if (0.0 < fVar19) {
+        if (((0.0 < velocityCircleRadius) && (0.0 < fVar18)) && (0.0 < fVar16)) {
+          fVar20 = local_f8.m_x;
+          fVar15 = local_f8.m_y;
+          fVar21 = local_f8.m_z;
+          RVar13 = MakeWedgeHelper((Vec3 *)&velocityCircleCenter,&local_f8,&local_128,myForward_00,
+                                   myForward);
+          *wedgeOut1 = *(RVOWedge *)RVar13;
           if (pRVar12 != (RVODebugDrawInfo *)0x0) {
             pRVar12->m_numWedges = pRVar12->m_numWedges + 1;
-            pRVar12->m_velCircPt[0].m_x = fVar21;
-            pRVar12->m_velCircPt[0].m_y = fVar16;
-            pRVar12->m_velCircPt[0].m_z = fVar22;
+            pRVar12->m_velCircPt[0].m_x = fVar20;
+            pRVar12->m_velCircPt[0].m_y = fVar15;
+            pRVar12->m_velCircPt[0].m_z = fVar21;
             pRVar12->m_velCircPt[1].m_x = (float)uVar1;
             pRVar12->m_velCircPt[1].m_y = uVar1._4_4_;
-            pRVar12->m_velCircPt[1].m_z = fVar23;
+            pRVar12->m_velCircPt[1].m_z = fVar22;
             pRVar12->m_isValidVelCircPt[0] = true;
             pRVar12->m_isValidVelCircPt[1] = true;
           }
-          RVar14 = MakeWedgeHelper((Vec3 *)&param_9,&local_108,&local_118,pVVar13,param_7);
-          iVar15 = 2;
-          *param_2 = *(RVOWedge *)RVar14;
+          RVar13 = MakeWedgeHelper((Vec3 *)&velocityCircleCenter,&local_108,&local_118,myForward_00,
+                                   myForward);
+          iVar14 = 2;
+          *wedgeOut2 = *(RVOWedge *)RVar13;
           if (pRVar12 == (RVODebugDrawInfo *)0x0) {
             return 2;
           }
@@ -839,11 +857,12 @@ LAB_142adcd20:
           local_118.m_z = local_108.m_z;
           goto LAB_142adcda0;
         }
-        if (0.0 < fVar20) {
-          if (0.0 < fVar19) {
-            RVar14 = MakeWedgeHelper((Vec3 *)&param_9,&local_f8,&local_128,pVVar13,param_7);
-            iVar15 = 1;
-            *param_1 = *(RVOWedge *)RVar14;
+        if (0.0 < fVar19) {
+          if (0.0 < fVar18) {
+            RVar13 = MakeWedgeHelper((Vec3 *)&velocityCircleCenter,&local_f8,&local_128,myForward_00
+                                     ,myForward);
+            iVar14 = 1;
+            *wedgeOut1 = *(RVOWedge *)RVar13;
             if (pRVar12 == (RVODebugDrawInfo *)0x0) {
               return 1;
             }
@@ -853,7 +872,7 @@ LAB_142adcd20:
             pRVar12->m_velCircPt[0].m_z = local_f8.m_z;
             pRVar12->m_velCircPt[1].m_x = (float)uVar1;
             pRVar12->m_velCircPt[1].m_y = uVar1._4_4_;
-            pRVar12->m_velCircPt[1].m_z = fVar23;
+            pRVar12->m_velCircPt[1].m_z = fVar22;
             goto LAB_142adcdaf;
           }
           goto LAB_142adcca3;
@@ -862,10 +881,11 @@ LAB_142adcd20:
       goto LAB_142adcd20;
     }
 LAB_142adcca3:
-    if ((fVar20 <= 0.0) || (param_10 <= 0.0)) goto LAB_142adcd20;
-    RVar14 = MakeWedgeHelper((Vec3 *)&param_9,&local_f8,&local_118,pVVar13,param_7);
-    iVar15 = 1;
-    *param_1 = *(RVOWedge *)RVar14;
+    if ((fVar19 <= 0.0) || (velocityCircleRadius <= 0.0)) goto LAB_142adcd20;
+    RVar13 = MakeWedgeHelper((Vec3 *)&velocityCircleCenter,&local_f8,&local_118,myForward_00,
+                             myForward);
+    iVar14 = 1;
+    *wedgeOut1 = *(RVOWedge *)RVar13;
     if (pRVar12 == (RVODebugDrawInfo *)0x0) {
       return 1;
     }
@@ -881,7 +901,7 @@ LAB_142adcda0:
 LAB_142adcdaf:
   pRVar12->m_isValidVelCircPt[0] = true;
   pRVar12->m_isValidVelCircPt[1] = true;
-  return iVar15;
+  return iVar14;
 }
 
 
@@ -891,7 +911,7 @@ LAB_142adcdaf:
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::RVODebugDrawInfo>::expand_cap(Array<bfx::RVODebugDrawInfo> *this,int param_1)
+bfx::Array<bfx::RVODebugDrawInfo>::expand_cap(Array<bfx::RVODebugDrawInfo> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -906,7 +926,7 @@ bfx::Array<bfx::RVODebugDrawInfo>::expand_cap(Array<bfx::RVODebugDrawInfo> *this
   int iVar9;
   
   pRVar6 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x74,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x74,
                       (uint)(byte)this->m_flags);
   iVar9 = 0;
   pRVar8 = pRVar6;
@@ -977,7 +997,7 @@ bfx::Array<bfx::RVODebugDrawInfo>::expand_cap(Array<bfx::RVODebugDrawInfo> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pRVar6;
   return;
 }
@@ -988,7 +1008,7 @@ bfx::Array<bfx::RVODebugDrawInfo>::expand_cap(Array<bfx::RVODebugDrawInfo> *this
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::RVOWedge>::expand_cap(Array<bfx::RVOWedge> *this,int param_1)
+void __thiscall bfx::Array<bfx::RVOWedge>::expand_cap(Array<bfx::RVOWedge> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -997,8 +1017,8 @@ void __thiscall bfx::Array<bfx::RVOWedge>::expand_cap(Array<bfx::RVOWedge> *this
   int iVar3;
   
   pRVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   pRVar2 = pRVar1;
   if (0 < this->m_size) {
@@ -1024,7 +1044,7 @@ void __thiscall bfx::Array<bfx::RVOWedge>::expand_cap(Array<bfx::RVOWedge> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pRVar1;
   return;
 }
@@ -1033,10 +1053,10 @@ void __thiscall bfx::Array<bfx::RVOWedge>::expand_cap(Array<bfx::RVOWedge> *this
 // 142ADE380  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::RVODebugDrawInfo>::shrink(Array<bfx::RVODebugDrawInfo> *this,int param_1)
+bfx::Array<bfx::RVODebugDrawInfo>::shrink(Array<bfx::RVODebugDrawInfo> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1044,7 +1064,7 @@ bfx::Array<bfx::RVODebugDrawInfo>::shrink(Array<bfx::RVODebugDrawInfo> *this,int
 // 142ADE040  insert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:404)
 
 iterator __thiscall
-bfx::Array<bfx::RVOWedge>::insert(Array<bfx::RVOWedge> *this,iterator *param_1,RVOWedge *param_2)
+bfx::Array<bfx::RVOWedge>::insert(Array<bfx::RVOWedge> *this,iterator *iter,RVOWedge *val)
 
 {
   undefined8 uVar1;
@@ -1063,7 +1083,7 @@ bfx::Array<bfx::RVOWedge>::insert(Array<bfx::RVOWedge> *this,iterator *param_1,R
   iVar5 = this->m_cap;
   if (iVar5 == iVar8) {
     uVar1 = *in_R9;
-    RVar7 = *param_2;
+    RVar7 = *val;
     pRVar2 = this->m_data;
     if (iVar5 == 0) {
       iVar5 = 1;
@@ -1086,28 +1106,28 @@ bfx::Array<bfx::RVOWedge>::insert(Array<bfx::RVOWedge> *this,iterator *param_1,R
       pRVar2->m_rightAngle = fStackX_c;
     }
     this->m_size = this->m_size + 1;
-    param_1->m_ptr = pRVar2;
-    return (iterator)(RVOWedge *)param_1;
+    iter->m_ptr = pRVar2;
+    return (iterator)(RVOWedge *)iter;
   }
   RVar7 = (RVOWedge)(this->m_data + iVar8);
   RVar3 = RVar7;
-  if (RVar7 != *param_2) {
+  if (RVar7 != *val) {
     do {
       *(RVOWedge *)RVar7 = *(RVOWedge *)((longlong)RVar3 + -8);
       RVar7 = (RVOWedge)((longlong)RVar7 + -8);
       RVar3 = (RVOWedge)((longlong)RVar3 + -8);
-    } while (RVar7 != *param_2);
+    } while (RVar7 != *val);
     iVar8 = this->m_size;
   }
   this->m_size = iVar8 + 1;
   RVar7.m_leftAngle = 0.0;
   RVar7.m_rightAngle = 0.0;
-  if (*param_2 != (RVOWedge)0x0) {
-    *(undefined8 *)*param_2 = *in_R9;
-    RVar7 = *param_2;
+  if (*val != (RVOWedge)0x0) {
+    *(undefined8 *)*val = *in_R9;
+    RVar7 = *val;
   }
-  param_1->m_ptr = (RVOWedge *)RVar7;
-  return (iterator)(RVOWedge *)param_1;
+  iter->m_ptr = (RVOWedge *)RVar7;
+  return (iterator)(RVOWedge *)iter;
 }
 
 
@@ -1160,8 +1180,8 @@ void __thiscall bfx::Array<bfx::RVOWedge>::ClearLeavingMem(Array<bfx::RVOWedge> 
 
 int __cdecl
 bfx::MakeWedgeForOverlapped
-          (RVOWedge *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Vec3 *param_5,
-          RVODebugDrawInfo *param_6)
+          (RVOWedge *wedgeOut1,Vec3 *myPos,Vec3 *myForward,Vec3 *myLeft,Vec3 *yourPos,
+          RVODebugDrawInfo *pDebugInfo)
 
 {
   float fVar1;
@@ -1169,25 +1189,25 @@ bfx::MakeWedgeForOverlapped
   float fVar3;
   float fVar4;
   
-  if (param_6 != (RVODebugDrawInfo *)0x0) {
-    param_6->m_overlapped = true;
+  if (pDebugInfo != (RVODebugDrawInfo *)0x0) {
+    pDebugInfo->m_overlapped = true;
   }
-  fVar1 = param_2->m_x - param_5->m_x;
-  fVar2 = param_2->m_y - param_5->m_y;
-  fVar3 = param_2->m_z - param_5->m_z;
+  fVar1 = myPos->m_x - yourPos->m_x;
+  fVar2 = myPos->m_y - yourPos->m_y;
+  fVar3 = myPos->m_z - yourPos->m_z;
   fVar4 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
   if (fVar4 < 9.536743e-07) {
-    param_1->m_leftAngle = 3.1415927;
-    param_1->m_rightAngle = -3.1415927;
+    wedgeOut1->m_leftAngle = 3.1415927;
+    wedgeOut1->m_rightAngle = -3.1415927;
     return 1;
   }
   fVar4 = 1.0 / SQRT(fVar4);
-  fVar4 = atan2f(fVar4 * fVar2 * param_3->m_y + fVar4 * fVar1 * param_3->m_x +
-                 fVar4 * fVar3 * param_3->m_z,
-                 -(fVar4 * fVar2 * param_4->m_y + fVar4 * fVar1 * param_4->m_x +
-                  fVar4 * fVar3 * param_4->m_z));
-  param_1->m_rightAngle = fVar4;
-  param_1->m_leftAngle = fVar4 + 3.1415927;
+  fVar4 = atan2f(fVar4 * fVar2 * myForward->m_y + fVar4 * fVar1 * myForward->m_x +
+                 fVar4 * fVar3 * myForward->m_z,
+                 -(fVar4 * fVar2 * myLeft->m_y + fVar4 * fVar1 * myLeft->m_x +
+                  fVar4 * fVar3 * myLeft->m_z));
+  wedgeOut1->m_rightAngle = fVar4;
+  wedgeOut1->m_leftAngle = fVar4 + 3.1415927;
   return 1;
 }
 
@@ -1196,7 +1216,7 @@ bfx::MakeWedgeForOverlapped
 
 void __thiscall
 bfx::Array<bfx::RVODebugDrawInfo>::push_back
-          (Array<bfx::RVODebugDrawInfo> *this,RVODebugDrawInfo *param_1)
+          (Array<bfx::RVODebugDrawInfo> *this,RVODebugDrawInfo *val)
 
 {
   int iVar1;
@@ -1227,41 +1247,41 @@ bfx::Array<bfx::RVODebugDrawInfo>::push_back
   float fVar26;
   float fVar27;
   RVODebugDrawInfo *pRVar28;
-  int iVar29;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    uVar2 = *(undefined4 *)param_1->m_isValidVelCircPt;
-    iVar7 = param_1->m_yourID;
-    bVar8 = param_1->m_overlapped;
-    uVar9 = *(undefined3 *)&param_1->field_0x5;
-    fVar10 = (param_1->m_startPos1).m_x;
-    fVar11 = (param_1->m_startPos1).m_y;
-    uVar4 = *(undefined8 *)&(param_1->m_startPos1).m_z;
-    fVar12 = (param_1->m_startPos2).m_y;
-    fVar13 = (param_1->m_startPos2).m_z;
-    fVar14 = (param_1->m_myPos).m_x;
-    fVar15 = (param_1->m_myPos).m_y;
-    uVar5 = *(undefined8 *)&(param_1->m_myPos).m_z;
-    fVar16 = (param_1->m_velocityCircleCenter).m_y;
-    fVar17 = (param_1->m_velocityCircleCenter).m_z;
-    fVar18 = param_1->m_velocityCircleRadius;
-    iVar19 = param_1->m_numWedges;
-    fVar20 = param_1->m_velCircPt[0].m_x;
-    fVar21 = param_1->m_velCircPt[0].m_y;
-    uVar6 = *(undefined8 *)&param_1->m_velCircPt[0].m_z;
-    fVar22 = param_1->m_velCircPt[1].m_y;
-    fVar23 = param_1->m_velCircPt[1].m_z;
-    fVar24 = param_1->m_velCircPt[2].m_x;
-    fVar25 = param_1->m_velCircPt[2].m_y;
-    uVar3 = *(undefined8 *)&param_1->m_velCircPt[2].m_z;
-    fVar26 = param_1->m_velCircPt[3].m_y;
-    fVar27 = param_1->m_velCircPt[3].m_z;
-    iVar29 = iVar1 * 2;
+    uVar2 = *(undefined4 *)val->m_isValidVelCircPt;
+    iVar7 = val->m_yourID;
+    bVar8 = val->m_overlapped;
+    uVar9 = *(undefined3 *)&val->field_0x5;
+    fVar10 = (val->m_startPos1).m_x;
+    fVar11 = (val->m_startPos1).m_y;
+    uVar4 = *(undefined8 *)&(val->m_startPos1).m_z;
+    fVar12 = (val->m_startPos2).m_y;
+    fVar13 = (val->m_startPos2).m_z;
+    fVar14 = (val->m_myPos).m_x;
+    fVar15 = (val->m_myPos).m_y;
+    uVar5 = *(undefined8 *)&(val->m_myPos).m_z;
+    fVar16 = (val->m_velocityCircleCenter).m_y;
+    fVar17 = (val->m_velocityCircleCenter).m_z;
+    fVar18 = val->m_velocityCircleRadius;
+    iVar19 = val->m_numWedges;
+    fVar20 = val->m_velCircPt[0].m_x;
+    fVar21 = val->m_velCircPt[0].m_y;
+    uVar6 = *(undefined8 *)&val->m_velCircPt[0].m_z;
+    fVar22 = val->m_velCircPt[1].m_y;
+    fVar23 = val->m_velCircPt[1].m_z;
+    fVar24 = val->m_velCircPt[2].m_x;
+    fVar25 = val->m_velCircPt[2].m_y;
+    uVar3 = *(undefined8 *)&val->m_velCircPt[2].m_z;
+    fVar26 = val->m_velCircPt[3].m_y;
+    fVar27 = val->m_velCircPt[3].m_z;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar29 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar29);
+    expand_cap(this,size);
     pRVar28 = this->m_data + this->m_size;
     if (pRVar28 != (RVODebugDrawInfo *)0x0) {
       pRVar28->m_yourID = iVar7;
@@ -1296,14 +1316,14 @@ bfx::Array<bfx::RVODebugDrawInfo>::push_back
   }
   pRVar28 = this->m_data + this->m_size;
   if (pRVar28 != (RVODebugDrawInfo *)0x0) {
-    bVar8 = param_1->m_overlapped;
-    uVar9 = *(undefined3 *)&param_1->field_0x5;
-    fVar10 = (param_1->m_startPos1).m_x;
-    fVar11 = (param_1->m_startPos1).m_y;
-    uVar3 = *(undefined8 *)&(param_1->m_startPos1).m_z;
-    fVar12 = (param_1->m_startPos2).m_y;
-    fVar13 = (param_1->m_startPos2).m_z;
-    pRVar28->m_yourID = param_1->m_yourID;
+    bVar8 = val->m_overlapped;
+    uVar9 = *(undefined3 *)&val->field_0x5;
+    fVar10 = (val->m_startPos1).m_x;
+    fVar11 = (val->m_startPos1).m_y;
+    uVar3 = *(undefined8 *)&(val->m_startPos1).m_z;
+    fVar12 = (val->m_startPos2).m_y;
+    fVar13 = (val->m_startPos2).m_z;
+    pRVar28->m_yourID = val->m_yourID;
     pRVar28->m_overlapped = bVar8;
     *(undefined3 *)&pRVar28->field_0x5 = uVar9;
     (pRVar28->m_startPos1).m_x = fVar10;
@@ -1311,38 +1331,38 @@ bfx::Array<bfx::RVODebugDrawInfo>::push_back
     *(undefined8 *)&(pRVar28->m_startPos1).m_z = uVar3;
     (pRVar28->m_startPos2).m_y = fVar12;
     (pRVar28->m_startPos2).m_z = fVar13;
-    fVar10 = (param_1->m_myPos).m_y;
-    uVar3 = *(undefined8 *)&(param_1->m_myPos).m_z;
-    fVar11 = (param_1->m_velocityCircleCenter).m_y;
-    fVar12 = (param_1->m_velocityCircleCenter).m_z;
-    fVar13 = param_1->m_velocityCircleRadius;
-    iVar1 = param_1->m_numWedges;
-    (pRVar28->m_myPos).m_x = (param_1->m_myPos).m_x;
+    fVar10 = (val->m_myPos).m_y;
+    uVar3 = *(undefined8 *)&(val->m_myPos).m_z;
+    fVar11 = (val->m_velocityCircleCenter).m_y;
+    fVar12 = (val->m_velocityCircleCenter).m_z;
+    fVar13 = val->m_velocityCircleRadius;
+    iVar1 = val->m_numWedges;
+    (pRVar28->m_myPos).m_x = (val->m_myPos).m_x;
     (pRVar28->m_myPos).m_y = fVar10;
     *(undefined8 *)&(pRVar28->m_myPos).m_z = uVar3;
     (pRVar28->m_velocityCircleCenter).m_y = fVar11;
     (pRVar28->m_velocityCircleCenter).m_z = fVar12;
     pRVar28->m_velocityCircleRadius = fVar13;
     pRVar28->m_numWedges = iVar1;
-    fVar10 = param_1->m_velCircPt[0].m_y;
-    uVar3 = *(undefined8 *)&param_1->m_velCircPt[0].m_z;
-    fVar11 = param_1->m_velCircPt[1].m_y;
-    fVar12 = param_1->m_velCircPt[1].m_z;
-    fVar13 = param_1->m_velCircPt[2].m_x;
-    fVar14 = param_1->m_velCircPt[2].m_y;
-    pRVar28->m_velCircPt[0].m_x = param_1->m_velCircPt[0].m_x;
+    fVar10 = val->m_velCircPt[0].m_y;
+    uVar3 = *(undefined8 *)&val->m_velCircPt[0].m_z;
+    fVar11 = val->m_velCircPt[1].m_y;
+    fVar12 = val->m_velCircPt[1].m_z;
+    fVar13 = val->m_velCircPt[2].m_x;
+    fVar14 = val->m_velCircPt[2].m_y;
+    pRVar28->m_velCircPt[0].m_x = val->m_velCircPt[0].m_x;
     pRVar28->m_velCircPt[0].m_y = fVar10;
     *(undefined8 *)&pRVar28->m_velCircPt[0].m_z = uVar3;
     pRVar28->m_velCircPt[1].m_y = fVar11;
     pRVar28->m_velCircPt[1].m_z = fVar12;
     pRVar28->m_velCircPt[2].m_x = fVar13;
     pRVar28->m_velCircPt[2].m_y = fVar14;
-    fVar10 = param_1->m_velCircPt[3].m_y;
-    fVar11 = param_1->m_velCircPt[3].m_z;
-    *(undefined8 *)&pRVar28->m_velCircPt[2].m_z = *(undefined8 *)&param_1->m_velCircPt[2].m_z;
+    fVar10 = val->m_velCircPt[3].m_y;
+    fVar11 = val->m_velCircPt[3].m_z;
+    *(undefined8 *)&pRVar28->m_velCircPt[2].m_z = *(undefined8 *)&val->m_velCircPt[2].m_z;
     pRVar28->m_velCircPt[3].m_y = fVar10;
     pRVar28->m_velCircPt[3].m_z = fVar11;
-    *(undefined4 *)pRVar28->m_isValidVelCircPt = *(undefined4 *)param_1->m_isValidVelCircPt;
+    *(undefined4 *)pRVar28->m_isValidVelCircPt = *(undefined4 *)val->m_isValidVelCircPt;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1351,24 +1371,24 @@ bfx::Array<bfx::RVODebugDrawInfo>::push_back
 
 // 142ADE2D0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::RVOWedge>::push_back(Array<bfx::RVOWedge> *this,RVOWedge *param_1)
+void __thiscall bfx::Array<bfx::RVOWedge>::push_back(Array<bfx::RVOWedge> *this,RVOWedge *val)
 
 {
   RVOWedge *pRVar1;
   RVOWedge RVar2;
   int iVar3;
-  int iVar4;
+  int size;
   float local_res8;
   float fStackX_c;
   
   iVar3 = this->m_cap;
   if (iVar3 == this->m_size) {
-    RVar2 = *param_1;
-    iVar4 = iVar3 * 2;
+    RVar2 = *val;
+    size = iVar3 * 2;
     if (iVar3 == 0) {
-      iVar4 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar4);
+    expand_cap(this,size);
     pRVar1 = this->m_data + this->m_size;
     if (pRVar1 != (RVOWedge *)0x0) {
       local_res8 = RVar2.m_leftAngle;
@@ -1380,7 +1400,7 @@ void __thiscall bfx::Array<bfx::RVOWedge>::push_back(Array<bfx::RVOWedge> *this,
     }
   }
   else if (this->m_data + this->m_size != (RVOWedge *)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1389,13 +1409,13 @@ void __thiscall bfx::Array<bfx::RVOWedge>::push_back(Array<bfx::RVOWedge> *this,
 
 // 142ADD740  RVOWedgeComparator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrvo.cpp:581)
 
-int __cdecl bfx::RVOWedgeComparator(void *param_1,void *param_2)
+int __cdecl bfx::RVOWedgeComparator(void *elem1,void *elem2)
 
 {
   float fVar1;
   int iVar2;
   
-  fVar1 = *(float *)((longlong)param_1 + 4) - *(float *)((longlong)param_2 + 4);
+  fVar1 = *(float *)((longlong)elem1 + 4) - *(float *)((longlong)elem2 + 4);
   if (fVar1 == 0.0) {
     return 0;
   }
@@ -1412,7 +1432,7 @@ int __cdecl bfx::RVOWedgeComparator(void *param_1,void *param_2)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::RVOWedge>::reserve(Array<bfx::RVOWedge> *this,int param_1)
+void __thiscall bfx::Array<bfx::RVOWedge>::reserve(Array<bfx::RVOWedge> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1420,9 +1440,9 @@ void __thiscall bfx::Array<bfx::RVOWedge>::reserve(Array<bfx::RVOWedge> *this,in
   RVOWedge *pRVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pRVar1 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                         (uint)(byte)this->m_flags);
     iVar3 = 0;
     pRVar2 = pRVar1;
@@ -1449,7 +1469,7 @@ void __thiscall bfx::Array<bfx::RVOWedge>::reserve(Array<bfx::RVOWedge> *this,in
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pRVar1;
     return;
   }
@@ -1463,9 +1483,9 @@ void __thiscall bfx::Array<bfx::RVOWedge>::reserve(Array<bfx::RVOWedge> *this,in
 // ptradd PTRSUB 1564a4080 8 1
 
 void __cdecl
-bfx::CalcRVOs(RVOEntityRecord *param_1,Vec3 *param_2,Vec3 *param_3,float param_4,float param_5,
-             RVOEntityRecord *param_6,int param_7,Array<bfx::RVOWedge> *param_8,
-             Array<bfx::RVODebugDrawInfo> *param_9)
+bfx::CalcRVOs(RVOEntityRecord *pMyRVORec,Vec3 *myNorm,Vec3 *myForward,float radiusLimit,
+             float heightLimit,RVOEntityRecord *pRecs,int numEntityRecs,
+             Array<bfx::RVOWedge> *wedgesOut,Array<bfx::RVODebugDrawInfo> *pRVODebugData)
 
 {
   float fVar1;
@@ -1478,22 +1498,22 @@ bfx::CalcRVOs(RVOEntityRecord *param_1,Vec3 *param_2,Vec3 *param_3,float param_4
   float fVar7;
   Array<bfx::RVODebugDrawInfo> *this_00;
   Array<bfx::RVOWedge> *pAVar8;
-  Array<bfx::RVOWedge> *pAVar9;
-  bool abVar10 [4];
-  int iVar11;
-  RVODebugDrawInfo *pRVar12;
-  int iVar13;
-  RadiusData *pRVar14;
-  ulonglong uVar15;
-  float fVar16;
-  undefined8 uVar17;
-  undefined8 uVar18;
+  Array<bfx::RVOWedge> *theArray;
+  bool abVar9 [4];
+  int iVar10;
+  RVODebugDrawInfo *pRVar11;
+  int size;
+  RadiusData *pRVar12;
+  ulonglong uVar13;
+  float fVar14;
+  undefined8 uVar15;
+  undefined8 uVar16;
+  float fVar17;
+  float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  float fVar24;
   RVOWedge local_res8;
   Vec3 *local_res10;
   ulonglong local_res18;
@@ -1514,30 +1534,30 @@ bfx::CalcRVOs(RVOEntityRecord *param_1,Vec3 *param_2,Vec3 *param_3,float param_4
   undefined1 local_108 [24];
   Vec3 aVStack_f0 [14];
   
-  pAVar9 = param_8;
-  param_8->m_size = 0;
-  local_res10 = param_2;
-  local_res20 = param_4;
-  this_00 = param_9;
-  if (param_8->m_cap < 0x20) {
-    Array<bfx::RVOWedge>::expand_cap(param_8,0x20);
-    this_00 = param_9;
+  theArray = wedgesOut;
+  wedgesOut->m_size = 0;
+  local_res10 = myNorm;
+  local_res20 = radiusLimit;
+  this_00 = pRVODebugData;
+  if (wedgesOut->m_cap < 0x20) {
+    Array<bfx::RVOWedge>::expand_cap(wedgesOut,0x20);
+    this_00 = pRVODebugData;
   }
-  param_9._4_4_ = (undefined4)((ulonglong)this_00 >> 0x20);
-  pAVar8 = param_8;
+  pRVODebugData._4_4_ = (undefined4)((ulonglong)this_00 >> 0x20);
+  pAVar8 = wedgesOut;
   if (this_00 != (Array<bfx::RVODebugDrawInfo> *)0x0) {
     this_00->m_size = 0;
     if (this_00->m_data != (RVODebugDrawInfo *)0x0) {
       if ((this_00->m_flags >> 8 & 1) == 0) {
         this = g_pCurInstance->m_pMemoryManager;
-        param_9 = this_00;
+        pRVODebugData = this_00;
         if (this->m_debugFlags == 0) {
           (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
-          pAVar8 = param_8;
+          pAVar8 = wedgesOut;
         }
         else {
           MemoryManager::Free(this,this_00->m_data);
-          pAVar8 = param_8;
+          pAVar8 = wedgesOut;
         }
       }
       else {
@@ -1547,70 +1567,70 @@ bfx::CalcRVOs(RVOEntityRecord *param_1,Vec3 *param_2,Vec3 *param_3,float param_4
     this_00->m_data = (RVODebugDrawInfo *)0x0;
     this_00->m_cap = 0;
   }
-  param_8._4_4_ = (undefined4)((ulonglong)pAVar8 >> 0x20);
+  wedgesOut._4_4_ = (undefined4)((ulonglong)pAVar8 >> 0x20);
   numTimesCallingMakeWedge = 0;
-  local_238.m_x = (param_1->m_pos).m_x;
-  local_238.m_y = (param_1->m_pos).m_y;
-  local_238.m_z = (param_1->m_pos).m_z;
-  local_228.m_x = param_2->m_y * param_3->m_z - param_2->m_z * param_3->m_y;
-  local_228.m_y = param_2->m_z * param_3->m_x - param_3->m_z * param_2->m_x;
-  local_228.m_z = param_3->m_y * param_2->m_x - param_2->m_y * param_3->m_x;
-  fVar16 = SQRT(local_228.m_y * local_228.m_y + local_228.m_x * local_228.m_x +
+  local_238.m_x = (pMyRVORec->m_pos).m_x;
+  local_238.m_y = (pMyRVORec->m_pos).m_y;
+  local_238.m_z = (pMyRVORec->m_pos).m_z;
+  local_228.m_x = myNorm->m_y * myForward->m_z - myNorm->m_z * myForward->m_y;
+  local_228.m_y = myNorm->m_z * myForward->m_x - myForward->m_z * myNorm->m_x;
+  local_228.m_z = myForward->m_y * myNorm->m_x - myNorm->m_y * myForward->m_x;
+  fVar14 = SQRT(local_228.m_y * local_228.m_y + local_228.m_x * local_228.m_x +
                 local_228.m_z * local_228.m_z);
-  fVar19 = 0.0;
-  if (fVar16 < 1.0842022e-19) {
-    fVar16 = 0.0;
+  fVar17 = 0.0;
+  if (fVar14 < 1.0842022e-19) {
+    fVar14 = 0.0;
   }
   else {
-    fVar16 = 1.0 / fVar16;
+    fVar14 = 1.0 / fVar14;
   }
-  fVar1 = (param_1->m_vel).m_y;
-  fVar2 = (param_1->m_vel).m_z;
-  local_228.m_x = local_228.m_x * fVar16;
-  local_228.m_y = local_228.m_y * fVar16;
-  local_228.m_z = local_228.m_z * fVar16;
-  fVar16 = (param_1->m_vel).m_x;
-  param_9._0_4_ = SQRT(fVar16 * fVar16 + fVar1 * fVar1 + fVar2 * fVar2);
-  if (0.0009765625 <= param_9._0_4_) {
-    if (0 < param_7) {
-      pRVar14 = &param_6->m_radiusDat;
-      local_res18 = (ulonglong)(uint)param_7;
+  fVar1 = (pMyRVORec->m_vel).m_y;
+  fVar2 = (pMyRVORec->m_vel).m_z;
+  local_228.m_x = local_228.m_x * fVar14;
+  local_228.m_y = local_228.m_y * fVar14;
+  local_228.m_z = local_228.m_z * fVar14;
+  fVar14 = (pMyRVORec->m_vel).m_x;
+  pRVODebugData._0_4_ = SQRT(fVar14 * fVar14 + fVar1 * fVar1 + fVar2 * fVar2);
+  if (0.0009765625 <= pRVODebugData._0_4_) {
+    if (0 < numEntityRecs) {
+      pRVar12 = &pRecs->m_radiusDat;
+      local_res18 = (ulonglong)(uint)numEntityRecs;
       do {
-        uVar15 = local_res18;
-        local_218._0_4_ = pRVar14[-1].m_radius;
-        local_218._4_4_ = pRVar14[-1].m_outerCushion;
-        fVar16 = param_2->m_y;
-        fVar1 = param_2->m_x;
-        fVar2 = param_2->m_z;
-        local_1f8.m_x = param_2->m_x;
-        local_1f8.m_y = param_2->m_y;
-        local_210 = ((Vec3 *)(pRVar14 + -1))->m_z;
-        fVar20 = (((RVOEntityRecord *)(pRVar14 + -2))->m_pos).m_x;
-        fVar21 = (((RVOEntityRecord *)(pRVar14 + -2))->m_pos).m_y;
-        fVar22 = (((RVOEntityRecord *)(pRVar14 + -2))->m_pos).m_z;
-        local_1f8.m_z = param_2->m_z;
-        fVar4 = fVar1 * (float)(undefined4)local_218 + fVar16 * (float)local_218._4_4_ +
+        uVar13 = local_res18;
+        local_218._0_4_ = pRVar12[-1].m_radius;
+        local_218._4_4_ = pRVar12[-1].m_outerCushion;
+        fVar14 = myNorm->m_y;
+        fVar1 = myNorm->m_x;
+        fVar2 = myNorm->m_z;
+        local_1f8.m_x = myNorm->m_x;
+        local_1f8.m_y = myNorm->m_y;
+        local_210 = ((Vec3 *)(pRVar12 + -1))->m_z;
+        fVar18 = (((RVOEntityRecord *)(pRVar12 + -2))->m_pos).m_x;
+        fVar19 = (((RVOEntityRecord *)(pRVar12 + -2))->m_pos).m_y;
+        fVar20 = (((RVOEntityRecord *)(pRVar12 + -2))->m_pos).m_z;
+        local_1f8.m_z = myNorm->m_z;
+        fVar4 = fVar1 * (float)(undefined4)local_218 + fVar14 * (float)local_218._4_4_ +
                 fVar2 * local_210;
-        fVar23 = (float)(undefined4)local_218 - fVar1 * fVar4;
-        fVar24 = (float)local_218._4_4_ - fVar16 * fVar4;
-        param_8._0_4_ = local_210 - fVar2 * fVar4;
-        fVar4 = fVar16 * (fVar21 - local_238.m_y) + fVar1 * (fVar20 - local_238.m_x) +
-                fVar2 * (fVar22 - local_238.m_z);
-        fVar16 = fVar16 * fVar4;
+        fVar21 = (float)(undefined4)local_218 - fVar1 * fVar4;
+        fVar22 = (float)local_218._4_4_ - fVar14 * fVar4;
+        wedgesOut._0_4_ = local_210 - fVar2 * fVar4;
+        fVar4 = fVar14 * (fVar19 - local_238.m_y) + fVar1 * (fVar18 - local_238.m_x) +
+                fVar2 * (fVar20 - local_238.m_z);
+        fVar14 = fVar14 * fVar4;
         fVar1 = fVar1 * fVar4;
-        fVar5 = (fVar21 - local_238.m_y) - fVar16;
-        fVar6 = (fVar20 - local_238.m_x) - fVar1;
+        fVar5 = (fVar19 - local_238.m_y) - fVar14;
+        fVar6 = (fVar18 - local_238.m_x) - fVar1;
         fVar2 = fVar2 * fVar4;
-        fVar7 = (fVar22 - local_238.m_z) - fVar2;
-        fVar4 = pRVar14->m_radius + local_res20;
+        fVar7 = (fVar20 - local_238.m_z) - fVar2;
+        fVar4 = pRVar12->m_radius + local_res20;
         if ((fVar5 * fVar5 + fVar6 * fVar6 + fVar7 * fVar7 <= fVar4 * fVar4) &&
-           (fVar16 * fVar16 + fVar1 * fVar1 + fVar2 * fVar2 <= param_5 * param_5)) {
-          iVar11 = CalcTangentFromPointToCircle
-                             (&local_238,(Vec3 *)(pRVar14 + -2),
-                              pRVar14->m_radius + pRVar14->m_outerCushion + pRVar14->m_innerCushion
-                              + (param_1->m_radiusDat).m_outerCushion +
-                                (param_1->m_radiusDat).m_radius +
-                                (param_1->m_radiusDat).m_innerCushion,&local_1f8,&local_1d8,
+           (fVar14 * fVar14 + fVar1 * fVar1 + fVar2 * fVar2 <= heightLimit * heightLimit)) {
+          iVar10 = CalcTangentFromPointToCircle
+                             (&local_238,(Vec3 *)(pRVar12 + -2),
+                              pRVar12->m_radius + pRVar12->m_outerCushion + pRVar12->m_innerCushion
+                              + (pMyRVORec->m_radiusDat).m_outerCushion +
+                                (pMyRVORec->m_radiusDat).m_radius +
+                                (pMyRVORec->m_radiusDat).m_innerCushion,&local_1f8,&local_1d8,
                               &local_1e8);
           local_1c8.m_yourID = -1;
           local_1c8._4_4_ = local_1c8._4_4_ & 0xffffff00;
@@ -1619,56 +1639,57 @@ bfx::CalcRVOs(RVOEntityRecord *param_1,Vec3 *param_2,Vec3 *param_3,float param_4
           local_1c8.m_isValidVelCircPt[2] = false;
           local_1c8.m_isValidVelCircPt[3] = false;
           local_1c8.m_numWedges = 0;
-          local_res8.m_leftAngle = fVar19;
-          local_res8.m_rightAngle = fVar19;
-          param_6._0_4_ = fVar19;
-          param_6._4_4_ = fVar19;
-          if (iVar11 == 2) {
-            local_208.m_x = local_238.m_x - fVar23;
-            local_208.m_y = local_238.m_y - fVar24;
-            local_208.m_z = local_238.m_z - param_8._0_4_;
-            pRVar12 = &local_1c8;
+          local_res8.m_leftAngle = fVar17;
+          local_res8.m_rightAngle = fVar17;
+          pRecs._0_4_ = fVar17;
+          pRecs._4_4_ = fVar17;
+          if (iVar10 == 2) {
+            local_208.m_x = local_238.m_x - fVar21;
+            local_208.m_y = local_238.m_y - fVar22;
+            local_208.m_z = local_238.m_z - wedgesOut._0_4_;
+            pRVar11 = &local_1c8;
             if (this_00 == (Array<bfx::RVODebugDrawInfo> *)0x0) {
-              pRVar12 = (RVODebugDrawInfo *)0x0;
+              pRVar11 = (RVODebugDrawInfo *)0x0;
             }
-            iVar11 = MakeWedge((RVOWedge *)&param_6,&local_res8,&local_1d8,&local_1e8,&local_238,
-                               param_2,param_3,&local_228,&local_208,param_9._0_4_,pRVar12);
+            iVar10 = MakeWedge((RVOWedge *)&pRecs,&local_res8,&local_1d8,&local_1e8,&local_238,
+                               myNorm,myForward,&local_228,&local_208,pRVODebugData._0_4_,pRVar11);
             numTimesCallingMakeWedge = numTimesCallingMakeWedge + 1;
           }
           else {
-            pRVar12 = &local_1c8;
+            pRVar11 = &local_1c8;
             if (this_00 == (Array<bfx::RVODebugDrawInfo> *)0x0) {
-              pRVar12 = (RVODebugDrawInfo *)0x0;
+              pRVar11 = (RVODebugDrawInfo *)0x0;
             }
-            if (pRVar12 != (RVODebugDrawInfo *)0x0) {
-              pRVar12->m_overlapped = true;
+            if (pRVar11 != (RVODebugDrawInfo *)0x0) {
+              pRVar11->m_overlapped = true;
             }
-            fVar20 = local_238.m_x - fVar20;
-            fVar21 = local_238.m_y - fVar21;
-            fVar22 = local_238.m_z - fVar22;
-            fVar16 = fVar21 * fVar21 + fVar20 * fVar20 + fVar22 * fVar22;
-            if (9.536743e-07 <= fVar16) {
-              fVar16 = 1.0 / SQRT(fVar16);
-              param_6._4_4_ =
-                   atan2f(fVar16 * fVar21 * param_3->m_y + fVar16 * fVar20 * param_3->m_x +
-                          fVar16 * fVar22 * param_3->m_z,
-                          -(fVar16 * fVar21 * local_228.m_y + fVar16 * fVar20 * local_228.m_x +
-                           fVar16 * fVar22 * local_228.m_z));
-              param_6._0_4_ = param_6._4_4_ + 3.1415927;
-              iVar11 = 1;
+            fVar18 = local_238.m_x - fVar18;
+            fVar19 = local_238.m_y - fVar19;
+            fVar20 = local_238.m_z - fVar20;
+            fVar14 = fVar19 * fVar19 + fVar18 * fVar18 + fVar20 * fVar20;
+            if (9.536743e-07 <= fVar14) {
+              fVar14 = 1.0 / SQRT(fVar14);
+              pRecs._4_4_ = atan2f(fVar14 * fVar19 * myForward->m_y +
+                                   fVar14 * fVar18 * myForward->m_x +
+                                   fVar14 * fVar20 * myForward->m_z,
+                                   -(fVar14 * fVar19 * local_228.m_y +
+                                     fVar14 * fVar18 * local_228.m_x +
+                                    fVar14 * fVar20 * local_228.m_z));
+              pRecs._0_4_ = pRecs._4_4_ + 3.1415927;
+              iVar10 = 1;
             }
             else {
-              param_6._0_4_ = 3.1415927;
-              param_6._4_4_ = -3.1415927;
-              iVar11 = 1;
+              pRecs._0_4_ = 3.1415927;
+              pRecs._4_4_ = -3.1415927;
+              iVar10 = 1;
             }
           }
-          abVar10 = local_1c8.m_isValidVelCircPt;
+          abVar9 = local_1c8.m_isValidVelCircPt;
           if (this_00 != (Array<bfx::RVODebugDrawInfo> *)0x0) {
-            local_1c8.m_yourID = *(int *)(pRVar14 + 1);
+            local_1c8.m_yourID = *(int *)(pRVar12 + 1);
             iVar3 = this_00->m_cap;
             if (iVar3 == this_00->m_size) {
-              iVar13 = iVar3 * 2;
+              size = iVar3 * 2;
               local_148 = CONCAT44(local_1c8._4_4_,local_1c8.m_yourID);
               aVStack_140[0].m_x = local_1c8.m_startPos1.m_x;
               aVStack_140[0].m_y = local_1c8.m_startPos1.m_y;
@@ -1692,92 +1713,92 @@ bfx::CalcRVOs(RVOEntityRecord *param_1,Vec3 *param_2,Vec3 *param_3,float param_4
               aVStack_f0[0].m_x = local_1c8.m_velCircPt[2].m_x;
               aVStack_f0[0].m_y = local_1c8.m_velCircPt[2].m_y;
               if (iVar3 == 0) {
-                iVar13 = 1;
+                size = 1;
               }
-              uVar17 = local_1c8.m_velCircPt._32_8_;
-              uVar18 = local_1c8.m_velCircPt[3]._4_8_;
-              Array<bfx::RVODebugDrawInfo>::expand_cap(this_00,iVar13);
-              pRVar12 = this_00->m_data + this_00->m_size;
-              uVar15 = local_res18;
-              if (pRVar12 != (RVODebugDrawInfo *)0x0) {
-                pRVar12->m_yourID = (undefined4)local_148;
-                pRVar12->m_overlapped = (bool)local_148._4_1_;
-                *(undefined3 *)&pRVar12->field_0x5 = local_148._5_3_;
-                (pRVar12->m_startPos1).m_x = aVStack_140[0].m_x;
-                (pRVar12->m_startPos1).m_y = aVStack_140[0].m_y;
-                *(undefined8 *)&(pRVar12->m_startPos1).m_z = aVStack_140._8_8_;
-                (pRVar12->m_startPos2).m_y = aVStack_140[1].m_y;
-                (pRVar12->m_startPos2).m_z = aVStack_140[1].m_z;
-                (pRVar12->m_myPos).m_x = local_128[0].m_x;
-                (pRVar12->m_myPos).m_y = local_128[0].m_y;
-                *(undefined8 *)&(pRVar12->m_myPos).m_z = local_128._8_8_;
-                (pRVar12->m_velocityCircleCenter).m_y = local_128[1].m_y;
-                (pRVar12->m_velocityCircleCenter).m_z = local_128[1].m_z;
-                pRVar12->m_velocityCircleRadius = (float)(undefined4)uStack_110;
-                pRVar12->m_numWedges = uStack_110._4_4_;
-                pRVar12->m_velCircPt[0].m_x = (float)local_108._0_4_;
-                pRVar12->m_velCircPt[0].m_y = (float)local_108._4_4_;
-                *(undefined8 *)&pRVar12->m_velCircPt[0].m_z = local_108._8_8_;
-                pRVar12->m_velCircPt[1].m_y = (float)local_108._16_4_;
-                pRVar12->m_velCircPt[1].m_z = (float)local_108._20_4_;
-                pRVar12->m_velCircPt[2].m_x = aVStack_f0[0].m_x;
-                pRVar12->m_velCircPt[2].m_y = aVStack_f0[0].m_y;
-                *(undefined8 *)&pRVar12->m_velCircPt[2].m_z = uVar17;
-                pRVar12->m_velCircPt[3].m_y = (float)uVar18;
-                pRVar12->m_velCircPt[3].m_z = SUB84(uVar18,4);
-                *&pRVar12->m_isValidVelCircPt = abVar10;
+              uVar15 = local_1c8.m_velCircPt._32_8_;
+              uVar16 = local_1c8.m_velCircPt[3]._4_8_;
+              Array<bfx::RVODebugDrawInfo>::expand_cap(this_00,size);
+              pRVar11 = this_00->m_data + this_00->m_size;
+              uVar13 = local_res18;
+              if (pRVar11 != (RVODebugDrawInfo *)0x0) {
+                pRVar11->m_yourID = (undefined4)local_148;
+                pRVar11->m_overlapped = (bool)local_148._4_1_;
+                *(undefined3 *)&pRVar11->field_0x5 = local_148._5_3_;
+                (pRVar11->m_startPos1).m_x = aVStack_140[0].m_x;
+                (pRVar11->m_startPos1).m_y = aVStack_140[0].m_y;
+                *(undefined8 *)&(pRVar11->m_startPos1).m_z = aVStack_140._8_8_;
+                (pRVar11->m_startPos2).m_y = aVStack_140[1].m_y;
+                (pRVar11->m_startPos2).m_z = aVStack_140[1].m_z;
+                (pRVar11->m_myPos).m_x = local_128[0].m_x;
+                (pRVar11->m_myPos).m_y = local_128[0].m_y;
+                *(undefined8 *)&(pRVar11->m_myPos).m_z = local_128._8_8_;
+                (pRVar11->m_velocityCircleCenter).m_y = local_128[1].m_y;
+                (pRVar11->m_velocityCircleCenter).m_z = local_128[1].m_z;
+                pRVar11->m_velocityCircleRadius = (float)(undefined4)uStack_110;
+                pRVar11->m_numWedges = uStack_110._4_4_;
+                pRVar11->m_velCircPt[0].m_x = (float)local_108._0_4_;
+                pRVar11->m_velCircPt[0].m_y = (float)local_108._4_4_;
+                *(undefined8 *)&pRVar11->m_velCircPt[0].m_z = local_108._8_8_;
+                pRVar11->m_velCircPt[1].m_y = (float)local_108._16_4_;
+                pRVar11->m_velCircPt[1].m_z = (float)local_108._20_4_;
+                pRVar11->m_velCircPt[2].m_x = aVStack_f0[0].m_x;
+                pRVar11->m_velCircPt[2].m_y = aVStack_f0[0].m_y;
+                *(undefined8 *)&pRVar11->m_velCircPt[2].m_z = uVar15;
+                pRVar11->m_velCircPt[3].m_y = (float)uVar16;
+                pRVar11->m_velCircPt[3].m_z = SUB84(uVar16,4);
+                *&pRVar11->m_isValidVelCircPt = abVar9;
               }
             }
             else {
-              pRVar12 = this_00->m_data + this_00->m_size;
-              if (pRVar12 != (RVODebugDrawInfo *)0x0) {
-                pRVar12->m_yourID = local_1c8.m_yourID;
-                pRVar12->m_overlapped = (bool)local_1c8.m_overlapped;
-                *(int3 *)&pRVar12->field_0x5 = local_1c8._5_3_;
-                (pRVar12->m_startPos1).m_x = local_1c8.m_startPos1.m_x;
-                (pRVar12->m_startPos1).m_y = local_1c8.m_startPos1.m_y;
-                *(undefined8 *)&(pRVar12->m_startPos1).m_z = local_1c8._16_8_;
-                (pRVar12->m_startPos2).m_y = local_1c8.m_startPos2.m_y;
-                (pRVar12->m_startPos2).m_z = local_1c8.m_startPos2.m_z;
-                (pRVar12->m_myPos).m_x = local_1c8.m_myPos.m_x;
-                (pRVar12->m_myPos).m_y = local_1c8.m_myPos.m_y;
-                *(undefined8 *)&(pRVar12->m_myPos).m_z = local_1c8._40_8_;
-                (pRVar12->m_velocityCircleCenter).m_y = local_1c8.m_velocityCircleCenter.m_y;
-                (pRVar12->m_velocityCircleCenter).m_z = local_1c8.m_velocityCircleCenter.m_z;
-                pRVar12->m_velocityCircleRadius = local_1c8.m_velocityCircleRadius;
-                pRVar12->m_numWedges = local_1c8.m_numWedges;
-                pRVar12->m_velCircPt[0].m_x = local_1c8.m_velCircPt[0].m_x;
-                pRVar12->m_velCircPt[0].m_y = local_1c8.m_velCircPt[0].m_y;
-                *(undefined8 *)&pRVar12->m_velCircPt[0].m_z = local_1c8.m_velCircPt._8_8_;
-                pRVar12->m_velCircPt[1].m_y = local_1c8.m_velCircPt[1].m_y;
-                pRVar12->m_velCircPt[1].m_z = local_1c8.m_velCircPt[1].m_z;
-                pRVar12->m_velCircPt[2].m_x = local_1c8.m_velCircPt[2].m_x;
-                pRVar12->m_velCircPt[2].m_y = local_1c8.m_velCircPt[2].m_y;
-                *(undefined8 *)&pRVar12->m_velCircPt[2].m_z = local_1c8.m_velCircPt._32_8_;
-                pRVar12->m_velCircPt[3].m_y = local_1c8.m_velCircPt[3].m_y;
-                pRVar12->m_velCircPt[3].m_z = local_1c8.m_velCircPt[3].m_z;
-                *&pRVar12->m_isValidVelCircPt = local_1c8.m_isValidVelCircPt;
+              pRVar11 = this_00->m_data + this_00->m_size;
+              if (pRVar11 != (RVODebugDrawInfo *)0x0) {
+                pRVar11->m_yourID = local_1c8.m_yourID;
+                pRVar11->m_overlapped = (bool)local_1c8.m_overlapped;
+                *(int3 *)&pRVar11->field_0x5 = local_1c8._5_3_;
+                (pRVar11->m_startPos1).m_x = local_1c8.m_startPos1.m_x;
+                (pRVar11->m_startPos1).m_y = local_1c8.m_startPos1.m_y;
+                *(undefined8 *)&(pRVar11->m_startPos1).m_z = local_1c8._16_8_;
+                (pRVar11->m_startPos2).m_y = local_1c8.m_startPos2.m_y;
+                (pRVar11->m_startPos2).m_z = local_1c8.m_startPos2.m_z;
+                (pRVar11->m_myPos).m_x = local_1c8.m_myPos.m_x;
+                (pRVar11->m_myPos).m_y = local_1c8.m_myPos.m_y;
+                *(undefined8 *)&(pRVar11->m_myPos).m_z = local_1c8._40_8_;
+                (pRVar11->m_velocityCircleCenter).m_y = local_1c8.m_velocityCircleCenter.m_y;
+                (pRVar11->m_velocityCircleCenter).m_z = local_1c8.m_velocityCircleCenter.m_z;
+                pRVar11->m_velocityCircleRadius = local_1c8.m_velocityCircleRadius;
+                pRVar11->m_numWedges = local_1c8.m_numWedges;
+                pRVar11->m_velCircPt[0].m_x = local_1c8.m_velCircPt[0].m_x;
+                pRVar11->m_velCircPt[0].m_y = local_1c8.m_velCircPt[0].m_y;
+                *(undefined8 *)&pRVar11->m_velCircPt[0].m_z = local_1c8.m_velCircPt._8_8_;
+                pRVar11->m_velCircPt[1].m_y = local_1c8.m_velCircPt[1].m_y;
+                pRVar11->m_velCircPt[1].m_z = local_1c8.m_velCircPt[1].m_z;
+                pRVar11->m_velCircPt[2].m_x = local_1c8.m_velCircPt[2].m_x;
+                pRVar11->m_velCircPt[2].m_y = local_1c8.m_velCircPt[2].m_y;
+                *(undefined8 *)&pRVar11->m_velCircPt[2].m_z = local_1c8.m_velCircPt._32_8_;
+                pRVar11->m_velCircPt[3].m_y = local_1c8.m_velCircPt[3].m_y;
+                pRVar11->m_velCircPt[3].m_z = local_1c8.m_velCircPt[3].m_z;
+                *&pRVar11->m_isValidVelCircPt = local_1c8.m_isValidVelCircPt;
               }
             }
             this_00->m_size = this_00->m_size + 1;
           }
-          if (0 < iVar11) {
-            RVOWedge::SortedInsertIntoArray(pAVar9,(RVOWedge *)&param_6);
+          if (0 < iVar10) {
+            RVOWedge::SortedInsertIntoArray(theArray,(RVOWedge *)&pRecs);
           }
-          if (1 < iVar11) {
-            RVOWedge::SortedInsertIntoArray(pAVar9,&local_res8);
+          if (1 < iVar10) {
+            RVOWedge::SortedInsertIntoArray(theArray,&local_res8);
           }
-          param_2 = local_res10;
+          myNorm = local_res10;
         }
-        pAVar8 = (Array<bfx::RVOWedge> *)CONCAT44(param_8._4_4_,param_8._0_4_);
-        pRVar14 = (RadiusData *)((longlong)(pRVar14 + 3) + 4);
-        local_res18 = uVar15 - 1;
+        pAVar8 = (Array<bfx::RVOWedge> *)CONCAT44(wedgesOut._4_4_,wedgesOut._0_4_);
+        pRVar12 = (RadiusData *)((longlong)(pRVar12 + 3) + 4);
+        local_res18 = uVar13 - 1;
       } while (local_res18 != 0);
       local_res18 = 0;
     }
-    if (1 < pAVar9->m_size) {
-      param_8 = pAVar8;
-      RVOWedge::MergeOverlaps(pAVar9);
+    if (1 < theArray->m_size) {
+      wedgesOut = pAVar8;
+      RVOWedge::MergeOverlaps(theArray);
     }
   }
   return;
@@ -1787,7 +1808,8 @@ bfx::CalcRVOs(RVOEntityRecord *param_1,Vec3 *param_2,Vec3 *param_3,float param_4
 // 142ADDDA0  erase_section  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:641)
 
 void __thiscall
-bfx::Array<bfx::RVOWedge>::erase_section(Array<bfx::RVOWedge> *this,int param_1,int param_2)
+bfx::Array<bfx::RVOWedge>::erase_section
+          (Array<bfx::RVOWedge> *this,int sectionStartIndex,int sectionEndIndex)
 
 {
   int iVar1;
@@ -1797,16 +1819,18 @@ bfx::Array<bfx::RVOWedge>::erase_section(Array<bfx::RVOWedge> *this,int param_1,
   ulonglong uVar5;
   
   iVar3 = this->m_size;
-  uVar5 = (ulonglong)param_1;
-  iVar1 = (param_2 - param_1) + 1;
-  if (param_1 < iVar3 - iVar1) {
+  uVar5 = (ulonglong)sectionStartIndex;
+  iVar1 = (sectionEndIndex - sectionStartIndex) + 1;
+  if (sectionStartIndex < iVar3 - iVar1) {
     lVar2 = uVar5 * 8;
     do {
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
       *(undefined8 *)((longlong)&this->m_data->m_leftAngle + lVar2) =
            *(undefined8 *)
-            ((longlong)&this->m_data[(longlong)(param_2 - param_1) + 1].m_leftAngle + lVar2);
+            ((longlong)
+             &this->m_data[(longlong)(sectionEndIndex - sectionStartIndex) + 1].m_leftAngle + lVar2)
+      ;
       iVar3 = this->m_size;
       lVar2 = lVar2 + 8;
     } while ((int)uVar4 < iVar3 - iVar1);
@@ -1822,7 +1846,7 @@ bfx::Array<bfx::RVOWedge>::erase_section(Array<bfx::RVOWedge> *this,int param_1,
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::RVOWedge>::operator=(Array<bfx::RVOWedge> *this,Array<bfx::RVOWedge> *param_1)
+bfx::Array<bfx::RVOWedge>::operator=(Array<bfx::RVOWedge> *this,Array<bfx::RVOWedge> *rhs)
 
 {
   MemoryManager *this_00;
@@ -1834,8 +1858,8 @@ bfx::Array<bfx::RVOWedge>::operator=(Array<bfx::RVOWedge> *this,Array<bfx::RVOWe
   undefined8 *puVar6;
   int iVar7;
   
-  if (param_1 != this) {
-    iVar7 = param_1->m_size;
+  if (rhs != this) {
+    iVar7 = rhs->m_size;
     uVar3 = 0;
     if (this->m_cap < iVar7) {
       pRVar1 = MemoryManager::MallocWrapper
@@ -1869,7 +1893,7 @@ bfx::Array<bfx::RVOWedge>::operator=(Array<bfx::RVOWedge> *this,Array<bfx::RVOWe
       }
       this->m_data = pRVar1;
       this->m_cap = iVar7;
-      iVar7 = param_1->m_size;
+      iVar7 = rhs->m_size;
     }
     this->m_size = iVar7;
     uVar5 = uVar3;
@@ -1877,7 +1901,7 @@ bfx::Array<bfx::RVOWedge>::operator=(Array<bfx::RVOWedge> *this,Array<bfx::RVOWe
       do {
         puVar6 = (undefined8 *)((longlong)&this->m_data->m_leftAngle + uVar3);
         if (puVar6 != (undefined8 *)0x0) {
-          *puVar6 = *(undefined8 *)((longlong)&param_1->m_data->m_leftAngle + uVar3);
+          *puVar6 = *(undefined8 *)((longlong)&rhs->m_data->m_leftAngle + uVar3);
         }
         uVar4 = (int)uVar5 + 1;
         uVar3 = uVar3 + 8;
@@ -1891,7 +1915,7 @@ bfx::Array<bfx::RVOWedge>::operator=(Array<bfx::RVOWedge> *this,Array<bfx::RVOWe
 
 // 142ADC3D0  IsAngleInRVO  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxrvo.cpp:742)
 
-bool __cdecl bfx::IsAngleInRVO(float param_1,Array<bfx::RVOWedge> *param_2)
+bool __cdecl bfx::IsAngleInRVO(float angleToYou,Array<bfx::RVOWedge> *wedges)
 
 {
   int iVar1;
@@ -1900,13 +1924,13 @@ bool __cdecl bfx::IsAngleInRVO(float param_1,Array<bfx::RVOWedge> *param_2)
   undefined1 auVar4 [16];
   float fVar5;
   
-  iVar1 = param_2->m_size;
+  iVar1 = wedges->m_size;
   if (iVar1 != 0) {
-    pRVar2 = param_2->m_data;
+    pRVar2 = wedges->m_data;
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
-    auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(param_1 * 0.15915494)),1);
-    fVar5 = (param_1 * 0.15915494 - auVar4._0_4_) * 6.2831855;
+    auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(angleToYou * 0.15915494)),1);
+    fVar5 = (angleToYou * 0.15915494 - auVar4._0_4_) * 6.2831855;
     auVar4 = vcmpss_avx(ZEXT416((uint)fVar5),SUB6416(ZEXT464(0x40490fdb),0),2);
     auVar4 = vblendvps_avx(ZEXT416((uint)(fVar5 - 6.2831855)),ZEXT416((uint)fVar5),auVar4);
     fVar5 = auVar4._0_4_;

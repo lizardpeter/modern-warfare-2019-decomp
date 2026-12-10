@@ -3,11 +3,11 @@
 // 14300C570  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/particles/earlyout/hknpearlyoutstateviewer.cpp:21)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpParticleEarlyOutStateViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpParticleEarlyOutStateViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Particles/Early out state",create,(hkProcessRegisterFlags)0x0)
+                    (factory,"Physics/Particles/Early out state",create,(hkProcessRegisterFlags)0x0)
   ;
   return;
 }
@@ -22,7 +22,7 @@ void __cdecl hknpParticleEarlyOutStateViewer::registerViewer(hkProcessFactory *p
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpParticleEarlyOutStateViewer::step(hknpParticleEarlyOutStateViewer *this,float param_1)
+hknpParticleEarlyOutStateViewer::step(hknpParticleEarlyOutStateViewer *this,float deltaTime)
 
 {
   undefined4 uVar1;
@@ -255,7 +255,7 @@ int __thiscall hknpParticleEarlyOutStateViewer::getProcessTag(hknpParticleEarlyO
 
 hkProcess * __cdecl
 hknpParticleEarlyOutStateViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -271,8 +271,8 @@ hknpParticleEarlyOutStateViewer::create
     this = (hknpViewer *)0x0;
   }
   else {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     hknpViewer::hknpViewer(this,&local_18);
     this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
     this->_padding_ = (longlong)vftable_for_hkProcess_;

@@ -7,7 +7,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Streamer_StatusPrint(char *param_1)
+void __cdecl Streamer_StatusPrint(char *formatString)
 
 {
   dvar_t *pdVar1;
@@ -27,7 +27,7 @@ void __cdecl Streamer_StatusPrint(char *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_printVerbosity);
   if (0 < (pdVar1->current).integer) {
-    Com_vsprintf_truncate(local_1018,0x1000,0x1000,param_1,local_res10);
+    Com_vsprintf_truncate(local_1018,0x1000,0x1000,formatString,local_res10);
     Com_Printf(0x23,"%s");
   }
   return;
@@ -212,9 +212,9 @@ StreamFrontendGlob * __thiscall StreamFrontendGlob::StreamFrontendGlob(StreamFro
   bitarray<245760> *pbVar2;
   StreamFrontendGlob *this_00;
   StreamSortDistanceTracked<46080> *this_01;
-  FastCriticalSection *pFVar3;
+  FastCriticalSection *critSect;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   StreamSortDistanceTracked<81920> *this_02;
   StreamDistanceHintTracker<81920> *this_03;
   FastCriticalSectionScopeWrite local_res10;
@@ -222,39 +222,39 @@ StreamFrontendGlob * __thiscall StreamFrontendGlob::StreamFrontendGlob(StreamFro
   FastCriticalSectionScopeWrite local_res20;
   
   memset(this,0,0x18000);
-  lVar5 = 0x6000;
+  lVar4 = 0x6000;
   this_00 = this;
   do {
     StreamDistance::StreamDistance((StreamDistance *)this_00);
     this_00 = (StreamFrontendGlob *)((longlong)&(this_00->modelDistance)._padding_ + 4);
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   memset((this->modelDistance).mValueSet,0,0xc00);
   memset(&this->materialDistance,0,0x2d000);
   this_01 = &this->materialDistance;
-  lVar5 = 0xb400;
+  lVar4 = 0xb400;
   do {
     StreamDistance::StreamDistance((StreamDistance *)this_01);
     this_01 = (StreamSortDistanceTracked<46080> *)((longlong)&this_01->_padding_ + 4);
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   memset((this->materialDistance).mValueSet,0,0x1680);
   memset(&this->imageDistance,0,0x50000);
   this_02 = &this->imageDistance;
-  lVar5 = 0x14000;
   lVar4 = 0x14000;
+  lVar3 = 0x14000;
   do {
     StreamDistance::StreamDistance((StreamDistance *)this_02);
     this_02 = (StreamSortDistanceTracked<81920> *)((longlong)&this_02->_padding_ + 4);
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   memset((this->imageDistance).mValueSet,0,0x2800);
   this_03 = &this->imageDistanceHint;
   do {
     StreamMiniDistance::StreamMiniDistance(this_03->mDistances);
     this_03 = (StreamDistanceHintTracker<81920> *)(this_03->mDistances + 1);
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   memset(this->imageXPakPosition,0,0x140000);
   memset(this->meshXPakPosition,0,0x2c000);
   memset(this->genericXPakPosition,0,0x25000);
@@ -345,47 +345,47 @@ StreamFrontendGlob * __thiscall StreamFrontendGlob::StreamFrontendGlob(StreamFro
   StreamUpdateScheduler::ResetFrame(&this->globalScheduler);
   StreamUpdateScheduler::EnableSubFrames(&this->globalScheduler,false);
   if (this->sortLists != (StreamSortListFrame *)this->sortListReadLock) {
-    pFVar3 = &this->sortLists[0].imageSortList.mCS;
+    critSect = &this->sortLists[0].imageSortList.mCS;
     do {
-      local_res10.cs = pFVar3;
-      if (pFVar3 == (FastCriticalSection *)0x0) {
+      local_res10.cs = critSect;
+      if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
-      Sys_LockWrite(pFVar3);
-      memset(&pFVar3[-0x14501].tempPriority.oldPriority,0,0xa000);
-      *(undefined8 *)&pFVar3[-1].tempPriority.oldPriority = 0;
-      pFVar3[-1].writeThreadId = 0;
+      Sys_LockWrite(critSect);
+      memset(&critSect[-0x14501].tempPriority.oldPriority,0,0xa000);
+      *(undefined8 *)&critSect[-1].tempPriority.oldPriority = 0;
+      critSect[-1].writeThreadId = 0;
       FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res10);
-      local_res18.cs = (FastCriticalSection *)&pFVar3[0x2cb1].tempPriority.oldPriority;
+      local_res18.cs = (FastCriticalSection *)&critSect[0x2cb1].tempPriority.oldPriority;
       if (local_res18.cs == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
       Sys_LockWrite(local_res18.cs);
-      memset(pFVar3 + 1,0,0x1600);
-      pFVar3[0x2cb1].readCount = 0;
-      pFVar3[0x2cb1].writeCount = 0;
-      *(undefined4 *)&pFVar3[0x2cb1].tempPriority.threadHandle = 0;
+      memset(critSect + 1,0,0x1600);
+      critSect[0x2cb1].readCount = 0;
+      critSect[0x2cb1].writeCount = 0;
+      *(undefined4 *)&critSect[0x2cb1].tempPriority.threadHandle = 0;
       FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res18);
-      local_res20.cs = pFVar3 + 0x5247;
+      local_res20.cs = critSect + 0x5247;
       if (local_res20.cs == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
       Sys_LockWrite(local_res20.cs);
-      memset(&pFVar3[0x2cb2].tempPriority.oldPriority,0,0x1280);
-      *(undefined8 *)&pFVar3[0x5246].tempPriority.oldPriority = 0;
-      pFVar3[0x5246].writeThreadId = 0;
+      memset(&critSect[0x2cb2].tempPriority.oldPriority,0,0x1280);
+      *(undefined8 *)&critSect[0x5246].tempPriority.oldPriority = 0;
+      critSect[0x5246].writeThreadId = 0;
       FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res20);
-      pFVar1 = pFVar3 + 0x5248;
-      pFVar3 = (FastCriticalSection *)&pFVar3[0x23c48].writeThreadId;
+      pFVar1 = critSect + 0x5248;
+      critSect = (FastCriticalSection *)&critSect[0x23c48].writeThreadId;
     } while (&pFVar1->tempPriority != (TempThreadPriority *)this->sortListReadLock);
   }
-  lVar5 = 0x1e0;
+  lVar4 = 0x1e0;
   pbVar2 = &this->specialImagesTable;
   do {
     pbVar2->array[0] = 0;
@@ -404,9 +404,9 @@ StreamFrontendGlob * __thiscall StreamFrontendGlob::StreamFrontendGlob(StreamFro
     pbVar2->array[0xd] = 0;
     pbVar2->array[0xe] = 0;
     pbVar2->array[0xf] = 0;
-    lVar5 = lVar5 + -1;
+    lVar4 = lVar4 + -1;
     pbVar2 = (bitarray<245760> *)(pbVar2->array + 0x10);
-  } while (lVar5 != 0);
+  } while (lVar4 != 0);
   return this;
 }
 
@@ -613,10 +613,10 @@ bool __cdecl Stream_UseXModelStreamTree(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Stream_GetSModelCollectionLodMaskFromXModelStreamTree(uint param_1)
+uint __cdecl Stream_GetSModelCollectionLodMaskFromXModelStreamTree(uint smodelCollectionIndex)
 
 {
-  if (0xffff < param_1) {
+  if (0xffff < smodelCollectionIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x106,
                        ASSERT_TYPE_ASSERT,
@@ -625,7 +625,7 @@ uint __cdecl Stream_GetSModelCollectionLodMaskFromXModelStreamTree(uint param_1)
                        "smodelCollectionIndex doesn\'t index ARRAY_COUNT( streamFrontendGlob->smodelsCollectionLods )\n\t%i not in [0, %i)"
                       );
   }
-  return (uint)streamFrontendGlob->smodelsCollectionLods[param_1];
+  return (uint)streamFrontendGlob->smodelsCollectionLods[smodelCollectionIndex];
 }
 
 
@@ -671,11 +671,11 @@ uint __cdecl Stream_GetSModelCollectionLodMaskFromXModelStreamTree(uint param_1)
 void __cdecl Stream_PushSyncDisable(void)
 
 {
-  WorkerCmdType WVar1;
-  int iVar2;
-  long lVar3;
-  bool bVar4;
-  uint uVar5;
+  WorkerCmdType type;
+  int iVar1;
+  long lVar2;
+  bool bVar3;
+  uint bufferIndex;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_PushSyncDisable");
   if (s_streamIsInitialized == false) {
@@ -683,8 +683,8 @@ void __cdecl Stream_PushSyncDisable(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"(Stream_IsInitialized())","%s");
   }
-  bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
-  if (bVar4) {
+  bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
+  if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x125,
                        ASSERT_TYPE_ASSERT,
@@ -693,31 +693,31 @@ void __cdecl Stream_PushSyncDisable(void)
                       );
   }
   do {
-    lVar3 = s_streamDisabledCount;
+    lVar2 = s_streamDisabledCount;
     LOCK();
-    iVar2 = s_streamDisabledCount + 1;
+    iVar1 = s_streamDisabledCount + 1;
     UNLOCK();
     if (s_streamDisabledCount + 1 == 1) {
-      WVar1 = s_streamDisabledCount + WRKCMD_STREAM_TOUCH_DOBJ;
-      s_streamDisabledCount = iVar2;
-      Sys_WaitWorkerCmdsOfType(WVar1);
-      Sys_WaitWorkerCmdsOfType(lVar3 + WRKCMD_STREAM_TOUCH_MATERIAL_OVERRIDES);
-      bVar4 = R_IsLockedGfxImmediateContext();
-      if (bVar4) {
+      type = s_streamDisabledCount + WRKCMD_STREAM_TOUCH_DOBJ;
+      s_streamDisabledCount = iVar1;
+      Sys_WaitWorkerCmdsOfType(type);
+      Sys_WaitWorkerCmdsOfType(lVar2 + WRKCMD_STREAM_TOUCH_MATERIAL_OVERRIDES);
+      bVar3 = R_IsLockedGfxImmediateContext();
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
-                           ,lVar3 + 0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())",
+                           ,lVar2 + 0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())",
                            "%s");
       }
-      bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
-      if (bVar4) {
+      bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0xcb,
                            ASSERT_TYPE_ASSERT,"(!Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))",
                            "%s");
       }
-      bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
-      if (bVar4) {
+      bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0xcc,
                            ASSERT_TYPE_ASSERT,
@@ -725,8 +725,8 @@ void __cdecl Stream_PushSyncDisable(void)
       }
       Sys_EnterCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
       Stream_Primer_RequestCancel();
-      bVar4 = Stream_IsBeginScreenUpdateFrameThread();
-      if ((bVar4) && ((streamFrontendGlob->levelInit).state == DONE)) {
+      bVar3 = Stream_IsBeginScreenUpdateFrameThread();
+      if ((bVar3) && ((streamFrontendGlob->levelInit).state == DONE)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x143,
                            ASSERT_TYPE_ASSERT,
@@ -754,8 +754,8 @@ void __cdecl Stream_PushSyncDisable(void)
                            "( streamFrontendGlob->numClientsThisFrame ) == ( -1 )",
                            "%s == %s\n\t%i, %i");
       }
-      bVar4 = Sys_HasPendingStreamFrontendUpdateWorkerCmds();
-      if (bVar4) {
+      bVar3 = Sys_HasPendingStreamFrontendUpdateWorkerCmds();
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x14c,
                            ASSERT_TYPE_ASSERT,"(!Sys_HasPendingStreamFrontendUpdateWorkerCmds())",
@@ -763,23 +763,23 @@ void __cdecl Stream_PushSyncDisable(void)
       }
       memset(streamFrontendGlob->imageTouchBits,0,0x14000);
       memset(streamFrontendGlob->imageUsedFrame,0,0x50000);
-      uVar5 = 0;
+      bufferIndex = 0;
       do {
-        RequestBits::ClearBitsAndCount(&streamFrontendGlob->meshRequest,uVar5);
-        RequestBits::ClearBitsAndCount(&streamFrontendGlob->genericRequest,uVar5);
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 2);
+        RequestBits::ClearBitsAndCount(&streamFrontendGlob->meshRequest,bufferIndex);
+        RequestBits::ClearBitsAndCount(&streamFrontendGlob->genericRequest,bufferIndex);
+        bufferIndex = bufferIndex + 1;
+      } while (bufferIndex < 2);
       StreamUpdateScheduler::ResetSubFrame(&streamFrontendGlob->globalScheduler);
-      bVar4 = R_IsLockedGfxImmediateContext();
-      if (bVar4) {
+      bVar3 = R_IsLockedGfxImmediateContext();
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0xdf,
                            ASSERT_TYPE_ASSERT,"( !R_IsLockedGfxImmediateContext() )",
                            "Shouldn\'t have gfx immediate context lock upon taking the streamer frontend lock because that could lead to lock inversion!"
                           );
       }
-      bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
-      if (!bVar4) {
+      bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
+      if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0xe1,
                            ASSERT_TYPE_ASSERT,
@@ -793,15 +793,15 @@ void __cdecl Stream_PushSyncDisable(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x111,
                            ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
       }
-      bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
-      if (bVar4) {
+      bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x112,
                            ASSERT_TYPE_ASSERT,
                            "(!Sys_InCriticalSection( CRITSECT_STREAM_FRONTEND_UPDATE ))","%s");
       }
-      bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
-      if (bVar4) {
+      bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x113,
                            ASSERT_TYPE_ASSERT,"(!Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))",
@@ -813,24 +813,24 @@ void __cdecl Stream_PushSyncDisable(void)
       Stream_BackendQueue_UpdateSettings();
       Sys_ProfEndNamedEvent();
       Sys_EnterCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
-      bVar4 = R_IsLockedGfxImmediateContext();
-      if (bVar4) {
+      bVar3 = R_IsLockedGfxImmediateContext();
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0xdf,
                            ASSERT_TYPE_ASSERT,"( !R_IsLockedGfxImmediateContext() )",
                            "Shouldn\'t have gfx immediate context lock upon taking the streamer frontend lock because that could lead to lock inversion!"
                           );
       }
-      bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
-      if (!bVar4) {
+      bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
+      if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0xe1,
                            ASSERT_TYPE_ASSERT,
                            "( Sys_InCriticalSection( CRITSECT_STREAM_FRONTEND_UPDATE ) )",
                            "Streamer frontend lock not acquired!");
       }
-      bVar4 = Sys_HasPendingStreamFrontendUpdateWorkerCmds();
-      if (bVar4) {
+      bVar3 = Sys_HasPendingStreamFrontendUpdateWorkerCmds();
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x15f,
                            ASSERT_TYPE_ASSERT,"(!Sys_HasPendingStreamFrontendUpdateWorkerCmds())",
@@ -849,8 +849,8 @@ void __cdecl Stream_PushSyncDisable(void)
       s_inStreamSyncThreadId = 0;
       s_isStreamDisabledAndSynced = s_isStreamDisabledAndSynced + 1;
       Sys_LeaveCriticalSection(CRITSECT_STREAM_FRONTEND_UPDATE);
-      bVar4 = R_IsLockedGfxImmediateContext();
-      if (bVar4) {
+      bVar3 = R_IsLockedGfxImmediateContext();
+      if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                            ,0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
@@ -858,12 +858,12 @@ void __cdecl Stream_PushSyncDisable(void)
     }
     else {
       if (s_streamDisabledCount + 1 < 2) {
-        s_streamDisabledCount = iVar2;
+        s_streamDisabledCount = iVar1;
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x167,
                            ASSERT_TYPE_ASSERT,"( newDisableCount ) > ( 1 )","%s > %s\n\t%i, %i");
       }
-      s_streamDisabledCount = iVar2;
+      s_streamDisabledCount = iVar1;
       Sys_ProcessWorkerCmdsWithTimeout
                 (<lambda_e853762a950181bc694f4ed992148b30>::<lambda_invoker_cdecl>,(void *)0x0);
     }
@@ -885,7 +885,7 @@ void __cdecl Stream_PushSyncDisable(void)
 /* WARNING: Removing unreachable block (ram,0x00014172135f) */
 /* WARNING: Removing unreachable block (ram,0x000141721318) */
 
-bool __thiscall <lambda_e853762a950181bc694f4ed992148b30>::operator()(void *this,void *param_1)
+bool __thiscall <lambda_e853762a950181bc694f4ed992148b30>::operator()(void *this,void *__formal)
 
 {
   if (s_streamDisabledCount != 0) {
@@ -897,12 +897,12 @@ bool __thiscall <lambda_e853762a950181bc694f4ed992148b30>::operator()(void *this
 
 // 141720490  <lambda_invoker_cdecl>  (stream/stream.cpp:367)
 
-bool __cdecl <lambda_e853762a950181bc694f4ed992148b30>::<lambda_invoker_cdecl>(void *param_1)
+bool __cdecl <lambda_e853762a950181bc694f4ed992148b30>::<lambda_invoker_cdecl>(void *__p1)
 
 {
   bool bVar1;
   
-  bVar1 = operator()((void *)0x0,param_1);
+  bVar1 = operator()((void *)0x0,__p1);
   return bVar1;
 }
 
@@ -1055,12 +1055,12 @@ void __cdecl Stream_ClearValidityBits(void)
 
 // 141721540  SetValid  (stream/stream_bits.h:427)
 
-void __thiscall StreamableBits::SetValid(StreamableBits *this,int param_1)
+void __thiscall StreamableBits::SetValid(StreamableBits *this,int index)
 
 {
   uint *puVar1;
   
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1ac,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1071,18 +1071,18 @@ void __thiscall StreamableBits::SetValid(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar1 = this->mValid + ((longlong)param_1 >> 5);
-  *puVar1 = *puVar1 | 1 << ((byte)param_1 & 0x1f);
+  puVar1 = this->mValid + ((longlong)index >> 5);
+  *puVar1 = *puVar1 | 1 << ((byte)index & 0x1f);
   return;
 }
 
 
 // 141723990  Stream_ValidateXPakPosition  (stream/stream.cpp:429)
 
-void __cdecl Stream_ValidateXPakPosition(uint param_1)
+void __cdecl Stream_ValidateXPakPosition(uint position)
 
 {
-  if (0x3ffff < param_1) {
+  if (0x3ffff < position) {
     Sys_Error((ObfuscateErrorText)0x1441252e0);
     return;
   }
@@ -1119,15 +1119,15 @@ void __cdecl Stream_ValidateXPakPosition(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Stream_SetItemXPakPosition(StreamItemType param_1,uint param_2,uint param_3,ulong64 param_4)
+Stream_SetItemXPakPosition(StreamItemType itemType,uint itemIndex,uint xpakIndex,ulong64 xpakOffset)
 
 {
   uint uVar1;
   StreamableBits *this;
   uint *puVar2;
   
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    if (0x4ffff < param_2) {
+  if (itemType == STREAM_ITEM_IMAGE) {
+    if (0x4ffff < itemIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x1bf,
                          ASSERT_TYPE_ASSERT,
@@ -1139,8 +1139,8 @@ Stream_SetItemXPakPosition(StreamItemType param_1,uint param_2,uint param_3,ulon
     puVar2 = streamFrontendGlob->imageXPakPosition;
     this = &streamFrontendGlob->imageBits;
   }
-  else if (param_1 == STREAM_ITEM_MESH) {
-    if (0xafff < param_2) {
+  else if (itemType == STREAM_ITEM_MESH) {
+    if (0xafff < itemIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x1c4,
                          ASSERT_TYPE_ASSERT,
@@ -1153,10 +1153,10 @@ Stream_SetItemXPakPosition(StreamItemType param_1,uint param_2,uint param_3,ulon
     this = &streamFrontendGlob->meshBits;
   }
   else {
-    if (param_1 != STREAM_ITEM_GENERIC) {
+    if (itemType != STREAM_ITEM_GENERIC) {
       return;
     }
-    if (0x93ff < param_2) {
+    if (0x93ff < itemIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x1c9,
                          ASSERT_TYPE_ASSERT,
@@ -1168,10 +1168,10 @@ Stream_SetItemXPakPosition(StreamItemType param_1,uint param_2,uint param_3,ulon
     puVar2 = streamFrontendGlob->genericXPakPosition;
     this = &streamFrontendGlob->genericBits;
   }
-  StreamableBits::SetValid(this,param_2);
-  uVar1 = XPak_ComputeFileBlockID(param_3,param_4);
+  StreamableBits::SetValid(this,itemIndex);
+  uVar1 = XPak_ComputeFileBlockID(xpakIndex,xpakOffset);
   if (uVar1 < 0x40000) {
-    puVar2[param_2] = uVar1;
+    puVar2[itemIndex] = uVar1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1368,51 +1368,51 @@ void __cdecl Stream_ReleaseAboveLimitLOD(void)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __thiscall
-<lambda_c0979ba8ac41f5edbce90e1e114f0f7c>::operator()(void *this,XAssetHeader param_1,void *param_2)
+<lambda_c0979ba8ac41f5edbce90e1e114f0f7c>::operator()(void *this,XAssetHeader header,void *userData)
 
 {
-  XModelSurfs *pXVar1;
+  XModelSurfs *mesh;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  XModelLodInfo *pXVar5;
+  ulonglong uVar3;
+  XModelLodInfo *pXVar4;
   
-  uVar2 = XModelHighLod(param_1.model);
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  uVar1 = XModelHighLod(header.model);
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xb7,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if ((param_1.physicsLibrary)->isMotionPropertiesList != false) {
-    if (6 < (param_1.model)->numLods) {
+  if ((header.physicsLibrary)->isMotionPropertiesList != false) {
+    if (6 < (header.model)->numLods) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xb9,
                          ASSERT_TYPE_ASSERT,
                          "( model->numLods ) <= ( ( sizeof( *array_counter( model->lodInfo ) ) + 0 ) )"
                          ,"%s <= %s\n\t%u, %u");
     }
-    uVar3 = (param_1.model)->numLods - 1;
-    if (uVar2 < uVar3) {
-      uVar3 = uVar2;
+    uVar2 = (header.model)->numLods - 1;
+    if (uVar1 < uVar2) {
+      uVar2 = uVar1;
     }
-    if (uVar3 != 0) {
-      pXVar5 = (param_1.model)->lodInfo;
-      uVar4 = (ulonglong)uVar3;
+    if (uVar2 != 0) {
+      pXVar4 = (header.model)->lodInfo;
+      uVar3 = (ulonglong)uVar2;
       do {
-        pXVar1 = pXVar5->modelSurfsStaging;
-        if (pXVar1 != (XModelSurfs *)0x0) {
-          if (pXVar1->shared == (XSurfaceShared *)0x0) {
+        mesh = pXVar4->modelSurfsStaging;
+        if (mesh != (XModelSurfs *)0x0) {
+          if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_db.h",0x2eb,
                                ASSERT_TYPE_ASSERT,"(modelSurfs->shared)","%s");
           }
-          if ((pXVar1->shared->flags & STREAMED) != NONE) {
-            Stream_Alloc_FreeMesh(pXVar1);
+          if ((mesh->shared->flags & STREAMED) != NONE) {
+            Stream_Alloc_FreeMesh(mesh);
           }
         }
-        pXVar5 = pXVar5 + 1;
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        pXVar4 = pXVar4 + 1;
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
     return;
   }
@@ -1452,10 +1452,10 @@ void __thiscall
 
 void __cdecl
 <lambda_c0979ba8ac41f5edbce90e1e114f0f7c>::<lambda_invoker_cdecl>
-          (XAssetHeader param_1,void *param_2)
+          (XAssetHeader header,void *userData)
 
 {
-  operator()((void *)0x0,param_1,param_2);
+  operator()((void *)0x0,header,userData);
   return;
 }
 
@@ -1622,7 +1622,7 @@ bool __cdecl Stream_IsYieldingRequested(void)
 
 ulong64 __cdecl
 AddIfSet<unsigned___int64_(__cdecl*)(unsigned_int)>
-          (uint param_1,uint param_2,_func___cdecl_ulong64_uint *param_3)
+          (uint wordOffset,uint forceBits,_func___cdecl_ulong64_uint *addFunction)
 
 {
   ulong64 uVar1;
@@ -1631,14 +1631,14 @@ AddIfSet<unsigned___int64_(__cdecl*)(unsigned_int)>
   
   uVar3 = 0;
   while( true ) {
-    if (param_2 == 0) {
+    if (forceBits == 0) {
       return uVar3;
     }
-    uVar2 = 1 << ((byte)(0x1f - LZCOUNT(param_2)) & 0x1f);
-    if ((param_2 & uVar2) == 0) break;
-    uVar1 = (*param_3)((0x1f - LZCOUNT(param_2)) + param_1 * 0x20);
+    uVar2 = 1 << ((byte)(0x1f - LZCOUNT(forceBits)) & 0x1f);
+    if ((forceBits & uVar2) == 0) break;
+    uVar1 = (*addFunction)((0x1f - LZCOUNT(forceBits)) + wordOffset * 0x20);
     uVar3 = uVar3 + uVar1;
-    param_2 = param_2 & ~uVar2;
+    forceBits = forceBits & ~uVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream.cpp",0x237,
@@ -1651,27 +1651,27 @@ AddIfSet<unsigned___int64_(__cdecl*)(unsigned_int)>
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-ulong64 __cdecl ImageByteCounter(uint param_1)
+ulong64 __cdecl ImageByteCounter(uint index)
 
 {
   GfxImageStreamLevelCountAndSize *pGVar1;
   uint uVar2;
-  GfxImage *pGVar3;
-  uint uVar4;
+  GfxImage *image;
+  uint uVar3;
   
-  uVar4 = param_1 & 3;
-  pGVar3 = DB_GetGfxImageAtIndex(param_1 >> 2);
-  if (pGVar3->streamedPartCount <= uVar4) {
+  uVar3 = index & 3;
+  image = DB_GetGfxImageAtIndex(index >> 2);
+  if (image->streamedPartCount <= uVar3) {
     return 0;
   }
-  if ((pGVar3->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar2 = Image_GetStreamedPartCount(pGVar3);
-  if (uVar2 <= uVar4) {
-    Image_GetStreamedPartCount(pGVar3);
+  uVar2 = Image_GetStreamedPartCount(image);
+  if (uVar2 <= uVar3) {
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca,
                        ASSERT_TYPE_ASSERT,
@@ -1679,22 +1679,22 @@ ulong64 __cdecl ImageByteCounter(uint param_1)
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  pGVar1 = &pGVar3->streams[uVar4].levelCountAndSize;
-  if (uVar4 == 0) {
+  pGVar1 = &image->streams[uVar3].levelCountAndSize;
+  if (uVar3 == 0) {
     return (ulonglong)(*pGVar1 >> 4);
   }
-  return (ulonglong)((*pGVar1 >> 4) - (pGVar3->streams[uVar4 - 1].levelCountAndSize >> 4));
+  return (ulonglong)((*pGVar1 >> 4) - (image->streams[uVar3 - 1].levelCountAndSize >> 4));
 }
 
 
 // 141721510  MeshByteCounter  (stream/stream.cpp:594)
 
-ulong64 __cdecl MeshByteCounter(uint param_1)
+ulong64 __cdecl MeshByteCounter(uint index)
 
 {
   XModelSurfs *pXVar1;
   
-  pXVar1 = DB_GetXModelSurfsAtIndex(param_1);
+  pXVar1 = DB_GetXModelSurfsAtIndex(index);
   if (pXVar1->shared != (XSurfaceShared *)0x0) {
     return (ulonglong)pXVar1->shared->dataSize;
   }
@@ -1729,51 +1729,52 @@ ulong64 __cdecl MeshByteCounter(uint param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_CalculateForced(ulong64 *param_1,ulong64 *param_2)
+void __cdecl Stream_CalculateForced(ulong64 *imageBytesOut,ulong64 *meshBytesOut)
 
 {
   uint uVar1;
   ulong64 uVar2;
-  uint uVar3;
-  uint uVar4;
+  uint wordOffset;
+  uint wordOffset_00;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_CalculateForced");
-  uVar4 = 0;
-  *param_1 = 0;
-  *param_2 = 0;
+  wordOffset_00 = 0;
+  *imageBytesOut = 0;
+  *meshBytesOut = 0;
   if (streamFrontendGlob != (StreamFrontendGlob *)0x0) {
     uVar1 = (streamFrontendGlob->imageBits).mWordCount;
-    uVar3 = uVar4;
+    wordOffset = wordOffset_00;
     if (uVar1 != 0) {
       do {
-        if ((streamFrontendGlob->imageBits).mWordCount <= uVar3) {
+        if ((streamFrontendGlob->imageBits).mWordCount <= wordOffset) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
         uVar2 = AddIfSet<unsigned___int64_(__cdecl*)(unsigned_int)>
-                          (uVar3,(streamFrontendGlob->imageBits).mStaticForced[(int)uVar3],
-                           ImageByteCounter);
-        *param_1 = *param_1 + uVar2;
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < uVar1);
+                          (wordOffset,(streamFrontendGlob->imageBits).mStaticForced[(int)wordOffset]
+                           ,ImageByteCounter);
+        *imageBytesOut = *imageBytesOut + uVar2;
+        wordOffset = wordOffset + 1;
+      } while (wordOffset < uVar1);
     }
     uVar1 = (streamFrontendGlob->meshBits).mWordCount;
     if (uVar1 != 0) {
       do {
-        if ((streamFrontendGlob->meshBits).mWordCount <= uVar4) {
+        if ((streamFrontendGlob->meshBits).mWordCount <= wordOffset_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
         uVar2 = AddIfSet<unsigned___int64_(__cdecl*)(unsigned_int)>
-                          (uVar4,(streamFrontendGlob->meshBits).mStaticForced[(int)uVar4],
+                          (wordOffset_00,
+                           (streamFrontendGlob->meshBits).mStaticForced[(int)wordOffset_00],
                            MeshByteCounter);
-        *param_2 = *param_2 + uVar2;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < uVar1);
+        *meshBytesOut = *meshBytesOut + uVar2;
+        wordOffset_00 = wordOffset_00 + 1;
+      } while (wordOffset_00 < uVar1);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -1783,12 +1784,12 @@ void __cdecl Stream_CalculateForced(ulong64 *param_1,ulong64 *param_2)
 
 // 141721B90  Stream_CalculateScriptForced  (stream/stream.cpp:640)
 
-void __cdecl Stream_CalculateScriptForced(ulong64 *param_1,ulong64 *param_2)
+void __cdecl Stream_CalculateScriptForced(ulong64 *imageBytesOut,ulong64 *meshBytesOut)
 
 {
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_CalculateScriptForced");
-  *param_1 = 0;
-  *param_2 = 0;
+  *imageBytesOut = 0;
+  *meshBytesOut = 0;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1825,65 +1826,67 @@ void __cdecl Stream_CalculateScriptForced(ulong64 *param_1,ulong64 *param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_CalculateForcedAndLoaded(ulong64 *param_1,ulong64 *param_2)
+void __cdecl Stream_CalculateForcedAndLoaded(ulong64 *imageBytesOut,ulong64 *meshBytesOut)
 
 {
   uint uVar1;
   ulong64 uVar2;
-  uint uVar3;
-  uint uVar4;
+  uint wordOffset;
+  uint wordOffset_00;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_CalculateForcedAndLoaded");
-  uVar4 = 0;
-  *param_1 = 0;
-  *param_2 = 0;
+  wordOffset_00 = 0;
+  *imageBytesOut = 0;
+  *meshBytesOut = 0;
   if (streamFrontendGlob != (StreamFrontendGlob *)0x0) {
     uVar1 = (streamFrontendGlob->imageBits).mWordCount;
-    uVar3 = uVar4;
+    wordOffset = wordOffset_00;
     if (uVar1 != 0) {
       do {
-        if ((streamFrontendGlob->imageBits).mWordCount <= uVar3) {
+        if ((streamFrontendGlob->imageBits).mWordCount <= wordOffset) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        if ((streamFrontendGlob->imageBits).mWordCount <= uVar3) {
+        if ((streamFrontendGlob->imageBits).mWordCount <= wordOffset) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
         uVar2 = AddIfSet<unsigned___int64_(__cdecl*)(unsigned_int)>
-                          (uVar3,(streamFrontendGlob->imageBits).mUse[(int)uVar3] &
-                                 (streamFrontendGlob->imageBits).mStaticForced[(int)uVar3],
+                          (wordOffset,
+                           (streamFrontendGlob->imageBits).mUse[(int)wordOffset] &
+                           (streamFrontendGlob->imageBits).mStaticForced[(int)wordOffset],
                            ImageByteCounter);
-        *param_1 = *param_1 + uVar2;
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < uVar1);
+        *imageBytesOut = *imageBytesOut + uVar2;
+        wordOffset = wordOffset + 1;
+      } while (wordOffset < uVar1);
     }
     uVar1 = (streamFrontendGlob->meshBits).mWordCount;
     if (uVar1 != 0) {
       do {
-        if ((streamFrontendGlob->meshBits).mWordCount <= uVar4) {
+        if ((streamFrontendGlob->meshBits).mWordCount <= wordOffset_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0xee,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
-        if ((streamFrontendGlob->meshBits).mWordCount <= uVar4) {
+        if ((streamFrontendGlob->meshBits).mWordCount <= wordOffset_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                              "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
         }
         uVar2 = AddIfSet<unsigned___int64_(__cdecl*)(unsigned_int)>
-                          (uVar4,(streamFrontendGlob->meshBits).mUse[(int)uVar4] &
-                                 (streamFrontendGlob->meshBits).mStaticForced[(int)uVar4],
+                          (wordOffset_00,
+                           (streamFrontendGlob->meshBits).mUse[(int)wordOffset_00] &
+                           (streamFrontendGlob->meshBits).mStaticForced[(int)wordOffset_00],
                            MeshByteCounter);
-        *param_2 = *param_2 + uVar2;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < uVar1);
+        *meshBytesOut = *meshBytesOut + uVar2;
+        wordOffset_00 = wordOffset_00 + 1;
+      } while (wordOffset_00 < uVar1);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -1916,7 +1919,7 @@ void __cdecl Stream_CalculateForcedAndLoaded(ulong64 *param_1,ulong64 *param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_GetMemoryStats(StreamFrontendMemoryStats *param_1)
+void __cdecl Stream_GetMemoryStats(StreamFrontendMemoryStats *outStats)
 
 {
   ulong64 uVar1;
@@ -1928,27 +1931,27 @@ void __cdecl Stream_GetMemoryStats(StreamFrontendMemoryStats *param_1)
   uVar1 = (streamFrontendGlob->memoryStats).surplusImageMemory;
   uVar2 = (streamFrontendGlob->memoryStats).wantedMeshMemory;
   uVar3 = (streamFrontendGlob->memoryStats).wantedGenericMemory;
-  param_1->wantedImageMemory = (streamFrontendGlob->memoryStats).wantedImageMemory;
-  param_1->surplusImageMemory = uVar1;
-  param_1->wantedMeshMemory = uVar2;
-  param_1->wantedGenericMemory = uVar3;
+  outStats->wantedImageMemory = (streamFrontendGlob->memoryStats).wantedImageMemory;
+  outStats->surplusImageMemory = uVar1;
+  outStats->wantedMeshMemory = uVar2;
+  outStats->wantedGenericMemory = uVar3;
   uVar1 = (pSVar4->memoryStats).wantedImageMemoryByDistance[1];
   uVar2 = (pSVar4->memoryStats).wantedImageMemoryByDistance[2];
   uVar3 = (pSVar4->memoryStats).wantedImageMemoryByDistance[3];
-  param_1->wantedImageMemoryByDistance[0] = (pSVar4->memoryStats).wantedImageMemoryByDistance[0];
-  param_1->wantedImageMemoryByDistance[1] = uVar1;
-  param_1->wantedImageMemoryByDistance[2] = uVar2;
-  param_1->wantedImageMemoryByDistance[3] = uVar3;
+  outStats->wantedImageMemoryByDistance[0] = (pSVar4->memoryStats).wantedImageMemoryByDistance[0];
+  outStats->wantedImageMemoryByDistance[1] = uVar1;
+  outStats->wantedImageMemoryByDistance[2] = uVar2;
+  outStats->wantedImageMemoryByDistance[3] = uVar3;
   uVar1 = (pSVar4->memoryStats).wantedImageMemoryByDistance[5];
   uVar2 = (pSVar4->memoryStats).wantedImageMemoryByDistance[6];
   uVar3 = (pSVar4->memoryStats).wantedImageMemoryByDistance[7];
-  param_1->wantedImageMemoryByDistance[4] = (pSVar4->memoryStats).wantedImageMemoryByDistance[4];
-  param_1->wantedImageMemoryByDistance[5] = uVar1;
-  param_1->wantedImageMemoryByDistance[6] = uVar2;
-  param_1->wantedImageMemoryByDistance[7] = uVar3;
+  outStats->wantedImageMemoryByDistance[4] = (pSVar4->memoryStats).wantedImageMemoryByDistance[4];
+  outStats->wantedImageMemoryByDistance[5] = uVar1;
+  outStats->wantedImageMemoryByDistance[6] = uVar2;
+  outStats->wantedImageMemoryByDistance[7] = uVar3;
   uVar1 = (pSVar4->memoryStats).wantedImageMemoryByDistance[9];
-  param_1->wantedImageMemoryByDistance[8] = (pSVar4->memoryStats).wantedImageMemoryByDistance[8];
-  param_1->wantedImageMemoryByDistance[9] = uVar1;
+  outStats->wantedImageMemoryByDistance[8] = (pSVar4->memoryStats).wantedImageMemoryByDistance[8];
+  outStats->wantedImageMemoryByDistance[9] = uVar1;
   return;
 }
 
@@ -1980,7 +1983,7 @@ void __cdecl Stream_GetMemoryStats(StreamFrontendMemoryStats *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_CalculateLoadingCounts(uint *param_1,uint *param_2,uint *param_3)
+void __cdecl Stream_CalculateLoadingCounts(uint *images,uint *meshes,uint *generics)
 
 {
   uint uVar1;
@@ -2001,7 +2004,7 @@ void __cdecl Stream_CalculateLoadingCounts(uint *param_1,uint *param_2,uint *par
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  *param_1 = uVar5;
+  *images = uVar5;
   uVar5 = 0;
   uVar1 = (streamFrontendGlob->meshBits).mWordCount;
   if (uVar1 != 0) {
@@ -2013,7 +2016,7 @@ void __cdecl Stream_CalculateLoadingCounts(uint *param_1,uint *param_2,uint *par
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  *param_2 = uVar5;
+  *meshes = uVar5;
   uVar1 = (streamFrontendGlob->genericBits).mWordCount;
   if (uVar1 != 0) {
     puVar2 = (streamFrontendGlob->genericBits).mLoading;
@@ -2024,7 +2027,7 @@ void __cdecl Stream_CalculateLoadingCounts(uint *param_1,uint *param_2,uint *par
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  *param_3 = uVar4;
+  *generics = uVar4;
   return;
 }
 

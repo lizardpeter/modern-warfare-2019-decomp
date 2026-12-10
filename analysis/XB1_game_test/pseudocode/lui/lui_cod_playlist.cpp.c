@@ -16,18 +16,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 142474460  LUI_CoD_LuaCall_GetPreselectedCategory  (lui/lui_cod_playlist.cpp:81)
 
-int __cdecl LUI_CoD_LuaCall_GetPreselectedCategory(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPreselectedCategory(lua_State *luaVM)
 
 {
   int iVar1;
   
   iVar1 = PlaylistFeeder_GetPreselectedPlaylistCategory();
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -37,18 +37,18 @@ int __cdecl LUI_CoD_LuaCall_GetPreselectedCategory(lua_State *param_1)
 
 // 1424744D0  LUI_CoD_LuaCall_GetPreselectedIndexInCategory  (lui/lui_cod_playlist.cpp:97)
 
-int __cdecl LUI_CoD_LuaCall_GetPreselectedIndexInCategory(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPreselectedIndexInCategory(lua_State *luaVM)
 
 {
   int iVar1;
   
   iVar1 = PlaylistFeeder_GetPreselectedPlaylistIndexInCategory();
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -58,26 +58,26 @@ int __cdecl LUI_CoD_LuaCall_GetPreselectedIndexInCategory(lua_State *param_1)
 
 // 142474540  LUI_CoD_LuaCall_GetPlaylistName  (lui/lui_cod_playlist.cpp:114)
 
-int __cdecl LUI_CoD_LuaCall_GetPlaylistName(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlaylistName(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *str;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetPlaylistName takes a playlistId");
+    luaL_error(luaVM,"GetPlaylistName takes a playlistId");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   iVar1 = Playlist_GetPlaylistIdForNum(iVar1);
-  pcVar2 = Playlist_GetPlaylistName(iVar1);
-  lua_pushstring(param_1,pcVar2);
-  iVar1 = lua_gettop(param_1);
+  str = Playlist_GetPlaylistName(iVar1);
+  lua_pushstring(luaVM,str);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -87,24 +87,24 @@ int __cdecl LUI_CoD_LuaCall_GetPlaylistName(lua_State *param_1)
 
 // 1424747A0  LUI_CoD_LuaCall_GetPlaylistID  (lui/lui_cod_playlist.cpp:137)
 
-int __cdecl LUI_CoD_LuaCall_GetPlaylistID(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlaylistID(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetPlaylistID takes a playlistNum");
+    luaL_error(luaVM,"GetPlaylistID takes a playlistNum");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   iVar1 = Playlist_GetPlaylistIdForNum(iVar1);
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -116,27 +116,27 @@ int __cdecl LUI_CoD_LuaCall_GetPlaylistID(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetItemVideo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetItemVideo(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint category;
+  uint index;
+  char *str;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isnumber(param_1,2);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 != 0) {
-      uVar2 = lui_tointeger32(param_1,1);
-      uVar3 = lui_tointeger32(param_1,2);
-      pcVar4 = Playlist_GetItemVideo(LOCAL_CLIENT_0,uVar2,uVar3);
-      lua_pushstring(param_1,pcVar4);
-      iVar1 = lua_gettop(param_1);
+      category = lui_tointeger32(luaVM,1);
+      index = lui_tointeger32(luaVM,2);
+      str = Playlist_GetItemVideo(LOCAL_CLIENT_0,category,index);
+      lua_pushstring(luaVM,str);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -144,7 +144,7 @@ int __cdecl LUI_CoD_LuaCall_GetItemVideo(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetItemVideo takes a (int)category and (int)index");
+  luaL_error(luaVM,"GetItemVideo takes a (int)category and (int)index");
 }
 
 
@@ -152,27 +152,27 @@ int __cdecl LUI_CoD_LuaCall_GetItemVideo(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetItemFeaturedImage(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetItemFeaturedImage(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint category;
+  uint index;
+  char *str;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isnumber(param_1,2);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 != 0) {
-      uVar2 = lui_tointeger32(param_1,1);
-      uVar3 = lui_tointeger32(param_1,2);
-      pcVar4 = Playlist_GetItemFeaturedImage(LOCAL_CLIENT_0,uVar2,uVar3);
-      lua_pushstring(param_1,pcVar4);
-      iVar1 = lua_gettop(param_1);
+      category = lui_tointeger32(luaVM,1);
+      index = lui_tointeger32(luaVM,2);
+      str = Playlist_GetItemFeaturedImage(LOCAL_CLIENT_0,category,index);
+      lua_pushstring(luaVM,str);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -180,7 +180,7 @@ int __cdecl LUI_CoD_LuaCall_GetItemFeaturedImage(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetItemFeaturedImage takes a (int)category and (int)index");
+  luaL_error(luaVM,"GetItemFeaturedImage takes a (int)category and (int)index");
 }
 
 
@@ -188,33 +188,33 @@ int __cdecl LUI_CoD_LuaCall_GetItemFeaturedImage(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetLockState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetLockState(lua_State *luaVM)
 
 {
   PlaylistLockState PVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint category;
+  uint index;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Expected playlist category index");
+    luaL_error(luaVM,"Expected playlist category index");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Expected playlist index");
+    luaL_error(luaVM,"Expected playlist index");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  uVar4 = lui_tointeger32(param_1,2);
-  PVar1 = Playlist_GetLockState(LOCAL_CLIENT_0,uVar3,uVar4);
-  lua_pushinteger(param_1,(ulonglong)PVar1);
-  iVar2 = lua_gettop(param_1);
+  category = lui_tointeger32(luaVM,1);
+  index = lui_tointeger32(luaVM,2);
+  PVar1 = Playlist_GetLockState(LOCAL_CLIENT_0,category,index);
+  lua_pushinteger(luaVM,(ulonglong)PVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -226,27 +226,27 @@ int __cdecl LUI_CoD_LuaCall_GetLockState(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_DoAction(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_DoAction(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint category;
+  uint index;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      uVar3 = lui_tointeger32(param_1,1);
-      uVar4 = lui_tointeger32(param_1,2);
-      bVar1 = Playlist_DoAction(LOCAL_CLIENT_0,uVar3,uVar4);
-      lua_pushboolean(param_1,(uint)bVar1);
-      iVar2 = lua_gettop(param_1);
+      category = lui_tointeger32(luaVM,1);
+      index = lui_tointeger32(luaVM,2);
+      bVar1 = Playlist_DoAction(LOCAL_CLIENT_0,category,index);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -254,7 +254,7 @@ int __cdecl LUI_CoD_LuaCall_DoAction(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetItemPlaylistId takes a (int)category and (int)index");
+  luaL_error(luaVM,"GetItemPlaylistId takes a (int)category and (int)index");
 }
 
 
@@ -262,37 +262,37 @@ int __cdecl LUI_CoD_LuaCall_DoAction(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_DoPlaylistId(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_DoPlaylistId(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint playlistId;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"DoPlaylistId takes a (int)DoPlaylistId");
+    luaL_error(luaVM,"DoPlaylistId takes a (int)DoPlaylistId");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  uVar4 = 0;
-  iVar2 = lua_gettop(param_1);
+  playlistId = lui_tointeger32(luaVM,1);
+  category = 0;
+  iVar2 = lua_gettop(luaVM);
   if (1 < iVar2) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"Second parameter of DoPlaylistId has to be a number");
+      luaL_error(luaVM,"Second parameter of DoPlaylistId has to be a number");
     }
-    uVar4 = lui_tointeger32(param_1,2);
+    category = lui_tointeger32(luaVM,2);
   }
-  bVar1 = Playlist_DoPlaylistId(LOCAL_CLIENT_0,uVar4,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  bVar1 = Playlist_DoPlaylistId(LOCAL_CLIENT_0,category,playlistId);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -304,22 +304,22 @@ int __cdecl LUI_CoD_LuaCall_DoPlaylistId(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetPlaylistGameTypes(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlaylistGameTypes(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
-  int iVar4;
-  playlistEntry *ppVar5;
-  playlistGametype *ppVar6;
+  int idx;
+  playlistEntry *ppVar4;
+  playlistGametype *ppVar5;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isnumber(param_1,2);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 != 0) {
-      uVar2 = lui_tointeger32(param_1,1);
-      uVar3 = lui_tointeger32(param_1,2);
+      uVar2 = lui_tointeger32(luaVM,1);
+      uVar3 = lui_tointeger32(luaVM,2);
       uVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar2,uVar3);
       if (0x80 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -328,23 +328,23 @@ int __cdecl LUI_CoD_LuaCall_GetPlaylistGameTypes(lua_State *param_1)
                            "( playlistId ) = %i");
       }
       iVar1 = Playlist_GetNumEntries(uVar2);
-      lua_createtable(param_1,0,0);
-      iVar4 = lua_gettop(param_1);
+      lua_createtable(luaVM,0,0);
+      idx = lua_gettop(luaVM);
       uVar3 = 0;
       if (0 < iVar1) {
         do {
-          ppVar5 = Playlist_GetEntry(uVar2,uVar3);
-          ppVar6 = Playlist_GetGameType((uint)ppVar5->gametype);
-          lua_pushstring(param_1,ppVar6->internalName);
+          ppVar4 = Playlist_GetEntry(uVar2,uVar3);
+          ppVar5 = Playlist_GetGameType((uint)ppVar4->gametype);
+          lua_pushstring(luaVM,ppVar5->internalName);
           uVar3 = uVar3 + 1;
-          lua_rawseti(param_1,iVar4,uVar3);
+          lua_rawseti(luaVM,idx,uVar3);
         } while ((int)uVar3 < iVar1);
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -352,7 +352,7 @@ int __cdecl LUI_CoD_LuaCall_GetPlaylistGameTypes(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetPlaylistGameTypes takes a (int)category and (int)index");
+  luaL_error(luaVM,"GetPlaylistGameTypes takes a (int)category and (int)index");
 }
 
 
@@ -360,29 +360,29 @@ int __cdecl LUI_CoD_LuaCall_GetPlaylistGameTypes(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetFiltered(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetFiltered(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint category;
+  uint index;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      uVar3 = lui_tointeger32(param_1,1);
-      uVar4 = lui_tointeger32(param_1,2);
-      bVar1 = Playlist_IsCategoryFiltered(LOCAL_CLIENT_0,uVar3);
-      lua_pushboolean(param_1,(uint)bVar1);
-      bVar1 = Playlist_IsPlaylistFiltered(LOCAL_CLIENT_0,uVar3,uVar4);
-      lua_pushboolean(param_1,(uint)bVar1);
-      iVar2 = lua_gettop(param_1);
+      category = lui_tointeger32(luaVM,1);
+      index = lui_tointeger32(luaVM,2);
+      bVar1 = Playlist_IsCategoryFiltered(LOCAL_CLIENT_0,category);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      bVar1 = Playlist_IsPlaylistFiltered(LOCAL_CLIENT_0,category,index);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 2) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -390,7 +390,7 @@ int __cdecl LUI_CoD_LuaCall_GetFiltered(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetFiltered takes a (int)category and (int)index");
+  luaL_error(luaVM,"GetFiltered takes a (int)category and (int)index");
 }
 
 
@@ -398,25 +398,25 @@ int __cdecl LUI_CoD_LuaCall_GetFiltered(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetFiltered(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetFiltered(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  uint uVar3;
+  uint category;
+  uint index;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isnumber(param_1,2);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 != 0) {
-      uVar2 = lui_tointeger32(param_1,1);
-      uVar3 = lui_tointeger32(param_1,2);
-      Playlist_SetFiltered(LOCAL_CLIENT_0,uVar2,uVar3);
-      iVar1 = lua_gettop(param_1);
+      category = lui_tointeger32(luaVM,1);
+      index = lui_tointeger32(luaVM,2);
+      Playlist_SetFiltered(LOCAL_CLIENT_0,category,index);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -424,7 +424,7 @@ int __cdecl LUI_CoD_LuaCall_SetFiltered(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"SetFiltered takes a (int)category and (int)index");
+  luaL_error(luaVM,"SetFiltered takes a (int)category and (int)index");
 }
 
 
@@ -432,26 +432,26 @@ int __cdecl LUI_CoD_LuaCall_SetFiltered(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsCategoryFiltered(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCategoryFiltered(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"IsCategoryFiltered takes a (int)category");
+    luaL_error(luaVM,"IsCategoryFiltered takes a (int)category");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  bVar1 = Playlist_IsCategoryFiltered(LOCAL_CLIENT_0,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  category = lui_tointeger32(luaVM,1);
+  bVar1 = Playlist_IsCategoryFiltered(LOCAL_CLIENT_0,category);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -463,26 +463,26 @@ int __cdecl LUI_CoD_LuaCall_IsCategoryFiltered(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsCategoryHardcore(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCategoryHardcore(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"IsCategoryHardcore takes a (int)category");
+    luaL_error(luaVM,"IsCategoryHardcore takes a (int)category");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  bVar1 = Playlist_IsCategoryHardcore(LOCAL_CLIENT_0,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  category = lui_tointeger32(luaVM,1);
+  bVar1 = Playlist_IsCategoryHardcore(LOCAL_CLIENT_0,category);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -494,26 +494,26 @@ int __cdecl LUI_CoD_LuaCall_IsCategoryHardcore(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsCategoryFeatured(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCategoryFeatured(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"IsCategoryFeatured takes a (int)category");
+    luaL_error(luaVM,"IsCategoryFeatured takes a (int)category");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  bVar1 = Playlist_IsCategoryFeatured(LOCAL_CLIENT_0,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  category = lui_tointeger32(luaVM,1);
+  bVar1 = Playlist_IsCategoryFeatured(LOCAL_CLIENT_0,category);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -525,26 +525,26 @@ int __cdecl LUI_CoD_LuaCall_IsCategoryFeatured(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsCategoryPromoted(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCategoryPromoted(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"IsCategoryPromoted takes a (int)category");
+    luaL_error(luaVM,"IsCategoryPromoted takes a (int)category");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  bVar1 = Playlist_IsCategoryPromoted(LOCAL_CLIENT_0,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  category = lui_tointeger32(luaVM,1);
+  bVar1 = Playlist_IsCategoryPromoted(LOCAL_CLIENT_0,category);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -556,26 +556,26 @@ int __cdecl LUI_CoD_LuaCall_IsCategoryPromoted(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsCategoryCDL(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCategoryCDL(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Playlist_IsCategoryCDL takes a (int)category");
+    luaL_error(luaVM,"Playlist_IsCategoryCDL takes a (int)category");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  bVar1 = Playlist_IsCategoryCDL(LOCAL_CLIENT_0,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  category = lui_tointeger32(luaVM,1);
+  bVar1 = Playlist_IsCategoryCDL(LOCAL_CLIENT_0,category);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -587,26 +587,26 @@ int __cdecl LUI_CoD_LuaCall_IsCategoryCDL(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsCategoryBR(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCategoryBR(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Playlist_IsCategoryBR takes a (int)category");
+    luaL_error(luaVM,"Playlist_IsCategoryBR takes a (int)category");
   }
-  uVar3 = lui_tointeger32(param_1,1);
-  bVar1 = Playlist_IsCategoryBR(LOCAL_CLIENT_0,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  category = lui_tointeger32(luaVM,1);
+  bVar1 = Playlist_IsCategoryBR(LOCAL_CLIENT_0,category);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -618,28 +618,28 @@ int __cdecl LUI_CoD_LuaCall_IsCategoryBR(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_IsAnyPlaylistInCategoryRestrictF2P(lua_State *param_1)
+int __cdecl LUI_CoD_IsAnyPlaylistInCategoryRestrictF2P(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint index;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      uVar3 = lua_tointeger32(param_1,1);
-      uVar4 = lua_tointeger32(param_1,2);
-      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar4,uVar3);
-      bVar1 = Playlist_AnyPlaylistInCategoryRestrictsF2P(iVar2,uVar4);
-      lua_pushboolean(param_1,(uint)bVar1);
-      iVar2 = lua_gettop(param_1);
+      index = lua_tointeger32(luaVM,1);
+      category = lua_tointeger32(luaVM,2);
+      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,category,index);
+      bVar1 = Playlist_AnyPlaylistInCategoryRestrictsF2P(iVar2,category);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -647,7 +647,7 @@ int __cdecl LUI_CoD_IsAnyPlaylistInCategoryRestrictF2P(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"IsAnyPlaylistInCategoryRestrictF2P takes a (int)playlist and category");
+  luaL_error(luaVM,"IsAnyPlaylistInCategoryRestrictF2P takes a (int)playlist and category");
 }
 
 
@@ -655,28 +655,28 @@ int __cdecl LUI_CoD_IsAnyPlaylistInCategoryRestrictF2P(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsBRPlunderPostTutorial(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsBRPlunderPostTutorial(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint index;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      uVar3 = lua_tointeger32(param_1,1);
-      uVar4 = lua_tointeger32(param_1,2);
-      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar4,uVar3);
+      index = lua_tointeger32(luaVM,1);
+      category = lua_tointeger32(luaVM,2);
+      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,category,index);
       bVar1 = Playlist_IsBRPlunderPostTutorial(iVar2);
-      lua_pushboolean(param_1,(uint)bVar1);
-      iVar2 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -684,7 +684,7 @@ int __cdecl LUI_CoD_LuaCall_IsBRPlunderPostTutorial(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"LUI_CoD_LuaCall_IsBRPlunderPostTutorial takes a (int)playlist and category");
+  luaL_error(luaVM,"LUI_CoD_LuaCall_IsBRPlunderPostTutorial takes a (int)playlist and category");
 }
 
 
@@ -692,28 +692,28 @@ int __cdecl LUI_CoD_LuaCall_IsBRPlunderPostTutorial(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsDMZPostTutorial(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsDMZPostTutorial(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint index;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      uVar3 = lua_tointeger32(param_1,1);
-      uVar4 = lua_tointeger32(param_1,2);
-      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar4,uVar3);
+      index = lua_tointeger32(luaVM,1);
+      category = lua_tointeger32(luaVM,2);
+      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,category,index);
       bVar1 = Playlist_IsDMZPostTutorial(iVar2);
-      lua_pushboolean(param_1,(uint)bVar1);
-      iVar2 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -721,7 +721,7 @@ int __cdecl LUI_CoD_LuaCall_IsDMZPostTutorial(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"LUI_CoD_LuaCall_IsBRPlunderPostTutorial takes a (int)playlist and category");
+  luaL_error(luaVM,"LUI_CoD_LuaCall_IsBRPlunderPostTutorial takes a (int)playlist and category");
 }
 
 
@@ -729,28 +729,28 @@ int __cdecl LUI_CoD_LuaCall_IsDMZPostTutorial(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsSurvival(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsSurvival(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint index;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      uVar3 = lua_tointeger32(param_1,1);
-      uVar4 = lua_tointeger32(param_1,2);
-      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar4,uVar3);
+      index = lua_tointeger32(luaVM,1);
+      category = lua_tointeger32(luaVM,2);
+      iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,category,index);
       bVar1 = Playlist_IsSurvival(iVar2);
-      lua_pushboolean(param_1,(uint)bVar1);
-      iVar2 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -758,7 +758,7 @@ int __cdecl LUI_CoD_LuaCall_IsSurvival(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"LUI_CoD_LuaCall_IsSurvival takes a (int)playlist and category");
+  luaL_error(luaVM,"LUI_CoD_LuaCall_IsSurvival takes a (int)playlist and category");
 }
 
 
@@ -766,29 +766,29 @@ int __cdecl LUI_CoD_LuaCall_IsSurvival(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsSplitscreenRestricted(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsSplitscreenRestricted(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint index;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"IsSplitscreenRestricted takes a (int)playlist and category");
+    luaL_error(luaVM,"IsSplitscreenRestricted takes a (int)playlist and category");
   }
-  uVar3 = lua_tointeger32(param_1,1);
-  uVar4 = lua_tointeger32(param_1,2);
-  iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar4,uVar3);
+  index = lua_tointeger32(luaVM,1);
+  category = lua_tointeger32(luaVM,2);
+  iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,category,index);
   bVar1 = Playlist_RestrictsSplitscreen(iVar2);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -800,29 +800,29 @@ int __cdecl LUI_CoD_LuaCall_IsSplitscreenRestricted(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsLimitedTime(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsLimitedTime(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint index;
+  uint category;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"IsLimitedTime takes a (int)playlist and category");
+    luaL_error(luaVM,"IsLimitedTime takes a (int)playlist and category");
   }
-  uVar3 = lua_tointeger32(param_1,1);
-  uVar4 = lua_tointeger32(param_1,2);
-  iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,uVar4,uVar3);
+  index = lua_tointeger32(luaVM,1);
+  category = lua_tointeger32(luaVM,2);
+  iVar2 = Playlist_GetItemPlaylistId(LOCAL_CLIENT_0,category,index);
   bVar1 = Playlist_IsLimitedTime(iVar2);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -832,11 +832,11 @@ int __cdecl LUI_CoD_LuaCall_IsLimitedTime(lua_State *param_1)
 
 // 1424757A0  LUI_CoD_RegisterPlaylistFunctions  (lui/lui_cod_playlist.cpp:630)
 
-void __cdecl LUI_CoD_RegisterPlaylistFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterPlaylistFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Playlist",Engine_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Playlist",Engine_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

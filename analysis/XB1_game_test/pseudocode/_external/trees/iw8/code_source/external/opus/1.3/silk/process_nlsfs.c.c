@@ -8,7 +8,8 @@
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-silk_process_NLSFs(silk_encoder_state *param_1,short (*param_2) [16],short *param_3,short *param_4)
+silk_process_NLSFs(silk_encoder_state *psEncC,short (*PredCoef_Q12) [16],short *pNLSF_Q15,
+                  short *prev_NLSFq_Q15)
 
 {
   ulonglong uVar1;
@@ -18,9 +19,10 @@ silk_process_NLSFs(silk_encoder_state *param_1,short (*param_2) [16],short *para
   longlong lVar5;
   uint uVar6;
   ulonglong uVar7;
-  int iVar8;
-  short sVar9;
-  uint uVar10;
+  int NLSF_mu_Q20;
+  short sVar8;
+  uint uVar9;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
@@ -29,7 +31,6 @@ silk_process_NLSFs(silk_encoder_state *param_1,short (*param_2) [16],short *para
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
@@ -42,28 +43,29 @@ silk_process_NLSFs(silk_encoder_state *param_1,short (*param_2) [16],short *para
   undefined8 uStack_50;
   undefined8 local_48;
   undefined8 uStack_40;
-  ulonglong uVar11;
+  ulonglong uVar10;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  iVar8 = (int)((ulonglong)((longlong)(short)param_1->speech_activity_Q8 * -0x41892) >> 0x10) +
-          0xc4a;
-  if (param_1->nb_subfr == 2) {
-    iVar8 = iVar8 + (iVar8 >> 1);
+  NLSF_mu_Q20 = (int)((ulonglong)((longlong)(short)psEncC->speech_activity_Q8 * -0x41892) >> 0x10) +
+                0xc4a;
+  if (psEncC->nb_subfr == 2) {
+    NLSF_mu_Q20 = NLSF_mu_Q20 + (NLSF_mu_Q20 >> 1);
   }
-  silk_NLSF_VQ_weights_laroia((short *)local_c8,param_3,param_1->predictLPCOrder);
-  if ((param_1->useInterpolatedNLSFs == 1) &&
-     (cVar2 = (param_1->indices).NLSFInterpCoef_Q2, cVar2 < '\x04')) {
+  silk_NLSF_VQ_weights_laroia((short *)local_c8,pNLSF_Q15,psEncC->predictLPCOrder);
+  if ((psEncC->useInterpolatedNLSFs == 1) &&
+     (cVar2 = (psEncC->indices).NLSFInterpCoef_Q2, cVar2 < '\x04')) {
     bVar4 = true;
-    silk_interpolate((short *)(local_a8 + 4),param_4,param_3,(int)cVar2,param_1->predictLPCOrder);
-    silk_NLSF_VQ_weights_laroia((short *)local_a8,(short *)(local_a8 + 4),param_1->predictLPCOrder);
-    cVar2 = (param_1->indices).NLSFInterpCoef_Q2;
+    silk_interpolate((short *)(local_a8 + 4),prev_NLSFq_Q15,pNLSF_Q15,(int)cVar2,
+                     psEncC->predictLPCOrder);
+    silk_NLSF_VQ_weights_laroia((short *)local_a8,(short *)(local_a8 + 4),psEncC->predictLPCOrder);
+    cVar2 = (psEncC->indices).NLSFInterpCoef_Q2;
     uVar7 = 0;
-    uVar3 = param_1->predictLPCOrder;
-    uVar10 = 0;
-    sVar9 = (short)cVar2 * (short)cVar2 * 0x800;
-    auVar12 = ZEXT416((uint)(int)sVar9);
-    auVar12 = vpunpcklwd_avx(auVar12,auVar12);
-    auVar12 = vpshufd_avx(auVar12,0);
+    uVar3 = psEncC->predictLPCOrder;
+    uVar9 = 0;
+    sVar8 = (short)cVar2 * (short)cVar2 * 0x800;
+    auVar11 = ZEXT416((uint)(int)sVar8);
+    auVar11 = vpunpcklwd_avx(auVar11,auVar11);
+    auVar11 = vpshufd_avx(auVar11,0);
     if ((0 < (int)uVar3) && (0xf < uVar3)) {
       local_48 = unaff_XMM6_Qa;
       uStack_40 = unaff_XMM6_Qb;
@@ -73,79 +75,79 @@ silk_process_NLSFs(silk_encoder_state *param_1,short (*param_2) [16],short *para
       if ((int)uVar6 < 0) {
         uVar6 = (uVar6 - 1 | 0xfffffff0) + 1;
       }
-      auVar12._8_8_ = 0;
-      auVar12 = vpmovsxwd_avx(auVar12);
-      uVar11 = uVar7;
+      auVar11._8_8_ = 0;
+      auVar11 = vpmovsxwd_avx(auVar11);
+      uVar10 = uVar7;
       do {
-        auVar13._8_8_ = 0;
-        auVar13._0_8_ = *(ulonglong *)((longlong)local_a8 + uVar7 * 2);
-        auVar13 = vpmovsxwd_avx(auVar13);
-        auVar13 = vpmulld_avx(auVar13,auVar12);
-        auVar13 = vpsrad_avx(auVar13,ZEXT416(0x10));
-        auVar13 = vpshufb_avx(auVar13,___xmm_0d0c0908050401000d0c090805040100);
-        auVar17._8_8_ = 0;
-        auVar17._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2);
-        auVar14 = vpsraw_avx(auVar17,ZEXT816(1));
+        auVar12._8_8_ = 0;
+        auVar12._0_8_ = *(ulonglong *)((longlong)local_a8 + uVar7 * 2);
+        auVar12 = vpmovsxwd_avx(auVar12);
+        auVar12 = vpmulld_avx(auVar12,auVar11);
+        auVar12 = vpsrad_avx(auVar12,ZEXT416(0x10));
+        auVar12 = vpshufb_avx(auVar12,___xmm_0d0c0908050401000d0c090805040100);
+        auVar16._8_8_ = 0;
+        auVar16._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2);
+        auVar13 = vpsraw_avx(auVar16,ZEXT816(1));
         uVar1 = *(ulonglong *)((longlong)local_a8 + uVar7 * 2 + 8);
         *(ulonglong *)((longlong)local_c8 + uVar7 * 2) =
-             CONCAT26(auVar13._6_2_ + auVar14._6_2_,
-                      CONCAT24(auVar13._4_2_ + auVar14._4_2_,
-                               CONCAT22(auVar13._2_2_ + auVar14._2_2_,auVar13._0_2_ + auVar14._0_2_)
+             CONCAT26(auVar12._6_2_ + auVar13._6_2_,
+                      CONCAT24(auVar12._4_2_ + auVar13._4_2_,
+                               CONCAT22(auVar12._2_2_ + auVar13._2_2_,auVar12._0_2_ + auVar13._0_2_)
+                              ));
+        auVar13._8_8_ = 0;
+        auVar13._0_8_ = uVar1;
+        auVar12 = vpmovsxwd_avx(auVar13);
+        auVar12 = vpmulld_avx(auVar12,auVar11);
+        auVar12 = vpsrad_avx(auVar12,ZEXT416(0x10));
+        auVar12 = vpshufb_avx(auVar12,___xmm_0d0c0908050401000d0c090805040100);
+        auVar17._8_8_ = 0;
+        auVar17._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 8);
+        auVar13 = vpsraw_avx(auVar17,ZEXT816(1));
+        uVar1 = *(ulonglong *)((longlong)local_a8 + uVar7 * 2 + 0x10);
+        *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 8) =
+             CONCAT26(auVar12._6_2_ + auVar13._6_2_,
+                      CONCAT24(auVar12._4_2_ + auVar13._4_2_,
+                               CONCAT22(auVar12._2_2_ + auVar13._2_2_,auVar12._0_2_ + auVar13._0_2_)
                               ));
         auVar14._8_8_ = 0;
         auVar14._0_8_ = uVar1;
-        auVar13 = vpmovsxwd_avx(auVar14);
-        auVar13 = vpmulld_avx(auVar13,auVar12);
-        auVar13 = vpsrad_avx(auVar13,ZEXT416(0x10));
-        auVar13 = vpshufb_avx(auVar13,___xmm_0d0c0908050401000d0c090805040100);
+        auVar12 = vpmovsxwd_avx(auVar14);
+        auVar12 = vpmulld_avx(auVar12,auVar11);
+        auVar12 = vpsrad_avx(auVar12,ZEXT416(0x10));
+        auVar12 = vpshufb_avx(auVar12,___xmm_0d0c0908050401000d0c090805040100);
         auVar18._8_8_ = 0;
-        auVar18._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 8);
-        auVar14 = vpsraw_avx(auVar18,ZEXT816(1));
-        uVar1 = *(ulonglong *)((longlong)local_a8 + uVar7 * 2 + 0x10);
-        *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 8) =
-             CONCAT26(auVar13._6_2_ + auVar14._6_2_,
-                      CONCAT24(auVar13._4_2_ + auVar14._4_2_,
-                               CONCAT22(auVar13._2_2_ + auVar14._2_2_,auVar13._0_2_ + auVar14._0_2_)
+        auVar18._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 0x10);
+        auVar13 = vpsraw_avx(auVar18,ZEXT816(1));
+        uVar1 = *(ulonglong *)((longlong)local_a8 + (uVar7 - 4) * 2 + 0x20);
+        *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 0x10) =
+             CONCAT26(auVar12._6_2_ + auVar13._6_2_,
+                      CONCAT24(auVar12._4_2_ + auVar13._4_2_,
+                               CONCAT22(auVar12._2_2_ + auVar13._2_2_,auVar12._0_2_ + auVar13._0_2_)
                               ));
         auVar15._8_8_ = 0;
         auVar15._0_8_ = uVar1;
-        auVar13 = vpmovsxwd_avx(auVar15);
-        auVar13 = vpmulld_avx(auVar13,auVar12);
-        auVar13 = vpsrad_avx(auVar13,ZEXT416(0x10));
-        auVar13 = vpshufb_avx(auVar13,___xmm_0d0c0908050401000d0c090805040100);
+        auVar12 = vpmovsxwd_avx(auVar15);
+        auVar12 = vpmulld_avx(auVar12,auVar11);
+        auVar12 = vpsrad_avx(auVar12,ZEXT416(0x10));
+        auVar12 = vpshufb_avx(auVar12,___xmm_0d0c0908050401000d0c090805040100);
         auVar19._8_8_ = 0;
-        auVar19._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 0x10);
-        auVar14 = vpsraw_avx(auVar19,ZEXT816(1));
-        uVar1 = *(ulonglong *)((longlong)local_a8 + (uVar7 - 4) * 2 + 0x20);
-        *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 0x10) =
-             CONCAT26(auVar13._6_2_ + auVar14._6_2_,
-                      CONCAT24(auVar13._4_2_ + auVar14._4_2_,
-                               CONCAT22(auVar13._2_2_ + auVar14._2_2_,auVar13._0_2_ + auVar14._0_2_)
-                              ));
-        auVar16._8_8_ = 0;
-        auVar16._0_8_ = uVar1;
-        auVar13 = vpmovsxwd_avx(auVar16);
-        auVar13 = vpmulld_avx(auVar13,auVar12);
-        auVar13 = vpsrad_avx(auVar13,ZEXT416(0x10));
-        auVar13 = vpshufb_avx(auVar13,___xmm_0d0c0908050401000d0c090805040100);
-        auVar20._8_8_ = 0;
-        auVar20._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 0x18);
-        auVar14 = vpsraw_avx(auVar20,ZEXT816(1));
+        auVar19._0_8_ = *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 0x18);
+        auVar13 = vpsraw_avx(auVar19,ZEXT816(1));
         *(ulonglong *)((longlong)local_c8 + uVar7 * 2 + 0x18) =
-             CONCAT26(auVar13._6_2_ + auVar14._6_2_,
-                      CONCAT24(auVar13._4_2_ + auVar14._4_2_,
-                               CONCAT22(auVar13._2_2_ + auVar14._2_2_,auVar13._0_2_ + auVar14._0_2_)
+             CONCAT26(auVar12._6_2_ + auVar13._6_2_,
+                      CONCAT24(auVar12._4_2_ + auVar13._4_2_,
+                               CONCAT22(auVar12._2_2_ + auVar13._2_2_,auVar12._0_2_ + auVar13._0_2_)
                               ));
         uVar7 = uVar7 + 0x10;
-        uVar10 = (int)uVar11 + 0x10;
-        uVar11 = (ulonglong)uVar10;
+        uVar9 = (int)uVar10 + 0x10;
+        uVar10 = (ulonglong)uVar9;
       } while ((longlong)uVar7 < (longlong)(int)(uVar3 - uVar6));
     }
-    lVar5 = (longlong)(int)uVar10;
+    lVar5 = (longlong)(int)uVar9;
     if (lVar5 < (int)uVar3) {
       do {
         *(short *)((longlong)local_c8 + lVar5 * 2) =
-             (short)((uint)((int)*(short *)((longlong)local_a8 + lVar5 * 2) * (int)sVar9) >> 0x10) +
+             (short)((uint)((int)*(short *)((longlong)local_a8 + lVar5 * 2) * (int)sVar8) >> 0x10) +
              (*(short *)((longlong)local_c8 + lVar5 * 2) >> 1);
         lVar5 = lVar5 + 1;
       } while (lVar5 < (int)uVar3);
@@ -154,16 +156,16 @@ silk_process_NLSFs(silk_encoder_state *param_1,short (*param_2) [16],short *para
   else {
     bVar4 = false;
   }
-  silk_NLSF_encode((param_1->indices).NLSFIndices,param_3,param_1->psNLSF_CB,(short *)local_c8,iVar8
-                   ,param_1->NLSF_MSVQ_Survivors,(int)(param_1->indices).signalType);
-  silk_NLSF2A(param_2[1],param_3,param_1->predictLPCOrder,param_1->arch);
+  silk_NLSF_encode((psEncC->indices).NLSFIndices,pNLSF_Q15,psEncC->psNLSF_CB,(short *)local_c8,
+                   NLSF_mu_Q20,psEncC->NLSF_MSVQ_Survivors,(int)(psEncC->indices).signalType);
+  silk_NLSF2A(PredCoef_Q12[1],pNLSF_Q15,psEncC->predictLPCOrder,psEncC->arch);
   if (bVar4) {
-    silk_interpolate((short *)(local_a8 + 4),param_4,param_3,
-                     (int)(param_1->indices).NLSFInterpCoef_Q2,param_1->predictLPCOrder);
-    silk_NLSF2A(*param_2,(short *)(local_a8 + 4),param_1->predictLPCOrder,param_1->arch);
+    silk_interpolate((short *)(local_a8 + 4),prev_NLSFq_Q15,pNLSF_Q15,
+                     (int)(psEncC->indices).NLSFInterpCoef_Q2,psEncC->predictLPCOrder);
+    silk_NLSF2A(*PredCoef_Q12,(short *)(local_a8 + 4),psEncC->predictLPCOrder,psEncC->arch);
   }
   else {
-    memcpy(param_2,param_2 + 1,(longlong)param_1->predictLPCOrder * 2);
+    memcpy(PredCoef_Q12,PredCoef_Q12 + 1,(longlong)psEncC->predictLPCOrder * 2);
   }
   return;
 }

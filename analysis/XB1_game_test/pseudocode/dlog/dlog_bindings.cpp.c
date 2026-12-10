@@ -16,16 +16,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14098FC50  lua_isinteger  (dlog/dlog_bindings.cpp:34)
 
-int __cdecl lua_isinteger(lua_State *param_1,int param_2)
+int __cdecl lua_isinteger(lua_State *L,int idx)
 
 {
   int iVar1;
   int local_res18 [4];
   
   local_res18[0] = 0;
-  iVar1 = lua_type(param_1,param_2);
+  iVar1 = lua_type(L,idx);
   if (iVar1 == 3) {
-    lua_tointegerx(param_1,param_2,local_res18);
+    lua_tointegerx(L,idx,local_res18);
   }
   return local_res18[0];
 }
@@ -33,48 +33,48 @@ int __cdecl lua_isinteger(lua_State *param_1,int param_2)
 
 // 14098DF50  DLog_LuaValue  (dlog/dlog_bindings.cpp:64)
 
-bool __cdecl DLog_LuaValue(DLogContext *param_1,char *param_2,lua_State *param_3,int param_4)
+bool __cdecl DLog_LuaValue(DLogContext *context,char *name,lua_State *luaVM,int idx)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  double dVar4;
+  char *value;
+  double value_00;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(name != nullptr)","%s");
   }
-  if (param_3 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(luaVM != nullptr)","%s");
   }
-  iVar2 = lua_type(param_3,param_4);
+  iVar2 = lua_type(luaVM,idx);
   if (iVar2 == 0) {
-    bVar1 = DLog_Null(param_1,param_2);
+    bVar1 = DLog_Null(context,name);
   }
   else if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_3,param_4);
-    bVar1 = DLog_Bool(param_1,param_2,iVar2 != 0);
+    iVar2 = lua_toboolean(luaVM,idx);
+    bVar1 = DLog_Bool(context,name,iVar2 != 0);
   }
   else if (iVar2 == 3) {
-    dVar4 = lua_tonumber(param_3,param_4);
-    bVar1 = DLog_Float(param_1,param_2,dVar4);
+    value_00 = lua_tonumber(luaVM,idx);
+    bVar1 = DLog_Float(context,name,value_00);
   }
   else if (iVar2 == 4) {
-    pcVar3 = lua_tolstring(param_3,param_4,(ulong64 *)0x0);
-    bVar1 = DLog_String(param_1,param_2,pcVar3,true);
+    value = lua_tolstring(luaVM,idx,(ulong64 *)0x0);
+    bVar1 = DLog_String(context,name,value,true);
   }
   else {
-    lua_type(param_3,-1);
-    DLog_Error(param_1,param_2,"lua type unsupported","lua does not support type %s\n");
+    lua_type(luaVM,-1);
+    DLog_Error(context,name,"lua type unsupported","lua does not support type %s\n");
     bVar1 = false;
   }
   return bVar1;
@@ -83,7 +83,7 @@ bool __cdecl DLog_LuaValue(DLogContext *param_1,char *param_2,lua_State *param_3
 
 // 14098D590  DLog_LuaColumn  (dlog/dlog_bindings.cpp:88)
 
-bool __cdecl DLog_LuaColumn(DLogContext *param_1,char *param_2,lua_State *param_3,int param_4)
+bool __cdecl DLog_LuaColumn(DLogContext *context,char *name,lua_State *luaVM,int idx)
 
 {
   bool bVar1;
@@ -91,45 +91,45 @@ bool __cdecl DLog_LuaColumn(DLogContext *param_1,char *param_2,lua_State *param_
   ulong64 uVar3;
   ulonglong uVar4;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(name != nullptr)","%s");
   }
-  if (param_3 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(luaVM != nullptr)","%s");
   }
-  iVar2 = lua_type(param_3,param_4);
+  iVar2 = lua_type(luaVM,idx);
   if (iVar2 == 5) {
-    bVar1 = DLog_BeginArray(param_1,param_2);
+    bVar1 = DLog_BeginArray(context,name);
     if (!bVar1) {
       return false;
     }
     uVar4 = 1;
-    uVar3 = lua_objlen(param_3,param_4);
+    uVar3 = lua_objlen(luaVM,idx);
     if (1 < uVar3 + 1) {
       do {
-        lua_rawgeti(param_3,-1,(int)uVar4);
-        bVar1 = DLog_LuaValue(param_1,param_2,param_3,-1);
+        lua_rawgeti(luaVM,-1,(int)uVar4);
+        bVar1 = DLog_LuaValue(context,name,luaVM,-1);
         if (!bVar1) {
           return false;
         }
-        lua_settop(param_3,-2);
+        lua_settop(luaVM,-2);
         uVar4 = (ulonglong)((int)uVar4 + 1);
-        uVar3 = lua_objlen(param_3,param_4);
+        uVar3 = lua_objlen(luaVM,idx);
       } while (uVar4 < uVar3 + 1);
     }
-    bVar1 = DLog_EndArray(param_1);
+    bVar1 = DLog_EndArray(context);
   }
   else {
-    bVar1 = DLog_LuaValue(param_1,param_2,param_3,param_4);
+    bVar1 = DLog_LuaValue(context,name,luaVM,idx);
   }
   if (bVar1 == false) {
     return false;
@@ -140,7 +140,7 @@ bool __cdecl DLog_LuaColumn(DLogContext *param_1,char *param_2,lua_State *param_
 
 // 14098DD40  DLog_LuaRow  (dlog/dlog_bindings.cpp:128)
 
-bool __cdecl DLog_LuaRow(DLogContext *param_1,char *param_2,lua_State *param_3,int param_4)
+bool __cdecl DLog_LuaRow(DLogContext *context,char *name,lua_State *luaVM,int idx)
 
 {
   DLogRow *pDVar1;
@@ -149,42 +149,42 @@ bool __cdecl DLog_LuaRow(DLogContext *param_1,char *param_2,lua_State *param_3,i
   longlong lVar4;
   int iVar5;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(name != nullptr)","%s");
   }
-  if (param_3 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(luaVM != nullptr)","%s");
   }
-  if (param_1->row != (DLogRow *)0x0) {
-    bVar3 = DLog_BeginRow(param_1,param_2);
+  if (context->row != (DLogRow *)0x0) {
+    bVar3 = DLog_BeginRow(context,name);
     if (bVar3) {
-      pDVar1 = param_1->row;
+      pDVar1 = context->row;
       iVar5 = 0;
       if (0 < pDVar1->columnCount) {
         lVar4 = 0;
         do {
           pDVar2 = pDVar1->columns;
-          lua_pushstring(param_3,*(char **)((longlong)&pDVar2->name + lVar4));
-          lua_gettable(param_3,param_4 + -1);
-          bVar3 = DLog_LuaColumn(param_1,*(char **)((longlong)&pDVar2->name + lVar4),param_3,-1);
+          lua_pushstring(luaVM,*(char **)((longlong)&pDVar2->name + lVar4));
+          lua_gettable(luaVM,idx + -1);
+          bVar3 = DLog_LuaColumn(context,*(char **)((longlong)&pDVar2->name + lVar4),luaVM,-1);
           if (!bVar3) {
             return false;
           }
-          lua_settop(param_3,-2);
+          lua_settop(luaVM,-2);
           iVar5 = iVar5 + 1;
           lVar4 = lVar4 + 0x20;
         } while (iVar5 < pDVar1->columnCount);
       }
-      bVar3 = DLog_EndRow(param_1);
+      bVar3 = DLog_EndRow(context);
       if (bVar3) {
         return true;
       }
@@ -202,7 +202,7 @@ bool __cdecl DLog_LuaRow(DLogContext *param_1,char *param_2,lua_State *param_3,i
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl DLog_LuaRecordEvent(lua_State *param_1)
+int __cdecl DLog_LuaRecordEvent(lua_State *luaVM)
 
 {
   DLogColumn *pDVar1;
@@ -210,97 +210,97 @@ int __cdecl DLog_LuaRecordEvent(lua_State *param_1)
   int iVar3;
   long64 lVar4;
   ulong64 uVar5;
-  char *pcVar6;
-  ulong64 uVar7;
-  undefined8 *puVar8;
+  char *name;
+  ulong64 uVar6;
+  undefined8 *puVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  uint uVar11;
+  uint uVar10;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
   undefined1 auStackY_9c8 [32];
   DLogContext local_998;
   undefined1 local_838 [2048];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_9c8;
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(luaVM != nullptr)","%s");
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 3)","%s");
   }
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, 1 ))","%s");
   }
-  iVar3 = lua_isstring(param_1,2);
+  iVar3 = lua_isstring(luaVM,2);
   if (iVar3 != 0) {
-    iVar3 = lua_type(param_1,3);
+    iVar3 = lua_type(luaVM,3);
     if (iVar3 != 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0xc1,
                          ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (3)) == 5))","%s");
     }
-    lVar4 = lua_tointeger(param_1,1);
+    lVar4 = lua_tointeger(luaVM,1);
     uVar5 = DLog_GetUserId((int)lVar4);
     bVar2 = DLog_CreateContext(&local_998,uVar5,local_838,0x800);
     if (bVar2) {
-      pcVar6 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-      bVar2 = DLog_BeginEvent(&local_998,pcVar6);
+      name = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+      bVar2 = DLog_BeginEvent(&local_998,name);
       if ((bVar2) && (local_998.event != (DLogEvent *)0x0)) {
-        uVar9 = 0;
-        uVar12 = uVar9;
-        uVar13 = uVar9;
+        uVar8 = 0;
+        uVar11 = uVar8;
+        uVar12 = uVar8;
         if (0 < (local_998.event)->rowCount) {
           do {
-            puVar8 = (undefined8 *)((longlong)&(local_998.event)->rows->name + uVar13);
-            if (puVar8[6] == 0) {
-              lua_pushstring(param_1,(char *)*puVar8);
-              lua_gettable(param_1,3);
-              iVar3 = lua_type(param_1,-1);
+            puVar7 = (undefined8 *)((longlong)&(local_998.event)->rows->name + uVar12);
+            if (puVar7[6] == 0) {
+              lua_pushstring(luaVM,(char *)*puVar7);
+              lua_gettable(luaVM,3);
+              iVar3 = lua_type(luaVM,-1);
               if (iVar3 != 5) {
                 return 0;
               }
-              lua_rawgeti(param_1,-1,1);
-              iVar3 = lua_type(param_1,-1);
-              lua_settop(param_1,-2);
+              lua_rawgeti(luaVM,-1,1);
+              iVar3 = lua_type(luaVM,-1);
+              lua_settop(luaVM,-2);
               if (iVar3 == 5) {
-                DLog_BeginRowArray(&local_998,(char *)*puVar8);
-                uVar5 = lua_objlen(param_1,-1);
-                uVar10 = uVar9;
+                DLog_BeginRowArray(&local_998,(char *)*puVar7);
+                uVar5 = lua_objlen(luaVM,-1);
+                uVar9 = uVar8;
                 if (uVar5 != 0) {
                   do {
-                    lua_rawgeti(param_1,-1,1);
-                    bVar2 = DLog_LuaRow(&local_998,(char *)*puVar8,param_1,-1);
+                    lua_rawgeti(luaVM,-1,1);
+                    bVar2 = DLog_LuaRow(&local_998,(char *)*puVar7,luaVM,-1);
                     if (!bVar2) {
                       return 0;
                     }
-                    lua_settop(param_1,-2);
-                    uVar10 = uVar10 + 1;
-                  } while (uVar10 < uVar5);
+                    lua_settop(luaVM,-2);
+                    uVar9 = uVar9 + 1;
+                  } while (uVar9 < uVar5);
                 }
                 DLog_EndRowArray(&local_998);
               }
               else {
-                uVar5 = lua_objlen(param_1,-1);
-                uVar7 = lua_objlen(param_1,-1);
-                if ((uVar7 == 0) && (uVar5 != 0)) {
+                uVar5 = lua_objlen(luaVM,-1);
+                uVar6 = lua_objlen(luaVM,-1);
+                if ((uVar6 == 0) && (uVar5 != 0)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp"
                                      ,0x107,ASSERT_TYPE_ASSERT,"",
                                      "DLog_RecordEvent field \'%s\' is ambiguous, could be a row or a value array!\n"
                                     );
                 }
-                if (uVar7 == 0) {
-                  bVar2 = DLog_LuaRow(&local_998,(char *)*puVar8,param_1,-1);
+                if (uVar6 == 0) {
+                  bVar2 = DLog_LuaRow(&local_998,(char *)*puVar7,luaVM,-1);
                 }
                 else {
                   if (uVar5 == 0) {
@@ -310,33 +310,32 @@ int __cdecl DLog_LuaRecordEvent(lua_State *param_1)
                                        "DLog_RecordEvent value of \'%s\' is neither an array or row\n"
                                       );
                   }
-                  bVar2 = DLog_LuaColumn(&local_998,(char *)*puVar8,param_1,-1);
+                  bVar2 = DLog_LuaColumn(&local_998,(char *)*puVar7,luaVM,-1);
                 }
                 if (bVar2 == false) {
                   return 0;
                 }
               }
             }
-            uVar11 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)uVar11;
-            uVar13 = uVar13 + 0x38;
-          } while ((int)uVar11 < (local_998.event)->rowCount);
+            uVar10 = (int)uVar11 + 1;
+            uVar11 = (ulonglong)uVar10;
+            uVar12 = uVar12 + 0x38;
+          } while ((int)uVar10 < (local_998.event)->rowCount);
         }
-        uVar12 = uVar9;
+        uVar11 = uVar8;
         if (0 < (local_998.event)->columnCount) {
           do {
             pDVar1 = (local_998.event)->columns;
-            lua_pushstring(param_1,*(char **)((longlong)&pDVar1->name + uVar9));
-            lua_gettable(param_1,3);
-            bVar2 = DLog_LuaColumn(&local_998,*(char **)((longlong)&pDVar1->name + uVar9),param_1,-1
-                                  );
+            lua_pushstring(luaVM,*(char **)((longlong)&pDVar1->name + uVar8));
+            lua_gettable(luaVM,3);
+            bVar2 = DLog_LuaColumn(&local_998,*(char **)((longlong)&pDVar1->name + uVar8),luaVM,-1);
             if (!bVar2) {
               return 0;
             }
-            uVar11 = (int)uVar12 + 1;
-            uVar9 = uVar9 + 0x20;
-            uVar12 = (ulonglong)uVar11;
-          } while ((int)uVar11 < (local_998.event)->columnCount);
+            uVar10 = (int)uVar11 + 1;
+            uVar8 = uVar8 + 0x20;
+            uVar11 = (ulonglong)uVar10;
+          } while ((int)uVar10 < (local_998.event)->columnCount);
         }
         bVar2 = DLog_EndEvent(&local_998);
         if (bVar2) {
@@ -361,7 +360,7 @@ int __cdecl DLog_LuaRecordEvent(lua_State *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl DLog_ScrValue(DLogContext *param_1,char *param_2,scrContext_t *param_3,uint param_4)
+bool __cdecl DLog_ScrValue(DLogContext *context,char *name,scrContext_t *scrContext,uint valueId)
 
 {
   VariableType VVar1;
@@ -369,36 +368,36 @@ bool __cdecl DLog_ScrValue(DLogContext *param_1,char *param_2,scrContext_t *para
   VariableUnion *pVVar3;
   char *pcVar4;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"(name != nullptr)","%s");
   }
-  pVVar3 = GetVariableValueAddress(param_3,param_4);
-  VVar1 = GetValueType(param_3,param_4);
+  pVVar3 = GetVariableValueAddress(scrContext,valueId);
+  VVar1 = GetValueType(scrContext,valueId);
   if (VVar1 == VAR_UNDEFINED) {
-    bVar2 = DLog_Null(param_1,param_2);
+    bVar2 = DLog_Null(context,name);
   }
   else if (VVar1 == VAR_STRING) {
     pcVar4 = SL_ConvertToString(pVVar3->uintValue);
-    bVar2 = DLog_String(param_1,param_2,pcVar4,true);
+    bVar2 = DLog_String(context,name,pcVar4,true);
   }
   else if (VVar1 == VAR_END_REF) {
-    bVar2 = DLog_Float(param_1,param_2,(double)pVVar3->floatValue);
+    bVar2 = DLog_Float(context,name,(double)pVVar3->floatValue);
   }
   else if (VVar1 == VAR_INTEGER) {
-    bVar2 = DLog_Int(param_1,param_2,(longlong)pVVar3->intValue);
+    bVar2 = DLog_Int(context,name,(longlong)pVVar3->intValue);
   }
   else {
-    VVar1 = GetValueType(param_3,param_4);
+    VVar1 = GetValueType(scrContext,valueId);
     Scr_GetNameForType(VVar1);
     pcVar4 = va("DLog_RecordEvent field \'%s\' unhandled value type \'%s\'");
-    Scr_Error(COM_ERR_2436,param_3,pcVar4);
+    Scr_Error(COM_ERR_2436,scrContext,pcVar4);
     bVar2 = false;
   }
   return bVar2;
@@ -414,51 +413,51 @@ bool __cdecl DLog_ScrValue(DLogContext *param_1,char *param_2,scrContext_t *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl DLog_ScrColumn(DLogContext *param_1,char *param_2,scrContext_t *param_3,uint param_4)
+bool __cdecl DLog_ScrColumn(DLogContext *context,char *name,scrContext_t *scrContext,uint valueId)
 
 {
   VariableType VVar1;
   bool bVar2;
+  uint id;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  uint uVar6;
+  uint id_00;
+  uint unsignedValue;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x152,
                        ASSERT_TYPE_ASSERT,"(name != nullptr)","%s");
   }
-  VVar1 = GetValueType(param_3,param_4);
+  VVar1 = GetValueType(scrContext,valueId);
   if (VVar1 == VAR_BEGIN_REF) {
-    bVar2 = DLog_BeginArray(param_1,param_2);
+    bVar2 = DLog_BeginArray(context,name);
     if (!bVar2) {
       return false;
     }
-    uVar3 = GetArray(param_3,param_4);
-    uVar4 = GetArraySize(param_3,uVar3);
-    uVar6 = 0;
-    if (uVar4 != 0) {
+    id = GetArray(scrContext,valueId);
+    uVar3 = GetArraySize(scrContext,id);
+    unsignedValue = 0;
+    if (uVar3 != 0) {
       do {
-        uVar5 = GetArrayVariable(param_3,uVar3,uVar6);
-        VVar1 = GetValueType(param_3,uVar5);
+        id_00 = GetArrayVariable(scrContext,id,unsignedValue);
+        VVar1 = GetValueType(scrContext,id_00);
         if (VVar1 == VAR_UNDEFINED) break;
-        bVar2 = DLog_ScrValue(param_1,param_2,param_3,uVar5);
+        bVar2 = DLog_ScrValue(context,name,scrContext,id_00);
         if (!bVar2) {
           return false;
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < uVar4);
+        unsignedValue = unsignedValue + 1;
+      } while (unsignedValue < uVar3);
     }
-    bVar2 = DLog_EndArray(param_1);
+    bVar2 = DLog_EndArray(context);
   }
   else {
-    bVar2 = DLog_ScrValue(param_1,param_2,param_3,param_4);
+    bVar2 = DLog_ScrValue(context,name,scrContext,valueId);
   }
   if (bVar2 == false) {
     return false;
@@ -476,50 +475,50 @@ bool __cdecl DLog_ScrColumn(DLogContext *param_1,char *param_2,scrContext_t *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl DLog_ScrRow(DLogContext *param_1,char *param_2,scrContext_t *param_3,uint param_4)
+bool __cdecl DLog_ScrRow(DLogContext *context,char *name,scrContext_t *scrContext,uint valueId)
 
 {
   bool bVar1;
   VariableType VVar2;
+  uint id;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  char *pcVar6;
-  VariableUnion *pVVar7;
-  uint uVar8;
+  char *pcVar5;
+  VariableUnion *pVVar6;
+  uint unsignedValue;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
+  if (name != (char *)0x0) {
+    bVar1 = DLog_BeginRow(context,name);
     if (bVar1) {
-      uVar3 = GetArray(param_3,param_4);
-      uVar4 = GetArraySize(param_3,uVar3);
-      uVar8 = 0;
-      if (uVar4 != 0) {
+      id = GetArray(scrContext,valueId);
+      uVar3 = GetArraySize(scrContext,id);
+      unsignedValue = 0;
+      if (uVar3 != 0) {
         do {
-          uVar5 = GetArrayVariable(param_3,uVar3,uVar8);
-          VVar2 = GetValueType(param_3,uVar5);
+          uVar4 = GetArrayVariable(scrContext,id,unsignedValue);
+          VVar2 = GetValueType(scrContext,uVar4);
           if (VVar2 != VAR_STRING) {
-            VVar2 = GetValueType(param_3,param_4);
+            VVar2 = GetValueType(scrContext,valueId);
             Scr_GetNameForType(VVar2);
-            pcVar6 = va("DLog_RecordEvent %s[%d] expects string name but found \'%s\'");
-            Scr_Error(COM_ERR_2437,param_3,pcVar6);
+            pcVar5 = va("DLog_RecordEvent %s[%d] expects string name but found \'%s\'");
+            Scr_Error(COM_ERR_2437,scrContext,pcVar5);
           }
-          pVVar7 = GetVariableValueAddress(param_3,uVar5);
-          pcVar6 = SL_ConvertToString(pVVar7->uintValue);
-          uVar5 = GetArrayVariable(param_3,uVar3,uVar8 + 1);
-          bVar1 = DLog_ScrColumn(param_1,pcVar6,param_3,uVar5);
+          pVVar6 = GetVariableValueAddress(scrContext,uVar4);
+          pcVar5 = SL_ConvertToString(pVVar6->uintValue);
+          uVar4 = GetArrayVariable(scrContext,id,unsignedValue + 1);
+          bVar1 = DLog_ScrColumn(context,pcVar5,scrContext,uVar4);
           if (!bVar1) {
             return false;
           }
-          uVar8 = uVar8 + 2;
-        } while (uVar8 < uVar4);
+          unsignedValue = unsignedValue + 2;
+        } while (unsignedValue < uVar3);
       }
-      bVar1 = DLog_EndRow(param_1);
+      bVar1 = DLog_EndRow(context);
       if (bVar1) {
         return true;
       }
@@ -541,28 +540,28 @@ bool __cdecl DLog_ScrRow(DLogContext *param_1,char *param_2,scrContext_t *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DLog_SafetyCheckGSCParams(scrContext_t *param_1)
+void __cdecl DLog_SafetyCheckGSCParams(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 2) {
-    Scr_Error(COM_ERR_2438,param_1,"DLog calls from GSC expect two arguments");
+    Scr_Error(COM_ERR_2438,scrContext,"DLog calls from GSC expect two arguments");
   }
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_STRING) {
-    Scr_Error(COM_ERR_2439,param_1,"DLog calls from GSC expect string event name");
+    Scr_Error(COM_ERR_2439,scrContext,"DLog calls from GSC expect string event name");
   }
-  VVar1 = Scr_GetType(param_1,1);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_BEGIN_REF) {
-    VVar1 = Scr_GetPointerType(param_1,1);
+    VVar1 = Scr_GetPointerType(scrContext,1);
     if (VVar1 == VAR_ARRAY) {
       return;
     }
   }
-  Scr_Error(COM_ERR_2440,param_1,"DLog calls from GSC expect array keyvals");
+  Scr_Error(COM_ERR_2440,scrContext,"DLog calls from GSC expect array keyvals");
   return;
 }
 
@@ -592,7 +591,8 @@ void __cdecl DLog_SafetyCheckGSCParams(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl DLog_ProcessGSCScriptArgs(scrContext_t *param_1,char *param_2,DLogContext *param_3)
+bool __cdecl
+DLog_ProcessGSCScriptArgs(scrContext_t *scrContext,char *eventName,DLogContext *context)
 
 {
   char *pcVar1;
@@ -604,21 +604,21 @@ bool __cdecl DLog_ProcessGSCScriptArgs(scrContext_t *param_1,char *param_2,DLogC
   VariableType VVar7;
   bool bVar8;
   VariableType VVar9;
+  uint id;
   uint uVar10;
   uint uVar11;
   uint uVar12;
-  uint uVar13;
-  uint uVar14;
-  VariableUnion *pVVar15;
-  char *pcVar16;
-  DLogRow *pDVar17;
-  scr_entref_t sVar18;
-  DLogColumn *pDVar19;
-  char *pcVar20;
-  longlong lVar21;
-  gentity_s *pgVar22;
-  byte bVar23;
-  byte bVar24;
+  uint valueId;
+  VariableUnion *pVVar13;
+  char *pcVar14;
+  DLogRow *pDVar15;
+  scr_entref_t sVar16;
+  DLogColumn *pDVar17;
+  char *pcVar18;
+  longlong lVar19;
+  gentity_s *entity;
+  byte bVar20;
+  byte bVar21;
   ClientPlatform local_res20 [8];
   uint local_64;
   DLogFirstPartyAccountType local_60;
@@ -627,76 +627,76 @@ bool __cdecl DLog_ProcessGSCScriptArgs(scrContext_t *param_1,char *param_2,DLogC
   ulong64 local_50;
   ulong64 local_48 [2];
   
-  uVar10 = BGScr_Main_GetArrayObject(param_1,1);
-  local_5c = GetArraySize(param_1,uVar10);
+  id = BGScr_Main_GetArrayObject(scrContext,1);
+  local_5c = GetArraySize(scrContext,id);
   local_64 = 0;
   if (local_5c != 0) {
     do {
-      uVar11 = GetArrayVariable(param_1,uVar10,local_64);
-      VVar7 = GetValueType(param_1,uVar11);
+      uVar10 = GetArrayVariable(scrContext,id,local_64);
+      VVar7 = GetValueType(scrContext,uVar10);
       if (VVar7 != VAR_STRING) {
-        VVar7 = Scr_GetType(param_1,local_64 + 1);
+        VVar7 = Scr_GetType(scrContext,local_64 + 1);
         Scr_GetNameForType(VVar7);
-        pcVar16 = va("DLog_ProcessGSCScriptArgs keyvals[%d] expects string name but found %s");
-        Scr_Error(COM_ERR_2441,param_1,pcVar16);
+        pcVar14 = va("DLog_ProcessGSCScriptArgs keyvals[%d] expects string name but found %s");
+        Scr_Error(COM_ERR_2441,scrContext,pcVar14);
         return false;
       }
-      pVVar15 = GetVariableValueAddress(param_1,uVar11);
-      pcVar16 = SL_ConvertToString(pVVar15->uintValue);
-      uVar11 = GetArrayVariable(param_1,uVar10,local_64 + 1);
-      VVar7 = GetValueType(param_1,uVar11);
+      pVVar13 = GetVariableValueAddress(scrContext,uVar10);
+      pcVar14 = SL_ConvertToString(pVVar13->uintValue);
+      uVar10 = GetArrayVariable(scrContext,id,local_64 + 1);
+      VVar7 = GetValueType(scrContext,uVar10);
       if (VVar7 == VAR_BEGIN_REF) {
-        uVar12 = FindObject(param_1,uVar11);
-        VVar7 = GetObjectType(param_1,uVar12);
+        uVar11 = FindObject(scrContext,uVar10);
+        VVar7 = GetObjectType(scrContext,uVar11);
         if (VVar7 == VAR_ARRAY) {
-          uVar13 = GetArraySize(param_1,uVar12);
-          if (uVar13 != 0) {
-            uVar12 = GetArrayVariable(param_1,uVar12,0);
-            VVar7 = GetValueType(param_1,uVar12);
+          uVar12 = GetArraySize(scrContext,uVar11);
+          if (uVar12 != 0) {
+            uVar11 = GetArrayVariable(scrContext,uVar11,0);
+            VVar7 = GetValueType(scrContext,uVar11);
             if (VVar7 == VAR_BEGIN_REF) {
-              uVar12 = FindObject(param_1,uVar12);
-              VVar7 = GetObjectType(param_1,uVar12);
+              uVar11 = FindObject(scrContext,uVar11);
+              VVar7 = GetObjectType(scrContext,uVar11);
               if (VVar7 == VAR_ARRAY) {
-                DLog_BeginRowArray(param_3,pcVar16);
-                uVar11 = GetArray(param_1,uVar11);
-                uVar12 = GetArraySize(param_1,uVar11);
-                uVar13 = 0;
-                if (uVar12 != 0) {
+                DLog_BeginRowArray(context,pcVar14);
+                uVar10 = GetArray(scrContext,uVar10);
+                uVar11 = GetArraySize(scrContext,uVar10);
+                uVar12 = 0;
+                if (uVar11 != 0) {
                   do {
-                    uVar14 = GetArrayVariable(param_1,uVar11,uVar13);
-                    bVar8 = DLog_ScrRow(param_3,pcVar16,param_1,uVar14);
+                    valueId = GetArrayVariable(scrContext,uVar10,uVar12);
+                    bVar8 = DLog_ScrRow(context,pcVar14,scrContext,valueId);
                     if (!bVar8) {
                       return false;
                     }
-                    uVar13 = uVar13 + 1;
-                  } while (uVar13 < uVar12);
+                    uVar12 = uVar12 + 1;
+                  } while (uVar12 < uVar11);
                 }
-                DLog_EndRowArray(param_3);
+                DLog_EndRowArray(context);
                 goto LAB_14098e622;
               }
             }
           }
         }
         else if (VVar7 == VAR_ENTITY) {
-          if ((param_3->event == (DLogEvent *)0x0) ||
-             (pDVar17 = DLog_FindRow(param_3->event,pcVar16), pDVar17 == (DLogRow *)0x0)) {
+          if ((context->event == (DLogEvent *)0x0) ||
+             (pDVar15 = DLog_FindRow(context->event,pcVar14), pDVar15 == (DLogRow *)0x0)) {
             Com_Printf(0x10,
                        "DLog_ProcessGSCScriptArgs - expected field %s to refer to a player_header\n"
                       );
           }
           else {
-            pcVar20 = "player_header";
-            if (pDVar17->type == (char *)0x0) {
+            pcVar18 = "player_header";
+            if (pDVar15->type == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                  ASSERT_TYPE_SANITY,"( s0 )","%s");
             }
-            lVar21 = 0x7fffffff;
+            lVar19 = 0x7fffffff;
             do {
-              cVar2 = (pDVar17->type + -0x143d5f658)[(longlong)pcVar20];
-              cVar3 = *pcVar20;
-              pcVar20 = pcVar20 + 1;
-              if (lVar21 == 0) break;
+              cVar2 = (pDVar15->type + -0x143d5f658)[(longlong)pcVar18];
+              cVar3 = *pcVar18;
+              pcVar18 = pcVar18 + 1;
+              if (lVar19 == 0) break;
               if (cVar2 != cVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",
@@ -704,56 +704,56 @@ bool __cdecl DLog_ProcessGSCScriptArgs(scrContext_t *param_1,char *param_2,DLogC
                                    "(I_strcmp( playerHeaderRow->type, \"player_header\" ) == 0)",
                                    "%s");
               }
-              lVar21 = lVar21 + -1;
+              lVar19 = lVar19 + -1;
             } while (cVar2 != '\0');
-            sVar18 = Scr_GetEntityIdRef(param_1,uVar12);
-            if (sVar18.entclass == ENTITY_CLASS_GENTITY) {
-              if (0x7ff < sVar18.entnum) {
+            sVar16 = Scr_GetEntityIdRef(scrContext,uVar11);
+            if (sVar16.entclass == ENTITY_CLASS_GENTITY) {
+              if (0x7ff < sVar16.entnum) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",
                                    0x206,ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
               }
-              pgVar22 = g_entities + ((ulonglong)sVar18 & 0xffffffff);
-              if (pgVar22->client == (gclient_s *)0x0) {
-                pcVar20 = va("entity %i is not a player");
-                Scr_ObjectError(COM_ERR_3680,param_1,pcVar20);
+              entity = g_entities + ((ulonglong)sVar16 & 0xffffffff);
+              if (entity->client == (gclient_s *)0x0) {
+                pcVar18 = va("entity %i is not a player");
+                Scr_ObjectError(COM_ERR_3680,scrContext,pcVar18);
               }
             }
             else {
-              Scr_ObjectError(COM_ERR_3681,param_1,"not an entity");
-              pgVar22 = (gentity_s *)0x0;
+              Scr_ObjectError(COM_ERR_3681,scrContext,"not an entity");
+              entity = (gentity_s *)0x0;
             }
-            pDVar17 = DLog_FindRow(param_3->event,pcVar16);
-            if (pDVar17 != (DLogRow *)0x0) {
+            pDVar15 = DLog_FindRow(context->event,pcVar14);
+            if (pDVar15 != (DLogRow *)0x0) {
               DLog_Util_GetPlayerHeaderFieldsFromEntity
-                        (pgVar22,local_48,&local_50,&local_60,&local_58,local_res20);
+                        (entity,local_48,&local_50,&local_60,&local_58,local_res20);
               DLog_Util_FillPlayerHeader
-                        (param_3,pcVar16,local_48[0],local_50,local_60,local_58,local_res20[0]);
+                        (context,pcVar14,local_48[0],local_50,local_60,local_58,local_res20[0]);
             }
           }
           goto LAB_14098e622;
         }
-        pDVar4 = param_3->event;
+        pDVar4 = context->event;
         if ((pDVar4 == (DLogEvent *)0x0) || ((pDVar4->columnCount == 0 && (pDVar4->rowCount == 0))))
         {
           bVar5 = true;
           bVar8 = true;
-          uVar12 = GetArray(param_1,uVar11);
-          uVar12 = GetArraySize(param_1,uVar12);
-          uVar13 = 0;
-          bVar23 = ~(byte)uVar12 & 1;
+          uVar11 = GetArray(scrContext,uVar10);
+          uVar11 = GetArraySize(scrContext,uVar11);
+          uVar12 = 0;
+          bVar20 = ~(byte)uVar11 & 1;
           VVar7 = VAR_COUNT;
-          uVar12 = GetArray(param_1,uVar11);
-          uVar12 = GetArraySize(param_1,uVar12);
-          if (uVar12 != 0) {
-            bVar24 = bVar23;
+          uVar11 = GetArray(scrContext,uVar10);
+          uVar11 = GetArraySize(scrContext,uVar11);
+          if (uVar11 != 0) {
+            bVar21 = bVar20;
             do {
-              uVar12 = GetArray(param_1,uVar11);
-              uVar12 = GetArrayVariable(param_1,uVar12,uVar13);
-              VVar9 = GetValueType(param_1,uVar12);
-              if (((uVar13 & 1) == 0) && (bVar23 = bVar24, VVar9 != VAR_STRING)) {
-                bVar24 = 0;
-                bVar23 = 0;
+              uVar11 = GetArray(scrContext,uVar10);
+              uVar11 = GetArrayVariable(scrContext,uVar11,uVar12);
+              VVar9 = GetValueType(scrContext,uVar11);
+              if (((uVar12 & 1) == 0) && (bVar20 = bVar21, VVar9 != VAR_STRING)) {
+                bVar21 = 0;
+                bVar20 = 0;
               }
               VVar6 = VVar9;
               if ((VVar7 != VAR_COUNT) && (VVar6 = VVar7, bVar8 = bVar5, VVar9 != VVar7)) {
@@ -761,59 +761,59 @@ bool __cdecl DLog_ProcessGSCScriptArgs(scrContext_t *param_1,char *param_2,DLogC
                 bVar8 = false;
               }
               VVar7 = VVar6;
-              uVar13 = uVar13 + 1;
-              uVar12 = GetArray(param_1,uVar11);
-              uVar12 = GetArraySize(param_1,uVar12);
-            } while (uVar13 < uVar12);
+              uVar12 = uVar12 + 1;
+              uVar11 = GetArray(scrContext,uVar10);
+              uVar11 = GetArraySize(scrContext,uVar11);
+            } while (uVar12 < uVar11);
           }
-          if (bVar23 != 0) {
+          if (bVar20 != 0) {
             if (bVar8) {
-              pcVar16 = va(
+              pcVar14 = va(
                           "DLog_RecordEvent field \'%s\' is ambiguous, could be a row or a value array!\n"
                           );
-              Scr_Error(COM_ERR_6078,param_1,pcVar16);
+              Scr_Error(COM_ERR_6078,scrContext,pcVar14);
               return false;
             }
             goto LAB_14098e605;
           }
           if (!bVar8) {
-            pcVar16 = va("DLog_RecordEvent value of \'%s\' is neither an array or row\n");
-            Scr_Error(COM_ERR_2443,param_1,pcVar16);
+            pcVar14 = va("DLog_RecordEvent value of \'%s\' is neither an array or row\n");
+            Scr_Error(COM_ERR_2443,scrContext,pcVar14);
             return false;
           }
         }
-        else if (((param_3->row == (DLogRow *)0x0) && (param_3->column == (DLogColumn *)0x0)) &&
-                (pDVar19 = DLog_FindColumn(param_3,pcVar16), pDVar19 == (DLogColumn *)0x0)) {
+        else if (((context->row == (DLogRow *)0x0) && (context->column == (DLogColumn *)0x0)) &&
+                (pDVar17 = DLog_FindColumn(context,pcVar14), pDVar17 == (DLogColumn *)0x0)) {
 LAB_14098e605:
-          bVar8 = DLog_ScrRow(param_3,pcVar16,param_1,uVar11);
+          bVar8 = DLog_ScrRow(context,pcVar14,scrContext,uVar10);
           goto LAB_14098e616;
         }
-        bVar8 = DLog_ScrColumn(param_3,pcVar16,param_1,uVar11);
+        bVar8 = DLog_ScrColumn(context,pcVar14,scrContext,uVar10);
 LAB_14098e616:
         if (bVar8 == false) {
           return false;
         }
       }
       else {
-        VVar7 = GetValueType(param_1,uVar11);
+        VVar7 = GetValueType(scrContext,uVar10);
         if (VVar7 == VAR_UNDEFINED) {
-          if ((param_3->event == (DLogEvent *)0x0) ||
-             (pDVar17 = DLog_FindRow(param_3->event,pcVar16), pDVar17 == (DLogRow *)0x0)) {
-            bVar8 = DLog_Null(param_3,pcVar16);
+          if ((context->event == (DLogEvent *)0x0) ||
+             (pDVar15 = DLog_FindRow(context->event,pcVar14), pDVar15 == (DLogRow *)0x0)) {
+            bVar8 = DLog_Null(context,pcVar14);
             goto joined_r0x00014098e80d;
           }
-          pcVar20 = "player_header";
-          if (pDVar17->type == (char *)0x0) {
+          pcVar18 = "player_header";
+          if (pDVar15->type == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
           }
-          lVar21 = 0x7fffffff;
+          lVar19 = 0x7fffffff;
           do {
-            pcVar1 = pcVar20 + (longlong)(pDVar17->type + -0x143d5f658);
-            cVar2 = *pcVar20;
-            pcVar20 = pcVar20 + 1;
-            if (lVar21 == 0) break;
+            pcVar1 = pcVar18 + (longlong)(pDVar15->type + -0x143d5f658);
+            cVar2 = *pcVar18;
+            pcVar18 = pcVar18 + 1;
+            if (lVar19 == 0) break;
             if (*pcVar1 != cVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",
@@ -821,41 +821,41 @@ LAB_14098e616:
                                  "(I_strcmp( playerHeaderRow->type, \"player_header\" ) == 0)","%s")
               ;
             }
-            lVar21 = lVar21 + -1;
+            lVar19 = lVar19 + -1;
           } while (*pcVar1 != '\0');
           bVar8 = DLog_IsActive();
           if (!bVar8) {
-            param_3->error = DLOG_ERROR_NOT_ACTIVE;
+            context->error = DLOG_ERROR_NOT_ACTIVE;
             return false;
           }
-          bVar8 = DLog_BeginRow(param_3,pcVar16);
+          bVar8 = DLog_BeginRow(context,pcVar14);
           if (!bVar8) {
             return false;
           }
-          bVar8 = DLog_UInt64(param_3,"uno_id",0);
+          bVar8 = DLog_UInt64(context,"uno_id",0);
           if (!bVar8) {
             return false;
           }
-          bVar8 = DLog_UInt64(param_3,"first_party_user_id",0);
+          bVar8 = DLog_UInt64(context,"first_party_user_id",0);
           if (!bVar8) {
             return false;
           }
-          bVar8 = DLog_UInt8(param_3,"first_party_account_type",'\0');
+          bVar8 = DLog_UInt8(context,"first_party_account_type",'\0');
           if (!bVar8) {
             return false;
           }
-          bVar8 = DLog_UInt64(param_3,"user_session_id",0);
+          bVar8 = DLog_UInt64(context,"user_session_id",0);
           if (!bVar8) {
             return false;
           }
-          bVar8 = DLog_UInt8(param_3,"platform",'\0');
+          bVar8 = DLog_UInt8(context,"platform",'\0');
           if (!bVar8) {
             return false;
           }
-          bVar8 = DLog_EndRow(param_3);
+          bVar8 = DLog_EndRow(context);
           goto LAB_14098e616;
         }
-        bVar8 = DLog_ScrColumn(param_3,pcVar16,param_1,uVar11);
+        bVar8 = DLog_ScrColumn(context,pcVar14,scrContext,uVar10);
 joined_r0x00014098e80d:
         if (!bVar8) {
           return false;
@@ -873,17 +873,17 @@ LAB_14098e622:
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,ulong64 param_5,
-          char *param_6,uchar param_7)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,uchar <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -897,14 +897,14 @@ DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_c
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,uchar param_5)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,uchar <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -917,19 +917,19 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,uchar param_5,
-          char *param_6,ulong64 param_7,char *param_8,uchar param_9)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,uchar <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,uchar <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt8(param_1,param_8,param_9);
+        bVar1 = DLog_UInt8(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -944,21 +944,22 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned__
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,uchar param_7,char *param_8,ulong64 param_9,char *param_10,uchar param_11)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,uchar <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          uchar <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt8(param_1,param_10,param_11);
+          bVar1 = DLog_UInt8(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -974,27 +975,27 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Row<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,
-          ulong64 param_6,char *param_7,uchar param_8,char *param_9,ulong64 param_10,char *param_11,
-          uchar param_12)
+          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,uchar <args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,uchar <args_9>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if ((((bVar1) && (bVar1 = DLog_UInt64(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_UInt64(param_1,param_5,param_6), bVar1)) &&
-       (((bVar1 = DLog_UInt8(param_1,param_7,param_8), bVar1 &&
-         (bVar1 = DLog_UInt64(param_1,param_9,param_10), bVar1)) &&
-        ((bVar1 = DLog_UInt8(param_1,param_11,param_12), bVar1 &&
-         (bVar1 = DLog_EndRow(param_1), bVar1)))))) {
+    bVar1 = DLog_BeginRow(context,name);
+    if ((((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) &&
+       (((bVar1 = DLog_UInt8(context,<args_4>,<args_5>), bVar1 &&
+         (bVar1 = DLog_UInt64(context,<args_6>,<args_7>), bVar1)) &&
+        ((bVar1 = DLog_UInt8(context,<args_8>,<args_9>), bVar1 &&
+         (bVar1 = DLog_EndRow(context), bVar1)))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1011,24 +1012,24 @@ DLog_Row<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DLog_ScrRecordEvent(scrContext_t *param_1)
+void __cdecl DLog_ScrRecordEvent(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *name;
   undefined1 auStack_998 [32];
   DLogContext local_978;
   undefined1 local_818 [2048];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_998;
-  DLog_SafetyCheckGSCParams(param_1);
-  pcVar2 = Scr_GetString(param_1,0);
+  DLog_SafetyCheckGSCParams(scrContext);
+  name = Scr_GetString(scrContext,0);
   bVar1 = DLog_CreateContext(&local_978,0,local_818,0x800);
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(&local_978,pcVar2);
+    bVar1 = DLog_BeginEvent(&local_978,name);
     if (bVar1) {
-      bVar1 = DLog_ProcessGSCScriptArgs(param_1,pcVar2,&local_978);
+      bVar1 = DLog_ProcessGSCScriptArgs(scrContext,name,&local_978);
       if (bVar1) {
         bVar1 = DLog_EndEvent(&local_978);
         if (bVar1) {
@@ -1046,20 +1047,20 @@ void __cdecl DLog_ScrRecordEvent(scrContext_t *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 DLogFirstPartyAccountType __cdecl
-DLog_GetFirstPartyAccountTypeFromClientPlatform(ClientPlatform param_1)
+DLog_GetFirstPartyAccountTypeFromClientPlatform(ClientPlatform clientPlatform)
 
 {
-  if (param_1 == PLATFORM_START) {
+  if (clientPlatform == PLATFORM_START) {
     return DLOG_FIRST_PARTY_ACCOUNT_TYPE_STEAM;
   }
-  if (param_1 == PLATFORM_BATTLENET) {
+  if (clientPlatform == PLATFORM_BATTLENET) {
     return DLOG_FIRST_PARTY_ACCOUNT_TYPE_BATTLENET;
   }
-  if (param_1 == PLATFORM_XB3) {
+  if (clientPlatform == PLATFORM_XB3) {
     return DLOG_FIRST_PARTY_ACCOUNT_TYPE_XBL;
   }
-  if (param_1 != PLATFORM_PS4) {
-    if (param_1 != PLATFORM_WEGAME) {
+  if (clientPlatform != PLATFORM_PS4) {
+    if (clientPlatform != PLATFORM_WEGAME) {
       Com_PrintError(0x19,
                      "DLog_GetFirstPartyAccountTypeFromClientPlatform: unhandled ClientPlatform value %d"
                     );
@@ -1094,71 +1095,71 @@ DLog_GetFirstPartyAccountTypeFromClientPlatform(ClientPlatform param_1)
 
 void __cdecl
 DLog_Util_GetPlayerHeaderFieldsFromEntity
-          (gentity_s *param_1,ulong64 *param_2,ulong64 *param_3,DLogFirstPartyAccountType *param_4,
-          ulong64 *param_5,ClientPlatform *param_6)
+          (gentity_s *entity,ulong64 *outUnoId,ulong64 *outFirstPartyUserId,
+          DLogFirstPartyAccountType *outFirstPartyAccountType,ulong64 *outUserSessionId,
+          ClientPlatform *outClientPlatform)
 
 {
   ClientPlatform CVar1;
   uint uVar2;
-  BG_SynchronizedPlayerInfo *pBVar3;
-  int iVar4;
-  DLogFirstPartyAccountType DVar5;
-  ulong64 uVar6;
+  BG_SynchronizedPlayerInfo *playerInfo;
+  int iVar3;
+  DLogFirstPartyAccountType DVar4;
+  ulong64 uVar5;
   XUID local_res8;
   
-  if (param_1->client == (gclient_s *)0x0) {
+  if (entity->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x2e3,
                        ASSERT_TYPE_ASSERT,"(entity->client)","%s");
   }
   XUID::XUID(&local_res8);
-  uVar2 = (param_1->s).clientNum;
+  uVar2 = (entity->s).clientNum;
   if (SvClient::ms_allocatedType == MP) {
     if (uVar2 < SvClient::ms_clientCount) {
-      pBVar3 = SvClientMP::ms_playerInfos[uVar2];
-      if (pBVar3 == (BG_SynchronizedPlayerInfo *)0x0) {
+      playerInfo = SvClientMP::ms_playerInfos[uVar2];
+      if (playerInfo == (BG_SynchronizedPlayerInfo *)0x0) {
         Com_Printf(0x10,
                    "=== DLog_Util_GetPlayerHeaderFieldsFromEntity - error accessing playerInfo for clientNum %d"
                   );
       }
       else {
-        XUID::operator=(&local_res8,&pBVar3->xuid);
+        XUID::operator=(&local_res8,&playerInfo->xuid);
       }
-      uVar6 = Live_GetUnoIdFromPlayerInfo(pBVar3);
-      *param_2 = uVar6;
-      *param_3 = pBVar3->platformId;
-      *param_6 = pBVar3->clientPlatform;
-      iVar4 = SV_BotIsBotEntClient(param_1);
-      if ((iVar4 == 0) && (iVar4 = SV_ClientMP_IsTestClient((int)(param_1->s).number), iVar4 != 1))
-      {
-        CVar1 = *param_6;
+      uVar5 = Live_GetUnoIdFromPlayerInfo(playerInfo);
+      *outUnoId = uVar5;
+      *outFirstPartyUserId = playerInfo->platformId;
+      *outClientPlatform = playerInfo->clientPlatform;
+      iVar3 = SV_BotIsBotEntClient(entity);
+      if ((iVar3 == 0) && (iVar3 = SV_ClientMP_IsTestClient((int)(entity->s).number), iVar3 != 1)) {
+        CVar1 = *outClientPlatform;
         if (CVar1 == PLATFORM_START) {
-          DVar5 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_STEAM;
+          DVar4 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_STEAM;
         }
         else if (CVar1 == PLATFORM_BATTLENET) {
-          DVar5 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_BATTLENET;
+          DVar4 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_BATTLENET;
         }
         else if (CVar1 == PLATFORM_XB3) {
-          DVar5 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_XBL;
+          DVar4 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_XBL;
         }
         else if (CVar1 == PLATFORM_PS4) {
-          DVar5 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_PSN;
+          DVar4 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_PSN;
         }
         else if (CVar1 == PLATFORM_WEGAME) {
-          DVar5 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_WEGAME;
+          DVar4 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_WEGAME;
         }
         else {
           Com_PrintError(0x19,
                          "DLog_GetFirstPartyAccountTypeFromClientPlatform: unhandled ClientPlatform value %d"
                         );
-          DVar5 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_UNKNOWN;
+          DVar4 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_UNKNOWN;
         }
       }
       else {
-        DVar5 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_BOT;
+        DVar4 = DLOG_FIRST_PARTY_ACCOUNT_TYPE_BOT;
       }
-      *param_4 = DVar5;
-      *param_5 = (param_1->client->sess).userSessionId;
+      *outFirstPartyAccountType = DVar4;
+      *outUserSessionId = (entity->client->sess).userSessionId;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1178,27 +1179,28 @@ DLog_Util_GetPlayerHeaderFieldsFromEntity
 
 void __cdecl
 DLog_Util_FillPlayerHeader
-          (DLogContext *param_1,char *param_2,ulong64 param_3,ulong64 param_4,
-          DLogFirstPartyAccountType param_5,ulong64 param_6,ClientPlatform param_7)
+          (DLogContext *context,char *rowName,ulong64 unoId,ulong64 firstPartyUserId,
+          DLogFirstPartyAccountType firstPartyAccountType,ulong64 userSessionId,
+          ClientPlatform clientPlatform)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if (((bVar1) && (bVar1 = DLog_UInt64(param_1,"uno_id",param_3), bVar1)) &&
-       (bVar1 = DLog_UInt64(param_1,"first_party_user_id",param_4), bVar1)) {
-      bVar1 = DLog_UInt8(param_1,"first_party_account_type",(undefined1)param_5);
-      if (((bVar1) && (bVar1 = DLog_UInt64(param_1,"user_session_id",param_6), bVar1)) &&
-         ((bVar1 = DLog_UInt8(param_1,"platform",param_7), bVar1 &&
-          (bVar1 = DLog_EndRow(param_1), bVar1)))) {
+    bVar1 = DLog_BeginRow(context,rowName);
+    if (((bVar1) && (bVar1 = DLog_UInt64(context,"uno_id",unoId), bVar1)) &&
+       (bVar1 = DLog_UInt64(context,"first_party_user_id",firstPartyUserId), bVar1)) {
+      bVar1 = DLog_UInt8(context,"first_party_account_type",(undefined1)firstPartyAccountType);
+      if (((bVar1) && (bVar1 = DLog_UInt64(context,"user_session_id",userSessionId), bVar1)) &&
+         ((bVar1 = DLog_UInt8(context,"platform",clientPlatform), bVar1 &&
+          (bVar1 = DLog_EndRow(context), bVar1)))) {
         return;
       }
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   Com_Printf(0x10,"=== DLog_Util_FillPlayerHeader - error writing %s row");
   return;
@@ -1224,7 +1226,7 @@ DLog_Util_FillPlayerHeader
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-DLog_Util_FillPlayerHeaderFromGEntity(gentity_s *param_1,DLogContext *param_2,char *param_3)
+DLog_Util_FillPlayerHeaderFromGEntity(gentity_s *playerEntity,DLogContext *context,char *rowName)
 
 {
   DLogRow *pDVar1;
@@ -1234,12 +1236,12 @@ DLog_Util_FillPlayerHeaderFromGEntity(gentity_s *param_1,DLogContext *param_2,ch
   ulong64 local_20;
   ulong64 local_18 [2];
   
-  pDVar1 = DLog_FindRow(param_2->event,param_3);
+  pDVar1 = DLog_FindRow(context->event,rowName);
   if (pDVar1 != (DLogRow *)0x0) {
     DLog_Util_GetPlayerHeaderFieldsFromEntity
-              (param_1,local_18,&local_20,local_res20,&local_28,local_res10);
+              (playerEntity,local_18,&local_20,local_res20,&local_28,local_res10);
     DLog_Util_FillPlayerHeader
-              (param_2,param_3,local_18[0],local_20,local_res20[0],local_28,local_res10[0]);
+              (context,rowName,local_18[0],local_20,local_res20[0],local_28,local_res10[0]);
   }
   return;
 }
@@ -1272,13 +1274,13 @@ DLog_Util_FillPlayerHeaderFromGEntity(gentity_s *param_1,DLogContext *param_2,ch
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl PlayerCmd_DLog_RecordPlayerEvent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_DLog_RecordPlayerEvent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   char *pcVar2;
-  ulong64 uVar3;
-  gentity_s *pgVar4;
+  ulong64 userId;
+  gentity_s *entity;
   undefined1 auStackY_9d8 [32];
   ClientPlatform local_998 [4];
   DLogFirstPartyAccountType local_994;
@@ -1290,37 +1292,37 @@ void __cdecl PlayerCmd_DLog_RecordPlayerEvent(scrContext_t *param_1,scr_entref_t
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_9d8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x32d,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar4->client == (gclient_s *)0x0) {
+    entity = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (entity->client == (gclient_s *)0x0) {
       pcVar2 = va("entity %i is not a player");
-      Scr_ObjectError(COM_ERR_3680,param_1,pcVar2);
+      Scr_ObjectError(COM_ERR_3680,scrContext,pcVar2);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3681,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3681,scrContext,"not an entity");
+    entity = (gentity_s *)0x0;
   }
-  DLog_SafetyCheckGSCParams(param_1);
-  pcVar2 = Scr_GetString(param_1,0);
+  DLog_SafetyCheckGSCParams(scrContext);
+  pcVar2 = Scr_GetString(scrContext,0);
   DLog_Util_GetPlayerHeaderFieldsFromEntity
-            (pgVar4,&local_988,&local_990,&local_994,&local_980,local_998);
-  uVar3 = local_988;
+            (entity,&local_988,&local_990,&local_994,&local_980,local_998);
+  userId = local_988;
   if (local_988 == 0) {
-    uVar3 = local_990;
+    userId = local_990;
   }
-  bVar1 = DLog_CreateContext(&local_978,uVar3,local_818,0x800);
+  bVar1 = DLog_CreateContext(&local_978,userId,local_818,0x800);
   if (bVar1) {
     bVar1 = DLog_BeginEvent(&local_978,pcVar2);
     if (bVar1) {
       DLog_Util_FillPlayerHeader
                 (&local_978,"player",local_988,local_990,local_994,local_980,local_998[0]);
-      bVar1 = DLog_ProcessGSCScriptArgs(param_1,pcVar2,&local_978);
+      bVar1 = DLog_ProcessGSCScriptArgs(scrContext,pcVar2,&local_978);
       if (bVar1) {
         bVar1 = DLog_EndEvent(&local_978);
         if (bVar1) {
@@ -1335,186 +1337,186 @@ void __cdecl PlayerCmd_DLog_RecordPlayerEvent(scrContext_t *param_1,scr_entref_t
 
 // 14098CE90  DLog_JsonColumns  (dlog/dlog_bindings.cpp:867)
 
-bool __cdecl DLog_JsonColumns(DLogContext *param_1,DLogColumn *param_2,int param_3,Json *param_4)
+bool __cdecl DLog_JsonColumns(DLogContext *context,DLogColumn *columns,int columnCount,Json *json)
 
 {
-  double dVar1;
-  bool bVar2;
-  schar sVar3;
-  uchar uVar4;
-  short sVar5;
-  ushort uVar6;
-  int iVar7;
-  uint uVar8;
-  long64 lVar9;
-  ulong64 uVar10;
-  char *pcVar11;
-  bool bVar12;
-  longlong lVar13;
-  float fVar14;
+  double value;
+  bool bVar1;
+  schar value_00;
+  uchar value_01;
+  short value_02;
+  ushort value_03;
+  int value_04;
+  uint value_05;
+  long64 lVar2;
+  ulong64 value_06;
+  char *value_07;
+  bool bVar3;
+  longlong lVar4;
+  float value_08;
   Json local_38;
   
-  lVar13 = (longlong)param_3;
-  if (param_1 == (DLogContext *)0x0) {
+  lVar4 = (longlong)columnCount;
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x364,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (DLogColumn *)0x0) {
+  if (columns == (DLogColumn *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x365,
                        ASSERT_TYPE_ASSERT,"(columns != nullptr)","%s");
   }
-  bVar12 = true;
-  if (0 < lVar13) {
+  bVar3 = true;
+  if (0 < lVar4) {
     do {
-      param_1->column = param_2;
+      context->column = columns;
       Json::Json(&local_38);
-      bVar2 = Json::GetChild(param_4,param_2->name,&local_38);
-      if (bVar2) {
-        switch(param_2->type) {
+      bVar1 = Json::GetChild(json,columns->name,&local_38);
+      if (bVar1) {
+        switch(columns->type) {
         case 3:
           goto switchD_14098cf85_caseD_3;
         case 4:
-          bVar2 = Json::IsBool(&local_38);
-          if (bVar2) {
-            bVar2 = Json::ToBool(&local_38,false);
-            bVar2 = DLog_Bool(param_1,param_2->name,bVar2);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsBool(&local_38);
+          if (bVar1) {
+            bVar1 = Json::ToBool(&local_38,false);
+            bVar1 = DLog_Bool(context,columns->name,bVar1);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 5:
-          bVar2 = Json::IsFloat(&local_38);
-          if (!bVar2) {
-            bVar2 = Json::IsInteger(&local_38);
-            if (bVar2) {
-              lVar9 = Json::ToInt64(&local_38,0);
-              bVar2 = DLog_Float32(param_1,param_2->name,(float)lVar9);
-              if (bVar2) {
-                bVar2 = true;
+          bVar1 = Json::IsFloat(&local_38);
+          if (!bVar1) {
+            bVar1 = Json::IsInteger(&local_38);
+            if (bVar1) {
+              lVar2 = Json::ToInt64(&local_38,0);
+              bVar1 = DLog_Float32(context,columns->name,(float)lVar2);
+              if (bVar1) {
+                bVar1 = true;
                 goto LAB_14098d2c9;
               }
             }
             break;
           }
-          fVar14 = Json::ToFloat32(&local_38,0.0);
-          bVar2 = DLog_Float32(param_1,param_2->name,fVar14);
+          value_08 = Json::ToFloat32(&local_38,0.0);
+          bVar1 = DLog_Float32(context,columns->name,value_08);
           goto LAB_14098d2c9;
         case 6:
-          bVar2 = Json::IsFloat(&local_38);
-          if (bVar2) {
-            dVar1 = Json::ToFloat64(&local_38,0.0);
-            bVar2 = DLog_Float64(param_1,param_2->name,dVar1);
+          bVar1 = Json::IsFloat(&local_38);
+          if (bVar1) {
+            value = Json::ToFloat64(&local_38,0.0);
+            bVar1 = DLog_Float64(context,columns->name,value);
             goto LAB_14098d2c9;
           }
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            lVar9 = Json::ToInt64(&local_38,0);
-            bVar2 = DLog_Float64(param_1,param_2->name,(double)lVar9);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            lVar2 = Json::ToInt64(&local_38,0);
+            bVar1 = DLog_Float64(context,columns->name,(double)lVar2);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 7:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            sVar3 = Json::ToInt8(&local_38,'\0');
-            bVar2 = DLog_Int8(param_1,param_2->name,sVar3);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            value_00 = Json::ToInt8(&local_38,'\0');
+            bVar1 = DLog_Int8(context,columns->name,value_00);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 8:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            sVar5 = Json::ToInt16(&local_38,0);
-            bVar2 = DLog_Int16(param_1,param_2->name,sVar5);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            value_02 = Json::ToInt16(&local_38,0);
+            bVar1 = DLog_Int16(context,columns->name,value_02);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 9:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            iVar7 = Json::ToInt32(&local_38,0);
-            bVar2 = DLog_Int32(param_1,param_2->name,iVar7);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            value_04 = Json::ToInt32(&local_38,0);
+            bVar1 = DLog_Int32(context,columns->name,value_04);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 10:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            lVar9 = Json::ToInt64(&local_38,0);
-            bVar2 = DLog_Int64(param_1,param_2->name,lVar9);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            lVar2 = Json::ToInt64(&local_38,0);
+            bVar1 = DLog_Int64(context,columns->name,lVar2);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 0xb:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            uVar4 = Json::ToUInt8(&local_38,'\0');
-            bVar2 = DLog_UInt8(param_1,param_2->name,uVar4);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            value_01 = Json::ToUInt8(&local_38,'\0');
+            bVar1 = DLog_UInt8(context,columns->name,value_01);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 0xc:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            uVar6 = Json::ToUInt16(&local_38,0);
-            bVar2 = DLog_UInt16(param_1,param_2->name,uVar6);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            value_03 = Json::ToUInt16(&local_38,0);
+            bVar1 = DLog_UInt16(context,columns->name,value_03);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 0xd:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            uVar8 = Json::ToUInt32(&local_38,0);
-            bVar2 = DLog_UInt32(param_1,param_2->name,uVar8);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            value_05 = Json::ToUInt32(&local_38,0);
+            bVar1 = DLog_UInt32(context,columns->name,value_05);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 0xe:
-          bVar2 = Json::IsInteger(&local_38);
-          if (bVar2) {
-            uVar10 = Json::ToUInt64(&local_38,0);
-            bVar2 = DLog_UInt64(param_1,param_2->name,uVar10);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsInteger(&local_38);
+          if (bVar1) {
+            value_06 = Json::ToUInt64(&local_38,0);
+            bVar1 = DLog_UInt64(context,columns->name,value_06);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
           break;
         case 0xf:
-          bVar2 = Json::IsString(&local_38);
-          if (bVar2) {
-            pcVar11 = Json::ToString(&local_38,"");
-            bVar2 = DLog_String(param_1,param_2->name,pcVar11,false);
-            if (bVar2) {
-              bVar2 = true;
+          bVar1 = Json::IsString(&local_38);
+          if (bVar1) {
+            value_07 = Json::ToString(&local_38,"");
+            bVar1 = DLog_String(context,columns->name,value_07,false);
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14098d2c9;
             }
           }
@@ -1524,46 +1526,46 @@ bool __cdecl DLog_JsonColumns(DLogContext *param_1,DLogColumn *param_2,int param
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x39e,
                              ASSERT_TYPE_ASSERT,"","DLog_Json: unhandled column->type %d\n");
         }
-        bVar2 = false;
+        bVar1 = false;
       }
       else {
 switchD_14098cf85_caseD_3:
-        bVar2 = DLog_RecordInvalidEntry(param_1,param_2->name);
+        bVar1 = DLog_RecordInvalidEntry(context,columns->name);
       }
 LAB_14098d2c9:
-      bVar12 = (bool)(bVar12 & bVar2);
-      param_2 = param_2 + 1;
-      lVar13 = lVar13 + -1;
-    } while (lVar13 != 0);
+      bVar3 = (bool)(bVar3 & bVar1);
+      columns = columns + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
-  return bVar12;
+  return bVar3;
 }
 
 
 // 14098D460  DLog_JsonRow  (dlog/dlog_bindings.cpp:942)
 
-bool __cdecl DLog_JsonRow(DLogContext *param_1,char *param_2,Json *param_3)
+bool __cdecl DLog_JsonRow(DLogContext *context,char *name,Json *json)
 
 {
   bool bVar1;
   Json local_18;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x3af,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
+  if (name != (char *)0x0) {
+    bVar1 = DLog_BeginRow(context,name);
     if (bVar1) {
-      local_18.m_key = param_3->m_key;
-      local_18.m_value = param_3->m_value;
-      bVar1 = DLog_JsonColumns(param_1,param_1->row->columns,param_1->row->columnCount,&local_18);
+      local_18.m_key = json->m_key;
+      local_18.m_value = json->m_value;
+      bVar1 = DLog_JsonColumns(context,context->row->columns,context->row->columnCount,&local_18);
       if (bVar1) {
-        bVar1 = DLog_EndRow(param_1);
+        bVar1 = DLog_EndRow(context);
         return bVar1;
       }
-      DLog_EndRow(param_1);
+      DLog_EndRow(context);
     }
     return false;
   }
@@ -1575,65 +1577,65 @@ bool __cdecl DLog_JsonRow(DLogContext *param_1,char *param_2,Json *param_3)
 
 // 14098EAA0  DLog_RecordInvalidEntry  (dlog/dlog_bindings.cpp:962)
 
-bool __cdecl DLog_RecordInvalidEntry(DLogContext *param_1,char *param_2)
+bool __cdecl DLog_RecordInvalidEntry(DLogContext *context,char *name)
 
 {
   DLogColumn *pDVar1;
   bool bVar2;
-  char *pcVar3;
+  char *value;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x3c3,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x3c4,
                        ASSERT_TYPE_ASSERT,"(name != nullptr)","%s");
   }
-  if (param_1->column == (DLogColumn *)0x0) {
+  if (context->column == (DLogColumn *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,"(context->column != nullptr)","%s");
   }
-  pDVar1 = param_1->column;
+  pDVar1 = context->column;
   if (pDVar1 == (DLogColumn *)0x0) {
     return false;
   }
   switch(pDVar1->type) {
   case 4:
-    bVar2 = DLog_Bool(param_1,param_2,false);
+    bVar2 = DLog_Bool(context,name,false);
     return bVar2;
   case 5:
-    bVar2 = DLog_Float32(param_1,param_2,0.0);
+    bVar2 = DLog_Float32(context,name,0.0);
     return bVar2;
   case 6:
-    bVar2 = DLog_Float64(param_1,param_2,0.0);
+    bVar2 = DLog_Float64(context,name,0.0);
     return bVar2;
   case 7:
-    bVar2 = DLog_Int8(param_1,param_2,'\0');
+    bVar2 = DLog_Int8(context,name,'\0');
     return bVar2;
   case 8:
-    bVar2 = DLog_Int16(param_1,param_2,0);
+    bVar2 = DLog_Int16(context,name,0);
     return bVar2;
   case 9:
-    bVar2 = DLog_Int32(param_1,param_2,0);
+    bVar2 = DLog_Int32(context,name,0);
     return bVar2;
   case 10:
-    bVar2 = DLog_Int64(param_1,param_2,0);
+    bVar2 = DLog_Int64(context,name,0);
     return bVar2;
   case 0xb:
-    bVar2 = DLog_UInt8(param_1,param_2,'\0');
+    bVar2 = DLog_UInt8(context,name,'\0');
     return bVar2;
   case 0xc:
-    bVar2 = DLog_UInt16(param_1,param_2,0);
+    bVar2 = DLog_UInt16(context,name,0);
     return bVar2;
   case 0xd:
-    bVar2 = DLog_UInt32(param_1,param_2,0);
+    bVar2 = DLog_UInt32(context,name,0);
     return bVar2;
   case 0xe:
-    bVar2 = DLog_UInt64(param_1,param_2,0);
+    bVar2 = DLog_UInt64(context,name,0);
     return bVar2;
   case 0xf:
     break;
@@ -1642,11 +1644,11 @@ bool __cdecl DLog_RecordInvalidEntry(DLogContext *param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_bindings.cpp",0x3f5,
                        ASSERT_TYPE_ASSERT,"","DLog_Json: unhandled column->type %d\n");
   }
-  pcVar3 = "UNKNOWN";
+  value = "UNKNOWN";
   if ((uint)pDVar1->stringSize < 8) {
-    pcVar3 = "";
+    value = "";
   }
-  bVar2 = DLog_String(param_1,param_2,pcVar3,false);
+  bVar2 = DLog_String(context,name,value,false);
   return bVar2;
 }
 

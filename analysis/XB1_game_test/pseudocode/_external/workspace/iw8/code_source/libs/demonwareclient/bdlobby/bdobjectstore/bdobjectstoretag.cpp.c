@@ -71,53 +71,52 @@ bdObjectStoreTag * __thiscall bdObjectStoreTag::bdObjectStoreTag(bdObjectStoreTa
 // 1436F0730  bdObjectStoreTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoretag.cpp:18)
 
 bdObjectStoreTag * __thiscall
-bdObjectStoreTag::bdObjectStoreTag(bdObjectStoreTag *this,char *param_1,char *param_2)
+bdObjectStoreTag::bdObjectStoreTag(bdObjectStoreTag *this,char *key,char *value)
 
 {
   void *pvVar1;
   longlong lVar2;
   
-  pvVar1 = memchr(param_1,0,0x21);
+  pvVar1 = memchr(key,0,0x21);
   lVar2 = 0x21;
   if (pvVar1 != (void *)0x0) {
-    lVar2 = (longlong)pvVar1 - (longlong)param_1;
+    lVar2 = (longlong)pvVar1 - (longlong)key;
   }
   bdHandleAssert(lVar2 != 0,"bdStrnlen(key, BD_OBJECTSTORE_MAX_TAG_KEY_LENGTH) > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoretag.cpp"
                  ,"bdObjectStoreTag::init",0x1e,"Key must be > 0 in length.");
-  pvVar1 = memchr(param_2,0,0x21);
+  pvVar1 = memchr(value,0,0x21);
   lVar2 = 0x21;
   if (pvVar1 != (void *)0x0) {
-    lVar2 = (longlong)pvVar1 - (longlong)param_2;
+    lVar2 = (longlong)pvVar1 - (longlong)value;
   }
   bdHandleAssert(lVar2 != 0,"bdStrnlen(value, BD_OBJECTSTORE_MAX_TAG_VALUE_LENGTH) > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoretag.cpp"
                  ,"bdObjectStoreTag::init",0x1f,"Value must be > 0 in length.");
-  bdStrlcpy(this->m_key,param_1,0x21);
-  bdStrlcpy(this->m_value,param_2,0x21);
+  bdStrlcpy(this->m_key,key,0x21);
+  bdStrlcpy(this->m_value,value,0x21);
   return this;
 }
 
 
 // 1436F0880  bdObjectStoreTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoretag.cpp:23)
 
-bdObjectStoreTag * __thiscall
-bdObjectStoreTag::bdObjectStoreTag(bdObjectStoreTag *this,char *param_1)
+bdObjectStoreTag * __thiscall bdObjectStoreTag::bdObjectStoreTag(bdObjectStoreTag *this,char *value)
 
 {
   longlong lVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(value != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (value[lVar1] != '\0');
   bdHandleAssert(lVar1 != 0,"bdStrlen(value) > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoretag.cpp"
                  ,"bdObjectStoreTag::init",0x27,"Value must be > 0 in length.");
-  bdStrlcpy(this->m_value,param_1,0x21);
+  bdStrlcpy(this->m_value,value,0x21);
   this->m_key[0] = '\0';
   this->m_key[1] = '\0';
   this->m_key[2] = '\0';
@@ -157,52 +156,52 @@ bdObjectStoreTag::bdObjectStoreTag(bdObjectStoreTag *this,char *param_1)
 
 // 1436F0BE0  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoretag.cpp:29)
 
-void __thiscall bdObjectStoreTag::init(bdObjectStoreTag *this,char *param_1,char *param_2)
+void __thiscall bdObjectStoreTag::init(bdObjectStoreTag *this,char *key,char *value)
 
 {
   void *pvVar1;
   longlong lVar2;
   
-  pvVar1 = memchr(param_1,0,0x21);
+  pvVar1 = memchr(key,0,0x21);
   lVar2 = 0x21;
   if (pvVar1 != (void *)0x0) {
-    lVar2 = (longlong)pvVar1 - (longlong)param_1;
+    lVar2 = (longlong)pvVar1 - (longlong)key;
   }
   bdHandleAssert(lVar2 != 0,"bdStrnlen(key, BD_OBJECTSTORE_MAX_TAG_KEY_LENGTH) > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoretag.cpp"
                  ,"bdObjectStoreTag::init",0x1e,"Key must be > 0 in length.");
-  pvVar1 = memchr(param_2,0,0x21);
+  pvVar1 = memchr(value,0,0x21);
   lVar2 = 0x21;
   if (pvVar1 != (void *)0x0) {
-    lVar2 = (longlong)pvVar1 - (longlong)param_2;
+    lVar2 = (longlong)pvVar1 - (longlong)value;
   }
   bdHandleAssert(lVar2 != 0,"bdStrnlen(value, BD_OBJECTSTORE_MAX_TAG_VALUE_LENGTH) > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoretag.cpp"
                  ,"bdObjectStoreTag::init",0x1f,"Value must be > 0 in length.");
-  bdStrlcpy(this->m_key,param_1,0x21);
-  bdStrlcpy(this->m_value,param_2,0x21);
+  bdStrlcpy(this->m_key,key,0x21);
+  bdStrlcpy(this->m_value,value,0x21);
   return;
 }
 
 
 // 1436F0D20  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoretag.cpp:37)
 
-void __thiscall bdObjectStoreTag::init(bdObjectStoreTag *this,char *param_1)
+void __thiscall bdObjectStoreTag::init(bdObjectStoreTag *this,char *value)
 
 {
   longlong lVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(value != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (value[lVar1] != '\0');
   bdHandleAssert(lVar1 != 0,"bdStrlen(value) > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoretag.cpp"
                  ,"bdObjectStoreTag::init",0x27,"Value must be > 0 in length.");
-  bdStrlcpy(this->m_value,param_1,0x21);
+  bdStrlcpy(this->m_value,value,0x21);
   this->m_key[0] = '\0';
   this->m_key[1] = '\0';
   this->m_key[2] = '\0';
@@ -310,28 +309,28 @@ void __thiscall bdObjectStoreTag::reset(bdObjectStoreTag *this)
 
 // 1436F0EA0  serializeToJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoretag.cpp:51)
 
-bool __thiscall bdObjectStoreTag::serializeToJSON(bdObjectStoreTag *this,bdJSONSerializer *param_1)
+bool __thiscall bdObjectStoreTag::serializeToJSON(bdObjectStoreTag *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(json);
   iVar2 = strncmp(this->m_key,"",0x21);
   if ((iVar2 == 0) && (iVar2 = strncmp(this->m_value,"",0x21), iVar2 != 0)) {
     if (!bVar1) {
       return false;
     }
-    bVar1 = bdJSONSerializer::writeNull(param_1,"key");
+    bVar1 = bdJSONSerializer::writeNull(json,"key");
   }
   else {
     if (!bVar1) {
       return false;
     }
-    bVar1 = bdJSONSerializer::writeString(param_1,"key",this->m_key);
+    bVar1 = bdJSONSerializer::writeString(json,"key",this->m_key);
   }
-  if (((bVar1) && (bVar1 = bdJSONSerializer::writeString(param_1,"value",this->m_value), bVar1)) &&
-     (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  if (((bVar1) && (bVar1 = bdJSONSerializer::writeString(json,"value",this->m_value), bVar1)) &&
+     (bVar1 = bdJSONSerializer::writeEndObject(json), bVar1)) {
     return true;
   }
   return false;
@@ -341,12 +340,12 @@ bool __thiscall bdObjectStoreTag::serializeToJSON(bdObjectStoreTag *this,bdJSONS
 // 1436F0AC0  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoretag.cpp:66)
 
 bool __thiscall
-bdObjectStoreTag::deserializeFromJSON(bdObjectStoreTag *this,bdJSONDeserializer *param_1)
+bdObjectStoreTag::deserializeFromJSON(bdObjectStoreTag *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   
-  bVar1 = bdJSONDeserializer::getNull(param_1,"key");
+  bVar1 = bdJSONDeserializer::getNull(json,"key");
   if (bVar1) {
     this->m_key[0] = '\0';
     this->m_key[1] = '\0';
@@ -383,10 +382,10 @@ bdObjectStoreTag::deserializeFromJSON(bdObjectStoreTag *this,bdJSONDeserializer 
     this->m_key[0x20] = '\0';
   }
   else {
-    bVar1 = bdJSONDeserializer::getString(param_1,"key",this->m_key,0x21);
+    bVar1 = bdJSONDeserializer::getString(json,"key",this->m_key,0x21);
     if (!bVar1) goto LAB_1436f0b08;
   }
-  bVar1 = bdJSONDeserializer::getString(param_1,"value",this->m_value,0x21);
+  bVar1 = bdJSONDeserializer::getString(json,"value",this->m_value,0x21);
   if (bVar1) {
     return true;
   }
@@ -465,13 +464,13 @@ LAB_1436f0b08:
 
 bool __thiscall
 bdObjectStoreTag::deserializeFromJSON
-          (bdObjectStoreTag *this,bdJSONDeserializer *param_1,bdJSONDeserializer *param_2,
-          uint param_3)
+          (bdObjectStoreTag *this,bdJSONDeserializer *keyJson,bdJSONDeserializer *valueJson,
+          uint elementIndex)
 
 {
   bool bVar1;
   
-  bVar1 = bdJSONDeserializer::getNull(param_1,"key");
+  bVar1 = bdJSONDeserializer::getNull(keyJson,"key");
   if (bVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreTag",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoretag.cpp"
@@ -479,9 +478,9 @@ bdObjectStoreTag::deserializeFromJSON
                  "Value-only tags should not be grouped.");
   }
   else {
-    bVar1 = bdJSONDeserializer::getString(param_1,"key",this->m_key,0x21);
+    bVar1 = bdJSONDeserializer::getString(keyJson,"key",this->m_key,0x21);
     if ((bVar1) &&
-       (bVar1 = bdJSONDeserializer::getString(param_2,param_3,this->m_value,0x21), bVar1)) {
+       (bVar1 = bdJSONDeserializer::getString(valueJson,elementIndex,this->m_value,0x21), bVar1)) {
       return true;
     }
   }

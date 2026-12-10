@@ -26,14 +26,14 @@ bdCommsLocationCount::bdCommsLocationCount(bdCommsLocationCount *this)
 // 1435D6C90  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommslocationcount.cpp:21)
 
 bool __thiscall
-bdCommsLocationCount::serialize(bdCommsLocationCount *this,bdStructBufferSerializer *param_1)
+bdCommsLocationCount::serialize(bdCommsLocationCount *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt32(param_1,1,this->m_locationID);
+  bVar1 = bdStructBufferSerializer::writeUInt32(serializer,1,this->m_locationID);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt32(param_1,2,this->m_count);
+    bVar1 = bdStructBufferSerializer::writeUInt32(serializer,2,this->m_count);
     if (bVar1) {
       return true;
     }
@@ -45,7 +45,8 @@ bdCommsLocationCount::serialize(bdCommsLocationCount *this,bdStructBufferSeriali
 // 1435D6C70  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdcommslocationcount.cpp:29)
 
 bool __thiscall
-bdCommsLocationCount::deserialize(bdCommsLocationCount *this,bdStructBufferDeserializer *param_1)
+bdCommsLocationCount::deserialize
+          (bdCommsLocationCount *this,bdStructBufferDeserializer *deserializer)
 
 {
   return false;

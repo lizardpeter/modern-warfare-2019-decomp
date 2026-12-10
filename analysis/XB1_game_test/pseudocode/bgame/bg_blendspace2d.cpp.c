@@ -2,7 +2,7 @@
 
 // 140261BA0  BG_BlendSpace2D_Validate_Callback  (bgame/bg_blendspace2d.cpp:19)
 
-void __cdecl BG_BlendSpace2D_Validate_Callback(uint param_1,char *param_2)
+void __cdecl BG_BlendSpace2D_Validate_Callback(uint blendSpace2DIndex,char *blendSpace2DName)
 
 {
   byte bVar1;
@@ -12,12 +12,12 @@ void __cdecl BG_BlendSpace2D_Validate_Callback(uint param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (blendSpace2DName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_blendspace2d.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(blendSpace2DName)","%s");
   }
-  if (0x3e < param_1) {
+  if (0x3e < blendSpace2DIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_blendspace2d.cpp",0x15,
                        ASSERT_TYPE_ASSERT,
@@ -25,24 +25,24 @@ void __cdecl BG_BlendSpace2D_Validate_Callback(uint param_1,char *param_2)
                        "blendSpace2DIndex doesn\'t index INVALID_BLENDSPACE2D_DEF\n\t%i not in [0, %i)"
                       );
   }
-  if (s_bgBlendSpace2DDefs[param_1] == (BlendSpace2DDef *)0x0) {
+  if (s_bgBlendSpace2DDefs[blendSpace2DIndex] == (BlendSpace2DDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_blendspace2d.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(s_bgBlendSpace2DDefs[blendSpace2DIndex])","%s");
   }
-  if (s_bgBlendSpace2DDefs[param_1]->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  if (s_bgBlendSpace2DDefs[blendSpace2DIndex]->name != (char *)0x0) {
+    if (blendSpace2DName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar5 = (longlong)s_bgBlendSpace2DDefs[param_1]->name - (longlong)param_2;
+    lVar5 = (longlong)s_bgBlendSpace2DDefs[blendSpace2DIndex]->name - (longlong)blendSpace2DName;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = blendSpace2DName[lVar5];
       uVar4 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *blendSpace2DName;
+      blendSpace2DName = blendSpace2DName + 1;
       if (lVar6 == 0) {
         return;
       }
@@ -77,24 +77,24 @@ void __cdecl BG_BlendSpace2D_Validate_Callback(uint param_1,char *param_2)
 
 // 140261AD0  BG_BlendSpace2D_LoadCache_Callback  (bgame/bg_blendspace2d.cpp:30)
 
-void __cdecl BG_BlendSpace2D_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl BG_BlendSpace2D_LoadCache_Callback(uint blendSpace2DIndex,char *blendSpace2DName)
 
 {
   BlendSpace2DDef *pBVar1;
   
   pBVar1 = (BlendSpace2DDef *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (blendSpace2DName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_blendspace2d.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(blendSpace2DName)","%s");
   }
-  if (0x3e < param_1) {
+  if (0x3e < blendSpace2DIndex) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9eeb0);
   }
-  if (*param_2 != '\0') {
-    pBVar1 = BlendSpace2D_Register(param_2);
+  if (*blendSpace2DName != '\0') {
+    pBVar1 = BlendSpace2D_Register(blendSpace2DName);
   }
-  s_bgBlendSpace2DDefs[param_1] = pBVar1;
+  s_bgBlendSpace2DDefs[blendSpace2DIndex] = pBVar1;
   return;
 }
 
@@ -102,10 +102,10 @@ void __cdecl BG_BlendSpace2D_LoadCache_Callback(uint param_1,char *param_2)
 // 1402619F0  BG_BlendSpace2D_InitDefs  (bgame/bg_blendspace2d.cpp:49)
 // global s_bgBlendSpace2DDefsInitialized 148a5cda0 HighGlobal bool (1)
 
-void __cdecl BG_BlendSpace2D_InitDefs(bool param_1)
+void __cdecl BG_BlendSpace2D_InitDefs(bool isFullInit)
 
 {
-  if (!param_1) {
+  if (!isFullInit) {
     if (!s_bgBlendSpace2DDefsInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_blendspace2d.cpp",0x40,

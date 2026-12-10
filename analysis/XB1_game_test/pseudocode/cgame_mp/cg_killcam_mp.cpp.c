@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -145,7 +145,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
+void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
@@ -155,13 +155,13 @@ void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
   dvar_t *pdVar5;
   weapClass_t wVar6;
   cg_t *pcVar7;
-  centity_t *pcVar8;
-  Weapon *pWVar9;
-  int iVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
-  float fVar13;
-  float fVar14;
+  centity_t *pose;
+  Weapon *r_weapon;
+  int iVar8;
+  longlong lVar9;
+  vec3_t *pvVar10;
+  float fVar11;
+  float fVar12;
   undefined1 auStackY_1a8 [32];
   vec3_t local_148;
   undefined8 local_138;
@@ -172,7 +172,7 @@ void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
   
   local_138 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x1e,
@@ -191,41 +191,41 @@ void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  pcVar8 = CG_GetEntity(param_1,pcVar7->killCamLastEntityNum);
-  if ((pcVar8->flags & 1) == 0) {
+  pose = CG_GetEntity(localClientNum,pcVar7->killCamLastEntityNum);
+  if ((pose->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((*(int *)&(pcVar8->prevState).pos == 0) && (*(int *)&(pcVar8->nextState).lerp.pos == 0)) {
+  if ((*(int *)&(pose->prevState).pos == 0) && (*(int *)&(pose->nextState).lerp.pos == 0)) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
-  if ((((pcVar8->nextState).eType == ET_MISSILE) && (bVar4)) &&
+  if ((((pose->nextState).eType == ET_MISSILE) && (bVar4)) &&
      (pcVar7->killCamFirstFrameRan != false)) {
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
-    if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1] == (BgWeaponMap *)0x0) {
+    if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (&pcVar8->nextState == (entityState_t *)0x0) {
+    if (&pose->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    pWVar9 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                        (BgWeaponHandle)(pcVar8->nextState).weaponHandle.m_mapEntryId);
-    wVar6 = BG_GetWeaponClass(pWVar9,false);
+    r_weapon = BgWeaponMap::GetWeapon
+                         ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                          (BgWeaponHandle)(pose->nextState).weaponHandle.m_mapEntryId);
+    wVar6 = BG_GetWeaponClass(r_weapon,false);
     if (wVar6 == WEAPCLASS_GRENADE) {
-      uVar1 = pWVar9->weaponIdx;
+      uVar1 = r_weapon->weaponIdx;
       if (bg_lastParsedWeaponIndex <= uVar1 && uVar1 != bg_lastParsedWeaponIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -237,16 +237,16 @@ void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
-      fVar13 = bg_weaponDefs[uVar1]->killcamOffset;
-      if ((0.0 < fVar13) && (pcVar7->killCamFirstFrameRan != false)) {
+      fVar11 = bg_weaponDefs[uVar1]->killcamOffset;
+      if ((0.0 < fVar11) && (pcVar7->killCamFirstFrameRan != false)) {
         iVar2 = pcVar7->time;
-        iVar10 = pcVar7->killCamOffsetStartTime;
+        iVar8 = pcVar7->killCamOffsetStartTime;
         if (pcVar7->killCamOffsetStartTime == 0) {
           pcVar7->killCamOffsetStartTime = iVar2;
-          iVar10 = iVar2;
+          iVar8 = iVar2;
         }
         pdVar5 = DVARFLT_cg_killcamOffsetBlendDelayTime;
-        fVar14 = (float)(iVar2 - iVar10) * 0.001;
+        fVar12 = (float)(iVar2 - iVar8) * 0.001;
         if (DVARFLT_cg_killcamOffsetBlendDelayTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -254,15 +254,16 @@ void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cg_killcamOffsetBlendDelayTime);
-        if ((pdVar5->current).value <= fVar14) {
-          AngleVectors(&(pcVar8->pose).angles,(vec3_t *)0x0,(vec3_t *)0x0,local_120);
-          CG_GetPoseOrigin(&pcVar8->pose,&local_148);
-          local_130.v[0] = fVar13 * (float)local_120[0]._0_4_ + local_148.v[0];
-          local_130.v[1] = fVar13 * (float)local_120[0]._4_4_ + local_148.v[1];
-          local_130.v[2] = fVar13 * (float)local_120[0]._8_4_ + local_148.v[2];
+        if ((pdVar5->current).value <= fVar12) {
+          AngleVectors(&(pose->pose).angles,(vec3_t *)0x0,(vec3_t *)0x0,local_120);
+          CG_GetPoseOrigin(&pose->pose,&local_148);
+          local_130.v[0] = fVar11 * (float)local_120[0]._0_4_ + local_148.v[0];
+          local_130.v[1] = fVar11 * (float)local_120[0]._4_4_ + local_148.v[1];
+          local_130.v[2] = fVar11 * (float)local_120[0]._8_4_ + local_148.v[2];
           PhysicsQuery_LegacyTrace
-                    (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_108,&local_148,&local_130,
-                     &bounds_origin,(int)(pcVar8->nextState).number,1,0x2014011,0,(uchar *)0x0,All);
+                    (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_108,&local_148,
+                     &local_130,&bounds_origin,(int)(pose->nextState).number,1,0x2014011,0,
+                     (uchar *)0x0,All);
           if (local_108.allsolid == false) {
             if (1.0 > local_108.fraction) {
               local_130.v[0] =
@@ -272,25 +273,25 @@ void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
               local_130.v[2] =
                    (local_130.v[2] - local_148.v[2]) * local_108.fraction + local_148.v[2];
             }
-            fVar13 = (pcVar7->killCamEntityOrg).v[0] - local_148.v[0];
-            fVar14 = (pcVar7->killCamEntityOrg).v[1] - local_148.v[1];
+            fVar11 = (pcVar7->killCamEntityOrg).v[0] - local_148.v[0];
+            fVar12 = (pcVar7->killCamEntityOrg).v[1] - local_148.v[1];
             fVar3 = (pcVar7->killCamEntityOrg).v[2] - local_148.v[2];
             if ((1.0 <= local_108.fraction) ||
-               (fVar14 * fVar14 + fVar13 * fVar13 + fVar3 * fVar3 <=
+               (fVar12 * fVar12 + fVar11 * fVar11 + fVar3 * fVar3 <=
                 (local_130.v[1] - local_148.v[1]) * (local_130.v[1] - local_148.v[1]) +
                 (local_130.v[0] - local_148.v[0]) * (local_130.v[0] - local_148.v[0]) +
                 (local_130.v[2] - local_148.v[2]) * (local_130.v[2] - local_148.v[2]))) {
-              fVar13 = Dvar_GetFloat_Internal_DebugName
+              fVar11 = Dvar_GetFloat_Internal_DebugName
                                  (DVARFLT_cg_killcamOffsetBlendSpeed,"cg_killcamOffsetBlendSpeed");
-              fVar13 = I_fclamp(fVar13 * (float)pcVar7->frametime * 0.001,0.0,1.0);
+              fVar11 = I_fclamp(fVar11 * (float)pcVar7->frametime * 0.001,0.0,1.0);
               (pcVar7->killCamEntityOrg).v[0] =
-                   (local_130.v[0] - (pcVar7->killCamEntityOrg).v[0]) * fVar13 +
+                   (local_130.v[0] - (pcVar7->killCamEntityOrg).v[0]) * fVar11 +
                    (pcVar7->killCamEntityOrg).v[0];
               (pcVar7->killCamEntityOrg).v[1] =
-                   (local_130.v[1] - (pcVar7->killCamEntityOrg).v[1]) * fVar13 +
+                   (local_130.v[1] - (pcVar7->killCamEntityOrg).v[1]) * fVar11 +
                    (pcVar7->killCamEntityOrg).v[1];
               (pcVar7->killCamEntityOrg).v[2] =
-                   (local_130.v[2] - (pcVar7->killCamEntityOrg).v[2]) * fVar13 +
+                   (local_130.v[2] - (pcVar7->killCamEntityOrg).v[2]) * fVar11 +
                    (pcVar7->killCamEntityOrg).v[2];
             }
             else {
@@ -299,21 +300,21 @@ void __cdecl CG_KillCam_CacheKillCamEntityPose(LocalClientNum_t param_1)
               (pcVar7->killCamEntityOrg).v[2] = local_130.v[2];
             }
           }
-          pvVar12 = &local_148;
-          for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-            *(undefined1 *)pvVar12 = 0;
-            pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+          pvVar10 = &local_148;
+          for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+            *(undefined1 *)pvVar10 = 0;
+            pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
           }
         }
         goto LAB_141eb57bc;
       }
     }
   }
-  CG_GetPoseOrigin(&pcVar8->pose,&pcVar7->killCamEntityOrg);
+  CG_GetPoseOrigin(&pose->pose,&pcVar7->killCamEntityOrg);
 LAB_141eb57bc:
-  (pcVar7->killCamEntityAngles).v[0] = (pcVar8->pose).angles.v[0];
-  (pcVar7->killCamEntityAngles).v[1] = (pcVar8->pose).angles.v[1];
-  (pcVar7->killCamEntityAngles).v[2] = (pcVar8->pose).angles.v[2];
+  (pcVar7->killCamEntityAngles).v[0] = (pose->pose).angles.v[0];
+  (pcVar7->killCamEntityAngles).v[1] = (pose->pose).angles.v[1];
+  (pcVar7->killCamEntityAngles).v[2] = (pose->pose).angles.v[2];
   return;
 }
 
@@ -367,60 +368,60 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_CacheKillCamLookAtEntityOrigin(LocalClientNum_t param_1)
+void __cdecl CG_KillCam_CacheKillCamLookAtEntityOrigin(LocalClientNum_t localClientNum)
 
 {
-  vec3_t *pvVar1;
-  entityType_s eVar2;
-  uint uVar3;
-  dvar_t *pdVar4;
-  char cVar5;
-  cg_t *pcVar6;
-  centity_t *pcVar7;
+  vec3_t *outOrigin;
+  entityType_s eVar1;
+  uint characterIndex;
+  dvar_t *pdVar2;
+  char cVar3;
+  cg_t *pcVar4;
+  centity_t *pose;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar8;
-  float fVar9;
+  characterInfo_t *pcVar5;
+  float fVar6;
   undefined1 auStackY_a8 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar6 == (cg_t *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (pcVar6->inKillCam == 0) {
+  if (pcVar4->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if ((pcVar6->killCamLookAtEntity != 0x7ff) &&
-     (pcVar7 = CG_GetEntity(param_1,pcVar6->killCamLookAtEntity), (pcVar7->flags & 1) != 0)) {
-    if ((pcVar7->pose).eType != '\x01') {
+  if ((pcVar4->killCamLookAtEntity != 0x7ff) &&
+     (pose = CG_GetEntity(localClientNum,pcVar4->killCamLookAtEntity), (pose->flags & 1) != 0)) {
+    if ((pose->pose).eType != '\x01') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x8a,
                          ASSERT_TYPE_ASSERT,"( centTarget->pose.eType ) == ( ET_PLAYER )",
                          "%s == %s\n\t%i, %i");
     }
-    pvVar1 = &pcVar6->killCamLookAt;
-    CG_GetPoseOrigin(&pcVar7->pose,pvVar1);
-    pdVar4 = DVARFLT_cg_killcamEntityLookAtOffset;
+    outOrigin = &pcVar4->killCamLookAt;
+    CG_GetPoseOrigin(&pose->pose,outOrigin);
+    pdVar2 = DVARFLT_cg_killcamEntityLookAtOffset;
     if (DVARFLT_cg_killcamEntityLookAtOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_killcamEntityLookAtOffset);
-    fVar9 = (pdVar4->current).value;
-    if (pcVar7 == (centity_t *)0xfffffffffffffe70) {
+    fVar6 = (pdVar2->current).value;
+    if (pose == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    eVar2 = (pcVar7->nextState).eType;
-    if (((eVar2 - ET_PLAYER & 0xffed) == 0) && (eVar2 != ET_ITEM)) {
+    eVar1 = (pose->nextState).eType;
+    if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
       if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -428,36 +429,36 @@ void __cdecl CG_KillCam_CacheKillCamLookAtEntityOrigin(LocalClientNum_t param_1)
                            "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                           );
       }
-      if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+      if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+      if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                            ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                            "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                           );
       }
-      uVar3 = pcVar6->killCamLookAtEntity;
+      characterIndex = pcVar4->killCamLookAtEntity;
       this = (CgGlobalsSP *)
              CG_GetLocalClientGlobals
-                       (CgStatic::ms_cgameStaticsArray[(int)param_1]->m_localClientNum);
+                       (CgStatic::ms_cgameStaticsArray[(int)localClientNum]->m_localClientNum);
       if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      cVar5 = (**(code **)(*(longlong *)this + 0x50))(this);
-      if (cVar5 == '\0') {
-        pcVar8 = CgGlobalsSP::GetCharacterInfo(this,uVar3);
+      cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
+      if (cVar3 == '\0') {
+        pcVar5 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
       }
       else {
-        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar3)
-        {
+        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+            characterIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0xc,ASSERT_TYPE_ASSERT,
@@ -466,22 +467,22 @@ void __cdecl CG_KillCam_CacheKillCamLookAtEntityOrigin(LocalClientNum_t param_1)
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar8 = (characterInfo_t *)
-                 ((longlong)(int)uVar3 * 0x39c8 +
+        pcVar5 = (characterInfo_t *)
+                 ((longlong)(int)characterIndex * 0x39c8 +
                  *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar8 == (characterInfo_t *)0x0) {
+      if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x93,
                            ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
-      AngleVectors(&pcVar8->playerAnglesWorld,(vec3_t *)0x0,(vec3_t *)0x0,&local_58);
-      pvVar1->v[0] = fVar9 * local_58.v[0] + pvVar1->v[0];
-      (pcVar6->killCamLookAt).v[1] = fVar9 * local_58.v[1] + (pcVar6->killCamLookAt).v[1];
-      (pcVar6->killCamLookAt).v[2] = fVar9 * local_58.v[2] + (pcVar6->killCamLookAt).v[2];
+      AngleVectors(&pcVar5->playerAnglesWorld,(vec3_t *)0x0,(vec3_t *)0x0,&local_58);
+      outOrigin->v[0] = fVar6 * local_58.v[0] + outOrigin->v[0];
+      (pcVar4->killCamLookAt).v[1] = fVar6 * local_58.v[1] + (pcVar4->killCamLookAt).v[1];
+      (pcVar4->killCamLookAt).v[2] = fVar6 * local_58.v[2] + (pcVar4->killCamLookAt).v[2];
     }
     else {
-      (pcVar6->killCamLookAt).v[2] = fVar9 + (pcVar6->killCamLookAt).v[2];
+      (pcVar4->killCamLookAt).v[2] = fVar6 + (pcVar4->killCamLookAt).v[2];
     }
   }
   return;
@@ -495,21 +496,20 @@ void __cdecl CG_KillCam_CacheKillCamLookAtEntityOrigin(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_IsRemoteTurret(centity_t *param_1)
+bool __cdecl CG_IsRemoteTurret(centity_t *cent)
 
 {
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_local.h",0x8d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_local.h",0x8e,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (((param_1->pose).eType == '\v') && ((param_1->pose).field20_0xa0.turret.remoteTurret != false)
-     ) {
+  if (((cent->pose).eType == '\v') && ((cent->pose).field20_0xa0.turret.remoteTurret != false)) {
     return true;
   }
   return false;
@@ -543,12 +543,13 @@ bool __cdecl CG_IsRemoteTurret(centity_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_GetPlayerKillCamEntityLookAt(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl
+CG_KillCam_GetPlayerKillCamEntityLookAt(LocalClientNum_t localClientNum,vec3_t *outLookAtPos)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0xa5,
@@ -559,9 +560,9 @@ void __cdecl CG_KillCam_GetPlayerKillCamEntityLookAt(LocalClientNum_t param_1,ve
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  param_2->v[0] = (pcVar1->killCamLookAt).v[0];
-  param_2->v[1] = (pcVar1->killCamLookAt).v[1];
-  param_2->v[2] = (pcVar1->killCamLookAt).v[2];
+  outLookAtPos->v[0] = (pcVar1->killCamLookAt).v[0];
+  outLookAtPos->v[1] = (pcVar1->killCamLookAt).v[1];
+  outLookAtPos->v[2] = (pcVar1->killCamLookAt).v[2];
   return;
 }
 
@@ -572,29 +573,28 @@ void __cdecl CG_KillCam_GetPlayerKillCamEntityLookAt(LocalClientNum_t param_1,ve
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __cdecl
-CG_KillCam_LookAtBothPoints
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4)
+CG_KillCam_LookAtBothPoints(vec3_t *point1,vec3_t *point2,vec3_t *campos,tmat33_t<vec3_t> *lookaxis)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *v1;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  undefined1 auVar6 [16];
+  undefined1 auVar5 [16];
+  float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
+  undefined1 auVar8 [16];
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  undefined4 uVar14;
-  undefined1 auVar15 [16];
+  undefined4 uVar13;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
   undefined1 auStackY_138 [32];
   float local_e0;
   float fStack_dc;
@@ -604,125 +604,125 @@ CG_KillCam_LookAtBothPoints
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_138;
-  auVar16 = ZEXT464(0x3f800000);
-  auVar19 = ZEXT464(0x80000000);
-  fVar12 = param_1->v[0] - param_3->v[0];
-  fVar11 = param_1->v[1] - param_3->v[1];
-  fVar2 = param_1->v[2] - param_3->v[2];
-  auVar9 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar12 * fVar12 + fVar2 * fVar2));
-  auVar17 = ZEXT1664(auVar9);
-  auVar18 = auVar19._0_16_;
-  auVar6 = vcmpss_avx(auVar9,auVar18,2);
-  auVar15 = auVar16._0_16_;
-  auVar6 = vblendvps_avx(auVar9,auVar15,auVar6);
-  fVar7 = 1.0 / auVar6._0_4_;
-  fVar12 = fVar12 * fVar7;
-  fVar3 = param_2->v[0] - param_3->v[0];
-  fVar11 = fVar11 * fVar7;
+  auVar15 = ZEXT464(0x3f800000);
+  auVar18 = ZEXT464(0x80000000);
+  fVar11 = point1->v[0] - campos->v[0];
+  fVar10 = point1->v[1] - campos->v[1];
+  fVar1 = point1->v[2] - campos->v[2];
+  auVar8 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar11 * fVar11 + fVar1 * fVar1));
+  auVar16 = ZEXT1664(auVar8);
+  auVar17 = auVar18._0_16_;
+  auVar5 = vcmpss_avx(auVar8,auVar17,2);
+  auVar14 = auVar15._0_16_;
+  auVar5 = vblendvps_avx(auVar8,auVar14,auVar5);
+  fVar6 = 1.0 / auVar5._0_4_;
+  fVar11 = fVar11 * fVar6;
+  fVar2 = point2->v[0] - campos->v[0];
+  fVar10 = fVar10 * fVar6;
+  fVar1 = fVar1 * fVar6;
+  fVar3 = point2->v[2] - campos->v[2];
+  fVar4 = point2->v[1] - campos->v[1];
+  auVar8 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar2 * fVar2 + fVar3 * fVar3));
+  auVar5 = vcmpss_avx(auVar8,auVar17,2);
+  auVar5 = vblendvps_avx(auVar8,auVar14,auVar5);
+  fVar7 = 1.0 / auVar5._0_4_;
+  fVar4 = fVar4 * fVar7;
+  fVar6 = fVar4 + fVar10;
   fVar2 = fVar2 * fVar7;
-  fVar4 = param_2->v[2] - param_3->v[2];
-  fVar5 = param_2->v[1] - param_3->v[1];
-  auVar9 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar3 * fVar3 + fVar4 * fVar4));
-  auVar6 = vcmpss_avx(auVar9,auVar18,2);
-  auVar6 = vblendvps_avx(auVar9,auVar15,auVar6);
-  fVar8 = 1.0 / auVar6._0_4_;
-  fVar5 = fVar5 * fVar8;
-  fVar7 = fVar5 + fVar11;
-  fVar3 = fVar3 * fVar8;
-  fVar4 = fVar4 * fVar8;
-  fVar8 = fVar4 + fVar2;
-  fVar13 = fVar3 + fVar12;
-  auVar9 = ZEXT416((uint)SQRT((fVar7 * fVar7 + fVar13 * fVar13 + fVar8 * fVar8) * 0.25));
-  auVar6 = vcmpss_avx(auVar9,auVar18,2);
-  auVar6 = vblendvps_avx(auVar9,auVar15,auVar6);
-  fVar10 = 1.0 / auVar6._0_4_;
-  local_e0 = fVar13 * 0.5 * fVar10;
-  fStack_dc = fVar7 * 0.5 * fVar10;
-  local_d8 = fVar10 * fVar8 * 0.5;
-  fVar7 = fStack_dc * fVar11 + local_e0 * fVar12 + (float)local_d8 * fVar2;
-  fVar8 = fStack_dc;
-  uVar14 = local_e0;
-  local_d0.v[0] = fVar12;
-  local_d0.v[1] = fVar11;
-  local_d0.v[2] = fVar2;
-  if (fVar7 < 0.9848078) {
-    if (0.8660254 <= fVar7) {
-      fVar8 = fVar11 * fVar4 - fVar2 * fVar5;
-      fVar13 = fVar3 * fVar2 - fVar12 * fVar4;
-      fVar12 = fVar12 * fVar5 - fVar3 * fVar11;
-      auVar9 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar8 * fVar8 + fVar12 * fVar12));
-      auVar6 = vcmpss_avx(auVar9,auVar18,2);
-      auVar6 = vblendvps_avx(auVar9,auVar15,auVar6);
-      fVar11 = 1.0 / auVar6._0_4_;
-      local_c0.v[0] = fVar8 * fVar11;
-      local_c0.v[2] = fVar12 * fVar11;
-      local_c0.v[1] = fVar13 * fVar11;
+  fVar3 = fVar3 * fVar7;
+  fVar7 = fVar3 + fVar1;
+  fVar12 = fVar2 + fVar11;
+  auVar8 = ZEXT416((uint)SQRT((fVar6 * fVar6 + fVar12 * fVar12 + fVar7 * fVar7) * 0.25));
+  auVar5 = vcmpss_avx(auVar8,auVar17,2);
+  auVar5 = vblendvps_avx(auVar8,auVar14,auVar5);
+  fVar9 = 1.0 / auVar5._0_4_;
+  local_e0 = fVar12 * 0.5 * fVar9;
+  fStack_dc = fVar6 * 0.5 * fVar9;
+  local_d8 = fVar9 * fVar7 * 0.5;
+  fVar6 = fStack_dc * fVar10 + local_e0 * fVar11 + (float)local_d8 * fVar1;
+  fVar7 = fStack_dc;
+  uVar13 = local_e0;
+  local_d0.v[0] = fVar11;
+  local_d0.v[1] = fVar10;
+  local_d0.v[2] = fVar1;
+  if (fVar6 < 0.9848078) {
+    if (0.8660254 <= fVar6) {
+      fVar7 = fVar10 * fVar3 - fVar1 * fVar4;
+      fVar12 = fVar2 * fVar1 - fVar11 * fVar3;
+      fVar11 = fVar11 * fVar4 - fVar2 * fVar10;
+      auVar8 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar7 * fVar7 + fVar11 * fVar11));
+      auVar5 = vcmpss_avx(auVar8,auVar17,2);
+      auVar5 = vblendvps_avx(auVar8,auVar14,auVar5);
+      fVar10 = 1.0 / auVar5._0_4_;
+      local_c0.v[0] = fVar7 * fVar10;
+      local_c0.v[2] = fVar11 * fVar10;
+      local_c0.v[1] = fVar12 * fVar10;
       RotatePointAroundVector((vec3_t *)&local_e0,&local_c0,&local_d0,10.0);
-      auVar18 = auVar19._0_16_;
-      fVar7 = (fVar7 - 0.9848078) * -8.418756;
-      fVar12 = local_e0 + (local_d0.v[0] - local_e0) * fVar7;
-      fVar11 = fStack_dc + (local_d0.v[1] - fStack_dc) * fVar7;
-      fVar2 = (float)local_d8 + (local_d0.v[2] - (float)local_d8) * fVar7;
+      auVar17 = auVar18._0_16_;
+      fVar6 = (fVar6 - 0.9848078) * -8.418756;
+      fVar11 = local_e0 + (local_d0.v[0] - local_e0) * fVar6;
+      fVar10 = fStack_dc + (local_d0.v[1] - fStack_dc) * fVar6;
+      fVar1 = (float)local_d8 + (local_d0.v[2] - (float)local_d8) * fVar6;
     }
-    fStack_dc = fVar11;
-    local_e0 = fVar12;
-    fVar8 = fVar11;
-    uVar14 = fVar12;
-    local_d8 = fVar2;
+    fStack_dc = fVar10;
+    local_e0 = fVar11;
+    fVar7 = fVar10;
+    uVar13 = fVar11;
+    local_d8 = fVar1;
   }
   if ((float)local_d8 < -0.95) {
     if (-0.98 <= (float)local_d8) {
-      fVar7 = ((float)local_d8 - -0.98) * 33.333298;
-      fVar8 = (fVar8 - local_d0.v[1]) * fVar7 + local_d0.v[1];
-      local_d8 = ((float)local_d8 - local_d0.v[2]) * fVar7 + local_d0.v[2];
-      uVar14 = ((float)uVar14 - local_d0.v[0]) * fVar7 + local_d0.v[0];
-      fStack_dc = fVar8;
-      local_e0 = (float)uVar14;
+      fVar6 = ((float)local_d8 - -0.98) * 33.333298;
+      fVar7 = (fVar7 - local_d0.v[1]) * fVar6 + local_d0.v[1];
+      local_d8 = ((float)local_d8 - local_d0.v[2]) * fVar6 + local_d0.v[2];
+      uVar13 = ((float)uVar13 - local_d0.v[0]) * fVar6 + local_d0.v[0];
+      fStack_dc = fVar7;
+      local_e0 = (float)uVar13;
     }
     else {
       _local_e0 = CONCAT44(local_d0.v[1],local_d0.v[0]);
-      auVar6._8_8_ = 0;
-      auVar6._0_8_ = _local_e0;
+      auVar5._8_8_ = 0;
+      auVar5._0_8_ = _local_e0;
       local_d8 = local_d0.v[2];
-      auVar6 = vshufps_avx(auVar6,auVar6,0x55);
-      fVar8 = auVar6._0_4_;
-      uVar14 = local_d0.v[0];
+      auVar5 = vshufps_avx(auVar5,auVar5,0x55);
+      fVar7 = auVar5._0_4_;
+      uVar13 = local_d0.v[0];
     }
   }
-  auVar9 = ZEXT416((uint)SQRT(fVar8 * fVar8 + (float)uVar14 * (float)uVar14 +
+  auVar8 = ZEXT416((uint)SQRT(fVar7 * fVar7 + (float)uVar13 * (float)uVar13 +
                               (float)local_d8 * (float)local_d8));
-  auVar6 = vcmpss_avx(auVar9,auVar18,2);
-  auVar6 = vblendvps_avx(auVar9,auVar16._0_16_,auVar6);
-  fVar12 = auVar16._0_4_;
-  fVar7 = fVar12 / auVar6._0_4_;
-  (param_4->_s_1).row0.v[2] = (float)local_d8 * fVar7;
-  fVar13 = -(fVar8 * fVar7);
-  pvVar1 = param_4->m + 1;
-  (param_4->_s_1).row0.v[1] = fVar8 * fVar7;
-  fVar7 = (float)uVar14 * fVar7;
-  *(float *)param_4 = fVar7;
-  pvVar1->v[0] = fVar13;
-  (param_4->_s_1).row1.v[1] = fVar7;
-  (param_4->_s_1).row1.v[2] = 0.0;
-  fVar8 = 0.0;
-  if ((fVar13 == 0.0) && ((param_4->_s_1).row1.v[1] == 0.0)) {
-    pvVar1->v[0] = 1.0;
-    fVar7 = (param_4->_s_1).row1.v[1];
-    fVar8 = (param_4->_s_1).row1.v[2];
-    fVar13 = fVar12;
+  auVar5 = vcmpss_avx(auVar8,auVar17,2);
+  auVar5 = vblendvps_avx(auVar8,auVar15._0_16_,auVar5);
+  fVar11 = auVar15._0_4_;
+  fVar6 = fVar11 / auVar5._0_4_;
+  (lookaxis->_s_1).row0.v[2] = (float)local_d8 * fVar6;
+  fVar12 = -(fVar7 * fVar6);
+  v1 = lookaxis->m + 1;
+  (lookaxis->_s_1).row0.v[1] = fVar7 * fVar6;
+  fVar6 = (float)uVar13 * fVar6;
+  *(float *)lookaxis = fVar6;
+  v1->v[0] = fVar12;
+  (lookaxis->_s_1).row1.v[1] = fVar6;
+  (lookaxis->_s_1).row1.v[2] = 0.0;
+  fVar7 = 0.0;
+  if ((fVar12 == 0.0) && ((lookaxis->_s_1).row1.v[1] == 0.0)) {
+    v1->v[0] = 1.0;
+    fVar6 = (lookaxis->_s_1).row1.v[1];
+    fVar7 = (lookaxis->_s_1).row1.v[2];
+    fVar12 = fVar11;
   }
-  auVar9 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar13 * fVar13 + fVar8 * fVar8));
-  auVar6 = vcmpss_avx(auVar9,auVar18,2);
-  auVar6 = vblendvps_avx(auVar9,auVar16._0_16_,auVar6);
-  fVar12 = fVar12 / auVar6._0_4_;
-  pvVar1->v[0] = fVar12 * fVar13;
-  (param_4->_s_1).row1.v[1] = fVar12 * (param_4->_s_1).row1.v[1];
-  (param_4->_s_1).row1.v[2] = fVar12 * (param_4->_s_1).row1.v[2];
-  Vec3Cross(param_4->m,pvVar1,param_4->m + 2);
-  if (ABS((param_4->m[2].v[0] * param_4->m[2].v[0] +
-           (param_4->_s_1).row2.v[1] * (param_4->_s_1).row2.v[1] +
-          (param_4->_s_1).row2.v[2] * (param_4->_s_1).row2.v[2]) - auVar16._0_4_) < 0.002) {
-    return auVar17._0_4_;
+  auVar8 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar12 * fVar12 + fVar7 * fVar7));
+  auVar5 = vcmpss_avx(auVar8,auVar17,2);
+  auVar5 = vblendvps_avx(auVar8,auVar15._0_16_,auVar5);
+  fVar11 = fVar11 / auVar5._0_4_;
+  v1->v[0] = fVar11 * fVar12;
+  (lookaxis->_s_1).row1.v[1] = fVar11 * (lookaxis->_s_1).row1.v[1];
+  (lookaxis->_s_1).row1.v[2] = fVar11 * (lookaxis->_s_1).row1.v[2];
+  Vec3Cross(lookaxis->m,v1,lookaxis->m + 2);
+  if (ABS((lookaxis->m[2].v[0] * lookaxis->m[2].v[0] +
+           (lookaxis->_s_1).row2.v[1] * (lookaxis->_s_1).row2.v[1] +
+          (lookaxis->_s_1).row2.v[2] * (lookaxis->_s_1).row2.v[2]) - auVar15._0_4_) < 0.002) {
+    return auVar16._0_4_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0xef,
@@ -761,7 +761,9 @@ CG_KillCam_LookAtBothPoints
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_UpdateHelicopterKillCam(KillCamEntityType param_1,LocalClientNum_t param_2)
+void __cdecl
+CG_KillCam_UpdateHelicopterKillCam
+          (KillCamEntityType killCamEntityType,LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -786,7 +788,7 @@ void __cdecl CG_KillCam_UpdateHelicopterKillCam(KillCamEntityType param_1,LocalC
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_158;
-  pcVar3 = CG_GetLocalClientGlobals(param_2);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x105,
@@ -797,7 +799,7 @@ void __cdecl CG_KillCam_UpdateHelicopterKillCam(KillCamEntityType param_1,LocalC
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_2);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar4->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x571,
@@ -811,7 +813,7 @@ void __cdecl CG_KillCam_UpdateHelicopterKillCam(KillCamEntityType param_1,LocalC
   fVar5 = (pcVar4->killCamEntityOrg).v[0];
   fVar10 = (pcVar4->killCamEntityOrg).v[1];
   fVar9 = (pcVar4->killCamEntityOrg).v[2];
-  CG_KillCam_GetPlayerKillCamEntityLookAt(param_2,&local_e8);
+  CG_KillCam_GetPlayerKillCamEntityLookAt(localClientNum,&local_e8);
   local_e8.v[2] = local_e8.v[2] + -100.0;
   auVar11 = ZEXT464(0x3f800000);
   fVar8 = (pcVar3->killCamHelicopterOffset).v[1];
@@ -865,7 +867,7 @@ void __cdecl CG_KillCam_UpdateHelicopterKillCam(KillCamEntityType param_1,LocalC
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_heliKillCamFov);
-  CG_View_UpdateFov(param_2,(pdVar2->current).value);
+  CG_View_UpdateFov(localClientNum,(pdVar2->current).value);
   return;
 }
 
@@ -914,7 +916,7 @@ void __cdecl CG_KillCam_UpdateHelicopterKillCam(KillCamEntityType param_1,LocalC
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_KillCam_UpdateTurretKillCam(LocalClientNum_t param_1)
+void __cdecl CG_KillCam_UpdateTurretKillCam(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
@@ -922,13 +924,13 @@ void __cdecl CG_KillCam_UpdateTurretKillCam(LocalClientNum_t param_1)
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
+  cg_t *cgameGlob;
   cg_t *pcVar6;
-  cg_t *pcVar7;
-  centity_t *pcVar8;
-  DObjAnimMat *pDVar9;
-  uint uVar10;
-  DObj *pDVar11;
-  float fVar12;
+  centity_t *cent;
+  DObjAnimMat *pDVar7;
+  uint uVar8;
+  DObj *obj;
+  float fVar9;
   undefined1 auStackY_158 [32];
   byte local_f8 [4];
   int local_f4;
@@ -941,37 +943,37 @@ void __cdecl CG_KillCam_UpdateTurretKillCam(LocalClientNum_t param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar6->inKillCam == 0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if (pcVar6->killCamEntityType == KC_NO_ENTITY) {
+  if (cgameGlob->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar7->inKillCam == 0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar6->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x571,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if (pcVar7->killCamEntityType == KC_NO_ENTITY) {
+  if (pcVar6->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  local_f0.v[0] = (pcVar7->killCamEntityOrg).v[0];
-  local_f0.v[1] = (pcVar7->killCamEntityOrg).v[1];
-  local_f0.v[2] = (pcVar7->killCamEntityOrg).v[2];
-  local_e0.v[0] = (pcVar7->killCamEntityAngles).v[0];
-  local_e0.v[1] = (pcVar7->killCamEntityAngles).v[1];
-  local_e0.v[2] = (pcVar7->killCamEntityAngles).v[2];
-  pcVar8 = CG_GetEntity(param_1,pcVar6->killCamEntity);
-  if ((pcVar8->flags & 1) != 0) {
-    bVar4 = CG_IsRemoteTurret(pcVar8);
+  local_f0.v[0] = (pcVar6->killCamEntityOrg).v[0];
+  local_f0.v[1] = (pcVar6->killCamEntityOrg).v[1];
+  local_f0.v[2] = (pcVar6->killCamEntityOrg).v[2];
+  local_e0.v[0] = (pcVar6->killCamEntityAngles).v[0];
+  local_e0.v[1] = (pcVar6->killCamEntityAngles).v[1];
+  local_e0.v[2] = (pcVar6->killCamEntityAngles).v[2];
+  cent = CG_GetEntity(localClientNum,cgameGlob->killCamEntity);
+  if ((cent->flags & 1) != 0) {
+    bVar4 = CG_IsRemoteTurret(cent);
     if (bVar4) {
       bVar4 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
       if (!bVar4) {
@@ -981,37 +983,37 @@ void __cdecl CG_KillCam_UpdateTurretKillCam(LocalClientNum_t param_1)
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TURRET_REMOTE_CONTROL ))"
                            ,"%s");
       }
-      local_e0.v[1] = (pcVar8->pose).field20_0xa0.actor.roll;
-      local_e0.v[0] = (pcVar8->pose).field20_0xa0.actor.pitch;
+      local_e0.v[1] = (cent->pose).field20_0xa0.actor.roll;
+      local_e0.v[0] = (cent->pose).field20_0xa0.actor.pitch;
       local_e0.v[2] = 0.0;
     }
     else {
-      local_e0.v[0] = local_e0.v[0] + (pcVar8->pose).field20_0xa0.actor.pitch;
-      local_e0.v[1] = local_e0.v[1] + (pcVar8->pose).field20_0xa0.actor.roll;
+      local_e0.v[0] = local_e0.v[0] + (cent->pose).field20_0xa0.actor.pitch;
+      local_e0.v[1] = local_e0.v[1] + (cent->pose).field20_0xa0.actor.roll;
     }
-    uVar10 = (uint)(pcVar8->nextState).number;
-    if (0x9e4 < uVar10) {
+    uVar8 = (uint)(cent->nextState).number;
+    if (0x9e4 < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar10 = uVar10 + param_1 * 0x9e5;
-    if (0x13c9 < uVar10) {
+    uVar8 = uVar8 + localClientNum * 0x9e5;
+    if (0x13c9 < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar1 = clientObjMap[(int)uVar10];
+    sVar1 = clientObjMap[(int)uVar8];
     if (sVar1 != 0) {
       if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1020,21 +1022,21 @@ void __cdecl CG_KillCam_UpdateTurretKillCam(LocalClientNum_t param_1)
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar11 = (DObj *)(s_objBuf + (uint)(int)sVar1);
-      if (pDVar11 != (DObj *)0x0) {
+      obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
+      if (obj != (DObj *)0x0) {
         if (g_activeRefDef == (refdef_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x75,
                              ASSERT_TYPE_ASSERT,"(g_activeRefDef)","%s");
         }
         local_f8[0] = 0xfe;
-        iVar5 = DObjGetBoneIndexInternal(pDVar11,scr_const.tag_weapon,local_f8,&local_f4);
+        iVar5 = DObjGetBoneIndexInternal(obj,scr_const.tag_weapon,local_f8,&local_f4);
         if ((iVar5 != 0) &&
-           (pDVar9 = CG_DObjGetLocalBoneMatrix(&pcVar8->pose,pDVar11,(uint)local_f8[0]),
-           pDVar9 != (DObjAnimMat *)0x0)) {
-          local_f0.v[0] = (pDVar9->trans).v[0] + (g_activeRefDef->viewOffset).v[0];
-          local_f0.v[2] = (pDVar9->trans).v[2] + (g_activeRefDef->viewOffset).v[2];
-          local_f0.v[1] = (pDVar9->trans).v[1] + (g_activeRefDef->viewOffset).v[1];
+           (pDVar7 = CG_DObjGetLocalBoneMatrix(&cent->pose,obj,(uint)local_f8[0]),
+           pDVar7 != (DObjAnimMat *)0x0)) {
+          local_f0.v[0] = (pDVar7->trans).v[0] + (g_activeRefDef->viewOffset).v[0];
+          local_f0.v[2] = (pDVar7->trans).v[2] + (g_activeRefDef->viewOffset).v[2];
+          local_f0.v[1] = (pDVar7->trans).v[1] + (g_activeRefDef->viewOffset).v[1];
           goto LAB_141ebd18e;
         }
       }
@@ -1043,7 +1045,7 @@ void __cdecl CG_KillCam_UpdateTurretKillCam(LocalClientNum_t param_1)
   }
 LAB_141ebd18e:
   AngleVectors(&local_e0,&local_c0,(vec3_t *)0x0,local_b0);
-  if (((pcVar8->flags & 1) == 0) || (bVar4 = CG_IsRemoteTurret(pcVar8), !bVar4)) {
+  if (((cent->flags & 1) == 0) || (bVar4 = CG_IsRemoteTurret(cent), !bVar4)) {
     pdVar2 = DVARFLT_cg_turretKillCamBackDist;
     if (DVARFLT_cg_turretKillCamBackDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1052,20 +1054,20 @@ LAB_141ebd18e:
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_turretKillCamBackDist);
     pdVar3 = DVARFLT_cg_turretKillCamUpDist;
-    fVar12 = -(pdVar2->current).value;
-    local_f0.v[0] = fVar12 * local_c0.v[0] + local_f0.v[0];
-    local_f0.v[1] = fVar12 * local_c0.v[1] + local_f0.v[1];
-    local_f0.v[2] = fVar12 * local_c0.v[2] + local_f0.v[2];
+    fVar9 = -(pdVar2->current).value;
+    local_f0.v[0] = fVar9 * local_c0.v[0] + local_f0.v[0];
+    local_f0.v[1] = fVar9 * local_c0.v[1] + local_f0.v[1];
+    local_f0.v[2] = fVar9 * local_c0.v[2] + local_f0.v[2];
     if (DVARFLT_cg_turretKillCamUpDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_turretKillCamUpDist);
-    fVar12 = (pdVar3->current).value;
-    local_f0.v[0] = fVar12 * (float)local_b0[0]._0_4_ + local_f0.v[0];
-    local_f0.v[1] = fVar12 * (float)local_b0[0]._4_4_ + local_f0.v[1];
-    local_f0.v[2] = fVar12 * (float)local_b0[0]._8_4_ + local_f0.v[2];
+    fVar9 = (pdVar3->current).value;
+    local_f0.v[0] = fVar9 * (float)local_b0[0]._0_4_ + local_f0.v[0];
+    local_f0.v[1] = fVar9 * (float)local_b0[0]._4_4_ + local_f0.v[1];
+    local_f0.v[2] = fVar9 * (float)local_b0[0]._8_4_ + local_f0.v[2];
   }
   else {
     bVar4 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
@@ -1084,37 +1086,37 @@ LAB_141ebd18e:
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_turretRemoteKillCamBackDist);
     pdVar3 = DVARFLT_cg_turretRemoteKillCamUpDist;
-    fVar12 = -(pdVar2->current).value;
-    local_d0.v[0] = fVar12 * local_c0.v[0] + local_f0.v[0];
-    local_d0.v[1] = fVar12 * local_c0.v[1] + local_f0.v[1];
-    local_d0.v[2] = fVar12 * local_c0.v[2] + local_f0.v[2];
+    fVar9 = -(pdVar2->current).value;
+    local_d0.v[0] = fVar9 * local_c0.v[0] + local_f0.v[0];
+    local_d0.v[1] = fVar9 * local_c0.v[1] + local_f0.v[1];
+    local_d0.v[2] = fVar9 * local_c0.v[2] + local_f0.v[2];
     if (DVARFLT_cg_turretRemoteKillCamUpDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_turretRemoteKillCamUpDist);
-    fVar12 = (pdVar3->current).value;
-    local_d0.v[0] = fVar12 * (float)local_b0[0]._0_4_ + local_d0.v[0];
-    local_d0.v[1] = fVar12 * (float)local_b0[0]._4_4_ + local_d0.v[1];
-    local_d0.v[2] = fVar12 * (float)local_b0[0]._8_4_ + local_d0.v[2];
+    fVar9 = (pdVar3->current).value;
+    local_d0.v[0] = fVar9 * (float)local_b0[0]._0_4_ + local_d0.v[0];
+    local_d0.v[1] = fVar9 * (float)local_b0[0]._4_4_ + local_d0.v[1];
+    local_d0.v[2] = fVar9 * (float)local_b0[0]._8_4_ + local_d0.v[2];
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_98,&local_f0,&local_d0,
-               &bounds_origin,pcVar6->killCamEntity,0,0x31,0,(uchar *)0x0,All);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_98,&local_f0,&local_d0,
+               &bounds_origin,cgameGlob->killCamEntity,0,0x31,0,(uchar *)0x0,All);
     local_f0.v[0] = (local_d0.v[0] - local_f0.v[0]) * local_98.fraction + local_f0.v[0];
     local_f0.v[1] = (local_d0.v[1] - local_f0.v[1]) * local_98.fraction + local_f0.v[1];
     local_f0.v[2] = (local_d0.v[2] - local_f0.v[2]) * local_98.fraction + local_f0.v[2];
   }
-  RefdefView_SetOrg(&(pcVar6->refdef).view,&local_f0);
-  (pcVar6->refdefViewAngles).v[0] = local_e0.v[0];
-  (pcVar6->refdefViewAngles).v[1] = local_e0.v[1];
-  (pcVar6->refdefViewAngles).v[2] = local_e0.v[2];
-  AnglesToAxis(&local_e0,&(pcVar6->refdef).view.axis);
-  CG_ShakeCamera(param_1);
-  CG_PerturbCamera(pcVar6);
+  RefdefView_SetOrg(&(cgameGlob->refdef).view,&local_f0);
+  (cgameGlob->refdefViewAngles).v[0] = local_e0.v[0];
+  (cgameGlob->refdefViewAngles).v[1] = local_e0.v[1];
+  (cgameGlob->refdefViewAngles).v[2] = local_e0.v[2];
+  AnglesToAxis(&local_e0,&(cgameGlob->refdef).view.axis);
+  CG_ShakeCamera(localClientNum);
+  CG_PerturbCamera(cgameGlob);
   pdVar2 = DVARFLT_cg_turretKillCamFov;
-  if ((((pcVar8->flags & 1) != 0) &&
-      (bVar4 = CG_IsRemoteTurret(pcVar8), pdVar2 = DVARFLT_cg_turretKillCamFov, bVar4)) &&
+  if ((((cent->flags & 1) != 0) &&
+      (bVar4 = CG_IsRemoteTurret(cent), pdVar2 = DVARFLT_cg_turretKillCamFov, bVar4)) &&
      (bVar4 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL),
      pdVar2 = DVARFLT_cg_turretRemoteKillCamFov, !bVar4)) {
                     /* WARNING: Subroutine does not return */
@@ -1125,7 +1127,7 @@ LAB_141ebd18e:
   }
   if (pdVar2 != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(pdVar2);
-    CG_View_UpdateFov(param_1,(pdVar2->current).value);
+    CG_View_UpdateFov(localClientNum,(pdVar2->current).value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1138,7 +1140,7 @@ LAB_141ebd18e:
 
 void __cdecl
 CG_KillCam_ComputeJavelinLookAtAxis
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4)
+          (vec3_t *origin,vec3_t *lookAt,vec3_t *right,tmat33_t<vec3_t> *axis)
 
 {
   undefined1 auVar1 [16];
@@ -1150,31 +1152,31 @@ CG_KillCam_ComputeJavelinLookAtAxis
   undefined1 auVar7 [64];
   
   auVar7 = ZEXT464(0x3f800000);
-  if (0.002 <= ABS((param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-                   param_3->v[2] * param_3->v[2]) - 1.0)) {
+  if (0.002 <= ABS((right->v[0] * right->v[0] + right->v[1] * right->v[1] +
+                   right->v[2] * right->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x19e,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( right ) )","(%g, %g, %g) len %g");
   }
-  fVar2 = param_2->v[0] - param_1->v[0];
-  *(float *)param_4 = fVar2;
-  fVar3 = param_2->v[1] - param_1->v[1];
-  (param_4->_s_1).row0.v[1] = fVar3;
-  fVar4 = param_2->v[2] - param_1->v[2];
+  fVar2 = lookAt->v[0] - origin->v[0];
+  *(float *)axis = fVar2;
+  fVar3 = lookAt->v[1] - origin->v[1];
+  (axis->_s_1).row0.v[1] = fVar3;
+  fVar4 = lookAt->v[2] - origin->v[2];
   auVar5 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4));
   auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar5,auVar7._0_16_,auVar1);
   fVar6 = 1.0 / auVar1._0_4_;
-  *(float *)param_4 = fVar2 * fVar6;
-  (param_4->_s_1).row0.v[2] = fVar4 * fVar6;
-  (param_4->_s_1).row0.v[1] = fVar3 * fVar6;
-  param_4->m[1].v[0] = -param_3->v[0];
-  (param_4->_s_1).row1.v[1] = -param_3->v[1];
-  (param_4->_s_1).row1.v[2] = -param_3->v[2];
-  Vec3Cross(param_4->m,param_4->m + 1,param_4->m + 2);
-  if (0.002 <= ABS((param_4->m[2].v[0] * param_4->m[2].v[0] +
-                    (param_4->_s_1).row2.v[1] * (param_4->_s_1).row2.v[1] +
-                   (param_4->_s_1).row2.v[2] * (param_4->_s_1).row2.v[2]) - auVar7._0_4_)) {
+  *(float *)axis = fVar2 * fVar6;
+  (axis->_s_1).row0.v[2] = fVar4 * fVar6;
+  (axis->_s_1).row0.v[1] = fVar3 * fVar6;
+  axis->m[1].v[0] = -right->v[0];
+  (axis->_s_1).row1.v[1] = -right->v[1];
+  (axis->_s_1).row1.v[2] = -right->v[2];
+  Vec3Cross(axis->m,axis->m + 1,axis->m + 2);
+  if (0.002 <= ABS((axis->m[2].v[0] * axis->m[2].v[0] +
+                    (axis->_s_1).row2.v[1] * (axis->_s_1).row2.v[1] +
+                   (axis->_s_1).row2.v[2] * (axis->_s_1).row2.v[2]) - auVar7._0_4_)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[2] ) )","(%g, %g, %g) len %g");
@@ -1220,7 +1222,8 @@ CG_KillCam_ComputeJavelinLookAtAxis
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEntityType param_2)
+void __cdecl
+CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t localClientNum,KillCamEntityType killCamEntityType)
 
 {
   tmat33_t<vec3_t> *ptVar1;
@@ -1228,9 +1231,11 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
   float fVar3;
   dvar_t *pdVar4;
   dvar_t *pdVar5;
+  cg_t *cgameGlob;
   cg_t *pcVar6;
-  cg_t *pcVar7;
-  centity_t *pcVar8;
+  centity_t *pcVar7;
+  float fVar8;
+  float max;
   float fVar9;
   float fVar10;
   float fVar11;
@@ -1239,8 +1244,6 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
   undefined1 auStackY_278 [32];
   vec3_t local_220;
   vec3_t local_210;
@@ -1260,69 +1263,69 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_278;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar6->inKillCam == 0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x1b8,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if (pcVar6->killCamEntityType == KC_NO_ENTITY) {
+  if (cgameGlob->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x1b9,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar7->inKillCam == 0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar6->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x571,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if (pcVar7->killCamEntityType == KC_NO_ENTITY) {
+  if (pcVar6->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  local_1f0.v[0] = (pcVar7->killCamEntityAngles).v[0];
-  fVar9 = (pcVar7->killCamEntityOrg).v[0];
-  fVar13 = (pcVar7->killCamEntityOrg).v[1];
-  fVar14 = (pcVar7->killCamEntityOrg).v[2];
-  local_1f0.v[1] = (pcVar7->killCamEntityAngles).v[1];
-  local_1f0.v[2] = (pcVar7->killCamEntityAngles).v[2];
-  local_200.v[0] = fVar9;
-  local_200.v[1] = fVar13;
-  local_200.v[2] = fVar14;
-  pcVar8 = CG_GetEntity(param_1,pcVar6->killCamEntity);
-  CG_KillCam_GetPlayerKillCamEntityLookAt(param_1,&local_1d0);
-  if (*(int *)&(pcVar8->nextState).lerp.pos == 6) {
+  local_1f0.v[0] = (pcVar6->killCamEntityAngles).v[0];
+  fVar8 = (pcVar6->killCamEntityOrg).v[0];
+  fVar11 = (pcVar6->killCamEntityOrg).v[1];
+  fVar12 = (pcVar6->killCamEntityOrg).v[2];
+  local_1f0.v[1] = (pcVar6->killCamEntityAngles).v[1];
+  local_1f0.v[2] = (pcVar6->killCamEntityAngles).v[2];
+  local_200.v[0] = fVar8;
+  local_200.v[1] = fVar11;
+  local_200.v[2] = fVar12;
+  pcVar7 = CG_GetEntity(localClientNum,cgameGlob->killCamEntity);
+  CG_KillCam_GetPlayerKillCamEntityLookAt(localClientNum,&local_1d0);
+  if (*(int *)&(pcVar7->nextState).lerp.pos == 6) {
     local_220.v[0] = local_200.v[0];
     local_220.v[1] = local_200.v[1];
     local_220.v[2] = local_200.v[2];
-    (pcVar6->refdefViewAngles).v[0] = local_1f0.v[0];
-    (pcVar6->refdefViewAngles).v[1] = local_1f0.v[1];
-    (pcVar6->refdefViewAngles).v[2] = local_1f0.v[2];
-    fVar9 = I_crandom();
-    (pcVar6->refdefViewAngles).v[0] = fVar9 * 5.0 + (pcVar6->refdefViewAngles).v[0];
-    fVar9 = I_crandom();
-    (pcVar6->refdefViewAngles).v[1] = fVar9 * 5.0 + (pcVar6->refdefViewAngles).v[1];
-    AnglesToAxis(&pcVar6->refdefViewAngles,&(pcVar6->refdef).view.axis);
+    (cgameGlob->refdefViewAngles).v[0] = local_1f0.v[0];
+    (cgameGlob->refdefViewAngles).v[1] = local_1f0.v[1];
+    (cgameGlob->refdefViewAngles).v[2] = local_1f0.v[2];
+    fVar8 = I_crandom();
+    (cgameGlob->refdefViewAngles).v[0] = fVar8 * 5.0 + (cgameGlob->refdefViewAngles).v[0];
+    fVar8 = I_crandom();
+    (cgameGlob->refdefViewAngles).v[1] = fVar8 * 5.0 + (cgameGlob->refdefViewAngles).v[1];
+    AnglesToAxis(&cgameGlob->refdefViewAngles,&(cgameGlob->refdef).view.axis);
   }
   else {
     AngleVectors(&local_1f0,&local_1e0,&local_1a0,&local_1c0);
-    AngleVectors(&pcVar6->killCamPrevEntityAngles,&local_1b0,(vec3_t *)0x0,(vec3_t *)0x0);
+    AngleVectors(&cgameGlob->killCamPrevEntityAngles,&local_1b0,(vec3_t *)0x0,(vec3_t *)0x0);
     pdVar5 = DVARFLT_cg_javelinKillCamPassTime;
-    fVar17 = local_1e0.v[0] * 0.0 + local_1e0.v[1] * 0.0 + local_1e0.v[2] * 1.0;
-    fVar11 = (float)(pcVar6->time - (pcVar8->nextState).lerp.u.anonymous.data[2]);
+    fVar15 = local_1e0.v[0] * 0.0 + local_1e0.v[1] * 0.0 + local_1e0.v[2] * 1.0;
+    fVar9 = (float)(cgameGlob->time - (pcVar7->nextState).lerp.u.anonymous.data[2]);
     if (DVARFLT_cg_javelinKillCamPassTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamPassTime);
-    auVar2 = vminss_avx(ZEXT416((uint)((fVar11 * 0.0062831854) / (pdVar5->current).value)),
+    auVar2 = vminss_avx(ZEXT416((uint)((fVar9 * 0.0062831854) / (pdVar5->current).value)),
                         ZEXT416(0x4096cbe4));
-    fVar11 = sinf(auVar2._0_4_);
+    fVar9 = sinf(auVar2._0_4_);
     pdVar5 = DVARFLT_cg_javelinKillCamUpDist;
-    fVar11 = -fVar11;
+    fVar9 = -fVar9;
     if (DVARFLT_cg_javelinKillCamUpDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1330,31 +1333,31 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamUpDist);
     pdVar4 = DVARFLT_cg_javelinKillCamPassDist;
-    fVar16 = fVar11 * (pdVar5->current).value;
-    fVar10 = 1.0;
-    fVar18 = fVar16 * local_1e0.v[0] + fVar9;
-    fVar15 = fVar16 * local_1e0.v[1] + fVar13;
-    fVar16 = fVar16 * local_1e0.v[2] + fVar14;
-    fVar11 = 1.0 - ABS(fVar11);
+    fVar14 = fVar9 * (pdVar5->current).value;
+    max = 1.0;
+    fVar16 = fVar14 * local_1e0.v[0] + fVar8;
+    fVar13 = fVar14 * local_1e0.v[1] + fVar11;
+    fVar14 = fVar14 * local_1e0.v[2] + fVar12;
+    fVar9 = 1.0 - ABS(fVar9);
     if (DVARFLT_cg_javelinKillCamPassDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamPassDist);
-    fVar11 = fVar11 * (pdVar4->current).value;
-    fVar18 = fVar18 + fVar11 * local_1c0.v[0];
-    fVar15 = fVar15 + fVar11 * local_1c0.v[1];
-    fVar16 = fVar16 + fVar11 * local_1c0.v[2];
-    local_210.v[0] = fVar18;
-    local_210.v[1] = fVar15;
-    local_210.v[2] = fVar16;
+    fVar9 = fVar9 * (pdVar4->current).value;
+    fVar16 = fVar16 + fVar9 * local_1c0.v[0];
+    fVar13 = fVar13 + fVar9 * local_1c0.v[1];
+    fVar14 = fVar14 + fVar9 * local_1c0.v[2];
+    local_210.v[0] = fVar16;
+    local_210.v[1] = fVar13;
+    local_210.v[2] = fVar14;
     CG_KillCam_ComputeJavelinLookAtAxis(&local_210,&local_200.xyz,&local_1a0,&local_160);
     pdVar5 = DVARFLT_cg_javelinKillCamUpDist;
-    fVar11 = 0.0;
-    if ((fVar17 <= 0.0) ||
-       (fVar17 < local_1b0.v[0] * 0.0 + local_1b0.v[1] * 0.0 + local_1b0.v[2] * 1.0)) {
-      if (param_2 == KC_REMOTE_MISSILE) {
+    fVar9 = 0.0;
+    if ((fVar15 <= 0.0) ||
+       (fVar15 < local_1b0.v[0] * 0.0 + local_1b0.v[1] * 0.0 + local_1b0.v[2] * 1.0)) {
+      if (killCamEntityType == KC_REMOTE_MISSILE) {
         if (DVARFLT_cg_javelinKillCamUpDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1363,10 +1366,10 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamUpDist);
         pdVar4 = DVARFLT_cg_javelinKillCamCloseZDist;
-        fVar17 = (pdVar5->current).value;
-        local_220.v[0] = fVar17 * 0.0 + fVar9;
-        local_220.v[1] = fVar17 * 0.0 + fVar13;
-        local_220.v[2] = fVar17 * 1.0 + fVar14;
+        fVar15 = (pdVar5->current).value;
+        local_220.v[0] = fVar15 * 0.0 + fVar8;
+        local_220.v[1] = fVar15 * 0.0 + fVar11;
+        local_220.v[2] = fVar15 * 1.0 + fVar12;
         if (DVARFLT_cg_javelinKillCamCloseZDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1376,13 +1379,13 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
         Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamCloseZDist);
         auVar2 = vmaxss_avx(ZEXT416((uint)(local_1d0.v[2] + (pdVar4->current).value)),
                             ZEXT416((uint)local_220.v[2]));
-        ptVar1 = &(pcVar6->refdef).view.axis;
+        ptVar1 = &(cgameGlob->refdef).view.axis;
         local_220.v[2] = (float)auVar2._0_4_;
         CG_KillCam_ComputeJavelinLookAtAxis(&local_220,&local_200.xyz,&local_1a0,ptVar1);
         LookAtAxisAndDistance(&local_220,&local_1d0,ptVar1);
       }
       else {
-        if (param_2 != KC_JAVELIN) {
+        if (killCamEntityType != KC_JAVELIN) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",
                              0x1f0,ASSERT_TYPE_ASSERT,"( killCamEntityType ) == ( KC_JAVELIN )",
@@ -1396,7 +1399,7 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamUpDist);
         pdVar4 = DVARFLT_cg_javelinKillCamDownDist;
-        fVar12 = (pdVar5->current).value;
+        fVar10 = (pdVar5->current).value;
         if (DVARFLT_cg_javelinKillCamDownDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1405,11 +1408,11 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamDownDist);
         pdVar5 = DVARFLT_cg_javelinKillCamCloseZDist;
-        fVar3 = (fVar17 + fVar10) * 0.5;
-        fVar12 = (fVar10 - fVar3) * (pdVar4->current).value + fVar3 * fVar12;
-        local_210.v[0] = fVar12 * 0.0 + fVar9;
-        local_210.v[1] = fVar12 * 0.0 + fVar13;
-        local_210.v[2] = fVar12 * 1.0 + fVar14;
+        fVar3 = (fVar15 + max) * 0.5;
+        fVar10 = (max - fVar3) * (pdVar4->current).value + fVar3 * fVar10;
+        local_210.v[0] = fVar10 * 0.0 + fVar8;
+        local_210.v[1] = fVar10 * 0.0 + fVar11;
+        local_210.v[2] = fVar10 * 1.0 + fVar12;
         if (DVARFLT_cg_javelinKillCamCloseZDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1429,12 +1432,12 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamLookLerpDist);
-        if (fVar11 < (pdVar5->current).value) {
-          fVar9 = I_fclamp(fVar10 - (fVar14 - local_1d0.v[2]) / (pdVar5->current).value,0.0,fVar10);
+        if (fVar9 < (pdVar5->current).value) {
+          fVar8 = I_fclamp(max - (fVar12 - local_1d0.v[2]) / (pdVar5->current).value,0.0,max);
           AxisToQuat(&local_138,&local_190);
           LookAtAxisAndDistance(&local_210,&local_1d0,&local_110);
           AxisToQuat(&local_110,&local_200);
-          QuatLerp(&local_190,&local_200,fVar9,&local_190);
+          QuatLerp(&local_190,&local_200,fVar8,&local_190);
         }
         pdVar5 = DVARFLT_cg_javelinKillCamPitchDownBlendFinish;
         if (DVARFLT_cg_javelinKillCamPitchDownBlendFinish == (dvar_t *)0x0) {
@@ -1444,24 +1447,24 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamPitchDownBlendFinish);
-        fVar9 = cosf((pdVar5->current).value * 0.017453292 + 1.5707964);
-        fVar9 = I_fclamp(fVar9,-1.0,fVar10);
-        if (fVar10 <= fVar9) {
+        fVar8 = cosf((pdVar5->current).value * 0.017453292 + 1.5707964);
+        fVar8 = I_fclamp(fVar8,-1.0,max);
+        if (max <= fVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",
                              0x212,ASSERT_TYPE_ASSERT,"( finishDownDot ) < ( 1.0f )",
                              "%s < %s\n\t%g, %g");
         }
-        if (1e-06 < fVar10 - fVar9) {
-          fVar10 = I_fclamp((fVar10 - fVar17) / (fVar10 - fVar9),0.0,fVar10);
+        if (1e-06 < max - fVar8) {
+          max = I_fclamp((max - fVar15) / (max - fVar8),0.0,max);
         }
-        fVar9 = ((fVar10 * 6.0 - 15.0) * fVar10 + 10.0) * fVar10 * fVar10 * fVar10;
-        local_220.v[0] = (local_210.v[0] - fVar18) * fVar9 + fVar18;
-        local_220.v[1] = (local_210.v[1] - fVar15) * fVar9 + fVar15;
-        local_220.v[2] = (local_210.v[2] - fVar16) * fVar9 + fVar16;
+        fVar8 = ((max * 6.0 - 15.0) * max + 10.0) * max * max * max;
+        local_220.v[0] = (local_210.v[0] - fVar16) * fVar8 + fVar16;
+        local_220.v[1] = (local_210.v[1] - fVar13) * fVar8 + fVar13;
+        local_220.v[2] = (local_210.v[2] - fVar14) * fVar8 + fVar14;
         AxisToQuat(&local_160,&local_180);
-        QuatSlerp(&local_180,&local_190,fVar9,&local_170);
-        ptVar1 = &(pcVar6->refdef).view.axis;
+        QuatSlerp(&local_180,&local_190,fVar8,&local_170);
+        ptVar1 = &(cgameGlob->refdef).view.axis;
         QuatToAxis(&local_170,ptVar1);
         if (((((uint)local_220.v[0] & 0x7f800000) == 0x7f800000) ||
             (((uint)local_220.v[1] & 0x7f800000) == 0x7f800000)) ||
@@ -1473,28 +1476,31 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
                              ,"%s");
         }
         if ((((*(uint *)ptVar1 & 0x7f800000) == 0x7f800000) ||
-            ((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 4) & 0x7f800000) == 0x7f800000)) ||
-           ((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 8) & 0x7f800000) == 0x7f800000)) {
+            ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 4) & 0x7f800000) == 0x7f800000))
+           || ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 8) & 0x7f800000) == 0x7f800000)
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",
                              0x21d,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( cgameGlob->refdef.view.axis[0] )[0] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[0] )[1] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[0] )[2] ) )"
                              ,"%s");
         }
-        if ((((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 0xc) & 0x7f800000) == 0x7f800000)
-            || ((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x10) & 0x7f800000) == 0x7f800000
-               )) || ((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x14) & 0x7f800000) ==
-                      0x7f800000)) {
+        if ((((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0xc) & 0x7f800000) == 0x7f800000
+             ) || ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x10) & 0x7f800000) ==
+                   0x7f800000)) ||
+           ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x14) & 0x7f800000) == 0x7f800000)
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",
                              0x21e,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( cgameGlob->refdef.view.axis[1] )[0] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[1] )[1] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[1] )[2] ) )"
                              ,"%s");
         }
-        if ((((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x18) & 0x7f800000) == 0x7f800000)
-            || ((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x1c) & 0x7f800000) == 0x7f800000
-               )) || ((*(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x20) & 0x7f800000) ==
-                      0x7f800000)) {
+        if ((((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x18) & 0x7f800000) ==
+              0x7f800000) ||
+            ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x1c) & 0x7f800000) == 0x7f800000
+            )) || ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x20) & 0x7f800000) ==
+                   0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",
                              0x21f,ASSERT_TYPE_SANITY,
@@ -1507,11 +1513,11 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
       local_220.v[0] = local_210.v[0];
       local_220.v[1] = local_210.v[1];
       local_220.v[2] = local_210.v[2];
-      MatrixCopy33(&local_160,&(pcVar6->refdef).view.axis);
+      MatrixCopy33(&local_160,&(cgameGlob->refdef).view.axis);
     }
-    AxisToAngles(&(pcVar6->refdef).view.axis,&pcVar6->refdefViewAngles);
+    AxisToAngles(&(cgameGlob->refdef).view.axis,&cgameGlob->refdefViewAngles);
   }
-  RefdefView_SetOrg(&(pcVar6->refdef).view,&local_220);
+  RefdefView_SetOrg(&(cgameGlob->refdef).view,&local_220);
   pdVar5 = DVARFLT_cg_javelinKillCamFov;
   if (DVARFLT_cg_javelinKillCamFov == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1519,9 +1525,9 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_javelinKillCamFov);
-  CG_View_UpdateFov(param_1,(pdVar5->current).value);
-  CG_ShakeCamera(param_1);
-  CG_PerturbCamera(pcVar6);
+  CG_View_UpdateFov(localClientNum,(pdVar5->current).value);
+  CG_ShakeCamera(localClientNum);
+  CG_PerturbCamera(cgameGlob);
   return;
 }
 
@@ -1537,8 +1543,9 @@ void __cdecl CG_KillCam_UpdateJavelinKillCam(LocalClientNum_t param_1,KillCamEnt
 
 void __cdecl
 CG_KillCam_KillcamCameraTrace_Legacy
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,int param_5,
-          KillCamEntityRestState param_6,vec3_t *param_7)
+          (LocalClientNum_t localClientNum,vec3_t *originalBombOrigin,vec3_t *bombAngles,
+          vec3_t *desiredCamPos,int passEntIndex,KillCamEntityRestState killCamEntityRestState,
+          vec3_t *campos)
 
 {
   float fVar1;
@@ -1546,12 +1553,12 @@ CG_KillCam_KillcamCameraTrace_Legacy
   vec3_t *pvVar3;
   int iVar4;
   int iVar5;
-  Physics_WorldId PVar6;
+  Physics_WorldId worldId;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_1b8 [32];
   vec3_t local_158;
   vec3_t local_148;
@@ -1561,20 +1568,20 @@ CG_KillCam_KillcamCameraTrace_Legacy
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  local_158.v[0] = param_2->v[0];
-  PVar6 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-  local_158.v[1] = param_2->v[1];
+  local_158.v[0] = originalBombOrigin->v[0];
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  local_158.v[1] = originalBombOrigin->v[1];
   iVar5 = 0;
-  local_158.v[2] = param_2->v[2];
-  param_7->v[0] = param_4->v[0];
-  param_7->v[1] = param_4->v[1];
-  param_7->v[2] = param_4->v[2];
+  local_158.v[2] = originalBombOrigin->v[2];
+  campos->v[0] = desiredCamPos->v[0];
+  campos->v[1] = desiredCamPos->v[1];
+  campos->v[2] = desiredCamPos->v[2];
   PhysicsQuery_LegacyTrace
-            (PVar6,&local_118,&local_158,param_7,&KILLCAM_BOUNDS,param_5,0,0x811,0,(uchar *)0x0,All)
-  ;
-  fVar8 = 1.0;
+            (worldId,&local_118,&local_158,campos,&KILLCAM_BOUNDS,passEntIndex,0,0x811,0,
+             (uchar *)0x0,All);
+  fVar7 = 1.0;
   if (local_118.startsolid != false) {
-    fVar7 = 21.0;
+    fVar6 = 21.0;
     iVar4 = iVar5;
     do {
       pdVar2 = DCONST_DVARBOOL_cg_killcamdebug;
@@ -1588,28 +1595,28 @@ CG_KillCam_KillcamCameraTrace_Legacy
       if ((pdVar2->current).enabled != false) {
         local_128._0_8_ = CONCAT44(local_158.v[1],local_158.v[0]);
         local_128.v[2] = local_158.v[2];
-        pvVar3 = param_7;
-        if (local_118.fraction < fVar8) {
-          local_148.v[0] = (param_7->v[0] - local_158.v[0]) * local_118.fraction + local_158.v[0];
-          local_148.v[1] = (param_7->v[1] - local_158.v[1]) * local_118.fraction + local_158.v[1];
-          local_148.v[2] = (param_7->v[2] - local_158.v[2]) * local_118.fraction + local_158.v[2];
+        pvVar3 = campos;
+        if (local_118.fraction < fVar7) {
+          local_148.v[0] = (campos->v[0] - local_158.v[0]) * local_118.fraction + local_158.v[0];
+          local_148.v[1] = (campos->v[1] - local_158.v[1]) * local_118.fraction + local_158.v[1];
+          local_148.v[2] = (campos->v[2] - local_158.v[2]) * local_118.fraction + local_158.v[2];
           pvVar3 = &local_148;
         }
         CG_DebugLine(&local_158,pvVar3,&colorDkGrey,0,3000);
       }
       PhysicsQuery_LegacyTrace
-                (PVar6,&local_118,&local_158,param_7,&THIN_BOUNDS,param_5,0,0x811,0,(uchar *)0x0,All
-                );
-      fVar9 = fVar7;
-      if (local_118.fraction != fVar8) {
-        local_158.v[0] = fVar7 * local_118.normal.v[0] + local_158.v[0];
-        local_158.v[1] = fVar7 * local_118.normal.v[1] + local_158.v[1];
-        fVar9 = fVar7 * local_118.normal.v[2];
+                (worldId,&local_118,&local_158,campos,&THIN_BOUNDS,passEntIndex,0,0x811,0,
+                 (uchar *)0x0,All);
+      fVar8 = fVar6;
+      if (local_118.fraction != fVar7) {
+        local_158.v[0] = fVar6 * local_118.normal.v[0] + local_158.v[0];
+        local_158.v[1] = fVar6 * local_118.normal.v[1] + local_158.v[1];
+        fVar8 = fVar6 * local_118.normal.v[2];
       }
-      local_158.v[2] = fVar9 + local_158.v[2];
+      local_158.v[2] = fVar8 + local_158.v[2];
       PhysicsQuery_LegacyTrace
-                (PVar6,&local_118,&local_158,param_7,&KILLCAM_BOUNDS,param_5,0,0x811,0,(uchar *)0x0,
-                 All);
+                (worldId,&local_118,&local_158,campos,&KILLCAM_BOUNDS,passEntIndex,0,0x811,0,
+                 (uchar *)0x0,All);
       pdVar2 = DCONST_DVARBOOL_cg_killcamdebug;
       if (DCONST_DVARBOOL_cg_killcamdebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1632,33 +1639,33 @@ CG_KillCam_KillcamCameraTrace_Legacy
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_killcamdebug);
   if ((pdVar2->current).enabled != false) {
-    pvVar3 = param_7;
-    if (local_118.fraction < fVar8) {
-      local_148.v[0] = (param_7->v[0] - local_158.v[0]) * local_118.fraction + local_158.v[0];
-      local_148.v[1] = (param_7->v[1] - local_158.v[1]) * local_118.fraction + local_158.v[1];
-      local_148.v[2] = (param_7->v[2] - local_158.v[2]) * local_118.fraction + local_158.v[2];
+    pvVar3 = campos;
+    if (local_118.fraction < fVar7) {
+      local_148.v[0] = (campos->v[0] - local_158.v[0]) * local_118.fraction + local_158.v[0];
+      local_148.v[1] = (campos->v[1] - local_158.v[1]) * local_118.fraction + local_158.v[1];
+      local_148.v[2] = (campos->v[2] - local_158.v[2]) * local_118.fraction + local_158.v[2];
       pvVar3 = &local_148;
     }
     CG_DebugLine(&local_158,pvVar3,&colorWhite,0,3000);
   }
   if (local_118.startsolid == false) {
-    if (local_118.fraction < fVar8) {
-      fVar7 = param_7->v[0];
-      local_148.v[0] = (fVar7 - local_158.v[0]) * local_118.fraction + local_158.v[0];
-      fVar9 = param_7->v[1];
-      local_148.v[1] = (fVar9 - local_158.v[1]) * local_118.fraction + local_158.v[1];
-      fVar10 = param_7->v[2];
-      local_148.v[2] = (fVar10 - local_158.v[2]) * local_118.fraction + local_158.v[2];
-      fVar11 = 0.1;
+    if (local_118.fraction < fVar7) {
+      fVar6 = campos->v[0];
+      local_148.v[0] = (fVar6 - local_158.v[0]) * local_118.fraction + local_158.v[0];
+      fVar8 = campos->v[1];
+      local_148.v[1] = (fVar8 - local_158.v[1]) * local_118.fraction + local_158.v[1];
+      fVar9 = campos->v[2];
+      local_148.v[2] = (fVar9 - local_158.v[2]) * local_118.fraction + local_158.v[2];
+      fVar10 = 0.1;
       do {
-        fVar1 = fVar11 - ((fVar7 - local_148.v[0]) * local_118.normal.v[0] +
-                          (fVar9 - local_148.v[1]) * local_118.normal.v[1] +
-                         (fVar10 - local_148.v[2]) * local_118.normal.v[2]);
-        param_7->v[0] = fVar1 * local_118.normal.v[0] + fVar7;
-        param_7->v[2] = fVar1 * local_118.normal.v[2] + fVar10;
-        param_7->v[1] = fVar1 * local_118.normal.v[1] + fVar9;
+        fVar1 = fVar10 - ((fVar6 - local_148.v[0]) * local_118.normal.v[0] +
+                          (fVar8 - local_148.v[1]) * local_118.normal.v[1] +
+                         (fVar9 - local_148.v[2]) * local_118.normal.v[2]);
+        campos->v[0] = fVar1 * local_118.normal.v[0] + fVar6;
+        campos->v[2] = fVar1 * local_118.normal.v[2] + fVar9;
+        campos->v[1] = fVar1 * local_118.normal.v[1] + fVar8;
         PhysicsQuery_LegacyTrace
-                  (PVar6,&local_118,&local_148,param_7,&KILLCAM_BOUNDS,param_5,0,0x811,0,
+                  (worldId,&local_118,&local_148,campos,&KILLCAM_BOUNDS,passEntIndex,0,0x811,0,
                    (uchar *)0x0,All);
         pdVar2 = DCONST_DVARBOOL_cg_killcamdebug;
         if (DCONST_DVARBOOL_cg_killcamdebug == (dvar_t *)0x0) {
@@ -1669,33 +1676,33 @@ CG_KillCam_KillcamCameraTrace_Legacy
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_killcamdebug);
         if ((pdVar2->current).enabled != false) {
-          pvVar3 = param_7;
-          if (local_118.fraction < fVar8) {
-            local_138.v[0] = (param_7->v[0] - local_148.v[0]) * local_118.fraction + local_148.v[0];
-            local_138.v[1] = (param_7->v[1] - local_148.v[1]) * local_118.fraction + local_148.v[1];
-            local_138.v[2] = (param_7->v[2] - local_148.v[2]) * local_118.fraction + local_148.v[2];
+          pvVar3 = campos;
+          if (local_118.fraction < fVar7) {
+            local_138.v[0] = (campos->v[0] - local_148.v[0]) * local_118.fraction + local_148.v[0];
+            local_138.v[1] = (campos->v[1] - local_148.v[1]) * local_118.fraction + local_148.v[1];
+            local_138.v[2] = (campos->v[2] - local_148.v[2]) * local_118.fraction + local_148.v[2];
             pvVar3 = &local_138;
           }
           CG_DebugLine(&local_148,pvVar3,&colorMdGrey,0,3000);
         }
-        fVar7 = param_7->v[0];
-        if (local_118.fraction == fVar8) break;
-        fVar9 = param_7->v[1];
-        fVar10 = param_7->v[2];
-        local_148.v[0] = local_148.v[0] + (fVar7 - local_148.v[0]) * local_118.fraction;
-        local_148.v[1] = local_148.v[1] + (fVar9 - local_148.v[1]) * local_118.fraction;
+        fVar6 = campos->v[0];
+        if (local_118.fraction == fVar7) break;
+        fVar8 = campos->v[1];
+        fVar9 = campos->v[2];
+        local_148.v[0] = local_148.v[0] + (fVar6 - local_148.v[0]) * local_118.fraction;
+        local_148.v[1] = local_148.v[1] + (fVar8 - local_148.v[1]) * local_118.fraction;
         iVar5 = iVar5 + 1;
-        local_148.v[2] = local_148.v[2] + (fVar10 - local_148.v[2]) * local_118.fraction;
+        local_148.v[2] = local_148.v[2] + (fVar9 - local_148.v[2]) * local_118.fraction;
       } while (iVar5 < 3);
-      param_7->v[0] = (fVar7 - local_148.v[0]) * local_118.fraction + local_148.v[0];
-      param_7->v[1] = (param_7->v[1] - local_148.v[1]) * local_118.fraction + local_148.v[1];
-      param_7->v[2] = (param_7->v[2] - local_148.v[2]) * local_118.fraction + local_148.v[2];
+      campos->v[0] = (fVar6 - local_148.v[0]) * local_118.fraction + local_148.v[0];
+      campos->v[1] = (campos->v[1] - local_148.v[1]) * local_118.fraction + local_148.v[1];
+      campos->v[2] = (campos->v[2] - local_148.v[2]) * local_118.fraction + local_148.v[2];
     }
   }
   else {
-    param_7->v[0] = local_158.v[0];
-    param_7->v[2] = local_158.v[2];
-    param_7->v[1] = local_158.v[1];
+    campos->v[0] = local_158.v[0];
+    campos->v[2] = local_158.v[2];
+    campos->v[1] = local_158.v[1];
   }
   return;
 }
@@ -1736,30 +1743,30 @@ CG_KillCam_KillcamCameraTrace_Legacy
 
 void __cdecl
 CG_KillCam_UpdateExplosiveKillCam_Legacy
-          (LocalClientNum_t param_1,KillCamEntityType param_2,float param_3,float param_4,
-          float param_5,float param_6,float param_7,float param_8)
+          (LocalClientNum_t localClientNum,KillCamEntityType killCamEntityType,float upDist,
+          float backDist,float outDist,float sideDist,float groundUp,float groundBack)
 
 {
-  RefdefView *pRVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  cg_t *pcVar4;
-  longlong lVar5;
-  vec3_t *pvVar6;
+  RefdefView *refdefView;
+  int iVar1;
+  cg_t *cgameGlob;
+  cg_t *pcVar2;
+  longlong lVar3;
+  vec3_t *pvVar4;
+  float fVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
+  float fVar10;
   undefined1 auVar11 [16];
-  float fVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  float fVar16;
-  undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  float fVar20;
-  float fVar21;
+  undefined1 auVar12 [16];
+  float fVar14;
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
+  float fVar18;
+  float fVar19;
   undefined1 auStackY_218 [32];
   float local_1b4;
   vec3_t local_1a8;
@@ -1775,190 +1782,192 @@ CG_KillCam_UpdateExplosiveKillCam_Legacy
   vec3_t local_150 [2];
   trace_t local_138;
   ulonglong local_d0;
-  undefined1 auVar15 [64];
+  undefined1 auVar13 [64];
   
   local_198 = 0xfffffffffffffffe;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_218;
   Sys_ProfBeginNamedEvent(0xff808080,"CG_KillCam_UpdateExplosiveKillCam_Legacy");
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar3->inKillCam == 0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if (pcVar3->killCamEntityType == KC_NO_ENTITY) {
+  if (cgameGlob->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  CG_KillCam_GetPlayerKillCamEntityLookAt(param_1,&local_160);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar4->inKillCam == 0) {
+  CG_KillCam_GetPlayerKillCamEntityLookAt(localClientNum,&local_160);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar2->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x571,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if (pcVar4->killCamEntityType == KC_NO_ENTITY) {
+  if (pcVar2->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  local_190.v[0] = (pcVar4->killCamEntityOrg).v[0];
-  auVar13 = ZEXT416((uint)local_190.v[0]);
-  local_190.v[1] = (pcVar4->killCamEntityOrg).v[1];
-  auVar17 = ZEXT416((uint)local_190.v[1]);
-  local_190.v[2] = (pcVar4->killCamEntityOrg).v[2];
-  local_150[0]._0_4_ = (pcVar4->killCamEntityAngles).v[0];
-  local_150[0]._4_4_ = (pcVar4->killCamEntityAngles).v[1];
-  local_150[0]._8_4_ = (pcVar4->killCamEntityAngles).v[2];
-  iVar2 = pcVar3->killCamStoppedTime;
-  auVar14._0_12_ = ZEXT812(0);
-  auVar14._12_4_ = 0;
-  auVar15 = ZEXT1664(auVar14);
+  local_190.v[0] = (pcVar2->killCamEntityOrg).v[0];
+  auVar11 = ZEXT416((uint)local_190.v[0]);
+  local_190.v[1] = (pcVar2->killCamEntityOrg).v[1];
+  auVar15 = ZEXT416((uint)local_190.v[1]);
+  local_190.v[2] = (pcVar2->killCamEntityOrg).v[2];
+  local_150[0]._0_4_ = (pcVar2->killCamEntityAngles).v[0];
+  local_150[0]._4_4_ = (pcVar2->killCamEntityAngles).v[1];
+  local_150[0]._8_4_ = (pcVar2->killCamEntityAngles).v[2];
+  iVar1 = cgameGlob->killCamStoppedTime;
+  auVar12._0_12_ = ZEXT812(0);
+  auVar12._12_4_ = 0;
+  auVar13 = ZEXT1664(auVar12);
   local_178 = local_190.v[2];
-  if ((iVar2 != 0) && (iVar2 < pcVar3->time)) {
-    fVar16 = (float)(pcVar3->time - iVar2);
-    if (fVar16 <= 0.0) {
+  if ((iVar1 != 0) && (iVar1 < cgameGlob->time)) {
+    fVar14 = (float)(cgameGlob->time - iVar1);
+    if (fVar14 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2d2,
                          ASSERT_TYPE_ASSERT,"( ( time > 0.0f ) )","( time ) = %g");
     }
-    fVar7 = pcVar3->killCamStoppedDecelTime;
-    if (fVar16 < fVar7) {
-      if (fVar7 <= 0.0) {
+    fVar5 = cgameGlob->killCamStoppedDecelTime;
+    if (fVar14 < fVar5) {
+      if (fVar5 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2da
                            ,ASSERT_TYPE_ASSERT,"( ( cgameGlob->killCamStoppedDecelTime > 0.0f ) )",
                            "( cgameGlob->killCamStoppedDecelTime ) = %g");
       }
-      fVar7 = -0.5 / pcVar3->killCamStoppedDecelTime;
-      auVar13 = ZEXT416((uint)(((pcVar3->killCamStoppedVel).v[0] * fVar7 * fVar16 +
-                               (pcVar3->killCamStoppedVel).v[0]) * fVar16 +
-                              (pcVar3->killCamStoppedPos).v[0]));
-      auVar17 = ZEXT416((uint)(((pcVar3->killCamStoppedVel).v[1] * fVar7 * fVar16 +
-                               (pcVar3->killCamStoppedVel).v[1]) * fVar16 +
-                              (pcVar3->killCamStoppedPos).v[1]));
-      local_178 = ((pcVar3->killCamStoppedVel).v[2] * fVar7 * fVar16 +
-                  (pcVar3->killCamStoppedVel).v[2]) * fVar16 + (pcVar3->killCamStoppedPos).v[2];
+      fVar5 = -0.5 / cgameGlob->killCamStoppedDecelTime;
+      auVar11 = ZEXT416((uint)(((cgameGlob->killCamStoppedVel).v[0] * fVar5 * fVar14 +
+                               (cgameGlob->killCamStoppedVel).v[0]) * fVar14 +
+                              (cgameGlob->killCamStoppedPos).v[0]));
+      auVar15 = ZEXT416((uint)(((cgameGlob->killCamStoppedVel).v[1] * fVar5 * fVar14 +
+                               (cgameGlob->killCamStoppedVel).v[1]) * fVar14 +
+                              (cgameGlob->killCamStoppedPos).v[1]));
+      local_178 = ((cgameGlob->killCamStoppedVel).v[2] * fVar5 * fVar14 +
+                  (cgameGlob->killCamStoppedVel).v[2]) * fVar14 +
+                  (cgameGlob->killCamStoppedPos).v[2];
     }
     else {
-      fVar7 = fVar7 * 0.5;
-      auVar13 = ZEXT416((uint)(fVar7 * (pcVar3->killCamStoppedVel).v[0] +
-                              (pcVar3->killCamStoppedPos).v[0]));
-      auVar17 = ZEXT416((uint)(fVar7 * (pcVar3->killCamStoppedVel).v[1] +
-                              (pcVar3->killCamStoppedPos).v[1]));
-      local_178 = fVar7 * (pcVar3->killCamStoppedVel).v[2] + (pcVar3->killCamStoppedPos).v[2];
+      fVar5 = fVar5 * 0.5;
+      auVar11 = ZEXT416((uint)(fVar5 * (cgameGlob->killCamStoppedVel).v[0] +
+                              (cgameGlob->killCamStoppedPos).v[0]));
+      auVar15 = ZEXT416((uint)(fVar5 * (cgameGlob->killCamStoppedVel).v[1] +
+                              (cgameGlob->killCamStoppedPos).v[1]));
+      local_178 = fVar5 * (cgameGlob->killCamStoppedVel).v[2] + (cgameGlob->killCamStoppedPos).v[2];
     }
   }
-  local_180 = auVar13._0_4_;
-  fStack_17c = auVar17._0_4_;
-  fVar16 = local_160.v[0] - local_180;
-  fVar7 = local_160.v[1] - fStack_17c;
-  fVar9 = local_160.v[2] - (float)local_178;
-  if (((fVar16 == 0.0) && (fVar7 == 0.0)) && (fVar9 == 0.0)) {
+  local_180 = auVar11._0_4_;
+  fStack_17c = auVar15._0_4_;
+  fVar14 = local_160.v[0] - local_180;
+  fVar5 = local_160.v[1] - fStack_17c;
+  fVar7 = local_160.v[2] - (float)local_178;
+  if (((fVar14 == 0.0) && (fVar5 == 0.0)) && (fVar7 == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2e8,
                        ASSERT_TYPE_ASSERT,"(Vec3NotZero( delta ))","%s");
   }
-  auVar18 = vcmpss_avx(auVar14,ZEXT416((uint)fVar9),1);
-  auVar18 = vblendvps_avx(ZEXT416((uint)fVar9),auVar14,auVar18);
-  fVar8 = auVar18._0_4_;
-  fVar9 = fVar16 * fVar16 + fVar7 * fVar7 + fVar8 * fVar8;
-  auVar19 = ZEXT464(0x3f800000);
-  auVar18 = auVar19._0_16_;
-  if (1.0000001e-06 <= fVar9) {
-    auVar10 = ZEXT416((uint)SQRT(fVar9));
-    auVar11 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-    auVar11 = vblendvps_avx(auVar10,auVar18,auVar11);
-    fVar9 = 1.0 / auVar11._0_4_;
-    fVar16 = fVar16 * fVar9;
-    fVar7 = fVar7 * fVar9;
-    fVar8 = fVar8 * fVar9;
-    if (0.002 <= ABS((fVar7 * fVar7 + fVar16 * fVar16 + fVar8 * fVar8) - 1.0)) {
+  auVar16 = vcmpss_avx(auVar12,ZEXT416((uint)fVar7),1);
+  auVar16 = vblendvps_avx(ZEXT416((uint)fVar7),auVar12,auVar16);
+  fVar6 = auVar16._0_4_;
+  fVar7 = fVar14 * fVar14 + fVar5 * fVar5 + fVar6 * fVar6;
+  auVar17 = ZEXT464(0x3f800000);
+  auVar16 = auVar17._0_16_;
+  if (1.0000001e-06 <= fVar7) {
+    auVar8 = ZEXT416((uint)SQRT(fVar7));
+    auVar9 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+    auVar9 = vblendvps_avx(auVar8,auVar16,auVar9);
+    fVar7 = 1.0 / auVar9._0_4_;
+    fVar14 = fVar14 * fVar7;
+    fVar5 = fVar5 * fVar7;
+    fVar6 = fVar6 * fVar7;
+    if (0.002 <= ABS((fVar5 * fVar5 + fVar14 * fVar14 + fVar6 * fVar6) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2f7,
                          ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( delta ) )","(%g, %g, %g) len %g");
     }
-    fVar9 = -fVar7;
-    if (fVar7 == -0.0) {
-      auVar14 = vcmpss_avx(ZEXT416((uint)fVar16),auVar14,0);
-      auVar14 = vblendvps_avx(ZEXT416((uint)fVar9),auVar18,auVar14);
-      fVar9 = auVar14._0_4_;
+    fVar7 = -fVar5;
+    if (fVar5 == -0.0) {
+      auVar12 = vcmpss_avx(ZEXT416((uint)fVar14),auVar12,0);
+      auVar12 = vblendvps_avx(ZEXT416((uint)fVar7),auVar16,auVar12);
+      fVar7 = auVar12._0_4_;
     }
-    auVar11 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar16 * fVar16));
-    auVar14 = vcmpss_avx(auVar11,SUB6416(ZEXT464(0x80000000),0),2);
-    auVar14 = vblendvps_avx(auVar11,auVar18,auVar14);
-    fVar12 = 1.0 / auVar14._0_4_;
-    fVar9 = fVar9 * fVar12;
-    fVar12 = fVar16 * fVar12;
-    fVar20 = -(fVar12 * fVar8);
-    fVar21 = fVar8 * fVar9;
-    local_1b4 = fVar12 * fVar16 - fVar7 * fVar9;
-    if (0.002 <= ABS((fVar21 * fVar21 + fVar20 * fVar20 + local_1b4 * local_1b4) - 1.0)) {
+    auVar9 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar14 * fVar14));
+    auVar12 = vcmpss_avx(auVar9,SUB6416(ZEXT464(0x80000000),0),2);
+    auVar12 = vblendvps_avx(auVar9,auVar16,auVar12);
+    fVar10 = 1.0 / auVar12._0_4_;
+    fVar7 = fVar7 * fVar10;
+    fVar10 = fVar14 * fVar10;
+    fVar18 = -(fVar10 * fVar6);
+    fVar19 = fVar6 * fVar7;
+    local_1b4 = fVar10 * fVar14 - fVar5 * fVar7;
+    if (0.002 <= ABS((fVar19 * fVar19 + fVar18 * fVar18 + local_1b4 * local_1b4) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x2fe,
                          ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( up ) )","(%g, %g, %g) len %g");
     }
   }
   else {
-    fVar20 = 0.0;
-    fVar21 = 0.0;
+    fVar18 = 0.0;
+    fVar19 = 0.0;
     local_1b4 = 1.0;
   }
-  if (pcVar3->killCamEntityRestState == KC_ENT_STUCK_WALL) {
-    auVar14 = vunpcklps_avx(auVar13,auVar17);
-    _local_170 = auVar14._0_8_;
-    fStack_17c = fStack_17c + fVar7 * 5.0;
-    local_180 = local_180 + fVar16 * 5.0;
-    fVar9 = (float)local_178 + fVar8 * 5.0;
+  if (cgameGlob->killCamEntityRestState == KC_ENT_STUCK_WALL) {
+    auVar12 = vunpcklps_avx(auVar11,auVar15);
+    _local_170 = auVar12._0_8_;
+    fStack_17c = fStack_17c + fVar5 * 5.0;
+    local_180 = local_180 + fVar14 * 5.0;
+    fVar7 = (float)local_178 + fVar6 * 5.0;
     local_168 = local_178;
   }
   else {
-    fVar9 = (float)local_178;
-    if (pcVar3->killCamEntityRestState == KC_ENT_STUCK_GROUND) {
-      fVar12 = -param_8;
-      fStack_16c = fVar12 * fVar7 + fVar21 * param_7 + fStack_17c;
-      local_170 = fVar12 * fVar16 + fVar20 * param_7 + local_180;
-      local_168 = fVar8 * fVar12 + param_7 * local_1b4 + (float)local_178;
+    fVar7 = (float)local_178;
+    if (cgameGlob->killCamEntityRestState == KC_ENT_STUCK_GROUND) {
+      fVar10 = -groundBack;
+      fStack_16c = fVar10 * fVar5 + fVar19 * groundUp + fStack_17c;
+      local_170 = fVar10 * fVar14 + fVar18 * groundUp + local_180;
+      local_168 = fVar6 * fVar10 + groundUp * local_1b4 + (float)local_178;
     }
     else {
-      fVar12 = -param_4;
-      fStack_16c = fVar12 * fVar7 + fVar21 * param_3 + fStack_17c;
-      local_170 = fVar12 * fVar16 + fVar20 * param_3 + local_180;
-      local_168 = fVar8 * fVar12 + local_1b4 * param_3 + (float)local_178;
+      fVar10 = -backDist;
+      fStack_16c = fVar10 * fVar5 + fVar19 * upDist + fStack_17c;
+      local_170 = fVar10 * fVar14 + fVar18 * upDist + local_180;
+      local_168 = fVar6 * fVar10 + local_1b4 * upDist + (float)local_178;
     }
   }
-  local_178 = fVar9;
-  pRVar1 = &(pcVar3->refdef).view;
-  RefdefView_GetOrg(pRVar1,&local_1a8);
+  local_178 = fVar7;
+  refdefView = &(cgameGlob->refdef).view;
+  RefdefView_GetOrg(refdefView,&local_1a8);
   CG_KillCam_KillcamCameraTrace_Legacy
-            (param_1,(vec3_t *)&local_180,local_150,(vec3_t *)&local_170,
-             (pcVar3->predictedPlayerState).clientNum,pcVar3->killCamEntityRestState,&local_1a8);
-  CG_KillCam_LookAtBothPoints(&local_160,&local_190,&local_1a8,&(pcVar3->refdef).view.axis);
-  RefdefView_SetOrg(pRVar1,&local_1a8);
-  if (((param_2 - KC_FAST_EXPLOSIVE & 0xfffffffa) != 0) || (param_2 == KC_VEHICLE))
-  goto LAB_141ebab79;
-  fVar16 = (local_190.v[1] - local_160.v[1]) * (local_190.v[1] - local_160.v[1]) +
+            (localClientNum,(vec3_t *)&local_180,local_150,(vec3_t *)&local_170,
+             (cgameGlob->predictedPlayerState).clientNum,cgameGlob->killCamEntityRestState,
+             &local_1a8);
+  CG_KillCam_LookAtBothPoints(&local_160,&local_190,&local_1a8,&(cgameGlob->refdef).view.axis);
+  RefdefView_SetOrg(refdefView,&local_1a8);
+  if (((killCamEntityType - KC_FAST_EXPLOSIVE & 0xfffffffa) != 0) ||
+     (killCamEntityType == KC_VEHICLE)) goto LAB_141ebab79;
+  fVar14 = (local_190.v[1] - local_160.v[1]) * (local_190.v[1] - local_160.v[1]) +
            (local_190.v[0] - local_160.v[0]) * (local_190.v[0] - local_160.v[0]) +
            (local_190.v[2] - local_160.v[2]) * (local_190.v[2] - local_160.v[2]);
-  fVar7 = Dvar_GetFloat_Internal_DebugName
+  fVar5 = Dvar_GetFloat_Internal_DebugName
                     (DCONST_DVARFLT_cg_explosiveKillCamStopDist,"cg_explosiveKillCamStopDist");
-  auVar14 = auVar19._0_16_;
-  if (param_2 == KC_REMOTE_MISSILE) {
-    fVar9 = local_190.v[2] - local_160.v[2];
-    fVar8 = Dvar_GetFloat_Internal_DebugName
+  auVar12 = auVar17._0_16_;
+  if (killCamEntityType == KC_REMOTE_MISSILE) {
+    fVar7 = local_190.v[2] - local_160.v[2];
+    fVar6 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_explosiveKillCamStopDist,"cg_explosiveKillCamStopDist");
-    auVar14 = auVar19._0_16_;
-    if (fVar8 <= fVar9) goto LAB_141eba772;
+    auVar12 = auVar17._0_16_;
+    if (fVar6 <= fVar7) goto LAB_141eba772;
   }
   else {
 LAB_141eba772:
-    if (fVar7 * fVar7 <= fVar16) goto LAB_141ebab79;
+    if (fVar5 * fVar5 <= fVar14) goto LAB_141ebab79;
   }
-  if ((pcVar3->killCamStoppedTime == 0) && (pcVar3->killCamFirstFrameRan != false)) {
-    if ((((uint)(pcVar3->killCamPrevBombOrigin).v[0] & 0x7f800000) == 0x7f800000) ||
-       ((((uint)(pcVar3->killCamPrevBombOrigin).v[1] & 0x7f800000) == 0x7f800000 ||
-        (((uint)(pcVar3->killCamPrevBombOrigin).v[2] & 0x7f800000) == 0x7f800000)))) {
+  if ((cgameGlob->killCamStoppedTime == 0) && (cgameGlob->killCamFirstFrameRan != false)) {
+    if ((((uint)(cgameGlob->killCamPrevBombOrigin).v[0] & 0x7f800000) == 0x7f800000) ||
+       ((((uint)(cgameGlob->killCamPrevBombOrigin).v[1] & 0x7f800000) == 0x7f800000 ||
+        (((uint)(cgameGlob->killCamPrevBombOrigin).v[2] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x32a,
                          ASSERT_TYPE_SANITY,
@@ -1974,51 +1983,53 @@ LAB_141eba772:
                          "( !IS_NAN( ( realBombOrigin )[0] ) && !IS_NAN( ( realBombOrigin )[1] ) && !IS_NAN( ( realBombOrigin )[2] ) )"
                          ,"%s");
     }
-    pcVar3->killCamStoppedTime = pcVar3->time;
-    (pcVar3->killCamStoppedPos).v[0] = local_190.v[0];
-    (pcVar3->killCamStoppedPos).v[1] = local_190.v[1];
-    (pcVar3->killCamStoppedPos).v[2] = local_190.v[2];
-    if (pcVar3->frametime < 1) {
-      *(undefined8 *)&pcVar3->killCamStoppedVel = 0;
-      (pcVar3->killCamStoppedVel).v[2] = 0.0;
+    cgameGlob->killCamStoppedTime = cgameGlob->time;
+    (cgameGlob->killCamStoppedPos).v[0] = local_190.v[0];
+    (cgameGlob->killCamStoppedPos).v[1] = local_190.v[1];
+    (cgameGlob->killCamStoppedPos).v[2] = local_190.v[2];
+    if (cgameGlob->frametime < 1) {
+      *(undefined8 *)&cgameGlob->killCamStoppedVel = 0;
+      (cgameGlob->killCamStoppedVel).v[2] = 0.0;
+      fVar5 = 0.0;
+      fVar14 = 0.0;
       fVar7 = 0.0;
-      fVar16 = 0.0;
-      fVar9 = 0.0;
-      auVar13._0_12_ = ZEXT812(0);
-      auVar13._12_4_ = 0;
+      auVar11._0_12_ = ZEXT812(0);
+      auVar11._12_4_ = 0;
     }
     else {
-      fVar16 = local_190.v[0] - (pcVar3->killCamPrevBombOrigin).v[0];
-      (pcVar3->killCamStoppedVel).v[0] = fVar16;
-      (pcVar3->killCamStoppedVel).v[1] = local_190.v[1] - (pcVar3->killCamPrevBombOrigin).v[1];
-      (pcVar3->killCamStoppedVel).v[2] = local_190.v[2] - (pcVar3->killCamPrevBombOrigin).v[2];
-      fVar9 = auVar14._0_4_ / (float)pcVar3->frametime;
-      fVar16 = fVar16 * fVar9;
-      (pcVar3->killCamStoppedVel).v[0] = fVar16;
-      fVar7 = fVar9 * (pcVar3->killCamStoppedVel).v[1];
-      (pcVar3->killCamStoppedVel).v[1] = fVar7;
-      fVar9 = fVar9 * (pcVar3->killCamStoppedVel).v[2];
-      (pcVar3->killCamStoppedVel).v[2] = fVar9;
-      if (((((uint)fVar16 & 0x7f800000) == 0x7f800000) || (((uint)fVar7 & 0x7f800000) == 0x7f800000)
-          ) || (((uint)fVar9 & 0x7f800000) == 0x7f800000)) {
+      fVar14 = local_190.v[0] - (cgameGlob->killCamPrevBombOrigin).v[0];
+      (cgameGlob->killCamStoppedVel).v[0] = fVar14;
+      (cgameGlob->killCamStoppedVel).v[1] = local_190.v[1] - (cgameGlob->killCamPrevBombOrigin).v[1]
+      ;
+      (cgameGlob->killCamStoppedVel).v[2] = local_190.v[2] - (cgameGlob->killCamPrevBombOrigin).v[2]
+      ;
+      fVar7 = auVar12._0_4_ / (float)cgameGlob->frametime;
+      fVar14 = fVar14 * fVar7;
+      (cgameGlob->killCamStoppedVel).v[0] = fVar14;
+      fVar5 = fVar7 * (cgameGlob->killCamStoppedVel).v[1];
+      (cgameGlob->killCamStoppedVel).v[1] = fVar5;
+      fVar7 = fVar7 * (cgameGlob->killCamStoppedVel).v[2];
+      (cgameGlob->killCamStoppedVel).v[2] = fVar7;
+      if (((((uint)fVar14 & 0x7f800000) == 0x7f800000) || (((uint)fVar5 & 0x7f800000) == 0x7f800000)
+          ) || (((uint)fVar7 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x333
                            ,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( cgameGlob->killCamStoppedVel )[0] ) && !IS_NAN( ( cgameGlob->killCamStoppedVel )[1] ) && !IS_NAN( ( cgameGlob->killCamStoppedVel )[2] ) )"
                            ,"%s");
       }
-      fVar16 = (pcVar3->killCamStoppedVel).v[1];
-      fVar7 = (pcVar3->killCamStoppedVel).v[0];
-      fVar8 = (pcVar3->killCamStoppedVel).v[2];
-      auVar13 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar16 * fVar16 + fVar8 * fVar8));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,auVar14,auVar17);
-      fVar9 = auVar14._0_4_ / auVar17._0_4_;
-      fVar7 = fVar9 * fVar7;
-      fVar16 = fVar9 * fVar16;
-      fVar9 = fVar9 * fVar8;
-      if (((((uint)fVar7 & 0x7f800000) == 0x7f800000) || (((uint)fVar16 & 0x7f800000) == 0x7f800000)
-          ) || (((uint)fVar9 & 0x7f800000) == 0x7f800000)) {
+      fVar14 = (cgameGlob->killCamStoppedVel).v[1];
+      fVar5 = (cgameGlob->killCamStoppedVel).v[0];
+      fVar6 = (cgameGlob->killCamStoppedVel).v[2];
+      auVar11 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar14 * fVar14 + fVar6 * fVar6));
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,auVar12,auVar15);
+      fVar7 = auVar12._0_4_ / auVar15._0_4_;
+      fVar5 = fVar7 * fVar5;
+      fVar14 = fVar7 * fVar14;
+      fVar7 = fVar7 * fVar6;
+      if (((((uint)fVar5 & 0x7f800000) == 0x7f800000) || (((uint)fVar14 & 0x7f800000) == 0x7f800000)
+          ) || (((uint)fVar7 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x336
                            ,ASSERT_TYPE_SANITY,
@@ -2026,35 +2037,35 @@ LAB_141eba772:
                            ,"%s");
       }
     }
-    auVar19 = ZEXT1664(auVar13);
-    fVar8 = Dvar_GetFloat_Internal_DebugName
+    auVar17 = ZEXT1664(auVar11);
+    fVar6 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_explosiveKillCamStopDecelDist,
                        "cg_explosiveKillCamStopDecelDist");
-    if (auVar15._0_4_ < auVar19._0_4_) {
-      local_150[0]._0_4_ = fVar7 * fVar8 + local_190.v[0];
-      local_150[0]._4_4_ = fVar16 * fVar8 + local_190.v[1];
-      local_150[0]._8_4_ = fVar9 * fVar8 + local_190.v[2];
+    if (auVar13._0_4_ < auVar17._0_4_) {
+      local_150[0]._0_4_ = fVar5 * fVar6 + local_190.v[0];
+      local_150[0]._4_4_ = fVar14 * fVar6 + local_190.v[1];
+      local_150[0]._8_4_ = fVar7 * fVar6 + local_190.v[2];
       PhysicsQuery_LegacyTrace
-                (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_138,&local_190,local_150,
-                 &bounds_origin,(pcVar3->predictedPlayerState).clientNum,0,0x811,0,(uchar *)0x0,All)
-      ;
-      pcVar3->killCamStoppedDecelTime = (fVar8 * local_138.fraction * 2.0) / auVar19._0_4_;
+                (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_138,&local_190,local_150
+                 ,&bounds_origin,(cgameGlob->predictedPlayerState).clientNum,0,0x811,0,(uchar *)0x0,
+                 All);
+      cgameGlob->killCamStoppedDecelTime = (fVar6 * local_138.fraction * 2.0) / auVar17._0_4_;
     }
     else {
-      pcVar3->killCamStoppedDecelTime = 0.0;
+      cgameGlob->killCamStoppedDecelTime = 0.0;
     }
   }
 LAB_141ebab79:
-  AxisToAngles(&(pcVar3->refdef).view.axis,&pcVar3->refdefViewAngles);
-  CG_ShakeCamera(param_1);
-  CG_PerturbCamera(pcVar3);
-  fVar16 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_airstrikeKillCamFov,"cg_airstrikeKillCamFov")
+  AxisToAngles(&(cgameGlob->refdef).view.axis,&cgameGlob->refdefViewAngles);
+  CG_ShakeCamera(localClientNum);
+  CG_PerturbCamera(cgameGlob);
+  fVar14 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_airstrikeKillCamFov,"cg_airstrikeKillCamFov")
   ;
-  CG_View_UpdateFov(param_1,fVar16);
-  pvVar6 = &local_1a8;
-  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *(undefined1 *)pvVar6 = 0;
-    pvVar6 = (vec3_t *)((longlong)pvVar6 + 1);
+  CG_View_UpdateFov(localClientNum,fVar14);
+  pvVar4 = &local_1a8;
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *(undefined1 *)pvVar4 = 0;
+    pvVar4 = (vec3_t *)((longlong)pvVar4 + 1);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2076,27 +2087,27 @@ LAB_141ebab79:
 
 void __cdecl
 CG_KillCam_TraceOutFromSolidAndBack
-          (LocalClientNum_t param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,int *param_5,
-          vec3_t *param_6)
+          (LocalClientNum_t localClientNum,trace_t *trace,vec3_t *lookAt,vec3_t *bombOrigin,
+          int *passEntIndex,vec3_t *campos)
 
 {
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
+  float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  bool bVar5;
+  bool bVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  bool bVar8;
-  dvar_t *pdVar9;
-  centity_t *pcVar10;
-  vec3_t *pvVar11;
+  bool bVar7;
+  dvar_t *pdVar8;
+  centity_t *pcVar9;
+  vec3_t *end;
+  float fVar10;
+  undefined1 auVar11 [16];
   float fVar12;
-  undefined1 auVar13 [16];
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_178 [32];
   vec3_t local_110;
   vec3_t local_100;
@@ -2105,7 +2116,7 @@ CG_KillCam_TraceOutFromSolidAndBack
   vec3_t local_d0;
   ulonglong local_c0;
   
-  pdVar9 = DCONST_DVARBOOL_cg_killcamdebug;
+  pdVar8 = DCONST_DVARBOOL_cg_killcamdebug;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_178;
   if (DCONST_DVARBOOL_cg_killcamdebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2113,90 +2124,90 @@ CG_KillCam_TraceOutFromSolidAndBack
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_killcamdebug);
-  auVar17 = ZEXT464(0x3f800000);
-  fVar2 = param_4->v[0];
-  fVar16 = fVar2 - param_6->v[0];
-  fVar3 = param_4->v[1];
-  fVar14 = fVar3 - param_6->v[1];
-  fVar4 = param_4->v[2];
-  fVar15 = fVar4 - param_6->v[2];
-  bVar5 = (pdVar9->current).enabled;
-  auVar13 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar16 * fVar16 + fVar15 * fVar15));
-  auVar7 = vmaxss_avx(auVar13,ZEXT416(0x42700000));
-  auVar6 = vcmpss_avx(auVar13,SUB6416(ZEXT464(0x80000000),0),2);
-  auVar6 = vblendvps_avx(auVar13,auVar17._0_16_,auVar6);
-  fVar12 = 1.0 / auVar6._0_4_;
-  fVar16 = fVar16 * fVar12;
-  fVar14 = fVar14 * fVar12;
-  fVar15 = fVar15 * fVar12;
-  if (((fVar16 == 0.0) && (fVar14 == 0.0)) && (fVar15 == 0.0)) {
-    bVar8 = false;
+  auVar15 = ZEXT464(0x3f800000);
+  fVar1 = bombOrigin->v[0];
+  fVar14 = fVar1 - campos->v[0];
+  fVar2 = bombOrigin->v[1];
+  fVar12 = fVar2 - campos->v[1];
+  fVar3 = bombOrigin->v[2];
+  fVar13 = fVar3 - campos->v[2];
+  bVar4 = (pdVar8->current).enabled;
+  auVar11 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar14 * fVar14 + fVar13 * fVar13));
+  auVar6 = vmaxss_avx(auVar11,ZEXT416(0x42700000));
+  auVar5 = vcmpss_avx(auVar11,SUB6416(ZEXT464(0x80000000),0),2);
+  auVar5 = vblendvps_avx(auVar11,auVar15._0_16_,auVar5);
+  fVar10 = 1.0 / auVar5._0_4_;
+  fVar14 = fVar14 * fVar10;
+  fVar12 = fVar12 * fVar10;
+  fVar13 = fVar13 * fVar10;
+  if (((fVar14 == 0.0) && (fVar12 == 0.0)) && (fVar13 == 0.0)) {
+    bVar7 = false;
   }
   else {
-    bVar8 = true;
+    bVar7 = true;
   }
-  if (!bVar8) {
-    fVar16 = param_3->v[0] - fVar2;
-    fVar14 = param_3->v[1] - fVar3;
-    fVar15 = param_3->v[2] - fVar4;
-    auVar13 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar16 * fVar16 + fVar15 * fVar15));
-    auVar6 = vcmpss_avx(auVar13,SUB6416(ZEXT464(0x80000000),0),2);
-    auVar6 = vblendvps_avx(auVar13,auVar17._0_16_,auVar6);
-    fVar12 = 1.0 / auVar6._0_4_;
-    fVar14 = fVar14 * fVar12;
-    fVar15 = fVar15 * fVar12;
-    fVar16 = fVar16 * fVar12;
+  if (!bVar7) {
+    fVar14 = lookAt->v[0] - fVar1;
+    fVar12 = lookAt->v[1] - fVar2;
+    fVar13 = lookAt->v[2] - fVar3;
+    auVar11 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar14 * fVar14 + fVar13 * fVar13));
+    auVar5 = vcmpss_avx(auVar11,SUB6416(ZEXT464(0x80000000),0),2);
+    auVar5 = vblendvps_avx(auVar11,auVar15._0_16_,auVar5);
+    fVar10 = 1.0 / auVar5._0_4_;
+    fVar12 = fVar12 * fVar10;
+    fVar13 = fVar13 * fVar10;
+    fVar14 = fVar14 * fVar10;
   }
-  fVar12 = auVar7._0_4_;
-  local_100.v[0] = fVar16 * fVar12 + fVar2;
-  local_100.v[1] = fVar14 * fVar12 + fVar3;
-  local_100.v[2] = fVar15 * fVar12 + fVar4;
-  if (param_2->hitType == TRACE_HITTYPE_ENTITY) {
-    pcVar10 = CG_GetEntity(param_1,param_2->hitId);
-    if ((pcVar10 != (centity_t *)0x0) && ((pcVar10->nextState).eType == ET_PLAYER)) {
-      *param_5 = param_2->hitId;
+  fVar10 = auVar6._0_4_;
+  local_100.v[0] = fVar14 * fVar10 + fVar1;
+  local_100.v[1] = fVar12 * fVar10 + fVar2;
+  local_100.v[2] = fVar13 * fVar10 + fVar3;
+  if (trace->hitType == TRACE_HITTYPE_ENTITY) {
+    pcVar9 = CG_GetEntity(localClientNum,trace->hitId);
+    if ((pcVar9 != (centity_t *)0x0) && ((pcVar9->nextState).eType == ET_PLAYER)) {
+      *passEntIndex = trace->hitId;
     }
   }
-  PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
   PhysicsQuery_LegacyTrace
-            (PVar1,param_2,param_4,&local_100,&KILLCAM_BOUNDS,*param_5,0,0x800881,0,(uchar *)0x0,All
-            );
-  fVar2 = param_2->fraction;
-  fVar3 = param_4->v[0];
-  fVar4 = param_4->v[1];
-  fVar16 = param_4->v[2];
-  fVar14 = 0.5;
-  local_110.v[0] = (local_100.v[0] - fVar3) * fVar2 + fVar3;
-  local_110.v[1] = (local_100.v[1] - fVar4) * fVar2 + fVar4;
-  local_110.v[2] = (local_100.v[2] - fVar16) * fVar2 + fVar16;
-  if (bVar5 != false) {
-    local_f0.v[2] = fVar16 - 0.1;
+            (worldId,trace,bombOrigin,&local_100,&KILLCAM_BOUNDS,*passEntIndex,0,0x800881,0,
+             (uchar *)0x0,All);
+  fVar1 = trace->fraction;
+  fVar2 = bombOrigin->v[0];
+  fVar3 = bombOrigin->v[1];
+  fVar14 = bombOrigin->v[2];
+  fVar12 = 0.5;
+  local_110.v[0] = (local_100.v[0] - fVar2) * fVar1 + fVar2;
+  local_110.v[1] = (local_100.v[1] - fVar3) * fVar1 + fVar3;
+  local_110.v[2] = (local_100.v[2] - fVar14) * fVar1 + fVar14;
+  if (bVar4 != false) {
+    local_f0.v[2] = fVar14 - 0.1;
     local_d0.v[2] = local_100.v[2] - 0.1;
     local_d0.v[0] = local_100.v[0];
     local_d0.v[1] = local_100.v[1];
-    if (auVar17._0_4_ <= fVar2) {
-      pvVar11 = &local_d0;
+    if (auVar15._0_4_ <= fVar1) {
+      end = &local_d0;
     }
     else {
-      local_e0.v[2] = (local_d0.v[2] - local_f0.v[2]) * fVar2 + local_f0.v[2];
-      pvVar11 = &local_e0;
+      local_e0.v[2] = (local_d0.v[2] - local_f0.v[2]) * fVar1 + local_f0.v[2];
+      end = &local_e0;
       local_e0.v[0] = local_110.v[0];
       local_e0.v[1] = local_110.v[1];
     }
-    local_f0.v[0] = fVar3;
-    local_f0.v[1] = fVar4;
-    CG_DebugLine(&local_f0,pvVar11,&colorBlue,0,3000);
-    CG_DebugSphere(&local_110,fVar14,&colorBlue,0,3000);
+    local_f0.v[0] = fVar2;
+    local_f0.v[1] = fVar3;
+    CG_DebugLine(&local_f0,end,&colorBlue,0,3000);
+    CG_DebugSphere(&local_110,fVar12,&colorBlue,0,3000);
   }
   PhysicsQuery_LegacyTrace
-            (PVar1,param_2,&local_110,param_4,&KILLCAM_BOUNDS,*param_5,0,0x800881,0,(uchar *)0x0,All
-            );
-  fVar2 = param_2->fraction;
-  param_6->v[0] = (param_4->v[0] - local_110.v[0]) * fVar2 + local_110.v[0];
-  param_6->v[1] = (param_4->v[1] - local_110.v[1]) * fVar2 + local_110.v[1];
-  param_6->v[2] = (param_4->v[2] - local_110.v[2]) * fVar2 + local_110.v[2];
-  if (bVar5 != false) {
-    CG_DebugSphere(param_6,fVar14,&colorOrange,0,3000);
+            (worldId,trace,&local_110,bombOrigin,&KILLCAM_BOUNDS,*passEntIndex,0,0x800881,0,
+             (uchar *)0x0,All);
+  fVar1 = trace->fraction;
+  campos->v[0] = (bombOrigin->v[0] - local_110.v[0]) * fVar1 + local_110.v[0];
+  campos->v[1] = (bombOrigin->v[1] - local_110.v[1]) * fVar1 + local_110.v[1];
+  campos->v[2] = (bombOrigin->v[2] - local_110.v[2]) * fVar1 + local_110.v[2];
+  if (bVar4 != false) {
+    CG_DebugSphere(campos,fVar12,&colorOrange,0,3000);
   }
   return;
 }
@@ -2219,37 +2230,38 @@ CG_KillCam_TraceOutFromSolidAndBack
 
 bool __cdecl
 CG_KillCam_KillcamCameraTrace
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          int param_6,KillCamEntityRestState param_7,vec3_t *param_8)
+          (LocalClientNum_t localClientNum,vec3_t *lookAt,vec3_t *originalBombOrigin,
+          vec3_t *bombAngles,vec3_t *desiredCamPos,int passEntIndex,
+          KillCamEntityRestState killCamEntityRestState,vec3_t *campos)
 
 {
   ulonglong uVar1;
   undefined1 auVar2 [16];
   bool bVar3;
   dvar_t *pdVar4;
-  vec3_t *pvVar5;
-  bool bVar6;
-  centity_t *pcVar7;
-  uint uVar8;
-  vec3_t *pvVar9;
-  Physics_WorldId PVar10;
-  int iVar11;
-  ulonglong uVar12;
-  vec4_t *pvVar13;
-  uint uVar14;
-  uint uVar15;
-  longlong lVar16;
+  vec3_t *end;
+  bool bVar5;
+  centity_t *pcVar6;
+  uint uVar7;
+  vec3_t *pvVar8;
+  Physics_WorldId worldId;
+  int iVar9;
+  ulonglong uVar10;
+  vec4_t *color;
+  uint uVar11;
+  uint skipEntity;
+  longlong lVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
+  float fVar16;
   float fVar17;
-  undefined1 auVar18 [16];
-  float fVar19;
+  float fVar18;
+  uint uVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  uint uVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
+  undefined1 auVar22 [64];
+  undefined1 auVar23 [64];
   undefined1 auStackY_1e8 [32];
   trace_t local_168;
   vec3_t local_108;
@@ -2260,56 +2272,57 @@ CG_KillCam_KillcamCameraTrace
   vec3_t local_d8;
   ulonglong local_c8;
   
-  pvVar5 = (vec3_t *)(vec3_t *)param_8->v;
+  end = (vec3_t *)(vec3_t *)campos->v;
   pdVar4 = DCONST_DVARBOOL_cg_killcamdebug;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  lVar16 = (longlong)(int)param_1;
-  _local_f8 = param_2;
+  lVar12 = (longlong)(int)localClientNum;
+  _local_f8 = lookAt;
   if (DCONST_DVARBOOL_cg_killcamdebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_killcamdebug);
-  uVar15 = param_6;
-  bVar6 = (pdVar4->current).enabled;
-  local_108.v[0] = param_3->v[0];
-  uVar1 = lVar16 * 3 + 2;
-  uVar12 = uVar1 & 0xffffffff;
-  local_108.v[1] = param_3->v[1];
-  local_108.v[2] = param_3->v[2];
-  pvVar5->v[0] = param_5->v[0];
-  pvVar5->v[1] = param_5->v[1];
-  PVar10 = (Physics_WorldId)uVar1;
-  pvVar5->v[2] = param_5->v[2];
+  skipEntity = passEntIndex;
+  bVar5 = (pdVar4->current).enabled;
+  local_108.v[0] = originalBombOrigin->v[0];
+  uVar1 = lVar12 * 3 + 2;
+  uVar10 = uVar1 & 0xffffffff;
+  local_108.v[1] = originalBombOrigin->v[1];
+  local_108.v[2] = originalBombOrigin->v[2];
+  end->v[0] = desiredCamPos->v[0];
+  end->v[1] = desiredCamPos->v[1];
+  worldId = (Physics_WorldId)uVar1;
+  end->v[2] = desiredCamPos->v[2];
   PhysicsQuery_LegacyTrace
-            (PVar10,&local_168,&local_108,pvVar5,&KILLCAM_BOUNDS,param_6,0,0x800881,0,(uchar *)0x0,
-             All);
-  bVar3 = local_108.v[2] <= param_2->v[2];
-  if (((local_168.startsolid != false) && (param_2->v[2] < local_108.v[2])) &&
-     (param_7 != KC_ENT_STUCK_WALL)) {
-    CG_KillCam_TraceOutFromSolidAndBack(param_1,&local_168,param_2,&local_108,&param_6,pvVar5);
-    uVar15 = param_6;
+            (worldId,&local_168,&local_108,end,&KILLCAM_BOUNDS,passEntIndex,0,0x800881,0,
+             (uchar *)0x0,All);
+  bVar3 = local_108.v[2] <= lookAt->v[2];
+  if (((local_168.startsolid != false) && (lookAt->v[2] < local_108.v[2])) &&
+     (killCamEntityRestState != KC_ENT_STUCK_WALL)) {
+    CG_KillCam_TraceOutFromSolidAndBack
+              (localClientNum,&local_168,lookAt,&local_108,&passEntIndex,end);
+    skipEntity = passEntIndex;
   }
-  auVar26 = ZEXT464(0x3f800000);
-  uVar14 = 0;
+  auVar22 = ZEXT464(0x3f800000);
+  uVar11 = 0;
   if (local_168.startsolid != false) {
-    uVar23 = 0x80000000;
-    fVar24 = 41.0;
-    fVar22 = 21.0;
-    auVar27 = ZEXT464(0x80000000);
+    uVar19 = 0x80000000;
+    fVar20 = 41.0;
+    fVar18 = 21.0;
+    auVar23 = ZEXT464(0x80000000);
     do {
-      if (bVar6 != false) {
+      if (bVar5 != false) {
         local_d8._0_8_ = CONCAT44(local_108.v[1],local_108.v[0]);
         local_d8.v[2] = local_108.v[2];
-        pvVar9 = pvVar5;
-        if (local_168.fraction < auVar26._0_4_) {
-          local_e8.v[0] = (pvVar5->v[0] - local_108.v[0]) * local_168.fraction + local_108.v[0];
-          local_e8.v[1] = (pvVar5->v[1] - local_108.v[1]) * local_168.fraction + local_108.v[1];
-          local_e8.v[2] = (pvVar5->v[2] - local_108.v[2]) * local_168.fraction + local_108.v[2];
-          pvVar9 = &local_e8;
+        pvVar8 = end;
+        if (local_168.fraction < auVar22._0_4_) {
+          local_e8.v[0] = (end->v[0] - local_108.v[0]) * local_168.fraction + local_108.v[0];
+          local_e8.v[1] = (end->v[1] - local_108.v[1]) * local_168.fraction + local_108.v[1];
+          local_e8.v[2] = (end->v[2] - local_108.v[2]) * local_168.fraction + local_108.v[2];
+          pvVar8 = &local_e8;
         }
-        CG_DebugLine(&local_108,pvVar9,&colorMdRed,0,3000);
+        CG_DebugLine(&local_108,pvVar8,&colorMdRed,0,3000);
       }
       if (local_168.hitType == TRACE_HITTYPE_ENTITY) {
         if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -2319,7 +2332,7 @@ CG_KillCam_KillcamCameraTrace
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -2327,7 +2340,7 @@ CG_KillCam_KillcamCameraTrace
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[lVar16] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[lVar12] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -2341,146 +2354,147 @@ CG_KillCam_KillcamCameraTrace
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        uVar12 = lVar16 * 3 + 2U & 0xffffffff;
-        pcVar7 = CgEntitySystem::ms_entitySystemArray[lVar16]->m_entities + (int)local_168.hitId;
-        if ((pcVar7 != (centity_t *)0x0) &&
-           (param_6 = uVar15, (pcVar7->nextState).eType == ET_PLAYER)) {
-          uVar15 = local_168.hitId;
-          param_6 = local_168.hitId;
+        uVar10 = lVar12 * 3 + 2U & 0xffffffff;
+        pcVar6 = CgEntitySystem::ms_entitySystemArray[lVar12]->m_entities + (int)local_168.hitId;
+        if ((pcVar6 != (centity_t *)0x0) &&
+           (passEntIndex = skipEntity, (pcVar6->nextState).eType == ET_PLAYER)) {
+          skipEntity = local_168.hitId;
+          passEntIndex = local_168.hitId;
         }
       }
       else {
-        pcVar7 = (centity_t *)0x0;
+        pcVar6 = (centity_t *)0x0;
       }
-      fVar19 = fVar22;
-      if ((local_168.fraction != auVar26._0_4_) && (1 < (int)uVar14)) {
-        fVar21 = local_108.v[2] - pvVar5->v[2];
-        fVar19 = local_108.v[0] - pvVar5->v[0];
-        fVar20 = local_108.v[1] - pvVar5->v[1];
-        auVar18 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar19 * fVar19 + fVar21 * fVar21));
-        auVar2 = vcmpss_avx(auVar18,auVar27._0_16_,2);
-        auVar2 = vblendvps_avx(auVar18,auVar26._0_16_,auVar2);
-        fVar17 = auVar26._0_4_ / auVar2._0_4_;
-        fVar19 = fVar19 * fVar17;
-        fVar21 = fVar21 * fVar17;
-        fVar20 = fVar20 * fVar17;
-        if ((pcVar7 != (centity_t *)0x0) && ((pcVar7->nextState).eType == ET_PLAYER)) {
-          fVar19 = (float)((uint)fVar19 ^ uVar23);
-          fVar20 = (float)((uint)fVar20 ^ uVar23);
-          fVar21 = (float)((uint)fVar21 ^ uVar23);
+      fVar15 = fVar18;
+      if ((local_168.fraction != auVar22._0_4_) && (1 < (int)uVar11)) {
+        fVar17 = local_108.v[2] - end->v[2];
+        fVar15 = local_108.v[0] - end->v[0];
+        fVar16 = local_108.v[1] - end->v[1];
+        auVar14 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar15 * fVar15 + fVar17 * fVar17));
+        auVar2 = vcmpss_avx(auVar14,auVar23._0_16_,2);
+        auVar2 = vblendvps_avx(auVar14,auVar22._0_16_,auVar2);
+        fVar13 = auVar22._0_4_ / auVar2._0_4_;
+        fVar15 = fVar15 * fVar13;
+        fVar17 = fVar17 * fVar13;
+        fVar16 = fVar16 * fVar13;
+        if ((pcVar6 != (centity_t *)0x0) && ((pcVar6->nextState).eType == ET_PLAYER)) {
+          fVar15 = (float)((uint)fVar15 ^ uVar19);
+          fVar16 = (float)((uint)fVar16 ^ uVar19);
+          fVar17 = (float)((uint)fVar17 ^ uVar19);
         }
-        local_108.v[0] = local_108.v[0] + fVar19 * fVar24;
-        local_108.v[1] = local_108.v[1] + fVar20 * fVar24;
-        fVar19 = fVar21 * fVar24;
+        local_108.v[0] = local_108.v[0] + fVar15 * fVar20;
+        local_108.v[1] = local_108.v[1] + fVar16 * fVar20;
+        fVar15 = fVar17 * fVar20;
       }
-      local_108.v[2] = fVar19 + local_108.v[2];
+      local_108.v[2] = fVar15 + local_108.v[2];
       PhysicsQuery_LegacyTrace
-                ((Physics_WorldId)uVar12,&local_168,&local_108,pvVar5,&KILLCAM_BOUNDS,uVar15,0,
+                ((Physics_WorldId)uVar10,&local_168,&local_108,end,&KILLCAM_BOUNDS,skipEntity,0,
                  0x800881,0,(uchar *)0x0,All);
-      if (bVar6 != false) {
-        pvVar13 = &colorLtCyan;
-        uVar8 = uVar14 & 0x80000003;
-        if ((int)uVar8 < 0) {
-          uVar8 = (uVar8 - 1 | 0xfffffffc) + 1;
+      if (bVar5 != false) {
+        color = &colorLtCyan;
+        uVar7 = uVar11 & 0x80000003;
+        if ((int)uVar7 < 0) {
+          uVar7 = (uVar7 - 1 | 0xfffffffc) + 1;
         }
-        if (uVar8 == 1) {
-          pvVar13 = &colorLtOrange;
+        if (uVar7 == 1) {
+          color = &colorLtOrange;
         }
-        else if (uVar8 == 2) {
-          pvVar13 = &colorDkCyan;
+        else if (uVar7 == 2) {
+          color = &colorDkCyan;
         }
-        else if (uVar8 == 3) {
-          pvVar13 = &colorDkGrey;
+        else if (uVar7 == 3) {
+          color = &colorDkGrey;
         }
-        CG_DebugLine(&local_d8,&local_108,pvVar13,0,3000);
+        CG_DebugLine(&local_d8,&local_108,color,0,3000);
       }
-      uVar14 = uVar14 + 1;
-      if (3 < (int)uVar14) {
-        if (((local_168.startsolid != false) && (bVar3)) && (param_7 != KC_ENT_STUCK_WALL)) {
+      uVar11 = uVar11 + 1;
+      if (3 < (int)uVar11) {
+        if (((local_168.startsolid != false) && (bVar3)) &&
+           (killCamEntityRestState != KC_ENT_STUCK_WALL)) {
           CG_KillCam_TraceOutFromSolidAndBack
-                    (param_1,&local_168,(vec3_t *)_local_f8,&local_108,&param_6,pvVar5);
-          uVar15 = param_6;
+                    (localClientNum,&local_168,(vec3_t *)_local_f8,&local_108,&passEntIndex,end);
+          skipEntity = passEntIndex;
         }
         break;
       }
     } while (local_168.startsolid != false);
   }
-  if (bVar6 != false) {
-    pvVar9 = pvVar5;
-    if (local_168.fraction < auVar26._0_4_) {
-      local_e8.v[0] = (pvVar5->v[0] - local_108.v[0]) * local_168.fraction + local_108.v[0];
-      local_e8.v[1] = (pvVar5->v[1] - local_108.v[1]) * local_168.fraction + local_108.v[1];
-      local_e8.v[2] = (pvVar5->v[2] - local_108.v[2]) * local_168.fraction + local_108.v[2];
-      pvVar9 = &local_e8;
+  if (bVar5 != false) {
+    pvVar8 = end;
+    if (local_168.fraction < auVar22._0_4_) {
+      local_e8.v[0] = (end->v[0] - local_108.v[0]) * local_168.fraction + local_108.v[0];
+      local_e8.v[1] = (end->v[1] - local_108.v[1]) * local_168.fraction + local_108.v[1];
+      local_e8.v[2] = (end->v[2] - local_108.v[2]) * local_168.fraction + local_108.v[2];
+      pvVar8 = &local_e8;
     }
-    CG_DebugLine(&local_108,pvVar9,&colorWhite,0,3000);
+    CG_DebugLine(&local_108,pvVar8,&colorWhite,0,3000);
   }
-  fVar24 = auVar26._0_4_;
+  fVar20 = auVar22._0_4_;
   if (local_168.startsolid == false) {
-    if (local_168.fraction < fVar24) {
-      fVar22 = pvVar5->v[0];
-      fVar19 = pvVar5->v[1];
-      fVar21 = pvVar5->v[2];
-      fVar25 = 0.1;
-      iVar11 = 0;
-      fVar20 = (fVar22 - local_108.v[0]) * local_168.fraction + local_108.v[0];
-      fVar17 = (fVar19 - local_108.v[1]) * local_168.fraction + local_108.v[1];
-      local_f0 = (fVar21 - local_108.v[2]) * local_168.fraction + local_108.v[2];
-      fStack_f4 = fVar17;
-      local_f8 = fVar20;
+    if (local_168.fraction < fVar20) {
+      fVar18 = end->v[0];
+      fVar15 = end->v[1];
+      fVar17 = end->v[2];
+      fVar21 = 0.1;
+      iVar9 = 0;
+      fVar16 = (fVar18 - local_108.v[0]) * local_168.fraction + local_108.v[0];
+      fVar13 = (fVar15 - local_108.v[1]) * local_168.fraction + local_108.v[1];
+      local_f0 = (fVar17 - local_108.v[2]) * local_168.fraction + local_108.v[2];
+      fStack_f4 = fVar13;
+      local_f8 = fVar16;
       do {
-        fVar24 = fVar25 - ((fVar19 - fVar17) * local_168.normal.v[1] +
-                           (fVar22 - fVar20) * local_168.normal.v[0] +
-                          (fVar21 - (float)local_f0) * local_168.normal.v[2]);
-        pvVar5->v[0] = fVar24 * local_168.normal.v[0] + fVar22;
-        pvVar5->v[2] = fVar24 * local_168.normal.v[2] + fVar21;
-        pvVar5->v[1] = fVar24 * local_168.normal.v[1] + fVar19;
+        fVar20 = fVar21 - ((fVar15 - fVar13) * local_168.normal.v[1] +
+                           (fVar18 - fVar16) * local_168.normal.v[0] +
+                          (fVar17 - (float)local_f0) * local_168.normal.v[2]);
+        end->v[0] = fVar20 * local_168.normal.v[0] + fVar18;
+        end->v[2] = fVar20 * local_168.normal.v[2] + fVar17;
+        end->v[1] = fVar20 * local_168.normal.v[1] + fVar15;
         PhysicsQuery_LegacyTrace
-                  (PVar10,&local_168,(vec3_t *)&local_f8,pvVar5,&KILLCAM_BOUNDS,uVar15,0,0x800881,0,
-                   (uchar *)0x0,All);
-        if (bVar6 != false) {
-          pvVar9 = pvVar5;
-          if (local_168.fraction < auVar26._0_4_) {
-            local_e8.v[0] = (pvVar5->v[0] - local_f8) * local_168.fraction + local_f8;
-            local_e8.v[1] = (pvVar5->v[1] - fStack_f4) * local_168.fraction + fStack_f4;
-            local_e8.v[2] = (pvVar5->v[2] - (float)local_f0) * local_168.fraction + (float)local_f0;
-            pvVar9 = &local_e8;
+                  (worldId,&local_168,(vec3_t *)&local_f8,end,&KILLCAM_BOUNDS,skipEntity,0,0x800881,
+                   0,(uchar *)0x0,All);
+        if (bVar5 != false) {
+          pvVar8 = end;
+          if (local_168.fraction < auVar22._0_4_) {
+            local_e8.v[0] = (end->v[0] - local_f8) * local_168.fraction + local_f8;
+            local_e8.v[1] = (end->v[1] - fStack_f4) * local_168.fraction + fStack_f4;
+            local_e8.v[2] = (end->v[2] - (float)local_f0) * local_168.fraction + (float)local_f0;
+            pvVar8 = &local_e8;
           }
-          CG_DebugLine((vec3_t *)&local_f8,pvVar9,&colorGreen,0,3000);
+          CG_DebugLine((vec3_t *)&local_f8,pvVar8,&colorGreen,0,3000);
         }
-        fVar24 = auVar26._0_4_;
-        fVar22 = pvVar5->v[0];
-        fVar20 = local_f8;
-        fVar17 = fStack_f4;
-        if (local_168.fraction == fVar24) break;
-        fVar19 = pvVar5->v[1];
-        fVar21 = pvVar5->v[2];
-        fVar20 = local_f8 + (fVar22 - local_f8) * local_168.fraction;
-        fVar17 = fStack_f4 + (fVar19 - fStack_f4) * local_168.fraction;
-        iVar11 = iVar11 + 1;
-        local_f0 = (float)local_f0 + (fVar21 - (float)local_f0) * local_168.fraction;
-        fStack_f4 = fVar17;
-        local_f8 = fVar20;
-      } while (iVar11 < 3);
-      pvVar5->v[0] = (fVar22 - fVar20) * local_168.fraction + fVar20;
-      pvVar5->v[1] = (pvVar5->v[1] - fVar17) * local_168.fraction + fVar17;
-      pvVar5->v[2] = (pvVar5->v[2] - (float)local_f0) * local_168.fraction + (float)local_f0;
+        fVar20 = auVar22._0_4_;
+        fVar18 = end->v[0];
+        fVar16 = local_f8;
+        fVar13 = fStack_f4;
+        if (local_168.fraction == fVar20) break;
+        fVar15 = end->v[1];
+        fVar17 = end->v[2];
+        fVar16 = local_f8 + (fVar18 - local_f8) * local_168.fraction;
+        fVar13 = fStack_f4 + (fVar15 - fStack_f4) * local_168.fraction;
+        iVar9 = iVar9 + 1;
+        local_f0 = (float)local_f0 + (fVar17 - (float)local_f0) * local_168.fraction;
+        fStack_f4 = fVar13;
+        local_f8 = fVar16;
+      } while (iVar9 < 3);
+      end->v[0] = (fVar18 - fVar16) * local_168.fraction + fVar16;
+      end->v[1] = (end->v[1] - fVar13) * local_168.fraction + fVar13;
+      end->v[2] = (end->v[2] - (float)local_f0) * local_168.fraction + (float)local_f0;
     }
-    if (bVar6 != false) {
-      CG_DebugSphere(pvVar5,fVar24,&colorWhiteFaded,0,3000);
+    if (bVar5 != false) {
+      CG_DebugSphere(end,fVar20,&colorWhiteFaded,0,3000);
     }
-    bVar6 = true;
+    bVar5 = true;
   }
   else {
-    pvVar5->v[0] = param_3->v[0];
-    pvVar5->v[1] = param_3->v[1];
-    pvVar5->v[2] = param_3->v[2];
-    if (bVar6 != false) {
-      CG_DebugSphere(pvVar5,fVar24,&colorRed,0,3000);
+    end->v[0] = originalBombOrigin->v[0];
+    end->v[1] = originalBombOrigin->v[1];
+    end->v[2] = originalBombOrigin->v[2];
+    if (bVar5 != false) {
+      CG_DebugSphere(end,fVar20,&colorRed,0,3000);
     }
-    bVar6 = false;
+    bVar5 = false;
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -2525,8 +2539,8 @@ CG_KillCam_KillcamCameraTrace
 
 void __cdecl
 CG_KillCam_UpdateExplosiveKillCam
-          (LocalClientNum_t param_1,KillCamEntityType param_2,float param_3,float param_4,
-          float param_5,float param_6)
+          (LocalClientNum_t localClientNum,KillCamEntityType killCamEntityType,float upDist,
+          float backDist,float groundUp,float groundBack)
 
 {
   bool bVar1;
@@ -2535,30 +2549,30 @@ CG_KillCam_UpdateExplosiveKillCam
   dvar_t *pdVar4;
   dvar_t *pdVar5;
   bool bVar6;
-  cg_t *pcVar7;
-  centity_t *pcVar8;
-  longlong lVar9;
-  int iVar10;
-  vec3_t *pvVar11;
-  vec4_t *pvVar12;
+  cg_t *cgameGlob;
+  centity_t *pose;
+  longlong lVar7;
+  int passEntIndex;
+  vec3_t *pvVar8;
+  vec4_t *color;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
   undefined1 extraout_var [60];
-  float fVar18;
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  float fVar21;
+  float fVar14;
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [16];
+  float fVar17;
   undefined1 in_register_000012c4 [60];
+  undefined1 auVar18 [64];
+  uint uVar19;
+  float fVar20;
+  float fVar21;
   undefined1 auVar22 [64];
-  uint uVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [64];
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [64];
   undefined1 auStackY_258 [32];
   vec3_t local_1f0;
   float local_1e0;
@@ -2576,13 +2590,13 @@ CG_KillCam_UpdateExplosiveKillCam
   trace_t local_148;
   ulonglong local_e0;
   
-  auVar26._4_60_ = in_register_000012c4;
-  auVar26._0_4_ = param_4;
+  auVar22._4_60_ = in_register_000012c4;
+  auVar22._0_4_ = backDist;
   local_1c8 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_258;
-  auVar26 = ZEXT1664(auVar26._0_16_);
-  local_1e0 = param_4;
-  local_1dc = param_3;
+  auVar22 = ZEXT1664(auVar22._0_16_);
+  local_1e0 = backDist;
+  local_1dc = upDist;
   Sys_ProfBeginNamedEvent(0xff808080,"CG_KillCam_UpdateExplosiveKillCam");
   pdVar5 = DCONST_DVARBOOL_cg_explosiveKillCamUseLegacy;
   if (DCONST_DVARBOOL_cg_explosiveKillCamUseLegacy == (dvar_t *)0x0) {
@@ -2594,7 +2608,7 @@ CG_KillCam_UpdateExplosiveKillCam
   pdVar4 = DCONST_DVARBOOL_cg_killcamdebug;
   if ((pdVar5->current).enabled != false) {
     CG_KillCam_UpdateExplosiveKillCam_Legacy
-              (param_1,param_2,param_3,auVar26._0_4_,0.0,0.0,param_5,param_6);
+              (localClientNum,killCamEntityType,upDist,auVar22._0_4_,0.0,0.0,groundUp,groundBack);
     goto LAB_141eb9a13;
   }
   if (DCONST_DVARBOOL_cg_killcamdebug == (dvar_t *)0x0) {
@@ -2604,48 +2618,48 @@ CG_KillCam_UpdateExplosiveKillCam
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_killcamdebug);
   bVar1 = (pdVar4->current).enabled;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar7->inKillCam == 0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x452,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  if (pcVar7->killCamEntityType == KC_NO_ENTITY) {
+  if (cgameGlob->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x453,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  CG_KillCam_GetPlayerKillCamEntityLookAt(param_1,&local_1a0);
-  CG_KillCam_GetKillCamEntityOrgAngles(param_1,&local_1b0,&local_180);
-  auVar22 = ZEXT1264(ZEXT812(0));
-  if (((pcVar7->killCamStoppedTime == 0) || (pcVar7->time < pcVar7->killCamStoppedTime)) ||
-     (fVar17 = pcVar7->killCamStoppedDecelTime, fVar17 <= 0.0)) {
+  CG_KillCam_GetPlayerKillCamEntityLookAt(localClientNum,&local_1a0);
+  CG_KillCam_GetKillCamEntityOrgAngles(localClientNum,&local_1b0,&local_180);
+  auVar18 = ZEXT1264(ZEXT812(0));
+  if (((cgameGlob->killCamStoppedTime == 0) || (cgameGlob->time < cgameGlob->killCamStoppedTime)) ||
+     (fVar13 = cgameGlob->killCamStoppedDecelTime, fVar13 <= 0.0)) {
     bVar6 = false;
     _local_1c0 = CONCAT44(local_1b0.v[1],local_1b0.v[0]);
     local_1b8 = local_1b0.v[2];
-    auVar27 = SUB6416(ZEXT464(0x3f800000),0);
+    auVar23 = SUB6416(ZEXT464(0x3f800000),0);
     if (bVar1 != false) {
-      pvVar12 = &colorMagenta;
-      fVar17 = 1.0;
+      color = &colorMagenta;
+      fVar13 = 1.0;
       bVar6 = false;
       goto LAB_141eb8a6e;
     }
   }
   else {
     bVar6 = true;
-    fVar18 = -0.5 / fVar17;
-    fVar14 = fVar18 * (pcVar7->killCamStoppedVel).v[0];
-    fVar21 = fVar18 * (pcVar7->killCamStoppedVel).v[1];
-    fVar18 = fVar18 * (pcVar7->killCamStoppedVel).v[2];
-    auVar27 = vcvtdq2ps_avx(ZEXT416((uint)(pcVar7->time - pcVar7->killCamStoppedTime)));
-    auVar28._0_4_ = I_fclamp(auVar27._0_4_,0.0,fVar17);
-    auVar28._4_60_ = extraout_var;
-    local_1c0 = (fVar14 * auVar28._0_4_ + (pcVar7->killCamStoppedVel).v[0]) * auVar28._0_4_ +
-                (pcVar7->killCamStoppedPos).v[0];
-    fStack_1bc = (fVar21 * auVar28._0_4_ + (pcVar7->killCamStoppedVel).v[1]) * auVar28._0_4_ +
-                 (pcVar7->killCamStoppedPos).v[1];
-    local_1b8 = (fVar18 * auVar28._0_4_ + (pcVar7->killCamStoppedVel).v[2]) * auVar28._0_4_ +
-                (pcVar7->killCamStoppedPos).v[2];
+    fVar14 = -0.5 / fVar13;
+    fVar10 = fVar14 * (cgameGlob->killCamStoppedVel).v[0];
+    fVar17 = fVar14 * (cgameGlob->killCamStoppedVel).v[1];
+    fVar14 = fVar14 * (cgameGlob->killCamStoppedVel).v[2];
+    auVar23 = vcvtdq2ps_avx(ZEXT416((uint)(cgameGlob->time - cgameGlob->killCamStoppedTime)));
+    auVar24._0_4_ = I_fclamp(auVar23._0_4_,0.0,fVar13);
+    auVar24._4_60_ = extraout_var;
+    local_1c0 = (fVar10 * auVar24._0_4_ + (cgameGlob->killCamStoppedVel).v[0]) * auVar24._0_4_ +
+                (cgameGlob->killCamStoppedPos).v[0];
+    fStack_1bc = (fVar17 * auVar24._0_4_ + (cgameGlob->killCamStoppedVel).v[1]) * auVar24._0_4_ +
+                 (cgameGlob->killCamStoppedPos).v[1];
+    local_1b8 = (fVar14 * auVar24._0_4_ + (cgameGlob->killCamStoppedVel).v[2]) * auVar24._0_4_ +
+                (cgameGlob->killCamStoppedPos).v[2];
     if (((((uint)local_1c0 & 0x7f800000) == 0x7f800000) ||
         (((uint)fStack_1bc & 0x7f800000) == 0x7f800000)) || ((local_1b8 & 0x7f800000) == 0x7f800000)
        ) {
@@ -2655,68 +2669,68 @@ CG_KillCam_UpdateExplosiveKillCam
                          "( !IS_NAN( ( bombOrigin )[0] ) && !IS_NAN( ( bombOrigin )[1] ) && !IS_NAN( ( bombOrigin )[2] ) )"
                          ,"%s");
     }
-    auVar27 = SUB6416(ZEXT464(0x3f800000),0);
+    auVar23 = SUB6416(ZEXT464(0x3f800000),0);
     if (bVar1 != false) {
-      auVar20 = vcmpss_avx(ZEXT416((uint)pcVar7->killCamStoppedDecelTime),auVar28._0_16_,2);
-      auVar27 = vblendvps_avx(SUB6416(ZEXT464(0x40000000),0),auVar27,auVar20);
-      pvVar12 = &colorYellow;
-      fVar17 = auVar27._0_4_;
+      auVar16 = vcmpss_avx(ZEXT416((uint)cgameGlob->killCamStoppedDecelTime),auVar24._0_16_,2);
+      auVar23 = vblendvps_avx(SUB6416(ZEXT464(0x40000000),0),auVar23,auVar16);
+      color = &colorYellow;
+      fVar13 = auVar23._0_4_;
       bVar6 = true;
 LAB_141eb8a6e:
-      auVar28 = ZEXT464(0x3f800000);
-      CG_DebugSphere((vec3_t *)&local_1c0,fVar17,pvVar12,0,3000);
-      auVar27 = auVar28._0_16_;
+      auVar24 = ZEXT464(0x3f800000);
+      CG_DebugSphere((vec3_t *)&local_1c0,fVar13,color,0,3000);
+      auVar23 = auVar24._0_16_;
     }
   }
   pdVar5 = DCONST_DVARFLT_cg_explosiveKillCamPredictStickDist;
-  fVar17 = local_1a0.v[0] - local_1c0;
-  fVar14 = local_1a0.v[1] - fStack_1bc;
-  auVar20 = vcmpss_avx(SUB6416(ZEXT464(0xbf800000),0),
+  fVar13 = local_1a0.v[0] - local_1c0;
+  fVar10 = local_1a0.v[1] - fStack_1bc;
+  auVar16 = vcmpss_avx(SUB6416(ZEXT464(0xbf800000),0),
                        ZEXT416((uint)(local_1a0.v[2] - (float)local_1b8)),1);
-  auVar20 = vblendvps_avx(ZEXT416((uint)(local_1a0.v[2] - (float)local_1b8)),
-                          SUB6416(ZEXT464(0xbf800000),0),auVar20);
-  fVar21 = auVar20._0_4_;
-  fVar18 = auVar22._0_4_;
-  if (((fVar17 == fVar18) && (fVar14 == fVar18)) && (fVar21 == fVar18)) {
+  auVar16 = vblendvps_avx(ZEXT416((uint)(local_1a0.v[2] - (float)local_1b8)),
+                          SUB6416(ZEXT464(0xbf800000),0),auVar16);
+  fVar17 = auVar16._0_4_;
+  fVar14 = auVar18._0_4_;
+  if (((fVar13 == fVar14) && (fVar10 == fVar14)) && (fVar17 == fVar14)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"(Vec3NotZero( delta ))","%s");
   }
-  auVar19 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar17 * fVar17 + fVar21 * fVar21));
-  auVar20 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
-  auVar20 = vblendvps_avx(auVar19,auVar27,auVar20);
-  fVar24 = auVar27._0_4_;
-  fVar18 = fVar24 / auVar20._0_4_;
-  fVar17 = fVar18 * fVar17;
-  fVar14 = fVar14 * fVar18;
-  fVar18 = fVar18 * fVar21;
-  if (0.002 <= ABS((fVar18 * fVar18 + fVar17 * fVar17 + fVar14 * fVar14) - fVar24)) {
+  auVar15 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar13 * fVar13 + fVar17 * fVar17));
+  auVar16 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+  auVar16 = vblendvps_avx(auVar15,auVar23,auVar16);
+  fVar20 = auVar23._0_4_;
+  fVar14 = fVar20 / auVar16._0_4_;
+  fVar13 = fVar14 * fVar13;
+  fVar10 = fVar10 * fVar14;
+  fVar14 = fVar14 * fVar17;
+  if (0.002 <= ABS((fVar14 * fVar14 + fVar13 * fVar13 + fVar10 * fVar10) - fVar20)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( delta ) )","(%g, %g, %g) len %g");
   }
-  uVar23 = 0x80000000;
-  fVar21 = -fVar14;
-  if (fVar14 == -0.0) {
-    auVar20 = vcmpss_avx(ZEXT416((uint)fVar17),auVar22._0_16_,0);
-    auVar20 = vblendvps_avx(ZEXT416((uint)fVar21),auVar27,auVar20);
-    fVar21 = auVar20._0_4_;
+  uVar19 = 0x80000000;
+  fVar17 = -fVar10;
+  if (fVar10 == -0.0) {
+    auVar16 = vcmpss_avx(ZEXT416((uint)fVar13),auVar18._0_16_,0);
+    auVar16 = vblendvps_avx(ZEXT416((uint)fVar17),auVar23,auVar16);
+    fVar17 = auVar16._0_4_;
   }
-  auVar19 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar17 * fVar17));
-  auVar20 = vcmpss_avx(auVar19,SUB6416(ZEXT464(0x80000000),0),2);
-  auVar27 = vblendvps_avx(auVar19,auVar27,auVar20);
-  fVar13 = fVar24 / auVar27._0_4_;
-  fVar21 = fVar21 * fVar13;
-  fVar13 = fVar13 * fVar17;
-  if (0.002 <= ABS((fVar13 * fVar13 + fVar21 * fVar21) - fVar24)) {
+  auVar15 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar13 * fVar13));
+  auVar16 = vcmpss_avx(auVar15,SUB6416(ZEXT464(0x80000000),0),2);
+  auVar23 = vblendvps_avx(auVar15,auVar23,auVar16);
+  fVar9 = fVar20 / auVar23._0_4_;
+  fVar17 = fVar17 * fVar9;
+  fVar9 = fVar9 * fVar13;
+  if (0.002 <= ABS((fVar9 * fVar9 + fVar17 * fVar17) - fVar20)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x492,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( left ) )","(%g, %g, %g) len %g");
   }
-  fVar25 = -(fVar13 * fVar18);
-  fVar24 = fVar21 * fVar18;
-  fVar21 = fVar13 * fVar17 - fVar21 * fVar14;
-  if (0.002 <= ABS((fVar25 * fVar25 + fVar24 * fVar24 + fVar21 * fVar21) - 1.0)) {
+  fVar21 = -(fVar9 * fVar14);
+  fVar20 = fVar17 * fVar14;
+  fVar17 = fVar9 * fVar13 - fVar17 * fVar10;
+  if (0.002 <= ABS((fVar21 * fVar21 + fVar20 * fVar20 + fVar17 * fVar17) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x495,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( up ) )","(%g, %g, %g) len %g");
@@ -2726,9 +2740,9 @@ LAB_141eb8a6e:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  fVar13 = fVar21;
+  fVar9 = fVar17;
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_explosiveKillCamPredictStickDist);
-  if (((pcVar7->killCamServerFlags & 1) == 0) ||
+  if (((cgameGlob->killCamServerFlags & 1) == 0) ||
      ((pdVar5->current).value * (pdVar5->current).value <
       (fStack_1bc - local_1a0.v[1]) * (fStack_1bc - local_1a0.v[1]) +
       (local_1c0 - local_1a0.v[0]) * (local_1c0 - local_1a0.v[0]))) {
@@ -2737,43 +2751,43 @@ LAB_141eb8a6e:
   else {
     bVar3 = true;
   }
-  if (((pcVar7->killCamEntityRestState == KC_ENT_STUCK_PERSON) || (bVar3)) ||
-     (bVar3 = false, (pcVar7->killCamClientFlags & 1) != 0)) {
+  if (((cgameGlob->killCamEntityRestState == KC_ENT_STUCK_PERSON) || (bVar3)) ||
+     (bVar3 = false, (cgameGlob->killCamClientFlags & 1) != 0)) {
     bVar3 = true;
   }
-  if (pcVar7->killCamEntityRestState == KC_ENT_STUCK_GROUND) {
-    fVar21 = (float)((uint)param_6 ^ uVar23);
-    local_190.v[0] = fVar21 * fVar17 + fVar25 * param_5 + local_1c0;
-    local_190.v[1] = fVar14 * fVar21 + fVar24 * param_5 + fStack_1bc;
-    local_190.v[2] = fVar21 * fVar18 + fVar13 * param_5 + (float)local_1b8;
-    fVar21 = fVar13;
+  if (cgameGlob->killCamEntityRestState == KC_ENT_STUCK_GROUND) {
+    fVar17 = (float)((uint)groundBack ^ uVar19);
+    local_190.v[0] = fVar17 * fVar13 + fVar21 * groundUp + local_1c0;
+    local_190.v[1] = fVar10 * fVar17 + fVar20 * groundUp + fStack_1bc;
+    local_190.v[2] = fVar17 * fVar14 + fVar9 * groundUp + (float)local_1b8;
+    fVar17 = fVar9;
   }
-  else if (((!bVar3) || (bVar6)) || (pcVar7->killCamFirstFrameRan == false)) {
-    auVar27 = vcmpss_avx(auVar26._0_16_,auVar22._0_16_,0);
-    auVar27 = vblendvps_avx(auVar26._0_16_,SUB6416(ZEXT464(0x42be0000),0),auVar27);
-    local_1e0 = auVar27._0_4_;
+  else if (((!bVar3) || (bVar6)) || (cgameGlob->killCamFirstFrameRan == false)) {
+    auVar23 = vcmpss_avx(auVar22._0_16_,auVar18._0_16_,0);
+    auVar23 = vblendvps_avx(auVar22._0_16_,SUB6416(ZEXT464(0x42be0000),0),auVar23);
+    local_1e0 = auVar23._0_4_;
     if ((fStack_1bc - local_1a0.v[1]) * (fStack_1bc - local_1a0.v[1]) +
         (local_1c0 - local_1a0.v[0]) * (local_1c0 - local_1a0.v[0]) < 256.0) {
-      auVar20 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar14 * fVar14 + 0.010000001));
-      auVar27 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-      auVar27 = vblendvps_avx(auVar20,SUB6416(ZEXT464(0x3f800000),0),auVar27);
-      fVar18 = 1.0 / auVar27._0_4_;
-      fVar17 = fVar17 * fVar18;
-      fVar14 = fVar14 * fVar18;
-      fVar18 = fVar18 * 0.1;
+      auVar16 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar10 * fVar10 + 0.010000001));
+      auVar23 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
+      auVar23 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar23);
+      fVar14 = 1.0 / auVar23._0_4_;
+      fVar13 = fVar13 * fVar14;
+      fVar10 = fVar10 * fVar14;
+      fVar14 = fVar14 * 0.1;
       local_1e0 = 60.0;
     }
-    fVar16 = (float)((uint)local_1e0 ^ uVar23);
-    local_190.v[0] = fVar16 * fVar17 + fVar25 * local_1dc + local_1c0;
-    local_190.v[1] = fVar14 * fVar16 + fVar24 * local_1dc + fStack_1bc;
-    local_190.v[2] = fVar16 * fVar18 + fVar13 * local_1dc + (float)local_1b8;
+    fVar12 = (float)((uint)local_1e0 ^ uVar19);
+    local_190.v[0] = fVar12 * fVar13 + fVar21 * local_1dc + local_1c0;
+    local_190.v[1] = fVar10 * fVar12 + fVar20 * local_1dc + fStack_1bc;
+    local_190.v[2] = fVar12 * fVar14 + fVar9 * local_1dc + (float)local_1b8;
   }
   else {
-    local_190.v[0] = (pcVar7->killCamOldViewOrg).v[0];
-    local_190.v[1] = (pcVar7->killCamOldViewOrg).v[1];
-    local_190.v[2] = (pcVar7->killCamOldViewOrg).v[2];
-    pcVar7->killCamClientFlags = pcVar7->killCamClientFlags | 1;
-    fVar21 = fVar13;
+    local_190.v[0] = (cgameGlob->killCamOldViewOrg).v[0];
+    local_190.v[1] = (cgameGlob->killCamOldViewOrg).v[1];
+    local_190.v[2] = (cgameGlob->killCamOldViewOrg).v[2];
+    cgameGlob->killCamClientFlags = cgameGlob->killCamClientFlags | 1;
+    fVar17 = fVar9;
   }
   if (((((uint)local_190.v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)local_190.v[1] & 0x7f800000) == 0x7f800000)) ||
@@ -2784,43 +2798,44 @@ LAB_141eb8a6e:
                        "( !IS_NAN( ( campos )[0] ) && !IS_NAN( ( campos )[1] ) && !IS_NAN( ( campos )[2] ) )"
                        ,"%s");
   }
-  iVar10 = pcVar7->killCamEntity;
-  if ((pcVar7->killCamEntity == 0x7ff) &&
-     ((pcVar7->killCamEntityRestState != KC_ENT_STUCK_PERSON ||
-      (iVar10 = pcVar7->invalidKillCamEntity, pcVar7->invalidKillCamEntity == 0x7ff)))) {
-    iVar2 = (pcVar7->predictedPlayerState).clientNum;
-    iVar10 = 0x7ff;
+  passEntIndex = cgameGlob->killCamEntity;
+  if ((cgameGlob->killCamEntity == 0x7ff) &&
+     ((cgameGlob->killCamEntityRestState != KC_ENT_STUCK_PERSON ||
+      (passEntIndex = cgameGlob->invalidKillCamEntity, cgameGlob->invalidKillCamEntity == 0x7ff))))
+  {
+    iVar2 = (cgameGlob->predictedPlayerState).clientNum;
+    passEntIndex = 0x7ff;
     if (iVar2 < cls.maxClients) {
-      iVar10 = iVar2;
+      passEntIndex = iVar2;
     }
   }
-  RefdefView_GetOrg(&(pcVar7->refdef).view,&local_1f0);
+  RefdefView_GetOrg(&(cgameGlob->refdef).view,&local_1f0);
   bVar6 = CG_KillCam_KillcamCameraTrace
-                    (param_1,&local_1a0,(vec3_t *)&local_1c0,&local_180,&local_190,iVar10,
-                     pcVar7->killCamEntityRestState,&local_1f0);
-  pcVar8 = CG_GetEntity(param_1,pcVar7->clientNum);
-  CG_GetPoseOrigin(&pcVar8->pose,&local_1d8);
-  fVar13 = 20.0;
+                    (localClientNum,&local_1a0,(vec3_t *)&local_1c0,&local_180,&local_190,
+                     passEntIndex,cgameGlob->killCamEntityRestState,&local_1f0);
+  pose = CG_GetEntity(localClientNum,cgameGlob->clientNum);
+  CG_GetPoseOrigin(&pose->pose,&local_1d8);
+  fVar9 = 20.0;
   if ((!bVar6) ||
      ((local_1f0.v[1] - local_1d8.v[1]) * (local_1f0.v[1] - local_1d8.v[1]) +
       (local_1f0.v[0] - local_1d8.v[0]) * (local_1f0.v[0] - local_1d8.v[0]) < 1296.0)) {
-    local_190.v[0] = fVar17 * local_1e0 + fVar25 * local_1dc + local_1c0;
-    local_190.v[1] = fVar14 * local_1e0 + fVar24 * local_1dc + fStack_1bc;
-    local_190.v[2] = fVar18 * local_1e0 + fVar21 * local_1dc + (float)local_1b8;
+    local_190.v[0] = fVar13 * local_1e0 + fVar21 * local_1dc + local_1c0;
+    local_190.v[1] = fVar10 * local_1e0 + fVar20 * local_1dc + fStack_1bc;
+    local_190.v[2] = fVar14 * local_1e0 + fVar17 * local_1dc + (float)local_1b8;
     bVar6 = CG_KillCam_KillcamCameraTrace
-                      (param_1,&local_1a0,(vec3_t *)&local_1c0,&local_180,&local_190,iVar10,
-                       pcVar7->killCamEntityRestState,&local_1f0);
+                      (localClientNum,&local_1a0,(vec3_t *)&local_1c0,&local_180,&local_190,
+                       passEntIndex,cgameGlob->killCamEntityRestState,&local_1f0);
     if (!bVar6) {
-      if (pcVar7->killCamEntityRestState == KC_ENT_STUCK_GROUND) {
-        local_1f0.v[0] = fVar25 * fVar13 + local_1c0;
-        local_1f0.v[1] = fVar24 * fVar13 + fStack_1bc;
-        local_1f0.v[2] = fVar21 * fVar13 + (float)local_1b8;
+      if (cgameGlob->killCamEntityRestState == KC_ENT_STUCK_GROUND) {
+        local_1f0.v[0] = fVar21 * fVar9 + local_1c0;
+        local_1f0.v[1] = fVar20 * fVar9 + fStack_1bc;
+        local_1f0.v[2] = fVar17 * fVar9 + (float)local_1b8;
       }
-      else if (pcVar7->killCamEntityRestState == KC_ENT_STUCK_WALL) {
+      else if (cgameGlob->killCamEntityRestState == KC_ENT_STUCK_WALL) {
         AnglesToAxis(&local_180,&local_170);
         if ((50.0 < (float)local_1b8 - local_1d8.v[2]) && (0.8 < (float)local_170._32_4_)) {
-          local_170._32_4_ = local_170._32_4_ ^ uVar23;
-          local_170._28_4_ = local_170._28_4_ ^ uVar23;
+          local_170._32_4_ = local_170._32_4_ ^ uVar19;
+          local_170._28_4_ = local_170._28_4_ ^ uVar19;
         }
         local_1f0.v[0] = (float)local_170._24_4_ * 5.0 + local_1c0;
         local_1f0.v[1] = (float)local_170._28_4_ * 5.0 + fStack_1bc;
@@ -2828,58 +2843,59 @@ LAB_141eb8a6e:
       }
     }
   }
-  CG_KillCam_LookAtBothPoints(&local_1a0,&local_1b0,&local_1f0,&(pcVar7->refdef).view.axis);
-  RefdefView_SetOrg(&(pcVar7->refdef).view,&local_1f0);
-  if (((param_2 - KC_FAST_EXPLOSIVE & 0xfffffffa) == 0) && (param_2 != KC_VEHICLE)) {
-    fVar14 = Dvar_GetFloat_Internal_DebugName
+  CG_KillCam_LookAtBothPoints(&local_1a0,&local_1b0,&local_1f0,&(cgameGlob->refdef).view.axis);
+  RefdefView_SetOrg(&(cgameGlob->refdef).view,&local_1f0);
+  if (((killCamEntityType - KC_FAST_EXPLOSIVE & 0xfffffffa) == 0) &&
+     (killCamEntityType != KC_VEHICLE)) {
+    fVar10 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_cg_explosiveKillCamStopDist,"cg_explosiveKillCamStopDist");
-    fVar21 = Dvar_GetFloat_Internal_DebugName
+    fVar17 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_cg_explosiveKillCamStopDecelDist,
                         "cg_explosiveKillCamStopDecelDist");
-    fVar18 = auVar22._0_4_;
-    fVar17 = (local_1b0.v[1] - local_1a0.v[1]) * (local_1b0.v[1] - local_1a0.v[1]) +
+    fVar14 = auVar18._0_4_;
+    fVar13 = (local_1b0.v[1] - local_1a0.v[1]) * (local_1b0.v[1] - local_1a0.v[1]) +
              (local_1b0.v[0] - local_1a0.v[0]) * (local_1b0.v[0] - local_1a0.v[0]) +
              (local_1b0.v[2] - local_1a0.v[2]) * (local_1b0.v[2] - local_1a0.v[2]);
-    auVar26 = ZEXT464((uint)fVar17);
-    if ((((pcVar7->killCamFirstFrameRan == false) || (pcVar7->killCamStoppedTime != 0)) ||
-        (fVar17 <= fVar14 * fVar14)) || ((fVar21 + fVar14) * (fVar21 + fVar14) < fVar17)) {
+    auVar22 = ZEXT464((uint)fVar13);
+    if ((((cgameGlob->killCamFirstFrameRan == false) || (cgameGlob->killCamStoppedTime != 0)) ||
+        (fVar13 <= fVar10 * fVar10)) || ((fVar17 + fVar10) * (fVar17 + fVar10) < fVar13)) {
       bVar6 = false;
     }
     else {
       bVar6 = true;
     }
+    fVar17 = 0.0;
+    fVar20 = 0.0;
     fVar21 = 0.0;
-    fVar24 = 0.0;
-    fVar25 = 0.0;
     if (bVar6) {
-      auVar28 = ZEXT464(0x3f800000);
-      auVar27 = auVar28._0_16_;
-      if (0 < pcVar7->frametime) {
-        fVar25 = 1.0 / (float)pcVar7->frametime;
-        fVar21 = fVar25 * (local_1b0.v[0] - (pcVar7->killCamPrevBombOrigin).v[0]);
-        fVar24 = fVar25 * (local_1b0.v[1] - (pcVar7->killCamPrevBombOrigin).v[1]);
-        fVar25 = fVar25 * (local_1b0.v[2] - (pcVar7->killCamPrevBombOrigin).v[2]);
-        if (((((uint)fVar21 & 0x7f800000) == 0x7f800000) ||
-            (((uint)fVar24 & 0x7f800000) == 0x7f800000)) ||
-           (((uint)fVar25 & 0x7f800000) == 0x7f800000)) {
+      auVar24 = ZEXT464(0x3f800000);
+      auVar23 = auVar24._0_16_;
+      if (0 < cgameGlob->frametime) {
+        fVar21 = 1.0 / (float)cgameGlob->frametime;
+        fVar17 = fVar21 * (local_1b0.v[0] - (cgameGlob->killCamPrevBombOrigin).v[0]);
+        fVar20 = fVar21 * (local_1b0.v[1] - (cgameGlob->killCamPrevBombOrigin).v[1]);
+        fVar21 = fVar21 * (local_1b0.v[2] - (cgameGlob->killCamPrevBombOrigin).v[2]);
+        if (((((uint)fVar17 & 0x7f800000) == 0x7f800000) ||
+            (((uint)fVar20 & 0x7f800000) == 0x7f800000)) ||
+           (((uint)fVar21 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",
                              0x51a,ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( bombVel )[0] ) && !IS_NAN( ( bombVel )[1] ) && !IS_NAN( ( bombVel )[2] ) )"
                              ,"%s");
         }
-        fVar16 = SQRT(fVar21 * fVar21 + fVar24 * fVar24 + fVar25 * fVar25) * 1000.0;
-        fVar15 = Dvar_GetFloat_Internal_DebugName
+        fVar12 = SQRT(fVar17 * fVar17 + fVar20 * fVar20 + fVar21 * fVar21) * 1000.0;
+        fVar11 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cg_explosiveKillCamStopSpeedThreshold,
                             "cg_explosiveKillCamStopSpeedThreshold");
-        fVar17 = auVar26._0_4_;
-        fVar18 = auVar22._0_4_;
-        auVar27 = auVar28._0_16_;
-        if (fVar16 < fVar15) goto LAB_141eb9785;
+        fVar13 = auVar22._0_4_;
+        fVar14 = auVar18._0_4_;
+        auVar23 = auVar24._0_16_;
+        if (fVar12 < fVar11) goto LAB_141eb9785;
       }
-      if (((((uint)(pcVar7->killCamPrevBombOrigin).v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)(pcVar7->killCamPrevBombOrigin).v[1] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)(pcVar7->killCamPrevBombOrigin).v[2] & 0x7f800000) == 0x7f800000)) {
+      if (((((uint)(cgameGlob->killCamPrevBombOrigin).v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)(cgameGlob->killCamPrevBombOrigin).v[1] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)(cgameGlob->killCamPrevBombOrigin).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x529
                            ,ASSERT_TYPE_SANITY,
@@ -2895,56 +2911,56 @@ LAB_141eb8a6e:
                            "( !IS_NAN( ( realBombOrigin )[0] ) && !IS_NAN( ( realBombOrigin )[1] ) && !IS_NAN( ( realBombOrigin )[2] ) )"
                            ,"%s");
       }
-      pcVar7->killCamStoppedTime = pcVar7->time;
-      (pcVar7->killCamStoppedPos).v[0] = local_1b0.v[0];
-      (pcVar7->killCamStoppedPos).v[1] = local_1b0.v[1];
-      (pcVar7->killCamStoppedPos).v[2] = local_1b0.v[2];
-      (pcVar7->killCamStoppedVel).v[0] = fVar21;
-      (pcVar7->killCamStoppedVel).v[1] = fVar24;
-      (pcVar7->killCamStoppedVel).v[2] = fVar25;
-      fVar15 = SQRT(fVar21 * fVar21 + fVar24 * fVar24 + fVar25 * fVar25);
-      auVar19 = ZEXT416((uint)fVar15);
-      auVar26 = ZEXT1664(auVar19);
-      auVar20 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
-      auVar20 = vblendvps_avx(auVar19,auVar27,auVar20);
-      fVar16 = auVar27._0_4_ / auVar20._0_4_;
-      if (((((uint)(fVar21 * fVar16) & 0x7f800000) == 0x7f800000) ||
-          (((uint)(fVar24 * fVar16) & 0x7f800000) == 0x7f800000)) ||
-         (((uint)(fVar16 * fVar25) & 0x7f800000) == 0x7f800000)) {
+      cgameGlob->killCamStoppedTime = cgameGlob->time;
+      (cgameGlob->killCamStoppedPos).v[0] = local_1b0.v[0];
+      (cgameGlob->killCamStoppedPos).v[1] = local_1b0.v[1];
+      (cgameGlob->killCamStoppedPos).v[2] = local_1b0.v[2];
+      (cgameGlob->killCamStoppedVel).v[0] = fVar17;
+      (cgameGlob->killCamStoppedVel).v[1] = fVar20;
+      (cgameGlob->killCamStoppedVel).v[2] = fVar21;
+      fVar11 = SQRT(fVar17 * fVar17 + fVar20 * fVar20 + fVar21 * fVar21);
+      auVar15 = ZEXT416((uint)fVar11);
+      auVar22 = ZEXT1664(auVar15);
+      auVar16 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+      auVar16 = vblendvps_avx(auVar15,auVar23,auVar16);
+      fVar12 = auVar23._0_4_ / auVar16._0_4_;
+      if (((((uint)(fVar17 * fVar12) & 0x7f800000) == 0x7f800000) ||
+          (((uint)(fVar20 * fVar12) & 0x7f800000) == 0x7f800000)) ||
+         (((uint)(fVar12 * fVar21) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x535
                            ,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( dir )[0] ) && !IS_NAN( ( dir )[1] ) && !IS_NAN( ( dir )[2] ) )"
                            ,"%s");
       }
-      if (fVar17 < fVar18) {
+      if (fVar13 < fVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x539
                            ,ASSERT_TYPE_ASSERT,"(bombDistFromTargetSq >= 0.0f)","%s");
       }
-      fVar14 = SQRT(fVar17) - fVar14;
-      if ((fVar15 <= fVar18) || (fVar14 <= fVar18)) {
-        pcVar7->killCamStoppedDecelTime = 0.0;
+      fVar10 = SQRT(fVar13) - fVar10;
+      if ((fVar11 <= fVar14) || (fVar10 <= fVar14)) {
+        cgameGlob->killCamStoppedDecelTime = 0.0;
         if (bVar1 != false) {
-          CG_DebugSphere(&local_1b0,fVar13,&colorYellow,0,3000);
+          CG_DebugSphere(&local_1b0,fVar9,&colorYellow,0,3000);
         }
       }
       else {
-        local_1a0.v[0] = fVar21 * fVar16 * fVar14 + local_1b0.v[0];
-        local_1a0.v[1] = fVar24 * fVar16 * fVar14 + local_1b0.v[1];
-        local_1a0.v[2] = fVar16 * fVar25 * fVar14 + local_1b0.v[2];
+        local_1a0.v[0] = fVar17 * fVar12 * fVar10 + local_1b0.v[0];
+        local_1a0.v[1] = fVar20 * fVar12 * fVar10 + local_1b0.v[1];
+        local_1a0.v[2] = fVar12 * fVar21 * fVar10 + local_1b0.v[2];
         PhysicsQuery_LegacyTrace
-                  (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_148,&local_1b0,&local_1a0,
-                   &KILLCAM_BOUNDS,iVar10,0,0x800881,0,(uchar *)0x0,All);
-        pcVar7->killCamStoppedDecelTime = (fVar14 * local_148.fraction * 2.0) / auVar26._0_4_;
+                  (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_148,&local_1b0,
+                   &local_1a0,&KILLCAM_BOUNDS,passEntIndex,0,0x800881,0,(uchar *)0x0,All);
+        cgameGlob->killCamStoppedDecelTime = (fVar10 * local_148.fraction * 2.0) / auVar22._0_4_;
         if (bVar1 != false) {
-          CG_DebugSphere(&local_1a0,fVar13,&colorYellow,0,3000);
+          CG_DebugSphere(&local_1a0,fVar9,&colorYellow,0,3000);
         }
       }
     }
   }
   else {
-    pcVar7->killCamStoppedTime = 0;
+    cgameGlob->killCamStoppedTime = 0;
   }
 LAB_141eb9785:
   if (((((uint)local_1f0.v[0] & 0x7f800000) == 0x7f800000) ||
@@ -2956,48 +2972,48 @@ LAB_141eb9785:
                        "( !IS_NAN( ( tmpRefdefOrg )[0] ) && !IS_NAN( ( tmpRefdefOrg )[1] ) && !IS_NAN( ( tmpRefdefOrg )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)&(pcVar7->refdef).view.axis & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 4) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 8) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)&(cgameGlob->refdef).view.axis & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 4) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 8) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x55f,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( cgameGlob->refdef.view.axis[0] )[0] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[0] )[1] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[0] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 0xc) & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 0x14) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0xc) & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x10) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x14) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x560,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( cgameGlob->refdef.view.axis[1] )[0] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[1] )[1] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[1] )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 0x18) & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)((longlong)&(pcVar7->refdef).view.axis + 0x20) & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x18) & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x1c) & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)((longlong)&(cgameGlob->refdef).view.axis + 0x20) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x561,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( cgameGlob->refdef.view.axis[2] )[0] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[2] )[1] ) && !IS_NAN( ( cgameGlob->refdef.view.axis[2] )[2] ) )"
                        ,"%s");
   }
-  AxisToAngles(&(pcVar7->refdef).view.axis,&pcVar7->refdefViewAngles);
-  CG_ShakeCamera(param_1);
-  CG_PerturbCamera(pcVar7);
-  fVar17 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_airstrikeKillCamFov,"cg_airstrikeKillCamFov")
+  AxisToAngles(&(cgameGlob->refdef).view.axis,&cgameGlob->refdefViewAngles);
+  CG_ShakeCamera(localClientNum);
+  CG_PerturbCamera(cgameGlob);
+  fVar13 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_airstrikeKillCamFov,"cg_airstrikeKillCamFov")
   ;
-  CG_View_UpdateFov(param_1,fVar17);
-  pvVar11 = &local_1d8;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar11 = 0;
-    pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
+  CG_View_UpdateFov(localClientNum,fVar13);
+  pvVar8 = &local_1d8;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
   }
-  pvVar11 = &local_1f0;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar11 = 0;
-    pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
+  pvVar8 = &local_1f0;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
   }
 LAB_141eb9a13:
   Sys_ProfEndNamedEvent();
@@ -3033,12 +3049,12 @@ LAB_141eb9a13:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_KillCam_GetKillCamEntityOrgAngles(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3)
+CG_KillCam_GetKillCamEntityOrgAngles(LocalClientNum_t localClientNum,vec3_t *origin,vec3_t *angles)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x571,
@@ -3049,12 +3065,12 @@ CG_KillCam_GetKillCamEntityOrgAngles(LocalClientNum_t param_1,vec3_t *param_2,ve
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
   }
-  param_2->v[0] = (pcVar1->killCamEntityOrg).v[0];
-  param_2->v[1] = (pcVar1->killCamEntityOrg).v[1];
-  param_2->v[2] = (pcVar1->killCamEntityOrg).v[2];
-  param_3->v[0] = (pcVar1->killCamEntityAngles).v[0];
-  param_3->v[1] = (pcVar1->killCamEntityAngles).v[1];
-  param_3->v[2] = (pcVar1->killCamEntityAngles).v[2];
+  origin->v[0] = (pcVar1->killCamEntityOrg).v[0];
+  origin->v[1] = (pcVar1->killCamEntityOrg).v[1];
+  origin->v[2] = (pcVar1->killCamEntityOrg).v[2];
+  angles->v[0] = (pcVar1->killCamEntityAngles).v[0];
+  angles->v[1] = (pcVar1->killCamEntityAngles).v[1];
+  angles->v[2] = (pcVar1->killCamEntityAngles).v[2];
   return;
 }
 
@@ -3097,29 +3113,30 @@ CG_KillCam_GetKillCamEntityOrgAngles(LocalClientNum_t param_1,vec3_t *param_2,ve
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_UpdateKillCamEntity(LocalClientNum_t param_1,KillCamEntityType param_2)
+void __cdecl
+CG_KillCam_UpdateKillCamEntity(LocalClientNum_t localClientNum,KillCamEntityType killCamEntityType)
 
 {
   cg_t *pcVar1;
   cg_t *pcVar2;
   dvar_t *pdVar3;
-  char *pcVar4;
+  char *dvarName;
+  float backDist;
+  float upDist;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
   undefined1 auStackY_c8 [32];
   vec3_t vStack_88;
   vec3_t vStack_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  switch(param_2) {
+  switch(killCamEntityType) {
   case KC_HELICOPTER:
-    CG_KillCam_UpdateHelicopterKillCam(param_2,param_1);
+    CG_KillCam_UpdateHelicopterKillCam(killCamEntityType,localClientNum);
     break;
   case KC_AIRSTRIKE:
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x139,
@@ -3130,8 +3147,8 @@ void __cdecl CG_KillCam_UpdateKillCamEntity(LocalClientNum_t param_1,KillCamEnti
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x13a,
                          ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
     }
-    CG_KillCam_GetPlayerKillCamEntityLookAt(param_1,&vStack_78);
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
+    CG_KillCam_GetPlayerKillCamEntityLookAt(localClientNum,&vStack_78);
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar1->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x571,
@@ -3148,7 +3165,7 @@ void __cdecl CG_KillCam_UpdateKillCamEntity(LocalClientNum_t param_1,KillCamEnti
     LookAtAxisAndDistance(&vStack_88,&vStack_78,&(pcVar2->refdef).view.axis);
     RefdefView_SetOrg(&(pcVar2->refdef).view,&vStack_88);
     AxisToAngles(&(pcVar2->refdef).view.axis,&pcVar2->refdefViewAngles);
-    CG_ShakeCamera(param_1);
+    CG_ShakeCamera(localClientNum);
     CG_PerturbCamera(pcVar2);
     pdVar3 = DVARFLT_cg_airstrikeKillCamFov;
     if (DVARFLT_cg_airstrikeKillCamFov == (dvar_t *)0x0) {
@@ -3157,53 +3174,53 @@ void __cdecl CG_KillCam_UpdateKillCamEntity(LocalClientNum_t param_1,KillCamEnti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_airstrikeKillCamFov);
-    CG_View_UpdateFov(param_1,(pdVar3->current).value);
+    CG_View_UpdateFov(localClientNum,(pdVar3->current).value);
     break;
   case KC_EXPLOSIVE:
   case KC_FAST_EXPLOSIVE:
-    fVar8 = Dvar_GetFloat_Internal_DebugName
+    fVar5 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_explosiveKillCamGroundBackDist,
                        "cg_explosiveKillCamGroundBackDist");
-    fVar7 = Dvar_GetFloat_Internal_DebugName
+    fVar4 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_explosiveKillCamGroundUpDist,
                        "cg_explosiveKillCamGroundUpDist");
-    fVar5 = Dvar_GetFloat_Internal_DebugName
-                      (DCONST_DVARFLT_cg_explosiveKillCamBackDist,"cg_explosiveKillCamBackDist");
-    fVar6 = Dvar_GetFloat_Internal_DebugName
-                      (DCONST_DVARFLT_cg_explosiveKillCamUpDist,"cg_explosiveKillCamUpDist");
-    CG_KillCam_UpdateExplosiveKillCam(param_1,param_2,fVar6,fVar5,fVar7,fVar8);
+    backDist = Dvar_GetFloat_Internal_DebugName
+                         (DCONST_DVARFLT_cg_explosiveKillCamBackDist,"cg_explosiveKillCamBackDist");
+    upDist = Dvar_GetFloat_Internal_DebugName
+                       (DCONST_DVARFLT_cg_explosiveKillCamUpDist,"cg_explosiveKillCamUpDist");
+    CG_KillCam_UpdateExplosiveKillCam(localClientNum,killCamEntityType,upDist,backDist,fVar4,fVar5);
     break;
   case KC_OFFSET_EXPLOSIVE:
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     CG_KillCam_UpdateExplosiveKillCam
-              (param_1,param_2,(pcVar2->killCamScriptmoverOffset).v[2],
+              (localClientNum,killCamEntityType,(pcVar2->killCamScriptmoverOffset).v[2],
                (pcVar2->killCamScriptmoverOffset).v[1],(pcVar2->killCamScriptmoverOffset).v[2],
                (pcVar2->killCamScriptmoverOffset).v[1]);
     break;
   case KC_ROCKET:
-    fVar8 = Dvar_GetFloat_Internal_DebugName
+    fVar5 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_rocketKillCamBackDist,"cg_rocketKillCamBackDist");
-    pcVar4 = "cg_rocketKillCamUpDist";
+    dvarName = "cg_rocketKillCamUpDist";
     pdVar3 = DCONST_DVARFLT_cg_rocketKillCamUpDist;
     goto LAB_141ebc755;
   case KC_TURRET:
-    CG_KillCam_UpdateTurretKillCam(param_1);
+    CG_KillCam_UpdateTurretKillCam(localClientNum);
     break;
   case KC_JAVELIN:
-    CG_KillCam_UpdateJavelinKillCam(param_1,param_2);
+    CG_KillCam_UpdateJavelinKillCam(localClientNum,killCamEntityType);
     break;
   case KC_REMOTE_MISSILE:
-    fVar8 = Dvar_GetFloat_Internal_DebugName
+    fVar5 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_remoteMissileKillCamBackDist,
                        "cg_remoteMissileKillCamBackDist");
-    pcVar4 = "cg_remoteMissileKillCamUpDist";
+    dvarName = "cg_remoteMissileKillCamUpDist";
     pdVar3 = DCONST_DVARFLT_cg_remoteMissileKillCamUpDist;
 LAB_141ebc755:
-    fVar7 = Dvar_GetFloat_Internal_DebugName(pdVar3,pcVar4);
-    CG_KillCam_UpdateExplosiveKillCam(param_1,param_2,fVar7,fVar8,0.0,0.0);
+    fVar4 = Dvar_GetFloat_Internal_DebugName(pdVar3,dvarName);
+    CG_KillCam_UpdateExplosiveKillCam(localClientNum,killCamEntityType,fVar4,fVar5,0.0,0.0);
     break;
   case KC_VEHICLE:
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x12a,
@@ -3214,7 +3231,7 @@ LAB_141ebc755:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",299,
                          ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
     }
-    CG_Camera_KillCam_Update(param_1,&(pcVar2->refdef).view);
+    CG_Camera_KillCam_Update(localClientNum,&(pcVar2->refdef).view);
     break;
   default:
                     /* WARNING: Subroutine does not return */
@@ -3252,15 +3269,15 @@ LAB_141ebc755:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_UpdateKillCamEntityCache(LocalClientNum_t param_1)
+void __cdecl CG_KillCam_UpdateKillCamEntityCache(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1->inKillCam != 0) {
-    CG_KillCam_CacheKillCamEntityPose(param_1);
-    CG_KillCam_CacheKillCamLookAtEntityOrigin(param_1);
+    CG_KillCam_CacheKillCamEntityPose(localClientNum);
+    CG_KillCam_CacheKillCamLookAtEntityOrigin(localClientNum);
     return;
   }
   return;
@@ -3294,20 +3311,20 @@ void __cdecl CG_KillCam_UpdateKillCamEntityCache(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_PostUpdateKillCamEntityCache(LocalClientNum_t param_1)
+void __cdecl CG_KillCam_PostUpdateKillCamEntityCache(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   centity_t *pcVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar1->inKillCam != 0) && (pcVar1->killCamLastEntityNum != 0x7ff)) {
     if (pcVar1->killCamEntityType == KC_NO_ENTITY) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x5cb,
                          ASSERT_TYPE_ASSERT,"(cgameGlob->killCamEntityType != KC_NO_ENTITY)","%s");
     }
-    pcVar2 = CG_GetEntity(param_1,pcVar1->killCamLastEntityNum);
+    pcVar2 = CG_GetEntity(localClientNum,pcVar1->killCamLastEntityNum);
     if ((pcVar2->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x5cd,
@@ -3348,12 +3365,12 @@ void __cdecl CG_KillCam_PostUpdateKillCamEntityCache(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_KillCam_UpdateKillCamEntityViewOffset(LocalClientNum_t param_1)
+void __cdecl CG_KillCam_UpdateKillCamEntityViewOffset(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_killcam_mp.cpp",0x5d8,

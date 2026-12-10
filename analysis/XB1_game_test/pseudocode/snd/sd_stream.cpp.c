@@ -152,8 +152,7 @@ sd_stream_buffer * __cdecl SD_StreamFindFreeBuffer(void)
 /* WARNING: Removing unreachable block (ram,0x0001426f9670) */
 
 void __cdecl
-SD_StreamReadCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+SD_StreamReadCallback(FileStreamRequestID id,FileStreamStatus result,long64 numBytesRead,void *b)
 
 {
   dvar_t *pdVar1;
@@ -162,12 +161,12 @@ SD_StreamReadCallback
   char *pcVar4;
   bool bVar5;
   
-  if (*(FileStreamRequestID *)((longlong)param_4 + 0x124) != param_1) {
+  if (*(FileStreamRequestID *)((longlong)b + 0x124) != id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"( buffer->requestId ) == ( id )","%s == %s\n\t%i, %i");
   }
-  switch(param_2) {
+  switch(result) {
   case INVALID:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x56,
@@ -176,25 +175,25 @@ SD_StreamReadCallback
   case CANCELLED:
   case READFAILED:
     iVar2 = Sys_Milliseconds();
-    *(int *)((longlong)param_4 + 0x120) = iVar2;
-    *(undefined1 *)((longlong)param_4 + 0x131) = 1;
+    *(int *)((longlong)b + 0x120) = iVar2;
+    *(undefined1 *)((longlong)b + 0x131) = 1;
     break;
   case ENDOFFILE:
   case FINISHED:
-    bVar5 = *(longlong *)((longlong)param_4 + 0x110) == param_3;
+    bVar5 = *(longlong *)((longlong)b + 0x110) == numBytesRead;
     if (!bVar5) {
       Com_PrintError(9,"SD_StreamReadCallback readSize Error: %zi != %zi, \'%s\'\n");
-      *(long64 *)((longlong)param_4 + 0x110) = param_3;
-      *(bool *)((longlong)param_4 + 0x131) = param_3 == 0;
+      *(long64 *)((longlong)b + 0x110) = numBytesRead;
+      *(bool *)((longlong)b + 0x131) = numBytesRead == 0;
     }
-    *(bool *)((longlong)param_4 + 0x130) = bVar5 || param_3 != 0;
+    *(bool *)((longlong)b + 0x130) = bVar5 || numBytesRead != 0;
     iVar2 = Sys_Milliseconds();
-    *(int *)((longlong)param_4 + 0x120) = iVar2;
-    uVar3 = iVar2 - *(int *)((longlong)param_4 + 0x11c);
-    if (*(uint *)((longlong)param_4 + 0x118) == 0) {
+    *(int *)((longlong)b + 0x120) = iVar2;
+    uVar3 = iVar2 - *(int *)((longlong)b + 0x11c);
+    if (*(uint *)((longlong)b + 0x118) == 0) {
       if (1000 < uVar3) goto LAB_1426f964e;
     }
-    else if (*(uint *)((longlong)param_4 + 0x118) < uVar3) {
+    else if (*(uint *)((longlong)b + 0x118) < uVar3) {
 LAB_1426f964e:
       Com_PrintWarning(9,"read request %s took %dms instead of %dms\n");
       LOCK();
@@ -217,13 +216,13 @@ LAB_1426f964e:
                          "%s\n\tAccessing dvar \'%s\' from server context when we were not expected to, this can cause performance issues all the way to complete deadlocks."
                         );
     }
-    if (((pdVar1->current).enabled != false) && (0 < *(longlong *)((longlong)param_4 + 0x110))) {
-      pcVar4 = *(char **)((longlong)param_4 + 0x128);
+    if (((pdVar1->current).enabled != false) && (0 < *(longlong *)((longlong)b + 0x110))) {
+      pcVar4 = *(char **)((longlong)b + 0x128);
       iVar2 = 0;
       while (*pcVar4 == '\0') {
         iVar2 = iVar2 + 1;
         pcVar4 = pcVar4 + 1;
-        if (*(longlong *)((longlong)param_4 + 0x110) <= (longlong)iVar2) {
+        if (*(longlong *)((longlong)b + 0x110) <= (longlong)iVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x98,
                              ASSERT_TYPE_ASSERT,"",
@@ -233,9 +232,9 @@ LAB_1426f964e:
       }
     }
   }
-  if (((ulonglong)param_4 & 3) == 0) {
+  if (((ulonglong)b & 3) == 0) {
     LOCK();
-    *(int *)param_4 = *(int *)param_4 + -1;
+    *(int *)b = *(int *)b + -1;
     UNLOCK();
     LOCK();
     g_sd_stream_globals.streamIoActive = g_sd_stream_globals.streamIoActive + -1;
@@ -259,138 +258,138 @@ LAB_1426f964e:
 /* WARNING: Removing unreachable block (ram,0x0001426f88fb) */
 
 sd_stream_buffer * __cdecl
-SD_StreamBufferRead(char *param_1,uint param_2,long64 param_3,long64 param_4,
-                   FileStreamFileID param_5)
+SD_StreamBufferRead(char *filename,uint latencyMs,long64 offset,long64 size,
+                   FileStreamFileID fileHandle)
 
 {
   bool bVar1;
   byte bVar2;
   byte bVar3;
   uint uVar4;
-  sd_stream_buffer *psVar5;
-  char *pcVar6;
+  sd_stream_buffer *addend;
+  char *key;
   undefined1 auStackY_1a8 [32];
   char local_158 [256];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1a8;
   va("stream %s %zd %zd\n");
-  if (param_4 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
   uVar4 = 0;
-  psVar5 = g_sd_stream_globals.streamBufferPool;
-  while (psVar5->refCount != 0) {
+  addend = g_sd_stream_globals.streamBufferPool;
+  while (addend->refCount != 0) {
     uVar4 = uVar4 + 1;
-    psVar5 = psVar5 + 1;
+    addend = addend + 1;
     if (0x29 < uVar4) {
       Com_Printf(9,"SOUND: Failed to find free buffer for %s\n");
       return (sd_stream_buffer *)0x0;
     }
   }
   LOCK();
-  psVar5->refCount = psVar5->refCount + 1;
+  addend->refCount = addend->refCount + 1;
   UNLOCK();
-  psVar5->filenameHash = 0;
-  psVar5->valid = false;
-  psVar5->error = false;
-  psVar5->primed = false;
-  psVar5->invalidateBuffer = false;
-  psVar5->readSize = 0;
-  psVar5->requestStartTime = 0;
-  psVar5->requestEndTime = 0;
-  psVar5->offset = 0;
-  bVar1 = I_strempty(param_1);
+  addend->filenameHash = 0;
+  addend->valid = false;
+  addend->error = false;
+  addend->primed = false;
+  addend->invalidateBuffer = false;
+  addend->readSize = 0;
+  addend->requestStartTime = 0;
+  addend->requestEndTime = 0;
+  addend->offset = 0;
+  bVar1 = I_strempty(filename);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(!I_strempty( filename ))","%s");
   }
-  Core_strcpy(psVar5->filename,0x100,param_1);
+  Core_strcpy(addend->filename,0x100,filename);
   uVar4 = 0;
-  if ((param_1 != (char *)0x0) && (bVar2 = *param_1, bVar2 != 0)) {
+  if ((filename != (char *)0x0) && (bVar2 = *filename, bVar2 != 0)) {
     uVar4 = 0x1505;
     do {
-      param_1 = param_1 + 1;
+      filename = filename + 1;
       bVar3 = bVar2 | 0x20;
       if (0x19 < (int)(char)bVar2 - 0x41U) {
         bVar3 = bVar2;
       }
       uVar4 = uVar4 * 0x1003f + (int)(char)bVar3;
-      bVar2 = *param_1;
+      bVar2 = *filename;
     } while (bVar2 != 0);
     if (uVar4 == 0) {
       uVar4 = 1;
     }
   }
-  psVar5->filenameHash = uVar4;
-  psVar5->offset = param_3;
-  psVar5->readSize = param_4;
-  psVar5->valid = false;
-  psVar5->error = false;
-  psVar5->requestLatency = param_2;
+  addend->filenameHash = uVar4;
+  addend->offset = offset;
+  addend->readSize = size;
+  addend->valid = false;
+  addend->error = false;
+  addend->requestLatency = latencyMs;
   uVar4 = Sys_Milliseconds();
-  psVar5->requestStartTime = uVar4;
-  psVar5->requestEndTime = 0;
-  Sys_InterlockedIncrement(&psVar5->refCount);
+  addend->requestStartTime = uVar4;
+  addend->requestEndTime = 0;
+  Sys_InterlockedIncrement(&addend->refCount);
   LOCK();
   g_sd_stream_globals.streamIoActive = g_sd_stream_globals.streamIoActive + 1;
   UNLOCK();
-  bVar1 = FileStream_FileIsError(param_5);
-  if ((bVar1) || (bVar1 = FileStream_FileIsOpen(param_5), !bVar1)) {
-    bVar1 = FileStream_FileIsError(param_5);
-    pcVar6 = "SD_StreamBufferRead_FileNotOpen";
+  bVar1 = FileStream_FileIsError(fileHandle);
+  if ((bVar1) || (bVar1 = FileStream_FileIsOpen(fileHandle), !bVar1)) {
+    bVar1 = FileStream_FileIsError(fileHandle);
+    key = "SD_StreamBufferRead_FileNotOpen";
     if (bVar1) {
-      pcVar6 = "SD_StreamBufferRead_FileError";
+      key = "SD_StreamBufferRead_FileError";
     }
     Com_sprintf_truncate<256>(&local_158,"%d: %s");
-    CrashReport_AddKVP(pcVar6,local_158);
+    CrashReport_AddKVP(key,local_158);
   }
   bVar1 = FileStream_AddRequest
-                    (param_5,param_3,param_4,psVar5->data,param_2,HIGH,SD_StreamReadCallback,psVar5,
-                     &psVar5->requestId,FILE_STREAM_TRACK_SOUND);
+                    (fileHandle,offset,size,addend->data,latencyMs,HIGH,SD_StreamReadCallback,addend
+                     ,&addend->requestId,FILE_STREAM_TRACK_SOUND);
   if (bVar1) {
-    return psVar5;
+    return addend;
   }
   uVar4 = Sys_Milliseconds();
-  psVar5->requestEndTime = uVar4;
-  psVar5->error = true;
-  Sys_InterlockedDecrement(&psVar5->refCount);
+  addend->requestEndTime = uVar4;
+  addend->error = true;
+  Sys_InterlockedDecrement(&addend->refCount);
   LOCK();
   g_sd_stream_globals.streamIoActive = g_sd_stream_globals.streamIoActive + -1;
   UNLOCK();
-  return psVar5;
+  return addend;
 }
 
 
 // 1426F8700  SD_StreamBufferFree  (snd/sd_stream.cpp:259)
 
-void __cdecl SD_StreamBufferFree(sd_stream_buffer *param_1)
+void __cdecl SD_StreamBufferFree(sd_stream_buffer *buffer)
 
 {
-  if (param_1->refCount == 0) {
+  if (buffer->refCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x104,
                        ASSERT_TYPE_ASSERT,"(buffer->refCount!=0)","%s");
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)buffer & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x2c,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  param_1->refCount = param_1->refCount + -1;
+  buffer->refCount = buffer->refCount + -1;
   UNLOCK();
-  if ((((param_1->error == false) && (param_1->valid == false)) && (param_1->refCount == 1)) &&
-     (param_1->primed == false)) {
-    FileStream_FreeRequest(param_1->requestId,true);
+  if ((((buffer->error == false) && (buffer->valid == false)) && (buffer->refCount == 1)) &&
+     (buffer->primed == false)) {
+    FileStream_FreeRequest(buffer->requestId,true);
   }
-  if ((param_1->refCount == 0) && (param_1->invalidateBuffer != false)) {
-    param_1->filenameHash = 0;
-    param_1->offset = 0;
+  if ((buffer->refCount == 0) && (buffer->invalidateBuffer != false)) {
+    buffer->filenameHash = 0;
+    buffer->offset = 0;
   }
   return;
 }
@@ -398,38 +397,38 @@ void __cdecl SD_StreamBufferFree(sd_stream_buffer *param_1)
 
 // 1426F8C80  SD_StreamBufferReady  (snd/sd_stream.cpp:282)
 
-bool __cdecl SD_StreamBufferReady(sd_stream_buffer *param_1)
+bool __cdecl SD_StreamBufferReady(sd_stream_buffer *buffer)
 
 {
   bool bVar1;
   
-  if (param_1 == (sd_stream_buffer *)0x0) {
+  if (buffer == (sd_stream_buffer *)0x0) {
     return false;
   }
-  if (param_1->refCount == 0) {
+  if (buffer->refCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x120,
                        ASSERT_TYPE_ASSERT,"(buffer->refCount)","%s");
   }
-  if ((param_1->primed == false) && (param_1->filenameHash == 0)) {
+  if ((buffer->primed == false) && (buffer->filenameHash == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x125,
                        ASSERT_TYPE_ASSERT,
                        "(buffer->filenameHash != static_cast< SndStringHash >( 0 ))","%s");
   }
-  if (param_1->data == (uchar *)0x0) {
+  if (buffer->data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x128,
                        ASSERT_TYPE_ASSERT,"(buffer->data)","%s");
   }
-  if ((param_1->valid != false) && (param_1->error != false)) {
+  if ((buffer->valid != false) && (buffer->error != false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(!(buffer->valid && buffer->error))","%s");
   }
   bVar1 = false;
-  if (param_1->error == false) {
-    bVar1 = param_1->valid != false;
+  if (buffer->error == false) {
+    bVar1 = buffer->valid != false;
   }
   return bVar1;
 }
@@ -437,35 +436,35 @@ bool __cdecl SD_StreamBufferReady(sd_stream_buffer *param_1)
 
 // 1426F8580  SD_StreamBufferError  (snd/sd_stream.cpp:304)
 
-bool __cdecl SD_StreamBufferError(sd_stream_buffer *param_1)
+bool __cdecl SD_StreamBufferError(sd_stream_buffer *buffer)
 
 {
   bool bVar1;
   
-  if (param_1 == (sd_stream_buffer *)0x0) {
+  if (buffer == (sd_stream_buffer *)0x0) {
     return false;
   }
-  if (param_1->refCount == 0) {
+  if (buffer->refCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"(buffer->refCount)","%s");
   }
-  if ((param_1->primed == false) && (param_1->filenameHash == 0)) {
+  if ((buffer->primed == false) && (buffer->filenameHash == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,
                        "(buffer->filenameHash != static_cast< SndStringHash >( 0 ))","%s");
   }
-  if (param_1->data == (uchar *)0x0) {
+  if (buffer->data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(buffer->data)","%s");
   }
-  if (param_1->valid == false) {
-    bVar1 = param_1->error == false;
+  if (buffer->valid == false) {
+    bVar1 = buffer->error == false;
   }
   else {
-    bVar1 = param_1->error == false;
+    bVar1 = buffer->error == false;
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_stream.cpp",0x13f,
@@ -479,8 +478,8 @@ bool __cdecl SD_StreamBufferError(sd_stream_buffer *param_1)
 // 1426F8320  SD_StreamAllocate  (snd/sd_stream.cpp:330)
 
 sd_stream * __cdecl
-SD_StreamAllocate(char *param_1,SndAssetBankEntry *param_2,FileStreamFileID param_3,uchar *param_4,
-                 uint param_5)
+SD_StreamAllocate(char *filename,SndAssetBankEntry *entry,FileStreamFileID fid,uchar *primeData,
+                 uint primeSize)
 
 {
   sd_stream_globals *psVar1;
@@ -512,11 +511,11 @@ SD_StreamAllocate(char *param_1,SndAssetBankEntry *param_2,FileStreamFileID para
         psVar1->streamPool[0].readOffset = 0;
         psVar1->streamPool[0].lastBuffer = (sd_stream_buffer *)0x0;
         psVar1->streamPool[0].decodeStartPos = 0;
-        psVar1->streamPool[0].primeSize = param_5;
+        psVar1->streamPool[0].primeSize = primeSize;
         psVar1->streamPool[0].used = true;
-        psVar1->streamPool[0].filename = param_1;
-        psVar1->streamPool[0].fileHandle = param_3;
-        psVar1->streamPool[0].primeData = param_4;
+        psVar1->streamPool[0].filename = filename;
+        psVar1->streamPool[0].fileHandle = fid;
+        psVar1->streamPool[0].primeData = primeData;
         return psVar1->streamPool;
       }
                     /* WARNING: Subroutine does not return */
@@ -535,7 +534,7 @@ SD_StreamAllocate(char *param_1,SndAssetBankEntry *param_2,FileStreamFileID para
 
 // 1426F8F80  SD_StreamFree  (snd/sd_stream.cpp:365)
 
-void __cdecl SD_StreamFree(sd_stream *param_1)
+void __cdecl SD_StreamFree(sd_stream *stream)
 
 {
   sd_stream_buffer *psVar1;
@@ -543,9 +542,9 @@ void __cdecl SD_StreamFree(sd_stream *param_1)
   sd_stream_buffer **ppsVar3;
   bool *pbVar4;
   
-  pbVar4 = param_1->buffersSubmitted;
+  pbVar4 = stream->buffersSubmitted;
   lVar2 = 2;
-  ppsVar3 = param_1->buffers;
+  ppsVar3 = stream->buffers;
   do {
     psVar1 = *ppsVar3;
     if (psVar1 != (sd_stream_buffer *)0x0) {
@@ -579,18 +578,18 @@ void __cdecl SD_StreamFree(sd_stream *param_1)
     pbVar4 = pbVar4 + 1;
     lVar2 = lVar2 + -1;
     if (lVar2 == 0) {
-      if (param_1->ioBuffer != (sd_stream_buffer *)0x0) {
-        SD_StreamBufferFree(param_1->ioBuffer);
-        param_1->ioBuffer = (sd_stream_buffer *)0x0;
+      if (stream->ioBuffer != (sd_stream_buffer *)0x0) {
+        SD_StreamBufferFree(stream->ioBuffer);
+        stream->ioBuffer = (sd_stream_buffer *)0x0;
       }
-      param_1->frameSkip = 0;
-      param_1->readOffset = 0;
-      param_1->lastBuffer = (sd_stream_buffer *)0x0;
-      param_1->decodeStartPos = 0;
-      param_1->primeData = (uchar *)0x0;
-      param_1->primeSize = 0;
-      param_1->fileHandle = INVALID;
-      param_1->used = false;
+      stream->frameSkip = 0;
+      stream->readOffset = 0;
+      stream->lastBuffer = (sd_stream_buffer *)0x0;
+      stream->decodeStartPos = 0;
+      stream->primeData = (uchar *)0x0;
+      stream->primeSize = 0;
+      stream->fileHandle = INVALID;
+      stream->used = false;
       return;
     }
   } while( true );
@@ -599,7 +598,7 @@ void __cdecl SD_StreamFree(sd_stream *param_1)
 
 // 1426F94F0  SD_StreamPrint  (snd/sd_stream.cpp:396)
 
-void __cdecl SD_StreamPrint(char *param_1)
+void __cdecl SD_StreamPrint(char *str)
 
 {
   return;

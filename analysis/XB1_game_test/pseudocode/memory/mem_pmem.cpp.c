@@ -2,7 +2,7 @@
 
 // 140B6B650  UNUSED_VAR<enum_PMem_Stack>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_PMem_Stack>(PMem_Stack *param_1)
+void __cdecl UNUSED_VAR<enum_PMem_Stack>(PMem_Stack *__formal)
 
 {
   return;
@@ -48,12 +48,12 @@ void __cdecl _dynamic_initializer_for__s_pmem__(void)
 // global s_pmem 149ee1f48 HighGlobal char * (8)
 // global s_pmem 149ee1f50 HighGlobal atomic<ThreadContext> (4)
 
-void __cdecl PMem_CommitStashedMemory(StashedMemory *param_1,ulong64 param_2)
+void __cdecl PMem_CommitStashedMemory(StashedMemory *stashedMemOut,ulong64 size)
 
 {
   ulong64 uVar1;
   bool bVar2;
-  uchar *puVar3;
+  uchar *start;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -61,23 +61,23 @@ void __cdecl PMem_CommitStashedMemory(StashedMemory *param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1->base == (uchar *)0x0) {
+  if (stashedMemOut->base == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(stashedMemOut.base)","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(IsAligned( size, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  uVar1 = param_1->commitSize;
-  if (param_1->reserveSize - uVar1 < param_2) {
+  uVar1 = stashedMemOut->commitSize;
+  if (stashedMemOut->reserveSize - uVar1 < size) {
     Mem_Error_CannotAlloc_Dev
               (STASHED,"PMem_CommitStashedMemory",
                "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xaf,"commit size=%zu");
   }
-  puVar3 = param_1->base + uVar1;
+  start = stashedMemOut->base + uVar1;
   if (s_pmem.stacks[5].allocName != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x371,
@@ -92,14 +92,14 @@ void __cdecl PMem_CommitStashedMemory(StashedMemory *param_1,ulong64 param_2)
                        "(s_pmem.stacks[stack].allocThread == THREAD_CONTEXT_COUNT)","%s");
   }
   bVar2 = PMem_CommitMemoryPartialInternal
-                    (PMEM_STACK_STASHED_MEMORY,puVar3,puVar3 + param_2,puVar3,(StreamerMemLoan *)0x0
-                     ,&param_1->pageRange,"StashedMemory");
+                    (PMEM_STACK_STASHED_MEMORY,start,start + size,start,(StreamerMemLoan *)0x0,
+                     &stashedMemOut->pageRange,"StashedMemory");
   if (!bVar2) {
     Mem_Error_CannotAlloc_Dev
               (STASHED,"PMem_CommitStashedMemory",
                "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xb6,"size=%zu");
   }
-  param_1->commitSize = param_1->commitSize + param_2;
+  stashedMemOut->commitSize = stashedMemOut->commitSize + size;
   return;
 }
 
@@ -111,30 +111,30 @@ void __cdecl PMem_CommitStashedMemory(StashedMemory *param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl PMem_UpdateStashedMemory(StashedMemoryType param_1,ulong64 param_2)
+void __cdecl PMem_UpdateStashedMemory(StashedMemoryType stashType,ulong64 size)
 
 {
   ulong64 *puVar1;
-  StashedMemory *pSVar2;
-  ulong64 uVar3;
-  uchar *puVar4;
-  bool bVar5;
+  StashedMemory *stashedMemOut;
+  ulong64 size_00;
+  uchar *puVar2;
+  bool bVar3;
+  ulonglong uVar4;
+  ulonglong size_01;
+  ulong64 uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  ulong64 uVar8;
-  ulonglong uVar9;
   undefined1 auStackY_88 [32];
   StreamerMemLoan local_48;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar5 = Sys_IsMainThread();
-  if (!bVar5) {
+  bVar3 = Sys_IsMainThread();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (STASHED_EMERGENCY < param_1) {
+  if (STASHED_EMERGENCY < stashType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,
@@ -143,42 +143,42 @@ void __cdecl PMem_UpdateStashedMemory(StashedMemoryType param_1,ulong64 param_2)
                        "stashType doesn\'t index ARRAY_COUNT( s_pmem.stashedMemory )\n\t%i not in [0, %i)"
                       );
   }
-  pSVar2 = s_pmem.stashedMemory + (int)param_1;
-  if (s_pmem.stashedMemory[(int)param_1].base == (uchar *)0x0) {
+  stashedMemOut = s_pmem.stashedMemory + (int)stashType;
+  if (s_pmem.stashedMemory[(int)stashType].base == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(stashedMemOut.base)","%s");
   }
-  uVar3 = s_pmem.stashedMemory[(int)param_1].commitSize;
-  uVar7 = param_2 + 0xffff & 0xffffffffffff0000;
-  if (uVar7 != uVar3) {
-    uVar8 = 0;
-    if (uVar3 != 0) {
-      IWMem_Free(s_pmem.stashedMemory[(int)param_1].iwMemStashed,pSVar2->base,uVar3);
-      uVar8 = s_pmem.stashedMemory[(int)param_1].commitSize;
+  size_00 = s_pmem.stashedMemory[(int)stashType].commitSize;
+  size_01 = size + 0xffff & 0xffffffffffff0000;
+  if (size_01 != size_00) {
+    uVar5 = 0;
+    if (size_00 != 0) {
+      IWMem_Free(s_pmem.stashedMemory[(int)stashType].iwMemStashed,stashedMemOut->base,size_00);
+      uVar5 = s_pmem.stashedMemory[(int)stashType].commitSize;
     }
-    if (uVar7 < uVar8) {
-      uVar9 = uVar8 - uVar7;
-      bVar5 = Sys_IsMainThread();
-      if (!bVar5) {
+    if (size_01 < uVar5) {
+      uVar6 = uVar5 - size_01;
+      bVar3 = Sys_IsMainThread();
+      if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xbf,
                            ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
       }
-      if (pSVar2->base == (uchar *)0x0) {
+      if (stashedMemOut->base == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xc0,
                            ASSERT_TYPE_ASSERT,"(stashedMemOut.base)","%s");
       }
-      uVar6 = s_pmem.stashedMemory[(int)param_1].commitSize;
-      if (uVar6 < uVar9) {
+      uVar4 = s_pmem.stashedMemory[(int)stashType].commitSize;
+      if (uVar4 < uVar6) {
         Mem_Error_CannotAlloc_Dev
                   (STASHED,"PMem_DecommitStashedMemory",
                    "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xc4,
                    "decommit size=%zu");
-        uVar6 = s_pmem.stashedMemory[(int)param_1].commitSize;
+        uVar4 = s_pmem.stashedMemory[(int)stashType].commitSize;
       }
-      puVar4 = pSVar2->base;
+      puVar2 = stashedMemOut->base;
       if (s_pmem.stacks[5].allocName != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x37b,
@@ -193,18 +193,18 @@ void __cdecl PMem_UpdateStashedMemory(StashedMemoryType param_1,ulong64 param_2)
                            "(s_pmem.stacks[stack].allocThread == THREAD_CONTEXT_COUNT)","%s");
       }
       PMem_DecommitMemoryPartialInternal
-                (&local_48,PMEM_STACK_STASHED_MEMORY,puVar4 + (uVar6 - uVar9),puVar4 + uVar6,puVar4,
-                 &s_pmem.stashedMemory[(int)param_1].pageRange);
+                (&local_48,PMEM_STACK_STASHED_MEMORY,puVar2 + (uVar4 - uVar6),puVar2 + uVar4,puVar2,
+                 &s_pmem.stashedMemory[(int)stashType].pageRange);
       StreamerMemLoan::~StreamerMemLoan(&local_48);
-      puVar1 = &s_pmem.stashedMemory[(int)param_1].commitSize;
-      *puVar1 = *puVar1 - uVar9;
+      puVar1 = &s_pmem.stashedMemory[(int)stashType].commitSize;
+      *puVar1 = *puVar1 - uVar6;
     }
     else {
-      PMem_CommitStashedMemory(pSVar2,uVar7 - uVar8);
+      PMem_CommitStashedMemory(stashedMemOut,size_01 - uVar5);
     }
-    if (uVar7 != 0) {
+    if (size_01 != 0) {
       IWMem_Profile_Push("StashedMemory");
-      IWMem_Alloc(s_pmem.stashedMemory[(int)param_1].iwMemStashed,pSVar2->base,uVar7);
+      IWMem_Alloc(s_pmem.stashedMemory[(int)stashType].iwMemStashed,stashedMemOut->base,size_01);
       IWMem_Profile_Pop();
     }
   }
@@ -216,24 +216,24 @@ void __cdecl PMem_UpdateStashedMemory(StashedMemoryType param_1,ulong64 param_2)
 // global s_pmem 149ee2f68 HighGlobal ulong64 (8)
 
 void __cdecl
-PMem_AddPoolToStack(PMem_Stack param_1,Mem_Pool param_2,Behavior param_3,ulong64 param_4,
-                   char *param_5)
+PMem_AddPoolToStack(PMem_Stack stackIndex,Mem_Pool poolIndex,Behavior behavior,ulong64 size,
+                   char *debugName)
 
 {
   longlong *plVar1;
   PhysicalMemoryPool *pPVar2;
   ulong64 uVar3;
-  void *pvVar4;
-  IWMemAllocatorType IVar5;
+  void *ptr;
+  IWMemAllocatorType type;
   
-  if (PMEM_STACK_CINEMATIC < param_1) {
+  if (PMEM_STACK_CINEMATIC < stackIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stackIndex ) < (unsigned)( PMEM_STACK_COUNT )",
                        "stackIndex doesn\'t index PMEM_STACK_COUNT\n\t%i not in [0, %i)");
   }
-  pvVar4 = (void *)Mem_Paged_ReserveVirtualAddressRange(param_2,param_4,param_5);
+  ptr = (void *)Mem_Paged_ReserveVirtualAddressRange(poolIndex,size,debugName);
   uVar3 = s_pmem.poolCount;
   if (0xb < (uint)s_pmem.poolCount) {
                     /* WARNING: Subroutine does not return */
@@ -246,32 +246,33 @@ PMem_AddPoolToStack(PMem_Stack param_1,Mem_Pool param_2,Behavior param_3,ulong64
   }
   pPVar2 = s_pmem.pools + s_pmem.poolCount;
   s_pmem.poolCount = s_pmem.poolCount + 1;
-  pPVar2->pool = param_2;
-  s_pmem.pools[uVar3].size = param_4;
-  s_pmem.pools[uVar3].behavior = param_3;
+  pPVar2->pool = poolIndex;
+  s_pmem.pools[uVar3].size = size;
+  s_pmem.pools[uVar3].behavior = behavior;
   s_pmem.pools[uVar3].commitSize = 0;
-  s_pmem.pools[uVar3].base = (ulong64)pvVar4;
-  plVar1 = (longlong *)((longlong)(int)param_1 * 0x810 + 0x149edfed8 + (longlong)(int)param_2 * 8);
+  s_pmem.pools[uVar3].base = (ulong64)ptr;
+  plVar1 = (longlong *)
+           ((longlong)(int)stackIndex * 0x810 + 0x149edfed8 + (longlong)(int)poolIndex * 8);
   if (*plVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(stack.pools[poolIndex] == nullptr)","%s");
   }
   *plVar1 = (longlong)(s_pmem.pools + uVar3);
-  if (param_3 == COMMIT_MANUALLY) {
-    IVar5 = PageReserve;
+  if (behavior == COMMIT_MANUALLY) {
+    type = PageReserve;
   }
   else {
-    if (param_3 != COMMIT_ON_ALLOC) {
+    if (behavior != COMMIT_ON_ALLOC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x118,
                          ASSERT_TYPE_ASSERT,
                          "(behavior == PhysicalMemoryPool::Behavior::COMMIT_ON_ALLOC)","%s");
     }
-    IWMem_Allocator_CreateFixed(&s_pmem.pools[uVar3].iwMemCommit,param_5,PageCommit,pvVar4,param_4);
-    IVar5 = Stack;
+    IWMem_Allocator_CreateFixed(&s_pmem.pools[uVar3].iwMemCommit,debugName,PageCommit,ptr,size);
+    type = Stack;
   }
-  IWMem_Allocator_CreateFixed(&s_pmem.pools[uVar3].iwMemAlloc,param_5,IVar5,pvVar4,param_4);
+  IWMem_Allocator_CreateFixed(&s_pmem.pools[uVar3].iwMemAlloc,debugName,type,ptr,size);
   return;
 }
 
@@ -281,7 +282,7 @@ PMem_AddPoolToStack(PMem_Stack param_1,Mem_Pool param_2,Behavior param_3,ulong64
 void __cdecl PMem_InitStacksAndPools(void)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   
   PMem_AddPoolToStack(PMEM_STACK_GAME,MEM_POOL_MAIN,COMMIT_ON_ALLOC,0x80000000,"PMem GAME-Main");
   PMem_AddPoolToStack(PMEM_STACK_GAME,MEM_POOL_GPU_PRIVATE,COMMIT_ON_ALLOC,0x80000000,
@@ -290,14 +291,14 @@ void __cdecl PMem_InitStacksAndPools(void)
                       "PMem RENDER_TARGETS-GPU");
   PMem_AddPoolToStack(PMEM_STACK_MEM_VIRTUAL,MEM_POOL_MAIN,COMMIT_MANUALLY,0x200000000,
                       "PMem MEM_VIRTUAL-Main");
-  uVar1 = MemCard_LargeFileBuffer_GetReserveSize();
-  if ((short)uVar1 != 0) {
+  size = MemCard_LargeFileBuffer_GetReserveSize();
+  if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(IsAligned( memcardReserve, MEM_PHYSICAL_PAGE_SIZE ))",
                        "%s");
   }
-  PMem_AddPoolToStack(PMEM_STACK_MEMCARD_LARGE_BUFFER,MEM_POOL_MAIN,COMMIT_MANUALLY,uVar1,
+  PMem_AddPoolToStack(PMEM_STACK_MEMCARD_LARGE_BUFFER,MEM_POOL_MAIN,COMMIT_MANUALLY,size,
                       "PMem MEMCARD_LARGE_BUFFER-Main");
   PMem_AddPoolToStack(PMEM_STACK_SOUND,MEM_POOL_MAIN,COMMIT_MANUALLY,0x100000000,"PMem SOUND-Main");
   PMem_AddPoolToStack(PMEM_STACK_STASHED_MEMORY,MEM_POOL_MAIN,COMMIT_MANUALLY,0x40000000,
@@ -318,47 +319,46 @@ void __cdecl PMem_InitStacksAndPools(void)
 void __cdecl PMem_InitStashedMemory(void)
 
 {
-  char *pcVar1;
-  atomic<ThreadContext> aVar2;
-  atomic<ThreadContext> aVar3;
-  uchar *puVar4;
-  ulong64 *puVar5;
-  ulonglong uVar6;
-  char **ppcVar7;
-  uint *puVar8;
-  longlong lVar9;
+  char *hint;
+  atomic<ThreadContext> aVar1;
+  atomic<ThreadContext> threadContext;
+  uchar *puVar2;
+  ulong64 *puVar3;
+  ulonglong size;
+  char **ppcVar4;
+  uint *puVar5;
+  longlong lVar6;
   uint local_res10 [2];
   
   local_res10[0] = 0x20000000;
   local_res10[1] = 0x20000000;
   PMem_BeginAlloc("Stashed",PMEM_STACK_STASHED_MEMORY);
-  puVar8 = local_res10;
-  ppcVar7 = STASHED_NAMES;
-  lVar9 = 2;
-  puVar5 = &s_pmem.stashedMemory[0].reserveSize;
+  puVar5 = local_res10;
+  ppcVar4 = STASHED_NAMES;
+  lVar6 = 2;
+  puVar3 = &s_pmem.stashedMemory[0].reserveSize;
   do {
-    pcVar1 = *ppcVar7;
-    uVar6 = (ulonglong)*puVar8;
-    puVar4 = PMem_AllocWithLoan(uVar6,0x10000,MEM_POOL_MAIN,PMEM_STACK_STASHED_MEMORY,
-                                (StreamerMemLoan *)0x0,pcVar1);
-    ((Mem_PageRange *)(puVar5 + 1))->firstPageID = 0xffffffff;
-    ((Mem_PageRange *)(puVar5 + 1))->lastPageID = 0xffffffff;
-    ((StashedMemory *)(puVar5 + -2))->base = puVar4;
-    puVar5[-1] = 0;
-    *puVar5 = uVar6;
-    if (puVar4 == (uchar *)0x0) {
+    hint = *ppcVar4;
+    size = (ulonglong)*puVar5;
+    puVar2 = PMem_AllocWithLoan(size,0x10000,MEM_POOL_MAIN,PMEM_STACK_STASHED_MEMORY,
+                                (StreamerMemLoan *)0x0,hint);
+    ((Mem_PageRange *)(puVar3 + 1))->firstPageID = 0xffffffff;
+    ((Mem_PageRange *)(puVar3 + 1))->lastPageID = 0xffffffff;
+    ((StashedMemory *)(puVar3 + -2))->base = puVar2;
+    puVar3[-1] = 0;
+    *puVar3 = size;
+    if (puVar2 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x17f,
                          ASSERT_TYPE_ASSERT,"(outStashedMem.base)","%s");
     }
     IWMem_Allocator_CreateFixed
-              ((IWMemID *)(puVar5 + 2),pcVar1,PageCommit,((StashedMemory *)(puVar5 + -2))->base,
-               uVar6);
-    ppcVar7 = ppcVar7 + 1;
-    puVar5 = puVar5 + 5;
-    puVar8 = puVar8 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+              ((IWMemID *)(puVar3 + 2),hint,PageCommit,((StashedMemory *)(puVar3 + -2))->base,size);
+    ppcVar4 = ppcVar4 + 1;
+    puVar3 = puVar3 + 5;
+    puVar5 = puVar5 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   if (s_pmem.isInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x216,
@@ -371,14 +371,14 @@ void __cdecl PMem_InitStashedMemory(void)
                        "Calling PMem_EndAlloc for allocation %s when the top of the stack currently is %s on PMem stack %s"
                       );
   }
-  aVar3 = (atomic<ThreadContext>)Sys_GetCurrentThreadContext();
-  aVar2 = s_pmem.stacks[5].allocThread;
+  threadContext = (atomic<ThreadContext>)Sys_GetCurrentThreadContext();
+  aVar1 = s_pmem.stacks[5].allocThread;
   LOCK();
   s_pmem.stacks[5].allocThread = (atomic<ThreadContext>)0x1c;
   UNLOCK();
-  if (aVar2 != aVar3) {
+  if (aVar1 != threadContext) {
     Sys_GetThreadContextName(THREAD_CONTEXT_COUNT);
-    Sys_GetThreadContextName((ThreadContext)aVar3);
+    Sys_GetThreadContextName((ThreadContext)threadContext);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"( prevAllocThread == currentThread )",
@@ -397,7 +397,7 @@ void __cdecl PMem_Init(void)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 size;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -418,14 +418,14 @@ void __cdecl PMem_Init(void)
                       "PMem RENDER_TARGETS-GPU");
   PMem_AddPoolToStack(PMEM_STACK_MEM_VIRTUAL,MEM_POOL_MAIN,COMMIT_MANUALLY,0x200000000,
                       "PMem MEM_VIRTUAL-Main");
-  uVar2 = MemCard_LargeFileBuffer_GetReserveSize();
-  if ((short)uVar2 != 0) {
+  size = MemCard_LargeFileBuffer_GetReserveSize();
+  if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(IsAligned( memcardReserve, MEM_PHYSICAL_PAGE_SIZE ))",
                        "%s");
   }
-  PMem_AddPoolToStack(PMEM_STACK_MEMCARD_LARGE_BUFFER,MEM_POOL_MAIN,COMMIT_MANUALLY,uVar2,
+  PMem_AddPoolToStack(PMEM_STACK_MEMCARD_LARGE_BUFFER,MEM_POOL_MAIN,COMMIT_MANUALLY,size,
                       "PMem MEMCARD_LARGE_BUFFER-Main");
   PMem_AddPoolToStack(PMEM_STACK_SOUND,MEM_POOL_MAIN,COMMIT_MANUALLY,0x100000000,"PMem SOUND-Main");
   PMem_AddPoolToStack(PMEM_STACK_STASHED_MEMORY,MEM_POOL_MAIN,COMMIT_MANUALLY,0x40000000,
@@ -511,7 +511,7 @@ bool __cdecl PMem_AuxAllocationsEnabled(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl PMem_BeginAlloc(char *param_1,PMem_Stack param_2)
+void __cdecl PMem_BeginAlloc(char *name,PMem_Stack stackIndex)
 
 {
   atomic<ThreadContext> *paVar1;
@@ -523,18 +523,18 @@ void __cdecl PMem_BeginAlloc(char *param_1,PMem_Stack param_2)
   longlong lVar7;
   longlong lVar8;
   
-  lVar6 = (longlong)(int)param_2;
+  lVar6 = (longlong)(int)stackIndex;
   if (!s_pmem.isInitialized) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x1ec,
                        ASSERT_TYPE_ASSERT,"(s_pmem.isInitialized)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (PMEM_STACK_CINEMATIC < param_2) {
+  if (PMEM_STACK_CINEMATIC < stackIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x1ee,
                        ASSERT_TYPE_ASSERT,
@@ -548,7 +548,7 @@ void __cdecl PMem_BeginAlloc(char *param_1,PMem_Stack param_2)
                        ASSERT_TYPE_ASSERT,"( stack.allocName == nullptr )",
                        "Cannot nest calls to PMem_BeginAlloc for stack %s!");
   }
-  s_pmem.stacks[lVar6].allocName = param_1;
+  s_pmem.stacks[lVar6].allocName = name;
   aVar5 = (atomic<ThreadContext>)Sys_GetCurrentThreadContext();
   LOCK();
   paVar1 = &s_pmem.stacks[lVar6].allocThread;
@@ -576,7 +576,7 @@ void __cdecl PMem_BeginAlloc(char *param_1,PMem_Stack param_2)
   uVar4 = s_pmem.stacks[lVar6].allocCount;
   puVar2 = (undefined8 *)(lVar7 + 0x149edf708 + (ulonglong)uVar4 * 0x50);
   s_pmem.stacks[lVar6].allocCount = uVar4 + 1;
-  *puVar2 = param_1;
+  *puVar2 = name;
   puVar2[1] = s_pmem.stacks[lVar6].pos[0];
   puVar2[4] = 0;
   puVar2[7] = 0xffffffffffffffff;
@@ -595,53 +595,53 @@ void __cdecl PMem_BeginAlloc(char *param_1,PMem_Stack param_2)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl PMem_EndAlloc(char *param_1,PMem_Stack param_2)
+void __cdecl PMem_EndAlloc(char *name,PMem_Stack stackIndex)
 
 {
   atomic<ThreadContext> *paVar1;
   atomic<ThreadContext> aVar2;
-  atomic<ThreadContext> aVar3;
+  atomic<ThreadContext> threadContext;
   
   if (!s_pmem.isInitialized) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x216,
                        ASSERT_TYPE_ASSERT,"(s_pmem.isInitialized)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (PMEM_STACK_CINEMATIC < param_2) {
+  if (PMEM_STACK_CINEMATIC < stackIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x219,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stackIndex ) < (unsigned)( PMEM_STACK_COUNT )",
                        "stackIndex doesn\'t index PMEM_STACK_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_pmem.stacks[(int)param_2].allocName != param_1) {
+  if (s_pmem.stacks[(int)stackIndex].allocName != name) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"( stack.allocName == name )",
                        "Calling PMem_EndAlloc for allocation %s when the top of the stack currently is %s on PMem stack %s"
                       );
   }
-  aVar3 = (atomic<ThreadContext>)Sys_GetCurrentThreadContext();
+  threadContext = (atomic<ThreadContext>)Sys_GetCurrentThreadContext();
   LOCK();
-  paVar1 = &s_pmem.stacks[(int)param_2].allocThread;
+  paVar1 = &s_pmem.stacks[(int)stackIndex].allocThread;
   aVar2 = *paVar1;
   *paVar1 = (atomic<ThreadContext>)0x1c;
   UNLOCK();
-  if (aVar2 != aVar3) {
-    Sys_GetThreadContextName((ThreadContext)s_pmem.stacks[(int)param_2].allocThread);
-    Sys_GetThreadContextName((ThreadContext)aVar3);
+  if (aVar2 != threadContext) {
+    Sys_GetThreadContextName((ThreadContext)s_pmem.stacks[(int)stackIndex].allocThread);
+    Sys_GetThreadContextName((ThreadContext)threadContext);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"( prevAllocThread == currentThread )",
                        "PMem_EndAlloc called on different thread than (thread: %s) PMem_BeginAlloc (thread: %s) for allocation %s on PMem stack %s!"
                       );
   }
-  s_pmem.stacks[(int)param_2].allocName = (char *)0x0;
+  s_pmem.stacks[(int)stackIndex].allocName = (char *)0x0;
   return;
 }
 
@@ -653,129 +653,129 @@ void __cdecl PMem_EndAlloc(char *param_1,PMem_Stack param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 void * __cdecl
-PMem_AllocWithLoan(ulong64 param_1,ulong64 param_2,Mem_Pool param_3,PMem_Stack param_4,
-                  StreamerMemLoan *param_5,char *param_6)
+PMem_AllocWithLoan(ulong64 size,ulong64 alignment,Mem_Pool poolIndex,PMem_Stack stackIndex,
+                  StreamerMemLoan *optionalLoan,char *hint)
 
 {
-  uchar *puVar1;
-  longlong *plVar2;
-  ulonglong *puVar3;
-  longlong *plVar4;
-  PhysicalMemoryPool *pPVar5;
-  bool bVar6;
-  atomic<ThreadContext> aVar7;
+  uchar *start;
+  longlong *plVar1;
+  ulonglong *puVar2;
+  longlong *plVar3;
+  PhysicalMemoryPool *pPVar4;
+  bool bVar5;
+  atomic<ThreadContext> threadContext;
+  ulong64 uVar6;
+  uchar *puVar7;
   ulong64 uVar8;
-  uchar *puVar9;
-  ulong64 uVar10;
-  char *pcVar11;
-  ulonglong uVar12;
-  ulonglong uVar13;
-  Mem_Pool MVar14;
-  PhysicalMemoryPool **ppPVar15;
-  ulonglong uVar16;
+  char *msg;
+  ulonglong uVar9;
+  ulonglong uVar10;
+  Mem_Pool pool;
+  PhysicalMemoryPool **ppPVar11;
+  ulonglong size_00;
   void *_Dst;
-  longlong lVar17;
-  PhysicalMemoryPool **ppPVar18;
-  int iVar19;
-  longlong lVar20;
-  longlong lVar21;
-  PhysicalMemoryStack *pPVar22;
+  longlong lVar12;
+  PhysicalMemoryPool **ppPVar13;
+  int line;
+  longlong lVar14;
+  longlong lVar15;
+  PhysicalMemoryStack *pPVar16;
   
-  lVar17 = (longlong)(int)param_4;
+  lVar12 = (longlong)(int)stackIndex;
   if (!s_pmem.isInitialized) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x23a,
                        ASSERT_TYPE_ASSERT,"(s_pmem.isInitialized)","%s");
   }
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if ((0xffff < param_2 - 1) || ((param_2 & param_2 - 1) != 0)) {
+  if ((0xffff < alignment - 1) || ((alignment & alignment - 1) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x23c,
                        ASSERT_TYPE_ASSERT,
                        "(alignment > 0 && alignment <= MEM_PHYSICAL_PAGE_SIZE && IsPowerOf2( alignment ))"
                        ,"%s");
   }
-  lVar20 = 3;
-  if (MEM_POOL_GPU_CPU_READ_ONLY < param_3) {
+  lVar14 = 3;
+  if (MEM_POOL_GPU_CPU_READ_ONLY < poolIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x23d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( poolIndex ) < (unsigned)( MEM_POOL_COUNT )",
                        "poolIndex doesn\'t index MEM_POOL_COUNT\n\t%i not in [0, %i)");
   }
-  if (PMEM_STACK_CINEMATIC < param_4) {
+  if (PMEM_STACK_CINEMATIC < stackIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x23e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stackIndex ) < (unsigned)( PMEM_STACK_COUNT )",
                        "stackIndex doesn\'t index PMEM_STACK_COUNT\n\t%i not in [0, %i)");
   }
-  lVar21 = lVar17 * 0x810;
-  pPVar22 = s_pmem.stacks + lVar17;
-  if (pPVar22->allocName == (char *)0x0) {
+  lVar15 = lVar12 * 0x810;
+  pPVar16 = s_pmem.stacks + lVar12;
+  if (pPVar16->allocName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"( stack.allocName != nullptr )",
                        "PMem stack %s hasn\'t had PMem_BeginAlloc called!");
   }
-  plVar4 = *(longlong **)(lVar21 + 0x149edfed8 + (longlong)(int)param_3 * 8);
-  if (plVar4 == (longlong *)0x0) {
-    Mem_Paged_GetPoolName(param_3);
+  plVar3 = *(longlong **)(lVar15 + 0x149edfed8 + (longlong)(int)poolIndex * 8);
+  if (plVar3 == (longlong *)0x0) {
+    Mem_Paged_GetPoolName(poolIndex);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x244,
                        ASSERT_TYPE_ASSERT,"( pool != nullptr )",
                        "PMem stack %s doesn\'t have pool %s assigned to it!");
   }
-  if (param_3 != *(Mem_Pool *)(plVar4 + 2)) {
+  if (poolIndex != *(Mem_Pool *)(plVar3 + 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(poolIndex == pool->pool)","%s");
   }
-  if ((*(int *)((longlong)plVar4 + 0x14) == 1) && (param_2 != 0x10000)) {
+  if ((*(int *)((longlong)plVar3 + 0x14) == 1) && (alignment != 0x10000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x246,
                        ASSERT_TYPE_ASSERT,
                        "(pool->behavior != PhysicalMemoryPool::Behavior::COMMIT_MANUALLY || alignment == MEM_PHYSICAL_PAGE_SIZE)"
                        ,"%s");
   }
-  aVar7 = (atomic<ThreadContext>)Sys_GetCurrentThreadContext();
-  if (s_pmem.stacks[lVar17].allocThread != aVar7) {
-    Sys_GetThreadContextName((ThreadContext)s_pmem.stacks[lVar17].allocThread);
-    Sys_GetThreadContextName((ThreadContext)aVar7);
+  threadContext = (atomic<ThreadContext>)Sys_GetCurrentThreadContext();
+  if (s_pmem.stacks[lVar12].allocThread != threadContext) {
+    Sys_GetThreadContextName((ThreadContext)s_pmem.stacks[lVar12].allocThread);
+    Sys_GetThreadContextName((ThreadContext)threadContext);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"( stack.allocThread == currentThread )",
                        "PMem_Alloc called on different thread (thread: %s) than PMem_BeginAlloc (thread: %s) for allocation %s on PMem stack %s!"
                       );
   }
-  if (((((s_pmem.enableAuxPhysicalAllocations != false) && (*(int *)((longlong)plVar4 + 0x14) == 0))
-       && ((int)plVar4[2] == 0)) && (param_4 == PMEM_STACK_GAME)) &&
-     ((param_5 == (StreamerMemLoan *)0x0 || (uVar8 = StreamerMemLoan::Size(param_5), uVar8 == 0))))
-  {
+  if (((((s_pmem.enableAuxPhysicalAllocations != false) && (*(int *)((longlong)plVar3 + 0x14) == 0))
+       && ((int)plVar3[2] == 0)) && (stackIndex == PMEM_STACK_GAME)) &&
+     ((optionalLoan == (StreamerMemLoan *)0x0 ||
+      (uVar6 = StreamerMemLoan::Size(optionalLoan), uVar6 == 0)))) {
     IWMem_Profile_Push(s_pmem.stacks[0].allocName);
-    IWMem_Profile_Push(param_6);
-    puVar9 = XB3XMem_AuxMemAlloc(param_1,param_2);
+    IWMem_Profile_Push(hint);
+    puVar7 = XB3XMem_AuxMemAlloc(size,alignment);
     IWMem_Profile_Pop();
     IWMem_Profile_Pop();
-    if (puVar9 != (uchar *)0x0) {
-      return puVar9;
+    if (puVar7 != (uchar *)0x0) {
+      return puVar7;
     }
   }
-  MVar14 = MEM_POOL_MAIN;
-  if (s_pmem.stacks[lVar17].allocCount == 0) {
+  pool = MEM_POOL_MAIN;
+  if (s_pmem.stacks[lVar12].allocCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"( stack.allocCount ) > ( 0 )","%s > %s\n\t%u, %u");
   }
-  lVar17 = lVar21 + 0x149edf708 + (ulonglong)(s_pmem.stacks[lVar17].allocCount - 1) * 0x50;
-  puVar3 = (ulonglong *)(lVar21 + 0x149edfef0 + (longlong)(int)param_3 * 8);
-  uVar8 = *puVar3;
-  uVar10 = AlignUp<unsigned___int64>(uVar8,param_2);
-  uVar12 = uVar10 + param_1;
-  if ((ulonglong)plVar4[1] < uVar12) {
+  lVar12 = lVar15 + 0x149edf708 + (ulonglong)(s_pmem.stacks[lVar12].allocCount - 1) * 0x50;
+  puVar2 = (ulonglong *)(lVar15 + 0x149edfef0 + (longlong)(int)poolIndex * 8);
+  uVar6 = *puVar2;
+  uVar8 = AlignUp<unsigned___int64>(uVar6,alignment);
+  uVar9 = uVar8 + size;
+  if ((ulonglong)plVar3[1] < uVar9) {
     Com_MemDumpPrintf(
                      "----------------------------------------------------------------------------------------------------------------------\n"
                      );
@@ -788,111 +788,111 @@ PMem_AllocWithLoan(ulong64 param_1,ulong64 param_2,Mem_Pool param_3,PMem_Stack p
                      "----------------------------------------------------------------------------------------------------------------------\n"
                      );
     do {
-      Mem_Paged_GetPoolName(MVar14);
+      Mem_Paged_GetPoolName(pool);
       Com_MemDumpPrintf("--- PMem pool: %s ---\n");
       Com_MemDumpPrintf("%-34.34s %-10s %-10s %-10s %-10s %-11s\n");
-      DumpPMemStacksForPool(MVar14);
-      MVar14 = MVar14 + MEM_POOL_GPU_PRIVATE;
-    } while ((int)MVar14 < 3);
+      DumpPMemStacksForPool(pool);
+      pool = pool + MEM_POOL_GPU_PRIVATE;
+    } while ((int)pool < 3);
     Com_MemDumpPrintf(
                      "----------------------------------------------------------------------------------------------------------------------\n"
                      );
-    bVar6 = Sys_IsMainThread();
-    if (bVar6) {
+    bVar5 = Sys_IsMainThread();
+    if (bVar5) {
       Com_MemDumpPrintf("\n\n");
-      ppPVar18 = s_pmem.stacks[0].pools;
+      ppPVar13 = s_pmem.stacks[0].pools;
       do {
-        lVar21 = 7;
-        ppPVar15 = ppPVar18;
+        lVar15 = 7;
+        ppPVar11 = ppPVar13;
         do {
-          pPVar5 = *ppPVar15;
-          if ((pPVar5 != (PhysicalMemoryPool *)0x0) && (pPVar5->behavior == COMMIT_ON_ALLOC)) {
-            IWMem_DumpAllocatorProfile(pPVar5->iwMemAlloc);
+          pPVar4 = *ppPVar11;
+          if ((pPVar4 != (PhysicalMemoryPool *)0x0) && (pPVar4->behavior == COMMIT_ON_ALLOC)) {
+            IWMem_DumpAllocatorProfile(pPVar4->iwMemAlloc);
           }
-          ppPVar15 = ppPVar15 + 0x102;
-          lVar21 = lVar21 + -1;
-        } while (lVar21 != 0);
-        ppPVar18 = ppPVar18 + 1;
-        lVar20 = lVar20 + -1;
-      } while (lVar20 != 0);
+          ppPVar11 = ppPVar11 + 0x102;
+          lVar15 = lVar15 + -1;
+        } while (lVar15 != 0);
+        ppPVar13 = ppPVar13 + 1;
+        lVar14 = lVar14 + -1;
+      } while (lVar14 != 0);
       Com_MemDumpPrintf("\n");
     }
-    if (*(int *)((longlong)plVar4 + 0x14) == 0) {
-      Mem_Paged_GetPoolName(param_3);
+    if (*(int *)((longlong)plVar3 + 0x14) == 0) {
+      Mem_Paged_GetPoolName(poolIndex);
       Com_PrintError(0x10,"Need %zu more bytes of pmem for alloc to succeed (stack=%s) (pool=%s)\n")
       ;
-      pcVar11 = "size=%zu, needed %zu more bytes";
-      iVar19 = 0x277;
+      msg = "size=%zu, needed %zu more bytes";
+      line = 0x277;
     }
     else {
-      if (*(int *)((longlong)plVar4 + 0x14) != 1) {
+      if (*(int *)((longlong)plVar3 + 0x14) != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x27b,
                            ASSERT_TYPE_ASSERT,
                            "(pool->behavior == PhysicalMemoryPool::Behavior::COMMIT_MANUALLY)","%s")
         ;
       }
-      Mem_Paged_GetPoolName(param_3);
+      Mem_Paged_GetPoolName(poolIndex);
       Com_PrintError(0x10,
                      "Need %zu more bytes of pmem for alloc to reserve virtual memory to succeed (stack=%s) (pool=%s). You can probably safely bump the pool\'s reserve size in PMem_InitStacksAndPools.\n"
                     );
-      pcVar11 = "reserve size=%zu, needed %zu more bytes";
-      iVar19 = 0x27d;
+      msg = "reserve size=%zu, needed %zu more bytes";
+      line = 0x27d;
     }
     Mem_Error_CannotAlloc_Dev
               (PMEM,"PMem_AllocWithLoan",
-               "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",iVar19,pcVar11);
+               "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",line,msg);
   }
-  uVar16 = uVar12 - uVar8;
-  if (param_1 <= uVar16) {
-    if ((*(int *)((longlong)plVar4 + 0x14) == 1) && (uVar16 != param_1)) {
+  size_00 = uVar9 - uVar6;
+  if (size <= size_00) {
+    if ((*(int *)((longlong)plVar3 + 0x14) == 1) && (size_00 != size)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x284,
                          ASSERT_TYPE_ASSERT,
                          "(pool->behavior != PhysicalMemoryPool::Behavior::COMMIT_MANUALLY || sizeWithAlignmentWaste == size)"
                          ,"%s");
     }
-    _Dst = (void *)(uVar10 + *plVar4);
-    if ((param_2 != 0) && ((param_2 & param_2 - 1) == 0)) {
-      if (((ulonglong)_Dst & param_2 - 1) != 0) {
+    _Dst = (void *)(uVar8 + *plVar3);
+    if ((alignment != 0) && ((alignment & alignment - 1) == 0)) {
+      if (((ulonglong)_Dst & alignment - 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x289,
                            ASSERT_TYPE_ASSERT,"(IsAligned( result, alignment ))","%s");
       }
-      *puVar3 = uVar12;
-      plVar2 = (longlong *)(lVar17 + 0x20 + (longlong)(int)param_3 * 8);
-      *plVar2 = *plVar2 + param_1;
-      if (*(int *)((longlong)plVar4 + 0x14) == 0) {
-        uVar12 = uVar12 + 0xffff & 0xffffffffffff0000;
-        uVar13 = uVar8 + 0xffff & 0xffffffffffff0000;
-        if (uVar13 < uVar12) {
-          puVar9 = (uchar *)(uVar12 + *plVar4);
-          puVar1 = (uchar *)(uVar13 + *plVar4);
-          bVar6 = PMem_CommitMemoryPartialInternal
-                            (param_4,puVar1,puVar9,puVar1,param_5,
-                             (Mem_PageRange *)(lVar17 + 0x38 + (longlong)(int)param_3 * 8),param_6);
-          if (!bVar6) {
-            if (0xffffffff < uVar16) {
+      *puVar2 = uVar9;
+      plVar1 = (longlong *)(lVar12 + 0x20 + (longlong)(int)poolIndex * 8);
+      *plVar1 = *plVar1 + size;
+      if (*(int *)((longlong)plVar3 + 0x14) == 0) {
+        uVar9 = uVar9 + 0xffff & 0xffffffffffff0000;
+        uVar10 = uVar6 + 0xffff & 0xffffffffffff0000;
+        if (uVar10 < uVar9) {
+          puVar7 = (uchar *)(uVar9 + *plVar3);
+          start = (uchar *)(uVar10 + *plVar3);
+          bVar5 = PMem_CommitMemoryPartialInternal
+                            (stackIndex,start,puVar7,start,optionalLoan,
+                             (Mem_PageRange *)(lVar12 + 0x38 + (longlong)(int)poolIndex * 8),hint);
+          if (!bVar5) {
+            if (0xffffffff < size_00) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            Mem_Paged_GetFreePageCountForCommit(param_3);
+            Mem_Paged_GetFreePageCountForCommit(poolIndex);
             Mem_Error_CannotAlloc_Dev
                       (PMEM,"PMem_AllocWithLoan",
                        "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x29d,
                        "PMem_Alloc: requiredPages=%d freePages=%d");
           }
-          IWMem_Profile_Push(pPVar22->allocName);
-          IWMem_Alloc(*(IWMemID *)(plVar4 + 4),puVar1,(longlong)puVar9 - (longlong)puVar1);
+          IWMem_Profile_Push(pPVar16->allocName);
+          IWMem_Alloc(*(IWMemID *)(plVar3 + 4),start,(longlong)puVar7 - (longlong)start);
           IWMem_Profile_Pop();
         }
-        memset(_Dst,0x99,param_1);
+        memset(_Dst,0x99,size);
       }
-      IWMem_Profile_Push(pPVar22->allocName);
-      IWMem_Profile_Push(param_6);
-      IWMem_Alloc(*(IWMemID *)(plVar4 + 5),(void *)(*plVar4 + uVar8),uVar16);
+      IWMem_Profile_Push(pPVar16->allocName);
+      IWMem_Profile_Push(hint);
+      IWMem_Alloc(*(IWMemID *)(plVar3 + 5),(void *)(*plVar3 + uVar6),size_00);
       IWMem_Profile_Pop();
       IWMem_Profile_Pop();
       return _Dst;
@@ -909,11 +909,11 @@ PMem_AllocWithLoan(ulong64 param_1,ulong64 param_2,Mem_Pool param_3,PMem_Stack p
 
 // 140B6B5B0  AlignUp<unsigned___int64>  (universal/com_math.h:676)
 
-ulong64 __cdecl AlignUp<unsigned___int64>(ulong64 param_1,ulong64 param_2)
+ulong64 __cdecl AlignUp<unsigned___int64>(ulong64 value,ulong64 align)
 
 {
-  if ((param_2 != 0) && ((param_2 & param_2 - 1) == 0)) {
-    return (param_1 - 1) + param_2 & ~(param_2 - 1);
+  if ((align != 0) && ((align & align - 1) == 0)) {
+    return (value - 1) + align & ~(align - 1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
@@ -923,13 +923,12 @@ ulong64 __cdecl AlignUp<unsigned___int64>(ulong64 param_1,ulong64 param_2)
 
 // 140B6C230  PMem_Alloc  (memory/mem_pmem.cpp:704)
 
-void * __cdecl
-PMem_Alloc(ulong64 param_1,ulong64 param_2,Mem_Pool param_3,PMem_Stack param_4,char *param_5)
+void * __cdecl PMem_Alloc(ulong64 size,ulong64 alignment,Mem_Pool pool,PMem_Stack stack,char *hint)
 
 {
   void *pvVar1;
   
-  pvVar1 = PMem_AllocWithLoan(param_1,param_2,param_3,param_4,(StreamerMemLoan *)0x0,param_5);
+  pvVar1 = PMem_AllocWithLoan(size,alignment,pool,stack,(StreamerMemLoan *)0x0,hint);
   return pvVar1;
 }
 
@@ -956,19 +955,19 @@ PMem_Free(StreamerMemLoan *__return_storage_ptr__,char *param_1,PMem_Stack param
   Mem_PageRange *pMVar10;
   uint uVar11;
   uint uVar12;
-  uchar *puVar13;
-  longlong lVar14;
-  ulong64 *puVar15;
+  uchar *ptr;
+  longlong lVar13;
+  ulong64 *puVar14;
+  longlong lVar15;
   longlong lVar16;
-  longlong lVar17;
-  uchar *puVar18;
+  uchar *puVar17;
   undefined1 auStackY_108 [32];
   longlong local_a0;
   StreamerMemLoan local_60;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  lVar17 = (longlong)(int)param_2;
+  lVar16 = (longlong)(int)param_2;
   uVar11 = 0;
   if (!s_pmem.isInitialized) {
                     /* WARNING: Subroutine does not return */
@@ -990,8 +989,8 @@ PMem_Free(StreamerMemLoan *__return_storage_ptr__,char *param_1,PMem_Stack param
   __return_storage_ptr__->mUpdateID = 0;
   *(undefined8 *)(__return_storage_ptr__->mPages).pages = 0;
   __return_storage_ptr__->mCookie = 0xc0c0beef;
-  lVar9 = lVar17 * 0x810;
-  pPVar7 = s_pmem.stacks + lVar17;
+  lVar9 = lVar16 * 0x810;
+  pPVar7 = s_pmem.stacks + lVar16;
   if (pPVar7->allocName != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x2cf,
@@ -999,25 +998,25 @@ PMem_Free(StreamerMemLoan *__return_storage_ptr__,char *param_1,PMem_Stack param
                        "PMem stack %s is currently in between PMem_Begin/EndAlloc. Can\'t call PMem_Free!"
                       );
   }
-  if (s_pmem.stacks[lVar17].allocThread != (atomic<ThreadContext>)0x1c) {
+  if (s_pmem.stacks[lVar16].allocThread != (atomic<ThreadContext>)0x1c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,"(stack.allocThread == THREAD_CONTEXT_COUNT)","%s");
   }
-  if (s_pmem.stacks[lVar17].allocCount == 0) {
+  if (s_pmem.stacks[lVar16].allocCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x2d2,
                        ASSERT_TYPE_ASSERT,"( stack.allocCount ) > ( 0 )","%s > %s\n\t%u, %u");
   }
   plVar6 = (longlong *)
-           (lVar9 + 0x149edf708 + (ulonglong)(s_pmem.stacks[lVar17].allocCount - 1) * 0x50);
+           (lVar9 + 0x149edf708 + (ulonglong)(s_pmem.stacks[lVar16].allocCount - 1) * 0x50);
   if ((char *)*plVar6 != param_1) {
     Com_Printf(1,"PMem allocation stack: (stack=%s, count=%u)\n");
-    if (s_pmem.stacks[lVar17].allocCount != 0) {
+    if (s_pmem.stacks[lVar16].allocCount != 0) {
       do {
         Com_Printf(1,"%3u : %s\n");
         uVar11 = uVar11 + 1;
-      } while (uVar11 < s_pmem.stacks[lVar17].allocCount);
+      } while (uVar11 < s_pmem.stacks[lVar16].allocCount);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x2dd,
@@ -1025,7 +1024,7 @@ PMem_Free(StreamerMemLoan *__return_storage_ptr__,char *param_1,PMem_Stack param
                        "Attempted to free PMem allocation for \'%s\', but it\'s not at the top of PMem stack %s."
                       );
   }
-  puVar15 = s_pmem.stacks[lVar17].pos;
+  puVar14 = s_pmem.stacks[lVar16].pos;
   pMVar10 = (Mem_PageRange *)(plVar6 + 7);
   lVar2 = (longlong)plVar6 + (-0x7c0 - (longlong)pPVar7);
   lVar3 = (longlong)plVar6 + (-0x7bc - (longlong)pPVar7);
@@ -1033,32 +1032,32 @@ PMem_Free(StreamerMemLoan *__return_storage_ptr__,char *param_1,PMem_Stack param
   lVar5 = (longlong)plVar6 + (-0x7d8 - (longlong)pPVar7);
   local_a0 = 3;
   do {
-    pPVar8 = (PhysicalMemoryPool *)puVar15[-3];
-    if ((pPVar8 != (PhysicalMemoryPool *)0x0) && (*(longlong *)(lVar5 + (longlong)puVar15) != 0)) {
-      if ((pPVar8->behavior == COMMIT_ON_ALLOC) && (*(int *)(lVar2 + (longlong)puVar15) != -1)) {
-        if (*(int *)(lVar3 + (longlong)puVar15) == -1) {
+    pPVar8 = (PhysicalMemoryPool *)puVar14[-3];
+    if ((pPVar8 != (PhysicalMemoryPool *)0x0) && (*(longlong *)(lVar5 + (longlong)puVar14) != 0)) {
+      if ((pPVar8->behavior == COMMIT_ON_ALLOC) && (*(int *)(lVar2 + (longlong)puVar14) != -1)) {
+        if (*(int *)(lVar3 + (longlong)puVar14) == -1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x2eb,
                              ASSERT_TYPE_ASSERT,
                              "(allocEntry.pageRange[poolIndex].lastPageID != MEM_PAGEID_INVALID)",
                              "%s");
         }
-        puVar13 = (uchar *)((*(longlong *)(lVar4 + (longlong)puVar15) + 0xffffU & 0xffffffffffff0000
-                            ) + pPVar8->base);
-        puVar18 = (uchar *)((*puVar15 + 0xffff & 0xffffffffffff0000) + pPVar8->base);
-        if (puVar18 <= puVar13) {
+        ptr = (uchar *)((*(longlong *)(lVar4 + (longlong)puVar14) + 0xffffU & 0xffffffffffff0000) +
+                       pPVar8->base);
+        puVar17 = (uchar *)((*puVar14 + 0xffff & 0xffffffffffff0000) + pPVar8->base);
+        if (puVar17 <= ptr) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x2f0,
                              ASSERT_TYPE_ASSERT,"(decommitBegin < decommitEnd)","%s");
         }
-        PMem_DecommitMemoryPartialInternal(&local_60,param_2,puVar13,puVar18,puVar13,pMVar10);
+        PMem_DecommitMemoryPartialInternal(&local_60,param_2,ptr,puVar17,ptr,pMVar10);
         StreamerMemLoan::GiveLoan(__return_storage_ptr__,&local_60);
-        IWMem_FreeRange(pPVar8->iwMemCommit,puVar13,(longlong)puVar18 - (longlong)puVar13);
+        IWMem_FreeRange(pPVar8->iwMemCommit,ptr,(longlong)puVar17 - (longlong)ptr);
         StreamerMemLoan::~StreamerMemLoan(&local_60);
       }
-      uVar11 = s_pmem.stacks[lVar17].allocCount;
+      uVar11 = s_pmem.stacks[lVar16].allocCount;
       uVar12 = uVar11 - 1;
-      lVar14 = (longlong)(int)pPVar8->pool;
+      lVar13 = (longlong)(int)pPVar8->pool;
       if (PMEM_STACK_CINEMATIC < param_2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x386,
@@ -1073,35 +1072,35 @@ PMem_Free(StreamerMemLoan *__return_storage_ptr__,char *param_1,PMem_Stack param
                            "(unsigned)( poolIndex ) < (unsigned)( MEM_POOL_COUNT )",
                            "poolIndex doesn\'t index MEM_POOL_COUNT\n\t%i not in [0, %i)");
       }
-      if (s_pmem.stacks[lVar17].allocCount <= uVar12) {
+      if (s_pmem.stacks[lVar16].allocCount <= uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x38a,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( allocIndex ) < (unsigned)( stack.allocCount )",
                            "allocIndex doesn\'t index stack.allocCount\n\t%i not in [0, %i)");
       }
-      if (uVar12 == s_pmem.stacks[lVar17].allocCount - 1) {
-        lVar16 = *(longlong *)(lVar9 + 0x149edfef0 + lVar14 * 8);
+      if (uVar12 == s_pmem.stacks[lVar16].allocCount - 1) {
+        lVar15 = *(longlong *)(lVar9 + 0x149edfef0 + lVar13 * 8);
       }
       else {
-        lVar16 = *(longlong *)(lVar9 + 0x149edf710 + (lVar14 + (ulonglong)uVar11 * 10) * 8);
+        lVar15 = *(longlong *)(lVar9 + 0x149edf710 + (lVar13 + (ulonglong)uVar11 * 10) * 8);
       }
       IWMem_FreeRange(pPVar8->iwMemAlloc,
-                      (void *)(*(longlong *)(lVar4 + (longlong)puVar15) + pPVar8->base),
-                      lVar16 - *(longlong *)
-                                (lVar9 + 0x149edf710 + (lVar14 + (ulonglong)uVar12 * 10) * 8));
-      *puVar15 = *(ulong64 *)(lVar4 + (longlong)puVar15);
-      *(undefined4 *)(lVar2 + (longlong)puVar15) = 0xffffffff;
-      *(undefined4 *)(lVar3 + (longlong)puVar15) = 0xffffffff;
-      *(undefined8 *)(lVar4 + (longlong)puVar15) = 0;
-      *(undefined8 *)(lVar5 + (longlong)puVar15) = 0;
+                      (void *)(*(longlong *)(lVar4 + (longlong)puVar14) + pPVar8->base),
+                      lVar15 - *(longlong *)
+                                (lVar9 + 0x149edf710 + (lVar13 + (ulonglong)uVar12 * 10) * 8));
+      *puVar14 = *(ulong64 *)(lVar4 + (longlong)puVar14);
+      *(undefined4 *)(lVar2 + (longlong)puVar14) = 0xffffffff;
+      *(undefined4 *)(lVar3 + (longlong)puVar14) = 0xffffffff;
+      *(undefined8 *)(lVar4 + (longlong)puVar14) = 0;
+      *(undefined8 *)(lVar5 + (longlong)puVar14) = 0;
     }
     pMVar10 = pMVar10 + 1;
-    puVar15 = puVar15 + 1;
+    puVar14 = puVar14 + 1;
     local_a0 = local_a0 + -1;
     if (local_a0 == 0) {
       *plVar6 = 0;
-      puVar1 = &s_pmem.stacks[lVar17].allocCount;
+      puVar1 = &s_pmem.stacks[lVar16].allocCount;
       *puVar1 = *puVar1 - 1;
       return __return_storage_ptr__;
     }
@@ -1112,7 +1111,7 @@ PMem_Free(StreamerMemLoan *__return_storage_ptr__,char *param_1,PMem_Stack param
 // 140B6E8C0  PMem_GetPoolFromPtr  (memory/mem_pmem.cpp:800)
 // global s_pmem 149edf6f0 HighGlobal bool (1)
 
-PhysicalMemoryPool * __cdecl PMem_GetPoolFromPtr(void *param_1,PMem_Stack param_2)
+PhysicalMemoryPool * __cdecl PMem_GetPoolFromPtr(void *ptr,PMem_Stack stackIndex)
 
 {
   PhysicalMemoryPool *pPVar1;
@@ -1124,7 +1123,7 @@ PhysicalMemoryPool * __cdecl PMem_GetPoolFromPtr(void *param_1,PMem_Stack param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x321,
                        ASSERT_TYPE_ASSERT,"(s_pmem.isInitialized)","%s");
   }
-  if (PMEM_STACK_CINEMATIC < param_2) {
+  if (PMEM_STACK_CINEMATIC < stackIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x322,
                        ASSERT_TYPE_ASSERT,
@@ -1132,10 +1131,9 @@ PhysicalMemoryPool * __cdecl PMem_GetPoolFromPtr(void *param_1,PMem_Stack param_
                        "stackIndex doesn\'t index PMEM_STACK_COUNT\n\t%i not in [0, %i)");
   }
   lVar3 = 0;
-  ppPVar2 = s_pmem.stacks[(int)param_2].pools;
-  while (((pPVar1 = *ppPVar2, pPVar1 == (PhysicalMemoryPool *)0x0 ||
-          (param_1 < (void *)pPVar1->base)) ||
-         ((void *)((longlong)pPVar1->base + pPVar1->size) <= param_1))) {
+  ppPVar2 = s_pmem.stacks[(int)stackIndex].pools;
+  while (((pPVar1 = *ppPVar2, pPVar1 == (PhysicalMemoryPool *)0x0 || (ptr < (void *)pPVar1->base))
+         || ((void *)((longlong)pPVar1->base + pPVar1->size) <= ptr))) {
     lVar3 = lVar3 + 1;
     ppPVar2 = ppPVar2 + 1;
     if (2 < lVar3) {
@@ -1150,51 +1148,52 @@ PhysicalMemoryPool * __cdecl PMem_GetPoolFromPtr(void *param_1,PMem_Stack param_
 
 bool __cdecl
 PMem_CommitMemoryPartialInternal
-          (PMem_Stack param_1,uchar *param_2,uchar *param_3,uchar *param_4,StreamerMemLoan *param_5,
-          Mem_PageRange *param_6,char *param_7)
+          (PMem_Stack stack,uchar *start,uchar *end,uchar *firstPageAddress,
+          StreamerMemLoan *optionalLoan,Mem_PageRange *inoutPageRange,char *name)
 
 {
   bool bVar1;
   PhysicalMemoryPool *pPVar2;
   
-  if (param_3 <= param_2) {
+  if (end <= start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x341,
                        ASSERT_TYPE_ASSERT,"(end > start)","%s");
   }
-  pPVar2 = PMem_GetPoolFromPtr(param_2,param_1);
+  pPVar2 = PMem_GetPoolFromPtr(start,stack);
   if (pPVar2 == (PhysicalMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x342,
                        ASSERT_TYPE_ASSERT,"(PMem_IsInStack( start, stack ))","%s");
   }
-  pPVar2 = PMem_GetPoolFromPtr(param_3 + -1,param_1);
+  pPVar2 = PMem_GetPoolFromPtr(end + -1,stack);
   if (pPVar2 == (PhysicalMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x343,
                        ASSERT_TYPE_ASSERT,"(PMem_IsInStack( end - 1, stack ))","%s");
   }
-  pPVar2 = PMem_GetPoolFromPtr(param_4,param_1);
+  pPVar2 = PMem_GetPoolFromPtr(firstPageAddress,stack);
   if (pPVar2 == (PhysicalMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x344,
                        ASSERT_TYPE_ASSERT,"(PMem_IsInStack( firstPageAddress, stack ))","%s");
   }
-  bVar1 = Mem_Paged_CommitMemoryPartial(param_2,param_3,param_4,param_5,param_6,param_7);
+  bVar1 = Mem_Paged_CommitMemoryPartial(start,end,firstPageAddress,optionalLoan,inoutPageRange,name)
+  ;
   if (bVar1) {
-    pPVar2 = PMem_GetPoolFromPtr(param_2,param_1);
+    pPVar2 = PMem_GetPoolFromPtr(start,stack);
     if (pPVar2 == (PhysicalMemoryPool *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x34d,
                          ASSERT_TYPE_ASSERT,"(pool)","%s");
     }
-    if (((longlong)param_3 - (longlong)param_2 & 0xffffU) != 0) {
+    if (((longlong)end - (longlong)start & 0xffffU) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x34f,
                          ASSERT_TYPE_ASSERT,"(IsAligned( commitSize, MEM_PHYSICAL_PAGE_SIZE ))","%s"
                         );
     }
-    pPVar2->commitSize = pPVar2->commitSize + ((longlong)param_3 - (longlong)param_2);
+    pPVar2->commitSize = pPVar2->commitSize + ((longlong)end - (longlong)start);
   }
   return bVar1;
 }
@@ -1268,32 +1267,33 @@ PMem_DecommitMemoryPartialInternal
 
 bool __cdecl
 PMem_CommitMemoryPartial
-          (PMem_Stack param_1,uchar *param_2,uchar *param_3,uchar *param_4,StreamerMemLoan *param_5,
-          Mem_PageRange *param_6,char *param_7)
+          (PMem_Stack stack,uchar *start,uchar *end,uchar *firstPageAddress,
+          StreamerMemLoan *optionalLoan,Mem_PageRange *inoutPageRange,char *name)
 
 {
   bool bVar1;
   
-  if (PMEM_STACK_CINEMATIC < param_1) {
+  if (PMEM_STACK_CINEMATIC < stack) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(unsigned)( stack ) < (unsigned)( PMEM_STACK_COUNT )",
                        "stack doesn\'t index PMEM_STACK_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_pmem.stacks[(int)param_1].allocName != (char *)0x0) {
+  if (s_pmem.stacks[(int)stack].allocName != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x371,
                        ASSERT_TYPE_ASSERT,"( s_pmem.stacks[stack].allocName == nullptr )",
                        "PMem stack %s is currently in between PMem_Begin/EndAlloc. Can\'t call CommitMemoryPartial!"
                       );
   }
-  if (s_pmem.stacks[(int)param_1].allocThread != (atomic<ThreadContext>)0x1c) {
+  if (s_pmem.stacks[(int)stack].allocThread != (atomic<ThreadContext>)0x1c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x372,
                        ASSERT_TYPE_ASSERT,
                        "(s_pmem.stacks[stack].allocThread == THREAD_CONTEXT_COUNT)","%s");
   }
-  bVar1 = PMem_CommitMemoryPartialInternal(param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+  bVar1 = PMem_CommitMemoryPartialInternal
+                    (stack,start,end,firstPageAddress,optionalLoan,inoutPageRange,name);
   return bVar1;
 }
 
@@ -1377,7 +1377,7 @@ ulong64 __cdecl PMem_GetTotalCommitOnAllocSize(void)
 
 // 140B6B6A0  DumpPMemStacksForPool  (memory/mem_pmem.cpp:1005)
 
-void __cdecl DumpPMemStacksForPool(Mem_Pool param_1)
+void __cdecl DumpPMemStacksForPool(Mem_Pool poolIndex)
 
 {
   longlong lVar1;
@@ -1394,7 +1394,7 @@ void __cdecl DumpPMemStacksForPool(Mem_Pool param_1)
   uint local_res18;
   
   lVar8 = 0x149edf6f8;
-  uVar4 = (ulonglong)(int)param_1;
+  uVar4 = (ulonglong)(int)poolIndex;
   local_res18 = 0;
   uVar5 = uVar4;
   do {
@@ -1437,7 +1437,7 @@ void __cdecl DumpPMemStacksForPool(Mem_Pool param_1)
                                "(unsigned)( stackIndex ) < (unsigned)( PMEM_STACK_COUNT )",
                                "stackIndex doesn\'t index PMEM_STACK_COUNT\n\t%i not in [0, %i)");
           }
-          if (MEM_POOL_GPU_CPU_READ_ONLY < param_1) {
+          if (MEM_POOL_GPU_CPU_READ_ONLY < poolIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x387,
                                ASSERT_TYPE_ASSERT,
@@ -1464,7 +1464,7 @@ void __cdecl DumpPMemStacksForPool(Mem_Pool param_1)
                                "(unsigned)( stackIndex ) < (unsigned)( PMEM_STACK_COUNT )",
                                "stackIndex doesn\'t index PMEM_STACK_COUNT\n\t%i not in [0, %i)");
           }
-          if (MEM_POOL_GPU_CPU_READ_ONLY < param_1) {
+          if (MEM_POOL_GPU_CPU_READ_ONLY < poolIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_pmem.cpp",0x39c,
                                ASSERT_TYPE_ASSERT,
@@ -1500,7 +1500,7 @@ void __cdecl DumpPMemStacksForPool(Mem_Pool param_1)
         Com_MemDumpPrintf("%-34.34s %-10.3f %-10.3f %-10.3f %-10.3f %-10.3f\n");
       }
       Com_MemDumpPrintf("\n");
-      uVar5 = (ulonglong)param_1;
+      uVar5 = (ulonglong)poolIndex;
     }
     local_res18 = local_res18 + 1;
     lVar8 = lVar8 + 0x810;
@@ -1518,11 +1518,11 @@ void __cdecl PMem_DumpMemStats(void)
 {
   PhysicalMemoryPool *pPVar1;
   bool bVar2;
-  Mem_Pool MVar3;
-  PhysicalMemoryPool **ppPVar4;
-  longlong lVar5;
-  PhysicalMemoryPool **ppPVar6;
-  longlong lVar7;
+  Mem_Pool pool;
+  PhysicalMemoryPool **ppPVar3;
+  longlong lVar4;
+  PhysicalMemoryPool **ppPVar5;
+  longlong lVar6;
   
   Com_MemDumpPrintf(
                    "----------------------------------------------------------------------------------------------------------------------\n"
@@ -1535,36 +1535,36 @@ void __cdecl PMem_DumpMemStats(void)
   Com_MemDumpPrintf(
                    "----------------------------------------------------------------------------------------------------------------------\n"
                    );
-  MVar3 = MEM_POOL_MAIN;
+  pool = MEM_POOL_MAIN;
   do {
-    Mem_Paged_GetPoolName(MVar3);
+    Mem_Paged_GetPoolName(pool);
     Com_MemDumpPrintf("--- PMem pool: %s ---\n");
     Com_MemDumpPrintf("%-34.34s %-10s %-10s %-10s %-10s %-11s\n");
-    DumpPMemStacksForPool(MVar3);
-    MVar3 = MVar3 + MEM_POOL_GPU_PRIVATE;
-  } while ((int)MVar3 < 3);
+    DumpPMemStacksForPool(pool);
+    pool = pool + MEM_POOL_GPU_PRIVATE;
+  } while ((int)pool < 3);
   Com_MemDumpPrintf(
                    "----------------------------------------------------------------------------------------------------------------------\n"
                    );
   bVar2 = Sys_IsMainThread();
   if (bVar2) {
     Com_MemDumpPrintf("\n\n");
-    ppPVar6 = s_pmem.stacks[0].pools;
-    lVar5 = 3;
+    ppPVar5 = s_pmem.stacks[0].pools;
+    lVar4 = 3;
     do {
-      lVar7 = 7;
-      ppPVar4 = ppPVar6;
+      lVar6 = 7;
+      ppPVar3 = ppPVar5;
       do {
-        pPVar1 = *ppPVar4;
+        pPVar1 = *ppPVar3;
         if ((pPVar1 != (PhysicalMemoryPool *)0x0) && (pPVar1->behavior == COMMIT_ON_ALLOC)) {
           IWMem_DumpAllocatorProfile(pPVar1->iwMemAlloc);
         }
-        ppPVar4 = ppPVar4 + 0x102;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
-      ppPVar6 = ppPVar6 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+        ppPVar3 = ppPVar3 + 0x102;
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
+      ppPVar5 = ppPVar5 + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
     Com_MemDumpPrintf("\n");
   }
   return;
@@ -1573,7 +1573,7 @@ void __cdecl PMem_DumpMemStats(void)
 
 // 140B6E040  PMem_ForEachPMemStackSize  (memory/mem_pmem.cpp:1140)
 
-void __cdecl PMem_ForEachPMemStackSize(_func___cdecl_void_char_ptr_ulong64 *param_1)
+void __cdecl PMem_ForEachPMemStackSize(_func___cdecl_void_char_ptr_ulong64 *callback)
 
 {
   ulong64 uVar1;
@@ -1605,14 +1605,14 @@ void __cdecl PMem_ForEachPMemStackSize(_func___cdecl_void_char_ptr_ulong64 *para
       uVar1 = uVar1 + ppPVar2[1]->commitSize;
     }
     uVar3 = uVar3 + uVar1;
-    (*param_1)(*ppcVar4,uVar1);
+    (*callback)(*ppcVar4,uVar1);
     uVar5 = uVar5 + 1;
     ppPVar2 = ppPVar2 + 0x102;
     ppcVar4 = ppcVar4 + 1;
   } while ((int)uVar5 < 7);
                     /* WARNING: Could not recover jumptable at 0x000140b6e112. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1)("Total",uVar3);
+  (*callback)("Total",uVar3);
   return;
 }
 

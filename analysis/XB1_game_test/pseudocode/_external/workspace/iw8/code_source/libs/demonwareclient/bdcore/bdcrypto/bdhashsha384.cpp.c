@@ -23,13 +23,13 @@ bdHashSHA384 * __thiscall bdHashSHA384::bdHashSHA384(bdHashSHA384 *this)
 void __thiscall bdHashSHA384::~bdHashSHA384(bdHashSHA384 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA384","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA384","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -43,12 +43,12 @@ void __thiscall bdHashSHA384::~bdHashSHA384(bdHashSHA384 *this)
 void __thiscall bdHashSHA384::cleanHashHandle(bdHashSHA384 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA384","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA384","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -107,7 +107,7 @@ bool __thiscall bdHashSHA384::ensureHashHandle(bdHashSHA384 *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdHashSHA384::hash(bdHashSHA384 *this,uchar *param_1,uint param_2,uchar *param_3,uint *param_4)
+bdHashSHA384::hash(bdHashSHA384 *this,uchar *data,uint dataSize,uchar *result,uint *resultSize)
 
 {
   void **phHash;
@@ -125,22 +125,22 @@ bdHashSHA384::hash(bdHashSHA384 *this,uchar *param_1,uint param_2,uchar *param_3
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
   bVar2 = false;
-  bdHandleAssert(param_1 != (uchar *)0x0,"(data != BD_NULL)",
+  bdHandleAssert(data != (uchar *)0x0,"(data != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha384.cpp"
                  ,"bdHashSHA384::hash",0xa7,"SHA384 input cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (uchar *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha384.cpp"
                  ,"bdHashSHA384::hash",0xa8,"SHA384 digest buffer cannot be NULL");
-  bdHandleAssert(0x2f < *param_4,"(resultSize >= BD_SHA384_HASH_SIZE)",
+  bdHandleAssert(0x2f < *resultSize,"(resultSize >= BD_SHA384_HASH_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha384.cpp"
                  ,"bdHashSHA384::hash",0xa9,"SHA384 requires digest buffer >= 48 bytes");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
     return false;
   }
-  if (param_3 == (uchar *)0x0) {
+  if (result == (uchar *)0x0) {
     return false;
   }
-  if (*param_4 < 0x30) {
+  if (*resultSize < 0x30) {
     return false;
   }
   if ((s_provider != (void *)0x0) && (hHash = this->m_hashHandle, hHash != (void *)0x0)) {
@@ -173,7 +173,7 @@ bdHashSHA384::hash(bdHashSHA384 *this,uchar *param_1,uint param_2,uchar *param_3
     return false;
   }
 LAB_14359d0e1:
-  uVar1 = BCryptHashData(hHash,param_1,param_2,0);
+  uVar1 = BCryptHashData(hHash,data,dataSize,0);
   if ((int)uVar1 < 0) {
     logBCryptResult("bdHashSHA384","BCryptHashData",uVar1);
     cleanHashHandle(this);
@@ -185,14 +185,14 @@ LAB_14359d0e1:
       cleanHashHandle(this);
     }
     else {
-      *param_4 = 0x30;
+      *resultSize = 0x30;
       bVar2 = true;
-      *(undefined8 *)param_3 = local_78;
-      *(undefined8 *)(param_3 + 8) = uStack_70;
-      *(undefined8 *)(param_3 + 0x10) = uStack_68;
-      *(undefined8 *)(param_3 + 0x18) = uStack_60;
-      *(undefined8 *)(param_3 + 0x20) = local_58;
-      *(undefined8 *)(param_3 + 0x28) = uStack_50;
+      *(undefined8 *)result = local_78;
+      *(undefined8 *)(result + 8) = uStack_70;
+      *(undefined8 *)(result + 0x10) = uStack_68;
+      *(undefined8 *)(result + 0x18) = uStack_60;
+      *(undefined8 *)(result + 0x20) = local_58;
+      *(undefined8 *)(result + 0x28) = uStack_50;
     }
   }
   return bVar2;
@@ -204,13 +204,13 @@ LAB_14359d0e1:
 void * __thiscall bdHashSHA384::_scalar_deleting_destructor_(bdHashSHA384 *this,uint param_1)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA384","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA384","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }

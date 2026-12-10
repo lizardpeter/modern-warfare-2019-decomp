@@ -10,8 +10,9 @@
 
 void __thiscall
 hkp6DofConstraintDrawer::drawConstraint
-          (hkp6DofConstraintDrawer *this,hkp6DofConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkp6DofConstraintDrawer *this,hkp6DofConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   int iVar1;
@@ -49,7 +50,7 @@ hkp6DofConstraintDrawer::drawConstraint
   float fVar32;
   undefined1 in_ZMM13 [64];
   float fVar33;
-  float fVar34;
+  float green;
   undefined1 auStackY_448 [32];
   int local_3f0;
   hkBool local_3ec [12];
@@ -93,77 +94,84 @@ hkp6DofConstraintDrawer::drawConstraint
   
   local_58 = in_ZMM6._0_16_;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_448;
-  fVar34 = 0.5;
+  green = 0.5;
   fVar33 = 3.40282e+38;
   fVar22 = 0.25;
   fVar23 = 6.2831855;
-  local_3e0 = param_4;
+  local_3e0 = displayHandler;
   local_3f0 = 0;
   local_c8 = in_ZMM13._0_16_;
-  local_3d8 = param_3;
-  local_3d0 = param_2;
+  local_3d8 = localToWorldB;
+  local_3d0 = localToWorldA;
   do {
-    phVar5 = &(param_1->m_blueprints).m_transforms;
+    phVar5 = &(constraintData->m_blueprints).m_transforms;
     fVar24 = 0.1;
     local_278._padding_._0_2_ = 2;
     auVar28 = ZEXT1264(ZEXT812(0));
     if (local_3f0 == 1) {
-      fVar25 = ((param_1->m_blueprints).m_ellipticalMinMax[1] +
-               (param_1->m_blueprints).m_ellipticalMinMax[0]) * fVar34;
-      fVar26 = ((param_1->m_blueprints).m_ellipticalMinMax[3] +
-               (param_1->m_blueprints).m_ellipticalMinMax[2]) * fVar34;
+      fVar25 = ((constraintData->m_blueprints).m_ellipticalMinMax[1] +
+               (constraintData->m_blueprints).m_ellipticalMinMax[0]) * green;
+      fVar26 = ((constraintData->m_blueprints).m_ellipticalMinMax[3] +
+               (constraintData->m_blueprints).m_ellipticalMinMax[2]) * green;
       auVar19 = ZEXT464((uint)fVar26);
       if ((fVar25 != 0.0) || (fVar26 != 0.0)) {
         hkQuaternionf::setAxisAngle
                   (&local_2a8,
                    (hkVector4f *)
-                   &(param_1->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10,fVar25);
+                   &(constraintData->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10,
+                   fVar25);
         hkRotationImpl<float>::set((hkRotationImpl<float> *)&local_1e8,&local_2a8);
         hkQuaternionf::setAxisAngle
                   (&local_298,
                    (hkVector4f *)
-                   &(param_1->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20,
+                   &(constraintData->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20,
                    auVar19._0_4_);
         hkRotationImpl<float>::set((hkRotationImpl<float> *)local_318,&local_298);
         hkMatrix3Impl<float>::mul((hkMatrix3Impl<float> *)local_318,&local_1e8);
         local_278.m_transformA.m_rotation._0_8_ =
-             *(undefined8 *)&(param_1->m_blueprints).m_transforms.m_transformA.m_rotation;
+             *(undefined8 *)&(constraintData->m_blueprints).m_transforms.m_transformA.m_rotation;
         local_278.m_transformA.m_rotation._8_8_ =
-             *(undefined8 *)&(param_1->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x8;
+             *(undefined8 *)
+              &(constraintData->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x8;
         local_278.m_transformA.m_rotation._16_8_ =
-             *(undefined8 *)&(param_1->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x10
-        ;
+             *(undefined8 *)
+              &(constraintData->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x10;
         local_278.m_transformA.m_rotation._24_8_ =
-             *(undefined8 *)&(param_1->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x18
-        ;
+             *(undefined8 *)
+              &(constraintData->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x18;
         local_278.m_transformA.m_rotation._32_8_ =
-             *(undefined8 *)&(param_1->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x20
-        ;
+             *(undefined8 *)
+              &(constraintData->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x20;
         local_278.m_transformA.m_rotation._40_8_ =
-             *(undefined8 *)&(param_1->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x28
-        ;
+             *(undefined8 *)
+              &(constraintData->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x28;
         local_278.m_transformA.m_translation.m_quad.m128_u64[0] =
-             (param_1->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0];
+             (constraintData->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64
+             [0];
         local_278.m_transformA.m_translation.m_quad.m128_u64[1] =
-             (param_1->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1];
+             (constraintData->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64
+             [1];
         local_278.m_transformB.m_translation.m_quad.m128_u64[0] =
-             (param_1->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0];
+             (constraintData->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64
+             [0];
         local_278.m_transformB.m_translation.m_quad.m128_u64[1] =
-             (param_1->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1];
+             (constraintData->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64
+             [1];
         hkMatrix3Impl<float>::setMul
                   ((hkMatrix3Impl<float> *)&local_278.m_transformB,(hkMatrix3Impl<float> *)local_318
-                   ,(hkMatrix3Impl<float> *)&(param_1->m_blueprints).m_transforms.m_transformB);
+                   ,(hkMatrix3Impl<float> *)
+                    &(constraintData->m_blueprints).m_transforms.m_transformB);
         phVar5 = &local_278;
       }
     }
-    hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
+    hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
     hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,local_3d0,local_3d8);
     hkVector4f::setTransformedPos
               ((hkVector4f *)&this->field_0x50,local_3d8,&(phVar5->m_transformB).m_translation);
     hkVector4f::setTransformedPos
               ((hkVector4f *)&this->field_0x40,local_3d0,&(phVar5->m_transformA).m_translation);
     if (local_3f0 == 0) {
-      hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
+      hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
     }
     hkTransformf::setMul((hkTransformf *)&local_2e8,local_3d0,&phVar5->m_transformA);
     hkTransformf::setMul((hkTransformf *)local_358,local_3d8,&phVar5->m_transformB);
@@ -173,14 +181,14 @@ hkp6DofConstraintDrawer::drawConstraint
     if (local_3f0 == 0) {
       hkpPrimitiveDrawer::displayArrow
                 ((hkpPrimitiveDrawer *)&this->field_0xc0,(hkVector4f *)&this->field_0x50,
-                 (hkVector4f *)local_358,&local_348,0xff008000,fVar25,param_5,param_6);
+                 (hkVector4f *)local_358,&local_348,0xff008000,fVar25,id,tag);
       hkpPrimitiveDrawer::displayArrow
                 ((hkpPrimitiveDrawer *)&this->field_0xc0,(hkVector4f *)&this->field_0x40,
                  (hkVector4f *)&local_2e8,&local_2d8,0xffffff00,
-                 *(float *)&this->field_0xc * *(float *)&this->field_0x1c,param_5,param_6);
-      fVar24 = (param_1->m_blueprints).m_twistLimit.m_maxAngle;
+                 *(float *)&this->field_0xc * *(float *)&this->field_0x1c,id,tag);
+      fVar24 = (constraintData->m_blueprints).m_twistLimit.m_maxAngle;
       auVar21 = ZEXT464((uint)fVar24);
-      fVar25 = (param_1->m_blueprints).m_twistLimit.m_minAngle;
+      fVar25 = (constraintData->m_blueprints).m_twistLimit.m_minAngle;
       auVar20 = ZEXT464((uint)fVar25);
       if ((fVar24 <= 3.1415927) && (-3.1415927 <= fVar25)) {
         hkDisplaySemiCircle::hkDisplaySemiCircle(&local_1b8);
@@ -189,26 +197,26 @@ hkp6DofConstraintDrawer::drawConstraint
                    ,auVar21._0_4_,*(int *)&this->field_0x18,(hkVector4f *)&this->field_0x50,
                    (hkVector4f *)local_358,&local_348);
         hkDebugDisplayHandler::displayGeometry
-                  (param_4,(ulong64)local_3c8,(hkDisplayGeometry *)param_5,
+                  (displayHandler,(ulong64)local_3c8,(hkDisplayGeometry *)id,
                    (hkTransformf *)&local_1b8,0x486ed080,-1);
         hkpPrimitiveDrawer::displayArrow
                   ((hkpPrimitiveDrawer *)&this->field_0xc0,(hkVector4f *)&this->field_0x40,
                    &local_2d8,(hkVector4f *)&local_2e8,0xffffffff,
-                   *(float *)&this->field_0x1c * *(float *)&this->field_0x4,param_5,param_6);
+                   *(float *)&this->field_0x1c * *(float *)&this->field_0x4,id,tag);
         hkDisplayGeometry::~hkDisplayGeometry((hkDisplayGeometry *)&local_1b8);
       }
       auVar20 = ZEXT1664((undefined1  [16])g_vectorfConstants[5]);
       AVar3 = LINEAR_X;
       pfVar9 = (float *)local_358;
-      pfVar6 = &(param_1->m_blueprints).m_linearLimits[0].m_min;
+      pfVar6 = &(constraintData->m_blueprints).m_linearLimits[0].m_min;
       do {
-        AVar2 = hkp6DofConstraintData::getAxisMode(param_1,AVar3);
+        AVar2 = hkp6DofConstraintData::getAxisMode(constraintData,AVar3);
         if (AVar2 == LIMITED) {
           if (((float)(~hkMath::hkSse_signMask[0] & (uint)pfVar6[1]) != fVar33) &&
              ((float)(~hkMath::hkSse_signMask[0] & (uint)*pfVar6) != fVar33)) {
-            auVar13 = ZEXT416((uint)(*pfVar6 * fVar34));
+            auVar13 = ZEXT416((uint)(*pfVar6 * green));
             auVar13 = vshufps_avx(auVar13,auVar13,0);
-            auVar14 = ZEXT416((uint)(pfVar6[1] * fVar34));
+            auVar14 = ZEXT416((uint)(pfVar6[1] * green));
             auVar14 = vshufps_avx(auVar14,auVar14,0);
             auVar20 = ZEXT1664(CONCAT412(auVar13._12_4_ * pfVar9[3] + auVar20._12_4_ +
                                          auVar14._12_4_ * pfVar9[3],
@@ -228,8 +236,8 @@ hkp6DofConstraintDrawer::drawConstraint
       pauVar8 = (undefined1 (*) [16])local_358;
       lVar10 = 0;
       do {
-        AVar2 = hkp6DofConstraintData::getAxisMode(param_1,AVar3);
-        param_4 = local_3e0;
+        AVar2 = hkp6DofConstraintData::getAxisMode(constraintData,AVar3);
+        displayHandler = local_3e0;
         if (AVar2 == LIMITED) {
           auVar13 = *pauVar8;
           auVar14 = vdpps_avx(auVar13,auVar20._0_16_,0x7f);
@@ -248,12 +256,12 @@ hkp6DofConstraintDrawer::drawConstraint
           pauVar7 = (undefined1 (*) [16])local_318;
           do {
             if (iVar4 == 0) {
-              fVar24 = *(float *)((longlong)&(param_1->m_blueprints).m_linearLimits[0].m_min +
-                                 lVar10);
+              fVar24 = *(float *)((longlong)&(constraintData->m_blueprints).m_linearLimits[0].m_min
+                                 + lVar10);
             }
             else {
-              fVar24 = *(float *)((longlong)&(param_1->m_blueprints).m_linearLimits[0].m_max +
-                                 lVar10);
+              fVar24 = *(float *)((longlong)&(constraintData->m_blueprints).m_linearLimits[0].m_max
+                                 + lVar10);
             }
             if ((float)(~hkMath::hkSse_signMask[0] & (uint)fVar24) != fVar33) {
               auVar18._0_4_ = fVar24 * *(float *)*pauVar8 + *(float *)*pauVar7;
@@ -280,13 +288,13 @@ hkp6DofConstraintDrawer::drawConstraint
               uStack_370 = CONCAT44(auVar14._12_4_ * auVar13._12_4_ + auVar18._12_4_,
                                     auVar14._8_4_ * auVar13._8_4_ + auVar18._8_4_);
               _local_388 = (__m128)vsubps_avx(auVar18,auVar11);
-              (**(code **)(*(longlong *)local_3e0 + 0xb0))(local_3e0,local_3c4,param_5,&local_378);
+              (**(code **)(*(longlong *)local_3e0 + 0xb0))(local_3e0,local_3c4,id,&local_378);
             }
-            param_4 = local_3e0;
+            displayHandler = local_3e0;
             iVar4 = iVar4 + 1;
             pauVar7 = pauVar7 + 1;
           } while (iVar4 < 2);
-          (**(code **)(*(longlong *)local_3e0 + 0xb0))(local_3e0,local_3c0,param_5,local_318);
+          (**(code **)(*(longlong *)local_3e0 + 0xb0))(local_3e0,local_3c0,id,local_318);
         }
         AVar3 = AVar3 + LINEAR_Y;
         lVar10 = lVar10 + 0x20;
@@ -294,10 +302,11 @@ hkp6DofConstraintDrawer::drawConstraint
       } while ((int)AVar3 < 3);
       fVar24 = 0.1;
     }
-    if ((auVar28._0_4_ == (param_1->m_blueprints).m_stiffSpring.m_length) || (local_3f0 != 0)) {
+    if ((auVar28._0_4_ == (constraintData->m_blueprints).m_stiffSpring.m_length) || (local_3f0 != 0)
+       ) {
       if (local_3f0 == 1) {
         hkp6DofConstraint_calculatePenaltyVectorForElipticalLimit
-                  (&(param_1->m_blueprints).m_ellipticalLimit,(hkVector4f *)local_358,
+                  (&(constraintData->m_blueprints).m_ellipticalLimit,(hkVector4f *)local_358,
                    (hkVector4f *)&local_2e8,local_2c8,&local_2d8,&local_348,local_338,
                    (hkVector4f *)&local_368);
         local_288._0_4_ = auVar19._0_4_ * local_2e8.m128_f32[0] + *(float *)&this->field_0x40;
@@ -309,7 +318,7 @@ hkp6DofConstraintDrawer::drawConstraint
         local_368.m128_f32[2] = auVar19._8_4_ * local_368.m128_f32[2];
         local_368.m128_f32[3] = auVar19._12_4_ * local_368.m128_f32[3];
         (**(code **)(**(longlong **)&this->field_0xc0 + 0xb8))
-                  (*(longlong **)&this->field_0xc0,local_3b0,param_5,local_288);
+                  (*(longlong **)&this->field_0xc0,local_3b0,id,local_288);
         local_378 = *(undefined8 *)&this->field_0x50;
         uStack_370 = *(undefined8 *)&this->field_0x58;
         local_388 = *(undefined1 (*) [8])&this->field_0x50;
@@ -317,7 +326,7 @@ hkp6DofConstraintDrawer::drawConstraint
         auVar28 = ZEXT1664(auVar28._0_16_);
         do {
           hkpEllipticalLimitConstraintAtom::getLimitProjectedOntoSphere
-                    (&(param_1->m_blueprints).m_ellipticalLimit,auVar28._0_4_,
+                    (&(constraintData->m_blueprints).m_ellipticalLimit,auVar28._0_4_,
                      (hkVector4f *)&local_398,local_3ec);
           local_398.m128_f32[0] = auVar19._0_4_ * local_398.m128_f32[0];
           local_398.m128_f32[1] = auVar19._4_4_ * local_398.m128_f32[1];
@@ -326,19 +335,19 @@ hkp6DofConstraintDrawer::drawConstraint
           hkVector4f::setTransformedPos
                     ((hkVector4f *)&local_398,(hkTransformf *)local_358,(hkVector4f *)&local_398);
           (**(code **)(**(longlong **)&this->field_0xc0 + 0xb0))
-                    (*(longlong **)&this->field_0xc0,local_3ac,param_5,local_388);
+                    (*(longlong **)&this->field_0xc0,local_3ac,id,local_388);
           (**(code **)(**(longlong **)&this->field_0xc0 + 0xb0))
-                    (*(longlong **)&this->field_0xc0,local_3a8,param_5,&this->field_0x50);
+                    (*(longlong **)&this->field_0xc0,local_3a8,id,&this->field_0x50);
           fVar25 = auVar28._0_4_ + fVar24;
           auVar28 = ZEXT464((uint)fVar25);
           _local_388 = local_398.m128_f32;
-          param_4 = local_3e0;
+          displayHandler = local_3e0;
         } while (fVar25 < fVar23);
       }
     }
     else {
       auVar13 = *(undefined1 (*) [16])&this->field_0x40;
-      fVar22 = (param_1->m_blueprints).m_stiffSpring.m_length;
+      fVar22 = (constraintData->m_blueprints).m_stiffSpring.m_length;
       auVar17._4_4_ = fVar22;
       auVar17._0_4_ = fVar22;
       auVar17._8_4_ = fVar22;
@@ -368,7 +377,7 @@ hkp6DofConstraintDrawer::drawConstraint
       auVar28 = ZEXT464(0x3f800000);
       local_378 = CONCAT44(fVar22 * fVar24 + auVar13._4_4_,fVar22 * fVar23 + auVar13._0_4_);
       uStack_370 = CONCAT44(fVar22 * fVar26 + auVar13._12_4_,fVar22 * fVar25 + auVar13._8_4_);
-      fVar22 = (param_1->m_blueprints).m_stiffSpring.m_maxLength;
+      fVar22 = (constraintData->m_blueprints).m_stiffSpring.m_maxLength;
       auVar12._4_4_ = fVar22;
       auVar12._0_4_ = fVar22;
       auVar12._8_4_ = fVar22;
@@ -387,11 +396,12 @@ hkp6DofConstraintDrawer::drawConstraint
       local_388._0_4_ = auVar14._0_4_ * fVar23 + auVar13._0_4_;
       fStack_380 = auVar14._8_4_ * fVar25 + auVar13._8_4_;
       fStack_37c = auVar14._12_4_ * fVar26 + auVar13._12_4_;
-      hkColor::rgbFromFloats(0.0,fVar34,1.0,1.0);
-      (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_3bc,param_5,&this->field_0x40);
+      hkColor::rgbFromFloats(0.0,green,1.0,1.0);
+      (**(code **)(*(longlong *)displayHandler + 0xb0))
+                (displayHandler,local_3bc,id,&this->field_0x40);
       hkColor::rgbFromFloats(0.0,auVar28._0_4_,0.4,auVar28._0_4_);
-      (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_3b8,param_5,&local_378);
-      (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_3b4,param_5,local_388);
+      (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_3b8,id,&local_378);
+      (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_3b4,id,local_388);
       fVar22 = 0.25;
       fVar23 = 6.2831855;
     }

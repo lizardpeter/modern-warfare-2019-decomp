@@ -4,11 +4,11 @@
 
 void __thiscall
 bdAsyncMatchMakingEventHandler::getEventTypes
-          (bdAsyncMatchMakingEventHandler *this,bdEventType **param_1,uint *param_2)
+          (bdAsyncMatchMakingEventHandler *this,bdEventType **events,uint *count)
 
 {
-  *param_1 = s_events;
-  *param_2 = 0xd;
+  *events = s_events;
+  *count = 0xd;
   return;
 }
 
@@ -23,8 +23,7 @@ bdAsyncMatchMakingEventHandler::getEventTypes
 
 void __thiscall
 bdAsyncMatchMakingEventHandler::handlePushMessage
-          (bdAsyncMatchMakingEventHandler *this,bdEventType param_1,
-          bdReference<bdByteBuffer> param_2)
+          (bdAsyncMatchMakingEventHandler *this,bdEventType event,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -37,17 +36,17 @@ bdAsyncMatchMakingEventHandler::handlePushMessage
   bdNetImpl *pbVar7;
   bdSingletonRegistryImpl *this_01;
   bdCommonAddr *pbVar8;
-  bdReference<bdCommonAddr> bVar9;
-  char *pcVar10;
-  char *pcVar11;
-  ulong64 uVar12;
-  bdNetImpl *pbVar13;
-  longlong *plVar14;
-  ulong64 uVar15;
-  code *pcVar16;
-  uint uVar17;
-  longlong lVar18;
-  ulonglong uVar19;
+  bdReference<bdCommonAddr> me;
+  char *s;
+  char *pcVar9;
+  ulong64 uVar10;
+  bdNetImpl *pbVar11;
+  longlong *plVar12;
+  ulong64 uVar13;
+  code *pcVar14;
+  uint uVar15;
+  longlong lVar16;
+  ulonglong uVar17;
   undefined1 auStackY_268 [32];
   ushort auStack_224 [2];
   uint uStack_220;
@@ -108,16 +107,16 @@ bdAsyncMatchMakingEventHandler::handlePushMessage
   
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_268;
-  pbVar13 = (bdNetImpl *)0x0;
-  local_110 = param_2.m_ptr;
-  local_e8 = param_2.m_ptr;
-  switch(param_1) {
+  pbVar11 = (bdNetImpl *)0x0;
+  local_110 = message.m_ptr;
+  local_e8 = message.m_ptr;
+  switch(event) {
   case BD_QOS_HOSTS:
     uStack_118 = 0;
     uStack_1d0 = 0;
     if (bdSingleton<bdNetImpl>::m_instance == (bdNetImpl *)0x0) {
       pbStack_120 = bdMemory::allocate(0x6020);
-      pbVar7 = pbVar13;
+      pbVar7 = pbVar11;
       if (pbStack_120 != (bdNetImpl *)0x0) {
         pbVar7 = bdNetImpl::bdNetImpl(pbStack_120);
       }
@@ -140,9 +139,9 @@ LAB_1436891d5:
     bdSecurityID::bdSecurityID(&bStack_d8);
     bdSecurityKey::bdSecurityKey(&bStack_d0);
     auStack_224[0] = 5;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_118);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_118);
     if ((bVar5) &&
-       (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1d0),
+       (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1d0),
        bVar5)) {
       bVar5 = true;
     }
@@ -154,7 +153,7 @@ LAB_1436891d5:
     uStack_1e8 = CONCAT44(iVar6,iVar6);
     if (iVar6 != 0) {
       pbVar8 = bdMemory::allocate((uStack_1d0 & 0xffffffff) << 5);
-      uVar17 = (uint)uStack_1e8;
+      uVar15 = (uint)uStack_1e8;
       uStack_1c8 = 0;
       pbStack_1f0 = pbVar8;
       pbStack_108 = pbVar8;
@@ -171,21 +170,21 @@ LAB_1436891d5:
             bdSecurityID::bdSecurityID((bdSecurityID *)&pbVar8->_padding_,&bStack_d8);
             bdSecurityKey::bdSecurityKey((bdSecurityKey *)&pbVar8->m_localAddrs,&bStack_d0);
           }
-          uStack_1c8 = (int)pbVar13 + 1;
-          pbVar13 = (bdNetImpl *)(ulonglong)uStack_1c8;
+          uStack_1c8 = (int)pbVar11 + 1;
+          pbVar11 = (bdNetImpl *)(ulonglong)uStack_1c8;
           pbVar8 = (bdCommonAddr *)
                    ((pbVar8->m_localAddrs).m_array[0].m_address.inUn.m_ipv6Sockaddr.sin6_addr.u.Byte
                    + 8);
-        } while (uStack_1c8 < uVar17);
+        } while (uStack_1c8 < uVar15);
       }
     }
-    uVar19 = 0;
+    uVar17 = 0;
     if (bVar5) {
       do {
         pbVar8 = (bdCommonAddr *)0x0;
-        uVar17 = (uint)uVar19;
-        if (uStack_1d0 <= uVar19) {
-          bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_2.m_ptr)->_padding_,auStack_224);
+        uVar15 = (uint)uVar17;
+        if (uStack_1d0 <= uVar17) {
+          bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(message.m_ptr)->_padding_,auStack_224);
           if (bVar5) {
             bVar5 = true;
             goto LAB_14368953d;
@@ -196,45 +195,45 @@ LAB_1436891d5:
         uStack_1d8 = 8;
         uStack_1d4 = 0x10;
         bVar5 = bdByteBuffer::readBlob
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,auStack_a8,&uStack_1c4);
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,auStack_a8,&uStack_1c4);
         pbStack_100 = bdMemory::allocate(0x4e0);
         if (pbStack_100 != (bdCommonAddr *)0x0) {
           pbVar8 = bdCommonAddr::bdCommonAddr(pbStack_100);
         }
-        bdHandleAssert(uVar17 < uStack_1e8._4_4_,"rangeCheck(i)",
+        bdHandleAssert(uVar15 < uStack_1e8._4_4_,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdQoSRemoteAddr>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        lVar18 = uVar19 * 0x20;
-        plVar14 = (longlong *)((longlong)(pbStack_1f0->m_localAddrs).m_array + lVar18 + -0x10);
-        if (*plVar14 != 0) {
+        lVar16 = uVar17 * 0x20;
+        plVar12 = (longlong *)((longlong)(pbStack_1f0->m_localAddrs).m_array + lVar16 + -0x10);
+        if (*plVar12 != 0) {
           LOCK();
-          piVar1 = (int *)(*plVar14 + 8);
+          piVar1 = (int *)(*plVar12 + 8);
           iVar6 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
-          if ((iVar6 == 1) && (puVar3 = (undefined8 *)*plVar14, puVar3 != (undefined8 *)0x0)) {
+          if ((iVar6 == 1) && (puVar3 = (undefined8 *)*plVar12, puVar3 != (undefined8 *)0x0)) {
             (**(code **)*puVar3)(puVar3,1);
           }
         }
-        *plVar14 = (longlong)pbVar8;
+        *plVar12 = (longlong)pbVar8;
         if (pbVar8 != (bdCommonAddr *)0x0) {
           LOCK();
           *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
           UNLOCK();
         }
         if (bVar5) {
-          bdHandleAssert(uVar17 < uStack_1e8._4_4_,"rangeCheck(i)",
+          bdHandleAssert(uVar15 < uStack_1e8._4_4_,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdQoSRemoteAddr>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
           pbVar8 = *(bdCommonAddr **)
-                    ((longlong)(pbStack_1f0->m_localAddrs).m_array + lVar18 + -0x10);
-          bVar9 = bdNetImpl::getLocalCommonAddr(pbStack_120);
-          bVar5 = bdCommonAddr::deserialize(pbVar8,bVar9,auStack_a8);
+                    ((longlong)(pbStack_1f0->m_localAddrs).m_array + lVar16 + -0x10);
+          me = bdNetImpl::getLocalCommonAddr(pbStack_120);
+          bVar5 = bdCommonAddr::deserialize(pbVar8,me,auStack_a8);
           if ((!bVar5) ||
              (bVar5 = bdByteBuffer::readBlob
-                                ((bdByteBuffer *)(param_2.m_ptr)->_padding_,auStack_c0,&uStack_1d8),
+                                ((bdByteBuffer *)(message.m_ptr)->_padding_,auStack_c0,&uStack_1d8),
              !bVar5)) goto LAB_143689444;
           bVar5 = true;
         }
@@ -243,15 +242,15 @@ LAB_143689444:
           bVar5 = false;
         }
         uVar4 = uStack_1d8;
-        bdHandleAssert(uVar17 < uStack_1e8._4_4_,"rangeCheck(i)",
+        bdHandleAssert(uVar15 < uStack_1e8._4_4_,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdQoSRemoteAddr>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        memcpy((void *)((longlong)(pbStack_1f0->m_localAddrs).m_array + lVar18 + -8),auStack_c0,
+        memcpy((void *)((longlong)(pbStack_1f0->m_localAddrs).m_array + lVar16 + -8),auStack_c0,
                (ulonglong)uVar4);
         if ((bVar5) &&
            (bVar5 = bdByteBuffer::readBlob
-                              ((bdByteBuffer *)(param_2.m_ptr)->_padding_,auStack_b8,&uStack_1d4),
+                              ((bdByteBuffer *)(message.m_ptr)->_padding_,auStack_b8,&uStack_1d4),
            bVar5)) {
           bVar5 = true;
         }
@@ -259,20 +258,20 @@ LAB_143689444:
           bVar5 = false;
         }
         uVar4 = uStack_1d4;
-        bdHandleAssert(uVar17 < uStack_1e8._4_4_,"rangeCheck(i)",
+        bdHandleAssert(uVar15 < uStack_1e8._4_4_,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdQoSRemoteAddr>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        memcpy((void *)((longlong)&(pbStack_1f0->m_localAddrs).m_array[0].m_address.inUn + lVar18),
+        memcpy((void *)((longlong)&(pbStack_1f0->m_localAddrs).m_array[0].m_address.inUn + lVar16),
                auStack_b8,(ulonglong)uVar4);
-        uVar19 = (ulonglong)(uVar17 + 1);
+        uVar17 = (ulonglong)(uVar15 + 1);
       } while (bVar5);
     }
     bVar5 = false;
 LAB_14368953d:
     (**(code **)((longlong)*this + 0x18))(this,uStack_118,&pbStack_1f0,auStack_224[0]);
     if (uStack_1e8._4_4_ != 0) {
-      uVar19 = (ulonglong)uStack_1e8._4_4_;
+      uVar17 = (ulonglong)uStack_1e8._4_4_;
       pbVar8 = pbStack_1f0;
       do {
         bdSecurityKey::~bdSecurityKey((bdSecurityKey *)&pbVar8->m_localAddrs);
@@ -294,9 +293,9 @@ LAB_14368953d:
         pbVar8 = (bdCommonAddr *)
                  ((pbVar8->m_localAddrs).m_array[0].m_address.inUn.m_ipv6Sockaddr.sin6_addr.u.Byte +
                  8);
-        uVar19 = uVar19 - 1;
-        param_2.m_ptr = local_110;
-      } while (uVar19 != 0);
+        uVar17 = uVar17 - 1;
+        message.m_ptr = local_110;
+      } while (uVar17 != 0);
     }
     bdMemory::deallocate(pbStack_1f0);
     pbStack_1f0 = (bdCommonAddr *)0x0;
@@ -319,46 +318,46 @@ LAB_14368953d:
     uStack_1b0 = 0;
     uStack_218 = 0;
     uStack_21c = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1a8);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1a8);
     if (((bVar5) &&
-        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1b0),
+        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1b0),
         bVar5)) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_218), bVar5)) {
-      pbVar13 = (bdNetImpl *)0x1;
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_218), bVar5)) {
+      pbVar11 = (bdNetImpl *)0x1;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_218 + 1));
-    if ((((char)pbVar13 == '\0') ||
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_218 + 1));
+    if ((((char)pbVar11 == '\0') ||
         (bVar5 = bdByteBuffer::readString
-                           ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                           ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                             (ulonglong)(uStack_218 + 1)), !bVar5)) ||
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_21c), !bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_21c), !bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
-    pcVar10 = bdMemory::allocate((ulonglong)(uStack_21c + 1));
+    s = bdMemory::allocate((ulonglong)(uStack_21c + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar10,
-                           (ulonglong)(uStack_21c + 1)), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,s,(ulonglong)(uStack_21c + 1))
+       , bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    pcVar16 = *(code **)((longlong)*this + 0x20);
-    uVar12 = uStack_1a8;
-    uVar15 = uStack_1b0;
+    pcVar14 = *(code **)((longlong)*this + 0x20);
+    uVar10 = uStack_1a8;
+    uVar13 = uStack_1b0;
     goto LAB_14368978f;
   case BD_LOBBY_DISBANDED:
     uStack_198 = 0;
     uStack_1a0 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_198);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_198);
     if ((bVar5) &&
-       (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1a0),
+       (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1a0),
        bVar5)) {
       bVar5 = true;
     }
@@ -370,50 +369,50 @@ LAB_14368953d:
   case BD_MATCHMAKING_SEARCH_STATUS:
     uStack_178 = 0;
     uStack_20c = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_178);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_178);
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_20c), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_20c), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_20c + 1));
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_20c + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                            (ulonglong)(uStack_20c + 1)), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    (**(code **)((longlong)*this + 0x60))(this,uStack_178,pcVar11,uStack_20c);
-    bdMemory::deallocate(pcVar11);
+    (**(code **)((longlong)*this + 0x60))(this,uStack_178,pcVar9,uStack_20c);
+    bdMemory::deallocate(pcVar9);
     break;
   case BD_LOBBY_NOT_FOUND:
     uStack_1b8 = 0;
     uStack_1c0 = 0;
     uStack_1e0 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1b8);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1b8);
     if ((bVar5) &&
-       (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1c0),
+       (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1c0),
        bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    this_00 = (bdByteBuffer *)(param_2.m_ptr)->_padding_;
+    this_00 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if ((*(int *)&this_00->m_data - *(int *)&this_00->m_readPtr) + this_00->m_size != 0) {
       bdByteBuffer::getStringLength(this_00,&uStack_1e0);
-      pcVar11 = bdMemory::allocate((ulonglong)(uStack_1e0 + 1));
+      pcVar9 = bdMemory::allocate((ulonglong)(uStack_1e0 + 1));
       bdByteBuffer::readString
-                ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,(ulonglong)(uStack_1e0 + 1));
-      if (pcVar11 != (char *)0x0) {
-        pcVar16 = *(code **)((longlong)*this + 0x68);
-        uVar12 = uStack_1b8;
+                ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,(ulonglong)(uStack_1e0 + 1));
+      if (pcVar9 != (char *)0x0) {
+        pcVar14 = *(code **)((longlong)*this + 0x68);
+        uVar10 = uStack_1b8;
         uVar2 = (undefined4)uStack_1c0;
         goto LAB_143689a06;
       }
@@ -426,34 +425,34 @@ LAB_14368953d:
     uStack_170 = 0;
     uStack_204 = 0;
     uStack_208 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_160);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_160);
     if ((((bVar5) &&
-         (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&local_168),
+         (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_168),
          bVar5)) &&
-        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_170),
+        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_170),
         bVar5)) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_204),
-       pbVar13 = (bdNetImpl *)0x0, bVar5)) {
-      pbVar13 = (bdNetImpl *)0x1;
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_204),
+       pbVar11 = (bdNetImpl *)0x0, bVar5)) {
+      pbVar11 = (bdNetImpl *)0x1;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_204 + 1));
-    if ((((char)pbVar13 == '\0') ||
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_204 + 1));
+    if ((((char)pbVar11 == '\0') ||
         (bVar5 = bdByteBuffer::readString
-                           ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                           ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                             (ulonglong)(uStack_204 + 1)), !bVar5)) ||
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_208), !bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_208), !bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
-    pcVar10 = bdMemory::allocate((ulonglong)(uStack_208 + 1));
+    s = bdMemory::allocate((ulonglong)(uStack_208 + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar10,
-                           (ulonglong)(uStack_208 + 1)), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,s,(ulonglong)(uStack_208 + 1))
+       , bVar5)) {
       bVar5 = true;
     }
     else {
@@ -466,66 +465,66 @@ LAB_14368953d:
     uStack_158 = 0;
     uStack_1fc = 0;
     uStack_200 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_150);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_150);
     if (((bVar5) &&
-        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_158),
+        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_158),
         bVar5)) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1fc), bVar5)) {
-      pbVar13 = (bdNetImpl *)0x1;
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1fc), bVar5)) {
+      pbVar11 = (bdNetImpl *)0x1;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_1fc + 1));
-    if ((((char)pbVar13 == '\0') ||
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_1fc + 1));
+    if ((((char)pbVar11 == '\0') ||
         (bVar5 = bdByteBuffer::readString
-                           ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                           ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                             (ulonglong)(uStack_1fc + 1)), !bVar5)) ||
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_200), !bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_200), !bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
-    pcVar10 = bdMemory::allocate((ulonglong)(uStack_200 + 1));
+    s = bdMemory::allocate((ulonglong)(uStack_200 + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar10,
-                           (ulonglong)(uStack_200 + 1)), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,s,(ulonglong)(uStack_200 + 1))
+       , bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    pcVar16 = *(code **)((longlong)*this + 0x80);
-    uVar12 = uStack_150;
-    uVar15 = uStack_158;
+    pcVar14 = *(code **)((longlong)*this + 0x80);
+    uVar10 = uStack_150;
+    uVar13 = uStack_158;
 LAB_14368978f:
-    (*pcVar16)(this,uVar12,uVar15,pcVar11);
+    (*pcVar14)(this,uVar10,uVar13,pcVar9);
     goto LAB_1436897a1;
   case BD_EXPECT_GAME:
     uStack_148 = 0;
     uStack_1f8 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_148);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_148);
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1f8), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1f8), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_1f8 + 1));
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_1f8 + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                            (ulonglong)(uStack_1f8 + 1)), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    (**(code **)((longlong)*this + 0x88))(this,uStack_148,pcVar11,uStack_1f8);
-    bdMemory::deallocate(pcVar11);
+    (**(code **)((longlong)*this + 0x88))(this,uStack_148,pcVar9,uStack_1f8);
+    bdMemory::deallocate(pcVar9);
     break;
   case BD_MERGE_INTO_LOBBY:
     uStack_180 = 0;
@@ -533,34 +532,34 @@ LAB_14368978f:
     uStack_190 = 0;
     uStack_210 = 0;
     uStack_214 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_180);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_180);
     if ((((bVar5) &&
-         (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_188),
+         (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_188),
          bVar5)) &&
-        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_190),
+        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_190),
         bVar5)) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_210),
-       pbVar13 = (bdNetImpl *)0x0, bVar5)) {
-      pbVar13 = (bdNetImpl *)0x1;
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_210),
+       pbVar11 = (bdNetImpl *)0x0, bVar5)) {
+      pbVar11 = (bdNetImpl *)0x1;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_210 + 1));
-    if ((((char)pbVar13 == '\0') ||
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_210 + 1));
+    if ((((char)pbVar11 == '\0') ||
         (bVar5 = bdByteBuffer::readString
-                           ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                           ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                             (ulonglong)(uStack_210 + 1)), !bVar5)) ||
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_214), !bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_214), !bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
-    pcVar10 = bdMemory::allocate((ulonglong)(uStack_214 + 1));
+    s = bdMemory::allocate((ulonglong)(uStack_214 + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar10,
-                           (ulonglong)(uStack_214 + 1)), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,s,(ulonglong)(uStack_214 + 1))
+       , bVar5)) {
       bVar5 = true;
     }
     else {
@@ -568,79 +567,79 @@ LAB_14368978f:
     }
     (**(code **)((longlong)*this + 0x38))(this,uStack_180,uStack_188,uStack_190);
 LAB_1436897a1:
-    bdMemory::deallocate(pcVar11);
-    bdMemory::deallocate(pcVar10);
+    bdMemory::deallocate(pcVar9);
+    bdMemory::deallocate(s);
     break;
   case BD_JOIN_TOURNAMENT:
     uStack_140 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_140);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_140);
     uStack_220 = 0;
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_220), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_220), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_220 + 1));
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_220 + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                            (ulonglong)(uStack_220 + 1)), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    (**(code **)((longlong)*this + 0x40))(this,uStack_140,pcVar11,uStack_220);
-    bdMemory::deallocate(pcVar11);
+    (**(code **)((longlong)*this + 0x40))(this,uStack_140,pcVar9,uStack_220);
+    bdMemory::deallocate(pcVar9);
     break;
   case BD_UPDATE_TOURNAMENT:
     uStack_1f4 = 0;
-    bVar5 = bdByteBuffer::getStringLength((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1f4);
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_1f4 + 1));
+    bVar5 = bdByteBuffer::getStringLength((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1f4);
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_1f4 + 1));
     if ((bVar5) &&
        (bVar5 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,
                            (ulonglong)(uStack_1f4 + 1)), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    (**(code **)((longlong)*this + 0x48))(this,pcVar11,uStack_1f4);
-    bdMemory::deallocate(pcVar11);
+    (**(code **)((longlong)*this + 0x48))(this,pcVar9,uStack_1f4);
+    bdMemory::deallocate(pcVar9);
     break;
   case BD_TOURNAMENT_FORMATION_LOBBY_DISBANDED:
     uStack_138 = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_138);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_138);
     (**(code **)((longlong)*this + 0x50))(this,uStack_138);
     break;
   case BD_TOURNAMENT_DISBANDED:
     uStack_128 = 0;
     uStack_130 = 0;
     uStack_1dc = 0;
-    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_128);
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_128);
     if (((bVar5) &&
-        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_130),
+        (bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_130),
         bVar5)) &&
        (bVar5 = bdByteBuffer::getStringLength
-                          ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&uStack_1dc), bVar5)) {
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,&uStack_1dc), bVar5)) {
       bVar5 = true;
     }
     else {
       bVar5 = false;
     }
-    pcVar11 = bdMemory::allocate((ulonglong)(uStack_1dc + 1));
+    pcVar9 = bdMemory::allocate((ulonglong)(uStack_1dc + 1));
     bdByteBuffer::readString
-              ((bdByteBuffer *)(param_2.m_ptr)->_padding_,pcVar11,(ulonglong)(uStack_1dc + 1));
-    pcVar16 = *(code **)((longlong)*this + 0x58);
-    uVar12 = uStack_128;
+              ((bdByteBuffer *)(message.m_ptr)->_padding_,pcVar9,(ulonglong)(uStack_1dc + 1));
+    pcVar14 = *(code **)((longlong)*this + 0x58);
+    uVar10 = uStack_128;
     uVar2 = (undefined4)uStack_130;
 LAB_143689a06:
-    (*pcVar16)(this,uVar12,uVar2,pcVar11);
-    bdMemory::deallocate(pcVar11);
+    (*pcVar14)(this,uVar10,uVar2,pcVar9);
+    bdMemory::deallocate(pcVar9);
     break;
   default:
     goto switchD_14368915b_default;
@@ -652,18 +651,18 @@ LAB_143689a06:
                  "Failed to deserialize bdAsyncMatchMaking event %d");
   }
 switchD_14368915b_default:
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar6 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar6 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -674,8 +673,8 @@ switchD_14368915b_default:
 
 void __thiscall
 bdAsyncMatchMakingEventHandler::msgLobbyNotFound
-          (bdAsyncMatchMakingEventHandler *this,ulong64 param_1,LobbyNotFoundCause param_2,
-          char *param_3)
+          (bdAsyncMatchMakingEventHandler *this,ulong64 mmID,LobbyNotFoundCause cause,char *__formal
+          )
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014368a1e3. Too many branches */
@@ -689,7 +688,7 @@ bdAsyncMatchMakingEventHandler::msgLobbyNotFound
 
 void __thiscall
 bdAsyncMatchMakingEventHandler::msgLobbyDisbanded
-          (bdAsyncMatchMakingEventHandler *this,ulong64 param_1,LobbyDisbandedReason param_2)
+          (bdAsyncMatchMakingEventHandler *this,ulong64 lobbyID,LobbyDisbandedReason __formal)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014368a1d3. Too many branches */

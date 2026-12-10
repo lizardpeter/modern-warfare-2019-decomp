@@ -59,14 +59,14 @@ bdClansGroupMembershipProposal::getProposingUser
           (bdClansGroupMembershipProposal *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType((bdUserDetails *)&this->m_proposingUser);
+  accountType = bdUserDetails::getAccountType((bdUserDetails *)&this->m_proposingUser);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID((bdUserDetails *)&this->m_proposingUser)
   ;
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -78,13 +78,13 @@ bdClansGroupMembershipProposal::getTargetUser
           (bdClansGroupMembershipProposal *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType((bdUserDetails *)&this->m_targetUser);
+  accountType = bdUserDetails::getAccountType((bdUserDetails *)&this->m_targetUser);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID((bdUserDetails *)&this->m_targetUser);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -180,7 +180,7 @@ bdClansGroupMembershipProposal::getUpdatedTimestamp(bdClansGroupMembershipPropos
 
 bool __thiscall
 bdClansGroupMembershipProposal::serialize
-          (bdClansGroupMembershipProposal *this,bdStructBufferSerializer *param_1)
+          (bdClansGroupMembershipProposal *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -194,28 +194,31 @@ bdClansGroupMembershipProposal::serialize
 
 bool __thiscall
 bdClansGroupMembershipProposal::deserialize
-          (bdClansGroupMembershipProposal *this,bdStructBufferDeserializer *param_1)
+          (bdClansGroupMembershipProposal *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_proposingUser).field_0x80);
+                    (deserializer,1,
+                     (bdStructBufferSerializable *)&(this->m_proposingUser).field_0x80);
   if (bVar1) {
     bVar1 = bdStructBufferDeserializer::readObject
-                      (param_1,2,(bdStructBufferSerializable *)&(this->m_targetUser).field_0x80);
+                      (deserializer,2,(bdStructBufferSerializable *)&(this->m_targetUser).field_0x80
+                      );
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt16(param_1,3,&this->m_role);
+      bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,3,&this->m_role);
       if (bVar1) {
         bVar1 = bdStructBufferDeserializer::readObject
-                          (param_1,4,(bdStructBufferSerializable *)&this->m_group);
+                          (deserializer,4,(bdStructBufferSerializable *)&this->m_group);
         if (bVar1) {
-          bVar1 = bdStructBufferDeserializer::readUInt64(param_1,5,&this->m_replacesGroupID);
+          bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,5,&this->m_replacesGroupID);
           if (bVar1) {
             bVar1 = bdStructBufferDeserializer::readBlob
-                              (param_1,6,this->m_attachment,0x400,&this->m_attachmentSize);
+                              (deserializer,6,this->m_attachment,0x400,&this->m_attachmentSize);
             if (bVar1) {
-              bVar1 = bdStructBufferDeserializer::readUInt64(param_1,7,&this->m_updatedTimestamp);
+              bVar1 = bdStructBufferDeserializer::readUInt64
+                                (deserializer,7,&this->m_updatedTimestamp);
               if (bVar1) {
                 return true;
               }

@@ -43,19 +43,19 @@ void __thiscall GMissile::~GMissile(GMissile *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GMissileMP::ShouldImpactBounceCopySurfaceFlags(GMissileMP *this,int param_1)
+bool __thiscall GMissileMP::ShouldImpactBounceCopySurfaceFlags(GMissileMP *this,int entNum)
 
 {
-  if (param_1 == 0x7ff) {
+  if (entNum == 0x7ff) {
     return false;
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_missile.cpp",0xded,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  return g_entities[param_1].client != (gclient_s *)0x0;
+  return g_entities[entNum].client != (gclient_s *)0x0;
 }
 
 
@@ -93,34 +93,34 @@ bool __thiscall GMissileMP::ShouldImpactBounceCopySurfaceFlags(GMissileMP *this,
 
 void __thiscall
 GMissileMP::FinalizeGrenadeSpawn
-          (GMissileMP *this,BgEntityData *param_1,int param_2,WeaponDef *param_3)
+          (GMissileMP *this,BgEntityData *entityData,int parentEntNum,WeaponDef *weapDef)
 
 {
   undefined4 uVar1;
   gentity_s *pgVar2;
   gentity_s *pgVar3;
   
-  GMissile::FinalizeGrenadeSpawn((GMissile *)this,param_1,param_2,param_3);
-  if (param_1 == (BgEntityData *)0x0) {
+  GMissile::FinalizeGrenadeSpawn((GMissile *)this,entityData,parentEntNum,weapDef);
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_missile_mp.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"( entityData )","%s");
   }
-  pgVar2 = GEntityData::GetEntity((GEntityData *)param_1);
+  pgVar2 = GEntityData::GetEntity((GEntityData *)entityData);
   if (pgVar2 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_missile_mp.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
   pgVar3 = (gentity_s *)0x0;
-  if (param_2 != 0x7ff) {
-    if (0x7ff < (uint)param_2) {
+  if (parentEntNum != 0x7ff) {
+    if (0x7ff < (uint)parentEntNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_missile_mp.cpp",0x2d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( parentEntNum ) < (unsigned)( ( 2048 ) )",
                          "parentEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    pgVar3 = g_entities + param_2;
+    pgVar3 = g_entities + parentEntNum;
   }
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -170,24 +170,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GMissileMP::UpdateBoltTeamFromParent(GMissileMP *this,gentity_s *param_1,gentity_s *param_2)
+GMissileMP::UpdateBoltTeamFromParent(GMissileMP *this,gentity_s *bolt,gentity_s *parent)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (bolt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_missile_mp.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"( bolt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (parent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_missile_mp.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"( parent )","%s");
   }
-  if (param_2->client != (gclient_s *)0x0) {
-    *(undefined4 *)((longlong)&param_1->c + 0x1c) = *(undefined4 *)&(param_2->client->sess).cs.team;
+  if (parent->client != (gclient_s *)0x0) {
+    *(undefined4 *)((longlong)&bolt->c + 0x1c) = *(undefined4 *)&(parent->client->sess).cs.team;
     return;
   }
-  *(undefined4 *)((longlong)&param_1->c + 0x1c) = 0;
+  *(undefined4 *)((longlong)&bolt->c + 0x1c) = 0;
   return;
 }
 
@@ -200,18 +200,18 @@ GMissileMP::UpdateBoltTeamFromParent(GMissileMP *this,gentity_s *param_1,gentity
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __thiscall
-GMissileMP::IsRemoteEyesForMovingPlatformTracking(GMissileMP *this,playerState_s *param_1)
+GMissileMP::IsRemoteEyesForMovingPlatformTracking(GMissileMP *this,playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_missile_mp.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,1);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,1);
   return bVar1;
 }
 
@@ -234,15 +234,17 @@ GMissileMP::IsRemoteEyesForMovingPlatformTracking(GMissileMP *this,playerState_s
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GMissileMP::NotifyEntity(GMissileMP *this,gentity_s *param_1,gentity_s *param_2)
+void __thiscall
+GMissileMP::NotifyEntity(GMissileMP *this,gentity_s *missileEntity,gentity_s *notifyEntity)
 
 {
   bool bVar1;
   
-  bVar1 = SV_EntityWorkersMP_AddEntityNotify((int)(param_1->s).number,(int)(param_2->s).number);
+  bVar1 = SV_EntityWorkersMP_AddEntityNotify
+                    ((int)(missileEntity->s).number,(int)(notifyEntity->s).number);
   if (!bVar1) {
-    GScr_AddEntity(param_2);
-    GScr_Notify(param_1,scr_const.trigger_grenade,1);
+    GScr_AddEntity(notifyEntity);
+    GScr_Notify(missileEntity,scr_const.trigger_grenade,1);
   }
   return;
 }
@@ -250,12 +252,12 @@ void __thiscall GMissileMP::NotifyEntity(GMissileMP *this,gentity_s *param_1,gen
 
 // 140D897E0  IsEntityValid  (game/g_missile.h:315)
 
-bool __thiscall GMissile::IsEntityValid(GMissile *this,int param_1)
+bool __thiscall GMissile::IsEntityValid(GMissile *this,int entNum)
 
 {
   int iVar1;
   
-  iVar1 = G_IsEntityInUse(param_1);
+  iVar1 = G_IsEntityInUse(entNum);
   return iVar1 != 0;
 }
 

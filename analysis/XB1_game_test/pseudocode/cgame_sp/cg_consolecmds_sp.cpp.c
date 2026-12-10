@@ -45,26 +45,26 @@ void __cdecl CG_ConsoleCmdsSP_Fade_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  int g;
+  int b;
+  int a;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
-  cg_t *pcVar8;
+  cg_t *pcVar4;
   
-  LVar2 = Cmd_LocalClientNum();
-  bVar1 = CG_IsFullyInitialized(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CG_IsFullyInitialized(localClientNum);
   if (bVar1) {
-    iVar3 = Cmd_Argc();
-    if (5 < iVar3) {
-      iVar3 = Cmd_ArgInt(1);
-      iVar4 = Cmd_ArgInt(2);
-      iVar5 = Cmd_ArgInt(3);
-      iVar6 = Cmd_ArgInt(4);
-      iVar7 = Cmd_ArgInt(5);
-      pcVar8 = CG_GetLocalClientGlobals(LVar2);
-      CG_DrawSP_Fade(LVar2,iVar3,iVar4,iVar5,iVar6,pcVar8->time,iVar7 * 1000);
+    iVar2 = Cmd_Argc();
+    if (5 < iVar2) {
+      iVar2 = Cmd_ArgInt(1);
+      g = Cmd_ArgInt(2);
+      b = Cmd_ArgInt(3);
+      a = Cmd_ArgInt(4);
+      iVar3 = Cmd_ArgInt(5);
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+      CG_DrawSP_Fade(localClientNum,iVar2,g,b,a,pcVar4->time,iVar3 * 1000);
     }
   }
   return;
@@ -79,23 +79,23 @@ void __cdecl CG_ConsoleCmdsSP_ModelPreviewerStepAnim_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  float fVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  float deltaTime;
   
-  LVar2 = Cmd_LocalClientNum();
-  bVar1 = CG_IsFullyInitialized(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CG_IsFullyInitialized(localClientNum);
   if (!bVar1) {
     return;
   }
-  iVar3 = Cmd_Argc();
-  if (iVar3 != 1) {
-    if (iVar3 != 2) {
+  iVar2 = Cmd_Argc();
+  if (iVar2 != 1) {
+    if (iVar2 != 2) {
       Com_Printf(0,"USAGE: cg_mpstepanim <deltaTime> : default = 1/30.0 second \n");
       return;
     }
-    fVar4 = Cmd_ArgFloat(1);
-    CG_ModelPreviewerStepAnim(fVar4);
+    deltaTime = Cmd_ArgFloat(1);
+    CG_ModelPreviewerStepAnim(deltaTime);
     return;
   }
   CG_ModelPreviewerStepAnim(-1.0);
@@ -111,10 +111,10 @@ void __cdecl CG_ConsoleCmdsSP_ModelPreviewerPauseAnim_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = Cmd_LocalClientNum();
-  bVar1 = CG_IsFullyInitialized(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CG_IsFullyInitialized(localClientNum);
   if (bVar1) {
     CG_ModelPreviewerPauseAnim();
     return;
@@ -136,11 +136,11 @@ void __cdecl CG_ConsoleCmdsSP_Noclip_f(void)
   int iVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  LocalClientNum_t LVar4;
-  char *pcVar5;
+  LocalClientNum_t localClientNum;
+  char *pszInputBuffer;
   
-  LVar4 = Cmd_LocalClientNum();
-  bVar3 = CG_IsFullyInitialized(LVar4);
+  localClientNum = Cmd_LocalClientNum();
+  bVar3 = CG_IsFullyInitialized(localClientNum);
   if (!bVar3) {
     return;
   }
@@ -158,11 +158,11 @@ void __cdecl CG_ConsoleCmdsSP_Noclip_f(void)
   Dvar_CheckFrontendServerThread(DVARINT_cl_freemove);
   iVar1 = (pdVar2->current).integer;
   Dvar_SetInt_Internal(DVARINT_cl_freemove,(uint)(iVar1 != 1));
-  pcVar5 = "GAME/NOCLIPOFF";
+  pszInputBuffer = "GAME/NOCLIPOFF";
   if (iVar1 != 1) {
-    pcVar5 = "GAME/NOCLIPON";
+    pszInputBuffer = "GAME/NOCLIPON";
   }
-  SEH_LocalizeTextMessage(pcVar5,"noclip print",LOCMSG_SAFE);
+  SEH_LocalizeTextMessage(pszInputBuffer,"noclip print",LOCMSG_SAFE);
   Com_Printf(0,"%s\n");
   return;
 }
@@ -203,13 +203,13 @@ void __cdecl CG_ConsoleCmdsSP_UFO_f(void)
 {
   dvar_t *pdVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  char *pcVar6;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  cg_t *pcVar4;
+  char *pszInputBuffer;
   
-  LVar3 = Cmd_LocalClientNum();
-  bVar2 = CG_IsFullyInitialized(LVar3);
+  localClientNum = Cmd_LocalClientNum();
+  bVar2 = CG_IsFullyInitialized(localClientNum);
   if (bVar2) {
     if ((com_cheats->current).enabled == false) {
       Com_Printf(0x10,"%s is cheat protected.\n");
@@ -224,25 +224,25 @@ void __cdecl CG_ConsoleCmdsSP_UFO_f(void)
     }
     Dvar_CheckFrontendServerThread(DVARINT_cl_freemove);
     if ((pdVar1->current).integer == 2) {
-      iVar4 = 0;
-      pcVar6 = "GAME/UFOOFF";
+      iVar3 = 0;
+      pszInputBuffer = "GAME/UFOOFF";
     }
     else {
-      pcVar5 = CG_GetLocalClientGlobals(LVar3);
-      iVar4 = BGVehicles::IsRemoteDrivingVehicle(&pcVar5->predictedPlayerState);
-      if (iVar4 != 0) {
-        (pcVar5->predictedPlayerState).origin.v[0] =
-             (pcVar5->predictedPlayerState).vehicleState.origin.v[0];
-        (pcVar5->predictedPlayerState).origin.v[1] =
-             (pcVar5->predictedPlayerState).vehicleState.origin.v[1];
-        (pcVar5->predictedPlayerState).origin.v[2] =
-             (pcVar5->predictedPlayerState).vehicleState.origin.v[2];
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+      iVar3 = BGVehicles::IsRemoteDrivingVehicle(&pcVar4->predictedPlayerState);
+      if (iVar3 != 0) {
+        (pcVar4->predictedPlayerState).origin.v[0] =
+             (pcVar4->predictedPlayerState).vehicleState.origin.v[0];
+        (pcVar4->predictedPlayerState).origin.v[1] =
+             (pcVar4->predictedPlayerState).vehicleState.origin.v[1];
+        (pcVar4->predictedPlayerState).origin.v[2] =
+             (pcVar4->predictedPlayerState).vehicleState.origin.v[2];
       }
-      iVar4 = 2;
-      pcVar6 = "GAME/UFOON";
+      iVar3 = 2;
+      pszInputBuffer = "GAME/UFOON";
     }
-    Dvar_SetInt_Internal(DVARINT_cl_freemove,iVar4);
-    SEH_LocalizeTextMessage(pcVar6,"ufo print",LOCMSG_SAFE);
+    Dvar_SetInt_Internal(DVARINT_cl_freemove,iVar3);
+    SEH_LocalizeTextMessage(pszInputBuffer,"ufo print",LOCMSG_SAFE);
     Com_Printf(0,"%s\n");
   }
   return;
@@ -282,76 +282,76 @@ void __cdecl CG_ConsoleCmdsSP_SetViewPos_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  cg_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  cg_t *pcVar3;
   char *_String;
-  uint uVar5;
-  uint uVar6;
-  vec3_t *pvVar7;
-  double dVar8;
+  uint uVar4;
+  uint argIndex;
+  vec3_t *pvVar5;
+  double dVar6;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  LVar2 = Cmd_LocalClientNum();
-  bVar1 = CG_IsFullyInitialized(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CG_IsFullyInitialized(localClientNum);
   if (!bVar1) {
     return;
   }
-  pcVar4 = CG_GetLocalClientGlobals(LVar2);
-  if ((pcVar4->predictedPlayerState).pm_type == 0) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if ((pcVar3->predictedPlayerState).pm_type == 0) {
     Com_Printf(0,
                "\"cg_setviewpos\" isn\'t very useful when server controlled.  Use cg_ufo/cg_noclip or use \"setviewpos\"\n"
               );
   }
-  iVar3 = Cmd_Argc();
-  if ((((iVar3 != 3) && (iVar3 = Cmd_Argc(), iVar3 != 4)) && (iVar3 = Cmd_Argc(), iVar3 != 6)) &&
-     (iVar3 = Cmd_Argc(), iVar3 != 7)) {
+  iVar2 = Cmd_Argc();
+  if ((((iVar2 != 3) && (iVar2 = Cmd_Argc(), iVar2 != 4)) && (iVar2 = Cmd_Argc(), iVar2 != 6)) &&
+     (iVar2 = Cmd_Argc(), iVar2 != 7)) {
     Com_Printf(0,"USAGE: cg_setviewpos x y z [yaw pitch]\n");
     return;
   }
   Stream_ImageRecord_Disable("cg_setviewpos");
-  iVar3 = Cmd_Argc();
-  if (iVar3 == 3) {
-    iVar3 = Cmd_Argc();
-    local_48.v[1] = Cmd_ArgFloat((iVar3 == 3) + 1);
-    iVar3 = (iVar3 == 3) + 2;
+  iVar2 = Cmd_Argc();
+  if (iVar2 == 3) {
+    iVar2 = Cmd_Argc();
+    local_48.v[1] = Cmd_ArgFloat((iVar2 == 3) + 1);
+    iVar2 = (iVar2 == 3) + 2;
   }
   else {
-    pvVar7 = &(pcVar4->predictedPlayerState).origin;
-    uVar5 = 0;
+    pvVar5 = &(pcVar3->predictedPlayerState).origin;
+    uVar4 = 0;
     do {
-      uVar6 = uVar5 + 1;
-      _String = Cmd_Argv(uVar6);
+      argIndex = uVar4 + 1;
+      _String = Cmd_Argv(argIndex);
       if (*_String == '(') {
         _String = _String + 1;
       }
-      dVar8 = atof(_String);
-      if (2 < uVar5) {
+      dVar6 = atof(_String);
+      if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      pvVar7->v[0] = (float)dVar8;
-      pvVar7 = (vec3_t *)((longlong)pvVar7 + 4);
-      uVar5 = uVar6;
-    } while ((int)uVar6 < 3);
-    iVar3 = Cmd_Argc();
-    bVar1 = iVar3 == 7;
-    iVar3 = Cmd_Argc();
-    if ((iVar3 != 6) && (!bVar1)) goto LAB_141f2bb4f;
+      pvVar5->v[0] = (float)dVar6;
+      pvVar5 = (vec3_t *)((longlong)pvVar5 + 4);
+      uVar4 = argIndex;
+    } while ((int)argIndex < 3);
+    iVar2 = Cmd_Argc();
+    bVar1 = iVar2 == 7;
+    iVar2 = Cmd_Argc();
+    if ((iVar2 != 6) && (!bVar1)) goto LAB_141f2bb4f;
     local_48.v[1] = Cmd_ArgFloat(bVar1 + 4);
-    iVar3 = bVar1 + 5;
+    iVar2 = bVar1 + 5;
   }
-  local_48.v[0] = Cmd_ArgFloat(iVar3);
+  local_48.v[0] = Cmd_ArgFloat(iVar2);
   local_48.v[2] = 0.0;
   CG_SetDebugAngles(&local_48);
 LAB_141f2bb4f:
-  CG_PlayerState_ClearExtrapolatedPlayerState(LVar2);
+  CG_PlayerState_ClearExtrapolatedPlayerState(localClientNum);
   return;
 }
 
@@ -400,12 +400,12 @@ void __cdecl CG_ConsoleCmdsSP_SetViewEnt(void)
   centity_t *pcVar2;
   uint uVar3;
   bool bVar4;
-  LocalClientNum_t LVar5;
-  int iVar6;
-  uint uVar7;
-  cg_t *pcVar8;
-  longlong lVar9;
-  undefined1 *puVar10;
+  LocalClientNum_t localClientNum;
+  int iVar5;
+  uint uVar6;
+  cg_t *pcVar7;
+  longlong lVar8;
+  undefined1 *puVar9;
   undefined1 auStackY_88 [32];
   undefined1 local_48 [24];
   undefined8 local_30;
@@ -414,18 +414,18 @@ void __cdecl CG_ConsoleCmdsSP_SetViewEnt(void)
   
   local_30 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  LVar5 = Cmd_LocalClientNum();
-  bVar4 = CG_IsFullyInitialized(LVar5);
+  localClientNum = Cmd_LocalClientNum();
+  bVar4 = CG_IsFullyInitialized(localClientNum);
   if (bVar4) {
-    pcVar8 = CG_GetLocalClientGlobals(LVar5);
-    if ((pcVar8->predictedPlayerState).pm_type == 0) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+    if ((pcVar7->predictedPlayerState).pm_type == 0) {
       Com_Printf(0,
                  "\"cg_setviewent\" isn\'t very useful when server controlled. Use cg_ufo/cg_noclip\n"
                 );
     }
-    iVar6 = Cmd_Argc();
-    if (iVar6 == 2) {
-      uVar7 = Cmd_ArgInt(1);
+    iVar5 = Cmd_Argc();
+    if (iVar5 == 2) {
+      uVar6 = Cmd_ArgInt(1);
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -447,14 +447,14 @@ void __cdecl CG_ConsoleCmdsSP_SetViewEnt(void)
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < uVar7) {
+      if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar2 = CgEntitySystem::ms_entitySystemArray[0]->m_entities + (int)uVar7;
+      pcVar2 = CgEntitySystem::ms_entitySystemArray[0]->m_entities + (int)uVar6;
       if (pcVar2 == (centity_t *)0x0) {
         Com_Printf(0,"Entity number not valid\n");
       }
@@ -468,15 +468,15 @@ void __cdecl CG_ConsoleCmdsSP_SetViewEnt(void)
         }
         if (*(int *)ptVar1 == 4) {
           local_48._0_8_ = (longlong)local_48 + 8;
-          uVar7 = *(uint *)&(pcVar2->prevState).pos.trBase;
+          uVar6 = *(uint *)&(pcVar2->prevState).pos.trBase;
           uVar3 = *(uint *)((longlong)&(pcVar2->prevState).pos.trBase + 4);
           local_48._16_4_ = s_trbase_aab_Z ^ (uint)(pcVar2->prevState).pos.trBase.v[2] ^ uVar3;
-          local_48._12_4_ = s_trbase_aab_Y ^ uVar3 ^ uVar7;
-          local_48._8_4_ = ~s_trbase_aab_X ^ uVar7;
-          puVar10 = local_48;
-          for (lVar9 = 8; lVar9 != 0; lVar9 = lVar9 + -1) {
-            *puVar10 = 0;
-            puVar10 = puVar10 + 1;
+          local_48._12_4_ = s_trbase_aab_Y ^ uVar3 ^ uVar6;
+          local_48._8_4_ = ~s_trbase_aab_X ^ uVar6;
+          puVar9 = local_48;
+          for (lVar8 = 8; lVar8 != 0; lVar8 = lVar8 + -1) {
+            *puVar9 = 0;
+            puVar9 = puVar9 + 1;
           }
           local_48._0_4_ = local_48._8_4_;
           if ((((local_48._8_4_ & 0x7f800000) == 0x7f800000) ||
@@ -505,10 +505,10 @@ void __cdecl CG_ConsoleCmdsSP_SetViewEnt(void)
       Com_Printf(0,"USAGE: cg_setviewent <entityNumber> \n");
     }
   }
-  puVar10 = (undefined1 *)((longlong)local_48 + 8);
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *puVar10 = 0;
-    puVar10 = puVar10 + 1;
+  puVar9 = (undefined1 *)((longlong)local_48 + 8);
+  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+    *puVar9 = 0;
+    puVar9 = puVar9 + 1;
   }
   return;
 }
@@ -549,17 +549,17 @@ void __cdecl CG_ConsoleCmdsSP_SetViewOrbit_f(void)
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  cg_t *pcVar5;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  cg_t *pcVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  float fVar13;
+  undefined1 auVar11 [16];
+  float fVar12;
   undefined1 auStack_d8 [32];
   float local_b8;
   float local_b4;
@@ -570,38 +570,38 @@ void __cdecl CG_ConsoleCmdsSP_SetViewOrbit_f(void)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_d8;
-  LVar3 = Cmd_LocalClientNum();
-  bVar2 = CG_IsFullyInitialized(LVar3);
+  localClientNum = Cmd_LocalClientNum();
+  bVar2 = CG_IsFullyInitialized(localClientNum);
   if (bVar2) {
-    iVar4 = Cmd_Argc();
-    if (iVar4 == 7) {
+    iVar3 = Cmd_Argc();
+    if (iVar3 == 7) {
       Stream_ImageRecord_Disable("cg_setvieworbit");
-      pcVar5 = CG_GetLocalClientGlobals(LVar3);
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
       Dvar_SetInt_Internal(DVARINT_cl_freemove,2);
-      fVar6 = Cmd_ArgFloat(1);
-      fVar7 = Cmd_ArgFloat(2);
-      fVar8 = Cmd_ArgFloat(3);
-      fVar9 = Cmd_ArgFloat(4);
-      fVar10 = Cmd_ArgFloat(5);
-      fVar11 = Cmd_ArgFloat(6);
-      fVar8 = fVar8 - (pcVar5->predictedPlayerState).viewHeightCurrent;
-      fVar13 = 90.0;
-      FastSinCos((90.0 - fVar10) * 0.017453292,&local_b4,&local_ac);
-      FastSinCos((fVar11 - fVar13) * 0.017453292,&local_b0,&local_b8);
-      fVar10 = fVar9 * local_b8 * local_b4 + fVar6;
-      (pcVar5->predictedPlayerState).origin.v[2] = fVar9 * local_ac + fVar8;
-      (pcVar5->predictedPlayerState).origin.v[1] = fVar9 * local_b0 * local_b4 + fVar7;
-      (pcVar5->predictedPlayerState).origin.v[0] = fVar10;
-      fVar6 = fVar6 - fVar10;
-      fVar7 = fVar7 - (pcVar5->predictedPlayerState).origin.v[1];
-      fVar8 = fVar8 - (pcVar5->predictedPlayerState).origin.v[2];
-      auVar12 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar7 * fVar7 + fVar8 * fVar8));
-      auVar1 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-      fVar10 = 1.0 / auVar1._0_4_;
-      local_a8.v[0] = fVar6 * fVar10;
-      local_a8.v[2] = fVar8 * fVar10;
-      local_a8.v[1] = fVar7 * fVar10;
+      fVar5 = Cmd_ArgFloat(1);
+      fVar6 = Cmd_ArgFloat(2);
+      fVar7 = Cmd_ArgFloat(3);
+      fVar8 = Cmd_ArgFloat(4);
+      fVar9 = Cmd_ArgFloat(5);
+      fVar10 = Cmd_ArgFloat(6);
+      fVar7 = fVar7 - (pcVar4->predictedPlayerState).viewHeightCurrent;
+      fVar12 = 90.0;
+      FastSinCos((90.0 - fVar9) * 0.017453292,&local_b4,&local_ac);
+      FastSinCos((fVar10 - fVar12) * 0.017453292,&local_b0,&local_b8);
+      fVar9 = fVar8 * local_b8 * local_b4 + fVar5;
+      (pcVar4->predictedPlayerState).origin.v[2] = fVar8 * local_ac + fVar7;
+      (pcVar4->predictedPlayerState).origin.v[1] = fVar8 * local_b0 * local_b4 + fVar6;
+      (pcVar4->predictedPlayerState).origin.v[0] = fVar9;
+      fVar5 = fVar5 - fVar9;
+      fVar6 = fVar6 - (pcVar4->predictedPlayerState).origin.v[1];
+      fVar7 = fVar7 - (pcVar4->predictedPlayerState).origin.v[2];
+      auVar11 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar7 * fVar7));
+      auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar9 = 1.0 / auVar1._0_4_;
+      local_a8.v[0] = fVar5 * fVar9;
+      local_a8.v[2] = fVar7 * fVar9;
+      local_a8.v[1] = fVar6 * fVar9;
       vectoangles(&local_a8,&local_98);
       CG_SetDebugAngles(&local_98);
     }

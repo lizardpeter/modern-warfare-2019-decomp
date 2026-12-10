@@ -13,7 +13,7 @@
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-SvSnapshotFrameBuffers::SaveDemoState(SvSnapshotFrameBuffers *this,sysFileHandle_t param_1)
+SvSnapshotFrameBuffers::SaveDemoState(SvSnapshotFrameBuffers *this,sysFileHandle_t fileDemo)
 
 {
   longlong lVar1;
@@ -27,7 +27,7 @@ SvSnapshotFrameBuffers::SaveDemoState(SvSnapshotFrameBuffers *this,sysFileHandle
   do {
     local_res18[0] =
          *(undefined4 *)((longlong)(this[-0x1ac432c].m_nextBufferIndex + 4) + (longlong)puVar3);
-    FS_FileWrite(local_res18,4,param_1);
+    FS_FileWrite(local_res18,4,fileDemo);
     if (*puVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_demo_mp.cpp",
@@ -39,7 +39,7 @@ SvSnapshotFrameBuffers::SaveDemoState(SvSnapshotFrameBuffers *this,sysFileHandle
                     (ulonglong)
                     (*puVar3 *
                     *(int *)((longlong)(this[-0x1ac432c].m_nextBufferIndex + 4) + (longlong)puVar3))
-                    ,param_1);
+                    ,fileDemo);
     puVar3 = puVar3 + 1;
     pSVar2 = (SvSnapshotFrameBuffers *)(pSVar2->m_bufferData + 1);
     lVar1 = lVar1 + -1;
@@ -61,7 +61,7 @@ SvSnapshotFrameBuffers::SaveDemoState(SvSnapshotFrameBuffers *this,sysFileHandle
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-SvSnapshotFrameBuffers::LoadDemoState(SvSnapshotFrameBuffers *this,sysFileHandle_t param_1)
+SvSnapshotFrameBuffers::LoadDemoState(SvSnapshotFrameBuffers *this,sysFileHandle_t fileDemo)
 
 {
   longlong lVar1;
@@ -73,7 +73,7 @@ SvSnapshotFrameBuffers::LoadDemoState(SvSnapshotFrameBuffers *this,sysFileHandle
   lVar1 = 10;
   pSVar2 = this;
   while( true ) {
-    FS_FileRead(local_res18,4,param_1);
+    FS_FileRead(local_res18,4,fileDemo);
     if (local_res18[0] !=
         *(int *)((longlong)(this[-0x1ac432c].m_nextBufferIndex + 4) + (longlong)puVar3)) {
                     /* WARNING: Subroutine does not return */
@@ -86,7 +86,7 @@ SvSnapshotFrameBuffers::LoadDemoState(SvSnapshotFrameBuffers *this,sysFileHandle
     SV_DemoMP_Read(pSVar2->m_bufferData[0],
                    (ulonglong)
                    (*(int *)((longlong)(this[-0x1ac432c].m_nextBufferIndex + 4) + (longlong)puVar3)
-                   * *puVar3),param_1);
+                   * *puVar3),fileDemo);
     puVar3 = puVar3 + 1;
     pSVar2 = (SvSnapshotFrameBuffers *)(pSVar2->m_bufferData + 1);
     lVar1 = lVar1 + -1;
@@ -118,7 +118,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1415C2870  SV_SnapshotMP_LoadDemoState  (server_mp/sv_snapshot_demo_mp.cpp:44)
 
-void __cdecl SV_SnapshotMP_LoadDemoState(sysFileHandle_t param_1)
+void __cdecl SV_SnapshotMP_LoadDemoState(sysFileHandle_t fileDemo)
 
 {
   return;
@@ -127,7 +127,7 @@ void __cdecl SV_SnapshotMP_LoadDemoState(sysFileHandle_t param_1)
 
 // 1415C2880  SV_SnapshotMP_SaveDemoState  (server_mp/sv_snapshot_demo_mp.cpp:132)
 
-void __cdecl SV_SnapshotMP_SaveDemoState(sysFileHandle_t param_1)
+void __cdecl SV_SnapshotMP_SaveDemoState(sysFileHandle_t fileDemo)
 
 {
   return;

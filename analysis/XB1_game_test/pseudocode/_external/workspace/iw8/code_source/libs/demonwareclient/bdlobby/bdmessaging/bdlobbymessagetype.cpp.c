@@ -2,7 +2,7 @@
 
 // 1436D2E70  bdEventTypeToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdlobbymessagetype.cpp:44)
 
-char * __cdecl bdEventTypeToString(bdEventType param_1)
+char * __cdecl bdEventTypeToString(bdEventType code)
 
 {
   bool bVar1;
@@ -16,7 +16,7 @@ char * __cdecl bdEventTypeToString(bdEventType param_1)
     if (0x69 < (uint)uVar2) {
       return pcVar3;
     }
-    if (bdEventTypeLookup[uVar2] == param_1) {
+    if (bdEventTypeLookup[uVar2] == code) {
       pcVar3 = bdEventTypeStrings[uVar2];
       bVar1 = true;
     }
@@ -28,7 +28,7 @@ char * __cdecl bdEventTypeToString(bdEventType param_1)
 
 // 1436D2EC0  bdNotificationTypeToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdlobbymessagetype.cpp:64)
 
-char * __cdecl bdNotificationTypeToString(bdNotificationType param_1)
+char * __cdecl bdNotificationTypeToString(bdNotificationType code)
 
 {
   bool bVar1;
@@ -42,7 +42,7 @@ char * __cdecl bdNotificationTypeToString(bdNotificationType param_1)
     if (0x14 < (uint)uVar2) {
       return pcVar3;
     }
-    if (bdNotificationTypeLookup[uVar2] == param_1) {
+    if (bdNotificationTypeLookup[uVar2] == code) {
       pcVar3 = bdNotificationTypeStrings[uVar2];
       bVar1 = true;
     }

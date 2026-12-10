@@ -19,8 +19,8 @@ xbox::services::title_storage::title_storage_blob_result::title_storage_blob_res
 title_storage_blob_result * __thiscall
 xbox::services::title_storage::title_storage_blob_result::title_storage_blob_result
           (title_storage_blob_result *this,
-          shared_ptr<std::vector<unsigned_char,std::allocator<unsigned_char>_>_> *param_1,
-          title_storage_blob_metadata *param_2)
+          shared_ptr<std::vector<unsigned_char,std::allocator<unsigned_char>_>_> *blobBuffer,
+          title_storage_blob_metadata *blobMetadata)
 
 {
   int *piVar1;
@@ -34,106 +34,108 @@ xbox::services::title_storage::title_storage_blob_result::title_storage_blob_res
   
   *(undefined8 *)&this->m_blobBuffer = 0;
   *(undefined8 *)&(this->m_blobBuffer).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&blobBuffer->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&blobBuffer->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_blobBuffer = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_blobBuffer).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_blobBuffer = *(undefined8 *)blobBuffer;
+  *(undefined8 *)&(this->m_blobBuffer).field_0x8 = *(undefined8 *)&blobBuffer->field_0x8;
   *(undefined8 *)&(this->m_blobMetadata).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_serviceConfigurationId.field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x8;
-  uVar6 = *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x10;
-  uVar7 = *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x18;
+  uVar5 = *(undefined8 *)&(blobMetadata->m_serviceConfigurationId).field_0x8;
+  uVar6 = *(undefined8 *)&(blobMetadata->m_serviceConfigurationId).field_0x10;
+  uVar7 = *(undefined8 *)&(blobMetadata->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_blobMetadata).m_serviceConfigurationId =
-       *(undefined8 *)&param_2->m_serviceConfigurationId;
+       *(undefined8 *)&blobMetadata->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_blobMetadata).m_serviceConfigurationId.field_0x8 = uVar5;
   *(undefined8 *)&(this->m_blobMetadata).m_serviceConfigurationId.field_0x10 = uVar6;
   *(undefined8 *)&(this->m_blobMetadata).m_serviceConfigurationId.field_0x18 = uVar7;
-  *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_serviceConfigurationId = 0;
-  (this->m_blobMetadata).m_storageType = param_2->m_storageType;
+  *(undefined8 *)&(blobMetadata->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(blobMetadata->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&blobMetadata->m_serviceConfigurationId = 0;
+  (this->m_blobMetadata).m_storageType = blobMetadata->m_storageType;
   *(undefined8 *)&(this->m_blobMetadata).m_blobPath.field_0x10 = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_blobPath.field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(param_2->m_blobPath).field_0x8;
-  uVar6 = *(undefined8 *)&(param_2->m_blobPath).field_0x10;
-  uVar7 = *(undefined8 *)&(param_2->m_blobPath).field_0x18;
-  *(undefined8 *)&(this->m_blobMetadata).m_blobPath = *(undefined8 *)&param_2->m_blobPath;
+  uVar5 = *(undefined8 *)&(blobMetadata->m_blobPath).field_0x8;
+  uVar6 = *(undefined8 *)&(blobMetadata->m_blobPath).field_0x10;
+  uVar7 = *(undefined8 *)&(blobMetadata->m_blobPath).field_0x18;
+  *(undefined8 *)&(this->m_blobMetadata).m_blobPath = *(undefined8 *)&blobMetadata->m_blobPath;
   *(undefined8 *)&(this->m_blobMetadata).m_blobPath.field_0x8 = uVar5;
   *(undefined8 *)&(this->m_blobMetadata).m_blobPath.field_0x10 = uVar6;
   *(undefined8 *)&(this->m_blobMetadata).m_blobPath.field_0x18 = uVar7;
-  *(undefined8 *)&(param_2->m_blobPath).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_blobPath).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_blobPath = 0;
-  (this->m_blobMetadata).m_blobType = param_2->m_blobType;
+  *(undefined8 *)&(blobMetadata->m_blobPath).field_0x10 = 0;
+  *(undefined8 *)&(blobMetadata->m_blobPath).field_0x18 = 7;
+  *(undefined2 *)&blobMetadata->m_blobPath = 0;
+  (this->m_blobMetadata).m_blobType = blobMetadata->m_blobType;
   *(undefined8 *)&(this->m_blobMetadata).m_displayName.field_0x10 = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_displayName.field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(param_2->m_displayName).field_0x8;
-  uVar6 = *(undefined8 *)&(param_2->m_displayName).field_0x10;
-  uVar7 = *(undefined8 *)&(param_2->m_displayName).field_0x18;
-  *(undefined8 *)&(this->m_blobMetadata).m_displayName = *(undefined8 *)&param_2->m_displayName;
+  uVar5 = *(undefined8 *)&(blobMetadata->m_displayName).field_0x8;
+  uVar6 = *(undefined8 *)&(blobMetadata->m_displayName).field_0x10;
+  uVar7 = *(undefined8 *)&(blobMetadata->m_displayName).field_0x18;
+  *(undefined8 *)&(this->m_blobMetadata).m_displayName = *(undefined8 *)&blobMetadata->m_displayName
+  ;
   *(undefined8 *)&(this->m_blobMetadata).m_displayName.field_0x8 = uVar5;
   *(undefined8 *)&(this->m_blobMetadata).m_displayName.field_0x10 = uVar6;
   *(undefined8 *)&(this->m_blobMetadata).m_displayName.field_0x18 = uVar7;
-  *(undefined8 *)&(param_2->m_displayName).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_displayName).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_displayName = 0;
+  *(undefined8 *)&(blobMetadata->m_displayName).field_0x10 = 0;
+  *(undefined8 *)&(blobMetadata->m_displayName).field_0x18 = 7;
+  *(undefined2 *)&blobMetadata->m_displayName = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_eTag.field_0x10 = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_eTag.field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(param_2->m_eTag).field_0x8;
-  uVar6 = *(undefined8 *)&(param_2->m_eTag).field_0x10;
-  uVar7 = *(undefined8 *)&(param_2->m_eTag).field_0x18;
-  *(undefined8 *)&(this->m_blobMetadata).m_eTag = *(undefined8 *)&param_2->m_eTag;
+  uVar5 = *(undefined8 *)&(blobMetadata->m_eTag).field_0x8;
+  uVar6 = *(undefined8 *)&(blobMetadata->m_eTag).field_0x10;
+  uVar7 = *(undefined8 *)&(blobMetadata->m_eTag).field_0x18;
+  *(undefined8 *)&(this->m_blobMetadata).m_eTag = *(undefined8 *)&blobMetadata->m_eTag;
   *(undefined8 *)&(this->m_blobMetadata).m_eTag.field_0x8 = uVar5;
   *(undefined8 *)&(this->m_blobMetadata).m_eTag.field_0x10 = uVar6;
   *(undefined8 *)&(this->m_blobMetadata).m_eTag.field_0x18 = uVar7;
-  *(undefined8 *)&(param_2->m_eTag).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_eTag).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_eTag = 0;
-  (this->m_blobMetadata).m_clientTimestamp.m_interval = (param_2->m_clientTimestamp).m_interval;
-  (this->m_blobMetadata).m_lengthBytes = param_2->m_lengthBytes;
+  *(undefined8 *)&(blobMetadata->m_eTag).field_0x10 = 0;
+  *(undefined8 *)&(blobMetadata->m_eTag).field_0x18 = 7;
+  *(undefined2 *)&blobMetadata->m_eTag = 0;
+  (this->m_blobMetadata).m_clientTimestamp.m_interval = (blobMetadata->m_clientTimestamp).m_interval
+  ;
+  (this->m_blobMetadata).m_lengthBytes = blobMetadata->m_lengthBytes;
   *(undefined8 *)&(this->m_blobMetadata).m_xboxUserId.field_0x10 = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_xboxUserId.field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(param_2->m_xboxUserId).field_0x8;
-  uVar6 = *(undefined8 *)&(param_2->m_xboxUserId).field_0x10;
-  uVar7 = *(undefined8 *)&(param_2->m_xboxUserId).field_0x18;
-  *(undefined8 *)&(this->m_blobMetadata).m_xboxUserId = *(undefined8 *)&param_2->m_xboxUserId;
+  uVar5 = *(undefined8 *)&(blobMetadata->m_xboxUserId).field_0x8;
+  uVar6 = *(undefined8 *)&(blobMetadata->m_xboxUserId).field_0x10;
+  uVar7 = *(undefined8 *)&(blobMetadata->m_xboxUserId).field_0x18;
+  *(undefined8 *)&(this->m_blobMetadata).m_xboxUserId = *(undefined8 *)&blobMetadata->m_xboxUserId;
   *(undefined8 *)&(this->m_blobMetadata).m_xboxUserId.field_0x8 = uVar5;
   *(undefined8 *)&(this->m_blobMetadata).m_xboxUserId.field_0x10 = uVar6;
   *(undefined8 *)&(this->m_blobMetadata).m_xboxUserId.field_0x18 = uVar7;
-  *(undefined8 *)&(param_2->m_xboxUserId).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_xboxUserId).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_xboxUserId = 0;
+  *(undefined8 *)&(blobMetadata->m_xboxUserId).field_0x10 = 0;
+  *(undefined8 *)&(blobMetadata->m_xboxUserId).field_0x18 = 7;
+  *(undefined2 *)&blobMetadata->m_xboxUserId = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionTemplateName.field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(param_2->m_multiplayerSessionTemplateName).field_0x8;
-  uVar6 = *(undefined8 *)&(param_2->m_multiplayerSessionTemplateName).field_0x10;
-  uVar7 = *(undefined8 *)&(param_2->m_multiplayerSessionTemplateName).field_0x18;
+  uVar5 = *(undefined8 *)&(blobMetadata->m_multiplayerSessionTemplateName).field_0x8;
+  uVar6 = *(undefined8 *)&(blobMetadata->m_multiplayerSessionTemplateName).field_0x10;
+  uVar7 = *(undefined8 *)&(blobMetadata->m_multiplayerSessionTemplateName).field_0x18;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionTemplateName =
-       *(undefined8 *)&param_2->m_multiplayerSessionTemplateName;
+       *(undefined8 *)&blobMetadata->m_multiplayerSessionTemplateName;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionTemplateName.field_0x8 = uVar5;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionTemplateName.field_0x10 = uVar6;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionTemplateName.field_0x18 = uVar7;
-  *(undefined8 *)&(param_2->m_multiplayerSessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_multiplayerSessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_multiplayerSessionTemplateName = 0;
+  *(undefined8 *)&(blobMetadata->m_multiplayerSessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(blobMetadata->m_multiplayerSessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&blobMetadata->m_multiplayerSessionTemplateName = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionName.field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(param_2->m_multiplayerSessionName).field_0x8;
-  uVar6 = *(undefined8 *)&(param_2->m_multiplayerSessionName).field_0x10;
-  uVar7 = *(undefined8 *)&(param_2->m_multiplayerSessionName).field_0x18;
+  uVar5 = *(undefined8 *)&(blobMetadata->m_multiplayerSessionName).field_0x8;
+  uVar6 = *(undefined8 *)&(blobMetadata->m_multiplayerSessionName).field_0x10;
+  uVar7 = *(undefined8 *)&(blobMetadata->m_multiplayerSessionName).field_0x18;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionName =
-       *(undefined8 *)&param_2->m_multiplayerSessionName;
+       *(undefined8 *)&blobMetadata->m_multiplayerSessionName;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionName.field_0x8 = uVar5;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionName.field_0x10 = uVar6;
   *(undefined8 *)&(this->m_blobMetadata).m_multiplayerSessionName.field_0x18 = uVar7;
-  *(undefined8 *)&(param_2->m_multiplayerSessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_multiplayerSessionName).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_multiplayerSessionName = 0;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  *(undefined8 *)&(blobMetadata->m_multiplayerSessionName).field_0x10 = 0;
+  *(undefined8 *)&(blobMetadata->m_multiplayerSessionName).field_0x18 = 7;
+  *(undefined2 *)&blobMetadata->m_multiplayerSessionName = 0;
+  plVar4 = *(longlong **)&blobBuffer->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -152,7 +154,7 @@ xbox::services::title_storage::title_storage_blob_result::title_storage_blob_res
       }
     }
   }
-  title_storage_blob_metadata::~title_storage_blob_metadata(param_2);
+  title_storage_blob_metadata::~title_storage_blob_metadata(blobMetadata);
   return this;
 }
 

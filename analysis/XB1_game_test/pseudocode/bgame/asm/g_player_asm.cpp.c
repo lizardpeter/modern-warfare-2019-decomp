@@ -54,12 +54,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 1402A11F0  AllocateMemory  (bgame/asm/g_player_asm.cpp:33)
 // global ms_instance unique:1000007f HighGlobal GPlayer_Asm * (8)
 
-void __cdecl GPlayer_Asm::AllocateMemory(HunkUser *param_1,int param_2)
+void __cdecl GPlayer_Asm::AllocateMemory(HunkUser *hunkUser,int maxCharacters)
 
 {
   BgPlayer_Asm *this;
   
-  this = Mem_HunkUser_AllocInternal(param_1,0x20,8,"GPlayer_Asm::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x20,8,"GPlayer_Asm::AllocateMemory");
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
@@ -67,7 +67,7 @@ void __cdecl GPlayer_Asm::AllocateMemory(HunkUser *param_1,int param_2)
   BgPlayer_Asm::BgPlayer_Asm(this);
   *(undefined ***)this = &_vftable_;
   ms_instance = (GPlayer_Asm *)this;
-  *(int *)&this->field_0xc = param_2 * 2;
+  *(int *)&this->field_0xc = maxCharacters * 2;
   BgPlayer_Asm::RegisterBgInstance((BgPlayer_Asm *)ms_instance);
   return;
 }
@@ -112,7 +112,7 @@ uint __cdecl GPlayer_Asm::GetMemorySize(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_EphemeralTable * __thiscall
-GPlayer_Asm::GetEphemeralEventTables(GPlayer_Asm *this,ASM_Instance *param_1)
+GPlayer_Asm::GetEphemeralEventTables(GPlayer_Asm *this,ASM_Instance *pInst)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -153,7 +153,7 @@ GPlayer_Asm::GetEphemeralEventTables(GPlayer_Asm *this,ASM_Instance *param_1)
 int __thiscall GPlayer_Asm::GetGameTime(GPlayer_Asm *this)
 
 {
-  return level.time;
+  return ::level.time;
 }
 
 

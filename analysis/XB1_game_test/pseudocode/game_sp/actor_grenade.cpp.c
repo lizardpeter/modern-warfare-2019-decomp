@@ -33,8 +33,8 @@ void __thiscall AIActorInterface::Grenade_Attach(AIActorInterface *this)
 {
   ushort uVar1;
   actor_s *paVar2;
-  gentity_s *pgVar3;
-  longlong lVar4;
+  gentity_s *ent;
+  longlong lVar3;
   
   if (this->m_pAI == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -54,26 +54,26 @@ void __thiscall AIActorInterface::Grenade_Attach(AIActorInterface *this)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar4 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar4].r.isInUse != g_entityIsInUse[lVar4]) {
+    lVar3 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar4] == '\0') {
+    if (g_entityIsInUse[lVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
     if ((short)this->m_pAI->_padding_ != 0) {
-      pgVar3 = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
+      ent = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
       G_EntLinkToWithOffset
-                (pgVar3,(gentity_s *)this->m_pAI->_padding_,scr_const.tag_accessory_right,
-                 &vec3_origin,&vec3_origin,0,(char *)0x0);
-      G_Utils_AddEvent(pgVar3,0x6f,0);
+                (ent,(gentity_s *)this->m_pAI->_padding_,scr_const.tag_accessory_right,&vec3_origin,
+                 &vec3_origin,0,(char *)0x0);
+      G_Utils_AddEvent(ent,0x6f,0);
       paVar2 = this->m_pAI;
       if ((*(float *)&paVar2->_padding_ != 0.0) ||
          (*(float *)((longlong)&paVar2->_padding_ + 4) != 0.0)) {
@@ -83,7 +83,7 @@ void __thiscall AIActorInterface::Grenade_Attach(AIActorInterface *this)
       }
       AIScriptedInterface::SetOrientMode((AIScriptedInterface *)this,AI_ORIENT_DONT_CHANGE_RELATIVE)
       ;
-      EntHandle::setEnt(&pgVar3->parent,(gentity_s *)this->m_pAI->_padding_);
+      EntHandle::setEnt(&ent->parent,(gentity_s *)this->m_pAI->_padding_);
       return;
     }
   }
@@ -137,8 +137,8 @@ void __thiscall AIActorInterface::Grenade_Detach(AIActorInterface *this)
 {
   ushort uVar1;
   bool bVar2;
-  gentity_s *pgVar3;
-  longlong lVar4;
+  gentity_s *ent;
+  longlong lVar3;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
@@ -163,38 +163,38 @@ void __thiscall AIActorInterface::Grenade_Detach(AIActorInterface *this)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar4 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar4].r.isInUse != g_entityIsInUse[lVar4]) {
+    lVar3 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar4] == '\0') {
+    if (g_entityIsInUse[lVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
     if ((short)this->m_pAI->_padding_ != 0) {
-      pgVar3 = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
-      G_EntUnlink(pgVar3);
-      G_Utils_AddEvent(pgVar3,0x70,0);
+      ent = EntHandle::ent((EntHandle *)&this->m_pAI->_padding_);
+      G_EntUnlink(ent);
+      G_Utils_AddEvent(ent,0x70,0);
       G_Utils_DObjGetWorldTagPos_CheckTagExists
                 ((gentity_s *)this->m_pAI->_padding_,scr_const.tag_accessory_right,true,&local_28);
-      G_SetOrigin(pgVar3,&local_28,true,true);
-      *(undefined8 *)&(pgVar3->s).lerp.pos.trDelta = 0;
-      (pgVar3->s).lerp.pos.trDelta.v[2] = 0.0;
-      EntHandle::setEnt(&pgVar3->grenadeActivator,(gentity_s *)0x0);
-      bVar2 = G_Missile_IsGrenade(pgVar3);
+      G_SetOrigin(ent,&local_28,true,true);
+      *(undefined8 *)&(ent->s).lerp.pos.trDelta = 0;
+      (ent->s).lerp.pos.trDelta.v[2] = 0.0;
+      EntHandle::setEnt(&ent->grenadeActivator,(gentity_s *)0x0);
+      bVar2 = G_Missile_IsGrenade(ent);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_grenade.cpp",0x43,
                            ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( pGrenade ))","%s");
       }
-      *(undefined8 *)((longlong)&pgVar3->c + 0x3c) = 0;
-      (pgVar3->c).mover.angle.pos1.v[2] = 0.0;
+      *(undefined8 *)((longlong)&ent->c + 0x3c) = 0;
+      (ent->c).mover.angle.pos1.v[2] = 0.0;
       Sys_ProfEndNamedEvent();
       return;
     }

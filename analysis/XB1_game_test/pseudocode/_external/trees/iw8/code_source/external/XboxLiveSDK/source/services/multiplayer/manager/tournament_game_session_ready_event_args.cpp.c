@@ -5,10 +5,10 @@
 tournament_game_session_ready_event_args * __thiscall
 xbox::services::multiplayer::manager::tournament_game_session_ready_event_args::
 tournament_game_session_ready_event_args
-          (tournament_game_session_ready_event_args *this,datetime param_1)
+          (tournament_game_session_ready_event_args *this,datetime startTime)
 
 {
-  (this->m_startTime).m_interval = param_1.m_interval;
+  (this->m_startTime).m_interval = startTime.m_interval;
   this->_padding_ = (longlong)vftable;
   return this;
 }

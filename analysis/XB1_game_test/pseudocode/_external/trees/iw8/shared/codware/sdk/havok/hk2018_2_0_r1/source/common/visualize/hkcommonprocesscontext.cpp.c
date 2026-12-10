@@ -4,32 +4,32 @@
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 void __thiscall
-hkCommonProcessContext::syncTimers(hkCommonProcessContext *this,hkThreadPool *param_1)
+hkCommonProcessContext::syncTimers(hkCommonProcessContext *this,hkThreadPool *threadPool)
 
 {
-  hkInplaceArray<hkTimerData,32,hkContainerHeapAllocator> *phVar1;
-  uint uVar2;
-  hkMemoryAllocator *phVar3;
+  hkInplaceArray<hkTimerData,32,hkContainerHeapAllocator> *array;
+  uint uVar1;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar2;
+  LPVOID pvVar3;
   undefined8 *puVar4;
-  LPVOID pvVar5;
-  undefined8 *puVar6;
   
   *(undefined4 *)&(this->m_monitorStreams)._padding_ = 0;
-  phVar1 = &this->m_monitorStreams;
-  phVar3 = hkMemHeapAllocator();
-  uVar2 = (uint)(this->m_monitorStreams)._padding_;
-  if (uVar2 == (*(uint *)((longlong)&(this->m_monitorStreams)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,phVar1,0x10);
-    uVar2 = (uint)(this->m_monitorStreams)._padding_;
+  array = &this->m_monitorStreams;
+  mem = hkMemHeapAllocator();
+  uVar1 = (uint)(this->m_monitorStreams)._padding_;
+  if (uVar1 == (*(uint *)((longlong)&(this->m_monitorStreams)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,0x10);
+    uVar1 = (uint)(this->m_monitorStreams)._padding_;
   }
-  puVar6 = (undefined8 *)((longlong)(int)uVar2 * 0x10 + phVar1->_padding_);
-  *(uint *)&(this->m_monitorStreams)._padding_ = uVar2 + 1;
-  puVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  *puVar6 = *puVar4;
-  pvVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  puVar6[1] = *(undefined8 *)((longlong)pvVar5 + 8);
-  if (param_1 != (hkThreadPool *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x58))(param_1,phVar1);
+  puVar4 = (undefined8 *)((longlong)(int)uVar1 * 0x10 + array->_padding_);
+  *(uint *)&(this->m_monitorStreams)._padding_ = uVar1 + 1;
+  puVar2 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  *puVar4 = *puVar2;
+  pvVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  puVar4[1] = *(undefined8 *)((longlong)pvVar3 + 8);
+  if (threadPool != (hkThreadPool *)0x0) {
+    (**(code **)(*(longlong *)threadPool + 0x58))(threadPool,array);
   }
   return;
 }

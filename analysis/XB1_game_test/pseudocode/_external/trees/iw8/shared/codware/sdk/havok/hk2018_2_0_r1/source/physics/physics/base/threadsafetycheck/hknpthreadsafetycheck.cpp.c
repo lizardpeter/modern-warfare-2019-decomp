@@ -37,19 +37,19 @@ hknpThreadSafetyCheck::hknpThreadSafetyCheck(hknpThreadSafetyCheck *this)
 void __thiscall hknpThreadSafetyCheck::~hknpThreadSafetyCheck(hknpThreadSafetyCheck *this)
 
 {
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   hkMemoryRouter *phVar1;
   
-  lpCriticalSection = (LPCRITICAL_SECTION)this->m_lock;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  this_00 = (LPCRITICAL_SECTION)this->m_lock;
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
                     /* WARNING: Could not recover jumptable at 0x000142eef013. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,this_00,0x28);
     return;
   }
   return;
@@ -59,7 +59,7 @@ void __thiscall hknpThreadSafetyCheck::~hknpThreadSafetyCheck(hknpThreadSafetyCh
 // 142EEF040  acquireReadAccess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/threadsafetycheck/hknpthreadsafetycheck.cpp:60)
 // global s_enableCriticalSection 1564c1f94 HighGlobal bool (1)
 
-void __thiscall hknpThreadSafetyCheck::acquireReadAccess(hknpThreadSafetyCheck *this,int param_1)
+void __thiscall hknpThreadSafetyCheck::acquireReadAccess(hknpThreadSafetyCheck *this,int assertId)
 
 {
   State SVar1;
@@ -90,7 +90,7 @@ void __thiscall hknpThreadSafetyCheck::acquireReadAccess(hknpThreadSafetyCheck *
 // 142EEF140  releaseReadAccess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/threadsafetycheck/hknpthreadsafetycheck.cpp:90)
 // global s_enableCriticalSection 1564c1f94 HighGlobal bool (1)
 
-void __thiscall hknpThreadSafetyCheck::releaseReadAccess(hknpThreadSafetyCheck *this,int param_1)
+void __thiscall hknpThreadSafetyCheck::releaseReadAccess(hknpThreadSafetyCheck *this,int assertId)
 
 {
   State SVar1;
@@ -121,7 +121,7 @@ void __thiscall hknpThreadSafetyCheck::releaseReadAccess(hknpThreadSafetyCheck *
 // 142EEF0B0  acquireWriteAccess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/threadsafetycheck/hknpthreadsafetycheck.cpp:116)
 // global s_enableCriticalSection 1564c1f94 HighGlobal bool (1)
 
-void __thiscall hknpThreadSafetyCheck::acquireWriteAccess(hknpThreadSafetyCheck *this,int param_1)
+void __thiscall hknpThreadSafetyCheck::acquireWriteAccess(hknpThreadSafetyCheck *this,int assertId)
 
 {
   State SVar1;
@@ -152,7 +152,7 @@ void __thiscall hknpThreadSafetyCheck::acquireWriteAccess(hknpThreadSafetyCheck 
 // 142EEF1B0  releaseWriteAccess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/base/threadsafetycheck/hknpthreadsafetycheck.cpp:149)
 // global s_enableCriticalSection 1564c1f94 HighGlobal bool (1)
 
-void __thiscall hknpThreadSafetyCheck::releaseWriteAccess(hknpThreadSafetyCheck *this,int param_1)
+void __thiscall hknpThreadSafetyCheck::releaseWriteAccess(hknpThreadSafetyCheck *this,int assertId)
 
 {
   State SVar1;

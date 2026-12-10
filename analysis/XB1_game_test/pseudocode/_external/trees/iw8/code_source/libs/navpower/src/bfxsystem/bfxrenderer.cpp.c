@@ -28,18 +28,19 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 // 1429E3B30  ActivateRenderer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:62)
 
-void __thiscall bfx::RendererSwitcher::ActivateRenderer(RendererSwitcher *this,Renderer *param_1)
+void __thiscall
+bfx::RendererSwitcher::ActivateRenderer(RendererSwitcher *this,Renderer *pRendererToPush)
 
 {
-  RendererSwitcher *pRVar1;
+  RendererSwitcher *val;
   
-  pRVar1 = (RendererSwitcher *)&this->m_pActiveQueuedRenderer;
+  val = (RendererSwitcher *)&this->m_pActiveQueuedRenderer;
   if (this->m_pActiveQueuedRenderer == (Renderer *)0x0) {
-    pRVar1 = this;
+    val = this;
   }
-  Array<bfx::Renderer_*>::push_back(&this->m_rendererStack,&pRVar1->m_pRenderer);
-  this->m_pRenderer = param_1;
-  this->m_pActiveQueuedRenderer = param_1;
+  Array<bfx::Renderer_*>::push_back(&this->m_rendererStack,&val->m_pRenderer);
+  this->m_pRenderer = pRendererToPush;
+  this->m_pActiveQueuedRenderer = pRendererToPush;
   return;
 }
 
@@ -102,7 +103,7 @@ void __thiscall bfx::QueuedRenderer::~QueuedRenderer(QueuedRenderer *this)
 
 void __thiscall
 bfx::QueuedRenderer::DrawLineList
-          (QueuedRenderer *this,LineSegment *param_1,uint param_2,Color *param_3)
+          (QueuedRenderer *this,LineSegment *__formal,uint __formal_2,Color *__formal_3)
 
 {
   return;
@@ -112,7 +113,8 @@ bfx::QueuedRenderer::DrawLineList
 // 1429E92B0  DrawTriList  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:169)
 
 void __thiscall
-bfx::QueuedRenderer::DrawTriList(QueuedRenderer *this,Triangle *param_1,uint param_2,Color *param_3)
+bfx::QueuedRenderer::DrawTriList
+          (QueuedRenderer *this,Triangle *__formal,uint __formal_2,Color *__formal_3)
 
 {
   return;
@@ -121,7 +123,8 @@ bfx::QueuedRenderer::DrawTriList(QueuedRenderer *this,Triangle *param_1,uint par
 
 // 1429E8ED0  DrawString  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:170)
 
-void __thiscall bfx::QueuedRenderer::DrawString(QueuedRenderer *this,Color *param_1,char *param_2)
+void __thiscall
+bfx::QueuedRenderer::DrawString(QueuedRenderer *this,Color *__formal,char *__formal_2)
 
 {
   return;
@@ -131,7 +134,8 @@ void __thiscall bfx::QueuedRenderer::DrawString(QueuedRenderer *this,Color *para
 // 1429E8EC0  DrawString  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:171)
 
 void __thiscall
-bfx::QueuedRenderer::DrawString(QueuedRenderer *this,Color *param_1,Vector3 *param_2,char *param_3)
+bfx::QueuedRenderer::DrawString
+          (QueuedRenderer *this,Color *__formal,Vector3 *__formal_2,char *__formal_3)
 
 {
   return;
@@ -143,47 +147,48 @@ bfx::QueuedRenderer::DrawString(QueuedRenderer *this,Color *param_1,Vector3 *par
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::QDrawStuff::AddPrimLimited(QDrawStuff *this,QDrawData *param_1,bool *param_2,uint param_3)
+bfx::QDrawStuff::AddPrimLimited
+          (QDrawStuff *this,QDrawData *qdrawData,bool *pDraw,uint numPrimsLimit)
 
 {
   int *piVar1;
   MemoryManager *this_00;
-  QDrawData *pQVar2;
-  QueuedRenderer *pQVar3;
-  Array<bfx::QDrawData> *pAVar4;
-  Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *pPVar5;
+  QDrawData *ptr;
+  QueuedRenderer *pQVar2;
+  Array<bfx::QDrawData> *pAVar3;
+  Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *pPVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  Array<bfx::QDrawData> *pAVar8;
-  uint uVar9;
+  Array<bfx::QDrawData> *pAVar7;
+  uint uVar8;
   undefined4 uStack_24;
   
-  pAVar8 = (Array<bfx::QDrawData> *)0x0;
+  pAVar7 = (Array<bfx::QDrawData> *)0x0;
   this->m_recentAddType = PRIM_LIMITED;
-  iVar6 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size;
-  uVar9 = (uint)param_2;
-  if (0 < iVar6) {
-    pPVar5 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data;
-    pAVar4 = pAVar8;
+  iVar5 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size;
+  uVar8 = (uint)pDraw;
+  if (0 < iVar5) {
+    pPVar4 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data;
+    pAVar3 = pAVar7;
     do {
-      iVar7 = (int)pAVar4;
-      if (pPVar5[iVar7].m_first == uVar9) {
-        pAVar8 = pPVar5[iVar7].m_second;
+      iVar6 = (int)pAVar3;
+      if (pPVar4[iVar6].m_first == uVar8) {
+        pAVar7 = pPVar4[iVar6].m_second;
         goto LAB_1429e3cf9;
       }
-      pAVar4 = (Array<bfx::QDrawData> *)(ulonglong)(iVar7 + 1U);
-    } while ((int)(iVar7 + 1U) < iVar6);
+      pAVar3 = (Array<bfx::QDrawData> *)(ulonglong)(iVar6 + 1U);
+    } while ((int)(iVar6 + 1U) < iVar5);
   }
   this_00 = g_pCurInstance->m_pMemoryManager;
   if (this_00->m_debugFlags == 0) {
-    pAVar4 = (Array<bfx::QDrawData> *)
+    pAVar3 = (Array<bfx::QDrawData> *)
              (**(code **)*this_00->m_pCustomAllocator)(this_00->m_pCustomAllocator,0x18);
   }
   else {
-    pAVar4 = MemoryManager::Malloc(this_00,0x18,MEM_DEFAULT,8);
+    pAVar3 = MemoryManager::Malloc(this_00,0x18,MEM_DEFAULT,8);
   }
-  if (pAVar4 == (Array<bfx::QDrawData> *)0x0) {
-    pAVar4 = pAVar8;
+  if (pAVar3 == (Array<bfx::QDrawData> *)0x0) {
+    pAVar3 = pAVar7;
     if (this_00->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -192,52 +197,52 @@ bfx::QDrawStuff::AddPrimLimited(QDrawStuff *this,QDrawData *param_1,bool *param_
     }
   }
   else {
-    pAVar4->m_data = (QDrawData *)0x0;
-    pAVar4->m_size = 0;
-    pAVar4->m_cap = 0;
-    pAVar4->m_flags = 1;
+    pAVar3->m_data = (QDrawData *)0x0;
+    pAVar3->m_size = 0;
+    pAVar3->m_cap = 0;
+    pAVar3->m_flags = 1;
   }
-  iVar6 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size;
-  if (0 < iVar6) {
-    pPVar5 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data;
+  iVar5 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size;
+  if (0 < iVar5) {
+    pPVar4 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data;
     do {
-      iVar7 = (int)pAVar8;
-      if (pPVar5[iVar7].m_first == uVar9) {
-        pPVar5[iVar7].m_second = pAVar4;
+      iVar6 = (int)pAVar7;
+      if (pPVar4[iVar6].m_first == uVar8) {
+        pPVar4[iVar6].m_second = pAVar3;
         goto LAB_1429e3ce6;
       }
-      pAVar8 = (Array<bfx::QDrawData> *)(ulonglong)(iVar7 + 1U);
-    } while ((int)(iVar7 + 1U) < iVar6);
+      pAVar7 = (Array<bfx::QDrawData> *)(ulonglong)(iVar6 + 1U);
+    } while ((int)(iVar6 + 1U) < iVar5);
   }
-  iVar7 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_cap;
-  if (iVar7 == iVar6) {
-    iVar6 = iVar7 * 2;
-    if (iVar7 == 0) {
-      iVar6 = 1;
+  iVar6 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_cap;
+  if (iVar6 == iVar5) {
+    iVar5 = iVar6 * 2;
+    if (iVar6 == 0) {
+      iVar5 = 1;
     }
     Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::expand_cap
-              (&(this->m_bucketOfPrimLimitedQDrawBuckets).m_array,iVar6);
-    iVar6 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size;
+              (&(this->m_bucketOfPrimLimitedQDrawBuckets).m_array,iVar5);
+    iVar5 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size;
   }
-  pPVar5 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data + iVar6;
-  if (pPVar5 != (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0) {
-    *(ulonglong *)pPVar5 = CONCAT44(uStack_24,uVar9);
-    pPVar5->m_second = pAVar4;
+  pPVar4 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data + iVar5;
+  if (pPVar4 != (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0) {
+    *(ulonglong *)pPVar4 = CONCAT44(uStack_24,uVar8);
+    pPVar4->m_second = pAVar3;
   }
   piVar1 = &(this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size;
   *piVar1 = *piVar1 + 1;
 LAB_1429e3ce6:
-  pAVar8 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data
+  pAVar7 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data
            [(longlong)(this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size + -1].m_second;
 LAB_1429e3cf9:
-  Array<bfx::QDrawData>::push_back(pAVar8,param_1);
-  if (param_3 <= (uint)pAVar8->m_size) {
-    pQVar2 = pAVar8->m_data;
-    pQVar3 = pQVar2->m_pRenderer;
-    if (pQVar3 != (QueuedRenderer *)0x0) {
-      (**(code **)(pQVar3->_padding_ + 0x20))(pQVar3,1);
+  Array<bfx::QDrawData>::push_back(pAVar7,qdrawData);
+  if (numPrimsLimit <= (uint)pAVar7->m_size) {
+    ptr = pAVar7->m_data;
+    pQVar2 = ptr->m_pRenderer;
+    if (pQVar2 != (QueuedRenderer *)0x0) {
+      (**(code **)(pQVar2->_padding_ + 0x20))(pQVar2,1);
     }
-    Array<bfx::QDrawData>::erase(pAVar8,pQVar2);
+    Array<bfx::QDrawData>::erase(pAVar7,ptr);
   }
   return;
 }
@@ -248,7 +253,7 @@ LAB_1429e3cf9:
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Renderer_*>::expand_cap(Array<bfx::Renderer_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Renderer_*>::expand_cap(Array<bfx::Renderer_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -257,7 +262,7 @@ void __thiscall bfx::Array<bfx::Renderer_*>::expand_cap(Array<bfx::Renderer_*> *
   int iVar3;
   
   ppRVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppRVar2 = ppRVar1;
@@ -284,7 +289,7 @@ void __thiscall bfx::Array<bfx::Renderer_*>::expand_cap(Array<bfx::Renderer_*> *
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppRVar1;
   return;
 }
@@ -297,7 +302,7 @@ void __thiscall bfx::Array<bfx::Renderer_*>::expand_cap(Array<bfx::Renderer_*> *
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -308,8 +313,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::expand_cap
   int iVar5;
   
   pPVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pPVar4 = pPVar3;
   if (0 < this->m_size) {
@@ -338,7 +343,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar3;
   return;
 }
@@ -349,7 +354,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::expand_cap
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::LineSeg>::expand_cap(Array<bfx::LineSeg> *this,int param_1)
+void __thiscall bfx::Array<bfx::LineSeg>::expand_cap(Array<bfx::LineSeg> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -362,7 +367,7 @@ void __thiscall bfx::Array<bfx::LineSeg>::expand_cap(Array<bfx::LineSeg> *this,i
   int iVar7;
   
   pLVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x18,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x18,
                       (uint)(byte)this->m_flags);
   iVar7 = 0;
   pLVar6 = pLVar4;
@@ -398,7 +403,7 @@ void __thiscall bfx::Array<bfx::LineSeg>::expand_cap(Array<bfx::LineSeg> *this,i
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pLVar4;
   return;
 }
@@ -409,7 +414,7 @@ void __thiscall bfx::Array<bfx::LineSeg>::expand_cap(Array<bfx::LineSeg> *this,i
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::QDrawData>::expand_cap(Array<bfx::QDrawData> *this,int param_1)
+void __thiscall bfx::Array<bfx::QDrawData>::expand_cap(Array<bfx::QDrawData> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -421,7 +426,7 @@ void __thiscall bfx::Array<bfx::QDrawData>::expand_cap(Array<bfx::QDrawData> *th
   int iVar6;
   
   pQVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x18,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x18,
                       (uint)(byte)this->m_flags);
   iVar6 = 0;
   pQVar5 = pQVar3;
@@ -453,7 +458,7 @@ void __thiscall bfx::Array<bfx::QDrawData>::expand_cap(Array<bfx::QDrawData> *th
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pQVar3;
   return;
 }
@@ -464,7 +469,7 @@ void __thiscall bfx::Array<bfx::QDrawData>::expand_cap(Array<bfx::QDrawData> *th
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::QueuedLine>::expand_cap(Array<bfx::QueuedLine> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedLine>::expand_cap(Array<bfx::QueuedLine> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -479,7 +484,7 @@ void __thiscall bfx::Array<bfx::QueuedLine>::expand_cap(Array<bfx::QueuedLine> *
   int iVar9;
   
   pQVar6 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                       (uint)(byte)this->m_flags);
   iVar9 = 0;
   pQVar8 = pQVar6;
@@ -521,7 +526,7 @@ void __thiscall bfx::Array<bfx::QueuedLine>::expand_cap(Array<bfx::QueuedLine> *
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pQVar6;
   return;
 }
@@ -533,65 +538,64 @@ void __thiscall bfx::Array<bfx::QueuedLine>::expand_cap(Array<bfx::QueuedLine> *
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::QueuedString>::expand_cap(Array<bfx::QueuedString> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedString>::expand_cap(Array<bfx::QueuedString> *this,int size)
 
 {
   undefined8 uVar1;
-  void *pvVar2;
-  MemoryManager *pMVar3;
-  QueuedString *pQVar4;
-  undefined8 *puVar5;
-  QueuedString *pQVar6;
-  int iVar7;
+  void *ptr;
+  MemoryManager *pMVar2;
+  QueuedString *pQVar3;
+  undefined8 *puVar4;
+  QueuedString *pQVar5;
+  int iVar6;
   
-  pQVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x18,
+  pQVar3 = MemoryManager::MallocWrapper
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x18,
                       (uint)(byte)this->m_flags);
-  iVar7 = 0;
+  iVar6 = 0;
   if (0 < this->m_size) {
-    pQVar6 = pQVar4;
+    pQVar5 = pQVar3;
     do {
-      if (pQVar6 != (QueuedString *)0x0) {
-        puVar5 = (undefined8 *)((longlong)pQVar6 + (longlong)this->m_data + -(longlong)pQVar4);
-        uVar1 = *puVar5;
-        (pQVar6->m_v0).m_x = (float)(int)uVar1;
-        (pQVar6->m_v0).m_y = (float)(int)((ulonglong)uVar1 >> 0x20);
-        (pQVar6->m_v0).m_z = *(float *)(puVar5 + 1);
-        String::String(&pQVar6->m_string,(String *)(puVar5 + 2));
+      if (pQVar5 != (QueuedString *)0x0) {
+        puVar4 = (undefined8 *)((longlong)pQVar5 + (longlong)this->m_data + -(longlong)pQVar3);
+        uVar1 = *puVar4;
+        (pQVar5->m_v0).m_x = (float)(int)uVar1;
+        (pQVar5->m_v0).m_y = (float)(int)((ulonglong)uVar1 >> 0x20);
+        (pQVar5->m_v0).m_z = *(float *)(puVar4 + 1);
+        String::String(&pQVar5->m_string,(String *)(puVar4 + 2));
       }
-      pvVar2 = *(void **)((longlong)pQVar6 + (longlong)this->m_data + -(longlong)pQVar4 + 0x10);
-      if (pvVar2 != (void *)0x0) {
-        pMVar3 = g_pCurInstance->m_pMemoryManager;
-        if (pMVar3->m_debugFlags == 0) {
-          (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
+      ptr = *(void **)((longlong)pQVar5 + (longlong)this->m_data + -(longlong)pQVar3 + 0x10);
+      if (ptr != (void *)0x0) {
+        pMVar2 = g_pCurInstance->m_pMemoryManager;
+        if (pMVar2->m_debugFlags == 0) {
+          (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar3,pvVar2);
+          MemoryManager::Free(pMVar2,ptr);
         }
       }
-      iVar7 = iVar7 + 1;
-      pQVar6 = pQVar6 + 1;
-    } while (iVar7 < this->m_size);
+      iVar6 = iVar6 + 1;
+      pQVar5 = pQVar5 + 1;
+    } while (iVar6 < this->m_size);
   }
   if (this->m_data != (QueuedString *)0x0) {
     if ((this->m_flags >> 8 & 1) == 0) {
-      pMVar3 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar3->m_debugFlags != 0) {
-        MemoryManager::Free(pMVar3,this->m_data);
-        this->m_cap = param_1;
-        this->m_data = pQVar4;
+      pMVar2 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar2->m_debugFlags != 0) {
+        MemoryManager::Free(pMVar2,this->m_data);
+        this->m_cap = size;
+        this->m_data = pQVar3;
         return;
       }
-      (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
-      this->m_data = pQVar4;
+      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+      this->m_cap = size;
+      this->m_data = pQVar3;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
-  this->m_data = pQVar4;
+  this->m_cap = size;
+  this->m_data = pQVar3;
   return;
 }
 
@@ -601,7 +605,7 @@ bfx::Array<bfx::QueuedString>::expand_cap(Array<bfx::QueuedString> *this,int par
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::QueuedTri>::expand_cap(Array<bfx::QueuedTri> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedTri>::expand_cap(Array<bfx::QueuedTri> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -616,7 +620,7 @@ void __thiscall bfx::Array<bfx::QueuedTri>::expand_cap(Array<bfx::QueuedTri> *th
   int iVar9;
   
   pQVar6 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x34,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x34,
                       (uint)(byte)this->m_flags);
   iVar9 = 0;
   pQVar8 = pQVar6;
@@ -661,7 +665,7 @@ void __thiscall bfx::Array<bfx::QueuedTri>::expand_cap(Array<bfx::QueuedTri> *th
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pQVar6;
   return;
 }
@@ -672,7 +676,7 @@ void __thiscall bfx::Array<bfx::QueuedTri>::expand_cap(Array<bfx::QueuedTri> *th
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Sphere>::expand_cap(Array<bfx::Sphere> *this,int param_1)
+void __thiscall bfx::Array<bfx::Sphere>::expand_cap(Array<bfx::Sphere> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -684,8 +688,8 @@ void __thiscall bfx::Array<bfx::Sphere>::expand_cap(Array<bfx::Sphere> *this,int
   int iVar6;
   
   pSVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar6 = 0;
   pSVar5 = pSVar4;
   if (0 < this->m_size) {
@@ -716,7 +720,7 @@ void __thiscall bfx::Array<bfx::Sphere>::expand_cap(Array<bfx::Sphere> *this,int
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pSVar4;
   return;
 }
@@ -736,10 +740,10 @@ QDrawData * __thiscall bfx::QDrawStuff::GetMostRecent(QDrawStuff *this)
 
 // 1429EC480  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Renderer_*>::shrink(Array<bfx::Renderer_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Renderer_*>::shrink(Array<bfx::Renderer_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -748,40 +752,40 @@ void __thiscall bfx::Array<bfx::Renderer_*>::shrink(Array<bfx::Renderer_*> *this
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EC4A0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::LineSeg>::shrink(Array<bfx::LineSeg> *this,int param_1)
+void __thiscall bfx::Array<bfx::LineSeg>::shrink(Array<bfx::LineSeg> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EC4B0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::QDrawData>::shrink(Array<bfx::QDrawData> *this,int param_1)
+void __thiscall bfx::Array<bfx::QDrawData>::shrink(Array<bfx::QDrawData> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EC4C0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::QueuedLine>::shrink(Array<bfx::QueuedLine> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedLine>::shrink(Array<bfx::QueuedLine> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -790,84 +794,83 @@ void __thiscall bfx::Array<bfx::QueuedLine>::shrink(Array<bfx::QueuedLine> *this
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::QueuedString>::shrink(Array<bfx::QueuedString> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedString>::shrink(Array<bfx::QueuedString> *this,int size)
 
 {
-  void *pvVar1;
+  void *ptr;
   MemoryManager *this_00;
+  longlong lVar1;
   longlong lVar2;
-  longlong lVar3;
   
-  lVar3 = (longlong)(this->m_size + -1);
-  if (param_1 <= lVar3) {
-    lVar2 = lVar3 * 0x18;
-    lVar3 = (lVar3 - param_1) + 1;
+  lVar2 = (longlong)(this->m_size + -1);
+  if (size <= lVar2) {
+    lVar1 = lVar2 * 0x18;
+    lVar2 = (lVar2 - size) + 1;
     do {
-      pvVar1 = *(void **)((longlong)&(this->m_data->m_string).m_data + lVar2);
-      if (pvVar1 != (void *)0x0) {
+      ptr = *(void **)((longlong)&(this->m_data->m_string).m_data + lVar1);
+      if (ptr != (void *)0x0) {
         this_00 = g_pCurInstance->m_pMemoryManager;
         if (this_00->m_debugFlags == 0) {
           (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(this_00,pvVar1);
+          MemoryManager::Free(this_00,ptr);
         }
       }
-      lVar2 = lVar2 + -0x18;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
-    this->m_size = param_1;
+      lVar1 = lVar1 + -0x18;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    this->m_size = size;
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EC590  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::QueuedTri>::shrink(Array<bfx::QueuedTri> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedTri>::shrink(Array<bfx::QueuedTri> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EC5A0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Sphere>::shrink(Array<bfx::Sphere> *this,int param_1)
+void __thiscall bfx::Array<bfx::Sphere>::shrink(Array<bfx::Sphere> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EC5B0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Vec3>::shrink(Array<bfx::Vec3> *this,int param_1)
+void __thiscall bfx::Array<bfx::Vec3>::shrink(Array<bfx::Vec3> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EB3E0  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
-void __thiscall bfx::Array<bfx::Renderer_*>::erase(Array<bfx::Renderer_*> *this,Renderer **param_1)
+void __thiscall bfx::Array<bfx::Renderer_*>::erase(Array<bfx::Renderer_*> *this,Renderer **ptr)
 
 {
   longlong lVar1;
   Renderer **ppRVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppRVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppRVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppRVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppRVar2 = *ptr;
       ppRVar2 = ppRVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -880,20 +883,20 @@ void __thiscall bfx::Array<bfx::Renderer_*>::erase(Array<bfx::Renderer_*> *this,
 
 // 1429EB450  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
-void __thiscall bfx::Array<bfx::QDrawData>::erase(Array<bfx::QDrawData> *this,QDrawData *param_1)
+void __thiscall bfx::Array<bfx::QDrawData>::erase(Array<bfx::QDrawData> *this,QDrawData *ptr)
 
 {
   ulonglong uVar1;
   QDrawData *pQVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    uVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1))
-            / 0x18) * 3 + 3 & 0x1fffffffffffffff;
-    pQVar2 = param_1 + 1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    uVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr)) /
+            0x18) * 3 + 3 & 0x1fffffffffffffff;
+    pQVar2 = ptr + 1;
     for (; uVar1 != 0; uVar1 = uVar1 - 1) {
-      param_1->m_pRenderer = pQVar2->m_pRenderer;
+      ptr->m_pRenderer = pQVar2->m_pRenderer;
       pQVar2 = (QDrawData *)&pQVar2->m_pDraw;
-      param_1 = (QDrawData *)&param_1->m_pDraw;
+      ptr = (QDrawData *)&ptr->m_pDraw;
     }
     this->m_size = this->m_size + -1;
     return;
@@ -907,11 +910,11 @@ void __thiscall bfx::Array<bfx::QDrawData>::erase(Array<bfx::QDrawData> *this,QD
 
 prim_limited_cursor * __thiscall
 bfx::QDrawStuff::prim_limited_cursor::prim_limited_cursor
-          (prim_limited_cursor *this,QDrawStuff *param_1)
+          (prim_limited_cursor *this,QDrawStuff *collection)
 
 {
-  this->m_pCollection = param_1;
-  (this->m_outerCC).m_cc.m_pArray = &(param_1->m_bucketOfPrimLimitedQDrawBuckets).m_array;
+  this->m_pCollection = collection;
+  (this->m_outerCC).m_cc.m_pArray = &(collection->m_bucketOfPrimLimitedQDrawBuckets).m_array;
   (this->m_outerCC).m_cc.m_i = 0;
   this->m_innerLoopIndex = 0;
   return this;
@@ -920,16 +923,16 @@ bfx::QDrawStuff::prim_limited_cursor::prim_limited_cursor
 
 // 1429E3110  cursor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:399)
 
-cursor * __thiscall bfx::QDrawStuff::cursor::cursor(cursor *this,QDrawStuff *param_1)
+cursor * __thiscall bfx::QDrawStuff::cursor::cursor(cursor *this,QDrawStuff *collection)
 
 {
-  this->m_pCollection = param_1;
-  (this->m_regularCC).m_pCollection = param_1;
-  (this->m_regularCC).m_cc.m_pArray = &param_1->m_qdrawBuckets;
+  this->m_pCollection = collection;
+  (this->m_regularCC).m_pCollection = collection;
+  (this->m_regularCC).m_cc.m_pArray = &collection->m_qdrawBuckets;
   (this->m_regularCC).m_cc.m_i = 0;
-  (this->m_primLimitedCC).m_pCollection = param_1;
+  (this->m_primLimitedCC).m_pCollection = collection;
   (this->m_primLimitedCC).m_outerCC.m_cc.m_pArray =
-       &(param_1->m_bucketOfPrimLimitedQDrawBuckets).m_array;
+       &(collection->m_bucketOfPrimLimitedQDrawBuckets).m_array;
   (this->m_primLimitedCC).m_outerCC.m_cc.m_i = 0;
   (this->m_primLimitedCC).m_innerLoopIndex = 0;
   if ((this->m_pCollection->m_qdrawBuckets).m_size != 0) {
@@ -955,26 +958,26 @@ void __thiscall bfx::QDrawStuff::Clear(QDrawStuff *this)
   uint uVar1;
   QueuedRenderer *pQVar2;
   MemoryManager *pMVar3;
-  Array<bfx::QDrawData> *pAVar4;
-  Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *pPVar5;
+  Array<bfx::QDrawData> *ptr;
+  Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *ptr_00;
+  int iVar4;
+  QDrawData *pQVar5;
   int iVar6;
-  QDrawData *pQVar7;
-  int iVar8;
   
-  iVar8 = 0;
-  iVar6 = iVar8;
+  iVar6 = 0;
+  iVar4 = iVar6;
   if (0 < (this->m_qdrawBuckets).m_size) {
     do {
-      pQVar2 = (this->m_qdrawBuckets).m_data[iVar6].m_pRenderer;
+      pQVar2 = (this->m_qdrawBuckets).m_data[iVar4].m_pRenderer;
       if (pQVar2 != (QueuedRenderer *)0x0) {
         (**(code **)(pQVar2->_padding_ + 0x20))(pQVar2,1);
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < (this->m_qdrawBuckets).m_size);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (this->m_qdrawBuckets).m_size);
   }
   (this->m_qdrawBuckets).m_size = 0;
-  pQVar7 = (this->m_qdrawBuckets).m_data;
-  if (pQVar7 != (QDrawData *)0x0) {
+  pQVar5 = (this->m_qdrawBuckets).m_data;
+  if (pQVar5 != (QDrawData *)0x0) {
     uVar1 = (this->m_qdrawBuckets).m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       pMVar3 = g_pCurInstance->m_pMemoryManager;
@@ -982,7 +985,7 @@ void __thiscall bfx::QDrawStuff::Clear(QDrawStuff *this)
         (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar3,pQVar7);
+        MemoryManager::Free(pMVar3,pQVar5);
       }
     }
     else {
@@ -993,52 +996,52 @@ void __thiscall bfx::QDrawStuff::Clear(QDrawStuff *this)
   (this->m_qdrawBuckets).m_cap = 0;
   if (0 < (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size) {
     do {
-      pAVar4 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data[iVar8].m_second;
-      pQVar7 = pAVar4->m_data;
-      if (pQVar7 != pQVar7 + pAVar4->m_size) {
+      ptr = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data[iVar6].m_second;
+      pQVar5 = ptr->m_data;
+      if (pQVar5 != pQVar5 + ptr->m_size) {
         do {
-          pQVar2 = pQVar7->m_pRenderer;
+          pQVar2 = pQVar5->m_pRenderer;
           if (pQVar2 != (QueuedRenderer *)0x0) {
             (**(code **)(pQVar2->_padding_ + 0x20))(pQVar2,1);
           }
-          pQVar7 = pQVar7 + 1;
-        } while (pQVar7 != pAVar4->m_data + pAVar4->m_size);
+          pQVar5 = pQVar5 + 1;
+        } while (pQVar5 != ptr->m_data + ptr->m_size);
       }
-      pAVar4->m_size = 0;
-      if (pAVar4->m_data != (QDrawData *)0x0) {
-        if ((pAVar4->m_flags >> 8 & 1) == 0) {
+      ptr->m_size = 0;
+      if (ptr->m_data != (QDrawData *)0x0) {
+        if ((ptr->m_flags >> 8 & 1) == 0) {
           pMVar3 = g_pCurInstance->m_pMemoryManager;
           if (pMVar3->m_debugFlags == 0) {
             (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
           }
           else {
-            MemoryManager::Free(pMVar3,pAVar4->m_data);
+            MemoryManager::Free(pMVar3,ptr->m_data);
           }
         }
         else {
-          pAVar4->m_flags = pAVar4->m_flags & 0xfffffeff;
+          ptr->m_flags = ptr->m_flags & 0xfffffeff;
         }
-        pAVar4->m_data = (QDrawData *)0x0;
+        ptr->m_data = (QDrawData *)0x0;
       }
-      pAVar4->m_cap = 0;
+      ptr->m_cap = 0;
       pMVar3 = g_pCurInstance->m_pMemoryManager;
       if (pMVar3->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar3,pAVar4);
+        MemoryManager::Free(pMVar3,ptr);
       }
-      iVar8 = iVar8 + 1;
-    } while (iVar8 < (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size);
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size);
   }
-  pPVar5 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data;
+  ptr_00 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data;
   (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_size = 0;
-  if (pPVar5 != (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0) {
+  if (ptr_00 != (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0) {
     uVar1 = (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       pMVar3 = g_pCurInstance->m_pMemoryManager;
       if (pMVar3->m_debugFlags != 0) {
-        MemoryManager::Free(pMVar3,pPVar5);
+        MemoryManager::Free(pMVar3,ptr_00);
         (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_cap = 0;
         (this->m_bucketOfPrimLimitedQDrawBuckets).m_array.m_data =
              (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0;
@@ -1305,14 +1308,14 @@ RendererManager * __cdecl bfx::CreateRendererManager(void)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::DestroyRendererManager(RendererManager *param_1)
+void __cdecl bfx::DestroyRendererManager(RendererManager *pRendererManager)
 
 {
   PrimsToDrawThisFrame *this;
   MemoryManager *pMVar1;
   
-  if (param_1 != (RendererManager *)0x0) {
-    this = param_1->m_pPrimsToDrawThisFrame;
+  if (pRendererManager != (RendererManager *)0x0) {
+    this = pRendererManager->m_pPrimsToDrawThisFrame;
     if (this != (PrimsToDrawThisFrame *)0x0) {
       Array<bfx::QueuedString>::~Array<bfx::QueuedString>(&this->m_deferredStrings);
       Array<bfx::QueuedTri>::~Array<bfx::QueuedTri>(&this->m_deferredTris);
@@ -1327,12 +1330,13 @@ void __cdecl bfx::DestroyRendererManager(RendererManager *param_1)
         MemoryManager::Free(pMVar1,this);
       }
     }
-    param_1->m_pPrimsToDrawThisFrame = (PrimsToDrawThisFrame *)0x0;
+    pRendererManager->m_pPrimsToDrawThisFrame = (PrimsToDrawThisFrame *)0x0;
     Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::
     ~Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>
-              (&(param_1->m_qdrawStuff).m_bucketOfPrimLimitedQDrawBuckets.m_array);
-    Array<bfx::QDrawData>::~Array<bfx::QDrawData>(&(param_1->m_qdrawStuff).m_qdrawBuckets);
-    Array<bfx::Renderer_*>::~Array<bfx::Renderer_*>(&(param_1->m_switcher).m_rendererStack);
+              (&(pRendererManager->m_qdrawStuff).m_bucketOfPrimLimitedQDrawBuckets.m_array);
+    Array<bfx::QDrawData>::~Array<bfx::QDrawData>(&(pRendererManager->m_qdrawStuff).m_qdrawBuckets);
+    Array<bfx::Renderer_*>::~Array<bfx::Renderer_*>(&(pRendererManager->m_switcher).m_rendererStack)
+    ;
     pMVar1 = g_pCurInstance->m_pMemoryManager;
     if (pMVar1->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x0001429e4881. Too many branches */
@@ -1340,7 +1344,7 @@ void __cdecl bfx::DestroyRendererManager(RendererManager *param_1)
       (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(pMVar1,param_1);
+    MemoryManager::Free(pMVar1,pRendererManager);
   }
   return;
 }
@@ -1670,13 +1674,13 @@ void __cdecl bfx::BeginScene(void)
 
 // 1429E2BC0  Max<int>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.h:478)
 
-int __cdecl bfx::Max<int>(int param_1,int param_2)
+int __cdecl bfx::Max<int>(int a,int b)
 
 {
-  if (param_2 < param_1) {
-    param_2 = param_1;
+  if (b < a) {
+    b = a;
   }
-  return param_2;
+  return b;
 }
 
 
@@ -1694,7 +1698,7 @@ void __cdecl bfx::EndScene(void)
 
 // 1429E41F0  CalcCosSin  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:486)
 
-void __cdecl bfx::CalcCosSin(float *param_1,float *param_2,int param_3)
+void __cdecl bfx::CalcCosSin(float *pCosVals,float *pSinVals,int numVals)
 
 {
   undefined4 uVar1;
@@ -1708,33 +1712,33 @@ void __cdecl bfx::CalcCosSin(float *param_1,float *param_2,int param_3)
   uVar2 = 0;
   uVar3 = 0;
   fVar7 = 6.2831855;
-  if (0 < param_3) {
-    pfVar4 = param_2;
+  if (0 < numVals) {
+    pfVar4 = pSinVals;
     do {
       if ((uVar3 & 1) == 0) {
-        auVar6 = ZEXT464((uint)(((float)(int)uVar3 * fVar7) / (float)param_3));
+        auVar6 = ZEXT464((uint)(((float)(int)uVar3 * fVar7) / (float)numVals));
         __libm_sse2_sincosf_();
         uVar1 = vextractps_avx(auVar6._0_16_,1);
-        *(undefined4 *)(((longlong)param_1 - (longlong)param_2) + (longlong)pfVar4) = uVar1;
+        *(undefined4 *)(((longlong)pCosVals - (longlong)pSinVals) + (longlong)pfVar4) = uVar1;
         *pfVar4 = auVar6._0_4_;
       }
       uVar3 = uVar3 + 1;
       pfVar4 = pfVar4 + 1;
-    } while ((int)uVar3 < param_3);
+    } while ((int)uVar3 < numVals);
   }
-  if (0 < param_3) {
-    lVar5 = (longlong)param_1 - (longlong)param_2;
+  if (0 < numVals) {
+    lVar5 = (longlong)pCosVals - (longlong)pSinVals;
     do {
       if ((uVar2 & 1) != 0) {
-        auVar6 = ZEXT464((uint)(((float)(int)uVar2 * fVar7) / (float)param_3));
+        auVar6 = ZEXT464((uint)(((float)(int)uVar2 * fVar7) / (float)numVals));
         __libm_sse2_sincosf_();
         uVar1 = vextractps_avx(auVar6._0_16_,1);
-        *(undefined4 *)((longlong)param_2 + lVar5) = uVar1;
-        *param_2 = auVar6._0_4_;
+        *(undefined4 *)((longlong)pSinVals + lVar5) = uVar1;
+        *pSinVals = auVar6._0_4_;
       }
       uVar2 = uVar2 + 1;
-      param_2 = param_2 + 1;
-    } while ((int)uVar2 < param_3);
+      pSinVals = pSinVals + 1;
+    } while ((int)uVar2 < numVals);
   }
   return;
 }
@@ -1746,7 +1750,7 @@ void __cdecl bfx::CalcCosSin(float *param_1,float *param_2,int param_3)
 // ptradd PTRSUB 1564a4080 8 1
 
 QueuedRenderer * __thiscall
-bfx::QueuedRenderer::QueuedRenderer(QueuedRenderer *this,Array<bfx::Sphere> *param_1)
+bfx::QueuedRenderer::QueuedRenderer(QueuedRenderer *this,Array<bfx::Sphere> *pSpheres)
 
 {
   Array<bfx::Sphere> *pAVar1;
@@ -1778,8 +1782,8 @@ bfx::QueuedRenderer::QueuedRenderer(QueuedRenderer *this,Array<bfx::Sphere> *par
   (this->m_queuedStrings).m_size = 0;
   (this->m_queuedStrings).m_cap = 0;
   (this->m_queuedStrings).m_flags = 1;
-  if (param_1 != (Array<bfx::Sphere> *)0x0) {
-    bVar12 = param_1->m_size != 0;
+  if (pSpheres != (Array<bfx::Sphere> *)0x0) {
+    bVar12 = pSpheres->m_size != 0;
   }
   this->m_onlyDrawInsideSpheres = bVar12;
   pAVar1 = &this->m_spheres;
@@ -1787,8 +1791,8 @@ bfx::QueuedRenderer::QueuedRenderer(QueuedRenderer *this,Array<bfx::Sphere> *par
   (this->m_spheres).m_size = 0;
   (this->m_spheres).m_cap = 0;
   (this->m_spheres).m_flags = 1;
-  if ((param_1 != (Array<bfx::Sphere> *)0x0) && (param_1 != pAVar1)) {
-    iVar11 = param_1->m_size;
+  if ((pSpheres != (Array<bfx::Sphere> *)0x0) && (pSpheres != pAVar1)) {
+    iVar11 = pSpheres->m_size;
     if (0 < iVar11) {
       pSVar5 = MemoryManager::MallocWrapper
                          (g_pCurInstance->m_pMemoryManager,(longlong)iVar11 << 4,MEM_DEBUG);
@@ -1827,7 +1831,7 @@ bfx::QueuedRenderer::QueuedRenderer(QueuedRenderer *this,Array<bfx::Sphere> *par
       }
       pAVar1->m_data = pSVar5;
       (this->m_spheres).m_cap = iVar11;
-      iVar11 = param_1->m_size;
+      iVar11 = pSpheres->m_size;
     }
     (this->m_spheres).m_size = iVar11;
     uVar9 = uVar7;
@@ -1835,7 +1839,7 @@ bfx::QueuedRenderer::QueuedRenderer(QueuedRenderer *this,Array<bfx::Sphere> *par
       do {
         puVar10 = (undefined8 *)((longlong)&(pAVar1->m_data->m_pos).m_x + uVar7);
         if (puVar10 != (undefined8 *)0x0) {
-          puVar2 = (undefined8 *)((longlong)&(param_1->m_data->m_pos).m_x + uVar7);
+          puVar2 = (undefined8 *)((longlong)&(pSpheres->m_data->m_pos).m_x + uVar7);
           uVar3 = puVar2[1];
           *puVar10 = *puVar2;
           puVar10[1] = uVar3;
@@ -1854,7 +1858,7 @@ bfx::QueuedRenderer::QueuedRenderer(QueuedRenderer *this,Array<bfx::Sphere> *par
 
 void __thiscall
 bfx::QueuedRenderer::RedirectLineListToQDraw
-          (QueuedRenderer *this,Space *param_1,Vec3 *param_2,int param_3,Color *param_4)
+          (QueuedRenderer *this,Space *pSpace,Vec3 *pVerts,int numVerts,Color *color)
 
 {
   int *piVar1;
@@ -1867,9 +1871,9 @@ bfx::QueuedRenderer::RedirectLineListToQDraw
   Vec3 *pVVar8;
   int iVar9;
   ulonglong uVar10;
-  Sphere *pSVar11;
+  Sphere *sphere;
+  undefined1 auVar11 [64];
   undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
   Vec3 local_90;
   Vec3 local_84;
   undefined8 local_78;
@@ -1880,26 +1884,26 @@ bfx::QueuedRenderer::RedirectLineListToQDraw
   undefined8 uStack_60;
   undefined8 uStack_58;
   
-  uVar7 = param_3 / 2;
+  uVar7 = numVerts / 2;
   if (0 < (int)uVar7) {
     if (this->m_onlyDrawInsideSpheres == false) {
       uVar10 = (ulonglong)uVar7;
       do {
-        pVVar8 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_90,param_2 + 1);
+        pVVar8 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_90,pVerts + 1);
         fVar3 = pVVar8->m_z;
-        auVar13 = ZEXT464((uint)pVVar8->m_x);
-        auVar12 = ZEXT464((uint)pVVar8->m_y);
-        pVVar8 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_84,param_2);
+        auVar12 = ZEXT464((uint)pVVar8->m_x);
+        auVar11 = ZEXT464((uint)pVVar8->m_y);
+        pVVar8 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_84,pVerts);
         iVar9 = (this->m_queuedLines).m_cap;
         fStack_70 = pVVar8->m_z;
-        auVar5 = vunpcklps_avx(auVar13._0_16_,auVar12._0_16_);
+        auVar5 = vunpcklps_avx(auVar12._0_16_,auVar11._0_16_);
         iVar4 = (this->m_queuedLines).m_size;
         uStack_6c = auVar5._0_4_;
         uStack_68 = auVar5._4_4_;
-        uStack_60._0_4_ = param_4->m_r;
-        uStack_60._4_4_ = param_4->m_g;
-        uStack_58._0_4_ = param_4->m_b;
-        uStack_58._4_4_ = param_4->m_a;
+        uStack_60._0_4_ = color->m_r;
+        uStack_60._4_4_ = color->m_g;
+        uStack_58._0_4_ = color->m_b;
+        uStack_58._4_4_ = color->m_a;
         auVar5 = vunpcklps_avx(ZEXT416((uint)pVVar8->m_x),ZEXT416((uint)pVVar8->m_y));
         local_78 = auVar5._0_8_;
         fStack_64 = fVar3;
@@ -1927,33 +1931,33 @@ bfx::QueuedRenderer::RedirectLineListToQDraw
         }
         piVar1 = &(this->m_queuedLines).m_size;
         *piVar1 = *piVar1 + 1;
-        param_2 = param_2 + 2;
+        pVerts = pVerts + 2;
         uVar10 = uVar10 - 1;
       } while (uVar10 != 0);
     }
     else {
       uVar10 = (ulonglong)uVar7;
       do {
-        pSVar11 = (this->m_spheres).m_data;
-        if (pSVar11 != pSVar11 + (this->m_spheres).m_size) {
+        sphere = (this->m_spheres).m_data;
+        if (sphere != sphere + (this->m_spheres).m_size) {
           do {
-            bVar6 = LineSegIntersectsSphere(param_2,param_2 + 1,pSVar11);
+            bVar6 = LineSegIntersectsSphere(pVerts,pVerts + 1,sphere);
             if (bVar6) {
-              pVVar8 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_84,param_2 + 1);
+              pVVar8 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_84,pVerts + 1);
               fVar3 = pVVar8->m_z;
-              auVar13 = ZEXT464((uint)pVVar8->m_x);
-              auVar12 = ZEXT464((uint)pVVar8->m_y);
-              pVVar8 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_90,param_2);
+              auVar12 = ZEXT464((uint)pVVar8->m_x);
+              auVar11 = ZEXT464((uint)pVVar8->m_y);
+              pVVar8 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_90,pVerts);
               iVar9 = (this->m_queuedLines).m_cap;
               fStack_70 = pVVar8->m_z;
-              auVar5 = vunpcklps_avx(auVar13._0_16_,auVar12._0_16_);
+              auVar5 = vunpcklps_avx(auVar12._0_16_,auVar11._0_16_);
               uStack_6c = auVar5._0_4_;
               uStack_68 = auVar5._4_4_;
               auVar5 = vunpcklps_avx(ZEXT416((uint)pVVar8->m_x),ZEXT416((uint)pVVar8->m_y));
-              uStack_60._0_4_ = param_4->m_r;
-              uStack_60._4_4_ = param_4->m_g;
-              uStack_58._0_4_ = param_4->m_b;
-              uStack_58._4_4_ = param_4->m_a;
+              uStack_60._0_4_ = color->m_r;
+              uStack_60._4_4_ = color->m_g;
+              uStack_58._0_4_ = color->m_b;
+              uStack_58._4_4_ = color->m_a;
               iVar4 = (this->m_queuedLines).m_size;
               local_78 = auVar5._0_8_;
               fStack_64 = fVar3;
@@ -1983,10 +1987,10 @@ bfx::QueuedRenderer::RedirectLineListToQDraw
               *piVar1 = *piVar1 + 1;
               break;
             }
-            pSVar11 = pSVar11 + 1;
-          } while (pSVar11 != (this->m_spheres).m_data + (this->m_spheres).m_size);
+            sphere = sphere + 1;
+          } while (sphere != (this->m_spheres).m_data + (this->m_spheres).m_size);
         }
-        param_2 = param_2 + 2;
+        pVerts = pVerts + 2;
         uVar10 = uVar10 - 1;
       } while (uVar10 != 0);
     }
@@ -1997,40 +2001,40 @@ bfx::QueuedRenderer::RedirectLineListToQDraw
 
 // 1429EC3E0  resize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:547)
 
-void __thiscall bfx::Array<bfx::QueuedLine>::resize(Array<bfx::QueuedLine> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedLine>::resize(Array<bfx::QueuedLine> *this,int size)
 
 {
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
-      expand_cap(this,param_1);
-      this->m_size = param_1;
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
+      expand_cap(this,size);
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EC430  resize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:547)
 
-void __thiscall bfx::Array<bfx::QueuedTri>::resize(Array<bfx::QueuedTri> *this,int param_1)
+void __thiscall bfx::Array<bfx::QueuedTri>::resize(Array<bfx::QueuedTri> *this,int size)
 
 {
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
-      expand_cap(this,param_1);
-      this->m_size = param_1;
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
+      expand_cap(this,size);
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -2039,8 +2043,7 @@ void __thiscall bfx::Array<bfx::QueuedTri>::resize(Array<bfx::QueuedTri> *this,i
 
 void __thiscall
 bfx::QueuedRenderer::RedirectTriListToQDraw
-          (QueuedRenderer *this,Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,
-          Color *param_5)
+          (QueuedRenderer *this,Space *pSpace,Vec3 *v0,Vec3 *v1,Vec3 *v2,Color *color)
 
 {
   int *piVar1;
@@ -2059,40 +2062,40 @@ bfx::QueuedRenderer::RedirectTriListToQDraw
   Vec3 *pVVar14;
   QueuedTri *pQVar15;
   int iVar16;
-  Sphere *pSVar17;
+  Sphere *sphere;
+  undefined1 auVar17 [64];
   undefined1 auVar18 [64];
   undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
   Vec3 local_c8;
   Vec3 local_b8;
   Vec3 local_a8;
   QueuedTri local_98 [2];
   
   if (this->m_onlyDrawInsideSpheres == false) {
-    pVVar14 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_a8,param_2);
+    pVVar14 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_a8,v0);
     local_c8.m_z = pVVar14->m_z;
-    auVar21 = ZEXT464((uint)pVVar14->m_x);
-    auVar20 = ZEXT464((uint)pVVar14->m_y);
-    pVVar14 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_a8,param_3);
+    auVar20 = ZEXT464((uint)pVVar14->m_x);
+    auVar19 = ZEXT464((uint)pVVar14->m_y);
+    pVVar14 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_a8,v1);
     local_b8.m_z = pVVar14->m_z;
-    auVar19 = ZEXT464((uint)pVVar14->m_x);
-    auVar18 = ZEXT464((uint)pVVar14->m_y);
-    pVVar14 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_a8,param_4);
-    auVar3 = vunpcklps_avx(auVar21._0_16_,auVar20._0_16_);
+    auVar18 = ZEXT464((uint)pVVar14->m_x);
+    auVar17 = ZEXT464((uint)pVVar14->m_y);
+    pVVar14 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_a8,v2);
+    auVar3 = vunpcklps_avx(auVar20._0_16_,auVar19._0_16_);
     local_a8.m_z = pVVar14->m_z;
     local_98[0].m_v0.m_z = local_c8.m_z;
-    auVar4 = vunpcklps_avx(auVar19._0_16_,auVar18._0_16_);
+    auVar4 = vunpcklps_avx(auVar18._0_16_,auVar17._0_16_);
     local_98[0].m_v1.m_z = local_b8.m_z;
     local_98[0].m_v1.m_x = auVar4._0_4_;
     local_98[0].m_v1.m_y = auVar4._4_4_;
     auVar4 = vunpcklps_avx(ZEXT416((uint)pVVar14->m_x),ZEXT416((uint)pVVar14->m_y));
     local_98[0].m_v2._0_8_ = auVar4._0_8_;
     local_98[0].m_v0._0_8_ = auVar3._0_8_;
-    uVar5 = param_5->m_r;
-    uVar6 = param_5->m_g;
-    uVar7 = param_5->m_b;
-    uVar8 = param_5->m_a;
+    uVar5 = color->m_r;
+    uVar6 = color->m_g;
+    uVar7 = color->m_b;
+    uVar8 = color->m_a;
     local_98[0].m_v2.m_z = local_a8.m_z;
     local_98[0].m_color.m_r = (float)uVar5;
     local_98[0].m_color.m_g = (float)uVar6;
@@ -2101,35 +2104,35 @@ bfx::QueuedRenderer::RedirectTriListToQDraw
     Array<bfx::QueuedTri>::push_back(&this->m_queuedTris,local_98);
   }
   else {
-    pSVar17 = (this->m_spheres).m_data;
-    if (pSVar17 != pSVar17 + (this->m_spheres).m_size) {
+    sphere = (this->m_spheres).m_data;
+    if (sphere != sphere + (this->m_spheres).m_size) {
       do {
-        bVar13 = TriIntersectsSphere(param_2,param_3,param_4,pSVar17);
+        bVar13 = TriIntersectsSphere(v0,v1,v2,sphere);
         if (bVar13) {
-          pVVar14 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_a8,param_2);
+          pVVar14 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_a8,v0);
           local_a8.m_z = pVVar14->m_z;
-          auVar21 = ZEXT464((uint)pVVar14->m_x);
-          auVar20 = ZEXT464((uint)pVVar14->m_y);
-          pVVar14 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_b8,param_3);
+          auVar20 = ZEXT464((uint)pVVar14->m_x);
+          auVar19 = ZEXT464((uint)pVVar14->m_y);
+          pVVar14 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_b8,v1);
           local_b8.m_z = pVVar14->m_z;
-          auVar19 = ZEXT464((uint)pVVar14->m_x);
-          auVar18 = ZEXT464((uint)pVVar14->m_y);
-          pVVar14 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_c8,param_4);
+          auVar18 = ZEXT464((uint)pVVar14->m_x);
+          auVar17 = ZEXT464((uint)pVVar14->m_y);
+          pVVar14 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_c8,v2);
           iVar16 = (this->m_queuedTris).m_cap;
           local_c8.m_z = pVVar14->m_z;
           local_98[0].m_v0.m_z = local_a8.m_z;
-          auVar3 = vunpcklps_avx(auVar21._0_16_,auVar20._0_16_);
+          auVar3 = vunpcklps_avx(auVar20._0_16_,auVar19._0_16_);
           local_98[0].m_v1.m_z = local_b8.m_z;
           local_98[0].m_v0._0_8_ = auVar3._0_8_;
-          auVar3 = vunpcklps_avx(auVar19._0_16_,auVar18._0_16_);
+          auVar3 = vunpcklps_avx(auVar18._0_16_,auVar17._0_16_);
           local_98[0].m_v1.m_x = auVar3._0_4_;
           local_98[0].m_v1.m_y = auVar3._4_4_;
           auVar3 = vunpcklps_avx(ZEXT416((uint)pVVar14->m_x),ZEXT416((uint)pVVar14->m_y));
           local_98[0].m_v2._0_8_ = auVar3._0_8_;
-          uVar9 = param_5->m_r;
-          uVar10 = param_5->m_g;
-          uVar11 = param_5->m_b;
-          uVar12 = param_5->m_a;
+          uVar9 = color->m_r;
+          uVar10 = color->m_g;
+          uVar11 = color->m_b;
+          uVar12 = color->m_a;
           iVar2 = (this->m_queuedTris).m_size;
           local_98[0].m_v2.m_z = local_c8.m_z;
           local_98[0].m_color.m_r = (float)uVar9;
@@ -2166,8 +2169,8 @@ bfx::QueuedRenderer::RedirectTriListToQDraw
           *piVar1 = *piVar1 + 1;
           return;
         }
-        pSVar17 = pSVar17 + 1;
-      } while (pSVar17 != (this->m_spheres).m_data + (this->m_spheres).m_size);
+        sphere = sphere + 1;
+      } while (sphere != (this->m_spheres).m_data + (this->m_spheres).m_size);
     }
   }
   return;
@@ -2176,22 +2179,21 @@ bfx::QueuedRenderer::RedirectTriListToQDraw
 
 // 1429EBD80  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<bfx::Renderer_*>::push_back(Array<bfx::Renderer_*> *this,Renderer **param_1)
+void __thiscall bfx::Array<bfx::Renderer_*>::push_back(Array<bfx::Renderer_*> *this,Renderer **val)
 
 {
   int iVar1;
   Renderer *pRVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pRVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pRVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (Renderer **)0x0) {
       this->m_data[this->m_size] = pRVar2;
     }
@@ -2199,7 +2201,7 @@ bfx::Array<bfx::Renderer_*>::push_back(Array<bfx::Renderer_*> *this,Renderer **p
     return;
   }
   if (this->m_data + this->m_size != (Renderer **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2211,7 +2213,7 @@ bfx::Array<bfx::Renderer_*>::push_back(Array<bfx::Renderer_*> *this,Renderer **p
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_> *this,
-          Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *param_1)
+          Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *val)
 
 {
   int iVar1;
@@ -2219,18 +2221,18 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::push_back
   uint uVar3;
   undefined4 uVar4;
   Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *pPVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    uVar3 = param_1->m_first;
-    uVar4 = *(undefined4 *)&param_1->field_0x4;
-    pAVar2 = param_1->m_second;
-    iVar6 = iVar1 * 2;
+    uVar3 = val->m_first;
+    uVar4 = *(undefined4 *)&val->field_0x4;
+    pAVar2 = val->m_second;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0) {
       pPVar5->m_first = uVar3;
@@ -2243,9 +2245,9 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::push_back
   else {
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0) {
-      uVar4 = *(undefined4 *)&param_1->field_0x4;
-      pAVar2 = param_1->m_second;
-      pPVar5->m_first = param_1->m_first;
+      uVar4 = *(undefined4 *)&val->field_0x4;
+      pAVar2 = val->m_second;
+      pPVar5->m_first = val->m_first;
       *(undefined4 *)&pPVar5->field_0x4 = uVar4;
       pPVar5->m_second = pAVar2;
     }
@@ -2257,8 +2259,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*>_>::push_back
 
 // 1429EBEA0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<bfx::QDrawData>::push_back(Array<bfx::QDrawData> *this,QDrawData *param_1)
+void __thiscall bfx::Array<bfx::QDrawData>::push_back(Array<bfx::QDrawData> *this,QDrawData *val)
 
 {
   QDrawData *pQVar1;
@@ -2267,19 +2268,19 @@ bfx::Array<bfx::QDrawData>::push_back(Array<bfx::QDrawData> *this,QDrawData *par
   bool *pbVar4;
   uint uVar5;
   undefined4 uVar6;
-  int iVar7;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    pQVar3 = param_1->m_pRenderer;
-    pbVar4 = param_1->m_pDraw;
-    uVar5 = param_1->m_drawLayerMask;
-    uVar6 = *(undefined4 *)&param_1->field_0x14;
-    iVar7 = iVar2 * 2;
+    pQVar3 = val->m_pRenderer;
+    pbVar4 = val->m_pDraw;
+    uVar5 = val->m_drawLayerMask;
+    uVar6 = *(undefined4 *)&val->field_0x14;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar7 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar7);
+    expand_cap(this,size);
     pQVar1 = this->m_data + this->m_size;
     if (pQVar1 != (QDrawData *)0x0) {
       pQVar1->m_pRenderer = pQVar3;
@@ -2293,11 +2294,11 @@ bfx::Array<bfx::QDrawData>::push_back(Array<bfx::QDrawData> *this,QDrawData *par
   else {
     pQVar1 = this->m_data + this->m_size;
     if (pQVar1 != (QDrawData *)0x0) {
-      pbVar4 = param_1->m_pDraw;
-      pQVar1->m_pRenderer = param_1->m_pRenderer;
+      pbVar4 = val->m_pDraw;
+      pQVar1->m_pRenderer = val->m_pRenderer;
       pQVar1->m_pDraw = pbVar4;
-      uVar6 = *(undefined4 *)&param_1->field_0x14;
-      pQVar1->m_drawLayerMask = param_1->m_drawLayerMask;
+      uVar6 = *(undefined4 *)&val->field_0x14;
+      pQVar1->m_drawLayerMask = val->m_drawLayerMask;
       *(undefined4 *)&pQVar1->field_0x14 = uVar6;
     }
   }
@@ -2308,8 +2309,7 @@ bfx::Array<bfx::QDrawData>::push_back(Array<bfx::QDrawData> *this,QDrawData *par
 
 // 1429EBF70  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<bfx::QueuedLine>::push_back(Array<bfx::QueuedLine> *this,QueuedLine *param_1)
+void __thiscall bfx::Array<bfx::QueuedLine>::push_back(Array<bfx::QueuedLine> *this,QueuedLine *val)
 
 {
   QueuedLine *pQVar1;
@@ -2323,24 +2323,24 @@ bfx::Array<bfx::QueuedLine>::push_back(Array<bfx::QueuedLine> *this,QueuedLine *
   float fVar9;
   float fVar10;
   float fVar11;
-  int iVar12;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    fVar4 = (param_1->m_v0).m_x;
-    fVar5 = (param_1->m_v0).m_y;
-    uVar3 = *(undefined8 *)&(param_1->m_v0).m_z;
-    fVar6 = (param_1->m_v1).m_y;
-    fVar7 = (param_1->m_v1).m_z;
-    fVar8 = (param_1->m_color).m_r;
-    fVar9 = (param_1->m_color).m_g;
-    fVar10 = (param_1->m_color).m_b;
-    fVar11 = (param_1->m_color).m_a;
-    iVar12 = iVar2 * 2;
+    fVar4 = (val->m_v0).m_x;
+    fVar5 = (val->m_v0).m_y;
+    uVar3 = *(undefined8 *)&(val->m_v0).m_z;
+    fVar6 = (val->m_v1).m_y;
+    fVar7 = (val->m_v1).m_z;
+    fVar8 = (val->m_color).m_r;
+    fVar9 = (val->m_color).m_g;
+    fVar10 = (val->m_color).m_b;
+    fVar11 = (val->m_color).m_a;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar12 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar12);
+    expand_cap(this,size);
     pQVar1 = this->m_data + this->m_size;
     if (pQVar1 != (QueuedLine *)0x0) {
       (pQVar1->m_v0).m_x = fVar4;
@@ -2359,21 +2359,21 @@ bfx::Array<bfx::QueuedLine>::push_back(Array<bfx::QueuedLine> *this,QueuedLine *
   else {
     pQVar1 = this->m_data + this->m_size;
     if (pQVar1 != (QueuedLine *)0x0) {
-      fVar4 = (param_1->m_v0).m_y;
-      uVar3 = *(undefined8 *)&(param_1->m_v0).m_z;
-      fVar5 = (param_1->m_v1).m_y;
-      fVar6 = (param_1->m_v1).m_z;
-      fVar7 = (param_1->m_color).m_r;
-      fVar8 = (param_1->m_color).m_g;
-      (pQVar1->m_v0).m_x = (param_1->m_v0).m_x;
+      fVar4 = (val->m_v0).m_y;
+      uVar3 = *(undefined8 *)&(val->m_v0).m_z;
+      fVar5 = (val->m_v1).m_y;
+      fVar6 = (val->m_v1).m_z;
+      fVar7 = (val->m_color).m_r;
+      fVar8 = (val->m_color).m_g;
+      (pQVar1->m_v0).m_x = (val->m_v0).m_x;
       (pQVar1->m_v0).m_y = fVar4;
       *(undefined8 *)&(pQVar1->m_v0).m_z = uVar3;
       (pQVar1->m_v1).m_y = fVar5;
       (pQVar1->m_v1).m_z = fVar6;
       (pQVar1->m_color).m_r = fVar7;
       (pQVar1->m_color).m_g = fVar8;
-      fVar4 = (param_1->m_color).m_a;
-      (pQVar1->m_color).m_b = (param_1->m_color).m_b;
+      fVar4 = (val->m_color).m_a;
+      (pQVar1->m_color).m_b = (val->m_color).m_b;
       (pQVar1->m_color).m_a = fVar4;
     }
   }
@@ -2387,7 +2387,7 @@ bfx::Array<bfx::QueuedLine>::push_back(Array<bfx::QueuedLine> *this,QueuedLine *
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::QueuedString>::push_back(Array<bfx::QueuedString> *this,QueuedString *param_1)
+bfx::Array<bfx::QueuedString>::push_back(Array<bfx::QueuedString> *this,QueuedString *val)
 
 {
   QueuedString *pQVar1;
@@ -2395,21 +2395,21 @@ bfx::Array<bfx::QueuedString>::push_back(Array<bfx::QueuedString> *this,QueuedSt
   MemoryManager *this_00;
   float fVar3;
   float fVar4;
-  int iVar5;
+  int size;
   String local_18 [2];
   
   if (this->m_cap == this->m_size) {
-    fVar3 = (param_1->m_v0).m_x;
-    fVar4 = (param_1->m_v0).m_y;
-    fVar2 = (param_1->m_v0).m_z;
-    String::String(local_18,&param_1->m_string);
+    fVar3 = (val->m_v0).m_x;
+    fVar4 = (val->m_v0).m_y;
+    fVar2 = (val->m_v0).m_z;
+    String::String(local_18,&val->m_string);
     if (this->m_cap == 0) {
-      iVar5 = 1;
+      size = 1;
     }
     else {
-      iVar5 = this->m_cap * 2;
+      size = this->m_cap * 2;
     }
-    expand_cap(this,iVar5);
+    expand_cap(this,size);
     pQVar1 = this->m_data + this->m_size;
     if (pQVar1 != (QueuedString *)0x0) {
       (pQVar1->m_v0).m_x = fVar3;
@@ -2432,11 +2432,11 @@ bfx::Array<bfx::QueuedString>::push_back(Array<bfx::QueuedString> *this,QueuedSt
   else {
     pQVar1 = this->m_data + this->m_size;
     if (pQVar1 != (QueuedString *)0x0) {
-      fVar2 = (param_1->m_v0).m_y;
-      (pQVar1->m_v0).m_x = (param_1->m_v0).m_x;
+      fVar2 = (val->m_v0).m_y;
+      (pQVar1->m_v0).m_x = (val->m_v0).m_x;
       (pQVar1->m_v0).m_y = fVar2;
-      (pQVar1->m_v0).m_z = (param_1->m_v0).m_z;
-      String::String(&pQVar1->m_string,&param_1->m_string);
+      (pQVar1->m_v0).m_z = (val->m_v0).m_z;
+      String::String(&pQVar1->m_string,&val->m_string);
     }
   }
   this->m_size = this->m_size + 1;
@@ -2446,8 +2446,7 @@ bfx::Array<bfx::QueuedString>::push_back(Array<bfx::QueuedString> *this,QueuedSt
 
 // 1429EC170  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<bfx::QueuedTri>::push_back(Array<bfx::QueuedTri> *this,QueuedTri *param_1)
+void __thiscall bfx::Array<bfx::QueuedTri>::push_back(Array<bfx::QueuedTri> *this,QueuedTri *val)
 
 {
   int iVar1;
@@ -2463,26 +2462,26 @@ bfx::Array<bfx::QueuedTri>::push_back(Array<bfx::QueuedTri> *this,QueuedTri *par
   float fVar11;
   float fVar12;
   QueuedTri *pQVar13;
-  int iVar14;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    fVar2 = (param_1->m_color).m_a;
-    fVar5 = (param_1->m_v0).m_x;
-    fVar6 = (param_1->m_v0).m_y;
-    uVar4 = *(undefined8 *)&(param_1->m_v0).m_z;
-    fVar7 = (param_1->m_v1).m_y;
-    fVar8 = (param_1->m_v1).m_z;
-    fVar9 = (param_1->m_v2).m_x;
-    fVar10 = (param_1->m_v2).m_y;
-    uVar3 = *(undefined8 *)&(param_1->m_v2).m_z;
-    fVar11 = (param_1->m_color).m_g;
-    fVar12 = (param_1->m_color).m_b;
-    iVar14 = iVar1 * 2;
+    fVar2 = (val->m_color).m_a;
+    fVar5 = (val->m_v0).m_x;
+    fVar6 = (val->m_v0).m_y;
+    uVar4 = *(undefined8 *)&(val->m_v0).m_z;
+    fVar7 = (val->m_v1).m_y;
+    fVar8 = (val->m_v1).m_z;
+    fVar9 = (val->m_v2).m_x;
+    fVar10 = (val->m_v2).m_y;
+    uVar3 = *(undefined8 *)&(val->m_v2).m_z;
+    fVar11 = (val->m_color).m_g;
+    fVar12 = (val->m_color).m_b;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar14 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar14);
+    expand_cap(this,size);
     pQVar13 = this->m_data + this->m_size;
     if (pQVar13 != (QueuedTri *)0x0) {
       (pQVar13->m_v0).m_x = fVar5;
@@ -2502,25 +2501,25 @@ bfx::Array<bfx::QueuedTri>::push_back(Array<bfx::QueuedTri> *this,QueuedTri *par
   }
   pQVar13 = this->m_data + this->m_size;
   if (pQVar13 != (QueuedTri *)0x0) {
-    fVar2 = (param_1->m_v0).m_y;
-    uVar3 = *(undefined8 *)&(param_1->m_v0).m_z;
-    fVar5 = (param_1->m_v1).m_y;
-    fVar6 = (param_1->m_v1).m_z;
-    fVar7 = (param_1->m_v2).m_x;
-    fVar8 = (param_1->m_v2).m_y;
-    (pQVar13->m_v0).m_x = (param_1->m_v0).m_x;
+    fVar2 = (val->m_v0).m_y;
+    uVar3 = *(undefined8 *)&(val->m_v0).m_z;
+    fVar5 = (val->m_v1).m_y;
+    fVar6 = (val->m_v1).m_z;
+    fVar7 = (val->m_v2).m_x;
+    fVar8 = (val->m_v2).m_y;
+    (pQVar13->m_v0).m_x = (val->m_v0).m_x;
     (pQVar13->m_v0).m_y = fVar2;
     *(undefined8 *)&(pQVar13->m_v0).m_z = uVar3;
     (pQVar13->m_v1).m_y = fVar5;
     (pQVar13->m_v1).m_z = fVar6;
     (pQVar13->m_v2).m_x = fVar7;
     (pQVar13->m_v2).m_y = fVar8;
-    fVar2 = (param_1->m_color).m_g;
-    fVar5 = (param_1->m_color).m_b;
-    *(undefined8 *)&(pQVar13->m_v2).m_z = *(undefined8 *)&(param_1->m_v2).m_z;
+    fVar2 = (val->m_color).m_g;
+    fVar5 = (val->m_color).m_b;
+    *(undefined8 *)&(pQVar13->m_v2).m_z = *(undefined8 *)&(val->m_v2).m_z;
     (pQVar13->m_color).m_g = fVar2;
     (pQVar13->m_color).m_b = fVar5;
-    (pQVar13->m_color).m_a = (param_1->m_color).m_a;
+    (pQVar13->m_color).m_a = (val->m_color).m_a;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2541,7 +2540,7 @@ bfx::Array<bfx::QueuedTri>::push_back(Array<bfx::QueuedTri> *this,QueuedTri *par
 
 void __thiscall
 bfx::QueuedRenderer::RedirectStringToQDraw
-          (QueuedRenderer *this,Space *param_1,Vec3 *param_2,char *param_3)
+          (QueuedRenderer *this,Space *pSpace,Vec3 *pos,char *buffer)
 
 {
   char cVar1;
@@ -2561,7 +2560,7 @@ bfx::QueuedRenderer::RedirectStringToQDraw
   char *pcVar15;
   QueuedString local_48 [2];
   
-  pVVar8 = Matrix::operator*(&param_1->m_matSpaceToWorld,(Vec3 *)local_48,param_2);
+  pVVar8 = Matrix::operator*(&pSpace->m_matSpaceToWorld,(Vec3 *)local_48,pos);
   local_48[0].m_v0.m_x = pVVar8->m_x;
   local_48[0].m_v0.m_y = pVVar8->m_y;
   uVar6._0_4_ = pVVar8->m_x;
@@ -2570,17 +2569,17 @@ bfx::QueuedRenderer::RedirectStringToQDraw
   if (this->m_onlyDrawInsideSpheres == false) {
     pcVar9 = (char *)0x0;
     lVar12 = -1;
-    if (param_3 != (char *)0x0) {
+    if (buffer != (char *)0x0) {
       do {
         lVar14 = lVar12;
         lVar12 = lVar14 + 1;
-      } while (param_3[lVar12] != '\0');
+      } while (buffer[lVar12] != '\0');
       pcVar9 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar14 + 2,MEM_STRING);
-      lVar12 = (longlong)pcVar9 - (longlong)param_3;
+      lVar12 = (longlong)pcVar9 - (longlong)buffer;
       do {
-        cVar1 = *param_3;
-        param_3[lVar12] = cVar1;
-        param_3 = param_3 + 1;
+        cVar1 = *buffer;
+        buffer[lVar12] = cVar1;
+        buffer = buffer + 1;
       } while (cVar1 != '\0');
     }
     lVar12 = -1;
@@ -2630,25 +2629,25 @@ bfx::QueuedRenderer::RedirectStringToQDraw
     pSVar13 = pSVar10 + (this->m_spheres).m_size;
     if (pSVar10 != pSVar13) {
       do {
-        fVar3 = param_2->m_y - (pSVar10->m_pos).m_y;
-        fVar4 = param_2->m_x - (pSVar10->m_pos).m_x;
-        fVar5 = param_2->m_z - (pSVar10->m_pos).m_z;
+        fVar3 = pos->m_y - (pSVar10->m_pos).m_y;
+        fVar4 = pos->m_x - (pSVar10->m_pos).m_x;
+        fVar5 = pos->m_z - (pSVar10->m_pos).m_z;
         if (fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 <= pSVar10->m_radius * pSVar10->m_radius)
         {
           pcVar9 = (char *)0x0;
           lVar12 = -1;
-          if (param_3 != (char *)0x0) {
+          if (buffer != (char *)0x0) {
             do {
               lVar14 = lVar12;
               lVar12 = lVar14 + 1;
-            } while (param_3[lVar12] != '\0');
+            } while (buffer[lVar12] != '\0');
             pcVar9 = MemoryManager::MallocWrapper
                                (g_pCurInstance->m_pMemoryManager,lVar14 + 2,MEM_STRING);
-            lVar12 = (longlong)pcVar9 - (longlong)param_3;
+            lVar12 = (longlong)pcVar9 - (longlong)buffer;
             do {
-              cVar1 = *param_3;
-              param_3[lVar12] = cVar1;
-              param_3 = param_3 + 1;
+              cVar1 = *buffer;
+              buffer[lVar12] = cVar1;
+              buffer = buffer + 1;
             } while (cVar1 != '\0');
           }
           lVar12 = -1;
@@ -2707,7 +2706,7 @@ bfx::QueuedRenderer::RedirectStringToQDraw
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::LineSeg>::reserve(Array<bfx::LineSeg> *this,int param_1)
+void __thiscall bfx::Array<bfx::LineSeg>::reserve(Array<bfx::LineSeg> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -2719,9 +2718,9 @@ void __thiscall bfx::Array<bfx::LineSeg>::reserve(Array<bfx::LineSeg> *this,int 
   LineSeg *pLVar6;
   int iVar7;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pLVar4 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x18,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x18,
                         (uint)(byte)this->m_flags);
     iVar7 = 0;
     pLVar6 = pLVar4;
@@ -2758,7 +2757,7 @@ void __thiscall bfx::Array<bfx::LineSeg>::reserve(Array<bfx::LineSeg> *this,int 
       }
     }
     this->m_data = pLVar4;
-    this->m_cap = param_1;
+    this->m_cap = size;
   }
   return;
 }
@@ -2793,7 +2792,7 @@ void __thiscall bfx::QueuedRenderer::Draw(QueuedRenderer *this)
 
 // 1429EC240  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:610)
 
-void __thiscall bfx::Array<bfx::Renderer_*>::remove(Array<bfx::Renderer_*> *this,Renderer **param_1)
+void __thiscall bfx::Array<bfx::Renderer_*>::remove(Array<bfx::Renderer_*> *this,Renderer **val)
 
 {
   Renderer **ppRVar1;
@@ -2809,7 +2808,7 @@ void __thiscall bfx::Array<bfx::Renderer_*>::remove(Array<bfx::Renderer_*> *this
   if (ppRVar1 != ppRVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppRVar1 == *param_1) {
+      if (*ppRVar1 == *val) {
         if (ppRVar1 < ppRVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppRVar3 + (iVar4 + -1)) + (-1 - (longlong)ppRVar1)) >> 3)
                   + 1;
@@ -2856,13 +2855,13 @@ void __cdecl bfx::DisableAndClearQDrawSystem(void)
 {
   uint uVar1;
   RendererManager *pRVar2;
-  Renderer **ppRVar3;
+  Renderer **ptr;
   MemoryManager *this;
   
   pRVar2 = g_pCurInstance->m_pRendererManager;
-  ppRVar3 = (pRVar2->m_switcher).m_rendererStack.m_data;
+  ptr = (pRVar2->m_switcher).m_rendererStack.m_data;
   (pRVar2->m_switcher).m_rendererStack.m_size = 0;
-  if (ppRVar3 != (Renderer **)0x0) {
+  if (ptr != (Renderer **)0x0) {
     uVar1 = (pRVar2->m_switcher).m_rendererStack.m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       this = g_pCurInstance->m_pMemoryManager;
@@ -2870,7 +2869,7 @@ void __cdecl bfx::DisableAndClearQDrawSystem(void)
         (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(this,ppRVar3);
+        MemoryManager::Free(this,ptr);
       }
     }
     else {
@@ -2901,7 +2900,7 @@ bool __cdecl bfx::IsQDrawActive(void)
 // ptradd PTRSUB 1564a4080 96 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::StartQDraw(bool *param_1,Array<bfx::Sphere> *param_2,uint param_3)
+void __cdecl bfx::StartQDraw(bool *pDraw,Array<bfx::Sphere> *pSpheres,uint drawLayerMask)
 
 {
   int *piVar1;
@@ -2911,14 +2910,14 @@ void __cdecl bfx::StartQDraw(bool *param_1,Array<bfx::Sphere> *param_2,uint para
   RendererManager *pRVar5;
   MemoryManager *this;
   QueuedRenderer *pQVar6;
-  RendererManager *pRVar7;
-  int iVar8;
+  RendererManager *val;
+  int size;
   undefined4 uStack_24;
   
   pRVar5 = g_pCurInstance->m_pRendererManager;
   if (pRVar5->m_qdrawSystemEnabled != false) {
     this = g_pCurInstance->m_pMemoryManager;
-    iVar8 = 1;
+    size = 1;
     if (this->m_debugFlags == 0) {
       pQVar6 = (QueuedRenderer *)
                (**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x70);
@@ -2937,13 +2936,13 @@ void __cdecl bfx::StartQDraw(bool *param_1,Array<bfx::Sphere> *param_2,uint para
       }
     }
     else {
-      pQVar6 = QueuedRenderer::QueuedRenderer(pQVar6,param_2);
+      pQVar6 = QueuedRenderer::QueuedRenderer(pQVar6,pSpheres);
     }
-    pRVar7 = (RendererManager *)&(pRVar5->m_switcher).m_pActiveQueuedRenderer;
+    val = (RendererManager *)&(pRVar5->m_switcher).m_pActiveQueuedRenderer;
     if ((pRVar5->m_switcher).m_pActiveQueuedRenderer == (Renderer *)0x0) {
-      pRVar7 = pRVar5;
+      val = pRVar5;
     }
-    Array<bfx::Renderer_*>::push_back(&(pRVar5->m_switcher).m_rendererStack,(Renderer **)pRVar7);
+    Array<bfx::Renderer_*>::push_back(&(pRVar5->m_switcher).m_rendererStack,(Renderer **)val);
     (pRVar5->m_switcher).m_pRenderer = (Renderer *)pQVar6;
     (pRVar5->m_switcher).m_pActiveQueuedRenderer = (Renderer *)pQVar6;
     (pRVar5->m_qdrawStuff).m_recentAddType = REGULAR;
@@ -2951,16 +2950,16 @@ void __cdecl bfx::StartQDraw(bool *param_1,Array<bfx::Sphere> *param_2,uint para
     iVar4 = (pRVar5->m_qdrawStuff).m_qdrawBuckets.m_cap;
     if (iVar4 == iVar3) {
       if (iVar4 != 0) {
-        iVar8 = iVar4 * 2;
+        size = iVar4 * 2;
       }
-      Array<bfx::QDrawData>::expand_cap(&(pRVar5->m_qdrawStuff).m_qdrawBuckets,iVar8);
+      Array<bfx::QDrawData>::expand_cap(&(pRVar5->m_qdrawStuff).m_qdrawBuckets,size);
       iVar3 = (pRVar5->m_qdrawStuff).m_qdrawBuckets.m_size;
     }
     pQVar2 = (pRVar5->m_qdrawStuff).m_qdrawBuckets.m_data + iVar3;
     if (pQVar2 != (QDrawData *)0x0) {
       pQVar2->m_pRenderer = pQVar6;
-      pQVar2->m_pDraw = param_1;
-      *(ulonglong *)&pQVar2->m_drawLayerMask = CONCAT44(uStack_24,param_3);
+      pQVar2->m_pDraw = pDraw;
+      *(ulonglong *)&pQVar2->m_drawLayerMask = CONCAT44(uStack_24,drawLayerMask);
     }
     piVar1 = &(pRVar5->m_qdrawStuff).m_qdrawBuckets.m_size;
     *piVar1 = *piVar1 + 1;
@@ -2974,17 +2973,18 @@ void __cdecl bfx::StartQDraw(bool *param_1,Array<bfx::Sphere> *param_2,uint para
 // ptradd PTRSUB 1564a4080 96 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::StartQDraw(bool *param_1,uint param_2,Array<bfx::Sphere> *param_3,uint param_4)
+void __cdecl
+bfx::StartQDraw(bool *pDraw,uint numPrimsLimit,Array<bfx::Sphere> *pSpheres,uint drawLayerMask)
 
 {
   RendererManager *pRVar1;
   MemoryManager *this;
   QueuedRenderer *this_00;
-  RendererManager *pRVar2;
+  RendererManager *val;
   QDrawData local_38;
   
   pRVar1 = g_pCurInstance->m_pRendererManager;
-  if ((pRVar1->m_qdrawSystemEnabled != false) && (param_2 != 0)) {
+  if ((pRVar1->m_qdrawSystemEnabled != false) && (numPrimsLimit != 0)) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
       this_00 = (QueuedRenderer *)
@@ -3004,18 +3004,18 @@ void __cdecl bfx::StartQDraw(bool *param_1,uint param_2,Array<bfx::Sphere> *para
       }
     }
     else {
-      local_38.m_pRenderer = QueuedRenderer::QueuedRenderer(this_00,param_3);
+      local_38.m_pRenderer = QueuedRenderer::QueuedRenderer(this_00,pSpheres);
     }
-    pRVar2 = (RendererManager *)&(pRVar1->m_switcher).m_pActiveQueuedRenderer;
+    val = (RendererManager *)&(pRVar1->m_switcher).m_pActiveQueuedRenderer;
     if ((pRVar1->m_switcher).m_pActiveQueuedRenderer == (Renderer *)0x0) {
-      pRVar2 = pRVar1;
+      val = pRVar1;
     }
-    Array<bfx::Renderer_*>::push_back(&(pRVar1->m_switcher).m_rendererStack,(Renderer **)pRVar2);
+    Array<bfx::Renderer_*>::push_back(&(pRVar1->m_switcher).m_rendererStack,(Renderer **)val);
     (pRVar1->m_switcher).m_pRenderer = (Renderer *)local_38.m_pRenderer;
     (pRVar1->m_switcher).m_pActiveQueuedRenderer = (Renderer *)local_38.m_pRenderer;
-    local_38.m_pDraw = param_1;
-    local_38.m_drawLayerMask = param_4;
-    QDrawStuff::AddPrimLimited(&pRVar1->m_qdrawStuff,&local_38,param_1,param_2);
+    local_38.m_pDraw = pDraw;
+    local_38.m_drawLayerMask = drawLayerMask;
+    QDrawStuff::AddPrimLimited(&pRVar1->m_qdrawStuff,&local_38,pDraw,numPrimsLimit);
   }
   return;
 }
@@ -3135,8 +3135,7 @@ void __cdecl bfx::ImmediateDrawQDraw(void)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::Sphere>::operator=(Array<bfx::Sphere> *this,Array<bfx::Sphere> *param_1)
+void __thiscall bfx::Array<bfx::Sphere>::operator=(Array<bfx::Sphere> *this,Array<bfx::Sphere> *rhs)
 
 {
   undefined8 *puVar1;
@@ -3151,8 +3150,8 @@ bfx::Array<bfx::Sphere>::operator=(Array<bfx::Sphere> *this,Array<bfx::Sphere> *
   ulonglong uVar9;
   uint uVar10;
   
-  if (param_1 != this) {
-    iVar8 = param_1->m_size;
+  if (rhs != this) {
+    iVar8 = rhs->m_size;
     uVar5 = 0;
     if (this->m_cap < iVar8) {
       pSVar4 = MemoryManager::MallocWrapper
@@ -3191,7 +3190,7 @@ bfx::Array<bfx::Sphere>::operator=(Array<bfx::Sphere> *this,Array<bfx::Sphere> *
       }
       this->m_data = pSVar4;
       this->m_cap = iVar8;
-      iVar8 = param_1->m_size;
+      iVar8 = rhs->m_size;
     }
     this->m_size = iVar8;
     uVar9 = uVar5;
@@ -3199,7 +3198,7 @@ bfx::Array<bfx::Sphere>::operator=(Array<bfx::Sphere> *this,Array<bfx::Sphere> *
       do {
         puVar7 = (undefined8 *)((longlong)&(this->m_data->m_pos).m_x + uVar5);
         if (puVar7 != (undefined8 *)0x0) {
-          puVar1 = (undefined8 *)((longlong)&(param_1->m_data->m_pos).m_x + uVar5);
+          puVar1 = (undefined8 *)((longlong)&(rhs->m_data->m_pos).m_x + uVar5);
           uVar2 = puVar1[1];
           *puVar7 = *puVar1;
           puVar7[1] = uVar2;
@@ -3218,7 +3217,7 @@ bfx::Array<bfx::Sphere>::operator=(Array<bfx::Sphere> *this,Array<bfx::Sphere> *
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-QDrawData * __cdecl bfx::FindQDrawBucket(bool *param_1)
+QDrawData * __cdecl bfx::FindQDrawBucket(bool *pDraw)
 
 {
   RendererManager *pRVar1;
@@ -3230,7 +3229,7 @@ QDrawData * __cdecl bfx::FindQDrawBucket(bool *param_1)
     pQVar2 = (pRVar1->m_qdrawStuff).m_qdrawBuckets.m_data;
     iVar3 = 0;
     do {
-      if (pQVar2[iVar3].m_pDraw == param_1) {
+      if (pQVar2[iVar3].m_pDraw == pDraw) {
         return pQVar2 + iVar3;
       }
       iVar3 = iVar3 + 1;
@@ -3244,7 +3243,7 @@ QDrawData * __cdecl bfx::FindQDrawBucket(bool *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-void __cdecl bfx::ClearSingleQDraw(bool *param_1)
+void __cdecl bfx::ClearSingleQDraw(bool *pDraw)
 
 {
   RendererManager *pRVar1;
@@ -3266,7 +3265,7 @@ void __cdecl bfx::ClearSingleQDraw(bool *param_1)
     do {
       pQVar10 = (pRVar1->m_qdrawStuff).m_qdrawBuckets.m_data;
       pQVar7 = pQVar10 + iVar6;
-      if (pQVar10[iVar6].m_pDraw == param_1) {
+      if (pQVar10[iVar6].m_pDraw == pDraw) {
         ppRVar2 = (pRVar1->m_switcher).m_rendererStack.m_data;
         uVar5 = (ulonglong)(pRVar1->m_switcher).m_rendererStack.m_size;
         pQVar11 = pQVar7->m_pRenderer;
@@ -3329,7 +3328,7 @@ void __cdecl bfx::ClearSingleQDraw(bool *param_1)
 // ptradd PTRSUB 1564a4080 96 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::EnableSingleQDraw(bool *param_1,bool param_2)
+void __cdecl bfx::EnableSingleQDraw(bool *pDraw,bool enable)
 
 {
   int *piVar1;
@@ -3340,33 +3339,33 @@ void __cdecl bfx::EnableSingleQDraw(bool *param_1,bool param_2)
   Renderer *pRVar6;
   MemoryManager *this;
   QueuedRenderer *pQVar7;
-  RendererManager *pRVar8;
-  int iVar9;
+  RendererManager *val;
+  int iVar8;
+  QueuedRenderer *pQVar9;
   QueuedRenderer *pQVar10;
-  QueuedRenderer *pQVar11;
   undefined4 uStack_24;
   
   pRVar4 = g_pCurInstance->m_pRendererManager;
   if (pRVar4->m_qdrawSystemEnabled == false) {
     return;
   }
-  pQVar10 = (QueuedRenderer *)0x0;
-  pQVar7 = pQVar10;
+  pQVar9 = (QueuedRenderer *)0x0;
+  pQVar7 = pQVar9;
   if (0 < (pRVar4->m_qdrawStuff).m_qdrawBuckets.m_size) {
     pQVar5 = (pRVar4->m_qdrawStuff).m_qdrawBuckets.m_data;
-    pQVar11 = pQVar10;
+    pQVar10 = pQVar9;
     do {
-      iVar9 = (int)pQVar11;
-      pQVar7 = (QueuedRenderer *)(pQVar5 + iVar9);
-      if (pQVar5[iVar9].m_pDraw == param_1) break;
-      pQVar11 = (QueuedRenderer *)(ulonglong)(iVar9 + 1U);
-      pQVar7 = pQVar10;
-    } while ((int)(iVar9 + 1U) < (pRVar4->m_qdrawStuff).m_qdrawBuckets.m_size);
+      iVar8 = (int)pQVar10;
+      pQVar7 = (QueuedRenderer *)(pQVar5 + iVar8);
+      if (pQVar5[iVar8].m_pDraw == pDraw) break;
+      pQVar10 = (QueuedRenderer *)(ulonglong)(iVar8 + 1U);
+      pQVar7 = pQVar9;
+    } while ((int)(iVar8 + 1U) < (pRVar4->m_qdrawStuff).m_qdrawBuckets.m_size);
   }
-  if (param_2) {
+  if (enable) {
     if (pQVar7 == (QueuedRenderer *)0x0) {
       this = g_pCurInstance->m_pMemoryManager;
-      iVar9 = 1;
+      iVar8 = 1;
       if (this->m_debugFlags == 0) {
         pQVar7 = (QueuedRenderer *)
                  (**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x70);
@@ -3377,11 +3376,11 @@ void __cdecl bfx::EnableSingleQDraw(bool *param_1,bool param_2)
       if (pQVar7 == (QueuedRenderer *)0x0) {
         if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
           OutOfMemoryCrash();
-          pQVar7 = pQVar10;
+          pQVar7 = pQVar9;
         }
         else {
           (*this->m_pOutOfMemCB)();
-          pQVar7 = pQVar10;
+          pQVar7 = pQVar9;
         }
       }
       else {
@@ -3409,15 +3408,15 @@ void __cdecl bfx::EnableSingleQDraw(bool *param_1,bool param_2)
       iVar3 = (pRVar4->m_qdrawStuff).m_qdrawBuckets.m_cap;
       if (iVar3 == iVar2) {
         if (iVar3 != 0) {
-          iVar9 = iVar3 * 2;
+          iVar8 = iVar3 * 2;
         }
-        Array<bfx::QDrawData>::expand_cap(&(pRVar4->m_qdrawStuff).m_qdrawBuckets,iVar9);
+        Array<bfx::QDrawData>::expand_cap(&(pRVar4->m_qdrawStuff).m_qdrawBuckets,iVar8);
         iVar2 = (pRVar4->m_qdrawStuff).m_qdrawBuckets.m_size;
       }
       pQVar5 = (pRVar4->m_qdrawStuff).m_qdrawBuckets.m_data + iVar2;
       if (pQVar5 != (QDrawData *)0x0) {
         pQVar5->m_pRenderer = pQVar7;
-        pQVar5->m_pDraw = param_1;
+        pQVar5->m_pDraw = pDraw;
         *(ulonglong *)&pQVar5->m_drawLayerMask = CONCAT44(uStack_24,0xffffffff);
       }
       piVar1 = &(pRVar4->m_qdrawStuff).m_qdrawBuckets.m_size;
@@ -3426,11 +3425,11 @@ void __cdecl bfx::EnableSingleQDraw(bool *param_1,bool param_2)
     else {
       pQVar7 = (QueuedRenderer *)pQVar7->_padding_;
     }
-    pRVar8 = (RendererManager *)&(pRVar4->m_switcher).m_pActiveQueuedRenderer;
+    val = (RendererManager *)&(pRVar4->m_switcher).m_pActiveQueuedRenderer;
     if ((pRVar4->m_switcher).m_pActiveQueuedRenderer == (Renderer *)0x0) {
-      pRVar8 = pRVar4;
+      val = pRVar4;
     }
-    Array<bfx::Renderer_*>::push_back(&(pRVar4->m_switcher).m_rendererStack,(Renderer **)pRVar8);
+    Array<bfx::Renderer_*>::push_back(&(pRVar4->m_switcher).m_rendererStack,(Renderer **)val);
     (pRVar4->m_switcher).m_pRenderer = (Renderer *)pQVar7;
   }
   else {
@@ -3442,7 +3441,7 @@ void __cdecl bfx::EnableSingleQDraw(bool *param_1,bool param_2)
     (pRVar4->m_switcher).m_pRenderer = pRVar6;
     piVar1 = &(pRVar4->m_switcher).m_rendererStack.m_size;
     *piVar1 = *piVar1 + -1;
-    pQVar7 = pQVar10;
+    pQVar7 = pQVar9;
     if (*piVar1 != 0) {
       (pRVar4->m_switcher).m_pActiveQueuedRenderer = pRVar6;
       return;
@@ -3686,7 +3685,7 @@ void __thiscall bfx::Array<bfx::Vec3>::FreeData(Array<bfx::Vec3> *this)
 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 
-void __cdecl bfx::ImmediateDrawQueuedLines(Array<bfx::QueuedLine> *param_1)
+void __cdecl bfx::ImmediateDrawQueuedLines(Array<bfx::QueuedLine> *inputLines)
 
 {
   Color *pCVar1;
@@ -3711,17 +3710,17 @@ void __cdecl bfx::ImmediateDrawQueuedLines(Array<bfx::QueuedLine> *param_1)
   
   uStack_10 = 0x1429e9c61;
   pRVar4 = g_pCurInstance->m_pRendererManager;
-  if (param_1->m_size != 0) {
-    pQVar5 = param_1->m_data;
+  if (inputLines->m_size != 0) {
+    pQVar5 = inputLines->m_data;
     iVar9 = 0;
     local_18 = 0;
     local_3048._0_4_ = (pQVar5->m_color).m_r;
     local_3048._4_4_ = (pQVar5->m_color).m_g;
     uStack_3040._0_4_ = (pQVar5->m_color).m_b;
     uStack_3040._4_4_ = (pQVar5->m_color).m_a;
-    if (0 < param_1->m_size) {
+    if (0 < inputLines->m_size) {
       do {
-        pQVar5 = param_1->m_data;
+        pQVar5 = inputLines->m_data;
         if ((((0x1ff < local_18) || ((float)local_3048 != pQVar5[iVar9].m_color.m_r)) ||
             (local_3048._4_4_ != pQVar5[iVar9].m_color.m_g)) ||
            (((float)uStack_3040 != pQVar5[iVar9].m_color.m_b ||
@@ -3752,7 +3751,7 @@ void __cdecl bfx::ImmediateDrawQueuedLines(Array<bfx::QueuedLine> *param_1)
         iVar9 = iVar9 + 1;
         uStack_302c = uVar2;
         uStack_3028 = uVar3;
-      } while (iVar9 < param_1->m_size);
+      } while (iVar9 < inputLines->m_size);
     }
     pRVar6 = (pRVar4->m_switcher).m_pRenderer;
     (**(code **)*pRVar6)(pRVar6,local_3018,local_18,&local_3048);
@@ -3767,7 +3766,7 @@ void __cdecl bfx::ImmediateDrawQueuedLines(Array<bfx::QueuedLine> *param_1)
 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 
-void __cdecl bfx::ImmediateDrawQueuedTris(Array<bfx::QueuedTri> *param_1)
+void __cdecl bfx::ImmediateDrawQueuedTris(Array<bfx::QueuedTri> *inputTris)
 
 {
   float *pfVar1;
@@ -3795,17 +3794,17 @@ void __cdecl bfx::ImmediateDrawQueuedTris(Array<bfx::QueuedTri> *param_1)
   
   uStack_10 = 0x1429e9e51;
   pRVar6 = g_pCurInstance->m_pRendererManager;
-  if (param_1->m_size != 0) {
-    pQVar9 = param_1->m_data;
+  if (inputTris->m_size != 0) {
+    pQVar9 = inputTris->m_data;
     iVar10 = 0;
     local_18 = 0;
     local_2458._0_4_ = (pQVar9->m_color).m_r;
     local_2458._4_4_ = (pQVar9->m_color).m_g;
     uStack_2450._0_4_ = (pQVar9->m_color).m_b;
     uStack_2450._4_4_ = (pQVar9->m_color).m_a;
-    if (0 < param_1->m_size) {
+    if (0 < inputTris->m_size) {
       do {
-        pQVar9 = param_1->m_data + iVar10;
+        pQVar9 = inputTris->m_data + iVar10;
         if ((((0xff < local_18) || ((float)local_2458 != (pQVar9->m_color).m_r)) ||
             (local_2458._4_4_ != (pQVar9->m_color).m_g)) ||
            (((float)uStack_2450 != (pQVar9->m_color).m_b ||
@@ -3841,7 +3840,7 @@ void __cdecl bfx::ImmediateDrawQueuedTris(Array<bfx::QueuedTri> *param_1)
         iVar10 = iVar10 + 1;
         uStack_243c = uVar3;
         uStack_2438 = uVar4;
-      } while (iVar10 < param_1->m_size);
+      } while (iVar10 < inputTris->m_size);
     }
     pRVar7 = (pRVar6->m_switcher).m_pRenderer;
     (**(code **)((longlong)*pRVar7 + 8))(pRVar7,local_2418,local_18,&local_2458);
@@ -3920,7 +3919,7 @@ void __cdecl bfx::DrawCachedPrims(void)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-void __cdecl bfx::DrawLineList(Space *param_1,Vec3 *param_2,int param_3,Color *param_4)
+void __cdecl bfx::DrawLineList(Space *pSpace,Vec3 *pVerts,int numVerts,Color *color)
 
 {
   float fVar1;
@@ -3943,29 +3942,29 @@ void __cdecl bfx::DrawLineList(Space *param_1,Vec3 *param_2,int param_3,Color *p
   if ((this != (QueuedRenderer *)0x0) &&
      (pPVar7 = pRVar3->m_pPrimsToDrawThisFrame, pPVar7 != (PrimsToDrawThisFrame *)0x0)) {
     if ((pRVar3->m_switcher).m_pActiveQueuedRenderer == (Renderer *)0x0) {
-      uVar5 = param_3 / 2;
+      uVar5 = numVerts / 2;
       if (pRVar3->m_renderingScene == false) {
         if (0 < (int)uVar5) {
           uVar8 = (ulonglong)uVar5;
           do {
             pPVar7 = pRVar3->m_pPrimsToDrawThisFrame;
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_74,param_2 + 1);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_74,pVerts + 1);
             fVar1 = pVVar6->m_z;
             auVar10 = ZEXT464((uint)pVVar6->m_x);
             auVar9 = ZEXT464((uint)pVVar6->m_y);
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_80,param_2);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_80,pVerts);
             local_68[0].m_v0.m_z = pVVar6->m_z;
             auVar4 = vunpcklps_avx(auVar10._0_16_,auVar9._0_16_);
             local_68[0].m_v1._0_8_ = auVar4._0_8_;
-            local_68[0].m_color.m_r = param_4->m_r;
-            local_68[0].m_color.m_g = param_4->m_g;
-            local_68[0].m_color.m_b = param_4->m_b;
-            local_68[0].m_color.m_a = param_4->m_a;
+            local_68[0].m_color.m_r = color->m_r;
+            local_68[0].m_color.m_g = color->m_g;
+            local_68[0].m_color.m_b = color->m_b;
+            local_68[0].m_color.m_a = color->m_a;
             auVar4 = vunpcklps_avx(ZEXT416((uint)pVVar6->m_x),ZEXT416((uint)pVVar6->m_y));
             local_68[0].m_v0._0_8_ = auVar4._0_8_;
             local_68[0].m_v1.m_z = fVar1;
             Array<bfx::QueuedLine>::push_back(&pPVar7->m_deferredLines,local_68);
-            param_2 = param_2 + 2;
+            pVerts = pVerts + 2;
             uVar8 = uVar8 - 1;
           } while (uVar8 != 0);
         }
@@ -3975,23 +3974,23 @@ void __cdecl bfx::DrawLineList(Space *param_1,Vec3 *param_2,int param_3,Color *p
           uVar8 = (ulonglong)uVar5;
           do {
             pPVar7 = pRVar3->m_pPrimsToDrawThisFrame;
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_80,param_2 + 1);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_80,pVerts + 1);
             fVar1 = pVVar6->m_z;
             auVar10 = ZEXT464((uint)pVVar6->m_x);
             auVar9 = ZEXT464((uint)pVVar6->m_y);
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_74,param_2);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_74,pVerts);
             local_68[0].m_v0.m_z = pVVar6->m_z;
             auVar4 = vunpcklps_avx(auVar10._0_16_,auVar9._0_16_);
             local_68[0].m_v1._0_8_ = auVar4._0_8_;
-            local_68[0].m_color.m_r = param_4->m_r;
-            local_68[0].m_color.m_g = param_4->m_g;
-            local_68[0].m_color.m_b = param_4->m_b;
-            local_68[0].m_color.m_a = param_4->m_a;
+            local_68[0].m_color.m_r = color->m_r;
+            local_68[0].m_color.m_g = color->m_g;
+            local_68[0].m_color.m_b = color->m_b;
+            local_68[0].m_color.m_a = color->m_a;
             auVar4 = vunpcklps_avx(ZEXT416((uint)pVVar6->m_x),ZEXT416((uint)pVVar6->m_y));
             local_68[0].m_v0._0_8_ = auVar4._0_8_;
             local_68[0].m_v1.m_z = fVar1;
             Array<bfx::QueuedLine>::push_back(&pPVar7->m_cachedLines,local_68);
-            param_2 = param_2 + 2;
+            pVerts = pVerts + 2;
             uVar8 = uVar8 - 1;
           } while (uVar8 != 0);
           pPVar7 = pRVar3->m_pPrimsToDrawThisFrame;
@@ -4013,7 +4012,7 @@ void __cdecl bfx::DrawLineList(Space *param_1,Vec3 *param_2,int param_3,Color *p
       }
     }
     else {
-      QueuedRenderer::RedirectLineListToQDraw(this,param_1,param_2,param_3,param_4);
+      QueuedRenderer::RedirectLineListToQDraw(this,pSpace,pVerts,numVerts,color);
     }
   }
   return;
@@ -4044,8 +4043,7 @@ void __thiscall bfx::FArray<bfx::Triangle,256>::clear(FArray<bfx::Triangle,256> 
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-void __cdecl
-bfx::DrawSolidTri(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Color *param_5)
+void __cdecl bfx::DrawSolidTri(Space *pSpace,Vec3 *v0,Vec3 *v1,Vec3 *v2,Color *color)
 
 {
   Matrix *this;
@@ -4071,17 +4069,17 @@ bfx::DrawSolidTri(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Color
   if ((this_00 != (QueuedRenderer *)0x0) &&
      (pPVar5 = pRVar4->m_pPrimsToDrawThisFrame, pPVar5 != (PrimsToDrawThisFrame *)0x0)) {
     if ((pRVar4->m_switcher).m_pActiveQueuedRenderer == (Renderer *)0x0) {
-      this = &param_1->m_matSpaceToWorld;
+      this = &pSpace->m_matSpaceToWorld;
       if (pRVar4->m_renderingScene == false) {
-        pVVar7 = Matrix::operator*(this,local_68,param_4);
+        pVVar7 = Matrix::operator*(this,local_68,v2);
         fVar1 = pVVar7->m_z;
         auVar11 = ZEXT464((uint)pVVar7->m_x);
         auVar10 = ZEXT464((uint)pVVar7->m_y);
-        pVVar7 = Matrix::operator*(this,&local_74,param_3);
+        pVVar7 = Matrix::operator*(this,&local_74,v1);
         fVar2 = pVVar7->m_z;
         auVar9 = ZEXT464((uint)pVVar7->m_x);
         auVar8 = ZEXT464((uint)pVVar7->m_y);
-        pVVar7 = Matrix::operator*(this,&local_80,param_2);
+        pVVar7 = Matrix::operator*(this,&local_80,v0);
         local_b4.m_v0.m_z = pVVar7->m_z;
         auVar6 = vunpcklps_avx(auVar9._0_16_,auVar8._0_16_);
         local_b4.m_v1._0_8_ = auVar6._0_8_;
@@ -4089,24 +4087,24 @@ bfx::DrawSolidTri(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Color
         local_b4.m_v2._0_8_ = auVar6._0_8_;
         auVar6 = vunpcklps_avx(ZEXT416((uint)pVVar7->m_x),ZEXT416((uint)pVVar7->m_y));
         local_b4.m_v0._0_8_ = auVar6._0_8_;
-        local_b4.m_color.m_r = param_5->m_r;
-        local_b4.m_color.m_g = param_5->m_g;
-        local_b4.m_color.m_b = param_5->m_b;
-        local_b4.m_color.m_a = param_5->m_a;
+        local_b4.m_color.m_r = color->m_r;
+        local_b4.m_color.m_g = color->m_g;
+        local_b4.m_color.m_b = color->m_b;
+        local_b4.m_color.m_a = color->m_a;
         local_b4.m_v1.m_z = fVar2;
         local_b4.m_v2.m_z = fVar1;
         Array<bfx::QueuedTri>::push_back(&pPVar5->m_deferredTris,&local_b4);
       }
       else {
-        pVVar7 = Matrix::operator*(this,&local_80,param_4);
+        pVVar7 = Matrix::operator*(this,&local_80,v2);
         fVar1 = pVVar7->m_z;
         auVar11 = ZEXT464((uint)pVVar7->m_x);
         auVar10 = ZEXT464((uint)pVVar7->m_y);
-        pVVar7 = Matrix::operator*(this,&local_74,param_3);
+        pVVar7 = Matrix::operator*(this,&local_74,v1);
         fVar2 = pVVar7->m_z;
         auVar9 = ZEXT464((uint)pVVar7->m_x);
         auVar8 = ZEXT464((uint)pVVar7->m_y);
-        pVVar7 = Matrix::operator*(this,local_68,param_2);
+        pVVar7 = Matrix::operator*(this,local_68,v0);
         local_b4.m_v0.m_z = pVVar7->m_z;
         auVar6 = vunpcklps_avx(auVar9._0_16_,auVar8._0_16_);
         local_b4.m_v1._0_8_ = auVar6._0_8_;
@@ -4114,10 +4112,10 @@ bfx::DrawSolidTri(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Color
         local_b4.m_v2._0_8_ = auVar6._0_8_;
         auVar6 = vunpcklps_avx(ZEXT416((uint)pVVar7->m_x),ZEXT416((uint)pVVar7->m_y));
         local_b4.m_v0._0_8_ = auVar6._0_8_;
-        local_b4.m_color.m_r = param_5->m_r;
-        local_b4.m_color.m_g = param_5->m_g;
-        local_b4.m_color.m_b = param_5->m_b;
-        local_b4.m_color.m_a = param_5->m_a;
+        local_b4.m_color.m_r = color->m_r;
+        local_b4.m_color.m_g = color->m_g;
+        local_b4.m_color.m_b = color->m_b;
+        local_b4.m_color.m_a = color->m_a;
         local_b4.m_v1.m_z = fVar2;
         local_b4.m_v2.m_z = fVar1;
         Array<bfx::QueuedTri>::push_back(&pPVar5->m_cachedTris,&local_b4);
@@ -4138,7 +4136,7 @@ bfx::DrawSolidTri(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Color
       }
     }
     else {
-      QueuedRenderer::RedirectTriListToQDraw(this_00,param_1,param_2,param_3,param_4,param_5);
+      QueuedRenderer::RedirectTriListToQDraw(this_00,pSpace,v0,v1,v2,color);
     }
   }
   return;
@@ -4149,7 +4147,7 @@ bfx::DrawSolidTri(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Color
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-void __cdecl bfx::DrawString(char *param_1)
+void __cdecl bfx::DrawString(char *fmt)
 
 {
   RendererManager *pRVar1;
@@ -4162,7 +4160,7 @@ void __cdecl bfx::DrawString(char *param_1)
   if (((pRVar1->m_switcher).m_pRenderer != (Renderer *)0x0) &&
      (pRVar1->m_pPrimsToDrawThisFrame != (PrimsToDrawThisFrame *)0x0)) {
     puVar3 = __local_stdio_printf_options();
-    __stdio_common_vsprintf(*puVar3 | 1,local_418,0xffffffffffffffff,param_1,0,local_res10);
+    __stdio_common_vsprintf(*puVar3 | 1,local_418,0xffffffffffffffff,fmt,0,local_res10);
     pRVar2 = (pRVar1->m_switcher).m_pRenderer;
     (**(code **)((longlong)*pRVar2 + 0x18))(pRVar2,&ColorWhite,local_418);
   }
@@ -4180,7 +4178,7 @@ void __cdecl bfx::DrawString(char *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::DrawString(Space *param_1,Vec3 *param_2,char *param_3)
+void __cdecl bfx::DrawString(Space *pSpace,Vec3 *inputPos,char *fmt)
 
 {
   char cVar1;
@@ -4190,14 +4188,14 @@ void __cdecl bfx::DrawString(Space *param_1,Vec3 *param_2,char *param_3)
   PrimsToDrawThisFrame *pPVar5;
   MemoryManager *pMVar6;
   undefined1 auVar7 [16];
-  String SVar8;
-  longlong lVar9;
-  ulong64 *puVar10;
-  Vec3 *pVVar11;
-  char *pcVar12;
+  String ptr;
+  longlong lVar8;
+  ulong64 *puVar9;
+  Vec3 *pVVar10;
+  char *ptr_00;
+  char *pcVar11;
+  longlong lVar12;
   char *pcVar13;
-  longlong lVar14;
-  char *pcVar15;
   undefined1 local_res20 [8];
   float local_488;
   float local_484;
@@ -4210,87 +4208,87 @@ void __cdecl bfx::DrawString(Space *param_1,Vec3 *param_2,char *param_3)
   pRVar2 = g_pCurInstance->m_pRendererManager;
   if (((pRVar2->m_switcher).m_pRenderer != (Renderer *)0x0) &&
      (pRVar2->m_pPrimsToDrawThisFrame != (PrimsToDrawThisFrame *)0x0)) {
-    puVar10 = __local_stdio_printf_options();
-    __stdio_common_vsprintf(*puVar10 | 1,local_438,0xffffffffffffffff,param_3,0,local_res20);
-    local_478.m_z = param_2->m_z;
-    local_478.m_x = param_2->m_x;
-    local_478.m_y = param_2->m_y;
+    puVar9 = __local_stdio_printf_options();
+    __stdio_common_vsprintf(*puVar9 | 1,local_438,0xffffffffffffffff,fmt,0,local_res20);
+    local_478.m_z = inputPos->m_z;
+    local_478.m_x = inputPos->m_x;
+    local_478.m_y = inputPos->m_y;
     if ((g_pCurInstance->m_pRendererManager->m_switcher).m_pActiveQueuedRenderer == (Renderer *)0x0)
     {
       if (pRVar2->m_renderingScene == false) {
         pPVar5 = pRVar2->m_pPrimsToDrawThisFrame;
-        lVar9 = -1;
+        lVar8 = -1;
         do {
-          lVar14 = lVar9;
-          lVar9 = lVar14 + 1;
-        } while (local_438[lVar14 + 1] != '\0');
-        pcVar12 = MemoryManager::MallocWrapper
-                            (g_pCurInstance->m_pMemoryManager,lVar14 + 2,MEM_STRING);
-        pcVar13 = local_438;
+          lVar12 = lVar8;
+          lVar8 = lVar12 + 1;
+        } while (local_438[lVar12 + 1] != '\0');
+        ptr_00 = MemoryManager::MallocWrapper
+                           (g_pCurInstance->m_pMemoryManager,lVar12 + 2,MEM_STRING);
+        pcVar11 = local_438;
         do {
-          cVar1 = *pcVar13;
-          pcVar13[(longlong)pcVar12 - (longlong)local_438] = cVar1;
-          pcVar13 = pcVar13 + 1;
+          cVar1 = *pcVar11;
+          pcVar11[(longlong)ptr_00 - (longlong)local_438] = cVar1;
+          pcVar11 = pcVar11 + 1;
         } while (cVar1 != '\0');
-        pVVar11 = Matrix::operator*(&param_1->m_matSpaceToWorld,local_450,&local_478);
-        local_480 = pVVar11->m_z;
-        auVar7 = vunpcklps_avx(ZEXT416((uint)pVVar11->m_x),ZEXT416((uint)pVVar11->m_y));
+        pVVar10 = Matrix::operator*(&pSpace->m_matSpaceToWorld,local_450,&local_478);
+        local_480 = pVVar10->m_z;
+        auVar7 = vunpcklps_avx(ZEXT416((uint)pVVar10->m_x),ZEXT416((uint)pVVar10->m_y));
         local_468.m_v0._0_8_ = auVar7._0_8_;
-        lVar9 = -1;
+        lVar8 = -1;
         local_468.m_v0.m_z = local_480;
-        if (pcVar12 == (char *)0x0) {
+        if (ptr_00 == (char *)0x0) {
           local_468.m_string.m_data = (char *)0x0;
         }
         else {
           do {
-            lVar14 = lVar9;
-            lVar9 = lVar14 + 1;
-          } while (pcVar12[lVar14 + 1] != '\0');
+            lVar12 = lVar8;
+            lVar8 = lVar12 + 1;
+          } while (ptr_00[lVar12 + 1] != '\0');
           local_468.m_string.m_data =
-               MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar14 + 2,MEM_STRING);
-          pcVar13 = pcVar12;
-          pcVar15 = local_468.m_string.m_data;
+               MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar12 + 2,MEM_STRING);
+          pcVar11 = ptr_00;
+          pcVar13 = local_468.m_string.m_data;
           do {
-            cVar1 = *pcVar13;
+            cVar1 = *pcVar11;
+            pcVar11 = pcVar11 + 1;
+            *pcVar13 = cVar1;
             pcVar13 = pcVar13 + 1;
-            *pcVar15 = cVar1;
-            pcVar15 = pcVar15 + 1;
           } while (cVar1 != '\0');
         }
-        SVar8.m_data = local_468.m_string.m_data;
+        ptr.m_data = local_468.m_string.m_data;
         Array<bfx::QueuedString>::push_back(&pPVar5->m_deferredStrings,&local_468);
-        if (SVar8.m_data != (char *)0x0) {
+        if (ptr.m_data != (char *)0x0) {
           pMVar6 = g_pCurInstance->m_pMemoryManager;
           if (pMVar6->m_debugFlags == 0) {
             (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
           }
           else {
-            MemoryManager::Free(pMVar6,SVar8.m_data);
+            MemoryManager::Free(pMVar6,ptr.m_data);
           }
         }
-        if (pcVar12 != (char *)0x0) {
+        if (ptr_00 != (char *)0x0) {
           pMVar6 = g_pCurInstance->m_pMemoryManager;
           if (pMVar6->m_debugFlags == 0) {
             (**(code **)((longlong)*pMVar6->m_pCustomAllocator + 0x10))();
           }
           else {
-            MemoryManager::Free(pMVar6,pcVar12);
+            MemoryManager::Free(pMVar6,ptr_00);
           }
         }
       }
       else {
         pRVar3 = (pRVar2->m_switcher).m_pRenderer;
         pcVar4 = *(code **)((longlong)*pRVar3 + 0x10);
-        pVVar11 = Matrix::operator*(&param_1->m_matSpaceToWorld,local_450,&local_478);
-        local_480 = pVVar11->m_z;
-        local_484 = pVVar11->m_y;
-        local_488 = pVVar11->m_x;
+        pVVar10 = Matrix::operator*(&pSpace->m_matSpaceToWorld,local_450,&local_478);
+        local_480 = pVVar10->m_z;
+        local_484 = pVVar10->m_y;
+        local_488 = pVVar10->m_x;
         (*pcVar4)(pRVar3,&ColorWhite,&local_488,local_438);
       }
     }
     else {
       QueuedRenderer::RedirectStringToQDraw
-                ((QueuedRenderer *)(pRVar2->m_switcher).m_pRenderer,param_1,param_2,local_438);
+                ((QueuedRenderer *)(pRVar2->m_switcher).m_pRenderer,pSpace,inputPos,local_438);
     }
   }
   return;
@@ -4299,7 +4297,7 @@ void __cdecl bfx::DrawString(Space *param_1,Vec3 *param_2,char *param_3)
 
 // 1429E5080  DrawAxes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:987)
 
-void __cdecl bfx::DrawAxes(Space *param_1,Vec3 *param_2)
+void __cdecl bfx::DrawAxes(Space *pSpace,Vec3 *pos)
 
 {
   float fVar1;
@@ -4308,35 +4306,35 @@ void __cdecl bfx::DrawAxes(Space *param_1,Vec3 *param_2)
   float local_28;
   float local_24;
   
-  fVar1 = GetScale(param_1->m_pInstance);
-  local_38.m_x = param_2->m_x;
-  local_38.m_y = param_2->m_y;
-  local_38.m_z = param_2->m_z;
+  fVar1 = GetScale(pSpace->m_pInstance);
+  local_38.m_x = pos->m_x;
+  local_38.m_y = pos->m_y;
+  local_38.m_z = pos->m_z;
   local_2c = local_38.m_x + fVar1;
   local_28 = local_38.m_y;
   local_24 = local_38.m_z;
-  DrawLineList(param_1,&local_38,2,&ColorRed);
-  local_38.m_x = param_2->m_x;
-  local_38.m_y = param_2->m_y;
-  local_38.m_z = param_2->m_z;
+  DrawLineList(pSpace,&local_38,2,&ColorRed);
+  local_38.m_x = pos->m_x;
+  local_38.m_y = pos->m_y;
+  local_38.m_z = pos->m_z;
   local_28 = local_38.m_y + fVar1;
   local_2c = local_38.m_x;
   local_24 = local_38.m_z;
-  DrawLineList(param_1,&local_38,2,&ColorGreen);
-  local_38.m_x = param_2->m_x;
-  local_38.m_z = param_2->m_z;
-  local_38.m_y = param_2->m_y;
+  DrawLineList(pSpace,&local_38,2,&ColorGreen);
+  local_38.m_x = pos->m_x;
+  local_38.m_z = pos->m_z;
+  local_38.m_y = pos->m_y;
   local_24 = local_38.m_z + fVar1;
   local_2c = local_38.m_x;
   local_28 = local_38.m_y;
-  DrawLineList(param_1,&local_38,2,&ColorBlue);
+  DrawLineList(pSpace,&local_38,2,&ColorBlue);
   return;
 }
 
 
 // 1429E51F0  DrawAxesWithArrows  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:996)
 
-void __cdecl bfx::DrawAxesWithArrows(Space *param_1,Vec3 *param_2)
+void __cdecl bfx::DrawAxesWithArrows(Space *pSpace,Vec3 *pos)
 
 {
   float fVar1;
@@ -4348,56 +4346,56 @@ void __cdecl bfx::DrawAxesWithArrows(Space *param_1,Vec3 *param_2)
   float local_58;
   float local_54;
   
-  fVar1 = GetScale(param_1->m_pInstance);
-  fVar4 = fVar1 + param_2->m_x;
-  fVar3 = param_2->m_y;
-  fVar2 = param_2->m_z;
+  fVar1 = GetScale(pSpace->m_pInstance);
+  fVar4 = fVar1 + pos->m_x;
+  fVar3 = pos->m_y;
+  fVar2 = pos->m_z;
   local_68.m_x = fVar4;
   local_68.m_y = fVar3;
   local_68.m_z = fVar2;
-  DrawArrowhead(param_1,param_2,&local_68,&ColorRed);
-  local_68.m_x = param_2->m_x;
-  local_68.m_y = param_2->m_y;
-  local_68.m_z = param_2->m_z;
+  DrawArrowhead(pSpace,pos,&local_68,&ColorRed);
+  local_68.m_x = pos->m_x;
+  local_68.m_y = pos->m_y;
+  local_68.m_z = pos->m_z;
   local_5c = fVar4;
   local_58 = fVar3;
   local_54 = fVar2;
-  DrawLineList(param_1,&local_68,2,&ColorRed);
-  fVar3 = param_2->m_x;
-  fVar4 = fVar1 + param_2->m_y;
-  fVar2 = param_2->m_z;
+  DrawLineList(pSpace,&local_68,2,&ColorRed);
+  fVar3 = pos->m_x;
+  fVar4 = fVar1 + pos->m_y;
+  fVar2 = pos->m_z;
   local_68.m_x = fVar3;
   local_68.m_y = fVar4;
   local_68.m_z = fVar2;
-  DrawArrowhead(param_1,param_2,&local_68,&ColorGreen);
-  local_68.m_x = param_2->m_x;
-  local_68.m_y = param_2->m_y;
-  local_68.m_z = param_2->m_z;
+  DrawArrowhead(pSpace,pos,&local_68,&ColorGreen);
+  local_68.m_x = pos->m_x;
+  local_68.m_y = pos->m_y;
+  local_68.m_z = pos->m_z;
   local_5c = fVar3;
   local_58 = fVar4;
   local_54 = fVar2;
-  DrawLineList(param_1,&local_68,2,&ColorGreen);
-  fVar3 = param_2->m_x;
-  fVar2 = param_2->m_y;
-  fVar1 = fVar1 + param_2->m_z;
+  DrawLineList(pSpace,&local_68,2,&ColorGreen);
+  fVar3 = pos->m_x;
+  fVar2 = pos->m_y;
+  fVar1 = fVar1 + pos->m_z;
   local_68.m_x = fVar3;
   local_68.m_y = fVar2;
   local_68.m_z = fVar1;
-  DrawArrowhead(param_1,param_2,&local_68,&ColorBlue);
-  local_68.m_x = param_2->m_x;
-  local_68.m_y = param_2->m_y;
-  local_68.m_z = param_2->m_z;
+  DrawArrowhead(pSpace,pos,&local_68,&ColorBlue);
+  local_68.m_x = pos->m_x;
+  local_68.m_y = pos->m_y;
+  local_68.m_z = pos->m_z;
   local_5c = fVar3;
   local_58 = fVar2;
   local_54 = fVar1;
-  DrawLineList(param_1,&local_68,2,&ColorBlue);
+  DrawLineList(pSpace,&local_68,2,&ColorBlue);
   return;
 }
 
 
 // 1429E6B60  DrawCross  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1005)
 
-void __cdecl bfx::DrawCross(Space *param_1,Vec3 *param_2,float param_3,Color *param_4)
+void __cdecl bfx::DrawCross(Space *pSpace,Vec3 *pos,float radius,Color *color)
 
 {
   Vec3 local_38;
@@ -4405,35 +4403,34 @@ void __cdecl bfx::DrawCross(Space *param_1,Vec3 *param_2,float param_3,Color *pa
   float local_28;
   float local_24;
   
-  local_38.m_y = param_2->m_y;
-  local_38.m_z = param_2->m_z;
-  local_38.m_x = param_2->m_x - param_3;
-  local_2c = param_2->m_x + param_3;
+  local_38.m_y = pos->m_y;
+  local_38.m_z = pos->m_z;
+  local_38.m_x = pos->m_x - radius;
+  local_2c = pos->m_x + radius;
   local_28 = local_38.m_y;
   local_24 = local_38.m_z;
-  DrawLineList(param_1,&local_38,2,param_4);
-  local_38.m_x = param_2->m_x;
-  local_38.m_z = param_2->m_z;
-  local_38.m_y = param_2->m_y - param_3;
-  local_28 = param_2->m_y + param_3;
+  DrawLineList(pSpace,&local_38,2,color);
+  local_38.m_x = pos->m_x;
+  local_38.m_z = pos->m_z;
+  local_38.m_y = pos->m_y - radius;
+  local_28 = pos->m_y + radius;
   local_2c = local_38.m_x;
   local_24 = local_38.m_z;
-  DrawLineList(param_1,&local_38,2,param_4);
-  local_38.m_x = param_2->m_x;
-  local_38.m_y = param_2->m_y;
-  local_38.m_z = param_2->m_z - param_3;
-  local_24 = param_2->m_z + param_3;
+  DrawLineList(pSpace,&local_38,2,color);
+  local_38.m_x = pos->m_x;
+  local_38.m_y = pos->m_y;
+  local_38.m_z = pos->m_z - radius;
+  local_24 = pos->m_z + radius;
   local_2c = local_38.m_x;
   local_28 = local_38.m_y;
-  DrawLineList(param_1,&local_38,2,param_4);
+  DrawLineList(pSpace,&local_38,2,color);
   return;
 }
 
 
 // 1429E92C0  DrawWireframeConvexPolygon  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1014)
 
-void __cdecl
-bfx::DrawWireframeConvexPolygon(Space *param_1,Vec3 *param_2,int param_3,Color *param_4)
+void __cdecl bfx::DrawWireframeConvexPolygon(Space *pSpace,Vec3 *polygonPts,int numPts,Color *color)
 
 {
   float *pfVar1;
@@ -4444,26 +4441,26 @@ bfx::DrawWireframeConvexPolygon(Space *param_1,Vec3 *param_2,int param_3,Color *
   float local_28;
   float local_24;
   
-  lVar3 = (longlong)param_3 + -1;
+  lVar3 = (longlong)numPts + -1;
   if (0 < lVar3) {
-    pfVar1 = &param_2[1].m_z;
+    pfVar1 = &polygonPts[1].m_z;
     lVar2 = lVar3;
     do {
       local_38._0_8_ = *(undefined8 *)(pfVar1 + -5);
       unique0x10000062 = *(undefined8 *)(pfVar1 + -3);
       local_24 = *pfVar1;
       local_28 = pfVar1[-1];
-      DrawLineList(param_1,(Vec3 *)local_38,2,param_4);
+      DrawLineList(pSpace,(Vec3 *)local_38,2,color);
       pfVar1 = pfVar1 + 3;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
-  local_38._4_4_ = param_2[lVar3].m_y;
-  local_38._0_4_ = param_2[lVar3].m_x;
-  local_28 = param_2->m_y;
-  stack0xffffffffffffffd0 = CONCAT44(param_2->m_x,param_2[lVar3].m_z);
-  local_24 = param_2->m_z;
-  DrawLineList(param_1,(Vec3 *)local_38,2,param_4);
+  local_38._4_4_ = polygonPts[lVar3].m_y;
+  local_38._0_4_ = polygonPts[lVar3].m_x;
+  local_28 = polygonPts->m_y;
+  stack0xffffffffffffffd0 = CONCAT44(polygonPts->m_x,polygonPts[lVar3].m_z);
+  local_24 = polygonPts->m_z;
+  DrawLineList(pSpace,(Vec3 *)local_38,2,color);
   return;
 }
 
@@ -4474,7 +4471,8 @@ bfx::DrawWireframeConvexPolygon(Space *param_1,Vec3 *param_2,int param_3,Color *
 
 void __cdecl
 bfx::DrawSolidConvexPolygon
-          (Space *param_1,Vec3 *param_2,int param_3,bool param_4,Color *param_5,Color *param_6)
+          (Space *pSpace,Vec3 *polygonPts,int numPts,bool bDoubleSided,Color *color,
+          Color *doubleSidedColor)
 
 {
   int iVar1;
@@ -4484,12 +4482,12 @@ bfx::DrawSolidConvexPolygon
   undefined1 auVar4 [16];
   Vec3 *pVVar5;
   Vec3 *pVVar6;
-  Vec3 *pVVar7;
-  ulonglong uVar8;
+  Vec3 *v1;
+  ulonglong uVar7;
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
   undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
   QueuedTri local_138;
   float local_fc;
   float local_f0;
@@ -4504,11 +4502,11 @@ bfx::DrawSolidConvexPolygon
   Vec3 local_8c;
   Vec3 local_80 [7];
   
-  if (1 < param_3 + -1) {
-    uVar8 = (ulonglong)(param_3 - 2);
-    pVVar5 = param_2;
+  if (1 < numPts + -1) {
+    uVar7 = (ulonglong)(numPts - 2);
+    pVVar5 = polygonPts;
     do {
-      pVVar7 = pVVar5 + 1;
+      v1 = pVVar5 + 1;
       pRVar2 = g_pCurInstance->m_pRendererManager;
       this = (QueuedRenderer *)(pRVar2->m_switcher).m_pRenderer;
       if ((this != (QueuedRenderer *)0x0) &&
@@ -4516,54 +4514,54 @@ bfx::DrawSolidConvexPolygon
         pVVar6 = pVVar5 + 2;
         if ((pRVar2->m_switcher).m_pActiveQueuedRenderer == (Renderer *)0x0) {
           if (pRVar2->m_renderingScene == false) {
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_98,pVVar6);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_98,pVVar6);
             local_c0 = pVVar6->m_z;
-            auVar12 = ZEXT464((uint)pVVar6->m_x);
-            auVar11 = ZEXT464((uint)pVVar6->m_y);
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_8c,pVVar7);
+            auVar11 = ZEXT464((uint)pVVar6->m_x);
+            auVar10 = ZEXT464((uint)pVVar6->m_y);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_8c,v1);
             local_cc = pVVar6->m_z;
-            auVar10 = ZEXT464((uint)pVVar6->m_x);
-            auVar9 = ZEXT464((uint)pVVar6->m_y);
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,local_80,param_2);
+            auVar9 = ZEXT464((uint)pVVar6->m_x);
+            auVar8 = ZEXT464((uint)pVVar6->m_y);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,local_80,polygonPts);
             local_138.m_v0.m_z = pVVar6->m_z;
-            auVar4 = vunpcklps_avx(auVar10._0_16_,auVar9._0_16_);
+            auVar4 = vunpcklps_avx(auVar9._0_16_,auVar8._0_16_);
             local_138.m_v1.m_z = local_cc;
             local_138.m_v1._0_8_ = auVar4._0_8_;
-            auVar4 = vunpcklps_avx(auVar12._0_16_,auVar11._0_16_);
+            auVar4 = vunpcklps_avx(auVar11._0_16_,auVar10._0_16_);
             local_138.m_v2.m_z = local_c0;
             local_138.m_v2._0_8_ = auVar4._0_8_;
             auVar4 = vunpcklps_avx(ZEXT416((uint)pVVar6->m_x),ZEXT416((uint)pVVar6->m_y));
             local_138.m_v0._0_8_ = auVar4._0_8_;
-            local_138.m_color.m_r = param_5->m_r;
-            local_138.m_color.m_g = param_5->m_g;
-            local_138.m_color.m_b = param_5->m_b;
-            local_138.m_color.m_a = param_5->m_a;
+            local_138.m_color.m_r = color->m_r;
+            local_138.m_color.m_g = color->m_g;
+            local_138.m_color.m_b = color->m_b;
+            local_138.m_color.m_a = color->m_a;
             local_d8 = local_138.m_v0.m_z;
             Array<bfx::QueuedTri>::push_back(&pPVar3->m_deferredTris,&local_138);
           }
           else {
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_bc,pVVar6);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_bc,pVVar6);
             local_e4 = pVVar6->m_z;
-            auVar12 = ZEXT464((uint)pVVar6->m_x);
-            auVar11 = ZEXT464((uint)pVVar6->m_y);
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_b0,pVVar7);
+            auVar11 = ZEXT464((uint)pVVar6->m_x);
+            auVar10 = ZEXT464((uint)pVVar6->m_y);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_b0,v1);
             local_f0 = pVVar6->m_z;
-            auVar10 = ZEXT464((uint)pVVar6->m_x);
-            auVar9 = ZEXT464((uint)pVVar6->m_y);
-            pVVar6 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_a4,param_2);
+            auVar9 = ZEXT464((uint)pVVar6->m_x);
+            auVar8 = ZEXT464((uint)pVVar6->m_y);
+            pVVar6 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_a4,polygonPts);
             local_138.m_v0.m_z = pVVar6->m_z;
-            auVar4 = vunpcklps_avx(auVar10._0_16_,auVar9._0_16_);
+            auVar4 = vunpcklps_avx(auVar9._0_16_,auVar8._0_16_);
             local_138.m_v1.m_z = local_f0;
             local_138.m_v1._0_8_ = auVar4._0_8_;
-            auVar4 = vunpcklps_avx(auVar12._0_16_,auVar11._0_16_);
+            auVar4 = vunpcklps_avx(auVar11._0_16_,auVar10._0_16_);
             local_138.m_v2.m_z = local_e4;
             local_138.m_v2._0_8_ = auVar4._0_8_;
             auVar4 = vunpcklps_avx(ZEXT416((uint)pVVar6->m_x),ZEXT416((uint)pVVar6->m_y));
             local_138.m_v0._0_8_ = auVar4._0_8_;
-            local_138.m_color.m_r = param_5->m_r;
-            local_138.m_color.m_g = param_5->m_g;
-            local_138.m_color.m_b = param_5->m_b;
-            local_138.m_color.m_a = param_5->m_a;
+            local_138.m_color.m_r = color->m_r;
+            local_138.m_color.m_g = color->m_g;
+            local_138.m_color.m_b = color->m_b;
+            local_138.m_color.m_a = color->m_a;
             local_fc = local_138.m_v0.m_z;
             Array<bfx::QueuedTri>::push_back(&pPVar3->m_cachedTris,&local_138);
             if (500 < (pRVar2->m_pPrimsToDrawThisFrame->m_cachedTris).m_size) {
@@ -4585,15 +4583,15 @@ LAB_1429e8099:
           }
         }
         else {
-          QueuedRenderer::RedirectTriListToQDraw(this,param_1,param_2,pVVar7,pVVar6,param_5);
+          QueuedRenderer::RedirectTriListToQDraw(this,pSpace,polygonPts,v1,pVVar6,color);
         }
       }
-      if (param_4) {
-        DrawSolidTri(param_1,param_2,pVVar5 + 2,pVVar7,param_6);
+      if (bDoubleSided) {
+        DrawSolidTri(pSpace,polygonPts,pVVar5 + 2,v1,doubleSidedColor);
       }
-      uVar8 = uVar8 - 1;
-      pVVar5 = pVVar7;
-    } while (uVar8 != 0);
+      uVar7 = uVar7 - 1;
+      pVVar5 = v1;
+    } while (uVar7 != 0);
   }
   return;
 }
@@ -4606,8 +4604,8 @@ LAB_1429e8099:
 
 void __cdecl
 bfx::DrawSingleFaceInConvexVolume
-          (Space *param_1,Plane *param_2,int param_3,int param_4,Vec3 *param_5,float param_6,
-          uint param_7,bool param_8,Color *param_9,Color *param_10)
+          (Space *pSpace,Plane *pPlanes,int numPlanes,int planeToDrawIdx,Vec3 *centroid,float radius
+          ,uint wireframeAndOrSolid,bool bDoubleSided,Color *colorIn,Color *doubleSidedColorIn)
 
 {
   MemoryManager *this;
@@ -4630,28 +4628,29 @@ bfx::DrawSingleFaceInConvexVolume
   local_48.m_data = (Vec3 *)0x0;
   local_48.m_size = 0;
   local_48.m_cap = 0;
-  CalculatePolygonForSpecifiedFaceOfConvexVolume(param_2,param_3,param_4,param_5,param_6,&local_48);
+  CalculatePolygonForSpecifiedFaceOfConvexVolume
+            (pPlanes,numPlanes,planeToDrawIdx,centroid,radius,&local_48);
   pVVar2 = local_48.m_data;
-  local_68.m_r = param_9->m_r;
-  local_68.m_g = param_9->m_g;
-  local_68.m_b = param_9->m_b;
-  local_68.m_a = param_9->m_a;
+  local_68.m_r = colorIn->m_r;
+  local_68.m_g = colorIn->m_g;
+  local_68.m_b = colorIn->m_b;
+  local_68.m_a = colorIn->m_a;
   auVar6 = SUB6416(ZEXT464(0x3f000000),0);
-  if ((param_7 & 4) != 0) {
+  if ((wireframeAndOrSolid & 4) != 0) {
     auVar1 = vcmpss_avx(auVar6,ZEXT416((uint)local_68.m_a),1);
     auVar1 = vblendvps_avx(ZEXT416((uint)local_68.m_a),auVar6,auVar1);
     local_68.m_a = auVar1._0_4_;
   }
-  local_58.m_r = param_10->m_r;
-  local_58.m_g = param_10->m_g;
-  local_58.m_b = param_10->m_b;
-  local_58.m_a = param_10->m_a;
-  if ((param_7 & 4) != 0) {
+  local_58.m_r = doubleSidedColorIn->m_r;
+  local_58.m_g = doubleSidedColorIn->m_g;
+  local_58.m_b = doubleSidedColorIn->m_b;
+  local_58.m_a = doubleSidedColorIn->m_a;
+  if ((wireframeAndOrSolid & 4) != 0) {
     auVar1 = vcmpss_avx(auVar6,ZEXT416((uint)local_58.m_a),1);
     auVar6 = vblendvps_avx(ZEXT416((uint)local_58.m_a),auVar6,auVar1);
     local_58.m_a = auVar6._0_4_;
   }
-  if ((param_7 & 1) != 0) {
+  if ((wireframeAndOrSolid & 1) != 0) {
     lVar4 = (longlong)local_48.m_size + -1;
     if (0 < lVar4) {
       pfVar3 = &local_48.m_data[1].m_z;
@@ -4660,7 +4659,7 @@ bfx::DrawSingleFaceInConvexVolume
         unique0x10000130 = *(undefined8 *)(pfVar3 + -3);
         local_1c = *pfVar3;
         local_20 = pfVar3[-1];
-        DrawLineList(param_1,(Vec3 *)local_30,2,&local_68);
+        DrawLineList(pSpace,(Vec3 *)local_30,2,&local_68);
         lVar5 = lVar5 + 1;
         pfVar3 = pfVar3 + 3;
       } while (lVar5 < lVar4);
@@ -4670,10 +4669,10 @@ bfx::DrawSingleFaceInConvexVolume
     local_20 = pVVar2->m_y;
     stack0xffffffffffffffd8 = CONCAT44(pVVar2->m_x,pVVar2[lVar4].m_z);
     local_1c = pVVar2->m_z;
-    DrawLineList(param_1,(Vec3 *)local_30,2,&local_68);
+    DrawLineList(pSpace,(Vec3 *)local_30,2,&local_68);
   }
-  if ((param_7 & 2) != 0) {
-    DrawSolidConvexPolygon(param_1,local_48.m_data,local_48.m_size,param_8,&local_68,&local_58);
+  if ((wireframeAndOrSolid & 2) != 0) {
+    DrawSolidConvexPolygon(pSpace,local_48.m_data,local_48.m_size,bDoubleSided,&local_68,&local_58);
   }
   local_48._8_8_ = local_48._8_8_ & 0xffffffff00000000;
   if ((local_48.m_data != (Vec3 *)0x0) && ((local_48.m_flags >> 8 & 1) == 0)) {
@@ -4695,8 +4694,8 @@ bfx::DrawSingleFaceInConvexVolume
 
 void __cdecl
 bfx::DrawConvexVolumeFast
-          (Space *param_1,Plane *param_2,int param_3,Vec3 *param_4,float param_5,uint param_6,
-          bool param_7,Color *param_8,Color *param_9)
+          (Space *pSpace,Plane *pPlanes,int numPlanes,Vec3 *centroid,float radius,
+          uint wireframeAndOrSolid,bool bDoubleSided,Color *color,Color *doubleSidedColor)
 
 {
   MemoryManager *this;
@@ -4705,9 +4704,9 @@ bfx::DrawConvexVolumeFast
   float *pfVar3;
   longlong lVar4;
   longlong lVar5;
-  int iVar6;
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  int planeIdxForCalc;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   Color local_b0;
   Color local_a0;
   Array<bfx::Vec3> local_90;
@@ -4716,9 +4715,9 @@ bfx::DrawConvexVolumeFast
   float local_68;
   float local_64;
   
-  if (0 < param_3) {
-    iVar6 = 0;
-    auVar8 = ZEXT464(0x3f000000);
+  if (0 < numPlanes) {
+    planeIdxForCalc = 0;
+    auVar7 = ZEXT464(0x3f000000);
     do {
       lVar5 = 0;
       local_90.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
@@ -4726,28 +4725,28 @@ bfx::DrawConvexVolumeFast
       local_90.m_size = 0;
       local_90.m_cap = 0;
       CalculatePolygonForSpecifiedFaceOfConvexVolume
-                (param_2,param_3,iVar6,param_4,param_5,&local_90);
+                (pPlanes,numPlanes,planeIdxForCalc,centroid,radius,&local_90);
       pVVar2 = local_90.m_data;
-      local_b0.m_r = param_8->m_r;
-      local_b0.m_g = param_8->m_g;
-      local_b0.m_b = param_8->m_b;
-      local_b0.m_a = param_8->m_a;
-      auVar7 = auVar8._0_16_;
-      if ((param_6 & 4) != 0) {
-        auVar1 = vcmpss_avx(auVar7,ZEXT416((uint)local_b0.m_a),1);
-        auVar1 = vblendvps_avx(ZEXT416((uint)local_b0.m_a),auVar7,auVar1);
+      local_b0.m_r = color->m_r;
+      local_b0.m_g = color->m_g;
+      local_b0.m_b = color->m_b;
+      local_b0.m_a = color->m_a;
+      auVar6 = auVar7._0_16_;
+      if ((wireframeAndOrSolid & 4) != 0) {
+        auVar1 = vcmpss_avx(auVar6,ZEXT416((uint)local_b0.m_a),1);
+        auVar1 = vblendvps_avx(ZEXT416((uint)local_b0.m_a),auVar6,auVar1);
         local_b0.m_a = auVar1._0_4_;
       }
-      local_a0.m_r = param_9->m_r;
-      local_a0.m_g = param_9->m_g;
-      local_a0.m_b = param_9->m_b;
-      local_a0.m_a = param_9->m_a;
-      if ((param_6 & 4) != 0) {
-        auVar1 = vcmpss_avx(auVar7,ZEXT416((uint)local_a0.m_a),1);
-        auVar7 = vblendvps_avx(ZEXT416((uint)local_a0.m_a),auVar7,auVar1);
-        local_a0.m_a = auVar7._0_4_;
+      local_a0.m_r = doubleSidedColor->m_r;
+      local_a0.m_g = doubleSidedColor->m_g;
+      local_a0.m_b = doubleSidedColor->m_b;
+      local_a0.m_a = doubleSidedColor->m_a;
+      if ((wireframeAndOrSolid & 4) != 0) {
+        auVar1 = vcmpss_avx(auVar6,ZEXT416((uint)local_a0.m_a),1);
+        auVar6 = vblendvps_avx(ZEXT416((uint)local_a0.m_a),auVar6,auVar1);
+        local_a0.m_a = auVar6._0_4_;
       }
-      if ((param_6 & 1) != 0) {
+      if ((wireframeAndOrSolid & 1) != 0) {
         lVar4 = (longlong)local_90.m_size + -1;
         if (0 < lVar4) {
           pfVar3 = &local_90.m_data[1].m_z;
@@ -4756,7 +4755,7 @@ bfx::DrawConvexVolumeFast
             unique0x10000160 = *(undefined8 *)(pfVar3 + -3);
             local_64 = *pfVar3;
             local_68 = pfVar3[-1];
-            DrawLineList(param_1,(Vec3 *)local_78,2,&local_b0);
+            DrawLineList(pSpace,(Vec3 *)local_78,2,&local_b0);
             lVar5 = lVar5 + 1;
             pfVar3 = pfVar3 + 3;
           } while (lVar5 < lVar4);
@@ -4766,10 +4765,11 @@ bfx::DrawConvexVolumeFast
         local_68 = pVVar2->m_y;
         stack0xffffffffffffff90 = CONCAT44(pVVar2->m_x,pVVar2[lVar4].m_z);
         local_64 = pVVar2->m_z;
-        DrawLineList(param_1,(Vec3 *)local_78,2,&local_b0);
+        DrawLineList(pSpace,(Vec3 *)local_78,2,&local_b0);
       }
-      if ((param_6 & 2) != 0) {
-        DrawSolidConvexPolygon(param_1,local_90.m_data,local_90.m_size,param_7,&local_b0,&local_a0);
+      if ((wireframeAndOrSolid & 2) != 0) {
+        DrawSolidConvexPolygon
+                  (pSpace,local_90.m_data,local_90.m_size,bDoubleSided,&local_b0,&local_a0);
       }
       local_90._8_8_ = local_90._8_8_ & 0xffffffff00000000;
       if ((local_90.m_data != (Vec3 *)0x0) && ((local_90.m_flags >> 8 & 1) == 0)) {
@@ -4781,8 +4781,8 @@ bfx::DrawConvexVolumeFast
           MemoryManager::Free(this,local_90.m_data);
         }
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < param_3);
+      planeIdxForCalc = planeIdxForCalc + 1;
+    } while (planeIdxForCalc < numPlanes);
   }
   return;
 }
@@ -4796,7 +4796,8 @@ bfx::DrawConvexVolumeFast
 // ptradd PTRSUB 1564a4080 8 1
 
 void __cdecl
-bfx::DrawConvexVolume(Space *param_1,Plane *param_2,int param_3,NormalsSpec param_4,Color *param_5)
+bfx::DrawConvexVolume
+          (Space *pSpace,Plane *pPlanes,int numPlanes,NormalsSpec normalsSpec,Color *color)
 
 {
   undefined8 *puVar1;
@@ -4854,7 +4855,7 @@ bfx::DrawConvexVolume(Space *param_1,Plane *param_2,int param_3,NormalsSpec para
   }
   local_48.m_cap = 0x20;
   local_48.m_data = pLVar5;
-  CalcEdgesOfConvexPolyhedron(param_2,param_3,param_4 == INWARD_PLANE_NORMALS,&local_48);
+  CalcEdgesOfConvexPolyhedron(pPlanes,numPlanes,normalsSpec == INWARD_PLANE_NORMALS,&local_48);
   if (0 < local_48.m_size) {
     do {
       pLVar6 = local_48.m_data + iVar7;
@@ -4863,7 +4864,7 @@ bfx::DrawConvexVolume(Space *param_1,Plane *param_2,int param_3,NormalsSpec para
       local_30._8_8_ = *(undefined8 *)&(pLVar6->m_v0).m_z;
       local_1c = local_48.m_data[iVar7].m_v1.m_z;
       local_20 = local_48.m_data[iVar7].m_v1.m_y;
-      DrawLineList(param_1,(Vec3 *)local_30,2,param_5);
+      DrawLineList(pSpace,(Vec3 *)local_30,2,color);
       iVar7 = iVar7 + 1;
     } while (iVar7 < local_48.m_size);
   }
@@ -4885,7 +4886,7 @@ bfx::DrawConvexVolume(Space *param_1,Plane *param_2,int param_3,NormalsSpec para
 
 void __cdecl
 bfx::DrawIntersectionOfConvexVolumeWithPlane
-          (Space *param_1,Array<bfx::Plane> *param_2,Plane *param_3,Color *param_4)
+          (Space *pSpace,Array<bfx::Plane> *planesForVolume,Plane *referencePlane,Color *color)
 
 {
   bool bVar1;
@@ -4901,11 +4902,11 @@ bfx::DrawIntersectionOfConvexVolumeWithPlane
   LineSegParameterized local_b8 [5];
   
   iVar3 = 0;
-  if (0 < param_2->m_size) {
+  if (0 < planesForVolume->m_size) {
     fVar4 = -1.7014117e+38;
     fVar5 = 1.7014117e+38;
     do {
-      bVar1 = IntersectTwoPlanes(param_2->m_data + iVar3,param_3,&local_d0);
+      bVar1 = IntersectTwoPlanes(planesForVolume->m_data + iVar3,referencePlane,&local_d0);
       if (bVar1) {
         iVar2 = 0;
         local_b8[0].m_pos.m_z = local_d0.m_pos.m_z;
@@ -4917,13 +4918,14 @@ bfx::DrawIntersectionOfConvexVolumeWithPlane
         local_b8[0].m_dir.m_y = local_d0.m_dir.m_y;
         local_b8[0].m_minS = fVar4;
         local_b8[0].m_maxS = fVar5;
-        if (0 < param_2->m_size) {
+        if (0 < planesForVolume->m_size) {
           do {
             if ((iVar3 != iVar2) &&
-               (bVar1 = ClipLineSegParameterizedAgainstPlane(param_2->m_data + iVar2,local_b8),
-               !bVar1)) goto LAB_1429e73b8;
+               (bVar1 = ClipLineSegParameterizedAgainstPlane
+                                  (planesForVolume->m_data + iVar2,local_b8), !bVar1))
+            goto LAB_1429e73b8;
             iVar2 = iVar2 + 1;
-          } while (iVar2 < param_2->m_size);
+          } while (iVar2 < planesForVolume->m_size);
           if (bVar1 == false) goto LAB_1429e73b8;
         }
         local_dc = local_b8[0].m_maxS * local_b8[0].m_dir.m_x + local_b8[0].m_pos.m_x;
@@ -4932,11 +4934,11 @@ bfx::DrawIntersectionOfConvexVolumeWithPlane
         local_d8 = local_b8[0].m_maxS * local_b8[0].m_dir.m_y + local_b8[0].m_pos.m_y;
         local_e8.m_z = local_b8[0].m_minS * local_b8[0].m_dir.m_z + local_b8[0].m_pos.m_z;
         local_e8.m_y = local_b8[0].m_minS * local_b8[0].m_dir.m_y + local_b8[0].m_pos.m_y;
-        DrawLineList(param_1,&local_e8,2,param_4);
+        DrawLineList(pSpace,&local_e8,2,color);
       }
 LAB_1429e73b8:
       iVar3 = iVar3 + 1;
-    } while (iVar3 < param_2->m_size);
+    } while (iVar3 < planesForVolume->m_size);
   }
   return;
 }
@@ -4945,8 +4947,8 @@ LAB_1429e73b8:
 // 1429E4A20  DrawArc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1122)
 
 void __cdecl
-bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *param_5,bool param_6,
-            Color *param_7)
+bfx::DrawArc(Space *pSpace,float startAngleInRadians,float endAngleInRadians,float radius,
+            Matrix *mat,bool solid,Color *drawCol)
 
 {
   float fVar1;
@@ -4971,9 +4973,9 @@ bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *pa
   float local_7c;
   
   auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_3;
+  auVar7._0_4_ = endAngleInRadians;
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_2;
+  auVar6._0_4_ = startAngleInRadians;
   auVar3 = vminss_avx(auVar6._0_16_,auVar7._0_16_);
   auVar8 = ZEXT1664(auVar3);
   auVar2 = vmaxss_avx(auVar6._0_16_,auVar7._0_16_);
@@ -4981,11 +4983,11 @@ bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *pa
   auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar3._0_4_));
   __libm_sse2_sincosf_();
   auVar2 = vshufps_avx(auVar6._0_16_,auVar6._0_16_,1);
-  local_c8.m_x = auVar2._0_4_ * param_4;
-  local_c8.m_y = auVar6._0_4_ * param_4;
+  local_c8.m_x = auVar2._0_4_ * radius;
+  local_c8.m_y = auVar6._0_4_ * radius;
   fVar9 = 0.0;
   local_c8.m_z = 0.0;
-  Matrix::operator*(param_5,&local_b8,&local_c8);
+  Matrix::operator*(mat,&local_b8,&local_c8);
   iVar5 = 1;
   fVar10 = 0.3926991;
   bVar4 = false;
@@ -5001,15 +5003,15 @@ bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *pa
     }
     __libm_sse2_sincosf_();
     auVar2 = vshufps_avx(auVar6._0_16_,auVar6._0_16_,1);
-    local_a8.m_x = auVar2._0_4_ * param_4;
-    local_a8.m_y = auVar6._0_4_ * param_4;
+    local_a8.m_x = auVar2._0_4_ * radius;
+    local_a8.m_y = auVar6._0_4_ * radius;
     local_a8.m_z = fVar9;
-    Matrix::operator*(param_5,&local_c8,&local_a8);
-    if (param_6) {
-      local_9c.m_x = param_5->m_data[0xc];
-      local_9c.m_y = param_5->m_data[0xd];
-      local_9c.m_z = param_5->m_data[0xe];
-      DrawSolidTri(param_1,&local_9c,&local_b8,&local_c8,param_7);
+    Matrix::operator*(mat,&local_c8,&local_a8);
+    if (solid) {
+      local_9c.m_x = mat->m_data[0xc];
+      local_9c.m_y = mat->m_data[0xd];
+      local_9c.m_z = mat->m_data[0xe];
+      DrawSolidTri(pSpace,&local_9c,&local_b8,&local_c8,drawCol);
     }
     else {
       local_90.m_x = local_b8.m_x;
@@ -5018,7 +5020,7 @@ bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *pa
       local_84 = local_c8.m_x;
       local_80 = local_c8.m_y;
       local_7c = local_c8.m_z;
-      DrawLineList(param_1,&local_90,2,param_7);
+      DrawLineList(pSpace,&local_90,2,drawCol);
     }
     local_b8.m_x = local_c8.m_x;
     local_b8.m_y = local_c8.m_y;
@@ -5032,11 +5034,11 @@ bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *pa
 // 1429E49F0  DrawArc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1152)
 
 void __cdecl
-bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *param_5,Color *param_6
-            )
+bfx::DrawArc(Space *pSpace,float startAngleInRadians,float endAngleInRadians,float radius,
+            Matrix *mat,Color *drawCol)
 
 {
-  DrawArc(param_1,param_2,param_3,param_4,param_5,false,param_6);
+  DrawArc(pSpace,startAngleInRadians,endAngleInRadians,radius,mat,false,drawCol);
   return;
 }
 
@@ -5044,11 +5046,11 @@ bfx::DrawArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *pa
 // 1429E7A80  DrawSolidArc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1158)
 
 void __cdecl
-bfx::DrawSolidArc(Space *param_1,float param_2,float param_3,float param_4,Matrix *param_5,
-                 Color *param_6)
+bfx::DrawSolidArc(Space *pSpace,float startAngleInRadians,float endAngleInRadians,float radius,
+                 Matrix *mat,Color *drawCol)
 
 {
-  DrawArc(param_1,param_2,param_3,param_4,param_5,true,param_6);
+  DrawArc(pSpace,startAngleInRadians,endAngleInRadians,radius,mat,true,drawCol);
   return;
 }
 
@@ -5057,7 +5059,7 @@ bfx::DrawSolidArc(Space *param_1,float param_2,float param_3,float param_4,Matri
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-bool __cdecl bfx::GetColorForUsageFlags(uint param_1,Color *param_2)
+bool __cdecl bfx::GetColorForUsageFlags(uint areaUsageFlags,Color *colorOut)
 
 {
   Renderer *pRVar1;
@@ -5068,7 +5070,7 @@ bool __cdecl bfx::GetColorForUsageFlags(uint param_1,Color *param_2)
      (g_pCurInstance->m_pRendererManager->m_pPrimsToDrawThisFrame != (PrimsToDrawThisFrame *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x0001429e99f9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar2 = (**(code **)((longlong)*pRVar1 + 0x28))(pRVar1,param_1,param_2);
+    uVar2 = (**(code **)((longlong)*pRVar1 + 0x28))(pRVar1,areaUsageFlags,colorOut);
     return (bool)uVar2;
   }
   return false;
@@ -5077,7 +5079,7 @@ bool __cdecl bfx::GetColorForUsageFlags(uint param_1,Color *param_2)
 
 // 1429E5440  DrawBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1174)
 
-void __cdecl bfx::DrawBox(Space *param_1,Matrix *param_2,Box *param_3,Color *param_4)
+void __cdecl bfx::DrawBox(Space *pSpace,Matrix *mat,Box *boxLCoord,Color *color)
 
 {
   Vec3 *pVVar1;
@@ -5118,26 +5120,26 @@ void __cdecl bfx::DrawBox(Space *param_1,Matrix *param_2,Box *param_3,Color *par
   undefined4 local_dc;
   Vec3 local_d8 [14];
   
-  pVVar1 = &param_3->m_max;
+  pVVar1 = &boxLCoord->m_max;
   uVar6 = 0;
   pfVar7 = &local_130;
   do {
-    pBVar8 = param_3;
+    pBVar8 = boxLCoord;
     if ((uVar6 & 1) != 0) {
       pBVar8 = (Box *)pVVar1;
     }
     pBVar5 = (Box *)pVVar1;
     if ((uVar6 & 2) == 0) {
-      pBVar5 = param_3;
+      pBVar5 = boxLCoord;
     }
     pBVar3 = (Box *)pVVar1;
     if (uVar6 < 4) {
-      pBVar3 = param_3;
+      pBVar3 = boxLCoord;
     }
     local_d8[0].m_y = (pBVar5->m_min).m_y;
     local_d8[0].m_x = (pBVar3->m_min).m_x;
     local_d8[0].m_z = (pBVar8->m_min).m_z;
-    pVVar4 = Matrix::operator*(param_2,&local_158,local_d8);
+    pVVar4 = Matrix::operator*(mat,&local_158,local_d8);
     uVar6 = uVar6 + 1;
     pfVar7[-2] = pVVar4->m_x;
     fVar2 = pVVar4->m_y;
@@ -5151,52 +5153,52 @@ void __cdecl bfx::DrawBox(Space *param_1,Matrix *param_2,Box *param_3,Color *par
   local_14c = local_108;
   local_148 = (float)local_104;
   local_144 = (float)local_100;
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
   local_144 = (float)local_e8;
   local_14c = local_f0;
   local_148 = (float)local_ec;
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
   local_148 = local_11c;
   local_14c = local_120;
   local_144 = (float)local_118;
-  DrawLineList(param_1,&local_158,2,param_4);
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
+  DrawLineList(pSpace,&local_158,2,color);
   local_14c = local_12c;
   local_148 = local_128;
   local_144 = local_124;
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
   local_158.m_x = local_108;
   local_148 = (float)local_f8;
   local_14c = (float)local_fc;
   local_144 = (float)local_f4;
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
   local_158.m_x = local_f0;
   local_14c = (float)local_e4;
   local_144 = (float)local_dc;
   local_148 = (float)local_e0;
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
   local_158.m_x = local_120;
   local_158.m_y = local_11c;
   local_14c = (float)local_114;
   local_148 = (float)local_110;
   local_144 = (float)local_10c;
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
   local_158.m_x = local_12c;
   local_158.m_y = local_128;
   local_158.m_z = local_124;
-  DrawLineList(param_1,&local_158,2,param_4);
-  DrawLineList(param_1,&local_158,2,param_4);
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
+  DrawLineList(pSpace,&local_158,2,color);
+  DrawLineList(pSpace,&local_158,2,color);
   local_14c = local_12c;
   local_148 = local_128;
-  DrawLineList(param_1,&local_158,2,param_4);
+  DrawLineList(pSpace,&local_158,2,color);
   return;
 }
 
 
 // 1429E7AB0  DrawSolidBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1197)
 
-void __cdecl bfx::DrawSolidBox(Space *param_1,Matrix *param_2,Box *param_3,Color *param_4)
+void __cdecl bfx::DrawSolidBox(Space *pSpace,Matrix *mat,Box *boxLCoord,Color *color)
 
 {
   Vec3 *pVVar1;
@@ -5217,51 +5219,51 @@ void __cdecl bfx::DrawSolidBox(Space *param_1,Matrix *param_2,Box *param_3,Color
   Vec3 local_40;
   Vec3 local_34;
   
-  pVVar1 = &param_3->m_max;
+  pVVar1 = &boxLCoord->m_max;
   uVar5 = 0;
   pfVar6 = &local_88.m_z;
   do {
-    pBVar7 = param_3;
+    pBVar7 = boxLCoord;
     if ((uVar5 & 1) != 0) {
       pBVar7 = (Box *)pVVar1;
     }
     pBVar4 = (Box *)pVVar1;
     if ((uVar5 & 2) == 0) {
-      pBVar4 = param_3;
+      pBVar4 = boxLCoord;
     }
     pBVar2 = (Box *)pVVar1;
     if (uVar5 < 4) {
-      pBVar2 = param_3;
+      pBVar2 = boxLCoord;
     }
     local_a8.m_y = (pBVar4->m_min).m_y;
     local_a8.m_x = (pBVar2->m_min).m_x;
     local_a8.m_z = (pBVar7->m_min).m_z;
-    pVVar3 = Matrix::operator*(param_2,&local_9c,&local_a8);
+    pVVar3 = Matrix::operator*(mat,&local_9c,&local_a8);
     uVar5 = uVar5 + 1;
     ((Vec3 *)(pfVar6 + -2))->m_x = pVVar3->m_x;
     pfVar6[-1] = pVVar3->m_y;
     *pfVar6 = pVVar3->m_z;
     pfVar6 = pfVar6 + 3;
   } while ((int)uVar5 < 8);
-  DrawSolidTri(param_1,&local_7c,&local_4c,&local_34,param_4);
-  DrawSolidTri(param_1,&local_7c,&local_34,&local_64,param_4);
-  DrawSolidTri(param_1,&local_88,&local_58,&local_4c,param_4);
-  DrawSolidTri(param_1,&local_88,&local_4c,&local_7c,param_4);
-  DrawSolidTri(param_1,&local_58,&local_40,&local_34,param_4);
-  DrawSolidTri(param_1,&local_58,&local_34,&local_4c,param_4);
-  DrawSolidTri(param_1,&local_40,&local_70,&local_64,param_4);
-  DrawSolidTri(param_1,&local_40,&local_64,&local_34,param_4);
-  DrawSolidTri(param_1,&local_70,&local_88,&local_7c,param_4);
-  DrawSolidTri(param_1,&local_70,&local_7c,&local_64,param_4);
-  DrawSolidTri(param_1,&local_58,&local_88,&local_70,param_4);
-  DrawSolidTri(param_1,&local_58,&local_70,&local_40,param_4);
+  DrawSolidTri(pSpace,&local_7c,&local_4c,&local_34,color);
+  DrawSolidTri(pSpace,&local_7c,&local_34,&local_64,color);
+  DrawSolidTri(pSpace,&local_88,&local_58,&local_4c,color);
+  DrawSolidTri(pSpace,&local_88,&local_4c,&local_7c,color);
+  DrawSolidTri(pSpace,&local_58,&local_40,&local_34,color);
+  DrawSolidTri(pSpace,&local_58,&local_34,&local_4c,color);
+  DrawSolidTri(pSpace,&local_40,&local_70,&local_64,color);
+  DrawSolidTri(pSpace,&local_40,&local_64,&local_34,color);
+  DrawSolidTri(pSpace,&local_70,&local_88,&local_7c,color);
+  DrawSolidTri(pSpace,&local_70,&local_7c,&local_64,color);
+  DrawSolidTri(pSpace,&local_58,&local_88,&local_70,color);
+  DrawSolidTri(pSpace,&local_58,&local_70,&local_40,color);
   return;
 }
 
 
 // 1429E6120  DrawCircle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1220)
 
-void __cdecl bfx::DrawCircle(Space *param_1,Matrix *param_2,float param_3,Color *param_4)
+void __cdecl bfx::DrawCircle(Space *pSpace,Matrix *mat,float radius,Color *color)
 
 {
   undefined1 auVar1 [16];
@@ -5280,25 +5282,25 @@ void __cdecl bfx::DrawCircle(Space *param_1,Matrix *param_2,float param_3,Color 
   fVar4 = 0.0;
   local_88.m_y = 0.0;
   local_88.m_z = 0.0;
-  local_88.m_x = param_3;
-  Matrix::operator*(param_2,&local_78,&local_88);
+  local_88.m_x = radius;
+  Matrix::operator*(mat,&local_78,&local_88);
   fVar5 = 0.3926991;
   iVar2 = 1;
   do {
     auVar3 = ZEXT464((uint)((float)iVar2 * fVar5));
     __libm_sse2_sincosf_();
     auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,1);
-    local_68.m_x = auVar1._0_4_ * param_3;
-    local_68.m_y = auVar3._0_4_ * param_3;
+    local_68.m_x = auVar1._0_4_ * radius;
+    local_68.m_y = auVar3._0_4_ * radius;
     local_68.m_z = fVar4;
-    Matrix::operator*(param_2,&local_88,&local_68);
+    Matrix::operator*(mat,&local_88,&local_68);
     local_58.m_x = local_78.m_x;
     local_58.m_y = local_78.m_y;
     local_58.m_z = local_78.m_z;
     local_4c = local_88.m_x;
     local_48 = local_88.m_y;
     local_44 = local_88.m_z;
-    DrawLineList(param_1,&local_58,2,param_4);
+    DrawLineList(pSpace,&local_58,2,color);
     local_78.m_x = local_88.m_x;
     local_78.m_y = local_88.m_y;
     local_78.m_z = local_88.m_z;
@@ -5310,23 +5312,21 @@ void __cdecl bfx::DrawCircle(Space *param_1,Matrix *param_2,float param_3,Color 
 
 // 1429E62D0  DrawCircle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1236)
 
-void __cdecl
-bfx::DrawCircle(Space *param_1,Vec3 *param_2,Vec3 *param_3,float param_4,Color *param_5)
+void __cdecl bfx::DrawCircle(Space *pSpace,Vec3 *pos,Vec3 *N,float radius,Color *color)
 
 {
-  Matrix *pMVar1;
+  Matrix *mat;
   Matrix local_58;
   
-  pMVar1 = BuildMatAroundAxis(&local_58,param_3,param_2);
-  DrawCircle(param_1,pMVar1,param_4,param_5);
+  mat = BuildMatAroundAxis(&local_58,N,pos);
+  DrawCircle(pSpace,mat,radius,color);
   return;
 }
 
 
 // 1429E5BF0  DrawCapsule2d  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1245)
 
-void __cdecl
-bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,Color *param_5)
+void __cdecl bfx::DrawCapsule2d(Space *pSpace,LineSeg *seg,float radius,Vec3 *N,Color *color)
 
 {
   undefined1 auVar1 [16];
@@ -5350,9 +5350,9 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
   Vec3 local_f0 [2];
   Matrix local_d8 [3];
   
-  local_f0[0].m_x = (param_2->m_v1).m_x - (param_2->m_v0).m_x;
-  local_f0[0].m_y = (param_2->m_v1).m_y - (param_2->m_v0).m_y;
-  local_f0[0].m_z = (param_2->m_v1).m_z - (param_2->m_v0).m_z;
+  local_f0[0].m_x = (seg->m_v1).m_x - (seg->m_v0).m_x;
+  local_f0[0].m_y = (seg->m_v1).m_y - (seg->m_v0).m_y;
+  local_f0[0].m_z = (seg->m_v1).m_z - (seg->m_v0).m_z;
   fVar4 = SQRT(local_f0[0].m_y * local_f0[0].m_y + local_f0[0].m_x * local_f0[0].m_x +
                local_f0[0].m_z * local_f0[0].m_z);
   fVar5 = 0.0;
@@ -5365,9 +5365,9 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
   local_f0[0].m_x = fVar4 * local_f0[0].m_x;
   local_f0[0].m_y = local_f0[0].m_y * fVar4;
   local_f0[0].m_z = local_f0[0].m_z * fVar4;
-  fVar4 = local_f0[0].m_z * param_4->m_y - local_f0[0].m_y * param_4->m_z;
-  local_100.m_y = local_f0[0].m_x * param_4->m_z - local_f0[0].m_z * param_4->m_x;
-  local_100.m_z = local_f0[0].m_y * param_4->m_x - local_f0[0].m_x * param_4->m_y;
+  fVar4 = local_f0[0].m_z * N->m_y - local_f0[0].m_y * N->m_z;
+  local_100.m_y = local_f0[0].m_x * N->m_z - local_f0[0].m_z * N->m_x;
+  local_100.m_z = local_f0[0].m_y * N->m_x - local_f0[0].m_x * N->m_y;
   local_100.m_x =
        SQRT(local_100.m_y * local_100.m_y + fVar4 * fVar4 + local_100.m_z * local_100.m_z);
   if (local_100.m_x < 1.0842022e-19) {
@@ -5382,9 +5382,9 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
   local_110.m_x = local_100.m_z * local_f0[0].m_y - local_100.m_y * local_f0[0].m_z;
   local_110.m_y = local_100.m_x * local_f0[0].m_z - local_100.m_z * local_f0[0].m_x;
   local_110.m_z = local_100.m_y * local_f0[0].m_x - local_100.m_x * local_f0[0].m_y;
-  Matrix::Build(local_d8,local_f0,&local_100,&local_110,&param_2->m_v0);
+  Matrix::Build(local_d8,local_f0,&local_100,&local_110,&seg->m_v0);
   local_158.m_x = fVar5;
-  local_158.m_y = param_3;
+  local_158.m_y = radius;
   local_158.m_z = fVar5;
   Matrix::operator*(local_d8,&local_120,&local_158);
   iVar2 = 1;
@@ -5397,8 +5397,8 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
     auVar3 = ZEXT464((uint)((float)iVar2 * fVar9 + fVar8));
     __libm_sse2_sincosf_();
     auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,1);
-    local_130.m_x = auVar1._0_4_ * param_3;
-    local_130.m_y = auVar3._0_4_ * param_3;
+    local_130.m_x = auVar1._0_4_ * radius;
+    local_130.m_y = auVar3._0_4_ * radius;
     local_130.m_z = fVar5;
     Matrix::operator*(local_d8,&local_158,&local_130);
     local_13c = local_158.m_x;
@@ -5407,16 +5407,16 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
     local_148.m_x = fVar4;
     local_148.m_y = fVar6;
     local_148.m_z = fVar7;
-    DrawLineList(param_1,&local_148,2,param_5);
+    DrawLineList(pSpace,&local_148,2,color);
     iVar2 = iVar2 + 1;
     fVar4 = local_158.m_x;
     fVar6 = local_158.m_y;
     fVar7 = local_158.m_z;
   } while (iVar2 < 9);
-  local_d8[0].m_data[0xc] = (param_2->m_v1).m_x;
-  local_d8[0].m_data[0xd] = (param_2->m_v1).m_y;
+  local_d8[0].m_data[0xc] = (seg->m_v1).m_x;
+  local_d8[0].m_data[0xd] = (seg->m_v1).m_y;
   fVar4 = 4.712389;
-  local_d8[0].m_data[0xe] = (param_2->m_v1).m_z;
+  local_d8[0].m_data[0xe] = (seg->m_v1).m_z;
   iVar2 = 0;
   do {
     auVar3 = ZEXT464((uint)((float)iVar2 * fVar9 + fVar4));
@@ -5425,8 +5425,8 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
     fVar8 = local_158.m_z;
     __libm_sse2_sincosf_();
     auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,1);
-    local_130.m_x = auVar1._0_4_ * param_3;
-    local_130.m_y = auVar3._0_4_ * param_3;
+    local_130.m_x = auVar1._0_4_ * radius;
+    local_130.m_y = auVar3._0_4_ * radius;
     local_130.m_z = fVar5;
     Matrix::operator*(local_d8,&local_158,&local_130);
     local_13c = local_158.m_x;
@@ -5435,7 +5435,7 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
     local_148.m_x = fVar6;
     local_148.m_y = fVar7;
     local_148.m_z = fVar8;
-    DrawLineList(param_1,&local_148,2,param_5);
+    DrawLineList(pSpace,&local_148,2,color);
     iVar2 = iVar2 + 1;
   } while (iVar2 < 9);
   local_13c = local_120.m_x;
@@ -5444,7 +5444,7 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
   local_148.m_y = local_158.m_y;
   local_148.m_z = local_158.m_z;
   local_138 = local_120.m_y;
-  DrawLineList(param_1,&local_148,2,param_5);
+  DrawLineList(pSpace,&local_148,2,color);
   return;
 }
 
@@ -5453,7 +5453,7 @@ bfx::DrawCapsule2d(Space *param_1,LineSeg *param_2,float param_3,Vec3 *param_4,C
 
 void __cdecl
 bfx::DrawCylinderDiagonals
-          (Space *param_1,Matrix *param_2,float param_3,float param_4,Color *param_5,int param_6)
+          (Space *pSpace,Matrix *mat,float height,float radius,Color *color,int segments)
 
 {
   float fVar1;
@@ -5471,30 +5471,30 @@ bfx::DrawCylinderDiagonals
   Vec3 local_1f8;
   Vec3 local_1e8 [38];
   
-  fVar8 = param_3 * param_2->m_data[8];
-  fVar9 = param_3 * param_2->m_data[9];
-  fVar10 = param_3 * param_2->m_data[10];
+  fVar8 = height * mat->m_data[8];
+  fVar9 = height * mat->m_data[9];
+  fVar10 = height * mat->m_data[10];
   fVar7 = 0.0;
   local_218.m_y = 0.0;
   local_218.m_z = 0.0;
-  local_218.m_x = param_4;
-  Matrix::operator*(param_2,&local_208,&local_218);
+  local_218.m_x = radius;
+  Matrix::operator*(mat,&local_208,&local_218);
   uVar6 = 1;
-  if (0 < param_6) {
+  if (0 < segments) {
     pfVar5 = &local_1e8[0].m_z;
     do {
       uVar4 = uVar6;
-      if (param_6 < 0x10) {
-        uVar4 = (int)(0x10 / (longlong)param_6) * uVar6;
+      if (segments < 0x10) {
+        uVar4 = (int)(0x10 / (longlong)segments) * uVar6;
       }
       uVar4 = uVar4 & 0x8000000f;
       if ((int)uVar4 < 0) {
         uVar4 = (uVar4 - 1 | 0xfffffff0) + 1;
       }
-      local_218.m_x = param_4 * cosVals[(int)uVar4];
-      local_218.m_y = param_4 * sinVals[(int)uVar4];
+      local_218.m_x = radius * cosVals[(int)uVar4];
+      local_218.m_y = radius * sinVals[(int)uVar4];
       local_218.m_z = fVar7;
-      Matrix::operator*(param_2,&local_1f8,&local_218);
+      Matrix::operator*(mat,&local_1f8,&local_218);
       fVar1 = fVar8 + local_208.m_x;
       fVar2 = fVar9 + local_208.m_y;
       fVar3 = fVar10 + local_208.m_z;
@@ -5509,9 +5509,9 @@ bfx::DrawCylinderDiagonals
       pfVar5[3] = local_1f8.m_z;
       pfVar5 = pfVar5 + 6;
       uVar6 = uVar6 + 1;
-    } while ((int)uVar6 <= param_6);
+    } while ((int)uVar6 <= segments);
   }
-  DrawLineList(param_1,local_1e8,param_6 * 2,param_5);
+  DrawLineList(pSpace,local_1e8,segments * 2,color);
   return;
 }
 
@@ -5519,8 +5519,7 @@ bfx::DrawCylinderDiagonals
 // 1429E6CD0  DrawCylinder  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1302)
 
 void __cdecl
-bfx::DrawCylinder(Space *param_1,Matrix *param_2,float param_3,float param_4,Color *param_5,
-                 int param_6)
+bfx::DrawCylinder(Space *pSpace,Matrix *mat,float height,float radius,Color *color,int segments)
 
 {
   float fVar1;
@@ -5536,31 +5535,31 @@ bfx::DrawCylinder(Space *param_1,Matrix *param_2,float param_3,float param_4,Col
   Vec3 local_558;
   Vec3 local_548 [109];
   
-  fVar1 = param_3 * param_2->m_data[10];
-  fVar7 = param_3 * param_2->m_data[8];
-  fVar8 = param_3 * param_2->m_data[9];
+  fVar1 = height * mat->m_data[10];
+  fVar7 = height * mat->m_data[8];
+  fVar8 = height * mat->m_data[9];
   fVar6 = 0.0;
   local_578.m_y = 0.0;
   local_578.m_z = 0.0;
   fVar5 = fVar1;
-  local_578.m_x = param_4;
-  Matrix::operator*(param_2,&local_568,&local_578);
+  local_578.m_x = radius;
+  Matrix::operator*(mat,&local_568,&local_578);
   uVar4 = 1;
-  if (0 < param_6) {
+  if (0 < segments) {
     pfVar3 = &local_548[0].m_z;
     do {
       uVar2 = uVar4;
-      if (param_6 < 0x10) {
-        uVar2 = (int)(0x10 / (longlong)param_6) * uVar4;
+      if (segments < 0x10) {
+        uVar2 = (int)(0x10 / (longlong)segments) * uVar4;
       }
       uVar2 = uVar2 & 0x8000000f;
       if ((int)uVar2 < 0) {
         uVar2 = (uVar2 - 1 | 0xfffffff0) + 1;
       }
-      local_578.m_x = param_4 * cosVals[(int)uVar2];
-      local_578.m_y = param_4 * sinVals[(int)uVar2];
+      local_578.m_x = radius * cosVals[(int)uVar2];
+      local_578.m_y = radius * sinVals[(int)uVar2];
       local_578.m_z = fVar6;
-      Matrix::operator*(param_2,&local_558,&local_578);
+      Matrix::operator*(mat,&local_558,&local_578);
       ((Vec3 *)(pfVar3 + -2))->m_x = local_568.m_x;
       pfVar3[-1] = local_568.m_y;
       *pfVar3 = local_568.m_z;
@@ -5585,9 +5584,9 @@ bfx::DrawCylinder(Space *param_1,Matrix *param_2,float param_3,float param_4,Col
       local_568.m_y = local_558.m_y;
       local_568.m_z = local_558.m_z;
       fVar5 = fVar1;
-    } while ((int)uVar4 <= param_6);
+    } while ((int)uVar4 <= segments);
   }
-  DrawLineList(param_1,local_548,param_6 * 6,param_5);
+  DrawLineList(pSpace,local_548,segments * 6,color);
   return;
 }
 
@@ -5596,8 +5595,8 @@ bfx::DrawCylinder(Space *param_1,Matrix *param_2,float param_3,float param_4,Col
 
 void __cdecl
 bfx::DrawSolidCylinderParts
-          (Space *param_1,Matrix *param_2,float param_3,float param_4,Color *param_5,float param_6,
-          float param_7,int param_8,uint param_9)
+          (Space *pSpace,Matrix *mat,float height,float radius,Color *color,float startAngle,
+          float stopAngle,int numSegments,uint partsToDraw)
 
 {
   undefined1 auVar1 [16];
@@ -5617,53 +5616,53 @@ bfx::DrawSolidCylinderParts
   Vec3 local_b8;
   Vec3 local_a8 [12];
   
-  local_b8.m_x = param_2->m_data[0xc];
-  local_b8.m_y = param_2->m_data[0xd];
+  local_b8.m_x = mat->m_data[0xc];
+  local_b8.m_y = mat->m_data[0xd];
   uVar2 = 0;
-  fVar4 = param_3 * param_2->m_data[8];
-  fVar6 = param_3 * param_2->m_data[10];
-  fVar5 = param_3 * param_2->m_data[9];
-  local_b8.m_z = param_2->m_data[0xe];
+  fVar4 = height * mat->m_data[8];
+  fVar6 = height * mat->m_data[10];
+  fVar5 = height * mat->m_data[9];
+  local_b8.m_z = mat->m_data[0xe];
   local_c8.m_x = fVar4 + local_b8.m_x;
   local_c8.m_z = fVar6 + local_b8.m_z;
   local_c8.m_y = fVar5 + local_b8.m_y;
-  if (0 < param_8 + 1) {
+  if (0 < numSegments + 1) {
     fVar9 = 0.0;
-    fVar7 = param_7 - param_6;
-    fVar8 = 1.0 / (float)param_8;
+    fVar7 = stopAngle - startAngle;
+    fVar8 = 1.0 / (float)numSegments;
     do {
       auVar1 = vcvtdq2ps_avx(ZEXT416(uVar2));
-      auVar3 = ZEXT464((uint)(auVar1._0_4_ * fVar7 * fVar8 + param_6));
+      auVar3 = ZEXT464((uint)(auVar1._0_4_ * fVar7 * fVar8 + startAngle));
       __libm_sse2_sincosf_();
       auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,1);
-      local_a8[0].m_x = auVar1._0_4_ * param_4;
-      local_a8[0].m_y = auVar3._0_4_ * param_4;
+      local_a8[0].m_x = auVar1._0_4_ * radius;
+      local_a8[0].m_y = auVar3._0_4_ * radius;
       local_a8[0].m_z = fVar9;
-      Matrix::operator*(param_2,&local_108,local_a8);
+      Matrix::operator*(mat,&local_108,local_a8);
       local_f8.m_x = fVar4 + local_108.m_x;
       local_f8.m_y = fVar5 + local_108.m_y;
       local_f8.m_z = fVar6 + local_108.m_z;
       if (0 < (int)uVar2) {
-        if ((param_9 & 1) != 0) {
-          DrawSolidTri(param_1,&local_c8,&local_e8,&local_f8,param_5);
-          DrawSolidTri(param_1,&local_c8,&local_f8,&local_e8,param_5);
+        if ((partsToDraw & 1) != 0) {
+          DrawSolidTri(pSpace,&local_c8,&local_e8,&local_f8,color);
+          DrawSolidTri(pSpace,&local_c8,&local_f8,&local_e8,color);
         }
-        if ((param_9 & 2) != 0) {
-          DrawSolidTri(param_1,&local_d8,&local_108,&local_e8,param_5);
-          DrawSolidTri(param_1,&local_108,&local_f8,&local_e8,param_5);
-          DrawSolidTri(param_1,&local_d8,&local_e8,&local_108,param_5);
-          DrawSolidTri(param_1,&local_108,&local_e8,&local_f8,param_5);
+        if ((partsToDraw & 2) != 0) {
+          DrawSolidTri(pSpace,&local_d8,&local_108,&local_e8,color);
+          DrawSolidTri(pSpace,&local_108,&local_f8,&local_e8,color);
+          DrawSolidTri(pSpace,&local_d8,&local_e8,&local_108,color);
+          DrawSolidTri(pSpace,&local_108,&local_e8,&local_f8,color);
         }
-        if ((param_9 & 4) != 0) {
-          DrawSolidTri(param_1,&local_b8,&local_d8,&local_108,param_5);
-          DrawSolidTri(param_1,&local_b8,&local_108,&local_d8,param_5);
+        if ((partsToDraw & 4) != 0) {
+          DrawSolidTri(pSpace,&local_b8,&local_d8,&local_108,color);
+          DrawSolidTri(pSpace,&local_b8,&local_108,&local_d8,color);
         }
       }
       local_e8.m_x = local_f8.m_x;
       local_e8.m_y = local_f8.m_y;
       local_e8.m_z = local_f8.m_z;
       uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < param_8 + 1);
+    } while ((int)uVar2 < numSegments + 1);
   }
   return;
 }
@@ -5672,7 +5671,7 @@ bfx::DrawSolidCylinderParts
 // 1429E6330  DrawCone  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1372)
 
 void __cdecl
-bfx::DrawCone(Space *param_1,Matrix *param_2,float param_3,float param_4,int param_5,Color *param_6)
+bfx::DrawCone(Space *pSpace,Matrix *mat,float height,float radius,int numSegs,Color *color)
 
 {
   undefined1 auVar1 [16];
@@ -5694,15 +5693,15 @@ bfx::DrawCone(Space *param_1,Matrix *param_2,float param_3,float param_4,int par
   longlong local_6b8;
   Vec3 local_6a8 [137];
   
-  fVar12 = param_3 * param_2->m_data[8] + param_2->m_data[0xc];
-  if (param_5 < 3) {
-    param_5 = 3;
+  fVar12 = height * mat->m_data[8] + mat->m_data[0xc];
+  if (numSegs < 3) {
+    numSegs = 3;
   }
-  fVar13 = param_3 * param_2->m_data[9] + param_2->m_data[0xd];
-  fVar14 = param_3 * param_2->m_data[10] + param_2->m_data[0xe];
+  fVar13 = height * mat->m_data[9] + mat->m_data[0xd];
+  fVar14 = height * mat->m_data[10] + mat->m_data[0xe];
   iVar3 = 0x20;
-  if (param_5 < 0x20) {
-    iVar3 = param_5;
+  if (numSegs < 0x20) {
+    iVar3 = numSegs;
   }
   iVar7 = 0;
   if (0 < iVar3) {
@@ -5721,10 +5720,10 @@ bfx::DrawCone(Space *param_1,Matrix *param_2,float param_3,float param_4,int par
       auVar8 = ZEXT464((uint)((float)iVar7 * fVar10 * fVar9));
       __libm_sse2_sincosf_();
       auVar1 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
-      local_6d8.m_x = auVar1._0_4_ * param_4;
-      local_6d8.m_y = auVar8._0_4_ * param_4;
+      local_6d8.m_x = auVar1._0_4_ * radius;
+      local_6d8.m_y = auVar8._0_4_ * radius;
       local_6d8.m_z = fVar11;
-      Matrix::operator*(param_2,&local_6c8,&local_6d8);
+      Matrix::operator*(mat,&local_6c8,&local_6d8);
       iVar7 = iVar7 + 1;
       pfVar4[lVar6 * -6 + -1] = local_6c8.m_y;
       lVar2 = lVar2 + 2;
@@ -5742,15 +5741,14 @@ bfx::DrawCone(Space *param_1,Matrix *param_2,float param_3,float param_4,int par
       pfVar4 = pfVar4 + 6;
     } while (iVar7 < iVar3);
   }
-  DrawLineList(param_1,local_6a8,iVar3 * 4,param_6);
+  DrawLineList(pSpace,local_6a8,iVar3 * 4,color);
   return;
 }
 
 
 // 1429E7D20  DrawSolidCone  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1403)
 
-void __cdecl
-bfx::DrawSolidCone(Space *param_1,Matrix *param_2,float param_3,float param_4,Color *param_5)
+void __cdecl bfx::DrawSolidCone(Space *pSpace,Matrix *mat,float height,float radius,Color *color)
 
 {
   undefined1 auVar1 [16];
@@ -5763,26 +5761,26 @@ bfx::DrawSolidCone(Space *param_1,Matrix *param_2,float param_3,float param_4,Co
   Vec3 local_58;
   Vec3 local_48 [5];
   
-  local_58.m_x = param_3 * param_2->m_data[8] + param_2->m_data[0xc];
-  local_58.m_y = param_3 * param_2->m_data[9] + param_2->m_data[0xd];
-  local_58.m_z = param_3 * param_2->m_data[10] + param_2->m_data[0xe];
+  local_58.m_x = height * mat->m_data[8] + mat->m_data[0xc];
+  local_58.m_y = height * mat->m_data[9] + mat->m_data[0xd];
+  local_58.m_z = height * mat->m_data[10] + mat->m_data[0xe];
   fVar4 = 0.0;
   local_78.m_y = 0.0;
   local_78.m_z = 0.0;
-  local_78.m_x = param_4;
-  Matrix::operator*(param_2,&local_68,&local_78);
+  local_78.m_x = radius;
+  Matrix::operator*(mat,&local_68,&local_78);
   iVar2 = 1;
   fVar5 = 0.7853982;
   do {
     auVar3 = ZEXT464((uint)((float)iVar2 * fVar5));
     __libm_sse2_sincosf_();
     auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,1);
-    local_48[0].m_x = auVar1._0_4_ * param_4;
-    local_48[0].m_y = auVar3._0_4_ * param_4;
+    local_48[0].m_x = auVar1._0_4_ * radius;
+    local_48[0].m_y = auVar3._0_4_ * radius;
     local_48[0].m_z = fVar4;
-    Matrix::operator*(param_2,&local_78,local_48);
-    DrawSolidTri(param_1,&local_68,&local_78,&local_58,param_5);
-    DrawSolidTri(param_1,&local_78,&local_68,&local_58,param_5);
+    Matrix::operator*(mat,&local_78,local_48);
+    DrawSolidTri(pSpace,&local_68,&local_78,&local_58,color);
+    DrawSolidTri(pSpace,&local_78,&local_68,&local_58,color);
     local_68.m_x = local_78.m_x;
     local_68.m_y = local_78.m_y;
     local_68.m_z = local_78.m_z;
@@ -5794,7 +5792,7 @@ bfx::DrawSolidCone(Space *param_1,Matrix *param_2,float param_3,float param_4,Co
 
 // 1429E89F0  DrawSphere  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1421)
 
-void __cdecl bfx::DrawSphere(Space *param_1,Matrix *param_2,float param_3,Color *param_4)
+void __cdecl bfx::DrawSphere(Space *pSpace,Matrix *mat,float radius,Color *color)
 
 {
   undefined1 auVar1 [16];
@@ -5822,12 +5820,12 @@ void __cdecl bfx::DrawSphere(Space *param_1,Matrix *param_2,float param_3,Color 
     auVar4 = ZEXT464((uint)((float)iVar2 * fVar7));
     __libm_sse2_sincosf_();
     auVar1 = vshufps_avx(auVar4._0_16_,auVar4._0_16_,1);
-    fVar5 = auVar1._0_4_ * param_3;
-    fVar6 = auVar4._0_4_ * param_3;
+    fVar5 = auVar1._0_4_ * radius;
+    fVar6 = auVar4._0_4_ * radius;
     local_a8.m_x = fVar5;
     local_a8.m_y = fVar6;
     local_a8.m_z = fVar8;
-    Matrix::operator*(param_2,&local_b8,&local_a8);
+    Matrix::operator*(mat,&local_b8,&local_a8);
     iVar3 = 1;
     do {
       _X = (float)iVar3 * fVar7;
@@ -5835,15 +5833,15 @@ void __cdecl bfx::DrawSphere(Space *param_1,Matrix *param_2,float param_3,Color 
       local_9c.m_x = local_9c.m_y * fVar5;
       local_9c.m_y = local_9c.m_y * fVar6;
       __libm_sse2_sincosf_();
-      local_9c.m_z = _X * param_3;
-      Matrix::operator*(param_2,&local_c8,&local_9c);
+      local_9c.m_z = _X * radius;
+      Matrix::operator*(mat,&local_c8,&local_9c);
       local_90.m_x = local_b8.m_x;
       local_90.m_y = local_b8.m_y;
       local_90.m_z = local_b8.m_z;
       local_84 = local_c8.m_x;
       local_80 = local_c8.m_y;
       local_7c = local_c8.m_z;
-      DrawLineList(param_1,&local_90,2,param_4);
+      DrawLineList(pSpace,&local_90,2,color);
       local_b8.m_x = local_c8.m_x;
       local_b8.m_y = local_c8.m_y;
       local_b8.m_z = local_c8.m_z;
@@ -5851,14 +5849,14 @@ void __cdecl bfx::DrawSphere(Space *param_1,Matrix *param_2,float param_3,Color 
     } while (iVar3 < 0x11);
     iVar2 = iVar2 + 1;
   } while (iVar2 < 0x11);
-  DrawCircle(param_1,param_2,param_3,param_4);
+  DrawCircle(pSpace,mat,radius,color);
   return;
 }
 
 
 // 1429E8C30  DrawSphere  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1443)
 
-void __cdecl bfx::DrawSphere(Space *param_1,Sphere *param_2,Color *param_3)
+void __cdecl bfx::DrawSphere(Space *pSpace,Sphere *sphere,Color *color)
 
 {
   undefined1 auVar1 [16];
@@ -5868,11 +5866,11 @@ void __cdecl bfx::DrawSphere(Space *param_1,Sphere *param_2,Color *param_3)
   int iVar4;
   float _X;
   undefined1 auVar5 [64];
+  float radius;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   Vec3 local_108;
   Vec3 local_f8;
   Vec3 local_e8;
@@ -5883,35 +5881,35 @@ void __cdecl bfx::DrawSphere(Space *param_1,Sphere *param_2,Color *param_3)
   float local_bc;
   Matrix local_b8 [2];
   
-  if (param_1 == (Space *)0x0) {
+  if (pSpace == (Space *)0x0) {
     pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar2 = param_1->m_pInstance;
+    pSVar2 = pSpace->m_pInstance;
   }
-  fVar6 = param_2->m_radius;
-  this = GetUpPosMatrix(local_b8,pSVar2,&param_2->m_pos);
-  fVar9 = 0.3926991;
+  radius = sphere->m_radius;
+  this = GetUpPosMatrix(local_b8,pSVar2,&sphere->m_pos);
+  fVar8 = 0.3926991;
   iVar3 = 1;
-  fVar10 = 0.0;
+  fVar9 = 0.0;
   do {
-    auVar5 = ZEXT464((uint)((float)iVar3 * fVar9));
+    auVar5 = ZEXT464((uint)((float)iVar3 * fVar8));
     __libm_sse2_sincosf_();
     auVar1 = vshufps_avx(auVar5._0_16_,auVar5._0_16_,1);
-    fVar7 = auVar1._0_4_ * fVar6;
-    fVar8 = auVar5._0_4_ * fVar6;
-    local_e8.m_x = fVar7;
-    local_e8.m_y = fVar8;
-    local_e8.m_z = fVar10;
+    fVar6 = auVar1._0_4_ * radius;
+    fVar7 = auVar5._0_4_ * radius;
+    local_e8.m_x = fVar6;
+    local_e8.m_y = fVar7;
+    local_e8.m_z = fVar9;
     Matrix::operator*(this,&local_f8,&local_e8);
     iVar4 = 1;
     do {
-      _X = (float)iVar4 * fVar9;
+      _X = (float)iVar4 * fVar8;
       local_dc.m_y = cosf(_X);
-      local_dc.m_x = local_dc.m_y * fVar7;
-      local_dc.m_y = local_dc.m_y * fVar8;
+      local_dc.m_x = local_dc.m_y * fVar6;
+      local_dc.m_y = local_dc.m_y * fVar7;
       __libm_sse2_sincosf_();
-      local_dc.m_z = _X * fVar6;
+      local_dc.m_z = _X * radius;
       Matrix::operator*(this,&local_108,&local_dc);
       local_d0.m_x = local_f8.m_x;
       local_d0.m_y = local_f8.m_y;
@@ -5919,7 +5917,7 @@ void __cdecl bfx::DrawSphere(Space *param_1,Sphere *param_2,Color *param_3)
       local_c4 = local_108.m_x;
       local_c0 = local_108.m_y;
       local_bc = local_108.m_z;
-      DrawLineList(param_1,&local_d0,2,param_3);
+      DrawLineList(pSpace,&local_d0,2,color);
       local_f8.m_x = local_108.m_x;
       local_f8.m_y = local_108.m_y;
       local_f8.m_z = local_108.m_z;
@@ -5927,14 +5925,14 @@ void __cdecl bfx::DrawSphere(Space *param_1,Sphere *param_2,Color *param_3)
     } while (iVar4 < 0x11);
     iVar3 = iVar3 + 1;
   } while (iVar3 < 0x11);
-  DrawCircle(param_1,this,fVar6,param_3);
+  DrawCircle(pSpace,this,radius,color);
   return;
 }
 
 
 // 1429E4D70  DrawArrowhead  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1449)
 
-void __cdecl bfx::DrawArrowhead(Space *param_1,Vec3 *param_2,Vec3 *param_3,Color *param_4)
+void __cdecl bfx::DrawArrowhead(Space *pSpace,Vec3 *startPos,Vec3 *endPos,Color *color)
 
 {
   int iVar1;
@@ -5951,11 +5949,11 @@ void __cdecl bfx::DrawArrowhead(Space *param_1,Vec3 *param_2,Vec3 *param_3,Color
   Matrix local_b8 [2];
   undefined1 auVar6 [64];
   
-  auVar4._0_4_ = GetScale(param_1->m_pInstance);
+  auVar4._0_4_ = GetScale(pSpace->m_pInstance);
   auVar4._4_60_ = extraout_var;
-  local_d8.m_x = param_3->m_x - param_2->m_x;
-  local_d8.m_y = param_3->m_y - param_2->m_y;
-  local_d8.m_z = param_3->m_z - param_2->m_z;
+  local_d8.m_x = endPos->m_x - startPos->m_x;
+  local_d8.m_y = endPos->m_y - startPos->m_y;
+  local_d8.m_z = endPos->m_z - startPos->m_z;
   fVar3 = SQRT(local_d8.m_y * local_d8.m_y + local_d8.m_x * local_d8.m_x +
                local_d8.m_z * local_d8.m_z);
   if (1.0842022e-19 < fVar3) {
@@ -5970,9 +5968,9 @@ void __cdecl bfx::DrawArrowhead(Space *param_1,Vec3 *param_2,Vec3 *param_3,Color
     auVar5 = vblendvps_avx(auVar4._0_16_,ZEXT416((uint)(fVar3 * 0.25)),auVar5);
     auVar4 = ZEXT1664(auVar5);
     fVar3 = auVar5._0_4_;
-    local_f8.m_x = param_3->m_x - local_d8.m_x * fVar3;
-    local_f8.m_y = param_3->m_y - local_d8.m_y * fVar3;
-    local_f8.m_z = param_3->m_z - local_d8.m_z * fVar3;
+    local_f8.m_x = endPos->m_x - local_d8.m_x * fVar3;
+    local_f8.m_y = endPos->m_y - local_d8.m_y * fVar3;
+    local_f8.m_z = endPos->m_z - local_d8.m_z * fVar3;
     BuildMatAroundAxis(local_b8,&local_d8,&local_f8);
     fVar2 = auVar4._0_4_;
     local_f8.m_x = fVar2 * local_b8[0].m_data[8] + local_b8[0].m_data[0xc];
@@ -5993,8 +5991,8 @@ void __cdecl bfx::DrawArrowhead(Space *param_1,Vec3 *param_2,Vec3 *param_3,Color
       local_c8.m_y = auVar4._0_4_ * fVar3;
       local_c8.m_z = auVar6._0_4_;
       Matrix::operator*(local_b8,&local_108,&local_c8);
-      DrawSolidTri(param_1,&local_e8,&local_108,&local_f8,param_4);
-      DrawSolidTri(param_1,&local_108,&local_e8,&local_f8,param_4);
+      DrawSolidTri(pSpace,&local_e8,&local_108,&local_f8,color);
+      DrawSolidTri(pSpace,&local_108,&local_e8,&local_f8,color);
       local_e8.m_x = local_108.m_x;
       local_e8.m_y = local_108.m_y;
       local_e8.m_z = local_108.m_z;
@@ -6007,7 +6005,7 @@ void __cdecl bfx::DrawArrowhead(Space *param_1,Vec3 *param_2,Vec3 *param_3,Color
 
 // 1429E4CB0  DrawArrow  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1464)
 
-void __cdecl bfx::DrawArrow(Space *param_1,Vec3 *param_2,Vec3 *param_3,Color *param_4)
+void __cdecl bfx::DrawArrow(Space *pSpace,Vec3 *startPos,Vec3 *endPos,Color *color)
 
 {
   Vec3 local_28;
@@ -6015,112 +6013,113 @@ void __cdecl bfx::DrawArrow(Space *param_1,Vec3 *param_2,Vec3 *param_3,Color *pa
   float local_18;
   float local_14;
   
-  DrawArrowhead(param_1,param_2,param_3,param_4);
-  local_28.m_x = param_2->m_x;
-  local_28.m_y = param_2->m_y;
-  local_28.m_z = param_2->m_z;
-  local_1c = param_3->m_x;
-  local_18 = param_3->m_y;
-  local_14 = param_3->m_z;
-  DrawLineList(param_1,&local_28,2,param_4);
+  DrawArrowhead(pSpace,startPos,endPos,color);
+  local_28.m_x = startPos->m_x;
+  local_28.m_y = startPos->m_y;
+  local_28.m_z = startPos->m_z;
+  local_1c = endPos->m_x;
+  local_18 = endPos->m_y;
+  local_14 = endPos->m_z;
+  DrawLineList(pSpace,&local_28,2,color);
   return;
 }
 
 
 // 1429E3DD0  Build  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1472)
 
-void __thiscall bfx::DrawCullData::Build(DrawCullData *this,Space *param_1,DrawCullParams *param_2)
+void __thiscall
+bfx::DrawCullData::Build(DrawCullData *this,Space *pSpace,DrawCullParams *drawCullParams)
 
 {
   Vec3 *pVVar1;
-  SystemInstance *pSVar2;
+  SystemInstance *pInstance;
+  float fVar2;
   float fVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  float fVar6;
+  undefined1 auVar4 [16];
+  float fVar5;
+  undefined1 auVar6 [64];
   undefined1 auVar7 [64];
-  undefined1 auVar8 [64];
+  float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
+  undefined1 auVar10 [16];
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
   Vec3 local_c8;
   Vec3 local_b8 [14];
-  undefined1 auVar12 [64];
+  undefined1 auVar11 [64];
   
   this->m_useCulling = true;
-  local_c8.m_x = (param_2->m_cameraPos).m_x;
-  local_c8.m_y = (param_2->m_cameraPos).m_y;
-  local_c8.m_z = (param_2->m_cameraPos).m_z;
-  Matrix::operator*(&param_1->m_matWorldToSpace,local_b8,&local_c8);
+  local_c8.m_x = (drawCullParams->m_cameraPos).m_x;
+  local_c8.m_y = (drawCullParams->m_cameraPos).m_y;
+  local_c8.m_z = (drawCullParams->m_cameraPos).m_z;
+  Matrix::operator*(&pSpace->m_matWorldToSpace,local_b8,&local_c8);
   (this->m_cameraPos).m_x = local_b8[0].m_x;
   (this->m_cameraPos).m_z = local_b8[0].m_z;
   (this->m_cameraPos).m_y = local_b8[0].m_y;
-  local_b8[0].m_x = (param_2->m_cameraDir).m_x;
-  local_b8[0].m_y = (param_2->m_cameraDir).m_y;
-  local_b8[0].m_z = (param_2->m_cameraDir).m_z;
-  Matrix::Rot(&param_1->m_matWorldToSpace,&local_c8,local_b8);
-  fVar9 = 1.0842022e-19;
-  auVar8 = ZEXT464(0x3f800000);
-  fVar6 = SQRT(local_c8.m_x * local_c8.m_x + local_c8.m_y * local_c8.m_y +
+  local_b8[0].m_x = (drawCullParams->m_cameraDir).m_x;
+  local_b8[0].m_y = (drawCullParams->m_cameraDir).m_y;
+  local_b8[0].m_z = (drawCullParams->m_cameraDir).m_z;
+  Matrix::Rot(&pSpace->m_matWorldToSpace,&local_c8,local_b8);
+  fVar8 = 1.0842022e-19;
+  auVar7 = ZEXT464(0x3f800000);
+  fVar5 = SQRT(local_c8.m_x * local_c8.m_x + local_c8.m_y * local_c8.m_y +
                local_c8.m_z * local_c8.m_z);
-  auVar11._0_12_ = ZEXT812(0);
-  auVar11._12_4_ = 0;
-  auVar12 = ZEXT1664(auVar11);
-  if (fVar6 < 1.0842022e-19) {
-    fVar6 = 0.0;
+  auVar10._0_12_ = ZEXT812(0);
+  auVar10._12_4_ = 0;
+  auVar11 = ZEXT1664(auVar10);
+  if (fVar5 < 1.0842022e-19) {
+    fVar5 = 0.0;
   }
   else {
-    fVar6 = 1.0 / fVar6;
+    fVar5 = 1.0 / fVar5;
   }
-  auVar7 = ZEXT464(0x43340000);
-  this->m_farClipDist = param_2->m_farClipDist;
-  fVar13 = local_c8.m_x * fVar6;
-  fVar14 = local_c8.m_y * fVar6;
-  fVar6 = local_c8.m_z * fVar6;
-  if (param_2->m_fov <= 180.0) {
-    auVar11 = vmaxss_avx(ZEXT416((uint)param_2->m_fov),auVar11);
-    auVar7 = ZEXT1664(auVar11);
+  auVar6 = ZEXT464(0x43340000);
+  this->m_farClipDist = drawCullParams->m_farClipDist;
+  fVar12 = local_c8.m_x * fVar5;
+  fVar13 = local_c8.m_y * fVar5;
+  fVar5 = local_c8.m_z * fVar5;
+  if (drawCullParams->m_fov <= 180.0) {
+    auVar10 = vmaxss_avx(ZEXT416((uint)drawCullParams->m_fov),auVar10);
+    auVar6 = ZEXT1664(auVar10);
   }
-  if (param_1 == (Space *)0x0) {
-    pSVar2 = (SystemInstance *)0x0;
+  if (pSpace == (Space *)0x0) {
+    pInstance = (SystemInstance *)0x0;
   }
   else {
-    pSVar2 = param_1->m_pInstance;
+    pInstance = pSpace->m_pInstance;
   }
-  pVVar1 = GetUpVec(pSVar2);
+  pVVar1 = GetUpVec(pInstance);
   local_b8[0].m_x = pVVar1->m_x;
   local_b8[0].m_y = pVVar1->m_y;
-  auVar5._8_8_ = 0;
-  auVar5._0_8_ = local_b8[0]._0_8_;
+  auVar4._8_8_ = 0;
+  auVar4._0_8_ = local_b8[0]._0_8_;
   local_b8[0].m_z = pVVar1->m_z;
-  auVar11 = vshufps_avx(auVar5,auVar5,0x55);
-  fVar15 = auVar11._0_4_ * fVar6 - fVar14 * local_b8[0].m_z;
-  fVar16 = fVar13 * local_b8[0].m_z - fVar6 * local_b8[0].m_x;
-  fVar17 = fVar14 * local_b8[0].m_x - auVar11._0_4_ * fVar13;
-  fVar3 = SQRT(fVar16 * fVar16 + fVar15 * fVar15 + fVar17 * fVar17);
-  if (fVar9 <= fVar3) {
-    auVar12 = ZEXT1664(CONCAT124(auVar8._4_12_,auVar8._0_4_ / fVar3));
+  auVar10 = vshufps_avx(auVar4,auVar4,0x55);
+  fVar14 = auVar10._0_4_ * fVar5 - fVar13 * local_b8[0].m_z;
+  fVar15 = fVar12 * local_b8[0].m_z - fVar5 * local_b8[0].m_x;
+  fVar16 = fVar13 * local_b8[0].m_x - auVar10._0_4_ * fVar12;
+  fVar2 = SQRT(fVar15 * fVar15 + fVar14 * fVar14 + fVar16 * fVar16);
+  if (fVar8 <= fVar2) {
+    auVar11 = ZEXT1664(CONCAT124(auVar7._4_12_,auVar7._0_4_ / fVar2));
   }
-  auVar8 = ZEXT464((uint)(auVar7._0_4_ * 0.008726646));
+  auVar7 = ZEXT464((uint)(auVar6._0_4_ * 0.008726646));
   __libm_sse2_sincosf_();
-  auVar11 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
-  fVar4 = auVar8._0_4_;
-  fVar10 = auVar12._0_4_;
-  fVar3 = auVar11._0_4_;
-  fVar9 = fVar15 * fVar10 * fVar3;
-  fVar15 = fVar17 * fVar10 * fVar3;
-  this->m_clipPlanes[0].m_normal.m_x = fVar9 + fVar4 * fVar13;
-  fVar3 = fVar16 * fVar10 * fVar3;
-  this->m_clipPlanes[0].m_normal.m_y = fVar3 + fVar4 * fVar14;
-  this->m_clipPlanes[0].m_normal.m_z = fVar15 + fVar4 * fVar6;
-  this->m_clipPlanes[1].m_normal.m_y = fVar4 * fVar14 - fVar3;
-  this->m_clipPlanes[1].m_normal.m_x = fVar4 * fVar13 - fVar9;
-  this->m_clipPlanes[1].m_normal.m_z = fVar4 * fVar6 - fVar15;
+  auVar10 = vshufps_avx(auVar7._0_16_,auVar7._0_16_,1);
+  fVar3 = auVar7._0_4_;
+  fVar9 = auVar11._0_4_;
+  fVar2 = auVar10._0_4_;
+  fVar8 = fVar14 * fVar9 * fVar2;
+  fVar14 = fVar16 * fVar9 * fVar2;
+  this->m_clipPlanes[0].m_normal.m_x = fVar8 + fVar3 * fVar12;
+  fVar2 = fVar15 * fVar9 * fVar2;
+  this->m_clipPlanes[0].m_normal.m_y = fVar2 + fVar3 * fVar13;
+  this->m_clipPlanes[0].m_normal.m_z = fVar14 + fVar3 * fVar5;
+  this->m_clipPlanes[1].m_normal.m_y = fVar3 * fVar13 - fVar2;
+  this->m_clipPlanes[1].m_normal.m_x = fVar3 * fVar12 - fVar8;
+  this->m_clipPlanes[1].m_normal.m_z = fVar3 * fVar5 - fVar14;
   this->m_clipPlanes[0].m_d =
        this->m_clipPlanes[0].m_normal.m_y * (this->m_cameraPos).m_y +
        (this->m_cameraPos).m_x * this->m_clipPlanes[0].m_normal.m_x +
@@ -6129,25 +6128,25 @@ void __thiscall bfx::DrawCullData::Build(DrawCullData *this,Space *param_1,DrawC
        this->m_clipPlanes[1].m_normal.m_y * (this->m_cameraPos).m_y +
        (this->m_cameraPos).m_x * this->m_clipPlanes[1].m_normal.m_x +
        this->m_clipPlanes[1].m_normal.m_z * (this->m_cameraPos).m_z;
-  this->m_clipPlanes[2].m_normal.m_y = -fVar14;
-  this->m_clipPlanes[2].m_normal.m_x = -fVar13;
-  this->m_clipPlanes[2].m_normal.m_z = -fVar6;
+  this->m_clipPlanes[2].m_normal.m_y = -fVar13;
+  this->m_clipPlanes[2].m_normal.m_x = -fVar12;
+  this->m_clipPlanes[2].m_normal.m_z = -fVar5;
   this->m_clipPlanes[2].m_d =
-       (-fVar14 * (this->m_cameraPos).m_y + -fVar13 * (this->m_cameraPos).m_x +
-       -fVar6 * (this->m_cameraPos).m_z) - this->m_farClipDist;
+       (-fVar13 * (this->m_cameraPos).m_y + -fVar12 * (this->m_cameraPos).m_x +
+       -fVar5 * (this->m_cameraPos).m_z) - this->m_farClipDist;
   return;
 }
 
 
 // 1429EA030  IsSphereCulled  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1500)
 
-bool __thiscall bfx::DrawCullData::IsSphereCulled(DrawCullData *this,Vec3 *param_1,float param_2)
+bool __thiscall bfx::DrawCullData::IsSphereCulled(DrawCullData *this,Vec3 *centerPos,float radius)
 
 {
   bool bVar1;
   
   if (this->m_useCulling != false) {
-    bVar1 = IsPosWithinConvexVolume(param_1,this->m_clipPlanes,3,param_2);
+    bVar1 = IsPosWithinConvexVolume(centerPos,this->m_clipPlanes,3,radius);
     if (!bVar1) {
       return true;
     }
@@ -6160,7 +6159,7 @@ bool __thiscall bfx::DrawCullData::IsSphereCulled(DrawCullData *this,Vec3 *param
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-void __cdecl bfx::SetCamMat(Matrix *param_1)
+void __cdecl bfx::SetCamMat(Matrix *mat)
 
 {
   RendererManager *pRVar1;
@@ -6168,18 +6167,18 @@ void __cdecl bfx::SetCamMat(Matrix *param_1)
   undefined8 uVar3;
   undefined8 uVar4;
   
-  uVar2 = *(undefined8 *)(param_1->m_data + 2);
-  uVar3 = *(undefined8 *)(param_1->m_data + 4);
-  uVar4 = *(undefined8 *)(param_1->m_data + 6);
+  uVar2 = *(undefined8 *)(mat->m_data + 2);
+  uVar3 = *(undefined8 *)(mat->m_data + 4);
+  uVar4 = *(undefined8 *)(mat->m_data + 6);
   pRVar1 = g_pCurInstance->m_pRendererManager;
-  *(undefined8 *)(pRVar1->m_camMat).m_data = *(undefined8 *)param_1->m_data;
+  *(undefined8 *)(pRVar1->m_camMat).m_data = *(undefined8 *)mat->m_data;
   *(undefined8 *)((pRVar1->m_camMat).m_data + 2) = uVar2;
   *(undefined8 *)((pRVar1->m_camMat).m_data + 4) = uVar3;
   *(undefined8 *)((pRVar1->m_camMat).m_data + 6) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_data + 10);
-  uVar3 = *(undefined8 *)(param_1->m_data + 0xc);
-  uVar4 = *(undefined8 *)(param_1->m_data + 0xe);
-  *(undefined8 *)((pRVar1->m_camMat).m_data + 8) = *(undefined8 *)(param_1->m_data + 8);
+  uVar2 = *(undefined8 *)(mat->m_data + 10);
+  uVar3 = *(undefined8 *)(mat->m_data + 0xc);
+  uVar4 = *(undefined8 *)(mat->m_data + 0xe);
+  *(undefined8 *)((pRVar1->m_camMat).m_data + 8) = *(undefined8 *)(mat->m_data + 8);
   *(undefined8 *)((pRVar1->m_camMat).m_data + 10) = uVar2;
   *(undefined8 *)((pRVar1->m_camMat).m_data + 0xc) = uVar3;
   *(undefined8 *)((pRVar1->m_camMat).m_data + 0xe) = uVar4;
@@ -6202,10 +6201,10 @@ Matrix * __cdecl bfx::GetCamMat(void)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 96 1
 
-void __cdecl bfx::SetRendererLayerDrawMask(uint param_1)
+void __cdecl bfx::SetRendererLayerDrawMask(uint layerMask)
 
 {
-  g_pCurInstance->m_pRendererManager->m_drawLayerMask = param_1;
+  g_pCurInstance->m_pRendererManager->m_drawLayerMask = layerMask;
   return;
 }
 
@@ -6370,10 +6369,10 @@ void __thiscall bfx::RendererManager::~RendererManager(RendererManager *this)
 
 // 1429EAB30  SetRenderer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxrenderer.cpp:1550)
 
-void __cdecl bfx::SetRenderer(Instance *param_1,Renderer *param_2)
+void __cdecl bfx::SetRenderer(Instance *pInstance,Renderer *pRenderer)
 
 {
-  **(undefined8 **)(param_1 + 0x60) = param_2;
+  **(undefined8 **)(pInstance + 0x60) = pRenderer;
   return;
 }
 
@@ -6383,7 +6382,7 @@ void __cdecl bfx::SetRenderer(Instance *param_1,Renderer *param_2)
 // global MEM_STRING 1564a3bb0 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-String * __thiscall bfx::String::String(String *this,String *param_1)
+String * __thiscall bfx::String::String(String *this,String *rhs)
 
 {
   char cVar1;
@@ -6392,15 +6391,15 @@ String * __thiscall bfx::String::String(String *this,String *param_1)
   char *pcVar5;
   longlong lVar4;
   
-  if (param_1->m_data != (char *)0x0) {
+  if (rhs->m_data != (char *)0x0) {
     lVar3 = -1;
     do {
       lVar4 = lVar3;
       lVar3 = lVar4 + 1;
-    } while (param_1->m_data[lVar3] != '\0');
+    } while (rhs->m_data[lVar3] != '\0');
     pcVar2 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar4 + 2,MEM_STRING);
     this->m_data = pcVar2;
-    pcVar5 = param_1->m_data;
+    pcVar5 = rhs->m_data;
     do {
       cVar1 = *pcVar5;
       pcVar5 = pcVar5 + 1;
@@ -6418,7 +6417,7 @@ String * __thiscall bfx::String::String(String *this,String *param_1)
 
 void __thiscall
 bfx::ArrayMap<bfx::Array<bfx::QDrawData>_*>::add
-          (ArrayMap<bfx::Array<bfx::QDrawData>_*> *this,uint param_1,Array<bfx::QDrawData> *param_2)
+          (ArrayMap<bfx::Array<bfx::QDrawData>_*> *this,uint key,Array<bfx::QDrawData> *val)
 
 {
   int *piVar1;
@@ -6432,8 +6431,8 @@ bfx::ArrayMap<bfx::Array<bfx::QDrawData>_*>::add
   if (0 < iVar3) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar4].m_first == param_1) {
-        pPVar2[iVar4].m_second = param_2;
+      if (pPVar2[iVar4].m_first == key) {
+        pPVar2[iVar4].m_second = val;
         return;
       }
       iVar4 = iVar4 + 1;
@@ -6450,8 +6449,8 @@ bfx::ArrayMap<bfx::Array<bfx::QDrawData>_*>::add
   }
   pPVar2 = (this->m_array).m_data + iVar3;
   if (pPVar2 != (Pair<unsigned_int,bfx::Array<bfx::QDrawData>_*> *)0x0) {
-    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,param_1);
-    pPVar2->m_second = param_2;
+    *(ulonglong *)pPVar2 = CONCAT44(uStack_14,key);
+    pPVar2->m_second = val;
   }
   piVar1 = &(this->m_array).m_size;
   *piVar1 = *piVar1 + 1;
@@ -6463,8 +6462,7 @@ bfx::ArrayMap<bfx::Array<bfx::QDrawData>_*>::add
 
 bool __thiscall
 bfx::ArrayMap<bfx::Array<bfx::QDrawData>_*>::find
-          (ArrayMap<bfx::Array<bfx::QDrawData>_*> *this,uint param_1,Array<bfx::QDrawData> **param_2
-          )
+          (ArrayMap<bfx::Array<bfx::QDrawData>_*> *this,uint key,Array<bfx::QDrawData> **valOut)
 
 {
   int iVar1;
@@ -6476,8 +6474,8 @@ bfx::ArrayMap<bfx::Array<bfx::QDrawData>_*>::find
   if (0 < iVar1) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar3].m_first == param_1) {
-        *param_2 = pPVar2[iVar3].m_second;
+      if (pPVar2[iVar3].m_first == key) {
+        *valOut = pPVar2[iVar3].m_second;
         return true;
       }
       iVar3 = iVar3 + 1;

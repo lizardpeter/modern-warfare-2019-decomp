@@ -16,10 +16,10 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-GfxSSRMode __cdecl R_GetSSRMode(GfxViewInfo *param_1)
+GfxSSRMode __cdecl R_GetSSRMode(GfxViewInfo *viewInfo)
 
 {
-  return param_1->ssrMode;
+  return viewInfo->ssrMode;
 }
 
 
@@ -125,10 +125,11 @@ void __cdecl R_ShutdownSSR(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-                   bool param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,
-                   R_RT_ColorHandle *param_7,R_RT_ColorHandle *param_8,R_RT_ColorHandle *param_9,
-                   R_RT_ColorHandle *param_10)
+R_SSR_DeferredTrace(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+                   bool waterTrace,R_RT_ColorHandle *floatZFullRt,
+                   R_RT_ColorHandle *waterFloatZFullRt,R_RT_ColorHandle *tangentFrameRt,
+                   R_RT_ColorHandle *maskTexture,R_RT_ColorHandle *scopeTexture,
+                   R_RT_ColorHandle *outTraceRt)
 
 {
   uint *puVar1;
@@ -143,10 +144,10 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
   R_RT_Surface *pRVar10;
   longlong lVar11;
   GfxTextureId GVar12;
-  ComputeShader *pCVar13;
-  uint uVar14;
-  byte bVar15;
-  longlong lVar16;
+  ComputeShader *computeShader;
+  uint uVar13;
+  byte bVar14;
+  longlong lVar15;
   undefined1 auStackY_1b8 [32];
   GfxTexture *local_170;
   GfxTexture *local_168;
@@ -179,49 +180,49 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  local_158 = (GfxTexture *)param_5;
-  local_170 = (GfxTexture *)param_6;
-  local_150 = (GfxTexture *)param_8;
-  local_168 = (GfxTexture *)param_9;
-  GVar2 = param_2->ssrMode;
-  local_130 = (R_RT_Handle *)param_7;
-  local_148 = (GfxTexture *)param_10;
-  local_140 = param_3;
-  local_138 = param_1;
-  pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)param_10);
+  local_158 = (GfxTexture *)floatZFullRt;
+  local_170 = (GfxTexture *)waterFloatZFullRt;
+  local_150 = (GfxTexture *)maskTexture;
+  local_168 = (GfxTexture *)scopeTexture;
+  GVar2 = viewInfo->ssrMode;
+  local_130 = (R_RT_Handle *)tangentFrameRt;
+  local_148 = (GfxTexture *)outTraceRt;
+  local_140 = data;
+  local_138 = computeState;
+  pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)outTraceRt);
   uVar3 = (pRVar10->m_image).m_base.width;
-  pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)param_10);
+  pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)outTraceRt);
   uVar4 = (pRVar10->m_image).m_base.height;
   local_15c = uVar3 + 7 >> 3;
   local_160 = uVar4 + 7 >> 3;
-  if ((rg.vrs == false) || (param_4)) {
-    bVar15 = 0;
+  if ((rg.vrs == false) || (waterTrace)) {
+    bVar14 = 0;
   }
   else {
-    bVar15 = 1;
+    bVar14 = 1;
   }
-  sVar5 = *(short *)param_7;
+  sVar5 = *(short *)tangentFrameRt;
   if (sVar5 == 0) {
-    if (*(int *)&param_7->field_0x8 != 0) {
+    if (*(int *)&tangentFrameRt->field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
     }
   }
   else {
-    R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+    R_RT_Handle::GetSurface((R_RT_Handle *)tangentFrameRt);
   }
   if ((sVar5 != 0) &&
-     (pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7),
-     bVar15 != ((byte)(pRVar10->m_rtFlags >> 0xf) & 1))) {
+     (pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)tangentFrameRt),
+     bVar14 != ((byte)(pRVar10->m_rtFlags >> 0xf) & 1))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_ssr.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,
                        "(!tangentFrameRt.IsValid() || (useMSAA == tangentFrameRt.HasFmask()))","%s")
     ;
   }
-  local_108 = (param_2->input).sceneConstants.temporalSamplingParams.v[2];
-  local_ec = 1.0 / (1.0 / *(float *)((longlong)&param_2->field0_0x0 + 0x134));
+  local_108 = (viewInfo->input).sceneConstants.temporalSamplingParams.v[2];
+  local_ec = 1.0 / (1.0 / *(float *)((longlong)&viewInfo->field0_0x0 + 0x134));
   local_f0 = local_ec * vidConfig.displayAspectRatio;
   local_f4 = local_ec * -2.0;
   local_104 = 0;
@@ -233,18 +234,18 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
   local_114 = (float)uVar4;
   local_110 = 1.0 / local_118;
   local_10c = 1.0 / local_114;
-  MatrixTranspose44((tmat44_t<vec4_t> *)((longlong)&param_2->field0_0x0 + 0x80),&local_e8);
-  MatrixTranspose44((tmat44_t<vec4_t> *)param_2,&local_a8);
-  if (bVar15 != 0) {
-    uVar14 = 0;
-    lVar16 = 0;
-    uVar6 = ((param_2->input).data)->frameCount;
+  MatrixTranspose44((tmat44_t<vec4_t> *)((longlong)&viewInfo->field0_0x0 + 0x80),&local_e8);
+  MatrixTranspose44((tmat44_t<vec4_t> *)viewInfo,&local_a8);
+  if (bVar14 != 0) {
+    uVar13 = 0;
+    lVar15 = 0;
+    uVar6 = ((viewInfo->input).data)->frameCount;
     do {
       uVar7 = uVar6 & 3;
       if ((r_vrsDebugFrameSamplePattern->current).integer != -1) {
         uVar7 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
       }
-      if (3 < uVar14) {
+      if (3 < uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_variable_rate_shading.h"
                            ,0x4b,ASSERT_TYPE_ASSERT,"(unsigned)( pixelIndex ) < (unsigned)( 4 )",
@@ -256,47 +257,47 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
                            ,0x4c,ASSERT_TYPE_ASSERT,"(unsigned)( samplePattern ) < (unsigned)( 4 )",
                            "samplePattern doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
       }
-      puVar1 = s_VRSPixelToSampleOrdered[uVar7] + lVar16;
-      if (3 < uVar14) {
+      puVar1 = s_VRSPixelToSampleOrdered[uVar7] + lVar15;
+      if (3 < uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x3d,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      lVar11 = (longlong)(int)uVar14;
-      lVar16 = lVar16 + 1;
-      uVar14 = uVar14 + 1;
+      lVar11 = (longlong)(int)uVar13;
+      lVar15 = lVar15 + 1;
+      uVar13 = uVar13 + 1;
       *(uint *)((longlong)&local_128 + lVar11 * 4) = *puVar1;
-    } while (uVar14 < 4);
+    } while (uVar13 < 4);
     local_58 = local_128;
     uStack_50 = uStack_120;
-    param_1 = local_138;
-    param_7 = (R_RT_ColorHandle *)local_130;
+    computeState = local_138;
+    tangentFrameRt = (R_RT_ColorHandle *)local_130;
   }
-  R_UploadAndSetComputeConstants(param_1,0,&local_118,0xd0,(void *)0x0);
-  if (param_4) {
-    pCVar13 = rgp.ssrDeferredWaterTraceHQ;
+  R_UploadAndSetComputeConstants(computeState,0,&local_118,0xd0,(void *)0x0);
+  if (waterTrace) {
+    computeShader = rgp.ssrDeferredWaterTraceHQ;
     if (GVar2 == GFX_SSR_DEFERRED_LQ) {
-      pCVar13 = rgp.ssrDeferredWaterTrace;
+      computeShader = rgp.ssrDeferredWaterTrace;
     }
   }
-  else if (bVar15 == 0) {
-    pCVar13 = rgp.ssrDeferredTraceHQ;
+  else if (bVar14 == 0) {
+    computeShader = rgp.ssrDeferredTraceHQ;
     if (GVar2 == GFX_SSR_DEFERRED_LQ) {
-      pCVar13 = rgp.ssrDeferredTrace;
+      computeShader = rgp.ssrDeferredTrace;
     }
   }
   else {
-    pCVar13 = rgp.ssrDeferredTraceHQMSAA;
+    computeShader = rgp.ssrDeferredTraceHQMSAA;
     if (GVar2 == GFX_SSR_DEFERRED_LQ) {
-      pCVar13 = rgp.ssrDeferredTraceMSAA;
+      computeShader = rgp.ssrDeferredTraceMSAA;
     }
   }
-  R_SetComputeShader(param_1,pCVar13);
+  R_SetComputeShader(computeState,computeShader);
   pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_158);
   local_158 = R_Texture_GetResident((pRVar10->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,&local_158);
+  R_SetComputeTextures(computeState,0,1,&local_158);
   pGVar8 = local_170;
   bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)local_170);
   if (bVar9) {
@@ -307,17 +308,17 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
     GVar12 = (rgp.blackImage)->textureId;
   }
   local_170 = R_Texture_GetResident(GVar12);
-  R_SetComputeTextures(param_1,2,1,&local_170);
-  bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)param_7);
+  R_SetComputeTextures(computeState,2,1,&local_170);
+  bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)tangentFrameRt);
   if (bVar9) {
-    pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+    pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)tangentFrameRt);
     GVar12 = (pRVar10->m_image).m_base.textureId;
   }
   else {
     GVar12 = (rgp.blackUintImage)->textureId;
   }
   local_170 = R_Texture_GetResident(GVar12);
-  R_SetComputeTextures(param_1,1,1,&local_170);
+  R_SetComputeTextures(computeState,1,1,&local_170);
   pGVar8 = local_150;
   bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)local_150);
   if (bVar9) {
@@ -328,7 +329,7 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
     GVar12 = (rgp.blackUintImage)->textureId;
   }
   local_150 = R_Texture_GetResident(GVar12);
-  R_SetComputeTextures(param_1,3,1,&local_150);
+  R_SetComputeTextures(computeState,3,1,&local_150);
   pGVar8 = local_168;
   bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)local_168);
   if (bVar9) {
@@ -339,25 +340,25 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
     GVar12 = (rgp.blackImage)->textureId;
   }
   local_168 = R_Texture_GetResident(GVar12);
-  R_SetComputeTextures(param_1,4,1,&local_168);
-  if (bVar15 != 0) {
-    bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)param_7);
+  R_SetComputeTextures(computeState,4,1,&local_168);
+  if (bVar14 != 0) {
+    bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)tangentFrameRt);
     if (bVar9) {
-      pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+      pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)tangentFrameRt);
       GVar12 = *(GfxTextureId *)((longlong)&pRVar10->field19_0x438 + 0x10);
     }
     else {
       GVar12 = (rgp.blackUintImage)->textureId;
     }
     local_168 = R_Texture_GetResident(GVar12);
-    R_SetComputeTextures(param_1,5,1,&local_168);
+    R_SetComputeTextures(computeState,5,1,&local_168);
   }
   pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_148);
   local_148 = R_Texture_GetResident((pRVar10->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_148);
+  R_SetComputeRWTextures(computeState,0,1,&local_148);
   local_140 = (GfxBackEndData *)local_140->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_140);
-  R_Dispatch(param_1,local_15c,local_160,1);
+  R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_140);
+  R_Dispatch(computeState,local_15c,local_160,1);
   return;
 }
 
@@ -385,7 +386,7 @@ R_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndD
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_SSR_RotateRTs(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl R_SSR_RotateRTs(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   short sVar1;
@@ -393,8 +394,8 @@ void __cdecl R_SSR_RotateRTs(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
   GfxCmdBufContext local_38;
   R_RT_ColorHandle local_28;
   
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   local_28 = s_previousWaterSSRRt;
   R_RT_Destroy(&local_38,&local_28);
   RVar2 = s_previousWaterSSRRt;
@@ -402,24 +403,24 @@ void __cdecl R_SSR_RotateRTs(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
   s_previousWaterSSRRt._12_20_ = RVar2._12_20_;
   s_previousWaterSSRRt._8_4_ = 0;
   s_previousWaterSSRRt = (R_RT_ColorHandle)ZEXT1632((undefined1  [16])s_previousWaterSSRRt._0_16_);
-  if (param_2->ssrWaterTrace != false) {
-    sVar1 = *(short *)&(param_2->sceneRtInput).m_ssrWaterRt;
+  if (viewInfo->ssrWaterTrace != false) {
+    sVar1 = *(short *)&(viewInfo->sceneRtInput).m_ssrWaterRt;
     if (sVar1 == 0) {
-      if (*(int *)&(param_2->sceneRtInput).m_ssrWaterRt.field_0x8 != 0) {
+      if (*(int *)&(viewInfo->sceneRtInput).m_ssrWaterRt.field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
       }
     }
     else {
-      R_RT_Handle::GetSurface((R_RT_Handle *)&(param_2->sceneRtInput).m_ssrWaterRt);
+      R_RT_Handle::GetSurface((R_RT_Handle *)&(viewInfo->sceneRtInput).m_ssrWaterRt);
     }
     if (sVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_ssr.cpp",0x8f,
                          ASSERT_TYPE_ASSERT,"(viewInfo->sceneRtInput.m_ssrWaterRt.IsValid())","%s");
     }
-    s_previousWaterSSRRt = (param_2->sceneRtInput).m_ssrWaterRt;
+    s_previousWaterSSRRt = (viewInfo->sceneRtInput).m_ssrWaterRt;
   }
   return;
 }
@@ -497,7 +498,7 @@ void __cdecl R_SSR_FreeTemporalRts(void)
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_SSR_DeferredTrace(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   R_RT_Surface *pRVar1;
@@ -510,27 +511,27 @@ RB_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEnd
   R_RT_ColorHandle local_48;
   R_RT_Handle local_28;
   
-  if (GFX_SSR_CLIPSPACE < param_2->ssrMode) {
+  if (GFX_SSR_CLIPSPACE < viewInfo->ssrMode) {
     R_GPU_BeginTimer(GPU_TIMER_SSR);
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"SSR : Deferred Depth Trace");
-    local_48._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt;
-    local_48._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x8;
-    local_48._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x10;
-    local_48._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x18;
-    local_68._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt;
-    local_68._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
-    local_68._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10;
-    local_68._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18;
-    local_88._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt;
-    local_88._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt.field_0x8;
-    local_88._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt.field_0x10;
-    local_88._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt.field_0x18;
-    local_a8.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_ssrRt.field_0x0;
-    local_a8._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_ssrRt.field_0x2;
-    local_a8.m_tracking.m_allocCounter = *(uint *)&(param_2->sceneRtInput).m_ssrRt.field_0x8;
-    local_a8.m_tracking._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_ssrRt.field_0xc;
-    local_a8.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_ssrRt.field_0x10;
-    local_a8.m_tracking.m_location = *(char **)&(param_2->sceneRtInput).m_ssrRt.field_0x18;
+    R_ProfBeginNamedEvent((CmdBufState *)computeState,"SSR : Deferred Depth Trace");
+    local_48._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt;
+    local_48._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x8;
+    local_48._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x10;
+    local_48._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x18;
+    local_68._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt;
+    local_68._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
+    local_68._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10;
+    local_68._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18;
+    local_88._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt;
+    local_88._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt.field_0x8;
+    local_88._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt.field_0x10;
+    local_88._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt.field_0x18;
+    local_a8.m_surfaceID = *(ushort *)&(viewInfo->sceneRtInput).m_ssrRt.field_0x0;
+    local_a8._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_ssrRt.field_0x2;
+    local_a8.m_tracking.m_allocCounter = *(uint *)&(viewInfo->sceneRtInput).m_ssrRt.field_0x8;
+    local_a8.m_tracking._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_ssrRt.field_0xc;
+    local_a8.m_tracking.m_name = *(char **)&(viewInfo->sceneRtInput).m_ssrRt.field_0x10;
+    local_a8.m_tracking.m_location = *(char **)&(viewInfo->sceneRtInput).m_ssrRt.field_0x18;
     local_28._0_8_ = local_a8._0_8_;
     local_28.m_tracking._0_8_ = local_a8.m_tracking._0_8_;
     local_28.m_tracking.m_name = local_a8.m_tracking.m_name;
@@ -538,26 +539,26 @@ RB_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEnd
     pRVar1 = R_RT_Handle::GetSurface(&local_28);
     pGVar2 = R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar2,0xffffffff,
+              ((CmdBufState *)computeState,pGVar2,0xffffffff,
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
+    R_FlushResourceTransitions((CmdBufState *)computeState);
     local_e8._0_8_ = local_e8._0_8_ & 0xffffffffffff0000;
     local_e8._8_8_ = (ulonglong)(uint)local_e8._12_4_ << 0x20;
     local_e8._16_16_ = ZEXT816(0);
     local_c8._0_8_ = local_c8._0_8_ & 0xffffffffffff0000;
     local_c8._8_8_ = (ulonglong)(uint)local_c8._12_4_ << 0x20;
     local_c8._16_16_ = ZEXT816(0);
-    R_SSR_DeferredTrace(param_1,param_2,param_3,false,&local_48,(R_RT_ColorHandle *)local_c8,
+    R_SSR_DeferredTrace(computeState,viewInfo,data,false,&local_48,(R_RT_ColorHandle *)local_c8,
                         &local_68,&local_88,(R_RT_ColorHandle *)local_e8,
                         (R_RT_ColorHandle *)&local_a8);
     pRVar1 = R_RT_Handle::GetSurface(&local_28);
     pGVar2 = R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar2,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)computeState,pGVar2,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
+    R_FlushResourceTransitions((CmdBufState *)computeState);
+    R_ProfEndNamedEvent((CmdBufState *)computeState);
     R_GPU_EndTimer();
   }
   return;
@@ -584,7 +585,8 @@ RB_SSR_DeferredTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEnd
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_SSR_DeferredWaterTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_SSR_DeferredWaterTrace
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   R_RT_ColorHandle *pRVar1;
@@ -599,42 +601,42 @@ RB_SSR_DeferredWaterTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBa
   R_RT_ColorHandle local_48;
   R_RT_ColorHandle local_28;
   
-  if (GFX_SSR_CLIPSPACE < param_2->ssrMode) {
+  if (GFX_SSR_CLIPSPACE < viewInfo->ssrMode) {
     R_GPU_BeginTimer(GPU_TIMER_SSR);
-    R_ProfBeginNamedEvent((CmdBufState *)param_1,"SSR : Deferred Water Trace");
-    local_28._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt;
-    local_28._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x8;
-    local_28._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x10;
-    local_28._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x18;
-    local_48._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_waterFloatZRt;
-    local_48._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_waterFloatZRt.field_0x8;
-    local_48._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_waterFloatZRt.field_0x10;
-    local_48._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_waterFloatZRt.field_0x18;
-    local_68._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt;
-    local_68._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
-    local_68._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10;
-    local_68._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18;
-    local_88._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt;
-    local_88._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt.field_0x8;
-    local_88._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt.field_0x10;
-    local_88._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_ssrMaskRt.field_0x18;
-    pRVar1 = &(param_2->sceneRtInput).m_ssrWaterRt;
+    R_ProfBeginNamedEvent((CmdBufState *)computeState,"SSR : Deferred Water Trace");
+    local_28._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt;
+    local_28._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x8;
+    local_28._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x10;
+    local_28._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x18;
+    local_48._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_waterFloatZRt;
+    local_48._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_waterFloatZRt.field_0x8;
+    local_48._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_waterFloatZRt.field_0x10;
+    local_48._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_waterFloatZRt.field_0x18;
+    local_68._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt;
+    local_68._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
+    local_68._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10;
+    local_68._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18;
+    local_88._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt;
+    local_88._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt.field_0x8;
+    local_88._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt.field_0x10;
+    local_88._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_ssrMaskRt.field_0x18;
+    pRVar1 = &(viewInfo->sceneRtInput).m_ssrWaterRt;
     local_c8._0_4_ = *(undefined4 *)pRVar1;
-    local_c8._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_ssrWaterRt.field_0x4;
+    local_c8._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_ssrWaterRt.field_0x4;
     local_a8._0_8_ = *(undefined8 *)pRVar1;
-    puVar2 = &(param_2->sceneRtInput).m_ssrWaterRt.field_0x8;
+    puVar2 = &(viewInfo->sceneRtInput).m_ssrWaterRt.field_0x8;
     local_c8.m_tracking.m_allocCounter = *(uint *)puVar2;
-    local_c8.m_tracking._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_ssrWaterRt.field_0xc;
+    local_c8.m_tracking._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_ssrWaterRt.field_0xc;
     local_a8._8_8_ = *(undefined8 *)puVar2;
-    puVar2 = &(param_2->sceneRtInput).m_ssrWaterRt.field_0x10;
+    puVar2 = &(viewInfo->sceneRtInput).m_ssrWaterRt.field_0x10;
     local_c8.m_tracking.m_name._0_4_ = *(undefined4 *)puVar2;
     local_c8.m_tracking.m_name._4_4_ =
-         *(undefined4 *)&(param_2->sceneRtInput).m_ssrWaterRt.field_0x14;
+         *(undefined4 *)&(viewInfo->sceneRtInput).m_ssrWaterRt.field_0x14;
     local_a8._16_8_ = *(undefined8 *)puVar2;
-    puVar2 = &(param_2->sceneRtInput).m_ssrWaterRt.field_0x18;
+    puVar2 = &(viewInfo->sceneRtInput).m_ssrWaterRt.field_0x18;
     local_c8.m_tracking.m_location._0_4_ = *(undefined4 *)puVar2;
     local_c8.m_tracking.m_location._4_4_ =
-         *(undefined4 *)&(param_2->sceneRtInput).m_ssrWaterRt.field_0x1c;
+         *(undefined4 *)&(viewInfo->sceneRtInput).m_ssrWaterRt.field_0x1c;
     local_a8._24_8_ = *(undefined8 *)puVar2;
     if ((local_c8._0_4_ & 0xffff) == 0) {
       if (local_c8.m_tracking.m_allocCounter != 0) {
@@ -648,23 +650,23 @@ RB_SSR_DeferredWaterTrace(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBa
       pRVar3 = R_RT_Handle::GetSurface(&local_c8);
       pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar4,0xffffffff,
+                ((CmdBufState *)computeState,pGVar4,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
       local_e8._0_8_ = local_e8._0_8_ & 0xffffffffffff0000;
       local_e8._8_8_ = (ulonglong)(uint)local_e8._12_4_ << 0x20;
       local_e8._16_16_ = ZEXT816(0);
-      R_SSR_DeferredTrace(param_1,param_2,param_3,true,&local_28,&local_48,&local_68,&local_88,
+      R_SSR_DeferredTrace(computeState,viewInfo,data,true,&local_28,&local_48,&local_68,&local_88,
                           (R_RT_ColorHandle *)local_e8,&local_a8);
       pRVar3 = R_RT_Handle::GetSurface(&local_c8);
       pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+                ((CmdBufState *)computeState,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
+                 ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
     }
-    R_ProfEndNamedEvent((CmdBufState *)param_1);
+    R_ProfEndNamedEvent((CmdBufState *)computeState);
     R_GPU_EndTimer();
   }
   return;

@@ -26,14 +26,14 @@ void __cdecl _dynamic_initializer_for__s_currentSessionTaskParams__(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Plat_IsSessionIdValid(sessionParameters *param_1)
+bool __cdecl Plat_IsSessionIdValid(sessionParameters *params)
 
 {
   longlong lVar1;
   
-  lVar1 = -*(longlong *)&param_1->xb3SessionId;
+  lVar1 = -*(longlong *)&params->xb3SessionId;
   if (lVar1 == 0) {
-    lVar1 = -*(longlong *)(param_1->xb3SessionId).Data4;
+    lVar1 = -*(longlong *)(params->xb3SessionId).Data4;
   }
   return lVar1 != 0;
 }
@@ -199,7 +199,7 @@ bool __cdecl PlatformSessionsHSMEnabled(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Plat_GetCurrentPrivatePartySessionId(int param_1,_GUID *param_2)
+void __cdecl Plat_GetCurrentPrivatePartySessionId(int controllerIndex,_GUID *sessionId)
 
 {
   undefined8 uVar1;
@@ -211,13 +211,13 @@ void __cdecl Plat_GetCurrentPrivatePartySessionId(int param_1,_GUID *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x6c,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == (_GUID *)0x0) {
+  if (sessionId == (_GUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x6d,ASSERT_TYPE_ASSERT,"(sessionId)","%s");
@@ -227,10 +227,10 @@ void __cdecl Plat_GetCurrentPrivatePartySessionId(int param_1,_GUID *param_2)
   uVar2 = p_Var4->Data2;
   uVar3 = p_Var4->Data3;
   uVar1 = *(undefined8 *)p_Var4->Data4;
-  param_2->Data1 = p_Var4->Data1;
-  param_2->Data2 = uVar2;
-  param_2->Data3 = uVar3;
-  *(undefined8 *)param_2->Data4 = uVar1;
+  sessionId->Data1 = p_Var4->Data1;
+  sessionId->Data2 = uVar2;
+  sessionId->Data3 = uVar3;
+  *(undefined8 *)sessionId->Data4 = uVar1;
   return;
 }
 
@@ -240,7 +240,7 @@ void __cdecl Plat_GetCurrentPrivatePartySessionId(int param_1,_GUID *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Plat_GetCurrentGameLobbySessionId(int param_1,_GUID *param_2)
+void __cdecl Plat_GetCurrentGameLobbySessionId(int controllerIndex,_GUID *sessionId)
 
 {
   undefined8 uVar1;
@@ -252,13 +252,13 @@ void __cdecl Plat_GetCurrentGameLobbySessionId(int param_1,_GUID *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x74,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == (_GUID *)0x0) {
+  if (sessionId == (_GUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x75,ASSERT_TYPE_ASSERT,"(sessionId)","%s");
@@ -268,10 +268,10 @@ void __cdecl Plat_GetCurrentGameLobbySessionId(int param_1,_GUID *param_2)
   uVar2 = p_Var4->Data2;
   uVar3 = p_Var4->Data3;
   uVar1 = *(undefined8 *)p_Var4->Data4;
-  param_2->Data1 = p_Var4->Data1;
-  param_2->Data2 = uVar2;
-  param_2->Data3 = uVar3;
-  *(undefined8 *)param_2->Data4 = uVar1;
+  sessionId->Data1 = p_Var4->Data1;
+  sessionId->Data2 = uVar2;
+  sessionId->Data3 = uVar3;
+  *(undefined8 *)sessionId->Data4 = uVar1;
   return;
 }
 
@@ -282,7 +282,7 @@ void __cdecl Plat_GetCurrentGameLobbySessionId(int param_1,_GUID *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Plat_CompareJoinInfoInPrivatePartySession(sessionParameters *param_1)
+bool __cdecl Plat_CompareJoinInfoInPrivatePartySession(sessionParameters *params)
 
 {
   return true;
@@ -295,7 +295,7 @@ bool __cdecl Plat_CompareJoinInfoInPrivatePartySession(sessionParameters *param_
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Plat_CompareJoinInfoInGameLobbySession(sessionParameters *param_1)
+bool __cdecl Plat_CompareJoinInfoInGameLobbySession(sessionParameters *params)
 
 {
   return true;
@@ -308,7 +308,7 @@ bool __cdecl Plat_CompareJoinInfoInGameLobbySession(sessionParameters *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Plat_IsCachedSessionInfoDifferentInPrivatePartySession(sessionParameters *param_1)
+bool __cdecl Plat_IsCachedSessionInfoDifferentInPrivatePartySession(sessionParameters *params)
 
 {
   return false;
@@ -321,7 +321,7 @@ bool __cdecl Plat_IsCachedSessionInfoDifferentInPrivatePartySession(sessionParam
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Plat_IsCachedSessionInfoDifferentInGameLobbySession(sessionParameters *param_1)
+bool __cdecl Plat_IsCachedSessionInfoDifferentInGameLobbySession(sessionParameters *params)
 
 {
   return false;
@@ -335,7 +335,7 @@ bool __cdecl Plat_IsCachedSessionInfoDifferentInGameLobbySession(sessionParamete
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Plat_PerformSessionsComError(sessionParameters *param_1)
+void __cdecl Plat_PerformSessionsComError(sessionParameters *params)
 
 {
   DWServicesAccess *this;
@@ -344,7 +344,7 @@ void __cdecl Plat_PerformSessionsComError(sessionParameters *param_1)
   this = DWServicesAccess::GetInstance();
   this_00 = DWServicesAccess::GetDWLobbyService(this,0);
   DWLobbyService::disconnect(this_00);
-  Live_ShutdownDueToTerminalError(param_1->m_mainController);
+  Live_ShutdownDueToTerminalError(params->m_mainController);
   Live_ThrowError(ERR_DROP,"XBOXLIVE/WAN_FAILURE_MSG");
   return;
 }
@@ -352,17 +352,17 @@ void __cdecl Plat_PerformSessionsComError(sessionParameters *param_1)
 
 // 141481D10  Plat_CheckIfPrivatePartySessionExistsForController  (sessions/platformsessions_xb3.cpp:165)
 
-bool __cdecl Plat_CheckIfPrivatePartySessionExistsForController(int param_1)
+bool __cdecl Plat_CheckIfPrivatePartySessionExistsForController(int controllerIndex)
 
 {
   bool bVar1;
   
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
     return false;
   }
   bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY);
+                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
   return bVar1;
 }
 
@@ -373,40 +373,40 @@ bool __cdecl Plat_CheckIfPrivatePartySessionExistsForAnyController(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsSignedIn(iVar2);
+    bVar1 = Live_IsSignedIn(controllerIndex);
     if (bVar1) {
-      bVar1 = Live_IsSignedIn(iVar2);
+      bVar1 = Live_IsSignedIn(controllerIndex);
       if (bVar1) {
         bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                          (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,iVar2,LOBBY);
+                          (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
         if (bVar1) {
           return true;
         }
       }
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 
 
 // 141481C70  Plat_CheckIfGameLobbySessionExistsForController  (sessions/platformsessions_xb3.cpp:193)
 
-bool __cdecl Plat_CheckIfGameLobbySessionExistsForController(int param_1)
+bool __cdecl Plat_CheckIfGameLobbySessionExistsForController(int controllerIndex)
 
 {
   bool bVar1;
   
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (!bVar1) {
     return false;
   }
   bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,GAME);
+                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,GAME);
   return bVar1;
 }
 
@@ -417,23 +417,23 @@ bool __cdecl Plat_CheckIfGameLobbySessionExistsForAnyController(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsSignedIn(iVar2);
+    bVar1 = Live_IsSignedIn(controllerIndex);
     if (bVar1) {
-      bVar1 = Live_IsSignedIn(iVar2);
+      bVar1 = Live_IsSignedIn(controllerIndex);
       if (bVar1) {
         bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                          (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,iVar2,GAME);
+                          (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,GAME);
         if (bVar1) {
           return true;
         }
       }
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 
@@ -441,16 +441,17 @@ bool __cdecl Plat_CheckIfGameLobbySessionExistsForAnyController(void)
 // 141481E80  Plat_CheckIfSessionIdMatchesInPrivatePartySessionForControllers  (sessions/platformsessions_xb3.cpp:222)
 
 bool __cdecl
-Plat_CheckIfSessionIdMatchesInPrivatePartySessionForControllers(int param_1,int param_2)
+Plat_CheckIfSessionIdMatchesInPrivatePartySessionForControllers
+          (int controllerIndex1,int controllerIndex2)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0xdf,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex1 ) < (unsigned)( 8 )",
                        "controllerIndex1 doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_2) {
+  if (7 < (uint)controllerIndex2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0xe0,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex2 ) < (unsigned)( 8 )",
@@ -462,16 +463,18 @@ Plat_CheckIfSessionIdMatchesInPrivatePartySessionForControllers(int param_1,int 
 
 // 141481DD0  Plat_CheckIfSessionIdMatchesInGameLobbySessionForControllers  (sessions/platformsessions_xb3.cpp:231)
 
-bool __cdecl Plat_CheckIfSessionIdMatchesInGameLobbySessionForControllers(int param_1,int param_2)
+bool __cdecl
+Plat_CheckIfSessionIdMatchesInGameLobbySessionForControllers
+          (int controllerIndex1,int controllerIndex2)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0xe8,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex1 ) < (unsigned)( 8 )",
                        "controllerIndex1 doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_2) {
+  if (7 < (uint)controllerIndex2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0xe9,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex2 ) < (unsigned)( 8 )",
@@ -489,16 +492,16 @@ bool __cdecl Plat_CheckIfSessionIdMatchesInGameLobbySessionForControllers(int pa
 
 bool __cdecl
 Plat_CheckIfSessionIdMatchesCurrentSessionIdInPrivatePartySession
-          (int param_1,sessionParameters *param_2)
+          (int controllerIndex,sessionParameters *params)
 
 {
   bool bVar1;
   _GUID local_18;
   
-  local_18.Data1 = (param_2->xb3SessionId).Data1;
-  local_18.Data2 = (param_2->xb3SessionId).Data2;
-  local_18.Data3 = (param_2->xb3SessionId).Data3;
-  local_18.Data4 = *&(param_2->xb3SessionId).Data4;
+  local_18.Data1 = (params->xb3SessionId).Data1;
+  local_18.Data2 = (params->xb3SessionId).Data2;
+  local_18.Data3 = (params->xb3SessionId).Data3;
+  local_18.Data4 = *&(params->xb3SessionId).Data4;
   bVar1 = Xb3MultiplayerManager::CompareSessionNameInPrivatePartySession
                     (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,&local_18);
   return bVar1;
@@ -513,16 +516,16 @@ Plat_CheckIfSessionIdMatchesCurrentSessionIdInPrivatePartySession
 
 bool __cdecl
 Plat_CheckIfSessionIdMatchesCurrentSessionIdInGameLobbySession
-          (int param_1,sessionParameters *param_2)
+          (int controllerIndex,sessionParameters *params)
 
 {
   bool bVar1;
   _GUID local_18;
   
-  local_18.Data1 = (param_2->xb3SessionId).Data1;
-  local_18.Data2 = (param_2->xb3SessionId).Data2;
-  local_18.Data3 = (param_2->xb3SessionId).Data3;
-  local_18.Data4 = *&(param_2->xb3SessionId).Data4;
+  local_18.Data1 = (params->xb3SessionId).Data1;
+  local_18.Data2 = (params->xb3SessionId).Data2;
+  local_18.Data3 = (params->xb3SessionId).Data3;
+  local_18.Data4 = *&(params->xb3SessionId).Data4;
   bVar1 = Xb3MultiplayerManager::CompareSessionNameInGameLobbySession
                     (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,&local_18);
   return bVar1;
@@ -549,7 +552,7 @@ void __cdecl Plat_ClearSessionCacheForAllControllers(void)
 
 // 141482220  Plat_ClearSessionCacheForController  (sessions/platformsessions_xb3.cpp:266)
 
-void __cdecl Plat_ClearSessionCacheForController(int param_1)
+void __cdecl Plat_ClearSessionCacheForController(int controllerIndex)
 
 {
   return;
@@ -567,7 +570,7 @@ void __cdecl Plat_ClearSessionCacheForController(int param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CreatePrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl CreatePrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   PrivatePartySessionHSM *this;
@@ -577,14 +580,14 @@ void __cdecl CreatePrivatePartySession_CompletedSuccessfully(SessionTaskResponse
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x111,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x112,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -612,7 +615,7 @@ void __cdecl CreatePrivatePartySession_CompletedSuccessfully(SessionTaskResponse
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CreatePrivatePartySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl CreatePrivatePartySession_Failed(SessionTaskResponseData *failureData)
 
 {
   PrivatePartySessionHSM *this;
@@ -622,7 +625,7 @@ void __cdecl CreatePrivatePartySession_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x120,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x121,ASSERT_TYPE_ASSERT,
@@ -655,23 +658,23 @@ void __cdecl CreatePrivatePartySession_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_CreatePrivatePartySession(int param_1,sessionParameters *param_2)
+void __cdecl Plat_CreatePrivatePartySession(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        300,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
@@ -687,8 +690,8 @@ void __cdecl Plat_CreatePrivatePartySession(int param_1,sessionParameters *param
   }
   s_currentSessionTaskParams.m_successCallback = CreatePrivatePartySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = CreatePrivatePartySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  s_currentSessionTaskParams.m_sessionParams = param_2;
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  s_currentSessionTaskParams.m_sessionParams = sessionParams;
   if (s_numTasksAttempted == 0) {
     s_lastPlatformCallAttemptTime = Sys_Milliseconds();
   }
@@ -696,7 +699,7 @@ void __cdecl Plat_CreatePrivatePartySession(int param_1,sessionParameters *param
   bVar1 = Xb3MultiplayerManager::CreatePrivatePartySession
                     (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,&s_currentSessionTaskParams);
   if (!bVar1) {
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -722,7 +725,7 @@ void __cdecl Plat_CreatePrivatePartySession(int param_1,sessionParameters *param
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CreateGameLobbySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl CreateGameLobbySession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   GameLobbySessionHSM *this;
@@ -732,14 +735,14 @@ void __cdecl CreateGameLobbySession_CompletedSuccessfully(SessionTaskResponseDat
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x143,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x144,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -767,7 +770,7 @@ void __cdecl CreateGameLobbySession_CompletedSuccessfully(SessionTaskResponseDat
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CreateGameLobbySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl CreateGameLobbySession_Failed(SessionTaskResponseData *failureData)
 
 {
   GameLobbySessionHSM *this;
@@ -777,7 +780,7 @@ void __cdecl CreateGameLobbySession_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x152,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x153,ASSERT_TYPE_ASSERT,
@@ -810,23 +813,23 @@ void __cdecl CreateGameLobbySession_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_CreateGameLobbySession(int param_1,sessionParameters *param_2)
+void __cdecl Plat_CreateGameLobbySession(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x15e,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
     if (bVar1) {
       if ((uint)s_currentSessionTaskParams.m_controllerIndex < 8) {
                     /* WARNING: Subroutine does not return */
@@ -836,8 +839,8 @@ void __cdecl Plat_CreateGameLobbySession(int param_1,sessionParameters *param_2)
       }
       s_currentSessionTaskParams.m_successCallback = CreateGameLobbySession_CompletedSuccessfully;
       s_currentSessionTaskParams.m_failedCallback = CreateGameLobbySession_Failed;
-      s_currentSessionTaskParams.m_controllerIndex = param_1;
-      s_currentSessionTaskParams.m_sessionParams = param_2;
+      s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+      s_currentSessionTaskParams.m_sessionParams = sessionParams;
       if (s_numTasksAttempted == 0) {
         s_lastPlatformCallAttemptTime = Sys_Milliseconds();
       }
@@ -846,7 +849,7 @@ void __cdecl Plat_CreateGameLobbySession(int param_1,sessionParameters *param_2)
                         (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,
                          &s_currentSessionTaskParams);
       if (!bVar1) {
-        local_28._0_8_ = ZEXT48((uint)param_1);
+        local_28._0_8_ = ZEXT48((uint)controllerIndex);
         local_28.m_sessionId.Data2 = 0;
         local_28.m_sessionId.Data3 = 0;
         local_28.m_sessionId.Data4[0] = '\0';
@@ -879,7 +882,8 @@ void __cdecl Plat_CreateGameLobbySession(int param_1,sessionParameters *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UpdatePrivatePartySessionData_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl
+UpdatePrivatePartySessionData_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   PrivatePartySessionHSM *this;
@@ -889,14 +893,14 @@ void __cdecl UpdatePrivatePartySessionData_CompletedSuccessfully(SessionTaskResp
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x175,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x176,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -924,7 +928,7 @@ void __cdecl UpdatePrivatePartySessionData_CompletedSuccessfully(SessionTaskResp
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UpdatePrivatePartySessionData_Failed(SessionTaskResponseData *param_1)
+void __cdecl UpdatePrivatePartySessionData_Failed(SessionTaskResponseData *failureData)
 
 {
   PrivatePartySessionHSM *this;
@@ -934,7 +938,7 @@ void __cdecl UpdatePrivatePartySessionData_Failed(SessionTaskResponseData *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x184,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x185,ASSERT_TYPE_ASSERT,
@@ -965,23 +969,24 @@ void __cdecl UpdatePrivatePartySessionData_Failed(SessionTaskResponseData *param
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_UpdatePrivatePartySessionData(int param_1,sessionParameters *param_2)
+void __cdecl
+Plat_UpdatePrivatePartySessionData(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        400,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
     if (bVar1) {
       if ((uint)s_currentSessionTaskParams.m_controllerIndex < 8) {
                     /* WARNING: Subroutine does not return */
@@ -992,7 +997,7 @@ void __cdecl Plat_UpdatePrivatePartySessionData(int param_1,sessionParameters *p
       s_currentSessionTaskParams.m_successCallback =
            UpdatePrivatePartySessionData_CompletedSuccessfully;
       s_currentSessionTaskParams.m_failedCallback = UpdatePrivatePartySessionData_Failed;
-      local_28._0_8_ = ZEXT48((uint)param_1);
+      local_28._0_8_ = ZEXT48((uint)controllerIndex);
       local_28.m_sessionId.Data2 = 0;
       local_28.m_sessionId.Data3 = 0;
       local_28.m_sessionId.Data4[0] = '\0';
@@ -1001,8 +1006,8 @@ void __cdecl Plat_UpdatePrivatePartySessionData(int param_1,sessionParameters *p
       local_28.m_sessionId.Data4[3] = '\0';
       uStack_34 = uStack_34 & 0xffffff00;
       local_28._16_8_ = (ulonglong)uStack_34 << 0x20;
-      s_currentSessionTaskParams.m_controllerIndex = param_1;
-      s_currentSessionTaskParams.m_sessionParams = param_2;
+      s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+      s_currentSessionTaskParams.m_sessionParams = sessionParams;
       UpdatePrivatePartySessionData_CompletedSuccessfully(&local_28);
       return;
     }
@@ -1026,7 +1031,7 @@ void __cdecl Plat_UpdatePrivatePartySessionData(int param_1,sessionParameters *p
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UpdateGameLobbySessionData_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl UpdateGameLobbySessionData_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   GameLobbySessionHSM *this;
@@ -1036,14 +1041,14 @@ void __cdecl UpdateGameLobbySessionData_CompletedSuccessfully(SessionTaskRespons
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x1ad,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x1ae,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -1071,7 +1076,7 @@ void __cdecl UpdateGameLobbySessionData_CompletedSuccessfully(SessionTaskRespons
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UpdateGameLobbySessionData_Failed(SessionTaskResponseData *param_1)
+void __cdecl UpdateGameLobbySessionData_Failed(SessionTaskResponseData *failureData)
 
 {
   GameLobbySessionHSM *this;
@@ -1081,7 +1086,7 @@ void __cdecl UpdateGameLobbySessionData_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x1bc,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x1bd,ASSERT_TYPE_ASSERT,
@@ -1112,23 +1117,23 @@ void __cdecl UpdateGameLobbySessionData_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_UpdateGameLobbySessionData(int param_1,sessionParameters *param_2)
+void __cdecl Plat_UpdateGameLobbySessionData(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x1c8,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
     if (bVar1) {
       if ((uint)s_currentSessionTaskParams.m_controllerIndex < 8) {
                     /* WARNING: Subroutine does not return */
@@ -1139,7 +1144,7 @@ void __cdecl Plat_UpdateGameLobbySessionData(int param_1,sessionParameters *para
       s_currentSessionTaskParams.m_successCallback =
            UpdateGameLobbySessionData_CompletedSuccessfully;
       s_currentSessionTaskParams.m_failedCallback = UpdateGameLobbySessionData_Failed;
-      local_28._0_8_ = ZEXT48((uint)param_1);
+      local_28._0_8_ = ZEXT48((uint)controllerIndex);
       local_28.m_sessionId.Data2 = 0;
       local_28.m_sessionId.Data3 = 0;
       local_28.m_sessionId.Data4[0] = '\0';
@@ -1148,8 +1153,8 @@ void __cdecl Plat_UpdateGameLobbySessionData(int param_1,sessionParameters *para
       local_28.m_sessionId.Data4[3] = '\0';
       uStack_34 = uStack_34 & 0xffffff00;
       local_28._16_8_ = (ulonglong)uStack_34 << 0x20;
-      s_currentSessionTaskParams.m_controllerIndex = param_1;
-      s_currentSessionTaskParams.m_sessionParams = param_2;
+      s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+      s_currentSessionTaskParams.m_sessionParams = sessionParams;
       UpdateGameLobbySessionData_CompletedSuccessfully(&local_28);
       return;
     }
@@ -1168,7 +1173,8 @@ void __cdecl Plat_UpdateGameLobbySessionData(int param_1,sessionParameters *para
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_UpdatePrivatePartySessionInfo(int param_1,sessionParameters *param_2)
+void __cdecl
+Plat_UpdatePrivatePartySessionInfo(int controllerIndex,sessionParameters *sessionParams)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1184,7 +1190,7 @@ void __cdecl Plat_UpdatePrivatePartySessionInfo(int param_1,sessionParameters *p
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_UpdateGameLobbySessionInfo(int param_1,sessionParameters *param_2)
+void __cdecl Plat_UpdateGameLobbySessionInfo(int controllerIndex,sessionParameters *sessionParams)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1205,7 +1211,7 @@ void __cdecl Plat_UpdateGameLobbySessionInfo(int param_1,sessionParameters *para
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LeavePrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl LeavePrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   PrivatePartySessionHSM *this;
@@ -1215,14 +1221,14 @@ void __cdecl LeavePrivatePartySession_CompletedSuccessfully(SessionTaskResponseD
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x1f2,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        499,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -1250,7 +1256,7 @@ void __cdecl LeavePrivatePartySession_CompletedSuccessfully(SessionTaskResponseD
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LeavePrivatePartySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl LeavePrivatePartySession_Failed(SessionTaskResponseData *failureData)
 
 {
   PrivatePartySessionHSM *this;
@@ -1260,7 +1266,7 @@ void __cdecl LeavePrivatePartySession_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x201,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x202,ASSERT_TYPE_ASSERT,
@@ -1292,14 +1298,14 @@ void __cdecl LeavePrivatePartySession_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_LeavePrivatePartySession(int param_1)
+void __cdecl Plat_LeavePrivatePartySession(int controllerIndex)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x20d,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1312,15 +1318,16 @@ void __cdecl Plat_LeavePrivatePartySession(int param_1)
   }
   s_currentSessionTaskParams.m_successCallback = LeavePrivatePartySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = LeavePrivatePartySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  bVar1 = Live_IsSignedIn(param_1);
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if ((!bVar1) ||
      (bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY), !bVar1)) {
+                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY),
+     !bVar1)) {
     uStack_34 = uStack_34 & 0xffffff00;
     Com_PrintWarning(0x19,"Plat_LeavePrivatePartySession called without a valid session to leave\n")
     ;
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -1340,7 +1347,7 @@ void __cdecl Plat_LeavePrivatePartySession(int param_1)
   if (bVar1) {
     return;
   }
-  local_28._0_8_ = ZEXT48((uint)param_1);
+  local_28._0_8_ = ZEXT48((uint)controllerIndex);
   local_28.m_sessionId.Data2 = 0;
   local_28.m_sessionId.Data3 = 0;
   local_28.m_sessionId.Data4[0] = '\0';
@@ -1365,7 +1372,7 @@ void __cdecl Plat_LeavePrivatePartySession(int param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LeaveGameLobbySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl LeaveGameLobbySession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   GameLobbySessionHSM *this;
@@ -1375,14 +1382,14 @@ void __cdecl LeaveGameLobbySession_CompletedSuccessfully(SessionTaskResponseData
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x22e,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x22f,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -1410,7 +1417,7 @@ void __cdecl LeaveGameLobbySession_CompletedSuccessfully(SessionTaskResponseData
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LeaveGameLobbySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl LeaveGameLobbySession_Failed(SessionTaskResponseData *failureData)
 
 {
   GameLobbySessionHSM *this;
@@ -1420,7 +1427,7 @@ void __cdecl LeaveGameLobbySession_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x23d,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x23e,ASSERT_TYPE_ASSERT,
@@ -1452,14 +1459,14 @@ void __cdecl LeaveGameLobbySession_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_LeaveGameLobbySession(int param_1,sessionParameters *param_2)
+void __cdecl Plat_LeaveGameLobbySession(int controllerIndex,sessionParameters *params)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x249,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1472,17 +1479,18 @@ void __cdecl Plat_LeaveGameLobbySession(int param_1,sessionParameters *param_2)
   }
   s_currentSessionTaskParams.m_successCallback = LeaveGameLobbySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = LeaveGameLobbySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  bVar1 = Live_IsSignedIn(param_1);
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if ((((!bVar1) ||
        (bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                          (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,GAME), !bVar1))
-      || (bVar1 = Live_IsSignedIn(param_1), !bVar1)) ||
+                          (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,GAME),
+       !bVar1)) || (bVar1 = Live_IsSignedIn(controllerIndex), !bVar1)) ||
      (bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY), !bVar1)) {
+                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY),
+     !bVar1)) {
     uStack_34 = uStack_34 & 0xffffff00;
     Com_PrintWarning(0x19,"Plat_LeaveGameLobbySession called without a valid session to leave\n");
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -1502,7 +1510,7 @@ void __cdecl Plat_LeaveGameLobbySession(int param_1,sessionParameters *param_2)
   if (bVar1) {
     return;
   }
-  local_28._0_8_ = ZEXT48((uint)param_1);
+  local_28._0_8_ = ZEXT48((uint)controllerIndex);
   local_28.m_sessionId.Data2 = 0;
   local_28.m_sessionId.Data3 = 0;
   local_28.m_sessionId.Data4[0] = '\0';
@@ -1527,7 +1535,7 @@ void __cdecl Plat_LeaveGameLobbySession(int param_1,sessionParameters *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl JoinPrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl JoinPrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   PrivatePartySessionHSM *this;
@@ -1537,14 +1545,14 @@ void __cdecl JoinPrivatePartySession_CompletedSuccessfully(SessionTaskResponseDa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x26b,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x26c,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -1572,7 +1580,7 @@ void __cdecl JoinPrivatePartySession_CompletedSuccessfully(SessionTaskResponseDa
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl JoinPrivatePartySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl JoinPrivatePartySession_Failed(SessionTaskResponseData *failureData)
 
 {
   PrivatePartySessionHSM *this;
@@ -1582,7 +1590,7 @@ void __cdecl JoinPrivatePartySession_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x27a,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x27b,ASSERT_TYPE_ASSERT,
@@ -1616,14 +1624,14 @@ void __cdecl JoinPrivatePartySession_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_JoinPrivatePartySession(int param_1,sessionParameters *param_2)
+void __cdecl Plat_JoinPrivatePartySession(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x286,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1634,10 +1642,10 @@ void __cdecl Plat_JoinPrivatePartySession(int param_1,sessionParameters *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x287,ASSERT_TYPE_ASSERT,"(!s_currentSessionTaskParams.IsInUse())","%s");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
@@ -1646,10 +1654,10 @@ void __cdecl Plat_JoinPrivatePartySession(int param_1,sessionParameters *param_2
                          "%s");
     }
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,GAME);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,GAME);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
@@ -1658,7 +1666,7 @@ void __cdecl Plat_JoinPrivatePartySession(int param_1,sessionParameters *param_2
                          "%s");
     }
   }
-  bVar1 = XUID::IsValid(&param_2->m_hostXUID);
+  bVar1 = XUID::IsValid(&sessionParams->m_hostXUID);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
@@ -1666,8 +1674,8 @@ void __cdecl Plat_JoinPrivatePartySession(int param_1,sessionParameters *param_2
   }
   s_currentSessionTaskParams.m_successCallback = JoinPrivatePartySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = JoinPrivatePartySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  s_currentSessionTaskParams.m_sessionParams = param_2;
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  s_currentSessionTaskParams.m_sessionParams = sessionParams;
   if (s_numTasksAttempted == 0) {
     s_lastPlatformCallAttemptTime = Sys_Milliseconds();
   }
@@ -1684,7 +1692,7 @@ void __cdecl Plat_JoinPrivatePartySession(int param_1,sessionParameters *param_2
                        s_platformInviteJoinAcceptData.m_sessionJoinProtocolArgs);
   }
   if (bVar1 == false) {
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -1710,7 +1718,7 @@ void __cdecl Plat_JoinPrivatePartySession(int param_1,sessionParameters *param_2
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl JoinGameLobbySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl JoinGameLobbySession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   GameLobbySessionHSM *this;
@@ -1720,14 +1728,14 @@ void __cdecl JoinGameLobbySession_CompletedSuccessfully(SessionTaskResponseData 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2ac,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2ad,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -1755,7 +1763,7 @@ void __cdecl JoinGameLobbySession_CompletedSuccessfully(SessionTaskResponseData 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl JoinGameLobbySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl JoinGameLobbySession_Failed(SessionTaskResponseData *failureData)
 
 {
   GameLobbySessionHSM *this;
@@ -1765,7 +1773,7 @@ void __cdecl JoinGameLobbySession_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        699,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        700,ASSERT_TYPE_ASSERT,
@@ -1798,14 +1806,14 @@ void __cdecl JoinGameLobbySession_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_JoinGameLobbySession(int param_1,sessionParameters *param_2)
+void __cdecl Plat_JoinGameLobbySession(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
   uint uStack_34;
   SessionTaskResponseData local_28;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2c7,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1818,8 +1826,8 @@ void __cdecl Plat_JoinGameLobbySession(int param_1,sessionParameters *param_2)
   }
   s_currentSessionTaskParams.m_successCallback = JoinGameLobbySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = JoinGameLobbySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  s_currentSessionTaskParams.m_sessionParams = param_2;
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  s_currentSessionTaskParams.m_sessionParams = sessionParams;
   if (s_numTasksAttempted == 0) {
     s_lastPlatformCallAttemptTime = Sys_Milliseconds();
   }
@@ -1827,7 +1835,7 @@ void __cdecl Plat_JoinGameLobbySession(int param_1,sessionParameters *param_2)
   bVar1 = Xb3MultiplayerManager::JoinGameLobbySession
                     (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,&s_currentSessionTaskParams);
   if (!bVar1) {
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -1854,7 +1862,7 @@ void __cdecl Plat_JoinGameLobbySession(int param_1,sessionParameters *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-FollowPrivatePartyHostToGameLobby_CompletedSuccessfully(SessionTaskResponseData *param_1)
+FollowPrivatePartyHostToGameLobby_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   GameLobbySessionHSM *this;
@@ -1864,14 +1872,14 @@ FollowPrivatePartyHostToGameLobby_CompletedSuccessfully(SessionTaskResponseData 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2dd,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2de,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -1899,7 +1907,7 @@ FollowPrivatePartyHostToGameLobby_CompletedSuccessfully(SessionTaskResponseData 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FollowPrivatePartyHostToGameLobby_Failed(SessionTaskResponseData *param_1)
+void __cdecl FollowPrivatePartyHostToGameLobby_Failed(SessionTaskResponseData *failureData)
 
 {
   GameLobbySessionHSM *this;
@@ -1909,7 +1917,7 @@ void __cdecl FollowPrivatePartyHostToGameLobby_Failed(SessionTaskResponseData *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2ec,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2ed,ASSERT_TYPE_ASSERT,
@@ -1942,7 +1950,7 @@ void __cdecl FollowPrivatePartyHostToGameLobby_Failed(SessionTaskResponseData *p
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameters *param_2)
+void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int controllerIndex,sessionParameters *params)
 
 {
   undefined4 uVar1;
@@ -1956,7 +1964,7 @@ void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameter
   SessionTaskResponseData local_28;
   undefined4 uVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x2f8,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1970,22 +1978,22 @@ void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameter
   s_currentSessionTaskParams.m_successCallback =
        FollowPrivatePartyHostToGameLobby_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = FollowPrivatePartyHostToGameLobby_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  s_currentSessionTaskParams.m_sessionParams = param_2;
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  s_currentSessionTaskParams.m_sessionParams = params;
   if (s_numTasksAttempted == 0) {
     s_lastPlatformCallAttemptTime = Sys_Milliseconds();
   }
   s_numTasksAttempted = s_numTasksAttempted + 1;
-  bVar6 = Live_IsSignedIn(param_1);
+  bVar6 = Live_IsSignedIn(controllerIndex);
   if (bVar6) {
     bVar6 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,GAME);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,GAME);
     if (bVar6) {
-      uVar1 = (param_2->xb3SessionId).Data1;
-      uVar2 = (param_2->xb3SessionId).Data2;
-      uVar4 = (param_2->xb3SessionId).Data3;
+      uVar1 = (params->xb3SessionId).Data1;
+      uVar2 = (params->xb3SessionId).Data2;
+      uVar4 = (params->xb3SessionId).Data3;
       uVar3 = CONCAT22(uVar4,uVar2);
-      uVar5 = *(undefined8 *)(param_2->xb3SessionId).Data4;
+      uVar5 = *(undefined8 *)(params->xb3SessionId).Data4;
       local_48.Data4._0_4_ = SUB84(uVar5,0);
       local_48.Data4._4_4_ = SUB84((ulonglong)uVar5 >> 0x20,0);
       local_48.Data1 = uVar1;
@@ -2004,7 +2012,7 @@ void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameter
         local_48.Data4[1] = '\0';
         local_48.Data4[2] = '\0';
         local_48.Data4[3] = '\0';
-        local_28._0_8_ = ZEXT48((uint)param_1);
+        local_28._0_8_ = ZEXT48((uint)controllerIndex);
         local_28.m_sessionId.Data2 = 0;
         local_28.m_sessionId.Data3 = 0;
         local_28.m_sessionId.Data4[0] = '\0';
@@ -2013,7 +2021,7 @@ void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameter
         local_28.m_sessionId.Data4[3] = '\0';
         uStack_34 = uStack_34 & 0xffffff00;
         local_28._16_8_ = (ulonglong)uStack_34 << 0x20;
-        local_48.Data1 = param_1;
+        local_48.Data1 = controllerIndex;
         FollowPrivatePartyHostToGameLobby_CompletedSuccessfully(&local_28);
         return;
       }
@@ -2033,7 +2041,7 @@ void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameter
     local_48.Data4[1] = '\0';
     local_48.Data4[2] = '\0';
     local_48.Data4[3] = '\0';
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -2042,7 +2050,7 @@ void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameter
     local_28.m_sessionId.Data4[3] = '\0';
     uStack_34 = uStack_34 & 0xffffff00;
     local_28._16_8_ = (ulonglong)uStack_34 << 0x20;
-    local_48.Data1 = param_1;
+    local_48.Data1 = controllerIndex;
     FollowPrivatePartyHostToGameLobby_Failed(&local_28);
   }
   return;
@@ -2062,7 +2070,7 @@ void __cdecl Plat_FollowPrivatePartyHostToGameLobby(int param_1,sessionParameter
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-AddSplitscreenUserToPrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+AddSplitscreenUserToPrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   PrivatePartySessionHSM *this;
@@ -2080,14 +2088,14 @@ AddSplitscreenUserToPrivatePartySession_CompletedSuccessfully(SessionTaskRespons
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x319,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x31a,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -2115,7 +2123,7 @@ AddSplitscreenUserToPrivatePartySession_CompletedSuccessfully(SessionTaskRespons
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AddSplitscreenUserToPrivatePartySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl AddSplitscreenUserToPrivatePartySession_Failed(SessionTaskResponseData *failureData)
 
 {
   PrivatePartySessionHSM *this;
@@ -2125,7 +2133,7 @@ void __cdecl AddSplitscreenUserToPrivatePartySession_Failed(SessionTaskResponseD
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x328,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x329,ASSERT_TYPE_ASSERT,
@@ -2158,7 +2166,8 @@ void __cdecl AddSplitscreenUserToPrivatePartySession_Failed(SessionTaskResponseD
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_AddSplitscreenUserToPrivatePartySession(int param_1,sessionParameters *param_2)
+void __cdecl
+Plat_AddSplitscreenUserToPrivatePartySession(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
@@ -2170,16 +2179,16 @@ void __cdecl Plat_AddSplitscreenUserToPrivatePartySession(int param_1,sessionPar
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x334,ASSERT_TYPE_ASSERT,"(!s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x335,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
@@ -2191,8 +2200,8 @@ void __cdecl Plat_AddSplitscreenUserToPrivatePartySession(int param_1,sessionPar
   s_currentSessionTaskParams.m_successCallback =
        AddSplitscreenUserToPrivatePartySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = AddSplitscreenUserToPrivatePartySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  s_currentSessionTaskParams.m_sessionParams = param_2;
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  s_currentSessionTaskParams.m_sessionParams = sessionParams;
   if (s_numTasksAttempted == 0) {
     s_lastPlatformCallAttemptTime = Sys_Milliseconds();
   }
@@ -2200,7 +2209,7 @@ void __cdecl Plat_AddSplitscreenUserToPrivatePartySession(int param_1,sessionPar
   bVar1 = Xb3MultiplayerManager::AddSplitscreenUserToPrivatePartySession
                     (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,&s_currentSessionTaskParams);
   if (!bVar1) {
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -2221,22 +2230,23 @@ void __cdecl Plat_AddSplitscreenUserToPrivatePartySession(int param_1,sessionPar
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_AddSplitscreenUserToGameLobbySession(int param_1,sessionParameters *param_2)
+void __cdecl
+Plat_AddSplitscreenUserToGameLobbySession(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
   GameLobbySessionHSM *this;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x34b,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,GAME);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,GAME);
     if (bVar1) {
       this = GameLobbySessionHSM::GetInstance();
       GameLobbySessionHSM::AddSplitscreenUserToSession_CompletedSuccessfully(this);
@@ -2262,7 +2272,8 @@ void __cdecl Plat_AddSplitscreenUserToGameLobbySession(int param_1,sessionParame
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-RemoveSplitscreenUserFromPrivatePartySession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+RemoveSplitscreenUserFromPrivatePartySession_CompletedSuccessfully
+          (SessionTaskResponseData *successData)
 
 {
   PrivatePartySessionHSM *this;
@@ -2272,14 +2283,14 @@ RemoveSplitscreenUserFromPrivatePartySession_CompletedSuccessfully(SessionTaskRe
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x354,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x355,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -2307,7 +2318,8 @@ RemoveSplitscreenUserFromPrivatePartySession_CompletedSuccessfully(SessionTaskRe
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl RemoveSplitscreenUserFromPrivatePartySession_Failed(SessionTaskResponseData *param_1)
+void __cdecl
+RemoveSplitscreenUserFromPrivatePartySession_Failed(SessionTaskResponseData *failureData)
 
 {
   PrivatePartySessionHSM *this;
@@ -2317,7 +2329,7 @@ void __cdecl RemoveSplitscreenUserFromPrivatePartySession_Failed(SessionTaskResp
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x363,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x364,ASSERT_TYPE_ASSERT,
@@ -2351,7 +2363,8 @@ void __cdecl RemoveSplitscreenUserFromPrivatePartySession_Failed(SessionTaskResp
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Plat_RemoveSplitscreenUserFromPrivatePartySession(int param_1,sessionParameters *param_2)
+Plat_RemoveSplitscreenUserFromPrivatePartySession
+          (int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
@@ -2363,7 +2376,7 @@ Plat_RemoveSplitscreenUserFromPrivatePartySession(int param_1,sessionParameters 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x36f,ASSERT_TYPE_ASSERT,"(!s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x370,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2372,13 +2385,14 @@ Plat_RemoveSplitscreenUserFromPrivatePartySession(int param_1,sessionParameters 
   s_currentSessionTaskParams.m_successCallback =
        RemoveSplitscreenUserFromPrivatePartySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = RemoveSplitscreenUserFromPrivatePartySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  s_currentSessionTaskParams.m_sessionParams = param_2;
-  bVar1 = Live_IsSignedIn(param_1);
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  s_currentSessionTaskParams.m_sessionParams = sessionParams;
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if ((!bVar1) ||
      (bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY), !bVar1)) {
-    local_28._0_8_ = ZEXT48((uint)param_1);
+                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY),
+     !bVar1)) {
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -2399,7 +2413,7 @@ Plat_RemoveSplitscreenUserFromPrivatePartySession(int param_1,sessionParameters 
   if (bVar1) {
     return;
   }
-  local_28._0_8_ = ZEXT48((uint)param_1);
+  local_28._0_8_ = ZEXT48((uint)controllerIndex);
   local_28.m_sessionId.Data2 = 0;
   local_28.m_sessionId.Data3 = 0;
   local_28.m_sessionId.Data4[0] = '\0';
@@ -2420,7 +2434,8 @@ Plat_RemoveSplitscreenUserFromPrivatePartySession(int param_1,sessionParameters 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_RemoveSplitscreenUserFromGameLobbySession(int param_1,sessionParameters *param_2)
+void __cdecl
+Plat_RemoveSplitscreenUserFromGameLobbySession(int controllerIndex,sessionParameters *sessionParams)
 
 {
   bool bVar1;
@@ -2431,16 +2446,16 @@ void __cdecl Plat_RemoveSplitscreenUserFromGameLobbySession(int param_1,sessionP
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x390,ASSERT_TYPE_ASSERT,"(!s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x391,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
     bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,GAME);
+                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,GAME);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
@@ -2466,7 +2481,7 @@ void __cdecl Plat_RemoveSplitscreenUserFromGameLobbySession(int param_1,sessionP
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CleanupSession_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl CleanupSession_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   PrivatePartySessionHSM *this;
@@ -2476,14 +2491,14 @@ void __cdecl CleanupSession_CompletedSuccessfully(SessionTaskResponseData *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x39a,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != successData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x39b,ASSERT_TYPE_ASSERT,
                        "(s_currentSessionTaskParams.m_controllerIndex == successData.m_controllerIndex)"
                        ,"%s");
   }
-  if (param_1->m_shouldBeConsideredForThrottle != false) {
+  if (successData->m_shouldBeConsideredForThrottle != false) {
     s_platformCallFailureCount = 0;
   }
   s_currentSessionTaskParams.m_controllerIndex = -1;
@@ -2511,7 +2526,7 @@ void __cdecl CleanupSession_CompletedSuccessfully(SessionTaskResponseData *param
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CleanupSession_Failed(SessionTaskResponseData *param_1)
+void __cdecl CleanupSession_Failed(SessionTaskResponseData *failureData)
 
 {
   PrivatePartySessionHSM *this;
@@ -2521,7 +2536,7 @@ void __cdecl CleanupSession_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x3a9,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x3aa,ASSERT_TYPE_ASSERT,
@@ -2553,7 +2568,7 @@ void __cdecl CleanupSession_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_CleanupSessions(int param_1)
+void __cdecl Plat_CleanupSessions(int controllerIndex)
 
 {
   bool bVar1;
@@ -2565,7 +2580,7 @@ void __cdecl Plat_CleanupSessions(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x3b5,ASSERT_TYPE_ASSERT,"(!s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x3b6,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2578,11 +2593,12 @@ void __cdecl Plat_CleanupSessions(int param_1)
   }
   s_currentSessionTaskParams.m_successCallback = LeavePrivatePartySession_CompletedSuccessfully;
   s_currentSessionTaskParams.m_failedCallback = LeavePrivatePartySession_Failed;
-  s_currentSessionTaskParams.m_controllerIndex = param_1;
-  bVar1 = Live_IsSignedIn(param_1);
+  s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if ((bVar1) &&
      (bVar1 = Xb3MultiplayerManager::IsLocalPlayerInSession
-                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,LOBBY), bVar1)) {
+                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,LOBBY),
+     bVar1)) {
     if (s_numTasksAttempted == 0) {
       s_lastPlatformCallAttemptTime = Sys_Milliseconds();
     }
@@ -2593,7 +2609,7 @@ void __cdecl Plat_CleanupSessions(int param_1)
     if (bVar1) {
       return;
     }
-    local_28._0_8_ = ZEXT48((uint)param_1);
+    local_28._0_8_ = ZEXT48((uint)controllerIndex);
     local_28.m_sessionId.Data2 = 0;
     local_28.m_sessionId.Data3 = 0;
     local_28.m_sessionId.Data4[0] = '\0';
@@ -2607,7 +2623,7 @@ void __cdecl Plat_CleanupSessions(int param_1)
   }
   uStack_34 = uStack_34 & 0xffffff00;
   Com_PrintWarning(0x19,"Plat_LeavePrivatePartySession called without a valid session to leave\n");
-  local_28._0_8_ = ZEXT48((uint)param_1);
+  local_28._0_8_ = ZEXT48((uint)controllerIndex);
   local_28.m_sessionId.Data2 = 0;
   local_28.m_sessionId.Data3 = 0;
   local_28.m_sessionId.Data4[0] = '\0';
@@ -2643,19 +2659,19 @@ User * __cdecl Plat_GetFirstUserInGraveyard(void)
 
 // 141482C00  Plat_IsUserInGraveyard  (sessions/platformsessions_xb3.cpp:996)
 
-bool __cdecl Plat_IsUserInGraveyard(User *param_1)
+bool __cdecl Plat_IsUserInGraveyard(User *user)
 
 {
   User **ppUVar1;
   
-  if (param_1 == (User *)0x0) {
+  if (user == (User *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x3e5,ASSERT_TYPE_ASSERT,"(user)","%s");
   }
   ppUVar1 = s_usersInGraveyard;
   do {
-    if (*ppUVar1 == param_1) {
+    if (*ppUVar1 == user) {
       return true;
     }
     ppUVar1 = ppUVar1 + 1;
@@ -2690,7 +2706,7 @@ bool __cdecl Plat_IsGraveyardEmpty(void)
 
 // 141481920  Plat_AddUserToGraveyard  (sessions/platformsessions_xb3.cpp:1018)
 
-void __cdecl Plat_AddUserToGraveyard(User *param_1)
+void __cdecl Plat_AddUserToGraveyard(User *user)
 
 {
   User **ppUVar1;
@@ -2703,15 +2719,15 @@ void __cdecl Plat_AddUserToGraveyard(User *param_1)
     if (*ppUVar1 == (User *)0x0) {
       if (-1 < iVar3) {
         pUVar2 = s_usersInGraveyard[iVar3];
-        if (param_1 != pUVar2) {
-          if (param_1 != (User *)0x0) {
-            (**(code **)(*(longlong *)param_1 + 8))(param_1);
+        if (user != pUVar2) {
+          if (user != (User *)0x0) {
+            (**(code **)(*(longlong *)user + 8))(user);
             pUVar2 = s_usersInGraveyard[iVar3];
           }
           if (pUVar2 != (User *)0x0) {
             (**(code **)(*(longlong *)pUVar2 + 0x10))();
           }
-          s_usersInGraveyard[iVar3] = param_1;
+          s_usersInGraveyard[iVar3] = user;
         }
         return;
       }
@@ -2738,7 +2754,7 @@ void __cdecl Plat_AddUserToGraveyard(User *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl RemoveFirstUserInGraveyard_CompletedSuccessfully(SessionTaskResponseData *param_1)
+void __cdecl RemoveFirstUserInGraveyard_CompletedSuccessfully(SessionTaskResponseData *successData)
 
 {
   User *pUVar1;
@@ -2752,9 +2768,9 @@ void __cdecl RemoveFirstUserInGraveyard_CompletedSuccessfully(SessionTaskRespons
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x40a,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex == param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex == successData->m_controllerIndex) {
     ppUVar3 = s_usersInGraveyard;
-    if (param_1->m_shouldBeConsideredForThrottle != false) {
+    if (successData->m_shouldBeConsideredForThrottle != false) {
       s_platformCallFailureCount = 0;
     }
     do {
@@ -2797,7 +2813,7 @@ void __cdecl RemoveFirstUserInGraveyard_CompletedSuccessfully(SessionTaskRespons
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl RemoveFirstUserInGraveyard_Failed(SessionTaskResponseData *param_1)
+void __cdecl RemoveFirstUserInGraveyard_Failed(SessionTaskResponseData *failureData)
 
 {
   User *pUVar1;
@@ -2811,7 +2827,7 @@ void __cdecl RemoveFirstUserInGraveyard_Failed(SessionTaskResponseData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x41a,ASSERT_TYPE_ASSERT,"(s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (s_currentSessionTaskParams.m_controllerIndex != param_1->m_controllerIndex) {
+  if (s_currentSessionTaskParams.m_controllerIndex != failureData->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x41b,ASSERT_TYPE_ASSERT,
@@ -2853,7 +2869,7 @@ void __cdecl RemoveFirstUserInGraveyard_Failed(SessionTaskResponseData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Plat_RemoveFirstUserInGraveyardFromSession(int param_1)
+void __cdecl Plat_RemoveFirstUserInGraveyardFromSession(int controllerIndex)
 
 {
   sessionParameters *psVar1;
@@ -2871,7 +2887,7 @@ void __cdecl Plat_RemoveFirstUserInGraveyardFromSession(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x427,ASSERT_TYPE_ASSERT,"(!s_currentSessionTaskParams.IsInUse())","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x428,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2882,7 +2898,7 @@ void __cdecl Plat_RemoveFirstUserInGraveyardFromSession(int param_1)
   ppUVar4 = s_usersInGraveyard;
   do {
     psVar1 = (sessionParameters *)*ppUVar4;
-    s_currentSessionTaskParams.m_controllerIndex = param_1;
+    s_currentSessionTaskParams.m_controllerIndex = controllerIndex;
     if (psVar1 != (sessionParameters *)0x0) {
       (**(code **)(*(longlong *)psVar1 + 8))(psVar1);
       break;
@@ -2919,7 +2935,7 @@ void __cdecl Plat_RemoveFirstUserInGraveyardFromSession(int param_1)
               (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,(sessionTaskParameters *)&local_res8
               );
     if (local_res8 == '\0') {
-      local_28._0_8_ = ZEXT48((uint)param_1);
+      local_28._0_8_ = ZEXT48((uint)controllerIndex);
       local_28.m_sessionId.Data2 = 0;
       local_28.m_sessionId.Data3 = 0;
       local_28.m_sessionId.Data4[0] = '\0';
@@ -2936,7 +2952,7 @@ void __cdecl Plat_RemoveFirstUserInGraveyardFromSession(int param_1)
     uVar2 = uStack_2c >> 8;
   }
   uStack_2c = uVar2 << 8;
-  local_28._0_8_ = ZEXT48((uint)param_1);
+  local_28._0_8_ = ZEXT48((uint)controllerIndex);
   local_28.m_sessionId.Data2 = 0;
   local_28.m_sessionId.Data3 = 0;
   local_28.m_sessionId.Data4[0] = '\0';
@@ -2959,7 +2975,7 @@ void __cdecl Plat_RemoveFirstUserInGraveyardFromSession(int param_1)
 
 void __cdecl
 Plat_SendResponseToDSAfterCreatingPrivatePartySession
-          (int param_1,sessionParameters *param_2,bool param_3,uint param_4)
+          (int controllerIndex,sessionParameters *params,bool isSuccess,uint partyVersionNumber)
 
 {
   _func___cdecl_void_PlatformSessionType__GUID_bool_uint *p_Var1;
@@ -2970,21 +2986,21 @@ Plat_SendResponseToDSAfterCreatingPrivatePartySession
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2->m_createSessionForPartyRequest->m_completeCallback ==
+  if (params->m_createSessionForPartyRequest->m_completeCallback ==
       (_func___cdecl_void_PlatformSessionType__GUID_bool_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x453,ASSERT_TYPE_ASSERT,
                        "(params->m_createSessionForPartyRequest->m_completeCallback)","%s");
   }
-  p_Var1 = param_2->m_createSessionForPartyRequest->m_completeCallback;
+  p_Var1 = params->m_createSessionForPartyRequest->m_completeCallback;
   p_Var2 = Xb3MultiplayerManager::GetCurrentPrivatePartySessionID
                      (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,&local_38);
   local_48.Data1 = p_Var2->Data1;
   local_48.Data2 = p_Var2->Data2;
   local_48.Data3 = p_Var2->Data3;
   local_48.Data4 = *&p_Var2->Data4;
-  (*p_Var1)(PRIVATE_PARTY_SESSION,&local_48,param_3,param_4);
+  (*p_Var1)(PRIVATE_PARTY_SESSION,&local_48,isSuccess,partyVersionNumber);
   return;
 }
 
@@ -2999,7 +3015,7 @@ Plat_SendResponseToDSAfterCreatingPrivatePartySession
 
 void __cdecl
 Plat_SendResponseToDSAfterCreatingGameLobbySession
-          (int param_1,sessionParameters *param_2,bool param_3,uint param_4)
+          (int controllerIndex,sessionParameters *params,bool isSuccess,uint partyVersionNumber)
 
 {
   _func___cdecl_void_PlatformSessionType__GUID_bool_uint *p_Var1;
@@ -3010,15 +3026,15 @@ Plat_SendResponseToDSAfterCreatingGameLobbySession
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2->m_createSessionForPartyRequest->m_completeCallback ==
+  if (params->m_createSessionForPartyRequest->m_completeCallback ==
       (_func___cdecl_void_PlatformSessionType__GUID_bool_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\platformsessions_xb3.cpp",
                        0x45a,ASSERT_TYPE_ASSERT,
                        "(params->m_createSessionForPartyRequest->m_completeCallback)","%s");
   }
-  p_Var1 = param_2->m_createSessionForPartyRequest->m_completeCallback;
-  if (param_3) {
+  p_Var1 = params->m_createSessionForPartyRequest->m_completeCallback;
+  if (isSuccess) {
     p_Var2 = Xb3MultiplayerManager::GetCurrentGameLobbySessionID
                        (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,&local_38);
     local_48.Data1 = p_Var2->Data1;
@@ -3027,7 +3043,7 @@ Plat_SendResponseToDSAfterCreatingGameLobbySession
     local_48.Data4 = *&p_Var2->Data4;
   }
   else {
-    param_3 = false;
+    isSuccess = false;
     local_48.Data1 = 0;
     local_48.Data2 = 0;
     local_48.Data3 = 0;
@@ -3040,7 +3056,7 @@ Plat_SendResponseToDSAfterCreatingGameLobbySession
     local_48.Data4[6] = '\0';
     local_48.Data4[7] = '\0';
   }
-  (*p_Var1)(GAME_LOBBY_SESSION,&local_48,param_3,param_4);
+  (*p_Var1)(GAME_LOBBY_SESSION,&local_48,isSuccess,partyVersionNumber);
   return;
 }
 
@@ -3048,14 +3064,14 @@ Plat_SendResponseToDSAfterCreatingGameLobbySession
 // 141483E10  Plat_SetPlatformInviteJoinAcceptData  (sessions/platformsessions_xb3.cpp:1129)
 // global s_platformInviteJoinAcceptData 14d63e500 HighGlobal PlatformInviteJoinAcceptData (8)
 
-void __cdecl Plat_SetPlatformInviteJoinAcceptData(PlatformInviteJoinAcceptData param_1)
+void __cdecl Plat_SetPlatformInviteJoinAcceptData(PlatformInviteJoinAcceptData joinData)
 
 {
   IProtocolActivatedEventArgs *pIVar1;
   PlatformInviteJoinAcceptData PVar2;
   
                     /* WARNING: Load size is inaccurate */
-  pIVar1 = *param_1.m_sessionJoinProtocolArgs;
+  pIVar1 = *joinData.m_sessionJoinProtocolArgs;
   PVar2.m_sessionJoinProtocolArgs = s_platformInviteJoinAcceptData.m_sessionJoinProtocolArgs;
   if (pIVar1 != s_platformInviteJoinAcceptData.m_sessionJoinProtocolArgs) {
     if (pIVar1 != (IProtocolActivatedEventArgs *)0x0) {
@@ -3068,8 +3084,8 @@ void __cdecl Plat_SetPlatformInviteJoinAcceptData(PlatformInviteJoinAcceptData p
     }
   }
   s_platformInviteJoinAcceptData.m_sessionJoinProtocolArgs = PVar2.m_sessionJoinProtocolArgs;
-  if (*(longlong **)param_1.m_sessionJoinProtocolArgs != (longlong *)0x0) {
-    (**(code **)(**(longlong **)param_1.m_sessionJoinProtocolArgs + 0x10))();
+  if (*(longlong **)joinData.m_sessionJoinProtocolArgs != (longlong *)0x0) {
+    (**(code **)(**(longlong **)joinData.m_sessionJoinProtocolArgs + 0x10))();
   }
   return;
 }
@@ -3123,22 +3139,22 @@ void __cdecl Plat_FirstPartyRemovedSession(void)
 
 // 141480CF0  GetCurrentPrivatePartySessionIdString  (sessions/platformsessions_xb3.cpp:1155)
 
-void __cdecl GetCurrentPrivatePartySessionIdString(int param_1,char *param_2)
+void __cdecl GetCurrentPrivatePartySessionIdString(int controllerIndex,char *sessionIdStringOut)
 
 {
   Xb3MultiplayerManager::GetLobbySessionName
-            (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_2);
+            (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,sessionIdStringOut);
   return;
 }
 
 
 // 141480CE0  GetCurrentGameLobbySessionIdString  (sessions/platformsessions_xb3.cpp:1161)
 
-void __cdecl GetCurrentGameLobbySessionIdString(int param_1,char *param_2)
+void __cdecl GetCurrentGameLobbySessionIdString(int controllerIndex,char *sessionIdStringOut)
 
 {
   Xb3MultiplayerManager::GetGameSessionName
-            (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_2);
+            (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,sessionIdStringOut);
   return;
 }
 
@@ -3149,10 +3165,10 @@ void __cdecl GetCurrentGameLobbySessionIdString(int param_1,char *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ConvertSessionIdInParamsToString(sessionParameters *param_1,char *param_2)
+void __cdecl ConvertSessionIdInParamsToString(sessionParameters *params,char *sessionIdStringOut)
 
 {
-  MPSDIDToString(&param_1->xb3SessionId,param_2);
+  MPSDIDToString(&params->xb3SessionId,sessionIdStringOut);
   return;
 }
 

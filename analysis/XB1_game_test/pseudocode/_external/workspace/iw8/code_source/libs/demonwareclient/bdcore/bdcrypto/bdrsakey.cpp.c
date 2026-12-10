@@ -56,12 +56,12 @@ int __cdecl bdCryptoConfig::getHashSHA1(void)
 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 
-bool __thiscall bdRSAKey::init(bdRSAKey *this,bdRSAKeySize param_1)
+bool __thiscall bdRSAKey::init(bdRSAKey *this,bdRSAKeySize keySize)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
+  uint size;
+  int err;
   int local_res8 [2];
   prng_state local_3558;
   
@@ -72,22 +72,22 @@ bool __thiscall bdRSAKey::init(bdRSAKey *this,bdRSAKeySize param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::init",0x2c,"bdRSAKey: Cannot reinitialize RSA key.");
   }
-  else if ((param_1 - BD_RSA_KEY_SIZE_1024 & 0xfffff3ff) == 0) {
+  else if ((keySize - BD_RSA_KEY_SIZE_1024 & 0xfffff3ff) == 0) {
     local_res8[0] = -1;
     bVar1 = getStatePRNG(this,&local_3558,local_res8);
     if (!bVar1) {
       return false;
     }
-    uVar2 = (int)(param_1 + ((int)param_1 >> 0x1f & 7U)) >> 3;
-    iVar3 = rsa_make_key(&local_3558,local_res8[0],uVar2,0x10001,&this->m_key);
-    if (iVar3 != 0) {
-      error_to_string(iVar3);
+    size = (int)(keySize + ((int)keySize >> 0x1f & 7U)) >> 3;
+    err = rsa_make_key(&local_3558,local_res8[0],size,0x10001,&this->m_key);
+    if (err != 0) {
+      error_to_string(err);
       bdLogMessage(BD_LOG_ERROR,"err/","bdRSAKey",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                    ,"bdRSAKey::init",0x3d,"bdRSAKey: Unable to create RSA private key %s.");
       return false;
     }
-    this->m_keySize = uVar2;
+    this->m_keySize = size;
     this->m_status = BD_RSA_KEY_INITIALIZED;
     return true;
   }
@@ -183,45 +183,45 @@ int __cdecl bdCryptoConfig::getHashTIGER192(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRSAKey::import(bdRSAKey *this,char *param_1)
+bool __thiscall bdRSAKey::import(bdRSAKey *this,char *keyBase64)
 
 {
   uint uVar1;
+  int err;
   int iVar2;
-  int iVar3;
-  void *pvVar4;
+  void *pvVar3;
   undefined1 auStackY_988 [32];
   uchar local_948 [2352];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_988;
   memset(local_948,0,0x92c);
-  pvVar4 = memchr(param_1,0,0xc3d);
+  pvVar3 = memchr(keyBase64,0,0xc3d);
   uVar1 = 0xc3d;
-  if (pvVar4 != (void *)0x0) {
-    uVar1 = (int)pvVar4 - (int)param_1;
+  if (pvVar3 != (void *)0x0) {
+    uVar1 = (int)pvVar3 - (int)keyBase64;
   }
-  uVar1 = bdBase64::decode(param_1,uVar1,(schar *)local_948,0x92c);
-  iVar2 = rsa_import(local_948,uVar1,&this->m_key);
-  if (iVar2 != 0) {
-    error_to_string(iVar2);
+  uVar1 = bdBase64::decode(keyBase64,uVar1,(schar *)local_948,0x92c);
+  err = rsa_import(local_948,uVar1,&this->m_key);
+  if (err != 0) {
+    error_to_string(err);
     bdLogMessage(BD_LOG_ERROR,"err/","bdRSAKey",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::import",0x5f,"bdRSAKey: RSA Import Error[%s]");
   }
   else {
-    iVar3 = (*ltc_mp.count_bits)((this->m_key).N);
+    iVar2 = (*ltc_mp.count_bits)((this->m_key).N);
     this->m_status = BD_RSA_KEY_INITIALIZED;
-    this->m_keySize = (int)(iVar3 + (iVar3 >> 0x1f & 7U)) >> 3;
+    this->m_keySize = (int)(iVar2 + (iVar2 >> 0x1f & 7U)) >> 3;
   }
-  return iVar2 == 0;
+  return err == 0;
 }
 
 
 // 143596730  importKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdrsakey.cpp:103)
 // global ltc_mp 156674688 HighGlobal _func___cdecl_int_void_ptr * (8)
 
-bool __thiscall bdRSAKey::importKey(bdRSAKey *this,uchar *param_1,ulong param_2)
+bool __thiscall bdRSAKey::importKey(bdRSAKey *this,uchar *key,ulong keySize)
 
 {
   int iVar1;
@@ -233,7 +233,7 @@ bool __thiscall bdRSAKey::importKey(bdRSAKey *this,uchar *param_1,ulong param_2)
                  "bdRSAKey: Importing into already initialized public key.");
     return false;
   }
-  iVar1 = rsa_import(param_1,param_2,&this->m_key);
+  iVar1 = rsa_import(key,keySize,&this->m_key);
   if (iVar1 == 0) {
     iVar1 = (*ltc_mp.count_bits)((this->m_key).N);
     this->m_status = BD_RSA_KEY_INITIALIZED;
@@ -250,10 +250,10 @@ bool __thiscall bdRSAKey::importKey(bdRSAKey *this,uchar *param_1,ulong param_2)
 
 // 143595960  exportKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdrsakey.cpp:132)
 
-bool __thiscall bdRSAKey::exportKey(bdRSAKey *this,uchar *param_1,ulong *param_2)
+bool __thiscall bdRSAKey::exportKey(bdRSAKey *this,uchar *key,ulong *keySize)
 
 {
-  int iVar1;
+  int err;
   
   if (this->m_status != BD_RSA_KEY_INITIALIZED) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdRSAKey",
@@ -262,9 +262,9 @@ bool __thiscall bdRSAKey::exportKey(bdRSAKey *this,uchar *param_1,ulong *param_2
                 );
     return false;
   }
-  iVar1 = rsa_export(param_1,param_2,0,&this->m_key);
-  if (iVar1 != 0) {
-    error_to_string(iVar1);
+  err = rsa_export(key,keySize,0,&this->m_key);
+  if (err != 0) {
+    error_to_string(err);
     bdLogMessage(BD_LOG_ERROR,"err/","bdRSAKey",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::exportKey",0x8d,"bdRSAKey: RSA export Error[%s]");
@@ -288,8 +288,9 @@ uint __thiscall bdRSAKey::getKeySize(bdRSAKey *this)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 
 bool __thiscall
-bdRSAKey::encrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ulong *param_4,
-                 bdHashAlgorithms param_5,uchar *param_6,uint param_7)
+bdRSAKey::encrypt(bdRSAKey *this,uchar *plainText,ulong *plainTextSize,uchar *cypherText,
+                 ulong *cypherTextSize,bdHashAlgorithms mgf1Algorithm,uchar *oaepLabel,
+                 uint oaepLabelLength)
 
 {
   bdHashAlgorithms bVar1;
@@ -299,18 +300,18 @@ bdRSAKey::encrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ul
   
   local_3578.ready = 0x55e2;
   local_3578._13642_6_ = 0x14359;
-  bdHandleAssert(param_1 != (uchar *)0x0,"(plainText != BD_NULL)",
+  bdHandleAssert(plainText != (uchar *)0x0,"(plainText != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::encrypt",0xa9,"bdRSAKey: plainTextbuffer cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(cypherText != BD_NULL)",
+  bdHandleAssert(cypherText != (uchar *)0x0,"(cypherText != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::encrypt",0xaa,"bdRSAKey: cypherText buffer cannot be NULL");
-  bVar1 = param_5;
-  bdHandleAssert((param_5 & ~BD_HASH_SHA1) == BD_HASH_SHA256,
+  bVar1 = mgf1Algorithm;
+  bdHandleAssert((mgf1Algorithm & ~BD_HASH_SHA1) == BD_HASH_SHA256,
                  "(mgf1Algorithm == BD_HASH_SHA1 || mgf1Algorithm == BD_HASH_SHA256)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::encrypt",0xac,"bdRSAKey: Invalid MGF1 Hash algorithm");
-  if (((param_1 == (uchar *)0x0) || (param_3 == (uchar *)0x0)) ||
+  if (((plainText == (uchar *)0x0) || (cypherText == (uchar *)0x0)) ||
      ((bVar1 & ~BD_HASH_SHA1) != BD_HASH_SHA256)) {
     bVar2 = false;
   }
@@ -324,15 +325,15 @@ bdRSAKey::encrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ul
     bVar2 = true;
     iVar3 = this->m_keySize << 3;
     if (iVar3 == 0x400) {
-      if (*param_2 < 0x57) goto LAB_14359578e;
+      if (*plainTextSize < 0x57) goto LAB_14359578e;
     }
     else if (iVar3 == 0x800) {
-      if (*param_2 < 0xd7) goto LAB_14359578e;
+      if (*plainTextSize < 0xd7) goto LAB_14359578e;
     }
     else if (iVar3 == 0xc00) {
-      if (*param_2 < 0x157) goto LAB_14359578e;
+      if (*plainTextSize < 0x157) goto LAB_14359578e;
     }
-    else if ((iVar3 != 0x1000) || (*param_2 < 0x1d7)) goto LAB_14359578e;
+    else if ((iVar3 != 0x1000) || (*plainTextSize < 0x1d7)) goto LAB_14359578e;
     bdLogMessage(BD_LOG_WARNING,"warn/","bdRSAKey",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::encrypt",0xbb,
@@ -349,10 +350,10 @@ LAB_14359578e:
   else {
     iVar3 = -1;
   }
-  param_5 = ~BD_HASH_SHA256;
-  if ((bVar2) && (bVar2 = getStatePRNG(this,&local_3578,(int *)&param_5), bVar2)) {
-    iVar3 = rsa_encrypt_key_ex(param_1,*param_2,param_3,param_4,param_6,param_7,&local_3578,param_5,
-                               iVar3,2,&this->m_key);
+  mgf1Algorithm = ~BD_HASH_SHA256;
+  if ((bVar2) && (bVar2 = getStatePRNG(this,&local_3578,(int *)&mgf1Algorithm), bVar2)) {
+    iVar3 = rsa_encrypt_key_ex(plainText,*plainTextSize,cypherText,cypherTextSize,oaepLabel,
+                               oaepLabelLength,&local_3578,mgf1Algorithm,iVar3,2,&this->m_key);
     if (iVar3 == 0) {
       return true;
     }
@@ -368,26 +369,27 @@ LAB_14359578e:
 // 1435952C0  decrypt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdrsakey.cpp:236)
 
 bool __thiscall
-bdRSAKey::decrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ulong *param_4,
-                 bdHashAlgorithms param_5,uchar *param_6,uint param_7)
+bdRSAKey::decrypt(bdRSAKey *this,uchar *cypherText,ulong *cypherTextSize,uchar *plainText,
+                 ulong *plainTextSize,bdHashAlgorithms mgf1Algorithm,uchar *oaepLabel,
+                 uint oaepLabelLength)
 
 {
   bool bVar1;
   int iVar2;
   int local_res8 [2];
   
-  bdHandleAssert(param_1 != (uchar *)0x0,"(cypherText != BD_NULL)",
+  bdHandleAssert(cypherText != (uchar *)0x0,"(cypherText != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::decrypt",0xed,"bdRSAKey: cypherText buffer cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(plainText != BD_NULL)",
+  bdHandleAssert(plainText != (uchar *)0x0,"(plainText != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::decrypt",0xee,"bdRSAKey: plainTextbuffer cannot be NULL");
-  bdHandleAssert((param_5 & ~BD_HASH_SHA1) == BD_HASH_SHA256,
+  bdHandleAssert((mgf1Algorithm & ~BD_HASH_SHA1) == BD_HASH_SHA256,
                  "(mgf1Algorithm == BD_HASH_SHA1 || mgf1Algorithm == BD_HASH_SHA256)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::decrypt",0xf0,"bdRSAKey: Invalid MGF1 Hash algorithm");
-  if (((param_1 == (uchar *)0x0) || (param_3 == (uchar *)0x0)) ||
-     ((param_5 & ~BD_HASH_SHA1) != BD_HASH_SHA256)) {
+  if (((cypherText == (uchar *)0x0) || (plainText == (uchar *)0x0)) ||
+     ((mgf1Algorithm & ~BD_HASH_SHA1) != BD_HASH_SHA256)) {
     bVar1 = false;
   }
   else {
@@ -402,10 +404,10 @@ bdRSAKey::decrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ul
   else {
     bVar1 = false;
   }
-  if (param_5 == BD_HASH_SHA1) {
+  if (mgf1Algorithm == BD_HASH_SHA1) {
     iVar2 = bdCryptoConfig::getHashSHA1();
   }
-  else if (param_5 == BD_HASH_SHA256) {
+  else if (mgf1Algorithm == BD_HASH_SHA256) {
     iVar2 = bdCryptoConfig::getHashSHA256();
   }
   else {
@@ -413,8 +415,8 @@ bdRSAKey::decrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ul
   }
   local_res8[0] = 0;
   if (bVar1) {
-    iVar2 = rsa_decrypt_key_ex(param_1,*param_2,param_3,param_4,param_6,param_7,iVar2,2,local_res8,
-                               &this->m_key);
+    iVar2 = rsa_decrypt_key_ex(cypherText,*cypherTextSize,plainText,plainTextSize,oaepLabel,
+                               oaepLabelLength,iVar2,2,local_res8,&this->m_key);
     if (iVar2 == 0) {
       if (local_res8[0] == 1) {
         return true;
@@ -434,13 +436,14 @@ bdRSAKey::decrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ul
 // 143595570  encrypt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdrsakey.cpp:285)
 
 bool __thiscall
-bdRSAKey::encrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ulong *param_4,
-                 uchar *param_5,uint param_6)
+bdRSAKey::encrypt(bdRSAKey *this,uchar *plainText,ulong *plainTextSize,uchar *cypherText,
+                 ulong *cypherTextSize,uchar *oaepLabel,uint oaepLabelLength)
 
 {
   bool bVar1;
   
-  bVar1 = encrypt(this,param_1,param_2,param_3,param_4,BD_HASH_SHA1,param_5,param_6);
+  bVar1 = encrypt(this,plainText,plainTextSize,cypherText,cypherTextSize,BD_HASH_SHA1,oaepLabel,
+                  oaepLabelLength);
   return bVar1;
 }
 
@@ -448,13 +451,14 @@ bdRSAKey::encrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ul
 // 143595270  decrypt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdrsakey.cpp:296)
 
 bool __thiscall
-bdRSAKey::decrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ulong *param_4,
-                 uchar *param_5,uint param_6)
+bdRSAKey::decrypt(bdRSAKey *this,uchar *cypherText,ulong *cypherTextSize,uchar *plainText,
+                 ulong *plainTextSize,uchar *oaepLabel,uint oaepLabelLength)
 
 {
   bool bVar1;
   
-  bVar1 = decrypt(this,param_1,param_2,param_3,param_4,BD_HASH_SHA1,param_5,param_6);
+  bVar1 = decrypt(this,cypherText,cypherTextSize,plainText,plainTextSize,BD_HASH_SHA1,oaepLabel,
+                  oaepLabelLength);
   return bVar1;
 }
 
@@ -467,8 +471,8 @@ bdRSAKey::decrypt(bdRSAKey *this,uchar *param_1,ulong *param_2,uchar *param_3,ul
 
 bool __thiscall
 bdRSAKey::generateSignature
-          (bdRSAKey *this,void *param_1,ulong param_2,uchar *param_3,ulong *param_4,
-          bdHashAlgorithms param_5,bdRSAPKCS param_6)
+          (bdRSAKey *this,void *data,ulong dataSize,uchar *signature,ulong *signatureSize,
+          bdHashAlgorithms hashAlgorithm,bdRSAPKCS padding)
 
 {
   char cVar1;
@@ -487,20 +491,20 @@ bdRSAKey::generateSignature
   uStack_48 = 0x143595a77;
   local_3620 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_3678;
-  bdHandleAssert(param_3 != (uchar *)0x0,"(signature != BD_NULL)",
+  bdHandleAssert(signature != (uchar *)0x0,"(signature != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::generateSignature",0x137,"bdRSAKey: Signature buffer cannot be NULL");
   bdHandleAssert(this->m_status == BD_RSA_KEY_INITIALIZED,"(BD_RSA_KEY_INITIALIZED == m_status)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::generateSignature",0x138,
                  "bdRSAKey: Cannot sign without initialized key");
-  if ((param_3 == (uchar *)0x0) || (this->m_status != BD_RSA_KEY_INITIALIZED)) {
+  if ((signature == (uchar *)0x0) || (this->m_status != BD_RSA_KEY_INITIALIZED)) {
     bVar3 = false;
   }
   else {
     iVar2 = this->m_keySize << 3;
     if (iVar2 == 0x400) {
-      bVar3 = *param_4 < 0x80;
+      bVar3 = *signatureSize < 0x80;
 LAB_143595b48:
       if (!bVar3) {
 LAB_143595c02:
@@ -510,14 +514,14 @@ LAB_143595c02:
     }
     else {
       if (iVar2 == 0x800) {
-        bVar3 = *param_4 < 0x100;
+        bVar3 = *signatureSize < 0x100;
         goto LAB_143595b48;
       }
       if (iVar2 == 0xc00) {
-        bVar3 = *param_4 < 0x180;
+        bVar3 = *signatureSize < 0x180;
         goto LAB_143595b48;
       }
-      if ((iVar2 == 0x1000) && (0x1ff < *param_4)) goto LAB_143595c02;
+      if ((iVar2 == 0x1000) && (0x1ff < *signatureSize)) goto LAB_143595c02;
     }
     bVar3 = false;
     bdHandleAssert(false,"\"ok\" && false",
@@ -529,7 +533,7 @@ LAB_143595c02:
                  ,"bdRSAKey::generateSignature",0x143,"bdRSAKey: RSA Signature length[%d] invalid");
   }
 LAB_143595c0a:
-  bdDynamicHash::bdDynamicHash(&local_3618,param_5);
+  bdDynamicHash::bdDynamicHash(&local_3618,hashAlgorithm);
   bdHandleAssert(local_3618.m_hash != (bdHash *)0x0,"(m_hash != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                  ,"bdDynamicHash::getHash",0x97,"Hash Object is NULL");
@@ -539,7 +543,7 @@ LAB_143595c0a:
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                    ,"bdDynamicHash::getHash",0x97,"Hash Object is NULL");
     cVar1 = (**(code **)((local_3618.m_hash)->_padding_ + 8))
-                      (local_3618.m_hash,param_1,param_2,local_98);
+                      (local_3618.m_hash,data,dataSize,local_98);
     if (cVar1 == '\0') goto LAB_143595cc1;
     bVar3 = true;
   }
@@ -547,16 +551,16 @@ LAB_143595c0a:
 LAB_143595cc1:
     bVar3 = false;
   }
-  if (param_5 == BD_HASH_SHA256) {
+  if (hashAlgorithm == BD_HASH_SHA256) {
     iVar2 = bdCryptoConfig::getHashSHA256();
   }
-  else if (param_5 == BD_HASH_SHA384) {
+  else if (hashAlgorithm == BD_HASH_SHA384) {
     iVar2 = bdCryptoConfig::getHashSHA384();
   }
-  else if (param_5 == BD_HASH_SHA512) {
+  else if (hashAlgorithm == BD_HASH_SHA512) {
     iVar2 = bdCryptoConfig::getHashSHA512();
   }
-  else if (param_5 == BD_HASH_TIGER192) {
+  else if (hashAlgorithm == BD_HASH_TIGER192) {
     iVar2 = bdCryptoConfig::getHashTIGER192();
   }
   else {
@@ -567,8 +571,8 @@ LAB_143595cc1:
     bVar3 = getStatePRNG(this,&local_35e8,&local_3628);
     if (bVar3) {
       bVar3 = true;
-      iVar2 = rsa_sign_hash_ex(local_98,local_3624,param_3,param_4,param_6,&local_35e8,local_3628,
-                               iVar2,0,&this->m_key);
+      iVar2 = rsa_sign_hash_ex(local_98,local_3624,signature,signatureSize,padding,&local_35e8,
+                               local_3628,iVar2,0,&this->m_key);
       if (iVar2 == 0) goto LAB_143595e00;
       error_to_string(iVar2);
       bdLogMessage(BD_LOG_ERROR,"err/","bdRSAKey",
@@ -591,13 +595,13 @@ LAB_143595e00:
 
 bool __thiscall
 bdRSAKey::generateSignatureSHA256
-          (bdRSAKey *this,void *param_1,ulong param_2,uchar *param_3,ulong *param_4,
-          bdRSAPKCS param_5)
+          (bdRSAKey *this,void *data,ulong dataSize,uchar *signature,ulong *signatureSize,
+          bdRSAPKCS padding)
 
 {
   bool bVar1;
   
-  bVar1 = generateSignature(this,param_1,param_2,param_3,param_4,BD_HASH_SHA256,param_5);
+  bVar1 = generateSignature(this,data,dataSize,signature,signatureSize,BD_HASH_SHA256,padding);
   return bVar1;
 }
 
@@ -609,16 +613,16 @@ bdRSAKey::generateSignatureSHA256
 
 bool __thiscall
 bdRSAKey::verifySignature
-          (bdRSAKey *this,uchar *param_1,void *param_2,ulong param_3,bdHashAlgorithms param_4,
-          bdRSAPKCS param_5)
+          (bdRSAKey *this,uchar *signature,void *data,ulong dataSize,bdHashAlgorithms hashAlgorithm,
+          bdRSAPKCS padding)
 
 {
-  ulong uVar1;
-  ulong uVar2;
-  char cVar3;
-  int iVar4;
-  bool bVar5;
-  bool bVar6;
+  ulong siglen;
+  ulong hashlen;
+  char cVar1;
+  int iVar2;
+  bool bVar3;
+  bool bVar4;
   undefined1 auStackY_128 [32];
   int local_d4 [3];
   bdDynamicHash local_c8;
@@ -628,81 +632,81 @@ bdRSAKey::verifySignature
   local_d4[1] = -2;
   local_d4[2] = -1;
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  bdHandleAssert(param_1 != (uchar *)0x0,"(signature != BD_NULL)",
+  bdHandleAssert(signature != (uchar *)0x0,"(signature != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::verifySignature",0x182,"bdRSAKey: signature cannot be NULL");
   bdHandleAssert(this->m_status == BD_RSA_KEY_INITIALIZED,"(BD_RSA_KEY_INITIALIZED == m_status)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                  ,"bdRSAKey::verifySignature",0x183,
                  "bdRSAKey: Cannot verify without initialized key");
-  if ((param_1 == (uchar *)0x0) || (this->m_status != BD_RSA_KEY_INITIALIZED)) {
-    bVar5 = false;
+  if ((signature == (uchar *)0x0) || (this->m_status != BD_RSA_KEY_INITIALIZED)) {
+    bVar3 = false;
   }
   else {
-    bVar5 = true;
+    bVar3 = true;
   }
-  uVar1 = this->m_keySize;
-  if ((bVar5) && ((uVar1 - 0x80 & 0xfffffe7f) == 0)) {
-    bVar5 = true;
+  siglen = this->m_keySize;
+  if ((bVar3) && ((siglen - 0x80 & 0xfffffe7f) == 0)) {
+    bVar3 = true;
   }
   else {
-    bVar5 = false;
+    bVar3 = false;
   }
-  bdDynamicHash::bdDynamicHash(&local_c8,param_4);
+  bdDynamicHash::bdDynamicHash(&local_c8,hashAlgorithm);
   bdHandleAssert(local_c8.m_hash != (bdHash *)0x0,"(m_hash != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                  ,"bdDynamicHash::getHash",0x97,"Hash Object is NULL");
-  uVar2 = (local_c8.m_hash)->m_digestSize;
-  if (bVar5) {
+  hashlen = (local_c8.m_hash)->m_digestSize;
+  if (bVar3) {
     bdHandleAssert(true,"(m_hash != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
                    ,"bdDynamicHash::getHash",0x97,"Hash Object is NULL");
-    cVar3 = (**(code **)((local_c8.m_hash)->_padding_ + 8))
-                      (local_c8.m_hash,param_2,param_3,local_98);
-    if (cVar3 == '\0') goto LAB_143596c24;
-    bVar5 = true;
+    cVar1 = (**(code **)((local_c8.m_hash)->_padding_ + 8))(local_c8.m_hash,data,dataSize,local_98);
+    if (cVar1 == '\0') goto LAB_143596c24;
+    bVar3 = true;
   }
   else {
 LAB_143596c24:
-    bVar5 = false;
+    bVar3 = false;
   }
-  if (param_4 == BD_HASH_SHA256) {
-    iVar4 = bdCryptoConfig::getHashSHA256();
+  if (hashAlgorithm == BD_HASH_SHA256) {
+    iVar2 = bdCryptoConfig::getHashSHA256();
   }
-  else if (param_4 == BD_HASH_SHA384) {
-    iVar4 = bdCryptoConfig::getHashSHA384();
+  else if (hashAlgorithm == BD_HASH_SHA384) {
+    iVar2 = bdCryptoConfig::getHashSHA384();
   }
-  else if (param_4 == BD_HASH_SHA512) {
-    iVar4 = bdCryptoConfig::getHashSHA512();
+  else if (hashAlgorithm == BD_HASH_SHA512) {
+    iVar2 = bdCryptoConfig::getHashSHA512();
   }
-  else if (param_4 == BD_HASH_TIGER192) {
-    iVar4 = bdCryptoConfig::getHashTIGER192();
+  else if (hashAlgorithm == BD_HASH_TIGER192) {
+    iVar2 = bdCryptoConfig::getHashTIGER192();
   }
   else {
-    iVar4 = -1;
+    iVar2 = -1;
   }
-  bVar6 = false;
-  if (bVar5) {
+  bVar4 = false;
+  if (bVar3) {
     local_d4[0] = 0;
-    iVar4 = rsa_verify_hash_ex(param_1,uVar1,local_98,uVar2,param_5,iVar4,0,local_d4,&this->m_key);
-    if (iVar4 == 0) {
+    iVar2 = rsa_verify_hash_ex(signature,siglen,local_98,hashlen,padding,iVar2,0,local_d4,
+                               &this->m_key);
+    if (iVar2 == 0) {
       if (local_d4[0] == 1) {
-        bVar6 = true;
+        bVar4 = true;
         goto LAB_143596cfe;
       }
     }
     else {
-      error_to_string(iVar4);
+      error_to_string(iVar2);
       bdLogMessage(BD_LOG_ERROR,"err/","bdRSAKey",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdrsakey.cpp"
                    ,"bdRSAKey::verifySignature",0x1a8,
                    "bdRSAKey: RSA signature verification Error[%s]");
     }
-    bVar6 = false;
+    bVar4 = false;
   }
 LAB_143596cfe:
   bdDynamicHash::~bdDynamicHash(&local_c8);
-  return bVar6;
+  return bVar4;
 }
 
 
@@ -710,12 +714,12 @@ LAB_143596cfe:
 
 bool __thiscall
 bdRSAKey::verifySignatureSHA256
-          (bdRSAKey *this,uchar *param_1,void *param_2,ulong param_3,bdRSAPKCS param_4)
+          (bdRSAKey *this,uchar *signature,void *data,ulong dataSize,bdRSAPKCS padding)
 
 {
   bool bVar1;
   
-  bVar1 = verifySignature(this,param_1,param_2,param_3,BD_HASH_SHA256,param_4);
+  bVar1 = verifySignature(this,signature,data,dataSize,BD_HASH_SHA256,padding);
   return bVar1;
 }
 
@@ -723,24 +727,24 @@ bdRSAKey::verifySignatureSHA256
 // 143596E20  verifySignatureTIGER192  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdrsakey.cpp:447)
 
 bool __thiscall
-bdRSAKey::verifySignatureTIGER192(bdRSAKey *this,uchar *param_1,void *param_2,ulong param_3)
+bdRSAKey::verifySignatureTIGER192(bdRSAKey *this,uchar *signature,void *data,ulong dataSize)
 
 {
   bool bVar1;
   
-  bVar1 = verifySignature(this,param_1,param_2,param_3,BD_HASH_TIGER192,BD_RSA_PKCS_1_PSS);
+  bVar1 = verifySignature(this,signature,data,dataSize,BD_HASH_TIGER192,BD_RSA_PKCS_1_PSS);
   return bVar1;
 }
 
 
 // 143596A70  verifyHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdrsakey.cpp:455)
 
-bool __thiscall bdRSAKey::verifyHash(bdRSAKey *this,char *param_1,void *param_2,ulong param_3)
+bool __thiscall bdRSAKey::verifyHash(bdRSAKey *this,char *signature,void *data,ulong datalen)
 
 {
   bool bVar1;
   
-  bVar1 = verifySignature(this,(uchar *)param_1,param_2,param_3,BD_HASH_TIGER192,BD_RSA_PKCS_1_PSS);
+  bVar1 = verifySignature(this,(uchar *)signature,data,datalen,BD_HASH_TIGER192,BD_RSA_PKCS_1_PSS);
   return bVar1;
 }
 
@@ -752,7 +756,7 @@ bool __thiscall bdRSAKey::verifyHash(bdRSAKey *this,char *param_1,void *param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRSAKey::getStatePRNG(bdRSAKey *this,prng_state *param_1,int *param_2)
+bool __thiscall bdRSAKey::getStatePRNG(bdRSAKey *this,prng_state *prng,int *prngIndex)
 
 {
   bool bVar1;
@@ -784,11 +788,11 @@ bool __thiscall bdRSAKey::getStatePRNG(bdRSAKey *this,prng_state *param_1,int *p
   }
 LAB_1435963f2:
   bdTrulyRandomImpl::getRandomUByte8(bdSingleton<bdTrulyRandomImpl>::m_instance,local_98,0x80);
-  iVar2 = yarrow_start(param_1);
+  iVar2 = yarrow_start(prng);
   if (iVar2 == 0) {
-    iVar2 = yarrow_add_entropy(local_98,0x80,param_1);
+    iVar2 = yarrow_add_entropy(local_98,0x80,prng);
     if (iVar2 == 0) {
-      iVar2 = yarrow_ready(param_1);
+      iVar2 = yarrow_ready(prng);
       if (iVar2 == 0) {
         bVar1 = true;
         goto LAB_143596488;
@@ -808,7 +812,7 @@ LAB_143596488:
   bdHandleAssert(bdCryptoConfig::s_prngYarrow == iVar2,"(s_prngYarrow == find_prng(\"yarrow\"))",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoconfig.inl"
                  ,"bdCryptoConfig::getPRNGYarrow",0x48,"LTC PRNG registry error");
-  *param_2 = bdCryptoConfig::s_prngYarrow;
+  *prngIndex = bdCryptoConfig::s_prngYarrow;
   bdMutex::unlock(&bdCryptoConfig::s_ltcMutex);
   return bVar1;
 }

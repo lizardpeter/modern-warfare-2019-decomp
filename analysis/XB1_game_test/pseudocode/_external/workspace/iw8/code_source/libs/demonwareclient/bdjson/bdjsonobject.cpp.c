@@ -15,14 +15,15 @@ bdJSONObject * __thiscall bdJSONObject::bdJSONObject(bdJSONObject *this)
 
 bdHashMap<bdString,bdJSONValue,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::bdHashMap<bdString,bdJSONValue,bdHashingClass>
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdJSONValue,class bdHashingClass>::createMap",
@@ -30,10 +31,10 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::bdHashMap<bdString,bdJSONValue,b
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -43,13 +44,13 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::bdHashMap<bdString,bdJSONValue,b
 
 // 14357BB70  bdJSONObject  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:24)
 
-bdJSONObject * __thiscall bdJSONObject::bdJSONObject(bdJSONObject *this,bdJSONObject *param_1)
+bdJSONObject * __thiscall bdJSONObject::bdJSONObject(bdJSONObject *this,bdJSONObject *other)
 
 {
   bdHashMap<bdString,bdJSONValue,bdHashingClass>::bdHashMap<bdString,bdJSONValue,bdHashingClass>
             (&this->m_map,4,0.75);
   bdHashMap<bdString,bdJSONValue,bdHashingClass>::clear(&this->m_map);
-  bdHashMap<bdString,bdJSONValue,bdHashingClass>::putAll(&this->m_map,&param_1->m_map);
+  bdHashMap<bdString,bdJSONValue,bdHashingClass>::putAll(&this->m_map,&other->m_map);
   return this;
 }
 
@@ -68,12 +69,12 @@ void __thiscall bdJSONObject::~bdJSONObject(bdJSONObject *this)
 
 // 14357BCB0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:36)
 
-bdJSONObject * __thiscall bdJSONObject::operator=(bdJSONObject *this,bdJSONObject *param_1)
+bdJSONObject * __thiscall bdJSONObject::operator=(bdJSONObject *this,bdJSONObject *other)
 
 {
-  if (this != param_1) {
+  if (this != other) {
     bdHashMap<bdString,bdJSONValue,bdHashingClass>::clear(&this->m_map);
-    bdHashMap<bdString,bdJSONValue,bdHashingClass>::putAll(&this->m_map,&param_1->m_map);
+    bdHashMap<bdString,bdJSONValue,bdHashingClass>::putAll(&this->m_map,&other->m_map);
   }
   return this;
 }
@@ -94,7 +95,7 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::~bdHashMap<bdString,bdJSONValue,
 
 // 14357BCF0  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:48)
 
-bdJSONValue * __thiscall bdJSONObject::operator[](bdJSONObject *this,bdString *param_1)
+bdJSONValue * __thiscall bdJSONObject::operator[](bdJSONObject *this,bdString *key)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -102,13 +103,13 @@ bdJSONValue * __thiscall bdJSONObject::operator[](bdJSONObject *this,bdString *p
   bdJSONValue *pbVar3;
   bdJSONValue local_20;
   
-  bVar2 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::containsKey(&this->m_map,param_1);
+  bVar2 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::containsKey(&this->m_map,key);
   if (!bVar2) {
     pbVar3 = bdJSONValue::bdJSONValue(&local_20);
-    bdHashMap<bdString,bdJSONValue,bdHashingClass>::put(&this->m_map,param_1,pbVar3);
+    bdHashMap<bdString,bdJSONValue,bdHashingClass>::put(&this->m_map,key,pbVar3);
     bdJSONValue::~bdJSONValue(&local_20);
   }
-  pbVar3 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator(&this->m_map,param_1);
+  pbVar3 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator(&this->m_map,key);
   if (pbVar3 != (bdJSONValue *)0x0) {
     bdHandleAssert((this->m_map).m_numIterators.m_value != (atomic<unsigned_int>)0x0,
                    "m_numIterators != 0",
@@ -171,65 +172,65 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::clear
 
 // 14357BDE0  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:61)
 
-bdJSONValue * __thiscall bdJSONObject::operator[](bdJSONObject *this,char *param_1)
+bdJSONValue * __thiscall bdJSONObject::operator[](bdJSONObject *this,char *key)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
   bool bVar2;
-  bdString *pbVar3;
-  bdJSONValue *pbVar4;
-  ulong64 uVar5;
-  char *pcVar6;
-  Node *pNVar7;
-  Node *pNVar8;
-  uint uVar9;
+  bdString *key_00;
+  bdJSONValue *value;
+  ulong64 uVar3;
+  char *pcVar4;
+  Node *pNVar5;
+  Node *pNVar6;
+  uint uVar7;
   bdString local_res8 [2];
   bdString local_res18;
   bdString local_res20;
   bdJSONValue local_30;
-  Node *pNVar10;
+  Node *pNVar8;
   
-  pbVar3 = bdString::bdString(&local_res20,param_1);
-  bVar2 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::containsKey(&this->m_map,pbVar3);
+  key_00 = bdString::bdString(&local_res20,key);
+  bVar2 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::containsKey(&this->m_map,key_00);
   bdString::~bdString(&local_res20);
   if (!bVar2) {
-    pbVar4 = bdJSONValue::bdJSONValue(&local_30);
-    bdString::bdString(&local_res18,param_1);
-    bdHashMap<bdString,bdJSONValue,bdHashingClass>::put(&this->m_map,&local_res18,pbVar4);
+    value = bdJSONValue::bdJSONValue(&local_30);
+    bdString::bdString(&local_res18,key);
+    bdHashMap<bdString,bdJSONValue,bdHashingClass>::put(&this->m_map,&local_res18,value);
     bdString::~bdString(&local_res18);
     bdJSONValue::~bdJSONValue(&local_30);
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,key);
   if ((this->m_map).m_size == 0) {
-    pNVar7 = (Node *)0x0;
+    pNVar5 = (Node *)0x0;
   }
   else {
-    uVar5 = bdString::getLength(local_res8);
-    pcVar6 = bdString::getBuffer(local_res8);
-    pNVar7 = (Node *)0x0;
-    uVar9 = 0;
-    pNVar8 = pNVar7;
-    pNVar10 = pNVar7;
-    for (; uVar5 != 0; uVar5 = uVar5 - 1) {
-      uVar9 = (int)pNVar10 * 0x1000193 ^ (uint)(byte)pcVar6[(longlong)&pNVar8->m_data];
-      pNVar10 = (Node *)(ulonglong)uVar9;
-      pNVar8 = (Node *)(ulonglong)((int)pNVar8 + 1);
+    uVar3 = bdString::getLength(local_res8);
+    pcVar4 = bdString::getBuffer(local_res8);
+    pNVar5 = (Node *)0x0;
+    uVar7 = 0;
+    pNVar6 = pNVar5;
+    pNVar8 = pNVar5;
+    for (; uVar3 != 0; uVar3 = uVar3 - 1) {
+      uVar7 = (int)pNVar8 * 0x1000193 ^ (uint)(byte)pcVar4[(longlong)&pNVar6->m_data];
+      pNVar8 = (Node *)(ulonglong)uVar7;
+      pNVar6 = (Node *)(ulonglong)((int)pNVar6 + 1);
     }
-    for (pNVar8 = (this->m_map).m_map[(this->m_map).m_capacity - 1 & uVar9]; pNVar8 != (Node *)0x0;
-        pNVar8 = pNVar8->m_next) {
-      bVar2 = bdString::operator==(local_res8,&pNVar8->m_key);
+    for (pNVar6 = (this->m_map).m_map[(this->m_map).m_capacity - 1 & uVar7]; pNVar6 != (Node *)0x0;
+        pNVar6 = pNVar6->m_next) {
+      bVar2 = bdString::operator==(local_res8,&pNVar6->m_key);
       if (bVar2) {
         LOCK();
         pbVar1 = &(this->m_map).m_numIterators;
         pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
         UNLOCK();
-        pNVar7 = pNVar8;
+        pNVar5 = pNVar6;
         break;
       }
     }
   }
   bdString::~bdString(local_res8);
-  if (pNVar7 != (Node *)0x0) {
+  if (pNVar5 != (Node *)0x0) {
     bdHandleAssert((this->m_map).m_numIterators.m_value != (atomic<unsigned_int>)0x0,
                    "m_numIterators != 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -242,19 +243,19 @@ bdJSONValue * __thiscall bdJSONObject::operator[](bdJSONObject *this,char *param
     pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + -1);
     UNLOCK();
   }
-  return &pNVar7->m_data;
+  return &pNVar5->m_data;
 }
 
 
 // 14357C180  containsKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:74)
 
-bool __thiscall bdJSONObject::containsKey(bdJSONObject *this,bdString *param_1)
+bool __thiscall bdJSONObject::containsKey(bdJSONObject *this,bdString *key)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
   void *pvVar2;
   
-  pvVar2 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator(&this->m_map,param_1);
+  pvVar2 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator(&this->m_map,key);
   if (pvVar2 != (void *)0x0) {
     bdHandleAssert((this->m_map).m_numIterators.m_value != (atomic<unsigned_int>)0x0,
                    "m_numIterators != 0",
@@ -274,15 +275,15 @@ bool __thiscall bdJSONObject::containsKey(bdJSONObject *this,bdString *param_1)
 
 // 14357C190  containsKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:79)
 
-bool __thiscall bdJSONObject::containsKey(bdJSONObject *this,char *param_1)
+bool __thiscall bdJSONObject::containsKey(bdJSONObject *this,char *key)
 
 {
   bool bVar1;
-  bdString *pbVar2;
+  bdString *key_00;
   bdString local_res8 [4];
   
-  pbVar2 = bdString::bdString(local_res8,param_1);
-  bVar1 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::containsKey(&this->m_map,pbVar2);
+  key_00 = bdString::bdString(local_res8,key);
+  bVar1 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::containsKey(&this->m_map,key_00);
   bdString::~bdString(local_res8);
   return bVar1;
 }
@@ -290,7 +291,7 @@ bool __thiscall bdJSONObject::containsKey(bdJSONObject *this,char *param_1)
 
 // 14357D050  removeKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:84)
 
-bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,bdString *param_1)
+bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,bdString *key)
 
 {
   Node *this_00;
@@ -304,7 +305,7 @@ bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,bdString *param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdJSONValue,class bdHashingClass>::remove",0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar4 = bdHashingClass::getHash<bdString>(&(this->m_map).m_hashClass,param_1);
+  uVar4 = bdHashingClass::getHash<bdString>(&(this->m_map).m_hashClass,key);
   uVar4 = (this->m_map).m_capacity - 1 & uVar4;
   pNVar2 = (this->m_map).m_map[uVar4];
   pNVar1 = (Node *)0x0;
@@ -313,7 +314,7 @@ bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,bdString *param_1)
     if (this_00 == (Node *)0x0) {
       return false;
     }
-    bVar3 = bdString::operator==(param_1,&this_00->m_key);
+    bVar3 = bdString::operator==(key,&this_00->m_key);
     if (bVar3) break;
     pNVar2 = this_00->m_next;
     pNVar1 = this_00;
@@ -334,15 +335,15 @@ bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,bdString *param_1)
 
 // 14357D060  removeKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:89)
 
-bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,char *param_1)
+bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,char *key)
 
 {
   bool bVar1;
-  bdString *pbVar2;
+  bdString *key_00;
   bdString local_res8 [4];
   
-  pbVar2 = bdString::bdString(local_res8,param_1);
-  bVar1 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::remove(&this->m_map,pbVar2);
+  key_00 = bdString::bdString(local_res8,key);
+  bVar1 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::remove(&this->m_map,key_00);
   bdString::~bdString(local_res8);
   return bVar1;
 }
@@ -350,7 +351,7 @@ bool __thiscall bdJSONObject::removeKey(bdJSONObject *this,char *param_1)
 
 // 14357C2F0  getAllKeys  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonobject.cpp:94)
 
-void __thiscall bdJSONObject::getAllKeys(bdJSONObject *this,bdArray<bdString> *param_1)
+void __thiscall bdJSONObject::getAllKeys(bdJSONObject *this,bdArray<bdString> *allKeys)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -362,24 +363,24 @@ void __thiscall bdJSONObject::getAllKeys(bdJSONObject *this,bdArray<bdString> *p
   Node *pNVar6;
   ulonglong uVar7;
   
-  this_00 = param_1->m_data;
-  if (param_1->m_size != 0) {
-    uVar7 = (ulonglong)param_1->m_size;
+  this_00 = allKeys->m_data;
+  if (allKeys->m_size != 0) {
+    uVar7 = (ulonglong)allKeys->m_size;
     do {
       bdString::~bdString(this_00);
       this_00 = this_00 + 1;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
-    this_00 = param_1->m_data;
+    this_00 = allKeys->m_data;
   }
   bdMemory::deallocate(this_00);
   uVar7 = 0;
-  param_1->m_data = (bdString *)0x0;
-  param_1->m_capacity = 0;
-  param_1->m_size = 0;
+  allKeys->m_data = (bdString *)0x0;
+  allKeys->m_capacity = 0;
+  allKeys->m_size = 0;
   uVar3 = (this->m_map).m_size;
   if ((uVar3 != 0) &&
-     (bdArray<bdString>::increaseCapacity(param_1,uVar3), (this->m_map).m_size != 0)) {
+     (bdArray<bdString>::increaseCapacity(allKeys,uVar3), (this->m_map).m_size != 0)) {
     uVar3 = (this->m_map).m_capacity;
     if (uVar3 != 0) {
       do {
@@ -399,16 +400,16 @@ void __thiscall bdJSONObject::getAllKeys(bdJSONObject *this,bdArray<bdString> *p
     pNVar2 = ppNVar5[uVar7];
     while (pNVar6 = pNVar2, pNVar6 != (Node *)0x0) {
       while( true ) {
-        uVar3 = param_1->m_size;
-        if (uVar3 == param_1->m_capacity) {
-          bdArray<bdString>::increaseCapacity(param_1,1);
-          uVar3 = param_1->m_size;
+        uVar3 = allKeys->m_size;
+        if (uVar3 == allKeys->m_capacity) {
+          bdArray<bdString>::increaseCapacity(allKeys,1);
+          uVar3 = allKeys->m_size;
         }
-        if (param_1->m_data + uVar3 != (bdString *)0x0) {
-          bdString::bdString(param_1->m_data + uVar3,&pNVar6->m_key);
-          uVar3 = param_1->m_size;
+        if (allKeys->m_data + uVar3 != (bdString *)0x0) {
+          bdString::bdString(allKeys->m_data + uVar3,&pNVar6->m_key);
+          uVar3 = allKeys->m_size;
         }
-        param_1->m_size = uVar3 + 1;
+        allKeys->m_size = uVar3 + 1;
         pNVar2 = pNVar6->m_next;
         if (pNVar6->m_next != (Node *)0x0) break;
         uVar4 = bdHashingClass::getHash<bdString>(&(this->m_map).m_hashClass,&pNVar6->m_key);
@@ -437,8 +438,7 @@ LAB_14357c42f:
 
 bool __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::put
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *param_1,
-          bdJSONValue *param_2)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *key,bdJSONValue *value)
 
 {
   Node *pNVar1;
@@ -453,7 +453,7 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::put
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdJSONValue,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar6 = (ulonglong)(this->m_capacity - 1 & uVar3);
   pNVar4 = this->m_map[uVar6];
   while( true ) {
@@ -471,14 +471,14 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::put
       }
       else {
         pNVar1 = this->m_map[uVar6];
-        bdJSONValue::bdJSONValue(&pNVar4->m_data,param_2);
-        bdString::bdString(&pNVar4->m_key,param_1);
+        bdJSONValue::bdJSONValue(&pNVar4->m_data,value);
+        bdString::bdString(&pNVar4->m_key,key);
         pNVar4->m_next = pNVar1;
       }
       this->m_map[uVar6] = pNVar4;
       return true;
     }
-    bVar2 = bdString::operator==(param_1,&pNVar4->m_key);
+    bVar2 = bdString::operator==(key,&pNVar4->m_key);
     if (bVar2) break;
     pNVar4 = pNVar4->m_next;
   }
@@ -500,7 +500,7 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass> * __thiscall bdJSONObject::getMap
 
 /* WARNING: Type propagation algorithm not settling */
 
-int __thiscall bdJSONObject::serialize(bdJSONObject *this,char *param_1,uint param_2)
+int __thiscall bdJSONObject::serialize(bdJSONObject *this,char *outBuffer,uint outBufferSz)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -605,17 +605,17 @@ LAB_14357d376:
       return -1;
     }
   }
-  if (param_1 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
     return uVar15;
   }
-  if (param_2 <= uVar15) {
+  if (outBufferSz <= uVar15) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONObject",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonobject.cpp",
                  "bdJSONObject::serialize",0xda,
                  "Error: Cannot write [%u]bytes, [%d]bytes left in buffer");
     return -1;
   }
-  *param_1 = '{';
+  *outBuffer = '{';
   pNVar10 = bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator(&this->m_map);
   if (pNVar10 != (Node *)0x0) {
     while( true ) {
@@ -623,28 +623,29 @@ LAB_14357d376:
         uVar13 = uVar14;
         if (!bVar4) {
           uVar13 = (ulonglong)((int)uVar14 + 1);
-          param_1[uVar14] = ',';
+          outBuffer[uVar14] = ',';
           if (::BD_JSON_CONFIG.m_prettyPrint != false) {
-            param_1[uVar13] = ' ';
+            outBuffer[uVar13] = ' ';
             uVar13 = (ulonglong)((int)uVar14 + 2);
           }
         }
         pbVar2 = &pNVar10->m_key;
         uVar15 = (int)uVar13 + 1;
-        param_1[uVar13] = '\"';
+        outBuffer[uVar13] = '\"';
         pcVar11 = bdString::getBuffer(pbVar2);
         iVar8 = bdJSONUtility::escapeString
-                          (pcVar11,param_1 + uVar15,param_2 - uVar15,::BD_JSON_CONFIG.m_utf8Replace)
-        ;
+                          (pcVar11,outBuffer + uVar15,outBufferSz - uVar15,
+                           ::BD_JSON_CONFIG.m_utf8Replace);
         uVar15 = uVar15 + iVar8;
-        param_1[uVar15] = '\"';
-        param_1[uVar15 + 1] = ':';
+        outBuffer[uVar15] = '\"';
+        outBuffer[uVar15 + 1] = ':';
         uVar14 = (ulonglong)(uVar15 + 2);
         if (::BD_JSON_CONFIG.m_prettyPrint != false) {
-          param_1[uVar14] = ' ';
+          outBuffer[uVar14] = ' ';
           uVar14 = (ulonglong)(uVar15 + 3);
         }
-        iVar8 = bdJSONValue::serialize(&pNVar10->m_data,param_1 + uVar14,param_2 - (int)uVar14);
+        iVar8 = bdJSONValue::serialize
+                          (&pNVar10->m_data,outBuffer + uVar14,outBufferSz - (int)uVar14);
         pNVar10 = pNVar10->m_next;
         uVar14 = (ulonglong)(uint)((int)uVar14 + iVar8);
         bVar4 = false;
@@ -666,18 +667,18 @@ LAB_14357d533:
   }
   bdHashMap<bdString,bdJSONValue,bdHashingClass>::releaseIterator(&this->m_map,(void *)0x0);
   uVar15 = (int)uVar14 + 1;
-  param_1[uVar14] = '}';
-  param_1[uVar15] = '\0';
+  outBuffer[uVar14] = '}';
+  outBuffer[uVar15] = '\0';
   return uVar15;
 }
 
 
 // 14357BC90  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl bdHashMap<bdString,bdJSONValue,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdJSONValue,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -687,61 +688,61 @@ void __cdecl bdHashMap<bdString,bdJSONValue,bdHashingClass>::Node::operator_dele
 void __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::putAll
           (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,
-          bdHashMap<bdString,bdJSONValue,bdHashingClass> *param_1)
+          bdHashMap<bdString,bdJSONValue,bdHashingClass> *map)
 
 {
-  bdString *pbVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  Node **ppNVar4;
-  Node *pNVar5;
-  uint uVar6;
+  bdString *key;
+  uint uVar1;
+  ulonglong uVar2;
+  Node **ppNVar3;
+  Node *value;
+  uint uVar4;
   
-  uVar2 = param_1->m_size;
-  if (uVar2 != 0) {
-    uVar6 = this->m_size + uVar2;
-    if (this->m_threshold < uVar6) {
-      resize(this,(uint)(longlong)((float)uVar6 / this->m_loadFactor + 1.0));
-      uVar2 = param_1->m_size;
+  uVar1 = map->m_size;
+  if (uVar1 != 0) {
+    uVar4 = this->m_size + uVar1;
+    if (this->m_threshold < uVar4) {
+      resize(this,(uint)(longlong)((float)uVar4 / this->m_loadFactor + 1.0));
+      uVar1 = map->m_size;
     }
-    if (uVar2 != 0) {
-      uVar3 = 0;
-      if (param_1->m_capacity != 0) {
+    if (uVar1 != 0) {
+      uVar2 = 0;
+      if (map->m_capacity != 0) {
         do {
-          if (param_1->m_map[uVar3] != (Node *)0x0) break;
-          uVar2 = (int)uVar3 + 1;
-          uVar3 = (ulonglong)uVar2;
-        } while (uVar2 < param_1->m_capacity);
+          if (map->m_map[uVar2] != (Node *)0x0) break;
+          uVar1 = (int)uVar2 + 1;
+          uVar2 = (ulonglong)uVar1;
+        } while (uVar1 < map->m_capacity);
       }
-      ppNVar4 = param_1->m_map;
-      if (ppNVar4[uVar3] != (Node *)0x0) {
+      ppNVar3 = map->m_map;
+      if (ppNVar3[uVar2] != (Node *)0x0) {
         LOCK();
-        (param_1->m_numIterators).m_value =
-             (atomic<unsigned_int>)((int)(param_1->m_numIterators).m_value + 1);
+        (map->m_numIterators).m_value =
+             (atomic<unsigned_int>)((int)(map->m_numIterators).m_value + 1);
         UNLOCK();
-        ppNVar4 = param_1->m_map;
+        ppNVar3 = map->m_map;
       }
-      pNVar5 = ppNVar4[uVar3];
-      if (pNVar5 != (Node *)0x0) {
+      value = ppNVar3[uVar2];
+      if (value != (Node *)0x0) {
         while( true ) {
           do {
-            pbVar1 = &pNVar5->m_key;
-            put(this,pbVar1,&pNVar5->m_data);
-            pNVar5 = pNVar5->m_next;
-          } while (pNVar5 != (Node *)0x0);
-          uVar6 = bdHashingClass::getHash<bdString>(&param_1->m_hashClass,pbVar1);
-          uVar2 = param_1->m_capacity;
-          uVar6 = (uVar2 - 1 & uVar6) + 1;
-          if (uVar2 <= uVar6) break;
-          while (pNVar5 = param_1->m_map[uVar6], pNVar5 == (Node *)0x0) {
-            uVar6 = uVar6 + 1;
-            if (uVar2 <= uVar6) goto LAB_14357ce2f;
+            key = &value->m_key;
+            put(this,key,&value->m_data);
+            value = value->m_next;
+          } while (value != (Node *)0x0);
+          uVar4 = bdHashingClass::getHash<bdString>(&map->m_hashClass,key);
+          uVar1 = map->m_capacity;
+          uVar4 = (uVar1 - 1 & uVar4) + 1;
+          if (uVar1 <= uVar4) break;
+          while (value = map->m_map[uVar4], value == (Node *)0x0) {
+            uVar4 = uVar4 + 1;
+            if (uVar1 <= uVar4) goto LAB_14357ce2f;
           }
         }
 LAB_14357ce2f:
         LOCK();
-        (param_1->m_numIterators).m_value =
-             (atomic<unsigned_int>)((int)(param_1->m_numIterators).m_value + -1);
+        (map->m_numIterators).m_value =
+             (atomic<unsigned_int>)((int)(map->m_numIterators).m_value + -1);
         UNLOCK();
       }
     }
@@ -752,7 +753,7 @@ LAB_14357ce2f:
 
 // 14357C5E0  increaseCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:137)
 
-void __thiscall bdArray<bdString>::increaseCapacity(bdArray<bdString> *this,uint param_1)
+void __thiscall bdArray<bdString>::increaseCapacity(bdArray<bdString> *this,uint increase)
 
 {
   uint uVar1;
@@ -764,8 +765,8 @@ void __thiscall bdArray<bdString>::increaseCapacity(bdArray<bdString> *this,uint
   
   uVar1 = this->m_capacity;
   uVar5 = uVar1;
-  if (uVar1 < param_1) {
-    uVar5 = param_1;
+  if (uVar1 < increase) {
+    uVar5 = increase;
   }
   pbVar2 = (bdString *)0x0;
   uVar5 = uVar5 + uVar1;
@@ -806,7 +807,7 @@ void __thiscall bdArray<bdString>::increaseCapacity(bdArray<bdString> *this,uint
 
 bool __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::remove
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *key)
 
 {
   Node *this_00;
@@ -820,7 +821,7 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::remove
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdJSONValue,class bdHashingClass>::remove",0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar4 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar4 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar4 = this->m_capacity - 1 & uVar4;
   pNVar2 = this->m_map[uVar4];
   pNVar1 = (Node *)0x0;
@@ -829,7 +830,7 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::remove
     if (this_00 == (Node *)0x0) {
       return false;
     }
-    bVar3 = bdString::operator==(param_1,&this_00->m_key);
+    bVar3 = bdString::operator==(key,&this_00->m_key);
     if (bVar3) break;
     pNVar2 = this_00->m_next;
     pNVar1 = this_00;
@@ -853,7 +854,7 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::remove
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONObject::parse(bdJSONObject *this,char *param_1,char **param_2)
+bool __thiscall bdJSONObject::parse(bdJSONObject *this,char *jsonPtr,char **outPtr)
 
 {
   byte bVar1;
@@ -873,14 +874,14 @@ bool __thiscall bdJSONObject::parse(bdJSONObject *this,char *param_1,char **para
   
   local_258 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (jsonPtr != (char *)0x0) {
+    while (((byte)*jsonPtr < 0x21 && ((0x100002600U >> ((longlong)*jsonPtr & 0x3fU) & 1) != 0))) {
+      jsonPtr = jsonPtr + 1;
     }
   }
-  local_278 = (byte *)param_1;
-  if (*param_1 == 0x7b) {
-    local_278 = (byte *)(param_1 + 1);
+  local_278 = (byte *)jsonPtr;
+  if (*jsonPtr == 0x7b) {
+    local_278 = (byte *)(jsonPtr + 1);
     if (local_278 != (byte *)0x0) {
       while ((*local_278 < 0x21 && ((0x100002600U >> ((longlong)(char)*local_278 & 0x3fU) & 1) != 0)
              )) {
@@ -940,10 +941,10 @@ bool __thiscall bdJSONObject::parse(bdJSONObject *this,char *param_1,char **para
         local_278 = local_278 + 1;
         break;
       case 0x7d:
-        if (param_2 == (char **)0x0) {
+        if (outPtr == (char **)0x0) {
           return true;
         }
-        *param_2 = (char *)(local_278 + 1);
+        *outPtr = (char *)(local_278 + 1);
         return true;
       }
     } while (bVar2);
@@ -960,12 +961,12 @@ switchD_14357c88a_caseD_b:
 
 bool __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::containsKey
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *key)
 
 {
   void *pvVar1;
   
-  pvVar1 = getIterator(this,param_1);
+  pvVar1 = getIterator(this,key);
   if (pvVar1 != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
@@ -1021,7 +1022,7 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -1029,10 +1030,10 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -1050,10 +1051,10 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::getIterator
 
 void __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1074,32 +1075,32 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::next
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x18);
+  pvVar2 = *(void **)((longlong)*iterator + 0x18);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
   uVar3 = bdHashingClass::getHash<bdString>
-                    (&this->m_hashClass,(bdString *)((longlong)*param_1 + 0x10));
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 0x10));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -1111,13 +1112,14 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdJSONValue,class bdHashingClass>::createMap",
@@ -1125,10 +1127,10 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -1138,20 +1140,20 @@ bdHashMap<bdString,bdJSONValue,bdHashingClass>::createMap
 
 // 14357C5D0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdJSONValue,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<bdString,bdJSONValue,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -1162,45 +1164,45 @@ uint __cdecl bdHashMap<bdString,bdJSONValue,bdHashingClass>::getNextCapacity(uin
 
 void __thiscall
 bdHashMap<bdString,bdJSONValue,bdHashingClass>::resize
-          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdJSONValue,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *this_00;
-  uint uVar4;
-  Node **ppNVar5;
-  ulonglong uVar6;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar4 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar4) {
-    this->m_capacity = uVar4;
-    this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-    ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-    this->m_map = ppNVar5;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
-      ppNVar5 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        this_00 = *ppNVar5;
-        while (this_00 != (Node *)0x0) {
-          put(this,&this_00->m_key,&this_00->m_data);
-          pNVar3 = this_00->m_next;
-          bdString::~bdString(&this_00->m_key);
-          bdJSONValue::~bdJSONValue(&this_00->m_data);
-          bdMemory::deallocate(this_00);
-          this_00 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdJSONValue::~bdJSONValue(&value->m_data);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar5 = ppNVar5 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }

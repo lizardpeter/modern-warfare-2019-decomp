@@ -3,38 +3,38 @@
 // 14379D5E0  SetHeaderComponent  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:95)
 
 bool __cdecl
-DDL::SetHeaderComponent(DDLContext *param_1,DDLHeaderComponent param_2,ulong64 param_3,bool param_4)
+DDL::SetHeaderComponent(DDLContext *context,DDLHeaderComponent component,ulong64 val,bool skipDirty)
 
 {
-  int iVar1;
-  bool bVar2;
-  DDLHeaderComponentInfo *pDVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  int iVar6;
+  int bitSize;
+  bool bVar1;
+  DDLHeaderComponentInfo *pDVar2;
+  ulonglong uVar3;
+  uint uVar4;
+  int offset;
   
-  iVar6 = 0;
-  uVar5 = 0;
-  pDVar3 = s_ddlHeaderInfo;
+  offset = 0;
+  uVar4 = 0;
+  pDVar2 = s_ddlHeaderInfo;
   do {
-    if ((param_1->def->minimalHeader == false) || (pDVar3->inMinimalHeader != false)) {
-      if (pDVar3->component == param_2) {
-        uVar4 = 0xffffffffffffffff;
-        iVar1 = s_ddlHeaderInfo[uVar5].bitSize;
-        if (iVar1 < 0x40) {
-          uVar4 = (1L << ((byte)iVar1 & 0x3f)) - 1;
+    if ((context->def->minimalHeader == false) || (pDVar2->inMinimalHeader != false)) {
+      if (pDVar2->component == component) {
+        uVar3 = 0xffffffffffffffff;
+        bitSize = s_ddlHeaderInfo[uVar4].bitSize;
+        if (bitSize < 0x40) {
+          uVar3 = (1L << ((byte)bitSize & 0x3f)) - 1;
         }
-        if (param_3 != (uVar4 & param_3)) {
+        if (val != (uVar3 & val)) {
           return false;
         }
-        bVar2 = DDL_Buffer_WriteHeaderBits(param_1,iVar6,param_3,iVar1,param_4);
-        return bVar2;
+        bVar1 = DDL_Buffer_WriteHeaderBits(context,offset,val,bitSize,skipDirty);
+        return bVar1;
       }
-      iVar6 = iVar6 + pDVar3->bitSize;
+      offset = offset + pDVar2->bitSize;
     }
-    uVar5 = uVar5 + 1;
-    pDVar3 = pDVar3 + 1;
-    if (6 < uVar5) {
+    uVar4 = uVar4 + 1;
+    pDVar2 = pDVar2 + 1;
+    if (6 < uVar4) {
       return false;
     }
   } while( true );
@@ -43,47 +43,47 @@ DDL::SetHeaderComponent(DDLContext *param_1,DDLHeaderComponent param_2,ulong64 p
 
 // 14379D560  GetHeaderComponent  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:132)
 
-ulong64 __cdecl DDL::GetHeaderComponent(void *param_1,bool param_2,DDLHeaderComponent param_3)
+ulong64 __cdecl DDL::GetHeaderComponent(void *buff,bool isMinimal,DDLHeaderComponent component)
 
 {
   DDLHeaderComponentInfo *pDVar1;
   ulong64 uVar2;
-  int iVar3;
-  uint uVar4;
+  int offset;
+  uint uVar3;
   
-  iVar3 = 0;
-  uVar4 = 0;
+  offset = 0;
+  uVar3 = 0;
   pDVar1 = s_ddlHeaderInfo;
   do {
-    if ((!param_2) || (pDVar1->inMinimalHeader != false)) {
-      if (pDVar1->component == param_3) {
-        uVar2 = DDL_Buffer_ReadHeaderBits(param_1,iVar3,s_ddlHeaderInfo[uVar4].bitSize);
+    if ((!isMinimal) || (pDVar1->inMinimalHeader != false)) {
+      if (pDVar1->component == component) {
+        uVar2 = DDL_Buffer_ReadHeaderBits(buff,offset,s_ddlHeaderInfo[uVar3].bitSize);
         return uVar2;
       }
-      iVar3 = iVar3 + pDVar1->bitSize;
+      offset = offset + pDVar1->bitSize;
     }
-    uVar4 = uVar4 + 1;
+    uVar3 = uVar3 + 1;
     pDVar1 = pDVar1 + 1;
-  } while (uVar4 < 7);
+  } while (uVar3 < 7);
   return 0;
 }
 
 
 // 14379D460  DDL_Header_Write  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:158)
 
-void __cdecl DDL::DDL_Header_Write(_iobuf *param_1,DDLDef *param_2)
+void __cdecl DDL::DDL_Header_Write(_iobuf *fp,DDLDef *ddlDef)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  if (param_1 != (_iobuf *)0x0) {
+  if (fp != (_iobuf *)0x0) {
     lVar1 = 0x148741460;
     lVar2 = 7;
     do {
-      if ((param_2->minimalHeader == false) || (*(char *)(lVar1 + 4) != '\0')) {
+      if ((ddlDef->minimalHeader == false) || (*(char *)(lVar1 + 4) != '\0')) {
         DDL_va("(HEADER) %s");
-        fprintf(param_1,"%8d,%12d,%5s,%-80s,%12s,%12d\n");
+        fprintf(fp,"%8d,%12d,%5s,%-80s,%12s,%12d\n");
       }
       lVar1 = lVar1 + 0x18;
       lVar2 = lVar2 + -1;
@@ -95,19 +95,19 @@ void __cdecl DDL::DDL_Header_Write(_iobuf *param_1,DDLDef *param_2)
 
 // 14379D1C0  DDL_Header_GetDecorationName  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:176)
 
-char * __cdecl DDL::DDL_Header_GetDecorationName(DDL_DECORATION param_1)
+char * __cdecl DDL::DDL_Header_GetDecorationName(DDL_DECORATION decoration)
 
 {
-  return s_ddlDecorationMapping[(int)param_1].name;
+  return s_ddlDecorationMapping[(int)decoration].name;
 }
 
 
 // 14379D1A0  DDL_Header_GetDecorationMask  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:181)
 
-uchar __cdecl DDL::DDL_Header_GetDecorationMask(DDL_DECORATION param_1)
+uchar __cdecl DDL::DDL_Header_GetDecorationMask(DDL_DECORATION decoration)
 
 {
-  return s_ddlDecorationMapping[(int)param_1].mask;
+  return s_ddlDecorationMapping[(int)decoration].mask;
 }
 
 
@@ -115,13 +115,13 @@ uchar __cdecl DDL::DDL_Header_GetDecorationMask(DDL_DECORATION param_1)
 // global s_ddlHeaderInfo 148741464 HighGlobal bool (1)
 // global s_ddlHeaderInfo 148741460 HighGlobal int (4)
 
-int __cdecl DDL::DDL_Header_GetBitSize(DDLDef *param_1)
+int __cdecl DDL::DDL_Header_GetBitSize(DDLDef *ddlDef)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = param_1->minimalHeader;
+  bVar1 = ddlDef->minimalHeader;
   if ((bVar1 == false) || (iVar2 = 0, s_ddlHeaderInfo[0].inMinimalHeader)) {
     iVar2 = s_ddlHeaderInfo[0].bitSize;
   }
@@ -149,35 +149,35 @@ int __cdecl DDL::DDL_Header_GetBitSize(DDLDef *param_1)
 
 // 14379CD00  DDL_Header_FlagSet  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:191)
 
-bool __cdecl DDL::DDL_Header_FlagSet(DDLContext *param_1,DDLFlag param_2,bool param_3)
+bool __cdecl DDL::DDL_Header_FlagSet(DDLContext *ddlContext,DDLFlag flag,bool state)
 
 {
   bool bVar1;
   uint uVar2;
   ulong64 uVar3;
   
-  if (((param_1 != (DDLContext *)0x0) && (param_1->def != (DDLDef *)0x0)) &&
-     (param_1->def->minimalHeader == false)) {
-    uVar3 = GetHeaderComponent(param_1->buff,false,DDL_HEADER_FLAGS);
-    bVar1 = DDL_Header_FlagGet(param_1,param_2);
-    if (param_3) {
+  if (((ddlContext != (DDLContext *)0x0) && (ddlContext->def != (DDLDef *)0x0)) &&
+     (ddlContext->def->minimalHeader == false)) {
+    uVar3 = GetHeaderComponent(ddlContext->buff,false,DDL_HEADER_FLAGS);
+    bVar1 = DDL_Header_FlagGet(ddlContext,flag);
+    if (state) {
       if (bVar1) {
         return true;
       }
-      uVar2 = (uint)uVar3 & 0xff | 1 << (param_2 & 0x1f);
+      uVar2 = (uint)uVar3 & 0xff | 1 << (flag & 0x1f);
       bVar1 = false;
     }
     else {
       if (!bVar1) {
         return true;
       }
-      uVar2 = (uint)uVar3 & 0xff & ~(1 << (param_2 & 0x1f));
+      uVar2 = (uint)uVar3 & 0xff & ~(1 << (flag & 0x1f));
       bVar1 = false;
-      if (param_2 == DDL_FLAG_DIRTY) {
+      if (flag == DDL_FLAG_DIRTY) {
         bVar1 = true;
       }
     }
-    bVar1 = SetHeaderComponent(param_1,DDL_HEADER_FLAGS,(ulonglong)(uVar2 & 0xff),bVar1);
+    bVar1 = SetHeaderComponent(ddlContext,DDL_HEADER_FLAGS,(ulonglong)(uVar2 & 0xff),bVar1);
     return bVar1;
   }
   return false;
@@ -186,15 +186,15 @@ bool __cdecl DDL::DDL_Header_FlagSet(DDLContext *param_1,DDLFlag param_2,bool pa
 
 // 14379CCA0  DDL_Header_FlagGet  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:240)
 
-bool __cdecl DDL::DDL_Header_FlagGet(DDLContext *param_1,DDLFlag param_2)
+bool __cdecl DDL::DDL_Header_FlagGet(DDLContext *ddlContext,DDLFlag flag)
 
 {
   ulong64 uVar1;
   
-  if (((param_1 != (DDLContext *)0x0) && (param_1->def != (DDLDef *)0x0)) &&
-     (param_1->def->minimalHeader == false)) {
-    uVar1 = GetHeaderComponent(param_1->buff,false,DDL_HEADER_FLAGS);
-    return (byte)((byte)(1 << ((byte)param_2 & 0x1f)) & (byte)uVar1) != 0;
+  if (((ddlContext != (DDLContext *)0x0) && (ddlContext->def != (DDLDef *)0x0)) &&
+     (ddlContext->def->minimalHeader == false)) {
+    uVar1 = GetHeaderComponent(ddlContext->buff,false,DDL_HEADER_FLAGS);
+    return (byte)((byte)(1 << ((byte)flag & 0x1f)) & (byte)uVar1) != 0;
   }
   return false;
 }
@@ -202,17 +202,17 @@ bool __cdecl DDL::DDL_Header_FlagGet(DDLContext *param_1,DDLFlag param_2)
 
 // 14379D3F0  DDL_Header_UpdateDataChecksum  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:262)
 
-int __cdecl DDL::DDL_Header_UpdateDataChecksum(DDLContext *param_1)
+int __cdecl DDL::DDL_Header_UpdateDataChecksum(DDLContext *ddlContext)
 
 {
   int iVar1;
   bool bVar2;
   uint uVar3;
   
-  iVar1 = param_1->def->headerByteSize;
-  uVar3 = DDL_BlockChecksum32((void *)((longlong)iVar1 + (longlong)param_1->buff),
-                              param_1->def->byteSize - iVar1,0);
-  bVar2 = SetHeaderComponent(param_1,DDL_HEADER_CHECKSUM,(ulonglong)uVar3,false);
+  iVar1 = ddlContext->def->headerByteSize;
+  uVar3 = DDL_BlockChecksum32((void *)((longlong)iVar1 + (longlong)ddlContext->buff),
+                              ddlContext->def->byteSize - iVar1,0);
+  bVar2 = SetHeaderComponent(ddlContext,DDL_HEADER_CHECKSUM,(ulonglong)uVar3,false);
   if (!bVar2) {
     uVar3 = 0;
   }
@@ -222,7 +222,7 @@ int __cdecl DDL::DDL_Header_UpdateDataChecksum(DDLContext *param_1)
 
 // 14379D340  DDL_Header_IsDataChecksumValid  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:278)
 
-bool __cdecl DDL::DDL_Header_IsDataChecksumValid(void *param_1,DDLDef *param_2)
+bool __cdecl DDL::DDL_Header_IsDataChecksumValid(void *buff,DDLDef *def)
 
 {
   uint uVar1;
@@ -230,22 +230,22 @@ bool __cdecl DDL::DDL_Header_IsDataChecksumValid(void *param_1,DDLDef *param_2)
   ulong64 uVar3;
   DDLHeaderComponentInfo *pDVar4;
   uint uVar5;
-  uint uVar6;
+  uint offset;
   
-  uVar1 = DDL_BlockChecksum32((void *)((longlong)param_1 + (longlong)param_2->headerByteSize),
-                              param_2->byteSize - param_2->headerByteSize,0);
+  uVar1 = DDL_BlockChecksum32((void *)((longlong)buff + (longlong)def->headerByteSize),
+                              def->byteSize - def->headerByteSize,0);
   pDVar4 = s_ddlHeaderInfo;
   uVar2 = 0;
-  uVar6 = uVar2;
+  offset = uVar2;
   uVar5 = uVar2;
   do {
-    if ((param_2->minimalHeader == false) || (pDVar4->inMinimalHeader != false)) {
+    if ((def->minimalHeader == false) || (pDVar4->inMinimalHeader != false)) {
       if (pDVar4->component == DDL_HEADER_CHECKSUM) {
-        uVar3 = DDL_Buffer_ReadHeaderBits(param_1,uVar6,s_ddlHeaderInfo[uVar5].bitSize);
+        uVar3 = DDL_Buffer_ReadHeaderBits(buff,offset,s_ddlHeaderInfo[uVar5].bitSize);
         uVar2 = (uint)uVar3;
         break;
       }
-      uVar6 = uVar6 + pDVar4->bitSize;
+      offset = offset + pDVar4->bitSize;
     }
     uVar5 = uVar5 + 1;
     pDVar4 = pDVar4 + 1;
@@ -417,31 +417,31 @@ LAB_14379cff5:
 
 // 14379D1E0  DDL_Header_Init  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_header.cpp:307)
 
-bool __cdecl DDL::DDL_Header_Init(DDLDef *param_1,DDLContext *param_2)
+bool __cdecl DDL::DDL_Header_Init(DDLDef *ddlDef,DDLContext *ddlContext)
 
 {
   int iVar1;
   bool bVar2;
   uint uVar3;
   
-  if (param_2->len < param_1->headerByteSize) {
+  if (ddlContext->len < ddlDef->headerByteSize) {
     return false;
   }
-  memset(param_2->buff,0,(longlong)param_1->headerByteSize);
-  if (param_2->def->minimalHeader != false) {
-    bVar2 = SetHeaderComponent(param_2,DDL_HEADER_VERSION,(ulonglong)param_1->version,false);
+  memset(ddlContext->buff,0,(longlong)ddlDef->headerByteSize);
+  if (ddlContext->def->minimalHeader != false) {
+    bVar2 = SetHeaderComponent(ddlContext,DDL_HEADER_VERSION,(ulonglong)ddlDef->version,false);
     return bVar2;
   }
-  SetHeaderComponent(param_2,DDL_HEADER_FLAGS,0,false);
-  SetHeaderComponent(param_2,DDL_HEADER_MAGIC,0x7376,false);
-  SetHeaderComponent(param_2,DDL_HEADER_BUILD_ID,7,false);
-  SetHeaderComponent(param_2,DDL_HEADER_VERSION,(ulonglong)param_1->version,false);
-  SetHeaderComponent(param_2,DDL_HEADER_RESERVED,0,false);
-  SetHeaderComponent(param_2,DDL_HEADER_GUID,param_1->guid,false);
-  iVar1 = param_2->def->headerByteSize;
-  uVar3 = DDL_BlockChecksum32((void *)((longlong)iVar1 + (longlong)param_2->buff),
-                              param_2->def->byteSize - iVar1,0);
-  bVar2 = SetHeaderComponent(param_2,DDL_HEADER_CHECKSUM,(ulonglong)uVar3,false);
+  SetHeaderComponent(ddlContext,DDL_HEADER_FLAGS,0,false);
+  SetHeaderComponent(ddlContext,DDL_HEADER_MAGIC,0x7376,false);
+  SetHeaderComponent(ddlContext,DDL_HEADER_BUILD_ID,7,false);
+  SetHeaderComponent(ddlContext,DDL_HEADER_VERSION,(ulonglong)ddlDef->version,false);
+  SetHeaderComponent(ddlContext,DDL_HEADER_RESERVED,0,false);
+  SetHeaderComponent(ddlContext,DDL_HEADER_GUID,ddlDef->guid,false);
+  iVar1 = ddlContext->def->headerByteSize;
+  uVar3 = DDL_BlockChecksum32((void *)((longlong)iVar1 + (longlong)ddlContext->buff),
+                              ddlContext->def->byteSize - iVar1,0);
+  bVar2 = SetHeaderComponent(ddlContext,DDL_HEADER_CHECKSUM,(ulonglong)uVar3,false);
   if (!bVar2) {
     uVar3 = 0;
   }

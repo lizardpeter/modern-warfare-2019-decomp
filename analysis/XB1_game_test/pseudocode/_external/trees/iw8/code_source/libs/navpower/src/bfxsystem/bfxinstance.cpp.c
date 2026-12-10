@@ -19,10 +19,10 @@ bfx::AdditionalSystemInstanceData::AdditionalSystemInstanceData(AdditionalSystem
 // 1429EFD60  SystemInstance  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxinstance.cpp:68)
 
 SystemInstance * __thiscall
-bfx::SystemInstance::SystemInstance(SystemInstance *this,MemoryManager *param_1)
+bfx::SystemInstance::SystemInstance(SystemInstance *this,MemoryManager *pMemoryManager)
 
 {
-  this->m_pMemoryManager = param_1;
+  this->m_pMemoryManager = pMemoryManager;
   this->m_pInternalAllocator = (CustomAllocator *)0x0;
   this->m_pSystemParams = (SystemParams *)0x0;
   this->m_pComponentManager = (ComponentManager *)0x0;
@@ -69,11 +69,11 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
   ColliderManager *this_01;
   SystemMCore *pSVar6;
   ReplayRecorder *pRVar7;
-  ReplayPlayer *pRVar8;
-  SystemReplayManager *pSVar9;
+  ReplayPlayer *pReplayPlayer;
+  SystemReplayManager *pSVar8;
   ResourceManager *this_02;
-  ComponentManager *pCVar10;
-  SystemDebugOptions *pSVar11;
+  ComponentManager *pCVar9;
+  SystemDebugOptions *pSVar10;
   
   pMVar1 = g_pCurInstance->m_pMemoryManager;
   if (pMVar1->m_debugFlags == 0) {
@@ -83,7 +83,7 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
   else {
     pCVar2 = MemoryManager::Malloc(pMVar1,0xc,MEM_BFXSYSTEM,8);
   }
-  pCVar10 = (ComponentManager *)0x0;
+  pCVar9 = (ComponentManager *)0x0;
   if (pCVar2 == (ComponentManager *)0x0) {
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
@@ -91,7 +91,7 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
     }
     else {
       (*pMVar1->m_pOutOfMemCB)();
-      pCVar2 = pCVar10;
+      pCVar2 = pCVar9;
     }
   }
   else {
@@ -109,7 +109,7 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
     pCVar2 = MemoryManager::Malloc(pMVar1,0x48,MEM_BFXSYSTEM,8);
   }
   if (pCVar2 == (ComponentManager *)0x0) {
-    pCVar2 = pCVar10;
+    pCVar2 = pCVar9;
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -136,7 +136,7 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
     pCVar2 = MemoryManager::Malloc(pMVar1,0x18,MEM_BFXSYSTEM,8);
   }
   if (pCVar2 == (ComponentManager *)0x0) {
-    pCVar2 = pCVar10;
+    pCVar2 = pCVar9;
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -160,7 +160,7 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
     this_00 = MemoryManager::Malloc(pMVar1,0x20,MEM_BFXSYSTEM,8);
   }
   if (this_00 == (TimerManager *)0x0) {
-    pCVar2 = pCVar10;
+    pCVar2 = pCVar9;
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -183,7 +183,7 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
     this_01 = MemoryManager::Malloc(pMVar1,0x30,MEM_BFXSYSTEM,8);
   }
   if (this_01 == (ColliderManager *)0x0) {
-    pCVar2 = pCVar10;
+    pCVar2 = pCVar9;
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -199,10 +199,10 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
   this->m_pSystemMCore = pSVar6;
   pRVar7 = CreateReplayRecorder(this);
   this->m_pReplayRecorder = pRVar7;
-  pRVar8 = CreateReplayPlayer(this);
-  this->m_pReplayPlayer = pRVar8;
-  pSVar9 = CreateSystemReplayer(pRVar8);
-  this->m_pSystemReplayManager = pSVar9;
+  pReplayPlayer = CreateReplayPlayer(this);
+  this->m_pReplayPlayer = pReplayPlayer;
+  pSVar8 = CreateSystemReplayer(pReplayPlayer);
+  this->m_pSystemReplayManager = pSVar8;
   pMVar1 = g_pCurInstance->m_pMemoryManager;
   if (pMVar1->m_debugFlags == 0) {
     this_02 = (ResourceManager *)
@@ -220,18 +220,18 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
     }
   }
   else {
-    pCVar10 = (ComponentManager *)ResourceManager::ResourceManager(this_02);
+    pCVar9 = (ComponentManager *)ResourceManager::ResourceManager(this_02);
   }
-  this->m_pResourceManager = (ResourceManager *)pCVar10;
+  this->m_pResourceManager = (ResourceManager *)pCVar9;
   pMVar1 = g_pCurInstance->m_pMemoryManager;
   if (pMVar1->m_debugFlags == 0) {
-    pSVar11 = (SystemDebugOptions *)
+    pSVar10 = (SystemDebugOptions *)
               (**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,4);
   }
   else {
-    pSVar11 = MemoryManager::Malloc(pMVar1,4,MEM_BFXSYSTEM,8);
+    pSVar10 = MemoryManager::Malloc(pMVar1,4,MEM_BFXSYSTEM,8);
   }
-  if (pSVar11 == (SystemDebugOptions *)0x0) {
+  if (pSVar10 == (SystemDebugOptions *)0x0) {
     if (pMVar1->m_pOutOfMemCB != (_func___cdecl_void *)0x0) {
       (*pMVar1->m_pOutOfMemCB)();
       this->m_pDebugOptions = (SystemDebugOptions *)0x0;
@@ -241,11 +241,11 @@ void __thiscall bfx::SystemInstance::Init(SystemInstance *this)
     this->m_pDebugOptions = (SystemDebugOptions *)0x0;
     return;
   }
-  pSVar11->m_drawStats = false;
-  pSVar11->m_drawMemory = false;
-  pSVar11->m_drawTimings = false;
-  pSVar11->m_drawSpaceAxes = false;
-  this->m_pDebugOptions = pSVar11;
+  pSVar10->m_drawStats = false;
+  pSVar10->m_drawMemory = false;
+  pSVar10->m_drawTimings = false;
+  pSVar10->m_drawSpaceAxes = false;
+  this->m_pDebugOptions = pSVar10;
   return;
 }
 
@@ -408,7 +408,8 @@ void __thiscall bfx::SystemInstance::Start(SystemInstance *this)
 
 // 1429F0590  SetSystemParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxinstance.cpp:146)
 
-void __thiscall bfx::SystemInstance::SetSystemParams(SystemInstance *this,SystemParams *param_1)
+void __thiscall
+bfx::SystemInstance::SetSystemParams(SystemInstance *this,SystemParams *systemParams)
 
 {
   SystemParams *pSVar1;
@@ -420,18 +421,18 @@ void __thiscall bfx::SystemInstance::SetSystemParams(SystemInstance *this,System
   Matrix local_48;
   
   pSVar1 = this->m_pSystemParams;
-  UVar4 = param_1->m_upAxis;
-  pSVar1->m_scaleDist = param_1->m_scaleDist;
+  UVar4 = systemParams->m_upAxis;
+  pSVar1->m_scaleDist = systemParams->m_scaleDist;
   pSVar1->m_upAxis = UVar4;
-  uVar3 = *(undefined3 *)&param_1->field_0x9;
-  pSVar1->m_memoryTags = param_1->m_memoryTags;
+  uVar3 = *(undefined3 *)&systemParams->field_0x9;
+  pSVar1->m_memoryTags = systemParams->m_memoryTags;
   *(undefined3 *)&pSVar1->field_0x9 = uVar3;
-  pVVar5 = bfx::GetUpVec(&local_58,param_1->m_upAxis);
+  pVVar5 = bfx::GetUpVec(&local_58,systemParams->m_upAxis);
   pAVar2 = this->m_pAdditionalData;
   (pAVar2->m_upVec).m_x = pVVar5->m_x;
   (pAVar2->m_upVec).m_y = pVVar5->m_y;
   (pAVar2->m_upVec).m_z = pVVar5->m_z;
-  if (param_1->m_upAxis != Z_UP) {
+  if (systemParams->m_upAxis != Z_UP) {
     UVar4 = GetUpAxis(this);
     GetUpMatrix(&local_48,UVar4);
     pAVar2 = this->m_pAdditionalData;

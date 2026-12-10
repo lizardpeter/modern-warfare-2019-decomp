@@ -17,35 +17,35 @@ char * __thiscall hknpManifoldEvent::getStatusAsString(hknpManifoldEvent *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkcdManifold4 * __thiscall
-hknpManifoldEvent::getManifold(hknpManifoldEvent *this,hknpWorld *param_1,uchar (*param_2) [128])
+hknpManifoldEvent::getManifold(hknpManifoldEvent *this,hknpWorld *world,uchar (*buffer) [128])
 
 {
   longlong lVar1;
   longlong lVar2;
-  hknpMotion *phVar3;
-  hknpMotion *phVar4;
-  hkcdManifold4 *phVar5;
+  hknpMotion *motionA;
+  hknpMotion *motionB;
+  hkcdManifold4 *phVar3;
   
-  phVar5 = &this->m_manifold;
+  phVar3 = &this->m_manifold;
   if ((this->m_manifold).m_numPoints == -1) {
-    lVar1 = *(longlong *)&param_1->field_0x20;
-    lVar2 = (**(code **)(lVar1 + 0x68))(&param_1->field_0x20,(int)this->_padding_);
-    phVar3 = (hknpMotion *)
-             (**(code **)(lVar1 + 200))(&param_1->field_0x20,*(undefined4 *)(lVar2 + 0x40));
-    lVar1 = *(longlong *)&param_1->field_0x20;
+    lVar1 = *(longlong *)&world->field_0x20;
+    lVar2 = (**(code **)(lVar1 + 0x68))(&world->field_0x20,(int)this->_padding_);
+    motionA = (hknpMotion *)
+              (**(code **)(lVar1 + 200))(&world->field_0x20,*(undefined4 *)(lVar2 + 0x40));
+    lVar1 = *(longlong *)&world->field_0x20;
     lVar2 = (**(code **)(lVar1 + 0x68))
-                      (&param_1->field_0x20,*(undefined4 *)((longlong)&this->_padding_ + 4));
-    phVar4 = (hknpMotion *)
-             (**(code **)(lVar1 + 200))(&param_1->field_0x20,*(undefined4 *)(lVar2 + 0x40));
+                      (&world->field_0x20,*(undefined4 *)((longlong)&this->_padding_ + 4));
+    motionB = (hknpMotion *)
+              (**(code **)(lVar1 + 200))(&world->field_0x20,*(undefined4 *)(lVar2 + 0x40));
     hknpContactJacobianUtil::calculateManifold
               ((hknpStreamContactJacobian *)
                (this->m_cache->m_contactJacobianBlock->m_data +
-               ((ulonglong)this->m_cache->m_contactJacobianOffset - 0x20)),&param_1->m_solverInfo,
-               phVar3,phVar4,(uint)(((param_1->m_simulationStage).m_storage & 0x18) == 0),
-               (hkcdManifold4 *)param_2);
-    phVar5 = (hkcdManifold4 *)param_2;
+               ((ulonglong)this->m_cache->m_contactJacobianOffset - 0x20)),&world->m_solverInfo,
+               motionA,motionB,(uint)(((world->m_simulationStage).m_storage & 0x18) == 0),
+               (hkcdManifold4 *)buffer);
+    phVar3 = (hkcdManifold4 *)buffer;
   }
-  return phVar5;
+  return phVar3;
 }
 
 
@@ -72,38 +72,38 @@ int __thiscall hknpManifoldEvent::getNumContactPoints(hknpManifoldEvent *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpManifoldEvent::printCommand(hknpManifoldEvent *this,hknpWorld *param_1,hkOstream *param_2)
+hknpManifoldEvent::printCommand(hknpManifoldEvent *this,hknpWorld *world,hkOstream *out)
 
 {
   uint uVar1;
   int iVar2;
   longlong lVar3;
-  char *pcVar4;
-  hkOstream *phVar5;
-  int iVar6;
-  float fVar7;
+  char *s;
+  hkOstream *phVar4;
+  int iVar5;
+  float f;
   
   lVar3 = this->_padding_;
   uVar1 = *(uint *)((longlong)&this->_padding_ + 4);
-  pcVar4 = getStatusAsString(this);
-  phVar5 = hkOstream::operator<<(param_2,"hknpManifoldEvent ");
-  phVar5 = hkOstream::operator<<(phVar5,pcVar4);
-  phVar5 = hkOstream::operator<<(phVar5," bodyIds=");
-  phVar5 = hkOstream::operator<<(phVar5,(uint)lVar3 & 0xffffff);
-  phVar5 = hkOstream::operator<<(phVar5,",");
-  phVar5 = hkOstream::operator<<(phVar5,uVar1 & 0xffffff);
-  phVar5 = hkOstream::operator<<(phVar5," normal=");
-  hkOstream::operator<<(phVar5,&(this->m_manifold).m_normal);
+  s = getStatusAsString(this);
+  phVar4 = hkOstream::operator<<(out,"hknpManifoldEvent ");
+  phVar4 = hkOstream::operator<<(phVar4,s);
+  phVar4 = hkOstream::operator<<(phVar4," bodyIds=");
+  phVar4 = hkOstream::operator<<(phVar4,(uint)lVar3 & 0xffffff);
+  phVar4 = hkOstream::operator<<(phVar4,",");
+  phVar4 = hkOstream::operator<<(phVar4,uVar1 & 0xffffff);
+  phVar4 = hkOstream::operator<<(phVar4," normal=");
+  hkOstream::operator<<(phVar4,&(this->m_manifold).m_normal);
   iVar2 = (this->m_manifold).m_numPoints;
-  if ((iVar2 != -1) && (iVar6 = 0, 0 < iVar2)) {
+  if ((iVar2 != -1) && (iVar5 = 0, 0 < iVar2)) {
     do {
-      fVar7 = (this->m_manifold).m_distances[iVar6];
-      phVar5 = hkOstream::operator<<(param_2,"\n\t\tpos=");
-      phVar5 = hkOstream::operator<<(phVar5,(this->m_manifold).m_positions + iVar6);
-      phVar5 = hkOstream::operator<<(phVar5," dist=");
-      hkOstream::operator<<(phVar5,fVar7);
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < (this->m_manifold).m_numPoints);
+      f = (this->m_manifold).m_distances[iVar5];
+      phVar4 = hkOstream::operator<<(out,"\n\t\tpos=");
+      phVar4 = hkOstream::operator<<(phVar4,(this->m_manifold).m_positions + iVar5);
+      phVar4 = hkOstream::operator<<(phVar4," dist=");
+      hkOstream::operator<<(phVar4,f);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < (this->m_manifold).m_numPoints);
   }
   return;
 }
@@ -114,25 +114,25 @@ hknpManifoldEvent::printCommand(hknpManifoldEvent *this,hknpWorld *param_1,hkOst
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpTriggerEvent::printCommand(hknpTriggerEvent *this,hknpWorld *param_1,hkOstream *param_2)
+hknpTriggerEvent::printCommand(hknpTriggerEvent *this,hknpWorld *world,hkOstream *out)
 
 {
   uint uVar1;
   longlong lVar2;
   hkOstream *phVar3;
-  char *pcVar4;
+  char *s;
   
   uVar1 = *(uint *)((longlong)&this->_padding_ + 4);
   lVar2 = this->_padding_;
-  phVar3 = hkOstream::operator<<(param_2,"TriggerEvent bodyIds=");
+  phVar3 = hkOstream::operator<<(out,"TriggerEvent bodyIds=");
   phVar3 = hkOstream::operator<<(phVar3,(uint)lVar2 & 0xffffff);
   phVar3 = hkOstream::operator<<(phVar3,",");
   hkOstream::operator<<(phVar3,uVar1 & 0xffffff);
-  pcVar4 = " Status=Entered";
+  s = " Status=Entered";
   if ((this->m_status).m_storage != '\0') {
-    pcVar4 = " Status=Exited";
+    s = " Status=Exited";
   }
-  hkOstream::operator<<(param_2,pcVar4);
+  hkOstream::operator<<(out,s);
   return;
 }
 
@@ -143,22 +143,21 @@ hknpTriggerEvent::printCommand(hknpTriggerEvent *this,hknpWorld *param_1,hkOstre
 
 void __thiscall
 hknpParticlesCollidedWithBodiesEvent::printCommand
-          (hknpParticlesCollidedWithBodiesEvent *this,hknpWorld *param_1,hkOstream *param_2)
+          (hknpParticlesCollidedWithBodiesEvent *this,hknpWorld *world,hkOstream *out)
 
 {
-  uint uVar1;
+  uint u;
+  int *piVar1;
   int *piVar2;
-  int *piVar3;
-  hkOstream *phVar4;
+  hkOstream *phVar3;
   
-  piVar2 = (this->m_particlesCollided).m_end;
-  piVar3 = (this->m_particlesCollided).m_begin;
-  uVar1 = (this->m_particlesColliderId).m_serialAndIndex;
-  phVar4 = hkOstream::operator<<
-                     (param_2,"hknpParticlesCollidedWithBodiesEvent particlesColliderId=");
-  phVar4 = hkOstream::operator<<(phVar4,uVar1);
-  phVar4 = hkOstream::operator<<(phVar4," numParticles=");
-  hkOstream::operator<<(phVar4,(int)((longlong)piVar2 - (longlong)piVar3 >> 2));
+  piVar1 = (this->m_particlesCollided).m_end;
+  piVar2 = (this->m_particlesCollided).m_begin;
+  u = (this->m_particlesColliderId).m_serialAndIndex;
+  phVar3 = hkOstream::operator<<(out,"hknpParticlesCollidedWithBodiesEvent particlesColliderId=");
+  phVar3 = hkOstream::operator<<(phVar3,u);
+  phVar3 = hkOstream::operator<<(phVar3," numParticles=");
+  hkOstream::operator<<(phVar3,(int)((longlong)piVar1 - (longlong)piVar2 >> 2));
   return;
 }
 
@@ -169,22 +168,21 @@ hknpParticlesCollidedWithBodiesEvent::printCommand
 
 void __thiscall
 hknpParticlesCollidedWithParticlesEvent::printCommand
-          (hknpParticlesCollidedWithParticlesEvent *this,hknpWorld *param_1,hkOstream *param_2)
+          (hknpParticlesCollidedWithParticlesEvent *this,hknpWorld *world,hkOstream *out)
 
 {
-  uint uVar1;
+  uint u;
+  hknpParticleCollisionPair *phVar1;
   hknpParticleCollisionPair *phVar2;
-  hknpParticleCollisionPair *phVar3;
-  hkOstream *phVar4;
+  hkOstream *phVar3;
   
-  phVar2 = (this->m_particlesCollided).m_end;
-  phVar3 = (this->m_particlesCollided).m_begin;
-  uVar1 = (this->m_particlesColliderId).m_serialAndIndex;
-  phVar4 = hkOstream::operator<<
-                     (param_2,"hknpParticlesCollidedWithParticlesEvent particleColliderId=");
-  phVar4 = hkOstream::operator<<(phVar4,uVar1);
-  phVar4 = hkOstream::operator<<(phVar4," numParticles=");
-  hkOstream::operator<<(phVar4,(int)((longlong)phVar2 - (longlong)phVar3 >> 3));
+  phVar1 = (this->m_particlesCollided).m_end;
+  phVar2 = (this->m_particlesCollided).m_begin;
+  u = (this->m_particlesColliderId).m_serialAndIndex;
+  phVar3 = hkOstream::operator<<(out,"hknpParticlesCollidedWithParticlesEvent particleColliderId=");
+  phVar3 = hkOstream::operator<<(phVar3,u);
+  phVar3 = hkOstream::operator<<(phVar3," numParticles=");
+  hkOstream::operator<<(phVar3,(int)((longlong)phVar1 - (longlong)phVar2 >> 3));
   return;
 }
 
@@ -195,18 +193,17 @@ hknpParticlesCollidedWithParticlesEvent::printCommand
 
 void __thiscall
 hknpParticleBodyImpulseAppliedEvent::printCommand
-          (hknpParticleBodyImpulseAppliedEvent *this,hknpWorld *param_1,hkOstream *param_2)
+          (hknpParticleBodyImpulseAppliedEvent *this,hknpWorld *world,hkOstream *out)
 
 {
-  uint uVar1;
-  hkOstream *phVar2;
+  uint u;
+  hkOstream *phVar1;
   
-  uVar1 = (this->m_particlesColliderId).m_serialAndIndex;
-  phVar2 = hkOstream::operator<<(param_2,"hknpParticleBodyImpulseAppliedEvent particlesColliderId=")
-  ;
-  phVar2 = hkOstream::operator<<(phVar2,uVar1);
-  phVar2 = hkOstream::operator<<(phVar2," particleIndex=");
-  hkOstream::operator<<(phVar2,this->m_particleIndex);
+  u = (this->m_particlesColliderId).m_serialAndIndex;
+  phVar1 = hkOstream::operator<<(out,"hknpParticleBodyImpulseAppliedEvent particlesColliderId=");
+  phVar1 = hkOstream::operator<<(phVar1,u);
+  phVar1 = hkOstream::operator<<(phVar1," particleIndex=");
+  hkOstream::operator<<(phVar1,this->m_particleIndex);
   return;
 }
 
@@ -217,16 +214,16 @@ hknpParticleBodyImpulseAppliedEvent::printCommand
 
 void __thiscall
 hknpParticleParticleImpulseAppliedEvent::printCommand
-          (hknpParticleParticleImpulseAppliedEvent *this,hknpWorld *param_1,hkOstream *param_2)
+          (hknpParticleParticleImpulseAppliedEvent *this,hknpWorld *world,hkOstream *out)
 
 {
-  uint uVar1;
+  uint u;
   hkOstream *this_00;
   
-  uVar1 = (this->m_particlesColliderId).m_serialAndIndex;
-  this_00 = hkOstream::operator<<
-                      (param_2,"hknpParticleParticleImpulseAppliedEvent particleColliderId=");
-  hkOstream::operator<<(this_00,uVar1);
+  u = (this->m_particlesColliderId).m_serialAndIndex;
+  this_00 = hkOstream::operator<<(out,"hknpParticleParticleImpulseAppliedEvent particleColliderId=")
+  ;
+  hkOstream::operator<<(this_00,u);
   return;
 }
 
@@ -237,15 +234,15 @@ hknpParticleParticleImpulseAppliedEvent::printCommand
 
 void __thiscall
 hknpParticlesExitedBroadPhaseEvent::printCommand
-          (hknpParticlesExitedBroadPhaseEvent *this,hknpWorld *param_1,hkOstream *param_2)
+          (hknpParticlesExitedBroadPhaseEvent *this,hknpWorld *world,hkOstream *out)
 
 {
-  uint uVar1;
+  uint u;
   hkOstream *this_00;
   
-  uVar1 = (this->m_particlesColliderId).m_serialAndIndex;
-  this_00 = hkOstream::operator<<(param_2,"hknpParticlesExitedBroadPhaseEvent particleColliderId=");
-  hkOstream::operator<<(this_00,uVar1);
+  u = (this->m_particlesColliderId).m_serialAndIndex;
+  this_00 = hkOstream::operator<<(out,"hknpParticlesExitedBroadPhaseEvent particleColliderId=");
+  hkOstream::operator<<(this_00,u);
   return;
 }
 
@@ -255,10 +252,10 @@ hknpParticlesExitedBroadPhaseEvent::printCommand
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpReserved0Event::printCommand(hknpReserved0Event *this,hknpWorld *param_1,hkOstream *param_2)
+hknpReserved0Event::printCommand(hknpReserved0Event *this,hknpWorld *world,hkOstream *out)
 
 {
-  hkOstream::operator<<(param_2,"Reserved");
+  hkOstream::operator<<(out,"Reserved");
   return;
 }
 
@@ -268,10 +265,10 @@ hknpReserved0Event::printCommand(hknpReserved0Event *this,hknpWorld *param_1,hkO
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpReserved1Event::printCommand(hknpReserved1Event *this,hknpWorld *param_1,hkOstream *param_2)
+hknpReserved1Event::printCommand(hknpReserved1Event *this,hknpWorld *world,hkOstream *out)
 
 {
-  hkOstream::operator<<(param_2,"Reserved");
+  hkOstream::operator<<(out,"Reserved");
   return;
 }
 

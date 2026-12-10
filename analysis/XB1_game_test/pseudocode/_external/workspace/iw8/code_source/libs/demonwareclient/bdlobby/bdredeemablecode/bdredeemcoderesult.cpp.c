@@ -46,7 +46,7 @@ void __thiscall bdRedeemCodeResult::reset(bdRedeemCodeResult *this)
 // 1436A7BD0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcoderesult.cpp:24)
 
 bool __thiscall
-bdRedeemCodeResult::serialize(bdRedeemCodeResult *this,bdStructBufferSerializer *param_1)
+bdRedeemCodeResult::serialize(bdRedeemCodeResult *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -62,7 +62,7 @@ bdRedeemCodeResult::serialize(bdRedeemCodeResult *this,bdStructBufferSerializer 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdRedeemCodeResult::deserialize(bdRedeemCodeResult *this,bdStructBufferDeserializer *param_1)
+bdRedeemCodeResult::deserialize(bdRedeemCodeResult *this,bdStructBufferDeserializer *deserializer)
 
 {
   uint *puVar1;
@@ -94,7 +94,7 @@ bdRedeemCodeResult::deserialize(bdRedeemCodeResult *this,bdStructBufferDeseriali
   do {
     if (bVar7) {
       bVar7 = bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedCurrency>
-                        (param_1,2,&this->m_grantedCurrencies);
+                        (deserializer,2,&this->m_grantedCurrencies);
       if (!bVar7) {
         return false;
       }
@@ -102,10 +102,10 @@ bdRedeemCodeResult::deserialize(bdRedeemCodeResult *this,bdStructBufferDeseriali
     }
     bdRedeemCodeGrantedItem::bdRedeemCodeGrantedItem((bdRedeemCodeGrantedItem *)local_3e8);
     bVar6 = bdStructBufferDeserializer::readObject
-                      (param_1,1,(bdStructBufferSerializable *)local_3e8);
+                      (deserializer,1,(bdStructBufferSerializable *)local_3e8);
     if (bVar6) {
       bVar6 = true;
-      bVar8 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar8 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar8 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar7 = true;
       }
@@ -199,8 +199,8 @@ bdRedeemCodeResult::deserialize(bdRedeemCodeResult *this,bdStructBufferDeseriali
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedCurrency>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdFastArray<bdRedeemCodeGrantedCurrency> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdFastArray<bdRedeemCodeGrantedCurrency> *objects)
 
 {
   bdRedeemCodeGrantedCurrency *pbVar1;
@@ -214,10 +214,10 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedCurrency>
   bdReferencable local_40;
   
   bVar4 = true;
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdRedeemCodeGrantedCurrency *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdRedeemCodeGrantedCurrency *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   bVar3 = false;
   do {
     if (bVar3) {
@@ -225,16 +225,15 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedCurrency>
     }
     bdRedeemCodeGrantedCurrency::bdRedeemCodeGrantedCurrency
               ((bdRedeemCodeGrantedCurrency *)local_60);
-    if ((bVar4) && (bVar4 = readObject(this,param_1,(bdStructBufferSerializable *)local_60), bVar4))
-    {
+    if ((bVar4) && (bVar4 = readObject(this,tag,(bdStructBufferSerializable *)local_60), bVar4)) {
       bVar4 = true;
       bVar5 = getLastReadResult(this);
       if (bVar5 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar3 = true;
       }
       else {
-        uVar2 = param_2->m_capacity;
-        if (param_2->m_size == uVar2) {
+        uVar2 = objects->m_capacity;
+        if (objects->m_size == uVar2) {
           uVar6 = uVar2;
           if (uVar2 == 0) {
             uVar6 = 1;
@@ -243,18 +242,18 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedCurrency>
           uVar6 = uVar6 + uVar2;
           if (uVar6 != 0) {
             _Dst = bdMemory::allocate((ulonglong)uVar6 * 0x30);
-            if (param_2->m_size != 0) {
-              memcpy(_Dst,param_2->m_data,(ulonglong)param_2->m_size * 0x30);
+            if (objects->m_size != 0) {
+              memcpy(_Dst,objects->m_data,(ulonglong)objects->m_size * 0x30);
             }
           }
-          bdMemory::deallocate(param_2->m_data);
-          param_2->m_data = _Dst;
-          param_2->m_capacity = uVar6;
+          bdMemory::deallocate(objects->m_data);
+          objects->m_data = _Dst;
+          objects->m_capacity = uVar6;
         }
         else {
-          _Dst = param_2->m_data;
+          _Dst = objects->m_data;
         }
-        uVar2 = param_2->m_size;
+        uVar2 = objects->m_size;
         pbVar1 = _Dst + uVar2;
         *(undefined8 *)pbVar1 = local_60._0_8_;
         *(undefined8 *)&pbVar1->field_0x8 = local_60._8_8_;
@@ -263,7 +262,7 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedCurrency>
         *(undefined8 *)&pbVar1->m_balanceDelta = local_60._24_8_;
         *(longlong *)&_Dst[uVar2].field_0x20 = local_40._padding_;
         *(undefined8 *)(&_Dst[uVar2].field_0x20 + 8) = local_40._8_8_;
-        param_2->m_size = param_2->m_size + 1;
+        objects->m_size = objects->m_size + 1;
       }
     }
     else {
@@ -284,8 +283,7 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedCurrency>
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedItem>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdFastArray<bdRedeemCodeGrantedItem> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdFastArray<bdRedeemCodeGrantedItem> *objects)
 
 {
   uint uVar1;
@@ -309,26 +307,25 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedItem>
   local_408 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_428;
   bVar6 = true;
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdRedeemCodeGrantedItem *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdRedeemCodeGrantedItem *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   bVar4 = false;
   do {
     if (bVar4) {
       return bVar6;
     }
     bdRedeemCodeGrantedItem::bdRedeemCodeGrantedItem((bdRedeemCodeGrantedItem *)local_3f8);
-    if ((bVar6) && (bVar6 = readObject(this,param_1,(bdStructBufferSerializable *)local_3f8), bVar6)
-       ) {
+    if ((bVar6) && (bVar6 = readObject(this,tag,(bdStructBufferSerializable *)local_3f8), bVar6)) {
       bVar6 = true;
       bVar7 = getLastReadResult(this);
       if (bVar7 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar4 = true;
       }
       else {
-        uVar1 = param_2->m_capacity;
-        if (param_2->m_size == uVar1) {
+        uVar1 = objects->m_capacity;
+        if (objects->m_size == uVar1) {
           uVar12 = uVar1;
           if (uVar1 == 0) {
             uVar12 = 1;
@@ -337,19 +334,19 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedItem>
           uVar12 = uVar12 + uVar1;
           if (uVar12 != 0) {
             pbVar8 = bdMemory::allocate((ulonglong)uVar12 * 0x3b0);
-            if (param_2->m_size != 0) {
-              memcpy(pbVar8,param_2->m_data,(ulonglong)param_2->m_size * 0x3b0);
+            if (objects->m_size != 0) {
+              memcpy(pbVar8,objects->m_data,(ulonglong)objects->m_size * 0x3b0);
             }
           }
-          bdMemory::deallocate(param_2->m_data);
-          param_2->m_data = pbVar8;
-          param_2->m_capacity = uVar12;
+          bdMemory::deallocate(objects->m_data);
+          objects->m_data = pbVar8;
+          objects->m_capacity = uVar12;
         }
         else {
-          pbVar8 = param_2->m_data;
+          pbVar8 = objects->m_data;
         }
         lVar11 = 7;
-        pbVar8 = pbVar8 + param_2->m_size;
+        pbVar8 = pbVar8 + objects->m_size;
         puVar5 = (undefined8 *)local_3f8;
         do {
           puVar10 = puVar5;
@@ -396,7 +393,7 @@ bdStructBufferDeserializer::readObjectArray<bdRedeemCodeGrantedItem>
         uVar2 = puVar10[0x15];
         *(undefined8 *)(pbVar9->m_itemName + 0x8c) = puVar10[0x14];
         *(undefined8 *)(pbVar9->m_itemName + 0x94) = uVar2;
-        param_2->m_size = param_2->m_size + 1;
+        objects->m_size = objects->m_size + 1;
       }
     }
     else {

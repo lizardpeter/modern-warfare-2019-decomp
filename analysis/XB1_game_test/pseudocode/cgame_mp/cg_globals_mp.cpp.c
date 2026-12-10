@@ -32,15 +32,15 @@
 
 CgGlobalsMP * __thiscall
 CgGlobalsMP::CgGlobalsMP
-          (CgGlobalsMP *this,LocalClientNum_t param_1,characterInfo_t *param_2,
-          CgCharacterInfo *param_3,int param_4)
+          (CgGlobalsMP *this,LocalClientNum_t localClientNum,characterInfo_t *characterInfos,
+          CgCharacterInfo *clientCharacterInfos,int characterInfoCount)
 
 {
-  cg_t::cg_t((cg_t *)this,param_1);
+  cg_t::cg_t((cg_t *)this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_characterInfo = param_2;
-  this->m_clientCharacterInfo = param_3;
-  this->m_characterInfoCount = param_4;
+  this->m_characterInfo = characterInfos;
+  this->m_clientCharacterInfo = clientCharacterInfos;
+  this->m_characterInfoCount = characterInfoCount;
   CgMLGSpectator::CgMLGSpectator(&this->m_mlgSpectator);
   this->_padding_ = (longlong)&this->m_mlgSpectator;
   this->m_omnvarIndexIsNightMap = 0xffffffff;
@@ -104,10 +104,10 @@ CgGlobalsMP::CgGlobalsMP
 void __cdecl CgGlobalsMP::FreeLocalClientGlobals(void)
 
 {
-  cg_t *pcVar1;
-  longlong lVar2;
+  cg_t *mem;
+  longlong lVar1;
   
-  pcVar1 = cg_t::ms_cgArray[0];
+  mem = cg_t::ms_cgArray[0];
   if (cg_t::ms_allocatedType == GLOB_TYPE_SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.cpp",0x21,
@@ -123,15 +123,15 @@ void __cdecl CgGlobalsMP::FreeLocalClientGlobals(void)
                          "%s\n\tCgGlobalsMP::FreeLocalClientGlobals: Trying to free multiplayer client globals but no client globals have been allocated\n"
                         );
     }
-    lVar2 = (longlong)(cg_t::ms_allocatedCount + -1);
+    lVar1 = (longlong)(cg_t::ms_allocatedCount + -1);
     if (-1 < cg_t::ms_allocatedCount + -1) {
       do {
-        (*(code *)**(undefined8 **)cg_t::ms_cgArray[lVar2])(cg_t::ms_cgArray[lVar2],0);
-        cg_t::ms_cgArray[lVar2] = (cg_t *)0x0;
-        lVar2 = lVar2 + -1;
-      } while (-1 < lVar2);
+        (*(code *)**(undefined8 **)cg_t::ms_cgArray[lVar1])(cg_t::ms_cgArray[lVar1],0);
+        cg_t::ms_cgArray[lVar1] = (cg_t *)0x0;
+        lVar1 = lVar1 + -1;
+      } while (-1 < lVar1);
     }
-    DebugWipe(pcVar1,(longlong)cg_t::ms_allocatedCount * 0xe9330);
+    DebugWipe(mem,(longlong)cg_t::ms_allocatedCount * 0xe9330);
   }
   cg_t::ms_allocatedType = GLOB_TYPE_UNKNOWN;
   cg_t::ms_allocatedCount = 0;
@@ -217,7 +217,7 @@ void __thiscall CgGlobalsMP::InitCachedClientOmnvarIndexes(CgGlobalsMP *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<CgGlobalsMP_*>(CgGlobalsMP **param_1)
+void __cdecl UNUSED_VAR<CgGlobalsMP_*>(CgGlobalsMP **__formal)
 
 {
   return;
@@ -372,7 +372,8 @@ int __thiscall CgGlobalsMP::IsClientValid(CgGlobalsMP *this)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgGlobalsMP::GetTeamColors(CgGlobalsMP *this,vec4_t *param_1,vec4_t *param_2)
+void __thiscall
+CgGlobalsMP::GetTeamColors(CgGlobalsMP *this,vec4_t *outMyTeamColor,vec4_t *outEnemyTeamColor)
 
 {
   uint uVar1;
@@ -405,7 +406,7 @@ void __thiscall CgGlobalsMP::GetTeamColors(CgGlobalsMP *this,vec4_t *param_1,vec
     iVar5._0_1_ = pcVar4->team;
     iVar5._1_1_ = pcVar4->field_0xd;
     iVar5._2_2_ = pcVar4->_padding_;
-    CG_DrawToolsMP_TeamColor(iVar5,param_1);
+    CG_DrawToolsMP_TeamColor(iVar5,outMyTeamColor);
     uVar1._0_1_ = pcVar4->team;
     uVar1._1_1_ = pcVar4->field_0xd;
     uVar1._2_2_ = pcVar4->_padding_;
@@ -435,13 +436,13 @@ void __thiscall CgGlobalsMP::GetTeamColors(CgGlobalsMP *this,vec4_t *param_1,vec
       }
       iVar5 = local_48[(int)uVar1];
     }
-    CG_DrawToolsMP_TeamColor(iVar5,param_2);
+    CG_DrawToolsMP_TeamColor(iVar5,outEnemyTeamColor);
   }
   else {
-    Dvar_GetUnpackedColorByName("TKKTLQNPM",param_1);
-    param_1->v[3] = 1.0;
-    Dvar_GetUnpackedColorByName("PNTRSSKPS",param_2);
-    param_2->v[3] = 1.0;
+    Dvar_GetUnpackedColorByName("TKKTLQNPM",outMyTeamColor);
+    outMyTeamColor->v[3] = 1.0;
+    Dvar_GetUnpackedColorByName("PNTRSSKPS",outEnemyTeamColor);
+    outEnemyTeamColor->v[3] = 1.0;
   }
   return;
 }
@@ -488,14 +489,14 @@ SkyOverride * __thiscall CgGlobalsMP::GetSkyOverride(CgGlobalsMP *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-uint __thiscall CgGlobalsMP::GetInUseHudElems(CgGlobalsMP *this,hudelem_t **param_1)
+uint __thiscall CgGlobalsMP::GetInUseHudElems(CgGlobalsMP *this,hudelem_t **elems)
 
 {
   uint local_res8 [2];
   
   local_res8[0] = 0;
-  CG_Globals_CopyInUseHudElems(param_1,local_res8,(hudelem_t *)&this->_padding_,0x1e);
-  CG_Globals_CopyInUseHudElems(param_1,local_res8,(hudelem_t *)&this->_padding_,0xf);
+  CG_Globals_CopyInUseHudElems(elems,local_res8,(hudelem_t *)&this->_padding_,0x1e);
+  CG_Globals_CopyInUseHudElems(elems,local_res8,(hudelem_t *)&this->_padding_,0xf);
   return local_res8[0];
 }
 
@@ -541,7 +542,8 @@ int __thiscall CgGlobalsMP::GetPIPViewCount(CgGlobalsMP *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-ClientVisionSetData * __thiscall CgGlobalsMP::GetPIPVisionSetData(CgGlobalsMP *this,int param_1)
+ClientVisionSetData * __thiscall
+CgGlobalsMP::GetPIPVisionSetData(CgGlobalsMP *this,int pipViewIndex)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -568,8 +570,7 @@ ClientVisionSetData * __thiscall CgGlobalsMP::GetPIPVisionSetData(CgGlobalsMP *t
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 bool __thiscall
-CgGlobalsMP::GetPIPScreenCoordinates
-          (CgGlobalsMP *this,float *param_1,float *param_2,float *param_3,float *param_4)
+CgGlobalsMP::GetPIPScreenCoordinates(CgGlobalsMP *this,float *x,float *y,float *width,float *height)
 
 {
   return false;
@@ -617,10 +618,10 @@ bool __thiscall CgGlobalsMP::IsMP(CgGlobalsMP *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall CgGlobalsMP::HasCharacterInfo(CgGlobalsMP *this,int param_1)
+bool __thiscall CgGlobalsMP::HasCharacterInfo(CgGlobalsMP *this,int entNum)
 
 {
-  if ((-1 < param_1) && (param_1 < (int)this->m_characterInfoCount)) {
+  if ((-1 < entNum) && (entNum < (int)this->m_characterInfoCount)) {
     return true;
   }
   return false;
@@ -644,10 +645,10 @@ bool __thiscall CgGlobalsMP::HasCharacterInfo(CgGlobalsMP *this,int param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,int param_1)
+CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,int characterIndex)
 
 {
-  if (this->m_characterInfoCount <= (uint)param_1) {
+  if (this->m_characterInfoCount <= (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,
@@ -656,7 +657,7 @@ CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,i
                        "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_clientCharacterInfo + param_1;
+  return this->m_clientCharacterInfo + characterIndex;
 }
 
 
@@ -677,10 +678,10 @@ CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,i
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,int param_1)
+CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,int characterIndex)
 
 {
-  if (this->m_characterInfoCount <= (uint)param_1) {
+  if (this->m_characterInfoCount <= (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,
@@ -689,7 +690,7 @@ CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,i
                        "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_clientCharacterInfo + param_1;
+  return this->m_clientCharacterInfo + characterIndex;
 }
 
 
@@ -710,10 +711,10 @@ CgCharacterInfo * __thiscall CgGlobalsMP::GetCgCharacterInfo(CgGlobalsMP *this,i
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall CgGlobalsMP::HasCgCharacterInfo(CgGlobalsMP *this,int param_1)
+bool __thiscall CgGlobalsMP::HasCgCharacterInfo(CgGlobalsMP *this,int entNum)
 
 {
-  if ((-1 < param_1) && (param_1 < (int)this->m_characterInfoCount)) {
+  if ((-1 < entNum) && (entNum < (int)this->m_characterInfoCount)) {
     return true;
   }
   return false;
@@ -737,10 +738,10 @@ bool __thiscall CgGlobalsMP::HasCgCharacterInfo(CgGlobalsMP *this,int param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP *this,int param_1)
+characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP *this,int entNum)
 
 {
-  if (this->m_characterInfoCount <= (uint)param_1) {
+  if (this->m_characterInfoCount <= (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0xc,
                        ASSERT_TYPE_ASSERT,
@@ -749,10 +750,10 @@ characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP
                        "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                       );
   }
-  if (this->m_characterInfo[param_1].usingAnimState == 0) {
+  if (this->m_characterInfo[entNum].usingAnimState == 0) {
     return (characterAnimState_t *)0x0;
   }
-  return (characterAnimState_t *)&this->m_characterInfo[param_1].field173_0x39bc;
+  return (characterAnimState_t *)&this->m_characterInfo[entNum].field173_0x39bc;
 }
 
 
@@ -773,10 +774,10 @@ characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP *this,int param_1)
+characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP *this,int entNum)
 
 {
-  if (this->m_characterInfoCount <= (uint)param_1) {
+  if (this->m_characterInfoCount <= (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0x13
                        ,ASSERT_TYPE_ASSERT,
@@ -785,10 +786,10 @@ characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP
                        "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                       );
   }
-  if (this->m_characterInfo[param_1].usingAnimState == 0) {
+  if (this->m_characterInfo[entNum].usingAnimState == 0) {
     return (characterAnimState_t *)0x0;
   }
-  return (characterAnimState_t *)&this->m_characterInfo[param_1].field173_0x39bc;
+  return (characterAnimState_t *)&this->m_characterInfo[entNum].field173_0x39bc;
 }
 
 
@@ -809,7 +810,7 @@ characterAnimState_t * __thiscall CgGlobalsMP::GetCharacterAnimState(CgGlobalsMP
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __thiscall CgGlobalsMP::ClearCharacterAnimState(CgGlobalsMP *this,int param_1)
+void __thiscall CgGlobalsMP::ClearCharacterAnimState(CgGlobalsMP *this,int entNum)
 
 {
   return;
@@ -930,11 +931,11 @@ LAB_141eaba83:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 CgCharacterAnimUpdateInfo * __thiscall
-CgGlobalsMP::GetCharacterAnimUpdateInfoIfSorted(CgGlobalsMP *this,int param_1)
+CgGlobalsMP::GetCharacterAnimUpdateInfoIfSorted(CgGlobalsMP *this,int entNum)
 
 {
-  if (param_1 < cls.maxClients) {
-    if (0xf7 < (uint)param_1) {
+  if (entNum < cls.maxClients) {
+    if (0xf7 < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.cpp",0x125,
                          ASSERT_TYPE_ASSERT,
@@ -943,16 +944,16 @@ CgGlobalsMP::GetCharacterAnimUpdateInfoIfSorted(CgGlobalsMP *this,int param_1)
                          "entNum doesn\'t index m_playerOrderLookupDistancePriority\n\t%i not in [0, %i)"
                         );
     }
-    if ((uint)this->m_playerOrderLookupDistancePriority[param_1] <
+    if ((uint)this->m_playerOrderLookupDistancePriority[entNum] <
         this->m_playerOrderDistanceSortedCount) {
-      if (0xf7 < (uint)param_1) {
+      if (0xf7 < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.cpp",0x128
                            ,ASSERT_TYPE_ASSERT,
                            "(unsigned)( entNum ) < (unsigned)( ( sizeof( *array_counter( m_playerUpdateAnimInfo ) ) + 0 ) )"
                            ,"entNum doesn\'t index m_playerUpdateAnimInfo\n\t%i not in [0, %i)");
       }
-      return this->m_playerUpdateAnimInfo + param_1;
+      return this->m_playerUpdateAnimInfo + entNum;
     }
   }
   return (CgCharacterAnimUpdateInfo *)0x0;
@@ -984,11 +985,11 @@ CgGlobalsMP::GetCharacterAnimUpdateInfoIfSorted(CgGlobalsMP *this,int param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 CgCharacterAnimUpdateInfo * __thiscall
-CgGlobalsMP::GetCharacterAnimUpdateInfoIfSorted(CgGlobalsMP *this,int param_1)
+CgGlobalsMP::GetCharacterAnimUpdateInfoIfSorted(CgGlobalsMP *this,int entNum)
 
 {
-  if (param_1 < cls.maxClients) {
-    if (0xf7 < (uint)param_1) {
+  if (entNum < cls.maxClients) {
+    if (0xf7 < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.cpp",0x135,
                          ASSERT_TYPE_ASSERT,
@@ -997,16 +998,16 @@ CgGlobalsMP::GetCharacterAnimUpdateInfoIfSorted(CgGlobalsMP *this,int param_1)
                          "entNum doesn\'t index m_playerOrderLookupDistancePriority\n\t%i not in [0, %i)"
                         );
     }
-    if ((uint)this->m_playerOrderLookupDistancePriority[param_1] <
+    if ((uint)this->m_playerOrderLookupDistancePriority[entNum] <
         this->m_playerOrderDistanceSortedCount) {
-      if (0xf7 < (uint)param_1) {
+      if (0xf7 < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.cpp",0x138
                            ,ASSERT_TYPE_ASSERT,
                            "(unsigned)( entNum ) < (unsigned)( ( sizeof( *array_counter( m_playerUpdateAnimInfo ) ) + 0 ) )"
                            ,"entNum doesn\'t index m_playerUpdateAnimInfo\n\t%i not in [0, %i)");
       }
-      return this->m_playerUpdateAnimInfo + param_1;
+      return this->m_playerUpdateAnimInfo + entNum;
     }
   }
   return (CgCharacterAnimUpdateInfo *)0x0;

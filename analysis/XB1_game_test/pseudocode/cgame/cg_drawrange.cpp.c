@@ -5,7 +5,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawRange_Update(LocalClientNum_t param_1)
+void __cdecl CG_DrawRange_Update(LocalClientNum_t localClientIndex)
 
 {
   dvar_t *pdVar1;
@@ -25,7 +25,7 @@ void __cdecl CG_DrawRange_Update(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawRange);
   if ((pdVar1->current).enabled != false) {
-    CG_DrawHits_Activate(param_1,DrawRange,RangeFinder,None);
+    CG_DrawHits_Activate(localClientIndex,DrawRange,RangeFinder,None);
   }
   return;
 }
@@ -80,7 +80,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawRange_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint param_3)
+CG_DrawRange_DrawHitTable(LocalClientNum_t localClientIndex,CG_DrawHits_Hit *hits,uint hitCount)
 
 {
   cg_t *pcVar1;
@@ -88,17 +88,17 @@ CG_DrawRange_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint
   int iVar3;
   uint uVar4;
   uint uVar5;
-  GfxFont *pGVar6;
-  vec4_t *pvVar7;
-  longlong lVar8;
-  RefdefViewOrg *pRVar9;
-  ScreenPlacement *pSVar10;
-  uint *puVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  GfxFont *font;
+  vec4_t *color;
+  longlong lVar6;
+  RefdefViewOrg *pRVar7;
+  ScreenPlacement *scrPlace;
+  uint *puVar8;
+  float fVar9;
+  float scale;
+  float fVar10;
   undefined1 auStackY_4d8 [32];
-  char *pcVar15;
+  char *fmt;
   uint local_488;
   uint local_484;
   uint local_480;
@@ -115,32 +115,32 @@ CG_DrawRange_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawRange);
-  if (((pdVar2->current).enabled != false) && (param_3 != 0)) {
+  if (((pdVar2->current).enabled != false) && (hitCount != 0)) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar10 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          pcVar15 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
           iVar3 = 0x7f;
         }
         else {
-          pcVar15 = "Unsupported activeScreenPlacementMode";
+          fmt = "Unsupported activeScreenPlacementMode";
           iVar3 = 0x82;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar3,
-                           ASSERT_TYPE_ASSERT,"",pcVar15);
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      pSVar10 = scrPlaceViewDisplay + (int)param_1;
+      scrPlace = scrPlaceViewDisplay + (int)localClientIndex;
     }
-    fVar13 = 0.26;
-    pGVar6 = UI_GetFontHandle(pSVar10,5,0.26);
-    iVar3 = UI_TextHeight(pGVar6,fVar13);
-    fVar14 = (float)iVar3;
-    pvVar7 = CG_DrawHits_GetHitColor(0);
-    if ((uint)cg_t::ms_allocatedCount <= param_1) {
+    scale = 0.26;
+    font = UI_GetFontHandle(scrPlace,5,0.26);
+    iVar3 = UI_TextHeight(font,scale);
+    fVar10 = (float)iVar3;
+    color = CG_DrawHits_GetHitColor(0);
+    if ((uint)cg_t::ms_allocatedCount <= localClientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                          ASSERT_TYPE_ASSERT,
@@ -148,7 +148,7 @@ CG_DrawRange_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint
                          "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[(int)localClientIndex] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                          ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -163,41 +163,41 @@ CG_DrawRange_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    pcVar1 = cg_t::ms_cgArray[(int)param_1];
+    pcVar1 = cg_t::ms_cgArray[(int)localClientIndex];
     if (pcVar1 == (cg_t *)0xffffffffffff96d0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
     uVar5 = (pcVar1->refdef).view.refdefViewOrg_aab;
-    pRVar9 = &(pcVar1->refdef).view.org;
-    if (pRVar9 == (RefdefViewOrg *)0x0) {
+    pRVar7 = &(pcVar1->refdef).view.org;
+    if (pRVar7 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar4 = (uint)pRVar9 ^ uVar5;
-    local_488 = (uVar4 + 2) * uVar4 ^ (uint)(pRVar9->org).v[0];
+    uVar4 = (uint)pRVar7 ^ uVar5;
+    local_488 = (uVar4 + 2) * uVar4 ^ (uint)(pRVar7->org).v[0];
     uVar4 = (int)pcVar1 + 0x693cU ^ uVar5;
     local_484 = (uVar4 + 2) * uVar4 ^ (uint)(pcVar1->refdef).view.org.org.v[1];
     uVar5 = (int)pcVar1 + 0x6940U ^ uVar5;
     local_480 = (uint)(pcVar1->refdef).view.org.org.v[2] ^ (uVar5 + 2) * uVar5;
-    if ((param_2->contentFlags & 0x800) == 0) {
+    if ((hits->contentFlags & 0x800) == 0) {
       Com_sprintf_truncate<1024>(&local_468,"Distance to Target: %.2f");
     }
     else {
       Com_sprintf_truncate<1024>(&local_468,"Distance to Target: Sky");
     }
-    fVar12 = 38.399998;
-    CG_DrawHits_DrawText(pSVar10,local_468,pGVar6,8.0,38.399998,1,1,fVar13,pvVar7);
-    fVar14 = fVar14 + fVar12;
+    fVar9 = 38.399998;
+    CG_DrawHits_DrawText(scrPlace,local_468,font,8.0,38.399998,1,1,scale,color);
+    fVar10 = fVar10 + fVar9;
     Com_sprintf_truncate<1024>
               (&local_468,"Hit Location = %.2f, %.2f, %.2f / Camera Location = %.2f, %.2f, %.2f");
-    CG_DrawHits_DrawText(pSVar10,local_468,pGVar6,8.0,fVar14,1,1,fVar13,pvVar7);
-    puVar11 = &local_488;
-    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)puVar11 = 0;
-      puVar11 = (uint *)((longlong)puVar11 + 1);
+    CG_DrawHits_DrawText(scrPlace,local_468,font,8.0,fVar10,1,1,scale,color);
+    puVar8 = &local_488;
+    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+      *(undefined1 *)puVar8 = 0;
+      puVar8 = (uint *)((longlong)puVar8 + 1);
     }
   }
   return;

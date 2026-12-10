@@ -16,32 +16,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141CD22C0  CG_HudLighting_Assign  (cgame/cg_hud_lighting.cpp:96)
 
-void __cdecl CG_HudLighting_Assign(CG_HudLighting_State *param_1)
+void __cdecl CG_HudLighting_Assign(CG_HudLighting_State *outHudLightingState)
 
 {
-  DebugWipe(param_1,0x30);
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)&param_1->forceAdditiveColor + 4) = 0;
-  *(undefined8 *)&param_1->forceAdditiveColorStart = 0;
-  *(undefined8 *)((longlong)&param_1->forceAdditiveColorStart + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->forceAdditiveColorEnd + 4) = 0;
-  param_1->forceAdditiveChangeTime = 0;
-  param_1->forceAdditiveChangeDuration = 0;
+  DebugWipe(outHudLightingState,0x30);
+  *(undefined8 *)outHudLightingState = 0;
+  *(undefined8 *)((longlong)&outHudLightingState->forceAdditiveColor + 4) = 0;
+  *(undefined8 *)&outHudLightingState->forceAdditiveColorStart = 0;
+  *(undefined8 *)((longlong)&outHudLightingState->forceAdditiveColorStart + 8) = 0;
+  *(undefined8 *)((longlong)&outHudLightingState->forceAdditiveColorEnd + 4) = 0;
+  outHudLightingState->forceAdditiveChangeTime = 0;
+  outHudLightingState->forceAdditiveChangeDuration = 0;
   return;
 }
 
 
 // 141CD2220  CG_HudLighting_ArchiveState  (cgame/cg_hud_lighting.cpp:110)
 
-void __cdecl CG_HudLighting_ArchiveState(MemoryFile *param_1,CG_HudLighting_State *param_2)
+void __cdecl CG_HudLighting_ArchiveState(MemoryFile *memFile,CG_HudLighting_State *hudLightingState)
 
 {
-  MemFile_ArchiveData(param_1,4,param_2);
-  MemFile_ArchiveData(param_1,0xc,&param_2->forceAdditiveColor);
-  MemFile_ArchiveData(param_1,0xc,&param_2->forceAdditiveColorStart);
-  MemFile_ArchiveData(param_1,0xc,&param_2->forceAdditiveColorEnd);
-  MemFile_ArchiveData(param_1,4,&param_2->forceAdditiveChangeTime);
-  MemFile_ArchiveData(param_1,4,&param_2->forceAdditiveChangeDuration);
+  MemFile_ArchiveData(memFile,4,hudLightingState);
+  MemFile_ArchiveData(memFile,0xc,&hudLightingState->forceAdditiveColor);
+  MemFile_ArchiveData(memFile,0xc,&hudLightingState->forceAdditiveColorStart);
+  MemFile_ArchiveData(memFile,0xc,&hudLightingState->forceAdditiveColorEnd);
+  MemFile_ArchiveData(memFile,4,&hudLightingState->forceAdditiveChangeTime);
+  MemFile_ArchiveData(memFile,4,&hudLightingState->forceAdditiveChangeDuration);
   return;
 }
 
@@ -53,8 +53,8 @@ void __cdecl CG_HudLighting_ArchiveState(MemoryFile *param_1,CG_HudLighting_Stat
 
 void __cdecl
 CG_HudLighting_CalcLight
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,tmat33_t<vec3_t> *param_5
-          ,GfxLight *param_6)
+          (vec3_t *outDiffuseColor,vec3_t *outLightDir,vec3_t *outSpecHalfAngleDir,
+          vec3_t *cameraOrigin,tmat33_t<vec3_t> *worldToViewAxis,GfxLight *light)
 
 {
   float fVar1;
@@ -75,15 +75,15 @@ CG_HudLighting_CalcLight
   local_80 = __security_cookie ^ (ulonglong)auStack_b8;
   auVar11 = ZEXT464(0x80000000);
   auVar10 = auVar11._0_16_;
-  if (param_6->type == '\0') {
+  if (light->type == '\0') {
     fVar4 = 0.0;
     local_90.v[0] = 0.0;
     local_90.v[1] = 0.0;
     local_90.v[2] = 1.0;
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)outDiffuseColor = 0;
   }
   else {
-    AxisTransformVec3(param_5,&param_6->dir,&local_90);
+    AxisTransformVec3(worldToViewAxis,&light->dir,&local_90);
     auVar3 = ZEXT416((uint)SQRT(local_90.v[0] * local_90.v[0] + local_90.v[1] * local_90.v[1] +
                                 local_90.v[2] * local_90.v[2]));
     auVar10 = auVar11._0_16_;
@@ -95,24 +95,24 @@ CG_HudLighting_CalcLight
     local_90.v[1] = local_90.v[1] * fVar4;
     local_90.v[2] = local_90.v[2] * fVar4;
     fVar4 = 1.0;
-    if ((byte)(param_6->type - 2) < 2) {
-      fVar5 = param_4->v[0] - (param_6->origin).v[0];
-      fVar1 = param_4->v[1] - (param_6->origin).v[1];
-      fVar2 = param_4->v[2] - (param_6->origin).v[2];
+    if ((byte)(light->type - 2) < 2) {
+      fVar5 = cameraOrigin->v[0] - (light->origin).v[0];
+      fVar1 = cameraOrigin->v[1] - (light->origin).v[1];
+      fVar2 = cameraOrigin->v[2] - (light->origin).v[2];
       fVar7 = SQRT(fVar1 * fVar1 + fVar5 * fVar5 + fVar2 * fVar2);
-      auVar6 = vminss_avx(ZEXT416((uint)(fVar7 / param_6->radius)),auVar9);
+      auVar6 = vminss_avx(ZEXT416((uint)(fVar7 / light->radius)),auVar9);
       fVar4 = 1.0 - auVar6._0_4_;
-      if (param_6->type == '\x02') {
+      if (light->type == '\x02') {
         auVar6 = vcmpss_avx(ZEXT416((uint)fVar7),auVar10,2);
         auVar6 = vblendvps_avx(ZEXT416((uint)fVar7),auVar9,auVar6);
         fVar8 = 1.0 / auVar6._0_4_;
-        fVar7 = param_6->cosHalfFovOuter;
-        auVar6._0_4_ = -(fVar1 * fVar8 * (param_6->dir).v[1] + fVar5 * fVar8 * (param_6->dir).v[0] +
-                        fVar2 * fVar8 * (param_6->dir).v[2]);
+        fVar7 = light->cosHalfFovOuter;
+        auVar6._0_4_ = -(fVar1 * fVar8 * (light->dir).v[1] + fVar5 * fVar8 * (light->dir).v[0] +
+                        fVar2 * fVar8 * (light->dir).v[2]);
         auVar6._4_4_ = 0x80000000;
         auVar6._8_4_ = 0x80000000;
         auVar6._12_4_ = 0x80000000;
-        fVar5 = param_6->cosHalfFovInner - fVar7;
+        fVar5 = light->cosHalfFovInner - fVar7;
         if (fVar5 == 0.0) {
           auVar6 = vcmpss_avx(auVar6,ZEXT416((uint)fVar7),1);
           auVar6 = vblendvps_avx(ZEXT416((uint)fVar4),ZEXT816(0),auVar6);
@@ -127,24 +127,24 @@ CG_HudLighting_CalcLight
         }
       }
     }
-    fVar4 = fVar4 * param_6->intensity;
-    param_1->v[0] = fVar4 * (param_6->colorLinearSrgb).v[0];
-    param_1->v[1] = fVar4 * (param_6->colorLinearSrgb).v[1];
-    fVar4 = fVar4 * (param_6->colorLinearSrgb).v[2];
+    fVar4 = fVar4 * light->intensity;
+    outDiffuseColor->v[0] = fVar4 * (light->colorLinearSrgb).v[0];
+    outDiffuseColor->v[1] = fVar4 * (light->colorLinearSrgb).v[1];
+    fVar4 = fVar4 * (light->colorLinearSrgb).v[2];
   }
-  param_1->v[2] = fVar4;
+  outDiffuseColor->v[2] = fVar4;
   fVar4 = local_90.v[0] + 1.0;
   auVar6 = ZEXT416((uint)SQRT(local_90.v[1] * local_90.v[1] + fVar4 * fVar4 +
                               local_90.v[2] * local_90.v[2]));
   auVar10 = vcmpss_avx(auVar6,auVar10,2);
   auVar10 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar10);
   fVar5 = 1.0 / auVar10._0_4_;
-  param_3->v[2] = fVar5 * fVar4;
-  param_3->v[0] = fVar5 * local_90.v[1];
-  param_3->v[1] = fVar5 * local_90.v[2];
-  param_2->v[0] = local_90.v[1];
-  param_2->v[1] = local_90.v[2];
-  param_2->v[2] = local_90.v[0];
+  outSpecHalfAngleDir->v[2] = fVar5 * fVar4;
+  outSpecHalfAngleDir->v[0] = fVar5 * local_90.v[1];
+  outSpecHalfAngleDir->v[1] = fVar5 * local_90.v[2];
+  outLightDir->v[0] = local_90.v[1];
+  outLightDir->v[1] = local_90.v[2];
+  outLightDir->v[2] = local_90.v[0];
   return;
 }
 
@@ -153,8 +153,8 @@ CG_HudLighting_CalcLight
 
 void __cdecl
 CG_HudLighting_ApplyColorScaleOffset
-          (vec3_t *param_1,vec3_t *param_2,GfxLit2DShaderMode param_3,
-          CG_HudLighting_LightType param_4)
+          (vec3_t *outColor,vec3_t *inColor,GfxLit2DShaderMode mode,
+          CG_HudLighting_LightType lightType)
 
 {
   float fVar1;
@@ -164,18 +164,18 @@ CG_HudLighting_ApplyColorScaleOffset
   uint uVar5;
   longlong lVar6;
   
-  if (1 < (int)param_3) {
+  if (1 < (int)mode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hud_lighting.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(mode < GFXLIT2DSHADERMODE_COUNT)","%s");
   }
   uVar5 = 0;
-  fVar1 = ((g_CG_HudLighting_Dvars.modes[(int)param_3].lights[(int)param_4].lum.scale)->current).
+  fVar1 = ((g_CG_HudLighting_Dvars.modes[(int)mode].lights[(int)lightType].lum.scale)->current).
           value;
-  fVar2 = ((g_CG_HudLighting_Dvars.modes[(int)param_3].lights[(int)param_4].lum.offset)->current).
+  fVar2 = ((g_CG_HudLighting_Dvars.modes[(int)mode].lights[(int)lightType].lum.offset)->current).
           value;
-  pdVar3 = g_CG_HudLighting_Dvars.modes[(int)param_3].lights[(int)param_4].color.scale;
-  pdVar4 = g_CG_HudLighting_Dvars.modes[(int)param_3].lights[(int)param_4].color.offset;
+  pdVar3 = g_CG_HudLighting_Dvars.modes[(int)mode].lights[(int)lightType].color.scale;
+  pdVar4 = g_CG_HudLighting_Dvars.modes[(int)mode].lights[(int)lightType].color.offset;
   while( true ) {
     if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -187,8 +187,8 @@ CG_HudLighting_ApplyColorScaleOffset
     lVar6 = (longlong)(int)uVar5;
     if (2 < uVar5) break;
     uVar5 = uVar5 + 1;
-    param_1->v[lVar6] =
-         *(float *)((longlong)&pdVar3->current + lVar6 * 4) * param_2->v[lVar6] * fVar1 +
+    outColor->v[lVar6] =
+         *(float *)((longlong)&pdVar3->current + lVar6 * 4) * inColor->v[lVar6] * fVar1 +
          *(float *)((longlong)&pdVar4->current + lVar6 * 4) + fVar2;
     if (uVar5 == 3) {
       return;
@@ -211,7 +211,8 @@ CG_HudLighting_ApplyColorScaleOffset
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_HudLighting_DrawBegin(LocalClientNum_t param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+CG_HudLighting_DrawBegin
+          (LocalClientNum_t localClientIndex,vec3_t *cameraOrigin,tmat33_t<vec3_t> *cameraAxis)
 
 {
   if (s_CG_HudLighting_Private.drawContext.began) {
@@ -226,17 +227,17 @@ CG_HudLighting_DrawBegin(LocalClientNum_t param_1,vec3_t *param_2,tmat33_t<vec3_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hud_lighting.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"(!CG_HudLighting_IsEnabled())","%s");
   }
-  s_CG_HudLighting_Private.drawContext.localClientIndex = param_1;
+  s_CG_HudLighting_Private.drawContext.localClientIndex = localClientIndex;
   g_CG_HudLighting_Public.enable = true;
-  s_CG_HudLighting_Private.drawContext.cameraOrigin._0_8_ = *(undefined8 *)param_2;
-  s_CG_HudLighting_Private.drawContext.cameraOrigin.v[2] = param_2->v[2];
-  s_CG_HudLighting_Private.drawContext.cameraAxis._0_8_ = *(undefined8 *)param_3;
+  s_CG_HudLighting_Private.drawContext.cameraOrigin._0_8_ = *(undefined8 *)cameraOrigin;
+  s_CG_HudLighting_Private.drawContext.cameraOrigin.v[2] = cameraOrigin->v[2];
+  s_CG_HudLighting_Private.drawContext.cameraAxis._0_8_ = *(undefined8 *)cameraAxis;
   s_CG_HudLighting_Private.drawContext.cameraAxis._8_8_ =
-       *(undefined8 *)((longlong)&(param_3->_s_1).row0 + 8);
+       *(undefined8 *)((longlong)&(cameraAxis->_s_1).row0 + 8);
   s_CG_HudLighting_Private.drawContext.cameraAxis._16_8_ =
-       *(undefined8 *)((longlong)&(param_3->_s_1).row1 + 4);
-  s_CG_HudLighting_Private.drawContext.cameraAxis._24_8_ = *(undefined8 *)(param_3->m + 2);
-  s_CG_HudLighting_Private.drawContext.cameraAxis._32_4_ = (param_3->_s_1).row2.v[2];
+       *(undefined8 *)((longlong)&(cameraAxis->_s_1).row1 + 4);
+  s_CG_HudLighting_Private.drawContext.cameraAxis._24_8_ = *(undefined8 *)(cameraAxis->m + 2);
+  s_CG_HudLighting_Private.drawContext.cameraAxis._32_4_ = (cameraAxis->_s_1).row2.v[2];
   return;
 }
 
@@ -325,30 +326,30 @@ void __cdecl CG_HudLighting_DrawEnd(void)
 void __cdecl CG_HudLighting_DrawRequest(void)
 
 {
-  vec3_t *pvVar1;
-  cg_t *pcVar2;
-  GfxLight *pGVar3;
-  float fVar4;
-  float fVar5;
-  undefined8 uVar6;
+  vec3_t *inColor;
+  cg_t *pcVar1;
+  GfxLight *light;
+  float fVar2;
+  float fVar3;
+  undefined8 uVar4;
+  int iVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  int iVar9;
-  GfxLit2DShaderMode GVar10;
+  GfxLit2DShaderMode mode;
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [16];
   float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined4 uVar18;
-  undefined1 auVar19 [64];
-  undefined4 uVar20;
-  undefined1 auVar21 [16];
-  undefined4 uVar22;
-  undefined1 auVar23 [64];
-  undefined4 uVar24;
+  undefined4 uVar15;
+  undefined1 auVar16 [64];
+  undefined4 uVar17;
+  undefined1 auVar18 [16];
+  undefined4 uVar19;
+  undefined1 auVar20 [64];
+  undefined4 uVar21;
   undefined1 auStackY_1b8 [32];
   vec3_t local_168;
   vec3_t local_158;
@@ -405,9 +406,9 @@ void __cdecl CG_HudLighting_DrawRequest(void)
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    fVar14 = 0.5;
-    pcVar2 = cg_t::ms_cgArray[(int)s_CG_HudLighting_Private.drawContext.localClientIndex];
-    iVar8 = pcVar2->frametime;
+    fVar11 = 0.5;
+    pcVar1 = cg_t::ms_cgArray[(int)s_CG_HudLighting_Private.drawContext.localClientIndex];
+    iVar6 = pcVar1->frametime;
     local_138.v[2] = 0.5;
     local_12c = 0x41c00000;
     local_128 = 0x41c00000;
@@ -420,7 +421,7 @@ void __cdecl CG_HudLighting_DrawRequest(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hud_lighting.cpp",0x103,
                          ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
     }
-    pGVar3 = (rgp.world)->primaryLights;
+    light = (rgp.world)->primaryLights;
     if (comWorld.isInUse == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x15,
@@ -434,16 +435,16 @@ void __cdecl CG_HudLighting_DrawRequest(void)
     }
     CG_HudLighting_CalcLight
               (&local_148,&local_158,&local_168,&s_CG_HudLighting_Private.drawContext.cameraOrigin,
-               &local_f0,pGVar3);
-    fVar17 = 2.0;
-    GVar10 = GFXLIT2DSHADERMODE_BASIC;
-    if ((pcVar2->hudLightingState).lightChangeTime < 1) {
-      auVar19 = ZEXT464((uint)local_168.v[1]);
-      auVar23 = ZEXT464((uint)local_158.v[1]);
-      uVar18 = local_168.v[2];
-      uVar20 = local_168.v[0];
-      uVar22 = local_158.v[2];
-      uVar24 = local_158.v[0];
+               &local_f0,light);
+    fVar14 = 2.0;
+    mode = GFXLIT2DSHADERMODE_BASIC;
+    if ((pcVar1->hudLightingState).lightChangeTime < 1) {
+      auVar16 = ZEXT464((uint)local_168.v[1]);
+      auVar20 = ZEXT464((uint)local_158.v[1]);
+      uVar15 = local_168.v[2];
+      uVar17 = local_168.v[0];
+      uVar19 = local_158.v[2];
+      uVar21 = local_158.v[0];
     }
     else {
       if (comWorld.isInUse == 0) {
@@ -459,123 +460,122 @@ void __cdecl CG_HudLighting_DrawRequest(void)
       }
       CG_HudLighting_CalcLight
                 (&local_120,&local_110,&local_100,&s_CG_HudLighting_Private.drawContext.cameraOrigin
-                 ,&local_f0,pGVar3);
-      uVar6 = local_158._0_8_;
-      iVar7 = (pcVar2->hudLightingState).lightChangeTime - iVar8;
-      iVar9 = 0;
-      if (0 < iVar7) {
-        iVar9 = iVar7;
+                 ,&local_f0,light);
+      uVar4 = local_158._0_8_;
+      iVar5 = (pcVar1->hudLightingState).lightChangeTime - iVar6;
+      iVar7 = 0;
+      if (0 < iVar5) {
+        iVar7 = iVar5;
       }
-      (pcVar2->hudLightingState).lightChangeTime = iVar9;
-      auVar21._8_8_ = 0;
-      auVar21._0_8_ = s_CG_HudLighting_fallbackLightDir._0_8_;
-      fVar15 = (float)iVar9 / (float)s_CG_HudLighting_interpTime;
-      fVar16 = (local_110.v[0] - local_158.v[0]) * fVar15 + local_158.v[0];
-      fVar4 = (local_110.v[1] - local_158.v[1]) * fVar15 + local_158.v[1];
-      fVar5 = (local_110.v[2] - local_158.v[2]) * fVar15 + local_158.v[2];
-      fVar11 = fVar4 * fVar4 + fVar16 * fVar16 + fVar5 * fVar5;
+      (pcVar1->hudLightingState).lightChangeTime = iVar7;
+      auVar18._8_8_ = 0;
+      auVar18._0_8_ = s_CG_HudLighting_fallbackLightDir._0_8_;
+      fVar12 = (float)iVar7 / (float)s_CG_HudLighting_interpTime;
+      fVar13 = (local_110.v[0] - local_158.v[0]) * fVar12 + local_158.v[0];
+      fVar2 = (local_110.v[1] - local_158.v[1]) * fVar12 + local_158.v[1];
+      fVar3 = (local_110.v[2] - local_158.v[2]) * fVar12 + local_158.v[2];
+      fVar8 = fVar2 * fVar2 + fVar13 * fVar13 + fVar3 * fVar3;
       local_158.v[0] = (float)s_CG_HudLighting_fallbackLightDir._0_8_;
-      uVar20 = local_158.v[0];
-      if (0.001 <= fVar11) {
-        auVar12 = ZEXT416((uint)SQRT(fVar11));
-        auVar13 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-        auVar13 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar13);
-        fVar11 = 1.0 / auVar13._0_4_;
-        auVar23 = ZEXT464((uint)(fVar4 * fVar11));
-        uVar22 = fVar5 * fVar11;
-        uVar24 = fVar16 * fVar11;
-        local_158._0_8_ = uVar6;
+      uVar17 = local_158.v[0];
+      if (0.001 <= fVar8) {
+        auVar9 = ZEXT416((uint)SQRT(fVar8));
+        auVar10 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+        auVar10 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar10);
+        fVar8 = 1.0 / auVar10._0_4_;
+        auVar20 = ZEXT464((uint)(fVar2 * fVar8));
+        uVar19 = fVar3 * fVar8;
+        uVar21 = fVar13 * fVar8;
+        local_158._0_8_ = uVar4;
       }
       else {
         local_158._0_8_ = s_CG_HudLighting_fallbackLightDir._0_8_;
         local_158.v[2] = s_CG_HudLighting_fallbackLightDir.v[2];
-        auVar13 = vshufps_avx(auVar21,auVar21,0x55);
-        auVar23 = ZEXT1664(auVar13);
-        uVar22 = s_CG_HudLighting_fallbackLightDir.v[2];
-        uVar24 = uVar20;
+        auVar10 = vshufps_avx(auVar18,auVar18,0x55);
+        auVar20 = ZEXT1664(auVar10);
+        uVar19 = s_CG_HudLighting_fallbackLightDir.v[2];
+        uVar21 = uVar17;
       }
-      fVar16 = (local_100.v[0] - local_168.v[0]) * fVar15 + local_168.v[0];
-      fVar4 = (local_100.v[1] - local_168.v[1]) * fVar15 + local_168.v[1];
-      fVar5 = (local_100.v[2] - local_168.v[2]) * fVar15 + local_168.v[2];
-      fVar11 = fVar4 * fVar4 + fVar16 * fVar16 + fVar5 * fVar5;
-      if (0.001 <= fVar11) {
-        auVar13 = ZEXT416((uint)SQRT(fVar11));
-        auVar21 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-        auVar21 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar21);
-        fVar11 = 1.0 / auVar21._0_4_;
-        uVar20 = fVar16 * fVar11;
-        auVar19 = ZEXT464((uint)(fVar4 * fVar11));
-        uVar18 = fVar5 * fVar11;
+      fVar13 = (local_100.v[0] - local_168.v[0]) * fVar12 + local_168.v[0];
+      fVar2 = (local_100.v[1] - local_168.v[1]) * fVar12 + local_168.v[1];
+      fVar3 = (local_100.v[2] - local_168.v[2]) * fVar12 + local_168.v[2];
+      fVar8 = fVar2 * fVar2 + fVar13 * fVar13 + fVar3 * fVar3;
+      if (0.001 <= fVar8) {
+        auVar10 = ZEXT416((uint)SQRT(fVar8));
+        auVar18 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar18 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar18);
+        fVar8 = 1.0 / auVar18._0_4_;
+        uVar17 = fVar13 * fVar8;
+        auVar16 = ZEXT464((uint)(fVar2 * fVar8));
+        uVar15 = fVar3 * fVar8;
       }
       else {
         local_168._0_8_ = s_CG_HudLighting_fallbackLightDir._0_8_;
         local_168.v[2] = s_CG_HudLighting_fallbackLightDir.v[2];
-        auVar21 = vshufps_avx(auVar21,auVar21,0x55);
-        auVar19 = ZEXT1664(auVar21);
-        uVar18 = s_CG_HudLighting_fallbackLightDir.v[2];
+        auVar18 = vshufps_avx(auVar18,auVar18,0x55);
+        auVar16 = ZEXT1664(auVar18);
+        uVar15 = s_CG_HudLighting_fallbackLightDir.v[2];
       }
-      fVar14 = ABS((fVar15 - fVar14) * fVar17);
-      local_148.v[0] = fVar14 * ((local_120.v[0] - local_148.v[0]) * fVar15 + local_148.v[0]);
-      local_148.v[1] = fVar14 * ((local_120.v[1] - local_148.v[1]) * fVar15 + local_148.v[1]);
-      local_148.v[2] = fVar14 * ((local_120.v[2] - local_148.v[2]) * fVar15 + local_148.v[2]);
+      fVar11 = ABS((fVar12 - fVar11) * fVar14);
+      local_148.v[0] = fVar11 * ((local_120.v[0] - local_148.v[0]) * fVar12 + local_148.v[0]);
+      local_148.v[1] = fVar11 * ((local_120.v[1] - local_148.v[1]) * fVar12 + local_148.v[1]);
+      local_148.v[2] = fVar11 * ((local_120.v[2] - local_148.v[2]) * fVar12 + local_148.v[2]);
     }
-    iVar9 = (pcVar2->hudLightingState).forceAdditiveChangeTime;
-    pvVar1 = &(pcVar2->hudLightingState).forceAdditiveColor;
-    if (0 < iVar9) {
-      iVar9 = iVar9 - iVar8;
-      iVar8 = 0;
-      if (0 < iVar9) {
-        iVar8 = iVar9;
+    iVar7 = (pcVar1->hudLightingState).forceAdditiveChangeTime;
+    inColor = &(pcVar1->hudLightingState).forceAdditiveColor;
+    if (0 < iVar7) {
+      iVar7 = iVar7 - iVar6;
+      iVar6 = 0;
+      if (0 < iVar7) {
+        iVar6 = iVar7;
       }
-      (pcVar2->hudLightingState).forceAdditiveChangeTime = iVar8;
-      fVar14 = (pcVar2->hudLightingState).forceAdditiveColorEnd.v[0];
-      fVar16 = (float)iVar8 / (float)(pcVar2->hudLightingState).forceAdditiveChangeDuration;
-      pvVar1->v[0] = ((pcVar2->hudLightingState).forceAdditiveColorStart.v[0] - fVar14) * fVar16 +
-                     fVar14;
-      fVar14 = (pcVar2->hudLightingState).forceAdditiveColorEnd.v[1];
-      (pcVar2->hudLightingState).forceAdditiveColor.v[1] =
-           ((pcVar2->hudLightingState).forceAdditiveColorStart.v[1] - fVar14) * fVar16 + fVar14;
-      fVar14 = (pcVar2->hudLightingState).forceAdditiveColorEnd.v[2];
-      (pcVar2->hudLightingState).forceAdditiveColor.v[2] =
-           ((pcVar2->hudLightingState).forceAdditiveColorStart.v[2] - fVar14) * fVar16 + fVar14;
+      (pcVar1->hudLightingState).forceAdditiveChangeTime = iVar6;
+      fVar11 = (pcVar1->hudLightingState).forceAdditiveColorEnd.v[0];
+      fVar13 = (float)iVar6 / (float)(pcVar1->hudLightingState).forceAdditiveChangeDuration;
+      inColor->v[0] =
+           ((pcVar1->hudLightingState).forceAdditiveColorStart.v[0] - fVar11) * fVar13 + fVar11;
+      fVar11 = (pcVar1->hudLightingState).forceAdditiveColorEnd.v[1];
+      (pcVar1->hudLightingState).forceAdditiveColor.v[1] =
+           ((pcVar1->hudLightingState).forceAdditiveColorStart.v[1] - fVar11) * fVar13 + fVar11;
+      fVar11 = (pcVar1->hudLightingState).forceAdditiveColorEnd.v[2];
+      (pcVar1->hudLightingState).forceAdditiveColor.v[2] =
+           ((pcVar1->hudLightingState).forceAdditiveColorStart.v[2] - fVar11) * fVar13 + fVar11;
     }
     DebugWipe(&s_CG_HudLighting_Private.drawContext.shaderState,0x84);
-    s_CG_HudLighting_Private.drawContext.shaderState.lightDirX2.v[0] = (float)uVar24 * fVar17;
+    s_CG_HudLighting_Private.drawContext.shaderState.lightDirX2.v[0] = (float)uVar21 * fVar14;
     s_CG_HudLighting_Private.drawContext.shaderState.fadeSharpness =
          ((g_CG_HudLighting_Dvars.fadeSharpness)->current).value;
-    s_CG_HudLighting_Private.drawContext.shaderState.lightDirX2.v[1] = auVar23._0_4_ * fVar17;
+    s_CG_HudLighting_Private.drawContext.shaderState.lightDirX2.v[1] = auVar20._0_4_ * fVar14;
     s_CG_HudLighting_Private.drawContext.shaderState.specHalfAngleDirX2.v[0] =
-         (float)uVar20 * fVar17;
-    s_CG_HudLighting_Private.drawContext.shaderState.lightDirX2.v[2] = (float)uVar22 * fVar17;
+         (float)uVar17 * fVar14;
+    s_CG_HudLighting_Private.drawContext.shaderState.lightDirX2.v[2] = (float)uVar19 * fVar14;
     s_CG_HudLighting_Private.drawContext.shaderState.specHalfAngleDirX2.v[2] =
-         (float)uVar18 * fVar17;
+         (float)uVar15 * fVar14;
     s_CG_HudLighting_Private.drawContext.shaderState.specHalfAngleDirX2.v[1] =
-         auVar19._0_4_ * fVar17;
+         auVar16._0_4_ * fVar14;
     do {
-      if (GFXLIT2DSHADERMODE_BLOOD < GVar10) {
+      if (GFXLIT2DSHADERMODE_BLOOD < mode) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_hud_lighting.cpp",0x5a,
                            ASSERT_TYPE_ASSERT,
                            "(mode < ( sizeof( *array_counter( g_CG_HudLighting_Dvars.modes ) ) + 0 ))"
                            ,"%s");
       }
-      s_CG_HudLighting_Private.drawContext.shaderState.modes[GVar10].field2_0x18._s_0.specExponent =
-           (float)((g_CG_HudLighting_Dvars.modes[(int)GVar10].specExponent)->current).integer;
+      s_CG_HudLighting_Private.drawContext.shaderState.modes[mode].field2_0x18._s_0.specExponent =
+           (float)((g_CG_HudLighting_Dvars.modes[(int)mode].specExponent)->current).integer;
       CG_HudLighting_ApplyColorScaleOffset
-                (&s_CG_HudLighting_Private.drawContext.shaderState.modes[GVar10].ambientColor,
-                 &local_138,GVar10,CG_HUDLIGHTING_LIGHTTYPE_AMBIENT);
+                (&s_CG_HudLighting_Private.drawContext.shaderState.modes[mode].ambientColor,
+                 &local_138,mode,CG_HUDLIGHTING_LIGHTTYPE_AMBIENT);
       CG_HudLighting_ApplyColorScaleOffset
-                (&s_CG_HudLighting_Private.drawContext.shaderState.modes[GVar10].diffuseColor,
-                 &local_148,GVar10,CG_HUDLIGHTING_LIGHTTYPE_DIFFUSE);
+                (&s_CG_HudLighting_Private.drawContext.shaderState.modes[mode].diffuseColor,
+                 &local_148,mode,CG_HUDLIGHTING_LIGHTTYPE_DIFFUSE);
       CG_HudLighting_ApplyColorScaleOffset
-                ((vec3_t *)
-                 &s_CG_HudLighting_Private.drawContext.shaderState.modes[GVar10].field2_0x18,
-                 &local_148,GVar10,CG_HUDLIGHTING_LIGHTTYPE_SPEC);
+                ((vec3_t *)&s_CG_HudLighting_Private.drawContext.shaderState.modes[mode].field2_0x18
+                 ,&local_148,mode,CG_HUDLIGHTING_LIGHTTYPE_SPEC);
       CG_HudLighting_ApplyColorScaleOffset
-                (&s_CG_HudLighting_Private.drawContext.shaderState.modes[GVar10].additiveColor,
-                 pvVar1,GVar10,CG_HUDLIGHTING_LIGHTTYPE_ADDITIVE);
-      GVar10 = GVar10 + GFXLIT2DSHADERMODE_BLOOD;
-    } while (GVar10 != GFXLIT2DSHADERMODE_COUNT);
+                (&s_CG_HudLighting_Private.drawContext.shaderState.modes[mode].additiveColor,inColor
+                 ,mode,CG_HUDLIGHTING_LIGHTTYPE_ADDITIVE);
+      mode = mode + GFXLIT2DSHADERMODE_BLOOD;
+    } while (mode != GFXLIT2DSHADERMODE_COUNT);
   }
   return;
 }

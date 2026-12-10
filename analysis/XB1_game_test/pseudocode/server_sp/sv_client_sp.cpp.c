@@ -39,8 +39,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl SV_ClientSP_DirectConnect(void)
 
 {
-  SvClientSP *pSVar1;
-  SvGameGlobals *pSVar2;
+  SvClientSP *cl;
+  SvGameGlobals *pSVar1;
   
   Com_DPrintf(0xf,"SVC_DirectConnect()\n");
   if (SvClient::ms_clientCount != 1) {
@@ -63,16 +63,16 @@ void __cdecl SV_ClientSP_DirectConnect(void)
   }
   *(undefined4 *)&SvPersistentGlobals::ms_svPersistent[1]._padding_ = 1;
   if (SvClient::ms_allocatedType == SP) {
-    pSVar1 = (SvClientSP *)SvClient::GetCommonClient(0);
-    if (pSVar1 != (SvClientSP *)0x0) {
-      (**(code **)pSVar1->_padding_)(pSVar1);
-      memset((void *)((longlong)&pSVar1->_padding_ + 1),0,0xdb27);
-      *(undefined1 *)&pSVar1->_padding_ = 0;
-      pSVar1->_padding_ = (longlong)&SvClientSP::_vftable_;
-      pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
-      pSVar1->_padding_ = (longlong)pSVar2->gentities;
-      SV_InitSP_InitReliableCommandsForClient(pSVar1);
-      *(undefined1 *)&pSVar1->_padding_ = 5;
+    cl = (SvClientSP *)SvClient::GetCommonClient(0);
+    if (cl != (SvClientSP *)0x0) {
+      (**(code **)cl->_padding_)(cl);
+      memset((void *)((longlong)&cl->_padding_ + 1),0,0xdb27);
+      *(undefined1 *)&cl->_padding_ = 0;
+      cl->_padding_ = (longlong)&SvClientSP::_vftable_;
+      pSVar1 = SvGameGlobals::GetSvGameGlobalsCommon();
+      cl->_padding_ = (longlong)pSVar1->gentities;
+      SV_InitSP_InitReliableCommandsForClient(cl);
+      *(undefined1 *)&cl->_padding_ = 5;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -105,15 +105,15 @@ void __cdecl SV_ClientSP_DirectConnect(void)
 void __cdecl SV_ClientSP_SendGameState(void)
 
 {
-  uint uVar1;
-  SvGameGlobals *pSVar2;
+  uint scriptableChecksum;
+  SvGameGlobals *pSVar1;
   ClConfigStringsSP *this;
   
-  pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
+  pSVar1 = SvGameGlobals::GetSvGameGlobalsCommon();
   this = ClConfigStringsSP::GetClConfigStringsSP();
-  ClConfigStringsSP::ParseConfigStrings(this,pSVar2->configstrings);
-  uVar1 = ScriptableSv_GetNetChecksum();
-  CL_ParseSP_SetScriptableChecksum(uVar1);
+  ClConfigStringsSP::ParseConfigStrings(this,pSVar1->configstrings);
+  scriptableChecksum = ScriptableSv_GetNetChecksum();
+  CL_ParseSP_SetScriptableChecksum(scriptableChecksum);
   return;
 }
 
@@ -136,7 +136,7 @@ void __cdecl SV_ClientSP_SendGameState(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientSP_EnterWorld(uint param_1)
+void __cdecl SV_ClientSP_EnterWorld(uint clientNum)
 
 {
   int iVar1;
@@ -144,7 +144,7 @@ void __cdecl SV_ClientSP_EnterWorld(uint param_1)
   playerState_s *ppVar3;
   SvGameGlobals *pSVar4;
   
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientNum);
   if (pSVar2->state != CS_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.cpp",0x5b,
@@ -152,16 +152,16 @@ void __cdecl SV_ClientSP_EnterWorld(uint param_1)
                        "( SvClient::GetConnectionState( clientNum ) == SvClientConnectionState::CS_ACTIVE )"
                        ,"%s");
   }
-  G_ClientSP_Connect(param_1);
+  G_ClientSP_Connect(clientNum);
   if (SvClient::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientNum);
   iVar1 = G_Main_GetTime();
   (pSVar2->lastUsercmd).serverTime = iVar1;
-  ppVar3 = SV_Game_GetPlayerstateForClientNum(param_1);
+  ppVar3 = SV_Game_GetPlayerstateForClientNum(clientNum);
   iVar1 = (pSVar2->lastUsercmd).commandTime;
   ppVar3->commandTime = iVar1;
   ppVar3->commandTimeInterpolated = iVar1;
@@ -169,7 +169,7 @@ void __cdecl SV_ClientSP_EnterWorld(uint param_1)
   ppVar3->inputTime = iVar1;
   ppVar3->inputTimeInterpolated = iVar1;
   pSVar4 = SvGameGlobals::GetSvGameGlobalsCommon();
-  pSVar2->gentity = pSVar4->gentities + (int)param_1;
+  pSVar2->gentity = pSVar4->gentities + (int)clientNum;
   return;
 }
 
@@ -191,7 +191,7 @@ void __cdecl SV_ClientSP_EnterWorld(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientSP_ExecuteCommand(int param_1,char *param_2)
+void __cdecl SV_ClientSP_ExecuteCommand(int clientNum,char *s)
 
 {
   bool bVar1;
@@ -203,7 +203,7 @@ void __cdecl SV_ClientSP_ExecuteCommand(int param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(SV_Loaded())","%s");
   }
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientNum);
   if (pSVar2->state != CS_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.cpp",0x7a,
@@ -211,7 +211,7 @@ void __cdecl SV_ClientSP_ExecuteCommand(int param_1,char *param_2)
                        "(SvClient::GetConnectionState( clientNum ) == SvClientConnectionState::CS_ACTIVE)"
                        ,"%s");
   }
-  G_CmdSP_ClientCommand(param_1,param_2);
+  G_CmdSP_ClientCommand(clientNum,s);
   return;
 }
 
@@ -234,7 +234,7 @@ void __cdecl SV_ClientSP_ExecuteCommand(int param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientSP_Think(int param_1,usercmd_s *param_2,bool param_3)
+void __cdecl SV_ClientSP_Think(int clientNum,usercmd_s *cmd,bool initialCall)
 
 {
   usercmd_s *puVar1;
@@ -263,7 +263,7 @@ void __cdecl SV_ClientSP_Think(int param_1,usercmd_s *param_2,bool param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(SV_Loaded())","%s");
   }
-  pSVar17 = SvClient::GetCommonClient(param_1);
+  pSVar17 = SvClient::GetCommonClient(clientNum);
   if (pSVar17->state != CS_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.cpp",0x83,
@@ -276,34 +276,33 @@ void __cdecl SV_ClientSP_Think(int param_1,usercmd_s *param_2,bool param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar17 = SvClient::GetCommonClient(param_1);
+  pSVar17 = SvClient::GetCommonClient(clientNum);
   lVar18 = 2;
   puVar19 = &pSVar17->lastUsercmd;
   do {
     puVar1 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
-    UVar5 = param_2->stateFlags;
-    iVar6 = param_2->serverTime;
-    puVar2 = (usercmd_s *)((param_2->offHand).attachmentVariationIndices + 5);
-    puVar19->buttons = param_2->buttons;
+    UVar5 = cmd->stateFlags;
+    iVar6 = cmd->serverTime;
+    puVar2 = (usercmd_s *)((cmd->offHand).attachmentVariationIndices + 5);
+    puVar19->buttons = cmd->buttons;
     puVar19->stateFlags = UVar5;
     puVar19->serverTime = iVar6;
-    iVar6 = param_2->inputTime;
-    bVar3 = (param_2->angles).xy;
-    puVar19->commandTime = param_2->commandTime;
+    iVar6 = cmd->inputTime;
+    bVar3 = (cmd->angles).xy;
+    puVar19->commandTime = cmd->commandTime;
     puVar19->inputTime = iVar6;
     (puVar19->angles).xy = bVar3;
-    uVar4 = *(undefined8 *)((param_2->weapon).stickerIndices + 1);
-    *(undefined8 *)((longlong)&puVar19->angles + 8) =
-         *(undefined8 *)((longlong)&param_2->angles + 8);
+    uVar4 = *(undefined8 *)((cmd->weapon).stickerIndices + 1);
+    *(undefined8 *)((longlong)&puVar19->angles + 8) = *(undefined8 *)((longlong)&cmd->angles + 8);
     *(undefined8 *)((puVar19->weapon).stickerIndices + 1) = uVar4;
-    uVar7 = (param_2->weapon).weaponAttachments[0];
-    uVar8 = (param_2->weapon).weaponAttachments[1];
-    uVar9 = (param_2->weapon).weaponAttachments[2];
-    uVar10 = (param_2->weapon).weaponAttachments[3];
-    uVar11 = (param_2->weapon).weaponAttachments[4];
-    uVar12 = (param_2->weapon).weaponAttachments[5];
-    uVar4 = *(undefined8 *)((param_2->weapon).weaponAttachments + 6);
-    (puVar19->weapon).weaponOthers = (param_2->weapon).weaponOthers;
+    uVar7 = (cmd->weapon).weaponAttachments[0];
+    uVar8 = (cmd->weapon).weaponAttachments[1];
+    uVar9 = (cmd->weapon).weaponAttachments[2];
+    uVar10 = (cmd->weapon).weaponAttachments[3];
+    uVar11 = (cmd->weapon).weaponAttachments[4];
+    uVar12 = (cmd->weapon).weaponAttachments[5];
+    uVar4 = *(undefined8 *)((cmd->weapon).weaponAttachments + 6);
+    (puVar19->weapon).weaponOthers = (cmd->weapon).weaponOthers;
     (puVar19->weapon).weaponAttachments[0] = uVar7;
     (puVar19->weapon).weaponAttachments[1] = uVar8;
     (puVar19->weapon).weaponAttachments[2] = uVar9;
@@ -311,43 +310,43 @@ void __cdecl SV_ClientSP_Think(int param_1,usercmd_s *param_2,bool param_3)
     (puVar19->weapon).weaponAttachments[4] = uVar11;
     (puVar19->weapon).weaponAttachments[5] = uVar12;
     *(undefined8 *)((puVar19->weapon).weaponAttachments + 6) = uVar4;
-    uVar4 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 9);
+    uVar4 = *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 9);
     *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 1) =
-         *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 1);
+         *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 1);
     *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 9) = uVar4;
-    uVar4 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x19);
+    uVar4 = *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x19);
     *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x11) =
-         *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x11);
+         *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x11);
     *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x19) = uVar4;
-    uVar13 = (param_2->offHand).stickerIndices[0];
-    uVar14 = (param_2->offHand).stickerIndices[1];
-    uVar15 = (param_2->offHand).stickerIndices[2];
-    uVar4 = *(undefined8 *)((param_2->offHand).stickerIndices + 3);
-    (puVar19->offHand).weaponIdx = (param_2->offHand).weaponIdx;
+    uVar13 = (cmd->offHand).stickerIndices[0];
+    uVar14 = (cmd->offHand).stickerIndices[1];
+    uVar15 = (cmd->offHand).stickerIndices[2];
+    uVar4 = *(undefined8 *)((cmd->offHand).stickerIndices + 3);
+    (puVar19->offHand).weaponIdx = (cmd->offHand).weaponIdx;
     (puVar19->offHand).stickerIndices[0] = uVar13;
     (puVar19->offHand).stickerIndices[1] = uVar14;
     (puVar19->offHand).stickerIndices[2] = uVar15;
     *(undefined8 *)((puVar19->offHand).stickerIndices + 3) = uVar4;
-    uVar4 = *(undefined8 *)((param_2->offHand).weaponAttachments + 10);
+    uVar4 = *(undefined8 *)((cmd->offHand).weaponAttachments + 10);
     *(undefined8 *)((puVar19->offHand).weaponAttachments + 2) =
-         *(undefined8 *)((param_2->offHand).weaponAttachments + 2);
+         *(undefined8 *)((cmd->offHand).weaponAttachments + 2);
     *(undefined8 *)((puVar19->offHand).weaponAttachments + 10) = uVar4;
     lVar18 = lVar18 + -1;
     puVar19 = puVar1;
-    param_2 = puVar2;
+    cmd = puVar2;
   } while (lVar18 != 0);
   puVar1->buttons = puVar2->buttons;
-  G_ActiveSP_ClientThink(param_1,param_3);
+  G_ActiveSP_ClientThink(clientNum,initialCall);
   return;
 }
 
 
 // 1426CC1D0  SendServerCommand  (server_sp/sv_client_sp.cpp:141)
 
-void __thiscall SvClientSP::SendServerCommand(SvClientSP *this,svscmd_type param_1,char *param_2)
+void __thiscall SvClientSP::SendServerCommand(SvClientSP *this,svscmd_type type,char *cmd)
 
 {
-  SV_MainSP_AddServerCommand(this,param_2);
+  SV_MainSP_AddServerCommand(this,cmd);
   return;
 }
 
@@ -356,8 +355,7 @@ void __thiscall SvClientSP::SendServerCommand(SvClientSP *this,svscmd_type param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall
-SvClientSP::SendServerCommandMsg(SvClientSP *this,svscmd_type param_1,msg_t *param_2)
+void __thiscall SvClientSP::SendServerCommandMsg(SvClientSP *this,svscmd_type type,msg_t *msg)
 
 {
   return;
@@ -393,18 +391,18 @@ bool __thiscall SvClientSP::IsTestClient(SvClientSP *this)
 
 // 1426CBA40  ClearClientMemoryCommon<SvClientSP>  (server/sv_client.h:204)
 
-void __cdecl SvClient::ClearClientMemoryCommon<SvClientSP>(SvClientSP *param_1)
+void __cdecl SvClient::ClearClientMemoryCommon<SvClientSP>(SvClientSP *client)
 
 {
-  if (param_1 == (SvClientSP *)0x0) {
+  if (client == (SvClientSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",0xcd,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  (**(code **)param_1->_padding_)(param_1);
-  memset((void *)((longlong)&param_1->_padding_ + 1),0,0xdb27);
-  *(undefined1 *)&param_1->_padding_ = 0;
-  param_1->_padding_ = (longlong)&SvClientSP::_vftable_;
+  (**(code **)client->_padding_)(client);
+  memset((void *)((longlong)&client->_padding_ + 1),0,0xdb27);
+  *(undefined1 *)&client->_padding_ = 0;
+  client->_padding_ = (longlong)&SvClientSP::_vftable_;
   return;
 }
 

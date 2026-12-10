@@ -2,30 +2,30 @@
 
 // 1438062E0  lj_func_freeproto  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:21)
 
-void __cdecl lj_func_freeproto(global_State *param_1,GCproto *param_2)
+void __cdecl lj_func_freeproto(global_State *g,GCproto *pt)
 
 {
   uint uVar1;
   
-  uVar1 = param_2->sizept;
-  (param_1->gc).total = (param_1->gc).total - (ulonglong)uVar1;
+  uVar1 = pt->sizept;
+  (g->gc).total = (g->gc).total - (ulonglong)uVar1;
                     /* WARNING: Could not recover jumptable at 0x0001438062f2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->allocf)(param_1->allocd,param_2,(ulonglong)uVar1,0);
+  (*g->allocf)(g->allocd,pt,(ulonglong)uVar1,0);
   return;
 }
 
 
 // 143806AC0  unlinkuv  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:28)
 
-void __cdecl unlinkuv(GCupval *param_1)
+void __cdecl unlinkuv(GCupval *uv)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if ((*(GCupval **)((param_1->next).gcptr64 + 0x10) != param_1) ||
-     (*(GCupval **)((longlong)param_1->field5_0x10 + 0x18) != param_1)) {
+  if ((*(GCupval **)((uv->next).gcptr64 + 0x10) != uv) ||
+     (*(GCupval **)((longlong)uv->field5_0x10 + 0x18) != uv)) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_func.c"
                        ,0x1d,
@@ -37,125 +37,124 @@ void __cdecl unlinkuv(GCupval *param_1)
       return;
     }
   }
-  *(GCupval_u_16 *)((param_1->next).gcptr64 + 0x10) = param_1->field5_0x10;
-  *(ulong64 *)((longlong)param_1->field5_0x10 + 0x18) = (param_1->next).gcptr64;
+  *(GCupval_u_16 *)((uv->next).gcptr64 + 0x10) = uv->field5_0x10;
+  *(ulong64 *)((longlong)uv->field5_0x10 + 0x18) = (uv->next).gcptr64;
   return;
 }
 
 
 // 143806300  lj_func_closeuv  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:81)
 
-void __cdecl lj_func_closeuv(lua_State *param_1,TValue *param_2)
+void __cdecl lj_func_closeuv(lua_State *L,TValue *level)
 
 {
   ulong64 uVar1;
-  global_State *pgVar2;
-  GCupval *pGVar3;
-  TValue *pTVar4;
-  code *pcVar5;
-  int iVar6;
+  global_State *g;
+  GCupval *uv;
+  TValue *pTVar2;
+  code *pcVar3;
+  int iVar4;
   
-  uVar1 = (param_1->openupval).gcptr64;
-  pgVar2 = (global_State *)(param_1->glref).ptr64;
+  uVar1 = (L->openupval).gcptr64;
+  g = (global_State *)(L->glref).ptr64;
   while( true ) {
     if (uVar1 == 0) {
       return;
     }
     if ((*(char *)(uVar1 + 9) != '\x05') &&
-       (iVar6 = CoreAssert_Handler_AssertTypeAssert
+       (iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_func.c"
                            ,0x55,"(((GCobj *)(L->openupval).gcptr64))->gch.gct == ~(~5u)"),
-       iVar6 != 0)) {
-      pcVar5 = (code *)swi(3);
-      (*pcVar5)();
+       iVar4 != 0)) {
+      pcVar3 = (code *)swi(3);
+      (*pcVar3)();
       return;
     }
-    pGVar3 = (GCupval *)(param_1->openupval).gcptr64;
-    pTVar4 = (TValue *)(pGVar3->v).ptr64;
-    if (pTVar4 < param_2) {
+    uv = (GCupval *)(L->openupval).gcptr64;
+    pTVar2 = (TValue *)(uv->v).ptr64;
+    if (pTVar2 < level) {
       return;
     }
-    if (((((pGVar3->marked & 4) != 0) || (pGVar3->closed != '\0')) ||
-        (pTVar4 == (TValue *)&pGVar3->field5_0x10)) &&
-       (iVar6 = CoreAssert_Handler_AssertTypeAssert
-                          ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_func.c"
-                           ,0x57,
-                           "!((o)->gch.marked & 0x04) && !uv->closed && (((TValue *)(void *)((uv)->v).ptr64)) != &uv->tv"
-                          ), iVar6 != 0)) break;
-    (param_1->openupval).gcptr64 = (pGVar3->nextgc).gcptr64;
-    if ((~(pgVar2->gc).currentwhite & pGVar3->marked & 3) == 0) {
-      if (((*(GCupval **)((pGVar3->next).gcptr64 + 0x10) != pGVar3) ||
-          (*(GCupval **)((longlong)pGVar3->field5_0x10 + 0x18) != pGVar3)) &&
-         (iVar6 = CoreAssert_Handler_AssertTypeAssert
+    if (((((uv->marked & 4) != 0) || (uv->closed != '\0')) || (pTVar2 == (TValue *)&uv->field5_0x10)
+        ) && (iVar4 = CoreAssert_Handler_AssertTypeAssert
+                                ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_func.c"
+                                 ,0x57,
+                                 "!((o)->gch.marked & 0x04) && !uv->closed && (((TValue *)(void *)((uv)->v).ptr64)) != &uv->tv"
+                                ), iVar4 != 0)) break;
+    (L->openupval).gcptr64 = (uv->nextgc).gcptr64;
+    if ((~(g->gc).currentwhite & uv->marked & 3) == 0) {
+      if (((*(GCupval **)((uv->next).gcptr64 + 0x10) != uv) ||
+          (*(GCupval **)((longlong)uv->field5_0x10 + 0x18) != uv)) &&
+         (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_func.c"
                              ,0x1d,
                              "(&((GCobj *)(((&((GCobj *)((uv)->next).gcptr64)->uv))->prev).gcptr64)->uv) == uv && (&((GCobj *)(((&((GCobj *)((uv)->prev).gcptr64)->uv))->next).gcptr64)->uv) == uv"
-                            ), iVar6 != 0)) {
-        pcVar5 = (code *)swi(3);
-        (*pcVar5)();
+                            ), iVar4 != 0)) {
+        pcVar3 = (code *)swi(3);
+        (*pcVar3)();
         return;
       }
-      *(GCupval_u_16 *)((pGVar3->next).gcptr64 + 0x10) = pGVar3->field5_0x10;
-      *(ulong64 *)((longlong)pGVar3->field5_0x10 + 0x18) = (pGVar3->next).gcptr64;
-      lj_gc_closeuv(pgVar2,pGVar3);
+      *(GCupval_u_16 *)((uv->next).gcptr64 + 0x10) = uv->field5_0x10;
+      *(ulong64 *)((longlong)uv->field5_0x10 + 0x18) = (uv->next).gcptr64;
+      lj_gc_closeuv(g,uv);
     }
     else {
-      if (pGVar3->closed == '\0') {
-        if (((*(GCupval **)((pGVar3->next).gcptr64 + 0x10) != pGVar3) ||
-            (*(GCupval **)((longlong)pGVar3->field5_0x10 + 0x18) != pGVar3)) &&
-           (iVar6 = CoreAssert_Handler_AssertTypeAssert
+      if (uv->closed == '\0') {
+        if (((*(GCupval **)((uv->next).gcptr64 + 0x10) != uv) ||
+            (*(GCupval **)((longlong)uv->field5_0x10 + 0x18) != uv)) &&
+           (iVar4 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_func.c"
                                ,0x1d,
                                "(&((GCobj *)(((&((GCobj *)((uv)->next).gcptr64)->uv))->prev).gcptr64)->uv) == uv && (&((GCobj *)(((&((GCobj *)((uv)->prev).gcptr64)->uv))->next).gcptr64)->uv) == uv"
-                              ), iVar6 != 0)) {
-          pcVar5 = (code *)swi(3);
-          (*pcVar5)();
+                              ), iVar4 != 0)) {
+          pcVar3 = (code *)swi(3);
+          (*pcVar3)();
           return;
         }
-        *(GCupval_u_16 *)((pGVar3->next).gcptr64 + 0x10) = pGVar3->field5_0x10;
-        *(ulong64 *)((longlong)pGVar3->field5_0x10 + 0x18) = (pGVar3->next).gcptr64;
+        *(GCupval_u_16 *)((uv->next).gcptr64 + 0x10) = uv->field5_0x10;
+        *(ulong64 *)((longlong)uv->field5_0x10 + 0x18) = (uv->next).gcptr64;
       }
-      (pgVar2->gc).total = (pgVar2->gc).total - 0x30;
-      (*pgVar2->allocf)(pgVar2->allocd,pGVar3,0x30,0);
+      (g->gc).total = (g->gc).total - 0x30;
+      (*g->allocf)(g->allocd,uv,0x30,0);
     }
-    uVar1 = (param_1->openupval).gcptr64;
+    uVar1 = (L->openupval).gcptr64;
   }
-  pcVar5 = (code *)swi(3);
-  (*pcVar5)();
+  pcVar3 = (code *)swi(3);
+  (*pcVar3)();
   return;
 }
 
 
 // 1438064B0  lj_func_freeuv  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:99)
 
-void __cdecl lj_func_freeuv(global_State *param_1,GCupval *param_2)
+void __cdecl lj_func_freeuv(global_State *g,GCupval *uv)
 
 {
-  if (param_2->closed == '\0') {
-    unlinkuv(param_2);
+  if (uv->closed == '\0') {
+    unlinkuv(uv);
   }
-  (param_1->gc).total = (param_1->gc).total - 0x30;
+  (g->gc).total = (g->gc).total - 0x30;
                     /* WARNING: Could not recover jumptable at 0x0001438064ef. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->allocf)(param_1->allocd,param_2,0x30,0);
+  (*g->allocf)(g->allocd,uv,0x30,0);
   return;
 }
 
 
 // 143806500  lj_func_newC  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:108)
 
-GCfunc * __cdecl lj_func_newC(lua_State *param_1,uint param_2,GCtab *param_3)
+GCfunc * __cdecl lj_func_newC(lua_State *L,uint nelems,GCtab *env)
 
 {
   ulong64 uVar1;
   GCfunc *pGVar2;
   
-  pGVar2 = lj_mem_newgco(param_1,(ulonglong)param_2 * 8 + 0x30);
-  (pGVar2->c).nupvalues = (uchar)param_2;
+  pGVar2 = lj_mem_newgco(L,(ulonglong)nelems * 8 + 0x30);
+  (pGVar2->c).nupvalues = (uchar)nelems;
   *(uchar *)((longlong)pGVar2 + 9) = '\b';
   *(uchar *)((longlong)pGVar2 + 10) = '\x01';
-  uVar1 = (param_1->glref).ptr64;
-  (pGVar2->c).env.gcptr64 = (ulong64)param_3;
+  uVar1 = (L->glref).ptr64;
+  (pGVar2->c).env.gcptr64 = (ulong64)env;
   (pGVar2->c).pc.ptr64 = uVar1 + 0x164;
   return pGVar2;
 }
@@ -163,7 +162,7 @@ GCfunc * __cdecl lj_func_newC(lua_State *param_1,uint param_2,GCtab *param_3)
 
 // 143806560  lj_func_newL_empty  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:137)
 
-GCfunc * __cdecl lj_func_newL_empty(lua_State *param_1,GCproto *param_2,GCtab *param_3)
+GCfunc * __cdecl lj_func_newL_empty(lua_State *L,GCproto *pt,GCtab *env)
 
 {
   byte bVar1;
@@ -175,15 +174,15 @@ GCfunc * __cdecl lj_func_newL_empty(lua_State *param_1,GCproto *param_2,GCtab *p
   TValue *pTVar7;
   ulonglong uVar8;
   
-  pGVar3 = lj_mem_newgco(param_1,(ulonglong)param_2->sizeuv * 8 + 0x28);
+  pGVar3 = lj_mem_newgco(L,(ulonglong)pt->sizeuv * 8 + 0x28);
   *(uchar *)((longlong)pGVar3 + 9) = '\b';
   *(uchar *)((longlong)pGVar3 + 10) = '\0';
   (pGVar3->c).nupvalues = '\0';
-  (pGVar3->c).pc.ptr64 = (ulong64)(param_2 + 1);
-  (pGVar3->c).env.gcptr64 = (ulong64)param_3;
-  bVar1 = param_2->sizeuv;
-  uVar5 = param_2->flags + 0x20;
-  param_2->flags = (char)uVar5 - ((byte)(uVar5 >> 3) & 0x20);
+  (pGVar3->c).pc.ptr64 = (ulong64)(pt + 1);
+  (pGVar3->c).env.gcptr64 = (ulong64)env;
+  bVar1 = pt->sizeuv;
+  uVar5 = pt->flags + 0x20;
+  pt->flags = (char)uVar5 - ((byte)(uVar5 >> 3) & 0x20);
   if (bVar1 == 0) {
     (pGVar3->c).nupvalues = '\0';
   }
@@ -192,13 +191,13 @@ GCfunc * __cdecl lj_func_newL_empty(lua_State *param_1,GCproto *param_2,GCtab *p
     uVar8 = (ulonglong)bVar1;
     pTVar7 = (TValue *)&(pGVar3->c).f;
     do {
-      p_Var4 = lj_mem_newgco(param_1,0x30);
+      p_Var4 = lj_mem_newgco(L,0x30);
       *(undefined8 *)(p_Var4 + 0x10) = 0xffffffffffffffff;
       lVar6 = lVar6 + 2;
       *(undefined2 *)(p_Var4 + 9) = 0x105;
       *(_func___cdecl_int_lua_State_ptr **)(p_Var4 + 0x20) = p_Var4 + 0x10;
-      uVar2 = *(ushort *)(((param_2->uv).ptr64 - 2) + lVar6);
-      *(uint *)(p_Var4 + 0x28) = (uint)uVar2 << 0x18 ^ (uint)param_2;
+      uVar2 = *(ushort *)(((pt->uv).ptr64 - 2) + lVar6);
+      *(uint *)(p_Var4 + 0x28) = (uint)uVar2 << 0x18 ^ (uint)pt;
       p_Var4[0xb] = (_func___cdecl_int_lua_State_ptr)((byte)(uVar2 >> 0xe) & 1);
       pTVar7->u64 = (ulong64)p_Var4;
       uVar8 = uVar8 - 1;
@@ -212,7 +211,7 @@ GCfunc * __cdecl lj_func_newL_empty(lua_State *param_1,GCproto *param_2,GCtab *p
 
 // 143806660  lj_func_newL_gc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:154)
 
-GCfunc * __cdecl lj_func_newL_gc(lua_State *param_1,GCproto *param_2,GCfuncL *param_3)
+GCfunc * __cdecl lj_func_newL_gc(lua_State *L,GCproto *pt,GCfuncL *parent)
 
 {
   TValue *pTVar1;
@@ -232,30 +231,30 @@ GCfunc * __cdecl lj_func_newL_gc(lua_State *param_1,GCproto *param_2,GCfuncL *pa
   GCRef *pGVar15;
   longlong lVar16;
   
-  uVar4 = (param_1->glref).ptr64;
+  uVar4 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar4 + 0x38) <= *(ulonglong *)(uVar4 + 0x30)) {
-    lj_gc_step_fixtop(param_1);
+    lj_gc_step_fixtop(L);
   }
-  uVar4 = (param_3->env).gcptr64;
-  pGVar9 = lj_mem_newgco(param_1,(ulonglong)param_2->sizeuv * 8 + 0x28);
-  (pGVar9->c).pc.ptr64 = (ulong64)(param_2 + 1);
+  uVar4 = (parent->env).gcptr64;
+  pGVar9 = lj_mem_newgco(L,(ulonglong)pt->sizeuv * 8 + 0x28);
+  (pGVar9->c).pc.ptr64 = (ulong64)(pt + 1);
   *(uchar *)((longlong)pGVar9 + 9) = '\b';
   *(uchar *)((longlong)pGVar9 + 10) = '\0';
   (pGVar9->c).nupvalues = '\0';
   (pGVar9->c).env.gcptr64 = uVar4;
-  bVar2 = param_2->sizeuv;
-  uVar13 = param_2->flags + 0x20;
-  param_2->flags = (char)uVar13 - ((byte)(uVar13 >> 3) & 0x20);
-  pTVar5 = param_1->base;
+  bVar2 = pt->sizeuv;
+  uVar13 = pt->flags + 0x20;
+  pt->flags = (char)uVar13 - ((byte)(uVar13 >> 3) & 0x20);
+  pTVar5 = L->base;
   if (bVar2 != 0) {
     pTVar12 = (TValue *)&(pGVar9->c).f;
     lVar16 = 0;
     uVar14 = (ulonglong)bVar2;
     do {
-      uVar3 = *(ushort *)(lVar16 + (param_2->uv).ptr64);
+      uVar3 = *(ushort *)(lVar16 + (pt->uv).ptr64);
       if ((short)uVar3 < 0) {
-        uVar4 = (param_1->glref).ptr64;
-        pGVar15 = &param_1->openupval;
+        uVar4 = (L->glref).ptr64;
+        pGVar15 = &L->openupval;
         pTVar1 = pTVar5 + ((ulonglong)uVar3 & 0xff);
         uVar10 = pGVar15->gcptr64;
         if (uVar10 != 0) {
@@ -293,7 +292,7 @@ GCfunc * __cdecl lj_func_newL_gc(lua_State *param_1,GCproto *param_2,GCfuncL *pa
             if (uVar10 == 0) break;
           }
         }
-        pGVar11 = lj_mem_realloc(param_1,(void *)0x0,0,0x30);
+        pGVar11 = lj_mem_realloc(L,(void *)0x0,0,0x30);
         *(byte *)&pGVar11[1].gcptr64 = *(byte *)(uVar4 + 0x40) & 3;
         *(undefined2 *)((longlong)&pGVar11[1].gcptr64 + 1) = 5;
         pGVar11[4] = (GCRef)pTVar1;
@@ -319,10 +318,10 @@ GCfunc * __cdecl lj_func_newL_gc(lua_State *param_1,GCproto *param_2,GCfuncL *pa
         }
 LAB_14380685b:
         *(byte *)((longlong)&pGVar11[1].gcptr64 + 3) = (byte)(uVar3 >> 0xe) & 1;
-        *(uint *)(pGVar11 + 5) = (uint)uVar3 << 0x18 ^ (uint)(param_3->pc).ptr64;
+        *(uint *)(pGVar11 + 5) = (uint)uVar3 << 0x18 ^ (uint)(parent->pc).ptr64;
       }
       else {
-        pGVar11 = (GCRef *)param_3->uvptr[uVar3].gcptr64;
+        pGVar11 = (GCRef *)parent->uvptr[uVar3].gcptr64;
       }
       pTVar12->u64 = (ulong64)pGVar11;
       lVar16 = lVar16 + 2;
@@ -337,21 +336,21 @@ LAB_14380685b:
 
 // 143806900  lj_func_free  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_func.c:182)
 
-void __cdecl lj_func_free(global_State *param_1,GCfunc *param_2)
+void __cdecl lj_func_free(global_State *g,GCfunc *fn)
 
 {
   ulong64 uVar1;
   longlong lVar2;
   
   lVar2 = 0x28;
-  if ((param_2->c).ffid != '\0') {
+  if ((fn->c).ffid != '\0') {
     lVar2 = 0x30;
   }
-  uVar1 = lVar2 + (ulonglong)(param_2->c).nupvalues * 8;
-  (param_1->gc).total = (param_1->gc).total - uVar1;
+  uVar1 = lVar2 + (ulonglong)(fn->c).nupvalues * 8;
+  (g->gc).total = (g->gc).total - uVar1;
                     /* WARNING: Could not recover jumptable at 0x000143806929. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->allocf)(param_1->allocd,param_2,uVar1,0);
+  (*g->allocf)(g->allocd,fn,uVar1,0);
   return;
 }
 

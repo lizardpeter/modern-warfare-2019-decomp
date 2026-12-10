@@ -20,13 +20,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-GetStartAnim(scr_string_t param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-            float param_5)
+GetStartAnim(scr_string_t animsetName,scr_string_t stateName,scr_string_t optionalSuffix,int idx,
+            float nearAngleDiff)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  char *pcVar3;
+  scr_string_t aliasName;
+  int iVar1;
+  char *pcVar2;
   undefined1 auStack_118 [32];
   char *local_f8;
   char *local_f0;
@@ -44,27 +44,27 @@ GetStartAnim(scr_string_t param_1,scr_string_t param_2,scr_string_t param_3,int 
   local_e8[5] = 7;
   local_e8[6] = 4;
   local_e8[7] = 1;
-  iVar2 = local_e8[param_4];
+  iVar1 = local_e8[idx];
   local_f8 = "";
-  if (param_3 != 0) {
-    local_f8 = SL_ConvertToString(param_3);
+  if (optionalSuffix != 0) {
+    local_f8 = SL_ConvertToString(optionalSuffix);
   }
-  if (iVar2 == 8) {
-    pcVar3 = "r";
-    if (0.0 <= param_5) {
-      pcVar3 = "l";
+  if (iVar1 == 8) {
+    pcVar2 = "r";
+    if (0.0 <= nearAngleDiff) {
+      pcVar2 = "l";
     }
     local_f0 = local_f8;
-    local_f8 = pcVar3;
+    local_f8 = pcVar2;
     Com_sprintf(local_b8,0x80,"%d%s%s");
   }
   else {
     Com_sprintf(local_b8,0x80,"%d%s");
   }
-  sVar1 = SL_GetString(local_b8,0);
-  iVar2 = G_Animset_GetIndexOfRandomAnimFromAlias(param_1,param_2,sVar1);
-  SL_RemoveRefToString(sVar1);
-  return iVar2;
+  aliasName = SL_GetString(local_b8,0);
+  iVar1 = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,stateName,aliasName);
+  SL_RemoveRefToString(aliasName);
+  return iVar1;
 }
 
 
@@ -93,38 +93,38 @@ GetStartAnim(scr_string_t param_1,scr_string_t param_2,scr_string_t param_3,int 
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-DetermineStartAnim(AIScriptedInterface *param_1,scr_string_t param_2,bool param_3,
-                  scr_string_t param_4)
+DetermineStartAnim(AIScriptedInterface *pAI,scr_string_t stateName,bool forceUseSelfAngles,
+                  scr_string_t optionalSuffix)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  longlong *plVar5;
-  pathnode_t *ppVar6;
+  scr_string_t animsetName;
+  int iVar3;
+  longlong *plVar4;
+  pathnode_t *ppVar5;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  undefined4 uVar11;
+  longlong lVar8;
+  ulonglong uVar9;
+  undefined4 uVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  uint uVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
-  undefined1 auVar25 [16];
+  uint uVar21;
+  undefined1 auVar22 [64];
+  float fVar23;
+  undefined1 auVar24 [16];
+  float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
+  float threshold;
   undefined1 auStackY_238 [32];
   uint local_204;
   uint local_200 [2];
@@ -153,147 +153,147 @@ DetermineStartAnim(AIScriptedInterface *param_1,scr_string_t param_2,bool param_
   
   local_1f0 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_238;
-  plVar5 = (longlong *)(**(code **)param_1->_padding_)();
-  bVar2 = AICommonInterface::HasPath((AICommonInterface *)param_1);
+  plVar4 = (longlong *)(**(code **)pAI->_padding_)();
+  bVar2 = AICommonInterface::HasPath((AICommonInterface *)pAI);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                        0x85,ASSERT_TYPE_ASSERT,"(pAI->HasPath())","%s");
   }
-  AICommonInterface::GetPathFinalGoal((AICommonInterface *)param_1,&local_138);
-  bVar2 = bfx::LinkHandle::IsValid((LinkHandle *)(plVar5[0x31] + 0xb0));
+  AICommonInterface::GetPathFinalGoal((AICommonInterface *)pAI,&local_138);
+  bVar2 = bfx::LinkHandle::IsValid((LinkHandle *)(plVar4[0x31] + 0xb0));
   if (bVar2) {
-    ppVar6 = Nav_GetStartNodeFromLink((LinkHandle *)(plVar5[0x31] + 0xb0));
-    pathnode_t::GetPos(ppVar6,&local_138);
+    ppVar5 = Nav_GetStartNodeFromLink((LinkHandle *)(plVar4[0x31] + 0xb0));
+    pathnode_t::GetPos(ppVar5,&local_138);
   }
-  Nav_GetLookaheadDir((AINavigator *)plVar5[0x31],&local_1c8);
-  if (param_3) {
-    fVar12 = Nav_GetDistToNextCorner((AINavigator *)plVar5[0x31]);
-    lVar9 = *plVar5;
-    fVar13 = fVar12 * local_1c8.v[0] + *(float *)(lVar9 + 0x130);
-    fVar14 = fVar12 * local_1c8.v[1] + *(float *)(lVar9 + 0x134);
-    fVar12 = fVar12 * local_1c8.v[2] + *(float *)(lVar9 + 0x138);
-    fVar16 = fVar13;
+  Nav_GetLookaheadDir((AINavigator *)plVar4[0x31],&local_1c8);
+  if (forceUseSelfAngles) {
+    fVar11 = Nav_GetDistToNextCorner((AINavigator *)plVar4[0x31]);
+    lVar8 = *plVar4;
+    fVar12 = fVar11 * local_1c8.v[0] + *(float *)(lVar8 + 0x130);
+    fVar13 = fVar11 * local_1c8.v[1] + *(float *)(lVar8 + 0x134);
+    fVar11 = fVar11 * local_1c8.v[2] + *(float *)(lVar8 + 0x138);
     fVar15 = fVar12;
-    fVar24 = fVar14;
+    fVar14 = fVar11;
+    fVar23 = fVar13;
   }
   else {
     bfx::AreaHandle::AreaHandle((AreaHandle *)(auStack_168 + 4));
     bfx::LinkHandle::LinkHandle(&local_154);
-    Nav_GetPosAlongPath((AINavigator *)plVar5[0x31],128.0,true,
+    Nav_GetPosAlongPath((AINavigator *)plVar4[0x31],128.0,true,
                         (nav_posAlongPathResults_t *)local_178);
-    fVar13 = (float)local_178._0_4_;
-    fVar14 = (float)local_178._4_4_;
-    fVar12 = (float)local_178._8_4_;
-    Nav_GetPosAlongPath((AINavigator *)plVar5[0x31],32.0,true,(nav_posAlongPathResults_t *)local_178
+    fVar12 = (float)local_178._0_4_;
+    fVar13 = (float)local_178._4_4_;
+    fVar11 = (float)local_178._8_4_;
+    Nav_GetPosAlongPath((AINavigator *)plVar4[0x31],32.0,true,(nav_posAlongPathResults_t *)local_178
                        );
-    fVar16 = (float)local_178._0_4_;
-    fVar24 = (float)local_178._4_4_;
-    fVar15 = (float)local_178._8_4_;
+    fVar15 = (float)local_178._0_4_;
+    fVar23 = (float)local_178._4_4_;
+    fVar14 = (float)local_178._8_4_;
     bfx::LinkHandle::~LinkHandle(&local_154);
     bfx::AreaHandle::~AreaHandle((AreaHandle *)(auStack_168 + 4));
-    lVar9 = *plVar5;
+    lVar8 = *plVar4;
   }
-  local_1b8.v[0] = fVar13 - *(float *)(lVar9 + 0x130);
-  local_1b8.v[1] = fVar14 - *(float *)(lVar9 + 0x134);
-  local_1b0 = fVar12 - *(float *)(lVar9 + 0x138);
-  lVar9 = *plVar5;
-  local_1a8.v[0] = fVar16 - *(float *)(lVar9 + 0x130);
-  local_1a8.v[1] = fVar24 - *(float *)(lVar9 + 0x134);
-  local_1a0 = fVar15 - *(float *)(lVar9 + 0x138);
-  fVar13 = vectoyaw(&local_1b8);
-  fVar14 = vectoyaw(&local_1a8);
-  ppVar6 = (pathnode_t *)0x0;
-  auVar1 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)plVar5 + 0x8ce)),ZEXT416(0));
+  local_1b8.v[0] = fVar12 - *(float *)(lVar8 + 0x130);
+  local_1b8.v[1] = fVar13 - *(float *)(lVar8 + 0x134);
+  local_1b0 = fVar11 - *(float *)(lVar8 + 0x138);
+  lVar8 = *plVar4;
+  local_1a8.v[0] = fVar15 - *(float *)(lVar8 + 0x130);
+  local_1a8.v[1] = fVar23 - *(float *)(lVar8 + 0x134);
+  local_1a0 = fVar14 - *(float *)(lVar8 + 0x138);
+  fVar12 = vectoyaw(&local_1b8);
+  fVar13 = vectoyaw(&local_1a8);
+  ppVar5 = (pathnode_t *)0x0;
+  auVar1 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)plVar4 + 0x8ce)),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x44800000),0),SUB6416(ZEXT464(0x43c80000),0),auVar1);
-  auVar23 = ZEXT1664(auVar1);
+  auVar22 = ZEXT1664(auVar1);
   local_204 = auVar1._0_4_;
-  if (*(pathnode_t **)(plVar5[1] + 0x70) == (pathnode_t *)0x0) {
+  if (*(pathnode_t **)(plVar4[1] + 0x70) == (pathnode_t *)0x0) {
 LAB_1409dc5d7:
-    if (*(pathnode_t **)(plVar5[1] + 0x78) != (pathnode_t *)0x0) {
-      pathnode_t::GetPos(*(pathnode_t **)(plVar5[1] + 0x78),&local_118);
-      lVar9 = *plVar5;
-      fVar12 = local_118.v[0] - *(float *)(lVar9 + 0x130);
-      fVar16 = local_118.v[1] - *(float *)(lVar9 + 0x134);
-      fVar15 = local_118.v[2] - *(float *)(lVar9 + 0x138);
-      if (fVar16 * fVar16 + fVar12 * fVar12 + fVar15 * fVar15 < auVar23._0_4_) {
-        ppVar6 = *(pathnode_t **)(plVar5[1] + 0x78);
+    if (*(pathnode_t **)(plVar4[1] + 0x78) != (pathnode_t *)0x0) {
+      pathnode_t::GetPos(*(pathnode_t **)(plVar4[1] + 0x78),&local_118);
+      lVar8 = *plVar4;
+      fVar11 = local_118.v[0] - *(float *)(lVar8 + 0x130);
+      fVar15 = local_118.v[1] - *(float *)(lVar8 + 0x134);
+      fVar14 = local_118.v[2] - *(float *)(lVar8 + 0x138);
+      if (fVar15 * fVar15 + fVar11 * fVar11 + fVar14 * fVar14 < auVar22._0_4_) {
+        ppVar5 = *(pathnode_t **)(plVar4[1] + 0x78);
         goto LAB_1409dc649;
       }
     }
-    lVar9 = *plVar5;
+    lVar8 = *plVar4;
   }
   else {
-    pathnode_t::GetPos(*(pathnode_t **)(plVar5[1] + 0x70),&local_108);
-    lVar9 = *plVar5;
-    fVar12 = local_108.v[0] - *(float *)(lVar9 + 0x130);
-    fVar16 = local_108.v[1] - *(float *)(lVar9 + 0x134);
-    fVar15 = local_108.v[2] - *(float *)(lVar9 + 0x138);
-    if (auVar23._0_4_ <= fVar16 * fVar16 + fVar12 * fVar12 + fVar15 * fVar15) goto LAB_1409dc5d7;
-    ppVar6 = *(pathnode_t **)(plVar5[1] + 0x70);
+    pathnode_t::GetPos(*(pathnode_t **)(plVar4[1] + 0x70),&local_108);
+    lVar8 = *plVar4;
+    fVar11 = local_108.v[0] - *(float *)(lVar8 + 0x130);
+    fVar15 = local_108.v[1] - *(float *)(lVar8 + 0x134);
+    fVar14 = local_108.v[2] - *(float *)(lVar8 + 0x138);
+    if (auVar22._0_4_ <= fVar15 * fVar15 + fVar11 * fVar11 + fVar14 * fVar14) goto LAB_1409dc5d7;
+    ppVar5 = *(pathnode_t **)(plVar4[1] + 0x70);
 LAB_1409dc649:
-    if ((ppVar6 != (pathnode_t *)0x0) && (!param_3)) {
-      fVar12 = pathnode_t::GetAngle(ppVar6);
+    if ((ppVar5 != (pathnode_t *)0x0) && (!forceUseSelfAngles)) {
+      fVar11 = pathnode_t::GetAngle(ppVar5);
       goto LAB_1409dc66c;
     }
   }
-  fVar12 = *(float *)(lVar9 + 0x140);
+  fVar11 = *(float *)(lVar8 + 0x140);
 LAB_1409dc66c:
-  fVar24 = 0.0027777778;
-  fVar16 = (fVar13 - fVar12) * 0.0027777778;
-  auVar25._0_12_ = ZEXT812(0);
-  auVar25._12_4_ = 0;
-  auVar23 = ZEXT1664(auVar25);
-  fVar26 = 0.5;
+  fVar23 = 0.0027777778;
+  fVar15 = (fVar12 - fVar11) * 0.0027777778;
+  auVar24._0_12_ = ZEXT812(0);
+  auVar24._12_4_ = 0;
+  auVar22 = ZEXT1664(auVar24);
+  fVar25 = 0.5;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-  auVar18._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar18._0_4_ = fVar16 + 0.5;
-  auVar1 = vroundss_avx(auVar25,auVar18,1);
-  fVar27 = 360.0;
-  fVar16 = (fVar16 - auVar1._0_4_) * 360.0;
-  fVar14 = (fVar14 - fVar12) * 0.0027777778;
-  auVar17._4_8_ = SUB128(ZEXT812(0),4);
-  auVar17._0_4_ = fVar14 + 0.5;
-  auVar17._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar25,auVar17,1);
-  fVar14 = (fVar14 - auVar1._0_4_) * 360.0;
-  fVar15 = vectoyaw((vec2_t *)&local_1c8);
-  fVar15 = (fVar15 - fVar12) * fVar24;
-  auVar19._4_8_ = SUB128(ZEXT812(0),4);
-  auVar19._0_4_ = fVar15 + fVar26;
-  auVar19._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar23._0_16_,auVar19,1);
-  uVar22 = 0x7fffffff;
-  if ((ABS((fVar15 - auVar1._0_4_) * fVar27) <= 135.0) || (90.0 <= ABS(fVar16))) {
-    fVar15 = ((vec2_t *)(plVar5 + 0x107))->v[0];
-    fVar28 = 45.0;
-    if (16.0 < fVar15 * fVar15 +
-               *(float *)((longlong)plVar5 + 0x83c) * *(float *)((longlong)plVar5 + 0x83c)) {
-      fVar15 = vectoyaw((vec2_t *)(plVar5 + 0x107));
-      fVar13 = (fVar15 - fVar13) * fVar24;
-      auVar20._4_8_ = SUB128(ZEXT812(0),4);
-      auVar20._0_4_ = fVar13 + fVar26;
-      auVar20._12_4_ = 0;
-      auVar1 = vroundss_avx(auVar23._0_16_,auVar20,1);
-      if ((float)((uint)((fVar13 - auVar1._0_4_) * fVar27) & uVar22) < fVar28) {
+  auVar17._4_12_ = SUB1612(auVar1 << 0x40,4);
+  auVar17._0_4_ = fVar15 + 0.5;
+  auVar1 = vroundss_avx(auVar24,auVar17,1);
+  fVar26 = 360.0;
+  fVar15 = (fVar15 - auVar1._0_4_) * 360.0;
+  fVar13 = (fVar13 - fVar11) * 0.0027777778;
+  auVar16._4_8_ = SUB128(ZEXT812(0),4);
+  auVar16._0_4_ = fVar13 + 0.5;
+  auVar16._12_4_ = 0;
+  auVar1 = vroundss_avx(auVar24,auVar16,1);
+  fVar13 = (fVar13 - auVar1._0_4_) * 360.0;
+  fVar14 = vectoyaw((vec2_t *)&local_1c8);
+  fVar14 = (fVar14 - fVar11) * fVar23;
+  auVar18._4_8_ = SUB128(ZEXT812(0),4);
+  auVar18._0_4_ = fVar14 + fVar25;
+  auVar18._12_4_ = 0;
+  auVar1 = vroundss_avx(auVar22._0_16_,auVar18,1);
+  uVar21 = 0x7fffffff;
+  if ((ABS((fVar14 - auVar1._0_4_) * fVar26) <= 135.0) || (90.0 <= ABS(fVar15))) {
+    fVar14 = ((vec2_t *)(plVar4 + 0x107))->v[0];
+    threshold = 45.0;
+    if (16.0 < fVar14 * fVar14 +
+               *(float *)((longlong)plVar4 + 0x83c) * *(float *)((longlong)plVar4 + 0x83c)) {
+      fVar14 = vectoyaw((vec2_t *)(plVar4 + 0x107));
+      fVar12 = (fVar14 - fVar12) * fVar23;
+      auVar19._4_8_ = SUB128(ZEXT812(0),4);
+      auVar19._0_4_ = fVar12 + fVar25;
+      auVar19._12_4_ = 0;
+      auVar1 = vroundss_avx(auVar22._0_16_,auVar19,1);
+      if ((float)((uint)((fVar12 - auVar1._0_4_) * fVar26) & uVar21) < threshold) {
         return -1;
       }
     }
-    fVar13 = 10.0;
-    G_GetAngleIndices(fVar16,10.0,(int *)local_f8,local_200);
-    (**(code **)(*(longlong *)plVar5[0x31] + 0x10))((longlong *)plVar5[0x31],local_128);
-    uVar10 = (ulonglong)(int)local_f8[0];
-    sVar3 = BG_AnimationState_GetAnimsetName((entityState_t *)*plVar5);
-    pcVar7 = SL_ConvertToString(param_2);
-    pcVar8 = I_strstr(pcVar7,"cover");
-    if ((pcVar8 == (char *)0x0) || (ppVar6 == (pathnode_t *)0x0)) {
+    fVar12 = 10.0;
+    G_GetAngleIndices(fVar15,10.0,(int *)local_f8,local_200);
+    (**(code **)(*(longlong *)plVar4[0x31] + 0x10))((longlong *)plVar4[0x31],local_128);
+    uVar9 = (ulonglong)(int)local_f8[0];
+    animsetName = BG_AnimationState_GetAnimsetName((entityState_t *)*plVar4);
+    pcVar6 = SL_ConvertToString(stateName);
+    pcVar7 = I_strstr(pcVar6,"cover");
+    if ((pcVar7 == (char *)0x0) || (ppVar5 == (pathnode_t *)0x0)) {
       local_178._0_8_ = 0xc307000043340000;
       local_178._8_8_ = 0xc2340000c2b40000;
       auStack_168 = (undefined1  [8])0x4234000000000000;
       uStack_160 = 0x4307000042b40000;
       local_158 = 0x43340000;
-      fVar16 = *(float *)(local_178 + uVar10 * 4) + *(float *)(*plVar5 + 0x140);
+      fVar15 = *(float *)(local_178 + uVar9 * 4) + *(float *)(*plVar4 + 0x140);
     }
     else {
       local_178._0_8_ = 0xc3070000c3340000;
@@ -301,71 +301,71 @@ LAB_1409dc66c:
       auStack_168 = (undefined1  [8])0x42b40000c2b40000;
       uStack_160 = 0x4307000042b40000;
       local_158 = 0xc3340000;
-      fVar15 = *(float *)(local_178 + uVar10 * 4);
-      pcVar7 = I_strstr(pcVar7,"left");
-      if ((pcVar7 != (char *)0x0) && (local_f8[0] == 5.60519e-45)) {
-        fVar15 = -fVar15;
+      fVar14 = *(float *)(local_178 + uVar9 * 4);
+      pcVar6 = I_strstr(pcVar6,"left");
+      if ((pcVar6 != (char *)0x0) && (local_f8[0] == 5.60519e-45)) {
+        fVar14 = -fVar14;
       }
-      fVar16 = pathnode_t::GetAngle(ppVar6);
-      fVar16 = fVar16 + fVar15;
+      fVar15 = pathnode_t::GetAngle(ppVar5);
+      fVar15 = fVar15 + fVar14;
     }
-    local_1d8.v[1] = AngleNormalize360(fVar16);
+    local_1d8.v[1] = AngleNormalize360(fVar15);
     local_1d8.v[2] = 0.0;
     local_1d8.v[0] = 0.0;
     AngleVectors(&local_1d8,&local_198,(vec3_t *)0x0,(vec3_t *)0x0);
-    fVar16 = *(float *)((longlong)plVar5 + 0xd4c);
-    local_188.v[0] = fVar16 * local_198.v[0];
-    local_188.v[1] = fVar16 * local_198.v[1];
-    local_188.v[2] = fVar16 * local_198.v[2];
+    fVar15 = *(float *)((longlong)plVar4 + 0xd4c);
+    local_188.v[0] = fVar15 * local_198.v[0];
+    local_188.v[1] = fVar15 * local_198.v[1];
+    local_188.v[2] = fVar15 * local_198.v[2];
     local_1e8.v[0] = local_198.v[0] * 5.0;
     local_1e8.v[1] = local_198.v[1] * 5.0;
     local_1e8.v[2] = local_198.v[2] * 5.0;
-    bVar2 = AIScriptedInterface::GetAvoidanceDelta(param_1,20.0,false,&local_188,&local_1e8);
+    bVar2 = AIScriptedInterface::GetAvoidanceDelta(pAI,20.0,false,&local_188,&local_1e8);
     if (!bVar2) {
-      if (*(char *)((longlong)plVar5 + 0xb5c) != '\0') {
-        auVar17 = ZEXT416((uint)SQRT(local_1e8.v[1] * local_1e8.v[1] +
+      if (*(char *)((longlong)plVar4 + 0xb5c) != '\0') {
+        auVar16 = ZEXT416((uint)SQRT(local_1e8.v[1] * local_1e8.v[1] +
                                      local_1e8.v[0] * local_1e8.v[0] +
                                      local_1e8.v[2] * local_1e8.v[2]));
-        auVar1 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
-        auVar1 = vblendvps_avx(auVar17,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-        fVar16 = 1.0 / auVar1._0_4_;
-        local_1e8.v[0] = local_1e8.v[0] * fVar16;
-        local_1e8.v[1] = local_1e8.v[1] * fVar16;
-        local_1e8.v[2] = local_1e8.v[2] * fVar16;
-        fVar16 = vectoyaw((vec2_t *)&local_1e8);
-        fVar16 = (fVar16 - fVar12) * fVar24;
-        auVar21._4_8_ = SUB128(ZEXT812(0),4);
-        auVar21._0_4_ = fVar16 + fVar26;
-        auVar21._12_4_ = 0;
-        auVar1 = vroundss_avx(auVar23._0_16_,auVar21,1);
-        fVar16 = (fVar16 - auVar1._0_4_) * fVar27;
-        fVar15 = 179.0;
-        if (-179.0 <= fVar16) {
-          auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x43330000),0),ZEXT416((uint)fVar16),1);
-          auVar1 = vblendvps_avx(ZEXT416((uint)fVar16),SUB6416(ZEXT464(0xc3330000),0),auVar1);
-          fVar15 = auVar1._0_4_;
+        auVar1 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
+        auVar1 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+        fVar15 = 1.0 / auVar1._0_4_;
+        local_1e8.v[0] = local_1e8.v[0] * fVar15;
+        local_1e8.v[1] = local_1e8.v[1] * fVar15;
+        local_1e8.v[2] = local_1e8.v[2] * fVar15;
+        fVar15 = vectoyaw((vec2_t *)&local_1e8);
+        fVar15 = (fVar15 - fVar11) * fVar23;
+        auVar20._4_8_ = SUB128(ZEXT812(0),4);
+        auVar20._0_4_ = fVar15 + fVar25;
+        auVar20._12_4_ = 0;
+        auVar1 = vroundss_avx(auVar22._0_16_,auVar20,1);
+        fVar15 = (fVar15 - auVar1._0_4_) * fVar26;
+        fVar14 = 179.0;
+        if (-179.0 <= fVar15) {
+          auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x43330000),0),ZEXT416((uint)fVar15),1);
+          auVar1 = vblendvps_avx(ZEXT416((uint)fVar15),SUB6416(ZEXT464(0xc3330000),0),auVar1);
+          fVar14 = auVar1._0_4_;
         }
-        G_GetAngleIndices(fVar15,fVar28,(int *)local_118.v,&local_204);
-        fVar24 = (local_1d8.v[1] - fVar12) * fVar24;
-        auVar1 = vroundss_avx(auVar23._0_16_,ZEXT416((uint)(fVar24 + fVar26)),1);
-        G_GetAngleIndices((fVar24 - auVar1._0_4_) * fVar27,fVar13,(int *)local_108.v,local_1f8);
-        uVar11 = local_118.v[0];
+        G_GetAngleIndices(fVar14,threshold,(int *)local_118.v,&local_204);
+        fVar23 = (local_1d8.v[1] - fVar11) * fVar23;
+        auVar1 = vroundss_avx(auVar22._0_16_,ZEXT416((uint)(fVar23 + fVar25)),1);
+        G_GetAngleIndices((fVar23 - auVar1._0_4_) * fVar26,fVar12,(int *)local_108.v,local_1f8);
+        uVar10 = local_118.v[0];
         if (-1 < (int)(local_204 - 1)) {
-          lVar9 = (longlong)(int)(local_204 - 1);
+          lVar8 = (longlong)(int)(local_204 - 1);
           do {
-            uVar11 = *(float *)((longlong)&local_118 + lVar9 * 4);
-            if (((float)uVar11 != local_108.v[0]) &&
-               ((((uVar10 & 0xfffffff7) != 0 || ((uVar11 & 0xfffffff7) != 0)) &&
-                ((float)uVar11 != local_f8[0])))) break;
-            lVar9 = lVar9 + -1;
-            uVar11 = local_118.v[0];
-          } while (-1 < lVar9);
+            uVar10 = *(float *)((longlong)&local_118 + lVar8 * 4);
+            if (((float)uVar10 != local_108.v[0]) &&
+               ((((uVar9 & 0xfffffff7) != 0 || ((uVar10 & 0xfffffff7) != 0)) &&
+                ((float)uVar10 != local_f8[0])))) break;
+            lVar8 = lVar8 + -1;
+            uVar10 = local_118.v[0];
+          } while (-1 < lVar8);
         }
-        *(undefined1 *)((longlong)plVar5 + 0xdc7) = 1;
-        local_f8[0] = (float)uVar11;
+        *(undefined1 *)((longlong)plVar4 + 0xdc7) = 1;
+        local_f8[0] = (float)uVar10;
       }
-      iVar4 = GetStartAnim(sVar3,param_2,param_4,(int)local_f8[0],fVar14);
-      return iVar4;
+      iVar3 = GetStartAnim(animsetName,stateName,optionalSuffix,(int)local_f8[0],fVar13);
+      return iVar3;
     }
   }
   return -1;
@@ -398,78 +398,78 @@ LAB_1409dc66c:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __cdecl
-ASM_ChooseAnim_Exit(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                   ASM_Function_Param *param_5,void *param_6)
+ASM_ChooseAnim_Exit(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                   ASM_Function_Param *pParams,void *pOutValue)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  bool bVar3;
-  char cVar4;
-  scr_string_t sVar5;
-  int iVar6;
-  longlong lVar7;
-  AINavigator *pAVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
+  bool forceUseSelfAngles;
+  char cVar3;
+  scr_string_t thresholdName;
+  int iVar4;
+  longlong lVar5;
+  AINavigator *pAVar6;
+  float fVar7;
+  undefined1 auVar8 [64];
   AIWrapper local_88;
   
-  AIWrapper::AIWrapper(&local_88,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_88,g_entities + entNum);
   if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                        0x147,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar7 = (**(code **)(local_88.m_pAI)->_padding_)();
+  lVar5 = (**(code **)(local_88.m_pAI)->_padding_)();
   bVar2 = false;
-  sVar5 = 0;
-  if (0 < param_4) {
-    bVar2 = ASM_Builtin_GetBoolParam(0,param_5,param_4);
+  thresholdName = 0;
+  if (0 < numParams) {
+    bVar2 = ASM_Builtin_GetBoolParam(0,pParams,numParams);
   }
-  bVar3 = false;
-  if (1 < param_4) {
-    bVar3 = ASM_Builtin_GetBoolParam(1,param_5,param_4);
+  forceUseSelfAngles = false;
+  if (1 < numParams) {
+    forceUseSelfAngles = ASM_Builtin_GetBoolParam(1,pParams,numParams);
   }
-  if ((bVar2 == false) || (*(scr_string_t *)(lVar7 + 0x1e0) != scr_const.combat)) {
-    fVar9 = -1.0;
+  if ((bVar2 == false) || (*(scr_string_t *)(lVar5 + 0x1e0) != scr_const.combat)) {
+    fVar7 = -1.0;
   }
   else {
-    fVar9 = AIScriptedInterface::DetermineDesiredExitSpeed(local_88.m_pAI);
-    sVar5 = GetNextLowestSpeedThresholdName(*(scr_string_t *)(lVar7 + 0xd88),fVar9);
-    iVar6 = GetAnimSpeedThresholdValue(*(scr_string_t *)(lVar7 + 0xd88),sVar5);
-    fVar9 = (float)iVar6;
+    fVar7 = AIScriptedInterface::DetermineDesiredExitSpeed(local_88.m_pAI);
+    thresholdName = GetNextLowestSpeedThresholdName(*(scr_string_t *)(lVar5 + 0xd88),fVar7);
+    iVar4 = GetAnimSpeedThresholdValue(*(scr_string_t *)(lVar5 + 0xd88),thresholdName);
+    fVar7 = (float)iVar4;
   }
-  *(float *)(lVar7 + 0xdbc) = fVar9;
-  lVar7 = (**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI);
+  *(float *)(lVar5 + 0xdbc) = fVar7;
+  lVar5 = (**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI);
   bVar2 = AICommonInterface::HasPath((AICommonInterface *)local_88.m_pAI);
-  if ((((!bVar2) || (*(char *)(lVar7 + 0xba5) != '\0')) || (*(char *)(lVar7 + 0x14a) == '\0')) ||
-     ((*(char *)(lVar7 + 0x6d7) != '\0' || (*(int *)(lVar7 + 0x948) != 0)))) goto LAB_1409db5f0;
-  auVar10 = ZEXT464(0x42c80000);
-  if ((*(scr_string_t *)(lVar7 + 0x1e0) == scr_const.casual) ||
-     (*(scr_string_t *)(lVar7 + 0x1e0) == scr_const.casual_gun)) {
+  if ((((!bVar2) || (*(char *)(lVar5 + 0xba5) != '\0')) || (*(char *)(lVar5 + 0x14a) == '\0')) ||
+     ((*(char *)(lVar5 + 0x6d7) != '\0' || (*(int *)(lVar5 + 0x948) != 0)))) goto LAB_1409db5f0;
+  auVar8 = ZEXT464(0x42c80000);
+  if ((*(scr_string_t *)(lVar5 + 0x1e0) == scr_const.casual) ||
+     (*(scr_string_t *)(lVar5 + 0x1e0) == scr_const.casual_gun)) {
 LAB_1409db569:
-    auVar1 = vpcmpeqd_avx(ZEXT116(*(byte *)(lVar7 + 0x6d8)),ZEXT416(0));
+    auVar1 = vpcmpeqd_avx(ZEXT116(*(byte *)(lVar5 + 0x6d8)),ZEXT416(0));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x41c80000),0),SUB6416(ZEXT464(0x42480000),0),auVar1);
-    auVar10 = ZEXT1664(auVar1);
+    auVar8 = ZEXT1664(auVar1);
   }
   else {
-    fVar9 = AIScriptedInterface::GetDefaultSpeed(local_88.m_pAI);
-    if (fVar9 <= 60.0) goto LAB_1409db569;
-    if (*(char *)(lVar7 + 0x6d8) != '\0') {
-      auVar10 = ZEXT464(0x42480000);
+    fVar7 = AIScriptedInterface::GetDefaultSpeed(local_88.m_pAI);
+    if (fVar7 <= 60.0) goto LAB_1409db569;
+    if (*(char *)(lVar5 + 0x6d8) != '\0') {
+      auVar8 = ZEXT464(0x42480000);
     }
   }
-  pAVar8 = AICommonInterface::GetNavigator((AICommonInterface *)local_88.m_pAI);
-  cVar4 = (**(code **)(pAVar8->_padding_ + 0xe0))(pAVar8,auVar10._0_8_);
-  if (cVar4 != '\0') {
-    iVar6 = DetermineStartAnim(local_88.m_pAI,param_3,bVar3,sVar5);
-    if (-1 < iVar6) {
-      ASM_ReturnAnimID(iVar6,param_6);
+  pAVar6 = AICommonInterface::GetNavigator((AICommonInterface *)local_88.m_pAI);
+  cVar3 = (**(code **)(pAVar6->_padding_ + 0xe0))(pAVar6,auVar8._0_8_);
+  if (cVar3 != '\0') {
+    iVar4 = DetermineStartAnim(local_88.m_pAI,toStateName,forceUseSelfAngles,thresholdName);
+    if (-1 < iVar4) {
+      ASM_ReturnAnimID(iVar4,pOutValue);
       return true;
     }
   }
 LAB_1409db5f0:
-  ASM_ReturnAnimIDUndefined(param_6);
+  ASM_ReturnAnimIDUndefined(pOutValue);
   return true;
 }
 
@@ -505,39 +505,39 @@ LAB_1409db5f0:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-PlayStartAnim(AIScriptedInterface *param_1,scr_string_t param_2,scr_string_t param_3,int param_4)
+PlayStartAnim(AIScriptedInterface *pAI,scr_string_t asmName,scr_string_t stateName,int animID)
 
 {
   undefined1 auVar1 [16];
   gentity_s *pgVar2;
   ushort uVar3;
-  scr_string_t sVar4;
-  undefined8 *puVar5;
-  Animset *pAVar6;
-  XAnimTree *pXVar7;
-  XAnim_s *pXVar8;
+  scr_string_t name;
+  undefined8 *puVar4;
+  Animset *animset;
+  XAnimTree *tree;
+  XAnim_s *anims;
   Ai_Asm *this;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  float fVar5;
+  float fVar6;
+  float fVar7;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  float fVar12;
-  float fVar13;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [16];
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
+  float fVar18;
+  undefined1 auVar19 [64];
+  float fVar20;
+  float fVar21;
   float fVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
-  float fVar25;
-  float fVar26;
   undefined1 auStackY_268 [32];
   uint local_228;
   float local_224;
@@ -576,161 +576,160 @@ PlayStartAnim(AIScriptedInterface *param_1,scr_string_t param_2,scr_string_t par
   
   local_1f8 = 0xfffffffffffffffe;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_268;
-  local_224 = (float)param_2;
-  puVar5 = (undefined8 *)(**(code **)param_1->_padding_)();
+  local_224 = (float)asmName;
+  puVar4 = (undefined8 *)(**(code **)pAI->_padding_)();
   bfx::AreaHandle::AreaHandle(&local_134);
   bfx::LinkHandle::LinkHandle(&local_124);
-  (**(code **)(*(longlong *)puVar5[0x31] + 0x1a0))((longlong *)puVar5[0x31],0x43000000,1,&local_148)
+  (**(code **)(*(longlong *)puVar4[0x31] + 0x1a0))((longlong *)puVar4[0x31],0x43000000,1,&local_148)
   ;
-  sVar4 = BG_AnimationState_GetAnimsetName((entityState_t *)*puVar5);
-  pAVar6 = Animset_Find(sVar4);
+  name = BG_AnimationState_GetAnimsetName((entityState_t *)*puVar4);
+  animset = Animset_Find(name);
   local_208 = (AnimsetState *)0x0;
-  BG_Animset_GetStateInfoByName(pAVar6,param_3,&local_208,&local_218);
+  BG_Animset_GetStateInfoByName(animset,stateName,&local_208,&local_218);
   if (local_208 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                        0x184,ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
   BG_Animset_GetAnimIndexFromStateIndexAndEntry
-            (pAVar6,local_218,param_4,&local_228,local_200,local_21c,(XAnimCurveID *)0x0);
-  pXVar7 = (XAnimTree *)(**(code **)(param_1->_padding_ + 600))(param_1);
-  pXVar8 = XAnimGetSubTreeAnims(pXVar7,local_21c[0]);
-  if (pXVar8->size <= local_228) {
+            (animset,local_218,animID,&local_228,local_200,local_21c,(XAnimCurveID *)0x0);
+  tree = (XAnimTree *)(**(code **)(pAI->_padding_ + 600))(pAI);
+  anims = XAnimGetSubTreeAnims(tree,local_21c[0]);
+  if (anims->size <= local_228) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                        0x18c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animIndex ) < (unsigned)( pAnims->size )",
                        "animIndex doesn\'t index pAnims->size\n\t%i not in [0, %i)");
   }
-  auVar15._0_4_ = XAnimGetNotetrackTime(pXVar8,local_228,scr_const.code_move);
-  auVar15._4_60_ = extraout_var;
-  auVar20 = ZEXT1664(auVar15._0_16_);
-  auVar17._0_4_ = XAnimGetNotetrackTime(pXVar8,local_228,scr_const.corner);
-  auVar17._4_60_ = extraout_var_00;
-  auVar18 = ZEXT1664(auVar17._0_16_);
-  fVar9 = XAnimGetNotetrackTime(pXVar8,local_228,scr_const.warp_exit_start);
-  auVar21._0_4_ = XAnimGetNotetrackTime(pXVar8,local_228,scr_const.warp_exit_end);
-  auVar21._4_60_ = extraout_var_01;
-  auVar17 = ZEXT1664(auVar21._0_16_);
-  auVar21 = ZEXT464(0x3f800000);
-  auVar19 = auVar21._0_16_;
-  auVar15 = ZEXT1264(ZEXT812(0));
-  fVar11 = local_224;
-  if (0.0 < auVar20._0_4_) {
+  auVar11._0_4_ = XAnimGetNotetrackTime(anims,local_228,scr_const.code_move);
+  auVar11._4_60_ = extraout_var;
+  auVar16 = ZEXT1664(auVar11._0_16_);
+  auVar13._0_4_ = XAnimGetNotetrackTime(anims,local_228,scr_const.corner);
+  auVar13._4_60_ = extraout_var_00;
+  auVar14 = ZEXT1664(auVar13._0_16_);
+  fVar5 = XAnimGetNotetrackTime(anims,local_228,scr_const.warp_exit_start);
+  auVar17._0_4_ = XAnimGetNotetrackTime(anims,local_228,scr_const.warp_exit_end);
+  auVar17._4_60_ = extraout_var_01;
+  auVar13 = ZEXT1664(auVar17._0_16_);
+  auVar17 = ZEXT464(0x3f800000);
+  auVar15 = auVar17._0_16_;
+  auVar11 = ZEXT1264(ZEXT812(0));
+  fVar7 = local_224;
+  if (0.0 < auVar16._0_4_) {
     this = Ai_Asm::Singleton();
-    fVar11 = local_224;
-    Ai_Asm::RunMoveThreads(this,(scr_string_t)local_224,(int)*(short *)*puVar5,param_3);
-    auVar19 = auVar20._0_16_;
+    fVar7 = local_224;
+    Ai_Asm::RunMoveThreads(this,(scr_string_t)local_224,(int)*(short *)*puVar4,stateName);
+    auVar15 = auVar16._0_16_;
   }
-  auVar14 = ZEXT1664(auVar19);
-  (**(code **)(param_1->_padding_ + 0x380))(param_1,8);
-  *(undefined1 *)((longlong)puVar5 + 0x729) = 1;
-  XAnimGetRelDelta3D(pXVar8,local_228,&local_108,&local_168,auVar15._0_4_,auVar14._0_4_);
-  fVar25 = SQRT(local_168.v[0] * local_168.v[0] + local_168.v[1] * local_168.v[1] +
+  auVar10 = ZEXT1664(auVar15);
+  (**(code **)(pAI->_padding_ + 0x380))(pAI,8);
+  *(undefined1 *)((longlong)puVar4 + 0x729) = 1;
+  XAnimGetRelDelta3D(anims,local_228,&local_108,&local_168,auVar11._0_4_,auVar10._0_4_);
+  fVar21 = SQRT(local_168.v[0] * local_168.v[0] + local_168.v[1] * local_168.v[1] +
                 local_168.v[2] * local_168.v[2]);
-  local_20c = fVar25;
-  (**(code **)(*(longlong *)puVar5[0x31] + 0x1a0))((longlong *)puVar5[0x31],fVar25,1,&local_148);
-  auVar14 = ZEXT464((uint)local_148);
+  local_20c = fVar21;
+  (**(code **)(*(longlong *)puVar4[0x31] + 0x1a0))((longlong *)puVar4[0x31],fVar21,1,&local_148);
+  auVar10 = ZEXT464((uint)local_148);
   local_224 = local_148;
-  auVar23 = ZEXT464((uint)local_144);
+  auVar19 = ZEXT464((uint)local_144);
   local_214 = local_144;
   local_210 = local_140;
   local_1f0.v[2] = local_140;
-  fVar10 = local_140;
-  (**(code **)(*(longlong *)puVar5[0x31] + 0x10))((longlong *)puVar5[0x31],&local_1a8);
-  if (fVar25 <= auVar21._0_4_) {
-    (**(code **)(*(longlong *)puVar5[0x31] + 0x1a0))
-              ((longlong *)puVar5[0x31],0x41400000,1,&local_148);
+  fVar6 = local_140;
+  (**(code **)(*(longlong *)puVar4[0x31] + 0x10))((longlong *)puVar4[0x31],&local_1a8);
+  if (fVar21 <= auVar17._0_4_) {
+    (**(code **)(*(longlong *)puVar4[0x31] + 0x1a0))
+              ((longlong *)puVar4[0x31],0x41400000,1,&local_148);
     local_198.v[0] = local_148 - local_1a8;
     local_198.v[1] = local_144 - local_1a4;
     local_190 = local_140 - local_1a0;
   }
   else {
-    local_198.v[0] = auVar14._0_4_ - local_1a8;
-    local_198.v[1] = auVar23._0_4_ - local_1a4;
-    local_190 = fVar10 - local_1a0;
+    local_198.v[0] = auVar10._0_4_ - local_1a8;
+    local_198.v[1] = auVar19._0_4_ - local_1a4;
+    local_190 = fVar6 - local_1a0;
   }
-  fVar10 = vectoyaw(&local_198);
-  local_220 = fVar10;
-  ASM_PlayFacialAnim((int)*(short *)*puVar5,(scr_string_t)fVar11,pAVar6,local_218,param_4);
-  (**(code **)(param_1->_padding_ + 0x448))(param_1,pAVar6,local_218,param_4);
-  fVar11 = XAnimGetLength(pXVar8,local_228);
-  auVar16 = auVar17._0_16_;
-  auVar19 = auVar15._0_16_;
-  if (*(char *)((longlong)puVar5 + 0xdc7) == '\0') {
-    fVar25 = auVar15._0_4_;
-    if (auVar18._0_4_ < fVar25) {
-      if (fVar9 <= fVar25) {
-        if (auVar20._0_4_ <= fVar25) {
-          XAnimGetAnimDebugName(pXVar8,local_228);
+  fVar6 = vectoyaw(&local_198);
+  local_220 = fVar6;
+  ASM_PlayFacialAnim((int)*(short *)*puVar4,(scr_string_t)fVar7,animset,local_218,animID);
+  (**(code **)(pAI->_padding_ + 0x448))(pAI,animset,local_218,animID);
+  fVar7 = XAnimGetLength(anims,local_228);
+  auVar12 = auVar13._0_16_;
+  auVar15 = auVar11._0_16_;
+  if (*(char *)((longlong)puVar4 + 0xdc7) == '\0') {
+    fVar21 = auVar11._0_4_;
+    if (auVar14._0_4_ < fVar21) {
+      if (fVar5 <= fVar21) {
+        if (auVar16._0_4_ <= fVar21) {
+          XAnimGetAnimDebugName(anims,local_228);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp"
                              ,0x1f7,ASSERT_TYPE_ASSERT,"( codeMoveTime > 0.f )",
                              "Animation requires code_move for motion warp: %s.");
         }
-        auVar19 = auVar20._0_16_;
-        if (fVar25 < auVar17._0_4_) {
-          auVar1 = vcmpss_avx(auVar16,auVar19,1);
-          auVar19 = vblendvps_avx(auVar19,auVar16,auVar1);
+        auVar15 = auVar16._0_16_;
+        if (fVar21 < auVar13._0_4_) {
+          auVar1 = vcmpss_avx(auVar12,auVar15,1);
+          auVar15 = vblendvps_avx(auVar15,auVar12,auVar1);
         }
-        local_1c8._0_8_ = CONCAT44(fVar10,fVar25);
-        auVar16 = vunpcklps_avx(auVar14._0_16_,auVar23._0_16_);
-        local_1b8._0_8_ = auVar16._0_8_;
+        local_1c8._0_8_ = CONCAT44(fVar6,fVar21);
+        auVar12 = vunpcklps_avx(auVar10._0_16_,auVar19._0_16_);
+        local_1b8._0_8_ = auVar12._0_8_;
         local_1b8.v[2] = local_1f0.v[2];
         local_158._0_8_ = local_108._0_8_;
         local_158._8_8_ = local_108._8_8_;
-        local_1e0.v[0] = fVar25;
-        local_1e0.v[1] = fVar10;
-        local_1e0.v[2] = fVar25;
-        local_1c8.v[2] = fVar25;
-        SetupMotionWarp((int)*(short *)*puVar5,&local_168,&local_158,&local_1b8.xyz,&local_1c8.xyz,
-                        auVar19._0_4_ * fVar11);
-        auVar16 = auVar17._0_16_;
-        auVar19 = auVar15._0_16_;
+        local_1e0.v[0] = fVar21;
+        local_1e0.v[1] = fVar6;
+        local_1e0.v[2] = fVar21;
+        local_1c8.v[2] = fVar21;
+        SetupMotionWarp((int)*(short *)*puVar4,&local_168,&local_158,&local_1b8.xyz,&local_1c8.xyz,
+                        auVar15._0_4_ * fVar7);
+        auVar12 = auVar13._0_16_;
+        auVar15 = auVar11._0_16_;
       }
     }
     else {
-      XAnimGetRelDelta3D(pXVar8,local_228,&local_158,&local_1e0.xyz,fVar25,auVar18._0_4_);
-      fVar13 = SQRT(local_1e0.v[0] * local_1e0.v[0] + local_1e0.v[1] * local_1e0.v[1] +
-                    local_1e0.v[2] * local_1e0.v[2]);
-      (**(code **)(*(longlong *)puVar5[0x31] + 0x1a0))((longlong *)puVar5[0x31],fVar13,1,&local_148)
-      ;
+      XAnimGetRelDelta3D(anims,local_228,&local_158,&local_1e0.xyz,fVar21,auVar14._0_4_);
+      fVar9 = SQRT(local_1e0.v[0] * local_1e0.v[0] + local_1e0.v[1] * local_1e0.v[1] +
+                   local_1e0.v[2] * local_1e0.v[2]);
+      (**(code **)(*(longlong *)puVar4[0x31] + 0x1a0))((longlong *)puVar4[0x31],fVar9,1,&local_148);
       fStack_174 = local_144;
       local_178 = local_148;
       fStack_170 = local_140;
-      fVar12 = local_224;
-      fVar10 = local_214;
-      fVar25 = local_210;
-      fVar22 = local_148;
-      fVar24 = local_144;
-      fVar26 = local_140;
-      if (local_20c - fVar13 < 2.0) {
-        (**(code **)(*(longlong *)puVar5[0x31] + 0x1a0))
-                  ((longlong *)puVar5[0x31],local_20c + 6.0,1,&local_148);
-        fVar12 = local_148;
-        fVar10 = local_144;
-        fVar25 = local_140;
+      fVar8 = local_224;
+      fVar6 = local_214;
+      fVar21 = local_210;
+      fVar18 = local_148;
+      fVar20 = local_144;
+      fVar22 = local_140;
+      if (local_20c - fVar9 < 2.0) {
+        (**(code **)(*(longlong *)puVar4[0x31] + 0x1a0))
+                  ((longlong *)puVar4[0x31],local_20c + 6.0,1,&local_148);
+        fVar8 = local_148;
+        fVar6 = local_144;
+        fVar21 = local_140;
       }
-      local_1f0.v[0] = fVar12 - fVar22;
-      local_1f0.v[1] = fVar10 - fVar24;
-      local_1f0.v[2] = fVar25 - fVar26;
+      local_1f0.v[0] = fVar8 - fVar18;
+      local_1f0.v[1] = fVar6 - fVar20;
+      local_1f0.v[2] = fVar21 - fVar22;
       vectoangles(&local_1f0,&local_188);
-      local_188.v[0] = (float)auVar15._0_4_;
+      local_188.v[0] = (float)auVar11._0_4_;
       local_188.v[2] = local_188.v[0];
-      if ((local_188.v[0] < fVar9) && (fVar9 < auVar18._0_4_)) {
-        *(float *)((longlong)puVar5 + 0xda4) = fVar22;
-        *(float *)(puVar5 + 0x1b5) = fVar24;
-        *(float *)((longlong)puVar5 + 0xdac) = fVar26;
-        *(undefined4 *)(puVar5 + 0x1b6) = 0;
-        *(float *)((longlong)puVar5 + 0xdb4) = local_188.v[1];
-        *(undefined4 *)(puVar5 + 0x1b7) = 0;
-        *(undefined1 *)((longlong)puVar5 + 0xdc6) = 1;
-        if (local_188.v[0] < auVar17._0_4_) {
-          auVar19 = vcmpss_avx(auVar17._0_16_,auVar18._0_16_,1);
-          auVar19 = vblendvps_avx(auVar18._0_16_,auVar17._0_16_,auVar19);
-          auVar18 = ZEXT1664(auVar19);
+      if ((local_188.v[0] < fVar5) && (fVar5 < auVar14._0_4_)) {
+        *(float *)((longlong)puVar4 + 0xda4) = fVar18;
+        *(float *)(puVar4 + 0x1b5) = fVar20;
+        *(float *)((longlong)puVar4 + 0xdac) = fVar22;
+        *(undefined4 *)(puVar4 + 0x1b6) = 0;
+        *(float *)((longlong)puVar4 + 0xdb4) = local_188.v[1];
+        *(undefined4 *)(puVar4 + 0x1b7) = 0;
+        *(undefined1 *)((longlong)puVar4 + 0xdc6) = 1;
+        if (local_188.v[0] < auVar13._0_4_) {
+          auVar15 = vcmpss_avx(auVar13._0_16_,auVar14._0_16_,1);
+          auVar15 = vblendvps_avx(auVar14._0_16_,auVar13._0_16_,auVar15);
+          auVar14 = ZEXT1664(auVar15);
         }
-        fVar9 = auVar18._0_4_ - fVar9;
+        fVar5 = auVar14._0_4_ - fVar5;
         goto LAB_1409dd5cb;
       }
       local_1b8._0_8_ = CONCAT44(local_188.v[1],local_188.v[0]);
@@ -739,48 +738,48 @@ PlayStartAnim(AIScriptedInterface *param_1,scr_string_t param_2,scr_string_t par
       _local_178 = local_158._0_8_;
       _fStack_170 = local_158._8_8_;
       local_1b8.v[2] = local_188.v[0];
-      SetupMotionWarp((int)*(short *)*puVar5,&local_1e0.xyz,(vec4_t *)&local_178,&local_1c8.xyz,
-                      &local_1b8.xyz,fVar11 * auVar18._0_4_);
-      auVar16 = auVar17._0_16_;
-      auVar19 = auVar15._0_16_;
-      auVar14 = ZEXT464((uint)local_224);
-      auVar23 = ZEXT464((uint)local_214);
-      fVar10 = local_220;
+      SetupMotionWarp((int)*(short *)*puVar4,&local_1e0.xyz,(vec4_t *)&local_178,&local_1c8.xyz,
+                      &local_1b8.xyz,fVar7 * auVar14._0_4_);
+      auVar12 = auVar13._0_16_;
+      auVar15 = auVar11._0_16_;
+      auVar10 = ZEXT464((uint)local_224);
+      auVar19 = ZEXT464((uint)local_214);
+      fVar6 = local_220;
     }
   }
-  *(int *)((longlong)puVar5 + 0xda4) = auVar14._0_4_;
-  *(int *)(puVar5 + 0x1b5) = auVar23._0_4_;
-  *(float *)((longlong)puVar5 + 0xdac) = local_210;
-  *(undefined4 *)(puVar5 + 0x1b6) = 0;
-  *(float *)((longlong)puVar5 + 0xdb4) = fVar10;
-  *(undefined4 *)(puVar5 + 0x1b7) = 0;
-  *(undefined1 *)((longlong)puVar5 + 0xdc6) = 2;
-  if (auVar19._0_4_ <= fVar9) {
-    auVar19 = vcmpss_avx(auVar19,auVar16,1);
-    auVar19 = vblendvps_avx(auVar20._0_16_,auVar16,auVar19);
-    auVar20 = ZEXT1664(auVar19);
+  *(int *)((longlong)puVar4 + 0xda4) = auVar10._0_4_;
+  *(int *)(puVar4 + 0x1b5) = auVar19._0_4_;
+  *(float *)((longlong)puVar4 + 0xdac) = local_210;
+  *(undefined4 *)(puVar4 + 0x1b6) = 0;
+  *(float *)((longlong)puVar4 + 0xdb4) = fVar6;
+  *(undefined4 *)(puVar4 + 0x1b7) = 0;
+  *(undefined1 *)((longlong)puVar4 + 0xdc6) = 2;
+  if (auVar15._0_4_ <= fVar5) {
+    auVar15 = vcmpss_avx(auVar15,auVar12,1);
+    auVar15 = vblendvps_avx(auVar16._0_16_,auVar12,auVar15);
+    auVar16 = ZEXT1664(auVar15);
   }
-  fVar9 = auVar20._0_4_ - fVar9;
+  fVar5 = auVar16._0_4_ - fVar5;
 LAB_1409dd5cb:
-  *(float *)(puVar5 + 0x1b8) = fVar9 * fVar11;
-  uVar3 = AIScriptedInterface::GetGroundEntNum(param_1);
+  *(float *)(puVar4 + 0x1b8) = fVar5 * fVar7;
+  uVar3 = AIScriptedInterface::GetGroundEntNum(pAI);
   pgVar2 = g_entities;
   if (uVar3 - 0x7fe < 2) {
-    *(undefined2 *)((longlong)puVar5 + 0xdc4) = 0x7ff;
+    *(undefined2 *)((longlong)puVar4 + 0xdc4) = 0x7ff;
   }
   else {
     AnglesToQuat(&g_entities[uVar3].r.currentAngles,&local_1b8);
     local_1c8._0_8_ = local_1b8._0_8_ ^ 0x8000000080000000;
     local_1c8.v[2] = -local_1b8.v[2];
     local_1c8.v[3] = local_1b8.v[3];
-    local_1f0.v[0] = *(float *)((longlong)puVar5 + 0xda4) - pgVar2[uVar3].r.currentOrigin.v[0];
-    local_1f0.v[1] = *(float *)(puVar5 + 0x1b5) - pgVar2[uVar3].r.currentOrigin.v[1];
-    local_1f0.v[2] = *(float *)((longlong)puVar5 + 0xdac) - pgVar2[uVar3].r.currentOrigin.v[2];
-    QuatTransform(&local_1c8,&local_1f0,(vec3_t *)((longlong)puVar5 + 0xda4));
-    AnglesToQuat((vec3_t *)(puVar5 + 0x1b6),&local_158);
+    local_1f0.v[0] = *(float *)((longlong)puVar4 + 0xda4) - pgVar2[uVar3].r.currentOrigin.v[0];
+    local_1f0.v[1] = *(float *)(puVar4 + 0x1b5) - pgVar2[uVar3].r.currentOrigin.v[1];
+    local_1f0.v[2] = *(float *)((longlong)puVar4 + 0xdac) - pgVar2[uVar3].r.currentOrigin.v[2];
+    QuatTransform(&local_1c8,&local_1f0,(vec3_t *)((longlong)puVar4 + 0xda4));
+    AnglesToQuat((vec3_t *)(puVar4 + 0x1b6),&local_158);
     QuatMultiply(&local_1c8,&local_158,&local_1e0);
-    QuatToAngles(&local_1e0,(vec3_t *)(puVar5 + 0x1b6));
-    *(ushort *)((longlong)puVar5 + 0xdc4) = uVar3;
+    QuatToAngles(&local_1e0,(vec3_t *)(puVar4 + 0x1b6));
+    *(ushort *)((longlong)puVar4 + 0xdc4) = uVar3;
   }
   bfx::LinkHandle::~LinkHandle(&local_124);
   bfx::AreaHandle::~AreaHandle(&local_134);
@@ -790,26 +789,26 @@ LAB_1409dd5cb:
 
 // 1409DC160  ASM_Builtin_GetBoolParam  (game/ai/ai_asm.h:378)
 
-bool __cdecl ASM_Builtin_GetBoolParam(int param_1,ASM_Function_Param *param_2,int param_3)
+bool __cdecl ASM_Builtin_GetBoolParam(int iParam,ASM_Function_Param *pParams,int numParams)
 
 {
-  if (param_2 == (ASM_Function_Param *)0x0) {
+  if (pParams == (ASM_Function_Param *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x17b,
                        ASSERT_TYPE_ASSERT,"(pParams)","%s");
   }
-  if ((uint)param_3 <= (uint)param_1) {
+  if ((uint)numParams <= (uint)iParam) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iParam ) < (unsigned)( numParams )",
                        "iParam doesn\'t index numParams\n\t%i not in [0, %i)");
   }
-  if (param_2[param_1].m_Type != ParamType_Bool) {
+  if (pParams[iParam].m_Type != ParamType_Bool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.h",0x17d,
                        ASSERT_TYPE_ASSERT,"(pParams[ iParam ].m_Type == ParamType_Bool)","%s");
   }
-  return param_2[param_1].u.m_Bool;
+  return pParams[iParam].u.m_Bool;
 }
 
 
@@ -843,60 +842,60 @@ bool __cdecl ASM_Builtin_GetBoolParam(int param_1,ASM_Function_Param *param_2,in
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-ASM_PlayAnim_Exit(int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-                 ASM_Function_Param *param_5,void *param_6)
+ASM_PlayAnim_Exit(int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+                 ASM_Function_Param *pParams,void *pOutValue)
 
 {
   bool bVar1;
-  int iVar2;
-  longlong lVar3;
-  Ai_Asm *pAVar4;
-  ASM_Instance *pAVar5;
-  float fVar6;
-  float fVar7;
+  int animID;
+  longlong lVar2;
+  Ai_Asm *pAVar3;
+  ASM_Instance *pInst;
+  float fVar4;
+  float fVar5;
   AIWrapper local_68;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                        0x227,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_68,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_68,g_entities + entNum);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                        0x228,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  iVar2 = ASM_GetAnimID(param_1,param_2,param_3);
-  lVar3 = (**(code **)(local_68.m_pAI)->_padding_)(local_68.m_pAI);
-  if (iVar2 == -0x3039) {
-    fVar6 = AIScriptedInterface::GetDefaultSpeed(local_68.m_pAI);
-    fVar7 = 50.0;
-    if (fVar6 < 50.0) {
-      fVar7 = fVar6 * 0.5;
+  animID = ASM_GetAnimID(entNum,asmName,toStateName);
+  lVar2 = (**(code **)(local_68.m_pAI)->_padding_)(local_68.m_pAI);
+  if (animID == -0x3039) {
+    fVar4 = AIScriptedInterface::GetDefaultSpeed(local_68.m_pAI);
+    fVar5 = 50.0;
+    if (fVar4 < 50.0) {
+      fVar5 = fVar4 * 0.5;
     }
-    *(float *)(lVar3 + 0xd4c) = fVar7;
-    pAVar4 = Ai_Asm::Singleton();
-    pAVar5 = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,param_1);
-    AI_ASM_FireEvent(pAVar5,scr_const.abort);
-    AI_ASM_FireEvent(pAVar5,scr_const.code_move);
-    AI_ASM_FireEvent(pAVar5,scr_const.end);
-    AI_ASM_FireEvent(pAVar5,scr_const.finish);
+    *(float *)(lVar2 + 0xd4c) = fVar5;
+    pAVar3 = Ai_Asm::Singleton();
+    pInst = Ai_Asm::GetInstance(pAVar3,(ASM_Context *)0x0,entNum);
+    AI_ASM_FireEvent(pInst,scr_const.abort);
+    AI_ASM_FireEvent(pInst,scr_const.code_move);
+    AI_ASM_FireEvent(pInst,scr_const.end);
+    AI_ASM_FireEvent(pInst,scr_const.finish);
     bVar1 = false;
   }
   else {
     AIScriptedInterface::ResetASMInstanceData(local_68.m_pAI);
-    pAVar4 = Ai_Asm::Singleton();
-    Ai_Asm::RunDoorThread(pAVar4,param_2,param_1,param_3,true);
-    if (0 < param_4) {
-      bVar1 = ASM_Builtin_GetBoolParam(0,param_5,param_4);
-      *(bool *)(lVar3 + 0xdc8) = bVar1;
+    pAVar3 = Ai_Asm::Singleton();
+    Ai_Asm::RunDoorThread(pAVar3,asmName,entNum,toStateName,true);
+    if (0 < numParams) {
+      bVar1 = ASM_Builtin_GetBoolParam(0,pParams,numParams);
+      *(bool *)(lVar2 + 0xdc8) = bVar1;
     }
-    PlayStartAnim(local_68.m_pAI,param_2,param_3,iVar2);
-    if ((0.0 < *(float *)(lVar3 + 0xdbc)) && (*(scr_string_t *)(lVar3 + 0x1e0) == scr_const.combat))
+    PlayStartAnim(local_68.m_pAI,asmName,toStateName,animID);
+    if ((0.0 < *(float *)(lVar2 + 0xdbc)) && (*(scr_string_t *)(lVar2 + 0x1e0) == scr_const.combat))
     {
-      *(float *)(lVar3 + 0xd4c) = *(float *)(lVar3 + 0xdbc);
+      *(float *)(lVar2 + 0xd4c) = *(float *)(lVar2 + 0xdbc);
     }
     bVar1 = true;
   }
@@ -930,21 +929,21 @@ ASM_PlayAnim_Exit(int param_1,scr_string_t param_2,scr_string_t param_3,int para
 
 bool __cdecl
 ASM_PlayAnim_Exit_Terminate
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t toStateName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   longlong lVar1;
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                        0x25b,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  G_MotionWarp_Cancel(param_1);
-  AIWrapper::AIWrapper(&local_58,g_entities + param_1);
+  G_MotionWarp_Cancel(entNum);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
@@ -990,8 +989,8 @@ ASM_PlayAnim_Exit_Terminate
 
 bool __cdecl
 ASM_Exit_NoteHandler
-          (int param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          ASM_Function_Param *param_5,void *param_6)
+          (int entNum,scr_string_t asmName,scr_string_t notetrackName,int numParams,
+          ASM_Function_Param *pParams,void *pOutValue)
 
 {
   char cVar1;
@@ -1000,12 +999,12 @@ ASM_Exit_NoteHandler
   bool bVar4;
   scr_string_t sVar5;
   longlong *plVar6;
-  XAnimTree *pXVar7;
-  XAnim_s *pXVar8;
-  longlong lVar9;
-  scr_string_t sVar10;
-  float fVar11;
-  float fVar12;
+  XAnimTree *tree;
+  XAnim_s *anims;
+  longlong lVar7;
+  scr_string_t name;
+  float time1;
+  float time2;
   undefined1 auStackY_1a8 [32];
   uint local_168;
   XAnimSubTreeID local_164 [2];
@@ -1026,15 +1025,15 @@ ASM_Exit_NoteHandler
   local_15c[1] = 0xfffffffe;
   local_15c[2] = 0xffffffff;
   local_70 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_160 = param_3;
-  if (param_3 == scr_const.warp_exit_start) {
-    if (0x7ff < (uint)param_1) {
+  local_160 = notetrackName;
+  if (notetrackName == scr_const.warp_exit_start) {
+    if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
                          0x278,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                          "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    AIWrapper::AIWrapper(&local_148,g_entities + param_1);
+    AIWrapper::AIWrapper(&local_148,g_entities + entNum);
     if (local_148.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp",
@@ -1044,9 +1043,9 @@ ASM_Exit_NoteHandler
     if (*(char *)((longlong)plVar6 + 0xdc7) == '\0') {
       Sys_ProfBeginNamedEvent(0xff808080,"ASM_Exit_NoteHandler");
       cVar1 = *(char *)((longlong)plVar6 + 0xdc6);
-      sVar10 = scr_const.warp_exit_end;
-      if (((cVar1 != '\0') && (sVar10 = scr_const.corner, cVar1 != '\x01')) &&
-         (sVar10 = scr_const.code_move, cVar1 != '\x02')) {
+      name = scr_const.warp_exit_end;
+      if (((cVar1 != '\0') && (name = scr_const.corner, cVar1 != '\x01')) &&
+         (name = scr_const.code_move, cVar1 != '\x02')) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp"
                            ,0x26f,ASSERT_TYPE_ASSERT,"","Unimplemented warp end note type");
@@ -1062,28 +1061,28 @@ ASM_Exit_NoteHandler
                 (local_f8,*(uint *)(*plVar6 + 0xd0) >> 1 & 0x3ff,
                  *(uint *)(*plVar6 + 0xd0) >> 0xb & 0x7f,&local_168,local_15c,local_164,
                  (XAnimCurveID *)0x0);
-      pXVar7 = (XAnimTree *)(**(code **)((local_148.m_pAI)->_padding_ + 600))(local_148.m_pAI);
-      pXVar8 = XAnimGetSubTreeAnims(pXVar7,local_164[0]);
+      tree = (XAnimTree *)(**(code **)((local_148.m_pAI)->_padding_ + 600))(local_148.m_pAI);
+      anims = XAnimGetSubTreeAnims(tree,local_164[0]);
       sVar5 = local_160;
-      fVar11 = XAnimGetNotetrackTime(pXVar8,local_168,local_160);
-      fVar12 = XAnimGetNotetrackTime(pXVar8,local_168,sVar10);
-      if (fVar11 < 0.0) {
-        XAnimGetAnimDebugName(pXVar8,local_168);
+      time1 = XAnimGetNotetrackTime(anims,local_168,local_160);
+      time2 = XAnimGetNotetrackTime(anims,local_168,name);
+      if (time1 < 0.0) {
+        XAnimGetAnimDebugName(anims,local_168);
         SL_ConvertToString(sVar5);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp"
                            ,0x290,ASSERT_TYPE_ASSERT,"( startTime >= 0.f )",
                            "Unable to find notetrack %s in anim %s");
       }
-      if (fVar12 < 0.0) {
-        XAnimGetAnimDebugName(pXVar8,local_168);
-        SL_ConvertToString(sVar10);
+      if (time2 < 0.0) {
+        XAnimGetAnimDebugName(anims,local_168);
+        SL_ConvertToString(name);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp"
                            ,0x291,ASSERT_TYPE_ASSERT,"( endTime >= 0.f )",
                            "Unable to find notetrack %s in anim %s");
       }
-      XAnimGetRelDelta3D(pXVar8,local_168,&local_88,&local_a8,fVar11,fVar12);
+      XAnimGetRelDelta3D(anims,local_168,&local_88,&local_a8,time1,time2);
       pgVar3 = g_entities;
       local_f8 = *(Animset **)((longlong)plVar6 + 0xda4);
       local_f0 = *(float *)((longlong)plVar6 + 0xdac);
@@ -1116,29 +1115,29 @@ ASM_Exit_NoteHandler
       local_c8.v[2] = local_f0;
       local_b8._0_8_ = local_88._0_8_;
       local_b8._8_8_ = local_88._8_8_;
-      SetupMotionWarp(param_1,&local_a8,&local_b8,&local_c8.xyz,&local_e8,*(float *)(plVar6 + 0x1b8)
-                     );
+      SetupMotionWarp(entNum,&local_a8,&local_b8,&local_c8.xyz,&local_e8,*(float *)(plVar6 + 0x1b8))
+      ;
       Sys_ProfEndNamedEvent();
     }
     bVar4 = true;
   }
   else {
-    if (param_3 == scr_const.code_move) {
-      if (0x7ff < (uint)param_1) {
+    if (notetrackName == scr_const.code_move) {
+      if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp"
                            ,0x2b5,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )"
                            ,"entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      AIWrapper::AIWrapper(&local_148,g_entities + param_1);
+      AIWrapper::AIWrapper(&local_148,g_entities + entNum);
       if (local_148.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_builtin_exit.cpp"
                            ,0x2b6,ASSERT_TYPE_ASSERT,"(pAI)","%s");
       }
-      lVar9 = (**(code **)(local_148.m_pAI)->_padding_)(local_148.m_pAI);
-      if (*(char *)(lVar9 + 0xdc8) != '\0') {
-        G_MotionWarp_Cancel(param_1);
+      lVar7 = (**(code **)(local_148.m_pAI)->_padding_)(local_148.m_pAI);
+      if (*(char *)(lVar7 + 0xdc8) != '\0') {
+        G_MotionWarp_Cancel(entNum);
         (**(code **)((local_148.m_pAI)->_padding_ + 0x380))(local_148.m_pAI,1);
         AIScriptedInterface::SetOrientMode(local_148.m_pAI,AI_ORIENT_TO_MOTION);
         return true;

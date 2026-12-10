@@ -24,37 +24,37 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetXAnimIndex(entityState_t *param_1,PlayerASM_AnimSlot param_2)
+uint __cdecl BG_PlayerASM_GetXAnimIndex(entityState_t *es,PlayerASM_AnimSlot slot)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  Animset *pAVar3;
-  scr_anim_t sVar4;
+  scr_string_t stateName;
+  Animset *animset;
+  scr_anim_t sVar2;
   uint local_res8 [2];
   uint local_res10 [2];
   uint local_res18 [2];
   
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x37,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar1 = BG_PlayerASM_UnpackAnimFromEntity(param_1,param_2,local_res10,local_res8,local_res18);
+  uVar1 = BG_PlayerASM_UnpackAnimFromEntity(es,slot,local_res10,local_res8,local_res18);
   if (uVar1 == 0) {
     return 0;
   }
-  sVar2 = BG_PlayerASM_GetStateNameFromIndex(local_res10[0],local_res8[0]);
-  pAVar3 = BG_PlayerASM_GetAnimsetByIndex(local_res10[0]);
-  sVar4 = BG_Animset_GetAnimFromIndex(pAVar3,sVar2,local_res18[0]);
-  return (uint)sVar4.field0_0x0._s_0 & 0xffff;
+  stateName = BG_PlayerASM_GetStateNameFromIndex(local_res10[0],local_res8[0]);
+  animset = BG_PlayerASM_GetAnimsetByIndex(local_res10[0]);
+  sVar2 = BG_Animset_GetAnimFromIndex(animset,stateName,local_res18[0]);
+  return (uint)sVar2.field0_0x0._s_0 & 0xffff;
 }
 
 
@@ -78,7 +78,7 @@ uint __cdecl BG_PlayerASM_GetXAnimIndex(entityState_t *param_1,PlayerASM_AnimSlo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl BG_GetDObj(BgStatic *param_1,int param_2)
+DObj * __cdecl BG_GetDObj(BgStatic *bgStatic,int handle)
 
 {
   short sVar1;
@@ -86,27 +86,27 @@ DObj * __cdecl BG_GetDObj(BgStatic *param_1,int param_2)
   DObj *pDVar3;
   uint uVar4;
   
-  cVar2 = (**(code **)((longlong)*param_1 + 0xa0))();
+  cVar2 = (**(code **)((longlong)*bgStatic + 0xa0))();
   if (cVar2 == '\0') {
                     /* WARNING: Could not recover jumptable at 0x00014023737f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pDVar3 = (DObj *)(**(code **)((longlong)*param_1 + 0xe8))(param_1,param_2);
+    pDVar3 = (DObj *)(**(code **)((longlong)*bgStatic + 0xe8))(bgStatic,handle);
     return pDVar3;
   }
-  if (0x9e4 < (uint)param_2) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (1 < *(uint *)(param_1 + 1)) {
+  if (1 < *(uint *)(bgStatic + 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar4 = *(uint *)(param_1 + 1) * 0x9e5 + param_2;
+  uVar4 = *(uint *)(bgStatic + 1) * 0x9e5 + handle;
   if (0x13c9 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -140,37 +140,37 @@ DObj * __cdecl BG_GetDObj(BgStatic *param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetXAnimIndex(playerState_s *param_1,PlayerASM_AnimSlot param_2)
+uint __cdecl BG_PlayerASM_GetXAnimIndex(playerState_s *ps,PlayerASM_AnimSlot slot)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  Animset *pAVar3;
-  scr_anim_t sVar4;
+  scr_string_t stateName;
+  Animset *animset;
+  scr_anim_t sVar2;
   uint local_res8 [2];
   uint local_res10 [2];
   uint local_res18 [2];
   
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x4b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x4c,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar1 = BG_PlayerASM_UnpackAnimFromPs(param_1,param_2,local_res10,local_res8,local_res18);
+  uVar1 = BG_PlayerASM_UnpackAnimFromPs(ps,slot,local_res10,local_res8,local_res18);
   if (uVar1 == 0) {
     return 0;
   }
-  sVar2 = BG_PlayerASM_GetStateNameFromIndex(local_res10[0],local_res8[0]);
-  pAVar3 = BG_PlayerASM_GetAnimsetByIndex(local_res10[0]);
-  sVar4 = BG_Animset_GetAnimFromIndex(pAVar3,sVar2,local_res18[0]);
-  return (uint)sVar4.field0_0x0._s_0 & 0xffff;
+  stateName = BG_PlayerASM_GetStateNameFromIndex(local_res10[0],local_res8[0]);
+  animset = BG_PlayerASM_GetAnimsetByIndex(local_res10[0]);
+  sVar2 = BG_Animset_GetAnimFromIndex(animset,stateName,local_res18[0]);
+  return (uint)sVar2.field0_0x0._s_0 & 0xffff;
 }
 
 
@@ -178,18 +178,18 @@ uint __cdecl BG_PlayerASM_GetXAnimIndex(playerState_s *param_1,PlayerASM_AnimSlo
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Profile_Begin(int param_1)
+void __cdecl Profile_Begin(int index)
 
 {
   ulonglong *puVar1;
   uint *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  void *pvVar6;
+  ThreadContext threadContext;
+  void *pvVar5;
   
-  pvVar6 = Sys_GetValue(0);
-  puVar2 = (uint *)((longlong)pvVar6 + (longlong)param_1 * 0x28 + 0x830);
+  pvVar5 = Sys_GetValue(0);
+  puVar2 = (uint *)((longlong)pvVar5 + (longlong)index * 0x28 + 0x830);
   if (2 < *puVar2 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -209,8 +209,8 @@ void __cdecl Profile_Begin(int param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = (ulonglong *)((longlong)pvVar6 + 0x828);
-  if (*puVar1 < (longlong)pvVar6 + 0x28U) {
+  puVar1 = (ulonglong *)((longlong)pvVar5 + 0x828);
+  if (*puVar1 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -224,7 +224,7 @@ void __cdecl Profile_Begin(int param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar1 = puVar2;
-  if (*puVar1 <= (longlong)pvVar6 + 0x28U) {
+  if (*puVar1 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
@@ -234,12 +234,12 @@ void __cdecl Profile_Begin(int param_1)
   puVar2[(longlong)(int)*puVar2 + 2] = (uint)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,param_1,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,index,(char *)0x0,0);
   return;
 }
 
@@ -256,13 +256,13 @@ void __cdecl Profile_Begin(int param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-XAnimInfo * __cdecl XAnimGetAnimInfo(ushort param_1)
+XAnimInfo * __cdecl XAnimGetAnimInfo(ushort infoIndex)
 
 {
   uint uVar1;
   
-  if ((short)param_1 < 0) {
-    uVar1 = (param_1 & 0xffff7fff) << 5;
+  if ((short)infoIndex < 0) {
+    uVar1 = (infoIndex & 0xffff7fff) << 5;
     if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
@@ -273,7 +273,7 @@ XAnimInfo * __cdecl XAnimGetAnimInfo(ushort param_1)
     }
     return (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar1);
   }
-  if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)param_1) {
+  if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -281,7 +281,7 @@ XAnimInfo * __cdecl XAnimGetAnimInfo(ushort param_1)
                        "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                       );
   }
-  return g_xanimMemoryGlobals.infoPool + param_1;
+  return g_xanimMemoryGlobals.infoPool + infoIndex;
 }
 
 
@@ -292,23 +292,23 @@ XAnimInfo * __cdecl XAnimGetAnimInfo(ushort param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetXAnimIndex(uint param_1,uint param_2)
+uint __cdecl BG_PlayerASM_GetXAnimIndex(uint animsetIndex,uint packedAnim)
 
 {
-  scr_string_t sVar1;
-  Animset *pAVar2;
-  scr_anim_t sVar3;
+  scr_string_t stateName;
+  Animset *animset;
+  scr_anim_t sVar1;
   uint local_res10 [2];
   uint local_res18 [2];
   
-  if (param_2 == 0) {
+  if (packedAnim == 0) {
     return 0;
   }
-  BG_PlayerASM_UnpackAnim(param_1,param_2,local_res10,local_res18);
-  sVar1 = BG_PlayerASM_GetStateNameFromIndex(param_1,local_res10[0]);
-  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-  sVar3 = BG_Animset_GetAnimFromIndex(pAVar2,sVar1,local_res18[0]);
-  return (uint)sVar3.field0_0x0._s_0 & 0xffff;
+  BG_PlayerASM_UnpackAnim(animsetIndex,packedAnim,local_res10,local_res18);
+  stateName = BG_PlayerASM_GetStateNameFromIndex(animsetIndex,local_res10[0]);
+  animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  sVar1 = BG_Animset_GetAnimFromIndex(animset,stateName,local_res18[0]);
+  return (uint)sVar1.field0_0x0._s_0 & 0xffff;
 }
 
 
@@ -322,13 +322,13 @@ uint __cdecl BG_PlayerASM_GetXAnimIndex(uint param_1,uint param_2)
 
 void __cdecl
 BG_PlayerASM_GetXAnimData
-          (uint param_1,uint param_2,uint param_3,uint *param_4,uint *param_5,
-          XAnimSubTreeID *param_6)
+          (uint animsetIndex,uint animStateIndex,uint animEntryIndex,uint *pOutAnimIndex,
+          uint *pOutGraftIndex,XAnimSubTreeID *pOutSubtreeID)
 
 {
-  Animset *pAVar1;
+  Animset *pAnimset;
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x70,ASSERT_TYPE_ASSERT,
@@ -336,24 +336,25 @@ BG_PlayerASM_GetXAnimData
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_4 == (uint *)0x0) {
+  if (pOutAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,"(pOutAnimIndex)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (pOutGraftIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x72,ASSERT_TYPE_ASSERT,"(pOutGraftIndex)","%s");
   }
-  if (param_6 == (XAnimSubTreeID *)0x0) {
+  if (pOutSubtreeID == (XAnimSubTreeID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x73,ASSERT_TYPE_ASSERT,"(pOutSubtreeID)","%s");
   }
-  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(param_1);
+  pAnimset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
   BG_Animset_GetAnimIndexFromStateIndexAndEntry
-            (pAVar1,param_2,param_3,param_4,param_5,param_6,(XAnimCurveID *)0x0);
+            (pAnimset,animStateIndex,animEntryIndex,pOutAnimIndex,pOutGraftIndex,pOutSubtreeID,
+             (XAnimCurveID *)0x0);
   return;
 }
 
@@ -365,22 +366,22 @@ BG_PlayerASM_GetXAnimData
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl BG_PlayerASM_GetNotify(Animset *param_1,uint param_2)
+scr_string_t __cdecl BG_PlayerASM_GetNotify(Animset *pAnimset,uint animStateIndex)
 
 {
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x8a,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_1->numStates <= param_2) {
+  if (pAnimset->numStates <= animStateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animStateIndex ) < (unsigned)( pAnimset->numStates )",
                        "animStateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
   }
-  return param_1->states[param_2].name;
+  return pAnimset->states[animStateIndex].name;
 }
 
 
@@ -405,7 +406,7 @@ BgStatic * __cdecl BgStatic::GetActiveStatics(void)
 
 // 140237150  NOWARN_UNUSED_VARIABLE<XAnimNotifyHandle>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<XAnimNotifyHandle>(XAnimNotifyHandle *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<XAnimNotifyHandle>(XAnimNotifyHandle *__formal)
 
 {
   return;
@@ -438,10 +439,10 @@ void __cdecl NOWARN_UNUSED_VARIABLE<XAnimNotifyHandle>(XAnimNotifyHandle *param_
 
 void __cdecl
 BG_PlayerASM_UpdateAlwaysOn_CustomAnims
-          (DObj *param_1,characterInfo_t *param_2,PlayerASM_AnimSlot param_3,
-          PlayerCustomAnimHandlerType param_4,uint param_5,XAnimSubTreeID param_6,uint param_7,
-          float param_8,float param_9,XAnimCurveID param_10,PlayerCustomAnimHandlerType param_11,
-          bool param_12,XModelNameMap *param_13)
+          (DObj *obj,characterInfo_t *ci,PlayerASM_AnimSlot slot,
+          PlayerCustomAnimHandlerType animType,uint graftNode,XAnimSubTreeID subtreeID,
+          uint animIndex,float mainBlendtime,float alwaysOnBlendtime,XAnimCurveID curveID,
+          PlayerCustomAnimHandlerType mainAliasAnimType,bool turnOn,XModelNameMap *modelNameMap)
 
 {
   uint uVar1;
@@ -449,17 +450,17 @@ BG_PlayerASM_UpdateAlwaysOn_CustomAnims
   PlayerASMCustomAlwaysOnAnimHandler *pPVar4;
   ulonglong uVar3;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xd8,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xd9,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (PLAYER_CUSTOM_ANIM_ADDON_END < param_4) {
+  if (PLAYER_CUSTOM_ANIM_ADDON_END < animType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xc5,ASSERT_TYPE_ASSERT,
@@ -471,21 +472,24 @@ BG_PlayerASM_UpdateAlwaysOn_CustomAnims
   uVar3 = 0;
   pPVar4 = g_PlayerCustomAlwaysOnAnimHandlers;
   do {
-    if (pPVar4->animType == param_4) {
+    if (pPVar4->animType == animType) {
       if (uVar3 * 0xc != -0x143c80390) {
-        if (g_PlayerCustomAlwaysOnAnimHandlers[uVar3].animSlot == param_3) {
-          if ((((param_12) &&
+        if (g_PlayerCustomAlwaysOnAnimHandlers[uVar3].animSlot == slot) {
+          if ((((turnOn) &&
                (iVar2 = BG_GetConditionValue
-                                  (param_2,g_PlayerCustomAlwaysOnAnimHandlers[uVar3].animCondition),
+                                  (ci,g_PlayerCustomAlwaysOnAnimHandlers[uVar3].animCondition),
                iVar2 != 0)) &&
-              (param_9 = param_8, param_11 != g_PlayerCustomAlwaysOnAnimHandlers[uVar3].inAnimType))
-             && (param_11 != g_PlayerCustomAlwaysOnAnimHandlers[uVar3].outAnimType)) {
+              (alwaysOnBlendtime = mainBlendtime,
+              mainAliasAnimType != g_PlayerCustomAlwaysOnAnimHandlers[uVar3].inAnimType)) &&
+             (mainAliasAnimType != g_PlayerCustomAlwaysOnAnimHandlers[uVar3].outAnimType)) {
             XAnimSetCompleteGoalWeight
-                      (param_1,param_5,param_6,param_7,1.0,param_8,1.0,0,0,0,param_10,param_13);
+                      (obj,graftNode,subtreeID,animIndex,1.0,mainBlendtime,1.0,0,0,0,curveID,
+                       modelNameMap);
           }
           else {
             XAnimClearTreeGoalWeights
-                      (param_1->tree,param_5,param_6,param_7,param_9,0,(void *)0x0,DEFAULT);
+                      (obj->tree,graftNode,subtreeID,animIndex,alwaysOnBlendtime,0,(void *)0x0,
+                       DEFAULT);
           }
         }
         return;
@@ -530,20 +534,20 @@ BG_PlayerASM_UpdateAlwaysOn_CustomAnims
 
 void __cdecl
 BG_PlayerASM_UpdateAlwaysOn
-          (characterInfo_t *param_1,DObj *param_2,PlayerASM_AnimSlot param_3,uint param_4,
-          uint param_5,float param_6,XAnimCurveID param_7,PlayerCustomAnimHandlerType param_8,
-          XModelNameMap *param_9)
+          (characterInfo_t *ci,DObj *obj,PlayerASM_AnimSlot slot,uint animsetIndex,uint stateIndex,
+          float mainBlendTime,XAnimCurveID mainCurveID,PlayerCustomAnimHandlerType mainAliasAnimType
+          ,XModelNameMap *modelNameMap)
 
 {
   bool bVar1;
-  PlayerCustomAnimHandlerType PVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  bool bVar5;
-  uint uVar6;
-  Animset *pAVar7;
-  uint uVar8;
-  float fVar9;
+  PlayerCustomAnimHandlerType animType;
+  scr_string_t stateName;
+  int iVar2;
+  bool bVar3;
+  uint uVar4;
+  Animset *pAVar5;
+  uint entryIndex;
+  float goalWeight;
   XAnimCurveID local_res20 [8];
   XAnimSubTreeID local_94 [2];
   int local_90;
@@ -552,13 +556,13 @@ BG_PlayerASM_UpdateAlwaysOn
   AnimsetState *local_80;
   AnimsetAnim *local_78 [7];
   
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xfd,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  uVar8 = 0;
-  if (3 < param_4) {
+  entryIndex = 0;
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa23,ASSERT_TYPE_ASSERT,
@@ -566,22 +570,22 @@ BG_PlayerASM_UpdateAlwaysOn
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar7 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-  if (pAVar7 != (Animset *)0x0) {
-    if (pAVar7->numStates <= param_5) {
+  pAVar5 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  if (pAVar5 != (Animset *)0x0) {
+    if (pAVar5->numStates <= stateIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0xa2c,ASSERT_TYPE_ASSERT,
                          "(unsigned)( stateIndex ) < (unsigned)( animset->numStates )",
                          "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
     }
-    if (pAVar7->states + (int)param_5 == (AnimsetState *)0x0) {
+    if (pAVar5->states + (int)stateIndex == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0x101,ASSERT_TYPE_ASSERT,"(pState)","%s");
     }
-    bVar1 = pAVar7->states[(int)param_5].clearAlwaysOn;
-    if (3 < param_4) {
+    bVar1 = pAVar5->states[(int)stateIndex].clearAlwaysOn;
+    if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0xa5c,ASSERT_TYPE_ASSERT,
@@ -589,20 +593,20 @@ BG_PlayerASM_UpdateAlwaysOn
                          "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pAVar7 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-    if (pAVar7 == (Animset *)0x0) {
+    pAVar5 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (pAVar5 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0xa5e,ASSERT_TYPE_ASSERT,"(animset)","%s");
     }
-    sVar3 = pAVar7->alwaysOnStateName;
-    if (sVar3 != 0) {
+    stateName = pAVar5->alwaysOnStateName;
+    if (stateName != 0) {
       local_80 = (AnimsetState *)0x0;
-      pAVar7 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-      bVar5 = BG_Animset_GetStateInfoByName(pAVar7,sVar3,&local_80,&local_90);
-      iVar4 = local_90;
-      if (bVar5) {
-        if (3 < param_4) {
+      pAVar5 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+      bVar3 = BG_Animset_GetStateInfoByName(pAVar5,stateName,&local_80,&local_90);
+      iVar2 = local_90;
+      if (bVar3) {
+        if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0xa8b,ASSERT_TYPE_ASSERT,
@@ -610,49 +614,51 @@ BG_PlayerASM_UpdateAlwaysOn
                              "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        pAVar7 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-        if (pAVar7 == (Animset *)0x0) {
+        pAVar5 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+        if (pAVar5 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0xa8d,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
         }
-        uVar6 = BG_Animset_GetNumEntriesForStateIndex(pAVar7,iVar4);
-        if (uVar6 != 0) {
-          fVar9 = 1.0;
+        uVar4 = BG_Animset_GetNumEntriesForStateIndex(pAVar5,iVar2);
+        if (uVar4 != 0) {
+          goalWeight = 1.0;
           do {
-            pAVar7 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-            if (pAVar7 == (Animset *)0x0) {
+            pAVar5 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+            if (pAVar5 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                  ,0x114,ASSERT_TYPE_ASSERT,"(animset)","%s");
             }
             BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                      (pAVar7,local_90,uVar8,(AnimsetAlias **)&local_80,local_78);
-            iVar4 = local_90;
-            PVar2 = *(PlayerCustomAnimHandlerType *)(*(longlong *)&local_80->stateType + 0x50);
-            if ((2 < (byte)(PVar2 - PLAYER_CUSTOM_ANIM_HANDLER_FINGERS_LEFT)) &&
-               (1 < (byte)(PVar2 - PLAYER_CUSTOM_ANIM_ADDON_START))) {
-              pAVar7 = BG_PlayerASM_GetAnimsetByIndex(param_4);
+                      (pAVar5,local_90,entryIndex,(AnimsetAlias **)&local_80,local_78);
+            iVar2 = local_90;
+            animType = *(PlayerCustomAnimHandlerType *)(*(longlong *)&local_80->stateType + 0x50);
+            if ((2 < (byte)(animType - PLAYER_CUSTOM_ANIM_HANDLER_FINGERS_LEFT)) &&
+               (1 < (byte)(animType - PLAYER_CUSTOM_ANIM_ADDON_START))) {
+              pAVar5 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
               BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                        (pAVar7,iVar4,uVar8,&local_8c,local_88,local_94,local_res20);
-              if ((byte)(PVar2 - PLAYER_CUSTOM_ANIM_ALWAYS_ON_START) < 6) {
+                        (pAVar5,iVar2,entryIndex,&local_8c,local_88,local_94,local_res20);
+              if ((byte)(animType - PLAYER_CUSTOM_ANIM_ALWAYS_ON_START) < 6) {
                 BG_PlayerASM_UpdateAlwaysOn_CustomAnims
-                          (param_2,param_1,param_3,PVar2,local_88[0],local_94[0],local_8c,param_6,
-                           *(float *)&local_80->field_0x3c,param_7,param_8,bVar1 == false,param_9);
+                          (obj,ci,slot,animType,local_88[0],local_94[0],local_8c,mainBlendTime,
+                           *(float *)&local_80->field_0x3c,mainCurveID,mainAliasAnimType,
+                           bVar1 == false,modelNameMap);
               }
               else if (bVar1 == false) {
                 XAnimSetCompleteGoalWeight
-                          (param_2,local_88[0],local_94[0],local_8c,fVar9,
-                           *(float *)&local_80->field_0x3c,fVar9,0,0,0,local_res20[0],param_9);
+                          (obj,local_88[0],local_94[0],local_8c,goalWeight,
+                           *(float *)&local_80->field_0x3c,goalWeight,0,0,0,local_res20[0],
+                           modelNameMap);
               }
               else {
                 XAnimClearTreeGoalWeights
-                          (param_2->tree,local_88[0],local_94[0],local_8c,
+                          (obj->tree,local_88[0],local_94[0],local_8c,
                            *(float *)&local_80->field_0x3c,0,(void *)0x0,local_res20[0]);
               }
             }
-            uVar8 = uVar8 + 1;
-          } while (uVar8 < uVar6);
+            entryIndex = entryIndex + 1;
+          } while (entryIndex < uVar4);
         }
       }
     }
@@ -663,17 +669,17 @@ BG_PlayerASM_UpdateAlwaysOn
 
 // 140241740  XAnimNode_GetFloatFieldArray  (xanim/xanim_node_api.h:277)
 
-XAnimFieldArray<float> * __cdecl XAnimNode_GetFloatFieldArray(scr_string_t param_1)
+XAnimFieldArray<float> * __cdecl XAnimNode_GetFloatFieldArray(scr_string_t hash)
 
 {
   XAnimFieldArray<float> *pXVar1;
   
-  if (param_1 == 0) {
+  if (hash == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node_api.h",0xeb,
                        ASSERT_TYPE_ASSERT,"(hash != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  pXVar1 = (XAnimFieldArray<float> *)SL_ConvertToString(param_1);
+  pXVar1 = (XAnimFieldArray<float> *)SL_ConvertToString(hash);
   return pXVar1;
 }
 
@@ -700,7 +706,7 @@ XAnimFieldArray<float> * __cdecl XAnimNode_GetFloatFieldArray(scr_string_t param
 
 void __cdecl
 BG_PlayerASM_ClearGraftTrees
-          (DObj *param_1,uint param_2,uint param_3,float param_4,XAnimCurveID param_5)
+          (DObj *obj,uint animsetIndex,uint stateIndex,float blendTime,XAnimCurveID curveID)
 
 {
   AnimsetState *pAVar1;
@@ -709,10 +715,10 @@ BG_PlayerASM_ClearGraftTrees
   Animset *pAVar4;
   uint uVar5;
   uint uVar6;
-  XAnimSubTreeID XVar7;
-  uint uVar8;
+  XAnimSubTreeID subTreeID;
+  uint animIndex;
   
-  if (3 < param_2) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x13d,ASSERT_TYPE_ASSERT,
@@ -720,9 +726,9 @@ BG_PlayerASM_ClearGraftTrees
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 != (DObj *)0x0) {
+  if (obj != (DObj *)0x0) {
     uVar6 = 0;
-    if (3 < param_2) {
+    if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0xa23,ASSERT_TYPE_ASSERT,
@@ -730,9 +736,9 @@ BG_PlayerASM_ClearGraftTrees
                          "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_2);
+    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
     if (pAVar4 != (Animset *)0x0) {
-      if (pAVar4->numStates <= param_3) {
+      if (pAVar4->numStates <= stateIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0xa2c,ASSERT_TYPE_ASSERT,
@@ -740,26 +746,26 @@ BG_PlayerASM_ClearGraftTrees
                            "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
       }
       pAVar1 = pAVar4->states;
-      if (pAVar1[(int)param_3].numBlendtreeAliases != 0) {
+      if (pAVar1[(int)stateIndex].numBlendtreeAliases != 0) {
         do {
-          pAVar2 = pAVar1[(int)param_3].blendtreeAliases;
+          pAVar2 = pAVar1[(int)stateIndex].blendtreeAliases;
           if (pAVar2[uVar6].graftNode != 0) {
             pXVar3 = pAVar2[uVar6].blendtree.anims;
             uVar5 = SUB84(pAVar2[uVar6].graftAnim.field0_0x0,0);
             if (pXVar3 == (XAnim_s *)0x0) {
-              XVar7 = XANIM_SUBTREE_DEFAULT;
-              uVar8 = uVar5 & 0xffff;
+              subTreeID = XANIM_SUBTREE_DEFAULT;
+              animIndex = uVar5 & 0xffff;
               uVar5 = 0;
             }
             else {
-              XVar7 = pXVar3->subTreeID;
-              uVar8 = 1;
+              subTreeID = pXVar3->subTreeID;
+              animIndex = 1;
               uVar5 = uVar5 & 0xffff;
             }
-            XAnimClearGoalWeight(param_1->tree,uVar5,XVar7,uVar8,param_4,param_5);
+            XAnimClearGoalWeight(obj->tree,uVar5,subTreeID,animIndex,blendTime,curveID);
           }
           uVar6 = uVar6 + 1;
-        } while (uVar6 < pAVar1[(int)param_3].numBlendtreeAliases);
+        } while (uVar6 < pAVar1[(int)stateIndex].numBlendtreeAliases);
       }
     }
     return;
@@ -772,7 +778,7 @@ BG_PlayerASM_ClearGraftTrees
 
 // 140236560  PlayerASM_SetCondition<0>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<0>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<0>(char *valueStr,uint *condition)
 
 {
   return;
@@ -781,7 +787,7 @@ void __cdecl PlayerASM_SetCondition<0>(char *param_1,uint *param_2)
 
 // 140236580  PlayerASM_SetCondition<52>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<52>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<52>(char *valueStr,uint *condition)
 
 {
   return;
@@ -790,7 +796,7 @@ void __cdecl PlayerASM_SetCondition<52>(char *param_1,uint *param_2)
 
 // 1402365A0  PlayerASM_SetCondition<1>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<1>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<1>(char *valueStr,uint *condition)
 
 {
   return;
@@ -799,7 +805,7 @@ void __cdecl PlayerASM_SetCondition<1>(char *param_1,uint *param_2)
 
 // 1402365C0  PlayerASM_SetCondition<2>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<2>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<2>(char *valueStr,uint *condition)
 
 {
   return;
@@ -808,7 +814,7 @@ void __cdecl PlayerASM_SetCondition<2>(char *param_1,uint *param_2)
 
 // 1402365E0  PlayerASM_SetCondition<39>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<39>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<39>(char *valueStr,uint *condition)
 
 {
   return;
@@ -817,7 +823,7 @@ void __cdecl PlayerASM_SetCondition<39>(char *param_1,uint *param_2)
 
 // 140236600  PlayerASM_SetCondition<40>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<40>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<40>(char *valueStr,uint *condition)
 
 {
   return;
@@ -826,7 +832,7 @@ void __cdecl PlayerASM_SetCondition<40>(char *param_1,uint *param_2)
 
 // 140236610  PlayerASM_SetCondition<41>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<41>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<41>(char *valueStr,uint *condition)
 
 {
   return;
@@ -835,7 +841,7 @@ void __cdecl PlayerASM_SetCondition<41>(char *param_1,uint *param_2)
 
 // 140236630  PlayerASM_SetCondition<42>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<42>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<42>(char *valueStr,uint *condition)
 
 {
   return;
@@ -844,7 +850,7 @@ void __cdecl PlayerASM_SetCondition<42>(char *param_1,uint *param_2)
 
 // 140236650  PlayerASM_SetCondition<43>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<43>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<43>(char *valueStr,uint *condition)
 
 {
   return;
@@ -853,7 +859,7 @@ void __cdecl PlayerASM_SetCondition<43>(char *param_1,uint *param_2)
 
 // 140236670  PlayerASM_SetCondition<44>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<44>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<44>(char *valueStr,uint *condition)
 
 {
   return;
@@ -862,7 +868,7 @@ void __cdecl PlayerASM_SetCondition<44>(char *param_1,uint *param_2)
 
 // 140236690  PlayerASM_SetCondition<3>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<3>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<3>(char *valueStr,uint *condition)
 
 {
   return;
@@ -871,7 +877,7 @@ void __cdecl PlayerASM_SetCondition<3>(char *param_1,uint *param_2)
 
 // 1402366B0  PlayerASM_SetCondition<4>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<4>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<4>(char *valueStr,uint *condition)
 
 {
   return;
@@ -880,7 +886,7 @@ void __cdecl PlayerASM_SetCondition<4>(char *param_1,uint *param_2)
 
 // 1402366E0  PlayerASM_SetCondition<6>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<6>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<6>(char *valueStr,uint *condition)
 
 {
   return;
@@ -889,7 +895,7 @@ void __cdecl PlayerASM_SetCondition<6>(char *param_1,uint *param_2)
 
 // 140236700  PlayerASM_SetCondition<7>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<7>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<7>(char *valueStr,uint *condition)
 
 {
   return;
@@ -898,7 +904,7 @@ void __cdecl PlayerASM_SetCondition<7>(char *param_1,uint *param_2)
 
 // 140236720  PlayerASM_SetCondition<8>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<8>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<8>(char *valueStr,uint *condition)
 
 {
   return;
@@ -907,7 +913,7 @@ void __cdecl PlayerASM_SetCondition<8>(char *param_1,uint *param_2)
 
 // 140236740  PlayerASM_SetCondition<9>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<9>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<9>(char *valueStr,uint *condition)
 
 {
   return;
@@ -916,7 +922,7 @@ void __cdecl PlayerASM_SetCondition<9>(char *param_1,uint *param_2)
 
 // 140236760  PlayerASM_SetCondition<11>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<11>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<11>(char *valueStr,uint *condition)
 
 {
   return;
@@ -925,7 +931,7 @@ void __cdecl PlayerASM_SetCondition<11>(char *param_1,uint *param_2)
 
 // 140236790  PlayerASM_SetCondition<13>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<13>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<13>(char *valueStr,uint *condition)
 
 {
   return;
@@ -934,7 +940,7 @@ void __cdecl PlayerASM_SetCondition<13>(char *param_1,uint *param_2)
 
 // 1402367C0  PlayerASM_SetCondition<15>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<15>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<15>(char *valueStr,uint *condition)
 
 {
   return;
@@ -943,7 +949,7 @@ void __cdecl PlayerASM_SetCondition<15>(char *param_1,uint *param_2)
 
 // 140236800  PlayerASM_SetCondition<18>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<18>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<18>(char *valueStr,uint *condition)
 
 {
   return;
@@ -952,7 +958,7 @@ void __cdecl PlayerASM_SetCondition<18>(char *param_1,uint *param_2)
 
 // 140236820  PlayerASM_SetCondition<19>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<19>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<19>(char *valueStr,uint *condition)
 
 {
   return;
@@ -961,7 +967,7 @@ void __cdecl PlayerASM_SetCondition<19>(char *param_1,uint *param_2)
 
 // 140236840  PlayerASM_SetCondition<20>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<20>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<20>(char *valueStr,uint *condition)
 
 {
   return;
@@ -970,7 +976,7 @@ void __cdecl PlayerASM_SetCondition<20>(char *param_1,uint *param_2)
 
 // 140236860  PlayerASM_SetCondition<21>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<21>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<21>(char *valueStr,uint *condition)
 
 {
   return;
@@ -979,7 +985,7 @@ void __cdecl PlayerASM_SetCondition<21>(char *param_1,uint *param_2)
 
 // 140236890  PlayerASM_SetCondition<23>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<23>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<23>(char *valueStr,uint *condition)
 
 {
   return;
@@ -988,7 +994,7 @@ void __cdecl PlayerASM_SetCondition<23>(char *param_1,uint *param_2)
 
 // 1402368C0  PlayerASM_SetCondition<25>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<25>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<25>(char *valueStr,uint *condition)
 
 {
   return;
@@ -997,7 +1003,7 @@ void __cdecl PlayerASM_SetCondition<25>(char *param_1,uint *param_2)
 
 // 1402368E0  PlayerASM_SetCondition<26>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<26>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<26>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1006,7 +1012,7 @@ void __cdecl PlayerASM_SetCondition<26>(char *param_1,uint *param_2)
 
 // 140236900  PlayerASM_SetCondition<27>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<27>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<27>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1015,7 +1021,7 @@ void __cdecl PlayerASM_SetCondition<27>(char *param_1,uint *param_2)
 
 // 140236930  PlayerASM_SetCondition<28>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<28>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<28>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1024,7 +1030,7 @@ void __cdecl PlayerASM_SetCondition<28>(char *param_1,uint *param_2)
 
 // 140236950  PlayerASM_SetCondition<30>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<30>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<30>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1033,7 +1039,7 @@ void __cdecl PlayerASM_SetCondition<30>(char *param_1,uint *param_2)
 
 // 140236970  PlayerASM_SetCondition<31>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<31>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<31>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1042,7 +1048,7 @@ void __cdecl PlayerASM_SetCondition<31>(char *param_1,uint *param_2)
 
 // 1402369C0  PlayerASM_SetCondition<35>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<35>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<35>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1051,7 +1057,7 @@ void __cdecl PlayerASM_SetCondition<35>(char *param_1,uint *param_2)
 
 // 1402369F0  PlayerASM_SetCondition<37>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<37>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<37>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1060,7 +1066,7 @@ void __cdecl PlayerASM_SetCondition<37>(char *param_1,uint *param_2)
 
 // 140236A20  PlayerASM_SetCondition<47>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<47>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<47>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1069,7 +1075,7 @@ void __cdecl PlayerASM_SetCondition<47>(char *param_1,uint *param_2)
 
 // 140236A60  PlayerASM_SetCondition<49>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<49>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<49>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1078,7 +1084,7 @@ void __cdecl PlayerASM_SetCondition<49>(char *param_1,uint *param_2)
 
 // 140236A80  PlayerASM_SetCondition<50>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<50>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<50>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1087,7 +1093,7 @@ void __cdecl PlayerASM_SetCondition<50>(char *param_1,uint *param_2)
 
 // 140236AB0  PlayerASM_SetCondition<53>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<53>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<53>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1096,7 +1102,7 @@ void __cdecl PlayerASM_SetCondition<53>(char *param_1,uint *param_2)
 
 // 140236AD0  PlayerASM_SetCondition<54>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<54>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<54>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1105,7 +1111,7 @@ void __cdecl PlayerASM_SetCondition<54>(char *param_1,uint *param_2)
 
 // 140236AF0  PlayerASM_SetCondition<55>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<55>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<55>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1114,7 +1120,7 @@ void __cdecl PlayerASM_SetCondition<55>(char *param_1,uint *param_2)
 
 // 140236B20  PlayerASM_SetCondition<57>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<57>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<57>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1123,7 +1129,7 @@ void __cdecl PlayerASM_SetCondition<57>(char *param_1,uint *param_2)
 
 // 140236FC0  PlayerASM_SetCondition<10>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<10>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<10>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1132,7 +1138,7 @@ void __cdecl PlayerASM_SetCondition<10>(char *param_1,uint *param_2)
 
 // 140237060  PlayerASM_SetCondition<58>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<58>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<58>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1141,7 +1147,7 @@ void __cdecl PlayerASM_SetCondition<58>(char *param_1,uint *param_2)
 
 // 140237120  PlayerASM_SetCondition<62>  (bgame/asm/bg_player_asm_builtin.h:320)
 
-void __cdecl PlayerASM_SetCondition<62>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetCondition<62>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1170,23 +1176,23 @@ void __cdecl PlayerASM_SetCondition<62>(char *param_1,uint *param_2)
 
 void __cdecl
 BG_PlayerASM_GraftTrees
-          (DObj *param_1,uint param_2,uint param_3,float param_4,scr_string_t param_5,uint param_6,
-          XAnimCurveID param_7,XModelNameMap *param_8)
+          (DObj *obj,uint animsetIndex,uint stateIndex,float blendTime,scr_string_t notifyName,
+          uint notifyType,XAnimCurveID curveID,XModelNameMap *modelNameMap)
 
 {
   AnimsetState *pAVar1;
   AnimsetBlendtreeAlias *pAVar2;
   XAnim_s *pXVar3;
   Animset *pAVar4;
-  scr_string_t sVar5;
+  scr_string_t notifyName_00;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  XAnimSubTreeID XVar8;
-  uint uVar9;
-  uint uVar10;
-  float fVar11;
+  XAnimSubTreeID subTreeID;
+  uint animIndex;
+  uint notifyType_00;
+  float goalWeight;
   
-  if (3 < param_2) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x15a,ASSERT_TYPE_ASSERT,
@@ -1194,8 +1200,8 @@ BG_PlayerASM_GraftTrees
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 != (DObj *)0x0) {
-    if (3 < param_2) {
+  if (obj != (DObj *)0x0) {
+    if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0xa23,ASSERT_TYPE_ASSERT,
@@ -1203,9 +1209,9 @@ BG_PlayerASM_GraftTrees
                          "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_2);
+    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
     if (pAVar4 != (Animset *)0x0) {
-      if (pAVar4->numStates <= param_3) {
+      if (pAVar4->numStates <= stateIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0xa2c,ASSERT_TYPE_ASSERT,
@@ -1213,38 +1219,38 @@ BG_PlayerASM_GraftTrees
                            "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
       }
       pAVar1 = pAVar4->states;
-      uVar7 = 0;
-      if (pAVar1[(int)param_3].numBlendtreeAliases != 0) {
-        fVar11 = 1.0;
+      uVar6 = 0;
+      if (pAVar1[(int)stateIndex].numBlendtreeAliases != 0) {
+        goalWeight = 1.0;
         do {
-          pAVar2 = pAVar1[(int)param_3].blendtreeAliases;
-          if (pAVar2[uVar7].graftNode != 0) {
-            pXVar3 = pAVar2[uVar7].blendtree.anims;
-            sVar5 = 0;
-            if (pAVar2[uVar7].bNotify != false) {
-              sVar5 = param_5;
+          pAVar2 = pAVar1[(int)stateIndex].blendtreeAliases;
+          if (pAVar2[uVar6].graftNode != 0) {
+            pXVar3 = pAVar2[uVar6].blendtree.anims;
+            notifyName_00 = 0;
+            if (pAVar2[uVar6].bNotify != false) {
+              notifyName_00 = notifyName;
             }
-            uVar10 = 0;
-            if (pAVar2[uVar7].bNotify != false) {
-              uVar10 = param_6;
+            notifyType_00 = 0;
+            if (pAVar2[uVar6].bNotify != false) {
+              notifyType_00 = notifyType;
             }
-            uVar6 = SUB84(pAVar2[uVar7].graftAnim.field0_0x0,0);
+            uVar5 = SUB84(pAVar2[uVar6].graftAnim.field0_0x0,0);
             if (pXVar3 == (XAnim_s *)0x0) {
-              XVar8 = XANIM_SUBTREE_DEFAULT;
-              uVar9 = uVar6 & 0xffff;
-              uVar6 = 0;
+              subTreeID = XANIM_SUBTREE_DEFAULT;
+              animIndex = uVar5 & 0xffff;
+              uVar5 = 0;
             }
             else {
-              XVar8 = pXVar3->subTreeID;
-              uVar9 = 1;
-              uVar6 = uVar6 & 0xffff;
+              subTreeID = pXVar3->subTreeID;
+              animIndex = 1;
+              uVar5 = uVar5 & 0xffff;
             }
             XAnimSetCompleteGoalWeight
-                      (param_1,uVar6,XVar8,uVar9,fVar11,param_4,fVar11,sVar5,uVar10,1,param_7,
-                       param_8);
+                      (obj,uVar5,subTreeID,animIndex,goalWeight,blendTime,goalWeight,notifyName_00,
+                       notifyType_00,1,curveID,modelNameMap);
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < pAVar1[(int)param_3].numBlendtreeAliases);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < pAVar1[(int)stateIndex].numBlendtreeAliases);
       }
     }
     return;
@@ -1257,7 +1263,7 @@ BG_PlayerASM_GraftTrees
 
 // 140237080  PlayerASM_SetAnyEventCondition<1>  (bgame/asm/bg_player_asm_builtin.h:353)
 
-void __cdecl PlayerASM_SetAnyEventCondition<1>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetAnyEventCondition<1>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1266,7 +1272,7 @@ void __cdecl PlayerASM_SetAnyEventCondition<1>(char *param_1,uint *param_2)
 
 // 140236F10  PlayerASM_SetConditionString<1>  (bgame/asm/bg_player_asm_builtin.h:373)
 
-void __cdecl PlayerASM_SetConditionString<1>(char *param_1,uint *param_2)
+void __cdecl PlayerASM_SetConditionString<1>(char *valueStr,uint *condition)
 
 {
   return;
@@ -1295,31 +1301,31 @@ void __cdecl PlayerASM_SetConditionString<1>(char *param_1,uint *param_2)
 
 void __cdecl
 BG_PlayerASM_ClearGraftAddons
-          (DObj *param_1,uint param_2,uint param_3,float param_4,XAnimCurveID param_5)
+          (DObj *obj,uint animsetIndex,uint stateIndex,float blendTime,XAnimCurveID curveID)
 
 {
-  scr_string_t sVar1;
-  AnimsetAlias *pAVar2;
-  bool bVar3;
-  Animset *pAVar4;
-  uint uVar5;
-  ulonglong uVar7;
-  uint uVar8;
-  uint uVar10;
+  scr_string_t stateName;
+  AnimsetAlias *pAVar1;
+  bool bVar2;
+  Animset *pAVar3;
+  uint uVar4;
+  ulonglong uVar6;
+  uint uVar7;
+  uint uVar9;
   AnimsetState *local_res8;
   uint local_res10 [2];
-  ulonglong uVar6;
-  ulonglong uVar9;
+  ulonglong uVar5;
+  ulonglong uVar8;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x17a,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 < 4) {
-    uVar9 = 0;
+  if (animsetIndex < 4) {
+    uVar8 = 0;
     local_res8 = (AnimsetState *)0x0;
-    if (3 < param_2) {
+    if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0xa23,ASSERT_TYPE_ASSERT,
@@ -1327,42 +1333,42 @@ BG_PlayerASM_ClearGraftAddons
                          "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-    if (pAVar4 != (Animset *)0x0) {
-      if (pAVar4->numStates <= param_3) {
+    pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (pAVar3 != (Animset *)0x0) {
+      if (pAVar3->numStates <= stateIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0xa2c,ASSERT_TYPE_ASSERT,
                            "(unsigned)( stateIndex ) < (unsigned)( animset->numStates )",
                            "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
       }
-      uVar8 = pAVar4->states[(int)param_3].numAnimAliases;
-      if (uVar8 != 0) {
-        pAVar2 = pAVar4->states[(int)param_3].animAliases;
-        uVar6 = uVar9;
-        uVar7 = uVar9;
+      uVar7 = pAVar3->states[(int)stateIndex].numAnimAliases;
+      if (uVar7 != 0) {
+        pAVar1 = pAVar3->states[(int)stateIndex].animAliases;
+        uVar5 = uVar8;
+        uVar6 = uVar8;
         while( true ) {
-          uVar10 = pAVar2[uVar6].numAnims + (uint)uVar7;
-          if ((uint)uVar7 < uVar10) break;
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-          uVar7 = (ulonglong)uVar10;
-          if (uVar8 <= uVar5) {
+          uVar9 = pAVar1[uVar5].numAnims + (uint)uVar6;
+          if ((uint)uVar6 < uVar9) break;
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+          uVar6 = (ulonglong)uVar9;
+          if (uVar7 <= uVar4) {
             return;
           }
         }
-        if (pAVar2[uVar6].numAddons != 0) {
+        if (pAVar1[uVar5].numAddons != 0) {
           do {
             local_res8 = (AnimsetState *)0x0;
-            sVar1 = pAVar2[uVar6].addons[uVar9];
-            pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-            bVar3 = BG_Animset_GetStateInfoByName(pAVar4,sVar1,&local_res8,(int *)local_res10);
-            if (bVar3) {
-              BG_PlayerASM_ClearGraftTrees(param_1,param_2,local_res10[0],param_4,param_5);
+            stateName = pAVar1[uVar5].addons[uVar8];
+            pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+            bVar2 = BG_Animset_GetStateInfoByName(pAVar3,stateName,&local_res8,(int *)local_res10);
+            if (bVar2) {
+              BG_PlayerASM_ClearGraftTrees(obj,animsetIndex,local_res10[0],blendTime,curveID);
             }
-            uVar8 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar8;
-          } while (uVar8 < pAVar2[uVar6].numAddons);
+            uVar7 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar7;
+          } while (uVar7 < pAVar1[uVar5].numAddons);
         }
       }
     }
@@ -1379,21 +1385,21 @@ BG_PlayerASM_ClearGraftAddons
 
 // 140237160  truncate_cast<enum_scr_string_t,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-scr_string_t __cdecl truncate_cast<enum_scr_string_t,unsigned_int>(uint param_1)
+scr_string_t __cdecl truncate_cast<enum_scr_string_t,unsigned_int>(uint val)
 
 {
-  if (0x7fffffff < param_1) {
+  if (0x7fffffff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return param_1;
+  return val;
 }
 
 
 // 140236570  PlayerASM_SetConditionMask<0>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<0>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<0>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1402,7 +1408,7 @@ void __cdecl PlayerASM_SetConditionMask<0>(PlayerASM_ConditionMask *param_1)
 
 // 140236590  PlayerASM_SetConditionMask<52>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<52>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<52>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1411,7 +1417,7 @@ void __cdecl PlayerASM_SetConditionMask<52>(PlayerASM_ConditionMask *param_1)
 
 // 1402365B0  PlayerASM_SetConditionMask<1>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<1>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<1>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1420,7 +1426,7 @@ void __cdecl PlayerASM_SetConditionMask<1>(PlayerASM_ConditionMask *param_1)
 
 // 1402365D0  PlayerASM_SetConditionMask<2>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<2>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<2>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1429,7 +1435,7 @@ void __cdecl PlayerASM_SetConditionMask<2>(PlayerASM_ConditionMask *param_1)
 
 // 1402365F0  PlayerASM_SetConditionMask<39>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<39>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<39>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1438,7 +1444,7 @@ void __cdecl PlayerASM_SetConditionMask<39>(PlayerASM_ConditionMask *param_1)
 
 // 140236620  PlayerASM_SetConditionMask<41>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<41>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<41>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1447,7 +1453,7 @@ void __cdecl PlayerASM_SetConditionMask<41>(PlayerASM_ConditionMask *param_1)
 
 // 140236640  PlayerASM_SetConditionMask<42>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<42>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<42>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1456,7 +1462,7 @@ void __cdecl PlayerASM_SetConditionMask<42>(PlayerASM_ConditionMask *param_1)
 
 // 140236660  PlayerASM_SetConditionMask<43>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<43>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<43>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1465,7 +1471,7 @@ void __cdecl PlayerASM_SetConditionMask<43>(PlayerASM_ConditionMask *param_1)
 
 // 140236680  PlayerASM_SetConditionMask<44>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<44>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<44>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1474,7 +1480,7 @@ void __cdecl PlayerASM_SetConditionMask<44>(PlayerASM_ConditionMask *param_1)
 
 // 1402366A0  PlayerASM_SetConditionMask<3>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<3>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<3>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1483,7 +1489,7 @@ void __cdecl PlayerASM_SetConditionMask<3>(PlayerASM_ConditionMask *param_1)
 
 // 1402366C0  PlayerASM_SetConditionMask<4>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<4>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<4>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1492,7 +1498,7 @@ void __cdecl PlayerASM_SetConditionMask<4>(PlayerASM_ConditionMask *param_1)
 
 // 1402366D0  PlayerASM_SetConditionMask<5>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<5>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<5>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1501,7 +1507,7 @@ void __cdecl PlayerASM_SetConditionMask<5>(PlayerASM_ConditionMask *param_1)
 
 // 1402366F0  PlayerASM_SetConditionMask<6>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<6>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<6>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1510,7 +1516,7 @@ void __cdecl PlayerASM_SetConditionMask<6>(PlayerASM_ConditionMask *param_1)
 
 // 140236710  PlayerASM_SetConditionMask<7>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<7>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<7>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1519,7 +1525,7 @@ void __cdecl PlayerASM_SetConditionMask<7>(PlayerASM_ConditionMask *param_1)
 
 // 140236730  PlayerASM_SetConditionMask<8>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<8>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<8>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1528,7 +1534,7 @@ void __cdecl PlayerASM_SetConditionMask<8>(PlayerASM_ConditionMask *param_1)
 
 // 140236750  PlayerASM_SetConditionMask<9>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<9>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<9>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1537,7 +1543,7 @@ void __cdecl PlayerASM_SetConditionMask<9>(PlayerASM_ConditionMask *param_1)
 
 // 140236770  PlayerASM_SetConditionMask<11>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<11>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<11>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1546,7 +1552,7 @@ void __cdecl PlayerASM_SetConditionMask<11>(PlayerASM_ConditionMask *param_1)
 
 // 140236780  PlayerASM_SetConditionMask<12>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<12>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<12>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1555,7 +1561,7 @@ void __cdecl PlayerASM_SetConditionMask<12>(PlayerASM_ConditionMask *param_1)
 
 // 1402367A0  PlayerASM_SetConditionMask<13>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<13>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<13>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1564,7 +1570,7 @@ void __cdecl PlayerASM_SetConditionMask<13>(PlayerASM_ConditionMask *param_1)
 
 // 1402367B0  PlayerASM_SetConditionMask<14>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<14>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<14>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1573,7 +1579,7 @@ void __cdecl PlayerASM_SetConditionMask<14>(PlayerASM_ConditionMask *param_1)
 
 // 1402367D0  PlayerASM_SetConditionMask<15>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<15>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<15>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1582,7 +1588,7 @@ void __cdecl PlayerASM_SetConditionMask<15>(PlayerASM_ConditionMask *param_1)
 
 // 1402367E0  PlayerASM_SetConditionMask<16>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<16>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<16>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1591,7 +1597,7 @@ void __cdecl PlayerASM_SetConditionMask<16>(PlayerASM_ConditionMask *param_1)
 
 // 1402367F0  PlayerASM_SetConditionMask<17>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<17>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<17>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1600,7 +1606,7 @@ void __cdecl PlayerASM_SetConditionMask<17>(PlayerASM_ConditionMask *param_1)
 
 // 140236810  PlayerASM_SetConditionMask<18>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<18>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<18>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1609,7 +1615,7 @@ void __cdecl PlayerASM_SetConditionMask<18>(PlayerASM_ConditionMask *param_1)
 
 // 140236830  PlayerASM_SetConditionMask<19>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<19>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<19>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1618,7 +1624,7 @@ void __cdecl PlayerASM_SetConditionMask<19>(PlayerASM_ConditionMask *param_1)
 
 // 140236850  PlayerASM_SetConditionMask<20>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<20>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<20>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1627,7 +1633,7 @@ void __cdecl PlayerASM_SetConditionMask<20>(PlayerASM_ConditionMask *param_1)
 
 // 140236870  PlayerASM_SetConditionMask<21>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<21>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<21>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1636,7 +1642,7 @@ void __cdecl PlayerASM_SetConditionMask<21>(PlayerASM_ConditionMask *param_1)
 
 // 140236880  PlayerASM_SetConditionMask<22>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<22>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<22>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1645,7 +1651,7 @@ void __cdecl PlayerASM_SetConditionMask<22>(PlayerASM_ConditionMask *param_1)
 
 // 1402368A0  PlayerASM_SetConditionMask<23>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<23>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<23>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1654,7 +1660,7 @@ void __cdecl PlayerASM_SetConditionMask<23>(PlayerASM_ConditionMask *param_1)
 
 // 1402368B0  PlayerASM_SetConditionMask<24>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<24>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<24>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1663,7 +1669,7 @@ void __cdecl PlayerASM_SetConditionMask<24>(PlayerASM_ConditionMask *param_1)
 
 // 1402368D0  PlayerASM_SetConditionMask<25>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<25>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<25>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1672,7 +1678,7 @@ void __cdecl PlayerASM_SetConditionMask<25>(PlayerASM_ConditionMask *param_1)
 
 // 1402368F0  PlayerASM_SetConditionMask<26>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<26>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<26>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1681,7 +1687,7 @@ void __cdecl PlayerASM_SetConditionMask<26>(PlayerASM_ConditionMask *param_1)
 
 // 140236910  PlayerASM_SetConditionMask<27>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<27>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<27>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1690,7 +1696,7 @@ void __cdecl PlayerASM_SetConditionMask<27>(PlayerASM_ConditionMask *param_1)
 
 // 140236920  PlayerASM_SetConditionMask<29>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<29>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<29>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1699,7 +1705,7 @@ void __cdecl PlayerASM_SetConditionMask<29>(PlayerASM_ConditionMask *param_1)
 
 // 140236940  PlayerASM_SetConditionMask<28>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<28>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<28>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1708,7 +1714,7 @@ void __cdecl PlayerASM_SetConditionMask<28>(PlayerASM_ConditionMask *param_1)
 
 // 140236960  PlayerASM_SetConditionMask<30>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<30>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<30>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1717,7 +1723,7 @@ void __cdecl PlayerASM_SetConditionMask<30>(PlayerASM_ConditionMask *param_1)
 
 // 140236980  PlayerASM_SetConditionMask<31>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<31>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<31>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1726,7 +1732,7 @@ void __cdecl PlayerASM_SetConditionMask<31>(PlayerASM_ConditionMask *param_1)
 
 // 140236990  PlayerASM_SetConditionMask<32>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<32>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<32>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1735,7 +1741,7 @@ void __cdecl PlayerASM_SetConditionMask<32>(PlayerASM_ConditionMask *param_1)
 
 // 1402369A0  PlayerASM_SetConditionMask<33>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<33>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<33>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1744,7 +1750,7 @@ void __cdecl PlayerASM_SetConditionMask<33>(PlayerASM_ConditionMask *param_1)
 
 // 1402369B0  PlayerASM_SetConditionMask<34>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<34>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<34>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1753,7 +1759,7 @@ void __cdecl PlayerASM_SetConditionMask<34>(PlayerASM_ConditionMask *param_1)
 
 // 1402369D0  PlayerASM_SetConditionMask<35>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<35>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<35>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1762,7 +1768,7 @@ void __cdecl PlayerASM_SetConditionMask<35>(PlayerASM_ConditionMask *param_1)
 
 // 1402369E0  PlayerASM_SetConditionMask<36>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<36>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<36>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1771,7 +1777,7 @@ void __cdecl PlayerASM_SetConditionMask<36>(PlayerASM_ConditionMask *param_1)
 
 // 140236A00  PlayerASM_SetConditionMask<37>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<37>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<37>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1780,7 +1786,7 @@ void __cdecl PlayerASM_SetConditionMask<37>(PlayerASM_ConditionMask *param_1)
 
 // 140236A10  PlayerASM_SetConditionMask<38>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<38>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<38>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1789,7 +1795,7 @@ void __cdecl PlayerASM_SetConditionMask<38>(PlayerASM_ConditionMask *param_1)
 
 // 140236A30  PlayerASM_SetConditionMask<47>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<47>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<47>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1798,7 +1804,7 @@ void __cdecl PlayerASM_SetConditionMask<47>(PlayerASM_ConditionMask *param_1)
 
 // 140236A40  PlayerASM_SetConditionMask<46>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<46>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<46>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1807,7 +1813,7 @@ void __cdecl PlayerASM_SetConditionMask<46>(PlayerASM_ConditionMask *param_1)
 
 // 140236A50  PlayerASM_SetConditionMask<48>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<48>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<48>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1816,7 +1822,7 @@ void __cdecl PlayerASM_SetConditionMask<48>(PlayerASM_ConditionMask *param_1)
 
 // 140236A70  PlayerASM_SetConditionMask<49>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<49>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<49>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1825,7 +1831,7 @@ void __cdecl PlayerASM_SetConditionMask<49>(PlayerASM_ConditionMask *param_1)
 
 // 140236A90  PlayerASM_SetConditionMask<50>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<50>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<50>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1834,7 +1840,7 @@ void __cdecl PlayerASM_SetConditionMask<50>(PlayerASM_ConditionMask *param_1)
 
 // 140236AA0  PlayerASM_SetConditionMask<51>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<51>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<51>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1843,7 +1849,7 @@ void __cdecl PlayerASM_SetConditionMask<51>(PlayerASM_ConditionMask *param_1)
 
 // 140236AC0  PlayerASM_SetConditionMask<53>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<53>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<53>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1852,7 +1858,7 @@ void __cdecl PlayerASM_SetConditionMask<53>(PlayerASM_ConditionMask *param_1)
 
 // 140236AE0  PlayerASM_SetConditionMask<54>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<54>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<54>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1861,7 +1867,7 @@ void __cdecl PlayerASM_SetConditionMask<54>(PlayerASM_ConditionMask *param_1)
 
 // 140236B00  PlayerASM_SetConditionMask<55>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<55>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<55>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1870,7 +1876,7 @@ void __cdecl PlayerASM_SetConditionMask<55>(PlayerASM_ConditionMask *param_1)
 
 // 140236B10  PlayerASM_SetConditionMask<56>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<56>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<56>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1879,7 +1885,7 @@ void __cdecl PlayerASM_SetConditionMask<56>(PlayerASM_ConditionMask *param_1)
 
 // 140236B30  PlayerASM_SetConditionMask<57>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<57>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<57>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1888,7 +1894,7 @@ void __cdecl PlayerASM_SetConditionMask<57>(PlayerASM_ConditionMask *param_1)
 
 // 140236FD0  PlayerASM_SetConditionMask<10>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<10>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<10>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1897,7 +1903,7 @@ void __cdecl PlayerASM_SetConditionMask<10>(PlayerASM_ConditionMask *param_1)
 
 // 140237070  PlayerASM_SetConditionMask<58>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<58>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<58>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1906,7 +1912,7 @@ void __cdecl PlayerASM_SetConditionMask<58>(PlayerASM_ConditionMask *param_1)
 
 // 140237090  PlayerASM_SetConditionMask<59>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<59>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<59>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1915,7 +1921,7 @@ void __cdecl PlayerASM_SetConditionMask<59>(PlayerASM_ConditionMask *param_1)
 
 // 1402370F0  PlayerASM_SetConditionMask<60>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<60>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<60>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1924,7 +1930,7 @@ void __cdecl PlayerASM_SetConditionMask<60>(PlayerASM_ConditionMask *param_1)
 
 // 140237100  PlayerASM_SetConditionMask<61>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<61>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<61>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1933,7 +1939,7 @@ void __cdecl PlayerASM_SetConditionMask<61>(PlayerASM_ConditionMask *param_1)
 
 // 140237130  PlayerASM_SetConditionMask<62>  (bgame/asm/bg_player_asm_builtin.h:395)
 
-void __cdecl PlayerASM_SetConditionMask<62>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetConditionMask<62>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1942,7 +1948,7 @@ void __cdecl PlayerASM_SetConditionMask<62>(PlayerASM_ConditionMask *param_1)
 
 // 140236B40  PlayerASM_SetEventMask<0>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<0>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<0>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1951,7 +1957,7 @@ void __cdecl PlayerASM_SetEventMask<0>(PlayerASM_ConditionMask *param_1)
 
 // 140236B50  PlayerASM_SetEventMask<1>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<1>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<1>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1960,7 +1966,7 @@ void __cdecl PlayerASM_SetEventMask<1>(PlayerASM_ConditionMask *param_1)
 
 // 140236B60  PlayerASM_SetEventMask<2>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<2>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<2>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1969,7 +1975,7 @@ void __cdecl PlayerASM_SetEventMask<2>(PlayerASM_ConditionMask *param_1)
 
 // 140236B70  PlayerASM_SetEventMask<40>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<40>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<40>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1978,7 +1984,7 @@ void __cdecl PlayerASM_SetEventMask<40>(PlayerASM_ConditionMask *param_1)
 
 // 140236B80  PlayerASM_SetEventMask<4>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<4>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<4>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1987,7 +1993,7 @@ void __cdecl PlayerASM_SetEventMask<4>(PlayerASM_ConditionMask *param_1)
 
 // 140236B90  PlayerASM_SetEventMask<39>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<39>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<39>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -1996,7 +2002,7 @@ void __cdecl PlayerASM_SetEventMask<39>(PlayerASM_ConditionMask *param_1)
 
 // 140236BA0  PlayerASM_SetEventMask<5>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<5>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<5>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2005,7 +2011,7 @@ void __cdecl PlayerASM_SetEventMask<5>(PlayerASM_ConditionMask *param_1)
 
 // 140236BB0  PlayerASM_SetEventMask<6>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<6>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<6>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2014,7 +2020,7 @@ void __cdecl PlayerASM_SetEventMask<6>(PlayerASM_ConditionMask *param_1)
 
 // 140236BC0  PlayerASM_SetEventMask<7>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<7>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<7>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2023,7 +2029,7 @@ void __cdecl PlayerASM_SetEventMask<7>(PlayerASM_ConditionMask *param_1)
 
 // 140236BD0  PlayerASM_SetEventMask<8>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<8>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<8>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2032,7 +2038,7 @@ void __cdecl PlayerASM_SetEventMask<8>(PlayerASM_ConditionMask *param_1)
 
 // 140236BE0  PlayerASM_SetEventMask<9>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<9>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<9>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2041,7 +2047,7 @@ void __cdecl PlayerASM_SetEventMask<9>(PlayerASM_ConditionMask *param_1)
 
 // 140236BF0  PlayerASM_SetEventMask<10>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<10>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<10>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2050,7 +2056,7 @@ void __cdecl PlayerASM_SetEventMask<10>(PlayerASM_ConditionMask *param_1)
 
 // 140236C00  PlayerASM_SetEventMask<11>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<11>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<11>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2059,7 +2065,7 @@ void __cdecl PlayerASM_SetEventMask<11>(PlayerASM_ConditionMask *param_1)
 
 // 140236C10  PlayerASM_SetEventMask<12>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<12>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<12>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2068,7 +2074,7 @@ void __cdecl PlayerASM_SetEventMask<12>(PlayerASM_ConditionMask *param_1)
 
 // 140236C20  PlayerASM_SetEventMask<13>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<13>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<13>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2077,7 +2083,7 @@ void __cdecl PlayerASM_SetEventMask<13>(PlayerASM_ConditionMask *param_1)
 
 // 140236C30  PlayerASM_SetEventMask<14>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<14>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<14>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2086,7 +2092,7 @@ void __cdecl PlayerASM_SetEventMask<14>(PlayerASM_ConditionMask *param_1)
 
 // 140236C40  PlayerASM_SetEventMask<15>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<15>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<15>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2095,7 +2101,7 @@ void __cdecl PlayerASM_SetEventMask<15>(PlayerASM_ConditionMask *param_1)
 
 // 140236C50  PlayerASM_SetEventMask<16>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<16>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<16>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2104,7 +2110,7 @@ void __cdecl PlayerASM_SetEventMask<16>(PlayerASM_ConditionMask *param_1)
 
 // 140236C60  PlayerASM_SetEventMask<17>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<17>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<17>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2113,7 +2119,7 @@ void __cdecl PlayerASM_SetEventMask<17>(PlayerASM_ConditionMask *param_1)
 
 // 140236C70  PlayerASM_SetEventMask<18>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<18>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<18>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2122,7 +2128,7 @@ void __cdecl PlayerASM_SetEventMask<18>(PlayerASM_ConditionMask *param_1)
 
 // 140236C80  PlayerASM_SetEventMask<19>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<19>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<19>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2131,7 +2137,7 @@ void __cdecl PlayerASM_SetEventMask<19>(PlayerASM_ConditionMask *param_1)
 
 // 140236C90  PlayerASM_SetEventMask<20>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<20>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<20>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2140,7 +2146,7 @@ void __cdecl PlayerASM_SetEventMask<20>(PlayerASM_ConditionMask *param_1)
 
 // 140236CA0  PlayerASM_SetEventMask<21>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<21>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<21>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2149,7 +2155,7 @@ void __cdecl PlayerASM_SetEventMask<21>(PlayerASM_ConditionMask *param_1)
 
 // 140236CB0  PlayerASM_SetEventMask<22>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<22>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<22>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2158,7 +2164,7 @@ void __cdecl PlayerASM_SetEventMask<22>(PlayerASM_ConditionMask *param_1)
 
 // 140236CC0  PlayerASM_SetEventMask<23>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<23>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<23>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2167,7 +2173,7 @@ void __cdecl PlayerASM_SetEventMask<23>(PlayerASM_ConditionMask *param_1)
 
 // 140236CD0  PlayerASM_SetEventMask<24>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<24>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<24>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2176,7 +2182,7 @@ void __cdecl PlayerASM_SetEventMask<24>(PlayerASM_ConditionMask *param_1)
 
 // 140236CE0  PlayerASM_SetEventMask<25>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<25>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<25>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2185,7 +2191,7 @@ void __cdecl PlayerASM_SetEventMask<25>(PlayerASM_ConditionMask *param_1)
 
 // 140236CF0  PlayerASM_SetEventMask<26>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<26>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<26>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2194,7 +2200,7 @@ void __cdecl PlayerASM_SetEventMask<26>(PlayerASM_ConditionMask *param_1)
 
 // 140236D00  PlayerASM_SetEventMask<27>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<27>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<27>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2203,7 +2209,7 @@ void __cdecl PlayerASM_SetEventMask<27>(PlayerASM_ConditionMask *param_1)
 
 // 140236D10  PlayerASM_SetEventMask<28>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<28>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<28>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2212,7 +2218,7 @@ void __cdecl PlayerASM_SetEventMask<28>(PlayerASM_ConditionMask *param_1)
 
 // 140236D20  PlayerASM_SetEventMask<29>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<29>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<29>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2221,7 +2227,7 @@ void __cdecl PlayerASM_SetEventMask<29>(PlayerASM_ConditionMask *param_1)
 
 // 140236D30  PlayerASM_SetEventMask<30>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<30>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<30>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2230,7 +2236,7 @@ void __cdecl PlayerASM_SetEventMask<30>(PlayerASM_ConditionMask *param_1)
 
 // 140236D40  PlayerASM_SetEventMask<31>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<31>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<31>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2239,7 +2245,7 @@ void __cdecl PlayerASM_SetEventMask<31>(PlayerASM_ConditionMask *param_1)
 
 // 140236D50  PlayerASM_SetEventMask<32>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<32>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<32>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2248,7 +2254,7 @@ void __cdecl PlayerASM_SetEventMask<32>(PlayerASM_ConditionMask *param_1)
 
 // 140236D60  PlayerASM_SetEventMask<33>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<33>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<33>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2257,7 +2263,7 @@ void __cdecl PlayerASM_SetEventMask<33>(PlayerASM_ConditionMask *param_1)
 
 // 140236D70  PlayerASM_SetEventMask<34>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<34>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<34>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2266,7 +2272,7 @@ void __cdecl PlayerASM_SetEventMask<34>(PlayerASM_ConditionMask *param_1)
 
 // 140236D80  PlayerASM_SetEventMask<35>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<35>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<35>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2275,7 +2281,7 @@ void __cdecl PlayerASM_SetEventMask<35>(PlayerASM_ConditionMask *param_1)
 
 // 140236D90  PlayerASM_SetEventMask<36>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<36>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<36>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2284,7 +2290,7 @@ void __cdecl PlayerASM_SetEventMask<36>(PlayerASM_ConditionMask *param_1)
 
 // 140236DA0  PlayerASM_SetEventMask<37>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<37>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<37>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2293,7 +2299,7 @@ void __cdecl PlayerASM_SetEventMask<37>(PlayerASM_ConditionMask *param_1)
 
 // 140236DB0  PlayerASM_SetEventMask<41>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<41>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<41>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2302,7 +2308,7 @@ void __cdecl PlayerASM_SetEventMask<41>(PlayerASM_ConditionMask *param_1)
 
 // 140236DC0  PlayerASM_SetEventMask<42>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<42>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<42>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2311,7 +2317,7 @@ void __cdecl PlayerASM_SetEventMask<42>(PlayerASM_ConditionMask *param_1)
 
 // 140236DD0  PlayerASM_SetEventMask<43>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<43>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<43>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2320,7 +2326,7 @@ void __cdecl PlayerASM_SetEventMask<43>(PlayerASM_ConditionMask *param_1)
 
 // 140236DE0  PlayerASM_SetEventMask<44>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<44>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<44>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2329,7 +2335,7 @@ void __cdecl PlayerASM_SetEventMask<44>(PlayerASM_ConditionMask *param_1)
 
 // 140236DF0  PlayerASM_SetEventMask<45>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<45>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<45>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2338,7 +2344,7 @@ void __cdecl PlayerASM_SetEventMask<45>(PlayerASM_ConditionMask *param_1)
 
 // 140236E00  PlayerASM_SetEventMask<46>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<46>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<46>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2347,7 +2353,7 @@ void __cdecl PlayerASM_SetEventMask<46>(PlayerASM_ConditionMask *param_1)
 
 // 140236E10  PlayerASM_SetEventMask<47>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<47>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<47>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2356,7 +2362,7 @@ void __cdecl PlayerASM_SetEventMask<47>(PlayerASM_ConditionMask *param_1)
 
 // 140236E20  PlayerASM_SetEventMask<56>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<56>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<56>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2365,7 +2371,7 @@ void __cdecl PlayerASM_SetEventMask<56>(PlayerASM_ConditionMask *param_1)
 
 // 140236E30  PlayerASM_SetEventMask<57>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<57>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<57>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2374,7 +2380,7 @@ void __cdecl PlayerASM_SetEventMask<57>(PlayerASM_ConditionMask *param_1)
 
 // 140236E40  PlayerASM_SetEventMask<58>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<58>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<58>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2383,7 +2389,7 @@ void __cdecl PlayerASM_SetEventMask<58>(PlayerASM_ConditionMask *param_1)
 
 // 140236E50  PlayerASM_SetEventMask<59>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<59>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<59>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2392,7 +2398,7 @@ void __cdecl PlayerASM_SetEventMask<59>(PlayerASM_ConditionMask *param_1)
 
 // 140236E60  PlayerASM_SetEventMask<60>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<60>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<60>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2401,7 +2407,7 @@ void __cdecl PlayerASM_SetEventMask<60>(PlayerASM_ConditionMask *param_1)
 
 // 140236E70  PlayerASM_SetEventMask<61>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<61>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<61>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2410,7 +2416,7 @@ void __cdecl PlayerASM_SetEventMask<61>(PlayerASM_ConditionMask *param_1)
 
 // 140236E80  PlayerASM_SetEventMask<62>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<62>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<62>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2419,7 +2425,7 @@ void __cdecl PlayerASM_SetEventMask<62>(PlayerASM_ConditionMask *param_1)
 
 // 140236E90  PlayerASM_SetEventMask<63>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<63>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<63>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2428,7 +2434,7 @@ void __cdecl PlayerASM_SetEventMask<63>(PlayerASM_ConditionMask *param_1)
 
 // 140236EA0  PlayerASM_SetEventMask<64>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<64>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<64>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2437,7 +2443,7 @@ void __cdecl PlayerASM_SetEventMask<64>(PlayerASM_ConditionMask *param_1)
 
 // 140236EB0  PlayerASM_SetEventMask<65>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<65>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<65>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2446,7 +2452,7 @@ void __cdecl PlayerASM_SetEventMask<65>(PlayerASM_ConditionMask *param_1)
 
 // 140236EC0  PlayerASM_SetEventMask<66>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<66>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<66>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2455,7 +2461,7 @@ void __cdecl PlayerASM_SetEventMask<66>(PlayerASM_ConditionMask *param_1)
 
 // 140236ED0  PlayerASM_SetEventMask<67>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<67>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<67>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2464,7 +2470,7 @@ void __cdecl PlayerASM_SetEventMask<67>(PlayerASM_ConditionMask *param_1)
 
 // 140236EE0  PlayerASM_SetEventMask<68>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<68>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<68>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2473,7 +2479,7 @@ void __cdecl PlayerASM_SetEventMask<68>(PlayerASM_ConditionMask *param_1)
 
 // 140236EF0  PlayerASM_SetEventMask<69>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<69>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<69>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2482,7 +2488,7 @@ void __cdecl PlayerASM_SetEventMask<69>(PlayerASM_ConditionMask *param_1)
 
 // 140236F30  PlayerASM_SetEventMask<54>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<54>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<54>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2491,7 +2497,7 @@ void __cdecl PlayerASM_SetEventMask<54>(PlayerASM_ConditionMask *param_1)
 
 // 140236F40  PlayerASM_SetEventMask<55>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<55>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<55>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2500,7 +2506,7 @@ void __cdecl PlayerASM_SetEventMask<55>(PlayerASM_ConditionMask *param_1)
 
 // 140236F50  PlayerASM_SetEventMask<70>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<70>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<70>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2509,7 +2515,7 @@ void __cdecl PlayerASM_SetEventMask<70>(PlayerASM_ConditionMask *param_1)
 
 // 140236F60  PlayerASM_SetEventMask<48>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<48>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<48>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2518,7 +2524,7 @@ void __cdecl PlayerASM_SetEventMask<48>(PlayerASM_ConditionMask *param_1)
 
 // 140236F70  PlayerASM_SetEventMask<49>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<49>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<49>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2527,7 +2533,7 @@ void __cdecl PlayerASM_SetEventMask<49>(PlayerASM_ConditionMask *param_1)
 
 // 140236F80  PlayerASM_SetEventMask<50>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<50>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<50>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2536,7 +2542,7 @@ void __cdecl PlayerASM_SetEventMask<50>(PlayerASM_ConditionMask *param_1)
 
 // 140236F90  PlayerASM_SetEventMask<51>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<51>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<51>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2545,7 +2551,7 @@ void __cdecl PlayerASM_SetEventMask<51>(PlayerASM_ConditionMask *param_1)
 
 // 140236FA0  PlayerASM_SetEventMask<52>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<52>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<52>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2554,7 +2560,7 @@ void __cdecl PlayerASM_SetEventMask<52>(PlayerASM_ConditionMask *param_1)
 
 // 140236FB0  PlayerASM_SetEventMask<53>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<53>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<53>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2563,7 +2569,7 @@ void __cdecl PlayerASM_SetEventMask<53>(PlayerASM_ConditionMask *param_1)
 
 // 140236FE0  PlayerASM_SetEventMask<71>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<71>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<71>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2572,7 +2578,7 @@ void __cdecl PlayerASM_SetEventMask<71>(PlayerASM_ConditionMask *param_1)
 
 // 140236FF0  PlayerASM_SetEventMask<78>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<78>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<78>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2581,7 +2587,7 @@ void __cdecl PlayerASM_SetEventMask<78>(PlayerASM_ConditionMask *param_1)
 
 // 140237000  PlayerASM_SetEventMask<79>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<79>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<79>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2590,7 +2596,7 @@ void __cdecl PlayerASM_SetEventMask<79>(PlayerASM_ConditionMask *param_1)
 
 // 140237010  PlayerASM_SetEventMask<80>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<80>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<80>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2599,7 +2605,7 @@ void __cdecl PlayerASM_SetEventMask<80>(PlayerASM_ConditionMask *param_1)
 
 // 140237020  PlayerASM_SetEventMask<81>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<81>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<81>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2608,7 +2614,7 @@ void __cdecl PlayerASM_SetEventMask<81>(PlayerASM_ConditionMask *param_1)
 
 // 140237030  PlayerASM_SetEventMask<82>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<82>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<82>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2617,7 +2623,7 @@ void __cdecl PlayerASM_SetEventMask<82>(PlayerASM_ConditionMask *param_1)
 
 // 140237040  PlayerASM_SetEventMask<83>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<83>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<83>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2626,7 +2632,7 @@ void __cdecl PlayerASM_SetEventMask<83>(PlayerASM_ConditionMask *param_1)
 
 // 140237050  PlayerASM_SetEventMask<84>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<84>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<84>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2635,7 +2641,7 @@ void __cdecl PlayerASM_SetEventMask<84>(PlayerASM_ConditionMask *param_1)
 
 // 1402370A0  PlayerASM_SetEventMask<85>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<85>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<85>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2644,7 +2650,7 @@ void __cdecl PlayerASM_SetEventMask<85>(PlayerASM_ConditionMask *param_1)
 
 // 1402370B0  PlayerASM_SetEventMask<86>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<86>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<86>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2653,7 +2659,7 @@ void __cdecl PlayerASM_SetEventMask<86>(PlayerASM_ConditionMask *param_1)
 
 // 1402370C0  PlayerASM_SetEventMask<87>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<87>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<87>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2662,7 +2668,7 @@ void __cdecl PlayerASM_SetEventMask<87>(PlayerASM_ConditionMask *param_1)
 
 // 1402370D0  PlayerASM_SetEventMask<88>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<88>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<88>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2671,7 +2677,7 @@ void __cdecl PlayerASM_SetEventMask<88>(PlayerASM_ConditionMask *param_1)
 
 // 1402370E0  PlayerASM_SetEventMask<89>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<89>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<89>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2680,7 +2686,7 @@ void __cdecl PlayerASM_SetEventMask<89>(PlayerASM_ConditionMask *param_1)
 
 // 140237110  PlayerASM_SetEventMask<90>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<90>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<90>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2689,7 +2695,7 @@ void __cdecl PlayerASM_SetEventMask<90>(PlayerASM_ConditionMask *param_1)
 
 // 140237140  PlayerASM_SetEventMask<91>  (bgame/asm/bg_player_asm_builtin.h:407)
 
-void __cdecl PlayerASM_SetEventMask<91>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetEventMask<91>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2718,68 +2724,69 @@ void __cdecl PlayerASM_SetEventMask<91>(PlayerASM_ConditionMask *param_1)
 
 void __cdecl
 BG_PlayerASM_GraftAddons
-          (DObj *param_1,uint param_2,uint param_3,float param_4,scr_string_t param_5,uint param_6,
-          XAnimCurveID param_7,XModelNameMap *param_8)
+          (DObj *obj,uint animsetIndex,uint stateIndex,float blendTime,scr_string_t notifyName,
+          uint notifyType,XAnimCurveID curveID,XModelNameMap *modelNameMap)
 
 {
-  scr_string_t sVar1;
-  AnimsetAlias *pAVar2;
-  bool bVar3;
-  Animset *pAVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  scr_string_t stateName;
+  AnimsetAlias *pAVar1;
+  bool bVar2;
+  Animset *pAVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  ulonglong uVar8;
+  uint uVar9;
   uint local_res10 [2];
   AnimsetState *local_58 [4];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x19c,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
   local_58[0] = (AnimsetState *)0x0;
-  if (param_2 < 4) {
-    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-    if (pAVar4 != (Animset *)0x0) {
-      if (pAVar4->numStates <= param_3) {
+  if (animsetIndex < 4) {
+    pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (pAVar3 != (Animset *)0x0) {
+      if (pAVar3->numStates <= stateIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0xa2c,ASSERT_TYPE_ASSERT,
                            "(unsigned)( stateIndex ) < (unsigned)( animset->numStates )",
                            "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
       }
-      uVar6 = 0;
-      uVar8 = pAVar4->states[(int)param_3].numAnimAliases;
-      if (uVar8 != 0) {
-        pAVar2 = pAVar4->states[(int)param_3].animAliases;
-        uVar7 = 0;
+      uVar5 = 0;
+      uVar7 = pAVar3->states[(int)stateIndex].numAnimAliases;
+      if (uVar7 != 0) {
+        pAVar1 = pAVar3->states[(int)stateIndex].animAliases;
+        uVar6 = 0;
         while( true ) {
-          uVar10 = pAVar2[uVar6].numAnims + uVar7;
-          if (uVar7 < uVar10) break;
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-          uVar7 = uVar10;
-          if (uVar8 <= uVar5) {
+          uVar9 = pAVar1[uVar5].numAnims + uVar6;
+          if (uVar6 < uVar9) break;
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+          uVar6 = uVar9;
+          if (uVar7 <= uVar4) {
             return;
           }
         }
-        uVar9 = 0;
-        if (pAVar2[uVar6].numAddons != 0) {
+        uVar8 = 0;
+        if (pAVar1[uVar5].numAddons != 0) {
           do {
             local_58[0] = (AnimsetState *)0x0;
-            sVar1 = pAVar2[uVar6].addons[uVar9];
-            pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-            bVar3 = BG_Animset_GetStateInfoByName(pAVar4,sVar1,local_58,(int *)local_res10);
-            if (bVar3) {
+            stateName = pAVar1[uVar5].addons[uVar8];
+            pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+            bVar2 = BG_Animset_GetStateInfoByName(pAVar3,stateName,local_58,(int *)local_res10);
+            if (bVar2) {
               BG_PlayerASM_GraftTrees
-                        (param_1,param_2,local_res10[0],param_4,param_5,param_6,param_7,param_8);
+                        (obj,animsetIndex,local_res10[0],blendTime,notifyName,notifyType,curveID,
+                         modelNameMap);
             }
-            uVar8 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar8;
-          } while (uVar8 < pAVar2[uVar6].numAddons);
+            uVar7 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar7;
+          } while (uVar7 < pAVar1[uVar5].numAddons);
         }
       }
     }
@@ -2796,7 +2803,7 @@ BG_PlayerASM_GraftAddons
 
 // 140236F00  PlayerASM_SetNotetrackEventMask<1>  (bgame/asm/bg_player_asm_builtin.h:419)
 
-void __cdecl PlayerASM_SetNotetrackEventMask<1>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetNotetrackEventMask<1>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2805,7 +2812,7 @@ void __cdecl PlayerASM_SetNotetrackEventMask<1>(PlayerASM_ConditionMask *param_1
 
 // 140236F20  PlayerASM_SetIgnoreConditionMask<1>  (bgame/asm/bg_player_asm_builtin.h:430)
 
-void __cdecl PlayerASM_SetIgnoreConditionMask<1>(PlayerASM_ConditionMask *param_1)
+void __cdecl PlayerASM_SetIgnoreConditionMask<1>(PlayerASM_ConditionMask *conditionMask)
 
 {
   return;
@@ -2835,43 +2842,44 @@ void __cdecl PlayerASM_SetIgnoreConditionMask<1>(PlayerASM_ConditionMask *param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl BG_PlayerASM_IsForceUpdate(entityState_t *param_1,characterInfo_t *param_2)
+bool __cdecl BG_PlayerASM_IsForceUpdate(entityState_t *es,characterInfo_t *ci)
 
 {
   bool bVar1;
-  uint uVar2;
-  scr_string_t sVar3;
-  uint uVar4;
-  BgStatic *pBVar5;
-  DObj *pDVar6;
-  XAnimTree *pXVar7;
-  float fVar8;
+  uint animsetIndex;
+  scr_string_t sVar2;
+  uint uVar3;
+  BgStatic *bgStatic;
+  DObj *obj;
+  XAnimTree *tree;
+  float fVar4;
   
-  pBVar5 = BgStatic::GetActiveStatics();
-  if (pBVar5 == (BgStatic *)0x0) {
+  bgStatic = BgStatic::GetActiveStatics();
+  if (bgStatic == (BgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x1be,ASSERT_TYPE_ASSERT,"(bgameStatic)","%s");
   }
-  if ((param_2->playerASMLocomotion).forceUpdate != false) {
+  if ((ci->playerASMLocomotion).forceUpdate != false) {
     return true;
   }
-  pDVar6 = BG_GetDObj(pBVar5,(int)param_1->number);
-  if (pDVar6 == (DObj *)0x0) {
+  obj = BG_GetDObj(bgStatic,(int)es->number);
+  if (obj == (DObj *)0x0) {
     return false;
   }
-  pXVar7 = DObjGetTree(pDVar6);
-  if (pXVar7 != (XAnimTree *)0x0) {
-    uVar2 = BG_PlayerASM_GetAnimset(param_1);
-    if ((pXVar7->children == 0) ||
-       (fVar8 = XAnimGetWeight(pXVar7,0,XANIM_SUBTREE_DEFAULT,0), fVar8 == 0.0)) {
+  tree = DObjGetTree(obj);
+  if (tree != (XAnimTree *)0x0) {
+    animsetIndex = BG_PlayerASM_GetAnimset(es);
+    if ((tree->children == 0) ||
+       (fVar4 = XAnimGetWeight(tree,0,XANIM_SUBTREE_DEFAULT,0), fVar4 == 0.0)) {
       bVar1 = true;
     }
     else {
       bVar1 = false;
     }
-    sVar3 = BG_PlayerASM_GetAnimsetNameByIndex(uVar2);
-    if (((sVar3 == 0) || (!bVar1)) && (uVar4 = BG_PlayerASM_GetAnimset(param_2), uVar4 == uVar2)) {
+    sVar2 = BG_PlayerASM_GetAnimsetNameByIndex(animsetIndex);
+    if (((sVar2 == 0) || (!bVar1)) && (uVar3 = BG_PlayerASM_GetAnimset(ci), uVar3 == animsetIndex))
+    {
       return false;
     }
     return true;
@@ -2887,93 +2895,95 @@ bool __cdecl BG_PlayerASM_IsForceUpdate(entityState_t *param_1,characterInfo_t *
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-BG_PlayerASM_FindParentKnob(XAnimTree *param_1,uint *param_2,XAnimSubTreeID *param_3,uint *param_4)
+BG_PlayerASM_FindParentKnob
+          (XAnimTree *tree,uint *inOutGraftAnimIndex,XAnimSubTreeID *inOutSubTreeID,
+          uint *inOutAnimIndex)
 
 {
-  uint uVar1;
-  bool bVar2;
-  ushort uVar3;
-  ushort uVar4;
-  uint uVar5;
-  XAnimInfo *pXVar6;
-  XAnimInfo *pXVar7;
-  ushort uVar8;
-  float fVar9;
+  uint animIndex;
+  bool bVar1;
+  ushort infoIndex;
+  ushort uVar2;
+  uint uVar3;
+  XAnimInfo *pXVar4;
+  XAnimInfo *pXVar5;
+  ushort infoIndex_00;
+  float fVar6;
   
-  if (param_3 == (XAnimSubTreeID *)0x0) {
+  if (inOutSubTreeID == (XAnimSubTreeID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x208,ASSERT_TYPE_ASSERT,"(inOutSubTreeID)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (inOutAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x209,ASSERT_TYPE_ASSERT,"(inOutAnimIndex)","%s");
   }
-  uVar5 = *param_4;
-  uVar1 = *param_2;
-  if (param_1 == (XAnimTree *)0x0) {
+  uVar3 = *inOutAnimIndex;
+  animIndex = *inOutGraftAnimIndex;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x324,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims != (XAnim_s *)0x0) {
-    if ((uVar1 != 0) && (*param_3 == XANIM_SUBTREE_DEFAULT)) {
+  if (tree->anims != (XAnim_s *)0x0) {
+    if ((animIndex != 0) && (*inOutSubTreeID == XANIM_SUBTREE_DEFAULT)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x326,
                          ASSERT_TYPE_ASSERT,
                          "(!graftAnimIndex || subTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)",
                          "%s\n\tInvalid subTreeID.");
     }
-    if (param_1->anims->size <= uVar1) {
+    if (tree->anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x327,
                          ASSERT_TYPE_ASSERT,"( graftAnimIndex ) < ( tree->anims->size )",
                          "%s < %s\n\t%i, %i");
     }
-    if (uVar1 != 0) {
-      bVar2 = XAnimIsGraftNode(param_1->anims,uVar1);
-      if (!bVar2) {
+    if (animIndex != 0) {
+      bVar1 = XAnimIsGraftNode(tree->anims,animIndex);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x328,
                            ASSERT_TYPE_ASSERT,
                            "(!graftAnimIndex || XAnimIsGraftNode( tree->anims, graftAnimIndex ))",
                            "%s\n\tInvalid graft node");
       }
-      if (uVar5 == 0) {
+      if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x329,
                            ASSERT_TYPE_ASSERT,"(!graftAnimIndex || animIndex != 0)",
                            "%s\n\tCannot use anim index 0 (root) from grafted subtree.");
       }
     }
-    uVar3 = XAnimGetInfoIndex(param_1,*param_2,*param_3,*param_4);
-    if (uVar3 != 0) {
-      pXVar6 = GetAnimInfo(uVar3);
-      if (pXVar6->parent != 0) {
-        fVar9 = 0.0;
-        uVar4 = pXVar6->parent;
+    infoIndex = XAnimGetInfoIndex(tree,*inOutGraftAnimIndex,*inOutSubTreeID,*inOutAnimIndex);
+    if (infoIndex != 0) {
+      pXVar4 = GetAnimInfo(infoIndex);
+      if (pXVar4->parent != 0) {
+        fVar6 = 0.0;
+        uVar2 = pXVar4->parent;
         do {
-          uVar8 = uVar4;
-          pXVar6 = GetAnimInfo(uVar8);
-          uVar4 = XAnimGetNumChildInfos(param_1,pXVar6);
-          if (1 < uVar4) {
-            uVar4 = pXVar6->children;
-            while (uVar4 != 0) {
-              pXVar7 = GetAnimInfo(uVar4);
-              if ((fVar9 < (pXVar7->state).goalWeight) && (uVar4 != uVar3)) {
+          infoIndex_00 = uVar2;
+          pXVar4 = GetAnimInfo(infoIndex_00);
+          uVar2 = XAnimGetNumChildInfos(tree,pXVar4);
+          if (1 < uVar2) {
+            uVar2 = pXVar4->children;
+            while (uVar2 != 0) {
+              pXVar5 = GetAnimInfo(uVar2);
+              if ((fVar6 < (pXVar5->state).goalWeight) && (uVar2 != infoIndex)) {
                 return;
               }
-              uVar4 = pXVar7->next;
+              uVar2 = pXVar5->next;
             }
           }
-          *param_4 = (uint)pXVar6->animIndex;
-          *param_3 = pXVar6->subTreeID;
-          uVar5 = XAnimGetGraftAnimIndex(uVar8);
-          *param_2 = uVar5;
-          uVar4 = pXVar6->parent;
-          uVar3 = uVar8;
-        } while (pXVar6->parent != 0);
+          *inOutAnimIndex = (uint)pXVar4->animIndex;
+          *inOutSubTreeID = pXVar4->subTreeID;
+          uVar3 = XAnimGetGraftAnimIndex(infoIndex_00);
+          *inOutGraftAnimIndex = uVar3;
+          uVar2 = pXVar4->parent;
+          infoIndex = infoIndex_00;
+        } while (pXVar4->parent != 0);
       }
     }
     return;
@@ -3011,30 +3021,30 @@ BG_PlayerASM_FindParentKnob(XAnimTree *param_1,uint *param_2,XAnimSubTreeID *par
 
 void __cdecl
 BG_PlayerASM_ApplyAliasAddonAnims
-          (characterInfo_t *param_1,DObj *param_2,XAnimTree *param_3,PlayerASM_AnimSlot param_4,
-          uint param_5,AnimsetAlias *param_6,PlayerASM_AnimOverrides *param_7,AnimsetAlias *param_8,
-          bool param_9,XModelNameMap *param_10,uint param_11)
+          (characterInfo_t *ci,DObj *obj,XAnimTree *tree,PlayerASM_AnimSlot slot,uint animsetIndex,
+          AnimsetAlias *pAlias,PlayerASM_AnimOverrides *animOverrides,AnimsetAlias *newAnimAlias,
+          bool clear,XModelNameMap *modelNameMap,uint flags)
 
 {
-  scr_string_t sVar1;
-  PlayerAnimsetAlias *pPVar2;
-  PlayerAnimsetAddonEntry *pPVar3;
-  undefined1 auVar4 [16];
-  AnimsetAlias *pAVar5;
-  PlayerASM_AnimOverrides *pPVar6;
-  int iVar7;
-  bool bVar8;
-  uint uVar9;
-  BgStatic *pBVar10;
-  Animset *pAVar11;
-  XAnim_s *pXVar12;
-  PlayerASM_AnimOverrideEntry *pPVar13;
-  ulonglong uVar14;
-  PlayerAnimsetAddonEntry *pPVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
-  undefined1 auVar18 [64];
-  float fVar19;
+  scr_string_t stateName;
+  PlayerAnimsetAlias *pPVar1;
+  PlayerAnimsetAddonEntry *pPVar2;
+  undefined1 auVar3 [16];
+  AnimsetAlias *pAVar4;
+  PlayerASM_AnimOverrides *animOverride;
+  int stateIndex;
+  bool bVar5;
+  uint uVar6;
+  BgStatic *pBVar7;
+  Animset *pAVar8;
+  XAnim_s *pXVar9;
+  PlayerASM_AnimOverrideEntry *pPVar10;
+  ulonglong uVar11;
+  PlayerAnimsetAddonEntry *pPVar12;
+  float goalTime;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  float rate;
   XAnimSubTreeID local_res10 [4];
   XAnimTree *local_res18;
   XAnimCurveID local_res20 [8];
@@ -3044,29 +3054,29 @@ BG_PlayerASM_ApplyAliasAddonAnims
   AnimsetState *local_88;
   PlayerAnimsetAlias *local_80;
   
-  pAVar5 = param_6;
-  local_res18 = param_3;
-  if (param_1 == (characterInfo_t *)0x0) {
+  pAVar4 = pAlias;
+  local_res18 = tree;
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x25a,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x25b,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x25c,ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_6 == (AnimsetAlias *)0x0) {
+  if (pAlias == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x25d,ASSERT_TYPE_ASSERT,"(pAlias)","%s");
   }
-  if (3 < param_5) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x25e,ASSERT_TYPE_ASSERT,
@@ -3074,90 +3084,90 @@ BG_PlayerASM_ApplyAliasAddonAnims
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (SECONDARY < param_4) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x25f,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  pBVar10 = BgStatic::GetActiveStatics();
-  (**(code **)((longlong)*pBVar10 + 8))(pBVar10);
-  pPVar6 = param_7;
-  if (pAVar5 != (AnimsetAlias *)0x0) {
-    local_80 = (pAVar5->u).m_PlayerAnimsetAlias;
+  pBVar7 = BgStatic::GetActiveStatics();
+  (**(code **)((longlong)*pBVar7 + 8))(pBVar7);
+  animOverride = animOverrides;
+  if (pAVar4 != (AnimsetAlias *)0x0) {
+    local_80 = (pAVar4->u).m_PlayerAnimsetAlias;
     if (local_80 == (PlayerAnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0x26a,ASSERT_TYPE_ASSERT,"(playerAlias)","%s");
     }
-    uVar14 = 0;
+    uVar11 = 0;
     if (local_80->numAliasAddons != 0) {
-      fVar19 = 1.0;
-      auVar18 = ZEXT1264(ZEXT812(0));
+      rate = 1.0;
+      auVar14 = ZEXT1264(ZEXT812(0));
       do {
-        param_6 = (AnimsetAlias *)0x0;
-        pPVar15 = local_80->aliasAddons + uVar14;
-        if (pPVar15->addonType == 0) {
+        pAlias = (AnimsetAlias *)0x0;
+        pPVar12 = local_80->aliasAddons + uVar11;
+        if (pPVar12->addonType == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x270,ASSERT_TYPE_ASSERT,
                              "(addonEntry->addonType != ( static_cast< scr_string_t >( 0 ) ))","%s")
           ;
         }
-        sVar1 = pPVar15->stateName;
-        if ((sVar1 != 0) && (pPVar15->aliasName != 0)) {
-          pAVar11 = BG_PlayerASM_GetAnimsetByIndex(param_5);
-          bVar8 = BG_Animset_GetStateInfoByName(pAVar11,sVar1,&local_88,local_90);
-          if (bVar8) {
-            uVar9 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-                              ((uint *)0x0,param_1->entityNum,param_5,local_88,pPVar15->aliasName,0)
+        stateName = pPVar12->stateName;
+        if ((stateName != 0) && (pPVar12->aliasName != 0)) {
+          pAVar8 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+          bVar5 = BG_Animset_GetStateInfoByName(pAVar8,stateName,&local_88,local_90);
+          if (bVar5) {
+            uVar6 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
+                              ((uint *)0x0,ci->entityNum,animsetIndex,local_88,pPVar12->aliasName,0)
             ;
-            iVar7 = local_90[0];
-            if ((int)uVar9 < 0) {
-              if (((param_9 == false) && (pPVar6 != (PlayerASM_AnimOverrides *)0x0)) &&
-                 (bVar8 = BG_PlayerASM_FindValidAliasAddonOverrides
-                                    (pPVar6,pPVar15->addonType,
-                                     (PlayerASM_AnimOverrideEntry **)&param_6), bVar8)) {
+            stateIndex = local_90[0];
+            if ((int)uVar6 < 0) {
+              if (((clear == false) && (animOverride != (PlayerASM_AnimOverrides *)0x0)) &&
+                 (bVar5 = BG_PlayerASM_FindValidAliasAddonOverrides
+                                    (animOverride,pPVar12->addonType,
+                                     (PlayerASM_AnimOverrideEntry **)&pAlias), bVar5)) {
                 BG_PlayerASM_ApplyAliasAddonOverrides
-                          (param_2,param_1,pPVar6,pPVar15->addonType,true,param_10,param_11);
-                *(undefined8 *)param_6 = 0;
-                param_6->anims = (AnimsetAnim *)0x0;
-                *(undefined8 *)&param_6->numAnims = 0;
-                *(undefined4 *)&param_6->funcs = 0;
+                          (obj,ci,animOverride,pPVar12->addonType,true,modelNameMap,flags);
+                *(undefined8 *)pAlias = 0;
+                pAlias->anims = (AnimsetAnim *)0x0;
+                *(undefined8 *)&pAlias->numAnims = 0;
+                *(undefined4 *)&pAlias->funcs = 0;
               }
             }
             else {
-              pAVar11 = BG_PlayerASM_GetAnimsetByIndex(param_5);
+              pAVar8 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
               BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                        (pAVar11,iVar7,uVar9,&local_98,&local_94,local_res10,local_res20);
-              bVar8 = BG_PlayerASM_ShouldSkipAddon(param_1,param_5,local_90[0],uVar9);
-              if (param_9 == false) {
-                if (!bVar8) {
-                  if (pPVar6 == (PlayerASM_AnimOverrides *)0x0) {
-                    if ((param_11 & 4) == 0) {
-                      fVar16 = pPVar15->blendtime;
+                        (pAVar8,stateIndex,uVar6,&local_98,&local_94,local_res10,local_res20);
+              bVar5 = BG_PlayerASM_ShouldSkipAddon(ci,animsetIndex,local_90[0],uVar6);
+              if (clear == false) {
+                if (!bVar5) {
+                  if (animOverride == (PlayerASM_AnimOverrides *)0x0) {
+                    if ((flags & 4) == 0) {
+                      goalTime = pPVar12->blendtime;
                     }
                     else {
-                      fVar16 = auVar18._0_4_;
+                      goalTime = auVar14._0_4_;
                     }
                     XAnimSetCompleteGoalWeight
-                              (param_2,local_94,local_res10[0],local_98,fVar19,fVar16,fVar19,0,0,0,
-                               local_res20[0],param_10);
+                              (obj,local_94,local_res10[0],local_98,rate,goalTime,rate,0,0,0,
+                               local_res20[0],modelNameMap);
                   }
                   else {
-                    bVar8 = BG_PlayerASM_FindValidAliasAddonOverrides
-                                      (pPVar6,pPVar15->addonType,
-                                       (PlayerASM_AnimOverrideEntry **)&param_6);
-                    if (bVar8) {
+                    bVar5 = BG_PlayerASM_FindValidAliasAddonOverrides
+                                      (animOverride,pPVar12->addonType,
+                                       (PlayerASM_AnimOverrideEntry **)&pAlias);
+                    if (bVar5) {
                       BG_PlayerASM_ApplyAliasAddonOverrides
-                                (param_2,param_1,pPVar6,pPVar15->addonType,true,param_10,param_11);
-                      *(undefined8 *)param_6 = 0;
-                      param_6->anims = (AnimsetAnim *)0x0;
-                      *(undefined8 *)&param_6->numAnims = 0;
-                      *(undefined4 *)&param_6->funcs = 0;
+                                (obj,ci,animOverride,pPVar12->addonType,true,modelNameMap,flags);
+                      *(undefined8 *)pAlias = 0;
+                      pAlias->anims = (AnimsetAnim *)0x0;
+                      *(undefined8 *)&pAlias->numAnims = 0;
+                      *(undefined4 *)&pAlias->funcs = 0;
                     }
-                    if (0xf < pPVar6->count) {
+                    if (0xf < animOverride->count) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                          ,0x2bd,ASSERT_TYPE_ASSERT,
@@ -3166,21 +3176,21 @@ BG_PlayerASM_ApplyAliasAddonAnims
                                          "animOverrides->count doesn\'t index PLAYERASM_MAX_ADDON_OVERRIDES\n\t%i not in [0, %i)"
                                         );
                     }
-                    pPVar13 = pPVar6->entries + pPVar6->count;
-                    pPVar13->animsetIndex = param_5;
-                    pPVar13->stateName = pPVar15->stateName;
-                    pPVar13->blendTime = pPVar15->blendtime;
-                    pPVar13->rate = pPVar15->rate;
-                    pPVar13->entryIndex = uVar9;
-                    pPVar13->overrideType = pPVar15->addonType;
-                    pPVar13->restart = pPVar15->restart;
-                    pPVar6->count = pPVar6->count + 1;
+                    pPVar10 = animOverride->entries + animOverride->count;
+                    pPVar10->animsetIndex = animsetIndex;
+                    pPVar10->stateName = pPVar12->stateName;
+                    pPVar10->blendTime = pPVar12->blendtime;
+                    pPVar10->rate = pPVar12->rate;
+                    pPVar10->entryIndex = uVar6;
+                    pPVar10->overrideType = pPVar12->addonType;
+                    pPVar10->restart = pPVar12->restart;
+                    animOverride->count = animOverride->count + 1;
                   }
                 }
               }
               else {
-                pXVar12 = XAnimGetSubTreeAnims(param_2->tree,local_res10[0]);
-                if (pXVar12->size <= local_98) {
+                pXVar9 = XAnimGetSubTreeAnims(obj->tree,local_res10[0]);
+                if (pXVar9->size <= local_98) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                      ,0x29d,ASSERT_TYPE_ASSERT,
@@ -3188,55 +3198,55 @@ BG_PlayerASM_ApplyAliasAddonAnims
                                      "addonAnimIndex doesn\'t index anims->size\n\t%i not in [0, %i)"
                                     );
                 }
-                auVar17 = ZEXT416((uint)pPVar15->blendtime);
-                if (pPVar15->addonType == 0) {
+                auVar13 = ZEXT416((uint)pPVar12->blendtime);
+                if (pPVar12->addonType == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                      ,0x234,ASSERT_TYPE_ASSERT,
                                      "(addonType != ( static_cast< scr_string_t >( 0 ) ))","%s");
                 }
-                if (param_8 != (AnimsetAlias *)0x0) {
-                  pPVar2 = (param_8->u).m_PlayerAnimsetAlias;
-                  if (pPVar2 == (PlayerAnimsetAlias *)0x0) {
+                if (newAnimAlias != (AnimsetAlias *)0x0) {
+                  pPVar1 = (newAnimAlias->u).m_PlayerAnimsetAlias;
+                  if (pPVar1 == (PlayerAnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                        ,0x23c,ASSERT_TYPE_ASSERT,"(newAnimPlayerAlias)","%s");
                   }
-                  uVar9 = 0;
-                  if (pPVar2->numAliasAddons != 0) {
-                    pPVar3 = pPVar2->aliasAddons;
+                  uVar6 = 0;
+                  if (pPVar1->numAliasAddons != 0) {
+                    pPVar2 = pPVar1->aliasAddons;
                     do {
-                      if ((pPVar3[uVar9].stateName != 0) &&
-                         (pPVar3[uVar9].addonType == pPVar15->addonType)) {
-                        auVar17 = ZEXT416((uint)pPVar3[uVar9].blendtime);
+                      if ((pPVar2[uVar6].stateName != 0) &&
+                         (pPVar2[uVar6].addonType == pPVar12->addonType)) {
+                        auVar13 = ZEXT416((uint)pPVar2[uVar6].blendtime);
                         goto LAB_140238103;
                       }
-                      uVar9 = uVar9 + 1;
-                    } while (uVar9 < pPVar2->numAliasAddons);
+                      uVar6 = uVar6 + 1;
+                    } while (uVar6 < pPVar1->numAliasAddons);
                   }
-                  auVar17 = ZEXT416((uint)param_8->blendtime);
+                  auVar13 = ZEXT416((uint)newAnimAlias->blendtime);
                 }
 LAB_140238103:
-                auVar4 = vpcmpeqd_avx(ZEXT116((byte)param_11 & 4),ZEXT416(0));
-                auVar17 = vblendvps_avx(auVar18._0_16_,auVar17,auVar4);
-                bVar8 = XAnimIsCustomNodeType(pXVar12->entries[local_98].nodeType);
-                if (bVar8) {
-                  XAnimSetGoalWeight(param_2,local_94,local_res10[0],local_98,auVar18._0_4_,
-                                     auVar17._0_4_,fVar19,0,0,0,local_res20[0],param_10);
+                auVar3 = vpcmpeqd_avx(ZEXT116((byte)flags & 4),ZEXT416(0));
+                auVar13 = vblendvps_avx(auVar14._0_16_,auVar13,auVar3);
+                bVar5 = XAnimIsCustomNodeType(pXVar9->entries[local_98].nodeType);
+                if (bVar5) {
+                  XAnimSetGoalWeight(obj,local_94,local_res10[0],local_98,auVar14._0_4_,
+                                     auVar13._0_4_,rate,0,0,0,local_res20[0],modelNameMap);
                 }
                 else {
                   BG_PlayerASM_FindParentKnob(local_res18,&local_94,local_res10,&local_98);
                   XAnimClearTreeGoalWeights
-                            (local_res18,local_94,local_res10[0],local_98,auVar17._0_4_,0,param_2,
+                            (local_res18,local_94,local_res10[0],local_98,auVar13._0_4_,0,obj,
                              local_res20[0]);
                 }
               }
             }
           }
         }
-        uVar9 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar9;
-      } while (uVar9 < local_80->numAliasAddons);
+        uVar6 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar6;
+      } while (uVar6 < local_80->numAliasAddons);
     }
   }
   return;
@@ -3245,16 +3255,16 @@ LAB_140238103:
 
 // 1402412D0  Dvar_GetBool_Internal_DebugName  (universal/dvar.h:691)
 
-bool __cdecl Dvar_GetBool_Internal_DebugName(dvar_t *param_1,char *param_2)
+bool __cdecl Dvar_GetBool_Internal_DebugName(dvar_t *dvar,char *dvarName)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(param_1);
-  return (param_1->current).enabled;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (dvar->current).enabled;
 }
 
 
@@ -3286,23 +3296,23 @@ bool __cdecl Dvar_GetBool_Internal_DebugName(dvar_t *param_1,char *param_2)
 
 void __cdecl
 BG_PlayerASM_PlayMoveTurnAnim
-          (characterInfo_t *param_1,DObj *param_2,XAnimTree *param_3,PlayerASM_AnimSlot param_4,
-          uint param_5,uint param_6,AnimsetAlias *param_7,bool param_8,XModelNameMap *param_9,
-          uint param_10)
+          (characterInfo_t *ci,DObj *obj,XAnimTree *tree,PlayerASM_AnimSlot slot,uint animsetIndex,
+          uint packedAnimIndex,AnimsetAlias *pAlias,bool clear,XModelNameMap *modelNameMap,
+          uint flags)
 
 {
-  scr_string_t sVar1;
+  scr_string_t stateName;
+  undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  undefined1 auVar3 [16];
-  bool bVar4;
-  int iVar5;
-  BgStatic *pBVar6;
-  longlong lVar7;
-  Animset *pAVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  bool bVar3;
+  int iVar4;
+  BgStatic *pBVar5;
+  longlong lVar6;
+  Animset *pAVar7;
+  float goalTime;
+  float fVar8;
+  float rate;
+  float goalWeight;
   XAnimSubTreeID local_res8 [4];
   uint local_res10 [2];
   uint local_res18 [2];
@@ -3310,89 +3320,89 @@ BG_PlayerASM_PlayMoveTurnAnim
   int local_88 [2];
   AnimsetState *local_80 [8];
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x2e4,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x2e5,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x2e6,ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_7 != (AnimsetAlias *)0x0) {
-    if (SECONDARY < param_4) {
+  if (pAlias != (AnimsetAlias *)0x0) {
+    if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0x2e8,ASSERT_TYPE_ASSERT,
                          "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                          "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
     }
-    pBVar6 = BgStatic::GetActiveStatics();
-    lVar7 = (**(code **)((longlong)*pBVar6 + 8))(pBVar6);
-    if (param_4 == PRIMARY) {
-      fVar10 = (param_1->playerASMLocomotion).oldPlayerYawAngle;
-      (param_1->playerASMLocomotion).oldPlayerYawAngle = (param_1->playerAngles).v[1];
-      if ((param_7 != (AnimsetAlias *)0x0) &&
-         (((param_7->u).m_PlayerAnimsetAlias)->moveTurnAlias != 0)) {
-        sVar1 = ((param_7->u).m_PlayerAnimsetAlias)->moveTurnState;
-        pAVar8 = BG_PlayerASM_GetAnimsetByIndex(param_5);
-        bVar4 = BG_Animset_GetStateInfoByName(pAVar8,sVar1,local_80,local_88);
-        if (bVar4) {
-          iVar5 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-                            ((uint *)0x0,param_1->entityNum,param_5,local_80[0],
-                             ((param_7->u).m_PlayerAnimsetAlias)->moveTurnAlias,0);
-          if (iVar5 < 0) {
+    pBVar5 = BgStatic::GetActiveStatics();
+    lVar6 = (**(code **)((longlong)*pBVar5 + 8))(pBVar5);
+    if (slot == PRIMARY) {
+      fVar8 = (ci->playerASMLocomotion).oldPlayerYawAngle;
+      (ci->playerASMLocomotion).oldPlayerYawAngle = (ci->playerAngles).v[1];
+      if ((pAlias != (AnimsetAlias *)0x0) &&
+         (((pAlias->u).m_PlayerAnimsetAlias)->moveTurnAlias != 0)) {
+        stateName = ((pAlias->u).m_PlayerAnimsetAlias)->moveTurnState;
+        pAVar7 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+        bVar3 = BG_Animset_GetStateInfoByName(pAVar7,stateName,local_80,local_88);
+        if (bVar3) {
+          iVar4 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
+                            ((uint *)0x0,ci->entityNum,animsetIndex,local_80[0],
+                             ((pAlias->u).m_PlayerAnimsetAlias)->moveTurnAlias,0);
+          if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                ,0x302,ASSERT_TYPE_ASSERT,"(entryIndex >= 0)","%s");
           }
-          pAVar8 = BG_PlayerASM_GetAnimsetByIndex(param_5);
+          pAVar7 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
           BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                    (pAVar8,local_88[0],iVar5,local_res10,local_res18,local_res8,local_res20);
-          fVar12 = 0.0;
-          if ((param_10 & 4) == 0) {
-            fVar9 = ((param_7->u).m_PlayerAnimsetAlias)->moveTurnBlendTime;
+                    (pAVar7,local_88[0],iVar4,local_res10,local_res18,local_res8,local_res20);
+          goalWeight = 0.0;
+          if ((flags & 4) == 0) {
+            goalTime = ((pAlias->u).m_PlayerAnimsetAlias)->moveTurnBlendTime;
           }
           else {
-            fVar9 = 0.0;
+            goalTime = 0.0;
           }
-          if (param_8) {
+          if (clear) {
             XAnimClearTreeGoalWeights
-                      (param_3,local_res18[0],local_res8[0],local_res10[0],fVar9,0,param_2,
+                      (tree,local_res18[0],local_res8[0],local_res10[0],goalTime,0,obj,
                        local_res20[0]);
           }
-          else if (*(uint *)(lVar7 + 0x4c54) != 0) {
-            fVar10 = (fVar10 - (param_1->playerAngles).v[1]) * 0.0027777778;
-            auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar10 + 0.5)),1);
-            auVar2 = vcvtdq2ps_avx(ZEXT416(*(uint *)(lVar7 + 0x4c54)));
-            fVar10 = (fVar10 - auVar3._0_4_) * (360000.0 / auVar2._0_4_);
-            iVar5 = BG_PlayerASM_IsMoveBackwardAlias(param_6,param_5);
-            if (iVar5 != 0) {
-              fVar10 = -fVar10;
+          else if (*(uint *)(lVar6 + 0x4c54) != 0) {
+            fVar8 = (fVar8 - (ci->playerAngles).v[1]) * 0.0027777778;
+            auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 + 0.5)),1);
+            auVar1 = vcvtdq2ps_avx(ZEXT416(*(uint *)(lVar6 + 0x4c54)));
+            fVar8 = (fVar8 - auVar2._0_4_) * (360000.0 / auVar1._0_4_);
+            iVar4 = BG_PlayerASM_IsMoveBackwardAlias(packedAnimIndex,animsetIndex);
+            if (iVar4 != 0) {
+              fVar8 = -fVar8;
             }
-            fVar11 = 1.0;
-            fVar10 = I_fclamp(fVar10 * 0.0055555557,-1.0,1.0);
-            (param_1->playerASMLocomotion).moveTurn = fVar10;
-            if (ABS(fVar10) <= 0.2) {
-              if (ABS((param_1->playerASMLocomotion).lerpMoveTurn) < 0.025) {
-                XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,local_res10[0],fVar12,fVar9,
-                                   fVar11,0,0,0,DEFAULT,param_9);
+            rate = 1.0;
+            fVar8 = I_fclamp(fVar8 * 0.0055555557,-1.0,1.0);
+            (ci->playerASMLocomotion).moveTurn = fVar8;
+            if (ABS(fVar8) <= 0.2) {
+              if (ABS((ci->playerASMLocomotion).lerpMoveTurn) < 0.025) {
+                XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,local_res10[0],goalWeight,goalTime,
+                                   rate,0,0,0,DEFAULT,modelNameMap);
               }
             }
             else {
-              fVar10 = Dvar_GetFloat_Internal_DebugName
-                                 (DCONST_DVARFLT_playerasm_loco_move_turn_max_player_speed,
-                                  "playerasm_loco_move_turn_max_player_speed");
-              fVar10 = I_fclamp((float)param_1->speed / fVar10,0.0,fVar11);
+              fVar8 = Dvar_GetFloat_Internal_DebugName
+                                (DCONST_DVARFLT_playerasm_loco_move_turn_max_player_speed,
+                                 "playerasm_loco_move_turn_max_player_speed");
+              fVar8 = I_fclamp((float)ci->speed / fVar8,0.0,rate);
               XAnimSetCompleteGoalWeight
-                        (param_2,local_res18[0],local_res8[0],local_res10[0],fVar10,fVar9,fVar11,0,0
-                         ,0,local_res20[0],param_9);
+                        (obj,local_res18[0],local_res8[0],local_res10[0],fVar8,goalTime,rate,0,0,0,
+                         local_res20[0],modelNameMap);
             }
           }
         }
@@ -3414,8 +3424,8 @@ BG_PlayerASM_PlayMoveTurnAnim
 
 void __cdecl
 BG_PlayerASM_CalculateAimScrubTimeAndWeightExplicit
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float *param_6,
-          float *param_7)
+          (float torsoPitchAngle,float torsoYawAngle,float legsPitchAngle,float legsYawAngle,
+          float playerRollAngle,float *outAimConeAngleNormalized,float *outAimCircleAngleNormalized)
 
 {
   undefined1 auVar1 [16];
@@ -3435,34 +3445,34 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeightExplicit
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_7 == (float *)0x0) {
+  if (outAimCircleAngleNormalized == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x33e,ASSERT_TYPE_ASSERT,"(outAimCircleAngleNormalized != 0)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (outAimConeAngleNormalized == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x33f,ASSERT_TYPE_ASSERT,"(outAimConeAngleNormalized != 0)","%s");
   }
   auVar6 = ZEXT1264(ZEXT812(0));
-  if (param_3 != 0.0) {
+  if (legsPitchAngle != 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x341,ASSERT_TYPE_ASSERT,"( ( legsPitchAngle == 0.0f ) )",
                        "( legsPitchAngle ) = %g");
   }
-  local_b0.v[2] = param_5;
+  local_b0.v[2] = playerRollAngle;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar5._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar5._0_4_ = param_1 * 0.0013888889 + 0.5;
+  auVar5._0_4_ = torsoPitchAngle * 0.0013888889 + 0.5;
   auVar1 = vroundss_avx(ZEXT816(0),auVar5,1);
-  local_b0.v[0] = (param_1 * 0.0013888889 - auVar1._0_4_) * 360.0;
+  local_b0.v[0] = (torsoPitchAngle * 0.0013888889 - auVar1._0_4_) * 360.0;
   if (90.0 < local_b0.v[0]) {
     local_b0.v[0] = local_b0.v[0] - 180.0;
   }
-  local_b0.v[1] = AngleNormalize360(param_2 - param_4);
+  local_b0.v[1] = AngleNormalize360(torsoYawAngle - legsYawAngle);
   AngleVectors(&local_b0,&local_90,(vec3_t *)0x0,(vec3_t *)0x0);
   auVar9 = ZEXT464(0x3f800000);
   fVar3 = I_fclamp(SQRT(local_90.v[1] * local_90.v[1] + local_90.v[2] * local_90.v[2]),0.0,1.0);
@@ -3527,8 +3537,8 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeightExplicit
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x37a,ASSERT_TYPE_SANITY,"( !IS_NAN( aimDir ) )","%s");
   }
-  *param_6 = fVar4;
-  *param_7 = fVar7;
+  *outAimConeAngleNormalized = fVar4;
+  *outAimCircleAngleNormalized = fVar7;
   return;
 }
 
@@ -3558,7 +3568,8 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeightExplicit
 
 void __cdecl
 BG_PlayerASM_CalculateAimScrubTimeAndWeight
-          (characterInfo_t *param_1,float *param_2,float *param_3,float *param_4,float *param_5)
+          (characterInfo_t *ci,float *outAimConeAngleNormalized,float *outAimCircleAngleNormalized,
+          float *outAimConeAngleNormalizedStrafe,float *outAimCircleAngleNormalizedStrafe)
 
 {
   undefined1 auVar1 [16];
@@ -3570,27 +3581,28 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeight
   BgStatic *pBVar7;
   longlong lVar8;
   float fVar9;
+  float rate;
   float fVar10;
-  float fVar11;
+  undefined1 auVar11 [64];
   undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
+  float fVar13;
   float fVar14;
-  float fVar15;
   undefined1 auStackY_118 [32];
   vec3_t local_d0;
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_d0._0_8_ = param_5;
-  bVar4 = BG_IsPlayingVehicleOccupancyAnims(param_1);
+  local_d0._0_8_ = outAimCircleAngleNormalizedStrafe;
+  bVar4 = BG_IsPlayingVehicleOccupancyAnims(ci);
   pdVar2 = DCONST_DVARBOOL_playerasm_strafeyaw_smoothing_enabled;
   if (bVar4) {
-    AnglesSubtract(&(param_1->vehicleAnimation).viewAngles,&param_1->playerAngles,&local_d0);
+    AnglesSubtract(&(ci->vehicleAnimation).viewAngles,&ci->playerAngles,&local_d0);
     AnglesNormalize360(&local_d0,&local_d0);
     BG_PlayerASM_CalculateAimScrubTimeAndWeightExplicit
-              (local_d0.v[0],local_d0.v[1],0.0,0.0,local_d0.v[2],param_2,param_3);
-    *param_4 = *param_2;
-    *param_5 = *param_3;
+              (local_d0.v[0],local_d0.v[1],0.0,0.0,local_d0.v[2],outAimConeAngleNormalized,
+               outAimCircleAngleNormalized);
+    *outAimConeAngleNormalizedStrafe = *outAimConeAngleNormalized;
+    *outAimCircleAngleNormalizedStrafe = *outAimCircleAngleNormalized;
   }
   else {
     if (DCONST_DVARBOOL_playerasm_strafeyaw_smoothing_enabled == (dvar_t *)0x0) {
@@ -3600,7 +3612,7 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeight
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerasm_strafeyaw_smoothing_enabled);
     if ((pdVar2->current).enabled == false) {
-      fVar11 = (param_1->torso).yawAngle;
+      fVar10 = (ci->torso).yawAngle;
     }
     else {
       pBVar7 = BgStatic::GetActiveStatics();
@@ -3624,7 +3636,7 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeight
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_strafeyaw_smoothing_min_factor);
       pdVar3 = DCONST_DVARFLT_playerasm_strafeyaw_smoothing_max_factor;
-      fVar11 = (float)(pdVar2->current).integer;
+      fVar10 = (float)(pdVar2->current).integer;
       if (DCONST_DVARFLT_playerasm_strafeyaw_smoothing_max_factor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3633,7 +3645,7 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeight
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_strafeyaw_smoothing_max_factor);
       pdVar2 = DCONST_DVARFLT_playerasm_strafeyaw_smoothing_max_player_speed;
-      fVar14 = (float)(pdVar3->current).integer;
+      fVar13 = (float)(pdVar3->current).integer;
       if (DCONST_DVARFLT_playerasm_strafeyaw_smoothing_max_player_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3642,15 +3654,13 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeight
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_strafeyaw_smoothing_max_player_speed);
       fVar9 = (pdVar2->current).value;
-      iVar5 = BG_PlayerASM_IsMoveForwardAlias
-                        ((param_1->legs).animationNumber,(param_1->legs).animsetIndex);
-      iVar6 = BG_PlayerASM_IsMoveBackwardAlias
-                        ((param_1->legs).animationNumber,(param_1->legs).animsetIndex);
-      fVar15 = 1.0;
-      auVar13 = ZEXT1264(ZEXT812(0));
-      fVar9 = I_fclamp((float)param_1->speed / fVar9,0.0,1.0);
+      iVar5 = BG_PlayerASM_IsMoveForwardAlias((ci->legs).animationNumber,(ci->legs).animsetIndex);
+      iVar6 = BG_PlayerASM_IsMoveBackwardAlias((ci->legs).animationNumber,(ci->legs).animsetIndex);
+      fVar14 = 1.0;
+      auVar12 = ZEXT1264(ZEXT812(0));
+      fVar9 = I_fclamp((float)ci->speed / fVar9,0.0,1.0);
       pdVar2 = DCONST_DVARFLT_playerasm_strafeyaw_smoothing_in;
-      auVar12 = ZEXT464((uint)(param_1->playerASMLocomotion).lerpStrafeAngle);
+      auVar11 = ZEXT464((uint)(ci->playerASMLocomotion).lerpStrafeAngle);
       if (DCONST_DVARFLT_playerasm_strafeyaw_smoothing_in == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3658,39 +3668,38 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeight
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_strafeyaw_smoothing_in);
-      fVar10 = (pdVar2->current).value;
-      fVar11 = (fVar15 - fVar9) * fVar11 + fVar9 * fVar14;
+      rate = (pdVar2->current).value;
+      fVar10 = (fVar14 - fVar9) * fVar10 + fVar9 * fVar13;
       if (iVar6 == 0) {
         if (iVar5 == 0) {
-          auVar12 = ZEXT1264(ZEXT812(0));
-          fVar10 = Dvar_GetFloat_Internal_DebugName
-                             (DCONST_DVARFLT_playerasm_strafeyaw_smoothing_out,
-                              "playerasm_strafeyaw_smoothing_out");
+          auVar11 = ZEXT1264(ZEXT812(0));
+          rate = Dvar_GetFloat_Internal_DebugName
+                           (DCONST_DVARFLT_playerasm_strafeyaw_smoothing_out,
+                            "playerasm_strafeyaw_smoothing_out");
         }
       }
       else {
-        auVar1 = vcmpss_avx(auVar13._0_16_,auVar12._0_16_,1);
-        auVar1 = vblendvps_avx(ZEXT416((uint)(auVar12._0_4_ + 180.0)),
-                               ZEXT416((uint)(auVar12._0_4_ - 180.0)),auVar1);
-        auVar12 = ZEXT1664(auVar1);
+        auVar1 = vcmpss_avx(auVar12._0_16_,auVar11._0_16_,1);
+        auVar1 = vblendvps_avx(ZEXT416((uint)(auVar11._0_4_ + 180.0)),
+                               ZEXT416((uint)(auVar11._0_4_ - 180.0)),auVar1);
+        auVar11 = ZEXT1664(auVar1);
       }
-      fVar11 = AngleNormalize360((param_1->torso).yawAngle - fVar11 * auVar12._0_4_);
+      fVar10 = AngleNormalize360((ci->torso).yawAngle - fVar10 * auVar11._0_4_);
       auVar1 = vcvtdq2ps_avx(ZEXT416(*(uint *)(lVar8 + 0x4c54)));
-      fVar14 = auVar1._0_4_ * 0.001;
-      if (auVar13._0_4_ < fVar14) {
-        fVar11 = LinearTrackAngle(fVar11,(param_1->playerASMLocomotion).lerpStrafeYawAngle,fVar10,
-                                  fVar14);
+      fVar13 = auVar1._0_4_ * 0.001;
+      if (auVar12._0_4_ < fVar13) {
+        fVar10 = LinearTrackAngle(fVar10,(ci->playerASMLocomotion).lerpStrafeYawAngle,rate,fVar13);
       }
     }
-    fVar14 = (param_1->legs).yawAngle;
-    fVar9 = (param_1->legs).pitchAngle;
-    (param_1->playerASMLocomotion).lerpStrafeYawAngle = fVar11;
+    fVar13 = (ci->legs).yawAngle;
+    fVar9 = (ci->legs).pitchAngle;
+    (ci->playerASMLocomotion).lerpStrafeYawAngle = fVar10;
     BG_PlayerASM_CalculateAimScrubTimeAndWeightExplicit
-              ((param_1->torso).pitchAngle,fVar11,fVar9,fVar14,(param_1->playerAngles).v[2],param_4,
-               (float *)local_d0._0_8_);
+              ((ci->torso).pitchAngle,fVar10,fVar9,fVar13,(ci->playerAngles).v[2],
+               outAimConeAngleNormalizedStrafe,(float *)local_d0._0_8_);
     BG_PlayerASM_CalculateAimScrubTimeAndWeightExplicit
-              ((param_1->torso).pitchAngle,(param_1->torso).yawAngle,(param_1->legs).pitchAngle,
-               (param_1->legs).yawAngle,(param_1->playerAngles).v[2],param_2,param_3);
+              ((ci->torso).pitchAngle,(ci->torso).yawAngle,(ci->legs).pitchAngle,(ci->legs).yawAngle
+               ,(ci->playerAngles).v[2],outAimConeAngleNormalized,outAimCircleAngleNormalized);
   }
   return;
 }
@@ -3724,24 +3733,24 @@ BG_PlayerASM_CalculateAimScrubTimeAndWeight
 
 bool __cdecl
 BG_PlayerASM_ApplyAimAnims
-          (characterInfo_t *param_1,DObj *param_2,XAnimTree *param_3,uint param_4,
-          AnimsetAlias *param_5,float param_6,bool param_7,bool param_8,XModelNameMap *param_9,
-          uint param_10)
+          (characterInfo_t *ci,DObj *obj,XAnimTree *tree,uint animsetIndex,AnimsetAlias *pAlias,
+          float aimBlendTime,bool clear,bool animStateHasChanged,XModelNameMap *modelNameMap,
+          uint flags)
 
 {
-  scr_string_t sVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  AnimsetAlias *pAVar4;
-  bool bVar5;
-  ushort uVar6;
-  int iVar7;
-  uint uVar8;
-  uint uVar9;
-  float fVar10;
-  Animset *pAVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  scr_string_t stateName;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  AnimsetAlias *pAVar3;
+  bool bVar4;
+  ushort uVar5;
+  int iVar6;
+  uint packedAnimIndex;
+  uint packedAnimIndex_00;
+  float animIndex;
+  Animset *pAVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
   float local_78;
   float local_74;
   float local_70;
@@ -3750,93 +3759,92 @@ BG_PlayerASM_ApplyAimAnims
   float local_64;
   float local_60 [2];
   AnimsetState *local_58 [6];
-  undefined1 auVar14 [64];
+  undefined1 auVar10 [64];
   
-  pAVar4 = param_5;
-  fVar12 = param_6;
-  if (param_6 == -1.0) {
-    fVar12 = ((param_5->u).m_PlayerAnimsetAlias)->aimBlendTime;
+  pAVar3 = pAlias;
+  fVar8 = aimBlendTime;
+  if (aimBlendTime == -1.0) {
+    fVar8 = ((pAlias->u).m_PlayerAnimsetAlias)->aimBlendTime;
   }
-  sVar1 = ((param_5->u).m_PlayerAnimsetAlias)->aimState;
-  auVar2 = vpcmpeqd_avx(ZEXT116((byte)param_10 & 4),ZEXT416(0));
-  auVar13._0_12_ = ZEXT812(0);
-  auVar13._12_4_ = 0;
-  auVar14 = ZEXT1664(auVar13);
-  auVar2 = vblendvps_avx(auVar13,ZEXT416((uint)fVar12),auVar2);
-  param_5._0_2_ = auVar2._0_2_;
-  param_5._2_2_ = auVar2._2_2_;
-  pAVar11 = BG_PlayerASM_GetAnimsetByIndex(param_4);
-  bVar5 = BG_Animset_GetStateInfoByName(pAVar11,sVar1,local_58,&local_68);
-  if ((bVar5) &&
-     (iVar7 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-                        ((uint *)0x0,param_1->entityNum,param_4,local_58[0],
-                         ((pAVar4->u).m_PlayerAnimsetAlias)->aimAlias,0), -1 < iVar7)) {
-    pAVar11 = BG_PlayerASM_GetAnimsetByIndex(param_4);
+  stateName = ((pAlias->u).m_PlayerAnimsetAlias)->aimState;
+  auVar1 = vpcmpeqd_avx(ZEXT116((byte)flags & 4),ZEXT416(0));
+  auVar9._0_12_ = ZEXT812(0);
+  auVar9._12_4_ = 0;
+  auVar10 = ZEXT1664(auVar9);
+  auVar1 = vblendvps_avx(auVar9,ZEXT416((uint)fVar8),auVar1);
+  pAlias._0_2_ = auVar1._0_2_;
+  pAlias._2_2_ = auVar1._2_2_;
+  pAVar7 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  bVar4 = BG_Animset_GetStateInfoByName(pAVar7,stateName,local_58,&local_68);
+  if ((bVar4) &&
+     (iVar6 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
+                        ((uint *)0x0,ci->entityNum,animsetIndex,local_58[0],
+                         ((pAVar3->u).m_PlayerAnimsetAlias)->aimAlias,0), -1 < iVar6)) {
+    pAVar7 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (pAVar11,local_68,iVar7,(uint *)&local_78,(uint *)&local_74,
-               (XAnimSubTreeID *)&param_10,(XAnimCurveID *)&param_6);
+              (pAVar7,local_68,iVar6,(uint *)&local_78,(uint *)&local_74,(XAnimSubTreeID *)&flags,
+               (XAnimCurveID *)&aimBlendTime);
     if (local_78 != 0.0) {
-      uVar8 = BG_PlayerASM_GetAnim(param_1,PRIMARY);
-      uVar9 = BG_PlayerASM_GetAnim(param_1,SECONDARY);
-      iVar7 = BG_PlayerASM_IsNoAimingAlias(uVar8,param_4);
-      if ((iVar7 == 0) && (iVar7 = BG_PlayerASM_IsNoAimingAlias(uVar9,param_4), iVar7 == 0)) {
-        bVar5 = false;
+      packedAnimIndex = BG_PlayerASM_GetAnim(ci,PRIMARY);
+      packedAnimIndex_00 = BG_PlayerASM_GetAnim(ci,SECONDARY);
+      iVar6 = BG_PlayerASM_IsNoAimingAlias(packedAnimIndex,animsetIndex);
+      if ((iVar6 == 0) &&
+         (iVar6 = BG_PlayerASM_IsNoAimingAlias(packedAnimIndex_00,animsetIndex), iVar6 == 0)) {
+        bVar4 = false;
       }
       else {
-        bVar5 = true;
+        bVar4 = true;
       }
-      pdVar3 = DCONST_DVARBOOL_playerasm_enableAiming;
+      pdVar2 = DCONST_DVARBOOL_playerasm_enableAiming;
       if (DCONST_DVARBOOL_playerasm_enableAiming != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerasm_enableAiming);
-        if (((pdVar3->current).enabled == false) || (bVar5)) {
-          bVar5 = true;
+        if (((pdVar2->current).enabled == false) || (bVar4)) {
+          bVar4 = true;
         }
         else {
-          bVar5 = false;
+          bVar4 = false;
         }
-        if ((param_7 != false) || (bVar5)) {
-          fVar12 = (float)CONCAT22(param_5._2_2_,(XAnimSubTreeID)param_5);
+        if ((clear != false) || (bVar4)) {
+          fVar8 = (float)CONCAT22(pAlias._2_2_,(XAnimSubTreeID)pAlias);
           XAnimClearGoalWeight
-                    (param_3,(uint)local_74,(XAnimSubTreeID)param_10,(uint)local_78,fVar12,
-                     EASE_IN_OUT_SINE);
+                    (tree,(uint)local_74,(XAnimSubTreeID)flags,(uint)local_78,fVar8,EASE_IN_OUT_SINE
+                    );
           local_70 = local_78;
           local_6c = local_74;
-          param_5._0_2_ = (XAnimSubTreeID)param_10;
+          pAlias._0_2_ = (XAnimSubTreeID)flags;
           BG_PlayerASM_FindParentKnob
-                    (param_3,(uint *)&local_6c,(XAnimSubTreeID *)&param_5,(uint *)&local_70);
-          fVar10 = local_70;
+                    (tree,(uint *)&local_6c,(XAnimSubTreeID *)&pAlias,(uint *)&local_70);
+          animIndex = local_70;
           if (local_70 == local_78) {
-            fVar10 = (float)XAnimGetTreeParent(param_3->anims,(uint)local_78);
+            animIndex = (float)XAnimGetTreeParent(tree->anims,(uint)local_78);
           }
-          if (fVar10 != 0.0) {
+          if (animIndex != 0.0) {
             XAnimClearGoalWeight
-                      (param_3,(uint)local_6c,(XAnimSubTreeID)param_5,(uint)fVar10,fVar12,
+                      (tree,(uint)local_6c,(XAnimSubTreeID)pAlias,(uint)animIndex,fVar8,
                        EASE_IN_OUT_SINE);
           }
         }
         else {
-          BG_PlayerASM_CalculateAimScrubTimeAndWeight
-                    (param_1,&local_6c,&local_70,&local_64,local_60);
-          fVar12 = local_6c;
-          XAnimSetFloatGameParameterByIndex(param_2,0x27,local_6c);
-          XAnimSetFloatGameParameterByIndex(param_2,0x28,local_70);
-          XAnimSetFloatGameParameterByIndex(param_2,0x29,local_64);
-          XAnimSetFloatGameParameterByIndex(param_2,0x2a,local_60[0]);
-          if (param_8 != false) {
-            uVar6 = XAnimGetInfoIndex(param_3,(uint)local_74,(XAnimSubTreeID)param_10,(uint)local_78
-                                     );
-            if (uVar6 == 0) {
+          BG_PlayerASM_CalculateAimScrubTimeAndWeight(ci,&local_6c,&local_70,&local_64,local_60);
+          fVar8 = local_6c;
+          XAnimSetFloatGameParameterByIndex(obj,0x27,local_6c);
+          XAnimSetFloatGameParameterByIndex(obj,0x28,local_70);
+          XAnimSetFloatGameParameterByIndex(obj,0x29,local_64);
+          XAnimSetFloatGameParameterByIndex(obj,0x2a,local_60[0]);
+          if (animStateHasChanged != false) {
+            uVar5 = XAnimGetInfoIndex(tree,(uint)local_74,(XAnimSubTreeID)flags,(uint)local_78);
+            if (uVar5 == 0) {
               XAnimSetCompleteGoalWeight
-                        (param_2,(uint)local_74,(XAnimSubTreeID)param_10,(uint)local_78,1.0,
-                         (float)CONCAT22(param_5._2_2_,(XAnimSubTreeID)param_5),auVar14._0_4_,0,0,0,
-                         EASE_IN_OUT_SINE,param_9);
-              XAnimSetTime(param_3,(uint)local_74,(XAnimSubTreeID)param_10,(uint)local_78,fVar12);
+                        (obj,(uint)local_74,(XAnimSubTreeID)flags,(uint)local_78,1.0,
+                         (float)CONCAT22(pAlias._2_2_,(XAnimSubTreeID)pAlias),auVar10._0_4_,0,0,0,
+                         EASE_IN_OUT_SINE,modelNameMap);
+              XAnimSetTime(tree,(uint)local_74,(XAnimSubTreeID)flags,(uint)local_78,fVar8);
               return true;
             }
             XAnimSetCompleteGoalWeight
-                      (param_2,(uint)local_74,(XAnimSubTreeID)param_10,(uint)local_78,1.0,
-                       (float)CONCAT22(param_5._2_2_,(XAnimSubTreeID)param_5),auVar14._0_4_,0,0,0,
-                       EASE_IN_OUT_SINE,param_9);
+                      (obj,(uint)local_74,(XAnimSubTreeID)flags,(uint)local_78,1.0,
+                       (float)CONCAT22(pAlias._2_2_,(XAnimSubTreeID)pAlias),auVar10._0_4_,0,0,0,
+                       EASE_IN_OUT_SINE,modelNameMap);
             return true;
           }
         }
@@ -3877,46 +3885,46 @@ BG_PlayerASM_ApplyAimAnims
 
 void __cdecl
 BG_PlayerASM_ApplyExtraAnims
-          (characterInfo_t *param_1,DObj *param_2,XAnimTree *param_3,
-          PlayerASM_AnimOverrides *param_4,PlayerASM_AnimSlot param_5,uint param_6,uint param_7,
-          uint param_8,uint param_9,float param_10,AnimsetAlias *param_11,bool param_12,
-          bool param_13,XModelNameMap *param_14,uint param_15)
+          (characterInfo_t *ci,DObj *obj,XAnimTree *tree,PlayerASM_AnimOverrides *animOverrides,
+          PlayerASM_AnimSlot slot,uint animsetIndex,uint packedAnimIndex,uint animStateIndex,
+          uint animEntryIndex,float aimBlendTime,AnimsetAlias *newAnimAlias,bool clear,
+          bool animStateHasChanged,XModelNameMap *modelNameMap,uint flags)
 
 {
   bool bVar1;
-  Animset *pAVar2;
+  Animset *pAnimset;
   AnimsetAlias *local_res8;
   AnimsetAnim *local_res10 [2];
   PlayerASM_AnimOverrides *local_res20;
   
-  local_res20 = param_4;
-  if (param_1 == (characterInfo_t *)0x0) {
+  local_res20 = animOverrides;
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x456,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 != (DObj *)0x0) {
-    if (param_3 != (XAnimTree *)0x0) {
-      pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_6);
-      if ((pAVar2 != (Animset *)0x0) &&
-         (bVar1 = BG_PlayerASM_IsAnimEntryValid(pAVar2,param_8,param_9), bVar1)) {
+  if (obj != (DObj *)0x0) {
+    if (tree != (XAnimTree *)0x0) {
+      pAnimset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+      if ((pAnimset != (Animset *)0x0) &&
+         (bVar1 = BG_PlayerASM_IsAnimEntryValid(pAnimset,animStateIndex,animEntryIndex), bVar1)) {
         local_res8 = (AnimsetAlias *)0x0;
         local_res10[0] = (AnimsetAnim *)0x0;
         BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                  (pAVar2,param_8,param_9,&local_res8,local_res10);
-        if (param_13) {
+                  (pAnimset,animStateIndex,animEntryIndex,&local_res8,local_res10);
+        if (animStateHasChanged) {
           BG_PlayerASM_ApplyAliasAddonAnims
-                    (param_1,param_2,param_3,param_5,param_6,local_res8,local_res20,param_11,
-                     param_12,param_14,param_15);
+                    (ci,obj,tree,slot,animsetIndex,local_res8,local_res20,newAnimAlias,clear,
+                     modelNameMap,flags);
         }
         BG_PlayerASM_PlayMoveTurnAnim
-                  (param_1,param_2,param_3,param_5,param_6,param_7,local_res8,param_12,param_14,
-                   param_15);
+                  (ci,obj,tree,slot,animsetIndex,packedAnimIndex,local_res8,clear,modelNameMap,flags
+                  );
         if ((local_res8 != (AnimsetAlias *)0x0) &&
            (((local_res8->u).m_PlayerAnimsetAlias)->aimAlias != 0)) {
           BG_PlayerASM_ApplyAimAnims
-                    (param_1,param_2,param_3,param_6,local_res8,param_10,param_12,param_13,param_14,
-                     param_15);
+                    (ci,obj,tree,animsetIndex,local_res8,aimBlendTime,clear,animStateHasChanged,
+                     modelNameMap,flags);
         }
       }
       return;
@@ -3942,10 +3950,12 @@ BG_PlayerASM_ApplyExtraAnims
 
 bool __cdecl
 BG_PlayerASM_GetAnimSyncParameters
-          (XAnimTree *param_1,Animset *param_2,uint param_3,uint param_4,uint param_5,uint param_6,
-          uint param_7,XAnimSubTreeID param_8,uint param_9,uint param_10,uint param_11,uint param_12
-          ,uint param_13,uint param_14,XAnimSubTreeID param_15,uint param_16,bool *param_17,
-          XAnimSyncGroupID *param_18,bool *param_19,uint *param_20)
+          (XAnimTree *tree,Animset *pAnimset,uint animsetIndex,uint packedAnimIndex,
+          uint animStateIndex,uint animEntryIndex,uint graftNodeIndex,XAnimSubTreeID subtreeID,
+          uint animIndex,uint lastAnimsetIndex,uint lastPackedAnimIndex,uint lastAnimStateIndex,
+          uint lastAnimEntryIndex,uint lastGraftNodeIndex,XAnimSubTreeID lastSubtreeID,
+          uint lastAnimIndex,bool *outResetSyncGroup,XAnimSyncGroupID *outSyncGroup,
+          bool *outIsRestartSyncNode,uint *outSyncRootAnimIndex)
 
 {
   bool bVar1;
@@ -3957,12 +3967,12 @@ BG_PlayerASM_GetAnimSyncParameters
   bool bVar7;
   ushort uVar8;
   int iVar9;
-  XAnim_s *pXVar10;
-  XAnim_s *pXVar11;
-  XAnim_s *pXVar12;
-  XAnimInfo *pXVar13;
-  bool bVar14;
-  bool bVar15;
+  XAnim_s *baseAnims;
+  XAnim_s *subtreeAnims;
+  XAnim_s *subtreeAnims_00;
+  XAnimInfo *pXVar10;
+  bool bVar11;
+  bool bVar12;
   XAnimSyncGroupID local_68;
   XAnimSyncGroupID local_67 [3];
   uint local_64;
@@ -3970,23 +3980,23 @@ BG_PlayerASM_GetAnimSyncParameters
   XAnim_s *local_58;
   XAnim_s *local_50 [2];
   
-  pXVar12 = (XAnim_s *)0x0;
+  subtreeAnims_00 = (XAnim_s *)0x0;
   local_68 = COUNT;
   local_50[0] = (XAnim_s *)0x0;
   local_58 = (XAnim_s *)0x0;
-  *param_17 = false;
+  *outResetSyncGroup = false;
   local_60[0] = 0;
   local_64 = 0;
   local_67[0] = COUNT;
-  *param_18 = COUNT;
-  *param_19 = false;
-  *param_20 = 0;
-  if (param_1 == (XAnimTree *)0x0) {
+  *outSyncGroup = COUNT;
+  *outIsRestartSyncNode = false;
+  *outSyncRootAnimIndex = 0;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x4bd,ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (3 < param_3) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x4be,ASSERT_TYPE_ASSERT,
@@ -3994,30 +4004,32 @@ BG_PlayerASM_GetAnimSyncParameters
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pXVar10 = BG_PlayerASM_GetAnims(param_3);
-  if (pXVar10 == (XAnim_s *)0x0) {
+  baseAnims = BG_PlayerASM_GetAnims(animsetIndex);
+  if (baseAnims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x4c1,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  pXVar11 = pXVar12;
-  if (param_8 != XANIM_SUBTREE_DEFAULT) {
-    pXVar11 = XAnimGetSubTreeAnims(param_1,param_8);
+  subtreeAnims = subtreeAnims_00;
+  if (subtreeID != XANIM_SUBTREE_DEFAULT) {
+    subtreeAnims = XAnimGetSubTreeAnims(tree,subtreeID);
   }
-  if (param_15 != XANIM_SUBTREE_DEFAULT) {
-    pXVar12 = XAnimGetSubTreeAnims(param_1,param_15);
+  if (lastSubtreeID != XANIM_SUBTREE_DEFAULT) {
+    subtreeAnims_00 = XAnimGetSubTreeAnims(tree,lastSubtreeID);
   }
-  if ((param_4 == 0) ||
-     (bVar5 = BG_PlayerASM_IsSyncAnim(pXVar10,param_7,pXVar11,param_9,&local_68,&local_58,&local_64)
-     , !bVar5)) {
+  if ((packedAnimIndex == 0) ||
+     (bVar5 = BG_PlayerASM_IsSyncAnim
+                        (baseAnims,graftNodeIndex,subtreeAnims,animIndex,&local_68,&local_58,
+                         &local_64), !bVar5)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  if ((param_11 == 0) ||
-     (bVar6 = BG_PlayerASM_IsSyncAnim(pXVar10,param_14,pXVar12,param_16,local_67,local_50,local_60),
-     !bVar6)) {
+  if ((lastPackedAnimIndex == 0) ||
+     (bVar6 = BG_PlayerASM_IsSyncAnim
+                        (baseAnims,lastGraftNodeIndex,subtreeAnims_00,lastAnimIndex,local_67,
+                         local_50,local_60), !bVar6)) {
     bVar6 = false;
   }
   else {
@@ -4032,20 +4044,20 @@ BG_PlayerASM_GetAnimSyncParameters
   if ((!bVar6) || (bVar4 = true, local_67[0] == COUNT)) {
     bVar4 = false;
   }
-  iVar9 = XAnimIsLeafNode(pXVar10,param_9);
-  bVar14 = iVar9 != 0;
-  if (((param_12 == 0xffffffff) || (param_5 == 0xffffffff)) || (bVar3 = true, param_12 != param_5))
-  {
+  iVar9 = XAnimIsLeafNode(baseAnims,animIndex);
+  bVar11 = iVar9 != 0;
+  if (((lastAnimStateIndex == 0xffffffff) || (animStateIndex == 0xffffffff)) ||
+     (bVar3 = true, lastAnimStateIndex != animStateIndex)) {
     bVar3 = false;
   }
-  if (((bVar5) && (!bVar14)) && ((local_64 != 0 && (local_64 != param_9)))) {
-    XAnimGetAnimDebugName(pXVar10,local_64);
-    XAnimGetAnimDebugName(pXVar10,param_9);
+  if (((bVar5) && (!bVar11)) && ((local_64 != 0 && (local_64 != animIndex)))) {
+    XAnimGetAnimDebugName(baseAnims,local_64);
+    XAnimGetAnimDebugName(baseAnims,animIndex);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c87250);
   }
-  if ((bVar1) && (!bVar14)) {
-    *param_17 = true;
-    *param_18 = local_68;
+  if ((bVar1) && (!bVar11)) {
+    *outResetSyncGroup = true;
+    *outSyncGroup = local_68;
   }
   if ((bVar5) && (bVar6)) {
     bVar5 = true;
@@ -4054,18 +4066,19 @@ BG_PlayerASM_GetAnimSyncParameters
     bVar5 = false;
   }
   bVar6 = local_64 != local_60[0];
-  bVar15 = local_50[0] != local_58;
+  bVar12 = local_50[0] != local_58;
   if ((((!bVar5) || (bVar1)) || (bVar4)) || (bVar6)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  bVar7 = BG_PlayerASM_IsAnimRestart(param_2,param_5,param_6,param_12,param_13);
-  if (bVar14) {
+  bVar7 = BG_PlayerASM_IsAnimRestart
+                    (pAnimset,animStateIndex,animEntryIndex,lastAnimStateIndex,lastAnimEntryIndex);
+  if (bVar11) {
     if (!bVar7) {
       if ((bVar5) || (local_64 == 0)) goto LAB_14023c9e1;
-      if (param_1 == (XAnimTree *)0x0) {
+      if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x493,ASSERT_TYPE_ASSERT,"(tree)","%s");
@@ -4075,31 +4088,31 @@ BG_PlayerASM_GetAnimSyncParameters
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x494,ASSERT_TYPE_ASSERT,"(syncRootAnimIndex)","%s");
       }
-      if (param_9 == 0) {
+      if (animIndex == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x495,ASSERT_TYPE_ASSERT,"(animIndex)","%s");
       }
-      uVar8 = XAnimGetInfoIndex(param_1,0,XANIM_SUBTREE_DEFAULT,local_64);
+      uVar8 = XAnimGetInfoIndex(tree,0,XANIM_SUBTREE_DEFAULT,local_64);
       if (uVar8 == 0) goto LAB_14023c9e1;
-      pXVar13 = XAnimGetAnimInfo(uVar8);
-      if (pXVar13 == (XAnimInfo *)0x0) {
+      pXVar10 = XAnimGetAnimInfo(uVar8);
+      if (pXVar10 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x49b,ASSERT_TYPE_ASSERT,"(rootInfo)","%s");
       }
-      if ((((pXVar13->state).currentAnimTime == 0.0) || (pXVar13->children == 0)) ||
-         (uVar8 = XAnimGetInfoIndex(param_1,0,XANIM_SUBTREE_DEFAULT,param_9), uVar8 != 0))
+      if ((((pXVar10->state).currentAnimTime == 0.0) || (pXVar10->children == 0)) ||
+         (uVar8 = XAnimGetInfoIndex(tree,0,XANIM_SUBTREE_DEFAULT,animIndex), uVar8 != 0))
       goto LAB_14023c9e1;
-      *param_19 = true;
+      *outIsRestartSyncNode = true;
       goto LAB_14023c993;
     }
   }
   else if (!bVar7) goto LAB_14023c9e1;
   if (!bVar5) {
 LAB_14023c9e1:
-    if ((bVar2) && (bVar14)) {
-      *param_20 = local_64;
+    if ((bVar2) && (bVar11)) {
+      *outSyncRootAnimIndex = local_64;
       return true;
     }
     if (!bVar1) {
@@ -4108,7 +4121,7 @@ LAB_14023c9e1:
     if (!bVar4) {
       return false;
     }
-    if (bVar15) {
+    if (bVar12) {
       return false;
     }
     if (bVar3) {
@@ -4117,20 +4130,20 @@ LAB_14023c9e1:
     if (local_67[0] != local_68) {
       return false;
     }
-    iVar9 = BG_PlayerASM_IsClearSyncGroupAlias(param_4,param_3);
+    iVar9 = BG_PlayerASM_IsClearSyncGroupAlias(packedAnimIndex,animsetIndex);
     if (iVar9 != 0) {
       return false;
     }
     return true;
   }
-  if ((bVar15) || (bVar6)) {
-    *param_19 = false;
+  if ((bVar12) || (bVar6)) {
+    *outIsRestartSyncNode = false;
   }
   else {
-    *param_19 = true;
+    *outIsRestartSyncNode = true;
   }
 LAB_14023c993:
-  *param_20 = local_64;
+  *outSyncRootAnimIndex = local_64;
   return false;
 }
 
@@ -4162,20 +4175,20 @@ LAB_14023c993:
 
 void __cdecl
 BG_PlayerASM_DebugOverrideAnimTimersSlot
-          (DObj *param_1,characterInfo_t *param_2,PlayerASM_AnimSlot param_3,float param_4)
+          (DObj *obj,characterInfo_t *ci,PlayerASM_AnimSlot slot,float time)
 
 {
-  XAnimSubTreeID XVar1;
-  uint uVar2;
-  bool bVar3;
-  ushort uVar4;
-  uint uVar5;
-  int iVar6;
-  XAnimTree *pXVar7;
-  Animset *pAVar8;
-  XAnim_s *pXVar9;
-  XAnimInfo *pXVar10;
-  float fVar11;
+  XAnimSubTreeID subTreeID;
+  uint uVar1;
+  bool bVar2;
+  ushort uVar3;
+  uint uVar4;
+  int iVar5;
+  XAnimTree *tree;
+  Animset *pAVar6;
+  XAnim_s *anims;
+  XAnimInfo *pXVar7;
+  float time_00;
   XAnimSubTreeID local_58 [2];
   uint local_54;
   uint local_50;
@@ -4189,65 +4202,64 @@ BG_PlayerASM_DebugOverrideAnimTimersSlot
   local_44[0] = 0;
   local_48 = 0;
   local_58[0] = XANIM_SUBTREE_DEFAULT;
-  pXVar7 = DObjGetTree(param_1);
-  if ((pXVar7 != (XAnimTree *)0x0) &&
-     (uVar5 = BG_PlayerASM_UnpackAnimFromCi(param_2,param_3,&local_48,&local_4c,&local_50),
-     uVar5 != 0)) {
-    BG_PlayerASM_UnpackAnim(local_48,uVar5,&local_4c,&local_50);
-    pAVar8 = BG_PlayerASM_GetAnimsetByIndex(local_48);
-    if (pAVar8 == (Animset *)0x0) {
+  tree = DObjGetTree(obj);
+  if ((tree != (XAnimTree *)0x0) &&
+     (uVar4 = BG_PlayerASM_UnpackAnimFromCi(ci,slot,&local_48,&local_4c,&local_50), uVar4 != 0)) {
+    BG_PlayerASM_UnpackAnim(local_48,uVar4,&local_4c,&local_50);
+    pAVar6 = BG_PlayerASM_GetAnimsetByIndex(local_48);
+    if (pAVar6 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0x54a,ASSERT_TYPE_ASSERT,"(lastAnimset)","%s");
     }
-    bVar3 = BG_PlayerASM_IsAnimEntryValid(pAVar8,local_4c,local_50);
-    uVar2 = local_4c;
-    uVar5 = local_50;
-    if (bVar3) {
-      pAVar8 = BG_PlayerASM_GetAnimsetByIndex(local_48);
+    bVar2 = BG_PlayerASM_IsAnimEntryValid(pAVar6,local_4c,local_50);
+    uVar1 = local_4c;
+    uVar4 = local_50;
+    if (bVar2) {
+      pAVar6 = BG_PlayerASM_GetAnimsetByIndex(local_48);
       BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                (pAVar8,uVar2,uVar5,&local_54,local_44,local_58,(XAnimCurveID *)0x0);
-      uVar2 = local_44[0];
-      uVar5 = local_54;
-      XVar1 = local_58[0];
-      fVar11 = I_fclamp(param_4,0.0,0.9999);
-      pXVar9 = XAnimGetSubTreeAnims(pXVar7,XVar1);
-      if (pXVar9 == (XAnim_s *)0x0) {
+                (pAVar6,uVar1,uVar4,&local_54,local_44,local_58,(XAnimCurveID *)0x0);
+      uVar1 = local_44[0];
+      uVar4 = local_54;
+      subTreeID = local_58[0];
+      time_00 = I_fclamp(time,0.0,0.9999);
+      anims = XAnimGetSubTreeAnims(tree,subTreeID);
+      if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x55b,ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      iVar6 = XAnimIsLeafNode(pXVar9,local_54);
-      if (iVar6 != 0) {
-        if (pXVar9->size <= local_54) {
+      iVar5 = XAnimIsLeafNode(anims,local_54);
+      if (iVar5 != 0) {
+        if (anims->size <= local_54) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x560,ASSERT_TYPE_ASSERT,
                              "(unsigned)( animIndex ) < (unsigned)( anims->size )",
                              "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
         }
-        uVar4 = pXVar9->entries[local_54].parent;
-        if (uVar4 != 0) {
-          if (pXVar9->size <= (uint)uVar4) {
+        uVar3 = anims->entries[local_54].parent;
+        if (uVar3 != 0) {
+          if (anims->size <= (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                ,0x564,ASSERT_TYPE_ASSERT,
                                "(unsigned)( anim->parent ) < (unsigned)( anims->size )",
                                "anim->parent doesn\'t index anims->size\n\t%i not in [0, %i)");
           }
-          uVar4 = pXVar9->entries[local_54].parent;
-          if ((*(byte *)&pXVar9->entries[uVar4].field5_0x8 & 3) != 0) {
-            uVar5 = (uint)uVar4;
+          uVar3 = anims->entries[local_54].parent;
+          if ((*(byte *)&anims->entries[uVar3].field5_0x8 & 3) != 0) {
+            uVar4 = (uint)uVar3;
           }
         }
       }
-      bVar3 = XAnimHasTime(pXVar9,uVar5);
-      if (((bVar3) && (iVar6 = XAnimIsLeafNode(pXVar9,uVar5), iVar6 == 0)) &&
-         (uVar4 = XAnimGetInfoIndex(pXVar7,uVar2,XVar1,uVar5), uVar4 != 0)) {
-        pXVar10 = XAnimGetAnimInfo(uVar4);
-        (pXVar10->state).currentAnimTime = fVar11;
+      bVar2 = XAnimHasTime(anims,uVar4);
+      if (((bVar2) && (iVar5 = XAnimIsLeafNode(anims,uVar4), iVar5 == 0)) &&
+         (uVar3 = XAnimGetInfoIndex(tree,uVar1,subTreeID,uVar4), uVar3 != 0)) {
+        pXVar7 = XAnimGetAnimInfo(uVar3);
+        (pXVar7->state).currentAnimTime = time_00;
       }
-      XAnimSetTreeChildTimes(pXVar7,uVar2,XVar1,uVar5,fVar11);
+      XAnimSetTreeChildTimes(tree,uVar1,subTreeID,uVar4,time_00);
     }
   }
   return;
@@ -4286,48 +4298,49 @@ BG_PlayerASM_DebugOverrideAnimTimersSlot
 
 void __cdecl
 BG_PlayerASM_ApplyAnim
-          (entityState_t *param_1,characterInfo_t *param_2,PlayerASM_AnimSlot param_3,
-          lerpFrame_t *param_4,uint param_5,vec3_t *param_6,vec3_t *param_7,
-          PlayerASM_AnimOverrides *param_8,XModelNameMap *param_9,bool param_10)
+          (entityState_t *es,characterInfo_t *ci,PlayerASM_AnimSlot slot,lerpFrame_t *lf,uint flags,
+          vec3_t *movingPlatformOrigin,vec3_t *movingPlatformAngles,
+          PlayerASM_AnimOverrides *animOverrides,XModelNameMap *modelNameMap,
+          bool previousSlotStateChanged)
 
 {
   AnimsetAlias *pAVar1;
   undefined1 auVar2 [16];
-  XAnimCurveID XVar3;
-  XAnimSyncGroupID XVar4;
-  entityState_t *peVar5;
-  vec3_t *pvVar6;
-  bool bVar7;
-  ushort uVar8;
-  uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  scr_string_t sVar12;
-  int iVar13;
-  BgStatic *pBVar14;
-  DObj *pDVar15;
-  XAnimTree *pXVar16;
-  Animset *pAVar17;
-  Animset *pAVar18;
-  XAnim_s *pXVar19;
-  XAnim_s *pXVar20;
-  XAnimInfo *pXVar21;
-  ulonglong uVar22;
-  uint uVar23;
-  AnimsetState *pAVar24;
-  float fVar25;
-  XAnimSubTreeID XVar26;
-  longlong lVar27;
+  XAnimCurveID curveID;
+  XAnimSyncGroupID currentSyncGroup;
+  entityState_t *es_00;
+  vec3_t *movingPlatformAngles_00;
+  bool bVar3;
+  ushort uVar4;
+  uint uVar5;
+  uint uVar6;
+  uint uVar7;
+  scr_string_t sVar8;
+  int iVar9;
+  BgStatic *bgStatic;
+  DObj *obj;
+  XAnimTree *tree;
+  Animset *pAVar10;
+  Animset *pAVar11;
+  XAnim_s *pXVar12;
+  XAnim_s *pXVar13;
+  XAnimInfo *pXVar14;
+  ulonglong uVar15;
+  uint uVar16;
+  AnimsetState *pAVar17;
+  float fVar18;
+  XAnimSubTreeID XVar19;
+  longlong lVar20;
   undefined1 extraout_var [60];
+  float fVar21;
+  undefined1 auVar22 [16];
+  float fVar24;
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [64];
+  float aimBlendTime;
+  float fVar27;
   float fVar28;
-  undefined1 auVar29 [16];
-  float fVar31;
-  undefined1 auVar32 [64];
-  undefined1 auVar33 [64];
-  float fVar34;
-  float fVar35;
-  float fVar36;
-  float fVar37;
+  float fVar29;
   undefined1 auStackY_238 [32];
   bool local_198;
   XAnimCurveID local_197;
@@ -4365,83 +4378,83 @@ BG_PlayerASM_ApplyAnim
   vec3_t *local_e8;
   vec3_t local_e0;
   ulonglong local_d0;
-  undefined1 auVar30 [64];
+  undefined1 auVar23 [64];
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_238;
-  local_e8 = param_6;
-  local_f0 = param_7;
-  local_130 = param_8;
-  local_150 = param_9;
-  local_196[0] = (bool)param_3;
-  local_120 = param_2;
-  local_110 = param_4;
-  local_108 = param_1;
+  local_e8 = movingPlatformOrigin;
+  local_f0 = movingPlatformAngles;
+  local_130 = animOverrides;
+  local_150 = modelNameMap;
+  local_196[0] = (bool)slot;
+  local_120 = ci;
+  local_110 = lf;
+  local_108 = es;
   BG_CheckThread();
   local_168 = 0;
   local_158[0] = 0.0;
   local_15c = 0;
   local_17c[0] = XANIM_SUBTREE_DEFAULT;
-  auVar33 = ZEXT1264(ZEXT812(0));
-  auVar32 = ZEXT1264(ZEXT812(0));
-  if (param_1 == (entityState_t *)0x0) {
+  auVar26 = ZEXT1264(ZEXT812(0));
+  auVar25 = ZEXT1264(ZEXT812(0));
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x5d7,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x5d8,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  pBVar14 = BgStatic::GetActiveStatics();
-  pDVar15 = BG_GetDObj(pBVar14,(int)param_1->number);
-  if (pDVar15 == (DObj *)0x0) {
+  bgStatic = BgStatic::GetActiveStatics();
+  obj = BG_GetDObj(bgStatic,(int)es->number);
+  if (obj == (DObj *)0x0) {
     return;
   }
-  local_148 = pDVar15;
-  pXVar16 = DObjGetTree(pDVar15);
-  if (pXVar16 == (XAnimTree *)0x0) {
+  local_148 = obj;
+  tree = DObjGetTree(obj);
+  if (tree == (XAnimTree *)0x0) {
     return;
   }
-  local_f8 = pXVar16;
-  Profile_Begin((pXVar16->owner != SERVER) + 0x1b7);
-  local_118 = (**(code **)((longlong)*pBVar14 + 8))(pBVar14);
+  local_f8 = tree;
+  Profile_Begin((tree->owner != SERVER) + 0x1b7);
+  local_118 = (**(code **)((longlong)*bgStatic + 8))(bgStatic);
   if (local_118 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x5f2,ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
   }
-  uVar9 = param_4->animationNumber;
-  fVar35 = 1.0;
-  fVar36 = 3.0;
-  fVar37 = 65.0;
+  uVar5 = lf->animationNumber;
+  fVar27 = 1.0;
+  fVar28 = 3.0;
+  fVar29 = 65.0;
   local_138 = (AnimsetAlias *)0x0;
   local_183 = '\0';
   local_178 = 0xffffffff;
-  local_160 = param_5 >> 3 & 1;
+  local_160 = flags >> 3 & 1;
   local_174 = 0xffffffff;
-  local_190 = auVar33._0_4_;
+  local_190 = auVar26._0_4_;
   local_180 = 0xffffffff;
   local_170 = 0xffffffff;
-  fVar31 = fVar35;
-  local_164 = uVar9;
-  local_16c = BG_PlayerASM_UnpackAnimFromCi(param_2,param_3,&local_188,&local_180,&local_170);
-  local_198 = local_16c != uVar9;
-  if (pDVar15->tree == (XAnimTree *)0x0) {
+  fVar24 = fVar27;
+  local_164 = uVar5;
+  local_16c = BG_PlayerASM_UnpackAnimFromCi(ci,slot,&local_188,&local_180,&local_170);
+  local_198 = local_16c != uVar5;
+  if (obj->tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x1e5,ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x1e7,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if ((param_5 & 0x10) == 0) {
-    if (((param_5 & 2) != 0) ||
-       (uVar9 = BG_PlayerASM_GetAnim(param_2,param_3), param_4->animationNumber != uVar9)) {
-      uVar11 = local_170;
-      uVar9 = local_180;
+  if ((flags & 0x10) == 0) {
+    if (((flags & 2) != 0) || (uVar5 = BG_PlayerASM_GetAnim(ci,slot), lf->animationNumber != uVar5))
+    {
+      uVar7 = local_170;
+      uVar5 = local_180;
       if (3 < local_188) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
@@ -4450,39 +4463,39 @@ BG_PlayerASM_ApplyAnim
                            "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      auVar30 = ZEXT464(0x3e4ccccd);
-      auVar29 = auVar30._0_16_;
+      auVar23 = ZEXT464(0x3e4ccccd);
+      auVar22 = auVar23._0_16_;
       local_128 = (AnimsetAlias *)0x0;
       local_100 = (AnimsetAnim *)0x0;
       local_197 = DEFAULT;
       if (local_16c != 0) {
-        pAVar17 = BG_PlayerASM_GetAnimsetByIndex(local_188);
-        if (pAVar17 == (Animset *)0x0) {
+        pAVar10 = BG_PlayerASM_GetAnimsetByIndex(local_188);
+        if (pAVar10 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0xa9,ASSERT_TYPE_ASSERT,"(animset)","%s");
         }
-        if (pAVar17->mode != ASM_MODE_PLAYER) {
+        if (pAVar10->mode != ASM_MODE_PLAYER) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0xaa,ASSERT_TYPE_ASSERT,"(animset->mode == ASM_MODE_PLAYER)","%s");
         }
-        bVar7 = BG_PlayerASM_IsAnimEntryValid(pAVar17,uVar9,uVar11);
-        auVar29 = auVar30._0_16_;
-        if (bVar7) {
+        bVar3 = BG_PlayerASM_IsAnimEntryValid(pAVar10,uVar5,uVar7);
+        auVar22 = auVar23._0_16_;
+        if (bVar3) {
           BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                    (pAVar17,uVar9,uVar11,&local_128,&local_100);
-          auVar29 = auVar30._0_16_;
+                    (pAVar10,uVar5,uVar7,&local_128,&local_100);
+          auVar22 = auVar23._0_16_;
           if (local_128 != (AnimsetAlias *)0x0) {
-            sVar12 = local_128->curveName;
-            auVar30 = ZEXT464((uint)local_128->blendtime);
-            auVar29 = ZEXT416((uint)local_128->blendtime);
-            fVar35 = ((local_128->u).m_PlayerAnimsetAlias)->rate;
-            if (sVar12 != 0) {
-              local_197 = XAnimCurve_GetIDFromPrimitiveCurveName(sVar12);
-              auVar29 = auVar30._0_16_;
+            sVar8 = local_128->curveName;
+            auVar23 = ZEXT464((uint)local_128->blendtime);
+            auVar22 = ZEXT416((uint)local_128->blendtime);
+            fVar27 = ((local_128->u).m_PlayerAnimsetAlias)->rate;
+            if (sVar8 != 0) {
+              local_197 = XAnimCurve_GetIDFromPrimitiveCurveName(sVar8);
+              auVar22 = auVar23._0_16_;
               if (local_197 == CURVE_ASSET_END) {
-                SL_ConvertToString(sVar12);
+                SL_ConvertToString(sVar8);
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                    ,0xb8,ASSERT_TYPE_ASSERT,"(*outCurveID != XAnimCurveID::MAX)",
@@ -4490,25 +4503,25 @@ BG_PlayerASM_ApplyAnim
               }
             }
             local_138 = local_128;
-            fVar36 = ((local_128->u).m_PlayerAnimsetAlias)->lerpStrengthMin;
-            fVar37 = ((local_128->u).m_PlayerAnimsetAlias)->lerpStrengthMax;
+            fVar28 = ((local_128->u).m_PlayerAnimsetAlias)->lerpStrengthMin;
+            fVar29 = ((local_128->u).m_PlayerAnimsetAlias)->lerpStrengthMax;
           }
         }
       }
-      uVar9 = local_164;
-      auVar2 = vpcmpeqd_avx(ZEXT116((byte)param_5 & 4),ZEXT416(0));
-      auVar29 = vblendvps_avx(auVar33._0_16_,auVar29,auVar2);
-      local_190 = auVar29._0_4_;
-      fVar28 = local_190;
-      if (param_4->oldFrameSnapshotTime == *(int *)(local_118 + 0x4c50)) {
+      uVar5 = local_164;
+      auVar2 = vpcmpeqd_avx(ZEXT116((byte)flags & 4),ZEXT416(0));
+      auVar22 = vblendvps_avx(auVar26._0_16_,auVar22,auVar2);
+      local_190 = auVar22._0_4_;
+      fVar21 = local_190;
+      if (lf->oldFrameSnapshotTime == *(int *)(local_118 + 0x4c50)) {
         local_160 = 1;
-        fVar28 = 0.0;
+        fVar21 = 0.0;
       }
-      fVar34 = -1.0;
+      aimBlendTime = -1.0;
       if (local_164 == 0) goto LAB_140238f08;
-      uVar11 = BG_PlayerASM_GetAnimset(param_2);
-      local_168 = uVar11;
-      if (3 < uVar11) {
+      uVar7 = BG_PlayerASM_GetAnimset(ci);
+      local_168 = uVar7;
+      if (3 < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x63c,ASSERT_TYPE_ASSERT,
@@ -4516,73 +4529,73 @@ BG_PlayerASM_ApplyAnim
                            "lastAnimsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      BG_PlayerASM_UnpackAnim(uVar11,uVar9,&local_178,&local_174);
-      pAVar17 = BG_PlayerASM_GetAnimsetByIndex(uVar11);
-      if (pAVar17 == (Animset *)0x0) {
+      BG_PlayerASM_UnpackAnim(uVar7,uVar5,&local_178,&local_174);
+      pAVar10 = BG_PlayerASM_GetAnimsetByIndex(uVar7);
+      if (pAVar10 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x640,ASSERT_TYPE_ASSERT,"(lastAnimset)","%s");
       }
-      bVar7 = BG_PlayerASM_IsAnimEntryValid(pAVar17,local_178,local_174);
-      if (!bVar7) goto LAB_140238f08;
+      bVar3 = BG_PlayerASM_IsAnimEntryValid(pAVar10,local_178,local_174);
+      if (!bVar3) goto LAB_140238f08;
       local_190 = 0.0;
       if ((local_198 == false) || (local_196[0] != false)) {
 LAB_140238c6b:
-        uVar11 = local_174;
-        uVar9 = local_178;
-        pAVar17 = BG_PlayerASM_GetAnimsetByIndex(local_168);
+        uVar7 = local_174;
+        uVar5 = local_178;
+        pAVar10 = BG_PlayerASM_GetAnimsetByIndex(local_168);
         BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                  (pAVar17,uVar9,uVar11,(uint *)local_158,&local_15c,local_17c,(XAnimCurveID *)0x0);
+                  (pAVar10,uVar5,uVar7,(uint *)local_158,&local_15c,local_17c,(XAnimCurveID *)0x0);
         local_194[0] = local_17c[0];
         local_190 = local_158[0];
         local_18c = local_15c;
-        XAnimBlendSpace_ToggleUpdate(pDVar15,local_15c,local_17c[0],(uint)local_158[0],false);
-        BG_PlayerASM_FindParentKnob(pXVar16,&local_18c,local_194,(uint *)&local_190);
-        fVar25 = local_158[0];
-        uVar9 = local_15c;
-        XVar26 = local_17c[0];
-        pXVar19 = XAnimGetSubTreeAnims(pXVar16,local_17c[0]);
-        if (pXVar19 == (XAnim_s *)0x0) {
+        XAnimBlendSpace_ToggleUpdate(obj,local_15c,local_17c[0],(uint)local_158[0],false);
+        BG_PlayerASM_FindParentKnob(tree,&local_18c,local_194,(uint *)&local_190);
+        fVar18 = local_158[0];
+        uVar5 = local_15c;
+        XVar19 = local_17c[0];
+        pXVar12 = XAnimGetSubTreeAnims(tree,local_17c[0]);
+        if (pXVar12 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x586,ASSERT_TYPE_ASSERT,"(animTreeAnims)","%s");
         }
-        if (pXVar19->size <= (uint)fVar25) {
+        if (pXVar12->size <= (uint)fVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x587,ASSERT_TYPE_ASSERT,
                              "(unsigned)( animIndex ) < (unsigned)( animTreeAnims->size )",
                              "animIndex doesn\'t index animTreeAnims->size\n\t%i not in [0, %i)");
         }
-        bVar7 = XAnimHasTime(pXVar19,(uint)fVar25);
-        if (bVar7) {
-          auVar32._0_4_ = XAnimGetTime(pXVar16,uVar9,XVar26,(uint)fVar25);
-          auVar32._4_60_ = extraout_var;
-          auVar32 = ZEXT1664(auVar32._0_16_);
-          bVar7 = XAnimHasFinished(pXVar16,uVar9,XVar26,(uint)fVar25);
-          if ((bVar7) && (bVar7 = XAnimIsLooped(pXVar19,(uint)fVar25), bVar7)) {
-            auVar32 = ZEXT1664(auVar33._0_16_);
-            XVar26 = local_194[0];
-            fVar25 = local_190;
-            uVar9 = local_18c;
+        bVar3 = XAnimHasTime(pXVar12,(uint)fVar18);
+        if (bVar3) {
+          auVar25._0_4_ = XAnimGetTime(tree,uVar5,XVar19,(uint)fVar18);
+          auVar25._4_60_ = extraout_var;
+          auVar25 = ZEXT1664(auVar25._0_16_);
+          bVar3 = XAnimHasFinished(tree,uVar5,XVar19,(uint)fVar18);
+          if ((bVar3) && (bVar3 = XAnimIsLooped(pXVar12,(uint)fVar18), bVar3)) {
+            auVar25 = ZEXT1664(auVar26._0_16_);
+            XVar19 = local_194[0];
+            fVar18 = local_190;
+            uVar5 = local_18c;
           }
-          else if ((auVar32._0_4_ < auVar33._0_4_) ||
-                  (XVar26 = local_194[0], fVar25 = local_190, uVar9 = local_18c,
-                  fVar31 < auVar32._0_4_)) {
+          else if ((auVar25._0_4_ < auVar26._0_4_) ||
+                  (XVar19 = local_194[0], fVar18 = local_190, uVar5 = local_18c,
+                  fVar24 < auVar25._0_4_)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                ,0x597,ASSERT_TYPE_ASSERT,"(time >= 0.f && time <= 1.f)","%s");
           }
         }
         else {
-          auVar32 = ZEXT1664(auVar33._0_16_);
-          XVar26 = local_194[0];
-          fVar25 = local_190;
-          uVar9 = local_18c;
+          auVar25 = ZEXT1664(auVar26._0_16_);
+          XVar19 = local_194[0];
+          fVar18 = local_190;
+          uVar5 = local_18c;
         }
       }
       else {
-        if (3 < uVar11) {
+        if (3 < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0xa6e,ASSERT_TYPE_ASSERT,
@@ -4590,70 +4603,70 @@ LAB_140238c6b:
                              "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        pAVar17 = BG_PlayerASM_GetAnimsetByIndex(uVar11);
-        if (pAVar17 == (Animset *)0x0) {
+        pAVar10 = BG_PlayerASM_GetAnimsetByIndex(uVar7);
+        if (pAVar10 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0xa70,ASSERT_TYPE_ASSERT,"(animset)","%s");
         }
-        sVar12 = pAVar17->clearStateName;
-        if ((sVar12 != 0) && (pAVar17->clearAliasName != 0)) {
+        sVar8 = pAVar10->clearStateName;
+        if ((sVar8 != 0) && (pAVar10->clearAliasName != 0)) {
           local_140 = (AnimsetState *)0x0;
-          pAVar18 = BG_PlayerASM_GetAnimsetByIndex(local_168);
-          bVar7 = BG_Animset_GetStateInfoByName(pAVar18,sVar12,&local_140,(int *)0x0);
-          if (bVar7) {
-            uVar22 = 0;
+          pAVar11 = BG_PlayerASM_GetAnimsetByIndex(local_168);
+          bVar3 = BG_Animset_GetStateInfoByName(pAVar11,sVar8,&local_140,(int *)0x0);
+          if (bVar3) {
+            uVar15 = 0;
             if (local_140->numAnimAliases != 0) {
               pAVar1 = local_140->animAliases;
               do {
-                if ((pAVar1[uVar22].name == pAVar17->clearAliasName) &&
-                   (pAVar1[uVar22].numAnims != 0)) {
-                  fVar25 = (float)(uint)((pAVar1[uVar22].anims)->anim).field0_0x0._s_0.index;
+                if ((pAVar1[uVar15].name == pAVar10->clearAliasName) &&
+                   (pAVar1[uVar15].numAnims != 0)) {
+                  fVar18 = (float)(uint)((pAVar1[uVar15].anims)->anim).field0_0x0._s_0.index;
                   goto LAB_140238c62;
                 }
-                uVar9 = (int)uVar22 + 1;
-                uVar22 = (ulonglong)uVar9;
-              } while (uVar9 < local_140->numAnimAliases);
+                uVar5 = (int)uVar15 + 1;
+                uVar15 = (ulonglong)uVar5;
+              } while (uVar5 < local_140->numAnimAliases);
             }
           }
         }
-        fVar25 = 0.0;
+        fVar18 = 0.0;
 LAB_140238c62:
-        XVar26 = XANIM_SUBTREE_DEFAULT;
-        uVar9 = 0;
-        if (fVar25 == 0.0) goto LAB_140238c6b;
+        XVar19 = XANIM_SUBTREE_DEFAULT;
+        uVar5 = 0;
+        if (fVar18 == 0.0) goto LAB_140238c6b;
       }
-      XVar3 = local_197;
-      XAnimClearTreeGoalWeights(pXVar16,uVar9,XVar26,(uint)fVar25,fVar28,0,pDVar15,local_197);
-      uVar9 = local_168;
+      curveID = local_197;
+      XAnimClearTreeGoalWeights(tree,uVar5,XVar19,(uint)fVar18,fVar21,0,obj,local_197);
+      uVar5 = local_168;
       if (local_198 == false) {
         if (local_174 != local_170) goto LAB_140238e7b;
       }
       else {
-        BG_PlayerASM_ClearGraftTrees(pDVar15,local_168,local_178,fVar28,XVar3);
+        BG_PlayerASM_ClearGraftTrees(obj,local_168,local_178,fVar21,curveID);
 LAB_140238e7b:
-        BG_PlayerASM_ClearGraftAddons(pDVar15,uVar9,local_178,fVar28,XVar3);
+        BG_PlayerASM_ClearGraftAddons(obj,uVar5,local_178,fVar21,curveID);
       }
-      fVar25 = fVar34;
+      fVar18 = aimBlendTime;
       if (local_138 != (AnimsetAlias *)0x0) {
-        fVar25 = ((local_138->u).m_PlayerAnimsetAlias)->aimBlendTime;
+        fVar18 = ((local_138->u).m_PlayerAnimsetAlias)->aimBlendTime;
       }
       BG_PlayerASM_ApplyExtraAnims
-                (local_120,pDVar15,pXVar16,local_130,local_196[0],uVar9,local_164,local_178,
-                 local_174,fVar25,local_138,true,true,local_150,param_5);
+                (local_120,obj,tree,local_130,local_196[0],uVar5,local_164,local_178,local_174,
+                 fVar18,local_138,true,true,local_150,flags);
 LAB_140238f08:
-      pAVar24 = (AnimsetState *)0x0;
-      pAVar17 = BG_PlayerASM_GetAnimsetByIndex(local_188);
-      uVar9 = local_16c;
-      if (pAVar17 == (Animset *)0x0) {
+      pAVar17 = (AnimsetState *)0x0;
+      pAVar10 = BG_PlayerASM_GetAnimsetByIndex(local_188);
+      uVar5 = local_16c;
+      if (pAVar10 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x670,ASSERT_TYPE_ASSERT,"(animset)","%s");
       }
       if ((local_16c != 0) &&
-         (bVar7 = BG_PlayerASM_IsAnimEntryValid(pAVar17,local_180,local_170), uVar23 = local_180,
-         uVar11 = local_188, bVar7)) {
-        lVar27 = (longlong)(int)local_180;
+         (bVar3 = BG_PlayerASM_IsAnimEntryValid(pAVar10,local_180,local_170), uVar16 = local_180,
+         uVar7 = local_188, bVar3)) {
+        lVar20 = (longlong)(int)local_180;
         if (3 < local_188) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
@@ -4662,31 +4675,31 @@ LAB_140238f08:
                              "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        pAVar18 = BG_PlayerASM_GetAnimsetByIndex(local_188);
-        uVar10 = local_170;
-        uVar9 = local_180;
-        if (pAVar18 != (Animset *)0x0) {
-          if (pAVar18->numStates <= uVar23) {
+        pAVar11 = BG_PlayerASM_GetAnimsetByIndex(local_188);
+        uVar6 = local_170;
+        uVar5 = local_180;
+        if (pAVar11 != (Animset *)0x0) {
+          if (pAVar11->numStates <= uVar16) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                ,0xa2c,ASSERT_TYPE_ASSERT,
                                "(unsigned)( stateIndex ) < (unsigned)( animset->numStates )",
                                "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
           }
-          pAVar24 = pAVar18->states + lVar27;
+          pAVar17 = pAVar11->states + lVar20;
         }
-        if (pAVar24 == (AnimsetState *)0x0) {
-          sVar12 = BG_PlayerASM_GetAnimsetNameByIndex(uVar11);
-          SL_ConvertToString(sVar12);
-          sVar12 = BG_PlayerASM_GetStateNameFromIndex(uVar11,uVar23);
-          SL_ConvertToString(sVar12);
+        if (pAVar17 == (AnimsetState *)0x0) {
+          sVar8 = BG_PlayerASM_GetAnimsetNameByIndex(uVar7);
+          SL_ConvertToString(sVar8);
+          sVar8 = BG_PlayerASM_GetStateNameFromIndex(uVar7,uVar16);
+          SL_ConvertToString(sVar8);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x81,ASSERT_TYPE_ASSERT,"(pState)",
                              "%s\n\tunable to find state %s in animset %s");
         }
-        uVar11 = pAVar24->restart != false | local_160;
-        local_140 = (AnimsetState *)CONCAT44(local_140._4_4_,uVar11);
+        uVar7 = pAVar17->restart != false | local_160;
+        local_140 = (AnimsetState *)CONCAT44(local_140._4_4_,uVar7);
         local_18c = 0;
         local_190 = 0.0;
         local_194[0] = XANIM_SUBTREE_DEFAULT;
@@ -4698,116 +4711,115 @@ LAB_140238f08:
                              "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        pAVar18 = BG_PlayerASM_GetAnimsetByIndex(local_188);
+        pAVar11 = BG_PlayerASM_GetAnimsetByIndex(local_188);
         BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                  (pAVar18,uVar9,uVar10,&local_18c,(uint *)&local_190,local_194,(XAnimCurveID *)0x0)
-        ;
-        pXVar19 = XAnimGetSubTreeAnims(pXVar16,local_194[0]);
-        if (pXVar19 == (XAnim_s *)0x0) {
+                  (pAVar11,uVar5,uVar6,&local_18c,(uint *)&local_190,local_194,(XAnimCurveID *)0x0);
+        pXVar12 = XAnimGetSubTreeAnims(tree,local_194[0]);
+        if (pXVar12 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x682,ASSERT_TYPE_ASSERT,"(animTreeAnims)","%s");
         }
-        if (pXVar19->size <= local_18c) {
-          sVar12 = BG_PlayerASM_GetAnimsetNameByIndex(local_188);
-          sVar12 = BG_Animset_GetAnimTree(sVar12);
-          SL_ConvertToString(sVar12);
-          sVar12 = BG_PlayerASM_GetAnimsetNameByIndex(local_188);
-          SL_ConvertToString(sVar12);
+        if (pXVar12->size <= local_18c) {
+          sVar8 = BG_PlayerASM_GetAnimsetNameByIndex(local_188);
+          sVar8 = BG_Animset_GetAnimTree(sVar8);
+          SL_ConvertToString(sVar8);
+          sVar8 = BG_PlayerASM_GetAnimsetNameByIndex(local_188);
+          SL_ConvertToString(sVar8);
           Com_Printf(0x12,
                      "BG_PlayerASM_ApplyState: Bad anim index.  entnum = %d  animset = \'%s\' animtree = \'%s\'\n"
                     );
         }
-        if ((pXVar16->children == 0) || ((param_5 & 0xb) != 0)) {
-          bVar7 = true;
+        if ((tree->children == 0) || ((flags & 0xb) != 0)) {
+          bVar3 = true;
         }
         else {
-          bVar7 = false;
+          bVar3 = false;
         }
-        uVar23 = (uint)(*(int *)(local_118 + 0x4c58) == 0);
-        if ((local_198 != false) || (bVar7)) {
+        uVar16 = (uint)(*(int *)(local_118 + 0x4c58) == 0);
+        if ((local_198 != false) || (bVar3)) {
           if (local_138 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                ,0x694,ASSERT_TYPE_ASSERT,"(alias)","%s");
           }
           BG_PlayerASM_UpdateAlwaysOn
-                    (local_120,local_148,local_196[0],local_188,local_180,fVar28,local_197,
+                    (local_120,local_148,local_196[0],local_188,local_180,fVar21,local_197,
                      ((local_138->u).m_PlayerAnimsetAlias)->customAnimHandlerType,local_150);
-          if ((local_198 != false) || (bVar7)) {
+          if ((local_198 != false) || (bVar3)) {
             BG_PlayerASM_GraftTrees
-                      (local_148,local_188,local_180,fVar28,0,uVar23,local_197,local_150);
+                      (local_148,local_188,local_180,fVar21,0,uVar16,local_197,local_150);
           }
         }
-        BG_PlayerASM_GraftAddons(local_148,local_188,local_180,fVar28,0,uVar23,local_197,local_150);
-        uVar9 = local_16c;
+        BG_PlayerASM_GraftAddons(local_148,local_188,local_180,fVar21,0,uVar16,local_197,local_150);
+        uVar5 = local_16c;
         BG_PlayerASM_ApplyExtraAnims
-                  (local_120,local_148,pXVar16,local_130,local_196[0],local_188,local_16c,local_180,
-                   local_170,fVar34,(AnimsetAlias *)0x0,false,true,local_150,param_5);
-        iVar13 = XAnimIsLeafNode(pXVar19,local_18c);
-        if ((iVar13 != 0) ||
-           (bVar7 = XAnimIsCustomNodeType(pXVar19->entries[local_18c].nodeType), bVar7)) {
+                  (local_120,local_148,tree,local_130,local_196[0],local_188,local_16c,local_180,
+                   local_170,aimBlendTime,(AnimsetAlias *)0x0,false,true,local_150,flags);
+        iVar9 = XAnimIsLeafNode(pXVar12,local_18c);
+        if ((iVar9 != 0) ||
+           (bVar3 = XAnimIsCustomNodeType(pXVar12->entries[local_18c].nodeType), bVar3)) {
           local_160 = 0;
           local_198 = false;
           local_184 = COUNT;
           local_196[0] = false;
           local_183 = BG_PlayerASM_GetAnimSyncParameters
-                                (pXVar16,pAVar17,local_188,uVar9,local_180,local_170,(uint)local_190
-                                 ,local_194[0],local_18c,local_168,local_164,local_178,local_174,
+                                (tree,pAVar10,local_188,uVar5,local_180,local_170,(uint)local_190,
+                                 local_194[0],local_18c,local_168,local_164,local_178,local_174,
                                  local_15c,local_17c[0],(uint)local_158[0],&local_198,&local_184,
                                  local_196,&local_160);
-          uVar10 = local_160;
+          uVar6 = local_160;
           if ((local_196[0] != false) && (local_160 != 0)) {
-            XAnimSetGoalWeight(local_148,(uint)local_190,local_194[0],local_160,fVar31,fVar28,fVar35
-                               ,0,uVar23,1,local_197,local_150);
+            XAnimSetGoalWeight(local_148,(uint)local_190,local_194[0],local_160,fVar24,fVar21,fVar27
+                               ,0,uVar16,1,local_197,local_150);
             XAnimClearChildGoalWeights
-                      (pXVar16,(uint)local_190,local_194[0],uVar10,auVar33._0_4_,DEFAULT);
+                      (tree,(uint)local_190,local_194[0],uVar6,auVar26._0_4_,DEFAULT);
           }
           XAnimSetCompleteGoalWeight
-                    (local_148,(uint)local_190,local_194[0],local_18c,fVar31,fVar28,fVar35,0,uVar23,
-                     uVar11,local_197,local_150);
+                    (local_148,(uint)local_190,local_194[0],local_18c,fVar24,fVar21,fVar27,0,uVar16,
+                     uVar7,local_197,local_150);
           XAnimBlendSpace_ToggleUpdate(local_148,(uint)local_190,local_194[0],local_18c,true);
-          XVar4 = local_184;
-          uVar9 = local_18c;
-          fVar35 = local_190;
-          XVar26 = local_194[0];
-          fVar28 = auVar33._0_4_;
+          currentSyncGroup = local_184;
+          uVar5 = local_18c;
+          fVar27 = local_190;
+          XVar19 = local_194[0];
+          fVar21 = auVar26._0_4_;
           if (local_198 != false) {
-            uVar22 = (ulonglong)local_18c;
+            uVar15 = (ulonglong)local_18c;
             if (COUNT < local_184) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                  ,0x47d,ASSERT_TYPE_ASSERT,
                                  "(oldSyncGroup <= XAnimSyncGroupID::COUNT)","%s");
             }
-            pXVar20 = XAnimGetSubTreeAnims(pXVar16,local_194[0]);
-            pXVar16 = local_f8;
-            if (pXVar20->size <= uVar9) {
+            pXVar13 = XAnimGetSubTreeAnims(tree,local_194[0]);
+            tree = local_f8;
+            if (pXVar13->size <= uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                  ,0x480,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( animIndex ) < (unsigned)( anims->size )",
                                  "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
             }
-            uVar8 = XAnimGetInfoIndex(local_f8,(uint)fVar35,XVar26,
-                                      (uint)pXVar20->entries[uVar22].parent);
-            fVar28 = auVar33._0_4_;
-            if (uVar8 != 0) {
-              XAnimResetSyncGroupChildren(pXVar16,uVar8,XVar4,COUNT);
-              fVar28 = auVar33._0_4_;
+            uVar4 = XAnimGetInfoIndex(local_f8,(uint)fVar27,XVar19,
+                                      (uint)pXVar13->entries[uVar15].parent);
+            fVar21 = auVar26._0_4_;
+            if (uVar4 != 0) {
+              XAnimResetSyncGroupChildren(tree,uVar4,currentSyncGroup,COUNT);
+              fVar21 = auVar26._0_4_;
             }
-            param_4 = local_110;
-            uVar11 = (uint)local_140;
+            lf = local_110;
+            uVar7 = (uint)local_140;
           }
-          fVar35 = local_190;
-          XVar26 = local_194[0];
-          uVar9 = local_16c;
+          fVar27 = local_190;
+          XVar19 = local_194[0];
+          uVar5 = local_16c;
           if (local_183 != '\0') {
-            if (((uVar11 != 0) && (uVar10 != 0)) && (uVar10 != local_18c)) {
-              local_18c = uVar10;
+            if (((uVar7 != 0) && (uVar6 != 0)) && (uVar6 != local_18c)) {
+              local_18c = uVar6;
             }
-            uVar11 = local_18c;
-            if (pXVar19->size <= local_18c) {
+            uVar7 = local_18c;
+            if (pXVar12->size <= local_18c) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                  ,0x5a1,ASSERT_TYPE_ASSERT,
@@ -4815,64 +4827,64 @@ LAB_140238f08:
                                  "animIndex doesn\'t index animTreeAnims->size\n\t%i not in [0, %i)"
                                 );
             }
-            if ((auVar32._0_4_ < fVar28) || (fVar31 < auVar32._0_4_)) {
+            if ((auVar25._0_4_ < fVar21) || (fVar24 < auVar25._0_4_)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                  ,0x5a2,ASSERT_TYPE_ASSERT,
                                  "(currentTime >= 0.f && currentTime <= 1.f)","%s");
             }
-            bVar7 = XAnimHasTime(pXVar19,local_18c);
-            uVar9 = local_16c;
-            if (bVar7) {
-              iVar13 = XAnimIsLeafNode(pXVar19,uVar11);
-              fVar31 = auVar32._0_4_;
-              if (iVar13 == 0) {
-                uVar8 = XAnimGetInfoIndex(pXVar16,(uint)fVar35,XVar26,uVar11);
-                fVar31 = auVar32._0_4_;
-                if (uVar8 != 0) {
-                  pXVar21 = XAnimGetAnimInfo(uVar8);
-                  fVar31 = auVar32._0_4_;
-                  (pXVar21->state).currentAnimTime = fVar31;
+            bVar3 = XAnimHasTime(pXVar12,local_18c);
+            uVar5 = local_16c;
+            if (bVar3) {
+              iVar9 = XAnimIsLeafNode(pXVar12,uVar7);
+              fVar24 = auVar25._0_4_;
+              if (iVar9 == 0) {
+                uVar4 = XAnimGetInfoIndex(tree,(uint)fVar27,XVar19,uVar7);
+                fVar24 = auVar25._0_4_;
+                if (uVar4 != 0) {
+                  pXVar14 = XAnimGetAnimInfo(uVar4);
+                  fVar24 = auVar25._0_4_;
+                  (pXVar14->state).currentAnimTime = fVar24;
                 }
               }
-              XAnimSetTreeChildTimes(pXVar16,(uint)fVar35,XVar26,uVar11,fVar31);
-              uVar9 = local_16c;
+              XAnimSetTreeChildTimes(tree,(uint)fVar27,XVar19,uVar7,fVar24);
+              uVar5 = local_16c;
             }
           }
         }
-        pvVar6 = local_f0;
-        peVar5 = local_108;
+        movingPlatformAngles_00 = local_f0;
+        es_00 = local_108;
         BGMovingPlatformPlayerAnim::PlayerAnimApplyRotation
-                  (&param_4->movingPlatformPlayerAnim,local_108,local_f0,param_4,&local_e0);
-        if (*(int *)(local_118 + 0x4c50) != param_4->oldFrameSnapshotTime) {
-          param_4->oldFrameSnapshotTime = *(int *)(local_118 + 0x4c50);
+                  (&lf->movingPlatformPlayerAnim,local_108,local_f0,lf,&local_e0);
+        if (*(int *)(local_118 + 0x4c50) != lf->oldFrameSnapshotTime) {
+          lf->oldFrameSnapshotTime = *(int *)(local_118 + 0x4c50);
           BGMovingPlatformPlayerAnim::PlayerAnimCachePosition
-                    (&param_4->movingPlatformPlayerAnim,peVar5,param_4,local_e8,pvVar6);
+                    (&lf->movingPlatformPlayerAnim,es_00,lf,local_e8,movingPlatformAngles_00);
         }
-        param_4->lerpStrengthMin = fVar36;
-        param_4->lerpStrengthMax = fVar37;
+        lf->lerpStrengthMin = fVar28;
+        lf->lerpStrengthMax = fVar29;
       }
-      param_4->animsetIndex = local_188;
-      param_4->animationNumber = uVar9;
+      lf->animsetIndex = local_188;
+      lf->animationNumber = uVar5;
       Profile_EndInternal((double *)0x0);
       return;
     }
   }
-  else if (pDVar15->tree->owner != CLIENT) {
+  else if (obj->tree->owner != CLIENT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x1ec,ASSERT_TYPE_ASSERT,"(animTree->owner == XAnimOwner::CLIENT)","%s");
   }
-  if ((param_5 >> 4 & 1) == 0) {
-    uVar9 = local_170;
-    uVar11 = local_180;
-    uVar23 = local_16c;
+  if ((flags >> 4 & 1) == 0) {
+    uVar5 = local_170;
+    uVar7 = local_180;
+    uVar16 = local_16c;
     if (local_16c == 0) goto LAB_14023886e;
   }
   else {
     if (local_164 == 0) goto LAB_14023886e;
-    uVar10 = BG_PlayerASM_GetAnimset(param_2);
-    if (3 < uVar10) {
+    uVar6 = BG_PlayerASM_GetAnimset(ci);
+    if (3 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                          ,0x610,ASSERT_TYPE_ASSERT,
@@ -4880,24 +4892,24 @@ LAB_140238f08:
                          "lastAnimsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    BG_PlayerASM_UnpackAnim(uVar10,local_164,&local_178,&local_174);
-    bVar7 = Dvar_GetBool_Internal_DebugName
+    BG_PlayerASM_UnpackAnim(uVar6,local_164,&local_178,&local_174);
+    bVar3 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_playerasm_client_update_lod_warn,
                        "playerasm_client_update_lod_warn");
-    if ((bVar7) && ((local_198 != false || (param_10)))) {
+    if ((bVar3) && ((local_198 != false || (previousSlotStateChanged)))) {
       Com_PrintWarning(0x13,
                        "[Entity %d, slot %d] Applying old anims to tree at low LOD (anim: %x, lf: %x)\n"
                       );
     }
-    param_10 = false;
-    uVar9 = local_174;
-    uVar11 = local_178;
-    uVar23 = local_164;
-    local_188 = uVar10;
+    previousSlotStateChanged = false;
+    uVar5 = local_174;
+    uVar7 = local_178;
+    uVar16 = local_164;
+    local_188 = uVar6;
   }
   BG_PlayerASM_ApplyExtraAnims
-            (param_2,pDVar15,pXVar16,local_130,param_3,local_188,uVar23,uVar11,uVar9,-1.0,
-             (AnimsetAlias *)0x0,false,param_10,local_150,param_5);
+            (ci,obj,tree,local_130,slot,local_188,uVar16,uVar7,uVar5,-1.0,(AnimsetAlias *)0x0,false,
+             previousSlotStateChanged,local_150,flags);
 LAB_14023886e:
   Profile_EndInternal((double *)0x0);
   return;
@@ -4916,41 +4928,41 @@ LAB_14023886e:
 
 void __cdecl
 BG_PlayerASM_AddNotify
-          (scr_string_t param_1,scr_string_t param_2,float param_3,ushort param_4,
-          XAnimParts *param_5,void *param_6,XAnimNotifyHandle *param_7)
+          (scr_string_t notifyName,scr_string_t notetrackName,float frac,ushort notifyType,
+          XAnimParts *parts,void *customData,XAnimNotifyHandle *inOutNotifyHead)
 
 {
-  PlayerASM_Context *pPVar1;
+  PlayerASM_Context *context;
   
-  if (param_6 == (void *)0x0) {
+  if (customData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x6e3,ASSERT_TYPE_ASSERT,"(customData)","%s");
   }
-  if (*(longlong *)param_6 == 0) {
+  if (*(longlong *)customData == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x6e7,ASSERT_TYPE_ASSERT,"(notetrackContext->context)","%s");
   }
-  if (*(longlong *)((longlong)param_6 + 8) == 0) {
+  if (*(longlong *)((longlong)customData + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x6e8,ASSERT_TYPE_ASSERT,"(notetrackContext->instance)","%s");
   }
-  pPVar1 = *(PlayerASM_Context **)param_6;
-  if (pPVar1->playerAsm == (BgPlayer_Asm *)0x0) {
+  context = *(PlayerASM_Context **)customData;
+  if (context->playerAsm == (BgPlayer_Asm *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x6eb,ASSERT_TYPE_ASSERT,"(context->playerAsm)","%s");
   }
-  if ((pPVar1->field0_0x0).ps == (playerState_s *)0x0) {
+  if ((context->field0_0x0).ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x6ec,ASSERT_TYPE_ASSERT,"(context->ps)","%s");
   }
   BgPlayer_Asm::RunNotetrackHandler
-            (pPVar1->playerAsm,pPVar1,*(PlayerASM_Instance **)((longlong)param_6 + 8),param_1,
-             param_2);
+            (context->playerAsm,context,*(PlayerASM_Instance **)((longlong)customData + 8),
+             notifyName,notetrackName);
   return;
 }
 
@@ -4970,7 +4982,7 @@ BG_PlayerASM_AddNotify
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __cdecl BG_PlayerASM_GetParameterValue(characterInfo_t *param_1,ushort param_2)
+float __cdecl BG_PlayerASM_GetParameterValue(characterInfo_t *ci,ushort parameterIndex)
 
 {
   undefined1 auVar1 [16];
@@ -4979,92 +4991,92 @@ float __cdecl BG_PlayerASM_GetParameterValue(characterInfo_t *param_1,ushort par
   scr_string_t *psVar4;
   float fVar5;
   
-  if (param_2 < 0x41) {
-    switch(param_2) {
+  if (parameterIndex < 0x41) {
+    switch(parameterIndex) {
     case 0:
-      return (param_1->playerASMLocomotion).lerpSpeed;
+      return (ci->playerASMLocomotion).lerpSpeed;
     default:
-      psVar4 = BG_GetPlayerAnimParameterNameByIndex((uint)param_2);
+      psVar4 = BG_GetPlayerAnimParameterNameByIndex((uint)parameterIndex);
       SL_ConvertToString(*psVar4);
       Com_PrintWarning(0x13,
                        "BG_PlayerASM_GetParameterValue(): could not find anim parameter \'%s\'.\n");
       return 0.0;
     case 3:
-      return (param_1->leftStickInputFastLerp).v[0];
+      return (ci->leftStickInputFastLerp).v[0];
     case 4:
-      return (param_1->leftStickInputFastLerp).v[1];
+      return (ci->leftStickInputFastLerp).v[1];
     case 5:
-      return (param_1->rightStickInputFastLerp).v[0];
+      return (ci->rightStickInputFastLerp).v[0];
     case 6:
-      return (param_1->rightStickInputFastLerp).v[1];
+      return (ci->rightStickInputFastLerp).v[1];
     case 7:
-      return (param_1->leftStickInputSlowLerp).v[0];
+      return (ci->leftStickInputSlowLerp).v[0];
     case 8:
-      return (param_1->leftStickInputSlowLerp).v[1];
+      return (ci->leftStickInputSlowLerp).v[1];
     case 9:
-      return (param_1->rightStickInputSlowLerp).v[0];
+      return (ci->rightStickInputSlowLerp).v[0];
     case 10:
-      return (param_1->rightStickInputSlowLerp).v[1];
+      return (ci->rightStickInputSlowLerp).v[1];
     case 0xb:
-      return (param_1->animData).distance2D;
+      return (ci->animData).distance2D;
     case 0xc:
-      return (param_1->animData).distanceZ;
+      return (ci->animData).distanceZ;
     case 0xd:
-      return (param_1->animData).angle;
+      return (ci->animData).angle;
     case 0xe:
-      return (param_1->mountAnimation).fraction;
+      return (ci->mountAnimation).fraction;
     case 0xf:
-      return (param_1->mountAnimation).angles.v[0];
+      return (ci->mountAnimation).angles.v[0];
     case 0x10:
-      return (param_1->mountAnimation).angles.v[1];
+      return (ci->mountAnimation).angles.v[1];
     case 0x11:
       return 0.0;
     case 0x12:
-      return (param_1->mount).pivotHeight;
+      return (ci->mount).pivotHeight;
     case 0x13:
-      fVar5 = vectosignedyaw((vec2_t *)&(param_1->mountAnimation).worldmodelForwardDir);
+      fVar5 = vectosignedyaw((vec2_t *)&(ci->mountAnimation).worldmodelForwardDir);
       return fVar5;
     case 0x14:
-      return (param_1->mountAnimation).yawVelocity;
+      return (ci->mountAnimation).yawVelocity;
     case 0x1d:
-      fVar5 = (param_1->torso).pitchAngle * 0.0027777778;
+      fVar5 = (ci->torso).pitchAngle * 0.0027777778;
       auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar5 + 0.5)),1);
       return (fVar5 - auVar1._0_4_) * 360.0;
     case 0x1e:
-      fVar5 = AngleDelta((param_1->torso).yawAngle,(param_1->legs).yawAngle);
+      fVar5 = AngleDelta((ci->torso).yawAngle,(ci->legs).yawAngle);
       return fVar5;
     case 0x21:
-      return (param_1->turretPlayerAngles).v[0];
+      return (ci->turretPlayerAngles).v[0];
     case 0x22:
-      return (param_1->turretPlayerAngles).v[1];
+      return (ci->turretPlayerAngles).v[1];
     case 0x23:
-      return param_1->turretPlayerHeight;
+      return ci->turretPlayerHeight;
     case 0x24:
-      return (param_1->playerASMLocomotion).lerpStrafeAngle;
+      return (ci->playerASMLocomotion).lerpStrafeAngle;
     case 0x25:
-      return (param_1->playerASMLocomotion).stopAngle;
+      return (ci->playerASMLocomotion).stopAngle;
     case 0x26:
-      return (param_1->playerASMLocomotion).stopSpeed;
+      return (ci->playerASMLocomotion).stopSpeed;
     case 0x2b:
-      return (param_1->playerASMLocomotion).lerpMoveTurn;
+      return (ci->playerASMLocomotion).lerpMoveTurn;
     case 0x2c:
-      return (param_1->vehicleAnimation).pitch;
+      return (ci->vehicleAnimation).pitch;
     case 0x2d:
-      return (param_1->vehicleAnimation).yaw;
+      return (ci->vehicleAnimation).yaw;
     case 0x2e:
-      return (param_1->playerASMLocomotion).lerpLegsYawSpeed;
+      return (ci->playerASMLocomotion).lerpLegsYawSpeed;
     case 0x32:
       goto switchD_14023e5cf_caseD_32;
     case 0x33:
-      return param_1->skydivePitchInterpolated;
+      return ci->skydivePitchInterpolated;
     case 0x34:
-      return param_1->skydiveRollInterpolated;
+      return ci->skydiveRollInterpolated;
     case 0x35:
-      return param_1->skydiveThrottleInterpolated;
+      return ci->skydiveThrottleInterpolated;
     case 0x36:
-      return param_1->skydivePolarAngleInterpolated;
+      return ci->skydivePolarAngleInterpolated;
     case 0x37:
-      return param_1->skydivePolarRadiusInterpolated;
+      return ci->skydivePolarRadiusInterpolated;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -5082,7 +5094,7 @@ switchD_14023e5cf_caseD_32:
   lVar3 = (**(code **)((longlong)*pBVar2 + 8))(pBVar2);
   if (lVar3 != 0) {
     fVar5 = BG_Execution_GetScrubTime
-                      (param_1->execution,param_1->executionStance,param_1->executionStartTime,
+                      (ci->execution,ci->executionStance,ci->executionStartTime,
                        *(int *)(lVar3 + 0x4c48),*(int *)(lVar3 + 0x4c4c));
     return fVar5;
   }
@@ -5115,9 +5127,9 @@ switchD_14023e5cf_caseD_32:
 
 bool __cdecl
 BG_PlayerASM_GetLeadAnimationInfo
-          (characterInfo_t *param_1,uint param_2,uint param_3,PlayerASM_AnimSlot param_4,
-          XAnim_s *param_5,uint param_6,float param_7,uint *param_8,XAnimParts **param_9,
-          float *param_10)
+          (characterInfo_t *ci,uint animsetIndex,uint packedAnim,PlayerASM_AnimSlot slot,
+          XAnim_s *anims,uint animIndex,float rate,uint *outLeadIndex,XAnimParts **outLeadParts,
+          float *outFrequency)
 
 {
   XAnimParameterBinding *pXVar1;
@@ -5126,23 +5138,23 @@ BG_PlayerASM_GetLeadAnimationInfo
   float *pfVar4;
   bool bVar5;
   scr_string_t sVar6;
-  scr_string_t sVar7;
-  uint uVar8;
-  uint uVar9;
-  XAnimTypeFields *pXVar10;
-  XAnimFieldArray<float> *pXVar11;
-  XAnimFieldArray<unsigned_int> *pXVar12;
-  XAnimParts *pXVar13;
-  XAnimParameterBinding *pXVar14;
-  uint uVar15;
-  longlong lVar16;
-  ushort uVar17;
-  XAnimParameterBinding **ppXVar18;
-  ulonglong uVar19;
+  scr_string_t stringValue;
+  uint animIndex_00;
+  uint uVar7;
+  XAnimTypeFields *pXVar8;
+  XAnimFieldArray<float> *pXVar9;
+  XAnimFieldArray<unsigned_int> *triangleCoords;
+  XAnimParts *pXVar10;
+  XAnimParameterBinding *pXVar11;
+  uint uVar12;
+  longlong lVar13;
+  ushort uVar14;
+  XAnimParameterBinding **ppXVar15;
+  ulonglong uVar16;
+  float fVar17;
+  float fVar18;
+  float fVar19;
   float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
   undefined1 auStackY_148 [32];
   bool local_108 [4];
   uint local_104;
@@ -5163,56 +5175,56 @@ BG_PlayerASM_GetLeadAnimationInfo
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar19 = (ulonglong)param_6;
-  pXVar14 = (XAnimParameterBinding *)(ulonglong)param_4;
-  local_e8 = param_8;
-  local_e0 = param_9;
-  local_ec = param_6;
-  local_d8 = param_10;
-  local_100[0] = param_2;
-  if (param_1 == (characterInfo_t *)0x0) {
+  uVar16 = (ulonglong)animIndex;
+  pXVar11 = (XAnimParameterBinding *)(ulonglong)slot;
+  local_e8 = outLeadIndex;
+  local_e0 = outLeadParts;
+  local_ec = animIndex;
+  local_d8 = outFrequency;
+  local_100[0] = animsetIndex;
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x77e,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_5 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x77f,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_8 == (uint *)0x0) {
+  if (outLeadIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x780,ASSERT_TYPE_ASSERT,"(outLeadIndex)","%s");
   }
-  if (param_10 == (float *)0x0) {
+  if (outFrequency == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x781,ASSERT_TYPE_ASSERT,"(outFrequency)","%s");
   }
-  if (param_5->size <= param_6) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x782,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if (SECONDARY < param_4) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x783,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  local_c8 = pXVar14;
-  bVar5 = XAnimIsCustomNodeByName(param_5,param_6,scr_const.xanimBlendSpace2D);
+  local_c8 = pXVar11;
+  bVar5 = XAnimIsCustomNodeByName(anims,animIndex,scr_const.xanimBlendSpace2D);
   if (bVar5) {
-    fVar23 = -3.4028235e+38;
+    fVar20 = -3.4028235e+38;
     local_104 = 0xffffffff;
-    if (((param_1->playerASMLocomotion).animCache[(longlong)pXVar14].animsetIndex == param_2) &&
-       ((param_1->playerASMLocomotion).animCache[(longlong)pXVar14].packedAnim == param_3)) {
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[0]) {
+    if (((ci->playerASMLocomotion).animCache[(longlong)pXVar11].animsetIndex == animsetIndex) &&
+       ((ci->playerASMLocomotion).animCache[(longlong)pXVar11].packedAnim == packedAnim)) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[0]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7a0,ASSERT_TYPE_ASSERT,
@@ -5221,8 +5233,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[0] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[1]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[1]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7a1,ASSERT_TYPE_ASSERT,
@@ -5231,8 +5243,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[1] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[2]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[2]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7a2,ASSERT_TYPE_ASSERT,
@@ -5241,8 +5253,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[2] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[3]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[3]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7a3,ASSERT_TYPE_ASSERT,
@@ -5251,67 +5263,64 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[3] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if ((param_1->playerASMLocomotion).animCache[(longlong)pXVar14].coords ==
+      if ((ci->playerASMLocomotion).animCache[(longlong)pXVar11].coords ==
           (XAnimFieldArray<float> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7a5,ASSERT_TYPE_ASSERT,"(animCache->coords)","%s");
       }
-      if ((param_1->playerASMLocomotion).animCache[(longlong)pXVar14].triangleCoords ==
+      if ((ci->playerASMLocomotion).animCache[(longlong)pXVar11].triangleCoords ==
           (XAnimFieldArray<unsigned_int> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7a6,ASSERT_TYPE_ASSERT,"(animCache->triangleCoords)","%s");
       }
-      pXVar1 = param_5->bindings;
-      pXVar11 = (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].coords;
-      pXVar12 = (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].triangleCoords;
-      local_b0 = (vec2_t)(pXVar1 + (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].
+      pXVar1 = anims->bindings;
+      pXVar9 = (ci->playerASMLocomotion).animCache[(longlong)pXVar11].coords;
+      triangleCoords = (ci->playerASMLocomotion).animCache[(longlong)pXVar11].triangleCoords;
+      local_b0 = (vec2_t)(pXVar1 + (ci->playerASMLocomotion).animCache[(longlong)pXVar11].
                                    bindingIndexes[2]);
-      local_f8 = pXVar1 + (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes
-                          [3];
-      local_c0 = pXVar1 + (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes
-                          [5];
-      pXVar14 = pXVar1 + (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes
-                         [4];
+      local_f8 = pXVar1 + (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[3];
+      local_c0 = pXVar1 + (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[5];
+      pXVar11 = pXVar1 + (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[4];
     }
     else {
-      pXVar10 = XAnimGetTypeFieldsForNodeType(param_5->entries[uVar19].nodeType);
-      if (pXVar10 == (XAnimTypeFields *)0x0) {
+      pXVar8 = XAnimGetTypeFieldsForNodeType(anims->entries[uVar16].nodeType);
+      if (pXVar8 == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7b5,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
       }
       local_b8 = XAnimFindConstantBindParameterByFieldName
-                           (param_5,param_6,scr_const.xanimBlendSpaceCoords,pXVar10);
+                           (anims,animIndex,scr_const.xanimBlendSpaceCoords,pXVar8);
       local_d0 = XAnimFindConstantBindParameterByFieldName
-                           (param_5,param_6,scr_const.xanimBlendSpace2DEdges,pXVar10);
+                           (anims,animIndex,scr_const.xanimBlendSpace2DEdges,pXVar8);
       local_b0 = (vec2_t)XAnimFindDynamicBindParameterByFieldName
-                                   (param_5,param_6,scr_const.xanimBlendSpace2DValueX,pXVar10);
+                                   (anims,animIndex,scr_const.xanimBlendSpace2DValueX,pXVar8);
       local_f8 = XAnimFindDynamicBindParameterByFieldName
-                           (param_5,param_6,scr_const.xanimBlendSpace2DValueY,pXVar10);
+                           (anims,animIndex,scr_const.xanimBlendSpace2DValueY,pXVar8);
       local_a8 = (vec2_t)XAnimFindConstantBindParameterByFieldName
-                                   (param_5,param_6,scr_const.xanimBlendSpace2DAxisXRange,pXVar10);
+                                   (anims,animIndex,scr_const.xanimBlendSpace2DAxisXRange,pXVar8);
       local_c0 = XAnimFindConstantBindParameterByFieldName
-                           (param_5,param_6,scr_const.xanimBlendSpace2DAxisYRange,pXVar10);
+                           (anims,animIndex,scr_const.xanimBlendSpace2DAxisYRange,pXVar8);
       pXVar1 = local_d0;
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].animsetIndex = param_2;
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].packedAnim = param_3;
-      lVar16 = (longlong)local_b8 - (longlong)param_5->bindings;
-      lVar16 = lVar16 / 6 + (lVar16 >> 0x3f);
-      uVar17 = (short)(lVar16 >> 2) - (short)(lVar16 >> 0x3f);
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[0] = uVar17;
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[1] =
-           (ushort)(((longlong)local_d0 - (longlong)param_5->bindings) / 0x18);
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[2] =
-           (ushort)(((longlong)local_b0 - (longlong)param_5->bindings) / 0x18);
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[3] =
-           (ushort)(((longlong)local_f8 - (longlong)param_5->bindings) / 0x18);
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[4] =
-           (ushort)(((longlong)local_a8 - (longlong)param_5->bindings) / 0x18);
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[5] =
-           (ushort)(((longlong)local_c0 - (longlong)param_5->bindings) / 0x18);
-      if (param_5->numBindings <= uVar17) {
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].animsetIndex = animsetIndex;
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].packedAnim = packedAnim;
+      lVar13 = (longlong)local_b8 - (longlong)anims->bindings;
+      lVar13 = lVar13 / 6 + (lVar13 >> 0x3f);
+      uVar14 = (short)(lVar13 >> 2) - (short)(lVar13 >> 0x3f);
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[0] = uVar14;
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[1] =
+           (ushort)(((longlong)local_d0 - (longlong)anims->bindings) / 0x18);
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[2] =
+           (ushort)(((longlong)local_b0 - (longlong)anims->bindings) / 0x18);
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[3] =
+           (ushort)(((longlong)local_f8 - (longlong)anims->bindings) / 0x18);
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[4] =
+           (ushort)(((longlong)local_a8 - (longlong)anims->bindings) / 0x18);
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[5] =
+           (ushort)(((longlong)local_c0 - (longlong)anims->bindings) / 0x18);
+      if (anims->numBindings <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7c9,ASSERT_TYPE_ASSERT,
@@ -5320,8 +5329,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[0] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[1]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[1]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7ca,ASSERT_TYPE_ASSERT,
@@ -5330,8 +5339,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[1] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[2]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[2]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7cb,ASSERT_TYPE_ASSERT,
@@ -5340,8 +5349,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[2] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[3]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[3]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7cc,ASSERT_TYPE_ASSERT,
@@ -5350,8 +5359,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[3] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[4]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[4]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7cd,ASSERT_TYPE_ASSERT,
@@ -5360,8 +5369,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                            "animCache->bindingIndexes[4] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                           );
       }
-      if (param_5->numBindings <=
-          (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[5]) {
+      if (anims->numBindings <=
+          (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[5]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7ce,ASSERT_TYPE_ASSERT,
@@ -5372,142 +5381,143 @@ BG_PlayerASM_GetLeadAnimationInfo
       }
       sVar6 = truncate_cast<enum_scr_string_t,unsigned_int>
                         ((local_b8->field4_0x8).dynamic.fieldName);
-      sVar7 = truncate_cast<enum_scr_string_t,unsigned_int>((pXVar1->field4_0x8).dynamic.fieldName);
+      stringValue = truncate_cast<enum_scr_string_t,unsigned_int>
+                              ((pXVar1->field4_0x8).dynamic.fieldName);
       if (sVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node_api.h",0xeb,
                            ASSERT_TYPE_ASSERT,"(hash != ( static_cast< scr_string_t >( 0 ) ))","%s")
         ;
       }
-      pXVar11 = (XAnimFieldArray<float> *)SL_ConvertToString(sVar6);
-      if (pXVar11 == (XAnimFieldArray<float> *)0x0) {
+      pXVar9 = (XAnimFieldArray<float> *)SL_ConvertToString(sVar6);
+      if (pXVar9 == (XAnimFieldArray<float> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7d4,ASSERT_TYPE_ASSERT,"(coords)","%s");
       }
-      if (sVar7 == 0) {
+      if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node_api.h",0xeb,
                            ASSERT_TYPE_ASSERT,"(hash != ( static_cast< scr_string_t >( 0 ) ))","%s")
         ;
       }
-      pXVar12 = (XAnimFieldArray<unsigned_int> *)SL_ConvertToString(sVar7);
-      if (pXVar12 == (XAnimFieldArray<unsigned_int> *)0x0) {
+      triangleCoords = (XAnimFieldArray<unsigned_int> *)SL_ConvertToString(stringValue);
+      if (triangleCoords == (XAnimFieldArray<unsigned_int> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x7d7,ASSERT_TYPE_ASSERT,"(triangleCoords)","%s");
       }
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].coords = pXVar11;
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].triangleCoords = pXVar12;
-      pXVar14 = (XAnimParameterBinding *)local_a8;
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].coords = pXVar9;
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].triangleCoords = triangleCoords;
+      pXVar11 = (XAnimParameterBinding *)local_a8;
     }
     pXVar1 = local_c8;
-    fVar22 = 0.0;
+    fVar19 = 0.0;
     local_a0.v[0] = 0.0;
     local_a0.v[1] = 0.0;
-    uVar9 = 0xffffffff;
+    uVar7 = 0xffffffff;
     local_a0.v[2] = 0.0;
-    uVar15 = (uint)(param_1->playerASMLocomotion).lastTriangleIndex[(longlong)local_c8];
+    uVar12 = (uint)(ci->playerASMLocomotion).lastTriangleIndex[(longlong)local_c8];
     local_f0 = 0xffffffff;
-    if (uVar15 < pXVar12->size / 3) {
-      local_f0 = uVar15;
+    if (uVar12 < triangleCoords->size / 3) {
+      local_f0 = uVar12;
     }
-    fVar20 = BG_PlayerASM_GetParameterValue(param_1,*(ushort *)((longlong)local_b0 + 0xc));
-    fVar21 = BG_PlayerASM_GetParameterValue
-                       (param_1,(local_f8->field4_0x8).dynamic.sourceParameterIndex);
-    fVar20 = I_fclamp(fVar20,(float)(pXVar14->field4_0x8).dynamic.fieldName,
-                      *(float *)((longlong)&pXVar14->field4_0x8 + 4));
-    local_a8 = (vec2_t)CONCAT44(local_a8._4_4_,fVar20);
-    fVar20 = I_fclamp(fVar21,(float)(local_c0->field4_0x8).dynamic.fieldName,
+    fVar17 = BG_PlayerASM_GetParameterValue(ci,*(ushort *)((longlong)local_b0 + 0xc));
+    fVar18 = BG_PlayerASM_GetParameterValue(ci,(local_f8->field4_0x8).dynamic.sourceParameterIndex);
+    fVar17 = I_fclamp(fVar17,(float)(pXVar11->field4_0x8).dynamic.fieldName,
+                      *(float *)((longlong)&pXVar11->field4_0x8 + 4));
+    local_a8 = (vec2_t)CONCAT44(local_a8._4_4_,fVar17);
+    fVar17 = I_fclamp(fVar18,(float)(local_c0->field4_0x8).dynamic.fieldName,
                       *(float *)((longlong)&local_c0->field4_0x8 + 4));
-    local_a8._4_4_ = fVar20;
-    XAnimBlendSpace2D_CalcWeights(pXVar12,pXVar11,local_a8,&local_a0,local_100,&local_f0);
-    uVar15 = 0;
-    (param_1->playerASMLocomotion).lastTriangleIndex[(longlong)pXVar1] = (ushort)local_f0;
+    local_a8._4_4_ = fVar17;
+    XAnimBlendSpace2D_CalcWeights(triangleCoords,pXVar9,local_a8,&local_a0,local_100,&local_f0);
+    uVar12 = 0;
+    (ci->playerASMLocomotion).lastTriangleIndex[(longlong)pXVar1] = (ushort)local_f0;
     local_b0 = (vec2_t)0x0;
-    fVar20 = 0.0;
-    fVar21 = 0.0;
+    fVar17 = 0.0;
+    fVar18 = 0.0;
     do {
-      lVar16 = (longlong)(int)uVar15;
-      if (fVar22 < *(float *)((longlong)&local_a0 + lVar16 * 4)) {
-        if (pXVar12->size <= local_100[0] * 3) {
+      lVar13 = (longlong)(int)uVar12;
+      if (fVar19 < *(float *)((longlong)&local_a0 + lVar13 * 4)) {
+        if (triangleCoords->size <= local_100[0] * 3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace.h"
                              ,0x8d,ASSERT_TYPE_ASSERT,
                              "(unsigned)( index * 3 ) < (unsigned)( triangleCoord->size )",
                              "index * 3 doesn\'t index triangleCoord->size\n\t%i not in [0, %i)");
         }
-        if (pXVar12->values + local_100[0] * 3 == (uint *)0x0) {
+        if (triangleCoords->values + local_100[0] * 3 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x7ff,ASSERT_TYPE_ASSERT,"(coordIndexes)","%s");
         }
-        uVar8 = XAnimGetChildAt(param_5,local_ec,
-                                *(uint *)((longlong)(pXVar12->values + local_100[0] * 3) +
-                                         (longlong)local_b0));
-        pXVar13 = BG_PlayerASM_GetXAnimParts(param_5,uVar8,(uint *)0x0);
-        uVar9 = local_104;
-        if ((pXVar13 != (XAnimParts *)0x0) && (fVar22 != pXVar13->frequency)) {
-          if (2 < uVar15) {
+        animIndex_00 = XAnimGetChildAt(anims,local_ec,
+                                       *(uint *)((longlong)
+                                                 (triangleCoords->values + local_100[0] * 3) +
+                                                (longlong)local_b0));
+        pXVar10 = BG_PlayerASM_GetXAnimParts(anims,animIndex_00,(uint *)0x0);
+        uVar7 = local_104;
+        if ((pXVar10 != (XAnimParts *)0x0) && (fVar19 != pXVar10->frequency)) {
+          if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (fVar23 < *(float *)((longlong)&local_a0 + lVar16 * 4)) {
-            local_104 = uVar8;
-            if (2 < uVar15) {
+          if (fVar20 < *(float *)((longlong)&local_a0 + lVar13 * 4)) {
+            local_104 = animIndex_00;
+            if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                  ASSERT_TYPE_SANITY,
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            fVar23 = *(float *)((longlong)&local_a0 + lVar16 * 4);
-            *local_e0 = pXVar13;
+            fVar20 = *(float *)((longlong)&local_a0 + lVar13 * 4);
+            *local_e0 = pXVar10;
           }
-          if (2 < uVar15) {
+          if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar20 = fVar20 + *(float *)((longlong)&local_a0 + lVar16 * 4);
-          if (2 < uVar15) {
+          fVar17 = fVar17 + *(float *)((longlong)&local_a0 + lVar13 * 4);
+          if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar21 = fVar21 + *(float *)((longlong)&local_a0 + lVar16 * 4) * pXVar13->frequency *
-                            param_7;
-          uVar9 = local_104;
+          fVar18 = fVar18 + *(float *)((longlong)&local_a0 + lVar13 * 4) * pXVar10->frequency * rate
+          ;
+          uVar7 = local_104;
         }
       }
-      uVar15 = uVar15 + 1;
+      uVar12 = uVar12 + 1;
       local_b0.v = local_b0.v + 4;
-    } while (uVar15 < 3);
-    *local_e8 = uVar9;
-    if (fVar20 != fVar22) {
-      fVar22 = fVar21 / fVar20;
+    } while (uVar12 < 3);
+    *local_e8 = uVar7;
+    if (fVar17 != fVar19) {
+      fVar19 = fVar18 / fVar17;
     }
-    *local_d8 = fVar22;
+    *local_d8 = fVar19;
     bVar5 = true;
   }
   else {
-    bVar5 = XAnimIsCustomNodeByName(param_5,param_6,scr_const.xanimBlendSpace1D);
-    uVar9 = 0;
+    bVar5 = XAnimIsCustomNodeByName(anims,animIndex,scr_const.xanimBlendSpace1D);
+    uVar7 = 0;
     if (bVar5) {
-      fVar23 = -3.4028235e+38;
+      fVar20 = -3.4028235e+38;
       local_104 = 0xffffffff;
       local_f8 = (XAnimParameterBinding *)0x0;
-      if (((param_1->playerASMLocomotion).animCache[(longlong)pXVar14].animsetIndex == param_2) &&
-         ((param_1->playerASMLocomotion).animCache[(longlong)pXVar14].packedAnim == param_3)) {
-        if (param_5->numBindings <=
-            (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[0]) {
+      if (((ci->playerASMLocomotion).animCache[(longlong)pXVar11].animsetIndex == animsetIndex) &&
+         ((ci->playerASMLocomotion).animCache[(longlong)pXVar11].packedAnim == packedAnim)) {
+        if (anims->numBindings <=
+            (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x830,ASSERT_TYPE_ASSERT,
@@ -5516,8 +5526,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                              "animCache->bindingIndexes[0] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                             );
         }
-        if (param_5->numBindings <=
-            (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[1]) {
+        if (anims->numBindings <=
+            (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[1]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x831,ASSERT_TYPE_ASSERT,
@@ -5526,30 +5536,30 @@ BG_PlayerASM_GetLeadAnimationInfo
                              "animCache->bindingIndexes[1] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                             );
         }
-        pXVar11 = (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].coords;
-        pXVar14 = param_5->bindings +
-                  (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[1];
+        pXVar9 = (ci->playerASMLocomotion).animCache[(longlong)pXVar11].coords;
+        pXVar11 = anims->bindings +
+                  (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[1];
       }
       else {
-        pXVar10 = XAnimGetTypeFieldsForNodeType(param_5->entries[uVar19].nodeType);
-        if (pXVar10 == (XAnimTypeFields *)0x0) {
+        pXVar8 = XAnimGetTypeFieldsForNodeType(anims->entries[uVar16].nodeType);
+        if (pXVar8 == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x83b,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
         }
         local_c8 = XAnimFindConstantBindParameterByFieldName
-                             (param_5,param_6,scr_const.xanimBlendSpaceCoords,pXVar10);
+                             (anims,animIndex,scr_const.xanimBlendSpaceCoords,pXVar8);
         local_d0 = XAnimFindDynamicBindParameterByFieldName
-                             (param_5,param_6,scr_const.xanimBlendSpace1DValue,pXVar10);
-        (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].animsetIndex = local_100[0];
-        (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].packedAnim = param_3;
-        lVar16 = (longlong)local_c8 - (longlong)param_5->bindings;
-        lVar16 = lVar16 / 6 + (lVar16 >> 0x3f);
-        uVar17 = (short)(lVar16 >> 2) - (short)(lVar16 >> 0x3f);
-        (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[0] = uVar17;
-        (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[1] =
-             (ushort)(((longlong)local_d0 - (longlong)param_5->bindings) / 0x18);
-        if (param_5->numBindings <= uVar17) {
+                             (anims,animIndex,scr_const.xanimBlendSpace1DValue,pXVar8);
+        (ci->playerASMLocomotion).animCache[(longlong)pXVar11].animsetIndex = local_100[0];
+        (ci->playerASMLocomotion).animCache[(longlong)pXVar11].packedAnim = packedAnim;
+        lVar13 = (longlong)local_c8 - (longlong)anims->bindings;
+        lVar13 = lVar13 / 6 + (lVar13 >> 0x3f);
+        uVar14 = (short)(lVar13 >> 2) - (short)(lVar13 >> 0x3f);
+        (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[0] = uVar14;
+        (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[1] =
+             (ushort)(((longlong)local_d0 - (longlong)anims->bindings) / 0x18);
+        if (anims->numBindings <= uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x845,ASSERT_TYPE_ASSERT,
@@ -5558,8 +5568,8 @@ BG_PlayerASM_GetLeadAnimationInfo
                              "animCache->bindingIndexes[0] doesn\'t index anims->numBindings\n\t%i not in [0, %i)"
                             );
         }
-        if (param_5->numBindings <=
-            (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].bindingIndexes[1]) {
+        if (anims->numBindings <=
+            (ci->playerASMLocomotion).animCache[(longlong)pXVar11].bindingIndexes[1]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x846,ASSERT_TYPE_ASSERT,
@@ -5570,20 +5580,20 @@ BG_PlayerASM_GetLeadAnimationInfo
         }
         sVar6 = truncate_cast<enum_scr_string_t,unsigned_int>
                           ((local_c8->field4_0x8).dynamic.fieldName);
-        pXVar11 = XAnimNode_GetFloatFieldArray(sVar6);
-        if (pXVar11 == (XAnimFieldArray<float> *)0x0) {
+        pXVar9 = XAnimNode_GetFloatFieldArray(sVar6);
+        if (pXVar9 == (XAnimFieldArray<float> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x84b,ASSERT_TYPE_ASSERT,"(coords)","%s");
         }
-        (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].coords = pXVar11;
-        pXVar14 = local_d0;
+        (ci->playerASMLocomotion).animCache[(longlong)pXVar11].coords = pXVar9;
+        pXVar11 = local_d0;
       }
-      fVar20 = 0.0;
+      fVar17 = 0.0;
       local_b0 = (vec2_t)0x0;
-      fVar22 = BG_PlayerASM_GetParameterValue
-                         (param_1,(pXVar14->field4_0x8).dynamic.sourceParameterIndex);
-      bVar5 = XAnimBlendSpace1D_CalcWeights(pXVar11,fVar22,&local_b0,local_108,(uint *)&local_f8);
+      fVar19 = BG_PlayerASM_GetParameterValue(ci,(pXVar11->field4_0x8).dynamic.sourceParameterIndex)
+      ;
+      bVar5 = XAnimBlendSpace1D_CalcWeights(pXVar9,fVar19,&local_b0,local_108,(uint *)&local_f8);
       pfVar4 = local_d8;
       ppXVar3 = local_e0;
       puVar2 = local_e8;
@@ -5592,76 +5602,76 @@ BG_PlayerASM_GetLeadAnimationInfo
       *local_d8 = 0.0;
       if (local_108[0] == false) {
         if (bVar5) {
-          fVar22 = 0.0;
-          fVar21 = 0.0;
-          ppXVar18 = &local_f8;
+          fVar19 = 0.0;
+          fVar18 = 0.0;
+          ppXVar15 = &local_f8;
           do {
-            uVar15 = XAnimGetChildAt(param_5,(uint)uVar19,*(uint *)ppXVar18);
-            pXVar13 = BG_PlayerASM_GetXAnimParts(param_5,uVar15,(uint *)0x0);
-            if ((pXVar13 != (XAnimParts *)0x0) && (fVar20 != pXVar13->frequency)) {
-              if (1 < uVar9) {
+            uVar12 = XAnimGetChildAt(anims,(uint)uVar16,*(uint *)ppXVar15);
+            pXVar10 = BG_PlayerASM_GetXAnimParts(anims,uVar12,(uint *)0x0);
+            if ((pXVar10 != (XAnimParts *)0x0) && (fVar17 != pXVar10->frequency)) {
+              if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x15,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              lVar16 = (longlong)(int)uVar9;
-              if (fVar23 < *(float *)((longlong)&local_b0 + lVar16 * 4)) {
-                local_104 = uVar15;
-                if (1 < uVar9) {
+              lVar13 = (longlong)(int)uVar7;
+              if (fVar20 < *(float *)((longlong)&local_b0 + lVar13 * 4)) {
+                local_104 = uVar12;
+                if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                      0x15,ASSERT_TYPE_SANITY,
                                      "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                      ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
                 }
-                fVar23 = *(float *)((longlong)&local_b0 + lVar16 * 4);
-                *local_e0 = pXVar13;
+                fVar20 = *(float *)((longlong)&local_b0 + lVar13 * 4);
+                *local_e0 = pXVar10;
               }
-              if (1 < uVar9) {
+              if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x15,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              fVar22 = fVar22 + *(float *)((longlong)&local_b0 + lVar16 * 4);
-              if (1 < uVar9) {
+              fVar19 = fVar19 + *(float *)((longlong)&local_b0 + lVar13 * 4);
+              if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x15,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              fVar21 = fVar21 + pXVar13->frequency * *(float *)((longlong)&local_b0 + lVar16 * 4) *
-                                param_7;
+              fVar18 = fVar18 + pXVar10->frequency * *(float *)((longlong)&local_b0 + lVar13 * 4) *
+                                rate;
             }
-            uVar19 = (ulonglong)local_ec;
-            uVar9 = uVar9 + 1;
-            ppXVar18 = (XAnimParameterBinding **)((longlong)ppXVar18 + 4);
-          } while (uVar9 < 2);
+            uVar16 = (ulonglong)local_ec;
+            uVar7 = uVar7 + 1;
+            ppXVar15 = (XAnimParameterBinding **)((longlong)ppXVar15 + 4);
+          } while (uVar7 < 2);
           *local_e8 = local_104;
-          if (fVar22 != fVar20) {
-            fVar20 = fVar21 / fVar22;
+          if (fVar19 != fVar17) {
+            fVar17 = fVar18 / fVar19;
           }
-          *local_d8 = fVar20;
+          *local_d8 = fVar17;
         }
       }
       else {
-        uVar9 = XAnimGetChildAt(param_5,param_6,(uint)local_f8);
-        pXVar13 = BG_PlayerASM_GetXAnimParts(param_5,uVar9,(uint *)0x0);
-        if ((pXVar13 != (XAnimParts *)0x0) && (fVar20 != pXVar13->frequency)) {
-          *puVar2 = uVar9;
-          *ppXVar3 = pXVar13;
-          *pfVar4 = pXVar13->frequency;
+        uVar7 = XAnimGetChildAt(anims,animIndex,(uint)local_f8);
+        pXVar10 = BG_PlayerASM_GetXAnimParts(anims,uVar7,(uint *)0x0);
+        if ((pXVar10 != (XAnimParts *)0x0) && (fVar17 != pXVar10->frequency)) {
+          *puVar2 = uVar7;
+          *ppXVar3 = pXVar10;
+          *pfVar4 = pXVar10->frequency;
           return true;
         }
       }
       bVar5 = true;
     }
     else {
-      (param_1->playerASMLocomotion).animCache[(longlong)pXVar14].packedAnim = 0;
+      (ci->playerASMLocomotion).animCache[(longlong)pXVar11].packedAnim = 0;
       bVar5 = false;
     }
   }
@@ -5687,30 +5697,30 @@ BG_PlayerASM_GetLeadAnimationInfo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 int __cdecl
-BG_PlayerASM_FindWeaponPackageKnobNode(characterInfo_t *param_1,PlayerCustomAnimHandlerType param_2)
+BG_PlayerASM_FindWeaponPackageKnobNode(characterInfo_t *ci,PlayerCustomAnimHandlerType animType)
 
 {
-  scr_string_t sVar1;
-  AnimsetAlias *pAVar2;
-  bool bVar3;
-  uint uVar4;
-  Animset *pAVar5;
-  ulonglong uVar6;
+  scr_string_t stateName;
+  AnimsetAlias *pAVar1;
+  bool bVar2;
+  uint uVar3;
+  Animset *pAVar4;
+  ulonglong uVar5;
   AnimsetState *local_res8;
   int local_res10 [2];
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x894,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == PLAYER_CUSTOM_ANIM_HANDLER_NONE) {
+  if (animType == PLAYER_CUSTOM_ANIM_HANDLER_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x895,ASSERT_TYPE_ASSERT,"(animType != PLAYER_CUSTOM_ANIM_HANDLER_NONE)",
                        "%s");
   }
-  if (PLAYER_CUSTOM_ANIM_ADDON_END < param_2) {
+  if (PLAYER_CUSTOM_ANIM_ADDON_END < animType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x896,ASSERT_TYPE_ASSERT,
@@ -5718,8 +5728,8 @@ BG_PlayerASM_FindWeaponPackageKnobNode(characterInfo_t *param_1,PlayerCustomAnim
                        "animType doesn\'t index PLAYER_CUSTOM_ANIM_HANDLER_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = BG_PlayerASM_GetAnimsetIndexBySuit(param_1->suitIndex);
-  if (3 < uVar4) {
+  uVar3 = BG_PlayerASM_GetAnimsetIndexBySuit(ci->suitIndex);
+  if (3 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x899,ASSERT_TYPE_ASSERT,
@@ -5727,30 +5737,30 @@ BG_PlayerASM_FindWeaponPackageKnobNode(characterInfo_t *param_1,PlayerCustomAnim
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar5 = BG_PlayerASM_GetAnimsetByIndex(uVar4);
-  if (pAVar5 == (Animset *)0x0) {
+  pAVar4 = BG_PlayerASM_GetAnimsetByIndex(uVar3);
+  if (pAVar4 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x89c,ASSERT_TYPE_ASSERT,"(animset)","%s");
   }
-  sVar1 = pAVar5->alwaysOnStateName;
-  pAVar5 = BG_PlayerASM_GetAnimsetByIndex(uVar4);
-  bVar3 = BG_Animset_GetStateInfoByName(pAVar5,sVar1,&local_res8,local_res10);
-  if (bVar3) {
-    uVar6 = 0;
+  stateName = pAVar4->alwaysOnStateName;
+  pAVar4 = BG_PlayerASM_GetAnimsetByIndex(uVar3);
+  bVar2 = BG_Animset_GetStateInfoByName(pAVar4,stateName,&local_res8,local_res10);
+  if (bVar2) {
+    uVar5 = 0;
     if (local_res8->numAnimAliases != 0) {
-      pAVar2 = local_res8->animAliases;
+      pAVar1 = local_res8->animAliases;
       do {
-        if ((pAVar2[uVar6].u.m_PlayerAnimsetAlias)->customAnimHandlerType == param_2) {
-          if (pAVar2[uVar6].numAnims == 0) {
-            SL_ConvertToString(pAVar2[uVar6].name);
+        if ((pAVar1[uVar5].u.m_PlayerAnimsetAlias)->customAnimHandlerType == animType) {
+          if (pAVar1[uVar5].numAnims == 0) {
+            SL_ConvertToString(pAVar1[uVar5].name);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c880c0);
           }
-          return (int)((local_res8->animAliases[uVar6].anims)->anim).field0_0x0._s_0.index;
+          return (int)((local_res8->animAliases[uVar5].anims)->anim).field0_0x0._s_0.index;
         }
-        uVar4 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar4;
-      } while (uVar4 < local_res8->numAnimAliases);
+        uVar3 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar3;
+      } while (uVar3 < local_res8->numAnimAliases);
     }
   }
   return -1;
@@ -5776,68 +5786,68 @@ BG_PlayerASM_FindWeaponPackageKnobNode(characterInfo_t *param_1,PlayerCustomAnim
 
 int __cdecl
 BG_PlayerASM_FindWeaponPackageAnim
-          (characterInfo_t *param_1,XAnimTree *param_2,PlayerCustomAnimHandlerType param_3,
-          XAnimParts *param_4,int *param_5)
+          (characterInfo_t *ci,XAnimTree *tree,PlayerCustomAnimHandlerType animType,
+          XAnimParts *parts,int *outParentNode)
 
 {
-  XAnim_s *pXVar1;
-  dvar_t *pdVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  uint uVar6;
+  XAnim_s *anims;
+  dvar_t *pdVar1;
+  uint animIndex;
+  int iVar2;
+  uint animIndex_00;
+  uint childIndex;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x8b6,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (outParentNode == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x8b7,ASSERT_TYPE_ASSERT,"(outParentNode)","%s");
   }
-  if (param_3 == PLAYER_CUSTOM_ANIM_HANDLER_NONE) {
+  if (animType == PLAYER_CUSTOM_ANIM_HANDLER_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x8b8,ASSERT_TYPE_ASSERT,"(animType != PLAYER_CUSTOM_ANIM_HANDLER_NONE)",
                        "%s");
   }
-  if (param_3 < PLAYER_CUSTOM_ANIM_HANDLER_COUNT) {
-    *param_5 = -1;
-    if (((param_4 != (XAnimParts *)0x0) && (param_2 != (XAnimTree *)0x0)) &&
-       (param_2->anims != (XAnim_s *)0x0)) {
-      uVar3 = BG_PlayerASM_FindWeaponPackageKnobNode(param_1,param_3);
-      if (0 < (int)uVar3) {
-        pXVar1 = param_2->anims;
-        iVar4 = XAnimIsLeafNode(pXVar1,uVar3);
-        if (iVar4 != 0) {
+  if (animType < PLAYER_CUSTOM_ANIM_HANDLER_COUNT) {
+    *outParentNode = -1;
+    if (((parts != (XAnimParts *)0x0) && (tree != (XAnimTree *)0x0)) &&
+       (tree->anims != (XAnim_s *)0x0)) {
+      animIndex = BG_PlayerASM_FindWeaponPackageKnobNode(ci,animType);
+      if (0 < (int)animIndex) {
+        anims = tree->anims;
+        iVar2 = XAnimIsLeafNode(anims,animIndex);
+        if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                              ,0x8c8,ASSERT_TYPE_ASSERT,"(!XAnimIsLeafNode( anims, parentNode ))",
                              "%s\n\tBG_PlayerASM_FindWeaponPackageAnim: animation asset found but a node is expected."
                             );
         }
-        uVar6 = 0;
-        if (pXVar1->entries[(int)uVar3].numAnims != 0) {
+        childIndex = 0;
+        if (anims->entries[(int)animIndex].numAnims != 0) {
           do {
-            uVar5 = XAnimGetChildAt(pXVar1,uVar3,uVar6);
-            if (pXVar1->size <= uVar5) {
+            animIndex_00 = XAnimGetChildAt(anims,animIndex,childIndex);
+            if (anims->size <= animIndex_00) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                                  ,0x8cd,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( childAnimIndex ) < (unsigned)( anims->size )",
                                  "childAnimIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
             }
-            iVar4 = XAnimIsLeafNode(pXVar1,uVar5);
-            if ((iVar4 != 0) && (pXVar1->entries[uVar5].field5_0x8.parts == param_4)) {
-              *param_5 = uVar3;
-              return uVar5;
+            iVar2 = XAnimIsLeafNode(anims,animIndex_00);
+            if ((iVar2 != 0) && (anims->entries[animIndex_00].field5_0x8.parts == parts)) {
+              *outParentNode = animIndex;
+              return animIndex_00;
             }
-            uVar6 = uVar6 + 1;
-          } while (uVar6 < pXVar1->entries[(int)uVar3].numAnims);
+            childIndex = childIndex + 1;
+          } while (childIndex < anims->entries[(int)animIndex].numAnims);
         }
-        pdVar2 = DCONST_DVARBOOL_playerasm_warn_missing_finger_anims;
+        pdVar1 = DCONST_DVARBOOL_playerasm_warn_missing_finger_anims;
         if (DCONST_DVARBOOL_playerasm_warn_missing_finger_anims == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5845,7 +5855,7 @@ BG_PlayerASM_FindWeaponPackageAnim
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerasm_warn_missing_finger_anims);
-        if ((pdVar2->current).enabled != false) {
+        if ((pdVar1->current).enabled != false) {
           Com_PrintWarning(0x13,
                            "BG_PlayerASM_FindWeaponPackageAnim(): Finger pose animation \'%s\' not found in anim tree \'%s\'. Add it to the .atr file or the ASM archetype.\n"
                           );
@@ -5882,7 +5892,7 @@ BG_PlayerASM_FindWeaponPackageAnim
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
+void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *ci)
 
 {
   float fVar1;
@@ -5898,14 +5908,14 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
   undefined1 auVar11 [16];
   float fVar12;
   float fVar13;
-  float fVar14;
-  uint uVar15;
+  float max;
+  uint uVar14;
+  float deltaTime;
+  float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  float fVar19;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x8e6,ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -5923,9 +5933,9 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x8ee,ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
   }
-  fVar16 = (float)*(int *)(lVar5 + 0x4c54) * 0.001;
+  deltaTime = (float)*(int *)(lVar5 + 0x4c54) * 0.001;
   fVar9 = 0.0;
-  if (0.0 < fVar16) {
+  if (0.0 < deltaTime) {
     if (DCONST_DVARFLT_playerasm_loco_parameter_lerp_strength_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5935,7 +5945,7 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
     pdVar3 = DCONST_DVARFLT_playerasm_loco_parameter_lerp_strength_min;
     fVar12 = -1.0;
     if ((pdVar2->current).value == -1.0) {
-      fVar17 = (param_1->legs).lerpStrengthMin;
+      fVar15 = (ci->legs).lerpStrengthMin;
     }
     else {
       if (DCONST_DVARFLT_playerasm_loco_parameter_lerp_strength_min == (dvar_t *)0x0) {
@@ -5945,8 +5955,8 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_loco_parameter_lerp_strength_min);
-      fVar17 = (pdVar3->current).value;
-      if (fVar17 < fVar9) {
+      fVar15 = (pdVar3->current).value;
+      if (fVar15 < fVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x8fa,ASSERT_TYPE_ASSERT,"(lerpStrengthMin >= 0.f)","%s");
@@ -5961,7 +5971,7 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_loco_parameter_lerp_strength_max);
     pdVar3 = DCONST_DVARFLT_playerasm_loco_parameter_lerp_strength_max;
     if (fVar12 == (pdVar2->current).value) {
-      fVar12 = (param_1->legs).lerpStrengthMax;
+      fVar12 = (ci->legs).lerpStrengthMax;
     }
     else {
       if (DCONST_DVARFLT_playerasm_loco_parameter_lerp_strength_max == (dvar_t *)0x0) {
@@ -5978,32 +5988,32 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
                            ,0x905,ASSERT_TYPE_ASSERT,"(lerpStrengthMax >= 0.f)","%s");
       }
     }
-    uVar15 = 0x7fffffff;
-    fVar8 = (param_1->playerASMLocomotion).lerpSpeed - (float)param_1->speed;
-    fVar13 = (param_1->playerASMLocomotion).lerpMoveTurn;
-    fVar1 = (param_1->playerASMLocomotion).moveTurn;
-    fVar6 = AngleDelta((param_1->playerASMLocomotion).lerpStrafeAngle,
-                       (param_1->playerASMLocomotion).strafeAngle);
-    fVar18 = 0.01;
-    fVar19 = 0.006666667;
-    fVar14 = 1.0;
-    fVar6 = (float)((uint)fVar6 & uVar15);
-    fVar7 = (float)param_1->speed;
-    if (0.01 < (float)((uint)fVar8 & uVar15)) {
-      fVar8 = I_fclamp((float)((uint)(fVar7 - (param_1->playerASMLocomotion).lerpSpeed) & uVar15) *
+    uVar14 = 0x7fffffff;
+    fVar8 = (ci->playerASMLocomotion).lerpSpeed - (float)ci->speed;
+    fVar13 = (ci->playerASMLocomotion).lerpMoveTurn;
+    fVar1 = (ci->playerASMLocomotion).moveTurn;
+    fVar6 = AngleDelta((ci->playerASMLocomotion).lerpStrafeAngle,
+                       (ci->playerASMLocomotion).strafeAngle);
+    fVar16 = 0.01;
+    fVar17 = 0.006666667;
+    max = 1.0;
+    fVar6 = (float)((uint)fVar6 & uVar14);
+    fVar7 = (float)ci->speed;
+    if (0.01 < (float)((uint)fVar8 & uVar14)) {
+      fVar8 = I_fclamp((float)((uint)(fVar7 - (ci->playerASMLocomotion).lerpSpeed) & uVar14) *
                        0.006666667,0.0,1.0);
-      auVar10 = vcvtdq2ps_avx(ZEXT416((uint)param_1->speed));
-      fVar7 = DiffTrack(auVar10._0_4_,(param_1->playerASMLocomotion).lerpSpeed,
-                        (fVar14 - fVar8) * fVar17 + fVar8 * fVar12,fVar16);
+      auVar10 = vcvtdq2ps_avx(ZEXT416((uint)ci->speed));
+      fVar7 = DiffTrack(auVar10._0_4_,(ci->playerASMLocomotion).lerpSpeed,
+                        (max - fVar8) * fVar15 + fVar8 * fVar12,deltaTime);
     }
-    (param_1->playerASMLocomotion).lerpSpeed = fVar7;
-    fVar8 = (param_1->playerASMLocomotion).strafeAngle;
+    (ci->playerASMLocomotion).lerpSpeed = fVar7;
+    fVar8 = (ci->playerASMLocomotion).strafeAngle;
     if (0.01 < fVar6) {
-      fVar8 = AngleDelta(fVar8,(param_1->playerASMLocomotion).lerpStrafeAngle);
-      fVar8 = I_fclamp((float)((uint)fVar8 & uVar15) * 0.0055555557,0.0,fVar14);
-      fVar8 = DiffTrackAngle((param_1->playerASMLocomotion).strafeAngle,
-                             (param_1->playerASMLocomotion).lerpStrafeAngle,
-                             (fVar14 - fVar8) * fVar17 + fVar8 * fVar12,fVar16);
+      fVar8 = AngleDelta(fVar8,(ci->playerASMLocomotion).lerpStrafeAngle);
+      fVar8 = I_fclamp((float)((uint)fVar8 & uVar14) * 0.0055555557,0.0,max);
+      fVar8 = DiffTrackAngle((ci->playerASMLocomotion).strafeAngle,
+                             (ci->playerASMLocomotion).lerpStrafeAngle,
+                             (max - fVar8) * fVar15 + fVar8 * fVar12,deltaTime);
       auVar11._4_8_ = SUB128(ZEXT812(0),4);
       auVar11._0_4_ = fVar8 * 0.0027777778 + 0.5;
       auVar11._12_4_ = 0;
@@ -6012,10 +6022,10 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
       auVar10 = vroundss_avx(auVar10,auVar11,1);
       fVar8 = (fVar8 * 0.0027777778 - auVar10._0_4_) * 360.0;
     }
-    (param_1->playerASMLocomotion).lerpStrafeAngle = fVar8;
+    (ci->playerASMLocomotion).lerpStrafeAngle = fVar8;
     pdVar2 = DCONST_DVARFLT_playerasm_loco_move_turn_lerp_strength_in;
     if (ABS(fVar13 - fVar1) <= 0.025) {
-      fVar9 = (param_1->playerASMLocomotion).moveTurn;
+      fVar9 = (ci->playerASMLocomotion).moveTurn;
     }
     else {
       if (DCONST_DVARFLT_playerasm_loco_move_turn_lerp_strength_in == (dvar_t *)0x0) {
@@ -6027,7 +6037,7 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_loco_move_turn_lerp_strength_in);
       pdVar3 = DCONST_DVARFLT_playerasm_loco_move_turn_lerp_strength_out;
       fVar13 = (pdVar2->current).value;
-      if (fVar9 == (param_1->playerASMLocomotion).moveTurn) {
+      if (fVar9 == (ci->playerASMLocomotion).moveTurn) {
         if (DCONST_DVARFLT_playerasm_loco_move_turn_lerp_strength_out == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6037,21 +6047,21 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_playerasm_loco_move_turn_lerp_strength_out);
         fVar13 = (pdVar3->current).value;
       }
-      fVar9 = (float)exp2f(CONCAT44(0x80000000,-(fVar13 * fVar16)));
-      fVar9 = (fVar14 - (fVar14 - fVar9)) * (param_1->playerASMLocomotion).lerpMoveTurn +
-              (fVar14 - fVar9) * (param_1->playerASMLocomotion).moveTurn;
+      fVar9 = (float)exp2f(CONCAT44(0x80000000,-(fVar13 * deltaTime)));
+      fVar9 = (max - (max - fVar9)) * (ci->playerASMLocomotion).lerpMoveTurn +
+              (max - fVar9) * (ci->playerASMLocomotion).moveTurn;
     }
-    (param_1->playerASMLocomotion).lerpMoveTurn = fVar9;
-    fVar9 = (param_1->playerASMLocomotion).lerpLegsYawSpeed;
-    fVar13 = param_1->deltaLerpMoveDir / fVar16;
-    if (fVar18 < (float)((uint)(fVar9 - fVar13) & uVar15)) {
-      fVar9 = I_fclamp((float)((uint)(fVar13 - fVar9) & uVar15) * fVar19,0.0,fVar14);
-      fVar13 = DiffTrack(fVar13,(param_1->playerASMLocomotion).lerpLegsYawSpeed,
-                         (fVar14 - fVar9) * fVar17 + fVar9 * fVar12,fVar16);
+    (ci->playerASMLocomotion).lerpMoveTurn = fVar9;
+    fVar9 = (ci->playerASMLocomotion).lerpLegsYawSpeed;
+    fVar13 = ci->deltaLerpMoveDir / deltaTime;
+    if (fVar16 < (float)((uint)(fVar9 - fVar13) & uVar14)) {
+      fVar9 = I_fclamp((float)((uint)(fVar13 - fVar9) & uVar14) * fVar17,0.0,max);
+      fVar13 = DiffTrack(fVar13,(ci->playerASMLocomotion).lerpLegsYawSpeed,
+                         (max - fVar9) * fVar15 + fVar9 * fVar12,deltaTime);
     }
-    (param_1->playerASMLocomotion).lerpLegsYawSpeed = fVar13;
-    (param_1->playerASMLocomotion).lastSpeed = param_1->speed;
-    (param_1->playerASMLocomotion).lastStrafeAngle = (param_1->playerASMLocomotion).strafeAngle;
+    (ci->playerASMLocomotion).lerpLegsYawSpeed = fVar13;
+    (ci->playerASMLocomotion).lastSpeed = ci->speed;
+    (ci->playerASMLocomotion).lastStrafeAngle = (ci->playerASMLocomotion).strafeAngle;
   }
   return;
 }
@@ -6079,14 +6089,14 @@ void __cdecl BG_PlayerASM_LerpTreeParameters(characterInfo_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_UpdateTreeParameters(DObj *param_1,characterInfo_t *param_2,bool param_3)
+void __cdecl BG_PlayerASM_UpdateTreeParameters(DObj *obj,characterInfo_t *ci,bool isNewAnim)
 
 {
   bool bVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
-  float fVar5;
+  uint packedAnimIndex;
+  uint animSet;
+  int iVar2;
+  float fVar3;
   
   bVar1 = PlayerASM_IsEnabled();
   if (!bVar1) {
@@ -6094,33 +6104,33 @@ void __cdecl BG_PlayerASM_UpdateTreeParameters(DObj *param_1,characterInfo_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x968,ASSERT_TYPE_ASSERT,"(PlayerASM_IsEnabled())","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0x952,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  uVar2 = BG_PlayerASM_GetAnim(param_2,PRIMARY);
-  uVar3 = BG_PlayerASM_GetAnimset(param_2);
-  if ((param_3) && (uVar2 != 0)) {
-    iVar4 = BG_PlayerASM_IsStopAlias(uVar2,uVar3);
-    if (iVar4 != 0) {
-      (param_2->playerASMLocomotion).stopSpeed = (float)(param_2->playerASMLocomotion).lastSpeed;
-      (param_2->playerASMLocomotion).stopAngle = (param_2->playerASMLocomotion).lastStrafeAngle;
+  packedAnimIndex = BG_PlayerASM_GetAnim(ci,PRIMARY);
+  animSet = BG_PlayerASM_GetAnimset(ci);
+  if ((isNewAnim) && (packedAnimIndex != 0)) {
+    iVar2 = BG_PlayerASM_IsStopAlias(packedAnimIndex,animSet);
+    if (iVar2 != 0) {
+      (ci->playerASMLocomotion).stopSpeed = (float)(ci->playerASMLocomotion).lastSpeed;
+      (ci->playerASMLocomotion).stopAngle = (ci->playerASMLocomotion).lastStrafeAngle;
     }
   }
-  BG_PlayerASM_LerpTreeParameters(param_2);
-  fVar5 = BG_PlayerASM_GetParameterValue(param_2,0);
-  XAnimSetFloatGameParameterByIndex(param_1,0,fVar5);
-  fVar5 = BG_PlayerASM_GetParameterValue(param_2,0x24);
-  XAnimSetFloatGameParameterByIndex(param_1,0x24,fVar5);
-  fVar5 = BG_PlayerASM_GetParameterValue(param_2,0x25);
-  XAnimSetFloatGameParameterByIndex(param_1,0x25,fVar5);
-  fVar5 = BG_PlayerASM_GetParameterValue(param_2,0x26);
-  XAnimSetFloatGameParameterByIndex(param_1,0x26,fVar5);
-  fVar5 = BG_PlayerASM_GetParameterValue(param_2,0x2b);
-  XAnimSetFloatGameParameterByIndex(param_1,0x2b,fVar5);
-  fVar5 = BG_PlayerASM_GetParameterValue(param_2,0x2e);
-  XAnimSetFloatGameParameterByIndex(param_1,0x2e,fVar5);
+  BG_PlayerASM_LerpTreeParameters(ci);
+  fVar3 = BG_PlayerASM_GetParameterValue(ci,0);
+  XAnimSetFloatGameParameterByIndex(obj,0,fVar3);
+  fVar3 = BG_PlayerASM_GetParameterValue(ci,0x24);
+  XAnimSetFloatGameParameterByIndex(obj,0x24,fVar3);
+  fVar3 = BG_PlayerASM_GetParameterValue(ci,0x25);
+  XAnimSetFloatGameParameterByIndex(obj,0x25,fVar3);
+  fVar3 = BG_PlayerASM_GetParameterValue(ci,0x26);
+  XAnimSetFloatGameParameterByIndex(obj,0x26,fVar3);
+  fVar3 = BG_PlayerASM_GetParameterValue(ci,0x2b);
+  XAnimSetFloatGameParameterByIndex(obj,0x2b,fVar3);
+  fVar3 = BG_PlayerASM_GetParameterValue(ci,0x2e);
+  XAnimSetFloatGameParameterByIndex(obj,0x2e,fVar3);
   return;
 }
 
@@ -6152,15 +6162,15 @@ void __cdecl BG_PlayerASM_UpdateTreeParameters(DObj *param_1,characterInfo_t *pa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_DebugOverrideParameters(DObj *param_1,characterInfo_t *param_2)
+void __cdecl BG_PlayerASM_DebugOverrideParameters(DObj *obj,characterInfo_t *ci)
 
 {
   uchar uVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  ushort uVar4;
-  longlong lVar5;
-  PlayerASM_DebugOverrideDvars *pPVar6;
+  ushort parameterIndex;
+  longlong lVar4;
+  PlayerASM_DebugOverrideDvars *pPVar5;
   
   pdVar2 = DCONST_DVARINT_playerasm_debug_override_entnum;
   if (DCONST_DVARINT_playerasm_debug_override_entnum == (dvar_t *)0x0) {
@@ -6170,50 +6180,51 @@ void __cdecl BG_PlayerASM_DebugOverrideParameters(DObj *param_1,characterInfo_t 
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_playerasm_debug_override_entnum);
   pdVar3 = DVARBOOL_playerasm_debug_override_reset;
-  if (param_2->entityNum == (pdVar2->current).integer) {
+  if (ci->entityNum == (pdVar2->current).integer) {
     if (DVARBOOL_playerasm_debug_override_reset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_playerasm_debug_override_reset);
-    pPVar6 = s_playerASMDebugOverrideDvars;
+    pPVar5 = s_playerASMDebugOverrideDvars;
     if ((pdVar3->current).enabled == false) {
-      uVar4 = 0;
+      parameterIndex = 0;
       do {
-        if ((s_playerASMDebugOverrideDvars[uVar4].dvar != (dvar_t **)0x0) &&
-           (pdVar2 = *s_playerASMDebugOverrideDvars[uVar4].dvar, pdVar2->modified != false)) {
+        if ((s_playerASMDebugOverrideDvars[parameterIndex].dvar != (dvar_t **)0x0) &&
+           (pdVar2 = *s_playerASMDebugOverrideDvars[parameterIndex].dvar, pdVar2->modified != false)
+           ) {
           uVar1 = pdVar2->type;
           if (uVar1 == '\x01') {
-            XAnimSetFloatGameParameterByIndex(param_1,uVar4,(pdVar2->current).value);
+            XAnimSetFloatGameParameterByIndex(obj,parameterIndex,(pdVar2->current).value);
           }
           else if (uVar1 == '\0') {
-            XAnimSetBoolGameParameterByIndex(param_1,uVar4,(pdVar2->current).enabled);
+            XAnimSetBoolGameParameterByIndex(obj,parameterIndex,(pdVar2->current).enabled);
           }
           else if (uVar1 == '\x03') {
-            XAnimSetVec3GameParameterByIndex(param_1,uVar4,(vec3_t *)&pdVar2->current);
+            XAnimSetVec3GameParameterByIndex(obj,parameterIndex,(vec3_t *)&pdVar2->current);
           }
-          else if (uVar4 == 0x38) {
-            XAnimSetByteGameParameterByIndex(param_1,0x38,(pdVar2->current).color[0]);
+          else if (parameterIndex == 0x38) {
+            XAnimSetByteGameParameterByIndex(obj,0x38,(pdVar2->current).color[0]);
           }
           else if (uVar1 == '\x05') {
-            XAnimSetIntGameParameterByIndex(param_1,uVar4,(pdVar2->current).integer);
+            XAnimSetIntGameParameterByIndex(obj,parameterIndex,(pdVar2->current).integer);
           }
         }
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 0x41);
+        parameterIndex = parameterIndex + 1;
+      } while (parameterIndex < 0x41);
     }
     else {
-      lVar5 = 0x41;
+      lVar4 = 0x41;
       do {
-        if (pPVar6->dvar != (dvar_t **)0x0) {
-          pdVar2 = *pPVar6->dvar;
+        if (pPVar5->dvar != (dvar_t **)0x0) {
+          pdVar2 = *pPVar5->dvar;
           Dvar_Reset(pdVar2,DVAR_SOURCE_DEVGUI);
           Dvar_ClearModified(pdVar2);
         }
-        pPVar6 = pPVar6 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        pPVar5 = pPVar5 + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
       Dvar_SetString_Internal(DVARSTR_playerasm_debug_override_main_state_name,"");
       Dvar_SetString_Internal(DVARSTR_playerasm_debug_override_sub_state_name,"");
       Dvar_SetFloat_Internal(DVARFLT_playerasm_debug_override_main_state_time,-1.0);
@@ -6251,31 +6262,30 @@ void __cdecl BG_PlayerASM_DebugOverrideParameters(DObj *param_1,characterInfo_t 
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-BG_PlayerASM_CheckAnimsetIndex
-          (entityState_t *param_1,characterInfo_t *param_2,PlayerASM_AnimSlot param_3)
+BG_PlayerASM_CheckAnimsetIndex(entityState_t *es,characterInfo_t *ci,PlayerASM_AnimSlot slot)
 
 {
   uint uVar1;
-  BgStatic *pBVar2;
-  DObj *pDVar3;
-  longlong lVar4;
+  BgStatic *bgStatic;
+  DObj *objID;
+  longlong lVar2;
   
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa09,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  lVar4 = 0x800;
-  if (param_3 != PRIMARY) {
-    lVar4 = 0x858;
+  lVar2 = 0x800;
+  if (slot != PRIMARY) {
+    lVar2 = 0x858;
   }
-  lVar4 = (longlong)param_2->attachModelIndex + lVar4 + -0x18;
-  if (lVar4 == 0) {
+  lVar2 = (longlong)ci->attachModelIndex + lVar2 + -0x18;
+  if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa0d,ASSERT_TYPE_ASSERT,"(lf)","%s");
   }
-  uVar1 = BG_PlayerASM_GetAnimset(param_2);
+  uVar1 = BG_PlayerASM_GetAnimset(ci);
   if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
@@ -6284,20 +6294,20 @@ BG_PlayerASM_CheckAnimsetIndex
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (*(uint *)(lVar4 + 0x24) != uVar1) {
-    *(uint *)(lVar4 + 0x24) = uVar1;
-    *(undefined4 *)(lVar4 + 0x14) = 0;
-    *(undefined8 *)(lVar4 + 0x18) = 0;
-    if (param_3 == PRIMARY) {
-      if (param_1 == (entityState_t *)0x0) {
+  if (*(uint *)(lVar2 + 0x24) != uVar1) {
+    *(uint *)(lVar2 + 0x24) = uVar1;
+    *(undefined4 *)(lVar2 + 0x14) = 0;
+    *(undefined8 *)(lVar2 + 0x18) = 0;
+    if (slot == PRIMARY) {
+      if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                            ,0x523,ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      pBVar2 = BgStatic::GetActiveStatics();
-      pDVar3 = BG_GetDObj(pBVar2,(int)param_1->number);
-      if ((pDVar3 != (DObj *)0x0) && (pDVar3->tree != (XAnimTree *)0x0)) {
-        XAnimClearTreeGoalWeights(pDVar3->tree,0,XANIM_SUBTREE_DEFAULT,0,0.05,1,pDVar3,DEFAULT);
+      bgStatic = BgStatic::GetActiveStatics();
+      objID = BG_GetDObj(bgStatic,(int)es->number);
+      if ((objID != (DObj *)0x0) && (objID->tree != (XAnimTree *)0x0)) {
+        XAnimClearTreeGoalWeights(objID->tree,0,XANIM_SUBTREE_DEFAULT,0,0.05,1,objID,DEFAULT);
       }
     }
   }
@@ -6312,12 +6322,13 @@ BG_PlayerASM_CheckAnimsetIndex
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_PlayerASM_GetStateInfoByIndex(uint param_1,int param_2,AnimsetState **param_3)
+bool __cdecl
+BG_PlayerASM_GetStateInfoByIndex(uint animsetIndex,int stateIndex,AnimsetState **outState)
 
 {
   Animset *pAVar1;
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa23,ASSERT_TYPE_ASSERT,
@@ -6325,23 +6336,23 @@ bool __cdecl BG_PlayerASM_GetStateInfoByIndex(uint param_1,int param_2,AnimsetSt
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == (AnimsetState **)0x0) {
+  if (outState == (AnimsetState **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa24,ASSERT_TYPE_ASSERT,"(outState)","%s");
   }
-  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(param_1);
+  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
   if (pAVar1 == (Animset *)0x0) {
     return false;
   }
-  if (pAVar1->numStates <= (uint)param_2) {
+  if (pAVar1->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa2c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( animset->numStates )",
                        "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
   }
-  *param_3 = pAVar1->states + param_2;
+  *outState = pAVar1->states + stateIndex;
   return true;
 }
 
@@ -6353,12 +6364,12 @@ bool __cdecl BG_PlayerASM_GetStateInfoByIndex(uint param_1,int param_2,AnimsetSt
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl BG_PlayerASM_GetStateNameFromIndex(uint param_1,int param_2)
+scr_string_t __cdecl BG_PlayerASM_GetStateNameFromIndex(uint animsetIndex,int stateIndex)
 
 {
   Animset *pAVar1;
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa34,ASSERT_TYPE_ASSERT,
@@ -6366,20 +6377,20 @@ scr_string_t __cdecl BG_PlayerASM_GetStateNameFromIndex(uint param_1,int param_2
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(param_1);
+  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
   if (pAVar1 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa37,ASSERT_TYPE_ASSERT,"(pAnimset)","%s\n\tunable to find animset");
   }
-  if (pAVar1->numStates <= (uint)param_2) {
+  if (pAVar1->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa38,ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                        "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
   }
-  return pAVar1->states[param_2].name;
+  return pAVar1->states[stateIndex].name;
 }
 
 
@@ -6390,15 +6401,15 @@ scr_string_t __cdecl BG_PlayerASM_GetStateNameFromIndex(uint param_1,int param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_anim_t __cdecl BG_PlayerASM_GetAnimFromIndex(uint param_1,scr_string_t param_2,int param_3)
+scr_anim_t __cdecl BG_PlayerASM_GetAnimFromIndex(uint animsetIndex,scr_string_t stateName,int index)
 
 {
-  Animset *pAVar1;
-  scr_anim_t sVar2;
+  Animset *animset;
+  scr_anim_t sVar1;
   
-  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-  sVar2 = BG_Animset_GetAnimFromIndex(pAVar1,param_2,param_3);
-  return (scr_anim_t)sVar2.field0_0x0;
+  animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  sVar1 = BG_Animset_GetAnimFromIndex(animset,stateName,index);
+  return (scr_anim_t)sVar1.field0_0x0;
 }
 
 
@@ -6411,14 +6422,14 @@ scr_anim_t __cdecl BG_PlayerASM_GetAnimFromIndex(uint param_1,scr_string_t param
 
 bool __cdecl
 BG_PlayerASM_GetStateInfoByName
-          (uint param_1,scr_string_t param_2,AnimsetState **param_3,int *param_4)
+          (uint animsetIndex,scr_string_t stateName,AnimsetState **outState,int *pOutStateIndex)
 
 {
   bool bVar1;
-  Animset *pAVar2;
+  Animset *animset;
   
-  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-  bVar1 = BG_Animset_GetStateInfoByName(pAVar2,param_2,param_3,param_4);
+  animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  bVar1 = BG_Animset_GetStateInfoByName(animset,stateName,outState,pOutStateIndex);
   return bVar1;
 }
 
@@ -6433,15 +6444,16 @@ BG_PlayerASM_GetStateInfoByName
 
 void __cdecl
 BG_PlayerASM_GetAnimIndexFromStateIndexAndEntry
-          (uint param_1,int param_2,int param_3,uint *param_4,uint *param_5,XAnimSubTreeID *param_6,
-          XAnimCurveID *param_7)
+          (uint animsetIndex,int stateIndex,int entryIndex,uint *pOutAnimIndex,uint *pOutGraftNode,
+          XAnimSubTreeID *pOutAnimSubtreeID,XAnimCurveID *pOutAnimCurveID)
 
 {
-  Animset *pAVar1;
+  Animset *pAnimset;
   
-  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(param_1);
+  pAnimset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
   BG_Animset_GetAnimIndexFromStateIndexAndEntry
-            (pAVar1,param_2,param_3,param_4,param_5,param_6,param_7);
+            (pAnimset,stateIndex,entryIndex,pOutAnimIndex,pOutGraftNode,pOutAnimSubtreeID,
+             pOutAnimCurveID);
   return;
 }
 
@@ -6455,13 +6467,15 @@ BG_PlayerASM_GetAnimIndexFromStateIndexAndEntry
 
 void __cdecl
 BG_PlayerASM_GetAnimIndexFromStateIndexAndEntry
-          (uint param_1,int param_2,int param_3,uint *param_4,uint *param_5,XAnim_s **param_6)
+          (uint animsetIndex,int stateIndex,int entryIndex,uint *pOutAnimIndex,uint *pOutGraftNode,
+          XAnim_s **pSubtreeAnims)
 
 {
-  Animset *pAVar1;
+  Animset *pAnimset;
   
-  pAVar1 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-  BG_Animset_GetAnimIndexFromStateIndexAndEntry(pAVar1,param_2,param_3,param_4,param_5,param_6);
+  pAnimset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  BG_Animset_GetAnimIndexFromStateIndexAndEntry
+            (pAnimset,stateIndex,entryIndex,pOutAnimIndex,pOutGraftNode,pSubtreeAnims);
   return;
 }
 
@@ -6473,15 +6487,15 @@ BG_PlayerASM_GetAnimIndexFromStateIndexAndEntry
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_PlayerASM_GetAlwaysOnState(uint param_1,int *param_2)
+bool __cdecl BG_PlayerASM_GetAlwaysOnState(uint animsetIndex,int *pOutAlwaysOnState)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  Animset *pAVar3;
+  scr_string_t stateName;
+  bool bVar1;
+  Animset *pAVar2;
   AnimsetState *local_res18 [2];
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa5c,ASSERT_TYPE_ASSERT,
@@ -6489,18 +6503,18 @@ bool __cdecl BG_PlayerASM_GetAlwaysOnState(uint param_1,int *param_2)
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar3 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-  if (pAVar3 == (Animset *)0x0) {
+  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  if (pAVar2 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa5e,ASSERT_TYPE_ASSERT,"(animset)","%s");
   }
-  sVar1 = pAVar3->alwaysOnStateName;
-  if (sVar1 != 0) {
+  stateName = pAVar2->alwaysOnStateName;
+  if (stateName != 0) {
     local_res18[0] = (AnimsetState *)0x0;
-    pAVar3 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-    bVar2 = BG_Animset_GetStateInfoByName(pAVar3,sVar1,local_res18,param_2);
-    if (bVar2) {
+    pAVar2 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    bVar1 = BG_Animset_GetStateInfoByName(pAVar2,stateName,local_res18,pOutAlwaysOnState);
+    if (bVar1) {
       return true;
     }
   }
@@ -6515,19 +6529,19 @@ bool __cdecl BG_PlayerASM_GetAlwaysOnState(uint param_1,int *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetClearKnob(uint param_1)
+uint __cdecl BG_PlayerASM_GetClearKnob(uint animsetIndex)
 
 {
-  scr_string_t sVar1;
-  AnimsetAlias *pAVar2;
-  bool bVar3;
-  Animset *pAVar4;
-  Animset *pAVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  scr_string_t stateName;
+  AnimsetAlias *pAVar1;
+  bool bVar2;
+  Animset *pAVar3;
+  Animset *animset;
+  uint uVar4;
+  ulonglong uVar5;
   AnimsetState *local_res10;
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa6e,ASSERT_TYPE_ASSERT,
@@ -6535,23 +6549,23 @@ uint __cdecl BG_PlayerASM_GetClearKnob(uint param_1)
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-  if (pAVar4 != (Animset *)0x0) {
-    sVar1 = pAVar4->clearStateName;
-    if ((sVar1 != 0) && (pAVar4->clearAliasName != 0)) {
-      uVar7 = 0;
+  pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  if (pAVar3 != (Animset *)0x0) {
+    stateName = pAVar3->clearStateName;
+    if ((stateName != 0) && (pAVar3->clearAliasName != 0)) {
+      uVar5 = 0;
       local_res10 = (AnimsetState *)0x0;
-      pAVar5 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-      bVar3 = BG_Animset_GetStateInfoByName(pAVar5,sVar1,&local_res10,(int *)0x0);
-      if ((bVar3) && (local_res10->numAnimAliases != 0)) {
-        pAVar2 = local_res10->animAliases;
+      animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+      bVar2 = BG_Animset_GetStateInfoByName(animset,stateName,&local_res10,(int *)0x0);
+      if ((bVar2) && (local_res10->numAnimAliases != 0)) {
+        pAVar1 = local_res10->animAliases;
         do {
-          if ((pAVar2[uVar7].name == pAVar4->clearAliasName) && (pAVar2[uVar7].numAnims != 0)) {
-            return (uint)((pAVar2[uVar7].anims)->anim).field0_0x0._s_0.index;
+          if ((pAVar1[uVar5].name == pAVar3->clearAliasName) && (pAVar1[uVar5].numAnims != 0)) {
+            return (uint)((pAVar1[uVar5].anims)->anim).field0_0x0._s_0.index;
           }
-          uVar6 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar6;
-        } while (uVar6 < local_res10->numAnimAliases);
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+        } while (uVar4 < local_res10->numAnimAliases);
       }
     }
     return 0;
@@ -6569,13 +6583,13 @@ uint __cdecl BG_PlayerASM_GetClearKnob(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BG_PlayerASM_GetNumEntriesForStateIndex(uint param_1,int param_2)
+int __cdecl BG_PlayerASM_GetNumEntriesForStateIndex(uint animsetIndex,int stateIndex)
 
 {
   int iVar1;
-  Animset *pAVar2;
+  Animset *animset;
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa8b,ASSERT_TYPE_ASSERT,
@@ -6583,13 +6597,13 @@ int __cdecl BG_PlayerASM_GetNumEntriesForStateIndex(uint param_1,int param_2)
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-  if (pAVar2 == (Animset *)0x0) {
+  animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  if (animset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_animation.cpp"
                        ,0xa8d,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  iVar1 = BG_Animset_GetNumEntriesForStateIndex(pAVar2,param_2);
+  iVar1 = BG_Animset_GetNumEntriesForStateIndex(animset,stateIndex);
   return iVar1;
 }
 

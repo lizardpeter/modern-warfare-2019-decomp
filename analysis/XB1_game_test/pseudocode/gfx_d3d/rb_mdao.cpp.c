@@ -16,10 +16,10 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_MDAO_AnyVolumeOccluderVisible(GfxViewInfo *param_1)
+bool __cdecl R_MDAO_AnyVolumeOccluderVisible(GfxViewInfo *viewInfo)
 
 {
-  return 0 < mdaoGlob.frameData[((param_1->input).data)->mdaoFrame].volumeOccluderCount;
+  return 0 < mdaoGlob.frameData[((viewInfo->input).data)->mdaoFrame].volumeOccluderCount;
 }
 
 
@@ -39,12 +39,12 @@ bool __cdecl R_MDAO_AnyVolumeOccluderVisible(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_MDAO_AnyOccluderVisible(GfxViewInfo *param_1)
+bool __cdecl R_MDAO_AnyOccluderVisible(GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
   
-  uVar1 = ((param_1->input).data)->mdaoFrame;
+  uVar1 = ((viewInfo->input).data)->mdaoFrame;
   if ((mdaoGlob.frameData[uVar1].occluderCount < 1) &&
      (mdaoGlob.frameData[uVar1].volumeOccluderCount < 1)) {
     return false;
@@ -86,118 +86,118 @@ bool __cdecl R_MDAO_AnyOccluderVisible(GfxViewInfo *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_MDAO_UpdateConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+R_MDAO_UpdateConstants(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  uint *puVar2;
+  GfxWrappedBuffer *buffer;
+  uint *puVar1;
+  undefined4 uVar2;
   undefined4 uVar3;
-  undefined4 uVar4;
+  ushort uVar4;
   ushort uVar5;
-  ushort uVar6;
+  uint uVar6;
   uint uVar7;
   uint uVar8;
-  uint uVar9;
-  int iVar10;
-  undefined4 *puVar11;
-  longlong lVar12;
-  int iVar13;
-  uint uVar14;
-  longlong lVar15;
+  int iVar9;
+  undefined4 *puVar10;
+  longlong lVar11;
+  int iVar12;
+  uint uVar13;
+  longlong lVar14;
+  float fVar15;
   float fVar16;
-  float fVar17;
   undefined8 local_48;
   undefined8 uStack_40;
   
-  uVar7 = param_3->mdaoFrame;
-  uVar8 = (param_2->sceneViewport).width;
-  uVar9 = (param_2->sceneViewport).height;
-  pGVar1 = &mdaoGlob.frameData[uVar7].mdaoConstants;
-  puVar11 = R_BeginWrappedBufferDataWrite(pGVar1);
-  *puVar11 = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x140);
-  puVar11[1] = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x144);
-  puVar11[2] = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x148);
-  puVar11[3] = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x14c);
-  uVar3 = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x68);
-  fVar17 = *(float *)((longlong)&param_2->field0_0x0 + 0x54);
-  uVar4 = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x78);
-  puVar11[4] = 1.0 / *(float *)((longlong)&param_2->field0_0x0 + 0x40);
-  puVar11[5] = 1.0 / fVar17;
-  puVar11[6] = uVar3;
-  puVar11[7] = uVar4;
-  iVar10 = (int)uVar8 / 2 + 0xf;
-  uVar14 = 0;
-  puVar11[0xc] = (int)(iVar10 + (iVar10 >> 0x1f & 0xfU)) >> 4;
-  iVar10 = (int)uVar9 / 2 + 0xf;
-  puVar11[0xd] = (int)(iVar10 + (iVar10 >> 0x1f & 0xfU)) >> 4;
-  *(undefined8 *)(puVar11 + 0xe) = 0;
-  uVar8 = (param_2->sceneViewport).width;
-  uVar9 = (param_2->sceneViewport).height;
-  puVar11[8] = (float)(uVar8 >> 1);
-  puVar11[9] = (float)(uVar9 >> 1);
-  puVar11[10] = 2.0 / (float)uVar8;
-  puVar11[0xb] = 2.0 / (float)uVar9;
-  uVar5 = (rgp.mdaoOcclusionLut)->width;
-  uVar6 = (rgp.mdaoOcclusionLut)->height;
-  fVar17 = 1.0 / (float)uVar5;
-  puVar11[0x15] = fVar17 * 0.5;
-  puVar11[0x14] = ((float)uVar5 - 1.0) * fVar17;
-  fVar17 = 1.0 / (float)uVar6;
-  puVar11[0x16] = ((float)uVar6 - 1.0) * fVar17;
-  puVar11[0x17] = fVar17 * 0.5;
-  puVar11[0x18] = 0x3f820821;
-  puVar11[0x19] = 0x3f7c0000;
-  puVar11[0x10] = mdaoGlob.frameData[uVar7].sunDirVs.v[0];
-  puVar11[0x11] = mdaoGlob.frameData[uVar7].sunDirVs.v[1];
-  puVar11[0x12] = mdaoGlob.frameData[uVar7].sunDirVs.v[2];
-  puVar11[0x13] = 0;
-  puVar11[0x1a] = mdaoGlob.frameData[uVar7].fadeParams[0];
-  puVar11[0x1b] = mdaoGlob.frameData[uVar7].fadeParams[1];
-  puVar11[0x1c] = mdaoGlob.frameData[uVar7].capsuleMdaoStrength;
-  iVar10 = mdaoGlob.frameData[uVar7].occluderCount;
-  iVar13 = 0x400;
-  if (iVar10 < 0x400) {
-    iVar13 = iVar10;
+  uVar6 = data->mdaoFrame;
+  uVar7 = (viewInfo->sceneViewport).width;
+  uVar8 = (viewInfo->sceneViewport).height;
+  buffer = &mdaoGlob.frameData[uVar6].mdaoConstants;
+  puVar10 = R_BeginWrappedBufferDataWrite(buffer);
+  *puVar10 = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x140);
+  puVar10[1] = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x144);
+  puVar10[2] = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x148);
+  puVar10[3] = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x14c);
+  uVar2 = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x68);
+  fVar16 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x54);
+  uVar3 = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x78);
+  puVar10[4] = 1.0 / *(float *)((longlong)&viewInfo->field0_0x0 + 0x40);
+  puVar10[5] = 1.0 / fVar16;
+  puVar10[6] = uVar2;
+  puVar10[7] = uVar3;
+  iVar9 = (int)uVar7 / 2 + 0xf;
+  uVar13 = 0;
+  puVar10[0xc] = (int)(iVar9 + (iVar9 >> 0x1f & 0xfU)) >> 4;
+  iVar9 = (int)uVar8 / 2 + 0xf;
+  puVar10[0xd] = (int)(iVar9 + (iVar9 >> 0x1f & 0xfU)) >> 4;
+  *(undefined8 *)(puVar10 + 0xe) = 0;
+  uVar7 = (viewInfo->sceneViewport).width;
+  uVar8 = (viewInfo->sceneViewport).height;
+  puVar10[8] = (float)(uVar7 >> 1);
+  puVar10[9] = (float)(uVar8 >> 1);
+  puVar10[10] = 2.0 / (float)uVar7;
+  puVar10[0xb] = 2.0 / (float)uVar8;
+  uVar4 = (rgp.mdaoOcclusionLut)->width;
+  uVar5 = (rgp.mdaoOcclusionLut)->height;
+  fVar16 = 1.0 / (float)uVar4;
+  puVar10[0x15] = fVar16 * 0.5;
+  puVar10[0x14] = ((float)uVar4 - 1.0) * fVar16;
+  fVar16 = 1.0 / (float)uVar5;
+  puVar10[0x16] = ((float)uVar5 - 1.0) * fVar16;
+  puVar10[0x17] = fVar16 * 0.5;
+  puVar10[0x18] = 0x3f820821;
+  puVar10[0x19] = 0x3f7c0000;
+  puVar10[0x10] = mdaoGlob.frameData[uVar6].sunDirVs.v[0];
+  puVar10[0x11] = mdaoGlob.frameData[uVar6].sunDirVs.v[1];
+  puVar10[0x12] = mdaoGlob.frameData[uVar6].sunDirVs.v[2];
+  puVar10[0x13] = 0;
+  puVar10[0x1a] = mdaoGlob.frameData[uVar6].fadeParams[0];
+  puVar10[0x1b] = mdaoGlob.frameData[uVar6].fadeParams[1];
+  puVar10[0x1c] = mdaoGlob.frameData[uVar6].capsuleMdaoStrength;
+  iVar9 = mdaoGlob.frameData[uVar6].occluderCount;
+  iVar12 = 0x400;
+  if (iVar9 < 0x400) {
+    iVar12 = iVar9;
   }
-  puVar11[0x1d] = iVar13;
-  puVar11[0x20] = mdaoGlob.frameData[uVar7].influenceRadiusScale;
-  lVar15 = 0;
-  puVar11[0x21] = mdaoGlob.frameData[uVar7].fadeoutRadiusScale;
-  fVar16 = (float)(param_2->sceneViewport).height;
-  uVar7 = (param_2->sceneViewport).width;
-  puVar11[0x25] = fVar16;
-  fVar17 = (float)uVar7;
-  puVar11[0x24] = fVar17;
-  puVar11[0x26] = 1.0 / fVar17;
-  puVar11[0x27] = 1.0 / fVar16;
-  uVar7 = ((param_2->input).data)->frameCount;
+  puVar10[0x1d] = iVar12;
+  puVar10[0x20] = mdaoGlob.frameData[uVar6].influenceRadiusScale;
+  lVar14 = 0;
+  puVar10[0x21] = mdaoGlob.frameData[uVar6].fadeoutRadiusScale;
+  fVar15 = (float)(viewInfo->sceneViewport).height;
+  uVar6 = (viewInfo->sceneViewport).width;
+  puVar10[0x25] = fVar15;
+  fVar16 = (float)uVar6;
+  puVar10[0x24] = fVar16;
+  puVar10[0x26] = 1.0 / fVar16;
+  puVar10[0x27] = 1.0 / fVar15;
+  uVar6 = ((viewInfo->input).data)->frameCount;
   while( true ) {
-    uVar8 = uVar7 & 3;
+    uVar7 = uVar6 & 3;
     if ((r_vrsDebugFrameSamplePattern->current).integer != -1) {
-      uVar8 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
+      uVar7 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
     }
-    if (3 < uVar14) {
+    if (3 < uVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_variable_rate_shading.h",
                          0x4b,ASSERT_TYPE_ASSERT,"(unsigned)( pixelIndex ) < (unsigned)( 4 )",
                          "pixelIndex doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
     }
-    if (3 < uVar8) {
+    if (3 < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_variable_rate_shading.h",
                          0x4c,ASSERT_TYPE_ASSERT,"(unsigned)( samplePattern ) < (unsigned)( 4 )",
                          "samplePattern doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
     }
-    puVar2 = s_VRSPixelToSampleOrdered[uVar8] + lVar15;
-    if (3 < uVar14) break;
-    lVar12 = (longlong)(int)uVar14;
-    lVar15 = lVar15 + 1;
-    uVar14 = uVar14 + 1;
-    *(uint *)((longlong)&local_48 + lVar12 * 4) = *puVar2;
-    if (3 < uVar14) {
-      *(undefined8 *)(puVar11 + 0x28) = local_48;
-      *(undefined8 *)(puVar11 + 0x2a) = uStack_40;
-      R_EndWrappedBufferDataWrite(pGVar1);
+    puVar1 = s_VRSPixelToSampleOrdered[uVar7] + lVar14;
+    if (3 < uVar13) break;
+    lVar11 = (longlong)(int)uVar13;
+    lVar14 = lVar14 + 1;
+    uVar13 = uVar13 + 1;
+    *(uint *)((longlong)&local_48 + lVar11 * 4) = *puVar1;
+    if (3 < uVar13) {
+      *(undefined8 *)(puVar10 + 0x28) = local_48;
+      *(undefined8 *)(puVar10 + 0x2a) = uStack_40;
+      R_EndWrappedBufferDataWrite(buffer);
       return;
     }
   }
@@ -239,8 +239,8 @@ R_MDAO_UpdateConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackE
 
 void __cdecl
 R_MDAO_ComputeTileBoundingBoxes
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4,GfxWrappedRWBuffer *param_5)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *rtFloatzHalf,GfxWrappedRWBuffer *bufBoundingBoxes)
 
 {
   int iVar1;
@@ -251,20 +251,21 @@ R_MDAO_ComputeTileBoundingBoxes
   R_RT_Surface *pRVar6;
   GfxTexture *local_res10;
   
-  uVar3 = (param_2->sceneViewport).width;
-  uVar4 = param_3->mdaoFrame;
-  uVar5 = (param_2->sceneViewport).height;
-  R_SetComputeShader(param_1,rgp.mdaoComputeTileBboxes);
+  uVar3 = (viewInfo->sceneViewport).width;
+  uVar4 = data->mdaoFrame;
+  uVar5 = (viewInfo->sceneViewport).height;
+  R_SetComputeShader(computeState,rgp.mdaoComputeTileBboxes);
   local_res10 = (GfxTexture *)mdaoGlob.frameData[uVar4].mdaoConstants._padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,(ID3D12Resource **)&local_res10);
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  R_SetComputeConstantBuffers(computeState,0,1,(ID3D12Resource **)&local_res10);
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)rtFloatzHalf);
   local_res10 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,&local_res10);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
+  R_SetComputeTextures(computeState,0,1,&local_res10);
+  bufBoundingBoxes = (GfxWrappedRWBuffer *)&bufBoundingBoxes->rwView;
+  R_SetComputeRWViewsWithCounters
+            (computeState,0,1,(GfxShaderBufferRWView **)&bufBoundingBoxes,(uint *)0x0);
   iVar1 = (int)uVar5 / 2 + 0xf;
   iVar2 = (int)uVar3 / 2 + 0xf;
-  R_Dispatch(param_1,(int)((iVar2 >> 0x1f & 0xfU) + iVar2) >> 4,
+  R_Dispatch(computeState,(int)((iVar2 >> 0x1f & 0xfU) + iVar2) >> 4,
              (int)((iVar1 >> 0x1f & 0xfU) + iVar1) >> 4,1);
   return;
 }
@@ -299,8 +300,8 @@ R_MDAO_ComputeTileBoundingBoxes
 
 void __cdecl
 R_MDAO_CullOccluders
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedRWBuffer *param_5)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxWrappedBuffer *bufBoundingBoxes,GfxWrappedRWBuffer *bufCullResults)
 
 {
   int iVar1;
@@ -310,21 +311,22 @@ R_MDAO_CullOccluders
   uint uVar5;
   ID3D12Resource *local_res10;
   
-  uVar3 = (param_2->sceneViewport).width;
-  uVar4 = param_3->mdaoFrame;
-  uVar5 = (param_2->sceneViewport).height;
-  R_SetComputeShader(param_1,rgp.mdaoOccluderCulling);
+  uVar3 = (viewInfo->sceneViewport).width;
+  uVar4 = data->mdaoFrame;
+  uVar5 = (viewInfo->sceneViewport).height;
+  R_SetComputeShader(computeState,rgp.mdaoOccluderCulling);
   local_res10 = (ID3D12Resource *)mdaoGlob.frameData[uVar4].mdaoConstants._padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  local_res10 = (ID3D12Resource *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_res10);
+  R_SetComputeConstantBuffers(computeState,0,1,&local_res10);
+  local_res10 = (ID3D12Resource *)&bufBoundingBoxes->_padding_;
+  R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)&local_res10);
   local_res10 = (ID3D12Resource *)&mdaoGlob.frameData[uVar4].capsuleOccluders._padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&local_res10);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
+  R_SetComputeViews(computeState,1,1,(GfxShaderBufferView **)&local_res10);
+  bufCullResults = (GfxWrappedRWBuffer *)&bufCullResults->rwView;
+  R_SetComputeRWViewsWithCounters
+            (computeState,0,1,(GfxShaderBufferRWView **)&bufCullResults,(uint *)0x0);
   iVar1 = (int)uVar5 / 2 + 0xf;
   iVar2 = (int)uVar3 / 2 + 0xf;
-  R_Dispatch(param_1,(int)((iVar2 >> 0x1f & 0xfU) + iVar2) >> 4,
+  R_Dispatch(computeState,(int)((iVar2 >> 0x1f & 0xfU) + iVar2) >> 4,
              (int)((iVar1 >> 0x1f & 0xfU) + iVar1) >> 4,1);
   return;
 }
@@ -365,9 +367,9 @@ R_MDAO_CullOccluders
 
 void __cdecl
 R_MDAO_ComputeOcclusion
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedBuffer *param_5,R_RT_ColorHandle *param_6,
-          R_RT_ColorHandle *param_7,R_RT_ColorHandle *param_8)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxWrappedBuffer *bufBoundingBoxes,GfxWrappedBuffer *bufCullResults,
+          R_RT_ColorHandle *rtFloatHalf,R_RT_ColorHandle *rtTangentBasis,R_RT_ColorHandle *rtMdao)
 
 {
   uint uVar1;
@@ -386,40 +388,40 @@ R_MDAO_ComputeOcclusion
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar1 = param_3->mdaoFrame;
-  iVar2 = (int)(param_2->sceneViewport).width / 2 + 0xf;
-  iVar3 = (int)(param_2->sceneViewport).height / 2 + 0xf;
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+  uVar1 = data->mdaoFrame;
+  iVar2 = (int)(viewInfo->sceneViewport).width / 2 + 0xf;
+  iVar3 = (int)(viewInfo->sceneViewport).height / 2 + 0xf;
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)rtTangentBasis);
   if (rg.vrs != (bool)((byte)(pRVar4->m_rtFlags >> 0xe) & 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_mdao.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(( rg.vrs ) == rtTangentBasis.IsMultisampled())","%s");
   }
   if (rg.vrs == false) {
-    R_SetComputeShader(param_1,rgp.mdaoComputeOcclusion);
+    R_SetComputeShader(computeState,rgp.mdaoComputeOcclusion);
   }
   else {
-    R_SetComputeShader(param_1,rgp.mdaoComputeOcclusionMSAA);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+    R_SetComputeShader(computeState,rgp.mdaoComputeOcclusionMSAA);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)rtTangentBasis);
     local_88 = R_Texture_GetResident(*(GfxTextureId *)((longlong)&pRVar4->field19_0x438 + 0x10));
-    R_SetComputeTextures(param_1,6,1,&local_88);
+    R_SetComputeTextures(computeState,6,1,&local_88);
   }
   local_88 = (GfxTexture *)mdaoGlob.frameData[uVar1].mdaoConstants._padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,(ID3D12Resource **)&local_88);
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
+  R_SetComputeConstantBuffers(computeState,0,1,(ID3D12Resource **)&local_88);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)rtFloatHalf);
   local_78 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   local_70 = R_Texture_GetResident((rgp.mdaoOcclusionLut)->textureId);
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)rtTangentBasis);
   local_68 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,3,&local_78);
+  R_SetComputeTextures(computeState,0,3,&local_78);
   local_60 = (GfxShaderBufferView *)&mdaoGlob.frameData[uVar1].capsuleOccluders._padding_;
-  local_58 = &param_4->_padding_;
-  local_50 = &param_5->_padding_;
-  R_SetComputeViews(param_1,3,3,&local_60);
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_8);
+  local_58 = &bufBoundingBoxes->_padding_;
+  local_50 = &bufCullResults->_padding_;
+  R_SetComputeViews(computeState,3,3,&local_60);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)rtMdao);
   local_80 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_80);
-  R_Dispatch(param_1,(int)((iVar2 >> 0x1f & 0xfU) + iVar2) >> 4,
+  R_SetComputeRWTextures(computeState,0,1,&local_80);
+  R_Dispatch(computeState,(int)((iVar2 >> 0x1f & 0xfU) + iVar2) >> 4,
              (int)((iVar3 >> 0x1f & 0xfU) + iVar3) >> 4,1);
   return;
 }
@@ -427,10 +429,10 @@ R_MDAO_ComputeOcclusion
 
 // 1420D8E40  R_BeginWrappedBufferDataWrite<MDAOConstants>  (gfx_d3d/r_buffers.h:212)
 
-MDAOConstants * __cdecl R_BeginWrappedBufferDataWrite<MDAOConstants>(GfxWrappedBuffer *param_1)
+MDAOConstants * __cdecl R_BeginWrappedBufferDataWrite<MDAOConstants>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -467,7 +469,7 @@ MDAOConstants * __cdecl R_BeginWrappedBufferDataWrite<MDAOConstants>(GfxWrappedB
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_MDAO_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_MDAO_Generate(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   int iVar1;
@@ -484,9 +486,9 @@ RB_MDAO_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData
   ushort uVar12;
   ushort uVar13;
   uint uVar14;
-  char *pcVar15;
+  char *expr;
+  undefined4 uVar15;
   undefined4 uVar16;
-  undefined4 uVar17;
   undefined1 auStackY_f8 [32];
   GfxTexture *local_b8 [2];
   R_RT_Handle local_a8;
@@ -495,15 +497,15 @@ RB_MDAO_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_68.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x0;
-  local_68._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x2;
-  local_68.m_tracking.m_allocCounter = *(uint *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x8;
-  local_68.m_tracking._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0xc;
-  local_68.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_floatZFullRt.field_0x10;
-  local_68.m_tracking.m_location = *(char **)&(param_2->sceneRtInput).m_floatZFullRt.field_0x18;
+  local_68.m_surfaceID = *(ushort *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x0;
+  local_68._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x2;
+  local_68.m_tracking.m_allocCounter = *(uint *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x8;
+  local_68.m_tracking._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0xc;
+  local_68.m_tracking.m_name = *(char **)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x10;
+  local_68.m_tracking.m_location = *(char **)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x18;
   pRVar8 = R_RT_GetViewInternal(&local_88,&local_68,0,1);
-  uVar16._0_2_ = pRVar8->m_surfaceID;
-  uVar16._2_2_ = *(undefined2 *)&pRVar8->field_0x2;
+  uVar15._0_2_ = pRVar8->m_surfaceID;
+  uVar15._2_2_ = *(undefined2 *)&pRVar8->field_0x2;
   local_a8.m_surfaceID = pRVar8->m_surfaceID;
   local_a8._2_6_ = *(undefined6 *)&pRVar8->field_0x2;
   local_68.m_surfaceID = pRVar8->m_surfaceID;
@@ -519,10 +521,10 @@ RB_MDAO_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData
   ppcVar5 = &(pRVar8->m_tracking).m_location;
   local_a8.m_tracking.m_location = *ppcVar5;
   local_68.m_tracking.m_location = *ppcVar5;
-  if ((ushort)uVar16 == 0) {
+  if ((ushort)uVar15 == 0) {
     uVar12 = 0;
     uVar14 = 0;
-    uVar17 = *(undefined4 *)&pRVar8->field_0x4;
+    uVar16 = *(undefined4 *)&pRVar8->field_0x4;
     if (pRVar4->m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -541,12 +543,12 @@ RB_MDAO_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData
     }
     uVar12 = local_a8.m_surfaceID;
     uVar14 = local_a8.m_tracking.m_allocCounter;
-    uVar16 = local_a8._0_4_;
-    uVar17 = local_a8._4_4_;
+    uVar15 = local_a8._0_4_;
+    uVar16 = local_a8._4_4_;
   }
-  local_68._4_4_ = uVar17;
-  local_68.m_surfaceID = (ushort)uVar16;
-  local_68._2_2_ = SUB42(uVar16,2);
+  local_68._4_4_ = uVar16;
+  local_68.m_surfaceID = (ushort)uVar15;
+  local_68._2_2_ = SUB42(uVar15,2);
   if ((uVar12 & 0x7fff) == 0) {
     uVar13 = 0;
     local_68._0_8_ = (ulonglong)(uint6)local_68._2_6_ << 0x10;
@@ -562,117 +564,120 @@ RB_MDAO_Generate(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData
   if (uVar13 == 0) {
     if (uVar14 == 0) {
 LAB_1420d9795:
-      uVar6._0_2_ = *(ushort *)&(param_2->sceneRtInput).m_mdaoRt.field_0x0;
-      uVar6._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_mdaoRt.field_0x2;
-      uVar7._0_4_ = *(uint *)&(param_2->sceneRtInput).m_mdaoRt.field_0x8;
-      uVar7._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_mdaoRt.field_0xc;
+      uVar6._0_2_ = *(ushort *)&(viewInfo->sceneRtInput).m_mdaoRt.field_0x0;
+      uVar6._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_mdaoRt.field_0x2;
+      uVar7._0_4_ = *(uint *)&(viewInfo->sceneRtInput).m_mdaoRt.field_0x8;
+      uVar7._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_mdaoRt.field_0xc;
       local_a8.m_surfaceID = local_68.m_surfaceID;
       local_a8._2_6_ = local_68._2_6_;
       local_a8.m_tracking.m_allocCounter = local_68.m_tracking.m_allocCounter;
       local_a8.m_tracking._4_4_ = local_68.m_tracking._4_4_;
       local_a8.m_tracking.m_name = local_68.m_tracking.m_name;
       local_a8.m_tracking.m_location = local_68.m_tracking.m_location;
-      local_88.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x0
-      ;
-      local_88._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x2;
+      local_88.m_surfaceID =
+           *(ushort *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x0;
+      local_88._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x2;
       local_88.m_tracking.m_allocCounter =
-           *(uint *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
+           *(uint *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
       local_88.m_tracking._4_4_ =
-           *(undefined4 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0xc;
+           *(undefined4 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0xc;
       local_88.m_tracking.m_name =
-           *(char **)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10;
+           *(char **)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10;
       local_88.m_tracking.m_location =
-           *(char **)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18;
+           *(char **)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18;
       local_68._0_8_ = uVar6;
       local_68.m_tracking._0_8_ = uVar7;
-      local_68.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_mdaoRt.field_0x10;
-      local_68.m_tracking.m_location = *(char **)&(param_2->sceneRtInput).m_mdaoRt.field_0x18;
+      local_68.m_tracking.m_name = *(char **)&(viewInfo->sceneRtInput).m_mdaoRt.field_0x10;
+      local_68.m_tracking.m_location = *(char **)&(viewInfo->sceneRtInput).m_mdaoRt.field_0x18;
       Sys_ProfBeginNamedEvent(0xffff7f50,"MDAO");
-      R_MDAO_UpdateConstants(param_1,param_2,param_3);
+      R_MDAO_UpdateConstants(computeState,viewInfo,data);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)&mdaoGlob.tileBoundingBoxes,0xffffffff,
-                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)&mdaoGlob.tileBoundingBoxes,
+                 0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,"MDAO Compute Tile BBoxes");
+      R_FlushResourceTransitions((CmdBufState *)computeState);
+      R_ProfBeginNamedEvent((CmdBufState *)computeState,"MDAO Compute Tile BBoxes");
       R_GPU_BeginTimer(GPU_TIMER_MDAO_BOUNDING_BOXES);
-      uVar14 = (param_2->sceneViewport).width;
-      uVar2 = param_3->mdaoFrame;
-      uVar3 = (param_2->sceneViewport).height;
-      R_SetComputeShader(param_1,rgp.mdaoComputeTileBboxes);
+      uVar14 = (viewInfo->sceneViewport).width;
+      uVar2 = data->mdaoFrame;
+      uVar3 = (viewInfo->sceneViewport).height;
+      R_SetComputeShader(computeState,rgp.mdaoComputeTileBboxes);
       local_b8[0] = (GfxTexture *)mdaoGlob.frameData[uVar2].mdaoConstants._padding_;
-      R_SetComputeConstantBuffers(param_1,0,1,(ID3D12Resource **)local_b8);
+      R_SetComputeConstantBuffers(computeState,0,1,(ID3D12Resource **)local_b8);
       pRVar9 = R_RT_Handle::GetSurface(&local_a8);
       local_b8[0] = R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
-      R_SetComputeTextures(param_1,0,1,local_b8);
+      R_SetComputeTextures(computeState,0,1,local_b8);
       local_b8[0] = (GfxTexture *)&mdaoGlob.tileBoundingBoxes.rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)local_b8,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters
+                (computeState,0,1,(GfxShaderBufferRWView **)local_b8,(uint *)0x0);
       iVar11 = (int)uVar3 / 2 + 0xf;
       iVar1 = (int)uVar14 / 2 + 0xf;
-      R_Dispatch(param_1,(int)((iVar1 >> 0x1f & 0xfU) + iVar1) >> 4,
+      R_Dispatch(computeState,(int)((iVar1 >> 0x1f & 0xfU) + iVar1) >> 4,
                  (int)((iVar11 >> 0x1f & 0xfU) + iVar11) >> 4,1);
       R_GPU_EndTimer();
-      R_ProfEndNamedEvent((CmdBufState *)param_1);
+      R_ProfEndNamedEvent((CmdBufState *)computeState);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)&mdaoGlob.tileBoundingBoxes,0xffffffff,
-                 D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)&mdaoGlob.tileBoundingBoxes,
+                 0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)&mdaoGlob.cullingResults,0xffffffff,
-                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)&mdaoGlob.cullingResults,0xffffffff
+                 ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,"MDAO Cull occluders");
+      R_FlushResourceTransitions((CmdBufState *)computeState);
+      R_ProfBeginNamedEvent((CmdBufState *)computeState,"MDAO Cull occluders");
       R_GPU_BeginTimer(GPU_TIMER_MDAO_OCCLUDERS);
-      uVar14 = (param_2->sceneViewport).width;
-      uVar2 = param_3->mdaoFrame;
-      uVar3 = (param_2->sceneViewport).height;
-      R_SetComputeShader(param_1,rgp.mdaoOccluderCulling);
+      uVar14 = (viewInfo->sceneViewport).width;
+      uVar2 = data->mdaoFrame;
+      uVar3 = (viewInfo->sceneViewport).height;
+      R_SetComputeShader(computeState,rgp.mdaoOccluderCulling);
       local_b8[0] = (GfxTexture *)mdaoGlob.frameData[uVar2].mdaoConstants._padding_;
-      R_SetComputeConstantBuffers(param_1,0,1,(ID3D12Resource **)local_b8);
+      R_SetComputeConstantBuffers(computeState,0,1,(ID3D12Resource **)local_b8);
       local_b8[0] = (GfxTexture *)&mdaoGlob.tileBoundingBoxes._padding_;
-      R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_b8);
+      R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)local_b8);
       local_b8[0] = (GfxTexture *)&mdaoGlob.frameData[uVar2].capsuleOccluders._padding_;
-      R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)local_b8);
+      R_SetComputeViews(computeState,1,1,(GfxShaderBufferView **)local_b8);
       local_b8[0] = (GfxTexture *)&mdaoGlob.cullingResults.rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)local_b8,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters
+                (computeState,0,1,(GfxShaderBufferRWView **)local_b8,(uint *)0x0);
       iVar11 = (int)uVar3 / 2 + 0xf;
       iVar1 = (int)uVar14 / 2 + 0xf;
-      R_Dispatch(param_1,(int)((iVar1 >> 0x1f & 0xfU) + iVar1) >> 4,
+      R_Dispatch(computeState,(int)((iVar1 >> 0x1f & 0xfU) + iVar1) >> 4,
                  (int)((iVar11 >> 0x1f & 0xfU) + iVar11) >> 4,1);
       R_GPU_EndTimer();
-      R_ProfEndNamedEvent((CmdBufState *)param_1);
+      R_ProfEndNamedEvent((CmdBufState *)computeState);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)&mdaoGlob.cullingResults,0xffffffff,
-                 D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                ((CmdBufState *)computeState,(GfxWrappedBuffer *)&mdaoGlob.cullingResults,0xffffffff
+                 ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       pRVar9 = R_RT_Handle::GetSurface(&local_68);
       pGVar10 = R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar10,0xffffffff,
+                ((CmdBufState *)computeState,pGVar10,0xffffffff,
                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,"MDAO Compute Occlusion");
+      R_FlushResourceTransitions((CmdBufState *)computeState);
+      R_ProfBeginNamedEvent((CmdBufState *)computeState,"MDAO Compute Occlusion");
       R_GPU_BeginTimer(GPU_TIMER_MDAO_OCCLUSION);
       R_MDAO_ComputeOcclusion
-                (param_1,param_2,param_3,(GfxWrappedBuffer *)&mdaoGlob.tileBoundingBoxes,
+                (computeState,viewInfo,data,(GfxWrappedBuffer *)&mdaoGlob.tileBoundingBoxes,
                  (GfxWrappedBuffer *)&mdaoGlob.cullingResults,(R_RT_ColorHandle *)&local_a8,
                  (R_RT_ColorHandle *)&local_88,(R_RT_ColorHandle *)&local_68);
       R_GPU_EndTimer();
-      R_ProfEndNamedEvent((CmdBufState *)param_1);
+      R_ProfEndNamedEvent((CmdBufState *)computeState);
       pRVar9 = R_RT_Handle::GetSurface(&local_68);
       pGVar10 = R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar10,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                ((CmdBufState *)computeState,pGVar10,0xffffffff,
+                 D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
       Sys_ProfEndNamedEvent();
       return;
     }
-    pcVar15 = "(!this->m_tracking.m_allocCounter)";
+    expr = "(!this->m_tracking.m_allocCounter)";
     iVar11 = 100;
   }
   else {
@@ -680,12 +685,12 @@ LAB_1420d9795:
     pRVar9 = R_RT_Handle::GetSurface(&local_68);
     if ((pRVar9->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) ==
         R_RT_FlagInternal_None) goto LAB_1420d9795;
-    pcVar15 = "(!unionHandle.IsValid() || unionHandle.IsColor())";
+    expr = "(!unionHandle.IsValid() || unionHandle.IsColor())";
     iVar11 = 0xd9;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar11,
-                     ASSERT_TYPE_ASSERT,pcVar15,"%s");
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -729,8 +734,8 @@ LAB_1420d9795:
 
 void __cdecl
 R_MDAO_DrawVolumeOccluders
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5)
+          (GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *rtFloatzHalf,R_RT_ColorHandle *rtTangentFrame)
 
 {
   uint *puVar1;
@@ -765,14 +770,14 @@ R_MDAO_DrawVolumeOccluders
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_80 = (ulonglong)param_3->mdaoFrame * 0x6880;
-  local_90 = (R_RT_Handle *)param_5;
-  if (mdaoGlob.frameData[param_3->mdaoFrame].volumeOccluderCount != 0) {
-    local_98 = param_1;
-    local_88 = (R_RT_Handle *)param_4;
-    R_BeginViewInternal(param_1->source,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_Set3D(param_1->source);
+  local_80 = (ulonglong)data->mdaoFrame * 0x6880;
+  local_90 = (R_RT_Handle *)rtTangentFrame;
+  if (mdaoGlob.frameData[data->mdaoFrame].volumeOccluderCount != 0) {
+    local_98 = context;
+    local_88 = (R_RT_Handle *)rtFloatzHalf;
+    R_BeginViewInternal(context->source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_Set3D(context->source);
     if ((rgp.mdaoOcclusionLut)->width != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_mdao.cpp",0x12e,
@@ -785,9 +790,9 @@ R_MDAO_DrawVolumeOccluders
     }
     uVar2 = (rgp.mdaoOcclusionLut)->width;
     uVar3 = (rgp.mdaoOcclusionLut)->height;
-    pGVar13 = param_1->source;
-    fVar18 = 2.0 / (float)(param_2->sceneViewport).height;
-    fVar20 = 2.0 / (float)(param_2->sceneViewport).width;
+    pGVar13 = context->source;
+    fVar18 = 2.0 / (float)(viewInfo->sceneViewport).height;
+    fVar20 = 2.0 / (float)(viewInfo->sceneViewport).width;
     if ((((fVar20 != (pGVar13->input).consts[0x74].v[0]) ||
          (fVar18 != *(float *)((longlong)(pGVar13->input).consts + 0x744))) ||
         (*(float *)((longlong)(pGVar13->input).consts + 0x748) != 1.0158731)) ||
@@ -798,10 +803,10 @@ R_MDAO_DrawVolumeOccluders
       *(undefined4 *)((longlong)(pGVar13->input).consts + 0x74c) = 0x3f7c0000;
       pGVar13->constVersions[0x74] = pGVar13->constVersions[0x74] + 1;
     }
-    fVar21 = 1.0 / *(float *)((longlong)&param_2->field0_0x0 + 0x40);
-    fVar18 = *(float *)((longlong)&param_2->field0_0x0 + 0x78);
-    fVar20 = *(float *)((longlong)&param_2->field0_0x0 + 0x68);
-    fVar19 = 1.0 / *(float *)((longlong)&param_2->field0_0x0 + 0x54);
+    fVar21 = 1.0 / *(float *)((longlong)&viewInfo->field0_0x0 + 0x40);
+    fVar18 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x78);
+    fVar20 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x68);
+    fVar19 = 1.0 / *(float *)((longlong)&viewInfo->field0_0x0 + 0x54);
     if (((fVar21 != (pGVar13->input).consts[0x75].v[0]) ||
         (fVar19 != *(float *)((longlong)(pGVar13->input).consts + 0x754))) ||
        ((fVar20 != *(float *)((longlong)(pGVar13->input).consts + 0x758) ||
@@ -829,7 +834,7 @@ R_MDAO_DrawVolumeOccluders
       pGVar13->constVersions[0x76] = pGVar13->constVersions[0x76] + 1;
     }
     bVar8 = rg.vrs;
-    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
+    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)rtTangentFrame);
     if (bVar8 != (bool)((byte)(pRVar9->m_rtFlags >> 0xe) & 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_mdao.cpp",0x14d,
@@ -842,7 +847,7 @@ R_MDAO_DrawVolumeOccluders
       local_c0 = rgp.mdaoVolumeMSAAMaterial;
       uVar16 = 0;
       lVar15 = 0;
-      uVar4 = ((param_2->input).data)->frameCount;
+      uVar4 = ((viewInfo->input).data)->frameCount;
       do {
         uVar12 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
         if (uVar12 == 0xffffffff) {
@@ -875,9 +880,9 @@ R_MDAO_DrawVolumeOccluders
         local_a8[lVar10] = (float)*puVar1;
       } while (uVar16 < 4);
       pGVar13 = local_98->source;
-      param_4 = (R_RT_ColorHandle *)local_88;
-      param_1 = local_98;
-      param_5 = (R_RT_ColorHandle *)local_90;
+      rtFloatzHalf = (R_RT_ColorHandle *)local_88;
+      context = local_98;
+      rtTangentFrame = (R_RT_ColorHandle *)local_90;
       if ((((local_a8[0] != (pGVar13->input).consts[0x78].v[0]) ||
            (local_a8[1] != *(float *)((longlong)(pGVar13->input).consts + 0x784))) ||
           (local_a8[2] != *(float *)((longlong)(pGVar13->input).consts + 0x788))) ||
@@ -889,7 +894,7 @@ R_MDAO_DrawVolumeOccluders
         pGVar13->constVersions[0x78] = pGVar13->constVersions[0x78] + 1;
       }
     }
-    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)rtFloatzHalf);
     if (pGVar13 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -901,7 +906,7 @@ R_MDAO_DrawVolumeOccluders
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
     (pGVar13->input).codeImages[0x38] = &(pRVar9->m_image).m_base;
-    pGVar13 = param_1->source;
+    pGVar13 = context->source;
     if (pGVar13 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -913,8 +918,8 @@ R_MDAO_DrawVolumeOccluders
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
     (pGVar13->input).codeImages[0x3a] = rgp.mdaoOcclusionLut;
-    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-    pGVar13 = param_1->source;
+    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)rtTangentFrame);
+    pGVar13 = context->source;
     if (pGVar13 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -927,8 +932,8 @@ R_MDAO_DrawVolumeOccluders
     }
     (pGVar13->input).codeImages[2] = &(pRVar9->m_image).m_base;
     if (bVar8 != false) {
-      pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-      pGVar13 = param_1->source;
+      pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)rtTangentFrame);
+      pGVar13 = context->source;
       if (pGVar13 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -948,7 +953,7 @@ R_MDAO_DrawVolumeOccluders
                          local_80 + 8);
       fVar18 = 0.0;
       do {
-        pGVar13 = param_1->source;
+        pGVar13 = context->source;
         pGVar11 = R_GetActiveMatrixForEdit(pGVar13,0xaa);
         uVar5 = *(undefined8 *)(pfVar17 + -0x10);
         uVar6 = *(undefined8 *)(pfVar17 + -0xe);
@@ -966,12 +971,12 @@ R_MDAO_DrawVolumeOccluders
         *(undefined8 *)((longlong)&pGVar11->m + 0x38) = uVar7;
         *(float *)((longlong)&pGVar11->m + 0x30) =
              *(float *)((longlong)&pGVar11->m + 0x30) +
-             *(float *)((longlong)&param_2->field0_0x0 + 0x100);
+             *(float *)((longlong)&viewInfo->field0_0x0 + 0x100);
         *(float *)((longlong)&pGVar11->m + 0x34) =
              *(float *)((longlong)&pGVar11->m + 0x34) +
-             *(float *)((longlong)&param_2->field0_0x0 + 0x104);
+             *(float *)((longlong)&viewInfo->field0_0x0 + 0x104);
         *(float *)((longlong)&pGVar11->m + 0x38) =
-             *(float *)((longlong)&param_2->field0_0x0 + 0x108) +
+             *(float *)((longlong)&viewInfo->field0_0x0 + 0x108) +
              *(float *)((longlong)&pGVar11->m + 0x38);
         if (((pfVar17[-2] != (pGVar13->input).consts[0x6d].v[0]) ||
             (pfVar17[-1] != *(float *)((longlong)(pGVar13->input).consts + 0x6d4))) ||
@@ -1032,7 +1037,7 @@ R_MDAO_DrawVolumeOccluders
           *(float *)((longlong)(pGVar13->input).consts + 0x728) = pfVar17[0x14];
           *(float *)((longlong)(pGVar13->input).consts + 0x72c) = pfVar17[0x15];
           R_DirtyCodeConstant(pGVar13,0x72);
-          pGVar13 = param_1->source;
+          pGVar13 = context->source;
         }
         if (((pfVar17[0x16] != (pGVar13->input).consts[0x73].v[0]) ||
             (pfVar17[0x17] != *(float *)((longlong)(pGVar13->input).consts + 0x734))) ||
@@ -1043,7 +1048,7 @@ R_MDAO_DrawVolumeOccluders
           *(float *)((longlong)(pGVar13->input).consts + 0x738) = pfVar17[0x18];
           *(float *)((longlong)(pGVar13->input).consts + 0x73c) = pfVar17[0x19];
           R_DirtyCodeConstant(pGVar13,0x73);
-          pGVar13 = param_1->source;
+          pGVar13 = context->source;
         }
         fVar20 = pfVar17[0x21];
         if (((pfVar17[0x20] != (pGVar13->input).consts[0x77].v[0]) ||
@@ -1065,8 +1070,8 @@ R_MDAO_DrawVolumeOccluders
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                              ASSERT_TYPE_ASSERT,"(input)","%s");
         }
-        local_78[0].source = param_1->source;
-        local_78[0].state = param_1->state;
+        local_78[0].source = context->source;
+        local_78[0].state = context->state;
         (pGVar13->input).codeImages[0x39] = *(GfxImage **)(pfVar17 + 0x1e);
         RB_DrawUnitCube(local_78,local_c0,GFX_PRIM_STATS_CODE,true);
         iVar14 = iVar14 + 1;
@@ -1101,29 +1106,29 @@ R_MDAO_DrawVolumeOccluders
 
 void __cdecl
 RB_MDAO_DrawVolumeOccluders
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4)
+          (GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *rtMdao)
 
 {
-  GfxCmdBufState *pGVar1;
-  R_RT_Tracking_HandleInfo *pRVar2;
+  GfxCmdBufState *state;
+  R_RT_Tracking_HandleInfo *pRVar1;
+  char **ppcVar2;
   char **ppcVar3;
-  char **ppcVar4;
-  R_RT_Handle *pRVar5;
-  R_RT_Surface *pRVar6;
-  GfxCmdBufContext *pGVar7;
-  int iVar8;
-  ushort uVar9;
-  ushort uVar10;
-  char *pcVar11;
+  R_RT_Handle *pRVar4;
+  R_RT_Surface *pRVar5;
+  GfxCmdBufContext *pGVar6;
+  int line;
+  ushort uVar7;
+  ushort uVar8;
+  char *expr;
+  undefined4 uVar9;
+  undefined4 uVar10;
+  undefined4 uVar11;
   undefined4 uVar12;
   undefined4 uVar13;
   undefined4 uVar14;
-  undefined4 uVar15;
-  undefined4 uVar16;
-  undefined4 uVar17;
-  GfxCmdBufSourceState *pGVar18;
-  GfxCmdBufState *pGVar19;
+  GfxCmdBufSourceState *pGVar15;
+  GfxCmdBufState *pGVar16;
   undefined1 auStackY_2b8 [32];
   GfxCmdBufSourceState *local_288;
   undefined1 auStack_280 [8];
@@ -1166,35 +1171,35 @@ RB_MDAO_DrawVolumeOccluders
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  local_288._0_2_ = *(ushort *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x0;
-  local_288._2_6_ = *(uint6 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x2;
-  auStack_280._0_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x8;
-  auStack_280._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0xc;
-  auStack_278 = *(undefined1 (*) [16])&(param_2->sceneRtInput).m_floatZFullRt.field_0x10;
-  pRVar5 = R_RT_GetViewInternal(&local_248,(R_RT_Handle *)&local_288,0,1);
-  uVar12._0_2_ = pRVar5->m_surfaceID;
-  uVar12._2_2_ = *(undefined2 *)&pRVar5->field_0x2;
-  local_268._0_8_ = *(undefined8 *)pRVar5;
-  local_288._0_2_ = pRVar5->m_surfaceID;
-  local_288._2_6_ = *(uint6 *)&pRVar5->field_0x2;
-  pRVar2 = &pRVar5->m_tracking;
-  local_268._8_4_ = pRVar2->m_allocCounter;
-  uStack_25c = *(uint *)&(pRVar5->m_tracking).field_0x4;
-  auStack_280._0_4_ = pRVar2->m_allocCounter;
-  auStack_280._4_4_ = *(undefined4 *)&pRVar2->field_0x4;
-  ppcVar3 = &(pRVar5->m_tracking).m_name;
-  uStack_258 = *ppcVar3;
-  ppcVar4 = &(pRVar5->m_tracking).m_location;
-  uStack_250 = *ppcVar4;
-  auStack_278._0_8_ = (pRVar5->m_tracking).m_name;
-  auStack_278._8_8_ = (pRVar5->m_tracking).m_location;
-  if ((ushort)uVar12 == 0) {
-    uVar9 = 0;
-    uVar13 = *(undefined4 *)&pRVar5->field_0x4;
-    uVar14 = *(undefined4 *)ppcVar3;
-    uVar15 = *(undefined4 *)((longlong)&(pRVar5->m_tracking).m_name + 4);
-    uVar16 = *(undefined4 *)ppcVar4;
-    uVar17 = *(undefined4 *)((longlong)&(pRVar5->m_tracking).m_location + 4);
+  local_288._0_2_ = *(ushort *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x0;
+  local_288._2_6_ = *(uint6 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x2;
+  auStack_280._0_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x8;
+  auStack_280._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0xc;
+  auStack_278 = *(undefined1 (*) [16])&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x10;
+  pRVar4 = R_RT_GetViewInternal(&local_248,(R_RT_Handle *)&local_288,0,1);
+  uVar9._0_2_ = pRVar4->m_surfaceID;
+  uVar9._2_2_ = *(undefined2 *)&pRVar4->field_0x2;
+  local_268._0_8_ = *(undefined8 *)pRVar4;
+  local_288._0_2_ = pRVar4->m_surfaceID;
+  local_288._2_6_ = *(uint6 *)&pRVar4->field_0x2;
+  pRVar1 = &pRVar4->m_tracking;
+  local_268._8_4_ = pRVar1->m_allocCounter;
+  uStack_25c = *(uint *)&(pRVar4->m_tracking).field_0x4;
+  auStack_280._0_4_ = pRVar1->m_allocCounter;
+  auStack_280._4_4_ = *(undefined4 *)&pRVar1->field_0x4;
+  ppcVar2 = &(pRVar4->m_tracking).m_name;
+  uStack_258 = *ppcVar2;
+  ppcVar3 = &(pRVar4->m_tracking).m_location;
+  uStack_250 = *ppcVar3;
+  auStack_278._0_8_ = (pRVar4->m_tracking).m_name;
+  auStack_278._8_8_ = (pRVar4->m_tracking).m_location;
+  if ((ushort)uVar9 == 0) {
+    uVar7 = 0;
+    uVar10 = *(undefined4 *)&pRVar4->field_0x4;
+    uVar11 = *(undefined4 *)ppcVar2;
+    uVar12 = *(undefined4 *)((longlong)&(pRVar4->m_tracking).m_name + 4);
+    uVar13 = *(undefined4 *)ppcVar3;
+    uVar14 = *(undefined4 *)((longlong)&(pRVar4->m_tracking).m_location + 4);
     if (local_268._8_4_ != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -1203,35 +1208,35 @@ RB_MDAO_DrawVolumeOccluders
   }
   else {
     R_RT_Handle::GetSurface((R_RT_Handle *)local_268);
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_268);
-    if ((pRVar6->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+    pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_268);
+    if ((pRVar5->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
         R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsColor())","%s"
                         );
     }
-    uVar9 = local_268._0_2_;
-    uVar12 = local_268._0_4_;
-    uVar13 = local_268._4_4_;
-    uVar14 = (undefined4)uStack_258;
-    uVar15 = uStack_258._4_4_;
-    uVar16 = (undefined4)uStack_250;
-    uVar17 = uStack_250._4_4_;
+    uVar7 = local_268._0_2_;
+    uVar9 = local_268._0_4_;
+    uVar10 = local_268._4_4_;
+    uVar11 = (undefined4)uStack_258;
+    uVar12 = uStack_258._4_4_;
+    uVar13 = (undefined4)uStack_250;
+    uVar14 = uStack_250._4_4_;
   }
-  local_158 = (GfxCmdBufSourceState *)CONCAT44(uVar13,uVar12);
+  local_158 = (GfxCmdBufSourceState *)CONCAT44(uVar10,uVar9);
   RStack_150._4_4_ = uStack_25c;
   RStack_150.m_allocCounter = local_268._8_4_;
-  RStack_150.m_name = (char *)CONCAT44(uVar15,uVar14);
-  RStack_150.m_location = (char *)CONCAT44(uVar17,uVar16);
-  if ((uVar9 & 0x7fff) == 0) {
-    uVar10 = 0;
+  RStack_150.m_name = (char *)CONCAT44(uVar12,uVar11);
+  RStack_150.m_location = (char *)CONCAT44(uVar14,uVar13);
+  if ((uVar7 & 0x7fff) == 0) {
+    uVar8 = 0;
     local_288 = (GfxCmdBufSourceState *)((ulonglong)local_288._2_6_ << 0x10);
   }
   else {
-    uVar10 = uVar9 & 0x7fff | 0x8000;
+    uVar8 = uVar7 & 0x7fff | 0x8000;
     local_288 = (GfxCmdBufSourceState *)
-                (CONCAT62(local_288._2_6_,uVar9) & 0xffffffffffff7fff | 0x8000);
+                (CONCAT62(local_288._2_6_,uVar7) & 0xffffffffffff7fff | 0x8000);
   }
   auStack_278._8_8_ = uStack_250;
   auStack_280._0_4_ = local_268._8_4_;
@@ -1239,57 +1244,57 @@ RB_MDAO_DrawVolumeOccluders
   auStack_278._0_8_ = uStack_258;
   auStack_278._0_8_ = uStack_258;
   auStack_278._8_8_ = uStack_250;
-  if (uVar10 == 0) {
+  if (uVar8 == 0) {
     if (local_268._8_4_ == 0) {
 LAB_1420d9043:
-      pGVar18 = param_1->source;
+      pGVar15 = context->source;
       local_248._0_8_ = local_288;
       local_248.m_tracking.m_allocCounter = auStack_280._0_4_;
       local_248.m_tracking._4_4_ = auStack_280._4_4_;
       local_248.m_tracking.m_name = (char *)auStack_278._0_8_;
       local_248.m_tracking.m_location = (char *)auStack_278._8_8_;
-      R_InitCmdBufSourceState(pGVar18,&param_2->input);
-      pGVar19 = param_1->state;
-      if ((pGVar18->input).cmdBufWorker) {
-        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar19->field_0x550);
-        R_InitCmdBufState(pGVar19);
+      R_InitCmdBufSourceState(pGVar15,&viewInfo->input);
+      pGVar16 = context->state;
+      if ((pGVar15->input).cmdBufWorker) {
+        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar16->field_0x550);
+        R_InitCmdBufState(pGVar16);
       }
       else {
         R_LockGfxImmediateContext();
-        pGVar7 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
-        if (pGVar19 != pGVar7->state) {
-          GfxCmdBufState::Copy(pGVar19,pGVar7->state);
+        pGVar6 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
+        if (pGVar16 != pGVar6->state) {
+          GfxCmdBufState::Copy(pGVar16,pGVar6->state);
         }
       }
-      memset(pGVar19->perPrimConstantState,0xff,0x140);
-      memset(pGVar19->perObjectConstantState,0xff,0x80);
-      memset(pGVar19->stableConstantState,0xff,0x118);
-      *(GfxBackEndData **)&pGVar19->field_0x9c8 = (pGVar18->input).data;
+      memset(pGVar16->perPrimConstantState,0xff,0x140);
+      memset(pGVar16->perObjectConstantState,0xff,0x80);
+      memset(pGVar16->stableConstantState,0xff,0x118);
+      *(GfxBackEndData **)&pGVar16->field_0x9c8 = (pGVar15->input).data;
       Sys_ProfBeginNamedEvent(0xffff7f50,"MDAO Draw Volume Occluders");
-      R_ProfBeginNamedEvent((CmdBufState *)pGVar19,"MDAO Draw Volume Occluders");
+      R_ProfBeginNamedEvent((CmdBufState *)pGVar16,"MDAO Draw Volume Occluders");
       R_GPU_BeginTimer(GPU_TIMER_MDAO_VOLUMES);
-      R_SetViewportStruct(pGVar18,&param_2->sceneViewport);
-      local_288._0_2_ = *(ushort *)&param_4->field_0x0;
-      local_288._2_6_ = *(uint6 *)&param_4->field_0x2;
-      auStack_280._0_4_ = *(undefined4 *)&param_4->field_0x8;
-      auStack_280._4_4_ = *(undefined4 *)&param_4->field_0xc;
-      auStack_278 = *(undefined1 (*) [16])&param_4->field_0x10;
-      pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_288);
-      uVar9 = (pRVar6->m_image).m_base.height;
-      pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_288);
+      R_SetViewportStruct(pGVar15,&viewInfo->sceneViewport);
+      local_288._0_2_ = *(ushort *)&rtMdao->field_0x0;
+      local_288._2_6_ = *(uint6 *)&rtMdao->field_0x2;
+      auStack_280._0_4_ = *(undefined4 *)&rtMdao->field_0x8;
+      auStack_280._4_4_ = *(undefined4 *)&rtMdao->field_0xc;
+      auStack_278 = *(undefined1 (*) [16])&rtMdao->field_0x10;
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_288);
+      uVar7 = (pRVar5->m_image).m_base.height;
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_288);
       R_SetRenderTargetSize
-                (pGVar18,(uint)(pRVar6->m_image).m_base.width,(uint)uVar9,GFX_USE_VIEWPORT_FULL);
-      local_288 = *(GfxCmdBufSourceState **)param_4;
-      local_268._0_8_ = *(undefined8 *)param_4;
-      auStack_280._0_4_ = *(undefined4 *)&param_4->field_0x8;
-      auStack_280._4_4_ = *(undefined4 *)&param_4->field_0xc;
-      unique0x10000d09 = *(GfxCmdBufState **)&param_4->field_0x8;
-      uStack_258 = *(char **)&param_4->field_0x10;
-      auStack_278 = *(undefined1 (*) [16])&param_4->field_0x10;
-      uStack_250 = *(char **)&param_4->field_0x18;
-      pGVar18 = param_1->source;
-      pGVar19 = param_1->state;
-      if ((short)*(undefined4 *)param_4 == 0) {
+                (pGVar15,(uint)(pRVar5->m_image).m_base.width,(uint)uVar7,GFX_USE_VIEWPORT_FULL);
+      local_288 = *(GfxCmdBufSourceState **)rtMdao;
+      local_268._0_8_ = *(undefined8 *)rtMdao;
+      auStack_280._0_4_ = *(undefined4 *)&rtMdao->field_0x8;
+      auStack_280._4_4_ = *(undefined4 *)&rtMdao->field_0xc;
+      unique0x10000d09 = *(GfxCmdBufState **)&rtMdao->field_0x8;
+      uStack_258 = *(char **)&rtMdao->field_0x10;
+      auStack_278 = *(undefined1 (*) [16])&rtMdao->field_0x10;
+      uStack_250 = *(char **)&rtMdao->field_0x18;
+      pGVar15 = context->source;
+      pGVar16 = context->state;
+      if ((short)*(undefined4 *)rtMdao == 0) {
         if (auStack_280._0_4_ != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -1305,7 +1310,7 @@ LAB_1420d9043:
       local_158 = local_288;
       RStack_150.m_name = (char *)auStack_278._0_8_;
       RStack_150.m_location = (char *)auStack_278._8_8_;
-      uVar9 = (ushort)local_288;
+      uVar7 = (ushort)local_288;
       local_268._0_8_ = local_288;
       local_268._8_4_ = auStack_280._0_4_;
       uStack_25c = auStack_280._4_4_;
@@ -1315,7 +1320,7 @@ LAB_1420d9043:
       local_288 = (GfxCmdBufSourceState *)((ulonglong)local_288 & 0xffffffffffff0000);
       auStack_280 = (undefined1  [8])((ulonglong)(uint)auStack_280._4_4_ << 0x20);
       auStack_278 = (undefined1  [16])0x0;
-      if (uVar9 != 0) {
+      if (uVar7 != 0) {
         R_RT_Handle::GetSurface((R_RT_Handle *)&local_158);
         pGStack_220 = (GfxCmdBufSourceState *)local_268._0_8_;
         uStack_218 = local_268._8_4_;
@@ -1353,49 +1358,49 @@ LAB_1420d9043:
         RStack_90._8_8_ = RStack_180._8_8_;
         RStack_90._16_8_ = RStack_180._16_8_;
         RStack_90._24_8_ = RStack_180._24_8_;
-        local_268._0_8_ = pGVar18;
-        unique0x100012e3 = pGVar19;
+        local_268._0_8_ = pGVar15;
+        unique0x100012e3 = pGVar16;
         R_SetRenderTargetsInternal
                   ((GfxCmdBufContext *)local_268,(R_RT_Group *)local_138,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_mdao.cpp(409)");
-        local_158._0_2_ = *(ushort *)&param_4->field_0x0;
-        local_158._2_6_ = *(undefined6 *)&param_4->field_0x2;
-        RStack_150.m_allocCounter = *(uint *)&param_4->field_0x8;
-        RStack_150._4_4_ = *(undefined4 *)&param_4->field_0xc;
-        RStack_150.m_name = *(char **)&param_4->field_0x10;
-        RStack_150.m_location = *(char **)&param_4->field_0x18;
-        pGVar1 = param_1->state;
+        local_158._0_2_ = *(ushort *)&rtMdao->field_0x0;
+        local_158._2_6_ = *(undefined6 *)&rtMdao->field_0x2;
+        RStack_150.m_allocCounter = *(uint *)&rtMdao->field_0x8;
+        RStack_150._4_4_ = *(undefined4 *)&rtMdao->field_0xc;
+        RStack_150.m_name = *(char **)&rtMdao->field_0x10;
+        RStack_150.m_location = *(char **)&rtMdao->field_0x18;
+        state = context->state;
         R_AddRenderTargetTransition
-                  (pGVar1,(R_RT_ColorHandle *)&local_158,RENDERTARGET_TRANSITION_MODE_WRITE,
+                  (state,(R_RT_ColorHandle *)&local_158,RENDERTARGET_TRANSITION_MODE_WRITE,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)pGVar1);
-        local_268._0_8_ = pGVar18;
-        unique0x100012eb = pGVar19;
+        R_FlushResourceTransitions((CmdBufState *)state);
+        local_268._0_8_ = pGVar15;
+        unique0x100012eb = pGVar16;
         R_MDAO_DrawVolumeOccluders
-                  ((GfxCmdBufContext *)local_268,param_2,param_3,(R_RT_ColorHandle *)&local_248,
-                   &(param_2->sceneRtInput).m_mainSceneTangentFrameRt);
-        local_248.m_surfaceID = *(ushort *)&param_4->field_0x0;
-        local_248._2_6_ = *(undefined6 *)&param_4->field_0x2;
-        local_248.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-        local_248.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-        local_248.m_tracking.m_name = *(char **)&param_4->field_0x10;
-        local_248.m_tracking.m_location = *(char **)&param_4->field_0x18;
+                  ((GfxCmdBufContext *)local_268,viewInfo,data,(R_RT_ColorHandle *)&local_248,
+                   &(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt);
+        local_248.m_surfaceID = *(ushort *)&rtMdao->field_0x0;
+        local_248._2_6_ = *(undefined6 *)&rtMdao->field_0x2;
+        local_248.m_tracking.m_allocCounter = *(uint *)&rtMdao->field_0x8;
+        local_248.m_tracking._4_4_ = *(undefined4 *)&rtMdao->field_0xc;
+        local_248.m_tracking.m_name = *(char **)&rtMdao->field_0x10;
+        local_248.m_tracking.m_location = *(char **)&rtMdao->field_0x18;
         R_AddRenderTargetTransition
-                  (pGVar1,(R_RT_ColorHandle *)&local_248,RENDERTARGET_TRANSITION_MODE_READ,
+                  (state,(R_RT_ColorHandle *)&local_248,RENDERTARGET_TRANSITION_MODE_READ,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)pGVar1);
+        R_FlushResourceTransitions((CmdBufState *)state);
         R_GPU_EndTimer();
-        R_ProfEndNamedEvent((CmdBufState *)pGVar1);
+        R_ProfEndNamedEvent((CmdBufState *)state);
         Sys_ProfEndNamedEvent();
-        R_ResetRenderTargets(pGVar1);
-        if ((param_1->source->input).cmdBufWorker) {
-          R_ShutdownCmdBufState(pGVar1);
-          R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar1->field_0x550);
+        R_ResetRenderTargets(state);
+        if ((context->source->input).cmdBufWorker) {
+          R_ShutdownCmdBufState(state);
+          R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
         }
         else {
-          pGVar7 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
-          if (pGVar1 != pGVar7->state) {
-            GfxCmdBufState::Copy(pGVar7->state,pGVar1);
+          pGVar6 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
+          if (state != pGVar6->state) {
+            GfxCmdBufState::Copy(pGVar6->state,state);
             R_FlushImmediateContext();
           }
           R_UnlockGfxImmediateContext();
@@ -1411,20 +1416,20 @@ LAB_1420d9043:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1ba,
                          ASSERT_TYPE_ASSERT,"(colorRt)","%s");
     }
-    pcVar11 = "(!this->m_tracking.m_allocCounter)";
-    iVar8 = 100;
+    expr = "(!this->m_tracking.m_allocCounter)";
+    line = 100;
   }
   else {
     R_RT_Handle::GetSurface((R_RT_Handle *)&local_288);
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_288);
-    if ((pRVar6->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) ==
+    pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_288);
+    if ((pRVar5->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) ==
         R_RT_FlagInternal_None) goto LAB_1420d9043;
-    iVar8 = 0xd9;
-    pcVar11 = "(!unionHandle.IsValid() || unionHandle.IsColor())";
+    line = 0xd9;
+    expr = "(!unionHandle.IsValid() || unionHandle.IsColor())";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar8,
-                     ASSERT_TYPE_ASSERT,pcVar11,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -1444,10 +1449,10 @@ LAB_1420d9043:
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DirtyCodeConstant(GfxCmdBufSourceState *param_1,uint param_2)
+void __cdecl R_DirtyCodeConstant(GfxCmdBufSourceState *source,uint constant)
 
 {
-  if (0xad < param_2) {
+  if (0xad < constant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x4fd,
                        ASSERT_TYPE_ASSERT,
@@ -1456,7 +1461,7 @@ void __cdecl R_DirtyCodeConstant(GfxCmdBufSourceState *param_1,uint param_2)
                        "constant doesn\'t index ARRAY_COUNT( source->constVersions )\n\t%i not in [0, %i)"
                       );
   }
-  param_1->constVersions[param_2] = param_1->constVersions[param_2] + 1;
+  source->constVersions[constant] = source->constVersions[constant] + 1;
   return;
 }
 

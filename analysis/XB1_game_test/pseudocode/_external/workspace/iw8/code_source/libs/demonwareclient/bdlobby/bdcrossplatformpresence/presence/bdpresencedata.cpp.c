@@ -14,11 +14,11 @@ bdPresenceData * __thiscall bdPresenceData::bdPresenceData(bdPresenceData *this)
 // 14368B2C0  bdPresenceData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bdpresencedata.cpp:19)
 
 bdPresenceData * __thiscall
-bdPresenceData::bdPresenceData(bdPresenceData *this,bdPresenceData *param_1)
+bdPresenceData::bdPresenceData(bdPresenceData *this,bdPresenceData *other)
 
 {
   bdCrossPlatformUserMetadata::bdCrossPlatformUserMetadata
-            ((bdCrossPlatformUserMetadata *)this,(bdCrossPlatformUserMetadata *)param_1);
+            ((bdCrossPlatformUserMetadata *)this,(bdCrossPlatformUserMetadata *)other);
   *(undefined ***)this = &_vftable_;
   return this;
 }

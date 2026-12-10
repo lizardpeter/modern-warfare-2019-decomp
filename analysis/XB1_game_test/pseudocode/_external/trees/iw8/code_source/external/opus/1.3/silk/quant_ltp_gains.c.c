@@ -4,20 +4,20 @@
 
 void __cdecl
 silk_quant_LTP_gains
-          (short *param_1,char *param_2,char *param_3,int *param_4,int *param_5,int *param_6,
-          int *param_7,int param_8,int param_9,int param_10)
+          (short *B_Q14,char *cbk_index,char *periodicity_index,int *sum_log_gain_Q7,
+          int *pred_gain_dB_Q7,int *XX_Q17,int *xX_Q17,int subfr_len,int nb_subfr,int arch)
 
 {
   int iVar1;
   longlong lVar2;
   int iVar3;
   int iVar4;
-  int *piVar5;
-  char *pcVar6;
-  int iVar7;
-  ulonglong uVar8;
-  int *piVar9;
-  int iVar10;
+  int *XX_Q17_00;
+  char *pcVar5;
+  int iVar6;
+  ulonglong uVar7;
+  int *xX_Q17_00;
+  int iVar8;
   int local_94;
   int local_90;
   int local_8c;
@@ -40,81 +40,81 @@ silk_quant_LTP_gains
   local_70 = "\b\x10 ";
   do {
     local_60 = *(uchar **)((longlong)silk_LTP_gain_BITS_Q5_ptrs + local_68);
-    iVar10 = 0;
+    iVar8 = 0;
     iVar4 = 0;
-    iVar7 = *param_4;
+    iVar6 = *sum_log_gain_Q7;
     local_50 = *(char **)((longlong)silk_LTP_vq_ptrs_Q7 + local_68);
     local_58 = *(uchar **)((longlong)silk_LTP_vq_gain_ptrs_Q7 + local_68);
     local_84 = (int)*local_70;
-    if (0 < param_9) {
-      pcVar6 = local_78;
-      uVar8 = (ulonglong)(uint)param_9;
-      piVar5 = param_6;
-      piVar9 = param_7;
-      iVar10 = 0;
+    if (0 < nb_subfr) {
+      pcVar5 = local_78;
+      uVar7 = (ulonglong)(uint)nb_subfr;
+      XX_Q17_00 = XX_Q17;
+      xX_Q17_00 = xX_Q17;
+      iVar8 = 0;
       iVar4 = 0;
       do {
-        iVar3 = silk_log2lin(0x1855 - iVar7);
-        silk_VQ_WMat_EC_c(pcVar6,&local_80,&local_7c,&local_94,piVar5,piVar9,local_50,local_58,
-                          local_60,param_8,iVar3 + -0x33,local_84);
-        iVar10 = iVar10 + local_80;
-        if (iVar10 < 0) {
-          iVar10 = 0x7fffffff;
+        iVar3 = silk_log2lin(0x1855 - iVar6);
+        silk_VQ_WMat_EC_c(pcVar5,&local_80,&local_7c,&local_94,XX_Q17_00,xX_Q17_00,local_50,local_58
+                          ,local_60,subfr_len,iVar3 + -0x33,local_84);
+        iVar8 = iVar8 + local_80;
+        if (iVar8 < 0) {
+          iVar8 = 0x7fffffff;
         }
         iVar4 = iVar4 + local_7c;
         if (iVar4 < 0) {
           iVar4 = 0x7fffffff;
         }
         iVar3 = silk_lin2log(local_94 + 0x33);
-        if (iVar3 + iVar7 + -0x380 < 0) {
-          iVar7 = 0;
+        if (iVar3 + iVar6 + -0x380 < 0) {
+          iVar6 = 0;
         }
         else {
           iVar3 = silk_lin2log(local_94 + 0x33);
-          iVar7 = iVar7 + -0x380 + iVar3;
+          iVar6 = iVar6 + -0x380 + iVar3;
         }
-        piVar5 = piVar5 + 0x19;
-        piVar9 = piVar9 + 5;
-        pcVar6 = pcVar6 + 1;
-        uVar8 = uVar8 - 1;
+        XX_Q17_00 = XX_Q17_00 + 0x19;
+        xX_Q17_00 = xX_Q17_00 + 5;
+        pcVar5 = pcVar5 + 1;
+        uVar7 = uVar7 - 1;
         iVar3 = local_8c;
-      } while (uVar8 != 0);
+      } while (uVar7 != 0);
     }
     lVar2 = local_68;
     iVar1 = local_88;
     if (iVar4 <= local_90) {
-      *param_3 = (char)local_88;
+      *periodicity_index = (char)local_88;
       local_90 = iVar4;
-      memcpy(param_2,local_78,(longlong)param_9);
-      iVar3 = iVar7;
-      local_8c = iVar7;
+      memcpy(cbk_index,local_78,(longlong)nb_subfr);
+      iVar3 = iVar6;
+      local_8c = iVar6;
     }
     local_88 = iVar1 + 1;
     local_68 = lVar2 + 8;
     local_70 = local_70 + 1;
   } while (local_88 < 3);
-  pcVar6 = silk_LTP_vq_ptrs_Q7[*param_3];
-  if (0 < param_9) {
-    uVar8 = (ulonglong)(uint)param_9;
+  pcVar5 = silk_LTP_vq_ptrs_Q7[*periodicity_index];
+  if (0 < nb_subfr) {
+    uVar7 = (ulonglong)(uint)nb_subfr;
     do {
-      iVar7 = 0;
+      iVar6 = 0;
       do {
-        iVar4 = iVar7 + *param_2 * 5;
-        iVar7 = iVar7 + 1;
-        *param_1 = (short)pcVar6[iVar4] << 7;
-        param_1 = param_1 + 1;
-      } while (iVar7 < 5);
-      param_2 = param_2 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+        iVar4 = iVar6 + *cbk_index * 5;
+        iVar6 = iVar6 + 1;
+        *B_Q14 = (short)pcVar5[iVar4] << 7;
+        B_Q14 = B_Q14 + 1;
+      } while (iVar6 < 5);
+      cbk_index = cbk_index + 1;
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
-  *param_4 = iVar3;
-  iVar3 = iVar10 >> 1;
-  if (param_9 != 2) {
-    iVar3 = iVar10 >> 2;
+  *sum_log_gain_Q7 = iVar3;
+  iVar3 = iVar8 >> 1;
+  if (nb_subfr != 2) {
+    iVar3 = iVar8 >> 2;
   }
   iVar3 = silk_lin2log(iVar3);
-  *param_5 = (short)((short)iVar3 + -0x780) * -3;
+  *pred_gain_dB_Q7 = (short)((short)iVar3 + -0x780) * -3;
   return;
 }
 

@@ -33,8 +33,9 @@
 
 void __cdecl
 R_ReflectionProbeRelighting_RelightReflectionProbe_BindCommonInput
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxImage **param_3,GfxImage *param_4,
-          GfxImage *param_5,GfxImage *param_6)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxImage **sunShadowImages,
+          GfxImage *translucentSunShadowImage,GfxImage *translucentSunShadowMaskImage,
+          GfxImage *spotShadowArrayImage)
 
 {
   undefined4 uVar1;
@@ -65,32 +66,32 @@ R_ReflectionProbeRelighting_RelightReflectionProbe_BindCommonInput
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_a8[0] = param_5;
-  local_b8 = param_6;
-  pGVar7 = param_2->viewInfo + param_2->viewInfoIndex;
+  local_a8[0] = translucentSunShadowMaskImage;
+  local_b8 = spotShadowArrayImage;
+  pGVar7 = data->viewInfo + data->viewInfoIndex;
   if (pGVar7 == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if ((pGVar7->input).data != param_2) {
+  if ((pGVar7->input).data != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                        ,0xa0,ASSERT_TYPE_ASSERT,"(viewInfo->input.data == data)","%s");
   }
-  uVar1 = *(undefined4 *)&(param_2->reflectionProbeRelightingData).field_0x30;
-  local_94 = (param_2->reflectionProbeRelightingData).reflectionProbePosition.v[1];
-  local_98 = (param_2->reflectionProbeRelightingData).reflectionProbePosition.v[0];
+  uVar1 = *(undefined4 *)&(data->reflectionProbeRelightingData).field_0x30;
+  local_94 = (data->reflectionProbeRelightingData).reflectionProbePosition.v[1];
+  local_98 = (data->reflectionProbeRelightingData).reflectionProbePosition.v[0];
   pGVar3 = g_worldDraw->iesLookupTexture;
   pGVar6 = rgp.blackImage;
   if ((pGVar7->viewportFeatures).m_useSunShadows != 0) {
     pGVar6 = rgp.cloudNoiseImage;
   }
-  local_90 = (param_2->reflectionProbeRelightingData).reflectionProbePosition.v[2];
-  local_88 = *(undefined8 *)&(param_2->reflectionProbeRelightingData).reflectionProbeRotation;
+  local_90 = (data->reflectionProbeRelightingData).reflectionProbePosition.v[2];
+  local_88 = *(undefined8 *)&(data->reflectionProbeRelightingData).reflectionProbeRotation;
   uStack_80 = *(undefined8 *)
-               ((longlong)&(param_2->reflectionProbeRelightingData).reflectionProbeRotation + 8);
-  local_78 = (param_2->reflectionProbeRelightingData).sunIntensityScale;
+               ((longlong)&(data->reflectionProbeRelightingData).reflectionProbeRotation + 8);
+  local_78 = (data->reflectionProbeRelightingData).sunIntensityScale;
   auVar4 = vpcmpeqd_avx(ZPULL(uVar1,0,1),ZEXT416(0));
   auVar9._0_12_ = ZEXT812(0);
   auVar9._12_4_ = 0;
@@ -103,52 +104,52 @@ R_ReflectionProbeRelighting_RelightReflectionProbe_BindCommonInput
   auVar4 = vpcmpeqd_avx(ZEXT416(uVar1 & 2),ZEXT416(0));
   auVar4 = vblendvps_avx(auVar8,auVar9,auVar4);
   local_70 = auVar4._0_4_;
-  local_b0 = (GfxTexture *)param_2->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_b0);
-  local_68 = (param_2->reflectionProbeRelightingData).debugMode;
-  local_64 = (param_2->reflectionProbeRelightingData).debugTimestamp;
+  local_b0 = (GfxTexture *)data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(state,7,1,(ID3D12Resource **)&local_b0);
+  local_68 = (data->reflectionProbeRelightingData).debugMode;
+  local_64 = (data->reflectionProbeRelightingData).debugTimestamp;
   local_60 = 0;
-  R_UploadAndSetComputeConstants(param_1,0,&local_98,0x40,(void *)0x0);
-  local_b0 = R_Texture_GetResident((*param_3)->textureId);
-  R_SetComputeTextures(param_1,5,1,&local_b0);
-  local_b0 = R_Texture_GetResident(param_3[1]->textureId);
-  R_SetComputeTextures(param_1,6,1,&local_b0);
-  local_b0 = R_Texture_GetResident(param_3[2]->textureId);
-  R_SetComputeTextures(param_1,7,1,&local_b0);
+  R_UploadAndSetComputeConstants(state,0,&local_98,0x40,(void *)0x0);
+  local_b0 = R_Texture_GetResident((*sunShadowImages)->textureId);
+  R_SetComputeTextures(state,5,1,&local_b0);
+  local_b0 = R_Texture_GetResident(sunShadowImages[1]->textureId);
+  R_SetComputeTextures(state,6,1,&local_b0);
+  local_b0 = R_Texture_GetResident(sunShadowImages[2]->textureId);
+  R_SetComputeTextures(state,7,1,&local_b0);
   local_b0 = R_Texture_GetResident(pGVar6->textureId);
-  R_SetComputeTextures(param_1,8,1,&local_b0);
-  local_b0 = R_Texture_GetResident(param_4->textureId);
-  R_SetComputeTextures(param_1,10,1,&local_b0);
+  R_SetComputeTextures(state,8,1,&local_b0);
+  local_b0 = R_Texture_GetResident(translucentSunShadowImage->textureId);
+  R_SetComputeTextures(state,10,1,&local_b0);
   local_a8[0] = (GfxImage *)R_Texture_GetResident(local_a8[0]->textureId);
-  R_SetComputeTextures(param_1,0xb,1,(GfxTexture **)local_a8);
+  R_SetComputeTextures(state,0xb,1,(GfxTexture **)local_a8);
   local_b8 = (GfxImage *)R_Texture_GetResident(local_b8->textureId);
-  R_SetComputeTextures(param_1,0xc,1,(GfxTexture **)&local_b8);
+  R_SetComputeTextures(state,0xc,1,(GfxTexture **)&local_b8);
   local_b8 = (GfxImage *)R_Texture_GetResident(pGVar3->textureId);
-  R_SetComputeTextures(param_1,0xd,1,(GfxTexture **)&local_b8);
+  R_SetComputeTextures(state,0xd,1,(GfxTexture **)&local_b8);
   uVar2 = (pGVar7->input).voxelTreeZoneIndex;
   local_b8 = (GfxImage *)deviceGlobals.voxelTreeHeaderConstantBuffer[uVar2]._padding_;
-  R_SetComputeConstantBuffers(param_1,1,1,(ID3D12Resource **)&local_b8);
+  R_SetComputeConstantBuffers(state,1,1,(ID3D12Resource **)&local_b8);
   local_b8 = (GfxImage *)deviceGlobals.voxelTreeHeaderConstantBuffer[uVar2]._padding_;
-  R_SetComputeConstantBuffers(param_1,1,1,(ID3D12Resource **)&local_b8);
+  R_SetComputeConstantBuffers(state,1,1,(ID3D12Resource **)&local_b8);
   pGVar5 = R_CompressedSunShadow_GetBuffer();
   local_b8 = (GfxImage *)&pGVar5->_padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&local_b8);
   local_b8 = (GfxImage *)&((pGVar7->input).data)->globalLightConstantBuffer->_padding_;
-  R_SetComputeViews(param_1,0x13,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,0x13,1,(GfxShaderBufferView **)&local_b8);
   local_b8 = (GfxImage *)&((pGVar7->input).data)->globalShadowConstantBuffer->_padding_;
-  R_SetComputeViews(param_1,0x14,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,0x14,1,(GfxShaderBufferView **)&local_b8);
   local_b8 = (GfxImage *)&deviceGlobals.voxelTopDownViewNodeStructuredBuffer[uVar2]._padding_;
-  R_SetComputeViews(param_1,0x15,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,0x15,1,(GfxShaderBufferView **)&local_b8);
   local_b8 = (GfxImage *)&deviceGlobals.voxelInternalNodeStructuredBuffer[uVar2]._padding_;
-  R_SetComputeViews(param_1,0x16,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,0x16,1,(GfxShaderBufferView **)&local_b8);
   local_b8 = (GfxImage *)&deviceGlobals.voxelLeafNodeDataBuffer[uVar2]._padding_;
-  R_SetComputeViews(param_1,0x17,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,0x17,1,(GfxShaderBufferView **)&local_b8);
   local_b8 = (GfxImage *)&deviceGlobals.voxelLightListDataBuffer[uVar2]._padding_;
-  R_SetComputeViews(param_1,0x18,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,0x18,1,(GfxShaderBufferView **)&local_b8);
   local_b8 = (GfxImage *)
              &deviceGlobals.voxelInternalNodeDynamicLightList[uVar2]
               [((pGVar7->input).data)->dynamicLightListBufferIndex]._padding_;
-  R_SetComputeViews(param_1,0x19,1,(GfxShaderBufferView **)&local_b8);
+  R_SetComputeViews(state,0x19,1,(GfxShaderBufferView **)&local_b8);
   return;
 }
 
@@ -193,8 +194,9 @@ R_ReflectionProbeRelighting_RelightReflectionProbe_BindCommonInput
 
 void __cdecl
 R_ReflectionProbeRelighting_RelightReflectionProbe
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxImage **param_3,GfxImage *param_4,
-          GfxImage *param_5,GfxImage *param_6)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxImage **sunShadowImages,
+          GfxImage *translucentSunShadowImage,GfxImage *translucentSunShadowMaskImage,
+          GfxImage *spotShadowArrayImage)
 
 {
   uint uVar1;
@@ -202,8 +204,8 @@ R_ReflectionProbeRelighting_RelightReflectionProbe
   uint uVar3;
   GfxReflectionProbeRelightingData *pGVar4;
   GfxTexture *pGVar5;
-  GfxTexture *pGVar6;
-  ComputeShader *pCVar7;
+  GfxTexture *texture;
+  ComputeShader *computeShader;
   undefined1 auStackY_d8 [32];
   GfxTexture *local_88;
   GfxTexture *local_80;
@@ -221,14 +223,14 @@ R_ReflectionProbeRelighting_RelightReflectionProbe
                        "(g_worldDraw->reflectionProbeData.reflectionProbeGBufferImageCount > 0)",
                        "%s");
   }
-  if ((param_2->reflectionProbeRelightingData).reflectionProbeRelightingIndex == 0xffffffff) {
+  if ((data->reflectionProbeRelightingData).reflectionProbeRelightingIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                        ,0xe4,ASSERT_TYPE_ASSERT,
                        "( relightingBackEndData->reflectionProbeRelightingIndex ) != ( 0xffffffff )"
                        ,"%s != %s\n\t%u, %u");
   }
-  uVar1 = (param_2->reflectionProbeRelightingData).reflectionProbeRelightingIndex;
+  uVar1 = (data->reflectionProbeRelightingData).reflectionProbeRelightingIndex;
   pGVar4 = (g_worldDraw->reflectionProbeData).probeRelightingData;
   uVar2 = pGVar4[uVar1].gBufferNormalImageIndex;
   uVar3 = pGVar4[uVar1].gBufferSecondaryDiffuseImageIndex;
@@ -241,40 +243,41 @@ R_ReflectionProbeRelighting_RelightReflectionProbe
   pGVar5 = R_Texture_GetResident
                      ((g_worldDraw->reflectionProbeData).reflectionProbeGBufferImages[uVar3]->
                       textureId);
-  if (param_2->viewInfo[param_2->viewInfoIndex].input.data != param_2) {
+  if (data->viewInfo[data->viewInfoIndex].input.data != data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                        ,0xf0,ASSERT_TYPE_ASSERT,
                        "(data->viewInfo[data->viewInfoIndex].input.data == data)","%s");
   }
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"RelightReflectionProbe");
-  pCVar7 = rgp.reflectionProbeRelightingDebugShader;
-  if ((param_2->reflectionProbeRelightingData).debugMode == 0) {
-    pCVar7 = rgp.reflectionProbeRelightingShader;
+  R_ProfBeginNamedEvent((CmdBufState *)state,"RelightReflectionProbe");
+  computeShader = rgp.reflectionProbeRelightingDebugShader;
+  if ((data->reflectionProbeRelightingData).debugMode == 0) {
+    computeShader = rgp.reflectionProbeRelightingShader;
   }
-  R_SetComputeShader(param_1,pCVar7);
-  pGVar6 = R_Texture_GetResident((s_reflectionProbeRelighting.m_relightingImage)->textureId);
+  R_SetComputeShader(state,computeShader);
+  texture = R_Texture_GetResident((s_reflectionProbeRelighting.m_relightingImage)->textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar6,0xffffffff,
+            ((CmdBufState *)state,texture,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  local_88 = pGVar6;
-  R_SetComputeRWTextures(param_1,0,1,&local_88);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  local_88 = texture;
+  R_SetComputeRWTextures(state,0,1,&local_88);
   local_70 = local_80;
   local_68 = local_78;
   local_60 = pGVar5;
-  R_SetComputeTextures(param_1,2,3,&local_70);
+  R_SetComputeTextures(state,2,3,&local_70);
   R_ReflectionProbeRelighting_RelightReflectionProbe_BindCommonInput
-            (param_1,param_2,param_3,param_4,param_5,param_6);
-  R_Dispatch(param_1,0x10,0x10,6);
+            (state,data,sunShadowImages,translucentSunShadowImage,translucentSunShadowMaskImage,
+             spotShadowArrayImage);
+  R_Dispatch(state,0x10,0x10,6);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,texture,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
@@ -320,8 +323,9 @@ R_ReflectionProbeRelighting_RelightReflectionProbe
 
 void __cdecl
 R_ReflectionProbeRelighting_RelightReflectionProbe_Octahedron
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxImage **param_3,GfxImage *param_4,
-          GfxImage *param_5,GfxImage *param_6)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxImage **sunShadowImages,
+          GfxImage *translucentSunShadowImage,GfxImage *translucentSunShadowMaskImage,
+          GfxImage *spotShadowArrayImage)
 
 {
   uint uVar1;
@@ -331,8 +335,8 @@ R_ReflectionProbeRelighting_RelightReflectionProbe_Octahedron
   GfxTexture *pGVar5;
   GfxTexture *pGVar6;
   GfxTexture *pGVar7;
-  GfxImage *pGVar8;
-  GfxImage *pGVar9;
+  GfxImage *texture;
+  GfxImage *texture_00;
   undefined1 auStackY_d8 [32];
   GfxImage *local_88;
   GfxImage *local_80;
@@ -344,9 +348,9 @@ R_ReflectionProbeRelighting_RelightReflectionProbe_Octahedron
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_70 = param_5;
-  local_78 = param_6;
-  local_88 = param_4;
+  local_70 = translucentSunShadowMaskImage;
+  local_78 = spotShadowArrayImage;
+  local_88 = translucentSunShadowImage;
   if ((g_worldDraw->reflectionProbeData).reflectionProbeGBufferImageCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
@@ -354,73 +358,73 @@ R_ReflectionProbeRelighting_RelightReflectionProbe_Octahedron
                        "(g_worldDraw->reflectionProbeData.reflectionProbeGBufferImageCount > 0)",
                        "%s");
   }
-  if ((param_2->reflectionProbeRelightingData).reflectionProbeRelightingIndex == 0xffffffff) {
+  if ((data->reflectionProbeRelightingData).reflectionProbeRelightingIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                        ,299,ASSERT_TYPE_ASSERT,
                        "( relightingBackEndData->reflectionProbeRelightingIndex ) != ( 0xffffffff )"
                        ,"%s != %s\n\t%u, %u");
   }
-  uVar1 = (param_2->reflectionProbeRelightingData).reflectionProbeRelightingIndex;
+  uVar1 = (data->reflectionProbeRelightingData).reflectionProbeRelightingIndex;
   pGVar4 = (g_worldDraw->reflectionProbeData).probeRelightingData;
   uVar2 = pGVar4[uVar1].gBufferNormalImageIndex;
   uVar3 = pGVar4[uVar1].gBufferSecondaryDiffuseImageIndex;
-  pGVar5 = R_Texture_Get(param_2,(g_worldDraw->reflectionProbeData).
-                                 reflectionProbeGBufferImages_octahedron
-                                 [pGVar4[uVar1].gBufferAlbedoImageIndex]->textureId);
-  pGVar6 = R_Texture_Get(param_2,(g_worldDraw->reflectionProbeData).
-                                 reflectionProbeGBufferImages_octahedron[uVar2]->textureId);
-  pGVar7 = R_Texture_Get(param_2,(g_worldDraw->reflectionProbeData).
-                                 reflectionProbeGBufferImages_octahedron[uVar3]->textureId);
-  pGVar8 = (GfxImage *)
-           R_Texture_GetResident((s_reflectionProbeRelighting.m_relightingImage)->textureId);
-  pGVar9 = (GfxImage *)
-           R_Texture_GetResident
-                     ((s_reflectionProbeRelighting.m_relightingImageOctahedron)->textureId);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"RelightReflectionProbe");
-  R_SetComputeShader(param_1,rgp.reflectionProbeRelightingShaderOctahedron);
+  pGVar5 = R_Texture_Get(data,(g_worldDraw->reflectionProbeData).
+                              reflectionProbeGBufferImages_octahedron
+                              [pGVar4[uVar1].gBufferAlbedoImageIndex]->textureId);
+  pGVar6 = R_Texture_Get(data,(g_worldDraw->reflectionProbeData).
+                              reflectionProbeGBufferImages_octahedron[uVar2]->textureId);
+  pGVar7 = R_Texture_Get(data,(g_worldDraw->reflectionProbeData).
+                              reflectionProbeGBufferImages_octahedron[uVar3]->textureId);
+  texture = (GfxImage *)
+            R_Texture_GetResident((s_reflectionProbeRelighting.m_relightingImage)->textureId);
+  texture_00 = (GfxImage *)
+               R_Texture_GetResident
+                         ((s_reflectionProbeRelighting.m_relightingImageOctahedron)->textureId);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"RelightReflectionProbe");
+  R_SetComputeShader(state,rgp.reflectionProbeRelightingShaderOctahedron);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,(GfxTexture *)pGVar9,0xffffffff,
+            ((CmdBufState *)state,(GfxTexture *)texture_00,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  local_80 = pGVar9;
-  R_SetComputeRWTextures(param_1,0,1,(GfxTexture **)&local_80);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  local_80 = texture_00;
+  R_SetComputeRWTextures(state,0,1,(GfxTexture **)&local_80);
   local_68 = pGVar5;
   local_60 = pGVar6;
   local_58 = pGVar7;
-  R_SetComputeTextures(param_1,2,3,&local_68);
+  R_SetComputeTextures(state,2,3,&local_68);
   R_ReflectionProbeRelighting_RelightReflectionProbe_BindCommonInput
-            (param_1,param_2,param_3,local_88,local_70,local_78);
-  R_Dispatch(param_1,0x20,0x20,1);
+            (state,data,sunShadowImages,local_88,local_70,local_78);
+  R_Dispatch(state,0x20,0x20,1);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,(GfxTexture *)pGVar9,0xffffffff,
+            ((CmdBufState *)state,(GfxTexture *)texture_00,0xffffffff,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Relit octahedron to cube");
-  R_SetComputeShader(param_1,rgp.reflectionProbeRelightingShaderOctahedronToCube);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Relit octahedron to cube");
+  R_SetComputeShader(state,rgp.reflectionProbeRelightingShaderOctahedronToCube);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,(GfxTexture *)pGVar8,0xffffffff,
+            ((CmdBufState *)state,(GfxTexture *)texture,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  local_88 = pGVar8;
-  R_SetComputeRWTextures(param_1,0,1,(GfxTexture **)&local_88);
-  local_88 = pGVar9;
-  R_SetComputeTextures(param_1,0,1,(GfxTexture **)&local_88);
-  R_Dispatch(param_1,0x10,0x10,6);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  local_88 = texture;
+  R_SetComputeRWTextures(state,0,1,(GfxTexture **)&local_88);
+  local_88 = texture_00;
+  R_SetComputeTextures(state,0,1,(GfxTexture **)&local_88);
+  R_Dispatch(state,0x10,0x10,6);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,(GfxTexture *)pGVar8,0xffffffff,
+            ((CmdBufState *)state,(GfxTexture *)texture,0xffffffff,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
@@ -770,7 +774,8 @@ void __cdecl R_ReflectionProbeRelighting_WorldShutdown(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbeRelighting_GetRelightableProbeVisibility(bitarray<128> *param_1)
+void __cdecl
+R_ReflectionProbeRelighting_GetRelightableProbeVisibility(bitarray<128> *relightableProbeVisibility)
 
 {
   ushort uVar1;
@@ -782,10 +787,10 @@ void __cdecl R_ReflectionProbeRelighting_GetRelightableProbeVisibility(bitarray<
   uint uVar7;
   
   uVar5 = 0;
-  param_1->array[0] = 0;
-  param_1->array[1] = 0;
-  param_1->array[2] = 0;
-  param_1->array[3] = 0;
+  relightableProbeVisibility->array[0] = 0;
+  relightableProbeVisibility->array[1] = 0;
+  relightableProbeVisibility->array[2] = 0;
+  relightableProbeVisibility->array[3] = 0;
   uVar3 = 0;
   if (((g_worldDraw->reflectionProbeData).reflectionProbeInstanceCount != 0) &&
      (uVar1 = (g_worldDraw->reflectionProbeData).reflectionProbes
@@ -797,7 +802,8 @@ void __cdecl R_ReflectionProbeRelighting_GetRelightableProbeVisibility(bitarray<
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    param_1->array[uVar1 >> 5] = param_1->array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
+    relightableProbeVisibility->array[uVar1 >> 5] =
+         relightableProbeVisibility->array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
   }
   uVar4 = ((rgp.world)->dpvs).reflectionProbeVisDataCount;
   puVar2 = ((rgp.world)->dpvs).reflectionProbeVisData;
@@ -823,8 +829,9 @@ void __cdecl R_ReflectionProbeRelighting_GetRelightableProbeVisibility(bitarray<
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
-              param_1->array[uVar1 >> 5] =
-                   param_1->array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
+              relightableProbeVisibility->array[uVar1 >> 5] =
+                   relightableProbeVisibility->array[uVar1 >> 5] |
+                   0x80000000U >> ((byte)uVar1 & 0x1f);
               uVar3 = scene.sceneReflectionProbeInstanceCount;
             }
             uVar4 = (int)uVar5 + 1;
@@ -854,7 +861,8 @@ void __cdecl R_ReflectionProbeRelighting_GetRelightableProbeVisibility(bitarray<
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      param_1->array[uVar1 >> 5] = param_1->array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
+      relightableProbeVisibility->array[uVar1 >> 5] =
+           relightableProbeVisibility->array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -889,7 +897,8 @@ void __cdecl R_ReflectionProbeRelighting_GetRelightableProbeVisibility(bitarray<
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_ReflectionProbeRelighting_GetProbeToRelight(GfxBackEndData *param_1,vec3_t *param_2)
+uint __cdecl
+R_ReflectionProbeRelighting_GetProbeToRelight(GfxBackEndData *data,vec3_t *viewPosition)
 
 {
   GfxReflectionProbeRelightingData *pGVar1;
@@ -955,7 +964,7 @@ uint __cdecl R_ReflectionProbeRelighting_GetProbeToRelight(GfxBackEndData *param
         bVar6 = R_ReflectionProbe_IsTransientStreamingEnabled();
         if ((!bVar6) ||
            (bVar6 = R_ReflectionProbe_IsRelightableReflectionProbeImageLoaded
-                              (param_1,*(uint *)((longlong)&pGVar1->reflectionProbeIndex + uVar10)),
+                              (data,*(uint *)((longlong)&pGVar1->reflectionProbeIndex + uVar10)),
            bVar6)) {
           if (0x7f < (uint)uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -964,10 +973,12 @@ uint __cdecl R_ReflectionProbeRelighting_GetProbeToRelight(GfxBackEndData *param
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
           if ((local_78.array[uVar11 >> 5] & 0x80000000U >> ((byte)uVar9 & 0x1f)) != 0) {
-            fVar14 = fVar16 / (SQRT((pfVar13[-1] - param_2->v[1]) * (pfVar13[-1] - param_2->v[1]) +
-                                    (pfVar13[-2] - param_2->v[0]) * (pfVar13[-2] - param_2->v[0]) +
-                                    (*pfVar13 - param_2->v[2]) * (*pfVar13 - param_2->v[2])) *
-                               fVar17 + fVar16);
+            fVar14 = fVar16 / (SQRT((pfVar13[-1] - viewPosition->v[1]) *
+                                    (pfVar13[-1] - viewPosition->v[1]) +
+                                    (pfVar13[-2] - viewPosition->v[0]) *
+                                    (pfVar13[-2] - viewPosition->v[0]) +
+                                    (*pfVar13 - viewPosition->v[2]) *
+                                    (*pfVar13 - viewPosition->v[2])) * fVar17 + fVar16);
             auVar2 = vcvtdq2ps_avx(ZEXT416(s_reflectionProbeRelighting.updateTicksElapsed -
                                            (int)pfVar13[-3]));
             fVar14 = auVar2._0_4_ * fVar14 * fVar14;
@@ -998,30 +1009,31 @@ uint __cdecl R_ReflectionProbeRelighting_GetProbeToRelight(GfxBackEndData *param
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_ReflectionProbeRelighting_SetProbeTransform(uint param_1,vec3_t *param_2,vec4_t *param_3)
+R_ReflectionProbeRelighting_SetProbeTransform
+          (uint probeRelightingIndex,vec3_t *probePosition,vec4_t *probeRotation)
 
 {
-  if (s_reflectionProbeRelighting.probeRelightingCount <= param_1) {
+  if (s_reflectionProbeRelighting.probeRelightingCount <= probeRelightingIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                        ,0x2f6,ASSERT_TYPE_ASSERT,
                        "(probeRelightingIndex < s_reflectionProbeRelighting.probeRelightingCount)",
                        "%s");
   }
-  s_reflectionProbeRelighting.probeRelightingState[param_1].reflectionProbePosition.v[0] =
-       param_2->v[0];
-  s_reflectionProbeRelighting.probeRelightingState[param_1].reflectionProbePosition.v[1] =
-       param_2->v[1];
-  s_reflectionProbeRelighting.probeRelightingState[param_1].reflectionProbePosition.v[2] =
-       param_2->v[2];
-  s_reflectionProbeRelighting.probeRelightingState[param_1].reflectionProbeRotation.v[0] =
-       param_3->v[0];
-  s_reflectionProbeRelighting.probeRelightingState[param_1].reflectionProbeRotation.v[1] =
-       param_3->v[1];
-  s_reflectionProbeRelighting.probeRelightingState[param_1].reflectionProbeRotation.v[2] =
-       param_3->v[2];
-  s_reflectionProbeRelighting.probeRelightingState[param_1].reflectionProbeRotation.v[3] =
-       param_3->v[3];
+  s_reflectionProbeRelighting.probeRelightingState[probeRelightingIndex].reflectionProbePosition.v
+  [0] = probePosition->v[0];
+  s_reflectionProbeRelighting.probeRelightingState[probeRelightingIndex].reflectionProbePosition.v
+  [1] = probePosition->v[1];
+  s_reflectionProbeRelighting.probeRelightingState[probeRelightingIndex].reflectionProbePosition.v
+  [2] = probePosition->v[2];
+  s_reflectionProbeRelighting.probeRelightingState[probeRelightingIndex].reflectionProbeRotation.v
+  [0] = probeRotation->v[0];
+  s_reflectionProbeRelighting.probeRelightingState[probeRelightingIndex].reflectionProbeRotation.v
+  [1] = probeRotation->v[1];
+  s_reflectionProbeRelighting.probeRelightingState[probeRelightingIndex].reflectionProbeRotation.v
+  [2] = probeRotation->v[2];
+  s_reflectionProbeRelighting.probeRelightingState[probeRelightingIndex].reflectionProbeRotation.v
+  [3] = probeRotation->v[3];
   return;
 }
 
@@ -1062,7 +1074,7 @@ R_ReflectionProbeRelighting_SetProbeTransform(uint param_1,vec3_t *param_2,vec4_
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *param_1)
+bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *viewParms)
 
 {
   undefined1 *puVar1;
@@ -1074,10 +1086,10 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
   int iVar7;
   GfxImage *pGVar8;
   longlong lVar9;
-  GfxReflectionProbeFilteringMethod GVar10;
-  GfxLabelSyncInfo *pGVar11;
-  uint uVar12;
-  float fVar13;
+  GfxReflectionProbeFilteringMethod filteringMethod;
+  GfxLabelSyncInfo *waitLabelInfo;
+  uint uVar10;
+  float fVar11;
   GfxLabelSyncInfo local_28 [2];
   
   if (rg.useRProbeOctahedron == 0) {
@@ -1093,14 +1105,14 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
   if (pGVar8->format == GFX_PF_BC6H) {
     lVar9 = 0x18;
   }
-  uVar12 = *(uint *)((longlong)
+  uVar10 = *(uint *)((longlong)
                      &s_reflectionProbeRelighting.bufferState[0].currentProbeRelightingIndex + lVar9
                     );
-  if (uVar12 == 0xffffffff) {
+  if (uVar10 == 0xffffffff) {
     if (s_reflectionProbeRelighting.bufferState[1].currentProbeRelightingIndex == 0xffffffff) {
       if (s_reflectionProbeRelighting.bufferState[0].currentProbeRelightingIndex == 0xffffffff) {
         uVar5 = R_ReflectionProbeRelighting_GetProbeToRelight
-                          (frontEndDataOut,&(param_1->camera).origin);
+                          (frontEndDataOut,&(viewParms->camera).origin);
         if (uVar5 != 0xffffffff) {
           if ((r_reflectionProbeShowRelitProbe != (dvar_t *)0x0) &&
              ((r_reflectionProbeShowRelitProbe->current).enabled != false)) {
@@ -1110,7 +1122,7 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
                              reflectionProbeIndex].origin,64.0,&colorYellowHeat);
           }
           (pGVar3->reflectionProbeRelightingData).reflectionProbeRelightingIndex = uVar5;
-          uVar12 = 0;
+          uVar10 = 0;
           (pGVar3->reflectionProbeRelightingData).frameIndex =
                s_reflectionProbeRelighting.frameIndex;
           s_reflectionProbeRelighting.probeRelightingState[uVar5].lastUpdateTick =
@@ -1151,7 +1163,7 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
                                "%s\n\tDvar accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(r_reflectionProbeLightingSunOverride);
-          fVar13 = 0.0;
+          fVar11 = 0.0;
           if (0.0 <= (pdVar2->current).value) {
             (pGVar3->reflectionProbeRelightingData).sunIntensityScale = (pdVar2->current).value;
           }
@@ -1164,7 +1176,7 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
           iVar7 = Dvar_GetInt_Internal(r_reflectionProbeLightingSunMaskOverride);
           if (-1 < iVar7) {
             (pGVar3->reflectionProbeRelightingData).disableSunGBufferMask = 0;
-            uVar6 = uVar12;
+            uVar6 = uVar10;
             if (iVar7 != 1) {
               uVar6 = 2;
             }
@@ -1175,19 +1187,19 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
           if (-1 < iVar7) {
             (pGVar3->reflectionProbeRelightingData).disableOtherShadowmap = 0;
             if (iVar7 != 1) {
-              uVar12 = 4;
+              uVar10 = 4;
             }
             puVar1 = &(pGVar3->reflectionProbeRelightingData).field_0x30;
-            *(uint *)puVar1 = *(uint *)puVar1 | uVar12;
+            *(uint *)puVar1 = *(uint *)puVar1 | uVar10;
           }
           s_reflectionProbeRelighting.bufferState[0].labelIndex =
                s_reflectionProbeRelighting.frameIndex;
           s_reflectionProbeRelighting.bufferState[0].currentProbeRelightingIndex = uVar5;
-          s_reflectionProbeRelighting.bufferState[0].radiometricScale = fVar13;
+          s_reflectionProbeRelighting.bufferState[0].radiometricScale = fVar11;
         }
         return false;
       }
-      pGVar11 = (GfxLabelSyncInfo *)0x0;
+      waitLabelInfo = (GfxLabelSyncInfo *)0x0;
       if (s_reflectionProbeRelighting.frameIndex <=
           s_reflectionProbeRelighting.bufferState[0].labelIndex) {
                     /* WARNING: Subroutine does not return */
@@ -1198,19 +1210,19 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
       }
       if (s_reflectionProbeRelighting.bufferState[0].labelIndex + 1 ==
           s_reflectionProbeRelighting.frameIndex) {
-        pGVar11 = local_28;
+        waitLabelInfo = local_28;
         local_28[0].labelAddress = s_reflectionProbeRelighting.gpuLabelRelightingComplete;
         local_28[0].value = s_reflectionProbeRelighting.bufferState[0].labelIndex;
       }
-      GVar10 = IMPORTANCE_SAMPLE;
+      filteringMethod = IMPORTANCE_SAMPLE;
       if ((frontEndDataOut->reflectionProbeRelightingData).debugMode != 0) {
-        GVar10 = BOX;
+        filteringMethod = BOX;
       }
       bVar4 = R_ReflectionProbeFiltering_FilterImage
-                        (s_reflectionProbeRelighting.m_relightingImage,GVar10,false,true,0x10,
-                         (g_worldDraw->reflectionProbeData).probeRelightingData
-                         [s_reflectionProbeRelighting.bufferState[0].currentProbeRelightingIndex].
-                         reflectionProbeIndex,pGVar11);
+                        (s_reflectionProbeRelighting.m_relightingImage,filteringMethod,false,true,
+                         0x10,(g_worldDraw->reflectionProbeData).probeRelightingData
+                              [s_reflectionProbeRelighting.bufferState[0].
+                               currentProbeRelightingIndex].reflectionProbeIndex,waitLabelInfo);
       if (bVar4) {
         s_reflectionProbeRelighting.bufferState[1].radiometricScale =
              s_reflectionProbeRelighting.bufferState[0].radiometricScale;
@@ -1237,7 +1249,7 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
     }
   }
   else {
-    (frontEndDataOut->reflectionProbeRelightingData).relightingIndexToCopy = uVar12;
+    (frontEndDataOut->reflectionProbeRelightingData).relightingIndexToCopy = uVar10;
     (pGVar3->reflectionProbeRelightingData).relitReflectionProbeRadiometricScale =
          *(float *)((longlong)&s_reflectionProbeRelighting.bufferState[0].radiometricScale + lVar9);
     *(undefined4 *)
@@ -1251,13 +1263,13 @@ bool __cdecl R_ReflectionProbeRelighting_IssueRelightingStage(GfxViewParms *para
 
 // 14231B640  R_ReflectionProbeRelighting_ShouldUpdate  (gfx_d3d/r_reflection_probe_relighting.cpp:989)
 
-bool __cdecl R_ReflectionProbeRelighting_ShouldUpdate(GfxViewportFeatures *param_1)
+bool __cdecl R_ReflectionProbeRelighting_ShouldUpdate(GfxViewportFeatures *viewportFeatures)
 
 {
   bool bVar1;
   
   bVar1 = R_UseBakedLighting();
-  if ((bVar1) && (param_1->m_updateReflectionProbeRelighting != 0)) {
+  if ((bVar1) && (viewportFeatures->m_updateReflectionProbeRelighting != 0)) {
     return true;
   }
   return false;
@@ -1300,7 +1312,7 @@ bool __cdecl R_ReflectionProbeRelighting_ShouldUpdate(GfxViewportFeatures *param
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbeRelightingCmd(void *param_1)
+void __cdecl R_ReflectionProbeRelightingCmd(void *cmd)
 
 {
   uint uVar1;
@@ -1333,7 +1345,7 @@ void __cdecl R_ReflectionProbeRelightingCmd(void *param_1)
       uVar4 = 0;
       if (uVar1 != 0) {
         do {
-          bVar3 = R_ReflectionProbeRelighting_IssueRelightingStage(param_1);
+          bVar3 = R_ReflectionProbeRelighting_IssueRelightingStage(cmd);
           if (!bVar3) {
             return;
           }
@@ -1378,17 +1390,17 @@ void __cdecl R_ReflectionProbeRelighting_CopyCurrentRadiometricScale(void)
 
 {
   undefined1 auVar1 [16];
-  GfxViewInfo *pGVar2;
+  GfxViewInfo *viewInfo;
   float local_res8 [2];
   float local_res10 [6];
   
   if ((s_reflectionProbeRelighting.bufferState[0].currentProbeRelightingIndex != 0xffffffff) &&
      (s_reflectionProbeRelighting.bufferState[0].radiometricScale == 0.0)) {
-    pGVar2 = frontEndDataOut->viewInfo + frontEndDataOut->viewInfoIndex;
-    R_Tonemap_GetRadiometricScale(frontEndDataOut,pGVar2,local_res10,local_res8);
-    auVar1 = vcmpss_avx(ZEXT416((uint)(pGVar2->input).sceneConstants.radiometricScale.v[0]),
+    viewInfo = frontEndDataOut->viewInfo + frontEndDataOut->viewInfoIndex;
+    R_Tonemap_GetRadiometricScale(frontEndDataOut,viewInfo,local_res10,local_res8);
+    auVar1 = vcmpss_avx(ZEXT416((uint)(viewInfo->input).sceneConstants.radiometricScale.v[0]),
                         ZEXT416(0x358637bd),2);
-    auVar1 = vblendvps_avx(ZEXT416((uint)(pGVar2->input).sceneConstants.radiometricScale.v[1]),
+    auVar1 = vblendvps_avx(ZEXT416((uint)(viewInfo->input).sceneConstants.radiometricScale.v[1]),
                            SUB6416(ZEXT464(0x3f800000),0),auVar1);
     s_reflectionProbeRelighting.bufferState[0].radiometricScale = auVar1._0_4_;
   }
@@ -1414,15 +1426,15 @@ void __cdecl R_ReflectionProbeRelighting_CopyCurrentRadiometricScale(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbeRelighting_UpdateProbeRadiometricScale(GfxBackEndData *param_1)
+void __cdecl R_ReflectionProbeRelighting_UpdateProbeRadiometricScale(GfxBackEndData *data)
 
 {
   uint uVar1;
   
-  uVar1 = (param_1->reflectionProbeRelightingData).relightingIndexToCopy;
+  uVar1 = (data->reflectionProbeRelightingData).relightingIndexToCopy;
   if (uVar1 != 0xffffffff) {
     (g_worldDraw->reflectionProbeData).probeRelightingData[uVar1].relightingScale =
-         (param_1->reflectionProbeRelightingData).relitReflectionProbeRadiometricScale;
+         (data->reflectionProbeRelightingData).relitReflectionProbeRadiometricScale;
   }
   return;
 }
@@ -1461,46 +1473,46 @@ void __cdecl R_ReflectionProbeRelighting_UpdateProbeRadiometricScale(GfxBackEndD
 
 void __cdecl
 RB_ReflectionProbeRelighting_Update
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
-  GfxImage *pGVar1;
-  bool bVar2;
-  GfxImage *pGVar3;
-  R_RT_Surface *pRVar4;
-  GfxImage *pGVar5;
+  GfxImage *translucentSunShadowMaskImage;
+  bool bVar1;
+  GfxImage *spotshadowArrayImage;
+  R_RT_Surface *pRVar2;
+  GfxImage *translucentSunShadowImage;
   GfxImage *local_58;
   GfxImage *local_50;
   GfxImage *local_48;
   R_RT_Handle local_40;
   
-  bVar2 = R_UseBakedLighting();
-  if ((bVar2) && ((param_2->viewportFeatures).m_updateReflectionProbeRelighting != 0)) {
+  bVar1 = R_UseBakedLighting();
+  if ((bVar1) && ((viewInfo->viewportFeatures).m_updateReflectionProbeRelighting != 0)) {
     if (s_reflectionProbeRelighting.m_relightingImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                          ,0x436,ASSERT_TYPE_ASSERT,
                          "(s_reflectionProbeRelighting.m_relightingImage != nullptr)","%s");
     }
-    local_58 = R_GetSunShadowmapImage(param_2,0);
-    local_50 = R_GetSunShadowmapImage(param_2,1);
-    local_48 = R_GetSunShadowmapImage(param_2,2);
-    pGVar5 = rgp.zeroImage;
-    if (((param_2->viewportFeatures).m_useSunShadows != 0) && (rg.useTransSunShadow != false)) {
-      local_40._0_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt;
-      local_40._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x4;
+    local_58 = R_GetSunShadowmapImage(viewInfo,0);
+    local_50 = R_GetSunShadowmapImage(viewInfo,1);
+    local_48 = R_GetSunShadowmapImage(viewInfo,2);
+    translucentSunShadowImage = rgp.zeroImage;
+    if (((viewInfo->viewportFeatures).m_useSunShadows != 0) && (rg.useTransSunShadow != false)) {
+      local_40._0_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt;
+      local_40._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x4;
       local_40.m_tracking.m_allocCounter =
-           *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x8;
+           *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x8;
       local_40.m_tracking._4_4_ =
-           *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0xc;
+           *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0xc;
       local_40.m_tracking.m_name._0_4_ =
-           *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x10;
+           *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x10;
       local_40.m_tracking.m_name._4_4_ =
-           *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x14;
+           *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x14;
       local_40.m_tracking.m_location._0_4_ =
-           *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x18;
+           *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x18;
       local_40.m_tracking.m_location._4_4_ =
-           *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x1c;
+           *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x1c;
       if ((local_40._0_4_ & 0xffff) == 0) {
         if (local_40.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1510,15 +1522,17 @@ RB_ReflectionProbeRelighting_Update
       }
       else {
         R_RT_Handle::GetSurface(&local_40);
-        pRVar4 = R_RT_Handle::GetSurface(&local_40);
-        pGVar5 = &(pRVar4->m_image).m_base;
+        pRVar2 = R_RT_Handle::GetSurface(&local_40);
+        translucentSunShadowImage = &(pRVar2->m_image).m_base;
       }
     }
-    pGVar1 = rgp.blackImage;
-    pGVar3 = R_GetSpotShadowArrayImageDraw3D();
+    translucentSunShadowMaskImage = rgp.blackImage;
+    spotshadowArrayImage = R_GetSpotShadowArrayImageDraw3D();
     R_LockGfxImmediateContext();
     R_GPU_BeginTimer(GPU_TIMER_REFLECTION_PROBE_RELIGHTING);
-    R_ReflectionProbeRelighting_Update(param_1,param_2,param_3,&local_58,pGVar5,pGVar1,pGVar3);
+    R_ReflectionProbeRelighting_Update
+              (computeState,viewInfo,data,&local_58,translucentSunShadowImage,
+               translucentSunShadowMaskImage,spotshadowArrayImage);
     R_GPU_EndTimer();
     R_UnlockGfxImmediateContext();
   }
@@ -1549,22 +1563,23 @@ RB_ReflectionProbeRelighting_Update
 
 void __cdecl
 R_ReflectionProbeRelighting_Update
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxImage **param_4,GfxImage *param_5,GfxImage *param_6,GfxImage *param_7)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxImage **sunShadowImages,GfxImage *translucentSunShadowImage,
+          GfxImage *translucentSunShadowMaskImage,GfxImage *spotshadowArrayImage)
 
 {
   GfxImage *pGVar1;
   bool bVar2;
   GfxImage *pGVar3;
-  GfxTexture *pGVar4;
-  GfxTexture *pGVar5;
-  uint uVar6;
-  uint uVar7;
-  longlong lVar8;
+  GfxTexture *texture;
+  GfxTexture *texture_00;
+  uint uVar4;
+  uint uVar5;
+  longlong lVar6;
   uint local_res18;
   undefined8 in_stack_ffffffffffffff38;
-  undefined4 uVar10;
-  ulonglong uVar9;
+  undefined4 uVar8;
+  ulonglong uVar7;
   GfxImage *local_a8;
   GfxTexture_u_0 local_a0;
   undefined4 local_98;
@@ -1573,20 +1588,20 @@ R_ReflectionProbeRelighting_Update
   undefined4 local_68;
   int local_60;
   
-  uVar10 = (undefined4)((ulonglong)in_stack_ffffffffffffff38 >> 0x20);
-  uVar6 = (param_3->reflectionProbeRelightingData).relightingIndexToCopy;
-  if (uVar6 != 0xffffffff) {
-    uVar7 = 0;
-    uVar6 = (g_worldDraw->reflectionProbeData).probeRelightingData[uVar6].reflectionProbeIndex;
+  uVar8 = (undefined4)((ulonglong)in_stack_ffffffffffffff38 >> 0x20);
+  uVar4 = (data->reflectionProbeRelightingData).relightingIndexToCopy;
+  if (uVar4 != 0xffffffff) {
+    uVar5 = 0;
+    uVar4 = (g_worldDraw->reflectionProbeData).probeRelightingData[uVar4].reflectionProbeIndex;
     local_a8 = (GfxImage *)0x0;
     bVar2 = R_ReflectionProbe_IsTransientStreamingEnabled();
     if (bVar2) {
       local_res18 = 0;
-      bVar2 = R_ReflectionProbe_GetRelightableReflectionProbeImage(param_3,uVar6,&local_a8);
+      bVar2 = R_ReflectionProbe_GetRelightableReflectionProbeImage(data,uVar4,&local_a8);
       if (!bVar2) goto LAB_14231bc7f;
     }
     else {
-      local_res18 = uVar6;
+      local_res18 = uVar4;
       if (rg.useRProbeOctahedron == 0) {
         local_a8 = R_ReflectionProbe_GetProbeImageArray();
       }
@@ -1598,58 +1613,59 @@ R_ReflectionProbeRelighting_Update
       if (rg.useRProbeOctahedron == 0) {
         if (local_a8->format == GFX_PF_BC6H) {
           RB_ReflectionProbeCompression_CopyResultToCubemapArrayTexture
-                    (param_1,local_a8,local_res18);
+                    (computeState,local_a8,local_res18);
         }
         else {
           pGVar3 = R_ReflectionProbeFiltering_GetFilteredImage();
           pGVar1 = local_a8;
           R_ProfBeginNamedEvent
-                    ((CmdBufState *)param_1,"RB_ReflectionProbeRelighting_CopyCubemapToArrayTexture"
-                    );
-          pGVar4 = R_Texture_GetResident(pGVar3->textureId);
-          pGVar5 = R_Texture_GetResident(pGVar1->textureId);
+                    ((CmdBufState *)computeState,
+                     "RB_ReflectionProbeRelighting_CopyCubemapToArrayTexture");
+          texture = R_Texture_GetResident(pGVar3->textureId);
+          texture_00 = R_Texture_GetResident(pGVar1->textureId);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar4,0xffffffff,
+                    ((CmdBufState *)computeState,texture,0xffffffff,
                      D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_SOURCE
                      ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-          uVar9 = CONCAT44(uVar10,0x800);
+          uVar7 = CONCAT44(uVar8,0x800);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar5,0xffffffff,
+                    ((CmdBufState *)computeState,texture_00,0xffffffff,
                      D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_SOURCE
                      ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-          R_FlushResourceTransitions((CmdBufState *)param_1);
+          R_FlushResourceTransitions((CmdBufState *)computeState);
           do {
-            lVar8 = 6;
-            uVar6 = uVar7;
+            lVar6 = 6;
+            uVar4 = uVar5;
             do {
-              local_70 = pGVar5->field0_0x0;
-              local_60 = uVar6 + local_res18 * 0x30;
-              local_a0 = pGVar4->field0_0x0;
+              local_70 = texture_00->field0_0x0;
+              local_60 = uVar4 + local_res18 * 0x30;
+              local_a0 = texture->field0_0x0;
               local_68 = 0;
               local_98 = 0;
-              uVar9 = uVar9 & 0xffffffff00000000;
-              local_90 = uVar6;
-              (**(code **)(*(longlong *)param_1->_padding_ + 0x298))
-                        ((longlong *)param_1->_padding_,&local_70,0,0,uVar9,&local_a0,0,0);
-              uVar6 = uVar6 + 8;
-              lVar8 = lVar8 + -1;
-            } while (lVar8 != 0);
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < 8);
+              uVar7 = uVar7 & 0xffffffff00000000;
+              local_90 = uVar4;
+              (**(code **)(*(longlong *)computeState->_padding_ + 0x298))
+                        ((longlong *)computeState->_padding_,&local_70,0,0,uVar7,&local_a0,0,0);
+              uVar4 = uVar4 + 8;
+              lVar6 = lVar6 + -1;
+            } while (lVar6 != 0);
+            uVar5 = uVar5 + 1;
+          } while (uVar5 < 8);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                    ((CmdBufState *)computeState,texture,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                      D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                    ((CmdBufState *)computeState,texture_00,0xffffffff,
+                     D3D12_RESOURCE_STATE_COPY_DEST,
                      D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
-          R_FlushResourceTransitions((CmdBufState *)param_1);
-          R_ProfEndNamedEvent((CmdBufState *)param_1);
+          R_FlushResourceTransitions((CmdBufState *)computeState);
+          R_ProfEndNamedEvent((CmdBufState *)computeState);
         }
       }
       else {
@@ -1658,23 +1674,26 @@ R_ReflectionProbeRelighting_Update
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_relighting.cpp"
                              ,0x47b,ASSERT_TYPE_ASSERT,"","non-compressed path not implemented");
         }
-        RB_ReflectionProbeCompression_CopyResult_Octahedron(param_1,local_a8,local_res18);
+        RB_ReflectionProbeCompression_CopyResult_Octahedron(computeState,local_a8,local_res18);
       }
-      R_ReflectionProbeSH_CopySHToSHArrayBuffer(param_1,local_res18);
+      R_ReflectionProbeSH_CopySHToSHArrayBuffer(computeState,local_res18);
     }
   }
 LAB_14231bc7f:
-  if ((param_3->reflectionProbeRelightingData).reflectionProbeRelightingIndex != 0xffffffff) {
+  if ((data->reflectionProbeRelightingData).reflectionProbeRelightingIndex != 0xffffffff) {
     if (rg.useRProbeOctahedron == 0) {
       R_ReflectionProbeRelighting_RelightReflectionProbe
-                (param_1,param_3,param_4,param_5,param_6,param_7);
+                (computeState,data,sunShadowImages,translucentSunShadowImage,
+                 translucentSunShadowMaskImage,spotshadowArrayImage);
     }
     else {
       R_ReflectionProbeRelighting_RelightReflectionProbe_Octahedron
-                (param_1,param_3,param_4,param_5,param_6,param_7);
+                (computeState,data,sunShadowImages,translucentSunShadowImage,
+                 translucentSunShadowMaskImage,spotshadowArrayImage);
     }
-    R_GPULabel_Signal((CmdBufState *)param_1,s_reflectionProbeRelighting.gpuLabelRelightingComplete,
-                      (param_3->reflectionProbeRelightingData).frameIndex);
+    R_GPULabel_Signal((CmdBufState *)computeState,
+                      s_reflectionProbeRelighting.gpuLabelRelightingComplete,
+                      (data->reflectionProbeRelightingData).frameIndex);
   }
   return;
 }
@@ -1749,15 +1768,15 @@ void __cdecl R_ReflectionProbeRelighting_RegisterDvars(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-GfxImage * __cdecl R_GetSunShadowmapImage(GfxViewInfo *param_1,uint param_2)
+GfxImage * __cdecl R_GetSunShadowmapImage(GfxViewInfo *viewInfo,uint partitionIndex)
 
 {
   R_RT_DepthHandle *pRVar1;
   R_RT_Surface *pRVar2;
   R_RT_Handle local_28;
   
-  if ((param_1->viewportFeatures).m_useSunShadows != 0) {
-    if (2 < param_2) {
+  if ((viewInfo->viewportFeatures).m_useSunShadows != 0) {
+    if (2 < partitionIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rendercmds.h",0x5b5,
                          ASSERT_TYPE_ASSERT,
@@ -1766,7 +1785,7 @@ GfxImage * __cdecl R_GetSunShadowmapImage(GfxViewInfo *param_1,uint param_2)
                          "partitionIndex doesn\'t index ARRAY_COUNT( viewInfo->sceneRtInput.m_sunShadowCascades )\n\t%i not in [0, %i)"
                         );
     }
-    pRVar1 = (param_1->sceneRtInput).m_sunShadowCascades + param_2;
+    pRVar1 = (viewInfo->sceneRtInput).m_sunShadowCascades + partitionIndex;
     local_28._0_4_ = *(undefined4 *)pRVar1;
     local_28._4_4_ = *(undefined4 *)&pRVar1->field_0x4;
     local_28.m_tracking.m_allocCounter = *(uint *)&pRVar1->field_0x8;

@@ -19,8 +19,8 @@ xbox::services::presence::media_presence_data::media_presence_data(media_presenc
 media_presence_data * __thiscall
 xbox::services::presence::media_presence_data::media_presence_data
           (media_presence_data *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          presence_media_id_type param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *mediaId,
+          presence_media_id_type mediaIdType)
 
 {
   void *pvVar1;
@@ -28,41 +28,41 @@ xbox::services::presence::media_presence_data::media_presence_data
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
   *(undefined8 *)&(this->m_mediaId).field_0x10 = 0;
   *(undefined8 *)&(this->m_mediaId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_mediaId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&mediaId->field_0x8;
+  uVar4 = *(undefined8 *)&mediaId->field_0x10;
+  uVar5 = *(undefined8 *)&mediaId->field_0x18;
+  *(undefined8 *)&this->m_mediaId = *(undefined8 *)mediaId;
   *(undefined8 *)&(this->m_mediaId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_mediaId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_mediaId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  this->m_presenceMediaIdType = param_2;
+  *(undefined8 *)&mediaId->field_0x10 = 0;
+  *(undefined8 *)&mediaId->field_0x18 = 7;
+  *(undefined2 *)mediaId = 0;
+  this->m_presenceMediaIdType = mediaIdType;
   this->m_shouldSerialize = true;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  if (7 < *(ulonglong *)&mediaId->field_0x18) {
+    pvVar1 = *(void **)mediaId;
+    lVar2 = *(ulonglong *)&mediaId->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&mediaId->field_0x10 = 0;
+  *(undefined8 *)&mediaId->field_0x18 = 7;
+  *(undefined2 *)mediaId = 0;
   return this;
 }
 

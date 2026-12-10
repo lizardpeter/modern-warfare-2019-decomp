@@ -2,13 +2,13 @@
 
 // 1438DCC60  hkUnionFind  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/unionfind/hkunionfind.cpp:54)
 
-hkUnionFind * __thiscall hkUnionFind::hkUnionFind(hkUnionFind *this,hkArrayView<int> *param_1)
+hkUnionFind * __thiscall hkUnionFind::hkUnionFind(hkUnionFind *this,hkArrayView<int> *parents)
 
 {
   int *piVar1;
   
-  piVar1 = param_1->m_end;
-  (this->m_parents).m_begin = param_1->m_begin;
+  piVar1 = parents->m_end;
+  (this->m_parents).m_begin = parents->m_begin;
   (this->m_parents).m_end = piVar1;
   (this->m_isAddingEdges).member = 0;
   this->m_numNodes =
@@ -43,7 +43,7 @@ void __thiscall hkUnionFind::clear(hkUnionFind *this)
 
 // 1438DCFE0  findRootOfNode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/unionfind/hkunionfind.cpp:102)
 
-int __thiscall hkUnionFind::findRootOfNode(hkUnionFind *this,int param_1)
+int __thiscall hkUnionFind::findRootOfNode(hkUnionFind *this,int i)
 
 {
   int *piVar1;
@@ -52,7 +52,7 @@ int __thiscall hkUnionFind::findRootOfNode(hkUnionFind *this,int param_1)
   longlong lVar4;
   
   piVar1 = (this->m_parents).m_begin;
-  lVar4 = (longlong)param_1;
+  lVar4 = (longlong)i;
   iVar3 = piVar1[lVar4];
   if (-1 < iVar3) {
     do {
@@ -62,55 +62,55 @@ int __thiscall hkUnionFind::findRootOfNode(hkUnionFind *this,int param_1)
     do {
       piVar1 = (this->m_parents).m_begin;
       iVar3 = (int)lVar4;
-      param_1 = piVar1[iVar3];
-      lVar4 = (longlong)param_1;
+      i = piVar1[iVar3];
+      lVar4 = (longlong)i;
       piVar1[iVar3] = iVar2;
     } while (-1 < (this->m_parents).m_begin[lVar4]);
   }
-  return param_1;
+  return i;
 }
 
 
 // 1438DD670  unionRoots  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/unionfind/hkunionfind.cpp:128)
 
-void __thiscall hkUnionFind::unionRoots(hkUnionFind *this,int param_1,int param_2)
+void __thiscall hkUnionFind::unionRoots(hkUnionFind *this,int r1,int r2)
 
 {
   int *piVar1;
   
   piVar1 = (this->m_parents).m_begin;
-  if (param_1 < param_2) {
-    piVar1[param_1] = piVar1[param_1] + piVar1[param_2];
-    (this->m_parents).m_begin[param_2] = param_1;
+  if (r1 < r2) {
+    piVar1[r1] = piVar1[r1] + piVar1[r2];
+    (this->m_parents).m_begin[r2] = r1;
     return;
   }
-  piVar1[param_2] = piVar1[param_1] + piVar1[param_2];
-  (this->m_parents).m_begin[param_1] = param_2;
+  piVar1[r2] = piVar1[r1] + piVar1[r2];
+  (this->m_parents).m_begin[r1] = r2;
   return;
 }
 
 
 // 1438DD030  merge  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/unionfind/hkunionfind.cpp:135)
 
-void __thiscall hkUnionFind::merge(hkUnionFind *this,hkUnionFind *param_1)
+void __thiscall hkUnionFind::merge(hkUnionFind *this,hkUnionFind *uf)
 
 {
-  int iVar1;
-  int iVar2;
-  longlong lVar3;
+  int i2;
+  int i1;
+  longlong lVar1;
   
-  iVar2 = 0;
+  i1 = 0;
   this->m_isCollapsed = 0;
   if (0 < this->m_numNodes) {
-    lVar3 = 0;
+    lVar1 = 0;
     do {
-      iVar1 = *(int *)(lVar3 + (longlong)(param_1->m_parents).m_begin);
-      if (-1 < iVar1) {
-        addEdge(this,iVar2,iVar1);
+      i2 = *(int *)(lVar1 + (longlong)(uf->m_parents).m_begin);
+      if (-1 < i2) {
+        addEdge(this,i1,i2);
       }
-      iVar2 = iVar2 + 1;
-      lVar3 = lVar3 + 4;
-    } while (iVar2 < this->m_numNodes);
+      i1 = i1 + 1;
+      lVar1 = lVar1 + 4;
+    } while (i1 < this->m_numNodes);
   }
   return;
 }
@@ -118,7 +118,7 @@ void __thiscall hkUnionFind::merge(hkUnionFind *this,hkUnionFind *param_1)
 
 // 1438DCCC0  addEdge  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/unionfind/hkunionfind.cpp:158)
 
-void __thiscall hkUnionFind::addEdge(hkUnionFind *this,int param_1,int param_2)
+void __thiscall hkUnionFind::addEdge(hkUnionFind *this,int i1,int i2)
 
 {
   int iVar1;
@@ -130,10 +130,10 @@ void __thiscall hkUnionFind::addEdge(hkUnionFind *this,int param_1,int param_2)
   ulonglong uVar7;
   int *piVar8;
   
-  uVar7 = (ulonglong)(uint)param_2;
-  uVar6 = (ulonglong)(uint)param_1;
+  uVar7 = (ulonglong)(uint)i2;
+  uVar6 = (ulonglong)(uint)i1;
   piVar8 = (this->m_parents).m_begin;
-  iVar5 = piVar8[param_1];
+  iVar5 = piVar8[i1];
   iVar1 = iVar5;
   if (-1 < iVar5) {
     do {
@@ -143,14 +143,14 @@ void __thiscall hkUnionFind::addEdge(hkUnionFind *this,int param_1,int param_2)
     while (-1 < iVar5) {
       piVar8 = (this->m_parents).m_begin;
       iVar5 = (int)uVar6;
-      param_1 = piVar8[iVar5];
-      uVar6 = (ulonglong)param_1;
+      i1 = piVar8[iVar5];
+      uVar6 = (ulonglong)i1;
       piVar8[iVar5] = iVar3;
       piVar8 = (this->m_parents).m_begin;
       iVar5 = piVar8[uVar6];
     }
   }
-  lVar4 = (longlong)param_2;
+  lVar4 = (longlong)i2;
   iVar5 = piVar8[lVar4];
   if (-1 < iVar5) {
     piVar2 = (this->m_parents).m_begin;
@@ -161,21 +161,21 @@ void __thiscall hkUnionFind::addEdge(hkUnionFind *this,int param_1,int param_2)
     while (piVar8 = piVar2, -1 < iVar5) {
       piVar8 = (this->m_parents).m_begin;
       iVar5 = (int)uVar7;
-      param_2 = piVar8[iVar5];
-      uVar7 = (ulonglong)param_2;
+      i2 = piVar8[iVar5];
+      uVar7 = (ulonglong)i2;
       piVar8[iVar5] = iVar1;
       piVar2 = (this->m_parents).m_begin;
       iVar5 = piVar2[uVar7];
     }
   }
-  if (param_1 != param_2) {
-    if (param_1 < param_2) {
-      piVar8[param_1] = piVar8[param_1] + piVar8[param_2];
-      (this->m_parents).m_begin[param_2] = param_1;
+  if (i1 != i2) {
+    if (i1 < i2) {
+      piVar8[i1] = piVar8[i1] + piVar8[i2];
+      (this->m_parents).m_begin[i2] = i1;
       return;
     }
-    piVar8[param_2] = piVar8[param_1] + piVar8[param_2];
-    (this->m_parents).m_begin[param_1] = param_2;
+    piVar8[i2] = piVar8[i1] + piVar8[i2];
+    (this->m_parents).m_begin[i1] = i2;
   }
   return;
 }
@@ -226,7 +226,8 @@ int __thiscall hkUnionFind::collapseTree(hkUnionFind *this)
 
 // 1438DCE10  assignGroupsInternal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/unionfind/hkunionfind.cpp:207)
 
-void __thiscall hkUnionFind::assignGroupsInternal(hkUnionFind *this,hkArrayView<int> *param_1)
+void __thiscall
+hkUnionFind::assignGroupsInternal(hkUnionFind *this,hkArrayView<int> *elementsPerGroup)
 
 {
   int iVar1;
@@ -245,7 +246,7 @@ void __thiscall hkUnionFind::assignGroupsInternal(hkUnionFind *this,hkArrayView<
       piVar2 = (this->m_parents).m_begin;
       iVar1 = *(int *)(lVar3 + (longlong)piVar2);
       if (iVar1 < 0) {
-        *(int *)(lVar6 + (longlong)param_1->m_begin) = -iVar1;
+        *(int *)(lVar6 + (longlong)elementsPerGroup->m_begin) = -iVar1;
         *(int *)(lVar3 + (longlong)(this->m_parents).m_begin) = iVar5;
         iVar5 = iVar5 + 1;
         lVar6 = lVar6 + 4;
@@ -265,7 +266,7 @@ void __thiscall hkUnionFind::assignGroupsInternal(hkUnionFind *this,hkArrayView<
 
 int __thiscall
 hkUnionFind::moveBiggestGroupToIndexZero
-          (hkUnionFind *this,hkArray<int,hkContainerHeapAllocator> *param_1)
+          (hkUnionFind *this,hkArray<int,hkContainerHeapAllocator> *elementsPerGroup)
 
 {
   int iVar1;
@@ -274,118 +275,117 @@ hkUnionFind::moveBiggestGroupToIndexZero
   undefined1 auVar4 [16];
   int iVar5;
   uint uVar6;
-  int *piVar7;
-  uint uVar8;
-  longlong lVar10;
-  int *piVar11;
-  uint uVar12;
+  int *p;
+  uint uVar7;
+  longlong lVar9;
+  int *piVar10;
+  uint uVar11;
+  int *piVar12;
   int *piVar13;
-  int *piVar14;
-  longlong lVar15;
-  int iVar16;
-  uint uVar17;
-  int iVar18;
-  uint uVar19;
+  longlong lVar14;
+  int iVar15;
+  uint uVar16;
+  int iVar17;
+  uint uVar18;
   uint local_res10 [2];
-  int *piVar9;
+  int *piVar8;
   
-  uVar12 = *(uint *)&param_1->field_0x8;
-  lVar15 = (longlong)(int)uVar12;
-  piVar13 = (int *)0x0;
-  iVar18 = 1;
-  iVar16 = **(int **)param_1;
-  if (1 < lVar15) {
-    lVar10 = 1;
-    piVar14 = piVar13;
+  uVar11 = *(uint *)&elementsPerGroup->field_0x8;
+  lVar14 = (longlong)(int)uVar11;
+  piVar12 = (int *)0x0;
+  iVar17 = 1;
+  iVar15 = **(int **)elementsPerGroup;
+  if (1 < lVar14) {
+    lVar9 = 1;
+    piVar13 = piVar12;
     do {
-      iVar1 = (*(int **)param_1)[lVar10];
-      iVar5 = iVar18;
-      if (iVar1 <= iVar16) {
-        iVar5 = (int)piVar14;
+      iVar1 = (*(int **)elementsPerGroup)[lVar9];
+      iVar5 = iVar17;
+      if (iVar1 <= iVar15) {
+        iVar5 = (int)piVar13;
       }
-      iVar18 = iVar18 + 1;
-      lVar10 = lVar10 + 1;
-      piVar14 = (int *)(longlong)iVar5;
-      if (iVar1 <= iVar16) {
-        iVar1 = iVar16;
+      iVar17 = iVar17 + 1;
+      lVar9 = lVar9 + 1;
+      piVar13 = (int *)(longlong)iVar5;
+      if (iVar1 <= iVar15) {
+        iVar1 = iVar15;
       }
-      iVar16 = iVar1;
-    } while (lVar10 < lVar15);
+      iVar15 = iVar1;
+    } while (lVar9 < lVar14);
     if (iVar5 != 0) {
-      piVar7 = piVar13;
-      local_res10[0] = uVar12;
-      if (uVar12 != 0) {
-        piVar7 = hkMemoryAllocator::bufAlloc2
-                           ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,4,
-                            (int *)local_res10);
+      p = piVar12;
+      local_res10[0] = uVar11;
+      if (uVar11 != 0) {
+        p = hkMemoryAllocator::bufAlloc2
+                      ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,4,(int *)local_res10)
+        ;
       }
-      uVar19 = 0x80000000;
+      uVar18 = 0x80000000;
       if (local_res10[0] != 0) {
-        uVar19 = local_res10[0];
+        uVar18 = local_res10[0];
       }
-      piVar9 = piVar13;
-      if ((0 < (int)uVar12) && (piVar9 = (int *)0x0, 0xf < uVar12)) {
-        uVar6 = uVar12 & 0x8000000f;
+      piVar8 = piVar12;
+      if ((0 < (int)uVar11) && (piVar8 = (int *)0x0, 0xf < uVar11)) {
+        uVar6 = uVar11 & 0x8000000f;
         if ((int)uVar6 < 0) {
           uVar6 = (uVar6 - 1 | 0xfffffff0) + 1;
         }
-        piVar11 = piVar7 + 8;
-        uVar17 = 8;
-        piVar9 = piVar13;
+        piVar10 = p + 8;
+        uVar16 = 8;
+        piVar8 = piVar12;
         do {
-          auVar4 = vpshufd_avx(ZEXT416((uint)piVar9),0);
-          piVar11[-8] = auVar4._0_4_;
-          piVar11[-7] = auVar4._4_4_ + 1;
-          piVar11[-6] = auVar4._8_4_ + 2;
-          piVar11[-5] = auVar4._12_4_ + 3;
-          auVar4 = vpshufd_avx(ZEXT416(uVar17 - 4),0);
-          piVar11[-4] = auVar4._0_4_;
-          piVar11[-3] = auVar4._4_4_ + 1;
-          piVar11[-2] = auVar4._8_4_ + 2;
-          piVar11[-1] = auVar4._12_4_ + 3;
-          auVar4 = vpshufd_avx(ZEXT416(uVar17),0);
-          *piVar11 = auVar4._0_4_;
-          piVar11[1] = auVar4._4_4_ + 1;
-          piVar11[2] = auVar4._8_4_ + 2;
-          piVar11[3] = auVar4._12_4_ + 3;
-          uVar8 = (uint)piVar9 + 0x10;
-          piVar9 = (int *)(ulonglong)uVar8;
-          auVar4 = vpshufd_avx(ZEXT416(uVar17 + 4),0);
-          uVar17 = uVar17 + 0x10;
-          piVar11[4] = auVar4._0_4_;
-          piVar11[5] = auVar4._4_4_ + 1;
-          piVar11[6] = auVar4._8_4_ + 2;
-          piVar11[7] = auVar4._12_4_ + 3;
-          piVar11 = piVar11 + 0x10;
-        } while ((int)uVar8 < (int)(uVar12 - uVar6));
+          auVar4 = vpshufd_avx(ZEXT416((uint)piVar8),0);
+          piVar10[-8] = auVar4._0_4_;
+          piVar10[-7] = auVar4._4_4_ + 1;
+          piVar10[-6] = auVar4._8_4_ + 2;
+          piVar10[-5] = auVar4._12_4_ + 3;
+          auVar4 = vpshufd_avx(ZEXT416(uVar16 - 4),0);
+          piVar10[-4] = auVar4._0_4_;
+          piVar10[-3] = auVar4._4_4_ + 1;
+          piVar10[-2] = auVar4._8_4_ + 2;
+          piVar10[-1] = auVar4._12_4_ + 3;
+          auVar4 = vpshufd_avx(ZEXT416(uVar16),0);
+          *piVar10 = auVar4._0_4_;
+          piVar10[1] = auVar4._4_4_ + 1;
+          piVar10[2] = auVar4._8_4_ + 2;
+          piVar10[3] = auVar4._12_4_ + 3;
+          uVar7 = (uint)piVar8 + 0x10;
+          piVar8 = (int *)(ulonglong)uVar7;
+          auVar4 = vpshufd_avx(ZEXT416(uVar16 + 4),0);
+          uVar16 = uVar16 + 0x10;
+          piVar10[4] = auVar4._0_4_;
+          piVar10[5] = auVar4._4_4_ + 1;
+          piVar10[6] = auVar4._8_4_ + 2;
+          piVar10[7] = auVar4._12_4_ + 3;
+          piVar10 = piVar10 + 0x10;
+        } while ((int)uVar7 < (int)(uVar11 - uVar6));
       }
-      for (lVar10 = (longlong)(int)piVar9; lVar10 < lVar15; lVar10 = lVar10 + 1) {
-        piVar7[lVar10] = (int)piVar9;
-        piVar9 = (int *)(ulonglong)((int)piVar9 + 1);
+      for (lVar9 = (longlong)(int)piVar8; lVar9 < lVar14; lVar9 = lVar9 + 1) {
+        p[lVar9] = (int)piVar8;
+        piVar8 = (int *)(ulonglong)((int)piVar8 + 1);
       }
-      *piVar7 = iVar5;
-      piVar7[(longlong)piVar14] = 0;
-      puVar3 = *(undefined4 **)param_1;
-      uVar2 = puVar3[(longlong)piVar14];
-      puVar3[(longlong)piVar14] = *puVar3;
-      **(undefined4 **)param_1 = uVar2;
-      piVar14 = piVar13;
+      *p = iVar5;
+      p[(longlong)piVar13] = 0;
+      puVar3 = *(undefined4 **)elementsPerGroup;
+      uVar2 = puVar3[(longlong)piVar13];
+      puVar3[(longlong)piVar13] = *puVar3;
+      **(undefined4 **)elementsPerGroup = uVar2;
+      piVar13 = piVar12;
       if (0 < this->m_numNodes) {
         do {
-          piVar9 = (this->m_parents).m_begin;
-          piVar14 = piVar14 + 1;
-          uVar12 = (int)piVar13 + 1;
-          piVar13 = (int *)(ulonglong)uVar12;
-          *(int *)((longlong)(piVar9 + -1) + (longlong)piVar14) =
-               piVar7[*(int *)((longlong)(piVar9 + -1) + (longlong)piVar14)];
-        } while ((int)uVar12 < this->m_numNodes);
+          piVar8 = (this->m_parents).m_begin;
+          piVar13 = piVar13 + 1;
+          uVar11 = (int)piVar12 + 1;
+          piVar12 = (int *)(ulonglong)uVar11;
+          *(int *)((longlong)(piVar8 + -1) + (longlong)piVar13) =
+               p[*(int *)((longlong)(piVar8 + -1) + (longlong)piVar13)];
+        } while ((int)uVar11 < this->m_numNodes);
       }
-      if ((int)uVar19 < 0) {
+      if ((int)uVar18 < 0) {
         return iVar5;
       }
       hkMemoryAllocator::bufFree2
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,piVar7,4,
-                 uVar19 & 0x3fffffff);
+                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,p,4,uVar18 & 0x3fffffff);
       return iVar5;
     }
   }
@@ -397,92 +397,92 @@ hkUnionFind::moveBiggestGroupToIndexZero
 
 void __thiscall
 hkUnionFind::reindex
-          (hkUnionFind *this,hkArrayView<int> *param_1,int param_2,
-          hkArray<int,hkContainerHeapAllocator> *param_3)
+          (hkUnionFind *this,hkArrayView<int> *rindex,int numNewGroups,
+          hkArray<int,hkContainerHeapAllocator> *elementsPerGroup)
 
 {
   int *piVar1;
-  uint uVar2;
-  undefined4 *puVar3;
-  hkMemoryAllocator *phVar4;
+  uint numElem;
+  undefined4 *puVar2;
+  hkMemoryAllocator *mem;
+  longlong lVar3;
+  undefined4 *puVar4;
   longlong lVar5;
   undefined4 *puVar6;
-  longlong lVar7;
+  uint uVar7;
   undefined4 *puVar8;
   uint uVar9;
-  undefined4 *puVar10;
-  uint uVar11;
   uint local_res18 [4];
   
-  puVar6 = (undefined4 *)0x0;
-  lVar7 = (longlong)param_2;
-  puVar8 = puVar6;
-  puVar3 = puVar6;
+  puVar4 = (undefined4 *)0x0;
+  lVar5 = (longlong)numNewGroups;
+  puVar6 = puVar4;
+  puVar2 = puVar4;
   if (0 < this->m_numNodes) {
     do {
       piVar1 = (this->m_parents).m_begin;
-      puVar3 = puVar3 + 1;
-      uVar11 = (int)puVar8 + 1;
-      *(int *)((longlong)(piVar1 + -1) + (longlong)puVar3) =
-           param_1->m_begin[*(int *)((longlong)(piVar1 + -1) + (longlong)puVar3)];
-      puVar8 = (undefined4 *)(ulonglong)uVar11;
-    } while ((int)uVar11 < this->m_numNodes);
+      puVar2 = puVar2 + 1;
+      uVar9 = (int)puVar6 + 1;
+      *(int *)((longlong)(piVar1 + -1) + (longlong)puVar2) =
+           rindex->m_begin[*(int *)((longlong)(piVar1 + -1) + (longlong)puVar2)];
+      puVar6 = (undefined4 *)(ulonglong)uVar9;
+    } while ((int)uVar9 < this->m_numNodes);
   }
-  puVar3 = puVar6;
-  local_res18[0] = param_2;
-  if (param_2 != 0) {
-    puVar3 = hkMemoryAllocator::bufAlloc2
+  puVar2 = puVar4;
+  local_res18[0] = numNewGroups;
+  if (numNewGroups != 0) {
+    puVar2 = hkMemoryAllocator::bufAlloc2
                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,4,(int *)local_res18
                        );
   }
-  uVar11 = 0x80000000;
+  uVar9 = 0x80000000;
   if (local_res18[0] != 0) {
-    uVar11 = local_res18[0];
+    uVar9 = local_res18[0];
   }
-  lVar5 = lVar7;
-  puVar8 = puVar3;
-  if (0 < param_2) {
-    for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-      *puVar8 = 0;
-      puVar8 = puVar8 + 1;
+  lVar3 = lVar5;
+  puVar6 = puVar2;
+  if (0 < numNewGroups) {
+    for (; lVar3 != 0; lVar3 = lVar3 + -1) {
+      *puVar6 = 0;
+      puVar6 = puVar6 + 1;
     }
   }
-  puVar8 = puVar6;
-  puVar10 = puVar6;
-  if (0 < *(int *)&param_3->field_0x8) {
+  puVar6 = puVar4;
+  puVar8 = puVar4;
+  if (0 < *(int *)&elementsPerGroup->field_0x8) {
     do {
-      uVar9 = (int)puVar10 + 1;
-      puVar3[*(int *)((longlong)puVar8 + (longlong)param_1->m_begin)] =
-           puVar3[*(int *)((longlong)puVar8 + (longlong)param_1->m_begin)] +
-           *(int *)((longlong)puVar8 + *(longlong *)param_3);
-      puVar8 = puVar8 + 1;
-      puVar10 = (undefined4 *)(ulonglong)uVar9;
-    } while ((int)uVar9 < *(int *)&param_3->field_0x8);
+      uVar7 = (int)puVar8 + 1;
+      puVar2[*(int *)((longlong)puVar6 + (longlong)rindex->m_begin)] =
+           puVar2[*(int *)((longlong)puVar6 + (longlong)rindex->m_begin)] +
+           *(int *)((longlong)puVar6 + *(longlong *)elementsPerGroup);
+      puVar6 = puVar6 + 1;
+      puVar8 = (undefined4 *)(ulonglong)uVar7;
+    } while ((int)uVar7 < *(int *)&elementsPerGroup->field_0x8);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&param_3->field_0xc & 0x3fffffff;
-  if ((int)uVar9 < param_2) {
-    uVar9 = uVar9 * 2;
-    if (0x3ffffffe < uVar9) {
-      uVar9 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar7 = *(uint *)&elementsPerGroup->field_0xc & 0x3fffffff;
+  if ((int)uVar7 < numNewGroups) {
+    uVar7 = uVar7 * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar2 = param_2;
-    if (param_2 < (int)uVar9) {
-      uVar2 = uVar9;
+    numElem = numNewGroups;
+    if (numNewGroups < (int)uVar7) {
+      numElem = uVar7;
     }
-    hkArrayUtil::_reserve(phVar4,param_3,uVar2,4);
+    hkArrayUtil::_reserve(mem,elementsPerGroup,numElem,4);
   }
-  *(int *)&param_3->field_0x8 = param_2;
-  if (0 < lVar7) {
+  *(int *)&elementsPerGroup->field_0x8 = numNewGroups;
+  if (0 < lVar5) {
     do {
-      *(undefined4 *)(*(longlong *)param_3 + (longlong)puVar6 * 4) = puVar3[(longlong)puVar6];
-      puVar6 = (undefined4 *)((longlong)puVar6 + 1);
-    } while ((longlong)puVar6 < lVar7);
+      *(undefined4 *)(*(longlong *)elementsPerGroup + (longlong)puVar4 * 4) =
+           puVar2[(longlong)puVar4];
+      puVar4 = (undefined4 *)((longlong)puVar4 + 1);
+    } while ((longlong)puVar4 < lVar5);
   }
-  if (-1 < (int)uVar11) {
+  if (-1 < (int)uVar9) {
     hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,puVar3,4,uVar11 & 0x3fffffff)
-    ;
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,puVar2,4,uVar9 & 0x3fffffff);
   }
   return;
 }
@@ -492,7 +492,8 @@ hkUnionFind::reindex
 
 hkResult __thiscall
 hkUnionFind::sortByGroupIdUnchecked
-          (hkUnionFind *this,hkArrayView<int_const_> *param_1,hkArrayView<int> *param_2)
+          (hkUnionFind *this,hkArrayView<int_const_> *elementsPerGroup,
+          hkArrayView<int> *orderedGroups)
 
 {
   int iVar1;
@@ -509,11 +510,11 @@ hkUnionFind::sortByGroupIdUnchecked
   undefined4 local_20;
   uint local_1c;
   
-  piVar6 = param_2->m_begin;
+  piVar6 = orderedGroups->m_begin;
   uVar8 = 0;
-  iVar7 = (int)((longlong)param_2->m_end - (longlong)piVar6 >> 2);
+  iVar7 = (int)((longlong)orderedGroups->m_end - (longlong)piVar6 >> 2);
   if (iVar7 < 1) {
-    *(undefined4 *)&param_1->m_begin = 0;
+    *(undefined4 *)&elementsPerGroup->m_begin = 0;
   }
   else {
     local_28 = (void *)0x0;
@@ -522,7 +523,7 @@ hkUnionFind::sortByGroupIdUnchecked
     hVar3 = hkArrayUtil::_reserve
                       ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_28,iVar7,4);
     if (hVar3.m_code < 0) {
-      *(undefined4 *)&param_1->m_begin = 0x80040200;
+      *(undefined4 *)&elementsPerGroup->m_begin = 0x80040200;
     }
     else {
       uVar4 = uVar8;
@@ -549,7 +550,7 @@ hkUnionFind::sortByGroupIdUnchecked
           uVar8 = (ulonglong)uVar9;
         } while ((int)uVar9 < this->m_numNodes);
       }
-      *(undefined4 *)&param_1->m_begin = 0;
+      *(undefined4 *)&elementsPerGroup->m_begin = 0;
     }
     local_20 = 0;
     if (-1 < (int)local_1c) {
@@ -558,6 +559,6 @@ hkUnionFind::sortByGroupIdUnchecked
                  local_1c & 0x3fffffff);
     }
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)elementsPerGroup;
 }
 

@@ -6,10 +6,10 @@
 
 bdCrossTitleLocalizedStrings * __thiscall
 bdCrossTitleLocalizedStrings::bdCrossTitleLocalizedStrings
-          (bdCrossTitleLocalizedStrings *this,bdLobbyService *param_1)
+          (bdCrossTitleLocalizedStrings *this,bdLobbyService *lobbyService)
 
 {
-  this->m_lobbyService = param_1;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -20,14 +20,14 @@ bdCrossTitleLocalizedStrings::bdCrossTitleLocalizedStrings
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossTitleLocalizedStrings::resolveLocalizedStrings
-          (bdCrossTitleLocalizedStrings *this,bdResolveLocalizedStringsRequest *param_1,
-          bdResolveLocalizedStringsResponse *param_2)
+          (bdCrossTitleLocalizedStrings *this,bdResolveLocalizedStringsRequest *request,
+          bdResolveLocalizedStringsResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 

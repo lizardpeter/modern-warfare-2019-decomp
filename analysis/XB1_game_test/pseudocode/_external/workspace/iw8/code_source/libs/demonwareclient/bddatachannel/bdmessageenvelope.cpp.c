@@ -54,7 +54,7 @@ bdSchemaInfo * __thiscall bdSchemaInfo::bdSchemaInfo(bdSchemaInfo *this)
 
 // 143566F60  bdSchemaInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:26)
 
-bdSchemaInfo * __thiscall bdSchemaInfo::bdSchemaInfo(bdSchemaInfo *this,schar *param_1,uint param_2)
+bdSchemaInfo * __thiscall bdSchemaInfo::bdSchemaInfo(bdSchemaInfo *this,schar *guid,uint guidSize)
 
 {
   schar *_Dst;
@@ -69,7 +69,7 @@ bdSchemaInfo * __thiscall bdSchemaInfo::bdSchemaInfo(bdSchemaInfo *this,schar *p
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_guid + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_guidSize = param_2;
+  this->m_guidSize = guidSize;
   _Dst = this->m_guid;
   bdHandleAssert(_Dst != (schar *)0x0,"m_guid != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bdmessageenvelope.cpp"
@@ -106,31 +106,32 @@ bdSchemaInfo * __thiscall bdSchemaInfo::bdSchemaInfo(bdSchemaInfo *this,schar *p
   this->m_guid[0x1d] = '\0';
   this->m_guid[0x1e] = '\0';
   this->m_guid[0x1f] = '\0';
-  memcpy(_Dst,param_1,(ulonglong)this->m_guidSize);
+  memcpy(_Dst,guid,(ulonglong)this->m_guidSize);
   return this;
 }
 
 
 // 143567A90  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:34)
 
-bool __thiscall bdSchemaInfo::serialize(bdSchemaInfo *this,bdStructBufferSerializer *param_1)
+bool __thiscall bdSchemaInfo::serialize(bdSchemaInfo *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeBlob(param_1,1,this->m_guid,this->m_guidSize);
+  bVar1 = bdStructBufferSerializer::writeBlob(serializer,1,this->m_guid,this->m_guidSize);
   return bVar1;
 }
 
 
 // 143567790  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:44)
 
-bool __thiscall bdSchemaInfo::deserialize(bdSchemaInfo *this,bdStructBufferDeserializer *param_1)
+bool __thiscall
+bdSchemaInfo::deserialize(bdSchemaInfo *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readBlob(param_1,1,this->m_guid,0x20,&this->m_guidSize);
+  bVar1 = bdStructBufferDeserializer::readBlob(deserializer,1,this->m_guid,0x20,&this->m_guidSize);
   return bVar1;
 }
 
@@ -266,26 +267,26 @@ bdMessageEnvelopeBase::bdMessageEnvelopeBase(bdMessageEnvelopeBase *this)
 
 bdMessageEnvelopeBase * __thiscall
 bdMessageEnvelopeBase::bdMessageEnvelopeBase
-          (bdMessageEnvelopeBase *this,ulong64 param_1,ulong64 param_2,uchar *param_3,char *param_4,
-          schar *param_5,uint param_6,uchar *param_7,uint param_8,bdMsgSerializationType param_9,
-          bdMsgCompressionType param_10)
+          (bdMessageEnvelopeBase *this,ulong64 titleId,ulong64 createTime,uchar *msgEnvelopeId,
+          char *msgName,schar *msgSchemaGuid,uint msgSchemaGuidSize,uchar *msgData,uint msgDataSize,
+          bdMsgSerializationType msgSerializationType,bdMsgCompressionType msgCompressionType)
 
 {
   bdSchemaInfo *this_00;
   schar *_Dst;
-  char *pcVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  char *dst;
+  void *pvVar1;
+  ulonglong uVar2;
   
   bdStructBufferSerializable::bdStructBufferSerializable((bdStructBufferSerializable *)this);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_msgName + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20)
        = &_vftable__for__bdReferencable__;
-  this->m_titleId = param_1;
-  this->m_createTime = param_2;
-  this->m_msgEnvelopeId = param_3;
-  this->m_msgData = param_7;
-  this->m_dataSize = param_8;
+  this->m_titleId = titleId;
+  this->m_createTime = createTime;
+  this->m_msgEnvelopeId = msgEnvelopeId;
+  this->m_msgData = msgData;
+  this->m_dataSize = msgDataSize;
   this_00 = &this->m_msgSchema;
   *(undefined1 **)&(this->m_msgSchema).field_0x8 = &bdSchemaInfo::_vbtable_;
   *(undefined ***)&(this->m_msgSchema).field_0x38 = &bdReferencable::_vftable_;
@@ -294,7 +295,7 @@ bdMessageEnvelopeBase::bdMessageEnvelopeBase
   *(undefined ***)this_00 = &bdSchemaInfo::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_msgSchema).field_0x8 + 4))
        = &bdSchemaInfo::_vftable__for__bdReferencable__;
-  (this->m_msgSchema).m_guidSize = param_6;
+  (this->m_msgSchema).m_guidSize = msgSchemaGuidSize;
   _Dst = (this->m_msgSchema).m_guid;
   bdHandleAssert(_Dst != (schar *)0x0,"m_guid != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bdmessageenvelope.cpp"
@@ -331,37 +332,37 @@ bdMessageEnvelopeBase::bdMessageEnvelopeBase
   (this->m_msgSchema).m_guid[0x1d] = '\0';
   (this->m_msgSchema).m_guid[0x1e] = '\0';
   (this->m_msgSchema).m_guid[0x1f] = '\0';
-  memcpy(_Dst,param_5,(ulonglong)(this->m_msgSchema).m_guidSize);
-  this->m_msgSerializationType = param_9;
-  this->m_msgCompressionType = param_10;
-  bdHandleAssert(param_1 != 0,"titleId > 0",
+  memcpy(_Dst,msgSchemaGuid,(ulonglong)(this->m_msgSchema).m_guidSize);
+  this->m_msgSerializationType = msgSerializationType;
+  this->m_msgCompressionType = msgCompressionType;
+  bdHandleAssert(titleId != 0,"titleId > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bdmessageenvelope.cpp"
                  ,"bdMessageEnvelopeBase::bdMessageEnvelopeBase",0x55,
                  "The \'titleId\' must be valid and non-zero.");
-  bdHandleAssert(param_4 != (char *)0x0,"msgName != BD_NULL",
+  bdHandleAssert(msgName != (char *)0x0,"msgName != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bdmessageenvelope.cpp"
                  ,"bdMessageEnvelopeBase::bdMessageEnvelopeBase",0x57,
                  "The message name must not be null.");
-  pvVar2 = memchr(param_4,0,0x40);
-  uVar3 = 0x40;
-  if (pvVar2 != (void *)0x0) {
-    uVar3 = (longlong)pvVar2 - (longlong)param_4;
+  pvVar1 = memchr(msgName,0,0x40);
+  uVar2 = 0x40;
+  if (pvVar1 != (void *)0x0) {
+    uVar2 = (longlong)pvVar1 - (longlong)msgName;
   }
-  bdHandleAssert(uVar3 < 0x40,
+  bdHandleAssert(uVar2 < 0x40,
                  "bdStrnlen(msgName, BD_DATACHANNEL_MAX_CATEGORY_LENGTH) < BD_DATACHANNEL_MAX_CATEGORY_LENGTH"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bdmessageenvelope.cpp"
                  ,"bdMessageEnvelopeBase::bdMessageEnvelopeBase",0x59,
                  "The length of \'msgName\' must not be longer than 64.");
-  pcVar1 = this->m_msgName;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_msgName;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_msgName[8] = '\0';
   this->m_msgName[9] = '\0';
   this->m_msgName[10] = '\0';
@@ -418,7 +419,7 @@ bdMessageEnvelopeBase::bdMessageEnvelopeBase
   this->m_msgName[0x3d] = '\0';
   this->m_msgName[0x3e] = '\0';
   this->m_msgName[0x3f] = '\0';
-  bdStrlcpy(pcVar1,param_4,0x40);
+  bdStrlcpy(dst,msgName,0x40);
   return this;
 }
 
@@ -426,7 +427,8 @@ bdMessageEnvelopeBase::bdMessageEnvelopeBase
 // 143567740  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:95)
 
 bool __thiscall
-bdMessageEnvelopeBase::deserialize(bdMessageEnvelopeBase *this,bdStructBufferDeserializer *param_1)
+bdMessageEnvelopeBase::deserialize
+          (bdMessageEnvelopeBase *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -462,9 +464,10 @@ bdMessageEnvelope * __thiscall bdMessageEnvelope::bdMessageEnvelope(bdMessageEnv
 
 bdMessageEnvelope * __thiscall
 bdMessageEnvelope::bdMessageEnvelope
-          (bdMessageEnvelope *this,ulong64 param_1,ulong64 param_2,char *param_3,ulong64 param_4,
-          uchar *param_5,char *param_6,schar *param_7,uint param_8,uchar *param_9,uint param_10,
-          bdMsgSerializationType param_11,bdMsgCompressionType param_12)
+          (bdMessageEnvelope *this,ulong64 titleId,ulong64 userId,char *userAcctType,
+          ulong64 createTime,uchar *msgEnvelopeId,char *msgName,schar *msgSchemaGuid,
+          uint msgSchemaGuidSize,uchar *msgData,uint msgDataSize,
+          bdMsgSerializationType msgSerializationType,bdMsgCompressionType msgCompressionType)
 
 {
   ulonglong uVar1;
@@ -476,23 +479,23 @@ bdMessageEnvelope::bdMessageEnvelope
     *(undefined4 *)&this->field_0x120 = 0;
   }
   bdMessageEnvelopeBase::bdMessageEnvelopeBase
-            ((bdMessageEnvelopeBase *)this,param_1,param_4,param_5,param_6,param_7,param_8,param_9,
-             param_10,param_11,param_12);
+            ((bdMessageEnvelopeBase *)this,titleId,createTime,msgEnvelopeId,msgName,msgSchemaGuid,
+             msgSchemaGuidSize,msgData,msgDataSize,msgSerializationType,msgCompressionType);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  bdDataChannelUserInfoV1::bdDataChannelUserInfoV1(&this->m_resourceOwner,param_2,param_3);
-  bdHandleAssert(param_3 != (char *)0x0,"userAcctType != BD_NULL",
+  bdDataChannelUserInfoV1::bdDataChannelUserInfoV1(&this->m_resourceOwner,userId,userAcctType);
+  bdHandleAssert(userAcctType != (char *)0x0,"userAcctType != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bdmessageenvelope.cpp"
                  ,"bdMessageEnvelope::bdMessageEnvelope",0x80,
                  "The \'userAcctType\' must not be null.");
-  bdHandleAssert(param_3 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(userAcctType != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_3[uVar1] != '\0');
+  } while (userAcctType[uVar1] != '\0');
   bdHandleAssert(uVar1 < 0x20,"bdStrlen(userAcctType) < BD_DATACHANNEL_MAX_USER_ACCOUNT_TYPE_LENGTH"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bdmessageenvelope.cpp"
@@ -513,7 +516,7 @@ uint __cdecl bdMessageEnvelope::getMaxBaseByteSize(void)
 
 // 143567180  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:151)
 
-bool __thiscall bdMessageEnvelope::operator==(bdMessageEnvelope *this,bdMessageEnvelope *param_1)
+bool __thiscall bdMessageEnvelope::operator==(bdMessageEnvelope *this,bdMessageEnvelope *rhs)
 
 {
   char cVar1;
@@ -522,28 +525,28 @@ bool __thiscall bdMessageEnvelope::operator==(bdMessageEnvelope *this,bdMessageE
   int iVar4;
   char *pcVar5;
   
-  if ((*(longlong *)&this->field_0x18 == *(longlong *)&param_1->field_0x18) &&
-     (*(longlong *)&this->field_0x10 == *(longlong *)&param_1->field_0x10)) {
+  if ((*(longlong *)&this->field_0x18 == *(longlong *)&rhs->field_0x18) &&
+     (*(longlong *)&this->field_0x10 == *(longlong *)&rhs->field_0x10)) {
     cVar3 = (**(code **)(*(longlong *)&this->m_resourceOwner + 0x28))
-                      (&this->m_resourceOwner,&param_1->m_resourceOwner);
+                      (&this->m_resourceOwner,&rhs->m_resourceOwner);
     if (cVar3 != '\0') {
       pcVar5 = &this->field_0x28;
       lVar2 = 0x28 - (longlong)pcVar5;
       do {
         cVar3 = *pcVar5;
-        cVar1 = pcVar5[(longlong)param_1 + lVar2];
+        cVar1 = pcVar5[(longlong)rhs + lVar2];
         if (cVar3 != cVar1) break;
         pcVar5 = pcVar5 + 1;
       } while (cVar1 != '\0');
       if (cVar3 == cVar1) {
-        if ((**(longlong **)&this->field_0x20 == **(longlong **)&param_1->field_0x20) &&
-           ((*(longlong **)&this->field_0x20)[1] == (*(longlong **)&param_1->field_0x20)[1])) {
-          iVar4 = memcmp(&this->field_0x88,&param_1->field_0x88,0x20);
+        if ((**(longlong **)&this->field_0x20 == **(longlong **)&rhs->field_0x20) &&
+           ((*(longlong **)&this->field_0x20)[1] == (*(longlong **)&rhs->field_0x20)[1])) {
+          iVar4 = memcmp(&this->field_0x88,&rhs->field_0x88,0x20);
           if ((iVar4 == 0) &&
-             (((*(int *)&this->field_0xc0 == *(int *)&param_1->field_0xc0 &&
-               (*(int *)&this->field_0xc4 == *(int *)&param_1->field_0xc4)) &&
-              (*(uint *)&this->field_0x70 == *(uint *)&param_1->field_0x70)))) {
-            iVar4 = memcmp(*(void **)&this->field_0x68,*(void **)&param_1->field_0x68,
+             (((*(int *)&this->field_0xc0 == *(int *)&rhs->field_0xc0 &&
+               (*(int *)&this->field_0xc4 == *(int *)&rhs->field_0xc4)) &&
+              (*(uint *)&this->field_0x70 == *(uint *)&rhs->field_0x70)))) {
+            iVar4 = memcmp(*(void **)&this->field_0x68,*(void **)&rhs->field_0x68,
                            (ulonglong)*(uint *)&this->field_0x70);
             if (iVar4 == 0) {
               return true;
@@ -584,33 +587,33 @@ bdString __thiscall bdMessageEnvelope::toString(bdMessageEnvelope *this)
 // 1435677F0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:181)
 
 bool __thiscall
-bdMessageEnvelope::serialize(bdMessageEnvelope *this,bdStructBufferSerializer *param_1)
+bdMessageEnvelope::serialize(bdMessageEnvelope *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeBlob(param_1,2,*(void **)&this->field_0x20,0x10);
+  bVar1 = bdStructBufferSerializer::writeBlob(serializer,2,*(void **)&this->field_0x20,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,*(ulong64 *)&this->field_0x18);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,*(ulong64 *)&this->field_0x18);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,8,*(ulong64 *)&this->field_0x10);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,8,*(ulong64 *)&this->field_0x10);
       if (bVar1) {
         bVar1 = bdStructBufferSerializer::writeObject
-                          (param_1,0xb,(bdStructBufferSerializable *)&this->m_resourceOwner);
+                          (serializer,0xb,(bdStructBufferSerializable *)&this->m_resourceOwner);
         if (bVar1) {
           bVar1 = bdStructBufferSerializer::writeObject
-                            (param_1,0xc,(bdStructBufferSerializable *)&this->field_0x78);
+                            (serializer,0xc,(bdStructBufferSerializable *)&this->field_0x78);
           if (bVar1) {
-            bVar1 = bdStructBufferSerializer::writeString(param_1,0xd,&this->field_0x28,0x40);
+            bVar1 = bdStructBufferSerializer::writeString(serializer,0xd,&this->field_0x28,0x40);
             if (bVar1) {
               bVar1 = bdStructBufferSerializer::writeUInt64
-                                (param_1,0xe,(longlong)*(int *)&this->field_0xc0);
+                                (serializer,0xe,(longlong)*(int *)&this->field_0xc0);
               if (bVar1) {
                 bVar1 = bdStructBufferSerializer::writeUInt64
-                                  (param_1,0xf,(longlong)*(int *)&this->field_0xc4);
+                                  (serializer,0xf,(longlong)*(int *)&this->field_0xc4);
                 if (bVar1) {
                   bVar1 = bdStructBufferSerializer::writeBlob
-                                    (param_1,100,*(void **)&this->field_0x68,
+                                    (serializer,100,*(void **)&this->field_0x68,
                                      *(uint *)&this->field_0x70);
                   if (bVar1) {
                     return true;
@@ -652,9 +655,10 @@ bdMessageEnvelopeV2 * __thiscall bdMessageEnvelopeV2::bdMessageEnvelopeV2(bdMess
 
 bdMessageEnvelopeV2 * __thiscall
 bdMessageEnvelopeV2::bdMessageEnvelopeV2
-          (bdMessageEnvelopeV2 *this,ulong64 param_1,bdDataChannelUserInfoV2 *param_2,
-          ulong64 param_3,uchar *param_4,char *param_5,schar *param_6,uint param_7,uchar *param_8,
-          uint param_9,bdMsgSerializationType param_10,bdMsgCompressionType param_11)
+          (bdMessageEnvelopeV2 *this,ulong64 titleId,bdDataChannelUserInfoV2 *userInfo,
+          ulong64 createTime,uchar *msgEnvelopeId,char *msgName,schar *msgSchemaGuid,
+          uint msgSchemaGuidSize,uchar *msgData,uint msgDataSize,
+          bdMsgSerializationType msgSerializationType,bdMsgCompressionType msgCompressionType)
 
 {
   int in_stack_00000068;
@@ -665,12 +669,12 @@ bdMessageEnvelopeV2::bdMessageEnvelopeV2
     *(undefined4 *)&this->field_0x110 = 0;
   }
   bdMessageEnvelopeBase::bdMessageEnvelopeBase
-            ((bdMessageEnvelopeBase *)this,param_1,param_3,param_4,param_5,param_6,param_7,param_8,
-             param_9,param_10,param_11);
+            ((bdMessageEnvelopeBase *)this,titleId,createTime,msgEnvelopeId,msgName,msgSchemaGuid,
+             msgSchemaGuidSize,msgData,msgDataSize,msgSerializationType,msgCompressionType);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  bdDataChannelUserInfoV2::bdDataChannelUserInfoV2(&this->m_resourceOwner,param_2);
+  bdDataChannelUserInfoV2::bdDataChannelUserInfoV2(&this->m_resourceOwner,userInfo);
   return this;
 }
 
@@ -686,8 +690,7 @@ uint __cdecl bdMessageEnvelopeV2::getMaxBaseByteSize(void)
 
 // 1435672C0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:256)
 
-bool __thiscall
-bdMessageEnvelopeV2::operator==(bdMessageEnvelopeV2 *this,bdMessageEnvelopeV2 *param_1)
+bool __thiscall bdMessageEnvelopeV2::operator==(bdMessageEnvelopeV2 *this,bdMessageEnvelopeV2 *rhs)
 
 {
   char cVar1;
@@ -696,28 +699,28 @@ bdMessageEnvelopeV2::operator==(bdMessageEnvelopeV2 *this,bdMessageEnvelopeV2 *p
   int iVar4;
   char *pcVar5;
   
-  if ((*(longlong *)&this->field_0x18 == *(longlong *)&param_1->field_0x18) &&
-     (*(longlong *)&this->field_0x10 == *(longlong *)&param_1->field_0x10)) {
+  if ((*(longlong *)&this->field_0x18 == *(longlong *)&rhs->field_0x18) &&
+     (*(longlong *)&this->field_0x10 == *(longlong *)&rhs->field_0x10)) {
     cVar3 = (**(code **)(*(longlong *)&this->m_resourceOwner + 0x28))
-                      (&this->m_resourceOwner,&param_1->m_resourceOwner);
+                      (&this->m_resourceOwner,&rhs->m_resourceOwner);
     if (cVar3 != '\0') {
       pcVar5 = &this->field_0x28;
       lVar2 = 0x28 - (longlong)pcVar5;
       do {
         cVar3 = *pcVar5;
-        cVar1 = pcVar5[(longlong)param_1 + lVar2];
+        cVar1 = pcVar5[(longlong)rhs + lVar2];
         if (cVar3 != cVar1) break;
         pcVar5 = pcVar5 + 1;
       } while (cVar1 != '\0');
       if (cVar3 == cVar1) {
-        if ((**(longlong **)&this->field_0x20 == **(longlong **)&param_1->field_0x20) &&
-           ((*(longlong **)&this->field_0x20)[1] == (*(longlong **)&param_1->field_0x20)[1])) {
-          iVar4 = memcmp(&this->field_0x88,&param_1->field_0x88,0x20);
+        if ((**(longlong **)&this->field_0x20 == **(longlong **)&rhs->field_0x20) &&
+           ((*(longlong **)&this->field_0x20)[1] == (*(longlong **)&rhs->field_0x20)[1])) {
+          iVar4 = memcmp(&this->field_0x88,&rhs->field_0x88,0x20);
           if ((iVar4 == 0) &&
-             (((*(int *)&this->field_0xc0 == *(int *)&param_1->field_0xc0 &&
-               (*(int *)&this->field_0xc4 == *(int *)&param_1->field_0xc4)) &&
-              (*(uint *)&this->field_0x70 == *(uint *)&param_1->field_0x70)))) {
-            iVar4 = memcmp(*(void **)&this->field_0x68,*(void **)&param_1->field_0x68,
+             (((*(int *)&this->field_0xc0 == *(int *)&rhs->field_0xc0 &&
+               (*(int *)&this->field_0xc4 == *(int *)&rhs->field_0xc4)) &&
+              (*(uint *)&this->field_0x70 == *(uint *)&rhs->field_0x70)))) {
+            iVar4 = memcmp(*(void **)&this->field_0x68,*(void **)&rhs->field_0x68,
                            (ulonglong)*(uint *)&this->field_0x70);
             if (iVar4 == 0) {
               return true;
@@ -758,33 +761,33 @@ bdString __thiscall bdMessageEnvelopeV2::toString(bdMessageEnvelopeV2 *this)
 // 143567940  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdmessageenvelope.cpp:286)
 
 bool __thiscall
-bdMessageEnvelopeV2::serialize(bdMessageEnvelopeV2 *this,bdStructBufferSerializer *param_1)
+bdMessageEnvelopeV2::serialize(bdMessageEnvelopeV2 *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeBlob(param_1,2,*(void **)&this->field_0x20,0x10);
+  bVar1 = bdStructBufferSerializer::writeBlob(serializer,2,*(void **)&this->field_0x20,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,*(ulong64 *)&this->field_0x18);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,*(ulong64 *)&this->field_0x18);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,8,*(ulong64 *)&this->field_0x10);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,8,*(ulong64 *)&this->field_0x10);
       if (bVar1) {
         bVar1 = bdStructBufferSerializer::writeObject
-                          (param_1,0xb,(bdStructBufferSerializable *)&this->m_resourceOwner);
+                          (serializer,0xb,(bdStructBufferSerializable *)&this->m_resourceOwner);
         if (bVar1) {
           bVar1 = bdStructBufferSerializer::writeObject
-                            (param_1,0xc,(bdStructBufferSerializable *)&this->field_0x78);
+                            (serializer,0xc,(bdStructBufferSerializable *)&this->field_0x78);
           if (bVar1) {
-            bVar1 = bdStructBufferSerializer::writeString(param_1,0xd,&this->field_0x28,0x40);
+            bVar1 = bdStructBufferSerializer::writeString(serializer,0xd,&this->field_0x28,0x40);
             if (bVar1) {
               bVar1 = bdStructBufferSerializer::writeUInt64
-                                (param_1,0xe,(longlong)*(int *)&this->field_0xc0);
+                                (serializer,0xe,(longlong)*(int *)&this->field_0xc0);
               if (bVar1) {
                 bVar1 = bdStructBufferSerializer::writeUInt64
-                                  (param_1,0xf,(longlong)*(int *)&this->field_0xc4);
+                                  (serializer,0xf,(longlong)*(int *)&this->field_0xc4);
                 if (bVar1) {
                   bVar1 = bdStructBufferSerializer::writeBlob
-                                    (param_1,100,*(void **)&this->field_0x68,
+                                    (serializer,100,*(void **)&this->field_0x68,
                                      *(uint *)&this->field_0x70);
                   if (bVar1) {
                     return true;

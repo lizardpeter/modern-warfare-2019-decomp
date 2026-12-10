@@ -4,8 +4,8 @@
 
 hkSkinBinding * __thiscall
 hkSkinBinding::hkSkinBinding
-          (hkSkinBinding *this,hkMeshShape *param_1,hkMatrix4Impl<float> *param_2,
-          hkStringPtr *param_3,int param_4)
+          (hkSkinBinding *this,hkMeshShape *skinnedMesh,
+          hkMatrix4Impl<float> *worldFromBoneTransforms,hkStringPtr *boneNames,int numBones)
 
 {
   undefined8 *puVar1;
@@ -26,9 +26,9 @@ hkSkinBinding::hkSkinBinding
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  (this->m_skin).m_ptr = param_1;
-  if (param_1 != (hkMeshShape *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_skin).m_ptr = skinnedMesh;
+  if (skinnedMesh != (hkMeshShape *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)skinnedMesh);
   }
   *(undefined8 *)&this->m_worldFromBoneTransforms = 0;
   *(undefined4 *)&(this->m_worldFromBoneTransforms).field_0x8 = 0;
@@ -38,9 +38,9 @@ hkSkinBinding::hkSkinBinding
   *(undefined4 *)&(this->m_boneNames).field_0xc = 0x80000000;
   phVar6 = hkMemHeapAllocator();
   iVar8 = *(int *)&(this->m_worldFromBoneTransforms).field_0x8;
-  uVar12 = (ulonglong)(uint)param_4;
+  uVar12 = (ulonglong)(uint)numBones;
   uVar5 = *(uint *)&(this->m_worldFromBoneTransforms).field_0xc & 0x3fffffff;
-  uVar11 = iVar8 + param_4;
+  uVar11 = iVar8 + numBones;
   if ((int)uVar5 < (int)uVar11) {
     uVar5 = uVar5 * 2;
     if (0x3ffffffe < uVar5) {
@@ -54,11 +54,12 @@ hkSkinBinding::hkSkinBinding
     iVar8 = *(int *)&(this->m_worldFromBoneTransforms).field_0x8;
   }
   lVar10 = (longlong)iVar8 * 0x40 + *(longlong *)&this->m_worldFromBoneTransforms;
-  lVar9 = (longlong)param_4;
-  if (0 < param_4) {
+  lVar9 = (longlong)numBones;
+  if (0 < numBones) {
     puVar7 = (undefined8 *)(lVar10 + 0x10);
     do {
-      puVar1 = (undefined8 *)((longlong)param_2 + (-0x10 - lVar10) + (longlong)puVar7);
+      puVar1 = (undefined8 *)
+               ((longlong)worldFromBoneTransforms + (-0x10 - lVar10) + (longlong)puVar7);
       uVar2 = puVar1[1];
       uVar3 = puVar1[2];
       uVar4 = puVar1[3];
@@ -66,7 +67,8 @@ hkSkinBinding::hkSkinBinding
       puVar7[-1] = uVar2;
       *puVar7 = uVar3;
       puVar7[1] = uVar4;
-      puVar1 = (undefined8 *)((longlong)param_2 + (0x10 - lVar10) + (longlong)puVar7);
+      puVar1 = (undefined8 *)
+               ((longlong)worldFromBoneTransforms + (0x10 - lVar10) + (longlong)puVar7);
       uVar2 = puVar1[1];
       uVar3 = puVar1[2];
       uVar4 = puVar1[3];
@@ -82,7 +84,7 @@ hkSkinBinding::hkSkinBinding
   phVar6 = hkMemHeapAllocator();
   iVar8 = *(int *)&(this->m_boneNames).field_0x8;
   uVar5 = *(uint *)&(this->m_boneNames).field_0xc & 0x3fffffff;
-  uVar11 = iVar8 + param_4;
+  uVar11 = iVar8 + numBones;
   if ((int)uVar5 < (int)uVar11) {
     uVar5 = uVar5 * 2;
     if (0x3ffffffe < uVar5) {
@@ -96,8 +98,8 @@ hkSkinBinding::hkSkinBinding
     iVar8 = *(int *)&(this->m_boneNames).field_0x8;
   }
   this_00 = (hkStringPtr *)(*(longlong *)&this->m_boneNames + (longlong)iVar8 * 8);
-  if (0 < param_4) {
-    lVar9 = (longlong)param_3 - (longlong)this_00;
+  if (0 < numBones) {
+    lVar9 = (longlong)boneNames - (longlong)this_00;
     do {
       if (this_00 != (hkStringPtr *)0x0) {
         hkStringPtr::hkStringPtr(this_00,(hkStringPtr *)(lVar9 + (longlong)this_00));
@@ -128,7 +130,8 @@ int __thiscall hkSkinBinding::getNumSections(hkSkinBinding *this)
 // 142DF5A70  lockSection  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinbinding.cpp:35)
 
 void __thiscall
-hkSkinBinding::lockSection(hkSkinBinding *this,int param_1,uchar param_2,hkMeshSection *param_3)
+hkSkinBinding::lockSection
+          (hkSkinBinding *this,int sectionIndex,uchar accessFlags,hkMeshSection *sectionOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142df5a77. Too many branches */
@@ -140,7 +143,7 @@ hkSkinBinding::lockSection(hkSkinBinding *this,int param_1,uchar param_2,hkMeshS
 
 // 142DF5A90  unlockSection  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinbinding.cpp:44)
 
-void __thiscall hkSkinBinding::unlockSection(hkSkinBinding *this,hkMeshSection *param_1)
+void __thiscall hkSkinBinding::unlockSection(hkSkinBinding *this,hkMeshSection *section)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142df5a97. Too many branches */
@@ -166,7 +169,7 @@ char * __thiscall hkSkinBinding::getName(hkSkinBinding *this)
 
 // 142DF5A80  setName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinbinding.cpp:60)
 
-void __thiscall hkSkinBinding::setName(hkSkinBinding *this,char *param_1)
+void __thiscall hkSkinBinding::setName(hkSkinBinding *this,char *n)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142df5a87. Too many branches */
@@ -178,27 +181,27 @@ void __thiscall hkSkinBinding::setName(hkSkinBinding *this,char *param_1)
 
 // 142DF59C0  findBone  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinbinding.cpp:68)
 
-int __thiscall hkSkinBinding::findBone(hkSkinBinding *this,char *param_1)
+int __thiscall hkSkinBinding::findBone(hkSkinBinding *this,char *name)
 
 {
   int iVar1;
-  char *pcVar2;
-  longlong lVar3;
-  int iVar4;
+  char *a;
+  longlong lVar2;
+  int iVar3;
   
-  iVar4 = *(int *)&(this->m_boneNames).field_0x8 + -1;
-  lVar3 = (longlong)iVar4;
-  if (-1 < iVar4) {
+  iVar3 = *(int *)&(this->m_boneNames).field_0x8 + -1;
+  lVar2 = (longlong)iVar3;
+  if (-1 < iVar3) {
     do {
-      pcVar2 = (char *)(*(ulonglong *)(*(longlong *)&this->m_boneNames + lVar3 * 8) &
-                       0xfffffffffffffffe);
-      if (((pcVar2 != (char *)0x0) && (param_1 != (char *)0x0)) &&
-         (iVar1 = hkString::strCmp(pcVar2,param_1), iVar1 == 0)) {
-        return iVar4;
+      a = (char *)(*(ulonglong *)(*(longlong *)&this->m_boneNames + lVar2 * 8) & 0xfffffffffffffffe)
+      ;
+      if (((a != (char *)0x0) && (name != (char *)0x0)) &&
+         (iVar1 = hkString::strCmp(a,name), iVar1 == 0)) {
+        return iVar3;
       }
-      iVar4 = iVar4 + -1;
-      lVar3 = lVar3 + -1;
-    } while (-1 < lVar3);
+      iVar3 = iVar3 + -1;
+      lVar2 = lVar2 + -1;
+    } while (-1 < lVar2);
   }
   return -1;
 }

@@ -2,15 +2,15 @@
 
 // 143886440  indyfs_path_to_unix  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_path.cpp:11)
 
-char * __cdecl indyfs_path_to_unix(char *param_1)
+char * __cdecl indyfs_path_to_unix(char *buffer)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  cVar2 = *param_1;
-  pcVar3 = param_1;
+  cVar2 = *buffer;
+  pcVar3 = buffer;
   while (cVar2 != '\0') {
     if (cVar2 == '\\') {
       *pcVar3 = '/';
@@ -19,21 +19,21 @@ char * __cdecl indyfs_path_to_unix(char *param_1)
     pcVar3 = pcVar3 + 1;
     cVar2 = *pcVar1;
   }
-  return param_1;
+  return buffer;
 }
 
 
 // 143886480  indyfs_path_to_win  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_path.cpp:21)
 
-char * __cdecl indyfs_path_to_win(char *param_1)
+char * __cdecl indyfs_path_to_win(char *buffer)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  cVar2 = *param_1;
-  pcVar3 = param_1;
+  cVar2 = *buffer;
+  pcVar3 = buffer;
   while (cVar2 != '\0') {
     if (cVar2 == '/') {
       *pcVar3 = '\\';
@@ -42,36 +42,36 @@ char * __cdecl indyfs_path_to_win(char *param_1)
     pcVar3 = pcVar3 + 1;
     cVar2 = *pcVar1;
   }
-  return param_1;
+  return buffer;
 }
 
 
 // 143886020  indyfs_path_cwd  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_path.cpp:41)
 
-char * __cdecl indyfs_path_cwd(char *param_1,ulong64 param_2)
+char * __cdecl indyfs_path_cwd(char *buffer,ulong64 len)
 
 {
   DWORD DVar1;
   
-  DVar1 = GetCurrentDirectoryA((DWORD)param_2,param_1);
+  DVar1 = GetCurrentDirectoryA((DWORD)len,buffer);
   if (DVar1 == 0) {
-    param_1 = (char *)0x0;
+    buffer = (char *)0x0;
   }
-  return param_1;
+  return buffer;
 }
 
 
 // 143886060  indyfs_path_is_absolute  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_path.cpp:82)
 
-bool __cdecl indyfs_path_is_absolute(char *param_1)
+bool __cdecl indyfs_path_is_absolute(char *path)
 
 {
   char cVar1;
   
-  cVar1 = *param_1;
+  cVar1 = *path;
   if (((cVar1 != '/') && (cVar1 != '\\')) &&
-     ((((0x19 < (byte)(cVar1 + 0xbfU) && (0x19 < (byte)(cVar1 + 0x9fU))) || (param_1[1] != ':')) ||
-      ((param_1[2] != '/' && (param_1[2] != '\\')))))) {
+     ((((0x19 < (byte)(cVar1 + 0xbfU) && (0x19 < (byte)(cVar1 + 0x9fU))) || (path[1] != ':')) ||
+      ((path[2] != '/' && (path[2] != '\\')))))) {
     return false;
   }
   return true;
@@ -83,7 +83,7 @@ bool __cdecl indyfs_path_is_absolute(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl indyfs_path_canonical(char *param_1,char *param_2)
+char * __cdecl indyfs_path_canonical(char *path,char *resolved)
 
 {
   char cVar1;
@@ -95,30 +95,30 @@ char * __cdecl indyfs_path_canonical(char *param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  cVar1 = *param_1;
+  cVar1 = *path;
   if (((cVar1 != '/') && (cVar1 != '\\')) &&
-     ((((0x19 < (byte)(cVar1 + 0xbfU) && (0x19 < (byte)(cVar1 + 0x9fU))) || (param_1[1] != ':')) ||
-      ((param_1[2] != '/' && (param_1[2] != '\\')))))) {
+     ((((0x19 < (byte)(cVar1 + 0xbfU) && (0x19 < (byte)(cVar1 + 0x9fU))) || (path[1] != ':')) ||
+      ((path[2] != '/' && (path[2] != '\\')))))) {
     DVar2 = GetCurrentDirectoryA(0x104,local_128);
     if (DVar2 == 0) {
       indyfs_log_message(Error,"indyfs_path_canonical - Failed to get CWD");
       return (char *)0x0;
     }
     uVar3 = indyfs_strlcat(local_128,"/",0x104);
-    if ((0x103 < uVar3) || (uVar3 = indyfs_strlcat(local_128,param_1,0x104), 0x103 < uVar3)) {
+    if ((0x103 < uVar3) || (uVar3 = indyfs_strlcat(local_128,path,0x104), 0x103 < uVar3)) {
       indyfs_log_message(Error,"indyfs_path_canonical - Input path plus cwd is too long - %s");
       return (char *)0x0;
     }
-    param_1 = local_128;
+    path = local_128;
   }
-  pcVar4 = indyfs_path_clean(param_1,param_2);
+  pcVar4 = indyfs_path_clean(path,resolved);
   return pcVar4;
 }
 
 
 // 1438864C0  indyfs_path_volumename_len  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_path.cpp:177)
 
-ulong64 __cdecl indyfs_path_volumename_len(char *param_1)
+ulong64 __cdecl indyfs_path_volumename_len(char *path)
 
 {
   char cVar1;
@@ -131,18 +131,18 @@ ulong64 __cdecl indyfs_path_volumename_len(char *param_1)
   do {
     uVar5 = uVar4;
     uVar4 = uVar5 + 1;
-  } while (param_1[uVar4] != '\0');
+  } while (path[uVar4] != '\0');
   if (1 < uVar4) {
-    cVar1 = param_1[1];
-    cVar2 = *param_1;
+    cVar1 = path[1];
+    cVar2 = *path;
     if ((cVar1 == ':') && (((byte)(cVar2 + 0x9fU) < 0x1a || ((byte)(cVar2 + 0xbfU) < 0x1a)))) {
       return 2;
     }
     if ((((4 < uVar4) && ((cVar2 == '/' || (cVar2 == '\\')))) && ((cVar1 == '/' || (cVar1 == '\\')))
-        ) && (((cVar1 = param_1[2], cVar1 != '/' && (cVar1 != '\\')) && (cVar1 != '.')))) {
+        ) && (((cVar1 = path[2], cVar1 != '/' && (cVar1 != '\\')) && (cVar1 != '.')))) {
       for (uVar3 = 3; uVar3 < uVar5; uVar3 = uVar3 + 1) {
-        if ((param_1[uVar3] == '/') || (param_1[uVar3] == '\\')) {
-          cVar1 = param_1[uVar3 + 1];
+        if ((path[uVar3] == '/') || (path[uVar3] == '\\')) {
+          cVar1 = path[uVar3 + 1];
           uVar3 = uVar3 + 1;
           if (cVar1 == '/') {
             return 0;
@@ -155,10 +155,10 @@ ulong64 __cdecl indyfs_path_volumename_len(char *param_1)
           }
           if (uVar3 < uVar4) {
             while( true ) {
-              if (param_1[uVar3] == '/') {
+              if (path[uVar3] == '/') {
                 return uVar3;
               }
-              if (param_1[uVar3] == '\\') break;
+              if (path[uVar3] == '\\') break;
               uVar3 = uVar3 + 1;
               if (uVar4 <= uVar3) {
                 return uVar3;
@@ -183,7 +183,7 @@ ulong64 __cdecl indyfs_path_volumename_len(char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-char * __cdecl indyfs_path_clean(char *param_1,char *param_2)
+char * __cdecl indyfs_path_clean(char *path,char *resolved)
 
 {
   undefined1 auVar1 [16];
@@ -211,13 +211,13 @@ char * __cdecl indyfs_path_clean(char *param_1,char *param_2)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_188;
-  uVar8 = indyfs_path_volumename_len(param_1);
-  pcVar13 = param_1 + uVar8;
-  cVar7 = param_1[uVar8];
+  uVar8 = indyfs_path_volumename_len(path);
+  pcVar13 = path + uVar8;
+  cVar7 = path[uVar8];
   if (cVar7 == '\0') {
     lVar17 = 0x103;
-    pcVar13 = param_1;
-    pcVar15 = param_2;
+    pcVar13 = path;
+    pcVar15 = resolved;
     do {
       cVar7 = *pcVar13;
       if (*pcVar13 == '\\') {
@@ -238,15 +238,15 @@ char * __cdecl indyfs_path_clean(char *param_1,char *param_2)
       pcVar13 = pcVar13 + 1;
     } while (cVar7 != '\0');
 LAB_143885c50:
-    uVar14 = (longlong)pcVar13 - (longlong)param_1;
+    uVar14 = (longlong)pcVar13 - (longlong)path;
     if (uVar14 < 0x104) {
-      if ((1 < uVar8) && (param_1[1] != ':')) {
-        return param_2;
+      if ((1 < uVar8) && (path[1] != ':')) {
+        return resolved;
       }
       if (uVar14 + 1 < 0x104) {
-        (param_2 + uVar14)[0] = '.';
-        (param_2 + uVar14)[1] = '\0';
-        return param_2;
+        (resolved + uVar14)[0] = '.';
+        (resolved + uVar14)[1] = '\0';
+        return resolved;
       }
     }
   }
@@ -334,16 +334,16 @@ LAB_143885deb:
       if (_Size + uVar8 < 0x104) {
         uVar14 = 0;
         if (uVar8 != 0) {
-          if ((0xf < uVar8) &&
-             ((param_1 + (uVar8 - 1) < param_2 || (param_2 + (uVar8 - 1) < param_1)))) {
-            pauVar12 = (undefined1 (*) [16])param_2;
+          if ((0xf < uVar8) && ((path + (uVar8 - 1) < resolved || (resolved + (uVar8 - 1) < path))))
+          {
+            pauVar12 = (undefined1 (*) [16])resolved;
             do {
               auVar4 = vpcmpeqb_avx(auVar6,*(undefined1 (*) [16])
-                                            (((longlong)param_1 - (longlong)param_2) +
+                                            (((longlong)path - (longlong)resolved) +
                                             (longlong)pauVar12));
               auVar2 = vpandn_avx(auVar4,*pauVar12);
               auVar3 = vpandn_avx(auVar4,*(undefined1 (*) [16])
-                                          (((longlong)param_1 - (longlong)param_2) +
+                                          (((longlong)path - (longlong)resolved) +
                                           (longlong)pauVar12));
               auVar1 = vpand_avx(auVar5,auVar4);
               auVar1 = vpor_avx(auVar1,auVar2);
@@ -355,16 +355,16 @@ LAB_143885deb:
             } while (uVar14 < (uVar8 & 0xfffffffffffffff0));
           }
           for (; uVar14 < uVar8; uVar14 = uVar14 + 1) {
-            cVar7 = param_1[uVar14];
+            cVar7 = path[uVar14];
             if (cVar7 == '\\') {
               cVar7 = '/';
             }
-            param_2[uVar14] = cVar7;
+            resolved[uVar14] = cVar7;
           }
         }
-        memcpy(param_2 + uVar8,local_168,_Size);
-        param_2[uVar8 + _Size] = '\0';
-        return param_2;
+        memcpy(resolved + uVar8,local_168,_Size);
+        resolved[uVar8 + _Size] = '\0';
+        return resolved;
       }
     }
   }
@@ -382,7 +382,7 @@ LAB_143885deb:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl indyfs_path_parent(char *param_1,char *param_2)
+char * __cdecl indyfs_path_parent(char *path,char *parent)
 
 {
   ulonglong _Size;
@@ -407,17 +407,17 @@ char * __cdecl indyfs_path_parent(char *param_1,char *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_288;
-  uVar7 = indyfs_path_volumename_len(param_1);
+  uVar7 = indyfs_path_volumename_len(path);
   lVar11 = -1;
   do {
     lVar8 = lVar11;
     lVar11 = lVar8 + 1;
-  } while (param_1[lVar8 + 1] != '\0');
-  for (; (((longlong)uVar7 <= lVar8 && (param_1[lVar8] != '/')) && (param_1[lVar8] != '\\'));
+  } while (path[lVar8 + 1] != '\0');
+  for (; (((longlong)uVar7 <= lVar8 && (path[lVar8] != '/')) && (path[lVar8] != '\\'));
       lVar8 = lVar8 + -1) {
   }
   _Size = (lVar8 - uVar7) + 1;
-  memcpy(&local_158,param_1 + uVar7,_Size);
+  memcpy(&local_158,path + uVar7,_Size);
   if (_Size < 0x104) {
     auStack_157[lVar8 - uVar7] = 0;
     pcVar9 = indyfs_path_clean(&local_158,&local_268);
@@ -425,24 +425,22 @@ char * __cdecl indyfs_path_parent(char *param_1,char *param_2)
     auVar5 = __xmm_2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f._0_16_;
     if (pcVar9 == (char *)0x0) {
       indyfs_log_message(Error,"indyfs_path_parent - Failed to clean parent of path - %s");
-      param_2 = (char *)0x0;
+      parent = (char *)0x0;
     }
     else {
       uVar13 = (uint)((longlong)uVar7 >> 0x3f);
       if (((local_268 == '.') && (local_267 == '\0')) && (2 < (longlong)uVar7)) {
         lVar11 = 0;
-        if ((0xf < uVar7) &&
-           ((param_1 + (uVar7 - 1) < param_2 || (param_2 + (uVar7 - 1) < param_1)))) {
+        if ((0xf < uVar7) && ((path + (uVar7 - 1) < parent || (parent + (uVar7 - 1) < path)))) {
           uVar13 = uVar13 & 0xf;
-          pauVar10 = (undefined1 (*) [16])param_2;
+          pauVar10 = (undefined1 (*) [16])parent;
           do {
             auVar4 = vpcmpeqb_avx(auVar6,*(undefined1 (*) [16])
-                                          (((longlong)param_1 - (longlong)param_2) +
-                                          (longlong)pauVar10));
+                                          (((longlong)path - (longlong)parent) + (longlong)pauVar10)
+                                 );
             auVar2 = vpandn_avx(auVar4,*pauVar10);
             auVar3 = vpandn_avx(auVar4,*(undefined1 (*) [16])
-                                        (((longlong)param_1 - (longlong)param_2) +
-                                        (longlong)pauVar10));
+                                        (((longlong)path - (longlong)parent) + (longlong)pauVar10));
             auVar1 = vpand_avx(auVar4,auVar5);
             auVar1 = vpor_avx(auVar1,auVar2);
             auVar1 = vpand_avx(auVar1,auVar4);
@@ -455,31 +453,30 @@ char * __cdecl indyfs_path_parent(char *param_1,char *param_2)
         }
         if (lVar11 < (longlong)uVar7) {
           do {
-            cVar12 = param_1[lVar11];
-            if (param_1[lVar11] == '\\') {
+            cVar12 = path[lVar11];
+            if (path[lVar11] == '\\') {
               cVar12 = '/';
             }
-            param_2[lVar11] = cVar12;
+            parent[lVar11] = cVar12;
             lVar11 = lVar11 + 1;
           } while (lVar11 < (longlong)uVar7);
         }
-        param_2[uVar7] = '\0';
+        parent[uVar7] = '\0';
       }
       else {
         lVar11 = 0;
         if (0 < (longlong)uVar7) {
-          if ((0xf < uVar7) &&
-             ((param_1 + (uVar7 - 1) < param_2 || (param_2 + (uVar7 - 1) < param_1)))) {
+          if ((0xf < uVar7) && ((path + (uVar7 - 1) < parent || (parent + (uVar7 - 1) < path)))) {
             uVar13 = uVar13 & 0xf;
-            pauVar10 = (undefined1 (*) [16])param_2;
+            pauVar10 = (undefined1 (*) [16])parent;
             do {
               auVar4 = vpcmpeqb_avx(auVar6,*(undefined1 (*) [16])
                                             ((longlong)pauVar10 +
-                                            ((longlong)param_1 - (longlong)param_2)));
+                                            ((longlong)path - (longlong)parent)));
               auVar2 = vpandn_avx(auVar4,*pauVar10);
               auVar3 = vpandn_avx(auVar4,*(undefined1 (*) [16])
-                                          ((longlong)pauVar10 +
-                                          ((longlong)param_1 - (longlong)param_2)));
+                                          ((longlong)pauVar10 + ((longlong)path - (longlong)parent))
+                                 );
               auVar1 = vpand_avx(auVar4,auVar5);
               auVar1 = vpor_avx(auVar2,auVar1);
               auVar1 = vpand_avx(auVar1,auVar4);
@@ -493,23 +490,23 @@ char * __cdecl indyfs_path_parent(char *param_1,char *param_2)
           }
           if (lVar11 < (longlong)uVar7) {
             do {
-              cVar12 = param_1[lVar11];
-              if (param_1[lVar11] == '\\') {
+              cVar12 = path[lVar11];
+              if (path[lVar11] == '\\') {
                 cVar12 = '/';
               }
-              param_2[lVar11] = cVar12;
+              parent[lVar11] = cVar12;
               lVar11 = lVar11 + 1;
             } while (lVar11 < (longlong)uVar7);
           }
         }
-        uVar7 = indyfs_strlcpy(param_2 + uVar7,&local_268,0x104);
+        uVar7 = indyfs_strlcpy(parent + uVar7,&local_268,0x104);
         if (0x103 < uVar7) {
           indyfs_log_message(Error,"indyfs_path_parent - Input path is too long - %s");
-          param_2 = (char *)0x0;
+          parent = (char *)0x0;
         }
       }
     }
-    return param_2;
+    return parent;
   }
                     /* WARNING: Subroutine does not return */
   __report_rangecheckfailure();

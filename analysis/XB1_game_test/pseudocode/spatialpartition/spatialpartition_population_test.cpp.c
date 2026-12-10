@@ -8,8 +8,8 @@
 void __cdecl
 SpartialPartition_Population_Test::
 TestPartitionIterator<SpatialPartition_Population_Tree_AABBPartitionIterator>
-          (SpatialPartition_Population_Tree_AABBPartitionIterator *param_1,uint *param_2,
-          uint param_3)
+          (SpatialPartition_Population_Tree_AABBPartitionIterator *iter,uint *expectedHits,
+          uint expectedHitCount)
 
 {
   bool bVar1;
@@ -24,7 +24,7 @@ TestPartitionIterator<SpatialPartition_Population_Tree_AABBPartitionIterator>
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
   uVar3 = 0;
   uVar4 = 0;
-  bVar1 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(param_1);
+  bVar1 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(iter);
   if (bVar1) {
     do {
       if (6 < (uint)uVar3) {
@@ -32,19 +32,19 @@ TestPartitionIterator<SpatialPartition_Population_Tree_AABBPartitionIterator>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                            ,0x40,ASSERT_TYPE_ASSERT,"(actualHitCount < TEST_PARTITION_COUNT)","%s");
       }
-      auStack_58[uVar3] = param_1->m_curPartition;
+      auStack_58[uVar3] = iter->m_curPartition;
       uVar4 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar4;
-      bVar1 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(param_1);
+      bVar1 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(iter);
     } while (bVar1);
   }
-  if (uVar4 != param_3) {
+  if (uVar4 != expectedHitCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                        ,0x43,ASSERT_TYPE_ASSERT,"( actualHitCount ) == ( expectedHitCount )",
                        "%s == %s\n\t%i, %i");
   }
-  if ((param_2 != (uint *)0x0) && (uVar5 = 0, param_3 != 0)) {
+  if ((expectedHits != (uint *)0x0) && (uVar5 = 0, expectedHitCount != 0)) {
     do {
       uVar3 = 0;
       if (uVar4 == 0) {
@@ -53,14 +53,14 @@ LAB_14170b62c:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                            ,0x51,ASSERT_TYPE_ASSERT,"( ( found ) )","( i ) = %i");
       }
-      while (auStack_58[uVar3] != *param_2) {
+      while (auStack_58[uVar3] != *expectedHits) {
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
         if (uVar4 <= uVar2) goto LAB_14170b62c;
       }
       uVar5 = uVar5 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar5 < param_3);
+      expectedHits = expectedHits + 1;
+    } while (uVar5 < expectedHitCount);
   }
   return;
 }
@@ -74,8 +74,8 @@ LAB_14170b62c:
 void __cdecl
 SpartialPartition_Population_Test::
 TestPartitionIterator<SpatialPartition_Population_Tree_FrustumPartitionIterator>
-          (SpatialPartition_Population_Tree_FrustumPartitionIterator *param_1,uint *param_2,
-          uint param_3)
+          (SpatialPartition_Population_Tree_FrustumPartitionIterator *iter,uint *expectedHits,
+          uint expectedHitCount)
 
 {
   bool bVar1;
@@ -90,7 +90,7 @@ TestPartitionIterator<SpatialPartition_Population_Tree_FrustumPartitionIterator>
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
   uVar3 = 0;
   uVar4 = 0;
-  bVar1 = SpatialPartition_Population_Tree_FrustumPartitionIterator::Advance(param_1);
+  bVar1 = SpatialPartition_Population_Tree_FrustumPartitionIterator::Advance(iter);
   if (bVar1) {
     do {
       if (6 < (uint)uVar3) {
@@ -98,19 +98,19 @@ TestPartitionIterator<SpatialPartition_Population_Tree_FrustumPartitionIterator>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                            ,0x40,ASSERT_TYPE_ASSERT,"(actualHitCount < TEST_PARTITION_COUNT)","%s");
       }
-      auStack_58[uVar3] = param_1->m_curPartition;
+      auStack_58[uVar3] = iter->m_curPartition;
       uVar4 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar4;
-      bVar1 = SpatialPartition_Population_Tree_FrustumPartitionIterator::Advance(param_1);
+      bVar1 = SpatialPartition_Population_Tree_FrustumPartitionIterator::Advance(iter);
     } while (bVar1);
   }
-  if (uVar4 != param_3) {
+  if (uVar4 != expectedHitCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                        ,0x43,ASSERT_TYPE_ASSERT,"( actualHitCount ) == ( expectedHitCount )",
                        "%s == %s\n\t%i, %i");
   }
-  if ((param_2 != (uint *)0x0) && (uVar5 = 0, param_3 != 0)) {
+  if ((expectedHits != (uint *)0x0) && (uVar5 = 0, expectedHitCount != 0)) {
     do {
       uVar3 = 0;
       if (uVar4 == 0) {
@@ -119,14 +119,14 @@ LAB_14170b7dc:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                            ,0x51,ASSERT_TYPE_ASSERT,"( ( found ) )","( i ) = %i");
       }
-      while (auStack_58[uVar3] != *param_2) {
+      while (auStack_58[uVar3] != *expectedHits) {
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
         if (uVar4 <= uVar2) goto LAB_14170b7dc;
       }
       uVar5 = uVar5 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar5 < param_3);
+      expectedHits = expectedHits + 1;
+    } while (uVar5 < expectedHitCount);
   }
   return;
 }
@@ -140,8 +140,8 @@ LAB_14170b7dc:
 void __cdecl
 SpartialPartition_Population_Test::
 TestPartitionIterator<SpatialPartition_Population_Tree_SpherePartitionIterator>
-          (SpatialPartition_Population_Tree_SpherePartitionIterator *param_1,uint *param_2,
-          uint param_3)
+          (SpatialPartition_Population_Tree_SpherePartitionIterator *iter,uint *expectedHits,
+          uint expectedHitCount)
 
 {
   bool bVar1;
@@ -156,7 +156,7 @@ TestPartitionIterator<SpatialPartition_Population_Tree_SpherePartitionIterator>
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
   uVar3 = 0;
   uVar4 = 0;
-  bVar1 = SpatialPartition_Population_Tree_SpherePartitionIterator::Advance(param_1);
+  bVar1 = SpatialPartition_Population_Tree_SpherePartitionIterator::Advance(iter);
   if (bVar1) {
     do {
       if (6 < (uint)uVar3) {
@@ -164,19 +164,19 @@ TestPartitionIterator<SpatialPartition_Population_Tree_SpherePartitionIterator>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                            ,0x40,ASSERT_TYPE_ASSERT,"(actualHitCount < TEST_PARTITION_COUNT)","%s");
       }
-      auStack_58[uVar3] = param_1->m_curPartition;
+      auStack_58[uVar3] = iter->m_curPartition;
       uVar4 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar4;
-      bVar1 = SpatialPartition_Population_Tree_SpherePartitionIterator::Advance(param_1);
+      bVar1 = SpatialPartition_Population_Tree_SpherePartitionIterator::Advance(iter);
     } while (bVar1);
   }
-  if (uVar4 != param_3) {
+  if (uVar4 != expectedHitCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                        ,0x43,ASSERT_TYPE_ASSERT,"( actualHitCount ) == ( expectedHitCount )",
                        "%s == %s\n\t%i, %i");
   }
-  if ((param_2 != (uint *)0x0) && (uVar5 = 0, param_3 != 0)) {
+  if ((expectedHits != (uint *)0x0) && (uVar5 = 0, expectedHitCount != 0)) {
     do {
       uVar3 = 0;
       if (uVar4 == 0) {
@@ -185,14 +185,14 @@ LAB_14170b98c:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                            ,0x51,ASSERT_TYPE_ASSERT,"( ( found ) )","( i ) = %i");
       }
-      while (auStack_58[uVar3] != *param_2) {
+      while (auStack_58[uVar3] != *expectedHits) {
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
         if (uVar4 <= uVar2) goto LAB_14170b98c;
       }
       uVar5 = uVar5 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar5 < param_3);
+      expectedHits = expectedHits + 1;
+    } while (uVar5 < expectedHitCount);
   }
   return;
 }
@@ -203,7 +203,7 @@ LAB_14170b98c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param_1,vec4_t *param_2)
+void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *box,vec4_t *planes)
 
 {
   vec4_t vVar1;
@@ -233,7 +233,7 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
   uVar12 = 0x3f800000;
   uVar17 = 0;
   local_58 = (vec3_t)ZEXT812(0x3f800000);
-  pvVar4 = PlaneFromPoint(&local_68,&param_1->mins,&local_58);
+  pvVar4 = PlaneFromPoint(&local_68,&box->mins,&local_58);
   uVar13 = 0x80000000;
   uVar14 = 0;
   uVar15 = 0;
@@ -248,8 +248,8 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
   local_58._0_4_ = uVar17;
   fStack_4c = vVar2.w;
   local_58._8_4_ = uVar17;
-  param_2->_s_1 = vVar2;
-  pvVar4 = PlaneFromPoint(&local_68,&param_1->mins,&local_58);
+  planes->_s_1 = vVar2;
+  pvVar4 = PlaneFromPoint(&local_68,&box->mins,&local_58);
   vVar1 = *pvVar4;
   auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
   auVar7._0_4_ = auVar3._0_4_ ^ uVar13;
@@ -261,10 +261,10 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
   local_58._0_4_ = uVar17;
   fStack_4c = vVar2.w;
   local_58.v[2] = (float)uVar12;
-  param_2[1]._s_1 = vVar2;
-  pvVar4 = PlaneFromPoint(&local_68,&param_1->mins,&local_58);
+  planes[1]._s_1 = vVar2;
+  pvVar4 = PlaneFromPoint(&local_68,&box->mins,&local_58);
   uVar12 = 0xbf800000;
-  pvVar5 = &param_1->maxs;
+  pvVar5 = &box->maxs;
   vVar1 = *pvVar4;
   auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
   auVar8._0_4_ = auVar3._0_4_ ^ uVar13;
@@ -276,7 +276,7 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
   local_58.v[0] = (float)0xbf800000;
   fStack_4c = vVar2.w;
   local_58._8_4_ = uVar17;
-  param_2[2]._s_1 = vVar2;
+  planes[2]._s_1 = vVar2;
   pvVar4 = PlaneFromPoint(&local_68,pvVar5,&local_58);
   vVar1 = *pvVar4;
   auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
@@ -289,7 +289,7 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
   local_58._0_4_ = uVar17;
   fStack_4c = vVar2.w;
   local_58._8_4_ = uVar17;
-  param_2[3]._s_1 = vVar2;
+  planes[3]._s_1 = vVar2;
   pvVar4 = PlaneFromPoint(&local_68,pvVar5,&local_58);
   vVar1 = *pvVar4;
   auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
@@ -302,7 +302,7 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
   local_58._0_4_ = uVar17;
   fStack_4c = vVar2.w;
   local_58.v[2] = (float)uVar12;
-  param_2[4]._s_1 = vVar2;
+  planes[4]._s_1 = vVar2;
   pvVar4 = PlaneFromPoint(&local_68,pvVar5,&local_58);
   vVar1 = *pvVar4;
   auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
@@ -311,7 +311,7 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
   auVar11._8_4_ = auVar3._8_4_ ^ uVar15;
   auVar11._12_4_ = auVar3._12_4_ ^ uVar16;
   vVar1.v = (float  [4])vinsertps_avx(vVar1.v,auVar11,0x30);
-  param_2[5] = vVar1;
+  planes[5] = vVar1;
   return;
 }
 
@@ -323,7 +323,7 @@ void __cdecl SpartialPartition_Population_Test::MakePlaneBox(ExtentBounds *param
 
 void __cdecl
 SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<3>
-          (SpatialPartition_Population *param_1,ExtentBounds *param_2,uint (*param_3) [3])
+          (SpatialPartition_Population *population,ExtentBounds *box,uint (*expected) [3])
 
 {
   undefined1 auVar1 [16];
@@ -337,33 +337,33 @@ SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<3>
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_418;
-  MakePlaneBox(param_2,local_b8);
-  local_3f8.v[0] = ((param_2->maxs).v[0] + (param_2->mins).v[0]) * 0.5;
-  local_3f8.v[1] = ((param_2->maxs).v[1] + (param_2->mins).v[1]) * 0.5;
-  local_3f8.v[2] = ((param_2->maxs).v[2] + (param_2->mins).v[2]) * 0.5;
-  auVar1 = vmaxss_avx(ZEXT416((uint)((param_2->maxs).v[0] - local_3f8.v[0])),
-                      ZEXT416((uint)(local_3f8.v[0] - (param_2->mins).v[0])));
+  MakePlaneBox(box,local_b8);
+  local_3f8.v[0] = ((box->maxs).v[0] + (box->mins).v[0]) * 0.5;
+  local_3f8.v[1] = ((box->maxs).v[1] + (box->mins).v[1]) * 0.5;
+  local_3f8.v[2] = ((box->maxs).v[2] + (box->mins).v[2]) * 0.5;
+  auVar1 = vmaxss_avx(ZEXT416((uint)((box->maxs).v[0] - local_3f8.v[0])),
+                      ZEXT416((uint)(local_3f8.v[0] - (box->mins).v[0])));
   local_3ec = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[1] - (param_2->mins).v[1])),
-                      ZEXT416((uint)((param_2->maxs).v[1] - local_3f8.v[1])));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[1] - (box->mins).v[1])),
+                      ZEXT416((uint)((box->maxs).v[1] - local_3f8.v[1])));
   local_3e8 = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[2] - (param_2->mins).v[2])),
-                      ZEXT416((uint)((param_2->maxs).v[2] - local_3f8.v[2])));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[2] - (box->mins).v[2])),
+                      ZEXT416((uint)((box->maxs).v[2] - local_3f8.v[2])));
   local_3e4 = auVar1._0_4_;
   local_3d8.m_planes4[0].m_planeY.v.m128_u64[1] = 0;
   local_3d8.m_planes4[0].m_planeZ.v.m128_u64[0] = 0;
   SpatialPartition_Population_Tree_AABBPartitionIterator::Init
-            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,param_1->tree,
+            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,population->tree,
              (Bounds *)&local_3f8._s_1);
   TestPartitionIterator<SpatialPartition_Population_Tree_AABBPartitionIterator>
-            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,*param_3,3);
+            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,*expected,3);
   local_3d8.m_tree = (SpatialPartition_Population_Tree *)0x0;
   local_3d8.m_curPartition = 0;
   local_3d8.m_stackDepth = 0;
   SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
-            (&local_3d8,param_1->tree,local_b8,6);
+            (&local_3d8,population->tree,local_b8,6);
   TestPartitionIterator<SpatialPartition_Population_Tree_FrustumPartitionIterator>
-            (&local_3d8,*param_3,3);
+            (&local_3d8,*expected,3);
   return;
 }
 
@@ -375,7 +375,7 @@ SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<3>
 
 void __cdecl
 SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<4>
-          (SpatialPartition_Population *param_1,ExtentBounds *param_2,uint (*param_3) [4])
+          (SpatialPartition_Population *population,ExtentBounds *box,uint (*expected) [4])
 
 {
   undefined1 auVar1 [16];
@@ -389,33 +389,33 @@ SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<4>
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_418;
-  MakePlaneBox(param_2,local_b8);
-  local_3f8.v[0] = ((param_2->maxs).v[0] + (param_2->mins).v[0]) * 0.5;
-  local_3f8.v[1] = ((param_2->maxs).v[1] + (param_2->mins).v[1]) * 0.5;
-  local_3f8.v[2] = ((param_2->maxs).v[2] + (param_2->mins).v[2]) * 0.5;
-  auVar1 = vmaxss_avx(ZEXT416((uint)((param_2->maxs).v[0] - local_3f8.v[0])),
-                      ZEXT416((uint)(local_3f8.v[0] - (param_2->mins).v[0])));
+  MakePlaneBox(box,local_b8);
+  local_3f8.v[0] = ((box->maxs).v[0] + (box->mins).v[0]) * 0.5;
+  local_3f8.v[1] = ((box->maxs).v[1] + (box->mins).v[1]) * 0.5;
+  local_3f8.v[2] = ((box->maxs).v[2] + (box->mins).v[2]) * 0.5;
+  auVar1 = vmaxss_avx(ZEXT416((uint)((box->maxs).v[0] - local_3f8.v[0])),
+                      ZEXT416((uint)(local_3f8.v[0] - (box->mins).v[0])));
   local_3ec = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[1] - (param_2->mins).v[1])),
-                      ZEXT416((uint)((param_2->maxs).v[1] - local_3f8.v[1])));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[1] - (box->mins).v[1])),
+                      ZEXT416((uint)((box->maxs).v[1] - local_3f8.v[1])));
   local_3e8 = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[2] - (param_2->mins).v[2])),
-                      ZEXT416((uint)((param_2->maxs).v[2] - local_3f8.v[2])));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[2] - (box->mins).v[2])),
+                      ZEXT416((uint)((box->maxs).v[2] - local_3f8.v[2])));
   local_3e4 = auVar1._0_4_;
   local_3d8.m_planes4[0].m_planeY.v.m128_u64[1] = 0;
   local_3d8.m_planes4[0].m_planeZ.v.m128_u64[0] = 0;
   SpatialPartition_Population_Tree_AABBPartitionIterator::Init
-            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,param_1->tree,
+            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,population->tree,
              (Bounds *)&local_3f8._s_1);
   TestPartitionIterator<SpatialPartition_Population_Tree_AABBPartitionIterator>
-            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,*param_3,4);
+            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,*expected,4);
   local_3d8.m_tree = (SpatialPartition_Population_Tree *)0x0;
   local_3d8.m_curPartition = 0;
   local_3d8.m_stackDepth = 0;
   SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
-            (&local_3d8,param_1->tree,local_b8,6);
+            (&local_3d8,population->tree,local_b8,6);
   TestPartitionIterator<SpatialPartition_Population_Tree_FrustumPartitionIterator>
-            (&local_3d8,*param_3,4);
+            (&local_3d8,*expected,4);
   return;
 }
 
@@ -427,7 +427,7 @@ SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<4>
 
 void __cdecl
 SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<5>
-          (SpatialPartition_Population *param_1,ExtentBounds *param_2,uint (*param_3) [5])
+          (SpatialPartition_Population *population,ExtentBounds *box,uint (*expected) [5])
 
 {
   undefined1 auVar1 [16];
@@ -441,33 +441,33 @@ SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<5>
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_418;
-  MakePlaneBox(param_2,local_b8);
-  local_3f8.v[0] = ((param_2->maxs).v[0] + (param_2->mins).v[0]) * 0.5;
-  local_3f8.v[1] = ((param_2->maxs).v[1] + (param_2->mins).v[1]) * 0.5;
-  local_3f8.v[2] = ((param_2->maxs).v[2] + (param_2->mins).v[2]) * 0.5;
-  auVar1 = vmaxss_avx(ZEXT416((uint)((param_2->maxs).v[0] - local_3f8.v[0])),
-                      ZEXT416((uint)(local_3f8.v[0] - (param_2->mins).v[0])));
+  MakePlaneBox(box,local_b8);
+  local_3f8.v[0] = ((box->maxs).v[0] + (box->mins).v[0]) * 0.5;
+  local_3f8.v[1] = ((box->maxs).v[1] + (box->mins).v[1]) * 0.5;
+  local_3f8.v[2] = ((box->maxs).v[2] + (box->mins).v[2]) * 0.5;
+  auVar1 = vmaxss_avx(ZEXT416((uint)((box->maxs).v[0] - local_3f8.v[0])),
+                      ZEXT416((uint)(local_3f8.v[0] - (box->mins).v[0])));
   local_3ec = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[1] - (param_2->mins).v[1])),
-                      ZEXT416((uint)((param_2->maxs).v[1] - local_3f8.v[1])));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[1] - (box->mins).v[1])),
+                      ZEXT416((uint)((box->maxs).v[1] - local_3f8.v[1])));
   local_3e8 = auVar1._0_4_;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[2] - (param_2->mins).v[2])),
-                      ZEXT416((uint)((param_2->maxs).v[2] - local_3f8.v[2])));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(local_3f8.v[2] - (box->mins).v[2])),
+                      ZEXT416((uint)((box->maxs).v[2] - local_3f8.v[2])));
   local_3e4 = auVar1._0_4_;
   local_3d8.m_planes4[0].m_planeY.v.m128_u64[1] = 0;
   local_3d8.m_planes4[0].m_planeZ.v.m128_u64[0] = 0;
   SpatialPartition_Population_Tree_AABBPartitionIterator::Init
-            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,param_1->tree,
+            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,population->tree,
              (Bounds *)&local_3f8._s_1);
   TestPartitionIterator<SpatialPartition_Population_Tree_AABBPartitionIterator>
-            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,*param_3,5);
+            ((SpatialPartition_Population_Tree_AABBPartitionIterator *)&local_3d8,*expected,5);
   local_3d8.m_tree = (SpatialPartition_Population_Tree *)0x0;
   local_3d8.m_curPartition = 0;
   local_3d8.m_stackDepth = 0;
   SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
-            (&local_3d8,param_1->tree,local_b8,6);
+            (&local_3d8,population->tree,local_b8,6);
   TestPartitionIterator<SpatialPartition_Population_Tree_FrustumPartitionIterator>
-            (&local_3d8,*param_3,5);
+            (&local_3d8,*expected,5);
   return;
 }
 
@@ -476,17 +476,17 @@ SpartialPartition_Population_Test::TestBoxAndFrustumPartitions<5>
 
 SpatialPartition_Population_Node * __cdecl
 SpartialPartition_Population_Test::TestPopulation_GetNodeFromIndex
-          (SpatialPartition_Population *param_1,uint param_2)
+          (SpatialPartition_Population *__formal,uint index)
 
 {
-  if (99 < param_2) {
+  if (99 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                        ,0xa1,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( MAX_TEST_OBJECTS )",
                        "index doesn\'t index MAX_TEST_OBJECTS\n\t%i not in [0, %i)");
   }
-  return (SpatialPartition_Population_Node *)(s_testObjects + param_2);
+  return (SpatialPartition_Population_Node *)(s_testObjects + index);
 }
 
 
@@ -494,13 +494,13 @@ SpartialPartition_Population_Test::TestPopulation_GetNodeFromIndex
 
 uint __cdecl
 SpartialPartition_Population_Test::TestPopulation_GetIndexFromNode
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2)
+          (SpatialPartition_Population *__formal,SpatialPartition_Population_Node *node)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  lVar1 = (longlong)(param_2 + -0x53ac0048) / 6 + ((longlong)(param_2 + -0x53ac0048) >> 0x3f);
+  lVar1 = (longlong)(node + -0x53ac0048) / 6 + ((longlong)(node + -0x53ac0048) >> 0x3f);
   uVar2 = (int)(lVar1 >> 2) - (int)(lVar1 >> 0x3f);
   if (99 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -517,22 +517,22 @@ SpartialPartition_Population_Test::TestPopulation_GetIndexFromNode
 
 void __cdecl
 SpartialPartition_Population_Test::TestObjectIterator
-          (SpatialPartition_Population *param_1,uint (*param_2) [7])
+          (SpatialPartition_Population *population,uint (*expectedCount) [7])
 
 {
   bool bVar1;
+  uint partitionIndex;
   uint uVar2;
-  uint uVar3;
   undefined1 local_58 [16];
   uint local_48;
   
-  uVar2 = 0;
+  partitionIndex = 0;
   do {
     local_48 = 0xffffffff;
     local_58 = (undefined1  [16])0x0;
-    uVar3 = 0;
+    uVar2 = 0;
     SpatialPartition_Population_NodeIterator::Init
-              ((SpatialPartition_Population_NodeIterator *)local_58,param_1,uVar2);
+              ((SpatialPartition_Population_NodeIterator *)local_58,population,partitionIndex);
     bVar1 = SpatialPartition_Population_NodeIterator::Advance
                       ((SpatialPartition_Population_NodeIterator *)local_58);
     if (bVar1) {
@@ -550,25 +550,26 @@ SpartialPartition_Population_Test::TestObjectIterator
                              ,0xba,ASSERT_TYPE_ASSERT,
                              "(obj->index == static_cast<uint>( obj - s_testObjects ))","%s");
         }
-        if (((SpatialPartition_Population_Node *)(local_58._8_8_ + 8))->spatialNodeNext != uVar2) {
+        if (((SpatialPartition_Population_Node *)(local_58._8_8_ + 8))->spatialNodeNext !=
+            partitionIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                              ,0xbb,ASSERT_TYPE_ASSERT,"(obj->partition == partitionIndex)","%s");
         }
-        uVar3 = uVar3 + 1;
+        uVar2 = uVar2 + 1;
         bVar1 = SpatialPartition_Population_NodeIterator::Advance
                           ((SpatialPartition_Population_NodeIterator *)local_58);
       } while (bVar1);
     }
-    if (uVar3 != (*param_2)[0]) {
+    if (uVar2 != (*expectedCount)[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_test.cpp"
                          ,0xbe,ASSERT_TYPE_ASSERT,
                          "( numFound ) == ( expectedCount[partitionIndex] )","%s == %s\n\t%i, %i");
     }
-    param_2 = (uint (*) [7])((longlong)param_2 + 4);
-    uVar2 = uVar2 + 1;
-  } while (uVar2 < 7);
+    expectedCount = (uint (*) [7])((longlong)expectedCount + 4);
+    partitionIndex = partitionIndex + 1;
+  } while (partitionIndex < 7);
   return;
 }
 
@@ -828,10 +829,10 @@ void __cdecl SpatialPartition_Population_Test(void)
   uint uVar3;
   ulonglong uVar4;
   longlong lVar5;
-  TestPopulationObject *pTVar6;
-  uint uVar7;
-  uint *puVar8;
-  TestPopulationObject *pTVar9;
+  TestPopulationObject *targetNode;
+  uint partitionIndex;
+  uint *puVar6;
+  TestPopulationObject *newNode;
   undefined1 auStack_b8 [32];
   SpatialPartition_Population local_98;
   uint local_60 [8];
@@ -848,7 +849,7 @@ void __cdecl SpatialPartition_Population_Test(void)
   local_98.partitionCount = 7;
   local_98.userData = (void *)0x0;
   local_98.tree = &SpartialPartition_Population_Test::TEST_POPULATION_TREE;
-  pTVar6 = SpartialPartition_Population_Test::s_testObjects;
+  targetNode = SpartialPartition_Population_Test::s_testObjects;
   local_98.buckets = (SpatialPartition_Population_Node *)&local_40;
   local_98.currentPopulation = 0;
   local_98.bucketsAreChanging = false;
@@ -864,33 +865,34 @@ void __cdecl SpatialPartition_Population_Test(void)
   puVar2 = &SpartialPartition_Population_Test::s_testObjects[0].partition;
   local_60[0] = 0;
   local_60[1] = 0;
-  puVar8 = &SpartialPartition_Population_Test::s_testObjects[0].partition;
+  puVar6 = &SpartialPartition_Population_Test::s_testObjects[0].partition;
   local_60[2] = 0;
   local_60[3] = 0;
-  pTVar9 = SpartialPartition_Population_Test::s_testObjects;
+  newNode = SpartialPartition_Population_Test::s_testObjects;
   local_60[4] = 0;
   local_60[5] = 0;
   local_60[6] = 0;
   do {
     uVar3 = (uint)uVar4;
-    puVar8[-1] = uVar3;
+    puVar6[-1] = uVar3;
     iVar1 = (int)(uVar4 * 0x24924925 >> 0x20);
-    uVar7 = uVar3 + ((uVar3 - iVar1 >> 1) + iVar1 >> 2) * -7;
-    *puVar8 = uVar7;
-    SpatialPartition_Population_Add(&local_98,(SpatialPartition_Population_Node *)pTVar9,uVar7);
-    local_60[*puVar8] = local_60[*puVar8] + 1;
+    partitionIndex = uVar3 + ((uVar3 - iVar1 >> 1) + iVar1 >> 2) * -7;
+    *puVar6 = partitionIndex;
+    SpatialPartition_Population_Add
+              (&local_98,(SpatialPartition_Population_Node *)newNode,partitionIndex);
+    local_60[*puVar6] = local_60[*puVar6] + 1;
     SpartialPartition_Population_Test::TestObjectIterator(&local_98,(uint (*) [7])local_60);
     uVar4 = (ulonglong)(uVar3 + 1);
-    puVar8 = puVar8 + 6;
-    pTVar9 = pTVar9 + 1;
+    puVar6 = puVar6 + 6;
+    newNode = newNode + 1;
   } while (uVar3 + 1 < 100);
   lVar5 = 100;
   do {
-    SpatialPartition_Population_Remove(&local_98,(SpatialPartition_Population_Node *)pTVar6,*puVar2)
-    ;
+    SpatialPartition_Population_Remove
+              (&local_98,(SpatialPartition_Population_Node *)targetNode,*puVar2);
     local_60[*puVar2] = local_60[*puVar2] - 1;
     SpartialPartition_Population_Test::TestObjectIterator(&local_98,(uint (*) [7])local_60);
-    pTVar6 = pTVar6 + 1;
+    targetNode = targetNode + 1;
     puVar2 = puVar2 + 6;
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);

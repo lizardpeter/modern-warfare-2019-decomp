@@ -8,12 +8,12 @@
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-int __cdecl R_HW_IsFencePending(ulong64 *param_1)
+int __cdecl R_HW_IsFencePending(ulong64 *fence)
 
 {
   g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue =
        (**(code **)(*(longlong *)g_dx.immediateCommandQueue.fence + 0x40))();
-  return (int)(g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *param_1);
+  return (int)(g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *fence);
 }
 
 
@@ -44,13 +44,13 @@ GfxUnifiedDescriptorHeap * __cdecl R_GetSamplerDescriptorHeap(void)
 
 void __cdecl
 R_CreateDescriptorHeap
-          (ID3D12Device *param_1,D3D12_DESCRIPTOR_HEAP_TYPE param_2,bool param_3,uint param_4,
-          GfxUnifiedDescriptorHeap *param_5)
+          (ID3D12Device *device,D3D12_DESCRIPTOR_HEAP_TYPE heapType,bool shaderVisible,
+          uint numDescriptors,GfxUnifiedDescriptorHeap *descHeap)
 
 {
   longlong lVar1;
-  int iVar2;
-  ulong64 uVar3;
+  int hr;
+  ulong64 uVar2;
   undefined1 auStack_98 [32];
   ID3D12DescriptorHeap *local_78;
   ID3D12DescriptorHeap *local_70;
@@ -67,33 +67,33 @@ R_CreateDescriptorHeap
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_98;
-  local_38 = (uint)param_3;
+  local_38 = (uint)shaderVisible;
   local_34 = 0;
-  local_40 = param_2;
-  local_3c = param_4;
-  iVar2 = (**(code **)(param_1->_padding_ + 0x70))
-                    (param_1,&local_40,&_GUID_8efb471d_616c_4f49_90f7_127bb763fa51,&local_78);
-  if (iVar2 < 0) {
-    R_ErrorDescription(iVar2);
+  local_40 = heapType;
+  local_3c = numDescriptors;
+  hr = (**(code **)(device->_padding_ + 0x70))
+                 (device,&local_40,&_GUID_8efb471d_616c_4f49_90f7_127bb763fa51,&local_78);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436e460);
   }
   local_70 = local_78;
-  DStack_68 = param_2;
-  uStack_64 = (**(code **)(param_1->_padding_ + 0x78))(param_1,param_2);
-  uStack_44 = CONCAT31(uStack_44._1_3_,param_3);
-  uStack_60 = param_4;
+  DStack_68 = heapType;
+  uStack_64 = (**(code **)(device->_padding_ + 0x78))(device,heapType);
+  uStack_44 = CONCAT31(uStack_44._1_3_,shaderVisible);
+  uStack_60 = numDescriptors;
   uStack_58 = (**(code **)(*(longlong *)local_78 + 0x48))();
-  uVar3 = (**(code **)(*(longlong *)local_78 + 0x50))();
+  uVar2 = (**(code **)(*(longlong *)local_78 + 0x50))();
   lVar1 = (ulonglong)uStack_44 << 0x20;
-  param_5->d3dheap = local_70;
-  param_5->heapType = DStack_68;
-  param_5->descriptorSize = uStack_64;
-  *(ulonglong *)&param_5->totalSlots = CONCAT44(uStack_5c,uStack_60);
-  (param_5->heapStartCPUHandle).ptr = uStack_58;
-  (param_5->heapStartGPUHandle).ptr = uVar3;
-  param_5->used = (int)lVar1;
-  param_5->shaderVisible = (bool)(char)((ulonglong)lVar1 >> 0x20);
-  *(int3 *)&param_5->field_0x2d = (int3)((ulonglong)lVar1 >> 0x28);
+  descHeap->d3dheap = local_70;
+  descHeap->heapType = DStack_68;
+  descHeap->descriptorSize = uStack_64;
+  *(ulonglong *)&descHeap->totalSlots = CONCAT44(uStack_5c,uStack_60);
+  (descHeap->heapStartCPUHandle).ptr = uStack_58;
+  (descHeap->heapStartGPUHandle).ptr = uVar2;
+  descHeap->used = (int)lVar1;
+  descHeap->shaderVisible = (bool)(char)((ulonglong)lVar1 >> 0x20);
+  *(int3 *)&descHeap->field_0x2d = (int3)((ulonglong)lVar1 >> 0x28);
   return;
 }
 
@@ -102,8 +102,8 @@ R_CreateDescriptorHeap
 
 void __cdecl
 R_InitializeDescriptorHeap
-          (ID3D12Device *param_1,D3D12_DESCRIPTOR_HEAP_TYPE param_2,bool param_3,uint param_4,
-          GfxDescriptorHeapHandle *param_5)
+          (ID3D12Device *device,D3D12_DESCRIPTOR_HEAP_TYPE heapType,bool shaderVisible,
+          uint numDescriptors,GfxDescriptorHeapHandle *descHeap)
 
 {
   bool *pbVar1;
@@ -112,7 +112,8 @@ R_InitializeDescriptorHeap
   
   pbVar1 = &s_descriptorHeaps[0].shaderVisible;
   uVar3 = 0;
-  while ((*(D3D12_DESCRIPTOR_HEAP_TYPE *)(pbVar1 + -0x24) != param_2 || (*pbVar1 != param_3))) {
+  while ((*(D3D12_DESCRIPTOR_HEAP_TYPE *)(pbVar1 + -0x24) != heapType || (*pbVar1 != shaderVisible))
+        ) {
     uVar2 = (int)uVar3 + 1;
     uVar3 = (ulonglong)uVar2;
     pbVar1 = pbVar1 + 0x30;
@@ -124,13 +125,13 @@ LAB_1420e96d3:
     }
   }
   if (s_descriptorHeaps + uVar3 != (GfxUnifiedDescriptorHeap *)0x0) {
-    if (s_descriptorHeaps[uVar3].used + param_4 <= s_descriptorHeaps[uVar3].totalSlots) {
-      param_5->parent = s_descriptorHeaps + uVar3;
+    if (s_descriptorHeaps[uVar3].used + numDescriptors <= s_descriptorHeaps[uVar3].totalSlots) {
+      descHeap->parent = s_descriptorHeaps + uVar3;
       uVar2 = s_descriptorHeaps[uVar3].used;
-      param_5->totalSlots = param_4;
-      param_5->startSlot = uVar2;
-      param_5->used = 0;
-      s_descriptorHeaps[uVar3].used = s_descriptorHeaps[uVar3].used + param_4;
+      descHeap->totalSlots = numDescriptors;
+      descHeap->startSlot = uVar2;
+      descHeap->used = 0;
+      s_descriptorHeaps[uVar3].used = s_descriptorHeaps[uVar3].used + numDescriptors;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -151,8 +152,9 @@ LAB_1420e96d3:
 
 void __cdecl
 R_InitDescriptorRange
-          (GfxDescriptorState *param_1,GfxDescriptorRangeIndex param_2,
-          GfxDescriptorRangeType param_3,uint param_4,uint param_5,GfxDescriptorSetBase *param_6)
+          (GfxDescriptorState *descState,GfxDescriptorRangeIndex rangeIndex,
+          GfxDescriptorRangeType type,uint startSlot,uint numSlots,
+          GfxDescriptorSetBase *descriptorSet)
 
 {
   GfxDescriptorRange *pGVar1;
@@ -161,13 +163,13 @@ R_InitDescriptorRange
   uint *puVar4;
   longlong lVar5;
   
-  pGVar1 = param_1->ranges + (int)param_2;
-  pGVar1->startSlot = param_4;
-  pGVar1->type = param_3;
-  pGVar1->numSlots = param_5;
-  pGVar1->descriptorSet = param_6;
-  *(undefined8 *)param_6 = 0;
-  R_ClearDescriptorRangeSlots(param_1,param_2,param_4,param_5);
+  pGVar1 = descState->ranges + (int)rangeIndex;
+  pGVar1->startSlot = startSlot;
+  pGVar1->type = type;
+  pGVar1->numSlots = numSlots;
+  pGVar1->descriptorSet = descriptorSet;
+  *(undefined8 *)descriptorSet = 0;
+  R_ClearDescriptorRangeSlots(descState,rangeIndex,startSlot,numSlots);
   pGVar1->rootDescriptorSlot = 0xffffffff;
   puVar4 = &g_rootSignatureDescs[0].descriptors[0].rangeIndex;
   lVar5 = 2;
@@ -176,7 +178,7 @@ R_InitDescriptorRange
     puVar2 = puVar4;
     do {
       if ((((GfxRootDescriptorDesc *)(puVar2 + -7))->type != GFX_ROOT_DESCRIPTOR_TYPE_UNDEFINED) &&
-         (*puVar2 == param_2)) {
+         (*puVar2 == rangeIndex)) {
         if (pGVar1->rootDescriptorSlot != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x1c4,
@@ -209,8 +211,8 @@ R_InitDescriptorRange
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_FlushDescriptors(GfxDescriptorHeapHandle *param_1,GfxDescriptorHeapHandle *param_2,uint *param_3,
-                  uint param_4,uint param_5)
+R_FlushDescriptors(GfxDescriptorHeapHandle *dstHeapHandle,GfxDescriptorHeapHandle *srcHeapHandle,
+                  uint *descriptors,uint dstDescriptorSlot,uint numDescriptors)
 
 {
   undefined8 *puVar1;
@@ -225,34 +227,35 @@ R_FlushDescriptors(GfxDescriptorHeapHandle *param_1,GfxDescriptorHeapHandle *par
   ulonglong uVar10;
   int iVar11;
   
-  if (param_2->parent->heapType != param_1->parent->heapType) {
+  if (srcHeapHandle->parent->heapType != dstHeapHandle->parent->heapType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,
                        "(srcHeapHandle->parent->heapType == dstHeapHandle->parent->heapType)","%s");
   }
   uVar9 = 0;
-  if (param_5 != 0) {
+  if (numDescriptors != 0) {
     do {
       iVar6 = (int)uVar9;
       uVar10 = (ulonglong)(iVar6 + 1U);
-      if (iVar6 + 1U < param_5) {
-        puVar7 = param_3 + uVar10;
+      if (iVar6 + 1U < numDescriptors) {
+        puVar7 = descriptors + uVar10;
         do {
-          if (*puVar7 != param_3[(int)uVar10 - 1] + 1) break;
+          if (*puVar7 != descriptors[(int)uVar10 - 1] + 1) break;
           uVar8 = (int)uVar10 + 1;
           uVar10 = (ulonglong)uVar8;
           puVar7 = puVar7 + 1;
-        } while (uVar8 < param_5);
+        } while (uVar8 < numDescriptors);
       }
-      pGVar3 = param_2->parent;
+      pGVar3 = srcHeapHandle->parent;
       iVar11 = (uint)uVar10 - iVar6;
       DVar2 = pGVar3->heapType;
-      uVar8 = (param_3[uVar9] + param_2->startSlot) * pGVar3->descriptorSize +
+      uVar8 = (descriptors[uVar9] + srcHeapHandle->startSlot) * pGVar3->descriptorSize +
               (int)(pGVar3->heapStartCPUHandle).ptr;
       uVar9 = (ulonglong)
-              ((iVar6 + param_1->startSlot + param_4) * param_1->parent->descriptorSize +
-              (int)(param_1->parent->heapStartCPUHandle).ptr);
+              ((iVar6 + dstHeapHandle->startSlot + dstDescriptorSlot) *
+               dstHeapHandle->parent->descriptorSize +
+              (int)(dstHeapHandle->parent->heapStartCPUHandle).ptr);
       if ((((g_dx.d3d12device)->field3_0x18).m_OutOfLineFlags == '\0') &&
          (DVar2 != D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER)) {
         if (DVar2 == D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) {
@@ -283,7 +286,7 @@ R_FlushDescriptors(GfxDescriptorHeapHandle *param_1,GfxDescriptorHeapHandle *par
                   (g_dx.d3d12device,iVar11,uVar9,(ulonglong)uVar8,DVar2);
       }
       uVar9 = uVar10;
-    } while ((uint)uVar10 < param_5);
+    } while ((uint)uVar10 < numDescriptors);
   }
   return;
 }
@@ -301,8 +304,9 @@ R_FlushDescriptors(GfxDescriptorHeapHandle *param_1,GfxDescriptorHeapHandle *par
 
 void __cdecl
 R_FlushDescriptorRange
-          (ID3D12GraphicsCommandList *param_1,GfxDescriptorRange *param_2,
-          GfxDescriptorHeapHandle *param_3,uint param_4,uint param_5,uint param_6,bool param_7)
+          (ID3D12GraphicsCommandList *commandList,GfxDescriptorRange *range,
+          GfxDescriptorHeapHandle *dstHeap,uint numDescriptors,uint dstDescriptorSlot,
+          uint rootSignatureSlot,bool compute)
 
 {
   uint *puVar1;
@@ -310,19 +314,19 @@ R_FlushDescriptorRange
   GfxDescriptorSetBase *pGVar3;
   uint uVar4;
   GfxDescriptorSetBase *pGVar5;
-  GfxDescriptorSetBase *pGVar6;
-  longlong *plVar7;
-  ulonglong uVar8;
+  GfxDescriptorSetBase *descriptors;
+  longlong *plVar6;
+  ulonglong uVar7;
   
-  pGVar3 = param_2->descriptorSet;
-  if (param_3 == (GfxDescriptorHeapHandle *)0x0) {
+  pGVar3 = range->descriptorSet;
+  if (dstHeap == (GfxDescriptorHeapHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x224,
                        ASSERT_TYPE_ASSERT,"(dstHeap)","%s");
   }
-  if (param_4 != 0) {
-    uVar8 = (ulonglong)param_6;
-    if (param_6 != param_2->rootDescriptorSlot) {
+  if (numDescriptors != 0) {
+    uVar7 = (ulonglong)rootSignatureSlot;
+    if (rootSignatureSlot != range->rootDescriptorSlot) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x226,
                          ASSERT_TYPE_ASSERT,"(rootSignatureSlot == range->rootDescriptorSlot)","%s")
@@ -330,51 +334,52 @@ R_FlushDescriptorRange
     }
     Profile_Begin(0x98);
     pGVar5 = (GfxDescriptorSetBase *)0x0;
-    if (param_2->numSlots < 0x29) {
-      if (0x28 < param_4) {
+    if (range->numSlots < 0x29) {
+      if (0x28 < numDescriptors) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x233,
                            ASSERT_TYPE_SANITY,
                            "( numDescriptors <= ( sizeof( *array_counter( dynamicSet->descs ) ) + 0 ) )"
                            ,"%s");
       }
-      pGVar6 = pGVar3 + 8;
+      descriptors = pGVar3 + 8;
     }
     else {
-      if (*(uint *)(*(longlong *)param_2->descriptorSet + 0x24) < param_4) {
+      if (*(uint *)(*(longlong *)range->descriptorSet + 0x24) < numDescriptors) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x22d,
                            ASSERT_TYPE_SANITY,"( numDescriptors <= persistentSet->table->m_size )",
                            "%s");
       }
-      pGVar6 = (GfxDescriptorSetBase *)**(undefined8 **)param_2->descriptorSet;
+      descriptors = (GfxDescriptorSetBase *)**(undefined8 **)range->descriptorSet;
       pGVar3 = pGVar5;
     }
-    if (param_2->type == DESCRIPTOR_RANGE_VIEW) {
-      R_FlushDescriptors(param_3,&g_descriptorPools.shaderViewPool.handle,(uint *)pGVar6,param_5,
-                         param_4);
+    if (range->type == DESCRIPTOR_RANGE_VIEW) {
+      R_FlushDescriptors(dstHeap,&g_descriptorPools.shaderViewPool.handle,(uint *)descriptors,
+                         dstDescriptorSlot,numDescriptors);
     }
     else {
-      if (param_2->type != DESCRIPTOR_RANGE_BUFFER) {
+      if (range->type != DESCRIPTOR_RANGE_BUFFER) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x246,
                            ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
       }
-      if (param_4 != 0) {
+      if (numDescriptors != 0) {
         pGVar3 = pGVar3 + 8;
         do {
-          plVar7 = (longlong *)
+          plVar6 = (longlong *)
                    (ulonglong)
-                   ((param_3->startSlot + (int)pGVar5 + param_5) * param_3->parent->descriptorSize +
-                   (int)(param_3->parent->heapStartCPUHandle).ptr);
+                   ((dstHeap->startSlot + (int)pGVar5 + dstDescriptorSlot) *
+                    dstHeap->parent->descriptorSize + (int)(dstHeap->parent->heapStartCPUHandle).ptr
+                   );
           if (((g_dx.d3d12device)->field3_0x18).m_OutOfLineFlags == '\0') {
             if (pGVar3 == (GfxDescriptorSetBase *)0x0) {
-              *plVar7 = (g_dx.d3d12device)->m_NullConstantBufferAddress + 0x10000000000000;
-              plVar7[1] = 0x2403c00000001;
+              *plVar6 = (g_dx.d3d12device)->m_NullConstantBufferAddress + 0x10000000000000;
+              plVar6[1] = 0x2403c00000001;
             }
             else {
-              *plVar7 = *(longlong *)pGVar3 + 0x10000000000000;
-              plVar7[1] = (ulonglong)(*(uint *)(pGVar3 + 8) >> 4) + 0x2403c00000000;
+              *plVar6 = *(longlong *)pGVar3 + 0x10000000000000;
+              plVar6[1] = (ulonglong)(*(uint *)(pGVar3 + 8) >> 4) + 0x2403c00000000;
             }
           }
           else {
@@ -383,31 +388,31 @@ R_FlushDescriptorRange
           uVar4 = (int)pGVar5 + 1;
           pGVar5 = (GfxDescriptorSetBase *)(ulonglong)uVar4;
           pGVar3 = pGVar3 + 0x10;
-        } while (uVar4 < param_4);
+        } while (uVar4 < numDescriptors);
       }
     }
-    param_2->lastBoundStart = param_5;
-    puVar1 = (param_1->m_Putter).m_pCurrent;
-    puVar2 = (param_1->m_Putter).m_pLimit_Api;
-    uVar4 = (param_3->startSlot + param_5) * param_3->parent->descriptorSize +
-            (int)(param_3->parent->heapStartGPUHandle).ptr;
-    if (param_7) {
+    range->lastBoundStart = dstDescriptorSlot;
+    puVar1 = (commandList->m_Putter).m_pCurrent;
+    puVar2 = (commandList->m_Putter).m_pLimit_Api;
+    uVar4 = (dstHeap->startSlot + dstDescriptorSlot) * dstHeap->parent->descriptorSize +
+            (int)(dstHeap->parent->heapStartGPUHandle).ptr;
+    if (compute) {
       if (puVar1 < puVar2) {
-        *puVar1 = param_1->m_ComputeRootPacketHeader[uVar8];
+        *puVar1 = commandList->m_ComputeRootPacketHeader[uVar7];
         puVar1[1] = uVar4;
-        (param_1->m_Putter).m_pCurrent = puVar1 + 2;
+        (commandList->m_Putter).m_pCurrent = puVar1 + 2;
       }
       else {
-        (**(code **)(param_1->_padding_ + 0x118))(param_1,uVar8);
+        (**(code **)(commandList->_padding_ + 0x118))(commandList,uVar7);
       }
     }
     else if (puVar1 < puVar2) {
-      *puVar1 = param_1->m_GraphicsRootPacketHeader[uVar8];
+      *puVar1 = commandList->m_GraphicsRootPacketHeader[uVar7];
       puVar1[1] = uVar4;
-      (param_1->m_Putter).m_pCurrent = puVar1 + 2;
+      (commandList->m_Putter).m_pCurrent = puVar1 + 2;
     }
     else {
-      (**(code **)(param_1->_padding_ + 0x120))(param_1,param_6);
+      (**(code **)(commandList->_padding_ + 0x120))(commandList,rootSignatureSlot);
     }
     Profile_EndInternal((double *)0x0);
     return;
@@ -425,7 +430,8 @@ R_FlushDescriptorRange
 
 void __cdecl
 R_ClearDescriptorRangeSlots
-          (GfxDescriptorState *param_1,GfxDescriptorRangeIndex param_2,uint param_3,uint param_4)
+          (GfxDescriptorState *descState,GfxDescriptorRangeIndex rangeIndex,uint startSlot,
+          uint numSlots)
 
 {
   GfxDescriptorRangeType GVar1;
@@ -437,19 +443,19 @@ R_ClearDescriptorRangeSlots
   uint uVar7;
   ulonglong uVar8;
   
-  if (param_2 == PS_VIEW_RANGE) {
-    param_2 = PS_VIEW_RANGE_UPPER - (param_3 < param_1->ranges[3].numSlots);
+  if (rangeIndex == PS_VIEW_RANGE) {
+    rangeIndex = PS_VIEW_RANGE_UPPER - (startSlot < descState->ranges[3].numSlots);
   }
-  uVar6 = param_3 - param_1->ranges[(int)param_2].startSlot;
+  uVar6 = startSlot - descState->ranges[(int)rangeIndex].startSlot;
   uVar8 = (ulonglong)uVar6;
-  pGVar2 = param_1->ranges[(int)param_2].descriptorSet;
+  pGVar2 = descState->ranges[(int)rangeIndex].descriptorSet;
   if (pGVar2 != (GfxDescriptorSetBase *)0x0) {
-    if (param_4 == 0) {
+    if (numSlots == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x23d,
                          ASSERT_TYPE_ASSERT,"(numSlots > 0)","%s");
     }
-    GVar1 = param_1->ranges[(int)param_2].type;
+    GVar1 = descState->ranges[(int)rangeIndex].type;
     if ((int)GVar1 < 0) {
 LAB_1420e61c8:
                     /* WARNING: Subroutine does not return */
@@ -457,8 +463,8 @@ LAB_1420e61c8:
                          ASSERT_TYPE_ASSERT,"","Unhandled descriptor range type.");
     }
     if ((int)GVar1 < 2) {
-      if (param_1->ranges[(int)param_2].numSlots < 0x29) {
-        if (uVar6 < uVar6 + param_4) {
+      if (descState->ranges[(int)rangeIndex].numSlots < 0x29) {
+        if (uVar6 < uVar6 + numSlots) {
           lVar5 = uVar8 * 4 + 8;
           bVar3 = (byte)uVar6 & 0x3f;
           uVar4 = 1L << bVar3 | 1UL >> 0x40 - bVar3;
@@ -471,16 +477,16 @@ LAB_1420e61c8:
             uVar8 = (ulonglong)uVar7;
             uVar4 = uVar4 << 1 | (ulonglong)((longlong)uVar4 < 0);
             lVar5 = lVar5 + 4;
-          } while (uVar7 < uVar6 + param_4);
+          } while (uVar7 < uVar6 + numSlots);
         }
       }
       else {
-        *(undefined8 *)param_1->ranges[(int)param_2].descriptorSet = 0;
+        *(undefined8 *)descState->ranges[(int)rangeIndex].descriptorSet = 0;
       }
     }
     else {
       if (GVar1 != DESCRIPTOR_RANGE_BUFFER) goto LAB_1420e61c8;
-      if (uVar6 < param_4) {
+      if (uVar6 < numSlots) {
         bVar3 = (byte)uVar6 & 0x3f;
         uVar4 = 1L << bVar3 | 1UL >> 0x40 - bVar3;
         lVar5 = uVar8 << 4;
@@ -494,7 +500,7 @@ LAB_1420e61c8:
           uVar8 = (ulonglong)uVar6;
           uVar4 = uVar4 << 1 | (ulonglong)((longlong)uVar4 < 0);
           lVar5 = lVar5 + 0x10;
-        } while (uVar6 < param_4);
+        } while (uVar6 < numSlots);
       }
     }
   }
@@ -540,7 +546,7 @@ LAB_1420e61c8:
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_InitGlobalNullDescriptors(ID3D12Device *param_1)
+void __cdecl R_InitGlobalNullDescriptors(ID3D12Device *device)
 
 {
   uint uVar1;
@@ -605,7 +611,7 @@ void __cdecl R_InitGlobalNullDescriptors(ID3D12Device *param_1)
   uStack_94 = 1;
   local_50 = 0x100000000;
   uStack_48 = 0x100000000;
-  local_100 = param_1;
+  local_100 = device;
   iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,0,&local_70,0);
   if (iVar4 < 0) {
     R_ErrorDescription(iVar4);
@@ -618,7 +624,7 @@ void __cdecl R_InitGlobalNullDescriptors(ID3D12Device *param_1)
   local_118 = 0;
   local_110 = 1;
   local_108 = 0;
-  (**(code **)(param_1->_padding_ + 0x90))(param_1,local_f8);
+  (**(code **)(device->_padding_ + 0x90))(device,local_f8);
   if (local_f8 == (ID3D12DeviceChild *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
@@ -843,7 +849,8 @@ void __cdecl R_InitGlobalNullDescriptors(ID3D12Device *param_1)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-int __cdecl R_AllocateDescriptorHeap_Linear_Internal(GfxDescriptorState *param_1,uint param_2)
+int __cdecl
+R_AllocateDescriptorHeap_Linear_Internal(GfxDescriptorState *descState,uint descriptorCount)
 
 {
   int *piVar1;
@@ -855,26 +862,26 @@ int __cdecl R_AllocateDescriptorHeap_Linear_Internal(GfxDescriptorState *param_1
   int iVar7;
   int iVar8;
   
-  if (param_1 == (GfxDescriptorState *)0x0) {
+  if (descState == (GfxDescriptorState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x2f7,
                        ASSERT_TYPE_ASSERT,"(descState)","%s");
   }
-  if (param_1->descHeapInfo->type != GFX_DESCHEAP_INFO_LINEAR) {
+  if (descState->descHeapInfo->type != GFX_DESCHEAP_INFO_LINEAR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x2f8,
                        ASSERT_TYPE_ASSERT,
                        "(descState->descHeapInfo->type == GFX_DESCHEAP_INFO_LINEAR)","%s");
   }
-  if ((uint)(param_1->descHeapInfo->field2_0x20).linear.pageSize < param_2) {
+  if ((uint)(descState->descHeapInfo->field2_0x20).linear.pageSize < descriptorCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x2fe,
                        ASSERT_TYPE_ASSERT,"(descriptorCount <= pageSize)","%s");
   }
-  iVar7 = param_1->heapHead;
-  iVar8 = iVar7 + param_2;
-  if (param_1->heapPageEnd <= iVar8) {
-    pGVar6 = param_1->descHeapInfo;
+  iVar7 = descState->heapHead;
+  iVar8 = iVar7 + descriptorCount;
+  if (descState->heapPageEnd <= iVar8) {
+    pGVar6 = descState->descHeapInfo;
     uVar4 = (pGVar6->handle).totalSlots;
     piVar1 = &(pGVar6->field2_0x20).ring.ringBuffer.readPos;
     uVar5 = (pGVar6->field2_0x20).linear.pageSize;
@@ -891,7 +898,7 @@ int __cdecl R_AllocateDescriptorHeap_Linear_Internal(GfxDescriptorState *param_1
     uVar2 = iVar7 + uVar5;
     if (rg.stats != (trStatistics_t *)0x0) {
       pGVar3 = (rg.stats)->linearDescriptorHeapsRenderStats +
-               (param_1->descHeapInfo->field2_0x20).linear.id;
+               (descState->descHeapInfo->field2_0x20).linear.id;
       if (pGVar3->heapHighWaterMark < (int)uVar2) {
         pGVar3->heapHighWaterMark = uVar2;
       }
@@ -903,15 +910,15 @@ int __cdecl R_AllocateDescriptorHeap_Linear_Internal(GfxDescriptorState *param_1
     }
     if (uVar4 < uVar2) {
       R_WarnOncePerFrame(R_WARN_DESCRIPTOR_HEAP_OVERFLOW);
-      param_1->heapOverflow = true;
-      param_1->heapHead = 0;
-      param_1->heapPageEnd = 0;
+      descState->heapOverflow = true;
+      descState->heapHead = 0;
+      descState->heapPageEnd = 0;
       return -1;
     }
-    iVar8 = iVar7 + param_2;
-    param_1->heapPageEnd = uVar2;
+    iVar8 = iVar7 + descriptorCount;
+    descState->heapPageEnd = uVar2;
   }
-  param_1->heapHead = iVar8;
+  descState->heapHead = iVar8;
   return iVar7;
 }
 
@@ -923,7 +930,9 @@ int __cdecl R_AllocateDescriptorHeap_Linear_Internal(GfxDescriptorState *param_1
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-uint __cdecl R_AllocateDescriptors(GfxDescriptorState *param_1,uint param_2,uint param_3)
+uint __cdecl
+R_AllocateDescriptors
+          (GfxDescriptorState *descState,uint numDescriptors,uint rootSignatureMaxDescriptors)
 
 {
   GfxDescriptorHeapInfoType GVar1;
@@ -931,49 +940,50 @@ uint __cdecl R_AllocateDescriptors(GfxDescriptorState *param_1,uint param_2,uint
   GfxDescriptorHeapInfo *pGVar3;
   bool bVar4;
   uint uVar5;
+  uint beginIndex;
   uint uVar6;
-  uint uVar7;
   
   Profile_Begin(0x9b);
-  if (param_2 == 0) {
+  if (numDescriptors == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x35b,
                        ASSERT_TYPE_ASSERT,"(numDescriptors)","%s");
   }
-  if (param_1->descHeapInfo == (GfxDescriptorHeapInfo *)0x0) {
+  if (descState->descHeapInfo == (GfxDescriptorHeapInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x35e,
                        ASSERT_TYPE_ASSERT,"(heapInfo)","%s");
   }
-  GVar1 = param_1->descHeapInfo->type;
+  GVar1 = descState->descHeapInfo->type;
   if (GVar1 == GFX_DESCHEAP_INFO_RING) {
-    pGVar3 = param_1->descHeapInfo;
-    if (param_3 < param_2) {
+    pGVar3 = descState->descHeapInfo;
+    if (rootSignatureMaxDescriptors < numDescriptors) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x32f,
                          ASSERT_TYPE_ASSERT,
                          "( numDescriptorsOrig ) <= ( rootSignatureMaxDescriptors )",
                          "%s <= %s\n\t%u, %u");
     }
-    if (((param_1->descHeapInfo->handle).parent)->descriptorSize != 0x20) {
+    if (((descState->descHeapInfo->handle).parent)->descriptorSize != 0x20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x333,
                          ASSERT_TYPE_ASSERT,
                          "( ( descState->descHeapInfo->handle.parent->descriptorSize == DESCRIPTOR_SIZE ) )"
                          ,"( descState->descHeapInfo->handle.parent->descriptorSize ) = %u");
     }
-    uVar7 = (param_2 & 1) + param_2;
-    if (param_3 < uVar7) {
-      param_3 = uVar7;
+    uVar6 = (numDescriptors & 1) + numDescriptors;
+    if (rootSignatureMaxDescriptors < uVar6) {
+      rootSignatureMaxDescriptors = uVar6;
     }
-    uVar6 = (pGVar3->handle).used;
-    uVar5 = uVar6 + param_3;
+    beginIndex = (pGVar3->handle).used;
+    uVar5 = beginIndex + rootSignatureMaxDescriptors;
     uVar2 = (pGVar3->handle).totalSlots;
     if (uVar2 <= uVar5) {
       (pGVar3->handle).used = 0;
-      uVar6 = 0;
+      beginIndex = 0;
     }
-    R_DynamicRingBufferAcquire(&(pGVar3->field2_0x20).ring.ringBuffer,uVar6,uVar6 + uVar7);
+    R_DynamicRingBufferAcquire(&(pGVar3->field2_0x20).ring.ringBuffer,beginIndex,beginIndex + uVar6)
+    ;
     if (uVar2 <= uVar5) {
       bVar4 = R_IsLockedIfGfxImmediateContext(g_dx.immediateContext);
       if (!bVar4) {
@@ -986,7 +996,7 @@ uint __cdecl R_AllocateDescriptors(GfxDescriptorState *param_1,uint param_2,uint
                 (g_dx.immediateContext,0x8840000,0,0xffffffff00);
     }
     uVar5 = (pGVar3->handle).used;
-    (pGVar3->handle).used = uVar5 + uVar7;
+    (pGVar3->handle).used = uVar5 + uVar6;
   }
   else {
     if (GVar1 != GFX_DESCHEAP_INFO_LINEAR) {
@@ -994,7 +1004,7 @@ uint __cdecl R_AllocateDescriptors(GfxDescriptorState *param_1,uint param_2,uint
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x36d,
                          ASSERT_TYPE_ASSERT,"","Unhandled GfxDescriptorHeapInfo type");
     }
-    uVar5 = R_AllocateDescriptorHeap_Linear_Internal(param_1,param_2);
+    uVar5 = R_AllocateDescriptorHeap_Linear_Internal(descState,numDescriptors);
   }
   Profile_EndInternal((double *)0x0);
   return uVar5;
@@ -1014,29 +1024,29 @@ uint __cdecl R_AllocateDescriptors(GfxDescriptorState *param_1,uint param_2,uint
 // ptradd PTRADD 151b69570 -1 4
 // ptradd PTRADD 151b69570 -1 4
 
-void __cdecl R_InitGlobalDescriptorPools(ID3D12Device *param_1)
+void __cdecl R_InitGlobalDescriptorPools(ID3D12Device *device)
 
 {
   XB3ConsoleType XVar1;
   uint uVar2;
   uint uVar3;
   
-  R_CreateDescriptorHeap(param_1,D3D12_DESCRIPTOR_HEAP_TYPE_RTV,false,0x1000,s_descriptorHeaps);
-  R_CreateDescriptorHeap(param_1,D3D12_DESCRIPTOR_HEAP_TYPE_DSV,false,0x1000,s_descriptorHeaps + 1);
+  R_CreateDescriptorHeap(device,D3D12_DESCRIPTOR_HEAP_TYPE_RTV,false,0x1000,s_descriptorHeaps);
+  R_CreateDescriptorHeap(device,D3D12_DESCRIPTOR_HEAP_TYPE_DSV,false,0x1000,s_descriptorHeaps + 1);
   R_CreateDescriptorHeap
-            (param_1,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,false,0x17800,s_descriptorHeaps + 2);
+            (device,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,false,0x17800,s_descriptorHeaps + 2);
   XVar1 = Sys_GetXB3ConsoleType();
   if (XVar1 == XB3_CONSOLE_SCORPIO) {
     g_primaryDescriptorHeapSize = g_primaryDescriptorHeapSize + 0x49bc0;
   }
   R_CreateDescriptorHeap
-            (param_1,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,true,
+            (device,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,true,
              PERSISTENT_TABLES_HEAP_SIZE + 0xa2080 + g_primaryDescriptorHeapSize,
              s_descriptorHeaps + 3);
   R_CreateDescriptorHeap
-            (param_1,D3D12XBOX_DESCRIPTOR_HEAP_TYPE_SAMPLER_UNBOUNDED,true,4,s_descriptorHeaps + 4);
+            (device,D3D12XBOX_DESCRIPTOR_HEAP_TYPE_SAMPLER_UNBOUNDED,true,4,s_descriptorHeaps + 4);
   R_InitializeDescriptorHeap
-            (param_1,D3D12_DESCRIPTOR_HEAP_TYPE_RTV,false,0x1000,
+            (device,D3D12_DESCRIPTOR_HEAP_TYPE_RTV,false,0x1000,
              (GfxDescriptorHeapHandle *)&g_descriptorPools);
   g_descriptorPools.rtViewPool.nextSlot =
        PMem_Alloc(0x4000,4,MEM_POOL_MAIN,PMEM_STACK_GAME,"R_InitializeDescriptorHeap_PoolAllocator")
@@ -1055,8 +1065,8 @@ void __cdecl R_InitGlobalDescriptorPools(ID3D12Device *param_1)
   }
   g_descriptorPools.rtViewPool.nextSlot[g_descriptorPools.rtViewPool.handle.totalSlots - 1] = 0;
   R_InitializeDescriptorHeap
-            (param_1,D3D12_DESCRIPTOR_HEAP_TYPE_DSV,false,0x1000,
-             &g_descriptorPools.dsViewPool.handle);
+            (device,D3D12_DESCRIPTOR_HEAP_TYPE_DSV,false,0x1000,&g_descriptorPools.dsViewPool.handle
+            );
   g_descriptorPools.dsViewPool.nextSlot =
        PMem_Alloc(0x4000,4,MEM_POOL_MAIN,PMEM_STACK_GAME,"R_InitializeDescriptorHeap_PoolAllocator")
   ;
@@ -1074,7 +1084,7 @@ void __cdecl R_InitGlobalDescriptorPools(ID3D12Device *param_1)
   }
   g_descriptorPools.dsViewPool.nextSlot[g_descriptorPools.dsViewPool.handle.totalSlots - 1] = 0;
   R_InitializeDescriptorHeap
-            (param_1,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,false,0x17800,
+            (device,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,false,0x17800,
              &g_descriptorPools.shaderViewPool.handle);
   g_descriptorPools.shaderViewPool.nextSlot =
        PMem_Alloc(0x5e000,4,MEM_POOL_MAIN,PMEM_STACK_GAME,"R_InitializeDescriptorHeap_PoolAllocator"
@@ -1093,7 +1103,7 @@ void __cdecl R_InitGlobalDescriptorPools(ID3D12Device *param_1)
   }
   g_descriptorPools.shaderViewPool.nextSlot[g_descriptorPools.shaderViewPool.handle.totalSlots - 1]
        = 0;
-  R_InitGlobalNullDescriptors(param_1);
+  R_InitGlobalNullDescriptors(device);
   return;
 }
 
@@ -1106,7 +1116,7 @@ void __cdecl R_InitGlobalDescriptorPools(ID3D12Device *param_1)
 /* WARNING: Enum "D3D12_TEXTURE_ADDRESS_MODE": Some values do not have unique names */
 /* WARNING: Enum "MaterialCodeSampler": Some values do not have unique names */
 
-void __cdecl R_InitRootSignatures(ID3D12Device *param_1)
+void __cdecl R_InitRootSignatures(ID3D12Device *device)
 
 {
   int iVar1;
@@ -1116,9 +1126,9 @@ void __cdecl R_InitRootSignatures(ID3D12Device *param_1)
   longlong lVar5;
   int iVar6;
   uint *puVar7;
-  D3D12_STATIC_SAMPLER_DESC *pDVar8;
-  ID3D12RootSignature **ppIVar9;
-  longlong lVar10;
+  D3D12_STATIC_SAMPLER_DESC *staticSampler;
+  ID3D12RootSignature **ppIVar8;
+  longlong lVar9;
   undefined1 auStackY_618 [32];
   longlong *plStack_5d8;
   ID3D12Device *local_5d0;
@@ -1134,14 +1144,14 @@ void __cdecl R_InitRootSignatures(ID3D12Device *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_618;
-  ppIVar9 = &g_rootSignatureDescs[0].rootSignature;
-  lVar10 = 2;
-  local_5d0 = param_1;
+  ppIVar8 = &g_rootSignatureDescs[0].rootSignature;
+  lVar9 = 2;
+  local_5d0 = device;
   do {
     pIVar2 = local_5d0;
     iVar6 = 0;
     puVar7 = local_358;
-    pDVar4 = (D3D12_DESCRIPTOR_RANGE *)((longlong)ppIVar9 + -0x554);
+    pDVar4 = (D3D12_DESCRIPTOR_RANGE *)((longlong)ppIVar8 + -0x554);
     lVar5 = 0x19;
     do {
       iVar1 = *(int *)((longlong)(pDVar4 + -2) + 4);
@@ -1195,14 +1205,14 @@ LAB_1420e93be:
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
     puStack_5c0 = local_358;
-    pDVar8 = aDStack_598;
+    staticSampler = aDStack_598;
     uVar3 = 4;
     uStack_5a8 = 1;
     aiStack_5c8[0] = iVar6;
     do {
-      R_BuildStaticSamplerStateDesc((MaterialCodeSampler)uVar3,pDVar8);
+      R_BuildStaticSamplerStateDesc((MaterialCodeSampler)uVar3,staticSampler);
       uVar3 = uVar3 + 1;
-      pDVar8 = pDVar8 + 1;
+      staticSampler = staticSampler + 1;
     } while (uVar3 < 0xf);
     uStack_5b8 = 0xb;
     pDStack_5b0 = aDStack_598;
@@ -1218,7 +1228,7 @@ LAB_1420e93be:
       R_ErrorDescription(iVar6);
       Sys_Error((ObfuscateErrorText)0x14436e1e0);
     }
-    if (COMPUTE_DEFAULT_ROOT_SIGNATURE < ((GfxRootSignatureDesc *)(ppIVar9 + -0xb0))->type) {
+    if (COMPUTE_DEFAULT_ROOT_SIGNATURE < ((GfxRootSignatureDesc *)(ppIVar8 + -0xb0))->type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x165,
                          ASSERT_TYPE_ASSERT,
@@ -1227,14 +1237,14 @@ LAB_1420e93be:
                          "rootSignatureDesc->type doesn\'t index ARRAY_COUNT( g_rootSignatureTypeNames )\n\t%i not in [0, %i)"
                         );
     }
-    PIXSetDebugName((ID3D12DeviceChild *)*ppIVar9,
-                    g_rootSignatureTypeNames[(int)((GfxRootSignatureDesc *)(ppIVar9 + -0xb0))->type]
+    PIXSetDebugName((ID3D12DeviceChild *)*ppIVar8,
+                    g_rootSignatureTypeNames[(int)((GfxRootSignatureDesc *)(ppIVar8 + -0xb0))->type]
                    );
     (**(code **)(*plStack_5d8 + 0x10))();
-    ppIVar9 = ppIVar9 + 0xb1;
+    ppIVar8 = ppIVar8 + 0xb1;
     plStack_5d8 = (longlong *)0x0;
-    lVar10 = lVar10 + -1;
-    if (lVar10 == 0) {
+    lVar9 = lVar9 + -1;
+    if (lVar9 == 0) {
       return;
     }
   } while( true );
@@ -1246,7 +1256,7 @@ LAB_1420e93be:
 
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_InitCommandSignatures(ID3D12Device *param_1)
+void __cdecl R_InitCommandSignatures(ID3D12Device *device)
 
 {
   ID3D12RootSignature *pIVar1;
@@ -1265,8 +1275,8 @@ void __cdecl R_InitCommandSignatures(ID3D12Device *param_1)
   local_28 = 0x14;
   local_24 = 1;
   local_18 = 0;
-  iVar3 = (**(code **)(param_1->_padding_ + 0x148))
-                    (param_1,&local_28,g_rootSignatureDescs[0].rootSignature,
+  iVar3 = (**(code **)(device->_padding_ + 0x148))
+                    (device,&local_28,g_rootSignatureDescs[0].rootSignature,
                      &_GUID_c36a797c_ec80_4f0a_8985_a7b2475082d1,0x151b69590);
   if (iVar3 < 0) {
     R_ErrorDescription(iVar3);
@@ -1277,9 +1287,9 @@ void __cdecl R_InitCommandSignatures(ID3D12Device *param_1)
   local_28 = 0x10;
   local_24 = 1;
   local_18 = 0;
-  iVar3 = (**(code **)(param_1->_padding_ + 0x148))
-                    (param_1,&local_28,pIVar1,&_GUID_c36a797c_ec80_4f0a_8985_a7b2475082d1,
-                     0x151b69588);
+  iVar3 = (**(code **)(device->_padding_ + 0x148))
+                    (device,&local_28,pIVar1,&_GUID_c36a797c_ec80_4f0a_8985_a7b2475082d1,0x151b69588
+                    );
   if (iVar3 < 0) {
     R_ErrorDescription(iVar3);
     Sys_Error((ObfuscateErrorText)0x14436efe0);
@@ -1289,9 +1299,9 @@ void __cdecl R_InitCommandSignatures(ID3D12Device *param_1)
   local_28 = 0xc;
   local_24 = 1;
   local_18 = 0;
-  iVar3 = (**(code **)(param_1->_padding_ + 0x148))
-                    (param_1,&local_28,pIVar2,&_GUID_c36a797c_ec80_4f0a_8985_a7b2475082d1,
-                     0x151b69598);
+  iVar3 = (**(code **)(device->_padding_ + 0x148))
+                    (device,&local_28,pIVar2,&_GUID_c36a797c_ec80_4f0a_8985_a7b2475082d1,0x151b69598
+                    );
   if (iVar3 < 0) {
     R_ErrorDescription(iVar3);
     Sys_Error((ObfuscateErrorText)0x14436f0e0);
@@ -1301,9 +1311,9 @@ void __cdecl R_InitCommandSignatures(ID3D12Device *param_1)
   local_28 = 0xc;
   local_24 = 1;
   local_18 = 0;
-  iVar3 = (**(code **)(param_1->_padding_ + 0x148))
-                    (param_1,&local_28,pIVar2,&_GUID_c36a797c_ec80_4f0a_8985_a7b2475082d1,
-                     0x151b695a0);
+  iVar3 = (**(code **)(device->_padding_ + 0x148))
+                    (device,&local_28,pIVar2,&_GUID_c36a797c_ec80_4f0a_8985_a7b2475082d1,0x151b695a0
+                    );
   if (iVar3 < 0) {
     R_ErrorDescription(iVar3);
     Sys_Error((ObfuscateErrorText)0x14436f0e0);
@@ -1316,16 +1326,16 @@ void __cdecl R_InitCommandSignatures(ID3D12Device *param_1)
 
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-ID3D12CommandSignature * __cdecl R_GetCommandSignature(GfxCommandSignatureType param_1)
+ID3D12CommandSignature * __cdecl R_GetCommandSignature(GfxCommandSignatureType commandSignatureType)
 
 {
-  if (param_1 == GFX_COMMAND_SIGNATURE_INVALID) {
+  if (commandSignatureType == GFX_COMMAND_SIGNATURE_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,"(commandSignatureType != GFX_COMMAND_SIGNATURE_INVALID)",
                        "%s");
   }
-  if (GFX_COMMAND_SIGNATURE_COMPUTE_ASYNC < param_1) {
+  if (GFX_COMMAND_SIGNATURE_COMPUTE_ASYNC < commandSignatureType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x40b,
                        ASSERT_TYPE_ASSERT,
@@ -1334,7 +1344,7 @@ ID3D12CommandSignature * __cdecl R_GetCommandSignature(GfxCommandSignatureType p
                        "commandSignatureType doesn\'t index GFX_COMMAND_SIGNATURE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  return g_commandSignatures[(int)param_1];
+  return g_commandSignatures[(int)commandSignatureType];
 }
 
 
@@ -1343,7 +1353,7 @@ ID3D12CommandSignature * __cdecl R_GetCommandSignature(GfxCommandSignatureType p
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
-void __cdecl R_InitDescriptorState(GfxDescriptorState *param_1)
+void __cdecl R_InitDescriptorState(GfxDescriptorState *descState)
 
 {
   uint *puVar1;
@@ -1357,56 +1367,56 @@ void __cdecl R_InitDescriptorState(GfxDescriptorState *param_1)
   longlong lVar9;
   
   R_InitDescriptorRange
-            (param_1,GRAPHICS_DESC_RANGE_START,DESCRIPTOR_RANGE_VIEW,0,0x28,
-             (GfxDescriptorSetBase *)&param_1->dynamicDescriptorSets);
+            (descState,GRAPHICS_DESC_RANGE_START,DESCRIPTOR_RANGE_VIEW,0,0x28,
+             (GfxDescriptorSetBase *)&descState->dynamicDescriptorSets);
   R_InitDescriptorRange
-            (param_1,HS_VIEW_RANGE,DESCRIPTOR_RANGE_VIEW,0,0x28,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 1));
+            (descState,HS_VIEW_RANGE,DESCRIPTOR_RANGE_VIEW,0,0x28,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 1));
   lVar9 = 2;
   R_InitDescriptorRange
-            (param_1,DS_VIEW_RANGE,DESCRIPTOR_RANGE_VIEW,0,0x28,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 2));
+            (descState,DS_VIEW_RANGE,DESCRIPTOR_RANGE_VIEW,0,0x28,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 2));
   R_InitDescriptorRange
-            (param_1,PS_VIEW_RANGE_LOWER,DESCRIPTOR_RANGE_VIEW,0,0x16,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 3));
+            (descState,PS_VIEW_RANGE_LOWER,DESCRIPTOR_RANGE_VIEW,0,0x16,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 3));
   R_InitDescriptorRange
-            (param_1,PS_VIEW_RANGE_UPPER,DESCRIPTOR_RANGE_VIEW,0x16,0x12,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 4));
+            (descState,PS_VIEW_RANGE_UPPER,DESCRIPTOR_RANGE_VIEW,0x16,0x12,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 4));
   R_InitDescriptorRange
-            (param_1,SCENE_BUFFER_TABLE,DESCRIPTOR_RANGE_VIEW,0,0x2d,
-             (GfxDescriptorSetBase *)&param_1->persistentDescriptorSets);
+            (descState,SCENE_BUFFER_TABLE,DESCRIPTOR_RANGE_VIEW,0,0x2d,
+             (GfxDescriptorSetBase *)&descState->persistentDescriptorSets);
   R_InitDescriptorRange
-            (param_1,SCENE_TEXTURE_TABLE,DESCRIPTOR_RANGE_VIEW,0x2d,0x2b,
-             (GfxDescriptorSetBase *)((param_1->persistentDescriptorSets)._Elems + 1));
+            (descState,SCENE_TEXTURE_TABLE,DESCRIPTOR_RANGE_VIEW,0x2d,0x2b,
+             (GfxDescriptorSetBase *)((descState->persistentDescriptorSets)._Elems + 1));
   R_InitDescriptorRange
-            (param_1,GRAPHICS_VIEW_RANGE_LARGE_TABLE,DESCRIPTOR_RANGE_VIEW,0x58,0x400,
-             (GfxDescriptorSetBase *)((param_1->persistentDescriptorSets)._Elems + 2));
+            (descState,GRAPHICS_VIEW_RANGE_LARGE_TABLE,DESCRIPTOR_RANGE_VIEW,0x58,0x400,
+             (GfxDescriptorSetBase *)((descState->persistentDescriptorSets)._Elems + 2));
   R_InitDescriptorRange
-            (param_1,GRAPHICS_DESC_RANGE_END,DESCRIPTOR_RANGE_VIEW,4,3,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 5));
+            (descState,GRAPHICS_DESC_RANGE_END,DESCRIPTOR_RANGE_VIEW,4,3,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 5));
   lVar8 = 0xe;
   R_InitDescriptorRange
-            (param_1,COMPUTE_CBV_RANGE,DESCRIPTOR_RANGE_BUFFER,0,0xe,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 6));
+            (descState,COMPUTE_CBV_RANGE,DESCRIPTOR_RANGE_BUFFER,0,0xe,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 6));
   R_InitDescriptorRange
-            (param_1,COMPUTE_SRV_RANGE,DESCRIPTOR_RANGE_VIEW,0,0x24,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 7));
+            (descState,COMPUTE_SRV_RANGE,DESCRIPTOR_RANGE_VIEW,0,0x24,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 7));
   R_InitDescriptorRange
-            (param_1,COMPUTE_SRV_RANGE_LARGE_TABLE,DESCRIPTOR_RANGE_VIEW,0,0x4000,
-             (GfxDescriptorSetBase *)((param_1->persistentDescriptorSets)._Elems + 3));
+            (descState,COMPUTE_SRV_RANGE_LARGE_TABLE,DESCRIPTOR_RANGE_VIEW,0,0x4000,
+             (GfxDescriptorSetBase *)((descState->persistentDescriptorSets)._Elems + 3));
   R_InitDescriptorRange
-            (param_1,COMPUTE_DESC_RANGE_END,DESCRIPTOR_RANGE_VIEW,0,10,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 8));
+            (descState,COMPUTE_DESC_RANGE_END,DESCRIPTOR_RANGE_VIEW,0,10,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 8));
   R_InitDescriptorRange
-            (param_1,GRAPHICS_SAMPLER_RANGE,DESCRIPTOR_RANGE_SAMPLER,0,4,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 9));
+            (descState,GRAPHICS_SAMPLER_RANGE,DESCRIPTOR_RANGE_SAMPLER,0,4,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 9));
   R_InitDescriptorRange
-            (param_1,COMPUTE_SAMPLER_RANGE,DESCRIPTOR_RANGE_SAMPLER,0,4,
-             (GfxDescriptorSetBase *)((param_1->dynamicDescriptorSets)._Elems + 10));
-  puVar1 = &param_1->cbDescs[0][2].rootDescriptorSlot;
-  param_1->dirtyDescriptorRangeMask = 0xffff;
+            (descState,COMPUTE_SAMPLER_RANGE,DESCRIPTOR_RANGE_SAMPLER,0,4,
+             (GfxDescriptorSetBase *)((descState->dynamicDescriptorSets)._Elems + 10));
+  puVar1 = &descState->cbDescs[0][2].rootDescriptorSlot;
+  descState->dirtyDescriptorRangeMask = 0xffff;
   lVar4 = 0xe;
-  param_1->anyCbDescsDirty = true;
+  descState->anyCbDescsDirty = true;
   do {
     puVar1[-8] = 0xffffffff;
     puVar1[-4] = 0xffffffff;
@@ -1423,14 +1433,14 @@ void __cdecl R_InitDescriptorState(GfxDescriptorState *param_1)
     pDVar5 = pDVar6;
     do {
       if (((GfxRootDescriptorDesc *)(pDVar5 + -8))->type == GFX_ROOT_DESCRIPTOR_TYPE_CBV) {
-        if (param_1->cbDescs[pDVar5[-4]][(int)*pDVar5].rootDescriptorSlot != 0xffffffff) {
+        if (descState->cbDescs[pDVar5[-4]][(int)*pDVar5].rootDescriptorSlot != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x43e,
                              ASSERT_TYPE_ASSERT,
                              "(descState->cbDescs[rootDesc->startSlot][rootDesc->shaderVisibility].rootDescriptorSlot == 0xffffffff)"
                              ,"%s");
         }
-        param_1->cbDescs[pDVar5[-4]][(int)*pDVar5].rootDescriptorSlot = uVar7;
+        descState->cbDescs[pDVar5[-4]][(int)*pDVar5].rootDescriptorSlot = uVar7;
       }
       uVar7 = uVar7 + 1;
       pDVar5 = pDVar5 + 0xe;
@@ -1438,7 +1448,7 @@ void __cdecl R_InitDescriptorState(GfxDescriptorState *param_1)
     pDVar6 = pDVar6 + 0x162;
     lVar9 = lVar9 + -1;
   } while (lVar9 != 0);
-  pGVar2 = param_1->cbDescs[0] + 2;
+  pGVar2 = descState->cbDescs[0] + 2;
   lVar4 = 0xe;
   do {
     (*(GfxConstantBufferDescriptor (*) [6])(pGVar2 + -2))[0].location = 0;
@@ -1450,10 +1460,10 @@ void __cdecl R_InitDescriptorState(GfxDescriptorState *param_1)
     pGVar2 = pGVar2 + 6;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  param_1->dirtyDescriptorRangeMask = 0xffff;
-  pbVar3 = &param_1->cbDescs[0][2].dirty;
-  param_1->anyCbDescsDirty = true;
-  param_1->rootSignatureDirty = true;
+  descState->dirtyDescriptorRangeMask = 0xffff;
+  pbVar3 = &descState->cbDescs[0][2].dirty;
+  descState->anyCbDescsDirty = true;
+  descState->rootSignatureDirty = true;
   do {
     pbVar3[-0x20] = true;
     pbVar3[-0x10] = true;
@@ -1472,16 +1482,16 @@ void __cdecl R_InitDescriptorState(GfxDescriptorState *param_1)
 
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_DirtyDescriptorState(GfxDescriptorState *param_1)
+void __cdecl R_DirtyDescriptorState(GfxDescriptorState *descState)
 
 {
   bool *pbVar1;
   longlong lVar2;
   
-  param_1->dirtyDescriptorRangeMask = 0xffff;
-  pbVar1 = &param_1->cbDescs[0][2].dirty;
-  param_1->anyCbDescsDirty = true;
-  param_1->rootSignatureDirty = true;
+  descState->dirtyDescriptorRangeMask = 0xffff;
+  pbVar1 = &descState->cbDescs[0][2].dirty;
+  descState->anyCbDescsDirty = true;
+  descState->rootSignatureDirty = true;
   lVar2 = 0xe;
   do {
     pbVar1[-0x20] = true;
@@ -1501,13 +1511,13 @@ void __cdecl R_DirtyDescriptorState(GfxDescriptorState *param_1)
 
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_ClearDescriptorCBVs(GfxDescriptorState *param_1)
+void __cdecl R_ClearDescriptorCBVs(GfxDescriptorState *descState)
 
 {
   GfxConstantBufferDescriptor *pGVar1;
   longlong lVar2;
   
-  pGVar1 = param_1->cbDescs[0] + 2;
+  pGVar1 = descState->cbDescs[0] + 2;
   lVar2 = 0xe;
   do {
     (*(GfxConstantBufferDescriptor (*) [6])(pGVar1 + -2))[0].location = 0;
@@ -1532,8 +1542,8 @@ void __cdecl R_ClearDescriptorCBVs(GfxDescriptorState *param_1)
 
 void __cdecl
 R_InitDescriptorHeapInfo_Ring
-          (GfxDescriptorHeapInfo *param_1,D3D12_DESCRIPTOR_HEAP_TYPE param_2,uint param_3,
-          uint param_4,char *param_5)
+          (GfxDescriptorHeapInfo *descHeapInfo,D3D12_DESCRIPTOR_HEAP_TYPE type,uint numDescriptors,
+          uint dangerZone,char *debugName)
 
 {
   if (g_dx.d3d12device == (ID3D12Device *)0x0) {
@@ -1541,35 +1551,35 @@ R_InitDescriptorHeapInfo_Ring
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x46b,
                        ASSERT_TYPE_ASSERT,"(g_dx.d3d12device)","%s");
   }
-  if (param_1 == (GfxDescriptorHeapInfo *)0x0) {
+  if (descHeapInfo == (GfxDescriptorHeapInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x46c,
                        ASSERT_TYPE_ASSERT,"(descHeapInfo)","%s");
   }
-  if (param_3 == 0) {
+  if (numDescriptors == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x46d,
                        ASSERT_TYPE_ASSERT,"(numDescriptors)","%s");
   }
-  if (param_3 <= param_4) {
+  if (numDescriptors <= dangerZone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x46f,
                        ASSERT_TYPE_ASSERT,"( dangerZone ) < ( numDescriptors )","%s < %s\n\t%u, %u")
     ;
   }
-  param_1->type = GFX_DESCHEAP_INFO_RING;
-  (param_1->field2_0x20).linear.id = param_4;
-  R_InitializeDescriptorHeap(g_dx.d3d12device,param_2,true,param_3,&param_1->handle);
-  memset((void *)((longlong)&param_1->field2_0x20 + 8),0,0x840);
-  if (param_5 == (char *)0x0) {
+  descHeapInfo->type = GFX_DESCHEAP_INFO_RING;
+  (descHeapInfo->field2_0x20).linear.id = dangerZone;
+  R_InitializeDescriptorHeap(g_dx.d3d12device,type,true,numDescriptors,&descHeapInfo->handle);
+  memset((void *)((longlong)&descHeapInfo->field2_0x20 + 8),0,0x840);
+  if (debugName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x47a,
                        ASSERT_TYPE_ASSERT,"(debugName)","%s");
   }
-  *(char **)((longlong)&param_1->field2_0x20 + 0x840) = param_5;
-  *(code **)((longlong)&param_1->field2_0x20 + 0x838) = R_HW_IsFencePending;
-  (param_1->field2_0x20).ring.ringBuffer.bufSize = param_3;
-  *(undefined1 *)((longlong)&param_1->field2_0x20 + 0x82d) = 1;
+  *(char **)((longlong)&descHeapInfo->field2_0x20 + 0x840) = debugName;
+  *(code **)((longlong)&descHeapInfo->field2_0x20 + 0x838) = R_HW_IsFencePending;
+  (descHeapInfo->field2_0x20).ring.ringBuffer.bufSize = numDescriptors;
+  *(undefined1 *)((longlong)&descHeapInfo->field2_0x20 + 0x82d) = 1;
   return;
 }
 
@@ -1583,8 +1593,8 @@ R_InitDescriptorHeapInfo_Ring
 
 void __cdecl
 R_InitDescriptorHeapInfo_Linear
-          (GfxDescriptorHeapInfo *param_1,D3D12_DESCRIPTOR_HEAP_TYPE param_2,uint param_3,
-          uint param_4,uint param_5,int param_6)
+          (GfxDescriptorHeapInfo *descHeapInfo,D3D12_DESCRIPTOR_HEAP_TYPE type,uint id,
+          uint numDescriptors,uint dangerZone,int pageSize)
 
 {
   if (g_dx.d3d12device == (ID3D12Device *)0x0) {
@@ -1592,18 +1602,18 @@ R_InitDescriptorHeapInfo_Linear
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x487,
                        ASSERT_TYPE_ASSERT,"(g_dx.d3d12device)","%s");
   }
-  if (param_1 == (GfxDescriptorHeapInfo *)0x0) {
+  if (descHeapInfo == (GfxDescriptorHeapInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x488,
                        ASSERT_TYPE_ASSERT,"(descHeapInfo)","%s");
   }
-  param_1->type = GFX_DESCHEAP_INFO_LINEAR;
-  R_InitializeDescriptorHeap(g_dx.d3d12device,param_2,true,param_4,&param_1->handle);
-  (param_1->field2_0x20).linear.pageSize = param_6;
-  (param_1->field2_0x20).linear.id = param_3;
-  (param_1->field2_0x20).linear.dangerZone = param_5;
-  (param_1->field2_0x20).linear.head = 0;
-  (param_1->field2_0x20).linear.testFailOffset = 0xffffffff;
+  descHeapInfo->type = GFX_DESCHEAP_INFO_LINEAR;
+  R_InitializeDescriptorHeap(g_dx.d3d12device,type,true,numDescriptors,&descHeapInfo->handle);
+  (descHeapInfo->field2_0x20).linear.pageSize = pageSize;
+  (descHeapInfo->field2_0x20).linear.id = id;
+  (descHeapInfo->field2_0x20).linear.dangerZone = dangerZone;
+  (descHeapInfo->field2_0x20).linear.head = 0;
+  (descHeapInfo->field2_0x20).linear.testFailOffset = 0xffffffff;
   return;
 }
 
@@ -1613,27 +1623,27 @@ R_InitDescriptorHeapInfo_Linear
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_InitDescriptorHeapInfoState(GfxDescriptorState *param_1,GfxDescriptorHeapInfo *param_2)
+R_InitDescriptorHeapInfoState(GfxDescriptorState *descState,GfxDescriptorHeapInfo *descHeapInfo)
 
 {
-  if (param_2->type == GFX_DESCHEAP_INFO_RING) {
-    param_1->heapHead = -1;
-    param_1->descHeapInfo = param_2;
+  if (descHeapInfo->type == GFX_DESCHEAP_INFO_RING) {
+    descState->heapHead = -1;
+    descState->descHeapInfo = descHeapInfo;
     return;
   }
-  if (param_2->type != GFX_DESCHEAP_INFO_LINEAR) {
+  if (descHeapInfo->type != GFX_DESCHEAP_INFO_LINEAR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x4a1,
                        ASSERT_TYPE_ASSERT,"(descHeapInfo->type == GFX_DESCHEAP_INFO_LINEAR)","%s");
   }
-  if (param_1->descHeapInfo != (GfxDescriptorHeapInfo *)0x0) {
+  if (descState->descHeapInfo != (GfxDescriptorHeapInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x4a2,
                        ASSERT_TYPE_ASSERT,"(descState->descHeapInfo == nullptr)","%s");
   }
-  param_1->heapHead = 0;
-  param_1->heapPageEnd = 0;
-  param_1->descHeapInfo = param_2;
+  descState->heapHead = 0;
+  descState->heapPageEnd = 0;
+  descState->descHeapInfo = descHeapInfo;
   return;
 }
 
@@ -1642,11 +1652,11 @@ R_InitDescriptorHeapInfoState(GfxDescriptorState *param_1,GfxDescriptorHeapInfo 
 
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_ShutdownDescriptorHeapInfoState(GfxDescriptorState *param_1)
+void __cdecl R_ShutdownDescriptorHeapInfoState(GfxDescriptorState *descState)
 
 {
-  if (param_1->descHeapInfo->type == GFX_DESCHEAP_INFO_LINEAR) {
-    param_1->descHeapInfo = (GfxDescriptorHeapInfo *)0x0;
+  if (descState->descHeapInfo->type == GFX_DESCHEAP_INFO_LINEAR) {
+    descState->descHeapInfo = (GfxDescriptorHeapInfo *)0x0;
   }
   return;
 }
@@ -1656,16 +1666,16 @@ void __cdecl R_ShutdownDescriptorHeapInfoState(GfxDescriptorState *param_1)
 // global r_randomFailLinearHeap 1526fbf68 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 1526fbf68 40 1
 
-void __cdecl R_EndFrameDescriptorHeapInfo(GfxDescriptorHeapInfo *param_1,ulong64 param_2)
+void __cdecl R_EndFrameDescriptorHeapInfo(GfxDescriptorHeapInfo *info,ulong64 fence)
 
 {
   float fVar1;
   
-  if (param_1->type == GFX_DESCHEAP_INFO_RING) {
-    R_DynamicRingBufferInsertGivenFence(&(param_1->field2_0x20).ring.ringBuffer,param_2);
+  if (info->type == GFX_DESCHEAP_INFO_RING) {
+    R_DynamicRingBufferInsertGivenFence(&(info->field2_0x20).ring.ringBuffer,fence);
     return;
   }
-  if (param_1->type != GFX_DESCHEAP_INFO_LINEAR) {
+  if (info->type != GFX_DESCHEAP_INFO_LINEAR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x4c8,
                        ASSERT_TYPE_ASSERT,"","Unhandled D3DDescriptorHeapInfo type");
@@ -1673,13 +1683,13 @@ void __cdecl R_EndFrameDescriptorHeapInfo(GfxDescriptorHeapInfo *param_1,ulong64
   fVar1 = I_random();
   if (fVar1 < (r_randomFailLinearHeap->current).value) {
     fVar1 = I_random();
-    (param_1->field2_0x20).linear.testFailOffset =
-         (uint)(longlong)(fVar1 * (float)(param_1->handle).totalSlots);
-    (param_1->field2_0x20).linear.head = 0;
+    (info->field2_0x20).linear.testFailOffset =
+         (uint)(longlong)(fVar1 * (float)(info->handle).totalSlots);
+    (info->field2_0x20).linear.head = 0;
     return;
   }
-  (param_1->field2_0x20).linear.testFailOffset = 0xffffffff;
-  (param_1->field2_0x20).linear.head = 0;
+  (info->field2_0x20).linear.testFailOffset = 0xffffffff;
+  (info->field2_0x20).linear.head = 0;
   return;
 }
 
@@ -1692,7 +1702,7 @@ void __cdecl R_EndFrameDescriptorHeapInfo(GfxDescriptorHeapInfo *param_1,ulong64
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_CheckReserveDescriptorHeaps(GfxDescriptorState *param_1)
+bool __cdecl R_CheckReserveDescriptorHeaps(GfxDescriptorState *descState)
 
 {
   int iVar1;
@@ -1701,17 +1711,17 @@ bool __cdecl R_CheckReserveDescriptorHeaps(GfxDescriptorState *param_1)
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  if (param_1 == (GfxDescriptorState *)0x0) {
+  if (descState == (GfxDescriptorState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x4cf,
                        ASSERT_TYPE_ASSERT,"(descState)","%s");
   }
-  if (param_1->descHeapInfo == (GfxDescriptorHeapInfo *)0x0) {
+  if (descState->descHeapInfo == (GfxDescriptorHeapInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,"(descState->descHeapInfo)","%s");
   }
-  pGVar3 = param_1->descHeapInfo;
+  pGVar3 = descState->descHeapInfo;
   if (pGVar3->type == GFX_DESCHEAP_INFO_LINEAR) {
     if ((pGVar3->handle).totalSlots <
         (pGVar3->field2_0x20).linear.head + (pGVar3->field2_0x20).linear.dangerZone) {
@@ -1753,8 +1763,8 @@ bool __cdecl R_CheckReserveDescriptorHeaps(GfxDescriptorState *param_1)
 
 void __cdecl
 R_BindViewDescriptors
-          (ID3D12GraphicsCommandList *param_1,GfxDescriptorHeapHandle *param_2,uint param_3,
-          uint param_4,bool param_5)
+          (ID3D12GraphicsCommandList *cmdList,GfxDescriptorHeapHandle *heapHandle,
+          uint rootDescriptorIndex,uint descriptorSlot,bool isCompute)
 
 {
   uint *puVar1;
@@ -1762,32 +1772,32 @@ R_BindViewDescriptors
   ulonglong uVar3;
   uint uVar4;
   
-  puVar1 = (param_1->m_Putter).m_pCurrent;
-  puVar2 = (param_1->m_Putter).m_pLimit_Api;
-  uVar3 = (ulonglong)param_3;
-  uVar4 = (param_2->startSlot + param_4) * param_2->parent->descriptorSize +
-          (int)(param_2->parent->heapStartGPUHandle).ptr;
-  if (!param_5) {
+  puVar1 = (cmdList->m_Putter).m_pCurrent;
+  puVar2 = (cmdList->m_Putter).m_pLimit_Api;
+  uVar3 = (ulonglong)rootDescriptorIndex;
+  uVar4 = (heapHandle->startSlot + descriptorSlot) * heapHandle->parent->descriptorSize +
+          (int)(heapHandle->parent->heapStartGPUHandle).ptr;
+  if (!isCompute) {
     if (puVar1 < puVar2) {
-      *puVar1 = param_1->m_GraphicsRootPacketHeader[uVar3];
+      *puVar1 = cmdList->m_GraphicsRootPacketHeader[uVar3];
       puVar1[1] = uVar4;
-      (param_1->m_Putter).m_pCurrent = puVar1 + 2;
+      (cmdList->m_Putter).m_pCurrent = puVar1 + 2;
       return;
     }
                     /* WARNING: Could not recover jumptable at 0x0001420e5df5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x120))(param_1,uVar3);
+    (**(code **)(cmdList->_padding_ + 0x120))(cmdList,uVar3);
     return;
   }
   if (puVar1 < puVar2) {
-    *puVar1 = param_1->m_ComputeRootPacketHeader[uVar3];
+    *puVar1 = cmdList->m_ComputeRootPacketHeader[uVar3];
     puVar1[1] = uVar4;
-    (param_1->m_Putter).m_pCurrent = puVar1 + 2;
+    (cmdList->m_Putter).m_pCurrent = puVar1 + 2;
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x0001420e5dbe. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x118))(param_1,uVar3);
+  (**(code **)(cmdList->_padding_ + 0x118))(cmdList,uVar3);
   return;
 }
 
@@ -1799,7 +1809,7 @@ R_BindViewDescriptors
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_FlushDescriptorStateInternal(ID3D12GraphicsCommandList *param_1,GfxDescriptorState *param_2)
+R_FlushDescriptorStateInternal(ID3D12GraphicsCommandList *cmdList,GfxDescriptorState *descState)
 
 {
   GfxRootDescriptorDesc *pGVar1;
@@ -1810,28 +1820,28 @@ R_FlushDescriptorStateInternal(ID3D12GraphicsCommandList *param_1,GfxDescriptorS
   ulong64 uVar6;
   byte bVar7;
   uint uVar8;
-  uint uVar9;
-  code *pcVar10;
-  bool *pbVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  uint uVar14;
-  int iVar15;
-  undefined8 uVar16;
-  uint uVar17;
-  D3D12_SHADER_VISIBILITY *pDVar18;
+  uint dstDescriptorSlot;
+  code *pcVar9;
+  bool *pbVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  uint uVar13;
+  int iVar14;
+  undefined8 uVar15;
+  uint uVar16;
+  D3D12_SHADER_VISIBILITY *pDVar17;
+  uint uVar18;
   uint uVar19;
-  uint uVar20;
-  uint *puVar21;
-  uint uVar22;
+  uint *puVar20;
+  uint uVar21;
   
-  if (param_2->rootSignatureType == ROOT_SIGNATURE_COUNT) {
+  if (descState->rootSignatureType == ROOT_SIGNATURE_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x552,
                        ASSERT_TYPE_ASSERT,"(descState->rootSignatureType != UNSET_ROOT_SIGNATURE)",
                        "%s");
   }
-  GVar2 = param_2->rootSignatureType;
+  GVar2 = descState->rootSignatureType;
   if (g_rootSignatureDescs[(int)GVar2].rootSignature == (ID3D12RootSignature *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x555,
@@ -1839,18 +1849,18 @@ R_FlushDescriptorStateInternal(ID3D12GraphicsCommandList *param_1,GfxDescriptorS
   }
   Profile_Begin(0x99);
   GVar3 = g_rootSignatureDescs[(int)GVar2].type;
-  if (param_2->rootSignatureDirty == false) {
-    uVar8 = param_2->dirtyDescriptorRangeMask;
+  if (descState->rootSignatureDirty == false) {
+    uVar8 = descState->dirtyDescriptorRangeMask;
     goto LAB_1420e6c2d;
   }
   if (GVar3 == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
-    pcVar10 = *(code **)(param_1->_padding_ + 0x108);
+    pcVar9 = *(code **)(cmdList->_padding_ + 0x108);
   }
   else {
-    pcVar10 = *(code **)(param_1->_padding_ + 0x110);
+    pcVar9 = *(code **)(cmdList->_padding_ + 0x110);
   }
-  (*pcVar10)(param_1,g_rootSignatureDescs[(int)GVar2].rootSignature);
-  (**(code **)(param_1->_padding_ + 0x100))(param_1,2);
+  (*pcVar9)(cmdList,g_rootSignatureDescs[(int)GVar2].rootSignature);
+  (**(code **)(cmdList->_padding_ + 0x100))(cmdList,2);
   uVar8 = (uint)s_descriptorHeaps[4].heapStartGPUHandle.ptr;
   if (GVar3 == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
     if (g_rootSignatureDescs[1].descriptors[4].type != GFX_ROOT_DESCRIPTOR_TYPE_SAMPLER_TABLE) {
@@ -1860,17 +1870,17 @@ R_FlushDescriptorStateInternal(ID3D12GraphicsCommandList *param_1,GfxDescriptorS
                          "(g_rootSignatureDescs[COMPUTE_DEFAULT_ROOT_SIGNATURE].descriptors[s_samplerComputeRootDescriptorIndex].type == GFX_ROOT_DESCRIPTOR_TYPE_SAMPLER_TABLE)"
                          ,"%s");
     }
-    puVar21 = (param_1->m_Putter).m_pCurrent;
-    if (puVar21 < (param_1->m_Putter).m_pLimit_Api) {
-      *puVar21 = param_1->m_ComputeRootPacketHeader[4];
-      puVar21[1] = uVar8;
-      (param_1->m_Putter).m_pCurrent = puVar21 + 2;
+    puVar20 = (cmdList->m_Putter).m_pCurrent;
+    if (puVar20 < (cmdList->m_Putter).m_pLimit_Api) {
+      *puVar20 = cmdList->m_ComputeRootPacketHeader[4];
+      puVar20[1] = uVar8;
+      (cmdList->m_Putter).m_pCurrent = puVar20 + 2;
     }
     else {
-      uVar16 = 4;
-      pcVar10 = *(code **)(param_1->_padding_ + 0x118);
+      uVar15 = 4;
+      pcVar9 = *(code **)(cmdList->_padding_ + 0x118);
 LAB_1420e6bd8:
-      (*pcVar10)(param_1,uVar16);
+      (*pcVar9)(cmdList,uVar15);
     }
   }
   else {
@@ -1881,49 +1891,49 @@ LAB_1420e6bd8:
                          "(g_rootSignatureDescs[GRAPHICS_DEFAULT_ROOT_SIGNATURE].descriptors[s_samplerGraphicsRootDescriptorIndex].type == GFX_ROOT_DESCRIPTOR_TYPE_SAMPLER_TABLE)"
                          ,"%s");
     }
-    puVar21 = (param_1->m_Putter).m_pCurrent;
-    if ((param_1->m_Putter).m_pLimit_Api <= puVar21) {
-      uVar16 = 0x17;
-      pcVar10 = *(code **)(param_1->_padding_ + 0x120);
+    puVar20 = (cmdList->m_Putter).m_pCurrent;
+    if ((cmdList->m_Putter).m_pLimit_Api <= puVar20) {
+      uVar15 = 0x17;
+      pcVar9 = *(code **)(cmdList->_padding_ + 0x120);
       goto LAB_1420e6bd8;
     }
-    *puVar21 = param_1->m_GraphicsRootPacketHeader[0x17];
-    puVar21[1] = uVar8;
-    (param_1->m_Putter).m_pCurrent = puVar21 + 2;
+    *puVar20 = cmdList->m_GraphicsRootPacketHeader[0x17];
+    puVar20[1] = uVar8;
+    (cmdList->m_Putter).m_pCurrent = puVar20 + 2;
   }
-  pbVar11 = &param_2->cbDescs[0][2].dirty;
-  lVar13 = 0xe;
+  pbVar10 = &descState->cbDescs[0][2].dirty;
+  lVar12 = 0xe;
   do {
-    pbVar11[-0x20] = true;
-    pbVar11[-0x10] = true;
-    *pbVar11 = true;
-    pbVar11[0x10] = true;
-    pbVar11[0x20] = true;
-    pbVar11[0x30] = true;
-    pbVar11 = pbVar11 + 0x60;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
-  uVar8 = param_2->dirtyDescriptorRangeMask | 0xffff;
-  param_2->anyCbDescsDirty = true;
-  param_2->rootSignatureDirty = false;
-  param_2->dirtyDescriptorRangeMask = uVar8;
+    pbVar10[-0x20] = true;
+    pbVar10[-0x10] = true;
+    *pbVar10 = true;
+    pbVar10[0x10] = true;
+    pbVar10[0x20] = true;
+    pbVar10[0x30] = true;
+    pbVar10 = pbVar10 + 0x60;
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
+  uVar8 = descState->dirtyDescriptorRangeMask | 0xffff;
+  descState->anyCbDescsDirty = true;
+  descState->rootSignatureDirty = false;
+  descState->dirtyDescriptorRangeMask = uVar8;
 LAB_1420e6c2d:
-  uVar20 = 0x1ff;
+  uVar19 = 0x1ff;
   if (GVar3 == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
-    uVar20 = 0x1e00;
+    uVar19 = 0x1e00;
   }
-  uVar19 = 0;
-  uVar14 = uVar8 & uVar20;
-  uVar22 = uVar19;
-  if (uVar14 != 0) {
+  uVar18 = 0;
+  uVar13 = uVar8 & uVar19;
+  uVar21 = uVar18;
+  if (uVar13 != 0) {
     do {
-      iVar15 = 0;
-      for (uVar12 = (ulonglong)uVar14; (uVar12 & 1) == 0; uVar12 = uVar12 >> 1 | 0x8000000000000000)
+      iVar14 = 0;
+      for (uVar11 = (ulonglong)uVar13; (uVar11 & 1) == 0; uVar11 = uVar11 >> 1 | 0x8000000000000000)
       {
-        iVar15 = iVar15 + 1;
+        iVar14 = iVar14 + 1;
       }
-      uVar22 = iVar15 + uVar22;
-      if (0xf < uVar22) {
+      uVar21 = iVar14 + uVar21;
+      if (0xf < uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x594,
                            ASSERT_TYPE_ASSERT,
@@ -1932,8 +1942,8 @@ LAB_1420e6c2d:
                            "dirtyRangeIndex doesn\'t index ARRAY_COUNT( descState->ranges )\n\t%i not in [0, %i)"
                           );
       }
-      uVar8 = param_2->ranges[uVar22].rootDescriptorSlot;
-      uVar12 = (ulonglong)uVar8;
+      uVar8 = descState->ranges[uVar21].rootDescriptorSlot;
+      uVar11 = (ulonglong)uVar8;
       if (0x18 < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x597,
@@ -1943,106 +1953,107 @@ LAB_1420e6c2d:
                            "rootDescriptorIndex doesn\'t index ARRAY_COUNT( rootSignatureDesc->descriptors )\n\t%i not in [0, %i)"
                           );
       }
-      pGVar1 = g_rootSignatureDescs[(int)GVar2].descriptors + uVar12;
+      pGVar1 = g_rootSignatureDescs[(int)GVar2].descriptors + uVar11;
       switch(pGVar1->type) {
       case GFX_ROOT_DESCRIPTOR_TYPE_UNDEFINED:
-        iVar15 = 0x5c0;
+        iVar14 = 0x5c0;
         goto LAB_1420e6e3a;
       default:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x5c8,
                            ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
       case GFX_ROOT_DESCRIPTOR_TYPE_CBV:
-        iVar15 = 0x5ba;
+        iVar14 = 0x5ba;
 LAB_1420e6e3a:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",iVar15,
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",iVar14,
                            ASSERT_TYPE_ASSERT,"","Invalid type for descriptor table");
       case GFX_ROOT_DESCRIPTOR_TYPE_CBV_TABLE:
       case GFX_ROOT_DESCRIPTOR_TYPE_SRV_DYNAMIC_TABLE:
       case GFX_ROOT_DESCRIPTOR_TYPE_UAV_TABLE:
       case GFX_ROOT_DESCRIPTOR_TYPE_UAV_VENDOR_TABLE:
-        pGVar4 = param_2->ranges[uVar22].descriptorSet;
-        if (param_2->ranges[uVar22].numSlots < 0x29) {
-          uVar17 = 0x40 - (int)LZCOUNT(*(longlong *)pGVar4);
+        pGVar4 = descState->ranges[uVar21].descriptorSet;
+        if (descState->ranges[uVar21].numSlots < 0x29) {
+          uVar16 = 0x40 - (int)LZCOUNT(*(longlong *)pGVar4);
         }
         else {
-          lVar13 = *(longlong *)pGVar4;
-          if (lVar13 == 0) break;
-          uVar17 = *(uint *)(lVar13 + 0x28);
+          lVar12 = *(longlong *)pGVar4;
+          if (lVar12 == 0) break;
+          uVar16 = *(uint *)(lVar12 + 0x28);
         }
-        if (uVar17 != 0) {
-          uVar9 = R_AllocateDescriptors(param_2,uVar17,(pGVar1->rangeParameter).NumDescriptors);
+        if (uVar16 != 0) {
+          dstDescriptorSlot =
+               R_AllocateDescriptors(descState,uVar16,(pGVar1->rangeParameter).NumDescriptors);
           R_FlushDescriptorRange
-                    (param_1,param_2->ranges + uVar22,&param_2->descHeapInfo->handle,uVar17,uVar9,
-                     uVar8,GVar3 == COMPUTE_DEFAULT_ROOT_SIGNATURE);
+                    (cmdList,descState->ranges + uVar21,&descState->descHeapInfo->handle,uVar16,
+                     dstDescriptorSlot,uVar8,GVar3 == COMPUTE_DEFAULT_ROOT_SIGNATURE);
         }
         break;
       case GFX_ROOT_DESCRIPTOR_TYPE_SRV_PERSISTENT_TABLE:
-        lVar13 = *(longlong *)param_2->ranges[uVar22].descriptorSet;
-        if (lVar13 != 0) {
-          puVar21 = (param_1->m_Putter).m_pCurrent;
-          uVar17 = *(int *)(lVar13 + 0x10) * *(int *)(*(longlong *)(lVar13 + 8) + 0xc) +
-                   *(int *)(*(longlong *)(lVar13 + 8) + 0x20);
+        lVar12 = *(longlong *)descState->ranges[uVar21].descriptorSet;
+        if (lVar12 != 0) {
+          puVar20 = (cmdList->m_Putter).m_pCurrent;
+          uVar16 = *(int *)(lVar12 + 0x10) * *(int *)(*(longlong *)(lVar12 + 8) + 0xc) +
+                   *(int *)(*(longlong *)(lVar12 + 8) + 0x20);
           if (GVar3 == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
-            if (puVar21 < (param_1->m_Putter).m_pLimit_Api) {
-              *puVar21 = param_1->m_ComputeRootPacketHeader[uVar12];
-              puVar21[1] = uVar17;
-              (param_1->m_Putter).m_pCurrent = puVar21 + 2;
+            if (puVar20 < (cmdList->m_Putter).m_pLimit_Api) {
+              *puVar20 = cmdList->m_ComputeRootPacketHeader[uVar11];
+              puVar20[1] = uVar16;
+              (cmdList->m_Putter).m_pCurrent = puVar20 + 2;
             }
             else {
-              (**(code **)(param_1->_padding_ + 0x118))(param_1,uVar12);
+              (**(code **)(cmdList->_padding_ + 0x118))(cmdList,uVar11);
             }
           }
-          else if (puVar21 < (param_1->m_Putter).m_pLimit_Api) {
-            *puVar21 = param_1->m_GraphicsRootPacketHeader[uVar12];
-            puVar21[1] = uVar17;
-            (param_1->m_Putter).m_pCurrent = puVar21 + 2;
+          else if (puVar20 < (cmdList->m_Putter).m_pLimit_Api) {
+            *puVar20 = cmdList->m_GraphicsRootPacketHeader[uVar11];
+            puVar20[1] = uVar16;
+            (cmdList->m_Putter).m_pCurrent = puVar20 + 2;
           }
           else {
-            (**(code **)(param_1->_padding_ + 0x120))(param_1,uVar8);
+            (**(code **)(cmdList->_padding_ + 0x120))(cmdList,uVar8);
           }
         }
         break;
       case GFX_ROOT_DESCRIPTOR_TYPE_SAMPLER_TABLE:
         break;
       }
-      bVar7 = (char)iVar15 + 1U & 0x1f;
-      uVar8 = uVar14 >> bVar7;
-      uVar14 = uVar14 >> bVar7;
-      uVar22 = uVar22 + 1;
+      bVar7 = (char)iVar14 + 1U & 0x1f;
+      uVar8 = uVar13 >> bVar7;
+      uVar13 = uVar13 >> bVar7;
+      uVar21 = uVar21 + 1;
     } while (uVar8 != 0);
-    uVar8 = param_2->dirtyDescriptorRangeMask;
+    uVar8 = descState->dirtyDescriptorRangeMask;
   }
-  param_2->dirtyDescriptorRangeMask = ~uVar20 & uVar8;
-  if (param_2->anyCbDescsDirty != false) {
-    pDVar18 = &g_rootSignatureDescs[(int)GVar2].descriptors[0].shaderVisibility;
-    puVar21 = param_1->m_GraphicsRootPacketHeader;
+  descState->dirtyDescriptorRangeMask = ~uVar19 & uVar8;
+  if (descState->anyCbDescsDirty != false) {
+    pDVar17 = &g_rootSignatureDescs[(int)GVar2].descriptors[0].shaderVisibility;
+    puVar20 = cmdList->m_GraphicsRootPacketHeader;
     do {
-      if ((((GfxRootDescriptorDesc *)(pDVar18 + -8))->type == GFX_ROOT_DESCRIPTOR_TYPE_CBV) &&
-         (param_2->cbDescs[pDVar18[-4]][(int)*pDVar18].dirty != false)) {
+      if ((((GfxRootDescriptorDesc *)(pDVar17 + -8))->type == GFX_ROOT_DESCRIPTOR_TYPE_CBV) &&
+         (descState->cbDescs[pDVar17[-4]][(int)*pDVar17].dirty != false)) {
         if (GVar3 == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x5dc,
                              ASSERT_TYPE_ASSERT,"(!isCompute)","%s");
         }
-        puVar5 = (param_1->m_Putter).m_pCurrent;
-        uVar6 = param_2->cbDescs[pDVar18[-4]][(int)*pDVar18].location;
-        if (puVar5 < (param_1->m_Putter).m_pLimit_Api) {
-          *puVar5 = *puVar21;
+        puVar5 = (cmdList->m_Putter).m_pCurrent;
+        uVar6 = descState->cbDescs[pDVar17[-4]][(int)*pDVar17].location;
+        if (puVar5 < (cmdList->m_Putter).m_pLimit_Api) {
+          *puVar5 = *puVar20;
           *(ulong64 *)(puVar5 + 1) = uVar6;
-          (param_1->m_Putter).m_pCurrent = puVar5 + 3;
+          (cmdList->m_Putter).m_pCurrent = puVar5 + 3;
         }
         else {
-          (**(code **)(param_1->_padding_ + 0x150))(param_1,uVar19);
+          (**(code **)(cmdList->_padding_ + 0x150))(cmdList,uVar18);
         }
-        param_2->cbDescs[pDVar18[-4]][(int)*pDVar18].dirty = false;
+        descState->cbDescs[pDVar17[-4]][(int)*pDVar17].dirty = false;
       }
-      uVar19 = uVar19 + 1;
-      puVar21 = puVar21 + 1;
-      pDVar18 = pDVar18 + 0xe;
-    } while (uVar19 < 0x19);
-    param_2->anyCbDescsDirty = false;
+      uVar18 = uVar18 + 1;
+      puVar20 = puVar20 + 1;
+      pDVar17 = pDVar17 + 0xe;
+    } while (uVar18 < 0x19);
+    descState->anyCbDescsDirty = false;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -2051,28 +2062,28 @@ LAB_1420e6e3a:
 
 // 1420E9EA0  R_ShutdownDescriptorHeap  (gfx_d3d/r_binding.cpp:1513)
 
-void __cdecl R_ShutdownDescriptorHeap(GfxDescriptorHeapHandle *param_1)
+void __cdecl R_ShutdownDescriptorHeap(GfxDescriptorHeapHandle *descHeap)
 
 {
   GfxUnifiedDescriptorHeap *pGVar1;
   
-  pGVar1 = param_1->parent;
+  pGVar1 = descHeap->parent;
   if (pGVar1 == (GfxUnifiedDescriptorHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x5eb,
                        ASSERT_TYPE_ASSERT,"(unifiedHeap != nullptr)","%s");
   }
-  if (pGVar1->used != param_1->startSlot + param_1->totalSlots) {
+  if (pGVar1->used != descHeap->startSlot + descHeap->totalSlots) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x5ee,
                        ASSERT_TYPE_ASSERT,
                        "(unifiedHeap->used == descHeap->startSlot + descHeap->totalSlots)","%s");
   }
-  pGVar1->used = pGVar1->used - param_1->totalSlots;
-  param_1->parent = (GfxUnifiedDescriptorHeap *)0x0;
-  param_1->startSlot = 0;
-  param_1->totalSlots = 0;
-  param_1->used = 0;
+  pGVar1->used = pGVar1->used - descHeap->totalSlots;
+  descHeap->parent = (GfxUnifiedDescriptorHeap *)0x0;
+  descHeap->startSlot = 0;
+  descHeap->totalSlots = 0;
+  descHeap->used = 0;
   return;
 }
 
@@ -2086,48 +2097,48 @@ void __cdecl R_ShutdownDescriptorHeap(GfxDescriptorHeapHandle *param_1)
 
 void __cdecl
 R_CreateGfxDescriptorTable
-          (GfxDescriptorTable *param_1,GfxDescriptorTableType param_2,uint param_3,char *param_4)
+          (GfxDescriptorTable *table,GfxDescriptorTableType type,uint size,char *name)
 
 {
   uint *puVar1;
   
   R_InitializeDescriptorHeap
-            (g_dx.d3d12device,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,true,param_3,
-             &param_1->m_heapHandle);
-  puVar1 = PMem_Alloc((ulonglong)param_3 << 2,4,MEM_POOL_MAIN,PMEM_STACK_GAME,
+            (g_dx.d3d12device,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,true,size,&table->m_heapHandle)
+  ;
+  puVar1 = PMem_Alloc((ulonglong)size << 2,4,MEM_POOL_MAIN,PMEM_STACK_GAME,
                       "R_InitializeDescriptorHeap_PoolAllocator");
-  param_1->m_type = param_2;
-  param_1->m_size = param_3;
-  param_1->m_descriptors = puVar1;
-  param_1->m_usedSize = 0;
+  table->m_type = type;
+  table->m_size = size;
+  table->m_descriptors = puVar1;
+  table->m_usedSize = 0;
   return;
 }
 
 
 // 1420E9FA0  R_ShutdownGfxDescriptorTable  (gfx_d3d/r_binding.cpp:1541)
 
-void __cdecl R_ShutdownGfxDescriptorTable(GfxDescriptorTable *param_1)
+void __cdecl R_ShutdownGfxDescriptorTable(GfxDescriptorTable *table)
 
 {
   GfxUnifiedDescriptorHeap *pGVar1;
   
-  pGVar1 = (param_1->m_heapHandle).parent;
+  pGVar1 = (table->m_heapHandle).parent;
   if (pGVar1 == (GfxUnifiedDescriptorHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x5eb,
                        ASSERT_TYPE_ASSERT,"(unifiedHeap != nullptr)","%s");
   }
-  if (pGVar1->used != (param_1->m_heapHandle).startSlot + (param_1->m_heapHandle).totalSlots) {
+  if (pGVar1->used != (table->m_heapHandle).startSlot + (table->m_heapHandle).totalSlots) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x5ee,
                        ASSERT_TYPE_ASSERT,
                        "(unifiedHeap->used == descHeap->startSlot + descHeap->totalSlots)","%s");
   }
-  pGVar1->used = pGVar1->used - (param_1->m_heapHandle).totalSlots;
-  (param_1->m_heapHandle).parent = (GfxUnifiedDescriptorHeap *)0x0;
-  (param_1->m_heapHandle).startSlot = 0;
-  (param_1->m_heapHandle).totalSlots = 0;
-  (param_1->m_heapHandle).used = 0;
+  pGVar1->used = pGVar1->used - (table->m_heapHandle).totalSlots;
+  (table->m_heapHandle).parent = (GfxUnifiedDescriptorHeap *)0x0;
+  (table->m_heapHandle).startSlot = 0;
+  (table->m_heapHandle).totalSlots = 0;
+  (table->m_heapHandle).used = 0;
   return;
 }
 
@@ -2142,12 +2153,12 @@ void __cdecl R_ShutdownGfxDescriptorTable(GfxDescriptorTable *param_1)
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
 void __cdecl
-R_SetGfxDescriptorTable(GfxCmdBufState *param_1,GfxDescriptorTable *param_2,uint param_3)
+R_SetGfxDescriptorTable(GfxCmdBufState *state,GfxDescriptorTable *table,uint descriptorIndex)
 
 {
   uint *puVar1;
   
-  if (2 < param_3 - 0xb) {
+  if (2 < descriptorIndex - 0xb) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x613,
                        ASSERT_TYPE_ASSERT,
@@ -2155,9 +2166,9 @@ R_SetGfxDescriptorTable(GfxCmdBufState *param_1,GfxDescriptorTable *param_2,uint
                        ,"%s");
   }
   *(GfxDescriptorTable **)
-   (*(longlong *)&param_1->field_0x9b0 + 0x1de0 + (ulonglong)(param_3 - 0xb) * 8) = param_2;
-  puVar1 = (uint *)(*(longlong *)&param_1->field_0x9b0 + 0x1e00);
-  *puVar1 = *puVar1 | 1 << ((byte)g_TableIndexRangeIndex[param_3] & 0x1f);
+   (*(longlong *)&state->field_0x9b0 + 0x1de0 + (ulonglong)(descriptorIndex - 0xb) * 8) = table;
+  puVar1 = (uint *)(*(longlong *)&state->field_0x9b0 + 0x1e00);
+  *puVar1 = *puVar1 | 1 << ((byte)g_TableIndexRangeIndex[descriptorIndex] & 0x1f);
   return;
 }
 
@@ -2180,20 +2191,21 @@ R_SetGfxDescriptorTable(GfxCmdBufState *param_1,GfxDescriptorTable *param_2,uint
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
 void __cdecl
-R_SetComputeDescriptorTable(ComputeCmdBufState *param_1,GfxDescriptorTable *param_2,uint param_3)
+R_SetComputeDescriptorTable
+          (ComputeCmdBufState *state,GfxDescriptorTable *table,uint descriptorIndex)
 
 {
   uint *puVar1;
   
-  if (param_3 != 0xe) {
+  if (descriptorIndex != 0xe) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x61c,
                        ASSERT_TYPE_ASSERT,
                        "(descriptorIndex >= DESC_TABLE_PERSISTENT_COMPUTE_TABLES_START && descriptorIndex < DESC_TABLE_TABLE_COUNT)"
                        ,"%s");
   }
-  *(GfxDescriptorTable **)(param_1->_padding_ + 0x1df8) = param_2;
-  puVar1 = (uint *)(param_1->_padding_ + 0x1e00);
+  *(GfxDescriptorTable **)(state->_padding_ + 0x1df8) = table;
+  puVar1 = (uint *)(state->_padding_ + 0x1e00);
   *puVar1 = *puVar1 | 0x800;
   return;
 }
@@ -2201,39 +2213,39 @@ R_SetComputeDescriptorTable(ComputeCmdBufState *param_1,GfxDescriptorTable *para
 
 // 1420E9CA0  R_ResetGfxDescriptorTable  (gfx_d3d/r_binding.cpp:1572)
 
-void __cdecl R_ResetGfxDescriptorTable(GfxDescriptorTable *param_1)
+void __cdecl R_ResetGfxDescriptorTable(GfxDescriptorTable *table)
 
 {
-  if (param_1 == (GfxDescriptorTable *)0x0) {
+  if (table == (GfxDescriptorTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x625,
                        ASSERT_TYPE_ASSERT,"(table != nullptr)","%s");
   }
-  param_1->m_usedSize = 0;
-  (param_1->m_heapHandle).used = 0;
+  table->m_usedSize = 0;
+  (table->m_heapHandle).used = 0;
   return;
 }
 
 
 // 1420E71C0  R_FlushDescriptorTable  (gfx_d3d/r_binding.cpp:1580)
 
-void __cdecl R_FlushDescriptorTable(GfxDescriptorTable *param_1)
+void __cdecl R_FlushDescriptorTable(GfxDescriptorTable *table)
 
 {
-  if ((param_1->m_heapHandle).totalSlots < param_1->m_usedSize) {
+  if ((table->m_heapHandle).totalSlots < table->m_usedSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x62d,
                        ASSERT_TYPE_ASSERT,"(table->m_usedSize <= table->m_heapHandle.totalSlots)",
                        "%s");
   }
-  if ((param_1->m_heapHandle).used != 0) {
+  if ((table->m_heapHandle).used != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x62e,
                        ASSERT_TYPE_ASSERT,"(table->m_heapHandle.used == 0)","%s");
   }
-  R_FlushDescriptors(&param_1->m_heapHandle,&g_descriptorPools.shaderViewPool.handle,
-                     param_1->m_descriptors,0,param_1->m_usedSize);
-  (param_1->m_heapHandle).used = param_1->m_usedSize;
+  R_FlushDescriptors(&table->m_heapHandle,&g_descriptorPools.shaderViewPool.handle,
+                     table->m_descriptors,0,table->m_usedSize);
+  (table->m_heapHandle).used = table->m_usedSize;
   return;
 }
 
@@ -2246,31 +2258,31 @@ void __cdecl R_FlushDescriptorTable(GfxDescriptorTable *param_1)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_RebindDescriptorState(CmdBufState *param_1)
+void __cdecl R_RebindDescriptorState(CmdBufState *state)
 
 {
   GfxRootSignatureType GVar1;
   GfxRootSignatureType GVar2;
   GfxDescriptorState *pGVar3;
-  ID3D12GraphicsCommandList *pIVar4;
-  longlong lVar5;
-  uint *puVar6;
-  ulong64 uVar7;
-  D3D12_GPU_DESCRIPTOR_HANDLE DVar8;
-  uint uVar9;
-  uint uVar10;
-  uint *puVar11;
-  uint *puVar12;
-  bool bVar13;
+  ID3D12GraphicsCommandList *cmdList;
+  longlong lVar4;
+  uint *puVar5;
+  ulong64 uVar6;
+  D3D12_GPU_DESCRIPTOR_HANDLE DVar7;
+  uint uVar8;
+  uint rootDescriptorIndex;
+  uint *puVar9;
+  uint *puVar10;
+  bool isCompute;
   ID3D12DescriptorHeap *local_38;
   ID3D12DescriptorHeap *local_30;
   
-  if (param_1 == (CmdBufState *)0x0) {
+  if (state == (CmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x63a,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  pGVar3 = param_1->descState;
+  pGVar3 = state->descState;
   if (pGVar3 != (GfxDescriptorState *)0x0) {
     if (pGVar3->rootSignatureType == ROOT_SIGNATURE_COUNT) {
                     /* WARNING: Subroutine does not return */
@@ -2284,8 +2296,8 @@ void __cdecl R_RebindDescriptorState(CmdBufState *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x643,
                          ASSERT_TYPE_ASSERT,"(rootSignatureDesc->rootSignature)","%s");
     }
-    pIVar4 = (ID3D12GraphicsCommandList *)param_1->device;
-    if (pIVar4 == (ID3D12GraphicsCommandList *)0x0) {
+    cmdList = (ID3D12GraphicsCommandList *)state->device;
+    if (cmdList == (ID3D12GraphicsCommandList *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x646,
                          ASSERT_TYPE_ASSERT,"(device)","%s");
@@ -2293,23 +2305,23 @@ void __cdecl R_RebindDescriptorState(CmdBufState *param_1)
     if ((pGVar3->rootSignatureDirty == false) && (pGVar3->rootSignatureType != ROOT_SIGNATURE_COUNT)
        ) {
       GVar2 = g_rootSignatureDescs[(int)GVar1].type;
-      bVar13 = GVar2 == COMPUTE_DEFAULT_ROOT_SIGNATURE;
-      if (bVar13) {
-        (**(code **)(pIVar4->_padding_ + 0x108))();
+      isCompute = GVar2 == COMPUTE_DEFAULT_ROOT_SIGNATURE;
+      if (isCompute) {
+        (**(code **)(cmdList->_padding_ + 0x108))();
       }
       else {
-        (**(code **)(pIVar4->_padding_ + 0x110))
-                  (pIVar4,g_rootSignatureDescs[(int)GVar1].rootSignature);
+        (**(code **)(cmdList->_padding_ + 0x110))
+                  (cmdList,g_rootSignatureDescs[(int)GVar1].rootSignature);
       }
       local_38 = ((pGVar3->descHeapInfo->handle).parent)->d3dheap;
       local_30 = s_descriptorHeaps[4].d3dheap;
-      (**(code **)(pIVar4->_padding_ + 0x100))(pIVar4,2,&local_38);
-      uVar10 = 0;
-      puVar12 = pIVar4->m_GraphicsRootPacketHeader;
-      puVar11 = &g_rootSignatureDescs[(int)GVar1].descriptors[0].startSlot;
+      (**(code **)(cmdList->_padding_ + 0x100))(cmdList,2,&local_38);
+      rootDescriptorIndex = 0;
+      puVar10 = cmdList->m_GraphicsRootPacketHeader;
+      puVar9 = &g_rootSignatureDescs[(int)GVar1].descriptors[0].startSlot;
       do {
-        DVar8.ptr = s_descriptorHeaps[4].heapStartGPUHandle.ptr;
-        switch(((GfxRootDescriptorDesc *)(puVar11 + -4))->type) {
+        DVar7.ptr = s_descriptorHeaps[4].heapStartGPUHandle.ptr;
+        switch(((GfxRootDescriptorDesc *)(puVar9 + -4))->type) {
         case GFX_ROOT_DESCRIPTOR_TYPE_UNDEFINED:
         case GFX_ROOT_DESCRIPTOR_TYPE_UAV_VENDOR_TABLE:
           break;
@@ -2323,56 +2335,58 @@ void __cdecl R_RebindDescriptorState(CmdBufState *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.cpp",0x67e,
                                ASSERT_TYPE_ASSERT,"(!isCompute)","%s");
           }
-          puVar6 = (pIVar4->m_Putter).m_pCurrent;
-          uVar7 = pGVar3->cbDescs[*puVar11][(int)puVar11[4]].location;
-          if (puVar6 < (pIVar4->m_Putter).m_pLimit_Api) {
-            *puVar6 = *puVar12;
-            *(ulong64 *)(puVar6 + 1) = uVar7;
-            (pIVar4->m_Putter).m_pCurrent = puVar6 + 3;
+          puVar5 = (cmdList->m_Putter).m_pCurrent;
+          uVar6 = pGVar3->cbDescs[*puVar9][(int)puVar9[4]].location;
+          if (puVar5 < (cmdList->m_Putter).m_pLimit_Api) {
+            *puVar5 = *puVar10;
+            *(ulong64 *)(puVar5 + 1) = uVar6;
+            (cmdList->m_Putter).m_pCurrent = puVar5 + 3;
           }
           else {
-            (**(code **)(pIVar4->_padding_ + 0x150))(pIVar4,uVar10);
+            (**(code **)(cmdList->_padding_ + 0x150))(cmdList,rootDescriptorIndex);
           }
           break;
         case GFX_ROOT_DESCRIPTOR_TYPE_CBV_TABLE:
         case GFX_ROOT_DESCRIPTOR_TYPE_SRV_DYNAMIC_TABLE:
         case GFX_ROOT_DESCRIPTOR_TYPE_UAV_TABLE:
           R_BindViewDescriptors
-                    (pIVar4,&pGVar3->descHeapInfo->handle,uVar10,
-                     pGVar3->ranges[puVar11[3]].lastBoundStart,bVar13);
+                    (cmdList,&pGVar3->descHeapInfo->handle,rootDescriptorIndex,
+                     pGVar3->ranges[puVar9[3]].lastBoundStart,isCompute);
           break;
         case GFX_ROOT_DESCRIPTOR_TYPE_SRV_PERSISTENT_TABLE:
-          lVar5 = *(longlong *)pGVar3->ranges[puVar11[3]].descriptorSet;
-          if (lVar5 != 0) {
-            R_BindViewDescriptors(pIVar4,(GfxDescriptorHeapHandle *)(lVar5 + 8),uVar10,0,bVar13);
+          lVar4 = *(longlong *)pGVar3->ranges[puVar9[3]].descriptorSet;
+          if (lVar4 != 0) {
+            R_BindViewDescriptors
+                      (cmdList,(GfxDescriptorHeapHandle *)(lVar4 + 8),rootDescriptorIndex,0,
+                       isCompute);
           }
           break;
         case GFX_ROOT_DESCRIPTOR_TYPE_SAMPLER_TABLE:
-          puVar6 = (pIVar4->m_Putter).m_pCurrent;
+          puVar5 = (cmdList->m_Putter).m_pCurrent;
           if (GVar2 == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
-            if (puVar6 < (pIVar4->m_Putter).m_pLimit_Api) {
-              uVar9 = puVar12[0x40];
+            if (puVar5 < (cmdList->m_Putter).m_pLimit_Api) {
+              uVar8 = puVar10[0x40];
 LAB_1420e9a43:
-              *puVar6 = uVar9;
-              puVar6[1] = (uint)DVar8.ptr;
-              (pIVar4->m_Putter).m_pCurrent = puVar6 + 2;
+              *puVar5 = uVar8;
+              puVar5[1] = (uint)DVar7.ptr;
+              (cmdList->m_Putter).m_pCurrent = puVar5 + 2;
             }
             else {
-              (**(code **)(pIVar4->_padding_ + 0x118))(pIVar4,uVar10);
+              (**(code **)(cmdList->_padding_ + 0x118))(cmdList,rootDescriptorIndex);
             }
           }
           else {
-            if (puVar6 < (pIVar4->m_Putter).m_pLimit_Api) {
-              uVar9 = *puVar12;
+            if (puVar5 < (cmdList->m_Putter).m_pLimit_Api) {
+              uVar8 = *puVar10;
               goto LAB_1420e9a43;
             }
-            (**(code **)(pIVar4->_padding_ + 0x120))(pIVar4,uVar10);
+            (**(code **)(cmdList->_padding_ + 0x120))(cmdList,rootDescriptorIndex);
           }
         }
-        uVar10 = uVar10 + 1;
-        puVar12 = puVar12 + 1;
-        puVar11 = puVar11 + 0xe;
-      } while (uVar10 < 0x19);
+        rootDescriptorIndex = rootDescriptorIndex + 1;
+        puVar10 = puVar10 + 1;
+        puVar9 = puVar9 + 0xe;
+      } while (rootDescriptorIndex < 0x19);
     }
   }
   return;

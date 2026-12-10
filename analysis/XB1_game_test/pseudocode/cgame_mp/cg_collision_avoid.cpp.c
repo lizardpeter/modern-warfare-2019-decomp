@@ -17,7 +17,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 141E47A60  CollAvoid_DebugStar  (cgame_mp/cg_collision_avoid.cpp:48)
 // global DCONST_DVARBOOL_collAvoid_debug 151506c20 HighGlobal dvar_t * (8)
 
-void __cdecl CollAvoid_DebugStar(vec3_t *param_1,vec4_t *param_2,int param_3)
+void __cdecl CollAvoid_DebugStar(vec3_t *pos,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -30,7 +30,7 @@ void __cdecl CollAvoid_DebugStar(vec3_t *param_1,vec4_t *param_2,int param_3)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
   if ((pdVar1->current).enabled != false) {
-    CG_DebugStar(param_1,param_2,0,param_3);
+    CG_DebugStar(pos,color,0,time);
   }
   return;
 }
@@ -39,7 +39,7 @@ void __cdecl CollAvoid_DebugStar(vec3_t *param_1,vec4_t *param_2,int param_3)
 // 141E47980  CollAvoid_DebugLine  (cgame_mp/cg_collision_avoid.cpp:56)
 // global DCONST_DVARBOOL_collAvoid_debug 151506c20 HighGlobal dvar_t * (8)
 
-void __cdecl CollAvoid_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4)
+void __cdecl CollAvoid_DebugLine(vec3_t *startPos,vec3_t *endPos,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -52,7 +52,7 @@ void __cdecl CollAvoid_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
   if ((pdVar1->current).enabled != false) {
-    CG_DebugLine(param_1,param_2,param_3,0,param_4);
+    CG_DebugLine(startPos,endPos,color,0,time);
   }
   return;
 }
@@ -65,7 +65,7 @@ void __cdecl CollAvoid_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CollAvoid_DebugTraceLine(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5)
+CollAvoid_DebugTraceLine(vec3_t *startPos,vec3_t *endPos,float fraction,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -82,10 +82,10 @@ CollAvoid_DebugTraceLine(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *p
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
   if ((pdVar1->current).enabled != false) {
-    local_48.v[0] = (param_2->v[0] - param_1->v[0]) * param_3 + param_1->v[0];
-    local_48.v[1] = (param_2->v[1] - param_1->v[1]) * param_3 + param_1->v[1];
-    local_48.v[2] = (param_2->v[2] - param_1->v[2]) * param_3 + param_1->v[2];
-    CG_DebugLine(param_1,&local_48,param_4,0,param_5);
+    local_48.v[0] = (endPos->v[0] - startPos->v[0]) * fraction + startPos->v[0];
+    local_48.v[1] = (endPos->v[1] - startPos->v[1]) * fraction + startPos->v[1];
+    local_48.v[2] = (endPos->v[2] - startPos->v[2]) * fraction + startPos->v[2];
+    CG_DebugLine(startPos,&local_48,color,0,time);
   }
   return;
 }
@@ -98,7 +98,7 @@ CollAvoid_DebugTraceLine(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CollAvoid_DebugTraceStar(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5)
+CollAvoid_DebugTraceStar(vec3_t *startPos,vec3_t *endPos,float fraction,vec4_t *color,int time)
 
 {
   dvar_t *pdVar1;
@@ -115,10 +115,10 @@ CollAvoid_DebugTraceStar(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *p
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
   if ((pdVar1->current).enabled != false) {
-    local_38.v[0] = (param_2->v[0] - param_1->v[0]) * param_3 + param_1->v[0];
-    local_38.v[1] = (param_2->v[1] - param_1->v[1]) * param_3 + param_1->v[1];
-    local_38.v[2] = (param_2->v[2] - param_1->v[2]) * param_3 + param_1->v[2];
-    CG_DebugStar(&local_38,param_4,0,param_5);
+    local_38.v[0] = (endPos->v[0] - startPos->v[0]) * fraction + startPos->v[0];
+    local_38.v[1] = (endPos->v[1] - startPos->v[1]) * fraction + startPos->v[1];
+    local_38.v[2] = (endPos->v[2] - startPos->v[2]) * fraction + startPos->v[2];
+    CG_DebugStar(&local_38,color,0,time);
   }
   return;
 }
@@ -128,17 +128,17 @@ CollAvoid_DebugTraceStar(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CollAvoidData * __cdecl CollAvoid_GetLocalClientData(LocalClientNum_t param_1)
+CollAvoidData * __cdecl CollAvoid_GetLocalClientData(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",0x5f
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_collAvoidDatas + (int)param_1;
+  return s_collAvoidDatas + (int)localClientNum;
 }
 
 
@@ -179,7 +179,7 @@ bool __cdecl CollAvoid_IsUsingAvoidance(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CollAvoid_ShouldUpdateMoveCmd(LocalClientNum_t param_1)
+bool __cdecl CollAvoid_ShouldUpdateMoveCmd(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -208,10 +208,10 @@ bool __cdecl CollAvoid_ShouldUpdateMoveCmd(LocalClientNum_t param_1)
 
 // 141E47960  CollAvoid_CmdHasAvoidance  (cgame_mp/cg_collision_avoid.cpp:118)
 
-bool __cdecl CollAvoid_CmdHasAvoidance(usercmd_s *param_1)
+bool __cdecl CollAvoid_CmdHasAvoidance(usercmd_s *cmd)
 
 {
-  if ((param_1->avoidForward == 0) && (param_1->avoidRight == 0)) {
+  if ((cmd->avoidForward == 0) && (cmd->avoidRight == 0)) {
     return false;
   }
   return true;
@@ -220,27 +220,27 @@ bool __cdecl CollAvoid_CmdHasAvoidance(usercmd_s *param_1)
 
 // 141E47FA0  CollAvoid_PredictAvoidItems  (cgame_mp/cg_collision_avoid.cpp:124)
 
-void __cdecl CollAvoid_PredictAvoidItems(CollAvoidData *param_1,float param_2)
+void __cdecl CollAvoid_PredictAvoidItems(CollAvoidData *caData,float deltaTime)
 
 {
   uint uVar1;
   uint uVar2;
   
   uVar1 = 0;
-  if (param_1->avoidItemCount != 0) {
+  if (caData->avoidItemCount != 0) {
     do {
       uVar2 = uVar1 + 1;
-      param_1->avoidItems[uVar1].origin.v[0] =
-           param_2 * param_1->avoidItems[uVar1].velocity.v[0] +
-           param_1->avoidItems[uVar1].origin.v[0];
-      param_1->avoidItems[uVar1].origin.v[1] =
-           param_2 * param_1->avoidItems[uVar1].velocity.v[1] +
-           param_1->avoidItems[uVar1].origin.v[1];
-      param_1->avoidItems[uVar1].origin.v[2] =
-           param_2 * param_1->avoidItems[uVar1].velocity.v[2] +
-           param_1->avoidItems[uVar1].origin.v[2];
+      caData->avoidItems[uVar1].origin.v[0] =
+           deltaTime * caData->avoidItems[uVar1].velocity.v[0] +
+           caData->avoidItems[uVar1].origin.v[0];
+      caData->avoidItems[uVar1].origin.v[1] =
+           deltaTime * caData->avoidItems[uVar1].velocity.v[1] +
+           caData->avoidItems[uVar1].origin.v[1];
+      caData->avoidItems[uVar1].origin.v[2] =
+           deltaTime * caData->avoidItems[uVar1].velocity.v[2] +
+           caData->avoidItems[uVar1].origin.v[2];
       uVar1 = uVar2;
-    } while (uVar2 < param_1->avoidItemCount);
+    } while (uVar2 < caData->avoidItemCount);
   }
   return;
 }
@@ -266,28 +266,28 @@ void __cdecl CollAvoid_PredictAvoidItems(CollAvoidData *param_1,float param_2)
 
 void __cdecl
 CollAvoid_CalculateLinearAvoidance
-          (LocalClientNum_t param_1,playerState_s *param_2,float param_3,CollAvoidItem *param_4,
-          usercmd_s *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,playerState_s *ps,float deltaTime,
+          CollAvoidItem *avoidItem,usercmd_s *cmd,vec3_t *inOutAvoidAgg)
 
 {
-  vec3_t *pvVar1;
-  bool bVar2;
+  vec3_t *start;
+  bool bVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  CgHandler *pCVar5;
-  undefined1 auVar6 [16];
-  float fVar7;
+  CgHandler *handler;
+  undefined1 auVar4 [16];
+  float fVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
   float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
-  undefined1 auVar11 [64];
-  uint uVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
+  undefined1 auVar9 [64];
+  uint uVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
+  undefined4 uVar14;
+  undefined4 uVar15;
   undefined4 uVar16;
-  undefined4 uVar17;
-  undefined4 uVar18;
   undefined1 auStackY_1a8 [32];
   vec3_t local_160;
   vec3_t local_150;
@@ -298,63 +298,63 @@ CollAvoid_CalculateLinearAvoidance
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  ClActiveClientMP::GetClientMP(param_1);
-  local_130.v[0] = param_6->v[0] + (param_2->velocity).v[0];
-  local_130.v[1] = (param_2->velocity).v[1] + param_6->v[1];
-  local_130.v[2] = (param_2->velocity).v[2] + param_6->v[2];
-  pCVar5 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_110,param_2,(BgHandler *)pCVar5);
-  fVar10 = 0.0;
+  ClActiveClientMP::GetClientMP(localClientNum);
+  local_130.v[0] = inOutAvoidAgg->v[0] + (ps->velocity).v[0];
+  local_130.v[1] = (ps->velocity).v[1] + inOutAvoidAgg->v[1];
+  local_130.v[2] = (ps->velocity).v[2] + inOutAvoidAgg->v[2];
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_110,ps,(BgHandler *)handler);
+  fVar8 = 0.0;
   WorldUpReferenceFrame::SetUpContribution(&local_110,0.0,&local_130);
-  pvVar1 = &param_4->origin;
-  local_120.v[0] = pvVar1->v[0] - (param_2->origin).v[0];
-  local_120.v[1] = (param_4->origin).v[1] - (param_2->origin).v[1];
-  local_120.v[2] = (param_4->origin).v[2] - (param_2->origin).v[2];
+  start = &avoidItem->origin;
+  local_120.v[0] = start->v[0] - (ps->origin).v[0];
+  local_120.v[1] = (avoidItem->origin).v[1] - (ps->origin).v[1];
+  local_120.v[2] = (avoidItem->origin).v[2] - (ps->origin).v[2];
   WorldUpReferenceFrame::SetUpContribution(&local_110,0.0,&local_120);
-  pdVar3 = DCONST_DVARFLT_collAvoid_linearMinSpeed;
-  uVar16 = local_130.v[0] - (param_4->velocity).v[0];
-  uVar17 = local_130.v[1] - (param_4->velocity).v[1];
-  uVar18 = local_130.v[2] - (param_4->velocity).v[2];
+  pdVar2 = DCONST_DVARFLT_collAvoid_linearMinSpeed;
+  uVar14 = local_130.v[0] - (avoidItem->velocity).v[0];
+  uVar15 = local_130.v[1] - (avoidItem->velocity).v[1];
+  uVar16 = local_130.v[2] - (avoidItem->velocity).v[2];
   if (local_130.v[0] * local_130.v[0] + local_130.v[1] * local_130.v[1] +
       local_130.v[2] * local_130.v[2] <
-      (float)uVar17 * (float)uVar17 + (float)uVar16 * (float)uVar16 + (float)uVar18 * (float)uVar18)
+      (float)uVar15 * (float)uVar15 + (float)uVar14 * (float)uVar14 + (float)uVar16 * (float)uVar16)
   {
-    uVar16 = local_130.v[0];
-    uVar17 = local_130.v[1];
-    uVar18 = local_130.v[2];
+    uVar14 = local_130.v[0];
+    uVar15 = local_130.v[1];
+    uVar16 = local_130.v[2];
   }
-  fVar8 = local_120.v[1] * local_120.v[1] + local_120.v[0] * local_120.v[0] +
+  fVar6 = local_120.v[1] * local_120.v[1] + local_120.v[0] * local_120.v[0] +
           local_120.v[2] * local_120.v[2];
-  if ((param_5->forwardmove == '\0') && (param_5->rightmove == '\0')) {
-    bVar2 = false;
+  if ((cmd->forwardmove == '\0') && (cmd->rightmove == '\0')) {
+    bVar1 = false;
   }
   else {
-    bVar2 = true;
+    bVar1 = true;
   }
   if (((local_130.v[0] * local_120.v[0] + local_120.v[1] * local_130.v[1] +
-        local_120.v[2] * local_130.v[2] <= fVar10) && (bVar2)) && (fVar8 >= 225.0)) {
+        local_120.v[2] * local_130.v[2] <= fVar8) && (bVar1)) && (fVar6 >= 225.0)) {
     return;
   }
-  auVar14 = ZEXT464(0x3f800000);
-  auVar15 = ZEXT464(0x80000000);
-  auVar6 = vcmpss_avx(ZEXT416((uint)SQRT(fVar8)),auVar15._0_16_,2);
-  auVar6 = vblendvps_avx(ZEXT416((uint)SQRT(fVar8)),auVar14._0_16_,auVar6);
-  fVar7 = 1.0 / auVar6._0_4_;
-  local_140.v[0] = local_120.v[0] * fVar7;
-  local_140.v[1] = local_120.v[1] * fVar7;
-  local_140.v[2] = local_120.v[2] * fVar7;
-  fVar7 = (float)uVar17 * local_140.v[1] + (float)uVar16 * local_140.v[0] +
-          (float)uVar18 * local_140.v[2];
-  auVar11 = ZEXT464((uint)fVar7);
-  if (fVar10 < fVar7) {
+  auVar12 = ZEXT464(0x3f800000);
+  auVar13 = ZEXT464(0x80000000);
+  auVar4 = vcmpss_avx(ZEXT416((uint)SQRT(fVar6)),auVar13._0_16_,2);
+  auVar4 = vblendvps_avx(ZEXT416((uint)SQRT(fVar6)),auVar12._0_16_,auVar4);
+  fVar5 = 1.0 / auVar4._0_4_;
+  local_140.v[0] = local_120.v[0] * fVar5;
+  local_140.v[1] = local_120.v[1] * fVar5;
+  local_140.v[2] = local_120.v[2] * fVar5;
+  fVar5 = (float)uVar15 * local_140.v[1] + (float)uVar14 * local_140.v[0] +
+          (float)uVar16 * local_140.v[2];
+  auVar9 = ZEXT464((uint)fVar5);
+  if (fVar8 < fVar5) {
     if (DCONST_DVARFLT_collAvoid_linearMinSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_linearMinSpeed);
-    pdVar4 = DCONST_DVARFLT_collAvoid_linearMinSpeed;
-    if (auVar11._0_4_ < (pdVar3->current).value) {
+    pdVar3 = DCONST_DVARFLT_collAvoid_linearMinSpeed;
+    if (auVar9._0_4_ < (pdVar2->current).value) {
       if (DCONST_DVARFLT_collAvoid_linearMinSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -362,38 +362,38 @@ CollAvoid_CalculateLinearAvoidance
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_linearMinSpeed);
-      auVar11 = ZEXT464((pdVar4->current).unsignedInt);
+      auVar9 = ZEXT464((pdVar3->current).unsignedInt);
       goto LAB_141e47160;
     }
   }
-  pdVar3 = DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed;
+  pdVar2 = DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed;
   if (DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed);
-  pdVar4 = DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed;
-  if (auVar11._0_4_ < (pdVar3->current).value) {
-    fVar7 = (param_4->velocity).v[0] * (param_4->velocity).v[0] +
-            (param_4->velocity).v[1] * (param_4->velocity).v[1] +
-            (param_4->velocity).v[2] * (param_4->velocity).v[2];
+  pdVar3 = DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed;
+  if (auVar9._0_4_ < (pdVar2->current).value) {
+    fVar5 = (avoidItem->velocity).v[0] * (avoidItem->velocity).v[0] +
+            (avoidItem->velocity).v[1] * (avoidItem->velocity).v[1] +
+            (avoidItem->velocity).v[2] * (avoidItem->velocity).v[2];
     if (DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed);
-    pdVar3 = DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed;
-    fVar13 = (pdVar4->current).value;
+    pdVar2 = DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed;
+    fVar11 = (pdVar3->current).value;
     if (DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_linearNearlyStoppedSpeed);
-    pdVar4 = DCONST_DVARFLT_collAvoid_linearMinSpeed;
-    if (fVar7 < fVar13 * (pdVar3->current).value) {
+    pdVar3 = DCONST_DVARFLT_collAvoid_linearMinSpeed;
+    if (fVar5 < fVar11 * (pdVar2->current).value) {
       if (DCONST_DVARFLT_collAvoid_linearMinSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -401,86 +401,86 @@ CollAvoid_CalculateLinearAvoidance
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_linearMinSpeed);
-      auVar6 = vpcmpeqd_avx(ZEXT116(fVar8 < 225.0),ZEXT416(0));
-      auVar6 = vblendvps_avx(SUB6416(ZEXT464(0x43160000),0),ZEXT416((pdVar4->current).unsignedInt),
-                             auVar6);
-      auVar11 = ZEXT1664(auVar6);
+      auVar4 = vpcmpeqd_avx(ZEXT116(fVar6 < 225.0),ZEXT416(0));
+      auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x43160000),0),ZEXT416((pdVar3->current).unsignedInt),
+                             auVar4);
+      auVar9 = ZEXT1664(auVar4);
     }
   }
 LAB_141e47160:
-  pdVar3 = DCONST_DVARFLT_collAvoid_linearAccel;
+  pdVar2 = DCONST_DVARFLT_collAvoid_linearAccel;
   if (DCONST_DVARFLT_collAvoid_linearAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_linearAccel);
-  uVar12 = 0x80000000;
-  fVar8 = param_3 * (pdVar3->current).value * auVar11._0_4_;
-  auVar6._0_8_ = auVar11._0_8_ & 0x7fffffff7fffffff;
-  auVar6._8_4_ = auVar11._8_4_ & 0x7fffffff;
-  auVar6._12_4_ = auVar11._12_4_ & 0x7fffffff;
-  auVar6 = vcmpss_avx(auVar6,ZEXT416((uint)ABS(fVar8)),1);
-  auVar6 = vblendvps_avx(ZEXT416((uint)fVar8),auVar11._0_16_,auVar6);
-  auVar11 = ZEXT1664(auVar6);
-  fVar8 = -auVar6._0_4_;
-  param_6->v[0] = fVar8 * local_140.v[0] + param_6->v[0];
-  param_6->v[2] = fVar8 * local_140.v[2] + param_6->v[2];
-  param_6->v[1] = fVar8 * local_140.v[1] + param_6->v[1];
+  uVar10 = 0x80000000;
+  fVar6 = deltaTime * (pdVar2->current).value * auVar9._0_4_;
+  auVar4._0_8_ = auVar9._0_8_ & 0x7fffffff7fffffff;
+  auVar4._8_4_ = auVar9._8_4_ & 0x7fffffff;
+  auVar4._12_4_ = auVar9._12_4_ & 0x7fffffff;
+  auVar4 = vcmpss_avx(auVar4,ZEXT416((uint)ABS(fVar6)),1);
+  auVar4 = vblendvps_avx(ZEXT416((uint)fVar6),auVar9._0_16_,auVar4);
+  auVar9 = ZEXT1664(auVar4);
+  fVar6 = -auVar4._0_4_;
+  inOutAvoidAgg->v[0] = fVar6 * local_140.v[0] + inOutAvoidAgg->v[0];
+  inOutAvoidAgg->v[2] = fVar6 * local_140.v[2] + inOutAvoidAgg->v[2];
+  inOutAvoidAgg->v[1] = fVar6 * local_140.v[1] + inOutAvoidAgg->v[1];
   WorldUpReferenceFrame::CrossWithUp(&local_110,&local_140,&local_160);
-  auVar9 = ZEXT416((uint)SQRT(local_160.v[0] * local_160.v[0] + local_160.v[1] * local_160.v[1] +
+  auVar7 = ZEXT416((uint)SQRT(local_160.v[0] * local_160.v[0] + local_160.v[1] * local_160.v[1] +
                               local_160.v[2] * local_160.v[2]));
-  auVar6 = vcmpss_avx(auVar9,auVar15._0_16_,2);
-  auVar6 = vblendvps_avx(auVar9,auVar14._0_16_,auVar6);
-  fVar8 = auVar14._0_4_ / auVar6._0_4_;
-  local_160.v[0] = fVar8 * local_160.v[0];
-  local_160.v[1] = fVar8 * local_160.v[1];
-  local_160.v[2] = fVar8 * local_160.v[2];
-  if ((float)uVar17 * local_160.v[1] + (float)uVar16 * local_160.v[0] +
-      local_160.v[2] * (float)uVar18 < fVar10) {
-    local_160.v[0] = (float)((uint)local_160.v[0] ^ uVar12);
-    local_160.v[1] = (float)((uint)local_160.v[1] ^ uVar12);
-    local_160.v[2] = (float)((uint)local_160.v[2] ^ uVar12);
+  auVar4 = vcmpss_avx(auVar7,auVar13._0_16_,2);
+  auVar4 = vblendvps_avx(auVar7,auVar12._0_16_,auVar4);
+  fVar6 = auVar12._0_4_ / auVar4._0_4_;
+  local_160.v[0] = fVar6 * local_160.v[0];
+  local_160.v[1] = fVar6 * local_160.v[1];
+  local_160.v[2] = fVar6 * local_160.v[2];
+  if ((float)uVar15 * local_160.v[1] + (float)uVar14 * local_160.v[0] +
+      local_160.v[2] * (float)uVar16 < fVar8) {
+    local_160.v[0] = (float)((uint)local_160.v[0] ^ uVar10);
+    local_160.v[1] = (float)((uint)local_160.v[1] ^ uVar10);
+    local_160.v[2] = (float)((uint)local_160.v[2] ^ uVar10);
   }
-  fVar8 = auVar11._0_4_;
-  param_6->v[0] = local_160.v[0] * fVar8 + param_6->v[0];
-  fVar10 = 60.0;
-  param_6->v[2] = local_160.v[2] * fVar8 + param_6->v[2];
-  param_6->v[1] = local_160.v[1] * fVar8 + param_6->v[1];
-  pdVar3 = DCONST_DVARBOOL_collAvoid_debug;
-  local_150.v[0] = pvVar1->v[0] - local_140.v[0] * 60.0;
-  local_150.v[1] = (param_4->origin).v[1] - local_140.v[1] * 60.0;
-  local_150.v[2] = (param_4->origin).v[2] - local_140.v[2] * 60.0;
+  fVar6 = auVar9._0_4_;
+  inOutAvoidAgg->v[0] = local_160.v[0] * fVar6 + inOutAvoidAgg->v[0];
+  fVar8 = 60.0;
+  inOutAvoidAgg->v[2] = local_160.v[2] * fVar6 + inOutAvoidAgg->v[2];
+  inOutAvoidAgg->v[1] = local_160.v[1] * fVar6 + inOutAvoidAgg->v[1];
+  pdVar2 = DCONST_DVARBOOL_collAvoid_debug;
+  local_150.v[0] = start->v[0] - local_140.v[0] * 60.0;
+  local_150.v[1] = (avoidItem->origin).v[1] - local_140.v[1] * 60.0;
+  local_150.v[2] = (avoidItem->origin).v[2] - local_140.v[2] * 60.0;
   if (DCONST_DVARBOOL_collAvoid_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
-  if ((pdVar3->current).enabled != false) {
-    CG_DebugLine(pvVar1,&local_150,&colorYellow,0,0);
+  if ((pdVar2->current).enabled != false) {
+    CG_DebugLine(start,&local_150,&colorYellow,0,0);
   }
-  pdVar3 = DCONST_DVARBOOL_collAvoid_debug;
-  local_150.v[0] = local_130.v[0] + pvVar1->v[0];
-  local_150.v[1] = local_130.v[1] + (param_4->origin).v[1];
-  local_150.v[2] = local_130.v[2] + (param_4->origin).v[2];
+  pdVar2 = DCONST_DVARBOOL_collAvoid_debug;
+  local_150.v[0] = local_130.v[0] + start->v[0];
+  local_150.v[1] = local_130.v[1] + (avoidItem->origin).v[1];
+  local_150.v[2] = local_130.v[2] + (avoidItem->origin).v[2];
   if (DCONST_DVARBOOL_collAvoid_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
-  if ((pdVar3->current).enabled != false) {
-    CG_DebugLine(pvVar1,&local_150,&colorGreen,0,0);
+  if ((pdVar2->current).enabled != false) {
+    CG_DebugLine(start,&local_150,&colorGreen,0,0);
   }
-  pdVar3 = DCONST_DVARBOOL_collAvoid_debug;
-  local_150.v[0] = fVar10 * local_160.v[0] + pvVar1->v[0];
-  local_150.v[1] = fVar10 * local_160.v[1] + (param_4->origin).v[1];
-  local_150.v[2] = fVar10 * local_160.v[2] + (param_4->origin).v[2];
+  pdVar2 = DCONST_DVARBOOL_collAvoid_debug;
+  local_150.v[0] = fVar8 * local_160.v[0] + start->v[0];
+  local_150.v[1] = fVar8 * local_160.v[1] + (avoidItem->origin).v[1];
+  local_150.v[2] = fVar8 * local_160.v[2] + (avoidItem->origin).v[2];
   if (DCONST_DVARBOOL_collAvoid_debug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
-    if ((pdVar3->current).enabled != false) {
-      CG_DebugLine(pvVar1,&local_150,&colorRed,0,0);
+    if ((pdVar2->current).enabled != false) {
+      CG_DebugLine(start,&local_150,&colorRed,0,0);
     }
     return;
   }
@@ -507,27 +507,27 @@ LAB_141e47160:
 
 void __cdecl
 CollAvoid_CalculateCmdAvoidance
-          (LocalClientNum_t param_1,playerState_s *param_2,float param_3,CollAvoidItem *param_4,
-          usercmd_s *param_5)
+          (LocalClientNum_t localClientNum,playerState_s *ps,float deltaTime,
+          CollAvoidItem *avoidItem,usercmd_s *cmd)
 
 {
   dvar_t *pdVar1;
   char cVar2;
-  CgHandler *pCVar3;
-  char cVar4;
-  vec3_t *pvVar5;
+  CgHandler *handler;
+  char cVar3;
+  vec3_t *start;
+  float fVar4;
+  undefined1 auVar5 [16];
   float fVar6;
   undefined1 auVar7 [16];
   float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
+  float fVar9;
+  undefined1 auVar10 [64];
   float fVar11;
   undefined1 auVar12 [64];
-  float fVar13;
+  undefined1 auVar13 [16];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_1a8 [32];
   vec3_t local_168;
   vec3_t local_158;
@@ -539,93 +539,93 @@ CollAvoid_CalculateCmdAvoidance
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  ClActiveClientMP::GetClientMP(param_1);
-  local_118.v[0] = (param_2->viewangles).v[0];
-  local_118.v[1] = (param_2->viewangles).v[1];
-  local_118.v[2] = (param_2->viewangles).v[2];
+  ClActiveClientMP::GetClientMP(localClientNum);
+  local_118.v[0] = (ps->viewangles).v[0];
+  local_118.v[1] = (ps->viewangles).v[1];
+  local_118.v[2] = (ps->viewangles).v[2];
   AngleVectors(&local_118,&local_168,&local_138,(vec3_t *)0x0);
-  pCVar3 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_108,param_2,(BgHandler *)pCVar3);
-  fVar13 = 0.0;
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_108,ps,(BgHandler *)handler);
+  fVar11 = 0.0;
   WorldUpReferenceFrame::SetUpContribution(&local_108,0.0,&local_168);
-  auVar16 = ZEXT464(0x3f800000);
-  auVar17 = ZEXT464(0x80000000);
-  auVar9 = ZEXT416((uint)SQRT(local_168.v[0] * local_168.v[0] + local_168.v[1] * local_168.v[1] +
+  auVar14 = ZEXT464(0x3f800000);
+  auVar15 = ZEXT464(0x80000000);
+  auVar7 = ZEXT416((uint)SQRT(local_168.v[0] * local_168.v[0] + local_168.v[1] * local_168.v[1] +
                               local_168.v[2] * local_168.v[2]));
-  auVar15 = vcmpss_avx(auVar9,auVar17._0_16_,2);
-  auVar15 = vblendvps_avx(auVar9,auVar16._0_16_,auVar15);
-  fVar6 = 1.0 / auVar15._0_4_;
-  local_168.v[0] = local_168.v[0] * fVar6;
-  local_168.v[1] = local_168.v[1] * fVar6;
-  local_168.v[2] = local_168.v[2] * fVar6;
+  auVar13 = vcmpss_avx(auVar7,auVar15._0_16_,2);
+  auVar13 = vblendvps_avx(auVar7,auVar14._0_16_,auVar13);
+  fVar4 = 1.0 / auVar13._0_4_;
+  local_168.v[0] = local_168.v[0] * fVar4;
+  local_168.v[1] = local_168.v[1] * fVar4;
+  local_168.v[2] = local_168.v[2] * fVar4;
   WorldUpReferenceFrame::SetUpContribution(&local_108,0.0,&local_138);
-  auVar9 = ZEXT416((uint)SQRT(local_138.v[0] * local_138.v[0] + local_138.v[1] * local_138.v[1] +
+  auVar7 = ZEXT416((uint)SQRT(local_138.v[0] * local_138.v[0] + local_138.v[1] * local_138.v[1] +
                               local_138.v[2] * local_138.v[2]));
-  auVar15 = vcmpss_avx(auVar9,auVar17._0_16_,2);
-  auVar15 = vblendvps_avx(auVar9,auVar16._0_16_,auVar15);
-  fVar6 = auVar16._0_4_ / auVar15._0_4_;
-  local_138.v[1] = local_138.v[1] * fVar6;
-  local_138.v[0] = local_138.v[0] * fVar6;
-  local_138.v[2] = local_138.v[2] * fVar6;
-  fVar11 = (float)(int)param_5->rightmove;
-  fVar10 = (float)(int)param_5->forwardmove;
-  fVar6 = fVar10 * local_168.v[0] + local_138.v[0] * fVar11;
-  fVar8 = fVar10 * local_168.v[1] + local_138.v[1] * fVar11;
-  fVar10 = fVar10 * local_168.v[2] + local_138.v[2] * fVar11;
-  auVar9 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar6 * fVar6 + fVar10 * fVar10));
-  auVar12 = ZEXT1664(auVar9);
-  auVar15 = vcmpss_avx(auVar9,auVar17._0_16_,2);
-  auVar15 = vblendvps_avx(auVar9,auVar16._0_16_,auVar15);
-  fVar11 = auVar16._0_4_ / auVar15._0_4_;
-  fVar6 = fVar6 * fVar11;
-  fVar8 = fVar8 * fVar11;
-  fVar10 = fVar10 * fVar11;
-  local_148.v[0] = (param_4->origin).v[0] - (param_2->origin).v[0];
-  local_148.v[1] = (param_4->origin).v[1] - (param_2->origin).v[1];
-  pvVar5 = &param_4->origin;
-  local_148.v[2] = (param_4->origin).v[2] - (param_2->origin).v[2];
+  auVar13 = vcmpss_avx(auVar7,auVar15._0_16_,2);
+  auVar13 = vblendvps_avx(auVar7,auVar14._0_16_,auVar13);
+  fVar4 = auVar14._0_4_ / auVar13._0_4_;
+  local_138.v[1] = local_138.v[1] * fVar4;
+  local_138.v[0] = local_138.v[0] * fVar4;
+  local_138.v[2] = local_138.v[2] * fVar4;
+  fVar9 = (float)(int)cmd->rightmove;
+  fVar8 = (float)(int)cmd->forwardmove;
+  fVar4 = fVar8 * local_168.v[0] + local_138.v[0] * fVar9;
+  fVar6 = fVar8 * local_168.v[1] + local_138.v[1] * fVar9;
+  fVar8 = fVar8 * local_168.v[2] + local_138.v[2] * fVar9;
+  auVar7 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar4 * fVar4 + fVar8 * fVar8));
+  auVar10 = ZEXT1664(auVar7);
+  auVar13 = vcmpss_avx(auVar7,auVar15._0_16_,2);
+  auVar13 = vblendvps_avx(auVar7,auVar14._0_16_,auVar13);
+  fVar9 = auVar14._0_4_ / auVar13._0_4_;
+  fVar4 = fVar4 * fVar9;
+  fVar6 = fVar6 * fVar9;
+  fVar8 = fVar8 * fVar9;
+  local_148.v[0] = (avoidItem->origin).v[0] - (ps->origin).v[0];
+  local_148.v[1] = (avoidItem->origin).v[1] - (ps->origin).v[1];
+  start = &avoidItem->origin;
+  local_148.v[2] = (avoidItem->origin).v[2] - (ps->origin).v[2];
   WorldUpReferenceFrame::SetUpContribution(&local_108,0.0,&local_148);
-  auVar14 = ZEXT464(0x42700000);
-  auVar9 = ZEXT416((uint)SQRT(local_148.v[1] * local_148.v[1] + local_148.v[0] * local_148.v[0] +
+  auVar12 = ZEXT464(0x42700000);
+  auVar7 = ZEXT416((uint)SQRT(local_148.v[1] * local_148.v[1] + local_148.v[0] * local_148.v[0] +
                               local_148.v[2] * local_148.v[2]));
-  auVar15 = vcmpss_avx(auVar9,auVar17._0_16_,2);
-  auVar15 = vblendvps_avx(auVar9,auVar16._0_16_,auVar15);
-  fVar11 = auVar16._0_4_ / auVar15._0_4_;
-  local_148.v[0] = local_148.v[0] * fVar11;
-  local_148.v[1] = local_148.v[1] * fVar11;
-  local_148.v[2] = local_148.v[2] * fVar11;
-  if (auVar12._0_4_ <= fVar13) {
-    auVar12 = ZEXT1664(auVar14._0_16_);
-    fVar8 = local_148.v[1];
-    fVar6 = local_148.v[0];
-    fVar10 = local_148.v[2];
+  auVar13 = vcmpss_avx(auVar7,auVar15._0_16_,2);
+  auVar13 = vblendvps_avx(auVar7,auVar14._0_16_,auVar13);
+  fVar9 = auVar14._0_4_ / auVar13._0_4_;
+  local_148.v[0] = local_148.v[0] * fVar9;
+  local_148.v[1] = local_148.v[1] * fVar9;
+  local_148.v[2] = local_148.v[2] * fVar9;
+  if (auVar10._0_4_ <= fVar11) {
+    auVar10 = ZEXT1664(auVar12._0_16_);
+    fVar6 = local_148.v[1];
+    fVar4 = local_148.v[0];
+    fVar8 = local_148.v[2];
   }
-  else if (fVar8 * local_148.v[1] + fVar6 * local_148.v[0] + fVar10 * local_148.v[2] < fVar13) {
+  else if (fVar6 * local_148.v[1] + fVar4 * local_148.v[0] + fVar8 * local_148.v[2] < fVar11) {
     return;
   }
   WorldUpReferenceFrame::CrossWithUp(&local_108,&local_148,&local_128);
   pdVar1 = DCONST_DVARBOOL_collAvoid_debug;
-  auVar9 = ZEXT416((uint)SQRT(local_128.v[0] * local_128.v[0] + local_128.v[1] * local_128.v[1] +
+  auVar7 = ZEXT416((uint)SQRT(local_128.v[0] * local_128.v[0] + local_128.v[1] * local_128.v[1] +
                               local_128.v[2] * local_128.v[2]));
-  auVar15 = vcmpss_avx(auVar9,auVar17._0_16_,2);
-  auVar15 = vblendvps_avx(auVar9,auVar16._0_16_,auVar15);
-  fVar11 = auVar16._0_4_ / auVar15._0_4_;
-  local_128.v[0] = local_128.v[0] * fVar11;
-  local_128.v[1] = local_128.v[1] * fVar11;
-  local_128.v[2] = local_128.v[2] * fVar11;
-  if (fVar8 * local_128.v[1] + fVar6 * local_128.v[0] + fVar10 * local_128.v[2] < fVar13) {
+  auVar13 = vcmpss_avx(auVar7,auVar15._0_16_,2);
+  auVar13 = vblendvps_avx(auVar7,auVar14._0_16_,auVar13);
+  fVar9 = auVar14._0_4_ / auVar13._0_4_;
+  local_128.v[0] = local_128.v[0] * fVar9;
+  local_128.v[1] = local_128.v[1] * fVar9;
+  local_128.v[2] = local_128.v[2] * fVar9;
+  if (fVar6 * local_128.v[1] + fVar4 * local_128.v[0] + fVar8 * local_128.v[2] < fVar11) {
     local_128.v[0] = -local_128.v[0];
     local_128.v[1] = -local_128.v[1];
     local_128.v[2] = -local_128.v[2];
   }
-  fVar11 = auVar14._0_4_;
-  local_158.v[0] = fVar6 * fVar11 + pvVar5->v[0];
-  local_158.v[1] = fVar8 * fVar11 + (param_4->origin).v[1];
-  local_158.v[2] = fVar10 * fVar11 + (param_4->origin).v[2];
-  fVar10 = auVar12._0_4_;
-  fVar6 = local_128.v[0] * fVar10;
-  fVar8 = local_128.v[1] * fVar10;
-  fVar10 = local_128.v[2] * fVar10;
+  fVar9 = auVar12._0_4_;
+  local_158.v[0] = fVar4 * fVar9 + start->v[0];
+  local_158.v[1] = fVar6 * fVar9 + (avoidItem->origin).v[1];
+  local_158.v[2] = fVar8 * fVar9 + (avoidItem->origin).v[2];
+  fVar8 = auVar10._0_4_;
+  fVar4 = local_128.v[0] * fVar8;
+  fVar6 = local_128.v[1] * fVar8;
+  fVar8 = local_128.v[2] * fVar8;
   if (DCONST_DVARBOOL_collAvoid_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -633,50 +633,50 @@ CollAvoid_CalculateCmdAvoidance
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
   if ((pdVar1->current).enabled != false) {
-    CG_DebugLine(pvVar5,&local_158,&colorGreen,0,0);
+    CG_DebugLine(start,&local_158,&colorGreen,0,0);
   }
   pdVar1 = DCONST_DVARBOOL_collAvoid_debug;
-  local_158.v[0] = fVar6 + pvVar5->v[0];
-  local_158.v[1] = fVar8 + (param_4->origin).v[1];
-  local_158.v[2] = fVar10 + (param_4->origin).v[2];
+  local_158.v[0] = fVar4 + start->v[0];
+  local_158.v[1] = fVar6 + (avoidItem->origin).v[1];
+  local_158.v[2] = fVar8 + (avoidItem->origin).v[2];
   if (DCONST_DVARBOOL_collAvoid_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
-  fVar11 = auVar14._0_4_;
-  auVar15 = auVar16._0_16_;
+  fVar9 = auVar12._0_4_;
+  auVar13 = auVar14._0_16_;
   if ((pdVar1->current).enabled != false) {
-    CG_DebugLine(pvVar5,&local_158,&colorRed,0,0);
-    fVar11 = auVar14._0_4_;
-    auVar15 = auVar16._0_16_;
+    CG_DebugLine(start,&local_158,&colorRed,0,0);
+    fVar9 = auVar12._0_4_;
+    auVar13 = auVar14._0_16_;
   }
-  fVar13 = fVar6 * local_168.v[0] + fVar8 * local_168.v[1] + fVar10 * local_168.v[2];
-  fVar6 = fVar6 * local_138.v[0] + fVar8 * local_138.v[1] + fVar10 * local_138.v[2];
-  auVar9 = vmaxss_avx(ZEXT416((uint)ABS(fVar6)),ZEXT416((uint)ABS(fVar13)));
-  auVar9 = vmaxss_avx(auVar9,SUB6416(ZEXT464(0x42fe0000),0));
-  fVar8 = auVar15._0_4_ / auVar9._0_4_;
-  cVar2 = (char)(int)(fVar8 * fVar6 * 127.0);
-  param_5->rightmove = cVar2;
-  cVar4 = (char)(int)(fVar8 * fVar13 * 127.0);
-  param_5->forwardmove = cVar4;
+  fVar11 = fVar4 * local_168.v[0] + fVar6 * local_168.v[1] + fVar8 * local_168.v[2];
+  fVar4 = fVar4 * local_138.v[0] + fVar6 * local_138.v[1] + fVar8 * local_138.v[2];
+  auVar7 = vmaxss_avx(ZEXT416((uint)ABS(fVar4)),ZEXT416((uint)ABS(fVar11)));
+  auVar7 = vmaxss_avx(auVar7,SUB6416(ZEXT464(0x42fe0000),0));
+  fVar6 = auVar13._0_4_ / auVar7._0_4_;
+  cVar2 = (char)(int)(fVar6 * fVar4 * 127.0);
+  cmd->rightmove = cVar2;
+  cVar3 = (char)(int)(fVar6 * fVar11 * 127.0);
+  cmd->forwardmove = cVar3;
   pdVar1 = DCONST_DVARBOOL_collAvoid_debug;
-  auVar9 = vcvtdq2ps_avx(ZEXT416((uint)(int)cVar2));
-  auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(int)cVar4));
-  fVar6 = auVar7._0_4_ * local_168.v[0] + auVar9._0_4_ * local_138.v[0];
-  fVar8 = auVar7._0_4_ * local_168.v[1] + auVar9._0_4_ * local_138.v[1];
-  auVar7 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar6 * fVar6));
-  auVar9 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
-  auVar9 = vblendvps_avx(auVar7,auVar15,auVar9);
-  fVar10 = auVar15._0_4_ / auVar9._0_4_;
-  local_158.v[0] = fVar6 * fVar10 * fVar11 + pvVar5->v[0];
-  local_158.v[2] = (param_4->origin).v[2];
-  local_158.v[1] = fVar8 * fVar10 * fVar11 + (param_4->origin).v[1];
+  auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(int)cVar2));
+  auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)cVar3));
+  fVar4 = auVar5._0_4_ * local_168.v[0] + auVar7._0_4_ * local_138.v[0];
+  fVar6 = auVar5._0_4_ * local_168.v[1] + auVar7._0_4_ * local_138.v[1];
+  auVar5 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar4 * fVar4));
+  auVar7 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+  auVar7 = vblendvps_avx(auVar5,auVar13,auVar7);
+  fVar8 = auVar13._0_4_ / auVar7._0_4_;
+  local_158.v[0] = fVar4 * fVar8 * fVar9 + start->v[0];
+  local_158.v[2] = (avoidItem->origin).v[2];
+  local_158.v[1] = fVar6 * fVar8 * fVar9 + (avoidItem->origin).v[1];
   if (DCONST_DVARBOOL_collAvoid_debug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_collAvoid_debug);
     if ((pdVar1->current).enabled != false) {
-      CG_DebugLine(pvVar5,&local_158,&colorYellow,0,0);
+      CG_DebugLine(start,&local_158,&colorYellow,0,0);
     }
     return;
   }
@@ -702,14 +702,14 @@ CollAvoid_CalculateCmdAvoidance
 
 void __cdecl
 CollAvoid_WriteAvoidanceToCmd
-          (LocalClientNum_t param_1,playerState_s *param_2,usercmd_s *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,usercmd_s *cmd,vec3_t *avoidAgg)
 
 {
   undefined1 auVar1 [16];
-  CgHandler *pCVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  undefined1 auVar5 [64];
+  CgHandler *handler;
+  float fVar2;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [64];
   undefined1 auStack_e8 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -718,35 +718,35 @@ CollAvoid_WriteAvoidanceToCmd
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStack_e8;
-  ClActiveClientMP::GetClientMP(param_1);
-  local_a8.v[0] = (param_2->viewangles).v[0];
-  local_a8.v[1] = (param_2->viewangles).v[1];
-  local_a8.v[2] = (param_2->viewangles).v[2];
+  ClActiveClientMP::GetClientMP(localClientNum);
+  local_a8.v[0] = (ps->viewangles).v[0];
+  local_a8.v[1] = (ps->viewangles).v[1];
+  local_a8.v[2] = (ps->viewangles).v[2];
   AngleVectors(&local_a8,&local_c8,&local_b8,(vec3_t *)0x0);
-  pCVar2 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_98,param_2,(BgHandler *)pCVar2);
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_98,ps,(BgHandler *)handler);
   WorldUpReferenceFrame::SetUpContribution(&local_98,0.0,&local_c8);
-  auVar5 = ZEXT464(0x3f800000);
-  auVar4 = ZEXT416((uint)SQRT(local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1] +
+  auVar4 = ZEXT464(0x3f800000);
+  auVar3 = ZEXT416((uint)SQRT(local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1] +
                               local_c8.v[2] * local_c8.v[2]));
-  auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar4,auVar5._0_16_,auVar1);
-  fVar3 = 1.0 / auVar1._0_4_;
-  local_c8.v[0] = local_c8.v[0] * fVar3;
-  local_c8.v[2] = local_c8.v[2] * fVar3;
-  local_c8.v[1] = local_c8.v[1] * fVar3;
+  auVar1 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar3,auVar4._0_16_,auVar1);
+  fVar2 = 1.0 / auVar1._0_4_;
+  local_c8.v[0] = local_c8.v[0] * fVar2;
+  local_c8.v[2] = local_c8.v[2] * fVar2;
+  local_c8.v[1] = local_c8.v[1] * fVar2;
   WorldUpReferenceFrame::SetUpContribution(&local_98,0.0,&local_b8);
-  auVar4 = ZEXT416((uint)SQRT(local_b8.v[0] * local_b8.v[0] + local_b8.v[1] * local_b8.v[1] +
+  auVar3 = ZEXT416((uint)SQRT(local_b8.v[0] * local_b8.v[0] + local_b8.v[1] * local_b8.v[1] +
                               local_b8.v[2] * local_b8.v[2]));
-  auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar4,auVar5._0_16_,auVar1);
-  fVar3 = auVar5._0_4_ / auVar1._0_4_;
-  param_3->avoidForward =
-       (short)(int)((local_c8.v[0] * param_4->v[0] + local_c8.v[1] * param_4->v[1] +
-                    local_c8.v[2] * param_4->v[2]) * 100.0);
-  param_3->avoidRight =
-       (short)(int)((local_b8.v[0] * fVar3 * param_4->v[0] + local_b8.v[1] * fVar3 * param_4->v[1] +
-                    local_b8.v[2] * fVar3 * param_4->v[2]) * 100.0);
+  auVar1 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar3,auVar4._0_16_,auVar1);
+  fVar2 = auVar4._0_4_ / auVar1._0_4_;
+  cmd->avoidForward =
+       (short)(int)((local_c8.v[0] * avoidAgg->v[0] + local_c8.v[1] * avoidAgg->v[1] +
+                    local_c8.v[2] * avoidAgg->v[2]) * 100.0);
+  cmd->avoidRight =
+       (short)(int)((local_b8.v[0] * fVar2 * avoidAgg->v[0] + local_b8.v[1] * fVar2 * avoidAgg->v[1]
+                    + local_b8.v[2] * fVar2 * avoidAgg->v[2]) * 100.0);
   return;
 }
 
@@ -763,15 +763,16 @@ CollAvoid_WriteAvoidanceToCmd
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __cdecl
-CollAvoid_ShouldAvoidTarget(LocalClientNum_t param_1,playerState_s *param_2,CollAvoidItem *param_3)
+CollAvoid_ShouldAvoidTarget
+          (LocalClientNum_t localClientNum,playerState_s *ps,CollAvoidItem *avoidItem)
 
 {
   Bounds *pBVar1;
   dvar_t *pdVar2;
-  EffectiveStance EVar3;
-  Bounds *pBVar4;
-  CgHandler *pCVar5;
-  float fVar6;
+  EffectiveStance effStance;
+  Bounds *pBVar3;
+  CgHandler *handler;
+  float fVar4;
   undefined1 auStackY_c8 [32];
   vec3_t local_88;
   undefined8 local_78;
@@ -781,17 +782,19 @@ CollAvoid_ShouldAvoidTarget(LocalClientNum_t param_1,playerState_s *param_2,Coll
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_3->entityNum != param_2->clientNum) {
-    EVar3 = PM_GetEffectiveStance(param_2);
-    pBVar4 = BG_Suit_GetBounds(param_2->suitIndex,EVar3);
-    pBVar1 = &param_3->bounds;
-    local_78 = *(undefined8 *)&pBVar4->midPoint;
-    uStack_70 = *(undefined8 *)((longlong)&pBVar4->midPoint + 8);
-    local_68 = *(undefined8 *)((longlong)&pBVar4->halfSize + 4);
-    fVar6 = (param_2->origin).v[2];
-    (pBVar1->midPoint).v[0] = (pBVar1->midPoint).v[0] + (param_3->origin).v[0];
-    (param_3->bounds).midPoint.v[1] = (param_3->bounds).midPoint.v[1] + (param_3->origin).v[1];
-    (param_3->bounds).midPoint.v[2] = (param_3->bounds).midPoint.v[2] + (param_3->origin).v[2];
+  if (avoidItem->entityNum != ps->clientNum) {
+    effStance = PM_GetEffectiveStance(ps);
+    pBVar3 = BG_Suit_GetBounds(ps->suitIndex,effStance);
+    pBVar1 = &avoidItem->bounds;
+    local_78 = *(undefined8 *)&pBVar3->midPoint;
+    uStack_70 = *(undefined8 *)((longlong)&pBVar3->midPoint + 8);
+    local_68 = *(undefined8 *)((longlong)&pBVar3->halfSize + 4);
+    fVar4 = (ps->origin).v[2];
+    (pBVar1->midPoint).v[0] = (pBVar1->midPoint).v[0] + (avoidItem->origin).v[0];
+    (avoidItem->bounds).midPoint.v[1] = (avoidItem->bounds).midPoint.v[1] + (avoidItem->origin).v[1]
+    ;
+    (avoidItem->bounds).midPoint.v[2] = (avoidItem->bounds).midPoint.v[2] + (avoidItem->origin).v[2]
+    ;
     pdVar2 = DCONST_DVARFLT_collAvoid_additionalAvoidDistance;
     if (pBVar1 == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -799,8 +802,8 @@ CollAvoid_ShouldAvoidTarget(LocalClientNum_t param_1,playerState_s *param_2,Coll
                          ASSERT_TYPE_ASSERT,"(b1)","%s");
     }
     local_68._4_4_ = (float)((ulonglong)local_68 >> 0x20);
-    if (ABS(((float)uStack_70 + fVar6) - (param_3->bounds).midPoint.v[2]) <
-        local_68._4_4_ + (param_3->bounds).halfSize.v[2]) {
+    if (ABS(((float)uStack_70 + fVar4) - (avoidItem->bounds).midPoint.v[2]) <
+        local_68._4_4_ + (avoidItem->bounds).halfSize.v[2]) {
       if (DCONST_DVARFLT_collAvoid_additionalAvoidDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -808,15 +811,15 @@ CollAvoid_ShouldAvoidTarget(LocalClientNum_t param_1,playerState_s *param_2,Coll
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_collAvoid_additionalAvoidDistance);
-      fVar6 = (param_3->bounds).halfSize.v[0] + 15.0 + (pdVar2->current).value;
-      pCVar5 = CgHandler::getHandler(param_1);
-      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_60,param_2,(BgHandler *)pCVar5);
-      local_88.v[0] = (param_3->origin).v[0] - (param_2->origin).v[0];
-      local_88.v[1] = (param_3->origin).v[1] - (param_2->origin).v[1];
-      local_88.v[2] = (param_3->origin).v[2] - (param_2->origin).v[2];
+      fVar4 = (avoidItem->bounds).halfSize.v[0] + 15.0 + (pdVar2->current).value;
+      handler = CgHandler::getHandler(localClientNum);
+      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_60,ps,(BgHandler *)handler);
+      local_88.v[0] = (avoidItem->origin).v[0] - (ps->origin).v[0];
+      local_88.v[1] = (avoidItem->origin).v[1] - (ps->origin).v[1];
+      local_88.v[2] = (avoidItem->origin).v[2] - (ps->origin).v[2];
       WorldUpReferenceFrame::SetUpContribution(&local_60,0.0,&local_88);
       if (local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
-          local_88.v[2] * local_88.v[2] < fVar6 * fVar6) {
+          local_88.v[2] * local_88.v[2] < fVar4 * fVar4) {
         return true;
       }
     }
@@ -842,25 +845,25 @@ CollAvoid_ShouldAvoidTarget(LocalClientNum_t param_1,playerState_s *param_2,Coll
 
 void __cdecl
 CollAvoid_UpdateMoveCmd
-          (LocalClientNum_t param_1,playerState_s *param_2,float param_3,usercmd_s *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,float deltaTime,usercmd_s *cmd)
 
 {
-  CollAvoidItem *pCVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  bool bVar4;
-  CgHandler *pCVar5;
-  uint uVar6;
+  CollAvoidItem *avoidItem;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  bool bVar3;
+  CgHandler *handler;
+  uint uVar4;
+  uint uVar5;
+  CollAvoidData *pCVar6;
   uint uVar7;
-  CollAvoidData *pCVar8;
-  uint uVar9;
   undefined1 in_register_00001284 [60];
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
+  undefined4 uVar11;
+  undefined4 uVar12;
   undefined4 uVar13;
-  undefined4 uVar14;
-  undefined4 uVar15;
   undefined1 auStackY_138 [32];
   vec3_t local_f8;
   vec3_t local_e8;
@@ -868,46 +871,46 @@ CollAvoid_UpdateMoveCmd
   WorldUpReferenceFrame local_c8;
   ulonglong local_a0;
   
-  auVar12._4_60_ = in_register_00001284;
-  auVar12._0_4_ = param_3;
+  auVar10._4_60_ = in_register_00001284;
+  auVar10._0_4_ = deltaTime;
   local_a0 = __security_cookie ^ (ulonglong)auStackY_138;
-  auVar12 = ZEXT1664(auVar12._0_16_);
-  if (LOCAL_CLIENT_1 < param_1) {
+  auVar10 = ZEXT1664(auVar10._0_16_);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",0x5f
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar9 = 0;
-  pCVar8 = s_collAvoidDatas + (int)param_1;
-  uVar6 = 0;
-  if (pCVar8->avoidItemCount != 0) {
+  uVar7 = 0;
+  pCVar6 = s_collAvoidDatas + (int)localClientNum;
+  uVar4 = 0;
+  if (pCVar6->avoidItemCount != 0) {
     do {
-      uVar7 = uVar6 + 1;
-      pCVar8->avoidItems[uVar6].origin.v[0] =
-           param_3 * pCVar8->avoidItems[uVar6].velocity.v[0] + pCVar8->avoidItems[uVar6].origin.v[0]
-      ;
-      pCVar8->avoidItems[uVar6].origin.v[1] =
-           param_3 * pCVar8->avoidItems[uVar6].velocity.v[1] + pCVar8->avoidItems[uVar6].origin.v[1]
-      ;
-      pCVar8->avoidItems[uVar6].origin.v[2] =
-           param_3 * pCVar8->avoidItems[uVar6].velocity.v[2] + pCVar8->avoidItems[uVar6].origin.v[2]
-      ;
-      uVar6 = uVar7;
-    } while (uVar7 < pCVar8->avoidItemCount);
+      uVar5 = uVar4 + 1;
+      pCVar6->avoidItems[uVar4].origin.v[0] =
+           deltaTime * pCVar6->avoidItems[uVar4].velocity.v[0] +
+           pCVar6->avoidItems[uVar4].origin.v[0];
+      pCVar6->avoidItems[uVar4].origin.v[1] =
+           deltaTime * pCVar6->avoidItems[uVar4].velocity.v[1] +
+           pCVar6->avoidItems[uVar4].origin.v[1];
+      pCVar6->avoidItems[uVar4].origin.v[2] =
+           deltaTime * pCVar6->avoidItems[uVar4].velocity.v[2] +
+           pCVar6->avoidItems[uVar4].origin.v[2];
+      uVar4 = uVar5;
+    } while (uVar5 < pCVar6->avoidItemCount);
   }
-  param_4->avoidForward = 0;
-  param_4->avoidRight = 0;
+  cmd->avoidForward = 0;
+  cmd->avoidRight = 0;
   local_f8.v[0] = 0.0;
   local_f8.v[1] = 0.0;
   local_f8.v[2] = 0.0;
-  if (pCVar8->avoidItemCount != 0) {
+  if (pCVar6->avoidItemCount != 0) {
     do {
-      pCVar1 = pCVar8->avoidItems + uVar9;
-      bVar4 = CollAvoid_ShouldAvoidTarget(param_1,param_2,pCVar1);
-      pdVar3 = DCONST_DVARINT_collAvoid_avoidType;
-      if (bVar4) {
+      avoidItem = pCVar6->avoidItems + uVar7;
+      bVar3 = CollAvoid_ShouldAvoidTarget(localClientNum,ps,avoidItem);
+      pdVar2 = DCONST_DVARINT_collAvoid_avoidType;
+      if (bVar3) {
         if (DCONST_DVARINT_collAvoid_avoidType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -915,49 +918,49 @@ CollAvoid_UpdateMoveCmd
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_collAvoid_avoidType);
-        if ((pdVar3->current).integer == 1) {
-          CollAvoid_CalculateLinearAvoidance(param_1,param_2,auVar12._0_4_,pCVar1,param_4,&local_f8)
-          ;
+        if ((pdVar2->current).integer == 1) {
+          CollAvoid_CalculateLinearAvoidance
+                    (localClientNum,ps,auVar10._0_4_,avoidItem,cmd,&local_f8);
         }
-        else if ((pdVar3->current).integer == 2) {
-          CollAvoid_CalculateCmdAvoidance(param_1,param_2,auVar12._0_4_,pCVar1,param_4);
+        else if ((pdVar2->current).integer == 2) {
+          CollAvoid_CalculateCmdAvoidance(localClientNum,ps,auVar10._0_4_,avoidItem,cmd);
         }
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < pCVar8->avoidItemCount);
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < pCVar6->avoidItemCount);
   }
-  uVar13 = local_f8.v[0];
-  uVar14 = local_f8.v[1];
-  uVar15 = local_f8.v[2];
-  ClActiveClientMP::GetClientMP(param_1);
-  local_d8.v[0] = (param_2->viewangles).v[0];
-  local_d8.v[1] = (param_2->viewangles).v[1];
-  local_d8.v[2] = (param_2->viewangles).v[2];
+  uVar11 = local_f8.v[0];
+  uVar12 = local_f8.v[1];
+  uVar13 = local_f8.v[2];
+  ClActiveClientMP::GetClientMP(localClientNum);
+  local_d8.v[0] = (ps->viewangles).v[0];
+  local_d8.v[1] = (ps->viewangles).v[1];
+  local_d8.v[2] = (ps->viewangles).v[2];
   AngleVectors(&local_d8,&local_f8,&local_e8,(vec3_t *)0x0);
-  pCVar5 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_c8,param_2,(BgHandler *)pCVar5);
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_c8,ps,(BgHandler *)handler);
   WorldUpReferenceFrame::SetUpContribution(&local_c8,0.0,&local_f8);
-  auVar12 = ZEXT464(0x3f800000);
-  auVar11 = ZEXT416((uint)SQRT(local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1] +
-                               local_f8.v[2] * local_f8.v[2]));
-  auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar11,auVar12._0_16_,auVar2);
-  fVar10 = 1.0 / auVar2._0_4_;
-  local_f8.v[0] = local_f8.v[0] * fVar10;
-  local_f8.v[2] = local_f8.v[2] * fVar10;
-  local_f8.v[1] = local_f8.v[1] * fVar10;
+  auVar10 = ZEXT464(0x3f800000);
+  auVar9 = ZEXT416((uint)SQRT(local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1] +
+                              local_f8.v[2] * local_f8.v[2]));
+  auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar9,auVar10._0_16_,auVar1);
+  fVar8 = 1.0 / auVar1._0_4_;
+  local_f8.v[0] = local_f8.v[0] * fVar8;
+  local_f8.v[2] = local_f8.v[2] * fVar8;
+  local_f8.v[1] = local_f8.v[1] * fVar8;
   WorldUpReferenceFrame::SetUpContribution(&local_c8,0.0,&local_e8);
-  auVar11 = ZEXT416((uint)SQRT(local_e8.v[0] * local_e8.v[0] + local_e8.v[1] * local_e8.v[1] +
-                               local_e8.v[2] * local_e8.v[2]));
-  auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar11,auVar12._0_16_,auVar2);
-  fVar10 = auVar12._0_4_ / auVar2._0_4_;
-  param_4->avoidForward =
-       (short)(int)(((float)uVar14 * local_f8.v[1] + (float)uVar13 * local_f8.v[0] +
-                    (float)uVar15 * local_f8.v[2]) * 100.0);
-  param_4->avoidRight =
-       (short)(int)((local_e8.v[1] * fVar10 * (float)uVar14 + local_e8.v[0] * fVar10 * (float)uVar13
-                    + local_e8.v[2] * fVar10 * (float)uVar15) * 100.0);
+  auVar9 = ZEXT416((uint)SQRT(local_e8.v[0] * local_e8.v[0] + local_e8.v[1] * local_e8.v[1] +
+                              local_e8.v[2] * local_e8.v[2]));
+  auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar9,auVar10._0_16_,auVar1);
+  fVar8 = auVar10._0_4_ / auVar1._0_4_;
+  cmd->avoidForward =
+       (short)(int)(((float)uVar12 * local_f8.v[1] + (float)uVar11 * local_f8.v[0] +
+                    (float)uVar13 * local_f8.v[2]) * 100.0);
+  cmd->avoidRight =
+       (short)(int)((local_e8.v[1] * fVar8 * (float)uVar12 + local_e8.v[0] * fVar8 * (float)uVar11 +
+                    local_e8.v[2] * fVar8 * (float)uVar13) * 100.0);
   return;
 }
 
@@ -966,17 +969,17 @@ CollAvoid_UpdateMoveCmd
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CollAvoid_ClearAvoidList(LocalClientNum_t param_1)
+void __cdecl CollAvoid_ClearAvoidList(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",0x5f
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  s_collAvoidDatas[(int)param_1].avoidItemCount = 0;
+  s_collAvoidDatas[(int)localClientNum].avoidItemCount = 0;
   return;
 }
 
@@ -1014,7 +1017,7 @@ void __cdecl CollAvoid_ClearAvoidList(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CollAvoid_ShouldAddAvoidTarget(cg_t *param_1,playerState_s *param_2,centity_t *param_3)
+bool __cdecl CollAvoid_ShouldAddAvoidTarget(cg_t *cgameGlob,playerState_s *ps,centity_t *cent)
 
 {
   int iVar1;
@@ -1026,33 +1029,33 @@ bool __cdecl CollAvoid_ShouldAddAvoidTarget(cg_t *param_1,playerState_s *param_2
   characterInfo_t *pcVar6;
   characterInfo_t *pcVar7;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x1a5,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x1a6,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x1a7,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2->clientNum != (int)(param_3->nextState).number) {
-    eVar2 = (param_3->nextState).eType;
+  if (ps->clientNum != (int)(cent->nextState).number) {
+    eVar2 = (cent->nextState).eType;
     if (eVar2 == ET_PLAYER) {
       bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_3->nextState).lerp,ACTIVE,0x11);
+              ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,0x11);
     }
     else {
       if (eVar2 != ET_AGENT) {
         return false;
       }
       bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_3->nextState).lerp,ACTIVE,0x11);
+              ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,0x11);
       if (bVar5) {
         return false;
       }
@@ -1063,10 +1066,10 @@ bool __cdecl CollAvoid_ShouldAddAvoidTarget(cg_t *param_1,playerState_s *param_2
                            "%s\n\tThis function must be used in a MP-only context");
       }
       bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_3->nextState).lerp,ACTIVE,0x1c);
+              ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,0x1c);
     }
     if (!bVar5) {
-      LVar3 = param_1->localClientNum;
+      LVar3 = cgameGlob->localClientNum;
       if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -1089,13 +1092,13 @@ bool __cdecl CollAvoid_ShouldAddAvoidTarget(cg_t *param_1,playerState_s *param_2
                           );
       }
       this = CgStatic::ms_cgameStaticsArray[(int)LVar3];
-      pcVar6 = CgStatic::GetCharacterInfo(this,(param_3->nextState).clientNum);
+      pcVar6 = CgStatic::GetCharacterInfo(this,(cent->nextState).clientNum);
       if (pcVar6 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                            0x1c4,ASSERT_TYPE_ASSERT,"(avoidInfo)","%s");
       }
-      pcVar7 = CgStatic::GetCharacterInfo(this,param_2->clientNum);
+      pcVar7 = CgStatic::GetCharacterInfo(this,ps->clientNum);
       if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
@@ -1148,7 +1151,7 @@ bool __cdecl CollAvoid_ShouldAddAvoidTarget(cg_t *param_1,playerState_s *param_2
 
 void __cdecl
 CollAvoid_AddAvoidTarget
-          (LocalClientNum_t param_1,cg_t *param_2,centity_t *param_3,CollAvoidData *param_4)
+          (LocalClientNum_t localClientNum,cg_t *cgameGlob,centity_t *cent,CollAvoidData *caData)
 
 {
   vec3_t *pvVar1;
@@ -1161,9 +1164,9 @@ CollAvoid_AddAvoidTarget
   XModel *pXVar8;
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
   uint uVar10;
-  DObj *pDVar11;
+  DObj *obj;
+  float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 auStackY_d8 [32];
   CgTrajectory local_98;
   vec3_t local_70;
@@ -1171,7 +1174,7 @@ CollAvoid_AddAvoidTarget
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (199 < param_4->avoidItemCount) {
+  if (199 < caData->avoidItemCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x1d9,ASSERT_TYPE_ASSERT,
@@ -1179,9 +1182,9 @@ CollAvoid_AddAvoidTarget
                        "caData->avoidItemCount doesn\'t index MAX_AVOID_ITEMS\n\t%i not in [0, %i)")
     ;
   }
-  uVar3 = param_4->avoidItemCount;
-  param_4->avoidItems[uVar3].entityNum = (int)(param_3->nextState).number;
-  uVar10 = (uint)(param_3->nextState).number;
+  uVar3 = caData->avoidItemCount;
+  caData->avoidItems[uVar3].entityNum = (int)(cent->nextState).number;
+  uVar10 = (uint)(cent->nextState).number;
   if (0x9e4 < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
@@ -1189,13 +1192,13 @@ CollAvoid_AddAvoidTarget
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar10 = uVar10 + param_1 * 0x9e5;
+  uVar10 = uVar10 + localClientNum * 0x9e5;
   if (0x13c9 < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -1212,20 +1215,19 @@ CollAvoid_AddAvoidTarget
                          "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                          "%s\n\t( objIndex ) = %i");
     }
-    pDVar11 = (DObj *)(s_objBuf + (uint)(int)sVar2);
-    if (pDVar11 != (DObj *)0x0) {
-      pXVar8 = DObjGetFirstModel(pDVar11);
+    obj = (DObj *)(s_objBuf + (uint)(int)sVar2);
+    if (obj != (DObj *)0x0) {
+      pXVar8 = DObjGetFirstModel(obj);
       if (pXVar8 != (XModel *)0x0) {
-        pvVar1 = &param_4->avoidItems[uVar3].origin;
-        if ((param_3->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+        pvVar1 = &caData->avoidItems[uVar3].origin;
+        if ((cent->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                              ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
         }
-        p_Var9 = ObfuscateGetFunctionPointer_origin
-                           ((param_3->pose).origin.Get_origin,&param_3->pose);
-        (*p_Var9)((vec4_t *)&(param_3->pose).origin.origin,pvVar1);
-        if ((param_3->pose).isPosePrecise != '\0') {
+        p_Var9 = ObfuscateGetFunctionPointer_origin((cent->pose).origin.Get_origin,&cent->pose);
+        (*p_Var9)((vec4_t *)&(cent->pose).origin.origin,pvVar1);
+        if ((cent->pose).isPosePrecise != '\0') {
           auVar6 = vcvtdq2pd_avx(ZEXT416((uint)pvVar1->v[0]));
           auVar7 = vcvtdq2pd_avx(ZEXT416((uint)pvVar1->v[1]));
           pvVar1->v[0] = (float)(auVar6._0_8_ * 0.000244140625);
@@ -1233,30 +1235,30 @@ CollAvoid_AddAvoidTarget
           pvVar1->v[1] = (float)(auVar7._0_8_ * 0.000244140625);
           pvVar1->v[2] = (float)(auVar6._0_8_ * 0.000244140625);
         }
-        DObjPhysicsGetBounds(pDVar11,&param_4->avoidItems[uVar3].bounds);
-        psVar4 = param_2->nextSnap;
-        psVar5 = param_2->snap;
-        fVar12 = 0.0;
-        fVar13 = (float)(psVar4->serverTime - psVar5->serverTime) * 0.001;
-        if (fVar13 <= 0.0) {
-          *(undefined8 *)&param_4->avoidItems[uVar3].velocity = 0;
+        DObjPhysicsGetBounds(obj,&caData->avoidItems[uVar3].bounds);
+        psVar4 = cgameGlob->nextSnap;
+        psVar5 = cgameGlob->snap;
+        fVar11 = 0.0;
+        fVar12 = (float)(psVar4->serverTime - psVar5->serverTime) * 0.001;
+        if (fVar12 <= 0.0) {
+          *(undefined8 *)&caData->avoidItems[uVar3].velocity = 0;
         }
         else {
-          CgTrajectory::CgTrajectory(&local_98,param_1,param_3,&param_3->prevState);
+          CgTrajectory::CgTrajectory(&local_98,localClientNum,cent,&cent->prevState);
           BgTrajectory::EvaluatePosTrajectory
                     ((BgTrajectory *)&local_98,psVar5->serverTime,&local_60);
-          local_98._padding_ = (longlong)&(param_3->nextState).lerp;
+          local_98._padding_ = (longlong)&(cent->nextState).lerp;
           BgTrajectory::EvaluatePosTrajectory
                     ((BgTrajectory *)&local_98,psVar4->serverTime,&local_70);
-          param_4->avoidItems[uVar3].velocity.v[1] = local_70.v[1] - local_60.v[1];
-          param_4->avoidItems[uVar3].velocity.v[2] = local_70.v[2] - local_60.v[2];
-          param_4->avoidItems[uVar3].velocity.v[0] = (local_70.v[0] - local_60.v[0]) / fVar13;
-          param_4->avoidItems[uVar3].velocity.v[1] =
-               param_4->avoidItems[uVar3].velocity.v[1] / fVar13;
-          fVar12 = param_4->avoidItems[uVar3].velocity.v[2] / fVar13;
+          caData->avoidItems[uVar3].velocity.v[1] = local_70.v[1] - local_60.v[1];
+          caData->avoidItems[uVar3].velocity.v[2] = local_70.v[2] - local_60.v[2];
+          caData->avoidItems[uVar3].velocity.v[0] = (local_70.v[0] - local_60.v[0]) / fVar12;
+          caData->avoidItems[uVar3].velocity.v[1] = caData->avoidItems[uVar3].velocity.v[1] / fVar12
+          ;
+          fVar11 = caData->avoidItems[uVar3].velocity.v[2] / fVar12;
         }
-        param_4->avoidItems[uVar3].velocity.v[2] = fVar12;
-        param_4->avoidItemCount = param_4->avoidItemCount + 1;
+        caData->avoidItems[uVar3].velocity.v[2] = fVar11;
+        caData->avoidItemCount = caData->avoidItemCount + 1;
       }
     }
   }
@@ -1294,44 +1296,44 @@ CollAvoid_AddAvoidTarget
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CollAvoid_UpdateAvoidTargets(LocalClientNum_t param_1)
+void __cdecl CollAvoid_UpdateAvoidTargets(LocalClientNum_t localClientNum)
 
 {
-  centity_t *pcVar1;
-  bool bVar2;
-  cg_t *pcVar3;
-  CgSnapshotMP *pCVar4;
-  CollAvoidData *pCVar5;
-  int iVar6;
-  entityState_t *peVar7;
+  centity_t *cent;
+  bool bVar1;
+  cg_t *cgameGlob;
+  CgSnapshotMP *pCVar2;
+  CollAvoidData *caData;
+  int iVar3;
+  entityState_t *peVar4;
   
-  bVar2 = CollAvoid_IsUsingAvoidance();
-  if (bVar2) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  bVar1 = CollAvoid_IsUsingAvoidance();
+  if (bVar1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                          0x214,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    pCVar4 = CG_SnapshotMP_GetNextSnap(param_1);
-    if (pCVar4 == (CgSnapshotMP *)0x0) {
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    pCVar2 = CG_SnapshotMP_GetNextSnap(localClientNum);
+    if (pCVar2 == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                          0x219,ASSERT_TYPE_ASSERT,"(nextSnap)","%s");
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                          0x5f,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    iVar6 = 0;
-    s_collAvoidDatas[(int)param_1].avoidItemCount = 0;
-    if (0 < pCVar4->numEntities) {
-      peVar7 = pCVar4->entities;
+    iVar3 = 0;
+    s_collAvoidDatas[(int)localClientNum].avoidItemCount = 0;
+    if (0 < pCVar2->numEntities) {
+      peVar4 = pCVar2->entities;
       do {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -1340,7 +1342,7 @@ void __cdecl CollAvoid_UpdateAvoidTargets(LocalClientNum_t param_1)
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -1348,31 +1350,32 @@ void __cdecl CollAvoid_UpdateAvoidTargets(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < (ushort)peVar7->number) {
+        if (0x7ff < (ushort)peVar4->number) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + peVar7->number;
-        bVar2 = CG_Entity_IsNoDraw(param_1,&pcVar1->nextState,(playerState_s *)0x0);
-        if (((!bVar2) && ((pcVar1->flags & 1) != 0)) &&
-           (bVar2 = CollAvoid_ShouldAddAvoidTarget(pcVar3,&pcVar3->predictedPlayerState,pcVar1),
-           bVar2)) {
-          pCVar5 = CollAvoid_GetLocalClientData(param_1);
-          CollAvoid_AddAvoidTarget(param_1,pcVar3,pcVar1,pCVar5);
+        cent = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+               peVar4->number;
+        bVar1 = CG_Entity_IsNoDraw(localClientNum,&cent->nextState,(playerState_s *)0x0);
+        if (((!bVar1) && ((cent->flags & 1) != 0)) &&
+           (bVar1 = CollAvoid_ShouldAddAvoidTarget(cgameGlob,&cgameGlob->predictedPlayerState,cent),
+           bVar1)) {
+          caData = CollAvoid_GetLocalClientData(localClientNum);
+          CollAvoid_AddAvoidTarget(localClientNum,cgameGlob,cent,caData);
         }
-        iVar6 = iVar6 + 1;
-        peVar7 = peVar7 + 1;
-      } while (iVar6 < pCVar4->numEntities);
+        iVar3 = iVar3 + 1;
+        peVar4 = peVar4 + 1;
+      } while (iVar3 < pCVar2->numEntities);
     }
   }
   return;
@@ -1432,18 +1435,19 @@ void __cdecl CG_PlayerSecondaryCollision_Init(void)
 
 void __cdecl
 CG_PlayerSecondaryCollision_GetParameters
-          (playerState_s *param_1,float *param_2,float *param_3,float *param_4)
+          (playerState_s *ps,float *outCylinderRadius,float *outCylinderTopHeight,
+          float *outCylinderBottomHeight)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  EffectiveStance EVar5;
-  SuitDef *pSVar6;
+  EffectiveStance effStance;
+  SuitDef *pSVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
+  undefined1 auVar8 [64];
   undefined1 auStackY_f8 [32];
   vec3_t local_a0;
   float local_94;
@@ -1452,27 +1456,27 @@ CG_PlayerSecondaryCollision_GetParameters
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x23d,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar6 = BG_GetSuitDef(param_1->suitIndex);
-  EVar5 = PM_GetEffectiveStanceForWorldModelAnimation(param_1);
+  pSVar5 = BG_GetSuitDef(ps->suitIndex);
+  effStance = PM_GetEffectiveStanceForWorldModelAnimation(ps);
   bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0xb);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0xb);
   pdVar2 = DVARFLT_playerButtCollisionOffset;
   if (bVar4) {
-    fVar7 = BG_Suit_GetBoundsRadius(param_1);
-    fVar8 = BG_Suit_GetBoundsHeight(param_1,PM_EFF_STANCE_LASTSTANDCRAWL);
-    local_a0.v[2] = fVar8 * 0.5;
-    auVar9 = ZEXT1264(ZEXT812(0));
+    fVar6 = BG_Suit_GetBoundsRadius(ps);
+    fVar7 = BG_Suit_GetBoundsHeight(ps,PM_EFF_STANCE_LASTSTANDCRAWL);
+    local_a0.v[2] = fVar7 * 0.5;
+    auVar8 = ZEXT1264(ZEXT812(0));
     local_a0.v[0] = 0.0;
     local_a0.v[1] = 0.0;
-    local_94 = fVar7;
-    local_90 = fVar7;
+    local_94 = fVar6;
+    local_90 = fVar6;
     local_8c = local_a0.v[2];
-    fVar8 = BG_PlayerCollision_GetCollisionStickLength((Bounds *)&local_a0._s_1);
+    fVar7 = BG_PlayerCollision_GetCollisionStickLength((Bounds *)&local_a0._s_1);
     pdVar2 = DVARINT_playerLastStandCollisionTestSteps;
     if (DVARINT_playerLastStandCollisionTestSteps == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1480,12 +1484,12 @@ CG_PlayerSecondaryCollision_GetParameters
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_playerLastStandCollisionTestSteps);
-    *param_2 = (float)((pdVar2->current).integer + 1) * fVar7 + horizPadding;
-    fVar7 = BG_Suit_GetBoundsHeight(param_1,PM_EFF_STANCE_LASTSTANDCRAWL);
-    fVar8 = fVar8 - vertPadding;
-    *param_3 = fVar7 + vertPadding;
-    auVar1 = vmaxss_avx(ZEXT416((uint)fVar8),auVar9._0_16_);
-    fVar8 = auVar1._0_4_;
+    *outCylinderRadius = (float)((pdVar2->current).integer + 1) * fVar6 + horizPadding;
+    fVar6 = BG_Suit_GetBoundsHeight(ps,PM_EFF_STANCE_LASTSTANDCRAWL);
+    fVar7 = fVar7 - vertPadding;
+    *outCylinderTopHeight = fVar6 + vertPadding;
+    auVar1 = vmaxss_avx(ZEXT416((uint)fVar7),auVar8._0_16_);
+    fVar7 = auVar1._0_4_;
   }
   else {
     if (DVARFLT_playerButtCollisionOffset == (dvar_t *)0x0) {
@@ -1495,16 +1499,16 @@ CG_PlayerSecondaryCollision_GetParameters
     }
     Dvar_CheckFrontendServerThread(DVARFLT_playerButtCollisionOffset);
     pdVar3 = DVARFLT_playerButtCollisionClientBroadphaseExtraRadius;
-    fVar8 = (pdVar2->current).value;
+    fVar7 = (pdVar2->current).value;
     if (DVARFLT_playerButtCollisionClientBroadphaseExtraRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_playerButtCollisionClientBroadphaseExtraRadius);
-    *param_2 = (float)pSVar6->bounds_radius + fVar8 + (pdVar3->current).value;
-    fVar8 = BG_Suit_GetBoundsHeight(param_1,EVar5);
-    *param_3 = fVar8;
+    *outCylinderRadius = (float)pSVar5->bounds_radius + fVar7 + (pdVar3->current).value;
+    fVar7 = BG_Suit_GetBoundsHeight(ps,effStance);
+    *outCylinderTopHeight = fVar7;
     pdVar2 = DCONST_DVARMPFLT_playerCollisionStandingStickHeight;
     if (DCONST_DVARMPFLT_playerCollisionStandingStickHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1512,10 +1516,10 @@ CG_PlayerSecondaryCollision_GetParameters
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_playerCollisionStandingStickHeight);
-    fVar8 = (pdVar2->current).value;
+    fVar7 = (pdVar2->current).value;
   }
-  *param_4 = fVar8;
-  if (*param_3 <= fVar8) {
+  *outCylinderBottomHeight = fVar7;
+  if (*outCylinderTopHeight <= fVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",600,
                        ASSERT_TYPE_ASSERT,"( outCylinderBottomHeight ) < ( outCylinderTopHeight )",
@@ -1560,7 +1564,7 @@ CG_PlayerSecondaryCollision_GetParameters
 
 void __cdecl
 CG_PlayerSecondaryCollision_StartBroadphaseWorker
-          (LocalClientNum_t param_1,bool param_2,playerState_s *param_3)
+          (LocalClientNum_t localClientNum,bool shouldRunPrediction,playerState_s *ps)
 
 {
   undefined1 auVar1 [16];
@@ -1605,7 +1609,7 @@ CG_PlayerSecondaryCollision_StartBroadphaseWorker
   undefined1 auVar7 [64];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x25f,ASSERT_TYPE_ASSERT,
@@ -1614,31 +1618,31 @@ CG_PlayerSecondaryCollision_StartBroadphaseWorker
                        "localClientNum doesn\'t index ARRAY_COUNT( s_playerSecondaryCollisionResults )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_playerSecondaryCollisionResults[(int)param_1].state == 1) {
+  if (s_playerSecondaryCollisionResults[(int)localClientNum].state == 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x262,ASSERT_TYPE_ASSERT,"( results->state ) != ( WORKER_TRACE_STARTED )",
                        "%s != %s\n\t%i, %i");
   }
-  s_playerSecondaryCollisionResults[(int)param_1].state = 0;
-  if (param_2) {
+  s_playerSecondaryCollisionResults[(int)localClientNum].state = 0;
+  if (shouldRunPrediction) {
     bVar2 = Com_GameMode_SupportsFeature(WEAPONS_MULTIPLAYER);
     if (bVar2) {
-      if (param_3 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                            0x270,ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (param_3->pm_type == 0) {
-        s_playerSecondaryCollisionResults[(int)param_1].state = 1;
-        pcVar3 = CG_GetLocalClientGlobals(param_1);
+      if (ps->pm_type == 0) {
+        s_playerSecondaryCollisionResults[(int)localClientNum].state = 1;
+        pcVar3 = CG_GetLocalClientGlobals(localClientNum);
         fVar4 = (float)pcVar3->frametime;
-        local_a8 = fVar4 * (param_3->velocity).v[0] * 0.001 + (param_3->origin).v[0];
-        fStack_a4 = fVar4 * (param_3->velocity).v[1] * 0.001 + (param_3->origin).v[1];
-        local_a0 = fVar4 * (param_3->velocity).v[2] * 0.001 + (param_3->origin).v[2];
-        CG_PlayerSecondaryCollision_GetParameters(param_3,local_1d0,&local_1d4,&local_1d8);
+        local_a8 = fVar4 * (ps->velocity).v[0] * 0.001 + (ps->origin).v[0];
+        fStack_a4 = fVar4 * (ps->velocity).v[1] * 0.001 + (ps->origin).v[1];
+        local_a0 = fVar4 * (ps->velocity).v[2] * 0.001 + (ps->origin).v[2];
+        CG_PlayerSecondaryCollision_GetParameters(ps,local_1d0,&local_1d4,&local_1d8);
         bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&param_3->otherFlags,ACTIVE,0xb);
+                ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xb);
         auVar7 = ZEXT464((uint)local_1d0[0]);
         auVar6 = ZEXT416((uint)local_1d0[0]);
         if (bVar2) {
@@ -1646,10 +1650,10 @@ CG_PlayerSecondaryCollision_StartBroadphaseWorker
                             (DCONST_DVARBOOL_playerLastStandDebug,"playerLastStandDebug");
           auVar6 = auVar7._0_16_;
           if (bVar2) {
-            local_98.v[1] = (param_3->origin).v[1];
-            local_88[0]._8_4_ = local_1d8 + (param_3->origin).v[2];
-            local_98.v[0] = (param_3->origin).v[0];
-            local_98.v[2] = local_1d4 + (param_3->origin).v[2];
+            local_98.v[1] = (ps->origin).v[1];
+            local_88[0]._8_4_ = local_1d8 + (ps->origin).v[2];
+            local_98.v[0] = (ps->origin).v[0];
+            local_98.v[2] = local_1d4 + (ps->origin).v[2];
             local_88[0]._0_4_ = local_98.v[0];
             local_88[0]._4_4_ = local_98.v[1];
             CG_DebugCylinder(local_88,&local_98,auVar7._0_4_,&colorBlue,depthTest,duration);
@@ -1673,7 +1677,7 @@ CG_PlayerSecondaryCollision_StartBroadphaseWorker
         local_188 = *(undefined8 *)&(pcVar3->refdef).viewOffset;
         local_180 = (pcVar3->refdef).viewOffset.v[2];
         local_b8 = &pcVar3->predictedPlayerState;
-        local_108 = param_3->clientNum;
+        local_108 = ps->clientNum;
         local_168.start.v[2] = local_a0;
         local_168.end.v[2] = local_a0;
         local_178 = 0;
@@ -1682,9 +1686,9 @@ CG_PlayerSecondaryCollision_StartBroadphaseWorker
         local_e4 = 0x10011;
         local_e8 = 1;
         local_d8 = 0;
-        local_1c8 = s_playerSecondaryCollisionResults + (int)param_1;
+        local_1c8 = s_playerSecondaryCollisionResults + (int)localClientNum;
         local_1b0 = local_1bc;
-        local_17c = param_1;
+        local_17c = localClientNum;
         local_168.start._0_8_ = local_1bc;
         local_168.end._0_8_ = local_1bc;
         CM_CalcTraceExtents(&local_168);
@@ -1704,7 +1708,7 @@ CG_PlayerSecondaryCollision_StartBroadphaseWorker
 
 bool __cdecl
 CG_PlayerSecondaryCollision_GetBroadphaseWorkerResult
-          (LocalClientNum_t param_1,workerTrace_t *param_2)
+          (LocalClientNum_t localClientNum,workerTrace_t *outResult)
 
 {
   undefined8 uVar1;
@@ -1730,12 +1734,12 @@ CG_PlayerSecondaryCollision_GetBroadphaseWorkerResult
   char cVar21;
   undefined3 uVar22;
   
-  if (param_2 == (workerTrace_t *)0x0) {
+  if (outResult == (workerTrace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x2ba,ASSERT_TYPE_ASSERT,"(outResult)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",699,
                        ASSERT_TYPE_ASSERT,
@@ -1744,79 +1748,81 @@ CG_PlayerSecondaryCollision_GetBroadphaseWorkerResult
                        "localClientNum doesn\'t index ARRAY_COUNT( s_playerSecondaryCollisionResults )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_playerSecondaryCollisionResults[(int)param_1].state == 0) {
+  if (s_playerSecondaryCollisionResults[(int)localClientNum].state == 0) {
     return false;
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CG_PlayerSecondaryCollision_GetBroadphaseWorkerResult");
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_TRACE_REAR_COLLISION);
-  if (s_playerSecondaryCollisionResults[(int)param_1].state != 2) {
+  if (s_playerSecondaryCollisionResults[(int)localClientNum].state != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_collision_avoid.cpp",
                        0x2c7,ASSERT_TYPE_ASSERT,"( results->state ) == ( WORKER_TRACE_FINISHED )",
                        "%s == %s\n\t%i, %i");
   }
   uVar1 = *(undefined8 *)
-           ((longlong)&s_playerSecondaryCollisionResults[(int)param_1].trace.position + 4);
-  uVar2 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)param_1].trace.normal;
+           ((longlong)&s_playerSecondaryCollisionResults[(int)localClientNum].trace.position + 4);
+  uVar2 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)localClientNum].trace.normal;
   uVar3 = *(undefined8 *)
-           ((longlong)&s_playerSecondaryCollisionResults[(int)param_1].trace.normal + 8);
-  *(undefined8 *)&param_2->trace =
-       *(undefined8 *)&s_playerSecondaryCollisionResults[(int)param_1].trace;
-  *(undefined8 *)((longlong)&(param_2->trace).position + 4) = uVar1;
-  *(undefined8 *)&(param_2->trace).normal = uVar2;
-  *(undefined8 *)((longlong)&(param_2->trace).normal + 8) = uVar3;
-  TVar7 = s_playerSecondaryCollisionResults[(int)param_1].trace.hitType;
-  TVar8 = s_playerSecondaryCollisionResults[(int)param_1].trace.hitSubType;
-  uVar9 = s_playerSecondaryCollisionResults[(int)param_1].trace.hitId;
-  pwVar5 = s_playerSecondaryCollisionResults + (int)param_1;
+           ((longlong)&s_playerSecondaryCollisionResults[(int)localClientNum].trace.normal + 8);
+  *(undefined8 *)&outResult->trace =
+       *(undefined8 *)&s_playerSecondaryCollisionResults[(int)localClientNum].trace;
+  *(undefined8 *)((longlong)&(outResult->trace).position + 4) = uVar1;
+  *(undefined8 *)&(outResult->trace).normal = uVar2;
+  *(undefined8 *)((longlong)&(outResult->trace).normal + 8) = uVar3;
+  TVar7 = s_playerSecondaryCollisionResults[(int)localClientNum].trace.hitType;
+  TVar8 = s_playerSecondaryCollisionResults[(int)localClientNum].trace.hitSubType;
+  uVar9 = s_playerSecondaryCollisionResults[(int)localClientNum].trace.hitId;
+  pwVar5 = s_playerSecondaryCollisionResults + (int)localClientNum;
   fVar10 = (pwVar5->trace).fractionForHitType;
   uVar11 = (pwVar5->trace).modelIndex;
   uVar12 = *(undefined2 *)&(pwVar5->trace).field_0x36;
-  pwVar5 = s_playerSecondaryCollisionResults + (int)param_1;
+  pwVar5 = s_playerSecondaryCollisionResults + (int)localClientNum;
   sVar13 = (pwVar5->trace).partName;
   uVar14 = (pwVar5->trace).partGroup;
   TVar15 = (pwVar5->trace).subTypeData;
-  (param_2->trace).contents = s_playerSecondaryCollisionResults[(int)param_1].trace.contents;
-  (param_2->trace).hitType = TVar7;
-  (param_2->trace).hitSubType = TVar8;
-  (param_2->trace).hitId = uVar9;
-  (param_2->trace).fractionForHitType = fVar10;
-  (param_2->trace).modelIndex = uVar11;
-  *(undefined2 *)&(param_2->trace).field_0x36 = uVar12;
-  (param_2->trace).partName = sVar13;
-  (param_2->trace).partGroup = uVar14;
-  (param_2->trace).subTypeData = TVar15;
-  pwVar5 = s_playerSecondaryCollisionResults + (int)param_1;
+  (outResult->trace).contents =
+       s_playerSecondaryCollisionResults[(int)localClientNum].trace.contents;
+  (outResult->trace).hitType = TVar7;
+  (outResult->trace).hitSubType = TVar8;
+  (outResult->trace).hitId = uVar9;
+  (outResult->trace).fractionForHitType = fVar10;
+  (outResult->trace).modelIndex = uVar11;
+  *(undefined2 *)&(outResult->trace).field_0x36 = uVar12;
+  (outResult->trace).partName = sVar13;
+  (outResult->trace).partGroup = uVar14;
+  (outResult->trace).subTypeData = TVar15;
+  pwVar5 = s_playerSecondaryCollisionResults + (int)localClientNum;
   bVar16 = (pwVar5->trace).startsolid;
   bVar17 = (pwVar5->trace).walkable;
   bVar18 = (pwVar5->trace).getPenetration;
   bVar19 = (pwVar5->trace).removePitchAndRollRotations;
   uVar20 = *(undefined3 *)&(pwVar5->trace).field_0x45;
-  pwVar6 = s_playerSecondaryCollisionResults + (int)param_1;
+  pwVar6 = s_playerSecondaryCollisionResults + (int)localClientNum;
   fVar10 = (pwVar6->trace).closestPointsPenetration;
   cVar21 = (pwVar6->trace).surfaceIndex;
   uVar22 = *(undefined3 *)&(pwVar6->trace).field_0x4d;
-  pcVar4 = s_playerSecondaryCollisionResults[(int)param_1].trace.debugHitName;
-  uVar1 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)param_1].state;
-  (param_2->trace).allsolid = (pwVar5->trace).allsolid;
-  (param_2->trace).startsolid = bVar16;
-  (param_2->trace).walkable = bVar17;
-  (param_2->trace).getPenetration = bVar18;
-  (param_2->trace).removePitchAndRollRotations = bVar19;
-  *(undefined3 *)&(param_2->trace).field_0x45 = uVar20;
-  (param_2->trace).closestPointsPenetration = fVar10;
-  (param_2->trace).surfaceIndex = cVar21;
-  *(undefined3 *)&(param_2->trace).field_0x4d = uVar22;
-  (param_2->trace).debugHitName = pcVar4;
-  *(undefined8 *)&param_2->state = uVar1;
-  uVar1 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)param_1].end;
-  uVar2 = *(undefined8 *)((longlong)&s_playerSecondaryCollisionResults[(int)param_1].end + 8);
-  uVar3 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)param_1].field_0x78;
-  *(undefined8 *)((longlong)&param_2->start + 4) =
-       *(undefined8 *)((longlong)&s_playerSecondaryCollisionResults[(int)param_1].start + 4);
-  *(undefined8 *)&param_2->end = uVar1;
-  *(undefined8 *)((longlong)&param_2->end + 8) = uVar2;
-  *(undefined8 *)&param_2->field_0x78 = uVar3;
+  pcVar4 = s_playerSecondaryCollisionResults[(int)localClientNum].trace.debugHitName;
+  uVar1 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)localClientNum].state;
+  (outResult->trace).allsolid = (pwVar5->trace).allsolid;
+  (outResult->trace).startsolid = bVar16;
+  (outResult->trace).walkable = bVar17;
+  (outResult->trace).getPenetration = bVar18;
+  (outResult->trace).removePitchAndRollRotations = bVar19;
+  *(undefined3 *)&(outResult->trace).field_0x45 = uVar20;
+  (outResult->trace).closestPointsPenetration = fVar10;
+  (outResult->trace).surfaceIndex = cVar21;
+  *(undefined3 *)&(outResult->trace).field_0x4d = uVar22;
+  (outResult->trace).debugHitName = pcVar4;
+  *(undefined8 *)&outResult->state = uVar1;
+  uVar1 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)localClientNum].end;
+  uVar2 = *(undefined8 *)((longlong)&s_playerSecondaryCollisionResults[(int)localClientNum].end + 8)
+  ;
+  uVar3 = *(undefined8 *)&s_playerSecondaryCollisionResults[(int)localClientNum].field_0x78;
+  *(undefined8 *)((longlong)&outResult->start + 4) =
+       *(undefined8 *)((longlong)&s_playerSecondaryCollisionResults[(int)localClientNum].start + 4);
+  *(undefined8 *)&outResult->end = uVar1;
+  *(undefined8 *)((longlong)&outResult->end + 8) = uVar2;
+  *(undefined8 *)&outResult->field_0x78 = uVar3;
   Sys_ProfEndNamedEvent();
   return true;
 }

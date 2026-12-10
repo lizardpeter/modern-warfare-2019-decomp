@@ -3,17 +3,17 @@
 // 143772780  bdRelayVerify  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaypackets/bdrelayverify.cpp:15)
 
 bdRelayVerify * __thiscall
-bdRelayVerify::bdRelayVerify(bdRelayVerify *this,uint param_1,uint param_2,uchar *param_3)
+bdRelayVerify::bdRelayVerify(bdRelayVerify *this,uint counter,uint routingID,uchar *verification)
 
 {
   undefined8 uVar1;
   
   bdRelayBasePacket::bdRelayBasePacket
-            ((bdRelayBasePacket *)this,BD_RELAY_PACKET_VERIFY,param_1,param_2,0x10);
+            ((bdRelayBasePacket *)this,BD_RELAY_PACKET_VERIFY,counter,routingID,0x10);
   this->_padding_ = (longlong)&_vftable_;
-  if (param_3 != (uchar *)0x0) {
-    uVar1 = *(undefined8 *)(param_3 + 8);
-    *(undefined8 *)this->m_verification = *(undefined8 *)param_3;
+  if (verification != (uchar *)0x0) {
+    uVar1 = *(undefined8 *)(verification + 8);
+    *(undefined8 *)this->m_verification = *(undefined8 *)verification;
     *(undefined8 *)(this->m_verification + 8) = uVar1;
   }
   return this;
@@ -24,22 +24,22 @@ bdRelayVerify::bdRelayVerify(bdRelayVerify *this,uint param_1,uint param_2,uchar
 
 bool __thiscall
 bdRelayVerify::serialize
-          (bdRelayVerify *this,void *param_1,uint param_2,uint param_3,uint *param_4,uchar *param_5)
+          (bdRelayVerify *this,void *data,uint dataSize,uint offset,uint *newOffset,uchar *hmacKey)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdRelayBasePacket::serializeHeader
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+                    ((bdRelayBasePacket *)this,data,dataSize,offset,local_res20);
   if (bVar1) {
     bVar1 = bdBytePacker::appendBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_verification,0x10);
+                      (data,dataSize,local_res20[0],local_res20,this->m_verification,0x10);
     if (bVar1) {
       bVar1 = bdRelayBasePacket::sign
-                        ((bdRelayBasePacket *)this,param_1,param_2,local_res20[0] - param_3,param_3,
-                         local_res20,param_5);
+                        ((bdRelayBasePacket *)this,data,dataSize,local_res20[0] - offset,offset,
+                         local_res20,hmacKey);
       if (bVar1) {
         bVar1 = true;
         goto LAB_143772998;
@@ -49,9 +49,9 @@ bdRelayVerify::serialize
   bVar1 = false;
 LAB_143772998:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -59,19 +59,18 @@ LAB_143772998:
 // 143772840  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaypackets/bdrelayverify.cpp:44)
 
 bool __thiscall
-bdRelayVerify::deserialize
-          (bdRelayVerify *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdRelayVerify::deserialize(bdRelayVerify *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
-  bVar1 = bdRelayBasePacket::deserialize
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+  local_res20[0] = offset;
+  bVar1 = bdRelayBasePacket::deserialize((bdRelayBasePacket *)this,data,dataSize,offset,local_res20)
+  ;
   if (bVar1) {
     bVar1 = bdBytePacker::removeBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_verification,0x10);
+                      (data,dataSize,local_res20[0],local_res20,this->m_verification,0x10);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1437728a6;
@@ -80,9 +79,9 @@ bdRelayVerify::deserialize
   bVar1 = false;
 LAB_1437728a6:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 

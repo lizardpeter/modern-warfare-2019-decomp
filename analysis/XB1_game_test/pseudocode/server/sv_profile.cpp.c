@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-SvProfEvent * __cdecl SV_Profile_GetEvent(ServerProfileEvent param_1)
+SvProfEvent * __cdecl SV_Profile_GetEvent(ServerProfileEvent event)
 
 {
   ThreadContext TVar1;
@@ -33,7 +33,7 @@ SvProfEvent * __cdecl SV_Profile_GetEvent(ServerProfileEvent param_1)
                        "context doesn\'t index ARRAY_COUNT( s_svProfEventData )\n\t%i not in [0, %i)"
                       );
   }
-  if (SVPROF_AI_ACTOR_PHYSICS < param_1) {
+  if (SVPROF_AI_ACTOR_PHYSICS < event) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_profile.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,
@@ -42,7 +42,7 @@ SvProfEvent * __cdecl SV_Profile_GetEvent(ServerProfileEvent param_1)
                        "event doesn\'t index ARRAY_COUNT( s_svProfEventData[context] )\n\t%i not in [0, %i)"
                       );
   }
-  return s_svProfEventData[(int)TVar1] + (int)param_1;
+  return s_svProfEventData[(int)TVar1] + (int)event;
 }
 
 
@@ -58,49 +58,49 @@ SvProfEvent * __cdecl SV_Profile_GetEvent(ServerProfileEvent param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_Profile_Init(bool param_1)
+void __cdecl SV_Profile_Init(bool isGameServer)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  longlong lVar4;
-  char *pcVar5;
+  uint value;
+  dvar_t *pdVar1;
+  bool bVar2;
+  longlong lVar3;
+  char *value_00;
   undefined1 auStackY_11d8 [32];
   DLogContext local_1178;
   undefined1 local_1018 [4096];
   ulonglong local_18;
   undefined8 local_10;
   
-  pdVar2 = DVARBOOL_server_profile_log_enabled;
+  pdVar1 = DVARBOOL_server_profile_log_enabled;
   local_10 = 0x1414781d5;
   local_18 = __security_cookie ^ (ulonglong)auStackY_11d8;
-  if (param_1) {
+  if (isGameServer) {
     if (DVARBOOL_server_profile_log_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_server_profile_log_enabled);
-    if ((pdVar2->current).enabled != false) {
+    if ((pdVar1->current).enabled != false) {
       s_svProfEnabled = true;
-      lVar4 = _Xtime_get_ticks();
-      pdVar2 = DVARINT_ui_serverFrameDuration;
-      lVar4 = lVar4 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar4),8);
+      lVar3 = _Xtime_get_ticks();
+      pdVar1 = DVARINT_ui_serverFrameDuration;
+      lVar3 = lVar3 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar3),8);
       if (DVARINT_ui_serverFrameDuration != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DVARINT_ui_serverFrameDuration);
-        uVar1 = (pdVar2->current).unsignedInt;
-        pcVar5 = OnlineMatchId::GetMatchIdString();
-        bVar3 = DLog_IsActive();
-        if ((bVar3) && (bVar3 = DLog_CreateContext(&local_1178,0,local_1018,0x1000), bVar3)) {
-          bVar3 = DLog_IsActive();
-          if (bVar3) {
-            bVar3 = DLog_BeginEvent(&local_1178,"sv_profile_session");
+        value = (pdVar1->current).unsignedInt;
+        value_00 = OnlineMatchId::GetMatchIdString();
+        bVar2 = DLog_IsActive();
+        if ((bVar2) && (bVar2 = DLog_CreateContext(&local_1178,0,local_1018,0x1000), bVar2)) {
+          bVar2 = DLog_IsActive();
+          if (bVar2) {
+            bVar2 = DLog_BeginEvent(&local_1178,"sv_profile_session");
             local_1178.autoEndEvent = true;
-            if ((((bVar3) && (bVar3 = DLog_String(&local_1178,"status","begin",false), bVar3)) &&
-                (bVar3 = DLog_String(&local_1178,"match_guid",pcVar5,false), bVar3)) &&
-               ((bVar3 = DLog_UInt64(&local_1178,"timestamp",(lVar4 >> 0x17) - (lVar4 >> 0x3f)),
-                bVar3 && (bVar3 = DLog_UInt32(&local_1178,"expected_frame_time",uVar1), bVar3)))) {
+            if ((((bVar2) && (bVar2 = DLog_String(&local_1178,"status","begin",false), bVar2)) &&
+                (bVar2 = DLog_String(&local_1178,"match_guid",value_00,false), bVar2)) &&
+               ((bVar2 = DLog_UInt64(&local_1178,"timestamp",(lVar3 >> 0x17) - (lVar3 >> 0x3f)),
+                bVar2 && (bVar2 = DLog_UInt32(&local_1178,"expected_frame_time",value), bVar2)))) {
               DLog_RecordContext(&local_1178);
             }
           }
@@ -138,11 +138,11 @@ void __cdecl SV_Profile_Init(bool param_1)
 void __cdecl SV_Profile_Shutdown(void)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  longlong lVar4;
-  char *pcVar5;
+  uint value;
+  dvar_t *pdVar1;
+  bool bVar2;
+  longlong lVar3;
+  char *value_00;
   undefined1 auStackY_11d8 [32];
   DLogContext local_1178;
   undefined1 local_1018 [4096];
@@ -153,34 +153,34 @@ void __cdecl SV_Profile_Shutdown(void)
     s_svProfEnabled = false;
     return;
   }
-  lVar4 = _Xtime_get_ticks();
-  pdVar2 = DVARINT_ui_serverFrameDuration;
-  lVar4 = lVar4 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar4),8);
+  lVar3 = _Xtime_get_ticks();
+  pdVar1 = DVARINT_ui_serverFrameDuration;
+  lVar3 = lVar3 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar3),8);
   if (DVARINT_ui_serverFrameDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ui_serverFrameDuration);
-  uVar1 = (pdVar2->current).unsignedInt;
-  pcVar5 = OnlineMatchId::GetMatchIdString();
-  bVar3 = DLog_IsActive();
-  if (bVar3) {
-    bVar3 = DLog_CreateContext(&local_1178,0,local_1018,0x1000);
-    if (bVar3) {
-      bVar3 = DLog_IsActive();
-      if (bVar3) {
-        bVar3 = DLog_BeginEvent(&local_1178,"sv_profile_session");
+  value = (pdVar1->current).unsignedInt;
+  value_00 = OnlineMatchId::GetMatchIdString();
+  bVar2 = DLog_IsActive();
+  if (bVar2) {
+    bVar2 = DLog_CreateContext(&local_1178,0,local_1018,0x1000);
+    if (bVar2) {
+      bVar2 = DLog_IsActive();
+      if (bVar2) {
+        bVar2 = DLog_BeginEvent(&local_1178,"sv_profile_session");
         local_1178.autoEndEvent = true;
-        if (bVar3) {
-          bVar3 = DLog_String(&local_1178,"status","end",false);
-          if (bVar3) {
-            bVar3 = DLog_String(&local_1178,"match_guid",pcVar5,false);
-            if (bVar3) {
-              bVar3 = DLog_UInt64(&local_1178,"timestamp",(lVar4 >> 0x17) - (lVar4 >> 0x3f));
-              if (bVar3) {
-                bVar3 = DLog_UInt32(&local_1178,"expected_frame_time",uVar1);
-                if (bVar3) {
+        if (bVar2) {
+          bVar2 = DLog_String(&local_1178,"status","end",false);
+          if (bVar2) {
+            bVar2 = DLog_String(&local_1178,"match_guid",value_00,false);
+            if (bVar2) {
+              bVar2 = DLog_UInt64(&local_1178,"timestamp",(lVar3 >> 0x17) - (lVar3 >> 0x3f));
+              if (bVar2) {
+                bVar2 = DLog_UInt32(&local_1178,"expected_frame_time",value);
+                if (bVar2) {
                   DLog_RecordContext(&local_1178);
                 }
               }
@@ -573,10 +573,10 @@ void __cdecl SV_Profile_EndFrame(void)
   ThreadContext TVar32;
   ulong64 uVar33;
   OnlineTimeSeriesLog *this;
-  char *pcVar34;
-  uint *puVar35;
+  char *valueName;
+  uint *puVar34;
+  longlong lVar35;
   longlong lVar36;
-  longlong lVar37;
   
   bVar31 = Sys_IsServerThread();
   if (!bVar31) {
@@ -594,7 +594,7 @@ void __cdecl SV_Profile_EndFrame(void)
                        "context doesn\'t index ARRAY_COUNT( s_svProfEventData )\n\t%i not in [0, %i)"
                       );
   }
-  lVar36 = 0;
+  lVar35 = 0;
   if (s_svProfEventData[(int)TVar32][0].state != SVPERF_STATE_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_profile.cpp",0x130,
@@ -609,72 +609,72 @@ void __cdecl SV_Profile_EndFrame(void)
                        ASSERT_TYPE_ASSERT,"( eventData->nestingCount ) > ( 0 )",
                        "eventData->nestingCount > 0\n\t%i, %i");
   }
-  puVar35 = &s_svProfEventData[(int)TVar32][0].nestingCount;
-  *puVar35 = *puVar35 - 1;
-  if (*puVar35 == 0) {
+  puVar34 = &s_svProfEventData[(int)TVar32][0].nestingCount;
+  *puVar34 = *puVar34 - 1;
+  if (*puVar34 == 0) {
     uVar33 = Sys_Microseconds();
     puVar1 = &s_svProfEventData[(int)TVar32][0].totalTime;
     *puVar1 = *puVar1 + (uVar33 - s_svProfEventData[(int)TVar32][0].startTime);
-    puVar35 = &s_svProfEventData[(int)TVar32][0].eventCount;
-    *puVar35 = *puVar35 + 1;
+    puVar34 = &s_svProfEventData[(int)TVar32][0].eventCount;
+    *puVar34 = *puVar34 + 1;
     s_svProfEventData[(int)TVar32][0].state = SVPERF_STATE_INACTIVE;
   }
   if (s_svProfEnabled != false) {
     this = OnlineTimeSeriesLog::Get();
     uVar33 = OnlineTimeSeriesLog::BeginMeasurement(this,"server_profile");
     if (uVar33 != 0xffffffff) {
-      pcVar34 = Sys_GetCurrentThreadContextName();
-      OnlineTimeSeriesLog::AddMetaTag(this,uVar33,"thread",pcVar34);
-      puVar35 = &s_svProfEventData[0x1a][0].eventCount;
-      lVar37 = 0x34;
+      valueName = Sys_GetCurrentThreadContextName();
+      OnlineTimeSeriesLog::AddMetaTag(this,uVar33,"thread",valueName);
+      puVar34 = &s_svProfEventData[0x1a][0].eventCount;
+      lVar36 = 0x34;
       do {
-        lVar3 = *(longlong *)(puVar35 + -0x23bc);
-        lVar4 = *(longlong *)(puVar35 + -0x33c);
-        lVar5 = *(longlong *)(puVar35 + -0x221c);
-        lVar6 = *(longlong *)(puVar35 + 0x1a4);
-        lVar7 = *(longlong *)(puVar35 + -0x19c);
-        lVar8 = *(longlong *)(puVar35 + -0x207c);
-        uVar9 = *(ulong64 *)(puVar35 + 4);
-        lVar10 = *(longlong *)(puVar35 + -0x1edc);
-        lVar11 = *(longlong *)(puVar35 + -0x1d3c);
-        lVar12 = *(longlong *)(puVar35 + -0x1b9c);
-        lVar13 = *(longlong *)(puVar35 + -0x19fc);
-        lVar14 = *(longlong *)(puVar35 + -0x185c);
-        lVar15 = *(longlong *)(puVar35 + -0x16bc);
-        lVar16 = *(longlong *)(puVar35 + -0x151c);
-        lVar17 = *(longlong *)(puVar35 + -0x137c);
-        lVar18 = *(longlong *)(puVar35 + -0x11dc);
-        lVar19 = *(longlong *)(puVar35 + -0x103c);
-        lVar20 = *(longlong *)(puVar35 + -0xe9c);
-        lVar21 = *(longlong *)(puVar35 + -0xcfc);
-        lVar22 = *(longlong *)(puVar35 + -0xb5c);
-        lVar23 = *(longlong *)(puVar35 + -0x2a3c);
-        lVar24 = *(longlong *)(puVar35 + -0x9bc);
-        lVar25 = *(longlong *)(puVar35 + -0x289c);
-        lVar26 = *(longlong *)(puVar35 + -0x81c);
-        lVar27 = *(longlong *)(puVar35 + -0x26fc);
-        lVar28 = *(longlong *)(puVar35 + -0x67c);
-        lVar29 = *(longlong *)(puVar35 + -0x255c);
-        lVar30 = *(longlong *)(puVar35 + -0x4dc);
+        lVar3 = *(longlong *)(puVar34 + -0x23bc);
+        lVar4 = *(longlong *)(puVar34 + -0x33c);
+        lVar5 = *(longlong *)(puVar34 + -0x221c);
+        lVar6 = *(longlong *)(puVar34 + 0x1a4);
+        lVar7 = *(longlong *)(puVar34 + -0x19c);
+        lVar8 = *(longlong *)(puVar34 + -0x207c);
+        uVar9 = *(ulong64 *)(puVar34 + 4);
+        lVar10 = *(longlong *)(puVar34 + -0x1edc);
+        lVar11 = *(longlong *)(puVar34 + -0x1d3c);
+        lVar12 = *(longlong *)(puVar34 + -0x1b9c);
+        lVar13 = *(longlong *)(puVar34 + -0x19fc);
+        lVar14 = *(longlong *)(puVar34 + -0x185c);
+        lVar15 = *(longlong *)(puVar34 + -0x16bc);
+        lVar16 = *(longlong *)(puVar34 + -0x151c);
+        lVar17 = *(longlong *)(puVar34 + -0x137c);
+        lVar18 = *(longlong *)(puVar34 + -0x11dc);
+        lVar19 = *(longlong *)(puVar34 + -0x103c);
+        lVar20 = *(longlong *)(puVar34 + -0xe9c);
+        lVar21 = *(longlong *)(puVar34 + -0xcfc);
+        lVar22 = *(longlong *)(puVar34 + -0xb5c);
+        lVar23 = *(longlong *)(puVar34 + -0x2a3c);
+        lVar24 = *(longlong *)(puVar34 + -0x9bc);
+        lVar25 = *(longlong *)(puVar34 + -0x289c);
+        lVar26 = *(longlong *)(puVar34 + -0x81c);
+        lVar27 = *(longlong *)(puVar34 + -0x26fc);
+        lVar28 = *(longlong *)(puVar34 + -0x67c);
+        lVar29 = *(longlong *)(puVar34 + -0x255c);
+        lVar30 = *(longlong *)(puVar34 + -0x4dc);
         OnlineTimeSeriesLog::AddFieldValue
-                  (this,uVar33,*(char **)((longlong)SVPROF_EVENT_COUNT_NAMES + lVar36),
-                   puVar35[-0x23c0] + puVar35[-0x340] + puVar35[-0x2220] + puVar35[-0x1a0] +
-                   puVar35[0x1a0] + puVar35[-0x2080] + puVar35[-0x1ee0] + puVar35[-0x1d40] +
-                   puVar35[-0x1ba0] + puVar35[-0x1a00] + puVar35[-0x1860] + puVar35[-0x16c0] +
-                   puVar35[-0x1520] + puVar35[-0x1380] + puVar35[-0x11e0] + puVar35[-0x1040] +
-                   puVar35[-0xea0] + puVar35[-0xd00] + puVar35[-0xb60] + puVar35[-0x2a40] +
-                   puVar35[-0x9c0] + puVar35[-0x28a0] + puVar35[-0x820] + puVar35[-0x2700] +
-                   puVar35[-0x680] + puVar35[-0x2560] + puVar35[-0x4e0] + *puVar35);
+                  (this,uVar33,*(char **)((longlong)SVPROF_EVENT_COUNT_NAMES + lVar35),
+                   puVar34[-0x23c0] + puVar34[-0x340] + puVar34[-0x2220] + puVar34[-0x1a0] +
+                   puVar34[0x1a0] + puVar34[-0x2080] + puVar34[-0x1ee0] + puVar34[-0x1d40] +
+                   puVar34[-0x1ba0] + puVar34[-0x1a00] + puVar34[-0x1860] + puVar34[-0x16c0] +
+                   puVar34[-0x1520] + puVar34[-0x1380] + puVar34[-0x11e0] + puVar34[-0x1040] +
+                   puVar34[-0xea0] + puVar34[-0xd00] + puVar34[-0xb60] + puVar34[-0x2a40] +
+                   puVar34[-0x9c0] + puVar34[-0x28a0] + puVar34[-0x820] + puVar34[-0x2700] +
+                   puVar34[-0x680] + puVar34[-0x2560] + puVar34[-0x4e0] + *puVar34);
         OnlineTimeSeriesLog::AddFieldValue
-                  (this,uVar33,*(char **)((longlong)SVPROF_EVENT_TIME_NAMES + lVar36),
+                  (this,uVar33,*(char **)((longlong)SVPROF_EVENT_TIME_NAMES + lVar35),
                    lVar3 + lVar4 + lVar5 + lVar6 + lVar7 + lVar8 + uVar9 + lVar10 + lVar11 + lVar12
                    + lVar13 + lVar14 + lVar15 + lVar16 + lVar17 + lVar18 + lVar19 + lVar20 + lVar21
                    + lVar22 + lVar23 + lVar24 + lVar25 + lVar26 + lVar27 + lVar28 + lVar29 + lVar30)
         ;
-        puVar35 = puVar35 + 8;
-        lVar36 = lVar36 + 8;
-        lVar37 = lVar37 + -1;
-      } while (lVar37 != 0);
+        puVar34 = puVar34 + 8;
+        lVar35 = lVar35 + 8;
+        lVar36 = lVar36 + -1;
+      } while (lVar36 != 0);
       OnlineTimeSeriesLog::EndMeasurement(this,uVar33);
     }
     SV_Profile_UpdateDrawFrame();
@@ -707,8 +707,8 @@ void __cdecl SV_Profile_EndFrame(void)
                         );
     }
     uVar33 = Sys_Microseconds();
-    puVar35 = &s_svProfEventData[(int)TVar32][0].nestingCount;
-    *puVar35 = *puVar35 + 1;
+    puVar34 = &s_svProfEventData[(int)TVar32][0].nestingCount;
+    *puVar34 = *puVar34 + 1;
     s_svProfEventData[(int)TVar32][0].startTime = uVar33;
     s_svProfEventData[(int)TVar32][0].state = SVPERF_STATE_ACTIVE;
     return;
@@ -806,13 +806,13 @@ void __cdecl SV_Profile_ResumeFrame(void)
 
 // 1414776D0  SV_Profile_BeginEvent  (server/sv_profile.cpp:283)
 
-void __cdecl SV_Profile_BeginEvent(ServerProfileEvent param_1)
+void __cdecl SV_Profile_BeginEvent(ServerProfileEvent event)
 
 {
   SvProfEvent *pSVar1;
   ulong64 uVar2;
   
-  pSVar1 = SV_Profile_GetEvent(param_1);
+  pSVar1 = SV_Profile_GetEvent(event);
   if (pSVar1->nestingCount != 0) {
     pSVar1->nestingCount = pSVar1->nestingCount + 1;
     return;
@@ -835,14 +835,14 @@ void __cdecl SV_Profile_BeginEvent(ServerProfileEvent param_1)
 
 // 1414778F0  SV_Profile_EndEvent  (server/sv_profile.cpp:302)
 
-void __cdecl SV_Profile_EndEvent(ServerProfileEvent param_1)
+void __cdecl SV_Profile_EndEvent(ServerProfileEvent event)
 
 {
   uint *puVar1;
   SvProfEvent *pSVar2;
   ulong64 uVar3;
   
-  pSVar2 = SV_Profile_GetEvent(param_1);
+  pSVar2 = SV_Profile_GetEvent(event);
   if (pSVar2->state != SVPERF_STATE_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_profile.cpp",0x130,
@@ -871,13 +871,13 @@ void __cdecl SV_Profile_EndEvent(ServerProfileEvent param_1)
 
 // 1414784C0  SV_Profile_PauseEvent  (server/sv_profile.cpp:326)
 
-void __cdecl SV_Profile_PauseEvent(ServerProfileEvent param_1)
+void __cdecl SV_Profile_PauseEvent(ServerProfileEvent event)
 
 {
   SvProfEvent *pSVar1;
   ulong64 uVar2;
   
-  pSVar1 = SV_Profile_GetEvent(param_1);
+  pSVar1 = SV_Profile_GetEvent(event);
   if (pSVar1->state != SVPERF_STATE_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_profile.cpp",0x148,
@@ -895,13 +895,13 @@ void __cdecl SV_Profile_PauseEvent(ServerProfileEvent param_1)
 
 // 141478690  SV_Profile_ResumeEvent  (server/sv_profile.cpp:342)
 
-void __cdecl SV_Profile_ResumeEvent(ServerProfileEvent param_1)
+void __cdecl SV_Profile_ResumeEvent(ServerProfileEvent event)
 
 {
   SvProfEvent *pSVar1;
   ulong64 uVar2;
   
-  pSVar1 = SV_Profile_GetEvent(param_1);
+  pSVar1 = SV_Profile_GetEvent(event);
   if (pSVar1->state != SVPERF_STATE_PAUSED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_profile.cpp",0x158,

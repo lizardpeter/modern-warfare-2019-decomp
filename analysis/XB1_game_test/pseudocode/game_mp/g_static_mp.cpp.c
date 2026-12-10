@@ -20,27 +20,27 @@
 
 GStaticMP * __thiscall
 GStaticMP::GStaticMP
-          (GStaticMP *this,characterInfo_t *param_1,GPlayerEventsMP *param_2,uint param_3,
-          uint param_4)
+          (GStaticMP *this,characterInfo_t *characterInfos,GPlayerEventsMP *playerEvents,
+          uint characterCount,uint playerCount)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  this->m_characterInfo = param_1;
-  this->m_playerEvents = param_2;
-  this->m_characterCount = param_3;
-  this->m_playerCount = param_4;
-  if (param_1 == (characterInfo_t *)0x0) {
+  this->m_characterInfo = characterInfos;
+  this->m_playerEvents = playerEvents;
+  this->m_characterCount = characterCount;
+  this->m_playerCount = playerCount;
+  if (characterInfos == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"( characterInfos != nullptr )","%s");
   }
-  if (param_2 == (GPlayerEventsMP *)0x0) {
+  if (playerEvents == (GPlayerEventsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"( playerEvents != nullptr )","%s");
   }
   memset(&this->m_animData,0,0x4c60);
-  memset(param_1,0,(ulonglong)param_3 * 0x39c8);
+  memset(characterInfos,0,(ulonglong)characterCount * 0x39c8);
   (this->m_animData).anim_user = 1;
   return this;
 }
@@ -128,10 +128,10 @@ BgAnimStatic * __thiscall GStaticMP::GetAnimStatics(GStaticMP *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterInfo_t * __thiscall GStaticMP::GetCharacterInfo(GStaticMP *this,int param_1)
+characterInfo_t * __thiscall GStaticMP::GetCharacterInfo(GStaticMP *this,int characterIndex)
 
 {
-  if (this->m_characterCount <= (uint)param_1) {
+  if (this->m_characterCount <= (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,
@@ -140,7 +140,7 @@ characterInfo_t * __thiscall GStaticMP::GetCharacterInfo(GStaticMP *this,int par
                        "characterIndex doesn\'t index static_cast<int>( m_characterCount )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_characterInfo + param_1;
+  return this->m_characterInfo + characterIndex;
 }
 
 
@@ -162,10 +162,10 @@ characterInfo_t * __thiscall GStaticMP::GetCharacterInfo(GStaticMP *this,int par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall GStaticMP::HasCharacterInfo(GStaticMP *this,int param_1)
+bool __thiscall GStaticMP::HasCharacterInfo(GStaticMP *this,int entNum)
 
 {
-  if ((-1 < param_1) && (param_1 < (int)this->m_characterCount)) {
+  if ((-1 < entNum) && (entNum < (int)this->m_characterCount)) {
     return true;
   }
   return false;
@@ -190,10 +190,10 @@ bool __thiscall GStaticMP::HasCharacterInfo(GStaticMP *this,int param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterInfo_t * __thiscall GStaticMP::GetCharacterInfo(GStaticMP *this,int param_1)
+characterInfo_t * __thiscall GStaticMP::GetCharacterInfo(GStaticMP *this,int characterIndex)
 
 {
-  if (this->m_characterCount <= (uint)param_1) {
+  if (this->m_characterCount <= (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,
@@ -202,7 +202,7 @@ characterInfo_t * __thiscall GStaticMP::GetCharacterInfo(GStaticMP *this,int par
                        "characterIndex doesn\'t index static_cast<int>( m_characterCount )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_characterInfo + param_1;
+  return this->m_characterInfo + characterIndex;
 }
 
 
@@ -235,13 +235,13 @@ void __thiscall GStatic::~GStatic(GStatic *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall GStaticMP::GetCharacterAnimState(GStaticMP *this,int param_1)
+characterAnimState_t * __thiscall GStaticMP::GetCharacterAnimState(GStaticMP *this,int entNum)
 
 {
   characterInfo_t *pcVar1;
   
-  if ((-1 < param_1) && (param_1 < (int)this->m_characterCount)) {
-    pcVar1 = GetCharacterInfo(this,param_1);
+  if ((-1 < entNum) && (entNum < (int)this->m_characterCount)) {
+    pcVar1 = GetCharacterInfo(this,entNum);
     if (pcVar1 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x44,
@@ -273,14 +273,14 @@ characterAnimState_t * __thiscall GStaticMP::GetCharacterAnimState(GStaticMP *th
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall GStaticMP::GetCharacterAnimState(GStaticMP *this,int param_1)
+characterAnimState_t * __thiscall GStaticMP::GetCharacterAnimState(GStaticMP *this,int entNum)
 
 {
   characterInfo_t *pcVar1;
   
-  if (-1 < param_1) {
-    if (param_1 < (int)this->m_characterCount) {
-      if (this->m_characterCount <= (uint)param_1) {
+  if (-1 < entNum) {
+    if (entNum < (int)this->m_characterCount) {
+      if (this->m_characterCount <= (uint)entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x3a,
                            ASSERT_TYPE_ASSERT,
@@ -289,7 +289,7 @@ characterAnimState_t * __thiscall GStaticMP::GetCharacterAnimState(GStaticMP *th
                            "characterIndex doesn\'t index static_cast<int>( m_characterCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar1 = this->m_characterInfo + param_1;
+      pcVar1 = this->m_characterInfo + entNum;
       if (pcVar1 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x50,
@@ -328,12 +328,12 @@ characterAnimState_t * __thiscall GStaticMP::GetCharacterAnimState(GStaticMP *th
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XModel * __thiscall GStaticMP::GetXModel(GStaticMP *this,char *param_1)
+XModel * __thiscall GStaticMP::GetXModel(GStaticMP *this,char *name)
 
 {
   XModel *pXVar1;
   
-  pXVar1 = SV_Game_GetXModel(param_1);
+  pXVar1 = SV_Game_GetXModel(name);
   return pXVar1;
 }
 
@@ -363,24 +363,25 @@ XModel * __thiscall GStaticMP::GetXModel(GStaticMP *this,char *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 XModel * __thiscall
-GStaticMP::GetAttachXModel(GStaticMP *this,characterInfo_t *param_1,int param_2,bool param_3)
+GStaticMP::GetAttachXModel
+          (GStaticMP *this,characterInfo_t *ci,int attachModelIndex,bool isReferenceModel)
 
 {
   XModel *pXVar1;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (8 < (uint)param_2) {
+  if (8 < (uint)attachModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attachModelIndex ) < (unsigned)( 9 )",
                        "attachModelIndex doesn\'t index MAX_CLIENT_ATTACH_MODELS\n\t%i not in [0, %i)"
                       );
   }
-  pXVar1 = SV_Game_GetXModel(param_1->attachModelNames[param_2]);
+  pXVar1 = SV_Game_GetXModel(ci->attachModelNames[attachModelIndex]);
   return pXVar1;
 }
 
@@ -411,13 +412,13 @@ GStaticMP::GetAttachXModel(GStaticMP *this,characterInfo_t *param_1,int param_2,
 
 DObj * __thiscall
 GStaticMP::CreateDObj
-          (GStaticMP *this,DObjModel *param_1,ushort param_2,XAnimTree *param_3,int param_4,
-          int param_5,bool param_6)
+          (GStaticMP *this,DObjModel *dobjModels,ushort numModels,XAnimTree *tree,int handle,
+          int otherClientNum,bool requiresIKPreCache)
 
 {
   DObj *pDVar1;
   
-  pDVar1 = Com_ServerDObjCreate(param_1,param_2,param_3,param_4,param_6);
+  pDVar1 = Com_ServerDObjCreate(dobjModels,numModels,tree,handle,requiresIKPreCache);
   return pDVar1;
 }
 
@@ -451,23 +452,24 @@ GStaticMP::CreateDObj
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall GStaticMP::SafeDObjFree(GStaticMP *this,int param_1)
+void __thiscall GStaticMP::SafeDObjFree(GStaticMP *this,int handle)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( ( 2048 ) )",
                        "handle doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  G_Utils_DObjSafeFree(g_entities + param_1);
+  G_Utils_DObjSafeFree(g_entities + handle);
   return;
 }
 
 
 // 140D8DBD0  OverridePlayerHideParts  (bgame/bg_static.h:110)
 
-void __thiscall BgStatic::OverridePlayerHideParts(BgStatic *this,int param_1,DObjPartBits *param_2)
+void __thiscall
+BgStatic::OverridePlayerHideParts(BgStatic *this,int entNum,DObjPartBits *hidePartBits)
 
 {
   return;
@@ -500,16 +502,18 @@ void __thiscall BgStatic::OverridePlayerHideParts(BgStatic *this,int param_1,DOb
 
 ushort __thiscall
 GStaticMP::AttachWeapon
-          (GStaticMP *this,DObjModel *param_1,ushort param_2,characterInfo_t *param_3,bool param_4,
-          uint *param_5,uint *param_6,int *param_7,int *param_8,int *param_9,
-          CharacterModelType (*param_10) [128])
+          (GStaticMP *this,DObjModel *dobjModels,ushort numModels,characterInfo_t *ci,
+          bool useReferenceModels,uint *inOutFirstWeaponModelIdx,uint *inOutFirstWeaponBoneIdx,
+          int *heldWeaponModelIdx1,int *heldWeaponModelIdx2,int *stowedWeaponModelIdx,
+          CharacterModelType (*outModelTypes) [128])
 
 {
   ushort uVar1;
   
   uVar1 = BgStatic::AttachWeaponDefaultModelsMinimal
-                    ((BgStatic *)this,param_1,param_2,param_3,param_5,param_6,param_7,param_8,
-                     param_9,param_10);
+                    ((BgStatic *)this,dobjModels,numModels,ci,inOutFirstWeaponModelIdx,
+                     inOutFirstWeaponBoneIdx,heldWeaponModelIdx1,heldWeaponModelIdx2,
+                     stowedWeaponModelIdx,outModelTypes);
   return uVar1;
 }
 
@@ -542,21 +546,21 @@ GStaticMP::AttachWeapon
 
 ushort __thiscall
 GStaticMP::BodyModel
-          (GStaticMP *this,DObjModel *param_1,ushort param_2,entityState_t *param_3,
-          characterInfo_t *param_4,bool param_5)
+          (GStaticMP *this,DObjModel *dobjModels,ushort numModels,entityState_t *es,
+          characterInfo_t *ci,bool isReferenceModel)
 
 {
-  XModel *pXVar1;
+  XModel *model;
   
-  if (0xfe < param_2) {
+  if (0xfe < numModels) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"( numModels ) <= ( ( DOBJ_MAX_PARTS ) )",
                        "numModels not in [0, DOBJ_MAX_SUBMODELS]\n\t%u not in [0, %u]");
   }
-  pXVar1 = SV_Game_GetXModel(param_4->model);
-  DObjInitModel(pXVar1,0,false,false,(DObjCamoParams *)0x0,param_1 + param_2);
-  return param_2 + 1;
+  model = SV_Game_GetXModel(ci->model);
+  DObjInitModel(model,0,false,false,(DObjCamoParams *)0x0,dobjModels + numModels);
+  return numModels + 1;
 }
 
 
@@ -586,8 +590,8 @@ GStaticMP::BodyModel
 
 int __thiscall
 GStaticMP::BuildReferenceCharacterModels
-          (GStaticMP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (GStaticMP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
   return 0;
@@ -623,21 +627,21 @@ GStaticMP::BuildReferenceCharacterModels
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall GStaticMP::GetAngles(GStaticMP *this,int param_1,vec3_t *param_2)
+void __thiscall GStaticMP::GetAngles(GStaticMP *this,int entIndex,vec3_t *outAngles)
 
 {
   gentity_s *pgVar1;
   
   pgVar1 = g_entities;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  param_2->v[0] = g_entities[param_1].r.currentAngles.v[0];
-  param_2->v[1] = pgVar1[param_1].r.currentAngles.v[1];
-  param_2->v[2] = pgVar1[param_1].r.currentAngles.v[2];
+  outAngles->v[0] = g_entities[entIndex].r.currentAngles.v[0];
+  outAngles->v[1] = pgVar1[entIndex].r.currentAngles.v[1];
+  outAngles->v[2] = pgVar1[entIndex].r.currentAngles.v[2];
   return;
 }
 
@@ -688,8 +692,8 @@ void __thiscall BgStatic::~BgStatic(BgStatic *this)
 
 int __thiscall
 GStaticMP::BuildReferenceCorpseModels
-          (GStaticMP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (GStaticMP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
   return 0;
@@ -714,18 +718,18 @@ GStaticMP::BuildReferenceCorpseModels
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-BgPlayerEvents * __thiscall GStaticMP::GetPlayerEvents(GStaticMP *this,int param_1)
+BgPlayerEvents * __thiscall GStaticMP::GetPlayerEvents(GStaticMP *this,int entityIndex)
 
 {
-  if (this->m_characterCount <= (uint)param_1) {
+  if (this->m_characterCount <= (uint)entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entityIndex ) < (unsigned)( m_characterCount )",
                        "entityIndex doesn\'t index m_characterCount\n\t%i not in [0, %i)");
   }
-  if (param_1 < (int)this->m_playerCount) {
-    return (BgPlayerEvents *)(this->m_playerEvents + param_1);
+  if (entityIndex < (int)this->m_playerCount) {
+    return (BgPlayerEvents *)(this->m_playerEvents + entityIndex);
   }
   return (BgPlayerEvents *)0x0;
 }
@@ -767,57 +771,58 @@ BgPlayerEvents * __thiscall GStaticMP::GetPlayerEvents(GStaticMP *this,int param
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __thiscall GStaticMP::GetPlayerWorldIkStatus(GStaticMP *this,int param_1,bool (*param_2) [2])
+void __thiscall
+GStaticMP::GetPlayerWorldIkStatus(GStaticMP *this,int entNum,bool (*outWorldIKEnabled) [2])
 
 {
-  DObj *pDVar1;
-  characterInfo_t *pcVar2;
-  bool bVar3;
-  gentity_s *pgVar4;
+  DObj *obj;
+  characterInfo_t *pcVar1;
+  bool bVar2;
+  gentity_s *ent;
   undefined1 auStackY_88 [32];
   CEntPlayerInfo local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  BgStatic::GetPlayerWorldIkStatus((BgStatic *)this,param_1,param_2);
-  pgVar4 = g_entities + param_1;
-  if (pgVar4 != (gentity_s *)0x0) {
-    if ((((pgVar4->s).eType - ET_PLAYER & 0xffef) == 0) &&
-       (pDVar1 = Com_GetServerDObjForEnt(pgVar4), pDVar1 != (DObj *)0x0)) {
-      pcVar2 = GetCharacterInfo(this,param_1);
-      if ((pcVar2 == (characterInfo_t *)0x0) || (pcVar2->infoValid == 0)) {
+  BgStatic::GetPlayerWorldIkStatus((BgStatic *)this,entNum,outWorldIKEnabled);
+  ent = g_entities + entNum;
+  if (ent != (gentity_s *)0x0) {
+    if ((((ent->s).eType - ET_PLAYER & 0xffef) == 0) &&
+       (obj = Com_GetServerDObjForEnt(ent), obj != (DObj *)0x0)) {
+      pcVar1 = GetCharacterInfo(this,entNum);
+      if ((pcVar1 == (characterInfo_t *)0x0) || (pcVar1->infoValid == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0xac,
                            ASSERT_TYPE_ASSERT,"( ci && ci->infoValid )","%s");
       }
-      if (pcVar2->usingAnimState == 0) {
-        BG_Player_SetPlayerInfo(pDVar1,&pcVar2->control,&local_48);
+      if (pcVar1->usingAnimState == 0) {
+        BG_Player_SetPlayerInfo(obj,&pcVar1->control,&local_48);
         if ((local_48.IKHandBone[0] == 0xfe) ||
            ((((local_48.control)->hand_ik_local_pos[0].v[0] == 0.0 &&
              ((local_48.control)->hand_ik_local_pos[0].v[1] == 0.0)) &&
             ((local_48.control)->hand_ik_local_pos[0].v[2] == 0.0)))) {
-          bVar3 = false;
+          bVar2 = false;
         }
         else {
-          bVar3 = true;
+          bVar2 = true;
         }
-        (*param_2)[0] = bVar3;
+        (*outWorldIKEnabled)[0] = bVar2;
         if ((local_48.IKHandBone[1] == 0xfe) ||
            ((((local_48.control)->hand_ik_local_pos[1].v[0] == 0.0 &&
              (*(float *)((longlong)(local_48.control)->hand_ik_local_pos + 0x10) == 0.0)) &&
             (*(float *)((longlong)(local_48.control)->hand_ik_local_pos + 0x14) == 0.0)))) {
-          bVar3 = false;
+          bVar2 = false;
         }
         else {
-          bVar3 = true;
+          bVar2 = true;
         }
-        (*param_2)[1] = bVar3;
+        (*outWorldIKEnabled)[1] = bVar2;
       }
     }
     return;
@@ -844,8 +849,7 @@ void __thiscall GStaticMP::GetPlayerWorldIkStatus(GStaticMP *this,int param_1,bo
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __thiscall
-BgStatic::WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-          (BgStatic *this,characterInfo_t *param_1)
+BgStatic::WeaponModelLoadStatusMaybeDirtyThisFrameVerification(BgStatic *this,characterInfo_t *ci)
 
 {
   return;
@@ -884,18 +888,18 @@ BgStatic::WeaponModelLoadStatusMaybeDirtyThisFrameVerification
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-GStaticMP::OverridePlayerHideParts(GStaticMP *this,int param_1,DObjPartBits *param_2)
+GStaticMP::OverridePlayerHideParts(GStaticMP *this,int entNum,DObjPartBits *hidePartBits)
 
 {
   gentity_s *pgVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar1 = g_entities + param_1;
+  pgVar1 = g_entities + entNum;
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
@@ -907,7 +911,7 @@ GStaticMP::OverridePlayerHideParts(GStaticMP *this,int param_1,DObjPartBits *par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    (**(code **)(GUtils::ms_gUtils->_padding_ + 0x58))(GUtils::ms_gUtils,pgVar1,param_2);
+    (**(code **)(GUtils::ms_gUtils->_padding_ + 0x58))(GUtils::ms_gUtils,pgVar1,hidePartBits);
   }
   return;
 }

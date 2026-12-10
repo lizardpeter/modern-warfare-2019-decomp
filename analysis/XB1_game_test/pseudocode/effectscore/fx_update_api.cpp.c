@@ -19,18 +19,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-FxSystem * __cdecl FXI_GetValidSystem(LocalClientNum_t param_1)
+FxSystem * __cdecl FXI_GetValidSystem(LocalClientNum_t localClientNum)
 
 {
   FxSystem *pFVar1;
   
-  pFVar1 = FX_GetSystem(param_1);
+  pFVar1 = FX_GetSystem(localClientNum);
   if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  if ((pFVar1->singleClientOnly != 0) && (param_1 != LOCAL_CLIENT_0)) {
+  if ((pFVar1->singleClientOnly != 0) && (localClientNum != LOCAL_CLIENT_0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x27,
                        ASSERT_TYPE_ASSERT,
@@ -48,16 +48,16 @@ FxSystem * __cdecl FXI_GetValidSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FXW_SystemFlush(FxSystem *param_1,LocalClientNum_t param_2)
+void __cdecl FXW_SystemFlush(FxSystem *system,LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   FxSystemCommand *pFVar2;
   FxPass4Cmd local_38;
   
-  uVar1 = param_1->systemFlags;
-  pFVar2 = param_1->command;
-  param_1->systemFlags = uVar1 | 1;
+  uVar1 = system->systemFlags;
+  pFVar2 = system->command;
+  system->systemFlags = uVar1 | 1;
   if (pFVar2 == (FxSystemCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x1b1,
@@ -65,10 +65,10 @@ void __cdecl FXW_SystemFlush(FxSystem *param_1,LocalClientNum_t param_2)
   }
   pFVar2->numUpdatePass0 = 0;
   pFVar2->numUpdatePass4 = 0;
-  param_1->systemFlags = uVar1;
-  FXI_InitPass4Cmd(param_2,&local_38);
-  FXI_ToggleSystemCommand(param_2);
-  FXW_UpdatePass4ProcessCommands(param_1,&local_38);
+  system->systemFlags = uVar1;
+  FXI_InitPass4Cmd(localClientNum,&local_38);
+  FXI_ToggleSystemCommand(localClientNum);
+  FXW_UpdatePass4ProcessCommands(system,&local_38);
   return;
 }
 
@@ -84,22 +84,22 @@ void __cdecl FXW_SystemFlush(FxSystem *param_1,LocalClientNum_t param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_RewindTo(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl FX_RewindTo(LocalClientNum_t localClientNum,int time,int rewindTime)
 
 {
-  FxMarksSystem *pFVar1;
-  FxSystem *pFVar2;
+  FxMarksSystem *marksSystem;
+  FxSystem *system;
   
-  if (param_3 < 0) {
-    pFVar1 = FX_GetMarksSystem(param_1);
-    FX_FreeRewoundMarks(pFVar1,param_2 + param_3);
+  if (rewindTime < 0) {
+    marksSystem = FX_GetMarksSystem(localClientNum);
+    FX_FreeRewoundMarks(marksSystem,time + rewindTime);
   }
-  pFVar2 = FXI_GetValidSystem(param_1);
-  if (pFVar2 != (FxSystem *)0x0) {
-    FX_WaitEnterWriteSystemLock(pFVar2->lock);
-    if ((param_2 <= pFVar2->msecNow) || (param_3 != 0)) {
-      pFVar2->msecNow = param_2;
-      FXW_SystemFlush(pFVar2,param_1);
+  system = FXI_GetValidSystem(localClientNum);
+  if (system != (FxSystem *)0x0) {
+    FX_WaitEnterWriteSystemLock(system->lock);
+    if ((time <= system->msecNow) || (rewindTime != 0)) {
+      system->msecNow = time;
+      FXW_SystemFlush(system,localClientNum);
     }
     if (fx_rewindToFinish != 0) {
                     /* WARNING: Subroutine does not return */
@@ -107,7 +107,7 @@ void __cdecl FX_RewindTo(LocalClientNum_t param_1,int param_2,int param_3)
                          ,ASSERT_TYPE_ASSERT,"(!fx_rewindToFinish)","%s");
     }
     fx_rewindToFinish = 0;
-    FX_ExitWriteSystemLock(pFVar2->lock);
+    FX_ExitWriteSystemLock(system->lock);
   }
   return;
 }
@@ -124,15 +124,15 @@ void __cdecl FX_RewindTo(LocalClientNum_t param_1,int param_2,int param_3)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_OnKillcamTransition(LocalClientNum_t param_1)
+void __cdecl FX_OnKillcamTransition(LocalClientNum_t localClientNum)
 
 {
-  FxMarksSystem *pFVar1;
+  FxMarksSystem *marksSystem;
   
   if ((fx_marks_killOnKillcamTransition_enabled != (dvar_t *)0x0) &&
      ((fx_marks_killOnKillcamTransition_enabled->current).enabled != false)) {
-    pFVar1 = FX_GetMarksSystem(param_1);
-    FX_OnKillcamTransition(pFVar1);
+    marksSystem = FX_GetMarksSystem(localClientNum);
+    FX_OnKillcamTransition(marksSystem);
     return;
   }
   return;
@@ -148,32 +148,32 @@ void __cdecl FX_OnKillcamTransition(LocalClientNum_t param_1)
 void __cdecl DB_FlushEffects(void)
 
 {
-  FxSystem *pFVar1;
-  LocalClientNum_t LVar2;
+  FxSystem *system;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < fx_maxLocalClients) {
     do {
-      pFVar1 = FX_GetSystem(LVar2);
-      if (pFVar1 == (FxSystem *)0x0) {
+      system = FX_GetSystem(localClientNum);
+      if (system == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                            0x26,ASSERT_TYPE_ASSERT,"(system)","%s");
       }
-      if ((pFVar1->singleClientOnly != 0) && (LVar2 != LOCAL_CLIENT_0)) {
+      if ((system->singleClientOnly != 0) && (localClientNum != LOCAL_CLIENT_0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                            0x27,ASSERT_TYPE_ASSERT,
                            "(!system->singleClientOnly || (localClientNum == LOCAL_CLIENT_0))","%s")
         ;
       }
-      if ((pFVar1->systemFlags & 0x10) != 0) {
-        FX_WaitEnterWriteSystemLock(pFVar1->lock);
-        FXW_SystemFlush(pFVar1,LVar2);
-        FX_ExitWriteSystemLock(pFVar1->lock);
+      if ((system->systemFlags & 0x10) != 0) {
+        FX_WaitEnterWriteSystemLock(system->lock);
+        FXW_SystemFlush(system,localClientNum);
+        FX_ExitWriteSystemLock(system->lock);
       }
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-    } while ((int)LVar2 < fx_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < fx_maxLocalClients);
   }
   return;
 }
@@ -188,32 +188,32 @@ void __cdecl DB_FlushEffects(void)
 void __cdecl DB_RestartEffects_Begin(void)
 
 {
-  FxSystem *pFVar1;
-  LocalClientNum_t LVar2;
+  FxSystem *system;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < fx_maxLocalClients) {
     do {
-      pFVar1 = FX_GetSystem(LVar2);
-      if (pFVar1 == (FxSystem *)0x0) {
+      system = FX_GetSystem(localClientNum);
+      if (system == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                            0x26,ASSERT_TYPE_ASSERT,"(system)","%s");
       }
-      if ((pFVar1->singleClientOnly != 0) && (LVar2 != LOCAL_CLIENT_0)) {
+      if ((system->singleClientOnly != 0) && (localClientNum != LOCAL_CLIENT_0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                            0x27,ASSERT_TYPE_ASSERT,
                            "(!system->singleClientOnly || (localClientNum == LOCAL_CLIENT_0))","%s")
         ;
       }
-      if ((pFVar1->systemFlags & 0x10) != 0) {
-        FX_WaitEnterWriteSystemLock(pFVar1->lock);
-        FXW_SystemFlush(pFVar1,LVar2);
-        FX_ExitWriteSystemLock(pFVar1->lock);
+      if ((system->systemFlags & 0x10) != 0) {
+        FX_WaitEnterWriteSystemLock(system->lock);
+        FXW_SystemFlush(system,localClientNum);
+        FX_ExitWriteSystemLock(system->lock);
       }
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-    } while ((int)LVar2 < fx_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < fx_maxLocalClients);
   }
   return;
 }
@@ -230,18 +230,18 @@ void __cdecl DB_RestartEffects_Finish(void)
 
 {
   FxSystem *pFVar1;
-  int iVar2;
+  int clientIndex;
   
-  iVar2 = 0;
+  clientIndex = 0;
   if (0 < fx_maxLocalClients) {
     do {
-      pFVar1 = FX_GetSystem(iVar2);
+      pFVar1 = FX_GetSystem(clientIndex);
       if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                            0x26,ASSERT_TYPE_ASSERT,"(system)","%s");
       }
-      if ((pFVar1->singleClientOnly != 0) && (iVar2 != 0)) {
+      if ((pFVar1->singleClientOnly != 0) && (clientIndex != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                            0x27,ASSERT_TYPE_ASSERT,
@@ -258,8 +258,8 @@ void __cdecl DB_RestartEffects_Finish(void)
         fx_rewindToFinish = 0;
         FX_ExitWriteSystemLock(pFVar1->lock);
       }
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < fx_maxLocalClients);
+      clientIndex = clientIndex + 1;
+    } while (clientIndex < fx_maxLocalClients);
   }
   return;
 }
@@ -269,7 +269,7 @@ void __cdecl DB_RestartEffects_Finish(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_BeginUpdateView(LocalClientNum_t param_1)
+void __cdecl FX_BeginUpdateView(LocalClientNum_t localClientNum)
 
 {
   FX_Beam_Begin();
@@ -290,15 +290,16 @@ void __cdecl FX_BeginUpdateView(LocalClientNum_t param_1)
 
 void __cdecl
 FX_PropagateInstanceToDetailWorld
-          (Physics_WorldId param_1,Physics_WorldId param_2,uint param_3,uint param_4,char *param_5)
+          (Physics_WorldId authWorld,Physics_WorldId detailWorld,uint instanceId,
+          uint detailInstanceId,char *fxName)
 
 {
-  uint uVar1;
+  uint bodyId;
+  uint bodyId_00;
+  bool bVar1;
   uint uVar2;
-  bool bVar3;
-  uint uVar4;
-  uint uVar5;
-  hknpBodyId hVar6;
+  uint uVar3;
+  hknpBodyId hVar4;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
   undefined1 auStackY_c8 [32];
@@ -309,44 +310,44 @@ FX_PropagateInstanceToDetailWorld
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_3 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0xca,
                        ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_4 == 0xffffffff) {
+  if (detailInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(detailInstanceId != 0xFFFFFFFF)","%s");
   }
-  bVar3 = Physics_IsInstanceDetailBounded(param_2,param_4);
-  if (bVar3) {
-    uVar4 = Physics_GetNumRigidBodys(param_2,param_4);
-    uVar5 = Physics_GetNumRigidBodys(param_1,param_3);
-    if (uVar5 == 0) {
-      Physics_GetNumRigidBodys(param_1,param_3);
+  bVar1 = Physics_IsInstanceDetailBounded(detailWorld,detailInstanceId);
+  if (bVar1) {
+    uVar2 = Physics_GetNumRigidBodys(detailWorld,detailInstanceId);
+    uVar3 = Physics_GetNumRigidBodys(authWorld,instanceId);
+    if (uVar3 == 0) {
+      Physics_GetNumRigidBodys(authWorld,instanceId);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0xd2
                          ,ASSERT_TYPE_ASSERT,
                          "(Physics_GetNumRigidBodys( authWorld, instanceId ) >= 1)",
                          "%s\n\tPhysics Particle in FX %s doesn\'t have enough auth bodies %i");
     }
-    if (uVar4 < 2) {
+    if (uVar2 < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0xd3
                          ,ASSERT_TYPE_ASSERT,"(numBodiesDetail > 1)",
                          "%s\n\tPhysics Particle in FX %s doesn\'t have enough detail bodies %i");
     }
-    uVar5 = Physics_GetRigidBodyID(param_1,param_3,0);
-    uVar4 = Physics_GetRigidBodyID(param_2,param_4,uVar4 - 1);
-    Physics_GetRigidBodyTransform(param_1,uVar5,&local_70,&local_60);
-    Physics_WarpRigidBodyTo(param_2,uVar4,&local_70,&local_60,false,false);
+    uVar3 = Physics_GetRigidBodyID(authWorld,instanceId,0);
+    uVar2 = Physics_GetRigidBodyID(detailWorld,detailInstanceId,uVar2 - 1);
+    Physics_GetRigidBodyTransform(authWorld,uVar3,&local_70,&local_60);
+    Physics_WarpRigidBodyTo(detailWorld,uVar2,&local_70,&local_60,false,false);
   }
   else {
-    uVar4 = Physics_GetNumRigidBodys(param_1,param_3);
-    uVar5 = Physics_GetNumRigidBodys(param_2,param_4);
-    if (uVar4 != uVar5) {
-      Physics_GetNumRigidBodys(param_2,param_4);
+    uVar2 = Physics_GetNumRigidBodys(authWorld,instanceId);
+    uVar3 = Physics_GetNumRigidBodys(detailWorld,detailInstanceId);
+    if (uVar2 != uVar3) {
+      Physics_GetNumRigidBodys(detailWorld,detailInstanceId);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0xe6
                          ,ASSERT_TYPE_ASSERT,
@@ -354,8 +355,8 @@ FX_PropagateInstanceToDetailWorld
                          "%s\n\tPhysics Particle in FX %s doesn\'t have the same number of bodies in physics asset in auth (%i) and detail (%i) worlds"
                         );
     }
-    uVar5 = 0;
-    if (uVar4 != 0) {
+    uVar3 = 0;
+    if (uVar2 != 0) {
       do {
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -364,7 +365,7 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < authWorld) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -373,14 +374,15 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (param_3 == 0xffffffff) {
+        if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (authWorld - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -389,7 +391,8 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (authWorld < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -398,8 +401,8 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_78,param_1,param_3);
-        uVar1 = *(uint *)CONCAT44(extraout_var,hVar6.m_serialAndIndex);
+        hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_78,authWorld,instanceId);
+        bodyId = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -407,7 +410,7 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_2) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < detailWorld) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -416,14 +419,15 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (param_4 == 0xffffffff) {
+        if (detailInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_2 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) &&
+           (detailWorld - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -432,7 +436,8 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) &&
+           (detailWorld < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -441,12 +446,12 @@ FX_PropagateInstanceToDetailWorld
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_74,param_2,param_4);
-        uVar2 = *(uint *)CONCAT44(extraout_var_00,hVar6.m_serialAndIndex);
-        Physics_GetRigidBodyTransform(param_1,uVar1,&local_70,&local_60);
-        Physics_WarpRigidBodyTo(param_2,uVar2,&local_70,&local_60,false,false);
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < uVar4);
+        hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_74,detailWorld,detailInstanceId);
+        bodyId_00 = *(uint *)CONCAT44(extraout_var_00,hVar4.m_serialAndIndex);
+        Physics_GetRigidBodyTransform(authWorld,bodyId,&local_70,&local_60);
+        Physics_WarpRigidBodyTo(detailWorld,bodyId_00,&local_70,&local_60,false,false);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < uVar2);
     }
   }
   return;
@@ -474,18 +479,18 @@ FX_PropagateInstanceToDetailWorld
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_PropagateToDetailWorld(LocalClientNum_t param_1)
+void __cdecl FX_PropagateToDetailWorld(LocalClientNum_t localClientNum)
 
 {
   Profile_Begin(0x29e);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ParticleManager::PropagateToDetailWorld(g_particleManager + (int)param_1);
+  ParticleManager::PropagateToDetailWorld(g_particleManager + (int)localClientNum);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -496,18 +501,21 @@ void __cdecl FX_PropagateToDetailWorld(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_RetriggerEffect(LocalClientNum_t param_1,ParticleSystemHandle param_2,int param_3)
+void __cdecl
+FX_RetriggerEffect(LocalClientNum_t localClientNum,ParticleSystemHandle particleSystemHandle,
+                  int msecBegin)
 
 {
   FxSystem *pFVar1;
   
-  pFVar1 = FX_GetSystem(param_1);
+  pFVar1 = FX_GetSystem(localClientNum);
   if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  if (((pFVar1->systemFlags & 0x10) != 0) && (param_2 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
+  if (((pFVar1->systemFlags & 0x10) != 0) &&
+     (particleSystemHandle != PARTICLE_SYSTEM_INVALID_HANDLE)) {
     if (pFVar1->command == (FxSystemCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
@@ -547,7 +555,8 @@ void __cdecl FX_RetriggerEffect(LocalClientNum_t param_1,ParticleSystemHandle pa
 
 void __cdecl
 FX_ApplyScaleModifier
-          (LocalClientNum_t param_1,ParticleSystemHandle param_2,float4 *param_3,float4 *param_4)
+          (LocalClientNum_t localClientNum,ParticleSystemHandle particleSystemHandle,
+          float4 *scaleModMin,float4 *scaleModMax)
 
 {
   ulong64 uVar1;
@@ -556,19 +565,20 @@ FX_ApplyScaleModifier
   ParticleSystem *pPVar4;
   
   PVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[(int)param_1][param_2 & 0xfff].__all32 == param_2) {
-    PVar3 = param_2 & 0xfff;
+  if (g_particleSystemsGeneration[(int)localClientNum][particleSystemHandle & 0xfff].__all32 ==
+      particleSystemHandle) {
+    PVar3 = particleSystemHandle & 0xfff;
   }
   pPVar4 = (ParticleSystem *)0x0;
-  if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar3]) {
-    pPVar4 = g_particleSystems[(int)param_1][PVar3];
+  if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar3]) {
+    pPVar4 = g_particleSystems[(int)localClientNum][PVar3];
   }
   if (pPVar4 != (ParticleSystem *)0x0) {
-    uVar1 = (param_3->v).m128_u64[1];
-    (pPVar4->m_scaleMod).min.v.m128_u64[0] = (param_3->v).m128_u64[0];
+    uVar1 = (scaleModMin->v).m128_u64[1];
+    (pPVar4->m_scaleMod).min.v.m128_u64[0] = (scaleModMin->v).m128_u64[0];
     (pPVar4->m_scaleMod).min.v.m128_u64[1] = uVar1;
-    uVar1 = (param_4->v).m128_u64[0];
-    uVar2 = (param_4->v).m128_u64[1];
+    uVar1 = (scaleModMax->v).m128_u64[0];
+    uVar2 = (scaleModMax->v).m128_u64[1];
     pPVar4->m_scaleOptions = PARTICLE_USE_SCALE_OPTION_MULT;
     (pPVar4->m_scaleMod).max.v.m128_u64[0] = uVar1;
     (pPVar4->m_scaleMod).max.v.m128_u64[1] = uVar2;
@@ -603,7 +613,8 @@ FX_ApplyScaleModifier
 
 void __cdecl
 FX_ApplyVelocityModifier
-          (LocalClientNum_t param_1,ParticleSystemHandle param_2,float4 *param_3,float4 *param_4)
+          (LocalClientNum_t localClientNum,ParticleSystemHandle particleSystemHandle,
+          float4 *velocityModifierMin,float4 *velocityModifierMax)
 
 {
   ulong64 uVar1;
@@ -612,19 +623,20 @@ FX_ApplyVelocityModifier
   ParticleSystem *pPVar4;
   
   PVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[(int)param_1][param_2 & 0xfff].__all32 == param_2) {
-    PVar3 = param_2 & 0xfff;
+  if (g_particleSystemsGeneration[(int)localClientNum][particleSystemHandle & 0xfff].__all32 ==
+      particleSystemHandle) {
+    PVar3 = particleSystemHandle & 0xfff;
   }
   pPVar4 = (ParticleSystem *)0x0;
-  if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar3]) {
-    pPVar4 = g_particleSystems[(int)param_1][PVar3];
+  if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar3]) {
+    pPVar4 = g_particleSystems[(int)localClientNum][PVar3];
   }
   if (pPVar4 != (ParticleSystem *)0x0) {
-    uVar1 = (param_3->v).m128_u64[1];
-    (pPVar4->m_velocityMod).min.v.m128_u64[0] = (param_3->v).m128_u64[0];
+    uVar1 = (velocityModifierMin->v).m128_u64[1];
+    (pPVar4->m_velocityMod).min.v.m128_u64[0] = (velocityModifierMin->v).m128_u64[0];
     (pPVar4->m_velocityMod).min.v.m128_u64[1] = uVar1;
-    uVar1 = (param_4->v).m128_u64[0];
-    uVar2 = (param_4->v).m128_u64[1];
+    uVar1 = (velocityModifierMax->v).m128_u64[0];
+    uVar2 = (velocityModifierMax->v).m128_u64[1];
     pPVar4->m_velocityOptions = PARTICLE_USE_VELOCITY_OPTION_MULT;
     (pPVar4->m_velocityMod).max.v.m128_u64[0] = uVar1;
     (pPVar4->m_velocityMod).max.v.m128_u64[1] = uVar2;
@@ -638,7 +650,7 @@ FX_ApplyVelocityModifier
 
 // 14201BC00  FX_SystemIsNotLocked  (effectscore/fx_update_api.cpp:327)
 
-int __cdecl FX_SystemIsNotLocked(void *param_1)
+int __cdecl FX_SystemIsNotLocked(void *data)
 
 {
   bool bVar1;
@@ -649,9 +661,9 @@ int __cdecl FX_SystemIsNotLocked(void *param_1)
     return 1;
   }
   bVar1 = false;
-  if (*(int *)((longlong)param_1 + 0x18) == 0) {
-    uVar2 = (uint)(*(char *)((longlong)param_1 + 0x1c) == **(char **)((longlong)param_1 + 0x10));
-    *(uint *)((longlong)param_1 + 0x18) = uVar2;
+  if (*(int *)((longlong)data + 0x18) == 0) {
+    uVar2 = (uint)(*(char *)((longlong)data + 0x1c) == **(char **)((longlong)data + 0x10));
+    *(uint *)((longlong)data + 0x18) = uVar2;
     bVar1 = uVar2 == 0;
   }
   return (int)bVar1;
@@ -662,7 +674,7 @@ int __cdecl FX_SystemIsNotLocked(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-int __cdecl FX_SystemIsNotInPass2(void *param_1)
+int __cdecl FX_SystemIsNotInPass2(void *data)
 
 {
   bool bVar1;
@@ -673,10 +685,9 @@ int __cdecl FX_SystemIsNotInPass2(void *param_1)
     bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_BOUNDS_ENT_DELAYED);
     if (!bVar1) {
       bVar1 = false;
-      if (*(int *)((longlong)param_1 + 0x18) == 0) {
-        uVar2 = (uint)(*(char *)((longlong)param_1 + 0x1c) == **(char **)((longlong)param_1 + 0x10))
-        ;
-        *(uint *)((longlong)param_1 + 0x18) = uVar2;
+      if (*(int *)((longlong)data + 0x18) == 0) {
+        uVar2 = (uint)(*(char *)((longlong)data + 0x1c) == **(char **)((longlong)data + 0x10));
+        *(uint *)((longlong)data + 0x18) = uVar2;
         bVar1 = uVar2 == 0;
       }
       return (int)bVar1;
@@ -690,7 +701,7 @@ int __cdecl FX_SystemIsNotInPass2(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-int __cdecl FX_SystemIsNotInPass4(void *param_1)
+int __cdecl FX_SystemIsNotInPass4(void *data)
 
 {
   bool bVar1;
@@ -701,10 +712,9 @@ int __cdecl FX_SystemIsNotInPass4(void *param_1)
     bVar1 = Sys_IsWorkerCmdWaiting(WRKCMD_DPVS_CELL_GLASS,(void *)0x0);
     if (!bVar1) {
       bVar1 = false;
-      if (*(int *)((longlong)param_1 + 0x18) == 0) {
-        uVar2 = (uint)(*(char *)((longlong)param_1 + 0x1c) == **(char **)((longlong)param_1 + 0x10))
-        ;
-        *(uint *)((longlong)param_1 + 0x18) = uVar2;
+      if (*(int *)((longlong)data + 0x18) == 0) {
+        uVar2 = (uint)(*(char *)((longlong)data + 0x1c) == **(char **)((longlong)data + 0x10));
+        *(uint *)((longlong)data + 0x18) = uVar2;
         bVar1 = uVar2 == 0;
       }
       return (int)bVar1;
@@ -719,22 +729,22 @@ int __cdecl FX_SystemIsNotInPass4(void *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-FxSystem * __cdecl FXI_InitCmd(LocalClientNum_t param_1,FxCmd *param_2)
+FxSystem * __cdecl FXI_InitCmd(LocalClientNum_t localClientNum,FxCmd *cmd)
 
 {
   FxSystem *pFVar1;
   
-  pFVar1 = FX_GetSystem(param_1);
+  pFVar1 = FX_GetSystem(localClientNum);
   if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  param_2->localClientNum = param_1;
-  param_2->system = pFVar1;
-  param_2->lock = pFVar1->lock;
-  param_2->isLocked = 0;
-  param_2->lockRequest = 0xff;
+  cmd->localClientNum = localClientNum;
+  cmd->system = pFVar1;
+  cmd->lock = pFVar1->lock;
+  cmd->isLocked = 0;
+  cmd->lockRequest = 0xff;
   return pFVar1;
 }
 
@@ -744,14 +754,14 @@ FxSystem * __cdecl FXI_InitCmd(LocalClientNum_t param_1,FxCmd *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_UpdateTeam(LocalClientNum_t param_1,team_t param_2)
+void __cdecl FX_UpdateTeam(LocalClientNum_t localClientNum,team_t team)
 
 {
   FxSystem *pFVar1;
   undefined3 in_register_00000011;
   
-  pFVar1 = FX_GetSystem(param_1);
-  *(uint *)&pFVar1->team = CONCAT31(in_register_00000011,param_2);
+  pFVar1 = FX_GetSystem(localClientNum);
+  *(uint *)&pFVar1->team = CONCAT31(in_register_00000011,team);
   return;
 }
 
@@ -791,7 +801,7 @@ void __cdecl FX_UpdateTeam(LocalClientNum_t param_1,team_t param_2)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl FX_Update0(LocalClientNum_t param_1,int param_2)
+void __cdecl FX_Update0(LocalClientNum_t localClientNum,int time)
 
 {
   <unnamed_type_m> <Var1;
@@ -817,13 +827,13 @@ void __cdecl FX_Update0(LocalClientNum_t param_1,int param_2)
     lVar8 = lVar8 + -1;
   } while (lVar8 != 0);
   Sys_ProfBeginNamedEvent(0xffffff00,"FX_Update0");
-  pFVar3 = FX_GetSystem(param_1);
+  pFVar3 = FX_GetSystem(localClientNum);
   if (pFVar3 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  if ((pFVar3->singleClientOnly != 0) && (param_1 != LOCAL_CLIENT_0)) {
+  if ((pFVar3->singleClientOnly != 0) && (localClientNum != LOCAL_CLIENT_0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,
@@ -855,13 +865,13 @@ void __cdecl FX_Update0(LocalClientNum_t param_1,int param_2)
     uVar10 = uVar5 | 0x80;
   }
   pFVar3->systemFlags = uVar10;
-  if (pFVar3->msecNow <= param_2) {
+  if (pFVar3->msecNow <= time) {
     pFVar2 = pFVar3->command;
     uVar10 = 0;
     (pFVar3->camera).isValid = 0;
-    pFVar3->msecDelta = param_2 - pFVar3->msecNow;
-    pFVar3->msecDraw = param_2;
-    pFVar3->msecNow = param_2;
+    pFVar3->msecDelta = time - pFVar3->msecNow;
+    pFVar3->msecDraw = time;
+    pFVar3->msecNow = time;
     iVar4 = pFVar3->frameCount + 1;
     if (pFVar3->frameCount < 0) {
       iVar4 = 1;
@@ -875,29 +885,29 @@ void __cdecl FX_Update0(LocalClientNum_t param_1,int param_2)
     pFVar2->numUpdatePass0 = 0;
     pFVar2->numUpdatePass4 = 0;
     FX_ExitWriteSystemLock(pFVar3->lock);
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                          0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    ParticleManager::PreUpdate(g_particleManager + (int)param_1,pFVar3);
-    p<Var9 = (<unnamed_type_m> *)g_particleManager[(int)param_1].m_fxThreadLocks;
+    ParticleManager::PreUpdate(g_particleManager + (int)localClientNum,pFVar3);
+    p<Var9 = (<unnamed_type_m> *)g_particleManager[(int)localClientNum].m_fxThreadLocks;
     if (p<Var9 != (<unnamed_type_m> *)0x0) {
-      ParticleManager::UpdateSounds(g_particleManager + (int)param_1);
+      ParticleManager::UpdateSounds(g_particleManager + (int)localClientNum);
       pFVar6 = local_108;
       plVar7 = &local_108[0]._padding_;
       while( true ) {
         *(uint *)(plVar7 + 2) = uVar10;
-        pFVar3 = FX_GetSystem(param_1);
+        pFVar3 = FX_GetSystem(localClientNum);
         if (pFVar3 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                              0x17a,ASSERT_TYPE_ASSERT,"(system)","%s");
         }
         ((FxPass0Cmd *)(plVar7 + -2))->_padding_ = (longlong)pFVar3;
-        *(LocalClientNum_t *)(plVar7 + -1) = param_1;
+        *(LocalClientNum_t *)(plVar7 + -1) = localClientNum;
         *plVar7 = (longlong)pFVar3->lock;
         *(undefined4 *)(plVar7 + 1) = 0;
         *(undefined1 *)((longlong)plVar7 + 0xc) = 0xff;
@@ -940,7 +950,7 @@ void __cdecl FX_Update0(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl FX_Update1(LocalClientNum_t param_1)
+void __cdecl FX_Update1(LocalClientNum_t localClientNum)
 
 {
   FxSystem *pFVar1;
@@ -951,7 +961,7 @@ void __cdecl FX_Update1(LocalClientNum_t param_1)
   undefined4 local_10;
   uint local_c;
   
-  pFVar1 = FX_GetSystem(param_1);
+  pFVar1 = FX_GetSystem(localClientNum);
   if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x17a,
@@ -960,7 +970,7 @@ void __cdecl FX_Update1(LocalClientNum_t param_1)
   local_28 = pFVar1->lock;
   local_20 = 0;
   local_1c = 0xff;
-  local_30[0] = param_1;
+  local_30[0] = localClientNum;
   if (pFVar1->command == (FxSystemCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x1c4,
@@ -973,7 +983,7 @@ void __cdecl FX_Update1(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x212,
                        ASSERT_TYPE_ASSERT,"(system->command)","%s");
   }
-  if ((pFVar1->singleClientOnly != 0) && (param_1 != LOCAL_CLIENT_0)) {
+  if ((pFVar1->singleClientOnly != 0) && (localClientNum != LOCAL_CLIENT_0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x213,
                        ASSERT_TYPE_ASSERT,
@@ -993,28 +1003,28 @@ void __cdecl FX_Update1(LocalClientNum_t param_1)
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
 void __cdecl
-FX_Update2(LocalClientNum_t param_1,refdef_t *param_2,RefdefView *param_3,float param_4,int param_5,
-          int param_6,bool param_7)
+FX_Update2(LocalClientNum_t localClientNum,refdef_t *refdef,RefdefView *view,float zfar,
+          int isThermalVision,int isZeroG,bool inPip)
 
 {
   FxSystemCommand *pFVar1;
   FxSystem *pFVar2;
-  float fVar3;
+  float zfar_00;
   undefined3 in_stack_00000039;
   
-  if (!param_7) {
+  if (!inPip) {
     Sys_ProfBeginNamedEvent(0xfff5deb3,"FX_Update2");
-    pFVar2 = FX_GetSystem(param_1);
+    pFVar2 = FX_GetSystem(localClientNum);
     if (pFVar2 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                          0x243,ASSERT_TYPE_ASSERT,"(system)","%s");
     }
     pFVar1 = pFVar2->command;
-    fVar3 = R_GetFarPlaneDist();
-    FX_SetUpdateCamera(param_2,fVar3,param_5,param_6,&pFVar1->camera,param_1);
-    _param_7 = param_1;
-    Sys_AddWorkerCmd(WRKCMD_UPDATE_FX_BONE_MAP_CACHE_AND_SPAWN_PASS_2,&param_7);
+    zfar_00 = R_GetFarPlaneDist();
+    FX_SetUpdateCamera(refdef,zfar_00,isThermalVision,isZeroG,&pFVar1->camera,localClientNum);
+    _inPip = localClientNum;
+    Sys_AddWorkerCmd(WRKCMD_UPDATE_FX_BONE_MAP_CACHE_AND_SPAWN_PASS_2,&inPip);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -1046,7 +1056,7 @@ FX_Update2(LocalClientNum_t param_1,refdef_t *param_2,RefdefView *param_3,float 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_SpawnUpdate2Cmds(LocalClientNum_t param_1)
+void __cdecl FX_SpawnUpdate2Cmds(LocalClientNum_t localClientNum)
 
 {
   <unnamed_type_m> <Var1;
@@ -1070,14 +1080,14 @@ void __cdecl FX_SpawnUpdate2Cmds(LocalClientNum_t param_1)
     pFVar5 = pFVar5 + 1;
     lVar8 = lVar8 + -1;
   } while (lVar8 != 0);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  p<Var7 = (<unnamed_type_m> *)g_particleManager[(int)param_1].m_fxThreadLocks;
+  p<Var7 = (<unnamed_type_m> *)g_particleManager[(int)localClientNum].m_fxThreadLocks;
   if (p<Var7 == (<unnamed_type_m> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x265,
@@ -1088,14 +1098,14 @@ void __cdecl FX_SpawnUpdate2Cmds(LocalClientNum_t param_1)
   plVar6 = &local_198[0].updateCmd._padding_;
   while( true ) {
     *(uint *)(plVar6 + 2) = uVar9;
-    pFVar4 = FX_GetSystem(param_1);
+    pFVar4 = FX_GetSystem(localClientNum);
     if (pFVar4 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                          0x17a,ASSERT_TYPE_ASSERT,"(system)","%s");
     }
     plVar6[-7] = (longlong)pFVar4;
-    *(LocalClientNum_t *)(plVar6 + -6) = param_1;
+    *(LocalClientNum_t *)(plVar6 + -6) = localClientNum;
     plVar6[-5] = (longlong)pFVar4->lock;
     *(undefined4 *)(plVar6 + -4) = 0;
     *(undefined1 *)((longlong)plVar6 + -0x1c) = 0xff;
@@ -1104,14 +1114,14 @@ void __cdecl FX_SpawnUpdate2Cmds(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                          0x22e,ASSERT_TYPE_ASSERT,"(command)","%s");
     }
-    pFVar4 = FX_GetSystem(param_1);
+    pFVar4 = FX_GetSystem(localClientNum);
     if (pFVar4 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",
                          0x17a,ASSERT_TYPE_ASSERT,"(system)","%s");
     }
     ((FxPass0Cmd *)(plVar6 + -2))->_padding_ = (longlong)pFVar4;
-    *(LocalClientNum_t *)(plVar6 + -1) = param_1;
+    *(LocalClientNum_t *)(plVar6 + -1) = localClientNum;
     *plVar6 = (longlong)pFVar4->lock;
     *(undefined4 *)(plVar6 + 1) = 0;
     *(undefined1 *)((longlong)plVar6 + 0xc) = 0xff;
@@ -1156,12 +1166,12 @@ void __cdecl FX_SpawnUpdate2Cmds(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-FxSystem * __cdecl FXI_InitPass4Cmd(LocalClientNum_t param_1,FxPass4Cmd *param_2)
+FxSystem * __cdecl FXI_InitPass4Cmd(LocalClientNum_t localClientNum,FxPass4Cmd *passCmd)
 
 {
   FxSystem *pFVar1;
   
-  pFVar1 = FXI_InitCmd(param_1,(FxCmd *)param_2);
+  pFVar1 = FXI_InitCmd(localClientNum,(FxCmd *)passCmd);
   if (pFVar1 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x27f,
@@ -1172,7 +1182,7 @@ FxSystem * __cdecl FXI_InitPass4Cmd(LocalClientNum_t param_1,FxPass4Cmd *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  param_2->fxEntityArray = cg_fxEntitiesArray;
+  passCmd->fxEntityArray = cg_fxEntitiesArray;
   return pFVar1;
 }
 
@@ -1182,13 +1192,13 @@ FxSystem * __cdecl FXI_InitPass4Cmd(LocalClientNum_t param_1,FxPass4Cmd *param_2
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FXI_ToggleSystemCommand(LocalClientNum_t param_1)
+void __cdecl FXI_ToggleSystemCommand(LocalClientNum_t localClientNum)
 
 {
   FxSystemCommand *pFVar1;
   FxSystem *pFVar2;
   
-  pFVar2 = FX_GetSystem(param_1);
+  pFVar2 = FX_GetSystem(localClientNum);
   if (pFVar2 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x293,
@@ -1223,7 +1233,7 @@ void __cdecl FXI_ToggleSystemCommand(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_Update3(LocalClientNum_t param_1)
+void __cdecl FX_Update3(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -1241,9 +1251,9 @@ void __cdecl FX_Update3(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  FXI_InitPass4Cmd(param_1,&local_150);
-  FXI_ToggleSystemCommand(param_1);
-  local_188 = FX_GetSystem(param_1);
+  FXI_InitPass4Cmd(localClientNum,&local_150);
+  FXI_ToggleSystemCommand(localClientNum);
+  local_188 = FX_GetSystem(localClientNum);
   if (local_188 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x17a,
@@ -1253,7 +1263,7 @@ void __cdecl FX_Update3(LocalClientNum_t param_1)
   local_170 = 0;
   local_16c = 0xff;
   pFVar2 = local_188->command;
-  local_180 = param_1;
+  local_180 = localClientNum;
   if (pFVar2 == (FxSystemCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_api.cpp",0x2aa,

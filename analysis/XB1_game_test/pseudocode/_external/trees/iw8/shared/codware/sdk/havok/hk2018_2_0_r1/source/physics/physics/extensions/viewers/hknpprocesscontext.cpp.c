@@ -27,7 +27,7 @@ void __thiscall hknpViewerColorScheme::~hknpViewerColorScheme(hknpViewerColorSch
 
 bool __thiscall
 hknpViewerColorScheme::isBodyVisible
-          (hknpViewerColorScheme *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (hknpViewerColorScheme *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   return true;
@@ -48,7 +48,7 @@ bool __thiscall hknpViewerColorScheme::isVolatile(hknpViewerColorScheme *this)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hknpViewerColorModifier * __cdecl
-hknpDefaultViewerColorModifiers::ByBodyId::create(hknpProcessContext *param_1)
+hknpDefaultViewerColorModifiers::ByBodyId::create(hknpProcessContext *__formal)
 
 {
   hkMemoryRouter *phVar1;
@@ -75,7 +75,7 @@ hknpDefaultViewerColorModifiers::ByBodyId::create(hknpProcessContext *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hknpViewerColorModifier * __cdecl
-hknpDefaultViewerColorModifiers::ByShapeType::create(hknpProcessContext *param_1)
+hknpDefaultViewerColorModifiers::ByShapeType::create(hknpProcessContext *__formal)
 
 {
   hkMemoryRouter *phVar1;
@@ -104,9 +104,9 @@ hknpDefaultViewerColorModifiers::ByShapeType::create(hknpProcessContext *param_1
 void __cdecl hknpProcessContext::registerAllProcesses(void)
 
 {
-  RefPtrNoDtor<hkProcessFactory> RVar1;
+  RefPtrNoDtor<hkProcessFactory> factory;
   
-  RVar1 = hkProcessFactory::singleton;
+  factory = hkProcessFactory::singleton;
   if (hknpColorSchemeViewer::s_tag == -1) {
     registerColorModifier("Body ID",hknpDefaultViewerColorModifiers::ByBodyId::create);
     registerColorModifier("Shape type",hknpDefaultViewerColorModifiers::ByShapeType::create);
@@ -117,44 +117,44 @@ void __cdecl hknpProcessContext::registerAllProcesses(void)
               ("Hide filtered bodies (vs picked)",
                hknpDefaultViewerColorModifiers::HideFilteredBodies::create);
   }
-  hknpColorSchemeViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpRegisterDisplayOptionsViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpBodyIdViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpMotionIdViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpShapeViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpMassPropertiesViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpConstraintViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpBroadPhaseViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpCellViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpDeactivationViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpManifoldViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpWeldingTriangleViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpMotionTrailViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpBoundingRadiusViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpInnerSphereViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpCollisionSkinViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpCharacterProxyViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpVehicleViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpInteriorTrianglesViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpCompositeQueryAabbViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpCollisionCacheStatsViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpWorldSnapshotViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpFullCastViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpParticlesShapeViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpParticleCacheViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpParticleEarlyOutStateViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpParticleContactViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpParticleSpheresViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpRayCastViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpShapeCastViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpAabbQueryViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpPointQueryViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpClosestPointsQueryViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpHeatMapViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpWorldApiCommandViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpEventsViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpBodyInspectorViewer::registerViewer((hkProcessFactory *)RVar1);
-  hknpWorldInspectorViewer::registerViewer((hkProcessFactory *)RVar1);
+  hknpColorSchemeViewer::registerViewer((hkProcessFactory *)factory);
+  hknpRegisterDisplayOptionsViewer::registerViewer((hkProcessFactory *)factory);
+  hknpBodyIdViewer::registerViewer((hkProcessFactory *)factory);
+  hknpMotionIdViewer::registerViewer((hkProcessFactory *)factory);
+  hknpShapeViewer::registerViewer((hkProcessFactory *)factory);
+  hknpMassPropertiesViewer::registerViewer((hkProcessFactory *)factory);
+  hknpConstraintViewer::registerViewer((hkProcessFactory *)factory);
+  hknpBroadPhaseViewer::registerViewer((hkProcessFactory *)factory);
+  hknpCellViewer::registerViewer((hkProcessFactory *)factory);
+  hknpDeactivationViewer::registerViewer((hkProcessFactory *)factory);
+  hknpManifoldViewer::registerViewer((hkProcessFactory *)factory);
+  hknpWeldingTriangleViewer::registerViewer((hkProcessFactory *)factory);
+  hknpMotionTrailViewer::registerViewer((hkProcessFactory *)factory);
+  hknpBoundingRadiusViewer::registerViewer((hkProcessFactory *)factory);
+  hknpInnerSphereViewer::registerViewer((hkProcessFactory *)factory);
+  hknpCollisionSkinViewer::registerViewer((hkProcessFactory *)factory);
+  hknpCharacterProxyViewer::registerViewer((hkProcessFactory *)factory);
+  hknpVehicleViewer::registerViewer((hkProcessFactory *)factory);
+  hknpInteriorTrianglesViewer::registerViewer((hkProcessFactory *)factory);
+  hknpCompositeQueryAabbViewer::registerViewer((hkProcessFactory *)factory);
+  hknpCollisionCacheStatsViewer::registerViewer((hkProcessFactory *)factory);
+  hknpWorldSnapshotViewer::registerViewer((hkProcessFactory *)factory);
+  hknpFullCastViewer::registerViewer((hkProcessFactory *)factory);
+  hknpParticlesShapeViewer::registerViewer((hkProcessFactory *)factory);
+  hknpParticleCacheViewer::registerViewer((hkProcessFactory *)factory);
+  hknpParticleEarlyOutStateViewer::registerViewer((hkProcessFactory *)factory);
+  hknpParticleContactViewer::registerViewer((hkProcessFactory *)factory);
+  hknpParticleSpheresViewer::registerViewer((hkProcessFactory *)factory);
+  hknpRayCastViewer::registerViewer((hkProcessFactory *)factory);
+  hknpShapeCastViewer::registerViewer((hkProcessFactory *)factory);
+  hknpAabbQueryViewer::registerViewer((hkProcessFactory *)factory);
+  hknpPointQueryViewer::registerViewer((hkProcessFactory *)factory);
+  hknpClosestPointsQueryViewer::registerViewer((hkProcessFactory *)factory);
+  hknpHeatMapViewer::registerViewer((hkProcessFactory *)factory);
+  hknpWorldApiCommandViewer::registerViewer((hkProcessFactory *)factory);
+  hknpEventsViewer::registerViewer((hkProcessFactory *)factory);
+  hknpBodyInspectorViewer::registerViewer((hkProcessFactory *)factory);
+  hknpWorldInspectorViewer::registerViewer((hkProcessFactory *)factory);
   return;
 }
 
@@ -164,7 +164,7 @@ void __cdecl hknpProcessContext::registerAllProcesses(void)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hknpViewerColorModifier * __cdecl
-hknpDefaultViewerColorModifiers::ByFilterInfo::create(hknpProcessContext *param_1)
+hknpDefaultViewerColorModifiers::ByFilterInfo::create(hknpProcessContext *__formal)
 
 {
   hkMemoryRouter *phVar1;
@@ -192,7 +192,7 @@ void __thiscall
 hkSignal1<hknpViewerColorScheme_&>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>::
 call(MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>
-     *this,hknpViewerColorScheme *param_1)
+     *this,hknpViewerColorScheme *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ecfa4b. Too many branches */
@@ -210,7 +210,7 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>::call
           (MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>
-           *this,hknpWorld *param_1)
+           *this,hknpWorld *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ecfa6b. Too many branches */
@@ -235,20 +235,20 @@ uint __thiscall
 hkSignal1<hknpViewerColorScheme_&>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>::
 matchMethod(MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -261,20 +261,20 @@ uint __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>::matchMethod
           (MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>
-           *this,void *param_1,int param_2)
+           *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -309,7 +309,7 @@ void __thiscall hknpBroadPhase::~hknpBroadPhase(hknpBroadPhase *this)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hknpViewerColorModifier * __cdecl
-hknpDefaultViewerColorModifiers::HideTriggerBodies::create(hknpProcessContext *param_1)
+hknpDefaultViewerColorModifiers::HideTriggerBodies::create(hknpProcessContext *context)
 
 {
   hkMemoryRouter *phVar1;
@@ -337,7 +337,7 @@ void __thiscall
 hkSignal1<hknpViewerColorScheme_&>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>::
 subscribe(MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>
-          *this,hkSignal1<hknpViewerColorScheme_&> *param_1)
+          *this,hkSignal1<hknpViewerColorScheme_&> *signal)
 
 {
   pmf_bfa0322b local_18;
@@ -345,7 +345,7 @@ subscribe(MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>
-            (param_1,(hknpProcessContextEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpProcessContextEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -356,7 +356,7 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>::subscribe
           (MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>
-           *this,hkSignal1<hknpWorld_*> *param_1)
+           *this,hkSignal1<hknpWorld_*> *signal)
 
 {
   pmf_f176e913 local_18;
@@ -364,7 +364,7 @@ MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>
-            (param_1,(hknpProcessContextEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpProcessContextEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -375,11 +375,11 @@ void __thiscall
 hkSignal1<hknpViewerColorScheme_&>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>::
 getMethod(MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>
-          *this,void **param_1,int *param_2)
+          *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -390,11 +390,11 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>::getMethod
           (MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>
-           *this,void **param_1,int *param_2)
+           *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -406,7 +406,7 @@ MemberSlot<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpViewerColorModifier * __cdecl
-hknpDefaultViewerColorModifiers::HideFilteredBodies::create(hknpProcessContext *param_1)
+hknpDefaultViewerColorModifiers::HideFilteredBodies::create(hknpProcessContext *context)
 
 {
   hkMemoryRouter *phVar1;
@@ -418,7 +418,7 @@ hknpDefaultViewerColorModifiers::HideFilteredBodies::create(hknpProcessContext *
   }
   pHVar2 = (HideFilteredBodies *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x30);
   if (pHVar2 != (HideFilteredBodies *)0x0) {
-    pHVar2 = HideFilteredBodies(pHVar2,param_1);
+    pHVar2 = HideFilteredBodies(pHVar2,context);
     return (hknpViewerColorModifier *)pHVar2;
   }
   return (hknpViewerColorModifier *)0x0;
@@ -432,8 +432,8 @@ hknpDefaultViewerColorModifiers::HideFilteredBodies::create(hknpProcessContext *
 Slot * __thiscall
 hkSignal1<hknpViewerColorScheme_&>::
 subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewerColorScheme_&)>
-          (hkSignal1<hknpViewerColorScheme_&> *this,hknpProcessContextEx *param_1,
-          pmf_bfa0322b *param_2,char *param_3)
+          (hkSignal1<hknpViewerColorScheme_&> *this,hknpProcessContextEx *object,
+          pmf_bfa0322b *method,char *name)
 
 {
   undefined8 uVar1;
@@ -447,11 +447,11 @@ subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewer
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpProcessContextEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpProcessContextEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal1<hknpViewerColorScheme_&>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpViewerColorScheme_&>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -473,8 +473,8 @@ subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpViewer
 Slot * __thiscall
 hkSignal1<hknpWorld_*>::
 subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>
-          (hkSignal1<hknpWorld_*> *this,hknpProcessContextEx *param_1,pmf_f176e913 *param_2,
-          char *param_3)
+          (hkSignal1<hknpWorld_*> *this,hknpProcessContextEx *object,pmf_f176e913 *method,char *name
+          )
 
 {
   undefined8 uVar1;
@@ -488,11 +488,11 @@ subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpProcessContextEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpProcessContextEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -514,8 +514,8 @@ subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_
 
 void __thiscall
 hknpProcessContext::ReportingBroadPhase::queryAabb
-          (ReportingBroadPhase *this,AabbQuery *param_1,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_2)
+          (ReportingBroadPhase *this,AabbQuery *query,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *hitsOut)
 
 {
   longlong lVar1;
@@ -537,18 +537,18 @@ hknpProcessContext::ReportingBroadPhase::queryAabb
   
   local_58 = __security_cookie ^ (ulonglong)auStack_a8;
   uVar4 = hkSystemClock::getTickCounter();
-  (**(code **)(*(longlong *)this->_padding_ + 0x70))((longlong *)this->_padding_,param_1,param_2);
+  (**(code **)(*(longlong *)this->_padding_ + 0x70))((longlong *)this->_padding_,query,hitsOut);
   uVar5 = hkSystemClock::getTickCounter();
   local_88 = hkSystemClock::secondsFromTicks(uVar5 - uVar4);
   lVar1 = this->_padding_;
   puVar7 = (undefined8 *)this->_padding_;
-  auVar3 = vpshufb_avx((undefined1  [16])param_1->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xa0));
+  auVar3 = vpshufb_avx((undefined1  [16])query->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xa0));
   auVar2 = vpand_avx(auVar3,*(undefined1 (*) [16])(lVar1 + 0xc0));
   auVar3._0_4_ = auVar2._0_4_ + *(int *)(lVar1 + 0x110);
   auVar3._4_4_ = auVar2._4_4_ + *(int *)(lVar1 + 0x114);
   auVar3._8_4_ = auVar2._8_4_ + *(int *)(lVar1 + 0x118);
   auVar3._12_4_ = auVar2._12_4_ + *(int *)(lVar1 + 0x11c);
-  auVar2 = vpshufb_avx((undefined1  [16])param_1->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xb0));
+  auVar2 = vpshufb_avx((undefined1  [16])query->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xb0));
   auVar10 = vpand_avx(auVar2,*(undefined1 (*) [16])(lVar1 + 0xc0));
   auVar3 = vcvtdq2ps_avx(auVar3);
   auVar2._0_4_ = auVar10._0_4_ + *(int *)(lVar1 + 0x100);
@@ -574,7 +574,7 @@ hknpProcessContext::ReportingBroadPhase::queryAabb
   }
   if (uVar8 != 0) {
     do {
-      (*(code *)**(undefined8 **)*puVar7)((undefined8 *)*puVar7,local_78,param_1,param_2);
+      (*(code *)**(undefined8 **)*puVar7)((undefined8 *)*puVar7,local_78,query,hitsOut);
       uVar9 = uVar9 + 1;
       puVar7 = puVar7 + 1;
     } while (uVar9 != uVar8);
@@ -590,8 +590,8 @@ hknpProcessContext::ReportingBroadPhase::queryAabb
 
 void __thiscall
 hknpProcessContext::ReportingBroadPhase::queryAabbNmp
-          (ReportingBroadPhase *this,AabbQuery *param_1,hkAabb *param_2,hkAabb *param_3,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_4)
+          (ReportingBroadPhase *this,AabbQuery *query,hkAabb *expandedAabb,hkAabb *nmpOut,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *hitsOut)
 
 {
   longlong lVar1;
@@ -614,21 +614,21 @@ hknpProcessContext::ReportingBroadPhase::queryAabbNmp
   
   local_68 = __security_cookie ^ (ulonglong)auStack_b8;
   uVar4 = hkSystemClock::getTickCounter();
-  local_98 = param_4;
+  local_98 = hitsOut;
   (**(code **)(*(longlong *)this->_padding_ + 0x78))
-            ((longlong *)this->_padding_,param_1,param_2,param_3);
+            ((longlong *)this->_padding_,query,expandedAabb,nmpOut);
   uVar5 = hkSystemClock::getTickCounter();
   fVar10 = hkSystemClock::secondsFromTicks(uVar5 - uVar4);
   lVar1 = this->_padding_;
   uVar9 = 0;
   puVar7 = (undefined8 *)this->_padding_;
-  auVar3 = vpshufb_avx((undefined1  [16])param_1->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xa0));
+  auVar3 = vpshufb_avx((undefined1  [16])query->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xa0));
   auVar2 = vpand_avx(auVar3,*(undefined1 (*) [16])(lVar1 + 0xc0));
   auVar3._0_4_ = auVar2._0_4_ + *(int *)(lVar1 + 0x110);
   auVar3._4_4_ = auVar2._4_4_ + *(int *)(lVar1 + 0x114);
   auVar3._8_4_ = auVar2._8_4_ + *(int *)(lVar1 + 0x118);
   auVar3._12_4_ = auVar2._12_4_ + *(int *)(lVar1 + 0x11c);
-  auVar2 = vpshufb_avx((undefined1  [16])param_1->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xb0));
+  auVar2 = vpshufb_avx((undefined1  [16])query->m_aabb,*(undefined1 (*) [16])(lVar1 + 0xb0));
   auVar11 = vpand_avx(auVar2,*(undefined1 (*) [16])(lVar1 + 0xc0));
   auVar3 = vcvtdq2ps_avx(auVar3);
   auVar2._0_4_ = auVar11._0_4_ + *(int *)(lVar1 + 0x100);
@@ -654,7 +654,7 @@ hknpProcessContext::ReportingBroadPhase::queryAabbNmp
   if (uVar8 != 0) {
     do {
       local_98 = (hkArray<hknpBodyId,hkContainerHeapAllocator> *)CONCAT44(local_98._4_4_,fVar10);
-      (*(code *)**(undefined8 **)*puVar7)((undefined8 *)*puVar7,local_88,param_1,param_4);
+      (*(code *)**(undefined8 **)*puVar7)((undefined8 *)*puVar7,local_88,query,hitsOut);
       uVar9 = uVar9 + 1;
       puVar7 = puVar7 + 1;
     } while (uVar9 != uVar8);
@@ -666,8 +666,7 @@ hknpProcessContext::ReportingBroadPhase::queryAabbNmp
 // 142ECFEE0  fire  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.hxx:156)
 
 void __thiscall
-hkSignal1<hknpProcessContext_&>::fire
-          (hkSignal1<hknpProcessContext_&> *this,hknpProcessContext *param_1)
+hkSignal1<hknpProcessContext_&>::fire(hkSignal1<hknpProcessContext_&> *this,hknpProcessContext *p0)
 
 {
   hkSignal1<hknpProcessContext_&> hVar1;
@@ -687,7 +686,7 @@ hkSignal1<hknpProcessContext_&>::fire
       phVar6 = (hkSignal1<hknpProcessContext_&> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -711,8 +710,7 @@ hkSignal1<hknpProcessContext_&>::fire
 
 void __thiscall
 hkSignal2<hknpProcessContext_&,hknpWorld_&>::fire
-          (hkSignal2<hknpProcessContext_&,hknpWorld_&> *this,hknpProcessContext *param_1,
-          hknpWorld *param_2)
+          (hkSignal2<hknpProcessContext_&,hknpWorld_&> *this,hknpProcessContext *p0,hknpWorld *p1)
 
 {
   hkSignal2<hknpProcessContext_&,hknpWorld_&> hVar1;
@@ -732,7 +730,7 @@ hkSignal2<hknpProcessContext_&,hknpWorld_&>::fire
       phVar6 = (hkSignal2<hknpProcessContext_&,hknpWorld_&> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -756,8 +754,8 @@ hkSignal2<hknpProcessContext_&,hknpWorld_&>::fire
 
 void __thiscall
 hknpProcessContext::ReportingBroadPhase::castRay
-          (ReportingBroadPhase *this,hknpRayCastQuery *param_1,hknpCollisionQueryCollector *param_2,
-          hknpCollisionQueryContext *param_3)
+          (ReportingBroadPhase *this,hknpRayCastQuery *query,hknpCollisionQueryCollector *collector,
+          hknpCollisionQueryContext *queryContext)
 
 {
   ulong64 uVar1;
@@ -772,7 +770,7 @@ hknpProcessContext::ReportingBroadPhase::castRay
   
   uVar1 = hkSystemClock::getTickCounter();
   (**(code **)(*(longlong *)this->_padding_ + 0x80))
-            ((longlong *)this->_padding_,param_1,param_2,param_3);
+            ((longlong *)this->_padding_,query,collector,queryContext);
   uVar2 = hkSystemClock::getTickCounter();
   fVar7 = hkSystemClock::secondsFromTicks(uVar2 - uVar1);
   puVar4 = (undefined8 *)this->_padding_;
@@ -785,7 +783,7 @@ hknpProcessContext::ReportingBroadPhase::castRay
   }
   if (uVar5 != 0) {
     do {
-      (**(code **)(*(longlong *)*puVar4 + 8))((longlong *)*puVar4,param_1,param_2,auVar8._0_8_);
+      (**(code **)(*(longlong *)*puVar4 + 8))((longlong *)*puVar4,query,collector,auVar8._0_8_);
       uVar6 = uVar6 + 1;
       puVar4 = puVar4 + 1;
     } while (uVar6 != uVar5);
@@ -800,9 +798,10 @@ hknpProcessContext::ReportingBroadPhase::castRay
 
 void __thiscall
 hknpProcessContext::ReportingBroadPhase::castShape
-          (ReportingBroadPhase *this,hknpShapeCastQuery *param_1,hkRotationImpl<float> *param_2,
-          hknpCollisionQueryDispatcher *param_3,hknpCollisionQueryCollector *param_4,
-          hknpCollisionQueryCollector *param_5,hknpCollisionQueryContext *param_6)
+          (ReportingBroadPhase *this,hknpShapeCastQuery *query,
+          hkRotationImpl<float> *queryShapeOrientation,hknpCollisionQueryDispatcher *dispatcher,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector,
+          hknpCollisionQueryContext *queryContext)
 
 {
   ulong64 uVar1;
@@ -815,7 +814,8 @@ hknpProcessContext::ReportingBroadPhase::castShape
   
   uVar1 = hkSystemClock::getTickCounter();
   (**(code **)(*(longlong *)this->_padding_ + 0x88))
-            ((longlong *)this->_padding_,param_1,param_2,param_3,param_4,param_5,param_6);
+            ((longlong *)this->_padding_,query,queryShapeOrientation,dispatcher,collector,
+             startCollector,queryContext);
   uVar2 = hkSystemClock::getTickCounter();
   fVar7 = hkSystemClock::secondsFromTicks(uVar2 - uVar1);
   puVar4 = (undefined8 *)this->_padding_;
@@ -828,7 +828,7 @@ hknpProcessContext::ReportingBroadPhase::castShape
   if (uVar5 != 0) {
     do {
       (**(code **)(*(longlong *)*puVar4 + 0x10))
-                ((longlong *)*puVar4,param_1,param_2,param_4,param_5,fVar7);
+                ((longlong *)*puVar4,query,queryShapeOrientation,collector,startCollector,fVar7);
       uVar6 = uVar6 + 1;
       puVar4 = puVar4 + 1;
     } while (uVar6 != uVar5);
@@ -843,8 +843,8 @@ hknpProcessContext::ReportingBroadPhase::castShape
 
 void __thiscall
 hknpProcessContext::ReportingBroadPhase::queryPoint
-          (ReportingBroadPhase *this,hknpPointQuery *param_1,hknpCollisionQueryDispatcher *param_2,
-          hknpCollisionQueryCollector *param_3)
+          (ReportingBroadPhase *this,hknpPointQuery *query,hknpCollisionQueryDispatcher *dispatcher,
+          hknpCollisionQueryCollector *collector)
 
 {
   ulong64 uVar1;
@@ -859,7 +859,7 @@ hknpProcessContext::ReportingBroadPhase::queryPoint
   
   uVar1 = hkSystemClock::getTickCounter();
   (**(code **)(*(longlong *)this->_padding_ + 0x90))
-            ((longlong *)this->_padding_,param_1,param_2,param_3);
+            ((longlong *)this->_padding_,query,dispatcher,collector);
   uVar2 = hkSystemClock::getTickCounter();
   fVar7 = hkSystemClock::secondsFromTicks(uVar2 - uVar1);
   puVar4 = (undefined8 *)this->_padding_;
@@ -872,7 +872,7 @@ hknpProcessContext::ReportingBroadPhase::queryPoint
   }
   if (uVar5 != 0) {
     do {
-      (**(code **)(*(longlong *)*puVar4 + 0x18))((longlong *)*puVar4,param_1,param_3,auVar8._0_8_);
+      (**(code **)(*(longlong *)*puVar4 + 0x18))((longlong *)*puVar4,query,collector,auVar8._0_8_);
       uVar6 = uVar6 + 1;
       puVar4 = puVar4 + 1;
     } while (uVar6 != uVar5);
@@ -887,8 +887,8 @@ hknpProcessContext::ReportingBroadPhase::queryPoint
 
 void __thiscall
 hknpProcessContext::ReportingBroadPhase::getClosestPoints
-          (ReportingBroadPhase *this,hknpClosestPointsQuery *param_1,hkTransformf *param_2,
-          hknpCollisionQueryDispatcher *param_3,hknpCollisionQueryCollector *param_4)
+          (ReportingBroadPhase *this,hknpClosestPointsQuery *query,hkTransformf *queryShapeTransform
+          ,hknpCollisionQueryDispatcher *dispatcher,hknpCollisionQueryCollector *collector)
 
 {
   ulong64 uVar1;
@@ -901,7 +901,7 @@ hknpProcessContext::ReportingBroadPhase::getClosestPoints
   
   uVar1 = hkSystemClock::getTickCounter();
   (**(code **)(*(longlong *)this->_padding_ + 0x98))
-            ((longlong *)this->_padding_,param_1,param_2,param_3,param_4);
+            ((longlong *)this->_padding_,query,queryShapeTransform,dispatcher,collector);
   uVar2 = hkSystemClock::getTickCounter();
   fVar7 = hkSystemClock::secondsFromTicks(uVar2 - uVar1);
   puVar4 = (undefined8 *)this->_padding_;
@@ -913,7 +913,8 @@ hknpProcessContext::ReportingBroadPhase::getClosestPoints
   }
   if (uVar5 != 0) {
     do {
-      (**(code **)(*(longlong *)*puVar4 + 0x20))((longlong *)*puVar4,param_1,param_2,param_4,fVar7);
+      (**(code **)(*(longlong *)*puVar4 + 0x20))
+                ((longlong *)*puVar4,query,queryShapeTransform,collector,fVar7);
       uVar6 = uVar6 + 1;
       puVar4 = puVar4 + 1;
     } while (uVar6 != uVar5);
@@ -927,7 +928,7 @@ hknpProcessContext::ReportingBroadPhase::getClosestPoints
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpProcessContextEx::onWorldDestroyedSignal(hknpProcessContextEx *this,hknpWorld *param_1)
+hknpProcessContextEx::onWorldDestroyedSignal(hknpProcessContextEx *this,hknpWorld *world)
 
 {
   longlong *plVar1;
@@ -941,7 +942,7 @@ hknpProcessContextEx::onWorldDestroyedSignal(hknpProcessContextEx *this,hknpWorl
     lVar3 = 0;
     plVar1 = *(longlong **)&this->field_0x28;
     do {
-      if ((hknpWorld *)*plVar1 == param_1) {
+      if ((hknpWorld *)*plVar1 == world) {
         uVar4 = (uVar4 ^ uStackX_8) & 0xf ^ uStackX_8;
         goto LAB_142ed0c27;
       }
@@ -952,10 +953,10 @@ hknpProcessContextEx::onWorldDestroyedSignal(hknpProcessContextEx *this,hknpWorl
   }
   uVar4 = uStackX_8 | 0xf;
 LAB_142ed0c27:
-  hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
+  hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
   hkSignal2<hknpProcessContext_&,hknpWorld_&>::fire
             ((hkSignal2<hknpProcessContext_&,hknpWorld_&> *)&this->field_0x60,
-             (hknpProcessContext *)this,param_1);
+             (hknpProcessContext *)this,world);
   puVar2 = (undefined8 *)((ulonglong)(uVar4 & 0xf) * 0x10 + *(longlong *)&this->field_0x28);
   *puVar2 = 0;
   if ((hkReferencedObject *)puVar2[1] != (hkReferencedObject *)0x0) {
@@ -970,7 +971,7 @@ LAB_142ed0c27:
 
 void __thiscall
 hknpProcessContextEx::onColorSchemeColorsChanged
-          (hknpProcessContextEx *this,hknpViewerColorScheme *param_1)
+          (hknpProcessContextEx *this,hknpViewerColorScheme *scheme)
 
 {
   hkSignal1<hknpProcessContext_&>::fire
@@ -1013,7 +1014,7 @@ hknpProcessContext * __thiscall hknpProcessContext::hknpProcessContext(hknpProce
 
 hkResult __cdecl
 hknpProcessContext::registerColorModifier
-          (char *param_1,_func___cdecl_hknpViewerColorModifier_ptr_hknpProcessContext_ptr *param_2)
+          (char *name,_func___cdecl_hknpViewerColorModifier_ptr_hknpProcessContext_ptr *modifier)
 
 {
   longlong lVar1;
@@ -1021,10 +1022,10 @@ hknpProcessContext::registerColorModifier
   if (hknpColorSchemeViewer::s_tag == -1) {
     lVar1 = (longlong)s_colorModifierNames.m_size;
     s_colorModifierNames.m_size = s_colorModifierNames.m_size + 1;
-    s_colorModifierNames.m_data[lVar1] = param_1;
+    s_colorModifierNames.m_data[lVar1] = name;
     lVar1 = (longlong)s_colorModifierFunctions.m_size;
     s_colorModifierFunctions.m_size = s_colorModifierFunctions.m_size + 1;
-    s_colorModifierFunctions.m_data[lVar1] = param_2;
+    s_colorModifierFunctions.m_data[lVar1] = modifier;
     return (hkResult)0;
   }
   return (hkResult)-0x7ffbfe00;
@@ -1039,79 +1040,79 @@ void __thiscall hknpProcessContext::~hknpProcessContext(hknpProcessContext *this
 
 {
   uint uVar1;
-  hknpWorld *phVar2;
-  int iVar3;
-  ulonglong uVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  undefined8 *puVar8;
-  longlong lVar9;
-  longlong *plVar10;
-  ulonglong uVar11;
+  hknpWorld *world;
+  int iVar2;
+  ulonglong uVar3;
+  hkMemoryAllocator *phVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  undefined8 *puVar7;
+  longlong lVar8;
+  longlong *plVar9;
+  ulonglong uVar10;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcessContext_;
-  iVar3 = *(int *)&(this->m_worlds).field_0x8 + -1;
-  lVar9 = (longlong)iVar3;
-  if (-1 < iVar3) {
-    lVar6 = lVar9 << 4;
+  iVar2 = *(int *)&(this->m_worlds).field_0x8 + -1;
+  lVar8 = (longlong)iVar2;
+  if (-1 < iVar2) {
+    lVar5 = lVar8 << 4;
     do {
-      phVar2 = *(hknpWorld **)(lVar6 + *(longlong *)&this->m_worlds);
-      if (phVar2 != (hknpWorld *)0x0) {
-        removeWorld(this,phVar2);
+      world = *(hknpWorld **)(lVar5 + *(longlong *)&this->m_worlds);
+      if (world != (hknpWorld *)0x0) {
+        removeWorld(this,world);
       }
-      lVar6 = lVar6 + -0x10;
-      lVar9 = lVar9 + -1;
-    } while (-1 < lVar9);
+      lVar5 = lVar5 + -0x10;
+      lVar8 = lVar8 + -1;
+    } while (-1 < lVar8);
   }
-  uVar4 = (ulonglong)*(int *)&(this->m_colorModifiers).field_0x8;
-  uVar7 = 0;
-  plVar10 = *(longlong **)&this->m_colorModifiers;
-  uVar11 = uVar4 & 0x1fffffffffffffff;
-  if (plVar10 + uVar4 < plVar10) {
-    uVar11 = uVar7;
+  uVar3 = (ulonglong)*(int *)&(this->m_colorModifiers).field_0x8;
+  uVar6 = 0;
+  plVar9 = *(longlong **)&this->m_colorModifiers;
+  uVar10 = uVar3 & 0x1fffffffffffffff;
+  if (plVar9 + uVar3 < plVar9) {
+    uVar10 = uVar6;
   }
-  if (uVar11 != 0) {
+  if (uVar10 != 0) {
     do {
-      lVar9 = *plVar10;
-      *(undefined8 *)(lVar9 + 0x10) = 0;
-      hkSignal::unsubscribeAll((hkSignal *)(lVar9 + 8),this);
-      uVar7 = uVar7 + 1;
-      plVar10 = plVar10 + 1;
-    } while (uVar7 != uVar11);
+      lVar8 = *plVar9;
+      *(undefined8 *)(lVar8 + 0x10) = 0;
+      hkSignal::unsubscribeAll((hkSignal *)(lVar8 + 8),this);
+      uVar6 = uVar6 + 1;
+      plVar9 = plVar9 + 1;
+    } while (uVar6 != uVar10);
   }
   hkSignal::destroy((hkSignal *)&this->m_bodyPickedSignal);
   hkSignal::destroy((hkSignal *)&this->m_colorSchemeChangedSignal);
   hkSignal::destroy((hkSignal *)&this->m_worldRemovedSignal);
   hkSignal::destroy((hkSignal *)&this->m_worldAddedSignal);
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   uVar1 = *(uint *)&(this->m_colorModifiers).field_0xc;
   *(undefined4 *)&(this->m_colorModifiers).field_0x8 = 0;
   if (-1 < (int)uVar1) {
-    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_colorModifiers,8,uVar1 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,*(void **)&this->m_colorModifiers,8,uVar1 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_colorModifiers = 0;
   *(undefined4 *)&(this->m_colorModifiers).field_0xc = 0x80000000;
   *(undefined ***)&this->m_defaultColorScheme = hknpViewerColorScheme::vftable;
   hkSignal::destroy((hkSignal *)&(this->m_defaultColorScheme).field_0x8);
-  phVar5 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(this->m_worlds).field_0x8 + -1;
-  lVar9 = (longlong)iVar3;
-  if (-1 < iVar3) {
-    puVar8 = (undefined8 *)(*(longlong *)&this->m_worlds + 8 + lVar9 * 0x10);
+  phVar4 = hkMemHeapAllocator();
+  iVar2 = *(int *)&(this->m_worlds).field_0x8 + -1;
+  lVar8 = (longlong)iVar2;
+  if (-1 < iVar2) {
+    puVar7 = (undefined8 *)(*(longlong *)&this->m_worlds + 8 + lVar8 * 0x10);
     do {
-      if ((hkReferencedObject *)*puVar8 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)*puVar8);
+      if ((hkReferencedObject *)*puVar7 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)*puVar7);
       }
-      puVar8 = puVar8 + -2;
-      lVar9 = lVar9 + -1;
-    } while (-1 < lVar9);
+      puVar7 = puVar7 + -2;
+      lVar8 = lVar8 + -1;
+    } while (-1 < lVar8);
   }
   uVar1 = *(uint *)&(this->m_worlds).field_0xc;
   *(undefined4 *)&(this->m_worlds).field_0x8 = 0;
   if (-1 < (int)uVar1) {
-    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_worlds,0x10,uVar1 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,*(void **)&this->m_worlds,0x10,uVar1 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_worlds = 0;
   *(undefined4 *)&(this->m_worlds).field_0xc = 0x80000000;
@@ -1125,75 +1126,74 @@ void __thiscall hknpProcessContext::~hknpProcessContext(hknpProcessContext *this
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpProcessContext::addWorld(hknpProcessContext *this,hknpWorld *param_1)
+void __thiscall hknpProcessContext::addWorld(hknpProcessContext *this,hknpWorld *world)
 
 {
   int iVar1;
   byte bVar2;
-  hkMemoryAllocator *phVar3;
-  longlong lVar4;
-  longlong *plVar5;
-  int iVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  longlong lVar3;
+  longlong *plVar4;
+  int iVar5;
+  uint uVar6;
+  longlong lVar7;
   code *local_18;
   undefined8 uStack_10;
   
   iVar1 = *(int *)&(this->m_worlds).field_0x8;
   bVar2 = 0;
   if (0 < iVar1) {
-    plVar5 = *(longlong **)&this->m_worlds;
-    lVar8 = 0;
+    plVar4 = *(longlong **)&this->m_worlds;
+    lVar7 = 0;
     do {
-      if ((hknpWorld *)*plVar5 == param_1) goto LAB_142ecf8dc;
+      if ((hknpWorld *)*plVar4 == world) goto LAB_142ecf8dc;
       bVar2 = bVar2 + 1;
-      lVar8 = lVar8 + 1;
-      plVar5 = plVar5 + 2;
-    } while (lVar8 < iVar1);
+      lVar7 = lVar7 + 1;
+      plVar4 = plVar4 + 2;
+    } while (lVar7 < iVar1);
   }
   bVar2 = 0xf;
 LAB_142ecf8dc:
   if ((bVar2 & 0xf) == 0xf) {
-    iVar6 = 0;
+    iVar5 = 0;
     if (0 < iVar1) {
-      lVar8 = 0;
-      plVar5 = *(longlong **)&this->m_worlds;
+      lVar7 = 0;
+      plVar4 = *(longlong **)&this->m_worlds;
       do {
-        if (*plVar5 == 0) {
-          plVar5 = *(longlong **)&this->m_worlds + (longlong)iVar6 * 2;
-          if (plVar5 != (longlong *)0x0) goto LAB_142ecf990;
+        if (*plVar4 == 0) {
+          plVar4 = *(longlong **)&this->m_worlds + (longlong)iVar5 * 2;
+          if (plVar4 != (longlong *)0x0) goto LAB_142ecf990;
           break;
         }
-        iVar6 = iVar6 + 1;
-        lVar8 = lVar8 + 1;
-        plVar5 = plVar5 + 2;
-      } while (lVar8 < iVar1);
+        iVar5 = iVar5 + 1;
+        lVar7 = lVar7 + 1;
+        plVar4 = plVar4 + 2;
+      } while (lVar7 < iVar1);
     }
-    phVar3 = hkMemHeapAllocator();
-    uVar7 = *(uint *)&(this->m_worlds).field_0x8;
-    if (uVar7 == (*(uint *)&(this->m_worlds).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,&this->m_worlds,0x10);
-      uVar7 = *(uint *)&(this->m_worlds).field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar6 = *(uint *)&(this->m_worlds).field_0x8;
+    if (uVar6 == (*(uint *)&(this->m_worlds).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_worlds,0x10);
+      uVar6 = *(uint *)&(this->m_worlds).field_0x8;
     }
-    lVar8 = *(longlong *)&this->m_worlds;
-    lVar4 = (longlong)(int)uVar7 * 0x10 + lVar8;
-    if (lVar4 != 0) {
-      *(undefined8 *)(lVar4 + 8) = 0;
-      uVar7 = *(uint *)&(this->m_worlds).field_0x8;
-      lVar8 = *(longlong *)&this->m_worlds;
+    lVar7 = *(longlong *)&this->m_worlds;
+    lVar3 = (longlong)(int)uVar6 * 0x10 + lVar7;
+    if (lVar3 != 0) {
+      *(undefined8 *)(lVar3 + 8) = 0;
+      uVar6 = *(uint *)&(this->m_worlds).field_0x8;
+      lVar7 = *(longlong *)&this->m_worlds;
     }
-    plVar5 = (longlong *)((longlong)(int)uVar7 * 0x10 + lVar8);
-    *(uint *)&(this->m_worlds).field_0x8 = uVar7 + 1;
+    plVar4 = (longlong *)((longlong)(int)uVar6 * 0x10 + lVar7);
+    *(uint *)&(this->m_worlds).field_0x8 = uVar6 + 1;
 LAB_142ecf990:
-    *plVar5 = (longlong)param_1;
+    *plVar4 = (longlong)world;
     hkSignal2<hknpProcessContext_&,hknpWorld_&>::fire
-              ((hkSignal2<hknpProcessContext_&,hknpWorld_&> *)&this->m_worldAddedSignal,this,param_1
-              );
+              ((hkSignal2<hknpProcessContext_&,hknpWorld_&> *)&this->m_worldAddedSignal,this,world);
     uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
     local_18 = hknpProcessContextEx::onWorldDestroyedSignal;
     hkSignal1<hknpWorld_*>::
     subscribe<hknpProcessContextEx,void_(__cdecl_hknpProcessContextEx::*)(hknpWorld_*)>
-              ((hkSignal1<hknpWorld_*> *)&param_1->m_signals,(hknpProcessContextEx *)this,
+              ((hkSignal1<hknpWorld_*> *)&world->m_signals,(hknpProcessContextEx *)this,
                (pmf_f176e913 *)&local_18,"hknpProcessContext");
   }
   return;
@@ -1204,7 +1204,7 @@ LAB_142ecf990:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpProcessContext::removeWorld(hknpProcessContext *this,hknpWorld *param_1)
+void __thiscall hknpProcessContext::removeWorld(hknpProcessContext *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -1220,7 +1220,7 @@ void __thiscall hknpProcessContext::removeWorld(hknpProcessContext *this,hknpWor
     lVar4 = 0;
     plVar2 = *(longlong **)&this->m_worlds;
     do {
-      if ((hknpWorld *)*plVar2 == param_1) {
+      if ((hknpWorld *)*plVar2 == world) {
         uVar5 = (uVar5 ^ local_res8) & 0xf ^ local_res8;
         goto LAB_142ed0c27;
       }
@@ -1231,10 +1231,9 @@ void __thiscall hknpProcessContext::removeWorld(hknpProcessContext *this,hknpWor
   }
   uVar5 = local_res8 | 0xf;
 LAB_142ed0c27:
-  hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
+  hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
   hkSignal2<hknpProcessContext_&,hknpWorld_&>::fire
-            ((hkSignal2<hknpProcessContext_&,hknpWorld_&> *)&this->m_worldRemovedSignal,this,param_1
-            );
+            ((hkSignal2<hknpProcessContext_&,hknpWorld_&> *)&this->m_worldRemovedSignal,this,world);
   puVar3 = (undefined8 *)((ulonglong)(uVar5 & 0xf) * 0x10 + *(longlong *)&this->m_worlds);
   *puVar3 = 0;
   if ((hkReferencedObject *)puVar3[1] != (hkReferencedObject *)0x0) {
@@ -1248,38 +1247,38 @@ LAB_142ed0c27:
 // 142ECF440  addColorModifier  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/hknpprocesscontext.cpp:321)
 
 hkResult __thiscall
-hknpProcessContext::addColorModifier(hknpProcessContext *this,hknpViewerColorModifier *param_1)
+hknpProcessContext::addColorModifier(hknpProcessContext *this,hknpViewerColorModifier *modifier)
 
 {
   undefined1 *puVar1;
   int iVar2;
   longlong *plVar3;
   hknpDefaultViewerColorScheme *phVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
+  hkMemoryAllocator *mem;
+  uint uVar5;
   longlong in_R8;
-  longlong lVar7;
-  int iVar8;
+  longlong lVar6;
+  int iVar7;
   code *local_18;
   undefined8 uStack_10;
   
-  iVar8 = 0;
+  iVar7 = 0;
   iVar2 = *(int *)&(this->m_colorModifiers).field_0x8;
   if (0 < iVar2) {
     plVar3 = *(longlong **)&this->m_colorModifiers;
-    lVar7 = 0;
+    lVar6 = 0;
     do {
       if (*plVar3 == in_R8) {
-        if (iVar8 != -1) {
-          *(undefined4 *)&param_1->_padding_ = 0x80040200;
+        if (iVar7 != -1) {
+          *(undefined4 *)&modifier->_padding_ = 0x80040200;
           goto LAB_142ecf52d;
         }
         break;
       }
-      iVar8 = iVar8 + 1;
-      lVar7 = lVar7 + 1;
+      iVar7 = iVar7 + 1;
+      lVar6 = lVar6 + 1;
       plVar3 = plVar3 + 1;
-    } while (lVar7 < iVar2);
+    } while (lVar6 < iVar2);
   }
   if (*(int *)&(this->m_colorModifiers).field_0x8 == 0) {
     phVar4 = &this->m_defaultColorScheme;
@@ -1289,14 +1288,14 @@ hknpProcessContext::addColorModifier(hknpProcessContext *this,hknpViewerColorMod
               (*(longlong *)&this->m_colorModifiers + -8 + (longlong)iVar2 * 8);
   }
   *(hknpDefaultViewerColorScheme **)(in_R8 + 0x10) = phVar4;
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_colorModifiers).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_colorModifiers).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,&this->m_colorModifiers,8);
-    uVar6 = *(uint *)&(this->m_colorModifiers).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_colorModifiers).field_0x8;
+  if (uVar5 == (*(uint *)&(this->m_colorModifiers).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_colorModifiers,8);
+    uVar5 = *(uint *)&(this->m_colorModifiers).field_0x8;
   }
   uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
-  *(longlong *)(*(longlong *)&this->m_colorModifiers + (longlong)(int)uVar6 * 8) = in_R8;
+  *(longlong *)(*(longlong *)&this->m_colorModifiers + (longlong)(int)uVar5 * 8) = in_R8;
   puVar1 = &(this->m_colorModifiers).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   local_18 = hknpProcessContextEx::onColorSchemeColorsChanged;
@@ -1306,16 +1305,16 @@ hknpProcessContext::addColorModifier(hknpProcessContext *this,hknpViewerColorMod
              (pmf_bfa0322b *)&local_18,(char *)0x0);
   hkSignal1<hknpProcessContext_&>::fire
             ((hkSignal1<hknpProcessContext_&> *)&this->m_colorSchemeChangedSignal,this);
-  *(undefined4 *)&param_1->_padding_ = 0;
+  *(undefined4 *)&modifier->_padding_ = 0;
 LAB_142ecf52d:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)modifier;
 }
 
 
 // 142ED0920  removeColorModifier  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/hknpprocesscontext.cpp:343)
 
 hkResult __thiscall
-hknpProcessContext::removeColorModifier(hknpProcessContext *this,hknpViewerColorModifier *param_1)
+hknpProcessContext::removeColorModifier(hknpProcessContext *this,hknpViewerColorModifier *modifier)
 
 {
   int iVar1;
@@ -1361,8 +1360,8 @@ hknpProcessContext::removeColorModifier(hknpProcessContext *this,hknpViewerColor
           hkSignal::unsubscribeAll((hkSignal *)(in_R8 + 8),this);
           hkSignal1<hknpProcessContext_&>::fire
                     ((hkSignal1<hknpProcessContext_&> *)&this->m_colorSchemeChangedSignal,this);
-          *(undefined4 *)&param_1->_padding_ = 0;
-          return (hkResult)(int)param_1;
+          *(undefined4 *)&modifier->_padding_ = 0;
+          return (hkResult)(int)modifier;
         }
         break;
       }
@@ -1371,8 +1370,8 @@ hknpProcessContext::removeColorModifier(hknpProcessContext *this,hknpViewerColor
       plVar2 = plVar2 + 1;
     } while (lVar6 < iVar1);
   }
-  *(undefined4 *)&param_1->_padding_ = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&modifier->_padding_ = 0x80040200;
+  return (hkResult)(int)modifier;
 }
 
 
@@ -1384,7 +1383,7 @@ hknpProcessContext::removeColorModifier(hknpProcessContext *this,hknpViewerColor
 
 hkResult __thiscall
 hknpProcessContext::addQueryListener
-          (hknpProcessContext *this,hknpWorld *param_1,QueryListener *param_2)
+          (hknpProcessContext *this,hknpWorld *world,QueryListener *listener)
 
 {
   int iVar1;
@@ -1407,7 +1406,7 @@ hknpProcessContext::addQueryListener
     phVar5 = phVar9;
     phVar3 = phVar9;
     do {
-      if ((QueryListener *)*plVar7 == param_2) {
+      if ((QueryListener *)*plVar7 == listener) {
         uVar8 = ((uint)phVar3 ^ local_res8[0]) & 0xf ^ local_res8[0];
         goto LAB_142ecf601;
       }
@@ -1465,12 +1464,12 @@ LAB_142ecf601:
       *(hknpDecoratorBroadPhase **)(lVar10 + 8) = phVar5;
       phVar3 = phVar5;
     }
-    phVar3[1]._padding_ = (longlong)(param_2 + 0x9e);
+    phVar3[1]._padding_ = (longlong)(listener + 0x9e);
     phVar5 = (hknpDecoratorBroadPhase *)(*(longlong *)(lVar10 + 8) + 0x18);
     if (*(longlong *)(lVar10 + 8) == 0) {
       phVar5 = phVar9;
     }
-    hknpWorldUtil::addBroadPhaseDecorator((hknpWorld *)param_2,phVar5);
+    hknpWorldUtil::addBroadPhaseDecorator((hknpWorld *)listener,phVar5);
     lVar6 = *(longlong *)(lVar10 + 8);
   }
   if (0 < *(int *)(lVar6 + 0x60)) {
@@ -1479,7 +1478,7 @@ LAB_142ecf601:
     do {
       if (*plVar7 == in_R9) {
         if ((int)phVar5 != -1) {
-          *(undefined4 *)param_1 = 0x80040200;
+          *(undefined4 *)world = 0x80040200;
           goto LAB_142ecf7d2;
         }
         break;
@@ -1497,11 +1496,11 @@ LAB_142ecf601:
     uVar8 = *(uint *)(lVar6 + 0x60);
   }
   lVar10 = *(longlong *)(lVar6 + 0x58);
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)world = 0;
   *(longlong *)(lVar10 + (longlong)(int)uVar8 * 8) = in_R9;
   *(int *)(lVar6 + 0x60) = *(int *)(lVar6 + 0x60) + 1;
 LAB_142ecf7d2:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)world;
 }
 
 
@@ -1511,7 +1510,7 @@ LAB_142ecf7d2:
 
 hkResult __thiscall
 hknpProcessContext::removeQueryListener
-          (hknpProcessContext *this,hknpWorld *param_1,QueryListener *param_2)
+          (hknpProcessContext *this,hknpWorld *world,QueryListener *listener)
 
 {
   int iVar1;
@@ -1533,7 +1532,7 @@ hknpProcessContext::removeQueryListener
     phVar4 = phVar9;
     phVar8 = phVar9;
     do {
-      if ((QueryListener *)*plVar3 == param_2) {
+      if ((QueryListener *)*plVar3 == listener) {
         uVar5 = ((uint)phVar8 ^ local_res8) & 0xf ^ local_res8;
         goto LAB_142ed0abd;
       }
@@ -1567,13 +1566,13 @@ LAB_142ed0abd:
               if (lVar2 == 0) {
                 phVar4 = phVar9;
               }
-              hknpWorldUtil::removeBroadPhaseDecorator((hknpWorld *)param_2,phVar4);
+              hknpWorldUtil::removeBroadPhaseDecorator((hknpWorld *)listener,phVar4);
               if (*(hkReferencedObject **)(lVar6 + 8) != (hkReferencedObject *)0x0) {
                 hkReferencedObject::removeReference(*(hkReferencedObject **)(lVar6 + 8));
               }
               *(undefined8 *)(lVar6 + 8) = 0;
             }
-            *(undefined4 *)param_1 = 0;
+            *(undefined4 *)world = 0;
             goto LAB_142ed0afe;
           }
           break;
@@ -1584,9 +1583,9 @@ LAB_142ed0abd:
       } while ((longlong)phVar4 < (longlong)iVar1);
     }
   }
-  *(undefined4 *)param_1 = 0x80040200;
+  *(undefined4 *)world = 0x80040200;
 LAB_142ed0afe:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)world;
 }
 
 

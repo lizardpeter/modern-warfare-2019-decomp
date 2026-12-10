@@ -46,10 +46,10 @@ void __cdecl Actor_EventListener_Init(void)
 // 1411BE200  Actor_EventListener_SetCount  (game/actor_event_listeners.cpp:83)
 // global g_listenerCount 14c8a1214 HighGlobal int (4)
 
-void __cdecl Actor_EventListener_SetCount(int param_1)
+void __cdecl Actor_EventListener_SetCount(int listenerCount)
 
 {
-  g_listenerCount = param_1;
+  g_listenerCount = listenerCount;
   return;
 }
 
@@ -67,10 +67,10 @@ int __cdecl Actor_EventListener_GetCount(void)
 // 1411BE210  Actor_EventListener_SetEventCount  (game/actor_event_listeners.cpp:95)
 // global g_listenerEventCount 14c8a1218 HighGlobal int (4)
 
-void __cdecl Actor_EventListener_SetEventCount(int param_1)
+void __cdecl Actor_EventListener_SetEventCount(int listenerEventCount)
 
 {
-  g_listenerEventCount = param_1;
+  g_listenerEventCount = listenerEventCount;
   return;
 }
 
@@ -94,23 +94,23 @@ int __cdecl Actor_EventListener_GetEventCount(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ai_event_t __cdecl Actor_FindEventFromString(scr_string_t param_1)
+ai_event_t __cdecl Actor_FindEventFromString(scr_string_t eventString)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
+  scrContext_t *scrContext;
+  char *error;
   
   iVar1 = 0;
   do {
     if ((g_AIEV_scrConst_table[iVar1] != (scr_string_t *)0x0) &&
-       (*g_AIEV_scrConst_table[iVar1] == param_1)) goto LAB_1411be292;
+       (*g_AIEV_scrConst_table[iVar1] == eventString)) goto LAB_1411be292;
     iVar1 = iVar1 + 1;
   } while (iVar1 < 0x1e);
-  psVar2 = ScriptContext_Server();
-  SL_ConvertToString(param_1);
-  pcVar3 = va("Unable to find AI event for [%s]");
-  Scr_Error(COM_ERR_2625,psVar2,pcVar3);
+  scrContext = ScriptContext_Server();
+  SL_ConvertToString(eventString);
+  error = va("Unable to find AI event for [%s]");
+  Scr_Error(COM_ERR_2625,scrContext,error);
   iVar1 = 0;
 LAB_1411be292:
   return (ai_event_t)iVar1;
@@ -120,7 +120,7 @@ LAB_1411be292:
 // 1411BC740  Actor_EventListener_Add  (game/actor_event_listeners.cpp:137)
 // global g_listenerCount 14c8a1214 HighGlobal int (4)
 
-void __cdecl Actor_EventListener_Add(int param_1,scr_string_t param_2)
+void __cdecl Actor_EventListener_Add(int entIndex,scr_string_t eventString)
 
 {
   uint *puVar1;
@@ -129,7 +129,7 @@ void __cdecl Actor_EventListener_Add(int param_1,scr_string_t param_2)
   int iVar4;
   AIEventListener *pAVar5;
   
-  aVar3 = Actor_FindEventFromString(param_2);
+  aVar3 = Actor_FindEventFromString(eventString);
   if (AI_EV_LAST_GLOBAL_EVENT < aVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",0xa9,
@@ -140,7 +140,7 @@ void __cdecl Actor_EventListener_Add(int param_1,scr_string_t param_2)
     if (0 < g_listenerCount) {
       pAVar5 = g_AIEVlisteners;
       do {
-        if ((uint)pAVar5->entIndex == param_1) {
+        if ((uint)pAVar5->entIndex == entIndex) {
           if (iVar4 != -1) goto LAB_1411bc7e7;
           break;
         }
@@ -148,7 +148,7 @@ void __cdecl Actor_EventListener_Add(int param_1,scr_string_t param_2)
         pAVar5 = pAVar5 + 1;
       } while (iVar4 < g_listenerCount);
     }
-    iVar4 = Actor_EventListener_AddListener(param_1);
+    iVar4 = Actor_EventListener_AddListener(entIndex);
     if (iVar4 != -1) {
 LAB_1411bc7e7:
       lVar2 = (longlong)iVar4 * 8 + 0x14c89a974;
@@ -175,19 +175,19 @@ LAB_1411bc7e7:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Actor_EventListener_AddListener(int param_1)
+int __cdecl Actor_EventListener_AddListener(int entIndex)
 
 {
   AIEventListener *pAVar1;
   int iVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
+  scrContext_t *scrContext;
+  char *error;
   
   iVar2 = g_listenerCount;
   if (0xf7 < g_listenerCount) {
-    psVar3 = ScriptContext_Server();
-    pcVar4 = va("Max listeners exceeded; entity id: %d\n");
-    Scr_Error(COM_ERR_2626,psVar3,pcVar4);
+    scrContext = ScriptContext_Server();
+    error = va("Max listeners exceeded; entity id: %d\n");
+    Scr_Error(COM_ERR_2626,scrContext,error);
     return -1;
   }
   if (0xf7 < (uint)g_listenerCount) {
@@ -203,9 +203,9 @@ int __cdecl Actor_EventListener_AddListener(int param_1)
   pAVar1->entIndex = 0;
   pAVar1->eventLast = 0;
   pAVar1->events = 0;
-  if ((-1 < param_1) && ((uint)param_1 < 0x10000)) {
+  if ((-1 < entIndex) && ((uint)entIndex < 0x10000)) {
     g_listenerCount = iVar2 + 1;
-    g_AIEVlisteners[iVar2].entIndex = (ushort)param_1;
+    g_AIEVlisteners[iVar2].entIndex = (ushort)entIndex;
     g_AIEVlisteners[iVar2].eventLast = -1;
     return iVar2;
   }
@@ -218,7 +218,7 @@ int __cdecl Actor_EventListener_AddListener(int param_1)
 // 1411BCA40  Actor_EventListener_Add_ByEnum  (game/actor_event_listeners.cpp:163)
 // global g_listenerCount 14c8a1214 HighGlobal int (4)
 
-void __cdecl Actor_EventListener_Add_ByEnum(int param_1,int param_2)
+void __cdecl Actor_EventListener_Add_ByEnum(int entIndex,int eventID)
 
 {
   uint *puVar1;
@@ -227,7 +227,7 @@ void __cdecl Actor_EventListener_Add_ByEnum(int param_1,int param_2)
   byte bVar4;
   AIEventListener *pAVar5;
   
-  bVar4 = (byte)param_2;
+  bVar4 = (byte)eventID;
   if (0x1d < bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",0xa9,
@@ -238,7 +238,7 @@ void __cdecl Actor_EventListener_Add_ByEnum(int param_1,int param_2)
     if (0 < g_listenerCount) {
       pAVar5 = g_AIEVlisteners;
       do {
-        if ((uint)pAVar5->entIndex == param_1) {
+        if ((uint)pAVar5->entIndex == entIndex) {
           if (iVar3 != -1) goto LAB_1411bcae7;
           break;
         }
@@ -246,7 +246,7 @@ void __cdecl Actor_EventListener_Add_ByEnum(int param_1,int param_2)
         pAVar5 = pAVar5 + 1;
       } while (iVar3 < g_listenerCount);
     }
-    iVar3 = Actor_EventListener_AddListener(param_1);
+    iVar3 = Actor_EventListener_AddListener(entIndex);
     if (iVar3 != -1) {
 LAB_1411bcae7:
       lVar2 = (longlong)iVar3 * 8 + 0x14c89a974;
@@ -255,7 +255,7 @@ LAB_1411bcae7:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      puVar1 = (uint *)(lVar2 + (ulonglong)((param_2 & 0xffU) >> 5) * 4);
+      puVar1 = (uint *)(lVar2 + (ulonglong)((eventID & 0xffU) >> 5) * 4);
       *puVar1 = *puVar1 | 1 << (bVar4 & 0x1f);
     }
   }
@@ -266,12 +266,12 @@ LAB_1411bcae7:
 // 1411BE2C0  RemoveSwapWithLast  (game/actor_event_listeners.cpp:189)
 // global g_listenerCount 14c8a1214 HighGlobal int (4)
 
-void __cdecl RemoveSwapWithLast(int param_1)
+void __cdecl RemoveSwapWithLast(int listenerIndex)
 
 {
   int iVar1;
   
-  if (0xf7 < (uint)param_1) {
+  if (0xf7 < (uint)listenerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,
@@ -280,15 +280,15 @@ void __cdecl RemoveSwapWithLast(int param_1)
   }
   iVar1 = g_listenerCount + -1;
   g_listenerCount = iVar1;
-  if (param_1 < iVar1) {
-    g_AIEVlisteners[param_1].entIndex = g_AIEVlisteners[iVar1].entIndex;
-    g_AIEVlisteners[param_1].events = g_AIEVlisteners[iVar1].events;
-    g_AIEVlisteners[param_1].eventLast = g_AIEVlisteners[iVar1].eventLast;
-    param_1 = iVar1;
+  if (listenerIndex < iVar1) {
+    g_AIEVlisteners[listenerIndex].entIndex = g_AIEVlisteners[iVar1].entIndex;
+    g_AIEVlisteners[listenerIndex].events = g_AIEVlisteners[iVar1].events;
+    g_AIEVlisteners[listenerIndex].eventLast = g_AIEVlisteners[iVar1].eventLast;
+    listenerIndex = iVar1;
   }
-  g_AIEVlisteners[param_1].entIndex = 0x7ff;
-  g_AIEVlisteners[param_1].eventLast = -1;
-  g_AIEVlisteners[param_1].events = 0;
+  g_AIEVlisteners[listenerIndex].entIndex = 0x7ff;
+  g_AIEVlisteners[listenerIndex].eventLast = -1;
+  g_AIEVlisteners[listenerIndex].events = 0;
   return;
 }
 
@@ -296,27 +296,27 @@ void __cdecl RemoveSwapWithLast(int param_1)
 // 1411BDF40  Actor_EventListener_Remove  (game/actor_event_listeners.cpp:214)
 // global g_listenerCount 14c8a1214 HighGlobal int (4)
 
-void __cdecl Actor_EventListener_Remove(int param_1,scr_string_t param_2)
+void __cdecl Actor_EventListener_Remove(int entIndex,scr_string_t eventString)
 
 {
   uint *puVar1;
   ai_event_t aVar2;
   AIEventListener *pAVar3;
-  int iVar4;
+  int listenerIndex;
   
-  aVar2 = Actor_FindEventFromString(param_2);
-  iVar4 = 0;
+  aVar2 = Actor_FindEventFromString(eventString);
+  listenerIndex = 0;
   if (0 < g_listenerCount) {
     pAVar3 = g_AIEVlisteners;
-    while ((uint)pAVar3->entIndex != param_1) {
-      iVar4 = iVar4 + 1;
+    while ((uint)pAVar3->entIndex != entIndex) {
+      listenerIndex = listenerIndex + 1;
       pAVar3 = pAVar3 + 1;
-      if (g_listenerCount <= iVar4) {
+      if (g_listenerCount <= listenerIndex) {
         return;
       }
     }
-    if (iVar4 != -1) {
-      puVar1 = &g_AIEVlisteners[iVar4].events;
+    if (listenerIndex != -1) {
+      puVar1 = &g_AIEVlisteners[listenerIndex].events;
       if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
@@ -325,7 +325,7 @@ void __cdecl Actor_EventListener_Remove(int param_1,scr_string_t param_2)
       puVar1[aVar2 >> 5] =
            puVar1[aVar2 >> 5] & ~(1 << (aVar2 & (AI_EV_NUM_EVENTS|AI_EV_FIRST_POINT_EVENT)));
       if (*puVar1 == 0) {
-        RemoveSwapWithLast(iVar4);
+        RemoveSwapWithLast(listenerIndex);
       }
     }
   }
@@ -336,34 +336,34 @@ void __cdecl Actor_EventListener_Remove(int param_1,scr_string_t param_2)
 // 1411BE0E0  Actor_EventListener_Remove_ByEnum  (game/actor_event_listeners.cpp:220)
 // global g_listenerCount 14c8a1214 HighGlobal int (4)
 
-void __cdecl Actor_EventListener_Remove_ByEnum(int param_1,int param_2)
+void __cdecl Actor_EventListener_Remove_ByEnum(int entIndex,int eventID)
 
 {
   uint *puVar1;
-  int iVar2;
-  AIEventListener *pAVar3;
+  int listenerIndex;
+  AIEventListener *pAVar2;
   
-  iVar2 = 0;
+  listenerIndex = 0;
   if (0 < g_listenerCount) {
-    pAVar3 = g_AIEVlisteners;
-    while ((uint)pAVar3->entIndex != param_1) {
-      iVar2 = iVar2 + 1;
-      pAVar3 = pAVar3 + 1;
-      if (g_listenerCount <= iVar2) {
+    pAVar2 = g_AIEVlisteners;
+    while ((uint)pAVar2->entIndex != entIndex) {
+      listenerIndex = listenerIndex + 1;
+      pAVar2 = pAVar2 + 1;
+      if (g_listenerCount <= listenerIndex) {
         return;
       }
     }
-    if (iVar2 != -1) {
-      puVar1 = &g_AIEVlisteners[iVar2].events;
+    if (listenerIndex != -1) {
+      puVar1 = &g_AIEVlisteners[listenerIndex].events;
       if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      puVar1[(byte)((byte)param_2 >> 5)] =
-           puVar1[(byte)((byte)param_2 >> 5)] & ~(1 << ((byte)param_2 & 0x1f));
+      puVar1[(byte)((byte)eventID >> 5)] =
+           puVar1[(byte)((byte)eventID >> 5)] & ~(1 << ((byte)eventID & 0x1f));
       if (*puVar1 == 0) {
-        RemoveSwapWithLast(iVar2);
+        RemoveSwapWithLast(listenerIndex);
         return;
       }
     }
@@ -375,7 +375,7 @@ void __cdecl Actor_EventListener_Remove_ByEnum(int param_1,int param_2)
 // 1411BE080  Actor_EventListener_RemoveEntity  (game/actor_event_listeners.cpp:249)
 // global g_listenerCount 14c8a1214 HighGlobal int (4)
 
-void __cdecl Actor_EventListener_RemoveEntity(int param_1)
+void __cdecl Actor_EventListener_RemoveEntity(int entIndex)
 
 {
   uint uVar1;
@@ -385,7 +385,7 @@ void __cdecl Actor_EventListener_RemoveEntity(int param_1)
   uVar1 = 0;
   if (0 < g_listenerCount) {
     pAVar2 = g_AIEVlisteners;
-    while ((uint)pAVar2->entIndex != param_1) {
+    while ((uint)pAVar2->entIndex != entIndex) {
       uVar1 = uVar1 + 1;
       pAVar2 = pAVar2 + 1;
       if (g_listenerCount <= (int)uVar1) {
@@ -438,7 +438,7 @@ void __cdecl Actor_EventListener_RemoveEntity(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Actor_EventListener_First(ai_event_t param_1,bitarray<224> *param_2)
+int __cdecl Actor_EventListener_First(ai_event_t eventType,bitarray<224> *teamFlags)
 
 {
   uint uVar1;
@@ -454,8 +454,8 @@ int __cdecl Actor_EventListener_First(ai_event_t param_1,bitarray<224> *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      if ((*(uint *)(lVar2 + (ulonglong)(param_1 >> 5) * 4) >>
-           (param_1 & (AI_EV_NUM_EVENTS|AI_EV_FIRST_POINT_EVENT)) & 1) != 0) {
+      if ((*(uint *)(lVar2 + (ulonglong)(eventType >> 5) * 4) >>
+           (eventType & (AI_EV_NUM_EVENTS|AI_EV_FIRST_POINT_EVENT)) & 1) != 0) {
         if (g_entities[*(ushort *)(lVar2 + -4)].sentient == (sentient_s *)0x0) {
           return iVar3;
         }
@@ -466,7 +466,7 @@ int __cdecl Actor_EventListener_First(ai_event_t param_1,bitarray<224> *param_2)
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((param_2->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+        if ((teamFlags->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
           return iVar3;
         }
       }
@@ -498,14 +498,14 @@ int __cdecl Actor_EventListener_First(ai_event_t param_1,bitarray<224> *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Actor_EventListener_Next(int param_1,ai_event_t param_2,bitarray<224> *param_3)
+int __cdecl Actor_EventListener_Next(int index,ai_event_t eventType,bitarray<224> *teamFlags)
 
 {
   uint uVar1;
   longlong lVar2;
   int iVar3;
   
-  iVar3 = param_1 + 1;
+  iVar3 = index + 1;
   if (iVar3 < g_listenerCount) {
     lVar2 = (longlong)iVar3 * 8 + 0x14c89a974;
     do {
@@ -514,8 +514,8 @@ int __cdecl Actor_EventListener_Next(int param_1,ai_event_t param_2,bitarray<224
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      if ((*(uint *)(lVar2 + (ulonglong)(param_2 >> 5) * 4) >>
-           (param_2 & (AI_EV_NUM_EVENTS|AI_EV_FIRST_POINT_EVENT)) & 1) != 0) {
+      if ((*(uint *)(lVar2 + (ulonglong)(eventType >> 5) * 4) >>
+           (eventType & (AI_EV_NUM_EVENTS|AI_EV_FIRST_POINT_EVENT)) & 1) != 0) {
         if (g_entities[*(ushort *)(lVar2 + -4)].sentient == (sentient_s *)0x0) {
           return iVar3;
         }
@@ -526,7 +526,7 @@ int __cdecl Actor_EventListener_Next(int param_1,ai_event_t param_2,bitarray<224
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((param_3->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+        if ((teamFlags->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
           return iVar3;
         }
       }
@@ -561,18 +561,18 @@ int __cdecl Actor_EventListener_Next(int param_1,ai_event_t param_2,bitarray<224
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl Actor_EventListener_GetEntity(int param_1)
+gentity_s * __cdecl Actor_EventListener_GetEntity(int index)
 
 {
   ushort uVar1;
   
-  if (0xf7 < (uint)param_1) {
+  if (0xf7 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",0x136
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( MAX_AI_EV_LISTENERS )"
                        ,"index doesn\'t index MAX_AI_EV_LISTENERS\n\t%i not in [0, %i)");
   }
-  if (0x7ff < g_AIEVlisteners[param_1].entIndex) {
+  if (0x7ff < g_AIEVlisteners[index].entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",0x137
                        ,ASSERT_TYPE_ASSERT,
@@ -580,7 +580,7 @@ gentity_s * __cdecl Actor_EventListener_GetEntity(int param_1)
                        "g_AIEVlisteners[index].entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = g_AIEVlisteners[param_1].entIndex;
+  uVar1 = g_AIEVlisteners[index].entIndex;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -605,7 +605,7 @@ gentity_s * __cdecl Actor_EventListener_GetEntity(int param_1)
                        ,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( g_AIEVlisteners[index].entIndex ))",
                        "%s");
   }
-  return g_entities + g_AIEVlisteners[param_1].entIndex;
+  return g_entities + g_AIEVlisteners[index].entIndex;
 }
 
 
@@ -642,7 +642,8 @@ gentity_s * __cdecl Actor_EventListener_GetEntity(int param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-Actor_EventListener_EventAdd(int param_1,gentity_s *param_2,scr_string_t param_3,vec3_t *param_4)
+Actor_EventListener_EventAdd
+          (int entIndex,gentity_s *originatorEnt,scr_string_t eventType,vec3_t *origin)
 
 {
   float fVar1;
@@ -658,37 +659,37 @@ Actor_EventListener_EventAdd(int param_1,gentity_s *param_2,scr_string_t param_3
   AIEventListener *pAVar11;
   short sVar12;
   longlong lVar13;
+  int index;
   int iVar14;
-  int iVar15;
-  short *psVar16;
+  short *psVar15;
   
-  iVar15 = 0;
   iVar14 = 0;
+  index = 0;
   if (0 < g_listenerCount) {
     pAVar11 = g_AIEVlisteners;
     do {
-      if ((uint)pAVar11->entIndex == param_1) {
-        if (iVar14 != -1) goto LAB_1411bcc0b;
+      if ((uint)pAVar11->entIndex == entIndex) {
+        if (index != -1) goto LAB_1411bcc0b;
         break;
       }
-      iVar14 = iVar14 + 1;
+      index = index + 1;
       pAVar11 = pAVar11 + 1;
-    } while (iVar14 < g_listenerCount);
+    } while (index < g_listenerCount);
   }
-  iVar14 = Actor_EventListener_AddListener(param_1);
-  if (iVar14 != -1) {
+  index = Actor_EventListener_AddListener(entIndex);
+  if (index != -1) {
 LAB_1411bcc0b:
-    pgVar10 = Actor_EventListener_GetEntity(iVar14);
+    pgVar10 = Actor_EventListener_GetEntity(index);
     if (pgVar10 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",
                          0x157,ASSERT_TYPE_ASSERT,"(listenerEnt)","%s");
     }
-    if (param_2 == (gentity_s *)0x0) {
+    if (originatorEnt == (gentity_s *)0x0) {
       uVar9 = 0x7ff;
     }
     else {
-      uVar9 = G_GetEntityIndex(param_2);
+      uVar9 = G_GetEntityIndex(originatorEnt);
       if ((short)uVar9 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -696,7 +697,7 @@ LAB_1411bcc0b:
       }
     }
     iVar8 = g_listenerEventCount;
-    for (uVar4 = g_AIEVlisteners[iVar14].eventLast; uVar4 != 0xffff;
+    for (uVar4 = g_AIEVlisteners[index].eventLast; uVar4 != 0xffff;
         uVar4 = g_AIEvents[(short)uVar4].eventLast) {
       if (0x4d7 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -707,23 +708,23 @@ LAB_1411bcc0b:
                            "eventWalk doesn\'t index ARRAY_COUNT( g_AIEvents )\n\t%i not in [0, %i)"
                           );
       }
-      if (g_AIEvents[(short)uVar4].type == param_3) {
+      if (g_AIEvents[(short)uVar4].type == eventType) {
         fVar1 = (pgVar10->r).currentOrigin.v[1];
         fVar2 = (pgVar10->r).currentOrigin.v[2];
         fVar3 = (pgVar10->r).currentOrigin.v[0];
-        fVar5 = param_4->v[1] - fVar1;
-        fVar6 = param_4->v[2] - fVar2;
+        fVar5 = origin->v[1] - fVar1;
+        fVar6 = origin->v[2] - fVar2;
         fVar7 = g_AIEvents[(short)uVar4].origin.v[0] - fVar3;
         fVar2 = g_AIEvents[(short)uVar4].origin.v[2] - fVar2;
-        fVar3 = param_4->v[0] - fVar3;
+        fVar3 = origin->v[0] - fVar3;
         fVar1 = g_AIEvents[(short)uVar4].origin.v[1] - fVar1;
         if (fVar1 * fVar1 + fVar7 * fVar7 + fVar2 * fVar2 <=
             fVar5 * fVar5 + fVar3 * fVar3 + fVar6 * fVar6) {
           return;
         }
-        g_AIEvents[(short)uVar4].origin.v[0] = param_4->v[0];
-        g_AIEvents[(short)uVar4].origin.v[1] = param_4->v[1];
-        g_AIEvents[(short)uVar4].origin.v[2] = param_4->v[2];
+        g_AIEvents[(short)uVar4].origin.v[0] = origin->v[0];
+        g_AIEvents[(short)uVar4].origin.v[1] = origin->v[1];
+        g_AIEvents[(short)uVar4].origin.v[2] = origin->v[2];
         g_AIEvents[(short)uVar4].entity = uVar9;
         return;
       }
@@ -731,36 +732,36 @@ LAB_1411bcc0b:
     lVar13 = (longlong)g_listenerEventCount;
     if (g_listenerEventCount < 0x4d8) {
       sVar12 = (short)g_listenerEventCount;
-      g_AIEvents[lVar13].type = param_3;
+      g_AIEvents[lVar13].type = eventType;
       g_AIEvents[lVar13].entity = uVar9;
-      g_AIEvents[lVar13].origin.v[0] = param_4->v[0];
-      g_AIEvents[lVar13].origin.v[1] = param_4->v[1];
-      g_AIEvents[lVar13].origin.v[2] = param_4->v[2];
-      g_AIEvents[lVar13].eventLast = g_AIEVlisteners[iVar14].eventLast;
+      g_AIEvents[lVar13].origin.v[0] = origin->v[0];
+      g_AIEvents[lVar13].origin.v[1] = origin->v[1];
+      g_AIEvents[lVar13].origin.v[2] = origin->v[2];
+      g_AIEvents[lVar13].eventLast = g_AIEVlisteners[index].eventLast;
       if (0xffff < iVar8 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       g_listenerEventCount = iVar8 + 1;
-      g_AIEVlisteners[iVar14].eventLast = sVar12;
+      g_AIEVlisteners[index].eventLast = sVar12;
     }
     else if (lastTime != level.time) {
-      SL_ConvertToString(param_3);
+      SL_ConvertToString(eventType);
       Com_PrintError(0x12,"AI Listener events exceeded ( MAX_AI_EV_EVENTS ) < %s >.\n");
       if (0 < g_listenerCount) {
-        psVar16 = &g_AIEVlisteners[0].eventLast;
+        psVar15 = &g_AIEVlisteners[0].eventLast;
         do {
-          if (*psVar16 != -1) {
+          if (*psVar15 != -1) {
             Com_Printf(0x12,"   AI Listener < %3d >:\n");
-            for (sVar12 = *psVar16; sVar12 != -1; sVar12 = g_AIEvents[sVar12].eventLast) {
+            for (sVar12 = *psVar15; sVar12 != -1; sVar12 = g_AIEvents[sVar12].eventLast) {
               SL_ConvertToString(g_AIEvents[sVar12].type);
               Com_Printf(0x12,"                     : %s ( ent: %d )\n");
             }
           }
-          iVar15 = iVar15 + 1;
-          psVar16 = psVar16 + 4;
-        } while (iVar15 < g_listenerCount);
+          iVar14 = iVar14 + 1;
+          psVar15 = psVar15 + 4;
+        } while (iVar14 < g_listenerCount);
       }
       lastTime = level.time;
     }
@@ -789,7 +790,7 @@ LAB_1411bcc0b:
 
 void __cdecl
 Actor_EventListener_NotifyToListener
-          (gentity_s *param_1,gentity_s *param_2,ai_event_t param_3,vec3_t *param_4)
+          (gentity_s *listener,gentity_s *originatorEnt,ai_event_t eventType,vec3_t *origin)
 
 {
   bool bVar1;
@@ -797,23 +798,23 @@ Actor_EventListener_NotifyToListener
   int iVar3;
   AIEventListener *pAVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (listener == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",0x1b5
                        ,ASSERT_TYPE_ASSERT,"(listener)","%s");
   }
-  sVar2 = G_GetEntityIndex(param_1);
+  sVar2 = G_GetEntityIndex(listener);
   iVar3 = G_IsEntityInUse((int)sVar2);
   if (iVar3 == 0) {
     return;
   }
   bVar1 = Com_GameMode_SupportsFeature(BOTS);
   if (bVar1) {
-    if (g_AIEV_scrConst_table[param_3] == (scr_string_t *)0x0) {
+    if (g_AIEV_scrConst_table[eventType] == (scr_string_t *)0x0) {
       return;
     }
   }
-  else if (g_AIEV_scrConst_table[param_3] == (scr_string_t *)0x0) {
+  else if (g_AIEV_scrConst_table[eventType] == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp",0x1c1
                        ,ASSERT_TYPE_ASSERT,"(g_AIEV_scrConst_table[eventType])","%s");
@@ -822,10 +823,11 @@ Actor_EventListener_NotifyToListener
   if (0 < g_listenerCount) {
     pAVar4 = g_AIEVlisteners;
     do {
-      if ((uint)pAVar4->entIndex == (int)(param_1->s).number) {
+      if ((uint)pAVar4->entIndex == (int)(listener->s).number) {
         if (iVar3 != -1) {
           Actor_EventListener_EventAdd
-                    ((int)(param_1->s).number,param_2,*g_AIEV_scrConst_table[param_3],param_4);
+                    ((int)(listener->s).number,originatorEnt,*g_AIEV_scrConst_table[eventType],
+                     origin);
           return;
         }
         break;
@@ -881,21 +883,21 @@ void __cdecl Actor_EventListener_NotifyExecute(void)
   ushort uVar1;
   int iVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
-  uint uVar6;
+  scrContext_t *scrContext;
+  gentity_s *ent;
+  uint uVar4;
   int local_res8;
   short *local_res18;
   
   iVar2 = g_listenerEventCount;
-  psVar4 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   local_res8 = 0;
   if (0 < g_listenerCount) {
     local_res18 = &g_AIEVlisteners[0].eventLast;
     do {
-      uVar6 = (uint)*local_res18;
+      uVar4 = (uint)*local_res18;
       *local_res18 = -1;
-      if (uVar6 != 0xffffffff) {
+      if (uVar4 != 0xffffffff) {
         uVar1 = ((AIEventListener *)(local_res18 + -1))->entIndex;
         if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -916,10 +918,10 @@ void __cdecl Actor_EventListener_NotifyExecute(void)
                              ,"%s");
         }
         if (g_entityIsInUse[uVar1] != '\0') {
-          Scr_MakeArray(psVar4);
-          pgVar5 = Actor_EventListener_GetEntity(local_res8);
+          Scr_MakeArray(scrContext);
+          ent = Actor_EventListener_GetEntity(local_res8);
           do {
-            if (0x4d7 < uVar6) {
+            if (0x4d7 < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp"
                                  ,0x1f9,ASSERT_TYPE_ASSERT,
@@ -928,7 +930,7 @@ void __cdecl Actor_EventListener_NotifyExecute(void)
                                  "eventIndex doesn\'t index ARRAY_COUNT( g_AIEvents )\n\t%i not in [0, %i)"
                                 );
             }
-            if ((uint)g_listenerEventCount <= uVar6) {
+            if ((uint)g_listenerEventCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_event_listeners.cpp"
                                  ,0x1fa,ASSERT_TYPE_ASSERT,
@@ -936,11 +938,11 @@ void __cdecl Actor_EventListener_NotifyExecute(void)
                                  "eventIndex doesn\'t index g_listenerEventCount\n\t%i not in [0, %i)"
                                 );
             }
-            Scr_MakeStruct(psVar4);
-            Scr_AddVector(psVar4,g_AIEvents[(int)uVar6].origin.v);
+            Scr_MakeStruct(scrContext);
+            Scr_AddVector(scrContext,g_AIEvents[(int)uVar4].origin.v);
             uVar3 = SL_GetCanonicalString("origin");
-            Scr_AddStructField(psVar4,uVar3);
-            uVar1 = g_AIEvents[(int)uVar6].entity;
+            Scr_AddStructField(scrContext,uVar3);
+            uVar1 = g_AIEvents[(int)uVar4].entity;
             if (uVar1 != 0x7ff) {
               if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -962,18 +964,18 @@ void __cdecl Actor_EventListener_NotifyExecute(void)
                                    ,"%s");
               }
               if (g_entityIsInUse[uVar1] != '\0') {
-                GScr_AddEntity(g_entities + g_AIEvents[(int)uVar6].entity);
+                GScr_AddEntity(g_entities + g_AIEvents[(int)uVar4].entity);
                 uVar3 = SL_GetCanonicalString("entity");
-                Scr_AddStructField(psVar4,uVar3);
+                Scr_AddStructField(scrContext,uVar3);
               }
             }
-            Scr_AddConstString(psVar4,g_AIEvents[(int)uVar6].type);
+            Scr_AddConstString(scrContext,g_AIEvents[(int)uVar4].type);
             uVar3 = SL_GetCanonicalString("type");
-            Scr_AddStructField(psVar4,uVar3);
-            Scr_AddArray(psVar4);
-            uVar6 = (uint)g_AIEvents[(int)uVar6].eventLast;
-          } while (uVar6 != 0xffffffff);
-          GScr_Notify(pgVar5,scr_const.ai_events,1);
+            Scr_AddStructField(scrContext,uVar3);
+            Scr_AddArray(scrContext);
+            uVar4 = (uint)g_AIEvents[(int)uVar4].eventLast;
+          } while (uVar4 != 0xffffffff);
+          GScr_Notify(ent,scr_const.ai_events,1);
         }
       }
       local_res8 = local_res8 + 1;

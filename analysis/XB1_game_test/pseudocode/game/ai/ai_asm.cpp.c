@@ -210,7 +210,7 @@ Ai_Asm::GetAssetMap(Ai_Asm *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __thiscall Ai_Asm::ShouldProcessNotetracks(Ai_Asm *this,int param_1)
+bool __thiscall Ai_Asm::ShouldProcessNotetracks(Ai_Asm *this,int entNum)
 
 {
   ASM_Instance *pAVar1;
@@ -220,7 +220,7 @@ bool __thiscall Ai_Asm::ShouldProcessNotetracks(Ai_Asm *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
   }
-  pAVar1 = GetInstanceIfExists(ms_instance,(ASM_Context *)0x0,param_1);
+  pAVar1 = GetInstanceIfExists(ms_instance,(ASM_Context *)0x0,entNum);
   if ((pAVar1 != (ASM_Instance *)0x0) &&
      (pAVar1->m_pASM->m_States[pAVar1->m_CurState].m_PlayAnim.m_bBuiltin != false)) {
     return true;
@@ -258,18 +258,18 @@ bool __thiscall Ai_Asm::ShouldProcessNotetracks(Ai_Asm *this,int param_1)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::ProcessNotetrack(Ai_Asm *this,int param_1,scr_string_t param_2,scr_string_t param_3)
+Ai_Asm::ProcessNotetrack(Ai_Asm *this,int entNum,scr_string_t notifyName,scr_string_t notetrackName)
 
 {
   bool bVar1;
   ASM_Instance *pAVar2;
   ASM_State *pAVar3;
   int iVar4;
-  ASM_Instance *pAVar5;
-  ASM_Instance **ppAVar6;
+  ASM_Instance *pInst;
+  ASM_Instance **ppAVar5;
   AIWrapper local_88;
   
-  pAVar2 = AI_ASM_GetInstance(param_1);
+  pAVar2 = AI_ASM_GetInstance(entNum);
   if ((uint)pAVar2->m_pASM->m_NumStates <= (uint)pAVar2->m_CurState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x69,
@@ -280,13 +280,13 @@ Ai_Asm::ProcessNotetrack(Ai_Asm *this,int param_1,scr_string_t param_2,scr_strin
   }
   iVar4 = 0;
   pAVar3 = pAVar2->m_pASM->m_States + pAVar2->m_CurState;
-  pAVar5 = pAVar2;
-  if (pAVar3->m_Name != param_2) {
-    ppAVar6 = pAVar2->m_Subtrees;
+  pInst = pAVar2;
+  if (pAVar3->m_Name != notifyName) {
+    ppAVar5 = pAVar2->m_Subtrees;
     do {
       if (pAVar2->m_NumSubtrees <= iVar4) break;
-      pAVar5 = *ppAVar6;
-      if ((uint)pAVar5->m_pASM->m_NumStates <= (uint)pAVar5->m_CurState) {
+      pInst = *ppAVar5;
+      if ((uint)pInst->m_pASM->m_NumStates <= (uint)pInst->m_CurState) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x71,
                            ASSERT_TYPE_ASSERT,
@@ -296,29 +296,29 @@ Ai_Asm::ProcessNotetrack(Ai_Asm *this,int param_1,scr_string_t param_2,scr_strin
                           );
       }
       iVar4 = iVar4 + 1;
-      ppAVar6 = ppAVar6 + 1;
-      pAVar3 = pAVar5->m_pASM->m_States + pAVar5->m_CurState;
-    } while (pAVar3->m_Name != param_2);
-    if (pAVar3->m_Name != param_2) {
+      ppAVar5 = ppAVar5 + 1;
+      pAVar3 = pInst->m_pASM->m_States + pInst->m_CurState;
+    } while (pAVar3->m_Name != notifyName);
+    if (pAVar3->m_Name != notifyName) {
       pAVar3 = pAVar2->m_pASM->m_States + pAVar2->m_CurState;
-      pAVar5 = pAVar2;
+      pInst = pAVar2;
     }
   }
-  AI_ASM_FireEvent(pAVar5,param_3,(VariableValue *)0x0);
+  AI_ASM_FireEvent(pInst,notetrackName,(VariableValue *)0x0);
   bVar1 = true;
-  if (((pAVar3->m_PlayAnimNoteHandler).m_bBuiltin != false) && (pAVar3->m_Name == param_2)) {
+  if (((pAVar3->m_PlayAnimNoteHandler).m_bBuiltin != false) && (pAVar3->m_Name == notifyName)) {
     bVar1 = (*s_ASMBuiltinFuncs[(pAVar3->m_PlayAnimNoteHandler).m_FuncID].m_Func)
-                      (param_1,pAVar5->m_pASM->m_Name,param_3,
+                      (entNum,pInst->m_pASM->m_Name,notetrackName,
                        (pAVar3->m_PlayAnimNoteHandler).m_NumParams,
                        (pAVar3->m_PlayAnimNoteHandler).m_Params,(void *)0x0);
     bVar1 = !bVar1;
   }
-  AIWrapper::AIWrapper(&local_88,g_entities + param_1);
+  AIWrapper::AIWrapper(&local_88,g_entities + entNum);
   if (local_88.m_pAI != (AIScriptedInterface *)0x0) {
-    AIScriptedInterface::HandleNotetrack(local_88.m_pAI,param_3);
+    AIScriptedInterface::HandleNotetrack(local_88.m_pAI,notetrackName);
   }
   if (bVar1) {
-    RunNoteHandler(this,pAVar5->m_pASM->m_Name,param_1,param_2,param_2);
+    RunNoteHandler(this,pInst->m_pASM->m_Name,entNum,notifyName,notifyName);
   }
   return;
 }
@@ -352,47 +352,47 @@ Ai_Asm::ProcessNotetrack(Ai_Asm *this,int param_1,scr_string_t param_2,scr_strin
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall Ai_Asm::EnterStateFunc(Ai_Asm *this,ASM_Instance *param_1,ASM_State *param_2)
+void __thiscall Ai_Asm::EnterStateFunc(Ai_Asm *this,ASM_Instance *pInst,ASM_State *pState)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  ASM *pAVar3;
-  scr_string_t sVar4;
-  longlong lVar5;
-  gentity_s *pgVar6;
+  scr_string_t animMode;
+  int iVar1;
+  ASM *pAVar2;
+  scr_string_t sVar3;
+  longlong lVar4;
+  gentity_s *ent;
   AIWrapper local_68;
   
-  pAVar3 = param_1->m_pASM;
-  if (pAVar3 == (ASM *)0x0) {
+  pAVar2 = pInst->m_pASM;
+  if (pAVar2 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  if (pAVar3->m_Mode != ASM_MODE_AI) {
+  if (pAVar2->m_Mode != ASM_MODE_AI) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"( pASM->m_Mode == ASM_MODE_AI )","%s");
   }
-  if (param_1->m_bPrimary != false) {
-    if (param_2->m_Stance != 0) {
-      sVar4 = SL_FindString(g_ASMStanceNames[param_2->m_Stance]);
-      RunSetPose(this,pAVar3->m_Name,param_1->m_EntNum,sVar4);
+  if (pInst->m_bPrimary != false) {
+    if (pState->m_Stance != 0) {
+      sVar3 = SL_FindString(g_ASMStanceNames[pState->m_Stance]);
+      RunSetPose(this,pAVar2->m_Name,pInst->m_EntNum,sVar3);
     }
-    sVar4 = ((param_2->u).m_AIState)->m_OrientMode;
-    pgVar6 = g_entities + param_1->m_EntNum;
-    sVar1 = ((param_2->u).m_AIState)->m_AnimMode;
-    if (sVar4 != 0) {
-      RunSetOrientMode(this,pAVar3->m_Name,param_1->m_EntNum,sVar4);
+    sVar3 = ((pState->u).m_AIState)->m_OrientMode;
+    ent = g_entities + pInst->m_EntNum;
+    animMode = ((pState->u).m_AIState)->m_AnimMode;
+    if (sVar3 != 0) {
+      RunSetOrientMode(this,pAVar2->m_Name,pInst->m_EntNum,sVar3);
     }
-    if (sVar1 != 0) {
-      RunSetAnimMode(this,pAVar3->m_Name,param_1->m_EntNum,sVar1);
+    if (animMode != 0) {
+      RunSetAnimMode(this,pAVar2->m_Name,pInst->m_EntNum,animMode);
     }
-    AIWrapper::AIWrapper(&local_68,pgVar6);
+    AIWrapper::AIWrapper(&local_68,ent);
     if (local_68.m_pAI != (AIScriptedInterface *)0x0) {
-      iVar2 = param_2->m_PainState;
-      lVar5 = (**(code **)(local_68.m_pAI)->_padding_)();
-      *(bool *)(lVar5 + 0x739) = iVar2 != -1;
+      iVar1 = pState->m_PainState;
+      lVar4 = (**(code **)(local_68.m_pAI)->_padding_)();
+      *(bool *)(lVar4 + 0x739) = iVar1 != -1;
     }
   }
   return;
@@ -430,47 +430,47 @@ void __thiscall Ai_Asm::EnterStateFunc(Ai_Asm *this,ASM_Instance *param_1,ASM_St
 
 void __thiscall
 Ai_Asm::TerminateFunc
-          (Ai_Asm *this,ASM_State *param_1,ASM_Context *param_2,ASM *param_3,ASM_Instance *param_4,
-          bool param_5)
+          (Ai_Asm *this,ASM_State *pState,ASM_Context *context,ASM *pASM,ASM_Instance *pInst,
+          bool forceTerminateFunc)
 
 {
   ASM_Function *pAVar1;
-  scr_string_t *psVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  code *pcVar5;
-  int iVar6;
-  int iVar7;
-  uint uVar8;
-  ASM *pAVar9;
-  scrContext_t *psVar10;
-  longlong lVar11;
-  ASM_Instance *pAVar12;
-  char *pcVar13;
-  gentity_s *pgVar14;
+  scr_string_t *to;
+  scr_string_t value;
+  scr_string_t asmName;
+  code *pcVar2;
+  int handle;
+  int iVar3;
+  uint uVar4;
+  ASM *pASM_00;
+  scrContext_t *scrContext;
+  longlong lVar5;
+  ASM_Instance *pAVar6;
+  char *pcVar7;
+  gentity_s *ent;
   AIWrapper local_78;
   
-  if (param_1 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_3 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if (param_4 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar1 = &param_1->m_TerminateFunc;
+  pAVar1 = &pState->m_TerminateFunc;
   if (pAVar1->m_FuncID != -1) {
-    sVar3 = param_1->m_Name;
-    uVar8 = param_4->m_EntNum;
-    sVar4 = param_3->m_Name;
-    if (0x7ff < uVar8) {
+    value = pState->m_Name;
+    uVar4 = pInst->m_EntNum;
+    asmName = pASM->m_Name;
+    if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x177,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
@@ -481,22 +481,22 @@ Ai_Asm::TerminateFunc
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x178,
                          ASSERT_TYPE_ASSERT,"( pFunc )","%s");
     }
-    if ((param_1->m_TerminateFunc).m_bBuiltin == false) {
+    if ((pState->m_TerminateFunc).m_bBuiltin == false) {
       if (pAVar1->m_FuncID == -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x181,
                            ASSERT_TYPE_ASSERT,"( pFunc->m_FuncID != cINVALID_ASM_FUNC_ID )","%s");
       }
-      pAVar9 = Common_Asm::GetASM((Common_Asm *)this,sVar4);
-      iVar6 = GetFunction(pAVar9,pAVar1->m_FuncID);
-      pgVar14 = g_entities + (int)uVar8;
-      psVar10 = ScriptContext_Server();
-      iVar7 = PushParamsToScript(psVar10,(param_1->m_TerminateFunc).m_NumParams,
-                                 (param_1->m_TerminateFunc).m_Params);
-      Scr_AddConstString(psVar10,sVar3);
-      Scr_AddConstString(psVar10,sVar4);
-      uVar8 = GScr_ExecEntThread(pgVar14,iVar6,iVar7 + 2);
-      Scr_FreeThread(psVar10,uVar8);
+      pASM_00 = Common_Asm::GetASM((Common_Asm *)this,asmName);
+      handle = GetFunction(pASM_00,pAVar1->m_FuncID);
+      ent = g_entities + (int)uVar4;
+      scrContext = ScriptContext_Server();
+      iVar3 = PushParamsToScript(scrContext,(pState->m_TerminateFunc).m_NumParams,
+                                 (pState->m_TerminateFunc).m_Params);
+      Scr_AddConstString(scrContext,value);
+      Scr_AddConstString(scrContext,asmName);
+      uVar4 = GScr_ExecEntThread(ent,handle,iVar3 + 2);
+      Scr_FreeThread(scrContext,uVar4);
     }
     else {
       if (0x61 < (uint)pAVar1->m_FuncID) {
@@ -509,21 +509,21 @@ Ai_Asm::TerminateFunc
                           );
       }
       (*s_ASMBuiltinFuncs[pAVar1->m_FuncID].m_Func)
-                (uVar8,sVar4,sVar3,(param_1->m_TerminateFunc).m_NumParams,
-                 (param_1->m_TerminateFunc).m_Params,(void *)0x0);
+                (uVar4,asmName,value,(pState->m_TerminateFunc).m_NumParams,
+                 (pState->m_TerminateFunc).m_Params,(void *)0x0);
     }
   }
-  if ((uint)param_4->m_EntNum < 0x800) {
-    AIWrapper::AIWrapper(&local_78,g_entities + param_4->m_EntNum);
+  if ((uint)pInst->m_EntNum < 0x800) {
+    AIWrapper::AIWrapper(&local_78,g_entities + pInst->m_EntNum);
     if (local_78.m_pAI != (AIScriptedInterface *)0x0) {
-      lVar11 = (**(code **)(local_78.m_pAI)->_padding_)(local_78.m_pAI);
-      psVar2 = (scr_string_t *)(lVar11 + 0xd8c);
-      if ((*psVar2 != 0) && (pAVar12 = AI_ASM_GetInstance(param_4->m_EntNum), param_4 == pAVar12)) {
-        pcVar5 = *(code **)((local_78.m_pAI)->_padding_ + 0x2b0);
-        pcVar13 = SL_ConvertToString(*psVar2);
-        (*pcVar5)(local_78.m_pAI,pcVar13);
-        RunSetArchetype(this,param_4->m_pASM->m_Name,param_4->m_EntNum,*psVar2);
-        Scr_SetString(psVar2,0);
+      lVar5 = (**(code **)(local_78.m_pAI)->_padding_)(local_78.m_pAI);
+      to = (scr_string_t *)(lVar5 + 0xd8c);
+      if ((*to != 0) && (pAVar6 = AI_ASM_GetInstance(pInst->m_EntNum), pInst == pAVar6)) {
+        pcVar2 = *(code **)((local_78.m_pAI)->_padding_ + 0x2b0);
+        pcVar7 = SL_ConvertToString(*to);
+        (*pcVar2)(local_78.m_pAI,pcVar7);
+        RunSetArchetype(this,pInst->m_pASM->m_Name,pInst->m_EntNum,*to);
+        Scr_SetString(to,0);
       }
     }
     return;
@@ -545,7 +545,7 @@ Ai_Asm::TerminateFunc
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __cdecl AI_ASM_GetInstance(int param_1)
+ASM_Instance * __cdecl AI_ASM_GetInstance(int entNum)
 
 {
   ASM_Instance *pAVar1;
@@ -555,7 +555,7 @@ ASM_Instance * __cdecl AI_ASM_GetInstance(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
   }
-  pAVar1 = Ai_Asm::GetInstance(Ai_Asm::ms_instance,(ASM_Context *)0x0,param_1);
+  pAVar1 = Ai_Asm::GetInstance(Ai_Asm::ms_instance,(ASM_Context *)0x0,entNum);
   return pAVar1;
 }
 
@@ -571,22 +571,22 @@ ASM_Instance * __cdecl AI_ASM_GetInstance(int param_1)
 
 void __thiscall
 Ai_Asm::ProcessFlags
-          (Ai_Asm *this,ASM_Instance *param_1,ASM_State *param_2,ASM_State *param_3,
-          ASM_Transition *param_4)
+          (Ai_Asm *this,ASM_Instance *pInst,ASM_State *pState,ASM_State *pPrevState,
+          ASM_Transition *pTransition)
 
 {
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"( pInst )","%s");
   }
-  if (param_2 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"( pState )","%s");
   }
-  if ((param_2->m_Flags & 1) != 0) {
-    RunStartAim(this,param_1->m_pASM->m_Name,param_1->m_EntNum,param_2->m_Name,param_3->m_Name);
+  if ((pState->m_Flags & 1) != 0) {
+    RunStartAim(this,pInst->m_pASM->m_Name,pInst->m_EntNum,pState->m_Name,pPrevState->m_Name);
   }
   return;
 }
@@ -601,58 +601,58 @@ Ai_Asm::ProcessFlags
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __thiscall Ai_Asm::GetEventParamTableID(Ai_Asm *this,ASM_Instance *param_1)
+uint __thiscall Ai_Asm::GetEventParamTableID(Ai_Asm *this,ASM_Instance *pInst)
 
 {
-  scrContext_t *psVar1;
-  VariableType VVar2;
-  uint uVar3;
-  uint uVar4;
-  VariableUnion VVar5;
+  scrContext_t *scrContext;
+  VariableType VVar1;
+  uint uVar2;
+  uint name;
+  VariableUnion u;
   VariableUnion local_18;
   byte local_10;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  uVar3 = param_1->m_EventParamTableID;
-  if (uVar3 == 0) {
-    uVar3 = AI_GetBlackboardID(param_1->m_EntNum);
-    if (uVar3 == 0) {
+  uVar2 = pInst->m_EventParamTableID;
+  if (uVar2 == 0) {
+    uVar2 = AI_GetBlackboardID(pInst->m_EntNum);
+    if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xea,
                          ASSERT_TYPE_ASSERT,"(blackboardID != NULL_OBJECT_VARIABLE_ID)","%s");
     }
-    if (param_1->m_pScrContext == (scrContext_t *)0x0) {
+    if (pInst->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xec,
                          ASSERT_TYPE_ASSERT,"( pInst->m_pScrContext )","%s");
     }
-    psVar1 = param_1->m_pScrContext;
-    uVar4 = SL_GetCanonicalString("asm_events");
-    Scr_FindVariableField_Out(psVar1,uVar3,uVar4,(VariableValue *)&local_18);
+    scrContext = pInst->m_pScrContext;
+    name = SL_GetCanonicalString("asm_events");
+    Scr_FindVariableField_Out(scrContext,uVar2,name,(VariableValue *)&local_18);
     if (local_10 == 1) {
-      VVar2 = GetObjectType(psVar1,local_18.uintValue);
-      if (VVar2 != VAR_ARRAY) {
+      VVar1 = GetObjectType(scrContext,local_18.uintValue);
+      if (VVar1 != VAR_ARRAY) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xf3,
                            ASSERT_TYPE_ASSERT,
                            "( GetObjectType( scrContext, val.u.pointerValue ) == VAR_ARRAY )","%s");
       }
-      VVar5.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar5.uintValue = local_18.intValue;
-      param_1->m_EventParamTableID = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
+      pInst->m_EventParamTableID = local_18.intValue;
     }
     else {
-      VVar5.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar5.uintValue = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
     }
-    RemoveRefToValue(psVar1,(uint)local_10,VVar5);
-    uVar3 = param_1->m_EventParamTableID;
+    RemoveRefToValue(scrContext,(uint)local_10,u);
+    uVar2 = pInst->m_EventParamTableID;
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -665,58 +665,58 @@ uint __thiscall Ai_Asm::GetEventParamTableID(Ai_Asm *this,ASM_Instance *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __thiscall Ai_Asm::GetEphemeralEventParamTableID(Ai_Asm *this,ASM_Instance *param_1)
+uint __thiscall Ai_Asm::GetEphemeralEventParamTableID(Ai_Asm *this,ASM_Instance *pInst)
 
 {
-  scrContext_t *psVar1;
-  VariableType VVar2;
-  uint uVar3;
-  uint uVar4;
-  VariableUnion VVar5;
+  scrContext_t *scrContext;
+  VariableType VVar1;
+  uint uVar2;
+  uint name;
+  VariableUnion u;
   VariableUnion local_18;
   byte local_10;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  uVar3 = param_1->m_EphemeralEventParamTableID;
-  if (uVar3 == 0) {
-    uVar3 = AI_GetBlackboardID(param_1->m_EntNum);
-    if (uVar3 == 0) {
+  uVar2 = pInst->m_EphemeralEventParamTableID;
+  if (uVar2 == 0) {
+    uVar2 = AI_GetBlackboardID(pInst->m_EntNum);
+    if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x103,
                          ASSERT_TYPE_ASSERT,"(blackboardID != 0)","%s");
     }
-    if (param_1->m_pScrContext == (scrContext_t *)0x0) {
+    if (pInst->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x105,
                          ASSERT_TYPE_ASSERT,"( pInst->m_pScrContext )","%s");
     }
-    psVar1 = param_1->m_pScrContext;
-    uVar4 = SL_GetCanonicalString("asm_ephemeral_events");
-    Scr_FindVariableField_Out(psVar1,uVar3,uVar4,(VariableValue *)&local_18);
+    scrContext = pInst->m_pScrContext;
+    name = SL_GetCanonicalString("asm_ephemeral_events");
+    Scr_FindVariableField_Out(scrContext,uVar2,name,(VariableValue *)&local_18);
     if (local_10 == 1) {
-      VVar2 = GetObjectType(psVar1,local_18.uintValue);
-      if (VVar2 != VAR_ARRAY) {
+      VVar1 = GetObjectType(scrContext,local_18.uintValue);
+      if (VVar1 != VAR_ARRAY) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x10c,
                            ASSERT_TYPE_ASSERT,
                            "( GetObjectType( scrContext, val.u.pointerValue ) == VAR_ARRAY )","%s");
       }
-      VVar5.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar5.uintValue = local_18.intValue;
-      param_1->m_EphemeralEventParamTableID = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
+      pInst->m_EphemeralEventParamTableID = local_18.intValue;
     }
     else {
-      VVar5.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar5.uintValue = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
     }
-    RemoveRefToValue(psVar1,(uint)local_10,VVar5);
-    uVar3 = param_1->m_EphemeralEventParamTableID;
+    RemoveRefToValue(scrContext,(uint)local_10,u);
+    uVar2 = pInst->m_EphemeralEventParamTableID;
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -745,35 +745,35 @@ Ai_Asm * __cdecl Ai_Asm::Singleton(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-Ai_Asm::PushParamsToScript(scrContext_t *param_1,int param_2,ASM_Function_Param *param_3)
+Ai_Asm::PushParamsToScript(scrContext_t *scrContext,int numParams,ASM_Function_Param *pParams)
 
 {
   ASM_Function_Param_Type AVar1;
   longlong lVar2;
   
-  if (param_2 == 0) {
+  if (numParams == 0) {
     return 0;
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GetParams");
-  if (param_3 != (ASM_Function_Param *)0x0) {
-    if (1 < param_2) {
-      Scr_MakeArray(param_1);
+  if (pParams != (ASM_Function_Param *)0x0) {
+    if (1 < numParams) {
+      Scr_MakeArray(scrContext);
     }
-    if (0 < param_2) {
+    if (0 < numParams) {
       lVar2 = 0;
       do {
-        AVar1 = param_3[lVar2].m_Type;
+        AVar1 = pParams[lVar2].m_Type;
         if (AVar1 == ParamType_Undefined) {
-          Scr_AddUndefined(param_1);
+          Scr_AddUndefined(scrContext);
         }
         else if (AVar1 == ParamType_Bool) {
-          Scr_AddBool(param_1,(uint)param_3[lVar2].u.m_Bool);
+          Scr_AddBool(scrContext,(uint)pParams[lVar2].u.m_Bool);
         }
         else if (AVar1 == ParamType_String) {
-          Scr_AddConstString(param_1,param_3[lVar2].u.m_String);
+          Scr_AddConstString(scrContext,pParams[lVar2].u.m_String);
         }
         else if (AVar1 == ParamType_Int) {
-          Scr_AddInt(param_1,param_3[lVar2].u.m_Int);
+          Scr_AddInt(scrContext,pParams[lVar2].u.m_Int);
         }
         else {
           if (AVar1 != ParamType_Float) {
@@ -781,13 +781,13 @@ Ai_Asm::PushParamsToScript(scrContext_t *param_1,int param_2,ASM_Function_Param 
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x147,
                                ASSERT_TYPE_ASSERT,"","unsupported param type %d");
           }
-          Scr_AddFloat(param_1,param_3[lVar2].u.m_Float);
+          Scr_AddFloat(scrContext,pParams[lVar2].u.m_Float);
         }
-        if (1 < param_2) {
-          Scr_AddArray(param_1);
+        if (1 < numParams) {
+          Scr_AddArray(scrContext);
         }
         lVar2 = lVar2 + 1;
-      } while (lVar2 < param_2);
+      } while (lVar2 < numParams);
     }
     Sys_ProfEndNamedEvent();
     return 1;
@@ -823,25 +823,25 @@ Ai_Asm::PushParamsToScript(scrContext_t *param_1,int param_2,ASM_Function_Param 
 
 void __thiscall
 Ai_Asm::RunFunction_asm_with_params
-          (Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,int param_4,
-          int param_5,int param_6,ASM_Function_Param *param_7,bool param_8)
+          (Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,int entNum,
+          int funcID,int numParams,ASM_Function_Param *pParams,bool bBuiltin)
 
 {
+  int handle;
   int iVar1;
-  int iVar2;
-  uint uVar3;
-  ASM *pAVar4;
-  scrContext_t *psVar5;
-  gentity_s *pgVar6;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_8) {
-    if (0x61 < (uint)param_5) {
+  if (bBuiltin) {
+    if (0x61 < (uint)funcID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x157,
                          ASSERT_TYPE_ASSERT,
@@ -850,22 +850,22 @@ Ai_Asm::RunFunction_asm_with_params
                          "funcID doesn\'t index ARRAY_COUNT( s_ASMBuiltinFuncs )\n\t%i not in [0, %i)"
                         );
     }
-    (*s_ASMBuiltinFuncs[param_5].m_Func)(param_4,param_3,0,param_6,param_7,(void *)0x0);
+    (*s_ASMBuiltinFuncs[funcID].m_Func)(entNum,asmName,0,numParams,pParams,(void *)0x0);
   }
   else {
-    if (param_5 == -1) {
+    if (funcID == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x15c,
                          ASSERT_TYPE_ASSERT,"( funcID != cINVALID_ASM_FUNC_ID )","%s");
     }
-    pgVar6 = g_entities + param_4;
-    pAVar4 = Common_Asm::GetASM((Common_Asm *)this,param_3);
-    iVar1 = GetFunction(pAVar4,param_5);
-    psVar5 = ScriptContext_Server();
-    iVar2 = PushParamsToScript(psVar5,param_6,param_7);
-    Scr_AddConstString(psVar5,param_3);
-    uVar3 = GScr_ExecEntThread(pgVar6,iVar1,iVar2 + 1);
-    Scr_FreeThread(psVar5,uVar3);
+    ent = g_entities + entNum;
+    pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+    handle = GetFunction(pASM,funcID);
+    scrContext = ScriptContext_Server();
+    iVar1 = PushParamsToScript(scrContext,numParams,pParams);
+    Scr_AddConstString(scrContext,asmName);
+    handle_00 = GScr_ExecEntThread(ent,handle,iVar1 + 1);
+    Scr_FreeThread(scrContext,handle_00);
   }
   return;
 }
@@ -882,13 +882,13 @@ Ai_Asm::RunFunction_asm_with_params
 
 void __thiscall
 Ai_Asm::RunFunction_asm
-          (Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,int param_4,
-          ASM_Function *param_5)
+          (Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,int entNum,
+          ASM_Function *pFunc)
 
 {
   RunFunction_asm_with_params
-            (this,param_1,param_2,param_3,param_4,param_5->m_FuncID,param_5->m_NumParams,
-             param_5->m_Params,param_5->m_bBuiltin);
+            (this,context,pInst,asmName,entNum,pFunc->m_FuncID,pFunc->m_NumParams,pFunc->m_Params,
+             pFunc->m_bBuiltin);
   return;
 }
 
@@ -918,46 +918,46 @@ Ai_Asm::RunFunction_asm
 
 void __thiscall
 Ai_Asm::RunFunction_asm_state
-          (Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,int param_4,
-          scr_string_t param_5,ASM_Function *param_6)
+          (Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,int entNum,
+          scr_string_t stateName,ASM_Function *pFunc)
 
 {
+  int handle;
   int iVar1;
-  int iVar2;
-  uint uVar3;
-  ASM *pAVar4;
-  scrContext_t *psVar5;
-  gentity_s *pgVar6;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_6 == (ASM_Function *)0x0) {
+  if (pFunc == (ASM_Function *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x178,
                        ASSERT_TYPE_ASSERT,"( pFunc )","%s");
   }
-  if (param_6->m_bBuiltin == false) {
-    if (param_6->m_FuncID == -1) {
+  if (pFunc->m_bBuiltin == false) {
+    if (pFunc->m_FuncID == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x181,
                          ASSERT_TYPE_ASSERT,"( pFunc->m_FuncID != cINVALID_ASM_FUNC_ID )","%s");
     }
-    pAVar4 = Common_Asm::GetASM((Common_Asm *)this,param_3);
-    iVar1 = GetFunction(pAVar4,param_6->m_FuncID);
-    pgVar6 = g_entities + param_4;
-    psVar5 = ScriptContext_Server();
-    iVar2 = PushParamsToScript(psVar5,param_6->m_NumParams,param_6->m_Params);
-    Scr_AddConstString(psVar5,param_5);
-    Scr_AddConstString(psVar5,param_3);
-    uVar3 = GScr_ExecEntThread(pgVar6,iVar1,iVar2 + 2);
-    Scr_FreeThread(psVar5,uVar3);
+    pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+    handle = GetFunction(pASM,pFunc->m_FuncID);
+    ent = g_entities + entNum;
+    scrContext = ScriptContext_Server();
+    iVar1 = PushParamsToScript(scrContext,pFunc->m_NumParams,pFunc->m_Params);
+    Scr_AddConstString(scrContext,stateName);
+    Scr_AddConstString(scrContext,asmName);
+    handle_00 = GScr_ExecEntThread(ent,handle,iVar1 + 2);
+    Scr_FreeThread(scrContext,handle_00);
   }
   else {
-    if (0x61 < (uint)param_6->m_FuncID) {
+    if (0x61 < (uint)pFunc->m_FuncID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x17c,
                          ASSERT_TYPE_ASSERT,
@@ -966,8 +966,8 @@ Ai_Asm::RunFunction_asm_state
                          "pFunc->m_FuncID doesn\'t index ARRAY_COUNT( s_ASMBuiltinFuncs )\n\t%i not in [0, %i)"
                         );
     }
-    (*s_ASMBuiltinFuncs[param_6->m_FuncID].m_Func)
-              (param_4,param_3,param_5,param_6->m_NumParams,param_6->m_Params,(void *)0x0);
+    (*s_ASMBuiltinFuncs[pFunc->m_FuncID].m_Func)
+              (entNum,asmName,stateName,pFunc->m_NumParams,pFunc->m_Params,(void *)0x0);
   }
   return;
 }
@@ -998,25 +998,25 @@ Ai_Asm::RunFunction_asm_state
 
 void __thiscall
 Ai_Asm::RunFunction_asm_state_with_params
-          (Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,int param_4,
-          scr_string_t param_5,int param_6,int param_7,ASM_Function_Param *param_8,bool param_9)
+          (Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,int entNum,
+          scr_string_t stateName,int funcID,int numParams,ASM_Function_Param *pParams,bool bBuiltin)
 
 {
+  int handle;
   int iVar1;
-  int iVar2;
-  uint uVar3;
-  ASM *pAVar4;
-  scrContext_t *psVar5;
-  gentity_s *pgVar6;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x197,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_9) {
-    if (0x61 < (uint)param_6) {
+  if (bBuiltin) {
+    if (0x61 < (uint)funcID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x19b,
                          ASSERT_TYPE_ASSERT,
@@ -1025,23 +1025,23 @@ Ai_Asm::RunFunction_asm_state_with_params
                          "funcID doesn\'t index ARRAY_COUNT( s_ASMBuiltinFuncs )\n\t%i not in [0, %i)"
                         );
     }
-    (*s_ASMBuiltinFuncs[param_6].m_Func)(param_4,param_3,param_5,param_7,param_8,(void *)0x0);
+    (*s_ASMBuiltinFuncs[funcID].m_Func)(entNum,asmName,stateName,numParams,pParams,(void *)0x0);
   }
   else {
-    if (param_6 == -1) {
+    if (funcID == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1a0,
                          ASSERT_TYPE_ASSERT,"( funcID != cINVALID_ASM_FUNC_ID )","%s");
     }
-    pAVar4 = Common_Asm::GetASM((Common_Asm *)this,param_3);
-    iVar1 = GetFunction(pAVar4,param_6);
-    pgVar6 = g_entities + param_4;
-    psVar5 = ScriptContext_Server();
-    iVar2 = PushParamsToScript(psVar5,param_7,param_8);
-    Scr_AddConstString(psVar5,param_5);
-    Scr_AddConstString(psVar5,param_3);
-    uVar3 = GScr_ExecEntThread(pgVar6,iVar1,iVar2 + 2);
-    Scr_FreeThread(psVar5,uVar3);
+    pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+    handle = GetFunction(pASM,funcID);
+    ent = g_entities + entNum;
+    scrContext = ScriptContext_Server();
+    iVar1 = PushParamsToScript(scrContext,numParams,pParams);
+    Scr_AddConstString(scrContext,stateName);
+    Scr_AddConstString(scrContext,asmName);
+    handle_00 = GScr_ExecEntThread(ent,handle,iVar1 + 2);
+    Scr_FreeThread(scrContext,handle_00);
   }
   return;
 }
@@ -1074,19 +1074,19 @@ Ai_Asm::RunFunction_asm_state_with_params
 
 bool __thiscall
 Ai_Asm::RunTransitionFunction
-          (Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,int param_4,
-          scr_string_t param_5,scr_string_t param_6,ASM_Transition *param_7)
+          (Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,int entNum,
+          scr_string_t stateName,scr_string_t toStateName,ASM_Transition *pTransition)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  uint uVar4;
-  char *pcVar5;
-  scrContext_t *psVar6;
-  ASM *pAVar7;
-  ASM_Function *pAVar8;
-  gentity_s *pgVar9;
+  int handle;
+  uint handle_00;
+  char *pcVar3;
+  scrContext_t *scrContext;
+  ASM *pASM;
+  ASM_Function *pAVar4;
+  gentity_s *ent;
   undefined1 auStackY_118 [32];
   int local_d8 [2];
   Ai_Asm *local_d0;
@@ -1095,53 +1095,53 @@ Ai_Asm::RunTransitionFunction
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   local_d0 = this;
-  if (param_7 == (ASM_Transition *)0x0) {
+  if (pTransition == (ASM_Transition *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"( pTransition )","%s");
   }
-  pAVar8 = &param_7->m_FuncName;
-  if (pAVar8 == (ASM_Function *)0x0) {
+  pAVar4 = &pTransition->m_FuncName;
+  if (pAVar4 == (ASM_Function *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1b9,
                        ASSERT_TYPE_ASSERT,"( pFunc )","%s");
   }
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if ((param_7->m_FuncName).m_bBuiltin == false) {
-    if (pAVar8->m_FuncID == -1) {
+  if ((pTransition->m_FuncName).m_bBuiltin == false) {
+    if (pAVar4->m_FuncID == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1ca,
                          ASSERT_TYPE_ASSERT,"( pFunc->m_FuncID != cINVALID_ASM_FUNC_ID )","%s");
     }
-    pgVar9 = g_entities + param_4;
-    SL_ConvertToString(param_3);
-    pcVar5 = va("%s %s %d");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar5);
-    psVar6 = ScriptContext_Server();
-    iVar2 = PushParamsToScript(psVar6,(param_7->m_FuncName).m_NumParams,
-                               (param_7->m_FuncName).m_Params);
-    pAVar7 = Common_Asm::GetASM((Common_Asm *)local_d0,param_3);
-    iVar3 = GetFunction(pAVar7,pAVar8->m_FuncID);
-    Scr_AddConstString(psVar6,param_6);
-    Scr_AddConstString(psVar6,param_5);
-    Scr_AddConstString(psVar6,param_3);
-    SL_ConvertToString(param_6);
-    SL_ConvertToString(param_5);
+    ent = g_entities + entNum;
+    SL_ConvertToString(asmName);
+    pcVar3 = ::va("%s %s %d");
+    Sys_ProfBeginNamedEvent(0xffffffff,pcVar3);
+    scrContext = ScriptContext_Server();
+    iVar2 = PushParamsToScript(scrContext,(pTransition->m_FuncName).m_NumParams,
+                               (pTransition->m_FuncName).m_Params);
+    pASM = Common_Asm::GetASM((Common_Asm *)local_d0,asmName);
+    handle = GetFunction(pASM,pAVar4->m_FuncID);
+    Scr_AddConstString(scrContext,toStateName);
+    Scr_AddConstString(scrContext,stateName);
+    Scr_AddConstString(scrContext,asmName);
+    SL_ConvertToString(toStateName);
+    SL_ConvertToString(stateName);
     Com_sprintf(local_c8,0x80,"%s -> %s");
-    uVar4 = GScr_ExecEntThreadWithReturnValue
-                      (pgVar9,iVar3,iVar2 + 3,Scr_ExecThreadCallback_UnsignedWithErrorMsg,local_c8,
-                       local_d8);
-    Scr_FreeThread(psVar6,uVar4);
+    handle_00 = GScr_ExecEntThreadWithReturnValue
+                          (ent,handle,iVar2 + 3,Scr_ExecThreadCallback_UnsignedWithErrorMsg,local_c8
+                           ,local_d8);
+    Scr_FreeThread(scrContext,handle_00);
     Sys_ProfEndNamedEvent();
     bVar1 = local_d8[0] != 0;
   }
   else {
-    if (0x61 < (uint)pAVar8->m_FuncID) {
+    if (0x61 < (uint)pAVar4->m_FuncID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1bf,
                          ASSERT_TYPE_ASSERT,
@@ -1150,12 +1150,12 @@ Ai_Asm::RunTransitionFunction
                          "pFunc->m_FuncID doesn\'t index ARRAY_COUNT( s_ASMBuiltinFuncs )\n\t%i not in [0, %i)"
                         );
     }
-    SL_ConvertToString(param_3);
-    pcVar5 = va("%s %s %s");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar5);
-    bVar1 = (*s_ASMBuiltinFuncs[pAVar8->m_FuncID].m_Func)
-                      (param_4,param_3,param_6,(param_7->m_FuncName).m_NumParams,
-                       (param_7->m_FuncName).m_Params,(void *)0x0);
+    SL_ConvertToString(asmName);
+    pcVar3 = ::va("%s %s %s");
+    Sys_ProfBeginNamedEvent(0xffffffff,pcVar3);
+    bVar1 = (*s_ASMBuiltinFuncs[pAVar4->m_FuncID].m_Func)
+                      (entNum,asmName,toStateName,(pTransition->m_FuncName).m_NumParams,
+                       (pTransition->m_FuncName).m_Params,(void *)0x0);
     Sys_ProfEndNamedEvent();
   }
   return bVar1;
@@ -1189,30 +1189,30 @@ Ai_Asm::RunTransitionFunction
 
 void __thiscall
 Ai_Asm::RunChooseAnimFunction_with_params
-          (Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,int param_4,
-          scr_string_t param_5,int param_6,int param_7,ASM_Function_Param *param_8,bool param_9,
-          int *param_10)
+          (Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,int entNum,
+          scr_string_t stateName,int funcID,int numParams,ASM_Function_Param *pParams,bool bBuiltin,
+          int *outEntryIndex)
 
 {
-  VariableUnion VVar1;
-  int iVar2;
-  int iVar3;
-  uint uVar4;
-  ASM *pAVar5;
-  scrContext_t *psVar6;
-  gentity_s *pgVar7;
+  VariableUnion u;
+  int handle;
+  int iVar1;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   VariableUnion local_28;
   byte local_20;
   
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_ChooseAnim");
-  if (param_9) {
-    if (0x61 < (uint)param_6) {
+  if (bBuiltin) {
+    if (0x61 < (uint)funcID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1f5,
                          ASSERT_TYPE_ASSERT,
@@ -1221,26 +1221,26 @@ Ai_Asm::RunChooseAnimFunction_with_params
                          "funcID doesn\'t index ARRAY_COUNT( s_ASMBuiltinFuncs )\n\t%i not in [0, %i)"
                         );
     }
-    (*s_ASMBuiltinFuncs[param_6].m_Func)(param_4,param_3,param_5,param_7,param_8,param_10);
+    (*s_ASMBuiltinFuncs[funcID].m_Func)(entNum,asmName,stateName,numParams,pParams,outEntryIndex);
   }
   else {
-    if (param_6 == -1) {
+    if (funcID == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x1fa,
                          ASSERT_TYPE_ASSERT,"( funcID != cINVALID_ASM_FUNC_ID )","%s");
     }
-    pgVar7 = g_entities + param_4;
-    pAVar5 = Common_Asm::GetASM((Common_Asm *)this,param_3);
-    iVar2 = GetFunction(pAVar5,param_6);
-    psVar6 = ScriptContext_Server();
-    iVar3 = PushParamsToScript(psVar6,param_7,param_8);
-    Scr_AddConstString(psVar6,param_5);
-    Scr_AddConstString(psVar6,param_3);
-    uVar4 = GScr_ExecEntThreadWithReturnValue
-                      (pgVar7,iVar2,iVar3 + 2,Scr_ExecThreadCallback_VariableValue,(void *)0x0,
-                       &local_28);
-    if ((param_10 != (int *)0x0) && (local_20 == 6)) {
-      *param_10 = local_28.intValue;
+    ent = g_entities + entNum;
+    pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+    handle = GetFunction(pASM,funcID);
+    scrContext = ScriptContext_Server();
+    iVar1 = PushParamsToScript(scrContext,numParams,pParams);
+    Scr_AddConstString(scrContext,stateName);
+    Scr_AddConstString(scrContext,asmName);
+    handle_00 = GScr_ExecEntThreadWithReturnValue
+                          (ent,handle,iVar1 + 2,Scr_ExecThreadCallback_VariableValue,(void *)0x0,
+                           &local_28);
+    if ((outEntryIndex != (int *)0x0) && (local_20 == 6)) {
+      *outEntryIndex = local_28.intValue;
     }
     if (ms_instance == (Ai_Asm *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1248,12 +1248,12 @@ Ai_Asm::RunChooseAnimFunction_with_params
                          ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
     }
     if (ms_instance->m_ChooseAnimReturnMode == SCRIPT) {
-      Scr_AddValue(psVar6,(VariableValue *)&local_28);
+      Scr_AddValue(scrContext,(VariableValue *)&local_28);
     }
-    VVar1.scriptCodePosValue._4_4_ = local_28.scriptCodePosValue._4_4_;
-    VVar1.intValue = local_28.intValue;
-    RemoveRefToValue(psVar6,(uint)local_20,VVar1);
-    Scr_FreeThread(psVar6,uVar4);
+    u.scriptCodePosValue._4_4_ = local_28.scriptCodePosValue._4_4_;
+    u.intValue = local_28.intValue;
+    RemoveRefToValue(scrContext,(uint)local_20,u);
+    Scr_FreeThread(scrContext,handle_00);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1271,18 +1271,18 @@ Ai_Asm::RunChooseAnimFunction_with_params
 
 void __thiscall
 Ai_Asm::RunChooseAnimFunction
-          (Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,int param_4,
-          scr_string_t param_5,ASM_Function *param_6,int *param_7)
+          (Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t asmName,int entNum,
+          scr_string_t stateName,ASM_Function *pFunc,int *outEntryIndex)
 
 {
-  if (param_6 == (ASM_Function *)0x0) {
+  if (pFunc == (ASM_Function *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"( pFunc )","%s");
   }
   RunChooseAnimFunction_with_params
-            (this,param_1,param_2,param_3,param_4,param_5,param_6->m_FuncID,param_6->m_NumParams,
-             param_6->m_Params,param_6->m_bBuiltin,param_7);
+            (this,context,pInst,asmName,entNum,stateName,pFunc->m_FuncID,pFunc->m_NumParams,
+             pFunc->m_Params,pFunc->m_bBuiltin,outEntryIndex);
   return;
 }
 
@@ -1319,7 +1319,7 @@ Ai_Asm::RunChooseAnimFunction
 int __thiscall Ai_Asm::GetGameTime(Ai_Asm *this)
 
 {
-  return level.time;
+  return ::level.time;
 }
 
 
@@ -1332,13 +1332,12 @@ int __thiscall Ai_Asm::GetGameTime(Ai_Asm *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __thiscall
-Ai_Asm::irand(Ai_Asm *this,ASM_Instance *param_1,int param_2,int param_3,uint *param_4)
+int __thiscall Ai_Asm::irand(Ai_Asm *this,ASM_Instance *pInst,int min,int max,uint *holdrand)
 
 {
   int iVar1;
   
-  iVar1 = G_irand(param_2,param_3);
+  iVar1 = G_irand(min,max);
   return iVar1;
 }
 
@@ -1348,7 +1347,7 @@ Ai_Asm::irand(Ai_Asm *this,ASM_Instance *param_1,int param_2,int param_3,uint *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Ai_Asm::NotifyStateFinished(Ai_Asm *this,int param_1,scr_string_t param_2)
+void __thiscall Ai_Asm::NotifyStateFinished(Ai_Asm *this,int entNum,scr_string_t stateName)
 
 {
   int iVar1;
@@ -1357,7 +1356,7 @@ void __thiscall Ai_Asm::NotifyStateFinished(Ai_Asm *this,int param_1,scr_string_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  SL_ConvertToString(param_2);
+  SL_ConvertToString(stateName);
   iVar1 = Com_sprintf_truncate(local_a8,0x80,"%s_finished");
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1365,7 +1364,7 @@ void __thiscall Ai_Asm::NotifyStateFinished(Ai_Asm *this,int param_1,scr_string_
                        ASSERT_TYPE_ASSERT,"(result >= 0)",
                        "%s\n\tState name \'%s\' too long for <statename>_finished buffer.");
   }
-  Notify(this,param_1,local_a8);
+  Notify(this,entNum,local_a8);
   return;
 }
 
@@ -1373,12 +1372,12 @@ void __thiscall Ai_Asm::NotifyStateFinished(Ai_Asm *this,int param_1,scr_string_
 // 1409CA3E0  AllocateMemory  (game/ai/ai_asm.cpp:574)
 // global ms_instance unique:100000d3 HighGlobal Ai_Asm * (8)
 
-void __cdecl Ai_Asm::AllocateMemory(HunkUser *param_1)
+void __cdecl Ai_Asm::AllocateMemory(HunkUser *hunkUser)
 
 {
   Ai_Asm *this;
   
-  this = Mem_HunkUser_AllocInternal(param_1,0x28,8,"Ai_Asm::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x28,8,"Ai_Asm::AllocateMemory");
   this->_padding_ = 0;
   this->_padding_ = 0;
   this->_padding_ = 0;
@@ -1439,10 +1438,10 @@ Ai_Asm::GetLooseFileMap(void)
 
 // 1409CC760  Register  (game/ai/ai_asm.cpp:618)
 
-void __cdecl Ai_Asm::Register(ASM *param_1,bool param_2)
+void __cdecl Ai_Asm::Register(ASM *pASM,bool bLooseFile)
 
 {
-  Common_Asm::Register(&ms_asmMap,&ms_asmLooseFileMap,param_1,param_2);
+  Common_Asm::Register(&ms_asmMap,&ms_asmLooseFileMap,pASM,bLooseFile);
   return;
 }
 
@@ -1466,13 +1465,13 @@ void __cdecl Ai_Asm::MyChanges(void)
 // global ms_instance 149129310 HighGlobal Ai_Asm * (8)
 // ptradd PTRSUB 149129310 16 1
 
-void __cdecl Ai_Asm::Init(bool param_1)
+void __cdecl Ai_Asm::Init(bool bServerThreadStartup)
 
 {
   Ai_Asm *this;
   int iVar1;
-  ASM_Mode AVar2;
-  bool *pbVar3;
+  ASM_Mode mode;
+  bool *pbVar2;
   
   this = ms_instance;
   if (ms_instance == (Ai_Asm *)0x0) {
@@ -1487,15 +1486,15 @@ void __cdecl Ai_Asm::Init(bool param_1)
   }
   iVar1 = 0;
   if (0 < (int)ms_instance->_padding_) {
-    pbVar3 = &ms_aiASMEphemeralEventTables[0].m_bInUse;
+    pbVar2 = &ms_aiASMEphemeralEventTables[0].m_bInUse;
     do {
-      *pbVar3 = false;
-      pbVar3 = pbVar3 + 100;
+      *pbVar2 = false;
+      pbVar2 = pbVar2 + 100;
       iVar1 = iVar1 + 1;
     } while (iVar1 < (int)this->_padding_);
   }
-  AVar2 = Common_Asm::GetMode((Common_Asm *)this);
-  ASM_LoadAll(AVar2,param_1);
+  mode = Common_Asm::GetMode((Common_Asm *)this);
+  ASM_LoadAll(mode,bServerThreadStartup);
   return;
 }
 
@@ -1520,7 +1519,7 @@ void __cdecl Ai_Asm::Shutdown(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Ai_Asm::Release(ASM *param_1,bool param_2)
+void __cdecl Ai_Asm::Release(ASM *pASM,bool bUnlockPackfileData)
 
 {
   bool bVar1;
@@ -1529,7 +1528,7 @@ void __cdecl Ai_Asm::Release(ASM *param_1,bool param_2)
   red_black_tree_node_base *this;
   
   if (ms_instance != (Ai_Asm *)0x0) {
-    if (param_1 == (ASM *)0x0) {
+    if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2e4,
                          ASSERT_TYPE_ASSERT,"(pASM)","%s");
@@ -1549,16 +1548,16 @@ void __cdecl Ai_Asm::Release(ASM *param_1,bool param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (((ASM_Instance *)this[1].mp_parent)->m_pASM == param_1) {
-        SL_ConvertToString(param_1->m_Name);
+      if (((ASM_Instance *)this[1].mp_parent)->m_pASM == pASM) {
+        SL_ConvertToString(pASM->m_Name);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2ec,
                            ASSERT_TYPE_ASSERT,"(pInst->m_pASM != pASM)",
                            "%s\n\tReleasing ASM %s while it is still being used by ent %d!");
       }
-      bVar1 = ASM_Instance::HasSubtree_r((ASM_Instance *)this[1].mp_parent,param_1);
+      bVar1 = ASM_Instance::HasSubtree_r((ASM_Instance *)this[1].mp_parent,pASM);
       if (bVar1) {
-        SL_ConvertToString(param_1->m_Name);
+        SL_ConvertToString(pASM->m_Name);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2ed,
                            ASSERT_TYPE_ASSERT,"(!pInst->HasSubtree_r( pASM ))",
@@ -1567,7 +1566,7 @@ void __cdecl Ai_Asm::Release(ASM *param_1,bool param_2)
       }
     }
   }
-  Common_Asm::Release(&ms_asmMap,&ms_asmLooseFileMap,param_1,param_2);
+  Common_Asm::Release(&ms_asmMap,&ms_asmLooseFileMap,pASM,bUnlockPackfileData);
   return;
 }
 
@@ -1582,7 +1581,7 @@ void __cdecl Ai_Asm::Release(ASM *param_1,bool param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-Ai_Asm::UpdateState(Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3)
+Ai_Asm::UpdateState(Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pCurState)
 
 {
   return false;
@@ -1619,7 +1618,7 @@ void __thiscall Ai_Asm::ClearEphemeralEventTables(Ai_Asm *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uchar __thiscall Ai_Asm::AllocEphemeralTableIndex(Ai_Asm *this,ASM_Instance *param_1)
+uchar __thiscall Ai_Asm::AllocEphemeralTableIndex(Ai_Asm *this,ASM_Instance *pInst)
 
 {
   int iVar1;
@@ -1667,22 +1666,22 @@ void __thiscall Ai_Asm::ValidateEphemeralEventTablesNotInUse(Ai_Asm *this)
 
 // 1409CB5E0  GetEphemeralEventTableByIndex  (game/ai/ai_asm.cpp:716)
 
-ASM_EphemeralEvent * __thiscall Ai_Asm::GetEphemeralEventTableByIndex(Ai_Asm *this,int param_1)
+ASM_EphemeralEvent * __thiscall Ai_Asm::GetEphemeralEventTableByIndex(Ai_Asm *this,int tableIndex)
 
 {
-  if ((uint)this->_padding_ <= (uint)param_1) {
+  if ((uint)this->_padding_ <= (uint)tableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2d1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( tableIndex ) < (unsigned)( m_MaxEphemeralTables )",
                        "tableIndex doesn\'t index m_MaxEphemeralTables\n\t%i not in [0, %i)");
   }
-  if (ms_aiASMEphemeralEventTables[param_1].m_bInUse == false) {
+  if (ms_aiASMEphemeralEventTables[tableIndex].m_bInUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2d2,
                        ASSERT_TYPE_ASSERT,"(ephemeralEventTables[tableIndex].m_bInUse)","%s");
   }
-  return ms_aiASMEphemeralEventTables[param_1].m_EventTable;
+  return ms_aiASMEphemeralEventTables[tableIndex].m_EventTable;
 }
 
 
@@ -1695,7 +1694,7 @@ ASM_EphemeralEvent * __thiscall Ai_Asm::GetEphemeralEventTableByIndex(Ai_Asm *th
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::CheckAssetNotUsed(Ai_Asm *this,ASM *param_1)
+void __thiscall Ai_Asm::CheckAssetNotUsed(Ai_Asm *this,ASM *pASM)
 
 {
   bool bVar1;
@@ -1703,7 +1702,7 @@ void __thiscall Ai_Asm::CheckAssetNotUsed(Ai_Asm *this,ASM *param_1)
   *pmVar2;
   red_black_tree_node_base *this_00;
   
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2e4,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
@@ -1725,18 +1724,18 @@ void __thiscall Ai_Asm::CheckAssetNotUsed(Ai_Asm *this,ASM *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (((ASM_Instance *)this_00[1].mp_parent)->m_pASM == param_1) {
-      SL_ConvertToString(param_1->m_Name);
+    if (((ASM_Instance *)this_00[1].mp_parent)->m_pASM == pASM) {
+      SL_ConvertToString(pASM->m_Name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2ec,
                          ASSERT_TYPE_ASSERT,"(pInst->m_pASM != pASM)",
                          "%s\n\tReleasing ASM %s while it is still being used by ent %d!");
     }
-    bVar1 = ASM_Instance::HasSubtree_r((ASM_Instance *)this_00[1].mp_parent,param_1);
+    bVar1 = ASM_Instance::HasSubtree_r((ASM_Instance *)this_00[1].mp_parent,pASM);
     if (bVar1) break;
     this_00 = ntl::red_black_tree_node_base::get_next(this_00);
   }
-  SL_ConvertToString(param_1->m_Name);
+  SL_ConvertToString(pASM->m_Name);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2ed,
                      ASSERT_TYPE_ASSERT,"(!pInst->HasSubtree_r( pASM ))",
@@ -1757,17 +1756,17 @@ void __thiscall
 ntl::
 red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_*>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<int,ASM_Instance_*>,ntl::less<int,int>_>
 ::erase_tree(red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<int,ASM_Instance_*>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<int,ASM_Instance_*>,ntl::less<int,int>_>
-             *this,red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<int,ASM_Instance_*>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1784,92 +1783,92 @@ red_black_tree<int,ntl::pair<int,ASM_Instance_*>,ntl::pool_allocator<ntl::red_bl
 
 bool __thiscall
 Ai_Asm::GetEventData
-          (Ai_Asm *this,int param_1,ASM_Instance *param_2,scr_string_t param_3,uint *param_4,
-          int *param_5)
+          (Ai_Asm *this,int entNum,ASM_Instance *pInst,scr_string_t eventName,uint *outVar,
+          int *outParamId)
 
 {
-  scrContext_t *psVar1;
-  VariableType VVar2;
-  uint uVar3;
-  uint uVar4;
-  longlong lVar5;
-  ASM_Instance *pAVar6;
-  ASM_Event *pAVar7;
-  VariableUnion VVar8;
+  scrContext_t *scrContext;
+  VariableType VVar1;
+  uint uVar2;
+  uint name;
+  longlong lVar3;
+  ASM_Instance *pAVar4;
+  ASM_Event *pAVar5;
+  VariableUnion u;
   VariableUnion local_38;
   byte local_30;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == 0) {
+  if (eventName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2f6,
                        ASSERT_TYPE_ASSERT,"(eventName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_4 == (uint *)0x0) {
+  if (outVar == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x2f7,
                        ASSERT_TYPE_ASSERT,"(outVar)","%s");
   }
-  if (param_5 != (int *)0x0) {
-    lVar5 = 0;
-    *param_4 = 0;
-    pAVar7 = param_2->m_EventTable;
-    *param_5 = 0;
-    while (pAVar7->m_Name != param_3) {
-      lVar5 = lVar5 + 1;
-      pAVar7 = pAVar7 + 1;
-      if (7 < lVar5) {
+  if (outParamId != (int *)0x0) {
+    lVar3 = 0;
+    *outVar = 0;
+    pAVar5 = pInst->m_EventTable;
+    *outParamId = 0;
+    while (pAVar5->m_Name != eventName) {
+      lVar3 = lVar3 + 1;
+      pAVar5 = pAVar5 + 1;
+      if (7 < lVar3) {
         return false;
       }
     }
-    if (pAVar7->m_ParamID < 0) {
+    if (pAVar5->m_ParamID < 0) {
       return false;
     }
-    pAVar6 = GetInstance(this,(ASM_Context *)0x0,param_1);
-    if (pAVar6 != (ASM_Instance *)0x0) {
-      uVar3 = pAVar6->m_EventParamTableID;
-      if (uVar3 == 0) {
-        uVar3 = AI_GetBlackboardID(pAVar6->m_EntNum);
-        if (uVar3 == 0) {
+    pAVar4 = GetInstance(this,(ASM_Context *)0x0,entNum);
+    if (pAVar4 != (ASM_Instance *)0x0) {
+      uVar2 = pAVar4->m_EventParamTableID;
+      if (uVar2 == 0) {
+        uVar2 = AI_GetBlackboardID(pAVar4->m_EntNum);
+        if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xea,
                              ASSERT_TYPE_ASSERT,"(blackboardID != NULL_OBJECT_VARIABLE_ID)","%s");
         }
-        if (pAVar6->m_pScrContext == (scrContext_t *)0x0) {
+        if (pAVar4->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xec,
                              ASSERT_TYPE_ASSERT,"( pInst->m_pScrContext )","%s");
         }
-        psVar1 = pAVar6->m_pScrContext;
-        uVar4 = SL_GetCanonicalString("asm_events");
-        Scr_FindVariableField_Out(psVar1,uVar3,uVar4,(VariableValue *)&local_38);
+        scrContext = pAVar4->m_pScrContext;
+        name = SL_GetCanonicalString("asm_events");
+        Scr_FindVariableField_Out(scrContext,uVar2,name,(VariableValue *)&local_38);
         if (local_30 == 1) {
-          VVar2 = GetObjectType(psVar1,local_38.uintValue);
-          if (VVar2 != VAR_ARRAY) {
+          VVar1 = GetObjectType(scrContext,local_38.uintValue);
+          if (VVar1 != VAR_ARRAY) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xf3,
                                ASSERT_TYPE_ASSERT,
                                "( GetObjectType( scrContext, val.u.pointerValue ) == VAR_ARRAY )",
                                "%s");
           }
-          VVar8.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
-          VVar8.uintValue = local_38.intValue;
-          pAVar6->m_EventParamTableID = local_38.intValue;
+          u.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
+          u.uintValue = local_38.intValue;
+          pAVar4->m_EventParamTableID = local_38.intValue;
         }
         else {
-          VVar8.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
-          VVar8.uintValue = local_38.intValue;
+          u.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
+          u.uintValue = local_38.intValue;
         }
-        RemoveRefToValue(psVar1,(uint)local_30,VVar8);
-        uVar3 = pAVar6->m_EventParamTableID;
+        RemoveRefToValue(scrContext,(uint)local_30,u);
+        uVar2 = pAVar4->m_EventParamTableID;
       }
-      *param_4 = uVar3;
-      *param_5 = pAVar7->m_ParamID;
+      *outVar = uVar2;
+      *outParamId = pAVar5->m_ParamID;
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -1893,96 +1892,96 @@ Ai_Asm::GetEventData
 
 bool __thiscall
 Ai_Asm::GetEphemeralEventData
-          (Ai_Asm *this,int param_1,ASM_Instance *param_2,scr_string_t param_3,scr_string_t param_4,
-          uint *param_5,int *param_6)
+          (Ai_Asm *this,int entNum,ASM_Instance *pInst,scr_string_t eventName,scr_string_t eventTag,
+          uint *outVar,int *outParamId)
 
 {
-  scrContext_t *psVar1;
-  VariableType VVar2;
-  uint uVar3;
-  uint uVar4;
-  ASM_EphemeralEvent *pAVar5;
-  ASM_Instance *pAVar6;
-  longlong lVar7;
-  VariableUnion VVar8;
+  scrContext_t *scrContext;
+  VariableType VVar1;
+  uint uVar2;
+  uint name;
+  ASM_EphemeralEvent *pAVar3;
+  ASM_Instance *pAVar4;
+  longlong lVar5;
+  VariableUnion u;
   VariableUnion local_38;
   byte local_30;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x313,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == 0) {
+  if (eventName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x314,
                        ASSERT_TYPE_ASSERT,"(eventName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_5 == (uint *)0x0) {
+  if (outVar == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x315,
                        ASSERT_TYPE_ASSERT,"(outVar)","%s");
   }
-  if (param_6 != (int *)0x0) {
-    lVar7 = 0;
-    *param_5 = 0;
-    *param_6 = 0;
-    pAVar5 = Common_Asm::GetEphemeralEventTable((Common_Asm *)this,param_2);
-    while ((pAVar5->m_Tag != param_4 || (pAVar5->m_Name != param_3))) {
-      lVar7 = lVar7 + 1;
-      pAVar5 = pAVar5 + 1;
-      if (5 < lVar7) {
+  if (outParamId != (int *)0x0) {
+    lVar5 = 0;
+    *outVar = 0;
+    *outParamId = 0;
+    pAVar3 = Common_Asm::GetEphemeralEventTable((Common_Asm *)this,pInst);
+    while ((pAVar3->m_Tag != eventTag || (pAVar3->m_Name != eventName))) {
+      lVar5 = lVar5 + 1;
+      pAVar3 = pAVar3 + 1;
+      if (5 < lVar5) {
         return false;
       }
     }
-    if (pAVar5->m_ParamID < 0) {
+    if (pAVar3->m_ParamID < 0) {
       return false;
     }
-    pAVar6 = GetInstance(this,(ASM_Context *)0x0,param_1);
-    if (pAVar6 == (ASM_Instance *)0x0) {
+    pAVar4 = GetInstance(this,(ASM_Context *)0x0,entNum);
+    if (pAVar4 == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xff,
                          ASSERT_TYPE_ASSERT,"(pInst)","%s");
     }
-    uVar3 = pAVar6->m_EphemeralEventParamTableID;
-    if (uVar3 == 0) {
-      uVar3 = AI_GetBlackboardID(pAVar6->m_EntNum);
-      if (uVar3 == 0) {
+    uVar2 = pAVar4->m_EphemeralEventParamTableID;
+    if (uVar2 == 0) {
+      uVar2 = AI_GetBlackboardID(pAVar4->m_EntNum);
+      if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x103,
                            ASSERT_TYPE_ASSERT,"(blackboardID != 0)","%s");
       }
-      if (pAVar6->m_pScrContext == (scrContext_t *)0x0) {
+      if (pAVar4->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x105,
                            ASSERT_TYPE_ASSERT,"( pInst->m_pScrContext )","%s");
       }
-      psVar1 = pAVar6->m_pScrContext;
-      uVar4 = SL_GetCanonicalString("asm_ephemeral_events");
-      Scr_FindVariableField_Out(psVar1,uVar3,uVar4,(VariableValue *)&local_38);
+      scrContext = pAVar4->m_pScrContext;
+      name = SL_GetCanonicalString("asm_ephemeral_events");
+      Scr_FindVariableField_Out(scrContext,uVar2,name,(VariableValue *)&local_38);
       if (local_30 == 1) {
-        VVar2 = GetObjectType(psVar1,local_38.uintValue);
-        if (VVar2 != VAR_ARRAY) {
+        VVar1 = GetObjectType(scrContext,local_38.uintValue);
+        if (VVar1 != VAR_ARRAY) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x10c,
                              ASSERT_TYPE_ASSERT,
                              "( GetObjectType( scrContext, val.u.pointerValue ) == VAR_ARRAY )","%s"
                             );
         }
-        VVar8.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
-        VVar8.uintValue = local_38.intValue;
-        pAVar6->m_EphemeralEventParamTableID = local_38.intValue;
+        u.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
+        u.uintValue = local_38.intValue;
+        pAVar4->m_EphemeralEventParamTableID = local_38.intValue;
       }
       else {
-        VVar8.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
-        VVar8.uintValue = local_38.intValue;
+        u.scriptCodePosValue._4_4_ = local_38.scriptCodePosValue._4_4_;
+        u.uintValue = local_38.intValue;
       }
-      RemoveRefToValue(psVar1,(uint)local_30,VVar8);
-      uVar3 = pAVar6->m_EphemeralEventParamTableID;
+      RemoveRefToValue(scrContext,(uint)local_30,u);
+      uVar2 = pAVar4->m_EphemeralEventParamTableID;
     }
-    *param_5 = uVar3;
-    *param_6 = pAVar5->m_ParamID;
+    *outVar = uVar2;
+    *outParamId = pAVar3->m_ParamID;
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -2000,60 +1999,60 @@ Ai_Asm::GetEphemeralEventData
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __thiscall Ai_Asm::GetEventParamTableIDByEnt(Ai_Asm *this,int param_1)
+uint __thiscall Ai_Asm::GetEventParamTableIDByEnt(Ai_Asm *this,int entNum)
 
 {
-  scrContext_t *psVar1;
-  VariableType VVar2;
-  uint uVar3;
-  uint uVar4;
-  ASM_Instance *pAVar5;
-  VariableUnion VVar6;
+  scrContext_t *scrContext;
+  VariableType VVar1;
+  uint uVar2;
+  uint name;
+  ASM_Instance *pAVar3;
+  VariableUnion u;
   VariableUnion local_18;
   byte local_10;
   
-  pAVar5 = GetInstance(this,(ASM_Context *)0x0,param_1);
-  if (pAVar5 == (ASM_Instance *)0x0) {
+  pAVar3 = GetInstance(this,(ASM_Context *)0x0,entNum);
+  if (pAVar3 == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  uVar3 = pAVar5->m_EventParamTableID;
-  if (uVar3 == 0) {
-    uVar3 = AI_GetBlackboardID(pAVar5->m_EntNum);
-    if (uVar3 == 0) {
+  uVar2 = pAVar3->m_EventParamTableID;
+  if (uVar2 == 0) {
+    uVar2 = AI_GetBlackboardID(pAVar3->m_EntNum);
+    if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xea,
                          ASSERT_TYPE_ASSERT,"(blackboardID != NULL_OBJECT_VARIABLE_ID)","%s");
     }
-    if (pAVar5->m_pScrContext == (scrContext_t *)0x0) {
+    if (pAVar3->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xec,
                          ASSERT_TYPE_ASSERT,"( pInst->m_pScrContext )","%s");
     }
-    psVar1 = pAVar5->m_pScrContext;
-    uVar4 = SL_GetCanonicalString("asm_events");
-    Scr_FindVariableField_Out(psVar1,uVar3,uVar4,(VariableValue *)&local_18);
+    scrContext = pAVar3->m_pScrContext;
+    name = SL_GetCanonicalString("asm_events");
+    Scr_FindVariableField_Out(scrContext,uVar2,name,(VariableValue *)&local_18);
     if (local_10 == 1) {
-      VVar2 = GetObjectType(psVar1,local_18.uintValue);
-      if (VVar2 != VAR_ARRAY) {
+      VVar1 = GetObjectType(scrContext,local_18.uintValue);
+      if (VVar1 != VAR_ARRAY) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xf3,
                            ASSERT_TYPE_ASSERT,
                            "( GetObjectType( scrContext, val.u.pointerValue ) == VAR_ARRAY )","%s");
       }
-      VVar6.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar6.uintValue = local_18.intValue;
-      pAVar5->m_EventParamTableID = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
+      pAVar3->m_EventParamTableID = local_18.intValue;
     }
     else {
-      VVar6.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar6.uintValue = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
     }
-    RemoveRefToValue(psVar1,(uint)local_10,VVar6);
-    uVar3 = pAVar5->m_EventParamTableID;
+    RemoveRefToValue(scrContext,(uint)local_10,u);
+    uVar2 = pAVar3->m_EventParamTableID;
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -2066,60 +2065,60 @@ uint __thiscall Ai_Asm::GetEventParamTableIDByEnt(Ai_Asm *this,int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __thiscall Ai_Asm::GetEphemeralEventParamTableIDByEnt(Ai_Asm *this,int param_1)
+uint __thiscall Ai_Asm::GetEphemeralEventParamTableIDByEnt(Ai_Asm *this,int entNum)
 
 {
-  scrContext_t *psVar1;
-  VariableType VVar2;
-  uint uVar3;
-  uint uVar4;
-  ASM_Instance *pAVar5;
-  VariableUnion VVar6;
+  scrContext_t *scrContext;
+  VariableType VVar1;
+  uint uVar2;
+  uint name;
+  ASM_Instance *pAVar3;
+  VariableUnion u;
   VariableUnion local_18;
   byte local_10;
   
-  pAVar5 = GetInstance(this,(ASM_Context *)0x0,param_1);
-  if (pAVar5 == (ASM_Instance *)0x0) {
+  pAVar3 = GetInstance(this,(ASM_Context *)0x0,entNum);
+  if (pAVar3 == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  uVar3 = pAVar5->m_EphemeralEventParamTableID;
-  if (uVar3 == 0) {
-    uVar3 = AI_GetBlackboardID(pAVar5->m_EntNum);
-    if (uVar3 == 0) {
+  uVar2 = pAVar3->m_EphemeralEventParamTableID;
+  if (uVar2 == 0) {
+    uVar2 = AI_GetBlackboardID(pAVar3->m_EntNum);
+    if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x103,
                          ASSERT_TYPE_ASSERT,"(blackboardID != 0)","%s");
     }
-    if (pAVar5->m_pScrContext == (scrContext_t *)0x0) {
+    if (pAVar3->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x105,
                          ASSERT_TYPE_ASSERT,"( pInst->m_pScrContext )","%s");
     }
-    psVar1 = pAVar5->m_pScrContext;
-    uVar4 = SL_GetCanonicalString("asm_ephemeral_events");
-    Scr_FindVariableField_Out(psVar1,uVar3,uVar4,(VariableValue *)&local_18);
+    scrContext = pAVar3->m_pScrContext;
+    name = SL_GetCanonicalString("asm_ephemeral_events");
+    Scr_FindVariableField_Out(scrContext,uVar2,name,(VariableValue *)&local_18);
     if (local_10 == 1) {
-      VVar2 = GetObjectType(psVar1,local_18.uintValue);
-      if (VVar2 != VAR_ARRAY) {
+      VVar1 = GetObjectType(scrContext,local_18.uintValue);
+      if (VVar1 != VAR_ARRAY) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x10c,
                            ASSERT_TYPE_ASSERT,
                            "( GetObjectType( scrContext, val.u.pointerValue ) == VAR_ARRAY )","%s");
       }
-      VVar6.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar6.uintValue = local_18.intValue;
-      pAVar5->m_EphemeralEventParamTableID = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
+      pAVar3->m_EphemeralEventParamTableID = local_18.intValue;
     }
     else {
-      VVar6.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
-      VVar6.uintValue = local_18.intValue;
+      u.scriptCodePosValue._4_4_ = local_18.scriptCodePosValue._4_4_;
+      u.uintValue = local_18.intValue;
     }
-    RemoveRefToValue(psVar1,(uint)local_10,VVar6);
-    uVar3 = pAVar5->m_EphemeralEventParamTableID;
+    RemoveRefToValue(scrContext,(uint)local_10,u);
+    uVar2 = pAVar3->m_EphemeralEventParamTableID;
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -2132,13 +2131,13 @@ uint __thiscall Ai_Asm::GetEphemeralEventParamTableIDByEnt(Ai_Asm *this,int para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::ClearEphemeralEvents(Ai_Asm *this,int param_1)
+void __thiscall Ai_Asm::ClearEphemeralEvents(Ai_Asm *this,int entNum)
 
 {
-  ASM_Instance *pAVar1;
+  ASM_Instance *pInst;
   
-  pAVar1 = GetInstance(this,(ASM_Context *)0x0,param_1);
-  Common_Asm::ClearEphemeralEventsByInstance((Common_Asm *)this,pAVar1);
+  pInst = GetInstance(this,(ASM_Context *)0x0,entNum);
+  Common_Asm::ClearEphemeralEventsByInstance((Common_Asm *)this,pInst);
   return;
 }
 
@@ -2167,49 +2166,48 @@ void __thiscall Ai_Asm::ClearEphemeralEvents(Ai_Asm *this,int param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::RunServices(Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM *param_3,int param_4
-                   )
+Ai_Asm::RunServices(Ai_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM *pASM,int entNum)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  uint uVar3;
-  ASM *pAVar4;
-  scrContext_t *psVar5;
-  AI_ASM *pAVar6;
-  gentity_s *pgVar7;
-  int iVar8;
-  longlong lVar9;
+  scr_string_t asmName;
+  int iVar1;
+  uint handle;
+  ASM *pASM_00;
+  scrContext_t *scrContext;
+  AI_ASM *pAVar2;
+  gentity_s *ent;
+  int iVar3;
+  longlong lVar4;
   
-  pAVar6 = (param_3->u).m_AIASM;
-  iVar8 = 0;
-  if (0 < pAVar6->m_NumServices) {
-    lVar9 = 0;
+  pAVar2 = (pASM->u).m_AIASM;
+  iVar3 = 0;
+  if (0 < pAVar2->m_NumServices) {
+    lVar4 = 0;
     do {
-      sVar1 = param_3->m_Name;
-      iVar2 = *(int *)(lVar9 + (longlong)pAVar6->m_Services);
-      if (0x7ff < (uint)param_4) {
+      asmName = pASM->m_Name;
+      iVar1 = *(int *)(lVar4 + (longlong)pAVar2->m_Services);
+      if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x153,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                            "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      if (iVar2 == -1) {
+      if (iVar1 == -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x15c,
                            ASSERT_TYPE_ASSERT,"( funcID != cINVALID_ASM_FUNC_ID )","%s");
       }
-      pgVar7 = g_entities + param_4;
-      pAVar4 = Common_Asm::GetASM((Common_Asm *)this,sVar1);
-      iVar2 = GetFunction(pAVar4,iVar2);
-      psVar5 = ScriptContext_Server();
-      Scr_AddConstString(psVar5,sVar1);
-      uVar3 = GScr_ExecEntThread(pgVar7,iVar2,1);
-      Scr_FreeThread(psVar5,uVar3);
-      pAVar6 = (param_3->u).m_AIASM;
-      iVar8 = iVar8 + 1;
-      lVar9 = lVar9 + 4;
-    } while (iVar8 < pAVar6->m_NumServices);
+      ent = g_entities + entNum;
+      pASM_00 = Common_Asm::GetASM((Common_Asm *)this,asmName);
+      iVar1 = GetFunction(pASM_00,iVar1);
+      scrContext = ScriptContext_Server();
+      Scr_AddConstString(scrContext,asmName);
+      handle = GScr_ExecEntThread(ent,iVar1,1);
+      Scr_FreeThread(scrContext,handle);
+      pAVar2 = (pASM->u).m_AIASM;
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 4;
+    } while (iVar3 < pAVar2->m_NumServices);
   }
   return;
 }
@@ -2224,36 +2222,36 @@ Ai_Asm::RunServices(Ai_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::FreeInstance(Ai_Asm *this,ASM_Context *param_1,int param_2)
+void __thiscall Ai_Asm::FreeInstance(Ai_Asm *this,ASM_Context *context,int entNum)
 
 {
-  ASM_Instance *this_00;
+  ASM_Instance *pInst;
   ASM_Instance **ppAVar1;
   int iVar2;
   
-  this_00 = GetInstanceIfExists(this,param_1,param_2);
-  if (this_00 != (ASM_Instance *)0x0) {
-    if (this_00->m_bInUse == false) {
+  pInst = GetInstanceIfExists(this,context,entNum);
+  if (pInst != (ASM_Instance *)0x0) {
+    if (pInst->m_bInUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x356,
                          ASSERT_TYPE_ASSERT,"(pInstance->m_bInUse)","%s");
     }
-    NotifyAllStatesFinished(this,this_00);
-    Common_Asm::ClearEvents((Common_Asm *)this,this_00);
+    NotifyAllStatesFinished(this,pInst);
+    Common_Asm::ClearEvents((Common_Asm *)this,pInst);
     iVar2 = 0;
-    if (0 < this_00->m_NumSubtrees) {
-      ppAVar1 = this_00->m_Subtrees;
+    if (0 < pInst->m_NumSubtrees) {
+      ppAVar1 = pInst->m_Subtrees;
       do {
         Common_Asm::ClearEvents((Common_Asm *)this,*ppAVar1);
         iVar2 = iVar2 + 1;
         ppAVar1 = ppAVar1 + 1;
-      } while (iVar2 < this_00->m_NumSubtrees);
+      } while (iVar2 < pInst->m_NumSubtrees);
     }
-    Common_Asm::ClearEphemeralEventsByInstance((Common_Asm *)this,this_00);
-    Common_Asm::FreeEphemeralTableIndex((Common_Asm *)this,this_00);
-    RemoveInstance(this,param_2);
-    ASM_ReleaseHistoryObject((short)param_2);
-    ASM_Instance::FreeInstance(this_00);
+    Common_Asm::ClearEphemeralEventsByInstance((Common_Asm *)this,pInst);
+    Common_Asm::FreeEphemeralTableIndex((Common_Asm *)this,pInst);
+    RemoveInstance(this,entNum);
+    ASM_ReleaseHistoryObject((short)entNum);
+    ASM_Instance::FreeInstance(pInst);
   }
   return;
 }
@@ -2270,7 +2268,7 @@ void __thiscall Ai_Asm::FreeInstance(Ai_Asm *this,ASM_Context *param_1,int param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Ai_Asm::NotifyAllStatesFinished(Ai_Asm *this,ASM_Instance *param_1)
+void __thiscall Ai_Asm::NotifyAllStatesFinished(Ai_Asm *this,ASM_Instance *pInst)
 
 {
   int iVar1;
@@ -2282,18 +2280,18 @@ void __thiscall Ai_Asm::NotifyAllStatesFinished(Ai_Asm *this,ASM_Instance *param
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x36d,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar2 = Common_Asm::Utils::GetState(param_1->m_pASM,param_1->m_CurState);
+  pAVar2 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_CurState);
   if (pAVar2 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  iVar4 = param_1->m_EntNum;
+  iVar4 = pInst->m_EntNum;
   SL_ConvertToString(pAVar2->m_Name);
   iVar1 = Com_sprintf_truncate(local_a8,0x80,"%s_finished");
   if (iVar1 < 0) {
@@ -2304,13 +2302,13 @@ void __thiscall Ai_Asm::NotifyAllStatesFinished(Ai_Asm *this,ASM_Instance *param
   }
   Notify(this,iVar4,local_a8);
   iVar4 = 0;
-  if (0 < param_1->m_NumSubtrees) {
-    ppAVar3 = param_1->m_Subtrees;
+  if (0 < pInst->m_NumSubtrees) {
+    ppAVar3 = pInst->m_Subtrees;
     do {
       NotifyAllStatesFinished(this,*ppAVar3);
       iVar4 = iVar4 + 1;
       ppAVar3 = ppAVar3 + 1;
-    } while (iVar4 < param_1->m_NumSubtrees);
+    } while (iVar4 < pInst->m_NumSubtrees);
   }
   return;
 }
@@ -2325,12 +2323,12 @@ void __thiscall Ai_Asm::NotifyAllStatesFinished(Ai_Asm *this,ASM_Instance *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_History * __thiscall Ai_Asm::GetHistoryObject(Ai_Asm *this,ASM_Instance *param_1)
+ASM_History * __thiscall Ai_Asm::GetHistoryObject(Ai_Asm *this,ASM_Instance *pInst)
 
 {
   ASM_History *pAVar1;
   
-  pAVar1 = ASM_GetHistoryObject((short)param_1->m_EntNum);
+  pAVar1 = ASM_GetHistoryObject((short)pInst->m_EntNum);
   return pAVar1;
 }
 
@@ -2363,18 +2361,18 @@ ASM_History * __thiscall Ai_Asm::GetHistoryObject(Ai_Asm *this,ASM_Instance *par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall Ai_Asm::DebugRender(Ai_Asm *this,ASM_Instance *param_1,vec3_t *param_2,int param_3)
+void __thiscall Ai_Asm::DebugRender(Ai_Asm *this,ASM_Instance *pInst,vec3_t *drawPos,int dTime)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   int iVar3;
-  scr_string_t sVar4;
-  ASM_EphemeralEvent *pAVar5;
-  bool bVar6;
-  int iVar7;
-  gentity_s *pgVar8;
-  undefined1 auVar9 [16];
+  scr_string_t stringValue;
+  ASM_EphemeralEvent *pEphemeralEventTable;
+  bool bShouldDrawHistory;
+  int duration;
+  gentity_s *es;
+  undefined1 auVar4 [16];
   undefined1 auStackY_118 [32];
   vec3_t local_d8;
   char local_c8 [128];
@@ -2382,7 +2380,7 @@ void __thiscall Ai_Asm::DebugRender(Ai_Asm *this,ASM_Instance *param_1,vec3_t *p
   
   pdVar1 = DVARINT_ai_debugAsm;
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"( pInst )","%s");
@@ -2398,12 +2396,12 @@ void __thiscall Ai_Asm::DebugRender(Ai_Asm *this,ASM_Instance *param_1,vec3_t *p
   if (iVar3 == 0) {
     return;
   }
-  auVar9._0_12_ = ZEXT812(0);
-  auVar9._12_4_ = 0;
-  auVar9 = vroundss_avx(auVar9,ZEXT416((uint)((float)param_3 * 0.02)),2);
-  iVar7 = (int)auVar9._0_4_;
+  auVar4._0_12_ = ZEXT812(0);
+  auVar4._12_4_ = 0;
+  auVar4 = vroundss_avx(auVar4,ZEXT416((uint)((float)dTime * 0.02)),2);
+  duration = (int)auVar4._0_4_;
   if (iVar3 == 1) {
-    bVar6 = false;
+    bShouldDrawHistory = false;
   }
   else {
     if (iVar3 == 2) {
@@ -2414,39 +2412,39 @@ void __thiscall Ai_Asm::DebugRender(Ai_Asm *this,ASM_Instance *param_1,vec3_t *p
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-      if ((pdVar2->current).integer == param_1->m_EntNum) {
-        local_d8._0_8_ = *(undefined8 *)param_2;
-        local_d8.v[2] = param_2->v[2];
-        Common_Asm::Utils::DebugRender_States3D(param_1,true,&local_d8,true,iVar7);
-        if (param_1->m_EphemeralTableIndex == 0xff) {
-          pAVar5 = (ASM_EphemeralEvent *)0x0;
+      if ((pdVar2->current).integer == pInst->m_EntNum) {
+        local_d8._0_8_ = *(undefined8 *)drawPos;
+        local_d8.v[2] = drawPos->v[2];
+        Common_Asm::Utils::DebugRender_States3D(pInst,true,&local_d8,true,duration);
+        if (pInst->m_EphemeralTableIndex == 0xff) {
+          pEphemeralEventTable = (ASM_EphemeralEvent *)0x0;
         }
         else {
-          pAVar5 = Common_Asm::GetEphemeralEventTable((Common_Asm *)this,param_1);
+          pEphemeralEventTable = Common_Asm::GetEphemeralEventTable((Common_Asm *)this,pInst);
         }
-        Common_Asm::Utils::DebugRender_EntDetails(param_1,pAVar5,true,iVar7);
+        Common_Asm::Utils::DebugRender_EntDetails(pInst,pEphemeralEventTable,true,duration);
       }
       goto LAB_1409ca91c;
     }
     if ((iVar3 != 3) ||
        ((iVar3 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_debugEntIndex,"ai_debugEntIndex"),
-        iVar3 != -1 && (iVar3 != param_1->m_EntNum)))) goto LAB_1409ca91c;
-    bVar6 = true;
+        iVar3 != -1 && (iVar3 != pInst->m_EntNum)))) goto LAB_1409ca91c;
+    bShouldDrawHistory = true;
   }
-  local_d8._0_8_ = *(undefined8 *)param_2;
-  local_d8.v[2] = param_2->v[2];
-  Common_Asm::Utils::DebugRender_States3D(param_1,bVar6,&local_d8,true,iVar7);
+  local_d8._0_8_ = *(undefined8 *)drawPos;
+  local_d8.v[2] = drawPos->v[2];
+  Common_Asm::Utils::DebugRender_States3D(pInst,bShouldDrawHistory,&local_d8,true,duration);
 LAB_1409ca91c:
   pdVar1 = DVARBOOL_ai_debugArc;
   if (DVARBOOL_ai_debugArc != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugArc);
     if ((pdVar1->current).enabled != false) {
-      pgVar8 = g_entities + param_1->m_EntNum;
-      sVar4 = BG_AnimationState_GetAnimsetName(&pgVar8->s);
-      SL_ConvertToString(sVar4);
+      es = g_entities + pInst->m_EntNum;
+      stringValue = BG_AnimationState_GetAnimsetName(&es->s);
+      SL_ConvertToString(stringValue);
       Com_sprintf<128>(&local_c8,"arc: %s %d %d");
-      local_d8._0_8_ = *(undefined8 *)&(pgVar8->r).currentOrigin;
-      local_d8.v[2] = (pgVar8->r).currentOrigin.v[2] + 90.0;
+      local_d8._0_8_ = *(undefined8 *)&(es->r).currentOrigin;
+      local_d8.v[2] = (es->r).currentOrigin.v[2] + 90.0;
       G_Main_AddDebugString(&local_d8,&colorLtYellow,0.3,local_c8);
     }
     return;
@@ -2466,10 +2464,10 @@ LAB_1409ca91c:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AI_ASM_FireEvent(ASM_Instance *param_1,scr_string_t param_2)
+void __cdecl AI_ASM_FireEvent(ASM_Instance *pInst,scr_string_t eventName)
 
 {
-  AI_ASM_FireEvent(param_1,param_2,(VariableValue *)0x0);
+  AI_ASM_FireEvent(pInst,eventName,(VariableValue *)0x0);
   return;
 }
 
@@ -2484,7 +2482,7 @@ void __cdecl AI_ASM_FireEvent(ASM_Instance *param_1,scr_string_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AI_ASM_FireEvent(ASM_Instance *param_1,scr_string_t param_2,VariableValue *param_3)
+void __cdecl AI_ASM_FireEvent(ASM_Instance *pInst,scr_string_t eventName,VariableValue *pParam)
 
 {
   scr_string_t **ppsVar1;
@@ -2493,14 +2491,14 @@ void __cdecl AI_ASM_FireEvent(ASM_Instance *param_1,scr_string_t param_2,Variabl
   ppsVar1 = s_aiAsmIgnoreEventNames;
   uVar2 = 0;
   do {
-    if (param_2 == **ppsVar1) {
+    if (eventName == **ppsVar1) {
       return;
     }
     uVar2 = uVar2 + 1;
     ppsVar1 = ppsVar1 + 1;
   } while (uVar2 < 6);
   if (Ai_Asm::ms_instance != (Ai_Asm *)0x0) {
-    Common_Asm::FireEvent((Common_Asm *)Ai_Asm::ms_instance,param_1,param_2,param_3);
+    Common_Asm::FireEvent((Common_Asm *)Ai_Asm::ms_instance,pInst,eventName,pParam);
     return;
   }
                     /* WARNING: Subroutine does not return */

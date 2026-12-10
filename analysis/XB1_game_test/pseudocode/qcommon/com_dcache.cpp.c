@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // ptradd PTRSUB 14cdc9da8 40 1
 // ptradd PTRSUB 14cdc9db0 40 1
 
-int __cdecl DCache_Throttle(uint param_1)
+int __cdecl DCache_Throttle(uint bytesUploaded)
 
 {
   int iVar1;
@@ -36,8 +36,8 @@ int __cdecl DCache_Throttle(uint param_1)
   iVar2 = Sys_Milliseconds();
   iVar4 = 0;
   uVar3 = (iVar2 - s_xferThrottleStartTime) * iVar1;
-  if (uVar3 < param_1) {
-    iVar4 = (int)(param_1 - uVar3) / iVar1;
+  if (uVar3 < bytesUploaded) {
+    iVar4 = (int)(bytesUploaded - uVar3) / iVar1;
   }
   return iVar4;
 }
@@ -76,7 +76,7 @@ bool __cdecl DCache_IsHDDPresent(void)
 // global s_dcacheSimulateNoHDD 14ca4e2e0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14ca4e2e0 40 1
 
-bool __cdecl DCache_IsCached(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3)
+bool __cdecl DCache_IsCached(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location)
 
 {
   bool bVar1;
@@ -85,7 +85,7 @@ bool __cdecl DCache_IsCached(dcacheType_t param_1,ulong64 param_2,dcacheLocation
   s_dcacheHDDAvailable = true;
   if ((s_dcacheSimulateNoHDD == (dvar_t *)0x0) ||
      ((s_dcacheSimulateNoHDD->current).enabled == false)) {
-    bVar1 = DCache_TOC_IsCached(param_1,param_2,param_3);
+    bVar1 = DCache_TOC_IsCached(cacheType,fileID,location);
     cVar2 = bVar1 + '\x01';
   }
   else {
@@ -101,14 +101,14 @@ bool __cdecl DCache_IsCached(dcacheType_t param_1,ulong64 param_2,dcacheLocation
 // 141398AC0  DCache_GetFileIDByFilename  (qcommon/com_dcache.cpp:149)
 
 ulong64 __cdecl
-DCache_GetFileIDByFilename(char *param_1,dcacheType_t param_2,dcacheLocation_t param_3)
+DCache_GetFileIDByFilename(char *filename,dcacheType_t cacheType,dcacheLocation_t location)
 
 {
   bool bVar1;
   ulong64 uVar2;
   ulong64 local_res20;
   
-  bVar1 = DCache_TOC_GetFileIDByFilename(param_1,param_2,param_3,&local_res20);
+  bVar1 = DCache_TOC_GetFileIDByFilename(filename,cacheType,location,&local_res20);
   uVar2 = 0;
   if (bVar1) {
     uVar2 = local_res20;
@@ -142,7 +142,7 @@ ulong64 __cdecl DCache_GetNextLocalFileID(void)
 // global s_dcacheSimulateNoHDD 14ca4e2e0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14ca4e2e0 40 1
 
-int __cdecl DCache_GetFileSize(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3)
+int __cdecl DCache_GetFileSize(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location)
 
 {
   bool bVar1;
@@ -152,14 +152,14 @@ int __cdecl DCache_GetFileSize(dcacheType_t param_1,ulong64 param_2,dcacheLocati
   s_dcacheHDDAvailable = true;
   if ((s_dcacheSimulateNoHDD == (dvar_t *)0x0) ||
      ((s_dcacheSimulateNoHDD->current).enabled == false)) {
-    bVar1 = DCache_TOC_IsCached(param_1,param_2,param_3);
+    bVar1 = DCache_TOC_IsCached(cacheType,fileID,location);
     cVar3 = bVar1 + '\x01';
   }
   else {
     cVar3 = '\x03';
   }
   if ((cVar3 != '\x01') && (cVar3 == '\x02')) {
-    iVar2 = DCache_TOC_GetFileSize(param_1,param_2,param_3);
+    iVar2 = DCache_TOC_GetFileSize(cacheType,fileID,location);
     return iVar2;
   }
   return 0;
@@ -173,17 +173,17 @@ int __cdecl DCache_GetFileSize(dcacheType_t param_1,ulong64 param_2,dcacheLocati
 // ptradd PTRSUB 14ca4e2e0 40 1
 
 bool __cdecl
-DCache_WriteToCache(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,short param_4,
-                   char *param_5,int param_6,uint param_7,uint param_8,uint param_9,bool param_10,
-                   int param_11,uchar *param_12)
+DCache_WriteToCache(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,short originID,
+                   char *fileName,int fileNameSize,uint fileVersion,uint createTime,
+                   uint modifiedTime,bool beginStream,int bufferSize,uchar *buffer)
 
 {
   bool bVar1;
   dcacheResult_t dVar2;
   Online_ErrorReporting *pOVar3;
-  dcacheTOC_t *pdVar4;
-  char cVar5;
-  Online_Error_CAT_DCACHE_t OVar6;
+  dcacheTOC_t *toc;
+  char cVar4;
+  Online_Error_CAT_DCACHE_t errorCode;
   
   s_dcacheHDDAvailable = true;
   if ((s_dcacheSimulateNoHDD != (dvar_t *)0x0) &&
@@ -191,57 +191,57 @@ DCache_WriteToCache(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_
     s_dcacheHDDAvailable = true;
     return false;
   }
-  DCache_IO_ValidateTOCFileHandle(param_1,true);
-  DCache_IO_ValidateDataFileHandle(param_1,true);
+  DCache_IO_ValidateTOCFileHandle(cacheType,true);
+  DCache_IO_ValidateDataFileHandle(cacheType,true);
   s_dcacheHDDAvailable = true;
   if ((s_dcacheSimulateNoHDD == (dvar_t *)0x0) ||
      ((s_dcacheSimulateNoHDD->current).enabled == false)) {
-    bVar1 = DCache_TOC_IsCached(param_1,param_2,param_3);
-    cVar5 = bVar1 + '\x01';
+    bVar1 = DCache_TOC_IsCached(cacheType,fileID,location);
+    cVar4 = bVar1 + '\x01';
   }
   else {
-    cVar5 = '\x03';
+    cVar4 = '\x03';
   }
-  if (cVar5 != '\x01') {
-    if (cVar5 != '\x02') {
-      if (cVar5 == '\x03') {
+  if (cVar4 != '\x01') {
+    if (cVar4 != '\x02') {
+      if (cVar4 == '\x03') {
         return false;
       }
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
-      OVar6 = WRITE_FAILED;
+      errorCode = WRITE_FAILED;
       goto LAB_141399a0e;
     }
-    bVar1 = DCache_DeleteFromCache(param_1,param_2,param_3);
+    bVar1 = DCache_DeleteFromCache(cacheType,fileID,location);
     if (!bVar1) {
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar3,WRITE_TOC_FLUSH_ON_DELETE,(char *)0x0);
-      DCache_TOC_FlushTOC(param_1,true);
+      DCache_TOC_FlushTOC(cacheType,true);
     }
   }
-  if (param_11 == 0) {
+  if (bufferSize == 0) {
     pOVar3 = Online_ErrorReporting::GetInstancePtr();
-    OVar6 = WRITE_ZERO_BYTES;
+    errorCode = WRITE_ZERO_BYTES;
   }
   else {
-    dVar2 = DCache_TOC_Allocate(param_1,param_2,param_3,param_4,param_5,param_6,param_11,param_7,
-                                param_10,param_8,param_9);
+    dVar2 = DCache_TOC_Allocate(cacheType,fileID,location,originID,fileName,fileNameSize,bufferSize,
+                                fileVersion,beginStream,createTime,modifiedTime);
     if (dVar2 == DCACHE_RESULT_ALLOCATED) {
-      if (param_10) {
+      if (beginStream) {
         return true;
       }
-      bVar1 = DCache_IO_WriteToCache(param_1,param_2,param_3,param_11,param_12);
+      bVar1 = DCache_IO_WriteToCache(cacheType,fileID,location,bufferSize,buffer);
       if (!bVar1) {
         return false;
       }
-      pdVar4 = DCache_TOC_GetTOC(param_1);
-      DCache_IO_SerializeTOC(param_1,pdVar4);
+      toc = DCache_TOC_GetTOC(cacheType);
+      DCache_IO_SerializeTOC(cacheType,toc);
       return true;
     }
     pOVar3 = Online_ErrorReporting::GetInstancePtr();
-    OVar6 = WRITE_ALLOCATION;
+    errorCode = WRITE_ALLOCATION;
   }
 LAB_141399a0e:
-  Online_ErrorReporting::ReportError(pOVar3,OVar6,(char *)0x0);
+  Online_ErrorReporting::ReportError(pOVar3,errorCode,(char *)0x0);
   return false;
 }
 
@@ -253,8 +253,8 @@ LAB_141399a0e:
 
 int __cdecl
 DCache_StreamToCache
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,int param_5,
-          uchar *param_6)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int offset,int size,
+          uchar *buffer)
 
 {
   int iVar1;
@@ -266,9 +266,9 @@ DCache_StreamToCache
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(DCache_IsHDDPresent())","%s");
   }
-  DCache_IO_ValidateTOCFileHandle(param_1,true);
-  DCache_IO_ValidateDataFileHandle(param_1,true);
-  iVar1 = DCache_IO_StreamToCache(param_1,param_2,param_3,param_4,param_5,param_6);
+  DCache_IO_ValidateTOCFileHandle(cacheType,true);
+  DCache_IO_ValidateDataFileHandle(cacheType,true);
+  iVar1 = DCache_IO_StreamToCache(cacheType,fileID,location,offset,size,buffer);
   return iVar1;
 }
 
@@ -277,14 +277,15 @@ DCache_StreamToCache
 
 bool __cdecl
 DCache_StreamToCacheComplete
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,uint param_5,
-          uint param_6)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int finalSize,
+          uint createTime,uint modifiedTime)
 
 {
   bool bVar1;
   Online_ErrorReporting *this;
   
-  bVar1 = DCache_IO_StreamToCacheComplete(param_1,param_2,param_3,param_4,param_5,param_6);
+  bVar1 = DCache_IO_StreamToCacheComplete
+                    (cacheType,fileID,location,finalSize,createTime,modifiedTime);
   if (bVar1) {
     return true;
   }
@@ -302,7 +303,7 @@ DCache_StreamToCacheComplete
 
 bool __cdecl
 DCache_ReadFromCache
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,uchar *param_5)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int size,uchar *buffer)
 
 {
   bool bVar1;
@@ -312,12 +313,12 @@ DCache_ReadFromCache
   s_dcacheHDDAvailable = true;
   if ((s_dcacheSimulateNoHDD == (dvar_t *)0x0) ||
      ((s_dcacheSimulateNoHDD->current).enabled == false)) {
-    DCache_IO_ValidateTOCFileHandle(param_1,true);
-    DCache_IO_ValidateDataFileHandle(param_1,true);
+    DCache_IO_ValidateTOCFileHandle(cacheType,true);
+    DCache_IO_ValidateDataFileHandle(cacheType,true);
     s_dcacheHDDAvailable = true;
     if ((s_dcacheSimulateNoHDD == (dvar_t *)0x0) ||
        ((s_dcacheSimulateNoHDD->current).enabled == false)) {
-      bVar1 = DCache_TOC_IsCached(param_1,param_2,param_3);
+      bVar1 = DCache_TOC_IsCached(cacheType,fileID,location);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x146,
@@ -330,15 +331,15 @@ DCache_ReadFromCache
       iVar3 = 3;
     }
     if (iVar3 == 2) {
-      bVar1 = DCache_IO_ReadFromCache(param_1,param_2,param_3,param_4,param_5);
+      bVar1 = DCache_IO_ReadFromCache(cacheType,fileID,location,size,buffer);
       if (bVar1) {
         return true;
       }
-      bVar1 = DCache_DeleteFromCache(param_1,param_2,param_3);
+      bVar1 = DCache_DeleteFromCache(cacheType,fileID,location);
       pOVar2 = Online_ErrorReporting::GetInstancePtr();
       if (!bVar1) {
         Online_ErrorReporting::ReportError(pOVar2,READ_TOC_FLUSH_ON_DELETE,(char *)0x0);
-        DCache_TOC_FlushTOC(param_1,true);
+        DCache_TOC_FlushTOC(cacheType,true);
         return false;
       }
       Online_ErrorReporting::ReportError(pOVar2,READ_FILE_DELETED,(char *)0x0);
@@ -360,8 +361,8 @@ DCache_ReadFromCache
 
 bool __cdecl
 DCache_ReadFromCacheByOffset
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,int param_5,
-          uchar *param_6,int *param_7,bool param_8)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int offset,int size,
+          uchar *buffer,int *numBytesRead,bool validateChecksum)
 
 {
   bool bVar1;
@@ -373,10 +374,11 @@ DCache_ReadFromCacheByOffset
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"(DCache_IsHDDPresent())","%s");
   }
-  DCache_IO_ValidateTOCFileHandle(param_1,false);
-  DCache_IO_ValidateDataFileHandle(param_1,false);
+  DCache_IO_ValidateTOCFileHandle(cacheType,false);
+  DCache_IO_ValidateDataFileHandle(cacheType,false);
   bVar1 = DCache_IO_ReadFromCacheByOffset
-                    (param_1,param_2,param_3,param_4,param_5 + param_4,param_6,param_7,param_8);
+                    (cacheType,fileID,location,offset,size + offset,buffer,numBytesRead,
+                     validateChecksum);
   return bVar1;
 }
 
@@ -386,7 +388,7 @@ DCache_ReadFromCacheByOffset
 // global s_dcacheSimulateNoHDD 14ca4e2e0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14ca4e2e0 40 1
 
-int __cdecl DCache_GetFileIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3)
+int __cdecl DCache_GetFileIndex(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location)
 
 {
   dcacheTOC_t *pdVar1;
@@ -401,7 +403,7 @@ int __cdecl DCache_GetFileIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocat
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"(DCache_IsHDDPresent())","%s");
   }
-  pdVar1 = DCache_TOC_GetTOC(param_1);
+  pdVar1 = DCache_TOC_GetTOC(cacheType);
   if (pdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x185,
@@ -412,7 +414,7 @@ int __cdecl DCache_GetFileIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocat
     pdVar2 = &pdVar1->m_fileInfo[0].m_details.m_location;
     uVar4 = uVar3;
     do {
-      if ((((dcacheFileDetails_t *)(pdVar2 + -2))->m_fileID == param_2) && (*pdVar2 == param_3)) {
+      if ((((dcacheFileDetails_t *)(pdVar2 + -2))->m_fileID == fileID) && (*pdVar2 == location)) {
         return (int)uVar4;
       }
       uVar4 = (ulonglong)((int)uVar4 + 1);
@@ -426,20 +428,20 @@ int __cdecl DCache_GetFileIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocat
 
 // 1413989F0  DCache_DeleteFromCache  (qcommon/com_dcache.cpp:406)
 
-bool __cdecl DCache_DeleteFromCache(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3)
+bool __cdecl DCache_DeleteFromCache(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location)
 
 {
   bool bVar1;
-  dcacheTOC_t *pdVar2;
+  dcacheTOC_t *toc;
   int local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = DCache_TOC_GetIndex(param_1,param_2,param_3,local_res20);
+  bVar1 = DCache_TOC_GetIndex(cacheType,fileID,location,local_res20);
   if (bVar1) {
-    DCache_TOC_RemoveFile(param_1,local_res20[0]);
-    pdVar2 = DCache_TOC_GetTOC(param_1);
-    DCache_TOC_CondenseTOC(pdVar2);
-    DCache_SaveTOC(param_1);
+    DCache_TOC_RemoveFile(cacheType,local_res20[0]);
+    toc = DCache_TOC_GetTOC(cacheType);
+    DCache_TOC_CondenseTOC(toc);
+    DCache_SaveTOC(cacheType);
     return true;
   }
   return false;
@@ -449,19 +451,19 @@ bool __cdecl DCache_DeleteFromCache(dcacheType_t param_1,ulong64 param_2,dcacheL
 // 141398A60  DCache_DeleteFromCacheInMemory  (qcommon/com_dcache.cpp:421)
 
 bool __cdecl
-DCache_DeleteFromCacheInMemory(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3)
+DCache_DeleteFromCacheInMemory(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location)
 
 {
   bool bVar1;
-  dcacheTOC_t *pdVar2;
+  dcacheTOC_t *toc;
   int local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = DCache_TOC_GetIndex(param_1,param_2,param_3,local_res20);
+  bVar1 = DCache_TOC_GetIndex(cacheType,fileID,location,local_res20);
   if (bVar1) {
-    DCache_TOC_RemoveFile(param_1,local_res20[0]);
-    pdVar2 = DCache_TOC_GetTOC(param_1);
-    DCache_TOC_CondenseTOC(pdVar2);
+    DCache_TOC_RemoveFile(cacheType,local_res20[0]);
+    toc = DCache_TOC_GetTOC(cacheType);
+    DCache_TOC_CondenseTOC(toc);
     return true;
   }
   return false;
@@ -470,14 +472,14 @@ DCache_DeleteFromCacheInMemory(dcacheType_t param_1,ulong64 param_2,dcacheLocati
 
 // 141399390  DCache_SaveTOC  (qcommon/com_dcache.cpp:435)
 
-bool __cdecl DCache_SaveTOC(dcacheType_t param_1)
+bool __cdecl DCache_SaveTOC(dcacheType_t cacheType)
 
 {
   bool bVar1;
-  dcacheTOC_t *pdVar2;
+  dcacheTOC_t *toc;
   
-  pdVar2 = DCache_TOC_GetTOC(param_1);
-  bVar1 = DCache_IO_SerializeTOC(param_1,pdVar2);
+  toc = DCache_TOC_GetTOC(cacheType);
+  bVar1 = DCache_IO_SerializeTOC(cacheType,toc);
   return bVar1;
 }
 
@@ -497,14 +499,14 @@ bool __cdecl DCache_SaveTOC(dcacheType_t param_1)
 // ptradd PTRSUB 14cdc9da8 40 1
 // ptradd PTRSUB 14cdc9db0 40 1
 
-uint __cdecl DCache_UploadDataCallback(void *param_1,uint param_2,uint param_3)
+uint __cdecl DCache_UploadDataCallback(void *data,uint dataSize,uint bytesUploaded)
 
 {
   int iVar1;
   bool bVar2;
   int iVar3;
-  int iVar4;
-  uint uVar5;
+  int msec;
+  uint uVar4;
   uint local_res18 [4];
   
   s_dcacheHDDAvailable = true;
@@ -514,32 +516,32 @@ uint __cdecl DCache_UploadDataCallback(void *param_1,uint param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x1d5,
                        ASSERT_TYPE_ASSERT,"(DCache_IsHDDPresent())","%s");
   }
-  if ((uint)s_dcacheUploadState.m_fileSize < param_3) {
+  if ((uint)s_dcacheUploadState.m_fileSize < bytesUploaded) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,
                        "(bytesUploaded <= ( unsigned int )s_dcacheUploadState.m_fileSize)","%s");
   }
-  if (param_3 != s_dcacheUploadState.m_fileSize) {
-    if ((uint)s_dcacheUploadState.m_fileSize < param_2 + param_3) {
-      param_2 = s_dcacheUploadState.m_fileSize - param_3;
+  if (bytesUploaded != s_dcacheUploadState.m_fileSize) {
+    if ((uint)s_dcacheUploadState.m_fileSize < dataSize + bytesUploaded) {
+      dataSize = s_dcacheUploadState.m_fileSize - bytesUploaded;
     }
     if ((dcacheThrottleEnabled->current).enabled == false) {
-      iVar4 = 0;
+      msec = 0;
     }
     else {
       iVar1 = (dcacheThrottleKBytesPerSec->current).integer;
       iVar3 = Sys_Milliseconds();
-      iVar4 = 0;
-      uVar5 = (iVar3 - s_xferThrottleStartTime) * iVar1;
-      if (uVar5 < param_3) {
-        iVar4 = (int)(param_3 - uVar5) / iVar1;
+      msec = 0;
+      uVar4 = (iVar3 - s_xferThrottleStartTime) * iVar1;
+      if (uVar4 < bytesUploaded) {
+        msec = (int)(bytesUploaded - uVar4) / iVar1;
       }
     }
-    Sys_Sleep(iVar4);
+    Sys_Sleep(msec);
     bVar2 = DCache_IO_ReadFromCacheByOffset
                       (s_dcacheUploadState.m_cacheType,s_dcacheUploadState.m_fileID,
-                       s_dcacheUploadState.m_location,param_3,param_2 + param_3,param_1,
+                       s_dcacheUploadState.m_location,bytesUploaded,dataSize + bytesUploaded,data,
                        (int *)local_res18,true);
     if (bVar2) {
       if (0 < (int)local_res18[0]) {
@@ -560,11 +562,11 @@ uint __cdecl DCache_UploadDataCallback(void *param_1,uint param_2,uint param_3)
 // global s_dcacheUploadState 14ca4e300 HighGlobal ulong64 (8)
 // global s_dcacheUploadState 14ca4e30c HighGlobal int (4)
 
-void __cdecl DCache_GetUploadFileInformation(ulong64 *param_1,int *param_2)
+void __cdecl DCache_GetUploadFileInformation(ulong64 *fileID,int *fileSize)
 
 {
-  *param_1 = s_dcacheUploadState.m_fileID;
-  *param_2 = s_dcacheUploadState.m_fileSize;
+  *fileID = s_dcacheUploadState.m_fileID;
+  *fileSize = s_dcacheUploadState.m_fileSize;
   return;
 }
 
@@ -578,32 +580,32 @@ void __cdecl DCache_GetUploadFileInformation(ulong64 *param_1,int *param_2)
 // global s_dcacheUploadState 14ca4e310 HighGlobal dcacheLocation_t (4)
 // ptradd PTRSUB 14ca4e2e0 40 1
 
-void __cdecl DCache_ClearStreaming(dcacheType_t param_1)
+void __cdecl DCache_ClearStreaming(dcacheType_t cacheType)
 
 {
-  dcacheType_t dVar1;
-  bool bVar2;
-  dcacheTOC_t *pdVar3;
+  dcacheType_t cacheType_00;
+  bool bVar1;
+  dcacheTOC_t *toc;
   int local_res10 [6];
   
-  dVar1 = s_dcacheUploadState.m_cacheType;
+  cacheType_00 = s_dcacheUploadState.m_cacheType;
   s_dcacheUploadState.m_isStreamingInProgress = false;
   s_dcacheHDDAvailable = true;
   if ((s_dcacheSimulateNoHDD == (dvar_t *)0x0) ||
      ((s_dcacheSimulateNoHDD->current).enabled == false)) {
-    if (param_1 == DCACHE_TYPE_PERSISTENT) {
+    if (cacheType == DCACHE_TYPE_PERSISTENT) {
       local_res10[0] = 0;
-      bVar2 = DCache_TOC_GetIndex(s_dcacheUploadState.m_cacheType,s_dcacheUploadState.m_fileID,
+      bVar1 = DCache_TOC_GetIndex(s_dcacheUploadState.m_cacheType,s_dcacheUploadState.m_fileID,
                                   s_dcacheUploadState.m_location,local_res10);
-      if (bVar2) {
-        DCache_TOC_RemoveFile(dVar1,local_res10[0]);
-        pdVar3 = DCache_TOC_GetTOC(dVar1);
-        DCache_TOC_CondenseTOC(pdVar3);
-        DCache_SaveTOC(dVar1);
+      if (bVar1) {
+        DCache_TOC_RemoveFile(cacheType_00,local_res10[0]);
+        toc = DCache_TOC_GetTOC(cacheType_00);
+        DCache_TOC_CondenseTOC(toc);
+        DCache_SaveTOC(cacheType_00);
         return;
       }
     }
-    DCache_TOC_FlushTOC(param_1,true);
+    DCache_TOC_FlushTOC(cacheType,true);
   }
   return;
 }
@@ -624,36 +626,36 @@ void __cdecl DCache_ClearStreaming(dcacheType_t param_1)
 
 bool __cdecl
 DCache_UploadFromCache
-          (int param_1,dcacheType_t param_2,ulong64 param_3,dcacheLocation_t param_4,
-          contentServerWriteFileInfo *param_5)
+          (int controllerIndex,dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          contentServerWriteFileInfo *info)
 
 {
   int iVar1;
   dcacheTOC_t *pdVar2;
   
-  if (param_5 == (contentServerWriteFileInfo *)0x0) {
+  if (info == (contentServerWriteFileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  pdVar2 = DCache_TOC_GetTOC(param_2);
+  pdVar2 = DCache_TOC_GetTOC(cacheType);
   if (pdVar2 != (dcacheTOC_t *)0x0) {
     s_dcacheHDDAvailable = true;
     if ((((s_dcacheSimulateNoHDD == (dvar_t *)0x0) ||
          ((s_dcacheSimulateNoHDD->current).enabled == false)) &&
         (s_dcacheUploadState.m_isStreamingInProgress == false)) &&
-       (s_dcacheUploadState.m_fileIndex = DCache_GetFileIndex(param_2,param_3,param_4),
+       (s_dcacheUploadState.m_fileIndex = DCache_GetFileIndex(cacheType,fileID,location),
        s_dcacheUploadState.m_fileIndex != -1)) {
-      pdVar2 = DCache_TOC_GetTOC(param_2);
+      pdVar2 = DCache_TOC_GetTOC(cacheType);
       s_dcacheUploadState.m_fileSize =
            pdVar2->m_fileInfo[s_dcacheUploadState.m_fileIndex].m_details.m_size;
-      s_dcacheUploadState.m_fileID = param_3;
-      s_dcacheUploadState.m_location = param_4;
-      s_dcacheUploadState.m_cacheType = param_2;
-      param_5->m_dataCallback = DCache_UploadDataCallback;
-      param_5->m_fileSize = s_dcacheUploadState.m_fileSize;
+      s_dcacheUploadState.m_fileID = fileID;
+      s_dcacheUploadState.m_location = location;
+      s_dcacheUploadState.m_cacheType = cacheType;
+      info->m_dataCallback = DCache_UploadDataCallback;
+      info->m_fileSize = s_dcacheUploadState.m_fileSize;
       s_xferThrottleStartTime = Sys_Milliseconds();
-      iVar1 = LiveStorage_CS_WriteFile(param_1,param_5);
+      iVar1 = LiveStorage_CS_WriteFile(controllerIndex,info);
       if (iVar1 != 0) {
         s_dcacheUploadState.m_isStreamingInProgress = true;
         return true;
@@ -680,14 +682,14 @@ void __cdecl Com_DCache_Shutdown(void)
 
 // 141397C90  Com_DCache_Clear  (qcommon/com_dcache.cpp:596)
 
-void __cdecl Com_DCache_Clear(dcacheType_t param_1)
+void __cdecl Com_DCache_Clear(dcacheType_t cacheType)
 
 {
-  dcacheTOC_t *pdVar1;
+  dcacheTOC_t *toc;
   
-  DCache_TOC_FlushTOC(param_1,true);
-  pdVar1 = DCache_TOC_GetTOC(param_1);
-  DCache_IO_SerializeTOC(param_1,pdVar1);
+  DCache_TOC_FlushTOC(cacheType,true);
+  toc = DCache_TOC_GetTOC(cacheType);
+  DCache_IO_SerializeTOC(cacheType,toc);
   return;
 }
 
@@ -697,44 +699,44 @@ void __cdecl Com_DCache_Clear(dcacheType_t param_1)
 ushort __cdecl DCache_IncStartupCount(void)
 
 {
-  dcacheTOC_t *pdVar1;
+  dcacheTOC_t *toc;
   Online_ErrorReporting *this;
   
-  pdVar1 = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
-  if (pdVar1 == (dcacheTOC_t *)0x0) {
+  toc = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
+  if (toc == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,"(toc)","%s");
   }
-  pdVar1->m_startupCount = pdVar1->m_startupCount + 1;
-  if (5 < pdVar1->m_startupCount) {
-    pdVar1->m_cacheInvalidated = true;
+  toc->m_startupCount = toc->m_startupCount + 1;
+  if (5 < toc->m_startupCount) {
+    toc->m_cacheInvalidated = true;
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,TOC_STARTUP_FAILURE_THRESHOLD,(char *)0x0);
   }
-  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,pdVar1);
-  return pdVar1->m_startupCount;
+  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,toc);
+  return toc->m_startupCount;
 }
 
 
 // 1413992E0  DCache_ResetStartupCount  (qcommon/com_dcache.cpp:622)
 
-void __cdecl DCache_ResetStartupCount(bool param_1)
+void __cdecl DCache_ResetStartupCount(bool clearExceeded)
 
 {
-  dcacheTOC_t *pdVar1;
+  dcacheTOC_t *toc;
   
-  pdVar1 = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
-  if (pdVar1 == (dcacheTOC_t *)0x0) {
+  toc = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
+  if (toc == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"(toc)","%s");
   }
-  pdVar1->m_startupCount = 0;
-  if (param_1) {
-    pdVar1->m_cacheInvalidated = false;
+  toc->m_startupCount = 0;
+  if (clearExceeded) {
+    toc->m_cacheInvalidated = false;
   }
-  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,pdVar1);
+  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,toc);
   return;
 }
 
@@ -767,63 +769,64 @@ language_t __cdecl DCache_AdditionalData_GetLanguage(void)
 
 // 141397EF0  DCache_AdditionalData_SetLanguage  (qcommon/com_dcache.cpp:666)
 
-void __cdecl DCache_AdditionalData_SetLanguage(language_t param_1)
+void __cdecl DCache_AdditionalData_SetLanguage(language_t language)
 
 {
-  dcacheTOC_t *pdVar1;
+  dcacheTOC_t *toc;
   
-  pdVar1 = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
-  if (pdVar1 == (dcacheTOC_t *)0x0) {
+  toc = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
+  if (toc == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x29e,
                        ASSERT_TYPE_ASSERT,"(toc)","%s");
   }
-  (pdVar1->m_additionalData).m_languageSetting = param_1;
-  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,pdVar1);
+  (toc->m_additionalData).m_languageSetting = language;
+  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,toc);
   return;
 }
 
 
 // 141398E50  DCache_InvalidatePersistentCache  (qcommon/com_dcache.cpp:679)
 
-void __cdecl DCache_InvalidatePersistentCache(Online_Error_CAT_DCACHE_t param_1,char *param_2)
+void __cdecl
+DCache_InvalidatePersistentCache(Online_Error_CAT_DCACHE_t errorToReport,char *contextString)
 
 {
-  dcacheTOC_t *pdVar1;
+  dcacheTOC_t *toc;
   Online_ErrorReporting *this;
   
-  pdVar1 = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
-  if (pdVar1 == (dcacheTOC_t *)0x0) {
+  toc = DCache_TOC_GetTOC(DCACHE_TYPE_PERSISTENT);
+  if (toc == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache.cpp",0x2ab,
                        ASSERT_TYPE_ASSERT,"(toc)","%s");
   }
-  pdVar1->m_cacheInvalidated = true;
-  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,pdVar1);
+  toc->m_cacheInvalidated = true;
+  DCache_IO_SerializeTOC(DCACHE_TYPE_PERSISTENT,toc);
   this = Online_ErrorReporting::GetInstancePtr();
-  Online_ErrorReporting::ReportError(this,param_1,param_2);
+  Online_ErrorReporting::ReportError(this,errorToReport,contextString);
   return;
 }
 
 
 // 141398FB0  DCache_OnCorruption  (qcommon/com_dcache.cpp:693)
 
-bool __cdecl DCache_OnCorruption(dcacheType_t param_1,DCacheCorruption param_2)
+bool __cdecl DCache_OnCorruption(dcacheType_t cacheType,DCacheCorruption corruptionType)
 
 {
-  dcacheTOC_t *pdVar1;
-  DCacheCorruption DVar2;
+  dcacheTOC_t *toc;
+  DCacheCorruption DVar1;
   
-  pdVar1 = DCache_TOC_GetTOC(param_1);
-  if (pdVar1 == (dcacheTOC_t *)0x0) {
-    DVar2 = CORRUPTION_NO_ACTION;
+  toc = DCache_TOC_GetTOC(cacheType);
+  if (toc == (dcacheTOC_t *)0x0) {
+    DVar1 = CORRUPTION_NO_ACTION;
   }
   else {
-    DVar2 = (pdVar1->m_additionalData).m_corruptionConfig;
+    DVar1 = (toc->m_additionalData).m_corruptionConfig;
   }
-  if ((param_2 & DVar2) != CORRUPTION_NO_ACTION) {
-    DCache_TOC_FlushTOC(param_1,false);
-    DCache_IO_SerializeTOC(param_1,pdVar1);
+  if ((corruptionType & DVar1) != CORRUPTION_NO_ACTION) {
+    DCache_TOC_FlushTOC(cacheType,false);
+    DCache_IO_SerializeTOC(cacheType,toc);
     return true;
   }
   return false;
@@ -836,14 +839,14 @@ void __cdecl DCache_DebugListAll(void)
 
 {
   int iVar1;
-  dcacheType_t dVar2;
+  dcacheType_t cacheType;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 1) {
     DCache_TOC_DumpTOC(DCACHE_TYPE_PERSISTENT);
   }
-  dVar2 = Cmd_ArgInt(1);
-  DCache_TOC_DumpTOC(dVar2);
+  cacheType = Cmd_ArgInt(1);
+  DCache_TOC_DumpTOC(cacheType);
   return;
 }
 
@@ -854,19 +857,19 @@ void __cdecl DCache_DebugClearAll(void)
 
 {
   int iVar1;
-  dcacheType_t dVar2;
-  dcacheTOC_t *pdVar3;
+  dcacheType_t cacheType;
+  dcacheTOC_t *toc;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 1) {
-    dVar2 = DCACHE_TYPE_PERSISTENT;
+    cacheType = DCACHE_TYPE_PERSISTENT;
   }
   else {
-    dVar2 = Cmd_ArgInt(1);
+    cacheType = Cmd_ArgInt(1);
   }
-  pdVar3 = DCache_TOC_GetTOC(dVar2);
-  DCache_TOC_FlushTOC(dVar2,true);
-  DCache_IO_SerializeTOC(dVar2,pdVar3);
+  toc = DCache_TOC_GetTOC(cacheType);
+  DCache_TOC_FlushTOC(cacheType,true);
+  DCache_IO_SerializeTOC(cacheType,toc);
   return;
 }
 
@@ -881,12 +884,12 @@ void __cdecl DCache_DebugRecalcHash(void)
 {
   char *pcVar1;
   int iVar2;
-  dcacheType_t dVar3;
-  int iVar4;
-  dcacheTOC_t *pdVar5;
-  dcacheFileInfo_t *pdVar6;
-  int iVar7;
-  cccHashValueSHA256_t *_Buf2;
+  dcacheType_t cacheType;
+  int iVar3;
+  dcacheTOC_t *pdVar4;
+  dcacheFileInfo_t *pdVar5;
+  int iVar6;
+  cccHashValueSHA256_t *outHash;
   undefined1 auStack_e8 [32];
   char *local_c8;
   char *local_c0;
@@ -972,51 +975,52 @@ void __cdecl DCache_DebugRecalcHash(void)
   if (0 < iVar2) {
     iVar2 = 1;
     local_b8 = 1;
-    dVar3 = Cmd_ArgInt(1);
-    pdVar5 = DCache_TOC_GetTOC(dVar3);
-    iVar4 = Cmd_Argc();
-    if (2 < iVar4) {
+    cacheType = Cmd_ArgInt(1);
+    pdVar4 = DCache_TOC_GetTOC(cacheType);
+    iVar3 = Cmd_Argc();
+    if (2 < iVar3) {
       iVar2 = Cmd_ArgInt(2);
       local_b8 = iVar2;
     }
     Com_Printf(0x10,"============== Hash Itegrity Start ===========\n");
-    iVar4 = 0;
+    iVar3 = 0;
     if (0 < iVar2) {
       do {
-        iVar7 = 0;
-        if (0 < pdVar5->m_numFiles) {
-          pdVar6 = pdVar5->m_fileInfo;
+        iVar6 = 0;
+        if (0 < pdVar4->m_numFiles) {
+          pdVar5 = pdVar4->m_fileInfo;
           do {
-            if ((pdVar6->m_details).m_fileID != 0) {
+            if ((pdVar5->m_details).m_fileID != 0) {
               Com_Printf(0x10,"============== %d ===========\n");
-              local_b0 = *(ulong64 *)(pdVar6->m_details).m_computedHashValue.hashBytes;
-              uStack_a8 = *(undefined8 *)((pdVar6->m_details).m_computedHashValue.hashBytes + 8);
-              uStack_a0 = *(undefined8 *)((pdVar6->m_details).m_computedHashValue.hashBytes + 0x10);
-              uStack_98 = *(undefined8 *)((pdVar6->m_details).m_computedHashValue.hashBytes + 0x18);
+              local_b0 = *(ulong64 *)(pdVar5->m_details).m_computedHashValue.hashBytes;
+              uStack_a8 = *(undefined8 *)((pdVar5->m_details).m_computedHashValue.hashBytes + 8);
+              uStack_a0 = *(undefined8 *)((pdVar5->m_details).m_computedHashValue.hashBytes + 0x10);
+              uStack_98 = *(undefined8 *)((pdVar5->m_details).m_computedHashValue.hashBytes + 0x18);
               ByteBufferToHexString((uchar *)&local_b0,0x20,local_88,0x41);
               local_c0 = local_88;
-              pcVar1 = pdVar5->m_fileInfo[iVar7].m_details.m_name;
+              pcVar1 = pdVar4->m_fileInfo[iVar6].m_details.m_name;
               local_c8 = pcVar1;
               Com_Printf(0x10,"dcache[%d] integrity: Old => %d. %s [%s] \n");
-              _Buf2 = &pdVar5->m_fileInfo[iVar7].m_details.m_computedHashValue;
+              outHash = &pdVar4->m_fileInfo[iVar6].m_details.m_computedHashValue;
               DCache_IO_CalculateHash
-                        (dVar3,(pdVar6->m_details).m_fileID,(pdVar6->m_details).m_location,_Buf2);
-              ByteBufferToHexString(_Buf2->hashBytes,0x20,local_88,0x41);
+                        (cacheType,(pdVar5->m_details).m_fileID,(pdVar5->m_details).m_location,
+                         outHash);
+              ByteBufferToHexString(outHash->hashBytes,0x20,local_88,0x41);
               local_c0 = local_88;
               local_c8 = pcVar1;
               Com_Printf(0x10,"dcache[%d] integrity: New => %d. %s [%s] \n");
-              iVar2 = memcmp(&local_b0,_Buf2,0x20);
+              iVar2 = memcmp(&local_b0,outHash,0x20);
               if (iVar2 != 0) {
                 Com_Printf(0x10,"============== MISMATCH %d =========== \n");
               }
             }
-            iVar7 = iVar7 + 1;
-            pdVar6 = pdVar6 + 1;
+            iVar6 = iVar6 + 1;
+            pdVar5 = pdVar5 + 1;
             iVar2 = local_b8;
-          } while (iVar7 < pdVar5->m_numFiles);
+          } while (iVar6 < pdVar4->m_numFiles);
         }
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < iVar2);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < iVar2);
     }
     Com_Printf(0x10,"============== Hash Itegrity End. %d mismatches. ===========\n");
     return;
@@ -1035,13 +1039,13 @@ void __cdecl DCache_DebugDoIntegrityCheck(void)
 
 {
   char *pcVar1;
-  cccHashValueSHA256_t *_Buf2;
+  cccHashValueSHA256_t *inByteBuffer;
   bool bVar2;
   int iVar3;
-  dcacheType_t dVar4;
-  int iVar5;
-  dcacheTOC_t *pdVar6;
-  dcacheLocation_t *pdVar7;
+  dcacheType_t cacheType;
+  int iVar4;
+  dcacheTOC_t *pdVar5;
+  dcacheLocation_t *pdVar6;
   undefined1 auStack_128 [32];
   char *local_108;
   char *local_100;
@@ -1089,16 +1093,16 @@ void __cdecl DCache_DebugDoIntegrityCheck(void)
     Com_Printf(0x10,"dcache cmd: recalc hash requires cache type. 0 = temp, 1 = perm. \n");
   }
   else {
-    dVar4 = Cmd_ArgInt(1);
-    pdVar6 = DCache_TOC_GetTOC(dVar4);
+    cacheType = Cmd_ArgInt(1);
+    pdVar5 = DCache_TOC_GetTOC(cacheType);
     Com_Printf(0x10,"dcache[%d] integrity: started.\n");
     iVar3 = 0;
-    if (0 < pdVar6->m_numFiles) {
-      pdVar7 = &pdVar6->m_fileInfo[0].m_details.m_location;
+    if (0 < pdVar5->m_numFiles) {
+      pdVar6 = &pdVar5->m_fileInfo[0].m_details.m_location;
       do {
-        if (((dcacheFileDetails_t *)(pdVar7 + -2))->m_fileID != 0) {
+        if (((dcacheFileDetails_t *)(pdVar6 + -2))->m_fileID != 0) {
           DCache_IO_CalculateHash
-                    (dVar4,((dcacheFileDetails_t *)(pdVar7 + -2))->m_fileID,*pdVar7,&local_e8);
+                    (cacheType,((dcacheFileDetails_t *)(pdVar6 + -2))->m_fileID,*pdVar6,&local_e8);
           local_c8[0] = '\0';
           local_c8[1] = '\0';
           local_c8[2] = '\0';
@@ -1165,23 +1169,23 @@ void __cdecl DCache_DebugDoIntegrityCheck(void)
           local_c8[0x3f] = '\0';
           local_c8[0x40] = 0;
           ByteBufferToHexString(local_e8.hashBytes,0x20,local_c8,0x41);
-          _Buf2 = &pdVar6->m_fileInfo[iVar3].m_details.m_computedHashValue;
-          pcVar1 = pdVar6->m_fileInfo[iVar3].m_details.m_name;
-          iVar5 = memcmp(&local_e8,_Buf2,0x20);
-          if (iVar5 == 0) {
+          inByteBuffer = &pdVar5->m_fileInfo[iVar3].m_details.m_computedHashValue;
+          pcVar1 = pdVar5->m_fileInfo[iVar3].m_details.m_name;
+          iVar4 = memcmp(&local_e8,inByteBuffer,0x20);
+          if (iVar4 == 0) {
             local_100 = local_c8;
             local_108 = pcVar1;
             Com_Printf(0x10,"dcache[%d] integrity: Hash Success => %d. %s [%s] \n");
-            iVar5 = 0;
+            iVar4 = 0;
             do {
-              bVar2 = DCache_TOC_IsBitSet(dVar4,iVar3,iVar5);
-              if ((bVar2) && (bVar2 = DCache_IO_DebugIsChecksumValid(dVar4,iVar5), !bVar2)) {
-                local_100 = (char *)CONCAT44(local_100._4_4_,iVar5);
+              bVar2 = DCache_TOC_IsBitSet(cacheType,iVar3,iVar4);
+              if ((bVar2) && (bVar2 = DCache_IO_DebugIsChecksumValid(cacheType,iVar4), !bVar2)) {
+                local_100 = (char *)CONCAT44(local_100._4_4_,iVar4);
                 local_108 = pcVar1;
                 Com_Printf(0x10,"dcache[%d] integrity: Checksum Failed=> %d. %s blk:%d \n");
               }
-              iVar5 = iVar5 + 1;
-            } while (iVar5 < 0x868);
+              iVar4 = iVar4 + 1;
+            } while (iVar4 < 0x868);
           }
           else {
             local_78[0] = '\0';
@@ -1249,7 +1253,7 @@ void __cdecl DCache_DebugDoIntegrityCheck(void)
             local_78[0x3e] = '\0';
             local_78[0x3f] = '\0';
             local_78[0x40] = 0;
-            ByteBufferToHexString(_Buf2->hashBytes,0x20,local_78,0x41);
+            ByteBufferToHexString(inByteBuffer->hashBytes,0x20,local_78,0x41);
             local_f8 = local_78;
             local_100 = local_c8;
             local_108 = pcVar1;
@@ -1257,8 +1261,8 @@ void __cdecl DCache_DebugDoIntegrityCheck(void)
           }
         }
         iVar3 = iVar3 + 1;
-        pdVar7 = pdVar7 + 0x76;
-      } while (iVar3 < pdVar6->m_numFiles);
+        pdVar6 = pdVar6 + 0x76;
+      } while (iVar3 < pdVar5->m_numFiles);
     }
     Com_Printf(0x10,"dcache[%d] integrity: finished.\n");
   }
@@ -1273,33 +1277,33 @@ void __cdecl DCache_DebugDisplayFileBlocks(void)
 {
   bool bVar1;
   int iVar2;
-  dcacheType_t dVar3;
-  dcacheLocation_t dVar4;
-  int iVar5;
+  dcacheType_t cacheType;
+  dcacheLocation_t location;
+  int index;
   
   iVar2 = Cmd_Argc();
   if (iVar2 < 3) {
     Com_Printf(0x10,"dcache cmd: file block listing requires cachetype, location and fileID.\n");
     return;
   }
-  dVar3 = Cmd_ArgInt(1);
-  dVar4 = Cmd_ArgInt(2);
+  cacheType = Cmd_ArgInt(1);
+  location = Cmd_ArgInt(2);
   iVar2 = Cmd_ArgInt(3);
-  DCache_TOC_GetTOC(dVar3);
-  iVar2 = DCache_GetFileIndex(dVar3,(longlong)iVar2,dVar4);
+  DCache_TOC_GetTOC(cacheType);
+  iVar2 = DCache_GetFileIndex(cacheType,(longlong)iVar2,location);
   if (iVar2 == -1) {
     Com_Printf(0x10,"dcache[%d] block list: file not found. [Location:%d, FileID: %zu] \n");
   }
   else {
     Com_Printf(0x10,"dcache[%d] block list: %s [Location:%d, FileID: %zu] \n");
-    iVar5 = 0;
+    index = 0;
     do {
-      bVar1 = DCache_TOC_IsBitSet(dVar3,iVar2,iVar5);
+      bVar1 = DCache_TOC_IsBitSet(cacheType,iVar2,index);
       if (bVar1) {
         Com_Printf(0x10,"blk %d is at index %d. \n");
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 0x868);
+      index = index + 1;
+    } while (index < 0x868);
   }
   return;
 }
@@ -1312,9 +1316,9 @@ void __cdecl DCache_DebugDeleteFile(void)
 {
   bool bVar1;
   int iVar2;
-  dcacheType_t dVar3;
-  dcacheLocation_t dVar4;
-  dcacheTOC_t *pdVar5;
+  dcacheType_t cacheType;
+  dcacheLocation_t location;
+  dcacheTOC_t *toc;
   int local_res8 [2];
   
   iVar2 = Cmd_Argc();
@@ -1322,16 +1326,16 @@ void __cdecl DCache_DebugDeleteFile(void)
     Com_Printf(0x10,"dcache cmd: file delete requires cachetype, location and fileID.\n");
     return;
   }
-  dVar3 = Cmd_ArgInt(1);
-  dVar4 = Cmd_ArgInt(2);
+  cacheType = Cmd_ArgInt(1);
+  location = Cmd_ArgInt(2);
   iVar2 = Cmd_ArgInt(3);
   local_res8[0] = 0;
-  bVar1 = DCache_TOC_GetIndex(dVar3,(longlong)iVar2,dVar4,local_res8);
+  bVar1 = DCache_TOC_GetIndex(cacheType,(longlong)iVar2,location,local_res8);
   if (bVar1) {
-    DCache_TOC_RemoveFile(dVar3,local_res8[0]);
-    pdVar5 = DCache_TOC_GetTOC(dVar3);
-    DCache_TOC_CondenseTOC(pdVar5);
-    DCache_SaveTOC(dVar3);
+    DCache_TOC_RemoveFile(cacheType,local_res8[0]);
+    toc = DCache_TOC_GetTOC(cacheType);
+    DCache_TOC_CondenseTOC(toc);
+    DCache_SaveTOC(cacheType);
   }
   return;
 }

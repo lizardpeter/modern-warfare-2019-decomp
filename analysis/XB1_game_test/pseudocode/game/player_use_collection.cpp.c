@@ -5,7 +5,7 @@
 
 void * __thiscall
 NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>::allocate
-          (NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_> *this,ulong64 param_1)
+          (NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_> *this,ulong64 size)
 
 {
   void *pvVar1;
@@ -17,7 +17,7 @@ NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>::allocate
                        "%s\n\t( ms_hunkUser ) = %p");
   }
   pvVar1 = Mem_HunkUser_AllocInternal
-                     (ms_hunkUser,param_1,4,
+                     (ms_hunkUser,size,4,
                       "NtlHunkUserAllocator<struct ntl::pair<unsigned int,struct ClientBits> >::allocate"
                      );
   return pvVar1;
@@ -29,7 +29,7 @@ NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>::allocate
 
 void * __thiscall
 NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_>::allocate
-          (NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_> *this,ulong64 param_1)
+          (NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_> *this,ulong64 size)
 
 {
   void *pvVar1;
@@ -41,7 +41,7 @@ NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_>::allocate
                        "%s\n\t( ms_hunkUser ) = %p");
   }
   pvVar1 = Mem_HunkUser_AllocInternal
-                     (ms_hunkUser,param_1,4,
+                     (ms_hunkUser,size,4,
                       "NtlHunkUserAllocator<struct ntl::pair<unsigned int,struct UsableRef> >::allocate"
                      );
   return pvVar1;
@@ -105,7 +105,7 @@ void __cdecl _dynamic_initializer_for__s_playerUseScriptableDenseGrid__(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl UsableEntityDenseGrid_Allocate(HunkUser *param_1)
+void __cdecl UsableEntityDenseGrid_Allocate(HunkUser *hunkUser)
 
 {
   GameModeType GVar1;
@@ -130,7 +130,7 @@ void __cdecl UsableEntityDenseGrid_Allocate(HunkUser *param_1)
   local_30.worldMin.v[1] = (float)uStack_40;
   local_30.worldMax.v[1] = fStack_38;
   GVar1 = Com_GameMode_GetActiveGameMode();
-  DenseGrid::Init(&s_playerUseEntityDenseGrid,&local_30,GVar1 == SP,param_1);
+  DenseGrid::Init(&s_playerUseEntityDenseGrid,&local_30,GVar1 == SP,hunkUser);
   return;
 }
 
@@ -147,20 +147,20 @@ void __cdecl UsableEntityDenseGrid_Free(void)
 
 // 140A76540  UsableEntityDenseGrid_Write  (game/player_use_collection.cpp:84)
 
-void __cdecl UsableEntityDenseGrid_Write(MemoryFile *param_1)
+void __cdecl UsableEntityDenseGrid_Write(MemoryFile *memFile)
 
 {
-  DenseGrid::Write(&s_playerUseEntityDenseGrid,param_1);
+  DenseGrid::Write(&s_playerUseEntityDenseGrid,memFile);
   return;
 }
 
 
 // 140A76520  UsableEntityDenseGrid_Read  (game/player_use_collection.cpp:90)
 
-void __cdecl UsableEntityDenseGrid_Read(MemoryFile *param_1)
+void __cdecl UsableEntityDenseGrid_Read(MemoryFile *memFile)
 
 {
-  DenseGrid::Read(&s_playerUseEntityDenseGrid,param_1);
+  DenseGrid::Read(&s_playerUseEntityDenseGrid,memFile);
   return;
 }
 
@@ -251,7 +251,7 @@ DenseGrid * __cdecl UsableEntityDenseGrid_Get(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl UsableScriptableDenseGrid_Allocate(HunkUser *param_1)
+void __cdecl UsableScriptableDenseGrid_Allocate(HunkUser *hunkUser)
 
 {
   GameModeType GVar1;
@@ -276,7 +276,7 @@ void __cdecl UsableScriptableDenseGrid_Allocate(HunkUser *param_1)
   local_30.worldMin.v[1] = (float)uStack_40;
   local_30.worldMax.v[1] = fStack_38;
   GVar1 = Com_GameMode_GetActiveGameMode();
-  DenseGrid::Init(&s_playerUseScriptableDenseGrid,&local_30,GVar1 == SP,param_1);
+  DenseGrid::Init(&s_playerUseScriptableDenseGrid,&local_30,GVar1 == SP,hunkUser);
   return;
 }
 
@@ -293,20 +293,20 @@ void __cdecl UsableScriptableDenseGrid_Free(void)
 
 // 140A766D0  UsableScriptableDenseGrid_Write  (game/player_use_collection.cpp:132)
 
-void __cdecl UsableScriptableDenseGrid_Write(MemoryFile *param_1)
+void __cdecl UsableScriptableDenseGrid_Write(MemoryFile *memFile)
 
 {
-  DenseGrid::Write(&s_playerUseScriptableDenseGrid,param_1);
+  DenseGrid::Write(&s_playerUseScriptableDenseGrid,memFile);
   return;
 }
 
 
 // 140A766B0  UsableScriptableDenseGrid_Read  (game/player_use_collection.cpp:138)
 
-void __cdecl UsableScriptableDenseGrid_Read(MemoryFile *param_1)
+void __cdecl UsableScriptableDenseGrid_Read(MemoryFile *memFile)
 
 {
-  DenseGrid::Read(&s_playerUseScriptableDenseGrid,param_1);
+  DenseGrid::Read(&s_playerUseScriptableDenseGrid,memFile);
   return;
 }
 
@@ -432,7 +432,7 @@ uint __cdecl UsableWorld_GetUsableLimit(void)
 // global s_usableWorldLimit 14920f698 HighGlobal uint (4)
 // global ms_hunkUser unique:1000015d HighGlobal HunkUser * (8)
 
-void __cdecl UsableWorldCollection_Allocate(HunkUser *param_1)
+void __cdecl UsableWorldCollection_Allocate(HunkUser *hunkUser)
 
 {
   vector_map<unsigned_int,UsableRef,NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_>,ntl::less<unsigned_int,unsigned_int>_>
@@ -440,7 +440,7 @@ void __cdecl UsableWorldCollection_Allocate(HunkUser *param_1)
   ulonglong uVar1;
   void *pvVar2;
   
-  this = Mem_HunkUser_AllocInternal(param_1,0x20,8,"UsableWorldCollection_Allocate");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x20,8,"UsableWorldCollection_Allocate");
   if (this == (vector_map<unsigned_int,UsableRef,NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_>,ntl::less<unsigned_int,unsigned_int>_>
                *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -451,13 +451,13 @@ void __cdecl UsableWorldCollection_Allocate(HunkUser *param_1)
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
   s_usableWorld = this;
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.h",0x21,
                        ASSERT_TYPE_ASSERT,"( ( hunkUser != nullptr ) )","%s\n\t( hunkUser ) = %p");
   }
   uVar1 = (ulonglong)s_usableWorldLimit;
-  NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_>::ms_hunkUser = param_1;
+  NtlHunkUserAllocator<ntl::pair<unsigned_int,UsableRef>_>::ms_hunkUser = hunkUser;
   if (*(longlong *)this != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xa2,
@@ -548,14 +548,14 @@ vector_map<unsigned_int,UsableRef,NtlHunkUserAllocator<ntl::pair<unsigned_int,Us
 // global s_usableClientMasks 14920f688 HighGlobal vector_map<unsigned_int,ClientBits,NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>,ntl::less<unsigned_int,unsigned_int>_> * (8)
 // global ms_hunkUser unique:10000186 HighGlobal HunkUser * (8)
 
-void __cdecl UsableClientMaskCollection_Allocate(HunkUser *param_1)
+void __cdecl UsableClientMaskCollection_Allocate(HunkUser *hunkUser)
 
 {
   vector_map<unsigned_int,ClientBits,NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>,ntl::less<unsigned_int,unsigned_int>_>
   *this;
   void *pvVar1;
   
-  this = Mem_HunkUser_AllocInternal(param_1,0x20,8,"UsableClientMaskCollection_Allocate");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x20,8,"UsableClientMaskCollection_Allocate");
   if (this == (vector_map<unsigned_int,ClientBits,NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>,ntl::less<unsigned_int,unsigned_int>_>
                *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -574,12 +574,12 @@ void __cdecl UsableClientMaskCollection_Allocate(HunkUser *param_1)
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
   s_usableClientMasks = this;
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.h",0x21,
                        ASSERT_TYPE_ASSERT,"( ( hunkUser != nullptr ) )","%s\n\t( hunkUser ) = %p");
   }
-  NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>::ms_hunkUser = param_1;
+  NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>::ms_hunkUser = hunkUser;
   if (*(longlong *)this != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xa2,
@@ -674,28 +674,28 @@ vector_map<unsigned_int,ClientBits,NtlHunkUserAllocator<ntl::pair<unsigned_int,C
 // ptradd PTRSUB 14920f690 36 1
 // ptradd PTRSUB 14920f690 38 1
 
-void __cdecl PlayerUseDataMap_Allocate(HunkUser *param_1)
+void __cdecl PlayerUseDataMap_Allocate(HunkUser *hunkUser)
 
 {
-  uint uVar1;
-  ushort uVar2;
-  PlayerUseData *pPVar3;
-  uint *puVar4;
-  ushort *puVar5;
-  long *plVar6;
-  int iVar7;
-  uint uVar8;
-  longlong lVar9;
-  uint uVar10;
+  uint val;
+  ushort uVar1;
+  PlayerUseData *pPVar2;
+  uint *puVar3;
+  ushort *puVar4;
+  long *plVar5;
+  int iVar6;
+  uint uVar7;
+  longlong lVar8;
+  uint val_00;
   
-  uVar1 = s_usableWorldLimit;
-  lVar9 = (longlong)(int)s_usableWorldLimit;
-  iVar7 = s_usableWorldLimit * 4;
-  uVar8 = iVar7 / 3 + (iVar7 >> 0x1f) +
-          (int)(((longlong)iVar7 / 3 + ((longlong)iVar7 >> 0x3f) & 0xffffffffU) >> 0x1f) | 1;
-  uVar10 = 0xffff;
-  if ((int)uVar8 < 0xffff) {
-    uVar10 = uVar8;
+  val = s_usableWorldLimit;
+  lVar8 = (longlong)(int)s_usableWorldLimit;
+  iVar6 = s_usableWorldLimit * 4;
+  uVar7 = iVar6 / 3 + (iVar6 >> 0x1f) +
+          (int)(((longlong)iVar6 / 3 + ((longlong)iVar6 >> 0x3f) & 0xffffffffU) >> 0x1f) | 1;
+  val_00 = 0xffff;
+  if ((int)uVar7 < 0xffff) {
+    val_00 = uVar7;
   }
   if (s_playerUseDataMap != (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -703,26 +703,26 @@ void __cdecl PlayerUseDataMap_Allocate(HunkUser *param_1)
                        ,ASSERT_TYPE_ASSERT,"( ( s_playerUseDataMap == nullptr ) )",
                        "%s\n\t( s_playerUseDataMap ) = %p");
   }
-  s_playerUseDataMap = Mem_HunkUser_AllocInternal(param_1,0x28,8,"PlayerUseDataMap_Allocate");
+  s_playerUseDataMap = Mem_HunkUser_AllocInternal(hunkUser,0x28,8,"PlayerUseDataMap_Allocate");
   if (s_playerUseDataMap == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x155
                        ,ASSERT_TYPE_ASSERT,"( ( s_playerUseDataMap != nullptr ) )",
                        "%s\n\t( s_playerUseDataMap ) = %p");
   }
-  pPVar3 = Mem_HunkUser_AllocInternal(param_1,lVar9 << 6,8,"PlayerUseDataMap_Allocate");
-  s_playerUseDataMap->entry = pPVar3;
-  puVar4 = Mem_HunkUser_AllocInternal(param_1,lVar9 * 4,4,"PlayerUseDataMap_Allocate");
-  s_playerUseDataMap->key = puVar4;
-  puVar5 = Mem_HunkUser_AllocInternal(param_1,lVar9 * 2,2,"PlayerUseDataMap_Allocate");
-  s_playerUseDataMap->next = puVar5;
-  plVar6 = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)(int)uVar10 << 2,4,"PlayerUseDataMap_Allocate");
-  s_playerUseDataMap->bucket = plVar6;
-  uVar2 = truncate_cast<unsigned_short,int>(uVar1);
-  s_playerUseDataMap->maxEntryCount = uVar2;
-  uVar2 = truncate_cast<unsigned_short,int>(uVar10);
-  s_playerUseDataMap->maxBucketCount = uVar2;
+  pPVar2 = Mem_HunkUser_AllocInternal(hunkUser,lVar8 << 6,8,"PlayerUseDataMap_Allocate");
+  s_playerUseDataMap->entry = pPVar2;
+  puVar3 = Mem_HunkUser_AllocInternal(hunkUser,lVar8 * 4,4,"PlayerUseDataMap_Allocate");
+  s_playerUseDataMap->key = puVar3;
+  puVar4 = Mem_HunkUser_AllocInternal(hunkUser,lVar8 * 2,2,"PlayerUseDataMap_Allocate");
+  s_playerUseDataMap->next = puVar4;
+  plVar5 = Mem_HunkUser_AllocInternal
+                     (hunkUser,(longlong)(int)val_00 << 2,4,"PlayerUseDataMap_Allocate");
+  s_playerUseDataMap->bucket = plVar5;
+  uVar1 = truncate_cast<unsigned_short,int>(val);
+  s_playerUseDataMap->maxEntryCount = uVar1;
+  uVar1 = truncate_cast<unsigned_short,int>(val_00);
+  s_playerUseDataMap->maxBucketCount = uVar1;
   return;
 }
 
@@ -785,46 +785,46 @@ PlayerUseDataMap * __cdecl PlayerUseDataMap_Get(void)
 
 // 140A75C70  PlayerUseDataMap_GetBucket  (game/player_use_collection.cpp:414)
 
-ushort __cdecl PlayerUseDataMap_GetBucket(PlayerUseDataMap *param_1,uint *param_2)
+ushort __cdecl PlayerUseDataMap_GetBucket(PlayerUseDataMap *map,uint *key)
 
 {
   ushort uVar1;
   
-  if (param_1 == (PlayerUseDataMap *)0x0) {
+  if (map == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x19f
                        ,ASSERT_TYPE_ASSERT,"( map != nullptr )","%s");
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(*param_2 % (uint)param_1->maxBucketCount);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(*key % (uint)map->maxBucketCount);
   return uVar1;
 }
 
 
 // 140A75FC0  PlayerUseDataMap_NextListHead_Push  (game/player_use_collection.cpp:439)
 
-int __cdecl PlayerUseDataMap_NextListHead_Push(PlayerUseDataMap *param_1,int param_2,ushort param_3)
+int __cdecl PlayerUseDataMap_NextListHead_Push(PlayerUseDataMap *map,int listHead,ushort entryIndex)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  if (param_1->maxEntryCount <= param_3) {
+  if (map->maxEntryCount <= entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x1b8
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryIndex ) < (unsigned)( map->maxEntryCount )",
                        "entryIndex doesn\'t index map->maxEntryCount\n\t%i not in [0, %i)");
   }
-  uVar1 = truncate_cast<unsigned_short,int>(param_2 >> 0x10);
-  uVar2 = truncate_cast<unsigned_short,int>(param_2 & 0xffff);
-  param_1->next[param_3] = uVar2;
-  return CONCAT22(uVar1 + 1,param_3);
+  uVar1 = truncate_cast<unsigned_short,int>(listHead >> 0x10);
+  uVar2 = truncate_cast<unsigned_short,int>(listHead & 0xffff);
+  map->next[entryIndex] = uVar2;
+  return CONCAT22(uVar1 + 1,entryIndex);
 }
 
 
 // 140A754F0  PlayerUseDataMap_AllocateEntry  (game/player_use_collection.cpp:451)
 
-bool __cdecl PlayerUseDataMap_AllocateEntry(PlayerUseDataMap *param_1,ushort *param_2)
+bool __cdecl PlayerUseDataMap_AllocateEntry(PlayerUseDataMap *map,ushort *entryIndex)
 
 {
   long *plVar1;
@@ -833,7 +833,7 @@ bool __cdecl PlayerUseDataMap_AllocateEntry(PlayerUseDataMap *param_1,ushort *pa
   ushort uVar4;
   ushort uVar5;
   
-  plVar1 = &param_1->free;
+  plVar1 = &map->free;
   while( true ) {
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -843,13 +843,13 @@ bool __cdecl PlayerUseDataMap_AllocateEntry(PlayerUseDataMap *param_1,ushort *pa
     }
     uVar3 = *plVar1;
     uVar4 = truncate_cast<unsigned_short,int>(uVar3 & 0xffff);
-    *param_2 = uVar4;
+    *entryIndex = uVar4;
     if (uVar4 == 0xffff) {
       return false;
     }
     uVar4 = truncate_cast<unsigned_short,int>((int)uVar3 >> 0x10);
     uVar5 = truncate_cast<unsigned_short,int>(uVar3 & 0xffff);
-    if (param_1->maxEntryCount <= uVar5) {
+    if (map->maxEntryCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x1b0,ASSERT_TYPE_ASSERT,
@@ -860,7 +860,7 @@ bool __cdecl PlayerUseDataMap_AllocateEntry(PlayerUseDataMap *param_1,ushort *pa
     LOCK();
     uVar2 = *plVar1;
     if (uVar3 == uVar2) {
-      *plVar1 = CONCAT22(uVar4 + 1,param_1->next[uVar5]);
+      *plVar1 = CONCAT22(uVar4 + 1,map->next[uVar5]);
     }
     UNLOCK();
     if (uVar3 == uVar2) {
@@ -876,21 +876,21 @@ bool __cdecl PlayerUseDataMap_AllocateEntry(PlayerUseDataMap *param_1,ushort *pa
 
 // 140A75960  PlayerUseDataMap_FreeEntry  (game/player_use_collection.cpp:477)
 
-void __cdecl PlayerUseDataMap_FreeEntry(PlayerUseDataMap *param_1,ushort param_2)
+void __cdecl PlayerUseDataMap_FreeEntry(PlayerUseDataMap *map,ushort entryIndex)
 
 {
   long *plVar1;
   int iVar2;
+  int listHead;
   int iVar3;
-  int iVar4;
   
-  if (param_1 == (PlayerUseDataMap *)0x0) {
+  if (map == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x1e1
                        ,ASSERT_TYPE_ASSERT,"( map != nullptr )","%s");
   }
-  if (param_2 < param_1->maxEntryCount) {
-    plVar1 = &param_1->free;
+  if (entryIndex < map->maxEntryCount) {
+    plVar1 = &map->free;
     while( true ) {
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -898,16 +898,16 @@ void __cdecl PlayerUseDataMap_FreeEntry(PlayerUseDataMap *param_1,ushort param_2
                            0x8d,ASSERT_TYPE_ASSERT,
                            "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
       }
-      iVar3 = *plVar1;
-      iVar4 = PlayerUseDataMap_NextListHead_Push(param_1,iVar3,param_2);
+      listHead = *plVar1;
+      iVar3 = PlayerUseDataMap_NextListHead_Push(map,listHead,entryIndex);
       if (((ulonglong)plVar1 & 3) != 0) break;
       LOCK();
       iVar2 = *plVar1;
-      if (iVar3 == iVar2) {
-        *plVar1 = iVar4;
+      if (listHead == iVar2) {
+        *plVar1 = iVar3;
       }
       UNLOCK();
-      if (iVar3 == iVar2) {
+      if (listHead == iVar2) {
         return;
       }
     }
@@ -927,36 +927,36 @@ void __cdecl PlayerUseDataMap_FreeEntry(PlayerUseDataMap *param_1,ushort param_2
 // 140A75760  PlayerUseDataMap_FindEntry  (game/player_use_collection.cpp:499)
 
 bool __cdecl
-PlayerUseDataMap_FindEntry(PlayerUseDataMap *param_1,uint *param_2,ushort param_3,ushort *param_4)
+PlayerUseDataMap_FindEntry(PlayerUseDataMap *map,uint *key,ushort bucketIndex,ushort *outEntryIndex)
 
 {
   ushort uVar1;
   
-  if (param_1 == (PlayerUseDataMap *)0x0) {
+  if (map == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",500,
                        ASSERT_TYPE_ASSERT,"( map != nullptr )","%s");
   }
-  if (param_4 != (ushort *)0x0) {
-    if (param_1->maxBucketCount <= param_3) {
+  if (outEntryIndex != (ushort *)0x0) {
+    if (map->maxBucketCount <= bucketIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x1f6,ASSERT_TYPE_ASSERT,
                          "(unsigned)( bucketIndex ) < (unsigned)( map->maxBucketCount )",
                          "bucketIndex doesn\'t index map->maxBucketCount\n\t%i not in [0, %i)");
     }
-    uVar1 = truncate_cast<unsigned_short,int>(param_1->bucket[param_3] & 0xffff);
-    *param_4 = uVar1;
+    uVar1 = truncate_cast<unsigned_short,int>(map->bucket[bucketIndex] & 0xffff);
+    *outEntryIndex = uVar1;
     while( true ) {
       if (uVar1 == 0xffff) {
         return false;
       }
-      if (param_1->maxEntryCount <= uVar1) break;
-      if (param_1->key[*param_4] == *param_2) {
+      if (map->maxEntryCount <= uVar1) break;
+      if (map->key[*outEntryIndex] == *key) {
         return true;
       }
-      uVar1 = param_1->next[*param_4];
-      *param_4 = uVar1;
+      uVar1 = map->next[*outEntryIndex];
+      *outEntryIndex = uVar1;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x1fb
@@ -998,20 +998,20 @@ PlayerUseDataMap_FindEntry(PlayerUseDataMap *param_1,uint *param_2,ushort param_
 
 void __thiscall
 PlayerUseDataMap_InitPlayerData_Scriptable::InitPlayerUseData
-          (PlayerUseDataMap_InitPlayerData_Scriptable *this,PlayerUseData *param_1)
+          (PlayerUseDataMap_InitPlayerData_Scriptable *this,PlayerUseData *outPlayerUseData)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  uint *puVar3;
-  bool bVar4;
-  Scriptable_StateType SVar5;
-  ScriptableStateUsableDef *pSVar6;
-  ClientBits *pCVar7;
-  longlong lVar8;
-  uint uVar9;
-  longlong lVar10;
-  uint *puVar11;
+  uint scriptableIndex;
+  longlong lVar1;
+  uint *puVar2;
+  bool bVar3;
+  Scriptable_StateType SVar4;
+  ScriptableStateUsableDef *stateUsableDef;
+  ClientBits *pCVar5;
+  longlong lVar6;
+  uint flatPartId;
+  longlong lVar7;
+  uint *puVar8;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   ulonglong local_28;
@@ -1022,34 +1022,37 @@ PlayerUseDataMap_InitPlayerData_Scriptable::InitPlayerUseData
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x226
                        ,ASSERT_TYPE_ASSERT,"( ref != nullptr )","%s");
   }
-  if (param_1 == (PlayerUseData *)0x0) {
+  if (outPlayerUseData == (PlayerUseData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x227
                        ,ASSERT_TYPE_ASSERT,"( outPlayerUseData != nullptr )","%s");
   }
-  uVar1 = this->ref->useIndex;
-  SVar5 = ScriptableSv_GetPartStateType(uVar1,(uint)this->ref->useData);
-  if (SVar5 != Scriptable_StateType_Usable) {
+  scriptableIndex = this->ref->useIndex;
+  SVar4 = ScriptableSv_GetPartStateType(scriptableIndex,(uint)this->ref->useData);
+  if (SVar4 != Scriptable_StateType_Usable) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x22b
                        ,ASSERT_TYPE_ASSERT,
                        "( ScriptableSv_GetPartStateType( scriptableIndex, ref->useData ) == Scriptable_StateType_Usable )"
                        ,"%s");
   }
-  pSVar6 = ScriptableSv_GetPartStateUsableDef(uVar1,(uint)this->ref->useData);
+  stateUsableDef = ScriptableSv_GetPartStateUsableDef(scriptableIndex,(uint)this->ref->useData);
   UsableScriptableStatePartDef_GetRadiusFov
-            (pSVar6,&param_1->m_useRadius,&param_1->m_useFOV,&param_1->m_faceFOV,
-             &param_1->m_displayRadius,&param_1->m_displayFOV,&param_1->m_use2DFOV);
-  uVar9 = (uint)this->ref->useData;
-  if (param_1->m_faceFOV <= 0.0) {
-    ScriptableSv_GetPartUsePositionAndAngles(uVar1,uVar9,&param_1->m_usePos,(vec3_t *)0x0);
+            (stateUsableDef,&outPlayerUseData->m_useRadius,&outPlayerUseData->m_useFOV,
+             &outPlayerUseData->m_faceFOV,&outPlayerUseData->m_displayRadius,
+             &outPlayerUseData->m_displayFOV,&outPlayerUseData->m_use2DFOV);
+  flatPartId = (uint)this->ref->useData;
+  if (outPlayerUseData->m_faceFOV <= 0.0) {
+    ScriptableSv_GetPartUsePositionAndAngles
+              (scriptableIndex,flatPartId,&outPlayerUseData->m_usePos,(vec3_t *)0x0);
   }
   else {
-    ScriptableSv_GetPartUsePositionAndAngles(uVar1,uVar9,&param_1->m_usePos,&local_38);
-    AngleVectors(&local_38,&param_1->m_useForward,(vec3_t *)0x0,(vec3_t *)0x0);
+    ScriptableSv_GetPartUsePositionAndAngles
+              (scriptableIndex,flatPartId,&outPlayerUseData->m_usePos,&local_38);
+    AngleVectors(&local_38,&outPlayerUseData->m_useForward,(vec3_t *)0x0,(vec3_t *)0x0);
   }
   if (s_usableWorldLootHidden == false) {
-    bVar4 = false;
+    bVar3 = false;
   }
   else {
     if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
@@ -1058,7 +1061,7 @@ PlayerUseDataMap_InitPlayerData_Scriptable::InitPlayerUseData
                          ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
     }
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.serverInstanceCount <= uVar1) {
+    if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -1068,41 +1071,41 @@ PlayerUseDataMap_InitPlayerData_Scriptable::InitPlayerUseData
                          "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    if (*(longlong *)&g_scriptableSv_instanceContexts[uVar1].commonContext == 0) {
+    if (*(longlong *)&g_scriptableSv_instanceContexts[scriptableIndex].commonContext == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x240,ASSERT_TYPE_ASSERT,"(def)","%s");
     }
-    bVar4 = (bool)((byte)(*(uint *)(*(longlong *)
-                                     &g_scriptableSv_instanceContexts[uVar1].commonContext + 0x10)
-                         >> 0x11) & 1);
+    bVar3 = (bool)((byte)(*(uint *)(*(longlong *)
+                                     &g_scriptableSv_instanceContexts[scriptableIndex].commonContext
+                                   + 0x10) >> 0x11) & 1);
   }
-  param_1->m_disabled = bVar4;
+  outPlayerUseData->m_disabled = bVar3;
   if (s_usableClientMasks !=
       (vector_map<unsigned_int,ClientBits,NtlHunkUserAllocator<ntl::pair<unsigned_int,ClientBits>_>,ntl::less<unsigned_int,unsigned_int>_>
        *)0x0) {
-    lVar2 = *(longlong *)&s_usableClientMasks->field_0x10;
-    puVar3 = *(uint **)s_usableClientMasks;
-    puVar11 = puVar3;
-    if (0 < lVar2) {
-      lVar8 = lVar2;
+    lVar1 = *(longlong *)&s_usableClientMasks->field_0x10;
+    puVar2 = *(uint **)s_usableClientMasks;
+    puVar8 = puVar2;
+    if (0 < lVar1) {
+      lVar6 = lVar1;
       do {
-        lVar10 = lVar8 >> 1;
-        if (puVar11[lVar10 * 8] < *this->key) {
-          puVar11 = puVar11 + lVar10 * 8 + 8;
-          lVar10 = lVar8 + (-1 - lVar10);
+        lVar7 = lVar6 >> 1;
+        if (puVar8[lVar7 * 8] < *this->key) {
+          puVar8 = puVar8 + lVar7 * 8 + 8;
+          lVar7 = lVar6 + (-1 - lVar7);
         }
-        lVar8 = lVar10;
-      } while (0 < lVar10);
+        lVar6 = lVar7;
+      } while (0 < lVar7);
     }
-    if ((puVar11 != puVar3 + lVar2 * 8) && (*this->key < *puVar11)) {
-      puVar11 = puVar3 + lVar2 * 8;
+    if ((puVar8 != puVar2 + lVar1 * 8) && (*this->key < *puVar8)) {
+      puVar8 = puVar2 + lVar1 * 8;
     }
-    pCVar7 = (ClientBits *)(puVar11 + 1);
-    if (puVar11 == puVar3 + lVar2 * 8) {
-      pCVar7 = (ClientBits *)0x0;
+    pCVar5 = (ClientBits *)(puVar8 + 1);
+    if (puVar8 == puVar2 + lVar1 * 8) {
+      pCVar5 = (ClientBits *)0x0;
     }
-    param_1->m_clientMask = pCVar7;
+    outPlayerUseData->m_clientMask = pCVar5;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1131,89 +1134,89 @@ PlayerUseDataMap_InitPlayerData_Scriptable::InitPlayerUseData
 
 bool __cdecl
 PlayerUseDataMap_InsertEntry<PlayerUseDataMap_InitPlayerData_Entity>
-          (PlayerUseDataMap *param_1,uint *param_2,PlayerUseDataMap_InitPlayerData_Entity *param_3,
-          ushort param_4,ushort *param_5)
+          (PlayerUseDataMap *map,uint *key,PlayerUseDataMap_InitPlayerData_Entity *initFunc,
+          ushort bucketIndex,ushort *outEntryIndex)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   int iVar4;
-  ushort uVar5;
-  PlayerUseData *pPVar6;
-  long lVar7;
+  ushort entryIndex;
+  PlayerUseData *outUseRadius;
+  long listHead;
   ushort local_res20 [4];
   
-  if (param_1 == (PlayerUseDataMap *)0x0) {
+  if (map == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x269
                        ,ASSERT_TYPE_ASSERT,"( map != nullptr )","%s");
   }
-  if (param_3 == (PlayerUseDataMap_InitPlayerData_Entity *)0x0) {
+  if (initFunc == (PlayerUseDataMap_InitPlayerData_Entity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x26a
                        ,ASSERT_TYPE_ASSERT,"( initFunc != nullptr )","%s");
   }
-  if (param_1->maxBucketCount <= param_4) {
+  if (map->maxBucketCount <= bucketIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x26b
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( bucketIndex ) < (unsigned)( map->maxBucketCount )",
                        "bucketIndex doesn\'t index map->maxBucketCount\n\t%i not in [0, %i)");
   }
-  if (((ulonglong)(param_1->bucket + param_4) & 3) != 0) {
+  if (((ulonglong)(map->bucket + bucketIndex) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )",
                        "( addr ) = %p");
   }
-  lVar7 = param_1->bucket[param_4];
-  bVar3 = PlayerUseDataMap_FindEntry(param_1,param_2,param_4,param_5);
+  listHead = map->bucket[bucketIndex];
+  bVar3 = PlayerUseDataMap_FindEntry(map,key,bucketIndex,outEntryIndex);
   if (!bVar3) {
-    bVar3 = PlayerUseDataMap_AllocateEntry(param_1,local_res20);
-    uVar5 = local_res20[0];
+    bVar3 = PlayerUseDataMap_AllocateEntry(map,local_res20);
+    entryIndex = local_res20[0];
     if (!bVar3) {
       return false;
     }
-    if (param_1->maxEntryCount <= local_res20[0]) {
+    if (map->maxEntryCount <= local_res20[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x27a,ASSERT_TYPE_ASSERT,
                          "(unsigned)( newEntryIndex ) < (unsigned)( map->maxEntryCount )",
                          "newEntryIndex doesn\'t index map->maxEntryCount\n\t%i not in [0, %i)");
     }
-    pPVar6 = param_1->entry + local_res20[0];
-    if (param_3->ent == (gentity_s *)0x0) {
+    outUseRadius = map->entry + local_res20[0];
+    if (initFunc->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x20d,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
     }
-    if (pPVar6 == (PlayerUseData *)0x0) {
+    if (outUseRadius == (PlayerUseData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x20e,ASSERT_TYPE_ASSERT,"( outPlayerUseData != nullptr )","%s");
     }
     UsableEntity_GetRadiusFov
-              (param_3->ent,&pPVar6->m_useRadius,&pPVar6->m_useFOV,&pPVar6->m_displayRadius,
-               &pPVar6->m_displayFOV);
-    pPVar6->m_faceFOV = -1.0;
-    UsableEntity_GetUseDistDotPos(param_3->ent,&pPVar6->m_usePos);
-    if (((((uint)(pPVar6->m_usePos).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(pPVar6->m_usePos).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(pPVar6->m_usePos).v[2] & 0x7f800000) == 0x7f800000)) {
+              (initFunc->ent,&outUseRadius->m_useRadius,&outUseRadius->m_useFOV,
+               &outUseRadius->m_displayRadius,&outUseRadius->m_displayFOV);
+    outUseRadius->m_faceFOV = -1.0;
+    UsableEntity_GetUseDistDotPos(initFunc->ent,&outUseRadius->m_usePos);
+    if (((((uint)(outUseRadius->m_usePos).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(outUseRadius->m_usePos).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(outUseRadius->m_usePos).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x214,ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( outPlayerUseData->m_usePos )[0] ) && !IS_NAN( ( outPlayerUseData->m_usePos )[1] ) && !IS_NAN( ( outPlayerUseData->m_usePos )[2] ) )"
                          ,"%s");
     }
-    pPVar6->m_clientMask = (ClientBits *)0x0;
-    pPVar6->m_disabled = false;
-    pPVar6->m_use2DFOV = false;
-    param_1->key[uVar5] = *param_2;
+    outUseRadius->m_clientMask = (ClientBits *)0x0;
+    outUseRadius->m_disabled = false;
+    outUseRadius->m_use2DFOV = false;
+    map->key[entryIndex] = *key;
     do {
-      iVar4 = PlayerUseDataMap_NextListHead_Push(param_1,lVar7,uVar5);
-      piVar1 = param_1->bucket + param_4;
+      iVar4 = PlayerUseDataMap_NextListHead_Push(map,listHead,entryIndex);
+      piVar1 = map->bucket + bucketIndex;
       if (((ulonglong)piVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -1223,25 +1226,25 @@ PlayerUseDataMap_InsertEntry<PlayerUseDataMap_InitPlayerData_Entity>
       }
       LOCK();
       iVar2 = *piVar1;
-      if (lVar7 == iVar2) {
+      if (listHead == iVar2) {
         *piVar1 = iVar4;
       }
       UNLOCK();
-      if (lVar7 == iVar2) {
-        *param_5 = local_res20[0];
+      if (listHead == iVar2) {
+        *outEntryIndex = local_res20[0];
         return true;
       }
-      if (((ulonglong)(param_1->bucket + param_4) & 3) != 0) {
+      if (((ulonglong)(map->bucket + bucketIndex) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x8d,ASSERT_TYPE_ASSERT,
                            "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
       }
-      lVar7 = param_1->bucket[param_4];
-      bVar3 = PlayerUseDataMap_FindEntry(param_1,param_2,param_4,param_5);
-      uVar5 = local_res20[0];
+      listHead = map->bucket[bucketIndex];
+      bVar3 = PlayerUseDataMap_FindEntry(map,key,bucketIndex,outEntryIndex);
+      entryIndex = local_res20[0];
     } while (!bVar3);
-    PlayerUseDataMap_FreeEntry(param_1,local_res20[0]);
+    PlayerUseDataMap_FreeEntry(map,local_res20[0]);
   }
   return true;
 }
@@ -1253,8 +1256,8 @@ PlayerUseDataMap_InsertEntry<PlayerUseDataMap_InitPlayerData_Entity>
 
 bool __cdecl
 PlayerUseDataMap_InsertEntry<PlayerUseDataMap_InitPlayerData_Scriptable>
-          (PlayerUseDataMap *param_1,uint *param_2,
-          PlayerUseDataMap_InitPlayerData_Scriptable *param_3,ushort param_4,ushort *param_5)
+          (PlayerUseDataMap *map,uint *key,PlayerUseDataMap_InitPlayerData_Scriptable *initFunc,
+          ushort bucketIndex,ushort *outEntryIndex)
 
 {
   int iVar1;
@@ -1262,44 +1265,44 @@ PlayerUseDataMap_InsertEntry<PlayerUseDataMap_InitPlayerData_Scriptable>
   int iVar3;
   ulonglong uVar4;
   int *piVar5;
-  long lVar6;
-  ushort uVar7;
+  long listHead;
+  ushort entryIndex;
   ushort local_res20 [4];
   
-  if (param_1 == (PlayerUseDataMap *)0x0) {
+  if (map == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x269
                        ,ASSERT_TYPE_ASSERT,"( map != nullptr )","%s");
   }
-  if (param_3 == (PlayerUseDataMap_InitPlayerData_Scriptable *)0x0) {
+  if (initFunc == (PlayerUseDataMap_InitPlayerData_Scriptable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x26a
                        ,ASSERT_TYPE_ASSERT,"( initFunc != nullptr )","%s");
   }
-  if (param_1->maxBucketCount <= param_4) {
+  if (map->maxBucketCount <= bucketIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x26b
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( bucketIndex ) < (unsigned)( map->maxBucketCount )",
                        "bucketIndex doesn\'t index map->maxBucketCount\n\t%i not in [0, %i)");
   }
-  if (((ulonglong)(param_1->bucket + param_4) & 3) != 0) {
+  if (((ulonglong)(map->bucket + bucketIndex) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )",
                        "( addr ) = %p");
   }
-  lVar6 = param_1->bucket[param_4];
-  bVar2 = PlayerUseDataMap_FindEntry(param_1,param_2,param_4,param_5);
+  listHead = map->bucket[bucketIndex];
+  bVar2 = PlayerUseDataMap_FindEntry(map,key,bucketIndex,outEntryIndex);
   if (bVar2) {
 LAB_140a74deb:
     bVar2 = true;
   }
   else {
-    bVar2 = PlayerUseDataMap_AllocateEntry(param_1,local_res20);
-    uVar7 = local_res20[0];
+    bVar2 = PlayerUseDataMap_AllocateEntry(map,local_res20);
+    entryIndex = local_res20[0];
     if (bVar2) {
-      if (param_1->maxEntryCount <= local_res20[0]) {
+      if (map->maxEntryCount <= local_res20[0]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                            0x27a,ASSERT_TYPE_ASSERT,
@@ -1307,11 +1310,11 @@ LAB_140a74deb:
                            "newEntryIndex doesn\'t index map->maxEntryCount\n\t%i not in [0, %i)");
       }
       uVar4 = (ulonglong)local_res20[0];
-      PlayerUseDataMap_InitPlayerData_Scriptable::InitPlayerUseData(param_3,param_1->entry + uVar4);
-      param_1->key[uVar4] = *param_2;
+      PlayerUseDataMap_InitPlayerData_Scriptable::InitPlayerUseData(initFunc,map->entry + uVar4);
+      map->key[uVar4] = *key;
       do {
-        iVar3 = PlayerUseDataMap_NextListHead_Push(param_1,lVar6,uVar7);
-        piVar5 = param_1->bucket + param_4;
+        iVar3 = PlayerUseDataMap_NextListHead_Push(map,listHead,entryIndex);
+        piVar5 = map->bucket + bucketIndex;
         if (((ulonglong)piVar5 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -1321,25 +1324,25 @@ LAB_140a74deb:
         }
         LOCK();
         iVar1 = *piVar5;
-        if (lVar6 == iVar1) {
+        if (listHead == iVar1) {
           *piVar5 = iVar3;
         }
         UNLOCK();
-        if (lVar6 == iVar1) {
-          *param_5 = local_res20[0];
+        if (listHead == iVar1) {
+          *outEntryIndex = local_res20[0];
           goto LAB_140a74deb;
         }
-        if (((ulonglong)(param_1->bucket + param_4) & 3) != 0) {
+        if (((ulonglong)(map->bucket + bucketIndex) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                              ,0x8d,ASSERT_TYPE_ASSERT,
                              "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
         }
-        lVar6 = param_1->bucket[param_4];
-        bVar2 = PlayerUseDataMap_FindEntry(param_1,param_2,param_4,param_5);
-        uVar7 = local_res20[0];
+        listHead = map->bucket[bucketIndex];
+        bVar2 = PlayerUseDataMap_FindEntry(map,key,bucketIndex,outEntryIndex);
+        entryIndex = local_res20[0];
       } while (!bVar2);
-      PlayerUseDataMap_FreeEntry(param_1,local_res20[0]);
+      PlayerUseDataMap_FreeEntry(map,local_res20[0]);
       bVar2 = true;
     }
     else {
@@ -1368,39 +1371,39 @@ LAB_140a74deb:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 PlayerUseData * __cdecl
-PlayerUseDataMap_GetEntityData(PlayerUseDataMap *param_1,uint *param_2,gentity_s *param_3)
+PlayerUseDataMap_GetEntityData(PlayerUseDataMap *map,uint *key,gentity_s *ent)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort bucketIndex;
   ushort local_res8 [4];
   PlayerUseDataMap_InitPlayerData_Entity local_res18 [2];
   
-  if (param_1 == (PlayerUseDataMap *)0x0) {
+  if (map == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x2a0
                        ,ASSERT_TYPE_ASSERT,"( map != nullptr )","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x2a1
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  uVar2 = PlayerUseDataMap_GetBucket(param_1,param_2);
-  local_res18[0].ent = param_3;
+  bucketIndex = PlayerUseDataMap_GetBucket(map,key);
+  local_res18[0].ent = ent;
   bVar1 = PlayerUseDataMap_InsertEntry<PlayerUseDataMap_InitPlayerData_Entity>
-                    (param_1,param_2,local_res18,uVar2,local_res8);
+                    (map,key,local_res18,bucketIndex,local_res8);
   if (!bVar1) {
     return (PlayerUseData *)0x0;
   }
-  if (param_1->maxEntryCount <= local_res8[0]) {
+  if (map->maxEntryCount <= local_res8[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x2a9
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryIndex ) < (unsigned)( map->maxEntryCount )",
                        "entryIndex doesn\'t index map->maxEntryCount\n\t%i not in [0, %i)");
   }
-  return param_1->entry + local_res8[0];
+  return map->entry + local_res8[0];
 }
 
 
@@ -1409,33 +1412,33 @@ PlayerUseDataMap_GetEntityData(PlayerUseDataMap *param_1,uint *param_2,gentity_s
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
 PlayerUseData * __cdecl
-PlayerUseDataMap_GetScriptableData(PlayerUseDataMap *param_1,uint *param_2,UsableRef *param_3)
+PlayerUseDataMap_GetScriptableData(PlayerUseDataMap *map,uint *key,UsableRef *ref)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort bucketIndex;
   ushort local_res8 [4];
   PlayerUseDataMap_InitPlayerData_Scriptable local_18;
   
-  if (param_1 == (PlayerUseDataMap *)0x0) {
+  if (map == (PlayerUseDataMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",0x2b6
                        ,ASSERT_TYPE_ASSERT,"( map != nullptr )","%s");
   }
-  uVar2 = PlayerUseDataMap_GetBucket(param_1,param_2);
-  local_18.ref = param_3;
-  local_18.key = param_2;
+  bucketIndex = PlayerUseDataMap_GetBucket(map,key);
+  local_18.ref = ref;
+  local_18.key = key;
   bVar1 = PlayerUseDataMap_InsertEntry<PlayerUseDataMap_InitPlayerData_Scriptable>
-                    (param_1,param_2,&local_18,uVar2,local_res8);
+                    (map,key,&local_18,bucketIndex,local_res8);
   if (bVar1) {
-    if (param_1->maxEntryCount <= local_res8[0]) {
+    if (map->maxEntryCount <= local_res8[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\player_use_collection.cpp",
                          0x2bf,ASSERT_TYPE_ASSERT,
                          "(unsigned)( entryIndex ) < (unsigned)( map->maxEntryCount )",
                          "entryIndex doesn\'t index map->maxEntryCount\n\t%i not in [0, %i)");
     }
-    return param_1->entry + local_res8[0];
+    return map->entry + local_res8[0];
   }
   return (PlayerUseData *)0x0;
 }
@@ -1443,7 +1446,7 @@ PlayerUseDataMap_GetScriptableData(PlayerUseDataMap *param_1,uint *param_2,Usabl
 
 // 140A756C0  PlayerUseDataMap_Clear  (game/player_use_collection.cpp:712)
 
-void __cdecl PlayerUseDataMap_Clear(PlayerUseDataMap *param_1)
+void __cdecl PlayerUseDataMap_Clear(PlayerUseDataMap *map)
 
 {
   uint uVar1;
@@ -1453,25 +1456,25 @@ void __cdecl PlayerUseDataMap_Clear(PlayerUseDataMap *param_1)
   
   uVar4 = 0;
   uVar2 = 0;
-  if (param_1->maxBucketCount != 0) {
+  if (map->maxBucketCount != 0) {
     do {
       uVar3 = (ulonglong)uVar2;
       uVar2 = uVar2 + 1;
-      param_1->bucket[uVar3] = 0xffff;
-    } while (uVar2 < param_1->maxBucketCount);
+      map->bucket[uVar3] = 0xffff;
+    } while (uVar2 < map->maxBucketCount);
   }
-  uVar2 = param_1->maxEntryCount;
-  param_1->free = 0;
+  uVar2 = map->maxEntryCount;
+  map->free = 0;
   if (0 < (int)(uVar2 - 1)) {
     do {
       uVar1 = uVar4 + 1;
       uVar3 = (ulonglong)uVar4;
       uVar4 = uVar1 & 0xffff;
-      param_1->next[uVar3] = (ushort)uVar1;
-      uVar2 = param_1->maxEntryCount;
+      map->next[uVar3] = (ushort)uVar1;
+      uVar2 = map->maxEntryCount;
     } while ((int)uVar4 < (int)(uVar2 - 1));
   }
-  param_1->next[(ulonglong)uVar2 - 1] = 0xffff;
+  map->next[(ulonglong)uVar2 - 1] = 0xffff;
   return;
 }
 
@@ -1479,10 +1482,10 @@ void __cdecl PlayerUseDataMap_Clear(PlayerUseDataMap *param_1)
 // 140A76AD0  UsableWorld_SetLootHidden  (game/player_use_collection.cpp:730)
 // global s_usableWorldLootHidden 14920f69c HighGlobal bool (1)
 
-void __cdecl UsableWorld_SetLootHidden(bool param_1)
+void __cdecl UsableWorld_SetLootHidden(bool hidden)
 
 {
-  s_usableWorldLootHidden = param_1;
+  s_usableWorldLootHidden = hidden;
   return;
 }
 

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -130,17 +130,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Ragdoll_GetRagdollHandle(Ragdoll *param_1)
+int __cdecl Ragdoll_GetRagdollHandle(Ragdoll *ragdoll)
 
 {
   undefined1 *puVar1;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x35,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  puVar1 = (undefined1 *)((longlong)param_1[-0x62ee5].state.loadedPhysicsAngVels + 0xd4);
+  puVar1 = (undefined1 *)((longlong)ragdoll[-0x62ee5].state.loadedPhysicsAngVels + 0xd4);
   puVar1 = puVar1 + SUB168(SEXT816(-0x6b6f34e20a4d0a15) * SEXT816((longlong)puVar1),8);
   return ((int)((longlong)puVar1 >> 0xd) - (int)((longlong)puVar1 >> 0x3f)) + 1;
 }
@@ -150,23 +150,23 @@ int __cdecl Ragdoll_GetRagdollHandle(Ragdoll *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Ragdoll_IsAllocated(int param_1)
+bool __cdecl Ragdoll_IsAllocated(int ragdollHandle)
 
 {
   Ragdoll *pRVar1;
   
-  if (param_1 == 0) {
+  if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                        ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
   }
-  if (0x3f < param_1 - 1U) {
+  if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                        "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
   }
-  pRVar1 = Ragdoll_GetRagdoll(param_1);
+  pRVar1 = Ragdoll_GetRagdoll(ragdollHandle);
   if (pRVar1 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
@@ -180,15 +180,15 @@ bool __cdecl Ragdoll_IsAllocated(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Ragdoll_GetNumBones(Ragdoll *param_1)
+int __cdecl Ragdoll_GetNumBones(Ragdoll *ragdoll)
 
 {
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x4f,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  return (param_1->state).numBones;
+  return (ragdoll->state).numBones;
 }
 
 
@@ -196,15 +196,15 @@ int __cdecl Ragdoll_GetNumBones(Ragdoll *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-Bone * __cdecl Ragdoll_GetBones(Ragdoll *param_1)
+Bone * __cdecl Ragdoll_GetBones(Ragdoll *ragdoll)
 
 {
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x5e,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  return (param_1->state).bones;
+  return (ragdoll->state).bones;
 }
 
 
@@ -229,36 +229,36 @@ Bone * __cdecl Ragdoll_GetBones(Ragdoll *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl Ragdoll_BodyDObj(Ragdoll *param_1)
+DObj * __cdecl Ragdoll_BodyDObj(Ragdoll *ragdoll)
 
 {
   short sVar1;
   uint uVar2;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x6e,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (param_1->dobj == -1) {
+  if (ragdoll->dobj == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x6f,
                        ASSERT_TYPE_ASSERT,"(ragdoll->dobj != (-1))","%s");
   }
-  if (0x9e4 < (uint)param_1->dobj) {
+  if (0x9e4 < (uint)ragdoll->dobj) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+  if (LOCAL_CLIENT_1 < ragdoll->localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar2 = param_1->dobj + param_1->localClientNum * 0x9e5;
+  uVar2 = ragdoll->dobj + ragdoll->localClientNum * 0x9e5;
   if (0x13c9 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -286,15 +286,15 @@ DObj * __cdecl Ragdoll_BodyDObj(Ragdoll *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-Physics_WorldId __cdecl Ragdoll_GetPhysicsWorldId(Ragdoll *param_1)
+Physics_WorldId __cdecl Ragdoll_GetPhysicsWorldId(Ragdoll *ragdoll)
 
 {
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  return param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  return ragdoll->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
 }
 
 
@@ -409,14 +409,14 @@ void __cdecl Ragdoll_Update_DowngradeWriteLockToReadLock(void)
 
 void __cdecl
 Ragdoll_SetCallbacks
-          (_func___cdecl_void_LocalClientNum_t_int_int *param_1,
-          _func___cdecl_void_LocalClientNum_t_int_int *param_2,
-          _func___cdecl_void_LocalClientNum_t_int_int *param_3)
+          (_func___cdecl_void_LocalClientNum_t_int_int *enterRunning,
+          _func___cdecl_void_LocalClientNum_t_int_int *updateRunning,
+          _func___cdecl_void_LocalClientNum_t_int_int *exitRunning)
 
 {
-  s_callbackEnterRunning = param_1;
-  s_callbackUpdateRunning = param_2;
-  s_callbackExitRunning = param_3;
+  s_callbackEnterRunning = enterRunning;
+  s_callbackUpdateRunning = updateRunning;
+  s_callbackExitRunning = exitRunning;
   return;
 }
 
@@ -442,7 +442,7 @@ Ragdoll_SetCallbacks
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> __cdecl
-HavokPhysics_GetConstraintID(Physics_WorldId param_1,uint param_2,uint param_3)
+HavokPhysics_GetConstraintID(Physics_WorldId worldId,uint instanceId,uint constraintIdx)
 
 {
   HavokPhysicsWorld *pHVar1;
@@ -450,7 +450,7 @@ HavokPhysics_GetConstraintID(Physics_WorldId param_1,uint param_2,uint param_3)
   HavokPhysicsInstanceManager *pHVar2;
   uint in_R9D;
   
-  if (7 < param_2) {
+  if (7 < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0xca,ASSERT_TYPE_ASSERT,
@@ -458,14 +458,14 @@ HavokPhysics_GetConstraintID(Physics_WorldId param_1,uint param_2,uint param_3)
                        "%s\n\tHavok Physics: Trying to Get ConstraintID with invalid world index %i"
                       );
   }
-  if (param_3 == 0xffffffff) {
+  if (constraintIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0xcb,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                        "%s\n\tHavok Physics: Trying to Get ConstraintID ID with invalid index in world %i"
                       );
   }
-  pHVar1 = HavokPhysics_GetConstWorld(param_2);
+  pHVar1 = HavokPhysics_GetConstWorld(instanceId);
   if (pHVar1->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -478,12 +478,12 @@ HavokPhysics_GetConstraintID(Physics_WorldId param_1,uint param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.inl"
                        ,0x40,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_3 == 0xffffffff) {
+  if (constraintIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.inl"
                        ,0x41,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (*(uint *)&pHVar2->buffer[param_3].constraints.field_0x8 <= in_R9D) {
+  if (*(uint *)&pHVar2->buffer[constraintIdx].constraints.field_0x8 <= in_R9D) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0xd0,ASSERT_TYPE_ASSERT,
@@ -497,15 +497,15 @@ HavokPhysics_GetConstraintID(Physics_WorldId param_1,uint param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.inl"
                        ,(int)pHVar1 + 0x11c,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_3 == 0xffffffff) {
+  if (constraintIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.inl"
                        ,0x5d,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  *(undefined4 *)CONCAT44(in_register_0000000c,param_1) =
+  *(undefined4 *)CONCAT44(in_register_0000000c,worldId) =
        *(undefined4 *)
-        (*(longlong *)&pHVar2->buffer[param_3].constraints + (longlong)(int)in_R9D * 4);
-  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)param_1;
+        (*(longlong *)&pHVar2->buffer[constraintIdx].constraints + (longlong)(int)in_R9D * 4);
+  return (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)worldId;
 }
 
 
@@ -514,7 +514,9 @@ HavokPhysics_GetConstraintID(Physics_WorldId param_1,uint param_2,uint param_3)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Ragdoll_CopyBoneOrientations(Ragdoll *param_1,BoneOrientation *param_2,BoneOrientation *param_3)
+Ragdoll_CopyBoneOrientations
+          (Ragdoll *ragdoll,BoneOrientation *sourceBoneOrientations,
+          BoneOrientation *destBoneOrientations)
 
 {
   uint uVar1;
@@ -522,15 +524,15 @@ Ragdoll_CopyBoneOrientations(Ragdoll *param_1,BoneOrientation *param_2,BoneOrien
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x4f,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  uVar1 = (param_1->state).numBones;
+  uVar1 = (ragdoll->state).numBones;
   if (0 < (int)uVar1) {
-    pfVar2 = &(param_3->orientation)._s_1.z;
-    lVar4 = (longlong)param_2 - (longlong)param_3;
+    pfVar2 = &(destBoneOrientations->orientation)._s_1.z;
+    lVar4 = (longlong)sourceBoneOrientations - (longlong)destBoneOrientations;
     uVar3 = (ulonglong)uVar1;
     do {
       pfVar2[-5] = (float)*(undefined4 *)(lVar4 + -0x14 + (longlong)pfVar2);
@@ -552,22 +554,22 @@ Ragdoll_CopyBoneOrientations(Ragdoll *param_1,BoneOrientation *param_2,BoneOrien
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-cpose_t * __cdecl Ragdoll_BodyPose(Ragdoll *param_1)
+cpose_t * __cdecl Ragdoll_BodyPose(Ragdoll *ragdoll)
 
 {
   cpose_t *pcVar1;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (param_1->dobj == -1) {
+  if (ragdoll->dobj == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(ragdoll->dobj != (-1))","%s");
   }
-  pcVar1 = CG_GetPose(param_1->localClientNum,param_1->dobj);
+  pcVar1 = CG_GetPose(ragdoll->localClientNum,ragdoll->dobj);
   return pcVar1;
 }
 
@@ -579,38 +581,38 @@ cpose_t * __cdecl Ragdoll_BodyPose(Ragdoll *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl Ragdoll_IsWorldCollisionReady(Ragdoll *param_1)
+bool __cdecl Ragdoll_IsWorldCollisionReady(Ragdoll *ragdoll)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  cpose_t *pcVar3;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var4;
+  cpose_t *pose;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var3;
   undefined1 auStackY_68 [32];
   short local_38 [4];
   vec3_t local_30;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  pcVar3 = Ragdoll_BodyPose(param_1);
-  if (pcVar3 == (cpose_t *)0x0) {
+  pose = Ragdoll_BodyPose(ragdoll);
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((pcVar3->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
   }
-  p_Var4 = ObfuscateGetFunctionPointer_origin((pcVar3->origin).Get_origin,pcVar3);
-  (*p_Var4)((vec4_t *)&(pcVar3->origin).origin,&local_30);
-  if (pcVar3->isPosePrecise != '\0') {
+  p_Var3 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+  (*p_Var3)((vec4_t *)&(pose->origin).origin,&local_30);
+  if (pose->isPosePrecise != '\0') {
     auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_30.v[0]));
     local_30.v[0] = (float)(auVar1._0_8_ * 0.000244140625);
     auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_30.v[1]));
@@ -618,13 +620,13 @@ bool __cdecl Ragdoll_IsWorldCollisionReady(Ragdoll *param_1)
     auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_30.v[2]));
     local_30.v[2] = (float)(auVar1._0_8_ * 0.000244140625);
   }
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
   bVar2 = WorldCollision_IsCollisionReadyAt
-                    (param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
+                    (ragdoll->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
                      (vec2_t *)&local_30,local_38);
   return bVar2;
 }
@@ -649,31 +651,31 @@ bool __cdecl Ragdoll_IsWorldCollisionReady(Ragdoll *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl Ragdoll_SetAnimationParameters(DObj *param_1,int param_2,bool param_3)
+bool __cdecl Ragdoll_SetAnimationParameters(DObj *obj,int ragdollHandle,bool ragdollActive)
 
 {
   bool bVar1;
-  XAnimTree *pXVar2;
+  XAnimTree *tree;
   ushort local_res8 [4];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pXVar2 = DObjGetTree(param_1);
-  if (pXVar2 != (XAnimTree *)0x0) {
-    XAnimSetIntGameParameterByName(param_1,scr_const.entity_ragdoll_handle,param_2);
+  tree = DObjGetTree(obj);
+  if (tree != (XAnimTree *)0x0) {
+    XAnimSetIntGameParameterByName(obj,scr_const.entity_ragdoll_handle,ragdollHandle);
     local_res8[0] = 0;
-    bVar1 = XAnimFindPublicNode(param_1->tree->anims,scr_const.xanimRagdoll,local_res8);
+    bVar1 = XAnimFindPublicNode(obj->tree->anims,scr_const.xanimRagdoll,local_res8);
     if (bVar1) {
-      if (param_3) {
+      if (ragdollActive) {
         XAnimSetCompleteGoalWeight
-                  (param_1,0,XANIM_SUBTREE_DEFAULT,(uint)local_res8[0],1.0,0.0,1.0,0,0,1,DEFAULT,
+                  (obj,0,XANIM_SUBTREE_DEFAULT,(uint)local_res8[0],1.0,0.0,1.0,0,0,1,DEFAULT,
                    (XModelNameMap *)0x0);
       }
       else {
-        XAnimClearGoalWeight(pXVar2,0,XANIM_SUBTREE_DEFAULT,(uint)local_res8[0],0.0,DEFAULT);
+        XAnimClearGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,(uint)local_res8[0],0.0,DEFAULT);
       }
       return true;
     }
@@ -688,22 +690,22 @@ bool __cdecl Ragdoll_SetAnimationParameters(DObj *param_1,int param_2,bool param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Ragdoll_EnterDead(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivityState param_3)
+Ragdoll_EnterDead(Ragdoll *ragdoll,RagdollActivityState prevState,RagdollActivityState curState)
 
 {
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x134,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < param_2) {
+  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < prevState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x135,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( prevState ) < (unsigned)( NUM_RAGDOLL_ACTIVITY_STATES )",
                        "prevState doesn\'t index NUM_RAGDOLL_ACTIVITY_STATES\n\t%i not in [0, %i)");
   }
-  if (param_3 != RAGDOLL_ACTIVITY_STATE_DEAD) {
+  if (curState != RAGDOLL_ACTIVITY_STATE_DEAD) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"(curState == RAGDOLL_ACTIVITY_STATE_DEAD)","%s");
@@ -717,15 +719,15 @@ Ragdoll_EnterDead(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivityS
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Ragdoll_Enter3PWait(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivityState param_3)
+Ragdoll_Enter3PWait(Ragdoll *ragdoll,RagdollActivityState prevState,RagdollActivityState curState)
 
 {
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x140,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  (param_1->state).counter3P = 0;
+  (ragdoll->state).counter3P = 0;
   return true;
 }
 
@@ -751,25 +753,25 @@ Ragdoll_Enter3PWait(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivit
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-Ragdoll_Exit3PWait(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivityState param_3)
+Ragdoll_Exit3PWait(Ragdoll *ragdoll,RagdollActivityState prevState,RagdollActivityState curState)
 
 {
   char *pcVar1;
   char cVar2;
   XModel *pXVar3;
-  PhysicsAsset *pPVar4;
+  PhysicsAsset *physicsAsset;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  scr_string_t sVar7;
-  DObj *pDVar8;
-  char *pcVar9;
-  int iVar10;
-  int iVar11;
-  longlong lVar12;
-  longlong lVar14;
-  float *pfVar15;
-  bool bVar16;
-  undefined4 uVar17;
+  scr_string_t name;
+  DObj *obj;
+  char *s0;
+  int constraintIdx;
+  int bodyIdx;
+  longlong lVar6;
+  longlong lVar8;
+  float *pfVar9;
+  bool bVar10;
+  undefined4 uVar11;
   undefined1 auStackY_228 [32];
   byte local_1e8 [4];
   int local_1e4;
@@ -787,141 +789,142 @@ Ragdoll_Exit3PWait(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivity
   char local_158 [6];
   char acStack_152 [250];
   ulonglong local_58;
-  longlong lVar13;
+  longlong lVar7;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (param_2 != RAGDOLL_ACTIVITY_STATE_3P_WAIT) {
+  if (prevState != RAGDOLL_ACTIVITY_STATE_3P_WAIT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(prevState == RAGDOLL_ACTIVITY_STATE_3P_WAIT)","%s");
   }
-  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < param_3) {
+  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < curState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( curState ) < (unsigned)( NUM_RAGDOLL_ACTIVITY_STATES )",
                        "curState doesn\'t index NUM_RAGDOLL_ACTIVITY_STATES\n\t%i not in [0, %i)");
   }
-  if (param_3 == RAGDOLL_ACTIVITY_STATE_DEAD) {
-    bVar16 = true;
+  if (curState == RAGDOLL_ACTIVITY_STATE_DEAD) {
+    bVar10 = true;
   }
   else {
-    pDVar8 = Ragdoll_BodyDObj(param_1);
-    local_1c8 = pDVar8;
-    if ((pDVar8 == (DObj *)0x0) || (pDVar8->numModels == '\0')) {
+    obj = Ragdoll_BodyDObj(ragdoll);
+    local_1c8 = obj;
+    if ((obj == (DObj *)0x0) || (obj->numModels == '\0')) {
       Com_PrintWarning(0x14,
                        "Ragdoll_Exit3PWait: no obj 0x%p or it has no models - this is rarely a valid case and should only be raised if it happens >10%% of deaths\n"
                       );
-      Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_DEAD);
-      bVar16 = false;
+      Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_DEAD);
+      bVar10 = false;
     }
     else {
-      pXVar3 = *pDVar8->models;
+      pXVar3 = *obj->models;
       local_1a8 = pXVar3;
       if (pXVar3 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x164
                            ,ASSERT_TYPE_ASSERT,"(bodyModel)","%s");
       }
-      strncpy(param_1->xmodelAtCreate,pXVar3->name,0x100);
-      DObjGetHidePartBits(pDVar8,&local_180);
-      pPVar4 = pXVar3->physicsAsset;
-      if (pPVar4 == (PhysicsAsset *)0x0) {
+      strncpy(ragdoll->xmodelAtCreate,pXVar3->name,0x100);
+      DObjGetHidePartBits(obj,&local_180);
+      physicsAsset = pXVar3->physicsAsset;
+      if (physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x16d
                            ,ASSERT_TYPE_ASSERT,"(ragdollAsset)","%s");
       }
-      iVar5 = Physics_GetPhysicsAssetBodyCount(pPVar4);
-      if (0x40 < iVar5) {
+      iVar4 = Physics_GetPhysicsAssetBodyCount(physicsAsset);
+      if (0x40 < iVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x171
                            ,ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
       }
-      iVar6 = Physics_GetPhysicsAssetConstraintCount(pPVar4);
-      (param_1->state).numBones = iVar5;
-      local_1c0 = &(param_1->state).completePartBits;
+      iVar5 = Physics_GetPhysicsAssetConstraintCount(physicsAsset);
+      (ragdoll->state).numBones = iVar4;
+      local_1c0 = &(ragdoll->state).completePartBits;
       bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
                 ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
                  local_1c0);
-      iVar11 = 0;
-      local_1b0 = (longlong)iVar5;
-      if (0 < iVar5) {
-        local_1d0 = (param_1->state).parentBoneIndices;
+      bodyIdx = 0;
+      local_1b0 = (longlong)iVar4;
+      if (0 < iVar4) {
+        local_1d0 = (ragdoll->state).parentBoneIndices;
         local_1d8 = 0;
-        pfVar15 = &(param_1->state).bones[0].length;
+        pfVar9 = &(ragdoll->state).bones[0].length;
         do {
-          pcVar9 = Physics_GetPhysicsAssetBodyName(pPVar4,iVar11);
-          Physics_GetPhysicsAssetBodyBounds(pPVar4,iVar11,&local_190,&local_1a0);
-          uVar17 = local_1a0.v[0];
-          iVar5 = I_strnicmp(pcVar9,"havok_",6);
-          if (iVar5 != 0) {
+          s0 = Physics_GetPhysicsAssetBodyName(physicsAsset,bodyIdx);
+          Physics_GetPhysicsAssetBodyBounds(physicsAsset,bodyIdx,&local_190,&local_1a0);
+          uVar11 = local_1a0.v[0];
+          iVar4 = I_strnicmp(s0,"havok_",6);
+          if (iVar4 != 0) {
             Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441b87e0);
             return false;
           }
-          lVar12 = -1;
+          lVar6 = -1;
           do {
-            lVar13 = lVar12;
-            lVar12 = lVar13 + 1;
-          } while (pcVar9[lVar13 + 7] != '\0');
-          lVar14 = 0;
-          if (lVar12 != 0) {
+            lVar7 = lVar6;
+            lVar6 = lVar7 + 1;
+          } while (s0[lVar7 + 7] != '\0');
+          lVar8 = 0;
+          if (lVar6 != 0) {
             do {
-              pcVar1 = local_158 + lVar14;
-              cVar2 = pcVar1[(longlong)(pcVar9 + (6 - (longlong)local_158))];
-              lVar14 = lVar14 + 1;
+              pcVar1 = local_158 + lVar8;
+              cVar2 = pcVar1[(longlong)(s0 + (6 - (longlong)local_158))];
+              lVar8 = lVar8 + 1;
               *pcVar1 = (-((int)cVar2 - 0x41U < 0x1a) & 0x20U) + cVar2;
-            } while (lVar14 != lVar12);
+            } while (lVar8 != lVar6);
           }
-          local_158[lVar13 + 1] = '\0';
-          sVar7 = SL_FindString(local_158);
-          if (sVar7 == 0) {
+          local_158[lVar7 + 1] = '\0';
+          name = SL_FindString(local_158);
+          if (name == 0) {
             Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441b8840);
             return false;
           }
           local_1e8[0] = 0xfe;
-          iVar5 = DObjGetBoneIndexInternal(pDVar8,sVar7,local_1e8,local_1b8);
-          if (iVar5 == 0) {
-            bVar16 = true;
+          iVar4 = DObjGetBoneIndexInternal(obj,name,local_1e8,local_1b8);
+          if (iVar4 == 0) {
+            bVar10 = true;
           }
           else {
-            bVar16 = (*(uint *)(&local_180.field_0x0 + (ulonglong)(local_1e8[0] >> 5) * 4) &
+            bVar10 = (*(uint *)(&local_180.field_0x0 + (ulonglong)(local_1e8[0] >> 5) * 4) &
                      0x80000000U >> (local_1e8[0] & 0x1f)) != 0;
             XAnimSetPartBit(local_1c0,(uint)local_1e8[0]);
           }
-          iVar10 = 0;
-          iVar5 = 0;
-          if (0 < iVar6) {
+          constraintIdx = 0;
+          iVar4 = 0;
+          if (0 < iVar5) {
             do {
-              Physics_GetPhysicsAssetConstraintBodyIds(pPVar4,iVar10,&local_1e4,local_1e0);
-              iVar5 = local_1e0[0];
-              if (local_1e4 == iVar11) break;
-              iVar10 = iVar10 + 1;
-              iVar5 = 0;
-            } while (iVar10 < iVar6);
+              Physics_GetPhysicsAssetConstraintBodyIds
+                        (physicsAsset,constraintIdx,&local_1e4,local_1e0);
+              iVar4 = local_1e0[0];
+              if (local_1e4 == bodyIdx) break;
+              constraintIdx = constraintIdx + 1;
+              iVar4 = 0;
+            } while (constraintIdx < iVar5);
           }
-          iVar11 = iVar11 + 1;
-          local_1d0[0x69c] = sVar7;
-          ((Bone *)(pfVar15 + -2))->parentBone = iVar5;
-          *(bool *)((longlong)pfVar15 + -2) = bVar16;
-          *pfVar15 = (float)uVar17;
-          *(ushort *)(pfVar15 + -1) = (ushort)local_1e8[0];
-          pfVar15 = pfVar15 + 0xc;
-          *local_1d0 = iVar5;
+          bodyIdx = bodyIdx + 1;
+          local_1d0[0x69c] = name;
+          ((Bone *)(pfVar9 + -2))->parentBone = iVar4;
+          *(bool *)((longlong)pfVar9 + -2) = bVar10;
+          *pfVar9 = (float)uVar11;
+          *(ushort *)(pfVar9 + -1) = (ushort)local_1e8[0];
+          pfVar9 = pfVar9 + 0xc;
+          *local_1d0 = iVar4;
           local_1d0 = local_1d0 + 1;
           local_1d8 = local_1d8 + 1;
-          pDVar8 = local_1c8;
+          obj = local_1c8;
         } while (local_1d8 < local_1b0);
       }
-      DObjCompleteHierarchyBits(pDVar8,local_1c0);
-      bVar16 = true;
+      DObjCompleteHierarchyBits(obj,local_1c0);
+      bVar10 = true;
     }
   }
-  return bVar16;
+  return bVar10;
 }
 
 
@@ -943,17 +946,17 @@ Ragdoll_Exit3PWait(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivity
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl Ragdoll_ValidateBodyObj(Ragdoll *param_1)
+bool __cdecl Ragdoll_ValidateBodyObj(Ragdoll *ragdoll)
 
 {
   DObj *pDVar1;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x1d0,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  pDVar1 = Ragdoll_BodyDObj(param_1);
+  pDVar1 = Ragdoll_BodyDObj(ragdoll);
   if (((pDVar1 != (DObj *)0x0) && (pDVar1->numBones != '\0')) && (pDVar1->numModels != '\0')) {
     if ((*pDVar1->models)->physicsAsset != (PhysicsAsset *)0x0) {
       return true;
@@ -989,7 +992,7 @@ bool __cdecl Ragdoll_ValidateBodyObj(Ragdoll *param_1)
 
 void __cdecl
 HavokPhysics_GetRigidBodyPointVel
-          (Physics_WorldId param_1,hknpBodyId param_2,hkVector4f *param_3,hkVector4f *param_4)
+          (Physics_WorldId worldId,hknpBodyId bodyId,hkVector4f *point,hkVector4f *pointVel)
 
 {
   undefined1 auVar1 [16];
@@ -1010,7 +1013,7 @@ HavokPhysics_GetRigidBodyPointVel
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,500,ASSERT_TYPE_ASSERT,
@@ -1018,14 +1021,14 @@ HavokPhysics_GetRigidBodyPointVel
                        "%s\n\tHavok Physics: Trying to Get Rigid Body PointVel with invalid world index %i"
                       );
   }
-  if ((param_2.m_serialAndIndex & 0xffffff) == 0xffffff) {
+  if ((bodyId.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                        ,0x1f5,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                        "%s\n\tHavok Physics: Trying to Get Rigid Body PointVel with invalid body id for world %i"
                       );
   }
-  pHVar5 = HavokPhysics_GetConstWorld(param_1);
+  pHVar5 = HavokPhysics_GetConstWorld(worldId);
   phVar2 = pHVar5->world;
   if (phVar2 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1034,11 +1037,11 @@ HavokPhysics_GetRigidBodyPointVel
                        "%s\n\tHavokPhysics GetRigidBodyPointVel %i: world is NULL");
   }
   lVar6 = (**(code **)(*(longlong *)&phVar2->field_0x20 + 0x68))
-                    (&phVar2->field_0x20,param_2.m_serialAndIndex);
+                    (&phVar2->field_0x20,bodyId.m_serialAndIndex);
   pauVar7 = (undefined1 (*) [16])
             (**(code **)(*(longlong *)&phVar2->field_0x20 + 200))
                       (&phVar2->field_0x20,*(undefined4 *)(lVar6 + 0x40));
-  auVar4 = vsubps_avx((undefined1  [16])param_3->m_quad,*pauVar7);
+  auVar4 = vsubps_avx((undefined1  [16])point->m_quad,*pauVar7);
   auVar1 = pauVar7[1];
   auVar10 = pauVar7[5];
   auVar16 = vshufps_avx(auVar1,auVar1,0xff);
@@ -1088,10 +1091,10 @@ HavokPhysics_GetRigidBodyPointVel
   fVar8 = *(float *)(pauVar7[4] + 4);
   fVar11 = *(float *)(pauVar7[4] + 8);
   fVar12 = *(float *)(pauVar7[4] + 0xc);
-  (param_4->m_quad).m128_f32[0] = auVar1._0_4_ + *(float *)pauVar7[4];
-  (param_4->m_quad).m128_f32[1] = auVar1._4_4_ + fVar8;
-  (param_4->m_quad).m128_f32[2] = auVar1._8_4_ + fVar11;
-  (param_4->m_quad).m128_f32[3] = auVar1._12_4_ + fVar12;
+  (pointVel->m_quad).m128_f32[0] = auVar1._0_4_ + *(float *)pauVar7[4];
+  (pointVel->m_quad).m128_f32[1] = auVar1._4_4_ + fVar8;
+  (pointVel->m_quad).m128_f32[2] = auVar1._8_4_ + fVar11;
+  (pointVel->m_quad).m128_f32[3] = auVar1._12_4_ + fVar12;
   return;
 }
 
@@ -1100,30 +1103,30 @@ HavokPhysics_GetRigidBodyPointVel
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateDObjWait(Ragdoll *param_1,float param_2,int param_3)
+void __cdecl Ragdoll_UpdateDObjWait(Ragdoll *ragdoll,float timeStep,int gameFrameTimeMs)
 
 {
   bool bVar1;
-  RagdollActivityState RVar2;
+  RagdollActivityState state;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
   Profile_Begin(0x219);
-  if ((param_1->state).frames < 5) {
-    bVar1 = Ragdoll_ValidateBodyObj(param_1);
+  if ((ragdoll->state).frames < 5) {
+    bVar1 = Ragdoll_ValidateBodyObj(ragdoll);
     if (!bVar1) goto LAB_1419872f7;
-    RVar2 = RAGDOLL_ACTIVITY_STATE_3P_WAIT;
+    state = RAGDOLL_ACTIVITY_STATE_3P_WAIT;
   }
   else {
     Com_PrintWarning(0x14,
                      "Ragdoll_UpdateDObjWait: waited too long.  This can happen occasionally (usually in areas of high combat) and is only of concern if it is seen for >50 percent of kills.\n"
                     );
-    RVar2 = RAGDOLL_ACTIVITY_STATE_DEAD;
+    state = RAGDOLL_ACTIVITY_STATE_DEAD;
   }
-  Ragdoll_SetNewState(param_1,RVar2);
+  Ragdoll_SetNewState(ragdoll,state);
 LAB_1419872f7:
   Profile_EndInternal((double *)0x0);
   return;
@@ -1157,7 +1160,7 @@ LAB_1419872f7:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_Update3PWait(Ragdoll *param_1,float param_2,int param_3)
+void __cdecl Ragdoll_Update3PWait(Ragdoll *ragdoll,float timeStep,int gameFrameTimeMs)
 
 {
   int *piVar1;
@@ -1165,49 +1168,49 @@ void __cdecl Ragdoll_Update3PWait(Ragdoll *param_1,float param_2,int param_3)
   centity_t *pcVar3;
   cg_t *pcVar4;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  pcVar3 = CG_GetEntity(param_1->localClientNum,param_1->entityNum);
+  pcVar3 = CG_GetEntity(ragdoll->localClientNum,ragdoll->entityNum);
   if (((pcVar3 != (centity_t *)0x0) && ((pcVar3->flags & 1) != 0)) &&
      ((pcVar3->nextState).eType == ET_PLAYER_CORPSE)) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1->localClientNum);
+    pcVar4 = CG_GetLocalClientGlobals(ragdoll->localClientNum);
     if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x21d,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
     if (((pcVar4->predictedPlayerState).clientNum == (pcVar3->nextState).clientNum) &&
-       ((param_1->state).frames < 5)) {
-      pcVar4 = CG_GetLocalClientGlobals(param_1->localClientNum);
+       ((ragdoll->state).frames < 5)) {
+      pcVar4 = CG_GetLocalClientGlobals(ragdoll->localClientNum);
       if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x232
                            ,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
       if (pcVar4->renderingThirdPerson == 0) {
-        if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+        if (CgWeaponMap::ms_instance[(int)ragdoll->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                              ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
         }
         bVar2 = BG_IsThirdPersonMode
-                          ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum],
+                          ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)ragdoll->localClientNum],
                            &pcVar4->predictedPlayerState);
         if (!bVar2) {
           return;
         }
       }
-      piVar1 = &(param_1->state).counter3P;
+      piVar1 = &(ragdoll->state).counter3P;
       *piVar1 = *piVar1 + 1;
-      if ((param_1->state).counter3P < 2) {
+      if ((ragdoll->state).counter3P < 2) {
         return;
       }
     }
   }
-  Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE);
+  Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE);
   return;
 }
 
@@ -1233,56 +1236,56 @@ void __cdecl Ragdoll_Update3PWait(Ragdoll *param_1,float param_2,int param_3)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObjAnimMat * __cdecl Ragdoll_CalcPose(Ragdoll *param_1)
+DObjAnimMat * __cdecl Ragdoll_CalcPose(Ragdoll *ragdoll)
 
 {
   ushort uVar1;
   int iVar2;
+  DObj *obj;
+  cpose_t *pose;
   DObj *pDVar3;
-  cpose_t *pcVar4;
-  DObj *pDVar5;
-  DObjAnimMat *pDVar6;
-  uint uVar7;
-  longlong lVar8;
-  DObjPartBits *pDVar9;
-  ushort *puVar10;
+  DObjAnimMat *pDVar4;
+  uint uVar5;
+  longlong lVar6;
+  DObjPartBits *pDVar7;
+  ushort *puVar8;
   undefined1 auStackY_b8 [32];
   DObjPartBits local_68;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pDVar3 = Ragdoll_BodyDObj(param_1);
-  pcVar4 = Ragdoll_BodyPose(param_1);
-  if ((pDVar3 == (DObj *)0x0) || (pcVar4 == (cpose_t *)0x0)) {
+  obj = Ragdoll_BodyDObj(ragdoll);
+  pose = Ragdoll_BodyPose(ragdoll);
+  if ((obj == (DObj *)0x0) || (pose == (cpose_t *)0x0)) {
     Com_PrintWarning(0x14,"Ragdoll_CalcPose: no obj 0x%p or pose 0x%p\n");
-    pDVar6 = (DObjAnimMat *)0x0;
+    pDVar4 = (DObjAnimMat *)0x0;
   }
   else {
-    if (param_1 == (Ragdoll *)0x0) {
+    if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x283,
                          ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
     }
-    pDVar5 = Ragdoll_BodyDObj(param_1);
-    if (pDVar5 != (DObj *)0x0) {
-      uVar7 = 0;
-      pDVar9 = &local_68;
+    pDVar3 = Ragdoll_BodyDObj(ragdoll);
+    if (pDVar3 != (DObj *)0x0) {
+      uVar5 = 0;
+      pDVar7 = &local_68;
       do {
-        *(undefined1 (*) [16])pDVar9 = (undefined1  [16])0x0;
-        pDVar9 = (DObjPartBits *)&pDVar9->field_0x10;
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < 2);
-      if (param_1 == (Ragdoll *)0x0) {
+        *(undefined1 (*) [16])pDVar7 = (undefined1  [16])0x0;
+        pDVar7 = (DObjPartBits *)&pDVar7->field_0x10;
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < 2);
+      if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x57,
                            ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
       }
-      iVar2 = Ragdoll_GetNumBones(param_1);
-      lVar8 = (longlong)iVar2;
+      iVar2 = Ragdoll_GetNumBones(ragdoll);
+      lVar6 = (longlong)iVar2;
       if (0 < iVar2) {
-        puVar10 = &(param_1->state).bones[0].animBone;
+        puVar8 = &(ragdoll->state).bones[0].animBone;
         do {
-          uVar1 = *puVar10;
+          uVar1 = *puVar8;
           if ((short)uVar1 < 0) {
             local_68._28_4_ = local_68._28_4_ | 2;
           }
@@ -1297,21 +1300,21 @@ DObjAnimMat * __cdecl Ragdoll_CalcPose(Ragdoll *param_1)
                  *(uint *)(&local_68.field_0x0 + (ulonglong)(uVar1 >> 5) * 4) |
                  0x80000000U >> ((byte)uVar1 & 0x1f);
           }
-          puVar10 = puVar10 + 0x18;
-          lVar8 = lVar8 + -1;
-        } while (lVar8 != 0);
+          puVar8 = puVar8 + 0x18;
+          lVar6 = lVar6 + -1;
+        } while (lVar6 != 0);
       }
     }
-    DObjLock(pDVar3);
-    pDVar6 = CG_Pose_CalcDObjPose(pcVar4,pDVar3,&local_68);
-    DObjUnlock(pDVar3);
-    CG_UsedDObjCalcPose(pcVar4);
-    if (pDVar6 == (DObjAnimMat *)0x0) {
+    DObjLock(obj);
+    pDVar4 = CG_Pose_CalcDObjPose(pose,obj,&local_68);
+    DObjUnlock(obj);
+    CG_UsedDObjCalcPose(pose);
+    if (pDVar4 == (DObjAnimMat *)0x0) {
       Com_PrintWarning(0x14,"Ragdoll_CalcPose: couldn\'t calc pose\n");
-      pDVar6 = (DObjAnimMat *)0x0;
+      pDVar4 = (DObjAnimMat *)0x0;
     }
   }
-  return pDVar6;
+  return pDVar4;
 }
 
 
@@ -1344,80 +1347,80 @@ DObjAnimMat * __cdecl Ragdoll_CalcPose(Ragdoll *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Ragdoll_SnapshotAnimOrientations(Ragdoll *param_1)
+bool __cdecl Ragdoll_SnapshotAnimOrientations(Ragdoll *ragdoll)
 
 {
   ushort uVar1;
   bool bVar2;
   int iVar3;
   BoneOrientation *pBVar4;
-  vec4_t *pvVar5;
-  cg_t *pcVar6;
-  Bone *pBVar7;
-  vec4_t *pvVar8;
-  float *pfVar9;
-  longlong lVar10;
-  ushort *puVar11;
+  vec4_t *rotation;
+  cg_t *pcVar5;
+  Bone *pBVar6;
+  vec4_t *pvVar7;
+  float *pfVar8;
+  longlong lVar9;
+  ushort *puVar10;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x2e5,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).numBones < 1) {
+  if ((ragdoll->state).numBones < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x2e6,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.numBones > 0)","%s");
   }
-  if ((param_1->state).state != RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE) {
+  if ((ragdoll->state).state != RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x2e9,
                        ASSERT_TYPE_ASSERT,
                        "(ragdoll->state.state == RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE)","%s");
   }
-  pBVar4 = Ragdoll_GetAnimPoseBoneOrientationsForWrite(param_1);
+  pBVar4 = Ragdoll_GetAnimPoseBoneOrientationsForWrite(ragdoll);
   if (pBVar4 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x2ed,
                        ASSERT_TYPE_ASSERT,"(snapshot)","%s");
   }
-  pvVar5 = &Ragdoll_CalcPose(param_1)->quat;
-  if (pvVar5 == (vec4_t *)0x0) {
-    Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_DEAD);
+  rotation = &Ragdoll_CalcPose(ragdoll)->quat;
+  if (rotation == (vec4_t *)0x0) {
+    Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_DEAD);
     bVar2 = false;
   }
   else {
     if (pBVar4 != (BoneOrientation *)0x0) {
-      pcVar6 = CG_GetLocalClientGlobals(param_1->localClientNum);
-      iVar3 = Ragdoll_GetNumBones(param_1);
-      lVar10 = (longlong)iVar3;
-      pBVar7 = Ragdoll_GetBones(param_1);
+      pcVar5 = CG_GetLocalClientGlobals(ragdoll->localClientNum);
+      iVar3 = Ragdoll_GetNumBones(ragdoll);
+      lVar9 = (longlong)iVar3;
+      pBVar6 = Ragdoll_GetBones(ragdoll);
       if (0 < iVar3) {
-        puVar11 = &pBVar7->animBone;
-        pfVar9 = (pBVar4->orientation).v + 2;
+        puVar10 = &pBVar6->animBone;
+        pfVar8 = (pBVar4->orientation).v + 2;
         do {
-          uVar1 = *puVar11;
-          puVar11 = puVar11 + 0x18;
-          pvVar8 = pvVar5 + (ulonglong)uVar1 * 2;
-          pfVar9[-2] = pvVar8->v[0];
-          pfVar9[-1] = pvVar8->v[1];
-          *pfVar9 = pvVar8->v[2];
-          pfVar9[1] = pvVar8->v[3];
-          pfVar9[-5] = pvVar8[1].v[0] + (pcVar6->refdef).viewOffset.v[0];
-          pfVar9[-4] = *(float *)((longlong)pvVar8 + 0x14) + (pcVar6->refdef).viewOffset.v[1];
-          pfVar9[-3] = *(float *)((longlong)pvVar8 + 0x18) + (pcVar6->refdef).viewOffset.v[2];
-          lVar10 = lVar10 + -1;
-          pfVar9 = pfVar9 + 7;
-        } while (lVar10 != 0);
+          uVar1 = *puVar10;
+          puVar10 = puVar10 + 0x18;
+          pvVar7 = rotation + (ulonglong)uVar1 * 2;
+          pfVar8[-2] = pvVar7->v[0];
+          pfVar8[-1] = pvVar7->v[1];
+          *pfVar8 = pvVar7->v[2];
+          pfVar8[1] = pvVar7->v[3];
+          pfVar8[-5] = pvVar7[1].v[0] + (pcVar5->refdef).viewOffset.v[0];
+          pfVar8[-4] = *(float *)((longlong)pvVar7 + 0x14) + (pcVar5->refdef).viewOffset.v[1];
+          pfVar8[-3] = *(float *)((longlong)pvVar7 + 0x18) + (pcVar5->refdef).viewOffset.v[2];
+          lVar9 = lVar9 + -1;
+          pfVar8 = pfVar8 + 7;
+        } while (lVar9 != 0);
       }
-      local_38.v[0] = (pcVar6->refdef).viewOffset.v[0] + pvVar5[1].v[0];
-      local_38.v[1] = *(float *)((longlong)pvVar5 + 0x14) + (pcVar6->refdef).viewOffset.v[1];
-      local_38.v[2] = *(float *)((longlong)pvVar5 + 0x18) + (pcVar6->refdef).viewOffset.v[2];
-      Ragdoll_SetAnimPoseRootOrientation(param_1,pvVar5,&local_38);
+      local_38.v[0] = (pcVar5->refdef).viewOffset.v[0] + rotation[1].v[0];
+      local_38.v[1] = *(float *)((longlong)rotation + 0x14) + (pcVar5->refdef).viewOffset.v[1];
+      local_38.v[2] = *(float *)((longlong)rotation + 0x18) + (pcVar5->refdef).viewOffset.v[2];
+      Ragdoll_SetAnimPoseRootOrientation(ragdoll,rotation,&local_38);
     }
     bVar2 = true;
   }
@@ -1445,17 +1448,17 @@ bool __cdecl Ragdoll_SnapshotAnimOrientations(Ragdoll *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateVelocityCapture(Ragdoll *param_1,float param_2,int param_3)
+void __cdecl Ragdoll_UpdateVelocityCapture(Ragdoll *ragdoll,float timeStep,int gameFrameTimeMs)
 
 {
-  vec3_t *pvVar1;
-  vec4_t *pvVar2;
+  vec3_t *inoutTrans1;
+  vec4_t *inoutQuat1;
+  uint uVar1;
+  bool bVar2;
+  DObj *obj;
+  vec3_t *trans2;
   uint uVar3;
-  bool bVar4;
-  DObj *pDVar5;
-  vec3_t *pvVar6;
-  uint uVar7;
-  int iVar8;
+  int iVar4;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   vec4_t local_48;
@@ -1464,64 +1467,64 @@ void __cdecl Ragdoll_UpdateVelocityCapture(Ragdoll *param_1,float param_2,int pa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x311,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
   Profile_Begin(0x21a);
-  uVar7 = -(uint)(param_1->immediatePlayerRagdoll != false) & 2;
-  uVar3 = (param_1->state).frames;
-  if ((int)uVar7 <= (int)uVar3) {
-    if (uVar3 == uVar7) {
-      bVar4 = Ragdoll_PoseValid(param_1);
-      if (bVar4) {
+  uVar3 = -(uint)(ragdoll->immediatePlayerRagdoll != false) & 2;
+  uVar1 = (ragdoll->state).frames;
+  if ((int)uVar3 <= (int)uVar1) {
+    if (uVar1 == uVar3) {
+      bVar2 = Ragdoll_PoseValid(ragdoll);
+      if (bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",799,
                            ASSERT_TYPE_ASSERT,"(!Ragdoll_PoseValid( ragdoll ))","%s");
       }
-      bVar4 = Ragdoll_SnapshotAnimOrientations(param_1);
-      if (bVar4) {
-        pDVar5 = Ragdoll_BodyDObj(param_1);
-        if (pDVar5 == (DObj *)0x0) {
+      bVar2 = Ragdoll_SnapshotAnimOrientations(ragdoll);
+      if (bVar2) {
+        obj = Ragdoll_BodyDObj(ragdoll);
+        if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x2fc,ASSERT_TYPE_ASSERT,"(dobj != nullptr)","%s");
         }
-        pvVar6 = &Ragdoll_GetAnimPoseRootOrientation(param_1)->origin;
-        XAnimCalcAbsDelta(pDVar5,0,XANIM_SUBTREE_DEFAULT,0,&local_28,&local_38);
+        trans2 = &Ragdoll_GetAnimPoseRootOrientation(ragdoll)->origin;
+        XAnimCalcAbsDelta(obj,0,XANIM_SUBTREE_DEFAULT,0,&local_28,&local_38);
         QuatTrans_Inverse(&local_28,&local_38,&local_48,&local_58);
-        pvVar1 = &(param_1->state).initialAnimationRootTranslation;
-        pvVar2 = &(param_1->state).initialAnimationRootRotation;
-        *(undefined8 *)pvVar2 = local_48._0_8_;
-        *(undefined8 *)((longlong)&(param_1->state).initialAnimationRootRotation + 8) =
+        inoutTrans1 = &(ragdoll->state).initialAnimationRootTranslation;
+        inoutQuat1 = &(ragdoll->state).initialAnimationRootRotation;
+        *(undefined8 *)inoutQuat1 = local_48._0_8_;
+        *(undefined8 *)((longlong)&(ragdoll->state).initialAnimationRootRotation + 8) =
              local_48._8_8_;
-        pvVar1->v[0] = local_58.v[0];
-        (param_1->state).initialAnimationRootTranslation.v[2] = local_58.v[2];
-        (param_1->state).initialAnimationRootTranslation.v[1] = local_58.v[1];
-        QuatTrans_MultiplyEquals(pvVar2,pvVar1,(vec4_t *)(pvVar6 + 1),pvVar6);
-        (param_1->state).animationRootRotation.v[0] = pvVar6[1].v[0];
-        (param_1->state).animationRootRotation.v[1] = *(float *)((longlong)pvVar6 + 0x10);
-        (param_1->state).animationRootRotation.v[2] = *(float *)((longlong)pvVar6 + 0x14);
-        (param_1->state).animationRootRotation.v[3] = pvVar6[2].v[0];
-        (param_1->state).animationRootTranslation.v[0] = pvVar6->v[0];
-        (param_1->state).animationRootTranslation.v[1] = pvVar6->v[1];
-        (param_1->state).animationRootTranslation.v[2] = pvVar6->v[2];
+        inoutTrans1->v[0] = local_58.v[0];
+        (ragdoll->state).initialAnimationRootTranslation.v[2] = local_58.v[2];
+        (ragdoll->state).initialAnimationRootTranslation.v[1] = local_58.v[1];
+        QuatTrans_MultiplyEquals(inoutQuat1,inoutTrans1,(vec4_t *)(trans2 + 1),trans2);
+        (ragdoll->state).animationRootRotation.v[0] = trans2[1].v[0];
+        (ragdoll->state).animationRootRotation.v[1] = *(float *)((longlong)trans2 + 0x10);
+        (ragdoll->state).animationRootRotation.v[2] = *(float *)((longlong)trans2 + 0x14);
+        (ragdoll->state).animationRootRotation.v[3] = trans2[2].v[0];
+        (ragdoll->state).animationRootTranslation.v[0] = trans2->v[0];
+        (ragdoll->state).animationRootTranslation.v[1] = trans2->v[1];
+        (ragdoll->state).animationRootTranslation.v[2] = trans2->v[2];
       }
-      (param_1->state).velCaptureMsec = (param_1->state).msec + param_3;
+      (ragdoll->state).velCaptureMsec = (ragdoll->state).msec + gameFrameTimeMs;
     }
     else {
-      iVar8 = ((param_1->state).msec - (param_1->state).velCaptureMsec) + param_3;
-      (param_1->state).velCaptureMsec = iVar8;
-      if (iVar8 == 0) {
+      iVar4 = ((ragdoll->state).msec - (ragdoll->state).velCaptureMsec) + gameFrameTimeMs;
+      (ragdoll->state).velCaptureMsec = iVar4;
+      if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x331
                            ,ASSERT_TYPE_ASSERT,"(ragdoll->state.velCaptureMsec != 0)","%s");
       }
-      bVar4 = Ragdoll_SnapshotAnimOrientations(param_1);
-      if (bVar4) {
-        Ragdoll_UpdateAnimationRoot(param_1);
-        Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_RUNNING);
+      bVar2 = Ragdoll_SnapshotAnimOrientations(ragdoll);
+      if (bVar2) {
+        Ragdoll_UpdateAnimationRoot(ragdoll);
+        Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_RUNNING);
       }
     }
   }
@@ -1534,7 +1537,7 @@ void __cdecl Ragdoll_UpdateVelocityCapture(Ragdoll *param_1,float param_2,int pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Ragdoll_FindBoneChildren(Ragdoll *param_1,int param_2,int *param_3)
+int __cdecl Ragdoll_FindBoneChildren(Ragdoll *ragdoll,int boneIdx,int *childIndices)
 
 {
   int iVar1;
@@ -1545,32 +1548,32 @@ int __cdecl Ragdoll_FindBoneChildren(Ragdoll *param_1,int param_2,int *param_3)
   Bone *pBVar6;
   longlong lVar7;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x344,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (param_2 == -1) {
+  if (boneIdx == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x345,
                        ASSERT_TYPE_ASSERT,"(boneIdx != BONE_INDEX_NONE)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (childIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x346,
                        ASSERT_TYPE_ASSERT,"(childIndices)","%s");
   }
   uVar2 = 0;
   iVar3 = 0;
-  if (param_1 != (Ragdoll *)0x0) {
-    lVar7 = (longlong)(param_1->state).numBones;
+  if (ragdoll != (Ragdoll *)0x0) {
+    lVar7 = (longlong)(ragdoll->state).numBones;
     if (0 < lVar7) {
-      pBVar6 = (param_1->state).bones;
+      pBVar6 = (ragdoll->state).bones;
       uVar4 = uVar2;
       uVar5 = uVar2;
       do {
         iVar1 = (int)uVar2;
-        if (((iVar1 != param_2) && (pBVar6->hidden == false)) && (pBVar6->parentBone == param_2)) {
+        if (((iVar1 != boneIdx) && (pBVar6->hidden == false)) && (pBVar6->parentBone == boneIdx)) {
           if (5 < (longlong)uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
@@ -1579,7 +1582,7 @@ int __cdecl Ragdoll_FindBoneChildren(Ragdoll *param_1,int param_2,int *param_3)
                               );
           }
           uVar4 = (ulonglong)((int)uVar4 + 1);
-          param_3[uVar5] = iVar1;
+          childIndices[uVar5] = iVar1;
           uVar5 = uVar5 + 1;
         }
         iVar3 = (int)uVar4;
@@ -1600,7 +1603,7 @@ int __cdecl Ragdoll_FindBoneChildren(Ragdoll *param_1,int param_2,int *param_3)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Ragdoll_FindBoneDescendants(Ragdoll *param_1,int param_2,int *param_3)
+int __cdecl Ragdoll_FindBoneDescendants(Ragdoll *ragdoll,int boneIdx,int *descendantIndices)
 
 {
   uint uVar1;
@@ -1609,28 +1612,29 @@ int __cdecl Ragdoll_FindBoneDescendants(Ragdoll *param_1,int param_2,int *param_
   ulonglong uVar4;
   longlong lVar5;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x372,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (param_2 == -1) {
+  if (boneIdx == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x373,
                        ASSERT_TYPE_ASSERT,"(boneIdx != BONE_INDEX_NONE)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (descendantIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x374,
                        ASSERT_TYPE_ASSERT,"(descendantIndices)","%s");
   }
-  uVar1 = Ragdoll_FindBoneChildren(param_1,param_2,param_3);
+  uVar1 = Ragdoll_FindBoneChildren(ragdoll,boneIdx,descendantIndices);
   uVar3 = (ulonglong)(int)uVar1;
   if (0 < (int)uVar1) {
     lVar5 = 0;
     uVar4 = uVar3;
     do {
-      iVar2 = Ragdoll_FindBoneDescendants(param_1,param_3[lVar5],param_3 + (int)uVar4);
+      iVar2 = Ragdoll_FindBoneDescendants
+                        (ragdoll,descendantIndices[lVar5],descendantIndices + (int)uVar4);
       uVar1 = (int)uVar4 + iVar2;
       uVar4 = (ulonglong)uVar1;
       lVar5 = lVar5 + 1;
@@ -1649,64 +1653,64 @@ int __cdecl Ragdoll_FindBoneDescendants(Ragdoll *param_1,int param_2,int *param_
 
 bool __cdecl
 Ragdoll_PenetrationQuery
-          (Ragdoll *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          HavokPhysics_IgnoreBodies *param_5)
+          (Ragdoll *ragdoll,vec3_t *location,vec3_t *outHitPos,vec3_t *outHitNormal,
+          HavokPhysics_IgnoreBodies *ignoreBodies)
 
 {
-  Physics_WorldId PVar1;
-  uint uVar2;
-  bool bVar3;
+  Physics_WorldId worldId;
+  uint refFlags;
+  bool bVar1;
   HavokPhysics_CollisionQueryResult *this;
   Physics_QueryPointExtendedData local_58;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x38d,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)location->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)location->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)location->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x38e,
                        ASSERT_TYPE_ASSERT,
                        "(!IS_NAN( location[0] ) && !IS_NAN( location[1] ) && !IS_NAN( location[2] ))"
                        ,"%s");
   }
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
   local_58.collisionBuffer = 0.0;
-  PVar1 = param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  worldId = ragdoll->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
   local_58.simplify = false;
   local_58.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_58.phaseSelection = All;
   local_58.contents = 0x800511;
-  local_58.ignoreBodies = param_5;
-  this = PhysicsQuery_GetClosestResult(PVar1);
+  local_58.ignoreBodies = ignoreBodies;
+  this = PhysicsQuery_GetClosestResult(worldId);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x39a,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  uVar2 = param_5->m_ignoreRefs;
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(param_5,uVar2 | 0xfffffffe);
-  Physics_QueryPoint(PVar1,param_2,0.0,&local_58,this);
-  bVar3 = HavokPhysics_CollisionQueryResult::HasHit(this);
-  if (!bVar3) {
-    HavokPhysics_IgnoreBodies::SetIgnoreRefs(param_5,uVar2 | 1);
-    Physics_QueryPoint(PVar1,param_2,0.0,&local_58,this);
+  refFlags = ignoreBodies->m_ignoreRefs;
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(ignoreBodies,refFlags | 0xfffffffe);
+  Physics_QueryPoint(worldId,location,0.0,&local_58,this);
+  bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
+  if (!bVar1) {
+    HavokPhysics_IgnoreBodies::SetIgnoreRefs(ignoreBodies,refFlags | 1);
+    Physics_QueryPoint(worldId,location,0.0,&local_58,this);
   }
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(param_5,uVar2);
-  bVar3 = HavokPhysics_CollisionQueryResult::HasHit(this);
-  if (bVar3) {
-    HavokPhysics_CollisionQueryResult::GetClosestPointHitQueryPosition(this,0,param_3);
-    HavokPhysics_CollisionQueryResult::GetClosestPointHitSeparatingNormal(this,0,param_4);
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(ignoreBodies,refFlags);
+  bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
+  if (bVar1) {
+    HavokPhysics_CollisionQueryResult::GetClosestPointHitQueryPosition(this,0,outHitPos);
+    HavokPhysics_CollisionQueryResult::GetClosestPointHitSeparatingNormal(this,0,outHitNormal);
   }
-  return bVar3;
+  return bVar1;
 }
 
 
@@ -1718,8 +1722,7 @@ Ragdoll_PenetrationQuery
 /* WARNING: Removing unreachable block (ram,0x000141989120) */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl
-Ragdoll_AddDebugLine(Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4)
+void __cdecl Ragdoll_AddDebugLine(Physics_WorldId worldId,vec3_t *start,vec3_t *end,vec4_t *color)
 
 {
   threadId_t tVar1;
@@ -1727,7 +1730,7 @@ Ragdoll_AddDebugLine(Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,vec
   TempThreadPriority local_18;
   
   Sys_LockWrite(&s_ragdollDebugLineCS);
-  Physics_AddDebugLine(param_1,param_2,param_3,param_4);
+  Physics_AddDebugLine(worldId,start,end,color);
   if (s_ragdollDebugLineCS.writeCount != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xb8,
@@ -1769,108 +1772,108 @@ Ragdoll_AddDebugLine(Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,vec
 
 bool __cdecl
 Ragdoll_PenetrationTrace
-          (Ragdoll *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          HavokPhysics_IgnoreBodies *param_6)
+          (Ragdoll *ragdoll,vec3_t *start,vec3_t *end,vec3_t *outHitPos,vec3_t *outHitNormal,
+          HavokPhysics_IgnoreBodies *ignoreBodies)
 
 {
-  Physics_WorldId PVar1;
-  uint uVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
-  bool bVar5;
+  Physics_WorldId worldId;
+  uint refFlags;
+  undefined1 auVar1 [16];
+  float fVar2;
+  bool bVar3;
   HavokPhysics_CollisionQueryResult *this;
-  vec4_t *pvVar6;
+  vec4_t *color;
+  float fVar4;
+  float fVar5;
+  undefined1 auVar6 [16];
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
   Physics_RaycastExtendedData local_78 [2];
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,
                        "(!IS_NAN( start[0] ) && !IS_NAN( start[1] ) && !IS_NAN( start[2] ))","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,
                        "(!IS_NAN( end[0] ) && !IS_NAN( end[1] ) && !IS_NAN( end[2] ))","%s");
   }
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  local_78[0].ignoreBodies = param_6;
-  fVar10 = 0.0;
+  local_78[0].ignoreBodies = ignoreBodies;
+  fVar7 = 0.0;
   local_78[0].collisionBuffer = 0.0;
-  PVar1 = param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  worldId = ragdoll->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
   local_78[0].characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_78[0].phaseSelection = All;
   local_78[0].insideHitType = Physics_RaycastInsideHitType_InsideHits;
   local_78[0].collectInsideHits = false;
   local_78[0].disableBackFacingTriangleHits = true;
   local_78[0].contents = 0x800511;
-  this = PhysicsQuery_GetClosestResult(PVar1);
+  this = PhysicsQuery_GetClosestResult(worldId);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  uVar2 = param_6->m_ignoreRefs;
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(param_6,uVar2 | 0xfffffffe);
-  Physics_Raycast(PVar1,param_2,param_3,local_78,this);
-  bVar5 = HavokPhysics_CollisionQueryResult::HasHit(this);
-  if (!bVar5) {
-    HavokPhysics_IgnoreBodies::SetIgnoreRefs(param_6,uVar2 | 1);
-    Physics_Raycast(PVar1,param_2,param_3,local_78,this);
+  refFlags = ignoreBodies->m_ignoreRefs;
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(ignoreBodies,refFlags | 0xfffffffe);
+  Physics_Raycast(worldId,start,end,local_78,this);
+  bVar3 = HavokPhysics_CollisionQueryResult::HasHit(this);
+  if (!bVar3) {
+    HavokPhysics_IgnoreBodies::SetIgnoreRefs(ignoreBodies,refFlags | 1);
+    Physics_Raycast(worldId,start,end,local_78,this);
   }
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(param_6,uVar2);
-  bVar5 = HavokPhysics_CollisionQueryResult::HasHit(this);
-  if (bVar5) {
-    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,param_4);
-    if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(ignoreBodies,refFlags);
+  bVar3 = HavokPhysics_CollisionQueryResult::HasHit(this);
+  if (bVar3) {
+    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,outHitPos);
+    if (((((uint)outHitPos->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)outHitPos->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)outHitPos->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x3eb,
                          ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( outHitPos[0] ) && !IS_NAN( outHitPos[1] ) && !IS_NAN( outHitPos[2] ))"
                          ,"%s");
     }
-    fVar7 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0);
-    if (fVar10 < fVar7) {
-      HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this,0,param_5);
+    fVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0);
+    if (fVar7 < fVar4) {
+      HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this,0,outHitNormal);
     }
     else {
-      fVar10 = param_2->v[0] - param_3->v[0];
-      param_5->v[0] = fVar10;
-      fVar7 = param_2->v[1] - param_3->v[1];
-      param_5->v[1] = fVar7;
-      fVar4 = param_2->v[2] - param_3->v[2];
-      auVar9 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar7 * fVar7 + fVar4 * fVar4));
-      auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar8 = 1.0 / auVar3._0_4_;
-      param_5->v[0] = fVar10 * fVar8;
-      param_5->v[1] = fVar7 * fVar8;
-      param_5->v[2] = fVar4 * fVar8;
+      fVar7 = start->v[0] - end->v[0];
+      outHitNormal->v[0] = fVar7;
+      fVar4 = start->v[1] - end->v[1];
+      outHitNormal->v[1] = fVar4;
+      fVar2 = start->v[2] - end->v[2];
+      auVar6 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar4 * fVar4 + fVar2 * fVar2));
+      auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar5 = 1.0 / auVar1._0_4_;
+      outHitNormal->v[0] = fVar7 * fVar5;
+      outHitNormal->v[1] = fVar4 * fVar5;
+      outHitNormal->v[2] = fVar2 * fVar5;
     }
-    if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_5->v[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((uint)outHitNormal->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)outHitNormal->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)outHitNormal->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x3f6,
                          ASSERT_TYPE_ASSERT,
@@ -1878,12 +1881,12 @@ Ragdoll_PenetrationTrace
                          ,"%s");
     }
   }
-  pvVar6 = &colorGreen;
-  if (bVar5) {
-    pvVar6 = &colorYellow;
+  color = &colorGreen;
+  if (bVar3) {
+    color = &colorYellow;
   }
-  Ragdoll_AddDebugLine(PVar1,param_2,param_3,pvVar6);
-  return bVar5;
+  Ragdoll_AddDebugLine(worldId,start,end,color);
+  return bVar3;
 }
 
 
@@ -1896,8 +1899,8 @@ Ragdoll_PenetrationTrace
 
 void __cdecl
 Ragdoll_CalculatePenetratingBones
-          (Ragdoll *param_1,int *param_2,bool *param_3,int *param_4,
-          HavokPhysics_IgnoreBodies *param_5,int param_6)
+          (Ragdoll *ragdoll,int *penetrationCandidateList,bool *penetrationCandidateStates,
+          int *penetrationCandidateCount,HavokPhysics_IgnoreBodies *ignoreBodies,int childBoneIdx)
 
 {
   int iVar1;
@@ -1924,36 +1927,36 @@ Ragdoll_CalculatePenetratingBones
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x405,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).numBones <= param_6) {
+  if ((ragdoll->state).numBones <= childBoneIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x406,
                        ASSERT_TYPE_ASSERT,"(Ragdoll_GetNumBones( ragdoll ) > childBoneIdx)","%s");
   }
-  if (param_1 == (Ragdoll *)0xfffffffffffff050) {
+  if (ragdoll == (Ragdoll *)0xfffffffffffff050) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  pBVar8 = Ragdoll_GetLatestPhysicsPoseBoneOrientations(param_1);
+  pBVar8 = Ragdoll_GetLatestPhysicsPoseBoneOrientations(ragdoll);
   if (pBVar8 != (BoneOrientation *)0x0) {
-    pBVar11 = (param_1->state).bones + param_6;
-    pBVar9 = pBVar8 + param_6;
+    pBVar11 = (ragdoll->state).bones + childBoneIdx;
+    pBVar9 = pBVar8 + childBoneIdx;
     if (pBVar11->hidden == false) {
       iVar1 = pBVar11->parentBone;
-      if (iVar1 == param_6) {
+      if (iVar1 == childBoneIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x41a
                            ,ASSERT_TYPE_ASSERT,"(parentBoneId != childBoneIdx)","%s");
       }
       pBVar8 = pBVar8 + iVar1;
-      uVar7 = Ragdoll_FindBoneChildren(param_1,param_6,local_a0);
+      uVar7 = Ragdoll_FindBoneChildren(ragdoll,childBoneIdx,local_a0);
       lVar10 = 0;
-      if ((param_1->state).bones[iVar1].penetrationState != RAGDOLL_PENETRATION_NO) {
+      if ((ragdoll->state).bones[iVar1].penetrationState != RAGDOLL_PENETRATION_NO) {
         local_120.v[0] = (pBVar9->origin).v[0];
         local_120.v[1] = (pBVar9->origin).v[1];
         fVar12 = (pBVar8->origin).v[0];
@@ -1968,28 +1971,29 @@ Ragdoll_CalculatePenetratingBones
         fVar2 = auVar4._0_4_ * pBVar11->length;
         local_100.v[0] = fVar2 * (float)local_f0._0_4_ + local_120.v[0];
         local_100.v[1] = fVar2 * (float)local_f0._4_4_ + local_120.v[1];
-        fVar3 = (param_1->state).bones[iVar1].length * 0.5;
+        fVar3 = (ragdoll->state).bones[iVar1].length * 0.5;
         local_100.v[2] = fVar2 * (float)local_f0._8_4_ + local_120.v[2];
         local_110.v[0] = fVar3 * (float)local_c8._0_4_ + fVar12;
         local_110.v[1] = fVar3 * (float)local_c8._4_4_ + fVar13;
         local_110.v[2] = fVar3 * (float)local_c8._8_4_ + fVar14;
         bVar5 = Ragdoll_PenetrationTrace
-                          (param_1,&local_110,&local_120,&pBVar11->penetrationPos,
-                           &pBVar11->penetrationNormal,param_5);
+                          (ragdoll,&local_110,&local_120,&pBVar11->penetrationPos,
+                           &pBVar11->penetrationNormal,ignoreBodies);
         if ((bVar5) ||
            (bVar6 = Ragdoll_PenetrationTrace
-                              (param_1,&local_120,&local_100,&pBVar11->penetrationPos,
-                               &pBVar11->penetrationNormal,param_5), bVar6)) {
-          param_2[*param_4] = param_6;
-          param_3[*param_4] = bVar5;
-          *param_4 = *param_4 + 1;
+                              (ragdoll,&local_120,&local_100,&pBVar11->penetrationPos,
+                               &pBVar11->penetrationNormal,ignoreBodies), bVar6)) {
+          penetrationCandidateList[*penetrationCandidateCount] = childBoneIdx;
+          penetrationCandidateStates[*penetrationCandidateCount] = bVar5;
+          *penetrationCandidateCount = *penetrationCandidateCount + 1;
           return;
         }
       }
       if (0 < (int)uVar7) {
         do {
           Ragdoll_CalculatePenetratingBones
-                    (param_1,param_2,param_3,param_4,param_5,local_a0[lVar10]);
+                    (ragdoll,penetrationCandidateList,penetrationCandidateStates,
+                     penetrationCandidateCount,ignoreBodies,local_a0[lVar10]);
           lVar10 = lVar10 + 1;
         } while (lVar10 < (int)uVar7);
       }
@@ -2014,20 +2018,22 @@ Ragdoll_CalculatePenetratingBones
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,int *param_4)
+Ragdoll_CalculatePenetratingBones
+          (Ragdoll *ragdoll,int *penetrationCandidateList,bool *penetrationCandidateStates,
+          int *penetrationCandidateCount)
 
 {
-  uint uVar1;
-  uint uVar2;
-  bool bVar3;
+  uint instanceId;
+  uint bodyIdx;
+  bool bVar1;
+  int iVar2;
+  hknpBodyId hVar3;
   int iVar4;
-  hknpBodyId hVar5;
-  int iVar6;
-  vec3_t *pvVar7;
+  vec3_t *location;
   undefined4 extraout_var;
-  hkMemoryAllocator *phVar8;
-  longlong lVar9;
-  int iVar10;
+  hkMemoryAllocator *phVar5;
+  longlong lVar6;
+  int iVar7;
   undefined1 auStackY_118 [32];
   undefined1 local_d4 [4];
   int *local_d0;
@@ -2046,41 +2052,41 @@ Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,in
   
   local_78 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_d0 = param_4;
-  local_c8 = param_2;
-  local_c0 = param_3;
-  if (param_1 == (Ragdoll *)0x0) {
+  local_d0 = penetrationCandidateCount;
+  local_c8 = penetrationCandidateList;
+  local_c0 = penetrationCandidateStates;
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x459,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).numBones < 1) {
+  if ((ragdoll->state).numBones < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x45a,
                        ASSERT_TYPE_ASSERT,"(Ragdoll_GetNumBones( ragdoll ) > 0)","%s");
   }
-  if (param_1 == (Ragdoll *)0xfffffffffffff050) {
+  if (ragdoll == (Ragdoll *)0xfffffffffffff050) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x45e,
                        ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  pvVar7 = &Ragdoll_GetLatestPhysicsPoseBoneOrientations(param_1)->origin;
-  local_b8 = pvVar7;
-  if (pvVar7 == (vec3_t *)0x0) {
+  location = &Ragdoll_GetLatestPhysicsPoseBoneOrientations(ragdoll)->origin;
+  local_b8 = location;
+  if (location == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(boneOrientations)","%s");
   }
-  if ((param_1->state).bones[0].hidden == false) {
-    iVar6 = param_1->localClientNum * 3;
-    uVar1 = iVar6 + 3;
+  if ((ragdoll->state).bones[0].hidden == false) {
+    iVar4 = ragdoll->localClientNum * 3;
+    instanceId = iVar4 + 3;
     HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_b0,0,0);
     HavokPhysics_IgnoreBodies::SetIsClutter((HavokPhysics_IgnoreBodies *)local_b0,true);
-    iVar4 = Ragdoll_GetNumBones(param_1);
-    iVar10 = 0;
-    if (0 < iVar4) {
+    iVar2 = Ragdoll_GetNumBones(ragdoll);
+    iVar7 = 0;
+    if (0 < iVar2) {
       do {
-        uVar2 = (param_1->state).physicsInstanceId;
+        bodyIdx = (ragdoll->state).physicsInstanceId;
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2088,7 +2094,7 @@ Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,in
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (7 < uVar1) {
+        if (7 < instanceId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -2097,14 +2103,14 @@ Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,in
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (uVar2 == 0xffffffff) {
+        if (bodyIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (iVar6 + 1U < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -2113,7 +2119,7 @@ Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,in
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (uVar1 < 2)) {
+        if ((g_physicsServerWorldsCreated == false) && (instanceId < 2)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -2122,8 +2128,8 @@ Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,in
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_d4,uVar1,uVar2);
-        if ((*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex) & 0xffffff) == 0xffffff) {
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_d4,instanceId,bodyIdx);
+        if ((*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex) & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x477,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( authBodyId ))",
@@ -2131,46 +2137,47 @@ Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,in
         }
         HavokPhysics_IgnoreBodies::AddIgnoreBody
                   ((HavokPhysics_IgnoreBodies *)local_b0,
-                   *(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex));
-        iVar10 = iVar10 + 1;
-        pvVar7 = local_b8;
-        param_4 = local_d0;
-        param_3 = local_c0;
-        param_2 = local_c8;
-      } while (iVar10 < iVar4);
+                   *(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex));
+        iVar7 = iVar7 + 1;
+        location = local_b8;
+        penetrationCandidateCount = local_d0;
+        penetrationCandidateStates = local_c0;
+        penetrationCandidateList = local_c8;
+      } while (iVar7 < iVar2);
     }
-    if (((param_1->state).bones[0].penetrationState == RAGDOLL_PENETRATION_NO) ||
-       (bVar3 = Ragdoll_PenetrationQuery
-                          (param_1,pvVar7,&(param_1->state).bones[0].penetrationPos,
-                           &(param_1->state).bones[0].penetrationNormal,
-                           (HavokPhysics_IgnoreBodies *)local_b0), !bVar3)) {
-      iVar6 = Ragdoll_FindBoneChildren(param_1,0,local_70);
-      lVar9 = 0;
-      if (0 < iVar6) {
+    if (((ragdoll->state).bones[0].penetrationState == RAGDOLL_PENETRATION_NO) ||
+       (bVar1 = Ragdoll_PenetrationQuery
+                          (ragdoll,location,&(ragdoll->state).bones[0].penetrationPos,
+                           &(ragdoll->state).bones[0].penetrationNormal,
+                           (HavokPhysics_IgnoreBodies *)local_b0), !bVar1)) {
+      iVar4 = Ragdoll_FindBoneChildren(ragdoll,0,local_70);
+      lVar6 = 0;
+      if (0 < iVar4) {
         do {
           Ragdoll_CalculatePenetratingBones
-                    (param_1,param_2,param_3,param_4,(HavokPhysics_IgnoreBodies *)local_b0,
-                     local_70[lVar9]);
-          lVar9 = lVar9 + 1;
-        } while (lVar9 < iVar6);
+                    (ragdoll,penetrationCandidateList,penetrationCandidateStates,
+                     penetrationCandidateCount,(HavokPhysics_IgnoreBodies *)local_b0,local_70[lVar6]
+                    );
+          lVar6 = lVar6 + 1;
+        } while (lVar6 < iVar4);
       }
     }
     else {
-      param_2[*param_4] = 0;
-      param_3[*param_4] = true;
-      *param_4 = *param_4 + 1;
+      penetrationCandidateList[*penetrationCandidateCount] = 0;
+      penetrationCandidateStates[*penetrationCandidateCount] = true;
+      *penetrationCandidateCount = *penetrationCandidateCount + 1;
     }
-    phVar8 = hkMemHeapAllocator();
+    phVar5 = hkMemHeapAllocator();
     local_90 = 0;
     if (-1 < (int)local_8c) {
-      hkMemoryAllocator::bufFree2(phVar8,local_98,4,local_8c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar5,local_98,4,local_8c & 0x3fffffff);
     }
     local_98 = (void *)0x0;
     local_8c = 0x80000000;
-    phVar8 = hkMemHeapAllocator();
+    phVar5 = hkMemHeapAllocator();
     local_a0 = 0;
     if (-1 < (int)local_9c) {
-      hkMemoryAllocator::bufFree2(phVar8,(void *)local_b0._8_8_,8,local_9c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar5,(void *)local_b0._8_8_,8,local_9c & 0x3fffffff);
     }
   }
   return;
@@ -2188,22 +2195,22 @@ Ragdoll_CalculatePenetratingBones(Ragdoll *param_1,int *param_2,bool *param_3,in
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateContents(Ragdoll *param_1)
+void __cdecl Ragdoll_UpdateContents(Ragdoll *ragdoll)
 
 {
-  Physics_WorldId PVar1;
-  float fVar2;
-  int iVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  Physics_WorldId worldId;
+  float fVar1;
+  int iVar2;
+  uint uVar3;
+  hknpBodyId hVar4;
   undefined4 extraout_var;
-  BoneOrientation *pBVar6;
-  RagdollPenetrationState *pRVar7;
-  longlong lVar8;
-  int iVar9;
-  vec4_t *pvVar10;
-  longlong lVar11;
-  float fVar12;
+  BoneOrientation *pBVar5;
+  RagdollPenetrationState *pRVar6;
+  longlong lVar7;
+  int contents;
+  vec4_t *pvVar8;
+  longlong lVar9;
+  float fVar10;
   undefined1 auStackY_d8 [32];
   undefined1 local_98 [8];
   vec3_t local_90;
@@ -2212,42 +2219,42 @@ void __cdecl Ragdoll_UpdateContents(Ragdoll *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4b6,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).physicsInstanceId == 0xffffffff) {
+  if ((ragdoll->state).physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4b7,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.physicsInstanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1 == (Ragdoll *)0xfffffffffffff050) {
+  if (ragdoll == (Ragdoll *)0xfffffffffffff050) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4bb,
                        ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  iVar3 = param_1->localClientNum * 3;
-  PVar1 = iVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  iVar2 = ragdoll->localClientNum * 3;
+  worldId = iVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
   Ragdoll_Update_UpgradeReadLockToWriteLock();
-  uVar4 = Physics_GetNumRigidBodys(PVar1,(param_1->state).physicsInstanceId);
-  lVar8 = (longlong)(int)uVar4;
-  if (0x40 < (int)uVar4) {
+  uVar3 = Physics_GetNumRigidBodys(worldId,(ragdoll->state).physicsInstanceId);
+  lVar7 = (longlong)(int)uVar3;
+  if (0x40 < (int)uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
   }
-  if (uVar4 != (param_1->state).numBones) {
+  if (uVar3 != (ragdoll->state).numBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"(numBodies == Ragdoll_GetNumBones( ragdoll ))","%s");
   }
-  if (0 < (int)uVar4) {
-    lVar11 = 0;
-    pRVar7 = &(param_1->state).bones[0].penetrationState;
-    fVar12 = 0.0;
+  if (0 < (int)uVar3) {
+    lVar9 = 0;
+    pRVar6 = &(ragdoll->state).bones[0].penetrationState;
+    fVar10 = 0.0;
     do {
-      uVar4 = (param_1->state).physicsInstanceId;
+      uVar3 = (ragdoll->state).physicsInstanceId;
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2255,7 +2262,7 @@ void __cdecl Ragdoll_UpdateContents(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -2263,14 +2270,14 @@ void __cdecl Ragdoll_UpdateContents(Ragdoll *param_1)
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (uVar4 == 0xffffffff) {
+      if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (iVar3 + 1U < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (iVar2 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -2279,7 +2286,7 @@ void __cdecl Ragdoll_UpdateContents(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -2288,45 +2295,45 @@ void __cdecl Ragdoll_UpdateContents(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_98,PVar1,uVar4);
-      if ((*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex) & 0xffffff) == 0xffffff) {
+      hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_98,worldId,uVar3);
+      if ((*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex) & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4d0
                            ,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( authBodyId ))","%s");
       }
-      iVar9 = 0x100;
-      if ((*pRVar7 & ~RAGDOLL_PENETRATION_YES_BUT_COLLIDE) != RAGDOLL_PENETRATION_NO) {
-        iVar9 = 0;
+      contents = 0x100;
+      if ((*pRVar6 & ~RAGDOLL_PENETRATION_YES_BUT_COLLIDE) != RAGDOLL_PENETRATION_NO) {
+        contents = 0;
       }
       Physics_SetRigidBodyContents
-                (PVar1,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),iVar9,true);
-      pBVar6 = Ragdoll_GetLatestPhysicsPoseBoneOrientations(param_1);
-      if (pBVar6 == (BoneOrientation *)0x0) {
+                (worldId,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),contents,true);
+      pBVar5 = Ragdoll_GetLatestPhysicsPoseBoneOrientations(ragdoll);
+      if (pBVar5 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4d9
                            ,ASSERT_TYPE_ASSERT,"(boneOrientations)","%s");
       }
-      local_90.v[0] = *(float *)((longlong)&pBVar6->origin + lVar11);
-      local_90.v[1] = *(float *)((longlong)&pBVar6->origin + lVar11 + 4);
-      local_90.v[2] = *(float *)((longlong)&pBVar6->origin + lVar11 + 8);
-      pvVar10 = (vec4_t *)((longlong)&pBVar6->orientation + lVar11);
-      if (fVar12 < pvVar10->v[0] * pvVar10->v[0] + pvVar10->v[1] * pvVar10->v[1] +
-                   pvVar10->v[2] * pvVar10->v[2] + pvVar10->v[3] * pvVar10->v[3]) {
-        QuatToAxis(pvVar10,&local_70);
-        fVar2 = (float)pRVar7[-1];
-        local_80.v[0] = fVar2 * (float)local_70._0_4_ + local_90.v[0];
-        local_80.v[1] = fVar2 * (float)local_70._4_4_ + local_90.v[1];
-        local_80.v[2] = fVar2 * (float)local_70._8_4_ + local_90.v[2];
-        pvVar10 = &colorRed;
-        if (*pRVar7 == RAGDOLL_PENETRATION_NO) {
-          pvVar10 = &colorBlue;
+      local_90.v[0] = *(float *)((longlong)&pBVar5->origin + lVar9);
+      local_90.v[1] = *(float *)((longlong)&pBVar5->origin + lVar9 + 4);
+      local_90.v[2] = *(float *)((longlong)&pBVar5->origin + lVar9 + 8);
+      pvVar8 = (vec4_t *)((longlong)&pBVar5->orientation + lVar9);
+      if (fVar10 < pvVar8->v[0] * pvVar8->v[0] + pvVar8->v[1] * pvVar8->v[1] +
+                   pvVar8->v[2] * pvVar8->v[2] + pvVar8->v[3] * pvVar8->v[3]) {
+        QuatToAxis(pvVar8,&local_70);
+        fVar1 = (float)pRVar6[-1];
+        local_80.v[0] = fVar1 * (float)local_70._0_4_ + local_90.v[0];
+        local_80.v[1] = fVar1 * (float)local_70._4_4_ + local_90.v[1];
+        local_80.v[2] = fVar1 * (float)local_70._8_4_ + local_90.v[2];
+        pvVar8 = &colorRed;
+        if (*pRVar6 == RAGDOLL_PENETRATION_NO) {
+          pvVar8 = &colorBlue;
         }
-        Ragdoll_AddDebugLine(PVar1,&local_90,&local_80,pvVar10);
+        Ragdoll_AddDebugLine(worldId,&local_90,&local_80,pvVar8);
       }
-      pRVar7 = pRVar7 + 0xc;
-      lVar11 = lVar11 + 0x1c;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      pRVar6 = pRVar6 + 0xc;
+      lVar9 = lVar9 + 0x1c;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
   s_ragdollUpdateLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_ragdollUpdateLock);
@@ -2374,38 +2381,38 @@ void __cdecl Ragdoll_UpdateContents(Ragdoll *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
+void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *ragdoll)
 
 {
-  Physics_WorldId PVar1;
-  float fVar2;
-  uint uVar3;
-  int iVar4;
-  hknpWorld *phVar5;
+  Physics_WorldId worldId;
+  float fVar1;
+  uint uVar2;
+  int iVar3;
+  hknpWorld *phVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  int iVar9;
-  uint uVar10;
-  hknpBodyId hVar11;
+  int iVar8;
+  uint uVar9;
+  hknpBodyId hVar10;
   undefined4 extraout_var;
-  HavokPhysicsWorld *pHVar12;
+  HavokPhysicsWorld *pHVar11;
   undefined4 extraout_var_00;
-  longlong lVar13;
-  uint uVar14;
-  int iVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
-  float fVar18;
+  longlong lVar12;
+  uint uVar13;
+  int iVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
+  float fVar17;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar19 [16];
+  undefined1 auVar18 [16];
   undefined1 in_ZMM7 [64];
-  float fVar20;
-  undefined1 auVar21 [64];
+  float fVar19;
+  undefined1 auVar20 [64];
+  float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
-  undefined1 auVar25 [64];
+  undefined1 auVar24 [64];
   undefined1 auStackY_178 [32];
   int local_134;
   float local_130 [2];
@@ -2424,65 +2431,65 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
   undefined1 local_38 [16];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4f5,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).physicsInstanceId == 0xffffffff) {
+  if ((ragdoll->state).physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4f6,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.physicsInstanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1 == (Ragdoll *)0xfffffffffffff050) {
+  if (ragdoll == (Ragdoll *)0xfffffffffffff050) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4fa,
                        ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  iVar9 = param_1->localClientNum * 3;
-  PVar1 = iVar9 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  iVar8 = ragdoll->localClientNum * 3;
+  worldId = iVar8 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
   Ragdoll_Update_UpgradeReadLockToWriteLock();
-  uVar10 = Physics_GetNumRigidBodys(PVar1,(param_1->state).physicsInstanceId);
-  if (0x40 < (int)uVar10) {
+  uVar9 = Physics_GetNumRigidBodys(worldId,(ragdoll->state).physicsInstanceId);
+  if (0x40 < (int)uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x503,
                        ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
   }
-  if (uVar10 != (param_1->state).numBones) {
+  if (uVar9 != (ragdoll->state).numBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x504,
                        ASSERT_TYPE_ASSERT,"(numBodies == Ragdoll_GetNumBones( ragdoll ))","%s");
   }
   local_134 = 0;
-  if (0 < (int)uVar10) {
+  if (0 < (int)uVar9) {
     local_38 = in_ZMM6._0_16_;
     local_48 = in_ZMM7._0_16_;
-    auVar21 = ZEXT464(0x80000000);
-    fVar22 = 0.03125;
-    fVar24 = 32.0;
-    auVar25 = ZEXT464(0x3f800000);
+    auVar20 = ZEXT464(0x80000000);
+    fVar21 = 0.03125;
+    fVar23 = 32.0;
+    auVar24 = ZEXT464(0x3f800000);
     local_128 = 0;
-    fVar23 = 0.0;
+    fVar22 = 0.0;
     do {
-      if ((param_1->state).bones[local_128].penetrationState - RAGDOLL_PENETRATION_YES < 2) {
-        iVar15 = (param_1->state).bones[local_128].penetrationSolveTargetBoneIdx;
-        if ((iVar15 < 0) || ((int)uVar10 <= iVar15)) {
+      if ((ragdoll->state).bones[local_128].penetrationState - RAGDOLL_PENETRATION_YES < 2) {
+        iVar14 = (ragdoll->state).bones[local_128].penetrationSolveTargetBoneIdx;
+        if ((iVar14 < 0) || ((int)uVar9 <= iVar14)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x513,ASSERT_TYPE_ASSERT,
                              "(bone->penetrationSolveTargetBoneIdx >= 0 && bone->penetrationSolveTargetBoneIdx < numBodies)"
                              ,"%s");
         }
-        iVar15 = (param_1->state).bones[local_128].penetrationSolveTargetBoneIdx;
-        if (((param_1->state).bones[iVar15].penetrationState != RAGDOLL_PENETRATION_YES_DESCENDANT)
-           && ((local_134 != 0 || (iVar15 != 0)))) {
+        iVar14 = (ragdoll->state).bones[local_128].penetrationSolveTargetBoneIdx;
+        if (((ragdoll->state).bones[iVar14].penetrationState != RAGDOLL_PENETRATION_YES_DESCENDANT)
+           && ((local_134 != 0 || (iVar14 != 0)))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x515,ASSERT_TYPE_ASSERT,
                              "(targetBone->penetrationState == RAGDOLL_PENETRATION_YES_DESCENDANT || (bodyIdx == 0 && bone->penetrationSolveTargetBoneIdx == 0))"
                              ,"%s");
         }
-        uVar3 = (param_1->state).physicsInstanceId;
+        uVar2 = (ragdoll->state).physicsInstanceId;
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2490,7 +2497,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -2499,14 +2506,14 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (uVar3 == 0xffffffff) {
+        if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (iVar9 + 1U < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (iVar8 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -2515,7 +2522,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -2524,25 +2531,25 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar11 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_120,PVar1,uVar3);
-        hVar11.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar11.m_serialAndIndex);
-        if ((hVar11.m_serialAndIndex & 0xffffff) == 0xffffff) {
+        hVar10 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_120,worldId,uVar2);
+        hVar10.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar10.m_serialAndIndex);
+        if ((hVar10.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x519,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( authBodyId ))",
                              "%s");
         }
-        local_130[0] = fVar23;
-        Physics_GetRigidBodyMass(PVar1,hVar11.m_serialAndIndex,local_130);
+        local_130[0] = fVar22;
+        Physics_GetRigidBodyMass(worldId,hVar10.m_serialAndIndex,local_130);
         if (local_134 == 0) {
-          iVar4 = (param_1->state).frames;
-          if ((iVar4 <= (ragdoll_ejectionFullBodyTryLength->current).integer) ||
-             (iVar4 % (ragdoll_ejectionFullBodyTryPeriod->current).integer == 1)) {
-            fVar2 = (ragdoll_ejectionVelocityTargetRoot->current).value;
-            local_118.v[0] = fVar2 * (param_1->state).bones[iVar15].penetrationNormal.v[0];
-            local_118.v[1] = fVar2 * (param_1->state).bones[iVar15].penetrationNormal.v[1];
-            local_118.v[2] = fVar2 * (param_1->state).bones[iVar15].penetrationNormal.v[2];
-            Physics_SetRigidBodyLinVel(PVar1,hVar11.m_serialAndIndex,&local_118);
+          iVar3 = (ragdoll->state).frames;
+          if ((iVar3 <= (ragdoll_ejectionFullBodyTryLength->current).integer) ||
+             (iVar3 % (ragdoll_ejectionFullBodyTryPeriod->current).integer == 1)) {
+            fVar1 = (ragdoll_ejectionVelocityTargetRoot->current).value;
+            local_118.v[0] = fVar1 * (ragdoll->state).bones[iVar14].penetrationNormal.v[0];
+            local_118.v[1] = fVar1 * (ragdoll->state).bones[iVar14].penetrationNormal.v[1];
+            local_118.v[2] = fVar1 * (ragdoll->state).bones[iVar14].penetrationNormal.v[2];
+            Physics_SetRigidBodyLinVel(worldId,hVar10.m_serialAndIndex,&local_118);
             if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2550,7 +2557,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                  "%s\n\tPhysics: Trying to Get Gravity when system is not initialized"
                                 );
             }
-            if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+            if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                  ,0x2b,ASSERT_TYPE_ASSERT,
@@ -2558,26 +2565,26 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                  ,"%s\n\tPhysics: Trying to Get Gravity with invalid world index %i"
                                 );
             }
-            pHVar12 = HavokPhysics_GetConstWorld(PVar1);
-            auVar19 = *(undefined1 (*) [16])(pHVar12->world->m_gravity).m_quad.m128_f32;
-            fVar2 = auVar19._0_4_ * fVar24;
-            auVar17 = vshufps_avx(auVar19,auVar19,0x55);
-            fVar6 = auVar17._0_4_ * fVar24;
-            auVar19 = vshufps_avx(auVar19,auVar19,0xaa);
-            fVar7 = auVar19._0_4_ * fVar24;
-            auVar17 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar2 * fVar2 + fVar7 * fVar7));
-            auVar19 = vcmpss_avx(auVar17,auVar21._0_16_,2);
-            auVar19 = vblendvps_avx(auVar17,auVar25._0_16_,auVar19);
-            fVar16 = auVar25._0_4_ / auVar19._0_4_;
-            fVar20 = fVar2 * fVar16;
-            fVar18 = fVar6 * fVar16;
-            fVar16 = fVar7 * fVar16;
-            if ((fVar6 * (param_1->state).bones[iVar15].penetrationNormal.v[1] +
-                 fVar2 * (param_1->state).bones[iVar15].penetrationNormal.v[0] +
-                 fVar7 * (param_1->state).bones[iVar15].penetrationNormal.v[2] <= fVar23) &&
-               (iVar15 = 1, 1 < (int)uVar10)) {
+            pHVar11 = HavokPhysics_GetConstWorld(worldId);
+            auVar18 = *(undefined1 (*) [16])(pHVar11->world->m_gravity).m_quad.m128_f32;
+            fVar1 = auVar18._0_4_ * fVar23;
+            auVar16 = vshufps_avx(auVar18,auVar18,0x55);
+            fVar5 = auVar16._0_4_ * fVar23;
+            auVar18 = vshufps_avx(auVar18,auVar18,0xaa);
+            fVar6 = auVar18._0_4_ * fVar23;
+            auVar16 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar1 * fVar1 + fVar6 * fVar6));
+            auVar18 = vcmpss_avx(auVar16,auVar20._0_16_,2);
+            auVar18 = vblendvps_avx(auVar16,auVar24._0_16_,auVar18);
+            fVar15 = auVar24._0_4_ / auVar18._0_4_;
+            fVar19 = fVar1 * fVar15;
+            fVar17 = fVar5 * fVar15;
+            fVar15 = fVar6 * fVar15;
+            if ((fVar5 * (ragdoll->state).bones[iVar14].penetrationNormal.v[1] +
+                 fVar1 * (ragdoll->state).bones[iVar14].penetrationNormal.v[0] +
+                 fVar6 * (ragdoll->state).bones[iVar14].penetrationNormal.v[2] <= fVar22) &&
+               (iVar14 = 1, 1 < (int)uVar9)) {
               do {
-                uVar3 = (param_1->state).physicsInstanceId;
+                uVar2 = (ragdoll->state).physicsInstanceId;
                 if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2585,7 +2592,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                      "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                                     );
                 }
-                if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+                if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                      ,0x6a,ASSERT_TYPE_ASSERT,
@@ -2594,14 +2601,14 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                      "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                                     );
                 }
-                if (uVar3 == 0xffffffff) {
+                if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                      ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                      "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                                     );
                 }
-                if ((g_physicsClientWorldsCreated == 0) && (iVar9 + 1U < 6)) {
+                if ((g_physicsClientWorldsCreated == 0) && (iVar8 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                      ,0x6c,ASSERT_TYPE_ASSERT,
@@ -2611,7 +2618,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                     );
                 }
                 if ((g_physicsServerWorldsCreated == false) &&
-                   (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+                   (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                      ,0x6d,ASSERT_TYPE_ASSERT,
@@ -2620,8 +2627,8 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                      "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                                     );
                 }
-                hVar11 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_11c,PVar1,uVar3);
-                uVar3 = *(uint *)CONCAT44(extraout_var_00,hVar11.m_serialAndIndex);
+                hVar10 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_11c,worldId,uVar2);
+                uVar2 = *(uint *)CONCAT44(extraout_var_00,hVar10.m_serialAndIndex);
                 if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2629,7 +2636,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                      "%s\n\tPhysics: Trying to Get Rigid Body LinVel when system is not initialized"
                                     );
                 }
-                if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+                if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                      ,0x114,ASSERT_TYPE_ASSERT,
@@ -2638,8 +2645,8 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                      "%s\n\tPhysics: Trying to Get Rigid Body LinVel with invalid world index %i"
                                     );
                 }
-                uVar14 = uVar3 & 0xffffff;
-                if (uVar14 == 0xffffff) {
+                uVar13 = uVar2 & 0xffffff;
+                if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                      ,0x115,ASSERT_TYPE_ASSERT,
@@ -2647,7 +2654,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                      "%s\n\tPhysics: Trying to Get Rigid Body LinVel with invalid Body in world %i"
                                     );
                 }
-                if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+                if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                      ,0x193,ASSERT_TYPE_ASSERT,
@@ -2656,36 +2663,36 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                      "%s\n\tHavok Physics: Trying to Get Rigid Body LinVel with invalid world index %i"
                                     );
                 }
-                if (uVar14 == 0xffffff) {
+                if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                      ,0x194,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                                      "%s\n\tHavok Physics: Trying to Get Rigid Body LinVel with invalid body id for world %i"
                                     );
                 }
-                pHVar12 = HavokPhysics_GetConstWorld(PVar1);
-                phVar5 = pHVar12->world;
-                if (phVar5 == (hknpWorld *)0x0) {
+                pHVar11 = HavokPhysics_GetConstWorld(worldId);
+                phVar4 = pHVar11->world;
+                if (phVar4 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                      ,0x198,ASSERT_TYPE_ASSERT,"(world)",
                                      "%s\n\tHavokPhysics IsRigidBodyKeyframed %i: world is NULL");
                 }
-                lVar13 = (**(code **)(*(longlong *)&phVar5->field_0x20 + 0x68))
-                                   (&phVar5->field_0x20,uVar3);
-                lVar13 = (**(code **)(*(longlong *)&phVar5->field_0x20 + 200))
-                                   (&phVar5->field_0x20,*(undefined4 *)(lVar13 + 0x40));
-                auVar19 = *(undefined1 (*) [16])(lVar13 + 0x40);
-                auVar17 = vshufps_avx(auVar19,auVar19,0x55);
-                fVar6 = auVar19._0_4_ * fVar24;
-                auVar19 = vshufps_avx(auVar19,auVar19,0xaa);
-                fVar7 = auVar17._0_4_ * fVar24;
-                fVar8 = auVar19._0_4_ * fVar24;
-                fVar2 = fVar7 * fVar18 + fVar6 * fVar20 + fVar8 * fVar16;
-                if (fVar23 < fVar2) {
-                  fVar6 = fVar6 - fVar20 * fVar2;
-                  fVar8 = fVar8 - fVar16 * fVar2;
-                  fVar7 = fVar7 - fVar18 * fVar2;
+                lVar12 = (**(code **)(*(longlong *)&phVar4->field_0x20 + 0x68))
+                                   (&phVar4->field_0x20,uVar2);
+                lVar12 = (**(code **)(*(longlong *)&phVar4->field_0x20 + 200))
+                                   (&phVar4->field_0x20,*(undefined4 *)(lVar12 + 0x40));
+                auVar18 = *(undefined1 (*) [16])(lVar12 + 0x40);
+                auVar16 = vshufps_avx(auVar18,auVar18,0x55);
+                fVar5 = auVar18._0_4_ * fVar23;
+                auVar18 = vshufps_avx(auVar18,auVar18,0xaa);
+                fVar6 = auVar16._0_4_ * fVar23;
+                fVar7 = auVar18._0_4_ * fVar23;
+                fVar1 = fVar6 * fVar17 + fVar5 * fVar19 + fVar7 * fVar15;
+                if (fVar22 < fVar1) {
+                  fVar5 = fVar5 - fVar19 * fVar1;
+                  fVar7 = fVar7 - fVar15 * fVar1;
+                  fVar6 = fVar6 - fVar17 * fVar1;
                   if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2693,7 +2700,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                        "%s\n\tPhysics: Trying to Set Rigid Body LinVel when system is not initialized"
                                       );
                   }
-                  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+                  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                        ,0x14e,ASSERT_TYPE_ASSERT,
@@ -2702,7 +2709,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                        "%s\n\tPhysics: Trying to Set Rigid Body LinVel with invalid world index %i"
                                       );
                   }
-                  if (uVar14 == 0xffffff) {
+                  if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                        ,0x14f,ASSERT_TYPE_ASSERT,
@@ -2710,9 +2717,9 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                        "%s\n\tPhysics: Trying to Set Rigid Body LinVel with invalid Body in world %i"
                                       );
                   }
-                  if (((((uint)fVar6 & 0x7f800000) == 0x7f800000) ||
-                      (((uint)fVar7 & 0x7f800000) == 0x7f800000)) ||
-                     (((uint)fVar8 & 0x7f800000) == 0x7f800000)) {
+                  if (((((uint)fVar5 & 0x7f800000) == 0x7f800000) ||
+                      (((uint)fVar6 & 0x7f800000) == 0x7f800000)) ||
+                     (((uint)fVar7 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                        ,0x150,ASSERT_TYPE_ASSERT,
@@ -2721,11 +2728,11 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                        "%s\n\tPhysics: Trying to Set Rigid Body LinVel in world %i with nan linVel"
                                       );
                   }
-                  local_108 = fVar6 * fVar22;
-                  local_100 = fVar8 * fVar22;
-                  local_104 = fVar7 * fVar22;
-                  local_fc = fVar23;
-                  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+                  local_108 = fVar5 * fVar21;
+                  local_100 = fVar7 * fVar21;
+                  local_104 = fVar6 * fVar21;
+                  local_fc = fVar22;
+                  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                        ,0x1c7,ASSERT_TYPE_ASSERT,
@@ -2734,28 +2741,28 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                        "%s\n\tHavok Physics: Trying to Set Rigid Body LinVel with invalid world index %i"
                                       );
                   }
-                  if (uVar14 == 0xffffff) {
+                  if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                        ,0x1c8,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                                        "%s\n\tHavok Physics: Trying to Set Rigid Body LinVel with invalid body id for world %i"
                                       );
                   }
-                  pHVar12 = HavokPhysics_GetMutableWorld(PVar1);
-                  phVar5 = pHVar12->world;
-                  if (phVar5 == (hknpWorld *)0x0) {
+                  pHVar11 = HavokPhysics_GetMutableWorld(worldId);
+                  phVar4 = pHVar11->world;
+                  if (phVar4 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                        ,0x1cc,ASSERT_TYPE_ASSERT,"(world)",
                                        "%s\n\tHavokPhysics SetRigidBodyLinVel %i: world is NULL");
                   }
-                  (**(code **)(*(longlong *)&phVar5->field_0x18 + 0xa0))
-                            (&phVar5->field_0x18,uVar3,&local_108,0);
+                  (**(code **)(*(longlong *)&phVar4->field_0x18 + 0xa0))
+                            (&phVar4->field_0x18,uVar2,&local_108,0);
                 }
-                iVar15 = iVar15 + 1;
-              } while (iVar15 < (int)uVar10);
+                iVar14 = iVar14 + 1;
+              } while (iVar14 < (int)uVar9);
             }
-            auVar21 = ZEXT464(0x80000000);
+            auVar20 = ZEXT464(0x80000000);
           }
         }
         else {
@@ -2766,7 +2773,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                "%s\n\tPhysics: Trying to Get Rigid Body PointVel when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x187,ASSERT_TYPE_ASSERT,
@@ -2775,17 +2782,17 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                "%s\n\tPhysics: Trying to Set Rigid Body PointVel with invalid world index %i"
                               );
           }
-          if ((hVar11.m_serialAndIndex & 0xffffff) == 0xffffff) {
+          if ((hVar10.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x188,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                                "%s\n\tPhysics: Trying to Get Rigid Body PointVel with invalid Body in world %i"
                               );
           }
-          if (((((uint)(param_1->state).bones[iVar15].penetrationPos.v[0] & 0x7f800000) ==
+          if (((((uint)(ragdoll->state).bones[iVar14].penetrationPos.v[0] & 0x7f800000) ==
                 0x7f800000) ||
-              (((uint)(param_1->state).bones[iVar15].penetrationPos.v[1] & 0x7f800000) == 0x7f800000
-              )) || (((uint)(param_1->state).bones[iVar15].penetrationPos.v[2] & 0x7f800000) ==
+              (((uint)(ragdoll->state).bones[iVar14].penetrationPos.v[1] & 0x7f800000) == 0x7f800000
+              )) || (((uint)(ragdoll->state).bones[iVar14].penetrationPos.v[2] & 0x7f800000) ==
                      0x7f800000)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2795,49 +2802,49 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
                                "%s\n\tPhysics: Trying to Get Rigid Body PointVel in world %i with nan point"
                               );
           }
-          local_f8.m128_f32[0] = fVar22 * (param_1->state).bones[iVar15].penetrationPos.v[0];
-          local_f8.m128_f32[1] = fVar22 * (param_1->state).bones[iVar15].penetrationPos.v[1];
-          local_f8.m128_f32[2] = fVar22 * (param_1->state).bones[iVar15].penetrationPos.v[2];
-          local_f8.m128_f32[3] = fVar23;
+          local_f8.m128_f32[0] = fVar21 * (ragdoll->state).bones[iVar14].penetrationPos.v[0];
+          local_f8.m128_f32[1] = fVar21 * (ragdoll->state).bones[iVar14].penetrationPos.v[1];
+          local_f8.m128_f32[2] = fVar21 * (ragdoll->state).bones[iVar14].penetrationPos.v[2];
+          local_f8.m128_f32[3] = fVar22;
           HavokPhysics_GetRigidBodyPointVel
-                    (PVar1,hVar11,(hkVector4f *)&local_f8,(hkVector4f *)&local_e8);
-          fVar6 = fVar24 * local_e8.m128_f32[1];
-          fVar7 = fVar24 * local_e8.m128_f32[2];
-          fVar20 = fVar24 * local_e8.m128_f32[0];
-          fVar16 = SQRT(fVar6 * fVar6 + fVar20 * fVar20 + fVar7 * fVar7);
-          auVar19 = vcmpss_avx(ZEXT416((uint)fVar16),auVar21._0_16_,2);
-          auVar19 = vblendvps_avx(ZEXT416((uint)fVar16),auVar25._0_16_,auVar19);
-          fVar18 = auVar25._0_4_ / auVar19._0_4_;
-          fVar2 = (ragdoll_ejectionImpulseLimit->current).value;
-          auVar19._0_4_ = -fVar2;
-          auVar19._4_4_ = 0x80000000;
-          auVar19._8_4_ = 0x80000000;
-          auVar19._12_4_ = 0x80000000;
-          if (fVar2 < auVar19._0_4_) {
+                    (worldId,hVar10,(hkVector4f *)&local_f8,(hkVector4f *)&local_e8);
+          fVar5 = fVar23 * local_e8.m128_f32[1];
+          fVar6 = fVar23 * local_e8.m128_f32[2];
+          fVar19 = fVar23 * local_e8.m128_f32[0];
+          fVar15 = SQRT(fVar5 * fVar5 + fVar19 * fVar19 + fVar6 * fVar6);
+          auVar18 = vcmpss_avx(ZEXT416((uint)fVar15),auVar20._0_16_,2);
+          auVar18 = vblendvps_avx(ZEXT416((uint)fVar15),auVar24._0_16_,auVar18);
+          fVar17 = auVar24._0_4_ / auVar18._0_4_;
+          fVar1 = (ragdoll_ejectionImpulseLimit->current).value;
+          auVar18._0_4_ = -fVar1;
+          auVar18._4_4_ = 0x80000000;
+          auVar18._8_4_ = 0x80000000;
+          auVar18._12_4_ = 0x80000000;
+          if (fVar1 < auVar18._0_4_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                                ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
           }
-          auVar19 = vmaxss_avx(auVar19,ZEXT416((uint)(local_130[0] *
+          auVar18 = vmaxss_avx(auVar18,ZEXT416((uint)(local_130[0] *
                                                       (ragdoll_ejectionVelocityTarget->current).
-                                                      value - (fVar18 * fVar6 *
-                                                               (param_1->state).bones[iVar15].
+                                                      value - (fVar17 * fVar5 *
+                                                               (ragdoll->state).bones[iVar14].
                                                                penetrationNormal.v[1] +
-                                                               fVar18 * fVar20 *
-                                                               (param_1->state).bones[iVar15].
+                                                               fVar17 * fVar19 *
+                                                               (ragdoll->state).bones[iVar14].
                                                                penetrationNormal.v[0] +
-                                                              fVar18 * fVar7 *
-                                                              (param_1->state).bones[iVar15].
-                                                              penetrationNormal.v[2]) * fVar16)));
-          auVar19 = vminss_avx(auVar19,ZEXT416((uint)fVar2));
+                                                              fVar17 * fVar6 *
+                                                              (ragdoll->state).bones[iVar14].
+                                                              penetrationNormal.v[2]) * fVar15)));
+          auVar18 = vminss_avx(auVar18,ZEXT416((uint)fVar1));
           Physics_ApplyImpulse
-                    (PVar1,hVar11.m_serialAndIndex,&(param_1->state).bones[iVar15].penetrationPos,
-                     &(param_1->state).bones[iVar15].penetrationNormal,auVar19._0_4_);
+                    (worldId,hVar10.m_serialAndIndex,&(ragdoll->state).bones[iVar14].penetrationPos,
+                     &(ragdoll->state).bones[iVar14].penetrationNormal,auVar18._0_4_);
         }
       }
       local_134 = local_134 + 1;
       local_128 = local_128 + 1;
-    } while (local_128 < (int)uVar10);
+    } while (local_128 < (int)uVar9);
   }
   s_ragdollUpdateLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_ragdollUpdateLock);
@@ -2854,7 +2861,7 @@ void __cdecl Ragdoll_ApplyAntiPenetrationForces(Ragdoll *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdatePenetrationState(Ragdoll *param_1)
+void __cdecl Ragdoll_UpdatePenetrationState(Ragdoll *ragdoll)
 
 {
   int *piVar1;
@@ -2876,33 +2883,33 @@ void __cdecl Ragdoll_UpdatePenetrationState(Ragdoll *param_1)
   ulonglong uVar9;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x56b,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).physicsInstanceId == 0xffffffff) {
+  if ((ragdoll->state).physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x56c,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.physicsInstanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1->penetrating != false) {
-    pBVar4 = Ragdoll_GetBones(param_1);
+  if (ragdoll->penetrating != false) {
+    pBVar4 = Ragdoll_GetBones(ragdoll);
     if (pBVar4 == (Bone *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x576,
                          ASSERT_TYPE_ASSERT,"(bones)","%s");
     }
     local_288[0] = 0;
-    Ragdoll_CalculatePenetratingBones(param_1,local_278,local_78,local_288);
-    if (param_1 == (Ragdoll *)0xfffffffffffff050) {
+    Ragdoll_CalculatePenetratingBones(ragdoll,local_278,local_78,local_288);
+    if (ragdoll == (Ragdoll *)0xfffffffffffff050) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x4a4,
                          ASSERT_TYPE_ASSERT,"(bones)","%s");
     }
-    lVar6 = (longlong)(param_1->state).numBones;
+    lVar6 = (longlong)(ragdoll->state).numBones;
     if (0 < lVar6) {
-      pRVar5 = &(param_1->state).bones[0].penetrationState;
+      pRVar5 = &(ragdoll->state).bones[0].penetrationState;
       do {
         *pRVar5 = RAGDOLL_PENETRATION_NO;
         pRVar5 = pRVar5 + 0xc;
@@ -2910,8 +2917,8 @@ void __cdecl Ragdoll_UpdatePenetrationState(Ragdoll *param_1)
       } while (lVar6 != 0);
     }
     if (local_288[0] < 1) {
-      param_1->penetrating = false;
-      Ragdoll_UpdateContents(param_1);
+      ragdoll->penetrating = false;
+      Ragdoll_UpdateContents(ragdoll);
     }
     else {
       if (0 < local_288[0]) {
@@ -2925,7 +2932,7 @@ void __cdecl Ragdoll_UpdatePenetrationState(Ragdoll *param_1)
             pBVar4[iVar3].penetrationSolveTargetBoneIdx = *piVar11;
             pBVar4[iVar3].penetrationState = RAGDOLL_PENETRATION_YES_BUT_COLLIDE - (bVar2 != false);
           }
-          iVar3 = Ragdoll_FindBoneDescendants(param_1,iVar3,local_178);
+          iVar3 = Ragdoll_FindBoneDescendants(ragdoll,iVar3,local_178);
           uVar7 = 0;
           if (0 < iVar3) {
             do {
@@ -2940,8 +2947,8 @@ void __cdecl Ragdoll_UpdatePenetrationState(Ragdoll *param_1)
           pbVar10 = pbVar10 + 1;
         } while ((int)uVar8 < local_288[0]);
       }
-      Ragdoll_UpdateContents(param_1);
-      Ragdoll_ApplyAntiPenetrationForces(param_1);
+      Ragdoll_UpdateContents(ragdoll);
+      Ragdoll_ApplyAntiPenetrationForces(ragdoll);
     }
   }
   return;
@@ -2960,7 +2967,7 @@ void __cdecl Ragdoll_UpdatePenetrationState(Ragdoll *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Ragdoll_ManifoldHandler(Physics_ManifoldCallback_Data *param_1)
+void __cdecl Ragdoll_ManifoldHandler(Physics_ManifoldCallback_Data *data)
 
 {
   undefined8 *puVar1;
@@ -2968,27 +2975,27 @@ void __cdecl Ragdoll_ManifoldHandler(Physics_ManifoldCallback_Data *param_1)
   undefined1 auVar3 [16];
   int iVar4;
   Physics_RefSystem PVar5;
-  int iVar6;
-  LocalClientNum_t LVar7;
-  uint uVar8;
-  uint uVar9;
-  centity_t *pcVar10;
-  uint *puVar11;
-  Ragdoll *pRVar12;
-  longlong lVar13;
-  ulonglong uVar14;
-  undefined8 *puVar15;
-  Physics_ManifoldCache *pPVar16;
-  longlong lVar17;
-  float fVar18;
-  float fVar19;
+  int ref;
+  LocalClientNum_t localClientNum;
+  uint entityIndex;
+  uint uVar6;
+  centity_t *pcVar7;
+  uint *puVar8;
+  Ragdoll *ragdoll;
+  longlong lVar9;
+  ulonglong uVar10;
+  undefined8 *puVar11;
+  Physics_ManifoldCache *manifoldCache;
+  longlong lVar12;
+  float fVar13;
+  float fVar14;
   
-  if (param_1 == (Physics_ManifoldCallback_Data *)0x0) {
+  if (data == (Physics_ManifoldCallback_Data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x5b2,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  iVar4 = Physics_GetRef(param_1->worldId,param_1->signaledBodyId);
+  iVar4 = Physics_GetRef(data->worldId,data->signaledBodyId);
   PVar5 = Physics_GetRefSystem(iVar4);
   if (PVar5 != Physics_RefSystem_Ragdoll) {
                     /* WARNING: Subroutine does not return */
@@ -2997,30 +3004,30 @@ void __cdecl Ragdoll_ManifoldHandler(Physics_ManifoldCallback_Data *param_1)
                        "(Physics_GetRefSystem( bodyRefRagdoll ) == Physics_RefSystem_Ragdoll)","%s")
     ;
   }
-  iVar6 = Physics_GetRef(param_1->worldId,param_1->otherBodyId);
-  PVar5 = Physics_GetRefSystem(iVar6);
+  ref = Physics_GetRef(data->worldId,data->otherBodyId);
+  PVar5 = Physics_GetRefSystem(ref);
   if (PVar5 == Physics_RefSystem_CEntities) {
-    LVar7 = Physics_GetLocalClientForWorld(param_1->worldId);
-    uVar8 = Physics_GetEntityNum(iVar6);
-    if (0x7ff < uVar8) {
+    localClientNum = Physics_GetLocalClientForWorld(data->worldId);
+    entityIndex = Physics_GetEntityNum(ref);
+    if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x5bf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( bodyOtherEntNum ) < (unsigned)( ( 2048 ) )"
                          ,"bodyOtherEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar10 = CG_GetEntity(LVar7,uVar8);
-    if (((pcVar10->nextState).eType == ET_SCRIPTMOVER) &&
-       (((pcVar10->nextState).staticState.vehiclePlayer.playerIndex & 0x20) != 0)) {
-      uVar9 = Physics_GetEntityNum(iVar4);
-      if (0x7ff < uVar9) {
+    pcVar7 = CG_GetEntity(localClientNum,entityIndex);
+    if (((pcVar7->nextState).eType == ET_SCRIPTMOVER) &&
+       (((pcVar7->nextState).staticState.vehiclePlayer.playerIndex & 0x20) != 0)) {
+      uVar6 = Physics_GetEntityNum(iVar4);
+      if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x5c5
                            ,ASSERT_TYPE_ASSERT,
                            "(unsigned)( bodyRagdollEntNum ) < (unsigned)( ( 2048 ) )",
                            "bodyRagdollEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar10 = CG_GetEntity(LVar7,uVar9);
-      iVar4 = CG_Pose_GetActiveRagdollHandle(&pcVar10->pose);
+      pcVar7 = CG_GetEntity(localClientNum,uVar6);
+      iVar4 = CG_Pose_GetActiveRagdollHandle(&pcVar7->pose);
       if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x5c8
@@ -3032,38 +3039,38 @@ void __cdecl Ragdoll_ManifoldHandler(Physics_ManifoldCallback_Data *param_1)
                            ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                            "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
       }
-      uVar14 = CONCAT44(0,param_1->signaledBodyId);
-      lVar17 = (longlong)(iVar4 + -1);
+      uVar10 = CONCAT44(0,data->signaledBodyId);
+      lVar12 = (longlong)(iVar4 + -1);
       auVar3._8_8_ = 0;
-      auVar3._0_8_ = uVar14;
-      lVar13 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar3,8);
-      uVar14 = uVar14 + ((uVar14 - lVar13 >> 1) + lVar13 >> 6) * -0x61;
-      if (0x60 < uVar14) {
+      auVar3._0_8_ = uVar10;
+      lVar9 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar3,8);
+      uVar10 = uVar10 + ((uVar10 - lVar9 >> 1) + lVar9 >> 6) * -0x61;
+      if (0x60 < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      puVar1 = (undefined8 *)(lVar17 * 0x720 + 0x154ff6aa8 + uVar14 * 8);
-      for (puVar15 = (undefined8 *)*puVar1; puVar15 != puVar1; puVar15 = (undefined8 *)*puVar15) {
-        if (puVar15 == (undefined8 *)0x0) {
+      puVar1 = (undefined8 *)(lVar12 * 0x720 + 0x154ff6aa8 + uVar10 * 8);
+      for (puVar11 = (undefined8 *)*puVar1; puVar11 != puVar1; puVar11 = (undefined8 *)*puVar11) {
+        if (puVar11 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(uint *)(puVar15 + 1) == param_1->signaledBodyId) goto LAB_14199063b;
+        if (*(uint *)(puVar11 + 1) == data->signaledBodyId) goto LAB_14199063b;
       }
-      puVar15 = (undefined8 *)0x0;
+      puVar11 = (undefined8 *)0x0;
 LAB_14199063b:
-      if (puVar15 == (undefined8 *)0x0) {
+      if (puVar11 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x5cc
                            ,ASSERT_TYPE_ASSERT,"(it != bodyIdToIndexMap.end())","%s");
       }
-      puVar11 = (uint *)((longlong)puVar15 + 0xc);
-      if (puVar15 == (undefined8 *)0x0) {
-        puVar11 = (uint *)&DAT_00000004;
+      puVar8 = (uint *)((longlong)puVar11 + 0xc);
+      if (puVar11 == (undefined8 *)0x0) {
+        puVar8 = (uint *)&DAT_00000004;
       }
-      uVar9 = *puVar11;
+      uVar6 = *puVar8;
       if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x13,
@@ -3075,14 +3082,14 @@ LAB_14199063b:
                            ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                            "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
       }
-      if (lVar17 * 0x3724 == -0x154f19d48) {
+      if (lVar12 * 0x3724 == -0x154f19d48) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x4f,
                            ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
       }
-      if ((uint)g_ragdollBodies[lVar17].state.numBones <= uVar9) {
-        pRVar12 = Ragdoll_GetRagdoll(iVar4);
-        Ragdoll_GetNumBones(pRVar12);
+      if ((uint)g_ragdollBodies[lVar12].state.numBones <= uVar6) {
+        ragdoll = Ragdoll_GetRagdoll(iVar4);
+        Ragdoll_GetNumBones(ragdoll);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x5ce
                            ,ASSERT_TYPE_ASSERT,
@@ -3091,30 +3098,30 @@ LAB_14199063b:
                            "boneIndex doesn\'t index Ragdoll_GetNumBones( Ragdoll_GetRagdoll( ragdollHandle ) )\n\t%i not in [0, %i)"
                           );
       }
-      PVar2 = param_1->status;
+      PVar2 = data->status;
       if (((PVar2 == Created) || (PVar2 == Updated)) || (PVar2 == Reused)) {
-        pPVar16 = &param_1->manifoldCache;
-        if (pPVar16->m_cache != (void *)0x0) {
-          fVar18 = Dvar_GetFloat_Internal_DebugName
+        manifoldCache = &data->manifoldCache;
+        if (manifoldCache->m_cache != (void *)0x0) {
+          fVar13 = Dvar_GetFloat_Internal_DebugName
                              (DVARFLT_physics_ragdollMoverFriction,"physics_ragdollMoverFriction");
-          fVar19 = 0.0;
-          if (0.0 <= fVar18) {
-            Physics_ManifoldCache_SetFriction(pPVar16,fVar18);
+          fVar14 = 0.0;
+          if (0.0 <= fVar13) {
+            Physics_ManifoldCache_SetFriction(manifoldCache,fVar13);
           }
-          fVar18 = Dvar_GetFloat_Internal_DebugName
+          fVar13 = Dvar_GetFloat_Internal_DebugName
                              (DVARFLT_physics_ragdollMoverStaticFrictionExtra,
                               "physics_ragdollMoverStaticFrictionExtra");
-          if (fVar19 <= fVar18) {
-            Physics_ManifoldCache_SetStaticFrictionExtra(pPVar16,fVar18);
+          if (fVar14 <= fVar13) {
+            Physics_ManifoldCache_SetStaticFrictionExtra(manifoldCache,fVar13);
           }
-          fVar18 = Dvar_GetFloat_Internal_DebugName
+          fVar13 = Dvar_GetFloat_Internal_DebugName
                              (DVARFLT_physics_ragdollMoverRestitution,
                               "physics_ragdollMoverRestitution");
-          if (fVar19 <= fVar18) {
-            Physics_ManifoldCache_SetRestitution(pPVar16,fVar18);
+          if (fVar14 <= fVar13) {
+            Physics_ManifoldCache_SetRestitution(manifoldCache,fVar13);
           }
         }
-        Ragdoll_SetContactWithMover(iVar4,(short)uVar8,uVar9);
+        Ragdoll_SetContactWithMover(iVar4,(short)entityIndex,uVar6);
       }
       else {
         if (PVar2 != Destroyed) {
@@ -3122,7 +3129,7 @@ LAB_14199063b:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x5f5,ASSERT_TYPE_ASSERT,"","Unexpected manifold status %d");
         }
-        Ragdoll_ResetContactWithMover(iVar4,(short)uVar8,uVar9);
+        Ragdoll_ResetContactWithMover(iVar4,(short)entityIndex,uVar6);
       }
     }
   }
@@ -3164,57 +3171,57 @@ LAB_14199063b:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
+void __cdecl Ragdoll_CreatePhysics(Ragdoll *ragdoll,bool useLoadStateForActivation)
 
 {
   bool *pbVar1;
-  Physics_WorldId PVar2;
-  PhysicsAsset *pPVar3;
-  undefined8 *puVar4;
-  hknpWorld *phVar5;
+  Physics_WorldId worldId;
+  PhysicsAsset *physicsAsset;
+  undefined8 *puVar2;
+  hknpWorld *phVar3;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
+  bool bVar8;
+  Ragdoll *pRVar9;
   bool bVar10;
-  Ragdoll *pRVar11;
-  bool bVar12;
-  byte bVar13;
-  int iVar14;
-  uint uVar15;
-  hknpBodyId hVar16;
-  int iVar17;
-  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar18;
+  byte bVar11;
+  int iVar12;
+  uint instanceId;
+  hknpBodyId hVar13;
+  int instanceRef;
+  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar14;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  undefined8 *puVar19;
-  uint *puVar20;
+  undefined8 *puVar15;
+  uint *puVar16;
   undefined4 extraout_var_01;
   undefined4 extraout_var_02;
   undefined4 extraout_var_03;
-  HavokPhysicsWorld *pHVar21;
-  undefined4 *puVar22;
-  hkTransformf *phVar23;
-  char cVar24;
-  longlong lVar25;
-  uint uVar26;
-  uint uVar27;
-  ulonglong uVar28;
-  bool *pbVar29;
-  int iVar30;
-  undefined8 *puVar31;
-  vec3_t *pvVar32;
-  scr_string_t *psVar33;
-  undefined1 *puVar34;
-  ulong64 uVar35;
-  uchar *puVar36;
-  ulonglong uVar37;
-  uint uVar38;
-  undefined1 auVar39 [16];
-  float fVar40;
-  undefined1 auVar41 [64];
-  float fVar42;
-  float fVar43;
+  HavokPhysicsWorld *pHVar17;
+  undefined4 *puVar18;
+  hkTransformf *phVar19;
+  char cVar20;
+  longlong lVar21;
+  uint uVar22;
+  uint uVar23;
+  ulonglong uVar24;
+  bool *pbVar25;
+  int iVar26;
+  undefined8 *puVar27;
+  vec3_t *position;
+  scr_string_t *psVar28;
+  undefined1 *puVar29;
+  ulong64 uVar30;
+  uchar *puVar31;
+  ulonglong uVar32;
+  uint bodyIdx;
+  undefined1 auVar33 [16];
+  float fVar34;
+  undefined1 auVar35 [64];
+  float fVar36;
+  float fVar37;
   undefined1 auStackY_1e8 [32];
   uint local_170;
   Physics_WorldId local_16c;
@@ -3239,13 +3246,13 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_158 = param_1;
-  if (param_1 == (Ragdoll *)0x0) {
+  local_158 = ragdoll;
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x602,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  local_128 = Ragdoll_BodyDObj(param_1);
+  local_128 = Ragdoll_BodyDObj(ragdoll);
   if (local_128 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x606,
@@ -3257,20 +3264,20 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(obj->numModels > 0)","%s");
   }
   local_138 = *local_128->models;
-  pPVar3 = local_138->physicsAsset;
-  local_140 = pPVar3;
-  if (pPVar3 == (PhysicsAsset *)0x0) {
+  physicsAsset = local_138->physicsAsset;
+  local_140 = physicsAsset;
+  if (physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x60e,
                        ASSERT_TYPE_ASSERT,"(ragdollAsset)","%s");
   }
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x5e,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  local_130 = Ragdoll_GetAnimPoseBoneOrientations(param_1);
-  if (param_1 == (Ragdoll *)0xfffffffffffff050) {
+  local_130 = Ragdoll_GetAnimPoseBoneOrientations(ragdoll);
+  if (ragdoll == (Ragdoll *)0xfffffffffffff050) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x613,
                        ASSERT_TYPE_ASSERT,"(bones)","%s");
@@ -3281,26 +3288,26 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(boneOrientations)","%s");
   }
   Ragdoll_Update_UpgradeReadLockToWriteLock();
-  iVar14 = Physics_GetPhysicsAssetBodyCount(pPVar3);
-  local_160 = iVar14;
-  if (0x40 < iVar14) {
+  iVar12 = Physics_GetPhysicsAssetBodyCount(physicsAsset);
+  local_160 = iVar12;
+  if (0x40 < iVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x61a,
                        ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
   }
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x4f,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (iVar14 != (param_1->state).numBones) {
+  if (iVar12 != (ragdoll->state).numBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x61b,
                        ASSERT_TYPE_ASSERT,"(numBodies == Ragdoll_GetNumBones( ragdoll ))","%s");
   }
-  PVar2 = param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  local_16c = PVar2;
-  local_14c = Ragdoll_GetRagdollHandle(param_1);
+  worldId = ragdoll->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  local_16c = worldId;
+  local_14c = Ragdoll_GetRagdollHandle(ragdoll);
   if (local_14c == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x29,
@@ -3312,36 +3319,36 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                        "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
   }
-  uVar26 = local_14c - 1;
-  puVar34 = &g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x408;
-  for (puVar31 = (undefined8 *)puVar34; local_170 = uVar26, local_168 = puVar34,
-      puVar31 != (undefined8 *)&g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x710;
-      puVar31 = puVar31 + 1) {
-    puVar19 = (undefined8 *)*puVar31;
-    while (puVar19 != puVar31) {
+  uVar22 = local_14c - 1;
+  puVar29 = &g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x408;
+  for (puVar27 = (undefined8 *)puVar29; local_170 = uVar22, local_168 = puVar29,
+      puVar27 != (undefined8 *)&g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x710;
+      puVar27 = puVar27 + 1) {
+    puVar15 = (undefined8 *)*puVar27;
+    while (puVar15 != puVar27) {
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
-      if (puVar19 == (undefined8 *)0x0) {
+      if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x48,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (puVar19 == (undefined8 *)0x0) {
+      if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x5d,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      puVar4 = (undefined8 *)*puVar19;
-      *puVar19 = *(undefined8 *)&g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x400;
-      *(undefined8 **)&g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x400 = puVar19;
-      puVar19 = puVar4;
+      puVar2 = (undefined8 *)*puVar15;
+      *puVar15 = *(undefined8 *)&g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x400;
+      *(undefined8 **)&g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x400 = puVar15;
+      puVar15 = puVar2;
     }
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
-    *puVar31 = puVar31;
-    iVar14 = local_160;
-    PVar2 = local_16c;
+    *puVar27 = puVar27;
+    iVar12 = local_160;
+    worldId = local_16c;
   }
-  uVar38 = 0;
-  *(undefined8 *)&g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x710 = 0;
+  bodyIdx = 0;
+  *(undefined8 *)&g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x710 = 0;
   local_e8.v[0] = (local_130->origin).v[0];
   local_e8.v[1] = (local_130->origin).v[1];
   local_e8.v[2] = (local_130->origin).v[2];
@@ -3349,32 +3356,32 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
   local_d8.v[1] = (local_130->orientation).v[1];
   local_d8.v[2] = (local_130->orientation).v[2];
   local_d8.v[3] = (local_130->orientation).v[3];
-  uVar15 = Physics_CreateInstance(PVar2);
-  if (uVar15 == 0xffffffff) {
+  instanceId = Physics_CreateInstance(worldId);
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x62d,
                        ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (((int)uVar26 < 0) || (0xff < uVar26)) {
+  if (((int)uVar22 < 0) || (0xff < uVar22)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar27 = uVar26;
-  if (0 < iVar14) {
+  uVar23 = uVar22;
+  if (0 < iVar12) {
     do {
-      if (((int)uVar38 < 0) || (0xffff < uVar38)) {
+      if (((int)bodyIdx < 0) || (0xffff < bodyIdx)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      iVar14 = Physics_MakeRef(Physics_RefSystem_Ragdoll,Physics_RelationshipSystem_None,
-                               (uchar)uVar27,(ushort)uVar38);
-      bVar12 = Physics_InstantiateAssetBody
-                         (uVar15,PVar2,local_140,uVar38,iVar14,&local_e8,&local_d8,true,true,false,
-                          -1,Physics_InstantiationForceTypeNone,Physics_InstantiationFilterTypeNone,
-                          false);
-      if (!bVar12) {
+      iVar12 = Physics_MakeRef(Physics_RefSystem_Ragdoll,Physics_RelationshipSystem_None,
+                               (uchar)uVar23,(ushort)bodyIdx);
+      bVar10 = Physics_InstantiateAssetBody
+                         (instanceId,worldId,local_140,bodyIdx,iVar12,&local_e8,&local_d8,true,true,
+                          false,-1,Physics_InstantiationForceTypeNone,
+                          Physics_InstantiationFilterTypeNone,false);
+      if (!bVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x634
                            ,ASSERT_TYPE_ASSERT,
@@ -3388,7 +3395,7 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -3396,14 +3403,14 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (uVar15 == 0xffffffff) {
+      if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (PVar2 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -3412,7 +3419,7 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -3421,79 +3428,80 @@ void __cdecl Ragdoll_CreatePhysics(Ragdoll *param_1,bool param_2)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar16 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_150,PVar2,uVar15);
-      uVar27 = *(uint *)CONCAT44(extraout_var,hVar16.m_serialAndIndex);
-      PhysicsSVFX_RegisterBody(PVar2,uVar27,local_158->localClientNum);
-      auVar6._8_8_ = 0;
-      auVar6._0_8_ = CONCAT44(0,uVar27);
-      lVar25 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar6,8);
-      local_f8.m128_u32[1] = uVar38;
-      local_f8.m128_u32[0] = uVar27;
-      uVar28 = (ulonglong)uVar27 + ((CONCAT44(0,uVar27) - lVar25 >> 1) + lVar25 >> 6) * -0x61;
-      if (0x60 < uVar28) {
+      hVar13 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_150,worldId,instanceId);
+      uVar23 = *(uint *)CONCAT44(extraout_var,hVar13.m_serialAndIndex);
+      PhysicsSVFX_RegisterBody(worldId,uVar23,local_158->localClientNum);
+      auVar4._8_8_ = 0;
+      auVar4._0_8_ = CONCAT44(0,uVar23);
+      lVar21 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar4,8);
+      local_f8.m128_u32[1] = bodyIdx;
+      local_f8.m128_u32[0] = uVar23;
+      uVar24 = (ulonglong)uVar23 + ((CONCAT44(0,uVar23) - lVar21 >> 1) + lVar21 >> 6) * -0x61;
+      if (0x60 < uVar24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      puVar31 = (undefined8 *)(puVar34 + uVar28 * 8);
-      for (puVar19 = (undefined8 *)*puVar31; puVar19 != puVar31; puVar19 = (undefined8 *)*puVar19) {
-        if (puVar19 == (undefined8 *)0x0) {
+      puVar27 = (undefined8 *)(puVar29 + uVar24 * 8);
+      for (puVar15 = (undefined8 *)*puVar27; puVar15 != puVar27; puVar15 = (undefined8 *)*puVar15) {
+        if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(uint *)(puVar19 + 1) == uVar27) {
+        if (*(uint *)(puVar15 + 1) == uVar23) {
           local_118.m128_u64[0] = 0;
           local_108 = (undefined8 *)0x0;
           local_100 = 0;
           goto LAB_14198d096;
         }
       }
-      puVar34 = &g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x400;
-      if (*(longlong *)puVar34 == 0) {
+      puVar29 = &g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x400;
+      if (*(longlong *)puVar29 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                            "This container was memset to zero");
       }
-      if (*(undefined1 **)puVar34 == puVar34) {
+      if (*(undefined1 **)puVar29 == puVar29) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      local_118.m128_u64[0] = *(undefined8 *)puVar34;
+      local_118.m128_u64[0] = *(undefined8 *)puVar29;
       local_100 = 1;
-      *(undefined8 *)puVar34 = *(undefined8 *)local_118.m128_u64[0];
+      *(undefined8 *)puVar29 = *(undefined8 *)local_118.m128_u64[0];
       *(ulong64 *)(local_118.m128_u64[0] + 8) = local_f8.m128_u64[0];
       *(undefined8 *)local_118.m128_u64[0] = 0;
-      *(undefined8 *)local_118.m128_u64[0] = *puVar31;
-      *puVar31 = local_118.m128_u64[0];
-      *(longlong *)&g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x710 =
-           *(longlong *)&g_ragdollBodyIdToIndexMap[(int)uVar26].field_0x710 + 1;
-      local_108 = puVar31;
+      *(undefined8 *)local_118.m128_u64[0] = *puVar27;
+      *puVar27 = local_118.m128_u64[0];
+      *(longlong *)&g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x710 =
+           *(longlong *)&g_ragdollBodyIdToIndexMap[(int)uVar22].field_0x710 + 1;
+      local_108 = puVar27;
 LAB_14198d096:
       local_118.m128_u64[1] = (ulong64)local_168;
-      uVar38 = uVar38 + 1;
-      puVar34 = local_168;
-      uVar27 = local_170;
-    } while ((int)uVar38 < local_160);
+      bodyIdx = bodyIdx + 1;
+      puVar29 = local_168;
+      uVar23 = local_170;
+    } while ((int)bodyIdx < local_160);
   }
-  iVar30 = 0;
-  iVar14 = Physics_GetPhysicsAssetConstraintCount(local_140);
-  uVar35 = (ulong64)iVar14;
-  local_150 = iVar14;
-  if (0x20 < iVar14) {
+  iVar26 = 0;
+  iVar12 = Physics_GetPhysicsAssetConstraintCount(local_140);
+  uVar30 = (ulong64)iVar12;
+  local_150 = iVar12;
+  if (0x20 < iVar12) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441b98e0);
   }
-  iVar17 = Physics_MakeRef(Physics_RefSystem_Ragdoll,Physics_RelationshipSystem_None,(uchar)uVar27,0
-                          );
-  local_f8.m128_u64[0] = uVar35;
-  if (0 < iVar14) {
-    puVar36 = (local_158->state).constraintBodyIndices[0] + 1;
+  instanceRef = Physics_MakeRef(Physics_RefSystem_Ragdoll,Physics_RelationshipSystem_None,
+                                (uchar)uVar23,0);
+  local_f8.m128_u64[0] = uVar30;
+  if (0 < iVar12) {
+    puVar31 = (local_158->state).constraintBodyIndices[0] + 1;
     do {
-      bVar12 = Physics_InstantiateAssetConstraint(uVar15,PVar2,local_140,iVar30,iVar17,true);
-      if (!bVar12) {
+      bVar10 = Physics_InstantiateAssetConstraint
+                         (instanceId,worldId,local_140,iVar26,instanceRef,true);
+      if (!bVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x64a
                            ,ASSERT_TYPE_ASSERT,
@@ -3507,7 +3515,7 @@ LAB_14198d096:
                            "%s\n\tPhysics: Trying to Get Constraint ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8a,ASSERT_TYPE_ASSERT,
@@ -3515,14 +3523,14 @@ LAB_14198d096:
                            ,"%s\n\tPhysics: Trying to Get Constraint ID with invalid world index %i"
                           );
       }
-      if (uVar15 == 0xffffffff) {
+      if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Constraint ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (PVar2 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8c,ASSERT_TYPE_ASSERT,
@@ -3531,7 +3539,7 @@ LAB_14198d096:
                            "%s\n\tPhysics: Trying to Get Constraint ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8d,ASSERT_TYPE_ASSERT,
@@ -3540,116 +3548,116 @@ LAB_14198d096:
                            "%s\n\tPhysics: Trying to Get Constraint ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar18 = HavokPhysics_GetConstraintID((Physics_WorldId)local_148,PVar2,uVar15);
-      if (*(uint *)CONCAT44(extraout_var_00,hVar18.m_value) == 0x7fffffff) {
+      hVar14 = HavokPhysics_GetConstraintID((Physics_WorldId)local_148,worldId,instanceId);
+      if (*(uint *)CONCAT44(extraout_var_00,hVar14.m_value) == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x64e
                            ,ASSERT_TYPE_ASSERT,
                            "(Physics_IsConstraintIdValid( physicsConstraintId ))","%s");
       }
       Physics_GetConstraintBodyIds
-                (PVar2,*(uint *)CONCAT44(extraout_var_00,hVar18.m_value),&local_170,&local_16c);
-      uVar28 = CONCAT44(0,local_170);
-      auVar7._8_8_ = 0;
-      auVar7._0_8_ = uVar28;
-      lVar25 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar7,8);
-      uVar28 = uVar28 + ((uVar28 - lVar25 >> 1) + lVar25 >> 6) * -0x61;
-      if (0x60 < uVar28) {
+                (worldId,*(uint *)CONCAT44(extraout_var_00,hVar14.m_value),&local_170,&local_16c);
+      uVar24 = CONCAT44(0,local_170);
+      auVar5._8_8_ = 0;
+      auVar5._0_8_ = uVar24;
+      lVar21 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar5,8);
+      uVar24 = uVar24 + ((uVar24 - lVar21 >> 1) + lVar21 >> 6) * -0x61;
+      if (0x60 < uVar24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      puVar31 = (undefined8 *)(puVar34 + uVar28 * 8);
-      for (puVar19 = (undefined8 *)*puVar31; puVar19 != puVar31; puVar19 = (undefined8 *)*puVar19) {
-        if (puVar19 == (undefined8 *)0x0) {
+      puVar27 = (undefined8 *)(puVar29 + uVar24 * 8);
+      for (puVar15 = (undefined8 *)*puVar27; puVar15 != puVar27; puVar15 = (undefined8 *)*puVar15) {
+        if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(uint *)(puVar19 + 1) == local_170) {
-          local_118.m128_u64[0] = (ulong64)puVar19;
-          local_108 = puVar31;
-          if (puVar19 != (undefined8 *)0x0) goto LAB_14198d465;
+        if (*(uint *)(puVar15 + 1) == local_170) {
+          local_118.m128_u64[0] = (ulong64)puVar15;
+          local_108 = puVar27;
+          if (puVar15 != (undefined8 *)0x0) goto LAB_14198d465;
           goto LAB_14198d455;
         }
       }
-      puVar19 = (undefined8 *)0x0;
+      puVar15 = (undefined8 *)0x0;
 LAB_14198d455:
       local_118.m128_u64[0] = 0;
       local_108 = (undefined8 *)0x0;
 LAB_14198d465:
       local_118.m128_u64[1] = (ulong64)local_168;
-      if (puVar19 == (undefined8 *)0x0) {
+      if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x654
                            ,ASSERT_TYPE_ASSERT,"(it != bodyIdToIndexMap.end())","%s");
       }
-      puVar20 = (uint *)((longlong)puVar19 + 0xc);
-      if (puVar19 == (undefined8 *)0x0) {
-        puVar20 = (uint *)&DAT_00000004;
+      puVar16 = (uint *)((longlong)puVar15 + 0xc);
+      if (puVar15 == (undefined8 *)0x0) {
+        puVar16 = (uint *)&DAT_00000004;
       }
-      uVar26 = *puVar20;
-      if (((int)uVar26 < 0) || (0xff < uVar26)) {
+      uVar22 = *puVar16;
+      if (((int)uVar22 < 0) || (0xff < uVar22)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      (*(uchar (*) [2])(puVar36 + -1))[0] = (uchar)uVar26;
-      uVar28 = CONCAT44(0,local_16c);
-      auVar8._8_8_ = 0;
-      auVar8._0_8_ = uVar28;
-      lVar25 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar8,8);
-      uVar28 = uVar28 + ((uVar28 - lVar25 >> 1) + lVar25 >> 6) * -0x61;
-      if (0x60 < uVar28) {
+      (*(uchar (*) [2])(puVar31 + -1))[0] = (uchar)uVar22;
+      uVar24 = CONCAT44(0,local_16c);
+      auVar6._8_8_ = 0;
+      auVar6._0_8_ = uVar24;
+      lVar21 = SUB168(ZEXT816(0x51d07eae2f8151d1) * auVar6,8);
+      uVar24 = uVar24 + ((uVar24 - lVar21 >> 1) + lVar21 >> 6) * -0x61;
+      if (0x60 < uVar24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      puVar31 = (undefined8 *)(local_168 + uVar28 * 8);
-      for (puVar19 = (undefined8 *)*puVar31; puVar19 != puVar31; puVar19 = (undefined8 *)*puVar19) {
-        if (puVar19 == (undefined8 *)0x0) {
+      puVar27 = (undefined8 *)(local_168 + uVar24 * 8);
+      for (puVar15 = (undefined8 *)*puVar27; puVar15 != puVar27; puVar15 = (undefined8 *)*puVar15) {
+        if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(Physics_WorldId *)(puVar19 + 1) == local_16c) {
-          local_118.m128_u64[0] = (ulong64)puVar19;
-          local_108 = puVar31;
-          if (puVar19 != (undefined8 *)0x0) goto LAB_14198d649;
+        if (*(Physics_WorldId *)(puVar15 + 1) == local_16c) {
+          local_118.m128_u64[0] = (ulong64)puVar15;
+          local_108 = puVar27;
+          if (puVar15 != (undefined8 *)0x0) goto LAB_14198d649;
           goto LAB_14198d639;
         }
       }
-      puVar19 = (undefined8 *)0x0;
+      puVar15 = (undefined8 *)0x0;
 LAB_14198d639:
       local_118.m128_u64[0] = 0;
       local_108 = (undefined8 *)0x0;
 LAB_14198d649:
-      if (puVar19 == (undefined8 *)0x0) {
+      if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x658
                            ,ASSERT_TYPE_ASSERT,"(it != bodyIdToIndexMap.end())","%s");
       }
-      puVar20 = (uint *)((longlong)puVar19 + 0xc);
-      if (puVar19 == (undefined8 *)0x0) {
-        puVar20 = (uint *)&DAT_00000004;
+      puVar16 = (uint *)((longlong)puVar15 + 0xc);
+      if (puVar15 == (undefined8 *)0x0) {
+        puVar16 = (uint *)&DAT_00000004;
       }
-      uVar26 = *puVar20;
-      if (((int)uVar26 < 0) || (0xff < uVar26)) {
+      uVar22 = *puVar16;
+      if (((int)uVar22 < 0) || (0xff < uVar22)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      *puVar36 = (uchar)uVar26;
-      iVar30 = iVar30 + 1;
-      puVar36 = puVar36 + 2;
-      uVar35 = uVar35 - 1;
-      puVar34 = local_168;
-    } while (uVar35 != 0);
+      *puVar31 = (uchar)uVar22;
+      iVar26 = iVar26 + 1;
+      puVar31 = puVar31 + 2;
+      uVar30 = uVar30 - 1;
+      puVar29 = local_168;
+    } while (uVar30 != 0);
   }
-  puVar34 = (undefined1 *)(longlong)local_160;
-  local_168 = puVar34;
-  if (0 < (longlong)puVar34) {
-    pbVar29 = &(local_158->state).bones[0].hidden;
+  puVar29 = (undefined1 *)(longlong)local_160;
+  local_168 = puVar29;
+  if (0 < (longlong)puVar29) {
+    pbVar25 = &(local_158->state).bones[0].hidden;
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -3658,7 +3666,7 @@ LAB_14198d649:
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -3666,14 +3674,14 @@ LAB_14198d649:
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (uVar15 == 0xffffffff) {
+      if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (PVar2 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -3682,7 +3690,7 @@ LAB_14198d649:
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -3691,23 +3699,23 @@ LAB_14198d649:
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar16 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_148,PVar2,uVar15);
-      local_16c = *(Physics_WorldId *)CONCAT44(extraout_var_01,hVar16.m_serialAndIndex);
-      if (*pbVar29 != false) {
-        Physics_RemoveRigidBodiesFromWorld(PVar2,&local_16c,1,false);
+      hVar13 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_148,worldId,instanceId);
+      local_16c = *(Physics_WorldId *)CONCAT44(extraout_var_01,hVar13.m_serialAndIndex);
+      if (*pbVar25 != false) {
+        Physics_RemoveRigidBodiesFromWorld(worldId,&local_16c,1,false);
       }
-      pbVar29 = pbVar29 + 0x30;
-      puVar34 = (undefined1 *)((longlong)puVar34 + -1);
-    } while (puVar34 != (undefined1 *)0x0);
-    puVar34 = (undefined1 *)(longlong)local_160;
+      pbVar25 = pbVar25 + 0x30;
+      puVar29 = (undefined1 *)((longlong)puVar29 + -1);
+    } while (puVar29 != (undefined1 *)0x0);
+    puVar29 = (undefined1 *)(longlong)local_160;
   }
-  uVar28 = 0;
-  if (0 < (longlong)puVar34) {
-    pbVar29 = &(local_158->state).bones[0].hidden;
-    uVar37 = uVar28;
+  uVar24 = 0;
+  if (0 < (longlong)puVar29) {
+    pbVar25 = &(local_158->state).bones[0].hidden;
+    uVar32 = uVar24;
     do {
-      pvVar32 = &local_130[(int)uVar37].origin;
-      if (*pbVar29 == false) {
+      position = &local_130[(int)uVar32].origin;
+      if (*pbVar25 == false) {
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3715,7 +3723,7 @@ LAB_14198d649:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -3724,14 +3732,14 @@ LAB_14198d649:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (uVar15 == 0xffffffff) {
+        if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (PVar2 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -3740,7 +3748,7 @@ LAB_14198d649:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (PVar2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -3749,40 +3757,40 @@ LAB_14198d649:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar16 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_148,PVar2,uVar15);
-        uVar26 = *(uint *)CONCAT44(extraout_var_02,hVar16.m_serialAndIndex);
-        if (param_2) {
-          bVar12 = (local_158->state).loadedPhysicsActivationStates[uVar28];
+        hVar13 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_148,worldId,instanceId);
+        uVar22 = *(uint *)CONCAT44(extraout_var_02,hVar13.m_serialAndIndex);
+        if (useLoadStateForActivation) {
+          bVar10 = (local_158->state).loadedPhysicsActivationStates[uVar24];
         }
         else {
-          bVar12 = true;
+          bVar10 = true;
         }
-        Physics_WarpRigidBodyTo(PVar2,uVar26,pvVar32,(vec4_t *)(pvVar32 + 1),false,bVar12);
-        Physics_ManifoldCallback_RegisterBody(PVar2,uVar26,Ragdoll_ManifoldHandler);
+        Physics_WarpRigidBodyTo(worldId,uVar22,position,(vec4_t *)(position + 1),false,bVar10);
+        Physics_ManifoldCallback_RegisterBody(worldId,uVar22,Ragdoll_ManifoldHandler);
       }
-      uVar37 = (ulonglong)((int)uVar37 + 1);
-      uVar28 = uVar28 + 1;
-      pbVar29 = pbVar29 + 0x30;
-    } while ((longlong)uVar28 < (longlong)puVar34);
+      uVar32 = (ulonglong)((int)uVar32 + 1);
+      uVar24 = uVar24 + 1;
+      pbVar25 = pbVar25 + 0x30;
+    } while ((longlong)uVar24 < (longlong)puVar29);
   }
   s_ragdollUpdateLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_ragdollUpdateLock);
   Sys_CheckReleaseLock(&s_ragdollUpdateLock);
   Sys_CheckAcquireLock(&s_ragdollUpdateLock);
   AcquireSRWLockShared((PSRWLOCK)&s_ragdollUpdateLock);
-  pRVar11 = local_158;
+  pRVar9 = local_158;
   if ((local_158->state).physicsInstanceId != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x689,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.physicsInstanceId == 0xFFFFFFFF)","%s");
   }
-  (local_158->state).physicsInstanceId = uVar15;
+  (local_158->state).physicsInstanceId = instanceId;
   Ragdoll_MarkPenetrating(local_14c);
-  bVar12 = false;
-  (pRVar11->state).needsTightening = false;
-  (pRVar11->state).tighteningStartMsec = 0;
+  bVar10 = false;
+  (pRVar9->state).needsTightening = false;
+  (pRVar9->state).tighteningStartMsec = 0;
   if (0 < local_f8.m128_i64[0]) {
-    pbVar29 = &(pRVar11->state).constraintTightening[0].planeChanged;
+    pbVar25 = &(pRVar9->state).constraintTightening[0].planeChanged;
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -3791,7 +3799,7 @@ LAB_14198d649:
                            "%s\n\tPhysics: Trying to Get Constraint ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8a,ASSERT_TYPE_ASSERT,
@@ -3799,14 +3807,14 @@ LAB_14198d649:
                            ,"%s\n\tPhysics: Trying to Get Constraint ID with invalid world index %i"
                           );
       }
-      if (uVar15 == 0xffffffff) {
+      if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Constraint ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (PVar2 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8c,ASSERT_TYPE_ASSERT,
@@ -3815,7 +3823,7 @@ LAB_14198d649:
                            "%s\n\tPhysics: Trying to Get Constraint ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8d,ASSERT_TYPE_ASSERT,
@@ -3824,113 +3832,113 @@ LAB_14198d649:
                            "%s\n\tPhysics: Trying to Get Constraint ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar18 = HavokPhysics_GetConstraintID((Physics_WorldId)local_148,PVar2,uVar15);
-      if (*(uint *)CONCAT44(extraout_var_03,hVar18.m_value) == 0x7fffffff) {
+      hVar14 = HavokPhysics_GetConstraintID((Physics_WorldId)local_148,worldId,instanceId);
+      if (*(uint *)CONCAT44(extraout_var_03,hVar14.m_value) == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x69d
                            ,ASSERT_TYPE_ASSERT,
                            "(Physics_IsConstraintIdValid( physicsConstraintId ))","%s");
       }
       Physics_LoosenConstraint
-                (PVar2,*(uint *)CONCAT44(extraout_var_03,hVar18.m_value),
-                 (PhysicsConstraintLooseningResult *)(pbVar29 + -1));
-      if ((((((PhysicsConstraintLooseningResult *)(pbVar29 + -1))->coneChanged == false) &&
-           (*pbVar29 == false)) && (pbVar29[1] == false)) && (pbVar29[2] == false)) {
-        bVar13 = 0;
+                (worldId,*(uint *)CONCAT44(extraout_var_03,hVar14.m_value),
+                 (PhysicsConstraintLooseningResult *)(pbVar25 + -1));
+      if ((((((PhysicsConstraintLooseningResult *)(pbVar25 + -1))->coneChanged == false) &&
+           (*pbVar25 == false)) && (pbVar25[1] == false)) && (pbVar25[2] == false)) {
+        bVar11 = 0;
       }
       else {
-        bVar13 = 1;
+        bVar11 = 1;
       }
-      pbVar1 = &(pRVar11->state).needsTightening;
-      *pbVar1 = (bool)(*pbVar1 | bVar13);
+      pbVar1 = &(pRVar9->state).needsTightening;
+      *pbVar1 = (bool)(*pbVar1 | bVar11);
       if ((ragdoll_debugInitialPose->current).enabled != false) {
-        pHVar21 = HavokPhysics_GetMutableWorld(PVar2);
-        phVar5 = pHVar21->world;
-        HavokPhysics_GetConstraintID((Physics_WorldId)&local_14c,PVar2,uVar15);
-        (**(code **)(*(longlong *)&phVar5->field_0x20 + 0xf0))(&phVar5->field_0x20,local_14c);
-        cVar24 = ((PhysicsConstraintLooseningResult *)(pbVar29 + -1))->coneChanged;
-        if ((((bool)cVar24 == false) && (*pbVar29 == false)) &&
-           ((pbVar29[1] == false && (pbVar29[2] == false)))) {
-          bVar10 = false;
+        pHVar17 = HavokPhysics_GetMutableWorld(worldId);
+        phVar3 = pHVar17->world;
+        HavokPhysics_GetConstraintID((Physics_WorldId)&local_14c,worldId,instanceId);
+        (**(code **)(*(longlong *)&phVar3->field_0x20 + 0xf0))(&phVar3->field_0x20,local_14c);
+        cVar20 = ((PhysicsConstraintLooseningResult *)(pbVar25 + -1))->coneChanged;
+        if ((((bool)cVar20 == false) && (*pbVar25 == false)) &&
+           ((pbVar25[1] == false && (pbVar25[2] == false)))) {
+          bVar8 = false;
         }
         else {
-          bVar10 = true;
+          bVar8 = true;
         }
-        bVar12 = (bool)(bVar12 | bVar10);
-        if (bVar10) {
+        bVar10 = (bool)(bVar10 | bVar8);
+        if (bVar8) {
           Com_PrintWarning(0x14,
                            "Ragdoll %s for model %s - bone pose exceeds constraint angle limits between %s and %s and is being loosened - either loosen the ragdoll constraint to match or update the death anim listed below to not break the constraint\n"
                           );
-          cVar24 = ((PhysicsConstraintLooseningResult *)(pbVar29 + -1))->coneChanged;
+          cVar20 = ((PhysicsConstraintLooseningResult *)(pbVar25 + -1))->coneChanged;
         }
-        if (cVar24 != '\0') {
+        if (cVar20 != '\0') {
           Com_PrintWarning(0x14," - cone limits  loosened from %f to %f\n");
         }
-        if (*pbVar29 != false) {
+        if (*pbVar25 != false) {
           Com_PrintWarning(0x14," - plane limits loosened from %f,%f to %f,%f\n");
         }
-        if (pbVar29[1] != false) {
+        if (pbVar25[1] != false) {
           Com_PrintWarning(0x14," - twist limits loosened from %f,%f to %f,%f\n");
         }
-        if (pbVar29[2] != false) {
+        if (pbVar25[2] != false) {
           Com_PrintWarning(0x14," - angle limits loosened from %f,%f to %f,%f\n");
         }
       }
-      pbVar29 = pbVar29 + 0x2c;
+      pbVar25 = pbVar25 + 0x2c;
       local_f8.m128_u64[0] = local_f8.m128_u64[0] - 1;
     } while (local_f8.m128_u64[0] != 0);
-    puVar34 = (undefined1 *)(longlong)local_160;
+    puVar29 = (undefined1 *)(longlong)local_160;
     local_f8.m128_u64[0] = 0;
   }
-  iVar14 = local_150;
+  iVar12 = local_150;
   if (0 < local_150) {
-    fVar42 = 32.0;
-    fVar43 = 1.0;
-    auVar41 = ZEXT1264(ZEXT812(0));
-    iVar30 = 0;
+    fVar36 = 32.0;
+    fVar37 = 1.0;
+    auVar35 = ZEXT1264(ZEXT812(0));
+    iVar26 = 0;
     do {
-      pHVar21 = HavokPhysics_GetMutableWorld(PVar2);
-      phVar5 = pHVar21->world;
-      HavokPhysics_GetConstraintID((Physics_WorldId)&local_150,PVar2,uVar15);
-      puVar22 = (undefined4 *)
-                (**(code **)(*(longlong *)&phVar5->field_0x20 + 0xf0))
-                          (&phVar5->field_0x20,local_150);
+      pHVar17 = HavokPhysics_GetMutableWorld(worldId);
+      phVar3 = pHVar17->world;
+      HavokPhysics_GetConstraintID((Physics_WorldId)&local_150,worldId,instanceId);
+      puVar18 = (undefined4 *)
+                (**(code **)(*(longlong *)&phVar3->field_0x20 + 0xf0))
+                          (&phVar3->field_0x20,local_150);
       hkpConstraintDataUtils::getConstraintPivots
-                (*(hkpConstraintData **)(puVar22 + 2),(hkVector4f *)&local_f8,&local_c8);
-      phVar23 = (hkTransformf *)
-                (**(code **)(*(longlong *)&phVar5->field_0x20 + 0x80))(&phVar5->field_0x20,*puVar22)
+                (*(hkpConstraintData **)(puVar18 + 2),(hkVector4f *)&local_f8,&local_c8);
+      phVar19 = (hkTransformf *)
+                (**(code **)(*(longlong *)&phVar3->field_0x20 + 0x80))(&phVar3->field_0x20,*puVar18)
       ;
-      hkVector4f::setTransformedPos((hkVector4f *)&local_b8,phVar23,(hkVector4f *)&local_f8);
-      phVar23 = (hkTransformf *)
-                (**(code **)(*(longlong *)&phVar5->field_0x20 + 0x80))
-                          (&phVar5->field_0x20,puVar22[1]);
-      hkVector4f::setTransformedPos((hkVector4f *)&local_118,phVar23,&local_c8);
-      auVar9._8_8_ = local_118.m128_u64[1];
-      auVar9._0_8_ = local_118.m128_u64[0];
-      auVar6 = vsubps_avx((undefined1  [16])local_b8,auVar9);
-      auVar7 = vdpps_avx(auVar6,auVar6,0x7f);
-      auVar6 = vrsqrtps_avx(auVar7);
-      fVar40 = auVar6._0_4_;
-      auVar39._0_4_ = fVar40 * auVar7._0_4_ * fVar40;
-      auVar39._4_4_ = auVar6._4_4_ * auVar7._4_4_ * auVar6._4_4_;
-      auVar39._8_4_ = auVar6._8_4_ * auVar7._8_4_ * auVar6._8_4_;
-      auVar39._12_4_ = auVar6._12_4_ * auVar7._12_4_ * auVar6._12_4_;
-      auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar39);
-      auVar6 = vcmpps_avx(auVar7,auVar41._0_16_,2);
-      if ((fVar43 < (float)(~auVar6._0_4_ &
-                           (uint)(auVar8._0_4_ * fVar40 * (float)0x3f000000 * auVar7._0_4_)) *
-                    fVar42) && ((ragdoll_debugInitialPose->current).enabled != false)) {
+      hkVector4f::setTransformedPos((hkVector4f *)&local_b8,phVar19,(hkVector4f *)&local_f8);
+      phVar19 = (hkTransformf *)
+                (**(code **)(*(longlong *)&phVar3->field_0x20 + 0x80))
+                          (&phVar3->field_0x20,puVar18[1]);
+      hkVector4f::setTransformedPos((hkVector4f *)&local_118,phVar19,&local_c8);
+      auVar7._8_8_ = local_118.m128_u64[1];
+      auVar7._0_8_ = local_118.m128_u64[0];
+      auVar4 = vsubps_avx((undefined1  [16])local_b8,auVar7);
+      auVar5 = vdpps_avx(auVar4,auVar4,0x7f);
+      auVar4 = vrsqrtps_avx(auVar5);
+      fVar34 = auVar4._0_4_;
+      auVar33._0_4_ = fVar34 * auVar5._0_4_ * fVar34;
+      auVar33._4_4_ = auVar4._4_4_ * auVar5._4_4_ * auVar4._4_4_;
+      auVar33._8_4_ = auVar4._8_4_ * auVar5._8_4_ * auVar4._8_4_;
+      auVar33._12_4_ = auVar4._12_4_ * auVar5._12_4_ * auVar4._12_4_;
+      auVar6 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar33);
+      auVar4 = vcmpps_avx(auVar5,auVar35._0_16_,2);
+      if ((fVar37 < (float)(~auVar4._0_4_ &
+                           (uint)(auVar6._0_4_ * fVar34 * (float)0x3f000000 * auVar5._0_4_)) *
+                    fVar36) && ((ragdoll_debugInitialPose->current).enabled != false)) {
         Com_PrintWarning(0x14,
                          "Ragdoll %s for model %s - bone pose doesn\'t match ragdoll by %.2f units for joint between %s and %s - check the ragdoll asset first, then check the anim tree printed below\n"
                         );
-        bVar12 = true;
+        bVar10 = true;
       }
-      iVar30 = iVar30 + 1;
-      puVar34 = local_168;
-    } while (iVar30 < iVar14);
+      iVar26 = iVar26 + 1;
+      puVar29 = local_168;
+    } while (iVar26 < iVar12);
   }
   if ((ragdoll_debugDisplayInitialPose->current).enabled == false) {
-    if (!bVar12) {
+    if (!bVar10) {
       return;
     }
     if ((ragdoll_debugInitialPose->current).enabled == false) {
@@ -3939,14 +3947,14 @@ LAB_14198d649:
   }
   else {
     Com_Printf(0x14,"Ragdoll %s for model %s\n");
-    if (0 < (longlong)puVar34) {
-      psVar33 = local_158->boneNames;
+    if (0 < (longlong)puVar29) {
+      psVar28 = local_158->boneNames;
       do {
-        SL_ConvertToString(*psVar33);
+        SL_ConvertToString(*psVar28);
         Com_Printf(0x14,"Body %s at pos (%.2f %.2f %.2f) rot (%.2f %.2f %.2f %.2f)\n");
-        psVar33 = psVar33 + 1;
-        puVar34 = (undefined1 *)((longlong)puVar34 + -1);
-      } while (puVar34 != (undefined1 *)0x0);
+        psVar28 = psVar28 + 1;
+        puVar29 = (undefined1 *)((longlong)puVar29 + -1);
+      } while (puVar29 != (undefined1 *)0x0);
     }
   }
   DObjDisplayAnim(local_128,"Ragdoll anim tree: ");
@@ -3960,7 +3968,7 @@ LAB_14198d649:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Ragdoll_MarkPenetrating(int param_1)
+void __cdecl Ragdoll_MarkPenetrating(int ragdollHandle)
 
 {
   uint uVar1;
@@ -3971,7 +3979,7 @@ void __cdecl Ragdoll_MarkPenetrating(int param_1)
   longlong lVar6;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"Ragdoll_MarkPenetrating");
-  pRVar3 = Ragdoll_GetRagdoll(param_1);
+  pRVar3 = Ragdoll_GetRagdoll(ragdollHandle);
   if (pRVar3 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x706,
@@ -4027,17 +4035,17 @@ void __cdecl Ragdoll_MarkPenetrating(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Ragdoll_IsPenetrating(int param_1)
+bool __cdecl Ragdoll_IsPenetrating(int ragdollHandle)
 
 {
   Ragdoll *pRVar1;
   
-  if (0x3f < param_1 - 1U) {
+  if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x724,
                        ASSERT_TYPE_ASSERT,"(0 < ragdollHandle && ragdollHandle <= 64)","%s");
   }
-  pRVar1 = Ragdoll_GetRagdoll(param_1);
+  pRVar1 = Ragdoll_GetRagdoll(ragdollHandle);
   if (pRVar1 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x727,
@@ -4062,37 +4070,37 @@ bool __cdecl Ragdoll_IsPenetrating(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Ragdoll_ApplyInitialVelocities(Ragdoll *param_1)
+void __cdecl Ragdoll_ApplyInitialVelocities(Ragdoll *ragdoll)
 
 {
-  vec4_t *pvVar1;
-  Physics_WorldId PVar2;
-  float fVar3;
-  float fVar4;
-  uint uVar5;
-  uint uVar6;
-  int iVar7;
-  bool bVar8;
-  bool bVar9;
-  uint uVar10;
-  hknpBodyId hVar11;
-  scr_string_t sVar12;
-  BoneOrientation *pBVar13;
-  BoneOrientation *pBVar14;
-  LerpEntityStateActor *pLVar15;
-  scr_string_t *psVar16;
+  vec4_t *quat;
+  Physics_WorldId worldId;
+  float fVar1;
+  float fVar2;
+  uint uVar3;
+  uint uVar4;
+  int iVar5;
+  bool bVar6;
+  bool bVar7;
+  uint uVar8;
+  hknpBodyId hVar9;
+  scr_string_t sVar10;
+  BoneOrientation *pBVar11;
+  BoneOrientation *pBVar12;
+  LerpEntityStateActor *pLVar13;
+  scr_string_t *psVar14;
   undefined4 extraout_var;
-  dvar_t *pdVar17;
-  bool *pbVar18;
-  vec4_t *pvVar19;
-  bool bVar20;
-  int iVar21;
-  float fVar22;
+  dvar_t *pdVar15;
+  bool *pbVar16;
+  vec4_t *quat_00;
+  bool hasImpact;
+  int boneId;
+  float fVar17;
   undefined1 in_ZMM6 [64];
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
+  float fVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
   undefined1 auStackY_1a8 [32];
   undefined1 local_130 [8];
   vec3_t local_128;
@@ -4104,65 +4112,65 @@ void __cdecl Ragdoll_ApplyInitialVelocities(Ragdoll *param_1)
   undefined1 local_38 [16];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x747,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).physicsInstanceId == 0xffffffff) {
+  if ((ragdoll->state).physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x748,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.physicsInstanceId != 0xFFFFFFFF)","%s");
   }
-  pBVar13 = Ragdoll_GetPrevAnimPoseBoneOrientations(param_1);
-  pBVar14 = Ragdoll_GetAnimPoseBoneOrientations(param_1);
-  if (param_1 == (Ragdoll *)0xfffffffffffff050) {
+  pBVar11 = Ragdoll_GetPrevAnimPoseBoneOrientations(ragdoll);
+  pBVar12 = Ragdoll_GetAnimPoseBoneOrientations(ragdoll);
+  if (ragdoll == (Ragdoll *)0xfffffffffffff050) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x74f,
                        ASSERT_TYPE_ASSERT,"(bones)","%s");
   }
-  if (pBVar14 == (BoneOrientation *)0x0) {
+  if (pBVar12 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x750,
                        ASSERT_TYPE_ASSERT,"(boneOrientations)","%s");
   }
-  if (pBVar13 == (BoneOrientation *)0x0) {
+  if (pBVar11 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x751,
                        ASSERT_TYPE_ASSERT,"(prevBoneOrientations)","%s");
   }
-  iVar7 = param_1->localClientNum * 3;
-  PVar2 = iVar7 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  iVar5 = ragdoll->localClientNum * 3;
+  worldId = iVar5 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
   Ragdoll_Update_UpgradeReadLockToWriteLock();
-  uVar10 = Physics_GetNumRigidBodys(PVar2,(param_1->state).physicsInstanceId);
-  if (0x40 < (int)uVar10) {
+  uVar8 = Physics_GetNumRigidBodys(worldId,(ragdoll->state).physicsInstanceId);
+  if (0x40 < (int)uVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x75a,
                        ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
   }
-  if (uVar10 != (param_1->state).numBones) {
+  if (uVar8 != (ragdoll->state).numBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x75b,
                        ASSERT_TYPE_ASSERT,"(numBodies == Ragdoll_GetNumBones( ragdoll ))","%s");
   }
-  pLVar15 = Ragdoll_GetActorState(param_1);
-  if ((pLVar15 == (LerpEntityStateActor *)0x0) || (bVar8 = true, (pLVar15->flags & 0x40) == 0)) {
-    bVar8 = false;
+  pLVar13 = Ragdoll_GetActorState(ragdoll);
+  if ((pLVar13 == (LerpEntityStateActor *)0x0) || (bVar6 = true, (pLVar13->flags & 0x40) == 0)) {
+    bVar6 = false;
   }
-  bVar20 = false;
-  iVar21 = 0;
-  if (0 < (int)uVar10) {
-    pbVar18 = &(param_1->state).bones[0].hidden;
-    psVar16 = param_1->boneNames;
-    pvVar19 = &pBVar14->orientation;
-    fVar24 = 0.19999999;
-    fVar25 = 0.8;
-    fVar26 = 1000.0;
+  hasImpact = false;
+  boneId = 0;
+  if (0 < (int)uVar8) {
+    pbVar16 = &(ragdoll->state).bones[0].hidden;
+    psVar14 = ragdoll->boneNames;
+    quat_00 = &pBVar12->orientation;
+    fVar19 = 0.19999999;
+    fVar20 = 0.8;
+    fVar21 = 1000.0;
     local_38 = in_ZMM6._0_16_;
-    fVar23 = 0.0;
+    fVar18 = 0.0;
     do {
-      if (*pbVar18 == false) {
-        uVar5 = (param_1->state).physicsInstanceId;
+      if (*pbVar16 == false) {
+        uVar3 = (ragdoll->state).physicsInstanceId;
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -4170,7 +4178,7 @@ void __cdecl Ragdoll_ApplyInitialVelocities(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -4179,14 +4187,14 @@ void __cdecl Ragdoll_ApplyInitialVelocities(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (uVar5 == 0xffffffff) {
+        if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (iVar7 + 1U < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (iVar5 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -4195,7 +4203,7 @@ void __cdecl Ragdoll_ApplyInitialVelocities(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (PVar2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -4204,100 +4212,101 @@ void __cdecl Ragdoll_ApplyInitialVelocities(Ragdoll *param_1)
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar11 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_130,PVar2,uVar5);
-        uVar5 = *(uint *)CONCAT44(extraout_var,hVar11.m_serialAndIndex);
-        if (bVar8) {
+        hVar9 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_130,worldId,uVar3);
+        uVar3 = *(uint *)CONCAT44(extraout_var,hVar9.m_serialAndIndex);
+        if (bVar6) {
 LAB_14198aeaa:
-          Physics_GetRigidBodyCenterOfMassLocal(PVar2,uVar5,&local_e8);
-          if ((param_1->state).velCaptureMsec == 0) {
+          Physics_GetRigidBodyCenterOfMassLocal(worldId,uVar3,&local_e8);
+          if ((ragdoll->state).velCaptureMsec == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                                0x730,ASSERT_TYPE_ASSERT,"(ragdoll->state.velCaptureMsec != 0)","%s")
             ;
           }
-          fVar22 = fVar26 / (float)(param_1->state).velCaptureMsec;
-          pvVar1 = (vec4_t *)(((longlong)pBVar13 - (longlong)pBVar14) + (longlong)pvVar19);
+          fVar17 = fVar21 / (float)(ragdoll->state).velCaptureMsec;
+          quat = (vec4_t *)(((longlong)pBVar11 - (longlong)pBVar12) + (longlong)quat_00);
           QuatTrans_TransformPoint
-                    (pvVar1,(vec3_t *)
-                            (((longlong)pBVar13 - (longlong)pBVar14) + -0xc + (longlong)pvVar19),
+                    (quat,(vec3_t *)
+                          (((longlong)pBVar11 - (longlong)pBVar12) + -0xc + (longlong)quat_00),
                      &local_e8,&local_f8);
           QuatTrans_TransformPoint
-                    (pvVar19,(vec3_t *)((longlong)pvVar19 + -0xc),&local_e8,&local_108);
-          local_128.v[0] = (local_108.v[0] - local_f8.v[0]) * fVar22;
-          local_128.v[1] = (local_108.v[1] - local_f8.v[1]) * fVar22;
-          local_128.v[2] = (local_108.v[2] - local_f8.v[2]) * fVar22;
-          Ragdoll_EstimateRotationDeltaAxisAngle(pvVar1,pvVar19,&local_118);
-          local_118.v[0] = fVar22 * local_118.v[0];
-          local_118.v[1] = fVar22 * local_118.v[1];
-          local_118.v[2] = fVar22 * local_118.v[2];
-          bVar9 = Com_GameMode_SupportsFeature(RAGDOLL_VELOCITY_CAPPING);
-          if (bVar9) {
-            pdVar17 = ragdoll_initialLinSpeedCapMovingPlatform;
-            if (param_1->createdOnMovingPlatform == false) {
-              pdVar17 = ragdoll_initialLinSpeedCap;
+                    (quat_00,(vec3_t *)((longlong)quat_00 + -0xc),&local_e8,&local_108);
+          local_128.v[0] = (local_108.v[0] - local_f8.v[0]) * fVar17;
+          local_128.v[1] = (local_108.v[1] - local_f8.v[1]) * fVar17;
+          local_128.v[2] = (local_108.v[2] - local_f8.v[2]) * fVar17;
+          Ragdoll_EstimateRotationDeltaAxisAngle(quat,quat_00,&local_118);
+          local_118.v[0] = fVar17 * local_118.v[0];
+          local_118.v[1] = fVar17 * local_118.v[1];
+          local_118.v[2] = fVar17 * local_118.v[2];
+          bVar7 = Com_GameMode_SupportsFeature(RAGDOLL_VELOCITY_CAPPING);
+          if (bVar7) {
+            pdVar15 = ragdoll_initialLinSpeedCapMovingPlatform;
+            if (ragdoll->createdOnMovingPlatform == false) {
+              pdVar15 = ragdoll_initialLinSpeedCap;
             }
-            fVar22 = (pdVar17->current).value;
-            fVar3 = local_128.v[1] * local_128.v[1] + local_128.v[0] * local_128.v[0] +
+            fVar17 = (pdVar15->current).value;
+            fVar1 = local_128.v[1] * local_128.v[1] + local_128.v[0] * local_128.v[0] +
                     local_128.v[2] * local_128.v[2];
-            if (fVar22 * fVar22 < fVar3) {
-              fVar22 = fVar22 / SQRT(fVar3);
-              local_128.v[0] = local_128.v[0] * fVar22;
-              local_128.v[1] = local_128.v[1] * fVar22;
-              local_128.v[2] = local_128.v[2] * fVar22;
+            if (fVar17 * fVar17 < fVar1) {
+              fVar17 = fVar17 / SQRT(fVar1);
+              local_128.v[0] = local_128.v[0] * fVar17;
+              local_128.v[1] = local_128.v[1] * fVar17;
+              local_128.v[2] = local_128.v[2] * fVar17;
             }
           }
         }
         else {
-          uVar6 = param_1->hitLocation;
-          if (uVar6 == 0) goto LAB_14198aeaa;
-          local_118.v[0] = fVar23;
-          local_118.v[1] = fVar23;
-          local_118.v[2] = fVar23;
-          if (0x15 < uVar6) {
+          uVar4 = ragdoll->hitLocation;
+          if (uVar4 == 0) goto LAB_14198aeaa;
+          local_118.v[0] = fVar18;
+          local_118.v[1] = fVar18;
+          local_118.v[2] = fVar18;
+          if (0x15 < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                                3000,ASSERT_TYPE_ASSERT,
                                "(unsigned)( hitLocation ) < (unsigned)( HITLOC_NUM )",
                                "hitLocation doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)");
           }
-          if ((s_ragdollHitLocToBoneMapping[(int)uVar6] == (char *)0x0) ||
-             (sVar12 = SL_FindString(s_ragdollHitLocToBoneMapping[(int)uVar6]), *psVar16 != sVar12))
+          if ((s_ragdollHitLocToBoneMapping[(int)uVar4] == (char *)0x0) ||
+             (sVar10 = SL_FindString(s_ragdollHitLocToBoneMapping[(int)uVar4]), *psVar14 != sVar10))
           {
-            fVar22 = fVar25 / (float)(int)uVar10;
-            local_128.v[0] = fVar22 * (param_1->impactVector).v[0];
-            local_128.v[1] = fVar22 * (param_1->impactVector).v[1];
-            local_128.v[2] = fVar22 * (param_1->impactVector).v[2];
+            fVar17 = fVar20 / (float)(int)uVar8;
+            local_128.v[0] = fVar17 * (ragdoll->impactVector).v[0];
+            local_128.v[1] = fVar17 * (ragdoll->impactVector).v[1];
+            local_128.v[2] = fVar17 * (ragdoll->impactVector).v[2];
           }
           else {
-            local_128.v[0] = (param_1->impactVector).v[0] * fVar24;
-            local_128.v[2] = (param_1->impactVector).v[2] * fVar24;
-            local_128.v[1] = (param_1->impactVector).v[1] * fVar24;
+            local_128.v[0] = (ragdoll->impactVector).v[0] * fVar19;
+            local_128.v[2] = (ragdoll->impactVector).v[2] * fVar19;
+            local_128.v[1] = (ragdoll->impactVector).v[1] * fVar19;
           }
-          bVar20 = (bool)(bVar20 | fVar23 < local_128.v[1] * local_128.v[1] +
-                                            local_128.v[0] * local_128.v[0] +
-                                            local_128.v[2] * local_128.v[2]);
+          hasImpact = (bool)(hasImpact |
+                            fVar18 < local_128.v[1] * local_128.v[1] +
+                                     local_128.v[0] * local_128.v[0] +
+                                     local_128.v[2] * local_128.v[2]);
         }
-        if ((pLVar15 != (LerpEntityStateActor *)0x0) && (bVar8)) {
-          fVar22 = (pLVar15->impactVector).v[0];
-          fVar3 = (pLVar15->impactVector).v[1];
-          local_128.v[0] = local_128.v[0] + fVar22;
-          fVar4 = (pLVar15->impactVector).v[2];
-          local_128.v[1] = local_128.v[1] + fVar3;
-          local_128.v[2] = local_128.v[2] + fVar4;
-          bVar20 = (bool)(bVar20 | fVar23 < fVar3 * fVar3 + fVar22 * fVar22 + fVar4 * fVar4);
+        if ((pLVar13 != (LerpEntityStateActor *)0x0) && (bVar6)) {
+          fVar17 = (pLVar13->impactVector).v[0];
+          fVar1 = (pLVar13->impactVector).v[1];
+          local_128.v[0] = local_128.v[0] + fVar17;
+          fVar2 = (pLVar13->impactVector).v[2];
+          local_128.v[1] = local_128.v[1] + fVar1;
+          local_128.v[2] = local_128.v[2] + fVar2;
+          hasImpact = (bool)(hasImpact | fVar18 < fVar1 * fVar1 + fVar17 * fVar17 + fVar2 * fVar2);
         }
-        Physics_SetRigidBodyLinAngVel(PVar2,uVar5,&local_128,&local_118);
+        Physics_SetRigidBodyLinAngVel(worldId,uVar3,&local_128,&local_118);
         if ((ragdoll_debugDisplayInitialPose->current).enabled != false) {
-          SL_ConvertToString(*psVar16);
+          SL_ConvertToString(*psVar14);
           Com_Printf(0x14,"Body %s velocity lin:(%.2f %.2f %.2f) ang:(%.2f %.2f %.2f)\n");
         }
-        Ragdoll_SetDebugInitialVelocity(param_1,iVar21,&local_128,bVar20);
+        Ragdoll_SetDebugInitialVelocity(ragdoll,boneId,&local_128,hasImpact);
       }
-      pvVar19 = (vec4_t *)((longlong)pvVar19 + 0x1c);
-      psVar16 = psVar16 + 1;
-      pbVar18 = pbVar18 + 0x30;
-      iVar21 = iVar21 + 1;
-    } while (iVar21 < (int)uVar10);
+      quat_00 = (vec4_t *)((longlong)quat_00 + 0x1c);
+      psVar14 = psVar14 + 1;
+      pbVar16 = pbVar16 + 0x30;
+      boneId = boneId + 1;
+    } while (boneId < (int)uVar8);
   }
   s_ragdollUpdateLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_ragdollUpdateLock);
@@ -4317,36 +4326,36 @@ LAB_14198aeaa:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Ragdoll_DestroyPhysics(Ragdoll *param_1)
+void __cdecl Ragdoll_DestroyPhysics(Ragdoll *ragdoll)
 
 {
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
+  uint bodyIdx;
+  int iVar1;
   uint uVar2;
-  int iVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  hknpBodyId hVar3;
   undefined4 extraout_var;
-  int iVar6;
+  int iVar4;
   undefined1 local_res8 [8];
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x7bd,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1->state).physicsInstanceId == 0xffffffff) {
+  if ((ragdoll->state).physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x7be,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.physicsInstanceId != 0xFFFFFFFF)","%s");
   }
-  iVar3 = param_1->localClientNum * 3;
-  PVar1 = iVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  iVar1 = ragdoll->localClientNum * 3;
+  worldId = iVar1 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
   Ragdoll_Update_UpgradeReadLockToWriteLock();
-  uVar4 = Physics_GetNumRigidBodys(PVar1,(param_1->state).physicsInstanceId);
-  iVar6 = 0;
-  if (0 < (int)uVar4) {
+  uVar2 = Physics_GetNumRigidBodys(worldId,(ragdoll->state).physicsInstanceId);
+  iVar4 = 0;
+  if (0 < (int)uVar2) {
     do {
-      uVar2 = (param_1->state).physicsInstanceId;
+      bodyIdx = (ragdoll->state).physicsInstanceId;
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -4354,7 +4363,7 @@ void __cdecl Ragdoll_DestroyPhysics(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -4362,14 +4371,14 @@ void __cdecl Ragdoll_DestroyPhysics(Ragdoll *param_1)
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (uVar2 == 0xffffffff) {
+      if (bodyIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (iVar3 + 1U < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (iVar1 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -4378,7 +4387,7 @@ void __cdecl Ragdoll_DestroyPhysics(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -4387,15 +4396,15 @@ void __cdecl Ragdoll_DestroyPhysics(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,PVar1,uVar2);
+      hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,bodyIdx);
       PhysicsSVFX_UnregisterBody
-                (PVar1,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),
-                 param_1->localClientNum);
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < (int)uVar4);
+                (worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),
+                 ragdoll->localClientNum);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (int)uVar2);
   }
-  Physics_DestroyInstance(PVar1,(param_1->state).physicsInstanceId,true);
-  (param_1->state).physicsInstanceId = 0xffffffff;
+  Physics_DestroyInstance(worldId,(ragdoll->state).physicsInstanceId,true);
+  (ragdoll->state).physicsInstanceId = 0xffffffff;
   s_ragdollUpdateLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_ragdollUpdateLock);
   Sys_CheckReleaseLock(&s_ragdollUpdateLock);
@@ -4446,141 +4455,141 @@ void __cdecl Ragdoll_DestroyPhysics(Ragdoll *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-Ragdoll_EnterRunning(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivityState param_3)
+Ragdoll_EnterRunning(Ragdoll *ragdoll,RagdollActivityState prevState,RagdollActivityState curState)
 
 {
-  RagdollPoseController *pRVar1;
-  bool bVar2;
-  int iVar3;
-  cg_t *pcVar4;
-  BoneOrientation *pBVar5;
-  DObj *pDVar6;
-  char *pcVar7;
-  bool bVar8;
+  RagdollPoseController *controller;
+  bool bVar1;
+  int iVar2;
+  cg_t *pcVar3;
+  BoneOrientation *pBVar4;
+  DObj *pDVar5;
+  char *fmt;
+  bool bVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   
-  bVar8 = false;
-  if (param_1 == (Ragdoll *)0x0) {
+  bVar6 = false;
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x7dc,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < param_2) {
+  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < prevState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x7dd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( prevState ) < (unsigned)( NUM_RAGDOLL_ACTIVITY_STATES )",
                        "prevState doesn\'t index NUM_RAGDOLL_ACTIVITY_STATES\n\t%i not in [0, %i)");
   }
-  if (param_3 != RAGDOLL_ACTIVITY_STATE_RUNNING) {
+  if (curState != RAGDOLL_ACTIVITY_STATE_RUNNING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x7de,
                        ASSERT_TYPE_ASSERT,"(curState == RAGDOLL_ACTIVITY_STATE_RUNNING)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffff00,"Ragdoll_EnterRunning");
-  iVar3 = Ragdoll_GetNumRagdolls(LOCAL_CLIENT_INVALID);
-  if (iVar3 < (ragdoll_max_simulating->current).integer) {
-    if (param_1 == (Ragdoll *)0x0) {
+  iVar2 = Ragdoll_GetNumRagdolls(LOCAL_CLIENT_INVALID);
+  if (iVar2 < (ragdoll_max_simulating->current).integer) {
+    if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x78,
                          ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
     }
-    fVar9 = Physics_GetFixedMemoryPoolUsage
-                      (param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
-    if (fVar9 <= (ragdoll_fixedMemoryThreshold->current).value) {
-      bVar2 = Ragdoll_IsWorldCollisionReady(param_1);
-      if (bVar2) {
-        pcVar4 = CG_GetLocalClientGlobals(param_1->localClientNum);
-        if (pcVar4 == (cg_t *)0x0) {
+    fVar7 = Physics_GetFixedMemoryPoolUsage
+                      (ragdoll->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
+    if (fVar7 <= (ragdoll_fixedMemoryThreshold->current).value) {
+      bVar1 = Ragdoll_IsWorldCollisionReady(ragdoll);
+      if (bVar1) {
+        pcVar3 = CG_GetLocalClientGlobals(ragdoll->localClientNum);
+        if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x803,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        if ((pcVar4->renderingThirdPerson == 0) || (pcVar4->playerTeleported != false)) {
-          fVar9 = (pcVar4->refdef).viewOffset.v[0];
-          fVar10 = (pcVar4->refdef).viewOffset.v[1];
-          fVar11 = (pcVar4->refdef).viewOffset.v[2];
+        if ((pcVar3->renderingThirdPerson == 0) || (pcVar3->playerTeleported != false)) {
+          fVar7 = (pcVar3->refdef).viewOffset.v[0];
+          fVar8 = (pcVar3->refdef).viewOffset.v[1];
+          fVar9 = (pcVar3->refdef).viewOffset.v[2];
         }
         else {
-          fVar9 = (pcVar4->lastFrameViewPos).v[0];
-          fVar10 = (pcVar4->lastFrameViewPos).v[1];
-          fVar11 = (pcVar4->lastFrameViewPos).v[2];
+          fVar7 = (pcVar3->lastFrameViewPos).v[0];
+          fVar8 = (pcVar3->lastFrameViewPos).v[1];
+          fVar9 = (pcVar3->lastFrameViewPos).v[2];
         }
         if ((ragdoll_poseController_use->current).enabled != false) {
-          bVar2 = Com_GameMode_SupportsFeature(ANIMATION_DRIVEN_RAGDOLL);
-          if (((bVar2) && (param_1->poseControllerEnabledAtCreate != false)) &&
-             (param_1->hitLocation == 0)) {
-            pBVar5 = Ragdoll_GetAnimPoseRootOrientation(param_1);
-            if (pBVar5 == (BoneOrientation *)0x0) {
+          bVar1 = Com_GameMode_SupportsFeature(ANIMATION_DRIVEN_RAGDOLL);
+          if (((bVar1) && (ragdoll->poseControllerEnabledAtCreate != false)) &&
+             (ragdoll->hitLocation == 0)) {
+            pBVar4 = Ragdoll_GetAnimPoseRootOrientation(ragdoll);
+            if (pBVar4 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp"
                                  ,0x818,ASSERT_TYPE_ASSERT,"(rootOrientation)","%s");
             }
-            fVar9 = (pBVar5->origin).v[0] - fVar9;
-            fVar10 = (pBVar5->origin).v[1] - fVar10;
-            fVar11 = (pBVar5->origin).v[2] - fVar11;
-            fVar9 = fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11;
-            fVar10 = (ragdoll_poseController_distance->current).value *
-                     (ragdoll_poseController_distance->current).value;
-            bVar8 = fVar9 < fVar10;
-            pDVar6 = Ragdoll_BodyDObj(param_1);
-            if (pDVar6 == (DObj *)0x0) {
+            fVar7 = (pBVar4->origin).v[0] - fVar7;
+            fVar8 = (pBVar4->origin).v[1] - fVar8;
+            fVar9 = (pBVar4->origin).v[2] - fVar9;
+            fVar7 = fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9;
+            fVar8 = (ragdoll_poseController_distance->current).value *
+                    (ragdoll_poseController_distance->current).value;
+            bVar6 = fVar7 < fVar8;
+            pDVar5 = Ragdoll_BodyDObj(ragdoll);
+            if (pDVar5 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp"
                                  ,0x827,ASSERT_TYPE_ASSERT,"(obj)","%s");
             }
-            if (fVar9 < fVar10) {
-              bVar2 = XAnimNotetrackExistsInTree(pDVar6->tree,scr_const.stop_ragdoll_anim);
-              if (!bVar2) {
-                bVar8 = false;
+            if (fVar7 < fVar8) {
+              bVar1 = XAnimNotetrackExistsInTree(pDVar5->tree,scr_const.stop_ragdoll_anim);
+              if (!bVar1) {
+                bVar6 = false;
               }
             }
           }
         }
-        Ragdoll_CreatePhysics(param_1,false);
-        if ((param_1->state).physicsInstanceId == 0xffffffff) {
+        Ragdoll_CreatePhysics(ragdoll,false);
+        if ((ragdoll->state).physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x831,ASSERT_TYPE_ASSERT,
                              "(ragdoll->state.physicsInstanceId != 0xFFFFFFFF)","%s");
         }
-        Ragdoll_ApplyInitialVelocities(param_1);
-        if (bVar8) {
-          pRVar1 = &(param_1->state).poseController;
-          RagdollPoseController_InitializeBoneStates(pRVar1,param_1);
-          RagdollPoseController_SetWeight(pRVar1,1.0);
-          RagdollPoseController_SetRootControlWeight(pRVar1,1.0);
-          Ragdoll_RequestNextAnimationPose(param_1);
+        Ragdoll_ApplyInitialVelocities(ragdoll);
+        if (bVar6) {
+          controller = &(ragdoll->state).poseController;
+          RagdollPoseController_InitializeBoneStates(controller,ragdoll);
+          RagdollPoseController_SetWeight(controller,1.0);
+          RagdollPoseController_SetRootControlWeight(controller,1.0);
+          Ragdoll_RequestNextAnimationPose(ragdoll);
         }
         else {
-          RagdollPoseController_Reset(&(param_1->state).poseController);
+          RagdollPoseController_Reset(&(ragdoll->state).poseController);
         }
         if (s_callbackEnterRunning != (_func___cdecl_void_LocalClientNum_t_int_int *)0x0) {
-          iVar3 = Ragdoll_GetRagdollHandle(param_1);
+          iVar2 = Ragdoll_GetRagdollHandle(ragdoll);
           Ragdoll_Update_UpgradeReadLockToWriteLock();
-          (*s_callbackEnterRunning)(param_1->localClientNum,param_1->entityNum,iVar3);
+          (*s_callbackEnterRunning)(ragdoll->localClientNum,ragdoll->entityNum,iVar2);
           Ragdoll_Update_DowngradeWriteLockToReadLock();
         }
-        bVar8 = true;
+        bVar6 = true;
         goto LAB_141987cf9;
       }
-      pcVar7 = "Ragdoll_EnterRunning: world collision is not ready for ragdoll\n";
+      fmt = "Ragdoll_EnterRunning: world collision is not ready for ragdoll\n";
     }
     else {
-      pcVar7 = "Ragdoll_EnterRunning: memory usage too high to create ragdoll\n";
+      fmt = "Ragdoll_EnterRunning: memory usage too high to create ragdoll\n";
     }
   }
   else {
-    pcVar7 = "Ragdoll_EnterRunning: too many bodies\n";
+    fmt = "Ragdoll_EnterRunning: too many bodies\n";
   }
-  Com_PrintWarning(0x14,pcVar7);
-  Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_DEAD);
-  bVar8 = false;
+  Com_PrintWarning(0x14,fmt);
+  Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_DEAD);
+  bVar6 = false;
 LAB_141987cf9:
   Sys_ProfEndNamedEvent();
-  return bVar8;
+  return bVar6;
 }
 
 
@@ -4591,22 +4600,22 @@ LAB_141987cf9:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Ragdoll_ExitRunning(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivityState param_3)
+Ragdoll_ExitRunning(Ragdoll *ragdoll,RagdollActivityState prevState,RagdollActivityState curState)
 
 {
   int iVar1;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x855,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (param_2 != RAGDOLL_ACTIVITY_STATE_RUNNING) {
+  if (prevState != RAGDOLL_ACTIVITY_STATE_RUNNING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x856,
                        ASSERT_TYPE_ASSERT,"(prevState == RAGDOLL_ACTIVITY_STATE_RUNNING)","%s");
   }
-  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < param_3) {
+  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < curState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x857,
                        ASSERT_TYPE_ASSERT,
@@ -4614,17 +4623,17 @@ Ragdoll_ExitRunning(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivit
                        "curState doesn\'t index NUM_RAGDOLL_ACTIVITY_STATES\n\t%i not in [0, %i)");
   }
   if (s_callbackExitRunning != (_func___cdecl_void_LocalClientNum_t_int_int *)0x0) {
-    iVar1 = Ragdoll_GetRagdollHandle(param_1);
+    iVar1 = Ragdoll_GetRagdollHandle(ragdoll);
     Ragdoll_Update_UpgradeReadLockToWriteLock();
-    (*s_callbackExitRunning)(param_1->localClientNum,param_1->entityNum,iVar1);
+    (*s_callbackExitRunning)(ragdoll->localClientNum,ragdoll->entityNum,iVar1);
     s_ragdollUpdateLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&s_ragdollUpdateLock);
     Sys_CheckReleaseLock(&s_ragdollUpdateLock);
     Sys_CheckAcquireLock(&s_ragdollUpdateLock);
     AcquireSRWLockShared((PSRWLOCK)&s_ragdollUpdateLock);
   }
-  if ((param_1->state).physicsInstanceId != 0xffffffff) {
-    Ragdoll_DestroyPhysics(param_1);
+  if ((ragdoll->state).physicsInstanceId != 0xffffffff) {
+    Ragdoll_DestroyPhysics(ragdoll);
   }
   return true;
 }
@@ -4664,49 +4673,49 @@ Ragdoll_ExitRunning(Ragdoll *param_1,RagdollActivityState param_2,RagdollActivit
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
+bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *ragdoll)
 
 {
-  Physics_WorldId PVar1;
-  uint uVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  hknpBodyId hVar5;
-  BoneOrientation *pBVar6;
+  Physics_WorldId worldId;
+  uint bodyIdx;
+  int iVar1;
+  dvar_t *pdVar2;
+  hknpBodyId hVar3;
+  BoneOrientation *pBVar4;
   undefined4 extraout_var;
-  int iVar7;
-  longlong lVar8;
-  undefined1 *puVar9;
+  int iVar5;
+  longlong lVar6;
+  undefined1 *puVar7;
   undefined1 local_res10 [8];
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x871,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  pBVar6 = Ragdoll_GetLatestPhysicsPoseBoneOrientationsForWrite(param_1);
-  if (pBVar6 == (BoneOrientation *)0x0) {
+  pBVar4 = Ragdoll_GetLatestPhysicsPoseBoneOrientationsForWrite(ragdoll);
+  if (pBVar4 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x875,
                        ASSERT_TYPE_ASSERT,"(boneOrientations)","%s");
   }
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  uVar2 = (param_1->state).physicsInstanceId;
-  iVar3 = param_1->localClientNum * 3;
-  PVar1 = iVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  if (uVar2 == 0xffffffff) {
+  bodyIdx = (ragdoll->state).physicsInstanceId;
+  iVar1 = ragdoll->localClientNum * 3;
+  worldId = iVar1 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  if (bodyIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x87c,
                        ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  lVar8 = (longlong)(param_1->state).numBones;
-  iVar7 = 0;
-  if (0 < lVar8) {
-    puVar9 = (undefined1 *)((longlong)&pBVar6->origin + 8);
+  lVar6 = (longlong)(ragdoll->state).numBones;
+  iVar5 = 0;
+  if (0 < lVar6) {
+    puVar7 = (undefined1 *)((longlong)&pBVar4->origin + 8);
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -4715,7 +4724,7 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -4723,14 +4732,14 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (uVar2 == 0xffffffff) {
+      if (bodyIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (iVar3 + 1U < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (iVar1 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -4739,7 +4748,7 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -4748,16 +4757,16 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,PVar1,uVar2);
-      if ((*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex) & 0xffffff) == 0xffffff) {
+      hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,worldId,bodyIdx);
+      if ((*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex) & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x887
                            ,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
       }
       Physics_GetRigidBodyTransform
-                (PVar1,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),
-                 (vec3_t *)(puVar9 + -8),(vec4_t *)(puVar9 + 4));
-      pdVar4 = DCONST_DVARBOOL_ragdoll_debugRagdollMoverOffset;
+                (worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),
+                 (vec3_t *)(puVar7 + -8),(vec4_t *)(puVar7 + 4));
+      pdVar2 = DCONST_DVARBOOL_ragdoll_debugRagdollMoverOffset;
       if (DCONST_DVARBOOL_ragdoll_debugRagdollMoverOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4765,8 +4774,8 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_ragdoll_debugRagdollMoverOffset);
-      if (((pdVar4->current).enabled != false) && (iVar7 == 0)) {
-        if ((uint)cg_t::ms_allocatedCount <= param_1->localClientNum) {
+      if (((pdVar2->current).enabled != false) && (iVar5 == 0)) {
+        if ((uint)cg_t::ms_allocatedCount <= ragdoll->localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                              ASSERT_TYPE_ASSERT,
@@ -4774,7 +4783,7 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
                              "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                             );
         }
-        if (cg_t::ms_cgArray[(int)param_1->localClientNum] == (cg_t *)0x0) {
+        if (cg_t::ms_cgArray[(int)ragdoll->localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                              ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -4793,12 +4802,12 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
                    "[%d] RAGDOLL PHYSICS SNAPSHOT: Ragdoll %d Ragdoll Root Bone [%6.2f %6.2f %6.2f] \n"
                   );
       }
-      iVar7 = iVar7 + 1;
-      puVar9 = puVar9 + 0x1c;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      iVar5 = iVar5 + 1;
+      puVar7 = puVar7 + 0x1c;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
   }
-  Ragdoll_SetNextPhysicsPoseValid(param_1);
+  Ragdoll_SetNextPhysicsPoseValid(ragdoll);
   return true;
 }
 
@@ -4811,42 +4820,42 @@ bool __cdecl Ragdoll_SnapshotPhysicsBoneTransforms(Ragdoll *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateLoosenedConstraintsForAnimationPose(Ragdoll *param_1)
+void __cdecl Ragdoll_UpdateLoosenedConstraintsForAnimationPose(Ragdoll *ragdoll)
 
 {
   bool *pbVar1;
-  Physics_WorldId PVar2;
-  uint uVar3;
-  int iVar4;
-  byte bVar5;
-  uint uVar6;
-  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar7;
+  Physics_WorldId worldId;
+  uint instanceId;
+  int iVar2;
+  byte bVar3;
+  uint uVar4;
+  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar5;
   undefined4 extraout_var;
-  bool *pbVar8;
-  uchar *puVar9;
-  uint uVar10;
+  bool *pbVar6;
+  uchar *puVar7;
+  uint uVar8;
   undefined1 local_res10 [8];
   BoneOrientation *local_res18;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x8a2,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  uVar3 = (param_1->state).physicsInstanceId;
-  iVar4 = param_1->localClientNum * 3;
-  PVar2 = iVar4 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  if (uVar3 == 0xffffffff) {
+  instanceId = (ragdoll->state).physicsInstanceId;
+  iVar2 = ragdoll->localClientNum * 3;
+  worldId = iVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x8a6,
                        ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  uVar6 = Physics_GetNumConstraints(PVar2,uVar3);
-  local_res18 = Ragdoll_GetAnimPoseBoneOrientations(param_1);
-  uVar10 = 0;
-  if (uVar6 != 0) {
-    pbVar8 = &(param_1->state).constraintTightening[0].twistChanged;
-    puVar9 = (param_1->state).constraintBodyIndices[0] + 1;
+  uVar4 = Physics_GetNumConstraints(worldId,instanceId);
+  local_res18 = Ragdoll_GetAnimPoseBoneOrientations(ragdoll);
+  uVar8 = 0;
+  if (uVar4 != 0) {
+    pbVar6 = &(ragdoll->state).constraintTightening[0].twistChanged;
+    puVar7 = (ragdoll->state).constraintBodyIndices[0] + 1;
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -4855,7 +4864,7 @@ void __cdecl Ragdoll_UpdateLoosenedConstraintsForAnimationPose(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Constraint ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar2) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8a,ASSERT_TYPE_ASSERT,
@@ -4863,14 +4872,14 @@ void __cdecl Ragdoll_UpdateLoosenedConstraintsForAnimationPose(Ragdoll *param_1)
                            ,"%s\n\tPhysics: Trying to Get Constraint ID with invalid world index %i"
                           );
       }
-      if (uVar3 == 0xffffffff) {
+      if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Constraint ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 1U < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (iVar2 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8c,ASSERT_TYPE_ASSERT,
@@ -4879,7 +4888,7 @@ void __cdecl Ragdoll_UpdateLoosenedConstraintsForAnimationPose(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Constraint ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar2 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8d,ASSERT_TYPE_ASSERT,
@@ -4888,32 +4897,32 @@ void __cdecl Ragdoll_UpdateLoosenedConstraintsForAnimationPose(Ragdoll *param_1)
                            "%s\n\tPhysics: Trying to Get Constraint ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar7 = HavokPhysics_GetConstraintID((Physics_WorldId)local_res10,PVar2,uVar3);
-      if (*(uint *)CONCAT44(extraout_var,hVar7.m_value) == 0x7fffffff) {
+      hVar5 = HavokPhysics_GetConstraintID((Physics_WorldId)local_res10,worldId,instanceId);
+      if (*(uint *)CONCAT44(extraout_var,hVar5.m_value) == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x8b0
                            ,ASSERT_TYPE_ASSERT,
                            "(Physics_IsConstraintIdValid( physicsConstraintId ))","%s");
       }
       Physics_UpdateLoosenedConstraint
-                (PVar2,*(uint *)CONCAT44(extraout_var,hVar7.m_value),
-                 (vec4_t *)(&local_res18[(*(uchar (*) [2])(puVar9 + -1))[0]].origin + 1),
-                 &local_res18[(*(uchar (*) [2])(puVar9 + -1))[0]].origin,
-                 (vec4_t *)(&local_res18[*puVar9].origin + 1),&local_res18[*puVar9].origin,
-                 (PhysicsConstraintLooseningResult *)(pbVar8 + -2));
-      if ((((((PhysicsConstraintLooseningResult *)(pbVar8 + -2))->coneChanged == false) &&
-           (pbVar8[-1] == false)) && (*pbVar8 == false)) && (pbVar8[1] == false)) {
-        bVar5 = 0;
+                (worldId,*(uint *)CONCAT44(extraout_var,hVar5.m_value),
+                 (vec4_t *)(&local_res18[(*(uchar (*) [2])(puVar7 + -1))[0]].origin + 1),
+                 &local_res18[(*(uchar (*) [2])(puVar7 + -1))[0]].origin,
+                 (vec4_t *)(&local_res18[*puVar7].origin + 1),&local_res18[*puVar7].origin,
+                 (PhysicsConstraintLooseningResult *)(pbVar6 + -2));
+      if ((((((PhysicsConstraintLooseningResult *)(pbVar6 + -2))->coneChanged == false) &&
+           (pbVar6[-1] == false)) && (*pbVar6 == false)) && (pbVar6[1] == false)) {
+        bVar3 = 0;
       }
       else {
-        bVar5 = 1;
+        bVar3 = 1;
       }
-      pbVar1 = &(param_1->state).needsTightening;
-      *pbVar1 = (bool)(*pbVar1 | bVar5);
-      uVar10 = uVar10 + 1;
-      pbVar8 = pbVar8 + 0x2c;
-      puVar9 = puVar9 + 2;
-    } while (uVar10 < uVar6);
+      pbVar1 = &(ragdoll->state).needsTightening;
+      *pbVar1 = (bool)(*pbVar1 | bVar3);
+      uVar8 = uVar8 + 1;
+      pbVar6 = pbVar6 + 0x2c;
+      puVar7 = puVar7 + 2;
+    } while (uVar8 < uVar4);
   }
   return;
 }
@@ -4927,41 +4936,41 @@ void __cdecl Ragdoll_UpdateLoosenedConstraintsForAnimationPose(Ragdoll *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Ragdoll_TightenConstraints(Ragdoll *param_1,float param_2)
+void __cdecl Ragdoll_TightenConstraints(Ragdoll *ragdoll,float tightenAmount)
 
 {
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
+  uint instanceId;
+  int iVar1;
   uint uVar2;
-  int iVar3;
-  uint uVar4;
-  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar5;
+  hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> hVar3;
   undefined4 extraout_var;
-  uint uVar6;
-  PhysicsConstraintLooseningResult *pPVar7;
-  float fVar8;
-  float fVar9;
+  uint uVar4;
+  PhysicsConstraintLooseningResult *values;
+  float fVar5;
+  float proportion;
   undefined1 local_res10 [8];
   
-  if ((param_1->state).needsTightening == false) {
+  if ((ragdoll->state).needsTightening == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x8c3,
                        ASSERT_TYPE_ASSERT,"(ragdoll->state.needsTightening)","%s");
   }
-  uVar2 = (param_1->state).physicsInstanceId;
-  iVar3 = param_1->localClientNum * 3;
-  PVar1 = iVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  if (uVar2 == 0xffffffff) {
+  instanceId = (ragdoll->state).physicsInstanceId;
+  iVar1 = ragdoll->localClientNum * 3;
+  worldId = iVar1 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x8ca,
                        ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  uVar4 = Physics_GetNumConstraints(PVar1,uVar2);
-  fVar8 = 1.0;
-  uVar6 = 0;
-  if (uVar4 != 0) {
-    pPVar7 = (param_1->state).constraintTightening;
-    fVar9 = 1.0 - param_2;
-    fVar8 = 1.0;
+  uVar2 = Physics_GetNumConstraints(worldId,instanceId);
+  fVar5 = 1.0;
+  uVar4 = 0;
+  if (uVar2 != 0) {
+    values = (ragdoll->state).constraintTightening;
+    proportion = 1.0 - tightenAmount;
+    fVar5 = 1.0;
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -4970,7 +4979,7 @@ void __cdecl Ragdoll_TightenConstraints(Ragdoll *param_1,float param_2)
                            "%s\n\tPhysics: Trying to Get Constraint ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8a,ASSERT_TYPE_ASSERT,
@@ -4978,14 +4987,14 @@ void __cdecl Ragdoll_TightenConstraints(Ragdoll *param_1,float param_2)
                            ,"%s\n\tPhysics: Trying to Get Constraint ID with invalid world index %i"
                           );
       }
-      if (uVar2 == 0xffffffff) {
+      if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Constraint ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (iVar3 + 1U < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (iVar1 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8c,ASSERT_TYPE_ASSERT,
@@ -4994,7 +5003,7 @@ void __cdecl Ragdoll_TightenConstraints(Ragdoll *param_1,float param_2)
                            "%s\n\tPhysics: Trying to Get Constraint ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x8d,ASSERT_TYPE_ASSERT,
@@ -5003,20 +5012,21 @@ void __cdecl Ragdoll_TightenConstraints(Ragdoll *param_1,float param_2)
                            "%s\n\tPhysics: Trying to Get Constraint ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar5 = HavokPhysics_GetConstraintID((Physics_WorldId)local_res10,PVar1,uVar2);
-      if (*(uint *)CONCAT44(extraout_var,hVar5.m_value) == 0x7fffffff) {
+      hVar3 = HavokPhysics_GetConstraintID((Physics_WorldId)local_res10,worldId,instanceId);
+      if (*(uint *)CONCAT44(extraout_var,hVar3.m_value) == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x8d4
                            ,ASSERT_TYPE_ASSERT,
                            "(Physics_IsConstraintIdValid( physicsConstraintId ))","%s");
       }
-      Physics_TightenConstraint(PVar1,*(uint *)CONCAT44(extraout_var,hVar5.m_value),pPVar7,fVar9);
-      uVar6 = uVar6 + 1;
-      pPVar7 = pPVar7 + 1;
-    } while (uVar6 < uVar4);
+      Physics_TightenConstraint
+                (worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_value),values,proportion);
+      uVar4 = uVar4 + 1;
+      values = values + 1;
+    } while (uVar4 < uVar2);
   }
-  if (fVar8 <= param_2) {
-    (param_1->state).needsTightening = false;
+  if (fVar5 <= tightenAmount) {
+    (ragdoll->state).needsTightening = false;
   }
   return;
 }
@@ -5042,35 +5052,35 @@ void __cdecl Ragdoll_TightenConstraints(Ragdoll *param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateAnimationRoot(Ragdoll *param_1)
+void __cdecl Ragdoll_UpdateAnimationRoot(Ragdoll *ragdoll)
 
 {
-  vec3_t *pvVar1;
-  vec4_t *pvVar2;
-  DObj *pDVar3;
+  vec3_t *inoutTrans1;
+  vec4_t *inoutQuat1;
+  DObj *obj;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   vec4_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  pDVar3 = Ragdoll_BodyDObj(param_1);
-  if (pDVar3 == (DObj *)0x0) {
+  obj = Ragdoll_BodyDObj(ragdoll);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x8e7,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
-  XAnimCalcAbsDelta(pDVar3,0,XANIM_SUBTREE_DEFAULT,0,&local_28,&local_38);
-  pvVar1 = &(param_1->state).animationRootTranslation;
-  pvVar2 = &(param_1->state).animationRootRotation;
-  *(undefined8 *)pvVar2 = local_28._0_8_;
-  *(undefined8 *)((longlong)&(param_1->state).animationRootRotation + 8) = local_28._8_8_;
-  pvVar1->v[0] = local_38.v[0];
-  (param_1->state).animationRootTranslation.v[2] = local_38.v[2];
-  (param_1->state).animationRootTranslation.v[1] = local_38.v[1];
+  XAnimCalcAbsDelta(obj,0,XANIM_SUBTREE_DEFAULT,0,&local_28,&local_38);
+  inoutTrans1 = &(ragdoll->state).animationRootTranslation;
+  inoutQuat1 = &(ragdoll->state).animationRootRotation;
+  *(undefined8 *)inoutQuat1 = local_28._0_8_;
+  *(undefined8 *)((longlong)&(ragdoll->state).animationRootRotation + 8) = local_28._8_8_;
+  inoutTrans1->v[0] = local_38.v[0];
+  (ragdoll->state).animationRootTranslation.v[2] = local_38.v[2];
+  (ragdoll->state).animationRootTranslation.v[1] = local_38.v[1];
   QuatTrans_MultiplyEquals
-            (pvVar2,pvVar1,&(param_1->state).initialAnimationRootRotation,
-             &(param_1->state).initialAnimationRootTranslation);
+            (inoutQuat1,inoutTrans1,&(ragdoll->state).initialAnimationRootRotation,
+             &(ragdoll->state).initialAnimationRootTranslation);
   return;
 }
 
@@ -5087,7 +5097,7 @@ void __cdecl Ragdoll_UpdateAnimationRoot(Ragdoll *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateRunning(Ragdoll *param_1,float param_2,int param_3)
+void __cdecl Ragdoll_UpdateRunning(Ragdoll *ragdoll,float timeStep,int gameFrameTimeMs)
 
 {
   bool *pbVar1;
@@ -5102,54 +5112,54 @@ void __cdecl Ragdoll_UpdateRunning(Ragdoll *param_1,float param_2,int param_3)
   int iVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
+  float min;
   
-  if (param_1 != (Ragdoll *)0x0) {
+  if (ragdoll != (Ragdoll *)0x0) {
     Profile_Begin(0x21b);
-    bVar4 = Ragdoll_IsWorldCollisionReady(param_1);
+    bVar4 = Ragdoll_IsWorldCollisionReady(ragdoll);
     if (bVar4) {
       iVar10 = 0;
       if (s_callbackUpdateRunning != (_func___cdecl_void_LocalClientNum_t_int_int *)0x0) {
-        iVar5 = Ragdoll_GetRagdollHandle(param_1);
+        iVar5 = Ragdoll_GetRagdollHandle(ragdoll);
         Ragdoll_Update_UpgradeReadLockToWriteLock();
-        (*s_callbackUpdateRunning)(param_1->localClientNum,param_1->entityNum,iVar5);
+        (*s_callbackUpdateRunning)(ragdoll->localClientNum,ragdoll->entityNum,iVar5);
         s_ragdollUpdateLock.writeThreadId = 0;
         ReleaseSRWLockExclusive((PSRWLOCK)&s_ragdollUpdateLock);
         Sys_CheckReleaseLock(&s_ragdollUpdateLock);
         Sys_CheckAcquireLock(&s_ragdollUpdateLock);
         AcquireSRWLockShared((PSRWLOCK)&s_ragdollUpdateLock);
       }
-      RagdollPoseController_Update(&(param_1->state).poseController,param_1,param_2);
-      iVar5 = Ragdoll_GetRagdollHandle(param_1);
+      RagdollPoseController_Update(&(ragdoll->state).poseController,ragdoll,timeStep);
+      iVar5 = Ragdoll_GetRagdollHandle(ragdoll);
       bVar4 = Ragdoll_RequiresAnimationPose(iVar5);
-      if ((bVar4) && (pDVar6 = Ragdoll_CalcPose(param_1), pDVar6 == (DObjAnimMat *)0x0)) {
-        Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_DEAD);
+      if ((bVar4) && (pDVar6 = Ragdoll_CalcPose(ragdoll), pDVar6 == (DObjAnimMat *)0x0)) {
+        Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_DEAD);
       }
       else {
-        bVar4 = RagdollPoseController_IsActive(&(param_1->state).poseController);
+        bVar4 = RagdollPoseController_IsActive(&(ragdoll->state).poseController);
         fVar11 = 1.0;
-        fVar13 = 0.0;
+        min = 0.0;
         if (bVar4) {
-          Ragdoll_RequestNextAnimationPose(param_1);
-          iVar5 = Ragdoll_GetRagdollHandle(param_1);
+          Ragdoll_RequestNextAnimationPose(ragdoll);
+          iVar5 = Ragdoll_GetRagdollHandle(ragdoll);
           bVar4 = Ragdoll_RequiresAnimationPose(iVar5);
           if (bVar4) {
-            Ragdoll_UpdateAnimationRoot(param_1);
-            pBVar7 = Ragdoll_GetAnimPoseBoneOrientationsForWrite(param_1);
-            iVar5 = Ragdoll_GetNumBones(param_1);
+            Ragdoll_UpdateAnimationRoot(ragdoll);
+            pBVar7 = Ragdoll_GetAnimPoseBoneOrientationsForWrite(ragdoll);
+            iVar5 = Ragdoll_GetNumBones(ragdoll);
             lVar9 = (longlong)iVar5;
             if (0 < iVar5) {
               pfVar8 = (pBVar7->orientation).v + 2;
               do {
                 QuatTrans_MultiplyEquals
                           ((vec4_t *)(&pBVar7[iVar10].origin + 1),&pBVar7[iVar10].origin,
-                           &(param_1->state).animationRootRotation,
-                           &(param_1->state).animationRootTranslation);
+                           &(ragdoll->state).animationRootRotation,
+                           &(ragdoll->state).animationRootTranslation);
                 fVar2 = pfVar8[-2];
                 fVar3 = pfVar8[1];
                 fVar12 = SQRT(fVar2 * fVar2 + pfVar8[-1] * pfVar8[-1] + *pfVar8 * *pfVar8 +
                               fVar3 * fVar3);
-                if (fVar12 != fVar13) {
+                if (fVar12 != min) {
                   fVar12 = fVar11 / fVar12;
                   pfVar8[-2] = fVar2 * fVar12;
                   pfVar8[-1] = fVar12 * pfVar8[-1];
@@ -5162,36 +5172,36 @@ void __cdecl Ragdoll_UpdateRunning(Ragdoll *param_1,float param_2,int param_3)
               } while (lVar9 != 0);
             }
             if ((ragdoll_loosenConstraintsDuringAnimation->current).enabled != false) {
-              Ragdoll_UpdateLoosenedConstraintsForAnimationPose(param_1);
-              (param_1->state).tighteningStartMsec = (param_1->state).msec + 1;
-              pbVar1 = &(param_1->state).needsTightening;
+              Ragdoll_UpdateLoosenedConstraintsForAnimationPose(ragdoll);
+              (ragdoll->state).tighteningStartMsec = (ragdoll->state).msec + 1;
+              pbVar1 = &(ragdoll->state).needsTightening;
               *pbVar1 = (bool)(*pbVar1 &
                               (ragdoll_tightenConstraintsAfterAnimation->current).color[0]);
             }
             Ragdoll_Update_UpgradeReadLockToWriteLock();
-            pBVar7 = Ragdoll_GetAnimPoseBoneOrientations(param_1);
+            pBVar7 = Ragdoll_GetAnimPoseBoneOrientations(ragdoll);
             RagdollPoseController_DriveToPose
-                      (&(param_1->state).poseController,param_1,pBVar7,param_2);
+                      (&(ragdoll->state).poseController,ragdoll,pBVar7,timeStep);
             Ragdoll_Update_DowngradeWriteLockToReadLock();
           }
         }
-        Ragdoll_SnapshotPhysicsBoneTransforms(param_1);
-        Ragdoll_UpdatePenetrationState(param_1);
-        if ((param_1->state).needsTightening != false) {
-          iVar10 = (param_1->state).msec;
-          iVar5 = (param_1->state).tighteningStartMsec;
+        Ragdoll_SnapshotPhysicsBoneTransforms(ragdoll);
+        Ragdoll_UpdatePenetrationState(ragdoll);
+        if ((ragdoll->state).needsTightening != false) {
+          iVar10 = (ragdoll->state).msec;
+          iVar5 = (ragdoll->state).tighteningStartMsec;
           if (iVar5 < iVar10) {
             fVar11 = I_fclamp(((float)(iVar10 - iVar5) * 0.001) /
-                              (ragdoll_constraintTightenTime->current).value,fVar13,fVar11);
-            Ragdoll_TightenConstraints(param_1,fVar11);
+                              (ragdoll_constraintTightenTime->current).value,min,fVar11);
+            Ragdoll_TightenConstraints(ragdoll,fVar11);
           }
         }
       }
     }
     else {
-      Ragdoll_GetRagdollHandle(param_1);
+      Ragdoll_GetRagdollHandle(ragdoll);
       Com_Printf(0x14,"Ragdoll_UpdateRunning: world collision is not ready for ragdoll %i\n");
-      Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_DEAD);
+      Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_DEAD);
     }
     Profile_EndInternal((double *)0x0);
     return;
@@ -5209,76 +5219,76 @@ void __cdecl Ragdoll_UpdateRunning(Ragdoll *param_1,float param_2,int param_3)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateJustLoaded(Ragdoll *param_1,float param_2,int param_3)
+void __cdecl Ragdoll_UpdateJustLoaded(Ragdoll *ragdoll,float timeStep,int gameFrameTimeMs)
 
 {
-  uint uVar1;
-  bool bVar2;
-  int iVar3;
-  Physics_WorldId PVar4;
-  uint uVar5;
-  RagdollActivityState RVar6;
-  vec3_t *pvVar7;
-  uint uVar8;
+  uint instanceId;
+  bool bVar1;
+  int iVar2;
+  Physics_WorldId worldId;
+  uint bodyId;
+  RagdollActivityState RVar3;
+  vec3_t *linVel;
+  uint bodyIndex;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x95d,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
   Profile_Begin(0x21c);
-  RVar6 = (param_1->state).loadedState;
-  if (RVar6 == RAGDOLL_ACTIVITY_STATE_DEAD) {
+  RVar3 = (ragdoll->state).loadedState;
+  if (RVar3 == RAGDOLL_ACTIVITY_STATE_DEAD) {
 LAB_141988528:
-    RVar6 = RAGDOLL_ACTIVITY_STATE_DEAD;
+    RVar3 = RAGDOLL_ACTIVITY_STATE_DEAD;
   }
   else {
-    if (RVar6 - RAGDOLL_ACTIVITY_STATE_DOBJ_WAIT < 2) {
-      Ragdoll_SetNewState(param_1,RAGDOLL_ACTIVITY_STATE_DOBJ_WAIT);
+    if (RVar3 - RAGDOLL_ACTIVITY_STATE_DOBJ_WAIT < 2) {
+      Ragdoll_SetNewState(ragdoll,RAGDOLL_ACTIVITY_STATE_DOBJ_WAIT);
       Profile_EndInternal((double *)0x0);
       return;
     }
-    bVar2 = Ragdoll_ValidateBodyObj(param_1);
-    if (!bVar2) goto LAB_141988532;
-    RVar6 = (param_1->state).loadedState;
-    if (RVar6 != RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE) {
-      if (RVar6 != RAGDOLL_ACTIVITY_STATE_RUNNING) {
+    bVar1 = Ragdoll_ValidateBodyObj(ragdoll);
+    if (!bVar1) goto LAB_141988532;
+    RVar3 = (ragdoll->state).loadedState;
+    if (RVar3 != RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE) {
+      if (RVar3 != RAGDOLL_ACTIVITY_STATE_RUNNING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x9bf
                            ,ASSERT_TYPE_ASSERT,"","Bad ragdoll load - expected state is unknown %i")
         ;
       }
-      iVar3 = Ragdoll_GetNumRagdolls(LOCAL_CLIENT_INVALID);
-      if (iVar3 < (ragdoll_max_simulating->current).integer) {
-        PVar4 = Ragdoll_GetPhysicsWorldId(param_1);
-        (param_1->state).state = RAGDOLL_ACTIVITY_STATE_RUNNING;
-        Ragdoll_CreatePhysics(param_1,true);
+      iVar2 = Ragdoll_GetNumRagdolls(LOCAL_CLIENT_INVALID);
+      if (iVar2 < (ragdoll_max_simulating->current).integer) {
+        worldId = Ragdoll_GetPhysicsWorldId(ragdoll);
+        (ragdoll->state).state = RAGDOLL_ACTIVITY_STATE_RUNNING;
+        Ragdoll_CreatePhysics(ragdoll,true);
         Ragdoll_Update_UpgradeReadLockToWriteLock();
-        uVar1 = (param_1->state).physicsInstanceId;
-        if (uVar1 == 0xffffffff) {
+        instanceId = (ragdoll->state).physicsInstanceId;
+        if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0x9a7,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
         }
-        iVar3 = Ragdoll_GetNumBones(param_1);
-        uVar8 = 0;
-        if (0 < iVar3) {
-          pvVar7 = (param_1->state).loadedPhysicsLinVels;
+        iVar2 = Ragdoll_GetNumBones(ragdoll);
+        bodyIndex = 0;
+        if (0 < iVar2) {
+          linVel = (ragdoll->state).loadedPhysicsLinVels;
           do {
-            uVar5 = Physics_GetRigidBodyID(PVar4,uVar1,uVar8);
-            if ((uVar5 & 0xffffff) == 0xffffff) {
+            bodyId = Physics_GetRigidBodyID(worldId,instanceId,bodyIndex);
+            if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp"
                                  ,0x9af,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                                  "%s");
             }
-            Physics_SetRigidBodyLinAngVel(PVar4,uVar5,pvVar7,pvVar7 + 0x40);
-            uVar8 = uVar8 + 1;
-            pvVar7 = pvVar7 + 1;
-          } while ((int)uVar8 < iVar3);
+            Physics_SetRigidBodyLinAngVel(worldId,bodyId,linVel,linVel + 0x40);
+            bodyIndex = bodyIndex + 1;
+            linVel = linVel + 1;
+          } while ((int)bodyIndex < iVar2);
         }
         Ragdoll_Update_DowngradeWriteLockToReadLock();
-        Ragdoll_UpdatePenetrationState(param_1);
+        Ragdoll_UpdatePenetrationState(ragdoll);
         Profile_EndInternal((double *)0x0);
         return;
       }
@@ -5286,9 +5296,9 @@ LAB_141988528:
                       );
       goto LAB_141988528;
     }
-    RVar6 = RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE;
+    RVar3 = RAGDOLL_ACTIVITY_STATE_VELOCITY_CAPTURE;
   }
-  Ragdoll_SetNewState(param_1,RVar6);
+  Ragdoll_SetNewState(ragdoll,RVar3);
 LAB_141988532:
   Profile_EndInternal((double *)0x0);
   return;
@@ -5322,7 +5332,7 @@ LAB_141988532:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_Update(LocalClientNum_t param_1,float param_2,Ragdoll *param_3)
+void __cdecl Ragdoll_Update(LocalClientNum_t clientNum,float timeStep,Ragdoll *ragdoll)
 
 {
   int *piVar1;
@@ -5335,26 +5345,26 @@ void __cdecl Ragdoll_Update(LocalClientNum_t param_1,float param_2,Ragdoll *para
   undefined1 auVar7 [64];
   
   auVar7._4_60_ = in_register_00001244;
-  auVar7._0_4_ = param_2;
+  auVar7._0_4_ = timeStep;
   auVar7 = ZEXT1664(auVar7._0_16_);
-  if (param_3 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x9ec,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x9ed,
                        ASSERT_TYPE_ASSERT,
                        "(clientNum >= LOCAL_CLIENT_0 && clientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  bVar2 = Ragdoll_IsRegistered(param_1);
+  bVar2 = Ragdoll_IsRegistered(clientNum);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x9ee,
                        ASSERT_TYPE_ASSERT,"(Ragdoll_IsRegistered( clientNum ))","%s");
   }
-  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < (param_3->state).state) {
+  if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < (ragdoll->state).state) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0x9ef,
                        ASSERT_TYPE_ASSERT,
@@ -5363,30 +5373,30 @@ void __cdecl Ragdoll_Update(LocalClientNum_t param_1,float param_2,Ragdoll *para
                        "ragdoll->state.state doesn\'t index NUM_RAGDOLL_ACTIVITY_STATES\n\t%i not in [0, %i)"
                       );
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(clientNum);
   iVar6 = pcVar3->time - pcVar3->oldTime;
   if (iVar6 < 0) {
     iVar6 = 0;
   }
   if ((iVar6 != 0) ||
-     (((param_3->state).state == RAGDOLL_ACTIVITY_STATE_JUST_LOADED &&
-      ((param_3->state).loadedState == RAGDOLL_ACTIVITY_STATE_RUNNING)))) {
+     (((ragdoll->state).state == RAGDOLL_ACTIVITY_STATE_JUST_LOADED &&
+      ((ragdoll->state).loadedState == RAGDOLL_ACTIVITY_STATE_RUNNING)))) {
     Sys_CheckAcquireLock(&s_ragdollUpdateLock);
     AcquireSRWLockShared((PSRWLOCK)&s_ragdollUpdateLock);
-    RVar4 = (param_3->state).state;
+    RVar4 = (ragdoll->state).state;
     do {
       RVar5 = RVar4;
       if (s_ragdollStateEntries[(int)RVar4].updateFunc !=
           (_func___cdecl_void_Ragdoll_ptr_float_int *)0x0) {
-        (*s_ragdollStateEntries[(int)RVar4].updateFunc)(param_3,auVar7._0_4_,iVar6);
-        RVar5 = (param_3->state).state;
+        (*s_ragdollStateEntries[(int)RVar4].updateFunc)(ragdoll,auVar7._0_4_,iVar6);
+        RVar5 = (ragdoll->state).state;
       }
       bVar2 = RVar4 != RVar5;
       RVar4 = RVar5;
     } while (bVar2);
-    piVar1 = &(param_3->state).frames;
+    piVar1 = &(ragdoll->state).frames;
     *piVar1 = *piVar1 + 1;
-    piVar1 = &(param_3->state).msec;
+    piVar1 = &(ragdoll->state).msec;
     *piVar1 = *piVar1 + iVar6;
     ReleaseSRWLockShared((PSRWLOCK)&s_ragdollUpdateLock);
     Sys_CheckReleaseLock(&s_ragdollUpdateLock);
@@ -5425,7 +5435,7 @@ void __cdecl Ragdoll_Update(LocalClientNum_t param_1,float param_2,Ragdoll *para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_PreUpdate(LocalClientNum_t param_1)
+void __cdecl Ragdoll_PreUpdate(LocalClientNum_t clientNum)
 
 {
   int *piVar1;
@@ -5436,7 +5446,7 @@ void __cdecl Ragdoll_PreUpdate(LocalClientNum_t param_1)
   Bone *pBVar6;
   uchar *puVar7;
   longlong lVar8;
-  int iVar9;
+  int ragdollHandle;
   
   bVar2 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE);
   if (bVar2) {
@@ -5446,7 +5456,7 @@ void __cdecl Ragdoll_PreUpdate(LocalClientNum_t param_1)
                        "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE ))"
                        ,"%s");
   }
-  iVar9 = 1;
+  ragdollHandle = 1;
   bVar2 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -5462,15 +5472,15 @@ void __cdecl Ragdoll_PreUpdate(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(!Sys_ExistsWorkerCmdsOfType( WRKCMD_RAGDOLL_UPDATE ))",
                        "%s");
   }
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    bVar2 = Ragdoll_IsRegistered(param_1);
+  if (clientNum < LOCAL_CLIENT_COUNT) {
+    bVar2 = Ragdoll_IsRegistered(clientNum);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xa27,
                          ASSERT_TYPE_ASSERT,"(Ragdoll_IsRegistered( clientNum ))","%s");
     }
     if ((ragdoll_enable->current).enabled != false) {
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
+      pcVar4 = CG_GetLocalClientGlobals(clientNum);
       if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xa31
@@ -5478,32 +5488,32 @@ void __cdecl Ragdoll_PreUpdate(LocalClientNum_t param_1)
       }
       if (0 < pcVar4->frametime) {
         do {
-          if (iVar9 == 0) {
+          if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                                ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
           }
-          if (0x3f < iVar9 - 1U) {
+          if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                                "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
           }
-          pRVar5 = Ragdoll_GetRagdoll(iVar9);
+          pRVar5 = Ragdoll_GetRagdoll(ragdollHandle);
           if (pRVar5 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
                                ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
           }
           if (pRVar5->allocated != false) {
-            pRVar5 = Ragdoll_GetRagdoll(iVar9);
+            pRVar5 = Ragdoll_GetRagdoll(ragdollHandle);
             if (pRVar5 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp"
                                  ,0xa44,ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
             }
-            if (pRVar5->localClientNum == param_1) {
+            if (pRVar5->localClientNum == clientNum) {
               piVar1 = &(pRVar5->state).totalFrames;
               *piVar1 = *piVar1 + 1;
               iVar3 = Ragdoll_GetNumBones(pRVar5);
@@ -5527,8 +5537,8 @@ void __cdecl Ragdoll_PreUpdate(LocalClientNum_t param_1)
               (pRVar5->state).radiusForceAppliedThisFrame = false;
             }
           }
-          iVar9 = iVar9 + 1;
-        } while (iVar9 < 0x41);
+          ragdollHandle = ragdollHandle + 1;
+        } while (ragdollHandle < 0x41);
       }
     }
     return;
@@ -5547,61 +5557,61 @@ void __cdecl Ragdoll_PreUpdate(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl Ragdoll_IsAtRest(int param_1)
+bool __cdecl Ragdoll_IsAtRest(int ragdollHandle)
 
 {
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
+  Ragdoll *pRVar3;
   Ragdoll *pRVar4;
-  Ragdoll *pRVar5;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  pRVar4 = Ragdoll_GetRagdoll(param_1);
-  if (pRVar4 != (Ragdoll *)0x0) {
-    if (param_1 == 0) {
+  pRVar3 = Ragdoll_GetRagdoll(ragdollHandle);
+  if (pRVar3 != (Ragdoll *)0x0) {
+    if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                          ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
     }
-    if (0x3f < param_1 - 1U) {
+    if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                          ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                          "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
     }
-    pRVar5 = Ragdoll_GetRagdoll(param_1);
-    if (pRVar5 == (Ragdoll *)0x0) {
+    pRVar4 = Ragdoll_GetRagdoll(ragdollHandle);
+    if (pRVar4 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
                          ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
     }
-    if (pRVar5->allocated != false) {
-      uVar3 = (pRVar4->state).physicsInstanceId;
-      PVar1 = pRVar4->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-      if (uVar3 == 0xffffffff) {
+    if (pRVar4->allocated != false) {
+      uVar2 = (pRVar3->state).physicsInstanceId;
+      worldId = pRVar3->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+      if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xa65
                            ,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
       }
-      uVar2 = Physics_GetNumRigidBodys(PVar1,uVar3);
-      if (0x40 < (int)uVar2) {
+      uVar1 = Physics_GetNumRigidBodys(worldId,uVar2);
+      if (0x40 < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xa68
                            ,ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
       }
-      uVar3 = Physics_GetRigidBodyID(PVar1,uVar3,0);
-      if ((uVar3 & 0xffffff) == 0xffffff) {
+      uVar2 = Physics_GetRigidBodyID(worldId,uVar2,0);
+      if ((uVar2 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xa6b
                            ,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
       }
-      Physics_GetRigidBodyLinVel(PVar1,uVar3,&local_28);
+      Physics_GetRigidBodyLinVel(worldId,uVar2,&local_28);
       return (local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1] +
-             local_28.v[2] * local_28.v[2]) / (float)(int)uVar2 <= 0.3025;
+             local_28.v[2] * local_28.v[2]) / (float)(int)uVar1 <= 0.3025;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -5617,13 +5627,13 @@ bool __cdecl Ragdoll_IsAtRest(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateAll(LocalClientNum_t param_1,float param_2)
+void __cdecl Ragdoll_UpdateAll(LocalClientNum_t clientNum,float timeStep)
 
 {
   bool bVar1;
   Ragdoll *pRVar2;
-  int iVar3;
-  Ragdoll *pRVar4;
+  int ragdollHandle;
+  Ragdoll *ragdoll;
   
   bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE);
   if (bVar1) {
@@ -5633,7 +5643,7 @@ void __cdecl Ragdoll_UpdateAll(LocalClientNum_t param_1,float param_2)
                        "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE ))"
                        ,"%s");
   }
-  iVar3 = 1;
+  ragdollHandle = 1;
   bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5642,60 +5652,60 @@ void __cdecl Ragdoll_UpdateAll(LocalClientNum_t param_1,float param_2)
                        "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD ))",
                        "%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xa7d,
                        ASSERT_TYPE_ASSERT,
                        "(clientNum >= LOCAL_CLIENT_0 && clientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  bVar1 = Ragdoll_IsRegistered(param_1);
+  bVar1 = Ragdoll_IsRegistered(clientNum);
   if (bVar1) {
     Profile_Begin(0x218);
     if ((ragdoll_enable->current).enabled != false) {
-      pRVar4 = g_ragdollBodies;
+      ragdoll = g_ragdollBodies;
       do {
-        if (iVar3 == 0) {
+        if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                              ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
         }
-        if (0x3f < iVar3 - 1U) {
+        if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                              ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )"
                              ,"ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
         }
-        pRVar2 = Ragdoll_GetRagdoll(iVar3);
+        pRVar2 = Ragdoll_GetRagdoll(ragdollHandle);
         if (pRVar2 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
                              ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
         }
         if (pRVar2->allocated != false) {
-          if (iVar3 == 0) {
+          if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x13,
                                ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
           }
-          if (0x3f < iVar3 - 1U) {
+          if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x14,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                                "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
           }
-          if (pRVar4 == (Ragdoll *)0x0) {
+          if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                                0xa90,ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
           }
-          if (pRVar4->localClientNum == param_1) {
-            Ragdoll_Update(param_1,param_2,pRVar4);
+          if (ragdoll->localClientNum == clientNum) {
+            Ragdoll_Update(clientNum,timeStep,ragdoll);
           }
         }
-        iVar3 = iVar3 + 1;
-        pRVar4 = pRVar4 + 1;
-      } while (iVar3 < 0x41);
+        ragdollHandle = ragdollHandle + 1;
+        ragdoll = ragdoll + 1;
+      } while (ragdollHandle < 0x41);
     }
     Profile_EndInternal((double *)0x0);
     return;
@@ -5712,37 +5722,37 @@ void __cdecl Ragdoll_UpdateAll(LocalClientNum_t param_1,float param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_Update(float param_1,int param_2)
+void __cdecl Ragdoll_Update(float timeStep,int ragdollHandle)
 
 {
   bool bVar1;
-  Ragdoll *pRVar2;
+  Ragdoll *ragdoll;
   
   Profile_Begin(0x218);
   if ((ragdoll_enable->current).enabled != false) {
-    bVar1 = Ragdoll_IsAllocated(param_2);
+    bVar1 = Ragdoll_IsAllocated(ragdollHandle);
     if (bVar1) {
-      pRVar2 = Ragdoll_GetRagdoll(param_2);
-      if (pRVar2 == (Ragdoll *)0x0) {
+      ragdoll = Ragdoll_GetRagdoll(ragdollHandle);
+      if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xab1
                            ,ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
       }
-      if (LOCAL_CLIENT_1 < pRVar2->localClientNum) {
+      if (LOCAL_CLIENT_1 < ragdoll->localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xab3
                            ,ASSERT_TYPE_ASSERT,
                            "(ragdoll->localClientNum >= LOCAL_CLIENT_0 && ragdoll->localClientNum < LOCAL_CLIENT_COUNT)"
                            ,"%s");
       }
-      bVar1 = Ragdoll_IsRegistered(pRVar2->localClientNum);
+      bVar1 = Ragdoll_IsRegistered(ragdoll->localClientNum);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xab4
                            ,ASSERT_TYPE_ASSERT,"(Ragdoll_IsRegistered( ragdoll->localClientNum ))",
                            "%s");
       }
-      Ragdoll_Update(pRVar2->localClientNum,param_1,pRVar2);
+      Ragdoll_Update(ragdoll->localClientNum,timeStep,ragdoll);
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -5757,57 +5767,57 @@ void __cdecl Ragdoll_Update(float param_1,int param_2)
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Ragdoll_UpdateCmd(void *param_1)
+void __cdecl Ragdoll_UpdateCmd(void *cmdInfo)
 
 {
-  int iVar1;
-  bool bVar2;
-  Ragdoll *pRVar3;
-  float fVar4;
+  int ragdollHandle;
+  bool bVar1;
+  Ragdoll *ragdoll;
+  float timeStep;
   
-  bVar2 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE);
-  if (bVar2) {
+  bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xac2,
                        ASSERT_TYPE_ASSERT,
                        "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE ))"
                        ,"%s");
   }
-  bVar2 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD);
-  if (bVar2) {
+  bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xac3,
                        ASSERT_TYPE_ASSERT,
                        "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD ))",
                        "%s");
   }
-  iVar1 = *(int *)((longlong)param_1 + 8);
-  fVar4 = *(float *)((longlong)param_1 + 4);
+  ragdollHandle = *(int *)((longlong)cmdInfo + 8);
+  timeStep = *(float *)((longlong)cmdInfo + 4);
   Profile_Begin(0x218);
   if ((ragdoll_enable->current).enabled != false) {
-    bVar2 = Ragdoll_IsAllocated(iVar1);
-    if (bVar2) {
-      pRVar3 = Ragdoll_GetRagdoll(iVar1);
-      if (pRVar3 == (Ragdoll *)0x0) {
+    bVar1 = Ragdoll_IsAllocated(ragdollHandle);
+    if (bVar1) {
+      ragdoll = Ragdoll_GetRagdoll(ragdollHandle);
+      if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xab1
                            ,ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
       }
-      if (LOCAL_CLIENT_1 < pRVar3->localClientNum) {
+      if (LOCAL_CLIENT_1 < ragdoll->localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xab3
                            ,ASSERT_TYPE_ASSERT,
                            "(ragdoll->localClientNum >= LOCAL_CLIENT_0 && ragdoll->localClientNum < LOCAL_CLIENT_COUNT)"
                            ,"%s");
       }
-      bVar2 = Ragdoll_IsRegistered(pRVar3->localClientNum);
-      if (!bVar2) {
+      bVar1 = Ragdoll_IsRegistered(ragdoll->localClientNum);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xab4
                            ,ASSERT_TYPE_ASSERT,"(Ragdoll_IsRegistered( ragdoll->localClientNum ))",
                            "%s");
       }
-      Ragdoll_Update(pRVar3->localClientNum,fVar4,pRVar3);
+      Ragdoll_Update(ragdoll->localClientNum,timeStep,ragdoll);
     }
   }
   Profile_EndInternal((double *)0x0);
@@ -5824,13 +5834,13 @@ void __cdecl Ragdoll_UpdateCmd(void *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Ragdoll_AddUpdateWorkerCmds(LocalClientNum_t param_1,float param_2)
+void __cdecl Ragdoll_AddUpdateWorkerCmds(LocalClientNum_t clientNum,float timeStep)
 
 {
   bool bVar1;
   Ragdoll *pRVar2;
-  int iVar3;
-  Ragdoll *pRVar4;
+  int ragdollHandle;
+  Ragdoll *pRVar3;
   undefined1 auStackY_a8 [32];
   undefined1 local_68 [4];
   float local_64;
@@ -5838,65 +5848,65 @@ void __cdecl Ragdoll_AddUpdateWorkerCmds(LocalClientNum_t param_1,float param_2)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xacd,
                        ASSERT_TYPE_ASSERT,
                        "(clientNum >= LOCAL_CLIENT_0 && clientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  bVar1 = Ragdoll_IsRegistered(param_1);
+  bVar1 = Ragdoll_IsRegistered(clientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xace,
                        ASSERT_TYPE_ASSERT,"(Ragdoll_IsRegistered( clientNum ))","%s");
   }
   if ((ragdoll_enable->current).enabled != false) {
-    iVar3 = 1;
-    pRVar4 = g_ragdollBodies;
+    ragdollHandle = 1;
+    pRVar3 = g_ragdollBodies;
     do {
-      if (iVar3 == 0) {
+      if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                            ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
       }
-      if (0x3f < iVar3 - 1U) {
+      if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                            ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                            "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
       }
-      pRVar2 = Ragdoll_GetRagdoll(iVar3);
+      pRVar2 = Ragdoll_GetRagdoll(ragdollHandle);
       if (pRVar2 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
                            ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
       }
       if (pRVar2->allocated != false) {
-        if (iVar3 == 0) {
+        if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x13,
                              ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
         }
-        if (0x3f < iVar3 - 1U) {
+        if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x14,
                              ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )"
                              ,"ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
         }
-        if (pRVar4 == (Ragdoll *)0x0) {
+        if (pRVar3 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0xae1,ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
         }
-        if (pRVar4->localClientNum == param_1) {
-          local_64 = param_2;
-          local_60 = iVar3;
+        if (pRVar3->localClientNum == clientNum) {
+          local_64 = timeStep;
+          local_60 = ragdollHandle;
           Sys_AddWorkerCmd(WRKCMD_RAGDOLL_UPDATE,local_68);
         }
       }
-      iVar3 = iVar3 + 1;
-      pRVar4 = pRVar4 + 1;
-    } while (iVar3 < 0x41);
+      ragdollHandle = ragdollHandle + 1;
+      pRVar3 = pRVar3 + 1;
+    } while (ragdollHandle < 0x41);
   }
   return;
 }
@@ -5906,19 +5916,19 @@ void __cdecl Ragdoll_AddUpdateWorkerCmds(LocalClientNum_t param_1,float param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Ragdoll_SetNewState(Ragdoll *param_1,RagdollActivityState param_2)
+bool __cdecl Ragdoll_SetNewState(Ragdoll *ragdoll,RagdollActivityState state)
 
 {
   RagdollActivityState RVar1;
   bool bVar2;
   
-  if (param_1 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xaf5,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if (param_2 < NUM_RAGDOLL_ACTIVITY_STATES) {
-    RVar1 = (param_1->state).state;
+  if (state < NUM_RAGDOLL_ACTIVITY_STATES) {
+    RVar1 = (ragdoll->state).state;
     if (RAGDOLL_ACTIVITY_STATE_JUST_LOADED < RVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xafa,
@@ -5927,23 +5937,22 @@ bool __cdecl Ragdoll_SetNewState(Ragdoll *param_1,RagdollActivityState param_2)
                          "prevState doesn\'t index NUM_RAGDOLL_ACTIVITY_STATES\n\t%i not in [0, %i)"
                         );
     }
-    if (RVar1 == param_2) {
+    if (RVar1 == state) {
       bVar2 = true;
     }
     else {
       if ((s_ragdollStateEntries[(int)RVar1].exitFunc ==
            (_func___cdecl_bool_Ragdoll_ptr_RagdollActivityState_RagdollActivityState *)0x0) ||
-         (bVar2 = (*s_ragdollStateEntries[(int)RVar1].exitFunc)(param_1,RVar1,param_2), bVar2)) {
-        (param_1->state).state = param_2;
-        if ((s_ragdollStateEntries[(int)param_2].enterFunc ==
+         (bVar2 = (*s_ragdollStateEntries[(int)RVar1].exitFunc)(ragdoll,RVar1,state), bVar2)) {
+        (ragdoll->state).state = state;
+        if ((s_ragdollStateEntries[(int)state].enterFunc ==
              (_func___cdecl_bool_Ragdoll_ptr_RagdollActivityState_RagdollActivityState *)0x0) ||
-           (bVar2 = (*s_ragdollStateEntries[(int)param_2].enterFunc)(param_1,RVar1,param_2), bVar2))
-        {
-          (param_1->state).msec = 0;
-          (param_1->state).frames = 0;
+           (bVar2 = (*s_ragdollStateEntries[(int)state].enterFunc)(ragdoll,RVar1,state), bVar2)) {
+          (ragdoll->state).msec = 0;
+          (ragdoll->state).frames = 0;
           return true;
         }
-        if ((param_1->state).state == param_2) {
+        if ((ragdoll->state).state == state) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",
                              0xb16,ASSERT_TYPE_ASSERT,"(ragdoll->state.state != state)","%s");
@@ -5968,101 +5977,101 @@ bool __cdecl Ragdoll_SetNewState(Ragdoll *param_1,RagdollActivityState param_2)
 
 bool __cdecl
 Ragdoll_GetBodyIdxForBoneName
-          (Physics_WorldId param_1,int param_2,scr_string_t param_3,uint *param_4,int *param_5,
-          float *param_6)
+          (Physics_WorldId worldId,int ragdollHandle,scr_string_t boneName,uint *outInstanceId,
+          int *outBodyIdx,float *outBodyRadius)
 
 {
+  uint instanceId;
   uint uVar1;
-  uint uVar2;
-  Ragdoll *pRVar3;
-  scr_string_t *psVar4;
-  bool *pbVar5;
-  ulonglong uVar6;
-  int iVar7;
-  ulonglong uVar8;
+  Ragdoll *pRVar2;
+  scr_string_t *psVar3;
+  bool *pbVar4;
+  ulonglong uVar5;
+  int iVar6;
+  ulonglong uVar7;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb25,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x3f < (uint)param_2) {
+  if (0x3f < (uint)ragdollHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle ) < (unsigned)( 64 )",
                        "ragdollHandle doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
   }
-  if (param_3 == 0) {
+  if (boneName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb27,
                        ASSERT_TYPE_ASSERT,"(boneName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  if (param_4 == (uint *)0x0) {
+  if (outInstanceId == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb28,
                        ASSERT_TYPE_ASSERT,"(outInstanceId)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (outBodyIdx == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb29,
                        ASSERT_TYPE_ASSERT,"(outBodyIdx)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (outBodyRadius == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb2a,
                        ASSERT_TYPE_ASSERT,"(outBodyRadius)","%s");
   }
-  pRVar3 = Ragdoll_GetRagdoll(param_2);
-  if (pRVar3 == (Ragdoll *)0x0) {
+  pRVar2 = Ragdoll_GetRagdoll(ragdollHandle);
+  if (pRVar2 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb2d,
                        ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  if ((param_1 != PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE) &&
-     (param_1 != PHYSICS_WORLD_ID_CLIENT1_AUTHORITATIVE)) {
+  if ((worldId != PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE) &&
+     (worldId != PHYSICS_WORLD_ID_CLIENT1_AUTHORITATIVE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb3a,
                        ASSERT_TYPE_ASSERT,"(0)",
                        "%s\n\tPhysicsWorld %i not supported in Ragdoll_GetBodyIdxForBoneName()");
   }
-  uVar1 = (pRVar3->state).physicsInstanceId;
-  uVar2 = Physics_GetNumRigidBodys(param_1,uVar1);
-  if (0x40 < (int)uVar2) {
+  instanceId = (pRVar2->state).physicsInstanceId;
+  uVar1 = Physics_GetNumRigidBodys(worldId,instanceId);
+  if (0x40 < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb40,
                        ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
   }
-  if (uVar2 != (pRVar3->state).numBones) {
+  if (uVar1 != (pRVar2->state).numBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb41,
                        ASSERT_TYPE_ASSERT,"(numBodies == Ragdoll_GetNumBones( ragdoll ))","%s");
   }
-  uVar6 = 0;
-  if (0 < (int)uVar2) {
-    psVar4 = pRVar3->boneNames;
-    pbVar5 = &(pRVar3->state).bones[0].hidden;
-    uVar8 = uVar6;
+  uVar5 = 0;
+  if (0 < (int)uVar1) {
+    psVar3 = pRVar2->boneNames;
+    pbVar4 = &(pRVar2->state).bones[0].hidden;
+    uVar7 = uVar5;
     do {
-      iVar7 = (int)uVar8;
-      if ((*pbVar5 == false) && (*psVar4 == param_3)) {
-        if (iVar7 != -1) {
-          *param_4 = uVar1;
-          *param_5 = iVar7;
-          *param_6 = (pRVar3->state).bones[iVar7].length * 0.5;
+      iVar6 = (int)uVar7;
+      if ((*pbVar4 == false) && (*psVar3 == boneName)) {
+        if (iVar6 != -1) {
+          *outInstanceId = instanceId;
+          *outBodyIdx = iVar6;
+          *outBodyRadius = (pRVar2->state).bones[iVar6].length * 0.5;
           return true;
         }
         break;
       }
-      uVar8 = (ulonglong)(iVar7 + 1);
-      uVar6 = uVar6 + 1;
-      psVar4 = psVar4 + 1;
-      pbVar5 = pbVar5 + 0x30;
-    } while ((longlong)uVar6 < (longlong)(int)uVar2);
+      uVar7 = (ulonglong)(iVar6 + 1);
+      uVar5 = uVar5 + 1;
+      psVar3 = psVar3 + 1;
+      pbVar4 = pbVar4 + 0x30;
+    } while ((longlong)uVar5 < (longlong)(int)uVar1);
   }
-  SL_ConvertToString(param_3);
+  SL_ConvertToString(boneName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb53,
                      ASSERT_TYPE_ASSERT,"(hitBodyIdx != -1)",
@@ -6075,19 +6084,19 @@ Ragdoll_GetBodyIdxForBoneName
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-scr_string_t __cdecl Ragdoll_GetBoneScrStringForHitLocation(hitLocation_t param_1)
+scr_string_t __cdecl Ragdoll_GetBoneScrStringForHitLocation(hitLocation_t hitLocation)
 
 {
-  if (HITLOC_SOFT < param_1) {
+  if (HITLOC_SOFT < hitLocation) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb7b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hitLocation ) < (unsigned)( HITLOC_NUM )",
                        "hitLocation doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)");
   }
-  if (s_ragdollHitLocToBoneScrStringMapping[(int)param_1] == (scr_string_t *)0x0) {
+  if (s_ragdollHitLocToBoneScrStringMapping[(int)hitLocation] == (scr_string_t *)0x0) {
     return 0;
   }
-  return *s_ragdollHitLocToBoneScrStringMapping[(int)param_1];
+  return *s_ragdollHitLocToBoneScrStringMapping[(int)hitLocation];
 }
 
 
@@ -6098,57 +6107,58 @@ scr_string_t __cdecl Ragdoll_GetBoneScrStringForHitLocation(hitLocation_t param_
 
 bool __cdecl
 Ragdoll_GetBodyIdxForHitLocation
-          (Physics_WorldId param_1,int param_2,hitLocation_t param_3,uint *param_4,int *param_5,
-          float *param_6)
+          (Physics_WorldId worldId,int ragdollHandle,hitLocation_t hitLoc,uint *outInstanceId,
+          int *outBodyIdx,float *outBodyRadius)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
+  scr_string_t boneName;
+  bool bVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb8a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x3f < (uint)param_2) {
+  if (0x3f < (uint)ragdollHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb8b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle ) < (unsigned)( 64 )",
                        "ragdollHandle doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
   }
-  if (HITLOC_SOFT < param_3) {
+  if (HITLOC_SOFT < hitLoc) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb8c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hitLoc ) < (unsigned)( HITLOC_NUM )",
                        "hitLoc doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)");
   }
-  if (param_4 == (uint *)0x0) {
+  if (outInstanceId == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb8d,
                        ASSERT_TYPE_ASSERT,"(outInstanceId)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (outBodyIdx == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb8e,
                        ASSERT_TYPE_ASSERT,"(outBodyIdx)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (outBodyRadius == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb8f,
                        ASSERT_TYPE_ASSERT,"(outBodyRadius)","%s");
   }
-  if (HITLOC_SOFT < param_3) {
+  if (HITLOC_SOFT < hitLoc) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb7b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hitLocation ) < (unsigned)( HITLOC_NUM )",
                        "hitLocation doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)");
   }
-  if ((s_ragdollHitLocToBoneScrStringMapping[(int)param_3] != (scr_string_t *)0x0) &&
-     (sVar1 = *s_ragdollHitLocToBoneScrStringMapping[(int)param_3], sVar1 != 0)) {
-    bVar2 = Ragdoll_GetBodyIdxForBoneName(param_1,param_2,sVar1,param_4,param_5,param_6);
-    return bVar2;
+  if ((s_ragdollHitLocToBoneScrStringMapping[(int)hitLoc] != (scr_string_t *)0x0) &&
+     (boneName = *s_ragdollHitLocToBoneScrStringMapping[(int)hitLoc], boneName != 0)) {
+    bVar1 = Ragdoll_GetBodyIdxForBoneName
+                      (worldId,ragdollHandle,boneName,outInstanceId,outBodyIdx,outBodyRadius);
+    return bVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",0xb93,
@@ -6161,16 +6171,16 @@ Ragdoll_GetBodyIdxForHitLocation
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-char * __cdecl Ragdoll_GetBoneNameForHitLocation(hitLocation_t param_1)
+char * __cdecl Ragdoll_GetBoneNameForHitLocation(hitLocation_t hitLocation)
 
 {
-  if (HITLOC_SOFT < param_1) {
+  if (HITLOC_SOFT < hitLocation) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_update.cpp",3000,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hitLocation ) < (unsigned)( HITLOC_NUM )",
                        "hitLocation doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)");
   }
-  return s_ragdollHitLocToBoneMapping[(int)param_1];
+  return s_ragdollHitLocToBoneMapping[(int)hitLocation];
 }
 
 

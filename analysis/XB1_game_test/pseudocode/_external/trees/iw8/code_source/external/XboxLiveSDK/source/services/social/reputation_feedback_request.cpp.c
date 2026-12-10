@@ -4,10 +4,11 @@
 
 reputation_feedback_request * __thiscall
 xbox::services::social::reputation_feedback_request::reputation_feedback_request
-          (reputation_feedback_request *this,reputation_feedback_type param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4)
+          (reputation_feedback_request *this,reputation_feedback_type feedbackType,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *sessionName,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *reasonMessage,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *evidenceResourceId)
 
 {
   void *pvVar1;
@@ -18,46 +19,46 @@ xbox::services::social::reputation_feedback_request::reputation_feedback_request
   void *pvVar6;
   ulonglong uVar7;
   
-  this->m_feedbackType = param_1;
+  this->m_feedbackType = feedbackType;
   *(undefined8 *)&(this->m_sessionName).field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_sessionName = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&sessionName->field_0x8;
+  uVar4 = *(undefined8 *)&sessionName->field_0x10;
+  uVar5 = *(undefined8 *)&sessionName->field_0x18;
+  *(undefined8 *)&this->m_sessionName = *(undefined8 *)sessionName;
   *(undefined8 *)&(this->m_sessionName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_sessionName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_sessionName).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&sessionName->field_0x10 = 0;
+  *(undefined8 *)&sessionName->field_0x18 = 7;
+  *(undefined2 *)sessionName = 0;
   *(undefined8 *)&(this->m_reasonMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_reasonMessage).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_reasonMessage = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&reasonMessage->field_0x8;
+  uVar4 = *(undefined8 *)&reasonMessage->field_0x10;
+  uVar5 = *(undefined8 *)&reasonMessage->field_0x18;
+  *(undefined8 *)&this->m_reasonMessage = *(undefined8 *)reasonMessage;
   *(undefined8 *)&(this->m_reasonMessage).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_reasonMessage).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_reasonMessage).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
+  *(undefined8 *)&reasonMessage->field_0x10 = 0;
+  *(undefined8 *)&reasonMessage->field_0x18 = 7;
+  *(undefined2 *)reasonMessage = 0;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x10 = 0;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_4->field_0x8;
-  uVar4 = *(undefined8 *)&param_4->field_0x10;
-  uVar5 = *(undefined8 *)&param_4->field_0x18;
-  *(undefined8 *)&this->m_evidenceResourceId = *(undefined8 *)param_4;
+  uVar3 = *(undefined8 *)&evidenceResourceId->field_0x8;
+  uVar4 = *(undefined8 *)&evidenceResourceId->field_0x10;
+  uVar5 = *(undefined8 *)&evidenceResourceId->field_0x18;
+  *(undefined8 *)&this->m_evidenceResourceId = *(undefined8 *)evidenceResourceId;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x18 = uVar5;
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&evidenceResourceId->field_0x10 = 0;
+  *(undefined8 *)&evidenceResourceId->field_0x18 = 7;
+  *(undefined2 *)evidenceResourceId = 0;
+  if (7 < *(ulonglong *)&sessionName->field_0x18) {
+    pvVar1 = *(void **)sessionName;
+    lVar2 = *(ulonglong *)&sessionName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -67,12 +68,12 @@ xbox::services::social::reputation_feedback_request::reputation_feedback_request
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&sessionName->field_0x10 = 0;
+  *(undefined8 *)&sessionName->field_0x18 = 7;
+  *(undefined2 *)sessionName = 0;
+  if (7 < *(ulonglong *)&reasonMessage->field_0x18) {
+    pvVar1 = *(void **)reasonMessage;
+    lVar2 = *(ulonglong *)&reasonMessage->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -82,12 +83,12 @@ xbox::services::social::reputation_feedback_request::reputation_feedback_request
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar1 = *(void **)param_4;
-    lVar2 = *(ulonglong *)&param_4->field_0x18 * 2;
+  *(undefined8 *)&reasonMessage->field_0x10 = 0;
+  *(undefined8 *)&reasonMessage->field_0x18 = 7;
+  *(undefined2 *)reasonMessage = 0;
+  if (7 < *(ulonglong *)&evidenceResourceId->field_0x18) {
+    pvVar1 = *(void **)evidenceResourceId;
+    lVar2 = *(ulonglong *)&evidenceResourceId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -101,9 +102,9 @@ LAB_1434026df:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
+  *(undefined8 *)&evidenceResourceId->field_0x10 = 0;
+  *(undefined8 *)&evidenceResourceId->field_0x18 = 7;
+  *(undefined2 *)evidenceResourceId = 0;
   return this;
 }
 
@@ -116,7 +117,7 @@ LAB_1434026df:
 value __cdecl
 xbox::services::social::reputation_feedback_request::serialize_batch_feedback_request
           (vector<xbox::services::social::reputation_feedback_item,std::allocator<xbox::services::social::reputation_feedback_item>_>
-           *param_1,error_code *param_2)
+           *feedbackItems,error_code *err)
 
 {
   void *pvVar1;
@@ -176,15 +177,15 @@ xbox::services::social::reputation_feedback_request::serialize_batch_feedback_re
   _Var10 = 0;
   local_138 = 0;
   local_128 = (unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>
-               )param_1;
-  local_c0 = param_1;
+               )feedbackItems;
+  local_c0 = feedbackItems;
   web::json::value::array();
   pxStack_140 = xbox_services_error_code_category();
   local_148 = 0;
   *in_R8 = (ulonglong)uStack_144 << 0x20;
   in_R8[1] = (longlong)pxStack_140;
-  peVar11 = *(error_category **)param_2;
-  local_d0 = param_2->_Mycat;
+  peVar11 = *(error_category **)err;
+  local_d0 = err->_Mycat;
   if (peVar11 != local_d0) {
     do {
       convert_reputation_feedback_type_to_string
@@ -198,8 +199,9 @@ xbox::services::social::reputation_feedback_request::serialize_batch_feedback_re
         ~xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   ((xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                     *)local_98);
-        param_1 = (vector<xbox::services::social::reputation_feedback_item,std::allocator<xbox::services::social::reputation_feedback_item>_>
-                   *)local_128;
+        feedbackItems =
+             (vector<xbox::services::social::reputation_feedback_item,std::allocator<xbox::services::social::reputation_feedback_item>_>
+              *)local_128;
         break;
       }
       web::json::value::value(&local_158);
@@ -680,18 +682,19 @@ LAB_14340363c:
                 ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  local_98);
       peVar11 = (error_category *)&peVar11[0xc]._Addr;
-      param_1 = (vector<xbox::services::social::reputation_feedback_item,std::allocator<xbox::services::social::reputation_feedback_item>_>
-                 *)local_128;
+      feedbackItems =
+           (vector<xbox::services::social::reputation_feedback_item,std::allocator<xbox::services::social::reputation_feedback_item>_>
+            *)local_128;
     } while (peVar11 != local_d0);
   }
-  web::json::value::value((value *)param_1);
+  web::json::value::value((value *)feedbackItems);
   local_138 = 1;
   local_b8._16_8_ = 0;
   local_b8._24_8_ = 7;
   local_b8._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_b8,L"items",5);
-  pvVar4 = web::json::value::operator[]((value *)param_1,&local_b8);
+  pvVar4 = web::json::value::operator[]((value *)feedbackItems,&local_b8);
   web::json::value::operator=(pvVar4,&local_130);
   if (7 < (ulonglong)local_b8._24_8_) {
     uVar7 = local_b8._24_8_ * 2 + 2;
@@ -713,7 +716,7 @@ LAB_14340363c:
     (**(code **)(*(longlong *)local_130.m_value + 0xc0))(local_130.m_value,1);
   }
   return (value)(unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>
-                 )param_1;
+                 )feedbackItems;
 }
 
 
@@ -913,102 +916,102 @@ __cdecl xbox::services::social::reputation_feedback_request::
 
 {
   error_category *peVar1;
-  wchar_t *pwVar2;
-  ulong64 uVar3;
+  wchar_t *_Ptr;
+  ulong64 _Count;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_50;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_30;
   
   switch(param_1) {
   case fair_play_kills_teammates:
-    pwVar2 = L"FairPlayKillsTemmates";
+    _Ptr = L"FairPlayKillsTemmates";
     goto LAB_143402794;
   case fair_play_cheater:
-    uVar3 = 0xf;
-    pwVar2 = L"FairPlayCheater";
+    _Count = 0xf;
+    _Ptr = L"FairPlayCheater";
     break;
   case fair_play_tampering:
-    uVar3 = 0x11;
-    pwVar2 = L"FairPlayTampering";
+    _Count = 0x11;
+    _Ptr = L"FairPlayTampering";
     break;
   case fair_play_quitter:
-    uVar3 = 0xf;
-    pwVar2 = L"FairPlayQuitter";
+    _Count = 0xf;
+    _Ptr = L"FairPlayQuitter";
     break;
   case fair_play_kicked:
-    uVar3 = 0xe;
-    pwVar2 = L"FairPlayKicked";
+    _Count = 0xe;
+    _Ptr = L"FairPlayKicked";
     break;
   case communications_inappropiate_video:
-    uVar3 = 0x17;
-    pwVar2 = L"CommsInappropriateVideo";
+    _Count = 0x17;
+    _Ptr = L"CommsInappropriateVideo";
     break;
   case communications_abusive_voice:
-    uVar3 = 0x11;
-    pwVar2 = L"CommsAbusiveVoice";
+    _Count = 0x11;
+    _Ptr = L"CommsAbusiveVoice";
     break;
   case inappropiate_user_generated_content:
-    uVar3 = 0x1b;
-    pwVar2 = L"UserContentInappropriateUGC";
+    _Count = 0x1b;
+    _Ptr = L"UserContentInappropriateUGC";
     break;
   case positive_skilled_player:
-    pwVar2 = L"PositiveSkilledPlayer";
+    _Ptr = L"PositiveSkilledPlayer";
     goto LAB_143402794;
   case positive_helpful_player:
-    pwVar2 = L"PositiveHelpfulPlayer";
+    _Ptr = L"PositiveHelpfulPlayer";
 LAB_143402794:
-    uVar3 = 0x15;
+    _Count = 0x15;
     break;
   case positive_high_quality_user_generated_content:
-    uVar3 = 0x16;
-    pwVar2 = L"PositiveHighQualityUGC";
+    _Count = 0x16;
+    _Ptr = L"PositiveHighQualityUGC";
     break;
   case comms_phishing:
-    uVar3 = 0xd;
-    pwVar2 = L"CommsPhishing";
+    _Count = 0xd;
+    _Ptr = L"CommsPhishing";
     break;
   case comms_picture_message:
-    uVar3 = 0x13;
-    pwVar2 = L"CommsPictureMessage";
+    _Count = 0x13;
+    _Ptr = L"CommsPictureMessage";
     break;
   case comms_spam:
-    uVar3 = 9;
-    pwVar2 = L"CommsSpam";
+    _Count = 9;
+    _Ptr = L"CommsSpam";
     break;
   case comms_text_message:
-    uVar3 = 0x10;
-    pwVar2 = L"CommsTextMessage";
+    _Count = 0x10;
+    _Ptr = L"CommsTextMessage";
     break;
   case comms_voice_message:
-    uVar3 = 0x11;
-    pwVar2 = L"CommsVoiceMessage";
+    _Count = 0x11;
+    _Ptr = L"CommsVoiceMessage";
     break;
   case fair_play_console_ban_request:
-    uVar3 = 0x19;
-    pwVar2 = L"FairPlayConsoleBanRequest";
+    _Count = 0x19;
+    _Ptr = L"FairPlayConsoleBanRequest";
     break;
   case fair_play_idler:
-    uVar3 = 0xd;
-    pwVar2 = L"FairPlayIdler";
+    _Count = 0xd;
+    _Ptr = L"FairPlayIdler";
     break;
   case fair_play_user_ban_request:
-    uVar3 = 0x16;
-    pwVar2 = L"FairPlayUserBanRequest";
+    _Count = 0x16;
+    _Ptr = L"FairPlayUserBanRequest";
     break;
   case user_content_gamerpic:
-    uVar3 = 0x13;
-    pwVar2 = L"UserContentGamertag";
+    _Count = 0x13;
+    _Ptr = L"UserContentGamertag";
     break;
   case user_content_personalinfo:
-    uVar3 = 0x17;
-    pwVar2 = L"UserContentPersonalInfo";
+    _Count = 0x17;
+    _Ptr = L"UserContentPersonalInfo";
     break;
   case fair_play_unsporting:
-    uVar3 = 0x12;
-    pwVar2 = L"FairplayUnsporting";
+    _Count = 0x12;
+    _Ptr = L"FairplayUnsporting";
     break;
   case fair_play_leaderboard_cheater:
-    uVar3 = 0x1a;
-    pwVar2 = L"FairplayLeaderboardCheater";
+    _Count = 0x1a;
+    _Ptr = L"FairplayLeaderboardCheater";
     break;
   default:
     local_30._16_8_ = 0;
@@ -1032,7 +1035,7 @@ LAB_143402794:
   local_50._24_8_ = 7;
   local_50._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_50,pwVar2,uVar3);
+            (&local_50,_Ptr,_Count);
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             (__return_storage_ptr__,&local_50);
@@ -1067,10 +1070,11 @@ xbox::services::social::reputation_feedback_item::reputation_feedback_item
 reputation_feedback_item * __thiscall
 xbox::services::social::reputation_feedback_item::reputation_feedback_item
           (reputation_feedback_item *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          reputation_feedback_type param_2,multiplayer_session_reference *param_3,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_5)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          reputation_feedback_type reputationFeedbackType,multiplayer_session_reference *sessionRef,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *reasonMessage,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *evidenceResourceId)
 
 {
   void *pvVar1;
@@ -1083,82 +1087,82 @@ xbox::services::social::reputation_feedback_item::reputation_feedback_item
   
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&xboxUserId->field_0x8;
+  uVar4 = *(undefined8 *)&xboxUserId->field_0x10;
+  uVar5 = *(undefined8 *)&xboxUserId->field_0x18;
+  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  this->m_reputationFeedbackType = param_2;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
+  this->m_reputationFeedbackType = reputationFeedbackType;
   *(undefined8 *)&(this->m_sessionRef).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionRef).m_serviceConfigurationId.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_3->m_serviceConfigurationId).field_0x8;
-  uVar4 = *(undefined8 *)&(param_3->m_serviceConfigurationId).field_0x10;
-  uVar5 = *(undefined8 *)&(param_3->m_serviceConfigurationId).field_0x18;
+  uVar3 = *(undefined8 *)&(sessionRef->m_serviceConfigurationId).field_0x8;
+  uVar4 = *(undefined8 *)&(sessionRef->m_serviceConfigurationId).field_0x10;
+  uVar5 = *(undefined8 *)&(sessionRef->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_sessionRef).m_serviceConfigurationId =
-       *(undefined8 *)&param_3->m_serviceConfigurationId;
+       *(undefined8 *)&sessionRef->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_sessionRef).m_serviceConfigurationId.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_sessionRef).m_serviceConfigurationId.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_sessionRef).m_serviceConfigurationId.field_0x18 = uVar5;
-  *(undefined8 *)&(param_3->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(sessionRef->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(sessionRef->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&sessionRef->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_sessionRef).m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionRef).m_sessionTemplateName.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_3->m_sessionTemplateName).field_0x8;
-  uVar4 = *(undefined8 *)&(param_3->m_sessionTemplateName).field_0x10;
-  uVar5 = *(undefined8 *)&(param_3->m_sessionTemplateName).field_0x18;
+  uVar3 = *(undefined8 *)&(sessionRef->m_sessionTemplateName).field_0x8;
+  uVar4 = *(undefined8 *)&(sessionRef->m_sessionTemplateName).field_0x10;
+  uVar5 = *(undefined8 *)&(sessionRef->m_sessionTemplateName).field_0x18;
   *(undefined8 *)&(this->m_sessionRef).m_sessionTemplateName =
-       *(undefined8 *)&param_3->m_sessionTemplateName;
+       *(undefined8 *)&sessionRef->m_sessionTemplateName;
   *(undefined8 *)&(this->m_sessionRef).m_sessionTemplateName.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_sessionRef).m_sessionTemplateName.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_sessionRef).m_sessionTemplateName.field_0x18 = uVar5;
-  *(undefined8 *)&(param_3->m_sessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_sessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_sessionTemplateName = 0;
+  *(undefined8 *)&(sessionRef->m_sessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(sessionRef->m_sessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&sessionRef->m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_sessionRef).m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionRef).m_sessionName.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_3->m_sessionName).field_0x8;
-  uVar4 = *(undefined8 *)&(param_3->m_sessionName).field_0x10;
-  uVar5 = *(undefined8 *)&(param_3->m_sessionName).field_0x18;
-  *(undefined8 *)&(this->m_sessionRef).m_sessionName = *(undefined8 *)&param_3->m_sessionName;
+  uVar3 = *(undefined8 *)&(sessionRef->m_sessionName).field_0x8;
+  uVar4 = *(undefined8 *)&(sessionRef->m_sessionName).field_0x10;
+  uVar5 = *(undefined8 *)&(sessionRef->m_sessionName).field_0x18;
+  *(undefined8 *)&(this->m_sessionRef).m_sessionName = *(undefined8 *)&sessionRef->m_sessionName;
   *(undefined8 *)&(this->m_sessionRef).m_sessionName.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_sessionRef).m_sessionName.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_sessionRef).m_sessionName.field_0x18 = uVar5;
-  *(undefined8 *)&(param_3->m_sessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_sessionName).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_sessionName = 0;
+  *(undefined8 *)&(sessionRef->m_sessionName).field_0x10 = 0;
+  *(undefined8 *)&(sessionRef->m_sessionName).field_0x18 = 7;
+  *(undefined2 *)&sessionRef->m_sessionName = 0;
   *(undefined8 *)&(this->m_reasonMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_reasonMessage).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_4->field_0x8;
-  uVar4 = *(undefined8 *)&param_4->field_0x10;
-  uVar5 = *(undefined8 *)&param_4->field_0x18;
-  *(undefined8 *)&this->m_reasonMessage = *(undefined8 *)param_4;
+  uVar3 = *(undefined8 *)&reasonMessage->field_0x8;
+  uVar4 = *(undefined8 *)&reasonMessage->field_0x10;
+  uVar5 = *(undefined8 *)&reasonMessage->field_0x18;
+  *(undefined8 *)&this->m_reasonMessage = *(undefined8 *)reasonMessage;
   *(undefined8 *)&(this->m_reasonMessage).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_reasonMessage).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_reasonMessage).field_0x18 = uVar5;
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
+  *(undefined8 *)&reasonMessage->field_0x10 = 0;
+  *(undefined8 *)&reasonMessage->field_0x18 = 7;
+  *(undefined2 *)reasonMessage = 0;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x10 = 0;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_5->field_0x8;
-  uVar4 = *(undefined8 *)&param_5->field_0x10;
-  uVar5 = *(undefined8 *)&param_5->field_0x18;
-  *(undefined8 *)&this->m_evidenceResourceId = *(undefined8 *)param_5;
+  uVar3 = *(undefined8 *)&evidenceResourceId->field_0x8;
+  uVar4 = *(undefined8 *)&evidenceResourceId->field_0x10;
+  uVar5 = *(undefined8 *)&evidenceResourceId->field_0x18;
+  *(undefined8 *)&this->m_evidenceResourceId = *(undefined8 *)evidenceResourceId;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_evidenceResourceId).field_0x18 = uVar5;
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&evidenceResourceId->field_0x10 = 0;
+  *(undefined8 *)&evidenceResourceId->field_0x18 = 7;
+  *(undefined2 *)evidenceResourceId = 0;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    pvVar1 = *(void **)xboxUserId;
+    lVar2 = *(ulonglong *)&xboxUserId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -1168,13 +1172,13 @@ xbox::services::social::reputation_feedback_item::reputation_feedback_item
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  multiplayer::multiplayer_session_reference::~multiplayer_session_reference(param_3);
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar1 = *(void **)param_4;
-    lVar2 = *(ulonglong *)&param_4->field_0x18 * 2;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
+  multiplayer::multiplayer_session_reference::~multiplayer_session_reference(sessionRef);
+  if (7 < *(ulonglong *)&reasonMessage->field_0x18) {
+    pvVar1 = *(void **)reasonMessage;
+    lVar2 = *(ulonglong *)&reasonMessage->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -1184,12 +1188,12 @@ xbox::services::social::reputation_feedback_item::reputation_feedback_item
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  if (7 < *(ulonglong *)&param_5->field_0x18) {
-    pvVar1 = *(void **)param_5;
-    lVar2 = *(ulonglong *)&param_5->field_0x18 * 2;
+  *(undefined8 *)&reasonMessage->field_0x10 = 0;
+  *(undefined8 *)&reasonMessage->field_0x18 = 7;
+  *(undefined2 *)reasonMessage = 0;
+  if (7 < *(ulonglong *)&evidenceResourceId->field_0x18) {
+    pvVar1 = *(void **)evidenceResourceId;
+    lVar2 = *(ulonglong *)&evidenceResourceId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -1203,9 +1207,9 @@ LAB_143402422:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
+  *(undefined8 *)&evidenceResourceId->field_0x10 = 0;
+  *(undefined8 *)&evidenceResourceId->field_0x18 = 7;
+  *(undefined2 *)evidenceResourceId = 0;
   return this;
 }
 

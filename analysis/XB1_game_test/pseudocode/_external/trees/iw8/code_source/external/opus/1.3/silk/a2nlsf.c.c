@@ -2,17 +2,17 @@
 
 // 143530DE0  silk_A2NLSF_eval_poly  (<external>/trees/iw8/code_source/external/opus/1.3/silk/a2nlsf.c:68)
 
-int __cdecl silk_A2NLSF_eval_poly(int *param_1,int param_2,int param_3)
+int __cdecl silk_A2NLSF_eval_poly(int *p,int x,int dd)
 
 {
   uint uVar1;
   ulonglong uVar2;
   longlong lVar3;
   
-  uVar1 = param_1[param_3];
+  uVar1 = p[dd];
   uVar2 = (ulonglong)(int)uVar1;
-  if (param_3 == 8) {
-    lVar3 = (longlong)(param_2 << 4);
+  if (dd == 8) {
+    lVar3 = (longlong)(x << 4);
     return (int)((ulonglong)
                  (((int)((ulonglong)
                          (((int)((ulonglong)
@@ -21,17 +21,15 @@ int __cdecl silk_A2NLSF_eval_poly(int *param_1,int param_2,int param_3)
                                                  (((int)((ulonglong)
                                                          (((int)((ulonglong)
                                                                  (((int)(uVar2 * lVar3 >> 0x10) +
-                                                                  param_1[7]) * lVar3) >> 0x10) +
-                                                          param_1[6]) * lVar3) >> 0x10) + param_1[5]
-                                                  ) * lVar3) >> 0x10) + param_1[4]) * lVar3) >> 0x10
-                                        ) + param_1[3]) * lVar3) >> 0x10) + param_1[2]) * lVar3) >>
-                        0x10) + param_1[1]) * lVar3) >> 0x10) + *param_1;
+                                                                  p[7]) * lVar3) >> 0x10) + p[6]) *
+                                                         lVar3) >> 0x10) + p[5]) * lVar3) >> 0x10) +
+                                          p[4]) * lVar3) >> 0x10) + p[3]) * lVar3) >> 0x10) + p[2])
+                         * lVar3) >> 0x10) + p[1]) * lVar3) >> 0x10) + *p;
   }
-  lVar3 = (longlong)(param_3 + -1);
-  if (-1 < param_3 + -1) {
+  lVar3 = (longlong)(dd + -1);
+  if (-1 < dd + -1) {
     do {
-      uVar1 = (int)((ulonglong)((longlong)(int)uVar2 * (longlong)(param_2 << 4)) >> 0x10) +
-              param_1[lVar3];
+      uVar1 = (int)((ulonglong)((longlong)(int)uVar2 * (longlong)(x << 4)) >> 0x10) + p[lVar3];
       uVar2 = (ulonglong)uVar1;
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
@@ -42,7 +40,7 @@ int __cdecl silk_A2NLSF_eval_poly(int *param_1,int param_2,int param_3)
 
 // 143530EE0  silk_A2NLSF_init  (<external>/trees/iw8/code_source/external/opus/1.3/silk/a2nlsf.c:101)
 
-void __cdecl silk_A2NLSF_init(int *param_1,int *param_2,int *param_3,int param_4)
+void __cdecl silk_A2NLSF_init(int *a_Q16,int *P,int *Q,int dd)
 
 {
   int *piVar1;
@@ -55,32 +53,31 @@ void __cdecl silk_A2NLSF_init(int *param_1,int *param_2,int *param_3,int param_4
   bool bVar8;
   bool bVar9;
   
-  lVar7 = (longlong)param_4;
-  param_2[lVar7] = 0x10000;
-  param_3[lVar7] = 0x10000;
-  if (0 < param_4) {
-    piVar5 = param_1 + lVar7;
+  lVar7 = (longlong)dd;
+  P[lVar7] = 0x10000;
+  Q[lVar7] = 0x10000;
+  if (0 < dd) {
+    piVar5 = a_Q16 + lVar7;
     lVar2 = lVar7;
     piVar1 = piVar5;
     do {
       piVar5 = piVar5 + -1;
       piVar3 = piVar1 + 1;
-      *(int *)((longlong)param_2 + (lVar7 * -4 - (longlong)param_1) + -4 + (longlong)piVar3) =
+      *(int *)((longlong)P + (lVar7 * -4 - (longlong)a_Q16) + -4 + (longlong)piVar3) =
            -(*piVar1 + *piVar5);
-      *(int *)((longlong)param_3 + (lVar7 * -4 - (longlong)param_1) + -4 + (longlong)piVar3) =
+      *(int *)((longlong)Q + (lVar7 * -4 - (longlong)a_Q16) + -4 + (longlong)piVar3) =
            *piVar1 - *piVar5;
       lVar2 = lVar2 + -1;
       piVar1 = piVar3;
     } while (lVar2 != 0);
     if (0 < lVar7) {
       lVar2 = lVar7;
-      piVar5 = param_3 + lVar7;
+      piVar5 = Q + lVar7;
       do {
         piVar3 = piVar5 + -1;
         lVar2 = lVar2 + -1;
-        piVar1 = (int *)(((longlong)param_2 - (longlong)param_3) + (longlong)piVar3);
-        *piVar1 = *piVar1 - *(int *)(((longlong)param_2 - (longlong)param_3) + 4 + (longlong)piVar3)
-        ;
+        piVar1 = (int *)(((longlong)P - (longlong)Q) + (longlong)piVar3);
+        *piVar1 = *piVar1 - *(int *)(((longlong)P - (longlong)Q) + 4 + (longlong)piVar3);
         *piVar3 = *piVar3 + *piVar5;
         piVar5 = piVar3;
       } while (0 < lVar2);
@@ -92,10 +89,10 @@ void __cdecl silk_A2NLSF_init(int *param_1,int *param_2,int *param_3,int param_4
     bVar9 = SBORROW8(lVar7,2);
     lVar2 = lVar7 + -2;
     bVar8 = lVar7 == 2;
-    piVar5 = param_2;
+    piVar5 = P;
     do {
       if (!bVar8 && bVar9 == lVar2 < 0) {
-        piVar1 = param_2 + lVar7 + -2;
+        piVar1 = P + lVar7 + -2;
         lVar2 = lVar7 - lVar4;
         do {
           *piVar1 = *piVar1 - piVar1[2];
@@ -113,10 +110,10 @@ void __cdecl silk_A2NLSF_init(int *param_1,int *param_2,int *param_3,int param_4
     bVar9 = SBORROW8(lVar7,2);
     lVar2 = lVar7 + -2;
     bVar8 = lVar7 == 2;
-    piVar5 = param_3;
+    piVar5 = Q;
     do {
       if (!bVar8 && bVar9 == lVar2 < 0) {
-        piVar1 = param_3 + lVar7 + -2;
+        piVar1 = Q + lVar7 + -2;
         lVar2 = lVar7 - lVar6;
         do {
           *piVar1 = *piVar1 - piVar1[2];
@@ -141,7 +138,7 @@ void __cdecl silk_A2NLSF_init(int *param_1,int *param_2,int *param_3,int param_4
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl silk_A2NLSF(short *param_1,int *param_2,int param_3)
+void __cdecl silk_A2NLSF(short *NLSF,int *a_Q16,int d)
 
 {
   short sVar1;
@@ -160,8 +157,8 @@ void __cdecl silk_A2NLSF(short *param_1,int *param_2,int param_3)
   uint uVar14;
   uint uVar15;
   int iVar16;
-  int iVar17;
-  bool bVar18;
+  int dd;
+  bool bVar17;
   undefined1 auStack_128 [32];
   uint local_108;
   int local_104;
@@ -180,26 +177,26 @@ void __cdecl silk_A2NLSF(short *param_1,int *param_2,int param_3)
   
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
   local_c8[0] = local_b8;
-  iVar17 = param_3 >> 1;
+  dd = d >> 1;
   local_c8[1] = local_80;
-  local_fc = param_3;
-  local_e0 = param_1;
-  local_d0 = param_2;
-  silk_A2NLSF_init(param_2,local_b8,local_80,iVar17);
+  local_fc = d;
+  local_e0 = NLSF;
+  local_d0 = a_Q16;
+  silk_A2NLSF_init(a_Q16,local_b8,local_80,dd);
   piVar9 = local_b8;
-  uVar2 = silk_A2NLSF_eval_poly(local_b8,0x2000,iVar17);
+  uVar2 = silk_A2NLSF_eval_poly(local_b8,0x2000,dd);
   uVar15 = 0;
-  bVar18 = (int)uVar2 < 0;
-  if (bVar18) {
-    *param_1 = 0;
+  bVar17 = (int)uVar2 < 0;
+  if (bVar17) {
+    *NLSF = 0;
     piVar9 = local_80;
-    uVar2 = silk_A2NLSF_eval_poly(local_80,0x2000,iVar17);
+    uVar2 = silk_A2NLSF_eval_poly(local_80,0x2000,dd);
   }
-  uVar14 = (uint)bVar18;
+  uVar14 = (uint)bVar17;
   local_f8 = (ulonglong)uVar14;
   local_100 = 0;
   local_108 = 0;
-  local_e8 = (longlong)iVar17 * 4;
+  local_e8 = (longlong)dd * 4;
   uVar3 = uVar15;
 LAB_1435308a7:
   iVar5 = 0x2000;
@@ -211,7 +208,7 @@ LAB_1435308a7:
       iVar16 = (int)silk_LSFCosTab_FIX_Q12[local_f0];
       local_d8 = silk_LSFCosTab_FIX_Q12 + local_f0;
       uVar12 = (ulonglong)*(int *)(local_e8 + (longlong)piVar9);
-      if (iVar17 == 8) {
+      if (dd == 8) {
         lVar7 = (longlong)(iVar16 << 4);
         uVar12 = (ulonglong)
                  (uint)((int)((ulonglong)
@@ -233,7 +230,7 @@ LAB_1435308a7:
         uVar3 = local_108;
       }
       else {
-        lVar7 = (longlong)iVar17 + -1;
+        lVar7 = (longlong)dd + -1;
         if (-1 < lVar7) {
           do {
             uVar12 = (ulonglong)
@@ -256,24 +253,24 @@ LAB_1435308a7:
       if (0x80 < local_104) {
         local_100 = local_100 + 1;
         if (0x10 < local_100) {
-          *param_1 = (short)(0x8000 / (longlong)(local_fc + 1));
+          *NLSF = (short)(0x8000 / (longlong)(local_fc + 1));
           if ((longlong)local_fc < 2) {
             return;
           }
           do {
-            param_1[lVar8] = param_1[lVar8 + -1] + *param_1;
+            NLSF[lVar8] = NLSF[lVar8 + -1] + *NLSF;
             lVar8 = lVar8 + 1;
           } while (lVar8 < local_fc);
           return;
         }
         silk_bwexpander_32(local_d0,local_fc,0x10000 - (1 << ((byte)local_100 & 0x1f)));
-        silk_A2NLSF_init(local_d0,local_b8,local_80,iVar17);
+        silk_A2NLSF_init(local_d0,local_b8,local_80,dd);
         piVar9 = local_b8;
-        uVar2 = silk_A2NLSF_eval_poly(local_b8,0x2000,iVar17);
+        uVar2 = silk_A2NLSF_eval_poly(local_b8,0x2000,dd);
         if ((int)uVar2 < 0) {
-          *param_1 = 0;
+          *NLSF = 0;
           piVar9 = local_80;
-          uVar2 = silk_A2NLSF_eval_poly(local_80,0x2000,iVar17);
+          uVar2 = silk_A2NLSF_eval_poly(local_80,0x2000,dd);
           local_f8 = 1;
           uVar14 = 1;
         }
@@ -289,10 +286,10 @@ LAB_1435308a7:
     uVar3 = (uint)(uVar13 == 0);
     uVar13 = uVar15;
     do {
-      uVar4 = piVar9[iVar17];
+      uVar4 = piVar9[dd];
       uVar6 = (ulonglong)(int)uVar4;
       iVar11 = (iVar16 + iVar5 >> 1) + (iVar16 + iVar5 & 1U);
-      if (iVar17 == 8) {
+      if (dd == 8) {
         lVar8 = (longlong)(iVar11 * 0x10);
         uVar4 = (int)((ulonglong)
                       (((int)((ulonglong)
@@ -310,7 +307,7 @@ LAB_1435308a7:
                      0x10) + *piVar9;
       }
       else {
-        lVar8 = (longlong)iVar17 + -1;
+        lVar8 = (longlong)dd + -1;
         if (-1 < lVar8) {
           do {
             uVar4 = (int)((ulonglong)((longlong)(int)uVar6 * (longlong)(iVar11 * 0x10)) >> 0x10) +
@@ -357,7 +354,7 @@ LAB_143530ac7:
     piVar9 = local_c8[uVar14 & 1];
     iVar5 = (int)*(short *)(&UNK_14468aaae + local_f0 * 2);
     uVar2 = (uVar14 & 2) * -0x1000 + 0x1000;
-    param_1 = local_e0;
+    NLSF = local_e0;
     local_108 = uVar3;
   } while( true );
 }

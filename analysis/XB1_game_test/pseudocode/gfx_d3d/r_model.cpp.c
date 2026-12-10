@@ -47,24 +47,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl R_SceneSurfBufList_f(void)
 
 {
-  ushort uVar1;
-  cpose_t *pcVar2;
-  undefined1 auVar3 [16];
-  undefined1 auVar4 [16];
-  fileHandle_t fVar5;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var6;
-  char *pcVar7;
-  int iVar8;
-  int iVar9;
-  int iVar10;
-  uint *puVar11;
-  ulong64 uVar12;
-  DynEntityPose *pDVar13;
-  byte bVar14;
-  longlong lVar15;
-  longlong lVar16;
-  undefined1 auVar17 [16];
-  double dVar18;
+  ushort dynEntClientId;
+  cpose_t *pose;
+  undefined1 auVar1 [16];
+  undefined1 auVar2 [16];
+  fileHandle_t h;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var3;
+  char *pcVar4;
+  int iVar5;
+  int iVar6;
+  int iVar7;
+  uint *puVar8;
+  ulong64 uVar9;
+  DynEntityPose *pDVar10;
+  byte bVar11;
+  longlong lVar12;
+  longlong lVar13;
+  undefined1 auVar14 [16];
+  double dVar15;
   undefined1 auStackY_e8 [32];
   longlong local_90;
   longlong local_88;
@@ -76,12 +76,12 @@ void __cdecl R_SceneSurfBufList_f(void)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  iVar10 = 0;
-  iVar9 = 0;
+  iVar7 = 0;
+  iVar6 = 0;
   Com_Printf_NoFilter("\n====================START SCENE SURF DUMP====================\n");
   Com_Printf(0xf,"\nOpening file \"%s\" for writing.\n");
-  fVar5 = FS_FOpenTextFileWrite("SceneSurfBufList.csv");
-  if (fVar5.handle.handle == -1) {
+  h = FS_FOpenTextFileWrite("SceneSurfBufList.csv");
+  if (h.handle.handle == -1) {
     Com_PrintError(0xf,
                    "Couldn\'t open file \"%s\" for writing.\nPlease close \"%s\" and try again.\n\n"
                   );
@@ -89,7 +89,7 @@ void __cdecl R_SceneSurfBufList_f(void)
   else {
     Com_Printf_NoFilter("\n");
     FS_Write("Scene surf size (bytes), Entity, DynEntID, Light linked, In main scene, In sun shadow, In spot shadow, In heightfield, Position XYZ, XModels\n"
-             ,0x8d,fVar5);
+             ,0x8d,h);
   }
   Com_Printf_NoFilter("-------------------------------------------------------------\n");
   Com_Printf_NoFilter(
@@ -97,184 +97,185 @@ void __cdecl R_SceneSurfBufList_f(void)
                      );
   Com_Printf_NoFilter("-------------------------------------------------------------\n");
   if (0 < scene.sceneDObjCount) {
-    dVar18 = 0.000244140625;
+    dVar15 = 0.000244140625;
     local_88 = 0;
-    iVar8 = scene.sceneDObjCount;
+    iVar5 = scene.sceneDObjCount;
     do {
       local_58 = scene.sceneDObjVisData[0][local_88] & 1;
       if (scene.sceneDObj[local_88].surfBufSize != 0) {
-        pcVar2 = scene.sceneDObj[local_88].info.pose;
-        if (pcVar2 == (cpose_t *)0x0) {
+        pose = scene.sceneDObj[local_88].info.pose;
+        if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                              ASSERT_TYPE_ASSERT,"(pose)","%s");
         }
-        if ((pcVar2->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+        if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                              ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
         }
-        p_Var6 = ObfuscateGetFunctionPointer_origin((pcVar2->origin).Get_origin,pcVar2);
-        (*p_Var6)((vec4_t *)&(pcVar2->origin).origin,(vec3_t *)&local_68);
-        if (pcVar2->isPosePrecise != '\0') {
-          auVar17 = vcvtdq2pd_avx(ZEXT416((uint)local_68));
-          auVar3 = vcvtdq2pd_avx(ZEXT416((uint)fStack_64));
-          auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_60));
-          local_60 = (undefined4)(auVar4._0_8_ * dVar18);
-          fStack_64 = (float)(auVar3._0_8_ * dVar18);
-          local_68 = (float)(auVar17._0_8_ * dVar18);
+        p_Var3 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+        (*p_Var3)((vec4_t *)&(pose->origin).origin,(vec3_t *)&local_68);
+        if (pose->isPosePrecise != '\0') {
+          auVar14 = vcvtdq2pd_avx(ZEXT416((uint)local_68));
+          auVar1 = vcvtdq2pd_avx(ZEXT416((uint)fStack_64));
+          auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_60));
+          local_60 = (undefined4)(auVar2._0_8_ * dVar15);
+          fStack_64 = (float)(auVar1._0_8_ * dVar15);
+          local_68 = (float)(auVar14._0_8_ * dVar15);
         }
         Com_Printf_NoFilter("%d, %d, -, -, %d, %d, %d, -, (%.0f %.0f %.0f)");
-        pcVar7 = va("%d,%d,-,-,%d,%d,%d,-,(%.0f %.0f %.0f)");
-        if (pcVar7 == (char *)0x0) {
+        pcVar4 = va("%d,%d,-,-,%d,%d,%d,-,(%.0f %.0f %.0f)");
+        if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                              ASSERT_TYPE_ASSERT,"(line)","%s");
         }
-        if (fVar5.handle.handle != -1) {
-          uVar12 = 0xffffffffffffffff;
+        if (h.handle.handle != -1) {
+          uVar9 = 0xffffffffffffffff;
           do {
-            uVar12 = uVar12 + 1;
-          } while (pcVar7[uVar12] != '\0');
-          if (uVar12 == 0) {
+            uVar9 = uVar9 + 1;
+          } while (pcVar4[uVar9] != '\0');
+          if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                                ASSERT_TYPE_ASSERT,"(lineLen)","%s");
           }
-          FS_Write(pcVar7,uVar12,fVar5);
+          FS_Write(pcVar4,uVar9,h);
         }
-        bVar14 = 0;
+        bVar11 = 0;
         if ((scene.sceneDObj[local_88].obj)->numModels != '\0') {
           do {
-            pcVar7 = va(",%s");
+            pcVar4 = va(",%s");
             Com_Printf_NoFilter(", %s");
-            if (pcVar7 == (char *)0x0) {
+            if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                                  ASSERT_TYPE_ASSERT,"(line)","%s");
             }
-            if (fVar5.handle.handle != -1) {
-              uVar12 = 0xffffffffffffffff;
+            if (h.handle.handle != -1) {
+              uVar9 = 0xffffffffffffffff;
               do {
-                uVar12 = uVar12 + 1;
-              } while (pcVar7[uVar12] != '\0');
-              if (uVar12 == 0) {
+                uVar9 = uVar9 + 1;
+              } while (pcVar4[uVar9] != '\0');
+              if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",
                                    0x169,ASSERT_TYPE_ASSERT,"(lineLen)","%s");
               }
-              FS_Write(pcVar7,uVar12,fVar5);
+              FS_Write(pcVar4,uVar9,h);
             }
-            bVar14 = bVar14 + 1;
-          } while (bVar14 < (scene.sceneDObj[local_88].obj)->numModels);
+            bVar11 = bVar11 + 1;
+          } while (bVar11 < (scene.sceneDObj[local_88].obj)->numModels);
         }
-        pcVar7 = va("\n");
+        pcVar4 = va("\n");
         Com_Printf_NoFilter("\n");
-        if (pcVar7 == (char *)0x0) {
+        if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                              ASSERT_TYPE_ASSERT,"(line)","%s");
         }
-        iVar8 = scene.sceneDObjCount;
-        if (fVar5.handle.handle != -1) {
-          uVar12 = 0xffffffffffffffff;
+        iVar5 = scene.sceneDObjCount;
+        if (h.handle.handle != -1) {
+          uVar9 = 0xffffffffffffffff;
           do {
-            uVar12 = uVar12 + 1;
-          } while (pcVar7[uVar12] != '\0');
-          if (uVar12 == 0) {
+            uVar9 = uVar9 + 1;
+          } while (pcVar4[uVar9] != '\0');
+          if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                                ASSERT_TYPE_ASSERT,"(lineLen)","%s");
           }
-          FS_Write(pcVar7,uVar12,fVar5);
-          iVar8 = scene.sceneDObjCount;
+          FS_Write(pcVar4,uVar9,h);
+          iVar5 = scene.sceneDObjCount;
         }
       }
-      iVar10 = iVar10 + 1;
+      iVar7 = iVar7 + 1;
       local_88 = local_88 + 1;
-    } while (iVar10 < iVar8);
+    } while (iVar7 < iVar5);
   }
-  iVar10 = 0;
-  pcVar7 = va("\n");
+  iVar7 = 0;
+  pcVar4 = va("\n");
   Com_Printf_NoFilter("\n");
-  if (pcVar7 == (char *)0x0) {
+  if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(line)","%s");
   }
-  if (fVar5.handle.handle != -1) {
-    uVar12 = 0xffffffffffffffff;
+  if (h.handle.handle != -1) {
+    uVar9 = 0xffffffffffffffff;
     do {
-      uVar12 = uVar12 + 1;
-    } while (pcVar7[uVar12] != '\0');
-    if (uVar12 == 0) {
+      uVar9 = uVar9 + 1;
+    } while (pcVar4[uVar9] != '\0');
+    if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                          ASSERT_TYPE_ASSERT,"(lineLen)","%s");
     }
-    FS_Write(pcVar7,uVar12,fVar5);
+    FS_Write(pcVar4,uVar9,h);
   }
   if (0 < scene.sceneModelCount) {
-    lVar15 = 0x153fe7498;
-    lVar16 = 0x153fc0ca0;
+    lVar12 = 0x153fe7498;
+    lVar13 = 0x153fc0ca0;
     do {
-      local_58 = *(byte *)(lVar15 + -0x800) & 1;
-      if ((*(uint *)(lVar16 + -8) >> 6 & 0xffffff) != 0) {
-        _local_68 = *(ulonglong *)(lVar16 + 0x40);
-        auVar17._8_8_ = 0;
-        auVar17._0_8_ = _local_68;
-        local_60 = *(float *)(lVar16 + 0x48);
-        vshufps_avx(auVar17,auVar17,0x55);
+      local_58 = *(byte *)(lVar12 + -0x800) & 1;
+      if ((*(uint *)(lVar13 + -8) >> 6 & 0xffffff) != 0) {
+        _local_68 = *(ulonglong *)(lVar13 + 0x40);
+        auVar14._8_8_ = 0;
+        auVar14._0_8_ = _local_68;
+        local_60 = *(float *)(lVar13 + 0x48);
+        vshufps_avx(auVar14,auVar14,0x55);
         Com_Printf_NoFilter("%d, %d, -, -, %d, %d, %d, -, (%.0f %.0f %.0f), %s\n");
-        pcVar7 = va("%d,%d,-,-,%d,%d,%d,-,(%.0f %.0f %.0f),%s\n");
-        if (pcVar7 == (char *)0x0) {
+        pcVar4 = va("%d,%d,-,-,%d,%d,%d,-,(%.0f %.0f %.0f),%s\n");
+        if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                              ASSERT_TYPE_ASSERT,"(line)","%s");
         }
-        if (fVar5.handle.handle != -1) {
-          uVar12 = 0xffffffffffffffff;
+        if (h.handle.handle != -1) {
+          uVar9 = 0xffffffffffffffff;
           do {
-            uVar12 = uVar12 + 1;
-          } while (pcVar7[uVar12] != '\0');
-          if (uVar12 == 0) {
+            uVar9 = uVar9 + 1;
+          } while (pcVar4[uVar9] != '\0');
+          if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                                ASSERT_TYPE_ASSERT,"(lineLen)","%s");
           }
-          FS_Write(pcVar7,uVar12,fVar5);
+          FS_Write(pcVar4,uVar9,h);
         }
       }
-      iVar10 = iVar10 + 1;
-      lVar16 = lVar16 + 0x98;
-      lVar15 = lVar15 + 1;
-    } while (iVar10 < scene.sceneModelCount);
+      iVar7 = iVar7 + 1;
+      lVar13 = lVar13 + 0x98;
+      lVar12 = lVar12 + 1;
+    } while (iVar7 < scene.sceneModelCount);
   }
-  pcVar7 = va("\n");
+  pcVar4 = va("\n");
   Com_Printf_NoFilter("\n");
-  if (pcVar7 == (char *)0x0) {
+  if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(line)","%s");
   }
-  if (fVar5.handle.handle != -1) {
-    uVar12 = 0xffffffffffffffff;
+  if (h.handle.handle != -1) {
+    uVar9 = 0xffffffffffffffff;
     do {
-      uVar12 = uVar12 + 1;
-    } while (pcVar7[uVar12] != '\0');
-    if (uVar12 == 0) {
+      uVar9 = uVar9 + 1;
+    } while (pcVar4[uVar9] != '\0');
+    if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                          ASSERT_TYPE_ASSERT,"(lineLen)","%s");
     }
-    FS_Write(pcVar7,uVar12,fVar5);
+    FS_Write(pcVar4,uVar9,h);
   }
   local_78 = (ulonglong)(uint)scene.sceneDynModelCount;
   if (scene.sceneDynModelCount != 0) {
     local_90 = 0;
     do {
-      uVar1 = *(ushort *)((longlong)&(rgp.world)->sceneDynModel->dynEntClientId + local_90);
-      if (g_dynEntClientEntsAllocCount[0][0] <= uVar1) {
+      dynEntClientId = *(ushort *)((longlong)&(rgp.world)->sceneDynModel->dynEntClientId + local_90)
+      ;
+      if (g_dynEntClientEntsAllocCount[0][0] <= dynEntClientId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x144,ASSERT_TYPE_ASSERT,
@@ -295,7 +296,7 @@ void __cdecl R_SceneSurfBufList_f(void)
                            0xba,ASSERT_TYPE_ASSERT,"(g_dynEntPoseLists[localClientNum][basis])","%s"
                           );
       }
-      if (g_dynEntClientEntsAllocCount[0][0] <= uVar1) {
+      if (g_dynEntClientEntsAllocCount[0][0] <= dynEntClientId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0xbb,ASSERT_TYPE_ASSERT,
@@ -304,98 +305,99 @@ void __cdecl R_SceneSurfBufList_f(void)
                            "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                           );
       }
-      pDVar13 = g_dynEntPoseLists[0][0] + uVar1;
-      if (g_dynEntClientLists[0][0] + uVar1 == (DynEntityClient *)0x0) {
+      pDVar10 = g_dynEntPoseLists[0][0] + dynEntClientId;
+      if (g_dynEntClientLists[0][0] + dynEntClientId == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0xf1,
                            ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
       }
-      if (pDVar13 == (DynEntityPose *)0x0) {
+      if (pDVar10 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0xf2,
                            ASSERT_TYPE_ASSERT,"(dynEntityPose)","%s");
       }
-      if ((g_dynEntClientLists[0][0][uVar1].activeModel != (XModel *)0x0) &&
+      if ((g_dynEntClientLists[0][0][dynEntClientId].activeModel != (XModel *)0x0) &&
          ((*(uint *)(&((rgp.world)->sceneDynModel->info).field_0x0 + local_90) & 0x3fffffc0) != 0))
       {
-        R_NumPrimaryShadowLightsLinkedToDynEntClient(LOCAL_CLIENT_0,uVar1,DYNENT_BASIS_MODEL);
-        _local_68 = *(undefined8 *)&(pDVar13->pose).origin;
-        local_60 = (pDVar13->pose).origin.v[2];
+        R_NumPrimaryShadowLightsLinkedToDynEntClient
+                  (LOCAL_CLIENT_0,dynEntClientId,DYNENT_BASIS_MODEL);
+        _local_68 = *(undefined8 *)&(pDVar10->pose).origin;
+        local_60 = (pDVar10->pose).origin.v[2];
         Com_Printf_NoFilter("%d, -, %d, %d, -, %d, %d, -, (%.0f %.0f %.0f), %s\n");
-        pcVar7 = va("%d,-,%d, %d,-,%d,%d,-,(%.0f %.0f %.0f),%s\n");
-        if (pcVar7 == (char *)0x0) {
+        pcVar4 = va("%d,-,%d, %d,-,%d,%d,-,(%.0f %.0f %.0f),%s\n");
+        if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                              ASSERT_TYPE_ASSERT,"(line)","%s");
         }
-        if (fVar5.handle.handle != -1) {
-          uVar12 = 0xffffffffffffffff;
+        if (h.handle.handle != -1) {
+          uVar9 = 0xffffffffffffffff;
           do {
-            uVar12 = uVar12 + 1;
-          } while (pcVar7[uVar12] != '\0');
-          if (uVar12 == 0) {
+            uVar9 = uVar9 + 1;
+          } while (pcVar4[uVar9] != '\0');
+          if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                                ASSERT_TYPE_ASSERT,"(lineLen)","%s");
           }
-          FS_Write(pcVar7,uVar12,fVar5);
+          FS_Write(pcVar4,uVar9,h);
         }
       }
       local_90 = local_90 + 0xc;
       local_78 = local_78 - 1;
     } while (local_78 != 0);
   }
-  pcVar7 = va("\n");
+  pcVar4 = va("\n");
   Com_Printf_NoFilter("\n");
-  if (pcVar7 == (char *)0x0) {
+  if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(line)","%s");
   }
-  if (fVar5.handle.handle != -1) {
-    uVar12 = 0xffffffffffffffff;
+  if (h.handle.handle != -1) {
+    uVar9 = 0xffffffffffffffff;
     do {
-      uVar12 = uVar12 + 1;
-    } while (pcVar7[uVar12] != '\0');
-    if (uVar12 == 0) {
+      uVar9 = uVar9 + 1;
+    } while (pcVar4[uVar9] != '\0');
+    if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                          ASSERT_TYPE_ASSERT,"(lineLen)","%s");
     }
-    FS_Write(pcVar7,uVar12,fVar5);
+    FS_Write(pcVar4,uVar9,h);
   }
   if (0 < scene.sceneBrushCount) {
-    puVar11 = &scene.sceneBrush[0].info.surfBufSize;
+    puVar8 = &scene.sceneBrush[0].info.surfBufSize;
     do {
-      if (*puVar11 != 0) {
-        _local_68 = *(ulonglong *)(*(longlong *)(puVar11 + 3) + 0x38);
-        local_60 = *(float *)(*(longlong *)(puVar11 + 3) + 0x40);
+      if (*puVar8 != 0) {
+        _local_68 = *(ulonglong *)(*(longlong *)(puVar8 + 3) + 0x38);
+        local_60 = *(float *)(*(longlong *)(puVar8 + 3) + 0x40);
         Com_Printf_NoFilter("%d, %d, -, -, %d, %d, -, -, (%.0f %.0f %.0f), -\n");
-        pcVar7 = va("%d,%d,-,-,%d,%d,-,-,(%.0f %.0f %.0f),-\n");
-        if (pcVar7 == (char *)0x0) {
+        pcVar4 = va("%d,%d,-,-,%d,%d,-,-,(%.0f %.0f %.0f),-\n");
+        if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                              ASSERT_TYPE_ASSERT,"(line)","%s");
         }
-        if (fVar5.handle.handle != -1) {
-          uVar12 = 0xffffffffffffffff;
+        if (h.handle.handle != -1) {
+          uVar9 = 0xffffffffffffffff;
           do {
-            uVar12 = uVar12 + 1;
-          } while (pcVar7[uVar12] != '\0');
-          if (uVar12 == 0) {
+            uVar9 = uVar9 + 1;
+          } while (pcVar4[uVar9] != '\0');
+          if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                                ASSERT_TYPE_ASSERT,"(lineLen)","%s");
           }
-          FS_Write(pcVar7,uVar12,fVar5);
+          FS_Write(pcVar4,uVar9,h);
         }
       }
-      puVar11 = puVar11 + 0x16;
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < scene.sceneBrushCount);
+      puVar8 = puVar8 + 0x16;
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < scene.sceneBrushCount);
   }
-  if (fVar5.handle.handle != -1) {
-    FS_FCloseFile(fVar5);
+  if (h.handle.handle != -1) {
+    FS_FCloseFile(h);
     Com_Printf(0xf,"Done writing file: \"%s\"\n\n");
   }
   Com_Printf_NoFilter("====================SCENE SURF SUMMARY====================\n");
@@ -407,63 +409,63 @@ void __cdecl R_SceneSurfBufList_f(void)
 
 // 1422EB0B0  R_SceneSurfBufListOpenCSV  (gfx_d3d/r_model.cpp:333)
 
-fileHandle_t __cdecl R_SceneSurfBufListOpenCSV(char *param_1,char *param_2)
+fileHandle_t __cdecl R_SceneSurfBufListOpenCSV(char *fileName,char *columnNames)
 
 {
-  fileHandle_t fVar1;
-  ulong64 uVar2;
+  fileHandle_t h;
+  ulong64 len;
   
   Com_Printf(0xf,"\nOpening file \"%s\" for writing.\n");
-  fVar1 = FS_FOpenTextFileWrite(param_1);
-  if (fVar1.handle.handle == -1) {
+  h = FS_FOpenTextFileWrite(fileName);
+  if (h.handle.handle == -1) {
     Com_PrintError(0xf,
                    "Couldn\'t open file \"%s\" for writing.\nPlease close \"%s\" and try again.\n\n"
                   );
     return (fileHandle_t)-1;
   }
   Com_Printf_NoFilter("\n");
-  if (param_2 == (char *)0x0) {
+  if (columnNames == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(columnNames)","%s");
   }
-  uVar2 = 0xffffffffffffffff;
+  len = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (param_2[uVar2] != '\0');
-  if (uVar2 == 0) {
+    len = len + 1;
+  } while (columnNames[len] != '\0');
+  if (len == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"(lineLength)","%s");
   }
-  FS_Write(param_2,uVar2,fVar1);
-  return (sysFileHandle_t)fVar1.handle.handle;
+  FS_Write(columnNames,len,h);
+  return (sysFileHandle_t)h.handle.handle;
 }
 
 
 // 1422EAF60  R_SceneSurfBufListAddLineToCSV  (gfx_d3d/r_model.cpp:355)
 
-void __cdecl R_SceneSurfBufListAddLineToCSV(fileHandle_t *param_1,char *param_2)
+void __cdecl R_SceneSurfBufListAddLineToCSV(fileHandle_t *file,char *line)
 
 {
-  ulong64 uVar1;
+  ulong64 len;
   
-  if (param_2 == (char *)0x0) {
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(line)","%s");
   }
-  if ((param_1->handle).handle != -1) {
-    uVar1 = 0xffffffffffffffff;
+  if ((file->handle).handle != -1) {
+    len = 0xffffffffffffffff;
     do {
-      uVar1 = uVar1 + 1;
-    } while (param_2[uVar1] != '\0');
-    if (uVar1 == 0) {
+      len = len + 1;
+    } while (line[len] != '\0');
+    if (len == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x169,
                          ASSERT_TYPE_ASSERT,"(lineLen)","%s");
     }
-    FS_Write(param_2,uVar1,(fileHandle_t)(param_1->handle).handle);
+    FS_Write(line,len,(fileHandle_t)(file->handle).handle);
   }
   return;
 }
@@ -471,11 +473,11 @@ void __cdecl R_SceneSurfBufListAddLineToCSV(fileHandle_t *param_1,char *param_2)
 
 // 1422EB060  R_SceneSurfBufListCloseCSV  (gfx_d3d/r_model.cpp:368)
 
-void __cdecl R_SceneSurfBufListCloseCSV(fileHandle_t *param_1,char *param_2)
+void __cdecl R_SceneSurfBufListCloseCSV(fileHandle_t *file,char *fileName)
 
 {
-  if ((param_1->handle).handle != -1) {
-    FS_FCloseFile((fileHandle_t)(param_1->handle).handle);
+  if ((file->handle).handle != -1) {
+    FS_FCloseFile((fileHandle_t)(file->handle).handle);
     Com_Printf(0xf,"Done writing file: \"%s\"\n\n");
     return;
   }
@@ -500,7 +502,7 @@ void __cdecl R_SceneSurfBufListCloseCSV(fileHandle_t *param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModel * __cdecl R_RegisterModel(char *param_1)
+XModel * __cdecl R_RegisterModel(char *name)
 
 {
   bool bVar1;
@@ -508,12 +510,12 @@ XModel * __cdecl R_RegisterModel(char *param_1)
   
   bVar1 = Com_GameMode_SupportsFeature(TRANSIENT_CUSTOMIZATION);
   if (bVar1) {
-    bVar1 = CL_TransientsMP_IsXModelNameLoaded(param_1);
+    bVar1 = CL_TransientsMP_IsXModelNameLoaded(name);
     if (!bVar1) {
       return (XModel *)0x0;
     }
   }
-  pXVar2 = XModelPrecache(param_1,(_func___cdecl_void_ptr_ulong64 *)0x0,
+  pXVar2 = XModelPrecache(name,(_func___cdecl_void_ptr_ulong64 *)0x0,
                           (_func___cdecl_void_ptr_ulong64 *)0x0);
   return pXVar2;
 }
@@ -537,7 +539,7 @@ XModel * __cdecl R_RegisterModel(char *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-XCompositeModelDef * __cdecl R_RegisterCompositeModel(char *param_1)
+XCompositeModelDef * __cdecl R_RegisterCompositeModel(char *name)
 
 {
   bool bVar1;
@@ -545,13 +547,13 @@ XCompositeModelDef * __cdecl R_RegisterCompositeModel(char *param_1)
   
   bVar1 = Com_GameMode_SupportsFeature(TRANSIENT_CUSTOMIZATION);
   if (bVar1) {
-    bVar1 = CL_TransientsMP_CanUseAsset(param_1,ASSET_TYPE_XCOMPOSITEMODEL);
+    bVar1 = CL_TransientsMP_CanUseAsset(name,ASSET_TYPE_XCOMPOSITEMODEL);
     if (!bVar1) {
       return (XCompositeModelDef *)0x0;
     }
   }
   pXVar2 = XCompositeModelPrecache
-                     (param_1,(_func___cdecl_void_ptr_ulong64 *)0x0,
+                     (name,(_func___cdecl_void_ptr_ulong64 *)0x0,
                       (_func___cdecl_void_ptr_ulong64 *)0x0);
   return pXVar2;
 }
@@ -578,7 +580,7 @@ XCompositeModelDef * __cdecl R_RegisterCompositeModel(char *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GfxBrushModel * __cdecl R_RegisterInlineModel(int param_1)
+GfxBrushModel * __cdecl R_RegisterInlineModel(int modelIndex)
 
 {
   if (rgp.world == (GfxWorld *)0x0) {
@@ -586,27 +588,27 @@ GfxBrushModel * __cdecl R_RegisterInlineModel(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if (param_1 < 0) {
+  if (modelIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"(modelIndex >= 0)","%s");
   }
-  if ((rgp.world)->modelCount <= param_1) {
+  if ((rgp.world)->modelCount <= modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(modelIndex < rgp.world->modelCount)","%s");
   }
-  return (rgp.world)->models + param_1;
+  return (rgp.world)->models + modelIndex;
 }
 
 
 // 1422EC830  R_SetIgnorePrecacheErrors  (gfx_d3d/r_model.cpp:443)
 // global rg 152ad4d12 HighGlobal bool (1)
 
-void __cdecl R_SetIgnorePrecacheErrors(int param_1)
+void __cdecl R_SetIgnorePrecacheErrors(int ignore)
 
 {
-  rg.ignorePrecacheErrors = param_1 != 0;
+  rg.ignorePrecacheErrors = ignore != 0;
   return;
 }
 
@@ -642,7 +644,7 @@ void __cdecl R_SetIgnorePrecacheErrors(int param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_XModelDebugBoxes(DObj *param_1,DObjPartBits *param_2)
+void __cdecl R_XModelDebugBoxes(DObj *obj,DObjPartBits *partBits)
 
 {
   uint uVar1;
@@ -655,18 +657,18 @@ void __cdecl R_XModelDebugBoxes(DObj *param_1,DObjPartBits *param_2)
   uint uVar8;
   int *piVar9;
   longlong lVar10;
-  vec4_t *pvVar11;
-  ulonglong uVar12;
+  vec4_t *color;
+  ulonglong uVar11;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  uint uVar19;
+  uint uVar18;
+  undefined4 uVar19;
   undefined4 uVar20;
   undefined4 uVar21;
-  undefined4 uVar22;
   undefined1 auStackY_80f8 [32];
   longlong local_80b0;
   vec3_t local_8090;
@@ -680,23 +682,23 @@ void __cdecl R_XModelDebugBoxes(DObj *param_1,DObjPartBits *param_2)
   
   uStack_30 = 0x1422ee11a;
   local_48 = __security_cookie ^ (ulonglong)auStackY_80f8;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x1d2,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pDVar7 = DObjGetRotTransArray(param_1);
+  pDVar7 = DObjGetRotTransArray(obj);
   if (pDVar7 != (DObjAnimMat *)0x0) {
-    uVar5 = DObjNumBones(param_1);
-    uVar12 = (ulonglong)(int)uVar5;
-    uVar6 = DObjTotalNumBones(param_1);
-    if (0xffe < uVar12) {
+    uVar5 = DObjNumBones(obj);
+    uVar11 = (ulonglong)(int)uVar5;
+    uVar6 = DObjTotalNumBones(obj);
+    if (0xffe < uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x1d9,
                          ASSERT_TYPE_ASSERT,
                          "(boneCount <= ( sizeof( *array_counter( boneInfoArray ) ) + 0 ))","%s");
     }
-    DObjGetBoneInfoClient(param_1,local_8038);
+    DObjGetBoneInfoClient(obj,local_8038);
     local_8050._0_8_ = 0x3f8000003f800000;
     local_8050._8_8_ = 0x3f8000003f800000;
     local_8060._0_8_ = 0x3f8000003f800000;
@@ -706,61 +708,61 @@ void __cdecl R_XModelDebugBoxes(DObj *param_1,DObjPartBits *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x1df,
                          ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
     }
-    if ((*(uint *)&param_2->field_0x1c >> 1 & 1) == 0) {
+    if ((*(uint *)&partBits->field_0x1c >> 1 & 1) == 0) {
       uVar6 = uVar5;
     }
     uVar8 = 0;
     if (0 < (int)uVar6) {
-      uVar19 = 0x80000000;
+      uVar18 = 0x80000000;
+      uVar19 = 0;
       uVar20 = 0;
       uVar21 = 0;
-      uVar22 = 0;
       local_80b0 = 0;
       do {
-        if ((int)uVar8 < (int)uVar12) {
+        if ((int)uVar8 < (int)uVar11) {
           if (0xff < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&param_2->field_0x0 + (ulonglong)(uVar8 >> 5) * 4) &
+          if ((*(uint *)(&partBits->field_0x0 + (ulonglong)(uVar8 >> 5) * 4) &
               0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) goto LAB_1422ee2f5;
         }
         else {
 LAB_1422ee2f5:
           pXVar3 = local_8038[local_80b0];
           piVar9 = boxVerts;
-          pvVar11 = &local_8060;
-          if ((int)uVar8 < (int)uVar12) {
-            pvVar11 = &local_8050;
+          color = &local_8060;
+          if ((int)uVar8 < (int)uVar11) {
+            color = &local_8050;
           }
           lVar10 = 0xc;
           do {
             uVar1 = *(uint *)&(pXVar3->bounds).halfSize;
             uVar2 = *piVar9;
-            auVar13._0_4_ = uVar1 ^ uVar19;
-            auVar13._4_4_ = uVar20;
-            auVar13._8_4_ = uVar21;
-            auVar13._12_4_ = uVar22;
+            auVar12._0_4_ = uVar1 ^ uVar18;
+            auVar12._4_4_ = uVar19;
+            auVar12._8_4_ = uVar20;
+            auVar12._12_4_ = uVar21;
             auVar4 = vpcmpeqd_avx(ZEXT416(uVar2 & 1),ZEXT416(0));
-            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar13,auVar4);
+            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar12,auVar4);
             local_8090.v[0] = auVar4._0_4_ + (pXVar3->bounds).midPoint.v[0];
             uVar1 = *(uint *)((longlong)&(pXVar3->bounds).halfSize + 4);
-            auVar14._0_4_ = uVar1 ^ uVar19;
-            auVar14._4_4_ = uVar20;
-            auVar14._8_4_ = uVar21;
-            auVar14._12_4_ = uVar22;
+            auVar13._0_4_ = uVar1 ^ uVar18;
+            auVar13._4_4_ = uVar19;
+            auVar13._8_4_ = uVar20;
+            auVar13._12_4_ = uVar21;
             auVar4 = vpcmpeqd_avx(ZEXT416(uVar2 & 2),ZEXT416(0));
-            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar14,auVar4);
+            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar13,auVar4);
             local_8090.v[1] = auVar4._0_4_ + (pXVar3->bounds).midPoint.v[1];
             uVar1 = *(uint *)((longlong)&(pXVar3->bounds).halfSize + 8);
             auVar4 = vpcmpeqd_avx(ZEXT416(uVar2 & 4),ZEXT416(0));
-            auVar15._0_4_ = uVar1 ^ uVar19;
-            auVar15._4_4_ = uVar20;
-            auVar15._8_4_ = uVar21;
-            auVar15._12_4_ = uVar22;
-            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar15,auVar4);
+            auVar14._0_4_ = uVar1 ^ uVar18;
+            auVar14._4_4_ = uVar19;
+            auVar14._8_4_ = uVar20;
+            auVar14._12_4_ = uVar21;
+            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar14,auVar4);
             local_8090.v[2] = auVar4._0_4_ + (pXVar3->bounds).midPoint.v[2];
             MatrixTransformVectorQuatTrans(&local_8090,pDVar7 + (int)uVar8,&local_8070);
             uVar2 = piVar9[1];
@@ -768,38 +770,38 @@ LAB_1422ee2f5:
             local_8070.v[1] = local_8070.v[1] + scene.def.viewOffset.v[1];
             local_8070.v[2] = local_8070.v[2] + scene.def.viewOffset.v[2];
             uVar1 = *(uint *)&(pXVar3->bounds).halfSize;
-            auVar16._0_4_ = uVar1 ^ uVar19;
-            auVar16._4_4_ = uVar20;
-            auVar16._8_4_ = uVar21;
-            auVar16._12_4_ = uVar22;
+            auVar15._0_4_ = uVar1 ^ uVar18;
+            auVar15._4_4_ = uVar19;
+            auVar15._8_4_ = uVar20;
+            auVar15._12_4_ = uVar21;
             auVar4 = vpcmpeqd_avx(ZEXT416(uVar2 & 1),ZEXT416(0));
-            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar16,auVar4);
+            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar15,auVar4);
             local_8090.v[0] = auVar4._0_4_ + (pXVar3->bounds).midPoint.v[0];
             uVar1 = *(uint *)((longlong)&(pXVar3->bounds).halfSize + 4);
-            auVar17._0_4_ = uVar1 ^ uVar19;
-            auVar17._4_4_ = uVar20;
-            auVar17._8_4_ = uVar21;
-            auVar17._12_4_ = uVar22;
+            auVar16._0_4_ = uVar1 ^ uVar18;
+            auVar16._4_4_ = uVar19;
+            auVar16._8_4_ = uVar20;
+            auVar16._12_4_ = uVar21;
             auVar4 = vpcmpeqd_avx(ZEXT416(uVar2 & 2),ZEXT416(0));
-            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar17,auVar4);
+            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar16,auVar4);
             local_8090.v[1] = auVar4._0_4_ + (pXVar3->bounds).midPoint.v[1];
             uVar1 = *(uint *)((longlong)&(pXVar3->bounds).halfSize + 8);
             auVar4 = vpcmpeqd_avx(ZEXT416(uVar2 & 4),ZEXT416(0));
-            auVar18._0_4_ = uVar1 ^ uVar19;
-            auVar18._4_4_ = uVar20;
-            auVar18._8_4_ = uVar21;
-            auVar18._12_4_ = uVar22;
-            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar18,auVar4);
+            auVar17._0_4_ = uVar1 ^ uVar18;
+            auVar17._4_4_ = uVar19;
+            auVar17._8_4_ = uVar20;
+            auVar17._12_4_ = uVar21;
+            auVar4 = vblendvps_avx(ZEXT416(uVar1),auVar17,auVar4);
             local_8090.v[2] = auVar4._0_4_ + (pXVar3->bounds).midPoint.v[2];
             MatrixTransformVectorQuatTrans(&local_8090,pDVar7 + (int)uVar8,&local_8080);
             local_8080.v[0] = local_8080.v[0] + scene.def.viewOffset.v[0];
             local_8080.v[1] = local_8080.v[1] + scene.def.viewOffset.v[1];
             local_8080.v[2] = local_8080.v[2] + scene.def.viewOffset.v[2];
             piVar9 = piVar9 + 2;
-            R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_8070,&local_8080,pvVar11);
+            R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_8070,&local_8080,color);
             lVar10 = lVar10 + -1;
           } while (lVar10 != 0);
-          uVar12 = (ulonglong)uVar5;
+          uVar11 = (ulonglong)uVar5;
         }
         local_80b0 = local_80b0 + 1;
         uVar8 = uVar8 + 1;
@@ -842,15 +844,15 @@ LAB_1422ee2f5:
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_XModelDebugAxes(DObj *param_1,DObjPartBits *param_2)
+void __cdecl R_XModelDebugAxes(DObj *obj,DObjPartBits *partBits)
 
 {
   int iVar1;
   DObjAnimMat *pDVar2;
   uint uVar3;
-  vec3_t *pvVar4;
-  vec4_t *pvVar5;
-  uint uVar6;
+  vec3_t *in;
+  vec4_t *pvVar4;
+  uint uVar5;
   undefined1 auStackY_d8 [32];
   vec3_t local_90;
   vec3_t local_80;
@@ -860,37 +862,37 @@ void __cdecl R_XModelDebugAxes(DObj *param_1,DObjPartBits *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pDVar2 = DObjGetRotTransArray(param_1);
+  pDVar2 = DObjGetRotTransArray(obj);
   if (pDVar2 != (DObjAnimMat *)0x0) {
     local_40 = 0x40c00000;
     local_60 = ___ymm_00000000000000000000000040c0000000000000000000000000000040c00000;
-    iVar1 = DObjNumBones(param_1);
-    DObjTotalNumBones(param_1);
+    iVar1 = DObjNumBones(obj);
+    DObjTotalNumBones(obj);
     if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x22a,
                          ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
     }
-    uVar6 = 0;
+    uVar5 = 0;
     if (0 < iVar1) {
       if (iVar1 < 1) goto LAB_1422edea5;
       do {
-        if (0xff < uVar6) {
+        if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)(&param_2->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar6 & 0x1f)) != 0) {
+        if ((*(uint *)(&partBits->field_0x0 + (ulonglong)(uVar5 >> 5) * 4) &
+            0x80000000U >> ((byte)uVar5 & 0x1f)) != 0) {
 LAB_1422edea5:
-          pvVar5 = &local_70;
-          pvVar4 = (vec3_t *)local_60;
+          pvVar4 = &local_70;
+          in = (vec3_t *)local_60;
           uVar3 = 0;
           do {
             local_70._0_8_ = 0;
@@ -902,23 +904,23 @@ LAB_1422edea5:
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            pvVar5->v[0] = 1.0;
-            MatrixTransformVectorQuatTrans(&vec3_origin,pDVar2 + (int)uVar6,&local_80);
+            pvVar4->v[0] = 1.0;
+            MatrixTransformVectorQuatTrans(&vec3_origin,pDVar2 + (int)uVar5,&local_80);
             local_80.v[0] = local_80.v[0] + scene.def.viewOffset.v[0];
             local_80.v[1] = local_80.v[1] + scene.def.viewOffset.v[1];
             local_80.v[2] = local_80.v[2] + scene.def.viewOffset.v[2];
-            MatrixTransformVectorQuatTrans(pvVar4,pDVar2 + (int)uVar6,&local_90);
+            MatrixTransformVectorQuatTrans(in,pDVar2 + (int)uVar5,&local_90);
             local_90.v[0] = local_90.v[0] + scene.def.viewOffset.v[0];
             local_90.v[1] = local_90.v[1] + scene.def.viewOffset.v[1];
             local_90.v[2] = local_90.v[2] + scene.def.viewOffset.v[2];
             R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_80,&local_90,&local_70);
             uVar3 = uVar3 + 1;
-            pvVar4 = pvVar4 + 1;
-            pvVar5 = (vec4_t *)(pvVar5->v + 1);
+            in = in + 1;
+            pvVar4 = (vec4_t *)(pvVar4->v + 1);
           } while ((int)uVar3 < 3);
         }
-        uVar6 = uVar6 + 1;
-      } while ((int)uVar6 < iVar1);
+        uVar5 = uVar5 + 1;
+      } while ((int)uVar5 < iVar1);
     }
   }
   return;
@@ -960,23 +962,23 @@ LAB_1422edea5:
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_XModelDebugSkel(DObj *param_1,DObjPartBits *param_2)
+void __cdecl R_XModelDebugSkel(DObj *obj,DObjPartBits *partBits)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint pos;
+  bool bVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
-  DObjAnimMat *pDVar6;
-  XModel *pXVar7;
-  uint uVar8;
-  uint uVar9;
-  bitarray_base<bitarray<256>_> *pbVar10;
-  ulonglong uVar11;
-  vec4_t *pvVar12;
-  int iVar13;
-  uint uVar14;
+  int iVar4;
+  DObjAnimMat *pDVar5;
+  XModel *model;
+  uint uVar6;
+  uint pos_00;
+  bitarray_base<bitarray<256>_> *pbVar7;
+  ulonglong uVar8;
+  vec4_t *color;
+  int iVar9;
+  uint modelIndex;
   undefined1 auStackY_1e8 [32];
   int local_1a4;
   vec3_t local_188;
@@ -986,103 +988,103 @@ void __cdecl R_XModelDebugSkel(DObj *param_1,DObjPartBits *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",600,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pDVar6 = DObjGetRotTransArray(param_1);
-  if (pDVar6 != (DObjAnimMat *)0x0) {
-    uVar3 = DObjNumBones(param_1);
+  pDVar5 = DObjGetRotTransArray(obj);
+  if (pDVar5 != (DObjAnimMat *)0x0) {
+    uVar2 = DObjNumBones(obj);
     if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x25f,
                          ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
     }
-    uVar4 = DObjGetNumModels(param_1);
-    if (uVar4 != 0) {
-      uVar14 = 0;
-      iVar13 = 0;
-      pXVar7 = DObjGetModel(param_1,0);
-      local_1a4 = XModelNumBones(pXVar7);
-      uVar8 = 0;
-      pbVar10 = local_168;
+    uVar3 = DObjGetNumModels(obj);
+    if (uVar3 != 0) {
+      modelIndex = 0;
+      iVar9 = 0;
+      model = DObjGetModel(obj,0);
+      local_1a4 = XModelNumBones(model);
+      uVar6 = 0;
+      pbVar7 = local_168;
       do {
-        *(undefined1 (*) [16])pbVar10 = (undefined1  [16])0x0;
-        pbVar10 = pbVar10 + 0x10;
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < 2);
-      uVar11 = 0;
-      if (0 < (int)uVar3) {
+        *(undefined1 (*) [16])pbVar7 = (undefined1  [16])0x0;
+        pbVar7 = pbVar7 + 0x10;
+        uVar6 = uVar6 + 1;
+      } while (uVar6 < 2);
+      uVar8 = 0;
+      if (0 < (int)uVar2) {
         do {
-          uVar8 = (uint)uVar11;
-          if (0xff < uVar8) {
+          uVar6 = (uint)uVar8;
+          if (0xff < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&param_2->field_0x0 + (uVar11 >> 5) * 4) &
-              0x80000000U >> ((byte)uVar11 & 0x1f)) != 0) {
-            if (local_1a4 <= (int)uVar8) {
-              uVar14 = uVar14 + 1;
-              if (uVar4 <= uVar14) {
+          if ((*(uint *)(&partBits->field_0x0 + (uVar8 >> 5) * 4) &
+              0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
+            if (local_1a4 <= (int)uVar6) {
+              modelIndex = modelIndex + 1;
+              if (uVar3 <= modelIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",
                                    0x275,ASSERT_TYPE_ASSERT,
                                    "(unsigned)( modelIndex ) < (unsigned)( modelCount )",
                                    "modelIndex doesn\'t index modelCount\n\t%i not in [0, %i)");
               }
-              pXVar7 = DObjGetModel(param_1,uVar14);
-              if (pXVar7 == (XModel *)0x0) {
+              model = DObjGetModel(obj,modelIndex);
+              if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",
                                    0x277,ASSERT_TYPE_ASSERT,"(xmodel)","%s");
               }
-              iVar5 = XModelNumBones(pXVar7);
-              local_1a4 = local_1a4 + iVar5;
-              iVar5 = XModelNumBones(pXVar7);
-              iVar13 = iVar13 + iVar5;
+              iVar4 = XModelNumBones(model);
+              local_1a4 = local_1a4 + iVar4;
+              iVar4 = XModelNumBones(model);
+              iVar9 = iVar9 + iVar4;
             }
-            MatrixTransformVectorQuatTrans(&vec3_origin,pDVar6 + (int)uVar8,&local_188);
+            MatrixTransformVectorQuatTrans(&vec3_origin,pDVar5 + (int)uVar6,&local_188);
             local_188.v[0] = local_188.v[0] + scene.def.viewOffset.v[0];
             local_188.v[1] = local_188.v[1] + scene.def.viewOffset.v[1];
             local_188.v[2] = local_188.v[2] + scene.def.viewOffset.v[2];
-            DObjGetBoneName(param_1,uVar8);
+            DObjGetBoneName(obj,uVar6);
             Com_sprintf(local_148,0x100,"%i:%s");
             R_AddDebugString(&frontEndDataOut->debugGlobals,&local_188,&colorWhite,fontSize,
                              local_148);
-            if (((pXVar7->parentList != (uchar *)0x0) &&
-                (uVar9 = (uVar8 - iVar13) -
-                         (uint)pXVar7->parentList
-                               [(int)((uVar8 - iVar13) - (uint)pXVar7->numRootBones)],
-                -1 < (int)uVar9)) && ((int)uVar9 < (int)(uint)pXVar7->numBones)) {
-              uVar1 = uVar9 + iVar13;
-              if (uVar3 <= uVar1) {
+            if (((model->parentList != (uchar *)0x0) &&
+                (pos_00 = (uVar6 - iVar9) -
+                          (uint)model->parentList
+                                [(int)((uVar6 - iVar9) - (uint)model->numRootBones)],
+                -1 < (int)pos_00)) && ((int)pos_00 < (int)(uint)model->numBones)) {
+              pos = pos_00 + iVar9;
+              if (uVar2 <= pos) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",
                                    0x28d,ASSERT_TYPE_ASSERT,
                                    "(unsigned)( dobjParentIndex ) < (unsigned)( boneCount )",
                                    "dobjParentIndex doesn\'t index boneCount\n\t%i not in [0, %i)");
               }
-              bVar2 = bitarray_base<bitarray<256>_>::testBit
-                                ((bitarray_base<bitarray<256>_> *)param_2,uVar1);
-              if (bVar2) {
-                MatrixTransformVectorQuatTrans(&vec3_origin,pDVar6 + (int)uVar1,&local_178);
+              bVar1 = bitarray_base<bitarray<256>_>::testBit
+                                ((bitarray_base<bitarray<256>_> *)partBits,pos);
+              if (bVar1) {
+                MatrixTransformVectorQuatTrans(&vec3_origin,pDVar5 + (int)pos,&local_178);
                 local_178.v[0] = local_178.v[0] + scene.def.viewOffset.v[0];
                 local_178.v[1] = local_178.v[1] + scene.def.viewOffset.v[1];
                 local_178.v[2] = local_178.v[2] + scene.def.viewOffset.v[2];
-                bVar2 = FX_Dismemberment_IsBoneDismembered
-                                  (frontEndDataOut->localClientNum,param_1,uVar1,false);
-                pvVar12 = &colorDkOrange;
-                if (!bVar2) {
-                  pvVar12 = &colorMdCyan;
+                bVar1 = FX_Dismemberment_IsBoneDismembered
+                                  (frontEndDataOut->localClientNum,obj,pos,false);
+                color = &colorDkOrange;
+                if (!bVar1) {
+                  color = &colorMdCyan;
                 }
-                R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_188,&local_178,pvVar12);
-                bVar2 = bitarray_base<bitarray<256>_>::testBit(local_168,uVar9);
-                if (!bVar2) {
-                  bitarray_base<bitarray<256>_>::setBit(local_168,uVar9);
-                  DObjGetBoneName(param_1,uVar1);
+                R_AddDebugLine(&frontEndDataOut->debugGlobals,&local_188,&local_178,color);
+                bVar1 = bitarray_base<bitarray<256>_>::testBit(local_168,pos_00);
+                if (!bVar1) {
+                  bitarray_base<bitarray<256>_>::setBit(local_168,pos_00);
+                  DObjGetBoneName(obj,pos);
                   Com_sprintf(local_148,0x100,"%i:%s");
                   R_AddDebugString(&frontEndDataOut->debugGlobals,&local_178,&colorWhite,fontSize,
                                    local_148);
@@ -1090,8 +1092,8 @@ void __cdecl R_XModelDebugSkel(DObj *param_1,DObjPartBits *param_2)
               }
             }
           }
-          uVar11 = (ulonglong)(uVar8 + 1);
-        } while ((int)(uVar8 + 1) < (int)uVar3);
+          uVar8 = (ulonglong)(uVar6 + 1);
+        } while ((int)(uVar6 + 1) < (int)uVar2);
       }
     }
   }
@@ -1120,17 +1122,17 @@ void __cdecl R_XModelDebugSkel(DObj *param_1,DObjPartBits *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_XModelDebug(DObj *param_1,DObjPartBits *param_2)
+void __cdecl R_XModelDebug(DObj *obj,DObjPartBits *partBits)
 
 {
   if (((r_xdebug->current).color[0] & 1) != 0) {
-    R_XModelDebugBoxes(param_1,param_2);
+    R_XModelDebugBoxes(obj,partBits);
   }
   if (((r_xdebug->current).color[0] & 2) != 0) {
-    R_XModelDebugAxes(param_1,param_2);
+    R_XModelDebugAxes(obj,partBits);
   }
   if (((r_xdebug->current).color[0] & 4) != 0) {
-    R_XModelDebugSkel(param_1,param_2);
+    R_XModelDebugSkel(obj,partBits);
   }
   return;
 }
@@ -1176,10 +1178,10 @@ void __cdecl R_XModelDebug(DObj *param_1,DObjPartBits *param_2)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 int __cdecl
-R_SkinXModel(XModelDrawInfo *param_1,XModel *param_2,DObj *param_3,GfxPlacement *param_4,
-            float param_5,GfxPlacement *param_6,float param_7,GfxPlacement *param_8,
-            GfxPlacement *param_9,uint param_10,bool param_11,uint param_12,ushort param_13,
-            uint param_14,float param_15)
+R_SkinXModel(XModelDrawInfo *modelInfo,XModel *model,DObj *obj,GfxPlacement *placement,float scale,
+            GfxPlacement *placementPrevFrame,float scalePrevFrame,GfxPlacement *part0Placement,
+            GfxPlacement *extraPartPlacements,uint numPartPlacements,bool isMotionblurModel,
+            uint gfxEntIndex,ushort gfxPackedEntityIndexBase,uint mapEntLookup,float materialLod)
 
 {
   uint *puVar1;
@@ -1192,19 +1194,19 @@ R_SkinXModel(XModelDrawInfo *param_1,XModel *param_2,DObj *param_3,GfxPlacement 
   bool bVar8;
   byte bVar9;
   ushort uVar10;
-  ThreadContext TVar11;
-  uint uVar12;
-  int iVar13;
-  void *pvVar14;
-  XModelLodInfo *pXVar15;
-  uint uVar16;
-  long *plVar17;
-  DObjAnimMat *pDVar18;
-  ulonglong *puVar19;
-  XSurface *pXVar20;
-  ulonglong uVar21;
-  float fVar22;
-  float fVar23;
+  ThreadContext threadContext;
+  uint uVar11;
+  int iVar12;
+  void *pvVar13;
+  XModelLodInfo *pXVar14;
+  uint uVar15;
+  long *plVar16;
+  DObjAnimMat *mat;
+  ulonglong *puVar17;
+  XSurface *surf;
+  ulonglong uVar18;
+  float fVar19;
+  float fVar20;
   undefined1 auStackY_12d68 [32];
   byte bStack_12d08;
   uint uStack_12d04;
@@ -1237,19 +1239,19 @@ R_SkinXModel(XModelDrawInfo *param_1,XModel *param_2,DObj *param_3,GfxPlacement 
   ulonglong local_f8 [23];
   
   local_f8[0] = __security_cookie ^ (ulonglong)auStackY_12d68;
-  pDStack_12cf0 = param_3;
-  pXStack_12ce8 = param_1;
-  if (param_2 == (XModel *)0x0) {
+  pDStack_12cf0 = obj;
+  pXStack_12ce8 = modelInfo;
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar12 = param_1->lod;
-  if (uVar12 == 6) {
+  uVar11 = modelInfo->lod;
+  if (uVar11 == 6) {
     return 0;
   }
-  pvVar14 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar14 + 0x12a8);
+  pvVar13 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar13 + 0x12a8);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1259,9 +1261,9 @@ R_SkinXModel(XModelDrawInfo *param_1,XModel *param_2,DObj *param_3,GfxPlacement 
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar16 = *puVar1;
-  *puVar1 = uVar16 + 1;
-  if (2 < uVar16 + 1) {
+  uVar15 = *puVar1;
+  *puVar1 = uVar15 + 1;
+  if (2 < uVar15 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -1270,70 +1272,69 @@ R_SkinXModel(XModelDrawInfo *param_1,XModel *param_2,DObj *param_3,GfxPlacement 
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar19 = (ulonglong *)((longlong)pvVar14 + 0x828);
-  if (*puVar19 < (longlong)pvVar14 + 0x28U) {
+  puVar17 = (ulonglong *)((longlong)pvVar13 + 0x828);
+  if (*puVar17 < (longlong)pvVar13 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
                        "%s");
   }
-  *puVar19 = *puVar19 + 8;
-  if (puVar19 <= (ulonglong *)*puVar19) {
+  *puVar17 = *puVar17 + 8;
+  if (puVar17 <= (ulonglong *)*puVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x65,
                        ASSERT_TYPE_ASSERT,
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
-  *(uint **)*puVar19 = puVar1;
-  if (*puVar19 <= (longlong)pvVar14 + 0x28U) {
+  *(uint **)*puVar17 = puVar1;
+  if (*puVar17 <= (longlong)pvVar13 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar5 = rdtsc();
-  *(int *)((longlong)pvVar14 + (longlong)(int)*puVar1 * 4 + 0x12b0) = (int)uVar5;
+  *(int *)((longlong)pvVar13 + (longlong)(int)*puVar1 * 4 + 0x12b0) = (int)uVar5;
   bVar8 = Sys_HasValidCurrentThreadContext();
   if (bVar8) {
-    TVar11 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar11 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar11,0x43,(char *)0x0,0);
-  if (param_2 == (XModel *)0x0) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x43,(char *)0x0,0);
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_2->numLods <= uVar12) {
+  if (model->numLods <= uVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x4d1,
                        ASSERT_TYPE_ASSERT,"((unsigned)( lodIndex ) < (unsigned)( model->numLods ))",
                        "%s\n\t%d doesn\'t index %d \n\t%i not in [0, %i) for model \'%s\'");
   }
-  fVar22 = param_5;
+  fVar19 = scale;
   if ((r_subdiv->current).enabled != false) {
-    pXVar15 = XModelGetLodInfo(param_2,uVar12);
-    if (pXVar15 == (XModelLodInfo *)0x0) {
+    pXVar14 = XModelGetLodInfo(model,uVar11);
+    if (pXVar14 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x4d9,
                          ASSERT_TYPE_ASSERT,"(lodInfo)","%s\n\tNull lod info (%d) for model \'%s\'")
       ;
     }
-    if ((pXVar15->flags & XMODEL_LODINFO_FLAG_SUBDIV) != XMODEL_LODINFO_FLAG_NONE) {
-      QuatToAxis(&param_4->quat,&tStack_12bf8);
-      bStack_12d08 = R_GetModelSubdivLodLevel(param_2,uVar12,&param_4->origin,&tStack_12bf8,param_5)
-      ;
-      if ((bStack_12d08 == 0) || (bVar8 = R_CacheRigidSubdivLod(param_2,uVar12), bVar8))
+    if ((pXVar14->flags & XMODEL_LODINFO_FLAG_SUBDIV) != XMODEL_LODINFO_FLAG_NONE) {
+      QuatToAxis(&placement->quat,&tStack_12bf8);
+      bStack_12d08 = R_GetModelSubdivLodLevel(model,uVar11,&placement->origin,&tStack_12bf8,scale);
+      if ((bStack_12d08 == 0) || (bVar8 = R_CacheRigidSubdivLod(model,uVar11), bVar8))
       goto LAB_1422ecd75;
     }
   }
   bStack_12d08 = 0;
 LAB_1422ecd75:
   uStack_12d04 = 0;
-  uVar12 = XModelGetSurfaces(param_2,&pXStack_12ce0,uVar12);
-  if (uVar12 == 0) {
+  uVar11 = XModelGetSurfaces(model,&pXStack_12ce0,uVar11);
+  if (uVar11 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x361,
                        ASSERT_TYPE_ASSERT,"(surfaceCount)",
@@ -1342,43 +1343,43 @@ LAB_1422ecd75:
   if (pDStack_12cf0 != (DObj *)0x0) {
     DObjGetHidePartBits(pDStack_12cf0,&DStack_12c58);
   }
-  if (0x80 < (int)uVar12) {
+  if (0x80 < (int)uVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(surfaceCount <= DOBJ_MAX_SURFS)",
                        "%s\n\tR_SkinXModel : model %s lod %d : surfaceCount %d exceeds DOBJ_MAX_SURFS (%d)."
                       );
   }
-  puVar19 = auStack_113c8;
-  lStack_12cd8 = (longlong)(int)uVar12;
-  if (0 < (int)uVar12) {
-    fVar23 = 4096.0;
+  puVar17 = auStack_113c8;
+  lStack_12cd8 = (longlong)(int)uVar11;
+  if (0 < (int)uVar11) {
+    fVar20 = 4096.0;
     lStack_12d00 = 0;
     do {
-      if (local_1348 < puVar19) {
+      if (local_1348 < puVar17) {
         R_WarnOncePerFrame(R_WARN_MAX_SURF_BUF);
 LAB_1422ecef8:
-        *(undefined4 *)puVar19 = 0xfffffffd;
-        puVar19 = (ulonglong *)((longlong)puVar19 + 4);
-        if (local_f8 < puVar19) {
-          XModelGetName(param_2);
-          iVar13 = 0x377;
+        *(undefined4 *)puVar17 = 0xfffffffd;
+        puVar17 = (ulonglong *)((longlong)puVar17 + 4);
+        if (local_f8 < puVar17) {
+          XModelGetName(model);
+          iVar12 = 0x377;
 LAB_1422ecf2a:
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",iVar13,
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",iVar12,
                              ASSERT_TYPE_ASSERT,"(surfPos <= surfBuf + sizeof( surfBuf ))",
                              "%s\n\tDOBJ_MAX_SURFS exceeded for \'%s\'");
         }
       }
       else {
         if (rg.drawRigidModels == false) goto LAB_1422ecef8;
-        pXVar20 = pXStack_12ce0 + lStack_12d00;
+        surf = pXStack_12ce0 + lStack_12d00;
         if (pDStack_12cf0 != (DObj *)0x0) {
-          uVar16 = 0;
+          uVar15 = 0;
           do {
             auVar6 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (pXVar20->blendVertCounts + (ulonglong)uVar16 * 8 + 0x30));
-            if (1 < uVar16) {
+                                 (surf->blendVertCounts + (ulonglong)uVar15 * 8 + 0x30));
+            if (1 < uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                                  ASSERT_TYPE_ASSERT,
@@ -1386,152 +1387,152 @@ LAB_1422ecf2a:
                                  "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
             }
             auVar7 = vlddqu_avx(*(undefined1 (*) [16])
-                                 (&DStack_12c58.field_0x0 + (ulonglong)uVar16 * 0x10));
+                                 (&DStack_12c58.field_0x0 + (ulonglong)uVar15 * 0x10));
             auVar6 = vpand_avx(auVar7,auVar6);
             if (auVar6 != (undefined1  [16])0x0) goto LAB_1422ecef8;
-            uVar16 = uVar16 + 1;
-          } while (uVar16 < 2);
+            uVar15 = uVar15 + 1;
+          } while (uVar15 < 2);
         }
-        *(undefined4 *)puVar19 = 0xfffffffc;
-        uVar10 = truncate_cast<unsigned_short,unsigned_int>(param_12);
-        *(ushort *)(puVar19 + 2) = uVar10;
-        uVar10 = truncate_cast<unsigned_short,unsigned_int>(param_14);
-        *(ushort *)((longlong)puVar19 + 0x12) = uVar10;
-        *(ushort *)((longlong)puVar19 + 0x32) = param_13;
-        *(undefined4 *)((longlong)puVar19 + 0x14) = 0;
-        *(undefined8 *)((longlong)puVar19 + 4) = 0xffffffffffffffff;
-        *(float *)((longlong)puVar19 + 0x1c) = param_15;
+        *(undefined4 *)puVar17 = 0xfffffffc;
+        uVar10 = truncate_cast<unsigned_short,unsigned_int>(gfxEntIndex);
+        *(ushort *)(puVar17 + 2) = uVar10;
+        uVar10 = truncate_cast<unsigned_short,unsigned_int>(mapEntLookup);
+        *(ushort *)((longlong)puVar17 + 0x12) = uVar10;
+        *(ushort *)((longlong)puVar17 + 0x32) = gfxPackedEntityIndexBase;
+        *(undefined4 *)((longlong)puVar17 + 0x14) = 0;
+        *(undefined8 *)((longlong)puVar17 + 4) = 0xffffffffffffffff;
+        *(float *)((longlong)puVar17 + 0x1c) = materialLod;
         if (((bStack_12d08 == 0) || ((r_subdiv->current).enabled == false)) ||
-           (pXVar20->subdivLevelCount == '\0')) {
-          *(undefined1 *)((longlong)puVar19 + 0x36) = 0;
+           (surf->subdivLevelCount == '\0')) {
+          *(undefined1 *)((longlong)puVar17 + 0x36) = 0;
 LAB_1422ed289:
-          *(undefined4 *)(puVar19 + 8) = 0xfffffffb;
+          *(undefined4 *)(puVar17 + 8) = 0xfffffffb;
         }
         else {
-          *(byte *)((longlong)puVar19 + 0x36) = bStack_12d08;
-          bVar9 = R_GetSurfaceSubdivLevel(pXVar20,(uint)bStack_12d08);
-          uVar16 = R_GetSubdivSurfTessFactorsTotalCacheSize(pXVar20,(uint)bVar9);
-          if (uVar16 == 0) goto LAB_1422ed289;
-          bVar8 = R_AllocSubdivSkinnedCachedVerts(uVar16,&iStack_12cf4);
+          *(byte *)((longlong)puVar17 + 0x36) = bStack_12d08;
+          bVar9 = R_GetSurfaceSubdivLevel(surf,(uint)bStack_12d08);
+          uVar15 = R_GetSubdivSurfTessFactorsTotalCacheSize(surf,(uint)bVar9);
+          if (uVar15 == 0) goto LAB_1422ed289;
+          bVar8 = R_AllocSubdivSkinnedCachedVerts(uVar15,&iStack_12cf4);
           if (!bVar8) goto LAB_1422ecef8;
-          *(int *)(puVar19 + 8) = iStack_12cf4;
+          *(int *)(puVar17 + 8) = iStack_12cf4;
           bVar8 = R_AddRigidSubdivTessFactorsCmd
-                            ((frontEndDataOut->compute).cmdList,pXVar20,(uint)bVar9,iStack_12cf4,-1,
-                             param_4,fVar22,GfxViewDomain_World);
+                            ((frontEndDataOut->compute).cmdList,surf,(uint)bVar9,iStack_12cf4,-1,
+                             placement,fVar19,GfxViewDomain_World);
           if (!bVar8) goto LAB_1422ecef8;
         }
-        puVar19[7] = (ulonglong)pXVar20;
-        *(float *)(puVar19 + 9) = fVar22;
-        if ((param_10 == 0) || (pXVar20->rigidVertLists == (XRigidVertList *)0x0)) {
-          fVar2 = (param_4->origin).v[1];
-          *(int *)((longlong)puVar19 + 0x5c) = (int)(fVar23 * (param_4->origin).v[0]);
-          fVar3 = (param_4->origin).v[2];
-          *(int *)(puVar19 + 0xc) = (int)(fVar23 * fVar2);
-          *(int *)((longlong)puVar19 + 100) = (int)(fVar23 * fVar3);
-          *(float *)((longlong)puVar19 + 0x4c) = (param_4->quat).v[0];
-          *(float *)(puVar19 + 10) = (param_4->quat).v[1];
-          *(float *)((longlong)puVar19 + 0x54) = (param_4->quat).v[2];
-          *(float *)(puVar19 + 0xb) = (param_4->quat).v[3];
+        puVar17[7] = (ulonglong)surf;
+        *(float *)(puVar17 + 9) = fVar19;
+        if ((numPartPlacements == 0) || (surf->rigidVertLists == (XRigidVertList *)0x0)) {
+          fVar2 = (placement->origin).v[1];
+          *(int *)((longlong)puVar17 + 0x5c) = (int)(fVar20 * (placement->origin).v[0]);
+          fVar3 = (placement->origin).v[2];
+          *(int *)(puVar17 + 0xc) = (int)(fVar20 * fVar2);
+          *(int *)((longlong)puVar17 + 100) = (int)(fVar20 * fVar3);
+          *(float *)((longlong)puVar17 + 0x4c) = (placement->quat).v[0];
+          *(float *)(puVar17 + 10) = (placement->quat).v[1];
+          *(float *)((longlong)puVar17 + 0x54) = (placement->quat).v[2];
+          *(float *)(puVar17 + 0xb) = (placement->quat).v[3];
         }
         else {
-          uVar10 = pXVar20->rigidVertLists->boneIndexOffset;
-          pDVar18 = param_2->baseMat + uVar10;
-          puVar19[4] = (ulonglong)param_2->baseMat;
-          if (param_10 <= uVar10) {
+          uVar10 = surf->rigidVertLists->boneIndexOffset;
+          mat = model->baseMat + uVar10;
+          puVar17[4] = (ulonglong)model->baseMat;
+          if (numPartPlacements <= uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x3ce,
                                ASSERT_TYPE_ASSERT,"(boneOffset < numPartPlacements)",
                                "%s\n\tBad bone index (%d) for XModel \'%s\', which has a bone count of %d."
                               );
           }
-          LocalConvertQuatToInverseSkelMat(pDVar18,&DStack_12c38);
+          LocalConvertQuatToInverseSkelMat(mat,&DStack_12c38);
           if (uVar10 == 0) {
-            if (param_8 == (GfxPlacement *)0x0) {
-              XModelGetName(param_2);
+            if (part0Placement == (GfxPlacement *)0x0) {
+              XModelGetName(model);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x3d2,
                                  ASSERT_TYPE_ASSERT,"(part0Placement)",
                                  "%s\n\tNull part0Placement for XModel \'%s\'");
             }
-            vStack_12cc8._0_8_ = *(undefined8 *)&param_8->quat;
-            vStack_12cc8._8_8_ = *(undefined8 *)((longlong)&param_8->quat + 8);
-            fStack_12cb4 = (param_8->origin).v[1];
-            fStack_12cb8 = (param_8->origin).v[0];
-            fStack_12cb0 = (param_8->origin).v[2];
+            vStack_12cc8._0_8_ = *(undefined8 *)&part0Placement->quat;
+            vStack_12cc8._8_8_ = *(undefined8 *)((longlong)&part0Placement->quat + 8);
+            fStack_12cb4 = (part0Placement->origin).v[1];
+            fStack_12cb8 = (part0Placement->origin).v[0];
+            fStack_12cb0 = (part0Placement->origin).v[2];
           }
           else {
-            if (param_9 == (GfxPlacement *)0x0) {
-              XModelGetName(param_2);
+            if (extraPartPlacements == (GfxPlacement *)0x0) {
+              XModelGetName(model);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x3d8,
                                  ASSERT_TYPE_ASSERT,"(extraPartPlacements)",
                                  "%s\n\tNull extraPartPlacements for XModel \'%s\'");
             }
-            vStack_12cc8._0_8_ = *(undefined8 *)&param_9[(ulonglong)uVar10 - 1].quat;
-            vStack_12cc8._8_8_ = *(undefined8 *)((longlong)&param_9[(ulonglong)uVar10 - 1].quat + 8)
-            ;
-            fStack_12cb4 = param_9[(ulonglong)uVar10 - 1].origin.v[1];
-            fStack_12cb8 = param_9[(ulonglong)uVar10 - 1].origin.v[0];
-            fStack_12cb0 = param_9[(ulonglong)uVar10 - 1].origin.v[2];
+            vStack_12cc8._0_8_ = *(undefined8 *)&extraPartPlacements[(ulonglong)uVar10 - 1].quat;
+            vStack_12cc8._8_8_ =
+                 *(undefined8 *)((longlong)&extraPartPlacements[(ulonglong)uVar10 - 1].quat + 8);
+            fStack_12cb4 = extraPartPlacements[(ulonglong)uVar10 - 1].origin.v[1];
+            fStack_12cb8 = extraPartPlacements[(ulonglong)uVar10 - 1].origin.v[0];
+            fStack_12cb0 = extraPartPlacements[(ulonglong)uVar10 - 1].origin.v[2];
           }
           uStack_12cac = 0x40000000;
           LocalConvertQuatToSkelMat
                     ((DObjAnimMat *)&vStack_12cc8._s_1,(DObjSkelMat *)&tStack_12c98._s_1);
-          fVar22 = (pDVar18->quat).v[3];
-          fVar2 = (pDVar18->quat).v[0];
-          fVar3 = (pDVar18->quat).v[2];
-          fVar4 = (pDVar18->quat).v[1];
-          fStack_12ca8 = ((vStack_12cc8.v[0] * fVar22 - vStack_12cc8.v[3] * fVar2) -
+          fVar19 = (mat->quat).v[3];
+          fVar2 = (mat->quat).v[0];
+          fVar3 = (mat->quat).v[2];
+          fVar4 = (mat->quat).v[1];
+          fStack_12ca8 = ((vStack_12cc8.v[0] * fVar19 - vStack_12cc8.v[3] * fVar2) -
                          vStack_12cc8.v[1] * fVar3) + vStack_12cc8.v[2] * fVar4;
           fStack_12ca4 = ((vStack_12cc8.v[0] * fVar3 - vStack_12cc8.v[3] * fVar4) +
-                         vStack_12cc8.v[1] * fVar22) - vStack_12cc8.v[2] * fVar2;
+                         vStack_12cc8.v[1] * fVar19) - vStack_12cc8.v[2] * fVar2;
           fStack_12ca0 = (vStack_12cc8.v[1] * fVar2 -
                          (vStack_12cc8.v[0] * fVar4 + vStack_12cc8.v[3] * fVar3)) +
-                         vStack_12cc8.v[2] * fVar22;
-          fStack_12c9c = vStack_12cc8.v[0] * fVar2 + vStack_12cc8.v[3] * fVar22 +
+                         vStack_12cc8.v[2] * fVar19;
+          fStack_12c9c = vStack_12cc8.v[0] * fVar2 + vStack_12cc8.v[3] * fVar19 +
                          vStack_12cc8.v[1] * fVar4 + vStack_12cc8.v[2] * fVar3;
-          fVar22 = SQRT(fStack_12ca4 * fStack_12ca4 + fStack_12ca8 * fStack_12ca8 +
+          fVar19 = SQRT(fStack_12ca4 * fStack_12ca4 + fStack_12ca8 * fStack_12ca8 +
                         fStack_12ca0 * fStack_12ca0 + fStack_12c9c * fStack_12c9c);
-          if (fVar22 != 0.0) {
-            fVar22 = 1.0 / fVar22;
-            fStack_12ca8 = fVar22 * fStack_12ca8;
-            fStack_12ca4 = fVar22 * fStack_12ca4;
-            fStack_12ca0 = fVar22 * fStack_12ca0;
-            fStack_12c9c = fVar22 * fStack_12c9c;
+          if (fVar19 != 0.0) {
+            fVar19 = 1.0 / fVar19;
+            fStack_12ca8 = fVar19 * fStack_12ca8;
+            fStack_12ca4 = fVar19 * fStack_12ca4;
+            fStack_12ca0 = fVar19 * fStack_12ca0;
+            fStack_12c9c = fVar19 * fStack_12c9c;
           }
-          *(float *)((longlong)puVar19 + 0x4c) = fStack_12ca8;
-          *(float *)(puVar19 + 10) = fStack_12ca4;
-          *(float *)((longlong)puVar19 + 0x54) = fStack_12ca0;
-          *(float *)(puVar19 + 0xb) = fStack_12c9c;
-          *(int *)((longlong)puVar19 + 0x5c) =
+          *(float *)((longlong)puVar17 + 0x4c) = fStack_12ca8;
+          *(float *)(puVar17 + 10) = fStack_12ca4;
+          *(float *)((longlong)puVar17 + 0x54) = fStack_12ca0;
+          *(float *)(puVar17 + 0xb) = fStack_12c9c;
+          *(int *)((longlong)puVar17 + 0x5c) =
                (int)((DStack_12c38.origin.v[1] * (float)tStack_12c98._16_4_ +
                       DStack_12c38.origin.v[0] * (float)tStack_12c98._0_4_ +
-                      DStack_12c38.origin.v[2] * (float)tStack_12c98._32_4_ + fStack_12c68) * fVar23
+                      DStack_12c38.origin.v[2] * (float)tStack_12c98._32_4_ + fStack_12c68) * fVar20
                     );
-          *(int *)(puVar19 + 0xc) =
+          *(int *)(puVar17 + 0xc) =
                (int)((DStack_12c38.origin.v[1] * (float)tStack_12c98._20_4_ +
                       DStack_12c38.origin.v[0] * (float)tStack_12c98._4_4_ +
-                      DStack_12c38.origin.v[2] * (float)tStack_12c98._36_4_ + fStack_12c64) * fVar23
+                      DStack_12c38.origin.v[2] * (float)tStack_12c98._36_4_ + fStack_12c64) * fVar20
                     );
-          *(int *)((longlong)puVar19 + 100) =
+          *(int *)((longlong)puVar17 + 100) =
                (int)((DStack_12c38.origin.v[1] * (float)tStack_12c98._24_4_ +
                       DStack_12c38.origin.v[0] * (float)tStack_12c98._8_4_ +
-                      DStack_12c38.origin.v[2] * (float)tStack_12c98._40_4_ + fStack_12c60) * fVar23
+                      DStack_12c38.origin.v[2] * (float)tStack_12c98._40_4_ + fStack_12c60) * fVar20
                     );
-          fVar22 = param_5;
+          fVar19 = scale;
         }
-        *(undefined2 *)((longlong)puVar19 + 0x34) = 0xffff;
-        if (param_11) {
-          uVar21 = (ulonglong)uStack_12d04;
+        *(undefined2 *)((longlong)puVar17 + 0x34) = 0xffff;
+        if (isMotionblurModel) {
+          uVar18 = (ulonglong)uStack_12d04;
           if (uStack_12d04 + 0x20 < 0x1801) {
-            *(float *)((longlong)afStack_12bc8 + uVar21) = param_7;
+            *(float *)((longlong)afStack_12bc8 + uVar18) = scalePrevFrame;
             CopyVec3ToPreciseVec3
-                      (&param_6->origin,(base_vec3_t<int> *)((longlong)abStack_12bb4 + uVar21),'\f')
-            ;
-            *(float *)((longlong)afStack_12bc8 + uVar21 + 4) = (param_6->quat).v[0];
-            *(float *)((longlong)afStack_12bc8 + uVar21 + 8) = (param_6->quat).v[1];
-            *(float *)((longlong)afStack_12bc8 + uVar21 + 0xc) = (param_6->quat).v[2];
-            *(float *)((longlong)afStack_12bc8 + uVar21 + 0x10) = (param_6->quat).v[3];
+                      (&placementPrevFrame->origin,
+                       (base_vec3_t<int> *)((longlong)abStack_12bb4 + uVar18),'\f');
+            *(float *)((longlong)afStack_12bc8 + uVar18 + 4) = (placementPrevFrame->quat).v[0];
+            *(float *)((longlong)afStack_12bc8 + uVar18 + 8) = (placementPrevFrame->quat).v[1];
+            *(float *)((longlong)afStack_12bc8 + uVar18 + 0xc) = (placementPrevFrame->quat).v[2];
+            *(float *)((longlong)afStack_12bc8 + uVar18 + 0x10) = (placementPrevFrame->quat).v[3];
             if (0xffff < uStack_12d04) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x3f6,
@@ -1540,81 +1541,81 @@ LAB_1422ed289:
                                 );
             }
             uVar10 = truncate_cast<unsigned_short,unsigned_int>(uStack_12d04);
-            *(ushort *)((longlong)puVar19 + 0x34) = uVar10;
+            *(ushort *)((longlong)puVar17 + 0x34) = uVar10;
             uStack_12d04 = uStack_12d04 + 0x20;
           }
           else {
             R_WarnOncePerFrame(R_WARN_MAX_MOTIONBLUR_SURFS_WORK_BUFFER);
           }
         }
-        *(undefined2 *)(puVar19 + 0xd) = 0xffff;
-        puVar19 = (ulonglong *)((longlong)puVar19 + 0x6c);
-        if (local_f8 < puVar19) {
-          iVar13 = 0x409;
+        *(undefined2 *)(puVar17 + 0xd) = 0xffff;
+        puVar17 = (ulonglong *)((longlong)puVar17 + 0x6c);
+        if (local_f8 < puVar17) {
+          iVar12 = 0x409;
           goto LAB_1422ecf2a;
         }
       }
       lStack_12d00 = lStack_12d00 + 1;
     } while (lStack_12d00 < lStack_12cd8);
-    param_1 = pXStack_12ce8;
+    modelInfo = pXStack_12ce8;
     if (uStack_12d04 != 0) {
       R_AllocMotionBlurSurfaces
-                ((uchar *)auStack_113c8,(uchar *)puVar19,uVar12,(uchar *)afStack_12bc8,uStack_12d04)
+                ((uchar *)auStack_113c8,(uchar *)puVar17,uVar11,(uchar *)afStack_12bc8,uStack_12d04)
       ;
-      param_1 = pXStack_12ce8;
+      modelInfo = pXStack_12ce8;
     }
   }
-  uVar12 = truncate_cast<unsigned_int,__int64>((longlong)puVar19 - (longlong)auStack_113c8);
+  uVar11 = truncate_cast<unsigned_int,__int64>((longlong)puVar17 - (longlong)auStack_113c8);
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x412,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  plVar17 = &frontEndDataOut->surfPos;
-  if (((ulonglong)plVar17 & 3) != 0) {
+  plVar16 = &frontEndDataOut->surfPos;
+  if (((ulonglong)plVar16 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  uVar16 = *plVar17;
-  *plVar17 = *plVar17 + uVar12;
+  uVar15 = *plVar16;
+  *plVar16 = *plVar16 + uVar11;
   UNLOCK();
-  if (uVar16 + uVar12 < 0x40001) {
-    if ((uVar16 & 3) != 0) {
+  if (uVar15 + uVar11 < 0x40001) {
+    if ((uVar15 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x41c,
                          ASSERT_TYPE_ASSERT,"(!(startSurfPos & 3))","%s");
     }
-    if (0x1000000 < uVar16 >> 2) {
+    if (0x1000000 < uVar15 >> 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x41e,
                          ASSERT_TYPE_ASSERT,"( startSurfPos >> 2 ) <= ( (1 << 24) )",
                          "startSurfPos >> 2 not in [0, XMODELDRAWINFO_SURF_ID_LIMIT]\n\t%u not in [0, %u]"
                         );
     }
-    *(uint *)&param_1->surfId = *(uint *)&param_1->surfId & 0xff000000;
-    *(uint *)&param_1->surfId = *(uint *)&param_1->surfId | uVar16 >> 2 & 0xffffff;
-    if (0x1000000 < uVar12) {
+    *(uint *)&modelInfo->surfId = *(uint *)&modelInfo->surfId & 0xff000000;
+    *(uint *)&modelInfo->surfId = *(uint *)&modelInfo->surfId | uVar15 >> 2 & 0xffffff;
+    if (0x1000000 < uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x420,
                          ASSERT_TYPE_ASSERT,"( size ) <= ( (1 << 24) )",
                          "size not in [0, XMODELDRAWINFO_SURF_BUF_SIZE_LIMIT]\n\t%u not in [0, %u]")
       ;
     }
-    param_1->surfBufSize = 0;
-    *(uint *)param_1 = *(uint *)param_1 | (uVar12 & 0xffffff) << 6;
-    memcpy(frontEndDataOut->surfsBuffer + uVar16,auStack_113c8,(ulonglong)uVar12);
+    modelInfo->surfBufSize = 0;
+    *(uint *)modelInfo = *(uint *)modelInfo | (uVar11 & 0xffffff) << 6;
+    memcpy(frontEndDataOut->surfsBuffer + uVar15,auStack_113c8,(ulonglong)uVar11);
     Profile_EndInternal((double *)0x0);
-    iVar13 = 1;
+    iVar12 = 1;
   }
   else {
     R_WarnOncePerFrame(R_WARN_MAX_SCENE_SURFS_SIZE);
     Profile_EndInternal((double *)0x0);
-    iVar13 = 0;
+    iVar12 = 0;
   }
-  return iVar13;
+  return iVar12;
 }
 
 
@@ -1635,16 +1636,16 @@ LAB_1422ed289:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_SkinAndBoundSceneEnt(GfxSceneEntity *param_1,GfxViewDomain param_2)
+void __cdecl R_SkinAndBoundSceneEnt(GfxSceneEntity *sceneEnt,GfxViewDomain viewDomain)
 
 {
-  DObjAnimMat *pDVar1;
+  DObjAnimMat *boneMatrix;
   GfxSceneEntity *local_res8;
   DObj *local_res18;
   
-  if ((param_1->cull).state < 4) {
-    pDVar1 = R_UpdateSceneEntBounds(param_1,&local_res8,&local_res18,1);
-    if (pDVar1 == (DObjAnimMat *)0x0) {
+  if ((sceneEnt->cull).state < 4) {
+    boneMatrix = R_UpdateSceneEntBounds(sceneEnt,&local_res8,&local_res18,1);
+    if (boneMatrix == (DObjAnimMat *)0x0) {
       if (local_res8 != (GfxSceneEntity *)0x0) {
         CG_UsedDObjCalcPose((local_res8->info).pose);
         return;
@@ -1657,7 +1658,7 @@ void __cdecl R_SkinAndBoundSceneEnt(GfxSceneEntity *param_1,GfxViewDomain param_
                            ASSERT_TYPE_ASSERT,"(localSceneEnt)","%s");
       }
       CG_CullIn((local_res8->info).pose);
-      R_SkinSceneDObj(param_1,local_res8,local_res18,pDVar1,param_2);
+      R_SkinSceneDObj(sceneEnt,local_res8,local_res18,boneMatrix,viewDomain);
     }
   }
   return;
@@ -1681,49 +1682,49 @@ void __cdecl R_SkinAndBoundSceneEnt(GfxSceneEntity *param_1,GfxViewDomain param_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_DObjGetSurfMaterials(DObj *param_1,int param_2,Material **param_3)
+void __cdecl R_DObjGetSurfMaterials(DObj *obj,int lod,Material **matHandleArray)
 
 {
   ushort uVar1;
   Material *pMVar2;
   uint uVar3;
-  XModel *pXVar4;
-  XModelLodInfo *pXVar5;
-  ulonglong uVar6;
-  Material **ppMVar7;
-  longlong lVar8;
-  uint uVar9;
+  XModel *model;
+  XModelLodInfo *pXVar4;
+  ulonglong uVar5;
+  Material **ppMVar6;
+  longlong lVar7;
+  uint modelIndex;
   
-  if ((param_1 == (DObj *)0x0) || (param_3 == (Material **)0x0)) {
+  if ((obj == (DObj *)0x0) || (matHandleArray == (Material **)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x453,
                        ASSERT_TYPE_ASSERT,"(obj && matHandleArray)","%s");
   }
-  if (param_2 < 0) {
+  if (lod < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x454,
                        ASSERT_TYPE_ASSERT,"(lod >= 0)","%s");
   }
-  uVar3 = DObjGetNumModels(param_1);
-  uVar9 = 0;
+  uVar3 = DObjGetNumModels(obj);
+  modelIndex = 0;
   if (uVar3 != 0) {
-    lVar8 = 0;
+    lVar7 = 0;
     do {
-      pXVar4 = DObjGetModel(param_1,uVar9);
-      if (pXVar4 == (XModel *)0x0) {
+      model = DObjGetModel(obj,modelIndex);
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x45c,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      pXVar5 = XModelGetLodInfo(pXVar4,param_2);
-      uVar1 = pXVar5->numsurfs;
-      if (pXVar4 == (XModel *)0x0) {
+      pXVar4 = XModelGetLodInfo(model,lod);
+      uVar1 = pXVar4->numsurfs;
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x101,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      pXVar5 = XModelGetLodInfo(pXVar4,param_2);
-      if (pXVar4->numsurfs <= pXVar5->surfIndex) {
+      pXVar4 = XModelGetLodInfo(model,lod);
+      if (model->numsurfs <= pXVar4->surfIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105,
                            ASSERT_TYPE_ASSERT,
@@ -1731,24 +1732,24 @@ void __cdecl R_DObjGetSurfMaterials(DObj *param_1,int param_2,Material **param_3
                            "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)")
         ;
       }
-      ppMVar7 = pXVar4->materialHandles + pXVar5->surfIndex;
-      if (ppMVar7 == (Material **)0x0) {
+      ppMVar6 = model->materialHandles + pXVar4->surfIndex;
+      if (ppMVar6 == (Material **)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x460,
                            ASSERT_TYPE_ASSERT,"(material)","%s");
       }
       if (uVar1 != 0) {
-        uVar6 = (ulonglong)uVar1;
+        uVar5 = (ulonglong)uVar1;
         do {
-          pMVar2 = *ppMVar7;
-          ppMVar7 = ppMVar7 + 1;
-          param_3[lVar8] = pMVar2;
-          lVar8 = lVar8 + 1;
-          uVar6 = uVar6 - 1;
-        } while (uVar6 != 0);
+          pMVar2 = *ppMVar6;
+          ppMVar6 = ppMVar6 + 1;
+          matHandleArray[lVar7] = pMVar2;
+          lVar7 = lVar7 + 1;
+          uVar5 = uVar5 - 1;
+        } while (uVar5 != 0);
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < uVar3);
+      modelIndex = modelIndex + 1;
+    } while (modelIndex < uVar3);
   }
   return;
 }
@@ -1771,47 +1772,47 @@ void __cdecl R_DObjGetSurfMaterials(DObj *param_1,int param_2,Material **param_3
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_DObjReplaceMaterial(DObj *param_1,int param_2,int param_3,Material *param_4)
+void __cdecl R_DObjReplaceMaterial(DObj *obj,int lod,int surfaceIndex,Material *material)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
-  XModel *pXVar4;
-  XModelLodInfo *pXVar5;
-  int iVar6;
-  uint uVar7;
+  XModel *model;
+  XModelLodInfo *pXVar4;
+  int iVar5;
+  uint modelIndex;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x472,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 < 0) {
+  if (lod < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(lod >= 0)","%s");
   }
-  uVar2 = DObjGetNumModels(param_1);
-  iVar6 = 0;
-  uVar7 = 0;
+  uVar2 = DObjGetNumModels(obj);
+  iVar5 = 0;
+  modelIndex = 0;
   if (uVar2 != 0) {
     do {
-      pXVar4 = DObjGetModel(param_1,uVar7);
-      if (pXVar4 == (XModel *)0x0) {
+      model = DObjGetModel(obj,modelIndex);
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x47b,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      pXVar5 = XModelGetLodInfo(pXVar4,param_2);
-      uVar1 = pXVar5->numsurfs;
-      if (pXVar4 == (XModel *)0x0) {
+      pXVar4 = XModelGetLodInfo(model,lod);
+      uVar1 = pXVar4->numsurfs;
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x101,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      pXVar5 = XModelGetLodInfo(pXVar4,param_2);
-      if (pXVar4->numsurfs <= pXVar5->surfIndex) {
+      pXVar4 = XModelGetLodInfo(model,lod);
+      if (model->numsurfs <= pXVar4->surfIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105,
                            ASSERT_TYPE_ASSERT,
@@ -1819,7 +1820,7 @@ void __cdecl R_DObjReplaceMaterial(DObj *param_1,int param_2,int param_3,Materia
                            "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)")
         ;
       }
-      if (pXVar4->materialHandles + pXVar5->surfIndex == (Material **)0x0) {
+      if (model->materialHandles + pXVar4->surfIndex == (Material **)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x47f,
                            ASSERT_TYPE_ASSERT,"(originalMaterial)","%s");
@@ -1827,16 +1828,16 @@ void __cdecl R_DObjReplaceMaterial(DObj *param_1,int param_2,int param_3,Materia
       uVar3 = 0;
       if (uVar1 != 0) {
         do {
-          if (param_3 == iVar6) {
-            (pXVar4->materialHandles + pXVar5->surfIndex)[uVar3] = param_4;
+          if (surfaceIndex == iVar5) {
+            (model->materialHandles + pXVar4->surfIndex)[uVar3] = material;
             return;
           }
           uVar3 = uVar3 + 1;
-          iVar6 = iVar6 + 1;
+          iVar5 = iVar5 + 1;
         } while (uVar3 < uVar1);
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < uVar2);
+      modelIndex = modelIndex + 1;
+    } while (modelIndex < uVar2);
   }
   return;
 }
@@ -1844,16 +1845,16 @@ void __cdecl R_DObjReplaceMaterial(DObj *param_1,int param_2,int param_3,Materia
 
 // 1422EED50  XSurfaceReleaseResources  (gfx_d3d/r_model.cpp:1169)
 
-void __cdecl XSurfaceReleaseResources(XSurface *param_1)
+void __cdecl XSurfaceReleaseResources(XSurface *surf)
 
 {
-  if (param_1 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x492,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if (param_1->subdivLevelCount != '\0') {
-    R_FreeSurfaceSubdivLevels(param_1);
+  if (surf->subdivLevelCount != '\0') {
+    R_FreeSurfaceSubdivLevels(surf);
     return;
   }
   return;
@@ -1877,11 +1878,11 @@ void __cdecl XSurfaceReleaseResources(XSurface *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XModelReleaseResources(XModel *param_1)
+void __cdecl XModelReleaseResources(XModel *model)
 
 {
-  if (param_1->reactiveMotionInfo != (ReactiveMotionModelInfo *)0x0) {
-    R_ShutdownGfxWrappedBuffer(&param_1->reactiveMotionInfo->modelPartsBuffer);
+  if (model->reactiveMotionInfo != (ReactiveMotionModelInfo *)0x0) {
+    R_ShutdownGfxWrappedBuffer(&model->reactiveMotionInfo->modelPartsBuffer);
     return;
   }
   return;
@@ -1892,13 +1893,13 @@ void __cdecl XModelReleaseResources(XModel *param_1)
 // global r_subdiv 1526facc0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 1526facc0 40 1
 
-int __cdecl R_SurfaceHasSubdivision(XSurface *param_1)
+int __cdecl R_SurfaceHasSubdivision(XSurface *xsurf)
 
 {
   if ((r_subdiv->current).enabled == false) {
     return 0;
   }
-  return (int)(param_1->subdivLevelCount != '\0');
+  return (int)(xsurf->subdivLevelCount != '\0');
 }
 
 
@@ -1921,17 +1922,17 @@ int __cdecl R_SurfaceHasSubdivision(XSurface *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_ModelLodHasSubdivision(XModel *param_1,uint param_2)
+int __cdecl R_ModelLodHasSubdivision(XModel *model,uint lodIndex)
 
 {
   XModelLodInfo *pXVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_1->numLods <= param_2) {
+  if (model->numLods <= lodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x4d1,
                        ASSERT_TYPE_ASSERT,"((unsigned)( lodIndex ) < (unsigned)( model->numLods ))",
@@ -1940,7 +1941,7 @@ int __cdecl R_ModelLodHasSubdivision(XModel *param_1,uint param_2)
   if ((r_subdiv->current).enabled == false) {
     return 0;
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_2);
+  pXVar1 = XModelGetLodInfo(model,lodIndex);
   if (pXVar1 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.cpp",0x4d9,
@@ -1959,7 +1960,7 @@ int __cdecl R_ModelLodHasSubdivision(XModel *param_1,uint param_2)
 // ptradd PTRSUB 1526fb578 40 1
 // ptradd PTRSUB 1526fb580 40 1
 
-void __cdecl R_SetMaterialLodSettings(MaterialLodSettings *param_1)
+void __cdecl R_SetMaterialLodSettings(MaterialLodSettings *materialLodSettings)
 
 {
   undefined1 auVar1 [16];
@@ -1967,47 +1968,47 @@ void __cdecl R_SetMaterialLodSettings(MaterialLodSettings *param_1)
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  param_1->m_lodOverride = (r_materialLodOverride->current).integer;
-  param_1->m_minLod = (r_materialLodMin->current).integer;
-  param_1->m_invFovScale = rg.correctedLodParms.invFovScale;
-  param_1->m_lodThresholds[0] = 1.5;
+  materialLodSettings->m_lodOverride = (r_materialLodOverride->current).integer;
+  materialLodSettings->m_minLod = (r_materialLodMin->current).integer;
+  materialLodSettings->m_invFovScale = rg.correctedLodParms.invFovScale;
+  materialLodSettings->m_lodThresholds[0] = 1.5;
   auVar1 = vcmpss_avx(auVar2,ZEXT416((r_materialLod0SizeThresholdOverride->current).unsignedInt),2);
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3fc00000),0),
                          ZEXT416((r_materialLod0SizeThresholdOverride->current).unsignedInt),auVar1)
   ;
   auVar1 = vmaxss_avx(auVar1,auVar2);
-  param_1->m_lodThresholds[0] = auVar1._0_4_;
+  materialLodSettings->m_lodThresholds[0] = auVar1._0_4_;
   return;
 }
 
 
 // 1422EA560  PreciseCoordFromFloat  (universal/com_math.h:1429)
 
-int __cdecl PreciseCoordFromFloat(float param_1,uchar param_2)
+int __cdecl PreciseCoordFromFloat(float f,uchar fractionalBitCount)
 
 {
-  if (0x1f < param_2) {
+  if (0x1f < fractionalBitCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x596,
                        ASSERT_TYPE_ASSERT,"(fractionalBitCount < 32)","%s");
   }
-  return (int)((float)(1 << (param_2 & 0x1f)) * param_1);
+  return (int)((float)(1 << (fractionalBitCount & 0x1f)) * f);
 }
 
 
 // 1422EA4F0  CopyVec3ToPreciseVec3  (universal/com_math.h:1449)
 
-void __cdecl CopyVec3ToPreciseVec3(vec3_t *param_1,base_vec3_t<int> *param_2,uchar param_3)
+void __cdecl CopyVec3ToPreciseVec3(vec3_t *src,base_vec3_t<int> *dst,uchar fractionalBitCount)
 
 {
   int iVar1;
   
-  iVar1 = PreciseCoordFromFloat(param_1->v[0],param_3);
-  param_2->v[0] = iVar1;
-  iVar1 = PreciseCoordFromFloat(param_1->v[1],param_3);
-  param_2->v[1] = iVar1;
-  iVar1 = PreciseCoordFromFloat(param_1->v[2],param_3);
-  param_2->v[2] = iVar1;
+  iVar1 = PreciseCoordFromFloat(src->v[0],fractionalBitCount);
+  dst->v[0] = iVar1;
+  iVar1 = PreciseCoordFromFloat(src->v[1],fractionalBitCount);
+  dst->v[1] = iVar1;
+  iVar1 = PreciseCoordFromFloat(src->v[2],fractionalBitCount);
+  dst->v[2] = iVar1;
   return;
 }
 

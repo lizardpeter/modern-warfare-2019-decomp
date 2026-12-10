@@ -2,13 +2,13 @@
 
 // 140399C40  CompareSortInfos  (bgame/bg_xcompositemodel.cpp:11)
 
-int __cdecl CompareSortInfos(void *param_1,void *param_2)
+int __cdecl CompareSortInfos(void *a,void *b)
 
 {
-  if (*(int *)((longlong)param_1 + 8) == *(int *)((longlong)param_2 + 8)) {
-    return *(int *)((longlong)param_1 + 4) - *(int *)((longlong)param_2 + 4);
+  if (*(int *)((longlong)a + 8) == *(int *)((longlong)b + 8)) {
+    return *(int *)((longlong)a + 4) - *(int *)((longlong)b + 4);
   }
-  return *(int *)((longlong)param_1 + 8) - *(int *)((longlong)param_2 + 8);
+  return *(int *)((longlong)a + 8) - *(int *)((longlong)b + 8);
 }
 
 
@@ -47,8 +47,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BG_XCompositeModel_SortSubmodels
-          (XCompositeModelDef *param_1,int param_2,int param_3,BgXCompositeModelSortInfo *param_4,
-          int *param_5)
+          (XCompositeModelDef *compositeModel,int sortInfoSize,int remapArraySize,
+          BgXCompositeModelSortInfo *outSortInfos,int *outRemapArray)
 
 {
   int iVar1;
@@ -92,7 +92,7 @@ BG_XCompositeModel_SortSubmodels
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  pXVar2 = param_1->submodels;
+  pXVar2 = compositeModel->submodels;
   memset(&local_c8,-1,0x78);
   piVar5 = &local_c8;
   local_118 = 0;
@@ -158,48 +158,48 @@ BG_XCompositeModel_SortSubmodels
   if (-1 < local_58) {
     *(undefined4 *)((longlong)&local_f8 + (longlong)local_58 * 4) = 9;
   }
-  if (param_3 != 10) {
+  if (remapArraySize != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,
                        "(remapArraySize == ( sizeof( *array_counter( remap ) ) + 0 ))","%s");
   }
-  if (param_2 != 10) {
+  if (sortInfoSize != 10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x50,
                        ASSERT_TYPE_ASSERT,
                        "(sortInfoSize == ( sizeof( *array_counter( sortInfos ) ) + 0 ))","%s");
   }
-  *(undefined8 *)param_5 = local_f8;
-  *(undefined8 *)(param_5 + 2) = uStack_f0;
-  *(undefined8 *)(param_5 + 4) = uStack_e8;
-  *(undefined8 *)(param_5 + 6) = uStack_e0;
-  *(undefined8 *)(param_5 + 8) = local_d8;
-  param_4->parentSlot = local_c8;
-  param_4->index = iStack_c4;
-  *(ulonglong *)&param_4->depth = CONCAT44(uStack_bc,uStack_c0);
-  param_4[1].index = iStack_b8;
-  param_4[1].depth = uStack_b4;
-  param_4[2].parentSlot = uStack_b0;
-  param_4[2].index = iStack_ac;
-  *(undefined8 *)&param_4[2].depth = local_a8;
-  param_4[3].index = iStack_a0;
-  param_4[3].depth = uStack_9c;
-  param_4[4].parentSlot = uStack_98;
-  param_4[4].index = iStack_94;
-  *(undefined8 *)&param_4[4].depth = uStack_90;
-  param_4[5].index = local_88;
-  param_4[5].depth = uStack_84;
-  param_4[6].parentSlot = uStack_80;
-  param_4[6].index = iStack_7c;
-  *(undefined8 *)&param_4[6].depth = uStack_78;
-  param_4[7].index = iStack_70;
-  param_4[7].depth = uStack_6c;
-  param_4[8].parentSlot = local_68;
-  param_4[8].index = iStack_64;
-  *(undefined8 *)&param_4[8].depth = uStack_60;
-  param_4[9].index = local_58;
-  param_4[9].depth = uStack_54;
+  *(undefined8 *)outRemapArray = local_f8;
+  *(undefined8 *)(outRemapArray + 2) = uStack_f0;
+  *(undefined8 *)(outRemapArray + 4) = uStack_e8;
+  *(undefined8 *)(outRemapArray + 6) = uStack_e0;
+  *(undefined8 *)(outRemapArray + 8) = local_d8;
+  outSortInfos->parentSlot = local_c8;
+  outSortInfos->index = iStack_c4;
+  *(ulonglong *)&outSortInfos->depth = CONCAT44(uStack_bc,uStack_c0);
+  outSortInfos[1].index = iStack_b8;
+  outSortInfos[1].depth = uStack_b4;
+  outSortInfos[2].parentSlot = uStack_b0;
+  outSortInfos[2].index = iStack_ac;
+  *(undefined8 *)&outSortInfos[2].depth = local_a8;
+  outSortInfos[3].index = iStack_a0;
+  outSortInfos[3].depth = uStack_9c;
+  outSortInfos[4].parentSlot = uStack_98;
+  outSortInfos[4].index = iStack_94;
+  *(undefined8 *)&outSortInfos[4].depth = uStack_90;
+  outSortInfos[5].index = local_88;
+  outSortInfos[5].depth = uStack_84;
+  outSortInfos[6].parentSlot = uStack_80;
+  outSortInfos[6].index = iStack_7c;
+  *(undefined8 *)&outSortInfos[6].depth = uStack_78;
+  outSortInfos[7].index = iStack_70;
+  outSortInfos[7].depth = uStack_6c;
+  outSortInfos[8].parentSlot = local_68;
+  outSortInfos[8].index = iStack_64;
+  *(undefined8 *)&outSortInfos[8].depth = uStack_60;
+  outSortInfos[9].index = local_58;
+  outSortInfos[9].depth = uStack_54;
   return;
 }
 
@@ -223,20 +223,20 @@ BG_XCompositeModel_SortSubmodels
 
 bool __cdecl
 BG_XCompositeModel_GetSubmodelInfo
-          (XCompositeModelDef *param_1,BgXCompositeModelSortInfo *param_2,int *param_3,int param_4,
-          int param_5,XCompositeSubmodel **param_6,XModel **param_7,vec3_t *param_8,vec4_t *param_9,
-          int *param_10)
+          (XCompositeModelDef *compositeModel,BgXCompositeModelSortInfo *sortInfos,int *remap,
+          int submodelIndex,int modelStartIndex,XCompositeSubmodel **outSubmodel,XModel **outModel,
+          vec3_t *outOffsets,vec4_t *outQuat,int *outParentSlot)
 
 {
   XModel *pXVar1;
   int iVar2;
   XCompositeSubmodel *pXVar3;
   
-  if (param_2[param_4].index == -1) {
+  if (sortInfos[submodelIndex].index == -1) {
     return false;
   }
-  pXVar3 = param_1->submodels + param_2[param_4].index;
-  *param_6 = pXVar3;
+  pXVar3 = compositeModel->submodels + sortInfos[submodelIndex].index;
+  *outSubmodel = pXVar3;
   if (pXVar3 == (XCompositeSubmodel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x62,
@@ -244,23 +244,23 @@ BG_XCompositeModel_GetSubmodelInfo
                        "Error: CompositeModel: %s, submodel at: %d is missing.");
   }
   pXVar1 = pXVar3->model;
-  *param_7 = pXVar1;
+  *outModel = pXVar1;
   if (pXVar1 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"( *outModel )",
                        "Error: CompositeModel: %s, submodel %s, at: %d is missing a model.");
   }
-  *(undefined8 *)param_8 = *(undefined8 *)&pXVar3->translation;
-  param_8->v[2] = (pXVar3->translation).v[2];
-  AnglesToQuat(&pXVar3->angles,param_9);
-  if (param_2[param_4].parentSlot == -1) {
+  *(undefined8 *)outOffsets = *(undefined8 *)&pXVar3->translation;
+  outOffsets->v[2] = (pXVar3->translation).v[2];
+  AnglesToQuat(&pXVar3->angles,outQuat);
+  if (sortInfos[submodelIndex].parentSlot == -1) {
     iVar2 = -1;
   }
   else {
-    iVar2 = param_3[param_2[param_4].parentSlot] + param_5;
+    iVar2 = remap[sortInfos[submodelIndex].parentSlot] + modelStartIndex;
   }
-  *param_10 = iVar2;
+  *outParentSlot = iVar2;
   return true;
 }
 
@@ -285,8 +285,8 @@ BG_XCompositeModel_GetSubmodelInfo
 
 void __cdecl
 BG_XCompositeModel_GetParentBone
-          (XCompositeModelDef *param_1,XCompositeSubmodel *param_2,DObjModel *param_3,int param_4,
-          scr_string_t *param_5)
+          (XCompositeModelDef *compositeModel,XCompositeSubmodel *submodel,DObjModel *dobjModels,
+          int parentSlot,scr_string_t *outParentBoneName)
 
 {
   scr_string_t sVar1;
@@ -295,15 +295,15 @@ BG_XCompositeModel_GetParentBone
   longlong lVar4;
   DObjModel *pDVar5;
   
-  if (param_5 == (scr_string_t *)0x0) {
+  if (outParentBoneName == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(outParentBoneName)","%s");
   }
-  sVar1 = param_2->parentBoneName;
-  *param_5 = sVar1;
+  sVar1 = submodel->parentBoneName;
+  *outParentBoneName = sVar1;
   if (sVar1 != scr_const._) {
-    pDVar5 = param_3 + param_4;
+    pDVar5 = dobjModels + parentSlot;
     if ((pDVar5 == (DObjModel *)0x0) || (pDVar5->model->numBones == '\0')) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x7b,
@@ -317,14 +317,14 @@ BG_XCompositeModel_GetParentBone
       lVar4 = 0;
       psVar3 = pXVar2->boneNames;
       do {
-        if (*psVar3 == *param_5) {
+        if (*psVar3 == *outParentBoneName) {
           return;
         }
         lVar4 = lVar4 + 1;
         psVar3 = psVar3 + 1;
       } while (lVar4 < (longlong)(ulonglong)pXVar2->numBones);
     }
-    *param_5 = *pXVar2->boneNames;
+    *outParentBoneName = *pXVar2->boneNames;
   }
   return;
 }
@@ -351,18 +351,19 @@ BG_XCompositeModel_GetParentBone
 
 void __cdecl
 BG_XCompositeModel_CalculateSubmodelOffsets
-          (XCompositeModelDef *param_1,XCompositeSubmodel *param_2,DObjModel *param_3,int param_4,
-          scr_string_t param_5,vec3_t *param_6,vec4_t *param_7,vec3_t *param_8,vec4_t *param_9,
-          int *param_10,scr_string_t *param_11)
+          (XCompositeModelDef *compositeModel,XCompositeSubmodel *submodel,DObjModel *dobjModels,
+          int recursiveParentSlot,scr_string_t recursiveParentBoneName,vec3_t *recursiveOffsets,
+          vec4_t *recursiveQuat,vec3_t *outOffsets,vec4_t *outQuat,int *outParentSlot,
+          scr_string_t *outParentBoneName)
 
 {
   XModel *pXVar1;
   int iVar2;
   scr_string_t *psVar3;
-  tmat43_t<vec3_t> *ptVar4;
-  tmat43_t<vec3_t> *ptVar5;
-  longlong lVar6;
-  DObjModel *pDVar7;
+  tmat43_t<vec3_t> *in1;
+  tmat43_t<vec3_t> *in2;
+  longlong lVar4;
+  DObjModel *pDVar5;
   undefined1 auStackY_1b8 [32];
   tmat43_t<vec3_t> local_168;
   tmat43_t<vec3_t> local_138;
@@ -373,14 +374,14 @@ BG_XCompositeModel_CalculateSubmodelOffsets
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  lVar6 = 0;
-  iVar2 = param_4;
-  if (param_4 == -1) {
+  lVar4 = 0;
+  iVar2 = recursiveParentSlot;
+  if (recursiveParentSlot == -1) {
     iVar2 = 0;
   }
-  *param_10 = iVar2;
-  pDVar7 = param_3 + iVar2;
-  if ((pDVar7 == (DObjModel *)0x0) || (pDVar7->model->numBones == '\0')) {
+  *outParentSlot = iVar2;
+  pDVar5 = dobjModels + iVar2;
+  if ((pDVar5 == (DObjModel *)0x0) || (pDVar5->model->numBones == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
@@ -388,42 +389,42 @@ BG_XCompositeModel_CalculateSubmodelOffsets
                        "Error: CompositeModel: %s, submodel: %s has a parent with no bones, this will cause strange offsets."
                       );
   }
-  if (param_5 == 0) {
-    *param_11 = *pDVar7->model->boneNames;
+  if (recursiveParentBoneName == 0) {
+    *outParentBoneName = *pDVar5->model->boneNames;
   }
   else {
-    *param_11 = param_5;
-    pXVar1 = pDVar7->model;
+    *outParentBoneName = recursiveParentBoneName;
+    pXVar1 = pDVar5->model;
     if (pXVar1->numBones != 0) {
       psVar3 = pXVar1->boneNames;
       do {
-        if (*psVar3 == param_5) goto LAB_14039933b;
-        lVar6 = lVar6 + 1;
+        if (*psVar3 == recursiveParentBoneName) goto LAB_14039933b;
+        lVar4 = lVar4 + 1;
         psVar3 = psVar3 + 1;
-      } while (lVar6 < (longlong)(ulonglong)pXVar1->numBones);
+      } while (lVar4 < (longlong)(ulonglong)pXVar1->numBones);
     }
-    *param_11 = *pXVar1->boneNames;
+    *outParentBoneName = *pXVar1->boneNames;
   }
 LAB_14039933b:
-  if (param_4 == -1) {
-    QuatAndOriginToMatrix43(param_9,param_8,&local_78);
-    QuatAndOriginToMatrix43(&param_3->quat,&param_3->offsets,&local_d8);
-    QuatAndOriginToMatrix43(param_7,param_6,&local_a8);
+  if (recursiveParentSlot == -1) {
+    QuatAndOriginToMatrix43(outQuat,outOffsets,&local_78);
+    QuatAndOriginToMatrix43(&dobjModels->quat,&dobjModels->offsets,&local_d8);
+    QuatAndOriginToMatrix43(recursiveQuat,recursiveOffsets,&local_a8);
     MatrixInverseOrthogonal43(&local_d8,&local_138);
     MatrixMultiply43(&local_78,&local_a8,&local_108);
-    ptVar5 = &local_138;
-    ptVar4 = &local_108;
+    in2 = &local_138;
+    in1 = &local_108;
   }
   else {
-    QuatAndOriginToMatrix43(param_9,param_8,&local_138);
-    QuatAndOriginToMatrix43(param_7,param_6,&local_108);
-    ptVar5 = &local_108;
-    ptVar4 = &local_138;
+    QuatAndOriginToMatrix43(outQuat,outOffsets,&local_138);
+    QuatAndOriginToMatrix43(recursiveQuat,recursiveOffsets,&local_108);
+    in2 = &local_108;
+    in1 = &local_138;
   }
-  MatrixMultiply43(ptVar4,ptVar5,&local_168);
-  *(undefined8 *)param_8 = local_168._36_8_;
-  param_8->v[2] = (float)local_168._44_4_;
-  AxisToQuat((tmat33_t<vec3_t> *)&local_168,param_9);
+  MatrixMultiply43(in1,in2,&local_168);
+  *(undefined8 *)outOffsets = local_168._36_8_;
+  outOffsets->v[2] = (float)local_168._44_4_;
+  AxisToQuat((tmat33_t<vec3_t> *)&local_168,outQuat);
   return;
 }
 
@@ -435,8 +436,8 @@ LAB_14039933b:
 
 void __cdecl
 BG_XCompositeModel_SetupRootModel
-          (vec3_t *param_1,vec4_t *param_2,vec3_t *param_3,vec4_t *param_4,scr_string_t *param_5,
-          tmat43_t<vec3_t> *param_6)
+          (vec3_t *recursiveOffsets,vec4_t *recursiveQuat,vec3_t *outOffsets,vec4_t *outQuat,
+          scr_string_t *outParentBoneName,tmat43_t<vec3_t> *outResultMat)
 
 {
   undefined1 auStack_c8 [32];
@@ -445,13 +446,13 @@ BG_XCompositeModel_SetupRootModel
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_c8;
-  QuatAndOriginToMatrix43(param_4,param_3,&local_78);
-  QuatAndOriginToMatrix43(param_2,param_1,&local_a8);
-  MatrixMultiply43(&local_78,&local_a8,param_6);
-  *(undefined8 *)param_3 = *(undefined8 *)(param_6->m + 3);
-  param_3->v[2] = (param_6->_s_1).row3.v[2];
-  AxisToQuat((tmat33_t<vec3_t> *)param_6,param_4);
-  *param_5 = 0;
+  QuatAndOriginToMatrix43(outQuat,outOffsets,&local_78);
+  QuatAndOriginToMatrix43(recursiveQuat,recursiveOffsets,&local_a8);
+  MatrixMultiply43(&local_78,&local_a8,outResultMat);
+  *(undefined8 *)outOffsets = *(undefined8 *)(outResultMat->m + 3);
+  outOffsets->v[2] = (outResultMat->_s_1).row3.v[2];
+  AxisToQuat((tmat33_t<vec3_t> *)outResultMat,outQuat);
+  *outParentBoneName = 0;
   return;
 }
 
@@ -477,9 +478,10 @@ BG_XCompositeModel_SetupRootModel
 
 bool __cdecl
 BG_XCompositeModel_CalculateSubCompositeModelInfo
-          (XCompositeModelDef *param_1,int *param_2,int param_3,int param_4,int param_5,
-          scr_string_t param_6,vec3_t *param_7,vec4_t *param_8,XCompositeModelDef **param_9,
-          vec3_t *param_10,vec4_t *param_11,int *param_12,scr_string_t *param_13)
+          (XCompositeModelDef *compositeModel,int *remap,int subCompositeModelIndex,
+          int modelStartIndex,int recursiveParentSlot,scr_string_t recursiveParentBoneName,
+          vec3_t *recursiveOffsets,vec4_t *recursiveQuat,XCompositeModelDef **outSubCompositeModel,
+          vec3_t *outOffsets,vec4_t *outQuat,int *outParentSlot,scr_string_t *outParentBoneName)
 
 {
   XCompositeSubCompositeModel *pXVar1;
@@ -495,33 +497,34 @@ BG_XCompositeModel_CalculateSubCompositeModelInfo
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_108;
-  local_e8 = param_7;
-  local_e0 = param_8;
-  pXVar1 = param_1->subCompositeModels;
-  pXVar2 = pXVar1[param_3].compositeModel;
-  *param_9 = pXVar2;
+  local_e8 = recursiveOffsets;
+  local_e0 = recursiveQuat;
+  pXVar1 = compositeModel->subCompositeModels;
+  pXVar2 = pXVar1[subCompositeModelIndex].compositeModel;
+  *outSubCompositeModel = pXVar2;
   bVar3 = false;
   if (pXVar2 != (XCompositeModelDef *)0x0) {
-    *(undefined8 *)param_10 = *(undefined8 *)&pXVar1[param_3].translation;
-    param_10->v[2] = pXVar1[param_3].translation.v[2];
-    AnglesToQuat(&pXVar1[param_3].angles,param_11);
-    bVar4 = (byte)((uint)pXVar1[param_3].parentSubmodelSlot >> 0x1f) ^ 1;
+    *(undefined8 *)outOffsets = *(undefined8 *)&pXVar1[subCompositeModelIndex].translation;
+    outOffsets->v[2] = pXVar1[subCompositeModelIndex].translation.v[2];
+    AnglesToQuat(&pXVar1[subCompositeModelIndex].angles,outQuat);
+    bVar4 = (byte)((uint)pXVar1[subCompositeModelIndex].parentSubmodelSlot >> 0x1f) ^ 1;
     if (bVar4 == 0) {
-      QuatAndOriginToMatrix43(param_11,param_10,&local_78);
+      QuatAndOriginToMatrix43(outQuat,outOffsets,&local_78);
       QuatAndOriginToMatrix43(local_e0,local_e8,&local_a8);
       MatrixMultiply43(&local_78,&local_a8,&local_d8);
-      *(undefined8 *)param_10 = local_d8._36_8_;
-      param_10->v[2] = (float)local_d8._44_4_;
-      AxisToQuat((tmat33_t<vec3_t> *)&local_d8,param_11);
+      *(undefined8 *)outOffsets = local_d8._36_8_;
+      outOffsets->v[2] = (float)local_d8._44_4_;
+      AxisToQuat((tmat33_t<vec3_t> *)&local_d8,outQuat);
     }
     else {
-      param_5 = param_2[pXVar1[param_3].parentSubmodelSlot] + param_4;
+      recursiveParentSlot =
+           remap[pXVar1[subCompositeModelIndex].parentSubmodelSlot] + modelStartIndex;
     }
-    *param_12 = param_5;
+    *outParentSlot = recursiveParentSlot;
     if (bVar4 != 0) {
-      param_6 = pXVar1[param_3].parentBoneName;
+      recursiveParentBoneName = pXVar1[subCompositeModelIndex].parentBoneName;
     }
-    *param_13 = param_6;
+    *outParentBoneName = recursiveParentBoneName;
     bVar3 = true;
   }
   return bVar3;
@@ -545,13 +548,15 @@ BG_XCompositeModel_CalculateSubCompositeModelInfo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModel * __cdecl BG_XCompositeModel_GetScriptableModel(ScriptableInstanceContextSecure *param_1)
+XModel * __cdecl
+BG_XCompositeModel_GetScriptableModel(ScriptableInstanceContextSecure *instanceContext)
 
 {
   XModel *pXVar1;
   
-  pXVar1 = (XModel *)(param_1->data).compositeModel;
-  if ((param_1->dataType == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL) && (pXVar1 != (XModel *)0x0)) {
+  pXVar1 = (XModel *)(instanceContext->data).compositeModel;
+  if ((instanceContext->dataType == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL) &&
+     (pXVar1 != (XModel *)0x0)) {
     return *(XModel **)(*(longlong *)&pXVar1->numsurfs + 0x28);
   }
   return pXVar1;
@@ -576,7 +581,8 @@ XModel * __cdecl BG_XCompositeModel_GetScriptableModel(ScriptableInstanceContext
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-BG_XCompositeModel_AreSubmodelsIdentical_r(DObj *param_1,XCompositeModelDef *param_2,int param_3)
+BG_XCompositeModel_AreSubmodelsIdentical_r
+          (DObj *dobj,XCompositeModelDef *compositeModel,int dobjModelIndex)
 
 {
   longlong *plVar1;
@@ -589,13 +595,13 @@ BG_XCompositeModel_AreSubmodelsIdentical_r(DObj *param_1,XCompositeModelDef *par
   ulonglong uVar9;
   ulonglong uVar4;
   
-  uVar6 = (ulonglong)param_3;
-  if (param_1 == (DObj *)0x0) {
+  uVar6 = (ulonglong)dobjModelIndex;
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (param_2 == (XCompositeModelDef *)0x0) {
+  if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x107,
                        ASSERT_TYPE_ASSERT,"(compositeModel)","%s");
@@ -605,8 +611,8 @@ BG_XCompositeModel_AreSubmodelsIdentical_r(DObj *param_1,XCompositeModelDef *par
   uVar4 = uVar5;
   uVar9 = uVar5;
   do {
-    if (*(longlong *)((longlong)&param_2->submodels->model + uVar9) != 0) {
-      if ((uint)param_1->numModels <= (uint)uVar6) {
+    if (*(longlong *)((longlong)&compositeModel->submodels->model + uVar9) != 0) {
+      if ((uint)dobj->numModels <= (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",
                            0x10f,ASSERT_TYPE_ASSERT,
@@ -614,9 +620,9 @@ BG_XCompositeModel_AreSubmodelsIdentical_r(DObj *param_1,XCompositeModelDef *par
                            "dobjModelIndex doesn\'t index dobj->numModels\n\t%i not in [0, %i)");
       }
       uVar6 = (ulonglong)((uint)uVar6 + 1);
-      plVar1 = (longlong *)((longlong)param_1->models + lVar8);
+      plVar1 = (longlong *)((longlong)dobj->models + lVar8);
       lVar8 = lVar8 + 8;
-      if (*plVar1 != *(longlong *)((longlong)&param_2->submodels->model + uVar9)) {
+      if (*plVar1 != *(longlong *)((longlong)&compositeModel->submodels->model + uVar9)) {
         return false;
       }
     }
@@ -625,9 +631,9 @@ BG_XCompositeModel_AreSubmodelsIdentical_r(DObj *param_1,XCompositeModelDef *par
     uVar9 = uVar9 + 0x30;
     uVar7 = uVar5;
     if (9 < uVar3) {
-      while ((*(longlong *)((longlong)&param_2->subCompositeModels->compositeModel + uVar5) == 0 ||
-             (bVar2 = BG_XCompositeModel_AreSubmodelsIdentical_r(param_1,param_2,(int)uVar6), bVar2)
-             )) {
+      while ((*(longlong *)((longlong)&compositeModel->subCompositeModels->compositeModel + uVar5)
+              == 0 || (bVar2 = BG_XCompositeModel_AreSubmodelsIdentical_r
+                                         (dobj,compositeModel,(int)uVar6), bVar2))) {
         uVar3 = (int)uVar7 + 1;
         uVar5 = uVar5 + 0x30;
         uVar7 = (ulonglong)uVar3;
@@ -658,30 +664,30 @@ BG_XCompositeModel_AreSubmodelsIdentical_r(DObj *param_1,XCompositeModelDef *par
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl BG_XCompositeModel_AreSubmodelsIdentical(DObj *param_1,XCompositeModelDef *param_2)
+bool __cdecl BG_XCompositeModel_AreSubmodelsIdentical(DObj *dobj,XCompositeModelDef *compositeModel)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (param_2 == (XCompositeModelDef *)0x0) {
+  if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",299,
                        ASSERT_TYPE_ASSERT,"(compositeModel)","%s");
   }
-  uVar2 = GetSubmodelCountRecursive(param_2);
-  if (param_1->numModels != uVar2) {
+  uVar2 = GetSubmodelCountRecursive(compositeModel);
+  if (dobj->numModels != uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_xcompositemodel.cpp",300,
                        ASSERT_TYPE_ASSERT,
                        "(dobj->numModels == GetSubmodelCountRecursive( compositeModel ))","%s");
   }
-  bVar1 = BG_XCompositeModel_AreSubmodelsIdentical_r(param_1,param_2,0);
+  bVar1 = BG_XCompositeModel_AreSubmodelsIdentical_r(dobj,compositeModel,0);
   return bVar1;
 }
 

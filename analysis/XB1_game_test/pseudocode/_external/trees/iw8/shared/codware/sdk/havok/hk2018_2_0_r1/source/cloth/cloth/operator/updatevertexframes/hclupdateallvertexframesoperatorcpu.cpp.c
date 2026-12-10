@@ -50,23 +50,23 @@ hclUpdateAllVertexFramesOperator::hclUpdateAllVertexFramesOperator
 
 void __thiscall
 hclUpdateAllVertexFramesOperator::getBufferUsage
-          (hclUpdateAllVertexFramesOperator *this,hclBufferUsageTracker *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBufferUsageTracker *tracker)
 
 {
   if ((this->m_updateNormals).m_bool != '\0') {
-    hclBufferUsageTracker::flagTrianglesRead(param_1,this->m_bufferIdx);
-    hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_bufferIdx,COMPONENT_POSITION);
-    hclBufferUsageTracker::flagAllVerticesWritten(param_1,this->m_bufferIdx,COMPONENT_NORMAL);
+    hclBufferUsageTracker::flagTrianglesRead(tracker,this->m_bufferIdx);
+    hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_bufferIdx,COMPONENT_POSITION);
+    hclBufferUsageTracker::flagAllVerticesWritten(tracker,this->m_bufferIdx,COMPONENT_NORMAL);
   }
   if ((this->m_updateTangents).m_bool != '\0') {
-    hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_bufferIdx,COMPONENT_POSITION);
-    hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_bufferIdx,COMPONENT_NORMAL);
-    hclBufferUsageTracker::flagAllVerticesWritten(param_1,this->m_bufferIdx,COMPONENT_TANGENT);
+    hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_bufferIdx,COMPONENT_POSITION);
+    hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_bufferIdx,COMPONENT_NORMAL);
+    hclBufferUsageTracker::flagAllVerticesWritten(tracker,this->m_bufferIdx,COMPONENT_TANGENT);
   }
   if ((this->m_updateBiTangents).m_bool != '\0') {
-    hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_bufferIdx,COMPONENT_POSITION);
-    hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_bufferIdx,COMPONENT_NORMAL);
-    hclBufferUsageTracker::flagAllVerticesWritten(param_1,this->m_bufferIdx,COMPONENT_BITANGENT);
+    hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_bufferIdx,COMPONENT_POSITION);
+    hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_bufferIdx,COMPONENT_NORMAL);
+    hclBufferUsageTracker::flagAllVerticesWritten(tracker,this->m_bufferIdx,COMPONENT_BITANGENT);
   }
   return;
 }
@@ -76,7 +76,7 @@ hclUpdateAllVertexFramesOperator::getBufferUsage
 
 void __thiscall
 hclUpdateAllVertexFramesOperator::getTransformSetUsage
-          (hclUpdateAllVertexFramesOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;
@@ -87,12 +87,12 @@ hclUpdateAllVertexFramesOperator::getTransformSetUsage
 
 void __thiscall
 hclUpdateAllVertexFramesOperator::execute
-          (hclUpdateAllVertexFramesOperator *this,hclOperatorExecutionData *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)(lVar1 + (longlong)(int)this->m_bufferIdx * 8) +
@@ -105,7 +105,7 @@ hclUpdateAllVertexFramesOperator::execute
 
 void __thiscall
 hclUpdateAllVertexFramesOperator::executeCpu
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   bool bVar1;
@@ -113,35 +113,35 @@ hclUpdateAllVertexFramesOperator::executeCpu
   byte bVar3;
   byte bVar4;
   
-  bVar4 = (byte)(param_1->m_positions).m_flags & 1;
-  bVar3 = (byte)(param_1->m_normals).m_flags & 1;
+  bVar4 = (byte)(meshInOut->m_positions).m_flags & 1;
+  bVar3 = (byte)(meshInOut->m_normals).m_flags & 1;
   if ((this->m_updateNormals).m_bool != '\0') {
     cVar2 = bVar4 * '\x02' + bVar3;
     if (((cVar2 == '\0') || (cVar2 == '\x01')) || (cVar2 == '\x02')) {
-      _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>(this,param_1);
+      _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>(this,meshInOut);
     }
     else if (cVar2 == '\x03') {
-      _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>(this,param_1);
+      _execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>(this,meshInOut);
     }
   }
   if ((this->m_updateTangents).m_bool == '\0') {
     return;
   }
-  if ((param_1->m_tangents).m_bufferStart == (void *)0x0) {
+  if ((meshInOut->m_tangents).m_bufferStart == (void *)0x0) {
     return;
   }
   if (((this->m_updateBiTangents).m_bool == '\0') ||
-     ((param_1->m_biTangents).m_bufferStart == (void *)0x0)) {
+     ((meshInOut->m_biTangents).m_bufferStart == (void *)0x0)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  cVar2 = (bVar4 * '\x02' + bVar3) * '\x02' + ((byte)(param_1->m_tangents).m_flags & 1);
+  cVar2 = (bVar4 * '\x02' + bVar3) * '\x02' + ((byte)(meshInOut->m_tangents).m_flags & 1);
   if (bVar1) {
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
                     /* WARNING: Could not find normalized switch variable to match jumptable */
-    switch(((byte)(param_1->m_biTangents).m_flags & 1) + cVar2 * '\x02') {
+    switch(((byte)(meshInOut->m_biTangents).m_flags & 1) + cVar2 * '\x02') {
     case 8:
     case 9:
     case 10:
@@ -157,7 +157,7 @@ hclUpdateAllVertexFramesOperator::executeCpu
     }
 switchD_142cf167b_caseD_8:
     _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-              (this,param_1);
+              (this,meshInOut);
   }
   else {
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
@@ -168,20 +168,20 @@ switchD_142cf167b_caseD_8:
     case '\x02':
     case '\x03':
       _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x04':
     case '\x05':
       _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x06':
       _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\a':
       _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     default:
       goto switchD_142cf167b_caseD_8;
@@ -190,24 +190,24 @@ switchD_142cf167b_caseD_8:
     case '\x12':
 switchD_142cf167b_caseD_10:
       _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x13':
 switchD_142cf167b_caseD_13:
       _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x14':
     case '\x15':
     case '\x16':
 switchD_142cf167b_caseD_14:
       _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
       break;
     case '\x17':
 switchD_142cf167b_caseD_17:
       _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-                (this,param_1);
+                (this,meshInOut);
     }
   }
   return;
@@ -223,7 +223,7 @@ switchD_142cf167b_caseD_17:
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   longlong lVar1;
@@ -418,13 +418,13 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
     *p_Var23 = _Var48;
     p_Var23 = p_Var23 + 1;
   }
-  bVar5 = (param_1->m_triangles).m_stride;
-  local_17c = (param_1->m_triangles).m_numElements;
-  local_198 = (param_1->m_positions).m_bufferStart;
-  uStack_190._0_4_ = (param_1->m_positions).m_numElements;
-  uStack_190._4_1_ = (param_1->m_positions).m_stride;
-  uStack_190._5_3_ = *(undefined3 *)&(param_1->m_positions).field_0xd;
-  puVar13 = (param_1->m_triangles).m_bufferStart;
+  bVar5 = (meshInOut->m_triangles).m_stride;
+  local_17c = (meshInOut->m_triangles).m_numElements;
+  local_198 = (meshInOut->m_positions).m_bufferStart;
+  uStack_190._0_4_ = (meshInOut->m_positions).m_numElements;
+  uStack_190._4_1_ = (meshInOut->m_positions).m_stride;
+  uStack_190._5_3_ = *(undefined3 *)&(meshInOut->m_positions).field_0xd;
+  puVar13 = (meshInOut->m_triangles).m_bufferStart;
   local_180 = (uint)bVar5;
   uVar24 = (ulonglong)(((uint)bVar5 + (uint)bVar5 * 2) * 2);
   local_178 = *(byte **)&this->m_triangleFlips;
@@ -441,7 +441,7 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
     local_170 = (ulonglong)(uint)((int)local_17c >> 3);
     do {
       puVar13 = (ushort *)(local_138 + (longlong)puVar32);
-      cVar6 = (param_1->m_triangles).m_use16BitsIndices.m_bool;
+      cVar6 = (meshInOut->m_triangles).m_use16BitsIndices.m_bool;
       local_1b0 = *puVar32;
       if (cVar6 == '\0') {
         uVar34 = puVar32[2];
@@ -935,7 +935,7 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
     bVar36 = 0;
     do {
       uVar26 = *puVar13;
-      if ((param_1->m_triangles).m_use16BitsIndices.m_bool == '\0') {
+      if ((meshInOut->m_triangles).m_use16BitsIndices.m_bool == '\0') {
         uVar34 = puVar13[2];
         uVar27 = puVar13[4];
       }
@@ -1107,9 +1107,9 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
       p_Var23->m128_f32[3] = (float)(~auVar52._12_4_ & auVar51._12_4_) * auVar40._12_4_;
     } while (uVar22 < (this->m_numUniqueNormalIDs & 7));
   }
-  puVar3 = (param_1->m_normals).m_bufferStart;
-  uVar4 = (param_1->m_normals).m_stride;
-  lVar15 = (longlong)(int)(param_1->m_positions).m_numElements;
+  puVar3 = (meshInOut->m_normals).m_bufferStart;
+  uVar4 = (meshInOut->m_normals).m_stride;
+  lVar15 = (longlong)(int)(meshInOut->m_positions).m_numElements;
   if (0 < lVar15) {
     do {
       lVar1 = uVar25 * 2;
@@ -1162,7 +1162,7 @@ _execute_N<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
 
 void __thiscall
 hclUpdateAllVertexFramesOperator::_execute_N<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   longlong lVar1;
@@ -1349,13 +1349,13 @@ hclUpdateAllVertexFramesOperator::_execute_N<SimdVertexFrameUpdateInput,SimdVert
     *p_Var25 = _Var47;
     p_Var25 = p_Var25 + 1;
   }
-  bVar4 = (param_1->m_triangles).m_stride;
-  local_14c = (param_1->m_triangles).m_numElements;
-  local_140 = (param_1->m_positions).m_bufferStart;
-  uStack_138._0_4_ = (param_1->m_positions).m_numElements;
-  uStack_138._4_1_ = (param_1->m_positions).m_stride;
-  uStack_138._5_3_ = *(undefined3 *)&(param_1->m_positions).field_0xd;
-  puVar11 = (param_1->m_triangles).m_bufferStart;
+  bVar4 = (meshInOut->m_triangles).m_stride;
+  local_14c = (meshInOut->m_triangles).m_numElements;
+  local_140 = (meshInOut->m_positions).m_bufferStart;
+  uStack_138._0_4_ = (meshInOut->m_positions).m_numElements;
+  uStack_138._4_1_ = (meshInOut->m_positions).m_stride;
+  uStack_138._5_3_ = *(undefined3 *)&(meshInOut->m_positions).field_0xd;
+  puVar11 = (meshInOut->m_triangles).m_bufferStart;
   local_150 = (uint)bVar4;
   uVar38 = (ulonglong)(local_150 * 7);
   local_158 = *(byte **)&this->m_triangleFlips;
@@ -1372,7 +1372,7 @@ hclUpdateAllVertexFramesOperator::_execute_N<SimdVertexFrameUpdateInput,SimdVert
     puVar31 = puVar11;
     do {
       puVar11 = (ushort *)(local_120 + (longlong)puVar31);
-      cVar5 = (param_1->m_triangles).m_use16BitsIndices.m_bool;
+      cVar5 = (meshInOut->m_triangles).m_use16BitsIndices.m_bool;
       local_170 = *puVar31;
       if (cVar5 == '\0') {
         uVar32 = puVar31[2];
@@ -1830,7 +1830,7 @@ hclUpdateAllVertexFramesOperator::_execute_N<SimdVertexFrameUpdateInput,SimdVert
     bVar34 = 0;
     do {
       uVar13 = *puVar11;
-      if ((param_1->m_triangles).m_use16BitsIndices.m_bool == '\0') {
+      if ((meshInOut->m_triangles).m_use16BitsIndices.m_bool == '\0') {
         uVar32 = puVar11[2];
         uVar14 = puVar11[4];
       }
@@ -1999,9 +1999,9 @@ hclUpdateAllVertexFramesOperator::_execute_N<SimdVertexFrameUpdateInput,SimdVert
       p_Var25->m128_f32[3] = (float)(~auVar52._12_4_ & auVar45._12_4_) * auVar39._12_4_;
     } while (uVar24 < (this->m_numUniqueNormalIDs & 7));
   }
-  puVar2 = (param_1->m_normals).m_bufferStart;
-  uVar3 = (param_1->m_normals).m_stride;
-  lVar12 = (longlong)(int)(param_1->m_positions).m_numElements;
+  puVar2 = (meshInOut->m_normals).m_bufferStart;
+  uVar3 = (meshInOut->m_normals).m_stride;
+  lVar12 = (longlong)(int)(meshInOut->m_positions).m_numElements;
   if (0 < lVar12) {
     do {
       lVar1 = uVar27 * 2;
@@ -2051,7 +2051,7 @@ hclUpdateAllVertexFramesOperator::_execute_N<SimdVertexFrameUpdateInput,SimdVert
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined8 uVar1;
@@ -2122,21 +2122,21 @@ _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtUpdate All Vertex Frames (T)");
   }
-  pauVar2 = (param_1->m_normals).m_bufferStart;
-  uVar4 = (param_1->m_normals).m_numElements;
-  uVar8 = (param_1->m_normals).m_stride;
-  uVar12 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar2 = (meshInOut->m_normals).m_bufferStart;
+  uVar4 = (meshInOut->m_normals).m_numElements;
+  uVar8 = (meshInOut->m_normals).m_stride;
+  uVar12 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar10 = CONCAT31(uVar12,uVar8);
   uVar6 = CONCAT44(uVar10,uVar4);
-  puVar3 = (param_1->m_tangents).m_bufferStart;
-  uVar5 = (param_1->m_tangents).m_numElements;
-  uVar9 = (param_1->m_tangents).m_stride;
-  uVar13 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  puVar3 = (meshInOut->m_tangents).m_bufferStart;
+  uVar5 = (meshInOut->m_tangents).m_numElements;
+  uVar9 = (meshInOut->m_tangents).m_stride;
+  uVar13 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar11 = CONCAT31(uVar13,uVar9);
   uVar7 = CONCAT44(uVar11,uVar5);
-  uVar14 = (param_1->m_positions).m_numElements;
-  pvVar18 = (param_1->m_positions).m_bufferStart;
-  uVar19 = (param_1->m_positions).m_stride;
+  uVar14 = (meshInOut->m_positions).m_numElements;
+  pvVar18 = (meshInOut->m_positions).m_bufferStart;
+  uVar19 = (meshInOut->m_positions).m_stride;
   pfVar26 = *(float **)&this->m_tangentEdgeCosAngle;
   pfVar29 = *(float **)&this->m_tangentEdgeSinAngle;
   uVar17 = uVar11 & 0xff;
@@ -2433,7 +2433,7 @@ _execute_T<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined8 uVar1;
@@ -2506,22 +2506,22 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFram
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtUpdate All Vertex Frames (T)");
   }
-  pauVar2 = (param_1->m_normals).m_bufferStart;
-  uVar4 = (param_1->m_normals).m_numElements;
-  uVar8 = (param_1->m_normals).m_stride;
-  uVar12 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar2 = (meshInOut->m_normals).m_bufferStart;
+  uVar4 = (meshInOut->m_normals).m_numElements;
+  uVar8 = (meshInOut->m_normals).m_stride;
+  uVar12 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar10 = CONCAT31(uVar12,uVar8);
   uVar6 = CONCAT44(uVar10,uVar4);
-  puVar3 = (param_1->m_tangents).m_bufferStart;
-  uVar5 = (param_1->m_tangents).m_numElements;
-  uVar9 = (param_1->m_tangents).m_stride;
-  uVar13 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  puVar3 = (meshInOut->m_tangents).m_bufferStart;
+  uVar5 = (meshInOut->m_tangents).m_numElements;
+  uVar9 = (meshInOut->m_tangents).m_stride;
+  uVar13 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar11 = CONCAT31(uVar13,uVar9);
   uVar7 = CONCAT44(uVar11,uVar5);
-  uVar14 = (param_1->m_positions).m_numElements;
+  uVar14 = (meshInOut->m_positions).m_numElements;
   uVar28 = 0;
-  pvVar18 = (param_1->m_positions).m_bufferStart;
-  uVar19 = (param_1->m_positions).m_stride;
+  pvVar18 = (meshInOut->m_positions).m_bufferStart;
+  uVar19 = (meshInOut->m_positions).m_stride;
   pfVar29 = *(float **)&this->m_tangentEdgeCosAngle;
   uVar17 = uVar11 & 0xff;
   pfVar21 = *(float **)&this->m_tangentEdgeSinAngle;
@@ -2812,7 +2812,7 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFram
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined1 (*pauVar1) [16];
@@ -2880,22 +2880,22 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrame
   if (phVar18 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar18,"TtUpdate All Vertex Frames (T)");
   }
-  pauVar1 = (param_1->m_normals).m_bufferStart;
-  uVar3 = (param_1->m_normals).m_numElements;
-  uVar7 = (param_1->m_normals).m_stride;
-  uVar11 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar1 = (meshInOut->m_normals).m_bufferStart;
+  uVar3 = (meshInOut->m_normals).m_numElements;
+  uVar7 = (meshInOut->m_normals).m_stride;
+  uVar11 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar9 = CONCAT31(uVar11,uVar7);
   uVar5 = CONCAT44(uVar9,uVar3);
-  pauVar2 = (param_1->m_tangents).m_bufferStart;
-  uVar4 = (param_1->m_tangents).m_numElements;
-  uVar8 = (param_1->m_tangents).m_stride;
-  uVar12 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  pauVar2 = (meshInOut->m_tangents).m_bufferStart;
+  uVar4 = (meshInOut->m_tangents).m_numElements;
+  uVar8 = (meshInOut->m_tangents).m_stride;
+  uVar12 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar10 = CONCAT31(uVar12,uVar8);
   uVar6 = CONCAT44(uVar10,uVar4);
-  uVar13 = (param_1->m_positions).m_numElements;
+  uVar13 = (meshInOut->m_positions).m_numElements;
   uVar26 = 0;
-  pvVar16 = (param_1->m_positions).m_bufferStart;
-  uVar17 = (param_1->m_positions).m_stride;
+  pvVar16 = (meshInOut->m_positions).m_bufferStart;
+  uVar17 = (meshInOut->m_positions).m_stride;
   pfVar27 = *(float **)&this->m_tangentEdgeCosAngle;
   uVar15 = uVar10 & 0xff;
   pfVar19 = *(float **)&this->m_tangentEdgeSinAngle;
@@ -3170,7 +3170,7 @@ _execute_T<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrame
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined8 uVar1;
@@ -3243,22 +3243,22 @@ _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFra
   if (phVar20 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar20,"TtUpdate All Vertex Frames (T)");
   }
-  pauVar2 = (param_1->m_normals).m_bufferStart;
-  uVar4 = (param_1->m_normals).m_numElements;
-  uVar8 = (param_1->m_normals).m_stride;
-  uVar12 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar2 = (meshInOut->m_normals).m_bufferStart;
+  uVar4 = (meshInOut->m_normals).m_numElements;
+  uVar8 = (meshInOut->m_normals).m_stride;
+  uVar12 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar10 = CONCAT31(uVar12,uVar8);
   uVar6 = CONCAT44(uVar10,uVar4);
-  puVar3 = (param_1->m_tangents).m_bufferStart;
-  uVar5 = (param_1->m_tangents).m_numElements;
-  uVar9 = (param_1->m_tangents).m_stride;
-  uVar13 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  puVar3 = (meshInOut->m_tangents).m_bufferStart;
+  uVar5 = (meshInOut->m_tangents).m_numElements;
+  uVar9 = (meshInOut->m_tangents).m_stride;
+  uVar13 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar11 = CONCAT31(uVar13,uVar9);
   uVar7 = CONCAT44(uVar11,uVar5);
-  uVar14 = (param_1->m_positions).m_numElements;
+  uVar14 = (meshInOut->m_positions).m_numElements;
   uVar28 = 0;
-  pvVar18 = (param_1->m_positions).m_bufferStart;
-  uVar19 = (param_1->m_positions).m_stride;
+  pvVar18 = (meshInOut->m_positions).m_bufferStart;
+  uVar19 = (meshInOut->m_positions).m_stride;
   pfVar29 = *(float **)&this->m_tangentEdgeCosAngle;
   uVar17 = uVar11 & 0xff;
   pfVar21 = *(float **)&this->m_tangentEdgeSinAngle;
@@ -3549,7 +3549,7 @@ _execute_T<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFra
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined8 uVar1;
@@ -3660,27 +3660,27 @@ _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexF
   if (phVar41 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar41,"TtUpdate All Vertex Frames (TB)");
   }
-  puVar2 = (param_1->m_tangents).m_bufferStart;
-  uVar5 = (param_1->m_tangents).m_numElements;
-  uVar11 = (param_1->m_tangents).m_stride;
-  uVar17 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  puVar2 = (meshInOut->m_tangents).m_bufferStart;
+  uVar5 = (meshInOut->m_tangents).m_numElements;
+  uVar11 = (meshInOut->m_tangents).m_stride;
+  uVar17 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar14 = CONCAT31(uVar17,uVar11);
   uVar8 = CONCAT44(uVar14,uVar5);
-  pauVar3 = (param_1->m_normals).m_bufferStart;
-  uVar6 = (param_1->m_normals).m_numElements;
-  uVar12 = (param_1->m_normals).m_stride;
-  uVar18 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar3 = (meshInOut->m_normals).m_bufferStart;
+  uVar6 = (meshInOut->m_normals).m_numElements;
+  uVar12 = (meshInOut->m_normals).m_stride;
+  uVar18 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar15 = CONCAT31(uVar18,uVar12);
   uVar9 = CONCAT44(uVar15,uVar6);
-  uVar40 = (param_1->m_positions).m_numElements;
-  pvVar38 = (param_1->m_positions).m_bufferStart;
-  uVar39 = (param_1->m_positions).m_stride;
+  uVar40 = (meshInOut->m_positions).m_numElements;
+  pvVar38 = (meshInOut->m_positions).m_bufferStart;
+  uVar39 = (meshInOut->m_positions).m_stride;
   pfVar53 = *(float **)&this->m_tangentEdgeCosAngle;
   pfVar51 = *(float **)&this->m_tangentEdgeSinAngle;
-  puVar4 = (param_1->m_biTangents).m_bufferStart;
-  uVar7 = (param_1->m_biTangents).m_numElements;
-  uVar13 = (param_1->m_biTangents).m_stride;
-  uVar19 = *(undefined3 *)&(param_1->m_biTangents).field_0xd;
+  puVar4 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar7 = (meshInOut->m_biTangents).m_numElements;
+  uVar13 = (meshInOut->m_biTangents).m_stride;
+  uVar19 = *(undefined3 *)&(meshInOut->m_biTangents).field_0xd;
   uVar16 = CONCAT31(uVar19,uVar13);
   uVar10 = CONCAT44(uVar16,uVar7);
   uVar44 = 0;
@@ -4107,7 +4107,7 @@ _execute_TB<FloatVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexF
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined8 uVar1;
@@ -4218,27 +4218,27 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFra
   if (phVar41 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar41,"TtUpdate All Vertex Frames (TB)");
   }
-  puVar2 = (param_1->m_tangents).m_bufferStart;
-  uVar5 = (param_1->m_tangents).m_numElements;
-  uVar11 = (param_1->m_tangents).m_stride;
-  uVar17 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  puVar2 = (meshInOut->m_tangents).m_bufferStart;
+  uVar5 = (meshInOut->m_tangents).m_numElements;
+  uVar11 = (meshInOut->m_tangents).m_stride;
+  uVar17 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar14 = CONCAT31(uVar17,uVar11);
   uVar8 = CONCAT44(uVar14,uVar5);
-  pauVar3 = (param_1->m_normals).m_bufferStart;
-  uVar6 = (param_1->m_normals).m_numElements;
-  uVar12 = (param_1->m_normals).m_stride;
-  uVar18 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar3 = (meshInOut->m_normals).m_bufferStart;
+  uVar6 = (meshInOut->m_normals).m_numElements;
+  uVar12 = (meshInOut->m_normals).m_stride;
+  uVar18 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar15 = CONCAT31(uVar18,uVar12);
   uVar9 = CONCAT44(uVar15,uVar6);
-  uVar20 = (param_1->m_positions).m_numElements;
+  uVar20 = (meshInOut->m_positions).m_numElements;
   uVar45 = 0;
-  pvVar39 = (param_1->m_positions).m_bufferStart;
-  uVar40 = (param_1->m_positions).m_stride;
+  pvVar39 = (meshInOut->m_positions).m_bufferStart;
+  uVar40 = (meshInOut->m_positions).m_stride;
   pfVar46 = *(float **)&this->m_tangentEdgeSinAngle;
-  puVar4 = (param_1->m_biTangents).m_bufferStart;
-  uVar7 = (param_1->m_biTangents).m_numElements;
-  uVar13 = (param_1->m_biTangents).m_stride;
-  uVar19 = *(undefined3 *)&(param_1->m_biTangents).field_0xd;
+  puVar4 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar7 = (meshInOut->m_biTangents).m_numElements;
+  uVar13 = (meshInOut->m_biTangents).m_stride;
+  uVar19 = *(undefined3 *)&(meshInOut->m_biTangents).field_0xd;
   uVar16 = CONCAT31(uVar19,uVar13);
   uVar10 = CONCAT44(uVar16,uVar7);
   pfVar43 = *(float **)&this->m_tangentEdgeCosAngle;
@@ -4662,7 +4662,7 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,FloatVertexFra
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined1 (*pauVar1) [16];
@@ -4768,27 +4768,27 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFram
   if (phVar39 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar39,"TtUpdate All Vertex Frames (TB)");
   }
-  pauVar1 = (param_1->m_tangents).m_bufferStart;
-  uVar4 = (param_1->m_tangents).m_numElements;
-  uVar10 = (param_1->m_tangents).m_stride;
-  uVar16 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  pauVar1 = (meshInOut->m_tangents).m_bufferStart;
+  uVar4 = (meshInOut->m_tangents).m_numElements;
+  uVar10 = (meshInOut->m_tangents).m_stride;
+  uVar16 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar13 = CONCAT31(uVar16,uVar10);
   uVar7 = CONCAT44(uVar13,uVar4);
-  pauVar2 = (param_1->m_normals).m_bufferStart;
-  uVar5 = (param_1->m_normals).m_numElements;
-  uVar11 = (param_1->m_normals).m_stride;
-  uVar17 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar2 = (meshInOut->m_normals).m_bufferStart;
+  uVar5 = (meshInOut->m_normals).m_numElements;
+  uVar11 = (meshInOut->m_normals).m_stride;
+  uVar17 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar14 = CONCAT31(uVar17,uVar11);
   uVar8 = CONCAT44(uVar14,uVar5);
-  uVar19 = (param_1->m_positions).m_numElements;
+  uVar19 = (meshInOut->m_positions).m_numElements;
   uVar43 = 0;
-  pvVar37 = (param_1->m_positions).m_bufferStart;
-  uVar38 = (param_1->m_positions).m_stride;
+  pvVar37 = (meshInOut->m_positions).m_bufferStart;
+  uVar38 = (meshInOut->m_positions).m_stride;
   pfVar44 = *(float **)&this->m_tangentEdgeSinAngle;
-  pauVar3 = (param_1->m_biTangents).m_bufferStart;
-  uVar6 = (param_1->m_biTangents).m_numElements;
-  uVar12 = (param_1->m_biTangents).m_stride;
-  uVar18 = *(undefined3 *)&(param_1->m_biTangents).field_0xd;
+  pauVar3 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar6 = (meshInOut->m_biTangents).m_numElements;
+  uVar12 = (meshInOut->m_biTangents).m_stride;
+  uVar18 = *(undefined3 *)&(meshInOut->m_biTangents).field_0xd;
   uVar15 = CONCAT31(uVar18,uVar12);
   uVar9 = CONCAT44(uVar15,uVar6);
   pfVar41 = *(float **)&this->m_tangentEdgeCosAngle;
@@ -5181,7 +5181,7 @@ _execute_TB<SimdVertexFrameUpdateInput,SimdVertexFrameUpdateInput,SimdVertexFram
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFrameUpdateOutput,FloatVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined8 uVar1;
@@ -5292,27 +5292,27 @@ _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
   if (phVar41 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar41,"TtUpdate All Vertex Frames (TB)");
   }
-  puVar2 = (param_1->m_tangents).m_bufferStart;
-  uVar5 = (param_1->m_tangents).m_numElements;
-  uVar11 = (param_1->m_tangents).m_stride;
-  uVar17 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  puVar2 = (meshInOut->m_tangents).m_bufferStart;
+  uVar5 = (meshInOut->m_tangents).m_numElements;
+  uVar11 = (meshInOut->m_tangents).m_stride;
+  uVar17 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar14 = CONCAT31(uVar17,uVar11);
   uVar8 = CONCAT44(uVar14,uVar5);
-  pauVar3 = (param_1->m_normals).m_bufferStart;
-  uVar6 = (param_1->m_normals).m_numElements;
-  uVar12 = (param_1->m_normals).m_stride;
-  uVar18 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar3 = (meshInOut->m_normals).m_bufferStart;
+  uVar6 = (meshInOut->m_normals).m_numElements;
+  uVar12 = (meshInOut->m_normals).m_stride;
+  uVar18 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar15 = CONCAT31(uVar18,uVar12);
   uVar9 = CONCAT44(uVar15,uVar6);
-  uVar20 = (param_1->m_positions).m_numElements;
+  uVar20 = (meshInOut->m_positions).m_numElements;
   uVar45 = 0;
-  pvVar39 = (param_1->m_positions).m_bufferStart;
-  uVar40 = (param_1->m_positions).m_stride;
+  pvVar39 = (meshInOut->m_positions).m_bufferStart;
+  uVar40 = (meshInOut->m_positions).m_stride;
   pfVar46 = *(float **)&this->m_tangentEdgeSinAngle;
-  puVar4 = (param_1->m_biTangents).m_bufferStart;
-  uVar7 = (param_1->m_biTangents).m_numElements;
-  uVar13 = (param_1->m_biTangents).m_stride;
-  uVar19 = *(undefined3 *)&(param_1->m_biTangents).field_0xd;
+  puVar4 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar7 = (meshInOut->m_biTangents).m_numElements;
+  uVar13 = (meshInOut->m_biTangents).m_stride;
+  uVar19 = *(undefined3 *)&(meshInOut->m_biTangents).field_0xd;
   uVar16 = CONCAT31(uVar19,uVar13);
   uVar10 = CONCAT44(uVar16,uVar7);
   pfVar43 = *(float **)&this->m_tangentEdgeCosAngle;
@@ -5736,7 +5736,7 @@ _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,FloatVertexFr
 void __thiscall
 hclUpdateAllVertexFramesOperator::
 _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,SimdVertexFrameUpdateOutput,SimdVertexFrameUpdateOutput>
-          (hclUpdateAllVertexFramesOperator *this,hclBuffer *param_1)
+          (hclUpdateAllVertexFramesOperator *this,hclBuffer *meshInOut)
 
 {
   undefined1 (*pauVar1) [16];
@@ -5842,27 +5842,27 @@ _execute_TB<SimdVertexFrameUpdateInput,FloatVertexFrameUpdateInput,SimdVertexFra
   if (phVar39 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar39,"TtUpdate All Vertex Frames (TB)");
   }
-  pauVar1 = (param_1->m_tangents).m_bufferStart;
-  uVar4 = (param_1->m_tangents).m_numElements;
-  uVar10 = (param_1->m_tangents).m_stride;
-  uVar16 = *(undefined3 *)&(param_1->m_tangents).field_0xd;
+  pauVar1 = (meshInOut->m_tangents).m_bufferStart;
+  uVar4 = (meshInOut->m_tangents).m_numElements;
+  uVar10 = (meshInOut->m_tangents).m_stride;
+  uVar16 = *(undefined3 *)&(meshInOut->m_tangents).field_0xd;
   uVar13 = CONCAT31(uVar16,uVar10);
   uVar7 = CONCAT44(uVar13,uVar4);
-  pauVar2 = (param_1->m_normals).m_bufferStart;
-  uVar5 = (param_1->m_normals).m_numElements;
-  uVar11 = (param_1->m_normals).m_stride;
-  uVar17 = *(undefined3 *)&(param_1->m_normals).field_0xd;
+  pauVar2 = (meshInOut->m_normals).m_bufferStart;
+  uVar5 = (meshInOut->m_normals).m_numElements;
+  uVar11 = (meshInOut->m_normals).m_stride;
+  uVar17 = *(undefined3 *)&(meshInOut->m_normals).field_0xd;
   uVar14 = CONCAT31(uVar17,uVar11);
   uVar8 = CONCAT44(uVar14,uVar5);
-  uVar19 = (param_1->m_positions).m_numElements;
+  uVar19 = (meshInOut->m_positions).m_numElements;
   uVar43 = 0;
-  pvVar37 = (param_1->m_positions).m_bufferStart;
-  uVar38 = (param_1->m_positions).m_stride;
+  pvVar37 = (meshInOut->m_positions).m_bufferStart;
+  uVar38 = (meshInOut->m_positions).m_stride;
   pfVar44 = *(float **)&this->m_tangentEdgeSinAngle;
-  pauVar3 = (param_1->m_biTangents).m_bufferStart;
-  uVar6 = (param_1->m_biTangents).m_numElements;
-  uVar12 = (param_1->m_biTangents).m_stride;
-  uVar18 = *(undefined3 *)&(param_1->m_biTangents).field_0xd;
+  pauVar3 = (meshInOut->m_biTangents).m_bufferStart;
+  uVar6 = (meshInOut->m_biTangents).m_numElements;
+  uVar12 = (meshInOut->m_biTangents).m_stride;
+  uVar18 = *(undefined3 *)&(meshInOut->m_biTangents).field_0xd;
   uVar15 = CONCAT31(uVar18,uVar12);
   uVar9 = CONCAT44(uVar15,uVar6);
   pfVar41 = *(float **)&this->m_tangentEdgeCosAngle;

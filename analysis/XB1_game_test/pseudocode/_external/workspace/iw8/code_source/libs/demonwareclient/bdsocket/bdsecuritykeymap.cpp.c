@@ -28,7 +28,7 @@ bdSecurityKeyMap * __thiscall bdSecurityKeyMap::bdSecurityKeyMap(bdSecurityKeyMa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl bdSecurityKeyMap::initKey(bdSecurityID *param_1,bdSecurityKey *param_2)
+bool __cdecl bdSecurityKeyMap::initKey(bdSecurityID *id,bdSecurityKey *key)
 
 {
   bdTrulyRandomImpl *pbVar1;
@@ -38,14 +38,14 @@ bool __cdecl bdSecurityKeyMap::initKey(bdSecurityID *param_1,bdSecurityKey *para
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
   pbVar1 = bdSingleton<bdTrulyRandomImpl>::getInstance();
-  bdTrulyRandomImpl::getRandomUByte8(pbVar1,param_1->ab,8);
+  bdTrulyRandomImpl::getRandomUByte8(pbVar1,id->ab,8);
   pbVar1 = bdSingleton<bdTrulyRandomImpl>::getInstance();
-  bdTrulyRandomImpl::getRandomUByte8(pbVar1,param_2->ab,0x10);
-  bdSecurityInfo::toString(param_1,local_38,0x24);
+  bdTrulyRandomImpl::getRandomUByte8(pbVar1,key->ab,0x10);
+  bdSecurityInfo::toString(id,local_38,0x24);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
                ,"bdSecurityKeyMap::initKey",0x22,"Created bdSecurityID: [%s]");
-  bdSecurityInfo::toString(param_2,local_38,0x24);
+  bdSecurityInfo::toString(key,local_38,0x24);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
                ,"bdSecurityKeyMap::initKey",0x24,"Created bdSecurityKey: [%s]");
@@ -73,35 +73,35 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdSecurityKeyMap::registerKey(bdSecurityKeyMap *this,bdSecurityID *param_1,bdSecurityKey *param_2)
+bdSecurityKeyMap::registerKey(bdSecurityKeyMap *this,bdSecurityID *id,bdSecurityKey *key)
 
 {
   bool bVar1;
   undefined1 auStackY_98 [32];
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   char local_48 [40];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
   bdSharedMutex::lock(&this->m_mutex);
-  bVar1 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put(&this->m_map,param_1,param_2);
-  bdSecurityInfo::toString(param_1,local_48,0x24);
+  bVar1 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put(&this->m_map,id,key);
+  bdSecurityInfo::toString(id,local_48,0x24);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
                ,"bdSecurityKeyMap::registerKey",0x34,"Putting bdSecurityID: [%s]");
   if (bVar1) {
-    bdSecurityInfo::toString(param_2,local_48,0x24);
-    pcVar3 = "Putting bdSecurityKey: [%s]";
-    uVar2 = 0x39;
+    bdSecurityInfo::toString(key,local_48,0x24);
+    format = "Putting bdSecurityKey: [%s]";
+    line = 0x39;
   }
   else {
-    pcVar3 = "bdSecurityID: [%s] already present";
-    uVar2 = 0x3d;
+    format = "bdSecurityID: [%s] already present";
+    line = 0x3d;
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
-               ,"bdSecurityKeyMap::registerKey",uVar2,pcVar3);
+               ,"bdSecurityKeyMap::registerKey",line,format);
   bdSharedMutex::unlock(&this->m_mutex);
   return bVar1;
 }
@@ -112,7 +112,7 @@ bdSecurityKeyMap::registerKey(bdSecurityKeyMap *this,bdSecurityID *param_1,bdSec
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdSecurityKeyMap::unregisterKey(bdSecurityKeyMap *this,bdSecurityID *param_1)
+bool __thiscall bdSecurityKeyMap::unregisterKey(bdSecurityKeyMap *this,bdSecurityID *id)
 
 {
   Node *this_00;
@@ -127,9 +127,9 @@ bool __thiscall bdSecurityKeyMap::unregisterKey(bdSecurityKeyMap *this,bdSecurit
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
   bdSharedMutex::lock(&this->m_mutex);
   if ((this->m_listener != (bdSecurityKeyMapListener *)0x0) &&
-     (bVar3 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::containsKey
-                        (&this->m_map,param_1), bVar3)) {
-    (**(code **)*this->m_listener)(this->m_listener,param_1);
+     (bVar3 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::containsKey(&this->m_map,id),
+     bVar3)) {
+    (**(code **)*this->m_listener)(this->m_listener,id);
   }
   bdHandleAssert((this->m_map).m_numIterators.m_value == (atomic<unsigned_int>)0x0,
                  "(m_numIterators == 0)",
@@ -138,10 +138,9 @@ bool __thiscall bdSecurityKeyMap::unregisterKey(bdSecurityKeyMap *this,bdSecurit
                  0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
   uVar4 = (this->m_map).m_capacity - 1 &
-          ((((((((uint)param_1->ab[0] * 0x1000193 ^ (uint)param_1->ab[1]) * 0x1000193 ^
-               (uint)param_1->ab[2]) * 0x1000193 ^ (uint)param_1->ab[3]) * 0x1000193 ^
-             (uint)param_1->ab[4]) * 0x1000193 ^ (uint)param_1->ab[5]) * 0x1000193 ^
-           (uint)param_1->ab[6]) * 0x1000193 ^ (uint)param_1->ab[7]);
+          ((((((((uint)id->ab[0] * 0x1000193 ^ (uint)id->ab[1]) * 0x1000193 ^ (uint)id->ab[2]) *
+               0x1000193 ^ (uint)id->ab[3]) * 0x1000193 ^ (uint)id->ab[4]) * 0x1000193 ^
+            (uint)id->ab[5]) * 0x1000193 ^ (uint)id->ab[6]) * 0x1000193 ^ (uint)id->ab[7]);
   pNVar2 = (this->m_map).m_map[uVar4];
   pNVar1 = (Node *)0x0;
   do {
@@ -149,7 +148,7 @@ bool __thiscall bdSecurityKeyMap::unregisterKey(bdSecurityKeyMap *this,bdSecurit
     if (this_00 == (Node *)0x0) {
       bVar3 = false;
 LAB_143751eb3:
-      bdSecurityInfo::toString(param_1,local_48,0x24);
+      bdSecurityInfo::toString(id,local_48,0x24);
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
                    ,"bdSecurityKeyMap::unregisterKey",0x52,"Removing bdSecurityID: [%s]");
@@ -161,7 +160,7 @@ LAB_143751eb3:
       bdSharedMutex::unlock(&this->m_mutex);
       return bVar3;
     }
-    bVar3 = bdSecurityID::operator==(param_1,&this_00->m_key);
+    bVar3 = bdSecurityID::operator==(id,&this_00->m_key);
     if (bVar3) {
       if (pNVar1 == (Node *)0x0) {
         (this->m_map).m_map[uVar4] = this_00->m_next;
@@ -186,18 +185,18 @@ LAB_143751eb3:
 
 bool __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::get
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *param_1,
-          bdSecurityKey *param_2)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *key,
+          bdSecurityKey *value)
 
 {
   undefined8 uVar1;
   undefined8 *puVar2;
   
-  puVar2 = getIterator(this,param_1);
+  puVar2 = getIterator(this,key);
   if (puVar2 != (undefined8 *)0x0) {
     uVar1 = puVar2[1];
-    *(undefined8 *)param_2->ab = *puVar2;
-    *(undefined8 *)(param_2->ab + 8) = uVar1;
+    *(undefined8 *)value->ab = *puVar2;
+    *(undefined8 *)(value->ab + 8) = uVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -220,8 +219,7 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::get
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall
-bdSecurityKeyMap::get(bdSecurityKeyMap *this,bdSecurityID *param_1,bdSecurityKey *param_2)
+bool __thiscall bdSecurityKeyMap::get(bdSecurityKeyMap *this,bdSecurityID *id,bdSecurityKey *key)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -229,19 +227,19 @@ bdSecurityKeyMap::get(bdSecurityKeyMap *this,bdSecurityID *param_1,bdSecurityKey
   undefined8 *puVar3;
   bool bVar4;
   undefined1 auStackY_98 [32];
-  uint uVar5;
-  char *pcVar6;
+  uint line;
+  char *format;
   char local_48 [40];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
   bdSharedMutex::lock_shared(&this->m_mutex);
-  puVar3 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getIterator(&this->m_map,param_1);
+  puVar3 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getIterator(&this->m_map,id);
   bVar4 = puVar3 != (undefined8 *)0x0;
   if (bVar4) {
     uVar2 = puVar3[1];
-    *(undefined8 *)param_2->ab = *puVar3;
-    *(undefined8 *)(param_2->ab + 8) = uVar2;
+    *(undefined8 *)key->ab = *puVar3;
+    *(undefined8 *)(key->ab + 8) = uVar2;
     bdHandleAssert((this->m_map).m_numIterators.m_value != (atomic<unsigned_int>)0x0,
                    "m_numIterators != 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -254,22 +252,22 @@ bdSecurityKeyMap::get(bdSecurityKeyMap *this,bdSecurityID *param_1,bdSecurityKey
     pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + -1);
     UNLOCK();
   }
-  bdSecurityInfo::toString(param_1,local_48,0x24);
+  bdSecurityInfo::toString(id,local_48,0x24);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
                ,"bdSecurityKeyMap::get",0x67,"Searching for bdSecurityID: [%s]");
   if (bVar4) {
-    bdSecurityInfo::toString(param_2,local_48,0x24);
-    pcVar6 = "Found bdSecurityKey: [%s]";
-    uVar5 = 0x6c;
+    bdSecurityInfo::toString(key,local_48,0x24);
+    format = "Found bdSecurityKey: [%s]";
+    line = 0x6c;
   }
   else {
-    pcVar6 = "bdSecurityID: [%s] not present";
-    uVar5 = 0x70;
+    format = "bdSecurityID: [%s] not present";
+    line = 0x70;
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
-               ,"bdSecurityKeyMap::get",uVar5,pcVar6);
+               ,"bdSecurityKeyMap::get",line,format);
   bdSharedMutex::unlock_shared(&this->m_mutex);
   return bVar4;
 }
@@ -279,8 +277,8 @@ bdSecurityKeyMap::get(bdSecurityKeyMap *this,bdSecurityID *param_1,bdSecurityKey
 
 bool __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *param_1,
-          bdSecurityKey *param_2)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *key,
+          bdSecurityKey *value)
 
 {
   Node *pNVar1;
@@ -291,30 +289,29 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put
   uint uVar6;
   uint uVar7;
   ulonglong uVar8;
-  Node **ppNVar9;
-  uint uVar10;
+  Node **p;
+  uint uVar9;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdSecurityID,class bdSecurityKey,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar10 = (((((((uint)param_1->ab[0] * 0x1000193 ^ (uint)param_1->ab[1]) * 0x1000193 ^
-               (uint)param_1->ab[2]) * 0x1000193 ^ (uint)param_1->ab[3]) * 0x1000193 ^
-             (uint)param_1->ab[4]) * 0x1000193 ^ (uint)param_1->ab[5]) * 0x1000193 ^
-           (uint)param_1->ab[6]) * 0x1000193 ^ (uint)param_1->ab[7];
-  uVar8 = (ulonglong)(this->m_capacity - 1 & uVar10);
-  ppNVar9 = this->m_map;
-  pNVar5 = ppNVar9[uVar8];
+  uVar9 = (((((((uint)key->ab[0] * 0x1000193 ^ (uint)key->ab[1]) * 0x1000193 ^ (uint)key->ab[2]) *
+              0x1000193 ^ (uint)key->ab[3]) * 0x1000193 ^ (uint)key->ab[4]) * 0x1000193 ^
+           (uint)key->ab[5]) * 0x1000193 ^ (uint)key->ab[6]) * 0x1000193 ^ (uint)key->ab[7];
+  uVar8 = (ulonglong)(this->m_capacity - 1 & uVar9);
+  p = this->m_map;
+  pNVar5 = p[uVar8];
   if (pNVar5 != (Node *)0x0) {
     do {
-      bVar2 = bdSecurityID::operator==(param_1,&pNVar5->m_key);
+      bVar2 = bdSecurityID::operator==(key,&pNVar5->m_key);
       if (bVar2) {
         return false;
       }
       pNVar5 = pNVar5->m_next;
     } while (pNVar5 != (Node *)0x0);
-    ppNVar9 = this->m_map;
+    p = this->m_map;
   }
   uVar6 = this->m_size;
   if (this->m_threshold < uVar6 + 1) {
@@ -330,7 +327,7 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put
       memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
       if (uVar6 != 0) {
         uVar8 = (ulonglong)uVar6;
-        ppNVar4 = ppNVar9;
+        ppNVar4 = p;
         do {
           pNVar5 = *ppNVar4;
           while (pNVar5 != (Node *)0x0) {
@@ -345,10 +342,10 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put
           uVar8 = uVar8 - 1;
         } while (uVar8 != 0);
       }
-      bdMemory::deallocate(ppNVar9);
+      bdMemory::deallocate(p);
       uVar7 = this->m_capacity;
     }
-    uVar8 = (ulonglong)(uVar7 - 1 & uVar10);
+    uVar8 = (ulonglong)(uVar7 - 1 & uVar9);
     uVar6 = this->m_size;
   }
   this->m_size = uVar6 + 1;
@@ -358,8 +355,8 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar8];
-    bdSecurityKey::bdSecurityKey(&pNVar5->m_data,param_2);
-    bdSecurityID::bdSecurityID(&pNVar5->m_key,param_1);
+    bdSecurityKey::bdSecurityKey(&pNVar5->m_data,value);
+    bdSecurityID::bdSecurityID(&pNVar5->m_key,key);
     pNVar5->m_next = pNVar1;
   }
   this->m_map[uVar8] = pNVar5;
@@ -369,11 +366,10 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::put
 
 // 1437509A0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl
-bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -383,31 +379,31 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::Node::operator_delete(void
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdSecurityKeyMap::contains(bdSecurityKeyMap *this,bdSecurityID *param_1)
+bool __thiscall bdSecurityKeyMap::contains(bdSecurityKeyMap *this,bdSecurityID *id)
 
 {
   bool bVar1;
   undefined1 auStackY_88 [32];
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   char local_38 [40];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
   bdSharedMutex::lock_shared(&this->m_mutex);
-  bVar1 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::containsKey(&this->m_map,param_1);
-  bdSecurityInfo::toString(param_1,local_38,0x24);
+  bVar1 = bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::containsKey(&this->m_map,id);
+  bdSecurityInfo::toString(id,local_38,0x24);
   if (bVar1) {
-    pcVar3 = "Found bdSecurityID: [%s]";
-    uVar2 = 0x83;
+    format = "Found bdSecurityID: [%s]";
+    line = 0x83;
   }
   else {
-    pcVar3 = "bdSecurityID: [%s] not present";
-    uVar2 = 0x87;
+    format = "bdSecurityID: [%s] not present";
+    line = 0x87;
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSecurityKeyMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
-               ,"bdSecurityKeyMap::contains",uVar2,pcVar3);
+               ,"bdSecurityKeyMap::contains",line,format);
   bdSharedMutex::unlock_shared(&this->m_mutex);
   return bVar1;
 }
@@ -482,7 +478,7 @@ LAB_143750af4:
 // 143751980  registerListener  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsecuritykeymap.cpp:160)
 
 void __thiscall
-bdSecurityKeyMap::registerListener(bdSecurityKeyMap *this,bdSecurityKeyMapListener *param_1)
+bdSecurityKeyMap::registerListener(bdSecurityKeyMap *this,bdSecurityKeyMapListener *listener)
 
 {
   bdSharedMutex::lock(&this->m_mutex);
@@ -490,7 +486,7 @@ bdSecurityKeyMap::registerListener(bdSecurityKeyMap *this,bdSecurityKeyMapListen
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsecuritykeymap.cpp"
                  ,"bdSecurityKeyMap::registerListener",0xa2,"Only one listener is allowed at once.")
   ;
-  this->m_listener = param_1;
+  this->m_listener = listener;
   bdSharedMutex::unlock(&this->m_mutex);
   return;
 }
@@ -500,7 +496,7 @@ bdSecurityKeyMap::registerListener(bdSecurityKeyMap *this,bdSecurityKeyMapListen
 
 bool __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::remove
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *param_1)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *key)
 
 {
   Node *this_00;
@@ -516,10 +512,9 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::remove
                  0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
   uVar4 = this->m_capacity - 1 &
-          ((((((((uint)param_1->ab[0] * 0x1000193 ^ (uint)param_1->ab[1]) * 0x1000193 ^
-               (uint)param_1->ab[2]) * 0x1000193 ^ (uint)param_1->ab[3]) * 0x1000193 ^
-             (uint)param_1->ab[4]) * 0x1000193 ^ (uint)param_1->ab[5]) * 0x1000193 ^
-           (uint)param_1->ab[6]) * 0x1000193 ^ (uint)param_1->ab[7]);
+          ((((((((uint)key->ab[0] * 0x1000193 ^ (uint)key->ab[1]) * 0x1000193 ^ (uint)key->ab[2]) *
+               0x1000193 ^ (uint)key->ab[3]) * 0x1000193 ^ (uint)key->ab[4]) * 0x1000193 ^
+            (uint)key->ab[5]) * 0x1000193 ^ (uint)key->ab[6]) * 0x1000193 ^ (uint)key->ab[7]);
   pNVar2 = this->m_map[uVar4];
   pNVar1 = (Node *)0x0;
   while( true ) {
@@ -527,7 +522,7 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::remove
     if (this_00 == (Node *)0x0) {
       return false;
     }
-    bVar3 = bdSecurityID::operator==(param_1,&this_00->m_key);
+    bVar3 = bdSecurityID::operator==(key,&this_00->m_key);
     if (bVar3) break;
     pNVar2 = this_00->m_next;
     pNVar1 = this_00;
@@ -562,12 +557,12 @@ void __thiscall bdSecurityKeyMap::unregisterListener(bdSecurityKeyMap *this)
 
 bool __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::containsKey
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *param_1)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *key)
 
 {
   void *pvVar1;
   
-  pvVar1 = getIterator(this,param_1);
+  pvVar1 = getIterator(this,key);
   if (pvVar1 != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
@@ -623,7 +618,7 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getIterator
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *param_1)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,bdSecurityID *key)
 
 {
   Node *pNVar1;
@@ -632,13 +627,13 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getIterator
   if (this->m_size != 0) {
     for (pNVar1 = this->m_map
                   [this->m_capacity - 1 &
-                   ((uint)param_1->ab[7] ^
-                   (((((((uint)param_1->ab[0] * 0x1000193 ^ (uint)param_1->ab[1]) * 0x1000193 ^
-                       (uint)param_1->ab[2]) * 0x1000193 ^ (uint)param_1->ab[3]) * 0x1000193 ^
-                     (uint)param_1->ab[4]) * 0x1000193 ^ (uint)param_1->ab[5]) * 0x1000193 ^
-                   (uint)param_1->ab[6]) * 0x1000193)]; pNVar1 != (Node *)0x0;
-        pNVar1 = pNVar1->m_next) {
-      bVar2 = bdSecurityID::operator==(param_1,&pNVar1->m_key);
+                   ((uint)key->ab[7] ^
+                   (((((((uint)key->ab[0] * 0x1000193 ^ (uint)key->ab[1]) * 0x1000193 ^
+                       (uint)key->ab[2]) * 0x1000193 ^ (uint)key->ab[3]) * 0x1000193 ^
+                     (uint)key->ab[4]) * 0x1000193 ^ (uint)key->ab[5]) * 0x1000193 ^
+                   (uint)key->ab[6]) * 0x1000193)]; pNVar1 != (Node *)0x0; pNVar1 = pNVar1->m_next)
+    {
+      bVar2 = bdSecurityID::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -656,10 +651,10 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getIterator
 
 void __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::releaseIterator
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -680,16 +675,16 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::next
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *param_1;
+  pvVar2 = *iterator;
   if (*(void **)((longlong)pvVar2 + 0x18) != (void *)0x0) {
-    *param_1 = *(void **)((longlong)pvVar2 + 0x18);
+    *iterator = *(void **)((longlong)pvVar2 + 0x18);
     return;
   }
   uVar1 = this->m_capacity;
@@ -705,13 +700,13 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::next
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -723,13 +718,14 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::createMap
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -738,10 +734,10 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -751,20 +747,21 @@ bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::createMap
 
 // 1437512B0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl
+bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -775,45 +772,45 @@ uint __cdecl bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::getNextCapaci
 
 void __thiscall
 bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass>::resize
-          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdSecurityID,bdSecurityKey,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *this_00;
-  uint uVar4;
-  Node **ppNVar5;
-  ulonglong uVar6;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar4 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar4) {
-    this->m_capacity = uVar4;
-    this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-    ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-    this->m_map = ppNVar5;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
-      ppNVar5 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        this_00 = *ppNVar5;
-        while (this_00 != (Node *)0x0) {
-          put(this,&this_00->m_key,&this_00->m_data);
-          pNVar3 = this_00->m_next;
-          bdSecurityID::~bdSecurityID(&this_00->m_key);
-          bdSecurityKey::~bdSecurityKey(&this_00->m_data);
-          bdMemory::deallocate(this_00);
-          this_00 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdSecurityID::~bdSecurityID(&value->m_key);
+          bdSecurityKey::~bdSecurityKey(&value->m_data);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar5 = ppNVar5 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }

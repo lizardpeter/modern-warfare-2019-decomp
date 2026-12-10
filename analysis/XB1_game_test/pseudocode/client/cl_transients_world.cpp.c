@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorld_ResetVisibility(LocalClientNum_t param_1)
+void __cdecl CL_TransientsWorld_ResetVisibility(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -15,7 +15,7 @@ void __cdecl CL_TransientsWorld_ResetVisibility(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x17,
                        ASSERT_TYPE_ASSERT,
@@ -24,102 +24,102 @@ void __cdecl CL_TransientsWorld_ResetVisibility(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( s_transientsWorld.visible )\n\t%i not in [0, %i)"
                       );
   }
-  s_transientsWorld.visible[(int)param_1].array[0] = 0;
-  s_transientsWorld.visible[(int)param_1].array[2] = 0;
-  s_transientsWorld.visible[(int)param_1].array[1] = 0;
-  s_transientsWorld.visible[(int)param_1].array[3] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0xd] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0xe] = 0;
-  s_transientsWorld.visible[(int)param_1].array[4] = 0;
-  s_transientsWorld.visible[(int)param_1].array[5] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0xf] = 0;
-  s_transientsWorld.visible[(int)param_1].array[6] = 0;
-  s_transientsWorld.visible[(int)param_1].array[7] = 0;
-  s_transientsWorld.visible[(int)param_1].array[8] = 0;
-  s_transientsWorld.visible[(int)param_1].array[9] = 0;
-  s_transientsWorld.visible[(int)param_1].array[10] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0xb] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0xc] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x10] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x11] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x12] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x13] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x14] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x15] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x16] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x17] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x18] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x19] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x1a] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x1b] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x1c] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x1d] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x1e] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x1f] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x20] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x21] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x22] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x23] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x24] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x25] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x26] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x27] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x28] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x29] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x2a] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x2b] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x2c] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x2d] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x2e] = 0;
-  s_transientsWorld.visible[(int)param_1].array[0x2f] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[1] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[2] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[3] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[4] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[5] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[6] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0xf] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[7] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[8] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[9] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x10] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[10] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0xb] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0xc] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x11] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0xd] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0xe] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x20] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x21] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x12] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x22] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x23] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x24] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x25] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x26] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x27] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x13] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x14] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x15] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x16] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x17] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x18] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x19] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x1a] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x1b] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x1c] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x1d] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x1e] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x1f] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x28] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x29] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x2a] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x2b] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x2c] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x2d] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x2e] = 0;
-  s_transientsWorld.visibleHint[(int)param_1].array[0x2f] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[2] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[1] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[3] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0xd] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0xe] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[4] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[5] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0xf] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[6] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[7] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[8] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[9] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[10] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0xb] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0xc] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x10] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x11] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x12] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x13] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x14] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x15] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x16] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x17] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x18] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x19] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x1a] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x1b] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x1c] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x1d] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x1e] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x1f] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x20] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x21] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x22] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x23] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x24] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x25] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x26] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x27] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x28] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x29] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x2a] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x2b] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x2c] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x2d] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x2e] = 0;
+  s_transientsWorld.visible[(int)localClientNum].array[0x2f] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[1] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[2] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[3] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[4] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[5] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[6] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0xf] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[7] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[8] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[9] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x10] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[10] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0xb] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0xc] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x11] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0xd] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0xe] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x20] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x21] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x12] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x22] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x23] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x24] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x25] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x26] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x27] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x13] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x14] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x15] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x16] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x17] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x18] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x19] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x1a] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x1b] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x1c] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x1d] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x1e] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x1f] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x28] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x29] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x2a] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x2b] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x2c] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x2d] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x2e] = 0;
+  s_transientsWorld.visibleHint[(int)localClientNum].array[0x2f] = 0;
   return;
 }
 
@@ -128,7 +128,8 @@ void __cdecl CL_TransientsWorld_ResetVisibility(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorld_SetVisibility(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_TransientsWorld_SetVisibility(LocalClientNum_t localClientNum,uint transientIndex,bool toggle)
 
 {
   bool bVar1;
@@ -139,7 +140,7 @@ void __cdecl CL_TransientsWorld_SetVisibility(LocalClientNum_t param_1,uint para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x21,
                        ASSERT_TYPE_ASSERT,
@@ -148,7 +149,7 @@ void __cdecl CL_TransientsWorld_SetVisibility(LocalClientNum_t param_1,uint para
                        "localClientNum doesn\'t index ARRAY_COUNT( s_transientsWorld.visible )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x5ff < param_2) {
+  if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x22,
                        ASSERT_TYPE_ASSERT,
@@ -158,11 +159,11 @@ void __cdecl CL_TransientsWorld_SetVisibility(LocalClientNum_t param_1,uint para
                       );
   }
   bitarray_base<bitarray<1536>_>::setBitTo
-            ((bitarray_base<bitarray<1536>_> *)(s_transientsWorld.visible + (int)param_1),param_2,
-             param_3);
+            ((bitarray_base<bitarray<1536>_> *)(s_transientsWorld.visible + (int)localClientNum),
+             transientIndex,toggle);
   bitarray_base<bitarray<1536>_>::setBitTo
-            ((bitarray_base<bitarray<1536>_> *)(s_transientsWorld.visibleHint + (int)param_1),
-             param_2,param_3);
+            ((bitarray_base<bitarray<1536>_> *)(s_transientsWorld.visibleHint + (int)localClientNum)
+             ,transientIndex,toggle);
   return;
 }
 
@@ -171,10 +172,10 @@ void __cdecl CL_TransientsWorld_SetVisibility(LocalClientNum_t param_1,uint para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_TransientsWorld_GetVisibility(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CL_TransientsWorld_GetVisibility(LocalClientNum_t localClientNum,uint transientIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,
@@ -183,7 +184,7 @@ bool __cdecl CL_TransientsWorld_GetVisibility(LocalClientNum_t param_1,uint para
                        "localClientNum doesn\'t index ARRAY_COUNT( s_transientsWorld.visible )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x5ff < param_2) {
+  if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,
@@ -192,14 +193,14 @@ bool __cdecl CL_TransientsWorld_GetVisibility(LocalClientNum_t param_1,uint para
                        "transientIndex doesn\'t index s_transientsWorld.visible[localClientNum].size()\n\t%i not in [0, %i)"
                       );
   }
-  if (0x5ff < param_2) {
+  if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (s_transientsWorld.visible[(int)param_1].array[param_2 >> 5] &
-         0x80000000U >> ((byte)param_2 & 0x1f)) != 0;
+  return (s_transientsWorld.visible[(int)localClientNum].array[transientIndex >> 5] &
+         0x80000000U >> ((byte)transientIndex & 0x1f)) != 0;
 }
 
 
@@ -207,10 +208,10 @@ bool __cdecl CL_TransientsWorld_GetVisibility(LocalClientNum_t param_1,uint para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bitarray<1536> * __cdecl CL_TransientsWorld_GetVisibilityBitArray(LocalClientNum_t param_1)
+bitarray<1536> * __cdecl CL_TransientsWorld_GetVisibilityBitArray(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x34,
                        ASSERT_TYPE_ASSERT,
@@ -219,7 +220,7 @@ bitarray<1536> * __cdecl CL_TransientsWorld_GetVisibilityBitArray(LocalClientNum
                        "localClientNum doesn\'t index ARRAY_COUNT( s_transientsWorld.visible )\n\t%i not in [0, %i)"
                       );
   }
-  return s_transientsWorld.visible + (int)param_1;
+  return s_transientsWorld.visible + (int)localClientNum;
 }
 
 
@@ -227,10 +228,11 @@ bitarray<1536> * __cdecl CL_TransientsWorld_GetVisibilityBitArray(LocalClientNum
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bitarray<1536> * __cdecl CL_TransientsWorld_GetVisibilityHintBitArray(LocalClientNum_t param_1)
+bitarray<1536> * __cdecl
+CL_TransientsWorld_GetVisibilityHintBitArray(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,
@@ -239,7 +241,7 @@ bitarray<1536> * __cdecl CL_TransientsWorld_GetVisibilityHintBitArray(LocalClien
                        "localClientNum doesn\'t index ARRAY_COUNT( s_transientsWorld.visible )\n\t%i not in [0, %i)"
                       );
   }
-  return s_transientsWorld.visibleHint + (int)param_1;
+  return s_transientsWorld.visibleHint + (int)localClientNum;
 }
 
 
@@ -253,7 +255,7 @@ bitarray<1536> * __cdecl CL_TransientsWorld_GetVisibilityHintBitArray(LocalClien
 
 void __cdecl
 CL_TransientsWorld_SetVisibilityBitArray
-          (LocalClientNum_t param_1,bitarray<1536> *param_2,bitarray<1536> *param_3)
+          (LocalClientNum_t localClientNum,bitarray<1536> *visible,bitarray<1536> *visibleHint)
 
 {
   undefined1 auVar1 [16];
@@ -312,7 +314,7 @@ CL_TransientsWorld_SetVisibilityBitArray
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_transients_world.cpp",0x42,
                        ASSERT_TYPE_ASSERT,
@@ -321,56 +323,56 @@ CL_TransientsWorld_SetVisibilityBitArray
                        "localClientNum doesn\'t index ARRAY_COUNT( s_transientsWorld.visible )\n\t%i not in [0, %i)"
                       );
   }
-  local_d8[0] = param_2->array[0];
-  local_d8[1] = param_2->array[1];
-  local_d8[2] = param_2->array[2];
-  local_d8[3] = param_2->array[3];
-  local_c8 = param_2->array[4];
-  uStack_c4 = param_2->array[5];
-  uStack_c0 = param_2->array[6];
-  uStack_bc = param_2->array[7];
-  local_b8 = param_2->array[8];
-  uStack_b4 = param_2->array[9];
-  uStack_b0 = param_2->array[10];
-  uStack_ac = param_2->array[0xb];
-  local_a8 = param_2->array[0xc];
-  uStack_a4 = param_2->array[0xd];
-  uStack_a0 = param_2->array[0xe];
-  uStack_9c = param_2->array[0xf];
-  local_98 = param_2->array[0x10];
-  local_94 = param_2->array[0x11];
-  local_90 = param_2->array[0x12];
-  local_8c = param_2->array[0x13];
-  local_88 = param_2->array[0x14];
-  local_84 = param_2->array[0x15];
-  local_80 = param_2->array[0x16];
-  local_7c = param_2->array[0x17];
-  local_78 = param_2->array[0x18];
-  local_74 = param_2->array[0x19];
-  local_70 = param_2->array[0x1a];
-  local_6c = param_2->array[0x1b];
-  local_68 = param_2->array[0x1c];
-  local_64 = param_2->array[0x1d];
-  local_60 = param_2->array[0x1e];
-  local_5c = param_2->array[0x1f];
-  local_58 = param_2->array[0x20];
-  local_54 = param_2->array[0x21];
-  local_50 = param_2->array[0x22];
-  local_4c = param_2->array[0x23];
-  local_48 = param_2->array[0x24];
-  local_44 = param_2->array[0x25];
-  local_40 = param_2->array[0x26];
-  local_3c = param_2->array[0x27];
-  local_38 = param_2->array[0x28];
-  local_34 = param_2->array[0x29];
-  lVar6 = (longlong)param_3 - (longlong)&local_c8;
+  local_d8[0] = visible->array[0];
+  local_d8[1] = visible->array[1];
+  local_d8[2] = visible->array[2];
+  local_d8[3] = visible->array[3];
+  local_c8 = visible->array[4];
+  uStack_c4 = visible->array[5];
+  uStack_c0 = visible->array[6];
+  uStack_bc = visible->array[7];
+  local_b8 = visible->array[8];
+  uStack_b4 = visible->array[9];
+  uStack_b0 = visible->array[10];
+  uStack_ac = visible->array[0xb];
+  local_a8 = visible->array[0xc];
+  uStack_a4 = visible->array[0xd];
+  uStack_a0 = visible->array[0xe];
+  uStack_9c = visible->array[0xf];
+  local_98 = visible->array[0x10];
+  local_94 = visible->array[0x11];
+  local_90 = visible->array[0x12];
+  local_8c = visible->array[0x13];
+  local_88 = visible->array[0x14];
+  local_84 = visible->array[0x15];
+  local_80 = visible->array[0x16];
+  local_7c = visible->array[0x17];
+  local_78 = visible->array[0x18];
+  local_74 = visible->array[0x19];
+  local_70 = visible->array[0x1a];
+  local_6c = visible->array[0x1b];
+  local_68 = visible->array[0x1c];
+  local_64 = visible->array[0x1d];
+  local_60 = visible->array[0x1e];
+  local_5c = visible->array[0x1f];
+  local_58 = visible->array[0x20];
+  local_54 = visible->array[0x21];
+  local_50 = visible->array[0x22];
+  local_4c = visible->array[0x23];
+  local_48 = visible->array[0x24];
+  local_44 = visible->array[0x25];
+  local_40 = visible->array[0x26];
+  local_3c = visible->array[0x27];
+  local_38 = visible->array[0x28];
+  local_34 = visible->array[0x29];
+  lVar6 = (longlong)visibleHint - (longlong)&local_c8;
   lVar7 = 3;
-  local_30 = param_2->array[0x2a];
-  local_2c = param_2->array[0x2b];
-  local_28 = param_2->array[0x2c];
-  local_24 = param_2->array[0x2d];
-  local_20 = param_2->array[0x2e];
-  local_1c = param_2->array[0x2f];
+  local_30 = visible->array[0x2a];
+  local_2c = visible->array[0x2b];
+  local_28 = visible->array[0x2c];
+  local_24 = visible->array[0x2d];
+  local_20 = visible->array[0x2e];
+  local_1c = visible->array[0x2f];
   pauVar3 = (undefined1 (*) [16])&local_c8;
   do {
     auVar1 = vpandn_avx(*(undefined1 (*) [16])(lVar6 + (longlong)pauVar3),
@@ -403,100 +405,102 @@ CL_TransientsWorld_SetVisibilityBitArray
     uVar5 = uVar5 + 1;
     puVar4 = puVar4 + 1;
   } while (uVar5 < 0x30);
-  uVar2 = *(undefined8 *)(param_2->array + 2);
-  *(undefined8 *)s_transientsWorld.visible[(int)param_1].array = *(undefined8 *)param_2->array;
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 2) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 6);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 4) =
-       *(undefined8 *)(param_2->array + 4);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 6) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 10);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 8) =
-       *(undefined8 *)(param_2->array + 8);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 10) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0xe);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0xc) =
-       *(undefined8 *)(param_2->array + 0xc);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0xe) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x12);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x10) =
-       *(undefined8 *)(param_2->array + 0x10);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x12) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x16);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x14) =
-       *(undefined8 *)(param_2->array + 0x14);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x16) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x1a);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x18) =
-       *(undefined8 *)(param_2->array + 0x18);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x1a) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x1e);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x1c) =
-       *(undefined8 *)(param_2->array + 0x1c);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x1e) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x22);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x20) =
-       *(undefined8 *)(param_2->array + 0x20);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x22) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x26);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x24) =
-       *(undefined8 *)(param_2->array + 0x24);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x26) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x2a);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x28) =
-       *(undefined8 *)(param_2->array + 0x28);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x2a) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->array + 0x2e);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x2c) =
-       *(undefined8 *)(param_2->array + 0x2c);
-  *(undefined8 *)(s_transientsWorld.visible[(int)param_1].array + 0x2e) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 2);
-  *(undefined8 *)s_transientsWorld.visibleHint[(int)param_1].array = *(undefined8 *)param_3->array;
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 2) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 6);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 4) =
-       *(undefined8 *)(param_3->array + 4);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 6) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 10);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 8) =
-       *(undefined8 *)(param_3->array + 8);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 10) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0xe);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0xc) =
-       *(undefined8 *)(param_3->array + 0xc);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0xe) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x12);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x10) =
-       *(undefined8 *)(param_3->array + 0x10);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x12) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x16);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x14) =
-       *(undefined8 *)(param_3->array + 0x14);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x16) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x1a);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x18) =
-       *(undefined8 *)(param_3->array + 0x18);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x1a) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x1e);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x1c) =
-       *(undefined8 *)(param_3->array + 0x1c);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x1e) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x22);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x20) =
-       *(undefined8 *)(param_3->array + 0x20);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x22) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x26);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x24) =
-       *(undefined8 *)(param_3->array + 0x24);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x26) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x2a);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x28) =
-       *(undefined8 *)(param_3->array + 0x28);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x2a) = uVar2;
-  uVar2 = *(undefined8 *)(param_3->array + 0x2e);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x2c) =
-       *(undefined8 *)(param_3->array + 0x2c);
-  *(undefined8 *)(s_transientsWorld.visibleHint[(int)param_1].array + 0x2e) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 2);
+  *(undefined8 *)s_transientsWorld.visible[(int)localClientNum].array =
+       *(undefined8 *)visible->array;
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 2) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 6);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 4) =
+       *(undefined8 *)(visible->array + 4);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 6) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 10);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 8) =
+       *(undefined8 *)(visible->array + 8);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 10) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0xe);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0xc) =
+       *(undefined8 *)(visible->array + 0xc);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0xe) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x12);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x10) =
+       *(undefined8 *)(visible->array + 0x10);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x12) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x16);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x14) =
+       *(undefined8 *)(visible->array + 0x14);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x16) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x1a);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x18) =
+       *(undefined8 *)(visible->array + 0x18);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x1a) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x1e);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x1c) =
+       *(undefined8 *)(visible->array + 0x1c);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x1e) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x22);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x20) =
+       *(undefined8 *)(visible->array + 0x20);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x22) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x26);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x24) =
+       *(undefined8 *)(visible->array + 0x24);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x26) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x2a);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x28) =
+       *(undefined8 *)(visible->array + 0x28);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x2a) = uVar2;
+  uVar2 = *(undefined8 *)(visible->array + 0x2e);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x2c) =
+       *(undefined8 *)(visible->array + 0x2c);
+  *(undefined8 *)(s_transientsWorld.visible[(int)localClientNum].array + 0x2e) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 2);
+  *(undefined8 *)s_transientsWorld.visibleHint[(int)localClientNum].array =
+       *(undefined8 *)visibleHint->array;
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 2) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 6);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 4) =
+       *(undefined8 *)(visibleHint->array + 4);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 6) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 10);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 8) =
+       *(undefined8 *)(visibleHint->array + 8);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 10) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0xe);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0xc) =
+       *(undefined8 *)(visibleHint->array + 0xc);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0xe) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x12);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x10) =
+       *(undefined8 *)(visibleHint->array + 0x10);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x12) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x16);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x14) =
+       *(undefined8 *)(visibleHint->array + 0x14);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x16) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x1a);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x18) =
+       *(undefined8 *)(visibleHint->array + 0x18);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x1a) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x1e);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x1c) =
+       *(undefined8 *)(visibleHint->array + 0x1c);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x1e) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x22);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x20) =
+       *(undefined8 *)(visibleHint->array + 0x20);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x22) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x26);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x24) =
+       *(undefined8 *)(visibleHint->array + 0x24);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x26) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x2a);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x28) =
+       *(undefined8 *)(visibleHint->array + 0x28);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x2a) = uVar2;
+  uVar2 = *(undefined8 *)(visibleHint->array + 0x2e);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x2c) =
+       *(undefined8 *)(visibleHint->array + 0x2c);
+  *(undefined8 *)(s_transientsWorld.visibleHint[(int)localClientNum].array + 0x2e) = uVar2;
   return;
 }
 
@@ -504,29 +508,28 @@ CL_TransientsWorld_SetVisibilityBitArray
 // 14043FC80  setBitTo  (qcommon/bitarray.h:268)
 
 void __thiscall
-bitarray_base<bitarray<1536>_>::setBitTo
-          (bitarray_base<bitarray<1536>_> *this,uint param_1,bool param_2)
+bitarray_base<bitarray<1536>_>::setBitTo(bitarray_base<bitarray<1536>_> *this,uint pos,bool value)
 
 {
-  if (!param_2) {
-    if (0x5ff < param_1) {
+  if (!value) {
+    if (0x5ff < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-         *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+    *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+         *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
     return;
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 

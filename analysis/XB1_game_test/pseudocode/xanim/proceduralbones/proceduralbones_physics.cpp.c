@@ -16,8 +16,7 @@ void __cdecl _dynamic_initializer_for__s_acosConstants__(void)
 
 // 1419232C0  SetSecureRootVec3  (xanim/proceduralbones/proceduralbones_physics.cpp:86)
 
-void __cdecl
-SetSecureRootVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint param_5)
+void __cdecl SetSecureRootVec3(vec3_t *from,vec3_t *to,uint xConst,uint yConst,uint zConst)
 
 {
   float fVar1;
@@ -28,20 +27,20 @@ SetSecureRootVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint
   undefined8 local_res10;
   undefined4 local_res18;
   
-  local_res18 = param_1->v[0];
+  local_res18 = from->v[0];
   if (((((uint)local_res18 & 0x7f800000) != 0x7f800000) &&
-      (local_res18 = param_1->v[1], ((uint)local_res18 & 0x7f800000) != 0x7f800000)) &&
-     (local_res18 = param_1->v[2], ((uint)local_res18 & 0x7f800000) != 0x7f800000)) {
-    fVar3 = param_1->v[1];
-    local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
+      (local_res18 = from->v[1], ((uint)local_res18 & 0x7f800000) != 0x7f800000)) &&
+     (local_res18 = from->v[2], ((uint)local_res18 & 0x7f800000) != 0x7f800000)) {
+    fVar3 = from->v[1];
+    local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
     local_res18 = (float)CONCAT13(local_res10._2_1_,
-                                  CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-    fVar1 = param_1->v[0];
-    uVar4 = (uint)param_1->v[2] ^ ~param_5 ^ (uint)local_res18;
-    *(uint *)param_2 = uVar4;
-    fVar3 = (float)((uint)fVar3 ^ uVar4 ^ (uint)local_res18 ^ param_4);
-    param_2->v[2] = fVar3;
-    param_2->v[1] = (float)((uint)fVar1 ^ (uint)fVar3 ^ (uint)local_res18 ^ param_3);
+                                  CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+    fVar1 = from->v[0];
+    uVar4 = (uint)from->v[2] ^ ~zConst ^ (uint)local_res18;
+    *(uint *)to = uVar4;
+    fVar3 = (float)((uint)fVar3 ^ uVar4 ^ (uint)local_res18 ^ yConst);
+    to->v[2] = fVar3;
+    to->v[1] = (float)((uint)fVar1 ^ (uint)fVar3 ^ (uint)local_res18 ^ xConst);
     puVar5 = &local_res10;
     for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
       *(undefined1 *)puVar5 = 0;
@@ -49,7 +48,7 @@ SetSecureRootVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint
     }
     return;
   }
-  local_res10 = param_2;
+  local_res10 = to;
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                      ,0x58,ASSERT_TYPE_SANITY,
@@ -60,8 +59,7 @@ SetSecureRootVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint
 
 // 141923190  GetSecureRootVec3  (xanim/proceduralbones/proceduralbones_physics.cpp:114)
 
-void __cdecl
-GetSecureRootVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint param_5)
+void __cdecl GetSecureRootVec3(vec3_t *from,vec3_t *to,uint xConst,uint yConst,uint zConst)
 
 {
   float fVar1;
@@ -72,22 +70,21 @@ GetSecureRootVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint
   undefined1 local_res10 [8];
   undefined4 local_res18;
   
-  fVar1 = param_1->v[2];
-  uVar2 = *(uint *)param_1;
-  uStackX_a = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res18 = CONCAT13(uStackX_a,CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[0] = (float)((uint)param_1->v[1] ^ local_res18 ^ (uint)fVar1 ^ param_3);
-  param_2->v[1] = (float)(local_res18 ^ (uint)fVar1 ^ uVar2 ^ param_4);
-  param_2->v[2] = (float)(~param_5 ^ local_res18 ^ uVar2);
-  fVar1 = param_2->v[0];
+  fVar1 = from->v[2];
+  uVar2 = *(uint *)from;
+  uStackX_a = (undefined1)((ulonglong)from >> 0x10);
+  local_res18 = CONCAT13(uStackX_a,CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[0] = (float)((uint)from->v[1] ^ local_res18 ^ (uint)fVar1 ^ xConst);
+  to->v[1] = (float)(local_res18 ^ (uint)fVar1 ^ uVar2 ^ yConst);
+  to->v[2] = (float)(~zConst ^ local_res18 ^ uVar2);
+  fVar1 = to->v[0];
   puVar4 = local_res10;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
     puVar4 = puVar4 + 1;
   }
-  if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
+  if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) && (((uint)to->v[1] & 0x7f800000) != 0x7f800000))
+     && (((uint)to->v[2] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -103,16 +100,16 @@ GetSecureRootVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint
 // global s_bones_aab_Y 147f9ee84 HighGlobal uint (4)
 // global s_bones_aab_Z 147f9ee88 HighGlobal uint (4)
 
-void __cdecl DObjPhysicsState_GetRootTrans(DObjPhysicsState *param_1,vec3_t *param_2)
+void __cdecl DObjPhysicsState_GetRootTrans(DObjPhysicsState *dObjPhysicsState,vec3_t *outRootTrans)
 
 {
-  if (param_1 == (DObjPhysicsState *)0x0) {
+  if (dObjPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x91,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  GetSecureRootVec3(&(param_1->rootTrans).rootTrans,param_2,s_bones_aab_X,s_bones_aab_Y,
-                    s_bones_aab_Z);
+  GetSecureRootVec3(&(dObjPhysicsState->rootTrans).rootTrans,outRootTrans,s_bones_aab_X,
+                    s_bones_aab_Y,s_bones_aab_Z);
   return;
 }
 
@@ -122,15 +119,15 @@ void __cdecl DObjPhysicsState_GetRootTrans(DObjPhysicsState *param_1,vec3_t *par
 // global s_bones_aab_Y 147f9ee84 HighGlobal uint (4)
 // global s_bones_aab_Z 147f9ee88 HighGlobal uint (4)
 
-void __cdecl DObjPhysicsState_SetRootTrans(DObjPhysicsState *param_1,vec3_t *param_2)
+void __cdecl DObjPhysicsState_SetRootTrans(DObjPhysicsState *dObjPhysicsState,vec3_t *rootTrans)
 
 {
-  if (param_1 == (DObjPhysicsState *)0x0) {
+  if (dObjPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xa4,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  SetSecureRootVec3(param_2,&(param_1->rootTrans).rootTrans,s_bones_aab_X,s_bones_aab_Y,
+  SetSecureRootVec3(rootTrans,&(dObjPhysicsState->rootTrans).rootTrans,s_bones_aab_X,s_bones_aab_Y,
                     s_bones_aab_Z);
   return;
 }
@@ -141,16 +138,17 @@ void __cdecl DObjPhysicsState_SetRootTrans(DObjPhysicsState *param_1,vec3_t *par
 // global s_ps_bones_aab_Y 147f9ee90 HighGlobal uint (4)
 // global s_ps_bones_aab_Z 147f9ee94 HighGlobal uint (4)
 
-void __cdecl DObjPhysicsState_GetPrevRootTrans(DObjPhysicsState *param_1,vec3_t *param_2)
+void __cdecl
+DObjPhysicsState_GetPrevRootTrans(DObjPhysicsState *dObjPhysicsState,vec3_t *outPrevRootTrans)
 
 {
-  if (param_1 == (DObjPhysicsState *)0x0) {
+  if (dObjPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb7,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  GetSecureRootVec3(&(param_1->prevRootTrans).prevRootTrans,param_2,s_ps_bones_aab_X,
-                    s_ps_bones_aab_Y,s_ps_bones_aab_Z);
+  GetSecureRootVec3(&(dObjPhysicsState->prevRootTrans).prevRootTrans,outPrevRootTrans,
+                    s_ps_bones_aab_X,s_ps_bones_aab_Y,s_ps_bones_aab_Z);
   return;
 }
 
@@ -160,15 +158,16 @@ void __cdecl DObjPhysicsState_GetPrevRootTrans(DObjPhysicsState *param_1,vec3_t 
 // global s_ps_bones_aab_Y 147f9ee90 HighGlobal uint (4)
 // global s_ps_bones_aab_Z 147f9ee94 HighGlobal uint (4)
 
-void __cdecl DObjPhysicsState_SetPrevRootTrans(DObjPhysicsState *param_1,vec3_t *param_2)
+void __cdecl
+DObjPhysicsState_SetPrevRootTrans(DObjPhysicsState *dObjPhysicsState,vec3_t *prevRootTrans)
 
 {
-  if (param_1 == (DObjPhysicsState *)0x0) {
+  if (dObjPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xca,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  SetSecureRootVec3(param_2,&(param_1->prevRootTrans).prevRootTrans,s_ps_bones_aab_X,
+  SetSecureRootVec3(prevRootTrans,&(dObjPhysicsState->prevRootTrans).prevRootTrans,s_ps_bones_aab_X,
                     s_ps_bones_aab_Y,s_ps_bones_aab_Z);
   return;
 }
@@ -176,7 +175,7 @@ void __cdecl DObjPhysicsState_SetPrevRootTrans(DObjPhysicsState *param_1,vec3_t 
 
 // 141922970  Copy_DObjPhysicsState  (xanim/proceduralbones/proceduralbones_physics.cpp:221)
 
-void __cdecl Copy_DObjPhysicsState(DObjPhysicsState *param_1,DObjPhysicsState *param_2)
+void __cdecl Copy_DObjPhysicsState(DObjPhysicsState *out,DObjPhysicsState *in)
 
 {
   undefined8 uVar1;
@@ -191,70 +190,69 @@ void __cdecl Copy_DObjPhysicsState(DObjPhysicsState *param_1,DObjPhysicsState *p
   vec3_t local_30;
   vec3_t local_20 [2];
   
-  DObjPhysicsState_GetRootTrans(param_2,local_20);
-  DObjPhysicsState_GetPrevRootTrans(param_2,&local_30);
-  fVar3 = param_2->deltaTime;
-  uVar1 = *(undefined8 *)&param_2->rootQuat;
-  param_1->timeSinceLastUpdate = param_2->timeSinceLastUpdate;
-  param_1->deltaTime = fVar3;
-  *(undefined8 *)&param_1->rootQuat = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->rootTrans).rootTrans;
-  *(undefined8 *)((longlong)&param_1->rootQuat + 8) =
-       *(undefined8 *)((longlong)&param_2->rootQuat + 8);
-  *(undefined8 *)&(param_1->rootTrans).rootTrans = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->prevRootQuat + 4);
-  *(undefined8 *)((longlong)&(param_1->rootTrans).rootTrans + 8) =
-       *(undefined8 *)((longlong)&(param_2->rootTrans).rootTrans + 8);
-  *(undefined8 *)((longlong)&param_1->prevRootQuat + 4) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_2->prevRootTrans).prevRootTrans + 4);
-  *(undefined8 *)((longlong)&param_1->prevRootQuat + 0xc) =
-       *(undefined8 *)((longlong)&param_2->prevRootQuat + 0xc);
-  *(undefined8 *)((longlong)&(param_1->prevRootTrans).prevRootTrans + 4) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->prevVelocity + 8);
-  *(undefined8 *)&param_1->prevVelocity = *(undefined8 *)&param_2->prevVelocity;
-  *(undefined8 *)((longlong)&param_1->prevVelocity + 8) = uVar1;
-  uVar1 = *(undefined8 *)&param_2->prevAngularVelocity;
-  *(undefined8 *)((longlong)&param_1->inheritedAcceleration + 4) =
-       *(undefined8 *)((longlong)&param_2->inheritedAcceleration + 4);
-  *(undefined8 *)&param_1->prevAngularVelocity = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->inheritedAngularAcceleration + 4);
-  *(undefined8 *)((longlong)&param_1->prevAngularVelocity + 8) =
-       *(undefined8 *)((longlong)&param_2->prevAngularVelocity + 8);
-  *(undefined8 *)((longlong)&param_1->inheritedAngularAcceleration + 4) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&param_2->inheritedVelocity + 8);
-  *(undefined8 *)&param_1->inheritedVelocity = *(undefined8 *)&param_2->inheritedVelocity;
-  *(undefined8 *)((longlong)&param_1->inheritedVelocity + 8) = uVar1;
-  uVar1 = *(undefined8 *)&param_2->audioEvents[0].localPosition;
-  param_1->audioEvents[0].sound.name = param_2->audioEvents[0].sound.name;
-  *(undefined8 *)&param_1->audioEvents[0].localPosition = uVar1;
-  pcVar2 = param_2->audioEvents[1].sound.name;
-  *(undefined8 *)((longlong)&param_1->audioEvents[0].localPosition + 8) =
-       *(undefined8 *)((longlong)&param_2->audioEvents[0].localPosition + 8);
-  param_1->audioEvents[1].sound.name = pcVar2;
-  uVar1 = *(undefined8 *)((longlong)&param_2->audioEvents[1].localPosition + 8);
-  *(undefined8 *)&param_1->audioEvents[1].localPosition =
-       *(undefined8 *)&param_2->audioEvents[1].localPosition;
-  *(undefined8 *)((longlong)&param_1->audioEvents[1].localPosition + 8) = uVar1;
-  uVar1 = *(undefined8 *)&param_2->audioEvents[2].localPosition;
-  param_1->audioEvents[2].sound.name = param_2->audioEvents[2].sound.name;
-  *(undefined8 *)&param_1->audioEvents[2].localPosition = uVar1;
-  uVar4 = param_2->numAudioEvents;
-  bVar5 = param_2->firstMatrixUpdate;
-  bVar6 = param_2->firstUpdate;
-  bVar7 = param_2->groundPlaneEnabled;
-  fVar3 = param_2->groundPlaneHeight;
-  *(undefined8 *)((longlong)&param_1->audioEvents[2].localPosition + 8) =
-       *(undefined8 *)((longlong)&param_2->audioEvents[2].localPosition + 8);
-  param_1->numAudioEvents = uVar4;
-  param_1->firstMatrixUpdate = bVar5;
-  param_1->firstUpdate = bVar6;
-  param_1->groundPlaneEnabled = bVar7;
-  param_1->groundPlaneHeight = fVar3;
-  uVar1 = *(undefined8 *)((longlong)&param_2->teleportTranslationDelta + 4);
-  *(undefined8 *)&param_1->teleportBones = *(undefined8 *)&param_2->teleportBones;
-  *(undefined8 *)((longlong)&param_1->teleportTranslationDelta + 4) = uVar1;
-  DObjPhysicsState_SetRootTrans(param_1,local_20);
-  DObjPhysicsState_SetPrevRootTrans(param_1,&local_30);
+  DObjPhysicsState_GetRootTrans(in,local_20);
+  DObjPhysicsState_GetPrevRootTrans(in,&local_30);
+  fVar3 = in->deltaTime;
+  uVar1 = *(undefined8 *)&in->rootQuat;
+  out->timeSinceLastUpdate = in->timeSinceLastUpdate;
+  out->deltaTime = fVar3;
+  *(undefined8 *)&out->rootQuat = uVar1;
+  uVar1 = *(undefined8 *)&(in->rootTrans).rootTrans;
+  *(undefined8 *)((longlong)&out->rootQuat + 8) = *(undefined8 *)((longlong)&in->rootQuat + 8);
+  *(undefined8 *)&(out->rootTrans).rootTrans = uVar1;
+  uVar1 = *(undefined8 *)((longlong)&in->prevRootQuat + 4);
+  *(undefined8 *)((longlong)&(out->rootTrans).rootTrans + 8) =
+       *(undefined8 *)((longlong)&(in->rootTrans).rootTrans + 8);
+  *(undefined8 *)((longlong)&out->prevRootQuat + 4) = uVar1;
+  uVar1 = *(undefined8 *)((longlong)&(in->prevRootTrans).prevRootTrans + 4);
+  *(undefined8 *)((longlong)&out->prevRootQuat + 0xc) =
+       *(undefined8 *)((longlong)&in->prevRootQuat + 0xc);
+  *(undefined8 *)((longlong)&(out->prevRootTrans).prevRootTrans + 4) = uVar1;
+  uVar1 = *(undefined8 *)((longlong)&in->prevVelocity + 8);
+  *(undefined8 *)&out->prevVelocity = *(undefined8 *)&in->prevVelocity;
+  *(undefined8 *)((longlong)&out->prevVelocity + 8) = uVar1;
+  uVar1 = *(undefined8 *)&in->prevAngularVelocity;
+  *(undefined8 *)((longlong)&out->inheritedAcceleration + 4) =
+       *(undefined8 *)((longlong)&in->inheritedAcceleration + 4);
+  *(undefined8 *)&out->prevAngularVelocity = uVar1;
+  uVar1 = *(undefined8 *)((longlong)&in->inheritedAngularAcceleration + 4);
+  *(undefined8 *)((longlong)&out->prevAngularVelocity + 8) =
+       *(undefined8 *)((longlong)&in->prevAngularVelocity + 8);
+  *(undefined8 *)((longlong)&out->inheritedAngularAcceleration + 4) = uVar1;
+  uVar1 = *(undefined8 *)((longlong)&in->inheritedVelocity + 8);
+  *(undefined8 *)&out->inheritedVelocity = *(undefined8 *)&in->inheritedVelocity;
+  *(undefined8 *)((longlong)&out->inheritedVelocity + 8) = uVar1;
+  uVar1 = *(undefined8 *)&in->audioEvents[0].localPosition;
+  out->audioEvents[0].sound.name = in->audioEvents[0].sound.name;
+  *(undefined8 *)&out->audioEvents[0].localPosition = uVar1;
+  pcVar2 = in->audioEvents[1].sound.name;
+  *(undefined8 *)((longlong)&out->audioEvents[0].localPosition + 8) =
+       *(undefined8 *)((longlong)&in->audioEvents[0].localPosition + 8);
+  out->audioEvents[1].sound.name = pcVar2;
+  uVar1 = *(undefined8 *)((longlong)&in->audioEvents[1].localPosition + 8);
+  *(undefined8 *)&out->audioEvents[1].localPosition =
+       *(undefined8 *)&in->audioEvents[1].localPosition;
+  *(undefined8 *)((longlong)&out->audioEvents[1].localPosition + 8) = uVar1;
+  uVar1 = *(undefined8 *)&in->audioEvents[2].localPosition;
+  out->audioEvents[2].sound.name = in->audioEvents[2].sound.name;
+  *(undefined8 *)&out->audioEvents[2].localPosition = uVar1;
+  uVar4 = in->numAudioEvents;
+  bVar5 = in->firstMatrixUpdate;
+  bVar6 = in->firstUpdate;
+  bVar7 = in->groundPlaneEnabled;
+  fVar3 = in->groundPlaneHeight;
+  *(undefined8 *)((longlong)&out->audioEvents[2].localPosition + 8) =
+       *(undefined8 *)((longlong)&in->audioEvents[2].localPosition + 8);
+  out->numAudioEvents = uVar4;
+  out->firstMatrixUpdate = bVar5;
+  out->firstUpdate = bVar6;
+  out->groundPlaneEnabled = bVar7;
+  out->groundPlaneHeight = fVar3;
+  uVar1 = *(undefined8 *)((longlong)&in->teleportTranslationDelta + 4);
+  *(undefined8 *)&out->teleportBones = *(undefined8 *)&in->teleportBones;
+  *(undefined8 *)((longlong)&out->teleportTranslationDelta + 4) = uVar1;
+  DObjPhysicsState_SetRootTrans(out,local_20);
+  DObjPhysicsState_SetPrevRootTrans(out,&local_30);
   pvVar9 = &local_30;
   for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
     *(undefined1 *)pvVar9 = 0;
@@ -277,7 +275,9 @@ void __cdecl Copy_DObjPhysicsState(DObjPhysicsState *param_1,DObjPhysicsState *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DObjPhysicsState_CloneRootTrans(DObjPhysicsState *param_1,DObjPhysicsState *param_2)
+void __cdecl
+DObjPhysicsState_CloneRootTrans
+          (DObjPhysicsState *srcPhysicsState,DObjPhysicsState *destPhysicsState)
 
 {
   undefined1 auStackY_58 [32];
@@ -285,19 +285,19 @@ void __cdecl DObjPhysicsState_CloneRootTrans(DObjPhysicsState *param_1,DObjPhysi
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (DObjPhysicsState *)0x0) {
+  if (srcPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x91,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  GetSecureRootVec3(&(param_1->rootTrans).rootTrans,&local_28,s_bones_aab_X,s_bones_aab_Y,
+  GetSecureRootVec3(&(srcPhysicsState->rootTrans).rootTrans,&local_28,s_bones_aab_X,s_bones_aab_Y,
                     s_bones_aab_Z);
-  if (param_2 == (DObjPhysicsState *)0x0) {
+  if (destPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xa4,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  SetSecureRootVec3(&local_28,&(param_2->rootTrans).rootTrans,s_bones_aab_X,s_bones_aab_Y,
+  SetSecureRootVec3(&local_28,&(destPhysicsState->rootTrans).rootTrans,s_bones_aab_X,s_bones_aab_Y,
                     s_bones_aab_Z);
   return;
 }
@@ -312,7 +312,8 @@ void __cdecl DObjPhysicsState_CloneRootTrans(DObjPhysicsState *param_1,DObjPhysi
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-DObjPhysicsState_ClonePrevRootTrans(DObjPhysicsState *param_1,DObjPhysicsState *param_2)
+DObjPhysicsState_ClonePrevRootTrans
+          (DObjPhysicsState *srcPhysicsState,DObjPhysicsState *destPhysicsState)
 
 {
   undefined1 auStackY_58 [32];
@@ -320,19 +321,19 @@ DObjPhysicsState_ClonePrevRootTrans(DObjPhysicsState *param_1,DObjPhysicsState *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (DObjPhysicsState *)0x0) {
+  if (srcPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb7,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  GetSecureRootVec3(&(param_1->prevRootTrans).prevRootTrans,&local_28,s_ps_bones_aab_X,
+  GetSecureRootVec3(&(srcPhysicsState->prevRootTrans).prevRootTrans,&local_28,s_ps_bones_aab_X,
                     s_ps_bones_aab_Y,s_ps_bones_aab_Z);
-  if (param_2 == (DObjPhysicsState *)0x0) {
+  if (destPhysicsState == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xca,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  SetSecureRootVec3(&local_28,&(param_2->prevRootTrans).prevRootTrans,s_ps_bones_aab_X,
+  SetSecureRootVec3(&local_28,&(destPhysicsState->prevRootTrans).prevRootTrans,s_ps_bones_aab_X,
                     s_ps_bones_aab_Y,s_ps_bones_aab_Z);
   return;
 }
@@ -342,7 +343,7 @@ DObjPhysicsState_ClonePrevRootTrans(DObjPhysicsState *param_1,DObjPhysicsState *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XAnimBonePhysics_ApplyRotationDelta(XAnimPhysicsBone *param_1,float4 *param_2)
+void __cdecl XAnimBonePhysics_ApplyRotationDelta(XAnimPhysicsBone *physicsBone,float4 *deltaRot)
 
 {
   vec4_t_s_1 vVar1;
@@ -360,16 +361,16 @@ void __cdecl XAnimBonePhysics_ApplyRotationDelta(XAnimPhysicsBone *param_1,float
   float fVar13;
   float fVar14;
   
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBone == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x10c,ASSERT_TYPE_ASSERT,"(physicsBone != 0)","%s");
   }
-  vVar1 = (param_1->state).rotationQuat._s_1;
+  vVar1 = (physicsBone->state).rotationQuat._s_1;
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vshufps_avx((undefined1  [16])param_2->v,auVar2,0xfa);
-  auVar2 = vshufps_avx((undefined1  [16])param_2->v,auVar2,0x84);
+  auVar2 = vshufps_avx((undefined1  [16])deltaRot->v,auVar2,0xfa);
+  auVar2 = vshufps_avx((undefined1  [16])deltaRot->v,auVar2,0x84);
   auVar10._0_4_ = auVar2._0_4_ * 0.5;
   auVar10._4_4_ = auVar2._4_4_ * 0.5;
   auVar10._8_4_ = auVar2._8_4_ * 0.5;
@@ -422,11 +423,11 @@ void __cdecl XAnimBonePhysics_ApplyRotationDelta(XAnimPhysicsBone *param_1,float
   auVar2 = vhaddps_avx(auVar2,auVar2);
   auVar2 = vsqrtps_avx(auVar2);
   vVar1 = (vec4_t_s_1)vdivps_avx(auVar9,auVar2);
-  (param_1->state).rotationQuat._s_1 = vVar1;
+  (physicsBone->state).rotationQuat._s_1 = vVar1;
   if ((((((uint)vVar1.x & 0x7f800000) != 0x7f800000) &&
-       (((uint)(param_1->state).rotationQuat.v[1] & 0x7f800000) != 0x7f800000)) &&
-      (((uint)(param_1->state).rotationQuat.v[2] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_1->state).rotationQuat.v[3] & 0x7f800000) != 0x7f800000)) {
+       (((uint)(physicsBone->state).rotationQuat.v[1] & 0x7f800000) != 0x7f800000)) &&
+      (((uint)(physicsBone->state).rotationQuat.v[2] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(physicsBone->state).rotationQuat.v[3] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -441,7 +442,7 @@ void __cdecl XAnimBonePhysics_ApplyRotationDelta(XAnimPhysicsBone *param_1,float
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XAnimBonePhysics_ApplyPositionDelta(XAnimPhysicsBone *param_1,float4 *param_2)
+void __cdecl XAnimBonePhysics_ApplyPositionDelta(XAnimPhysicsBone *physicsBone,float4 *deltaPos)
 
 {
   undefined1 auVar1 [16];
@@ -450,19 +451,19 @@ void __cdecl XAnimBonePhysics_ApplyPositionDelta(XAnimPhysicsBone *param_1,float
   undefined1 local_28 [12];
   
   auVar3._4_8_ = local_28._4_8_;
-  auVar3._0_4_ = (param_1->state).position.v[0];
+  auVar3._0_4_ = (physicsBone->state).position.v[0];
   auVar3._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_1->state).position.v[1]),0x10);
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_1->state).position.v[2]),0x20);
-  auVar2._0_4_ = auVar3._0_4_ + (param_2->v).m128_f32[0];
-  auVar2._4_4_ = auVar3._4_4_ + (param_2->v).m128_f32[1];
-  auVar2._8_4_ = auVar3._8_4_ + (param_2->v).m128_f32[2];
-  auVar2._12_4_ = auVar3._12_4_ + (param_2->v).m128_f32[3];
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(physicsBone->state).position.v[1]),0x10);
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(physicsBone->state).position.v[2]),0x20);
+  auVar2._0_4_ = auVar3._0_4_ + (deltaPos->v).m128_f32[0];
+  auVar2._4_4_ = auVar3._4_4_ + (deltaPos->v).m128_f32[1];
+  auVar2._8_4_ = auVar3._8_4_ + (deltaPos->v).m128_f32[2];
+  auVar2._12_4_ = auVar3._12_4_ + (deltaPos->v).m128_f32[3];
   auVar3 = vshufps_avx(auVar2,auVar2,0x55);
   auVar1 = vshufps_avx(auVar2,auVar2,0xaa);
-  (param_1->state).position.v[0] = auVar2._0_4_;
-  *(uint *)((longlong)&(param_1->state).position + 4) = auVar3._0_4_;
-  *(uint *)((longlong)&(param_1->state).position + 8) = auVar1._0_4_;
+  (physicsBone->state).position.v[0] = auVar2._0_4_;
+  *(uint *)((longlong)&(physicsBone->state).position + 4) = auVar3._0_4_;
+  *(uint *)((longlong)&(physicsBone->state).position + 8) = auVar1._0_4_;
   if (((((uint)auVar2._0_4_ & 0x7f800000) != 0x7f800000) &&
       ((auVar3._0_4_ & 0x7f800000) != 0x7f800000)) && ((auVar1._0_4_ & 0x7f800000) != 0x7f800000)) {
     return;
@@ -492,22 +493,22 @@ void __cdecl XAnimBonePhysics_ApplyPositionDelta(XAnimPhysicsBone *param_1,float
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsUpdateTime(DObj *param_1,float param_2)
+void __cdecl XAnimBonePhysicsUpdateTime(DObj *dobj,float deltaTime)
 
 {
   DObjProceduralBones *pDVar1;
   
-  if (((int)(param_1->proceduralBonesHandle).m_value < 0) &&
-     (pDVar1 = DObjProceduralBones_TryLock(param_1), pDVar1 != (DObjProceduralBones *)0x0)) {
+  if (((int)(dobj->proceduralBonesHandle).m_value < 0) &&
+     (pDVar1 = DObjProceduralBones_TryLock(dobj), pDVar1 != (DObjProceduralBones *)0x0)) {
     if (pDVar1->numPhysicsBones == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x137,ASSERT_TYPE_ASSERT,"(procBones->numPhysicsBones > 0)","%s");
     }
-    (pDVar1->physicsState).deltaTime = param_2 + (pDVar1->physicsState).deltaTime;
+    (pDVar1->physicsState).deltaTime = deltaTime + (pDVar1->physicsState).deltaTime;
     (pDVar1->physicsState).timeSinceLastUpdate =
-         param_2 + (pDVar1->physicsState).timeSinceLastUpdate;
-    DObjProceduralBones_Unlock(param_1);
+         deltaTime + (pDVar1->physicsState).timeSinceLastUpdate;
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -530,29 +531,29 @@ void __cdecl XAnimBonePhysicsUpdateTime(DObj *param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsSetDObjMatrix(DObj *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl XAnimBonePhysicsSetDObjMatrix(DObj *dobj,vec3_t *origin,vec3_t *angles)
 
 {
   DObjProceduralBones *pDVar1;
   
-  if (((param_1 != (DObj *)0x0) && ((int)(param_1->proceduralBonesHandle).m_value < 0)) &&
-     (pDVar1 = DObjProceduralBones_TryLock(param_1), pDVar1 != (DObjProceduralBones *)0x0)) {
+  if (((dobj != (DObj *)0x0) && ((int)(dobj->proceduralBonesHandle).m_value < 0)) &&
+     (pDVar1 = DObjProceduralBones_TryLock(dobj), pDVar1 != (DObjProceduralBones *)0x0)) {
     if (pDVar1->numPhysicsBones == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x152,ASSERT_TYPE_ASSERT,"(procBones->numPhysicsBones != 0)","%s");
     }
-    AnglesToQuat(param_3,&(pDVar1->physicsState).rootQuat);
-    DObjPhysicsState_SetRootTrans(&pDVar1->physicsState,param_2);
+    AnglesToQuat(angles,&(pDVar1->physicsState).rootQuat);
+    DObjPhysicsState_SetRootTrans(&pDVar1->physicsState,origin);
     if ((pDVar1->physicsState).firstMatrixUpdate != false) {
       (pDVar1->physicsState).firstMatrixUpdate = false;
       (pDVar1->physicsState).prevRootQuat.v[0] = (pDVar1->physicsState).rootQuat.v[0];
       (pDVar1->physicsState).prevRootQuat.v[1] = (pDVar1->physicsState).rootQuat.v[1];
       (pDVar1->physicsState).prevRootQuat.v[2] = (pDVar1->physicsState).rootQuat.v[2];
       (pDVar1->physicsState).prevRootQuat.v[3] = (pDVar1->physicsState).rootQuat.v[3];
-      DObjPhysicsState_SetPrevRootTrans(&pDVar1->physicsState,param_2);
+      DObjPhysicsState_SetPrevRootTrans(&pDVar1->physicsState,origin);
     }
-    DObjProceduralBones_Unlock(param_1);
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -575,23 +576,23 @@ void __cdecl XAnimBonePhysicsSetDObjMatrix(DObj *param_1,vec3_t *param_2,vec3_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsTeleportBones(DObj *param_1,vec3_t *param_2)
+void __cdecl XAnimBonePhysicsTeleportBones(DObj *dobj,vec3_t *translationDelta)
 
 {
   DObjProceduralBones *pDVar1;
   
-  if (((param_1 != (DObj *)0x0) && ((int)(param_1->proceduralBonesHandle).m_value < 0)) &&
-     (pDVar1 = DObjProceduralBones_TryLock(param_1), pDVar1 != (DObjProceduralBones *)0x0)) {
+  if (((dobj != (DObj *)0x0) && ((int)(dobj->proceduralBonesHandle).m_value < 0)) &&
+     (pDVar1 = DObjProceduralBones_TryLock(dobj), pDVar1 != (DObjProceduralBones *)0x0)) {
     if (pDVar1->numPhysicsBones == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x178,ASSERT_TYPE_ASSERT,"(procBones->numPhysicsBones != 0)","%s");
     }
     (pDVar1->physicsState).teleportBones = true;
-    (pDVar1->physicsState).teleportTranslationDelta.v[0] = param_2->v[0];
-    (pDVar1->physicsState).teleportTranslationDelta.v[1] = param_2->v[1];
-    (pDVar1->physicsState).teleportTranslationDelta.v[2] = param_2->v[2];
-    DObjProceduralBones_Unlock(param_1);
+    (pDVar1->physicsState).teleportTranslationDelta.v[0] = translationDelta->v[0];
+    (pDVar1->physicsState).teleportTranslationDelta.v[1] = translationDelta->v[1];
+    (pDVar1->physicsState).teleportTranslationDelta.v[2] = translationDelta->v[2];
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -615,32 +616,33 @@ void __cdecl XAnimBonePhysicsTeleportBones(DObj *param_1,vec3_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 uint __cdecl
-XAnimBonePhysicsGetAudioEventList(DObj *param_1,XAnimBonePhysicsAudioEvent *param_2,uint param_3)
+XAnimBonePhysicsGetAudioEventList
+          (DObj *dobj,XAnimBonePhysicsAudioEvent *outAudioEvents,uint maxEvents)
 
 {
   byte bVar1;
   DObjProceduralBones *pDVar2;
   ulonglong uVar3;
   
-  if (param_2 == (XAnimBonePhysicsAudioEvent *)0x0) {
+  if (outAudioEvents == (XAnimBonePhysicsAudioEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x185,ASSERT_TYPE_ASSERT,"(outAudioEvents != 0)","%s");
   }
-  if (param_1 != (DObj *)0x0) {
-    if (((int)(param_1->proceduralBonesHandle).m_value < 0) &&
-       (pDVar2 = DObjProceduralBones_TryLock(param_1), pDVar2 != (DObjProceduralBones *)0x0)) {
+  if (dobj != (DObj *)0x0) {
+    if (((int)(dobj->proceduralBonesHandle).m_value < 0) &&
+       (pDVar2 = DObjProceduralBones_TryLock(dobj), pDVar2 != (DObjProceduralBones *)0x0)) {
       if ((pDVar2->numPhysicsBones != 0) &&
          (bVar1 = (pDVar2->physicsState).numAudioEvents, bVar1 != 0)) {
         uVar3 = (ulonglong)bVar1;
-        if (param_3 < bVar1) {
-          uVar3 = (ulonglong)param_3;
+        if (maxEvents < bVar1) {
+          uVar3 = (ulonglong)maxEvents;
         }
-        memcpy(param_2,(pDVar2->physicsState).audioEvents,uVar3 * 0x18);
-        DObjProceduralBones_Unlock(param_1);
+        memcpy(outAudioEvents,(pDVar2->physicsState).audioEvents,uVar3 * 0x18);
+        DObjProceduralBones_Unlock(dobj);
         return (uint)uVar3;
       }
-      DObjProceduralBones_Unlock(param_1);
+      DObjProceduralBones_Unlock(dobj);
     }
     return 0;
   }
@@ -652,15 +654,15 @@ XAnimBonePhysicsGetAudioEventList(DObj *param_1,XAnimBonePhysicsAudioEvent *para
 
 // 1419276B0  XAnimBonePhysics_ClearAudioEvents  (xanim/proceduralbones/proceduralbones_physics.cpp:427)
 
-void __cdecl XAnimBonePhysics_ClearAudioEvents(DObjProceduralBones *param_1)
+void __cdecl XAnimBonePhysics_ClearAudioEvents(DObjProceduralBones *procBones)
 
 {
-  if (param_1 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x1ac,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  (param_1->physicsState).numAudioEvents = '\0';
+  (procBones->physicsState).numAudioEvents = '\0';
   return;
 }
 
@@ -669,20 +671,20 @@ void __cdecl XAnimBonePhysics_ClearAudioEvents(DObjProceduralBones *param_1)
 
 bool __cdecl
 XAnimBonePhysics_AddAudioEvent
-          (DObjProceduralBones *param_1,uint param_2,vec3_t *param_3,SndAliasLookup *param_4,
-          float param_5)
+          (DObjProceduralBones *procBones,uint physicsBoneIndex,vec3_t *position,
+          SndAliasLookup *sound,float strength)
 
 {
   uchar *puVar1;
   byte bVar2;
   bool bVar3;
   
-  if (param_1 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x1b4,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  if (param_1->numPhysicsBones <= param_2) {
+  if (procBones->numPhysicsBones <= physicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x1b5,ASSERT_TYPE_ASSERT,
@@ -690,20 +692,20 @@ XAnimBonePhysics_AddAudioEvent
                        "physicsBoneIndex doesn\'t index procBones->numPhysicsBones\n\t%i not in [0, %i)"
                       );
   }
-  if (param_4 == (SndAliasLookup *)0x0) {
+  if (sound == (SndAliasLookup *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x1b6,ASSERT_TYPE_ASSERT,"(sound != 0)","%s");
   }
-  bVar2 = (param_1->physicsState).numAudioEvents;
-  if ((bVar2 < 3) && (param_4->name != (char *)0x0)) {
-    (param_1->physicsState).audioEvents[bVar2].localPosition.v[0] = param_3->v[0];
-    (param_1->physicsState).audioEvents[bVar2].localPosition.v[1] = param_3->v[1];
-    (param_1->physicsState).audioEvents[bVar2].localPosition.v[2] = param_3->v[2];
-    (param_1->physicsState).audioEvents[bVar2].sound.name = param_4->name;
+  bVar2 = (procBones->physicsState).numAudioEvents;
+  if ((bVar2 < 3) && (sound->name != (char *)0x0)) {
+    (procBones->physicsState).audioEvents[bVar2].localPosition.v[0] = position->v[0];
+    (procBones->physicsState).audioEvents[bVar2].localPosition.v[1] = position->v[1];
+    (procBones->physicsState).audioEvents[bVar2].localPosition.v[2] = position->v[2];
+    (procBones->physicsState).audioEvents[bVar2].sound.name = sound->name;
     bVar3 = true;
-    (param_1->physicsState).audioEvents[bVar2].strength = param_5;
-    puVar1 = &(param_1->physicsState).numAudioEvents;
+    (procBones->physicsState).audioEvents[bVar2].strength = strength;
+    puVar1 = &(procBones->physicsState).numAudioEvents;
     *puVar1 = *puVar1 + '\x01';
   }
   else {
@@ -721,51 +723,51 @@ XAnimBonePhysics_AddAudioEvent
 // global s_ps_bones_aab_Y 147f9ee90 HighGlobal uint (4)
 // global s_ps_bones_aab_Z 147f9ee94 HighGlobal uint (4)
 
-void __cdecl XAnimBonePhysicsResetInternal(DObjProceduralBones *param_1)
+void __cdecl XAnimBonePhysicsResetInternal(DObjProceduralBones *procBones)
 
 {
   DObjPhysicsState *pDVar1;
   
-  if (param_1 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x1cf,ASSERT_TYPE_ASSERT,"(procBones != nullptr)","%s");
   }
-  pDVar1 = &param_1->physicsState;
+  pDVar1 = &procBones->physicsState;
   pDVar1->timeSinceLastUpdate = 0.0;
-  (param_1->physicsState).deltaTime = 0.0;
-  *(undefined8 *)&(param_1->physicsState).prevVelocity = 0;
-  *(undefined8 *)((longlong)&(param_1->physicsState).prevVelocity + 8) = 0;
-  *(undefined8 *)&(param_1->physicsState).prevAngularVelocity = 0;
-  *(undefined8 *)((longlong)&(param_1->physicsState).prevAngularVelocity + 8) = 0;
-  *(undefined8 *)((longlong)&(param_1->physicsState).inheritedAcceleration + 4) = 0;
-  *(undefined8 *)((longlong)&(param_1->physicsState).inheritedAngularAcceleration + 4) = 0;
-  *(undefined8 *)&(param_1->physicsState).inheritedVelocity = 0;
-  (param_1->physicsState).inheritedVelocity.v[2] = 0.0;
+  (procBones->physicsState).deltaTime = 0.0;
+  *(undefined8 *)&(procBones->physicsState).prevVelocity = 0;
+  *(undefined8 *)((longlong)&(procBones->physicsState).prevVelocity + 8) = 0;
+  *(undefined8 *)&(procBones->physicsState).prevAngularVelocity = 0;
+  *(undefined8 *)((longlong)&(procBones->physicsState).prevAngularVelocity + 8) = 0;
+  *(undefined8 *)((longlong)&(procBones->physicsState).inheritedAcceleration + 4) = 0;
+  *(undefined8 *)((longlong)&(procBones->physicsState).inheritedAngularAcceleration + 4) = 0;
+  *(undefined8 *)&(procBones->physicsState).inheritedVelocity = 0;
+  (procBones->physicsState).inheritedVelocity.v[2] = 0.0;
   if (pDVar1 == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xa4,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  SetSecureRootVec3(&vec3_origin,&(param_1->physicsState).rootTrans.rootTrans,s_bones_aab_X,
+  SetSecureRootVec3(&vec3_origin,&(procBones->physicsState).rootTrans.rootTrans,s_bones_aab_X,
                     s_bones_aab_Y,s_bones_aab_Z);
   if (pDVar1 == (DObjPhysicsState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xca,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  SetSecureRootVec3(&vec3_origin,&(param_1->physicsState).prevRootTrans.prevRootTrans,
+  SetSecureRootVec3(&vec3_origin,&(procBones->physicsState).prevRootTrans.prevRootTrans,
                     s_ps_bones_aab_X,s_ps_bones_aab_Y,s_ps_bones_aab_Z);
-  *(undefined8 *)&(param_1->physicsState).rootQuat = 0;
-  *(undefined8 *)((longlong)&(param_1->physicsState).rootQuat + 8) = 0;
-  *(undefined8 *)&(param_1->physicsState).prevRootQuat = 0;
-  *(undefined8 *)((longlong)&(param_1->physicsState).prevRootQuat + 8) = 0;
-  (param_1->physicsState).idleVelocityWeight = 0.0;
-  (param_1->physicsState).rootQuat.v[3] = 1.0;
-  (param_1->physicsState).prevRootQuat.v[3] = 1.0;
-  XAnimBonePhysics_ClearAudioEvents(param_1);
-  (param_1->physicsState).firstMatrixUpdate = true;
-  (param_1->physicsState).firstUpdate = true;
+  *(undefined8 *)&(procBones->physicsState).rootQuat = 0;
+  *(undefined8 *)((longlong)&(procBones->physicsState).rootQuat + 8) = 0;
+  *(undefined8 *)&(procBones->physicsState).prevRootQuat = 0;
+  *(undefined8 *)((longlong)&(procBones->physicsState).prevRootQuat + 8) = 0;
+  (procBones->physicsState).idleVelocityWeight = 0.0;
+  (procBones->physicsState).rootQuat.v[3] = 1.0;
+  (procBones->physicsState).prevRootQuat.v[3] = 1.0;
+  XAnimBonePhysics_ClearAudioEvents(procBones);
+  (procBones->physicsState).firstMatrixUpdate = true;
+  (procBones->physicsState).firstUpdate = true;
   return;
 }
 
@@ -793,53 +795,53 @@ void __cdecl XAnimBonePhysicsResetInternal(DObjProceduralBones *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsReset(DObj *param_1)
+void __cdecl XAnimBonePhysicsReset(DObj *dobj)
 
 {
-  DObjProceduralBones *pDVar1;
+  DObjProceduralBones *procBones;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x1eb,ASSERT_TYPE_ASSERT,"(dobj != 0)","%s");
   }
-  if (((int)(param_1->proceduralBonesHandle).m_value < 0) &&
-     (pDVar1 = DObjProceduralBones_TryLock(param_1), pDVar1 != (DObjProceduralBones *)0x0)) {
-    (pDVar1->physicsState).timeSinceLastUpdate = 0.0;
-    (pDVar1->physicsState).deltaTime = 0.0;
-    *(undefined8 *)&(pDVar1->physicsState).prevVelocity = 0;
-    *(undefined8 *)((longlong)&(pDVar1->physicsState).prevVelocity + 8) = 0;
-    *(undefined8 *)&(pDVar1->physicsState).prevAngularVelocity = 0;
-    *(undefined8 *)((longlong)&(pDVar1->physicsState).prevAngularVelocity + 8) = 0;
-    *(undefined8 *)((longlong)&(pDVar1->physicsState).inheritedAcceleration + 4) = 0;
-    *(undefined8 *)((longlong)&(pDVar1->physicsState).inheritedAngularAcceleration + 4) = 0;
-    *(undefined8 *)&(pDVar1->physicsState).inheritedVelocity = 0;
-    (pDVar1->physicsState).inheritedVelocity.v[2] = 0.0;
-    if (pDVar1 == (DObjProceduralBones *)0xffffffffffffffa0) {
+  if (((int)(dobj->proceduralBonesHandle).m_value < 0) &&
+     (procBones = DObjProceduralBones_TryLock(dobj), procBones != (DObjProceduralBones *)0x0)) {
+    (procBones->physicsState).timeSinceLastUpdate = 0.0;
+    (procBones->physicsState).deltaTime = 0.0;
+    *(undefined8 *)&(procBones->physicsState).prevVelocity = 0;
+    *(undefined8 *)((longlong)&(procBones->physicsState).prevVelocity + 8) = 0;
+    *(undefined8 *)&(procBones->physicsState).prevAngularVelocity = 0;
+    *(undefined8 *)((longlong)&(procBones->physicsState).prevAngularVelocity + 8) = 0;
+    *(undefined8 *)((longlong)&(procBones->physicsState).inheritedAcceleration + 4) = 0;
+    *(undefined8 *)((longlong)&(procBones->physicsState).inheritedAngularAcceleration + 4) = 0;
+    *(undefined8 *)&(procBones->physicsState).inheritedVelocity = 0;
+    (procBones->physicsState).inheritedVelocity.v[2] = 0.0;
+    if (procBones == (DObjProceduralBones *)0xffffffffffffffa0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0xa4,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
     }
-    SetSecureRootVec3(&vec3_origin,&(pDVar1->physicsState).rootTrans.rootTrans,s_bones_aab_X,
+    SetSecureRootVec3(&vec3_origin,&(procBones->physicsState).rootTrans.rootTrans,s_bones_aab_X,
                       s_bones_aab_Y,s_bones_aab_Z);
-    if (pDVar1 == (DObjProceduralBones *)0xffffffffffffffa0) {
+    if (procBones == (DObjProceduralBones *)0xffffffffffffffa0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0xca,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
     }
-    SetSecureRootVec3(&vec3_origin,&(pDVar1->physicsState).prevRootTrans.prevRootTrans,
+    SetSecureRootVec3(&vec3_origin,&(procBones->physicsState).prevRootTrans.prevRootTrans,
                       s_ps_bones_aab_X,s_ps_bones_aab_Y,s_ps_bones_aab_Z);
-    *(undefined8 *)&(pDVar1->physicsState).rootQuat = 0;
-    *(undefined8 *)((longlong)&(pDVar1->physicsState).rootQuat + 8) = 0;
-    *(undefined8 *)&(pDVar1->physicsState).prevRootQuat = 0;
-    *(undefined8 *)((longlong)&(pDVar1->physicsState).prevRootQuat + 8) = 0;
-    (pDVar1->physicsState).idleVelocityWeight = 0.0;
-    (pDVar1->physicsState).rootQuat.v[3] = 1.0;
-    (pDVar1->physicsState).prevRootQuat.v[3] = 1.0;
-    XAnimBonePhysics_ClearAudioEvents(pDVar1);
-    (pDVar1->physicsState).firstMatrixUpdate = true;
-    (pDVar1->physicsState).firstUpdate = true;
-    DObjProceduralBones_Unlock(param_1);
+    *(undefined8 *)&(procBones->physicsState).rootQuat = 0;
+    *(undefined8 *)((longlong)&(procBones->physicsState).rootQuat + 8) = 0;
+    *(undefined8 *)&(procBones->physicsState).prevRootQuat = 0;
+    *(undefined8 *)((longlong)&(procBones->physicsState).prevRootQuat + 8) = 0;
+    (procBones->physicsState).idleVelocityWeight = 0.0;
+    (procBones->physicsState).rootQuat.v[3] = 1.0;
+    (procBones->physicsState).prevRootQuat.v[3] = 1.0;
+    XAnimBonePhysics_ClearAudioEvents(procBones);
+    (procBones->physicsState).firstMatrixUpdate = true;
+    (procBones->physicsState).firstUpdate = true;
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -862,7 +864,7 @@ void __cdecl XAnimBonePhysicsReset(DObj *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsSaveState(DObj *param_1,XAnimBonePhysicsStateBuffer *param_2)
+void __cdecl XAnimBonePhysicsSaveState(DObj *dobj,XAnimBonePhysicsStateBuffer *outStateBuffer)
 
 {
   XAnimDynamicBoneState *pXVar1;
@@ -881,56 +883,57 @@ void __cdecl XAnimBonePhysicsSaveState(DObj *param_1,XAnimBonePhysicsStateBuffer
   int iVar14;
   scr_string_t sVar15;
   DObjProceduralBones *pDVar16;
-  XModel *pXVar17;
-  XAnimPhysicsBone *pXVar18;
+  XModel *model;
+  XAnimPhysicsBone *pXVar17;
+  uint uVar18;
   uint uVar19;
-  uint uVar20;
-  ulonglong uVar21;
+  ulonglong uVar20;
   uint local_res10;
   
-  if (param_2 == (XAnimBonePhysicsStateBuffer *)0x0) {
+  if (outStateBuffer == (XAnimBonePhysicsStateBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x202,ASSERT_TYPE_ASSERT,"(outStateBuffer != 0)","%s");
   }
-  uVar21 = 0;
-  param_2->numModels = 0;
-  param_2->numDynamicBones = 0;
-  if (((param_1 != (DObj *)0x0) && ((int)(param_1->proceduralBonesHandle).m_value < 0)) &&
-     (pDVar16 = DObjProceduralBones_TryLock(param_1), pDVar16 != (DObjProceduralBones *)0x0)) {
+  uVar20 = 0;
+  outStateBuffer->numModels = 0;
+  outStateBuffer->numDynamicBones = 0;
+  if (((dobj != (DObj *)0x0) && ((int)(dobj->proceduralBonesHandle).m_value < 0)) &&
+     (pDVar16 = DObjProceduralBones_TryLock(dobj), pDVar16 != (DObjProceduralBones *)0x0)) {
     if (pDVar16->numPhysicsBones == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x217,ASSERT_TYPE_ASSERT,"(procBones->numPhysicsBones > 0)","%s");
     }
     if ((pDVar16->physicsState).firstUpdate == false) {
-      Copy_DObjPhysicsState(&param_2->dobjPhysicsState,&pDVar16->physicsState);
-      *(undefined8 *)&param_2->validBoneStates = 0;
-      *(undefined4 *)&(param_2->validBoneStates).field_0x8 = 0;
+      Copy_DObjPhysicsState(&outStateBuffer->dobjPhysicsState,&pDVar16->physicsState);
+      *(undefined8 *)&outStateBuffer->validBoneStates = 0;
+      *(undefined4 *)&(outStateBuffer->validBoneStates).field_0x8 = 0;
       local_res10 = 0;
       if (pDVar16->numModels != '\0') {
         do {
-          uVar20 = 0;
-          uVar19 = (uint)uVar21;
+          uVar19 = 0;
+          uVar18 = (uint)uVar20;
           pDVar4 = pDVar16->modelInfo;
-          if ((pDVar4[uVar21].numPhysicsBones != '\0') && (pDVar4[uVar21].requiresSettling == false)
+          if ((pDVar4[uVar20].numPhysicsBones != '\0') && (pDVar4[uVar20].requiresSettling == false)
              ) {
-            bVar3 = pDVar4[uVar21].modelIndex;
-            pXVar17 = DObjGetModel(param_1,(uint)bVar3);
-            iVar14 = XModelIsDefaultAsset(pXVar17);
+            bVar3 = pDVar4[uVar20].modelIndex;
+            model = DObjGetModel(dobj,(uint)bVar3);
+            iVar14 = XModelIsDefaultAsset(model);
             if (iVar14 == 0) {
-              if (pXVar17->dynamicBones == (XAnimDynamicBones *)0x0) {
+              if (model->dynamicBones == (XAnimDynamicBones *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                    ,0x22d,ASSERT_TYPE_ASSERT,"(model->dynamicBones != nullptr)","%s"
                                   );
               }
-              param_2->models[param_2->numModels] = pXVar17;
-              sVar15 = DObjGetModelParentBoneNameScriptString(param_1,(uint)bVar3);
-              param_2->modelParentBoneNames[param_2->numModels] = sVar15;
-              param_2->numModelDynamicBones[param_2->numModels] = pDVar4[uVar21].numPhysicsBones;
-              param_2->numModels = param_2->numModels + 1;
-              if (0x46 < (uint)pDVar4[uVar21].numPhysicsBones + param_2->numDynamicBones) {
+              outStateBuffer->models[outStateBuffer->numModels] = model;
+              sVar15 = DObjGetModelParentBoneNameScriptString(dobj,(uint)bVar3);
+              outStateBuffer->modelParentBoneNames[outStateBuffer->numModels] = sVar15;
+              outStateBuffer->numModelDynamicBones[outStateBuffer->numModels] =
+                   pDVar4[uVar20].numPhysicsBones;
+              outStateBuffer->numModels = outStateBuffer->numModels + 1;
+              if (0x46 < (uint)pDVar4[uVar20].numPhysicsBones + outStateBuffer->numDynamicBones) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                    ,0x233,ASSERT_TYPE_ASSERT,
@@ -940,91 +943,93 @@ void __cdecl XAnimBonePhysicsSaveState(DObj *param_1,XAnimBonePhysicsStateBuffer
                                   );
               }
               bVar3 = 0;
-              if (pDVar4[uVar21].numPhysicsBones != '\0') {
+              if (pDVar4[uVar20].numPhysicsBones != '\0') {
                 do {
-                  pXVar18 = pDVar16->physicsBones + (pDVar4[uVar21].firstPhysicsBoneIndex + uVar20);
-                  if ((short)pXVar18->_padding_ != 0xff) {
-                    uVar5 = *(undefined8 *)((longlong)&(pXVar18->state).rotationQuat + 8);
-                    uVar6 = *(undefined8 *)&(pXVar18->state).position;
-                    uVar7 = *(undefined8 *)((longlong)&(pXVar18->state).position + 8);
-                    uVar19 = param_2->numDynamicBones + uVar20;
-                    pXVar1 = param_2->boneStates + (int)uVar19;
+                  pXVar17 = pDVar16->physicsBones + (pDVar4[uVar20].firstPhysicsBoneIndex + uVar19);
+                  if ((short)pXVar17->_padding_ != 0xff) {
+                    uVar5 = *(undefined8 *)((longlong)&(pXVar17->state).rotationQuat + 8);
+                    uVar6 = *(undefined8 *)&(pXVar17->state).position;
+                    uVar7 = *(undefined8 *)((longlong)&(pXVar17->state).position + 8);
+                    uVar18 = outStateBuffer->numDynamicBones + uVar19;
+                    pXVar1 = outStateBuffer->boneStates + (int)uVar18;
                     *(undefined8 *)&pXVar1->rotationQuat =
-                         *(undefined8 *)&(pXVar18->state).rotationQuat;
+                         *(undefined8 *)&(pXVar17->state).rotationQuat;
                     *(undefined8 *)((longlong)&pXVar1->rotationQuat + 8) = uVar5;
                     *(undefined8 *)&pXVar1->position = uVar6;
                     *(undefined8 *)((longlong)&pXVar1->position + 8) = uVar7;
-                    uVar5 = *(undefined8 *)((longlong)&(pXVar18->state).prevRotationQuat + 0xc);
-                    uVar6 = *(undefined8 *)((longlong)&(pXVar18->state).prevPosition + 4);
-                    uVar7 = *(undefined8 *)&(pXVar18->state).velocity;
+                    uVar5 = *(undefined8 *)((longlong)&(pXVar17->state).prevRotationQuat + 0xc);
+                    uVar6 = *(undefined8 *)((longlong)&(pXVar17->state).prevPosition + 4);
+                    uVar7 = *(undefined8 *)&(pXVar17->state).velocity;
                     puVar2 = (undefined8 *)
-                             ((longlong)&param_2->boneStates[(int)uVar19].prevRotationQuat + 4);
-                    *puVar2 = *(undefined8 *)((longlong)&(pXVar18->state).prevRotationQuat + 4);
+                             ((longlong)&outStateBuffer->boneStates[(int)uVar18].prevRotationQuat +
+                             4);
+                    *puVar2 = *(undefined8 *)((longlong)&(pXVar17->state).prevRotationQuat + 4);
                     puVar2[1] = uVar5;
                     puVar2[2] = uVar6;
                     puVar2[3] = uVar7;
-                    uVar5 = *(undefined8 *)((longlong)&(pXVar18->state).angularVelocity + 4);
-                    uVar6 = *(undefined8 *)&(pXVar18->state).audioEventTimer;
-                    uVar7 = *(undefined8 *)&(pXVar18->state).noise.translation[0].rateMul;
+                    uVar5 = *(undefined8 *)((longlong)&(pXVar17->state).angularVelocity + 4);
+                    uVar6 = *(undefined8 *)&(pXVar17->state).audioEventTimer;
+                    uVar7 = *(undefined8 *)&(pXVar17->state).noise.translation[0].rateMul;
                     puVar2 = (undefined8 *)
-                             ((longlong)&param_2->boneStates[(int)uVar19].velocity + 8);
-                    *puVar2 = *(undefined8 *)((longlong)&(pXVar18->state).velocity + 8);
+                             ((longlong)&outStateBuffer->boneStates[(int)uVar18].velocity + 8);
+                    *puVar2 = *(undefined8 *)((longlong)&(pXVar17->state).velocity + 8);
                     puVar2[1] = uVar5;
                     puVar2[2] = uVar6;
                     puVar2[3] = uVar7;
-                    fVar9 = (pXVar18->state).noise.translation[1].rateMul;
-                    uVar5 = *(undefined8 *)&(pXVar18->state).noise.translation[1].timer;
-                    fVar10 = (pXVar18->state).noise.translation[2].rateMul;
-                    fVar11 = (pXVar18->state).noise.translation[2].timer;
-                    fVar12 = (pXVar18->state).noise.rotation[0].strengthMul;
-                    fVar13 = (pXVar18->state).noise.rotation[0].rateMul;
-                    pXVar8 = &param_2->boneStates[(int)uVar19].noise;
+                    fVar9 = (pXVar17->state).noise.translation[1].rateMul;
+                    uVar5 = *(undefined8 *)&(pXVar17->state).noise.translation[1].timer;
+                    fVar10 = (pXVar17->state).noise.translation[2].rateMul;
+                    fVar11 = (pXVar17->state).noise.translation[2].timer;
+                    fVar12 = (pXVar17->state).noise.rotation[0].strengthMul;
+                    fVar13 = (pXVar17->state).noise.rotation[0].rateMul;
+                    pXVar8 = &outStateBuffer->boneStates[(int)uVar18].noise;
                     pXVar8->translation[1].strengthMul =
-                         (pXVar18->state).noise.translation[1].strengthMul;
+                         (pXVar17->state).noise.translation[1].strengthMul;
                     pXVar8->translation[1].rateMul = fVar9;
                     *(undefined8 *)&pXVar8->translation[1].timer = uVar5;
                     pXVar8->translation[2].rateMul = fVar10;
                     pXVar8->translation[2].timer = fVar11;
                     pXVar8->rotation[0].strengthMul = fVar12;
                     pXVar8->rotation[0].rateMul = fVar13;
-                    fVar9 = (pXVar18->state).noise.rotation[1].rateMul;
-                    fVar10 = (pXVar18->state).noise.rotation[1].timer;
-                    pXVar8 = &param_2->boneStates[(int)uVar19].noise;
+                    fVar9 = (pXVar17->state).noise.rotation[1].rateMul;
+                    fVar10 = (pXVar17->state).noise.rotation[1].timer;
+                    pXVar8 = &outStateBuffer->boneStates[(int)uVar18].noise;
                     *(undefined8 *)&pXVar8->rotation[0].timer =
-                         *(undefined8 *)&(pXVar18->state).noise.rotation[0].timer;
+                         *(undefined8 *)&(pXVar17->state).noise.rotation[0].timer;
                     pXVar8->rotation[1].rateMul = fVar9;
                     pXVar8->rotation[1].timer = fVar10;
-                    fVar9 = (pXVar18->state).noise.rotation[2].rateMul;
-                    param_2->boneStates[(int)uVar19].noise.rotation[2].strengthMul =
-                         (pXVar18->state).noise.rotation[2].strengthMul;
-                    param_2->boneStates[(int)uVar19].noise.rotation[2].rateMul = fVar9;
-                    param_2->boneStates[(int)uVar19].noise.rotation[2].timer =
-                         (pXVar18->state).noise.rotation[2].timer;
-                    if (0x5f < uVar19) {
+                    fVar9 = (pXVar17->state).noise.rotation[2].rateMul;
+                    outStateBuffer->boneStates[(int)uVar18].noise.rotation[2].strengthMul =
+                         (pXVar17->state).noise.rotation[2].strengthMul;
+                    outStateBuffer->boneStates[(int)uVar18].noise.rotation[2].rateMul = fVar9;
+                    outStateBuffer->boneStates[(int)uVar18].noise.rotation[2].timer =
+                         (pXVar17->state).noise.rotation[2].timer;
+                    if (0x5f < uVar18) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                          ,0x107,ASSERT_TYPE_ASSERT,
                                          "( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u");
                     }
-                    *(uint *)(param_2->numModelDynamicBones + (ulonglong)(uVar19 >> 5) * 4 + -0xc) =
-                         *(uint *)(param_2->numModelDynamicBones +
-                                  (ulonglong)(uVar19 >> 5) * 4 + -0xc) |
-                         0x80000000U >> ((byte)uVar19 & 0x1f);
+                    *(uint *)(outStateBuffer->numModelDynamicBones +
+                             (ulonglong)(uVar18 >> 5) * 4 + -0xc) =
+                         *(uint *)(outStateBuffer->numModelDynamicBones +
+                                  (ulonglong)(uVar18 >> 5) * 4 + -0xc) |
+                         0x80000000U >> ((byte)uVar18 & 0x1f);
                   }
-                  bVar3 = pDVar4[uVar21].numPhysicsBones;
-                  uVar20 = uVar20 + 1;
-                  uVar19 = local_res10;
-                } while (uVar20 < bVar3);
+                  bVar3 = pDVar4[uVar20].numPhysicsBones;
+                  uVar19 = uVar19 + 1;
+                  uVar18 = local_res10;
+                } while (uVar19 < bVar3);
               }
-              param_2->numDynamicBones = param_2->numDynamicBones + (uint)bVar3;
+              outStateBuffer->numDynamicBones = outStateBuffer->numDynamicBones + (uint)bVar3;
             }
           }
-          local_res10 = uVar19 + 1;
-          uVar21 = (ulonglong)local_res10;
+          local_res10 = uVar18 + 1;
+          uVar20 = (ulonglong)local_res10;
         } while (local_res10 < pDVar16->numModels);
       }
     }
-    DObjProceduralBones_Unlock(param_1);
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -1032,7 +1037,7 @@ void __cdecl XAnimBonePhysicsSaveState(DObj *param_1,XAnimBonePhysicsStateBuffer
 
 // 141923420  Vec3LimitLength  (universal/com_vector.h:523)
 
-float __cdecl Vec3LimitLength(vec3_t *param_1,float param_2)
+float __cdecl Vec3LimitLength(vec3_t *v,float maxLength)
 
 {
   float fVar1;
@@ -1041,24 +1046,24 @@ float __cdecl Vec3LimitLength(vec3_t *param_1,float param_2)
   float fVar4;
   float fVar5;
   
-  if (param_2 < 0.0) {
+  if (maxLength < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector.h",0x20c,
                        ASSERT_TYPE_ASSERT,"( maxLength ) >= ( 0.0f )","%s >= %s\n\t%g, %g");
   }
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[0];
-  fVar3 = param_1->v[2];
+  fVar1 = v->v[1];
+  fVar2 = v->v[0];
+  fVar3 = v->v[2];
   fVar5 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
-  if (fVar5 <= param_2 * param_2) {
+  if (fVar5 <= maxLength * maxLength) {
     fVar5 = 0.0;
   }
   else {
     fVar5 = SQRT(fVar5);
-    fVar4 = param_2 / fVar5;
-    param_1->v[0] = fVar2 * fVar4;
-    param_1->v[2] = fVar3 * fVar4;
-    param_1->v[1] = fVar1 * fVar4;
+    fVar4 = maxLength / fVar5;
+    v->v[0] = fVar2 * fVar4;
+    v->v[2] = fVar3 * fVar4;
+    v->v[1] = fVar1 * fVar4;
   }
   return fVar5;
 }
@@ -1081,75 +1086,75 @@ float __cdecl Vec3LimitLength(vec3_t *param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsRestoreState(DObj *param_1,XAnimBonePhysicsStateBuffer *param_2)
+void __cdecl XAnimBonePhysicsRestoreState(DObj *dobj,XAnimBonePhysicsStateBuffer *stateBuffer)
 
 {
   XAnimDynamicBoneState *pXVar1;
   uchar uVar2;
   float fVar3;
-  XModel *pXVar4;
-  DObjProceduralBonesModelInfo *pDVar5;
-  XAnimPhysicsBone *pXVar6;
+  XModel *model;
+  DObjProceduralBonesModelInfo *pDVar4;
+  XAnimPhysicsBone *pXVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
-  XAnimPhysicsBone *pXVar10;
-  undefined3 uVar11;
+  XAnimPhysicsBone *pXVar9;
+  undefined3 uVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  int iVar16;
-  scr_string_t sVar17;
-  uint uVar18;
-  DObjProceduralBones *pDVar19;
-  XModel *pXVar20;
+  int iVar15;
+  scr_string_t sVar16;
+  uint uVar17;
+  DObjProceduralBones *pDVar18;
+  XModel *pXVar19;
+  uint uVar20;
   uint uVar21;
-  uint uVar22;
+  ulonglong uVar22;
   ulonglong uVar23;
-  ulonglong uVar24;
   uint local_res10;
   uint local_res18;
   
-  if (param_2 == (XAnimBonePhysicsStateBuffer *)0x0) {
+  if (stateBuffer == (XAnimBonePhysicsStateBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x24b,ASSERT_TYPE_ASSERT,"(stateBuffer != 0)","%s");
   }
-  if (((param_1 != (DObj *)0x0) && (param_2->numDynamicBones != 0)) &&
-     ((int)(param_1->proceduralBonesHandle).m_value < 0)) {
-    pDVar19 = DObjLockProceduralBones(param_1);
-    if ((pDVar19 != (DObjProceduralBones *)0x0) && (pDVar19->numPhysicsBones != 0)) {
-      Copy_DObjPhysicsState(&pDVar19->physicsState,&param_2->dobjPhysicsState);
-      if ((pDVar19->physicsState).firstUpdate != false) {
+  if (((dobj != (DObj *)0x0) && (stateBuffer->numDynamicBones != 0)) &&
+     ((int)(dobj->proceduralBonesHandle).m_value < 0)) {
+    pDVar18 = DObjLockProceduralBones(dobj);
+    if ((pDVar18 != (DObjProceduralBones *)0x0) && (pDVar18->numPhysicsBones != 0)) {
+      Copy_DObjPhysicsState(&pDVar18->physicsState,&stateBuffer->dobjPhysicsState);
+      if ((pDVar18->physicsState).firstUpdate != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                            ,0x264,ASSERT_TYPE_ASSERT,"(!procBones->physicsState.firstUpdate)","%s");
       }
-      uVar23 = 0;
+      uVar22 = 0;
       local_res18 = 0;
       local_res10 = 0;
-      if (param_2->numModels != 0) {
+      if (stateBuffer->numModels != 0) {
         do {
-          pXVar4 = param_2->models[uVar23];
-          iVar16 = XModelIsDefaultAsset(pXVar4);
-          uVar24 = uVar23;
-          if (iVar16 == 0) {
-            if (pXVar4->dynamicBones == (XAnimDynamicBones *)0x0) {
+          model = stateBuffer->models[uVar22];
+          iVar15 = XModelIsDefaultAsset(model);
+          uVar23 = uVar22;
+          if (iVar15 == 0) {
+            if (model->dynamicBones == (XAnimDynamicBones *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                  ,0x26f,ASSERT_TYPE_ASSERT,"(stateModel->dynamicBones != 0)","%s");
             }
-            uVar21 = 0;
-            if (pDVar19->numModels != '\0') {
+            uVar20 = 0;
+            if (pDVar18->numModels != '\0') {
               do {
-                pDVar5 = pDVar19->modelInfo;
-                pXVar20 = DObjGetModel(param_1,(uint)pDVar5[uVar21].modelIndex);
-                if ((pXVar20 == param_2->models[uVar23]) &&
-                   (sVar17 = DObjGetModelParentBoneNameScriptString
-                                       (param_1,(uint)pDVar5[uVar21].modelIndex),
-                   sVar17 == param_2->modelParentBoneNames[uVar23])) {
-                  if ((uint)pDVar5[uVar21].numPhysicsBones != pXVar4->dynamicBones->numDynamicBones)
+                pDVar4 = pDVar18->modelInfo;
+                pXVar19 = DObjGetModel(dobj,(uint)pDVar4[uVar20].modelIndex);
+                if ((pXVar19 == stateBuffer->models[uVar22]) &&
+                   (sVar16 = DObjGetModelParentBoneNameScriptString
+                                       (dobj,(uint)pDVar4[uVar20].modelIndex),
+                   sVar16 == stateBuffer->modelParentBoneNames[uVar22])) {
+                  if ((uint)pDVar4[uVar20].numPhysicsBones != model->dynamicBones->numDynamicBones)
                   {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
@@ -1157,15 +1162,15 @@ void __cdecl XAnimBonePhysicsRestoreState(DObj *param_1,XAnimBonePhysicsStateBuf
                                        "(modelInfo->numPhysicsBones == stateModel->dynamicBones->numDynamicBones)"
                                        ,"%s");
                   }
-                  uVar2 = pDVar5[uVar21].numPhysicsBones;
-                  pDVar5[uVar21].requiresSettling = false;
+                  uVar2 = pDVar4[uVar20].numPhysicsBones;
+                  pDVar4[uVar20].requiresSettling = false;
                   if (uVar2 != '\0') {
-                    uVar22 = local_res18;
+                    uVar21 = local_res18;
                     do {
-                      uVar18 = (uint)pDVar5[uVar21].firstPhysicsBoneIndex + -local_res18 + uVar22;
-                      pXVar6 = pDVar19->physicsBones;
-                      pXVar1 = param_2->boneStates + (int)uVar22;
-                      if (param_2->numDynamicBones <= uVar22) {
+                      uVar17 = (uint)pDVar4[uVar20].firstPhysicsBoneIndex + -local_res18 + uVar21;
+                      pXVar5 = pDVar18->physicsBones;
+                      pXVar1 = stateBuffer->boneStates + (int)uVar21;
+                      if (stateBuffer->numDynamicBones <= uVar21) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                            ,0x298,ASSERT_TYPE_ASSERT,
@@ -1174,94 +1179,94 @@ void __cdecl XAnimBonePhysicsRestoreState(DObj *param_1,XAnimBonePhysicsStateBuf
                                            "dynamicBoneStateOffset + physicsBoneNum doesn\'t index stateBuffer->numDynamicBones\n\t%i not in [0, %i)"
                                           );
                       }
-                      if (0x5f < uVar22) {
+                      if (0x5f < uVar21) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                            ,0x101,ASSERT_TYPE_ASSERT,
                                            "( pos ) < ( impl()->getBitCount() )",
                                            "pos < impl()->getBitCount()\n\t%i, %i");
                       }
-                      if ((*(uint *)(param_2->numModelDynamicBones +
-                                    (ulonglong)(uVar22 >> 5) * 4 + -0xc) &
-                          0x80000000U >> ((byte)uVar22 & 0x1f)) != 0) {
-                        uVar7 = *(undefined8 *)((longlong)&pXVar1->rotationQuat + 8);
-                        uVar8 = *(undefined8 *)&pXVar1->position;
-                        uVar9 = *(undefined8 *)((longlong)&pXVar1->position + 8);
-                        *(undefined8 *)&pXVar6[uVar18].state.rotationQuat =
+                      if ((*(uint *)(stateBuffer->numModelDynamicBones +
+                                    (ulonglong)(uVar21 >> 5) * 4 + -0xc) &
+                          0x80000000U >> ((byte)uVar21 & 0x1f)) != 0) {
+                        uVar6 = *(undefined8 *)((longlong)&pXVar1->rotationQuat + 8);
+                        uVar7 = *(undefined8 *)&pXVar1->position;
+                        uVar8 = *(undefined8 *)((longlong)&pXVar1->position + 8);
+                        *(undefined8 *)&pXVar5[uVar17].state.rotationQuat =
                              *(undefined8 *)&pXVar1->rotationQuat;
-                        *(undefined8 *)((longlong)&pXVar6[uVar18].state.rotationQuat + 8) = uVar7;
-                        *(undefined8 *)&pXVar6[uVar18].state.position = uVar8;
-                        *(undefined8 *)((longlong)&pXVar6[uVar18].state.position + 8) = uVar9;
-                        uVar7 = *(undefined8 *)((longlong)&pXVar1->prevRotationQuat + 0xc);
-                        uVar8 = *(undefined8 *)((longlong)&pXVar1->prevPosition + 4);
-                        uVar9 = *(undefined8 *)&pXVar1->velocity;
-                        *(undefined8 *)((longlong)&pXVar6[uVar18].state.prevRotationQuat + 4) =
+                        *(undefined8 *)((longlong)&pXVar5[uVar17].state.rotationQuat + 8) = uVar6;
+                        *(undefined8 *)&pXVar5[uVar17].state.position = uVar7;
+                        *(undefined8 *)((longlong)&pXVar5[uVar17].state.position + 8) = uVar8;
+                        uVar6 = *(undefined8 *)((longlong)&pXVar1->prevRotationQuat + 0xc);
+                        uVar7 = *(undefined8 *)((longlong)&pXVar1->prevPosition + 4);
+                        uVar8 = *(undefined8 *)&pXVar1->velocity;
+                        *(undefined8 *)((longlong)&pXVar5[uVar17].state.prevRotationQuat + 4) =
                              *(undefined8 *)((longlong)&pXVar1->prevRotationQuat + 4);
-                        *(undefined8 *)((longlong)&pXVar6[uVar18].state.prevRotationQuat + 0xc) =
-                             uVar7;
-                        *(undefined8 *)((longlong)&pXVar6[uVar18].state.prevPosition + 4) = uVar8;
-                        *(undefined8 *)&pXVar6[uVar18].state.velocity = uVar9;
-                        uVar7 = *(undefined8 *)((longlong)&pXVar1->angularVelocity + 4);
+                        *(undefined8 *)((longlong)&pXVar5[uVar17].state.prevRotationQuat + 0xc) =
+                             uVar6;
+                        *(undefined8 *)((longlong)&pXVar5[uVar17].state.prevPosition + 4) = uVar7;
+                        *(undefined8 *)&pXVar5[uVar17].state.velocity = uVar8;
+                        uVar6 = *(undefined8 *)((longlong)&pXVar1->angularVelocity + 4);
                         uVar2 = pXVar1->audioEventTimer;
-                        uVar11 = *(undefined3 *)&pXVar1->field_0x51;
+                        uVar10 = *(undefined3 *)&pXVar1->field_0x51;
                         fVar3 = (pXVar1->noise).translation[0].strengthMul;
-                        fVar12 = (pXVar1->noise).translation[0].rateMul;
-                        fVar13 = (pXVar1->noise).translation[0].timer;
-                        *(undefined8 *)((longlong)&pXVar6[uVar18].state.velocity + 8) =
+                        fVar11 = (pXVar1->noise).translation[0].rateMul;
+                        fVar12 = (pXVar1->noise).translation[0].timer;
+                        *(undefined8 *)((longlong)&pXVar5[uVar17].state.velocity + 8) =
                              *(undefined8 *)((longlong)&pXVar1->velocity + 8);
-                        *(undefined8 *)((longlong)&pXVar6[uVar18].state.angularVelocity + 4) = uVar7
+                        *(undefined8 *)((longlong)&pXVar5[uVar17].state.angularVelocity + 4) = uVar6
                         ;
-                        pXVar10 = pXVar6 + uVar18;
-                        (pXVar10->state).audioEventTimer = uVar2;
-                        *(undefined3 *)&(pXVar10->state).field_0x51 = uVar11;
-                        (pXVar10->state).noise.translation[0].strengthMul = fVar3;
-                        pXVar6[uVar18].state.noise.translation[0].rateMul = fVar12;
-                        pXVar6[uVar18].state.noise.translation[0].timer = fVar13;
+                        pXVar9 = pXVar5 + uVar17;
+                        (pXVar9->state).audioEventTimer = uVar2;
+                        *(undefined3 *)&(pXVar9->state).field_0x51 = uVar10;
+                        (pXVar9->state).noise.translation[0].strengthMul = fVar3;
+                        pXVar5[uVar17].state.noise.translation[0].rateMul = fVar11;
+                        pXVar5[uVar17].state.noise.translation[0].timer = fVar12;
                         fVar3 = (pXVar1->noise).translation[1].rateMul;
-                        uVar7 = *(undefined8 *)&(pXVar1->noise).translation[1].timer;
-                        fVar12 = (pXVar1->noise).translation[2].rateMul;
-                        fVar13 = (pXVar1->noise).translation[2].timer;
-                        fVar14 = (pXVar1->noise).rotation[0].strengthMul;
-                        fVar15 = (pXVar1->noise).rotation[0].rateMul;
-                        pXVar6[uVar18].state.noise.translation[1].strengthMul =
+                        uVar6 = *(undefined8 *)&(pXVar1->noise).translation[1].timer;
+                        fVar11 = (pXVar1->noise).translation[2].rateMul;
+                        fVar12 = (pXVar1->noise).translation[2].timer;
+                        fVar13 = (pXVar1->noise).rotation[0].strengthMul;
+                        fVar14 = (pXVar1->noise).rotation[0].rateMul;
+                        pXVar5[uVar17].state.noise.translation[1].strengthMul =
                              (pXVar1->noise).translation[1].strengthMul;
-                        pXVar6[uVar18].state.noise.translation[1].rateMul = fVar3;
-                        *(undefined8 *)&pXVar6[uVar18].state.noise.translation[1].timer = uVar7;
-                        pXVar6[uVar18].state.noise.translation[2].rateMul = fVar12;
-                        pXVar6[uVar18].state.noise.translation[2].timer = fVar13;
-                        pXVar6[uVar18].state.noise.rotation[0].strengthMul = fVar14;
-                        pXVar6[uVar18].state.noise.rotation[0].rateMul = fVar15;
+                        pXVar5[uVar17].state.noise.translation[1].rateMul = fVar3;
+                        *(undefined8 *)&pXVar5[uVar17].state.noise.translation[1].timer = uVar6;
+                        pXVar5[uVar17].state.noise.translation[2].rateMul = fVar11;
+                        pXVar5[uVar17].state.noise.translation[2].timer = fVar12;
+                        pXVar5[uVar17].state.noise.rotation[0].strengthMul = fVar13;
+                        pXVar5[uVar17].state.noise.rotation[0].rateMul = fVar14;
                         fVar3 = (pXVar1->noise).rotation[1].rateMul;
-                        fVar12 = (pXVar1->noise).rotation[1].timer;
-                        *(undefined8 *)&pXVar6[uVar18].state.noise.rotation[0].timer =
+                        fVar11 = (pXVar1->noise).rotation[1].timer;
+                        *(undefined8 *)&pXVar5[uVar17].state.noise.rotation[0].timer =
                              *(undefined8 *)&(pXVar1->noise).rotation[0].timer;
-                        pXVar6[uVar18].state.noise.rotation[1].rateMul = fVar3;
-                        pXVar6[uVar18].state.noise.rotation[1].timer = fVar12;
+                        pXVar5[uVar17].state.noise.rotation[1].rateMul = fVar3;
+                        pXVar5[uVar17].state.noise.rotation[1].timer = fVar11;
                         fVar3 = (pXVar1->noise).rotation[2].rateMul;
-                        pXVar6[uVar18].state.noise.rotation[2].strengthMul =
+                        pXVar5[uVar17].state.noise.rotation[2].strengthMul =
                              (pXVar1->noise).rotation[2].strengthMul;
-                        pXVar6[uVar18].state.noise.rotation[2].rateMul = fVar3;
+                        pXVar5[uVar17].state.noise.rotation[2].rateMul = fVar3;
                         fVar3 = (pXVar1->noise).rotation[2].timer;
-                        pXVar6[uVar18].flags = pXVar6[uVar18].flags & 0xf7;
-                        pXVar6[uVar18].state.noise.rotation[2].timer = fVar3;
+                        pXVar5[uVar17].flags = pXVar5[uVar17].flags & 0xf7;
+                        pXVar5[uVar17].state.noise.rotation[2].timer = fVar3;
                       }
-                      uVar22 = uVar22 + 1;
-                    } while (-local_res18 + uVar22 < (uint)pDVar5[uVar21].numPhysicsBones);
+                      uVar21 = uVar21 + 1;
+                    } while (-local_res18 + uVar21 < (uint)pDVar4[uVar20].numPhysicsBones);
                   }
                   break;
                 }
-                uVar21 = uVar21 + 1;
-              } while (uVar21 < pDVar19->numModels);
+                uVar20 = uVar20 + 1;
+              } while (uVar20 < pDVar18->numModels);
             }
-            uVar24 = (ulonglong)local_res10;
+            uVar23 = (ulonglong)local_res10;
           }
-          local_res18 = local_res18 + param_2->numModelDynamicBones[uVar23];
-          local_res10 = (int)uVar24 + 1;
-          uVar23 = (ulonglong)local_res10;
-        } while (local_res10 < param_2->numModels);
+          local_res18 = local_res18 + stateBuffer->numModelDynamicBones[uVar22];
+          local_res10 = (int)uVar23 + 1;
+          uVar22 = (ulonglong)local_res10;
+        } while (local_res10 < stateBuffer->numModels);
       }
     }
-    DObjUnlockProceduralBones(param_1);
+    DObjUnlockProceduralBones(dobj);
   }
   return;
 }
@@ -1272,7 +1277,7 @@ void __cdecl XAnimBonePhysicsRestoreState(DObj *param_1,XAnimBonePhysicsStateBuf
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Float3x3Inverse(vector3 *param_1,vector3 *param_2)
+void __cdecl Float3x3Inverse(vector3 *in,vector3 *out)
 
 {
   __m128 _Var1;
@@ -1299,13 +1304,13 @@ void __cdecl Float3x3Inverse(vector3 *param_1,vector3 *param_2)
   ulong64 uStack_98;
   ulong64 uStack_90;
   
-  _Var1 = (param_1->x).v;
+  _Var1 = (in->x).v;
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
   auVar14 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xd2);
-  _Var1 = (param_1->y).v;
+  _Var1 = (in->y).v;
   auVar17 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xd2);
-  _Var1 = (param_1->z).v;
+  _Var1 = (in->z).v;
   auVar10 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
   auVar18 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xd2);
   auVar8._0_4_ = auVar7._0_4_ * auVar10._0_4_;
@@ -1317,10 +1322,10 @@ void __cdecl Float3x3Inverse(vector3 *param_1,vector3 *param_2)
   auVar11._8_4_ = auVar17._8_4_ * auVar18._8_4_;
   auVar11._12_4_ = auVar17._12_4_ * auVar18._12_4_;
   auVar11 = vsubps_avx(auVar11,auVar8);
-  auVar12._0_4_ = auVar11._0_4_ * (param_1->x).v.m128_f32[0];
-  auVar12._4_4_ = auVar11._4_4_ * (param_1->x).v.m128_f32[1];
-  auVar12._8_4_ = auVar11._8_4_ * (param_1->x).v.m128_f32[2];
-  auVar12._12_4_ = auVar11._12_4_ * (param_1->x).v.m128_f32[3];
+  auVar12._0_4_ = auVar11._0_4_ * (in->x).v.m128_f32[0];
+  auVar12._4_4_ = auVar11._4_4_ * (in->x).v.m128_f32[1];
+  auVar12._8_4_ = auVar11._8_4_ * (in->x).v.m128_f32[2];
+  auVar12._12_4_ = auVar11._12_4_ * (in->x).v.m128_f32[3];
   auVar8 = vinsertps_avx(auVar12,auVar12,8);
   auVar8 = vhaddps_avx(auVar8,auVar8);
   auVar8 = vhaddps_avx(auVar8,auVar8);
@@ -1383,11 +1388,11 @@ void __cdecl Float3x3Inverse(vector3 *param_1,vector3 *param_2)
   uStack_a0 = auVar6._8_8_;
   uStack_98 = auVar8._0_8_;
   uStack_90 = auVar8._8_8_;
-  (param_2->x).v.m128_u64[0] = local_a8;
-  (param_2->x).v.m128_u64[1] = uStack_a0;
-  (param_2->y).v.m128_u64[0] = uStack_98;
-  (param_2->y).v.m128_u64[1] = uStack_90;
-  (param_2->z).v = _Var1;
+  (out->x).v.m128_u64[0] = local_a8;
+  (out->x).v.m128_u64[1] = uStack_a0;
+  (out->y).v.m128_u64[0] = uStack_98;
+  (out->y).v.m128_u64[1] = uStack_90;
+  (out->z).v = _Var1;
   return;
 }
 
@@ -1410,7 +1415,7 @@ void __cdecl Float3x3Inverse(vector3 *param_1,vector3 *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimBonePhysics_SetCurveState(DObj *param_1,XAnimCurve *param_2,float param_3,float param_4)
+XAnimBonePhysics_SetCurveState(DObj *dobj,XAnimCurve *curve,float strengthMul,float rateMul)
 
 {
   char cVar1;
@@ -1428,18 +1433,18 @@ XAnimBonePhysics_SetCurveState(DObj *param_1,XAnimCurve *param_2,float param_3,f
   uint local_res10;
   uint local_78;
   
-  if (param_2 == (XAnimCurve *)0x0) {
+  if (curve == (XAnimCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x2b1,ASSERT_TYPE_ASSERT,"(curve)","%s");
   }
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x2b2,ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (((int)(param_1->proceduralBonesHandle).m_value < 0) &&
-     (pDVar5 = DObjProceduralBones_TryLock(param_1), pDVar5 != (DObjProceduralBones *)0x0)) {
+  if (((int)(dobj->proceduralBonesHandle).m_value < 0) &&
+     (pDVar5 = DObjProceduralBones_TryLock(dobj), pDVar5 != (DObjProceduralBones *)0x0)) {
     if (pDVar5->numPhysicsBones == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
@@ -1465,9 +1470,9 @@ XAnimBonePhysics_SetCurveState(DObj *param_1,XAnimCurve *param_2,float param_3,f
                 pXVar6 = pXVar11->properties;
                 pXVar3 = *(XAnimCurve **)
                           ((longlong)&(pXVar6->noise).translation.axis[0].curve + lVar12);
-                if (pXVar3 == param_2) {
+                if (pXVar3 == curve) {
                   pcVar4 = pXVar3->name;
-                  pcVar7 = param_2->name;
+                  pcVar7 = curve->name;
                   if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
@@ -1494,15 +1499,15 @@ XAnimBonePhysics_SetCurveState(DObj *param_1,XAnimCurve *param_2,float param_3,f
                     }
                     lVar10 = lVar10 + -1;
                   } while (*pcVar4 != '\0');
-                  ((XAnimPhysicsNoiseStateInfo *)(pfVar8 + -1))->strengthMul = param_3;
-                  *pfVar8 = param_4;
+                  ((XAnimPhysicsNoiseStateInfo *)(pfVar8 + -1))->strengthMul = strengthMul;
+                  *pfVar8 = rateMul;
                   pXVar6 = pXVar11->properties;
                 }
                 pXVar3 = *(XAnimCurve **)
                           ((longlong)&(pXVar6->noise).rotation.axis[0].curve + lVar12);
-                if (pXVar3 == param_2) {
+                if (pXVar3 == curve) {
                   pcVar4 = pXVar3->name;
-                  pcVar7 = param_2->name;
+                  pcVar7 = curve->name;
                   if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
@@ -1529,8 +1534,8 @@ XAnimBonePhysics_SetCurveState(DObj *param_1,XAnimCurve *param_2,float param_3,f
                     }
                     lVar10 = lVar10 + -1;
                   } while (*pcVar4 != '\0');
-                  pfVar8[8] = param_3;
-                  pfVar8[9] = param_4;
+                  pfVar8[8] = strengthMul;
+                  pfVar8[9] = rateMul;
                 }
                 lVar12 = lVar12 + 0x18;
                 pfVar8 = pfVar8 + 3;
@@ -1542,7 +1547,7 @@ XAnimBonePhysics_SetCurveState(DObj *param_1,XAnimCurve *param_2,float param_3,f
         local_78 = local_78 + 1;
       } while (local_78 < pDVar5->numModels);
     }
-    DObjProceduralBones_Unlock(param_1);
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -1565,21 +1570,21 @@ XAnimBonePhysics_SetCurveState(DObj *param_1,XAnimCurve *param_2,float param_3,f
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsSetGroundPlaneEnabled(DObj *param_1,bool param_2)
+void __cdecl XAnimBonePhysicsSetGroundPlaneEnabled(DObj *dobj,bool groundPlaneEnabled)
 
 {
   DObjProceduralBones *pDVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x2ee,ASSERT_TYPE_ASSERT,"(dobj != nullptr)","%s");
   }
-  if ((int)(param_1->proceduralBonesHandle).m_value < 0) {
-    pDVar1 = DObjProceduralBones_TryLock(param_1);
+  if ((int)(dobj->proceduralBonesHandle).m_value < 0) {
+    pDVar1 = DObjProceduralBones_TryLock(dobj);
     if (pDVar1 != (DObjProceduralBones *)0x0) {
-      (pDVar1->physicsState).groundPlaneEnabled = param_2;
-      DObjProceduralBones_Unlock(param_1);
+      (pDVar1->physicsState).groundPlaneEnabled = groundPlaneEnabled;
+      DObjProceduralBones_Unlock(dobj);
     }
   }
   return;
@@ -1603,25 +1608,25 @@ void __cdecl XAnimBonePhysicsSetGroundPlaneEnabled(DObj *param_1,bool param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsSetGroundPlaneHeight(DObj *param_1,float param_2)
+void __cdecl XAnimBonePhysicsSetGroundPlaneHeight(DObj *dobj,float height)
 
 {
   DObjProceduralBones *pDVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x303,ASSERT_TYPE_ASSERT,"(dobj != nullptr)","%s");
   }
-  if (((int)(param_1->proceduralBonesHandle).m_value < 0) &&
-     (pDVar1 = DObjProceduralBones_TryLock(param_1), pDVar1 != (DObjProceduralBones *)0x0)) {
-    if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  if (((int)(dobj->proceduralBonesHandle).m_value < 0) &&
+     (pDVar1 = DObjProceduralBones_TryLock(dobj), pDVar1 != (DObjProceduralBones *)0x0)) {
+    if (((uint)height & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x310,ASSERT_TYPE_ASSERT,"(!IS_NAN( height ))","%s");
     }
-    (pDVar1->physicsState).groundPlaneHeight = param_2;
-    DObjProceduralBones_Unlock(param_1);
+    (pDVar1->physicsState).groundPlaneHeight = height;
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -1652,7 +1657,7 @@ void __cdecl XAnimBonePhysicsSetGroundPlaneHeight(DObj *param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsClearLinearVelocity(DObj *param_1)
+void __cdecl XAnimBonePhysicsClearLinearVelocity(DObj *dobj)
 
 {
   DObjProceduralBones *pDVar1;
@@ -1661,13 +1666,13 @@ void __cdecl XAnimBonePhysicsClearLinearVelocity(DObj *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x31c,ASSERT_TYPE_ASSERT,"(dobj != nullptr)","%s");
   }
-  if (((int)(param_1->proceduralBonesHandle).m_value < 0) &&
-     (pDVar1 = DObjProceduralBones_TryLock(param_1), pDVar1 != (DObjProceduralBones *)0x0)) {
+  if (((int)(dobj->proceduralBonesHandle).m_value < 0) &&
+     (pDVar1 = DObjProceduralBones_TryLock(dobj), pDVar1 != (DObjProceduralBones *)0x0)) {
     if (pDVar1 == (DObjProceduralBones *)0xffffffffffffffa0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
@@ -1687,7 +1692,7 @@ void __cdecl XAnimBonePhysicsClearLinearVelocity(DObj *param_1)
     *(undefined8 *)((longlong)&(pDVar1->physicsState).inheritedAcceleration + 4) = 0;
     *(undefined8 *)&(pDVar1->physicsState).inheritedVelocity = 0;
     (pDVar1->physicsState).inheritedVelocity.v[2] = 0.0;
-    DObjProceduralBones_Unlock(param_1);
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -1710,25 +1715,25 @@ void __cdecl XAnimBonePhysicsClearLinearVelocity(DObj *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsSetSettlingEnabled(DObj *param_1,bool param_2)
+void __cdecl XAnimBonePhysicsSetSettlingEnabled(DObj *dobj,bool settlingEnabled)
 
 {
   DObjProceduralBones *pDVar1;
   uint uVar2;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x336,ASSERT_TYPE_ASSERT,"(dobj != nullptr)","%s");
   }
-  uVar2 = (param_1->proceduralBonesHandle).m_value;
+  uVar2 = (dobj->proceduralBonesHandle).m_value;
   if ((int)uVar2 < 0) {
-    if ((bool)((byte)(uVar2 >> 0x1d) & 1) == param_2) {
-      pDVar1 = DObjProceduralBones_TryLock(param_1);
+    if ((bool)((byte)(uVar2 >> 0x1d) & 1) == settlingEnabled) {
+      pDVar1 = DObjProceduralBones_TryLock(dobj);
       if (pDVar1 == (DObjProceduralBones *)0x0) {
         return;
       }
-      if (pDVar1->settlingEnabled != param_2) {
+      if (pDVar1->settlingEnabled != settlingEnabled) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                            ,0x347,ASSERT_TYPE_ASSERT,
@@ -1736,20 +1741,20 @@ void __cdecl XAnimBonePhysicsSetSettlingEnabled(DObj *param_1,bool param_2)
       }
     }
     else {
-      if ((param_2) && ((int)uVar2 < 0)) {
+      if ((settlingEnabled) && ((int)uVar2 < 0)) {
         uVar2 = uVar2 | 0x20000000;
       }
       else {
         uVar2 = uVar2 & 0xdfffffff;
       }
-      (param_1->proceduralBonesHandle).m_value = uVar2;
-      pDVar1 = DObjProceduralBones_TryLock(param_1);
+      (dobj->proceduralBonesHandle).m_value = uVar2;
+      pDVar1 = DObjProceduralBones_TryLock(dobj);
       if (pDVar1 == (DObjProceduralBones *)0x0) {
         return;
       }
-      pDVar1->settlingEnabled = param_2;
+      pDVar1->settlingEnabled = settlingEnabled;
     }
-    DObjProceduralBones_Unlock(param_1);
+    DObjProceduralBones_Unlock(dobj);
   }
   return;
 }
@@ -1759,28 +1764,29 @@ void __cdecl XAnimBonePhysicsSetSettlingEnabled(DObj *param_1,bool param_2)
 
 void __cdecl
 XAnimBonePhysics_UpdateNoiseTimer
-          (XAnimDynamicBoneNoiseAxis *param_1,XAnimPhysicsNoiseStateInfo *param_2,float param_3)
+          (XAnimDynamicBoneNoiseAxis *properties,XAnimPhysicsNoiseStateInfo *outState,float timeStep
+          )
 
 {
   float fVar1;
   
-  if (param_1 == (XAnimDynamicBoneNoiseAxis *)0x0) {
+  if (properties == (XAnimDynamicBoneNoiseAxis *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x35e,ASSERT_TYPE_ASSERT,"(properties)","%s");
   }
-  if (param_2 == (XAnimPhysicsNoiseStateInfo *)0x0) {
+  if (outState == (XAnimPhysicsNoiseStateInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x35f,ASSERT_TYPE_ASSERT,"(outState)","%s");
   }
   fVar1 = 0.0;
-  if (((param_1->curve != (XAnimCurve *)0x0) && (param_1->strength != 0.0)) &&
-     (param_2->strengthMul != 0.0)) {
-    fVar1 = fmodf(param_3 * param_1->rate * param_2->rateMul + param_2->timer,
-                  param_1->curve->duration);
+  if (((properties->curve != (XAnimCurve *)0x0) && (properties->strength != 0.0)) &&
+     (outState->strengthMul != 0.0)) {
+    fVar1 = fmodf(timeStep * properties->rate * outState->rateMul + outState->timer,
+                  properties->curve->duration);
   }
-  param_2->timer = fVar1;
+  outState->timer = fVar1;
   return;
 }
 
@@ -1975,7 +1981,8 @@ LAB_141926569:
 
 bool __cdecl
 XAnimBonePhysics_UpdateNoise
-          (XAnimPhysicsBone *param_1,float param_2,vec3_t *param_3,vec3_t *param_4)
+          (XAnimPhysicsBone *physicsBone,float timeStep,vec3_t *outVelocity,
+          vec3_t *outAngularVelocity)
 
 {
   XAnimDynamicBoneNoiseState *pXVar1;
@@ -1987,22 +1994,22 @@ XAnimBonePhysics_UpdateNoise
   longlong lVar7;
   uint uVar8;
   uint uVar9;
-  XAnimDynamicBoneNoiseAxis *pXVar10;
-  float *pfVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
+  XAnimDynamicBoneNoiseAxis *properties;
+  float *pfVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
   
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBone == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x3a2,ASSERT_TYPE_ASSERT,"(physicsBone)","%s");
   }
-  pXVar2 = param_1->properties;
-  pXVar6 = (param_1->state).noise.translation;
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  *(undefined8 *)param_4 = 0;
-  param_4->v[2] = 0.0;
+  pXVar2 = physicsBone->properties;
+  pXVar6 = (physicsBone->state).noise.translation;
+  *(undefined8 *)outVelocity = 0;
+  outVelocity->v[2] = 0.0;
+  *(undefined8 *)outAngularVelocity = 0;
+  outAngularVelocity->v[2] = 0.0;
   pdVar4 = DCONST_DVARBOOL_xanim_physicsNoiseEnable;
   if (DCONST_DVARBOOL_xanim_physicsNoiseEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2011,25 +2018,25 @@ XAnimBonePhysics_UpdateNoise
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsNoiseEnable);
   if ((((pdVar4->current).enabled == false) || ((pXVar2->noise).enable == false)) ||
-     (auVar13 = ZEXT1264(ZEXT812(0)), param_2 == 0.0)) {
+     (auVar12 = ZEXT1264(ZEXT812(0)), timeStep == 0.0)) {
     bVar5 = false;
   }
   else {
     lVar7 = 3;
-    pXVar10 = (pXVar2->noise).rotation.axis;
+    properties = (pXVar2->noise).rotation.axis;
     do {
       XAnimBonePhysics_UpdateNoiseTimer
-                ((XAnimDynamicBoneNoiseAxis *)&pXVar10[-4].start,pXVar6,param_2);
-      XAnimBonePhysics_UpdateNoiseTimer(pXVar10,pXVar6 + 3,param_2);
+                ((XAnimDynamicBoneNoiseAxis *)&properties[-4].start,pXVar6,timeStep);
+      XAnimBonePhysics_UpdateNoiseTimer(properties,pXVar6 + 3,timeStep);
       pXVar6 = pXVar6 + 1;
-      pXVar10 = pXVar10 + 1;
+      properties = properties + 1;
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
-    pXVar6 = (param_1->state).noise.rotation;
-    pfVar11 = &(pXVar2->noise).rotation.axis[0].strength;
+    pXVar6 = (physicsBone->state).noise.rotation;
+    pfVar10 = &(pXVar2->noise).rotation.axis[0].strength;
     uVar8 = 0;
     do {
-      if (pfVar11 + -0x16 == (float *)0x0) {
+      if (pfVar10 + -0x16 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                            ,0x36d,ASSERT_TYPE_ASSERT,"(properties)","%s");
@@ -2040,12 +2047,12 @@ XAnimBonePhysics_UpdateNoise
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                            ,0x36e,ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      fVar12 = auVar13._0_4_;
-      if (((fVar12 != pfVar11[-0x14]) && (fVar12 != pXVar1->translation[0].strengthMul)) &&
-         (pXVar3 = *(XAnimCurve **)(pfVar11 + -0x16), pXVar3 != (XAnimCurve *)0x0)) {
-        fVar12 = XAnimCurve_GetValue(pXVar3,((XAnimDynamicBoneNoiseState *)(pXVar6 + -3))->
+      fVar11 = auVar12._0_4_;
+      if (((fVar11 != pfVar10[-0x14]) && (fVar11 != pXVar1->translation[0].strengthMul)) &&
+         (pXVar3 = *(XAnimCurve **)(pfVar10 + -0x16), pXVar3 != (XAnimCurve *)0x0)) {
+        fVar11 = XAnimCurve_GetValue(pXVar3,((XAnimDynamicBoneNoiseState *)(pXVar6 + -3))->
                                             translation[0].timer);
-        fVar12 = pfVar11[-0x14] * pXVar1->translation[0].strengthMul * fVar12;
+        fVar11 = pfVar10[-0x14] * pXVar1->translation[0].strengthMul * fVar11;
       }
       if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -2054,8 +2061,8 @@ XAnimBonePhysics_UpdateNoise
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      param_3->v[(int)uVar8] = fVar12;
-      if ((XAnimDynamicBoneNoiseAxis *)(pfVar11 + -2) == (XAnimDynamicBoneNoiseAxis *)0x0) {
+      outVelocity->v[(int)uVar8] = fVar11;
+      if ((XAnimDynamicBoneNoiseAxis *)(pfVar10 + -2) == (XAnimDynamicBoneNoiseAxis *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                            ,0x36d,ASSERT_TYPE_ASSERT,"(properties)","%s");
@@ -2065,12 +2072,12 @@ XAnimBonePhysics_UpdateNoise
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                            ,0x36e,ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      fVar12 = auVar13._0_4_;
-      if (((fVar12 != *pfVar11) && (fVar12 != pXVar6->strengthMul)) &&
-         (pXVar3 = ((XAnimDynamicBoneNoiseAxis *)(pfVar11 + -2))->curve, pXVar3 != (XAnimCurve *)0x0
+      fVar11 = auVar12._0_4_;
+      if (((fVar11 != *pfVar10) && (fVar11 != pXVar6->strengthMul)) &&
+         (pXVar3 = ((XAnimDynamicBoneNoiseAxis *)(pfVar10 + -2))->curve, pXVar3 != (XAnimCurve *)0x0
          )) {
-        fVar12 = XAnimCurve_GetValue(pXVar3,pXVar6->timer);
-        fVar12 = pXVar6->strengthMul * *pfVar11 * fVar12;
+        fVar11 = XAnimCurve_GetValue(pXVar3,pXVar6->timer);
+        fVar11 = pXVar6->strengthMul * *pfVar10 * fVar11;
       }
       if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -2081,14 +2088,14 @@ XAnimBonePhysics_UpdateNoise
       }
       uVar9 = uVar8 + 1;
       pXVar6 = pXVar6 + 1;
-      pfVar11 = pfVar11 + 6;
-      param_4->v[(int)uVar8] = fVar12;
+      pfVar10 = pfVar10 + 6;
+      outAngularVelocity->v[(int)uVar8] = fVar11;
       uVar8 = uVar9;
     } while (uVar9 < 3);
     bVar5 = true;
-    param_4->v[0] = param_4->v[0] * 0.017453292;
-    param_4->v[1] = param_4->v[1] * 0.017453292;
-    param_4->v[2] = param_4->v[2] * 0.017453292;
+    outAngularVelocity->v[0] = outAngularVelocity->v[0] * 0.017453292;
+    outAngularVelocity->v[1] = outAngularVelocity->v[1] * 0.017453292;
+    outAngularVelocity->v[2] = outAngularVelocity->v[2] * 0.017453292;
   }
   return bVar5;
 }
@@ -2102,7 +2109,9 @@ XAnimBonePhysics_UpdateNoise
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XAnimBonePhysics_GetModelSpaceGroundPlane(DObjProceduralBones *param_1,vec4_t *param_2)
+void __cdecl
+XAnimBonePhysics_GetModelSpaceGroundPlane
+          (DObjProceduralBones *procBones,vec4_t *outModelGroundPlane)
 
 {
   vec4_t vVar1;
@@ -2118,7 +2127,7 @@ void __cdecl XAnimBonePhysics_GetModelSpaceGroundPlane(DObjProceduralBones *para
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_64 = (param_1->physicsState).groundPlaneHeight;
+  local_64 = (procBones->physicsState).groundPlaneHeight;
   local_70.v[0] = 0.0;
   local_70.v[1] = 0.0;
   local_70.v[2] = 1.0;
@@ -2127,14 +2136,14 @@ void __cdecl XAnimBonePhysics_GetModelSpaceGroundPlane(DObjProceduralBones *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x3db,ASSERT_TYPE_ASSERT,"(!IS_NAN( worldGroundPlane[3] ))","%s");
   }
-  if (param_1 == (DObjProceduralBones *)0xffffffffffffffa0) {
+  if (procBones == (DObjProceduralBones *)0xffffffffffffffa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x91,ASSERT_TYPE_ASSERT,"(dObjPhysicsState)","%s");
   }
-  GetSecureRootVec3(&(param_1->physicsState).rootTrans.rootTrans,&local_40,s_bones_aab_X,
+  GetSecureRootVec3(&(procBones->physicsState).rootTrans.rootTrans,&local_40,s_bones_aab_X,
                     s_bones_aab_Y,s_bones_aab_Z);
-  QuatTrans_Inverse(&(param_1->physicsState).rootQuat,&local_40,&local_30,&local_50);
+  QuatTrans_Inverse(&(procBones->physicsState).rootQuat,&local_40,&local_30,&local_50);
   QuatTransform(&local_30,&local_70,&local_60);
   auVar2._4_4_ = local_60.v[1];
   auVar2._0_4_ = local_60.v[0];
@@ -2144,7 +2153,7 @@ void __cdecl XAnimBonePhysics_GetModelSpaceGroundPlane(DObjProceduralBones *para
                                                       local_60.v[1] * local_50.v[1] +
                                                       local_60.v[2] * local_50.v[2] + local_64)),
                                 0x30);
-  *param_2 = vVar1;
+  *outModelGroundPlane = vVar1;
   return;
 }
 
@@ -2180,23 +2189,25 @@ void __cdecl XAnimBonePhysics_GetModelSpaceGroundPlane(DObjProceduralBones *para
 
 void __cdecl
 XAnimBonePhysics_Integrate
-          (XAnimProcNodeCalcParams *param_1,DObjProceduralBones *param_2,uint param_3,uint param_4,
-          float param_5)
+          (XAnimProcNodeCalcParams *params,DObjProceduralBones *procBones,uint firstPhysicsBoneIndex
+          ,uint endPhysicsBoneIndex,float timeStep)
 
 {
   uchar uVar1;
   short sVar2;
   XAnimPhysicsBone *pXVar3;
-  DObj *pDVar4;
-  vec4_t vVar5;
-  undefined1 auVar6 [16];
+  DObj *obj;
+  vec4_t vVar4;
+  undefined1 auVar5 [16];
+  dvar_t *pdVar6;
   dvar_t *pdVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  float4 *pfVar10;
-  XAnimPhysicsBone *pXVar11;
-  uint uVar12;
-  ulonglong uVar14;
+  bool bVar8;
+  float4 *pfVar9;
+  XAnimPhysicsBone *physicsBone;
+  uint uVar10;
+  ulonglong uVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
@@ -2237,40 +2248,38 @@ XAnimBonePhysics_Integrate
   undefined1 auVar52 [16];
   undefined1 auVar53 [16];
   undefined1 auVar54 [16];
-  undefined1 auVar55 [16];
-  undefined1 auVar56 [16];
-  __m128 _Var57;
-  undefined1 auVar58 [64];
-  float fVar59;
+  __m128 _Var55;
+  undefined1 auVar56 [64];
+  float fVar57;
+  float fVar61;
+  float fVar62;
+  undefined1 auVar58 [16];
   float fVar63;
+  undefined1 auVar59 [16];
+  undefined1 auVar60 [64];
   float fVar64;
-  undefined1 auVar60 [16];
-  float fVar65;
-  undefined1 auVar61 [16];
-  undefined1 auVar62 [64];
   float fVar66;
+  float fVar67;
   float fVar68;
-  float fVar69;
-  float fVar70;
-  undefined1 auVar67 [16];
-  undefined1 auVar71 [16];
+  undefined1 auVar65 [16];
+  undefined1 auVar69 [16];
+  undefined1 auVar70 [16];
+  undefined1 auVar71 [64];
+  float fVar73;
   undefined1 auVar72 [16];
-  undefined1 auVar73 [64];
-  float fVar75;
-  undefined1 auVar74 [16];
-  float fVar76;
+  float fVar74;
+  float fVar77;
   float fVar79;
   float fVar81;
-  float fVar83;
-  undefined1 auVar77 [64];
+  undefined1 auVar75 [64];
+  float fVar78;
   float fVar80;
-  float fVar82;
-  undefined1 auVar78 [64];
-  vec4_t_s_1 vVar84;
+  undefined1 auVar76 [64];
+  vec4_t_s_1 vVar82;
   undefined1 in_ZMM13 [64];
-  undefined1 auVar85 [64];
-  undefined1 auVar86 [64];
-  float fVar87;
+  undefined1 auVar83 [64];
+  undefined1 auVar84 [64];
+  float fVar85;
   undefined1 auStackY_2a8 [32];
   __m128 local_248;
   __m128 local_238;
@@ -2309,24 +2318,24 @@ XAnimBonePhysics_Integrate
   float4 local_108;
   ulonglong local_f8;
   undefined1 local_c8 [16];
-  ulonglong uVar13;
+  ulonglong uVar11;
   
-  pdVar7 = DCONST_DVARFLT_xanim_physicsExtVelocityScale;
+  pdVar6 = DCONST_DVARFLT_xanim_physicsExtVelocityScale;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  uVar13 = (ulonglong)param_3;
-  if (param_1 == (XAnimProcNodeCalcParams *)0x0) {
+  uVar11 = (ulonglong)firstPhysicsBoneIndex;
+  if (params == (XAnimProcNodeCalcParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x407,ASSERT_TYPE_ASSERT,"(params != 0)","%s");
   }
-  if (param_2 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x408,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  pXVar3 = param_2->physicsBones;
-  pDVar4 = param_1->obj;
-  if (param_2->numPhysicsBones < param_4) {
+  pXVar3 = procBones->physicsBones;
+  obj = params->obj;
+  if (procBones->numPhysicsBones < endPhysicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x40e,ASSERT_TYPE_ASSERT,
@@ -2334,383 +2343,385 @@ XAnimBonePhysics_Integrate
                        "endPhysicsBoneIndex not in [0, procBones->numPhysicsBones]\n\t%u not in [0, %u]"
                       );
   }
-  if (param_3 == 0) {
+  if (firstPhysicsBoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x40f,ASSERT_TYPE_ASSERT,
                        "( firstPhysicsBoneIndex ) >= ( XANIM_NUM_RESERVED_PHYSICS_BONES )",
                        "%s >= %s\n\t%i, %i");
   }
-  _local_1c8 = vshufps_avx(ZEXT416((uint)(param_5 * 0.5)),ZEXT416((uint)(param_5 * 0.5)),0);
-  auVar24 = vshufps_avx(ZEXT416((uint)param_5),ZEXT416((uint)param_5),0);
-  auVar86 = ZEXT1664(auVar24);
-  if (((((uint)(param_2->physicsState).inheritedAcceleration.v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_2->physicsState).inheritedAcceleration.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_2->physicsState).inheritedAcceleration.v[2] & 0x7f800000) == 0x7f800000)) {
+  _local_1c8 = vshufps_avx(ZEXT416((uint)(timeStep * 0.5)),ZEXT416((uint)(timeStep * 0.5)),0);
+  auVar22 = vshufps_avx(ZEXT416((uint)timeStep),ZEXT416((uint)timeStep),0);
+  auVar84 = ZEXT1664(auVar22);
+  if (((((uint)(procBones->physicsState).inheritedAcceleration.v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(procBones->physicsState).inheritedAcceleration.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(procBones->physicsState).inheritedAcceleration.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x414,ASSERT_TYPE_ASSERT,
                        "(IS_FINITE((procBones->physicsState.inheritedAcceleration)[0]) && IS_FINITE((procBones->physicsState.inheritedAcceleration)[1]) && IS_FINITE((procBones->physicsState.inheritedAcceleration)[2]))"
                        ,"%s");
   }
-  if (((((uint)(param_2->physicsState).inheritedAngularAcceleration.v[0] & 0x7f800000) == 0x7f800000
-       ) || (((uint)(param_2->physicsState).inheritedAngularAcceleration.v[1] & 0x7f800000) ==
-             0x7f800000)) ||
-     (((uint)(param_2->physicsState).inheritedAngularAcceleration.v[2] & 0x7f800000) == 0x7f800000))
-  {
+  if (((((uint)(procBones->physicsState).inheritedAngularAcceleration.v[0] & 0x7f800000) ==
+        0x7f800000) ||
+      (((uint)(procBones->physicsState).inheritedAngularAcceleration.v[1] & 0x7f800000) ==
+       0x7f800000)) ||
+     (((uint)(procBones->physicsState).inheritedAngularAcceleration.v[2] & 0x7f800000) == 0x7f800000
+     )) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x415,ASSERT_TYPE_ASSERT,
                        "(IS_FINITE((procBones->physicsState.inheritedAngularAcceleration)[0]) && IS_FINITE((procBones->physicsState.inheritedAngularAcceleration)[1]) && IS_FINITE((procBones->physicsState.inheritedAngularAcceleration)[2]))"
                        ,"%s");
   }
-  auVar71._4_8_ = local_198._4_8_;
-  auVar71._0_4_ = (param_2->physicsState).inheritedAcceleration.v[0];
-  auVar71._12_4_ = 0;
-  auVar24 = vinsertps_avx(auVar71,ZEXT416((uint)(param_2->physicsState).inheritedAcceleration.v[1]),
+  auVar69._4_8_ = local_198._4_8_;
+  auVar69._0_4_ = (procBones->physicsState).inheritedAcceleration.v[0];
+  auVar69._12_4_ = 0;
+  auVar22 = vinsertps_avx(auVar69,ZEXT416((uint)(procBones->physicsState).inheritedAcceleration.v[1]
+                                         ),0x10);
+  auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)(procBones->physicsState).inheritedAcceleration.v[2]
+                                         ),0x20);
+  auVar71 = ZEXT1664(auVar22);
+  auVar58._4_8_ = auVar22._4_8_;
+  auVar58._0_4_ = (procBones->physicsState).inheritedAngularAcceleration.v[0];
+  auVar58._12_4_ = 0;
+  auVar22 = vinsertps_avx(auVar58,ZEXT416((uint)(procBones->physicsState).
+                                                inheritedAngularAcceleration.v[1]),0x10);
+  auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)(procBones->physicsState).
+                                                inheritedAngularAcceleration.v[2]),0x20);
+  auVar60 = ZEXT1664(auVar22);
+  auVar22._4_8_ = auVar22._4_8_;
+  auVar22._0_4_ = (procBones->physicsState).inheritedVelocity.v[0];
+  auVar22._12_4_ = 0;
+  auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)(procBones->physicsState).inheritedVelocity.v[1]),
                           0x10);
-  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(param_2->physicsState).inheritedAcceleration.v[2]),
-                          0x20);
-  auVar73 = ZEXT1664(auVar24);
-  auVar60._4_8_ = auVar24._4_8_;
-  auVar60._0_4_ = (param_2->physicsState).inheritedAngularAcceleration.v[0];
-  auVar60._12_4_ = 0;
-  auVar24 = vinsertps_avx(auVar60,ZEXT416((uint)(param_2->physicsState).inheritedAngularAcceleration
-                                                .v[1]),0x10);
-  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(param_2->physicsState).inheritedAngularAcceleration
-                                                .v[2]),0x20);
-  auVar62 = ZEXT1664(auVar24);
-  auVar24._4_8_ = auVar24._4_8_;
-  auVar24._0_4_ = (param_2->physicsState).inheritedVelocity.v[0];
-  auVar24._12_4_ = 0;
-  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(param_2->physicsState).inheritedVelocity.v[1]),0x10
-                         );
-  local_198 = vinsertps_avx(auVar24,ZEXT416((uint)(param_2->physicsState).inheritedVelocity.v[2]),
+  local_198 = vinsertps_avx(auVar22,ZEXT416((uint)(procBones->physicsState).inheritedVelocity.v[2]),
                             0x20);
-  auVar58 = ZEXT1664(local_198);
+  auVar56 = ZEXT1664(local_198);
   if (DCONST_DVARFLT_xanim_physicsExtVelocityScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsExtVelocityScale);
-  pdVar8 = DCONST_DVARFLT_xanim_physicsExtAngularAccelScale;
-  fVar70 = (pdVar7->current).value;
-  auVar58 = ZEXT1664(CONCAT412(fVar70 * auVar58._12_4_,
-                               CONCAT48(fVar70 * auVar58._8_4_,
-                                        CONCAT44(fVar70 * auVar58._4_4_,fVar70 * auVar58._0_4_))));
+  pdVar7 = DCONST_DVARFLT_xanim_physicsExtAngularAccelScale;
+  fVar68 = (pdVar6->current).value;
+  auVar56 = ZEXT1664(CONCAT412(fVar68 * auVar56._12_4_,
+                               CONCAT48(fVar68 * auVar56._8_4_,
+                                        CONCAT44(fVar68 * auVar56._4_4_,fVar68 * auVar56._0_4_))));
   if (DCONST_DVARFLT_xanim_physicsExtAngularAccelScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsExtAngularAccelScale);
-  pdVar7 = DCONST_DVARFLT_xanim_physicsIdleVelocityScale;
-  fVar70 = (pdVar8->current).value;
-  auVar77 = ZEXT1664(CONCAT412(fVar70 * auVar62._12_4_,
-                               CONCAT48(fVar70 * auVar62._8_4_,
-                                        CONCAT44(fVar70 * auVar62._4_4_,fVar70 * auVar62._0_4_))));
-  auVar55._4_8_ = local_198._4_8_;
-  auVar55._0_4_ = (param_2->physicsState).prevAngularVelocity.v[0];
-  auVar55._12_4_ = 0;
-  auVar24 = vinsertps_avx(auVar55,ZEXT416((uint)(param_2->physicsState).prevAngularVelocity.v[1]),
+  pdVar6 = DCONST_DVARFLT_xanim_physicsIdleVelocityScale;
+  fVar68 = (pdVar7->current).value;
+  auVar75 = ZEXT1664(CONCAT412(fVar68 * auVar60._12_4_,
+                               CONCAT48(fVar68 * auVar60._8_4_,
+                                        CONCAT44(fVar68 * auVar60._4_4_,fVar68 * auVar60._0_4_))));
+  auVar53._4_8_ = local_198._4_8_;
+  auVar53._0_4_ = (procBones->physicsState).prevAngularVelocity.v[0];
+  auVar53._12_4_ = 0;
+  auVar22 = vinsertps_avx(auVar53,ZEXT416((uint)(procBones->physicsState).prevAngularVelocity.v[1]),
                           0x10);
-  local_198 = vinsertps_avx(auVar24,ZEXT416((uint)(param_2->physicsState).prevAngularVelocity.v[2]),
-                            0x20);
-  auVar62 = ZEXT1664(local_198);
+  local_198 = vinsertps_avx(auVar22,ZEXT416((uint)(procBones->physicsState).prevAngularVelocity.v[2]
+                                           ),0x20);
+  auVar60 = ZEXT1664(local_198);
   if (DCONST_DVARFLT_xanim_physicsIdleVelocityScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsIdleVelocityScale);
-  auVar24 = ZEXT416((uint)((param_2->physicsState).idleVelocityWeight * (pdVar7->current).value));
-  auVar24 = vshufps_avx(auVar24,auVar24,0);
-  auVar62 = ZEXT1664(CONCAT412(auVar24._12_4_ * auVar62._12_4_,
-                               CONCAT48(auVar24._8_4_ * auVar62._8_4_,
-                                        CONCAT44(auVar24._4_4_ * auVar62._4_4_,
-                                                 auVar24._0_4_ * auVar62._0_4_))));
-  if (-1 < *(int *)&(pDVar4->skel).partBits.anim) {
+  auVar22 = ZEXT416((uint)((procBones->physicsState).idleVelocityWeight * (pdVar6->current).value));
+  auVar22 = vshufps_avx(auVar22,auVar22,0);
+  auVar60 = ZEXT1664(CONCAT412(auVar22._12_4_ * auVar60._12_4_,
+                               CONCAT48(auVar22._8_4_ * auVar60._8_4_,
+                                        CONCAT44(auVar22._4_4_ * auVar60._4_4_,
+                                                 auVar22._0_4_ * auVar60._0_4_))));
+  if (-1 < *(int *)&(obj->skel).partBits.anim) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x421,ASSERT_TYPE_ASSERT,"(dobj->skel.partBits.anim.testBit( 0 ))","%s");
   }
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,pDVar4,param_1->destBuffer,0,(float4 *)&local_138,&local_118);
-  pdVar7 = DVARFLT_xanim_physicsGravity;
+            (params->animCalcInfo,obj,params->destBuffer,0,(float4 *)&local_138,&local_118);
+  pdVar6 = DVARFLT_xanim_physicsGravity;
   local_228._0_4_ = local_138.m128_f32[0] * -1.0;
   local_228._4_4_ = local_138.m128_f32[1] * -1.0;
   local_228._8_4_ = local_138.m128_f32[2] * -1.0;
   local_228._12_4_ = local_138.m128_f32[3] * 1.0;
-  auVar24 = vshufps_avx((undefined1  [16])local_228,(undefined1  [16])local_228,0xd2);
-  auVar60 = vshufps_avx((undefined1  [16])local_228,(undefined1  [16])local_228,0xc9);
-  auVar71 = vshufps_avx((undefined1  [16])local_228,(undefined1  [16])local_228,0xff);
-  auVar26 = auVar73._0_16_;
-  auVar55 = vshufps_avx(auVar26,auVar26,0xd2);
-  fVar70 = auVar60._0_4_;
-  auVar36._0_4_ = auVar55._0_4_ * fVar70;
-  fVar68 = auVar60._4_4_;
-  auVar36._4_4_ = auVar55._4_4_ * fVar68;
-  fVar87 = auVar60._8_4_;
-  auVar36._8_4_ = auVar55._8_4_ * fVar87;
-  fVar80 = auVar60._12_4_;
-  auVar36._12_4_ = auVar55._12_4_ * fVar80;
-  auVar60 = vshufps_avx(auVar26,auVar26,0xc9);
-  fVar66 = auVar24._0_4_;
-  auVar26._0_4_ = auVar60._0_4_ * fVar66;
-  fVar69 = auVar24._4_4_;
-  auVar26._4_4_ = auVar60._4_4_ * fVar69;
-  fVar75 = auVar24._8_4_;
-  auVar26._8_4_ = auVar60._8_4_ * fVar75;
-  fVar82 = auVar24._12_4_;
-  auVar26._12_4_ = auVar60._12_4_ * fVar82;
-  auVar24 = vsubps_avx(auVar36,auVar26);
-  auVar48._0_4_ = auVar24._0_4_ + auVar24._0_4_;
-  auVar48._4_4_ = auVar24._4_4_ + auVar24._4_4_;
-  auVar48._8_4_ = auVar24._8_4_ + auVar24._8_4_;
-  auVar48._12_4_ = auVar24._12_4_ + auVar24._12_4_;
-  fVar59 = auVar71._0_4_;
-  fVar63 = auVar71._4_4_;
-  fVar64 = auVar71._8_4_;
-  fVar65 = auVar71._12_4_;
-  auVar24 = vshufps_avx(auVar48,auVar48,0xc9);
-  auVar27._0_4_ = auVar24._0_4_ * fVar66;
-  auVar27._4_4_ = auVar24._4_4_ * fVar69;
-  auVar27._8_4_ = auVar24._8_4_ * fVar75;
-  auVar27._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vshufps_avx(auVar48,auVar48,0xd2);
-  auVar37._0_4_ = auVar24._0_4_ * fVar70;
-  auVar37._4_4_ = auVar24._4_4_ * fVar68;
-  auVar37._8_4_ = auVar24._8_4_ * fVar87;
-  auVar37._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vsubps_avx(auVar37,auVar27);
-  local_1f8 = auVar24._0_4_ + fVar59 * auVar48._0_4_ + auVar73._0_4_;
-  fStack_1f4 = auVar24._4_4_ + fVar63 * auVar48._4_4_ + auVar73._4_4_;
-  fStack_1f0 = auVar24._8_4_ + fVar64 * auVar48._8_4_ + auVar73._8_4_;
-  fStack_1ec = auVar24._12_4_ + fVar65 * auVar48._12_4_ + auVar73._12_4_;
-  auVar60 = auVar77._0_16_;
-  auVar24 = vshufps_avx(auVar60,auVar60,0xd2);
-  auVar38._0_4_ = auVar24._0_4_ * fVar70;
-  auVar38._4_4_ = auVar24._4_4_ * fVar68;
-  auVar38._8_4_ = auVar24._8_4_ * fVar87;
-  auVar38._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vshufps_avx(auVar60,auVar60,0xc9);
-  auVar28._0_4_ = auVar24._0_4_ * fVar66;
-  auVar28._4_4_ = auVar24._4_4_ * fVar69;
-  auVar28._8_4_ = auVar24._8_4_ * fVar75;
-  auVar28._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vsubps_avx(auVar38,auVar28);
-  auVar49._0_4_ = auVar24._0_4_ + auVar24._0_4_;
-  auVar49._4_4_ = auVar24._4_4_ + auVar24._4_4_;
-  auVar49._8_4_ = auVar24._8_4_ + auVar24._8_4_;
-  auVar49._12_4_ = auVar24._12_4_ + auVar24._12_4_;
-  auVar24 = vshufps_avx(auVar49,auVar49,0xc9);
-  auVar29._0_4_ = auVar24._0_4_ * fVar66;
-  auVar29._4_4_ = auVar24._4_4_ * fVar69;
-  auVar29._8_4_ = auVar24._8_4_ * fVar75;
-  auVar29._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vshufps_avx(auVar49,auVar49,0xd2);
-  auVar39._0_4_ = auVar24._0_4_ * fVar70;
-  auVar39._4_4_ = auVar24._4_4_ * fVar68;
-  auVar39._8_4_ = auVar24._8_4_ * fVar87;
-  auVar39._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vsubps_avx(auVar39,auVar29);
-  fVar76 = auVar24._0_4_ + fVar59 * auVar49._0_4_ + auVar77._0_4_;
-  fVar79 = auVar24._4_4_ + fVar63 * auVar49._4_4_ + auVar77._4_4_;
-  fVar81 = auVar24._8_4_ + fVar64 * auVar49._8_4_ + auVar77._8_4_;
-  fVar83 = auVar24._12_4_ + fVar65 * auVar49._12_4_ + auVar77._12_4_;
-  auVar60 = auVar62._0_16_;
-  auVar24 = vshufps_avx(auVar60,auVar60,0xc9);
-  auVar30._0_4_ = auVar24._0_4_ * fVar66;
-  auVar30._4_4_ = auVar24._4_4_ * fVar69;
-  auVar30._8_4_ = auVar24._8_4_ * fVar75;
-  auVar30._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vshufps_avx(auVar60,auVar60,0xd2);
-  auVar40._0_4_ = auVar24._0_4_ * fVar70;
-  auVar40._4_4_ = auVar24._4_4_ * fVar68;
-  auVar40._8_4_ = auVar24._8_4_ * fVar87;
-  auVar40._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vsubps_avx(auVar40,auVar30);
-  auVar50._0_4_ = auVar24._0_4_ + auVar24._0_4_;
-  auVar50._4_4_ = auVar24._4_4_ + auVar24._4_4_;
-  auVar50._8_4_ = auVar24._8_4_ + auVar24._8_4_;
-  auVar50._12_4_ = auVar24._12_4_ + auVar24._12_4_;
-  auVar24 = vshufps_avx(auVar50,auVar50,0xc9);
-  auVar31._0_4_ = auVar24._0_4_ * fVar66;
-  auVar31._4_4_ = auVar24._4_4_ * fVar69;
-  auVar31._8_4_ = auVar24._8_4_ * fVar75;
-  auVar31._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vshufps_avx(auVar50,auVar50,0xd2);
-  auVar41._0_4_ = auVar24._0_4_ * fVar70;
-  auVar41._4_4_ = auVar24._4_4_ * fVar68;
-  auVar41._8_4_ = auVar24._8_4_ * fVar87;
-  auVar41._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vsubps_avx(auVar41,auVar31);
-  local_1d8 = auVar24._0_4_ + fVar59 * auVar50._0_4_ + auVar62._0_4_;
-  fStack_1d4 = auVar24._4_4_ + fVar63 * auVar50._4_4_ + auVar62._4_4_;
-  fStack_1d0 = auVar24._8_4_ + fVar64 * auVar50._8_4_ + auVar62._8_4_;
-  fStack_1cc = auVar24._12_4_ + fVar65 * auVar50._12_4_ + auVar62._12_4_;
-  auVar60 = auVar58._0_16_;
-  auVar24 = vshufps_avx(auVar60,auVar60,0xc9);
-  auVar32._0_4_ = auVar24._0_4_ * fVar66;
-  auVar32._4_4_ = auVar24._4_4_ * fVar69;
-  auVar32._8_4_ = auVar24._8_4_ * fVar75;
-  auVar32._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vshufps_avx(auVar60,auVar60,0xd2);
-  auVar42._0_4_ = auVar24._0_4_ * fVar70;
-  auVar42._4_4_ = auVar24._4_4_ * fVar68;
-  auVar42._8_4_ = auVar24._8_4_ * fVar87;
-  auVar42._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vsubps_avx(auVar42,auVar32);
-  auVar51._0_4_ = auVar24._0_4_ + auVar24._0_4_;
-  auVar51._4_4_ = auVar24._4_4_ + auVar24._4_4_;
-  auVar51._8_4_ = auVar24._8_4_ + auVar24._8_4_;
-  auVar51._12_4_ = auVar24._12_4_ + auVar24._12_4_;
-  auVar24 = vshufps_avx(auVar51,auVar51,0xc9);
-  auVar33._0_4_ = auVar24._0_4_ * fVar66;
-  auVar33._4_4_ = auVar24._4_4_ * fVar69;
-  auVar33._8_4_ = auVar24._8_4_ * fVar75;
-  auVar33._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vshufps_avx(auVar51,auVar51,0xd2);
-  auVar43._0_4_ = auVar24._0_4_ * fVar70;
-  auVar43._4_4_ = auVar24._4_4_ * fVar68;
-  auVar43._8_4_ = auVar24._8_4_ * fVar87;
-  auVar43._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vsubps_avx(auVar43,auVar33);
-  local_1e8._0_4_ = auVar24._0_4_ + fVar59 * auVar51._0_4_ + auVar58._0_4_;
-  local_1e8._4_4_ = auVar24._4_4_ + fVar63 * auVar51._4_4_ + auVar58._4_4_;
-  local_1e8._8_4_ = auVar24._8_4_ + fVar64 * auVar51._8_4_ + auVar58._8_4_;
-  local_1e8._12_4_ = auVar24._12_4_ + fVar65 * auVar51._12_4_ + auVar58._12_4_;
-  auVar62 = ZEXT1664(local_1e8);
-  auVar24 = vshufps_avx(___xmm_00000000bf8000000000000000000000,
+  auVar22 = vshufps_avx((undefined1  [16])local_228,(undefined1  [16])local_228,0xd2);
+  auVar58 = vshufps_avx((undefined1  [16])local_228,(undefined1  [16])local_228,0xc9);
+  auVar69 = vshufps_avx((undefined1  [16])local_228,(undefined1  [16])local_228,0xff);
+  auVar24 = auVar71._0_16_;
+  auVar53 = vshufps_avx(auVar24,auVar24,0xd2);
+  fVar68 = auVar58._0_4_;
+  auVar34._0_4_ = auVar53._0_4_ * fVar68;
+  fVar66 = auVar58._4_4_;
+  auVar34._4_4_ = auVar53._4_4_ * fVar66;
+  fVar85 = auVar58._8_4_;
+  auVar34._8_4_ = auVar53._8_4_ * fVar85;
+  fVar78 = auVar58._12_4_;
+  auVar34._12_4_ = auVar53._12_4_ * fVar78;
+  auVar58 = vshufps_avx(auVar24,auVar24,0xc9);
+  fVar64 = auVar22._0_4_;
+  auVar24._0_4_ = auVar58._0_4_ * fVar64;
+  fVar67 = auVar22._4_4_;
+  auVar24._4_4_ = auVar58._4_4_ * fVar67;
+  fVar73 = auVar22._8_4_;
+  auVar24._8_4_ = auVar58._8_4_ * fVar73;
+  fVar80 = auVar22._12_4_;
+  auVar24._12_4_ = auVar58._12_4_ * fVar80;
+  auVar22 = vsubps_avx(auVar34,auVar24);
+  auVar46._0_4_ = auVar22._0_4_ + auVar22._0_4_;
+  auVar46._4_4_ = auVar22._4_4_ + auVar22._4_4_;
+  auVar46._8_4_ = auVar22._8_4_ + auVar22._8_4_;
+  auVar46._12_4_ = auVar22._12_4_ + auVar22._12_4_;
+  fVar57 = auVar69._0_4_;
+  fVar61 = auVar69._4_4_;
+  fVar62 = auVar69._8_4_;
+  fVar63 = auVar69._12_4_;
+  auVar22 = vshufps_avx(auVar46,auVar46,0xc9);
+  auVar25._0_4_ = auVar22._0_4_ * fVar64;
+  auVar25._4_4_ = auVar22._4_4_ * fVar67;
+  auVar25._8_4_ = auVar22._8_4_ * fVar73;
+  auVar25._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vshufps_avx(auVar46,auVar46,0xd2);
+  auVar35._0_4_ = auVar22._0_4_ * fVar68;
+  auVar35._4_4_ = auVar22._4_4_ * fVar66;
+  auVar35._8_4_ = auVar22._8_4_ * fVar85;
+  auVar35._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vsubps_avx(auVar35,auVar25);
+  local_1f8 = auVar22._0_4_ + fVar57 * auVar46._0_4_ + auVar71._0_4_;
+  fStack_1f4 = auVar22._4_4_ + fVar61 * auVar46._4_4_ + auVar71._4_4_;
+  fStack_1f0 = auVar22._8_4_ + fVar62 * auVar46._8_4_ + auVar71._8_4_;
+  fStack_1ec = auVar22._12_4_ + fVar63 * auVar46._12_4_ + auVar71._12_4_;
+  auVar58 = auVar75._0_16_;
+  auVar22 = vshufps_avx(auVar58,auVar58,0xd2);
+  auVar36._0_4_ = auVar22._0_4_ * fVar68;
+  auVar36._4_4_ = auVar22._4_4_ * fVar66;
+  auVar36._8_4_ = auVar22._8_4_ * fVar85;
+  auVar36._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vshufps_avx(auVar58,auVar58,0xc9);
+  auVar26._0_4_ = auVar22._0_4_ * fVar64;
+  auVar26._4_4_ = auVar22._4_4_ * fVar67;
+  auVar26._8_4_ = auVar22._8_4_ * fVar73;
+  auVar26._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vsubps_avx(auVar36,auVar26);
+  auVar47._0_4_ = auVar22._0_4_ + auVar22._0_4_;
+  auVar47._4_4_ = auVar22._4_4_ + auVar22._4_4_;
+  auVar47._8_4_ = auVar22._8_4_ + auVar22._8_4_;
+  auVar47._12_4_ = auVar22._12_4_ + auVar22._12_4_;
+  auVar22 = vshufps_avx(auVar47,auVar47,0xc9);
+  auVar27._0_4_ = auVar22._0_4_ * fVar64;
+  auVar27._4_4_ = auVar22._4_4_ * fVar67;
+  auVar27._8_4_ = auVar22._8_4_ * fVar73;
+  auVar27._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vshufps_avx(auVar47,auVar47,0xd2);
+  auVar37._0_4_ = auVar22._0_4_ * fVar68;
+  auVar37._4_4_ = auVar22._4_4_ * fVar66;
+  auVar37._8_4_ = auVar22._8_4_ * fVar85;
+  auVar37._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vsubps_avx(auVar37,auVar27);
+  fVar74 = auVar22._0_4_ + fVar57 * auVar47._0_4_ + auVar75._0_4_;
+  fVar77 = auVar22._4_4_ + fVar61 * auVar47._4_4_ + auVar75._4_4_;
+  fVar79 = auVar22._8_4_ + fVar62 * auVar47._8_4_ + auVar75._8_4_;
+  fVar81 = auVar22._12_4_ + fVar63 * auVar47._12_4_ + auVar75._12_4_;
+  auVar58 = auVar60._0_16_;
+  auVar22 = vshufps_avx(auVar58,auVar58,0xc9);
+  auVar28._0_4_ = auVar22._0_4_ * fVar64;
+  auVar28._4_4_ = auVar22._4_4_ * fVar67;
+  auVar28._8_4_ = auVar22._8_4_ * fVar73;
+  auVar28._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vshufps_avx(auVar58,auVar58,0xd2);
+  auVar38._0_4_ = auVar22._0_4_ * fVar68;
+  auVar38._4_4_ = auVar22._4_4_ * fVar66;
+  auVar38._8_4_ = auVar22._8_4_ * fVar85;
+  auVar38._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vsubps_avx(auVar38,auVar28);
+  auVar48._0_4_ = auVar22._0_4_ + auVar22._0_4_;
+  auVar48._4_4_ = auVar22._4_4_ + auVar22._4_4_;
+  auVar48._8_4_ = auVar22._8_4_ + auVar22._8_4_;
+  auVar48._12_4_ = auVar22._12_4_ + auVar22._12_4_;
+  auVar22 = vshufps_avx(auVar48,auVar48,0xc9);
+  auVar29._0_4_ = auVar22._0_4_ * fVar64;
+  auVar29._4_4_ = auVar22._4_4_ * fVar67;
+  auVar29._8_4_ = auVar22._8_4_ * fVar73;
+  auVar29._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vshufps_avx(auVar48,auVar48,0xd2);
+  auVar39._0_4_ = auVar22._0_4_ * fVar68;
+  auVar39._4_4_ = auVar22._4_4_ * fVar66;
+  auVar39._8_4_ = auVar22._8_4_ * fVar85;
+  auVar39._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vsubps_avx(auVar39,auVar29);
+  local_1d8 = auVar22._0_4_ + fVar57 * auVar48._0_4_ + auVar60._0_4_;
+  fStack_1d4 = auVar22._4_4_ + fVar61 * auVar48._4_4_ + auVar60._4_4_;
+  fStack_1d0 = auVar22._8_4_ + fVar62 * auVar48._8_4_ + auVar60._8_4_;
+  fStack_1cc = auVar22._12_4_ + fVar63 * auVar48._12_4_ + auVar60._12_4_;
+  auVar58 = auVar56._0_16_;
+  auVar22 = vshufps_avx(auVar58,auVar58,0xc9);
+  auVar30._0_4_ = auVar22._0_4_ * fVar64;
+  auVar30._4_4_ = auVar22._4_4_ * fVar67;
+  auVar30._8_4_ = auVar22._8_4_ * fVar73;
+  auVar30._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vshufps_avx(auVar58,auVar58,0xd2);
+  auVar40._0_4_ = auVar22._0_4_ * fVar68;
+  auVar40._4_4_ = auVar22._4_4_ * fVar66;
+  auVar40._8_4_ = auVar22._8_4_ * fVar85;
+  auVar40._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vsubps_avx(auVar40,auVar30);
+  auVar49._0_4_ = auVar22._0_4_ + auVar22._0_4_;
+  auVar49._4_4_ = auVar22._4_4_ + auVar22._4_4_;
+  auVar49._8_4_ = auVar22._8_4_ + auVar22._8_4_;
+  auVar49._12_4_ = auVar22._12_4_ + auVar22._12_4_;
+  auVar22 = vshufps_avx(auVar49,auVar49,0xc9);
+  auVar31._0_4_ = auVar22._0_4_ * fVar64;
+  auVar31._4_4_ = auVar22._4_4_ * fVar67;
+  auVar31._8_4_ = auVar22._8_4_ * fVar73;
+  auVar31._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vshufps_avx(auVar49,auVar49,0xd2);
+  auVar41._0_4_ = auVar22._0_4_ * fVar68;
+  auVar41._4_4_ = auVar22._4_4_ * fVar66;
+  auVar41._8_4_ = auVar22._8_4_ * fVar85;
+  auVar41._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vsubps_avx(auVar41,auVar31);
+  local_1e8._0_4_ = auVar22._0_4_ + fVar57 * auVar49._0_4_ + auVar56._0_4_;
+  local_1e8._4_4_ = auVar22._4_4_ + fVar61 * auVar49._4_4_ + auVar56._4_4_;
+  local_1e8._8_4_ = auVar22._8_4_ + fVar62 * auVar49._8_4_ + auVar56._8_4_;
+  local_1e8._12_4_ = auVar22._12_4_ + fVar63 * auVar49._12_4_ + auVar56._12_4_;
+  auVar60 = ZEXT1664(local_1e8);
+  auVar22 = vshufps_avx(___xmm_00000000bf8000000000000000000000,
                         ___xmm_00000000bf8000000000000000000000,0xd2);
-  auVar60 = vshufps_avx(___xmm_00000000bf8000000000000000000000,
+  auVar58 = vshufps_avx(___xmm_00000000bf8000000000000000000000,
                         ___xmm_00000000bf8000000000000000000000,0xc9);
-  auVar44._0_4_ = auVar24._0_4_ * fVar70;
-  auVar44._4_4_ = auVar24._4_4_ * fVar68;
-  auVar44._8_4_ = auVar24._8_4_ * fVar87;
-  auVar44._12_4_ = auVar24._12_4_ * fVar80;
-  auVar34._0_4_ = auVar60._0_4_ * fVar66;
-  auVar34._4_4_ = auVar60._4_4_ * fVar69;
-  auVar34._8_4_ = auVar60._8_4_ * fVar75;
-  auVar34._12_4_ = auVar60._12_4_ * fVar82;
-  auVar24 = vsubps_avx(auVar44,auVar34);
-  auVar52._0_4_ = auVar24._0_4_ + auVar24._0_4_;
-  auVar52._4_4_ = auVar24._4_4_ + auVar24._4_4_;
-  auVar52._8_4_ = auVar24._8_4_ + auVar24._8_4_;
-  auVar52._12_4_ = auVar24._12_4_ + auVar24._12_4_;
-  auVar24 = vshufps_avx(auVar52,auVar52,0xd2);
-  auVar45._0_4_ = auVar24._0_4_ * fVar70;
-  auVar45._4_4_ = auVar24._4_4_ * fVar68;
-  auVar45._8_4_ = auVar24._8_4_ * fVar87;
-  auVar45._12_4_ = auVar24._12_4_ * fVar80;
-  auVar24 = vshufps_avx(auVar52,auVar52,0xc9);
-  auVar35._0_4_ = auVar24._0_4_ * fVar66;
-  auVar35._4_4_ = auVar24._4_4_ * fVar69;
-  auVar35._8_4_ = auVar24._8_4_ * fVar75;
-  auVar35._12_4_ = auVar24._12_4_ * fVar82;
-  auVar24 = vsubps_avx(auVar45,auVar35);
-  auVar58 = ZEXT1664(CONCAT412(auVar24._12_4_ +
-                               fVar65 * auVar52._12_4_ +
+  auVar42._0_4_ = auVar22._0_4_ * fVar68;
+  auVar42._4_4_ = auVar22._4_4_ * fVar66;
+  auVar42._8_4_ = auVar22._8_4_ * fVar85;
+  auVar42._12_4_ = auVar22._12_4_ * fVar78;
+  auVar32._0_4_ = auVar58._0_4_ * fVar64;
+  auVar32._4_4_ = auVar58._4_4_ * fVar67;
+  auVar32._8_4_ = auVar58._8_4_ * fVar73;
+  auVar32._12_4_ = auVar58._12_4_ * fVar80;
+  auVar22 = vsubps_avx(auVar42,auVar32);
+  auVar50._0_4_ = auVar22._0_4_ + auVar22._0_4_;
+  auVar50._4_4_ = auVar22._4_4_ + auVar22._4_4_;
+  auVar50._8_4_ = auVar22._8_4_ + auVar22._8_4_;
+  auVar50._12_4_ = auVar22._12_4_ + auVar22._12_4_;
+  auVar22 = vshufps_avx(auVar50,auVar50,0xd2);
+  auVar43._0_4_ = auVar22._0_4_ * fVar68;
+  auVar43._4_4_ = auVar22._4_4_ * fVar66;
+  auVar43._8_4_ = auVar22._8_4_ * fVar85;
+  auVar43._12_4_ = auVar22._12_4_ * fVar78;
+  auVar22 = vshufps_avx(auVar50,auVar50,0xc9);
+  auVar33._0_4_ = auVar22._0_4_ * fVar64;
+  auVar33._4_4_ = auVar22._4_4_ * fVar67;
+  auVar33._8_4_ = auVar22._8_4_ * fVar73;
+  auVar33._12_4_ = auVar22._12_4_ * fVar80;
+  auVar22 = vsubps_avx(auVar43,auVar33);
+  auVar56 = ZEXT1664(CONCAT412(auVar22._12_4_ +
+                               fVar63 * auVar50._12_4_ +
                                __xmm_00000000bf8000000000000000000000._12_4_,
-                               CONCAT48(auVar24._8_4_ +
-                                        fVar64 * auVar52._8_4_ +
+                               CONCAT48(auVar22._8_4_ +
+                                        fVar62 * auVar50._8_4_ +
                                         __xmm_00000000bf8000000000000000000000._8_4_,
-                                        CONCAT44(auVar24._4_4_ +
-                                                 fVar63 * auVar52._4_4_ +
+                                        CONCAT44(auVar22._4_4_ +
+                                                 fVar61 * auVar50._4_4_ +
                                                  __xmm_00000000bf8000000000000000000000._4_4_,
-                                                 auVar24._0_4_ +
-                                                 fVar59 * auVar52._0_4_ +
+                                                 auVar22._0_4_ +
+                                                 fVar57 * auVar50._0_4_ +
                                                  (float)__xmm_00000000bf8000000000000000000000))));
-  local_208 = fVar76;
-  fStack_204 = fVar79;
-  fStack_200 = fVar81;
-  fStack_1fc = fVar83;
+  local_208 = fVar74;
+  fStack_204 = fVar77;
+  fStack_200 = fVar79;
+  fStack_1fc = fVar81;
   if (DVARFLT_xanim_physicsGravity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_xanim_physicsGravity);
-  fVar70 = (pdVar7->current).value;
-  fVar66 = fVar70 * auVar58._0_4_;
-  fVar68 = fVar70 * auVar58._4_4_;
-  fVar69 = fVar70 * auVar58._8_4_;
-  fVar70 = fVar70 * auVar58._12_4_;
-  if (param_3 < param_4) {
+  fVar68 = (pdVar6->current).value;
+  fVar64 = fVar68 * auVar56._0_4_;
+  fVar66 = fVar68 * auVar56._4_4_;
+  fVar67 = fVar68 * auVar56._8_4_;
+  fVar68 = fVar68 * auVar56._12_4_;
+  if (firstPhysicsBoneIndex < endPhysicsBoneIndex) {
     local_c8 = in_ZMM13._0_16_;
-    fVar87 = 0.0;
-    uVar14 = uVar13;
-    local_218 = fVar66;
-    fStack_214 = fVar68;
-    fStack_210 = fVar69;
-    fStack_20c = fVar70;
+    fVar85 = 0.0;
+    uVar12 = uVar11;
+    local_218 = fVar64;
+    fStack_214 = fVar66;
+    fStack_210 = fVar67;
+    fStack_20c = fVar68;
     do {
-      pXVar11 = pXVar3 + uVar14;
-      sVar2 = (short)pXVar11->_padding_;
+      physicsBone = pXVar3 + uVar12;
+      sVar2 = (short)physicsBone->_padding_;
       if (sVar2 != 0xff) {
         if (sVar2 == 0xfe) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x444,ASSERT_TYPE_ASSERT,"(physicsBone->boneIndex != 254)","%s");
         }
-        auVar85 = ZEXT1664((undefined1  [16])(pXVar11->state).rotationQuat);
-        auVar72._4_8_ = local_178._4_8_;
-        auVar72._0_4_ = (pXVar11->state).position.v[0];
-        auVar72._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar72,ZEXT416((uint)(pXVar11->state).position.v[1]),0x10);
-        local_178 = vinsertps_avx(auVar24,ZEXT416((uint)(pXVar11->state).position.v[2]),0x20);
-        auVar77 = ZEXT1664(local_178);
-        auVar61._4_8_ = local_168._4_8_;
-        auVar61._0_4_ = (pXVar11->state).velocity.v[0];
-        auVar61._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar61,ZEXT416((uint)(pXVar11->state).velocity.v[1]),0x10);
-        local_168 = vinsertps_avx(auVar24,ZEXT416((uint)(pXVar11->state).velocity.v[2]),0x20);
-        auVar73 = ZEXT1664(local_168);
-        auVar56._4_8_ = local_158._4_8_;
-        auVar56._0_4_ = (pXVar11->state).angularVelocity.v[0];
-        auVar56._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar56,ZEXT416((uint)(pXVar11->state).angularVelocity.v[1]),0x10);
-        local_158 = vinsertps_avx(auVar24,ZEXT416((uint)(pXVar11->state).angularVelocity.v[2]),0x20)
-        ;
-        auVar58 = ZEXT1664(local_158);
-        auVar24 = vshufps_avx(local_158,local_158,0xff);
-        if (auVar24._0_4_ != fVar87) {
+        auVar83 = ZEXT1664((undefined1  [16])(physicsBone->state).rotationQuat);
+        auVar70._4_8_ = local_178._4_8_;
+        auVar70._0_4_ = (physicsBone->state).position.v[0];
+        auVar70._12_4_ = 0;
+        auVar22 = vinsertps_avx(auVar70,ZEXT416((uint)(physicsBone->state).position.v[1]),0x10);
+        local_178 = vinsertps_avx(auVar22,ZEXT416((uint)(physicsBone->state).position.v[2]),0x20);
+        auVar75 = ZEXT1664(local_178);
+        auVar59._4_8_ = local_168._4_8_;
+        auVar59._0_4_ = (physicsBone->state).velocity.v[0];
+        auVar59._12_4_ = 0;
+        auVar22 = vinsertps_avx(auVar59,ZEXT416((uint)(physicsBone->state).velocity.v[1]),0x10);
+        local_168 = vinsertps_avx(auVar22,ZEXT416((uint)(physicsBone->state).velocity.v[2]),0x20);
+        auVar71 = ZEXT1664(local_168);
+        auVar54._4_8_ = local_158._4_8_;
+        auVar54._0_4_ = (physicsBone->state).angularVelocity.v[0];
+        auVar54._12_4_ = 0;
+        auVar22 = vinsertps_avx(auVar54,ZEXT416((uint)(physicsBone->state).angularVelocity.v[1]),
+                                0x10);
+        local_158 = vinsertps_avx(auVar22,ZEXT416((uint)(physicsBone->state).angularVelocity.v[2]),
+                                  0x20);
+        auVar56 = ZEXT1664(local_158);
+        auVar22 = vshufps_avx(local_158,local_158,0xff);
+        if (auVar22._0_4_ != fVar85) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x45e,ASSERT_TYPE_ASSERT,
                              "( ( Float4ExtractW( angularVelocity ) == 0.0f ) )",
                              "( Float4ExtractW( angularVelocity ) ) = %g");
         }
-        fVar75 = pXVar11->properties->gravityScale;
-        fVar66 = fVar75 * fVar66 + local_1f8;
-        fVar68 = fVar75 * fVar68 + fStack_1f4;
-        fVar69 = fVar75 * fVar69 + fStack_1f0;
-        fVar75 = fVar75 * fVar70 + fStack_1ec;
-        fVar70 = param_5;
-        bVar9 = XAnimBonePhysics_UpdateNoise(pXVar11,param_5,&local_188,(vec3_t *)local_198);
-        _Var57 = auVar58._0_16_;
-        auVar24 = auVar73._0_16_;
-        if (bVar9) {
-          fVar70 = 1.0 / fVar70;
+        fVar73 = physicsBone->properties->gravityScale;
+        fVar64 = fVar73 * fVar64 + local_1f8;
+        fVar66 = fVar73 * fVar66 + fStack_1f4;
+        fVar67 = fVar73 * fVar67 + fStack_1f0;
+        fVar73 = fVar73 * fVar68 + fStack_1ec;
+        fVar68 = timeStep;
+        bVar8 = XAnimBonePhysics_UpdateNoise(physicsBone,timeStep,&local_188,(vec3_t *)local_198);
+        _Var55 = auVar56._0_16_;
+        auVar22 = auVar71._0_16_;
+        if (bVar8) {
+          fVar68 = 1.0 / fVar68;
           XAnimGetLocalBoneTransform
-                    (param_1->animCalcInfo,pDVar4,param_1->destBuffer,
-                     (uint)(ushort)pXVar11->_padding_,(float4 *)&local_128,&local_108);
+                    (params->animCalcInfo,obj,params->destBuffer,
+                     (uint)(ushort)physicsBone->_padding_,(float4 *)&local_128,&local_108);
           local_148._0_8_ = local_128.m128_u64[0];
           local_148._8_8_ = local_128.m128_u64[1];
-          if (fVar87 < local_188.v[0] * local_188.v[0] + local_188.v[1] * local_188.v[1] +
+          if (fVar85 < local_188.v[0] * local_188.v[0] + local_188.v[1] * local_188.v[1] +
                        local_188.v[2] * local_188.v[2]) {
-            local_248 = auVar73._0_16_;
+            local_248 = auVar71._0_16_;
             local_238 = local_228;
-            pfVar10 = XAnimBonePhysics_CalcNoiseAcceleration
-                                (&local_1b8,(pXVar11->properties->noise).translation.relative,
-                                 (float4 *)&local_238,&local_148,(float4 *)&local_248,&local_188,
-                                 fVar70);
-            pdVar7 = DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing;
-            fVar80 = (pfVar10->v).m128_f32[0];
-            fVar82 = (pfVar10->v).m128_f32[1];
-            fVar59 = (pfVar10->v).m128_f32[2];
-            fVar63 = (pfVar10->v).m128_f32[3];
+            pfVar9 = XAnimBonePhysics_CalcNoiseAcceleration
+                               (&local_1b8,(physicsBone->properties->noise).translation.relative,
+                                (float4 *)&local_238,&local_148,(float4 *)&local_248,&local_188,
+                                fVar68);
+            pdVar6 = DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing;
+            fVar78 = (pfVar9->v).m128_f32[0];
+            fVar80 = (pfVar9->v).m128_f32[1];
+            fVar57 = (pfVar9->v).m128_f32[2];
+            fVar61 = (pfVar9->v).m128_f32[3];
             if (DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2718,29 +2729,29 @@ XAnimBonePhysics_Integrate
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing);
-            fVar64 = (pdVar7->current).value;
-            auVar62 = ZEXT1664(local_1e8);
-            fVar66 = fVar64 * fVar80 + fVar66;
-            fVar68 = fVar64 * fVar82 + fVar68;
-            fVar69 = fVar64 * fVar59 + fVar69;
-            fVar75 = fVar64 * fVar63 + fVar75;
+            fVar62 = (pdVar6->current).value;
+            auVar60 = ZEXT1664(local_1e8);
+            fVar64 = fVar62 * fVar78 + fVar64;
+            fVar66 = fVar62 * fVar80 + fVar66;
+            fVar67 = fVar62 * fVar57 + fVar67;
+            fVar73 = fVar62 * fVar61 + fVar73;
           }
-          _Var57 = auVar58._0_16_;
-          auVar24 = auVar73._0_16_;
-          if (fVar87 < (float)local_198._0_4_ * (float)local_198._0_4_ +
+          _Var55 = auVar56._0_16_;
+          auVar22 = auVar71._0_16_;
+          if (fVar85 < (float)local_198._0_4_ * (float)local_198._0_4_ +
                        (float)local_198._4_4_ * (float)local_198._4_4_ +
                        (float)local_198._8_4_ * (float)local_198._8_4_) {
             local_248 = local_228;
-            local_238 = _Var57;
-            pfVar10 = XAnimBonePhysics_CalcNoiseAcceleration
-                                (&local_1a8,(pXVar11->properties->noise).rotation.relative,
-                                 (float4 *)&local_248,&local_148,(float4 *)&local_238,
-                                 (vec3_t *)local_198,fVar70);
-            pdVar7 = DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing;
-            fVar70 = (pfVar10->v).m128_f32[0];
-            fVar80 = (pfVar10->v).m128_f32[1];
-            fVar82 = (pfVar10->v).m128_f32[2];
-            fVar59 = (pfVar10->v).m128_f32[3];
+            local_238 = _Var55;
+            pfVar9 = XAnimBonePhysics_CalcNoiseAcceleration
+                               (&local_1a8,(physicsBone->properties->noise).rotation.relative,
+                                (float4 *)&local_248,&local_148,(float4 *)&local_238,
+                                (vec3_t *)local_198,fVar68);
+            pdVar6 = DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing;
+            fVar68 = (pfVar9->v).m128_f32[0];
+            fVar78 = (pfVar9->v).m128_f32[1];
+            fVar80 = (pfVar9->v).m128_f32[2];
+            fVar57 = (pfVar9->v).m128_f32[3];
             if (DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2748,54 +2759,54 @@ XAnimBonePhysics_Integrate
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsNoiseAccelSmoothing);
-            _Var57 = auVar58._0_16_;
-            auVar24 = auVar73._0_16_;
-            fVar63 = (pdVar7->current).value;
-            fVar76 = fVar63 * fVar70 + fVar76;
-            fVar79 = fVar63 * fVar80 + fVar79;
-            fVar81 = fVar63 * fVar82 + fVar81;
-            fVar83 = fVar63 * fVar59 + fVar83;
+            _Var55 = auVar56._0_16_;
+            auVar22 = auVar71._0_16_;
+            fVar61 = (pdVar6->current).value;
+            fVar74 = fVar61 * fVar68 + fVar74;
+            fVar77 = fVar61 * fVar78 + fVar77;
+            fVar79 = fVar61 * fVar80 + fVar79;
+            fVar81 = fVar61 * fVar57 + fVar81;
           }
         }
-        pdVar7 = DCONST_DVARFLT_xanim_physicsMaxVelocity;
-        auVar55 = vsubps_avx(auVar24,auVar62._0_16_);
-        auVar73 = ZEXT1664(CONCAT412(auVar86._12_4_ * fVar83 + _Var57.m128_f32[3],
-                                     CONCAT48(auVar86._8_4_ * fVar81 + _Var57.m128_f32[2],
-                                              CONCAT44(auVar86._4_4_ * fVar79 + _Var57.m128_f32[1],
-                                                       auVar86._0_4_ * fVar76 + _Var57.m128_f32[0]))
+        pdVar6 = DCONST_DVARFLT_xanim_physicsMaxVelocity;
+        auVar53 = vsubps_avx(auVar22,auVar60._0_16_);
+        auVar71 = ZEXT1664(CONCAT412(auVar84._12_4_ * fVar81 + _Var55.m128_f32[3],
+                                     CONCAT48(auVar84._8_4_ * fVar79 + _Var55.m128_f32[2],
+                                              CONCAT44(auVar84._4_4_ * fVar77 + _Var55.m128_f32[1],
+                                                       auVar84._0_4_ * fVar74 + _Var55.m128_f32[0]))
                                     ));
-        auVar6._4_4_ = fStack_1d4;
-        auVar6._0_4_ = local_1d8;
-        auVar6._8_4_ = fStack_1d0;
-        auVar6._12_4_ = fStack_1cc;
-        auVar24 = vshufps_avx(auVar6,auVar6,0xc9);
-        auVar60 = vshufps_avx(auVar6,auVar6,0xd2);
-        auVar26 = auVar77._0_16_;
-        auVar71 = vshufps_avx(auVar26,auVar26,0xd2);
-        auVar53._0_4_ = auVar24._0_4_ * auVar71._0_4_;
-        auVar53._4_4_ = auVar24._4_4_ * auVar71._4_4_;
-        auVar53._8_4_ = auVar24._8_4_ * auVar71._8_4_;
-        auVar53._12_4_ = auVar24._12_4_ * auVar71._12_4_;
-        auVar24 = vshufps_avx(auVar26,auVar26,0xc9);
-        auVar15._0_4_ = auVar60._0_4_ * auVar24._0_4_;
-        auVar15._4_4_ = auVar60._4_4_ * auVar24._4_4_;
-        auVar15._8_4_ = auVar60._8_4_ * auVar24._8_4_;
-        auVar15._12_4_ = auVar60._12_4_ * auVar24._12_4_;
-        auVar24 = vsubps_avx(auVar53,auVar15);
-        fVar70 = auVar24._0_4_ + auVar86._0_4_ * fVar66 + auVar55._0_4_;
-        fVar66 = auVar24._4_4_ + auVar86._4_4_ * fVar68 + auVar55._4_4_;
-        fVar68 = auVar24._8_4_ + auVar86._8_4_ * fVar69 + auVar55._8_4_;
-        fVar69 = auVar24._12_4_ + auVar86._12_4_ * fVar75 + auVar55._12_4_;
-        auVar78 = ZEXT1664(CONCAT412(fVar69,CONCAT48(fVar68,CONCAT44(fVar66,fVar70))));
-        auVar16._0_4_ = fVar70 * fVar70;
-        auVar16._4_4_ = fVar66 * fVar66;
-        auVar16._8_4_ = fVar68 * fVar68;
-        auVar16._12_4_ = fVar69 * fVar69;
-        auVar24 = vinsertps_avx(auVar16,auVar16,8);
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        auVar24 = vsqrtps_avx(auVar24);
-        auVar58 = ZEXT1664(auVar24);
+        auVar5._4_4_ = fStack_1d4;
+        auVar5._0_4_ = local_1d8;
+        auVar5._8_4_ = fStack_1d0;
+        auVar5._12_4_ = fStack_1cc;
+        auVar22 = vshufps_avx(auVar5,auVar5,0xc9);
+        auVar58 = vshufps_avx(auVar5,auVar5,0xd2);
+        auVar24 = auVar75._0_16_;
+        auVar69 = vshufps_avx(auVar24,auVar24,0xd2);
+        auVar51._0_4_ = auVar22._0_4_ * auVar69._0_4_;
+        auVar51._4_4_ = auVar22._4_4_ * auVar69._4_4_;
+        auVar51._8_4_ = auVar22._8_4_ * auVar69._8_4_;
+        auVar51._12_4_ = auVar22._12_4_ * auVar69._12_4_;
+        auVar22 = vshufps_avx(auVar24,auVar24,0xc9);
+        auVar13._0_4_ = auVar58._0_4_ * auVar22._0_4_;
+        auVar13._4_4_ = auVar58._4_4_ * auVar22._4_4_;
+        auVar13._8_4_ = auVar58._8_4_ * auVar22._8_4_;
+        auVar13._12_4_ = auVar58._12_4_ * auVar22._12_4_;
+        auVar22 = vsubps_avx(auVar51,auVar13);
+        fVar68 = auVar22._0_4_ + auVar84._0_4_ * fVar64 + auVar53._0_4_;
+        fVar64 = auVar22._4_4_ + auVar84._4_4_ * fVar66 + auVar53._4_4_;
+        fVar66 = auVar22._8_4_ + auVar84._8_4_ * fVar67 + auVar53._8_4_;
+        fVar67 = auVar22._12_4_ + auVar84._12_4_ * fVar73 + auVar53._12_4_;
+        auVar76 = ZEXT1664(CONCAT412(fVar67,CONCAT48(fVar66,CONCAT44(fVar64,fVar68))));
+        auVar14._0_4_ = fVar68 * fVar68;
+        auVar14._4_4_ = fVar64 * fVar64;
+        auVar14._8_4_ = fVar66 * fVar66;
+        auVar14._12_4_ = fVar67 * fVar67;
+        auVar22 = vinsertps_avx(auVar14,auVar14,8);
+        auVar22 = vhaddps_avx(auVar22,auVar22);
+        auVar22 = vhaddps_avx(auVar22,auVar22);
+        auVar22 = vsqrtps_avx(auVar22);
+        auVar56 = ZEXT1664(auVar22);
         if (DCONST_DVARFLT_xanim_physicsMaxVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2803,8 +2814,8 @@ XAnimBonePhysics_Integrate
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsMaxVelocity);
-        pdVar8 = DCONST_DVARFLT_xanim_physicsMaxVelocity;
-        if ((pdVar7->current).value < auVar58._0_4_) {
+        pdVar7 = DCONST_DVARFLT_xanim_physicsMaxVelocity;
+        if ((pdVar6->current).value < auVar56._0_4_) {
           if (DCONST_DVARFLT_xanim_physicsMaxVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2812,30 +2823,30 @@ XAnimBonePhysics_Integrate
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsMaxVelocity);
-          fVar70 = (pdVar8->current).value;
-          auVar17._0_4_ = auVar78._0_4_ * auVar78._0_4_;
-          auVar17._4_4_ = auVar78._4_4_ * auVar78._4_4_;
-          auVar17._8_4_ = auVar78._8_4_ * auVar78._8_4_;
-          auVar17._12_4_ = auVar78._12_4_ * auVar78._12_4_;
-          auVar24 = vhaddps_avx(auVar17,auVar17);
-          auVar24 = vhaddps_avx(auVar24,auVar24);
-          auVar24 = vsqrtps_avx(auVar24);
-          auVar24 = vdivps_avx(auVar78._0_16_,auVar24);
-          auVar78 = ZEXT1664(CONCAT412(fVar70 * auVar24._12_4_,
-                                       CONCAT48(fVar70 * auVar24._8_4_,
-                                                CONCAT44(fVar70 * auVar24._4_4_,
-                                                         fVar70 * auVar24._0_4_))));
+          fVar68 = (pdVar7->current).value;
+          auVar15._0_4_ = auVar76._0_4_ * auVar76._0_4_;
+          auVar15._4_4_ = auVar76._4_4_ * auVar76._4_4_;
+          auVar15._8_4_ = auVar76._8_4_ * auVar76._8_4_;
+          auVar15._12_4_ = auVar76._12_4_ * auVar76._12_4_;
+          auVar22 = vhaddps_avx(auVar15,auVar15);
+          auVar22 = vhaddps_avx(auVar22,auVar22);
+          auVar22 = vsqrtps_avx(auVar22);
+          auVar22 = vdivps_avx(auVar76._0_16_,auVar22);
+          auVar76 = ZEXT1664(CONCAT412(fVar68 * auVar22._12_4_,
+                                       CONCAT48(fVar68 * auVar22._8_4_,
+                                                CONCAT44(fVar68 * auVar22._4_4_,
+                                                         fVar68 * auVar22._0_4_))));
         }
-        pdVar7 = DCONST_DVARFLT_xanim_physicsMaxAngularVelocity;
-        auVar18._0_4_ = auVar73._0_4_ * auVar73._0_4_;
-        auVar18._4_4_ = auVar73._4_4_ * auVar73._4_4_;
-        auVar18._8_4_ = auVar73._8_4_ * auVar73._8_4_;
-        auVar18._12_4_ = auVar73._12_4_ * auVar73._12_4_;
-        auVar24 = vinsertps_avx(auVar18,auVar18,8);
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        auVar24 = vsqrtps_avx(auVar24);
-        auVar58 = ZEXT1664(auVar24);
+        pdVar6 = DCONST_DVARFLT_xanim_physicsMaxAngularVelocity;
+        auVar16._0_4_ = auVar71._0_4_ * auVar71._0_4_;
+        auVar16._4_4_ = auVar71._4_4_ * auVar71._4_4_;
+        auVar16._8_4_ = auVar71._8_4_ * auVar71._8_4_;
+        auVar16._12_4_ = auVar71._12_4_ * auVar71._12_4_;
+        auVar22 = vinsertps_avx(auVar16,auVar16,8);
+        auVar22 = vhaddps_avx(auVar22,auVar22);
+        auVar22 = vhaddps_avx(auVar22,auVar22);
+        auVar22 = vsqrtps_avx(auVar22);
+        auVar56 = ZEXT1664(auVar22);
         if (DCONST_DVARFLT_xanim_physicsMaxAngularVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2843,12 +2854,12 @@ XAnimBonePhysics_Integrate
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsMaxAngularVelocity);
-        pdVar8 = DCONST_DVARFLT_xanim_physicsMaxAngularVelocity;
-        vVar84 = auVar85._0_16_;
-        auVar24 = auVar77._0_16_;
-        auVar74 = auVar73._0_16_;
-        auVar60 = auVar78._0_16_;
-        if ((pdVar7->current).value < auVar58._0_4_) {
+        pdVar7 = DCONST_DVARFLT_xanim_physicsMaxAngularVelocity;
+        vVar82 = auVar83._0_16_;
+        auVar22 = auVar75._0_16_;
+        auVar72 = auVar71._0_16_;
+        auVar58 = auVar76._0_16_;
+        if ((pdVar6->current).value < auVar56._0_4_) {
           if (DCONST_DVARFLT_xanim_physicsMaxAngularVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2856,174 +2867,174 @@ XAnimBonePhysics_Integrate
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsMaxAngularVelocity);
-          vVar84 = auVar85._0_16_;
-          auVar24 = auVar77._0_16_;
-          auVar60 = auVar78._0_16_;
-          fVar70 = (pdVar8->current).value;
-          auVar19._0_4_ = auVar73._0_4_ * auVar73._0_4_;
-          auVar19._4_4_ = auVar73._4_4_ * auVar73._4_4_;
-          auVar19._8_4_ = auVar73._8_4_ * auVar73._8_4_;
-          auVar19._12_4_ = auVar73._12_4_ * auVar73._12_4_;
-          auVar71 = vhaddps_avx(auVar19,auVar19);
-          auVar71 = vhaddps_avx(auVar71,auVar71);
-          auVar71 = vsqrtps_avx(auVar71);
-          auVar71 = vdivps_avx(auVar73._0_16_,auVar71);
-          auVar74._0_4_ = fVar70 * auVar71._0_4_;
-          auVar74._4_4_ = fVar70 * auVar71._4_4_;
-          auVar74._8_4_ = fVar70 * auVar71._8_4_;
-          auVar74._12_4_ = fVar70 * auVar71._12_4_;
+          vVar82 = auVar83._0_16_;
+          auVar22 = auVar75._0_16_;
+          auVar58 = auVar76._0_16_;
+          fVar68 = (pdVar7->current).value;
+          auVar17._0_4_ = auVar71._0_4_ * auVar71._0_4_;
+          auVar17._4_4_ = auVar71._4_4_ * auVar71._4_4_;
+          auVar17._8_4_ = auVar71._8_4_ * auVar71._8_4_;
+          auVar17._12_4_ = auVar71._12_4_ * auVar71._12_4_;
+          auVar69 = vhaddps_avx(auVar17,auVar17);
+          auVar69 = vhaddps_avx(auVar69,auVar69);
+          auVar69 = vsqrtps_avx(auVar69);
+          auVar69 = vdivps_avx(auVar71._0_16_,auVar69);
+          auVar72._0_4_ = fVar68 * auVar69._0_4_;
+          auVar72._4_4_ = fVar68 * auVar69._4_4_;
+          auVar72._8_4_ = fVar68 * auVar69._8_4_;
+          auVar72._12_4_ = fVar68 * auVar69._12_4_;
         }
-        auVar54._0_4_ = auVar74._0_4_ * (float)local_1c8._0_4_;
-        auVar54._4_4_ = auVar74._4_4_ * (float)local_1c8._4_4_;
-        auVar54._8_4_ = auVar74._8_4_ * fStack_1c0;
-        auVar54._12_4_ = auVar74._12_4_ * fStack_1bc;
-        auVar55 = vshufps_avx(auVar54,auVar54,0xff);
-        auVar67._0_4_ = auVar86._0_4_ * auVar60._0_4_ + auVar24._0_4_;
-        auVar67._4_4_ = auVar86._4_4_ * auVar60._4_4_ + auVar24._4_4_;
-        auVar67._8_4_ = auVar86._8_4_ * auVar60._8_4_ + auVar24._8_4_;
-        auVar67._12_4_ = auVar86._12_4_ * auVar60._12_4_ + auVar24._12_4_;
-        (pXVar11->state).position.v[0] = auVar67._0_4_;
-        fVar70 = (float)vextractps_avx(auVar67,1);
-        (pXVar11->state).position.v[1] = fVar70;
-        fVar70 = (float)vextractps_avx(auVar67,2);
-        (pXVar11->state).position.v[2] = fVar70;
-        auVar71 = vshufps_avx(auVar54,auVar54,0xd2);
-        auVar26 = vshufps_avx((undefined1  [16])vVar84,(undefined1  [16])vVar84,0xc9);
-        auVar46._0_4_ = auVar26._0_4_ * auVar71._0_4_;
-        auVar46._4_4_ = auVar26._4_4_ * auVar71._4_4_;
-        auVar46._8_4_ = auVar26._8_4_ * auVar71._8_4_;
-        auVar46._12_4_ = auVar26._12_4_ * auVar71._12_4_;
-        auVar71 = vshufps_avx(auVar54,auVar54,0xc9);
-        auVar26 = vshufps_avx((undefined1  [16])vVar84,(undefined1  [16])vVar84,0xd2);
-        auVar20._0_4_ = auVar26._0_4_ * auVar71._0_4_;
-        auVar20._4_4_ = auVar26._4_4_ * auVar71._4_4_;
-        auVar20._8_4_ = auVar26._8_4_ * auVar71._8_4_;
-        auVar20._12_4_ = auVar26._12_4_ * auVar71._12_4_;
-        auVar27 = vsubps_avx(auVar20,auVar46);
-        fVar70 = vVar84.x;
-        auVar25._0_4_ = fVar70 * auVar54._0_4_;
-        fVar66 = vVar84.y;
-        auVar25._4_4_ = fVar66 * auVar54._4_4_;
-        fVar68 = vVar84.z;
-        auVar25._8_4_ = fVar68 * auVar54._8_4_;
-        fVar69 = vVar84.w;
-        auVar25._12_4_ = fVar69 * auVar54._12_4_;
-        auVar71 = vinsertps_avx(auVar25,auVar25,8);
-        auVar71 = vhaddps_avx(auVar71,auVar71);
-        auVar71 = vhaddps_avx(auVar71,auVar71);
-        auVar26 = vshufps_avx((undefined1  [16])vVar84,(undefined1  [16])vVar84,0xff);
-        auVar21._0_4_ = auVar26._0_4_ * auVar55._0_4_;
-        auVar21._4_4_ = auVar26._4_4_ * auVar55._4_4_;
-        auVar21._8_4_ = auVar26._8_4_ * auVar55._8_4_;
-        auVar21._12_4_ = auVar26._12_4_ * auVar55._12_4_;
-        auVar71 = vsubps_avx(auVar21,auVar71);
-        auVar22._0_4_ = auVar27._0_4_ + auVar26._0_4_ * auVar54._0_4_ + auVar55._0_4_ * fVar70;
-        auVar22._4_4_ = auVar27._4_4_ + auVar26._4_4_ * auVar54._4_4_ + auVar55._4_4_ * fVar66;
-        auVar22._8_4_ = auVar27._8_4_ + auVar26._8_4_ * auVar54._8_4_ + auVar55._8_4_ * fVar68;
-        auVar22._12_4_ = auVar27._12_4_ + auVar26._12_4_ * auVar54._12_4_ + auVar55._12_4_ * fVar69;
-        auVar71 = vblendps_avx(auVar71,auVar22,7);
-        auVar47._0_4_ = auVar71._0_4_ + fVar70;
-        auVar47._4_4_ = auVar71._4_4_ + fVar66;
-        auVar47._8_4_ = auVar71._8_4_ + fVar68;
-        auVar47._12_4_ = auVar71._12_4_ + fVar69;
-        auVar23._0_4_ = auVar47._0_4_ * auVar47._0_4_;
-        auVar23._4_4_ = auVar47._4_4_ * auVar47._4_4_;
-        auVar23._8_4_ = auVar47._8_4_ * auVar47._8_4_;
-        auVar23._12_4_ = auVar47._12_4_ * auVar47._12_4_;
-        auVar71 = vhaddps_avx(auVar23,auVar23);
-        auVar71 = vhaddps_avx(auVar71,auVar71);
-        auVar71 = vsqrtps_avx(auVar71);
-        vVar5 = (vec4_t)vdivps_avx(auVar47,auVar71);
-        (pXVar11->state).rotationQuat = vVar5;
-        (pXVar11->state).prevPosition.v[0] = auVar24._0_4_;
-        fVar70 = (float)vextractps_avx(auVar24,1);
-        (pXVar11->state).prevPosition.v[1] = fVar70;
-        fVar70 = (float)vextractps_avx(auVar24,2);
-        (pXVar11->state).prevPosition.v[2] = fVar70;
-        (pXVar11->state).prevRotationQuat._s_1 = vVar84;
-        (pXVar11->state).velocity.v[0] = auVar60._0_4_;
-        fVar70 = (float)vextractps_avx(auVar60,1);
-        (pXVar11->state).velocity.v[1] = fVar70;
-        fVar70 = (float)vextractps_avx(auVar60,2);
-        (pXVar11->state).velocity.v[2] = fVar70;
-        (pXVar11->state).angularVelocity.v[0] = auVar74._0_4_;
-        fVar70 = (float)vextractps_avx(auVar74,1);
-        (pXVar11->state).angularVelocity.v[1] = fVar70;
-        fVar70 = (float)vextractps_avx(auVar74,2);
-        (pXVar11->state).angularVelocity.v[2] = fVar70;
-        if (((((uint)(pXVar11->state).prevRotationQuat.v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)(pXVar11->state).prevRotationQuat.v[1] & 0x7f800000) == 0x7f800000)) ||
-           ((((uint)(pXVar11->state).prevRotationQuat.v[2] & 0x7f800000) == 0x7f800000 ||
-            (((uint)(pXVar11->state).prevRotationQuat.v[3] & 0x7f800000) == 0x7f800000)))) {
+        auVar52._0_4_ = auVar72._0_4_ * (float)local_1c8._0_4_;
+        auVar52._4_4_ = auVar72._4_4_ * (float)local_1c8._4_4_;
+        auVar52._8_4_ = auVar72._8_4_ * fStack_1c0;
+        auVar52._12_4_ = auVar72._12_4_ * fStack_1bc;
+        auVar53 = vshufps_avx(auVar52,auVar52,0xff);
+        auVar65._0_4_ = auVar84._0_4_ * auVar58._0_4_ + auVar22._0_4_;
+        auVar65._4_4_ = auVar84._4_4_ * auVar58._4_4_ + auVar22._4_4_;
+        auVar65._8_4_ = auVar84._8_4_ * auVar58._8_4_ + auVar22._8_4_;
+        auVar65._12_4_ = auVar84._12_4_ * auVar58._12_4_ + auVar22._12_4_;
+        (physicsBone->state).position.v[0] = auVar65._0_4_;
+        fVar68 = (float)vextractps_avx(auVar65,1);
+        (physicsBone->state).position.v[1] = fVar68;
+        fVar68 = (float)vextractps_avx(auVar65,2);
+        (physicsBone->state).position.v[2] = fVar68;
+        auVar69 = vshufps_avx(auVar52,auVar52,0xd2);
+        auVar24 = vshufps_avx((undefined1  [16])vVar82,(undefined1  [16])vVar82,0xc9);
+        auVar44._0_4_ = auVar24._0_4_ * auVar69._0_4_;
+        auVar44._4_4_ = auVar24._4_4_ * auVar69._4_4_;
+        auVar44._8_4_ = auVar24._8_4_ * auVar69._8_4_;
+        auVar44._12_4_ = auVar24._12_4_ * auVar69._12_4_;
+        auVar69 = vshufps_avx(auVar52,auVar52,0xc9);
+        auVar24 = vshufps_avx((undefined1  [16])vVar82,(undefined1  [16])vVar82,0xd2);
+        auVar18._0_4_ = auVar24._0_4_ * auVar69._0_4_;
+        auVar18._4_4_ = auVar24._4_4_ * auVar69._4_4_;
+        auVar18._8_4_ = auVar24._8_4_ * auVar69._8_4_;
+        auVar18._12_4_ = auVar24._12_4_ * auVar69._12_4_;
+        auVar25 = vsubps_avx(auVar18,auVar44);
+        fVar68 = vVar82.x;
+        auVar23._0_4_ = fVar68 * auVar52._0_4_;
+        fVar64 = vVar82.y;
+        auVar23._4_4_ = fVar64 * auVar52._4_4_;
+        fVar66 = vVar82.z;
+        auVar23._8_4_ = fVar66 * auVar52._8_4_;
+        fVar67 = vVar82.w;
+        auVar23._12_4_ = fVar67 * auVar52._12_4_;
+        auVar69 = vinsertps_avx(auVar23,auVar23,8);
+        auVar69 = vhaddps_avx(auVar69,auVar69);
+        auVar69 = vhaddps_avx(auVar69,auVar69);
+        auVar24 = vshufps_avx((undefined1  [16])vVar82,(undefined1  [16])vVar82,0xff);
+        auVar19._0_4_ = auVar24._0_4_ * auVar53._0_4_;
+        auVar19._4_4_ = auVar24._4_4_ * auVar53._4_4_;
+        auVar19._8_4_ = auVar24._8_4_ * auVar53._8_4_;
+        auVar19._12_4_ = auVar24._12_4_ * auVar53._12_4_;
+        auVar69 = vsubps_avx(auVar19,auVar69);
+        auVar20._0_4_ = auVar25._0_4_ + auVar24._0_4_ * auVar52._0_4_ + auVar53._0_4_ * fVar68;
+        auVar20._4_4_ = auVar25._4_4_ + auVar24._4_4_ * auVar52._4_4_ + auVar53._4_4_ * fVar64;
+        auVar20._8_4_ = auVar25._8_4_ + auVar24._8_4_ * auVar52._8_4_ + auVar53._8_4_ * fVar66;
+        auVar20._12_4_ = auVar25._12_4_ + auVar24._12_4_ * auVar52._12_4_ + auVar53._12_4_ * fVar67;
+        auVar69 = vblendps_avx(auVar69,auVar20,7);
+        auVar45._0_4_ = auVar69._0_4_ + fVar68;
+        auVar45._4_4_ = auVar69._4_4_ + fVar64;
+        auVar45._8_4_ = auVar69._8_4_ + fVar66;
+        auVar45._12_4_ = auVar69._12_4_ + fVar67;
+        auVar21._0_4_ = auVar45._0_4_ * auVar45._0_4_;
+        auVar21._4_4_ = auVar45._4_4_ * auVar45._4_4_;
+        auVar21._8_4_ = auVar45._8_4_ * auVar45._8_4_;
+        auVar21._12_4_ = auVar45._12_4_ * auVar45._12_4_;
+        auVar69 = vhaddps_avx(auVar21,auVar21);
+        auVar69 = vhaddps_avx(auVar69,auVar69);
+        auVar69 = vsqrtps_avx(auVar69);
+        vVar4 = (vec4_t)vdivps_avx(auVar45,auVar69);
+        (physicsBone->state).rotationQuat = vVar4;
+        (physicsBone->state).prevPosition.v[0] = auVar22._0_4_;
+        fVar68 = (float)vextractps_avx(auVar22,1);
+        (physicsBone->state).prevPosition.v[1] = fVar68;
+        fVar68 = (float)vextractps_avx(auVar22,2);
+        (physicsBone->state).prevPosition.v[2] = fVar68;
+        (physicsBone->state).prevRotationQuat._s_1 = vVar82;
+        (physicsBone->state).velocity.v[0] = auVar58._0_4_;
+        fVar68 = (float)vextractps_avx(auVar58,1);
+        (physicsBone->state).velocity.v[1] = fVar68;
+        fVar68 = (float)vextractps_avx(auVar58,2);
+        (physicsBone->state).velocity.v[2] = fVar68;
+        (physicsBone->state).angularVelocity.v[0] = auVar72._0_4_;
+        fVar68 = (float)vextractps_avx(auVar72,1);
+        (physicsBone->state).angularVelocity.v[1] = fVar68;
+        fVar68 = (float)vextractps_avx(auVar72,2);
+        (physicsBone->state).angularVelocity.v[2] = fVar68;
+        if (((((uint)(physicsBone->state).prevRotationQuat.v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)(physicsBone->state).prevRotationQuat.v[1] & 0x7f800000) == 0x7f800000)) ||
+           ((((uint)(physicsBone->state).prevRotationQuat.v[2] & 0x7f800000) == 0x7f800000 ||
+            (((uint)(physicsBone->state).prevRotationQuat.v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x4bf,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((physicsBone->state.prevRotationQuat)[0]) && IS_FINITE((physicsBone->state.prevRotationQuat)[1]) && IS_FINITE((physicsBone->state.prevRotationQuat)[2]) && IS_FINITE((physicsBone->state.prevRotationQuat)[3]))"
                              ,"%s");
         }
-        if ((((((uint)(pXVar11->state).rotationQuat.v[0] & 0x7f800000) == 0x7f800000) ||
-             (((uint)(pXVar11->state).rotationQuat.v[1] & 0x7f800000) == 0x7f800000)) ||
-            (((uint)(pXVar11->state).rotationQuat.v[2] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)(pXVar11->state).rotationQuat.v[3] & 0x7f800000) == 0x7f800000)) {
+        if ((((((uint)(physicsBone->state).rotationQuat.v[0] & 0x7f800000) == 0x7f800000) ||
+             (((uint)(physicsBone->state).rotationQuat.v[1] & 0x7f800000) == 0x7f800000)) ||
+            (((uint)(physicsBone->state).rotationQuat.v[2] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)(physicsBone->state).rotationQuat.v[3] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x4c0,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((physicsBone->state.rotationQuat)[0]) && IS_FINITE((physicsBone->state.rotationQuat)[1]) && IS_FINITE((physicsBone->state.rotationQuat)[2]) && IS_FINITE((physicsBone->state.rotationQuat)[3]))"
                              ,"%s");
         }
-        if (((((uint)(pXVar11->state).prevPosition.v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)(pXVar11->state).prevPosition.v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)(pXVar11->state).prevPosition.v[2] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)(physicsBone->state).prevPosition.v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)(physicsBone->state).prevPosition.v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)(physicsBone->state).prevPosition.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x4c1,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((physicsBone->state.prevPosition)[0]) && IS_FINITE((physicsBone->state.prevPosition)[1]) && IS_FINITE((physicsBone->state.prevPosition)[2]))"
                              ,"%s");
         }
-        if (((((uint)(pXVar11->state).position.v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)(pXVar11->state).position.v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)(pXVar11->state).position.v[2] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)(physicsBone->state).position.v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)(physicsBone->state).position.v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)(physicsBone->state).position.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x4c2,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((physicsBone->state.position)[0]) && IS_FINITE((physicsBone->state.position)[1]) && IS_FINITE((physicsBone->state.position)[2]))"
                              ,"%s");
         }
-        if (((((uint)(pXVar11->state).velocity.v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)(pXVar11->state).velocity.v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)(pXVar11->state).velocity.v[2] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)(physicsBone->state).velocity.v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)(physicsBone->state).velocity.v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)(physicsBone->state).velocity.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x4c3,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((physicsBone->state.velocity)[0]) && IS_FINITE((physicsBone->state.velocity)[1]) && IS_FINITE((physicsBone->state.velocity)[2]))"
                              ,"%s");
         }
-        if (((((uint)(pXVar11->state).angularVelocity.v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)(pXVar11->state).angularVelocity.v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)(pXVar11->state).angularVelocity.v[2] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)(physicsBone->state).angularVelocity.v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)(physicsBone->state).angularVelocity.v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)(physicsBone->state).angularVelocity.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x4c4,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((physicsBone->state.angularVelocity)[0]) && IS_FINITE((physicsBone->state.angularVelocity)[1]) && IS_FINITE((physicsBone->state.angularVelocity)[2]))"
                              ,"%s");
         }
-        uVar1 = (pXVar11->state).audioEventTimer;
-        fVar66 = local_218;
-        fVar68 = fStack_214;
-        fVar69 = fStack_210;
-        fVar70 = fStack_20c;
-        fVar76 = local_208;
-        fVar79 = fStack_204;
-        fVar81 = fStack_200;
-        fVar83 = fStack_1fc;
+        uVar1 = (physicsBone->state).audioEventTimer;
+        fVar64 = local_218;
+        fVar66 = fStack_214;
+        fVar67 = fStack_210;
+        fVar68 = fStack_20c;
+        fVar74 = local_208;
+        fVar77 = fStack_204;
+        fVar79 = fStack_200;
+        fVar81 = fStack_1fc;
         if (uVar1 != '\0') {
-          (pXVar11->state).audioEventTimer = uVar1 + 0xff;
+          (physicsBone->state).audioEventTimer = uVar1 + 0xff;
         }
       }
-      uVar12 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar12;
-      uVar14 = uVar14 + 1;
-    } while (uVar12 < param_4);
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+      uVar12 = uVar12 + 1;
+    } while (uVar10 < endPhysicsBoneIndex);
   }
   return;
 }
@@ -3036,8 +3047,8 @@ XAnimBonePhysics_Integrate
 
 void __cdecl
 XAnimBonePhysics_SolvePinConstraint_Internal<1,1,0>
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,float param_6,vec4_t *param_7)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *bodyPinPointA,
+          vec3_t *bodyPinPointB,float distance,float strength,vec4_t *constraintQuat)
 
 {
   vec4_t vVar1;
@@ -3098,30 +3109,30 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,1,0>
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_168;
   auVar31._4_8_ = local_c8._4_8_;
-  auVar31._0_4_ = param_3->v[0];
+  auVar31._0_4_ = bodyPinPointA->v[0];
   auVar31._12_4_ = 0;
-  auVar31 = vinsertps_avx(auVar31,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar31 = vinsertps_avx(auVar31,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar31 = vinsertps_avx(auVar31,ZEXT416((uint)bodyPinPointA->v[1]),0x10);
+  auVar31 = vinsertps_avx(auVar31,ZEXT416((uint)bodyPinPointA->v[2]),0x20);
   auVar27._4_8_ = auVar31._4_8_;
-  auVar27._0_4_ = param_4->v[0];
+  auVar27._0_4_ = bodyPinPointB->v[0];
   auVar27._12_4_ = 0;
-  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_4->v[1]),0x10);
-  _Var2 = (__m128)vinsertps_avx(auVar27,ZEXT416((uint)param_4->v[2]),0x20);
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)bodyPinPointB->v[1]),0x10);
+  _Var2 = (__m128)vinsertps_avx(auVar27,ZEXT416((uint)bodyPinPointB->v[2]),0x20);
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
     local_c8 = _Var2;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x51e,ASSERT_TYPE_ASSERT,"(physicsBoneB != 0)","%s");
   }
-  vVar1 = (param_2->state).rotationQuat;
-  fVar36 = param_2->invMass;
-  fVar32 = param_2->invInertiaTensor;
+  vVar1 = (physicsBoneB->state).rotationQuat;
+  fVar36 = physicsBoneB->invMass;
+  fVar32 = physicsBoneB->invInertiaTensor;
   auVar25._4_8_ = _Var2._4_8_;
-  auVar25._0_4_ = (param_2->state).position.v[0];
+  auVar25._0_4_ = (physicsBoneB->state).position.v[0];
   auVar25._12_4_ = 0;
-  auVar27 = vinsertps_avx(auVar25,ZEXT416((uint)(param_2->state).position.v[1]),0x10);
-  local_c8 = (__m128)vinsertps_avx(auVar27,ZEXT416((uint)(param_2->state).position.v[2]),0x20);
-  if (param_1 != (XAnimPhysicsBone *)0x0) {
+  auVar27 = vinsertps_avx(auVar25,ZEXT416((uint)(physicsBoneB->state).position.v[1]),0x10);
+  local_c8 = (__m128)vinsertps_avx(auVar27,ZEXT416((uint)(physicsBoneB->state).position.v[2]),0x20);
+  if (physicsBoneA != (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x531,ASSERT_TYPE_ASSERT,"(physicsBoneA == 0)","%s");
@@ -3155,10 +3166,10 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,1,0>
   auVar16._8_4_ = auVar25._8_4_ * auVar4._8_4_;
   auVar16._12_4_ = auVar25._12_4_ * auVar4._12_4_;
   auVar25 = vsubps_avx(auVar16,auVar10);
-  auVar11._4_4_ = param_5;
-  auVar11._0_4_ = param_5;
-  auVar11._8_4_ = param_5;
-  auVar11._12_4_ = param_5;
+  auVar11._4_4_ = distance;
+  auVar11._0_4_ = distance;
+  auVar11._8_4_ = distance;
+  auVar11._12_4_ = distance;
   auVar29._0_4_ = auVar25._0_4_ + auVar27._0_4_ * auVar19._0_4_ + _Var2.m128_f32[0];
   auVar29._4_4_ = auVar25._4_4_ + auVar27._4_4_ * auVar19._4_4_ + _Var2.m128_f32[1];
   auVar29._8_4_ = auVar25._8_4_ + auVar27._8_4_ * auVar19._8_4_ + _Var2.m128_f32[2];
@@ -3184,10 +3195,10 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,1,0>
   auVar5 = ZEXT816(0) << 0x20;
   auVar28 = ZEXT864(0) << 0x20;
   auVar31 = vcmpps_avx(auVar5,auVar31,1);
-  fVar21 = auVar25._0_4_ * (float)(auVar27._0_4_ & auVar31._0_4_) * param_6;
-  fVar22 = auVar25._4_4_ * (float)(auVar27._4_4_ & auVar31._4_4_) * param_6;
-  fVar23 = auVar25._8_4_ * (float)(auVar27._8_4_ & auVar31._8_4_) * param_6;
-  fVar24 = auVar25._12_4_ * (float)(auVar27._12_4_ & auVar31._12_4_) * param_6;
+  fVar21 = auVar25._0_4_ * (float)(auVar27._0_4_ & auVar31._0_4_) * strength;
+  fVar22 = auVar25._4_4_ * (float)(auVar27._4_4_ & auVar31._4_4_) * strength;
+  fVar23 = auVar25._8_4_ * (float)(auVar27._8_4_ & auVar31._8_4_) * strength;
+  fVar24 = auVar25._12_4_ * (float)(auVar27._12_4_ & auVar31._12_4_) * strength;
   auVar12._0_4_ = fVar32 * auVar29._0_4_ * auVar29._0_4_;
   auVar12._4_4_ = fVar32 * auVar29._4_4_ * auVar29._4_4_;
   auVar12._8_4_ = fVar32 * auVar29._8_4_ * auVar29._8_4_;
@@ -3265,8 +3276,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,1,0>
   auVar5._12_4_ = fVar35 * auVar31._12_4_;
   local_138 = (__m128)vsubps_avx(auVar28._0_16_,auVar5);
   local_c8 = (__m128)vsubps_avx(auVar28._0_16_,auVar20);
-  XAnimBonePhysics_ApplyPositionDelta(param_2,(float4 *)&local_c8);
-  XAnimBonePhysics_ApplyRotationDelta(param_2,(float4 *)&local_138);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneB,(float4 *)&local_c8);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneB,(float4 *)&local_138);
   return;
 }
 
@@ -3278,8 +3289,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,1,0>
 
 void __cdecl
 XAnimBonePhysics_SolvePinConstraint_Internal<1,0,1>
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,float param_6,vec4_t *param_7)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *bodyPinPointA,
+          vec3_t *bodyPinPointB,float distance,float strength,vec4_t *constraintQuat)
 
 {
   vec4_t vVar1;
@@ -3287,8 +3298,10 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,0,1>
   XAnimDynamicBoneProperties *pXVar3;
   __m128 _Var4;
   undefined1 auVar5 [16];
-  __m128 *p_Var6;
-  __m128 *p_Var7;
+  __m128 *in;
+  __m128 *out;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
@@ -3323,29 +3336,27 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,0,1>
   undefined1 auVar39 [16];
   undefined1 auVar40 [16];
   undefined1 auVar41 [16];
-  undefined1 auVar42 [16];
+  undefined1 auVar42 [64];
   undefined1 auVar43 [16];
-  undefined1 auVar44 [64];
+  undefined1 auVar44 [16];
   undefined1 auVar45 [16];
-  undefined1 auVar46 [16];
-  undefined1 auVar47 [16];
-  float fVar49;
+  float fVar47;
+  float fVar50;
+  float fVar51;
+  undefined1 auVar48 [16];
   float fVar52;
-  float fVar53;
-  undefined1 auVar50 [16];
-  float fVar54;
-  undefined1 auVar51 [64];
-  undefined1 auVar55 [16];
-  undefined1 auVar56 [64];
-  undefined1 auVar57 [64];
+  undefined1 auVar49 [64];
+  undefined1 auVar53 [16];
+  undefined1 auVar54 [64];
+  undefined1 auVar55 [64];
+  float fVar56;
+  float fVar57;
   float fVar58;
   float fVar59;
   float fVar60;
   float fVar61;
   float fVar62;
   float fVar63;
-  float fVar64;
-  float fVar65;
   undefined1 auStackY_188 [32];
   __m128 local_158;
   __m128 local_148;
@@ -3362,314 +3373,314 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,0,1>
   float fStack_ec;
   __m128 local_e8;
   ulonglong local_d8;
-  undefined1 auVar48 [64];
+  undefined1 auVar46 [64];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_188;
-  auVar55._4_8_ = local_e8._4_8_;
-  auVar55._0_4_ = param_3->v[0];
-  auVar55._12_4_ = 0;
-  auVar55 = vinsertps_avx(auVar55,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar55 = vinsertps_avx(auVar55,ZEXT416((uint)param_3->v[2]),0x20);
-  auVar45._4_8_ = auVar55._4_8_;
-  auVar45._0_4_ = param_4->v[0];
-  auVar45._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar45,ZEXT416((uint)param_4->v[1]),0x10);
-  _Var4 = (__m128)vinsertps_avx(auVar45,ZEXT416((uint)param_4->v[2]),0x20);
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  auVar53._4_8_ = local_e8._4_8_;
+  auVar53._0_4_ = bodyPinPointA->v[0];
+  auVar53._12_4_ = 0;
+  auVar53 = vinsertps_avx(auVar53,ZEXT416((uint)bodyPinPointA->v[1]),0x10);
+  auVar53 = vinsertps_avx(auVar53,ZEXT416((uint)bodyPinPointA->v[2]),0x20);
+  auVar43._4_8_ = auVar53._4_8_;
+  auVar43._0_4_ = bodyPinPointB->v[0];
+  auVar43._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar43,ZEXT416((uint)bodyPinPointB->v[1]),0x10);
+  _Var4 = (__m128)vinsertps_avx(auVar43,ZEXT416((uint)bodyPinPointB->v[2]),0x20);
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
     local_e8 = _Var4;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x51e,ASSERT_TYPE_ASSERT,"(physicsBoneB != 0)","%s");
   }
-  vVar1 = (param_2->state).rotationQuat;
-  fVar62 = param_2->invMass;
-  fVar58 = param_2->invInertiaTensor;
-  auVar50._4_8_ = _Var4._4_8_;
-  auVar50._0_4_ = (param_2->state).position.v[0];
-  auVar50._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar50,ZEXT416((uint)(param_2->state).position.v[1]),0x10);
-  local_e8 = (__m128)vinsertps_avx(auVar45,ZEXT416((uint)(param_2->state).position.v[2]),0x20);
-  if (param_1 != (XAnimPhysicsBone *)0x0) {
+  vVar1 = (physicsBoneB->state).rotationQuat;
+  fVar60 = physicsBoneB->invMass;
+  fVar56 = physicsBoneB->invInertiaTensor;
+  auVar48._4_8_ = _Var4._4_8_;
+  auVar48._0_4_ = (physicsBoneB->state).position.v[0];
+  auVar48._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar48,ZEXT416((uint)(physicsBoneB->state).position.v[1]),0x10);
+  local_e8 = (__m128)vinsertps_avx(auVar43,ZEXT416((uint)(physicsBoneB->state).position.v[2]),0x20);
+  if (physicsBoneA != (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x531,ASSERT_TYPE_ASSERT,"(physicsBoneA == 0)","%s");
   }
-  auVar45 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
-  auVar50 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
-  auVar8 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
-  auVar28 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xd2);
-  auVar27._0_4_ = auVar28._0_4_ * auVar8._0_4_;
-  auVar27._4_4_ = auVar28._4_4_ * auVar8._4_4_;
-  auVar27._8_4_ = auVar28._8_4_ * auVar8._8_4_;
-  auVar27._12_4_ = auVar28._12_4_ * auVar8._12_4_;
-  auVar28 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xc9);
-  auVar16._0_4_ = auVar28._0_4_ * auVar50._0_4_;
-  auVar16._4_4_ = auVar28._4_4_ * auVar50._4_4_;
-  auVar16._8_4_ = auVar28._8_4_ * auVar50._8_4_;
-  auVar16._12_4_ = auVar28._12_4_ * auVar50._12_4_;
-  auVar28 = vsubps_avx(auVar27,auVar16);
-  auVar36._0_4_ = auVar28._0_4_ + auVar28._0_4_;
-  auVar36._4_4_ = auVar28._4_4_ + auVar28._4_4_;
-  auVar36._8_4_ = auVar28._8_4_ + auVar28._8_4_;
-  auVar36._12_4_ = auVar28._12_4_ + auVar28._12_4_;
-  auVar28 = vshufps_avx(auVar36,auVar36,0xc9);
-  auVar16 = vshufps_avx(auVar36,auVar36,0xd2);
-  auVar17._0_4_ = auVar28._0_4_ * auVar50._0_4_;
-  auVar17._4_4_ = auVar28._4_4_ * auVar50._4_4_;
-  auVar17._8_4_ = auVar28._8_4_ * auVar50._8_4_;
-  auVar17._12_4_ = auVar28._12_4_ * auVar50._12_4_;
-  auVar28._0_4_ = auVar16._0_4_ * auVar8._0_4_;
-  auVar28._4_4_ = auVar16._4_4_ * auVar8._4_4_;
-  auVar28._8_4_ = auVar16._8_4_ * auVar8._8_4_;
-  auVar28._12_4_ = auVar16._12_4_ * auVar8._12_4_;
-  auVar50 = vsubps_avx(auVar28,auVar17);
-  local_158.m128_f32[0] = auVar50._0_4_ + auVar45._0_4_ * auVar36._0_4_ + _Var4.m128_f32[0];
-  local_158.m128_f32[1] = auVar50._4_4_ + auVar45._4_4_ * auVar36._4_4_ + _Var4.m128_f32[1];
-  local_158.m128_f32[2] = auVar50._8_4_ + auVar45._8_4_ * auVar36._8_4_ + _Var4.m128_f32[2];
-  local_158.m128_f32[3] = auVar50._12_4_ + auVar45._12_4_ * auVar36._12_4_ + _Var4.m128_f32[3];
-  auVar8._0_4_ = local_e8.m128_f32[0] + local_158.m128_f32[0];
-  auVar8._4_4_ = local_e8.m128_f32[1] + local_158.m128_f32[1];
-  auVar8._8_4_ = local_e8.m128_f32[2] + local_158.m128_f32[2];
-  auVar8._12_4_ = local_e8.m128_f32[3] + local_158.m128_f32[3];
-  auVar55 = vsubps_avx(auVar8,auVar55);
-  if ((param_2->flags & 0x20) == 0) {
+  auVar43 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
+  auVar48 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
+  auVar6 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
+  auVar26 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xd2);
+  auVar25._0_4_ = auVar26._0_4_ * auVar6._0_4_;
+  auVar25._4_4_ = auVar26._4_4_ * auVar6._4_4_;
+  auVar25._8_4_ = auVar26._8_4_ * auVar6._8_4_;
+  auVar25._12_4_ = auVar26._12_4_ * auVar6._12_4_;
+  auVar26 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xc9);
+  auVar14._0_4_ = auVar26._0_4_ * auVar48._0_4_;
+  auVar14._4_4_ = auVar26._4_4_ * auVar48._4_4_;
+  auVar14._8_4_ = auVar26._8_4_ * auVar48._8_4_;
+  auVar14._12_4_ = auVar26._12_4_ * auVar48._12_4_;
+  auVar26 = vsubps_avx(auVar25,auVar14);
+  auVar34._0_4_ = auVar26._0_4_ + auVar26._0_4_;
+  auVar34._4_4_ = auVar26._4_4_ + auVar26._4_4_;
+  auVar34._8_4_ = auVar26._8_4_ + auVar26._8_4_;
+  auVar34._12_4_ = auVar26._12_4_ + auVar26._12_4_;
+  auVar26 = vshufps_avx(auVar34,auVar34,0xc9);
+  auVar14 = vshufps_avx(auVar34,auVar34,0xd2);
+  auVar15._0_4_ = auVar26._0_4_ * auVar48._0_4_;
+  auVar15._4_4_ = auVar26._4_4_ * auVar48._4_4_;
+  auVar15._8_4_ = auVar26._8_4_ * auVar48._8_4_;
+  auVar15._12_4_ = auVar26._12_4_ * auVar48._12_4_;
+  auVar26._0_4_ = auVar14._0_4_ * auVar6._0_4_;
+  auVar26._4_4_ = auVar14._4_4_ * auVar6._4_4_;
+  auVar26._8_4_ = auVar14._8_4_ * auVar6._8_4_;
+  auVar26._12_4_ = auVar14._12_4_ * auVar6._12_4_;
+  auVar48 = vsubps_avx(auVar26,auVar15);
+  local_158.m128_f32[0] = auVar48._0_4_ + auVar43._0_4_ * auVar34._0_4_ + _Var4.m128_f32[0];
+  local_158.m128_f32[1] = auVar48._4_4_ + auVar43._4_4_ * auVar34._4_4_ + _Var4.m128_f32[1];
+  local_158.m128_f32[2] = auVar48._8_4_ + auVar43._8_4_ * auVar34._8_4_ + _Var4.m128_f32[2];
+  local_158.m128_f32[3] = auVar48._12_4_ + auVar43._12_4_ * auVar34._12_4_ + _Var4.m128_f32[3];
+  auVar6._0_4_ = local_e8.m128_f32[0] + local_158.m128_f32[0];
+  auVar6._4_4_ = local_e8.m128_f32[1] + local_158.m128_f32[1];
+  auVar6._8_4_ = local_e8.m128_f32[2] + local_158.m128_f32[2];
+  auVar6._12_4_ = local_e8.m128_f32[3] + local_158.m128_f32[3];
+  auVar53 = vsubps_avx(auVar6,auVar53);
+  if ((physicsBoneB->flags & 0x20) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x55f,ASSERT_TYPE_ASSERT,
                        "(physicsBoneB->flags & XANIM_PHYSICS_BONE_FLAG_HAS_TRANSLATIONAL_SPRING)",
                        "%s");
   }
-  auVar45 = vshufps_avx(auVar55,auVar55,0xc9);
-  vVar2 = param_7->_s_1;
-  auVar57 = ZEXT1664((undefined1  [16])vVar2);
-  pXVar3 = param_2->properties;
-  auVar9._0_4_ = vVar2.x * -1.0;
-  auVar9._4_4_ = vVar2.y * -1.0;
-  auVar9._8_4_ = vVar2.z * -1.0;
-  auVar9._12_4_ = vVar2.w * 1.0;
-  auVar50 = vshufps_avx(auVar9,auVar9,0xc9);
-  auVar8 = vshufps_avx(auVar9,auVar9,0xd2);
-  auVar28 = vshufps_avx(auVar9,auVar9,0xff);
-  fVar59 = auVar8._0_4_;
-  auVar18._0_4_ = auVar45._0_4_ * fVar59;
-  fVar61 = auVar8._4_4_;
-  auVar18._4_4_ = auVar45._4_4_ * fVar61;
-  fVar64 = auVar8._8_4_;
-  auVar18._8_4_ = auVar45._8_4_ * fVar64;
-  fVar49 = auVar8._12_4_;
-  auVar18._12_4_ = auVar45._12_4_ * fVar49;
-  auVar45 = vshufps_avx(auVar55,auVar55,0xd2);
-  fVar60 = auVar50._0_4_;
-  auVar29._0_4_ = auVar45._0_4_ * fVar60;
-  fVar63 = auVar50._4_4_;
-  auVar29._4_4_ = auVar45._4_4_ * fVar63;
-  fVar65 = auVar50._8_4_;
-  auVar29._8_4_ = auVar45._8_4_ * fVar65;
-  fVar52 = auVar50._12_4_;
-  auVar29._12_4_ = auVar45._12_4_ * fVar52;
-  auVar45 = vsubps_avx(auVar29,auVar18);
-  auVar37._0_4_ = auVar45._0_4_ + auVar45._0_4_;
-  auVar37._4_4_ = auVar45._4_4_ + auVar45._4_4_;
-  auVar37._8_4_ = auVar45._8_4_ + auVar45._8_4_;
-  auVar37._12_4_ = auVar45._12_4_ + auVar45._12_4_;
-  auVar45 = vshufps_avx(auVar37,auVar37,0xc9);
-  auVar19._0_4_ = auVar45._0_4_ * fVar59;
-  auVar19._4_4_ = auVar45._4_4_ * fVar61;
-  auVar19._8_4_ = auVar45._8_4_ * fVar64;
-  auVar19._12_4_ = auVar45._12_4_ * fVar49;
-  auVar50 = vshufps_avx(auVar37,auVar37,0xd2);
-  auVar38._4_8_ = local_e8._4_8_;
-  auVar38._0_4_ = (pXVar3->translationalSpring).minLimit.v[0];
-  auVar38._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar38,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[1]),0x10);
-  auVar45 = vinsertps_avx(auVar45,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[2]),0x20);
-  auVar30._0_4_ = auVar50._0_4_ * fVar60;
-  auVar30._4_4_ = auVar50._4_4_ * fVar63;
-  auVar30._8_4_ = auVar50._8_4_ * fVar65;
-  auVar30._12_4_ = auVar50._12_4_ * fVar52;
-  auVar50 = vsubps_avx(auVar30,auVar19);
-  auVar46._0_4_ = auVar50._0_4_ + auVar28._0_4_ * auVar37._0_4_ + auVar55._0_4_;
-  auVar46._4_4_ = auVar50._4_4_ + auVar28._4_4_ * auVar37._4_4_ + auVar55._4_4_;
-  auVar46._8_4_ = auVar50._8_4_ + auVar28._8_4_ * auVar37._8_4_ + auVar55._8_4_;
-  auVar46._12_4_ = auVar50._12_4_ + auVar28._12_4_ * auVar37._12_4_ + auVar55._12_4_;
-  auVar8 = vsubps_avx(auVar46,auVar45);
-  auVar55 = vcmpps_avx(auVar46,auVar45,1);
-  auVar31._4_8_ = auVar45._4_8_;
-  auVar31._0_4_ = (pXVar3->translationalSpring).maxLimit.v[0];
-  auVar31._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar31,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[1]),0x10);
-  auVar50 = vinsertps_avx(auVar45,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[2]),0x20);
-  auVar16 = vsubps_avx(auVar46,auVar50);
-  auVar45 = vcmpps_avx(auVar50,auVar46,1);
-  auVar20._4_8_ = auVar50._4_8_;
-  auVar20._0_4_ = (pXVar3->translationalSpring).strength.v[0];
-  auVar20._12_4_ = 0;
-  auVar50 = vinsertps_avx(auVar20,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[1]),0x10);
-  local_e8 = (__m128)vinsertps_avx(auVar50,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[2]
+  auVar43 = vshufps_avx(auVar53,auVar53,0xc9);
+  vVar2 = constraintQuat->_s_1;
+  auVar55 = ZEXT1664((undefined1  [16])vVar2);
+  pXVar3 = physicsBoneB->properties;
+  auVar7._0_4_ = vVar2.x * -1.0;
+  auVar7._4_4_ = vVar2.y * -1.0;
+  auVar7._8_4_ = vVar2.z * -1.0;
+  auVar7._12_4_ = vVar2.w * 1.0;
+  auVar48 = vshufps_avx(auVar7,auVar7,0xc9);
+  auVar6 = vshufps_avx(auVar7,auVar7,0xd2);
+  auVar26 = vshufps_avx(auVar7,auVar7,0xff);
+  fVar57 = auVar6._0_4_;
+  auVar16._0_4_ = auVar43._0_4_ * fVar57;
+  fVar59 = auVar6._4_4_;
+  auVar16._4_4_ = auVar43._4_4_ * fVar59;
+  fVar62 = auVar6._8_4_;
+  auVar16._8_4_ = auVar43._8_4_ * fVar62;
+  fVar47 = auVar6._12_4_;
+  auVar16._12_4_ = auVar43._12_4_ * fVar47;
+  auVar43 = vshufps_avx(auVar53,auVar53,0xd2);
+  fVar58 = auVar48._0_4_;
+  auVar27._0_4_ = auVar43._0_4_ * fVar58;
+  fVar61 = auVar48._4_4_;
+  auVar27._4_4_ = auVar43._4_4_ * fVar61;
+  fVar63 = auVar48._8_4_;
+  auVar27._8_4_ = auVar43._8_4_ * fVar63;
+  fVar50 = auVar48._12_4_;
+  auVar27._12_4_ = auVar43._12_4_ * fVar50;
+  auVar43 = vsubps_avx(auVar27,auVar16);
+  auVar35._0_4_ = auVar43._0_4_ + auVar43._0_4_;
+  auVar35._4_4_ = auVar43._4_4_ + auVar43._4_4_;
+  auVar35._8_4_ = auVar43._8_4_ + auVar43._8_4_;
+  auVar35._12_4_ = auVar43._12_4_ + auVar43._12_4_;
+  auVar43 = vshufps_avx(auVar35,auVar35,0xc9);
+  auVar17._0_4_ = auVar43._0_4_ * fVar57;
+  auVar17._4_4_ = auVar43._4_4_ * fVar59;
+  auVar17._8_4_ = auVar43._8_4_ * fVar62;
+  auVar17._12_4_ = auVar43._12_4_ * fVar47;
+  auVar48 = vshufps_avx(auVar35,auVar35,0xd2);
+  auVar36._4_8_ = local_e8._4_8_;
+  auVar36._0_4_ = (pXVar3->translationalSpring).minLimit.v[0];
+  auVar36._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar36,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[1]),0x10);
+  auVar43 = vinsertps_avx(auVar43,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[2]),0x20);
+  auVar28._0_4_ = auVar48._0_4_ * fVar58;
+  auVar28._4_4_ = auVar48._4_4_ * fVar61;
+  auVar28._8_4_ = auVar48._8_4_ * fVar63;
+  auVar28._12_4_ = auVar48._12_4_ * fVar50;
+  auVar48 = vsubps_avx(auVar28,auVar17);
+  auVar44._0_4_ = auVar48._0_4_ + auVar26._0_4_ * auVar35._0_4_ + auVar53._0_4_;
+  auVar44._4_4_ = auVar48._4_4_ + auVar26._4_4_ * auVar35._4_4_ + auVar53._4_4_;
+  auVar44._8_4_ = auVar48._8_4_ + auVar26._8_4_ * auVar35._8_4_ + auVar53._8_4_;
+  auVar44._12_4_ = auVar48._12_4_ + auVar26._12_4_ * auVar35._12_4_ + auVar53._12_4_;
+  auVar6 = vsubps_avx(auVar44,auVar43);
+  auVar53 = vcmpps_avx(auVar44,auVar43,1);
+  auVar29._4_8_ = auVar43._4_8_;
+  auVar29._0_4_ = (pXVar3->translationalSpring).maxLimit.v[0];
+  auVar29._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar29,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[1]),0x10);
+  auVar48 = vinsertps_avx(auVar43,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[2]),0x20);
+  auVar14 = vsubps_avx(auVar44,auVar48);
+  auVar43 = vcmpps_avx(auVar48,auVar44,1);
+  auVar18._4_8_ = auVar48._4_8_;
+  auVar18._0_4_ = (pXVar3->translationalSpring).strength.v[0];
+  auVar18._12_4_ = 0;
+  auVar48 = vinsertps_avx(auVar18,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[1]),0x10);
+  local_e8 = (__m128)vinsertps_avx(auVar48,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[2]
                                                   ),0x20);
-  auVar12._0_4_ = auVar46._0_4_ * local_e8.m128_f32[0];
-  auVar12._4_4_ = auVar46._4_4_ * local_e8.m128_f32[1];
-  auVar12._8_4_ = auVar46._8_4_ * local_e8.m128_f32[2];
-  auVar12._12_4_ = auVar46._12_4_ * local_e8.m128_f32[3];
-  auVar55 = vblendvps_avx(auVar12,auVar8,auVar55);
+  auVar10._0_4_ = auVar44._0_4_ * local_e8.m128_f32[0];
+  auVar10._4_4_ = auVar44._4_4_ * local_e8.m128_f32[1];
+  auVar10._8_4_ = auVar44._8_4_ * local_e8.m128_f32[2];
+  auVar10._12_4_ = auVar44._12_4_ * local_e8.m128_f32[3];
+  auVar53 = vblendvps_avx(auVar10,auVar6,auVar53);
   auVar5._4_4_ = local_158.m128_i32[1];
   auVar5._0_4_ = local_158.m128_i32[0];
   auVar5._8_4_ = local_158.m128_i32[2];
   auVar5._12_4_ = local_158.m128_i32[3];
-  auVar50 = vshufps_avx(auVar5,auVar5,0xc9);
-  auVar55 = vblendvps_avx(auVar55,auVar16,auVar45);
-  auVar51 = ZEXT1664(auVar55);
-  auVar21._0_4_ = auVar50._0_4_ * fVar59;
-  auVar21._4_4_ = auVar50._4_4_ * fVar61;
-  auVar21._8_4_ = auVar50._8_4_ * fVar64;
-  auVar21._12_4_ = auVar50._12_4_ * fVar49;
-  auVar55 = vshufps_avx(auVar5,auVar5,0xd2);
-  auVar32._0_4_ = auVar55._0_4_ * fVar60;
-  auVar32._4_4_ = auVar55._4_4_ * fVar63;
-  auVar32._8_4_ = auVar55._8_4_ * fVar65;
-  auVar32._12_4_ = auVar55._12_4_ * fVar52;
-  auVar55 = vsubps_avx(auVar32,auVar21);
-  auVar39._0_4_ = auVar55._0_4_ + auVar55._0_4_;
-  auVar39._4_4_ = auVar55._4_4_ + auVar55._4_4_;
-  auVar39._8_4_ = auVar55._8_4_ + auVar55._8_4_;
-  auVar39._12_4_ = auVar55._12_4_ + auVar55._12_4_;
-  auVar55 = vshufps_avx(auVar39,auVar39,0xc9);
-  auVar22._0_4_ = auVar55._0_4_ * fVar59;
-  auVar22._4_4_ = auVar55._4_4_ * fVar61;
-  auVar22._8_4_ = auVar55._8_4_ * fVar64;
-  auVar22._12_4_ = auVar55._12_4_ * fVar49;
-  auVar55 = vshufps_avx(auVar39,auVar39,0xd2);
-  auVar33._0_4_ = auVar55._0_4_ * fVar60;
-  auVar33._4_4_ = auVar55._4_4_ * fVar63;
-  auVar33._8_4_ = auVar55._8_4_ * fVar65;
-  auVar33._12_4_ = auVar55._12_4_ * fVar52;
-  auVar55 = vsubps_avx(auVar33,auVar22);
-  auVar47._0_4_ = auVar55._0_4_ + auVar28._0_4_ * auVar39._0_4_ + local_158.m128_f32[0];
-  auVar47._4_4_ = auVar55._4_4_ + auVar28._4_4_ * auVar39._4_4_ + local_158.m128_f32[1];
-  auVar47._8_4_ = auVar55._8_4_ + auVar28._8_4_ * auVar39._8_4_ + local_158.m128_f32[2];
-  auVar47._12_4_ = auVar55._12_4_ + auVar28._12_4_ * auVar39._12_4_ + local_158.m128_f32[3];
-  auVar48 = ZEXT1664(auVar47);
-  auVar23._0_4_ = fVar58 * auVar47._0_4_ * auVar47._0_4_;
-  auVar23._4_4_ = fVar58 * auVar47._4_4_ * auVar47._4_4_;
-  auVar23._8_4_ = fVar58 * auVar47._8_4_ * auVar47._8_4_;
-  auVar23._12_4_ = fVar58 * auVar47._12_4_ * auVar47._12_4_;
-  auVar55 = vshufps_avx(auVar47,auVar47,0xc9);
-  auVar44 = ZEXT1664(auVar55);
-  auVar10._0_4_ = fVar58 * auVar55._0_4_ * auVar47._0_4_;
-  auVar10._4_4_ = fVar58 * auVar55._4_4_ * auVar47._4_4_;
-  auVar10._8_4_ = fVar58 * auVar55._8_4_ * auVar47._8_4_;
-  auVar10._12_4_ = fVar58 * auVar55._12_4_ * auVar47._12_4_;
-  auVar56 = ZEXT864(0) << 0x20;
-  auVar50 = vsubps_avx(ZEXT816(0) << 0x20,auVar10);
-  auVar55 = vshufps_avx(auVar50,auVar50,0x98);
-  auVar45 = vshufps_avx(auVar50,auVar50,0x86);
-  auVar50 = vshufps_avx(auVar50,auVar50,0xa1);
-  auVar8 = vshufps_avx(auVar23,auVar23,0xc9);
-  auVar28 = vshufps_avx(auVar23,auVar23,0xd2);
-  auVar24._0_4_ = fVar62 + auVar8._0_4_ + auVar28._0_4_;
-  auVar24._4_4_ = fVar62 + auVar8._4_4_ + auVar28._4_4_;
-  auVar24._8_4_ = fVar62 + auVar8._8_4_ + auVar28._8_4_;
-  auVar24._12_4_ = fVar62 + auVar8._12_4_ + auVar28._12_4_;
-  auVar8 = vshufps_avx(auVar24,ZEXT816(0) << 0x20,0xfa);
-  auVar8 = vshufps_avx(auVar24,auVar8,0x84);
-  local_148 = (__m128)vblendps_avx(auVar8,auVar50,6);
-  local_128 = vblendps_avx(auVar8,auVar45,3);
-  local_138 = vblendps_avx(auVar8,auVar55,5);
-  p_Var7 = &local_118;
-  p_Var6 = &local_148;
-  fVar59 = fVar58;
-  fVar60 = fVar58;
-  fVar61 = fVar58;
-  fVar63 = fVar62;
-  fVar64 = fVar62;
-  fVar65 = fVar62;
-  Float3x3Inverse((vector3 *)p_Var6,(vector3 *)p_Var7);
-  fVar49 = auVar51._0_4_;
-  auVar13._0_4_ = fVar49 * local_118.m128_f32[0];
-  fVar52 = auVar51._4_4_;
-  auVar13._4_4_ = fVar52 * local_118.m128_f32[1];
-  fVar53 = auVar51._8_4_;
-  auVar13._8_4_ = fVar53 * local_118.m128_f32[2];
-  fVar54 = auVar51._12_4_;
-  auVar13._12_4_ = fVar54 * local_118.m128_f32[3];
-  auVar55 = vinsertps_avx(auVar13,auVar13,8);
-  auVar14._0_4_ = fVar49 * local_108;
-  auVar14._4_4_ = fVar52 * fStack_104;
-  auVar14._8_4_ = fVar53 * fStack_100;
-  auVar14._12_4_ = fVar54 * fStack_fc;
-  auVar55 = vhaddps_avx(auVar55,auVar55);
-  auVar55 = vhaddps_avx(auVar55,auVar55);
-  auVar45 = vinsertps_avx(auVar14,auVar14,8);
-  auVar15._0_4_ = fVar49 * local_f8;
-  auVar15._4_4_ = fVar52 * fStack_f4;
-  auVar15._8_4_ = fVar53 * fStack_f0;
-  auVar15._12_4_ = fVar54 * fStack_ec;
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar50 = vinsertps_avx(auVar15,auVar15,8);
-  auVar55 = vblendps_avx(auVar55,auVar45,0xe);
-  auVar45 = vhaddps_avx(auVar50,auVar50);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar55 = vblendps_avx(auVar55,auVar45,0xc);
-  auVar45 = vshufps_avx(auVar55,auVar55,0xc9);
-  auVar40._0_4_ = fVar62 * auVar55._0_4_;
-  auVar40._4_4_ = fVar63 * auVar55._4_4_;
-  auVar40._8_4_ = fVar64 * auVar55._8_4_;
-  auVar40._12_4_ = fVar65 * auVar55._12_4_;
-  auVar28 = vsubps_avx(auVar56._0_16_,auVar40);
-  auVar50 = vshufps_avx(auVar48._0_16_,auVar48._0_16_,0xd2);
-  auVar34._0_4_ = auVar45._0_4_ * auVar50._0_4_;
-  auVar34._4_4_ = auVar45._4_4_ * auVar50._4_4_;
-  auVar34._8_4_ = auVar45._8_4_ * auVar50._8_4_;
-  auVar34._12_4_ = auVar45._12_4_ * auVar50._12_4_;
-  auVar55 = vshufps_avx(auVar55,auVar55,0xd2);
-  auVar25._0_4_ = auVar55._0_4_ * auVar44._0_4_;
-  auVar25._4_4_ = auVar55._4_4_ * auVar44._4_4_;
-  auVar25._8_4_ = auVar55._8_4_ * auVar44._8_4_;
-  auVar25._12_4_ = auVar55._12_4_ * auVar44._12_4_;
-  auVar55 = vsubps_avx(auVar25,auVar34);
-  auVar11._0_4_ = fVar58 * auVar55._0_4_;
-  auVar11._4_4_ = fVar59 * auVar55._4_4_;
-  auVar11._8_4_ = fVar60 * auVar55._8_4_;
-  auVar11._12_4_ = fVar61 * auVar55._12_4_;
-  local_e8 = (__m128)vsubps_avx(auVar56._0_16_,auVar11);
-  auVar55 = vshufps_avx(auVar28,auVar28,0xd2);
-  auVar45 = vshufps_avx(auVar28,auVar28,0xc9);
-  auVar16 = auVar57._0_16_;
-  auVar50 = vshufps_avx(auVar16,auVar16,0xff);
-  auVar8 = vshufps_avx(auVar16,auVar16,0xd2);
-  auVar26._0_4_ = auVar45._0_4_ * auVar8._0_4_;
-  auVar26._4_4_ = auVar45._4_4_ * auVar8._4_4_;
-  auVar26._8_4_ = auVar45._8_4_ * auVar8._8_4_;
-  auVar26._12_4_ = auVar45._12_4_ * auVar8._12_4_;
-  auVar45 = vshufps_avx(auVar16,auVar16,0xc9);
-  auVar35._0_4_ = auVar55._0_4_ * auVar45._0_4_;
-  auVar35._4_4_ = auVar55._4_4_ * auVar45._4_4_;
-  auVar35._8_4_ = auVar55._8_4_ * auVar45._8_4_;
-  auVar35._12_4_ = auVar55._12_4_ * auVar45._12_4_;
-  auVar55 = vsubps_avx(auVar35,auVar26);
-  auVar41._0_4_ = auVar55._0_4_ + auVar55._0_4_;
-  auVar41._4_4_ = auVar55._4_4_ + auVar55._4_4_;
-  auVar41._8_4_ = auVar55._8_4_ + auVar55._8_4_;
-  auVar41._12_4_ = auVar55._12_4_ + auVar55._12_4_;
-  auVar55 = vshufps_avx(auVar41,auVar41,0xd2);
-  auVar43._0_4_ = auVar55._0_4_ * auVar45._0_4_;
-  auVar43._4_4_ = auVar55._4_4_ * auVar45._4_4_;
-  auVar43._8_4_ = auVar55._8_4_ * auVar45._8_4_;
-  auVar43._12_4_ = auVar55._12_4_ * auVar45._12_4_;
-  auVar55 = vshufps_avx(auVar41,auVar41,0xc9);
-  auVar42._0_4_ = auVar55._0_4_ * auVar8._0_4_;
-  auVar42._4_4_ = auVar55._4_4_ * auVar8._4_4_;
-  auVar42._8_4_ = auVar55._8_4_ * auVar8._8_4_;
-  auVar42._12_4_ = auVar55._12_4_ * auVar8._12_4_;
-  auVar55 = vsubps_avx(auVar43,auVar42);
-  local_158.m128_f32[0] = auVar55._0_4_ + auVar50._0_4_ * auVar41._0_4_ + auVar28._0_4_;
-  local_158.m128_f32[1] = auVar55._4_4_ + auVar50._4_4_ * auVar41._4_4_ + auVar28._4_4_;
-  local_158.m128_f32[2] = auVar55._8_4_ + auVar50._8_4_ * auVar41._8_4_ + auVar28._8_4_;
-  local_158.m128_f32[3] = auVar55._12_4_ + auVar50._12_4_ * auVar41._12_4_ + auVar28._12_4_;
-  Float4QuatTransform((float4 *)p_Var6,(float4 *)p_Var7,(float4 *)&local_e8);
-  XAnimBonePhysics_ApplyPositionDelta(param_2,(float4 *)&local_158);
-  XAnimBonePhysics_ApplyRotationDelta(param_2,(float4 *)&local_e8);
+  auVar48 = vshufps_avx(auVar5,auVar5,0xc9);
+  auVar53 = vblendvps_avx(auVar53,auVar14,auVar43);
+  auVar49 = ZEXT1664(auVar53);
+  auVar19._0_4_ = auVar48._0_4_ * fVar57;
+  auVar19._4_4_ = auVar48._4_4_ * fVar59;
+  auVar19._8_4_ = auVar48._8_4_ * fVar62;
+  auVar19._12_4_ = auVar48._12_4_ * fVar47;
+  auVar53 = vshufps_avx(auVar5,auVar5,0xd2);
+  auVar30._0_4_ = auVar53._0_4_ * fVar58;
+  auVar30._4_4_ = auVar53._4_4_ * fVar61;
+  auVar30._8_4_ = auVar53._8_4_ * fVar63;
+  auVar30._12_4_ = auVar53._12_4_ * fVar50;
+  auVar53 = vsubps_avx(auVar30,auVar19);
+  auVar37._0_4_ = auVar53._0_4_ + auVar53._0_4_;
+  auVar37._4_4_ = auVar53._4_4_ + auVar53._4_4_;
+  auVar37._8_4_ = auVar53._8_4_ + auVar53._8_4_;
+  auVar37._12_4_ = auVar53._12_4_ + auVar53._12_4_;
+  auVar53 = vshufps_avx(auVar37,auVar37,0xc9);
+  auVar20._0_4_ = auVar53._0_4_ * fVar57;
+  auVar20._4_4_ = auVar53._4_4_ * fVar59;
+  auVar20._8_4_ = auVar53._8_4_ * fVar62;
+  auVar20._12_4_ = auVar53._12_4_ * fVar47;
+  auVar53 = vshufps_avx(auVar37,auVar37,0xd2);
+  auVar31._0_4_ = auVar53._0_4_ * fVar58;
+  auVar31._4_4_ = auVar53._4_4_ * fVar61;
+  auVar31._8_4_ = auVar53._8_4_ * fVar63;
+  auVar31._12_4_ = auVar53._12_4_ * fVar50;
+  auVar53 = vsubps_avx(auVar31,auVar20);
+  auVar45._0_4_ = auVar53._0_4_ + auVar26._0_4_ * auVar37._0_4_ + local_158.m128_f32[0];
+  auVar45._4_4_ = auVar53._4_4_ + auVar26._4_4_ * auVar37._4_4_ + local_158.m128_f32[1];
+  auVar45._8_4_ = auVar53._8_4_ + auVar26._8_4_ * auVar37._8_4_ + local_158.m128_f32[2];
+  auVar45._12_4_ = auVar53._12_4_ + auVar26._12_4_ * auVar37._12_4_ + local_158.m128_f32[3];
+  auVar46 = ZEXT1664(auVar45);
+  auVar21._0_4_ = fVar56 * auVar45._0_4_ * auVar45._0_4_;
+  auVar21._4_4_ = fVar56 * auVar45._4_4_ * auVar45._4_4_;
+  auVar21._8_4_ = fVar56 * auVar45._8_4_ * auVar45._8_4_;
+  auVar21._12_4_ = fVar56 * auVar45._12_4_ * auVar45._12_4_;
+  auVar53 = vshufps_avx(auVar45,auVar45,0xc9);
+  auVar42 = ZEXT1664(auVar53);
+  auVar8._0_4_ = fVar56 * auVar53._0_4_ * auVar45._0_4_;
+  auVar8._4_4_ = fVar56 * auVar53._4_4_ * auVar45._4_4_;
+  auVar8._8_4_ = fVar56 * auVar53._8_4_ * auVar45._8_4_;
+  auVar8._12_4_ = fVar56 * auVar53._12_4_ * auVar45._12_4_;
+  auVar54 = ZEXT864(0) << 0x20;
+  auVar48 = vsubps_avx(ZEXT816(0) << 0x20,auVar8);
+  auVar53 = vshufps_avx(auVar48,auVar48,0x98);
+  auVar43 = vshufps_avx(auVar48,auVar48,0x86);
+  auVar48 = vshufps_avx(auVar48,auVar48,0xa1);
+  auVar6 = vshufps_avx(auVar21,auVar21,0xc9);
+  auVar26 = vshufps_avx(auVar21,auVar21,0xd2);
+  auVar22._0_4_ = fVar60 + auVar6._0_4_ + auVar26._0_4_;
+  auVar22._4_4_ = fVar60 + auVar6._4_4_ + auVar26._4_4_;
+  auVar22._8_4_ = fVar60 + auVar6._8_4_ + auVar26._8_4_;
+  auVar22._12_4_ = fVar60 + auVar6._12_4_ + auVar26._12_4_;
+  auVar6 = vshufps_avx(auVar22,ZEXT816(0) << 0x20,0xfa);
+  auVar6 = vshufps_avx(auVar22,auVar6,0x84);
+  local_148 = (__m128)vblendps_avx(auVar6,auVar48,6);
+  local_128 = vblendps_avx(auVar6,auVar43,3);
+  local_138 = vblendps_avx(auVar6,auVar53,5);
+  out = &local_118;
+  in = &local_148;
+  fVar57 = fVar56;
+  fVar58 = fVar56;
+  fVar59 = fVar56;
+  fVar61 = fVar60;
+  fVar62 = fVar60;
+  fVar63 = fVar60;
+  Float3x3Inverse((vector3 *)in,(vector3 *)out);
+  fVar47 = auVar49._0_4_;
+  auVar11._0_4_ = fVar47 * local_118.m128_f32[0];
+  fVar50 = auVar49._4_4_;
+  auVar11._4_4_ = fVar50 * local_118.m128_f32[1];
+  fVar51 = auVar49._8_4_;
+  auVar11._8_4_ = fVar51 * local_118.m128_f32[2];
+  fVar52 = auVar49._12_4_;
+  auVar11._12_4_ = fVar52 * local_118.m128_f32[3];
+  auVar53 = vinsertps_avx(auVar11,auVar11,8);
+  auVar12._0_4_ = fVar47 * local_108;
+  auVar12._4_4_ = fVar50 * fStack_104;
+  auVar12._8_4_ = fVar51 * fStack_100;
+  auVar12._12_4_ = fVar52 * fStack_fc;
+  auVar53 = vhaddps_avx(auVar53,auVar53);
+  auVar53 = vhaddps_avx(auVar53,auVar53);
+  auVar43 = vinsertps_avx(auVar12,auVar12,8);
+  auVar13._0_4_ = fVar47 * local_f8;
+  auVar13._4_4_ = fVar50 * fStack_f4;
+  auVar13._8_4_ = fVar51 * fStack_f0;
+  auVar13._12_4_ = fVar52 * fStack_ec;
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar48 = vinsertps_avx(auVar13,auVar13,8);
+  auVar53 = vblendps_avx(auVar53,auVar43,0xe);
+  auVar43 = vhaddps_avx(auVar48,auVar48);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar53 = vblendps_avx(auVar53,auVar43,0xc);
+  auVar43 = vshufps_avx(auVar53,auVar53,0xc9);
+  auVar38._0_4_ = fVar60 * auVar53._0_4_;
+  auVar38._4_4_ = fVar61 * auVar53._4_4_;
+  auVar38._8_4_ = fVar62 * auVar53._8_4_;
+  auVar38._12_4_ = fVar63 * auVar53._12_4_;
+  auVar26 = vsubps_avx(auVar54._0_16_,auVar38);
+  auVar48 = vshufps_avx(auVar46._0_16_,auVar46._0_16_,0xd2);
+  auVar32._0_4_ = auVar43._0_4_ * auVar48._0_4_;
+  auVar32._4_4_ = auVar43._4_4_ * auVar48._4_4_;
+  auVar32._8_4_ = auVar43._8_4_ * auVar48._8_4_;
+  auVar32._12_4_ = auVar43._12_4_ * auVar48._12_4_;
+  auVar53 = vshufps_avx(auVar53,auVar53,0xd2);
+  auVar23._0_4_ = auVar53._0_4_ * auVar42._0_4_;
+  auVar23._4_4_ = auVar53._4_4_ * auVar42._4_4_;
+  auVar23._8_4_ = auVar53._8_4_ * auVar42._8_4_;
+  auVar23._12_4_ = auVar53._12_4_ * auVar42._12_4_;
+  auVar53 = vsubps_avx(auVar23,auVar32);
+  auVar9._0_4_ = fVar56 * auVar53._0_4_;
+  auVar9._4_4_ = fVar57 * auVar53._4_4_;
+  auVar9._8_4_ = fVar58 * auVar53._8_4_;
+  auVar9._12_4_ = fVar59 * auVar53._12_4_;
+  local_e8 = (__m128)vsubps_avx(auVar54._0_16_,auVar9);
+  auVar53 = vshufps_avx(auVar26,auVar26,0xd2);
+  auVar43 = vshufps_avx(auVar26,auVar26,0xc9);
+  auVar14 = auVar55._0_16_;
+  auVar48 = vshufps_avx(auVar14,auVar14,0xff);
+  auVar6 = vshufps_avx(auVar14,auVar14,0xd2);
+  auVar24._0_4_ = auVar43._0_4_ * auVar6._0_4_;
+  auVar24._4_4_ = auVar43._4_4_ * auVar6._4_4_;
+  auVar24._8_4_ = auVar43._8_4_ * auVar6._8_4_;
+  auVar24._12_4_ = auVar43._12_4_ * auVar6._12_4_;
+  auVar43 = vshufps_avx(auVar14,auVar14,0xc9);
+  auVar33._0_4_ = auVar53._0_4_ * auVar43._0_4_;
+  auVar33._4_4_ = auVar53._4_4_ * auVar43._4_4_;
+  auVar33._8_4_ = auVar53._8_4_ * auVar43._8_4_;
+  auVar33._12_4_ = auVar53._12_4_ * auVar43._12_4_;
+  auVar53 = vsubps_avx(auVar33,auVar24);
+  auVar39._0_4_ = auVar53._0_4_ + auVar53._0_4_;
+  auVar39._4_4_ = auVar53._4_4_ + auVar53._4_4_;
+  auVar39._8_4_ = auVar53._8_4_ + auVar53._8_4_;
+  auVar39._12_4_ = auVar53._12_4_ + auVar53._12_4_;
+  auVar53 = vshufps_avx(auVar39,auVar39,0xd2);
+  auVar41._0_4_ = auVar53._0_4_ * auVar43._0_4_;
+  auVar41._4_4_ = auVar53._4_4_ * auVar43._4_4_;
+  auVar41._8_4_ = auVar53._8_4_ * auVar43._8_4_;
+  auVar41._12_4_ = auVar53._12_4_ * auVar43._12_4_;
+  auVar53 = vshufps_avx(auVar39,auVar39,0xc9);
+  auVar40._0_4_ = auVar53._0_4_ * auVar6._0_4_;
+  auVar40._4_4_ = auVar53._4_4_ * auVar6._4_4_;
+  auVar40._8_4_ = auVar53._8_4_ * auVar6._8_4_;
+  auVar40._12_4_ = auVar53._12_4_ * auVar6._12_4_;
+  auVar53 = vsubps_avx(auVar41,auVar40);
+  local_158.m128_f32[0] = auVar53._0_4_ + auVar48._0_4_ * auVar39._0_4_ + auVar26._0_4_;
+  local_158.m128_f32[1] = auVar53._4_4_ + auVar48._4_4_ * auVar39._4_4_ + auVar26._4_4_;
+  local_158.m128_f32[2] = auVar53._8_4_ + auVar48._8_4_ * auVar39._8_4_ + auVar26._8_4_;
+  local_158.m128_f32[3] = auVar53._12_4_ + auVar48._12_4_ * auVar39._12_4_ + auVar26._12_4_;
+  Float4QuatTransform((float4 *)in,(float4 *)out,(float4 *)&local_e8);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneB,(float4 *)&local_158);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneB,(float4 *)&local_e8);
   return;
 }
 
@@ -3681,8 +3692,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,0,1>
 
 void __cdecl
 XAnimBonePhysics_SolvePinConstraint_Internal<1,0,0>
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,float param_6,vec4_t *param_7)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *bodyPinPointA,
+          vec3_t *bodyPinPointB,float distance,float strength,vec4_t *constraintQuat)
 
 {
   vec4_t vVar1;
@@ -3742,30 +3753,30 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,0,0>
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_168;
   auVar30._4_8_ = local_c8._4_8_;
-  auVar30._0_4_ = param_3->v[0];
+  auVar30._0_4_ = bodyPinPointA->v[0];
   auVar30._12_4_ = 0;
-  auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)bodyPinPointA->v[1]),0x10);
+  auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)bodyPinPointA->v[2]),0x20);
   auVar26._4_8_ = auVar30._4_8_;
-  auVar26._0_4_ = param_4->v[0];
+  auVar26._0_4_ = bodyPinPointB->v[0];
   auVar26._12_4_ = 0;
-  auVar26 = vinsertps_avx(auVar26,ZEXT416((uint)param_4->v[1]),0x10);
-  _Var2 = (__m128)vinsertps_avx(auVar26,ZEXT416((uint)param_4->v[2]),0x20);
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  auVar26 = vinsertps_avx(auVar26,ZEXT416((uint)bodyPinPointB->v[1]),0x10);
+  _Var2 = (__m128)vinsertps_avx(auVar26,ZEXT416((uint)bodyPinPointB->v[2]),0x20);
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
     local_c8 = _Var2;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x51e,ASSERT_TYPE_ASSERT,"(physicsBoneB != 0)","%s");
   }
-  vVar1 = (param_2->state).rotationQuat;
-  fVar35 = param_2->invMass;
-  fVar31 = param_2->invInertiaTensor;
+  vVar1 = (physicsBoneB->state).rotationQuat;
+  fVar35 = physicsBoneB->invMass;
+  fVar31 = physicsBoneB->invInertiaTensor;
   auVar24._4_8_ = _Var2._4_8_;
-  auVar24._0_4_ = (param_2->state).position.v[0];
+  auVar24._0_4_ = (physicsBoneB->state).position.v[0];
   auVar24._12_4_ = 0;
-  auVar26 = vinsertps_avx(auVar24,ZEXT416((uint)(param_2->state).position.v[1]),0x10);
-  local_c8 = (__m128)vinsertps_avx(auVar26,ZEXT416((uint)(param_2->state).position.v[2]),0x20);
-  if (param_1 != (XAnimPhysicsBone *)0x0) {
+  auVar26 = vinsertps_avx(auVar24,ZEXT416((uint)(physicsBoneB->state).position.v[1]),0x10);
+  local_c8 = (__m128)vinsertps_avx(auVar26,ZEXT416((uint)(physicsBoneB->state).position.v[2]),0x20);
+  if (physicsBoneA != (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x531,ASSERT_TYPE_ASSERT,"(physicsBoneA == 0)","%s");
@@ -3892,8 +3903,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,0,0>
   auVar5._12_4_ = fVar34 * auVar30._12_4_;
   local_138 = (__m128)vsubps_avx(auVar27._0_16_,auVar5);
   local_c8 = (__m128)vsubps_avx(auVar27._0_16_,auVar18);
-  XAnimBonePhysics_ApplyPositionDelta(param_2,(float4 *)&local_c8);
-  XAnimBonePhysics_ApplyRotationDelta(param_2,(float4 *)&local_138);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneB,(float4 *)&local_c8);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneB,(float4 *)&local_138);
   return;
 }
 
@@ -3905,8 +3916,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<1,0,0>
 
 void __cdecl
 XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,float param_6,vec4_t *param_7)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *bodyPinPointA,
+          vec3_t *bodyPinPointB,float distance,float strength,vec4_t *constraintQuat)
 
 {
   vec4_t vVar1;
@@ -3993,30 +4004,30 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_198;
   auVar42._4_8_ = local_e8._4_8_;
-  auVar42._0_4_ = param_3->v[0];
+  auVar42._0_4_ = bodyPinPointA->v[0];
   auVar42._12_4_ = 0;
-  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)bodyPinPointA->v[1]),0x10);
+  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)bodyPinPointA->v[2]),0x20);
   auVar44._4_8_ = auVar42._4_8_;
-  auVar44._0_4_ = param_4->v[0];
+  auVar44._0_4_ = bodyPinPointB->v[0];
   auVar44._12_4_ = 0;
-  auVar44 = vinsertps_avx(auVar44,ZEXT416((uint)param_4->v[1]),0x10);
-  auVar44 = vinsertps_avx(auVar44,ZEXT416((uint)param_4->v[2]),0x20);
+  auVar44 = vinsertps_avx(auVar44,ZEXT416((uint)bodyPinPointB->v[1]),0x10);
+  auVar44 = vinsertps_avx(auVar44,ZEXT416((uint)bodyPinPointB->v[2]),0x20);
   _local_e8 = auVar44;
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x51e,ASSERT_TYPE_ASSERT,"(physicsBoneB != 0)","%s");
   }
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneA == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x522,ASSERT_TYPE_ASSERT,"(physicsBoneA != 0)","%s");
   }
-  vVar1 = (param_1->state).rotationQuat;
-  vVar2 = (param_2->state).rotationQuat;
-  local_168._4_4_ = param_1->invInertiaTensor;
-  fVar49 = param_2->invMass;
+  vVar1 = (physicsBoneA->state).rotationQuat;
+  vVar2 = (physicsBoneB->state).rotationQuat;
+  local_168._4_4_ = physicsBoneA->invInertiaTensor;
+  fVar49 = physicsBoneB->invMass;
   auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
   auVar5 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
   auVar7 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
@@ -4026,20 +4037,20 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
   auVar12._8_4_ = auVar6._8_4_ * auVar3._8_4_;
   auVar12._12_4_ = auVar6._12_4_ * auVar3._12_4_;
   auVar32._4_8_ = auVar44._4_8_;
-  auVar32._0_4_ = (param_1->state).position.v[0];
+  auVar32._0_4_ = (physicsBoneA->state).position.v[0];
   auVar32._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar32,ZEXT416((uint)(param_1->state).position.v[1]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(param_1->state).position.v[2]),0x20);
-  local_158._4_4_ = param_1->invMass;
+  auVar6 = vinsertps_avx(auVar32,ZEXT416((uint)(physicsBoneA->state).position.v[1]),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(physicsBoneA->state).position.v[2]),0x20);
+  local_158._4_4_ = physicsBoneA->invMass;
   local_158._0_4_ = local_158._4_4_;
   fStack_150 = (float)local_158._4_4_;
   fStack_14c = (float)local_158._4_4_;
   auVar37._4_8_ = auVar6._4_8_;
-  auVar37._0_4_ = (param_2->state).position.v[0];
+  auVar37._0_4_ = (physicsBoneB->state).position.v[0];
   auVar37._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar37,ZEXT416((uint)(param_2->state).position.v[1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_2->state).position.v[2]),0x20);
-  local_e8._4_4_ = param_2->invInertiaTensor;
+  auVar4 = vinsertps_avx(auVar37,ZEXT416((uint)(physicsBoneB->state).position.v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(physicsBoneB->state).position.v[2]),0x20);
+  local_e8._4_4_ = physicsBoneB->invInertiaTensor;
   local_e8._0_4_ = local_e8._4_4_;
   fStack_dc = auVar4._12_4_;
   fVar50 = fStack_dc;
@@ -4100,10 +4111,10 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
   auVar15._8_4_ = auVar3._8_4_ * auVar5._8_4_;
   auVar15._12_4_ = auVar3._12_4_ * auVar5._12_4_;
   auVar3 = vsubps_avx(auVar26,auVar15);
-  auVar16._4_4_ = param_5;
-  auVar16._0_4_ = param_5;
-  auVar16._8_4_ = param_5;
-  auVar16._12_4_ = param_5;
+  auVar16._4_4_ = distance;
+  auVar16._0_4_ = distance;
+  auVar16._8_4_ = distance;
+  auVar16._12_4_ = distance;
   auVar45._0_4_ = auVar3._0_4_ + auVar42._0_4_ * auVar29._0_4_ + auVar44._0_4_;
   auVar45._4_4_ = auVar3._4_4_ + auVar42._4_4_ * auVar29._4_4_ + auVar44._4_4_;
   auVar45._8_4_ = auVar3._8_4_ + auVar42._8_4_ * auVar29._8_4_ + auVar44._8_4_;
@@ -4142,10 +4153,10 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
   fStack_15c = (float)local_168._4_4_;
   auVar6 = vshufps_avx(auVar47,auVar47,0xc9);
   auVar41 = ZEXT1664(auVar6);
-  fVar36 = auVar4._0_4_ * (float)(auVar44._0_4_ & auVar42._0_4_) * param_6;
-  fVar38 = auVar4._4_4_ * (float)(auVar44._4_4_ & auVar42._4_4_) * param_6;
-  fVar39 = auVar4._8_4_ * (float)(auVar44._8_4_ & auVar42._8_4_) * param_6;
-  fVar40 = auVar4._12_4_ * (float)(auVar44._12_4_ & auVar42._12_4_) * param_6;
+  fVar36 = auVar4._0_4_ * (float)(auVar44._0_4_ & auVar42._0_4_) * strength;
+  fVar38 = auVar4._4_4_ * (float)(auVar44._4_4_ & auVar42._4_4_) * strength;
+  fVar39 = auVar4._8_4_ * (float)(auVar44._8_4_ & auVar42._8_4_) * strength;
+  fVar40 = auVar4._12_4_ * (float)(auVar44._12_4_ & auVar42._12_4_) * strength;
   auVar4._0_4_ = auVar6._0_4_ * auVar47._0_4_ * (float)local_168._4_4_;
   auVar4._4_4_ = auVar6._4_4_ * auVar47._4_4_ * (float)local_168._4_4_;
   auVar4._8_4_ = auVar6._8_4_ * auVar47._8_4_ * (float)local_168._4_4_;
@@ -4252,8 +4263,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
   local_158._0_4_ = auVar42._0_4_ * (float)local_158._0_4_;
   fStack_150 = auVar42._8_4_ * fStack_150;
   fStack_14c = auVar42._12_4_ * fStack_14c;
-  XAnimBonePhysics_ApplyPositionDelta(param_1,(float4 *)local_158);
-  XAnimBonePhysics_ApplyRotationDelta(param_1,(float4 *)local_168);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneA,(float4 *)local_158);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneA,(float4 *)local_168);
   auVar42 = vshufps_avx(auVar46._0_16_,auVar46._0_16_,0xd2);
   auVar22._0_4_ = auVar42._0_4_ * auVar34._0_4_;
   auVar22._4_4_ = auVar42._4_4_ * auVar34._4_4_;
@@ -4274,8 +4285,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
   auVar30._12_4_ = fVar52 * auVar31._12_4_;
   _local_168 = (__m128)vsubps_avx(auVar43._0_16_,auVar6);
   _local_158 = (__m128)vsubps_avx(auVar43._0_16_,auVar30);
-  XAnimBonePhysics_ApplyPositionDelta(param_2,(float4 *)local_158);
-  XAnimBonePhysics_ApplyRotationDelta(param_2,(float4 *)local_168);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneB,(float4 *)local_158);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneB,(float4 *)local_168);
   return;
 }
 
@@ -4287,8 +4298,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
 
 void __cdecl
 XAnimBonePhysics_SolvePinConstraint_Internal<0,0,1>
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,float param_6,vec4_t *param_7)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *bodyPinPointA,
+          vec3_t *bodyPinPointB,float distance,float strength,vec4_t *constraintQuat)
 
 {
   vec4_t vVar1;
@@ -4299,8 +4310,9 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,1>
   float fVar6;
   float fVar7;
   undefined1 auVar8 [16];
+  __m128 *in;
   __m128 *p_Var9;
-  __m128 *p_Var10;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
@@ -4354,26 +4366,25 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,1>
   undefined1 auVar61 [16];
   undefined1 auVar62 [16];
   undefined1 auVar63 [16];
-  undefined1 auVar64 [16];
-  undefined1 auVar65 [64];
-  float fVar66;
+  undefined1 auVar64 [64];
+  float fVar65;
+  float fVar68;
   float fVar69;
+  undefined1 auVar66 [16];
   float fVar70;
-  undefined1 auVar67 [16];
-  float fVar71;
-  undefined1 auVar68 [64];
-  undefined1 auVar72 [16];
-  undefined1 auVar73 [64];
+  undefined1 auVar67 [64];
+  undefined1 auVar71 [16];
+  undefined1 auVar72 [64];
+  undefined1 auVar73 [16];
   undefined1 auVar74 [16];
-  undefined1 auVar75 [16];
-  float fVar77;
+  float fVar76;
+  float fVar78;
   float fVar79;
   float fVar80;
-  float fVar81;
-  undefined1 auVar78 [64];
-  undefined1 auVar82 [16];
+  undefined1 auVar77 [64];
+  undefined1 auVar81 [16];
+  undefined1 auVar83 [16];
   undefined1 auVar84 [16];
-  undefined1 auVar85 [16];
   undefined1 auStackY_1d8 [32];
   __m128 local_1a8;
   __m128 local_198;
@@ -4409,126 +4420,126 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,1>
   float fStack_ec;
   undefined1 local_e8 [16];
   ulonglong local_d8;
-  undefined1 auVar76 [64];
-  undefined1 auVar83 [64];
-  undefined1 auVar86 [64];
+  undefined1 auVar75 [64];
+  undefined1 auVar82 [64];
+  undefined1 auVar85 [64];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  auVar72._4_8_ = local_e8._4_8_;
-  auVar72._0_4_ = param_3->v[0];
-  auVar72._12_4_ = 0;
-  auVar72 = vinsertps_avx(auVar72,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar72 = vinsertps_avx(auVar72,ZEXT416((uint)param_3->v[2]),0x20);
-  auVar74._4_8_ = auVar72._4_8_;
-  auVar74._0_4_ = param_4->v[0];
-  auVar74._12_4_ = 0;
-  auVar74 = vinsertps_avx(auVar74,ZEXT416((uint)param_4->v[1]),0x10);
-  auVar74 = vinsertps_avx(auVar74,ZEXT416((uint)param_4->v[2]),0x20);
-  local_e8 = auVar74;
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  auVar71._4_8_ = local_e8._4_8_;
+  auVar71._0_4_ = bodyPinPointA->v[0];
+  auVar71._12_4_ = 0;
+  auVar71 = vinsertps_avx(auVar71,ZEXT416((uint)bodyPinPointA->v[1]),0x10);
+  auVar71 = vinsertps_avx(auVar71,ZEXT416((uint)bodyPinPointA->v[2]),0x20);
+  auVar73._4_8_ = auVar71._4_8_;
+  auVar73._0_4_ = bodyPinPointB->v[0];
+  auVar73._12_4_ = 0;
+  auVar73 = vinsertps_avx(auVar73,ZEXT416((uint)bodyPinPointB->v[1]),0x10);
+  auVar73 = vinsertps_avx(auVar73,ZEXT416((uint)bodyPinPointB->v[2]),0x20);
+  local_e8 = auVar73;
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x51e,ASSERT_TYPE_ASSERT,"(physicsBoneB != 0)","%s");
   }
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneA == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x522,ASSERT_TYPE_ASSERT,"(physicsBoneA != 0)","%s");
   }
-  vVar1 = (param_1->state).rotationQuat;
-  vVar2 = (param_2->state).rotationQuat;
-  local_1a8.m128_f32[0] = param_1->invInertiaTensor;
-  auVar41 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
-  auVar24 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
-  auVar42 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
-  auVar62._4_8_ = auVar74._4_8_;
-  auVar62._0_4_ = (param_1->state).position.v[0];
-  auVar62._12_4_ = 0;
-  auVar62 = vinsertps_avx(auVar62,ZEXT416((uint)(param_1->state).position.v[1]),0x10);
-  auVar62 = vinsertps_avx(auVar62,ZEXT416((uint)(param_1->state).position.v[2]),0x20);
-  local_198.m128_f32[0] = param_1->invMass;
-  auVar67._4_8_ = auVar62._4_8_;
-  auVar67._0_4_ = (param_2->state).position.v[0];
-  auVar67._12_4_ = 0;
-  local_168 = param_2->invMass;
-  auVar11 = vinsertps_avx(auVar67,ZEXT416((uint)(param_2->state).position.v[1]),0x10);
-  local_e8 = vinsertps_avx(auVar11,ZEXT416((uint)(param_2->state).position.v[2]),0x20);
-  local_188._4_4_ = param_2->invInertiaTensor;
+  vVar1 = (physicsBoneA->state).rotationQuat;
+  vVar2 = (physicsBoneB->state).rotationQuat;
+  local_1a8.m128_f32[0] = physicsBoneA->invInertiaTensor;
+  auVar40 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
+  auVar23 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
+  auVar41 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
+  auVar61._4_8_ = auVar73._4_8_;
+  auVar61._0_4_ = (physicsBoneA->state).position.v[0];
+  auVar61._12_4_ = 0;
+  auVar61 = vinsertps_avx(auVar61,ZEXT416((uint)(physicsBoneA->state).position.v[1]),0x10);
+  auVar61 = vinsertps_avx(auVar61,ZEXT416((uint)(physicsBoneA->state).position.v[2]),0x20);
+  local_198.m128_f32[0] = physicsBoneA->invMass;
+  auVar66._4_8_ = auVar61._4_8_;
+  auVar66._0_4_ = (physicsBoneB->state).position.v[0];
+  auVar66._12_4_ = 0;
+  local_168 = physicsBoneB->invMass;
+  auVar10 = vinsertps_avx(auVar66,ZEXT416((uint)(physicsBoneB->state).position.v[1]),0x10);
+  local_e8 = vinsertps_avx(auVar10,ZEXT416((uint)(physicsBoneB->state).position.v[2]),0x20);
+  local_188._4_4_ = physicsBoneB->invInertiaTensor;
   local_188._0_4_ = local_188._4_4_;
   fStack_180 = (float)local_188._4_4_;
   fStack_17c = (float)local_188._4_4_;
-  auVar11 = vshufps_avx(auVar72,auVar72,0xd2);
-  auVar40._0_4_ = auVar11._0_4_ * auVar42._0_4_;
-  auVar40._4_4_ = auVar11._4_4_ * auVar42._4_4_;
-  auVar40._8_4_ = auVar11._8_4_ * auVar42._8_4_;
-  auVar40._12_4_ = auVar11._12_4_ * auVar42._12_4_;
-  auVar11 = vshufps_avx(auVar72,auVar72,0xc9);
-  auVar22._0_4_ = auVar11._0_4_ * auVar41._0_4_;
-  auVar22._4_4_ = auVar11._4_4_ * auVar41._4_4_;
-  auVar22._8_4_ = auVar11._8_4_ * auVar41._8_4_;
-  auVar22._12_4_ = auVar11._12_4_ * auVar41._12_4_;
-  auVar11 = vsubps_avx(auVar40,auVar22);
-  auVar52._0_4_ = auVar11._0_4_ + auVar11._0_4_;
-  auVar52._4_4_ = auVar11._4_4_ + auVar11._4_4_;
-  auVar52._8_4_ = auVar11._8_4_ + auVar11._8_4_;
-  auVar52._12_4_ = auVar11._12_4_ + auVar11._12_4_;
-  auVar11 = vshufps_avx(auVar52,auVar52,0xc9);
-  auVar23._0_4_ = auVar11._0_4_ * auVar41._0_4_;
-  auVar23._4_4_ = auVar11._4_4_ * auVar41._4_4_;
-  auVar23._8_4_ = auVar11._8_4_ * auVar41._8_4_;
-  auVar23._12_4_ = auVar11._12_4_ * auVar41._12_4_;
-  auVar11 = vshufps_avx(auVar52,auVar52,0xd2);
-  auVar41._0_4_ = auVar11._0_4_ * auVar42._0_4_;
-  auVar41._4_4_ = auVar11._4_4_ * auVar42._4_4_;
-  auVar41._8_4_ = auVar11._8_4_ * auVar42._8_4_;
-  auVar41._12_4_ = auVar11._12_4_ * auVar42._12_4_;
-  auVar11 = vsubps_avx(auVar41,auVar23);
-  auVar84._0_4_ = auVar11._0_4_ + auVar24._0_4_ * auVar52._0_4_ + auVar72._0_4_;
-  auVar84._4_4_ = auVar11._4_4_ + auVar24._4_4_ * auVar52._4_4_ + auVar72._4_4_;
-  auVar84._8_4_ = auVar11._8_4_ + auVar24._8_4_ * auVar52._8_4_ + auVar72._8_4_;
-  auVar84._12_4_ = auVar11._12_4_ + auVar24._12_4_ * auVar52._12_4_ + auVar72._12_4_;
-  auVar72 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xc9);
-  auVar11 = vshufps_avx(auVar74,auVar74,0xc9);
-  auVar41 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xd2);
-  auVar24._0_4_ = auVar11._0_4_ * auVar41._0_4_;
-  auVar24._4_4_ = auVar11._4_4_ * auVar41._4_4_;
-  auVar24._8_4_ = auVar11._8_4_ * auVar41._8_4_;
-  auVar24._12_4_ = auVar11._12_4_ * auVar41._12_4_;
-  auVar11 = vshufps_avx(auVar74,auVar74,0xd2);
-  auVar42._0_4_ = auVar11._0_4_ * auVar72._0_4_;
-  auVar42._4_4_ = auVar11._4_4_ * auVar72._4_4_;
-  auVar42._8_4_ = auVar11._8_4_ * auVar72._8_4_;
-  auVar42._12_4_ = auVar11._12_4_ * auVar72._12_4_;
-  auVar11 = vsubps_avx(auVar42,auVar24);
-  auVar53._0_4_ = auVar11._0_4_ + auVar11._0_4_;
-  auVar53._4_4_ = auVar11._4_4_ + auVar11._4_4_;
-  auVar53._8_4_ = auVar11._8_4_ + auVar11._8_4_;
-  auVar53._12_4_ = auVar11._12_4_ + auVar11._12_4_;
-  auVar11 = vshufps_avx(auVar53,auVar53,0xd2);
-  auVar24 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xff);
-  auVar42 = vshufps_avx(auVar53,auVar53,0xc9);
-  auVar25._0_4_ = auVar42._0_4_ * auVar41._0_4_;
-  auVar25._4_4_ = auVar42._4_4_ * auVar41._4_4_;
-  auVar25._8_4_ = auVar42._8_4_ * auVar41._8_4_;
-  auVar25._12_4_ = auVar42._12_4_ * auVar41._12_4_;
-  auVar43._0_4_ = auVar11._0_4_ * auVar72._0_4_;
-  auVar43._4_4_ = auVar11._4_4_ * auVar72._4_4_;
-  auVar43._8_4_ = auVar11._8_4_ * auVar72._8_4_;
-  auVar43._12_4_ = auVar11._12_4_ * auVar72._12_4_;
-  auVar72 = vsubps_avx(auVar43,auVar25);
-  local_158 = auVar72._0_4_ + auVar24._0_4_ * auVar53._0_4_ + auVar74._0_4_;
-  fStack_154 = auVar72._4_4_ + auVar24._4_4_ * auVar53._4_4_ + auVar74._4_4_;
-  fStack_150 = auVar72._8_4_ + auVar24._8_4_ * auVar53._8_4_ + auVar74._8_4_;
-  fStack_14c = auVar72._12_4_ + auVar24._12_4_ * auVar53._12_4_ + auVar74._12_4_;
-  auVar11._0_4_ = local_e8._0_4_ + local_158;
-  auVar11._4_4_ = local_e8._4_4_ + fStack_154;
-  auVar11._8_4_ = local_e8._8_4_ + fStack_150;
-  auVar11._12_4_ = local_e8._12_4_ + fStack_14c;
-  auVar63._0_4_ = auVar62._0_4_ + auVar84._0_4_;
-  auVar63._4_4_ = auVar62._4_4_ + auVar84._4_4_;
-  auVar63._8_4_ = auVar62._8_4_ + auVar84._8_4_;
-  auVar63._12_4_ = auVar62._12_4_ + auVar84._12_4_;
-  auVar72 = vsubps_avx(auVar11,auVar63);
+  auVar10 = vshufps_avx(auVar71,auVar71,0xd2);
+  auVar39._0_4_ = auVar10._0_4_ * auVar41._0_4_;
+  auVar39._4_4_ = auVar10._4_4_ * auVar41._4_4_;
+  auVar39._8_4_ = auVar10._8_4_ * auVar41._8_4_;
+  auVar39._12_4_ = auVar10._12_4_ * auVar41._12_4_;
+  auVar10 = vshufps_avx(auVar71,auVar71,0xc9);
+  auVar21._0_4_ = auVar10._0_4_ * auVar40._0_4_;
+  auVar21._4_4_ = auVar10._4_4_ * auVar40._4_4_;
+  auVar21._8_4_ = auVar10._8_4_ * auVar40._8_4_;
+  auVar21._12_4_ = auVar10._12_4_ * auVar40._12_4_;
+  auVar10 = vsubps_avx(auVar39,auVar21);
+  auVar51._0_4_ = auVar10._0_4_ + auVar10._0_4_;
+  auVar51._4_4_ = auVar10._4_4_ + auVar10._4_4_;
+  auVar51._8_4_ = auVar10._8_4_ + auVar10._8_4_;
+  auVar51._12_4_ = auVar10._12_4_ + auVar10._12_4_;
+  auVar10 = vshufps_avx(auVar51,auVar51,0xc9);
+  auVar22._0_4_ = auVar10._0_4_ * auVar40._0_4_;
+  auVar22._4_4_ = auVar10._4_4_ * auVar40._4_4_;
+  auVar22._8_4_ = auVar10._8_4_ * auVar40._8_4_;
+  auVar22._12_4_ = auVar10._12_4_ * auVar40._12_4_;
+  auVar10 = vshufps_avx(auVar51,auVar51,0xd2);
+  auVar40._0_4_ = auVar10._0_4_ * auVar41._0_4_;
+  auVar40._4_4_ = auVar10._4_4_ * auVar41._4_4_;
+  auVar40._8_4_ = auVar10._8_4_ * auVar41._8_4_;
+  auVar40._12_4_ = auVar10._12_4_ * auVar41._12_4_;
+  auVar10 = vsubps_avx(auVar40,auVar22);
+  auVar83._0_4_ = auVar10._0_4_ + auVar23._0_4_ * auVar51._0_4_ + auVar71._0_4_;
+  auVar83._4_4_ = auVar10._4_4_ + auVar23._4_4_ * auVar51._4_4_ + auVar71._4_4_;
+  auVar83._8_4_ = auVar10._8_4_ + auVar23._8_4_ * auVar51._8_4_ + auVar71._8_4_;
+  auVar83._12_4_ = auVar10._12_4_ + auVar23._12_4_ * auVar51._12_4_ + auVar71._12_4_;
+  auVar71 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xc9);
+  auVar10 = vshufps_avx(auVar73,auVar73,0xc9);
+  auVar40 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xd2);
+  auVar23._0_4_ = auVar10._0_4_ * auVar40._0_4_;
+  auVar23._4_4_ = auVar10._4_4_ * auVar40._4_4_;
+  auVar23._8_4_ = auVar10._8_4_ * auVar40._8_4_;
+  auVar23._12_4_ = auVar10._12_4_ * auVar40._12_4_;
+  auVar10 = vshufps_avx(auVar73,auVar73,0xd2);
+  auVar41._0_4_ = auVar10._0_4_ * auVar71._0_4_;
+  auVar41._4_4_ = auVar10._4_4_ * auVar71._4_4_;
+  auVar41._8_4_ = auVar10._8_4_ * auVar71._8_4_;
+  auVar41._12_4_ = auVar10._12_4_ * auVar71._12_4_;
+  auVar10 = vsubps_avx(auVar41,auVar23);
+  auVar52._0_4_ = auVar10._0_4_ + auVar10._0_4_;
+  auVar52._4_4_ = auVar10._4_4_ + auVar10._4_4_;
+  auVar52._8_4_ = auVar10._8_4_ + auVar10._8_4_;
+  auVar52._12_4_ = auVar10._12_4_ + auVar10._12_4_;
+  auVar10 = vshufps_avx(auVar52,auVar52,0xd2);
+  auVar23 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xff);
+  auVar41 = vshufps_avx(auVar52,auVar52,0xc9);
+  auVar24._0_4_ = auVar41._0_4_ * auVar40._0_4_;
+  auVar24._4_4_ = auVar41._4_4_ * auVar40._4_4_;
+  auVar24._8_4_ = auVar41._8_4_ * auVar40._8_4_;
+  auVar24._12_4_ = auVar41._12_4_ * auVar40._12_4_;
+  auVar42._0_4_ = auVar10._0_4_ * auVar71._0_4_;
+  auVar42._4_4_ = auVar10._4_4_ * auVar71._4_4_;
+  auVar42._8_4_ = auVar10._8_4_ * auVar71._8_4_;
+  auVar42._12_4_ = auVar10._12_4_ * auVar71._12_4_;
+  auVar71 = vsubps_avx(auVar42,auVar24);
+  local_158 = auVar71._0_4_ + auVar23._0_4_ * auVar52._0_4_ + auVar73._0_4_;
+  fStack_154 = auVar71._4_4_ + auVar23._4_4_ * auVar52._4_4_ + auVar73._4_4_;
+  fStack_150 = auVar71._8_4_ + auVar23._8_4_ * auVar52._8_4_ + auVar73._8_4_;
+  fStack_14c = auVar71._12_4_ + auVar23._12_4_ * auVar52._12_4_ + auVar73._12_4_;
+  auVar10._0_4_ = local_e8._0_4_ + local_158;
+  auVar10._4_4_ = local_e8._4_4_ + fStack_154;
+  auVar10._8_4_ = local_e8._8_4_ + fStack_150;
+  auVar10._12_4_ = local_e8._12_4_ + fStack_14c;
+  auVar62._0_4_ = auVar61._0_4_ + auVar83._0_4_;
+  auVar62._4_4_ = auVar61._4_4_ + auVar83._4_4_;
+  auVar62._8_4_ = auVar61._8_4_ + auVar83._8_4_;
+  auVar62._12_4_ = auVar61._12_4_ + auVar83._12_4_;
+  auVar71 = vsubps_avx(auVar10,auVar62);
   local_1a8.m128_f32[1] = local_1a8.m128_f32[0];
   local_1a8.m128_f32[2] = local_1a8.m128_f32[0];
   local_1a8.m128_f32[3] = local_1a8.m128_f32[0];
@@ -4538,345 +4549,345 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,1>
   fStack_164 = local_168;
   fStack_160 = local_168;
   fStack_15c = local_168;
-  if ((param_2->flags & 0x20) == 0) {
+  if ((physicsBoneB->flags & 0x20) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x55f,ASSERT_TYPE_ASSERT,
                        "(physicsBoneB->flags & XANIM_PHYSICS_BONE_FLAG_HAS_TRANSLATIONAL_SPRING)",
                        "%s");
   }
-  auVar74 = vshufps_avx(auVar72,auVar72,0xc9);
-  local_178.m128_f32[0] = param_7->v[0];
-  local_178.m128_f32[1] = param_7->v[1];
-  local_178.m128_f32[2] = param_7->v[2];
-  local_178.m128_f32[3] = param_7->v[3];
-  pXVar3 = param_2->properties;
-  auVar12._0_4_ = local_178.m128_f32[0] * -1.0;
-  auVar12._4_4_ = local_178.m128_f32[1] * -1.0;
-  auVar12._8_4_ = local_178.m128_f32[2] * -1.0;
-  auVar12._12_4_ = local_178.m128_f32[3] * 1.0;
-  auVar62 = vshufps_avx(auVar12,auVar12,0xc9);
-  auVar11 = vshufps_avx(auVar12,auVar12,0xd2);
-  auVar41 = vshufps_avx(auVar12,auVar12,0xff);
-  fVar77 = auVar11._0_4_;
-  auVar26._0_4_ = auVar74._0_4_ * fVar77;
-  fVar80 = auVar11._4_4_;
-  auVar26._4_4_ = auVar74._4_4_ * fVar80;
-  fVar4 = auVar11._8_4_;
-  auVar26._8_4_ = auVar74._8_4_ * fVar4;
-  fVar6 = auVar11._12_4_;
-  auVar26._12_4_ = auVar74._12_4_ * fVar6;
-  auVar74 = vshufps_avx(auVar72,auVar72,0xd2);
-  fVar79 = auVar62._0_4_;
-  auVar44._0_4_ = auVar74._0_4_ * fVar79;
-  fVar81 = auVar62._4_4_;
-  auVar44._4_4_ = auVar74._4_4_ * fVar81;
-  fVar5 = auVar62._8_4_;
-  auVar44._8_4_ = auVar74._8_4_ * fVar5;
-  fVar7 = auVar62._12_4_;
-  auVar44._12_4_ = auVar74._12_4_ * fVar7;
-  auVar74 = vsubps_avx(auVar44,auVar26);
-  auVar54._0_4_ = auVar74._0_4_ + auVar74._0_4_;
-  auVar54._4_4_ = auVar74._4_4_ + auVar74._4_4_;
-  auVar54._8_4_ = auVar74._8_4_ + auVar74._8_4_;
-  auVar54._12_4_ = auVar74._12_4_ + auVar74._12_4_;
-  fVar66 = auVar41._0_4_;
-  fVar69 = auVar41._4_4_;
-  fVar70 = auVar41._8_4_;
-  fVar71 = auVar41._12_4_;
-  auVar74 = vshufps_avx(auVar54,auVar54,0xc9);
-  auVar27._0_4_ = auVar74._0_4_ * fVar77;
-  auVar27._4_4_ = auVar74._4_4_ * fVar80;
-  auVar27._8_4_ = auVar74._8_4_ * fVar4;
-  auVar27._12_4_ = auVar74._12_4_ * fVar6;
-  auVar62 = vshufps_avx(auVar54,auVar54,0xd2);
-  auVar55._4_8_ = local_e8._4_8_;
-  auVar55._0_4_ = (pXVar3->translationalSpring).minLimit.v[0];
-  auVar55._12_4_ = 0;
-  auVar74 = vinsertps_avx(auVar55,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[1]),0x10);
-  auVar74 = vinsertps_avx(auVar74,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[2]),0x20);
-  auVar45._0_4_ = auVar62._0_4_ * fVar79;
-  auVar45._4_4_ = auVar62._4_4_ * fVar81;
-  auVar45._8_4_ = auVar62._8_4_ * fVar5;
-  auVar45._12_4_ = auVar62._12_4_ * fVar7;
-  auVar62 = vsubps_avx(auVar45,auVar27);
-  auVar64._0_4_ = auVar62._0_4_ + fVar66 * auVar54._0_4_ + auVar72._0_4_;
-  auVar64._4_4_ = auVar62._4_4_ + fVar69 * auVar54._4_4_ + auVar72._4_4_;
-  auVar64._8_4_ = auVar62._8_4_ + fVar70 * auVar54._8_4_ + auVar72._8_4_;
-  auVar64._12_4_ = auVar62._12_4_ + fVar71 * auVar54._12_4_ + auVar72._12_4_;
-  auVar11 = vsubps_avx(auVar64,auVar74);
-  auVar72 = vcmpps_avx(auVar64,auVar74,1);
-  auVar46._4_8_ = auVar74._4_8_;
-  auVar46._0_4_ = (pXVar3->translationalSpring).maxLimit.v[0];
-  auVar46._12_4_ = 0;
-  auVar74 = vinsertps_avx(auVar46,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[1]),0x10);
-  auVar62 = vinsertps_avx(auVar74,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[2]),0x20);
-  auVar41 = vsubps_avx(auVar64,auVar62);
-  auVar74 = vcmpps_avx(auVar62,auVar64,1);
-  local_e8._0_12_ = auVar62._0_12_;
+  auVar73 = vshufps_avx(auVar71,auVar71,0xc9);
+  local_178.m128_f32[0] = constraintQuat->v[0];
+  local_178.m128_f32[1] = constraintQuat->v[1];
+  local_178.m128_f32[2] = constraintQuat->v[2];
+  local_178.m128_f32[3] = constraintQuat->v[3];
+  pXVar3 = physicsBoneB->properties;
+  auVar11._0_4_ = local_178.m128_f32[0] * -1.0;
+  auVar11._4_4_ = local_178.m128_f32[1] * -1.0;
+  auVar11._8_4_ = local_178.m128_f32[2] * -1.0;
+  auVar11._12_4_ = local_178.m128_f32[3] * 1.0;
+  auVar61 = vshufps_avx(auVar11,auVar11,0xc9);
+  auVar10 = vshufps_avx(auVar11,auVar11,0xd2);
+  auVar40 = vshufps_avx(auVar11,auVar11,0xff);
+  fVar76 = auVar10._0_4_;
+  auVar25._0_4_ = auVar73._0_4_ * fVar76;
+  fVar79 = auVar10._4_4_;
+  auVar25._4_4_ = auVar73._4_4_ * fVar79;
+  fVar4 = auVar10._8_4_;
+  auVar25._8_4_ = auVar73._8_4_ * fVar4;
+  fVar6 = auVar10._12_4_;
+  auVar25._12_4_ = auVar73._12_4_ * fVar6;
+  auVar73 = vshufps_avx(auVar71,auVar71,0xd2);
+  fVar78 = auVar61._0_4_;
+  auVar43._0_4_ = auVar73._0_4_ * fVar78;
+  fVar80 = auVar61._4_4_;
+  auVar43._4_4_ = auVar73._4_4_ * fVar80;
+  fVar5 = auVar61._8_4_;
+  auVar43._8_4_ = auVar73._8_4_ * fVar5;
+  fVar7 = auVar61._12_4_;
+  auVar43._12_4_ = auVar73._12_4_ * fVar7;
+  auVar73 = vsubps_avx(auVar43,auVar25);
+  auVar53._0_4_ = auVar73._0_4_ + auVar73._0_4_;
+  auVar53._4_4_ = auVar73._4_4_ + auVar73._4_4_;
+  auVar53._8_4_ = auVar73._8_4_ + auVar73._8_4_;
+  auVar53._12_4_ = auVar73._12_4_ + auVar73._12_4_;
+  fVar65 = auVar40._0_4_;
+  fVar68 = auVar40._4_4_;
+  fVar69 = auVar40._8_4_;
+  fVar70 = auVar40._12_4_;
+  auVar73 = vshufps_avx(auVar53,auVar53,0xc9);
+  auVar26._0_4_ = auVar73._0_4_ * fVar76;
+  auVar26._4_4_ = auVar73._4_4_ * fVar79;
+  auVar26._8_4_ = auVar73._8_4_ * fVar4;
+  auVar26._12_4_ = auVar73._12_4_ * fVar6;
+  auVar61 = vshufps_avx(auVar53,auVar53,0xd2);
+  auVar54._4_8_ = local_e8._4_8_;
+  auVar54._0_4_ = (pXVar3->translationalSpring).minLimit.v[0];
+  auVar54._12_4_ = 0;
+  auVar73 = vinsertps_avx(auVar54,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[1]),0x10);
+  auVar73 = vinsertps_avx(auVar73,ZEXT416((uint)(pXVar3->translationalSpring).minLimit.v[2]),0x20);
+  auVar44._0_4_ = auVar61._0_4_ * fVar78;
+  auVar44._4_4_ = auVar61._4_4_ * fVar80;
+  auVar44._8_4_ = auVar61._8_4_ * fVar5;
+  auVar44._12_4_ = auVar61._12_4_ * fVar7;
+  auVar61 = vsubps_avx(auVar44,auVar26);
+  auVar63._0_4_ = auVar61._0_4_ + fVar65 * auVar53._0_4_ + auVar71._0_4_;
+  auVar63._4_4_ = auVar61._4_4_ + fVar68 * auVar53._4_4_ + auVar71._4_4_;
+  auVar63._8_4_ = auVar61._8_4_ + fVar69 * auVar53._8_4_ + auVar71._8_4_;
+  auVar63._12_4_ = auVar61._12_4_ + fVar70 * auVar53._12_4_ + auVar71._12_4_;
+  auVar10 = vsubps_avx(auVar63,auVar73);
+  auVar71 = vcmpps_avx(auVar63,auVar73,1);
+  auVar45._4_8_ = auVar73._4_8_;
+  auVar45._0_4_ = (pXVar3->translationalSpring).maxLimit.v[0];
+  auVar45._12_4_ = 0;
+  auVar73 = vinsertps_avx(auVar45,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[1]),0x10);
+  auVar61 = vinsertps_avx(auVar73,ZEXT416((uint)(pXVar3->translationalSpring).maxLimit.v[2]),0x20);
+  auVar40 = vsubps_avx(auVar63,auVar61);
+  auVar73 = vcmpps_avx(auVar61,auVar63,1);
+  local_e8._0_12_ = auVar61._0_12_;
   local_e8._12_4_ = 0;
-  auVar28._4_8_ = auVar62._4_8_;
-  auVar28._0_4_ = (pXVar3->translationalSpring).strength.v[0];
-  auVar28._12_4_ = 0;
-  auVar62 = vinsertps_avx(auVar28,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[1]),0x10);
-  auVar62 = vinsertps_avx(auVar62,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[2]),0x20);
-  auVar16._0_4_ = auVar64._0_4_ * auVar62._0_4_;
-  auVar16._4_4_ = auVar64._4_4_ * auVar62._4_4_;
-  auVar16._8_4_ = auVar64._8_4_ * auVar62._8_4_;
-  auVar16._12_4_ = auVar64._12_4_ * auVar62._12_4_;
-  auVar72 = vblendvps_avx(auVar16,auVar11,auVar72);
-  auVar72 = vblendvps_avx(auVar72,auVar41,auVar74);
-  auVar78 = ZEXT1664(auVar72);
-  auVar72 = vshufps_avx(auVar84,auVar84,0xd2);
-  auVar47._0_4_ = auVar72._0_4_ * fVar79;
-  auVar47._4_4_ = auVar72._4_4_ * fVar81;
-  auVar47._8_4_ = auVar72._8_4_ * fVar5;
-  auVar47._12_4_ = auVar72._12_4_ * fVar7;
-  auVar72 = vshufps_avx(auVar84,auVar84,0xc9);
-  auVar29._0_4_ = auVar72._0_4_ * fVar77;
-  auVar29._4_4_ = auVar72._4_4_ * fVar80;
-  auVar29._8_4_ = auVar72._8_4_ * fVar4;
-  auVar29._12_4_ = auVar72._12_4_ * fVar6;
-  auVar72 = vsubps_avx(auVar47,auVar29);
-  auVar56._0_4_ = auVar72._0_4_ + auVar72._0_4_;
-  auVar56._4_4_ = auVar72._4_4_ + auVar72._4_4_;
-  auVar56._8_4_ = auVar72._8_4_ + auVar72._8_4_;
-  auVar56._12_4_ = auVar72._12_4_ + auVar72._12_4_;
-  auVar72 = vshufps_avx(auVar56,auVar56,0xc9);
-  auVar30._0_4_ = auVar72._0_4_ * fVar77;
-  auVar30._4_4_ = auVar72._4_4_ * fVar80;
-  auVar30._8_4_ = auVar72._8_4_ * fVar4;
-  auVar30._12_4_ = auVar72._12_4_ * fVar6;
-  auVar72 = vshufps_avx(auVar56,auVar56,0xd2);
-  auVar48._0_4_ = auVar72._0_4_ * fVar79;
-  auVar48._4_4_ = auVar72._4_4_ * fVar81;
-  auVar48._8_4_ = auVar72._8_4_ * fVar5;
-  auVar48._12_4_ = auVar72._12_4_ * fVar7;
-  auVar72 = vsubps_avx(auVar48,auVar30);
-  auVar75._0_4_ = auVar72._0_4_ + fVar66 * auVar56._0_4_ + auVar84._0_4_;
-  auVar75._4_4_ = auVar72._4_4_ + fVar69 * auVar56._4_4_ + auVar84._4_4_;
-  auVar75._8_4_ = auVar72._8_4_ + fVar70 * auVar56._8_4_ + auVar84._8_4_;
-  auVar75._12_4_ = auVar72._12_4_ + fVar71 * auVar56._12_4_ + auVar84._12_4_;
-  auVar76 = ZEXT1664(auVar75);
+  auVar27._4_8_ = auVar61._4_8_;
+  auVar27._0_4_ = (pXVar3->translationalSpring).strength.v[0];
+  auVar27._12_4_ = 0;
+  auVar61 = vinsertps_avx(auVar27,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[1]),0x10);
+  auVar61 = vinsertps_avx(auVar61,ZEXT416((uint)(pXVar3->translationalSpring).strength.v[2]),0x20);
+  auVar15._0_4_ = auVar63._0_4_ * auVar61._0_4_;
+  auVar15._4_4_ = auVar63._4_4_ * auVar61._4_4_;
+  auVar15._8_4_ = auVar63._8_4_ * auVar61._8_4_;
+  auVar15._12_4_ = auVar63._12_4_ * auVar61._12_4_;
+  auVar71 = vblendvps_avx(auVar15,auVar10,auVar71);
+  auVar71 = vblendvps_avx(auVar71,auVar40,auVar73);
+  auVar77 = ZEXT1664(auVar71);
+  auVar71 = vshufps_avx(auVar83,auVar83,0xd2);
+  auVar46._0_4_ = auVar71._0_4_ * fVar78;
+  auVar46._4_4_ = auVar71._4_4_ * fVar80;
+  auVar46._8_4_ = auVar71._8_4_ * fVar5;
+  auVar46._12_4_ = auVar71._12_4_ * fVar7;
+  auVar71 = vshufps_avx(auVar83,auVar83,0xc9);
+  auVar28._0_4_ = auVar71._0_4_ * fVar76;
+  auVar28._4_4_ = auVar71._4_4_ * fVar79;
+  auVar28._8_4_ = auVar71._8_4_ * fVar4;
+  auVar28._12_4_ = auVar71._12_4_ * fVar6;
+  auVar71 = vsubps_avx(auVar46,auVar28);
+  auVar55._0_4_ = auVar71._0_4_ + auVar71._0_4_;
+  auVar55._4_4_ = auVar71._4_4_ + auVar71._4_4_;
+  auVar55._8_4_ = auVar71._8_4_ + auVar71._8_4_;
+  auVar55._12_4_ = auVar71._12_4_ + auVar71._12_4_;
+  auVar71 = vshufps_avx(auVar55,auVar55,0xc9);
+  auVar29._0_4_ = auVar71._0_4_ * fVar76;
+  auVar29._4_4_ = auVar71._4_4_ * fVar79;
+  auVar29._8_4_ = auVar71._8_4_ * fVar4;
+  auVar29._12_4_ = auVar71._12_4_ * fVar6;
+  auVar71 = vshufps_avx(auVar55,auVar55,0xd2);
+  auVar47._0_4_ = auVar71._0_4_ * fVar78;
+  auVar47._4_4_ = auVar71._4_4_ * fVar80;
+  auVar47._8_4_ = auVar71._8_4_ * fVar5;
+  auVar47._12_4_ = auVar71._12_4_ * fVar7;
+  auVar71 = vsubps_avx(auVar47,auVar29);
+  auVar74._0_4_ = auVar71._0_4_ + fVar65 * auVar55._0_4_ + auVar83._0_4_;
+  auVar74._4_4_ = auVar71._4_4_ + fVar68 * auVar55._4_4_ + auVar83._4_4_;
+  auVar74._8_4_ = auVar71._8_4_ + fVar69 * auVar55._8_4_ + auVar83._8_4_;
+  auVar74._12_4_ = auVar71._12_4_ + fVar70 * auVar55._12_4_ + auVar83._12_4_;
+  auVar75 = ZEXT1664(auVar74);
   auVar8._4_4_ = fStack_154;
   auVar8._0_4_ = local_158;
   auVar8._8_4_ = fStack_150;
   auVar8._12_4_ = fStack_14c;
-  auVar72 = vshufps_avx(auVar8,auVar8,0xd2);
-  auVar49._0_4_ = auVar72._0_4_ * fVar79;
-  auVar49._4_4_ = auVar72._4_4_ * fVar81;
-  auVar49._8_4_ = auVar72._8_4_ * fVar5;
-  auVar49._12_4_ = auVar72._12_4_ * fVar7;
-  auVar72 = vshufps_avx(auVar8,auVar8,0xc9);
-  auVar31._0_4_ = auVar72._0_4_ * fVar77;
-  auVar31._4_4_ = auVar72._4_4_ * fVar80;
-  auVar31._8_4_ = auVar72._8_4_ * fVar4;
-  auVar31._12_4_ = auVar72._12_4_ * fVar6;
-  auVar72 = vsubps_avx(auVar49,auVar31);
-  auVar57._0_4_ = auVar72._0_4_ + auVar72._0_4_;
-  auVar57._4_4_ = auVar72._4_4_ + auVar72._4_4_;
-  auVar57._8_4_ = auVar72._8_4_ + auVar72._8_4_;
-  auVar57._12_4_ = auVar72._12_4_ + auVar72._12_4_;
-  auVar72 = vshufps_avx(auVar57,auVar57,0xd2);
-  auVar74 = vshufps_avx(auVar57,auVar57,0xc9);
-  auVar50._0_4_ = auVar72._0_4_ * fVar79;
-  auVar50._4_4_ = auVar72._4_4_ * fVar81;
-  auVar50._8_4_ = auVar72._8_4_ * fVar5;
-  auVar50._12_4_ = auVar72._12_4_ * fVar7;
-  auVar32._0_4_ = auVar74._0_4_ * fVar77;
-  auVar32._4_4_ = auVar74._4_4_ * fVar80;
-  auVar32._8_4_ = auVar74._8_4_ * fVar4;
-  auVar32._12_4_ = auVar74._12_4_ * fVar6;
-  auVar72 = vsubps_avx(auVar50,auVar32);
-  auVar85._0_4_ = auVar72._0_4_ + fVar66 * auVar57._0_4_ + local_158;
-  auVar85._4_4_ = auVar72._4_4_ + fVar69 * auVar57._4_4_ + fStack_154;
-  auVar85._8_4_ = auVar72._8_4_ + fVar70 * auVar57._8_4_ + fStack_150;
-  auVar85._12_4_ = auVar72._12_4_ + fVar71 * auVar57._12_4_ + fStack_14c;
-  auVar86 = ZEXT1664(auVar85);
-  auVar33._0_4_ = local_1a8.m128_f32[0] * auVar75._0_4_ * auVar75._0_4_;
-  auVar33._4_4_ = local_1a8.m128_f32[0] * auVar75._4_4_ * auVar75._4_4_;
-  auVar33._8_4_ = local_1a8.m128_f32[0] * auVar75._8_4_ * auVar75._8_4_;
-  auVar33._12_4_ = local_1a8.m128_f32[0] * auVar75._12_4_ * auVar75._12_4_;
-  auVar82._12_4_ = 0;
-  auVar82._0_12_ = ZEXT412(0);
-  auVar82 = auVar82 << 0x20;
-  auVar83 = ZEXT1264(ZEXT412(0)) << 0x20;
-  auVar72 = vshufps_avx(auVar75,auVar75,0xc9);
-  auVar73 = ZEXT1664(auVar72);
-  auVar13._0_4_ = auVar72._0_4_ * auVar75._0_4_ * local_1a8.m128_f32[0];
-  auVar13._4_4_ = auVar72._4_4_ * auVar75._4_4_ * local_1a8.m128_f32[0];
-  auVar13._8_4_ = auVar72._8_4_ * auVar75._8_4_ * local_1a8.m128_f32[0];
-  auVar13._12_4_ = auVar72._12_4_ * auVar75._12_4_ * local_1a8.m128_f32[0];
-  auVar72 = vsubps_avx(auVar82,auVar13);
-  auVar74 = vshufps_avx(auVar72,auVar72,0x98);
-  auVar62 = vshufps_avx(auVar72,auVar72,0x86);
-  auVar72 = vshufps_avx(auVar72,auVar72,0xa1);
-  auVar11 = vshufps_avx(auVar33,auVar33,0xd2);
-  auVar41 = vshufps_avx(auVar33,auVar33,0xc9);
-  auVar34._0_4_ = auVar41._0_4_ + auVar11._0_4_ + local_198.m128_f32[0];
-  auVar34._4_4_ = auVar41._4_4_ + auVar11._4_4_ + local_198.m128_f32[0];
-  auVar34._8_4_ = auVar41._8_4_ + auVar11._8_4_ + local_198.m128_f32[0];
-  auVar34._12_4_ = auVar41._12_4_ + auVar11._12_4_ + local_198.m128_f32[0];
-  auVar11 = vshufps_avx(auVar34,auVar82,0xfa);
-  auVar11 = vshufps_avx(auVar34,auVar11,0x84);
-  auVar72 = vblendps_avx(auVar11,auVar72,6);
-  auVar74 = vblendps_avx(auVar11,auVar74,5);
-  auVar62 = vblendps_avx(auVar11,auVar62,3);
-  auVar35._0_4_ = auVar85._0_4_ * auVar85._0_4_ * (float)local_188._4_4_;
-  auVar35._4_4_ = auVar85._4_4_ * auVar85._4_4_ * (float)local_188._4_4_;
-  auVar35._8_4_ = auVar85._8_4_ * auVar85._8_4_ * (float)local_188._4_4_;
-  auVar35._12_4_ = auVar85._12_4_ * auVar85._12_4_ * (float)local_188._4_4_;
-  auVar11 = vshufps_avx(auVar85,auVar85,0xc9);
-  auVar68 = ZEXT1664(auVar11);
-  auVar14._0_4_ = auVar11._0_4_ * auVar85._0_4_ * (float)local_188._4_4_;
-  auVar14._4_4_ = auVar11._4_4_ * auVar85._4_4_ * (float)local_188._4_4_;
-  auVar14._8_4_ = auVar11._8_4_ * auVar85._8_4_ * (float)local_188._4_4_;
-  auVar14._12_4_ = auVar11._12_4_ * auVar85._12_4_ * (float)local_188._4_4_;
-  auVar11 = vsubps_avx(auVar82,auVar14);
-  auVar41 = vshufps_avx(auVar11,auVar11,0x98);
-  auVar24 = vshufps_avx(auVar11,auVar11,0x86);
-  auVar11 = vshufps_avx(auVar11,auVar11,0xa1);
-  auVar42 = vshufps_avx(auVar35,auVar35,0xd2);
-  auVar22 = vshufps_avx(auVar35,auVar35,0xc9);
-  auVar36._0_4_ = auVar22._0_4_ + auVar42._0_4_ + local_168;
-  auVar36._4_4_ = auVar22._4_4_ + auVar42._4_4_ + local_168;
-  auVar36._8_4_ = auVar22._8_4_ + auVar42._8_4_ + local_168;
-  auVar36._12_4_ = auVar22._12_4_ + auVar42._12_4_ + local_168;
-  auVar42 = vshufps_avx(auVar36,auVar82,0xfa);
-  auVar42 = vshufps_avx(auVar36,auVar42,0x84);
-  auVar11 = vblendps_avx(auVar42,auVar11,6);
-  local_148.m128_f32[0] = auVar72._0_4_ + auVar11._0_4_;
-  local_148.m128_f32[1] = auVar72._4_4_ + auVar11._4_4_;
-  local_148.m128_f32[2] = auVar72._8_4_ + auVar11._8_4_;
-  local_148.m128_f32[3] = auVar72._12_4_ + auVar11._12_4_;
-  auVar72 = vblendps_avx(auVar42,auVar41,5);
-  auVar11 = vblendps_avx(auVar42,auVar24,3);
-  local_128 = auVar62._0_4_ + auVar11._0_4_;
-  fStack_124 = auVar62._4_4_ + auVar11._4_4_;
-  fStack_120 = auVar62._8_4_ + auVar11._8_4_;
-  fStack_11c = auVar62._12_4_ + auVar11._12_4_;
-  local_138 = auVar74._0_4_ + auVar72._0_4_;
-  fStack_134 = auVar74._4_4_ + auVar72._4_4_;
-  fStack_130 = auVar74._8_4_ + auVar72._8_4_;
-  fStack_12c = auVar74._12_4_ + auVar72._12_4_;
-  p_Var10 = &local_118;
-  p_Var9 = &local_148;
-  Float3x3Inverse((vector3 *)p_Var9,(vector3 *)p_Var10);
-  fVar77 = auVar78._0_4_;
-  auVar17._0_4_ = fVar77 * local_118.m128_f32[0];
-  fVar79 = auVar78._4_4_;
-  auVar17._4_4_ = fVar79 * local_118.m128_f32[1];
-  fVar80 = auVar78._8_4_;
-  auVar17._8_4_ = fVar80 * local_118.m128_f32[2];
-  fVar81 = auVar78._12_4_;
-  auVar17._12_4_ = fVar81 * local_118.m128_f32[3];
-  auVar72 = vinsertps_avx(auVar17,auVar17,8);
-  auVar18._0_4_ = fVar77 * local_108;
-  auVar18._4_4_ = fVar79 * fStack_104;
-  auVar18._8_4_ = fVar80 * fStack_100;
-  auVar18._12_4_ = fVar81 * fStack_fc;
-  auVar72 = vhaddps_avx(auVar72,auVar72);
-  auVar74 = vinsertps_avx(auVar18,auVar18,8);
-  auVar19._0_4_ = fVar77 * local_f8;
-  auVar19._4_4_ = fVar79 * fStack_f4;
-  auVar19._8_4_ = fVar80 * fStack_f0;
-  auVar19._12_4_ = fVar81 * fStack_ec;
-  auVar72 = vhaddps_avx(auVar72,auVar72);
-  auVar74 = vhaddps_avx(auVar74,auVar74);
-  auVar62 = vinsertps_avx(auVar19,auVar19,8);
-  auVar74 = vhaddps_avx(auVar74,auVar74);
-  auVar62 = vhaddps_avx(auVar62,auVar62);
-  auVar62 = vhaddps_avx(auVar62,auVar62);
-  auVar72 = vblendps_avx(auVar72,auVar74,0xe);
-  auVar72 = vblendps_avx(auVar72,auVar62,0xc);
-  auVar78 = ZEXT1664(auVar72);
-  auVar74 = vshufps_avx(auVar76._0_16_,auVar76._0_16_,0xd2);
-  auVar62 = vshufps_avx(auVar72,auVar72,0xc9);
-  auVar65 = ZEXT1664(auVar62);
-  auVar37._0_4_ = auVar74._0_4_ * auVar62._0_4_;
-  auVar37._4_4_ = auVar74._4_4_ * auVar62._4_4_;
-  auVar37._8_4_ = auVar74._8_4_ * auVar62._8_4_;
-  auVar37._12_4_ = auVar74._12_4_ * auVar62._12_4_;
-  auVar74 = vshufps_avx(auVar72,auVar72,0xd2);
-  auVar76 = ZEXT1664(auVar74);
-  auVar20._0_4_ = auVar73._0_4_ * auVar74._0_4_;
-  auVar20._4_4_ = auVar73._4_4_ * auVar74._4_4_;
-  auVar20._8_4_ = auVar73._8_4_ * auVar74._8_4_;
-  auVar20._12_4_ = auVar73._12_4_ * auVar74._12_4_;
-  auVar73 = ZEXT1664(CONCAT412(local_178.m128_i32[3],
+  auVar71 = vshufps_avx(auVar8,auVar8,0xd2);
+  auVar48._0_4_ = auVar71._0_4_ * fVar78;
+  auVar48._4_4_ = auVar71._4_4_ * fVar80;
+  auVar48._8_4_ = auVar71._8_4_ * fVar5;
+  auVar48._12_4_ = auVar71._12_4_ * fVar7;
+  auVar71 = vshufps_avx(auVar8,auVar8,0xc9);
+  auVar30._0_4_ = auVar71._0_4_ * fVar76;
+  auVar30._4_4_ = auVar71._4_4_ * fVar79;
+  auVar30._8_4_ = auVar71._8_4_ * fVar4;
+  auVar30._12_4_ = auVar71._12_4_ * fVar6;
+  auVar71 = vsubps_avx(auVar48,auVar30);
+  auVar56._0_4_ = auVar71._0_4_ + auVar71._0_4_;
+  auVar56._4_4_ = auVar71._4_4_ + auVar71._4_4_;
+  auVar56._8_4_ = auVar71._8_4_ + auVar71._8_4_;
+  auVar56._12_4_ = auVar71._12_4_ + auVar71._12_4_;
+  auVar71 = vshufps_avx(auVar56,auVar56,0xd2);
+  auVar73 = vshufps_avx(auVar56,auVar56,0xc9);
+  auVar49._0_4_ = auVar71._0_4_ * fVar78;
+  auVar49._4_4_ = auVar71._4_4_ * fVar80;
+  auVar49._8_4_ = auVar71._8_4_ * fVar5;
+  auVar49._12_4_ = auVar71._12_4_ * fVar7;
+  auVar31._0_4_ = auVar73._0_4_ * fVar76;
+  auVar31._4_4_ = auVar73._4_4_ * fVar79;
+  auVar31._8_4_ = auVar73._8_4_ * fVar4;
+  auVar31._12_4_ = auVar73._12_4_ * fVar6;
+  auVar71 = vsubps_avx(auVar49,auVar31);
+  auVar84._0_4_ = auVar71._0_4_ + fVar65 * auVar56._0_4_ + local_158;
+  auVar84._4_4_ = auVar71._4_4_ + fVar68 * auVar56._4_4_ + fStack_154;
+  auVar84._8_4_ = auVar71._8_4_ + fVar69 * auVar56._8_4_ + fStack_150;
+  auVar84._12_4_ = auVar71._12_4_ + fVar70 * auVar56._12_4_ + fStack_14c;
+  auVar85 = ZEXT1664(auVar84);
+  auVar32._0_4_ = local_1a8.m128_f32[0] * auVar74._0_4_ * auVar74._0_4_;
+  auVar32._4_4_ = local_1a8.m128_f32[0] * auVar74._4_4_ * auVar74._4_4_;
+  auVar32._8_4_ = local_1a8.m128_f32[0] * auVar74._8_4_ * auVar74._8_4_;
+  auVar32._12_4_ = local_1a8.m128_f32[0] * auVar74._12_4_ * auVar74._12_4_;
+  auVar81._12_4_ = 0;
+  auVar81._0_12_ = ZEXT412(0);
+  auVar81 = auVar81 << 0x20;
+  auVar82 = ZEXT1264(ZEXT412(0)) << 0x20;
+  auVar71 = vshufps_avx(auVar74,auVar74,0xc9);
+  auVar72 = ZEXT1664(auVar71);
+  auVar12._0_4_ = auVar71._0_4_ * auVar74._0_4_ * local_1a8.m128_f32[0];
+  auVar12._4_4_ = auVar71._4_4_ * auVar74._4_4_ * local_1a8.m128_f32[0];
+  auVar12._8_4_ = auVar71._8_4_ * auVar74._8_4_ * local_1a8.m128_f32[0];
+  auVar12._12_4_ = auVar71._12_4_ * auVar74._12_4_ * local_1a8.m128_f32[0];
+  auVar71 = vsubps_avx(auVar81,auVar12);
+  auVar73 = vshufps_avx(auVar71,auVar71,0x98);
+  auVar61 = vshufps_avx(auVar71,auVar71,0x86);
+  auVar71 = vshufps_avx(auVar71,auVar71,0xa1);
+  auVar10 = vshufps_avx(auVar32,auVar32,0xd2);
+  auVar40 = vshufps_avx(auVar32,auVar32,0xc9);
+  auVar33._0_4_ = auVar40._0_4_ + auVar10._0_4_ + local_198.m128_f32[0];
+  auVar33._4_4_ = auVar40._4_4_ + auVar10._4_4_ + local_198.m128_f32[0];
+  auVar33._8_4_ = auVar40._8_4_ + auVar10._8_4_ + local_198.m128_f32[0];
+  auVar33._12_4_ = auVar40._12_4_ + auVar10._12_4_ + local_198.m128_f32[0];
+  auVar10 = vshufps_avx(auVar33,auVar81,0xfa);
+  auVar10 = vshufps_avx(auVar33,auVar10,0x84);
+  auVar71 = vblendps_avx(auVar10,auVar71,6);
+  auVar73 = vblendps_avx(auVar10,auVar73,5);
+  auVar61 = vblendps_avx(auVar10,auVar61,3);
+  auVar34._0_4_ = auVar84._0_4_ * auVar84._0_4_ * (float)local_188._4_4_;
+  auVar34._4_4_ = auVar84._4_4_ * auVar84._4_4_ * (float)local_188._4_4_;
+  auVar34._8_4_ = auVar84._8_4_ * auVar84._8_4_ * (float)local_188._4_4_;
+  auVar34._12_4_ = auVar84._12_4_ * auVar84._12_4_ * (float)local_188._4_4_;
+  auVar10 = vshufps_avx(auVar84,auVar84,0xc9);
+  auVar67 = ZEXT1664(auVar10);
+  auVar13._0_4_ = auVar10._0_4_ * auVar84._0_4_ * (float)local_188._4_4_;
+  auVar13._4_4_ = auVar10._4_4_ * auVar84._4_4_ * (float)local_188._4_4_;
+  auVar13._8_4_ = auVar10._8_4_ * auVar84._8_4_ * (float)local_188._4_4_;
+  auVar13._12_4_ = auVar10._12_4_ * auVar84._12_4_ * (float)local_188._4_4_;
+  auVar10 = vsubps_avx(auVar81,auVar13);
+  auVar40 = vshufps_avx(auVar10,auVar10,0x98);
+  auVar23 = vshufps_avx(auVar10,auVar10,0x86);
+  auVar10 = vshufps_avx(auVar10,auVar10,0xa1);
+  auVar41 = vshufps_avx(auVar34,auVar34,0xd2);
+  auVar21 = vshufps_avx(auVar34,auVar34,0xc9);
+  auVar35._0_4_ = auVar21._0_4_ + auVar41._0_4_ + local_168;
+  auVar35._4_4_ = auVar21._4_4_ + auVar41._4_4_ + local_168;
+  auVar35._8_4_ = auVar21._8_4_ + auVar41._8_4_ + local_168;
+  auVar35._12_4_ = auVar21._12_4_ + auVar41._12_4_ + local_168;
+  auVar41 = vshufps_avx(auVar35,auVar81,0xfa);
+  auVar41 = vshufps_avx(auVar35,auVar41,0x84);
+  auVar10 = vblendps_avx(auVar41,auVar10,6);
+  local_148.m128_f32[0] = auVar71._0_4_ + auVar10._0_4_;
+  local_148.m128_f32[1] = auVar71._4_4_ + auVar10._4_4_;
+  local_148.m128_f32[2] = auVar71._8_4_ + auVar10._8_4_;
+  local_148.m128_f32[3] = auVar71._12_4_ + auVar10._12_4_;
+  auVar71 = vblendps_avx(auVar41,auVar40,5);
+  auVar10 = vblendps_avx(auVar41,auVar23,3);
+  local_128 = auVar61._0_4_ + auVar10._0_4_;
+  fStack_124 = auVar61._4_4_ + auVar10._4_4_;
+  fStack_120 = auVar61._8_4_ + auVar10._8_4_;
+  fStack_11c = auVar61._12_4_ + auVar10._12_4_;
+  local_138 = auVar73._0_4_ + auVar71._0_4_;
+  fStack_134 = auVar73._4_4_ + auVar71._4_4_;
+  fStack_130 = auVar73._8_4_ + auVar71._8_4_;
+  fStack_12c = auVar73._12_4_ + auVar71._12_4_;
+  p_Var9 = &local_118;
+  in = &local_148;
+  Float3x3Inverse((vector3 *)in,(vector3 *)p_Var9);
+  fVar76 = auVar77._0_4_;
+  auVar16._0_4_ = fVar76 * local_118.m128_f32[0];
+  fVar78 = auVar77._4_4_;
+  auVar16._4_4_ = fVar78 * local_118.m128_f32[1];
+  fVar79 = auVar77._8_4_;
+  auVar16._8_4_ = fVar79 * local_118.m128_f32[2];
+  fVar80 = auVar77._12_4_;
+  auVar16._12_4_ = fVar80 * local_118.m128_f32[3];
+  auVar71 = vinsertps_avx(auVar16,auVar16,8);
+  auVar17._0_4_ = fVar76 * local_108;
+  auVar17._4_4_ = fVar78 * fStack_104;
+  auVar17._8_4_ = fVar79 * fStack_100;
+  auVar17._12_4_ = fVar80 * fStack_fc;
+  auVar71 = vhaddps_avx(auVar71,auVar71);
+  auVar73 = vinsertps_avx(auVar17,auVar17,8);
+  auVar18._0_4_ = fVar76 * local_f8;
+  auVar18._4_4_ = fVar78 * fStack_f4;
+  auVar18._8_4_ = fVar79 * fStack_f0;
+  auVar18._12_4_ = fVar80 * fStack_ec;
+  auVar71 = vhaddps_avx(auVar71,auVar71);
+  auVar73 = vhaddps_avx(auVar73,auVar73);
+  auVar61 = vinsertps_avx(auVar18,auVar18,8);
+  auVar73 = vhaddps_avx(auVar73,auVar73);
+  auVar61 = vhaddps_avx(auVar61,auVar61);
+  auVar61 = vhaddps_avx(auVar61,auVar61);
+  auVar71 = vblendps_avx(auVar71,auVar73,0xe);
+  auVar71 = vblendps_avx(auVar71,auVar61,0xc);
+  auVar77 = ZEXT1664(auVar71);
+  auVar73 = vshufps_avx(auVar75._0_16_,auVar75._0_16_,0xd2);
+  auVar61 = vshufps_avx(auVar71,auVar71,0xc9);
+  auVar64 = ZEXT1664(auVar61);
+  auVar36._0_4_ = auVar73._0_4_ * auVar61._0_4_;
+  auVar36._4_4_ = auVar73._4_4_ * auVar61._4_4_;
+  auVar36._8_4_ = auVar73._8_4_ * auVar61._8_4_;
+  auVar36._12_4_ = auVar73._12_4_ * auVar61._12_4_;
+  auVar73 = vshufps_avx(auVar71,auVar71,0xd2);
+  auVar75 = ZEXT1664(auVar73);
+  auVar19._0_4_ = auVar72._0_4_ * auVar73._0_4_;
+  auVar19._4_4_ = auVar72._4_4_ * auVar73._4_4_;
+  auVar19._8_4_ = auVar72._8_4_ * auVar73._8_4_;
+  auVar19._12_4_ = auVar72._12_4_ * auVar73._12_4_;
+  auVar72 = ZEXT1664(CONCAT412(local_178.m128_i32[3],
                                CONCAT48(local_178.m128_i32[2],
                                         CONCAT44(local_178.m128_i32[1],local_178.m128_i32[0]))));
-  auVar74 = vsubps_avx(auVar20,auVar37);
-  local_1a8.m128_f32[0] = auVar74._0_4_ * local_1a8.m128_f32[0];
-  local_1a8.m128_f32[1] = auVar74._4_4_ * local_1a8.m128_f32[1];
-  local_1a8.m128_f32[2] = auVar74._8_4_ * local_1a8.m128_f32[2];
-  local_1a8.m128_f32[3] = auVar74._12_4_ * local_1a8.m128_f32[3];
-  local_198.m128_f32[0] = auVar72._0_4_ * local_198.m128_f32[0];
-  local_198.m128_f32[1] = auVar72._4_4_ * local_198.m128_f32[1];
-  local_198.m128_f32[2] = auVar72._8_4_ * local_198.m128_f32[2];
-  local_198.m128_f32[3] = auVar72._12_4_ * local_198.m128_f32[3];
-  Float4QuatTransform((float4 *)p_Var9,(float4 *)p_Var10,(float4 *)&local_198);
-  Float4QuatTransform((float4 *)p_Var9,(float4 *)p_Var10,(float4 *)&local_1a8);
-  XAnimBonePhysics_ApplyPositionDelta(param_1,(float4 *)&local_198);
-  p_Var10 = &local_1a8;
-  XAnimBonePhysics_ApplyRotationDelta(param_1,(float4 *)p_Var10);
-  auVar58._0_4_ = auVar78._0_4_ * local_168;
-  auVar58._4_4_ = auVar78._4_4_ * fStack_164;
-  auVar58._8_4_ = auVar78._8_4_ * fStack_160;
-  auVar58._12_4_ = auVar78._12_4_ * fStack_15c;
-  auVar41 = vsubps_avx(auVar83._0_16_,auVar58);
-  auVar21._0_4_ = auVar68._0_4_ * auVar76._0_4_;
-  auVar21._4_4_ = auVar68._4_4_ * auVar76._4_4_;
-  auVar21._8_4_ = auVar68._8_4_ * auVar76._8_4_;
-  auVar21._12_4_ = auVar68._12_4_ * auVar76._12_4_;
-  auVar72 = vshufps_avx(auVar86._0_16_,auVar86._0_16_,0xd2);
-  auVar38._0_4_ = auVar72._0_4_ * auVar65._0_4_;
-  auVar38._4_4_ = auVar72._4_4_ * auVar65._4_4_;
-  auVar38._8_4_ = auVar72._8_4_ * auVar65._8_4_;
-  auVar38._12_4_ = auVar72._12_4_ * auVar65._12_4_;
-  auVar72 = vsubps_avx(auVar21,auVar38);
-  auVar15._0_4_ = auVar72._0_4_ * (float)local_188._0_4_;
-  auVar15._4_4_ = auVar72._4_4_ * (float)local_188._4_4_;
-  auVar15._8_4_ = auVar72._8_4_ * fStack_180;
-  auVar15._12_4_ = auVar72._12_4_ * fStack_17c;
-  _local_188 = (__m128)vsubps_avx(auVar83._0_16_,auVar15);
-  auVar72 = vshufps_avx(auVar41,auVar41,0xd2);
-  auVar74 = vshufps_avx(auVar41,auVar41,0xc9);
-  auVar24 = auVar73._0_16_;
-  auVar62 = vshufps_avx(auVar24,auVar24,0xff);
-  auVar11 = vshufps_avx(auVar24,auVar24,0xd2);
-  auVar39._0_4_ = auVar74._0_4_ * auVar11._0_4_;
-  auVar39._4_4_ = auVar74._4_4_ * auVar11._4_4_;
-  auVar39._8_4_ = auVar74._8_4_ * auVar11._8_4_;
-  auVar39._12_4_ = auVar74._12_4_ * auVar11._12_4_;
-  auVar74 = vshufps_avx(auVar24,auVar24,0xc9);
-  auVar51._0_4_ = auVar72._0_4_ * auVar74._0_4_;
-  auVar51._4_4_ = auVar72._4_4_ * auVar74._4_4_;
-  auVar51._8_4_ = auVar72._8_4_ * auVar74._8_4_;
-  auVar51._12_4_ = auVar72._12_4_ * auVar74._12_4_;
-  auVar72 = vsubps_avx(auVar51,auVar39);
-  auVar59._0_4_ = auVar72._0_4_ + auVar72._0_4_;
-  auVar59._4_4_ = auVar72._4_4_ + auVar72._4_4_;
-  auVar59._8_4_ = auVar72._8_4_ + auVar72._8_4_;
-  auVar59._12_4_ = auVar72._12_4_ + auVar72._12_4_;
-  auVar72 = vshufps_avx(auVar59,auVar59,0xd2);
-  auVar61._0_4_ = auVar72._0_4_ * auVar74._0_4_;
-  auVar61._4_4_ = auVar72._4_4_ * auVar74._4_4_;
-  auVar61._8_4_ = auVar72._8_4_ * auVar74._8_4_;
-  auVar61._12_4_ = auVar72._12_4_ * auVar74._12_4_;
-  auVar72 = vshufps_avx(auVar59,auVar59,0xc9);
-  auVar60._0_4_ = auVar72._0_4_ * auVar11._0_4_;
-  auVar60._4_4_ = auVar72._4_4_ * auVar11._4_4_;
-  auVar60._8_4_ = auVar72._8_4_ * auVar11._8_4_;
-  auVar60._12_4_ = auVar72._12_4_ * auVar11._12_4_;
-  auVar72 = vsubps_avx(auVar61,auVar60);
-  local_178.m128_f32[0] = auVar72._0_4_ + auVar62._0_4_ * auVar59._0_4_ + auVar41._0_4_;
-  local_178.m128_f32[1] = auVar72._4_4_ + auVar62._4_4_ * auVar59._4_4_ + auVar41._4_4_;
-  local_178.m128_f32[2] = auVar72._8_4_ + auVar62._8_4_ * auVar59._8_4_ + auVar41._8_4_;
-  local_178.m128_f32[3] = auVar72._12_4_ + auVar62._12_4_ * auVar59._12_4_ + auVar41._12_4_;
-  Float4QuatTransform((float4 *)param_1,(float4 *)p_Var10,(float4 *)local_188);
-  XAnimBonePhysics_ApplyPositionDelta(param_2,(float4 *)&local_178);
-  XAnimBonePhysics_ApplyRotationDelta(param_2,(float4 *)local_188);
+  auVar73 = vsubps_avx(auVar19,auVar36);
+  local_1a8.m128_f32[0] = auVar73._0_4_ * local_1a8.m128_f32[0];
+  local_1a8.m128_f32[1] = auVar73._4_4_ * local_1a8.m128_f32[1];
+  local_1a8.m128_f32[2] = auVar73._8_4_ * local_1a8.m128_f32[2];
+  local_1a8.m128_f32[3] = auVar73._12_4_ * local_1a8.m128_f32[3];
+  local_198.m128_f32[0] = auVar71._0_4_ * local_198.m128_f32[0];
+  local_198.m128_f32[1] = auVar71._4_4_ * local_198.m128_f32[1];
+  local_198.m128_f32[2] = auVar71._8_4_ * local_198.m128_f32[2];
+  local_198.m128_f32[3] = auVar71._12_4_ * local_198.m128_f32[3];
+  Float4QuatTransform((float4 *)in,(float4 *)p_Var9,(float4 *)&local_198);
+  Float4QuatTransform((float4 *)in,(float4 *)p_Var9,(float4 *)&local_1a8);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneA,(float4 *)&local_198);
+  p_Var9 = &local_1a8;
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneA,(float4 *)p_Var9);
+  auVar57._0_4_ = auVar77._0_4_ * local_168;
+  auVar57._4_4_ = auVar77._4_4_ * fStack_164;
+  auVar57._8_4_ = auVar77._8_4_ * fStack_160;
+  auVar57._12_4_ = auVar77._12_4_ * fStack_15c;
+  auVar40 = vsubps_avx(auVar82._0_16_,auVar57);
+  auVar20._0_4_ = auVar67._0_4_ * auVar75._0_4_;
+  auVar20._4_4_ = auVar67._4_4_ * auVar75._4_4_;
+  auVar20._8_4_ = auVar67._8_4_ * auVar75._8_4_;
+  auVar20._12_4_ = auVar67._12_4_ * auVar75._12_4_;
+  auVar71 = vshufps_avx(auVar85._0_16_,auVar85._0_16_,0xd2);
+  auVar37._0_4_ = auVar71._0_4_ * auVar64._0_4_;
+  auVar37._4_4_ = auVar71._4_4_ * auVar64._4_4_;
+  auVar37._8_4_ = auVar71._8_4_ * auVar64._8_4_;
+  auVar37._12_4_ = auVar71._12_4_ * auVar64._12_4_;
+  auVar71 = vsubps_avx(auVar20,auVar37);
+  auVar14._0_4_ = auVar71._0_4_ * (float)local_188._0_4_;
+  auVar14._4_4_ = auVar71._4_4_ * (float)local_188._4_4_;
+  auVar14._8_4_ = auVar71._8_4_ * fStack_180;
+  auVar14._12_4_ = auVar71._12_4_ * fStack_17c;
+  _local_188 = (__m128)vsubps_avx(auVar82._0_16_,auVar14);
+  auVar71 = vshufps_avx(auVar40,auVar40,0xd2);
+  auVar73 = vshufps_avx(auVar40,auVar40,0xc9);
+  auVar23 = auVar72._0_16_;
+  auVar61 = vshufps_avx(auVar23,auVar23,0xff);
+  auVar10 = vshufps_avx(auVar23,auVar23,0xd2);
+  auVar38._0_4_ = auVar73._0_4_ * auVar10._0_4_;
+  auVar38._4_4_ = auVar73._4_4_ * auVar10._4_4_;
+  auVar38._8_4_ = auVar73._8_4_ * auVar10._8_4_;
+  auVar38._12_4_ = auVar73._12_4_ * auVar10._12_4_;
+  auVar73 = vshufps_avx(auVar23,auVar23,0xc9);
+  auVar50._0_4_ = auVar71._0_4_ * auVar73._0_4_;
+  auVar50._4_4_ = auVar71._4_4_ * auVar73._4_4_;
+  auVar50._8_4_ = auVar71._8_4_ * auVar73._8_4_;
+  auVar50._12_4_ = auVar71._12_4_ * auVar73._12_4_;
+  auVar71 = vsubps_avx(auVar50,auVar38);
+  auVar58._0_4_ = auVar71._0_4_ + auVar71._0_4_;
+  auVar58._4_4_ = auVar71._4_4_ + auVar71._4_4_;
+  auVar58._8_4_ = auVar71._8_4_ + auVar71._8_4_;
+  auVar58._12_4_ = auVar71._12_4_ + auVar71._12_4_;
+  auVar71 = vshufps_avx(auVar58,auVar58,0xd2);
+  auVar60._0_4_ = auVar71._0_4_ * auVar73._0_4_;
+  auVar60._4_4_ = auVar71._4_4_ * auVar73._4_4_;
+  auVar60._8_4_ = auVar71._8_4_ * auVar73._8_4_;
+  auVar60._12_4_ = auVar71._12_4_ * auVar73._12_4_;
+  auVar71 = vshufps_avx(auVar58,auVar58,0xc9);
+  auVar59._0_4_ = auVar71._0_4_ * auVar10._0_4_;
+  auVar59._4_4_ = auVar71._4_4_ * auVar10._4_4_;
+  auVar59._8_4_ = auVar71._8_4_ * auVar10._8_4_;
+  auVar59._12_4_ = auVar71._12_4_ * auVar10._12_4_;
+  auVar71 = vsubps_avx(auVar60,auVar59);
+  local_178.m128_f32[0] = auVar71._0_4_ + auVar61._0_4_ * auVar58._0_4_ + auVar40._0_4_;
+  local_178.m128_f32[1] = auVar71._4_4_ + auVar61._4_4_ * auVar58._4_4_ + auVar40._4_4_;
+  local_178.m128_f32[2] = auVar71._8_4_ + auVar61._8_4_ * auVar58._8_4_ + auVar40._8_4_;
+  local_178.m128_f32[3] = auVar71._12_4_ + auVar61._12_4_ * auVar58._12_4_ + auVar40._12_4_;
+  Float4QuatTransform((float4 *)physicsBoneA,(float4 *)p_Var9,(float4 *)local_188);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneB,(float4 *)&local_178);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneB,(float4 *)local_188);
   return;
 }
 
@@ -4888,8 +4899,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,1>
 
 void __cdecl
 XAnimBonePhysics_SolvePinConstraint_Internal<0,0,0>
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,float param_6,vec4_t *param_7)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *bodyPinPointA,
+          vec3_t *bodyPinPointB,float distance,float strength,vec4_t *constraintQuat)
 
 {
   vec4_t vVar1;
@@ -4974,30 +4985,30 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,0>
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_198;
   auVar40._4_8_ = local_e8._4_8_;
-  auVar40._0_4_ = param_3->v[0];
+  auVar40._0_4_ = bodyPinPointA->v[0];
   auVar40._12_4_ = 0;
-  auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)bodyPinPointA->v[1]),0x10);
+  auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)bodyPinPointA->v[2]),0x20);
   auVar42._4_8_ = auVar40._4_8_;
-  auVar42._0_4_ = param_4->v[0];
+  auVar42._0_4_ = bodyPinPointB->v[0];
   auVar42._12_4_ = 0;
-  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)param_4->v[1]),0x10);
-  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)param_4->v[2]),0x20);
+  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)bodyPinPointB->v[1]),0x10);
+  auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)bodyPinPointB->v[2]),0x20);
   _local_e8 = auVar42;
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x51e,ASSERT_TYPE_ASSERT,"(physicsBoneB != 0)","%s");
   }
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneA == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x522,ASSERT_TYPE_ASSERT,"(physicsBoneA != 0)","%s");
   }
-  vVar1 = (param_1->state).rotationQuat;
-  vVar2 = (param_2->state).rotationQuat;
-  local_168._4_4_ = param_1->invInertiaTensor;
-  fVar47 = param_2->invMass;
+  vVar1 = (physicsBoneA->state).rotationQuat;
+  vVar2 = (physicsBoneB->state).rotationQuat;
+  local_168._4_4_ = physicsBoneA->invInertiaTensor;
+  fVar47 = physicsBoneB->invMass;
   auVar5 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
   auVar6 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
   auVar7 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
@@ -5007,20 +5018,20 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,0>
   auVar12._8_4_ = auVar3._8_4_ * auVar5._8_4_;
   auVar12._12_4_ = auVar3._12_4_ * auVar5._12_4_;
   auVar29._4_8_ = auVar42._4_8_;
-  auVar29._0_4_ = (param_1->state).position.v[0];
+  auVar29._0_4_ = (physicsBoneA->state).position.v[0];
   auVar29._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar29,ZEXT416((uint)(param_1->state).position.v[1]),0x10);
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_1->state).position.v[2]),0x20);
-  local_158._4_4_ = param_1->invMass;
+  auVar3 = vinsertps_avx(auVar29,ZEXT416((uint)(physicsBoneA->state).position.v[1]),0x10);
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(physicsBoneA->state).position.v[2]),0x20);
+  local_158._4_4_ = physicsBoneA->invMass;
   local_158._0_4_ = local_158._4_4_;
   fStack_150 = (float)local_158._4_4_;
   fStack_14c = (float)local_158._4_4_;
   auVar34._4_8_ = auVar3._4_8_;
-  auVar34._0_4_ = (param_2->state).position.v[0];
+  auVar34._0_4_ = (physicsBoneB->state).position.v[0];
   auVar34._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar34,ZEXT416((uint)(param_2->state).position.v[1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_2->state).position.v[2]),0x20);
-  local_e8._4_4_ = param_2->invInertiaTensor;
+  auVar4 = vinsertps_avx(auVar34,ZEXT416((uint)(physicsBoneB->state).position.v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(physicsBoneB->state).position.v[2]),0x20);
+  local_e8._4_4_ = physicsBoneB->invInertiaTensor;
   local_e8._0_4_ = local_e8._4_4_;
   fStack_dc = auVar4._12_4_;
   fVar48 = fStack_dc;
@@ -5217,8 +5228,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,0>
   local_158._0_4_ = auVar40._0_4_ * (float)local_158._0_4_;
   fStack_150 = auVar40._8_4_ * fStack_150;
   fStack_14c = auVar40._12_4_ * fStack_14c;
-  XAnimBonePhysics_ApplyPositionDelta(param_1,(float4 *)local_158);
-  XAnimBonePhysics_ApplyRotationDelta(param_1,(float4 *)local_168);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneA,(float4 *)local_158);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneA,(float4 *)local_168);
   auVar40 = vshufps_avx(auVar44._0_16_,auVar44._0_16_,0xd2);
   auVar21._0_4_ = auVar40._0_4_ * auVar31._0_4_;
   auVar21._4_4_ = auVar40._4_4_ * auVar31._4_4_;
@@ -5239,8 +5250,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,0>
   auVar28._12_4_ = fVar50 * auVar35._12_4_;
   _local_168 = (__m128)vsubps_avx(auVar41._0_16_,auVar6);
   _local_158 = (__m128)vsubps_avx(auVar41._0_16_,auVar28);
-  XAnimBonePhysics_ApplyPositionDelta(param_2,(float4 *)local_158);
-  XAnimBonePhysics_ApplyRotationDelta(param_2,(float4 *)local_168);
+  XAnimBonePhysics_ApplyPositionDelta(physicsBoneB,(float4 *)local_158);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneB,(float4 *)local_168);
   return;
 }
 
@@ -5252,7 +5263,8 @@ XAnimBonePhysics_SolvePinConstraint_Internal<0,0,0>
 
 void __cdecl
 XAnimBonePhysics_SolveRotationConstraint1D
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,float4 *param_3,float4 *param_4)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,
+          float4 *scalarConstraintError,float4 *constraintAxis)
 
 {
   float fVar1;
@@ -5273,18 +5285,18 @@ XAnimBonePhysics_SolveRotationConstraint1D
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneA == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x5f5,ASSERT_TYPE_ASSERT,"(physicsBoneA != 0)","%s");
   }
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x5f6,ASSERT_TYPE_ASSERT,"(physicsBoneB != 0)","%s");
   }
-  fVar1 = param_1->invInertiaTensor;
-  fVar2 = param_2->invInertiaTensor;
+  fVar1 = physicsBoneA->invInertiaTensor;
+  fVar2 = physicsBoneB->invInertiaTensor;
   auVar10._0_4_ = fVar1 + fVar2;
   auVar10._4_4_ = fVar1 + fVar2;
   auVar10._8_4_ = fVar1 + fVar2;
@@ -5303,28 +5315,28 @@ XAnimBonePhysics_SolveRotationConstraint1D
   auVar9._8_4_ = fVar5 + fVar5;
   auVar9._12_4_ = fVar6 + fVar6;
   auVar9 = vsubps_avx(auVar9,auVar11);
-  auVar7._0_4_ = auVar9._0_4_ * (param_3->v).m128_f32[0];
-  auVar7._4_4_ = auVar9._4_4_ * (param_3->v).m128_f32[1];
-  auVar7._8_4_ = auVar9._8_4_ * (param_3->v).m128_f32[2];
-  auVar7._12_4_ = auVar9._12_4_ * (param_3->v).m128_f32[3];
+  auVar7._0_4_ = auVar9._0_4_ * (scalarConstraintError->v).m128_f32[0];
+  auVar7._4_4_ = auVar9._4_4_ * (scalarConstraintError->v).m128_f32[1];
+  auVar7._8_4_ = auVar9._8_4_ * (scalarConstraintError->v).m128_f32[2];
+  auVar7._12_4_ = auVar9._12_4_ * (scalarConstraintError->v).m128_f32[3];
   auVar12._0_12_ = ZEXT812(0);
   auVar12._12_4_ = 0;
   auVar9 = vsubps_avx(auVar12,auVar7);
-  local_58.m128_f32[0] = fVar1 * auVar9._0_4_ * (param_4->v).m128_f32[0];
-  local_58.m128_f32[1] = fVar1 * auVar9._4_4_ * (param_4->v).m128_f32[1];
-  local_58.m128_f32[2] = fVar1 * auVar9._8_4_ * (param_4->v).m128_f32[2];
-  local_58.m128_f32[3] = fVar1 * auVar9._12_4_ * (param_4->v).m128_f32[3];
-  auVar8._0_4_ = auVar9._0_4_ * (param_4->v).m128_f32[0];
-  auVar8._4_4_ = auVar9._4_4_ * (param_4->v).m128_f32[1];
-  auVar8._8_4_ = auVar9._8_4_ * (param_4->v).m128_f32[2];
-  auVar8._12_4_ = auVar9._12_4_ * (param_4->v).m128_f32[3];
+  local_58.m128_f32[0] = fVar1 * auVar9._0_4_ * (constraintAxis->v).m128_f32[0];
+  local_58.m128_f32[1] = fVar1 * auVar9._4_4_ * (constraintAxis->v).m128_f32[1];
+  local_58.m128_f32[2] = fVar1 * auVar9._8_4_ * (constraintAxis->v).m128_f32[2];
+  local_58.m128_f32[3] = fVar1 * auVar9._12_4_ * (constraintAxis->v).m128_f32[3];
+  auVar8._0_4_ = auVar9._0_4_ * (constraintAxis->v).m128_f32[0];
+  auVar8._4_4_ = auVar9._4_4_ * (constraintAxis->v).m128_f32[1];
+  auVar8._8_4_ = auVar9._8_4_ * (constraintAxis->v).m128_f32[2];
+  auVar8._12_4_ = auVar9._12_4_ * (constraintAxis->v).m128_f32[3];
   auVar9 = vsubps_avx(auVar12,auVar8);
   local_48.m128_f32[0] = fVar2 * auVar9._0_4_;
   local_48.m128_f32[1] = fVar2 * auVar9._4_4_;
   local_48.m128_f32[2] = fVar2 * auVar9._8_4_;
   local_48.m128_f32[3] = fVar2 * auVar9._12_4_;
-  XAnimBonePhysics_ApplyRotationDelta(param_1,(float4 *)&local_58);
-  XAnimBonePhysics_ApplyRotationDelta(param_2,(float4 *)&local_48);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneA,(float4 *)&local_58);
+  XAnimBonePhysics_ApplyRotationDelta(physicsBoneB,(float4 *)&local_48);
   return;
 }
 
@@ -5336,7 +5348,7 @@ XAnimBonePhysics_SolveRotationConstraint1D
 
 void __cdecl
 XAnimBonePhysics_SolveWorldRotationConstraint1D
-          (XAnimPhysicsBone *param_1,float4 *param_2,float4 *param_3)
+          (XAnimPhysicsBone *physicsBone,float4 *scalarConstraintError,float4 *constraintAxis)
 
 {
   undefined1 auVar1 [16];
@@ -5345,22 +5357,22 @@ XAnimBonePhysics_SolveWorldRotationConstraint1D
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBone == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x61c,ASSERT_TYPE_ASSERT,"(physicsBone != 0)","%s");
   }
-  if (param_1->invInertiaTensor == 0.0) {
+  if (physicsBone->invInertiaTensor == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x61d,ASSERT_TYPE_ASSERT,"(physicsBone->invInertiaTensor != 0.0f)","%s");
   }
-  auVar1 = vsubps_avx(ZEXT416(0) << 0x20,(undefined1  [16])param_2->v);
-  local_28.m128_f32[0] = auVar1._0_4_ * (param_3->v).m128_f32[0];
-  local_28.m128_f32[1] = auVar1._4_4_ * (param_3->v).m128_f32[1];
-  local_28.m128_f32[2] = auVar1._8_4_ * (param_3->v).m128_f32[2];
-  local_28.m128_f32[3] = auVar1._12_4_ * (param_3->v).m128_f32[3];
-  XAnimBonePhysics_ApplyRotationDelta(param_1,(float4 *)&local_28);
+  auVar1 = vsubps_avx(ZEXT416(0) << 0x20,(undefined1  [16])scalarConstraintError->v);
+  local_28.m128_f32[0] = auVar1._0_4_ * (constraintAxis->v).m128_f32[0];
+  local_28.m128_f32[1] = auVar1._4_4_ * (constraintAxis->v).m128_f32[1];
+  local_28.m128_f32[2] = auVar1._8_4_ * (constraintAxis->v).m128_f32[2];
+  local_28.m128_f32[3] = auVar1._12_4_ * (constraintAxis->v).m128_f32[3];
+  XAnimBonePhysics_ApplyRotationDelta(physicsBone,(float4 *)&local_28);
   return;
 }
 
@@ -5372,7 +5384,8 @@ XAnimBonePhysics_SolveWorldRotationConstraint1D
 
 void __cdecl
 XAnimBonePhysics_SolveWorldMaxDistanceConstraint
-          (XAnimPhysicsBone *param_1,vec3_t *param_2,vec3_t *param_3,float param_4)
+          (XAnimPhysicsBone *physicsBone,vec3_t *bodyPinPoint,vec3_t *worldPinPoint,
+          float maxDistance)
 
 {
   float fVar1;
@@ -5413,37 +5426,37 @@ XAnimBonePhysics_SolveWorldMaxDistanceConstraint
   ulonglong local_98;
   
   auVar16._4_60_ = in_register_000012c4;
-  auVar16._0_4_ = param_4;
+  auVar16._0_4_ = maxDistance;
   local_98 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBone == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x660,ASSERT_TYPE_ASSERT,"(physicsBone != 0)","%s");
   }
-  vVar3 = (param_1->state).rotationQuat;
+  vVar3 = (physicsBone->state).rotationQuat;
   auVar14 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xd2);
   auVar6 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xff);
   auVar19 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xc9);
   auVar29._4_8_ = local_a8._4_8_;
-  auVar29._0_4_ = (param_1->state).position.v[0];
+  auVar29._0_4_ = (physicsBone->state).position.v[0];
   auVar29._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar29,ZEXT416((uint)(param_1->state).position.v[1]),0x10);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_1->state).position.v[2]),0x20);
+  auVar5 = vinsertps_avx(auVar29,ZEXT416((uint)(physicsBone->state).position.v[1]),0x10);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(physicsBone->state).position.v[2]),0x20);
   auVar28._4_8_ = auVar5._4_8_;
-  auVar28._0_4_ = param_2->v[0];
+  auVar28._0_4_ = bodyPinPoint->v[0];
   auVar28._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar28,ZEXT416((uint)param_2->v[1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)param_2->v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar28,ZEXT416((uint)bodyPinPoint->v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)bodyPinPoint->v[2]),0x20);
   auVar24 = vshufps_avx(auVar4,auVar4,0xc9);
   auVar9._0_4_ = auVar24._0_4_ * auVar14._0_4_;
   auVar9._4_4_ = auVar24._4_4_ * auVar14._4_4_;
   auVar9._8_4_ = auVar24._8_4_ * auVar14._8_4_;
   auVar9._12_4_ = auVar24._12_4_ * auVar14._12_4_;
   auVar24._4_8_ = auVar4._4_8_;
-  auVar24._0_4_ = param_3->v[0];
+  auVar24._0_4_ = worldPinPoint->v[0];
   auVar24._12_4_ = 0;
-  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)param_3->v[1]),0x10);
-  _local_a8 = (__m128)vinsertps_avx(auVar24,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)worldPinPoint->v[1]),0x10);
+  _local_a8 = (__m128)vinsertps_avx(auVar24,ZEXT416((uint)worldPinPoint->v[2]),0x20);
   auVar24 = vshufps_avx(auVar4,auVar4,0xd2);
   auVar13._0_4_ = auVar24._0_4_ * auVar19._0_4_;
   auVar13._4_4_ = auVar24._4_4_ * auVar19._4_4_;
@@ -5499,13 +5512,13 @@ XAnimBonePhysics_SolveWorldMaxDistanceConstraint
     auVar6._8_4_ = auVar14._8_4_ * auVar24._8_4_;
     auVar6._12_4_ = auVar14._12_4_ * auVar24._12_4_;
     auVar24 = vsubps_avx(auVar15,auVar6);
-    if (param_1 == (XAnimPhysicsBone *)0x0) {
+    if (physicsBone == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x638,ASSERT_TYPE_ASSERT,"(physicsBone != 0)","%s");
     }
-    fVar1 = param_1->invInertiaTensor;
-    fVar2 = param_1->invMass;
+    fVar1 = physicsBone->invInertiaTensor;
+    fVar2 = physicsBone->invMass;
     fVar23 = auVar24._0_4_;
     fVar25 = auVar24._4_4_;
     fVar26 = auVar24._8_4_;
@@ -5547,8 +5560,8 @@ XAnimBonePhysics_SolveWorldMaxDistanceConstraint
     local_a8._0_4_ = fVar2 * auVar4._0_4_ * fVar17;
     fStack_a0 = fVar2 * auVar4._8_4_ * fVar21;
     fStack_9c = fVar2 * auVar4._12_4_ * fVar22;
-    XAnimBonePhysics_ApplyPositionDelta(param_1,(float4 *)local_a8);
-    XAnimBonePhysics_ApplyRotationDelta(param_1,(float4 *)&local_b8);
+    XAnimBonePhysics_ApplyPositionDelta(physicsBone,(float4 *)local_a8);
+    XAnimBonePhysics_ApplyRotationDelta(physicsBone,(float4 *)&local_b8);
   }
   return;
 }
@@ -5566,7 +5579,8 @@ XAnimBonePhysics_SolveWorldMaxDistanceConstraint
 
 void __cdecl
 XAnimBonePhysics_SolveSwingLimitConstraint
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,float param_4)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *axis,
+          float cosMaxAngle)
 
 {
   vec4_t vVar1;
@@ -5582,8 +5596,10 @@ XAnimBonePhysics_SolveSwingLimitConstraint
   dvar_t *pdVar11;
   int iVar12;
   dvar_t *pdVar13;
-  XAnimPhysicsBone *pXVar14;
-  vec3_t *pvVar15;
+  XAnimPhysicsBone *vmin;
+  vec3_t *vmax;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
@@ -5602,20 +5618,18 @@ XAnimBonePhysics_SolveSwingLimitConstraint
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
+  undefined1 in_register_000012c4 [60];
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
-  undefined1 in_register_000012c4 [60];
   undefined1 auVar36 [16];
   undefined1 auVar37 [16];
-  undefined1 auVar38 [16];
-  undefined1 auVar39 [16];
-  vec4_t_s_1 vVar40;
-  undefined1 auVar41 [64];
+  vec4_t_s_1 vVar38;
+  undefined1 auVar39 [64];
+  undefined1 auVar40 [16];
+  undefined1 auVar41 [16];
   undefined1 auVar42 [16];
-  undefined1 auVar43 [16];
-  undefined1 auVar44 [16];
-  float fVar45;
-  undefined1 auVar46 [64];
+  float fVar43;
+  undefined1 auVar44 [64];
   undefined1 auStackY_138 [32];
   __m128 local_f8;
   undefined1 local_e8 [8];
@@ -5624,48 +5638,48 @@ XAnimBonePhysics_SolveSwingLimitConstraint
   ulonglong local_d8;
   
   pdVar13 = DCONST_DVARBOOL_xanim_physicsEnableSprings;
-  auVar46._4_60_ = in_register_000012c4;
-  auVar46._0_4_ = param_4;
+  auVar44._4_60_ = in_register_000012c4;
+  auVar44._0_4_ = cosMaxAngle;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_138;
-  auVar31 = auVar46._0_16_;
-  auVar46 = ZEXT1664(auVar31);
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  auVar29 = auVar44._0_16_;
+  auVar44 = ZEXT1664(auVar29);
+  if (physicsBoneA == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x6bb,ASSERT_TYPE_ASSERT,"(physicsBoneA != 0)","%s");
   }
-  if (param_1->properties == (XAnimDynamicBoneProperties *)0x0) {
+  if (physicsBoneA->properties == (XAnimDynamicBoneProperties *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x6bc,ASSERT_TYPE_ASSERT,"(physicsBoneA->properties != 0)","%s");
   }
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
-    if (param_1->parentPhysicsBoneIndex != 0xff) {
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
+    if (physicsBoneA->parentPhysicsBoneIndex != 0xff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x6c4,ASSERT_TYPE_ASSERT,
                          "(physicsBoneA->parentPhysicsBoneIndex == XANIM_NO_PHYSICS_BONE_INDEX)",
                          "%s");
     }
-    vVar40 = (param_1->parentBoneQuat)._s_1;
+    vVar38 = (physicsBoneA->parentBoneQuat)._s_1;
   }
   else {
-    vVar40 = (param_2->state).rotationQuat._s_1;
+    vVar38 = (physicsBoneB->state).rotationQuat._s_1;
   }
-  auVar41 = ZEXT1664((undefined1  [16])vVar40);
-  fVar45 = 0.0;
-  pXVar14 = param_2;
-  pvVar15 = param_3;
-  if ((param_1->properties->rotationalSpring).swingStrength != 0.0) {
+  auVar39 = ZEXT1664((undefined1  [16])vVar38);
+  fVar43 = 0.0;
+  vmin = physicsBoneB;
+  vmax = axis;
+  if ((physicsBoneA->properties->rotationalSpring).swingStrength != 0.0) {
     if (DCONST_DVARBOOL_xanim_physicsEnableSprings == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar45 = 0.0;
+    fVar43 = 0.0;
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsEnableSprings);
-    auVar31 = auVar46._0_16_;
-    vVar40 = auVar41._0_16_;
+    auVar29 = auVar44._0_16_;
+    vVar38 = auVar39._0_16_;
     if ((pdVar13->current).enabled != false) {
       bVar10 = true;
       goto LAB_14192d1e1;
@@ -5674,213 +5688,213 @@ XAnimBonePhysics_SolveSwingLimitConstraint
   bVar10 = false;
 LAB_14192d1e1:
   pdVar13 = DCONST_DVARFLT_xanim_physicsSwingStiffness;
-  vVar1 = (param_1->state).rotationQuat;
-  auVar34 = vshufps_avx((undefined1  [16])vVar40,(undefined1  [16])vVar40,0xff);
-  auVar42._4_8_ = stack0xffffffffffffff1c;
-  auVar42._0_4_ = param_3->v[0];
-  auVar42._12_4_ = 0;
-  auVar21 = vinsertps_avx(auVar42,ZEXT416((uint)param_3->v[1]),0x10);
-  _local_e8 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)param_3->v[2]),0x20);
-  vVar2 = (param_1->properties->localBasePoseQuat)._s_1;
-  auVar20 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xff);
-  auVar21 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xd2);
-  auVar42 = vshufps_avx((undefined1  [16])vVar40,(undefined1  [16])vVar40,0xc9);
-  auVar32._0_4_ = auVar42._0_4_ * auVar21._0_4_;
-  auVar32._4_4_ = auVar42._4_4_ * auVar21._4_4_;
-  auVar32._8_4_ = auVar42._8_4_ * auVar21._8_4_;
-  auVar32._12_4_ = auVar42._12_4_ * auVar21._12_4_;
-  auVar21 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xc9);
-  auVar42 = vshufps_avx((undefined1  [16])vVar40,(undefined1  [16])vVar40,0xd2);
-  auVar16._0_4_ = auVar42._0_4_ * auVar21._0_4_;
-  auVar16._4_4_ = auVar42._4_4_ * auVar21._4_4_;
-  auVar16._8_4_ = auVar42._8_4_ * auVar21._8_4_;
-  auVar16._12_4_ = auVar42._12_4_ * auVar21._12_4_;
-  auVar42 = vsubps_avx(auVar32,auVar16);
-  auVar23._0_4_ = vVar40.x * vVar2.x;
-  auVar23._4_4_ = vVar40.y * vVar2.y;
-  auVar23._8_4_ = vVar40.z * vVar2.z;
-  auVar23._12_4_ = vVar40.w * vVar2.w;
-  auVar21 = vinsertps_avx(auVar23,auVar23,8);
-  auVar21 = vhaddps_avx(auVar21,auVar21);
-  auVar21 = vhaddps_avx(auVar21,auVar21);
-  auVar17._0_4_ = auVar20._0_4_ * auVar34._0_4_;
-  auVar17._4_4_ = auVar20._4_4_ * auVar34._4_4_;
-  auVar17._8_4_ = auVar20._8_4_ * auVar34._8_4_;
-  auVar17._12_4_ = auVar20._12_4_ * auVar34._12_4_;
-  auVar21 = vsubps_avx(auVar17,auVar21);
-  auVar18._0_4_ = auVar42._0_4_ + vVar40.x * auVar20._0_4_ + vVar2.x * auVar34._0_4_;
-  auVar18._4_4_ = auVar42._4_4_ + vVar40.y * auVar20._4_4_ + vVar2.y * auVar34._4_4_;
-  auVar18._8_4_ = auVar42._8_4_ + vVar40.z * auVar20._8_4_ + vVar2.z * auVar34._8_4_;
-  auVar18._12_4_ = auVar42._12_4_ + vVar40.w * auVar20._12_4_ + vVar2.w * auVar34._12_4_;
-  auVar21 = vblendps_avx(auVar21,auVar18,7);
-  auVar34 = vshufps_avx(auVar21,auVar21,0xd2);
-  auVar20 = vshufps_avx(auVar21,auVar21,0xff);
-  auVar21 = vshufps_avx(auVar21,auVar21,0xc9);
-  auVar42 = vshufps_avx((undefined1  [16])_local_e8,(undefined1  [16])_local_e8,0xc9);
-  auVar19._0_4_ = auVar34._0_4_ * auVar42._0_4_;
-  auVar19._4_4_ = auVar34._4_4_ * auVar42._4_4_;
-  auVar19._8_4_ = auVar34._8_4_ * auVar42._8_4_;
-  auVar19._12_4_ = auVar34._12_4_ * auVar42._12_4_;
-  auVar16 = vshufps_avx((undefined1  [16])_local_e8,(undefined1  [16])_local_e8,0xd2);
-  auVar24._0_4_ = auVar21._0_4_ * auVar16._0_4_;
-  auVar24._4_4_ = auVar21._4_4_ * auVar16._4_4_;
-  auVar24._8_4_ = auVar21._8_4_ * auVar16._8_4_;
-  auVar24._12_4_ = auVar21._12_4_ * auVar16._12_4_;
-  auVar17 = vsubps_avx(auVar24,auVar19);
-  auVar36._0_4_ = auVar17._0_4_ + auVar17._0_4_;
-  auVar36._4_4_ = auVar17._4_4_ + auVar17._4_4_;
-  auVar36._8_4_ = auVar17._8_4_ + auVar17._8_4_;
-  auVar36._12_4_ = auVar17._12_4_ + auVar17._12_4_;
-  auVar17 = vshufps_avx(auVar36,auVar36,0xc9);
-  auVar27._0_4_ = auVar17._0_4_ * auVar34._0_4_;
-  auVar27._4_4_ = auVar17._4_4_ * auVar34._4_4_;
-  auVar27._8_4_ = auVar17._8_4_ * auVar34._8_4_;
-  auVar27._12_4_ = auVar17._12_4_ * auVar34._12_4_;
-  auVar34 = vshufps_avx(auVar36,auVar36,0xd2);
-  auVar33._0_4_ = auVar34._0_4_ * auVar21._0_4_;
-  auVar33._4_4_ = auVar34._4_4_ * auVar21._4_4_;
-  auVar33._8_4_ = auVar34._8_4_ * auVar21._8_4_;
-  auVar33._12_4_ = auVar34._12_4_ * auVar21._12_4_;
-  auVar21 = vsubps_avx(auVar33,auVar27);
-  auVar43._0_4_ = auVar21._0_4_ + auVar20._0_4_ * auVar36._0_4_ + local_e8._0_4_;
-  auVar43._4_4_ = auVar21._4_4_ + auVar20._4_4_ * auVar36._4_4_ + local_e8._4_4_;
-  auVar43._8_4_ = auVar21._8_4_ + auVar20._8_4_ * auVar36._8_4_ + local_e8._8_4_;
-  auVar43._12_4_ = auVar21._12_4_ + auVar20._12_4_ * auVar36._12_4_ + local_e8._12_4_;
-  auVar21 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
-  auVar25._0_4_ = auVar21._0_4_ * auVar16._0_4_;
-  auVar25._4_4_ = auVar21._4_4_ * auVar16._4_4_;
-  auVar25._8_4_ = auVar21._8_4_ * auVar16._8_4_;
-  auVar25._12_4_ = auVar21._12_4_ * auVar16._12_4_;
-  auVar34 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
-  auVar20._0_4_ = auVar34._0_4_ * auVar42._0_4_;
-  auVar20._4_4_ = auVar34._4_4_ * auVar42._4_4_;
-  auVar20._8_4_ = auVar34._8_4_ * auVar42._8_4_;
-  auVar20._12_4_ = auVar34._12_4_ * auVar42._12_4_;
-  auVar20 = vsubps_avx(auVar25,auVar20);
-  auVar37._0_4_ = auVar20._0_4_ + auVar20._0_4_;
-  auVar37._4_4_ = auVar20._4_4_ + auVar20._4_4_;
-  auVar37._8_4_ = auVar20._8_4_ + auVar20._8_4_;
-  auVar37._12_4_ = auVar20._12_4_ + auVar20._12_4_;
-  auVar20 = vshufps_avx(auVar37,auVar37,0xd2);
-  auVar42 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
-  auVar16 = vshufps_avx(auVar37,auVar37,0xc9);
-  auVar28._0_4_ = auVar16._0_4_ * auVar34._0_4_;
-  auVar28._4_4_ = auVar16._4_4_ * auVar34._4_4_;
-  auVar28._8_4_ = auVar16._8_4_ * auVar34._8_4_;
-  auVar28._12_4_ = auVar16._12_4_ * auVar34._12_4_;
-  auVar34._0_4_ = auVar20._0_4_ * auVar21._0_4_;
-  auVar34._4_4_ = auVar20._4_4_ * auVar21._4_4_;
-  auVar34._8_4_ = auVar20._8_4_ * auVar21._8_4_;
-  auVar34._12_4_ = auVar20._12_4_ * auVar21._12_4_;
-  auVar21 = vsubps_avx(auVar34,auVar28);
-  auVar38._0_4_ = auVar21._0_4_ + auVar42._0_4_ * auVar37._0_4_ + local_e8._0_4_;
-  auVar38._4_4_ = auVar21._4_4_ + auVar42._4_4_ * auVar37._4_4_ + local_e8._4_4_;
-  auVar38._8_4_ = auVar21._8_4_ + auVar42._8_4_ * auVar37._8_4_ + local_e8._8_4_;
-  auVar38._12_4_ = auVar21._12_4_ + auVar42._12_4_ * auVar37._12_4_ + local_e8._12_4_;
-  auVar21._0_4_ = auVar43._0_4_ * auVar38._0_4_;
-  auVar21._4_4_ = auVar43._4_4_ * auVar38._4_4_;
-  auVar21._8_4_ = auVar43._8_4_ * auVar38._8_4_;
-  auVar21._12_4_ = auVar43._12_4_ * auVar38._12_4_;
-  auVar21 = vinsertps_avx(auVar21,auVar21,8);
-  auVar21 = vhaddps_avx(auVar21,auVar21);
-  auVar21 = vhaddps_avx(auVar21,auVar21);
-  if ((auVar21._0_4_ < auVar31._0_4_) || (bVar10)) {
-    auVar34 = vshufps_avx(auVar43,auVar43,0xc9);
-    auVar20 = vshufps_avx(auVar38,auVar38,0xd2);
-    auVar35._0_4_ = auVar34._0_4_ * auVar20._0_4_;
-    auVar35._4_4_ = auVar34._4_4_ * auVar20._4_4_;
-    auVar35._8_4_ = auVar34._8_4_ * auVar20._8_4_;
-    auVar35._12_4_ = auVar34._12_4_ * auVar20._12_4_;
-    auVar34 = vshufps_avx(auVar38,auVar38,0xc9);
-    auVar20 = vshufps_avx(auVar43,auVar43,0xd2);
-    auVar22._0_4_ = auVar20._0_4_ * auVar34._0_4_;
-    auVar22._4_4_ = auVar20._4_4_ * auVar34._4_4_;
-    auVar22._8_4_ = auVar20._8_4_ * auVar34._8_4_;
-    auVar22._12_4_ = auVar20._12_4_ * auVar34._12_4_;
-    auVar34 = vsubps_avx(auVar22,auVar35);
-    fVar3 = auVar34._0_4_;
-    auVar26._0_4_ = fVar3 * fVar3;
-    fVar4 = auVar34._4_4_;
-    auVar26._4_4_ = fVar4 * fVar4;
-    fVar6 = auVar34._8_4_;
-    auVar26._8_4_ = fVar6 * fVar6;
-    fVar8 = auVar34._12_4_;
-    auVar26._12_4_ = fVar8 * fVar8;
-    auVar34 = vinsertps_avx(auVar26,auVar26,8);
-    auVar34 = vhaddps_avx(auVar34,auVar34);
-    auVar34 = vhaddps_avx(auVar34,auVar34);
-    if (auVar34._0_4_ != fVar45) {
-      auVar20 = vrsqrtps_avx(auVar34);
-      fVar45 = auVar20._0_4_;
-      fVar5 = auVar20._4_4_;
-      fVar7 = auVar20._8_4_;
-      fVar9 = auVar20._12_4_;
-      auVar29._0_4_ = fVar45 * fVar45 * auVar34._0_4_;
-      auVar29._4_4_ = fVar5 * fVar5 * auVar34._4_4_;
-      auVar29._8_4_ = fVar7 * fVar7 * auVar34._8_4_;
-      auVar29._12_4_ = fVar9 * fVar9 * auVar34._12_4_;
-      auVar34 = vsubps_avx((undefined1  [16])g_one.v,auVar29);
-      local_f8._0_4_ = (auVar34._0_4_ * fVar45 * g_oneHalf.v._0_4_ + fVar45) * fVar3;
-      local_f8._4_4_ = (auVar34._4_4_ * fVar5 * g_oneHalf.v._4_4_ + fVar5) * fVar4;
-      local_f8._8_4_ = (auVar34._8_4_ * fVar7 * g_oneHalf.v._8_4_ + fVar7) * fVar6;
-      local_f8._12_4_ = (auVar34._12_4_ * fVar9 * g_oneHalf.v._12_4_ + fVar9) * fVar8;
-      auVar34 = vcmpps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,4);
-      iVar12 = vmovmskps_avx(auVar34);
+  vVar1 = (physicsBoneA->state).rotationQuat;
+  auVar32 = vshufps_avx((undefined1  [16])vVar38,(undefined1  [16])vVar38,0xff);
+  auVar40._4_8_ = stack0xffffffffffffff1c;
+  auVar40._0_4_ = axis->v[0];
+  auVar40._12_4_ = 0;
+  auVar19 = vinsertps_avx(auVar40,ZEXT416((uint)axis->v[1]),0x10);
+  _local_e8 = (__m128)vinsertps_avx(auVar19,ZEXT416((uint)axis->v[2]),0x20);
+  vVar2 = (physicsBoneA->properties->localBasePoseQuat)._s_1;
+  auVar18 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xff);
+  auVar19 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xd2);
+  auVar40 = vshufps_avx((undefined1  [16])vVar38,(undefined1  [16])vVar38,0xc9);
+  auVar30._0_4_ = auVar40._0_4_ * auVar19._0_4_;
+  auVar30._4_4_ = auVar40._4_4_ * auVar19._4_4_;
+  auVar30._8_4_ = auVar40._8_4_ * auVar19._8_4_;
+  auVar30._12_4_ = auVar40._12_4_ * auVar19._12_4_;
+  auVar19 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xc9);
+  auVar40 = vshufps_avx((undefined1  [16])vVar38,(undefined1  [16])vVar38,0xd2);
+  auVar14._0_4_ = auVar40._0_4_ * auVar19._0_4_;
+  auVar14._4_4_ = auVar40._4_4_ * auVar19._4_4_;
+  auVar14._8_4_ = auVar40._8_4_ * auVar19._8_4_;
+  auVar14._12_4_ = auVar40._12_4_ * auVar19._12_4_;
+  auVar40 = vsubps_avx(auVar30,auVar14);
+  auVar21._0_4_ = vVar38.x * vVar2.x;
+  auVar21._4_4_ = vVar38.y * vVar2.y;
+  auVar21._8_4_ = vVar38.z * vVar2.z;
+  auVar21._12_4_ = vVar38.w * vVar2.w;
+  auVar19 = vinsertps_avx(auVar21,auVar21,8);
+  auVar19 = vhaddps_avx(auVar19,auVar19);
+  auVar19 = vhaddps_avx(auVar19,auVar19);
+  auVar15._0_4_ = auVar18._0_4_ * auVar32._0_4_;
+  auVar15._4_4_ = auVar18._4_4_ * auVar32._4_4_;
+  auVar15._8_4_ = auVar18._8_4_ * auVar32._8_4_;
+  auVar15._12_4_ = auVar18._12_4_ * auVar32._12_4_;
+  auVar19 = vsubps_avx(auVar15,auVar19);
+  auVar16._0_4_ = auVar40._0_4_ + vVar38.x * auVar18._0_4_ + vVar2.x * auVar32._0_4_;
+  auVar16._4_4_ = auVar40._4_4_ + vVar38.y * auVar18._4_4_ + vVar2.y * auVar32._4_4_;
+  auVar16._8_4_ = auVar40._8_4_ + vVar38.z * auVar18._8_4_ + vVar2.z * auVar32._8_4_;
+  auVar16._12_4_ = auVar40._12_4_ + vVar38.w * auVar18._12_4_ + vVar2.w * auVar32._12_4_;
+  auVar19 = vblendps_avx(auVar19,auVar16,7);
+  auVar32 = vshufps_avx(auVar19,auVar19,0xd2);
+  auVar18 = vshufps_avx(auVar19,auVar19,0xff);
+  auVar19 = vshufps_avx(auVar19,auVar19,0xc9);
+  auVar40 = vshufps_avx((undefined1  [16])_local_e8,(undefined1  [16])_local_e8,0xc9);
+  auVar17._0_4_ = auVar32._0_4_ * auVar40._0_4_;
+  auVar17._4_4_ = auVar32._4_4_ * auVar40._4_4_;
+  auVar17._8_4_ = auVar32._8_4_ * auVar40._8_4_;
+  auVar17._12_4_ = auVar32._12_4_ * auVar40._12_4_;
+  auVar14 = vshufps_avx((undefined1  [16])_local_e8,(undefined1  [16])_local_e8,0xd2);
+  auVar22._0_4_ = auVar19._0_4_ * auVar14._0_4_;
+  auVar22._4_4_ = auVar19._4_4_ * auVar14._4_4_;
+  auVar22._8_4_ = auVar19._8_4_ * auVar14._8_4_;
+  auVar22._12_4_ = auVar19._12_4_ * auVar14._12_4_;
+  auVar15 = vsubps_avx(auVar22,auVar17);
+  auVar34._0_4_ = auVar15._0_4_ + auVar15._0_4_;
+  auVar34._4_4_ = auVar15._4_4_ + auVar15._4_4_;
+  auVar34._8_4_ = auVar15._8_4_ + auVar15._8_4_;
+  auVar34._12_4_ = auVar15._12_4_ + auVar15._12_4_;
+  auVar15 = vshufps_avx(auVar34,auVar34,0xc9);
+  auVar25._0_4_ = auVar15._0_4_ * auVar32._0_4_;
+  auVar25._4_4_ = auVar15._4_4_ * auVar32._4_4_;
+  auVar25._8_4_ = auVar15._8_4_ * auVar32._8_4_;
+  auVar25._12_4_ = auVar15._12_4_ * auVar32._12_4_;
+  auVar32 = vshufps_avx(auVar34,auVar34,0xd2);
+  auVar31._0_4_ = auVar32._0_4_ * auVar19._0_4_;
+  auVar31._4_4_ = auVar32._4_4_ * auVar19._4_4_;
+  auVar31._8_4_ = auVar32._8_4_ * auVar19._8_4_;
+  auVar31._12_4_ = auVar32._12_4_ * auVar19._12_4_;
+  auVar19 = vsubps_avx(auVar31,auVar25);
+  auVar41._0_4_ = auVar19._0_4_ + auVar18._0_4_ * auVar34._0_4_ + local_e8._0_4_;
+  auVar41._4_4_ = auVar19._4_4_ + auVar18._4_4_ * auVar34._4_4_ + local_e8._4_4_;
+  auVar41._8_4_ = auVar19._8_4_ + auVar18._8_4_ * auVar34._8_4_ + local_e8._8_4_;
+  auVar41._12_4_ = auVar19._12_4_ + auVar18._12_4_ * auVar34._12_4_ + local_e8._12_4_;
+  auVar19 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
+  auVar23._0_4_ = auVar19._0_4_ * auVar14._0_4_;
+  auVar23._4_4_ = auVar19._4_4_ * auVar14._4_4_;
+  auVar23._8_4_ = auVar19._8_4_ * auVar14._8_4_;
+  auVar23._12_4_ = auVar19._12_4_ * auVar14._12_4_;
+  auVar32 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
+  auVar18._0_4_ = auVar32._0_4_ * auVar40._0_4_;
+  auVar18._4_4_ = auVar32._4_4_ * auVar40._4_4_;
+  auVar18._8_4_ = auVar32._8_4_ * auVar40._8_4_;
+  auVar18._12_4_ = auVar32._12_4_ * auVar40._12_4_;
+  auVar18 = vsubps_avx(auVar23,auVar18);
+  auVar35._0_4_ = auVar18._0_4_ + auVar18._0_4_;
+  auVar35._4_4_ = auVar18._4_4_ + auVar18._4_4_;
+  auVar35._8_4_ = auVar18._8_4_ + auVar18._8_4_;
+  auVar35._12_4_ = auVar18._12_4_ + auVar18._12_4_;
+  auVar18 = vshufps_avx(auVar35,auVar35,0xd2);
+  auVar40 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
+  auVar14 = vshufps_avx(auVar35,auVar35,0xc9);
+  auVar26._0_4_ = auVar14._0_4_ * auVar32._0_4_;
+  auVar26._4_4_ = auVar14._4_4_ * auVar32._4_4_;
+  auVar26._8_4_ = auVar14._8_4_ * auVar32._8_4_;
+  auVar26._12_4_ = auVar14._12_4_ * auVar32._12_4_;
+  auVar32._0_4_ = auVar18._0_4_ * auVar19._0_4_;
+  auVar32._4_4_ = auVar18._4_4_ * auVar19._4_4_;
+  auVar32._8_4_ = auVar18._8_4_ * auVar19._8_4_;
+  auVar32._12_4_ = auVar18._12_4_ * auVar19._12_4_;
+  auVar19 = vsubps_avx(auVar32,auVar26);
+  auVar36._0_4_ = auVar19._0_4_ + auVar40._0_4_ * auVar35._0_4_ + local_e8._0_4_;
+  auVar36._4_4_ = auVar19._4_4_ + auVar40._4_4_ * auVar35._4_4_ + local_e8._4_4_;
+  auVar36._8_4_ = auVar19._8_4_ + auVar40._8_4_ * auVar35._8_4_ + local_e8._8_4_;
+  auVar36._12_4_ = auVar19._12_4_ + auVar40._12_4_ * auVar35._12_4_ + local_e8._12_4_;
+  auVar19._0_4_ = auVar41._0_4_ * auVar36._0_4_;
+  auVar19._4_4_ = auVar41._4_4_ * auVar36._4_4_;
+  auVar19._8_4_ = auVar41._8_4_ * auVar36._8_4_;
+  auVar19._12_4_ = auVar41._12_4_ * auVar36._12_4_;
+  auVar19 = vinsertps_avx(auVar19,auVar19,8);
+  auVar19 = vhaddps_avx(auVar19,auVar19);
+  auVar19 = vhaddps_avx(auVar19,auVar19);
+  if ((auVar19._0_4_ < auVar29._0_4_) || (bVar10)) {
+    auVar32 = vshufps_avx(auVar41,auVar41,0xc9);
+    auVar18 = vshufps_avx(auVar36,auVar36,0xd2);
+    auVar33._0_4_ = auVar32._0_4_ * auVar18._0_4_;
+    auVar33._4_4_ = auVar32._4_4_ * auVar18._4_4_;
+    auVar33._8_4_ = auVar32._8_4_ * auVar18._8_4_;
+    auVar33._12_4_ = auVar32._12_4_ * auVar18._12_4_;
+    auVar32 = vshufps_avx(auVar36,auVar36,0xc9);
+    auVar18 = vshufps_avx(auVar41,auVar41,0xd2);
+    auVar20._0_4_ = auVar18._0_4_ * auVar32._0_4_;
+    auVar20._4_4_ = auVar18._4_4_ * auVar32._4_4_;
+    auVar20._8_4_ = auVar18._8_4_ * auVar32._8_4_;
+    auVar20._12_4_ = auVar18._12_4_ * auVar32._12_4_;
+    auVar32 = vsubps_avx(auVar20,auVar33);
+    fVar3 = auVar32._0_4_;
+    auVar24._0_4_ = fVar3 * fVar3;
+    fVar4 = auVar32._4_4_;
+    auVar24._4_4_ = fVar4 * fVar4;
+    fVar6 = auVar32._8_4_;
+    auVar24._8_4_ = fVar6 * fVar6;
+    fVar8 = auVar32._12_4_;
+    auVar24._12_4_ = fVar8 * fVar8;
+    auVar32 = vinsertps_avx(auVar24,auVar24,8);
+    auVar32 = vhaddps_avx(auVar32,auVar32);
+    auVar32 = vhaddps_avx(auVar32,auVar32);
+    if (auVar32._0_4_ != fVar43) {
+      auVar18 = vrsqrtps_avx(auVar32);
+      fVar43 = auVar18._0_4_;
+      fVar5 = auVar18._4_4_;
+      fVar7 = auVar18._8_4_;
+      fVar9 = auVar18._12_4_;
+      auVar27._0_4_ = fVar43 * fVar43 * auVar32._0_4_;
+      auVar27._4_4_ = fVar5 * fVar5 * auVar32._4_4_;
+      auVar27._8_4_ = fVar7 * fVar7 * auVar32._8_4_;
+      auVar27._12_4_ = fVar9 * fVar9 * auVar32._12_4_;
+      auVar32 = vsubps_avx((undefined1  [16])g_one.v,auVar27);
+      local_f8._0_4_ = (auVar32._0_4_ * fVar43 * g_oneHalf.v._0_4_ + fVar43) * fVar3;
+      local_f8._4_4_ = (auVar32._4_4_ * fVar5 * g_oneHalf.v._4_4_ + fVar5) * fVar4;
+      local_f8._8_4_ = (auVar32._8_4_ * fVar7 * g_oneHalf.v._8_4_ + fVar7) * fVar6;
+      local_f8._12_4_ = (auVar32._12_4_ * fVar9 * g_oneHalf.v._12_4_ + fVar9) * fVar8;
+      auVar32 = vcmpps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,4);
+      iVar12 = vmovmskps_avx(auVar32);
       if (iVar12 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                            ,0x6ea,ASSERT_TYPE_SANITY,"( !Float4IsNaN( normalizedConstraintAxis ) )",
                            "%s");
       }
-      auVar34 = vshufps_avx(auVar31,auVar31,0);
-      auVar34 = vshufps_avx(auVar21,auVar34,0x50);
-      auVar20 = vshufps_avx(auVar34,auVar21,0xe8);
-      auVar42 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
+      auVar32 = vshufps_avx(auVar29,auVar29,0);
+      auVar32 = vshufps_avx(auVar19,auVar32,0x50);
+      auVar18 = vshufps_avx(auVar32,auVar19,0xe8);
+      auVar40 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
                             0);
-      auVar16 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
+      auVar14 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
                             0x55);
-      auVar17 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
+      auVar15 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
                             0xaa);
-      auVar18 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
+      auVar16 = vshufps_avx((undefined1  [16])s_acosConstants.v,(undefined1  [16])s_acosConstants.v,
                             0xff);
-      auVar19 = ZEXT816(0) << 0x20;
-      auVar46 = ZEXT864(0) << 0x20;
-      auVar44._0_4_ = ~g_negativeZero.v._0_4_ & auVar20._0_4_;
-      auVar44._4_4_ = ~g_negativeZero.v._4_4_ & auVar20._4_4_;
-      auVar44._8_4_ = ~g_negativeZero.v._8_4_ & auVar20._8_4_;
-      auVar44._12_4_ = ~g_negativeZero.v._12_4_ & auVar20._12_4_;
-      auVar34 = vcmpps_avx(auVar18,auVar19,1);
-      iVar12 = vmovmskps_avx(auVar34);
-      auVar34 = vcmpps_avx(auVar19,auVar20,2);
+      auVar17 = ZEXT816(0) << 0x20;
+      auVar44 = ZEXT864(0) << 0x20;
+      auVar42._0_4_ = ~g_negativeZero.v._0_4_ & auVar18._0_4_;
+      auVar42._4_4_ = ~g_negativeZero.v._4_4_ & auVar18._4_4_;
+      auVar42._8_4_ = ~g_negativeZero.v._8_4_ & auVar18._8_4_;
+      auVar42._12_4_ = ~g_negativeZero.v._12_4_ & auVar18._12_4_;
+      auVar32 = vcmpps_avx(auVar16,auVar17,1);
+      iVar12 = vmovmskps_avx(auVar32);
+      auVar32 = vcmpps_avx(auVar17,auVar18,2);
       if (iVar12 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector4_sse.h",0xb26,
                            ASSERT_TYPE_SANITY,"( Float4AllLe( vmin, vmax ) )","%s");
       }
-      auVar20 = vmaxps_avx(auVar44,auVar19);
-      auVar20 = vminps_avx(auVar20,auVar18);
-      auVar18 = vsubps_avx(auVar18,auVar20);
-      auVar18 = vsqrtps_avx(auVar18);
-      auVar39._0_4_ = auVar18._0_4_ * (auVar17._0_4_ * auVar20._0_4_ + auVar16._0_4_);
-      auVar39._4_4_ = auVar18._4_4_ * (auVar17._4_4_ * auVar20._4_4_ + auVar16._4_4_);
-      auVar39._8_4_ = auVar18._8_4_ * (auVar17._8_4_ * auVar20._8_4_ + auVar16._8_4_);
-      auVar39._12_4_ = auVar18._12_4_ * (auVar17._12_4_ * auVar20._12_4_ + auVar16._12_4_);
-      auVar20 = vsubps_avx(auVar42,auVar39);
-      auVar34 = vblendvps_avx(auVar20,auVar39,auVar34);
-      auVar20 = vshufps_avx(auVar34,auVar34,0);
-      auVar34 = vshufps_avx(auVar34,auVar34,0x55);
-      if (auVar31._0_4_ <= auVar21._0_4_) {
-        auVar21 = vsubps_avx(auVar19,auVar20);
-        fVar45 = (param_1->properties->rotationalSpring).swingStrength;
-        auVar31._0_4_ = auVar21._0_4_ * fVar45;
-        auVar31._4_4_ = auVar21._4_4_ * fVar45;
-        auVar31._8_4_ = auVar21._8_4_ * fVar45;
-        auVar31._12_4_ = auVar21._12_4_ * fVar45;
+      auVar18 = vmaxps_avx(auVar42,auVar17);
+      auVar18 = vminps_avx(auVar18,auVar16);
+      auVar16 = vsubps_avx(auVar16,auVar18);
+      auVar16 = vsqrtps_avx(auVar16);
+      auVar37._0_4_ = auVar16._0_4_ * (auVar15._0_4_ * auVar18._0_4_ + auVar14._0_4_);
+      auVar37._4_4_ = auVar16._4_4_ * (auVar15._4_4_ * auVar18._4_4_ + auVar14._4_4_);
+      auVar37._8_4_ = auVar16._8_4_ * (auVar15._8_4_ * auVar18._8_4_ + auVar14._8_4_);
+      auVar37._12_4_ = auVar16._12_4_ * (auVar15._12_4_ * auVar18._12_4_ + auVar14._12_4_);
+      auVar18 = vsubps_avx(auVar40,auVar37);
+      auVar32 = vblendvps_avx(auVar18,auVar37,auVar32);
+      auVar18 = vshufps_avx(auVar32,auVar32,0);
+      auVar32 = vshufps_avx(auVar32,auVar32,0x55);
+      if (auVar29._0_4_ <= auVar19._0_4_) {
+        auVar19 = vsubps_avx(auVar17,auVar18);
+        fVar43 = (physicsBoneA->properties->rotationalSpring).swingStrength;
+        auVar29._0_4_ = auVar19._0_4_ * fVar43;
+        auVar29._4_4_ = auVar19._4_4_ * fVar43;
+        auVar29._8_4_ = auVar19._8_4_ * fVar43;
+        auVar29._12_4_ = auVar19._12_4_ * fVar43;
       }
       else {
-        auVar31 = vsubps_avx(auVar34,auVar20);
+        auVar29 = vsubps_avx(auVar32,auVar18);
       }
-      auVar41 = ZEXT1664(auVar31);
+      auVar39 = ZEXT1664(auVar29);
       if (DCONST_DVARFLT_xanim_physicsSwingStiffness == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5889,11 +5903,11 @@ LAB_14192d1e1:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsSwingStiffness);
       pdVar11 = DCONST_DVARFLT_xanim_physicsMaxSwingAdjustment;
-      fVar45 = (pdVar13->current).value;
-      local_e8._4_4_ = fVar45 * auVar41._4_4_;
-      local_e8._0_4_ = fVar45 * auVar41._0_4_;
-      fStack_e0 = fVar45 * auVar41._8_4_;
-      fStack_dc = fVar45 * auVar41._12_4_;
+      fVar43 = (pdVar13->current).value;
+      local_e8._4_4_ = fVar43 * auVar39._4_4_;
+      local_e8._0_4_ = fVar43 * auVar39._0_4_;
+      fStack_e0 = fVar43 * auVar39._8_4_;
+      fStack_dc = fVar43 * auVar39._12_4_;
       if (DCONST_DVARFLT_xanim_physicsMaxSwingAdjustment == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5903,19 +5917,19 @@ LAB_14192d1e1:
       pdVar13 = DCONST_DVARFLT_xanim_physicsMaxSwingAdjustment;
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsMaxSwingAdjustment);
       iVar12 = (pdVar11->current).integer;
-      auVar30._4_4_ = iVar12;
-      auVar30._0_4_ = iVar12;
-      auVar30._8_4_ = iVar12;
-      auVar30._12_4_ = iVar12;
-      vsubps_avx(auVar46._0_16_,auVar30);
-      Float4Clamp((float4 *)pdVar13,(float4 *)pXVar14,(float4 *)&pvVar15->_s_1,(float4 *)local_e8);
-      if (param_2 == (XAnimPhysicsBone *)0x0) {
+      auVar28._4_4_ = iVar12;
+      auVar28._0_4_ = iVar12;
+      auVar28._8_4_ = iVar12;
+      auVar28._12_4_ = iVar12;
+      vsubps_avx(auVar44._0_16_,auVar28);
+      Float4Clamp((float4 *)pdVar13,(float4 *)vmin,(float4 *)&vmax->_s_1,(float4 *)local_e8);
+      if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
         XAnimBonePhysics_SolveWorldRotationConstraint1D
-                  (param_1,(float4 *)local_e8,(float4 *)&local_f8);
+                  (physicsBoneA,(float4 *)local_e8,(float4 *)&local_f8);
       }
       else {
         XAnimBonePhysics_SolveRotationConstraint1D
-                  (param_1,param_2,(float4 *)local_e8,(float4 *)&local_f8);
+                  (physicsBoneA,physicsBoneB,(float4 *)local_e8,(float4 *)&local_f8);
       }
     }
   }
@@ -5930,8 +5944,8 @@ LAB_14192d1e1:
 
 float __cdecl
 XAnimBonePhysics_FindTwistAngle
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5,float4 *param_6)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *twistAxis,
+          vec3_t *twistU,vec3_t *twistV,float4 *outCorrectionAxis)
 
 {
   vec4_t vVar1;
@@ -6040,49 +6054,49 @@ XAnimBonePhysics_FindTwistAngle
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBoneA == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x72d,ASSERT_TYPE_ASSERT,"(physicsBoneA != 0)","%s");
   }
-  if (param_1->properties == (XAnimDynamicBoneProperties *)0x0) {
+  if (physicsBoneA->properties == (XAnimDynamicBoneProperties *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x72e,ASSERT_TYPE_ASSERT,"(physicsBoneA->properties != 0)","%s");
   }
-  local_128 = (param_1->state).rotationQuat._s_1;
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
-    if (param_1->parentPhysicsBoneIndex != 0xff) {
+  local_128 = (physicsBoneA->state).rotationQuat._s_1;
+  if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
+    if (physicsBoneA->parentPhysicsBoneIndex != 0xff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x738,ASSERT_TYPE_ASSERT,
                          "(physicsBoneA->parentPhysicsBoneIndex == XANIM_NO_PHYSICS_BONE_INDEX)",
                          "%s");
     }
-    uVar70 = *(undefined8 *)&param_1->parentBoneQuat;
-    uVar72 = *(undefined8 *)((longlong)&param_1->parentBoneQuat + 8);
+    uVar70 = *(undefined8 *)&physicsBoneA->parentBoneQuat;
+    uVar72 = *(undefined8 *)((longlong)&physicsBoneA->parentBoneQuat + 8);
   }
   else {
-    uVar70 = *(undefined8 *)&(param_2->state).rotationQuat;
-    uVar72 = *(undefined8 *)((longlong)&(param_2->state).rotationQuat + 8);
+    uVar70 = *(undefined8 *)&(physicsBoneB->state).rotationQuat;
+    uVar72 = *(undefined8 *)((longlong)&(physicsBoneB->state).rotationQuat + 8);
   }
   auVar76._4_8_ = local_f8._4_8_;
-  auVar76._0_4_ = param_3->v[0];
+  auVar76._0_4_ = twistAxis->v[0];
   auVar76._12_4_ = 0;
-  auVar24 = vinsertps_avx(auVar76,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar24 = vinsertps_avx(auVar76,ZEXT416((uint)twistAxis->v[1]),0x10);
+  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)twistAxis->v[2]),0x20);
   auVar45._4_8_ = auVar24._4_8_;
-  auVar45._0_4_ = param_4->v[0];
+  auVar45._0_4_ = twistU->v[0];
   auVar45._12_4_ = 0;
-  auVar27 = vinsertps_avx(auVar45,ZEXT416((uint)param_4->v[1]),0x10);
-  local_f8 = vinsertps_avx(auVar27,ZEXT416((uint)param_4->v[2]),0x20);
+  auVar27 = vinsertps_avx(auVar45,ZEXT416((uint)twistU->v[1]),0x10);
+  local_f8 = vinsertps_avx(auVar27,ZEXT416((uint)twistU->v[2]),0x20);
   auVar81._4_8_ = local_e8._4_8_;
-  auVar81._0_4_ = param_5->v[0];
+  auVar81._0_4_ = twistV->v[0];
   auVar81._12_4_ = 0;
-  auVar27 = vinsertps_avx(auVar81,ZEXT416((uint)param_5->v[1]),0x10);
-  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_5->v[2]),0x20);
+  auVar27 = vinsertps_avx(auVar81,ZEXT416((uint)twistV->v[1]),0x10);
+  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)twistV->v[2]),0x20);
   auVar82 = ZEXT1664(auVar27);
-  vVar1 = param_1->properties->localBasePoseQuat;
+  vVar1 = physicsBoneA->properties->localBasePoseQuat;
   auVar27 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xc9);
   auVar78 = ZEXT1664(auVar27);
   auVar16 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xd2);
@@ -6446,7 +6460,7 @@ XAnimBonePhysics_FindTwistAngle
   fVar68 = auVar16._0_4_;
   auVar18 = ZEXT816(0) << 0x20;
   auVar24 = vcmpss_avx(auVar18,auVar16,2);
-  param_6->v = _Var4;
+  outCorrectionAxis->v = _Var4;
   auVar24 = vblendvps_avx(ZEXT416((uint)(fVar44 + fVar68)),ZEXT416((uint)(fVar68 - fVar44)),auVar24)
   ;
   auVar27 = vcmpss_avx(auVar18,auVar16,2);
@@ -6473,8 +6487,8 @@ XAnimBonePhysics_FindTwistAngle
 
 void __cdecl
 XAnimBonePhysics_SolveTwistLimitConstraint
-          (XAnimPhysicsBone *param_1,XAnimPhysicsBone *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5,float param_6,float param_7)
+          (XAnimPhysicsBone *physicsBoneA,XAnimPhysicsBone *physicsBoneB,vec3_t *twistAxis,
+          vec3_t *twistU,vec3_t *twistV,float minAngle,float maxAngle)
 
 {
   undefined1 auVar1 [16];
@@ -6497,15 +6511,16 @@ XAnimBonePhysics_SolveTwistLimitConstraint
   __m128 local_88 [7];
   undefined1 extraout_var_01 [60];
   
-  fVar6 = XAnimBonePhysics_FindTwistAngle(param_1,param_2,param_3,param_4,param_5,&local_98);
+  fVar6 = XAnimBonePhysics_FindTwistAngle
+                    (physicsBoneA,physicsBoneB,twistAxis,twistU,twistV,&local_98);
   pdVar4 = DCONST_DVARBOOL_xanim_physicsEnableSprings;
-  if ((fVar6 < param_6) || (param_7 < fVar6)) {
+  if ((fVar6 < minAngle) || (maxAngle < fVar6)) {
     bVar2 = true;
   }
   else {
     bVar2 = false;
   }
-  if ((param_1->properties->rotationalSpring).twistStrength != 0.0) {
+  if ((physicsBoneA->properties->rotationalSpring).twistStrength != 0.0) {
     if (DCONST_DVARBOOL_xanim_physicsEnableSprings == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6521,7 +6536,7 @@ XAnimBonePhysics_SolveTwistLimitConstraint
 LAB_14192d876:
   if (bVar2) {
     fVar10 = 6.2831855;
-    auVar13._0_4_ = fmodf(param_6 - fVar6,6.2831855);
+    auVar13._0_4_ = fmodf(minAngle - fVar6,6.2831855);
     auVar13._4_60_ = extraout_var_00;
     auVar12 = ZEXT464(0x40490fdb);
     auVar11 = ZEXT464(0xc0490fdb);
@@ -6530,7 +6545,7 @@ LAB_14192d876:
     auVar7 = vcmpss_avx(auVar11._0_16_,auVar1,2);
     auVar1 = vblendvps_avx(ZEXT416((uint)(auVar1._0_4_ + fVar10)),auVar1,auVar7);
     auVar13 = ZEXT1664(auVar1);
-    auVar8._0_4_ = fmodf(param_7 - fVar6,fVar10);
+    auVar8._0_4_ = fmodf(maxAngle - fVar6,fVar10);
     pdVar4 = DCONST_DVARFLT_xanim_physicsTwistStiffness;
     auVar8._4_60_ = extraout_var_01;
     auVar1 = vcmpss_avx(auVar12._0_16_,auVar8._0_16_,2);
@@ -6564,7 +6579,7 @@ LAB_14192d876:
     auVar1 = vblendvps_avx(auVar11._0_16_,ZEXT416((uint)(auVar11._0_4_ - fVar10)),auVar1);
     auVar7 = vcmpss_avx(SUB6416(ZEXT464(0xc0490fdb),0),auVar1,2);
     auVar1 = vblendvps_avx(ZEXT416((uint)(auVar1._0_4_ + fVar10)),auVar1,auVar7);
-    fVar6 = auVar1._0_4_ * (param_1->properties->rotationalSpring).twistStrength;
+    fVar6 = auVar1._0_4_ * (physicsBoneA->properties->rotationalSpring).twistStrength;
   }
   pdVar4 = DCONST_DVARFLT_xanim_physicsTwistStiffness;
   if (DCONST_DVARFLT_xanim_physicsTwistStiffness != (dvar_t *)0x0) {
@@ -6576,11 +6591,12 @@ LAB_14192d876:
       auVar12._0_4_ = I_fclamp(fVar6,-(pdVar5->current).value,(pdVar5->current).value);
       auVar12._4_60_ = extraout_var_02;
       local_88[0] = (__m128)vshufps_avx(auVar12._0_16_,auVar12._0_16_,0);
-      if (param_2 == (XAnimPhysicsBone *)0x0) {
-        XAnimBonePhysics_SolveWorldRotationConstraint1D(param_1,(float4 *)local_88,&local_98);
+      if (physicsBoneB == (XAnimPhysicsBone *)0x0) {
+        XAnimBonePhysics_SolveWorldRotationConstraint1D(physicsBoneA,(float4 *)local_88,&local_98);
       }
       else {
-        XAnimBonePhysics_SolveRotationConstraint1D(param_1,param_2,(float4 *)local_88,&local_98);
+        XAnimBonePhysics_SolveRotationConstraint1D
+                  (physicsBoneA,physicsBoneB,(float4 *)local_88,&local_98);
       }
       return;
     }
@@ -6601,13 +6617,14 @@ LAB_14192d876:
 
 void __cdecl
 XAnimBonePhysics_SolveWorldContactPositionConstraint
-          (XAnimCollisionContact *param_1,XAnimPhysicsBone *param_2,uint param_3)
+          (XAnimCollisionContact *contact,XAnimPhysicsBone *physicsBones,uint numPhysicsBones)
 
 {
   float fVar1;
   float fVar2;
   vec4_t vVar3;
-  XAnimPhysicsBone *pXVar4;
+  XAnimPhysicsBone *physicsBone;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
@@ -6619,21 +6636,20 @@ XAnimBonePhysics_SolveWorldContactPositionConstraint
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  float fVar17;
+  float fVar16;
+  float fVar19;
   float fVar20;
-  float fVar21;
+  undefined1 auVar17 [16];
   undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
+  float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
   undefined1 auStackY_f8 [32];
   __m128 local_b8;
   undefined1 local_a8 [8];
@@ -6642,154 +6658,154 @@ XAnimBonePhysics_SolveWorldContactPositionConstraint
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (XAnimCollisionContact *)0x0) {
+  if (contact == (XAnimCollisionContact *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x7b5,ASSERT_TYPE_ASSERT,"(contact != 0)","%s");
   }
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBones == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x7b6,ASSERT_TYPE_ASSERT,"(physicsBones != 0)","%s");
   }
-  if (param_3 <= param_1->bodyIndex) {
+  if (numPhysicsBones <= contact->bodyIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x7b8,ASSERT_TYPE_ASSERT,
                        "(unsigned)( contact->bodyIndex ) < (unsigned)( numPhysicsBones )",
                        "contact->bodyIndex doesn\'t index numPhysicsBones\n\t%i not in [0, %i)");
   }
-  pXVar4 = param_2 + param_1->bodyIndex;
-  vVar3 = (pXVar4->state).rotationQuat;
-  auVar29._4_8_ = local_a8._4_8_;
-  auVar29._0_4_ = (pXVar4->state).position.v[0];
-  auVar29._12_4_ = 0;
-  auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)(pXVar4->state).position.v[1]),0x10);
-  auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)(pXVar4->state).position.v[2]),0x20);
-  auVar15 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xd2);
-  auVar6 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xff);
-  auVar30._4_8_ = auVar29._4_8_;
-  auVar30._0_4_ = (param_1->normal).v[0];
-  auVar30._12_4_ = 0;
-  auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)(param_1->normal).v[1]),0x10);
-  auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)(param_1->normal).v[2]),0x20);
-  auVar28._4_8_ = auVar30._4_8_;
-  auVar28._0_4_ = (param_1->pointA).v[0];
+  physicsBone = physicsBones + contact->bodyIndex;
+  vVar3 = (physicsBone->state).rotationQuat;
+  auVar28._4_8_ = local_a8._4_8_;
+  auVar28._0_4_ = (physicsBone->state).position.v[0];
   auVar28._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar28,ZEXT416((uint)(param_1->pointA).v[1]),0x10);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_1->pointA).v[2]),0x20);
-  auVar27._4_8_ = auVar5._4_8_;
-  auVar27._0_4_ = (param_1->pointB).v[0];
+  auVar28 = vinsertps_avx(auVar28,ZEXT416((uint)(physicsBone->state).position.v[1]),0x10);
+  auVar28 = vinsertps_avx(auVar28,ZEXT416((uint)(physicsBone->state).position.v[2]),0x20);
+  auVar14 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xd2);
+  auVar5 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xff);
+  auVar29._4_8_ = auVar28._4_8_;
+  auVar29._0_4_ = (contact->normal).v[0];
+  auVar29._12_4_ = 0;
+  auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)(contact->normal).v[1]),0x10);
+  auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)(contact->normal).v[2]),0x20);
+  auVar27._4_8_ = auVar29._4_8_;
+  auVar27._0_4_ = (contact->pointA).v[0];
   auVar27._12_4_ = 0;
-  auVar11 = vinsertps_avx(auVar27,ZEXT416((uint)(param_1->pointB).v[1]),0x10);
-  _local_a8 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)(param_1->pointB).v[2]),0x20);
-  auVar11 = vshufps_avx(auVar5,auVar5,0xd2);
-  auVar19 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xc9);
-  auVar14._0_4_ = auVar11._0_4_ * auVar19._0_4_;
-  auVar14._4_4_ = auVar11._4_4_ * auVar19._4_4_;
-  auVar14._8_4_ = auVar11._8_4_ * auVar19._8_4_;
-  auVar14._12_4_ = auVar11._12_4_ * auVar19._12_4_;
-  auVar11 = vshufps_avx(auVar5,auVar5,0xc9);
-  auVar9._0_4_ = auVar11._0_4_ * auVar15._0_4_;
-  auVar9._4_4_ = auVar11._4_4_ * auVar15._4_4_;
-  auVar9._8_4_ = auVar11._8_4_ * auVar15._8_4_;
-  auVar9._12_4_ = auVar11._12_4_ * auVar15._12_4_;
-  auVar11 = vsubps_avx(auVar14,auVar9);
-  auVar18._0_4_ = auVar11._0_4_ + auVar11._0_4_;
-  auVar18._4_4_ = auVar11._4_4_ + auVar11._4_4_;
-  auVar18._8_4_ = auVar11._8_4_ + auVar11._8_4_;
-  auVar18._12_4_ = auVar11._12_4_ + auVar11._12_4_;
-  auVar11 = vshufps_avx(auVar18,auVar18,0xc9);
-  auVar10._0_4_ = auVar11._0_4_ * auVar15._0_4_;
-  auVar10._4_4_ = auVar11._4_4_ * auVar15._4_4_;
-  auVar10._8_4_ = auVar11._8_4_ * auVar15._8_4_;
-  auVar10._12_4_ = auVar11._12_4_ * auVar15._12_4_;
-  auVar11 = vshufps_avx(auVar18,auVar18,0xd2);
-  auVar15._0_4_ = auVar11._0_4_ * auVar19._0_4_;
-  auVar15._4_4_ = auVar11._4_4_ * auVar19._4_4_;
-  auVar15._8_4_ = auVar11._8_4_ * auVar19._8_4_;
-  auVar15._12_4_ = auVar11._12_4_ * auVar19._12_4_;
-  auVar11 = vsubps_avx(auVar15,auVar10);
-  auVar19._0_4_ = auVar11._0_4_ + auVar6._0_4_ * auVar18._0_4_ + auVar5._0_4_;
-  auVar19._4_4_ = auVar11._4_4_ + auVar6._4_4_ * auVar18._4_4_ + auVar5._4_4_;
-  auVar19._8_4_ = auVar11._8_4_ + auVar6._8_4_ * auVar18._8_4_ + auVar5._8_4_;
-  auVar19._12_4_ = auVar11._12_4_ + auVar6._12_4_ * auVar18._12_4_ + auVar5._12_4_;
-  auVar5._0_4_ = auVar29._0_4_ + auVar19._0_4_;
-  auVar5._4_4_ = auVar29._4_4_ + auVar19._4_4_;
-  auVar5._8_4_ = auVar29._8_4_ + auVar19._8_4_;
-  auVar5._12_4_ = auVar29._12_4_ + auVar19._12_4_;
-  auVar29 = vsubps_avx((undefined1  [16])_local_a8,auVar5);
-  auVar11._0_4_ = auVar30._0_4_ * auVar29._0_4_;
-  auVar11._4_4_ = auVar30._4_4_ * auVar29._4_4_;
-  auVar11._8_4_ = auVar30._8_4_ * auVar29._8_4_;
-  auVar11._12_4_ = auVar30._12_4_ * auVar29._12_4_;
-  auVar29 = vinsertps_avx(auVar11,auVar11,8);
-  auVar29 = vhaddps_avx(auVar29,auVar29);
-  auVar29 = vhaddps_avx(auVar29,auVar29);
-  if (auVar29._0_4_ < 0.0) {
-    auVar5 = vshufps_avx(auVar30,auVar30,0xc9);
-    auVar11 = vshufps_avx(auVar19,auVar19,0xd2);
-    auVar16._0_4_ = auVar5._0_4_ * auVar11._0_4_;
-    auVar16._4_4_ = auVar5._4_4_ * auVar11._4_4_;
-    auVar16._8_4_ = auVar5._8_4_ * auVar11._8_4_;
-    auVar16._12_4_ = auVar5._12_4_ * auVar11._12_4_;
-    auVar5 = vshufps_avx(auVar19,auVar19,0xc9);
-    auVar11 = vshufps_avx(auVar30,auVar30,0xd2);
-    auVar6._0_4_ = auVar11._0_4_ * auVar5._0_4_;
-    auVar6._4_4_ = auVar11._4_4_ * auVar5._4_4_;
-    auVar6._8_4_ = auVar11._8_4_ * auVar5._8_4_;
-    auVar6._12_4_ = auVar11._12_4_ * auVar5._12_4_;
-    auVar5 = vsubps_avx(auVar6,auVar16);
-    if (pXVar4 == (XAnimPhysicsBone *)0x0) {
+  auVar4 = vinsertps_avx(auVar27,ZEXT416((uint)(contact->pointA).v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(contact->pointA).v[2]),0x20);
+  auVar26._4_8_ = auVar4._4_8_;
+  auVar26._0_4_ = (contact->pointB).v[0];
+  auVar26._12_4_ = 0;
+  auVar10 = vinsertps_avx(auVar26,ZEXT416((uint)(contact->pointB).v[1]),0x10);
+  _local_a8 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)(contact->pointB).v[2]),0x20);
+  auVar10 = vshufps_avx(auVar4,auVar4,0xd2);
+  auVar18 = vshufps_avx((undefined1  [16])vVar3,(undefined1  [16])vVar3,0xc9);
+  auVar13._0_4_ = auVar10._0_4_ * auVar18._0_4_;
+  auVar13._4_4_ = auVar10._4_4_ * auVar18._4_4_;
+  auVar13._8_4_ = auVar10._8_4_ * auVar18._8_4_;
+  auVar13._12_4_ = auVar10._12_4_ * auVar18._12_4_;
+  auVar10 = vshufps_avx(auVar4,auVar4,0xc9);
+  auVar8._0_4_ = auVar10._0_4_ * auVar14._0_4_;
+  auVar8._4_4_ = auVar10._4_4_ * auVar14._4_4_;
+  auVar8._8_4_ = auVar10._8_4_ * auVar14._8_4_;
+  auVar8._12_4_ = auVar10._12_4_ * auVar14._12_4_;
+  auVar10 = vsubps_avx(auVar13,auVar8);
+  auVar17._0_4_ = auVar10._0_4_ + auVar10._0_4_;
+  auVar17._4_4_ = auVar10._4_4_ + auVar10._4_4_;
+  auVar17._8_4_ = auVar10._8_4_ + auVar10._8_4_;
+  auVar17._12_4_ = auVar10._12_4_ + auVar10._12_4_;
+  auVar10 = vshufps_avx(auVar17,auVar17,0xc9);
+  auVar9._0_4_ = auVar10._0_4_ * auVar14._0_4_;
+  auVar9._4_4_ = auVar10._4_4_ * auVar14._4_4_;
+  auVar9._8_4_ = auVar10._8_4_ * auVar14._8_4_;
+  auVar9._12_4_ = auVar10._12_4_ * auVar14._12_4_;
+  auVar10 = vshufps_avx(auVar17,auVar17,0xd2);
+  auVar14._0_4_ = auVar10._0_4_ * auVar18._0_4_;
+  auVar14._4_4_ = auVar10._4_4_ * auVar18._4_4_;
+  auVar14._8_4_ = auVar10._8_4_ * auVar18._8_4_;
+  auVar14._12_4_ = auVar10._12_4_ * auVar18._12_4_;
+  auVar10 = vsubps_avx(auVar14,auVar9);
+  auVar18._0_4_ = auVar10._0_4_ + auVar5._0_4_ * auVar17._0_4_ + auVar4._0_4_;
+  auVar18._4_4_ = auVar10._4_4_ + auVar5._4_4_ * auVar17._4_4_ + auVar4._4_4_;
+  auVar18._8_4_ = auVar10._8_4_ + auVar5._8_4_ * auVar17._8_4_ + auVar4._8_4_;
+  auVar18._12_4_ = auVar10._12_4_ + auVar5._12_4_ * auVar17._12_4_ + auVar4._12_4_;
+  auVar4._0_4_ = auVar28._0_4_ + auVar18._0_4_;
+  auVar4._4_4_ = auVar28._4_4_ + auVar18._4_4_;
+  auVar4._8_4_ = auVar28._8_4_ + auVar18._8_4_;
+  auVar4._12_4_ = auVar28._12_4_ + auVar18._12_4_;
+  auVar28 = vsubps_avx((undefined1  [16])_local_a8,auVar4);
+  auVar10._0_4_ = auVar29._0_4_ * auVar28._0_4_;
+  auVar10._4_4_ = auVar29._4_4_ * auVar28._4_4_;
+  auVar10._8_4_ = auVar29._8_4_ * auVar28._8_4_;
+  auVar10._12_4_ = auVar29._12_4_ * auVar28._12_4_;
+  auVar28 = vinsertps_avx(auVar10,auVar10,8);
+  auVar28 = vhaddps_avx(auVar28,auVar28);
+  auVar28 = vhaddps_avx(auVar28,auVar28);
+  if (auVar28._0_4_ < 0.0) {
+    auVar4 = vshufps_avx(auVar29,auVar29,0xc9);
+    auVar10 = vshufps_avx(auVar18,auVar18,0xd2);
+    auVar15._0_4_ = auVar4._0_4_ * auVar10._0_4_;
+    auVar15._4_4_ = auVar4._4_4_ * auVar10._4_4_;
+    auVar15._8_4_ = auVar4._8_4_ * auVar10._8_4_;
+    auVar15._12_4_ = auVar4._12_4_ * auVar10._12_4_;
+    auVar4 = vshufps_avx(auVar18,auVar18,0xc9);
+    auVar10 = vshufps_avx(auVar29,auVar29,0xd2);
+    auVar5._0_4_ = auVar10._0_4_ * auVar4._0_4_;
+    auVar5._4_4_ = auVar10._4_4_ * auVar4._4_4_;
+    auVar5._8_4_ = auVar10._8_4_ * auVar4._8_4_;
+    auVar5._12_4_ = auVar10._12_4_ * auVar4._12_4_;
+    auVar4 = vsubps_avx(auVar5,auVar15);
+    if (physicsBone == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                          ,0x638,ASSERT_TYPE_ASSERT,"(physicsBone != 0)","%s");
     }
-    fVar1 = pXVar4->invInertiaTensor;
-    fVar2 = pXVar4->invMass;
-    fVar23 = auVar5._0_4_;
-    fVar24 = auVar5._4_4_;
-    fVar25 = auVar5._8_4_;
-    fVar26 = auVar5._12_4_;
-    auVar7._0_4_ = fVar23 * fVar1 * fVar23;
-    auVar7._4_4_ = fVar24 * fVar1 * fVar24;
-    auVar7._8_4_ = fVar25 * fVar1 * fVar25;
-    auVar7._12_4_ = fVar26 * fVar1 * fVar26;
-    auVar5 = vinsertps_avx(auVar7,auVar7,8);
-    auVar5 = vhaddps_avx(auVar5,auVar5);
-    auVar5 = vhaddps_avx(auVar5,auVar5);
-    auVar12._0_4_ = fVar2 + auVar5._0_4_;
-    auVar12._4_4_ = fVar2 + auVar5._4_4_;
-    auVar12._8_4_ = fVar2 + auVar5._8_4_;
-    auVar12._12_4_ = fVar2 + auVar5._12_4_;
-    auVar5 = vrcpps_avx(auVar12);
-    fVar17 = auVar5._0_4_;
-    fVar20 = auVar5._4_4_;
-    fVar21 = auVar5._8_4_;
-    fVar22 = auVar5._12_4_;
-    auVar13._0_4_ = fVar17 * fVar17 * auVar12._0_4_;
-    auVar13._4_4_ = fVar20 * fVar20 * auVar12._4_4_;
-    auVar13._8_4_ = fVar21 * fVar21 * auVar12._8_4_;
-    auVar13._12_4_ = fVar22 * fVar22 * auVar12._12_4_;
-    auVar8._0_4_ = fVar17 + fVar17;
-    auVar8._4_4_ = fVar20 + fVar20;
-    auVar8._8_4_ = fVar21 + fVar21;
-    auVar8._12_4_ = fVar22 + fVar22;
-    auVar5 = vsubps_avx(auVar8,auVar13);
-    fVar17 = auVar5._0_4_ * auVar29._0_4_;
-    fVar20 = auVar5._4_4_ * auVar29._4_4_;
-    fVar21 = auVar5._8_4_ * auVar29._8_4_;
-    fVar22 = auVar5._12_4_ * auVar29._12_4_;
-    local_b8.m128_f32[0] = fVar23 * fVar17 * fVar1;
-    local_b8.m128_f32[1] = fVar24 * fVar20 * fVar1;
-    local_b8.m128_f32[2] = fVar25 * fVar21 * fVar1;
-    local_b8.m128_f32[3] = fVar26 * fVar22 * fVar1;
-    local_a8._4_4_ = fVar2 * auVar30._4_4_ * fVar20;
-    local_a8._0_4_ = fVar2 * auVar30._0_4_ * fVar17;
-    fStack_a0 = fVar2 * auVar30._8_4_ * fVar21;
-    fStack_9c = fVar2 * auVar30._12_4_ * fVar22;
-    XAnimBonePhysics_ApplyPositionDelta(pXVar4,(float4 *)local_a8);
-    XAnimBonePhysics_ApplyRotationDelta(pXVar4,(float4 *)&local_b8);
+    fVar1 = physicsBone->invInertiaTensor;
+    fVar2 = physicsBone->invMass;
+    fVar22 = auVar4._0_4_;
+    fVar23 = auVar4._4_4_;
+    fVar24 = auVar4._8_4_;
+    fVar25 = auVar4._12_4_;
+    auVar6._0_4_ = fVar22 * fVar1 * fVar22;
+    auVar6._4_4_ = fVar23 * fVar1 * fVar23;
+    auVar6._8_4_ = fVar24 * fVar1 * fVar24;
+    auVar6._12_4_ = fVar25 * fVar1 * fVar25;
+    auVar4 = vinsertps_avx(auVar6,auVar6,8);
+    auVar4 = vhaddps_avx(auVar4,auVar4);
+    auVar4 = vhaddps_avx(auVar4,auVar4);
+    auVar11._0_4_ = fVar2 + auVar4._0_4_;
+    auVar11._4_4_ = fVar2 + auVar4._4_4_;
+    auVar11._8_4_ = fVar2 + auVar4._8_4_;
+    auVar11._12_4_ = fVar2 + auVar4._12_4_;
+    auVar4 = vrcpps_avx(auVar11);
+    fVar16 = auVar4._0_4_;
+    fVar19 = auVar4._4_4_;
+    fVar20 = auVar4._8_4_;
+    fVar21 = auVar4._12_4_;
+    auVar12._0_4_ = fVar16 * fVar16 * auVar11._0_4_;
+    auVar12._4_4_ = fVar19 * fVar19 * auVar11._4_4_;
+    auVar12._8_4_ = fVar20 * fVar20 * auVar11._8_4_;
+    auVar12._12_4_ = fVar21 * fVar21 * auVar11._12_4_;
+    auVar7._0_4_ = fVar16 + fVar16;
+    auVar7._4_4_ = fVar19 + fVar19;
+    auVar7._8_4_ = fVar20 + fVar20;
+    auVar7._12_4_ = fVar21 + fVar21;
+    auVar4 = vsubps_avx(auVar7,auVar12);
+    fVar16 = auVar4._0_4_ * auVar28._0_4_;
+    fVar19 = auVar4._4_4_ * auVar28._4_4_;
+    fVar20 = auVar4._8_4_ * auVar28._8_4_;
+    fVar21 = auVar4._12_4_ * auVar28._12_4_;
+    local_b8.m128_f32[0] = fVar22 * fVar16 * fVar1;
+    local_b8.m128_f32[1] = fVar23 * fVar19 * fVar1;
+    local_b8.m128_f32[2] = fVar24 * fVar20 * fVar1;
+    local_b8.m128_f32[3] = fVar25 * fVar21 * fVar1;
+    local_a8._4_4_ = fVar2 * auVar29._4_4_ * fVar19;
+    local_a8._0_4_ = fVar2 * auVar29._0_4_ * fVar16;
+    fStack_a0 = fVar2 * auVar29._8_4_ * fVar20;
+    fStack_9c = fVar2 * auVar29._12_4_ * fVar21;
+    XAnimBonePhysics_ApplyPositionDelta(physicsBone,(float4 *)local_a8);
+    XAnimBonePhysics_ApplyRotationDelta(physicsBone,(float4 *)&local_b8);
   }
   return;
 }
@@ -6802,7 +6818,7 @@ XAnimBonePhysics_SolveWorldContactPositionConstraint
 
 void __cdecl
 XAnimBonePhysics_SolveWorldContactVelocityConstraint
-          (XAnimCollisionContact *param_1,XAnimPhysicsBone *param_2,uint param_3)
+          (XAnimCollisionContact *contact,XAnimPhysicsBone *physicsBones,uint numPhysicsBones)
 
 {
   float fVar1;
@@ -6887,43 +6903,43 @@ XAnimBonePhysics_SolveWorldContactVelocityConstraint
   undefined1 auVar74 [64];
   
   pdVar7 = DCONST_DVARFLT_xanim_physicsGroundPlaneFriction;
-  if (param_1 == (XAnimCollisionContact *)0x0) {
+  if (contact == (XAnimCollisionContact *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x815,ASSERT_TYPE_ASSERT,"(contact != 0)","%s");
   }
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBones == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x816,ASSERT_TYPE_ASSERT,"(physicsBones != 0)","%s");
   }
-  if (param_3 <= param_1->bodyIndex) {
+  if (numPhysicsBones <= contact->bodyIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x817,ASSERT_TYPE_ASSERT,
                        "(unsigned)( contact->bodyIndex ) < (unsigned)( numPhysicsBones )",
                        "contact->bodyIndex doesn\'t index numPhysicsBones\n\t%i not in [0, %i)");
   }
-  bVar3 = param_1->bodyIndex;
+  bVar3 = contact->bodyIndex;
   auVar68._0_12_ = ZEXT812(0);
   auVar68._12_4_ = 0;
   auVar70 = ZEXT1664(auVar68);
-  vVar2 = param_2[bVar3].state.rotationQuat;
-  fVar76 = param_2[bVar3].invInertiaTensor;
-  fVar75 = param_2[bVar3].invMass;
+  vVar2 = physicsBones[bVar3].state.rotationQuat;
+  fVar76 = physicsBones[bVar3].invInertiaTensor;
+  fVar75 = physicsBones[bVar3].invMass;
   auVar67._4_8_ = local_d8._4_8_;
-  auVar67._0_4_ = (param_1->normal).v[0];
+  auVar67._0_4_ = (contact->normal).v[0];
   auVar67._12_4_ = 0;
-  auVar18 = vinsertps_avx(auVar67,ZEXT416((uint)(param_1->normal).v[1]),0x10);
-  auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)(param_1->normal).v[2]),0x20);
+  auVar18 = vinsertps_avx(auVar67,ZEXT416((uint)(contact->normal).v[1]),0x10);
+  auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)(contact->normal).v[2]),0x20);
   auVar9 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xd2);
   auVar60 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xff);
   auVar55 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xc9);
   auVar65._4_8_ = auVar18._4_8_;
-  auVar65._0_4_ = (param_1->pointA).v[0];
+  auVar65._0_4_ = (contact->pointA).v[0];
   auVar65._12_4_ = 0;
-  auVar8 = vinsertps_avx(auVar65,ZEXT416((uint)(param_1->pointA).v[1]),0x10);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)(param_1->pointA).v[2]),0x20);
+  auVar8 = vinsertps_avx(auVar65,ZEXT416((uint)(contact->pointA).v[1]),0x10);
+  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)(contact->pointA).v[2]),0x20);
   auVar10 = vshufps_avx(auVar8,auVar8,0xd2);
   auVar36._0_4_ = auVar10._0_4_ * auVar55._0_4_;
   auVar36._4_4_ = auVar10._4_4_ * auVar55._4_4_;
@@ -6959,15 +6975,17 @@ XAnimBonePhysics_SolveWorldContactVelocityConstraint
   auVar9 = vshufps_avx(auVar45,auVar45,0xc9);
   auVar10 = vshufps_avx(auVar45,auVar45,0xd2);
   auVar60._4_8_ = auVar8._4_8_;
-  auVar60._0_4_ = param_2[bVar3].state.velocity.v[0];
+  auVar60._0_4_ = physicsBones[bVar3].state.velocity.v[0];
   auVar60._12_4_ = 0;
-  auVar18 = vinsertps_avx(auVar60,ZEXT416((uint)param_2[bVar3].state.velocity.v[1]),0x10);
-  auVar60 = vinsertps_avx(auVar18,ZEXT416((uint)param_2[bVar3].state.velocity.v[2]),0x20);
+  auVar18 = vinsertps_avx(auVar60,ZEXT416((uint)physicsBones[bVar3].state.velocity.v[1]),0x10);
+  auVar60 = vinsertps_avx(auVar18,ZEXT416((uint)physicsBones[bVar3].state.velocity.v[2]),0x20);
   auVar55._4_8_ = auVar60._4_8_;
-  auVar55._0_4_ = param_2[bVar3].state.angularVelocity.v[0];
+  auVar55._0_4_ = physicsBones[bVar3].state.angularVelocity.v[0];
   auVar55._12_4_ = 0;
-  auVar18 = vinsertps_avx(auVar55,ZEXT416((uint)param_2[bVar3].state.angularVelocity.v[1]),0x10);
-  auVar55 = vinsertps_avx(auVar18,ZEXT416((uint)param_2[bVar3].state.angularVelocity.v[2]),0x20);
+  auVar18 = vinsertps_avx(auVar55,ZEXT416((uint)physicsBones[bVar3].state.angularVelocity.v[1]),0x10
+                         );
+  auVar55 = vinsertps_avx(auVar18,ZEXT416((uint)physicsBones[bVar3].state.angularVelocity.v[2]),0x20
+                         );
   auVar18 = vshufps_avx(auVar25,auVar25,0xd2);
   auVar38._0_4_ = auVar9._0_4_ * auVar18._0_4_;
   auVar38._4_4_ = auVar9._4_4_ * auVar18._4_4_;
@@ -7037,7 +7055,7 @@ XAnimBonePhysics_SolveWorldContactVelocityConstraint
   auVar71._8_4_ = auVar18._8_4_ * auVar25._8_4_ * fVar75 + auVar60._8_4_;
   auVar71._12_4_ = auVar18._12_4_ * auVar25._12_4_ * fVar75 + auVar60._12_4_;
   auVar72 = ZEXT1664(auVar71);
-  if (param_1->groundPlane != false) {
+  if (contact->groundPlane != false) {
     if (DCONST_DVARFLT_xanim_physicsGroundPlaneFriction == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7249,16 +7267,16 @@ XAnimBonePhysics_SolveWorldContactVelocityConstraint
     auVar71._8_4_ = auVar69._8_4_ * auVar18._8_4_ * fVar50 + fVar57;
     auVar71._12_4_ = auVar69._12_4_ * auVar18._12_4_ * fVar52 + fVar58;
   }
-  param_2[bVar3].state.velocity.v[0] = auVar71._0_4_;
+  physicsBones[bVar3].state.velocity.v[0] = auVar71._0_4_;
   fVar76 = (float)vextractps_avx(auVar71,1);
-  param_2[bVar3].state.velocity.v[1] = fVar76;
+  physicsBones[bVar3].state.velocity.v[1] = fVar76;
   fVar76 = (float)vextractps_avx(auVar71,2);
-  param_2[bVar3].state.velocity.v[2] = fVar76;
-  param_2[bVar3].state.angularVelocity.v[0] = auVar73._0_4_;
+  physicsBones[bVar3].state.velocity.v[2] = fVar76;
+  physicsBones[bVar3].state.angularVelocity.v[0] = auVar73._0_4_;
   fVar76 = (float)vextractps_avx(auVar73,1);
-  param_2[bVar3].state.angularVelocity.v[1] = fVar76;
+  physicsBones[bVar3].state.angularVelocity.v[1] = fVar76;
   fVar76 = (float)vextractps_avx(auVar73,2);
-  param_2[bVar3].state.angularVelocity.v[2] = fVar76;
+  physicsBones[bVar3].state.angularVelocity.v[2] = fVar76;
   return;
 }
 
@@ -7476,7 +7494,8 @@ XAnimBonePhysics_ApplyTranslationalSpringDamping
 
 void __cdecl
 XAnimBonePhysics_UpdateVelocities
-          (DObjProceduralBones *param_1,uint param_2,uint param_3,float param_4)
+          (DObjProceduralBones *procBones,uint firstPhysicsBoneIndex,uint endPhysicsBoneIndex,
+          float timeStep)
 
 {
   XAnimPhysicsBone *pXVar1;
@@ -7518,17 +7537,17 @@ XAnimBonePhysics_UpdateVelocities
   
   pdVar2 = DCONST_DVARFLT_xanim_physicsVelocityDamping;
   auVar22._4_60_ = in_register_000012c4;
-  auVar22._0_4_ = param_4;
+  auVar22._0_4_ = timeStep;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_158;
-  uVar7 = (ulonglong)param_2;
+  uVar7 = (ulonglong)firstPhysicsBoneIndex;
   auVar22 = ZEXT1664(auVar22._0_16_);
-  if (param_1 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x86e,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  pXVar1 = param_1->physicsBones;
-  if (param_1->numPhysicsBones < param_3) {
+  pXVar1 = procBones->physicsBones;
+  if (procBones->numPhysicsBones < endPhysicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x872,ASSERT_TYPE_ASSERT,
@@ -7536,14 +7555,14 @@ XAnimBonePhysics_UpdateVelocities
                        "endPhysicsBoneIndex not in [0, procBones->numPhysicsBones]\n\t%u not in [0, %u]"
                       );
   }
-  if (param_2 == 0) {
+  if (firstPhysicsBoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x873,ASSERT_TYPE_ASSERT,
                        "( firstPhysicsBoneIndex ) >= ( XANIM_NUM_RESERVED_PHYSICS_BONES )",
                        "%s >= %s\n\t%i, %i");
   }
-  if (0.0 < param_4) {
+  if (0.0 < timeStep) {
     if (DCONST_DVARFLT_xanim_physicsVelocityDamping == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7562,7 +7581,7 @@ XAnimBonePhysics_UpdateVelocities
       auVar12 = ZEXT416((uint)(fVar13 * fVar23));
       auVar12 = vshufps_avx(auVar12,auVar12,0);
       auVar22 = ZEXT1664(auVar12);
-      if (param_2 < param_3) {
+      if (firstPhysicsBoneIndex < endPhysicsBoneIndex) {
         local_78 = in_ZMM9._0_16_;
         local_88 = in_ZMM10._0_16_;
         pfVar5 = pXVar1[uVar7].state.position.v + 2;
@@ -7635,7 +7654,7 @@ XAnimBonePhysics_UpdateVelocities
             fVar24 = fVar23;
             if (((uint)pfVar5[-9] & 0x20) != 0) {
               p_Var4 = &XAnimBonePhysics_ApplyTranslationalSpringDamping
-                                  (&local_f8,param_1,(int)uVar7,(float4 *)&local_108)->v;
+                                  (&local_f8,procBones,(int)uVar7,(float4 *)&local_108)->v;
               auVar19 = auVar20._0_16_;
                     /* WARNING: Load size is inaccurate */
               local_108 = *(__m128 *)p_Var4->m128_f32;
@@ -7662,7 +7681,7 @@ XAnimBonePhysics_UpdateVelocities
           uVar6 = (int)uVar7 + 1;
           uVar7 = (ulonglong)uVar6;
           pfVar5 = pfVar5 + 0x42;
-        } while (uVar6 < param_3);
+        } while (uVar6 < endPhysicsBoneIndex);
       }
       return;
     }
@@ -7679,47 +7698,48 @@ XAnimBonePhysics_UpdateVelocities
 // 14192BE00  XAnimBonePhysics_SolveCustomPinConstraints  (xanim/proceduralbones/proceduralbones_physics.cpp:2226)
 
 void __cdecl
-XAnimBonePhysics_SolveCustomPinConstraints(DObjProceduralBones *param_1,vec3_t *param_2)
+XAnimBonePhysics_SolveCustomPinConstraints
+          (DObjProceduralBones *procBones,vec3_t *pinConstraintPoints)
 
 {
   byte bVar1;
   XAnimPhysicsBone *pXVar2;
   DObjProceduralBonesModelInfo *pDVar3;
-  XAnimPhysicsBone *pXVar4;
-  ulonglong uVar5;
-  int *piVar6;
+  XAnimPhysicsBone *physicsBoneA;
+  ulonglong uVar4;
+  int *piVar5;
+  uint uVar6;
+  XAnimPhysicsBone *physicsBoneB;
   uint uVar7;
-  XAnimPhysicsBone *pXVar8;
-  uint uVar9;
-  longlong lVar10;
+  longlong lVar8;
   
-  pXVar2 = param_1->physicsBones;
-  if (param_1->numModels != 0) {
-    lVar10 = 0;
-    uVar5 = (ulonglong)param_1->numModels;
+  pXVar2 = procBones->physicsBones;
+  if (procBones->numModels != 0) {
+    lVar8 = 0;
+    uVar4 = (ulonglong)procBones->numModels;
     do {
-      pDVar3 = param_1->modelInfo;
-      bVar1 = (&pDVar3->numPinConstraints)[lVar10];
+      pDVar3 = procBones->modelInfo;
+      bVar1 = (&pDVar3->numPinConstraints)[lVar8];
       if (bVar1 != 0) {
-        if (*(longlong *)((longlong)&pDVar3->dynamicBonesAsset + lVar10) == 0) {
+        if (*(longlong *)((longlong)&pDVar3->dynamicBonesAsset + lVar8) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x8c0,ASSERT_TYPE_ASSERT,"(modelInfo->dynamicBonesAsset)","%s");
         }
-        uVar7 = 0;
+        uVar6 = 0;
         if (bVar1 != 0) {
-          piVar6 = (int *)(*(longlong *)
-                            (*(longlong *)((longlong)&pDVar3->dynamicBonesAsset + lVar10) + 0x40) +
-                          4);
+          piVar5 = (int *)(*(longlong *)
+                            (*(longlong *)((longlong)&pDVar3->dynamicBonesAsset + lVar8) + 0x40) + 4
+                          );
           do {
-            if (*piVar6 < 0) {
+            if (*piVar5 < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                  ,0x8c8,ASSERT_TYPE_ASSERT,"( pin->dynamicBoneIndexB ) >= ( 0 )",
                                  "%s >= %s\n\t%i, %i");
             }
-            uVar9 = (uint)(&pDVar3->firstPhysicsBoneIndex)[lVar10] + *piVar6;
-            if (param_1->numPhysicsBones <= uVar9) {
+            uVar7 = (uint)(&pDVar3->firstPhysicsBoneIndex)[lVar8] + *piVar5;
+            if (procBones->numPhysicsBones <= uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                  ,0x8ca,ASSERT_TYPE_ASSERT,
@@ -7728,17 +7748,17 @@ XAnimBonePhysics_SolveCustomPinConstraints(DObjProceduralBones *param_1,vec3_t *
                                  "dynamicBoneIndexB doesn\'t index procBones->numPhysicsBones\n\t%i not in [0, %i)"
                                 );
             }
-            pXVar8 = pXVar2 + (int)uVar9;
-            if ((short)pXVar8->_padding_ != 0xff) {
-              if (piVar6[-1] < 0) {
+            physicsBoneB = pXVar2 + (int)uVar7;
+            if ((short)physicsBoneB->_padding_ != 0xff) {
+              if (piVar5[-1] < 0) {
                 XAnimBonePhysics_SolvePinConstraint_Internal<1,1,0>
-                          ((XAnimPhysicsBone *)0x0,pXVar8,
-                           param_2 + ((&pDVar3->firstPinConstraintIndex)[lVar10] + uVar7),
-                           (vec3_t *)(piVar6 + 5),(float)piVar6[8],(float)piVar6[9],(vec4_t *)0x0);
+                          ((XAnimPhysicsBone *)0x0,physicsBoneB,
+                           pinConstraintPoints + ((&pDVar3->firstPinConstraintIndex)[lVar8] + uVar6)
+                           ,(vec3_t *)(piVar5 + 5),(float)piVar5[8],(float)piVar5[9],(vec4_t *)0x0);
               }
               else {
-                uVar9 = (uint)(&pDVar3->firstPhysicsBoneIndex)[lVar10] + piVar6[-1];
-                if (param_1->numPhysicsBones <= uVar9) {
+                uVar7 = (uint)(&pDVar3->firstPhysicsBoneIndex)[lVar8] + piVar5[-1];
+                if (procBones->numPhysicsBones <= uVar7) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                      ,0x8d4,ASSERT_TYPE_ASSERT,
@@ -7747,22 +7767,22 @@ XAnimBonePhysics_SolveCustomPinConstraints(DObjProceduralBones *param_1,vec3_t *
                                      "dynamicBoneIndexA doesn\'t index procBones->numPhysicsBones\n\t%i not in [0, %i)"
                                     );
                 }
-                pXVar4 = pXVar2 + (int)uVar9;
-                if ((short)pXVar4->_padding_ != 0xff) {
+                physicsBoneA = pXVar2 + (int)uVar7;
+                if ((short)physicsBoneA->_padding_ != 0xff) {
                   XAnimBonePhysics_SolvePinConstraint_Internal<0,1,0>
-                            (pXVar4,pXVar8,(vec3_t *)(piVar6 + 2),(vec3_t *)(piVar6 + 5),
-                             (float)piVar6[8],(float)piVar6[9],(vec4_t *)0x0);
+                            (physicsBoneA,physicsBoneB,(vec3_t *)(piVar5 + 2),(vec3_t *)(piVar5 + 5)
+                             ,(float)piVar5[8],(float)piVar5[9],(vec4_t *)0x0);
                 }
               }
             }
-            uVar7 = uVar7 + 1;
-            piVar6 = piVar6 + 0xb;
-          } while (uVar7 < bVar1);
+            uVar6 = uVar6 + 1;
+            piVar5 = piVar5 + 0xb;
+          } while (uVar6 < bVar1);
         }
       }
-      lVar10 = lVar10 + 0x20;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      lVar8 = lVar8 + 0x20;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   return;
 }
@@ -7779,8 +7799,9 @@ XAnimBonePhysics_SolveCustomPinConstraints(DObjProceduralBones *param_1,vec3_t *
 
 void __cdecl
 XAnimBonePhysics_SolvePositionConstraints
-          (DObjProceduralBones *param_1,uint param_2,uint param_3,int param_4,vec3_t *param_5,
-          XAnimCollisionContact *param_6,int param_7)
+          (DObjProceduralBones *procBones,uint firstPhysicsBoneIndex,uint endPhysicsBoneIndex,
+          int maxIterations,vec3_t *pinConstraintPoints,XAnimCollisionContact *contacts,
+          int numContacts)
 
 {
   float fVar1;
@@ -7794,19 +7815,19 @@ XAnimBonePhysics_SolvePositionConstraints
   bool bVar9;
   bool bVar10;
   bool bVar11;
-  XAnimPhysicsBone *pXVar12;
-  XAnimDynamicBoneProperties *pXVar13;
-  longlong lVar14;
+  XAnimPhysicsBone *physicsBones;
+  XAnimDynamicBoneProperties *pXVar12;
+  longlong lVar13;
+  dvar_t *pdVar14;
   dvar_t *pdVar15;
-  dvar_t *pdVar16;
-  byte bVar17;
-  uchar *puVar18;
-  XAnimCollisionContact *pXVar19;
-  float *pfVar20;
-  XAnimDynamicBoneProperties **ppXVar21;
-  XAnimPhysicsBone *pXVar22;
-  ulonglong uVar23;
-  float fVar24;
+  byte bVar16;
+  uchar *puVar17;
+  XAnimCollisionContact *contact;
+  float *pfVar18;
+  XAnimDynamicBoneProperties **ppXVar19;
+  XAnimPhysicsBone *pXVar20;
+  ulonglong uVar21;
+  float distance;
   undefined1 auStackY_168 [32];
   ulonglong local_100;
   vec4_t local_e8;
@@ -7814,21 +7835,21 @@ XAnimBonePhysics_SolvePositionConstraints
   vec3_t local_c8;
   ulonglong local_b8;
   
-  pdVar15 = DCONST_DVARBOOL_xanim_physicsEnableSwingLimits;
+  pdVar14 = DCONST_DVARBOOL_xanim_physicsEnableSwingLimits;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_100 = (ulonglong)(uint)param_4;
-  if (param_1 == (DObjProceduralBones *)0x0) {
+  local_100 = (ulonglong)(uint)maxIterations;
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x8e9,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  if (param_6 == (XAnimCollisionContact *)0x0) {
+  if (contacts == (XAnimCollisionContact *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x8ea,ASSERT_TYPE_ASSERT,"(contacts != 0)","%s");
   }
-  pXVar12 = param_1->physicsBones;
-  if (param_1->numPhysicsBones < param_3) {
+  physicsBones = procBones->physicsBones;
+  if (procBones->numPhysicsBones < endPhysicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x8ee,ASSERT_TYPE_ASSERT,
@@ -7836,171 +7857,171 @@ XAnimBonePhysics_SolvePositionConstraints
                        "endPhysicsBoneIndex not in [0, procBones->numPhysicsBones]\n\t%u not in [0, %u]"
                       );
   }
-  if (param_2 != 0) {
+  if (firstPhysicsBoneIndex != 0) {
     if (DCONST_DVARBOOL_xanim_physicsEnableSwingLimits == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsEnableSwingLimits);
-    pdVar16 = DCONST_DVARBOOL_xanim_physicsEnableTwistLimits;
-    bVar9 = (pdVar15->current).enabled;
+    pdVar15 = DCONST_DVARBOOL_xanim_physicsEnableTwistLimits;
+    bVar9 = (pdVar14->current).enabled;
     if (DCONST_DVARBOOL_xanim_physicsEnableTwistLimits == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsEnableTwistLimits);
-    pdVar15 = DCONST_DVARBOOL_xanim_physicsEnableSprings;
-    bVar10 = (pdVar16->current).enabled;
+    pdVar14 = DCONST_DVARBOOL_xanim_physicsEnableSprings;
+    bVar10 = (pdVar15->current).enabled;
     if (DCONST_DVARBOOL_xanim_physicsEnableSprings == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsEnableSprings);
-    bVar11 = (pdVar15->current).enabled;
-    if (0 < param_4) {
-      fVar24 = 0.0;
+    bVar11 = (pdVar14->current).enabled;
+    if (0 < maxIterations) {
+      distance = 0.0;
       do {
-        if (param_2 < param_3) {
-          uVar23 = (ulonglong)(param_3 - param_2);
-          puVar18 = &pXVar12[param_2].flags;
+        if (firstPhysicsBoneIndex < endPhysicsBoneIndex) {
+          uVar21 = (ulonglong)(endPhysicsBoneIndex - firstPhysicsBoneIndex);
+          puVar17 = &physicsBones[firstPhysicsBoneIndex].flags;
           do {
-            if (((short)((XAnimPhysicsBone *)(puVar18 + -0x10))->_padding_ != 0xff) &&
-               ((*puVar18 & 3) != 0)) {
-              pXVar13 = *(XAnimDynamicBoneProperties **)(puVar18 + -8);
-              if (pXVar13 == (XAnimDynamicBoneProperties *)0x0) {
+            if (((short)((XAnimPhysicsBone *)(puVar17 + -0x10))->_padding_ != 0xff) &&
+               ((*puVar17 & 3) != 0)) {
+              pXVar12 = *(XAnimDynamicBoneProperties **)(puVar17 + -8);
+              if (pXVar12 == (XAnimDynamicBoneProperties *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                    ,0x904,ASSERT_TYPE_ASSERT,"(properties != 0)","%s");
               }
-              if (puVar18[1] == 0xff) {
-                pXVar22 = (XAnimPhysicsBone *)0x0;
+              if (puVar17[1] == 0xff) {
+                pXVar20 = (XAnimPhysicsBone *)0x0;
               }
               else {
-                pXVar22 = pXVar12 + puVar18[1];
+                pXVar20 = physicsBones + puVar17[1];
               }
-              bVar17 = *puVar18;
-              if (((bVar17 & 1) != 0) && (bVar9 != false)) {
+              bVar16 = *puVar17;
+              if (((bVar16 & 1) != 0) && (bVar9 != false)) {
                 XAnimBonePhysics_SolveSwingLimitConstraint
-                          ((XAnimPhysicsBone *)(puVar18 + -0x10),pXVar22,&pXVar13->twistAxis,
-                           pXVar13->cosMaxSwingAngle);
-                bVar17 = *puVar18;
+                          ((XAnimPhysicsBone *)(puVar17 + -0x10),pXVar20,&pXVar12->twistAxis,
+                           pXVar12->cosMaxSwingAngle);
+                bVar16 = *puVar17;
               }
-              if (((bVar17 & 2) != 0) && (bVar10 != false)) {
+              if (((bVar16 & 2) != 0) && (bVar10 != false)) {
                 XAnimBonePhysics_SolveTwistLimitConstraint
-                          ((XAnimPhysicsBone *)(puVar18 + -0x10),pXVar22,&pXVar13->twistAxis,
-                           (vec3_t *)(puVar18 + 0xdc),(vec3_t *)(puVar18 + 0xe8),
-                           pXVar13->minTwistAngle,pXVar13->maxTwistAngle);
+                          ((XAnimPhysicsBone *)(puVar17 + -0x10),pXVar20,&pXVar12->twistAxis,
+                           (vec3_t *)(puVar17 + 0xdc),(vec3_t *)(puVar17 + 0xe8),
+                           pXVar12->minTwistAngle,pXVar12->maxTwistAngle);
               }
             }
-            puVar18 = puVar18 + 0x108;
-            uVar23 = uVar23 - 1;
-          } while (uVar23 != 0);
+            puVar17 = puVar17 + 0x108;
+            uVar21 = uVar21 - 1;
+          } while (uVar21 != 0);
         }
-        if (0 < param_7) {
-          uVar23 = (ulonglong)(uint)param_7;
-          pXVar19 = param_6;
+        if (0 < numContacts) {
+          uVar21 = (ulonglong)(uint)numContacts;
+          contact = contacts;
           do {
             XAnimBonePhysics_SolveWorldContactPositionConstraint
-                      (pXVar19,pXVar12,param_1->numPhysicsBones);
-            pXVar19 = pXVar19 + 1;
-            uVar23 = uVar23 - 1;
-          } while (uVar23 != 0);
+                      (contact,physicsBones,procBones->numPhysicsBones);
+            contact = contact + 1;
+            uVar21 = uVar21 - 1;
+          } while (uVar21 != 0);
         }
-        if (param_1->numCustomPinConstraints != 0) {
-          XAnimBonePhysics_SolveCustomPinConstraints(param_1,param_5);
+        if (procBones->numCustomPinConstraints != 0) {
+          XAnimBonePhysics_SolveCustomPinConstraints(procBones,pinConstraintPoints);
         }
-        if (param_2 < param_3) {
-          uVar23 = (ulonglong)(param_3 - param_2);
-          pfVar20 = pXVar12[param_2].parentBoneQuat.v + 1;
+        if (firstPhysicsBoneIndex < endPhysicsBoneIndex) {
+          uVar21 = (ulonglong)(endPhysicsBoneIndex - firstPhysicsBoneIndex);
+          pfVar18 = physicsBones[firstPhysicsBoneIndex].parentBoneQuat.v + 1;
           do {
-            if (*(short *)(pfVar20 + -0x35) != 0xff) {
-              if ((((uint)pfVar20[-0x31] & 0x20) == 0) || (bVar11 == false)) {
-                if (*(byte *)((longlong)pfVar20 + -0xc3) == 0xff) {
+            if (*(short *)(pfVar18 + -0x35) != 0xff) {
+              if ((((uint)pfVar18[-0x31] & 0x20) == 0) || (bVar11 == false)) {
+                if (*(byte *)((longlong)pfVar18 + -0xc3) == 0xff) {
                   XAnimBonePhysics_SolvePinConstraint_Internal<1,0,0>
-                            ((XAnimPhysicsBone *)0x0,(XAnimPhysicsBone *)(pfVar20 + -0x35),
-                             (vec3_t *)(pfVar20 + 3),(vec3_t *)(pfVar20 + -7),fVar24,fVar24,
+                            ((XAnimPhysicsBone *)0x0,(XAnimPhysicsBone *)(pfVar18 + -0x35),
+                             (vec3_t *)(pfVar18 + 3),(vec3_t *)(pfVar18 + -7),distance,distance,
                              (vec4_t *)0x0);
                 }
                 else {
-                  pXVar22 = pXVar12 + *(byte *)((longlong)pfVar20 + -0xc3);
-                  local_c8.v[0] = pfVar20[-4] + (pXVar22->jointOffset).v[0];
-                  local_c8.v[1] = (pXVar22->jointOffset).v[1] + pfVar20[-3];
-                  local_c8.v[2] = (pXVar22->jointOffset).v[2] + pfVar20[-2];
+                  pXVar20 = physicsBones + *(byte *)((longlong)pfVar18 + -0xc3);
+                  local_c8.v[0] = pfVar18[-4] + (pXVar20->jointOffset).v[0];
+                  local_c8.v[1] = (pXVar20->jointOffset).v[1] + pfVar18[-3];
+                  local_c8.v[2] = (pXVar20->jointOffset).v[2] + pfVar18[-2];
                   XAnimBonePhysics_SolvePinConstraint_Internal<0,0,0>
-                            ((XAnimPhysicsBone *)(pfVar20 + -0x35),pXVar22,(vec3_t *)(pfVar20 + -7),
-                             &local_c8,fVar24,fVar24,(vec4_t *)0x0);
+                            ((XAnimPhysicsBone *)(pfVar18 + -0x35),pXVar20,(vec3_t *)(pfVar18 + -7),
+                             &local_c8,distance,distance,(vec4_t *)0x0);
                 }
               }
-              else if (*(byte *)((longlong)pfVar20 + -0xc3) == 0xff) {
-                lVar14 = *(longlong *)(pfVar20 + -0x33);
-                if ((vec4_t *)(lVar14 + 0x44) == &local_e8) {
+              else if (*(byte *)((longlong)pfVar18 + -0xc3) == 0xff) {
+                lVar13 = *(longlong *)(pfVar18 + -0x33);
+                if ((vec4_t *)(lVar13 + 0x44) == &local_e8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d2,
                                      ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
                 }
-                if ((vec4_t *)(pfVar20 + -1) == &local_e8) {
+                if ((vec4_t *)(pfVar18 + -1) == &local_e8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d3,
                                      ASSERT_TYPE_SANITY,"( &in2 != &out )","%s");
                 }
-                fVar1 = pfVar20[2];
-                fVar2 = ((vec4_t *)(lVar14 + 0x44))->v[0];
-                fVar3 = *(float *)(lVar14 + 0x50);
-                fVar4 = ((vec4_t *)(pfVar20 + -1))->v[0];
-                fVar5 = *(float *)(lVar14 + 0x4c);
-                fVar6 = *pfVar20;
-                fVar7 = *(float *)(lVar14 + 0x48);
-                fVar8 = pfVar20[1];
+                fVar1 = pfVar18[2];
+                fVar2 = ((vec4_t *)(lVar13 + 0x44))->v[0];
+                fVar3 = *(float *)(lVar13 + 0x50);
+                fVar4 = ((vec4_t *)(pfVar18 + -1))->v[0];
+                fVar5 = *(float *)(lVar13 + 0x4c);
+                fVar6 = *pfVar18;
+                fVar7 = *(float *)(lVar13 + 0x48);
+                fVar8 = pfVar18[1];
                 local_e8.v[0] = (fVar3 * fVar4 + fVar2 * fVar1 + fVar5 * fVar6) - fVar7 * fVar8;
                 local_e8.v[1] = (fVar7 * fVar1 - fVar5 * fVar4) + fVar3 * fVar6 + fVar2 * fVar8;
                 local_e8.v[2] = ((fVar7 * fVar4 + fVar5 * fVar1) - fVar2 * fVar6) + fVar3 * fVar8;
                 local_e8.v[3] = ((fVar3 * fVar1 - fVar2 * fVar4) - fVar7 * fVar6) - fVar5 * fVar8;
                 XAnimBonePhysics_SolvePinConstraint_Internal<1,0,1>
-                          ((XAnimPhysicsBone *)0x0,(XAnimPhysicsBone *)(pfVar20 + -0x35),
-                           (vec3_t *)(pfVar20 + 3),(vec3_t *)(pfVar20 + -7),fVar24,fVar24,&local_e8)
-                ;
+                          ((XAnimPhysicsBone *)0x0,(XAnimPhysicsBone *)(pfVar18 + -0x35),
+                           (vec3_t *)(pfVar18 + 3),(vec3_t *)(pfVar18 + -7),distance,distance,
+                           &local_e8);
               }
               else {
-                lVar14 = *(longlong *)(pfVar20 + -0x33);
-                pXVar22 = pXVar12 + *(byte *)((longlong)pfVar20 + -0xc3);
-                local_d8.v[0] = pfVar20[-4] + (pXVar22->jointOffset).v[0];
-                local_d8.v[1] = (pXVar22->jointOffset).v[1] + pfVar20[-3];
-                local_d8.v[2] = (pXVar22->jointOffset).v[2] + pfVar20[-2];
-                if ((vec4_t *)(lVar14 + 0x44) == &local_e8) {
+                lVar13 = *(longlong *)(pfVar18 + -0x33);
+                pXVar20 = physicsBones + *(byte *)((longlong)pfVar18 + -0xc3);
+                local_d8.v[0] = pfVar18[-4] + (pXVar20->jointOffset).v[0];
+                local_d8.v[1] = (pXVar20->jointOffset).v[1] + pfVar18[-3];
+                local_d8.v[2] = (pXVar20->jointOffset).v[2] + pfVar18[-2];
+                if ((vec4_t *)(lVar13 + 0x44) == &local_e8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d2,
                                      ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
                 }
-                if (&(pXVar22->state).rotationQuat == &local_e8) {
+                if (&(pXVar20->state).rotationQuat == &local_e8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d3,
                                      ASSERT_TYPE_SANITY,"( &in2 != &out )","%s");
                 }
-                fVar1 = (pXVar22->state).rotationQuat.v[3];
-                fVar2 = ((vec4_t *)(lVar14 + 0x44))->v[0];
-                fVar3 = *(float *)(lVar14 + 0x50);
-                fVar4 = (pXVar22->state).rotationQuat.v[0];
-                fVar5 = (pXVar22->state).rotationQuat.v[1];
-                fVar6 = *(float *)(lVar14 + 0x4c);
-                fVar7 = (pXVar22->state).rotationQuat.v[2];
-                fVar8 = *(float *)(lVar14 + 0x48);
+                fVar1 = (pXVar20->state).rotationQuat.v[3];
+                fVar2 = ((vec4_t *)(lVar13 + 0x44))->v[0];
+                fVar3 = *(float *)(lVar13 + 0x50);
+                fVar4 = (pXVar20->state).rotationQuat.v[0];
+                fVar5 = (pXVar20->state).rotationQuat.v[1];
+                fVar6 = *(float *)(lVar13 + 0x4c);
+                fVar7 = (pXVar20->state).rotationQuat.v[2];
+                fVar8 = *(float *)(lVar13 + 0x48);
                 local_e8.v[0] = (fVar4 * fVar3 + fVar2 * fVar1 + fVar6 * fVar5) - fVar8 * fVar7;
                 local_e8.v[1] = (fVar8 * fVar1 - fVar6 * fVar4) + fVar5 * fVar3 + fVar7 * fVar2;
                 local_e8.v[2] = ((fVar8 * fVar4 + fVar6 * fVar1) - fVar5 * fVar2) + fVar7 * fVar3;
                 local_e8.v[3] = ((fVar3 * fVar1 - fVar4 * fVar2) - fVar8 * fVar5) - fVar7 * fVar6;
                 XAnimBonePhysics_SolvePinConstraint_Internal<0,0,1>
-                          (pXVar22,(XAnimPhysicsBone *)(pfVar20 + -0x35),&local_d8,
-                           (vec3_t *)(pfVar20 + -7),fVar24,fVar24,&local_e8);
+                          (pXVar20,(XAnimPhysicsBone *)(pfVar18 + -0x35),&local_d8,
+                           (vec3_t *)(pfVar18 + -7),distance,distance,&local_e8);
               }
             }
-            pfVar20 = pfVar20 + 0x42;
-            uVar23 = uVar23 - 1;
-          } while (uVar23 != 0);
+            pfVar18 = pfVar18 + 0x42;
+            uVar21 = uVar21 - 1;
+          } while (uVar21 != 0);
         }
-        pdVar15 = DCONST_DVARBOOL_xanim_physicsEnableMaxDistanceConstraint;
+        pdVar14 = DCONST_DVARBOOL_xanim_physicsEnableMaxDistanceConstraint;
         if (DCONST_DVARBOOL_xanim_physicsEnableMaxDistanceConstraint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -8008,20 +8029,21 @@ XAnimBonePhysics_SolvePositionConstraints
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsEnableMaxDistanceConstraint);
-        if (((pdVar15->current).enabled != false) && (param_2 < param_3)) {
-          uVar23 = (ulonglong)(param_3 - param_2);
-          ppXVar21 = &pXVar12[param_2].properties;
+        if (((pdVar14->current).enabled != false) && (firstPhysicsBoneIndex < endPhysicsBoneIndex))
+        {
+          uVar21 = (ulonglong)(endPhysicsBoneIndex - firstPhysicsBoneIndex);
+          ppXVar19 = &physicsBones[firstPhysicsBoneIndex].properties;
           do {
-            if (((short)((XAnimPhysicsBone *)(ppXVar21 + -1))->_padding_ != 0xff) &&
-               ((short)pXVar12[*(uchar *)((longlong)ppXVar21 + 10)]._padding_ != 0xff)) {
+            if (((short)((XAnimPhysicsBone *)(ppXVar19 + -1))->_padding_ != 0xff) &&
+               ((short)physicsBones[*(uchar *)((longlong)ppXVar19 + 10)]._padding_ != 0xff)) {
               XAnimBonePhysics_SolveWorldMaxDistanceConstraint
-                        ((XAnimPhysicsBone *)(ppXVar21 + -1),(vec3_t *)(ppXVar21 + 0x16),
-                         &pXVar12[*(uchar *)((longlong)ppXVar21 + 10)].modelPinPoint,
-                         (*ppXVar21)->chainLength);
+                        ((XAnimPhysicsBone *)(ppXVar19 + -1),(vec3_t *)(ppXVar19 + 0x16),
+                         &physicsBones[*(uchar *)((longlong)ppXVar19 + 10)].modelPinPoint,
+                         (*ppXVar19)->chainLength);
             }
-            ppXVar21 = ppXVar21 + 0x21;
-            uVar23 = uVar23 - 1;
-          } while (uVar23 != 0);
+            ppXVar19 = ppXVar19 + 0x21;
+            uVar21 = uVar21 - 1;
+          } while (uVar21 != 0);
         }
         local_100 = local_100 - 1;
       } while (local_100 != 0);
@@ -8061,7 +8083,8 @@ XAnimBonePhysics_SolvePositionConstraints
 
 void __cdecl
 XAnimBonePhysics_SetDynamicBoneTransforms
-          (XAnimProcNodeCalcParams *param_1,XAnimPhysicsBone *param_2,uint param_3,float param_4)
+          (XAnimProcNodeCalcParams *params,XAnimPhysicsBone *physicsBones,uint numPhysicsBones,
+          float lerpFraction)
 
 {
   ushort uVar1;
@@ -8073,12 +8096,13 @@ XAnimBonePhysics_SetDynamicBoneTransforms
   dvar_t *pdVar7;
   uint uVar8;
   int iVar9;
-  XAnimCalcAnimInfo *pXVar10;
-  DObj *pDVar11;
-  float *pfVar12;
+  XAnimCalcAnimInfo *animCalcInfo;
+  DObj *pDVar10;
+  float *pfVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  bool bVar15;
+  bool bVar14;
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
@@ -8129,8 +8153,8 @@ XAnimBonePhysics_SetDynamicBoneTransforms
   undefined1 auVar63 [16];
   undefined1 auVar64 [16];
   undefined1 auVar65 [16];
-  undefined1 auVar66 [16];
   undefined1 in_register_000012c4 [60];
+  undefined1 auVar66 [16];
   undefined1 auVar67 [16];
   undefined1 auVar68 [16];
   undefined1 auVar69 [16];
@@ -8142,38 +8166,37 @@ XAnimBonePhysics_SetDynamicBoneTransforms
   undefined1 auVar75 [16];
   undefined1 auVar76 [16];
   undefined1 auVar77 [16];
-  undefined1 auVar78 [16];
-  undefined1 auVar79 [64];
+  undefined1 auVar78 [64];
+  undefined1 auVar79 [16];
   undefined1 auVar80 [16];
-  undefined1 auVar81 [16];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar82 [64];
-  undefined1 auVar83 [16];
+  undefined1 auVar81 [64];
+  undefined1 auVar82 [16];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar84 [64];
-  float fVar85;
-  undefined1 auVar86 [16];
+  undefined1 auVar83 [64];
+  float fVar84;
+  undefined1 auVar85 [16];
+  float fVar87;
   float fVar88;
   float fVar89;
-  float fVar90;
   undefined1 in_ZMM9 [64];
-  undefined1 auVar87 [64];
-  float fVar91;
-  undefined1 auVar92 [16];
+  undefined1 auVar86 [64];
+  float fVar90;
+  undefined1 auVar91 [16];
+  float fVar92;
   float fVar93;
   float fVar94;
-  float fVar95;
   undefined1 in_ZMM10 [64];
-  undefined1 auVar96 [16];
-  undefined1 auVar97 [64];
-  float fVar98;
+  undefined1 auVar95 [16];
+  undefined1 auVar96 [64];
+  float fVar97;
+  float fVar99;
   float fVar100;
+  undefined1 auVar98 [16];
   float fVar101;
-  undefined1 auVar99 [16];
-  float fVar102;
   undefined1 auStackY_1f8 [32];
-  __m128 *p_Var103;
-  __m128 *p_Var104;
+  __m128 *outModelQuat;
+  __m128 *outModelTranslation;
   float local_1a8;
   float fStack_1a4;
   float fStack_1a0;
@@ -8196,17 +8219,17 @@ XAnimBonePhysics_SetDynamicBoneTransforms
   undefined1 local_58 [16];
   
   pdVar7 = DCONST_DVARBOOL_xanim_physicsEnableInterpolation;
-  auVar79._4_60_ = in_register_000012c4;
-  auVar79._0_4_ = param_4;
-  p_Var104 = &local_f8;
+  auVar78._4_60_ = in_register_000012c4;
+  auVar78._0_4_ = lerpFraction;
+  outModelTranslation = &local_f8;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  auVar79 = ZEXT1664(auVar79._0_16_);
-  if (param_1->obj == (DObj *)0x0) {
+  auVar78 = ZEXT1664(auVar78._0_16_);
+  if (params->obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x989,ASSERT_TYPE_ASSERT,"(params->obj != 0)","%s");
   }
-  if (param_2 == (XAnimPhysicsBone *)0x0) {
+  if (physicsBones == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x98a,ASSERT_TYPE_ASSERT,"(physicsBones != 0)","%s");
@@ -8217,35 +8240,35 @@ XAnimBonePhysics_SetDynamicBoneTransforms
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsEnableInterpolation);
-  auVar25 = vpcmpeqd_avx(ZEXT116((pdVar7->current).color[0]),ZEXT416(0));
-  p_Var103 = &local_128;
-  auVar25 = vblendvps_avx(auVar79._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar25);
-  local_188 = vshufps_avx(auVar25,auVar25,0);
-  auVar79 = ZEXT1664(local_188);
+  auVar24 = vpcmpeqd_avx(ZEXT116((pdVar7->current).color[0]),ZEXT416(0));
+  outModelQuat = &local_128;
+  auVar24 = vblendvps_avx(auVar78._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar24);
+  local_188 = vshufps_avx(auVar24,auVar24,0);
+  auVar78 = ZEXT1664(local_188);
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,0,(float4 *)p_Var103,
-             (float4 *)p_Var104);
-  uVar14 = 1;
-  if (1 < param_3) {
-    pfVar12 = param_2[1].state.prevPosition.v + 2;
+            (params->animCalcInfo,params->obj,params->destBuffer,0,(float4 *)outModelQuat,
+             (float4 *)outModelTranslation);
+  uVar13 = 1;
+  if (1 < numPhysicsBones) {
+    pfVar11 = physicsBones[1].state.prevPosition.v + 2;
     local_58 = in_ZMM7._0_16_;
     local_68 = in_ZMM8._0_16_;
     local_78 = in_ZMM9._0_16_;
     local_88 = in_ZMM10._0_16_;
     do {
       pdVar7 = DCONST_DVARBOOL_xanim_physicsMaintainBindPoseTranslation;
-      if (*(short *)(pfVar12 + -0x14) != 0xff) {
-        if ((*(byte *)((longlong)pfVar12 + -0x3f) != 0xff) &&
-           (uVar14 <= *(byte *)((longlong)pfVar12 + -0x3f))) {
+      if (*(short *)(pfVar11 + -0x14) != 0xff) {
+        if ((*(byte *)((longlong)pfVar11 + -0x3f) != 0xff) &&
+           (uVar13 <= *(byte *)((longlong)pfVar11 + -0x3f))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x9a8,ASSERT_TYPE_ASSERT,
                              "(physicsBone->parentPhysicsBoneIndex == XANIM_NO_PHYSICS_BONE_INDEX || (physicsBone->parentPhysicsBoneIndex < physicsBoneIndex))"
                              ,"%s");
         }
-        uVar1 = *(ushort *)(pfVar12 + -0x14);
+        uVar1 = *(ushort *)(pfVar11 + -0x14);
         if ((short)uVar1 < 0) {
-          bVar15 = (bool)((byte)(*(uint *)&(param_1->obj->skel).partBits.anim.field_0x1c >> 1) & 1);
+          bVar14 = (bool)((byte)(*(uint *)&(params->obj->skel).partBits.anim.field_0x1c >> 1) & 1);
         }
         else {
           if (0xff < uVar1) {
@@ -8254,63 +8277,63 @@ XAnimBonePhysics_SetDynamicBoneTransforms
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          bVar15 = (*(uint *)(&(param_1->obj->skel).partBits.anim.field_0x0 +
+          bVar14 = (*(uint *)(&(params->obj->skel).partBits.anim.field_0x0 +
                              (ulonglong)(uVar1 >> 5) * 4) & 0x80000000U >> ((byte)uVar1 & 0x1f)) !=
                    0;
         }
-        if (bVar15 == false) {
+        if (bVar14 == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0x9ab,ASSERT_TYPE_ASSERT,
                              "(XAnimTestPartBit( &params->obj->skel.partBits.anim, physicsBone->boneIndex ))"
                              ,"%s");
         }
-        auVar80._4_8_ = local_168._4_8_;
-        auVar80._0_4_ = pfVar12[-2];
-        auVar80._12_4_ = 0;
-        auVar25 = vinsertps_avx(auVar80,ZEXT416((uint)pfVar12[-1]),0x10);
-        local_168 = vinsertps_avx(auVar25,ZEXT416((uint)*pfVar12),0x20);
-        auVar82 = ZEXT1664(local_168);
-        auVar83._4_8_ = local_158._4_8_;
-        auVar83._0_4_ = pfVar12[-9];
-        auVar83._12_4_ = 0;
-        auVar25 = vinsertps_avx(auVar83,ZEXT416((uint)pfVar12[-8]),0x10);
-        local_158 = vinsertps_avx(auVar25,ZEXT416((uint)pfVar12[-7]),0x20);
-        auVar84 = ZEXT1664(local_158);
-        auVar86._4_8_ = local_148._4_8_;
-        auVar86._0_4_ = pfVar12[0x1a];
-        auVar86._12_4_ = 0;
-        auVar16._0_4_ = pfVar12[-6] * pfVar12[-0xd];
-        auVar16._4_4_ = pfVar12[-5] * pfVar12[-0xc];
-        auVar16._8_4_ = pfVar12[-4] * pfVar12[-0xb];
-        auVar16._12_4_ = pfVar12[-3] * pfVar12[-10];
-        auVar25 = vinsertps_avx(auVar86,ZEXT416((uint)pfVar12[0x1b]),0x10);
-        local_148 = vinsertps_avx(auVar25,ZEXT416((uint)pfVar12[0x1c]),0x20);
-        auVar87 = ZEXT1664(local_148);
-        auVar25 = vhaddps_avx(auVar16,auVar16);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar16 = vsubps_avx((undefined1  [16])g_one.v,auVar79._0_16_);
-        auVar47._0_4_ =
-             auVar79._0_4_ * (float)(auVar25._0_4_ & g_negativeZero.v._0_4_ | 0x3f800000) *
-             pfVar12[-0xd] + auVar16._0_4_ * pfVar12[-6];
-        auVar47._4_4_ =
-             auVar79._4_4_ * (float)(auVar25._4_4_ & g_negativeZero.v._4_4_ | 0x3f800000) *
-             pfVar12[-0xc] + auVar16._4_4_ * pfVar12[-5];
-        auVar47._8_4_ =
-             auVar79._8_4_ * (float)(auVar25._8_4_ & g_negativeZero.v._8_4_ | 0x3f800000) *
-             pfVar12[-0xb] + auVar16._8_4_ * pfVar12[-4];
-        auVar47._12_4_ =
-             auVar79._12_4_ * (float)(auVar25._12_4_ & g_negativeZero.v._12_4_ | 0x3f800000) *
-             pfVar12[-10] + auVar16._12_4_ * pfVar12[-3];
-        auVar25._0_4_ = auVar47._0_4_ * auVar47._0_4_;
-        auVar25._4_4_ = auVar47._4_4_ * auVar47._4_4_;
-        auVar25._8_4_ = auVar47._8_4_ * auVar47._8_4_;
-        auVar25._12_4_ = auVar47._12_4_ * auVar47._12_4_;
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vsqrtps_avx(auVar25);
-        auVar25 = vdivps_avx(auVar47,auVar25);
-        auVar97 = ZEXT1664(auVar25);
+        auVar79._4_8_ = local_168._4_8_;
+        auVar79._0_4_ = pfVar11[-2];
+        auVar79._12_4_ = 0;
+        auVar24 = vinsertps_avx(auVar79,ZEXT416((uint)pfVar11[-1]),0x10);
+        local_168 = vinsertps_avx(auVar24,ZEXT416((uint)*pfVar11),0x20);
+        auVar81 = ZEXT1664(local_168);
+        auVar82._4_8_ = local_158._4_8_;
+        auVar82._0_4_ = pfVar11[-9];
+        auVar82._12_4_ = 0;
+        auVar24 = vinsertps_avx(auVar82,ZEXT416((uint)pfVar11[-8]),0x10);
+        local_158 = vinsertps_avx(auVar24,ZEXT416((uint)pfVar11[-7]),0x20);
+        auVar83 = ZEXT1664(local_158);
+        auVar85._4_8_ = local_148._4_8_;
+        auVar85._0_4_ = pfVar11[0x1a];
+        auVar85._12_4_ = 0;
+        auVar15._0_4_ = pfVar11[-6] * pfVar11[-0xd];
+        auVar15._4_4_ = pfVar11[-5] * pfVar11[-0xc];
+        auVar15._8_4_ = pfVar11[-4] * pfVar11[-0xb];
+        auVar15._12_4_ = pfVar11[-3] * pfVar11[-10];
+        auVar24 = vinsertps_avx(auVar85,ZEXT416((uint)pfVar11[0x1b]),0x10);
+        local_148 = vinsertps_avx(auVar24,ZEXT416((uint)pfVar11[0x1c]),0x20);
+        auVar86 = ZEXT1664(local_148);
+        auVar24 = vhaddps_avx(auVar15,auVar15);
+        auVar24 = vhaddps_avx(auVar24,auVar24);
+        auVar15 = vsubps_avx((undefined1  [16])g_one.v,auVar78._0_16_);
+        auVar46._0_4_ =
+             auVar78._0_4_ * (float)(auVar24._0_4_ & g_negativeZero.v._0_4_ | 0x3f800000) *
+             pfVar11[-0xd] + auVar15._0_4_ * pfVar11[-6];
+        auVar46._4_4_ =
+             auVar78._4_4_ * (float)(auVar24._4_4_ & g_negativeZero.v._4_4_ | 0x3f800000) *
+             pfVar11[-0xc] + auVar15._4_4_ * pfVar11[-5];
+        auVar46._8_4_ =
+             auVar78._8_4_ * (float)(auVar24._8_4_ & g_negativeZero.v._8_4_ | 0x3f800000) *
+             pfVar11[-0xb] + auVar15._8_4_ * pfVar11[-4];
+        auVar46._12_4_ =
+             auVar78._12_4_ * (float)(auVar24._12_4_ & g_negativeZero.v._12_4_ | 0x3f800000) *
+             pfVar11[-10] + auVar15._12_4_ * pfVar11[-3];
+        auVar24._0_4_ = auVar46._0_4_ * auVar46._0_4_;
+        auVar24._4_4_ = auVar46._4_4_ * auVar46._4_4_;
+        auVar24._8_4_ = auVar46._8_4_ * auVar46._8_4_;
+        auVar24._12_4_ = auVar46._12_4_ * auVar46._12_4_;
+        auVar24 = vhaddps_avx(auVar24,auVar24);
+        auVar24 = vhaddps_avx(auVar24,auVar24);
+        auVar24 = vsqrtps_avx(auVar24);
+        auVar24 = vdivps_avx(auVar46,auVar24);
+        auVar96 = ZEXT1664(auVar24);
         if (DCONST_DVARBOOL_xanim_physicsMaintainBindPoseTranslation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -8318,487 +8341,487 @@ XAnimBonePhysics_SetDynamicBoneTransforms
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsMaintainBindPoseTranslation);
-        if (((pdVar7->current).enabled == false) || (*(ushort *)((longlong)pfVar12 + -0x4e) == 0xff)
+        if (((pdVar7->current).enabled == false) || (*(ushort *)((longlong)pfVar11 + -0x4e) == 0xff)
            ) {
-          auVar86 = vsubps_avx(auVar84._0_16_,auVar82._0_16_);
-          auVar80 = auVar97._0_16_;
-          auVar16 = vshufps_avx(auVar80,auVar80,0xc9);
-          auVar47 = vshufps_avx(auVar80,auVar80,0xd2);
-          auVar80 = vshufps_avx(auVar80,auVar80,0xff);
-          auVar22 = auVar87._0_16_;
-          auVar83 = vshufps_avx(auVar22,auVar22,0xc9);
-          fVar88 = auVar47._0_4_;
-          auVar43._0_4_ = auVar83._0_4_ * fVar88;
-          fVar89 = auVar47._4_4_;
-          auVar43._4_4_ = auVar83._4_4_ * fVar89;
-          fVar4 = auVar47._8_4_;
-          auVar43._8_4_ = auVar83._8_4_ * fVar4;
-          fVar5 = auVar47._12_4_;
-          auVar43._12_4_ = auVar83._12_4_ * fVar5;
-          auVar47 = vshufps_avx(auVar22,auVar22,0xd2);
-          fVar85 = auVar16._0_4_;
-          auVar63._0_4_ = auVar47._0_4_ * fVar85;
-          fVar90 = auVar16._4_4_;
-          auVar63._4_4_ = auVar47._4_4_ * fVar90;
-          fVar95 = auVar16._8_4_;
-          auVar63._8_4_ = auVar47._8_4_ * fVar95;
-          fVar6 = auVar16._12_4_;
-          auVar63._12_4_ = auVar47._12_4_ * fVar6;
-          auVar16 = vsubps_avx(auVar63,auVar43);
-          auVar74._0_4_ = auVar16._0_4_ + auVar16._0_4_;
-          auVar74._4_4_ = auVar16._4_4_ + auVar16._4_4_;
-          auVar74._8_4_ = auVar16._8_4_ + auVar16._8_4_;
-          auVar74._12_4_ = auVar16._12_4_ + auVar16._12_4_;
-          fVar98 = auVar80._0_4_;
-          fVar100 = auVar80._4_4_;
-          fVar101 = auVar80._8_4_;
-          fVar102 = auVar80._12_4_;
-          auVar16 = vshufps_avx(auVar74,auVar74,0xc9);
-          auVar44._0_4_ = auVar16._0_4_ * fVar88;
-          auVar44._4_4_ = auVar16._4_4_ * fVar89;
-          auVar44._8_4_ = auVar16._8_4_ * fVar4;
-          auVar44._12_4_ = auVar16._12_4_ * fVar5;
-          auVar16 = vshufps_avx(auVar74,auVar74,0xd2);
-          auVar64._0_4_ = auVar16._0_4_ * fVar85;
-          auVar64._4_4_ = auVar16._4_4_ * fVar90;
-          auVar64._8_4_ = auVar16._8_4_ * fVar95;
-          auVar64._12_4_ = auVar16._12_4_ * fVar6;
-          auVar16 = vsubps_avx(auVar64,auVar44);
-          auVar96._0_4_ =
-               auVar16._0_4_ + fVar98 * auVar74._0_4_ + auVar87._0_4_ +
-               auVar86._0_4_ * auVar79._0_4_ + auVar82._0_4_;
-          auVar96._4_4_ =
-               auVar16._4_4_ + fVar100 * auVar74._4_4_ + auVar87._4_4_ +
-               auVar86._4_4_ * auVar79._4_4_ + auVar82._4_4_;
-          auVar96._8_4_ =
-               auVar16._8_4_ + fVar101 * auVar74._8_4_ + auVar87._8_4_ +
-               auVar86._8_4_ * auVar79._8_4_ + auVar82._8_4_;
-          auVar96._12_4_ =
-               auVar16._12_4_ + fVar102 * auVar74._12_4_ + auVar87._12_4_ +
-               auVar86._12_4_ * auVar79._12_4_ + auVar82._12_4_;
-          local_1a8 = auVar25._0_4_;
-          fStack_1a4 = auVar25._4_4_;
-          fStack_1a0 = auVar25._8_4_;
-          fStack_19c = auVar25._12_4_;
-          auVar45._0_4_ = local_128.m128_f32[0] * local_1a8;
-          auVar45._4_4_ = local_128.m128_f32[1] * fStack_1a4;
-          auVar45._8_4_ = local_128.m128_f32[2] * fStack_1a0;
-          auVar45._12_4_ = local_128.m128_f32[3] * fStack_19c;
-          auVar16 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xff);
-          auVar25 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xd2);
-          auVar47 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xc9);
-          fVar91 = auVar25._0_4_;
-          auVar27._0_4_ = fVar91 * fVar85;
-          fVar93 = auVar25._4_4_;
-          auVar27._4_4_ = fVar93 * fVar90;
-          fVar94 = auVar25._8_4_;
-          auVar27._8_4_ = fVar94 * fVar95;
-          fVar95 = auVar25._12_4_;
-          auVar27._12_4_ = fVar95 * fVar6;
-          fVar85 = auVar47._0_4_;
-          auVar22._0_4_ = fVar85 * fVar88;
-          fVar88 = auVar47._4_4_;
-          auVar22._4_4_ = fVar88 * fVar89;
-          fVar89 = auVar47._8_4_;
-          auVar22._8_4_ = fVar89 * fVar4;
-          fVar90 = auVar47._12_4_;
-          auVar22._12_4_ = fVar90 * fVar5;
-          auVar47 = vsubps_avx(auVar22,auVar27);
-          auVar25 = vinsertps_avx(auVar45,auVar45,8);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar23._0_4_ = fVar98 * auVar16._0_4_;
-          auVar23._4_4_ = fVar100 * auVar16._4_4_;
-          auVar23._8_4_ = fVar101 * auVar16._8_4_;
-          auVar23._12_4_ = fVar102 * auVar16._12_4_;
-          auVar25 = vsubps_avx(auVar23,auVar25);
-          auVar24._0_4_ = auVar47._0_4_ + local_128.m128_f32[0] * fVar98 + auVar16._0_4_ * local_1a8
+          auVar85 = vsubps_avx(auVar83._0_16_,auVar81._0_16_);
+          auVar79 = auVar96._0_16_;
+          auVar15 = vshufps_avx(auVar79,auVar79,0xc9);
+          auVar46 = vshufps_avx(auVar79,auVar79,0xd2);
+          auVar79 = vshufps_avx(auVar79,auVar79,0xff);
+          auVar21 = auVar86._0_16_;
+          auVar82 = vshufps_avx(auVar21,auVar21,0xc9);
+          fVar87 = auVar46._0_4_;
+          auVar42._0_4_ = auVar82._0_4_ * fVar87;
+          fVar88 = auVar46._4_4_;
+          auVar42._4_4_ = auVar82._4_4_ * fVar88;
+          fVar4 = auVar46._8_4_;
+          auVar42._8_4_ = auVar82._8_4_ * fVar4;
+          fVar5 = auVar46._12_4_;
+          auVar42._12_4_ = auVar82._12_4_ * fVar5;
+          auVar46 = vshufps_avx(auVar21,auVar21,0xd2);
+          fVar84 = auVar15._0_4_;
+          auVar62._0_4_ = auVar46._0_4_ * fVar84;
+          fVar89 = auVar15._4_4_;
+          auVar62._4_4_ = auVar46._4_4_ * fVar89;
+          fVar94 = auVar15._8_4_;
+          auVar62._8_4_ = auVar46._8_4_ * fVar94;
+          fVar6 = auVar15._12_4_;
+          auVar62._12_4_ = auVar46._12_4_ * fVar6;
+          auVar15 = vsubps_avx(auVar62,auVar42);
+          auVar73._0_4_ = auVar15._0_4_ + auVar15._0_4_;
+          auVar73._4_4_ = auVar15._4_4_ + auVar15._4_4_;
+          auVar73._8_4_ = auVar15._8_4_ + auVar15._8_4_;
+          auVar73._12_4_ = auVar15._12_4_ + auVar15._12_4_;
+          fVar97 = auVar79._0_4_;
+          fVar99 = auVar79._4_4_;
+          fVar100 = auVar79._8_4_;
+          fVar101 = auVar79._12_4_;
+          auVar15 = vshufps_avx(auVar73,auVar73,0xc9);
+          auVar43._0_4_ = auVar15._0_4_ * fVar87;
+          auVar43._4_4_ = auVar15._4_4_ * fVar88;
+          auVar43._8_4_ = auVar15._8_4_ * fVar4;
+          auVar43._12_4_ = auVar15._12_4_ * fVar5;
+          auVar15 = vshufps_avx(auVar73,auVar73,0xd2);
+          auVar63._0_4_ = auVar15._0_4_ * fVar84;
+          auVar63._4_4_ = auVar15._4_4_ * fVar89;
+          auVar63._8_4_ = auVar15._8_4_ * fVar94;
+          auVar63._12_4_ = auVar15._12_4_ * fVar6;
+          auVar15 = vsubps_avx(auVar63,auVar43);
+          auVar95._0_4_ =
+               auVar15._0_4_ + fVar97 * auVar73._0_4_ + auVar86._0_4_ +
+               auVar85._0_4_ * auVar78._0_4_ + auVar81._0_4_;
+          auVar95._4_4_ =
+               auVar15._4_4_ + fVar99 * auVar73._4_4_ + auVar86._4_4_ +
+               auVar85._4_4_ * auVar78._4_4_ + auVar81._4_4_;
+          auVar95._8_4_ =
+               auVar15._8_4_ + fVar100 * auVar73._8_4_ + auVar86._8_4_ +
+               auVar85._8_4_ * auVar78._8_4_ + auVar81._8_4_;
+          auVar95._12_4_ =
+               auVar15._12_4_ + fVar101 * auVar73._12_4_ + auVar86._12_4_ +
+               auVar85._12_4_ * auVar78._12_4_ + auVar81._12_4_;
+          local_1a8 = auVar24._0_4_;
+          fStack_1a4 = auVar24._4_4_;
+          fStack_1a0 = auVar24._8_4_;
+          fStack_19c = auVar24._12_4_;
+          auVar44._0_4_ = local_128.m128_f32[0] * local_1a8;
+          auVar44._4_4_ = local_128.m128_f32[1] * fStack_1a4;
+          auVar44._8_4_ = local_128.m128_f32[2] * fStack_1a0;
+          auVar44._12_4_ = local_128.m128_f32[3] * fStack_19c;
+          auVar15 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xff);
+          auVar24 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xd2);
+          auVar46 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xc9);
+          fVar90 = auVar24._0_4_;
+          auVar26._0_4_ = fVar90 * fVar84;
+          fVar92 = auVar24._4_4_;
+          auVar26._4_4_ = fVar92 * fVar89;
+          fVar93 = auVar24._8_4_;
+          auVar26._8_4_ = fVar93 * fVar94;
+          fVar94 = auVar24._12_4_;
+          auVar26._12_4_ = fVar94 * fVar6;
+          fVar84 = auVar46._0_4_;
+          auVar21._0_4_ = fVar84 * fVar87;
+          fVar87 = auVar46._4_4_;
+          auVar21._4_4_ = fVar87 * fVar88;
+          fVar88 = auVar46._8_4_;
+          auVar21._8_4_ = fVar88 * fVar4;
+          fVar89 = auVar46._12_4_;
+          auVar21._12_4_ = fVar89 * fVar5;
+          auVar46 = vsubps_avx(auVar21,auVar26);
+          auVar24 = vinsertps_avx(auVar44,auVar44,8);
+          auVar24 = vhaddps_avx(auVar24,auVar24);
+          auVar24 = vhaddps_avx(auVar24,auVar24);
+          auVar22._0_4_ = fVar97 * auVar15._0_4_;
+          auVar22._4_4_ = fVar99 * auVar15._4_4_;
+          auVar22._8_4_ = fVar100 * auVar15._8_4_;
+          auVar22._12_4_ = fVar101 * auVar15._12_4_;
+          auVar24 = vsubps_avx(auVar22,auVar24);
+          auVar23._0_4_ = auVar46._0_4_ + local_128.m128_f32[0] * fVar97 + auVar15._0_4_ * local_1a8
           ;
-          auVar24._4_4_ =
-               auVar47._4_4_ + local_128.m128_f32[1] * fVar100 + auVar16._4_4_ * fStack_1a4;
-          auVar24._8_4_ =
-               auVar47._8_4_ + local_128.m128_f32[2] * fVar101 + auVar16._8_4_ * fStack_1a0;
-          auVar24._12_4_ =
-               auVar47._12_4_ + local_128.m128_f32[3] * fVar102 + auVar16._12_4_ * fStack_19c;
-          local_198 = (__m128)vblendps_avx(auVar25,auVar24,7);
-          auVar25 = vshufps_avx(auVar96,auVar96,0xd2);
-          auVar65._0_4_ = auVar25._0_4_ * fVar85;
-          auVar65._4_4_ = auVar25._4_4_ * fVar88;
-          auVar65._8_4_ = auVar25._8_4_ * fVar89;
-          auVar65._12_4_ = auVar25._12_4_ * fVar90;
-          auVar25 = vshufps_avx(auVar96,auVar96,0xc9);
-          auVar46._0_4_ = auVar25._0_4_ * fVar91;
-          auVar46._4_4_ = auVar25._4_4_ * fVar93;
-          auVar46._8_4_ = auVar25._8_4_ * fVar94;
-          auVar46._12_4_ = auVar25._12_4_ * fVar95;
-          auVar25 = vsubps_avx(auVar65,auVar46);
-          auVar77._0_4_ = auVar25._0_4_ + auVar25._0_4_;
-          auVar77._4_4_ = auVar25._4_4_ + auVar25._4_4_;
-          auVar77._8_4_ = auVar25._8_4_ + auVar25._8_4_;
-          auVar77._12_4_ = auVar25._12_4_ + auVar25._12_4_;
-          auVar25 = vshufps_avx(auVar77,auVar77,0xd2);
-          auVar16 = vshufps_avx(auVar77,auVar77,0xc9);
-          auVar75._0_4_ = auVar25._0_4_ * fVar85;
-          auVar75._4_4_ = auVar25._4_4_ * fVar88;
-          auVar75._8_4_ = auVar25._8_4_ * fVar89;
-          auVar75._12_4_ = auVar25._12_4_ * fVar90;
-          auVar66._0_4_ = auVar16._0_4_ * fVar91;
-          auVar66._4_4_ = auVar16._4_4_ * fVar93;
-          auVar66._8_4_ = auVar16._8_4_ * fVar94;
-          auVar66._12_4_ = auVar16._12_4_ * fVar95;
-          vsubps_avx(auVar75,auVar66);
+          auVar23._4_4_ =
+               auVar46._4_4_ + local_128.m128_f32[1] * fVar99 + auVar15._4_4_ * fStack_1a4;
+          auVar23._8_4_ =
+               auVar46._8_4_ + local_128.m128_f32[2] * fVar100 + auVar15._8_4_ * fStack_1a0;
+          auVar23._12_4_ =
+               auVar46._12_4_ + local_128.m128_f32[3] * fVar101 + auVar15._12_4_ * fStack_19c;
+          local_198 = (__m128)vblendps_avx(auVar24,auVar23,7);
+          auVar24 = vshufps_avx(auVar95,auVar95,0xd2);
+          auVar64._0_4_ = auVar24._0_4_ * fVar84;
+          auVar64._4_4_ = auVar24._4_4_ * fVar87;
+          auVar64._8_4_ = auVar24._8_4_ * fVar88;
+          auVar64._12_4_ = auVar24._12_4_ * fVar89;
+          auVar24 = vshufps_avx(auVar95,auVar95,0xc9);
+          auVar45._0_4_ = auVar24._0_4_ * fVar90;
+          auVar45._4_4_ = auVar24._4_4_ * fVar92;
+          auVar45._8_4_ = auVar24._8_4_ * fVar93;
+          auVar45._12_4_ = auVar24._12_4_ * fVar94;
+          auVar24 = vsubps_avx(auVar64,auVar45);
+          auVar76._0_4_ = auVar24._0_4_ + auVar24._0_4_;
+          auVar76._4_4_ = auVar24._4_4_ + auVar24._4_4_;
+          auVar76._8_4_ = auVar24._8_4_ + auVar24._8_4_;
+          auVar76._12_4_ = auVar24._12_4_ + auVar24._12_4_;
+          auVar24 = vshufps_avx(auVar76,auVar76,0xd2);
+          auVar15 = vshufps_avx(auVar76,auVar76,0xc9);
+          auVar74._0_4_ = auVar24._0_4_ * fVar84;
+          auVar74._4_4_ = auVar24._4_4_ * fVar87;
+          auVar74._8_4_ = auVar24._8_4_ * fVar88;
+          auVar74._12_4_ = auVar24._12_4_ * fVar89;
+          auVar65._0_4_ = auVar15._0_4_ * fVar90;
+          auVar65._4_4_ = auVar15._4_4_ * fVar92;
+          auVar65._8_4_ = auVar15._8_4_ * fVar93;
+          auVar65._12_4_ = auVar15._12_4_ * fVar94;
+          vsubps_avx(auVar74,auVar65);
         }
         else {
-          pDVar11 = param_1->obj;
-          pXVar10 = param_1->animCalcInfo;
-          p_Var104 = &local_108;
-          p_Var103 = &local_118;
+          pDVar10 = params->obj;
+          animCalcInfo = params->animCalcInfo;
+          outModelTranslation = &local_108;
+          outModelQuat = &local_118;
           XAnimGetLocalBoneTransform
-                    (pXVar10,pDVar11,param_1->destBuffer,
-                     (uint)*(ushort *)((longlong)pfVar12 + -0x4e),(float4 *)p_Var103,
-                     (float4 *)p_Var104);
-          auVar78._4_8_ = local_178._4_8_;
-          auVar78._0_4_ = pfVar12[0x1d];
-          auVar78._12_4_ = 0;
-          auVar25 = vinsertps_avx(auVar78,ZEXT416((uint)pfVar12[0x1e]),0x10);
-          local_178 = vinsertps_avx(auVar25,ZEXT416((uint)pfVar12[0x1f]),0x20);
-          if (((uint)pfVar12[-0x10] & 0x20) == 0) {
-            auVar25 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
-            auVar16 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
+                    (animCalcInfo,pDVar10,params->destBuffer,
+                     (uint)*(ushort *)((longlong)pfVar11 + -0x4e),(float4 *)outModelQuat,
+                     (float4 *)outModelTranslation);
+          auVar77._4_8_ = local_178._4_8_;
+          auVar77._0_4_ = pfVar11[0x1d];
+          auVar77._12_4_ = 0;
+          auVar24 = vinsertps_avx(auVar77,ZEXT416((uint)pfVar11[0x1e]),0x10);
+          local_178 = vinsertps_avx(auVar24,ZEXT416((uint)pfVar11[0x1f]),0x20);
+          if (((uint)pfVar11[-0x10] & 0x20) == 0) {
+            auVar24 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
+            auVar15 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
             vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xff);
-            auVar47 = vshufps_avx(local_178,local_178,0xd2);
-            auVar80 = vshufps_avx(local_178,local_178,0xc9);
-            auVar62._0_4_ = auVar47._0_4_ * auVar16._0_4_;
-            auVar62._4_4_ = auVar47._4_4_ * auVar16._4_4_;
-            auVar62._8_4_ = auVar47._8_4_ * auVar16._8_4_;
-            auVar62._12_4_ = auVar47._12_4_ * auVar16._12_4_;
-            auVar42._0_4_ = auVar80._0_4_ * auVar25._0_4_;
-            auVar42._4_4_ = auVar80._4_4_ * auVar25._4_4_;
-            auVar42._8_4_ = auVar80._8_4_ * auVar25._8_4_;
-            auVar42._12_4_ = auVar80._12_4_ * auVar25._12_4_;
-            auVar47 = vsubps_avx(auVar62,auVar42);
-            auVar72._0_4_ = auVar47._0_4_ + auVar47._0_4_;
-            auVar72._4_4_ = auVar47._4_4_ + auVar47._4_4_;
-            auVar72._8_4_ = auVar47._8_4_ + auVar47._8_4_;
-            auVar72._12_4_ = auVar47._12_4_ + auVar47._12_4_;
-            auVar47 = vshufps_avx(auVar72,auVar72,0xd2);
-            auVar80 = vshufps_avx(auVar72,auVar72,0xc9);
-            auVar73._0_4_ = auVar80._0_4_ * auVar25._0_4_;
-            auVar73._4_4_ = auVar80._4_4_ * auVar25._4_4_;
-            auVar73._8_4_ = auVar80._8_4_ * auVar25._8_4_;
-            auVar73._12_4_ = auVar80._12_4_ * auVar25._12_4_;
-            auVar76._0_4_ = auVar47._0_4_ * auVar16._0_4_;
-            auVar76._4_4_ = auVar47._4_4_ * auVar16._4_4_;
-            auVar76._8_4_ = auVar47._8_4_ * auVar16._8_4_;
-            auVar76._12_4_ = auVar47._12_4_ * auVar16._12_4_;
-            vsubps_avx(auVar76,auVar73);
+            auVar46 = vshufps_avx(local_178,local_178,0xd2);
+            auVar79 = vshufps_avx(local_178,local_178,0xc9);
+            auVar61._0_4_ = auVar46._0_4_ * auVar15._0_4_;
+            auVar61._4_4_ = auVar46._4_4_ * auVar15._4_4_;
+            auVar61._8_4_ = auVar46._8_4_ * auVar15._8_4_;
+            auVar61._12_4_ = auVar46._12_4_ * auVar15._12_4_;
+            auVar41._0_4_ = auVar79._0_4_ * auVar24._0_4_;
+            auVar41._4_4_ = auVar79._4_4_ * auVar24._4_4_;
+            auVar41._8_4_ = auVar79._8_4_ * auVar24._8_4_;
+            auVar41._12_4_ = auVar79._12_4_ * auVar24._12_4_;
+            auVar46 = vsubps_avx(auVar61,auVar41);
+            auVar71._0_4_ = auVar46._0_4_ + auVar46._0_4_;
+            auVar71._4_4_ = auVar46._4_4_ + auVar46._4_4_;
+            auVar71._8_4_ = auVar46._8_4_ + auVar46._8_4_;
+            auVar71._12_4_ = auVar46._12_4_ + auVar46._12_4_;
+            auVar46 = vshufps_avx(auVar71,auVar71,0xd2);
+            auVar79 = vshufps_avx(auVar71,auVar71,0xc9);
+            auVar72._0_4_ = auVar79._0_4_ * auVar24._0_4_;
+            auVar72._4_4_ = auVar79._4_4_ * auVar24._4_4_;
+            auVar72._8_4_ = auVar79._8_4_ * auVar24._8_4_;
+            auVar72._12_4_ = auVar79._12_4_ * auVar24._12_4_;
+            auVar75._0_4_ = auVar46._0_4_ * auVar15._0_4_;
+            auVar75._4_4_ = auVar46._4_4_ * auVar15._4_4_;
+            auVar75._8_4_ = auVar46._8_4_ * auVar15._8_4_;
+            auVar75._12_4_ = auVar46._12_4_ * auVar15._12_4_;
+            vsubps_avx(auVar75,auVar72);
           }
           else {
-            lVar2 = *(longlong *)(pfVar12 + -0x12);
-            pXVar10 = (XAnimCalcAnimInfo *)0x0;
-            auVar83 = vsubps_avx(auVar84._0_16_,auVar82._0_16_);
-            auVar25 = *(undefined1 (*) [16])(lVar2 + 0x44);
-            auVar22 = auVar97._0_16_;
-            auVar16 = vshufps_avx(auVar22,auVar22,0xd2);
-            auVar47 = vshufps_avx(auVar22,auVar22,0xc9);
-            auVar86 = auVar87._0_16_;
-            auVar80 = vshufps_avx(auVar86,auVar86,0xc9);
-            auVar28._0_4_ = auVar80._0_4_ * auVar16._0_4_;
-            auVar28._4_4_ = auVar80._4_4_ * auVar16._4_4_;
-            auVar28._8_4_ = auVar80._8_4_ * auVar16._8_4_;
-            auVar28._12_4_ = auVar80._12_4_ * auVar16._12_4_;
-            auVar80 = vshufps_avx(auVar86,auVar86,0xd2);
-            auVar48._0_4_ = auVar80._0_4_ * auVar47._0_4_;
-            auVar48._4_4_ = auVar80._4_4_ * auVar47._4_4_;
-            auVar48._8_4_ = auVar80._8_4_ * auVar47._8_4_;
-            auVar48._12_4_ = auVar80._12_4_ * auVar47._12_4_;
-            auVar80 = vsubps_avx(auVar48,auVar28);
-            auVar67._0_4_ = auVar80._0_4_ + auVar80._0_4_;
-            auVar67._4_4_ = auVar80._4_4_ + auVar80._4_4_;
-            auVar67._8_4_ = auVar80._8_4_ + auVar80._8_4_;
-            auVar67._12_4_ = auVar80._12_4_ + auVar80._12_4_;
-            auVar80 = vshufps_avx(auVar67,auVar67,0xd2);
-            auVar49._0_4_ = auVar80._0_4_ * auVar47._0_4_;
-            auVar49._4_4_ = auVar80._4_4_ * auVar47._4_4_;
-            auVar49._8_4_ = auVar80._8_4_ * auVar47._8_4_;
-            auVar49._12_4_ = auVar80._12_4_ * auVar47._12_4_;
-            auVar47 = vshufps_avx(auVar22,auVar22,0xff);
-            auVar80 = vshufps_avx(auVar67,auVar67,0xc9);
-            auVar29._0_4_ = auVar80._0_4_ * auVar16._0_4_;
-            auVar29._4_4_ = auVar80._4_4_ * auVar16._4_4_;
-            auVar29._8_4_ = auVar80._8_4_ * auVar16._8_4_;
-            auVar29._12_4_ = auVar80._12_4_ * auVar16._12_4_;
-            auVar86 = vsubps_avx(auVar49,auVar29);
-            auVar16 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xc9);
-            auVar80 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xff);
-            auVar81._0_4_ =
-                 auVar83._0_4_ * auVar79._0_4_ + auVar82._0_4_ +
-                 auVar86._0_4_ + auVar47._0_4_ * auVar67._0_4_ + auVar87._0_4_;
-            auVar81._4_4_ =
-                 auVar83._4_4_ * auVar79._4_4_ + auVar82._4_4_ +
-                 auVar86._4_4_ + auVar47._4_4_ * auVar67._4_4_ + auVar87._4_4_;
-            auVar81._8_4_ =
-                 auVar83._8_4_ * auVar79._8_4_ + auVar82._8_4_ +
-                 auVar86._8_4_ + auVar47._8_4_ * auVar67._8_4_ + auVar87._8_4_;
-            auVar81._12_4_ =
-                 auVar83._12_4_ * auVar79._12_4_ + auVar82._12_4_ +
-                 auVar86._12_4_ + auVar47._12_4_ * auVar67._12_4_ + auVar87._12_4_;
-            auVar47 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xd2);
-            auVar83 = vshufps_avx(auVar81,auVar81,0xd2);
-            auVar50._0_4_ = auVar83._0_4_ * auVar16._0_4_;
-            auVar50._4_4_ = auVar83._4_4_ * auVar16._4_4_;
-            auVar50._8_4_ = auVar83._8_4_ * auVar16._8_4_;
-            auVar50._12_4_ = auVar83._12_4_ * auVar16._12_4_;
-            auVar83 = vshufps_avx(auVar81,auVar81,0xc9);
-            auVar30._0_4_ = auVar83._0_4_ * auVar47._0_4_;
-            auVar30._4_4_ = auVar83._4_4_ * auVar47._4_4_;
-            auVar30._8_4_ = auVar83._8_4_ * auVar47._8_4_;
-            auVar30._12_4_ = auVar83._12_4_ * auVar47._12_4_;
-            auVar83 = vsubps_avx(auVar50,auVar30);
-            auVar68._0_4_ = auVar83._0_4_ + auVar83._0_4_;
-            auVar68._4_4_ = auVar83._4_4_ + auVar83._4_4_;
-            auVar68._8_4_ = auVar83._8_4_ + auVar83._8_4_;
-            auVar68._12_4_ = auVar83._12_4_ + auVar83._12_4_;
-            auVar83 = vshufps_avx(auVar68,auVar68,0xc9);
-            auVar31._0_4_ = auVar83._0_4_ * auVar47._0_4_;
-            auVar31._4_4_ = auVar83._4_4_ * auVar47._4_4_;
-            auVar31._8_4_ = auVar83._8_4_ * auVar47._8_4_;
-            auVar31._12_4_ = auVar83._12_4_ * auVar47._12_4_;
-            auVar47 = vshufps_avx(auVar68,auVar68,0xd2);
-            auVar51._0_4_ = auVar47._0_4_ * auVar16._0_4_;
-            auVar51._4_4_ = auVar47._4_4_ * auVar16._4_4_;
-            auVar51._8_4_ = auVar47._8_4_ * auVar16._8_4_;
-            auVar51._12_4_ = auVar47._12_4_ * auVar16._12_4_;
-            auVar16 = vsubps_avx(auVar51,auVar31);
-            auVar99._0_4_ =
-                 auVar16._0_4_ + auVar80._0_4_ * auVar68._0_4_ + auVar81._0_4_ +
+            lVar2 = *(longlong *)(pfVar11 + -0x12);
+            animCalcInfo = (XAnimCalcAnimInfo *)0x0;
+            auVar82 = vsubps_avx(auVar83._0_16_,auVar81._0_16_);
+            auVar24 = *(undefined1 (*) [16])(lVar2 + 0x44);
+            auVar21 = auVar96._0_16_;
+            auVar15 = vshufps_avx(auVar21,auVar21,0xd2);
+            auVar46 = vshufps_avx(auVar21,auVar21,0xc9);
+            auVar85 = auVar86._0_16_;
+            auVar79 = vshufps_avx(auVar85,auVar85,0xc9);
+            auVar27._0_4_ = auVar79._0_4_ * auVar15._0_4_;
+            auVar27._4_4_ = auVar79._4_4_ * auVar15._4_4_;
+            auVar27._8_4_ = auVar79._8_4_ * auVar15._8_4_;
+            auVar27._12_4_ = auVar79._12_4_ * auVar15._12_4_;
+            auVar79 = vshufps_avx(auVar85,auVar85,0xd2);
+            auVar47._0_4_ = auVar79._0_4_ * auVar46._0_4_;
+            auVar47._4_4_ = auVar79._4_4_ * auVar46._4_4_;
+            auVar47._8_4_ = auVar79._8_4_ * auVar46._8_4_;
+            auVar47._12_4_ = auVar79._12_4_ * auVar46._12_4_;
+            auVar79 = vsubps_avx(auVar47,auVar27);
+            auVar66._0_4_ = auVar79._0_4_ + auVar79._0_4_;
+            auVar66._4_4_ = auVar79._4_4_ + auVar79._4_4_;
+            auVar66._8_4_ = auVar79._8_4_ + auVar79._8_4_;
+            auVar66._12_4_ = auVar79._12_4_ + auVar79._12_4_;
+            auVar79 = vshufps_avx(auVar66,auVar66,0xd2);
+            auVar48._0_4_ = auVar79._0_4_ * auVar46._0_4_;
+            auVar48._4_4_ = auVar79._4_4_ * auVar46._4_4_;
+            auVar48._8_4_ = auVar79._8_4_ * auVar46._8_4_;
+            auVar48._12_4_ = auVar79._12_4_ * auVar46._12_4_;
+            auVar46 = vshufps_avx(auVar21,auVar21,0xff);
+            auVar79 = vshufps_avx(auVar66,auVar66,0xc9);
+            auVar28._0_4_ = auVar79._0_4_ * auVar15._0_4_;
+            auVar28._4_4_ = auVar79._4_4_ * auVar15._4_4_;
+            auVar28._8_4_ = auVar79._8_4_ * auVar15._8_4_;
+            auVar28._12_4_ = auVar79._12_4_ * auVar15._12_4_;
+            auVar85 = vsubps_avx(auVar48,auVar28);
+            auVar15 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xc9);
+            auVar79 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xff);
+            auVar80._0_4_ =
+                 auVar82._0_4_ * auVar78._0_4_ + auVar81._0_4_ +
+                 auVar85._0_4_ + auVar46._0_4_ * auVar66._0_4_ + auVar86._0_4_;
+            auVar80._4_4_ =
+                 auVar82._4_4_ * auVar78._4_4_ + auVar81._4_4_ +
+                 auVar85._4_4_ + auVar46._4_4_ * auVar66._4_4_ + auVar86._4_4_;
+            auVar80._8_4_ =
+                 auVar82._8_4_ * auVar78._8_4_ + auVar81._8_4_ +
+                 auVar85._8_4_ + auVar46._8_4_ * auVar66._8_4_ + auVar86._8_4_;
+            auVar80._12_4_ =
+                 auVar82._12_4_ * auVar78._12_4_ + auVar81._12_4_ +
+                 auVar85._12_4_ + auVar46._12_4_ * auVar66._12_4_ + auVar86._12_4_;
+            auVar46 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xd2);
+            auVar82 = vshufps_avx(auVar80,auVar80,0xd2);
+            auVar49._0_4_ = auVar82._0_4_ * auVar15._0_4_;
+            auVar49._4_4_ = auVar82._4_4_ * auVar15._4_4_;
+            auVar49._8_4_ = auVar82._8_4_ * auVar15._8_4_;
+            auVar49._12_4_ = auVar82._12_4_ * auVar15._12_4_;
+            auVar82 = vshufps_avx(auVar80,auVar80,0xc9);
+            auVar29._0_4_ = auVar82._0_4_ * auVar46._0_4_;
+            auVar29._4_4_ = auVar82._4_4_ * auVar46._4_4_;
+            auVar29._8_4_ = auVar82._8_4_ * auVar46._8_4_;
+            auVar29._12_4_ = auVar82._12_4_ * auVar46._12_4_;
+            auVar82 = vsubps_avx(auVar49,auVar29);
+            auVar67._0_4_ = auVar82._0_4_ + auVar82._0_4_;
+            auVar67._4_4_ = auVar82._4_4_ + auVar82._4_4_;
+            auVar67._8_4_ = auVar82._8_4_ + auVar82._8_4_;
+            auVar67._12_4_ = auVar82._12_4_ + auVar82._12_4_;
+            auVar82 = vshufps_avx(auVar67,auVar67,0xc9);
+            auVar30._0_4_ = auVar82._0_4_ * auVar46._0_4_;
+            auVar30._4_4_ = auVar82._4_4_ * auVar46._4_4_;
+            auVar30._8_4_ = auVar82._8_4_ * auVar46._8_4_;
+            auVar30._12_4_ = auVar82._12_4_ * auVar46._12_4_;
+            auVar46 = vshufps_avx(auVar67,auVar67,0xd2);
+            auVar50._0_4_ = auVar46._0_4_ * auVar15._0_4_;
+            auVar50._4_4_ = auVar46._4_4_ * auVar15._4_4_;
+            auVar50._8_4_ = auVar46._8_4_ * auVar15._8_4_;
+            auVar50._12_4_ = auVar46._12_4_ * auVar15._12_4_;
+            auVar15 = vsubps_avx(auVar50,auVar30);
+            auVar98._0_4_ =
+                 auVar15._0_4_ + auVar79._0_4_ * auVar67._0_4_ + auVar80._0_4_ +
                  local_f8.m128_f32[0];
-            auVar99._4_4_ =
-                 auVar16._4_4_ + auVar80._4_4_ * auVar68._4_4_ + auVar81._4_4_ +
+            auVar98._4_4_ =
+                 auVar15._4_4_ + auVar79._4_4_ * auVar67._4_4_ + auVar80._4_4_ +
                  local_f8.m128_f32[1];
-            auVar99._8_4_ =
-                 auVar16._8_4_ + auVar80._8_4_ * auVar68._8_4_ + auVar81._8_4_ +
+            auVar98._8_4_ =
+                 auVar15._8_4_ + auVar79._8_4_ * auVar67._8_4_ + auVar80._8_4_ +
                  local_f8.m128_f32[2];
-            auVar99._12_4_ =
-                 auVar16._12_4_ + auVar80._12_4_ * auVar68._12_4_ + auVar81._12_4_ +
+            auVar98._12_4_ =
+                 auVar15._12_4_ + auVar79._12_4_ * auVar67._12_4_ + auVar80._12_4_ +
                  local_f8.m128_f32[3];
-            auVar16 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
-            auVar47 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
-            auVar80 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xff);
-            auVar83 = vshufps_avx(auVar25,auVar25,0xd2);
-            fVar88 = auVar16._0_4_;
-            auVar52._0_4_ = auVar83._0_4_ * fVar88;
-            fVar90 = auVar16._4_4_;
-            auVar52._4_4_ = auVar83._4_4_ * fVar90;
-            fVar5 = auVar16._8_4_;
-            auVar52._8_4_ = auVar83._8_4_ * fVar5;
-            fVar93 = auVar16._12_4_;
-            auVar52._12_4_ = auVar83._12_4_ * fVar93;
-            auVar17._0_4_ = local_118.m128_f32[0] * auVar25._0_4_;
-            auVar17._4_4_ = local_118.m128_f32[1] * auVar25._4_4_;
-            auVar17._8_4_ = local_118.m128_f32[2] * auVar25._8_4_;
-            auVar17._12_4_ = local_118.m128_f32[3] * auVar25._12_4_;
-            auVar16 = vshufps_avx(auVar25,auVar25,0xc9);
-            fVar85 = auVar47._0_4_;
-            auVar32._0_4_ = auVar16._0_4_ * fVar85;
-            fVar4 = auVar47._4_4_;
-            auVar32._4_4_ = auVar16._4_4_ * fVar4;
-            fVar6 = auVar47._8_4_;
-            auVar32._8_4_ = auVar16._8_4_ * fVar6;
-            fVar94 = auVar47._12_4_;
-            auVar32._12_4_ = auVar16._12_4_ * fVar94;
-            auVar83 = vsubps_avx(auVar52,auVar32);
-            auVar16 = vinsertps_avx(auVar17,auVar17,8);
-            auVar16 = vhaddps_avx(auVar16,auVar16);
-            auVar16 = vhaddps_avx(auVar16,auVar16);
-            auVar47 = vshufps_avx(auVar25,auVar25,0xff);
-            fVar89 = auVar80._0_4_;
-            auVar18._0_4_ = auVar47._0_4_ * fVar89;
-            fVar95 = auVar80._4_4_;
-            auVar18._4_4_ = auVar47._4_4_ * fVar95;
-            fVar91 = auVar80._8_4_;
-            auVar18._8_4_ = auVar47._8_4_ * fVar91;
-            fVar98 = auVar80._12_4_;
-            auVar18._12_4_ = auVar47._12_4_ * fVar98;
-            auVar16 = vsubps_avx(auVar18,auVar16);
-            auVar19._0_4_ =
-                 auVar83._0_4_ + local_118.m128_f32[0] * auVar47._0_4_ + auVar25._0_4_ * fVar89;
-            auVar19._4_4_ =
-                 auVar83._4_4_ + local_118.m128_f32[1] * auVar47._4_4_ + auVar25._4_4_ * fVar95;
-            auVar19._8_4_ =
-                 auVar83._8_4_ + local_118.m128_f32[2] * auVar47._8_4_ + auVar25._8_4_ * fVar91;
-            auVar19._12_4_ =
-                 auVar83._12_4_ + local_118.m128_f32[3] * auVar47._12_4_ + auVar25._12_4_ * fVar98;
-            auVar25 = vblendps_avx(auVar16,auVar19,7);
-            auVar16 = vshufps_avx(local_178,local_178,0xd2);
-            auVar53._0_4_ = auVar16._0_4_ * fVar88;
-            auVar53._4_4_ = auVar16._4_4_ * fVar90;
-            auVar53._8_4_ = auVar16._8_4_ * fVar5;
-            auVar53._12_4_ = auVar16._12_4_ * fVar93;
-            auVar16 = vshufps_avx(local_178,local_178,0xc9);
-            auVar33._0_4_ = auVar16._0_4_ * fVar85;
-            auVar33._4_4_ = auVar16._4_4_ * fVar4;
-            auVar33._8_4_ = auVar16._8_4_ * fVar6;
-            auVar33._12_4_ = auVar16._12_4_ * fVar94;
-            auVar16 = vsubps_avx(auVar53,auVar33);
-            auVar69._0_4_ = auVar16._0_4_ + auVar16._0_4_;
-            auVar69._4_4_ = auVar16._4_4_ + auVar16._4_4_;
-            auVar69._8_4_ = auVar16._8_4_ + auVar16._8_4_;
-            auVar69._12_4_ = auVar16._12_4_ + auVar16._12_4_;
-            auVar16 = vshufps_avx(auVar69,auVar69,0xd2);
-            auVar47 = vshufps_avx(auVar69,auVar69,0xc9);
-            auVar34._0_4_ = auVar47._0_4_ * fVar85;
-            auVar34._4_4_ = auVar47._4_4_ * fVar4;
-            auVar34._8_4_ = auVar47._8_4_ * fVar6;
-            auVar34._12_4_ = auVar47._12_4_ * fVar94;
-            auVar54._0_4_ = auVar16._0_4_ * fVar88;
-            auVar54._4_4_ = auVar16._4_4_ * fVar90;
-            auVar54._8_4_ = auVar16._8_4_ * fVar5;
-            auVar54._12_4_ = auVar16._12_4_ * fVar93;
-            auVar16 = vsubps_avx(auVar54,auVar34);
-            auVar92._0_4_ =
-                 auVar16._0_4_ + fVar89 * auVar69._0_4_ + local_178._0_4_ + local_108.m128_f32[0];
-            auVar92._4_4_ =
-                 auVar16._4_4_ + fVar95 * auVar69._4_4_ + local_178._4_4_ + local_108.m128_f32[1];
-            auVar92._8_4_ =
-                 auVar16._8_4_ + fVar91 * auVar69._8_4_ + local_178._8_4_ + local_108.m128_f32[2];
-            auVar92._12_4_ =
-                 auVar16._12_4_ + fVar98 * auVar69._12_4_ + local_178._12_4_ + local_108.m128_f32[3]
+            auVar15 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
+            auVar46 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
+            auVar79 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xff);
+            auVar82 = vshufps_avx(auVar24,auVar24,0xd2);
+            fVar87 = auVar15._0_4_;
+            auVar51._0_4_ = auVar82._0_4_ * fVar87;
+            fVar89 = auVar15._4_4_;
+            auVar51._4_4_ = auVar82._4_4_ * fVar89;
+            fVar5 = auVar15._8_4_;
+            auVar51._8_4_ = auVar82._8_4_ * fVar5;
+            fVar92 = auVar15._12_4_;
+            auVar51._12_4_ = auVar82._12_4_ * fVar92;
+            auVar16._0_4_ = local_118.m128_f32[0] * auVar24._0_4_;
+            auVar16._4_4_ = local_118.m128_f32[1] * auVar24._4_4_;
+            auVar16._8_4_ = local_118.m128_f32[2] * auVar24._8_4_;
+            auVar16._12_4_ = local_118.m128_f32[3] * auVar24._12_4_;
+            auVar15 = vshufps_avx(auVar24,auVar24,0xc9);
+            fVar84 = auVar46._0_4_;
+            auVar31._0_4_ = auVar15._0_4_ * fVar84;
+            fVar4 = auVar46._4_4_;
+            auVar31._4_4_ = auVar15._4_4_ * fVar4;
+            fVar6 = auVar46._8_4_;
+            auVar31._8_4_ = auVar15._8_4_ * fVar6;
+            fVar93 = auVar46._12_4_;
+            auVar31._12_4_ = auVar15._12_4_ * fVar93;
+            auVar82 = vsubps_avx(auVar51,auVar31);
+            auVar15 = vinsertps_avx(auVar16,auVar16,8);
+            auVar15 = vhaddps_avx(auVar15,auVar15);
+            auVar15 = vhaddps_avx(auVar15,auVar15);
+            auVar46 = vshufps_avx(auVar24,auVar24,0xff);
+            fVar88 = auVar79._0_4_;
+            auVar17._0_4_ = auVar46._0_4_ * fVar88;
+            fVar94 = auVar79._4_4_;
+            auVar17._4_4_ = auVar46._4_4_ * fVar94;
+            fVar90 = auVar79._8_4_;
+            auVar17._8_4_ = auVar46._8_4_ * fVar90;
+            fVar97 = auVar79._12_4_;
+            auVar17._12_4_ = auVar46._12_4_ * fVar97;
+            auVar15 = vsubps_avx(auVar17,auVar15);
+            auVar18._0_4_ =
+                 auVar82._0_4_ + local_118.m128_f32[0] * auVar46._0_4_ + auVar24._0_4_ * fVar88;
+            auVar18._4_4_ =
+                 auVar82._4_4_ + local_118.m128_f32[1] * auVar46._4_4_ + auVar24._4_4_ * fVar94;
+            auVar18._8_4_ =
+                 auVar82._8_4_ + local_118.m128_f32[2] * auVar46._8_4_ + auVar24._8_4_ * fVar90;
+            auVar18._12_4_ =
+                 auVar82._12_4_ + local_118.m128_f32[3] * auVar46._12_4_ + auVar24._12_4_ * fVar97;
+            auVar24 = vblendps_avx(auVar15,auVar18,7);
+            auVar15 = vshufps_avx(local_178,local_178,0xd2);
+            auVar52._0_4_ = auVar15._0_4_ * fVar87;
+            auVar52._4_4_ = auVar15._4_4_ * fVar89;
+            auVar52._8_4_ = auVar15._8_4_ * fVar5;
+            auVar52._12_4_ = auVar15._12_4_ * fVar92;
+            auVar15 = vshufps_avx(local_178,local_178,0xc9);
+            auVar32._0_4_ = auVar15._0_4_ * fVar84;
+            auVar32._4_4_ = auVar15._4_4_ * fVar4;
+            auVar32._8_4_ = auVar15._8_4_ * fVar6;
+            auVar32._12_4_ = auVar15._12_4_ * fVar93;
+            auVar15 = vsubps_avx(auVar52,auVar32);
+            auVar68._0_4_ = auVar15._0_4_ + auVar15._0_4_;
+            auVar68._4_4_ = auVar15._4_4_ + auVar15._4_4_;
+            auVar68._8_4_ = auVar15._8_4_ + auVar15._8_4_;
+            auVar68._12_4_ = auVar15._12_4_ + auVar15._12_4_;
+            auVar15 = vshufps_avx(auVar68,auVar68,0xd2);
+            auVar46 = vshufps_avx(auVar68,auVar68,0xc9);
+            auVar33._0_4_ = auVar46._0_4_ * fVar84;
+            auVar33._4_4_ = auVar46._4_4_ * fVar4;
+            auVar33._8_4_ = auVar46._8_4_ * fVar6;
+            auVar33._12_4_ = auVar46._12_4_ * fVar93;
+            auVar53._0_4_ = auVar15._0_4_ * fVar87;
+            auVar53._4_4_ = auVar15._4_4_ * fVar89;
+            auVar53._8_4_ = auVar15._8_4_ * fVar5;
+            auVar53._12_4_ = auVar15._12_4_ * fVar92;
+            auVar15 = vsubps_avx(auVar53,auVar33);
+            auVar91._0_4_ =
+                 auVar15._0_4_ + fVar88 * auVar68._0_4_ + local_178._0_4_ + local_108.m128_f32[0];
+            auVar91._4_4_ =
+                 auVar15._4_4_ + fVar94 * auVar68._4_4_ + local_178._4_4_ + local_108.m128_f32[1];
+            auVar91._8_4_ =
+                 auVar15._8_4_ + fVar90 * auVar68._8_4_ + local_178._8_4_ + local_108.m128_f32[2];
+            auVar91._12_4_ =
+                 auVar15._12_4_ + fVar97 * auVar68._12_4_ + local_178._12_4_ + local_108.m128_f32[3]
             ;
-            auVar20._0_4_ = auVar25._0_4_ * -1.0;
-            auVar20._4_4_ = auVar25._4_4_ * -1.0;
-            auVar20._8_4_ = auVar25._8_4_ * -1.0;
-            auVar20._12_4_ = auVar25._12_4_ * 1.0;
-            auVar16 = vshufps_avx(auVar20,auVar20,0xd2);
-            auVar47 = vshufps_avx(auVar20,auVar20,0xc9);
-            auVar80 = vshufps_avx(auVar20,auVar20,0xff);
-            auVar83 = vshufps_avx(auVar92,auVar92,0xd2);
-            fVar88 = auVar47._0_4_;
-            auVar55._0_4_ = auVar83._0_4_ * fVar88;
-            fVar89 = auVar47._4_4_;
-            auVar55._4_4_ = auVar83._4_4_ * fVar89;
-            fVar4 = auVar47._8_4_;
-            auVar55._8_4_ = auVar83._8_4_ * fVar4;
-            fVar5 = auVar47._12_4_;
-            auVar55._12_4_ = auVar83._12_4_ * fVar5;
-            auVar47 = vshufps_avx(auVar92,auVar92,0xc9);
-            fVar85 = auVar16._0_4_;
-            auVar35._0_4_ = auVar47._0_4_ * fVar85;
-            fVar90 = auVar16._4_4_;
-            auVar35._4_4_ = auVar47._4_4_ * fVar90;
-            fVar95 = auVar16._8_4_;
-            auVar35._8_4_ = auVar47._8_4_ * fVar95;
-            fVar6 = auVar16._12_4_;
-            auVar35._12_4_ = auVar47._12_4_ * fVar6;
-            auVar16 = vsubps_avx(auVar55,auVar35);
-            auVar26._0_4_ = auVar16._0_4_ + auVar16._0_4_;
-            auVar26._4_4_ = auVar16._4_4_ + auVar16._4_4_;
-            auVar26._8_4_ = auVar16._8_4_ + auVar16._8_4_;
-            auVar26._12_4_ = auVar16._12_4_ + auVar16._12_4_;
-            auVar16 = vshufps_avx(auVar26,auVar26,0xd2);
-            auVar56._0_4_ = auVar16._0_4_ * fVar88;
-            auVar56._4_4_ = auVar16._4_4_ * fVar89;
-            auVar56._8_4_ = auVar16._8_4_ * fVar4;
-            auVar56._12_4_ = auVar16._12_4_ * fVar5;
-            auVar16 = vshufps_avx(auVar26,auVar26,0xc9);
-            auVar36._0_4_ = auVar16._0_4_ * fVar85;
-            auVar36._4_4_ = auVar16._4_4_ * fVar90;
-            auVar36._8_4_ = auVar16._8_4_ * fVar95;
-            auVar36._12_4_ = auVar16._12_4_ * fVar6;
-            auVar16 = vsubps_avx(auVar56,auVar36);
-            auVar57._0_4_ = auVar16._0_4_ + auVar80._0_4_ * auVar26._0_4_ + auVar92._0_4_;
-            auVar57._4_4_ = auVar16._4_4_ + auVar80._4_4_ * auVar26._4_4_ + auVar92._4_4_;
-            auVar57._8_4_ = auVar16._8_4_ + auVar80._8_4_ * auVar26._8_4_ + auVar92._8_4_;
-            auVar57._12_4_ = auVar16._12_4_ + auVar80._12_4_ * auVar26._12_4_ + auVar92._12_4_;
-            auVar83 = vsubps_avx(ZEXT816(0) << 0x20,auVar57);
-            auVar16 = vshufps_avx(auVar99,auVar99,0xd2);
-            auVar58._0_4_ = auVar16._0_4_ * fVar88;
-            auVar58._4_4_ = auVar16._4_4_ * fVar89;
-            auVar58._8_4_ = auVar16._8_4_ * fVar4;
-            auVar58._12_4_ = auVar16._12_4_ * fVar5;
-            auVar16 = vshufps_avx(auVar99,auVar99,0xc9);
-            auVar37._0_4_ = auVar16._0_4_ * fVar85;
-            auVar37._4_4_ = auVar16._4_4_ * fVar90;
-            auVar37._8_4_ = auVar16._8_4_ * fVar95;
-            auVar37._12_4_ = auVar16._12_4_ * fVar6;
-            auVar16 = vsubps_avx(auVar58,auVar37);
-            auVar70._0_4_ = auVar16._0_4_ + auVar16._0_4_;
-            auVar70._4_4_ = auVar16._4_4_ + auVar16._4_4_;
-            auVar70._8_4_ = auVar16._8_4_ + auVar16._8_4_;
-            auVar70._12_4_ = auVar16._12_4_ + auVar16._12_4_;
-            auVar16 = vshufps_avx(auVar70,auVar70,0xc9);
-            auVar38._0_4_ = auVar16._0_4_ * fVar85;
-            auVar38._4_4_ = auVar16._4_4_ * fVar90;
-            auVar38._8_4_ = auVar16._8_4_ * fVar95;
-            auVar38._12_4_ = auVar16._12_4_ * fVar6;
-            auVar21._4_8_ = local_138._4_8_;
-            auVar21._0_4_ = *(undefined4 *)(lVar2 + 0x8c);
-            auVar21._12_4_ = 0;
-            auVar16 = vinsertps_avx(auVar21,ZEXT416(*(uint *)(lVar2 + 0x90)),0x10);
-            local_138 = vinsertps_avx(auVar16,ZEXT416(*(uint *)(lVar2 + 0x94)),0x20);
-            auVar16 = vcmpps_avx(local_138,(undefined1  [16])g_one.v,4);
-            auVar47 = vshufps_avx(auVar70,auVar70,0xd2);
-            auVar59._0_4_ = auVar47._0_4_ * fVar88;
-            auVar59._4_4_ = auVar47._4_4_ * fVar89;
-            auVar59._8_4_ = auVar47._8_4_ * fVar4;
-            auVar59._12_4_ = auVar47._12_4_ * fVar5;
-            auVar47 = vsubps_avx(auVar59,auVar38);
-            auVar39._0_4_ =
-                 auVar83._0_4_ + auVar47._0_4_ + auVar80._0_4_ * auVar70._0_4_ + auVar99._0_4_;
-            auVar39._4_4_ =
-                 auVar83._4_4_ + auVar47._4_4_ + auVar80._4_4_ * auVar70._4_4_ + auVar99._4_4_;
-            auVar39._8_4_ =
-                 auVar83._8_4_ + auVar47._8_4_ + auVar80._8_4_ * auVar70._8_4_ + auVar99._8_4_;
-            auVar39._12_4_ =
-                 auVar83._12_4_ + auVar47._12_4_ + auVar80._12_4_ * auVar70._12_4_ + auVar99._12_4_;
-            auVar16 = vblendvps_avx(ZEXT816(0) << 0x20,auVar39,auVar16);
-            auVar47 = vshufps_avx(auVar25,auVar25,0xc9);
-            auVar80 = vshufps_avx(auVar25,auVar25,0xd2);
-            vshufps_avx(auVar25,auVar25,0xff);
-            auVar25 = vshufps_avx(auVar16,auVar16,0xd2);
-            auVar60._0_4_ = auVar25._0_4_ * auVar47._0_4_;
-            auVar60._4_4_ = auVar25._4_4_ * auVar47._4_4_;
-            auVar60._8_4_ = auVar25._8_4_ * auVar47._8_4_;
-            auVar60._12_4_ = auVar25._12_4_ * auVar47._12_4_;
-            auVar25 = vshufps_avx(auVar16,auVar16,0xc9);
-            auVar40._0_4_ = auVar25._0_4_ * auVar80._0_4_;
-            auVar40._4_4_ = auVar25._4_4_ * auVar80._4_4_;
-            auVar40._8_4_ = auVar25._8_4_ * auVar80._8_4_;
-            auVar40._12_4_ = auVar25._12_4_ * auVar80._12_4_;
-            auVar25 = vsubps_avx(auVar60,auVar40);
-            auVar71._0_4_ = auVar25._0_4_ + auVar25._0_4_;
-            auVar71._4_4_ = auVar25._4_4_ + auVar25._4_4_;
-            auVar71._8_4_ = auVar25._8_4_ + auVar25._8_4_;
-            auVar71._12_4_ = auVar25._12_4_ + auVar25._12_4_;
-            auVar25 = vshufps_avx(auVar71,auVar71,0xd2);
-            auVar61._0_4_ = auVar25._0_4_ * auVar47._0_4_;
-            auVar61._4_4_ = auVar25._4_4_ * auVar47._4_4_;
-            auVar61._8_4_ = auVar25._8_4_ * auVar47._8_4_;
-            auVar61._12_4_ = auVar25._12_4_ * auVar47._12_4_;
-            auVar25 = vshufps_avx(auVar71,auVar71,0xc9);
-            auVar41._0_4_ = auVar25._0_4_ * auVar80._0_4_;
-            auVar41._4_4_ = auVar25._4_4_ * auVar80._4_4_;
-            auVar41._8_4_ = auVar25._8_4_ * auVar80._8_4_;
-            auVar41._12_4_ = auVar25._12_4_ * auVar80._12_4_;
-            vsubps_avx(auVar61,auVar41);
+            auVar19._0_4_ = auVar24._0_4_ * -1.0;
+            auVar19._4_4_ = auVar24._4_4_ * -1.0;
+            auVar19._8_4_ = auVar24._8_4_ * -1.0;
+            auVar19._12_4_ = auVar24._12_4_ * 1.0;
+            auVar15 = vshufps_avx(auVar19,auVar19,0xd2);
+            auVar46 = vshufps_avx(auVar19,auVar19,0xc9);
+            auVar79 = vshufps_avx(auVar19,auVar19,0xff);
+            auVar82 = vshufps_avx(auVar91,auVar91,0xd2);
+            fVar87 = auVar46._0_4_;
+            auVar54._0_4_ = auVar82._0_4_ * fVar87;
+            fVar88 = auVar46._4_4_;
+            auVar54._4_4_ = auVar82._4_4_ * fVar88;
+            fVar4 = auVar46._8_4_;
+            auVar54._8_4_ = auVar82._8_4_ * fVar4;
+            fVar5 = auVar46._12_4_;
+            auVar54._12_4_ = auVar82._12_4_ * fVar5;
+            auVar46 = vshufps_avx(auVar91,auVar91,0xc9);
+            fVar84 = auVar15._0_4_;
+            auVar34._0_4_ = auVar46._0_4_ * fVar84;
+            fVar89 = auVar15._4_4_;
+            auVar34._4_4_ = auVar46._4_4_ * fVar89;
+            fVar94 = auVar15._8_4_;
+            auVar34._8_4_ = auVar46._8_4_ * fVar94;
+            fVar6 = auVar15._12_4_;
+            auVar34._12_4_ = auVar46._12_4_ * fVar6;
+            auVar15 = vsubps_avx(auVar54,auVar34);
+            auVar25._0_4_ = auVar15._0_4_ + auVar15._0_4_;
+            auVar25._4_4_ = auVar15._4_4_ + auVar15._4_4_;
+            auVar25._8_4_ = auVar15._8_4_ + auVar15._8_4_;
+            auVar25._12_4_ = auVar15._12_4_ + auVar15._12_4_;
+            auVar15 = vshufps_avx(auVar25,auVar25,0xd2);
+            auVar55._0_4_ = auVar15._0_4_ * fVar87;
+            auVar55._4_4_ = auVar15._4_4_ * fVar88;
+            auVar55._8_4_ = auVar15._8_4_ * fVar4;
+            auVar55._12_4_ = auVar15._12_4_ * fVar5;
+            auVar15 = vshufps_avx(auVar25,auVar25,0xc9);
+            auVar35._0_4_ = auVar15._0_4_ * fVar84;
+            auVar35._4_4_ = auVar15._4_4_ * fVar89;
+            auVar35._8_4_ = auVar15._8_4_ * fVar94;
+            auVar35._12_4_ = auVar15._12_4_ * fVar6;
+            auVar15 = vsubps_avx(auVar55,auVar35);
+            auVar56._0_4_ = auVar15._0_4_ + auVar79._0_4_ * auVar25._0_4_ + auVar91._0_4_;
+            auVar56._4_4_ = auVar15._4_4_ + auVar79._4_4_ * auVar25._4_4_ + auVar91._4_4_;
+            auVar56._8_4_ = auVar15._8_4_ + auVar79._8_4_ * auVar25._8_4_ + auVar91._8_4_;
+            auVar56._12_4_ = auVar15._12_4_ + auVar79._12_4_ * auVar25._12_4_ + auVar91._12_4_;
+            auVar82 = vsubps_avx(ZEXT816(0) << 0x20,auVar56);
+            auVar15 = vshufps_avx(auVar98,auVar98,0xd2);
+            auVar57._0_4_ = auVar15._0_4_ * fVar87;
+            auVar57._4_4_ = auVar15._4_4_ * fVar88;
+            auVar57._8_4_ = auVar15._8_4_ * fVar4;
+            auVar57._12_4_ = auVar15._12_4_ * fVar5;
+            auVar15 = vshufps_avx(auVar98,auVar98,0xc9);
+            auVar36._0_4_ = auVar15._0_4_ * fVar84;
+            auVar36._4_4_ = auVar15._4_4_ * fVar89;
+            auVar36._8_4_ = auVar15._8_4_ * fVar94;
+            auVar36._12_4_ = auVar15._12_4_ * fVar6;
+            auVar15 = vsubps_avx(auVar57,auVar36);
+            auVar69._0_4_ = auVar15._0_4_ + auVar15._0_4_;
+            auVar69._4_4_ = auVar15._4_4_ + auVar15._4_4_;
+            auVar69._8_4_ = auVar15._8_4_ + auVar15._8_4_;
+            auVar69._12_4_ = auVar15._12_4_ + auVar15._12_4_;
+            auVar15 = vshufps_avx(auVar69,auVar69,0xc9);
+            auVar37._0_4_ = auVar15._0_4_ * fVar84;
+            auVar37._4_4_ = auVar15._4_4_ * fVar89;
+            auVar37._8_4_ = auVar15._8_4_ * fVar94;
+            auVar37._12_4_ = auVar15._12_4_ * fVar6;
+            auVar20._4_8_ = local_138._4_8_;
+            auVar20._0_4_ = *(undefined4 *)(lVar2 + 0x8c);
+            auVar20._12_4_ = 0;
+            auVar15 = vinsertps_avx(auVar20,ZEXT416(*(uint *)(lVar2 + 0x90)),0x10);
+            local_138 = vinsertps_avx(auVar15,ZEXT416(*(uint *)(lVar2 + 0x94)),0x20);
+            auVar15 = vcmpps_avx(local_138,(undefined1  [16])g_one.v,4);
+            auVar46 = vshufps_avx(auVar69,auVar69,0xd2);
+            auVar58._0_4_ = auVar46._0_4_ * fVar87;
+            auVar58._4_4_ = auVar46._4_4_ * fVar88;
+            auVar58._8_4_ = auVar46._8_4_ * fVar4;
+            auVar58._12_4_ = auVar46._12_4_ * fVar5;
+            auVar46 = vsubps_avx(auVar58,auVar37);
+            auVar38._0_4_ =
+                 auVar82._0_4_ + auVar46._0_4_ + auVar79._0_4_ * auVar69._0_4_ + auVar98._0_4_;
+            auVar38._4_4_ =
+                 auVar82._4_4_ + auVar46._4_4_ + auVar79._4_4_ * auVar69._4_4_ + auVar98._4_4_;
+            auVar38._8_4_ =
+                 auVar82._8_4_ + auVar46._8_4_ + auVar79._8_4_ * auVar69._8_4_ + auVar98._8_4_;
+            auVar38._12_4_ =
+                 auVar82._12_4_ + auVar46._12_4_ + auVar79._12_4_ * auVar69._12_4_ + auVar98._12_4_;
+            auVar15 = vblendvps_avx(ZEXT816(0) << 0x20,auVar38,auVar15);
+            auVar46 = vshufps_avx(auVar24,auVar24,0xc9);
+            auVar79 = vshufps_avx(auVar24,auVar24,0xd2);
+            vshufps_avx(auVar24,auVar24,0xff);
+            auVar24 = vshufps_avx(auVar15,auVar15,0xd2);
+            auVar59._0_4_ = auVar24._0_4_ * auVar46._0_4_;
+            auVar59._4_4_ = auVar24._4_4_ * auVar46._4_4_;
+            auVar59._8_4_ = auVar24._8_4_ * auVar46._8_4_;
+            auVar59._12_4_ = auVar24._12_4_ * auVar46._12_4_;
+            auVar24 = vshufps_avx(auVar15,auVar15,0xc9);
+            auVar39._0_4_ = auVar24._0_4_ * auVar79._0_4_;
+            auVar39._4_4_ = auVar24._4_4_ * auVar79._4_4_;
+            auVar39._8_4_ = auVar24._8_4_ * auVar79._8_4_;
+            auVar39._12_4_ = auVar24._12_4_ * auVar79._12_4_;
+            auVar24 = vsubps_avx(auVar59,auVar39);
+            auVar70._0_4_ = auVar24._0_4_ + auVar24._0_4_;
+            auVar70._4_4_ = auVar24._4_4_ + auVar24._4_4_;
+            auVar70._8_4_ = auVar24._8_4_ + auVar24._8_4_;
+            auVar70._12_4_ = auVar24._12_4_ + auVar24._12_4_;
+            auVar24 = vshufps_avx(auVar70,auVar70,0xd2);
+            auVar60._0_4_ = auVar24._0_4_ * auVar46._0_4_;
+            auVar60._4_4_ = auVar24._4_4_ * auVar46._4_4_;
+            auVar60._8_4_ = auVar24._8_4_ * auVar46._8_4_;
+            auVar60._12_4_ = auVar24._12_4_ * auVar46._12_4_;
+            auVar24 = vshufps_avx(auVar70,auVar70,0xc9);
+            auVar40._0_4_ = auVar24._0_4_ * auVar79._0_4_;
+            auVar40._4_4_ = auVar24._4_4_ * auVar79._4_4_;
+            auVar40._8_4_ = auVar24._8_4_ * auVar79._8_4_;
+            auVar40._12_4_ = auVar24._12_4_ * auVar79._12_4_;
+            vsubps_avx(auVar60,auVar40);
           }
-          Float4QuatMultiply((float4 *)pXVar10,(float4 *)pDVar11,(float4 *)&local_198);
+          Float4QuatMultiply((float4 *)animCalcInfo,(float4 *)pDVar10,(float4 *)&local_198);
         }
         XAnimSetLocalBoneTransform
-                  (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,
-                   (uint)*(ushort *)(pfVar12 + -0x14),(float4 *)p_Var103,(float4 *)p_Var104,
-                   param_1->weightScale);
-        uVar1 = *(ushort *)(pfVar12 + -0x14);
-        pDVar11 = param_1->obj;
+                  (params->animCalcInfo,params->obj,params->destBuffer,
+                   (uint)*(ushort *)(pfVar11 + -0x14),(float4 *)outModelQuat,
+                   (float4 *)outModelTranslation,params->weightScale);
+        uVar1 = *(ushort *)(pfVar11 + -0x14);
+        pDVar10 = params->obj;
         if (uVar1 - 0xfe < 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client.h",0x116,
                              ASSERT_TYPE_ASSERT,"(boneIndex != 255 && boneIndex != 254)","%s");
         }
-        uVar13 = uVar1 & 0x7fff;
-        uVar8 = DObjTotalNumBones(pDVar11);
-        if (uVar8 <= uVar13) {
-          DObjTotalNumBones(pDVar11);
+        uVar12 = uVar1 & 0x7fff;
+        uVar8 = DObjTotalNumBones(pDVar10);
+        if (uVar8 <= uVar12) {
+          DObjTotalNumBones(pDVar10);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client.h",0x117,
                              ASSERT_TYPE_ASSERT,
@@ -8807,39 +8830,39 @@ XAnimBonePhysics_SetDynamicBoneTransforms
                              "boneIndex & CLIENT_BONEINDEX_MASK doesn\'t index DObjTotalNumBones( obj )\n\t%i not in [0, %i)"
                             );
         }
-        if (((short)uVar1 < 0) && (iVar9 = DObjNumBones(pDVar11), (int)uVar13 < iVar9)) {
+        if (((short)uVar1 < 0) && (iVar9 = DObjNumBones(pDVar10), (int)uVar12 < iVar9)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client.h",0x118,
                              ASSERT_TYPE_ASSERT,
                              "(!(boneIndex & (1 << 15)) || ((boneIndex & ((1 << 15) - 1)) >= DObjNumBones( obj )))"
                              ,"%s");
         }
-        pDVar3 = param_1->destBuffer->rotTransArray;
-        if ((((((uint)pDVar3[uVar13].quat.v[0] & 0x7f800000) == 0x7f800000) ||
-             (((uint)pDVar3[uVar13].quat.v[1] & 0x7f800000) == 0x7f800000)) ||
-            (((uint)pDVar3[uVar13].quat.v[2] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)pDVar3[uVar13].quat.v[3] & 0x7f800000) == 0x7f800000)) {
+        pDVar3 = params->destBuffer->rotTransArray;
+        if ((((((uint)pDVar3[uVar12].quat.v[0] & 0x7f800000) == 0x7f800000) ||
+             (((uint)pDVar3[uVar12].quat.v[1] & 0x7f800000) == 0x7f800000)) ||
+            (((uint)pDVar3[uVar12].quat.v[2] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)pDVar3[uVar12].quat.v[3] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0xa12,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((params->destBuffer->rotTransArray[physSkelBoneIndex].quat)[0]) && IS_FINITE((params->destBuffer->rotTransArray[physSkelBoneIndex].quat)[1]) && IS_FINITE((params->destBuffer->rotTransArray[physSkelBoneIndex].quat)[2]) && IS_FINITE((params->destBuffer->rotTransArray[physSkelBoneIndex].quat)[3]))"
                              ,"%s");
         }
-        pDVar3 = param_1->destBuffer->rotTransArray;
-        if (((((uint)pDVar3[uVar13].trans.v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)pDVar3[uVar13].trans.v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)pDVar3[uVar13].trans.v[2] & 0x7f800000) == 0x7f800000)) {
+        pDVar3 = params->destBuffer->rotTransArray;
+        if (((((uint)pDVar3[uVar12].trans.v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)pDVar3[uVar12].trans.v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)pDVar3[uVar12].trans.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0xa13,ASSERT_TYPE_ASSERT,
                              "(IS_FINITE((params->destBuffer->rotTransArray[physSkelBoneIndex].trans)[0]) && IS_FINITE((params->destBuffer->rotTransArray[physSkelBoneIndex].trans)[1]) && IS_FINITE((params->destBuffer->rotTransArray[physSkelBoneIndex].trans)[2]))"
                              ,"%s");
         }
-        auVar79 = ZEXT1664(local_188);
+        auVar78 = ZEXT1664(local_188);
       }
-      uVar14 = uVar14 + 1;
-      pfVar12 = pfVar12 + 0x42;
-    } while (uVar14 < param_3);
+      uVar13 = uVar13 + 1;
+      pfVar11 = pfVar11 + 0x42;
+    } while (uVar13 < numPhysicsBones);
   }
   return;
 }
@@ -8860,7 +8883,7 @@ XAnimBonePhysics_SetDynamicBoneTransforms
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones *param_1)
+void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones *procBones)
 
 {
   float fVar1;
@@ -8894,32 +8917,32 @@ void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones
   
   local_120 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xa27,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  fVar18 = (param_1->physicsState).deltaTime;
+  fVar18 = (procBones->physicsState).deltaTime;
   fVar10 = 0.0;
   if (fVar18 != 0.0) {
     fVar18 = 1.0 / fVar18;
-    DObjPhysicsState_GetRootTrans(&param_1->physicsState,&local_140);
-    DObjPhysicsState_GetPrevRootTrans(&param_1->physicsState,&local_130);
+    DObjPhysicsState_GetRootTrans(&procBones->physicsState,&local_140);
+    DObjPhysicsState_GetPrevRootTrans(&procBones->physicsState,&local_130);
     local_118.v[0] = (local_140.v[0] - local_130.v[0]) * fVar18;
     local_118.v[1] = (local_140.v[1] - local_130.v[1]) * fVar18;
     local_118.v[2] = (local_140.v[2] - local_130.v[2]) * fVar18;
-    fVar13 = (param_1->physicsState).prevRootQuat.v[0];
+    fVar13 = (procBones->physicsState).prevRootQuat.v[0];
     uVar9 = 0x80000000;
     local_e8.v[0] = -fVar13;
-    fVar7 = (param_1->physicsState).prevRootQuat.v[1];
+    fVar7 = (procBones->physicsState).prevRootQuat.v[1];
     local_e8.v[1] = -fVar7;
-    fVar19 = (param_1->physicsState).prevRootQuat.v[2];
+    fVar19 = (procBones->physicsState).prevRootQuat.v[2];
     local_e8.v[2] = -fVar19;
-    local_e8.v[3] = (param_1->physicsState).prevRootQuat.v[3];
-    fVar8 = (param_1->physicsState).rootQuat.v[0];
-    fVar11 = (param_1->physicsState).rootQuat.v[1];
-    fVar14 = (param_1->physicsState).rootQuat.v[2];
-    fVar16 = (param_1->physicsState).rootQuat.v[3];
+    local_e8.v[3] = (procBones->physicsState).prevRootQuat.v[3];
+    fVar8 = (procBones->physicsState).rootQuat.v[0];
+    fVar11 = (procBones->physicsState).rootQuat.v[1];
+    fVar14 = (procBones->physicsState).rootQuat.v[2];
+    fVar16 = (procBones->physicsState).rootQuat.v[3];
     if (fVar7 * fVar11 + fVar13 * fVar8 + fVar19 * fVar14 + local_e8.v[3] * fVar16 < fVar10) {
       fVar8 = -fVar8;
       fVar11 = -fVar11;
@@ -8932,29 +8955,29 @@ void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones
     local_f8.v[2] = fVar1 * (fVar14 - fVar19);
     local_f8.v[3] = fVar1 * (fVar16 - local_e8.v[3]);
     QuatMultiply(&local_f8,&local_e8,&local_108);
-    fVar13 = (local_118.v[0] - (param_1->physicsState).prevVelocity.v[0]) * fVar18;
-    fVar7 = (local_118.v[1] - (param_1->physicsState).prevVelocity.v[1]) * fVar18;
-    fVar19 = (local_118.v[2] - (param_1->physicsState).prevVelocity.v[2]) * fVar18;
+    fVar13 = (local_118.v[0] - (procBones->physicsState).prevVelocity.v[0]) * fVar18;
+    fVar7 = (local_118.v[1] - (procBones->physicsState).prevVelocity.v[1]) * fVar18;
+    fVar19 = (local_118.v[2] - (procBones->physicsState).prevVelocity.v[2]) * fVar18;
     local_e8.v[0] =
-         ((float)((uint)local_108.v[0] ^ uVar9) - (param_1->physicsState).prevAngularVelocity.v[0])
-         * fVar18;
+         ((float)((uint)local_108.v[0] ^ uVar9) - (procBones->physicsState).prevAngularVelocity.v[0]
+         ) * fVar18;
     local_e8.v[1] =
-         ((float)((uint)local_108.v[1] ^ uVar9) - (param_1->physicsState).prevAngularVelocity.v[1])
-         * fVar18;
+         ((float)((uint)local_108.v[1] ^ uVar9) - (procBones->physicsState).prevAngularVelocity.v[1]
+         ) * fVar18;
     local_e8.v[2] =
-         ((float)((uint)local_108.v[2] ^ uVar9) - (param_1->physicsState).prevAngularVelocity.v[2])
-         * fVar18;
-    (param_1->physicsState).prevVelocity.v[0] = local_118.v[0];
-    (param_1->physicsState).prevVelocity.v[1] = local_118.v[1];
-    (param_1->physicsState).prevVelocity.v[2] = local_118.v[2];
-    (param_1->physicsState).prevAngularVelocity.v[0] = (float)((uint)local_108.v[0] ^ uVar9);
-    (param_1->physicsState).prevAngularVelocity.v[1] = (float)((uint)local_108.v[1] ^ uVar9);
-    (param_1->physicsState).prevAngularVelocity.v[2] = (float)((uint)local_108.v[2] ^ uVar9);
-    (param_1->physicsState).prevRootQuat.v[0] = (param_1->physicsState).rootQuat.v[0];
-    (param_1->physicsState).prevRootQuat.v[1] = (param_1->physicsState).rootQuat.v[1];
-    (param_1->physicsState).prevRootQuat.v[2] = (param_1->physicsState).rootQuat.v[2];
-    (param_1->physicsState).prevRootQuat.v[3] = (param_1->physicsState).rootQuat.v[3];
-    DObjPhysicsState_SetPrevRootTrans(&param_1->physicsState,&local_140);
+         ((float)((uint)local_108.v[2] ^ uVar9) - (procBones->physicsState).prevAngularVelocity.v[2]
+         ) * fVar18;
+    (procBones->physicsState).prevVelocity.v[0] = local_118.v[0];
+    (procBones->physicsState).prevVelocity.v[1] = local_118.v[1];
+    (procBones->physicsState).prevVelocity.v[2] = local_118.v[2];
+    (procBones->physicsState).prevAngularVelocity.v[0] = (float)((uint)local_108.v[0] ^ uVar9);
+    (procBones->physicsState).prevAngularVelocity.v[1] = (float)((uint)local_108.v[1] ^ uVar9);
+    (procBones->physicsState).prevAngularVelocity.v[2] = (float)((uint)local_108.v[2] ^ uVar9);
+    (procBones->physicsState).prevRootQuat.v[0] = (procBones->physicsState).rootQuat.v[0];
+    (procBones->physicsState).prevRootQuat.v[1] = (procBones->physicsState).rootQuat.v[1];
+    (procBones->physicsState).prevRootQuat.v[2] = (procBones->physicsState).rootQuat.v[2];
+    (procBones->physicsState).prevRootQuat.v[3] = (procBones->physicsState).rootQuat.v[3];
+    DObjPhysicsState_SetPrevRootTrans(&procBones->physicsState,&local_140);
     pdVar3 = DCONST_DVARFLT_xanim_physicsExtAngularAccelCap;
     if (DCONST_DVARFLT_xanim_physicsExtAngularAccelCap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -9052,12 +9075,12 @@ void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsAccelSmoothing);
     fVar7 = (pdVar3->current).value;
-    fVar19 = (param_1->physicsState).inheritedAcceleration.v[0];
-    (param_1->physicsState).inheritedAcceleration.v[0] = (fVar13 - fVar19) * fVar7 + fVar19;
-    fVar13 = (param_1->physicsState).inheritedAcceleration.v[1];
-    (param_1->physicsState).inheritedAcceleration.v[1] = (fVar18 - fVar13) * fVar7 + fVar13;
-    fVar18 = (param_1->physicsState).inheritedAcceleration.v[2];
-    (param_1->physicsState).inheritedAcceleration.v[2] = (fVar10 - fVar18) * fVar7 + fVar18;
+    fVar19 = (procBones->physicsState).inheritedAcceleration.v[0];
+    (procBones->physicsState).inheritedAcceleration.v[0] = (fVar13 - fVar19) * fVar7 + fVar19;
+    fVar13 = (procBones->physicsState).inheritedAcceleration.v[1];
+    (procBones->physicsState).inheritedAcceleration.v[1] = (fVar18 - fVar13) * fVar7 + fVar13;
+    fVar18 = (procBones->physicsState).inheritedAcceleration.v[2];
+    (procBones->physicsState).inheritedAcceleration.v[2] = (fVar10 - fVar18) * fVar7 + fVar18;
     pdVar3 = DCONST_DVARFLT_xanim_physicsAccelSmoothing;
     if (DCONST_DVARFLT_xanim_physicsAccelSmoothing == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -9066,14 +9089,14 @@ void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsAccelSmoothing);
     fVar18 = (pdVar3->current).value;
-    fVar10 = (param_1->physicsState).inheritedAngularAcceleration.v[0];
-    (param_1->physicsState).inheritedAngularAcceleration.v[0] =
+    fVar10 = (procBones->physicsState).inheritedAngularAcceleration.v[0];
+    (procBones->physicsState).inheritedAngularAcceleration.v[0] =
          (local_e8.v[0] - fVar10) * fVar18 + fVar10;
-    fVar10 = (param_1->physicsState).inheritedAngularAcceleration.v[1];
-    (param_1->physicsState).inheritedAngularAcceleration.v[1] =
+    fVar10 = (procBones->physicsState).inheritedAngularAcceleration.v[1];
+    (procBones->physicsState).inheritedAngularAcceleration.v[1] =
          (local_e8.v[1] - fVar10) * fVar18 + fVar10;
-    fVar10 = (param_1->physicsState).inheritedAngularAcceleration.v[2];
-    (param_1->physicsState).inheritedAngularAcceleration.v[2] =
+    fVar10 = (procBones->physicsState).inheritedAngularAcceleration.v[2];
+    (procBones->physicsState).inheritedAngularAcceleration.v[2] =
          (local_e8.v[2] - fVar10) * fVar18 + fVar10;
     fVar18 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_xanim_physicsExtVelocityCap,"xanim_physicsExtVelocityCap");
@@ -9081,27 +9104,27 @@ void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones
     fVar10 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_xanim_physicsExtVelocitySmoothing,
                         "xanim_physicsExtVelocitySmoothing");
-    fVar18 = (param_1->physicsState).inheritedVelocity.v[0];
-    (param_1->physicsState).inheritedVelocity.v[0] = (local_118.v[0] - fVar18) * fVar10 + fVar18;
-    fVar18 = (param_1->physicsState).inheritedVelocity.v[1];
-    (param_1->physicsState).inheritedVelocity.v[1] = (local_118.v[1] - fVar18) * fVar10 + fVar18;
-    fVar18 = (param_1->physicsState).inheritedVelocity.v[2];
-    (param_1->physicsState).inheritedVelocity.v[2] = (local_118.v[2] - fVar18) * fVar10 + fVar18;
+    fVar18 = (procBones->physicsState).inheritedVelocity.v[0];
+    (procBones->physicsState).inheritedVelocity.v[0] = (local_118.v[0] - fVar18) * fVar10 + fVar18;
+    fVar18 = (procBones->physicsState).inheritedVelocity.v[1];
+    (procBones->physicsState).inheritedVelocity.v[1] = (local_118.v[1] - fVar18) * fVar10 + fVar18;
+    fVar18 = (procBones->physicsState).inheritedVelocity.v[2];
+    (procBones->physicsState).inheritedVelocity.v[2] = (local_118.v[2] - fVar18) * fVar10 + fVar18;
     fVar7 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_xanim_physicsIdleAngularVelocityThreshold,
                        "xanim_physicsIdleAngularVelocityThreshold");
-    fVar18 = (param_1->physicsState).prevAngularVelocity.v[1];
-    fVar10 = (param_1->physicsState).prevAngularVelocity.v[0];
-    fVar13 = (param_1->physicsState).prevAngularVelocity.v[2];
+    fVar18 = (procBones->physicsState).prevAngularVelocity.v[1];
+    fVar10 = (procBones->physicsState).prevAngularVelocity.v[0];
+    fVar13 = (procBones->physicsState).prevAngularVelocity.v[2];
     if (fVar7 * fVar7 < fVar10 * fVar10 + fVar18 * fVar18 + fVar13 * fVar13) {
-      (param_1->physicsState).idleVelocityWeight = 0.0;
+      (procBones->physicsState).idleVelocityWeight = 0.0;
     }
     else {
       fVar18 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_xanim_physicsIdleVelocitySmoothing,
                           "xanim_physicsIdleVelocitySmoothing");
-      (param_1->physicsState).idleVelocityWeight =
-           (1.0 - fVar18) * (param_1->physicsState).idleVelocityWeight + fVar18;
+      (procBones->physicsState).idleVelocityWeight =
+           (1.0 - fVar18) * (procBones->physicsState).idleVelocityWeight + fVar18;
     }
   }
   pvVar6 = &local_130;
@@ -9140,134 +9163,133 @@ void __cdecl XAnimBonePhysics_CalculateInheritedAcceleration(DObjProceduralBones
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimBonePhysics_GenerateAudioEvents(XAnimBonePhysicsUpdateContext *param_1,int param_2)
+XAnimBonePhysics_GenerateAudioEvents(XAnimBonePhysicsUpdateContext *context,int numContacts)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
-  byte bVar3;
-  uint uVar4;
+  vec3_t *point;
+  float fVar1;
+  byte bVar2;
+  uint val;
+  XAnimCollisionContact *pXVar3;
+  XAnimPhysicsBone *pXVar4;
   XAnimCollisionContact *pXVar5;
-  XAnimPhysicsBone *pXVar6;
-  XAnimCollisionContact *pXVar7;
-  XAnimDynamicBoneProperties *pXVar8;
-  dvar_t *pdVar9;
-  dvar_t *pdVar10;
-  uchar uVar11;
-  ulonglong uVar12;
-  SndAliasLookup *pSVar13;
-  longlong lVar14;
-  longlong lVar15;
-  float fVar16;
-  float fVar17;
-  uint uVar18;
+  XAnimDynamicBoneProperties *pXVar6;
+  dvar_t *pdVar7;
+  dvar_t *pdVar8;
+  uchar uVar9;
+  ulonglong uVar10;
+  SndAliasLookup *sound;
+  longlong lVar11;
+  longlong lVar12;
+  float fVar13;
+  float fVar14;
+  uint uVar15;
   undefined1 auStackY_f8 [32];
   vec3_t local_a0;
   vec3_t local_90;
   ulonglong local_80;
   
-  pdVar10 = DCONST_DVARFLT_xanim_physicsAudioMinHitDistance;
+  pdVar8 = DCONST_DVARFLT_xanim_physicsAudioMinHitDistance;
   local_80 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar12 = (ulonglong)(uint)param_2;
+  uVar10 = (ulonglong)(uint)numContacts;
   if (DCONST_DVARFLT_xanim_physicsAudioMinHitDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsAudioMinHitDistance);
-  pdVar9 = DCONST_DVARINT_xanim_physicsAudioEventWaitTime;
-  fVar17 = (pdVar10->current).value;
+  pdVar7 = DCONST_DVARINT_xanim_physicsAudioEventWaitTime;
+  fVar14 = (pdVar8->current).value;
   if (DCONST_DVARINT_xanim_physicsAudioEventWaitTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_physicsAudioEventWaitTime);
-  uVar4 = (pdVar9->current).integer;
-  if (param_1 == (XAnimBonePhysicsUpdateContext *)0x0) {
+  val = (pdVar7->current).integer;
+  if (context == (XAnimBonePhysicsUpdateContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xa90,ASSERT_TYPE_ASSERT,"(context != 0)","%s");
   }
-  if (0 < param_2) {
-    uVar18 = 0x7fffffff;
-    lVar14 = 0;
-    lVar15 = lVar14;
+  if (0 < numContacts) {
+    uVar15 = 0x7fffffff;
+    lVar11 = 0;
+    lVar12 = lVar11;
     do {
-      pXVar5 = param_1->contacts;
-      bVar3 = (&pXVar5->bodyIndex)[lVar14];
-      pXVar6 = param_1->procBones->physicsBones;
-      if ((pXVar6[bVar3].flags & 0x10) != 0) {
-        if (pXVar6[bVar3].state.audioEventTimer == '\0') {
-          pvVar1 = (vec3_t *)((longlong)&pXVar5->pointA + lVar14);
-          if (&pXVar6[bVar3].state.angularVelocity == &local_a0) {
+      pXVar3 = context->contacts;
+      bVar2 = (&pXVar3->bodyIndex)[lVar11];
+      pXVar4 = context->procBones->physicsBones;
+      if ((pXVar4[bVar2].flags & 0x10) != 0) {
+        if (pXVar4[bVar2].state.audioEventTimer == '\0') {
+          point = (vec3_t *)((longlong)&pXVar3->pointA + lVar11);
+          if (&pXVar4[bVar2].state.angularVelocity == &local_a0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
                                ASSERT_TYPE_ASSERT,"( &v0 != &cross )","%s");
           }
-          if (pvVar1 == &local_a0) {
+          if (point == &local_a0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x684,
                                ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
           }
-          pXVar7 = param_1->contacts;
-          fVar16 = pXVar6[bVar3].state.angularVelocity.v[1];
-          fVar2 = pXVar6[bVar3].state.angularVelocity.v[2];
-          fVar16 = ((fVar2 * pvVar1->v[0] - pvVar1->v[2] * pXVar6[bVar3].state.angularVelocity.v[0])
-                   + pXVar6[bVar3].state.velocity.v[1]) *
-                   *(float *)((longlong)&pXVar7->normal + lVar14 + 4) +
-                   ((fVar16 * pvVar1->v[2] - fVar2 * pvVar1->v[1]) +
-                   pXVar6[bVar3].state.velocity.v[0]) *
-                   *(float *)((longlong)&pXVar7->normal + lVar14) +
-                   ((pvVar1->v[1] * pXVar6[bVar3].state.angularVelocity.v[0] - fVar16 * pvVar1->v[0]
-                    ) + pXVar6[bVar3].state.velocity.v[2]) *
-                   *(float *)((longlong)&pXVar7->normal + lVar14 + 8);
+          pXVar5 = context->contacts;
+          fVar13 = pXVar4[bVar2].state.angularVelocity.v[1];
+          fVar1 = pXVar4[bVar2].state.angularVelocity.v[2];
+          fVar13 = ((fVar1 * point->v[0] - point->v[2] * pXVar4[bVar2].state.angularVelocity.v[0]) +
+                   pXVar4[bVar2].state.velocity.v[1]) *
+                   *(float *)((longlong)&pXVar5->normal + lVar11 + 4) +
+                   ((fVar13 * point->v[2] - fVar1 * point->v[1]) + pXVar4[bVar2].state.velocity.v[0]
+                   ) * *(float *)((longlong)&pXVar5->normal + lVar11) +
+                   ((point->v[1] * pXVar4[bVar2].state.angularVelocity.v[0] - fVar13 * point->v[0])
+                   + pXVar4[bVar2].state.velocity.v[2]) *
+                   *(float *)((longlong)&pXVar5->normal + lVar11 + 8);
           QuatTrans_TransformPoint
-                    (&pXVar6[bVar3].state.rotationQuat,&pXVar6[bVar3].state.position,pvVar1,
-                     &local_90);
-          if (fVar17 <= (float)((uint)((local_90.v[1] -
-                                       *(float *)((longlong)&pXVar5->pointB + lVar14 + 4)) *
-                                       *(float *)((longlong)&pXVar5->normal + lVar14 + 4) +
+                    (&pXVar4[bVar2].state.rotationQuat,&pXVar4[bVar2].state.position,point,&local_90
+                    );
+          if (fVar14 <= (float)((uint)((local_90.v[1] -
+                                       *(float *)((longlong)&pXVar3->pointB + lVar11 + 4)) *
+                                       *(float *)((longlong)&pXVar3->normal + lVar11 + 4) +
                                        (local_90.v[0] -
-                                       *(float *)((longlong)&pXVar5->pointB + lVar14)) *
-                                       *(float *)((longlong)&pXVar5->normal + lVar14) +
+                                       *(float *)((longlong)&pXVar3->pointB + lVar11)) *
+                                       *(float *)((longlong)&pXVar3->normal + lVar11) +
                                       (local_90.v[2] -
-                                      *(float *)((longlong)&pXVar5->pointB + lVar14 + 8)) *
-                                      *(float *)((longlong)&pXVar5->normal + lVar14 + 8)) & uVar18))
+                                      *(float *)((longlong)&pXVar3->pointB + lVar11 + 8)) *
+                                      *(float *)((longlong)&pXVar3->normal + lVar11 + 8)) & uVar15))
           {
-            pXVar8 = pXVar6[bVar3].properties;
-            if ((fVar16 <= pXVar8->heavyHitThreshold) ||
-               ((pXVar8->heavyHitSound).name == (char *)0x0)) {
-              if ((fVar16 <= pXVar8->lightHitThreshold) ||
-                 ((pXVar8->lightHitSound).name == (char *)0x0)) goto LAB_141928702;
-              uVar11 = truncate_cast<unsigned_char,int>(uVar4);
-              pSVar13 = &(pXVar6[bVar3].properties)->lightHitSound;
+            pXVar6 = pXVar4[bVar2].properties;
+            if ((fVar13 <= pXVar6->heavyHitThreshold) ||
+               ((pXVar6->heavyHitSound).name == (char *)0x0)) {
+              if ((fVar13 <= pXVar6->lightHitThreshold) ||
+                 ((pXVar6->lightHitSound).name == (char *)0x0)) goto LAB_141928702;
+              uVar9 = truncate_cast<unsigned_char,int>(val);
+              sound = &(pXVar4[bVar2].properties)->lightHitSound;
             }
             else {
-              uVar11 = truncate_cast<unsigned_char,int>(uVar4);
-              pSVar13 = &(pXVar6[bVar3].properties)->heavyHitSound;
+              uVar9 = truncate_cast<unsigned_char,int>(val);
+              sound = &(pXVar4[bVar2].properties)->heavyHitSound;
             }
-            pXVar6[bVar3].state.audioEventTimer = uVar11;
+            pXVar4[bVar2].state.audioEventTimer = uVar9;
             XAnimBonePhysics_AddAudioEvent
-                      (param_1->procBones,(uint)bVar3,
-                       (vec3_t *)((longlong)&param_1->contacts->pointB + lVar15),pSVar13,fVar16);
+                      (context->procBones,(uint)bVar2,
+                       (vec3_t *)((longlong)&context->contacts->pointB + lVar12),sound,fVar13);
           }
         }
         else {
-          if (((int)uVar4 < 0) || (0xff < uVar4)) {
+          if (((int)val < 0) || (0xff < val)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          pXVar6[bVar3].state.audioEventTimer = (uchar)uVar4;
+          pXVar4[bVar2].state.audioEventTimer = (uchar)val;
         }
       }
 LAB_141928702:
-      lVar15 = lVar15 + 0x28;
-      lVar14 = lVar14 + 0x28;
-      uVar12 = uVar12 - 1;
-    } while (uVar12 != 0);
+      lVar12 = lVar12 + 0x28;
+      lVar11 = lVar11 + 0x28;
+      uVar10 = uVar10 - 1;
+    } while (uVar10 != 0);
   }
   return;
 }
@@ -9295,8 +9317,8 @@ LAB_141928702:
 
 void __cdecl
 XAnimBonePhysics_CalculateCustomPinConstraintPoints
-          (XAnimProcNodeCalcParams *param_1,DObjProceduralBones *param_2,vec4_t *param_3,
-          vec3_t *param_4,vec3_t *param_5)
+          (XAnimProcNodeCalcParams *params,DObjProceduralBones *procBones,vec4_t *invRootQuat,
+          vec3_t *invRootTrans,vec3_t *outPinConstraintPoints)
 
 {
   byte bVar1;
@@ -9317,12 +9339,12 @@ XAnimBonePhysics_CalculateCustomPinConstraintPoints
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  if ((param_2->numCustomPinConstraints != 0) && (param_2->numModels != 0)) {
+  if ((procBones->numCustomPinConstraints != 0) && (procBones->numModels != 0)) {
     lVar9 = 0;
-    uVar5 = (ulonglong)param_2->numModels;
+    uVar5 = (ulonglong)procBones->numModels;
     do {
       uVar8 = 0;
-      pDVar3 = param_2->modelInfo;
+      pDVar3 = procBones->modelInfo;
       bVar1 = (&pDVar3->numPinConstraints)[lVar9];
       if (bVar1 != 0) {
         if (*(longlong *)((longlong)&pDVar3->dynamicBonesAsset + lVar9) == 0) {
@@ -9343,14 +9365,14 @@ XAnimBonePhysics_CalculateCustomPinConstraintPoints
                                  "%s >= %s\n\t%i, %i");
             }
             if (piVar6[-2] < 0) {
-              uVar2 = param_2->pinConstraintBoneIndices
+              uVar2 = procBones->pinConstraintBoneIndices
                       [(int)((uint)(&pDVar3->firstBoneIndex)[lVar9] + *piVar6)];
               if ((ushort)(uVar2 - 0xfe) < 2) {
-                *(undefined8 *)(param_5 + uVar7) = 0;
-                *(undefined4 *)((longlong)param_5 + uVar7 * 0xc + 8) = 0;
+                *(undefined8 *)(outPinConstraintPoints + uVar7) = 0;
+                *(undefined4 *)((longlong)outPinConstraintPoints + uVar7 * 0xc + 8) = 0;
               }
               else {
-                bVar4 = DObjIsValidBoneIndex(param_1->obj,(uint)uVar2);
+                bVar4 = DObjIsValidBoneIndex(params->obj,(uint)uVar2);
                 if (!bVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
@@ -9359,18 +9381,20 @@ XAnimBonePhysics_CalculateCustomPinConstraintPoints
                                      "( boneIndex ) = %i");
                 }
                 XAnimGetLocalBoneTransform
-                          (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)uVar2,
+                          (params->animCalcInfo,params->obj,params->destBuffer,(uint)uVar2,
                            (float4 *)&local_78,(float4 *)&local_68);
                 local_b0.v[0] = (float)local_68.m128_f32[0];
                 local_b0.v[1] = (float)vextractps_avx((undefined1  [16])local_68,1);
                 local_b0.v[2] = (float)vextractps_avx((undefined1  [16])local_68,2);
                 local_90._0_8_ = local_78.m128_u64[0];
                 local_90._8_8_ = local_78.m128_u64[1];
-                QuatTrans_MultiplyEquals(&local_90,&local_b0,param_3,param_4);
+                QuatTrans_MultiplyEquals(&local_90,&local_b0,invRootQuat,invRootTrans);
                 QuatTransform(&local_90,(vec3_t *)(piVar6 + 1),&local_a0);
-                param_5[uVar7].v[0] = local_a0.v[0] + local_b0.v[0];
-                *(float *)((longlong)param_5 + uVar7 * 0xc + 4) = local_a0.v[1] + local_b0.v[1];
-                *(float *)((longlong)param_5 + uVar7 * 0xc + 8) = local_a0.v[2] + local_b0.v[2];
+                outPinConstraintPoints[uVar7].v[0] = local_a0.v[0] + local_b0.v[0];
+                *(float *)((longlong)outPinConstraintPoints + uVar7 * 0xc + 4) =
+                     local_a0.v[1] + local_b0.v[1];
+                *(float *)((longlong)outPinConstraintPoints + uVar7 * 0xc + 8) =
+                     local_a0.v[2] + local_b0.v[2];
               }
             }
             uVar8 = uVar8 + 1;
@@ -9407,36 +9431,36 @@ XAnimBonePhysics_CalculateCustomPinConstraintPoints
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimBonePhysics_Simulate(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCalcParams *param_2)
+XAnimBonePhysics_Simulate(XAnimBonePhysicsUpdateContext *context,XAnimProcNodeCalcParams *params)
 
 {
-  uint uVar1;
-  DObjProceduralBones *pDVar2;
-  XAnimCollisionContact *pXVar3;
-  XAnimPhysicsBone *pXVar4;
-  dvar_t *pdVar5;
-  uint uVar6;
-  XAnimCollisionContact *pXVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
+  uint numPhysicsBones;
+  DObjProceduralBones *procBones;
+  XAnimCollisionContact *pXVar1;
+  XAnimPhysicsBone *physicsBones;
+  dvar_t *pdVar2;
+  uint numContacts;
+  XAnimCollisionContact *contact;
+  ulonglong uVar3;
+  ulonglong uVar4;
   
-  if (param_1 == (XAnimBonePhysicsUpdateContext *)0x0) {
+  if (context == (XAnimBonePhysicsUpdateContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb0a,ASSERT_TYPE_ASSERT,"(context != 0)","%s");
   }
-  if (param_1->dobj == (DObj *)0x0) {
+  if (context->dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb0b,ASSERT_TYPE_ASSERT,"(context->dobj != 0)","%s");
   }
-  if (param_1->procBones == (DObjProceduralBones *)0x0) {
+  if (context->procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb0c,ASSERT_TYPE_ASSERT,"(context->procBones != 0)","%s");
   }
-  pDVar2 = param_1->procBones;
-  if (pDVar2->numPhysicsBones <= param_1->firstPhysicsBoneIndex) {
+  procBones = context->procBones;
+  if (procBones->numPhysicsBones <= context->firstPhysicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb11,ASSERT_TYPE_ASSERT,
@@ -9445,7 +9469,7 @@ XAnimBonePhysics_Simulate(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCa
                        "context->firstPhysicsBoneIndex doesn\'t index procBones->numPhysicsBones\n\t%i not in [0, %i)"
                       );
   }
-  if (pDVar2->numPhysicsBones < param_1->endPhysicsBoneIndex) {
+  if (procBones->numPhysicsBones < context->endPhysicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb12,ASSERT_TYPE_ASSERT,
@@ -9454,62 +9478,65 @@ XAnimBonePhysics_Simulate(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCa
                       );
   }
   XAnimBonePhysics_Integrate
-            (param_2,pDVar2,param_1->firstPhysicsBoneIndex,param_1->endPhysicsBoneIndex,
-             param_1->timeStep);
-  uVar6 = 0;
+            (params,procBones,context->firstPhysicsBoneIndex,context->endPhysicsBoneIndex,
+             context->timeStep);
+  numContacts = 0;
   XAnimBonePhysics_SolvePositionConstraints
-            (pDVar2,param_1->firstPhysicsBoneIndex,param_1->endPhysicsBoneIndex,1,
-             param_1->pinConstraintPoints,param_1->contacts,0);
-  pdVar5 = DCONST_DVARBOOL_xanim_physicsEnableCollisions;
+            (procBones,context->firstPhysicsBoneIndex,context->endPhysicsBoneIndex,1,
+             context->pinConstraintPoints,context->contacts,0);
+  pdVar2 = DCONST_DVARBOOL_xanim_physicsEnableCollisions;
   if (DCONST_DVARBOOL_xanim_physicsEnableCollisions == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsEnableCollisions);
-  if ((pdVar5->current).enabled != false) {
-    uVar6 = XAnimBonePhysics_FindCollisions
-                      (pDVar2,param_1->firstPhysicsBoneIndex,param_1->endPhysicsBoneIndex,
-                       param_1->collidableBoneCollisionShapes,param_1->collidableBoneTransforms,
-                       param_1->contacts,param_1->maxContacts);
-    XAnimBonePhysics_GenerateAudioEvents(param_1,uVar6);
+  if ((pdVar2->current).enabled != false) {
+    numContacts = XAnimBonePhysics_FindCollisions
+                            (procBones,context->firstPhysicsBoneIndex,context->endPhysicsBoneIndex,
+                             context->collidableBoneCollisionShapes,
+                             context->collidableBoneTransforms,context->contacts,
+                             context->maxContacts);
+    XAnimBonePhysics_GenerateAudioEvents(context,numContacts);
   }
   XAnimBonePhysics_SolvePositionConstraints
-            (pDVar2,param_1->firstPhysicsBoneIndex,param_1->endPhysicsBoneIndex,
-             param_1->maxPositionSolverIterations,param_1->pinConstraintPoints,param_1->contacts,
-             uVar6);
+            (procBones,context->firstPhysicsBoneIndex,context->endPhysicsBoneIndex,
+             context->maxPositionSolverIterations,context->pinConstraintPoints,context->contacts,
+             numContacts);
   XAnimBonePhysics_UpdateVelocities
-            (pDVar2,param_1->firstPhysicsBoneIndex,param_1->endPhysicsBoneIndex,param_1->timeStep);
-  pdVar5 = DCONST_DVARINT_xanim_physicsMaxVelocitySolverIterations;
-  pXVar3 = param_1->contacts;
-  uVar1 = pDVar2->numPhysicsBones;
-  pXVar4 = pDVar2->physicsBones;
+            (procBones,context->firstPhysicsBoneIndex,context->endPhysicsBoneIndex,context->timeStep
+            );
+  pdVar2 = DCONST_DVARINT_xanim_physicsMaxVelocitySolverIterations;
+  pXVar1 = context->contacts;
+  numPhysicsBones = procBones->numPhysicsBones;
+  physicsBones = procBones->physicsBones;
   if (DCONST_DVARINT_xanim_physicsMaxVelocitySolverIterations == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_physicsMaxVelocitySolverIterations);
-  uVar9 = (ulonglong)(uint)(pdVar5->current).integer;
-  if (pXVar4 == (XAnimPhysicsBone *)0x0) {
+  uVar4 = (ulonglong)(uint)(pdVar2->current).integer;
+  if (physicsBones == (XAnimPhysicsBone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0x96e,ASSERT_TYPE_ASSERT,"(physicsBones != 0)","%s");
   }
-  if (pXVar3 != (XAnimCollisionContact *)0x0) {
-    if ((uVar6 != 0) && (0 < (pdVar5->current).integer)) {
+  if (pXVar1 != (XAnimCollisionContact *)0x0) {
+    if ((numContacts != 0) && (0 < (pdVar2->current).integer)) {
       do {
-        if (0 < (int)uVar6) {
-          uVar8 = (ulonglong)uVar6;
-          pXVar7 = pXVar3;
+        if (0 < (int)numContacts) {
+          uVar3 = (ulonglong)numContacts;
+          contact = pXVar1;
           do {
-            XAnimBonePhysics_SolveWorldContactVelocityConstraint(pXVar7,pXVar4,uVar1);
-            pXVar7 = pXVar7 + 1;
-            uVar8 = uVar8 - 1;
-          } while (uVar8 != 0);
+            XAnimBonePhysics_SolveWorldContactVelocityConstraint
+                      (contact,physicsBones,numPhysicsBones);
+            contact = contact + 1;
+            uVar3 = uVar3 - 1;
+          } while (uVar3 != 0);
         }
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
     return;
   }
@@ -9536,7 +9563,7 @@ XAnimBonePhysics_Simulate(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-float __cdecl XAnimBonePhysics_FindMaxBoneVelocitySquared(XAnimBonePhysicsUpdateContext *param_1)
+float __cdecl XAnimBonePhysics_FindMaxBoneVelocitySquared(XAnimBonePhysicsUpdateContext *context)
 
 {
   float *pfVar1;
@@ -9556,20 +9583,20 @@ float __cdecl XAnimBonePhysics_FindMaxBoneVelocitySquared(XAnimBonePhysicsUpdate
   undefined1 auVar15 [16];
   undefined1 auVar16 [64];
   
-  if (param_1 == (XAnimBonePhysicsUpdateContext *)0x0) {
+  if (context == (XAnimBonePhysicsUpdateContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb3f,ASSERT_TYPE_ASSERT,"(context != 0)","%s");
   }
-  if (param_1->procBones == (DObjProceduralBones *)0x0) {
+  if (context->procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb40,ASSERT_TYPE_ASSERT,"(context->procBones != 0)","%s");
   }
-  uVar7 = param_1->firstPhysicsBoneIndex;
+  uVar7 = context->firstPhysicsBoneIndex;
   uVar14 = (ulonglong)uVar7;
-  uVar8 = param_1->endPhysicsBoneIndex;
-  pXVar9 = param_1->procBones->physicsBones;
+  uVar8 = context->endPhysicsBoneIndex;
+  pXVar9 = context->procBones->physicsBones;
   auVar16 = ZEXT1264(ZEXT812(0));
   if (uVar7 < uVar8) {
     if (3 < uVar8 - uVar7) {
@@ -9655,7 +9682,7 @@ float __cdecl XAnimBonePhysics_FindMaxBoneVelocitySquared(XAnimBonePhysicsUpdate
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimBonePhysics_Settle(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCalcParams *param_2)
+XAnimBonePhysics_Settle(XAnimBonePhysicsUpdateContext *context,XAnimProcNodeCalcParams *params)
 
 {
   bool bVar1;
@@ -9676,19 +9703,19 @@ XAnimBonePhysics_Settle(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCalc
   float fVar16;
   XAnimBonePhysicsUpdateContext local_a8;
   
-  if (param_1 == (XAnimBonePhysicsUpdateContext *)0x0) {
+  if (context == (XAnimBonePhysicsUpdateContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb54,ASSERT_TYPE_ASSERT,"(context != 0)","%s");
   }
-  if (param_1->procBones == (DObjProceduralBones *)0x0) {
+  if (context->procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb55,ASSERT_TYPE_ASSERT,"(context->procBones != 0)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff80ffff,"XAnimBonePhysics_Settle");
   pdVar5 = DCONST_DVARFLT_xanim_physicsSettleVelocityThreshold;
-  pDVar3 = param_1->procBones;
+  pDVar3 = context->procBones;
   if (DCONST_DVARFLT_xanim_physicsSettleVelocityThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -9697,18 +9724,18 @@ XAnimBonePhysics_Settle(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCalc
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsSettleVelocityThreshold);
   pdVar6 = DCONST_DVARINT_xanim_physicsMaxSettleIterations;
   fVar16 = (pdVar5->current).value * (pdVar5->current).value;
-  local_a8.contacts = param_1->contacts;
-  local_a8.pinConstraintPoints = param_1->pinConstraintPoints;
-  local_a8.collidableBoneCollisionShapes = param_1->collidableBoneCollisionShapes;
-  local_a8.collidableBoneTransforms = param_1->collidableBoneTransforms;
-  local_a8.dobj = param_1->dobj;
-  local_a8.procBones = param_1->procBones;
-  local_a8.timeStep = param_1->timeStep;
-  local_a8.firstPhysicsBoneIndex = param_1->firstPhysicsBoneIndex;
-  local_a8.endPhysicsBoneIndex = param_1->endPhysicsBoneIndex;
-  local_a8.maxPositionSolverIterations = param_1->maxPositionSolverIterations;
-  local_a8.maxContacts = param_1->maxContacts;
-  local_a8._68_4_ = *(undefined4 *)&param_1->field_0x44;
+  local_a8.contacts = context->contacts;
+  local_a8.pinConstraintPoints = context->pinConstraintPoints;
+  local_a8.collidableBoneCollisionShapes = context->collidableBoneCollisionShapes;
+  local_a8.collidableBoneTransforms = context->collidableBoneTransforms;
+  local_a8.dobj = context->dobj;
+  local_a8.procBones = context->procBones;
+  local_a8.timeStep = context->timeStep;
+  local_a8.firstPhysicsBoneIndex = context->firstPhysicsBoneIndex;
+  local_a8.endPhysicsBoneIndex = context->endPhysicsBoneIndex;
+  local_a8.maxPositionSolverIterations = context->maxPositionSolverIterations;
+  local_a8.maxContacts = context->maxContacts;
+  local_a8._68_4_ = *(undefined4 *)&context->field_0x44;
   if (pDVar3->settlingEnabled == false) {
     iVar10 = 0;
   }
@@ -9754,7 +9781,7 @@ XAnimBonePhysics_Settle(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCalc
         uVar11 = (uint)bVar2;
         if (0 < iVar10) {
           do {
-            XAnimBonePhysics_Simulate(&local_a8,param_2);
+            XAnimBonePhysics_Simulate(&local_a8,params);
             fVar15 = XAnimBonePhysics_FindMaxBoneVelocitySquared(&local_a8);
             if (fVar15 < fVar16) break;
             iVar9 = iVar9 + 1;
@@ -9784,8 +9811,8 @@ XAnimBonePhysics_Settle(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCalc
       uVar13 = (ulonglong)uVar12;
     } while (uVar12 < pDVar3->numModels);
   }
-  if (param_1->procBones != (DObjProceduralBones *)0x0) {
-    (param_1->procBones->physicsState).numAudioEvents = '\0';
+  if (context->procBones != (DObjProceduralBones *)0x0) {
+    (context->procBones->physicsState).numAudioEvents = '\0';
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -9821,7 +9848,7 @@ XAnimBonePhysics_Settle(XAnimBonePhysicsUpdateContext *param_1,XAnimProcNodeCalc
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl XAnimBonePhysicsUpdate(DObjProceduralBones *param_1,XAnimProcNodeCalcParams *param_2)
+void __cdecl XAnimBonePhysicsUpdate(DObjProceduralBones *procBones,XAnimProcNodeCalcParams *params)
 
 {
   uint *puVar1;
@@ -9829,31 +9856,31 @@ void __cdecl XAnimBonePhysicsUpdate(DObjProceduralBones *param_1,XAnimProcNodeCa
   bool bVar3;
   ushort uVar4;
   uint uVar5;
-  DObj *pDVar6;
-  undefined8 uVar7;
-  undefined1 auVar8 [16];
+  DObj *obj;
+  undefined8 uVar6;
+  undefined1 auVar7 [16];
+  dvar_t *pdVar8;
   dvar_t *pdVar9;
-  dvar_t *pdVar10;
+  bool bVar10;
   bool bVar11;
   bool bVar12;
-  bool bVar13;
-  ThreadContext TVar14;
-  void *pvVar15;
-  longlong lVar16;
-  XAnimPhysicsBone *pXVar17;
-  int iVar18;
-  vec3_t *pvVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  float fVar22;
+  ThreadContext threadContext;
+  void *pvVar13;
+  longlong lVar14;
+  XAnimPhysicsBone *pXVar15;
+  int iVar16;
+  vec3_t *pvVar17;
+  uint uVar18;
+  ulonglong uVar19;
+  float fVar20;
   float _X;
   undefined1 in_ZMM6 [64];
+  undefined1 auVar21 [64];
+  undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
-  float fVar26;
-  float fVar27;
-  float fVar28;
+  float fVar24;
+  float min;
+  float max;
   undefined1 auStackY_1958 [32];
   XAnimBonePhysicsUpdateContext local_1908;
   undefined8 local_18b8;
@@ -9882,14 +9909,14 @@ void __cdecl XAnimBonePhysicsUpdate(DObjProceduralBones *param_1,XAnimProcNodeCa
   local_18b8 = 0xfffffffffffffffe;
   local_48 = in_ZMM6._0_16_;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1958;
-  pDVar6 = param_2->obj;
-  if (pDVar6 == (DObj *)0x0) {
+  obj = params->obj;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb96,ASSERT_TYPE_ASSERT,"(dobj != 0)","%s");
   }
-  pvVar15 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar15 + 0x4b88);
+  pvVar13 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar13 + 0x4b88);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -9910,8 +9937,8 @@ void __cdecl XAnimBonePhysicsUpdate(DObjProceduralBones *param_1,XAnimProcNodeCa
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar15 + 0x828);
-  if (*puVar2 < (longlong)pvVar15 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar13 + 0x828);
+  if (*puVar2 < (longlong)pvVar13 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -9925,103 +9952,103 @@ void __cdecl XAnimBonePhysicsUpdate(DObjProceduralBones *param_1,XAnimProcNodeCa
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar15 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar13 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar7 = rdtsc();
-  *(int *)((longlong)pvVar15 + (longlong)(int)*puVar1 * 4 + 0x4b90) = (int)uVar7;
-  bVar11 = Sys_HasValidCurrentThreadContext();
-  if (bVar11) {
-    TVar14 = Sys_GetCurrentThreadContext();
+  uVar6 = rdtsc();
+  *(int *)((longlong)pvVar13 + (longlong)(int)*puVar1 * 4 + 0x4b90) = (int)uVar6;
+  bVar10 = Sys_HasValidCurrentThreadContext();
+  if (bVar10) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar14 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar14,0x1af,(char *)0x0,0);
-  if (-1 < (int)(pDVar6->proceduralBonesHandle).m_value) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x1af,(char *)0x0,0);
+  if (-1 < (int)(obj->proceduralBonesHandle).m_value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb9a,ASSERT_TYPE_ASSERT,"(dobj->proceduralBonesHandle.HasDynamicBones())",
                        "%s");
   }
-  if (param_1 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                        ,0xb9b,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  XAnimBonePhysics_ClearAudioEvents(param_1);
-  pdVar9 = DCONST_DVARFLT_xanim_physicsBonesUpdateRate;
-  uVar5 = param_1->numPhysicsBones;
+  XAnimBonePhysics_ClearAudioEvents(procBones);
+  pdVar8 = DCONST_DVARFLT_xanim_physicsBonesUpdateRate;
+  uVar5 = procBones->numPhysicsBones;
   if (DCONST_DVARFLT_xanim_physicsBonesUpdateRate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_physicsBonesUpdateRate);
-  fVar22 = (pdVar9->current).value;
-  fVar28 = 1.0;
-  fVar26 = 1.0 / fVar22;
+  fVar20 = (pdVar8->current).value;
+  max = 1.0;
+  fVar24 = 1.0 / fVar20;
   XAnimGetLocalBoneTransform
-            (param_2->animCalcInfo,param_2->obj,param_2->destBuffer,0,(float4 *)&local_1828,
+            (params->animCalcInfo,params->obj,params->destBuffer,0,(float4 *)&local_1828,
              (float4 *)&local_1818);
   local_1808 = local_1828;
   local_1870.v[0] = (float)local_1818.m128_f32[0];
   local_1870.v[1] = (float)vextractps_avx((undefined1  [16])local_1818,1);
   local_1870.v[2] = (float)vextractps_avx((undefined1  [16])local_1818,2);
   QuatTrans_Inverse((vec4_t *)&local_1808,&local_1870,&local_1840,&local_1850);
-  pdVar9 = DCONST_DVARBOOL_xanim_physicsForceSettle;
-  if ((param_1->physicsState).firstUpdate == false) {
+  pdVar8 = DCONST_DVARBOOL_xanim_physicsForceSettle;
+  if ((procBones->physicsState).firstUpdate == false) {
     if (DCONST_DVARBOOL_xanim_physicsForceSettle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsForceSettle);
-    bVar11 = false;
-    if ((pdVar9->current).enabled != false) goto LAB_141924fc0;
+    bVar10 = false;
+    if ((pdVar8->current).enabled != false) goto LAB_141924fc0;
   }
   else {
 LAB_141924fc0:
-    bVar11 = true;
+    bVar10 = true;
   }
-  (param_1->physicsState).firstUpdate = false;
-  bVar13 = false;
-  bVar3 = (param_1->physicsState).teleportBones;
-  (param_1->physicsState).teleportBones = false;
+  (procBones->physicsState).firstUpdate = false;
+  bVar12 = false;
+  bVar3 = (procBones->physicsState).teleportBones;
+  (procBones->physicsState).teleportBones = false;
   if (bVar3 != false) {
-    QuatTransform(&local_1840,&(param_1->physicsState).teleportTranslationDelta,&local_18a0);
-    DObjPhysicsState_GetRootTrans(&param_1->physicsState,&local_1890);
-    DObjPhysicsState_SetPrevRootTrans(&param_1->physicsState,&local_1890);
-    pvVar19 = &local_1890;
-    for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-      *(undefined1 *)pvVar19 = 0;
-      pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+    QuatTransform(&local_1840,&(procBones->physicsState).teleportTranslationDelta,&local_18a0);
+    DObjPhysicsState_GetRootTrans(&procBones->physicsState,&local_1890);
+    DObjPhysicsState_SetPrevRootTrans(&procBones->physicsState,&local_1890);
+    pvVar17 = &local_1890;
+    for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+      *(undefined1 *)pvVar17 = 0;
+      pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
     }
   }
-  uVar21 = 1;
-  fVar27 = 0.0;
-  bVar12 = false;
+  uVar19 = 1;
+  min = 0.0;
+  bVar11 = false;
   if (1 < uVar5) {
     do {
-      bVar13 = bVar12;
-      pXVar17 = param_1->physicsBones + uVar21;
-      uVar4 = (ushort)pXVar17->_padding_;
+      bVar12 = bVar11;
+      pXVar15 = procBones->physicsBones + uVar19;
+      uVar4 = (ushort)pXVar15->_padding_;
       if (uVar4 != 0xff) {
-        bVar12 = DObjIsValidBoneIndex(pDVar6,(uint)uVar4);
-        if (!bVar12) {
+        bVar11 = DObjIsValidBoneIndex(obj,(uint)uVar4);
+        if (!bVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                              ,0xbc9,ASSERT_TYPE_ASSERT,
                              "( ( DObjIsValidBoneIndex( dobj, physicsBone->boneIndex ) ) )",
                              "( physicsBone->boneIndex ) = %i");
         }
-        if ((bVar11) || ((pXVar17->flags & 8) != 0)) {
-          uVar4 = (ushort)pXVar17->_padding_;
+        if ((bVar10) || ((pXVar15->flags & 8) != 0)) {
+          uVar4 = (ushort)pXVar15->_padding_;
           if ((short)uVar4 < 0) {
-            bVar13 = (bool)((byte)(*(uint *)&(pDVar6->skel).partBits.anim.field_0x1c >> 1) & 1);
+            bVar12 = (bool)((byte)(*(uint *)&(obj->skel).partBits.anim.field_0x1c >> 1) & 1);
           }
           else {
             if (0xff < uVar4) {
@@ -10030,77 +10057,76 @@ LAB_141924fc0:
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            bVar13 = (*(uint *)(&(pDVar6->skel).partBits.anim.field_0x0 +
-                               (ulonglong)(uVar4 >> 5) * 4) & 0x80000000U >> ((byte)uVar4 & 0x1f))
-                     != 0;
+            bVar12 = (*(uint *)(&(obj->skel).partBits.anim.field_0x0 + (ulonglong)(uVar4 >> 5) * 4)
+                     & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0;
           }
-          if (bVar13 == false) {
+          if (bVar12 == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                ,0xbd3,ASSERT_TYPE_ASSERT,
                                "(XAnimTestPartBit( &dobj->skel.partBits.anim, physicsBone->boneIndex ))"
                                ,"%s");
           }
-          pXVar17->flags = pXVar17->flags & 0xf7;
-          bVar13 = true;
+          pXVar15->flags = pXVar15->flags & 0xf7;
+          bVar12 = true;
           XAnimGetLocalBoneTransform
-                    (param_2->animCalcInfo,param_2->obj,param_2->destBuffer,
-                     (uint)(ushort)pXVar17->_padding_,(float4 *)&local_17f8,(float4 *)&local_17e8);
-          *(ulong64 *)&(pXVar17->state).rotationQuat = local_17f8.m128_u64[0];
-          *(ulong64 *)((longlong)&(pXVar17->state).rotationQuat + 8) = local_17f8.m128_u64[1];
-          auVar23 = ZEXT1664((undefined1  [16])local_17e8);
-          auVar8 = vshufps_avx((undefined1  [16])local_17e8,(undefined1  [16])local_17e8,0x55);
-          auVar24 = ZEXT1664(auVar8);
-          auVar8 = vshufps_avx((undefined1  [16])local_17e8,(undefined1  [16])local_17e8,0xaa);
-          auVar25 = ZEXT1664(auVar8);
-          QuatTransform(&(pXVar17->state).rotationQuat,&pXVar17->jointOffset,&local_1860);
-          pvVar19 = &(pXVar17->state).position;
-          pvVar19->v[0] = auVar23._0_4_ - local_1860.v[0];
-          (pXVar17->state).position.v[1] = auVar24._0_4_ - local_1860.v[1];
-          (pXVar17->state).position.v[2] = auVar25._0_4_ - local_1860.v[2];
-          QuatTrans_MultiplyEquals(&(pXVar17->state).rotationQuat,pvVar19,&local_1840,&local_1850);
-          (pXVar17->state).prevRotationQuat.v[0] = (pXVar17->state).rotationQuat.v[0];
-          (pXVar17->state).prevRotationQuat.v[1] = (pXVar17->state).rotationQuat.v[1];
-          (pXVar17->state).prevRotationQuat.v[2] = (pXVar17->state).rotationQuat.v[2];
-          (pXVar17->state).prevRotationQuat.v[3] = (pXVar17->state).rotationQuat.v[3];
-          (pXVar17->state).prevPosition.v[0] = pvVar19->v[0];
-          (pXVar17->state).prevPosition.v[1] = (pXVar17->state).position.v[1];
-          (pXVar17->state).prevPosition.v[2] = (pXVar17->state).position.v[2];
+                    (params->animCalcInfo,params->obj,params->destBuffer,
+                     (uint)(ushort)pXVar15->_padding_,(float4 *)&local_17f8,(float4 *)&local_17e8);
+          *(ulong64 *)&(pXVar15->state).rotationQuat = local_17f8.m128_u64[0];
+          *(ulong64 *)((longlong)&(pXVar15->state).rotationQuat + 8) = local_17f8.m128_u64[1];
+          auVar21 = ZEXT1664((undefined1  [16])local_17e8);
+          auVar7 = vshufps_avx((undefined1  [16])local_17e8,(undefined1  [16])local_17e8,0x55);
+          auVar22 = ZEXT1664(auVar7);
+          auVar7 = vshufps_avx((undefined1  [16])local_17e8,(undefined1  [16])local_17e8,0xaa);
+          auVar23 = ZEXT1664(auVar7);
+          QuatTransform(&(pXVar15->state).rotationQuat,&pXVar15->jointOffset,&local_1860);
+          pvVar17 = &(pXVar15->state).position;
+          pvVar17->v[0] = auVar21._0_4_ - local_1860.v[0];
+          (pXVar15->state).position.v[1] = auVar22._0_4_ - local_1860.v[1];
+          (pXVar15->state).position.v[2] = auVar23._0_4_ - local_1860.v[2];
+          QuatTrans_MultiplyEquals(&(pXVar15->state).rotationQuat,pvVar17,&local_1840,&local_1850);
+          (pXVar15->state).prevRotationQuat.v[0] = (pXVar15->state).rotationQuat.v[0];
+          (pXVar15->state).prevRotationQuat.v[1] = (pXVar15->state).rotationQuat.v[1];
+          (pXVar15->state).prevRotationQuat.v[2] = (pXVar15->state).rotationQuat.v[2];
+          (pXVar15->state).prevRotationQuat.v[3] = (pXVar15->state).rotationQuat.v[3];
+          (pXVar15->state).prevPosition.v[0] = pvVar17->v[0];
+          (pXVar15->state).prevPosition.v[1] = (pXVar15->state).position.v[1];
+          (pXVar15->state).prevPosition.v[2] = (pXVar15->state).position.v[2];
         }
         else if (bVar3 != false) {
-          (pXVar17->state).position.v[0] = local_18a0.v[0] + (pXVar17->state).position.v[0];
-          (pXVar17->state).position.v[1] = local_18a0.v[1] + (pXVar17->state).position.v[1];
-          (pXVar17->state).position.v[2] = local_18a0.v[2] + (pXVar17->state).position.v[2];
-          (pXVar17->state).prevPosition.v[0] = local_18a0.v[0] + (pXVar17->state).prevPosition.v[0];
-          (pXVar17->state).prevPosition.v[1] = local_18a0.v[1] + (pXVar17->state).prevPosition.v[1];
-          (pXVar17->state).prevPosition.v[2] = local_18a0.v[2] + (pXVar17->state).prevPosition.v[2];
+          (pXVar15->state).position.v[0] = local_18a0.v[0] + (pXVar15->state).position.v[0];
+          (pXVar15->state).position.v[1] = local_18a0.v[1] + (pXVar15->state).position.v[1];
+          (pXVar15->state).position.v[2] = local_18a0.v[2] + (pXVar15->state).position.v[2];
+          (pXVar15->state).prevPosition.v[0] = local_18a0.v[0] + (pXVar15->state).prevPosition.v[0];
+          (pXVar15->state).prevPosition.v[1] = local_18a0.v[1] + (pXVar15->state).prevPosition.v[1];
+          (pXVar15->state).prevPosition.v[2] = local_18a0.v[2] + (pXVar15->state).prevPosition.v[2];
         }
-        if (pXVar17->parentPhysicsBoneIndex == 0xff) {
-          if ((uint)pXVar17->rootPhysicsBoneIndex != (uint)uVar21) {
+        if (pXVar15->parentPhysicsBoneIndex == 0xff) {
+          if ((uint)pXVar15->rootPhysicsBoneIndex != (uint)uVar19) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                ,0xbf0,ASSERT_TYPE_ASSERT,
                                "(physicsBone->rootPhysicsBoneIndex == physicsBoneIndex)","%s");
           }
-          uVar4 = *(ushort *)((longlong)&pXVar17->_padding_ + 2);
+          uVar4 = *(ushort *)((longlong)&pXVar15->_padding_ + 2);
           if (uVar4 == 0xff) {
             local_1880.m128_f32 = quat_identity.v;
-            local_18b0.v[0] = fVar27;
-            local_18b0.v[1] = fVar27;
-            local_18b0.v[2] = fVar27;
+            local_18b0.v[0] = min;
+            local_18b0.v[1] = min;
+            local_18b0.v[2] = min;
           }
           else {
-            bVar12 = DObjIsValidBoneIndex(pDVar6,(uint)uVar4);
-            if (!bVar12) {
+            bVar11 = DObjIsValidBoneIndex(obj,(uint)uVar4);
+            if (!bVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                  ,0xbfc,ASSERT_TYPE_ASSERT,
                                  "( ( DObjIsValidBoneIndex( dobj, physicsBone->parentBoneIndex ) ) )"
                                  ,"( physicsBone->parentBoneIndex ) = %i");
             }
-            uVar4 = *(ushort *)((longlong)&pXVar17->_padding_ + 2);
+            uVar4 = *(ushort *)((longlong)&pXVar15->_padding_ + 2);
             if ((short)uVar4 < 0) {
-              bVar12 = (bool)((byte)(*(uint *)&(pDVar6->skel).partBits.anim.field_0x1c >> 1) & 1);
+              bVar11 = (bool)((byte)(*(uint *)&(obj->skel).partBits.anim.field_0x1c >> 1) & 1);
             }
             else {
               if (0xff < uVar4) {
@@ -10109,11 +10135,10 @@ LAB_141924fc0:
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              bVar12 = (*(uint *)(&(pDVar6->skel).partBits.anim.field_0x0 +
-                                 (ulonglong)(uVar4 >> 5) * 4) & 0x80000000U >> ((byte)uVar4 & 0x1f))
-                       != 0;
+              bVar11 = (*(uint *)(&(obj->skel).partBits.anim.field_0x0 + (ulonglong)(uVar4 >> 5) * 4
+                                 ) & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0;
             }
-            if (bVar12 == false) {
+            if (bVar11 == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics.cpp"
                                  ,0xbfe,ASSERT_TYPE_ASSERT,
@@ -10121,8 +10146,8 @@ LAB_141924fc0:
                                  ,"%s");
             }
             XAnimGetLocalBoneTransform
-                      (param_2->animCalcInfo,param_2->obj,param_2->destBuffer,
-                       (uint)*(ushort *)((longlong)&pXVar17->_padding_ + 2),(float4 *)&local_17d8,
+                      (params->animCalcInfo,params->obj,params->destBuffer,
+                       (uint)*(ushort *)((longlong)&pXVar15->_padding_ + 2),(float4 *)&local_17d8,
                        (float4 *)&local_17c8);
             local_1880.m128_u64[1] = local_17d8.m128_u64[1];
             local_1880.m128_u64[0] = local_17d8.m128_u64[0];
@@ -10131,68 +10156,68 @@ LAB_141924fc0:
             local_18b0.v[2] = (float)vextractps_avx((undefined1  [16])local_17c8,2);
             QuatTrans_MultiplyEquals((vec4_t *)&local_1880,&local_18b0,&local_1840,&local_1850);
           }
-          QuatTransform((vec4_t *)&local_1880,&pXVar17->localBasePoseTrans,&local_1890);
-          (pXVar17->modelPinPoint).v[0] = local_1890.v[0] + local_18b0.v[0];
-          (pXVar17->modelPinPoint).v[1] = local_1890.v[1] + local_18b0.v[1];
-          (pXVar17->modelPinPoint).v[2] = local_1890.v[2] + local_18b0.v[2];
-          pXVar17->parentBoneQuat = (vec4_t)local_1880;
+          QuatTransform((vec4_t *)&local_1880,&pXVar15->localBasePoseTrans,&local_1890);
+          (pXVar15->modelPinPoint).v[0] = local_1890.v[0] + local_18b0.v[0];
+          (pXVar15->modelPinPoint).v[1] = local_1890.v[1] + local_18b0.v[1];
+          (pXVar15->modelPinPoint).v[2] = local_1890.v[2] + local_18b0.v[2];
+          pXVar15->parentBoneQuat = (vec4_t)local_1880;
         }
       }
-      uVar20 = (uint)uVar21 + 1;
-      uVar21 = (ulonglong)uVar20;
-      bVar12 = bVar13;
-    } while (uVar20 < uVar5);
+      uVar18 = (uint)uVar19 + 1;
+      uVar19 = (ulonglong)uVar18;
+      bVar11 = bVar12;
+    } while (uVar18 < uVar5);
   }
   XAnimBonePhysics_CalculateCustomPinConstraintPoints
-            (param_2,param_1,&local_1840,&local_1850,local_17b8);
+            (params,procBones,&local_1840,&local_1850,local_17b8);
   XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseProcNodeParams
-            (param_2,param_1,local_1558,0x20);
-  XAnimBonePhysics_PreTransformCollidableBoneShapes(param_1,local_1558,local_1158,0x40);
-  XAnimBonePhysics_CalculateInheritedAcceleration(param_1);
-  pdVar9 = DCONST_DVARINT_xanim_physicsMaxPositionSolverIterations;
-  local_1908.timeStep = fVar26;
+            (params,procBones,local_1558,0x20);
+  XAnimBonePhysics_PreTransformCollidableBoneShapes(procBones,local_1558,local_1158,0x40);
+  XAnimBonePhysics_CalculateInheritedAcceleration(procBones);
+  pdVar8 = DCONST_DVARINT_xanim_physicsMaxPositionSolverIterations;
+  local_1908.timeStep = fVar24;
   if (DCONST_DVARINT_xanim_physicsMaxPositionSolverIterations == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_physicsMaxPositionSolverIterations);
-  pdVar10 = DCONST_DVARBOOL_xanim_physicsForceSettle;
-  local_1908.maxPositionSolverIterations = (pdVar9->current).integer;
+  pdVar9 = DCONST_DVARBOOL_xanim_physicsForceSettle;
+  local_1908.maxPositionSolverIterations = (pdVar8->current).integer;
   local_1908.contacts = local_958;
   local_1908.maxContacts = 0x37;
   local_1908.pinConstraintPoints = local_17b8;
   local_1908.collidableBoneCollisionShapes = local_1158;
   local_1908.collidableBoneTransforms = local_1558;
   local_1908.firstPhysicsBoneIndex = 1;
-  local_1908.endPhysicsBoneIndex = param_1->numPhysicsBones;
-  local_1908.dobj = pDVar6;
-  local_1908.procBones = param_1;
-  if (!bVar13) {
+  local_1908.endPhysicsBoneIndex = procBones->numPhysicsBones;
+  local_1908.dobj = obj;
+  local_1908.procBones = procBones;
+  if (!bVar12) {
     if (DCONST_DVARBOOL_xanim_physicsForceSettle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsForceSettle);
-    if ((pdVar10->current).enabled == false) goto LAB_14192563c;
+    if ((pdVar9->current).enabled == false) goto LAB_14192563c;
   }
-  XAnimBonePhysics_Settle(&local_1908,param_2);
+  XAnimBonePhysics_Settle(&local_1908,params);
 LAB_14192563c:
-  _X = (param_1->physicsState).timeSinceLastUpdate;
-  iVar18 = 0;
+  _X = (procBones->physicsState).timeSinceLastUpdate;
+  iVar16 = 0;
   do {
-    if (_X < fVar26) break;
-    XAnimBonePhysics_Simulate(&local_1908,param_2);
-    iVar18 = iVar18 + 1;
-    _X = _X - fVar26;
-  } while (iVar18 < 2);
-  fVar26 = fmodf(_X,fVar26);
-  (param_1->physicsState).timeSinceLastUpdate = fVar26;
-  (param_1->physicsState).deltaTime = 0.0;
-  fVar22 = I_fclamp(fVar22 * _X,fVar27,fVar28);
+    if (_X < fVar24) break;
+    XAnimBonePhysics_Simulate(&local_1908,params);
+    iVar16 = iVar16 + 1;
+    _X = _X - fVar24;
+  } while (iVar16 < 2);
+  fVar24 = fmodf(_X,fVar24);
+  (procBones->physicsState).timeSinceLastUpdate = fVar24;
+  (procBones->physicsState).deltaTime = 0.0;
+  fVar20 = I_fclamp(fVar20 * _X,min,max);
   XAnimBonePhysics_SetDynamicBoneTransforms
-            (param_2,param_1->physicsBones,param_1->numPhysicsBones,fVar22);
+            (params,procBones->physicsBones,procBones->numPhysicsBones,fVar20);
   Profile_EndInternal((double *)0x0);
   return;
 }

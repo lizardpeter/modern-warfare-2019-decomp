@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -128,7 +128,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141D8FAA0  TBA_AdvanceForward  (cgame/cg_vehicle_treads.cpp:36)
 
-void __cdecl TBA_AdvanceForward(VehicleTreadAnim *param_1,float param_2)
+void __cdecl TBA_AdvanceForward(VehicleTreadAnim *tba,float units)
 
 {
   int iVar1;
@@ -136,39 +136,39 @@ void __cdecl TBA_AdvanceForward(VehicleTreadAnim *param_1,float param_2)
   float fVar3;
   float fVar4;
   
-  if (param_1->inUse == false) {
+  if (tba->inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(tba.inUse)","%s");
   }
-  if (param_2 < 0.0) {
+  if (units < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(units >= 0.0f)","%s");
   }
-  iVar1 = param_1->curIntervalFirst;
+  iVar1 = tba->curIntervalFirst;
   uVar2 = (ulonglong)iVar1;
-  fVar3 = param_1->curIntervalLen;
-  fVar4 = param_1->bones[uVar2].len;
-  if (fVar4 - fVar3 <= param_2) {
+  fVar3 = tba->curIntervalLen;
+  fVar4 = tba->bones[uVar2].len;
+  if (fVar4 - fVar3 <= units) {
     do {
-      param_1->curIntervalLen = 0.0;
-      uVar2 = (ulonglong)((int)uVar2 + 1) % (ulonglong)param_1->boneCount;
+      tba->curIntervalLen = 0.0;
+      uVar2 = (ulonglong)((int)uVar2 + 1) % (ulonglong)tba->boneCount;
       iVar1 = (int)uVar2;
-      param_2 = param_2 - (fVar4 - fVar3);
+      units = units - (fVar4 - fVar3);
       fVar3 = 0.0;
-      fVar4 = param_1->bones[iVar1].len;
-    } while (fVar4 <= param_2);
+      fVar4 = tba->bones[iVar1].len;
+    } while (fVar4 <= units);
   }
-  param_1->curIntervalLen = fVar3 + param_2;
-  param_1->curIntervalFirst = iVar1;
+  tba->curIntervalLen = fVar3 + units;
+  tba->curIntervalFirst = iVar1;
   return;
 }
 
 
 // 141D8F8F0  TBA_AdvanceBackward  (cgame/cg_vehicle_treads.cpp:56)
 
-void __cdecl TBA_AdvanceBackward(VehicleTreadAnim *param_1,float param_2)
+void __cdecl TBA_AdvanceBackward(VehicleTreadAnim *tba,float units)
 
 {
   float fVar1;
@@ -176,49 +176,49 @@ void __cdecl TBA_AdvanceBackward(VehicleTreadAnim *param_1,float param_2)
   uint uVar3;
   float fVar4;
   
-  if (param_1->inUse == false) {
+  if (tba->inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(tba.inUse)","%s");
   }
-  if (0.0 <= param_2) {
+  if (0.0 <= units) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(units < 0.0f)","%s");
   }
-  fVar4 = -param_2;
-  fVar1 = param_1->curIntervalLen;
-  uVar3 = param_1->curIntervalFirst;
+  fVar4 = -units;
+  fVar1 = tba->curIntervalLen;
+  uVar3 = tba->curIntervalFirst;
   if (fVar4 <= fVar1) {
-    param_1->curIntervalLen = fVar1 - fVar4;
+    tba->curIntervalLen = fVar1 - fVar4;
     return;
   }
   fVar4 = fVar4 - fVar1;
   while( true ) {
     uVar2 = uVar3;
     if (uVar3 == 0) {
-      uVar2 = param_1->boneCount;
+      uVar2 = tba->boneCount;
     }
-    if (fVar4 < param_1->bones[uVar2 - 1].len) break;
+    if (fVar4 < tba->bones[uVar2 - 1].len) break;
     uVar2 = uVar3;
     if (uVar3 == 0) {
-      uVar2 = param_1->boneCount;
+      uVar2 = tba->boneCount;
     }
-    fVar4 = fVar4 - param_1->bones[uVar2 - 1].len;
+    fVar4 = fVar4 - tba->bones[uVar2 - 1].len;
     if (uVar3 == 0) {
-      uVar3 = param_1->boneCount;
+      uVar3 = tba->boneCount;
     }
     uVar3 = uVar3 - 1;
   }
   uVar2 = uVar3;
   if (uVar3 == 0) {
-    uVar2 = param_1->boneCount;
+    uVar2 = tba->boneCount;
   }
-  param_1->curIntervalFirst = uVar2 - 1;
+  tba->curIntervalFirst = uVar2 - 1;
   if (uVar3 == 0) {
-    uVar3 = param_1->boneCount;
+    uVar3 = tba->boneCount;
   }
-  param_1->curIntervalLen = param_1->bones[uVar3 - 1].len - fVar4;
+  tba->curIntervalLen = tba->bones[uVar3 - 1].len - fVar4;
   return;
 }
 
@@ -229,8 +229,8 @@ void __cdecl TBA_AdvanceBackward(VehicleTreadAnim *param_1,float param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __cdecl
-TBA_ComputePitch(uint param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-                vec3_t *param_6)
+TBA_ComputePitch(uint cageId,int planeIndex,vec3_t *entityFw,vec3_t *entityUp,vec3_t *bonePosWs,
+                vec3_t *lastBonePosWs)
 
 {
   undefined1 auVar1 [16];
@@ -243,17 +243,17 @@ TBA_ComputePitch(uint param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == 0) {
+  if (cageId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(cageId != PhysicsCageId_Invalid)","%s");
   }
-  PhysicsCage_Point3DWorldSpaceToPoint2DInPlane(param_1,param_2,param_5,&local_68);
-  PhysicsCage_Point3DWorldSpaceToPoint2DInPlane(param_1,param_2,param_6,&local_60);
+  PhysicsCage_Point3DWorldSpaceToPoint2DInPlane(cageId,planeIndex,bonePosWs,&local_68);
+  PhysicsCage_Point3DWorldSpaceToPoint2DInPlane(cageId,planeIndex,lastBonePosWs,&local_60);
   fVar3 = local_68.v[0] - local_60.v[0];
   _Y = local_68.v[1] - local_60.v[1];
   auVar1 = vmaxss_avx(SUB6416(ZEXT464((uint)0x3f800000),0),ZEXT816(0) << 0x40);
-  fVar2 = acosf(param_3->v[1] * 0.0 + param_3->v[0] * 0.0 + auVar1._0_4_ * param_3->v[2]);
+  fVar2 = acosf(entityFw->v[1] * 0.0 + entityFw->v[0] * 0.0 + auVar1._0_4_ * entityFw->v[2]);
   fVar3 = atan2f(_Y,fVar3);
   return 270.0 - (fVar2 + fVar3) * 57.295776;
 }
@@ -282,77 +282,77 @@ TBA_ComputePitch(uint param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t
 
 ushort __thiscall
 CgVehicleSystem::TreadBoneAnimCreate
-          (CgVehicleSystem *this,DObj *param_1,centity_t *param_2,int param_3,uint param_4)
+          (CgVehicleSystem *this,DObj *obj,centity_t *entity,int firstTreadBone,uint treadBoneCount)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   int iVar4;
-  XModel *pXVar5;
-  DObjAnimMat *pDVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  longlong lVar10;
-  uint uVar11;
+  XModel *model;
+  DObjAnimMat *pDVar5;
+  ulonglong uVar6;
+  uint uVar7;
+  longlong lVar9;
+  uint uVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  ulonglong uVar9;
+  ulonglong uVar8;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if (0xfd < (uint)param_3) {
+  if (0xfd < (uint)firstTreadBone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"(firstTreadBone >= 0 && firstTreadBone < 254)","%s");
   }
-  if (100 < param_4) {
+  if (100 < treadBoneCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x8a,
                        ASSERT_TYPE_ASSERT,"(treadBoneCount <= 100)","%s");
   }
-  if ((param_4 == 0) || (0xfd < param_3 + param_4)) {
+  if ((treadBoneCount == 0) || (0xfd < firstTreadBone + treadBoneCount)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,
                        "(treadBoneCount > 0 && ( static_cast<uint>(firstTreadBone) + treadBoneCount ) < 254)"
                        ,"%s");
   }
-  pXVar5 = DObjGetModel(param_1,0);
-  pDVar6 = XModelGetBasePose(pXVar5);
-  if (pDVar6 == (DObjAnimMat *)0x0) {
+  model = DObjGetModel(obj,0);
+  pDVar5 = XModelGetBasePose(model);
+  if (pDVar5 == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(boneMtxList)","%s");
   }
-  uVar9 = 0;
+  uVar8 = 0;
   do {
-    if (ms_treadAnimations[uVar9].inUse == false) {
-      if ((uint)uVar9 < 8) {
-        lVar10 = uVar9 * 0xe24;
-        ms_treadAnimations[uVar9].inUse = true;
-        ms_treadAnimations[uVar9].boneCount = param_4;
-        ms_treadAnimations[uVar9].firstTreadBoneIndex = param_3;
-        ms_treadAnimations[uVar9].curIntervalFirst = 0;
-        ms_treadAnimations[uVar9].curIntervalLen = 0.0;
-        if (param_4 != 0) {
-          fVar13 = 1.0;
-          fVar14 = 0.001;
-          uVar8 = param_3;
+    if (ms_treadAnimations[uVar8].inUse == false) {
+      if ((uint)uVar8 < 8) {
+        lVar9 = uVar8 * 0xe24;
+        ms_treadAnimations[uVar8].inUse = true;
+        ms_treadAnimations[uVar8].boneCount = treadBoneCount;
+        ms_treadAnimations[uVar8].firstTreadBoneIndex = firstTreadBone;
+        ms_treadAnimations[uVar8].curIntervalFirst = 0;
+        ms_treadAnimations[uVar8].curIntervalLen = 0.0;
+        if (treadBoneCount != 0) {
+          fVar12 = 1.0;
+          fVar13 = 0.001;
+          uVar7 = firstTreadBone;
           do {
-            uVar7 = (ulonglong)(-param_3 + uVar8);
-            iVar4 = DObjGetNumBones(param_1);
-            if (iVar4 <= (int)uVar8) {
-              DObjGetNumBones(param_1);
+            uVar6 = (ulonglong)(-firstTreadBone + uVar7);
+            iVar4 = DObjGetNumBones(obj);
+            if (iVar4 <= (int)uVar7) {
+              DObjGetNumBones(obj);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp"
                                  ,0xaa,ASSERT_TYPE_ASSERT,
@@ -361,10 +361,10 @@ CgVehicleSystem::TreadBoneAnimCreate
                                  "%s\n\tTreadSim_ClipPlanes: Bone index (%d) out of range of number of bones for the vehicle model (%d)."
                                 );
             }
-            uVar11 = param_3 + ((1 - param_3) + uVar8) % param_4;
-            iVar4 = DObjGetNumBones(param_1);
-            if (iVar4 <= (int)uVar11) {
-              DObjGetNumBones(param_1);
+            uVar10 = firstTreadBone + ((1 - firstTreadBone) + uVar7) % treadBoneCount;
+            iVar4 = DObjGetNumBones(obj);
+            if (iVar4 <= (int)uVar10) {
+              DObjGetNumBones(obj);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp"
                                  ,0xae,ASSERT_TYPE_ASSERT,
@@ -372,34 +372,34 @@ CgVehicleSystem::TreadBoneAnimCreate
                                  "%s\n\tTreadSim_ClipPlanes: Bone index (%d) out of range of number of bones for the vehicle model (%d)."
                                 );
             }
-            fVar1 = pDVar6[uVar11].trans.v[0] - pDVar6[uVar8].trans.v[0];
-            fVar2 = pDVar6[uVar11].trans.v[2] - pDVar6[uVar8].trans.v[2];
-            fVar3 = pDVar6[uVar11].trans.v[1] - pDVar6[uVar8].trans.v[1];
-            fVar12 = SQRT(fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2);
-            *(float *)(lVar10 + 0x1512e4628 + uVar7 * 0x24) = fVar12;
-            if (fVar12 <= fVar14) {
+            fVar1 = pDVar5[uVar10].trans.v[0] - pDVar5[uVar7].trans.v[0];
+            fVar2 = pDVar5[uVar10].trans.v[2] - pDVar5[uVar7].trans.v[2];
+            fVar3 = pDVar5[uVar10].trans.v[1] - pDVar5[uVar7].trans.v[1];
+            fVar11 = SQRT(fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2);
+            *(float *)(lVar9 + 0x1512e4628 + uVar6 * 0x24) = fVar11;
+            if (fVar11 <= fVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp"
                                  ,0xb3,ASSERT_TYPE_ASSERT,"(tbi.len > 0.001f)","%s");
             }
-            fVar12 = fVar13 / *(float *)(lVar10 + 0x1512e4628 + uVar7 * 0x24);
-            uVar11 = uVar8 + 1;
-            *(float *)(lVar10 + 0x1512e461c + uVar7 * 0x24) = fVar1 * fVar12;
-            *(float *)(lVar10 + 0x1512e4624 + uVar7 * 0x24) = fVar2 * fVar12;
-            *(float *)(lVar10 + 0x1512e4620 + uVar7 * 0x24) = fVar3 * fVar12;
-            ms_treadAnimations[uVar9].bones[uVar7].pos.v[0] = pDVar6[uVar8].trans.v[0];
-            *(float *)(lVar10 + 0x1512e4614 + uVar7 * 0x24) = pDVar6[uVar8].trans.v[1];
-            *(float *)(lVar10 + 0x1512e4618 + uVar7 * 0x24) = pDVar6[uVar8].trans.v[2];
-            uVar8 = uVar11;
-          } while (-param_3 + uVar11 < param_4);
+            fVar11 = fVar12 / *(float *)(lVar9 + 0x1512e4628 + uVar6 * 0x24);
+            uVar10 = uVar7 + 1;
+            *(float *)(lVar9 + 0x1512e461c + uVar6 * 0x24) = fVar1 * fVar11;
+            *(float *)(lVar9 + 0x1512e4624 + uVar6 * 0x24) = fVar2 * fVar11;
+            *(float *)(lVar9 + 0x1512e4620 + uVar6 * 0x24) = fVar3 * fVar11;
+            ms_treadAnimations[uVar8].bones[uVar6].pos.v[0] = pDVar5[uVar7].trans.v[0];
+            *(float *)(lVar9 + 0x1512e4614 + uVar6 * 0x24) = pDVar5[uVar7].trans.v[1];
+            *(float *)(lVar9 + 0x1512e4618 + uVar6 * 0x24) = pDVar5[uVar7].trans.v[2];
+            uVar7 = uVar10;
+          } while (-firstTreadBone + uVar10 < treadBoneCount);
         }
-        return (short)uVar9 + 1;
+        return (short)uVar8 + 1;
       }
       break;
     }
-    uVar8 = (uint)uVar9 + 1;
-    uVar9 = (ulonglong)uVar8;
-  } while (uVar8 < 8);
+    uVar7 = (uint)uVar8 + 1;
+    uVar8 = (ulonglong)uVar7;
+  } while (uVar7 < 8);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x9a,
                      ASSERT_TYPE_ASSERT,"(index < (MAX_CAGE_COUNT * (MAX_MIDCAGE_CLIPPLANES)))",
@@ -412,22 +412,22 @@ CgVehicleSystem::TreadBoneAnimCreate
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __thiscall CgVehicleSystem::TreadBoneAnimDestroy(CgVehicleSystem *this,ushort param_1)
+void __thiscall CgVehicleSystem::TreadBoneAnimDestroy(CgVehicleSystem *this,ushort tbaId)
 
 {
-  if (7 < (ushort)(param_1 - 1)) {
+  if (7 < (ushort)(tbaId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,
                        "(tbaId != TreadBoneAnimId_Invalid && tbaId <= (MAX_CAGE_COUNT * (MAX_MIDCAGE_CLIPPLANES)))"
                        ,"%s");
   }
-  if (param_1 == 0) {
+  if (tbaId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(treadBoneAnimIndex >= 0)","%s");
   }
-  (&DAT_1512e460c)[(ulonglong)param_1 * 0xe24] = 0;
+  (&DAT_1512e460c)[(ulonglong)tbaId * 0xe24] = 0;
   return;
 }
 
@@ -451,8 +451,8 @@ void __thiscall CgVehicleSystem::TreadBoneAnimDestroy(CgVehicleSystem *this,usho
 
 void __thiscall
 CgVehicleSystem::TreadBoneAnimAdvance
-          (CgVehicleSystem *this,ushort param_1,centity_t *param_2,float param_3,uint param_4,
-          int param_5)
+          (CgVehicleSystem *this,ushort tbaId,centity_t *cent,float units,uint cageId,int planeIndex
+          )
 
 {
   undefined *puVar1;
@@ -496,36 +496,36 @@ CgVehicleSystem::TreadBoneAnimAdvance
   ulonglong local_e8;
   
   auVar16._4_60_ = in_register_000012c4;
-  auVar16._0_4_ = param_3;
+  auVar16._0_4_ = units;
   local_180 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (7 < (ushort)(param_1 - 1)) {
+  if (7 < (ushort)(tbaId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0xca,
                        ASSERT_TYPE_ASSERT,
                        "(tbaId != TreadBoneAnimId_Invalid && tbaId <= (MAX_CAGE_COUNT * (MAX_MIDCAGE_CLIPPLANES)))"
                        ,"%s");
   }
-  if (param_1 == 0) {
+  if (tbaId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(treadBoneAnimIndex >= 0)","%s");
   }
-  lVar4 = (ulonglong)param_1 * 0xe24;
+  lVar4 = (ulonglong)tbaId * 0xe24;
   puVar1 = &DAT_1512e37ec + lVar4;
   uVar11 = 0;
   fVar14 = 0.0;
   uVar12 = uVar11;
-  if (param_3 < 0.0) {
+  if (units < 0.0) {
     uVar12 = 8;
   }
   (**(code **)((longlong)s_advanceFunctions + uVar12))(puVar1,auVar16._0_8_);
-  if ((param_4 != 0) && (-1 < param_5)) {
-    AnglesToAxis(&(param_2->pose).angles,(tmat33_t<vec3_t> *)local_128);
-    CG_GetPoseOrigin(&param_2->pose,&local_104);
+  if ((cageId != 0) && (-1 < planeIndex)) {
+    AnglesToAxis(&(cent->pose).angles,(tmat33_t<vec3_t> *)local_128);
+    CG_GetPoseOrigin(&cent->pose,&local_104);
     fVar21 = 1.0;
     local_198 = 1.0;
-    fVar20 = (param_2->pose).field20_0xa0.turret.barrelPitch;
+    fVar20 = (cent->pose).field20_0xa0.turret.barrelPitch;
     fVar19 = fVar20 + 0.2;
     if (fVar19 < fVar20) {
                     /* WARNING: Subroutine does not return */
@@ -536,7 +536,7 @@ CgVehicleSystem::TreadBoneAnimAdvance
     lVar6 = (longlong)(int)uVar9;
     fVar17 = *(float *)(&DAT_1512e4600 + lVar4);
     uVar12 = (ulonglong)uVar9;
-    CG_GetPoseOrigin(&param_2->pose,&local_190);
+    CG_GetPoseOrigin(&cent->pose,&local_190);
     fVar22 = fVar20 + planeIgnoreOffset;
     local_168.v[0] = (float)local_128._24_4_ * fVar22 + local_190.v[0];
     local_168.v[1] = (float)local_128._28_4_ * fVar22 + local_190.v[1];
@@ -584,7 +584,8 @@ LAB_141d901ec:
                (fVar18 * upOffs + *(float *)(&DAT_1512e3808 + uVar11 * 0x24 + lVar4)) * fVar18;
         }
         else {
-          bVar3 = PhysicsCage_SegmentCastInPlane(param_4,&local_168,&local_148,param_5,&local_198);
+          bVar3 = PhysicsCage_SegmentCastInPlane(cageId,&local_168,&local_148,planeIndex,&local_198)
+          ;
           if (!bVar3) goto LAB_141d901ec;
           *(float *)(&DAT_1512e3808 + uVar11 * 0x24 + lVar4) =
                (fVar21 - local_198) * fVar19 + upOffs;
@@ -612,7 +613,7 @@ LAB_141d901ec:
           local_f8.v[2] = local_178.v[2];
         }
         else {
-          fVar13 = TBA_ComputePitch(param_4,0,(vec3_t *)local_128,(vec3_t *)(local_128 + 0x18),
+          fVar13 = TBA_ComputePitch(cageId,0,(vec3_t *)local_128,(vec3_t *)(local_128 + 0x18),
                                     &local_178,&local_138);
           *(float *)(&DAT_1512e380c + (ulonglong)(iVar10 - 1) * 0x24 + lVar4) = fVar13;
         }
@@ -646,7 +647,7 @@ LAB_141d901ec:
         uVar9 = *(uint *)(&DAT_1512e4608 + lVar4);
       } while (iVar10 + 1U < uVar9);
     }
-    fVar14 = TBA_ComputePitch(param_4,0,(vec3_t *)local_128,(vec3_t *)(local_128 + 0x18),&local_f8,
+    fVar14 = TBA_ComputePitch(cageId,0,(vec3_t *)local_128,(vec3_t *)(local_128 + 0x18),&local_f8,
                               &local_138);
     *(float *)(&DAT_1512e380c + (ulonglong)(*(int *)(&DAT_1512e4608 + lVar4) - 1) * 0x24 + lVar4) =
          fVar14;
@@ -683,8 +684,8 @@ LAB_141d901ec:
 
 void __thiscall
 CgVehicleSystem::TreadBoneAnimDoPose
-          (CgVehicleSystem *this,ushort param_1,tmat43_t<vec3_t> *param_2,DObj *param_3,
-          DObjPartBits *param_4)
+          (CgVehicleSystem *this,ushort tbaId,tmat43_t<vec3_t> *entityToWorld,DObj *obj,
+          DObjPartBits *partBits)
 
 {
   longlong lVar1;
@@ -695,32 +696,32 @@ CgVehicleSystem::TreadBoneAnimDoPose
   longlong lVar6;
   longlong lVar7;
   uint uVar8;
-  int iVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  int boneIndex;
+  uint uVar9;
+  ulonglong uVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
   undefined1 auStackY_f8 [32];
   vec3_t local_a8;
   vec3_t local_98;
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (7 < (ushort)(param_1 - 1)) {
+  if (7 < (ushort)(tbaId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x129,
                        ASSERT_TYPE_ASSERT,
                        "(tbaId != TreadBoneAnimId_Invalid && tbaId <= (MAX_CAGE_COUNT * (MAX_MIDCAGE_CLIPPLANES)))"
                        ,"%s");
   }
-  if (param_1 == 0) {
+  if (tbaId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",300,
                        ASSERT_TYPE_ASSERT,"(treadBoneAnimIndex >= 0)","%s");
   }
-  lVar6 = (ulonglong)param_1 * 0xe24;
+  lVar6 = (ulonglong)tbaId * 0xe24;
   if ((&DAT_1512e460c)[lVar6] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x12e,
@@ -728,11 +729,11 @@ CgVehicleSystem::TreadBoneAnimDoPose
   }
   uVar3 = *(uint *)((longlong)&::VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar6 + 0xc);
   lVar5 = (longlong)(int)uVar3;
-  uVar11 = 0;
+  uVar10 = 0;
   uVar8 = *(uint *)(&DAT_1512e4608 + lVar6);
-  iVar9 = *(int *)(&DAT_1512e4604 + lVar6);
-  fVar14 = *(float *)(&DAT_1512e4600 + lVar6);
-  fVar15 = 0.0;
+  boneIndex = *(int *)(&DAT_1512e4604 + lVar6);
+  fVar13 = *(float *)(&DAT_1512e4600 + lVar6);
+  fVar14 = 0.0;
   local_a8.v[0] = 0.0;
   local_a8.v[1] = 0.0;
   local_a8.v[2] = 0.0;
@@ -740,8 +741,8 @@ CgVehicleSystem::TreadBoneAnimDoPose
     lVar7 = lVar5 * 0x24;
     lVar1 = lVar6 + 0x1512e3804;
     do {
-      uVar3 = ((int)uVar11 + uVar3) % uVar8;
-      iVar2 = DObjSetRotTransIndex(param_3,param_4,iVar9);
+      uVar3 = ((int)uVar10 + uVar3) % uVar8;
+      iVar2 = DObjSetRotTransIndex(obj,partBits,boneIndex);
       iVar4 = (int)lVar5;
       if (iVar2 != 0) {
         if ((iVar4 < 0) || (*(int *)(&DAT_1512e4608 + lVar6) <= iVar4)) {
@@ -750,30 +751,32 @@ CgVehicleSystem::TreadBoneAnimDoPose
                              0x5a,ASSERT_TYPE_ASSERT,
                              "(interval >= 0 && interval < static_cast<int>(tba.boneCount))","%s");
         }
-        if (*(float *)(&DAT_1512e37ec + lVar7 + 0x18 + lVar6) < fVar14) {
+        if (*(float *)(&DAT_1512e37ec + lVar7 + 0x18 + lVar6) < fVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",
                              0x5e,ASSERT_TYPE_ASSERT,"(relativeLen <= tbi.len)",
                              "%s\n\tCurrent relative length for this bones interval should be < the interval length"
                             );
         }
-        fVar13 = *(float *)(&DAT_1512e3808 + uVar11 * 0x24 + lVar6);
+        fVar12 = *(float *)(&DAT_1512e3808 + uVar10 * 0x24 + lVar6);
         local_98.v[0] =
-             (fVar14 * *(float *)(&DAT_1512e37ec + lVar7 + 0xc + lVar6) +
-              *(float *)(&DAT_1512e37ec + lVar7 + lVar6) + fVar13 * param_2->m[2].v[0]) -
-             *(float *)(&DAT_1512e37ec + uVar11 * 0x24 + lVar6);
+             (fVar13 * *(float *)(&DAT_1512e37ec + lVar7 + 0xc + lVar6) +
+              *(float *)(&DAT_1512e37ec + lVar7 + lVar6) + fVar12 * entityToWorld->m[2].v[0]) -
+             *(float *)(&DAT_1512e37ec + uVar10 * 0x24 + lVar6);
         local_98.v[1] =
-             (fVar14 * *(float *)(&DAT_1512e37ec + lVar7 + 0x10 + lVar6) +
-              *(float *)(&DAT_1512e37ec + lVar7 + 4 + lVar6) + fVar13 * (param_2->_s_1).row2.v[1]) -
-             *(float *)(&DAT_1512e37f0 + uVar11 * 0x24 + lVar6);
-        local_a8.v[0] = (float)*(undefined4 *)(&DAT_1512e380c + uVar11 * 0x24 + lVar6);
+             (fVar13 * *(float *)(&DAT_1512e37ec + lVar7 + 0x10 + lVar6) +
+              *(float *)(&DAT_1512e37ec + lVar7 + 4 + lVar6) +
+             fVar12 * (entityToWorld->_s_1).row2.v[1]) -
+             *(float *)(&DAT_1512e37f0 + uVar10 * 0x24 + lVar6);
+        local_a8.v[0] = (float)*(undefined4 *)(&DAT_1512e380c + uVar10 * 0x24 + lVar6);
         local_98.v[2] =
-             (fVar14 * *(float *)(&DAT_1512e37ec + lVar7 + 0x14 + lVar6) +
-              *(float *)(&DAT_1512e37ec + lVar7 + 8 + lVar6) + fVar13 * (param_2->_s_1).row2.v[2]) -
-             *(float *)(&DAT_1512e37f4 + uVar11 * 0x24 + lVar6);
-        DObjSetLocalTagInternal(param_3,&local_98,&local_a8,iVar9);
+             (fVar13 * *(float *)(&DAT_1512e37ec + lVar7 + 0x14 + lVar6) +
+              *(float *)(&DAT_1512e37ec + lVar7 + 8 + lVar6) +
+             fVar12 * (entityToWorld->_s_1).row2.v[2]) -
+             *(float *)(&DAT_1512e37f4 + uVar10 * 0x24 + lVar6);
+        DObjSetLocalTagInternal(obj,&local_98,&local_a8,boneIndex);
       }
-      fVar13 = *(float *)(lVar1 + (longlong)(int)uVar3 * 0x24);
+      fVar12 = *(float *)(lVar1 + (longlong)(int)uVar3 * 0x24);
       if (*(int *)(&DAT_1512e4608 + lVar6) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x15
@@ -785,22 +788,22 @@ CgVehicleSystem::TreadBoneAnimDoPose
                            ,ASSERT_TYPE_ASSERT,
                            "(interval >= 0 && interval < static_cast<int>( tba.boneCount ))","%s");
       }
-      fVar12 = *(float *)(lVar7 + lVar1);
-      if (fVar12 - fVar14 <= fVar13) {
+      fVar11 = *(float *)(lVar7 + lVar1);
+      if (fVar11 - fVar13 <= fVar12) {
         do {
           lVar5 = (longlong)(int)(((int)lVar5 + 1U) % *(uint *)(&DAT_1512e4608 + lVar6));
-          fVar13 = fVar13 - (fVar12 - fVar14);
+          fVar12 = fVar12 - (fVar11 - fVar13);
           lVar7 = lVar5 * 0x24;
-          fVar12 = *(float *)(lVar7 + lVar1);
-          fVar14 = fVar15;
-        } while (fVar12 <= fVar13);
+          fVar11 = *(float *)(lVar7 + lVar1);
+          fVar13 = fVar14;
+        } while (fVar11 <= fVar12);
       }
       uVar8 = *(uint *)(&DAT_1512e4608 + lVar6);
-      uVar10 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
-      iVar9 = iVar9 + 1;
-      fVar14 = fVar14 + fVar13;
-    } while (uVar10 < uVar8);
+      uVar9 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+      boneIndex = boneIndex + 1;
+      fVar13 = fVar13 + fVar12;
+    } while (uVar9 < uVar8);
   }
   return;
 }
@@ -819,7 +822,7 @@ CgVehicleSystem::TreadBoneAnimDoPose
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-CgVehicleSystem::TreadBoneAnimDrawDebug(CgVehicleSystem *this,ushort param_1,centity_t *param_2)
+CgVehicleSystem::TreadBoneAnimDrawDebug(CgVehicleSystem *this,ushort tbaId,centity_t *cent)
 
 {
   longlong lVar1;
@@ -834,7 +837,7 @@ CgVehicleSystem::TreadBoneAnimDrawDebug(CgVehicleSystem *this,ushort param_1,cen
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
+  float radius;
   undefined1 auStackY_f8 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -842,26 +845,26 @@ CgVehicleSystem::TreadBoneAnimDrawDebug(CgVehicleSystem *this,ushort param_1,cen
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (7 < (ushort)(param_1 - 1)) {
+  if (7 < (ushort)(tbaId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x150,
                        ASSERT_TYPE_ASSERT,
                        "(tbaId != TreadBoneAnimId_Invalid && tbaId <= (MAX_CAGE_COUNT * (MAX_MIDCAGE_CLIPPLANES)))"
                        ,"%s");
   }
-  if (param_1 == 0) {
+  if (tbaId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(treadBoneAnimIndex >= 0)","%s");
   }
-  lVar1 = (ulonglong)param_1 * 0xe24;
+  lVar1 = (ulonglong)tbaId * 0xe24;
   if ((&DAT_1512e460c)[lVar1] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(tba.inUse)","%s");
   }
-  AnglesToAxis(&(param_2->pose).angles,(tmat33_t<vec3_t> *)local_a8);
-  CG_GetPoseOrigin(&param_2->pose,(vec3_t *)(local_a8 + 0x24));
+  AnglesToAxis(&(cent->pose).angles,(tmat33_t<vec3_t> *)local_a8);
+  CG_GetPoseOrigin(&cent->pose,(vec3_t *)(local_a8 + 0x24));
   if ((drawOriginalPos != false) && (uVar2 = 0, *(int *)(&DAT_1512e4608 + lVar1) != 0)) {
     fVar10 = 0.25;
     do {
@@ -880,7 +883,7 @@ CgVehicleSystem::TreadBoneAnimDrawDebug(CgVehicleSystem *this,ushort param_1,cen
   fVar10 = *(float *)(&DAT_1512e4600 + lVar1);
   if (uVar7 != 0) {
     pfVar6 = (float *)(&DAT_1512e37ec + lVar4 * 0x24 + lVar1);
-    fVar13 = 0.5;
+    radius = 0.5;
     do {
       uVar5 = (ulonglong)(int)((uint)((int)uVar8 + (int)uVar5) % uVar7);
       iVar3 = (int)lVar4;
@@ -905,7 +908,7 @@ CgVehicleSystem::TreadBoneAnimDrawDebug(CgVehicleSystem *this,ushort param_1,cen
       local_c8.v[0] = fVar11 * (float)local_a8._24_4_ + local_c8.v[0];
       local_c8.v[1] = fVar11 * (float)local_a8._28_4_ + local_c8.v[1];
       local_c8.v[2] = fVar11 * (float)local_a8._32_4_ + local_c8.v[2];
-      CG_DebugSphere(&local_c8,fVar13,&colorYellow,0,0);
+      CG_DebugSphere(&local_c8,radius,&colorYellow,0,0);
       fVar11 = *(float *)(lVar1 + 0x1512e3804 + uVar5 * 0x24);
       if (*(int *)(&DAT_1512e4608 + lVar1) == 0) {
                     /* WARNING: Subroutine does not return */
@@ -954,7 +957,7 @@ CgVehicleSystem::TreadBoneAnimDrawDebug(CgVehicleSystem *this,ushort param_1,cen
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgVehicleSystem::HasTreadSimulationEnabled(CgVehicleSystem *this,centity_t *param_1)
+bool __thiscall CgVehicleSystem::HasTreadSimulationEnabled(CgVehicleSystem *this,centity_t *cent)
 
 {
   bool bVar1;
@@ -984,7 +987,7 @@ bool __thiscall CgVehicleSystem::HasTreadSimulationEnabled(CgVehicleSystem *this
   }
   lastUseTreadsSim = bVar1;
   if (bVar1 != false) {
-    lVar3 = (**(code **)(this->_padding_ + 0x20))(this,&param_1->nextState);
+    lVar3 = (**(code **)(this->_padding_ + 0x20))(this,&cent->nextState);
     if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x191,
@@ -1024,8 +1027,8 @@ bool __thiscall CgVehicleSystem::HasTreadSimulationEnabled(CgVehicleSystem *this
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-TreadSim_CageUpdate(LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *param_3,
-                   DObj *param_4,centity_t *param_5,tmat43_t<vec3_t> *param_6)
+TreadSim_CageUpdate(LocalClientNum_t localClientNum,VehicleClient *vehicleClient,
+                   VehicleDef *vehicleDef,DObj *obj,centity_t *cent,tmat43_t<vec3_t> *entityToWorld)
 
 {
   dvar_t *pdVar1;
@@ -1046,43 +1049,43 @@ TreadSim_CageUpdate(LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
   Sys_ProfBeginNamedEvent(0xff808080,"TreadSim_CageUpdate");
-  if (param_2 == (VehicleClient *)0x0) {
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehicleDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_5 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->treadAnimInfo).cageId == 0) {
+  if ((vehicleClient->treadAnimInfo).cageId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1bf,
                        ASSERT_TYPE_ASSERT,
                        "(vehicleClient->treadAnimInfo.cageId != PhysicsCageId_Invalid)","%s");
   }
-  DObjPhysicsGetBounds(param_4,&local_60);
-  CG_GetPoseOrigin(&param_5->pose,&local_a8);
-  Bounds_Transform(&local_60,&local_a8,(tmat33_t<vec3_t> *)param_6,(Bounds *)&local_78._s_1);
+  DObjPhysicsGetBounds(obj,&local_60);
+  CG_GetPoseOrigin(&cent->pose,&local_a8);
+  Bounds_Transform(&local_60,&local_a8,(tmat33_t<vec3_t> *)entityToWorld,(Bounds *)&local_78._s_1);
   local_90.v[0] = local_78.v[0] - local_6c;
   local_90.v[1] = local_78.v[1] - local_68;
   local_90.v[2] = local_78.v[2] - local_64;
   local_84.v[0] = local_78.v[0] + local_6c;
   local_84.v[1] = local_78.v[1] + local_68;
   local_84.v[2] = local_78.v[2] + local_64;
-  PhysicsCage_Update((param_2->treadAnimInfo).cageId,(HavokPhysics_IgnoreBodies *)0x0,&local_90,
-                     &local_84);
+  PhysicsCage_Update((vehicleClient->treadAnimInfo).cageId,(HavokPhysics_IgnoreBodies *)0x0,
+                     &local_90,&local_84);
   pdVar1 = DCONST_DVARBOOL_bg_vehicleDebugTreads;
   if (DCONST_DVARBOOL_bg_vehicleDebugTreads == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1128,20 +1131,20 @@ TreadSim_CageUpdate(LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-TreadSim_ClipPlanes(LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *param_3,
-                   DObj *param_4,centity_t *param_5,tmat43_t<vec3_t> *param_6)
+TreadSim_ClipPlanes(LocalClientNum_t localClientNum,VehicleClient *vehicleClient,
+                   VehicleDef *vehicleDef,DObj *obj,centity_t *cent,tmat43_t<vec3_t> *entityToWorld)
 
 {
   byte bVar1;
   int iVar2;
-  XModel *pXVar3;
-  DObjAnimMat *pDVar4;
-  byte *pbVar5;
-  float *pfVar6;
-  uint uVar7;
+  XModel *model;
+  DObjAnimMat *pDVar3;
+  byte *pbVar4;
+  float *pfVar5;
+  uint uVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_118 [32];
   longlong local_d8;
   vec3_t local_c0;
@@ -1151,77 +1154,77 @@ TreadSim_ClipPlanes(LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
   Sys_ProfBeginNamedEvent(0xff808080,"TreadSim_ClipPlanes");
-  if (param_2 == (VehicleClient *)0x0) {
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1db,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehicleDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1dd,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_5 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1de,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->treadAnimInfo).cageId == 0) {
+  if ((vehicleClient->treadAnimInfo).cageId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,
                        "(vehicleClient->treadAnimInfo.cageId != PhysicsCageId_Invalid)","%s");
   }
-  pXVar3 = DObjGetModel(param_4,0);
-  pDVar4 = XModelGetBasePose(pXVar3);
-  if (pDVar4 == (DObjAnimMat *)0x0) {
+  model = DObjGetModel(obj,0);
+  pDVar3 = XModelGetBasePose(model);
+  if (pDVar3 == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,"(boneMtxList)","%s");
   }
-  uVar7 = 0x80000000;
-  fVar8 = -param_6->m[1].v[0];
-  fVar9 = -(param_6->_s_1).row1.v[1];
-  fVar10 = -(param_6->_s_1).row1.v[2];
-  pbVar5 = (byte *)((longlong)&(param_5->pose).field20_0xa0 + 0x30);
-  pfVar6 = local_a8;
+  uVar6 = 0x80000000;
+  fVar7 = -entityToWorld->m[1].v[0];
+  fVar8 = -(entityToWorld->_s_1).row1.v[1];
+  fVar9 = -(entityToWorld->_s_1).row1.v[2];
+  pbVar4 = (byte *)((longlong)&(cent->pose).field20_0xa0 + 0x30);
+  pfVar5 = local_a8;
   local_d8 = 2;
   while( true ) {
-    if (0xfd < *pbVar5) {
+    if (0xfd < *pbVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1f0,
                          ASSERT_TYPE_ASSERT,"(cent->pose.vehicle.wheelBoneIndex[pl] < 254)","%s");
     }
-    bVar1 = *pbVar5;
-    iVar2 = DObjGetNumBones(param_4);
+    bVar1 = *pbVar4;
+    iVar2 = DObjGetNumBones(obj);
     if (iVar2 <= (int)(uint)bVar1) break;
-    MatrixTransformVector43(&pDVar4[bVar1].trans,param_6,&local_c0);
-    local_c0.v[0] = fVar8 * outwardPlaneDisp + local_c0.v[0];
-    local_c0.v[1] = fVar9 * outwardPlaneDisp + local_c0.v[1];
-    local_c0.v[2] = fVar10 * outwardPlaneDisp + local_c0.v[2];
-    pfVar6[-2] = fVar8;
-    pfVar6[-1] = fVar9;
-    *pfVar6 = fVar10;
-    pfVar6[1] = (float)((uint)(local_c0.v[1] * fVar9 + local_c0.v[0] * fVar8 +
-                              fVar10 * local_c0.v[2]) ^ uVar7);
-    fVar8 = (float)((uint)fVar8 ^ uVar7);
-    fVar9 = (float)((uint)fVar9 ^ uVar7);
-    fVar10 = (float)((uint)fVar10 ^ uVar7);
-    pbVar5 = pbVar5 + 1;
-    pfVar6 = pfVar6 + 4;
+    MatrixTransformVector43(&pDVar3[bVar1].trans,entityToWorld,&local_c0);
+    local_c0.v[0] = fVar7 * outwardPlaneDisp + local_c0.v[0];
+    local_c0.v[1] = fVar8 * outwardPlaneDisp + local_c0.v[1];
+    local_c0.v[2] = fVar9 * outwardPlaneDisp + local_c0.v[2];
+    pfVar5[-2] = fVar7;
+    pfVar5[-1] = fVar8;
+    *pfVar5 = fVar9;
+    pfVar5[1] = (float)((uint)(local_c0.v[1] * fVar8 + local_c0.v[0] * fVar7 + fVar9 * local_c0.v[2]
+                              ) ^ uVar6);
+    fVar7 = (float)((uint)fVar7 ^ uVar6);
+    fVar8 = (float)((uint)fVar8 ^ uVar6);
+    fVar9 = (float)((uint)fVar9 ^ uVar6);
+    pbVar4 = pbVar4 + 1;
+    pfVar5 = pfVar5 + 4;
     local_d8 = local_d8 + -1;
     if (local_d8 == 0) {
-      PhysicsCage_ClipPlanes((param_2->treadAnimInfo).cageId,(vec4_t *)local_b0,2);
+      PhysicsCage_ClipPlanes((vehicleClient->treadAnimInfo).cageId,(vec4_t *)local_b0,2);
       Sys_ProfEndNamedEvent();
       return;
     }
   }
-  DObjGetNumBones(param_4);
+  DObjGetNumBones(obj);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",500,
                      ASSERT_TYPE_ASSERT,"(static_cast<int>( boneIndex ) < DObjGetNumBones( obj ))",
@@ -1260,32 +1263,32 @@ TreadSim_ClipPlanes(LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *
 
 void __cdecl
 TreadSim_SegmentCasts
-          (LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *param_3,DObj *param_4,
-          centity_t *param_5,tmat43_t<vec3_t> *param_6)
+          (LocalClientNum_t localClientNum,VehicleClient *vehicleClient,VehicleDef *vehicleDef,
+          DObj *obj,centity_t *cent,tmat43_t<vec3_t> *entityToWorld)
 
 {
-  byte *pbVar1;
-  dvar_t *pdVar2;
-  DObjAnimMat *pDVar3;
-  undefined8 uVar4;
-  int iVar5;
-  scr_string_t sVar6;
-  XModel *pXVar7;
-  byte bVar8;
-  uint uVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [16];
+  byte *inOutIndex;
+  dvar_t *pdVar1;
+  DObjAnimMat *pDVar2;
+  undefined8 uVar3;
+  int iVar4;
+  scr_string_t name;
+  XModel *model;
+  byte bVar5;
+  uint uVar6;
+  uint planeIndex;
+  float fVar7;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
+  uint uVar13;
+  float min;
+  float fVar14;
+  float fVar15;
   undefined1 auVar16 [64];
-  uint uVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
-  float fVar22;
+  float fVar17;
   undefined1 auStackY_278 [32];
   uint local_218;
   uint local_214;
@@ -1312,72 +1315,72 @@ TreadSim_SegmentCasts
   
   local_1e0 = 0xfffffffffffffffe;
   local_f0 = __security_cookie ^ (ulonglong)auStackY_278;
-  _local_1a8 = param_5;
-  local_20c = param_1;
-  local_1f8 = param_4;
-  local_1f0 = param_3;
-  _local_1b8 = param_2;
+  _local_1a8 = cent;
+  local_20c = localClientNum;
+  local_1f8 = obj;
+  local_1f0 = vehicleDef;
+  _local_1b8 = vehicleClient;
   Sys_ProfBeginNamedEvent(0xff808080,"TreadSim_SegmentCasts");
-  if (param_2 == (VehicleClient *)0x0) {
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x209,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehicleDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x20a,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x20b,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_5 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->treadAnimInfo).cageId == 0) {
+  if ((vehicleClient->treadAnimInfo).cageId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x20d,
                        ASSERT_TYPE_ASSERT,
                        "(vehicleClient->treadAnimInfo.cageId != PhysicsCageId_Invalid)","%s");
   }
-  iVar5 = BGVehicles::GetWheelCount(param_3);
-  if (iVar5 < 2) {
+  iVar4 = BGVehicles::GetWheelCount(vehicleDef);
+  if (iVar4 < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(wheelCount > 1)","%s");
   }
-  pXVar7 = DObjGetModel(param_4,0);
-  local_1e8 = XModelGetBasePose(pXVar7);
+  model = DObjGetModel(obj,0);
+  local_1e8 = XModelGetBasePose(model);
   if (local_1e8 == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(boneMtxList)","%s");
   }
-  fVar19 = (param_5->pose).field20_0xa0.turret.barrelPitch;
-  fVar18 = 0.0;
-  if (0.0 < fVar19) {
-    auVar16 = ZEXT464(0x3f800000);
-    auVar15 = auVar16._0_16_;
+  fVar14 = (cent->pose).field20_0xa0.turret.barrelPitch;
+  min = 0.0;
+  if (0.0 < fVar14) {
+    auVar12 = ZEXT464(0x3f800000);
+    auVar11 = auVar12._0_16_;
     local_214 = 0xffffffff;
     local_218 = 0;
-    fVar20 = 0.5;
-    local_198._0_8_ = (longlong)iVar5;
-    if (0 < iVar5) {
+    fVar15 = 0.5;
+    local_198._0_8_ = (longlong)iVar4;
+    if (0 < iVar4) {
       local_208 = 0;
-      fVar11 = fVar19 * 0.5;
-      local_200 = (ushort *)((longlong)&(param_5->pose).field20_0xa0 + 0x18);
-      uVar17 = 0x80000000;
-      fVar22 = 7.629511e-06;
+      fVar7 = fVar14 * 0.5;
+      local_200 = (ushort *)((longlong)&(cent->pose).field20_0xa0 + 0x18);
+      uVar13 = 0x80000000;
+      fVar17 = 7.629511e-06;
       do {
-        auVar21 = ZEXT1664(auVar15);
-        bVar8 = *(byte *)((longlong)(&(param_5->prevState).eFlags + -0x14) + local_208);
-        iVar5 = DObjGetNumBones(param_4);
-        if (iVar5 <= (int)(uint)bVar8) {
-          DObjGetNumBones(param_4);
+        auVar16 = ZEXT1664(auVar11);
+        bVar5 = *(byte *)((longlong)(&(cent->prevState).eFlags + -0x14) + local_208);
+        iVar4 = DObjGetNumBones(obj);
+        if (iVar4 <= (int)(uint)bVar5) {
+          DObjGetNumBones(obj);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",
                              0x226,ASSERT_TYPE_ASSERT,
@@ -1385,36 +1388,37 @@ TreadSim_SegmentCasts
                              "%s\n\tTreadSim_ClipPlanes: Bone index (%d) out of range of number of bones for the vehicle model (%d)."
                             );
         }
-        fVar13 = otherRaysOffs * (local_1f0->vehiclePhysicsDef).physics_wheelRadius;
-        MatrixTransformVector43(&local_1e8[bVar8].trans,param_6,&local_1d8);
-        uVar4 = _local_1b8;
-        fVar12 = (float)((uint)fVar13 ^ uVar17);
-        local_1d8.v[0] = fVar12 * *(float *)param_6 + fVar11 * param_6->m[2].v[0] + local_1d8.v[0];
+        fVar9 = otherRaysOffs * (local_1f0->vehiclePhysicsDef).physics_wheelRadius;
+        MatrixTransformVector43(&local_1e8[bVar5].trans,entityToWorld,&local_1d8);
+        uVar3 = _local_1b8;
+        fVar8 = (float)((uint)fVar9 ^ uVar13);
+        local_1d8.v[0] =
+             fVar8 * *(float *)entityToWorld + fVar7 * entityToWorld->m[2].v[0] + local_1d8.v[0];
         local_1d8.v[1] =
-             fVar12 * (param_6->_s_1).row0.v[1] +
-             fVar11 * (param_6->_s_1).row2.v[1] + local_1d8.v[1];
+             fVar8 * (entityToWorld->_s_1).row0.v[1] +
+             fVar7 * (entityToWorld->_s_1).row2.v[1] + local_1d8.v[1];
         local_1d8.v[2] =
-             fVar12 * (param_6->_s_1).row0.v[2] +
-             fVar11 * (param_6->_s_1).row2.v[2] + local_1d8.v[2];
-        auVar14 = ZEXT1664(auVar16._0_16_);
-        uVar9 = 0;
-        uVar10 = local_218 & 0x80000001;
-        if ((int)uVar10 < 0) {
-          uVar10 = (uVar10 - 1 | 0xfffffffe) + 1;
+             fVar8 * (entityToWorld->_s_1).row0.v[2] +
+             fVar7 * (entityToWorld->_s_1).row2.v[2] + local_1d8.v[2];
+        auVar10 = ZEXT1664(auVar12._0_16_);
+        uVar6 = 0;
+        planeIndex = local_218 & 0x80000001;
+        if ((int)planeIndex < 0) {
+          planeIndex = (planeIndex - 1 | 0xfffffffe) + 1;
         }
         do {
-          fVar11 = I_fclamp((float)(uVar9 & 1) + suspFrac,fVar18,auVar16._0_4_);
-          fVar11 = fVar11 * fVar19;
-          fVar12 = (float)((uint)fVar11 ^ uVar17);
-          local_1c8.v[0] = fVar12 * param_6->m[2].v[0] + local_1d8.v[0];
-          local_1c8.v[1] = fVar12 * (param_6->_s_1).row2.v[1] + local_1d8.v[1];
-          local_1c8.v[2] = fVar12 * (param_6->_s_1).row2.v[2] + local_1d8.v[2];
+          fVar7 = I_fclamp((float)(uVar6 & 1) + suspFrac,min,auVar12._0_4_);
+          fVar7 = fVar7 * fVar14;
+          fVar8 = (float)((uint)fVar7 ^ uVar13);
+          local_1c8.v[0] = fVar8 * entityToWorld->m[2].v[0] + local_1d8.v[0];
+          local_1c8.v[1] = fVar8 * (entityToWorld->_s_1).row2.v[1] + local_1d8.v[1];
+          local_1c8.v[2] = fVar8 * (entityToWorld->_s_1).row2.v[2] + local_1d8.v[2];
           PhysicsCage_SegmentCastInPlane
-                    (((VehicleTreadAnimInfo *)(uVar4 + 0x70))->cageId,&local_1d8,&local_1c8,uVar10,
-                     &local_210);
-          pdVar2 = DCONST_DVARBOOL_bg_vehicleDebugTreads;
-          auVar15 = vminss_avx(ZEXT416((uint)local_210),auVar14._0_16_);
-          auVar14 = ZEXT1664(auVar15);
+                    (((VehicleTreadAnimInfo *)(uVar3 + 0x70))->cageId,&local_1d8,&local_1c8,
+                     planeIndex,&local_210);
+          pdVar1 = DCONST_DVARBOOL_bg_vehicleDebugTreads;
+          auVar11 = vminss_avx(ZEXT416((uint)local_210),auVar10._0_16_);
+          auVar10 = ZEXT1664(auVar11);
           if (DCONST_DVARBOOL_bg_vehicleDebugTreads == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1422,75 +1426,76 @@ TreadSim_SegmentCasts
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_vehicleDebugTreads);
-          if ((pdVar2->current).enabled != false) {
-            CG_DebugSphere(&local_1d8,auVar16._0_4_,&colorBlue,0,0);
+          if ((pdVar1->current).enabled != false) {
+            CG_DebugSphere(&local_1d8,auVar12._0_4_,&colorBlue,0,0);
             CG_DebugLine(&local_1d8,&local_1c8,&colorGreen,0,0);
-            if (local_210 < auVar16._0_4_) {
-              fVar11 = (float)((uint)(local_210 * fVar11) ^ uVar17);
-              local_1c8.v[0] = fVar11 * param_6->m[2].v[0] + local_1d8.v[0];
-              local_1c8.v[1] = fVar11 * (param_6->_s_1).row2.v[1] + local_1d8.v[1];
-              local_1c8.v[2] = fVar11 * (param_6->_s_1).row2.v[2] + local_1d8.v[2];
-              CG_DebugSphere(&local_1c8,auVar16._0_4_,&colorRed,0,0);
+            if (local_210 < auVar12._0_4_) {
+              fVar7 = (float)((uint)(local_210 * fVar7) ^ uVar13);
+              local_1c8.v[0] = fVar7 * entityToWorld->m[2].v[0] + local_1d8.v[0];
+              local_1c8.v[1] = fVar7 * (entityToWorld->_s_1).row2.v[1] + local_1d8.v[1];
+              local_1c8.v[2] = fVar7 * (entityToWorld->_s_1).row2.v[2] + local_1d8.v[2];
+              CG_DebugSphere(&local_1c8,auVar12._0_4_,&colorRed,0,0);
             }
           }
-          local_1d8.v[0] = fVar13 * *(float *)param_6 + local_1d8.v[0];
-          local_1d8.v[1] = fVar13 * (param_6->_s_1).row0.v[1] + local_1d8.v[1];
-          local_1d8.v[2] = fVar13 * (param_6->_s_1).row0.v[2] + local_1d8.v[2];
-          uVar9 = uVar9 + 1;
-        } while ((int)uVar9 < 3);
-        fVar11 = (float)*local_200 * fVar22 + auVar14._0_4_ * fVar20;
-        if ((fVar11 < fVar18) || (auVar16._0_4_ < fVar11)) {
+          local_1d8.v[0] = fVar9 * *(float *)entityToWorld + local_1d8.v[0];
+          local_1d8.v[1] = fVar9 * (entityToWorld->_s_1).row0.v[1] + local_1d8.v[1];
+          local_1d8.v[2] = fVar9 * (entityToWorld->_s_1).row0.v[2] + local_1d8.v[2];
+          uVar6 = uVar6 + 1;
+        } while ((int)uVar6 < 3);
+        fVar7 = (float)*local_200 * fVar17 + auVar10._0_4_ * fVar15;
+        if ((fVar7 < min) || (auVar12._0_4_ < fVar7)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x363,
                              ASSERT_TYPE_ASSERT,"( ( unit >= 0.0f && unit <= 1.0f ) )",
                              "( unit ) = %g");
         }
-        *local_200 = (ushort)(int)(fVar11 * 65535.0 + fVar20);
-        uVar9 = local_218;
-        if (auVar21._0_4_ <= auVar14._0_4_) {
-          uVar9 = local_214;
+        *local_200 = (ushort)(int)(fVar7 * 65535.0 + fVar15);
+        uVar6 = local_218;
+        if (auVar16._0_4_ <= auVar10._0_4_) {
+          uVar6 = local_214;
         }
         local_218 = local_218 + 1;
         local_208 = local_208 + 1;
         local_200 = local_200 + 1;
-        auVar15 = vminss_avx(auVar14._0_16_,auVar21._0_16_);
-        fVar11 = fVar19 * fVar20;
-        param_3 = local_1f0;
-        param_5 = (centity_t *)_local_1a8;
-        param_4 = local_1f8;
-        local_214 = uVar9;
+        auVar11 = vminss_avx(auVar10._0_16_,auVar16._0_16_);
+        fVar7 = fVar14 * fVar15;
+        vehicleDef = local_1f0;
+        cent = (centity_t *)_local_1a8;
+        obj = local_1f8;
+        local_214 = uVar6;
       } while (local_208 < (longlong)local_198._0_8_);
     }
-    pDVar3 = local_1e8;
-    uVar17 = local_214;
-    bVar8 = 0;
+    pDVar2 = local_1e8;
+    uVar13 = local_214;
+    bVar5 = 0;
     if (-1 < (int)local_214) {
-      sVar6 = BGVehicles::GetWheelBoneTag(param_3,local_214);
-      pbVar1 = (byte *)((longlong)(&(param_5->prevState).eFlags + -0x14) + (longlong)(int)uVar17);
-      *pbVar1 = 0xfe;
-      if ((sVar6 != 0) &&
-         (iVar5 = DObjGetBoneIndexInternal(param_4,sVar6,pbVar1,(int *)&local_214), iVar5 != 0)) {
-        AnglesToAxis(&(param_5->pose).angles,(tmat33_t<vec3_t> *)local_188);
-        CG_GetPoseOrigin(&param_5->pose,(vec3_t *)(local_188 + 0x24));
-        MatrixTransformVector43(&pDVar3[*pbVar1].trans,(tmat43_t<vec3_t> *)local_188,&local_198);
-        fVar20 = fVar19 * fVar20;
-        local_1b8 = fVar20 * 0.0 + local_198.v[0];
-        fStack_1b4 = fVar20 * 0.0 + local_198.v[1];
-        local_1b0 = fVar20 * 1.0 + local_198.v[2];
-        fVar19 = -4.0 - fVar19;
-        fStack_1a4 = fVar19 * 0.0 + fStack_1b4;
-        local_1a8 = fVar19 * 0.0 + local_1b8;
-        local_1a0 = fVar19 * 1.0 + (float)local_1b0;
+      name = BGVehicles::GetWheelBoneTag(vehicleDef,local_214);
+      inOutIndex = (byte *)((longlong)(&(cent->prevState).eFlags + -0x14) + (longlong)(int)uVar13);
+      *inOutIndex = 0xfe;
+      if ((name != 0) &&
+         (iVar4 = DObjGetBoneIndexInternal(obj,name,inOutIndex,(int *)&local_214), iVar4 != 0)) {
+        AnglesToAxis(&(cent->pose).angles,(tmat33_t<vec3_t> *)local_188);
+        CG_GetPoseOrigin(&cent->pose,(vec3_t *)(local_188 + 0x24));
+        MatrixTransformVector43(&pDVar2[*inOutIndex].trans,(tmat43_t<vec3_t> *)local_188,&local_198)
+        ;
+        fVar15 = fVar14 * fVar15;
+        local_1b8 = fVar15 * 0.0 + local_198.v[0];
+        fStack_1b4 = fVar15 * 0.0 + local_198.v[1];
+        local_1b0 = fVar15 * 1.0 + local_198.v[2];
+        fVar14 = -4.0 - fVar14;
+        fStack_1a4 = fVar14 * 0.0 + fStack_1b4;
+        local_1a8 = fVar14 * 0.0 + local_1b8;
+        local_1a0 = fVar14 * 1.0 + (float)local_1b0;
         PhysicsQuery_LegacyTrace
                   (local_20c * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_158,(vec3_t *)&local_1b8,
-                   (vec3_t *)&local_1a8,&bounds_origin,(int)(param_5->nextState).number,0,0x800311,0
-                   ,(uchar *)0x0,All);
-        if (local_158.fraction < auVar16._0_4_) {
-          bVar8 = (byte)(local_158.surfaceFlags >> 0x13) & 0x3f;
+                   (vec3_t *)&local_1a8,&bounds_origin,(int)(cent->nextState).number,0,0x800311,0,
+                   (uchar *)0x0,All);
+        if (local_158.fraction < auVar12._0_4_) {
+          bVar5 = (byte)(local_158.surfaceFlags >> 0x13) & 0x3f;
         }
       }
     }
-    *(byte *)((longlong)&(param_5->pose).field20_0xa0 + 0x40) = bVar8;
+    *(byte *)((longlong)&(cent->pose).field20_0xa0 + 0x40) = bVar5;
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -1533,59 +1538,59 @@ TreadSim_SegmentCasts
 
 void __cdecl
 TreadSim_TreadAnimUpdate
-          (LocalClientNum_t param_1,VehicleClient *param_2,VehicleDef *param_3,DObj *param_4,
-          centity_t *param_5,tmat43_t<vec3_t> *param_6,float param_7)
+          (LocalClientNum_t localClientNum,VehicleClient *vehicleClient,VehicleDef *vehicleDef,
+          DObj *obj,centity_t *cent,tmat43_t<vec3_t> *entityToWorld,float chassisFwSpeed)
 
 {
-  ushort uVar1;
-  uint uVar2;
+  ushort tbaId;
+  uint cageId;
   CgVehicleSystem *this;
-  undefined1 auVar3 [16];
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  uint uVar6;
-  ushort *puVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
-  float fVar10;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  uint planeIndex;
+  ushort *puVar4;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [64];
+  float fVar7;
+  uint uVar8;
+  uint uVar9;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  uint uVar13;
-  uint uVar14;
-  float fVar15;
-  float fVar16;
+  float fVar12;
+  float fVar13;
   
   Sys_ProfBeginNamedEvent(0xff808080,"TreadSim_TreadAnimUpdate");
-  pdVar4 = DCONST_DVARFLT_bg_bradleyTreadFwFactor;
-  if (param_2 == (VehicleClient *)0x0) {
+  pdVar2 = DCONST_DVARFLT_bg_bradleyTreadFwFactor;
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehicleDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_5 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->treadAnimInfo).cageId == 0) {
+  if ((vehicleClient->treadAnimInfo).cageId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x282,
                        ASSERT_TYPE_ASSERT,
                        "(vehicleClient->treadAnimInfo.cageId != PhysicsCageId_Invalid)","%s");
   }
-  fVar16 = (param_2->rotateSpeed).v[1] * 0.6871361;
-  uVar2 = (param_2->treadAnimInfo).cageId;
-  if (uVar2 == 0) {
+  fVar13 = (vehicleClient->rotateSpeed).v[1] * 0.6871361;
+  cageId = (vehicleClient->treadAnimInfo).cageId;
+  if (cageId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"(cageId != PhysicsCageId_Invalid)","%s");
@@ -1597,15 +1602,15 @@ TreadSim_TreadAnimUpdate
                        "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                       );
   }
-  if (param_1 < (uint)CgVehicleSystem::ms_allocatedCount) {
-    if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+  if (localClientNum < (uint)CgVehicleSystem::ms_allocatedCount) {
+    if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                          ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n"
                         );
     }
-    this = CgVehicleSystem::ms_vehicleSystemArray[(int)param_1];
+    this = CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum];
     if (this == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x28e,
@@ -1616,32 +1621,32 @@ TreadSim_TreadAnimUpdate
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar15 = cls.frametime_base;
+    fVar12 = cls.frametime_base;
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_bradleyTreadFwFactor);
-    pdVar5 = DCONST_DVARFLT_bg_bradleyTreadYawFactor;
-    fVar10 = (pdVar4->current).value;
+    pdVar3 = DCONST_DVARFLT_bg_bradleyTreadYawFactor;
+    fVar7 = (pdVar2->current).value;
     if (DCONST_DVARFLT_bg_bradleyTreadYawFactor != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_bradleyTreadYawFactor);
-      auVar9 = ZEXT464((pdVar5->current).unsignedInt);
-      uVar6 = 0;
-      puVar7 = (param_2->treadAnimInfo).tbaAnimIds;
-      uVar11 = 0x80000000;
-      uVar12 = 0;
-      uVar13 = 0;
-      uVar14 = 0;
+      auVar6 = ZEXT464((pdVar3->current).unsignedInt);
+      planeIndex = 0;
+      puVar4 = (vehicleClient->treadAnimInfo).tbaAnimIds;
+      uVar8 = 0x80000000;
+      uVar9 = 0;
+      uVar10 = 0;
+      uVar11 = 0;
       do {
-        uVar1 = *puVar7;
-        if (uVar1 != 0) {
-          auVar8._0_4_ = auVar9._0_4_ ^ uVar11;
-          auVar8._4_4_ = auVar9._4_4_ ^ uVar12;
-          auVar8._8_4_ = auVar9._8_4_ ^ uVar13;
-          auVar8._12_4_ = auVar9._12_4_ ^ uVar14;
-          auVar3 = vpcmpeqd_avx(ZEXT416(uVar6),ZEXT416(0));
-          auVar3 = vblendvps_avx(auVar9._0_16_,auVar8,auVar3);
+        tbaId = *puVar4;
+        if (tbaId != 0) {
+          auVar5._0_4_ = auVar6._0_4_ ^ uVar8;
+          auVar5._4_4_ = auVar6._4_4_ ^ uVar9;
+          auVar5._8_4_ = auVar6._8_4_ ^ uVar10;
+          auVar5._12_4_ = auVar6._12_4_ ^ uVar11;
+          auVar1 = vpcmpeqd_avx(ZEXT416(planeIndex),ZEXT416(0));
+          auVar1 = vblendvps_avx(auVar6._0_16_,auVar5,auVar1);
           CgVehicleSystem::TreadBoneAnimAdvance
-                    (this,uVar1,param_5,(auVar3._0_4_ * fVar16 + fVar10 * param_7) * fVar15,uVar2,
-                     uVar6);
-          pdVar4 = DCONST_DVARBOOL_bg_vehicleDebugTreads;
+                    (this,tbaId,cent,(auVar1._0_4_ * fVar13 + fVar7 * chassisFwSpeed) * fVar12,
+                     cageId,planeIndex);
+          pdVar2 = DCONST_DVARBOOL_bg_vehicleDebugTreads;
           if (DCONST_DVARBOOL_bg_vehicleDebugTreads == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1649,13 +1654,13 @@ TreadSim_TreadAnimUpdate
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_vehicleDebugTreads);
-          if ((pdVar4->current).enabled != false) {
-            CgVehicleSystem::TreadBoneAnimDrawDebug(this,uVar1,param_5);
+          if ((pdVar2->current).enabled != false) {
+            CgVehicleSystem::TreadBoneAnimDrawDebug(this,tbaId,cent);
           }
         }
-        uVar6 = uVar6 + 1;
-        puVar7 = puVar7 + 1;
-      } while (uVar6 < 2);
+        planeIndex = planeIndex + 1;
+        puVar4 = puVar4 + 1;
+      } while (planeIndex < 2);
       Sys_ProfEndNamedEvent();
       return;
     }
@@ -1697,17 +1702,17 @@ TreadSim_TreadAnimUpdate
 
 void __thiscall
 CgVehicleSystem::UpdateWheelsBoneControllers_TreadSim
-          (CgVehicleSystem *this,DObj *param_1,centity_t *param_2)
+          (CgVehicleSystem *this,DObj *obj,centity_t *cent)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  scr_string_t sVar3;
-  VehicleDef *pVVar4;
-  VehicleClient *pVVar5;
-  int iVar6;
-  longlong lVar7;
-  float fVar8;
+  scr_string_t name;
+  VehicleDef *vehDef;
+  VehicleClient *vehicleClient;
+  int wheelIndex;
+  longlong lVar3;
+  float chassisFwSpeed;
   undefined1 auStackY_c8 [32];
   int local_88 [2];
   undefined8 local_80;
@@ -1716,83 +1721,82 @@ CgVehicleSystem::UpdateWheelsBoneControllers_TreadSim
   
   local_80 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x2a9,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x2aa,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"Full TreadSim");
-  pVVar4 = (VehicleDef *)(**(code **)(this->_padding_ + 0x20))(this,&param_2->nextState);
-  if ((pVVar4 == (VehicleDef *)0x0) || ((pVVar4->vehiclePhysicsDef).treads_enabled == 0)) {
+  vehDef = (VehicleDef *)(**(code **)(this->_padding_ + 0x20))(this,&cent->nextState);
+  if ((vehDef == (VehicleDef *)0x0) || ((vehDef->vehiclePhysicsDef).treads_enabled == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x2af,
                        ASSERT_TYPE_ASSERT,
                        "(vehicleDef && vehicleDef->vehiclePhysicsDef.treads_enabled)","%s");
   }
-  pVVar5 = GetClient(this,param_2);
-  if (pVVar5 == (VehicleClient *)0x0) {
+  vehicleClient = GetClient(this,cent);
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  if ((pVVar5->treadAnimInfo).cageId != 0) {
-    AnglesToAxis(&(param_2->pose).angles,(tmat33_t<vec3_t> *)local_78);
-    CG_GetPoseOrigin(&param_2->pose,(vec3_t *)(local_78 + 0x24));
-    if (pVVar4 == (VehicleDef *)0x0) {
+  if ((vehicleClient->treadAnimInfo).cageId != 0) {
+    AnglesToAxis(&(cent->pose).angles,(tmat33_t<vec3_t> *)local_78);
+    CG_GetPoseOrigin(&cent->pose,(vec3_t *)(local_78 + 0x24));
+    if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x19f,
                          ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
     }
-    if (param_1 == (DObj *)0x0) {
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1a0,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    if (param_2 == (centity_t *)0x0) {
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1a1,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    iVar2 = BGVehicles::GetWheelCount(pVVar4);
+    iVar2 = BGVehicles::GetWheelCount(vehDef);
     if (iVar2 < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x1a5,
                          ASSERT_TYPE_ASSERT,"(wheelCount > 1)","%s");
     }
-    if ((*(char *)((longlong)&(param_2->pose).field20_0xa0 + 0x30) == -2) && (iVar6 = 0, 0 < iVar2))
-    {
-      lVar7 = 0;
+    if ((*(char *)((longlong)&(cent->pose).field20_0xa0 + 0x30) == -2) &&
+       (wheelIndex = 0, 0 < iVar2)) {
+      lVar3 = 0;
       do {
-        sVar3 = BGVehicles::GetWheelBoneTag(pVVar4,iVar6);
-        *(undefined1 *)((longlong)(&(param_2->prevState).eFlags + -0x14) + lVar7) = 0xfe;
-        if (sVar3 != 0) {
+        name = BGVehicles::GetWheelBoneTag(vehDef,wheelIndex);
+        *(undefined1 *)((longlong)(&(cent->prevState).eFlags + -0x14) + lVar3) = 0xfe;
+        if (name != 0) {
           ::DObjGetBoneIndexInternal
-                    (param_1,sVar3,
-                     (uchar *)((longlong)(&(param_2->prevState).eFlags + -0x14) + (longlong)iVar6),
-                     local_88);
+                    (obj,name,(uchar *)((longlong)(&(cent->prevState).eFlags + -0x14) +
+                                       (longlong)wheelIndex),local_88);
         }
-        iVar6 = iVar6 + 1;
-        lVar7 = lVar7 + 1;
-      } while (lVar7 < iVar2);
+        wheelIndex = wheelIndex + 1;
+        lVar3 = lVar3 + 1;
+      } while (lVar3 < iVar2);
     }
-    *(VehicleTreadAnimInfo *)((longlong)&(param_2->pose).field20_0xa0 + 0x5c) =
-         pVVar5->treadAnimInfo;
+    *(VehicleTreadAnimInfo *)((longlong)&(cent->pose).field20_0xa0 + 0x5c) =
+         vehicleClient->treadAnimInfo;
     CG_EntityWorkers_AcquireReadLock_Physics(NONE_LEGACY);
-    TreadSim_CageUpdate(this->m_localClientNum,pVVar5,pVVar4,param_1,param_2,
+    TreadSim_CageUpdate(this->m_localClientNum,vehicleClient,vehDef,obj,cent,
                         (tmat43_t<vec3_t> *)local_78);
-    TreadSim_ClipPlanes(this->m_localClientNum,pVVar5,pVVar4,param_1,param_2,
+    TreadSim_ClipPlanes(this->m_localClientNum,vehicleClient,vehDef,obj,cent,
                         (tmat43_t<vec3_t> *)local_78);
     TreadSim_SegmentCasts
-              (this->m_localClientNum,pVVar5,pVVar4,param_1,param_2,(tmat43_t<vec3_t> *)local_78);
-    fVar8 = ComputeForwardSpeed(this,pVVar5,param_2);
+              (this->m_localClientNum,vehicleClient,vehDef,obj,cent,(tmat43_t<vec3_t> *)local_78);
+    chassisFwSpeed = ComputeForwardSpeed(this,vehicleClient,cent);
     TreadSim_TreadAnimUpdate
-              (this->m_localClientNum,pVVar5,pVVar4,param_1,param_2,(tmat43_t<vec3_t> *)local_78,
-               fVar8);
+              (this->m_localClientNum,vehicleClient,vehDef,obj,cent,(tmat43_t<vec3_t> *)local_78,
+               chassisFwSpeed);
     CG_EntityWorkers_ReleaseReadLock_Physics(NONE_LEGACY);
     pdVar1 = DCONST_DVARBOOL_bg_vehicleDebugTreads;
     if (DCONST_DVARBOOL_bg_vehicleDebugTreads == (dvar_t *)0x0) {
@@ -1802,7 +1806,7 @@ CgVehicleSystem::UpdateWheelsBoneControllers_TreadSim
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_vehicleDebugTreads);
     if ((pdVar1->current).enabled != false) {
-      PhysicsCage_DrawDebug((pVVar5->treadAnimInfo).cageId,2);
+      PhysicsCage_DrawDebug((vehicleClient->treadAnimInfo).cageId,2);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -1842,7 +1846,7 @@ CgVehicleSystem::UpdateWheelsBoneControllers_TreadSim
 
 void __thiscall
 CgVehicleSystem::TreadBoneAnimInitResources
-          (CgVehicleSystem *this,centity_t *param_1,VehicleDef *param_2)
+          (CgVehicleSystem *this,centity_t *cent,VehicleDef *vehicleDef)
 
 {
   short sVar1;
@@ -1850,26 +1854,26 @@ CgVehicleSystem::TreadBoneAnimInitResources
   bool bVar3;
   ushort uVar4;
   uint uVar5;
-  scr_string_t sVar6;
-  int iVar7;
-  longlong lVar8;
-  VehicleClient *pVVar10;
-  bool *pbVar11;
-  int iVar12;
-  DObj *pDVar13;
-  DObj *pDVar14;
-  ushort *puVar15;
+  scr_string_t name;
+  int iVar6;
+  longlong lVar7;
+  VehicleClient *pVVar9;
+  bool *pbVar10;
+  int sideIndex;
+  DObj *pDVar11;
+  DObj *pDVar12;
+  ushort *puVar13;
   byte local_res10 [8];
   int local_res18 [2];
   VehicleClient *local_res20;
-  DObj *pDVar9;
+  DObj *pDVar8;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x2e1,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2 == (VehicleDef *)0x0) {
+  if (vehicleDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x2e2,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
@@ -1901,29 +1905,29 @@ CgVehicleSystem::TreadBoneAnimInitResources
   }
   lastUseTreadsSim = bVar3;
   if (bVar3 != false) {
-    lVar8 = (**(code **)(this->_padding_ + 0x20))(this,&param_1->nextState);
-    if (lVar8 == 0) {
+    lVar7 = (**(code **)(this->_padding_ + 0x20))(this,&cent->nextState);
+    if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x191,
                          ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
     }
-    if (*(int *)(lVar8 + 0x2d0) != 0) {
-      pDVar13 = (DObj *)0x0;
-      pbVar11 = &ms_treadAnimations[0].inUse;
-      pDVar9 = pDVar13;
+    if (*(int *)(lVar7 + 0x2d0) != 0) {
+      pDVar11 = (DObj *)0x0;
+      pbVar10 = &ms_treadAnimations[0].inUse;
+      pDVar8 = pDVar11;
       do {
-        if (*pbVar11 == false) {
-          if (7 < (uint)pDVar9) {
+        if (*pbVar10 == false) {
+          if (7 < (uint)pDVar8) {
             return;
           }
-          pVVar10 = GetClient(this,param_1);
-          local_res20 = pVVar10;
-          if (pVVar10 == (VehicleClient *)0x0) {
+          pVVar9 = GetClient(this,cent);
+          local_res20 = pVVar9;
+          if (pVVar9 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",
                                0x2eb,ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
           }
-          uVar5 = (uint)(param_1->nextState).number;
+          uVar5 = (uint)(cent->nextState).number;
           if (0x9e4 < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",
@@ -1948,7 +1952,7 @@ CgVehicleSystem::TreadBoneAnimInitResources
                                ,"%s\n\t( handle ) = %i");
           }
           sVar1 = clientObjMap[(int)uVar5];
-          pDVar9 = pDVar13;
+          pDVar8 = pDVar11;
           if (sVar1 != 0) {
             if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1957,37 +1961,37 @@ CgVehicleSystem::TreadBoneAnimInitResources
                                  "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                                  "%s\n\t( objIndex ) = %i");
             }
-            pDVar9 = (DObj *)(s_objBuf + (uint)(int)sVar1);
+            pDVar8 = (DObj *)(s_objBuf + (uint)(int)sVar1);
           }
-          bVar3 = IsDobjValidForVehicle(pDVar9);
+          bVar3 = IsDobjValidForVehicle(pDVar8);
           if (!bVar3) {
             return;
           }
-          if (pDVar9 == (DObj *)0x0) {
+          if (pDVar8 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",
                                0x2f4,ASSERT_TYPE_ASSERT,"(obj)",
                                "%s\n\tCan\'t get the DObj for the vehicle entity");
           }
-          puVar15 = (pVVar10->treadAnimInfo).tbaAnimIds;
-          pDVar14 = pDVar13;
+          puVar13 = (pVVar9->treadAnimInfo).tbaAnimIds;
+          pDVar12 = pDVar11;
           do {
-            iVar12 = (int)pDVar13;
-            if (*puVar15 == 0) {
-              sVar6 = BGVehicles::GetFirstTreadBoneTag(param_2,iVar12);
+            sideIndex = (int)pDVar11;
+            if (*puVar13 == 0) {
+              name = BGVehicles::GetFirstTreadBoneTag(vehicleDef,sideIndex);
               local_res10[0] = 0xfe;
-              if ((sVar6 != 0) &&
-                 (iVar7 = ::DObjGetBoneIndexInternal(pDVar9,sVar6,local_res10,local_res18),
-                 iVar7 != 0)) {
+              if ((name != 0) &&
+                 (iVar6 = ::DObjGetBoneIndexInternal(pDVar8,name,local_res10,local_res18),
+                 iVar6 != 0)) {
                 if (0xfd < local_res10[0]) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp"
                                      ,0x303,ASSERT_TYPE_ASSERT,"(firstTreadBone < 254)","%s");
                 }
-                uVar5 = BGVehicles::GetTreadBoneCount(param_2,iVar12);
+                uVar5 = BGVehicles::GetTreadBoneCount(vehicleDef,sideIndex);
                 if (uVar5 != 0) {
-                  uVar4 = TreadBoneAnimCreate(this,pDVar9,param_1,(uint)local_res10[0],uVar5);
-                  *puVar15 = uVar4;
+                  uVar4 = TreadBoneAnimCreate(this,pDVar8,cent,(uint)local_res10[0],uVar5);
+                  *puVar13 = uVar4;
                   if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp"
@@ -1995,23 +1999,23 @@ CgVehicleSystem::TreadBoneAnimInitResources
                                        "(r_taInfo.tbaAnimIds[treadNdx] != TreadBoneAnimId_Invalid)",
                                        "%s\n\tCould not create tread animation object");
                   }
-                  pDVar14 = (DObj *)(ulonglong)((int)pDVar14 + 1);
+                  pDVar12 = (DObj *)(ulonglong)((int)pDVar12 + 1);
                 }
               }
             }
-            pVVar10 = local_res20;
-            pDVar13 = (DObj *)(ulonglong)(iVar12 + 1U);
-            puVar15 = puVar15 + 1;
-          } while (iVar12 + 1U < 2);
+            pVVar9 = local_res20;
+            pDVar11 = (DObj *)(ulonglong)(sideIndex + 1U);
+            puVar13 = puVar13 + 1;
+          } while (sideIndex + 1U < 2);
           if ((local_res20->treadAnimInfo).cageId != 0) {
             return;
           }
-          if ((int)pDVar14 == 0) {
+          if ((int)pDVar12 == 0) {
             return;
           }
           uVar5 = PhysicsCage_Create(this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
                                      PhysicsCage_Midphase);
-          (pVVar10->treadAnimInfo).cageId = uVar5;
+          (pVVar9->treadAnimInfo).cageId = uVar5;
           if (uVar5 != 0) {
             return;
           }
@@ -2020,9 +2024,9 @@ CgVehicleSystem::TreadBoneAnimInitResources
                              0x317,ASSERT_TYPE_ASSERT,"(r_taInfo.cageId != PhysicsCageId_Invalid)",
                              "%s\n\tCould not create physics cage for vehicle");
         }
-        uVar5 = (uint)pDVar9 + 1;
-        pDVar9 = (DObj *)(ulonglong)uVar5;
-        pbVar11 = pbVar11 + 0xe24;
+        uVar5 = (uint)pDVar8 + 1;
+        pDVar8 = (DObj *)(ulonglong)uVar5;
+        pbVar10 = pbVar10 + 0xe24;
       } while (uVar5 < 8);
     }
   }
@@ -2036,35 +2040,35 @@ CgVehicleSystem::TreadBoneAnimInitResources
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-CgVehicleSystem::TreadBoneAnimDestroyResources(CgVehicleSystem *this,VehicleClient *param_1)
+CgVehicleSystem::TreadBoneAnimDestroyResources(CgVehicleSystem *this,VehicleClient *vehicleClient)
 
 {
   ushort uVar1;
-  uint uVar2;
-  bool bVar3;
-  longlong lVar4;
-  ushort *puVar5;
+  uint cageId;
+  bool bVar2;
+  longlong lVar3;
+  ushort *puVar4;
   
-  if (param_1 == (VehicleClient *)0x0) {
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  bVar3 = Sys_IsMainThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsMainThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_treads.cpp",799,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar2 = (param_1->treadAnimInfo).cageId;
-  if (uVar2 != 0) {
-    PhysicsCage_Destroy(uVar2);
-    (param_1->treadAnimInfo).cageId = 0;
+  cageId = (vehicleClient->treadAnimInfo).cageId;
+  if (cageId != 0) {
+    PhysicsCage_Destroy(cageId);
+    (vehicleClient->treadAnimInfo).cageId = 0;
   }
-  puVar5 = (param_1->treadAnimInfo).tbaAnimIds;
-  lVar4 = 2;
+  puVar4 = (vehicleClient->treadAnimInfo).tbaAnimIds;
+  lVar3 = 2;
   do {
-    uVar1 = *puVar5;
+    uVar1 = *puVar4;
     if (uVar1 != 0) {
       if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2079,11 +2083,11 @@ CgVehicleSystem::TreadBoneAnimDestroyResources(CgVehicleSystem *this,VehicleClie
                            ,ASSERT_TYPE_ASSERT,"(treadBoneAnimIndex >= 0)","%s");
       }
       (&DAT_1512e460c)[(ulonglong)uVar1 * 0xe24] = 0;
-      *puVar5 = 0;
+      *puVar4 = 0;
     }
-    puVar5 = puVar5 + 1;
-    lVar4 = lVar4 + -1;
-    if (lVar4 == 0) {
+    puVar4 = puVar4 + 1;
+    lVar3 = lVar3 + -1;
+    if (lVar3 == 0) {
       return;
     }
   } while( true );

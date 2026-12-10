@@ -17,19 +17,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140962100  Postload_Stream  (database/db_preload_inline.h:81)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl Postload_Stream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
-  if (param_1 != (param_2 != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,param_2,param_3);
+  if (streamStart != (ptr != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,ptr,size);
   }
-  if ((param_1 != NotAtStart) && (param_3 != 0)) {
-    if (0x7fffffff < param_3) {
+  if ((streamStart != NotAtStart) && (size != 0)) {
+    if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",0x62,
                          ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
     }
-    DB_IncStreamPos(param_3);
+    DB_IncStreamPos(size);
   }
   return;
 }
@@ -597,7 +597,7 @@ void __cdecl Load_ProcessStructLayout_FxWorldPtr(void)
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Load_ExecutionDef(DBStreamStart param_1)
+void __cdecl Load_ExecutionDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -605,7 +605,7 @@ void __cdecl Load_ExecutionDef(DBStreamStart param_1)
   XCam **ppXVar3;
   
   DB_PatchMem_PushAsset(0x68,varExecutionDef);
-  Load_Stream(param_1,varExecutionDef,0x68);
+  Load_Stream(streamStart,varExecutionDef,0x68);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varExecutionDef->name;
@@ -680,14 +680,14 @@ void __cdecl Load_ProcessStructLayout_FxImpactTable(void)
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Load_FxWorldTransientZone(DBStreamStart param_1)
+void __cdecl Load_FxWorldTransientZone(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
   
   DB_PatchMem_PushAsset(0x6e,varFxWorldTransientZone);
-  Load_Stream(param_1,varFxWorldTransientZone,0xa0);
+  Load_Stream(streamStart,varFxWorldTransientZone,0xa0);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varFxWorldTransientZone->name;
@@ -723,17 +723,17 @@ void __cdecl Load_FxWorldTransientZone(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeModelDefPtr(DBStreamStart param_1)
+void __cdecl Load_XCompositeModelDefPtr(DBStreamStart streamStart)
 
 {
   XCompositeModelDef *pXVar1;
-  XCompositeModelDef **ppXVar2;
-  XCompositeModelDef *pXVar3;
-  uchar *puVar4;
+  XCompositeModelDef **compositeModel;
+  XCompositeModelDef *pXVar2;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varXCompositeModelDefPtr,8);
+  Load_Stream(streamStart,varXCompositeModelDefPtr,8);
   DB_PushStreamPos(1);
-  ppXVar2 = varXCompositeModelDefPtr;
+  compositeModel = varXCompositeModelDefPtr;
   pXVar1 = *varXCompositeModelDefPtr;
   if (pXVar1 != (XCompositeModelDef *)0x0) {
     if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
@@ -745,20 +745,20 @@ void __cdecl Load_XCompositeModelDefPtr(DBStreamStart param_1)
       DB_PopStreamPos();
       return;
     }
-    pXVar3 = varXCompositeModelDef;
+    pXVar2 = varXCompositeModelDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppXVar2 = (XCompositeModelDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *compositeModel = (XCompositeModelDef *)g_streamPosGlob.pos;
     varXCompositeModelDef = (XCompositeModelDef *)g_streamPosGlob.pos;
     if (pXVar1 == (XCompositeModelDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_XCompositeModelDef(AtStart);
-    Load_XCompositeModelDefAsset(ppXVar2);
-    varXCompositeModelDef = pXVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(XCompositeModelDef **)puVar4 = *ppXVar2;
+    Load_XCompositeModelDefAsset(compositeModel);
+    varXCompositeModelDef = pXVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(XCompositeModelDef **)puVar3 = *compositeModel;
     }
     if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -984,25 +984,25 @@ FxWorldTransientZone * __cdecl AllocLoad_FxWorldTransientZone(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeModelDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeModelDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XCompositeModelDef *pXVar1;
-  XCompositeModelDef **ppXVar2;
-  XCompositeModelDef *pXVar3;
-  uchar *puVar4;
-  XCompositeModelDef **ppXVar5;
+  XCompositeModelDef **compositeModel;
+  XCompositeModelDef *pXVar2;
+  uchar *puVar3;
+  XCompositeModelDef **ptr;
   
-  Load_Stream(param_1,varXCompositeModelDefPtr,param_2 * 8);
-  ppXVar5 = varXCompositeModelDefPtr;
+  Load_Stream(streamStart,varXCompositeModelDefPtr,count * 8);
+  ptr = varXCompositeModelDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varXCompositeModelDefPtr = ppXVar5;
-    Load_Stream(NotAtStart,ppXVar5,8);
+    varXCompositeModelDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppXVar2 = varXCompositeModelDefPtr;
+    compositeModel = varXCompositeModelDefPtr;
     pXVar1 = *varXCompositeModelDefPtr;
     if (pXVar1 != (XCompositeModelDef *)0x0) {
       if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
@@ -1013,20 +1013,20 @@ void __cdecl Load_XCompositeModelDefPtrArray(DBStreamStart param_1,ulong64 param
         DB_ConvertOffsetToAlias((ulong64 *)varXCompositeModelDefPtr);
         goto LAB_14095aed6;
       }
-      pXVar3 = varXCompositeModelDef;
+      pXVar2 = varXCompositeModelDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppXVar2 = (XCompositeModelDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *compositeModel = (XCompositeModelDef *)g_streamPosGlob.pos;
       varXCompositeModelDef = (XCompositeModelDef *)g_streamPosGlob.pos;
       if (pXVar1 == (XCompositeModelDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_XCompositeModelDef(AtStart);
-      Load_XCompositeModelDefAsset(ppXVar2);
-      varXCompositeModelDef = pXVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(XCompositeModelDef **)puVar4 = *ppXVar2;
+      Load_XCompositeModelDefAsset(compositeModel);
+      varXCompositeModelDef = pXVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(XCompositeModelDef **)puVar3 = *compositeModel;
       }
       if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1034,8 +1034,8 @@ void __cdecl Load_XCompositeModelDefPtrArray(DBStreamStart param_1,ulong64 param
     }
 LAB_14095aed6:
     DB_PopStreamPos();
-    ppXVar5 = ppXVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -1047,18 +1047,18 @@ LAB_14095aed6:
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Load_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldTransientZoneArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
-  FxWorldTransientZone *pFVar3;
+  FxWorldTransientZone *data;
   
-  Load_Stream(param_1,varFxWorldTransientZone,param_2 * 0xa0);
-  pFVar3 = varFxWorldTransientZone;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxWorldTransientZone = pFVar3;
-    DB_PatchMem_PushAsset(0x6e,pFVar3);
+  Load_Stream(streamStart,varFxWorldTransientZone,count * 0xa0);
+  data = varFxWorldTransientZone;
+  for (; count != 0; count = count - 1) {
+    varFxWorldTransientZone = data;
+    DB_PatchMem_PushAsset(0x6e,data);
     Load_Stream(NotAtStart,varFxWorldTransientZone,0xa0);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -1071,7 +1071,7 @@ void __cdecl Load_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 param_
     varFxGlassSystem = pFVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar3 = pFVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -1097,26 +1097,26 @@ void __cdecl Load_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeModelDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XCompositeModelDef *pXVar1;
-  XCompositeModelDef **ppXVar2;
-  XCompositeModelDef *pXVar3;
-  uchar *puVar4;
+  XCompositeModelDef **compositeModel;
+  XCompositeModelDef *pXVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xcompositemodel_db.h"
                        ,0x1d9,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varXCompositeModelDefPtr,8);
     DB_PushStreamPos(1);
-    ppXVar2 = varXCompositeModelDefPtr;
+    compositeModel = varXCompositeModelDefPtr;
     pXVar1 = *varXCompositeModelDefPtr;
     if (pXVar1 != (XCompositeModelDef *)0x0) {
       if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
@@ -1127,20 +1127,20 @@ void __cdecl Load_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 para
         DB_ConvertOffsetToAlias((ulong64 *)varXCompositeModelDefPtr);
         goto LAB_14095b083;
       }
-      pXVar3 = varXCompositeModelDef;
+      pXVar2 = varXCompositeModelDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppXVar2 = (XCompositeModelDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *compositeModel = (XCompositeModelDef *)g_streamPosGlob.pos;
       varXCompositeModelDef = (XCompositeModelDef *)g_streamPosGlob.pos;
       if (pXVar1 == (XCompositeModelDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_XCompositeModelDef(AtStart);
-      Load_XCompositeModelDefAsset(ppXVar2);
-      varXCompositeModelDef = pXVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(XCompositeModelDef **)puVar4 = *ppXVar2;
+      Load_XCompositeModelDefAsset(compositeModel);
+      varXCompositeModelDef = pXVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(XCompositeModelDef **)puVar3 = *compositeModel;
       }
       if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1148,7 +1148,7 @@ void __cdecl Load_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_14095b083:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXCompositeModelDefPtr = (XCompositeModelDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -1162,14 +1162,14 @@ LAB_14095b083:
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Load_FxWorldTransientZoneStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldTransientZoneStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x6e,varFxWorldTransientZone);
       Load_Stream(AtStart,varFxWorldTransientZone,0xa0);
       DB_PushStreamPos(8);
@@ -1217,14 +1217,14 @@ void __cdecl Load_FxWorldTransientZoneStream(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeSubmodel(DBStreamStart param_1)
+void __cdecl Load_XCompositeSubmodel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   
-  Load_Stream(param_1,varXCompositeSubmodel,0x30);
+  Load_Stream(streamStart,varXCompositeSubmodel,0x30);
   ppcVar2 = varXString;
   varXString = &varXCompositeSubmodel->modelName;
   Load_XString(NotAtStart);
@@ -1264,17 +1264,17 @@ void __cdecl Load_ProcessStructLayout_SurfaceFxTablePtr(void)
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxWorldTransientZonePtr(DBStreamStart param_1)
+void __cdecl Load_FxWorldTransientZonePtr(DBStreamStart streamStart)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
-  FxWorldTransientZone **ppFVar3;
-  uchar *puVar4;
+  FxWorldTransientZone **transientZone;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varFxWorldTransientZonePtr,8);
+  Load_Stream(streamStart,varFxWorldTransientZonePtr,8);
   DB_PushStreamPos(1);
-  ppFVar3 = varFxWorldTransientZonePtr;
+  transientZone = varFxWorldTransientZonePtr;
   pFVar1 = *varFxWorldTransientZonePtr;
   if (pFVar1 != (FxWorldTransientZone *)0x0) {
     if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
@@ -1289,17 +1289,17 @@ void __cdecl Load_FxWorldTransientZonePtr(DBStreamStart param_1)
     pFVar2 = varFxWorldTransientZone;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppFVar3 = (FxWorldTransientZone *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *transientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
     varFxWorldTransientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
     if (pFVar1 == (FxWorldTransientZone *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_FxWorldTransientZone(AtStart);
-    Load_FxWorldTransientZoneAsset(ppFVar3);
+    Load_FxWorldTransientZoneAsset(transientZone);
     varFxWorldTransientZone = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxWorldTransientZone **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxWorldTransientZone **)puVar3 = *transientZone;
     }
     if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -1330,12 +1330,12 @@ void __cdecl Load_FxWorldTransientZonePtr(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemModel(DBStreamStart param_1)
+void __cdecl Load_MayhemModel(DBStreamStart streamStart)
 
 {
   XModel **ppXVar1;
   
-  Load_Stream(param_1,varMayhemModel,8);
+  Load_Stream(streamStart,varMayhemModel,8);
   ppXVar1 = varXModelPtr;
   varXModelPtr = &varMayhemModel->model;
   Load_XModelPtr(NotAtStart);
@@ -1365,12 +1365,12 @@ void __cdecl Load_MayhemModel(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactPack(DBStreamStart param_1)
+void __cdecl Load_FxImpactPack(DBStreamStart streamStart)
 
 {
   FxCombinedDef *pFVar1;
   
-  Load_Stream(param_1,varFxImpactPack,0x2b8);
+  Load_Stream(streamStart,varFxImpactPack,0x2b8);
   pFVar1 = varFxCombinedDef;
   varFxCombinedDef = varFxImpactPack->nonflesh;
   Load_FxCombinedDefArray(NotAtStart,0x40);
@@ -1428,21 +1428,21 @@ MayhemModel * __cdecl AllocLoad_MayhemModel(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XModel **ppXVar1;
-  MayhemModel *pMVar2;
+  MayhemModel *ptr;
   
-  Load_Stream(param_1,varMayhemModel,param_2 * 8);
-  pMVar2 = varMayhemModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varMayhemModel = pMVar2;
-    Load_Stream(NotAtStart,pMVar2,8);
+  Load_Stream(streamStart,varMayhemModel,count * 8);
+  ptr = varMayhemModel;
+  for (; count != 0; count = count - 1) {
+    varMayhemModel = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     ppXVar1 = varXModelPtr;
     varXModelPtr = &varMayhemModel->model;
     Load_XModelPtr(NotAtStart);
-    pMVar2 = pMVar2 + 1;
+    ptr = ptr + 1;
     varXModelPtr = ppXVar1;
   }
   return;
@@ -1497,13 +1497,13 @@ FxImpactPack * __cdecl AllocLoad_FxImpactPack(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XModel **ppXVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varMayhemModel,8);
       ppXVar1 = varXModelPtr;
       varXModelPtr = &varMayhemModel->model;
@@ -1540,23 +1540,23 @@ void __cdecl Load_MayhemModelStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactPackArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactPackArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
-  FxImpactPack *pFVar2;
+  FxImpactPack *ptr;
   
-  Load_Stream(param_1,varFxImpactPack,param_2 * 0x2b8);
-  pFVar2 = varFxImpactPack;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxImpactPack = pFVar2;
-    Load_Stream(NotAtStart,pFVar2,0x2b8);
+  Load_Stream(streamStart,varFxImpactPack,count * 0x2b8);
+  ptr = varFxImpactPack;
+  for (; count != 0; count = count - 1) {
+    varFxImpactPack = ptr;
+    Load_Stream(NotAtStart,ptr,0x2b8);
     pFVar1 = varFxCombinedDef;
     varFxCombinedDef = varFxImpactPack->nonflesh;
     Load_FxCombinedDefArray(NotAtStart,0x40);
     varFxCombinedDef = varFxImpactPack->flesh;
     Load_FxCombinedDefArray(NotAtStart,0x17);
-    pFVar2 = pFVar2 + 1;
+    ptr = ptr + 1;
     varFxCombinedDef = pFVar1;
   }
   return;
@@ -1578,10 +1578,10 @@ FxWorldTransientZone ** __cdecl AllocLoad_FxWorldTransientZonePtr(void)
 // 140956420  Load_MayhemObject  (db_generated/load/impl/archive_impl_mayhem_db.h:575)
 // global varMayhemObject 148db7178 HighGlobal MayhemObject * (8)
 
-void __cdecl Load_MayhemObject(DBStreamStart param_1)
+void __cdecl Load_MayhemObject(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varMayhemObject,8);
+  Load_Stream(streamStart,varMayhemObject,8);
   return;
 }
 
@@ -1591,25 +1591,25 @@ void __cdecl Load_MayhemObject(DBStreamStart param_1)
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxWorldTransientZonePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldTransientZonePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
-  FxWorldTransientZone **ppFVar3;
-  uchar *puVar4;
-  FxWorldTransientZone **ppFVar5;
+  FxWorldTransientZone **transientZone;
+  uchar *puVar3;
+  FxWorldTransientZone **ptr;
   
-  Load_Stream(param_1,varFxWorldTransientZonePtr,param_2 * 8);
-  ppFVar5 = varFxWorldTransientZonePtr;
+  Load_Stream(streamStart,varFxWorldTransientZonePtr,count * 8);
+  ptr = varFxWorldTransientZonePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxWorldTransientZonePtr = ppFVar5;
-    Load_Stream(NotAtStart,ppFVar5,8);
+    varFxWorldTransientZonePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxWorldTransientZonePtr;
+    transientZone = varFxWorldTransientZonePtr;
     pFVar1 = *varFxWorldTransientZonePtr;
     if (pFVar1 != (FxWorldTransientZone *)0x0) {
       if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
@@ -1623,17 +1623,17 @@ void __cdecl Load_FxWorldTransientZonePtrArray(DBStreamStart param_1,ulong64 par
       pFVar2 = varFxWorldTransientZone;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxWorldTransientZone *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *transientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
       varFxWorldTransientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
       if (pFVar1 == (FxWorldTransientZone *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxWorldTransientZone(AtStart);
-      Load_FxWorldTransientZoneAsset(ppFVar3);
+      Load_FxWorldTransientZoneAsset(transientZone);
       varFxWorldTransientZone = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxWorldTransientZone **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxWorldTransientZone **)puVar3 = *transientZone;
       }
       if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1641,8 +1641,8 @@ void __cdecl Load_FxWorldTransientZonePtrArray(DBStreamStart param_1,ulong64 par
     }
 LAB_140954ab6:
     DB_PopStreamPos();
-    ppFVar5 = ppFVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -1669,13 +1669,13 @@ LAB_140954ab6:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactPackStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactPackStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxImpactPack,0x2b8);
       pFVar1 = varFxCombinedDef;
       varFxCombinedDef = varFxImpactPack->nonflesh;
@@ -1715,13 +1715,13 @@ void __cdecl Load_FxImpactPackStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactEntry(DBStreamStart param_1)
+void __cdecl Load_FxImpactEntry(DBStreamStart streamStart)
 
 {
   FxImpactPack *pFVar1;
   FxImpactEntry *pFVar2;
   
-  Load_Stream(param_1,varFxImpactEntry,0x10);
+  Load_Stream(streamStart,varFxImpactEntry,0x10);
   pFVar2 = varFxImpactEntry;
   pFVar1 = varFxImpactPack;
   if (varFxImpactEntry->normal != (FxImpactPack *)0x0) {
@@ -1750,26 +1750,26 @@ void __cdecl Load_FxImpactEntry(DBStreamStart param_1)
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldTransientZonePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
-  FxWorldTransientZone **ppFVar3;
-  uchar *puVar4;
+  FxWorldTransientZone **transientZone;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x25f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxWorldTransientZonePtr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxWorldTransientZonePtr;
+    transientZone = varFxWorldTransientZonePtr;
     pFVar1 = *varFxWorldTransientZonePtr;
     if (pFVar1 != (FxWorldTransientZone *)0x0) {
       if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
@@ -1783,17 +1783,17 @@ void __cdecl Load_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong64 pa
       pFVar2 = varFxWorldTransientZone;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxWorldTransientZone *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *transientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
       varFxWorldTransientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
       if (pFVar1 == (FxWorldTransientZone *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxWorldTransientZone(AtStart);
-      Load_FxWorldTransientZoneAsset(ppFVar3);
+      Load_FxWorldTransientZoneAsset(transientZone);
       varFxWorldTransientZone = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxWorldTransientZone **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxWorldTransientZone **)puVar3 = *transientZone;
       }
       if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1801,7 +1801,7 @@ void __cdecl Load_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong64 pa
     }
 LAB_140954c63:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorldTransientZonePtr = (FxWorldTransientZone **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -1833,7 +1833,7 @@ LAB_140954c63:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxWorld(DBStreamStart param_1)
+void __cdecl Load_FxWorld(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -1844,7 +1844,7 @@ void __cdecl Load_FxWorld(DBStreamStart param_1)
   longlong lVar6;
   
   DB_PatchMem_PushAsset(0x1a,varFxWorld);
-  Load_Stream(param_1,varFxWorld,0x3cd0);
+  Load_Stream(streamStart,varFxWorld,0x3cd0);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varFxWorld->name;
@@ -1918,10 +1918,10 @@ XCompositeSubmodel * __cdecl AllocLoad_XCompositeSubmodel(void)
 // 140956440  Load_MayhemObjectArray  (db_generated/load/impl/archive_impl_mayhem_db.h:640)
 // global varMayhemObject 148db7178 HighGlobal MayhemObject * (8)
 
-void __cdecl Load_MayhemObjectArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemObjectArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varMayhemObject,param_2 * 8);
+  Load_Stream(streamStart,varMayhemObject,count * 8);
   return;
 }
 
@@ -1950,19 +1950,19 @@ void __cdecl Load_MayhemObjectArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeSubmodelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
-  XCompositeSubmodel *pXVar4;
+  XCompositeSubmodel *ptr;
   
-  Load_Stream(param_1,varXCompositeSubmodel,param_2 * 0x30);
-  pXVar4 = varXCompositeSubmodel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeSubmodel = pXVar4;
-    Load_Stream(NotAtStart,pXVar4,0x30);
+  Load_Stream(streamStart,varXCompositeSubmodel,count * 0x30);
+  ptr = varXCompositeSubmodel;
+  for (; count != 0; count = count - 1) {
+    varXCompositeSubmodel = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     ppcVar2 = varXString;
     varXString = &varXCompositeSubmodel->modelName;
     Load_XString(NotAtStart);
@@ -1974,7 +1974,7 @@ void __cdecl Load_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 param_2)
     varXModelPtr = &varXCompositeSubmodel->model;
     varscr_string_t = psVar1;
     Load_XModelPtr(NotAtStart);
-    pXVar4 = pXVar4 + 1;
+    ptr = ptr + 1;
     varXModelPtr = ppXVar3;
   }
   return;
@@ -1985,11 +1985,11 @@ void __cdecl Load_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 param_2)
 // global varMayhemObject unique:1000007c HighGlobal MayhemObject * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_MayhemObjectStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemObjectStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varMayhemObject,8);
       varMayhemObject = (MayhemObject *)g_streamPosGlob.pos;
     }
@@ -2026,15 +2026,15 @@ void __cdecl Load_MayhemObjectStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeSubmodelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeSubmodelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXCompositeSubmodel,0x30);
       ppcVar2 = varXString;
       varXString = &varXCompositeSubmodel->modelName;
@@ -2131,7 +2131,7 @@ ExecutionDef * __cdecl AllocLoad_ExecutionDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemData(DBStreamStart param_1)
+void __cdecl Load_MayhemData(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -2144,10 +2144,10 @@ void __cdecl Load_MayhemData(DBStreamStart param_1)
   MayhemAnim *pMVar8;
   MayhemObject *pMVar9;
   ulonglong uVar10;
-  MayhemModel *pMVar11;
+  MayhemModel *ptr;
   
   DB_PatchMem_PushAsset(10,varMayhemData);
-  Load_Stream(param_1,varMayhemData,0x50);
+  Load_Stream(streamStart,varMayhemData,0x50);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varMayhemData->name;
@@ -2177,14 +2177,14 @@ void __cdecl Load_MayhemData(DBStreamStart param_1)
     varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
     uVar10 = (ulonglong)varMayhemData->numModels;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
-    pMVar11 = varMayhemModel;
+    ptr = varMayhemModel;
     for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-      varMayhemModel = pMVar11;
-      Load_Stream(NotAtStart,pMVar11,8);
+      varMayhemModel = ptr;
+      Load_Stream(NotAtStart,ptr,8);
       ppXVar3 = varXModelPtr;
       varXModelPtr = &varMayhemModel->model;
       Load_XModelPtr(NotAtStart);
-      pMVar11 = pMVar11 + 1;
+      ptr = ptr + 1;
       varXModelPtr = ppXVar3;
     }
     varMayhemModel = pMVar4;
@@ -2267,14 +2267,14 @@ LAB_1409550d8:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeSubCompositeModel(DBStreamStart param_1)
+void __cdecl Load_XCompositeSubCompositeModel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
   
-  Load_Stream(param_1,varXCompositeSubCompositeModel,0x30);
+  Load_Stream(streamStart,varXCompositeSubCompositeModel,0x30);
   ppcVar2 = varXString;
   varXString = &varXCompositeSubCompositeModel->compositeModelName;
   Load_XString(NotAtStart);
@@ -2318,21 +2318,21 @@ void __cdecl Load_XCompositeSubCompositeModel(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   FxImpactPack *pFVar2;
   FxImpactEntry *pFVar3;
-  FxImpactEntry *pFVar4;
-  longlong lVar5;
-  FxImpactPack *pFVar6;
+  FxImpactEntry *ptr;
+  longlong lVar4;
+  FxImpactPack *pFVar5;
   
-  Load_Stream(param_1,varFxImpactEntry,param_2 << 4);
-  pFVar4 = varFxImpactEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxImpactEntry = pFVar4;
-    Load_Stream(NotAtStart,pFVar4,0x10);
+  Load_Stream(streamStart,varFxImpactEntry,count << 4);
+  ptr = varFxImpactEntry;
+  for (; count != 0; count = count - 1) {
+    varFxImpactEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     pFVar3 = varFxImpactEntry;
     pFVar2 = varFxImpactPack;
     if (varFxImpactEntry->normal != (FxImpactPack *)0x0) {
@@ -2341,20 +2341,20 @@ void __cdecl Load_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
       pFVar3->normal = (FxImpactPack *)g_streamPosGlob.pos;
       varFxImpactPack = (FxImpactPack *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x570);
-      lVar5 = 2;
-      pFVar6 = varFxImpactPack;
+      lVar4 = 2;
+      pFVar5 = varFxImpactPack;
       do {
-        varFxImpactPack = pFVar6;
-        Load_Stream(NotAtStart,pFVar6,0x2b8);
+        varFxImpactPack = pFVar5;
+        Load_Stream(NotAtStart,pFVar5,0x2b8);
         pFVar1 = varFxCombinedDef;
         varFxCombinedDef = varFxImpactPack->nonflesh;
         Load_FxCombinedDefArray(NotAtStart,0x40);
         varFxCombinedDef = varFxImpactPack->flesh;
         Load_FxCombinedDefArray(NotAtStart,0x17);
-        pFVar6 = pFVar6 + 1;
-        lVar5 = lVar5 + -1;
+        pFVar5 = pFVar5 + 1;
+        lVar4 = lVar4 + -1;
         varFxCombinedDef = pFVar1;
-      } while (lVar5 != 0);
+      } while (lVar4 != 0);
     }
     pFVar3 = varFxImpactEntry;
     if (varFxImpactEntry->exit != (FxImpactPack *)0x0) {
@@ -2364,22 +2364,22 @@ void __cdecl Load_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
       pFVar3->exit = (FxImpactPack *)g_streamPosGlob.pos;
       varFxImpactPack = (FxImpactPack *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x570);
-      lVar5 = 2;
-      pFVar6 = varFxImpactPack;
+      lVar4 = 2;
+      pFVar5 = varFxImpactPack;
       do {
-        varFxImpactPack = pFVar6;
-        Load_Stream(NotAtStart,pFVar6,0x2b8);
+        varFxImpactPack = pFVar5;
+        Load_Stream(NotAtStart,pFVar5,0x2b8);
         pFVar1 = varFxCombinedDef;
         varFxCombinedDef = varFxImpactPack->nonflesh;
         Load_FxCombinedDefArray(NotAtStart,0x40);
         varFxCombinedDef = varFxImpactPack->flesh;
         Load_FxCombinedDefArray(NotAtStart,0x17);
-        pFVar6 = pFVar6 + 1;
-        lVar5 = lVar5 + -1;
+        pFVar5 = pFVar5 + 1;
+        lVar4 = lVar4 + -1;
         varFxCombinedDef = pFVar1;
-      } while (lVar5 != 0);
+      } while (lVar4 != 0);
     }
-    pFVar4 = pFVar4 + 1;
+    ptr = ptr + 1;
     varFxImpactPack = pFVar2;
   }
   return;
@@ -2397,19 +2397,19 @@ void __cdecl Load_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Load_ExecutionDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ExecutionDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCam **ppXVar3;
-  ExecutionDef *pEVar4;
+  ExecutionDef *data;
   
-  Load_Stream(param_1,varExecutionDef,param_2 * 0x68);
-  pEVar4 = varExecutionDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varExecutionDef = pEVar4;
-    DB_PatchMem_PushAsset(0x68,pEVar4);
+  Load_Stream(streamStart,varExecutionDef,count * 0x68);
+  data = varExecutionDef;
+  for (; count != 0; count = count - 1) {
+    varExecutionDef = data;
+    DB_PatchMem_PushAsset(0x68,data);
     Load_Stream(NotAtStart,varExecutionDef,0x68);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -2430,7 +2430,7 @@ void __cdecl Load_ExecutionDefArray(DBStreamStart param_1,ulong64 param_2)
     varXCamPtr = ppXVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pEVar4 = pEVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -2463,7 +2463,7 @@ void __cdecl Load_ExecutionDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
@@ -2472,8 +2472,8 @@ void __cdecl Load_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
   longlong lVar4;
   FxImpactPack *pFVar5;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxImpactEntry,0x10);
       pFVar3 = varFxImpactEntry;
       pFVar2 = varFxImpactPack;
@@ -2544,15 +2544,15 @@ void __cdecl Load_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Load_ExecutionDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ExecutionDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCam **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x68,varExecutionDef);
       Load_Stream(AtStart,varExecutionDef,0x68);
       DB_PushStreamPos(8);
@@ -2613,7 +2613,7 @@ void __cdecl Load_ExecutionDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactTable(DBStreamStart param_1)
+void __cdecl Load_FxImpactTable(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -2626,7 +2626,7 @@ void __cdecl Load_FxImpactTable(DBStreamStart param_1)
   ulonglong uVar8;
   
   DB_PatchMem_PushAsset(0x29,varFxImpactTable);
-  Load_Stream(param_1,varFxImpactTable,0x28);
+  Load_Stream(streamStart,varFxImpactTable,0x28);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varFxImpactTable->name;
@@ -2676,17 +2676,17 @@ void __cdecl Load_FxImpactTable(DBStreamStart param_1)
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ExecutionDefPtr(DBStreamStart param_1)
+void __cdecl Load_ExecutionDefPtr(DBStreamStart streamStart)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
-  ExecutionDef **ppEVar3;
-  uchar *puVar4;
+  ExecutionDef **executionDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varExecutionDefPtr,8);
+  Load_Stream(streamStart,varExecutionDefPtr,8);
   DB_PushStreamPos(1);
-  ppEVar3 = varExecutionDefPtr;
+  executionDef = varExecutionDefPtr;
   pEVar1 = *varExecutionDefPtr;
   if (pEVar1 != (ExecutionDef *)0x0) {
     if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
@@ -2701,17 +2701,17 @@ void __cdecl Load_ExecutionDefPtr(DBStreamStart param_1)
     pEVar2 = varExecutionDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppEVar3 = (ExecutionDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *executionDef = (ExecutionDef *)g_streamPosGlob.pos;
     varExecutionDef = (ExecutionDef *)g_streamPosGlob.pos;
     if (pEVar1 == (ExecutionDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_ExecutionDef(AtStart);
-    Load_ExecutionDefAsset(ppEVar3);
+    Load_ExecutionDefAsset(executionDef);
     varExecutionDef = pEVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(ExecutionDef **)puVar4 = *ppEVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(ExecutionDef **)puVar3 = *executionDef;
     }
     if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -2775,7 +2775,7 @@ FxWorld * __cdecl AllocLoad_FxWorld(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -2783,14 +2783,14 @@ void __cdecl Load_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
   FxGlassSystem *pFVar3;
   FxWorldTransientZone **ppFVar4;
   FxWorldTransientZone **ppFVar5;
-  FxWorld *pFVar6;
-  longlong lVar7;
+  FxWorld *data;
+  longlong lVar6;
   
-  Load_Stream(param_1,varFxWorld,param_2 * 0x3cd0);
-  pFVar6 = varFxWorld;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxWorld = pFVar6;
-    DB_PatchMem_PushAsset(0x1a,pFVar6);
+  Load_Stream(streamStart,varFxWorld,count * 0x3cd0);
+  data = varFxWorld;
+  for (; count != 0; count = count - 1) {
+    varFxWorld = data;
+    DB_PatchMem_PushAsset(0x1a,data);
     Load_Stream(NotAtStart,varFxWorld,0x3cd0);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -2808,18 +2808,18 @@ void __cdecl Load_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
     varFxWorldTransientZonePtr = varFxWorld->transientZones;
     varFxGlassSystem = pFVar3;
     Load_Stream(NotAtStart,varFxWorldTransientZonePtr,0x3000);
-    lVar7 = 0x600;
+    lVar6 = 0x600;
     ppFVar5 = varFxWorldTransientZonePtr;
     do {
       varFxWorldTransientZonePtr = ppFVar5;
       Load_FxWorldTransientZonePtr(NotAtStart);
       ppFVar5 = ppFVar5 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
     varFxWorldTransientZonePtr = ppFVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar6 = pFVar6 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -2852,7 +2852,7 @@ void __cdecl Load_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -2862,8 +2862,8 @@ void __cdecl Load_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
   FxWorldTransientZone **ppFVar5;
   longlong lVar6;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x1a,varFxWorld);
       Load_Stream(AtStart,varFxWorld,0x3cd0);
       DB_PushStreamPos(8);
@@ -2923,17 +2923,17 @@ void __cdecl Load_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxWorldPtr(DBStreamStart param_1)
+void __cdecl Load_FxWorldPtr(DBStreamStart streamStart)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
-  FxWorld **ppFVar3;
-  uchar *puVar4;
+  FxWorld **curFxWorld;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varFxWorldPtr,8);
+  Load_Stream(streamStart,varFxWorldPtr,8);
   DB_PushStreamPos(1);
-  ppFVar3 = varFxWorldPtr;
+  curFxWorld = varFxWorldPtr;
   pFVar1 = *varFxWorldPtr;
   if (pFVar1 != (FxWorld *)0x0) {
     if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
@@ -2948,17 +2948,17 @@ void __cdecl Load_FxWorldPtr(DBStreamStart param_1)
     pFVar2 = varFxWorld;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppFVar3 = (FxWorld *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *curFxWorld = (FxWorld *)g_streamPosGlob.pos;
     varFxWorld = (FxWorld *)g_streamPosGlob.pos;
     if (pFVar1 == (FxWorld *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_FxWorld(AtStart);
-    Load_FxWorldAsset(ppFVar3);
+    Load_FxWorldAsset(curFxWorld);
     varFxWorld = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxWorld **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxWorld **)puVar3 = *curFxWorld;
     }
     if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -2986,25 +2986,25 @@ ExecutionDef ** __cdecl AllocLoad_ExecutionDefPtr(void)
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ExecutionDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ExecutionDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
-  ExecutionDef **ppEVar3;
-  uchar *puVar4;
-  ExecutionDef **ppEVar5;
+  ExecutionDef **executionDef;
+  uchar *puVar3;
+  ExecutionDef **ptr;
   
-  Load_Stream(param_1,varExecutionDefPtr,param_2 * 8);
-  ppEVar5 = varExecutionDefPtr;
+  Load_Stream(streamStart,varExecutionDefPtr,count * 8);
+  ptr = varExecutionDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varExecutionDefPtr = ppEVar5;
-    Load_Stream(NotAtStart,ppEVar5,8);
+    varExecutionDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppEVar3 = varExecutionDefPtr;
+    executionDef = varExecutionDefPtr;
     pEVar1 = *varExecutionDefPtr;
     if (pEVar1 != (ExecutionDef *)0x0) {
       if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
@@ -3018,17 +3018,17 @@ void __cdecl Load_ExecutionDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pEVar2 = varExecutionDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppEVar3 = (ExecutionDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *executionDef = (ExecutionDef *)g_streamPosGlob.pos;
       varExecutionDef = (ExecutionDef *)g_streamPosGlob.pos;
       if (pEVar1 == (ExecutionDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ExecutionDef(AtStart);
-      Load_ExecutionDefAsset(ppEVar3);
+      Load_ExecutionDefAsset(executionDef);
       varExecutionDef = pEVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ExecutionDef **)puVar4 = *ppEVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ExecutionDef **)puVar3 = *executionDef;
       }
       if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3036,8 +3036,8 @@ void __cdecl Load_ExecutionDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409524a6:
     DB_PopStreamPos();
-    ppEVar5 = ppEVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -3074,26 +3074,26 @@ XCompositeSubCompositeModel * __cdecl AllocLoad_XCompositeSubCompositeModel(void
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ExecutionDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
-  ExecutionDef **ppEVar3;
-  uchar *puVar4;
+  ExecutionDef **executionDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_execution_db.h"
                        ,0x341,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varExecutionDefPtr,8);
     DB_PushStreamPos(1);
-    ppEVar3 = varExecutionDefPtr;
+    executionDef = varExecutionDefPtr;
     pEVar1 = *varExecutionDefPtr;
     if (pEVar1 != (ExecutionDef *)0x0) {
       if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
@@ -3107,17 +3107,17 @@ void __cdecl Load_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pEVar2 = varExecutionDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppEVar3 = (ExecutionDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *executionDef = (ExecutionDef *)g_streamPosGlob.pos;
       varExecutionDef = (ExecutionDef *)g_streamPosGlob.pos;
       if (pEVar1 == (ExecutionDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ExecutionDef(AtStart);
-      Load_ExecutionDefAsset(ppEVar3);
+      Load_ExecutionDefAsset(executionDef);
       varExecutionDef = pEVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ExecutionDef **)puVar4 = *ppEVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ExecutionDef **)puVar3 = *executionDef;
       }
       if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3125,7 +3125,7 @@ void __cdecl Load_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140952653:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varExecutionDefPtr = (ExecutionDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3155,19 +3155,19 @@ LAB_140952653:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeSubCompositeModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
-  XCompositeSubCompositeModel *pXVar4;
+  XCompositeSubCompositeModel *ptr;
   
-  Load_Stream(param_1,varXCompositeSubCompositeModel,param_2 * 0x30);
-  pXVar4 = varXCompositeSubCompositeModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeSubCompositeModel = pXVar4;
-    Load_Stream(NotAtStart,pXVar4,0x30);
+  Load_Stream(streamStart,varXCompositeSubCompositeModel,count * 0x30);
+  ptr = varXCompositeSubCompositeModel;
+  for (; count != 0; count = count - 1) {
+    varXCompositeSubCompositeModel = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     ppcVar2 = varXString;
     varXString = &varXCompositeSubCompositeModel->compositeModelName;
     Load_XString(NotAtStart);
@@ -3179,7 +3179,7 @@ void __cdecl Load_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulong64
     varXCompositeModelDefPtr = &varXCompositeSubCompositeModel->compositeModel;
     varscr_string_t = psVar1;
     Load_XCompositeModelDefPtr(NotAtStart);
-    pXVar4 = pXVar4 + 1;
+    ptr = ptr + 1;
     varXCompositeModelDefPtr = ppXVar3;
   }
   return;
@@ -3198,7 +3198,7 @@ void __cdecl Load_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulong64
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Postload_ExecutionDef(DBStreamStart param_1)
+void __cdecl Postload_ExecutionDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -3206,10 +3206,10 @@ void __cdecl Postload_ExecutionDef(DBStreamStart param_1)
   XCam **ppXVar3;
   
   DB_PatchMem_PostLoad_PushAsset(0x68,varExecutionDef);
-  if (param_1 != (varExecutionDef != (ExecutionDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varExecutionDef,0x68);
+  if (streamStart != (varExecutionDef != (ExecutionDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varExecutionDef,0x68);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x68);
   }
   DB_PushStreamPos(8);
@@ -3287,15 +3287,15 @@ FxImpactTable * __cdecl AllocLoad_FxImpactTable(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeSubCompositeModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeSubCompositeModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXCompositeSubCompositeModel,0x30);
       ppcVar2 = varXString;
       varXString = &varXCompositeSubCompositeModel->compositeModelName;
@@ -3348,7 +3348,7 @@ void __cdecl Load_XCompositeSubCompositeModelStream(DBStreamStart param_1,ulong6
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactTableArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -3358,14 +3358,14 @@ void __cdecl Load_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
   FxImpactEntry *pFVar5;
   FxImpactTable *pFVar6;
   FxImpactEntry *pFVar7;
-  FxImpactTable *pFVar8;
-  ulonglong uVar9;
+  FxImpactTable *data;
+  ulonglong uVar8;
   
-  Load_Stream(param_1,varFxImpactTable,param_2 * 0x28);
-  pFVar8 = varFxImpactTable;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxImpactTable = pFVar8;
-    DB_PatchMem_PushAsset(0x29,pFVar8);
+  Load_Stream(streamStart,varFxImpactTable,count * 0x28);
+  data = varFxImpactTable;
+  for (; count != 0; count = count - 1) {
+    varFxImpactTable = data;
+    DB_PatchMem_PushAsset(0x29,data);
     Load_Stream(NotAtStart,varFxImpactTable,0x28);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -3382,7 +3382,7 @@ void __cdecl Load_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
       uVar1 = varFxImpactTable->impactTypeCount;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
       pFVar7 = varFxImpactEntry;
-      for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+      for (uVar8 = (ulonglong)uVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
         varFxImpactEntry = pFVar7;
         Load_FxImpactEntry(NotAtStart);
         pFVar7 = pFVar7 + 1;
@@ -3407,7 +3407,7 @@ void __cdecl Load_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
     varImpactType = piVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar8 = pFVar8 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -3438,7 +3438,7 @@ void __cdecl Load_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeModelDef(DBStreamStart param_1)
+void __cdecl Load_XCompositeModelDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -3451,7 +3451,7 @@ void __cdecl Load_XCompositeModelDef(DBStreamStart param_1)
   longlong lVar8;
   
   DB_PatchMem_PushAsset(0x60,varXCompositeModelDef);
-  Load_Stream(param_1,varXCompositeModelDef,0x18);
+  Load_Stream(streamStart,varXCompositeModelDef,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varXCompositeModelDef->name;
@@ -3555,7 +3555,7 @@ FxWorld ** __cdecl AllocLoad_FxWorldPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactTableStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -3567,12 +3567,12 @@ void __cdecl Load_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
   FxImpactEntry *pFVar7;
   ulonglong uVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x377,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x29,varFxImpactTable);
     Load_Stream(AtStart,varFxImpactTable,0x28);
     DB_PushStreamPos(8);
@@ -3641,25 +3641,25 @@ void __cdecl Load_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxWorldPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
-  FxWorld **ppFVar3;
-  uchar *puVar4;
-  FxWorld **ppFVar5;
+  FxWorld **curFxWorld;
+  uchar *puVar3;
+  FxWorld **ptr;
   
-  Load_Stream(param_1,varFxWorldPtr,param_2 * 8);
-  ppFVar5 = varFxWorldPtr;
+  Load_Stream(streamStart,varFxWorldPtr,count * 8);
+  ptr = varFxWorldPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxWorldPtr = ppFVar5;
-    Load_Stream(NotAtStart,ppFVar5,8);
+    varFxWorldPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxWorldPtr;
+    curFxWorld = varFxWorldPtr;
     pFVar1 = *varFxWorldPtr;
     if (pFVar1 != (FxWorld *)0x0) {
       if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
@@ -3673,17 +3673,17 @@ void __cdecl Load_FxWorldPtrArray(DBStreamStart param_1,ulong64 param_2)
       pFVar2 = varFxWorld;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxWorld *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *curFxWorld = (FxWorld *)g_streamPosGlob.pos;
       varFxWorld = (FxWorld *)g_streamPosGlob.pos;
       if (pFVar1 == (FxWorld *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxWorld(AtStart);
-      Load_FxWorldAsset(ppFVar3);
+      Load_FxWorldAsset(curFxWorld);
       varFxWorld = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxWorld **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxWorld **)puVar3 = *curFxWorld;
       }
       if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3691,8 +3691,8 @@ void __cdecl Load_FxWorldPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140954256:
     DB_PopStreamPos();
-    ppFVar5 = ppFVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -3717,17 +3717,17 @@ LAB_140954256:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactTablePtr(DBStreamStart param_1)
+void __cdecl Load_FxImpactTablePtr(DBStreamStart streamStart)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
-  FxImpactTable **ppFVar3;
-  uchar *puVar4;
+  FxImpactTable **impactFx;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varFxImpactTablePtr,8);
+  Load_Stream(streamStart,varFxImpactTablePtr,8);
   DB_PushStreamPos(1);
-  ppFVar3 = varFxImpactTablePtr;
+  impactFx = varFxImpactTablePtr;
   pFVar1 = *varFxImpactTablePtr;
   if (pFVar1 != (FxImpactTable *)0x0) {
     if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
@@ -3742,17 +3742,17 @@ void __cdecl Load_FxImpactTablePtr(DBStreamStart param_1)
     pFVar2 = varFxImpactTable;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppFVar3 = (FxImpactTable *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *impactFx = (FxImpactTable *)g_streamPosGlob.pos;
     varFxImpactTable = (FxImpactTable *)g_streamPosGlob.pos;
     if (pFVar1 == (FxImpactTable *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_FxImpactTable(AtStart);
-    Load_FxImpactTableAsset(ppFVar3);
+    Load_FxImpactTableAsset(impactFx);
     varFxImpactTable = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxImpactTable **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxImpactTable **)puVar3 = *impactFx;
     }
     if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -3783,26 +3783,26 @@ void __cdecl Load_FxImpactTablePtr(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxWorldPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
-  FxWorld **ppFVar3;
-  uchar *puVar4;
+  FxWorld **curFxWorld;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x38f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxWorldPtr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxWorldPtr;
+    curFxWorld = varFxWorldPtr;
     pFVar1 = *varFxWorldPtr;
     if (pFVar1 != (FxWorld *)0x0) {
       if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
@@ -3816,17 +3816,17 @@ void __cdecl Load_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
       pFVar2 = varFxWorld;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxWorld *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *curFxWorld = (FxWorld *)g_streamPosGlob.pos;
       varFxWorld = (FxWorld *)g_streamPosGlob.pos;
       if (pFVar1 == (FxWorld *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxWorld(AtStart);
-      Load_FxWorldAsset(ppFVar3);
+      Load_FxWorldAsset(curFxWorld);
       varFxWorld = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxWorld **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxWorld **)puVar3 = *curFxWorld;
       }
       if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3834,7 +3834,7 @@ void __cdecl Load_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140954403:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorldPtr = (FxWorld **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3848,17 +3848,17 @@ LAB_140954403:
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Postload_FxWorldTransientZone(DBStreamStart param_1)
+void __cdecl Postload_FxWorldTransientZone(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x6e,varFxWorldTransientZone);
-  if (param_1 != (varFxWorldTransientZone != (FxWorldTransientZone *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxWorldTransientZone,0xa0);
+  if (streamStart != (varFxWorldTransientZone != (FxWorldTransientZone *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxWorldTransientZone,0xa0);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0xa0);
   }
   DB_PushStreamPos(8);
@@ -3928,7 +3928,7 @@ XCompositeModelDef * __cdecl AllocLoad_XCompositeModelDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeModelDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -3937,14 +3937,14 @@ void __cdecl Load_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param_2)
   XCompositeModelDef *pXVar4;
   XCompositeSubmodel *pXVar5;
   XCompositeSubCompositeModel *pXVar6;
-  XCompositeModelDef *pXVar7;
-  longlong lVar8;
+  XCompositeModelDef *data;
+  longlong lVar7;
   
-  Load_Stream(param_1,varXCompositeModelDef,param_2 * 0x18);
-  pXVar7 = varXCompositeModelDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeModelDef = pXVar7;
-    DB_PatchMem_PushAsset(0x60,pXVar7);
+  Load_Stream(streamStart,varXCompositeModelDef,count * 0x18);
+  data = varXCompositeModelDef;
+  for (; count != 0; count = count - 1) {
+    varXCompositeModelDef = data;
+    DB_PatchMem_PushAsset(0x60,data);
     Load_Stream(NotAtStart,varXCompositeModelDef,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -3959,14 +3959,14 @@ void __cdecl Load_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param_2)
       pXVar4->submodels = (XCompositeSubmodel *)g_streamPosGlob.pos;
       varXCompositeSubmodel = (XCompositeSubmodel *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x1e0);
-      lVar8 = 10;
+      lVar7 = 10;
       pXVar5 = varXCompositeSubmodel;
       do {
         varXCompositeSubmodel = pXVar5;
         Load_XCompositeSubmodel(NotAtStart);
         pXVar5 = pXVar5 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
     }
     pXVar4 = varXCompositeModelDef;
     pXVar3 = varXCompositeSubCompositeModel;
@@ -3977,19 +3977,19 @@ void __cdecl Load_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param_2)
       pXVar4->subCompositeModels = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
       varXCompositeSubCompositeModel = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x1e0);
-      lVar8 = 10;
+      lVar7 = 10;
       pXVar6 = varXCompositeSubCompositeModel;
       do {
         varXCompositeSubCompositeModel = pXVar6;
         Load_XCompositeSubCompositeModel(NotAtStart);
         pXVar6 = pXVar6 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
     }
     varXCompositeSubCompositeModel = pXVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pXVar7 = pXVar7 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4042,25 +4042,25 @@ FxImpactTable ** __cdecl AllocLoad_FxImpactTablePtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactTablePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactTablePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
-  FxImpactTable **ppFVar3;
-  uchar *puVar4;
-  FxImpactTable **ppFVar5;
+  FxImpactTable **impactFx;
+  uchar *puVar3;
+  FxImpactTable **ptr;
   
-  Load_Stream(param_1,varFxImpactTablePtr,param_2 * 8);
-  ppFVar5 = varFxImpactTablePtr;
+  Load_Stream(streamStart,varFxImpactTablePtr,count * 8);
+  ptr = varFxImpactTablePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxImpactTablePtr = ppFVar5;
-    Load_Stream(NotAtStart,ppFVar5,8);
+    varFxImpactTablePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxImpactTablePtr;
+    impactFx = varFxImpactTablePtr;
     pFVar1 = *varFxImpactTablePtr;
     if (pFVar1 != (FxImpactTable *)0x0) {
       if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
@@ -4074,17 +4074,17 @@ void __cdecl Load_FxImpactTablePtrArray(DBStreamStart param_1,ulong64 param_2)
       pFVar2 = varFxImpactTable;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxImpactTable *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *impactFx = (FxImpactTable *)g_streamPosGlob.pos;
       varFxImpactTable = (FxImpactTable *)g_streamPosGlob.pos;
       if (pFVar1 == (FxImpactTable *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxImpactTable(AtStart);
-      Load_FxImpactTableAsset(ppFVar3);
+      Load_FxImpactTableAsset(impactFx);
       varFxImpactTable = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxImpactTable **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxImpactTable **)puVar3 = *impactFx;
       }
       if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -4092,8 +4092,8 @@ void __cdecl Load_FxImpactTablePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140953816:
     DB_PopStreamPos();
-    ppFVar5 = ppFVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4123,7 +4123,7 @@ LAB_140953816:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XCompositeModelDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XCompositeModelDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -4134,8 +4134,8 @@ void __cdecl Load_XCompositeModelDefStream(DBStreamStart param_1,ulong64 param_2
   XCompositeSubCompositeModel *pXVar6;
   longlong lVar7;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x60,varXCompositeModelDef);
       Load_Stream(AtStart,varXCompositeModelDef,0x18);
       DB_PushStreamPos(8);
@@ -4211,23 +4211,23 @@ void __cdecl Load_XCompositeModelDefStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeModelDefPtr(DBStreamStart param_1)
+void __cdecl Postload_XCompositeModelDefPtr(DBStreamStart streamStart)
 
 {
   XCompositeModelDef *pXVar1;
-  XCompositeModelDef **ppXVar2;
-  XCompositeModelDef *pXVar3;
-  uchar *puVar4;
+  XCompositeModelDef **compositeModel;
+  XCompositeModelDef *pXVar2;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varXCompositeModelDefPtr != (XCompositeModelDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXCompositeModelDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varXCompositeModelDefPtr != (XCompositeModelDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXCompositeModelDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppXVar2 = varXCompositeModelDefPtr;
+  compositeModel = varXCompositeModelDefPtr;
   pXVar1 = *varXCompositeModelDefPtr;
   if (pXVar1 != (XCompositeModelDef *)0x0) {
     if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
@@ -4238,19 +4238,19 @@ void __cdecl Postload_XCompositeModelDefPtr(DBStreamStart param_1)
       DB_ConvertOffsetToAlias((ulong64 *)varXCompositeModelDefPtr);
       goto LAB_140963494;
     }
-    pXVar3 = varXCompositeModelDef;
+    pXVar2 = varXCompositeModelDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppXVar2 = (XCompositeModelDef *)g_streamPosGlob.pos;
+    *compositeModel = (XCompositeModelDef *)g_streamPosGlob.pos;
     varXCompositeModelDef = (XCompositeModelDef *)g_streamPosGlob.pos;
     if (pXVar1 == (XCompositeModelDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_XCompositeModelDef(AtStart);
-    Load_XCompositeModelDefAsset(ppXVar2);
-    varXCompositeModelDef = pXVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(XCompositeModelDef **)puVar4 = *ppXVar2;
+    Load_XCompositeModelDefAsset(compositeModel);
+    varXCompositeModelDef = pXVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(XCompositeModelDef **)puVar3 = *compositeModel;
     }
     if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -4282,26 +4282,26 @@ LAB_140963494:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxImpactTablePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
-  FxImpactTable **ppFVar3;
-  uchar *puVar4;
+  FxImpactTable **impactFx;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x3f3,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxImpactTablePtr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxImpactTablePtr;
+    impactFx = varFxImpactTablePtr;
     pFVar1 = *varFxImpactTablePtr;
     if (pFVar1 != (FxImpactTable *)0x0) {
       if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
@@ -4315,17 +4315,17 @@ void __cdecl Load_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param_2)
       pFVar2 = varFxImpactTable;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxImpactTable *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *impactFx = (FxImpactTable *)g_streamPosGlob.pos;
       varFxImpactTable = (FxImpactTable *)g_streamPosGlob.pos;
       if (pFVar1 == (FxImpactTable *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxImpactTable(AtStart);
-      Load_FxImpactTableAsset(ppFVar3);
+      Load_FxImpactTableAsset(impactFx);
       varFxImpactTable = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxImpactTable **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxImpactTable **)puVar3 = *impactFx;
       }
       if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -4333,7 +4333,7 @@ void __cdecl Load_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409539c3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxImpactTablePtr = (FxImpactTable **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -4399,12 +4399,12 @@ MayhemData * __cdecl AllocLoad_MayhemData(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxEntry(DBStreamStart param_1)
+void __cdecl Load_SurfaceFxEntry(DBStreamStart streamStart)
 
 {
   FxCombinedDef *pFVar1;
   
-  Load_Stream(param_1,varSurfaceFxEntry,0x208);
+  Load_Stream(streamStart,varSurfaceFxEntry,0x208);
   pFVar1 = varFxCombinedDef;
   varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
   Load_FxCombinedDef(NotAtStart);
@@ -4423,18 +4423,18 @@ void __cdecl Load_SurfaceFxEntry(DBStreamStart param_1)
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Postload_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldTransientZoneArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
-  FxWorldTransientZone *pFVar3;
+  FxWorldTransientZone *data;
   
-  Postload_Stream(param_1,varFxWorldTransientZone,param_2 * 0xa0);
-  pFVar3 = varFxWorldTransientZone;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxWorldTransientZone = pFVar3;
-    DB_PatchMem_PostLoad_PushAsset(0x6e,pFVar3);
+  Postload_Stream(streamStart,varFxWorldTransientZone,count * 0xa0);
+  data = varFxWorldTransientZone;
+  for (; count != 0; count = count - 1) {
+    varFxWorldTransientZone = data;
+    DB_PatchMem_PostLoad_PushAsset(0x6e,data);
     if (varFxWorldTransientZone == (FxWorldTransientZone *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varFxWorldTransientZone,0xa0);
     }
@@ -4449,7 +4449,7 @@ void __cdecl Postload_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 pa
     varFxGlassSystem = pFVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar3 = pFVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4489,7 +4489,7 @@ void __cdecl Postload_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -4501,18 +4501,18 @@ void __cdecl Load_MayhemDataArray(DBStreamStart param_1,ulong64 param_2)
   MayhemModel *pMVar7;
   MayhemAnim *pMVar8;
   MayhemObject *pMVar9;
-  MayhemModel *pMVar10;
-  ulonglong uVar11;
-  MayhemData *pMVar12;
+  MayhemModel *ptr;
+  ulonglong uVar10;
+  MayhemData *data;
   
-  Load_Stream(param_1,varMayhemData,param_2 * 0x50);
-  pMVar12 = varMayhemData;
+  Load_Stream(streamStart,varMayhemData,count * 0x50);
+  data = varMayhemData;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varMayhemData = pMVar12;
-    DB_PatchMem_PushAsset(10,pMVar12);
+    varMayhemData = data;
+    DB_PatchMem_PushAsset(10,data);
     Load_Stream(NotAtStart,varMayhemData,0x50);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4541,16 +4541,16 @@ void __cdecl Load_MayhemDataArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pMVar6->models = (MayhemModel *)g_streamPosGlob.pos;
       varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varMayhemData->numModels;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar11 * 8);
-      pMVar10 = varMayhemModel;
-      for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varMayhemModel = pMVar10;
-        Load_Stream(NotAtStart,pMVar10,8);
+      uVar10 = (ulonglong)varMayhemData->numModels;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
+      ptr = varMayhemModel;
+      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
+        varMayhemModel = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         ppXVar3 = varXModelPtr;
         varXModelPtr = &varMayhemModel->model;
         Load_XModelPtr(NotAtStart);
-        pMVar10 = pMVar10 + 1;
+        ptr = ptr + 1;
         varXModelPtr = ppXVar3;
       }
       varMayhemModel = pMVar4;
@@ -4605,8 +4605,8 @@ LAB_1409553d8:
 LAB_140955460:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pMVar12 = pMVar12 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4620,19 +4620,19 @@ LAB_140955460:
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Postload_FxWorldTransientZoneStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldTransientZoneStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x41b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x6e,varFxWorldTransientZone);
@@ -4653,7 +4653,7 @@ void __cdecl Postload_FxWorldTransientZoneStream(DBStreamStart param_1,ulong64 p
     varFxGlassSystem = pFVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorldTransientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -4696,7 +4696,7 @@ void __cdecl Postload_FxWorldTransientZoneStream(DBStreamStart param_1,ulong64 p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -4708,16 +4708,16 @@ void __cdecl Load_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
   MayhemModel *pMVar7;
   MayhemAnim *pMVar8;
   MayhemObject *pMVar9;
-  MayhemModel *pMVar10;
-  ulonglong uVar11;
+  MayhemModel *ptr;
+  ulonglong uVar10;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x41c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(10,varMayhemData);
@@ -4749,16 +4749,16 @@ void __cdecl Load_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pMVar6->models = (MayhemModel *)g_streamPosGlob.pos;
       varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varMayhemData->numModels;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar11 * 8);
-      pMVar10 = varMayhemModel;
-      for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varMayhemModel = pMVar10;
-        Load_Stream(NotAtStart,pMVar10,8);
+      uVar10 = (ulonglong)varMayhemData->numModels;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
+      ptr = varMayhemModel;
+      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
+        varMayhemModel = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         ppXVar3 = varXModelPtr;
         varXModelPtr = &varMayhemModel->model;
         Load_XModelPtr(NotAtStart);
-        pMVar10 = pMVar10 + 1;
+        ptr = ptr + 1;
         varXModelPtr = ppXVar3;
       }
       varMayhemModel = pMVar4;
@@ -4813,7 +4813,7 @@ LAB_140955c35:
 LAB_140955cbd:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemData = (MayhemData *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -4839,17 +4839,17 @@ LAB_140955cbd:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemDataPtr(DBStreamStart param_1)
+void __cdecl Load_MayhemDataPtr(DBStreamStart streamStart)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
-  MayhemData **ppMVar3;
-  uchar *puVar4;
+  MayhemData **mayhem;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varMayhemDataPtr,8);
+  Load_Stream(streamStart,varMayhemDataPtr,8);
   DB_PushStreamPos(1);
-  ppMVar3 = varMayhemDataPtr;
+  mayhem = varMayhemDataPtr;
   pMVar1 = *varMayhemDataPtr;
   if (pMVar1 != (MayhemData *)0x0) {
     if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
@@ -4864,17 +4864,17 @@ void __cdecl Load_MayhemDataPtr(DBStreamStart param_1)
     pMVar2 = varMayhemData;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppMVar3 = (MayhemData *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *mayhem = (MayhemData *)g_streamPosGlob.pos;
     varMayhemData = (MayhemData *)g_streamPosGlob.pos;
     if (pMVar1 == (MayhemData *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_MayhemData(AtStart);
-    Load_MayhemDataAsset(ppMVar3);
+    Load_MayhemDataAsset(mayhem);
     varMayhemData = pMVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(MayhemData **)puVar4 = *ppMVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(MayhemData **)puVar3 = *mayhem;
     }
     if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -4890,23 +4890,23 @@ void __cdecl Load_MayhemDataPtr(DBStreamStart param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 
-void __cdecl Postload_FxWorldTransientZonePtr(DBStreamStart param_1)
+void __cdecl Postload_FxWorldTransientZonePtr(DBStreamStart streamStart)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
-  FxWorldTransientZone **ppFVar3;
-  uchar *puVar4;
+  FxWorldTransientZone **transientZone;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varFxWorldTransientZonePtr != (FxWorldTransientZone **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxWorldTransientZonePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varFxWorldTransientZonePtr != (FxWorldTransientZone **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxWorldTransientZonePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppFVar3 = varFxWorldTransientZonePtr;
+  transientZone = varFxWorldTransientZonePtr;
   pFVar1 = *varFxWorldTransientZonePtr;
   if (pFVar1 != (FxWorldTransientZone *)0x0) {
     if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
@@ -4920,16 +4920,16 @@ void __cdecl Postload_FxWorldTransientZonePtr(DBStreamStart param_1)
     pFVar2 = varFxWorldTransientZone;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppFVar3 = (FxWorldTransientZone *)g_streamPosGlob.pos;
+    *transientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
     varFxWorldTransientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
     if (pFVar1 == (FxWorldTransientZone *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_FxWorldTransientZone(AtStart);
-    Load_FxWorldTransientZoneAsset(ppFVar3);
+    Load_FxWorldTransientZoneAsset(transientZone);
     varFxWorldTransientZone = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxWorldTransientZone **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxWorldTransientZone **)puVar3 = *transientZone;
     }
     if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -4989,23 +4989,23 @@ SurfaceFxEntry * __cdecl AllocLoad_SurfaceFxEntry(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SurfaceFxEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
-  SurfaceFxEntry *pSVar2;
+  SurfaceFxEntry *ptr;
   
-  Load_Stream(param_1,varSurfaceFxEntry,param_2 * 0x208);
-  pSVar2 = varSurfaceFxEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSurfaceFxEntry = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x208);
+  Load_Stream(streamStart,varSurfaceFxEntry,count * 0x208);
+  ptr = varSurfaceFxEntry;
+  for (; count != 0; count = count - 1) {
+    varSurfaceFxEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x208);
     pFVar1 = varFxCombinedDef;
     varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
     Load_FxCombinedDef(NotAtStart);
     varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
     Load_FxCombinedDefArray(NotAtStart,0x40);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varFxCombinedDef = pFVar1;
   }
   return;
@@ -5057,14 +5057,14 @@ XCompositeModelDef ** __cdecl AllocPostload_XCompositeModelDefPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeModelDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeModelDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XCompositeModelDef **ppXVar1;
   
-  Postload_Stream(param_1,varXCompositeModelDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varXCompositeModelDefPtr,count * 8);
   ppXVar1 = varXCompositeModelDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varXCompositeModelDefPtr = ppXVar1;
     Postload_XCompositeModelDefPtr(NotAtStart);
     ppXVar1 = ppXVar1 + 1;
@@ -5095,13 +5095,13 @@ void __cdecl Postload_XCompositeModelDefPtrArray(DBStreamStart param_1,ulong64 p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SurfaceFxEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSurfaceFxEntry,0x208);
       pFVar1 = varFxCombinedDef;
       varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
@@ -5140,21 +5140,21 @@ void __cdecl Load_SurfaceFxEntryStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeModelDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XCompositeModelDef *pXVar1;
-  XCompositeModelDef **ppXVar2;
-  XCompositeModelDef *pXVar3;
-  uchar *puVar4;
+  XCompositeModelDef **compositeModel;
+  XCompositeModelDef *pXVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xcompositemodel_db.h"
                        ,0x462,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varXCompositeModelDefPtr != (XCompositeModelDef **)g_streamPosGlob.pos) {
@@ -5168,7 +5168,7 @@ void __cdecl Postload_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppXVar2 = varXCompositeModelDefPtr;
+    compositeModel = varXCompositeModelDefPtr;
     pXVar1 = *varXCompositeModelDefPtr;
     if (pXVar1 != (XCompositeModelDef *)0x0) {
       if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
@@ -5179,20 +5179,20 @@ void __cdecl Postload_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 
         DB_ConvertOffsetToAlias((ulong64 *)varXCompositeModelDefPtr);
         goto LAB_1409636e5;
       }
-      pXVar3 = varXCompositeModelDef;
+      pXVar2 = varXCompositeModelDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppXVar2 = (XCompositeModelDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *compositeModel = (XCompositeModelDef *)g_streamPosGlob.pos;
       varXCompositeModelDef = (XCompositeModelDef *)g_streamPosGlob.pos;
       if (pXVar1 == (XCompositeModelDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_XCompositeModelDef(AtStart);
-      Load_XCompositeModelDefAsset(ppXVar2);
-      varXCompositeModelDef = pXVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(XCompositeModelDef **)puVar4 = *ppXVar2;
+      Load_XCompositeModelDefAsset(compositeModel);
+      varXCompositeModelDef = pXVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(XCompositeModelDef **)puVar3 = *compositeModel;
       }
       if (pXVar1 == (XCompositeModelDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5200,7 +5200,7 @@ void __cdecl Postload_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 
     }
 LAB_1409636e5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXCompositeModelDefPtr = (XCompositeModelDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5236,7 +5236,7 @@ LAB_1409636e5:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxTable(DBStreamStart param_1)
+void __cdecl Load_SurfaceFxTable(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
@@ -5245,10 +5245,10 @@ void __cdecl Load_SurfaceFxTable(DBStreamStart param_1)
   SurfaceFxEntry *pSVar4;
   SurfaceFxTable *pSVar5;
   longlong lVar6;
-  SurfaceFxEntry *pSVar7;
+  SurfaceFxEntry *ptr;
   
   DB_PatchMem_PushAsset(0x2a,varSurfaceFxTable);
-  Load_Stream(param_1,varSurfaceFxTable,0x28);
+  Load_Stream(streamStart,varSurfaceFxTable,0x28);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varSurfaceFxTable->name;
@@ -5263,16 +5263,16 @@ void __cdecl Load_SurfaceFxTable(DBStreamStart param_1)
     varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
     lVar6 = (longlong)varSurfaceFxTable->numTableEntry;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar6 * 0x208);
-    pSVar7 = varSurfaceFxEntry;
+    ptr = varSurfaceFxEntry;
     for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-      varSurfaceFxEntry = pSVar7;
-      Load_Stream(NotAtStart,pSVar7,0x208);
+      varSurfaceFxEntry = ptr;
+      Load_Stream(NotAtStart,ptr,0x208);
       pFVar3 = varFxCombinedDef;
       varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
       Load_FxCombinedDef(NotAtStart);
       varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
       Load_FxCombinedDefArray(NotAtStart,0x40);
-      pSVar7 = pSVar7 + 1;
+      ptr = ptr + 1;
       varFxCombinedDef = pFVar3;
     }
   }
@@ -5318,17 +5318,17 @@ void __cdecl Load_SurfaceFxTable(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeSubmodel(DBStreamStart param_1)
+void __cdecl Postload_XCompositeSubmodel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   
-  if (param_1 != (varXCompositeSubmodel != (XCompositeSubmodel *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXCompositeSubmodel,0x30);
+  if (streamStart != (varXCompositeSubmodel != (XCompositeSubmodel *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXCompositeSubmodel,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   ppcVar2 = varXString;
@@ -5406,25 +5406,25 @@ FxWorldTransientZone ** __cdecl AllocPostload_FxWorldTransientZonePtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemDataPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemDataPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
-  MayhemData **ppMVar3;
-  uchar *puVar4;
-  MayhemData **ppMVar5;
+  MayhemData **mayhem;
+  uchar *puVar3;
+  MayhemData **ptr;
   
-  Load_Stream(param_1,varMayhemDataPtr,param_2 * 8);
-  ppMVar5 = varMayhemDataPtr;
+  Load_Stream(streamStart,varMayhemDataPtr,count * 8);
+  ptr = varMayhemDataPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varMayhemDataPtr = ppMVar5;
-    Load_Stream(NotAtStart,ppMVar5,8);
+    varMayhemDataPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppMVar3 = varMayhemDataPtr;
+    mayhem = varMayhemDataPtr;
     pMVar1 = *varMayhemDataPtr;
     if (pMVar1 != (MayhemData *)0x0) {
       if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
@@ -5438,17 +5438,17 @@ void __cdecl Load_MayhemDataPtrArray(DBStreamStart param_1,ulong64 param_2)
       pMVar2 = varMayhemData;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppMVar3 = (MayhemData *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *mayhem = (MayhemData *)g_streamPosGlob.pos;
       varMayhemData = (MayhemData *)g_streamPosGlob.pos;
       if (pMVar1 == (MayhemData *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_MayhemData(AtStart);
-      Load_MayhemDataAsset(ppMVar3);
+      Load_MayhemDataAsset(mayhem);
       varMayhemData = pMVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(MayhemData **)puVar4 = *ppMVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(MayhemData **)puVar3 = *mayhem;
       }
       if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5456,8 +5456,8 @@ void __cdecl Load_MayhemDataPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409557a6:
     DB_PopStreamPos();
-    ppMVar5 = ppMVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5465,14 +5465,14 @@ LAB_1409557a6:
 // 140960660  Postload_FxWorldTransientZonePtrArray  (db_generated/load/impl/archive_impl_fx_world_db.h:1160)
 // global varFxWorldTransientZonePtr 148db7278 HighGlobal FxWorldTransientZone * * (8)
 
-void __cdecl Postload_FxWorldTransientZonePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldTransientZonePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorldTransientZone **ppFVar1;
   
-  Postload_Stream(param_1,varFxWorldTransientZonePtr,param_2 * 8);
+  Postload_Stream(streamStart,varFxWorldTransientZonePtr,count * 8);
   ppFVar1 = varFxWorldTransientZonePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxWorldTransientZonePtr = ppFVar1;
     Postload_FxWorldTransientZonePtr(NotAtStart);
     ppFVar1 = ppFVar1 + 1;
@@ -5501,26 +5501,26 @@ void __cdecl Postload_FxWorldTransientZonePtrArray(DBStreamStart param_1,ulong64
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemDataPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
-  MayhemData **ppMVar3;
-  uchar *puVar4;
+  MayhemData **mayhem;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x498,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varMayhemDataPtr,8);
     DB_PushStreamPos(1);
-    ppMVar3 = varMayhemDataPtr;
+    mayhem = varMayhemDataPtr;
     pMVar1 = *varMayhemDataPtr;
     if (pMVar1 != (MayhemData *)0x0) {
       if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
@@ -5534,17 +5534,17 @@ void __cdecl Load_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
       pMVar2 = varMayhemData;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppMVar3 = (MayhemData *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *mayhem = (MayhemData *)g_streamPosGlob.pos;
       varMayhemData = (MayhemData *)g_streamPosGlob.pos;
       if (pMVar1 == (MayhemData *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_MayhemData(AtStart);
-      Load_MayhemDataAsset(ppMVar3);
+      Load_MayhemDataAsset(mayhem);
       varMayhemData = pMVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(MayhemData **)puVar4 = *ppMVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(MayhemData **)puVar3 = *mayhem;
       }
       if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5552,7 +5552,7 @@ void __cdecl Load_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140955953:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemDataPtr = (MayhemData **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5576,21 +5576,21 @@ ExecutionDef * __cdecl AllocPostload_ExecutionDef(void)
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldTransientZonePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
-  FxWorldTransientZone **ppFVar3;
-  uchar *puVar4;
+  FxWorldTransientZone **transientZone;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x4a2,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxWorldTransientZonePtr != (FxWorldTransientZone **)g_streamPosGlob.pos) {
@@ -5604,7 +5604,7 @@ void __cdecl Postload_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong6
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppFVar3 = varFxWorldTransientZonePtr;
+    transientZone = varFxWorldTransientZonePtr;
     pFVar1 = *varFxWorldTransientZonePtr;
     if (pFVar1 != (FxWorldTransientZone *)0x0) {
       if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
@@ -5618,17 +5618,17 @@ void __cdecl Postload_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong6
       pFVar2 = varFxWorldTransientZone;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxWorldTransientZone *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *transientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
       varFxWorldTransientZone = (FxWorldTransientZone *)g_streamPosGlob.pos;
       if (pFVar1 == (FxWorldTransientZone *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_FxWorldTransientZone(AtStart);
-      Load_FxWorldTransientZoneAsset(ppFVar3);
+      Load_FxWorldTransientZoneAsset(transientZone);
       varFxWorldTransientZone = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxWorldTransientZone **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxWorldTransientZone **)puVar3 = *transientZone;
       }
       if (pFVar1 == (FxWorldTransientZone *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5636,7 +5636,7 @@ void __cdecl Postload_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong6
     }
 LAB_140960855:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorldTransientZonePtr = (FxWorldTransientZone **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5666,7 +5666,7 @@ LAB_140960855:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemInstance(DBStreamStart param_1)
+void __cdecl Load_MayhemInstance(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -5675,7 +5675,7 @@ void __cdecl Load_MayhemInstance(DBStreamStart param_1)
   MayhemInstance *pMVar4;
   ClientEntityLinkToDef *pCVar5;
   
-  Load_Stream(param_1,varMayhemInstance,0x50);
+  Load_Stream(streamStart,varMayhemInstance,0x50);
   ppMVar3 = varMayhemDataPtr;
   varMayhemDataPtr = &varMayhemInstance->mayhem;
   Load_MayhemDataPtr(NotAtStart);
@@ -5712,14 +5712,14 @@ LAB_140955e7a:
 // 14095E270  Postload_ExecutionDefArray  (db_generated/load/impl/archive_impl_bg_execution_db.h:1193)
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 
-void __cdecl Postload_ExecutionDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ExecutionDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ExecutionDef *pEVar1;
   
-  Postload_Stream(param_1,varExecutionDef,param_2 * 0x68);
+  Postload_Stream(streamStart,varExecutionDef,count * 0x68);
   pEVar1 = varExecutionDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varExecutionDef = pEVar1;
     Postload_ExecutionDef(NotAtStart);
     pEVar1 = pEVar1 + 1;
@@ -5755,7 +5755,7 @@ void __cdecl Postload_ExecutionDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxWorld(DBStreamStart param_1)
+void __cdecl Postload_FxWorld(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -5766,10 +5766,10 @@ void __cdecl Postload_FxWorld(DBStreamStart param_1)
   longlong lVar6;
   
   DB_PatchMem_PostLoad_PushAsset(0x1a,varFxWorld);
-  if (param_1 != (varFxWorld != (FxWorld *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxWorld,0x3cd0);
+  if (streamStart != (varFxWorld != (FxWorld *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxWorld,0x3cd0);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x3cd0);
   }
   DB_PushStreamPos(8);
@@ -5819,20 +5819,20 @@ void __cdecl Postload_FxWorld(DBStreamStart param_1)
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Postload_ExecutionDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ExecutionDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCam **ppXVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_execution_db.h"
                        ,0x4c1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x68,varExecutionDef);
@@ -5861,7 +5861,7 @@ void __cdecl Postload_ExecutionDefStream(DBStreamStart param_1,ulong64 param_2)
     varXCamPtr = ppXVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varExecutionDef = (ExecutionDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -5875,23 +5875,23 @@ void __cdecl Postload_ExecutionDefStream(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 
-void __cdecl Postload_ExecutionDefPtr(DBStreamStart param_1)
+void __cdecl Postload_ExecutionDefPtr(DBStreamStart streamStart)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
-  ExecutionDef **ppEVar3;
-  uchar *puVar4;
+  ExecutionDef **executionDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varExecutionDefPtr != (ExecutionDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varExecutionDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varExecutionDefPtr != (ExecutionDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varExecutionDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppEVar3 = varExecutionDefPtr;
+  executionDef = varExecutionDefPtr;
   pEVar1 = *varExecutionDefPtr;
   if (pEVar1 != (ExecutionDef *)0x0) {
     if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
@@ -5905,16 +5905,16 @@ void __cdecl Postload_ExecutionDefPtr(DBStreamStart param_1)
     pEVar2 = varExecutionDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppEVar3 = (ExecutionDef *)g_streamPosGlob.pos;
+    *executionDef = (ExecutionDef *)g_streamPosGlob.pos;
     varExecutionDef = (ExecutionDef *)g_streamPosGlob.pos;
     if (pEVar1 == (ExecutionDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_ExecutionDef(AtStart);
-    Load_ExecutionDefAsset(ppEVar3);
+    Load_ExecutionDefAsset(executionDef);
     varExecutionDef = pEVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(ExecutionDef **)puVar4 = *ppEVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(ExecutionDef **)puVar3 = *executionDef;
     }
     if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5983,7 +5983,7 @@ SurfaceFxTable * __cdecl AllocLoad_SurfaceFxTable(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SurfaceFxTableArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
@@ -5991,15 +5991,15 @@ void __cdecl Load_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
   FxCombinedDef *pFVar3;
   SurfaceFxEntry *pSVar4;
   SurfaceFxTable *pSVar5;
-  SurfaceFxEntry *pSVar6;
-  SurfaceFxTable *pSVar7;
-  longlong lVar8;
+  SurfaceFxEntry *ptr;
+  SurfaceFxTable *data;
+  longlong lVar6;
   
-  Load_Stream(param_1,varSurfaceFxTable,param_2 * 0x28);
-  pSVar7 = varSurfaceFxTable;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSurfaceFxTable = pSVar7;
-    DB_PatchMem_PushAsset(0x2a,pSVar7);
+  Load_Stream(streamStart,varSurfaceFxTable,count * 0x28);
+  data = varSurfaceFxTable;
+  for (; count != 0; count = count - 1) {
+    varSurfaceFxTable = data;
+    DB_PatchMem_PushAsset(0x2a,data);
     Load_Stream(NotAtStart,varSurfaceFxTable,0x28);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -6013,18 +6013,18 @@ void __cdecl Load_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pSVar5->table = (SurfaceFxEntry *)g_streamPosGlob.pos;
       varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
-      lVar8 = (longlong)varSurfaceFxTable->numTableEntry;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar8 * 0x208);
-      pSVar6 = varSurfaceFxEntry;
-      for (; lVar8 != 0; lVar8 = lVar8 + -1) {
-        varSurfaceFxEntry = pSVar6;
-        Load_Stream(NotAtStart,pSVar6,0x208);
+      lVar6 = (longlong)varSurfaceFxTable->numTableEntry;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar6 * 0x208);
+      ptr = varSurfaceFxEntry;
+      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
+        varSurfaceFxEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x208);
         pFVar3 = varFxCombinedDef;
         varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
         Load_FxCombinedDef(NotAtStart);
         varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
         Load_FxCombinedDefArray(NotAtStart,0x40);
-        pSVar6 = pSVar6 + 1;
+        ptr = ptr + 1;
         varFxCombinedDef = pFVar3;
       }
     }
@@ -6041,7 +6041,7 @@ void __cdecl Load_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
     DB_PopStreamPos();
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar7 = pSVar7 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -6099,20 +6099,20 @@ XCompositeSubmodel * __cdecl AllocPostload_XCompositeSubmodel(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeSubmodelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
-  XCompositeSubmodel *pXVar4;
+  XCompositeSubmodel *ptr;
   
-  Postload_Stream(param_1,varXCompositeSubmodel,param_2 * 0x30);
-  pXVar4 = varXCompositeSubmodel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeSubmodel = pXVar4;
-    if (pXVar4 == (XCompositeSubmodel *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pXVar4,0x30);
+  Postload_Stream(streamStart,varXCompositeSubmodel,count * 0x30);
+  ptr = varXCompositeSubmodel;
+  for (; count != 0; count = count - 1) {
+    varXCompositeSubmodel = ptr;
+    if (ptr == (XCompositeSubmodel *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x30);
     }
     ppcVar2 = varXString;
     varXString = &varXCompositeSubmodel->modelName;
@@ -6125,7 +6125,7 @@ void __cdecl Postload_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 para
     varXModelPtr = &varXCompositeSubmodel->model;
     varscr_string_t = psVar1;
     Postload_XModelPtr(NotAtStart);
-    pXVar4 = pXVar4 + 1;
+    ptr = ptr + 1;
     varXModelPtr = ppXVar3;
   }
   return;
@@ -6162,7 +6162,7 @@ void __cdecl Postload_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SurfaceFxTableStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
@@ -6171,14 +6171,14 @@ void __cdecl Load_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
   SurfaceFxEntry *pSVar4;
   SurfaceFxTable *pSVar5;
   longlong lVar6;
-  SurfaceFxEntry *pSVar7;
+  SurfaceFxEntry *ptr;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x510,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x2a,varSurfaceFxTable);
     Load_Stream(AtStart,varSurfaceFxTable,0x28);
     DB_PushStreamPos(8);
@@ -6195,16 +6195,16 @@ void __cdecl Load_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
       varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
       lVar6 = (longlong)varSurfaceFxTable->numTableEntry;
       Load_Stream(AtStart,g_streamPosGlob.pos,lVar6 * 0x208);
-      pSVar7 = varSurfaceFxEntry;
+      ptr = varSurfaceFxEntry;
       for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-        varSurfaceFxEntry = pSVar7;
-        Load_Stream(NotAtStart,pSVar7,0x208);
+        varSurfaceFxEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x208);
         pFVar3 = varFxCombinedDef;
         varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
         Load_FxCombinedDef(NotAtStart);
         varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
         Load_FxCombinedDefArray(NotAtStart,0x40);
-        pSVar7 = pSVar7 + 1;
+        ptr = ptr + 1;
         varFxCombinedDef = pFVar3;
       }
     }
@@ -6247,17 +6247,17 @@ void __cdecl Load_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxTablePtr(DBStreamStart param_1)
+void __cdecl Load_SurfaceFxTablePtr(DBStreamStart streamStart)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
-  SurfaceFxTable **ppSVar3;
-  uchar *puVar4;
+  SurfaceFxTable **surfaceFx;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSurfaceFxTablePtr,8);
+  Load_Stream(streamStart,varSurfaceFxTablePtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varSurfaceFxTablePtr;
+  surfaceFx = varSurfaceFxTablePtr;
   pSVar1 = *varSurfaceFxTablePtr;
   if (pSVar1 != (SurfaceFxTable *)0x0) {
     if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
@@ -6272,17 +6272,17 @@ void __cdecl Load_SurfaceFxTablePtr(DBStreamStart param_1)
     pSVar2 = varSurfaceFxTable;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SurfaceFxTable *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *surfaceFx = (SurfaceFxTable *)g_streamPosGlob.pos;
     varSurfaceFxTable = (SurfaceFxTable *)g_streamPosGlob.pos;
     if (pSVar1 == (SurfaceFxTable *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SurfaceFxTable(AtStart);
-    Load_SurfaceFxTableAsset(ppSVar3);
+    Load_SurfaceFxTableAsset(surfaceFx);
     varSurfaceFxTable = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SurfaceFxTable **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SurfaceFxTable **)puVar3 = *surfaceFx;
     }
     if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6331,20 +6331,20 @@ ExecutionDef ** __cdecl AllocPostload_ExecutionDefPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeSubmodelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeSubmodelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xcompositemodel_db.h"
                        ,0x521,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varXCompositeSubmodel != (XCompositeSubmodel *)g_streamPosGlob.pos) {
@@ -6364,7 +6364,7 @@ void __cdecl Postload_XCompositeSubmodelStream(DBStreamStart param_1,ulong64 par
     varXModelPtr = &varXCompositeSubmodel->model;
     varscr_string_t = psVar1;
     Postload_XModelPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXCompositeSubmodel = (XCompositeSubmodel *)g_streamPosGlob.pos;
     varXModelPtr = ppXVar3;
   }
@@ -6377,14 +6377,14 @@ void __cdecl Postload_XCompositeSubmodelStream(DBStreamStart param_1,ulong64 par
 // 14095E430  Postload_ExecutionDefPtrArray  (db_generated/load/impl/archive_impl_bg_execution_db.h:1320)
 // global varExecutionDefPtr 148db72b8 HighGlobal ExecutionDef * * (8)
 
-void __cdecl Postload_ExecutionDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ExecutionDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ExecutionDef **ppEVar1;
   
-  Postload_Stream(param_1,varExecutionDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varExecutionDefPtr,count * 8);
   ppEVar1 = varExecutionDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varExecutionDefPtr = ppEVar1;
     Postload_ExecutionDefPtr(NotAtStart);
     ppEVar1 = ppEVar1 + 1;
@@ -6418,18 +6418,18 @@ void __cdecl Postload_ExecutionDefPtrArray(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeSubCompositeModel(DBStreamStart param_1)
+void __cdecl Postload_XCompositeSubCompositeModel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
   
-  if (param_1 !=
+  if (streamStart !=
       (varXCompositeSubCompositeModel != (XCompositeSubCompositeModel *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXCompositeSubCompositeModel,0x30);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXCompositeSubCompositeModel,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   ppcVar2 = varXString;
@@ -6493,14 +6493,14 @@ FxWorld * __cdecl AllocPostload_FxWorld(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorld *pFVar1;
   
-  Postload_Stream(param_1,varFxWorld,param_2 * 0x3cd0);
+  Postload_Stream(streamStart,varFxWorld,count * 0x3cd0);
   pFVar1 = varFxWorld;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxWorld = pFVar1;
     Postload_FxWorld(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -6515,21 +6515,21 @@ void __cdecl Postload_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ExecutionDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
-  ExecutionDef **ppEVar3;
-  uchar *puVar4;
+  ExecutionDef **executionDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_execution_db.h"
                        ,0x540,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varExecutionDefPtr != (ExecutionDef **)g_streamPosGlob.pos) {
@@ -6543,7 +6543,7 @@ void __cdecl Postload_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppEVar3 = varExecutionDefPtr;
+    executionDef = varExecutionDefPtr;
     pEVar1 = *varExecutionDefPtr;
     if (pEVar1 != (ExecutionDef *)0x0) {
       if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
@@ -6557,17 +6557,17 @@ void __cdecl Postload_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_
       pEVar2 = varExecutionDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppEVar3 = (ExecutionDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *executionDef = (ExecutionDef *)g_streamPosGlob.pos;
       varExecutionDef = (ExecutionDef *)g_streamPosGlob.pos;
       if (pEVar1 == (ExecutionDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_ExecutionDef(AtStart);
-      Load_ExecutionDefAsset(ppEVar3);
+      Load_ExecutionDefAsset(executionDef);
       varExecutionDef = pEVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ExecutionDef **)puVar4 = *ppEVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ExecutionDef **)puVar3 = *executionDef;
       }
       if (pEVar1 == (ExecutionDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6575,7 +6575,7 @@ void __cdecl Postload_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_14095e625:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varExecutionDefPtr = (ExecutionDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6592,7 +6592,7 @@ LAB_14095e625:
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Preload_ExecutionDef(DBStreamStart param_1)
+void __cdecl Preload_ExecutionDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -6600,7 +6600,7 @@ void __cdecl Preload_ExecutionDef(DBStreamStart param_1)
   XCam **ppXVar3;
   
   DB_PatchMem_PushAsset(0x68,varExecutionDef);
-  Load_Stream(param_1,varExecutionDef,0x68);
+  Load_Stream(streamStart,varExecutionDef,0x68);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varExecutionDef->name;
@@ -6652,7 +6652,7 @@ void __cdecl Preload_ExecutionDef(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -6662,13 +6662,13 @@ void __cdecl Postload_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
   FxWorldTransientZone **ppFVar5;
   longlong lVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x555,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x1a,varFxWorld);
@@ -6708,7 +6708,7 @@ void __cdecl Postload_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
     varFxWorldTransientZonePtr = ppFVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorld = (FxWorld *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -6737,23 +6737,23 @@ void __cdecl Postload_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxWorldPtr(DBStreamStart param_1)
+void __cdecl Postload_FxWorldPtr(DBStreamStart streamStart)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
-  FxWorld **ppFVar3;
-  uchar *puVar4;
+  FxWorld **curFxWorld;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varFxWorldPtr != (FxWorld **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxWorldPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varFxWorldPtr != (FxWorld **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxWorldPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppFVar3 = varFxWorldPtr;
+  curFxWorld = varFxWorldPtr;
   pFVar1 = *varFxWorldPtr;
   if (pFVar1 != (FxWorld *)0x0) {
     if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
@@ -6767,16 +6767,16 @@ void __cdecl Postload_FxWorldPtr(DBStreamStart param_1)
     pFVar2 = varFxWorld;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppFVar3 = (FxWorld *)g_streamPosGlob.pos;
+    *curFxWorld = (FxWorld *)g_streamPosGlob.pos;
     varFxWorld = (FxWorld *)g_streamPosGlob.pos;
     if (pFVar1 == (FxWorld *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_FxWorld(AtStart);
-    Load_FxWorldAsset(ppFVar3);
+    Load_FxWorldAsset(curFxWorld);
     varFxWorld = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxWorld **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxWorld **)puVar3 = *curFxWorld;
     }
     if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6835,25 +6835,25 @@ SurfaceFxTable ** __cdecl AllocLoad_SurfaceFxTablePtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxTablePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SurfaceFxTablePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
-  SurfaceFxTable **ppSVar3;
-  uchar *puVar4;
-  SurfaceFxTable **ppSVar5;
+  SurfaceFxTable **surfaceFx;
+  uchar *puVar3;
+  SurfaceFxTable **ptr;
   
-  Load_Stream(param_1,varSurfaceFxTablePtr,param_2 * 8);
-  ppSVar5 = varSurfaceFxTablePtr;
+  Load_Stream(streamStart,varSurfaceFxTablePtr,count * 8);
+  ptr = varSurfaceFxTablePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSurfaceFxTablePtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varSurfaceFxTablePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSurfaceFxTablePtr;
+    surfaceFx = varSurfaceFxTablePtr;
     pSVar1 = *varSurfaceFxTablePtr;
     if (pSVar1 != (SurfaceFxTable *)0x0) {
       if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
@@ -6867,17 +6867,17 @@ void __cdecl Load_SurfaceFxTablePtrArray(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varSurfaceFxTable;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SurfaceFxTable *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *surfaceFx = (SurfaceFxTable *)g_streamPosGlob.pos;
       varSurfaceFxTable = (SurfaceFxTable *)g_streamPosGlob.pos;
       if (pSVar1 == (SurfaceFxTable *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SurfaceFxTable(AtStart);
-      Load_SurfaceFxTableAsset(ppSVar3);
+      Load_SurfaceFxTableAsset(surfaceFx);
       varSurfaceFxTable = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SurfaceFxTable **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SurfaceFxTable **)puVar3 = *surfaceFx;
       }
       if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6885,8 +6885,8 @@ void __cdecl Load_SurfaceFxTablePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14095a396:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6938,26 +6938,26 @@ MayhemInstance * __cdecl AllocLoad_MayhemInstance(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SurfaceFxTablePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
-  SurfaceFxTable **ppSVar3;
-  uchar *puVar4;
+  SurfaceFxTable **surfaceFx;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x58c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSurfaceFxTablePtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSurfaceFxTablePtr;
+    surfaceFx = varSurfaceFxTablePtr;
     pSVar1 = *varSurfaceFxTablePtr;
     if (pSVar1 != (SurfaceFxTable *)0x0) {
       if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
@@ -6971,17 +6971,17 @@ void __cdecl Load_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varSurfaceFxTable;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SurfaceFxTable *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *surfaceFx = (SurfaceFxTable *)g_streamPosGlob.pos;
       varSurfaceFxTable = (SurfaceFxTable *)g_streamPosGlob.pos;
       if (pSVar1 == (SurfaceFxTable *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SurfaceFxTable(AtStart);
-      Load_SurfaceFxTableAsset(ppSVar3);
+      Load_SurfaceFxTableAsset(surfaceFx);
       varSurfaceFxTable = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SurfaceFxTable **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SurfaceFxTable **)puVar3 = *surfaceFx;
       }
       if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6989,7 +6989,7 @@ void __cdecl Load_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14095a543:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSurfaceFxTablePtr = (SurfaceFxTable **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7019,7 +7019,7 @@ LAB_14095a543:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemInstanceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemInstanceArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -7027,16 +7027,16 @@ void __cdecl Load_MayhemInstanceArray(DBStreamStart param_1,ulong64 param_2)
   MayhemData **ppMVar3;
   MayhemInstance *pMVar4;
   ClientEntityLinkToDef *pCVar5;
-  MayhemInstance *pMVar6;
+  MayhemInstance *ptr;
   
-  Load_Stream(param_1,varMayhemInstance,param_2 * 0x50);
-  pMVar6 = varMayhemInstance;
+  Load_Stream(streamStart,varMayhemInstance,count * 0x50);
+  ptr = varMayhemInstance;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varMayhemInstance = pMVar6;
-    Load_Stream(NotAtStart,pMVar6,0x50);
+    varMayhemInstance = ptr;
+    Load_Stream(NotAtStart,ptr,0x50);
     ppMVar3 = varMayhemDataPtr;
     varMayhemDataPtr = &varMayhemInstance->mayhem;
     Load_MayhemDataPtr(NotAtStart);
@@ -7065,8 +7065,8 @@ LAB_140955fd3:
     psVar1 = varscr_string_t;
     varscr_string_t = &varMayhemInstance->scriptName;
     Load_scr_string_t(NotAtStart);
-    pMVar6 = pMVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
     varscr_string_t = psVar1;
   } while( true );
 }
@@ -7094,15 +7094,15 @@ LAB_140955fd3:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactPack(DBStreamStart param_1)
+void __cdecl Postload_FxImpactPack(DBStreamStart streamStart)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 != (varFxImpactPack != (FxImpactPack *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxImpactPack,0x2b8);
+  if (streamStart != (varFxImpactPack != (FxImpactPack *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxImpactPack,0x2b8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x2b8);
   }
   pFVar1 = varFxCombinedDef;
@@ -7140,7 +7140,7 @@ void __cdecl Postload_FxImpactPack(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_MayhemInstanceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_MayhemInstanceStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -7149,13 +7149,13 @@ void __cdecl Load_MayhemInstanceStream(DBStreamStart param_1,ulong64 param_2)
   MayhemInstance *pMVar4;
   ClientEntityLinkToDef *pCVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x5a8,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varMayhemInstance,0x50);
@@ -7187,7 +7187,7 @@ LAB_14095617d:
     psVar1 = varscr_string_t;
     varscr_string_t = &varMayhemInstance->scriptName;
     Load_scr_string_t(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemInstance = (MayhemInstance *)g_streamPosGlob.pos;
     varscr_string_t = psVar1;
   } while( true );
@@ -7242,15 +7242,15 @@ FxWorld ** __cdecl AllocPostload_FxWorldPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemModel(DBStreamStart param_1)
+void __cdecl Postload_MayhemModel(DBStreamStart streamStart)
 
 {
   XModel **ppXVar1;
   
-  if (param_1 != (varMayhemModel != (MayhemModel *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varMayhemModel,8);
+  if (streamStart != (varMayhemModel != (MayhemModel *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varMayhemModel,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   ppXVar1 = varXModelPtr;
@@ -7279,14 +7279,14 @@ void __cdecl Postload_MayhemModel(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxWorldPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorld **ppFVar1;
   
-  Postload_Stream(param_1,varFxWorldPtr,param_2 * 8);
+  Postload_Stream(streamStart,varFxWorldPtr,count * 8);
   ppFVar1 = varFxWorldPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxWorldPtr = ppFVar1;
     Postload_FxWorldPtr(NotAtStart);
     ppFVar1 = ppFVar1 + 1;
@@ -7347,20 +7347,20 @@ XCompositeSubCompositeModel * __cdecl AllocPostload_XCompositeSubCompositeModel(
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeSubCompositeModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
-  XCompositeSubCompositeModel *pXVar4;
+  XCompositeSubCompositeModel *ptr;
   
-  Postload_Stream(param_1,varXCompositeSubCompositeModel,param_2 * 0x30);
-  pXVar4 = varXCompositeSubCompositeModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeSubCompositeModel = pXVar4;
-    if (pXVar4 == (XCompositeSubCompositeModel *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pXVar4,0x30);
+  Postload_Stream(streamStart,varXCompositeSubCompositeModel,count * 0x30);
+  ptr = varXCompositeSubCompositeModel;
+  for (; count != 0; count = count - 1) {
+    varXCompositeSubCompositeModel = ptr;
+    if (ptr == (XCompositeSubCompositeModel *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x30);
     }
     ppcVar2 = varXString;
     varXString = &varXCompositeSubCompositeModel->compositeModelName;
@@ -7373,7 +7373,7 @@ void __cdecl Postload_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulo
     varXCompositeModelDefPtr = &varXCompositeSubCompositeModel->compositeModel;
     varscr_string_t = psVar1;
     Postload_XCompositeModelDefPtr(NotAtStart);
-    pXVar4 = pXVar4 + 1;
+    ptr = ptr + 1;
     varXCompositeModelDefPtr = ppXVar3;
   }
   return;
@@ -7455,21 +7455,21 @@ MayhemModel * __cdecl AllocPostload_MayhemModel(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxWorldPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
-  FxWorld **ppFVar3;
-  uchar *puVar4;
+  FxWorld **curFxWorld;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x5d4,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxWorldPtr != (FxWorld **)g_streamPosGlob.pos) {
@@ -7483,7 +7483,7 @@ void __cdecl Postload_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppFVar3 = varFxWorldPtr;
+    curFxWorld = varFxWorldPtr;
     pFVar1 = *varFxWorldPtr;
     if (pFVar1 != (FxWorld *)0x0) {
       if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
@@ -7497,17 +7497,17 @@ void __cdecl Postload_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
       pFVar2 = varFxWorld;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxWorld *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *curFxWorld = (FxWorld *)g_streamPosGlob.pos;
       varFxWorld = (FxWorld *)g_streamPosGlob.pos;
       if (pFVar1 == (FxWorld *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_FxWorld(AtStart);
-      Load_FxWorldAsset(ppFVar3);
+      Load_FxWorldAsset(curFxWorld);
       varFxWorld = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxWorld **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxWorld **)puVar3 = *curFxWorld;
       }
       if (pFVar1 == (FxWorld *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7515,7 +7515,7 @@ void __cdecl Postload_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14095ff95:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorldPtr = (FxWorld **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7543,25 +7543,25 @@ LAB_14095ff95:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactPackArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactPackArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
-  FxImpactPack *pFVar2;
+  FxImpactPack *ptr;
   
-  Postload_Stream(param_1,varFxImpactPack,param_2 * 0x2b8);
-  pFVar2 = varFxImpactPack;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxImpactPack = pFVar2;
-    if (pFVar2 == (FxImpactPack *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pFVar2,0x2b8);
+  Postload_Stream(streamStart,varFxImpactPack,count * 0x2b8);
+  ptr = varFxImpactPack;
+  for (; count != 0; count = count - 1) {
+    varFxImpactPack = ptr;
+    if (ptr == (FxImpactPack *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x2b8);
     }
     pFVar1 = varFxCombinedDef;
     varFxCombinedDef = varFxImpactPack->nonflesh;
     Postload_FxCombinedDefArray(NotAtStart,0x40);
     varFxCombinedDef = varFxImpactPack->flesh;
     Postload_FxCombinedDefArray(NotAtStart,0x17);
-    pFVar2 = pFVar2 + 1;
+    ptr = ptr + 1;
     varFxCombinedDef = pFVar1;
   }
   return;
@@ -7589,23 +7589,23 @@ void __cdecl Postload_FxImpactPackArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XModel **ppXVar1;
-  MayhemModel *pMVar2;
+  MayhemModel *ptr;
   
-  Postload_Stream(param_1,varMayhemModel,param_2 * 8);
-  pMVar2 = varMayhemModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varMayhemModel = pMVar2;
-    if (pMVar2 == (MayhemModel *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pMVar2,8);
+  Postload_Stream(streamStart,varMayhemModel,count * 8);
+  ptr = varMayhemModel;
+  for (; count != 0; count = count - 1) {
+    varMayhemModel = ptr;
+    if (ptr == (MayhemModel *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
     }
     ppXVar1 = varXModelPtr;
     varXModelPtr = &varMayhemModel->model;
     Postload_XModelPtr(NotAtStart);
-    pMVar2 = pMVar2 + 1;
+    ptr = ptr + 1;
     varXModelPtr = ppXVar1;
   }
   return;
@@ -7638,20 +7638,20 @@ void __cdecl Postload_MayhemModelArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeSubCompositeModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeSubCompositeModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xcompositemodel_db.h"
                        ,0x5e0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varXCompositeSubCompositeModel != (XCompositeSubCompositeModel *)g_streamPosGlob.pos) {
@@ -7671,7 +7671,7 @@ void __cdecl Postload_XCompositeSubCompositeModelStream(DBStreamStart param_1,ul
     varXCompositeModelDefPtr = &varXCompositeSubCompositeModel->compositeModel;
     varscr_string_t = psVar1;
     Postload_XCompositeModelDefPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXCompositeSubCompositeModel = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
     varXCompositeModelDefPtr = ppXVar3;
   }
@@ -7688,14 +7688,14 @@ void __cdecl Postload_XCompositeSubCompositeModelStream(DBStreamStart param_1,ul
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Preload_FxWorldTransientZone(DBStreamStart param_1)
+void __cdecl Preload_FxWorldTransientZone(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
   
   DB_PatchMem_PushAsset(0x6e,varFxWorldTransientZone);
-  Load_Stream(param_1,varFxWorldTransientZone,0xa0);
+  Load_Stream(streamStart,varFxWorldTransientZone,0xa0);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varFxWorldTransientZone->name;
@@ -7745,7 +7745,7 @@ void __cdecl Preload_FxWorldTransientZone(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeModelDef(DBStreamStart param_1)
+void __cdecl Postload_XCompositeModelDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -7757,14 +7757,14 @@ void __cdecl Postload_XCompositeModelDef(DBStreamStart param_1)
   XCompositeModelDef *pXVar7;
   longlong lVar8;
   longlong lVar9;
-  XCompositeSubmodel *pXVar10;
-  XCompositeSubCompositeModel *pXVar11;
+  XCompositeSubmodel *ptr;
+  XCompositeSubCompositeModel *ptr_00;
   
   DB_PatchMem_PostLoad_PushAsset(0x60,varXCompositeModelDef);
-  if (param_1 != (varXCompositeModelDef != (XCompositeModelDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXCompositeModelDef,0x18);
+  if (streamStart != (varXCompositeModelDef != (XCompositeModelDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXCompositeModelDef,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   DB_PushStreamPos(8);
@@ -7782,11 +7782,11 @@ void __cdecl Postload_XCompositeModelDef(DBStreamStart param_1)
     varXCompositeSubmodel = (XCompositeSubmodel *)g_streamPosGlob.pos;
     DB_IncStreamPos(0x1e0);
     lVar8 = 10;
-    pXVar10 = varXCompositeSubmodel;
+    ptr = varXCompositeSubmodel;
     do {
-      varXCompositeSubmodel = pXVar10;
-      if (pXVar10 == (XCompositeSubmodel *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pXVar10,0x30);
+      varXCompositeSubmodel = ptr;
+      if (ptr == (XCompositeSubmodel *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x30);
       }
       ppcVar2 = varXString;
       varXString = &varXCompositeSubmodel->modelName;
@@ -7799,7 +7799,7 @@ void __cdecl Postload_XCompositeModelDef(DBStreamStart param_1)
       varXModelPtr = &varXCompositeSubmodel->model;
       varscr_string_t = psVar1;
       Postload_XModelPtr(NotAtStart);
-      pXVar10 = pXVar10 + 1;
+      ptr = ptr + 1;
       lVar8 = lVar8 + -1;
       varXModelPtr = ppXVar3;
     } while (lVar8 != 0);
@@ -7813,11 +7813,11 @@ void __cdecl Postload_XCompositeModelDef(DBStreamStart param_1)
     pXVar7->subCompositeModels = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
     varXCompositeSubCompositeModel = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
     DB_IncStreamPos(0x1e0);
-    pXVar11 = varXCompositeSubCompositeModel;
+    ptr_00 = varXCompositeSubCompositeModel;
     do {
-      varXCompositeSubCompositeModel = pXVar11;
-      if (pXVar11 == (XCompositeSubCompositeModel *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pXVar11,0x30);
+      varXCompositeSubCompositeModel = ptr_00;
+      if (ptr_00 == (XCompositeSubCompositeModel *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr_00,0x30);
       }
       ppcVar2 = varXString;
       varXString = &varXCompositeSubCompositeModel->compositeModelName;
@@ -7830,7 +7830,7 @@ void __cdecl Postload_XCompositeModelDef(DBStreamStart param_1)
       varXCompositeModelDefPtr = &varXCompositeSubCompositeModel->compositeModel;
       varscr_string_t = psVar1;
       Postload_XCompositeModelDefPtr(NotAtStart);
-      pXVar11 = pXVar11 + 1;
+      ptr_00 = ptr_00 + 1;
       lVar9 = lVar9 + -1;
       varXCompositeModelDefPtr = ppXVar4;
     } while (lVar9 != 0);
@@ -7865,18 +7865,18 @@ void __cdecl Postload_XCompositeModelDef(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactPackStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactPackStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x5f0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxImpactPack != (FxImpactPack *)g_streamPosGlob.pos) {
@@ -7890,7 +7890,7 @@ void __cdecl Postload_FxImpactPackStream(DBStreamStart param_1,ulong64 param_2)
     Postload_FxCombinedDefArray(NotAtStart,0x40);
     varFxCombinedDef = varFxImpactPack->flesh;
     Postload_FxCombinedDefArray(NotAtStart,0x17);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxImpactPack = (FxImpactPack *)g_streamPosGlob.pos;
     varFxCombinedDef = pFVar1;
   }
@@ -7922,18 +7922,18 @@ void __cdecl Postload_FxImpactPackStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XModel **ppXVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x5f5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varMayhemModel != (MayhemModel *)g_streamPosGlob.pos) {
@@ -7945,7 +7945,7 @@ void __cdecl Postload_MayhemModelStream(DBStreamStart param_1,ulong64 param_2)
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     varXModelPtr = &varMayhemModel->model;
     Postload_XModelPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
     varXModelPtr = ppXVar1;
   }
@@ -7977,16 +7977,16 @@ void __cdecl Postload_MayhemModelStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactEntry(DBStreamStart param_1)
+void __cdecl Postload_FxImpactEntry(DBStreamStart streamStart)
 
 {
   FxImpactPack *pFVar1;
   FxImpactEntry *pFVar2;
   
-  if (param_1 != (varFxImpactEntry != (FxImpactEntry *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxImpactEntry,0x10);
+  if (streamStart != (varFxImpactEntry != (FxImpactEntry *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxImpactEntry,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
   }
   pFVar2 = varFxImpactEntry;
@@ -8016,13 +8016,13 @@ void __cdecl Postload_FxImpactEntry(DBStreamStart param_1)
 // global varMayhemObject 148db7178 HighGlobal MayhemObject * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_MayhemObject(DBStreamStart param_1)
+void __cdecl Postload_MayhemObject(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varMayhemObject != (MayhemObject *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varMayhemObject,8);
+  if (streamStart != (varMayhemObject != (MayhemObject *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varMayhemObject,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
     return;
   }
@@ -8084,10 +8084,10 @@ FxWorldTransientZone * __cdecl AllocPreload_FxWorldTransientZone(void)
 // 140961FB0  Postload_MayhemObjectArray  (db_generated/load/impl/archive_impl_mayhem_db.h:1600)
 // global varMayhemObject 148db7178 HighGlobal MayhemObject * (8)
 
-void __cdecl Postload_MayhemObjectArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemObjectArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varMayhemObject,param_2 * 8);
+  Postload_Stream(streamStart,varMayhemObject,count * 8);
   return;
 }
 
@@ -8110,14 +8110,14 @@ void __cdecl Postload_MayhemObjectArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactEntry *pFVar1;
   
-  Postload_Stream(param_1,varFxImpactEntry,param_2 << 4);
+  Postload_Stream(streamStart,varFxImpactEntry,count << 4);
   pFVar1 = varFxImpactEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxImpactEntry = pFVar1;
     Postload_FxImpactEntry(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -8133,18 +8133,18 @@ void __cdecl Postload_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Preload_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldTransientZoneArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
-  FxWorldTransientZone *pFVar3;
+  FxWorldTransientZone *data;
   
-  Load_Stream(param_1,varFxWorldTransientZone,param_2 * 0xa0);
-  pFVar3 = varFxWorldTransientZone;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxWorldTransientZone = pFVar3;
-    DB_PatchMem_PushAsset(0x6e,pFVar3);
+  Load_Stream(streamStart,varFxWorldTransientZone,count * 0xa0);
+  data = varFxWorldTransientZone;
+  for (; count != 0; count = count - 1) {
+    varFxWorldTransientZone = data;
+    DB_PatchMem_PushAsset(0x6e,data);
     Load_Stream(NotAtStart,varFxWorldTransientZone,0xa0);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -8157,7 +8157,7 @@ void __cdecl Preload_FxWorldTransientZoneArray(DBStreamStart param_1,ulong64 par
     varFxGlassSystem = pFVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar3 = pFVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -8208,14 +8208,14 @@ XCompositeModelDef * __cdecl AllocPostload_XCompositeModelDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeModelDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XCompositeModelDef *pXVar1;
   
-  Postload_Stream(param_1,varXCompositeModelDef,param_2 * 0x18);
+  Postload_Stream(streamStart,varXCompositeModelDef,count * 0x18);
   pXVar1 = varXCompositeModelDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varXCompositeModelDef = pXVar1;
     Postload_XCompositeModelDef(NotAtStart);
     pXVar1 = pXVar1 + 1;
@@ -8229,16 +8229,16 @@ void __cdecl Postload_XCompositeModelDefArray(DBStreamStart param_1,ulong64 para
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_MayhemObjectStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemObjectStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x658,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varMayhemObject != (MayhemObject *)g_streamPosGlob.pos) {
@@ -8247,7 +8247,7 @@ void __cdecl Postload_MayhemObjectStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemObject = (MayhemObject *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8279,19 +8279,19 @@ void __cdecl Postload_MayhemObjectStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactPack *pFVar1;
   FxImpactEntry *pFVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x659,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxImpactEntry != (FxImpactEntry *)g_streamPosGlob.pos) {
@@ -8318,7 +8318,7 @@ void __cdecl Postload_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
       varFxImpactPack = (FxImpactPack *)g_streamPosGlob.pos;
       Postload_FxImpactPackArray(AtStart,2);
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxImpactEntry = (FxImpactEntry *)g_streamPosGlob.pos;
     varFxImpactPack = pFVar1;
   }
@@ -8336,14 +8336,14 @@ void __cdecl Postload_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db7270 0 1
 // ptradd PTRSUB 148db7270 16 1
 
-void __cdecl Preload_FxWorldTransientZoneStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldTransientZoneStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   FxGlassSystem *pFVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x6e,varFxWorldTransientZone);
       Load_Stream(AtStart,varFxWorldTransientZone,0xa0);
       DB_PushStreamPos(8);
@@ -8401,131 +8401,131 @@ void __cdecl Preload_FxWorldTransientZoneStream(DBStreamStart param_1,ulong64 pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemData(DBStreamStart param_1)
+void __cdecl Postload_MayhemData(DBStreamStart streamStart)
 
 {
-  MayhemModel *pMVar1;
-  char **ppcVar2;
-  MayhemAnim *pMVar3;
-  XModel **ppXVar4;
-  MayhemModel *pMVar5;
-  MayhemObject *pMVar6;
-  MayhemData *pMVar7;
-  MayhemModel *pMVar8;
-  MayhemAnim *pMVar9;
-  MayhemObject *pMVar10;
-  ulonglong uVar11;
+  MayhemModel *ptr;
+  char **ppcVar1;
+  MayhemAnim *pMVar2;
+  XModel **ppXVar3;
+  MayhemModel *pMVar4;
+  MayhemObject *pMVar5;
+  MayhemData *pMVar6;
+  MayhemModel *pMVar7;
+  MayhemAnim *pMVar8;
+  MayhemObject *pMVar9;
+  ulonglong uVar10;
   
   DB_PatchMem_PostLoad_PushAsset(10,varMayhemData);
-  if (param_1 != (varMayhemData != (MayhemData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varMayhemData,0x50);
+  if (streamStart != (varMayhemData != (MayhemData *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varMayhemData,0x50);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x50);
   }
   DB_PushStreamPos(8);
-  ppcVar2 = varXString;
+  ppcVar1 = varXString;
   varXString = &varMayhemData->name;
   Postload_XString(NotAtStart);
-  ppXVar4 = varXModelPtr;
+  ppXVar3 = varXModelPtr;
   varXModelPtr = &varMayhemData->preModel;
-  varXString = ppcVar2;
+  varXString = ppcVar1;
   Postload_XModelPtr(NotAtStart);
   varXModelPtr = &varMayhemData->postModel;
   Postload_XModelPtr(NotAtStart);
-  pMVar7 = varMayhemData;
-  pMVar8 = varMayhemData->models;
-  varXModelPtr = ppXVar4;
-  if (pMVar8 != (MayhemModel *)0x0) {
-    if (pMVar8 == (MayhemModel *)0xffffffffffffffff) {
+  pMVar6 = varMayhemData;
+  pMVar7 = varMayhemData->models;
+  varXModelPtr = ppXVar3;
+  if (pMVar7 != (MayhemModel *)0x0) {
+    if (pMVar7 == (MayhemModel *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (pMVar8 != (MayhemModel *)0xfffffffffffffffe) {
-      pMVar8 = DB_ResolvePackedOffsetAddress((ulong64)pMVar8);
-      pMVar7->models = pMVar8;
+    else if (pMVar7 != (MayhemModel *)0xfffffffffffffffe) {
+      pMVar7 = DB_ResolvePackedOffsetAddress((ulong64)pMVar7);
+      pMVar6->models = pMVar7;
       goto LAB_140960cf7;
     }
-    pMVar5 = varMayhemModel;
+    pMVar4 = varMayhemModel;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pMVar7->models = (MayhemModel *)g_streamPosGlob.pos;
+    pMVar6->models = (MayhemModel *)g_streamPosGlob.pos;
     varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
-    uVar11 = (ulonglong)varMayhemData->numModels;
-    pMVar1 = (MayhemModel *)g_streamPosGlob.pos;
-    if (uVar11 != 0) {
-      if (0x7fffffff < uVar11 * 8) {
+    uVar10 = (ulonglong)varMayhemData->numModels;
+    ptr = (MayhemModel *)g_streamPosGlob.pos;
+    if (uVar10 != 0) {
+      if (0x7fffffff < uVar10 * 8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar11 * 8);
-      pMVar1 = varMayhemModel;
+      DB_IncStreamPos(uVar10 * 8);
+      ptr = varMayhemModel;
     }
-    for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-      varMayhemModel = pMVar1;
-      if (pMVar1 == (MayhemModel *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pMVar1,8);
+    for (; uVar10 != 0; uVar10 = uVar10 - 1) {
+      varMayhemModel = ptr;
+      if (ptr == (MayhemModel *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
       }
-      ppXVar4 = varXModelPtr;
+      ppXVar3 = varXModelPtr;
       varXModelPtr = &varMayhemModel->model;
       Postload_XModelPtr(NotAtStart);
-      varXModelPtr = ppXVar4;
-      pMVar1 = pMVar1 + 1;
+      varXModelPtr = ppXVar3;
+      ptr = ptr + 1;
     }
-    varMayhemModel = pMVar5;
-    if (pMVar8 == (MayhemModel *)0xffffffffffffffff) {
+    varMayhemModel = pMVar4;
+    if (pMVar7 == (MayhemModel *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
 LAB_140960cf7:
-  pMVar7 = varMayhemData;
-  pMVar9 = varMayhemData->anims;
-  if (pMVar9 != (MayhemAnim *)0x0) {
-    if (pMVar9 == (MayhemAnim *)0xffffffffffffffff) {
+  pMVar6 = varMayhemData;
+  pMVar8 = varMayhemData->anims;
+  if (pMVar8 != (MayhemAnim *)0x0) {
+    if (pMVar8 == (MayhemAnim *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (pMVar9 != (MayhemAnim *)0xfffffffffffffffe) {
-      pMVar9 = DB_ResolvePackedOffsetAddress((ulong64)pMVar9);
-      pMVar7->anims = pMVar9;
+    else if (pMVar8 != (MayhemAnim *)0xfffffffffffffffe) {
+      pMVar8 = DB_ResolvePackedOffsetAddress((ulong64)pMVar8);
+      pMVar6->anims = pMVar8;
       goto LAB_140960d65;
     }
-    pMVar3 = varMayhemAnim;
+    pMVar2 = varMayhemAnim;
     varMayhemAnim = AllocPostload_MayhemAnim();
-    pMVar7->anims = varMayhemAnim;
+    pMVar6->anims = varMayhemAnim;
     Postload_MayhemAnimArray(AtStart,(ulonglong)varMayhemData->numAnims);
-    varMayhemAnim = pMVar3;
-    if (pMVar9 == (MayhemAnim *)0xffffffffffffffff) {
+    varMayhemAnim = pMVar2;
+    if (pMVar8 == (MayhemAnim *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
 LAB_140960d65:
-  pMVar7 = varMayhemData;
-  pMVar10 = varMayhemData->objects;
-  if (pMVar10 != (MayhemObject *)0x0) {
-    if (pMVar10 == (MayhemObject *)0xffffffffffffffff) {
+  pMVar6 = varMayhemData;
+  pMVar9 = varMayhemData->objects;
+  if (pMVar9 != (MayhemObject *)0x0) {
+    if (pMVar9 == (MayhemObject *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (pMVar10 != (MayhemObject *)0xfffffffffffffffe) {
-      pMVar10 = DB_ResolvePackedOffsetAddress((ulong64)pMVar10);
-      pMVar7->objects = pMVar10;
+    else if (pMVar9 != (MayhemObject *)0xfffffffffffffffe) {
+      pMVar9 = DB_ResolvePackedOffsetAddress((ulong64)pMVar9);
+      pMVar6->objects = pMVar9;
       goto LAB_140960e28;
     }
-    pMVar6 = varMayhemObject;
+    pMVar5 = varMayhemObject;
     DB_PatchMem_FixStreamAlignment(3);
     DB_CheckCanIncStreamPos(0);
-    pMVar7->objects = (MayhemObject *)g_streamPosGlob.pos;
+    pMVar6->objects = (MayhemObject *)g_streamPosGlob.pos;
     varMayhemObject = (MayhemObject *)g_streamPosGlob.pos;
-    uVar11 = (ulonglong)varMayhemData->numObjects << 3;
+    uVar10 = (ulonglong)varMayhemData->numObjects << 3;
     if ((ulonglong)varMayhemData->numObjects != 0) {
-      if (0x7fffffff < uVar11) {
+      if (0x7fffffff < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar11);
+      DB_IncStreamPos(uVar10);
     }
-    varMayhemObject = pMVar6;
-    if (pMVar10 == (MayhemObject *)0xffffffffffffffff) {
+    varMayhemObject = pMVar5;
+    if (pMVar9 == (MayhemObject *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
@@ -8565,7 +8565,7 @@ LAB_140960e28:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactTable(DBStreamStart param_1)
+void __cdecl Postload_FxImpactTable(DBStreamStart streamStart)
 
 {
   FxImpactEntry *pFVar1;
@@ -8577,10 +8577,10 @@ void __cdecl Postload_FxImpactTable(DBStreamStart param_1)
   ulonglong uVar7;
   
   DB_PatchMem_PostLoad_PushAsset(0x29,varFxImpactTable);
-  if (param_1 != (varFxImpactTable != (FxImpactTable *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxImpactTable,0x28);
+  if (streamStart != (varFxImpactTable != (FxImpactTable *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxImpactTable,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   DB_PushStreamPos(8);
@@ -8670,7 +8670,7 @@ void __cdecl Postload_FxImpactTable(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XCompositeModelDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -8680,17 +8680,17 @@ void __cdecl Postload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 par
   XCompositeSubmodel *pXVar5;
   XCompositeSubCompositeModel *pXVar6;
   XCompositeModelDef *pXVar7;
-  XCompositeSubCompositeModel *pXVar8;
-  longlong lVar9;
-  XCompositeSubmodel *pXVar10;
+  XCompositeSubCompositeModel *ptr;
+  longlong lVar8;
+  XCompositeSubmodel *ptr_00;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xcompositemodel_db.h"
                        ,0x668,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x60,varXCompositeModelDef);
@@ -8713,12 +8713,12 @@ void __cdecl Postload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 par
       pXVar7->submodels = (XCompositeSubmodel *)g_streamPosGlob.pos;
       varXCompositeSubmodel = (XCompositeSubmodel *)g_streamPosGlob.pos;
       DB_IncStreamPos(0x1e0);
-      lVar9 = 10;
-      pXVar10 = varXCompositeSubmodel;
+      lVar8 = 10;
+      ptr_00 = varXCompositeSubmodel;
       do {
-        varXCompositeSubmodel = pXVar10;
-        if (pXVar10 == (XCompositeSubmodel *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pXVar10,0x30);
+        varXCompositeSubmodel = ptr_00;
+        if (ptr_00 == (XCompositeSubmodel *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr_00,0x30);
         }
         ppcVar2 = varXString;
         varXString = &varXCompositeSubmodel->modelName;
@@ -8731,10 +8731,10 @@ void __cdecl Postload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 par
         varXModelPtr = &varXCompositeSubmodel->model;
         varscr_string_t = psVar1;
         Postload_XModelPtr(NotAtStart);
-        pXVar10 = pXVar10 + 1;
-        lVar9 = lVar9 + -1;
+        ptr_00 = ptr_00 + 1;
+        lVar8 = lVar8 + -1;
         varXModelPtr = ppXVar3;
-      } while (lVar9 != 0);
+      } while (lVar8 != 0);
     }
     pXVar7 = varXCompositeModelDef;
     pXVar6 = varXCompositeSubCompositeModel;
@@ -8745,12 +8745,12 @@ void __cdecl Postload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 par
       pXVar7->subCompositeModels = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
       varXCompositeSubCompositeModel = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
       DB_IncStreamPos(0x1e0);
-      lVar9 = 10;
-      pXVar8 = varXCompositeSubCompositeModel;
+      lVar8 = 10;
+      ptr = varXCompositeSubCompositeModel;
       do {
-        varXCompositeSubCompositeModel = pXVar8;
-        if (pXVar8 == (XCompositeSubCompositeModel *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pXVar8,0x30);
+        varXCompositeSubCompositeModel = ptr;
+        if (ptr == (XCompositeSubCompositeModel *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x30);
         }
         ppcVar2 = varXString;
         varXString = &varXCompositeSubCompositeModel->compositeModelName;
@@ -8763,15 +8763,15 @@ void __cdecl Postload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 par
         varXCompositeModelDefPtr = &varXCompositeSubCompositeModel->compositeModel;
         varscr_string_t = psVar1;
         Postload_XCompositeModelDefPtr(NotAtStart);
-        pXVar8 = pXVar8 + 1;
-        lVar9 = lVar9 + -1;
+        ptr = ptr + 1;
+        lVar8 = lVar8 + -1;
         varXCompositeModelDefPtr = ppXVar4;
-      } while (lVar9 != 0);
+      } while (lVar8 != 0);
     }
     varXCompositeSubCompositeModel = pXVar6;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXCompositeModelDef = (XCompositeModelDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8785,13 +8785,13 @@ void __cdecl Postload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 par
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxWorldTransientZonePtr(DBStreamStart param_1)
+void __cdecl Preload_FxWorldTransientZonePtr(DBStreamStart streamStart)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
   
-  Load_Stream(param_1,varFxWorldTransientZonePtr,8);
+  Load_Stream(streamStart,varFxWorldTransientZonePtr,8);
   DB_PushStreamPos(2);
   pFVar1 = *varFxWorldTransientZonePtr;
   if (pFVar1 != (FxWorldTransientZone *)0x0) {
@@ -8839,13 +8839,13 @@ LAB_1409669fe:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeModelDefPtr(DBStreamStart param_1)
+void __cdecl Preload_XCompositeModelDefPtr(DBStreamStart streamStart)
 
 {
   XCompositeModelDef *pXVar1;
   XCompositeModelDef *pXVar2;
   
-  Load_Stream(param_1,varXCompositeModelDefPtr,8);
+  Load_Stream(streamStart,varXCompositeModelDefPtr,8);
   DB_PushStreamPos(2);
   pXVar1 = *varXCompositeModelDefPtr;
   if (pXVar1 != (XCompositeModelDef *)0x0) {
@@ -8896,19 +8896,19 @@ ExecutionDef * __cdecl AllocPreload_ExecutionDef(void)
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Preload_ExecutionDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ExecutionDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCam **ppXVar3;
-  ExecutionDef *pEVar4;
+  ExecutionDef *data;
   
-  Load_Stream(param_1,varExecutionDef,param_2 * 0x68);
-  pEVar4 = varExecutionDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varExecutionDef = pEVar4;
-    DB_PatchMem_PushAsset(0x68,pEVar4);
+  Load_Stream(streamStart,varExecutionDef,count * 0x68);
+  data = varExecutionDef;
+  for (; count != 0; count = count - 1) {
+    varExecutionDef = data;
+    DB_PatchMem_PushAsset(0x68,data);
     Load_Stream(NotAtStart,varExecutionDef,0x68);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -8929,7 +8929,7 @@ void __cdecl Preload_ExecutionDefArray(DBStreamStart param_1,ulong64 param_2)
     varXCamPtr = ppXVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pEVar4 = pEVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -8986,15 +8986,15 @@ XCompositeModelDef ** __cdecl AllocPreload_XCompositeModelDefPtr(void)
 // ptradd PTRSUB 148db72b0 48 1
 // ptradd PTRSUB 148db72b0 64 1
 
-void __cdecl Preload_ExecutionDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ExecutionDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCam **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x68,varExecutionDef);
       Load_Stream(AtStart,varExecutionDef,0x68);
       DB_PushStreamPos(8);
@@ -9031,21 +9031,21 @@ void __cdecl Preload_ExecutionDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxWorldTransientZonePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldTransientZonePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
-  FxWorldTransientZone **ppFVar3;
+  FxWorldTransientZone **ptr;
   
-  Load_Stream(param_1,varFxWorldTransientZonePtr,param_2 * 8);
-  ppFVar3 = varFxWorldTransientZonePtr;
+  Load_Stream(streamStart,varFxWorldTransientZonePtr,count * 8);
+  ptr = varFxWorldTransientZonePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxWorldTransientZonePtr = ppFVar3;
-    Load_Stream(NotAtStart,ppFVar3,8);
+    varFxWorldTransientZonePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pFVar1 = *varFxWorldTransientZonePtr;
     if (pFVar1 != (FxWorldTransientZone *)0x0) {
@@ -9069,8 +9069,8 @@ void __cdecl Preload_FxWorldTransientZonePtrArray(DBStreamStart param_1,ulong64 
     }
 LAB_140966b10:
     DB_PopStreamPos();
-    ppFVar3 = ppFVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9095,21 +9095,21 @@ LAB_140966b10:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeModelDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeModelDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XCompositeModelDef *pXVar1;
   XCompositeModelDef *pXVar2;
-  XCompositeModelDef **ppXVar3;
+  XCompositeModelDef **ptr;
   
-  Load_Stream(param_1,varXCompositeModelDefPtr,param_2 * 8);
-  ppXVar3 = varXCompositeModelDefPtr;
+  Load_Stream(streamStart,varXCompositeModelDefPtr,count * 8);
+  ptr = varXCompositeModelDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varXCompositeModelDefPtr = ppXVar3;
-    Load_Stream(NotAtStart,ppXVar3,8);
+    varXCompositeModelDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pXVar1 = *varXCompositeModelDefPtr;
     if (pXVar1 != (XCompositeModelDef *)0x0) {
@@ -9133,8 +9133,8 @@ void __cdecl Preload_XCompositeModelDefPtrArray(DBStreamStart param_1,ulong64 pa
     }
 LAB_140969530:
     DB_PopStreamPos();
-    ppXVar3 = ppXVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9144,13 +9144,13 @@ LAB_140969530:
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ExecutionDefPtr(DBStreamStart param_1)
+void __cdecl Preload_ExecutionDefPtr(DBStreamStart streamStart)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
   
-  Load_Stream(param_1,varExecutionDefPtr,8);
+  Load_Stream(streamStart,varExecutionDefPtr,8);
   DB_PushStreamPos(2);
   pEVar1 = *varExecutionDefPtr;
   if (pEVar1 != (ExecutionDef *)0x0) {
@@ -9183,19 +9183,19 @@ LAB_14096476e:
 // global varFxWorldTransientZone 148db7270 HighGlobal FxWorldTransientZone * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldTransientZonePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorldTransientZone *pFVar1;
   FxWorldTransientZone *pFVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x6da,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxWorldTransientZonePtr,8);
@@ -9222,7 +9222,7 @@ void __cdecl Preload_FxWorldTransientZonePtrStream(DBStreamStart param_1,ulong64
     }
 LAB_140966c6b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorldTransientZonePtr = (FxWorldTransientZone **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9248,19 +9248,19 @@ LAB_140966c6b:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeModelDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XCompositeModelDef *pXVar1;
   XCompositeModelDef *pXVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xcompositemodel_db.h"
                        ,0x6db,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varXCompositeModelDefPtr,8);
@@ -9287,7 +9287,7 @@ void __cdecl Preload_XCompositeModelDefPtrStream(DBStreamStart param_1,ulong64 p
     }
 LAB_14096968b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXCompositeModelDefPtr = (XCompositeModelDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9319,7 +9319,7 @@ LAB_14096968b:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxWorld(DBStreamStart param_1)
+void __cdecl Preload_FxWorld(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -9330,7 +9330,7 @@ void __cdecl Preload_FxWorld(DBStreamStart param_1)
   longlong lVar6;
   
   DB_PatchMem_PushAsset(0x1a,varFxWorld);
-  Load_Stream(param_1,varFxWorld,0x3cd0);
+  Load_Stream(streamStart,varFxWorld,0x3cd0);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varFxWorld->name;
@@ -9386,14 +9386,14 @@ void __cdecl Preload_FxWorld(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeSubmodel(DBStreamStart param_1)
+void __cdecl Preload_XCompositeSubmodel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   
-  Load_Stream(param_1,varXCompositeSubmodel,0x30);
+  Load_Stream(streamStart,varXCompositeSubmodel,0x30);
   ppcVar2 = varXString;
   varXString = &varXCompositeSubmodel->modelName;
   Preload_XString(NotAtStart);
@@ -9455,14 +9455,14 @@ FxImpactTable * __cdecl AllocPostload_FxImpactTable(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactTableArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactTable *pFVar1;
   
-  Postload_Stream(param_1,varFxImpactTable,param_2 * 0x28);
+  Postload_Stream(streamStart,varFxImpactTable,count * 0x28);
   pFVar1 = varFxImpactTable;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxImpactTable = pFVar1;
     Postload_FxImpactTable(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -9501,7 +9501,7 @@ void __cdecl Postload_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactTableStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactEntry *pFVar1;
@@ -9512,13 +9512,13 @@ void __cdecl Postload_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
   FxImpactTable *pFVar6;
   ulonglong uVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x712,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x29,varFxImpactTable);
@@ -9576,7 +9576,7 @@ void __cdecl Postload_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
     varImpactType = piVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxImpactTable = (FxImpactTable *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -9602,21 +9602,21 @@ ExecutionDef ** __cdecl AllocPreload_ExecutionDefPtr(void)
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ExecutionDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ExecutionDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
-  ExecutionDef **ppEVar3;
+  ExecutionDef **ptr;
   
-  Load_Stream(param_1,varExecutionDefPtr,param_2 * 8);
-  ppEVar3 = varExecutionDefPtr;
+  Load_Stream(streamStart,varExecutionDefPtr,count * 8);
+  ptr = varExecutionDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varExecutionDefPtr = ppEVar3;
-    Load_Stream(NotAtStart,ppEVar3,8);
+    varExecutionDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pEVar1 = *varExecutionDefPtr;
     if (pEVar1 != (ExecutionDef *)0x0) {
@@ -9640,8 +9640,8 @@ void __cdecl Preload_ExecutionDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140964880:
     DB_PopStreamPos();
-    ppEVar3 = ppEVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9666,23 +9666,23 @@ LAB_140964880:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactTablePtr(DBStreamStart param_1)
+void __cdecl Postload_FxImpactTablePtr(DBStreamStart streamStart)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
-  FxImpactTable **ppFVar3;
-  uchar *puVar4;
+  FxImpactTable **impactFx;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varFxImpactTablePtr != (FxImpactTable **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxImpactTablePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varFxImpactTablePtr != (FxImpactTable **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxImpactTablePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppFVar3 = varFxImpactTablePtr;
+  impactFx = varFxImpactTablePtr;
   pFVar1 = *varFxImpactTablePtr;
   if (pFVar1 != (FxImpactTable *)0x0) {
     if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
@@ -9696,16 +9696,16 @@ void __cdecl Postload_FxImpactTablePtr(DBStreamStart param_1)
     pFVar2 = varFxImpactTable;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppFVar3 = (FxImpactTable *)g_streamPosGlob.pos;
+    *impactFx = (FxImpactTable *)g_streamPosGlob.pos;
     varFxImpactTable = (FxImpactTable *)g_streamPosGlob.pos;
     if (pFVar1 == (FxImpactTable *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_FxImpactTable(AtStart);
-    Load_FxImpactTableAsset(ppFVar3);
+    Load_FxImpactTableAsset(impactFx);
     varFxImpactTable = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxImpactTable **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxImpactTable **)puVar3 = *impactFx;
     }
     if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -9722,19 +9722,19 @@ LAB_14095f3e4:
 // global varExecutionDef 148db72b0 HighGlobal ExecutionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ExecutionDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ExecutionDef *pEVar1;
   ExecutionDef *pEVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_execution_db.h"
                        ,0x732,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varExecutionDefPtr,8);
@@ -9761,7 +9761,7 @@ void __cdecl Preload_ExecutionDefPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_1409649db:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varExecutionDefPtr = (ExecutionDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9889,7 +9889,7 @@ FxImpactTable ** __cdecl AllocPostload_FxImpactTablePtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -9897,14 +9897,14 @@ void __cdecl Preload_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
   FxGlassSystem *pFVar3;
   FxWorldTransientZone **ppFVar4;
   FxWorldTransientZone **ppFVar5;
-  FxWorld *pFVar6;
-  longlong lVar7;
+  FxWorld *data;
+  longlong lVar6;
   
-  Load_Stream(param_1,varFxWorld,param_2 * 0x3cd0);
-  pFVar6 = varFxWorld;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxWorld = pFVar6;
-    DB_PatchMem_PushAsset(0x1a,pFVar6);
+  Load_Stream(streamStart,varFxWorld,count * 0x3cd0);
+  data = varFxWorld;
+  for (; count != 0; count = count - 1) {
+    varFxWorld = data;
+    DB_PatchMem_PushAsset(0x1a,data);
     Load_Stream(NotAtStart,varFxWorld,0x3cd0);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -9922,18 +9922,18 @@ void __cdecl Preload_FxWorldArray(DBStreamStart param_1,ulong64 param_2)
     varFxWorldTransientZonePtr = varFxWorld->transientZones;
     varFxGlassSystem = pFVar3;
     Load_Stream(NotAtStart,varFxWorldTransientZonePtr,0x3000);
-    lVar7 = 0x600;
+    lVar6 = 0x600;
     ppFVar5 = varFxWorldTransientZonePtr;
     do {
       varFxWorldTransientZonePtr = ppFVar5;
       Preload_FxWorldTransientZonePtr(NotAtStart);
       ppFVar5 = ppFVar5 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
     varFxWorldTransientZonePtr = ppFVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar6 = pFVar6 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -9984,14 +9984,14 @@ XCompositeSubmodel * __cdecl AllocPreload_XCompositeSubmodel(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactTablePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactTablePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactTable **ppFVar1;
   
-  Postload_Stream(param_1,varFxImpactTablePtr,param_2 * 8);
+  Postload_Stream(streamStart,varFxImpactTablePtr,count * 8);
   ppFVar1 = varFxImpactTablePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxImpactTablePtr = ppFVar1;
     Postload_FxImpactTablePtr(NotAtStart);
     ppFVar1 = ppFVar1 + 1;
@@ -10024,19 +10024,19 @@ void __cdecl Postload_FxImpactTablePtrArray(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeSubmodelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
-  XCompositeSubmodel *pXVar4;
+  XCompositeSubmodel *ptr;
   
-  Load_Stream(param_1,varXCompositeSubmodel,param_2 * 0x30);
-  pXVar4 = varXCompositeSubmodel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeSubmodel = pXVar4;
-    Load_Stream(NotAtStart,pXVar4,0x30);
+  Load_Stream(streamStart,varXCompositeSubmodel,count * 0x30);
+  ptr = varXCompositeSubmodel;
+  for (; count != 0; count = count - 1) {
+    varXCompositeSubmodel = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     ppcVar2 = varXString;
     varXString = &varXCompositeSubmodel->modelName;
     Preload_XString(NotAtStart);
@@ -10048,7 +10048,7 @@ void __cdecl Preload_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 param
     varXModelPtr = &varXCompositeSubmodel->model;
     varscr_string_t = psVar1;
     Preload_XModelPtr(NotAtStart);
-    pXVar4 = pXVar4 + 1;
+    ptr = ptr + 1;
     varXModelPtr = ppXVar3;
   }
   return;
@@ -10082,7 +10082,7 @@ void __cdecl Preload_XCompositeSubmodelArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -10092,8 +10092,8 @@ void __cdecl Preload_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
   FxWorldTransientZone **ppFVar5;
   longlong lVar6;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x1a,varFxWorld);
       Load_Stream(AtStart,varFxWorld,0x3cd0);
       DB_PushStreamPos(8);
@@ -10154,21 +10154,21 @@ void __cdecl Preload_FxWorldStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxImpactTablePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
-  FxImpactTable **ppFVar3;
-  uchar *puVar4;
+  FxImpactTable **impactFx;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x791,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxImpactTablePtr != (FxImpactTable **)g_streamPosGlob.pos) {
@@ -10182,7 +10182,7 @@ void __cdecl Postload_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppFVar3 = varFxImpactTablePtr;
+    impactFx = varFxImpactTablePtr;
     pFVar1 = *varFxImpactTablePtr;
     if (pFVar1 != (FxImpactTable *)0x0) {
       if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
@@ -10196,17 +10196,17 @@ void __cdecl Postload_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param
       pFVar2 = varFxImpactTable;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxImpactTable *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *impactFx = (FxImpactTable *)g_streamPosGlob.pos;
       varFxImpactTable = (FxImpactTable *)g_streamPosGlob.pos;
       if (pFVar1 == (FxImpactTable *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_FxImpactTable(AtStart);
-      Load_FxImpactTableAsset(ppFVar3);
+      Load_FxImpactTableAsset(impactFx);
       varFxImpactTable = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxImpactTable **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxImpactTable **)puVar3 = *impactFx;
       }
       if (pFVar1 == (FxImpactTable *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -10214,7 +10214,7 @@ void __cdecl Postload_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_14095f635:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxImpactTablePtr = (FxImpactTable **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -10240,13 +10240,13 @@ LAB_14095f635:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxWorldPtr(DBStreamStart param_1)
+void __cdecl Preload_FxWorldPtr(DBStreamStart streamStart)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
   
-  Load_Stream(param_1,varFxWorldPtr,8);
+  Load_Stream(streamStart,varFxWorldPtr,8);
   DB_PushStreamPos(2);
   pFVar1 = *varFxWorldPtr;
   if (pFVar1 != (FxWorld *)0x0) {
@@ -10299,15 +10299,15 @@ LAB_14096629e:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeSubmodelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeSubmodelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XModel **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXCompositeSubmodel,0x30);
       ppcVar2 = varXString;
       varXString = &varXCompositeSubmodel->modelName;
@@ -10353,15 +10353,15 @@ void __cdecl Preload_XCompositeSubmodelStream(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxEntry(DBStreamStart param_1)
+void __cdecl Postload_SurfaceFxEntry(DBStreamStart streamStart)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 != (varSurfaceFxEntry != (SurfaceFxEntry *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSurfaceFxEntry,0x208);
+  if (streamStart != (varSurfaceFxEntry != (SurfaceFxEntry *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSurfaceFxEntry,0x208);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x208);
   }
   pFVar1 = varFxCombinedDef;
@@ -10398,14 +10398,14 @@ void __cdecl Postload_SurfaceFxEntry(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeSubCompositeModel(DBStreamStart param_1)
+void __cdecl Preload_XCompositeSubCompositeModel(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
   
-  Load_Stream(param_1,varXCompositeSubCompositeModel,0x30);
+  Load_Stream(streamStart,varXCompositeSubCompositeModel,0x30);
   ppcVar2 = varXString;
   varXString = &varXCompositeSubCompositeModel->compositeModelName;
   Preload_XString(NotAtStart);
@@ -10467,14 +10467,14 @@ MayhemData * __cdecl AllocPostload_MayhemData(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemData *pMVar1;
   
-  Postload_Stream(param_1,varMayhemData,param_2 * 0x50);
+  Postload_Stream(streamStart,varMayhemData,count * 0x50);
   pMVar1 = varMayhemData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varMayhemData = pMVar1;
     Postload_MayhemData(NotAtStart);
     pMVar1 = pMVar1 + 1;
@@ -10545,28 +10545,28 @@ SurfaceFxEntry * __cdecl AllocPostload_SurfaceFxEntry(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  MayhemModel *pMVar1;
-  char **ppcVar2;
-  MayhemAnim *pMVar3;
-  XModel **ppXVar4;
-  MayhemModel *pMVar5;
-  MayhemObject *pMVar6;
-  MayhemData *pMVar7;
-  MayhemModel *pMVar8;
-  MayhemAnim *pMVar9;
-  MayhemObject *pMVar10;
-  ulonglong uVar11;
+  MayhemModel *ptr;
+  char **ppcVar1;
+  MayhemAnim *pMVar2;
+  XModel **ppXVar3;
+  MayhemModel *pMVar4;
+  MayhemObject *pMVar5;
+  MayhemData *pMVar6;
+  MayhemModel *pMVar7;
+  MayhemAnim *pMVar8;
+  MayhemObject *pMVar9;
+  ulonglong uVar10;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x7dd,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(10,varMayhemData);
@@ -10581,115 +10581,115 @@ void __cdecl Postload_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(0x50);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x50;
     DB_PushStreamPos(8);
-    ppcVar2 = varXString;
+    ppcVar1 = varXString;
     varXString = &varMayhemData->name;
     Postload_XString(NotAtStart);
-    ppXVar4 = varXModelPtr;
+    ppXVar3 = varXModelPtr;
     varXModelPtr = &varMayhemData->preModel;
-    varXString = ppcVar2;
+    varXString = ppcVar1;
     Postload_XModelPtr(NotAtStart);
     varXModelPtr = &varMayhemData->postModel;
     Postload_XModelPtr(NotAtStart);
-    pMVar7 = varMayhemData;
-    pMVar8 = varMayhemData->models;
-    varXModelPtr = ppXVar4;
-    if (pMVar8 != (MayhemModel *)0x0) {
-      if (pMVar8 == (MayhemModel *)0xffffffffffffffff) {
+    pMVar6 = varMayhemData;
+    pMVar7 = varMayhemData->models;
+    varXModelPtr = ppXVar3;
+    if (pMVar7 != (MayhemModel *)0x0) {
+      if (pMVar7 == (MayhemModel *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (pMVar8 != (MayhemModel *)0xfffffffffffffffe) {
-        pMVar8 = DB_ResolvePackedOffsetAddress((ulong64)pMVar8);
-        pMVar7->models = pMVar8;
+      else if (pMVar7 != (MayhemModel *)0xfffffffffffffffe) {
+        pMVar7 = DB_ResolvePackedOffsetAddress((ulong64)pMVar7);
+        pMVar6->models = pMVar7;
         goto LAB_140961627;
       }
-      pMVar5 = varMayhemModel;
+      pMVar4 = varMayhemModel;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pMVar7->models = (MayhemModel *)g_streamPosGlob.pos;
+      pMVar6->models = (MayhemModel *)g_streamPosGlob.pos;
       varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varMayhemData->numModels;
-      pMVar1 = (MayhemModel *)g_streamPosGlob.pos;
-      if (uVar11 != 0) {
-        if (0x7fffffff < uVar11 * 8) {
+      uVar10 = (ulonglong)varMayhemData->numModels;
+      ptr = (MayhemModel *)g_streamPosGlob.pos;
+      if (uVar10 != 0) {
+        if (0x7fffffff < uVar10 * 8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar11 * 8);
-        pMVar1 = varMayhemModel;
+        DB_IncStreamPos(uVar10 * 8);
+        ptr = varMayhemModel;
       }
-      for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varMayhemModel = pMVar1;
-        if (pMVar1 == (MayhemModel *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pMVar1,8);
+      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
+        varMayhemModel = ptr;
+        if (ptr == (MayhemModel *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
         }
-        ppXVar4 = varXModelPtr;
+        ppXVar3 = varXModelPtr;
         varXModelPtr = &varMayhemModel->model;
         Postload_XModelPtr(NotAtStart);
-        varXModelPtr = ppXVar4;
-        pMVar1 = pMVar1 + 1;
+        varXModelPtr = ppXVar3;
+        ptr = ptr + 1;
       }
-      varMayhemModel = pMVar5;
-      if (pMVar8 == (MayhemModel *)0xffffffffffffffff) {
+      varMayhemModel = pMVar4;
+      if (pMVar7 == (MayhemModel *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_140961627:
-    pMVar7 = varMayhemData;
-    pMVar9 = varMayhemData->anims;
-    if (pMVar9 != (MayhemAnim *)0x0) {
-      if (pMVar9 == (MayhemAnim *)0xffffffffffffffff) {
+    pMVar6 = varMayhemData;
+    pMVar8 = varMayhemData->anims;
+    if (pMVar8 != (MayhemAnim *)0x0) {
+      if (pMVar8 == (MayhemAnim *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (pMVar9 != (MayhemAnim *)0xfffffffffffffffe) {
-        pMVar9 = DB_ResolvePackedOffsetAddress((ulong64)pMVar9);
-        pMVar7->anims = pMVar9;
+      else if (pMVar8 != (MayhemAnim *)0xfffffffffffffffe) {
+        pMVar8 = DB_ResolvePackedOffsetAddress((ulong64)pMVar8);
+        pMVar6->anims = pMVar8;
         goto LAB_140961690;
       }
-      pMVar3 = varMayhemAnim;
+      pMVar2 = varMayhemAnim;
       varMayhemAnim = AllocPostload_MayhemAnim();
-      pMVar7->anims = varMayhemAnim;
+      pMVar6->anims = varMayhemAnim;
       Postload_MayhemAnimArray(AtStart,(ulonglong)varMayhemData->numAnims);
-      varMayhemAnim = pMVar3;
-      if (pMVar9 == (MayhemAnim *)0xffffffffffffffff) {
+      varMayhemAnim = pMVar2;
+      if (pMVar8 == (MayhemAnim *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_140961690:
-    pMVar7 = varMayhemData;
-    pMVar10 = varMayhemData->objects;
-    if (pMVar10 != (MayhemObject *)0x0) {
-      if (pMVar10 == (MayhemObject *)0xffffffffffffffff) {
+    pMVar6 = varMayhemData;
+    pMVar9 = varMayhemData->objects;
+    if (pMVar9 != (MayhemObject *)0x0) {
+      if (pMVar9 == (MayhemObject *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (pMVar10 != (MayhemObject *)0xfffffffffffffffe) {
-        pMVar10 = DB_ResolvePackedOffsetAddress((ulong64)pMVar10);
-        pMVar7->objects = pMVar10;
+      else if (pMVar9 != (MayhemObject *)0xfffffffffffffffe) {
+        pMVar9 = DB_ResolvePackedOffsetAddress((ulong64)pMVar9);
+        pMVar6->objects = pMVar9;
         goto LAB_140961753;
       }
-      pMVar6 = varMayhemObject;
+      pMVar5 = varMayhemObject;
       DB_PatchMem_FixStreamAlignment(3);
       DB_CheckCanIncStreamPos(0);
-      pMVar7->objects = (MayhemObject *)g_streamPosGlob.pos;
+      pMVar6->objects = (MayhemObject *)g_streamPosGlob.pos;
       varMayhemObject = (MayhemObject *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varMayhemData->numObjects << 3;
+      uVar10 = (ulonglong)varMayhemData->numObjects << 3;
       if ((ulonglong)varMayhemData->numObjects != 0) {
-        if (0x7fffffff < uVar11) {
+        if (0x7fffffff < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar11);
+        DB_IncStreamPos(uVar10);
       }
-      varMayhemObject = pMVar6;
-      if (pMVar10 == (MayhemObject *)0xffffffffffffffff) {
+      varMayhemObject = pMVar5;
+      if (pMVar9 == (MayhemObject *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_140961753:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemData = (MayhemData *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -10717,25 +10717,25 @@ LAB_140961753:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SurfaceFxEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
-  SurfaceFxEntry *pSVar2;
+  SurfaceFxEntry *ptr;
   
-  Postload_Stream(param_1,varSurfaceFxEntry,param_2 * 0x208);
-  pSVar2 = varSurfaceFxEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSurfaceFxEntry = pSVar2;
-    if (pSVar2 == (SurfaceFxEntry *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar2,0x208);
+  Postload_Stream(streamStart,varSurfaceFxEntry,count * 0x208);
+  ptr = varSurfaceFxEntry;
+  for (; count != 0; count = count - 1) {
+    varSurfaceFxEntry = ptr;
+    if (ptr == (SurfaceFxEntry *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x208);
     }
     pFVar1 = varFxCombinedDef;
     varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
     Postload_FxCombinedDef(NotAtStart);
     varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
     Postload_FxCombinedDefArray(NotAtStart,0x40);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varFxCombinedDef = pFVar1;
   }
   return;
@@ -10789,23 +10789,23 @@ FxWorld ** __cdecl AllocPreload_FxWorldPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemDataPtr(DBStreamStart param_1)
+void __cdecl Postload_MayhemDataPtr(DBStreamStart streamStart)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
-  MayhemData **ppMVar3;
-  uchar *puVar4;
+  MayhemData **mayhem;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varMayhemDataPtr != (MayhemData **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varMayhemDataPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varMayhemDataPtr != (MayhemData **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varMayhemDataPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppMVar3 = varMayhemDataPtr;
+  mayhem = varMayhemDataPtr;
   pMVar1 = *varMayhemDataPtr;
   if (pMVar1 != (MayhemData *)0x0) {
     if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
@@ -10819,16 +10819,16 @@ void __cdecl Postload_MayhemDataPtr(DBStreamStart param_1)
     pMVar2 = varMayhemData;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppMVar3 = (MayhemData *)g_streamPosGlob.pos;
+    *mayhem = (MayhemData *)g_streamPosGlob.pos;
     varMayhemData = (MayhemData *)g_streamPosGlob.pos;
     if (pMVar1 == (MayhemData *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_MayhemData(AtStart);
-    Load_MayhemDataAsset(ppMVar3);
+    Load_MayhemDataAsset(mayhem);
     varMayhemData = pMVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(MayhemData **)puVar4 = *ppMVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(MayhemData **)puVar3 = *mayhem;
     }
     if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -10860,21 +10860,21 @@ LAB_140961084:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxWorldPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
-  FxWorld **ppFVar3;
+  FxWorld **ptr;
   
-  Load_Stream(param_1,varFxWorldPtr,param_2 * 8);
-  ppFVar3 = varFxWorldPtr;
+  Load_Stream(streamStart,varFxWorldPtr,count * 8);
+  ptr = varFxWorldPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxWorldPtr = ppFVar3;
-    Load_Stream(NotAtStart,ppFVar3,8);
+    varFxWorldPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pFVar1 = *varFxWorldPtr;
     if (pFVar1 != (FxWorld *)0x0) {
@@ -10898,8 +10898,8 @@ void __cdecl Preload_FxWorldPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409663b0:
     DB_PopStreamPos();
-    ppFVar3 = ppFVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -10927,18 +10927,18 @@ LAB_1409663b0:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SurfaceFxEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x7f4,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSurfaceFxEntry != (SurfaceFxEntry *)g_streamPosGlob.pos) {
@@ -10952,7 +10952,7 @@ void __cdecl Postload_SurfaceFxEntryStream(DBStreamStart param_1,ulong64 param_2
     Postload_FxCombinedDef(NotAtStart);
     varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
     Postload_FxCombinedDefArray(NotAtStart,0x40);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
     varFxCombinedDef = pFVar1;
   }
@@ -10992,73 +10992,73 @@ void __cdecl Postload_SurfaceFxEntryStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxTable(DBStreamStart param_1)
+void __cdecl Postload_SurfaceFxTable(DBStreamStart streamStart)
 
 {
-  SurfaceFxEntry *pSVar1;
-  uchar *puVar2;
-  char **ppcVar3;
-  FxCombinedDef *pFVar4;
-  SurfaceFxEntry *pSVar5;
-  SurfaceFxTable *pSVar6;
-  ulong64 uVar7;
-  longlong lVar8;
+  SurfaceFxEntry *ptr;
+  uchar *puVar1;
+  char **ppcVar2;
+  FxCombinedDef *pFVar3;
+  SurfaceFxEntry *pSVar4;
+  SurfaceFxTable *pSVar5;
+  ulong64 size;
+  longlong lVar6;
   
   DB_PatchMem_PostLoad_PushAsset(0x2a,varSurfaceFxTable);
-  if (param_1 != (varSurfaceFxTable != (SurfaceFxTable *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSurfaceFxTable,0x28);
+  if (streamStart != (varSurfaceFxTable != (SurfaceFxTable *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSurfaceFxTable,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   DB_PushStreamPos(8);
-  ppcVar3 = varXString;
+  ppcVar2 = varXString;
   varXString = &varSurfaceFxTable->name;
   Postload_XString(NotAtStart);
-  pSVar6 = varSurfaceFxTable;
-  pSVar5 = varSurfaceFxEntry;
-  varXString = ppcVar3;
+  pSVar5 = varSurfaceFxTable;
+  pSVar4 = varSurfaceFxEntry;
+  varXString = ppcVar2;
   if (varSurfaceFxTable->table != (SurfaceFxEntry *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pSVar6->table = (SurfaceFxEntry *)g_streamPosGlob.pos;
+    pSVar5->table = (SurfaceFxEntry *)g_streamPosGlob.pos;
     varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
-    lVar8 = (longlong)varSurfaceFxTable->numTableEntry;
-    uVar7 = lVar8 * 0x208;
-    pSVar1 = (SurfaceFxEntry *)g_streamPosGlob.pos;
-    if (uVar7 != 0) {
-      if (0x7fffffff < uVar7) {
+    lVar6 = (longlong)varSurfaceFxTable->numTableEntry;
+    size = lVar6 * 0x208;
+    ptr = (SurfaceFxEntry *)g_streamPosGlob.pos;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar7);
-      pSVar1 = varSurfaceFxEntry;
+      DB_IncStreamPos(size);
+      ptr = varSurfaceFxEntry;
     }
-    for (; lVar8 != 0; lVar8 = lVar8 + -1) {
-      varSurfaceFxEntry = pSVar1;
-      if (pSVar1 == (SurfaceFxEntry *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar1,0x208);
+    for (; lVar6 != 0; lVar6 = lVar6 + -1) {
+      varSurfaceFxEntry = ptr;
+      if (ptr == (SurfaceFxEntry *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x208);
       }
-      pFVar4 = varFxCombinedDef;
+      pFVar3 = varFxCombinedDef;
       varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
       Postload_FxCombinedDef(NotAtStart);
       varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
       Postload_FxCombinedDefArray(NotAtStart,0x40);
-      varFxCombinedDef = pFVar4;
-      pSVar1 = pSVar1 + 1;
+      varFxCombinedDef = pFVar3;
+      ptr = ptr + 1;
     }
   }
-  varSurfaceFxEntry = pSVar5;
+  varSurfaceFxEntry = pSVar4;
   DB_PushStreamPos(4);
-  pSVar6 = varSurfaceFxTable;
-  puVar2 = varraw_byte4;
+  pSVar5 = varSurfaceFxTable;
+  puVar1 = varraw_byte4;
   if (varSurfaceFxTable->mapPoolBuffer != (uchar *)0x0) {
     varraw_byte4 = AllocPostload_raw_byte4();
-    pSVar6->mapPoolBuffer = varraw_byte4;
+    pSVar5->mapPoolBuffer = varraw_byte4;
     Postload_raw_byte4Array(AtStart,(longlong)varSurfaceFxTable->mapPoolBufferSize);
   }
-  varraw_byte4 = puVar2;
+  varraw_byte4 = puVar1;
   DB_PopStreamPos();
   DB_PopStreamPos();
   DB_PatchMem_PopAsset();
@@ -11086,19 +11086,19 @@ void __cdecl Postload_SurfaceFxTable(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxWorldPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxWorld *pFVar1;
   FxWorld *pFVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_world_db.h"
                        ,0x800,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxWorldPtr,8);
@@ -11125,7 +11125,7 @@ void __cdecl Preload_FxWorldPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096650b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxWorldPtr = (FxWorld **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -11218,19 +11218,19 @@ MayhemData ** __cdecl AllocPostload_MayhemDataPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeSubCompositeModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
-  XCompositeSubCompositeModel *pXVar4;
+  XCompositeSubCompositeModel *ptr;
   
-  Load_Stream(param_1,varXCompositeSubCompositeModel,param_2 * 0x30);
-  pXVar4 = varXCompositeSubCompositeModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeSubCompositeModel = pXVar4;
-    Load_Stream(NotAtStart,pXVar4,0x30);
+  Load_Stream(streamStart,varXCompositeSubCompositeModel,count * 0x30);
+  ptr = varXCompositeSubCompositeModel;
+  for (; count != 0; count = count - 1) {
+    varXCompositeSubCompositeModel = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     ppcVar2 = varXString;
     varXString = &varXCompositeSubCompositeModel->compositeModelName;
     Preload_XString(NotAtStart);
@@ -11242,7 +11242,7 @@ void __cdecl Preload_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulon
     varXCompositeModelDefPtr = &varXCompositeSubCompositeModel->compositeModel;
     varscr_string_t = psVar1;
     Preload_XCompositeModelDefPtr(NotAtStart);
-    pXVar4 = pXVar4 + 1;
+    ptr = ptr + 1;
     varXCompositeModelDefPtr = ppXVar3;
   }
   return;
@@ -11267,14 +11267,14 @@ void __cdecl Preload_XCompositeSubCompositeModelArray(DBStreamStart param_1,ulon
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemDataPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemDataPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemData **ppMVar1;
   
-  Postload_Stream(param_1,varMayhemDataPtr,param_2 * 8);
+  Postload_Stream(streamStart,varMayhemDataPtr,count * 8);
   ppMVar1 = varMayhemDataPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varMayhemDataPtr = ppMVar1;
     Postload_MayhemDataPtr(NotAtStart);
     ppMVar1 = ppMVar1 + 1;
@@ -11285,7 +11285,7 @@ void __cdecl Postload_MayhemDataPtrArray(DBStreamStart param_1,ulong64 param_2)
 
 // 14095CB20  Mark_FxWorldTransientZoneArray  (db_generated/load/impl/archive_impl_fx_world_db.h:2128)
 
-int __cdecl Mark_FxWorldTransientZoneArray(ulong64 param_1)
+int __cdecl Mark_FxWorldTransientZoneArray(ulong64 count)
 
 {
   return 1;
@@ -11317,15 +11317,15 @@ int __cdecl Mark_FxWorldTransientZoneArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeSubCompositeModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeSubCompositeModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   XCompositeModelDef **ppXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXCompositeSubCompositeModel,0x30);
       ppcVar2 = varXString;
       varXString = &varXCompositeSubCompositeModel->compositeModelName;
@@ -11357,7 +11357,7 @@ void __cdecl Preload_XCompositeSubCompositeModelStream(DBStreamStart param_1,ulo
 // ptradd PTRSUB 148db72c0 48 1
 // ptradd PTRSUB 148db72c0 64 1
 
-int __cdecl Mark_ExecutionDefArray(ulong64 param_1)
+int __cdecl Mark_ExecutionDefArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -11368,7 +11368,7 @@ int __cdecl Mark_ExecutionDefArray(ulong64 param_1)
   
   uVar4 = 0;
   pEVar5 = marExecutionDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       psVar1 = marscr_string_t;
       marscr_string_t = &pEVar5->propWeaponAttachTag;
@@ -11401,7 +11401,7 @@ int __cdecl Mark_ExecutionDefArray(ulong64 param_1)
       pEVar5 = pEVar5 + 1;
       uVar4 = uVar4 + 1;
       marXCamPtr = ppXVar2;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   return 1;
 }
@@ -11428,21 +11428,21 @@ int __cdecl Mark_ExecutionDefArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemDataPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
-  MayhemData **ppMVar3;
-  uchar *puVar4;
+  MayhemData **mayhem;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x85c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varMayhemDataPtr != (MayhemData **)g_streamPosGlob.pos) {
@@ -11456,7 +11456,7 @@ void __cdecl Postload_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppMVar3 = varMayhemDataPtr;
+    mayhem = varMayhemDataPtr;
     pMVar1 = *varMayhemDataPtr;
     if (pMVar1 != (MayhemData *)0x0) {
       if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
@@ -11470,17 +11470,17 @@ void __cdecl Postload_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
       pMVar2 = varMayhemData;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppMVar3 = (MayhemData *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *mayhem = (MayhemData *)g_streamPosGlob.pos;
       varMayhemData = (MayhemData *)g_streamPosGlob.pos;
       if (pMVar1 == (MayhemData *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_MayhemData(AtStart);
-      Load_MayhemDataAsset(ppMVar3);
+      Load_MayhemDataAsset(mayhem);
       varMayhemData = pMVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(MayhemData **)puVar4 = *ppMVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(MayhemData **)puVar3 = *mayhem;
       }
       if (pMVar1 == (MayhemData *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -11488,7 +11488,7 @@ void __cdecl Postload_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409612d5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemDataPtr = (MayhemData **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -11519,7 +11519,7 @@ LAB_1409612d5:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeModelDef(DBStreamStart param_1)
+void __cdecl Preload_XCompositeModelDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -11531,7 +11531,7 @@ void __cdecl Preload_XCompositeModelDef(DBStreamStart param_1)
   longlong lVar7;
   
   DB_PatchMem_PushAsset(0x60,varXCompositeModelDef);
-  Load_Stream(param_1,varXCompositeModelDef,0x18);
+  Load_Stream(streamStart,varXCompositeModelDef,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varXCompositeModelDef->name;
@@ -11625,7 +11625,7 @@ int __cdecl Mark_FxWorldTransientZonePtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemInstance(DBStreamStart param_1)
+void __cdecl Postload_MayhemInstance(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -11634,10 +11634,10 @@ void __cdecl Postload_MayhemInstance(DBStreamStart param_1)
   MayhemInstance *pMVar4;
   ClientEntityLinkToDef *pCVar5;
   
-  if (param_1 != (varMayhemInstance != (MayhemInstance *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varMayhemInstance,0x50);
+  if (streamStart != (varMayhemInstance != (MayhemInstance *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varMayhemInstance,0x50);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x50);
   }
   ppMVar3 = varMayhemDataPtr;
@@ -11733,7 +11733,7 @@ SurfaceFxTable * __cdecl AllocPostload_SurfaceFxTable(void)
 // global marFxWorldTransientZone 148db7290 HighGlobal FxWorldTransientZone * (8)
 // global marFxWorldTransientZonePtr 148db7298 HighGlobal FxWorldTransientZone * * (8)
 
-int __cdecl Mark_FxWorldTransientZonePtrArray(ulong64 param_1)
+int __cdecl Mark_FxWorldTransientZonePtrArray(ulong64 count)
 
 {
   FxWorldTransientZone *pFVar1;
@@ -11744,7 +11744,7 @@ int __cdecl Mark_FxWorldTransientZonePtrArray(ulong64 param_1)
   pFVar1 = marFxWorldTransientZone;
   uVar4 = 0;
   ppFVar3 = marFxWorldTransientZonePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marFxWorldTransientZone = *ppFVar3;
       marFxWorldTransientZonePtr = ppFVar3;
@@ -11756,7 +11756,7 @@ int __cdecl Mark_FxWorldTransientZonePtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppFVar3 = ppFVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marFxWorldTransientZone = pFVar1;
   return 1;
@@ -11781,14 +11781,14 @@ int __cdecl Mark_FxWorldTransientZonePtrArray(ulong64 param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SurfaceFxTableArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SurfaceFxTable *pSVar1;
   
-  Postload_Stream(param_1,varSurfaceFxTable,param_2 * 0x28);
+  Postload_Stream(streamStart,varSurfaceFxTable,count * 0x28);
   pSVar1 = varSurfaceFxTable;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSurfaceFxTable = pSVar1;
     Postload_SurfaceFxTable(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -11801,7 +11801,7 @@ void __cdecl Postload_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
 // global marExecutionDef 148db72c0 HighGlobal ExecutionDef * (8)
 // global marExecutionDefPtr 148db72c8 HighGlobal ExecutionDef * * (8)
 
-int __cdecl Mark_ExecutionDefPtrArray(ulong64 param_1)
+int __cdecl Mark_ExecutionDefPtrArray(ulong64 count)
 
 {
   ExecutionDef *pEVar1;
@@ -11812,7 +11812,7 @@ int __cdecl Mark_ExecutionDefPtrArray(ulong64 param_1)
   pEVar1 = marExecutionDef;
   uVar3 = 0;
   ppEVar4 = marExecutionDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marExecutionDef = *ppEVar4;
       marExecutionDefPtr = ppEVar4;
@@ -11825,7 +11825,7 @@ int __cdecl Mark_ExecutionDefPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppEVar4 = ppEVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marExecutionDef = pEVar1;
   return 1;
@@ -11927,25 +11927,25 @@ LAB_14095c7ca:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SurfaceFxTableStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  SurfaceFxEntry *pSVar1;
-  uchar *puVar2;
-  char **ppcVar3;
-  FxCombinedDef *pFVar4;
-  SurfaceFxEntry *pSVar5;
-  SurfaceFxTable *pSVar6;
-  ulong64 uVar7;
-  longlong lVar8;
+  SurfaceFxEntry *ptr;
+  uchar *puVar1;
+  char **ppcVar2;
+  FxCombinedDef *pFVar3;
+  SurfaceFxEntry *pSVar4;
+  SurfaceFxTable *pSVar5;
+  ulong64 size;
+  longlong lVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x8ac,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x2a,varSurfaceFxTable);
@@ -11956,57 +11956,57 @@ void __cdecl Postload_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2
     DB_CheckCanIncStreamPos(0x28);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x28;
     DB_PushStreamPos(8);
-    ppcVar3 = varXString;
+    ppcVar2 = varXString;
     varXString = &varSurfaceFxTable->name;
     Postload_XString(NotAtStart);
-    pSVar6 = varSurfaceFxTable;
-    pSVar5 = varSurfaceFxEntry;
-    varXString = ppcVar3;
+    pSVar5 = varSurfaceFxTable;
+    pSVar4 = varSurfaceFxEntry;
+    varXString = ppcVar2;
     if (varSurfaceFxTable->table != (SurfaceFxEntry *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pSVar6->table = (SurfaceFxEntry *)g_streamPosGlob.pos;
+      pSVar5->table = (SurfaceFxEntry *)g_streamPosGlob.pos;
       varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
-      lVar8 = (longlong)varSurfaceFxTable->numTableEntry;
-      uVar7 = lVar8 * 0x208;
-      pSVar1 = (SurfaceFxEntry *)g_streamPosGlob.pos;
-      if (uVar7 != 0) {
-        if (0x7fffffff < uVar7) {
+      lVar6 = (longlong)varSurfaceFxTable->numTableEntry;
+      size = lVar6 * 0x208;
+      ptr = (SurfaceFxEntry *)g_streamPosGlob.pos;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar7);
-        pSVar1 = varSurfaceFxEntry;
+        DB_IncStreamPos(size);
+        ptr = varSurfaceFxEntry;
       }
-      for (; lVar8 != 0; lVar8 = lVar8 + -1) {
-        varSurfaceFxEntry = pSVar1;
-        if (pSVar1 == (SurfaceFxEntry *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar1,0x208);
+      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
+        varSurfaceFxEntry = ptr;
+        if (ptr == (SurfaceFxEntry *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x208);
         }
-        pFVar4 = varFxCombinedDef;
+        pFVar3 = varFxCombinedDef;
         varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
         Postload_FxCombinedDef(NotAtStart);
         varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
         Postload_FxCombinedDefArray(NotAtStart,0x40);
-        varFxCombinedDef = pFVar4;
-        pSVar1 = pSVar1 + 1;
+        varFxCombinedDef = pFVar3;
+        ptr = ptr + 1;
       }
     }
-    varSurfaceFxEntry = pSVar5;
+    varSurfaceFxEntry = pSVar4;
     DB_PushStreamPos(4);
-    pSVar6 = varSurfaceFxTable;
-    puVar2 = varraw_byte4;
+    pSVar5 = varSurfaceFxTable;
+    puVar1 = varraw_byte4;
     if (varSurfaceFxTable->mapPoolBuffer != (uchar *)0x0) {
       varraw_byte4 = AllocPostload_raw_byte4();
-      pSVar6->mapPoolBuffer = varraw_byte4;
+      pSVar5->mapPoolBuffer = varraw_byte4;
       Postload_raw_byte4Array(AtStart,(longlong)varSurfaceFxTable->mapPoolBufferSize);
     }
-    varraw_byte4 = puVar2;
+    varraw_byte4 = puVar1;
     DB_PopStreamPos();
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSurfaceFxTable = (SurfaceFxTable *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12035,23 +12035,23 @@ void __cdecl Postload_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxTablePtr(DBStreamStart param_1)
+void __cdecl Postload_SurfaceFxTablePtr(DBStreamStart streamStart)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
-  SurfaceFxTable **ppSVar3;
-  uchar *puVar4;
+  SurfaceFxTable **surfaceFx;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varSurfaceFxTablePtr != (SurfaceFxTable **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSurfaceFxTablePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varSurfaceFxTablePtr != (SurfaceFxTable **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSurfaceFxTablePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppSVar3 = varSurfaceFxTablePtr;
+  surfaceFx = varSurfaceFxTablePtr;
   pSVar1 = *varSurfaceFxTablePtr;
   if (pSVar1 != (SurfaceFxTable *)0x0) {
     if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
@@ -12065,16 +12065,16 @@ void __cdecl Postload_SurfaceFxTablePtr(DBStreamStart param_1)
     pSVar2 = varSurfaceFxTable;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppSVar3 = (SurfaceFxTable *)g_streamPosGlob.pos;
+    *surfaceFx = (SurfaceFxTable *)g_streamPosGlob.pos;
     varSurfaceFxTable = (SurfaceFxTable *)g_streamPosGlob.pos;
     if (pSVar1 == (SurfaceFxTable *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_SurfaceFxTable(AtStart);
-    Load_SurfaceFxTableAsset(ppSVar3);
+    Load_SurfaceFxTableAsset(surfaceFx);
     varSurfaceFxTable = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SurfaceFxTable **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SurfaceFxTable **)puVar3 = *surfaceFx;
     }
     if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -12138,7 +12138,7 @@ XCompositeModelDef * __cdecl AllocPreload_XCompositeModelDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeModelDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -12146,14 +12146,14 @@ void __cdecl Preload_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param
   XCompositeSubCompositeModel *pXVar3;
   XCompositeSubmodel *pXVar4;
   XCompositeSubCompositeModel *pXVar5;
-  XCompositeModelDef *pXVar6;
-  longlong lVar7;
+  XCompositeModelDef *data;
+  longlong lVar6;
   
-  Load_Stream(param_1,varXCompositeModelDef,param_2 * 0x18);
-  pXVar6 = varXCompositeModelDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXCompositeModelDef = pXVar6;
-    DB_PatchMem_PushAsset(0x60,pXVar6);
+  Load_Stream(streamStart,varXCompositeModelDef,count * 0x18);
+  data = varXCompositeModelDef;
+  for (; count != 0; count = count - 1) {
+    varXCompositeModelDef = data;
+    DB_PatchMem_PushAsset(0x60,data);
     Load_Stream(NotAtStart,varXCompositeModelDef,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -12166,14 +12166,14 @@ void __cdecl Preload_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param
       DB_CheckCanIncStreamPos(0);
       varXCompositeSubmodel = (XCompositeSubmodel *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x1e0);
-      lVar7 = 10;
+      lVar6 = 10;
       pXVar4 = varXCompositeSubmodel;
       do {
         varXCompositeSubmodel = pXVar4;
         Preload_XCompositeSubmodel(NotAtStart);
         pXVar4 = pXVar4 + 1;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
     }
     pXVar3 = varXCompositeSubCompositeModel;
     varXCompositeSubmodel = pXVar2;
@@ -12182,19 +12182,19 @@ void __cdecl Preload_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param
       DB_CheckCanIncStreamPos(0);
       varXCompositeSubCompositeModel = (XCompositeSubCompositeModel *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x1e0);
-      lVar7 = 10;
+      lVar6 = 10;
       pXVar5 = varXCompositeSubCompositeModel;
       do {
         varXCompositeSubCompositeModel = pXVar5;
         Preload_XCompositeSubCompositeModel(NotAtStart);
         pXVar5 = pXVar5 + 1;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
     }
     varXCompositeSubCompositeModel = pXVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pXVar6 = pXVar6 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -12225,7 +12225,7 @@ void __cdecl Preload_XCompositeModelDefArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XCompositeModelDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -12235,8 +12235,8 @@ void __cdecl Preload_XCompositeModelDefStream(DBStreamStart param_1,ulong64 para
   XCompositeSubCompositeModel *pXVar5;
   longlong lVar6;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x60,varXCompositeModelDef);
       Load_Stream(AtStart,varXCompositeModelDef,0x18);
       DB_PushStreamPos(8);
@@ -12379,7 +12379,7 @@ SurfaceFxTable ** __cdecl AllocPostload_SurfaceFxTablePtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_XCompositeModelDefPtrArray(ulong64 param_1)
+int __cdecl Mark_XCompositeModelDefPtrArray(ulong64 count)
 
 {
   XCompositeModelDef *pXVar1;
@@ -12390,7 +12390,7 @@ int __cdecl Mark_XCompositeModelDefPtrArray(ulong64 param_1)
   pXVar1 = marXCompositeModelDef;
   uVar3 = 0;
   ppXVar4 = marXCompositeModelDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marXCompositeModelDef = *ppXVar4;
       marXCompositeModelDefPtr = ppXVar4;
@@ -12403,7 +12403,7 @@ int __cdecl Mark_XCompositeModelDefPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppXVar4 = ppXVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marXCompositeModelDef = pXVar1;
   return 1;
@@ -12428,14 +12428,14 @@ int __cdecl Mark_XCompositeModelDefPtrArray(ulong64 param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxTablePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SurfaceFxTablePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SurfaceFxTable **ppSVar1;
   
-  Postload_Stream(param_1,varSurfaceFxTablePtr,param_2 * 8);
+  Postload_Stream(streamStart,varSurfaceFxTablePtr,count * 8);
   ppSVar1 = varSurfaceFxTablePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSurfaceFxTablePtr = ppSVar1;
     Postload_SurfaceFxTablePtr(NotAtStart);
     ppSVar1 = ppSVar1 + 1;
@@ -12466,7 +12466,7 @@ void __cdecl Postload_SurfaceFxTablePtrArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxWorldArray(ulong64 param_1)
+int __cdecl Mark_FxWorldArray(ulong64 count)
 
 {
   FxGlassGlobals *pFVar1;
@@ -12480,7 +12480,7 @@ int __cdecl Mark_FxWorldArray(ulong64 param_1)
   
   uVar8 = 0;
   pFVar6 = marFxWorld;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pFVar1 = marFxGlassGlobals;
       marFxGlassGlobals = &pFVar6->glassGlob;
@@ -12512,7 +12512,7 @@ int __cdecl Mark_FxWorldArray(ulong64 param_1)
       uVar8 = uVar8 + 1;
       marFxWorldTransientZone = pFVar2;
       marFxWorldTransientZonePtr = ppFVar3;
-    } while (uVar8 < param_1);
+    } while (uVar8 < count);
   }
   return 1;
 }
@@ -12586,21 +12586,21 @@ int __cdecl Mark_XCompositeSubmodel(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SurfaceFxTablePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
-  SurfaceFxTable **ppSVar3;
-  uchar *puVar4;
+  SurfaceFxTable **surfaceFx;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0x92b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSurfaceFxTablePtr != (SurfaceFxTable **)g_streamPosGlob.pos) {
@@ -12614,7 +12614,7 @@ void __cdecl Postload_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 para
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppSVar3 = varSurfaceFxTablePtr;
+    surfaceFx = varSurfaceFxTablePtr;
     pSVar1 = *varSurfaceFxTablePtr;
     if (pSVar1 != (SurfaceFxTable *)0x0) {
       if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
@@ -12628,17 +12628,17 @@ void __cdecl Postload_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 para
       pSVar2 = varSurfaceFxTable;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SurfaceFxTable *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *surfaceFx = (SurfaceFxTable *)g_streamPosGlob.pos;
       varSurfaceFxTable = (SurfaceFxTable *)g_streamPosGlob.pos;
       if (pSVar1 == (SurfaceFxTable *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_SurfaceFxTable(AtStart);
-      Load_SurfaceFxTableAsset(ppSVar3);
+      Load_SurfaceFxTableAsset(surfaceFx);
       varSurfaceFxTable = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SurfaceFxTable **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SurfaceFxTable **)puVar3 = *surfaceFx;
       }
       if (pSVar1 == (SurfaceFxTable *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -12646,7 +12646,7 @@ void __cdecl Postload_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_140962b55:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSurfaceFxTablePtr = (SurfaceFxTable **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -12717,12 +12717,12 @@ int __cdecl Mark_FxWorldPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactPack(DBStreamStart param_1)
+void __cdecl Preload_FxImpactPack(DBStreamStart streamStart)
 
 {
   FxCombinedDef *pFVar1;
   
-  Load_Stream(param_1,varFxImpactPack,0x2b8);
+  Load_Stream(streamStart,varFxImpactPack,0x2b8);
   pFVar1 = varFxCombinedDef;
   varFxCombinedDef = varFxImpactPack->nonflesh;
   Preload_FxCombinedDefArray(NotAtStart,0x40);
@@ -12779,7 +12779,7 @@ MayhemInstance * __cdecl AllocPostload_MayhemInstance(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxWorldPtrArray(ulong64 param_1)
+int __cdecl Mark_FxWorldPtrArray(ulong64 count)
 
 {
   FxWorld *pFVar1;
@@ -12790,7 +12790,7 @@ int __cdecl Mark_FxWorldPtrArray(ulong64 param_1)
   pFVar1 = marFxWorld;
   uVar3 = 0;
   ppFVar4 = marFxWorldPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marFxWorld = *ppFVar4;
       marFxWorldPtr = ppFVar4;
@@ -12802,7 +12802,7 @@ int __cdecl Mark_FxWorldPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppFVar4 = ppFVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marFxWorld = pFVar1;
   return 1;
@@ -12827,14 +12827,14 @@ int __cdecl Mark_FxWorldPtrArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemInstanceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemInstanceArray(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemInstance *pMVar1;
   
-  Postload_Stream(param_1,varMayhemInstance,param_2 * 0x50);
+  Postload_Stream(streamStart,varMayhemInstance,count * 0x50);
   pMVar1 = varMayhemInstance;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varMayhemInstance = pMVar1;
     Postload_MayhemInstance(NotAtStart);
     pMVar1 = pMVar1 + 1;
@@ -12896,7 +12896,7 @@ FxImpactPack * __cdecl AllocPreload_FxImpactPack(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_MayhemInstanceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_MayhemInstanceStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -12905,13 +12905,13 @@ void __cdecl Postload_MayhemInstanceStream(DBStreamStart param_1,ulong64 param_2
   MayhemInstance *pMVar4;
   ClientEntityLinkToDef *pCVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0x96d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varMayhemInstance != (MayhemInstance *)g_streamPosGlob.pos) {
@@ -12952,7 +12952,7 @@ LAB_140961bcf:
     psVar1 = varscr_string_t;
     varscr_string_t = &varMayhemInstance->scriptName;
     Postload_scr_string_t(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemInstance = (MayhemInstance *)g_streamPosGlob.pos;
     varscr_string_t = psVar1;
   } while( true );
@@ -12980,23 +12980,23 @@ LAB_140961bcf:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactPackArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactPackArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
-  FxImpactPack *pFVar2;
+  FxImpactPack *ptr;
   
-  Load_Stream(param_1,varFxImpactPack,param_2 * 0x2b8);
-  pFVar2 = varFxImpactPack;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxImpactPack = pFVar2;
-    Load_Stream(NotAtStart,pFVar2,0x2b8);
+  Load_Stream(streamStart,varFxImpactPack,count * 0x2b8);
+  ptr = varFxImpactPack;
+  for (; count != 0; count = count - 1) {
+    varFxImpactPack = ptr;
+    Load_Stream(NotAtStart,ptr,0x2b8);
     pFVar1 = varFxCombinedDef;
     varFxCombinedDef = varFxImpactPack->nonflesh;
     Preload_FxCombinedDefArray(NotAtStart,0x40);
     varFxCombinedDef = varFxImpactPack->flesh;
     Preload_FxCombinedDefArray(NotAtStart,0x17);
-    pFVar2 = pFVar2 + 1;
+    ptr = ptr + 1;
     varFxCombinedDef = pFVar1;
   }
   return;
@@ -13023,12 +13023,12 @@ void __cdecl Preload_FxImpactPackArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemModel(DBStreamStart param_1)
+void __cdecl Preload_MayhemModel(DBStreamStart streamStart)
 
 {
   XModel **ppXVar1;
   
-  Load_Stream(param_1,varMayhemModel,8);
+  Load_Stream(streamStart,varMayhemModel,8);
   ppXVar1 = varXModelPtr;
   varXModelPtr = &varMayhemModel->model;
   Preload_XModelPtr(NotAtStart);
@@ -13059,13 +13059,13 @@ void __cdecl Preload_MayhemModel(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactPackStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactPackStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxImpactPack,0x2b8);
       pFVar1 = varFxCombinedDef;
       varFxCombinedDef = varFxImpactPack->nonflesh;
@@ -13132,12 +13132,12 @@ MayhemModel * __cdecl AllocPreload_MayhemModel(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactEntry(DBStreamStart param_1)
+void __cdecl Preload_FxImpactEntry(DBStreamStart streamStart)
 
 {
   FxImpactPack *pFVar1;
   
-  Load_Stream(param_1,varFxImpactEntry,0x10);
+  Load_Stream(streamStart,varFxImpactEntry,0x10);
   pFVar1 = varFxImpactPack;
   if (varFxImpactEntry->normal != (FxImpactPack *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
@@ -13177,21 +13177,21 @@ void __cdecl Preload_FxImpactEntry(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemModelArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemModelArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XModel **ppXVar1;
-  MayhemModel *pMVar2;
+  MayhemModel *ptr;
   
-  Load_Stream(param_1,varMayhemModel,param_2 * 8);
-  pMVar2 = varMayhemModel;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varMayhemModel = pMVar2;
-    Load_Stream(NotAtStart,pMVar2,8);
+  Load_Stream(streamStart,varMayhemModel,count * 8);
+  ptr = varMayhemModel;
+  for (; count != 0; count = count - 1) {
+    varMayhemModel = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     ppXVar1 = varXModelPtr;
     varXModelPtr = &varMayhemModel->model;
     Preload_XModelPtr(NotAtStart);
-    pMVar2 = pMVar2 + 1;
+    ptr = ptr + 1;
     varXModelPtr = ppXVar1;
   }
   return;
@@ -13219,7 +13219,7 @@ void __cdecl Preload_MayhemModelArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_XCompositeSubmodelArray(ulong64 param_1)
+int __cdecl Mark_XCompositeSubmodelArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -13230,7 +13230,7 @@ int __cdecl Mark_XCompositeSubmodelArray(ulong64 param_1)
   
   uVar5 = 0;
   pXVar4 = marXCompositeSubmodel;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       psVar1 = marscr_string_t;
       marscr_string_t = &pXVar4->parentBoneName;
@@ -13251,7 +13251,7 @@ int __cdecl Mark_XCompositeSubmodelArray(ulong64 param_1)
       pXVar4 = pXVar4 + 1;
       uVar5 = uVar5 + 1;
       marXModelPtr = ppXVar2;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -13278,13 +13278,13 @@ int __cdecl Mark_XCompositeSubmodelArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemModelStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemModelStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XModel **ppXVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varMayhemModel,8);
       ppXVar1 = varXModelPtr;
       varXModelPtr = &varMayhemModel->model;
@@ -13350,10 +13350,10 @@ int __cdecl Mark_XCompositeSubCompositeModel(void)
 // 1409681C0  Preload_MayhemObject  (db_generated/load/impl/archive_impl_mayhem_db.h:2500)
 // global varMayhemObject 148db7178 HighGlobal MayhemObject * (8)
 
-void __cdecl Preload_MayhemObject(DBStreamStart param_1)
+void __cdecl Preload_MayhemObject(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varMayhemObject,8);
+  Load_Stream(streamStart,varMayhemObject,8);
   return;
 }
 
@@ -13412,27 +13412,27 @@ FxImpactEntry * __cdecl AllocPreload_FxImpactEntry(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   FxImpactPack *pFVar2;
   FxImpactPack *pFVar3;
-  FxImpactEntry *pFVar4;
-  longlong lVar5;
+  FxImpactEntry *ptr;
+  longlong lVar4;
   
-  Load_Stream(param_1,varFxImpactEntry,param_2 << 4);
-  pFVar4 = varFxImpactEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxImpactEntry = pFVar4;
-    Load_Stream(NotAtStart,pFVar4,0x10);
+  Load_Stream(streamStart,varFxImpactEntry,count << 4);
+  ptr = varFxImpactEntry;
+  for (; count != 0; count = count - 1) {
+    varFxImpactEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     pFVar2 = varFxImpactPack;
     if (varFxImpactEntry->normal != (FxImpactPack *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varFxImpactPack = (FxImpactPack *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x570);
-      lVar5 = 2;
+      lVar4 = 2;
       pFVar3 = varFxImpactPack;
       do {
         varFxImpactPack = pFVar3;
@@ -13443,9 +13443,9 @@ void __cdecl Preload_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
         varFxCombinedDef = varFxImpactPack->flesh;
         Preload_FxCombinedDefArray(NotAtStart,0x17);
         pFVar3 = pFVar3 + 1;
-        lVar5 = lVar5 + -1;
+        lVar4 = lVar4 + -1;
         varFxCombinedDef = pFVar1;
-      } while (lVar5 != 0);
+      } while (lVar4 != 0);
     }
     if (varFxImpactEntry->exit != (FxImpactPack *)0x0) {
       varFxImpactPack = pFVar2;
@@ -13453,7 +13453,7 @@ void __cdecl Preload_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       varFxImpactPack = (FxImpactPack *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,0x570);
-      lVar5 = 2;
+      lVar4 = 2;
       pFVar3 = varFxImpactPack;
       do {
         varFxImpactPack = pFVar3;
@@ -13464,11 +13464,11 @@ void __cdecl Preload_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
         varFxCombinedDef = varFxImpactPack->flesh;
         Preload_FxCombinedDefArray(NotAtStart,0x17);
         pFVar3 = pFVar3 + 1;
-        lVar5 = lVar5 + -1;
+        lVar4 = lVar4 + -1;
         varFxCombinedDef = pFVar1;
-      } while (lVar5 != 0);
+      } while (lVar4 != 0);
     }
-    pFVar4 = pFVar4 + 1;
+    ptr = ptr + 1;
     varFxImpactPack = pFVar2;
   }
   return;
@@ -13502,7 +13502,7 @@ void __cdecl Preload_FxImpactEntryArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
@@ -13510,8 +13510,8 @@ void __cdecl Preload_FxImpactEntryStream(DBStreamStart param_1,ulong64 param_2)
   longlong lVar3;
   FxImpactPack *pFVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxImpactEntry,0x10);
       pFVar2 = varFxImpactPack;
       if (varFxImpactEntry->normal != (FxImpactPack *)0x0) {
@@ -13607,7 +13607,7 @@ MayhemObject * __cdecl AllocPreload_MayhemObject(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactTable(DBStreamStart param_1)
+void __cdecl Preload_FxImpactTable(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -13619,7 +13619,7 @@ void __cdecl Preload_FxImpactTable(DBStreamStart param_1)
   ulonglong uVar7;
   
   DB_PatchMem_PushAsset(0x29,varFxImpactTable);
-  Load_Stream(param_1,varFxImpactTable,0x28);
+  Load_Stream(streamStart,varFxImpactTable,0x28);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varFxImpactTable->name;
@@ -13661,10 +13661,10 @@ void __cdecl Preload_FxImpactTable(DBStreamStart param_1)
 // 1409681E0  Preload_MayhemObjectArray  (db_generated/load/impl/archive_impl_mayhem_db.h:2564)
 // global varMayhemObject 148db7178 HighGlobal MayhemObject * (8)
 
-void __cdecl Preload_MayhemObjectArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemObjectArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varMayhemObject,param_2 * 8);
+  Load_Stream(streamStart,varMayhemObject,count * 8);
   return;
 }
 
@@ -13673,11 +13673,11 @@ void __cdecl Preload_MayhemObjectArray(DBStreamStart param_1,ulong64 param_2)
 // global varMayhemObject unique:1000007c HighGlobal MayhemObject * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_MayhemObjectStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemObjectStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varMayhemObject,8);
       varMayhemObject = (MayhemObject *)g_streamPosGlob.pos;
     }
@@ -13723,7 +13723,7 @@ void __cdecl Preload_MayhemObjectStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemData(DBStreamStart param_1)
+void __cdecl Preload_MayhemData(DBStreamStart streamStart)
 
 {
   MayhemModel *pMVar1;
@@ -13735,10 +13735,10 @@ void __cdecl Preload_MayhemData(DBStreamStart param_1)
   MayhemModel *pMVar7;
   MayhemObject *pMVar8;
   ulonglong uVar9;
-  MayhemModel *pMVar10;
+  MayhemModel *ptr;
   
   DB_PatchMem_PushAsset(10,varMayhemData);
-  Load_Stream(param_1,varMayhemData,0x50);
+  Load_Stream(streamStart,varMayhemData,0x50);
   DB_PushStreamPos(8);
   ppcVar4 = varXString;
   varXString = &varMayhemData->name;
@@ -13762,14 +13762,14 @@ void __cdecl Preload_MayhemData(DBStreamStart param_1)
     varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
     uVar9 = (ulonglong)varMayhemData->numModels;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
-    pMVar10 = varMayhemModel;
+    ptr = varMayhemModel;
     for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varMayhemModel = pMVar10;
-      Load_Stream(NotAtStart,pMVar10,8);
+      varMayhemModel = ptr;
+      Load_Stream(NotAtStart,ptr,8);
       ppXVar6 = varXModelPtr;
       varXModelPtr = &varMayhemModel->model;
       Preload_XModelPtr(NotAtStart);
-      pMVar10 = pMVar10 + 1;
+      ptr = ptr + 1;
       varXModelPtr = ppXVar6;
     }
     varMayhemModel = pMVar7;
@@ -13837,7 +13837,7 @@ LAB_14096708f:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_XCompositeSubCompositeModelArray(ulong64 param_1)
+int __cdecl Mark_XCompositeSubCompositeModelArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -13848,7 +13848,7 @@ int __cdecl Mark_XCompositeSubCompositeModelArray(ulong64 param_1)
   
   uVar5 = 0;
   pXVar4 = marXCompositeSubCompositeModel;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       psVar1 = marscr_string_t;
       marscr_string_t = &pXVar4->parentBoneName;
@@ -13869,7 +13869,7 @@ int __cdecl Mark_XCompositeSubCompositeModelArray(ulong64 param_1)
       pXVar4 = pXVar4 + 1;
       uVar5 = uVar5 + 1;
       marXCompositeModelDefPtr = ppXVar2;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -14034,7 +14034,7 @@ FxImpactTable * __cdecl AllocPreload_FxImpactTable(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactTableArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -14043,14 +14043,14 @@ void __cdecl Preload_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
   RegisteredImpactType *pRVar4;
   FxImpactEntry *pFVar5;
   FxImpactEntry *pFVar6;
-  FxImpactTable *pFVar7;
-  ulonglong uVar8;
+  FxImpactTable *data;
+  ulonglong uVar7;
   
-  Load_Stream(param_1,varFxImpactTable,param_2 * 0x28);
-  pFVar7 = varFxImpactTable;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxImpactTable = pFVar7;
-    DB_PatchMem_PushAsset(0x29,pFVar7);
+  Load_Stream(streamStart,varFxImpactTable,count * 0x28);
+  data = varFxImpactTable;
+  for (; count != 0; count = count - 1) {
+    varFxImpactTable = data;
+    DB_PatchMem_PushAsset(0x29,data);
     Load_Stream(NotAtStart,varFxImpactTable,0x28);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -14065,7 +14065,7 @@ void __cdecl Preload_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
       uVar1 = varFxImpactTable->impactTypeCount;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
       pFVar6 = varFxImpactEntry;
-      for (uVar8 = (ulonglong)uVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
+      for (uVar7 = (ulonglong)uVar1; uVar7 != 0; uVar7 = uVar7 - 1) {
         varFxImpactEntry = pFVar6;
         Preload_FxImpactEntry(NotAtStart);
         pFVar6 = pFVar6 + 1;
@@ -14086,7 +14086,7 @@ void __cdecl Preload_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
     varImpactType = piVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar7 = pFVar7 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -14118,7 +14118,7 @@ void __cdecl Preload_FxImpactTableArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_XCompositeModelDefArray(ulong64 param_1)
+int __cdecl Mark_XCompositeModelDefArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -14135,7 +14135,7 @@ int __cdecl Mark_XCompositeModelDefArray(ulong64 param_1)
   
   uVar11 = 0;
   pXVar8 = marXCompositeModelDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pXVar4 = marXCompositeSubmodel;
       pXVar10 = pXVar8->submodels;
@@ -14198,7 +14198,7 @@ int __cdecl Mark_XCompositeModelDefArray(ulong64 param_1)
       pXVar8 = pXVar8 + 1;
       uVar11 = uVar11 + 1;
       marXCompositeSubCompositeModel = pXVar5;
-    } while (uVar11 < param_1);
+    } while (uVar11 < count);
   }
   return 1;
 }
@@ -14233,7 +14233,7 @@ int __cdecl Mark_XCompositeModelDefArray(ulong64 param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactTableStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -14244,12 +14244,12 @@ void __cdecl Preload_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
   FxImpactEntry *pFVar6;
   ulonglong uVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0xaab,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x29,varFxImpactTable);
     Load_Stream(AtStart,varFxImpactTable,0x28);
     DB_PushStreamPos(8);
@@ -14312,13 +14312,13 @@ void __cdecl Preload_FxImpactTableStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactTablePtr(DBStreamStart param_1)
+void __cdecl Preload_FxImpactTablePtr(DBStreamStart streamStart)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
   
-  Load_Stream(param_1,varFxImpactTablePtr,8);
+  Load_Stream(streamStart,varFxImpactTablePtr,8);
   DB_PushStreamPos(2);
   pFVar1 = *varFxImpactTablePtr;
   if (pFVar1 != (FxImpactTable *)0x0) {
@@ -14393,21 +14393,21 @@ FxImpactTable ** __cdecl AllocPreload_FxImpactTablePtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactTablePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactTablePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
-  FxImpactTable **ppFVar3;
+  FxImpactTable **ptr;
   
-  Load_Stream(param_1,varFxImpactTablePtr,param_2 * 8);
-  ppFVar3 = varFxImpactTablePtr;
+  Load_Stream(streamStart,varFxImpactTablePtr,count * 8);
+  ptr = varFxImpactTablePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxImpactTablePtr = ppFVar3;
-    Load_Stream(NotAtStart,ppFVar3,8);
+    varFxImpactTablePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pFVar1 = *varFxImpactTablePtr;
     if (pFVar1 != (FxImpactTable *)0x0) {
@@ -14431,8 +14431,8 @@ void __cdecl Preload_FxImpactTablePtrArray(DBStreamStart param_1,ulong64 param_2
     }
 LAB_140965a80:
     DB_PopStreamPos();
-    ppFVar3 = ppFVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -14457,19 +14457,19 @@ LAB_140965a80:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxImpactTablePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxImpactTable *pFVar1;
   FxImpactTable *pFVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0xb1e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxImpactTablePtr,8);
@@ -14496,7 +14496,7 @@ void __cdecl Preload_FxImpactTablePtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_140965bdb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxImpactTablePtr = (FxImpactTable **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -14523,12 +14523,12 @@ LAB_140965bdb:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxEntry(DBStreamStart param_1)
+void __cdecl Preload_SurfaceFxEntry(DBStreamStart streamStart)
 
 {
   FxCombinedDef *pFVar1;
   
-  Load_Stream(param_1,varSurfaceFxEntry,0x208);
+  Load_Stream(streamStart,varSurfaceFxEntry,0x208);
   pFVar1 = varFxCombinedDef;
   varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
   Preload_FxCombinedDef(NotAtStart);
@@ -14587,23 +14587,23 @@ SurfaceFxEntry * __cdecl AllocPreload_SurfaceFxEntry(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SurfaceFxEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
-  SurfaceFxEntry *pSVar2;
+  SurfaceFxEntry *ptr;
   
-  Load_Stream(param_1,varSurfaceFxEntry,param_2 * 0x208);
-  pSVar2 = varSurfaceFxEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSurfaceFxEntry = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x208);
+  Load_Stream(streamStart,varSurfaceFxEntry,count * 0x208);
+  ptr = varSurfaceFxEntry;
+  for (; count != 0; count = count - 1) {
+    varSurfaceFxEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x208);
     pFVar1 = varFxCombinedDef;
     varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
     Preload_FxCombinedDef(NotAtStart);
     varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
     Preload_FxCombinedDefArray(NotAtStart,0x40);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varFxCombinedDef = pFVar1;
   }
   return;
@@ -14671,7 +14671,7 @@ MayhemData * __cdecl AllocPreload_MayhemData(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemModel *pMVar1;
@@ -14682,18 +14682,18 @@ void __cdecl Preload_MayhemDataArray(DBStreamStart param_1,ulong64 param_2)
   XModel **ppXVar6;
   MayhemModel *pMVar7;
   MayhemObject *pMVar8;
-  MayhemModel *pMVar9;
-  ulonglong uVar10;
-  MayhemData *pMVar11;
+  MayhemModel *ptr;
+  ulonglong uVar9;
+  MayhemData *data;
   
-  Load_Stream(param_1,varMayhemData,param_2 * 0x50);
-  pMVar11 = varMayhemData;
+  Load_Stream(streamStart,varMayhemData,count * 0x50);
+  data = varMayhemData;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varMayhemData = pMVar11;
-    DB_PatchMem_PushAsset(10,pMVar11);
+    varMayhemData = data;
+    DB_PatchMem_PushAsset(10,data);
     Load_Stream(NotAtStart,varMayhemData,0x50);
     DB_PushStreamPos(8);
     ppcVar4 = varXString;
@@ -14716,16 +14716,16 @@ void __cdecl Preload_MayhemDataArray(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
-      uVar10 = (ulonglong)varMayhemData->numModels;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
-      pMVar9 = varMayhemModel;
-      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varMayhemModel = pMVar9;
-        Load_Stream(NotAtStart,pMVar9,8);
+      uVar9 = (ulonglong)varMayhemData->numModels;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
+      ptr = varMayhemModel;
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varMayhemModel = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         ppXVar6 = varXModelPtr;
         varXModelPtr = &varMayhemModel->model;
         Preload_XModelPtr(NotAtStart);
-        pMVar9 = pMVar9 + 1;
+        ptr = ptr + 1;
         varXModelPtr = ppXVar6;
       }
       varMayhemModel = pMVar7;
@@ -14768,8 +14768,8 @@ LAB_140967351:
 LAB_1409673c2:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pMVar11 = pMVar11 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -14796,13 +14796,13 @@ LAB_1409673c2:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SurfaceFxEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSurfaceFxEntry,0x208);
       pFVar1 = varFxCombinedDef;
       varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
@@ -14850,7 +14850,7 @@ void __cdecl Preload_SurfaceFxEntryStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxTable(DBStreamStart param_1)
+void __cdecl Preload_SurfaceFxTable(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
@@ -14858,10 +14858,10 @@ void __cdecl Preload_SurfaceFxTable(DBStreamStart param_1)
   FxCombinedDef *pFVar3;
   SurfaceFxEntry *pSVar4;
   longlong lVar5;
-  SurfaceFxEntry *pSVar6;
+  SurfaceFxEntry *ptr;
   
   DB_PatchMem_PushAsset(0x2a,varSurfaceFxTable);
-  Load_Stream(param_1,varSurfaceFxTable,0x28);
+  Load_Stream(streamStart,varSurfaceFxTable,0x28);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varSurfaceFxTable->name;
@@ -14874,16 +14874,16 @@ void __cdecl Preload_SurfaceFxTable(DBStreamStart param_1)
     varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
     lVar5 = (longlong)varSurfaceFxTable->numTableEntry;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 * 0x208);
-    pSVar6 = varSurfaceFxEntry;
+    ptr = varSurfaceFxEntry;
     for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-      varSurfaceFxEntry = pSVar6;
-      Load_Stream(NotAtStart,pSVar6,0x208);
+      varSurfaceFxEntry = ptr;
+      Load_Stream(NotAtStart,ptr,0x208);
       pFVar3 = varFxCombinedDef;
       varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
       Preload_FxCombinedDef(NotAtStart);
       varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
       Preload_FxCombinedDefArray(NotAtStart,0x40);
-      pSVar6 = pSVar6 + 1;
+      ptr = ptr + 1;
       varFxCombinedDef = pFVar3;
     }
   }
@@ -14936,7 +14936,7 @@ void __cdecl Preload_SurfaceFxTable(DBStreamStart param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemModel *pMVar1;
@@ -14947,16 +14947,16 @@ void __cdecl Preload_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
   XModel **ppXVar6;
   MayhemModel *pMVar7;
   MayhemObject *pMVar8;
-  MayhemModel *pMVar9;
-  ulonglong uVar10;
+  MayhemModel *ptr;
+  ulonglong uVar9;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0xb92,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(10,varMayhemData);
@@ -14982,16 +14982,16 @@ void __cdecl Preload_MayhemDataStream(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varMayhemModel = (MayhemModel *)g_streamPosGlob.pos;
-      uVar10 = (ulonglong)varMayhemData->numModels;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
-      pMVar9 = varMayhemModel;
-      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varMayhemModel = pMVar9;
-        Load_Stream(NotAtStart,pMVar9,8);
+      uVar9 = (ulonglong)varMayhemData->numModels;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
+      ptr = varMayhemModel;
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varMayhemModel = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         ppXVar6 = varXModelPtr;
         varXModelPtr = &varMayhemModel->model;
         Preload_XModelPtr(NotAtStart);
-        pMVar9 = pMVar9 + 1;
+        ptr = ptr + 1;
         varXModelPtr = ppXVar6;
       }
       varMayhemModel = pMVar7;
@@ -15034,7 +15034,7 @@ LAB_140967a5e:
 LAB_140967acf:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemData = (MayhemData *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15060,13 +15060,13 @@ LAB_140967acf:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemDataPtr(DBStreamStart param_1)
+void __cdecl Preload_MayhemDataPtr(DBStreamStart streamStart)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
   
-  Load_Stream(param_1,varMayhemDataPtr,8);
+  Load_Stream(streamStart,varMayhemDataPtr,8);
   DB_PushStreamPos(2);
   pMVar1 = *varMayhemDataPtr;
   if (pMVar1 != (MayhemData *)0x0) {
@@ -15141,21 +15141,21 @@ MayhemData ** __cdecl AllocPreload_MayhemDataPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemDataPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemDataPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
-  MayhemData **ppMVar3;
+  MayhemData **ptr;
   
-  Load_Stream(param_1,varMayhemDataPtr,param_2 * 8);
-  ppMVar3 = varMayhemDataPtr;
+  Load_Stream(streamStart,varMayhemDataPtr,count * 8);
+  ptr = varMayhemDataPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varMayhemDataPtr = ppMVar3;
-    Load_Stream(NotAtStart,ppMVar3,8);
+    varMayhemDataPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pMVar1 = *varMayhemDataPtr;
     if (pMVar1 != (MayhemData *)0x0) {
@@ -15179,8 +15179,8 @@ void __cdecl Preload_MayhemDataPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140967660:
     DB_PopStreamPos();
-    ppMVar3 = ppMVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -15205,19 +15205,19 @@ LAB_140967660:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemDataPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   MayhemData *pMVar1;
   MayhemData *pMVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0xc05,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varMayhemDataPtr,8);
@@ -15244,7 +15244,7 @@ void __cdecl Preload_MayhemDataPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409677bb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemDataPtr = (MayhemData **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15274,7 +15274,7 @@ LAB_1409677bb:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemInstance(DBStreamStart param_1)
+void __cdecl Preload_MayhemInstance(DBStreamStart streamStart)
 
 {
   ClientEntityLinkToDef *pCVar1;
@@ -15282,7 +15282,7 @@ void __cdecl Preload_MayhemInstance(DBStreamStart param_1)
   ClientEntityLinkToDef *pCVar3;
   MayhemData **ppMVar4;
   
-  Load_Stream(param_1,varMayhemInstance,0x50);
+  Load_Stream(streamStart,varMayhemInstance,0x50);
   ppMVar4 = varMayhemDataPtr;
   varMayhemDataPtr = &varMayhemInstance->mayhem;
   Preload_MayhemDataPtr(NotAtStart);
@@ -15367,22 +15367,22 @@ SurfaceFxTable * __cdecl AllocPreload_SurfaceFxTable(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SurfaceFxTableArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   char **ppcVar2;
   FxCombinedDef *pFVar3;
   SurfaceFxEntry *pSVar4;
-  SurfaceFxEntry *pSVar5;
-  SurfaceFxTable *pSVar6;
-  longlong lVar7;
+  SurfaceFxEntry *ptr;
+  SurfaceFxTable *data;
+  longlong lVar5;
   
-  Load_Stream(param_1,varSurfaceFxTable,param_2 * 0x28);
-  pSVar6 = varSurfaceFxTable;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSurfaceFxTable = pSVar6;
-    DB_PatchMem_PushAsset(0x2a,pSVar6);
+  Load_Stream(streamStart,varSurfaceFxTable,count * 0x28);
+  data = varSurfaceFxTable;
+  for (; count != 0; count = count - 1) {
+    varSurfaceFxTable = data;
+    DB_PatchMem_PushAsset(0x2a,data);
     Load_Stream(NotAtStart,varSurfaceFxTable,0x28);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -15394,18 +15394,18 @@ void __cdecl Preload_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
-      lVar7 = (longlong)varSurfaceFxTable->numTableEntry;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar7 * 0x208);
-      pSVar5 = varSurfaceFxEntry;
-      for (; lVar7 != 0; lVar7 = lVar7 + -1) {
-        varSurfaceFxEntry = pSVar5;
-        Load_Stream(NotAtStart,pSVar5,0x208);
+      lVar5 = (longlong)varSurfaceFxTable->numTableEntry;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 * 0x208);
+      ptr = varSurfaceFxEntry;
+      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
+        varSurfaceFxEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x208);
         pFVar3 = varFxCombinedDef;
         varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
         Preload_FxCombinedDef(NotAtStart);
         varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
         Preload_FxCombinedDefArray(NotAtStart,0x40);
-        pSVar5 = pSVar5 + 1;
+        ptr = ptr + 1;
         varFxCombinedDef = pFVar3;
       }
     }
@@ -15420,7 +15420,7 @@ void __cdecl Preload_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
     DB_PopStreamPos();
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar6 = pSVar6 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -15456,7 +15456,7 @@ void __cdecl Preload_SurfaceFxTableArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SurfaceFxTableStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
@@ -15464,14 +15464,14 @@ void __cdecl Preload_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
   FxCombinedDef *pFVar3;
   SurfaceFxEntry *pSVar4;
   longlong lVar5;
-  SurfaceFxEntry *pSVar6;
+  SurfaceFxEntry *ptr;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0xc37,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x2a,varSurfaceFxTable);
     Load_Stream(AtStart,varSurfaceFxTable,0x28);
     DB_PushStreamPos(8);
@@ -15486,16 +15486,16 @@ void __cdecl Preload_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
       varSurfaceFxEntry = (SurfaceFxEntry *)g_streamPosGlob.pos;
       lVar5 = (longlong)varSurfaceFxTable->numTableEntry;
       Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 * 0x208);
-      pSVar6 = varSurfaceFxEntry;
+      ptr = varSurfaceFxEntry;
       for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-        varSurfaceFxEntry = pSVar6;
-        Load_Stream(NotAtStart,pSVar6,0x208);
+        varSurfaceFxEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x208);
         pFVar3 = varFxCombinedDef;
         varFxCombinedDef = &varSurfaceFxEntry->baseEffect;
         Preload_FxCombinedDef(NotAtStart);
         varFxCombinedDef = varSurfaceFxEntry->surfaceEffect;
         Preload_FxCombinedDefArray(NotAtStart,0x40);
-        pSVar6 = pSVar6 + 1;
+        ptr = ptr + 1;
         varFxCombinedDef = pFVar3;
       }
     }
@@ -15536,13 +15536,13 @@ void __cdecl Preload_SurfaceFxTableStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxTablePtr(DBStreamStart param_1)
+void __cdecl Preload_SurfaceFxTablePtr(DBStreamStart streamStart)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
   
-  Load_Stream(param_1,varSurfaceFxTablePtr,8);
+  Load_Stream(streamStart,varSurfaceFxTablePtr,8);
   DB_PushStreamPos(2);
   pSVar1 = *varSurfaceFxTablePtr;
   if (pSVar1 != (SurfaceFxTable *)0x0) {
@@ -15617,21 +15617,21 @@ SurfaceFxTable ** __cdecl AllocPreload_SurfaceFxTablePtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxTablePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SurfaceFxTablePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
-  SurfaceFxTable **ppSVar3;
+  SurfaceFxTable **ptr;
   
-  Load_Stream(param_1,varSurfaceFxTablePtr,param_2 * 8);
-  ppSVar3 = varSurfaceFxTablePtr;
+  Load_Stream(streamStart,varSurfaceFxTablePtr,count * 8);
+  ptr = varSurfaceFxTablePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSurfaceFxTablePtr = ppSVar3;
-    Load_Stream(NotAtStart,ppSVar3,8);
+    varSurfaceFxTablePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pSVar1 = *varSurfaceFxTablePtr;
     if (pSVar1 != (SurfaceFxTable *)0x0) {
@@ -15655,8 +15655,8 @@ void __cdecl Preload_SurfaceFxTablePtrArray(DBStreamStart param_1,ulong64 param_
     }
 LAB_140968b30:
     DB_PopStreamPos();
-    ppSVar3 = ppSVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -15681,19 +15681,19 @@ LAB_140968b30:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SurfaceFxTablePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SurfaceFxTable *pSVar1;
   SurfaceFxTable *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_effects_db.h"
                        ,0xcaa,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSurfaceFxTablePtr,8);
@@ -15720,7 +15720,7 @@ void __cdecl Preload_SurfaceFxTablePtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_140968c8b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSurfaceFxTablePtr = (SurfaceFxTable **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15787,7 +15787,7 @@ int __cdecl Mark_FxImpactPack(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxImpactPackArray(ulong64 param_1)
+int __cdecl Mark_FxImpactPackArray(ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
@@ -15798,7 +15798,7 @@ int __cdecl Mark_FxImpactPackArray(ulong64 param_1)
   pFVar1 = marFxCombinedDef;
   uVar4 = 0;
   pFVar3 = marFxImpactPack;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marFxCombinedDef = pFVar3->nonflesh;
       marFxImpactPack = pFVar3;
@@ -15815,7 +15815,7 @@ int __cdecl Mark_FxImpactPackArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pFVar3 = pFVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marFxCombinedDef = pFVar1;
   return 1;
@@ -15873,23 +15873,23 @@ MayhemInstance * __cdecl AllocPreload_MayhemInstance(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemInstanceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemInstanceArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientEntityLinkToDef *pCVar1;
   scr_string_t *psVar2;
   ClientEntityLinkToDef *pCVar3;
   MayhemData **ppMVar4;
-  MayhemInstance *pMVar5;
+  MayhemInstance *ptr;
   
-  Load_Stream(param_1,varMayhemInstance,param_2 * 0x50);
-  pMVar5 = varMayhemInstance;
+  Load_Stream(streamStart,varMayhemInstance,count * 0x50);
+  ptr = varMayhemInstance;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varMayhemInstance = pMVar5;
-    Load_Stream(NotAtStart,pMVar5,0x50);
+    varMayhemInstance = ptr;
+    Load_Stream(NotAtStart,ptr,0x50);
     ppMVar4 = varMayhemDataPtr;
     varMayhemDataPtr = &varMayhemInstance->mayhem;
     Preload_MayhemDataPtr(NotAtStart);
@@ -15912,8 +15912,8 @@ LAB_140967d9e:
     psVar2 = varscr_string_t;
     varscr_string_t = &varMayhemInstance->scriptName;
     Preload_scr_string_t(NotAtStart);
-    pMVar5 = pMVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
     varscr_string_t = psVar2;
   } while( true );
 }
@@ -15984,7 +15984,7 @@ int __cdecl Mark_FxImpactEntry(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_MayhemInstanceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_MayhemInstanceStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientEntityLinkToDef *pCVar1;
@@ -15992,13 +15992,13 @@ void __cdecl Preload_MayhemInstanceStream(DBStreamStart param_1,ulong64 param_2)
   ClientEntityLinkToDef *pCVar3;
   MayhemData **ppMVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_mayhem_db.h"
                        ,0xd11,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varMayhemInstance,0x50);
@@ -16024,7 +16024,7 @@ LAB_140967f28:
     psVar2 = varscr_string_t;
     varscr_string_t = &varMayhemInstance->scriptName;
     Preload_scr_string_t(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varMayhemInstance = (MayhemInstance *)g_streamPosGlob.pos;
     varscr_string_t = psVar2;
   } while( true );
@@ -16088,7 +16088,7 @@ int __cdecl Mark_MayhemModel(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxImpactEntryArray(ulong64 param_1)
+int __cdecl Mark_FxImpactEntryArray(ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
@@ -16103,7 +16103,7 @@ int __cdecl Mark_FxImpactEntryArray(ulong64 param_1)
   pFVar1 = marFxCombinedDef;
   uVar7 = 0;
   pFVar6 = marFxImpactEntry;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pFVar5 = pFVar6->normal;
       marFxImpactEntry = pFVar6;
@@ -16154,7 +16154,7 @@ int __cdecl Mark_FxImpactEntryArray(ulong64 param_1)
       }
       uVar7 = uVar7 + 1;
       pFVar6 = pFVar6 + 1;
-    } while (uVar7 < param_1);
+    } while (uVar7 < count);
   }
   marFxCombinedDef = pFVar1;
   marFxImpactPack = pFVar2;
@@ -16181,7 +16181,7 @@ int __cdecl Mark_FxImpactEntryArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_MayhemModelArray(ulong64 param_1)
+int __cdecl Mark_MayhemModelArray(ulong64 count)
 
 {
   XModel **ppXVar1;
@@ -16192,7 +16192,7 @@ int __cdecl Mark_MayhemModelArray(ulong64 param_1)
   ppXVar1 = marXModelPtr;
   uVar4 = 0;
   pMVar3 = marMayhemModel;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marXModelPtr = &pMVar3->model;
       marMayhemModel = pMVar3;
@@ -16203,7 +16203,7 @@ int __cdecl Mark_MayhemModelArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pMVar3 = pMVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marXModelPtr = ppXVar1;
   return 1;
@@ -16332,7 +16332,7 @@ int __cdecl Mark_MayhemObject(void)
 
 // 14095D400  Mark_MayhemObjectArray  (db_generated/load/impl/archive_impl_mayhem_db.h:3450)
 
-int __cdecl Mark_MayhemObjectArray(ulong64 param_1)
+int __cdecl Mark_MayhemObjectArray(ulong64 count)
 
 {
   return 1;
@@ -16447,7 +16447,7 @@ int __cdecl Mark_MayhemData(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxImpactTableArray(ulong64 param_1)
+int __cdecl Mark_FxImpactTableArray(ulong64 count)
 
 {
   uint uVar1;
@@ -16467,7 +16467,7 @@ int __cdecl Mark_FxImpactTableArray(ulong64 param_1)
   pFVar2 = marFxCombinedDef;
   local_res10 = 0;
   pFVar8 = marFxImpactTable;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pFVar9 = pFVar8->table;
       marFxImpactTable = pFVar8;
@@ -16534,7 +16534,7 @@ int __cdecl Mark_FxImpactTableArray(ulong64 param_1)
       }
       local_res10 = local_res10 + 1;
       pFVar8 = pFVar8 + 1;
-    } while (local_res10 < param_1);
+    } while (local_res10 < count);
   }
   marFxCombinedDef = pFVar2;
   marFxImpactPack = pFVar3;
@@ -16606,7 +16606,7 @@ int __cdecl Mark_FxImpactTablePtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxImpactTablePtrArray(ulong64 param_1)
+int __cdecl Mark_FxImpactTablePtrArray(ulong64 count)
 
 {
   FxImpactTable *pFVar1;
@@ -16617,7 +16617,7 @@ int __cdecl Mark_FxImpactTablePtrArray(ulong64 param_1)
   pFVar1 = marFxImpactTable;
   uVar3 = 0;
   ppFVar4 = marFxImpactTablePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marFxImpactTable = *ppFVar4;
       marFxImpactTablePtr = ppFVar4;
@@ -16630,7 +16630,7 @@ int __cdecl Mark_FxImpactTablePtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppFVar4 = ppFVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marFxImpactTable = pFVar1;
   return 1;
@@ -16698,7 +16698,7 @@ int __cdecl Mark_SurfaceFxEntry(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_SurfaceFxEntryArray(ulong64 param_1)
+int __cdecl Mark_SurfaceFxEntryArray(ulong64 count)
 
 {
   FxCombinedDef *pFVar1;
@@ -16709,7 +16709,7 @@ int __cdecl Mark_SurfaceFxEntryArray(ulong64 param_1)
   pFVar1 = marFxCombinedDef;
   uVar4 = 0;
   pSVar3 = marSurfaceFxEntry;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marFxCombinedDef = &pSVar3->baseEffect;
       marSurfaceFxEntry = pSVar3;
@@ -16726,7 +16726,7 @@ int __cdecl Mark_SurfaceFxEntryArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pSVar3 = pSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marFxCombinedDef = pFVar1;
   return 1;
@@ -16826,7 +16826,7 @@ int __cdecl Mark_SurfaceFxTable(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_MayhemDataArray(ulong64 param_1)
+int __cdecl Mark_MayhemDataArray(ulong64 count)
 
 {
   uint uVar1;
@@ -16842,7 +16842,7 @@ int __cdecl Mark_MayhemDataArray(ulong64 param_1)
   uVar9 = 0;
   ppXVar6 = marXModelPtr;
   pMVar8 = marMayhemData;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marXModelPtr = &pMVar8->preModel;
       marMayhemData = pMVar8;
@@ -16890,7 +16890,7 @@ int __cdecl Mark_MayhemDataArray(ulong64 param_1)
       ppXVar6 = marXModelPtr;
       pMVar8 = pMVar8 + 1;
       marMayhemAnim = pMVar2;
-    } while (uVar9 < param_1);
+    } while (uVar9 < count);
   }
   return 1;
 }
@@ -16959,7 +16959,7 @@ int __cdecl Mark_MayhemDataPtr(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_MayhemDataPtrArray(ulong64 param_1)
+int __cdecl Mark_MayhemDataPtrArray(ulong64 count)
 
 {
   MayhemData *pMVar1;
@@ -16970,7 +16970,7 @@ int __cdecl Mark_MayhemDataPtrArray(ulong64 param_1)
   pMVar1 = marMayhemData;
   uVar3 = 0;
   ppMVar4 = marMayhemDataPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marMayhemData = *ppMVar4;
       marMayhemDataPtr = ppMVar4;
@@ -16983,7 +16983,7 @@ int __cdecl Mark_MayhemDataPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppMVar4 = ppMVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marMayhemData = pMVar1;
   return 1;
@@ -17058,7 +17058,7 @@ int __cdecl Mark_MayhemInstance(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_SurfaceFxTableArray(ulong64 param_1)
+int __cdecl Mark_SurfaceFxTableArray(ulong64 count)
 
 {
   int iVar1;
@@ -17074,7 +17074,7 @@ int __cdecl Mark_SurfaceFxTableArray(ulong64 param_1)
   pFVar2 = marFxCombinedDef;
   uVar8 = 0;
   pSVar7 = marSurfaceFxTable;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pSVar5 = pSVar7->table;
       marSurfaceFxTable = pSVar7;
@@ -17105,7 +17105,7 @@ int __cdecl Mark_SurfaceFxTableArray(ulong64 param_1)
       }
       uVar8 = uVar8 + 1;
       pSVar7 = pSVar7 + 1;
-    } while (uVar8 < param_1);
+    } while (uVar8 < count);
   }
   marFxCombinedDef = pFVar2;
   marSurfaceFxEntry = pSVar3;
@@ -17176,7 +17176,7 @@ int __cdecl Mark_SurfaceFxTablePtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_SurfaceFxTablePtrArray(ulong64 param_1)
+int __cdecl Mark_SurfaceFxTablePtrArray(ulong64 count)
 
 {
   SurfaceFxTable *pSVar1;
@@ -17187,7 +17187,7 @@ int __cdecl Mark_SurfaceFxTablePtrArray(ulong64 param_1)
   pSVar1 = marSurfaceFxTable;
   uVar3 = 0;
   ppSVar4 = marSurfaceFxTablePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marSurfaceFxTable = *ppSVar4;
       marSurfaceFxTablePtr = ppSVar4;
@@ -17200,7 +17200,7 @@ int __cdecl Mark_SurfaceFxTablePtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppSVar4 = ppSVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marSurfaceFxTable = pSVar1;
   return 1;
@@ -17229,7 +17229,7 @@ int __cdecl Mark_SurfaceFxTablePtrArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_MayhemInstanceArray(ulong64 param_1)
+int __cdecl Mark_MayhemInstanceArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -17241,7 +17241,7 @@ int __cdecl Mark_MayhemInstanceArray(ulong64 param_1)
   
   uVar5 = 0;
   pMVar6 = marMayhemInstance;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       ppMVar3 = marMayhemDataPtr;
       pMVar2 = marMayhemData;
@@ -17268,7 +17268,7 @@ int __cdecl Mark_MayhemInstanceArray(ulong64 param_1)
       pMVar6 = pMVar6 + 1;
       uVar5 = uVar5 + 1;
       marscr_string_t = psVar1;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }

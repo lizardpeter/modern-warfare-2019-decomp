@@ -19,7 +19,7 @@ void __cdecl Com_DediMapCheck_Init(void)
 // 140F49070  Com_DediMapCheck_CheckMap  (qcommon/com_dedi_map_check.cpp:31)
 // global s_dediMapsCsv 14b88f9e8 HighGlobal StringTable * (8)
 
-void __cdecl Com_DediMapCheck_CheckMap(char *param_1)
+void __cdecl Com_DediMapCheck_CheckMap(char *mapName)
 
 {
   byte bVar1;
@@ -32,7 +32,7 @@ void __cdecl Com_DediMapCheck_CheckMap(char *param_1)
   uint uVar8;
   byte *pbVar9;
   longlong lVar10;
-  int iVar11;
+  int row;
   
   XVar3 = Sys_GetXB3ConsoleType();
   if ((XVar3 != XB3_CONSOLE_SCORPIO) && (uVar6 = Mem_Paged_GetDevMemorySize(), uVar6 < 0x30000000))
@@ -42,26 +42,26 @@ void __cdecl Com_DediMapCheck_CheckMap(char *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dedi_map_check.cpp",
                          0x39,ASSERT_TYPE_ASSERT,"(s_dediMapsCsv)","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dedi_map_check.cpp",
                          0x3a,ASSERT_TYPE_ASSERT,"(mapName)","%s");
     }
-    iVar11 = 0;
+    row = 0;
     iVar4 = StringTable_GetRowCount(s_dediMapsCsv);
     if (0 < iVar4) {
       do {
-        pcVar7 = StringTable_GetColumnValueForRow(s_dediMapsCsv,iVar11,0);
+        pcVar7 = StringTable_GetColumnValueForRow(s_dediMapsCsv,row,0);
         if (pcVar7 != (char *)0x0) {
-          if (param_1 == (char *)0x0) {
+          if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          pbVar9 = (byte *)param_1;
+          pbVar9 = (byte *)mapName;
           lVar10 = 0x7fffffff;
           do {
-            bVar1 = pbVar9[(longlong)pcVar7 - (longlong)param_1];
+            bVar1 = pbVar9[(longlong)pcVar7 - (longlong)mapName];
             uVar5 = (uint)bVar1;
             bVar2 = *pbVar9;
             pbVar9 = pbVar9 + 1;
@@ -82,9 +82,9 @@ void __cdecl Com_DediMapCheck_CheckMap(char *param_1)
           Sys_Error((ObfuscateErrorText)0x143ed6b40);
         }
 LAB_140f491f2:
-        iVar11 = iVar11 + 1;
+        row = row + 1;
         iVar4 = StringTable_GetRowCount(s_dediMapsCsv);
-      } while (iVar11 < iVar4);
+      } while (row < iVar4);
     }
   }
   return;

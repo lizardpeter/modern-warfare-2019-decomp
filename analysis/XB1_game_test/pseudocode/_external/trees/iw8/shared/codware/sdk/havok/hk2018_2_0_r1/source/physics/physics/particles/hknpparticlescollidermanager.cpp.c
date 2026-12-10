@@ -13,10 +13,10 @@ void __thiscall hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>::Slot::~
 // 142ECB510  SetIwIsMeshShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/particles/hknpparticlescollidermanager.cpp:31)
 // global g_iwIsMeshShape 1564c1f70 HighGlobal _func___cdecl_bool_hknpShape_ptr * (8)
 
-void __cdecl SetIwIsMeshShape(_func___cdecl_bool_hknpShape_ptr *param_1)
+void __cdecl SetIwIsMeshShape(_func___cdecl_bool_hknpShape_ptr *callback)
 
 {
-  g_iwIsMeshShape = param_1;
+  g_iwIsMeshShape = callback;
   return;
 }
 
@@ -27,14 +27,14 @@ void __cdecl SetIwIsMeshShape(_func___cdecl_bool_hknpShape_ptr *param_1)
 
 void __thiscall
 hkScopedPtr<PostStepTask>::moveAssign<PostStepTask>
-          (hkScopedPtr<PostStepTask> *this,hkScopedPtr<PostStepTask> *param_1)
+          (hkScopedPtr<PostStepTask> *this,hkScopedPtr<PostStepTask> *other)
 
 {
   PostStepTask *pPVar1;
   PostStepTask *pPVar2;
   
-  pPVar1 = param_1->m_object;
-  param_1->m_object = (PostStepTask *)0x0;
+  pPVar1 = other->m_object;
+  other->m_object = (PostStepTask *)0x0;
   pPVar2 = this->m_object;
   if (pPVar2 != (PostStepTask *)0x0) {
     (**(code **)(pPVar2->_padding_ + 8))(pPVar2,1);
@@ -50,14 +50,14 @@ hkScopedPtr<PostStepTask>::moveAssign<PostStepTask>
 
 void __thiscall
 hkScopedPtr<PreStepTask>::moveAssign<PreStepTask>
-          (hkScopedPtr<PreStepTask> *this,hkScopedPtr<PreStepTask> *param_1)
+          (hkScopedPtr<PreStepTask> *this,hkScopedPtr<PreStepTask> *other)
 
 {
   PreStepTask *pPVar1;
   PreStepTask *pPVar2;
   
-  pPVar1 = param_1->m_object;
-  param_1->m_object = (PreStepTask *)0x0;
+  pPVar1 = other->m_object;
+  other->m_object = (PreStepTask *)0x0;
   pPVar2 = this->m_object;
   if (pPVar2 != (PreStepTask *)0x0) {
     (**(code **)(pPVar2->_padding_ + 8))(pPVar2,1);
@@ -93,7 +93,7 @@ char * __thiscall PostStepTask::getName(PostStepTask *this)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall PreStepTask::process(PreStepTask *this,Input *param_1)
+void __thiscall PreStepTask::process(PreStepTask *this,Input *input)
 
 {
   hknpParticlesColliderManager::preStepParticles
@@ -106,7 +106,7 @@ void __thiscall PreStepTask::process(PreStepTask *this,Input *param_1)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall PostStepTask::process(PostStepTask *this,Input *param_1)
+void __thiscall PostStepTask::process(PostStepTask *this,Input *input)
 
 {
   hknpParticlesColliderManager::postStepParticles(this->m_particlesCollidersManager);
@@ -122,7 +122,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>::
 MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
 ::call(MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
-       *this,hknpWorld *param_1,hknpBodyCinfo *param_2,hknpBodyId param_3)
+       *this,hknpWorld *p0,hknpBodyCinfo *p1,hknpBodyId p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ecbea7. Too many branches */
@@ -138,10 +138,10 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>::
 MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
 ::matchMethod(MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_634f5027 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_634f5027 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -156,7 +156,8 @@ MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManag
 
 hknpParticlesColliderManager * __thiscall
 hknpParticlesColliderManager::hknpParticlesColliderManager
-          (hknpParticlesColliderManager *this,hknpWorld *param_1,int param_2,int param_3)
+          (hknpParticlesColliderManager *this,hknpWorld *world,int landscapeQuadCacheSize,
+          int capacity)
 
 {
   PreStepTask *pPVar1;
@@ -170,7 +171,7 @@ hknpParticlesColliderManager::hknpParticlesColliderManager
   int iVar8;
   hknpCollisionQueryDispatcher *phVar9;
   
-  this->m_world = param_1;
+  this->m_world = world;
   hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
   ::
   hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
@@ -179,7 +180,7 @@ hknpParticlesColliderManager::hknpParticlesColliderManager
   (this->m_particleQueryDispatcher).m_object = (hknpCollisionQueryDispatcher *)0x0;
   (this->m_simulationContext).m_ptr = (hknpParticleSimulationContext *)0x0;
   this->m_totalNumParticles = 0;
-  this->m_landscapeQuadCacheSize = param_2;
+  this->m_landscapeQuadCacheSize = landscapeQuadCacheSize;
   (this->m_preStepTask).m_object = (PreStepTask *)0x0;
   (this->m_postStepTask).m_object = (PostStepTask *)0x0;
   this->m_dropQuadCaches = 0;
@@ -306,7 +307,7 @@ hknpParticlesColliderManager::hknpParticlesColliderManager
   (this->m_postStepTask).m_object = (PostStepTask *)phVar9;
   ((this->m_preStepTask).m_object)->m_particlesCollidersManager = this;
   ((this->m_postStepTask).m_object)->m_particlesCollidersManager = this;
-  setCapacity(this,param_3);
+  setCapacity(this,capacity);
   hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>::
   subscribe<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
             ((hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId> *)
@@ -324,11 +325,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>::
 MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
 ::subscribe(MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId> *signal)
 
 {
   subscribe<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
-            (param_1,(hknpParticlesColliderManager *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpParticlesColliderManager *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -339,11 +340,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>::
 MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
 ::getMethod(MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -358,7 +359,7 @@ hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContaine
 ::
 hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
           (hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
-           *this,uint param_1)
+           *this,uint initialCapacity)
 
 {
   ParticlesColliderContainer local_res10;
@@ -370,7 +371,7 @@ hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContaine
   (this->m_freeListHead).m_serialAndIndex = 0xffffffff;
   this->m_numAllocated = 0;
   this->m_peakIndex = 0xffffffff;
-  if (param_1 != 0) {
+  if (initialCapacity != 0) {
     relocateBuffer(this,&local_res10,0);
   }
   return this;
@@ -451,7 +452,7 @@ LAB_142ecb107:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpParticlesColliderManager::setCapacity(hknpParticlesColliderManager *this,uint param_1)
+hknpParticlesColliderManager::setCapacity(hknpParticlesColliderManager *this,uint capacity)
 
 {
   hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
@@ -465,13 +466,13 @@ hknpParticlesColliderManager::setCapacity(hknpParticlesColliderManager *this,uin
   
   this_00 = &this->m_particlesColliders;
   bVar2 = hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
-          ::canRelocateBuffer(this_00,param_1);
+          ::canRelocateBuffer(this_00,capacity);
   if (bVar2) {
     uVar1 = *(uint *)&(this->m_particlesColliders).m_objects.field_0x8;
     hVar3 = hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
             ::relocateBuffer(this_00,(ParticlesColliderContainer *)&stack0x00000008,0);
-    if ((-1 < *(int *)CONCAT44(extraout_var,hVar3.m_code)) && (uVar1 < param_1)) {
-      uVar5 = (ulonglong)(param_1 - uVar1);
+    if ((-1 < *(int *)CONCAT44(extraout_var,hVar3.m_code)) && (uVar1 < capacity)) {
+      uVar5 = (ulonglong)(capacity - uVar1);
       lVar4 = (ulonglong)uVar1 << 4;
       do {
         *(undefined4 *)(lVar4 + 8 + *(longlong *)&this_00->m_objects) = 0xffffff;
@@ -536,7 +537,7 @@ hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContaine
 
 hknpParticlesColliderId __thiscall
 hknpParticlesColliderManager::allocateParticlesCollider
-          (hknpParticlesColliderManager *this,hknpParticlesColliderCinfo *param_1)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderCinfo *cInfo)
 
 {
   FreeListHead *pFVar1;
@@ -547,17 +548,17 @@ hknpParticlesColliderManager::allocateParticlesCollider
   undefined8 *puVar6;
   hkMemoryRouter *phVar7;
   hknpParticlesCollider *phVar8;
-  hknpParticlesCollider *phVar9;
+  hknpParticlesCollider *particlesCollider;
   hknpParticlesColliderShape *this_00;
-  hknpParticlesCollider *phVar10;
-  uint *puVar11;
-  longlong lVar12;
-  undefined1 *puVar13;
-  uint uVar14;
-  hknpParticlesColliderId hVar15;
-  ulonglong uVar16;
+  hknpParticlesCollider *phVar9;
+  uint *puVar10;
+  longlong lVar11;
+  undefined1 *puVar12;
+  uint uVar13;
+  hknpParticlesColliderId id;
+  ulonglong uVar14;
   hknpParticlesColliderCinfo *in_R8;
-  bool bVar17;
+  bool bVar15;
   undefined1 auStackY_138 [32];
   undefined1 local_108 [16];
   hknpBodyCinfo local_f8;
@@ -568,78 +569,78 @@ hknpParticlesColliderManager::allocateParticlesCollider
   do {
     uVar5 = uVar2 & 0xffffff;
     if (uVar5 == 0xffffff) {
-      *(undefined4 *)&(param_1->m_positions).m_begin = 0xffffff;
+      *(undefined4 *)&(cInfo->m_positions).m_begin = 0xffffff;
 LAB_142ecb844:
-      return (hknpParticlesColliderId)(uint)param_1;
+      return (hknpParticlesColliderId)(uint)cInfo;
     }
-    uVar16 = (ulonglong)uVar5;
+    uVar14 = (ulonglong)uVar5;
     pFVar1 = &(this->m_particlesColliders).m_freeListHead;
     LOCK();
-    bVar17 = uVar2 == pFVar1->m_serialAndIndex;
-    if (bVar17) {
+    bVar15 = uVar2 == pFVar1->m_serialAndIndex;
+    if (bVar15) {
       pFVar1->m_serialAndIndex =
-           (*(uint *)(*(longlong *)&(this->m_particlesColliders).m_objects + 0xc + uVar16 * 0x10) ^
+           (*(uint *)(*(longlong *)&(this->m_particlesColliders).m_objects + 0xc + uVar14 * 0x10) ^
            uVar2) & 0xffffff ^ uVar2 + 0x1000000;
     }
     UNLOCK();
-    if (bVar17) {
+    if (bVar15) {
       LOCK();
-      puVar11 = &(this->m_particlesColliders).m_numAllocated;
-      *puVar11 = *puVar11 + 1;
+      puVar10 = &(this->m_particlesColliders).m_numAllocated;
+      *puVar10 = *puVar10 + 1;
       UNLOCK();
       uVar3 = (this->m_particlesColliders).m_peakIndex;
-      uVar14 = uVar5 + 1;
+      uVar13 = uVar5 + 1;
       uVar2 = uVar3 + 1;
-      if (uVar2 < uVar14) {
-        auVar4 = vpmaxud_avx(ZEXT416(uVar2),ZEXT416(uVar14));
-        puVar11 = &(this->m_particlesColliders).m_peakIndex;
+      if (uVar2 < uVar13) {
+        auVar4 = vpmaxud_avx(ZEXT416(uVar2),ZEXT416(uVar13));
+        puVar10 = &(this->m_particlesColliders).m_peakIndex;
         LOCK();
-        bVar17 = uVar3 == *puVar11;
-        if (bVar17) {
-          *puVar11 = auVar4._0_4_ - 1;
+        bVar15 = uVar3 == *puVar10;
+        if (bVar15) {
+          *puVar10 = auVar4._0_4_ - 1;
         }
         UNLOCK();
-        while (!bVar17) {
+        while (!bVar15) {
           uVar2 = (this->m_particlesColliders).m_peakIndex;
-          auVar4 = vpmaxud_avx(ZEXT416(uVar2 + 1),ZEXT416(uVar14));
-          puVar11 = &(this->m_particlesColliders).m_peakIndex;
+          auVar4 = vpmaxud_avx(ZEXT416(uVar2 + 1),ZEXT416(uVar13));
+          puVar10 = &(this->m_particlesColliders).m_peakIndex;
           LOCK();
-          bVar17 = uVar2 == *puVar11;
-          if (bVar17) {
-            *puVar11 = auVar4._0_4_ - 1;
+          bVar15 = uVar2 == *puVar10;
+          if (bVar15) {
+            *puVar10 = auVar4._0_4_ - 1;
           }
           UNLOCK();
         }
       }
-      lVar12 = *(longlong *)&(this->m_particlesColliders).m_objects;
-      phVar10 = (hknpParticlesCollider *)0x0;
-      puVar6 = (undefined8 *)(uVar16 * 0x10 + lVar12);
+      lVar11 = *(longlong *)&(this->m_particlesColliders).m_objects;
+      phVar9 = (hknpParticlesCollider *)0x0;
+      puVar6 = (undefined8 *)(uVar14 * 0x10 + lVar11);
       if (puVar6 != (undefined8 *)0x0) {
         *puVar6 = 0;
-        lVar12 = *(longlong *)&(this->m_particlesColliders).m_objects;
+        lVar11 = *(longlong *)&(this->m_particlesColliders).m_objects;
       }
-      hVar15.m_serialAndIndex =
-           (uint)(byte)(*(char *)(lVar12 + 0xb + uVar16 * 0x10) + 1) << 0x18 | uVar5;
+      id.m_serialAndIndex =
+           (uint)(byte)(*(char *)(lVar11 + 0xb + uVar14 * 0x10) + 1) << 0x18 | uVar5;
       phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
       if (phVar7 == (hkMemoryRouter *)0x0) {
         phVar7 = hkMemoryRouter::s_fallbackRouter;
       }
       phVar8 = (hknpParticlesCollider *)
                (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x16c0);
-      phVar9 = phVar10;
+      particlesCollider = phVar9;
       if (phVar8 != (hknpParticlesCollider *)0x0) {
-        phVar9 = hknpParticlesCollider::hknpParticlesCollider
-                           (phVar8,this->m_world,in_R8,hVar15,
-                            (this->m_particleQueryDispatcher).m_object);
+        particlesCollider =
+             hknpParticlesCollider::hknpParticlesCollider
+                       (phVar8,this->m_world,in_R8,id,(this->m_particleQueryDispatcher).m_object);
       }
-      lVar12 = *(longlong *)&(this->m_particlesColliders).m_objects;
-      uVar16 = (ulonglong)uVar5;
-      phVar8 = *(hknpParticlesCollider **)(lVar12 + uVar16 * 0x10);
-      if (phVar9 != phVar8) {
+      lVar11 = *(longlong *)&(this->m_particlesColliders).m_objects;
+      uVar14 = (ulonglong)uVar5;
+      phVar8 = *(hknpParticlesCollider **)(lVar11 + uVar14 * 0x10);
+      if (particlesCollider != phVar8) {
         if (phVar8 != (hknpParticlesCollider *)0x0) {
           hkReferencedObject::removeReference((hkReferencedObject *)phVar8);
         }
-        *(hknpParticlesCollider **)(lVar12 + uVar16 * 0x10) = phVar9;
+        *(hknpParticlesCollider **)(lVar11 + uVar14 * 0x10) = particlesCollider;
       }
       hknpBodyCinfo::hknpBodyCinfo(&local_f8);
       phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -649,8 +650,8 @@ LAB_142ecb844:
       this_00 = (hknpParticlesColliderShape *)
                 (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x50);
       if (this_00 != (hknpParticlesColliderShape *)0x0) {
-        phVar10 = (hknpParticlesCollider *)
-                  hknpParticlesColliderShape::hknpParticlesColliderShape(this_00,phVar9);
+        phVar9 = (hknpParticlesCollider *)
+                 hknpParticlesColliderShape::hknpParticlesColliderShape(this_00,particlesCollider);
       }
       if (local_f8.m_shape.m_ptr != (hknpShape *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)local_f8.m_shape.m_ptr);
@@ -660,17 +661,17 @@ LAB_142ecb844:
       local_f8.m_userData = (in_R8->m_collisionFilterData).m_userData;
       local_f8.m_materialId = (in_R8->m_collisionFilterData).m_materialId;
       local_f8.m_motionType.m_storage = '\0';
-      local_f8.m_shape.m_ptr = (hknpShape *)phVar10;
+      local_f8.m_shape.m_ptr = (hknpShape *)phVar9;
       hkStringPtr::operator=(&local_f8.m_name,"hknpParticlesCollider");
-      puVar13 = &this->m_world->field_0x18;
-      puVar11 = (uint *)(**(code **)(*(longlong *)puVar13 + 0x50))(puVar13,local_108,&local_f8);
-      (phVar9->m_worldBodyId).m_serialAndIndex = *puVar11;
-      *(uint *)(*(longlong *)&(this->m_particlesColliders).m_objects + 8 + uVar16 * 0x10) =
-           hVar15.m_serialAndIndex;
+      puVar12 = &this->m_world->field_0x18;
+      puVar10 = (uint *)(**(code **)(*(longlong *)puVar12 + 0x50))(puVar12,local_108,&local_f8);
+      (particlesCollider->m_worldBodyId).m_serialAndIndex = *puVar10;
+      *(uint *)(*(longlong *)&(this->m_particlesColliders).m_objects + 8 + uVar14 * 0x10) =
+           id.m_serialAndIndex;
       hkSignal2<hknpWorld_*,hknpParticlesColliderId>::fire
                 ((hkSignal2<hknpWorld_*,hknpParticlesColliderId> *)
-                 &(this->m_world->m_signals).m_particlesColliderAllocated,this->m_world,hVar15);
-      *(uint *)&(param_1->m_positions).m_begin = hVar15.m_serialAndIndex;
+                 &(this->m_world->m_signals).m_particlesColliderAllocated,this->m_world,id);
+      *(uint *)&(cInfo->m_positions).m_begin = id.m_serialAndIndex;
       if ((hkReferencedObject *)local_f8.m_localFrame.m_ptr != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)local_f8.m_localFrame.m_ptr);
       }
@@ -702,7 +703,7 @@ Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>::
 subscribe<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId)>
           (hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId> *this,
-          hknpParticlesColliderManager *param_1,pmf_634f5027 param_2,char *param_3)
+          hknpParticlesColliderManager *object,pmf_634f5027 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -716,7 +717,7 @@ subscribe<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManage
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpParticlesColliderManager **)&pSVar2->field_0x10 = param_1;
+    *(hknpParticlesColliderManager **)&pSVar2->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyCinfo_const_*,hknpBodyId>)
             ((ulonglong)*this | (ulonglong)pSVar2);
@@ -724,7 +725,7 @@ subscribe<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManage
          hkSignal3<hknpWorld*___ptr64,hknpBodyCinfo_const*___ptr64,hknpBodyId>::
          MemberSlot<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManager::*)(hknpWorld*___ptr64,hknpBodyCinfo_const*___ptr64,hknpBodyId)___ptr64>
          ::vftable;
-    *(pmf_634f5027 *)(pSVar2 + 1) = param_2;
+    *(pmf_634f5027 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -736,20 +737,20 @@ subscribe<hknpParticlesColliderManager,void_(__cdecl_hknpParticlesColliderManage
 bool __thiscall
 hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
 ::canRelocateBuffer(hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
-                    *this,uint param_1)
+                    *this,uint capacity)
 
 {
   uint uVar1;
   
-  if ((param_1 <= this->m_peakIndex) &&
-     (uVar1 = *(uint *)&(this->m_objects).field_0x8, param_1 < uVar1)) {
+  if ((capacity <= this->m_peakIndex) &&
+     (uVar1 = *(uint *)&(this->m_objects).field_0x8, capacity < uVar1)) {
     do {
-      if ((*(uint *)((longlong)(int)param_1 * 0x10 + 8 + *(longlong *)&this->m_objects) & 0xffffff)
+      if ((*(uint *)((longlong)(int)capacity * 0x10 + 8 + *(longlong *)&this->m_objects) & 0xffffff)
           != 0xffffff) {
         return false;
       }
-      param_1 = param_1 + 1;
-    } while (param_1 < uVar1);
+      capacity = capacity + 1;
+    } while (capacity < uVar1);
   }
   return true;
 }
@@ -761,13 +762,13 @@ hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContaine
 
 void __thiscall
 hkRefPtr<hknpShape_const_>::moveAssign<hknpParticlesColliderShape>
-          (hkRefPtr<hknpShape_const_> *this,hkRefPtr<hknpParticlesColliderShape> *param_1)
+          (hkRefPtr<hknpShape_const_> *this,hkRefPtr<hknpParticlesColliderShape> *rp)
 
 {
   hknpParticlesColliderShape *phVar1;
   
-  phVar1 = param_1->m_ptr;
-  param_1->m_ptr = (hknpParticlesColliderShape *)0x0;
+  phVar1 = rp->m_ptr;
+  rp->m_ptr = (hknpParticlesColliderShape *)0x0;
   if (this->m_ptr != (hknpShape *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_ptr);
   }
@@ -831,7 +832,7 @@ hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContaine
 
 void __thiscall
 hknpParticlesColliderManager::addParticlesCollider
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId particlesColliderId)
 
 {
   hknpParticlesCollider *this_00;
@@ -839,9 +840,9 @@ hknpParticlesColliderManager::addParticlesCollider
   uint uVar2;
   undefined1 *puVar3;
   longlong lVar4;
-  uint uVar5;
+  uint numToRebuild;
+  int iVar5;
   int iVar6;
-  int iVar7;
   int *local_38;
   uint local_30;
   uint local_2c;
@@ -849,28 +850,28 @@ hknpParticlesColliderManager::addParticlesCollider
   
   this_00 = *(hknpParticlesCollider **)
              (*(longlong *)&(this->m_particlesColliders).m_objects +
-             (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10);
-  uVar5 = this_00->m_numParticles;
+             (ulonglong)(particlesColliderId.m_serialAndIndex & 0xffffff) * 0x10);
+  numToRebuild = this_00->m_numParticles;
   if (this_00->m_supportDisabledParticles == false) {
-    hknpParticlesCollider::rebuildParticleCollisionCaches(this_00,0,uVar5);
+    hknpParticlesCollider::rebuildParticleCollisionCaches(this_00,0,numToRebuild);
   }
-  else if (0 < (int)uVar5) {
+  else if (0 < (int)numToRebuild) {
     local_38 = (int *)0x0;
     local_30 = 0;
     local_2c = 0x80000000;
     phVar1 = hkMemHeapAllocator();
-    if ((int)(local_2c & 0x3fffffff) < (int)uVar5) {
+    if ((int)(local_2c & 0x3fffffff) < (int)numToRebuild) {
       uVar2 = (local_2c & 0x3fffffff) * 2;
       if (0x3ffffffe < uVar2) {
         uVar2 = 0x3ffffffe;
       }
-      if ((int)uVar5 < (int)uVar2) {
-        uVar5 = uVar2;
+      if ((int)numToRebuild < (int)uVar2) {
+        numToRebuild = uVar2;
       }
-      hkArrayUtil::_reserve(phVar1,&local_38,uVar5,4);
+      hkArrayUtil::_reserve(phVar1,&local_38,numToRebuild,4);
     }
-    iVar7 = 0;
     iVar6 = 0;
+    iVar5 = 0;
     if (0 < this_00->m_capacity) {
       lVar4 = 0;
       do {
@@ -880,14 +881,14 @@ hknpParticlesColliderManager::addParticlesCollider
           if (local_30 == (local_2c & 0x3fffffff)) {
             hkArrayUtil::_reserveMore(phVar1,&local_38,4);
           }
-          iVar7 = iVar7 + 1;
-          local_38[(int)local_30] = iVar6;
+          iVar6 = iVar6 + 1;
+          local_38[(int)local_30] = iVar5;
           local_30 = local_30 + 1;
-          if (iVar7 == this_00->m_numParticles) break;
+          if (iVar6 == this_00->m_numParticles) break;
         }
-        iVar6 = iVar6 + 1;
+        iVar5 = iVar5 + 1;
         lVar4 = lVar4 + 1;
-      } while (iVar6 < this_00->m_capacity);
+      } while (iVar5 < this_00->m_capacity);
     }
     local_28.m_end = local_38 + (int)local_30;
     local_28.m_begin = local_38;
@@ -902,7 +903,8 @@ hknpParticlesColliderManager::addParticlesCollider
   (**(code **)(*(longlong *)puVar3 + 0x60))(puVar3,(this_00->m_worldBodyId).m_serialAndIndex,0,0);
   hkSignal2<hknpWorld_*,hknpParticlesColliderId>::fire
             ((hkSignal2<hknpWorld_*,hknpParticlesColliderId> *)
-             &(this->m_world->m_signals).m_particlesColliderAdded,this->m_world,param_1);
+             &(this->m_world->m_signals).m_particlesColliderAdded,this->m_world,particlesColliderId)
+  ;
   return;
 }
 
@@ -913,19 +915,20 @@ hknpParticlesColliderManager::addParticlesCollider
 
 void __thiscall
 hknpParticlesColliderManager::removeParticlesCollider
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId particlesColliderId)
 
 {
   bool bVar1;
   undefined1 *puVar2;
   
-  bVar1 = isParticlesColliderIdValid(this,param_1);
+  bVar1 = isParticlesColliderIdValid(this,particlesColliderId);
   if (bVar1) {
     puVar2 = &this->m_world->field_0x18;
     (**(code **)(*(longlong *)puVar2 + 0x78))
               (puVar2,*(longlong *)
                        (*(longlong *)&(this->m_particlesColliders).m_objects +
-                       (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10) + 0x168,1);
+                       (ulonglong)(particlesColliderId.m_serialAndIndex & 0xffffff) * 0x10) + 0x168,
+               1);
   }
   return;
 }
@@ -937,19 +940,19 @@ hknpParticlesColliderManager::removeParticlesCollider
 
 void __thiscall
 hknpParticlesColliderManager::destroyParticlesCollider
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id)
 
 {
   bool bVar1;
   undefined1 *puVar2;
   
-  bVar1 = isParticlesColliderIdValid(this,param_1);
+  bVar1 = isParticlesColliderIdValid(this,id);
   if (bVar1) {
     puVar2 = &this->m_world->field_0x18;
     (**(code **)(*(longlong *)puVar2 + 0x58))
               (puVar2,*(longlong *)
                        (*(longlong *)&(this->m_particlesColliders).m_objects +
-                       (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10) + 0x168,1);
+                       (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10) + 0x168,1);
   }
   return;
 }
@@ -961,7 +964,7 @@ hknpParticlesColliderManager::destroyParticlesCollider
 
 void __thiscall
 hknpParticlesColliderManager::destroyParticlesColliderImpl
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id)
 
 {
   FreeListHead *pFVar1;
@@ -976,14 +979,14 @@ hknpParticlesColliderManager::destroyParticlesColliderImpl
   bool bVar9;
   
   plVar7 = (longlong *)
-           ((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10 +
+           ((ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10 +
            *(longlong *)&(this->m_particlesColliders).m_objects);
   this->m_totalNumParticles = this->m_totalNumParticles - *(int *)(*plVar7 + 0x1574);
   *(undefined4 *)(*plVar7 + 0x168) = 0xffffff;
   if ((hkReferencedObject *)*plVar7 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)*plVar7);
   }
-  uVar6 = param_1.m_serialAndIndex & 0xffffff;
+  uVar6 = id.m_serialAndIndex & 0xffffff;
   *plVar7 = 0;
   if ((int)uVar6 < *(int *)&(this->m_particlesColliders).m_objects.field_0x8) {
     lVar5 = *(longlong *)&(this->m_particlesColliders).m_objects;
@@ -1031,7 +1034,7 @@ hknpParticlesColliderManager::destroyParticlesColliderImpl
 
 void __thiscall
 hknpParticlesColliderManager::stepAllParticlesColliders
-          (hknpParticlesColliderManager *this,hknpStepInput *param_1,hkTaskQueue *param_2)
+          (hknpParticlesColliderManager *this,hknpStepInput *stepInput,hkTaskQueue *taskQueue)
 
 {
   longlong lVar1;
@@ -1054,14 +1057,14 @@ hknpParticlesColliderManager::stepAllParticlesColliders
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_01,"TtParticles Step");
   }
-  if (param_2 != (hkTaskQueue *)0x0) {
+  if (taskQueue != (hkTaskQueue *)0x0) {
     hknpTaskGraph::hknpTaskGraph(&local_268);
-    generateAllParticlesCollidersTasks(this,param_1,&local_268);
-    (**(code **)((longlong)*param_2 + 0x70))(param_2,&local_268,0);
+    generateAllParticlesCollidersTasks(this,stepInput,&local_268);
+    (**(code **)((longlong)*taskQueue + 0x70))(taskQueue,&local_268,0);
     hkTaskGraph::~hkTaskGraph((hkTaskGraph *)&local_268);
     goto LAB_142ecdc22;
   }
-  preStepParticles(this,param_1);
+  preStepParticles(this,stepInput);
   lVar1 = *(longlong *)&(this->m_particlesColliders).m_objects;
   uVar6 = (this->m_particlesColliders).m_peakIndex + 1;
   if ((this->m_particlesColliders).m_numAllocated != 0) {
@@ -1088,7 +1091,7 @@ LAB_142ecdb36:
     iVar2 = (**(code **)(*(longlong *)puVar3 + 0x58))
                       (puVar3,(this_00->m_worldBodyId).m_serialAndIndex);
     if (iVar2 != 0) {
-      hknpParticlesCollider::step(this_00,this->m_world,param_1);
+      hknpParticlesCollider::step(this_00,this->m_world,stepInput);
     }
     uVar4 = (uint)uVar5;
     do {
@@ -1113,13 +1116,13 @@ LAB_142ecdc22:
 
 hkRefPtr<hknpShape_const_> * __thiscall
 hkRefPtr<hknpShape_const_>::operator=<hknpParticlesColliderShape>
-          (hkRefPtr<hknpShape_const_> *this,hkRefPtr<hknpParticlesColliderShape> *param_1)
+          (hkRefPtr<hknpShape_const_> *this,hkRefPtr<hknpParticlesColliderShape> *rp)
 
 {
   hknpParticlesColliderShape *phVar1;
   
-  phVar1 = param_1->m_ptr;
-  param_1->m_ptr = (hknpParticlesColliderShape *)0x0;
+  phVar1 = rp->m_ptr;
+  rp->m_ptr = (hknpParticlesColliderShape *)0x0;
   if (this->m_ptr != (hknpShape *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_ptr);
   }
@@ -1135,7 +1138,7 @@ hkRefPtr<hknpShape_const_>::operator=<hknpParticlesColliderShape>
 
 void __thiscall
 hknpParticlesColliderManager::generateAllParticlesCollidersTasks
-          (hknpParticlesColliderManager *this,hknpStepInput *param_1,hknpTaskGraph *param_2)
+          (hknpParticlesColliderManager *this,hknpStepInput *stepInput,hknpTaskGraph *taskGraph)
 
 {
   longlong lVar1;
@@ -1153,7 +1156,7 @@ hknpParticlesColliderManager::generateAllParticlesCollidersTasks
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_01,"TtParticles Step");
   }
-  generateParticlesPreAndPostStepTasks(this,param_1,param_2);
+  generateParticlesPreAndPostStepTasks(this,stepInput,taskGraph);
   uVar4 = 0;
   lVar1 = *(longlong *)&(this->m_particlesColliders).m_objects;
   uVar5 = (this->m_particlesColliders).m_peakIndex + 1;
@@ -1184,11 +1187,11 @@ LAB_142ecc233:
                       (puVar3,(this_00->m_worldBodyId).m_serialAndIndex);
     if (iVar2 != 0) {
       hknpParticlesCollider::generateParticleTasks
-                (this_00,this->m_world,param_1,
+                (this_00,this->m_world,stepInput,
                  (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)
                  (this->m_preStepTaskId).m_value,
                  (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)
-                 (this->m_postStepTaskId).m_value,param_2);
+                 (this->m_postStepTaskId).m_value,taskGraph);
     }
     do {
       uVar4 = uVar4 + 1;
@@ -1205,7 +1208,7 @@ LAB_142ecc233:
 
 void __thiscall
 hknpParticlesColliderManager::preStepParticles
-          (hknpParticlesColliderManager *this,hknpStepInput *param_1)
+          (hknpParticlesColliderManager *this,hknpStepInput *stepInput)
 
 {
   uint uVar1;
@@ -1224,7 +1227,7 @@ hknpParticlesColliderManager::preStepParticles
     uVar1 = 0;
   }
   hknpParticleSimulationContext::init
-            ((this->m_simulationContext).m_ptr,this->m_world,param_1->m_numThreads,uVar1 != 0);
+            ((this->m_simulationContext).m_ptr,this->m_world,stepInput->m_numThreads,uVar1 != 0);
   this->m_dropQuadCaches = 0;
   return;
 }
@@ -1239,8 +1242,8 @@ hknpParticlesColliderManager::preStepParticles
 
 void __thiscall
 hknpParticlesColliderManager::stepParticlesCollider
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,hknpStepInput *param_2
-          ,hkTaskQueue *param_3)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId particleSystemId,
+          hknpStepInput *stepInput,hkTaskQueue *taskQueue)
 
 {
   hkMonitorStream *this_00;
@@ -1253,21 +1256,22 @@ hknpParticlesColliderManager::stepParticlesCollider
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtParticles Step");
   }
-  if (param_3 == (hkTaskQueue *)0x0) {
+  if (taskQueue == (hkTaskQueue *)0x0) {
     hknpParticlesCollider::step
               (*(hknpParticlesCollider **)
                 (*(longlong *)&(this->m_particlesColliders).m_objects +
-                (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,param_2);
+                (ulonglong)(particleSystemId.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,
+               stepInput);
   }
   else {
     hknpTaskGraph::hknpTaskGraph(&local_258);
     hknpParticlesCollider::generateParticleTasks
               (*(hknpParticlesCollider **)
                 (*(longlong *)&(this->m_particlesColliders).m_objects +
-                (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,param_2,
-               (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)0xffff,
+                (ulonglong)(particleSystemId.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,
+               stepInput,(hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)0xffff,
                (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)0xffff,&local_258);
-    (**(code **)((longlong)*param_3 + 0x70))(param_3,&local_258,0);
+    (**(code **)((longlong)*taskQueue + 0x70))(taskQueue,&local_258,0);
     hkTaskGraph::~hkTaskGraph((hkTaskGraph *)&local_258);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -1365,100 +1369,100 @@ LAB_142ecc723:
 hkResult __thiscall
 hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
 ::relocateBuffer(hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContainer,hknpParticlesColliderManager::ParticlesColliderContainer::FreeListOperations>
-                 *this,ParticlesColliderContainer *param_1,uint param_2)
+                 *this,ParticlesColliderContainer *buffer,uint capacity)
 
 {
   uint *puVar1;
   uint uVar2;
-  void *pvVar3;
-  longlong lVar4;
-  undefined1 auVar5 [16];
-  bool bVar6;
-  hkResult hVar7;
-  hkMemoryAllocator *phVar8;
-  void *pvVar9;
-  uint uVar10;
-  uint uVar11;
+  void *src;
+  longlong lVar3;
+  undefined1 auVar4 [16];
+  bool bVar5;
+  hkResult hVar6;
+  hkMemoryAllocator *phVar7;
+  void *dst;
+  uint uVar8;
+  uint uVar9;
   undefined4 in_register_00000084;
-  void *pvVar12;
+  void *pvVar10;
   uint in_R9D;
   
-  pvVar12 = (void *)CONCAT44(in_register_00000084,param_2);
-  hVar7.m_code = (int)param_1;
-  if ((in_R9D == 0) || (bVar6 = canRelocateBuffer(this,in_R9D), !bVar6)) {
-    *(undefined4 *)&(param_1->m_particlesCollider).m_ptr = 0x80040200;
-    return (hkResult)hVar7.m_code;
+  pvVar10 = (void *)CONCAT44(in_register_00000084,capacity);
+  hVar6.m_code = (int)buffer;
+  if ((in_R9D == 0) || (bVar5 = canRelocateBuffer(this,in_R9D), !bVar5)) {
+    *(undefined4 *)&(buffer->m_particlesCollider).m_ptr = 0x80040200;
+    return (hkResult)hVar6.m_code;
   }
   uVar2 = *(uint *)&(this->m_objects).field_0x8;
-  pvVar3 = *(void **)&this->m_objects;
-  auVar5 = vpminud_avx(ZEXT416(uVar2),ZEXT416(in_R9D));
-  pvVar9 = pvVar12;
-  if (pvVar12 == (void *)0x0) {
-    phVar8 = hkMemHeapAllocator();
-    pvVar9 = (void *)(**(code **)((longlong)*phVar8 + 8))(phVar8,in_R9D << 4);
+  src = *(void **)&this->m_objects;
+  auVar4 = vpminud_avx(ZEXT416(uVar2),ZEXT416(in_R9D));
+  dst = pvVar10;
+  if (pvVar10 == (void *)0x0) {
+    phVar7 = hkMemHeapAllocator();
+    dst = (void *)(**(code **)((longlong)*phVar7 + 8))(phVar7,in_R9D << 4);
   }
-  if (pvVar3 != (void *)0x0) {
+  if (src != (void *)0x0) {
     if (*(int *)&(this->m_objects).field_0xc < 0) {
-      if (pvVar9 != pvVar3) {
-        hkString::memMove(pvVar9,pvVar3,auVar5._0_4_ << 4);
+      if (dst != src) {
+        hkString::memMove(dst,src,auVar4._0_4_ << 4);
       }
     }
     else {
-      hkString::memCpy(pvVar9,pvVar3,auVar5._0_4_ << 4);
-      phVar8 = hkMemHeapAllocator();
-      uVar10 = *(uint *)&(this->m_objects).field_0xc;
+      hkString::memCpy(dst,src,auVar4._0_4_ << 4);
+      phVar7 = hkMemHeapAllocator();
+      uVar8 = *(uint *)&(this->m_objects).field_0xc;
       *(undefined4 *)&(this->m_objects).field_0x8 = 0;
-      if (-1 < (int)uVar10) {
-        hkMemoryAllocator::bufFree2(phVar8,*(void **)&this->m_objects,0x10,uVar10 & 0x3fffffff);
+      if (-1 < (int)uVar8) {
+        hkMemoryAllocator::bufFree2(phVar7,*(void **)&this->m_objects,0x10,uVar8 & 0x3fffffff);
       }
     }
   }
-  *(void **)&this->m_objects = pvVar9;
+  *(void **)&this->m_objects = dst;
   *(uint *)&(this->m_objects).field_0x8 = in_R9D;
-  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar12 != (void *)0x0) & 0x80000000 | in_R9D;
-  uVar10 = uVar2;
+  *(uint *)&(this->m_objects).field_0xc = -(uint)(pvVar10 != (void *)0x0) & 0x80000000 | in_R9D;
+  uVar8 = uVar2;
   if (uVar2 < in_R9D) {
     do {
-      uVar11 = uVar10 + 1;
-      puVar1 = (uint *)(*(longlong *)&this->m_objects + 8 + (longlong)(int)uVar10 * 0x10);
+      uVar9 = uVar8 + 1;
+      puVar1 = (uint *)(*(longlong *)&this->m_objects + 8 + (longlong)(int)uVar8 * 0x10);
       *puVar1 = *puVar1 | 0xffffff;
-      uVar10 = uVar11;
-    } while (uVar11 < in_R9D);
-    uVar10 = uVar2;
+      uVar8 = uVar9;
+    } while (uVar9 < in_R9D);
+    uVar8 = uVar2;
     if (uVar2 < in_R9D) {
       do {
-        uVar11 = uVar10 + 1;
-        *(uint *)(*(longlong *)&this->m_objects + 0xc + (longlong)(int)uVar10 * 0x10) = uVar11;
-        uVar10 = uVar11;
-      } while (uVar11 < in_R9D);
+        uVar9 = uVar8 + 1;
+        *(uint *)(*(longlong *)&this->m_objects + 0xc + (longlong)(int)uVar8 * 0x10) = uVar9;
+        uVar8 = uVar9;
+      } while (uVar9 < in_R9D);
       *(undefined4 *)(*(longlong *)&this->m_objects + -4 + (longlong)(int)in_R9D * 0x10) =
            0xffffffff;
       if (uVar2 != 0) {
-        uVar10 = (this->m_freeListHead).m_serialAndIndex;
-        uVar11 = uVar10 & 0xffffff;
-        if (uVar11 == 0xffffff) {
-          *(undefined4 *)&(param_1->m_particlesCollider).m_ptr = 0;
-          (this->m_freeListHead).m_serialAndIndex = (uVar10 ^ uVar2) & 0xffffff ^ uVar10;
-          return (hkResult)hVar7.m_code;
+        uVar8 = (this->m_freeListHead).m_serialAndIndex;
+        uVar9 = uVar8 & 0xffffff;
+        if (uVar9 == 0xffffff) {
+          *(undefined4 *)&(buffer->m_particlesCollider).m_ptr = 0;
+          (this->m_freeListHead).m_serialAndIndex = (uVar8 ^ uVar2) & 0xffffff ^ uVar8;
+          return (hkResult)hVar6.m_code;
         }
-        lVar4 = *(longlong *)&this->m_objects;
-        for (uVar10 = *(uint *)(lVar4 + 0xc + (ulonglong)uVar11 * 0x10); uVar10 != 0xffffffff;
-            uVar10 = *(uint *)(lVar4 + 0xc + (longlong)(int)uVar10 * 0x10)) {
-          uVar11 = uVar10;
+        lVar3 = *(longlong *)&this->m_objects;
+        for (uVar8 = *(uint *)(lVar3 + 0xc + (ulonglong)uVar9 * 0x10); uVar8 != 0xffffffff;
+            uVar8 = *(uint *)(lVar3 + 0xc + (longlong)(int)uVar8 * 0x10)) {
+          uVar9 = uVar8;
         }
-        *(undefined4 *)&(param_1->m_particlesCollider).m_ptr = 0;
-        *(uint *)(lVar4 + 0xc + (longlong)(int)uVar11 * 0x10) = uVar2;
-        return (hkResult)hVar7.m_code;
+        *(undefined4 *)&(buffer->m_particlesCollider).m_ptr = 0;
+        *(uint *)(lVar3 + 0xc + (longlong)(int)uVar9 * 0x10) = uVar2;
+        return (hkResult)hVar6.m_code;
       }
       (this->m_freeListHead).m_serialAndIndex = (this->m_freeListHead).m_serialAndIndex & 0xff000000
       ;
-      *(undefined4 *)&(param_1->m_particlesCollider).m_ptr = 0;
-      return (hkResult)hVar7.m_code;
+      *(undefined4 *)&(buffer->m_particlesCollider).m_ptr = 0;
+      return (hkResult)hVar6.m_code;
     }
   }
   rebuildFreeList(this);
-  *(undefined4 *)&(param_1->m_particlesCollider).m_ptr = 0;
-  return (hkResult)hVar7.m_code;
+  *(undefined4 *)&(buffer->m_particlesCollider).m_ptr = 0;
+  return (hkResult)hVar6.m_code;
 }
 
 
@@ -1468,7 +1472,7 @@ hknpThreadSafeObjectPool<hknpParticlesColliderManager::ParticlesColliderContaine
 
 void __thiscall
 hknpParticlesColliderManager::generateParticlesPreAndPostStepTasks
-          (hknpParticlesColliderManager *this,hknpStepInput *param_1,hknpTaskGraph *param_2)
+          (hknpParticlesColliderManager *this,hknpStepInput *stepInput,hknpTaskGraph *taskGraph)
 
 {
   ushort *puVar1;
@@ -1479,32 +1483,32 @@ hknpParticlesColliderManager::generateParticlesPreAndPostStepTasks
   hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> hVar6;
   undefined6 extraout_var;
   undefined6 extraout_var_00;
-  hkMemoryAllocator *phVar7;
-  uint uVar8;
+  hkMemoryAllocator *mem;
+  uint uVar7;
   
   pPVar4 = (this->m_preStepTask).m_object;
-  fVar5 = param_1->m_followingStepMaxDeltaTime;
-  (pPVar4->m_stepInput).m_deltaTime = param_1->m_deltaTime;
+  fVar5 = stepInput->m_followingStepMaxDeltaTime;
+  (pPVar4->m_stepInput).m_deltaTime = stepInput->m_deltaTime;
   (pPVar4->m_stepInput).m_followingStepMaxDeltaTime = fVar5;
-  (pPVar4->m_stepInput).m_numThreads = param_1->m_numThreads;
+  (pPVar4->m_stepInput).m_numThreads = stepInput->m_numThreads;
   hVar6 = hkTaskGraph::addTask
-                    ((hkTaskGraph *)param_2,(hkTask *)&stack0x00000008,
+                    ((hkTaskGraph *)taskGraph,(hkTask *)&stack0x00000008,
                      (Enum)(this->m_preStepTask).m_object);
   (this->m_preStepTaskId).m_value = *(ushort *)CONCAT62(extraout_var,hVar6.m_value);
   hVar6 = hkTaskGraph::addTask
-                    ((hkTaskGraph *)param_2,(hkTask *)&stack0x00000008,
+                    ((hkTaskGraph *)taskGraph,(hkTask *)&stack0x00000008,
                      (Enum)(this->m_postStepTask).m_object);
   uVar2 = *(ushort *)CONCAT62(extraout_var_00,hVar6.m_value);
   (this->m_postStepTaskId).m_value = uVar2;
   uVar3 = (this->m_preStepTaskId).m_value;
-  phVar7 = hkMemHeapAllocator();
-  uVar8 = (uint)param_2->_padding_;
-  if (uVar8 == (*(uint *)((longlong)&param_2->_padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar7,&param_2->_padding_,4);
-    uVar8 = (uint)param_2->_padding_;
+  mem = hkMemHeapAllocator();
+  uVar7 = (uint)taskGraph->_padding_;
+  if (uVar7 == (*(uint *)((longlong)&taskGraph->_padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&taskGraph->_padding_,4);
+    uVar7 = (uint)taskGraph->_padding_;
   }
-  puVar1 = (ushort *)(param_2->_padding_ + (longlong)(int)uVar8 * 4);
-  *(uint *)&param_2->_padding_ = uVar8 + 1;
+  puVar1 = (ushort *)(taskGraph->_padding_ + (longlong)(int)uVar7 * 4);
+  *(uint *)&taskGraph->_padding_ = uVar7 + 1;
   *puVar1 = uVar3;
   puVar1[1] = uVar2;
   return;
@@ -1518,8 +1522,8 @@ hknpParticlesColliderManager::generateParticlesPreAndPostStepTasks
 
 void __thiscall
 hknpParticlesColliderManager::generateParticlesColliderTasks
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,hknpStepInput *param_2
-          ,hknpTaskGraph *param_3)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId particleSystemId,
+          hknpStepInput *stepInput,hknpTaskGraph *taskGraph)
 
 {
   hkMonitorStream *this_00;
@@ -1531,11 +1535,12 @@ hknpParticlesColliderManager::generateParticlesColliderTasks
   hknpParticlesCollider::generateParticleTasks
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,param_2,
+              (ulonglong)(particleSystemId.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,
+             stepInput,
              (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)
              (this->m_preStepTaskId).m_value,
              (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)
-             (this->m_postStepTaskId).m_value,param_3);
+             (this->m_postStepTaskId).m_value,taskGraph);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
@@ -1549,14 +1554,14 @@ hknpParticlesColliderManager::generateParticlesColliderTasks
 
 void __thiscall
 hknpParticlesColliderManager::addParticles
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,int param_2)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id,int numParticlesToAppend)
 
 {
   hknpParticlesCollider::addParticles
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),param_2);
-  this->m_totalNumParticles = this->m_totalNumParticles + param_2;
+              (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10),numParticlesToAppend);
+  this->m_totalNumParticles = this->m_totalNumParticles + numParticlesToAppend;
   return;
 }
 
@@ -1567,18 +1572,18 @@ hknpParticlesColliderManager::addParticles
 
 void __thiscall
 hknpParticlesColliderManager::removeParticles
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,
-          hkArrayView<int_const_> *param_2,
-          hkArray<hknpParticleCacheMoveInfo,hkContainerHeapAllocator> *param_3)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id,
+          hkArrayView<int_const_> *particlesToRemove,
+          hkArray<hknpParticleCacheMoveInfo,hkContainerHeapAllocator> *movedCachesOut)
 
 {
   hknpParticlesCollider::removeParticles
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),param_2,param_3);
+              (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10),particlesToRemove,movedCachesOut);
   this->m_totalNumParticles =
-       this->m_totalNumParticles - (int)((longlong)param_2->m_end - (longlong)param_2->m_begin >> 2)
-  ;
+       this->m_totalNumParticles -
+       (int)((longlong)particlesToRemove->m_end - (longlong)particlesToRemove->m_begin >> 2);
   return;
 }
 
@@ -1589,17 +1594,17 @@ hknpParticlesColliderManager::removeParticles
 
 void __thiscall
 hknpParticlesColliderManager::enableParticles
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,
-          hkArrayView<int_const_> *param_2)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id,
+          hkArrayView<int_const_> *particlesToEnable)
 
 {
   hknpParticlesCollider::enableParticles
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),param_2);
+              (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10),particlesToEnable);
   this->m_totalNumParticles =
-       this->m_totalNumParticles + (int)((longlong)param_2->m_end - (longlong)param_2->m_begin >> 2)
-  ;
+       this->m_totalNumParticles +
+       (int)((longlong)particlesToEnable->m_end - (longlong)particlesToEnable->m_begin >> 2);
   return;
 }
 
@@ -1608,18 +1613,18 @@ hknpParticlesColliderManager::enableParticles
 
 void __thiscall
 hkArrayBase<hknpBodyId>::_emplaceBack<hknpBodyId_const_&>
-          (hkArrayBase<hknpBodyId> *this,hkMemoryAllocator *param_1,hknpBodyId *param_2)
+          (hkArrayBase<hknpBodyId> *this,hkMemoryAllocator *alloc,hknpBodyId *t1)
 
 {
   uint uVar1;
   
   uVar1 = this->m_size;
   if (uVar1 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,4);
+    hkArrayUtil::_reserveMore(alloc,this,4);
     uVar1 = this->m_size;
   }
   if (this->m_data + (int)uVar1 != (hknpBodyId *)0x0) {
-    this->m_data[(int)uVar1].m_serialAndIndex = param_2->m_serialAndIndex;
+    this->m_data[(int)uVar1].m_serialAndIndex = t1->m_serialAndIndex;
     this->m_size = this->m_size + 1;
     return;
   }
@@ -1634,17 +1639,17 @@ hkArrayBase<hknpBodyId>::_emplaceBack<hknpBodyId_const_&>
 
 void __thiscall
 hknpParticlesColliderManager::disableParticles
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,
-          hkArrayView<int_const_> *param_2)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id,
+          hkArrayView<int_const_> *particlesToDisable)
 
 {
   hknpParticlesCollider::disableParticles
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),param_2);
+              (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10),particlesToDisable);
   this->m_totalNumParticles =
-       this->m_totalNumParticles - (int)((longlong)param_2->m_end - (longlong)param_2->m_begin >> 2)
-  ;
+       this->m_totalNumParticles -
+       (int)((longlong)particlesToDisable->m_end - (longlong)particlesToDisable->m_begin >> 2);
   return;
 }
 
@@ -1655,18 +1660,18 @@ hknpParticlesColliderManager::disableParticles
 
 void __thiscall
 hknpParticlesColliderManager::rebuildParticleCollisionCaches
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,
-          hkArrayView<int_const_> *param_2)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id,
+          hkArrayView<int_const_> *particleIndices)
 
 {
   hkArrayView<int_const_> local_18;
   
-  local_18.m_begin = param_2->m_begin;
-  local_18.m_end = param_2->m_end;
+  local_18.m_begin = particleIndices->m_begin;
+  local_18.m_end = particleIndices->m_end;
   hknpParticlesCollider::rebuildParticleCollisionCaches
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),&local_18);
+              (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10),&local_18);
   return;
 }
 
@@ -1677,14 +1682,14 @@ hknpParticlesColliderManager::rebuildParticleCollisionCaches
 
 void __thiscall
 hknpParticlesColliderManager::rebuildParticleCollisionCaches
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,int param_2,
-          int param_3)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id,int startIndex,
+          int numToRebuild)
 
 {
   hknpParticlesCollider::rebuildParticleCollisionCaches
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),param_2,param_3);
+              (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10),startIndex,numToRebuild);
   return;
 }
 
@@ -1744,19 +1749,19 @@ LAB_142ecd0a7:
 
 bool __thiscall
 hknpParticlesColliderManager::isParticlesColliderIdValid
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId id)
 
 {
   longlong lVar1;
   
-  if (((param_1.m_serialAndIndex & 0xffffff) != 0xffffff) &&
-     ((param_1.m_serialAndIndex & 0xffffff) <
-      *(uint *)&(this->m_particlesColliders).m_objects.field_0x8)) {
+  if (((id.m_serialAndIndex & 0xffffff) != 0xffffff) &&
+     ((id.m_serialAndIndex & 0xffffff) < *(uint *)&(this->m_particlesColliders).m_objects.field_0x8)
+     ) {
     lVar1 = *(longlong *)&(this->m_particlesColliders).m_objects;
-    if (((*(uint *)(lVar1 + 8 + (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10) & 0xffffff)
-         != 0xffffff) &&
-       (*(uint *)(*(longlong *)(lVar1 + (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10) +
-                 0x16c) == param_1.m_serialAndIndex)) {
+    if (((*(uint *)(lVar1 + 8 + (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10) & 0xffffff) !=
+         0xffffff) &&
+       (*(uint *)(*(longlong *)(lVar1 + (ulonglong)(id.m_serialAndIndex & 0xffffff) * 0x10) + 0x16c)
+        == id.m_serialAndIndex)) {
       return true;
     }
   }
@@ -1770,7 +1775,7 @@ hknpParticlesColliderManager::isParticlesColliderIdValid
 
 void __thiscall
 hknpParticlesColliderManager::shiftParticleCaches
-          (hknpParticlesColliderManager *this,hkVector4f *param_1)
+          (hknpParticlesColliderManager *this,hkVector4f *offset)
 
 {
   longlong lVar1;
@@ -1796,7 +1801,7 @@ LAB_142ecd957:
                         (*(longlong *)&(this->m_particlesColliders).m_objects +
                         (ulonglong)
                         (*(uint *)(*(longlong *)(lVar1 + (ulonglong)uVar2 * 0x10) + 0x16c) &
-                        0xffffff) * 0x10),param_1);
+                        0xffffff) * 0x10),offset);
             do {
               uVar2 = uVar2 + 1;
               if (uVar3 <= uVar2) {
@@ -1819,8 +1824,8 @@ LAB_142ecd957:
 
 void __thiscall
 hknpParticlesColliderManager::queryParticlesOutsideTheAabb
-          (hknpParticlesColliderManager *this,hkAabb *param_1,
-          hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *param_2)
+          (hknpParticlesColliderManager *this,hkAabb *aabb,
+          hkArray<hknpParticleIndicesArray,hkContainerHeapAllocator> *particlesOutsideTheAabbOut)
 
 {
   undefined4 *puVar1;
@@ -1860,29 +1865,29 @@ hknpParticlesColliderManager::queryParticlesOutsideTheAabb
   }
   do {
     phVar7 = hkMemHeapAllocator();
-    uVar5 = *(uint *)&param_2->field_0x8;
-    if (uVar5 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar7,param_2,0x18);
-      uVar5 = *(uint *)&param_2->field_0x8;
+    uVar5 = *(uint *)&particlesOutsideTheAabbOut->field_0x8;
+    if (uVar5 == (*(uint *)&particlesOutsideTheAabbOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar7,particlesOutsideTheAabbOut,0x18);
+      uVar5 = *(uint *)&particlesOutsideTheAabbOut->field_0x8;
     }
-    lVar12 = *(longlong *)param_2;
+    lVar12 = *(longlong *)particlesOutsideTheAabbOut;
     lVar9 = lVar12 + (longlong)(int)uVar5 * 0x18;
     if (lVar9 != 0) {
       *(undefined8 *)(lVar9 + 8) = 0;
       *(undefined4 *)(lVar9 + 0x10) = 0;
       *(undefined4 *)(lVar9 + 0x14) = 0x80000000;
-      uVar5 = *(uint *)&param_2->field_0x8;
-      lVar12 = *(longlong *)param_2;
+      uVar5 = *(uint *)&particlesOutsideTheAabbOut->field_0x8;
+      lVar12 = *(longlong *)particlesOutsideTheAabbOut;
     }
     puVar1 = (undefined4 *)(lVar12 + (longlong)(int)uVar5 * 0x18);
-    *(uint *)&param_2->field_0x8 = uVar5 + 1;
+    *(uint *)&particlesOutsideTheAabbOut->field_0x8 = uVar5 + 1;
     hknpParticlesCollider::getParticlesOutsideTheBroadPhase
-              (*(hknpParticlesCollider **)(lVar4 + uVar10 * 0x10),param_1,
+              (*(hknpParticlesCollider **)(lVar4 + uVar10 * 0x10),aabb,
                (hkArray<int,hkContainerHeapAllocator> *)(puVar1 + 2));
     if (puVar1[4] == 0) {
-      iVar2 = *(int *)&param_2->field_0x8;
+      iVar2 = *(int *)&particlesOutsideTheAabbOut->field_0x8;
       lVar9 = (longlong)iVar2 * 0x18 + -0x18;
-      lVar12 = *(longlong *)param_2 + lVar9;
+      lVar12 = *(longlong *)particlesOutsideTheAabbOut + lVar9;
       phVar7 = hkMemHeapAllocator();
       *(undefined4 *)(lVar12 + 0x10) = 0;
       if (-1 < (int)*(uint *)(lVar12 + 0x14)) {
@@ -1891,13 +1896,14 @@ hknpParticlesColliderManager::queryParticlesOutsideTheAabb
       }
       *(undefined8 *)(lVar12 + 8) = 0;
       *(undefined4 *)(lVar12 + 0x14) = 0x80000000;
-      iVar3 = *(int *)&param_2->field_0x8;
+      iVar3 = *(int *)&particlesOutsideTheAabbOut->field_0x8;
       iVar6 = iVar3 + -1;
-      *(int *)&param_2->field_0x8 = iVar6;
+      *(int *)&particlesOutsideTheAabbOut->field_0x8 = iVar6;
       if (iVar6 != iVar2 + -1) {
-        puVar8 = (undefined8 *)(lVar9 + *(longlong *)param_2);
+        puVar8 = (undefined8 *)(lVar9 + *(longlong *)particlesOutsideTheAabbOut);
         lVar9 = 3;
-        lVar12 = (*(longlong *)param_2 + -0x18 + (longlong)iVar3 * 0x18) - (longlong)puVar8;
+        lVar12 = (*(longlong *)particlesOutsideTheAabbOut + -0x18 + (longlong)iVar3 * 0x18) -
+                 (longlong)puVar8;
         do {
           *puVar8 = *(undefined8 *)(lVar12 + (longlong)puVar8);
           puVar8 = puVar8 + 1;
@@ -1929,8 +1935,8 @@ hknpParticlesColliderManager::queryParticlesOutsideTheAabb
 
 uint __cdecl
 `anonymous_namespace'::queryParticleColliders
-          (hknpWorld *param_1,hknpBodyId param_2,hkAabb24_16_24 *param_3,
-          hkFlags<hknpParticlesCollider::DirtyAabbFlag,unsigned_char> param_4)
+          (hknpWorld *world,hknpBodyId bodyId,hkAabb24_16_24 *aabb,
+          hkFlags<hknpParticlesCollider::DirtyAabbFlag,unsigned_char> flags)
 
 {
   __m128i _Var1;
@@ -1965,47 +1971,42 @@ uint __cdecl
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_4d8;
-  hknpWorld::markForRead(param_1);
-  local_4b8 = param_3->m_min;
-  CStack_4b0 = param_3->m_max;
+  hknpWorld::markForRead(world);
+  local_4b8 = aabb->m_min;
+  CStack_4b0 = aabb->m_max;
   iVar11 = 0;
   local_4a8 = 4;
   local_494 = 0;
   local_498 = 0xffff;
-  local_488 = *(undefined8 *)&(param_1->m_bodyManager).m_bodies.m_objects;
+  local_488 = *(undefined8 *)&(world->m_bodyManager).m_bodies.m_objects;
   local_458 = local_448;
   local_490 = 0;
   local_4a0 = 0;
   local_450 = 0;
   local_44c = 0x80000100;
-  (**(code **)(param_1->m_broadPhase->_padding_ + 0x70))
-            (param_1->m_broadPhase,&local_4b8,&local_458);
-  auVar5 = vpshufb_avx((undefined1  [16])*param_3,
-                       (undefined1  [16])(param_1->m_intSpaceUtil).m_permuteMaskMin.m_quad);
-  _Var1 = (param_1->m_intSpaceUtil).m_unpackMask.m_quad;
+  (**(code **)(world->m_broadPhase->_padding_ + 0x70))(world->m_broadPhase,&local_4b8,&local_458);
+  auVar5 = vpshufb_avx((undefined1  [16])*aabb,
+                       (undefined1  [16])(world->m_intSpaceUtil).m_permuteMaskMin.m_quad);
+  _Var1 = (world->m_intSpaceUtil).m_unpackMask.m_quad;
   auVar4 = vpand_avx(auVar5,(undefined1  [16])_Var1);
-  auVar5._0_4_ = auVar4._0_4_ + (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[0];
-  auVar5._4_4_ = auVar4._4_4_ + (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[1];
-  auVar5._8_4_ = auVar4._8_4_ + (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[2];
-  auVar5._12_4_ =
-       auVar4._12_4_ + (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[3];
-  auVar4 = vpshufb_avx((undefined1  [16])*param_3,
-                       (undefined1  [16])(param_1->m_intSpaceUtil).m_permuteMaskMax.m_quad);
-  fVar6 = (param_1->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[0];
-  fVar7 = (param_1->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[1];
-  fVar8 = (param_1->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[2];
-  fVar9 = (param_1->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[3];
+  auVar5._0_4_ = auVar4._0_4_ + (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[0];
+  auVar5._4_4_ = auVar4._4_4_ + (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[1];
+  auVar5._8_4_ = auVar4._8_4_ + (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[2];
+  auVar5._12_4_ = auVar4._12_4_ + (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[3];
+  auVar4 = vpshufb_avx((undefined1  [16])*aabb,
+                       (undefined1  [16])(world->m_intSpaceUtil).m_permuteMaskMax.m_quad);
+  fVar6 = (world->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[0];
+  fVar7 = (world->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[1];
+  fVar8 = (world->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[2];
+  fVar9 = (world->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32[3];
   auVar12 = vpand_avx(auVar4,(undefined1  [16])_Var1);
-  _Var2 = (param_1->m_intSpaceUtil).m_bitOffset24.m_quad;
+  _Var2 = (world->m_intSpaceUtil).m_bitOffset24.m_quad;
   auVar5 = vcvtdq2ps_avx(auVar5);
-  auVar4._0_4_ = auVar12._0_4_ + (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[0]
+  auVar4._0_4_ = auVar12._0_4_ + (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[0];
+  auVar4._4_4_ = auVar12._4_4_ + (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[1];
+  auVar4._8_4_ = auVar12._8_4_ + (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[2];
+  auVar4._12_4_ = auVar12._12_4_ + (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[3]
   ;
-  auVar4._4_4_ = auVar12._4_4_ + (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[1]
-  ;
-  auVar4._8_4_ = auVar12._8_4_ + (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[2]
-  ;
-  auVar4._12_4_ =
-       auVar12._12_4_ + (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[3];
   auVar12._0_4_ = fVar6 * auVar5._0_4_;
   auVar12._4_4_ = fVar7 * auVar5._4_4_;
   auVar12._8_4_ = fVar8 * auVar5._8_4_;
@@ -2019,15 +2020,15 @@ uint __cdecl
   local_468 = vsubps_avx(auVar13,(undefined1  [16])_Var2);
   if (0 < local_450) {
     do {
-      lVar10 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                         (&param_1->field_0x20,*(undefined4 *)(local_458 + (longlong)iVar11 * 4));
+      lVar10 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                         (&world->field_0x20,*(undefined4 *)(local_458 + (longlong)iVar11 * 4));
       hknpParticlesCollider::addDirtyAabb
                 (*(hknpParticlesCollider **)(*(longlong *)(lVar10 + 0x60) + 0x48),
-                 (hkAabb *)&local_478,param_2,param_4);
+                 (hkAabb *)&local_478,bodyId,flags);
       iVar11 = iVar11 + 1;
     } while (iVar11 < local_450);
   }
-  hknpWorld::unmarkForRead(param_1);
+  hknpWorld::unmarkForRead(world);
   bVar3 = 0 < local_450;
   this = hkMemHeapAllocator();
   local_450 = 0;
@@ -2040,10 +2041,10 @@ uint __cdecl
 
 // 142ECC5A0  isMeshShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/particles/hknpparticlescollidermanager.cpp:568)
 
-bool __cdecl isMeshShape(Enum param_1)
+bool __cdecl isMeshShape(Enum shapeType)
 
 {
-  if (((param_1 - COMPRESSED_MESH & 0xfffffffa) == 0) && (param_1 != DISTANCE_FIELD_BASE)) {
+  if (((shapeType - COMPRESSED_MESH & 0xfffffffa) == 0) && (shapeType != DISTANCE_FIELD_BASE)) {
     return true;
   }
   return false;
@@ -2053,53 +2054,53 @@ bool __cdecl isMeshShape(Enum param_1)
 // 142ECD640  shapeContainsMesh  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/particles/hknpparticlescollidermanager.cpp:575)
 // global g_iwIsMeshShape 1564c1f70 HighGlobal _func___cdecl_bool_hknpShape_ptr * (8)
 
-bool __cdecl shapeContainsMesh(hknpShape *param_1)
+bool __cdecl shapeContainsMesh(hknpShape *shape)
 
 {
   byte bVar1;
   int iVar2;
   bool bVar3;
-  Enum EVar4;
-  ulonglong uVar5;
-  int iVar6;
-  hknpShape *phVar7;
+  Enum shapeType;
+  ulonglong uVar4;
+  int iVar5;
+  hknpShape *phVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   int local_10;
   
-  bVar1 = (param_1->m_type).m_storage;
+  bVar1 = (shape->m_type).m_storage;
   while (bVar1 == 0x12) {
-    param_1 = (hknpShape *)param_1[1]._padding_;
-    bVar1 = (param_1->m_type).m_storage;
+    shape = (hknpShape *)shape[1]._padding_;
+    bVar1 = (shape->m_type).m_storage;
   }
-  EVar4 = (Enum)bVar1;
-  if (EVar4 == COMPOUND) {
-    iVar6._0_2_ = param_1[1].m_flags;
-    iVar6._2_1_ = param_1[1].m_type;
-    iVar6._3_1_ = param_1[1].m_numShapeKeyBits;
+  shapeType = (Enum)bVar1;
+  if (shapeType == COMPOUND) {
+    iVar5._0_2_ = shape[1].m_flags;
+    iVar5._2_1_ = shape[1].m_type;
+    iVar5._3_1_ = shape[1].m_numShapeKeyBits;
     local_10 = 0;
-    if (0 < iVar6) {
-      lVar8 = param_1[1]._padding_;
+    if (0 < iVar5) {
+      lVar7 = shape[1]._padding_;
       do {
-        uVar5 = (ulonglong)(ushort)local_10;
-        if (*(char *)(uVar5 * 0x70 + 0x5c + lVar8) == '\0') {
+        uVar4 = (ulonglong)(ushort)local_10;
+        if (*(char *)(uVar4 * 0x70 + 0x5c + lVar7) == '\0') {
           if (local_10 == -1) {
             return false;
           }
           while( true ) {
-            bVar3 = shapeContainsMesh(*(hknpShape **)(uVar5 * 0x70 + 0x50 + lVar8));
+            bVar3 = shapeContainsMesh(*(hknpShape **)(uVar4 * 0x70 + 0x50 + lVar7));
             if (bVar3) {
               return true;
             }
-            iVar2._0_2_ = param_1[1].m_flags;
-            iVar2._2_1_ = param_1[1].m_type;
-            iVar2._3_1_ = param_1[1].m_numShapeKeyBits;
+            iVar2._0_2_ = shape[1].m_flags;
+            iVar2._2_1_ = shape[1].m_type;
+            iVar2._3_1_ = shape[1].m_numShapeKeyBits;
             local_10 = local_10 + 1;
             if (iVar2 <= local_10) break;
-            lVar8 = param_1[1]._padding_;
+            lVar7 = shape[1]._padding_;
             while( true ) {
-              uVar5 = (ulonglong)(ushort)local_10;
-              if (*(char *)(uVar5 * 0x70 + 0x5c + lVar8) == '\0') break;
+              uVar4 = (ulonglong)(ushort)local_10;
+              if (*(char *)(uVar4 * 0x70 + 0x5c + lVar7) == '\0') break;
               local_10 = local_10 + 1;
               if (iVar2 <= local_10) {
                 return false;
@@ -2112,59 +2113,59 @@ bool __cdecl shapeContainsMesh(hknpShape *param_1)
           return false;
         }
         local_10 = local_10 + 1;
-      } while (local_10 < iVar6);
+      } while (local_10 < iVar5);
     }
   }
   else {
-    if (EVar4 != MASKED_COMPOUND) {
-      if (EVar4 != LOD) {
-        if (EVar4 == USER_0) {
+    if (shapeType != MASKED_COMPOUND) {
+      if (shapeType != LOD) {
+        if (shapeType == USER_0) {
                     /* WARNING: Could not recover jumptable at 0x000142ecd843. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-          bVar3 = (*g_iwIsMeshShape)(param_1);
+          bVar3 = (*g_iwIsMeshShape)(shape);
           return bVar3;
         }
-        bVar3 = isMeshShape(EVar4);
+        bVar3 = isMeshShape(shapeType);
         return bVar3;
       }
-      iVar6 = 0;
-      phVar7 = param_1 + 1;
-      while (((hknpShape *)phVar7->_padding_ == (hknpShape *)0x0 ||
-             (bVar3 = shapeContainsMesh((hknpShape *)phVar7->_padding_), !bVar3))) {
-        iVar6 = iVar6 + 1;
-        phVar7 = (hknpShape *)&phVar7->_padding_;
-        if (7 < iVar6) {
+      iVar5 = 0;
+      phVar6 = shape + 1;
+      while (((hknpShape *)phVar6->_padding_ == (hknpShape *)0x0 ||
+             (bVar3 = shapeContainsMesh((hknpShape *)phVar6->_padding_), !bVar3))) {
+        iVar5 = iVar5 + 1;
+        phVar6 = (hknpShape *)&phVar6->_padding_;
+        if (7 < iVar5) {
           return false;
         }
       }
       return true;
     }
-    lVar8 = param_1[1]._padding_;
+    lVar7 = shape[1]._padding_;
     local_10 = 0;
-    if (0 < *(int *)(lVar8 + 0x50)) {
-      lVar9 = *(longlong *)(lVar8 + 0x48);
+    if (0 < *(int *)(lVar7 + 0x50)) {
+      lVar8 = *(longlong *)(lVar7 + 0x48);
       while( true ) {
-        uVar5 = (ulonglong)(ushort)local_10;
-        if (*(char *)(uVar5 * 0x70 + 0x5c + lVar9) == '\0') break;
+        uVar4 = (ulonglong)(ushort)local_10;
+        if (*(char *)(uVar4 * 0x70 + 0x5c + lVar8) == '\0') break;
         local_10 = local_10 + 1;
-        if (*(int *)(lVar8 + 0x50) <= local_10) {
+        if (*(int *)(lVar7 + 0x50) <= local_10) {
           return false;
         }
       }
       if (local_10 != -1) {
         while( true ) {
-          bVar3 = shapeContainsMesh(*(hknpShape **)(uVar5 * 0x70 + 0x50 + lVar9));
+          bVar3 = shapeContainsMesh(*(hknpShape **)(uVar4 * 0x70 + 0x50 + lVar8));
           if (bVar3) {
             return true;
           }
           local_10 = local_10 + 1;
-          if (*(int *)(lVar8 + 0x50) <= local_10) break;
-          lVar9 = *(longlong *)(lVar8 + 0x48);
+          if (*(int *)(lVar7 + 0x50) <= local_10) break;
+          lVar8 = *(longlong *)(lVar7 + 0x48);
           while( true ) {
-            uVar5 = (ulonglong)(ushort)local_10;
-            if (*(char *)(uVar5 * 0x70 + 0x5c + lVar9) == '\0') break;
+            uVar4 = (ulonglong)(ushort)local_10;
+            if (*(char *)(uVar4 * 0x70 + 0x5c + lVar8) == '\0') break;
             local_10 = local_10 + 1;
-            if (*(int *)(lVar8 + 0x50) <= local_10) {
+            if (*(int *)(lVar7 + 0x50) <= local_10) {
               return false;
             }
           }
@@ -2186,55 +2187,55 @@ bool __cdecl shapeContainsMesh(hknpShape *param_1)
 
 void __thiscall
 hknpParticlesColliderManager::updateParticleCachesOnBodyChange
-          (hknpParticlesColliderManager *this,hknpBody *param_1,hkAabb24_16_24 *param_2,
-          hkAabb24_16_24 *param_3)
+          (hknpParticlesColliderManager *this,hknpBody *body,hkAabb24_16_24 *oldAabb,
+          hkAabb24_16_24 *newAabb)
 
 {
-  hknpBodyId hVar1;
-  ulong64 uVar2;
-  ulonglong uVar3;
-  ulong64 uVar4;
-  bool bVar5;
-  ulonglong uVar6;
-  hkFlags<hknpParticlesCollider::DirtyAabbFlag,unsigned_char> hVar7;
+  hknpBodyId bodyId;
+  ulong64 uVar1;
+  ulonglong uVar2;
+  ulong64 uVar3;
+  bool bVar4;
+  ulonglong uVar5;
+  hkFlags<hknpParticlesCollider::DirtyAabbFlag,unsigned_char> flags;
   
   if ((this->m_particlesColliders).m_numAllocated == 0) {
     return;
   }
-  uVar2 = (param_2->m_max).m_xxxyyzzz;
-  uVar6 = (param_2->m_min).m_xxxyyzzz ^ 0x7fffff7fff7fffff;
-  if ((uVar6 == 0 && uVar2 == 0) &&
-     ((param_3->m_min).m_xxxyyzzz == 0x7fffff7fff7fffff && (param_3->m_max).m_xxxyyzzz == 0)) {
+  uVar1 = (oldAabb->m_max).m_xxxyyzzz;
+  uVar5 = (oldAabb->m_min).m_xxxyyzzz ^ 0x7fffff7fff7fffff;
+  if ((uVar5 == 0 && uVar1 == 0) &&
+     ((newAabb->m_min).m_xxxyyzzz == 0x7fffff7fff7fffff && (newAabb->m_max).m_xxxyyzzz == 0)) {
     return;
   }
-  if (((uint)param_1->m_flags & 0x20) != 0) {
+  if (((uint)body->m_flags & 0x20) != 0) {
     return;
   }
-  uVar3 = (param_3->m_min).m_xxxyyzzz;
-  uVar4 = (param_3->m_max).m_xxxyyzzz;
-  hVar1.m_serialAndIndex = (param_1->m_id).m_serialAndIndex;
-  hVar7.m_storage = ~(SUB41(param_1->m_flags,0) << 2) & 4;
-  if (uVar4 == uVar2 && uVar3 == (param_2->m_min).m_xxxyyzzz) {
-    hVar7.m_storage = hVar7.m_storage | 3;
+  uVar2 = (newAabb->m_min).m_xxxyyzzz;
+  uVar3 = (newAabb->m_max).m_xxxyyzzz;
+  bodyId.m_serialAndIndex = (body->m_id).m_serialAndIndex;
+  flags.m_storage = ~(SUB41(body->m_flags,0) << 2) & 4;
+  if (uVar3 == uVar1 && uVar2 == (oldAabb->m_min).m_xxxyyzzz) {
+    flags.m_storage = flags.m_storage | 3;
   }
   else {
-    if (uVar6 != 0 || uVar2 != 0) {
-      hVar7.m_storage = hVar7.m_storage | 2;
-      `anonymous_namespace'::queryParticleColliders(this->m_world,hVar1,param_2,hVar7);
+    if (uVar5 != 0 || uVar1 != 0) {
+      flags.m_storage = flags.m_storage | 2;
+      `anonymous_namespace'::queryParticleColliders(this->m_world,bodyId,oldAabb,flags);
     }
-    if (uVar3 == 0x7fffff7fff7fffff && uVar4 == 0) goto LAB_142ecdf10;
-    hVar7.m_storage = hVar7.m_storage & 0xfd | 1;
+    if (uVar2 == 0x7fffff7fff7fffff && uVar3 == 0) goto LAB_142ecdf10;
+    flags.m_storage = flags.m_storage & 0xfd | 1;
   }
-  `anonymous_namespace'::queryParticleColliders(this->m_world,hVar1,param_3,hVar7);
+  `anonymous_namespace'::queryParticleColliders(this->m_world,bodyId,newAabb,flags);
 LAB_142ecdf10:
-  bVar5 = shapeContainsMesh(param_1->m_shape);
-  if (bVar5) {
-    if (hVar7.m_storage == 2) {
-      if ((char)(hVar1.m_serialAndIndex >> 0x18) != -1) {
+  bVar4 = shapeContainsMesh(body->m_shape);
+  if (bVar4) {
+    if (flags.m_storage == 2) {
+      if ((char)(bodyId.m_serialAndIndex >> 0x18) != -1) {
         return;
       }
     }
-    else if (uVar6 == 0 && uVar2 == 0) {
+    else if (uVar5 == 0 && uVar1 == 0) {
       return;
     }
     this->m_dropQuadCaches = 1;
@@ -2249,20 +2250,21 @@ LAB_142ecdf10:
 
 void __thiscall
 hknpParticlesColliderManager::setCollisionFilterData
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,
-          hknpQueryFilterData *param_2)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId particlesColliderId,
+          hknpQueryFilterData *newCollisionFilterData)
 
 {
   hknpQueryFilterData local_18;
   
-  local_18.m_materialId = param_2->m_materialId;
-  local_18._2_2_ = *(undefined2 *)&param_2->field_0x2;
-  local_18.m_collisionFilterInfo = param_2->m_collisionFilterInfo;
-  local_18.m_userData = param_2->m_userData;
+  local_18.m_materialId = newCollisionFilterData->m_materialId;
+  local_18._2_2_ = *(undefined2 *)&newCollisionFilterData->field_0x2;
+  local_18.m_collisionFilterInfo = newCollisionFilterData->m_collisionFilterInfo;
+  local_18.m_userData = newCollisionFilterData->m_userData;
   hknpParticlesCollider::setCollisionFilterData
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,&local_18);
+              (ulonglong)(particlesColliderId.m_serialAndIndex & 0xffffff) * 0x10),this->m_world,
+             &local_18);
   return;
 }
 
@@ -2273,13 +2275,15 @@ hknpParticlesColliderManager::setCollisionFilterData
 
 void __thiscall
 hknpParticlesColliderManager::setRigidBodyCollisionLOD
-          (hknpParticlesColliderManager *this,hknpParticlesColliderId param_1,Enum param_2)
+          (hknpParticlesColliderManager *this,hknpParticlesColliderId particlesColliderId,
+          Enum newRigidBodyCollisionLod)
 
 {
   hknpParticlesCollider::setRigidBodyCollisionLOD
             (*(hknpParticlesCollider **)
               (*(longlong *)&(this->m_particlesColliders).m_objects +
-              (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0x10),param_2);
+              (ulonglong)(particlesColliderId.m_serialAndIndex & 0xffffff) * 0x10),
+             newRigidBodyCollisionLod);
   return;
 }
 
@@ -2434,15 +2438,15 @@ LAB_142ecbc47:
 
 void __thiscall
 hknpParticlesColliderManager::onBodyAllocated
-          (hknpParticlesColliderManager *this,hknpWorld *param_1,hknpBodyCinfo *param_2,
-          hknpBodyId param_3)
+          (hknpParticlesColliderManager *this,hknpWorld *world,hknpBodyCinfo *bodyCinfo,
+          hknpBodyId bodyId)
 
 {
   bool bVar1;
   
   if (((this->m_dropQuadCaches == 0) && (this->m_scheduleDropQuadCaches == 0)) &&
-     (param_3.m_serialAndIndex == (param_2->m_desiredBodyId).m_serialAndIndex)) {
-    bVar1 = shapeContainsMesh((param_2->m_shape).m_ptr);
+     (bodyId.m_serialAndIndex == (bodyCinfo->m_desiredBodyId).m_serialAndIndex)) {
+    bVar1 = shapeContainsMesh((bodyCinfo->m_shape).m_ptr);
     if (bVar1) {
       this->m_dropQuadCaches = 1;
     }
@@ -2455,7 +2459,7 @@ hknpParticlesColliderManager::onBodyAllocated
 
 hknpBodyId * __thiscall
 hkArray<hknpBodyId,hkContainerTempAllocator>::emplaceBack<hknpBodyId_const_&>
-          (hkArray<hknpBodyId,hkContainerTempAllocator> *this,hknpBodyId *param_1)
+          (hkArray<hknpBodyId,hkContainerTempAllocator> *this,hknpBodyId *t1)
 
 {
   uint *puVar1;
@@ -2470,7 +2474,7 @@ hkArray<hknpBodyId,hkContainerTempAllocator>::emplaceBack<hknpBodyId_const_&>
   lVar3 = *(longlong *)this;
   puVar1 = (uint *)(lVar3 + (longlong)(int)uVar2 * 4);
   if (puVar1 != (uint *)0x0) {
-    *puVar1 = param_1->m_serialAndIndex;
+    *puVar1 = t1->m_serialAndIndex;
     uVar2 = *(uint *)&this->field_0x8;
     lVar3 = *(longlong *)this;
   }

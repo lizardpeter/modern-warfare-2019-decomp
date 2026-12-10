@@ -24,28 +24,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 ThreatMeterOptions * __cdecl
-LUI_LUIElement_AllocateCustomElementData<ThreatMeterOptions>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<ThreatMeterOptions>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   ThreatMeterOptions *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x178);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x178);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x178);
   return _Dst;
 }
@@ -61,15 +61,15 @@ LUI_LUIElement_AllocateCustomElementData<ThreatMeterOptions>(LUIElement *param_1
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 ThreatMeterOptions * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<ThreatMeterOptions>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<ThreatMeterOptions>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -106,21 +106,22 @@ LUI_LUIElement_RetrieveCustomElementData<ThreatMeterOptions>(LUIElement *param_1
 
 void __cdecl
 LUIElement_ThreatMeter_UpdateEntityData
-          (LocalClientNum_t param_1,cg_t *param_2,CgSnapshotSP *param_3,ThreatMeterOptions *param_4)
+          (LocalClientNum_t localClientNum,cg_t *cgameGlob,CgSnapshotSP *nextSnap,
+          ThreatMeterOptions *options)
 
 {
-  cpose_t *pcVar1;
-  ushort uVar2;
-  int iVar3;
-  int iVar4;
-  bool bVar5;
-  cg_t *pcVar6;
-  longlong lVar7;
-  vec3_t *pvVar8;
-  int iVar9;
-  ushort *puVar10;
-  float fVar11;
-  float fVar12;
+  cpose_t *pose;
+  ushort uVar1;
+  int iVar2;
+  int entityNum;
+  bool bVar3;
+  cg_t *pcVar4;
+  longlong lVar5;
+  vec3_t *pvVar6;
+  int iVar7;
+  ushort *puVar8;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_138 [32];
   byte bStack_f7;
   vec3_t local_f0;
@@ -136,14 +137,14 @@ LUIElement_ThreatMeter_UpdateEntityData
   
   local_e0 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  iVar3 = (param_2->predictedPlayerState).clientNum;
-  iVar9 = 0;
-  param_4->currentThreats = 0;
-  if (0 < param_3->numEntities) {
-    puVar10 = param_3->entityNums;
-    fVar12 = 0.007874016;
+  iVar2 = (cgameGlob->predictedPlayerState).clientNum;
+  iVar7 = 0;
+  options->currentThreats = 0;
+  if (0 < nextSnap->numEntities) {
+    puVar8 = nextSnap->entityNums;
+    fVar10 = 0.007874016;
     do {
-      if (0xf < param_4->currentThreats) break;
+      if (0xf < options->currentThreats) break;
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -151,30 +152,30 @@ LUIElement_ThreatMeter_UpdateEntityData
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < *puVar10) {
+      if (0x7ff < *puVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar1 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[*puVar10].pose;
-      if (((*(byte *)&pcVar1[2].angles & 1) != 0) && (*(short *)&pcVar1[1].prevAngles == 0x13)) {
-        if (iVar3 != 0) {
+      pose = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[*puVar8].pose;
+      if (((*(byte *)&pose[2].angles & 1) != 0) && (*(short *)&pose[1].prevAngles == 0x13)) {
+        if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                              ,0x87,ASSERT_TYPE_ASSERT,
@@ -183,46 +184,46 @@ LUIElement_ThreatMeter_UpdateEntityData
                              "clientNum doesn\'t index ARRAY_COUNT( cent->nextState.lerp.u.actor.threatSight )\n\t%i not in [0, %i)"
                             );
         }
-        uVar2 = *(ushort *)((longlong)&pcVar1[1].field20_0xa0 + 0x2c);
-        if ((uVar2 & 0x7f) != 0) {
-          CG_GetPoseOrigin(pcVar1,&local_f0);
-          pcVar6 = CG_GetLocalClientGlobals(param_1);
-          if (pcVar6 == (cg_t *)0x0) {
+        uVar1 = *(ushort *)((longlong)&pose[1].field20_0xa0 + 0x2c);
+        if ((uVar1 & 0x7f) != 0) {
+          CG_GetPoseOrigin(pose,&local_f0);
+          pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+          if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                                ,0x5a,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
           }
-          iVar4 = (pcVar6->predictedPlayerState).clientNum;
-          CG_CalcEyePoint(param_1,iVar4,&local_d8);
-          bVar5 = CG_GetViewDirection(param_1,iVar4,&local_b8,&local_78,&local_88);
-          if (bVar5) {
+          entityNum = (pcVar4->predictedPlayerState).clientNum;
+          CG_CalcEyePoint(localClientNum,entityNum,&local_d8);
+          bVar3 = CG_GetViewDirection(localClientNum,entityNum,&local_b8,&local_78,&local_88);
+          if (bVar3) {
             vectoangles(&local_b8,&local_a8);
             local_c8.v[0] = local_f0.v[0] - local_d8.v[0];
             local_c8.v[1] = local_f0.v[1] - local_d8.v[1];
             local_c8.v[2] = local_f0.v[2] - local_d8.v[2];
             vectoangles(&local_c8,&local_98);
-            fVar11 = AngleNormalize360(local_a8.v[1] - local_98.v[1]);
+            fVar9 = AngleNormalize360(local_a8.v[1] - local_98.v[1]);
           }
           else {
-            fVar11 = 0.0;
+            fVar9 = 0.0;
           }
-          param_4->threatEntities[param_4->currentThreats].screenAngle = fVar11;
-          param_4->threatEntities[param_4->currentThreats].sightCoef =
-               (float)((byte)uVar2 & 0x7f) * fVar12;
-          bStack_f7 = (byte)(uVar2 >> 8);
-          param_4->threatEntities[param_4->currentThreats].inCombat = (bool)(bStack_f7 & 1);
-          param_4->threatEntities[param_4->currentThreats].isVisible = (bool)((byte)uVar2 >> 7);
-          param_4->currentThreats = param_4->currentThreats + 1;
+          options->threatEntities[options->currentThreats].screenAngle = fVar9;
+          options->threatEntities[options->currentThreats].sightCoef =
+               (float)((byte)uVar1 & 0x7f) * fVar10;
+          bStack_f7 = (byte)(uVar1 >> 8);
+          options->threatEntities[options->currentThreats].inCombat = (bool)(bStack_f7 & 1);
+          options->threatEntities[options->currentThreats].isVisible = (bool)((byte)uVar1 >> 7);
+          options->currentThreats = options->currentThreats + 1;
         }
       }
-      iVar9 = iVar9 + 1;
-      puVar10 = puVar10 + 1;
-    } while (iVar9 < param_3->numEntities);
+      iVar7 = iVar7 + 1;
+      puVar8 = puVar8 + 1;
+    } while (iVar7 < nextSnap->numEntities);
   }
-  pvVar8 = &local_f0;
-  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-    *(undefined1 *)pvVar8 = 0;
-    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+  pvVar6 = &local_f0;
+  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined1 *)pvVar6 = 0;
+    pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
   }
   return;
 }
@@ -265,39 +266,39 @@ LUIElement_ThreatMeter_UpdateEntityData
 
 void __cdecl
 LUIElement_ThreatMeter_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
-  ThreatMeterOptions *pTVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
-  ScreenPlacement *pSVar5;
-  dvar_t *pdVar6;
-  lua_State *plVar7;
-  cg_t *pcVar8;
-  CgSnapshotSP *pCVar9;
-  int iVar10;
-  ThreatMeterAnimState *pTVar11;
-  int iVar12;
-  ulonglong uVar13;
-  float fVar14;
+  ThreatMeterOptions *options;
+  float maskCenterY;
+  undefined1 auVar1 [16];
+  float maskHeight;
+  ScreenPlacement *pSVar2;
+  dvar_t *pdVar3;
+  lua_State *luaVM_00;
+  cg_t *cgameGlob;
+  CgSnapshotSP *nextSnap;
+  int iVar4;
+  ThreatMeterAnimState *pTVar5;
+  int iVar6;
+  ulonglong uVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
   float fVar15;
-  float fVar16;
-  float fVar17;
+  undefined1 auVar16 [64];
+  undefined1 auVar17 [64];
   float fVar18;
-  undefined1 auVar19 [16];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  float fVar21;
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
-  float fVar24;
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
-  char *pcVar29;
+  char *fmt;
   int local_10c;
   float local_108;
   float local_104;
@@ -307,48 +308,48 @@ LUIElement_ThreatMeter_Render
   lua_State *local_f0;
   cg_t *local_e8;
   
-  local_f0 = param_8;
-  local_f8 = param_4;
-  if (param_2 == (LUIElement *)0x0) {
+  local_f0 = luaVM;
+  local_f8 = alpha;
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_3 == (LUIElement *)0x0) {
+  if (root == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                        ,0x9f,ASSERT_TYPE_ASSERT,"(root)","%s");
   }
-  if (param_8 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                        ,0xa0,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  pdVar6 = DVARBOOL_ai_threatSightDisplay;
-  local_e8 = pcVar8;
-  if (pcVar8 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pdVar3 = DVARBOOL_ai_threatSightDisplay;
+  local_e8 = cgameGlob;
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                        ,0xa3,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                        ,0x48,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_8 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                        ,0x49,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pTVar1 = param_2->customElementData;
-  if (pTVar1 == (ThreatMeterOptions *)0x0) {
+  options = element->customElementData;
+  if (options == (ThreatMeterOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_threatmeter.cpp"
                        ,0xa6,ASSERT_TYPE_ASSERT,"(options)","%s");
@@ -359,201 +360,203 @@ LUIElement_ThreatMeter_Render
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_threatSightDisplay);
-  if ((((pdVar6->current).enabled != false) &&
-      (pCVar9 = CG_SnapshotSP_GetNextSnap(param_1), pCVar9 != (CgSnapshotSP *)0x0)) &&
-     (LUIElement_ThreatMeter_UpdateEntityData(param_1,pcVar8,pCVar9,pTVar1),
-     0 < pTVar1->currentThreats)) {
+  if ((((pdVar3->current).enabled != false) &&
+      (nextSnap = CG_SnapshotSP_GetNextSnap(localClientNum), nextSnap != (CgSnapshotSP *)0x0)) &&
+     (LUIElement_ThreatMeter_UpdateEntityData(localClientNum,cgameGlob,nextSnap,options),
+     0 < options->currentThreats)) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar5 = &scrPlaceFull;
+      pSVar2 = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar10 = 0x7f;
-          pcVar29 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          iVar4 = 0x7f;
+          fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          iVar10 = 0x82;
-          pcVar29 = "Unsupported activeScreenPlacementMode";
+          iVar4 = 0x82;
+          fmt = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar10
-                           ,ASSERT_TYPE_ASSERT,"",pcVar29);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      pSVar5 = scrPlaceViewDisplay + (int)param_1;
+      pSVar2 = scrPlaceViewDisplay + (int)localClientNum;
     }
-    fVar15 = 0.5;
-    fVar17 = param_2->right - param_2->left;
-    fVar4 = param_2->bottom - param_2->top;
-    local_fc = fVar17 * 0.5 + param_2->left;
-    auVar28 = ZEXT464((uint)local_fc);
-    fVar2 = fVar4 * 0.5 + param_2->top;
-    auVar23 = ZEXT464((uint)fVar2);
-    fVar24 = fVar4;
-    local_100 = fVar17;
-    fVar14 = LUI_Render_GetCurrentUnitScale();
-    iVar10 = pTVar1->currentThreats;
-    iVar12 = 0;
-    auVar20 = ZEXT464(0x3f800000);
-    auVar22 = ZEXT1264(ZEXT812(0));
-    if (0 < iVar10) {
-      pTVar11 = &pTVar1->threatEntities[0].detectionAnimState;
+    fVar9 = 0.5;
+    fVar11 = element->right - element->left;
+    maskHeight = element->bottom - element->top;
+    local_fc = fVar11 * 0.5 + element->left;
+    auVar22 = ZEXT464((uint)local_fc);
+    maskCenterY = maskHeight * 0.5 + element->top;
+    auVar17 = ZEXT464((uint)maskCenterY);
+    fVar18 = maskHeight;
+    local_100 = fVar11;
+    fVar8 = LUI_Render_GetCurrentUnitScale();
+    iVar4 = options->currentThreats;
+    iVar6 = 0;
+    auVar14 = ZEXT464(0x3f800000);
+    auVar16 = ZEXT1264(ZEXT812(0));
+    if (0 < iVar4) {
+      pTVar5 = &options->threatEntities[0].detectionAnimState;
       do {
-        if ((*(bool *)(pTVar11 + 1) == false) || (*pTVar11 == THREAT_METER_ANIM_COMBAT)) {
-          fVar18 = auVar22._0_4_;
+        if ((*(bool *)(pTVar5 + 1) == false) || (*pTVar5 == THREAT_METER_ANIM_COMBAT)) {
+          fVar12 = auVar16._0_4_;
           LUI_Render_DrawQuadRotated
-                    (param_1,param_2,auVar28._0_4_,auVar23._0_4_,fVar17,fVar24,fVar18,fVar18,
-                     auVar20._0_4_,auVar20._0_4_,((ThreatEntityData *)(pTVar11 + -3))->screenAngle,
-                     fVar18,fVar18,fVar18,fVar15,pTVar1->imgInnerBG,param_8);
+                    (localClientNum,element,auVar22._0_4_,auVar17._0_4_,fVar11,fVar18,fVar12,fVar12,
+                     auVar14._0_4_,auVar14._0_4_,((ThreatEntityData *)(pTVar5 + -3))->screenAngle,
+                     fVar12,fVar12,fVar12,fVar9,options->imgInnerBG,luaVM);
         }
-        iVar10 = pTVar1->currentThreats;
-        iVar12 = iVar12 + 1;
-        pTVar11 = pTVar11 + 5;
-      } while (iVar12 < iVar10);
+        iVar4 = options->currentThreats;
+        iVar6 = iVar6 + 1;
+        pTVar5 = pTVar5 + 5;
+      } while (iVar6 < iVar4);
     }
     local_10c = 0;
-    if (0 < iVar10) {
-      pTVar11 = &pTVar1->threatEntities[0].detectionAnimState;
+    if (0 < iVar4) {
+      pTVar5 = &options->threatEntities[0].detectionAnimState;
       do {
-        fVar24 = ((ThreatEntityData *)(pTVar11 + -3))->screenAngle;
-        auVar3 = vmaxss_avx(ZEXT416(pTVar11[-2]),auVar22._0_16_);
-        auVar19 = auVar20._0_16_;
-        auVar3 = vminss_avx(auVar3,auVar19);
-        auVar26 = ZEXT1664(auVar3);
-        fVar18 = auVar3._0_4_;
-        auVar23 = ZEXT1664(auVar19);
-        auVar25 = ZEXT1664(auVar19);
-        fVar15 = auVar20._0_4_;
-        if (0.85 < fVar18) {
-          auVar3 = vpcmpeqd_avx(ZEXT416(*pTVar11),ZEXT416(2));
-          auVar3 = vblendvps_avx(ZEXT416((uint)((fVar18 - 0.85) * 6.666668)),auVar19,auVar3);
-          auVar25 = ZEXT464((uint)(fVar15 - auVar3._0_4_));
-          auVar23 = ZEXT464((uint)(fVar15 - auVar3._0_4_ * 0.6));
-          if ((fVar15 <= fVar18) && (*pTVar11 == THREAT_METER_ANIM_OFF)) {
-            *pTVar11 = THREAT_METER_ANIM_WARNING;
-            pTVar11[-1] = pcVar8->time;
+        fVar18 = ((ThreatEntityData *)(pTVar5 + -3))->screenAngle;
+        auVar1 = vmaxss_avx(ZEXT416(pTVar5[-2]),auVar16._0_16_);
+        auVar13 = auVar14._0_16_;
+        auVar1 = vminss_avx(auVar1,auVar13);
+        auVar20 = ZEXT1664(auVar1);
+        fVar12 = auVar1._0_4_;
+        auVar17 = ZEXT1664(auVar13);
+        auVar19 = ZEXT1664(auVar13);
+        fVar9 = auVar14._0_4_;
+        if (0.85 < fVar12) {
+          auVar1 = vpcmpeqd_avx(ZEXT416(*pTVar5),ZEXT416(2));
+          auVar1 = vblendvps_avx(ZEXT416((uint)((fVar12 - 0.85) * 6.666668)),auVar13,auVar1);
+          auVar19 = ZEXT464((uint)(fVar9 - auVar1._0_4_));
+          auVar17 = ZEXT464((uint)(fVar9 - auVar1._0_4_ * 0.6));
+          if ((fVar9 <= fVar12) && (*pTVar5 == THREAT_METER_ANIM_OFF)) {
+            *pTVar5 = THREAT_METER_ANIM_WARNING;
+            pTVar5[-1] = cgameGlob->time;
           }
         }
-        auVar27 = ZEXT1664(auVar19);
-        if (*(bool *)((longlong)pTVar11 + 5) == false) {
-          auVar27 = ZEXT464(0x3ecccccc);
-          auVar25 = ZEXT464((uint)(auVar25._0_4_ + auVar25._0_4_ * -0.6));
-          auVar23 = ZEXT464((uint)(auVar23._0_4_ + auVar23._0_4_ * -0.6));
+        auVar21 = ZEXT1664(auVar13);
+        if (*(bool *)((longlong)pTVar5 + 5) == false) {
+          auVar21 = ZEXT464(0x3ecccccc);
+          auVar19 = ZEXT464((uint)(auVar19._0_4_ + auVar19._0_4_ * -0.6));
+          auVar17 = ZEXT464((uint)(auVar17._0_4_ + auVar17._0_4_ * -0.6));
         }
-        if ((*(bool *)(pTVar11 + 1) == false) || (*pTVar11 == THREAT_METER_ANIM_COMBAT)) {
-          fVar21 = auVar22._0_4_;
-          fVar16 = -fVar24;
-          LUI_Render_PushMask(param_1,auVar28._0_4_,fVar2,fVar18 * fVar17,fVar4,-fVar24,fVar15,
-                              fVar21,true,fVar21,fVar21,fVar15,fVar15,&pSVar5->realViewportSize,
-                              pTVar1->imgMask);
-          fVar15 = auVar20._0_4_;
+        if ((*(bool *)(pTVar5 + 1) == false) || (*pTVar5 == THREAT_METER_ANIM_COMBAT)) {
+          fVar15 = auVar16._0_4_;
+          fVar10 = -fVar18;
+          LUI_Render_PushMask(localClientNum,auVar22._0_4_,maskCenterY,fVar12 * fVar11,maskHeight,
+                              -fVar18,fVar9,fVar15,true,fVar15,fVar15,fVar9,fVar9,
+                              &pSVar2->realViewportSize,options->imgMask);
+          fVar9 = auVar14._0_4_;
           LUI_Render_DrawQuadRotated
-                    (param_1,param_2,auVar28._0_4_,fVar2,fVar17,fVar4,auVar22._0_4_,auVar22._0_4_,
-                     fVar15,fVar15,fVar24,auVar27._0_4_,auVar23._0_4_,auVar25._0_4_,fVar15,
-                     pTVar1->imgMeter,param_8);
-          LUI_Render_PopMask(param_1);
+                    (localClientNum,element,auVar22._0_4_,maskCenterY,fVar11,maskHeight,
+                     auVar16._0_4_,auVar16._0_4_,fVar9,fVar9,fVar18,auVar21._0_4_,auVar17._0_4_,
+                     auVar19._0_4_,fVar9,options->imgMeter,luaVM);
+          LUI_Render_PopMask(localClientNum);
         }
         else {
-          fVar16 = -fVar24;
+          fVar10 = -fVar18;
         }
-        if (*pTVar11 != THREAT_METER_ANIM_OFF) {
-          iVar10 = pcVar8->time - pTVar11[-1];
-          FastSinCos(fVar24 * 0.017453292,&local_104,&local_108);
-          if (*(bool *)(pTVar11 + 1) == false) {
-            fVar18 = fVar17 * 0.8;
-            iVar12 = (int)((ulonglong)((longlong)iVar10 * -0x10624dd3) >> 0x20);
-            iVar10 = iVar10 + ((iVar12 >> 5) - (iVar12 >> 0x1f)) * 500;
-            fVar15 = (float)iVar10 * 0.25 + fVar14 * 33.33;
-            fVar16 = (float)iVar10 * 0.1;
+        if (*pTVar5 != THREAT_METER_ANIM_OFF) {
+          iVar4 = cgameGlob->time - pTVar5[-1];
+          FastSinCos(fVar18 * 0.017453292,&local_104,&local_108);
+          if (*(bool *)(pTVar5 + 1) == false) {
+            fVar12 = fVar11 * 0.8;
+            iVar6 = (int)((ulonglong)((longlong)iVar4 * -0x10624dd3) >> 0x20);
+            iVar4 = iVar4 + ((iVar6 >> 5) - (iVar6 >> 0x1f)) * 500;
+            fVar9 = (float)iVar4 * 0.25 + fVar8 * 33.33;
+            fVar10 = (float)iVar4 * 0.1;
             LUI_Render_DrawQuadRotated
-                      (param_1,param_2,fVar15 * local_104 + local_fc,fVar2 - fVar15 * local_108,
-                       fVar18 - fVar16,fVar4 * 0.8 - fVar16 * (fVar4 / fVar17),auVar22._0_4_,
-                       auVar22._0_4_,auVar20._0_4_,auVar20._0_4_,fVar24,auVar27._0_4_,auVar23._0_4_,
-                       auVar25._0_4_,0.7 - (float)(iVar10 / 500),pTVar1->imgMeter,param_8);
-            fVar15 = auVar26._0_4_;
-            if (iVar10 < 0xfb) {
-              auVar28 = ZEXT464((uint)local_fc);
-              fVar17 = local_100;
+                      (localClientNum,element,fVar9 * local_104 + local_fc,
+                       maskCenterY - fVar9 * local_108,fVar12 - fVar10,
+                       maskHeight * 0.8 - fVar10 * (maskHeight / fVar11),auVar16._0_4_,auVar16._0_4_
+                       ,auVar14._0_4_,auVar14._0_4_,fVar18,auVar21._0_4_,auVar17._0_4_,auVar19._0_4_
+                       ,0.7 - (float)(iVar4 / 500),options->imgMeter,luaVM);
+            fVar9 = auVar20._0_4_;
+            if (iVar4 < 0xfb) {
+              auVar22 = ZEXT464((uint)local_fc);
+              fVar11 = local_100;
             }
             else {
-              fVar15 = (float)(iVar10 + -0xfa);
-              fVar17 = fVar15 * 0.25 + fVar14 * 33.33;
-              fVar15 = fVar15 * 0.1;
-              auVar28 = ZEXT464((uint)local_fc);
+              fVar9 = (float)(iVar4 + -0xfa);
+              fVar11 = fVar9 * 0.25 + fVar8 * 33.33;
+              fVar9 = fVar9 * 0.1;
+              auVar22 = ZEXT464((uint)local_fc);
               LUI_Render_DrawQuadRotated
-                        (param_1,param_2,fVar17 * local_104 + local_fc,fVar2 - fVar17 * local_108,
-                         fVar18 - fVar15,fVar4 * 0.8 - fVar15 * (fVar4 / local_100),auVar22._0_4_,
-                         auVar22._0_4_,auVar20._0_4_,auVar20._0_4_,fVar24,auVar27._0_4_,
-                         auVar23._0_4_,auVar25._0_4_,0.7 - (float)((iVar10 + -0xfa) / 500),
-                         pTVar1->imgMeter,param_8);
-              fVar15 = auVar26._0_4_;
-              fVar17 = local_100;
+                        (localClientNum,element,fVar11 * local_104 + local_fc,
+                         maskCenterY - fVar11 * local_108,fVar12 - fVar9,
+                         maskHeight * 0.8 - fVar9 * (maskHeight / local_100),auVar16._0_4_,
+                         auVar16._0_4_,auVar14._0_4_,auVar14._0_4_,fVar18,auVar21._0_4_,
+                         auVar17._0_4_,auVar19._0_4_,0.7 - (float)((iVar4 + -0xfa) / 500),
+                         options->imgMeter,luaVM);
+              fVar9 = auVar20._0_4_;
+              fVar11 = local_100;
             }
           }
           else {
-            uVar13 = (ulonglong)_tls_index;
-            if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x6ec) <
+            uVar7 = (ulonglong)_tls_index;
+            if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
                  DAT_154790648) && (_Init_thread_header(&DAT_154790648), DAT_154790648 == -1)) {
-              blurWidth = fVar14 * 341.33;
+              blurWidth = fVar8 * 341.33;
               _Init_thread_footer(&DAT_154790648);
             }
-            if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x6ec) <
+            if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
                  DAT_154790650) && (_Init_thread_header(&DAT_154790650), DAT_154790650 == -1)) {
-              blurHeight = fVar14 * 341.33;
+              blurHeight = fVar8 * 341.33;
               _Init_thread_footer(&DAT_154790650);
             }
-            plVar7 = local_f0;
-            fVar15 = auVar20._0_4_;
-            fVar18 = auVar22._0_4_;
-            if (*pTVar11 == THREAT_METER_ANIM_WARNING) {
-              iVar10 = 0;
-              *pTVar11 = THREAT_METER_ANIM_COMBAT;
-              pTVar11[-1] = local_e8->time;
+            luaVM_00 = local_f0;
+            fVar9 = auVar14._0_4_;
+            fVar12 = auVar16._0_4_;
+            if (*pTVar5 == THREAT_METER_ANIM_WARNING) {
+              iVar4 = 0;
+              *pTVar5 = THREAT_METER_ANIM_COMBAT;
+              pTVar5[-1] = local_e8->time;
 LAB_142607969:
-              fVar21 = (float)iVar10 * 0.066 * fVar14;
+              fVar15 = (float)iVar4 * 0.066 * fVar8;
               LUI_Render_DrawQuadRotated
-                        (param_1,param_2,fVar21 * local_104 + auVar28._0_4_,
-                         fVar2 - fVar21 * local_108,fVar17,fVar4,fVar18,fVar18,fVar15,fVar15,fVar24,
-                         auVar27._0_4_,auVar23._0_4_,auVar25._0_4_,local_f8,pTVar1->imgArrow,
-                         local_f0);
-              fVar15 = (float)(iVar10 / 100) - auVar20._0_4_;
+                        (localClientNum,element,fVar15 * local_104 + auVar22._0_4_,
+                         maskCenterY - fVar15 * local_108,fVar11,maskHeight,fVar12,fVar12,fVar9,
+                         fVar9,fVar18,auVar21._0_4_,auVar17._0_4_,auVar19._0_4_,local_f8,
+                         options->imgArrow,local_f0);
+              fVar9 = (float)(iVar4 / 100) - auVar14._0_4_;
             }
             else {
-              if (iVar10 < 100) goto LAB_142607969;
-              if (299 < iVar10) {
-                *(undefined8 *)(pTVar11 + -1) = 0;
+              if (iVar4 < 100) goto LAB_142607969;
+              if (299 < iVar4) {
+                *(undefined8 *)(pTVar5 + -1) = 0;
                 goto LAB_142607c23;
               }
-              fVar21 = (float)iVar10 * 0.066 * fVar14;
+              fVar15 = (float)iVar4 * 0.066 * fVar8;
               LUI_Render_DrawQuadRotated
-                        (param_1,param_2,fVar21 * local_104 + auVar28._0_4_,
-                         fVar2 - fVar21 * local_108,fVar17,fVar4,fVar18,fVar18,fVar15,fVar15,fVar24,
-                         auVar27._0_4_,auVar23._0_4_,auVar25._0_4_,
-                         fVar15 - (float)((iVar10 + -100) / 200),pTVar1->imgArrow,local_f0);
-              fVar15 = (float)(iVar10 + -100) * -0.005;
+                        (localClientNum,element,fVar15 * local_104 + auVar22._0_4_,
+                         maskCenterY - fVar15 * local_108,fVar11,maskHeight,fVar12,fVar12,fVar9,
+                         fVar9,fVar18,auVar21._0_4_,auVar17._0_4_,auVar19._0_4_,
+                         fVar9 - (float)((iVar4 + -100) / 200),options->imgArrow,local_f0);
+              fVar9 = (float)(iVar4 + -100) * -0.005;
             }
-            fVar18 = auVar20._0_4_;
-            LUI_Render_PushMask(param_1,auVar28._0_4_,fVar2,blurWidth,blurHeight,fVar16,fVar18,
-                                fVar15,true,auVar22._0_4_,auVar22._0_4_,fVar18,fVar18,
-                                &pSVar5->realViewportSize,pTVar1->imgBlurMask);
-            fVar15 = auVar20._0_4_;
+            fVar12 = auVar14._0_4_;
+            LUI_Render_PushMask(localClientNum,auVar22._0_4_,maskCenterY,blurWidth,blurHeight,fVar10
+                                ,fVar12,fVar9,true,auVar16._0_4_,auVar16._0_4_,fVar12,fVar12,
+                                &pSVar2->realViewportSize,options->imgBlurMask);
+            fVar9 = auVar14._0_4_;
             LUI_Render_DrawQuadRotated
-                      (param_1,param_2,auVar28._0_4_,fVar2,blurWidth,blurHeight,auVar22._0_4_,
-                       auVar22._0_4_,fVar15,fVar15,fVar24,auVar27._0_4_,auVar23._0_4_,auVar25._0_4_,
-                       fVar15,pTVar1->imgBlur,plVar7);
-            LUI_Render_PopMask(param_1);
-            fVar15 = auVar26._0_4_;
+                      (localClientNum,element,auVar22._0_4_,maskCenterY,blurWidth,blurHeight,
+                       auVar16._0_4_,auVar16._0_4_,fVar9,fVar9,fVar18,auVar21._0_4_,auVar17._0_4_,
+                       auVar19._0_4_,fVar9,options->imgBlur,luaVM_00);
+            LUI_Render_PopMask(localClientNum);
+            fVar9 = auVar20._0_4_;
           }
-          if ((*pTVar11 == THREAT_METER_ANIM_WARNING) && (fVar15 < auVar20._0_4_)) {
-            *pTVar11 = THREAT_METER_ANIM_OFF;
+          if ((*pTVar5 == THREAT_METER_ANIM_WARNING) && (fVar9 < auVar14._0_4_)) {
+            *pTVar5 = THREAT_METER_ANIM_OFF;
           }
         }
 LAB_142607c23:
         local_10c = local_10c + 1;
-        pTVar11 = pTVar11 + 5;
-        pcVar8 = local_e8;
-        param_8 = local_f0;
-      } while (local_10c < pTVar1->currentThreats);
+        pTVar5 = pTVar5 + 5;
+        cgameGlob = local_e8;
+        luaVM = local_f0;
+      } while (local_10c < options->currentThreats);
     }
   }
   return;
@@ -575,18 +578,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupThreatMeter__(voi
 
 // 142608790  LUI_LuaCall_LUIElement_SetupThreatMeter  (lui/lui_customelement_threatmeter.cpp:356)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupThreatMeter(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupThreatMeter(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupThreatMeter_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupThreatMeter_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -603,49 +606,49 @@ int __cdecl LUI_LuaCall_LUIElement_SetupThreatMeter(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupThreatMeter_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupThreatMeter_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *element;
   undefined8 *_Dst;
-  GfxImage *pGVar4;
+  GfxImage *pGVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
-  pLVar3->renderFunction = LUIElement_ThreatMeter_Render;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_ThreatMeter_Render;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  _Dst = lua_newuserdata(param_1,0x178);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x178);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x178);
   if (_Dst == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -653,18 +656,18 @@ int __cdecl LUI_LuaCall_LUIElement_SetupThreatMeter_impl(lua_State *param_1)
                        ,0x172,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
   memset(_Dst,0,0x178);
-  pGVar4 = Image_Register("hud_stealth_meter_full",IMAGE_TRACK_HUD);
-  *_Dst = pGVar4;
-  pGVar4 = Image_Register("hud_stealth_meter_inner",IMAGE_TRACK_HUD);
-  _Dst[1] = pGVar4;
-  pGVar4 = Image_Register("white_2d_stencil_mask",IMAGE_TRACK_HUD);
-  _Dst[2] = pGVar4;
-  pGVar4 = Image_Register("hud_stealth_meter_arrow",IMAGE_TRACK_HUD);
-  _Dst[3] = pGVar4;
-  pGVar4 = Image_Register("white",IMAGE_TRACK_HUD);
-  _Dst[4] = pGVar4;
-  pGVar4 = Image_Register("hud_stealth_meter_blur_mask",IMAGE_TRACK_HUD);
-  _Dst[5] = pGVar4;
+  pGVar3 = Image_Register("hud_stealth_meter_full",IMAGE_TRACK_HUD);
+  *_Dst = pGVar3;
+  pGVar3 = Image_Register("hud_stealth_meter_inner",IMAGE_TRACK_HUD);
+  _Dst[1] = pGVar3;
+  pGVar3 = Image_Register("white_2d_stencil_mask",IMAGE_TRACK_HUD);
+  _Dst[2] = pGVar3;
+  pGVar3 = Image_Register("hud_stealth_meter_arrow",IMAGE_TRACK_HUD);
+  _Dst[3] = pGVar3;
+  pGVar3 = Image_Register("white",IMAGE_TRACK_HUD);
+  _Dst[4] = pGVar3;
+  pGVar3 = Image_Register("hud_stealth_meter_blur_mask",IMAGE_TRACK_HUD);
+  _Dst[5] = pGVar3;
   return 0;
 }
 

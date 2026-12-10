@@ -7,9 +7,10 @@
 
 void __thiscall
 hknpBroadphaseTriggerCollisionDetector::collide
-          (hknpBroadphaseTriggerCollisionDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpShape *param_4,hknpCdBody *param_5
-          ,hknpShape *param_6,hknpCollisionCache *param_7,hknpCsContactJacInjector *param_8)
+          (hknpBroadphaseTriggerCollisionDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *cdBodyA,hknpShape *__formal,
+          hknpCdBody *cdBodyB,hknpShape *__formal_2,hknpCollisionCache *collisionCache,
+          hknpCsContactJacInjector *__formal_3)
 
 {
   byte bVar1;
@@ -24,20 +25,20 @@ hknpBroadphaseTriggerCollisionDetector::collide
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  bVar1 = (param_7->m_scratch).m_storage;
+  bVar1 = (collisionCache->m_scratch).m_storage;
   if ((bVar1 & 1) == 0) {
-    local_2c = *(undefined4 *)(param_5->_padding_ + 0x70);
-    local_30 = *(undefined4 *)(param_3->_padding_ + 0x70);
+    local_2c = *(undefined4 *)(cdBodyB->_padding_ + 0x70);
+    local_30 = *(undefined4 *)(cdBodyA->_padding_ + 0x70);
     local_38 = 0x20;
     local_36 = 0x400;
     local_28 = 1;
     local_24 = 0;
     local_20 = 0xffffffffffffffff;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_38);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_38);
     bVar1 = bVar1 | 1;
   }
-  param_7->m_linearTim = 0xffff;
-  (param_7->m_scratch).m_storage = bVar1 & 0xf7;
+  collisionCache->m_linearTim = 0xffff;
+  (collisionCache->m_scratch).m_storage = bVar1 & 0xf7;
   return;
 }
 
@@ -49,11 +50,11 @@ hknpBroadphaseTriggerCollisionDetector::collide
 
 void __thiscall
 hknpBroadphaseTriggerCollisionDetector::destructCollisionCache
-          (hknpBroadphaseTriggerCollisionDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCollisionCache *param_3,
-          hknpCollisionCacheBatchConsumer *param_4,hknpBodyId *param_5,hknpBodyId *param_6,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_7,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_8)
+          (hknpBroadphaseTriggerCollisionDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCollisionCache *cacheToDestruct,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId *bodyIdA,
+          hknpBodyId *bodyIdB,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *__formal,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *__formal_2)
 
 {
   undefined1 auStack_58 [32];
@@ -67,15 +68,15 @@ hknpBroadphaseTriggerCollisionDetector::destructCollisionCache
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  if (((param_3->m_scratch).m_storage & 1) != 0) {
+  if (((cacheToDestruct->m_scratch).m_storage & 1) != 0) {
     local_38 = 0x20;
     local_36 = 0x400;
     local_28 = 1;
-    local_2c = param_6->m_serialAndIndex;
+    local_2c = bodyIdB->m_serialAndIndex;
     local_24 = 1;
-    local_30 = param_5->m_serialAndIndex;
+    local_30 = bodyIdA->m_serialAndIndex;
     local_20 = 0xffffffffffffffff;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_38);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_38);
   }
   return;
 }
@@ -85,11 +86,11 @@ hknpBroadphaseTriggerCollisionDetector::destructCollisionCache
 
 void __thiscall
 hknpBroadphaseTriggerCollisionDetector::destructAndKillJacobian
-          (hknpBroadphaseTriggerCollisionDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCollisionCache *param_3,
-          hknpCollisionCacheBatchConsumer *param_4,hknpBodyId param_5,hknpBodyId param_6,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_7,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_8)
+          (hknpBroadphaseTriggerCollisionDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCollisionCache *cacheToDestruct,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId bodyA,hknpBodyId bodyB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyB)
 
 {
   (**(code **)(*(longlong *)this + 0x10))();

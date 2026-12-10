@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1422D9DC0  R_RegisterIESProfile  (gfx_d3d/r_light.cpp:172)
 
-GfxIESProfile * __cdecl R_RegisterIESProfile(char *param_1)
+GfxIESProfile * __cdecl R_RegisterIESProfile(char *name)
 
 {
   return (GfxIESProfile *)0x0;
@@ -52,12 +52,12 @@ GfxIESProfile * __cdecl R_RegisterIESProfile(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-GfxLightDef * __cdecl R_RegisterLightDef(char *param_1)
+GfxLightDef * __cdecl R_RegisterLightDef(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_LIGHT_DEF,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_LIGHT_DEF,name,1);
   return (GfxLightDef *)XVar1.physicsLibrary;
 }
 
@@ -111,20 +111,20 @@ void __cdecl R_ShutdownLightDefs(void)
 
 // 1422D9800  R_LightFadeOffsetRuntimeEncoding  (gfx_d3d/r_light.cpp:230)
 
-void __cdecl R_LightFadeOffsetRuntimeEncoding(vec2_t *param_1,uchar param_2)
+void __cdecl R_LightFadeOffsetRuntimeEncoding(vec2_t *fadeOffsetStartEnd,uchar type)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar2 = param_1->v[0];
-  fVar1 = param_1->v[1];
-  if (param_2 == '\x03') {
+  fVar2 = fadeOffsetStartEnd->v[0];
+  fVar1 = fadeOffsetStartEnd->v[1];
+  if (type == '\x03') {
     fVar2 = fVar2 * fVar2;
     fVar1 = fVar1 * fVar1;
-    param_1->v[0] = fVar2;
-    param_1->v[1] = fVar1;
+    fadeOffsetStartEnd->v[0] = fVar2;
+    fadeOffsetStartEnd->v[1] = fVar1;
   }
   fVar3 = 0.0;
   fVar1 = fVar1 - fVar2;
@@ -141,12 +141,12 @@ void __cdecl R_LightFadeOffsetRuntimeEncoding(vec2_t *param_1,uchar param_2)
   fVar2 = 1.0;
   if (0.001 < fVar1) {
     fVar3 = 1.0 / fVar1;
-    fVar2 = -(fVar3 * param_1->v[0]);
+    fVar2 = -(fVar3 * fadeOffsetStartEnd->v[0]);
   }
-  param_1->v[1] = fVar2;
-  param_1->v[0] = fVar3;
-  if (param_2 == '\x03') {
-    param_1->v[1] = -fVar2;
+  fadeOffsetStartEnd->v[1] = fVar2;
+  fadeOffsetStartEnd->v[0] = fVar3;
+  if (type == '\x03') {
+    fadeOffsetStartEnd->v[1] = -fVar2;
   }
   return;
 }
@@ -160,51 +160,51 @@ void __cdecl R_LightFadeOffsetRuntimeEncoding(vec2_t *param_1,uchar param_2)
 /* WARNING: Type propagation algorithm not settling */
 
 void __cdecl
-R_CalcSpotLightPlanesAndBoundingBox(GfxLight *param_1,vec4_t (*param_2) [6],Bounds *param_3)
+R_CalcSpotLightPlanesAndBoundingBox(GfxLight *light,vec4_t (*planes) [6],Bounds *bounds)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *bulbLengthVec;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  vec3_t_s_1 vVar7;
-  undefined4 uVar8;
-  float *pfVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  float fVar12;
+  vec3_t_s_1 vVar6;
+  undefined4 uVar7;
+  float *pfVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  float fVar11;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
+  float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
-  float fVar26;
+  float fVar25;
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
-  float fVar29;
+  float fVar28;
+  undefined1 auVar29 [16];
   undefined1 auVar30 [16];
-  undefined1 auVar31 [16];
-  uint uVar32;
-  undefined1 auVar33 [16];
+  uint uVar31;
+  undefined1 auVar32 [16];
+  float fVar33;
   float fVar34;
   float fVar35;
-  float fVar36;
-  undefined1 auVar37 [16];
-  float fVar38;
-  undefined1 auVar39 [64];
+  undefined1 auVar36 [16];
+  float fVar37;
+  undefined1 auVar38 [64];
+  float fVar39;
   float fVar40;
   float fVar41;
-  float fVar42;
   undefined1 auStackY_1e08 [32];
   undefined1 local_1d98 [8];
   float fStack_1d90;
@@ -240,298 +240,297 @@ R_CalcSpotLightPlanesAndBoundingBox(GfxLight *param_1,vec4_t (*param_2) [6],Boun
   float local_ec;
   ulonglong local_e8;
   
-  auVar24 = _local_1d98;
+  auVar23 = _local_1d98;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1e08;
-  auVar39 = ZEXT464(0x3f800000);
-  fVar18 = param_1->bulbRadius;
-  uVar11 = *(ulonglong *)&param_1->dir;
-  auVar37._8_8_ = 0;
-  auVar37._0_8_ = uVar11;
-  pvVar1 = &param_1->bulbLength;
-  vVar7 = pvVar1->_s_1;
-  fVar2 = param_1->cosHalfFovOuter;
-  fVar17 = (float)*(undefined8 *)pvVar1;
-  local_1d98._4_4_ = (undefined4)((ulonglong)*(undefined8 *)pvVar1 >> 0x20);
-  uVar8 = local_1d98._4_4_;
-  fVar19 = (float)local_1d98._4_4_ * (float)local_1d98._4_4_;
-  uStack_1d8c = auVar24._12_4_;
-  local_1d98._0_4_ = vVar7.x;
-  local_1d98._4_4_ = vVar7.y;
-  fStack_1d90 = vVar7.z;
-  auVar28 = _local_1d98;
-  fStack_1d90 = vVar7.z;
-  auVar16 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar19 + fStack_1d90 * fStack_1d90));
-  auVar24 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-  auVar24 = vblendvps_avx(auVar16,auVar39._0_16_,auVar24);
-  fVar26 = 1.0 / auVar24._0_4_;
-  fVar17 = fVar17 * fVar26 * fVar18 + fVar17;
-  fVar19 = (float)uVar8 * fVar26 * fVar18 + (float)uVar8;
-  fStack_1d90 = fStack_1d90 * fVar26 * fVar18 + fStack_1d90;
-  auVar24 = vshufps_avx(auVar37,auVar37,0x55);
-  uVar32 = 0x80000000;
-  local_1d88._8_4_ = (param_1->dir).v[2];
-  fVar26 = ABS(auVar24._0_4_ * fVar19 + (float)uVar11 * fVar17 + fStack_1d90 * (param_1->dir).v[2]);
-  fVar18 = (param_1->dir).v[0];
-  fVar2 = (SQRT((fVar19 * fVar19 + fVar17 * fVar17 + fStack_1d90 * fStack_1d90) - fVar26 * fVar26) *
-          fVar2) / SQRT(1.0 - fVar2 * fVar2) + fVar26;
-  fVar42 = fVar18 * fVar2 + (param_1->origin).v[0];
-  fVar41 = fVar2 * (param_1->dir).v[1] + (param_1->origin).v[1];
-  fVar40 = fVar2 * (param_1->dir).v[2] + (param_1->origin).v[2];
-  auVar24 = vmaxss_avx(ZEXT416((uint)(fVar2 + fVar26 + param_1->shadowNearPlaneBias)),auVar39._0_16_
-                      );
-  fVar34 = auVar24._0_4_;
-  auVar24 = vmaxss_avx(ZEXT416((uint)(fVar2 + param_1->radius)),ZEXT416((uint)(fVar34 + 1.0)));
-  fVar38 = -fVar18;
-  local_1d88._0_8_ = uVar11;
-  fVar36 = -(param_1->dir).v[2];
-  fVar3 = fVar38 * fVar34 + fVar42;
-  fVar35 = -(param_1->dir).v[1];
-  fVar29 = auVar24._0_4_;
-  (*param_2)[0].v[0] = fVar18;
-  (*param_2)[0].v[1] = (param_1->dir).v[1];
-  (*param_2)[0].v[2] = (param_1->dir).v[2];
-  fVar4 = fVar35 * fVar34 + fVar41;
-  fVar5 = fVar36 * fVar34 + fVar40;
-  (*param_2)[0].v[3] =
-       -(fVar4 * (param_1->dir).v[1] + fVar3 * (param_1->dir).v[0] + fVar5 * (param_1->dir).v[2]);
-  R_ComputeSpotLightCrossDirs(param_1,(vec3_t *)local_168);
-  fVar18 = param_1->cosHalfFovOuter;
-  fVar12 = SQRT(auVar39._0_4_ - fVar18 * fVar18);
-  fVar26 = (float)((uint)fVar12 ^ uVar32);
-  fVar6 = fVar36 * fVar26;
-  fVar19 = fVar38 * fVar26;
-  fVar26 = fVar35 * fVar26;
-  fVar2 = (float)local_168._0_4_ * fVar18 + fVar19;
-  (*param_2)[1].v[0] = fVar2;
-  fVar17 = (float)local_168._4_4_ * fVar18 + fVar26;
-  *(float *)((longlong)*param_2 + 0x14) = fVar17;
-  fVar18 = fVar18 * (float)local_168._8_4_ + fVar6;
-  *(float *)((longlong)*param_2 + 0x18) = fVar18;
-  *(float *)((longlong)*param_2 + 0x1c) = -(fVar41 * fVar17 + fVar42 * fVar2 + fVar40 * fVar18);
-  fVar18 = param_1->cosHalfFovOuter;
-  fVar2 = fVar18 * (float)local_168._12_4_ + fVar19;
-  fVar17 = fVar18 * local_158 + fVar26;
-  fVar18 = fVar18 * local_154 + fVar6;
-  *(float *)((longlong)*param_2 + 0x24) = fVar17;
-  (*param_2)[2].v[0] = fVar2;
-  *(float *)((longlong)*param_2 + 0x28) = fVar18;
-  *(float *)((longlong)*param_2 + 0x2c) = -(fVar41 * fVar17 + fVar2 * fVar42 + fVar18 * fVar40);
-  fVar17 = -param_1->cosHalfFovOuter;
-  fVar18 = (float)local_168._0_4_ * fVar17 + fVar19;
-  fVar2 = (float)local_168._4_4_ * fVar17 + fVar26;
-  fVar17 = fVar17 * (float)local_168._8_4_ + fVar6;
-  *(float *)((longlong)*param_2 + 0x34) = fVar2;
-  (*param_2)[3].v[0] = fVar18;
-  *(float *)((longlong)*param_2 + 0x38) = fVar17;
-  *(float *)((longlong)*param_2 + 0x3c) = -(fVar18 * fVar42 + fVar41 * fVar2 + fVar17 * fVar40);
-  fVar18 = -param_1->cosHalfFovOuter;
-  fVar19 = fVar18 * (float)local_168._12_4_ + fVar19;
-  fVar26 = fVar18 * local_158 + fVar26;
-  fVar6 = fVar18 * local_154 + fVar6;
-  *(float *)((longlong)*param_2 + 0x44) = fVar26;
-  *(float *)((longlong)*param_2 + 0x48) = fVar6;
-  (*param_2)[4].v[0] = fVar19;
-  *(float *)((longlong)*param_2 + 0x4c) = -(fVar19 * fVar42 + fVar41 * fVar26 + fVar6 * fVar40);
-  fVar42 = fVar38 * fVar29 + fVar42;
-  fVar41 = fVar35 * fVar29 + fVar41;
-  fVar40 = fVar36 * fVar29 + fVar40;
-  *(float *)((longlong)*param_2 + 0x5c) = -(fVar35 * fVar41 + fVar42 * fVar38 + fVar36 * fVar40);
-  (*param_2)[5].v[0] = fVar38;
-  *(float *)((longlong)*param_2 + 0x54) = fVar35;
-  *(float *)((longlong)*param_2 + 0x58) = fVar36;
-  if (param_3 != (Bounds *)0x0) {
-    fVar18 = param_1->cosHalfFovOuter;
-    if ((fVar18 < 0.5) || (1200.0 < param_1->radius)) {
+  auVar38 = ZEXT464(0x3f800000);
+  fVar17 = light->bulbRadius;
+  uVar10 = *(ulonglong *)&light->dir;
+  auVar36._8_8_ = 0;
+  auVar36._0_8_ = uVar10;
+  bulbLengthVec = &light->bulbLength;
+  vVar6 = bulbLengthVec->_s_1;
+  fVar1 = light->cosHalfFovOuter;
+  fVar16 = (float)*(undefined8 *)bulbLengthVec;
+  local_1d98._4_4_ = (undefined4)((ulonglong)*(undefined8 *)bulbLengthVec >> 0x20);
+  uVar7 = local_1d98._4_4_;
+  fVar18 = (float)local_1d98._4_4_ * (float)local_1d98._4_4_;
+  uStack_1d8c = auVar23._12_4_;
+  local_1d98._0_4_ = vVar6.x;
+  local_1d98._4_4_ = vVar6.y;
+  fStack_1d90 = vVar6.z;
+  auVar27 = _local_1d98;
+  fStack_1d90 = vVar6.z;
+  auVar15 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar18 + fStack_1d90 * fStack_1d90));
+  auVar23 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+  auVar23 = vblendvps_avx(auVar15,auVar38._0_16_,auVar23);
+  fVar25 = 1.0 / auVar23._0_4_;
+  fVar16 = fVar16 * fVar25 * fVar17 + fVar16;
+  fVar18 = (float)uVar7 * fVar25 * fVar17 + (float)uVar7;
+  fStack_1d90 = fStack_1d90 * fVar25 * fVar17 + fStack_1d90;
+  auVar23 = vshufps_avx(auVar36,auVar36,0x55);
+  uVar31 = 0x80000000;
+  local_1d88._8_4_ = (light->dir).v[2];
+  fVar25 = ABS(auVar23._0_4_ * fVar18 + (float)uVar10 * fVar16 + fStack_1d90 * (light->dir).v[2]);
+  fVar17 = (light->dir).v[0];
+  fVar1 = (SQRT((fVar18 * fVar18 + fVar16 * fVar16 + fStack_1d90 * fStack_1d90) - fVar25 * fVar25) *
+          fVar1) / SQRT(1.0 - fVar1 * fVar1) + fVar25;
+  fVar41 = fVar17 * fVar1 + (light->origin).v[0];
+  fVar40 = fVar1 * (light->dir).v[1] + (light->origin).v[1];
+  fVar39 = fVar1 * (light->dir).v[2] + (light->origin).v[2];
+  auVar23 = vmaxss_avx(ZEXT416((uint)(fVar1 + fVar25 + light->shadowNearPlaneBias)),auVar38._0_16_);
+  fVar33 = auVar23._0_4_;
+  auVar23 = vmaxss_avx(ZEXT416((uint)(fVar1 + light->radius)),ZEXT416((uint)(fVar33 + 1.0)));
+  fVar37 = -fVar17;
+  local_1d88._0_8_ = uVar10;
+  fVar35 = -(light->dir).v[2];
+  fVar2 = fVar37 * fVar33 + fVar41;
+  fVar34 = -(light->dir).v[1];
+  fVar28 = auVar23._0_4_;
+  (*planes)[0].v[0] = fVar17;
+  (*planes)[0].v[1] = (light->dir).v[1];
+  (*planes)[0].v[2] = (light->dir).v[2];
+  fVar3 = fVar34 * fVar33 + fVar40;
+  fVar4 = fVar35 * fVar33 + fVar39;
+  (*planes)[0].v[3] =
+       -(fVar3 * (light->dir).v[1] + fVar2 * (light->dir).v[0] + fVar4 * (light->dir).v[2]);
+  R_ComputeSpotLightCrossDirs(light,(vec3_t *)local_168);
+  fVar17 = light->cosHalfFovOuter;
+  fVar11 = SQRT(auVar38._0_4_ - fVar17 * fVar17);
+  fVar25 = (float)((uint)fVar11 ^ uVar31);
+  fVar5 = fVar35 * fVar25;
+  fVar18 = fVar37 * fVar25;
+  fVar25 = fVar34 * fVar25;
+  fVar1 = (float)local_168._0_4_ * fVar17 + fVar18;
+  (*planes)[1].v[0] = fVar1;
+  fVar16 = (float)local_168._4_4_ * fVar17 + fVar25;
+  *(float *)((longlong)*planes + 0x14) = fVar16;
+  fVar17 = fVar17 * (float)local_168._8_4_ + fVar5;
+  *(float *)((longlong)*planes + 0x18) = fVar17;
+  *(float *)((longlong)*planes + 0x1c) = -(fVar40 * fVar16 + fVar41 * fVar1 + fVar39 * fVar17);
+  fVar17 = light->cosHalfFovOuter;
+  fVar1 = fVar17 * (float)local_168._12_4_ + fVar18;
+  fVar16 = fVar17 * local_158 + fVar25;
+  fVar17 = fVar17 * local_154 + fVar5;
+  *(float *)((longlong)*planes + 0x24) = fVar16;
+  (*planes)[2].v[0] = fVar1;
+  *(float *)((longlong)*planes + 0x28) = fVar17;
+  *(float *)((longlong)*planes + 0x2c) = -(fVar40 * fVar16 + fVar1 * fVar41 + fVar17 * fVar39);
+  fVar16 = -light->cosHalfFovOuter;
+  fVar17 = (float)local_168._0_4_ * fVar16 + fVar18;
+  fVar1 = (float)local_168._4_4_ * fVar16 + fVar25;
+  fVar16 = fVar16 * (float)local_168._8_4_ + fVar5;
+  *(float *)((longlong)*planes + 0x34) = fVar1;
+  (*planes)[3].v[0] = fVar17;
+  *(float *)((longlong)*planes + 0x38) = fVar16;
+  *(float *)((longlong)*planes + 0x3c) = -(fVar17 * fVar41 + fVar40 * fVar1 + fVar16 * fVar39);
+  fVar17 = -light->cosHalfFovOuter;
+  fVar18 = fVar17 * (float)local_168._12_4_ + fVar18;
+  fVar25 = fVar17 * local_158 + fVar25;
+  fVar5 = fVar17 * local_154 + fVar5;
+  *(float *)((longlong)*planes + 0x44) = fVar25;
+  *(float *)((longlong)*planes + 0x48) = fVar5;
+  (*planes)[4].v[0] = fVar18;
+  *(float *)((longlong)*planes + 0x4c) = -(fVar18 * fVar41 + fVar40 * fVar25 + fVar5 * fVar39);
+  fVar41 = fVar37 * fVar28 + fVar41;
+  fVar40 = fVar34 * fVar28 + fVar40;
+  fVar39 = fVar35 * fVar28 + fVar39;
+  *(float *)((longlong)*planes + 0x5c) = -(fVar34 * fVar40 + fVar41 * fVar37 + fVar35 * fVar39);
+  (*planes)[5].v[0] = fVar37;
+  *(float *)((longlong)*planes + 0x54) = fVar34;
+  *(float *)((longlong)*planes + 0x58) = fVar35;
+  if (bounds != (Bounds *)0x0) {
+    fVar17 = light->cosHalfFovOuter;
+    if ((fVar17 < 0.5) || (1200.0 < light->radius)) {
       R_GenerateSpotLightModel
-                (&param_1->origin,&param_1->dir,fVar18,param_1->radius,pvVar1,param_1->bulbRadius,
+                (&light->origin,&light->dir,fVar17,light->radius,bulbLengthVec,light->bulbRadius,
                  (GfxLightModel *)local_1d78);
-      uVar11 = (ulonglong)(uint)local_1d78._0_4_;
-      *(undefined8 *)&param_3->midPoint = 0;
-      (param_3->midPoint).v[2] = 0.0;
-      (param_3->halfSize).v[0] = -3.4028235e+38;
-      (param_3->halfSize).v[1] = -3.4028235e+38;
-      (param_3->halfSize).v[2] = -3.4028235e+38;
+      uVar10 = (ulonglong)(uint)local_1d78._0_4_;
+      *(undefined8 *)&bounds->midPoint = 0;
+      (bounds->midPoint).v[2] = 0.0;
+      (bounds->halfSize).v[0] = -3.4028235e+38;
+      (bounds->halfSize).v[1] = -3.4028235e+38;
+      (bounds->halfSize).v[2] = -3.4028235e+38;
       if (local_1d78._0_4_ != 0) {
-        pfVar9 = ((GfxLightModel *)local_1d78)->verts[0].v + 2;
-        _local_1d98 = auVar28;
+        pfVar8 = ((GfxLightModel *)local_1d78)->verts[0].v + 2;
+        _local_1d98 = auVar27;
         do {
-          auVar24 = local_168;
+          auVar23 = local_168;
           local_168._12_4_ = 0;
-          auVar31._4_8_ = auVar24._4_8_;
-          auVar31._0_4_ = pfVar9[-2];
-          auVar31._12_4_ = 0;
-          auVar24 = vinsertps_avx(auVar31,ZEXT416((uint)pfVar9[-1]),0x10);
-          local_168 = vinsertps_avx(auVar24,ZEXT416((uint)*pfVar9),0x20);
-          auVar28._4_8_ = local_1d88._4_8_;
-          auVar28._0_4_ = (param_3->midPoint).v[0];
-          auVar28._12_4_ = 0;
-          auVar24 = vinsertps_avx(auVar28,ZEXT416((uint)(param_3->midPoint).v[1]),0x10);
-          local_1d88 = vinsertps_avx(auVar24,ZEXT416((uint)(param_3->midPoint).v[2]),0x20);
-          auVar24._4_8_ = local_1d98._4_8_;
-          auVar24._0_4_ = (param_3->halfSize).v[0];
-          auVar24._12_4_ = 0;
-          auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(param_3->halfSize).v[1]),0x10);
-          _local_1d98 = vinsertps_avx(auVar24,ZEXT416((uint)(param_3->halfSize).v[2]),0x20);
-          auVar24 = vsubps_avx(local_1d88,_local_1d98);
-          auVar16._0_4_ = local_1d88._0_4_ + local_1d98._0_4_;
-          auVar16._4_4_ = local_1d88._4_4_ + local_1d98._4_4_;
-          auVar16._8_4_ = local_1d88._8_4_ + local_1d98._8_4_;
-          auVar16._12_4_ = local_1d88._12_4_ + local_1d98._12_4_;
-          auVar28 = vminps_avx(auVar24,local_168);
-          auVar24 = vmaxps_avx(auVar16,local_168);
-          auVar25._0_4_ = (auVar28._0_4_ + auVar24._0_4_) * g_oneHalf.v._0_4_;
-          auVar25._4_4_ = (auVar28._4_4_ + auVar24._4_4_) * g_oneHalf.v._4_4_;
-          auVar25._8_4_ = (auVar28._8_4_ + auVar24._8_4_) * g_oneHalf.v._8_4_;
-          auVar25._12_4_ = (auVar28._12_4_ + auVar24._12_4_) * g_oneHalf.v._12_4_;
-          (param_3->midPoint).v[0] = auVar25._0_4_;
-          fVar18 = (float)vextractps_avx(auVar25,1);
-          (param_3->midPoint).v[1] = fVar18;
-          fVar18 = (float)vextractps_avx(auVar25,2);
-          (param_3->midPoint).v[2] = fVar18;
-          auVar24 = vsubps_avx(auVar25,auVar28);
-          (param_3->halfSize).v[0] = auVar24._0_4_;
-          fVar18 = (float)vextractps_avx(auVar24,1);
-          (param_3->halfSize).v[1] = fVar18;
-          fVar18 = (float)vextractps_avx(auVar24,2);
-          (param_3->halfSize).v[2] = fVar18;
-          uVar11 = uVar11 - 1;
-          pfVar9 = pfVar9 + 3;
-        } while (uVar11 != 0);
+          auVar30._4_8_ = auVar23._4_8_;
+          auVar30._0_4_ = pfVar8[-2];
+          auVar30._12_4_ = 0;
+          auVar23 = vinsertps_avx(auVar30,ZEXT416((uint)pfVar8[-1]),0x10);
+          local_168 = vinsertps_avx(auVar23,ZEXT416((uint)*pfVar8),0x20);
+          auVar27._4_8_ = local_1d88._4_8_;
+          auVar27._0_4_ = (bounds->midPoint).v[0];
+          auVar27._12_4_ = 0;
+          auVar23 = vinsertps_avx(auVar27,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+          local_1d88 = vinsertps_avx(auVar23,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
+          auVar23._4_8_ = local_1d98._4_8_;
+          auVar23._0_4_ = (bounds->halfSize).v[0];
+          auVar23._12_4_ = 0;
+          auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+          _local_1d98 = vinsertps_avx(auVar23,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
+          auVar23 = vsubps_avx(local_1d88,_local_1d98);
+          auVar15._0_4_ = local_1d88._0_4_ + local_1d98._0_4_;
+          auVar15._4_4_ = local_1d88._4_4_ + local_1d98._4_4_;
+          auVar15._8_4_ = local_1d88._8_4_ + local_1d98._8_4_;
+          auVar15._12_4_ = local_1d88._12_4_ + local_1d98._12_4_;
+          auVar27 = vminps_avx(auVar23,local_168);
+          auVar23 = vmaxps_avx(auVar15,local_168);
+          auVar24._0_4_ = (auVar27._0_4_ + auVar23._0_4_) * g_oneHalf.v._0_4_;
+          auVar24._4_4_ = (auVar27._4_4_ + auVar23._4_4_) * g_oneHalf.v._4_4_;
+          auVar24._8_4_ = (auVar27._8_4_ + auVar23._8_4_) * g_oneHalf.v._8_4_;
+          auVar24._12_4_ = (auVar27._12_4_ + auVar23._12_4_) * g_oneHalf.v._12_4_;
+          (bounds->midPoint).v[0] = auVar24._0_4_;
+          fVar17 = (float)vextractps_avx(auVar24,1);
+          (bounds->midPoint).v[1] = fVar17;
+          fVar17 = (float)vextractps_avx(auVar24,2);
+          (bounds->midPoint).v[2] = fVar17;
+          auVar23 = vsubps_avx(auVar24,auVar27);
+          (bounds->halfSize).v[0] = auVar23._0_4_;
+          fVar17 = (float)vextractps_avx(auVar23,1);
+          (bounds->halfSize).v[1] = fVar17;
+          fVar17 = (float)vextractps_avx(auVar23,2);
+          (bounds->halfSize).v[2] = fVar17;
+          uVar10 = uVar10 - 1;
+          pfVar8 = pfVar8 + 3;
+        } while (uVar10 != 0);
       }
     }
     else {
-      fVar12 = fVar12 / fVar18;
-      fVar34 = fVar12 * fVar34;
-      fVar19 = -fVar34;
-      fVar18 = fVar19 * (float)local_168._0_4_ + fVar3;
-      fVar2 = fVar19 * (float)local_168._4_4_ + fVar4;
-      local_148 = fVar19 * (float)local_168._12_4_ + fVar18;
-      local_144 = fVar19 * local_158 + fVar2;
-      fVar17 = fVar19 * (float)local_168._8_4_ + fVar5;
-      local_140 = fVar19 * local_154 + fVar17;
-      fVar3 = (float)local_168._0_4_ * fVar34 + fVar3;
-      local_13c = fVar19 * (float)local_168._12_4_ + fVar3;
-      fVar4 = (float)local_168._4_4_ * fVar34 + fVar4;
-      fVar12 = fVar12 * fVar29;
-      local_138 = fVar19 * local_158 + fVar4;
-      fVar5 = (float)local_168._8_4_ * fVar34 + fVar5;
-      local_134 = fVar5 + fVar19 * local_154;
-      local_130 = (float)local_168._12_4_ * fVar34 + fVar3;
-      local_12c = fVar4 + local_158 * fVar34;
-      fVar19 = -fVar12;
-      local_128 = fVar5 + fVar34 * local_154;
-      local_120 = fVar2 + local_158 * fVar34;
-      local_124 = fVar18 + (float)local_168._12_4_ * fVar34;
-      local_11c = fVar17 + fVar34 * local_154;
-      fVar18 = fVar19 * (float)local_168._0_4_ + fVar42;
-      fVar2 = fVar19 * (float)local_168._4_4_ + fVar41;
-      fVar17 = fVar19 * (float)local_168._8_4_ + fVar40;
-      local_118 = fVar18 + fVar19 * (float)local_168._12_4_;
-      local_114 = fVar2 + fVar19 * local_158;
-      local_110 = fVar17 + fVar19 * local_154;
-      fVar41 = fVar12 * (float)local_168._4_4_ + fVar41;
-      fVar42 = (float)local_168._0_4_ * fVar12 + fVar42;
-      fVar40 = (float)local_168._8_4_ * fVar12 + fVar40;
-      local_108 = fVar41 + fVar19 * local_158;
-      local_10c = fVar42 + fVar19 * (float)local_168._12_4_;
-      local_100 = (float)local_168._12_4_ * fVar12 + fVar42;
-      local_104 = fVar40 + fVar19 * local_154;
-      lVar10 = 4;
-      *(undefined8 *)&param_3->midPoint = 0;
-      (param_3->midPoint).v[2] = 0.0;
-      local_fc = fVar41 + local_158 * fVar12;
-      local_f4 = fVar18 + (float)local_168._12_4_ * fVar12;
-      local_f8 = fVar40 + fVar12 * local_154;
-      local_ec = fVar17 + fVar12 * local_154;
-      local_f0 = fVar2 + local_158 * fVar12;
-      (param_3->halfSize).v[0] = -3.4028235e+38;
-      (param_3->halfSize).v[1] = -3.4028235e+38;
-      (param_3->halfSize).v[2] = -3.4028235e+38;
-      pfVar9 = &local_134;
-      _local_1d98 = auVar28;
+      fVar11 = fVar11 / fVar17;
+      fVar33 = fVar11 * fVar33;
+      fVar18 = -fVar33;
+      fVar17 = fVar18 * (float)local_168._0_4_ + fVar2;
+      fVar1 = fVar18 * (float)local_168._4_4_ + fVar3;
+      local_148 = fVar18 * (float)local_168._12_4_ + fVar17;
+      local_144 = fVar18 * local_158 + fVar1;
+      fVar16 = fVar18 * (float)local_168._8_4_ + fVar4;
+      local_140 = fVar18 * local_154 + fVar16;
+      fVar2 = (float)local_168._0_4_ * fVar33 + fVar2;
+      local_13c = fVar18 * (float)local_168._12_4_ + fVar2;
+      fVar3 = (float)local_168._4_4_ * fVar33 + fVar3;
+      fVar11 = fVar11 * fVar28;
+      local_138 = fVar18 * local_158 + fVar3;
+      fVar4 = (float)local_168._8_4_ * fVar33 + fVar4;
+      local_134 = fVar4 + fVar18 * local_154;
+      local_130 = (float)local_168._12_4_ * fVar33 + fVar2;
+      local_12c = fVar3 + local_158 * fVar33;
+      fVar18 = -fVar11;
+      local_128 = fVar4 + fVar33 * local_154;
+      local_120 = fVar1 + local_158 * fVar33;
+      local_124 = fVar17 + (float)local_168._12_4_ * fVar33;
+      local_11c = fVar16 + fVar33 * local_154;
+      fVar17 = fVar18 * (float)local_168._0_4_ + fVar41;
+      fVar1 = fVar18 * (float)local_168._4_4_ + fVar40;
+      fVar16 = fVar18 * (float)local_168._8_4_ + fVar39;
+      local_118 = fVar17 + fVar18 * (float)local_168._12_4_;
+      local_114 = fVar1 + fVar18 * local_158;
+      local_110 = fVar16 + fVar18 * local_154;
+      fVar40 = fVar11 * (float)local_168._4_4_ + fVar40;
+      fVar41 = (float)local_168._0_4_ * fVar11 + fVar41;
+      fVar39 = (float)local_168._8_4_ * fVar11 + fVar39;
+      local_108 = fVar40 + fVar18 * local_158;
+      local_10c = fVar41 + fVar18 * (float)local_168._12_4_;
+      local_100 = (float)local_168._12_4_ * fVar11 + fVar41;
+      local_104 = fVar39 + fVar18 * local_154;
+      lVar9 = 4;
+      *(undefined8 *)&bounds->midPoint = 0;
+      (bounds->midPoint).v[2] = 0.0;
+      local_fc = fVar40 + local_158 * fVar11;
+      local_f4 = fVar17 + (float)local_168._12_4_ * fVar11;
+      local_f8 = fVar39 + fVar11 * local_154;
+      local_ec = fVar16 + fVar11 * local_154;
+      local_f0 = fVar1 + local_158 * fVar11;
+      (bounds->halfSize).v[0] = -3.4028235e+38;
+      (bounds->halfSize).v[1] = -3.4028235e+38;
+      (bounds->halfSize).v[2] = -3.4028235e+38;
+      pfVar8 = &local_134;
+      _local_1d98 = auVar27;
       do {
-        auVar16 = local_168;
+        auVar15 = local_168;
         local_168._12_4_ = 0;
-        auVar30._4_8_ = local_1d88._4_8_;
-        auVar30._0_4_ = pfVar9[-5];
-        auVar30._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar30,ZEXT416((uint)pfVar9[-4]),0x10);
-        auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)pfVar9[-3]),0x20);
-        auVar27._4_8_ = local_1d98._4_8_;
-        auVar27._0_4_ = (param_3->midPoint).v[0];
-        auVar27._12_4_ = 0;
-        auVar28 = vinsertps_avx(auVar27,ZEXT416((uint)(param_3->midPoint).v[1]),0x10);
-        auVar28 = vinsertps_avx(auVar28,ZEXT416((uint)(param_3->midPoint).v[2]),0x20);
-        auVar20._4_8_ = auVar16._4_8_;
-        auVar20._0_4_ = (param_3->halfSize).v[0];
-        auVar20._12_4_ = 0;
-        auVar16 = vinsertps_avx(auVar20,ZEXT416((uint)(param_3->halfSize).v[1]),0x10);
-        auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)(param_3->halfSize).v[2]),0x20);
-        auVar37 = vsubps_avx(auVar28,auVar16);
-        auVar13._0_4_ = auVar28._0_4_ + auVar16._0_4_;
-        auVar13._4_4_ = auVar28._4_4_ + auVar16._4_4_;
-        auVar13._8_4_ = auVar28._8_4_ + auVar16._8_4_;
-        auVar13._12_4_ = auVar28._12_4_ + auVar16._12_4_;
-        auVar25 = vminps_avx(auVar37,auVar24);
-        auVar37 = vmaxps_avx(auVar13,auVar24);
-        local_168._0_12_ = auVar16._0_12_;
+        auVar29._4_8_ = local_1d88._4_8_;
+        auVar29._0_4_ = pfVar8[-5];
+        auVar29._12_4_ = 0;
+        auVar23 = vinsertps_avx(auVar29,ZEXT416((uint)pfVar8[-4]),0x10);
+        auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)pfVar8[-3]),0x20);
+        auVar26._4_8_ = local_1d98._4_8_;
+        auVar26._0_4_ = (bounds->midPoint).v[0];
+        auVar26._12_4_ = 0;
+        auVar27 = vinsertps_avx(auVar26,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+        auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
+        auVar19._4_8_ = auVar15._4_8_;
+        auVar19._0_4_ = (bounds->halfSize).v[0];
+        auVar19._12_4_ = 0;
+        auVar15 = vinsertps_avx(auVar19,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+        auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
+        auVar36 = vsubps_avx(auVar27,auVar15);
+        auVar12._0_4_ = auVar27._0_4_ + auVar15._0_4_;
+        auVar12._4_4_ = auVar27._4_4_ + auVar15._4_4_;
+        auVar12._8_4_ = auVar27._8_4_ + auVar15._8_4_;
+        auVar12._12_4_ = auVar27._12_4_ + auVar15._12_4_;
+        auVar24 = vminps_avx(auVar36,auVar23);
+        auVar36 = vmaxps_avx(auVar12,auVar23);
+        local_168._0_12_ = auVar15._0_12_;
         local_168._12_4_ = 0;
-        auVar21._0_4_ = (auVar25._0_4_ + auVar37._0_4_) * g_oneHalf.v._0_4_;
-        auVar21._4_4_ = (auVar25._4_4_ + auVar37._4_4_) * g_oneHalf.v._4_4_;
-        auVar21._8_4_ = (auVar25._8_4_ + auVar37._8_4_) * g_oneHalf.v._8_4_;
-        auVar21._12_4_ = (auVar25._12_4_ + auVar37._12_4_) * g_oneHalf.v._12_4_;
-        fVar18 = pfVar9[-2];
-        (param_3->midPoint).v[0] = auVar21._0_4_;
-        fVar2 = (float)vextractps_avx(auVar21,1);
-        (param_3->midPoint).v[1] = fVar2;
-        fVar2 = (float)vextractps_avx(auVar21,2);
-        (param_3->midPoint).v[2] = fVar2;
-        auVar37 = vsubps_avx(auVar21,auVar25);
-        *(int *)&param_3->halfSize = auVar37._0_4_;
-        auVar33._4_8_ = auVar24._4_8_;
-        auVar33._0_4_ = fVar18;
-        auVar33._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar33,ZEXT416((uint)pfVar9[-1]),0x10);
-        local_1d88 = vinsertps_avx(auVar24,ZEXT416((uint)*pfVar9),0x20);
-        auVar14._4_8_ = auVar16._4_8_;
-        auVar14._0_4_ = auVar37._0_4_;
-        auVar14._12_4_ = 0;
-        auVar24 = vshufps_avx(auVar37,auVar37,0x55);
-        (param_3->halfSize).v[1] = auVar24._0_4_;
-        auVar24 = vinsertps_avx(auVar14,auVar24,0x10);
-        auVar16 = vshufps_avx(auVar37,auVar37,0xaa);
-        (param_3->halfSize).v[2] = auVar16._0_4_;
-        auVar22._4_8_ = auVar28._4_8_;
-        auVar22._0_4_ = (param_3->midPoint).v[0];
-        auVar22._12_4_ = 0;
-        auVar28 = vinsertps_avx(auVar22,ZEXT416((uint)(param_3->midPoint).v[1]),0x10);
-        _local_1d98 = vinsertps_avx(auVar28,ZEXT416((uint)(param_3->midPoint).v[2]),0x20);
-        local_168 = vinsertps_avx(auVar24,auVar16,0x20);
-        auVar24 = vsubps_avx(_local_1d98,local_168);
-        auVar28 = vminps_avx(auVar24,local_1d88);
-        auVar15._0_4_ = local_1d98._0_4_ + local_168._0_4_;
-        auVar15._4_4_ = local_1d98._4_4_ + local_168._4_4_;
-        auVar15._8_4_ = local_1d98._8_4_ + local_168._8_4_;
-        auVar15._12_4_ = local_1d98._12_4_ + local_168._12_4_;
-        auVar24 = vmaxps_avx(auVar15,local_1d88);
-        auVar23._0_4_ = (auVar28._0_4_ + auVar24._0_4_) * g_oneHalf.v._0_4_;
-        auVar23._4_4_ = (auVar28._4_4_ + auVar24._4_4_) * g_oneHalf.v._4_4_;
-        auVar23._8_4_ = (auVar28._8_4_ + auVar24._8_4_) * g_oneHalf.v._8_4_;
-        auVar23._12_4_ = (auVar28._12_4_ + auVar24._12_4_) * g_oneHalf.v._12_4_;
-        (param_3->midPoint).v[0] = auVar23._0_4_;
-        auVar24 = vsubps_avx(auVar23,auVar28);
-        fVar18 = (float)vextractps_avx(auVar23,1);
-        (param_3->midPoint).v[1] = fVar18;
-        fVar18 = (float)vextractps_avx(auVar23,2);
-        (param_3->midPoint).v[2] = fVar18;
-        (param_3->halfSize).v[0] = auVar24._0_4_;
-        fVar18 = (float)vextractps_avx(auVar24,1);
-        (param_3->halfSize).v[1] = fVar18;
-        fVar18 = (float)vextractps_avx(auVar24,2);
-        (param_3->halfSize).v[2] = fVar18;
-        lVar10 = lVar10 + -1;
-        pfVar9 = pfVar9 + 6;
-      } while (lVar10 != 0);
+        auVar20._0_4_ = (auVar24._0_4_ + auVar36._0_4_) * g_oneHalf.v._0_4_;
+        auVar20._4_4_ = (auVar24._4_4_ + auVar36._4_4_) * g_oneHalf.v._4_4_;
+        auVar20._8_4_ = (auVar24._8_4_ + auVar36._8_4_) * g_oneHalf.v._8_4_;
+        auVar20._12_4_ = (auVar24._12_4_ + auVar36._12_4_) * g_oneHalf.v._12_4_;
+        fVar17 = pfVar8[-2];
+        (bounds->midPoint).v[0] = auVar20._0_4_;
+        fVar1 = (float)vextractps_avx(auVar20,1);
+        (bounds->midPoint).v[1] = fVar1;
+        fVar1 = (float)vextractps_avx(auVar20,2);
+        (bounds->midPoint).v[2] = fVar1;
+        auVar36 = vsubps_avx(auVar20,auVar24);
+        *(int *)&bounds->halfSize = auVar36._0_4_;
+        auVar32._4_8_ = auVar23._4_8_;
+        auVar32._0_4_ = fVar17;
+        auVar32._12_4_ = 0;
+        auVar23 = vinsertps_avx(auVar32,ZEXT416((uint)pfVar8[-1]),0x10);
+        local_1d88 = vinsertps_avx(auVar23,ZEXT416((uint)*pfVar8),0x20);
+        auVar13._4_8_ = auVar15._4_8_;
+        auVar13._0_4_ = auVar36._0_4_;
+        auVar13._12_4_ = 0;
+        auVar23 = vshufps_avx(auVar36,auVar36,0x55);
+        (bounds->halfSize).v[1] = auVar23._0_4_;
+        auVar23 = vinsertps_avx(auVar13,auVar23,0x10);
+        auVar15 = vshufps_avx(auVar36,auVar36,0xaa);
+        (bounds->halfSize).v[2] = auVar15._0_4_;
+        auVar21._4_8_ = auVar27._4_8_;
+        auVar21._0_4_ = (bounds->midPoint).v[0];
+        auVar21._12_4_ = 0;
+        auVar27 = vinsertps_avx(auVar21,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+        _local_1d98 = vinsertps_avx(auVar27,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
+        local_168 = vinsertps_avx(auVar23,auVar15,0x20);
+        auVar23 = vsubps_avx(_local_1d98,local_168);
+        auVar27 = vminps_avx(auVar23,local_1d88);
+        auVar14._0_4_ = local_1d98._0_4_ + local_168._0_4_;
+        auVar14._4_4_ = local_1d98._4_4_ + local_168._4_4_;
+        auVar14._8_4_ = local_1d98._8_4_ + local_168._8_4_;
+        auVar14._12_4_ = local_1d98._12_4_ + local_168._12_4_;
+        auVar23 = vmaxps_avx(auVar14,local_1d88);
+        auVar22._0_4_ = (auVar27._0_4_ + auVar23._0_4_) * g_oneHalf.v._0_4_;
+        auVar22._4_4_ = (auVar27._4_4_ + auVar23._4_4_) * g_oneHalf.v._4_4_;
+        auVar22._8_4_ = (auVar27._8_4_ + auVar23._8_4_) * g_oneHalf.v._8_4_;
+        auVar22._12_4_ = (auVar27._12_4_ + auVar23._12_4_) * g_oneHalf.v._12_4_;
+        (bounds->midPoint).v[0] = auVar22._0_4_;
+        auVar23 = vsubps_avx(auVar22,auVar27);
+        fVar17 = (float)vextractps_avx(auVar22,1);
+        (bounds->midPoint).v[1] = fVar17;
+        fVar17 = (float)vextractps_avx(auVar22,2);
+        (bounds->midPoint).v[2] = fVar17;
+        (bounds->halfSize).v[0] = auVar23._0_4_;
+        fVar17 = (float)vextractps_avx(auVar23,1);
+        (bounds->halfSize).v[1] = fVar17;
+        fVar17 = (float)vextractps_avx(auVar23,2);
+        (bounds->halfSize).v[2] = fVar17;
+        lVar9 = lVar9 + -1;
+        pfVar8 = pfVar8 + 6;
+      } while (lVar9 != 0);
     }
   }
   return;
@@ -541,7 +540,7 @@ R_CalcSpotLightPlanesAndBoundingBox(GfxLight *param_1,vec4_t (*param_2) [6],Boun
 // 1422D9960  R_MostImportantLights  (gfx_d3d/r_light.cpp:385)
 // global rg 152ad4d18 HighGlobal partialunion (4)
 
-void __cdecl R_MostImportantLights(GfxDynamicLight **param_1,int param_2,int param_3)
+void __cdecl R_MostImportantLights(GfxDynamicLight **lights,int lightCount,int keepCount)
 
 {
   float fVar1;
@@ -566,21 +565,21 @@ void __cdecl R_MostImportantLights(GfxDynamicLight **param_1,int param_2,int par
   int local_78;
   int local_74;
   
-  if (param_2 <= param_3) {
+  if (lightCount <= keepCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(lightCount > keepCount)","%s");
   }
-  iVar16 = param_2;
-  local_74 = param_3;
-  if (param_3 < 1) {
+  iVar16 = lightCount;
+  local_74 = keepCount;
+  if (keepCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"(keepCount >= 1)","%s");
   }
 LAB_1422d9a0c:
   local_78 = iVar16;
-  pGVar4 = *param_1;
+  pGVar4 = *lights;
   iVar16 = 0;
   lVar17 = (longlong)local_78;
   lVar13 = 0;
@@ -597,7 +596,7 @@ LAB_1422d9a0c:
       iVar16 = iVar15 + 1;
       lVar13 = lVar12 + 1;
       if (lVar17 <= lVar13) break;
-      pGVar5 = param_1[lVar13];
+      pGVar5 = lights[lVar13];
       uVar3 = (pGVar5->lightCommon).type;
       if (uVar3 == (pGVar4->lightCommon).type) {
         fVar6 = rg.viewOrg.v[1] - (pGVar5->lightCommon).origin.v[1];
@@ -621,7 +620,7 @@ LAB_1422d9a0c:
       iVar14 = iVar14 + -1;
       lVar17 = lVar18 + -1;
       if (lVar18 <= lVar13) break;
-      pGVar5 = param_1[lVar17];
+      pGVar5 = lights[lVar17];
       uVar3 = (pGVar4->lightCommon).type;
       if (uVar3 == (pGVar5->lightCommon).type) {
         fVar6 = rg.viewOrg.v[1] - (pGVar4->lightCommon).origin.v[1];
@@ -641,9 +640,9 @@ LAB_1422d9a0c:
       lVar18 = lVar17;
     } while (bVar19);
     if (lVar17 <= lVar12) break;
-    pGVar5 = param_1[lVar13];
-    param_1[lVar13] = param_1[lVar17];
-    param_1[lVar17] = pGVar5;
+    pGVar5 = lights[lVar13];
+    lights[lVar13] = lights[lVar17];
+    lights[lVar17] = pGVar5;
   } while( true );
   if (iVar16 != iVar14 + 1) {
                     /* WARNING: Subroutine does not return */
@@ -651,9 +650,9 @@ LAB_1422d9a0c:
                        ASSERT_TYPE_SANITY,"( bot == top + 1 )","%s");
   }
   if (iVar16 == local_78) {
-    pGVar4 = *param_1;
-    *param_1 = param_1[iVar14];
-    param_1[iVar14] = pGVar4;
+    pGVar4 = *lights;
+    *lights = lights[iVar14];
+    lights[iVar14] = pGVar4;
     iVar16 = iVar15;
   }
   if (iVar16 == local_74) {
@@ -666,7 +665,7 @@ LAB_1422d9a0c:
   }
   if (iVar16 < local_74) {
     local_74 = local_74 - iVar16;
-    param_1 = param_1 + iVar16;
+    lights = lights + iVar16;
     iVar16 = local_78 - iVar16;
   }
   goto LAB_1422d9a0c;
@@ -707,15 +706,15 @@ LAB_1422d9a0c:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-uint __cdecl R_ChooseVisibleDynamicSpotLights(GfxBackEndData *param_1,GfxViewInfo *param_2)
+uint __cdecl R_ChooseVisibleDynamicSpotLights(GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
-  GfxDynamicLight *pGVar1;
-  int iVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  GfxDynamicLight *light;
+  int iVar1;
+  uint uVar2;
+  ulonglong uVar3;
+  uint uVar4;
+  ulonglong uVar5;
   undefined1 auStackY_288 [32];
   GfxDynamicLight *local_248 [64];
   ulonglong local_48;
@@ -727,27 +726,27 @@ uint __cdecl R_ChooseVisibleDynamicSpotLights(GfxBackEndData *param_1,GfxViewInf
                        ASSERT_TYPE_SANITY,"( ( scene.dynamicSpotLightCount <= ( 32 * 2 ) ) )",
                        "( scene.dynamicSpotLightCount ) = %i");
   }
-  R_CullDynamicSpotLightInCameraView(param_2->viewInfoIndex);
-  iVar2 = scene.dynamicSpotLightLimit;
-  uVar6 = 0;
+  R_CullDynamicSpotLightInCameraView(viewInfo->viewInfoIndex);
+  iVar1 = scene.dynamicSpotLightLimit;
+  uVar5 = 0;
   scene.visDynamicSpotLightCount = 0;
-  uVar4 = uVar6;
+  uVar3 = uVar5;
   if (0 < scene.dynamicSpotLightCount) {
     do {
-      uVar3 = (uint)uVar4;
-      if (0x3f < uVar3) {
+      uVar2 = (uint)uVar3;
+      if (0x3f < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                            ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                            "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
       }
-      if ((scene.isDynamicSpotLightCulled[(longlong)(int)uVar3 >> 5] >> (uVar3 & 0x1f) & 1) == 0) {
+      if ((scene.isDynamicSpotLightCulled[(longlong)(int)uVar2 >> 5] >> (uVar2 & 0x1f) & 1) == 0) {
         local_248[scene.visDynamicSpotLightCount] =
-             (GfxDynamicLight *)((longlong)(int)uVar3 * 0x130 + 0x153ee4490);
+             (GfxDynamicLight *)((longlong)(int)uVar2 * 0x130 + 0x153ee4490);
         scene.visDynamicSpotLightCount = scene.visDynamicSpotLightCount + 1;
       }
-      uVar4 = (ulonglong)(uVar3 + 1);
-    } while ((int)(uVar3 + 1) < scene.dynamicSpotLightCount);
+      uVar3 = (ulonglong)(uVar2 + 1);
+    } while ((int)(uVar2 + 1) < scene.dynamicSpotLightCount);
   }
   if (0x20 < (uint)scene.dynamicSpotLightLimit) {
                     /* WARNING: Subroutine does not return */
@@ -758,27 +757,27 @@ uint __cdecl R_ChooseVisibleDynamicSpotLights(GfxBackEndData *param_1,GfxViewInf
     if (scene.dynamicSpotLightLimit != 0) {
       R_MostImportantLights(local_248,scene.visDynamicSpotLightCount,scene.dynamicSpotLightLimit);
     }
-    scene.visDynamicSpotLightCount = iVar2;
+    scene.visDynamicSpotLightCount = iVar1;
   }
   if (scene.visDynamicSpotLightCount != 0) {
     do {
-      pGVar1 = local_248[uVar6];
-      if ((pGVar1->lightCommon).type != '\x02') {
+      light = local_248[uVar5];
+      if ((light->lightCommon).type != '\x02') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x1f2,
                            ASSERT_TYPE_ASSERT,"(light->type == 2)","%s");
       }
-      uVar3 = R_AddDynamicSceneLight(param_1,param_2,&pGVar1->lightCommon);
-      if (uVar3 < (rgp.world)->primaryLightCount) {
+      uVar2 = R_AddDynamicSceneLight(data,viewInfo,&light->lightCommon);
+      if (uVar2 < (rgp.world)->primaryLightCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2e2,
                            ASSERT_TYPE_ASSERT,"(sceneLightIndex >= rgp.world->primaryLightCount)",
                            "%s");
       }
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-      scene.sceneDynamicLight[(int)(uVar3 - (rgp.world)->primaryLightCount)] = pGVar1;
-    } while (uVar5 < scene.visDynamicSpotLightCount);
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+      scene.sceneDynamicLight[(int)(uVar2 - (rgp.world)->primaryLightCount)] = light;
+    } while (uVar4 < scene.visDynamicSpotLightCount);
   }
   scene.addedDynamicLightCount = scene.addedDynamicLightCount + scene.visDynamicSpotLightCount;
   return scene.visDynamicSpotLightCount;
@@ -819,88 +818,88 @@ uint __cdecl R_ChooseVisibleDynamicSpotLights(GfxBackEndData *param_1,GfxViewInf
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-uint __cdecl R_ChooseVisibleDynamicOmniLights(GfxBackEndData *param_1,GfxViewInfo *param_2)
+uint __cdecl R_ChooseVisibleDynamicOmniLights(GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   float fVar1;
-  GfxDynamicLight *pGVar2;
-  float *pfVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  GfxDynamicLight *light;
+  float *pfVar2;
+  uint uVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong uVar6;
   undefined1 auStackY_288 [32];
   GfxDynamicLight *local_238 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  uVar4 = 1;
+  uVar3 = 1;
   if (0x40 < scene.dynamicOmniLightCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x205,
                        ASSERT_TYPE_SANITY,"( ( scene.dynamicOmniLightCount <= ( 32 * 2 ) ) )",
                        "( scene.dynamicOmniLightCount ) = %i");
   }
-  R_CullDynamicPointLightsInCameraView(param_2->viewInfoIndex);
-  uVar7 = 0;
+  R_CullDynamicPointLightsInCameraView(viewInfo->viewInfoIndex);
+  uVar6 = 0;
   scene.visDynamicOmniLightCount = 0;
   if (0 < scene.dynamicOmniLightCount) {
-    pfVar3 = scene.dynamicOmniLight[0].bounds.midPoint.v + 2;
-    uVar5 = uVar7;
+    pfVar2 = scene.dynamicOmniLight[0].bounds.midPoint.v + 2;
+    uVar4 = uVar6;
     do {
-      uVar6 = (uint)uVar5;
-      if (0x3f < uVar6) {
+      uVar5 = (uint)uVar4;
+      if (0x3f < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                            ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                            "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
       }
-      if ((scene.isDynamicOmniLightCulled[(longlong)(int)uVar6 >> 5] & uVar4) == 0) {
-        local_238[scene.visDynamicOmniLightCount] = (GfxDynamicLight *)(pfVar3 + -0x40);
+      if ((scene.isDynamicOmniLightCulled[(longlong)(int)uVar5 >> 5] & uVar3) == 0) {
+        local_238[scene.visDynamicOmniLightCount] = (GfxDynamicLight *)(pfVar2 + -0x40);
         scene.visDynamicOmniLightCount = scene.visDynamicOmniLightCount + 1;
-        pfVar3[-2] = pfVar3[-0x32];
-        pfVar3[-1] = pfVar3[-0x31];
-        *pfVar3 = pfVar3[-0x30];
-        fVar1 = pfVar3[-0x2f];
-        pfVar3[1] = fVar1;
-        pfVar3[2] = fVar1;
-        pfVar3[3] = fVar1;
-        pfVar3[4] = pfVar3[-0x32];
-        pfVar3[5] = pfVar3[-0x31];
-        pfVar3[6] = pfVar3[-0x30];
-        fVar1 = pfVar3[-0x2f];
-        pfVar3[7] = fVar1;
-        pfVar3[8] = fVar1 * fVar1;
+        pfVar2[-2] = pfVar2[-0x32];
+        pfVar2[-1] = pfVar2[-0x31];
+        *pfVar2 = pfVar2[-0x30];
+        fVar1 = pfVar2[-0x2f];
+        pfVar2[1] = fVar1;
+        pfVar2[2] = fVar1;
+        pfVar2[3] = fVar1;
+        pfVar2[4] = pfVar2[-0x32];
+        pfVar2[5] = pfVar2[-0x31];
+        pfVar2[6] = pfVar2[-0x30];
+        fVar1 = pfVar2[-0x2f];
+        pfVar2[7] = fVar1;
+        pfVar2[8] = fVar1 * fVar1;
       }
-      uVar5 = (ulonglong)(uVar6 + 1);
-      uVar4 = uVar4 << 1 | (uint)((int)uVar4 < 0);
-      pfVar3 = pfVar3 + 0x4c;
-    } while ((int)(uVar6 + 1) < scene.dynamicOmniLightCount);
+      uVar4 = (ulonglong)(uVar5 + 1);
+      uVar3 = uVar3 << 1 | (uint)((int)uVar3 < 0);
+      pfVar2 = pfVar2 + 0x4c;
+    } while ((int)(uVar5 + 1) < scene.dynamicOmniLightCount);
   }
-  uVar4 = 0x20 - scene.visDynamicSpotLightCount;
+  uVar3 = 0x20 - scene.visDynamicSpotLightCount;
   if (scene.dynamicOmniLightLimit < (int)(0x20 - scene.visDynamicSpotLightCount)) {
-    uVar4 = scene.dynamicOmniLightLimit;
+    uVar3 = scene.dynamicOmniLightLimit;
   }
-  if (uVar4 < 0x21) {
-    uVar6 = scene.visDynamicOmniLightCount;
-    if ((uVar4 < scene.visDynamicOmniLightCount) && (uVar6 = uVar4, uVar4 != 0)) {
-      R_MostImportantLights(local_238,scene.visDynamicOmniLightCount,uVar4);
+  if (uVar3 < 0x21) {
+    uVar5 = scene.visDynamicOmniLightCount;
+    if ((uVar3 < scene.visDynamicOmniLightCount) && (uVar5 = uVar3, uVar3 != 0)) {
+      R_MostImportantLights(local_238,scene.visDynamicOmniLightCount,uVar3);
     }
-    scene.visDynamicOmniLightCount = uVar6;
+    scene.visDynamicOmniLightCount = uVar5;
     if (scene.visDynamicOmniLightCount != 0) {
       do {
-        pGVar2 = local_238[uVar7];
-        uVar4 = R_AddDynamicSceneLight(param_1,param_2,&pGVar2->lightCommon);
-        if (uVar4 < (rgp.world)->primaryLightCount) {
+        light = local_238[uVar6];
+        uVar3 = R_AddDynamicSceneLight(data,viewInfo,&light->lightCommon);
+        if (uVar3 < (rgp.world)->primaryLightCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2e2,
                              ASSERT_TYPE_ASSERT,"(sceneLightIndex >= rgp.world->primaryLightCount)",
                              "%s");
         }
-        uVar6 = (int)uVar7 + 1;
-        uVar7 = (ulonglong)uVar6;
-        scene.sceneDynamicLight[(int)(uVar4 - (rgp.world)->primaryLightCount)] = pGVar2;
-      } while (uVar6 < scene.visDynamicOmniLightCount);
+        uVar5 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar5;
+        scene.sceneDynamicLight[(int)(uVar3 - (rgp.world)->primaryLightCount)] = light;
+      } while (uVar5 < scene.visDynamicOmniLightCount);
     }
     scene.addedDynamicLightCount = scene.addedDynamicLightCount + scene.visDynamicOmniLightCount;
     return scene.visDynamicOmniLightCount;
@@ -913,20 +912,19 @@ uint __cdecl R_ChooseVisibleDynamicOmniLights(GfxBackEndData *param_1,GfxViewInf
 
 // 1422D7990  R_BoxInPlanes  (gfx_d3d/r_light.cpp:575)
 
-int __cdecl R_BoxInPlanes(vec4_t (*param_1) [6],Bounds *param_2)
+int __cdecl R_BoxInPlanes(vec4_t (*planes) [6],Bounds *bounds)
 
 {
   uint uVar1;
   float *pfVar2;
   
   uVar1 = 0;
-  pfVar2 = (*param_1)[0].v + 3;
+  pfVar2 = (*planes)[0].v + 3;
   do {
-    if (0.0 <= ((param_2->midPoint).v[0] * pfVar2[-3] - ABS(pfVar2[-3]) * (param_2->halfSize).v[0])
-               + *pfVar2 +
-               ((param_2->midPoint).v[1] * pfVar2[-2] - ABS(pfVar2[-2]) * (param_2->halfSize).v[1])
-               + ((param_2->midPoint).v[2] * pfVar2[-1] - ABS(pfVar2[-1]) * (param_2->halfSize).v[2]
-                 )) {
+    if (0.0 <= ((bounds->midPoint).v[0] * pfVar2[-3] - ABS(pfVar2[-3]) * (bounds->halfSize).v[0]) +
+               *pfVar2 + ((bounds->midPoint).v[1] * pfVar2[-2] -
+                         ABS(pfVar2[-2]) * (bounds->halfSize).v[1]) +
+               ((bounds->midPoint).v[2] * pfVar2[-1] - ABS(pfVar2[-1]) * (bounds->halfSize).v[2])) {
       return 0;
     }
     uVar1 = uVar1 + 1;
@@ -938,17 +936,17 @@ int __cdecl R_BoxInPlanes(vec4_t (*param_1) [6],Bounds *param_2)
 
 // 1422D9E80  R_SphereInPlanes  (gfx_d3d/r_light.cpp:596)
 
-int __cdecl R_SphereInPlanes(vec4_t (*param_1) [6],vec3_t *param_2,float param_3)
+int __cdecl R_SphereInPlanes(vec4_t (*planes) [6],vec3_t *center,float radius)
 
 {
   uint uVar1;
   float *pfVar2;
   
   uVar1 = 0;
-  pfVar2 = (*param_1)[0].v + 2;
+  pfVar2 = (*planes)[0].v + 2;
   do {
-    if (0.0 < (param_2->v[1] * pfVar2[-1] + param_2->v[0] * pfVar2[-2] + param_2->v[2] * *pfVar2 +
-              pfVar2[1]) - param_3) {
+    if (0.0 < (center->v[1] * pfVar2[-1] + center->v[0] * pfVar2[-2] + center->v[2] * *pfVar2 +
+              pfVar2[1]) - radius) {
       return 0;
     }
     uVar1 = uVar1 + 1;
@@ -980,7 +978,7 @@ int __cdecl R_SphereInPlanes(vec4_t (*param_1) [6],vec3_t *param_2,float param_3
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_AllowBspSpotLightShadows(int param_1,void *param_2)
+int __cdecl R_AllowBspSpotLightShadows(int surfIndex,void *bspLightCallbackAsVoid)
 
 {
   int iVar1;
@@ -988,83 +986,83 @@ int __cdecl R_AllowBspSpotLightShadows(int param_1,void *param_2)
   if ((r_spotLightShadows->current).enabled == false) {
     return 0;
   }
-  iVar1 = R_BoxInPlanes((vec4_t (*) [6])((longlong)param_2 + 8),
-                        &((rgp.world)->surfaces).surfaceBounds[param_1].bounds);
+  iVar1 = R_BoxInPlanes((vec4_t (*) [6])((longlong)bspLightCallbackAsVoid + 8),
+                        &((rgp.world)->surfaces).surfaceBounds[surfIndex].bounds);
   return iVar1;
 }
 
 
 // 1422D8E00  R_ComputeSpotLightCrossDirs  (gfx_d3d/r_light.cpp:632)
 
-void __cdecl R_ComputeSpotLightCrossDirs(GfxLight *param_1,vec3_t *param_2)
+void __cdecl R_ComputeSpotLightCrossDirs(GfxLight *light,vec3_t *crossDirs)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  longlong lVar4;
+  vec3_t *v0;
+  float fVar1;
+  undefined1 auVar2 [16];
+  longlong lVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
+  longlong lVar6;
   longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  float fVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [64];
   
-  pvVar1 = &param_1->dir;
-  lVar9 = 0;
-  uVar6 = 1;
-  lVar7 = 0;
-  lVar8 = 1;
+  v0 = &light->dir;
+  lVar8 = 0;
+  uVar5 = 1;
+  lVar6 = 0;
+  lVar7 = 1;
   while( true ) {
-    if (2 < (uint)lVar9) {
+    if (2 < (uint)lVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (2 < uVar6) break;
-    uVar5 = uVar6;
-    lVar4 = lVar8;
-    if (ABS(pvVar1->v[lVar7]) <= ABS(pvVar1->v[lVar8])) {
-      uVar5 = (uint)lVar9;
-      lVar4 = lVar7;
+    if (2 < uVar5) break;
+    uVar4 = uVar5;
+    lVar3 = lVar7;
+    if (ABS(v0->v[lVar6]) <= ABS(v0->v[lVar7])) {
+      uVar4 = (uint)lVar8;
+      lVar3 = lVar6;
     }
-    lVar7 = lVar4;
-    uVar6 = uVar6 + 1;
-    lVar8 = lVar8 + 1;
-    lVar9 = (longlong)(int)uVar5;
-    if (2 < (int)uVar6) {
-      *(undefined8 *)param_2 = 0;
-      param_2->v[2] = 0.0;
-      if (uVar5 < 3) {
-        param_2->v[lVar9] = 1.0;
-        Vec3Cross(pvVar1,param_2,param_2 + 1);
-        fVar2 = param_2[1].v[0];
-        auVar12 = ZEXT464(0x3f800000);
-        auVar11 = ZEXT416((uint)SQRT(fVar2 * fVar2 +
-                                     *(float *)((longlong)param_2 + 0x10) *
-                                     *(float *)((longlong)param_2 + 0x10) +
-                                     *(float *)((longlong)param_2 + 0x14) *
-                                     *(float *)((longlong)param_2 + 0x14)));
-        auVar3 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-        auVar3 = vblendvps_avx(auVar11,auVar12._0_16_,auVar3);
-        fVar10 = 1.0 / auVar3._0_4_;
-        param_2[1].v[0] = fVar2 * fVar10;
-        *(float *)((longlong)param_2 + 0x10) = fVar10 * *(float *)((longlong)param_2 + 0x10);
-        *(float *)((longlong)param_2 + 0x14) = fVar10 * *(float *)((longlong)param_2 + 0x14);
-        Vec3Cross(param_2 + 1,pvVar1,param_2);
-        fVar2 = param_2->v[0];
-        auVar11 = ZEXT416((uint)SQRT(fVar2 * fVar2 + param_2->v[1] * param_2->v[1] +
-                                     param_2->v[2] * param_2->v[2]));
-        auVar3 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-        auVar3 = vblendvps_avx(auVar11,auVar12._0_16_,auVar3);
-        fVar10 = auVar12._0_4_ / auVar3._0_4_;
-        param_2->v[0] = fVar2 * fVar10;
-        param_2->v[1] = fVar10 * param_2->v[1];
-        param_2->v[2] = fVar10 * param_2->v[2];
+    lVar6 = lVar3;
+    uVar5 = uVar5 + 1;
+    lVar7 = lVar7 + 1;
+    lVar8 = (longlong)(int)uVar4;
+    if (2 < (int)uVar5) {
+      *(undefined8 *)crossDirs = 0;
+      crossDirs->v[2] = 0.0;
+      if (uVar4 < 3) {
+        crossDirs->v[lVar8] = 1.0;
+        Vec3Cross(v0,crossDirs,crossDirs + 1);
+        fVar1 = crossDirs[1].v[0];
+        auVar11 = ZEXT464(0x3f800000);
+        auVar10 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
+                                     *(float *)((longlong)crossDirs + 0x10) *
+                                     *(float *)((longlong)crossDirs + 0x10) +
+                                     *(float *)((longlong)crossDirs + 0x14) *
+                                     *(float *)((longlong)crossDirs + 0x14)));
+        auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar10,auVar11._0_16_,auVar2);
+        fVar9 = 1.0 / auVar2._0_4_;
+        crossDirs[1].v[0] = fVar1 * fVar9;
+        *(float *)((longlong)crossDirs + 0x10) = fVar9 * *(float *)((longlong)crossDirs + 0x10);
+        *(float *)((longlong)crossDirs + 0x14) = fVar9 * *(float *)((longlong)crossDirs + 0x14);
+        Vec3Cross(crossDirs + 1,v0,crossDirs);
+        fVar1 = crossDirs->v[0];
+        auVar10 = ZEXT416((uint)SQRT(fVar1 * fVar1 + crossDirs->v[1] * crossDirs->v[1] +
+                                     crossDirs->v[2] * crossDirs->v[2]));
+        auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar10,auVar11._0_16_,auVar2);
+        fVar9 = auVar11._0_4_ / auVar2._0_4_;
+        crossDirs->v[0] = fVar1 * fVar9;
+        crossDirs->v[1] = fVar9 * crossDirs->v[1];
+        crossDirs->v[2] = fVar9 * crossDirs->v[2];
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1098,8 +1096,8 @@ void __cdecl R_ComputeSpotLightCrossDirs(GfxLight *param_1,vec3_t *param_2)
 
 void __cdecl
 R_GetBspSpotLightSurfs
-          (GfxLight *param_1,vec4_t *param_2,R_CollInfo *param_3,uint param_4,GfxDrawList *param_5,
-          GfxDrawListType param_6)
+          (GfxLight *light,vec4_t *planes,R_CollInfo *collInfo,uint dynLightIndex,
+          GfxDrawList *drawListShadow,GfxDrawListType drawlistyType)
 
 {
   bool bVar1;
@@ -1126,34 +1124,34 @@ R_GetBspSpotLightSurfs
   
   uStack_20 = 0x1422d90f2;
   local_28 = __security_cookie ^ (ulonglong)auStackY_4108;
-  if (param_5 == (GfxDrawList *)0x0) {
+  if (drawListShadow == (GfxDrawList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"(drawListShadow)","%s");
   }
-  local_4090 = *(undefined8 *)param_2;
-  uStack_4088 = *(undefined8 *)(param_2->v + 2);
-  uStack_4080 = *(undefined8 *)(param_2 + 1);
-  uStack_4078 = *(undefined8 *)((longlong)param_2 + 0x18);
-  local_4070 = *(undefined8 *)(param_2 + 2);
-  uStack_4068 = *(undefined8 *)((longlong)param_2 + 0x28);
-  uStack_4060 = *(undefined8 *)(param_2 + 3);
-  uStack_4058 = *(undefined8 *)((longlong)param_2 + 0x38);
+  local_4090 = *(undefined8 *)planes;
+  uStack_4088 = *(undefined8 *)(planes->v + 2);
+  uStack_4080 = *(undefined8 *)(planes + 1);
+  uStack_4078 = *(undefined8 *)((longlong)planes + 0x18);
+  local_4070 = *(undefined8 *)(planes + 2);
+  uStack_4068 = *(undefined8 *)((longlong)planes + 0x28);
+  uStack_4060 = *(undefined8 *)(planes + 3);
+  uStack_4058 = *(undefined8 *)((longlong)planes + 0x38);
   local_40c0 = local_4028;
   local_4098 = 0;
-  local_4050 = *(undefined8 *)(param_2 + 4);
-  uStack_4048 = *(undefined8 *)((longlong)param_2 + 0x48);
-  uStack_4040 = *(undefined8 *)(param_2 + 5);
-  uStack_4038 = *(undefined8 *)((longlong)param_2 + 0x58);
-  bVar1 = R_SphereSurfaces(param_3,allowSurf,&local_4098,&local_40c0,0x800,local_40c8,1);
+  local_4050 = *(undefined8 *)(planes + 4);
+  uStack_4048 = *(undefined8 *)((longlong)planes + 0x48);
+  uStack_4040 = *(undefined8 *)(planes + 5);
+  uStack_4038 = *(undefined8 *)((longlong)planes + 0x58);
+  bVar1 = R_SphereSurfaces(collInfo,allowSurf,&local_4098,&local_40c0,0x800,local_40c8,1);
   if (bVar1) {
     R_WarnOncePerFrame(R_WARN_BSPSURF_SPOT_LIGHT_LIMIT);
   }
   if (local_40c8[0] != 0) {
-    local_40b8.drawlistType = param_6;
+    local_40b8.drawlistType = drawlistyType;
     local_40b8.missingTransient = 0;
     local_40b8.dataLimit = 0;
-    local_40b8.bspSurfList = &param_5->bspSurfList;
+    local_40b8.bspSurfList = &drawListShadow->bspSurfList;
     R_GetSortedBspSurfListIndirect(local_40c0,local_40c8[0],&local_40b8);
   }
   return;
@@ -1180,23 +1178,23 @@ R_GetBspSpotLightSurfs
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_AllowStaticModelSpotLight(int param_1,void *param_2)
+int __cdecl R_AllowStaticModelSpotLight(int smodelIndex,void *context)
 
 {
   int iVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (context == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2b9,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if ((*(char *)((longlong)param_2 + 8) == '\0') &&
-     ((*(uint *)(*(longlong *)param_2 + ((longlong)param_1 >> 5) * 4) &
-      0x80000000U >> ((byte)param_1 & 0x1f)) == 0)) {
+  if ((*(char *)((longlong)context + 8) == '\0') &&
+     ((*(uint *)(*(longlong *)context + ((longlong)smodelIndex >> 5) * 4) &
+      0x80000000U >> ((byte)smodelIndex & 0x1f)) == 0)) {
     return 0;
   }
-  iVar1 = R_BoxInPlanes((vec4_t (*) [6])((longlong)param_2 + 0xc),
-                        ((rgp.world)->smodels).collectionBounds + param_1);
+  iVar1 = R_BoxInPlanes((vec4_t (*) [6])((longlong)context + 0xc),
+                        ((rgp.world)->smodels).collectionBounds + smodelIndex);
   return iVar1;
 }
 
@@ -1260,15 +1258,15 @@ bool __cdecl R_UseBakedLighting(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_SceneLightIndexToDynLightIndex(uint param_1)
+uint __cdecl R_SceneLightIndexToDynLightIndex(uint sceneLightIndex)
 
 {
-  if (param_1 < (rgp.world)->primaryLightCount) {
+  if (sceneLightIndex < (rgp.world)->primaryLightCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2e2,
                        ASSERT_TYPE_ASSERT,"(sceneLightIndex >= rgp.world->primaryLightCount)","%s");
   }
-  return param_1 - (rgp.world)->primaryLightCount;
+  return sceneLightIndex - (rgp.world)->primaryLightCount;
 }
 
 
@@ -1315,17 +1313,17 @@ uint __cdecl R_SceneLightIndexToDynLightIndex(uint param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_GetStaticGeoDynamicLightSurfs(GfxViewInfo *param_1,uint param_2)
+void __cdecl R_GetStaticGeoDynamicLightSurfs(GfxViewInfo *viewInfo,uint spotShadowUpdateIndex)
 
 {
-  vec4_t *pvVar1;
+  vec4_t *planes;
+  float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  uint uVar5;
-  GfxDynamicLight *pGVar6;
-  GfxLight *pGVar7;
-  uint uVar8;
+  uint sceneLightIndex;
+  GfxDynamicLight *pGVar4;
+  GfxLight *pGVar5;
+  uint uVar6;
   undefined1 auStackY_4958 [32];
   uint *local_4928;
   undefined1 local_4920;
@@ -1350,7 +1348,7 @@ void __cdecl R_GetStaticGeoDynamicLightSurfs(GfxViewInfo *param_1,uint param_2)
   local_38 = __security_cookie ^ (ulonglong)auStackY_4958;
   local_48b8.nodeCount = 0;
   local_48b8.planeCount = 0;
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2ec,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
@@ -1371,73 +1369,74 @@ void __cdecl R_GetStaticGeoDynamicLightSurfs(GfxViewInfo *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,
                        "(frontEndDataOut->sceneLightCount > rgp.world->primaryLightCount)","%s");
   }
-  uVar5 = frontEndDataOut->spotShadowUpdates[param_2].sceneLightIndex;
-  if (uVar5 < (rgp.world)->primaryLightCount) {
+  sceneLightIndex = frontEndDataOut->spotShadowUpdates[spotShadowUpdateIndex].sceneLightIndex;
+  if (sceneLightIndex < (rgp.world)->primaryLightCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,"(!R_IsPrimaryLight( sceneLightIndex ))","%s");
   }
-  pGVar7 = frontEndDataOut->sceneLights;
-  if (1 < (byte)(pGVar7[uVar5].type - 2)) {
+  pGVar5 = frontEndDataOut->sceneLights;
+  if (1 < (byte)(pGVar5[sceneLightIndex].type - 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,"(light->type == 3 || light->type == 2)","%s");
   }
-  if (uVar5 < (rgp.world)->primaryLightCount) {
+  if (sceneLightIndex < (rgp.world)->primaryLightCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light.cpp",0x2e2,
                        ASSERT_TYPE_ASSERT,"(sceneLightIndex >= rgp.world->primaryLightCount)","%s");
   }
-  uVar8 = uVar5 - (rgp.world)->primaryLightCount;
-  pGVar6 = scene.sceneDynamicLight[uVar8];
-  fVar2 = (pGVar6->bounds).halfSize.v[0];
-  fVar3 = (pGVar6->bounds).halfSize.v[1];
-  fVar4 = (pGVar6->bounds).halfSize.v[2];
-  pvVar1 = pGVar6->planes;
-  local_48b8.sphere.origin.v[0] = (pGVar6->bounds).midPoint.v[0];
-  local_48b8.sphere.radiusSq = fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4;
-  local_48b8.sphere.origin.v[1] = (pGVar6->bounds).midPoint.v[1];
-  local_48b8.sphere.origin.v[2] = (pGVar6->bounds).midPoint.v[2];
+  uVar6 = sceneLightIndex - (rgp.world)->primaryLightCount;
+  pGVar4 = scene.sceneDynamicLight[uVar6];
+  fVar1 = (pGVar4->bounds).halfSize.v[0];
+  fVar2 = (pGVar4->bounds).halfSize.v[1];
+  fVar3 = (pGVar4->bounds).halfSize.v[2];
+  planes = pGVar4->planes;
+  local_48b8.sphere.origin.v[0] = (pGVar4->bounds).midPoint.v[0];
+  local_48b8.sphere.radiusSq = fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3;
+  local_48b8.sphere.origin.v[1] = (pGVar4->bounds).midPoint.v[1];
+  local_48b8.sphere.origin.v[2] = (pGVar4->bounds).midPoint.v[2];
   local_48b8.sphere.radius = SQRT(local_48b8.sphere.radiusSq);
-  local_48b8.planes[0]._0_8_ = *(undefined8 *)pvVar1;
-  local_48b8.planes[0]._8_8_ = *(undefined8 *)((longlong)pGVar6->planes + 8);
-  local_48b8.planes[1]._0_8_ = *(undefined8 *)(pGVar6->planes + 1);
-  local_48b8.planes[1]._8_8_ = *(undefined8 *)((longlong)pGVar6->planes + 0x18);
-  local_48b8.planes[2]._0_8_ = *(undefined8 *)(pGVar6->planes + 2);
-  local_48b8.planes[2]._8_8_ = *(undefined8 *)((longlong)pGVar6->planes + 0x28);
-  local_48b8.planes[3]._0_8_ = *(undefined8 *)(pGVar6->planes + 3);
-  local_48b8.planes[3]._8_8_ = *(undefined8 *)((longlong)pGVar6->planes + 0x38);
-  local_48b8.planes[4]._0_8_ = *(undefined8 *)(pGVar6->planes + 4);
-  local_48b8.planes[4]._8_8_ = *(undefined8 *)((longlong)pGVar6->planes + 0x48);
-  local_48b8.planes[5]._0_8_ = *(undefined8 *)(pGVar6->planes + 5);
-  local_48b8.planes[5]._8_8_ = *(undefined8 *)((longlong)pGVar6->planes + 0x58);
+  local_48b8.planes[0]._0_8_ = *(undefined8 *)planes;
+  local_48b8.planes[0]._8_8_ = *(undefined8 *)((longlong)pGVar4->planes + 8);
+  local_48b8.planes[1]._0_8_ = *(undefined8 *)(pGVar4->planes + 1);
+  local_48b8.planes[1]._8_8_ = *(undefined8 *)((longlong)pGVar4->planes + 0x18);
+  local_48b8.planes[2]._0_8_ = *(undefined8 *)(pGVar4->planes + 2);
+  local_48b8.planes[2]._8_8_ = *(undefined8 *)((longlong)pGVar4->planes + 0x28);
+  local_48b8.planes[3]._0_8_ = *(undefined8 *)(pGVar4->planes + 3);
+  local_48b8.planes[3]._8_8_ = *(undefined8 *)((longlong)pGVar4->planes + 0x38);
+  local_48b8.planes[4]._0_8_ = *(undefined8 *)(pGVar4->planes + 4);
+  local_48b8.planes[4]._8_8_ = *(undefined8 *)((longlong)pGVar4->planes + 0x48);
+  local_48b8.planes[5]._0_8_ = *(undefined8 *)(pGVar4->planes + 5);
+  local_48b8.planes[5]._8_8_ = *(undefined8 *)((longlong)pGVar4->planes + 0x58);
   local_48b8.planeCount = 6;
   R_SetupSphereStaticGeo(&local_48b8,&frontEndDataOut->transientDrawContext);
   R_GetBspSpotLightSurfs
-            (pGVar7 + uVar5,pvVar1,&local_48b8,uVar8,
-             param_1->drawList + (int)(param_2 + DRAWLIST_SPOTSHADOW_0_STATIC),
-             param_2 + DRAWLIST_SPOTSHADOW_0_STATIC);
+            (pGVar5 + sceneLightIndex,planes,&local_48b8,uVar6,
+             viewInfo->drawList + (int)(spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_STATIC),
+             spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_STATIC);
   local_4928 = ((rgp.world)->dpvs).smodelVisData[0];
   local_4920 = (sm_dynlightAllSModels->current).enabled;
-  local_491c = *(undefined8 *)pvVar1;
-  uStack_4914 = *(undefined8 *)((longlong)pGVar6->planes + 8);
-  uStack_490c = *(undefined8 *)(pGVar6->planes + 1);
-  uStack_4904 = *(undefined8 *)((longlong)pGVar6->planes + 0x18);
-  local_48fc = *(undefined8 *)(pGVar6->planes + 2);
-  uStack_48f4 = *(undefined8 *)((longlong)pGVar6->planes + 0x28);
-  uStack_48ec = *(undefined8 *)(pGVar6->planes + 3);
-  uStack_48e4 = *(undefined8 *)((longlong)pGVar6->planes + 0x38);
-  local_48dc = *(undefined8 *)(pGVar6->planes + 4);
-  uStack_48d4 = *(undefined8 *)((longlong)pGVar6->planes + 0x48);
-  uStack_48cc = *(undefined8 *)(pGVar6->planes + 5);
-  uStack_48c4 = *(undefined8 *)((longlong)pGVar6->planes + 0x58);
-  uVar8 = R_SphereStaticModels(&local_48b8,R_AllowStaticModelSpotLight,&local_4928,local_838,0x400);
-  if (uVar8 == 0x400) {
+  local_491c = *(undefined8 *)planes;
+  uStack_4914 = *(undefined8 *)((longlong)pGVar4->planes + 8);
+  uStack_490c = *(undefined8 *)(pGVar4->planes + 1);
+  uStack_4904 = *(undefined8 *)((longlong)pGVar4->planes + 0x18);
+  local_48fc = *(undefined8 *)(pGVar4->planes + 2);
+  uStack_48f4 = *(undefined8 *)((longlong)pGVar4->planes + 0x28);
+  uStack_48ec = *(undefined8 *)(pGVar4->planes + 3);
+  uStack_48e4 = *(undefined8 *)((longlong)pGVar4->planes + 0x38);
+  local_48dc = *(undefined8 *)(pGVar4->planes + 4);
+  uStack_48d4 = *(undefined8 *)((longlong)pGVar4->planes + 0x48);
+  uStack_48cc = *(undefined8 *)(pGVar4->planes + 5);
+  uStack_48c4 = *(undefined8 *)((longlong)pGVar4->planes + 0x58);
+  uVar6 = R_SphereStaticModels(&local_48b8,R_AllowStaticModelSpotLight,&local_4928,local_838,0x400);
+  if (uVar6 == 0x400) {
     R_WarnOncePerFrame(R_WARN_DLIGHT_SMODEL_LIMIT);
   }
   R_AddAllStaticModelSurfacesDynLight
-            (param_1,uVar5,local_838,uVar8,
-             param_1->drawList + (int)(param_2 + DRAWLIST_SPOTSHADOW_0_STATIC),param_2);
+            (viewInfo,sceneLightIndex,local_838,uVar6,
+             viewInfo->drawList + (int)(spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_STATIC),
+             spotShadowUpdateIndex);
   return;
 }
 

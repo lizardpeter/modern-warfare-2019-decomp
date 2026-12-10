@@ -45,13 +45,13 @@ void __thiscall bdEventInfo::~bdEventInfo(bdEventInfo *this)
 
 // 1435A4020  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdeventlog/bdeventinfo.cpp:27)
 
-bool __thiscall bdEventInfo::serialize(bdEventInfo *this,bdByteBuffer *param_1)
+bool __thiscall bdEventInfo::serialize(bdEventInfo *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x14);
-  if ((bVar1) && (bVar1 = bdByteBuffer::writeBool(param_1,(bool)this->field_0x10), bVar1)) {
+  bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x14);
+  if ((bVar1) && (bVar1 = bdByteBuffer::writeBool(buffer,(bool)this->field_0x10), bVar1)) {
     bVar1 = true;
   }
   else {
@@ -62,13 +62,13 @@ bool __thiscall bdEventInfo::serialize(bdEventInfo *this,bdByteBuffer *param_1)
       return false;
     }
     bVar1 = bdByteBuffer::writeString
-                      (param_1,*(char **)&this->m_isBinary,(ulonglong)*(uint *)&this->field_0x18);
+                      (buffer,*(char **)&this->m_isBinary,(ulonglong)*(uint *)&this->field_0x18);
   }
   else {
     if (!bVar1) {
       return false;
     }
-    bVar1 = bdByteBuffer::writeBlob(param_1,*(void **)&this->m_isBinary,*(uint *)&this->field_0x18);
+    bVar1 = bdByteBuffer::writeBlob(buffer,*(void **)&this->m_isBinary,*(uint *)&this->field_0x18);
   }
   if (bVar1 == false) {
     return false;
@@ -79,7 +79,7 @@ bool __thiscall bdEventInfo::serialize(bdEventInfo *this,bdByteBuffer *param_1)
 
 // 1435A3F40  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdeventlog/bdeventinfo.cpp:46)
 
-bool __thiscall bdEventInfo::deserialize(bdEventInfo *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdEventInfo::deserialize(bdEventInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -87,9 +87,9 @@ bool __thiscall bdEventInfo::deserialize(bdEventInfo *this,bdReference<bdByteBuf
   undefined8 *puVar3;
   bool bVar4;
   
-  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_category);
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_category);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_isBinary);
+    bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isBinary);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1435a3f8b;
@@ -99,25 +99,25 @@ bool __thiscall bdEventInfo::deserialize(bdEventInfo *this,bdReference<bdByteBuf
 LAB_1435a3f8b:
   if (this->m_isBinary == false) {
     bdByteBuffer::readString
-              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(char *)this->m_eventDesc,
+              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(char *)this->m_eventDesc,
                (ulonglong)this->m_length);
   }
   else {
     bdByteBuffer::readBlob
-              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_eventDesc,&this->m_length);
+              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_eventDesc,&this->m_length);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

@@ -9,8 +9,8 @@
 
 int __cdecl
 der_decode_subject_public_key_info
-          (uchar *param_1,ulong param_2,uint param_3,void *param_4,ulong *param_5,ulong param_6,
-          ltc_asn1_list_ *param_7,ulong param_8)
+          (uchar *in,ulong inlen,uint algorithm,void *public_key,ulong *public_key_len,
+          ulong parameters_type,ltc_asn1_list_ *parameters,ulong parameters_len)
 
 {
   int iVar1;
@@ -34,17 +34,17 @@ der_decode_subject_public_key_info
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  iVar1 = pk_get_oid(param_3,&local_e8);
+  iVar1 = pk_get_oid(algorithm,&local_e8);
   if (iVar1 == 0) {
-    pvVar2 = (*ltc_calloc)(1,(ulong64)param_2);
+    pvVar2 = (*ltc_calloc)(1,(ulong64)inlen);
     iVar1 = 0xd;
     if (pvVar2 != (void *)0x0) {
       local_1c0 = local_98;
-      local_190 = param_6;
-      local_188 = param_7;
-      local_180 = param_8;
+      local_190 = parameters_type;
+      local_188 = parameters;
+      local_180 = parameters_len;
       local_158.data = local_1c8;
-      local_110 = param_2 * 8;
+      local_110 = inlen * 8;
       local_1c8[0] = 7;
       local_1b8 = 0x10;
       local_17c = 0;
@@ -54,18 +54,18 @@ der_decode_subject_public_key_info
       local_120 = 0x10;
       local_10c = 0;
       local_118 = pvVar2;
-      iVar1 = der_decode_sequence_ex(param_1,param_2,&local_158,2,1);
+      iVar1 = der_decode_sequence_ex(in,inlen,&local_158,2,1);
       if (iVar1 == 0) {
         if (((uint)local_1b8 == local_e8.OIDlen) &&
            (iVar1 = memcmp(&local_e8,local_1c0,(ulonglong)local_e8.OIDlen << 2), iVar1 == 0)) {
           uVar3 = local_110 >> 3;
-          if (uVar3 < *param_5) {
-            memcpy(param_4,local_118,(ulonglong)uVar3);
-            *param_5 = uVar3;
+          if (uVar3 < *public_key_len) {
+            memcpy(public_key,local_118,(ulonglong)uVar3);
+            *public_key_len = uVar3;
             iVar1 = 0;
           }
           else {
-            *param_5 = uVar3;
+            *public_key_len = uVar3;
             iVar1 = 6;
           }
         }

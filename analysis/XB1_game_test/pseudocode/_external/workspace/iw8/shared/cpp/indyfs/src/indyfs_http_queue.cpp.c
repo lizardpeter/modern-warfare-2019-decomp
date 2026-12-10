@@ -2,29 +2,29 @@
 
 // 143883380  indyfs_http_queue_init  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_http_queue.cpp:25)
 
-void __cdecl indyfs_http_queue_init(IndyFsHttpTaskQueue *param_1)
+void __cdecl indyfs_http_queue_init(IndyFsHttpTaskQueue *taskQueue)
 
 {
-  indyfs_mutex_init(&param_1->lock);
-  indyfs_condition_variable_init(&param_1->notEmptyCV);
-  indyfs_condition_variable_init(&param_1->notFullCV);
-  indyfs_condition_variable_init(&param_1->notFinishedCV);
-  param_1->readCursor = 1;
-  param_1->writeCursor = 1;
-  param_1->shouldQuit = false;
+  indyfs_mutex_init(&taskQueue->lock);
+  indyfs_condition_variable_init(&taskQueue->notEmptyCV);
+  indyfs_condition_variable_init(&taskQueue->notFullCV);
+  indyfs_condition_variable_init(&taskQueue->notFinishedCV);
+  taskQueue->readCursor = 1;
+  taskQueue->writeCursor = 1;
+  taskQueue->shouldQuit = false;
   return;
 }
 
 
 // 143883950  indyfs_http_queue_term  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_http_queue.cpp:38)
 
-void __cdecl indyfs_http_queue_term(IndyFsHttpTaskQueue *param_1)
+void __cdecl indyfs_http_queue_term(IndyFsHttpTaskQueue *taskQueue)
 
 {
-  indyfs_mutex_term(&param_1->lock);
-  indyfs_condition_variable_term(&param_1->notEmptyCV);
-  indyfs_condition_variable_term(&param_1->notFullCV);
-  indyfs_condition_variable_term(&param_1->notFinishedCV);
+  indyfs_mutex_term(&taskQueue->lock);
+  indyfs_condition_variable_term(&taskQueue->notEmptyCV);
+  indyfs_condition_variable_term(&taskQueue->notFullCV);
+  indyfs_condition_variable_term(&taskQueue->notFinishedCV);
   return;
 }
 
@@ -35,8 +35,9 @@ void __cdecl indyfs_http_queue_term(IndyFsHttpTaskQueue *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-fetch_chunk(IndyFsFileCache *param_1,SimpleHttpConnection *param_2,bool *param_3,uchar *param_4,
-           ulong64 param_5,IndyFsStorageServerInfo *param_6,ulong64 param_7)
+fetch_chunk(IndyFsFileCache *fileCache,SimpleHttpConnection *connection,bool *connectionGood,
+           uchar *chunkSha1,ulong64 chunkSize,IndyFsStorageServerInfo *storageServerInfo,
+           ulong64 taskId)
 
 {
   int iVar1;
@@ -52,18 +53,19 @@ fetch_chunk(IndyFsFileCache *param_1,SimpleHttpConnection *param_2,bool *param_3
   snprintf(local_958,0x100,"\"taskId\": %zu");
   IndyFsScopedEventWithArgs::IndyFsScopedEventWithArgs
             (&local_c78,"HttpQueue","FetchChunk",local_958);
-  iVar1 = indyfs_filecache_resolve_path(param_1,param_4,local_a68);
+  iVar1 = indyfs_filecache_resolve_path(fileCache,chunkSha1,local_a68);
   if (iVar1 == -1) {
     indyfs_log_message(Error,"Failed to resolve path for chunk to fetch.");
     iVar1 = -1;
     goto LAB_14388312c;
   }
   uVar2 = indyfs_file_size(local_a68);
-  if (((longlong)uVar2 < 1) || (uVar2 != param_5)) {
-    indyfs_statistics_internal_add_file_cache_miss(param_4,param_5);
-    if (param_6->type == Http) {
+  if (((longlong)uVar2 < 1) || (uVar2 != chunkSize)) {
+    indyfs_statistics_internal_add_file_cache_miss(chunkSha1,chunkSize);
+    if (storageServerInfo->type == Http) {
       iVar1 = http_download_chunk_to_file_helper
-                        (param_2,param_6,local_a68,param_4,param_5,param_7,param_3);
+                        (connection,storageServerInfo,local_a68,chunkSha1,chunkSize,taskId,
+                         connectionGood);
       goto LAB_14388312c;
     }
     snprintf(local_858,0x800,
@@ -78,7 +80,7 @@ fetch_chunk(IndyFsFileCache *param_1,SimpleHttpConnection *param_2,bool *param_3
   }
   else {
     indyfs_file_touch(local_a68);
-    indyfs_statistics_internal_add_file_cache_hit("disk",param_4,param_5);
+    indyfs_statistics_internal_add_file_cache_hit("disk",chunkSha1,chunkSize);
   }
   iVar1 = 0;
 LAB_14388312c:
@@ -93,16 +95,16 @@ LAB_14388312c:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl indyfs_http_queue_thread_main(char *param_1)
+void __cdecl indyfs_http_queue_thread_main(char *threadName)
 
 {
   IndyFsHttpTask *pIVar1;
-  ulong64 uVar2;
-  uint uVar3;
-  int iVar4;
-  IndyFsHttpTaskQueue *pIVar5;
-  IndyFsFileCache *pIVar6;
-  IndyFsStorageServerInfo *pIVar7;
+  ulong64 taskId;
+  uint uVar2;
+  int iVar3;
+  IndyFsHttpTaskQueue *pIVar4;
+  IndyFsFileCache *fileCache;
+  IndyFsStorageServerInfo *storageServerInfo;
   undefined1 auStackY_28f8 [32];
   bool local_28b8 [8];
   undefined8 local_28b0;
@@ -120,31 +122,31 @@ void __cdecl indyfs_http_queue_thread_main(char *param_1)
   local_20 = 0x1438839af;
   local_28b0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_28f8;
-  if (param_1 != (char *)0x0) {
-    indyfs_profiler_set_current_thread_name(param_1);
+  if (threadName != (char *)0x0) {
+    indyfs_profiler_set_current_thread_name(threadName);
   }
   indyfs_profiler_internal_instant_event("HttpQueue","ThreadStart");
-  pIVar5 = indyfs_get_http_task_queue();
-  pIVar6 = indyfs_get_filecache();
-  pIVar7 = indyfs_get_storage_server_info();
+  pIVar4 = indyfs_get_http_task_queue();
+  fileCache = indyfs_get_filecache();
+  storageServerInfo = indyfs_get_storage_server_info();
   local_28b8[0] = false;
   do {
     IndyFsScopedEvent::IndyFsScopedEvent(&local_2668,"HttpQueue","TaskLoop");
-    indyfs_mutex_lock(&pIVar5->lock);
-    if (pIVar5->writeCursor == pIVar5->readCursor) {
+    indyfs_mutex_lock(&pIVar4->lock);
+    if (pIVar4->writeCursor == pIVar4->readCursor) {
       do {
         IndyFsScopedEvent::IndyFsScopedEvent(&local_2878,"HttpQueue","WaitNotEmpty");
         indyfs_statistics_internal_add_count("HttpQueue","QueueSize",0);
-        if (pIVar5->shouldQuit != false) {
+        if (pIVar4->shouldQuit != false) {
           IndyFsScopedEvent::~IndyFsScopedEvent(&local_2878);
           break;
         }
-        indyfs_condition_variable_wait(&pIVar5->notEmptyCV,&pIVar5->lock);
+        indyfs_condition_variable_wait(&pIVar4->notEmptyCV,&pIVar4->lock);
         IndyFsScopedEvent::~IndyFsScopedEvent(&local_2878);
-      } while (pIVar5->writeCursor == pIVar5->readCursor);
+      } while (pIVar4->writeCursor == pIVar4->readCursor);
     }
-    if (pIVar5->shouldQuit != false) {
-      indyfs_mutex_unlock(&pIVar5->lock);
+    if (pIVar4->shouldQuit != false) {
+      indyfs_mutex_unlock(&pIVar4->lock);
       if (local_28b8[0] != false) {
         simplehttp_close_connection(&local_2458);
       }
@@ -152,24 +154,24 @@ void __cdecl indyfs_http_queue_thread_main(char *param_1)
       return;
     }
     indyfs_statistics_internal_add_count
-              ("HttpQueue","QueueSize",pIVar5->writeCursor - pIVar5->readCursor);
-    uVar2 = pIVar5->readCursor;
-    uVar3 = (uint)uVar2 & 0x3f;
-    pIVar1 = pIVar5->data + uVar3;
+              ("HttpQueue","QueueSize",pIVar4->writeCursor - pIVar4->readCursor);
+    taskId = pIVar4->readCursor;
+    uVar2 = (uint)taskId & 0x3f;
+    pIVar1 = pIVar4->data + uVar2;
     local_28a8 = *(undefined8 *)pIVar1->chunkSha1;
     uStack_28a0 = *(undefined8 *)(pIVar1->chunkSha1 + 8);
     uStack_2898 = *(undefined8 *)(pIVar1->chunkSha1 + 0x10);
     uStack_2890 = pIVar1->chunkSize;
-    local_2888 = pIVar5->data[uVar3].waitHandle;
-    pIVar5->readCursor = uVar2 + 1;
-    indyfs_mutex_unlock(&pIVar5->lock);
-    indyfs_condition_variable_signal_one(&pIVar5->notFullCV);
-    iVar4 = fetch_chunk(pIVar6,&local_2458,local_28b8,(uchar *)&local_28a8,uStack_2890,pIVar7,uVar2)
-    ;
-    indyfs_mutex_lock(&pIVar5->lock);
-    local_2888->status = (iVar4 != 0) + Finished;
-    indyfs_mutex_unlock(&pIVar5->lock);
-    indyfs_condition_variable_signal_all(&pIVar5->notFinishedCV);
+    local_2888 = pIVar4->data[uVar2].waitHandle;
+    pIVar4->readCursor = taskId + 1;
+    indyfs_mutex_unlock(&pIVar4->lock);
+    indyfs_condition_variable_signal_one(&pIVar4->notFullCV);
+    iVar3 = fetch_chunk(fileCache,&local_2458,local_28b8,(uchar *)&local_28a8,uStack_2890,
+                        storageServerInfo,taskId);
+    indyfs_mutex_lock(&pIVar4->lock);
+    local_2888->status = (iVar3 != 0) + Finished;
+    indyfs_mutex_unlock(&pIVar4->lock);
+    indyfs_condition_variable_signal_all(&pIVar4->notFinishedCV);
     IndyFsScopedEvent::~IndyFsScopedEvent(&local_2668);
   } while( true );
 }
@@ -177,36 +179,37 @@ void __cdecl indyfs_http_queue_thread_main(char *param_1)
 
 // 143883940  indyfs_http_queue_task_init  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_http_queue.cpp:171)
 
-void __cdecl indyfs_http_queue_task_init(IndyFsHttpTaskHandle *param_1)
+void __cdecl indyfs_http_queue_task_init(IndyFsHttpTaskHandle *waitHandle)
 
 {
-  param_1->impl[4] = '\x01';
-  param_1->impl[5] = '\0';
-  param_1->impl[6] = '\0';
-  param_1->impl[7] = '\0';
+  waitHandle->impl[4] = '\x01';
+  waitHandle->impl[5] = '\0';
+  waitHandle->impl[6] = '\0';
+  waitHandle->impl[7] = '\0';
   return;
 }
 
 
 // 1438838E0  indyfs_http_queue_task_free  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_http_queue.cpp:189)
 
-int __cdecl indyfs_http_queue_task_free(IndyFsHttpTaskQueue *param_1,IndyFsHttpTaskHandle *param_2)
+int __cdecl
+indyfs_http_queue_task_free(IndyFsHttpTaskQueue *taskQueue,IndyFsHttpTaskHandle *waitHandle)
 
 {
   char *pcVar1;
   int iVar2;
   
-  indyfs_mutex_lock(&param_1->lock);
-  pcVar1 = param_2->impl + 4;
+  indyfs_mutex_lock(&taskQueue->lock);
+  pcVar1 = waitHandle->impl + 4;
   *(int *)pcVar1 = *(int *)pcVar1 + -1;
-  iVar2 = *(int *)(param_2->impl + 4);
+  iVar2 = *(int *)(waitHandle->impl + 4);
   if (*(int *)pcVar1 == 0) {
-    param_2->impl[4] = -99;
-    param_2->impl[5] = -1;
-    param_2->impl[6] = -1;
-    param_2->impl[7] = -1;
+    waitHandle->impl[4] = -99;
+    waitHandle->impl[5] = -1;
+    waitHandle->impl[6] = -1;
+    waitHandle->impl[7] = -1;
   }
-  indyfs_mutex_unlock(&param_1->lock);
+  indyfs_mutex_unlock(&taskQueue->lock);
   return iVar2;
 }
 
@@ -218,8 +221,8 @@ int __cdecl indyfs_http_queue_task_free(IndyFsHttpTaskQueue *param_1,IndyFsHttpT
 
 int __cdecl
 indyfs_http_queue_push
-          (IndyFsHttpTaskQueue *param_1,IndyFsChunk *param_2,IndyFsHttpTaskHandle *param_3,
-          IndyFsHttpTaskHandle **param_4)
+          (IndyFsHttpTaskQueue *taskQueue,IndyFsChunk *chunk,IndyFsHttpTaskHandle *waitHandle,
+          IndyFsHttpTaskHandle **outputHandle)
 
 {
   IndyFsHttpTask *pIVar1;
@@ -242,65 +245,64 @@ indyfs_http_queue_push
   local_488 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_4a8;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_248,"HttpQueue","Push");
-  indyfs_mutex_lock(&param_1->lock);
-  uVar5 = param_1->readCursor;
-  uVar2 = param_1->writeCursor;
+  indyfs_mutex_lock(&taskQueue->lock);
+  uVar5 = taskQueue->readCursor;
+  uVar2 = taskQueue->writeCursor;
   if (uVar5 < uVar2) {
     uVar4 = (uint)uVar5 & 0x3f;
-    pIVar1 = param_1->data + uVar4;
+    pIVar1 = taskQueue->data + uVar4;
     local_480 = *(longlong *)pIVar1->chunkSha1;
     lStack_478 = *(longlong *)(pIVar1->chunkSha1 + 8);
     uStack_470 = *(undefined8 *)(pIVar1->chunkSha1 + 0x10);
     uStack_468 = pIVar1->chunkSize;
-    local_460 = param_1->data[uVar4].waitHandle;
+    local_460 = taskQueue->data[uVar4].waitHandle;
     do {
-      if (((local_480 == *(longlong *)param_2->sha1) &&
-          (lStack_478 == *(longlong *)(param_2->sha1 + 8))) &&
-         ((int)uStack_470 == *(int *)(param_2->sha1 + 0x10))) {
+      if (((local_480 == *(longlong *)chunk->sha1) && (lStack_478 == *(longlong *)(chunk->sha1 + 8))
+          ) && ((int)uStack_470 == *(int *)(chunk->sha1 + 0x10))) {
         local_460->refCount = local_460->refCount + 1;
-        *param_4 = (IndyFsHttpTaskHandle *)local_460;
-        indyfs_mutex_unlock(&param_1->lock);
+        *outputHandle = (IndyFsHttpTaskHandle *)local_460;
+        indyfs_mutex_unlock(&taskQueue->lock);
         iVar6 = 0;
         goto LAB_143883577;
       }
       uVar5 = uVar5 + 1;
     } while (uVar5 < uVar2);
-    uVar5 = param_1->readCursor;
+    uVar5 = taskQueue->readCursor;
   }
   uVar5 = uVar2 - uVar5;
   do {
     if (uVar5 < 0x40) {
-      pIVar1 = param_1->data + ((uint)uVar2 & 0x3f);
-      uVar3 = *(undefined8 *)(param_2->sha1 + 8);
-      *(undefined8 *)pIVar1->chunkSha1 = *(undefined8 *)param_2->sha1;
+      pIVar1 = taskQueue->data + ((uint)uVar2 & 0x3f);
+      uVar3 = *(undefined8 *)(chunk->sha1 + 8);
+      *(undefined8 *)pIVar1->chunkSha1 = *(undefined8 *)chunk->sha1;
       *(undefined8 *)(pIVar1->chunkSha1 + 8) = uVar3;
-      *(undefined4 *)(pIVar1->chunkSha1 + 0x10) = *(undefined4 *)(param_2->sha1 + 0x10);
-      pIVar1->chunkSize = param_2->size;
-      pIVar1->waitHandle = (IndyFsHttpTaskHandleImpl *)param_3;
+      *(undefined4 *)(pIVar1->chunkSha1 + 0x10) = *(undefined4 *)(chunk->sha1 + 0x10);
+      pIVar1->chunkSize = chunk->size;
+      pIVar1->waitHandle = (IndyFsHttpTaskHandleImpl *)waitHandle;
       iVar6 = 0;
-      param_3->impl[0] = '\0';
-      param_3->impl[1] = '\0';
-      param_3->impl[2] = '\0';
-      param_3->impl[3] = '\0';
-      param_1->writeCursor = param_1->writeCursor + 1;
-      *param_4 = param_3;
-      indyfs_mutex_unlock(&param_1->lock);
-      indyfs_condition_variable_signal_one(&param_1->notEmptyCV);
+      waitHandle->impl[0] = '\0';
+      waitHandle->impl[1] = '\0';
+      waitHandle->impl[2] = '\0';
+      waitHandle->impl[3] = '\0';
+      taskQueue->writeCursor = taskQueue->writeCursor + 1;
+      *outputHandle = waitHandle;
+      indyfs_mutex_unlock(&taskQueue->lock);
+      indyfs_condition_variable_signal_one(&taskQueue->notEmptyCV);
 LAB_143883577:
       IndyFsScopedEvent::~IndyFsScopedEvent(&local_248);
       return iVar6;
     }
-    if (param_1->shouldQuit != false) {
-      indyfs_mutex_unlock(&param_1->lock);
+    if (taskQueue->shouldQuit != false) {
+      indyfs_mutex_unlock(&taskQueue->lock);
       indyfs_log_message(Info,"A chunk was requested for download while IndyFs is shutting down");
       iVar6 = -1;
       goto LAB_143883577;
     }
     IndyFsScopedEvent::IndyFsScopedEvent(&local_458,"HttpQueue","WaitNotFull");
-    indyfs_condition_variable_wait(&param_1->notFullCV,&param_1->lock);
+    indyfs_condition_variable_wait(&taskQueue->notFullCV,&taskQueue->lock);
     IndyFsScopedEvent::~IndyFsScopedEvent(&local_458);
-    uVar2 = param_1->writeCursor;
-    uVar5 = uVar2 - param_1->readCursor;
+    uVar2 = taskQueue->writeCursor;
+    uVar5 = uVar2 - taskQueue->readCursor;
   } while( true );
 }
 
@@ -311,7 +313,7 @@ LAB_143883577:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 IndyFsHttpTaskStatus __cdecl
-indyfs_http_queue_wait(IndyFsHttpTaskQueue *param_1,IndyFsHttpTaskHandle *param_2)
+indyfs_http_queue_wait(IndyFsHttpTaskQueue *taskQueue,IndyFsHttpTaskHandle *waitHandle)
 
 {
   int iVar1;
@@ -325,23 +327,23 @@ indyfs_http_queue_wait(IndyFsHttpTaskQueue *param_1,IndyFsHttpTaskHandle *param_
   local_448 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_468;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_228,"HttpQueue","WaitUntilFinished");
-  indyfs_mutex_lock(&param_1->lock);
-  iVar1 = *(int *)param_2->impl;
+  indyfs_mutex_lock(&taskQueue->lock);
+  iVar1 = *(int *)waitHandle->impl;
   while ((iVar1 != 1 && (iVar1 != 2))) {
     IndyFsScopedEvent::IndyFsScopedEvent(&local_438,"HttpQueue","WaitUntilFinished_Wait");
-    if (param_1->shouldQuit != false) {
-      indyfs_mutex_unlock(&param_1->lock);
+    if (taskQueue->shouldQuit != false) {
+      indyfs_mutex_unlock(&taskQueue->lock);
       indyfs_log_message(Info,"io_queue_quit() called during a indyfs_http_queue_wait()");
       IndyFsScopedEvent::~IndyFsScopedEvent(&local_438);
       IVar2 = Error;
       goto LAB_143883d6c;
     }
-    indyfs_condition_variable_wait(&param_1->notFinishedCV,&param_1->lock);
+    indyfs_condition_variable_wait(&taskQueue->notFinishedCV,&taskQueue->lock);
     IndyFsScopedEvent::~IndyFsScopedEvent(&local_438);
-    iVar1 = *(int *)param_2->impl;
+    iVar1 = *(int *)waitHandle->impl;
   }
-  indyfs_mutex_unlock(&param_1->lock);
-  IVar2 = *(IndyFsHttpTaskStatus *)param_2->impl;
+  indyfs_mutex_unlock(&taskQueue->lock);
+  IVar2 = *(IndyFsHttpTaskStatus *)waitHandle->impl;
 LAB_143883d6c:
   IndyFsScopedEvent::~IndyFsScopedEvent(&local_228);
   return IVar2;
@@ -353,7 +355,8 @@ LAB_143883d6c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl indyfs_http_queue_remove(IndyFsHttpTaskQueue *param_1,IndyFsHttpTaskHandle *param_2)
+bool __cdecl
+indyfs_http_queue_remove(IndyFsHttpTaskQueue *taskQueue,IndyFsHttpTaskHandle *waitHandle)
 
 {
   IndyFsHttpTask *pIVar1;
@@ -378,13 +381,13 @@ bool __cdecl indyfs_http_queue_remove(IndyFsHttpTaskQueue *param_1,IndyFsHttpTas
   local_238 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_228,"HttpQueue","Remove");
-  indyfs_mutex_lock(&param_1->lock);
-  uVar12 = param_1->readCursor;
-  if (uVar12 < param_1->writeCursor) {
-    ppIVar11 = &param_1->data[uVar12].waitHandle;
+  indyfs_mutex_lock(&taskQueue->lock);
+  uVar12 = taskQueue->readCursor;
+  if (uVar12 < taskQueue->writeCursor) {
+    ppIVar11 = &taskQueue->data[uVar12].waitHandle;
     do {
       pIVar3 = *ppIVar11;
-      if (pIVar3 == (IndyFsHttpTaskHandleImpl *)param_2) {
+      if (pIVar3 == (IndyFsHttpTaskHandleImpl *)waitHandle) {
         piVar7 = &pIVar3->refCount;
         *piVar7 = *piVar7 + -1;
         if (*piVar7 == 0) {
@@ -398,43 +401,43 @@ bool __cdecl indyfs_http_queue_remove(IndyFsHttpTaskQueue *param_1,IndyFsHttpTas
             goto LAB_143883780;
           }
           if (pIVar3->refCount != 0) {
-            indyfs_mutex_unlock(&param_1->lock);
+            indyfs_mutex_unlock(&taskQueue->lock);
             bVar13 = true;
             goto LAB_143883782;
           }
         }
         uVar14 = uVar12 - 1;
-        uVar10 = param_1->readCursor;
+        uVar10 = taskQueue->readCursor;
         if (uVar10 <= uVar14) {
           do {
             uVar8 = (uint)uVar14 & 0x3f;
             uVar9 = (uint)uVar12 & 0x3f;
-            pIVar1 = param_1->data + uVar8;
+            pIVar1 = taskQueue->data + uVar8;
             uVar4 = *(undefined8 *)(pIVar1->chunkSha1 + 8);
             uVar5 = *(undefined8 *)(pIVar1->chunkSha1 + 0x10);
             uVar6 = pIVar1->chunkSize;
-            pIVar2 = param_1->data + uVar9;
+            pIVar2 = taskQueue->data + uVar9;
             *(undefined8 *)pIVar2->chunkSha1 = *(undefined8 *)pIVar1->chunkSha1;
             *(undefined8 *)(pIVar2->chunkSha1 + 8) = uVar4;
             *(undefined8 *)(pIVar2->chunkSha1 + 0x10) = uVar5;
             pIVar2->chunkSize = uVar6;
-            param_1->data[uVar9].waitHandle = param_1->data[uVar8].waitHandle;
+            taskQueue->data[uVar9].waitHandle = taskQueue->data[uVar8].waitHandle;
             uVar14 = uVar14 - 1;
             uVar12 = uVar12 - 1;
-            uVar10 = param_1->readCursor;
+            uVar10 = taskQueue->readCursor;
           } while (uVar10 <= uVar14);
         }
-        param_1->readCursor = uVar10 + 1;
-        indyfs_mutex_unlock(&param_1->lock);
-        indyfs_condition_variable_signal_one(&param_1->notFullCV);
+        taskQueue->readCursor = uVar10 + 1;
+        indyfs_mutex_unlock(&taskQueue->lock);
+        indyfs_condition_variable_signal_one(&taskQueue->notFullCV);
         bVar13 = true;
         goto LAB_143883782;
       }
       uVar12 = uVar12 + 1;
       ppIVar11 = ppIVar11 + 5;
-    } while (uVar12 < param_1->writeCursor);
+    } while (uVar12 < taskQueue->writeCursor);
   }
-  indyfs_mutex_unlock(&param_1->lock);
+  indyfs_mutex_unlock(&taskQueue->lock);
 LAB_143883780:
   bVar13 = false;
 LAB_143883782:
